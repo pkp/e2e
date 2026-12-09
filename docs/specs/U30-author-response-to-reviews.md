@@ -435,9 +435,24 @@ form.
   does not change, and an editor learns of a response only by opening the
   round ⚠ [A2](#a2). <sup>p</sup>
 - **The activity log** gains an email row "An email has been sent: Request
-  For Author Response To Reviewer Feedback" per send, and no row for the
-  response, its edit or its deletion (*Submission activity log & notes*).
-  <sup>p</sup>
+  For Author Response To Reviewer Feedback" per send, and a History line
+  for each step of the response, naming its round: "An author response
+  was requested for review round {n}.", "An author response was
+  submitted for review round {n}. Select "View changes" to see the
+  response.", "The author response was modified for review round {n}.
+  Select "View changes" to see a detailed summary of all
+  modifications.", "The author response for review round {n} was
+  confirmed by an editor.", "The author response confirmation was
+  reverted for review round {n}." and "The author response for review
+  round {n} was deleted." (*Submission activity log & notes*). An editor's
+  "Save" writes the modified line only when the text or the ticked
+  authors changed; a confirm of a confirmed response, a revert of a
+  reverted one and a refused request or delete write none. <sup>p</sup>
+  - **"View changes"** on the submitted line opens "View Review" with the
+    response ("Author Response", each language filled in under its
+    language's name when there are several) and "Associated Authors"; on
+    a modified line it lists only what changed, under "Updated Value" and
+    "Previous Value". <sup>p</sup>
 - **A flag for the article page.** When every review of the round that
   was not declined or cancelled was conducted with its comments publicly
   visible ("Publicly Show Reviewer Comments", *Review setup & review
@@ -656,8 +671,16 @@ the footnote. <sup>s</sup>
    - **The editor's table and the activity log**: Journal Manager: the row
      reads "A response was submitted by {name}" with its "…" back, and the
      submission's activity log holds two rows "An email has been sent:
-     Request For Author Response To Reviewer Feedback" and no row for the
-     response, its edit, its deletion or the second response.
+     Request For Author Response To Reviewer Feedback", two "An author
+     response was requested for review round 1.", two "An author response
+     was submitted for review round 1. …", one "The author response was
+     modified for review round 1. …" and one "The author response for
+     review round 1 was deleted."; none of them shows the response's text.
+   - **"View changes"**: press the modified line's arrow, then "View
+     changes": the window "View Review" reads "Updated Value", "Author
+     Response", "We added a control group and a power analysis.", then
+     "Previous Value", "Author Response", "We added a control group.", and
+     no "Associated Authors", the ticked author being unchanged.
    - **Control**: "Cancel" in the "Delete" dialog left the row reading "A
      response was submitted by {name}" with its "…" in place.
 
@@ -878,6 +901,14 @@ Left out of the scenarios above, by reason:
     record drops it; confirmed again, the revert date is cleared; a
     response that is not public stays out of the record when confirmed
     [upstream 2026-11-18]
+  - the confirmation's History lines (Side effects, the activity log),
+    with the confirmation step above: one "…was confirmed by an
+    editor." and one "…confirmation was reverted…" line per change and
+    none for the repeated confirm [upstream 2026-12-09]
+  - "View changes" on the submitted line, and on a modified line after a
+    second language's text alone was changed (each language under its
+    name) and after a change of the ticked authors alone (Side effects,
+    the activity log) [upstream 2026-12-09]
   - the confirmation date as the assigned author reads it (Rule 15a;
     Actors row "Read one response by its id"): once an editor confirms,
     the Author's read of the response carries that date and neither the
@@ -1179,7 +1210,7 @@ Since: 2026-01-23 (pkp/ui-library#767) · Basis: probe, 2026-10-04. <sup>f-omp1<
 **o** — Address `{journal}/reviewResponse/requestAuthorResponse?stageId=3&reviewRoundId={round}&submissionId={id}[&ret=…]` (`lib/pkp/pages/reviewResponse/index.php`). Roles per note a; a role outside the assignment gets the handler's standard access denial; `ReviewRoundRequiredPolicy` returns 404 for an unknown round, and `requestAuthorResponse()` throws `NotFoundHttpException` when the round's submission is not in the current context. `ret` handling per notes f and f-a4. Live-probed 2026-09-06 (Rule 14; Actors row 8): `author.alex`, `reader.rosa`, `reviewer.julia` and `assistant.rita` land on `user/authorizationDenied?message=user.authorization.roleBasedAccessDenied`, and so do an unassigned scratch `sectionEditor` (OJS, OMP) and `guestEditor` (OJS); `reviewRoundId=99999`, or another submission's round id, on `…?message=user.authorization.invalidReviewRound` ("Invalid review round."); `manager.maya` without `ret` gets the page, and each "Submit Request" there sent a real email; the same on OMP (`editor.diana`).
 
 <a id="fn-p"></a>
-**p** — `NotifyAuthors::sendAuthorEmail()` logs the mailable with `Repo::emailLogEntry()->logMailable(SubmissionEmailLogEventType::EDITOR_NOTIFY_AUTHOR, …)`, the event type `WorkflowListingEmails.vue` lists (review stage spec note k). No `Notification`, no `EventLog` row and no mailable is created by `submitAuthorResponse()`, `editAuthorResponse()` or `deleteAuthorResponse()`, and none by `requestAuthorResponse()` beyond the email log (grep of `lib/pkp/classes/notification`, `classes/log`, `classes/observers` for `authorResponse`: nothing). Live-probed 2026-09-06 (Side effects bullets 1, 4, 5; A1, A2): the author's "Notifications" list holds one `listitem` per send, each opening the "Notifications" window with the email and its link; "Activity Log & Notes" › History gains "An email has been sent: Request For Author Response To Reviewer Feedback" per send and nothing for the submit, edit, delete or re-submit; "Tasks" reads "No Items" and the dashboard row is unchanged for `editor.diana`; Mailpit counts for `editor.diana` and `sectioneditor.ana` on the title stayed 0 through every author action.
+**p** — `NotifyAuthors::sendAuthorEmail()` logs the mailable with `Repo::emailLogEntry()->logMailable(SubmissionEmailLogEventType::EDITOR_NOTIFY_AUTHOR, …)`, the event type `WorkflowListingEmails.vue` lists (review stage spec note k). No `Notification` and no mailable is created by `submitAuthorResponse()`, `editAuthorResponse()` or `deleteAuthorResponse()`, and none by `requestAuthorResponse()` beyond the email log (grep of `lib/pkp/classes/notification`, `classes/observers` for `authorResponse`: nothing). Since pkp/pkp-lib#13869 (for pkp/pkp-lib#13526) each of `requestAuthorResponse()`, `submitAuthorResponse()`, `editAuthorResponse()`, `editAuthorResponseConfirmation()` and `deleteAuthorResponse()` writes a `Repo::eventLog()` entry against the submission once its validation has passed, `SUBMISSION_LOG_REVIEW_AUTHOR_RESPONSE_{REQUESTED,SUBMITTED,MODIFIED,CONFIRMED,UNCONFIRMED,DELETED}` with the settings `reviewRoundId`, `reviewRoundNumber` and (but the request) `authorResponseId`, the message `submission.event.review.authorResponse.*`; the confirmation writes none when it returns early (a confirm of a confirmed response, a revert of a reverted one), and `editAuthorResponse()` none when neither the text (compared with `!=`, so a language sent `''` and stored null is no change) nor the associated authors' names changed. The submitted and modified entries carry `data`, a JSON `changes` list of `{labelKey, old?, new, type?}` (the text, `submission.event.field.authorResponse`; the names, `submission.event.field.associatedAuthors`, `type` `list`; a modified entry only the changed ones); `EventLogGridRow` gives both "View changes" (`common.viewChanges`, the author-editor gate of the review lines), opening `view-review-change`, rendered by `SubmissionReviewGenericEventLogFormatter` ("Updated Value" / "Previous Value" headings only when an entry has both sides; a multilingual value with more than one language filled shows each under `Locale::getMetadata()`'s display name, otherwise the best localized one). Driven at the PR head `31402fa6a3`, before its merge (PR review round 2, 2026-12-09; OJS and OMP, `lib/pkp` at the head merged into the pointer `2aa65595d9`; `shared/playwright/checks/sync/pkp-lib-13869/walk.js`, `ui-save.js`; runs `.reports/pr13869/head2/`, `.reports/pr13869/uisave/`): request, a bilingual response, a French-only edit, an edit of the English text and the ticked authors, an unchanged save, confirm twice, revert, delete twice wrote seven History lines (requested, submitted, modified twice, confirmed, reverted, deleted), each naming round 1; "View changes" on the submitted line listed English and French under their names and "Associated Authors", on the French-only edit's line only "Author Response" with both languages under "Updated Value" and "Previous Value"; through the screens (OJS) the editor's "View" › "Save" with nothing changed, on an English-only response (the form sends `fr_CA` empty) and on a bilingual one, wrote no line. Before that change, live-probed 2026-09-06 (Side effects bullets 1, 4, 5; A1, A2): the author's "Notifications" list holds one `listitem` per send, each opening the "Notifications" window with the email and its link; "Activity Log & Notes" › History gained "An email has been sent: Request For Author Response To Reviewer Feedback" per send and nothing for the submit, edit, delete or re-submit; "Tasks" reads "No Items" and the dashboard row is unchanged for `editor.diana`; Mailpit counts for `editor.diana` and `sectioneditor.ana` on the title stayed 0 through every author action.
 
 <a id="fn-q"></a>
 **q** — `AuthorResponse::isPublic()`: true when the round's non-declined, non-cancelled `review_assignments` rows all have `is_review_publicly_visible` set; surfaced in `ReviewRoundAuthorResponseResource` as `isPublic` and consumed by `lib/ui-library/src/frontend/components/PkpOpenReview/PkpOpenReviewAuthorResponseContent.vue`. `AuthorResponse` carries no DOI: pkp/pkp-lib#13530 removed the `doiId`, its `doi_id` column (from a fresh install and from the 3.6 upgrade) and the author-response DOI kind (read at the PR head `4ab9e1dc2a`, before its merge). No screen in this feature shows either. The open peer review record is `GET api/v1/peerReviews/open/submissions/{submissionId}` (OJS only, signed out); `SubmissionPeerReviewResource` adds the round's response only when it is `isPublic` and confirmed (note t). OJS `ArticleHandler` builds an `OpenReviewComponent` (on `SubmissionPeerReviewResource`) for every article page, but only the Eidos theme's `plugins/themes/eidos/templates/components/article/tabs.blade` draws it, under the context's `defaultReviewPublicVisibility`; the default theme's templates never read `openReviewConfig`. Live-probed 2026-12-07 on PKP's dataset (OJS `main` `9e3ce0d0ef`, five runs; Side effects "A flag for the article page"), submission 1's three round-1 reviews made completed, publicly visible and considered in the database and the response confirmed by `dbarnes` (`PUT …/confirmation` `{markAs: confirmed}`, 200): the signed-out record `GET api/v1/peerReviews/open/submissions/1` answered 200 with one round carrying `authorResponse.response.en`; the default theme's article page held neither "Review" nor "Response" in its text; with "Eidos" chosen (Settings › Website › Appearance › Theme) and "Make reviewer comments publicly visible with published content" ticked (Workflow › Review › Setup), the page's "Peer Review" tab held one item "Author Response" / "Alan Mwandenga on December 7, 2026" / "View Response" opening the response's text; without that box ticked, no "Peer Review" tab.
