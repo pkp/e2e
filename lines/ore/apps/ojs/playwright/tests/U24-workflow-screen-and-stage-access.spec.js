@@ -853,14 +853,16 @@ test.describe('workflow screen & stage access', () => {
         await expectStageOpen(se.workflow);
 
         // "Title & Abstract": the language line with "Change", "Status:
-        // Unscheduled", no publishing controls; no "Create New Version"
-        // (Rules 9, 17).
+        // Unscheduled", the right-hand region with "Preview" and
+        // "Schedule For Publication"; "Create New Version" after the node (Rules 9, 17;
+        // pkp/pkp-lib#13808).
         await se.workflow.selectPage('Title & Abstract');
         await expect(se.workflow.languageLine()).toContainText(LANGUAGE_LINE);
         await expect(se.workflow.changeLanguageLink()).toBeVisible();
         await se.workflow.expectPublicationStatus('Unscheduled');
-        await expect(se.workflow.controlsRight()).toHaveCount(0);
-        await expect(se.workflow.createNewVersionLink()).toHaveCount(0);
+        await expect(se.workflow.publishingControl('Preview')).toBeVisible();
+        await expect(se.workflow.publishingControl('Schedule For Publication')).toBeVisible();
+        await expect(se.workflow.createNewVersionLink()).toBeVisible();
 
         // Control: the Journal Manager gets "Create New Version" and, on
         // "Title & Abstract", the right-hand region with "Preview" and

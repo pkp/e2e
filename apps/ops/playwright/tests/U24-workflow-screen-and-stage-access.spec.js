@@ -641,15 +641,14 @@ test.describe('workflow screen & stage access', () => {
 
         // The "Preprint" group's version node ends with "Permissions &
         // Disclosure", "Preprint entry", never lists "Identifiers", and the
-        // group has no "Create New Version" (Rules 9, 10).
+        // group ends with "Create New Version" (Rules 9, 10; pkp/pkp-lib#13808).
         expect(await workflow.pagesUnderLatestVersion()).toEqual(EDITORIAL_PAGES);
         await expect(workflow.pageLink('Identifiers')).toHaveCount(0);
-        await expect(workflow.createNewVersionLink()).toHaveCount(0);
+        await expect(workflow.createNewVersionLink()).toBeVisible();
 
         // "Title & Abstract" as the Moderator (Rule 17): the language line
         // with "Change", under it "Status: Unposted" and the "Relations"
-        // dropdown, and no region of publishing controls on the right (the
-        // left region with its three items is the positive control).
+        // dropdown, and on the right "Preview" and "Post".
         await workflow.selectPage('Title & Abstract');
         await expect(workflow.controlsLeft()).toBeVisible();
         await expect(workflow.changeLanguageLink()).toBeVisible();
@@ -657,7 +656,8 @@ test.describe('workflow screen & stage access', () => {
             .poll(() => workflow.controlsLeftItems(), {timeout: 30_000})
             .toEqual(['Current Submission Language: English Change', 'Status: Unposted Relations']);
         await expect(relationsControl(page)).toBeVisible();
-        await expect(workflow.controlsRight()).toHaveCount(0);
+        await expect(workflow.publishingControl('Preview')).toBeVisible();
+        await expect(workflow.publishingControl('Post')).toBeVisible();
 
         // A declined preprint: bubble "Declined" (Rule 5); the panel lands
         // on "Preprint: Title & Abstract", not on "Production", which keeps
