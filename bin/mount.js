@@ -146,6 +146,8 @@ function mount(appName) {
         // and public dirs (harness.md "Dataset fleets").
         '/config.test.*.inc.php',
         '/public-ds*/',
+        // A dataset build's scratch install's public dir (dataset/lib/install.js).
+        '/public-build*/',
         '/.env.playwright',
     ]);
     console.log(`${appName}: mounted ${Object.keys(manifest).length} files into ${app.root}`);
