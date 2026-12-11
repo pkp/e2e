@@ -3,8 +3,8 @@
  *
  * What the submissions share: an author registers and submits through the
  * data suite's API path, the editor finds the submission and moves it
- * through review, copyediting and production, and `spec` makes such a
- * submission a stage of the script. Each helper takes the submission's
+ * through review, copyediting and production, and `aboutSubmission`
+ * describes the stage that makes such a submission. Each helper takes the submission's
  * data as its file declares it (`SUBMISSION`): the author's registration,
  * the section, the title, abstract and keywords, and the co-authors, with
  * the values of the suite's spec

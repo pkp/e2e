@@ -5,8 +5,8 @@ The builder makes PKP's default test dataset (the context
 articles, OMP's series and 18 books, OPS's 19 preprints; see
 `docs/process/dataset.md`) on a
 freshly unpacked app, without a browser. A full OJS or OMP build takes
-about three and a half minutes, an OPS build about two, the installer's
-part of each nearly one.
+about four minutes, an OPS build about two, the installer's part of
+each nearly one.
 
 **Its rule:** reach the state a person meets in the dataset by the
 shortest honest path through the app's real endpoints: the requests a
@@ -67,6 +67,9 @@ A build is an install of its own on the slot's checkout
   `npm run db -- start <mysql|mariadb>` runs. `TEST_DB_HOST`,
   `TEST_DB_PORT`, `TEST_DB_USERNAME` and `TEST_DB_PASSWORD` name another
   server; the role must be allowed to create databases.
+  The installer's form has no field for the port, so a MySQL or MariaDB
+  server on another port than 3306 is named to it as `host;port=N`; the
+  dataset's config names the host alone.
 - **The server**: a `php -S` at base port + 70 (PostgreSQL), + 71
   (MySQL) or + 72 (MariaDB), started and stopped by Playwright.
 - **The address**: the app is told it lives at `http://localhost`, the
@@ -88,7 +91,9 @@ After a complete build the dataset is written to
 place) as pkp's CI publishes one:
 
 - `database.sql`: `pg_dump --clean` with the dataset's role `<app>-ci`
-  as owner, or `mysqldump --no-tablespaces`;
+  as owner, or `mysqldump --no-tablespaces` (taken inside the server's
+  container, with its own client, unless `TEST_DB_HOST` names the
+  server);
 - `files/` and `public/`;
 - `config.inc.php` with pkp/datasets' conventions: database and role
   `<app>-ci` on `127.0.0.1`, `files_dir = files`,

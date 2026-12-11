@@ -4,8 +4,9 @@
  * What the submissions share: an author registers and submits through the
  * data suite's API path (files, co-authors, chapters), the editor finds
  * the submission and moves it through internal review, external review,
- * copyediting and production, a format's publication, and `spec`, which
- * makes such a submission a stage of the script. Each helper takes the
+ * copyediting and production, a format's publication, and
+ * `aboutSubmission`, which describes the stage that makes such a
+ * submission. Each helper takes the
  * submission's data as its file declares it (`SUBMISSION`): the author's
  * registration, the series (by title), the title, abstract and keywords,
  * the files (genre Book Manuscript unless named), the co-authors (role

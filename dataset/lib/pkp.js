@@ -46,9 +46,9 @@ class Builder {
         this.mail = new MailCatcher(env.MAIL_URL);
         this.sessions = new Map();
         this.retired = []; // browsers of users who signed out, closed before the next step
-        this.context = null; // the context's url path, once the script sets it
+        this.context = null; // the context's url path, once the build sets it
         this.current = null; // the step running now
-        this.data = {}; // what the script looked up and keeps (ids by name…)
+        this.data = {}; // what the stages looked up and keep (ids by name…)
     }
 
     newSession(name) {
@@ -161,7 +161,8 @@ async function install(b, {adminUsername = 'admin', adminEmail, locale = 'en', a
         const done = await s.form('/index.php/index/en/install/install', fields, {
             expect: 200,
         });
-        if (!/has completed successfully/.test(done.body)) {
+        // A refused database leaves the success text in the page's title above the form shown again.
+        if (!/has completed successfully/.test(done.body) || /id="installForm"/.test(done.body)) {
             const error = (done.body.match(
                 /<div class="pkp_notification[\s\S]*?<\/div>|<p class="error">[\s\S]*?<\/p>|<span class="error">[\s\S]*?<\/span>/,
             ) || [''])[0];

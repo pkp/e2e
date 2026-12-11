@@ -3,7 +3,7 @@
  *
  * EditorialSubmission.cy.js, submitted through the data suite's API path
  * by the editor, who does not register: it has no author account, so its
- * stage is written out rather than made by `spec`.
+ * stage is described here rather than by `aboutSubmission`.
  */
 'use strict';
 const {test, about} = require('../../../lib/test.js');
