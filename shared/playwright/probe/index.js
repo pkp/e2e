@@ -529,19 +529,20 @@ function watchNotices() {
  * withApp's `fn` ends is closed there.
  *
  * @param {object} app the bag from withApp
- * @param {{storageState?: object|string, headless?: boolean, record?: boolean}} [options]
+ * @param {{storageState?: object|string, headless?: boolean, record?: boolean, args?: string[]}} [options]
+ *   `args` are extra Chromium switches (a `--host-resolver-rules` that maps made-up host names to this machine).
  *   `record: false` attaches no response or console listener, and `apiAs` on its pages records nothing, so the run
  *   record stays empty for a check that must leave no address behind.
  */
 /** Contexts opened with `launch(app, {record: false})`: `apiAs` records nothing for them either. */
 const unrecordedContexts = new WeakSet();
 
-async function launch(app, {storageState, headless = true, record: keepRecord = true} = {}) {
+async function launch(app, {storageState, headless = true, record: keepRecord = true, args = []} = {}) {
     if (!app || !app.baseURL) {
         throw new Error('probe: launch(app) needs the bag from withApp');
     }
     const record = runRecord(app);
-    const browser = await chromium.launch({headless});
+    const browser = await chromium.launch({headless, args});
     const context = await browser.newContext({
         baseURL: app.baseURL,
         viewport: {width: 1280, height: 900},

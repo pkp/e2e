@@ -1,0 +1,67 @@
+--- a/lib/pkp/classes/core/PKPContainer.php
++++ b/lib/pkp/classes/core/PKPContainer.php
+@@ -400,6 +400,20 @@
+     }
+ 
+     /**
++     * The domain of the session cookie: the request's host, or the site's host when the request
++     * is for a context on a subdomain of it (base_url[index] = https://example.org beside
++     * base_url[journal] = https://journal.example.org), so that the site and its subdomain
++     * contexts share one session cookie instead of two of the same name (pkp/pkp-lib#4595).
++     */
++    public static function getSessionCookieDomain(PKPRequest $request): string
++    {
++        $host = strtolower($request->getServerHost(false, false) ?: 'localhost'); // FIXME: Do not store default early in bootstrap
++        $siteBaseUrl = Config::getVar('general', 'base_url[' . Application::SITE_CONTEXT_PATH . ']') ?: Config::getVar('general', 'base_url');
++        $siteHost = strtolower((string) parse_url((string) $siteBaseUrl, PHP_URL_HOST));
++        return $siteHost && str_ends_with($host, '.' . $siteHost) ? $siteHost : $host;
++    }
++
++    /**
+      * Bind and load container configurations
+      * usage from Facade, see Illuminate\Support\Facades\Config
+      */
+@@ -480,7 +494,7 @@
+             'table' => 'sessions',
+             'cookie' => Config::getVar('general', 'session_cookie_name'),
+             'path' => Config::getVar('general', 'session_cookie_path', $_request->getBasePath() . '/'),
+-            'domain' => $_request->getServerHost(false, false) ?: 'localhost', // FIXME: Do not store default early in bootstrap
++            'domain' => static::getSessionCookieDomain($_request),
+             'secure' => Config::getVar('security', 'force_ssl', false),
+             'lifetime' => $sessionLifetimeMinutes, // lifetime in minutes
+             'lottery' => [2, 100],
+--- a/lib/pkp/classes/middleware/PKPStartSession.php
++++ b/lib/pkp/classes/middleware/PKPStartSession.php
+@@ -14,7 +14,10 @@
+ 
+ namespace PKP\middleware;
+ 
++use APP\core\Application;
++use Illuminate\Contracts\Session\Session;
+ use Illuminate\Http\Request;
++use Symfony\Component\HttpFoundation\Response;
+ 
+ class PKPStartSession extends \Illuminate\Session\Middleware\StartSession
+ {
+@@ -31,4 +34,21 @@
+             app()->get('auth.driver')->setSession($session);
+         });
+     }
++
++    /**
++     * @copydoc \Illuminate\Session\Middleware\StartSession::addCookieToResponse()
++     *
++     * When the cookie goes to the site's host (a context on a subdomain of it), also expire
++     * the cookie an earlier version set for the context's host alone: a browser sends that
++     * older cookie first, and it would keep naming a session that is gone (pkp/pkp-lib#4595).
++     */
++    protected function addCookieToResponse(Response $response, Session $session)
++    {
++        parent::addCookieToResponse($response, $session);
++        $config = $this->manager->getSessionConfig();
++        $host = strtolower(Application::get()->getRequest()->getServerHost(false, false) ?: '');
++        if ($host && $config['domain'] && $host !== $config['domain']) {
++            $response->headers->clearCookie($session->getName(), $config['path'], $host, $config['secure'] ?? false, $config['http_only'] ?? true, false, $config['same_site'] ?? null);
++        }
++    }
+ }
