@@ -16,52 +16,59 @@
 
 ## Summary
 
-A journal, press or preprint server that filled in a theme's
-multilingual settings on 3.3 and then upgrades finds those settings
-empty in English. Settings › Website › "Appearance" › "Theme" shows the
-English box blank, while the French box keeps its text and the field
-says "2/2 languages completed".
+A journal, press or preprint server fills in a theme's multilingual
+settings on 3.3, then upgrades. In Settings › Website › "Appearance" ›
+"Theme", the English box of each such setting is now empty. The French
+box keeps its text, and the field still says "2/2 languages completed",
+because it counts the hidden English text.
 
-The English text is still stored, under the language code 3.3 used,
-which the settings form no longer reads. The first "Save" of the theme settings
-afterwards, for any change or none, writes the blank English box over
-it, and the text is gone without a warning. The way round is to type
-every such text again in English after the upgrade.
+The English text is still in the database, filed under 3.3's code for
+English (`en_US`); the form looks only under the new code (`en`).
+Readers on English pages still see it until the next "Save" of the
+theme settings. That save, with or without a change, writes the empty box
+over it: the text is gone, and English pages show the French text in
+its place. Nothing warns the manager.
 
 It needs a theme with multilingual settings, which no theme bundled
-with 3.3, 3.4 or 3.5 has, so it meets installs running a third-party
-theme. The same holds for every language whose code changed in 3.4
-(German, Spanish, Italian and most others), not English alone.
+with 3.3, 3.4 or 3.5 has, so it hits installs running a third-party
+theme. The same happens to every language whose code changed in 3.4
+(German, Spanish, Italian and most others), not only English.
 
 ## Impact
 
-- **Lost:** the theme's texts in English and the other renamed
-  languages, for good after the next theme save. No one is told.
+- **Lost:** the theme's texts in English and in the other languages
+  whose code changed. They survive in the database until the first
+  save of the theme settings, and the proposed fix restores them up to
+  then; every save made before the fix is installed loses them for good.
 - **Who:** the journal manager of an install upgraded from 3.3 that
-  used a theme with multilingual settings, the first time they open or
-  save the theme settings.
-- **Way round:** type the texts again in each affected language after
-  the upgrade, from a copy kept elsewhere; once the theme settings are
-  saved, only a database backup holds the old text.
+  used a theme with multilingual settings: the form shows the boxes
+  empty at once, and the first save erases the texts. After that save,
+  readers on English pages get the text of another language.
+- **Way round:** type the texts again in each affected language, from
+  a copy kept elsewhere or read from the database before the first
+  save (the `plugin_settings` row of the theme's setting).
 
-Medium: the theme's own texts are silently lost on an ordinary save,
-but only on installs that run a third-party theme with multilingual
-settings and upgrade from 3.3, and the manager can type them again; a
-bundled theme with such settings carried over from 3.3 would raise it.
+Medium: the texts are lost silently on an ordinary save and the way
+round needs a copy most managers will not have, but only installs that
+run a third-party theme with multilingual settings and upgrade from 3.3
+meet it, and what readers lose is a theme's own texts, not content. A
+widely used theme with such settings would raise it to high.
 
 ## Steps to reproduce
 
 Preconditions:
 
 - The default dataset, OJS `stable-3_3_0` (pkp/datasets
-  `ojs/stable-3_3_0/pgsql`), as a 3.3 install: "Journal of Public
-  Knowledge", in English and French (Canada).
-- On it, a theme setting saved in both languages. No theme bundled with
-  3.3 has a multilingual setting (the origin issue adds one to the
-  default theme's `init()`), so this is the row a theme writes when the
-  journal manager saves its "Tagline" as "lt11d English tagline" and
-  "lt11d slogan français", for the theme OJS `main` bundles with a
-  multilingual "Tagline", Eidos:
+  `ojs/stable-3_3_0/pgsql`): its database dump, files directory and
+  `config.inc.php` loaded; no 3.3 code needs to run. The journal,
+  "Journal of Public Knowledge", is in English and French (Canada).
+- In that database, a theme setting saved in both languages. A manager
+  makes one in "Appearance" › "Theme" only with a theme that is not
+  part of the release (the origin issue edits the default theme's
+  `init()` instead), so the row is given here as SQL. It is the row 3.3
+  writes when the manager saves "Tagline" as "lt11d English tagline"
+  and "lt11d slogan français", filed under Eidos, the theme OJS `main`
+  bundles with a multilingual "Tagline", so that `main` can show it:
 
   ```sql
   INSERT INTO plugin_settings (plugin_name, context_id, setting_name, setting_value, setting_type)
@@ -74,20 +81,22 @@ Preconditions:
 
 Steps:
 
-1. Put OJS `main`'s code in place, keep the 3.3 `config.inc.php`, and
-   run `php tools/upgrade.php upgrade`. It ends "Successfully upgraded
-   to version 3.6.0.0".
+1. Put OJS `main`'s code in place, keep that `config.inc.php`, and run
+   `php tools/upgrade.php upgrade`. It ends "Successfully upgraded to
+   version 3.6.0.0".
 2. Sign in as `dbarnes`.
 3. Settings › Website › "Plugins": tick "Eidos".
 4. "Appearance" › "Theme": choose "Eidos" in "Theme".
-5. Read "Tagline": the English box, then the "French" one.
+5. Read "Tagline": the English box and the line under it; then press
+   "French" at the top of the form and read the French box.
 6. Click "Save".
-7. Reload the page and read "Tagline" again.
+7. Reload the page and read "Tagline" again, as in step 5.
 
-[OMP and OPS on `main`, and the three apps on 3.5: no bundled theme
-has a multilingual setting, so the steps end at step 1, with the
-origin issue's own row (`defaultthemeplugin`, `tagline`) and a read of
-it: `SELECT setting_value FROM plugin_settings WHERE setting_name = 'tagline';`.]
+[OMP and OPS on `main`, and OJS, OMP and OPS on 3.5: no bundled theme
+there has a multilingual setting, so the precondition is the same
+INSERT with `'defaultthemeplugin'` in place of `'eidostheme'` (the
+origin issue's case), the steps end at step 1, and the row is read:
+`SELECT setting_value FROM plugin_settings WHERE setting_name = 'tagline';`.]
 
 **Expected:** after step 1 the stored value is keyed `en` and `fr_CA`.
 In step 5 the English box holds "lt11d English tagline" and the French
@@ -100,18 +109,18 @@ box "lt11d slogan français"; after steps 6 and 7 both are still there.
 "{\"en_US\":\"lt11d English tagline\",\"fr_CA\":\"lt11d slogan français\"}"
 ```
 
-In step 5 the English box is empty and the French box holds "lt11d
-slogan français"; under the field the form says "2/2 languages
-completed". Step 6 answers "Saved" (`PUT /index.php/publicknowledge/api/v1/contexts/1/theme`,
-200), and the stored value is now:
+In step 5 the English box is empty, the line under it says "2/2
+languages completed", and the French box holds "lt11d slogan
+français". Step 6 answers "Saved"
+(`PUT /index.php/publicknowledge/api/v1/contexts/1/theme`, 200), and
+the stored value is now:
 
 ```
 "{\"fr_CA\":\"lt11d slogan français\",\"en\":null}"
 ```
 
-After step 7 the English box is still empty and the form says "1/2
-languages completed": "lt11d English tagline" is no longer stored
-anywhere.
+After step 7 the English box is still empty and the line says "1/2
+languages completed": "lt11d English tagline" is no longer stored.
 
 ## Cause
 
@@ -129,40 +138,44 @@ Manager's `blockTitle` and `blockContent` (added later by
 `object`, keeps its `en_US` key.
 
 After the upgrade `ThemePlugin::getOptionValues()` returns that object
-as it is stored, `PKPThemeForm` hands it to the multilingual field, and
-the field shows one box per supported locale, `en` and `fr_CA`: there is
-no `en` key, so the English box is empty. The field's "languages
-completed" count reads the keys it was given, `en_US` included, hence
-"2/2". On "Save" `PKPContextController::editTheme()` hands the field's
-value, keyed by the supported locales, to `saveOption()`, which replaces
-the whole row; the `en_US` text is dropped.
+as it is stored, and `PKPThemeForm` hands it to the multilingual field,
+which shows one box per form locale, `en` and `fr_CA`: there is no `en`
+key, so the English box is empty. ui-library `FieldBase.vue`
+`multilingualFieldsCompleted()` counts the non-empty values whatever
+their keys, hence "2/2". On "Save", ui-library `Form.vue`
+`submitValues()` sends only the keys that are form locales, so `en_US`
+is dropped in the browser; `PKPContextController::editTheme()` passes
+the value on unchanged to `saveOption()`, which replaces the row.
+
+The reader's pages use `ThemePlugin::getLocalizedOption()`, whose
+`getBestLocalizedData()` falls back to the first non-empty value when
+the page's locale and the primary locale have none. So before the save
+a page whose language changed code shows the first text stored: here
+the English text, which comes first, on English pages; where two of a
+journal's languages changed code (German and English), both show the
+same one. After the save the English pages fall back to the French
+text.
 
 The 3.5 rename has the same gap: lib/pkp
 `classes/migration/upgrade/v3_5_0/I9707_WeblateUILocales.php` `up()`
 rewrites `plugin_settings` values only for `blockTitle` and
 `blockContent`, so a theme option keyed `fr_FR`, `pt_PT`, `zh_CN` or
-another code 3.5 renamed keeps its old key after an upgrade from 3.4
-(read in the code, not walked).
+another code 3.5 renamed keeps its old key after an upgrade from 3.4.
 
 Reach:
 
 - Every theme with a multilingual option (`isMultilingual`), on the
-  three apps, for a journal's settings and for the site's
-  (Administration › "Site Settings" › "Appearance", `context_id` 0,
-  read in the code): the stored row was read unchanged after the upgrade on
-  OJS, OMP and OPS, `main` and 3.5 (walked); the form was seen on OJS
-  `main` only, where Eidos is the one bundled theme with such options.
-- The reader's pages (code): `ThemePlugin::getLocalizedOption()` falls
-  back to the first non-empty value of the object, so before the save a
-  reader can get the text of another language (on a German and English
-  journal, the English text on German pages); after the save, the
-  English pages fall back to the French text. Not walked: Eidos shows
-  "Tagline" only beside an uploaded logo.
+  three apps: the stored row was seen unchanged after the upgrade on
+  OJS, OMP and OPS, `main` and 3.5; the form was seen on OJS `main`
+  only. The site's own theme settings (Administration › "Site Settings"
+  › "Appearance", `context_id` 0) are stored the same way (code).
+- The reader's pages, and the 3.4 → 3.5 case above: read in the code,
+  not seen on screen.
 - Any other plugin that stores a locale-keyed object in
   `plugin_settings` (code): none bundled besides themes and the Custom
   Block Manager; third-party plugins that do so are hit the same way.
-- Installs already upgraded: their rows still hold the old keys
-  (walked: the rows above), so a fix must repair stored data, not only
+- Installs already upgraded: their rows still hold the old keys until
+  their first save, so a fix must repair stored data, not only change
   the 3.4 and 3.5 steps.
 
 ## Proposed fix
@@ -170,10 +183,11 @@ Reach:
 A proposal; the team decides. Add one upgrade migration in pkp-lib,
 `PKP\migration\upgrade\v3_5_0\I12129_RepairPluginSettingLocaleKeys`,
 that renames the locale keys of every locale-keyed object in
-`plugin_settings`, and register it in each app's
-`dbscripts/xml/upgrade.xml` where `I13778_RepairRenamedLocaleDefaults`
-already runs: in the 3.5.0.0 step (an upgrade from 3.3 or 3.4) and in
-the 3.5.0.x step (an install already on 3.5). The diffs:
+`plugin_settings`. Register it in each app's `dbscripts/xml/upgrade.xml`
+in the two blocks where `I13778_RepairRenamedLocaleDefaults` runs: the
+`minversion="3.1.0.0" maxversion="3.4.9.9"` block (an upgrade from 3.3
+or 3.4), and the `minversion="3.5.0.0" maxversion="3.5.0.99"` block (an
+install already on 3.5). The diffs:
 [fix-ojs.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/upgrade-theme-option-texts-lose-english/fix-ojs.diff),
 [fix-omp.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/upgrade-theme-option-texts-lose-english/fix-omp.diff),
 [fix-ops.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/upgrade-theme-option-texts-lose-english/fix-ops.diff)
@@ -181,13 +195,19 @@ the 3.5.0.x step (an install already on 3.5). The diffs:
 
 The migration:
 
-- builds one map from both renames, chained
-  (`MergeLocalesMigration::getAffectedLocales()`, then
-  `I9707_WeblateUILocales::getAffectedLocales()`: `en_US` → `en`,
-  `bs_BA` → `bs` → `bs_Latn`), leaving out any old code that is still
-  in `site.installed_locales`, as `I13778` does, so a code that is
-  valid again on 3.5 (`bs`, `pt_PT`) is not touched where the install
-  uses it;
+- builds one map from both renames, chained:
+  `MergeLocalesMigration::getAffectedLocales()`, then
+  `I9707_WeblateUILocales::getAffectedLocales()`. So `en_US` → `en`,
+  `bs_BA` → `bs` → `bs_Latn`, and Norwegian Bokmål, renamed `nb_NO` →
+  `nb` in 3.4 and back to `nb_NO` in 3.5, keeps `nb_NO` from 3.3 while a
+  3.4 `nb` becomes `nb_NO`;
+- leaves out any old code that is in `site.installed_locales`. That is
+  the test of whether the install still has a language under that code.
+  `I13562_RepairWeblateUILocales` skips old codes that are still valid
+  in `Locale::getWeblateLocaleNames()`, but that list holds `en_US`, so
+  its test would keep the very key this issue is about. On a stock
+  install no old code is installed after the upgrade; the test guards a
+  locale folder an install added itself under an old code;
 - reads the `plugin_settings` rows of type `object`, decodes each once
   or twice (`saveOption()` encodes twice), and acts only on an object
   whose keys are all locales (`Locale::isLocaleValid()` or an old code
@@ -196,24 +216,22 @@ The migration:
   code unless it is empty, and writes the object back in the shape it
   was read in.
 
-It follows the repair pattern the 3.5 locale fixes use
-(`I13562_RepairWeblateUILocales`, `I13778_RepairRenamedLocaleDefaults`:
-an idempotent migration in both steps), keeps what `pkp/pkp-lib#8598`
-was for (every stored locale follows the new codes), and covers every
-plugin, not a list of setting names. Tried on `main`, OJS, OMP and OPS:
+It runs where the 3.5 locale repairs run and, like them, can run twice
+without harm. It keeps what `pkp/pkp-lib#8598` was for: every stored
+locale follows the new codes. Tried on `main` on OJS, OMP and OPS:
 after the upgrade the value is keyed `en` and `fr_CA`, and on OJS the
 English box shows "lt11d English tagline" in step 5 and still does
-after "Save" and a reload. The neighbour check, the 3.3 dataset
-upgraded with one object keyed by `en_US` and a non-locale key and one
-keyed by locales that did not change, left both as they were and read
-every `plugin_settings` row the same with the fix in and out.
+after "Save" and a reload. A check that the fix reaches no further:
+two extra rows, one object keyed by `en_US` and a key that is not a
+locale, and one keyed by codes that did not change, came through the
+upgrade untouched, and every `plugin_settings` row read the same with
+the fix in and out.
 
 **Alternatives:**
 
 - Rename the keys inside `MergeLocalesMigration` and
   `I9707_WeblateUILocales` themselves: fixes the next upgrades from 3.3
-  and 3.4, but not the installs already upgraded, which need the repair
-  anyway.
+  and 3.4 only.
 - List the theme options by loading the theme plugins in the migration
   (`isMultilingual`): exact, but a theme's `init()` is written for a
   request (Eidos's reads the request's context), and a theme not yet
@@ -226,34 +244,21 @@ every `plugin_settings` row the same with the fix in and out.
 once and twice, a key kept when the new one already has text, a list
 and an object with a non-locale key left alone); the upgrade from the
 3.3 dataset in pkp's CI then covers the step. The migration and the two
-`upgrade.xml` lines apply to `stable-3_5_0` as written. A note for the
-team: an install that saved its theme settings after the upgrade has
-already lost the old text; the migration cannot bring it back.
+`upgrade.xml` lines apply to `stable-3_5_0` as written.
 
-Medium: one upgrade migration in pkp-lib with a repair of stored data,
-registered in the three apps' upgrade scripts, and its test.
+Medium: one upgrade migration in pkp-lib that repairs stored data,
+registered in three apps.
 
 ## Evidence
 
 - Kept script:
   `shared/playwright/checks/issues/upgrade-theme-option-texts-lose-english/walk.js`
-  with `lib.js` beside it. Before each run
-  `PKP_E2E_DATASET_BRANCH=stable-3_3_0 npm run fleet-prep -- --feature <f> --dataset <n> --reset`
-  (it writes the 3.3 dataset's own `config.inc.php` into the fleet's
-  config; the script then loads the 3.3 dump itself, adds the row and
-  runs the upgrade), then
-  `bin/app-lock.sh shared ojs,omp,ops -- env PROBE_FEATURE=<f> PROBE_AGENT=<a> node bin/probe.js all shared/playwright/checks/issues/upgrade-theme-option-texts-lose-english/walk.js`;
-  on 3.5 with `PKP_E2E_LINE=stable-3_5_0` in front of both and
-  `PROBE_RUN=r35`. `LT_MODE=nb` runs the neighbour check alone.
-- Fix trial on `main`, one command under
-  `bin/app-lock.sh exclusive ojs,omp,ops`: `node bin/try-fix.js apply`
-  of `fix-<app>.diff` to each app, the 3.3 reset and the walk
-  (`PROBE_RUN=fix`), the reset and `LT_MODE=nb` (`PROBE_RUN=nb-in`),
-  `node bin/try-fix.js revert`, the reset and `LT_MODE=nb`
-  (`PROBE_RUN=nb-out`); the neighbour's row digests matched on each app
-  (38, 42 and 29 rows). The unit test proposed was not written.
-- The precondition row is SQL because no bundled 3.3 theme has a
-  multilingual option. It writes what 3.3's
+  with `lib.js` beside it, run after a reset of a dataset install to
+  the 3.3 dataset:
+  `PROBE_FEATURE=<f> PROBE_AGENT=<a> node bin/probe.js all shared/playwright/checks/issues/upgrade-theme-option-texts-lose-english/walk.js`
+  (`LT_MODE=nb` runs the check that the fix reaches no further). The
+  unit test proposed was not written.
+- The precondition's SQL writes what 3.3's
   `PKPContextHandler::editTheme()` → `ThemePlugin::saveOption()` →
   `Plugin::updateSetting()` → `PluginSettingsDAO::updateSetting()`
   writes for a multilingual value: `getType()` gives `object`,
@@ -262,17 +267,18 @@ registered in the three apps' upgrade scripts, and its test.
   `classes/plugins/ThemePlugin.inc.php` `saveOption()`,
   `classes/plugins/PluginSettingsDAO.inc.php` `updateSetting()`,
   `classes/db/DAO.inc.php` `convertToDB()`, `JSON_UNESCAPED_UNICODE`);
-  the origin issue's own rows have that twice-encoded shape. The row
-  is written for Eidos (`eidostheme`), which 3.3 does not have, because
-  it is the only bundled theme on any version with a multilingual
-  option; the migrations do not look at the plugin name.
-- Walked on `main` (OJS b1ec034783, OMP 49428969e, OPS 54f4eb68d5;
+  the origin issue's rows have that twice-encoded shape. It does not
+  fit REPORT.md's exception for SQL preconditions (state only an
+  outside service creates): the screens create it only with a theme
+  from outside the release or an edited bundled theme, and the SQL is
+  the one way that leaves the release's code as shipped. The upgrade
+  does not look at the plugin name, so Eidos, absent from 3.3, stands
+  in for that theme.
+- Reproduced on `main` (OJS b1ec034783, OMP 49428969e, OPS 54f4eb68d5;
   lib/pkp 8b5643375d) and on `stable-3_5_0` (OJS de74352074, OMP
   f9910f58e, OPS d32fe2c0b1; lib/pkp ce61febf00), PostgreSQL, from
   pkp/datasets `<app>/stable-3_3_0/pgsql` (3.3.0.25), upgraded to
-  3.6.0.0 and 3.5.0.7. Steps 2-7 on OJS `main` only; OMP, OPS and 3.5
-  read the row after step 1 (no bundled theme there has a multilingual
-  option). MySQL not checked; the migration code reads no
+  3.6.0.0 and 3.5.0.7. MySQL not checked; the migration code reads no
   database-specific feature.
 - 3.4 (code): `MergeLocalesMigration::up()` on pkp-lib
   `origin/stable-3_4_0` (c0bff44f51) has the same settings-table loop
@@ -282,20 +288,18 @@ registered in the three apps' upgrade scripts, and its test.
   `upstream/stable-3_3_0` 8c435cf489, lib/pkp `origin/stable-3_3_0`
   1b0700cb7f): no locale rename; 3.3 writes the `en_US` keys.
 - Introduced: `MergeLocalesMigration.php` came whole with e5feea4c4b
-  (Dimitris Efstathiou, "pkp/pkp-lib#8598 Merge Fixes"), in PR
-  `pkp/pkp-lib#8650` "Standardize locale codes" by Alec Smecher, merged
-  2023-02-17; its `plugin_settings` handling was the settings-table
-  loop only. The Custom Block Manager keys were added by 1d60ce3fbb
-  (`pkp/pkp-lib#9152`, PR `pkp/pkp-lib#9156`, 2023-07-13); the 3.5
-  counterpart in `I9707_WeblateUILocales` by f50463790b
+  (Dimitris Efstathiou, "pkp/pkp-lib#8598 Merge Fixes", 2023-02-14), in
+  PR `pkp/pkp-lib#8650` "Standardize locale codes" by Alec Smecher
+  (asmecher), merged 2023-02-17; its `plugin_settings` handling was the
+  settings-table loop only. The Custom Block Manager keys were added by
+  1d60ce3fbb (`pkp/pkp-lib#9152`, PR `pkp/pkp-lib#9156`, 2023-07-13);
+  the 3.5 counterpart in `I9707_WeblateUILocales` by f50463790b
   (`pkp/pkp-lib#10729`, 2024-12-18).
-- Upstream search (2026-12-11), pkp/pkp-lib, pkp/ojs, pkp/omp,
-  pkp/ops, pkp/ui-library: "theme option en_US upgrade", "theme
-  options locale upgrade", "multilingual theme option",
-  "MergeLocalesMigration plugin_settings", "theme settings lost after
-  upgrade", "I9707_WeblateUILocales plugin_settings", "custom block
-  en_US upgrade". Only the origin matches. `pkp/pkp-lib#6186` and
-  `pkp/pkp-lib#9803` (multilingual theme options failing to save) and
-  `pkp/pkp-lib#10729` (I9707 and the custom blocks) are other faults.
-- Unverified: the reader-page fallback in Cause's reach (code read);
-  the 3.4 → 3.5 case for codes 3.5 renamed (code read).
+- Upstream (searched 2026-12-11 in pkp/pkp-lib, pkp/ojs, pkp/omp,
+  pkp/ops and pkp/ui-library): only the origin matches.
+  `pkp/pkp-lib#6186` and `pkp/pkp-lib#9803` (multilingual theme options
+  failing to save) and `pkp/pkp-lib#10729` (I9707 and the custom
+  blocks) are other faults.
+- Not seen on screen: the reader's pages (Eidos shows "Tagline" only
+  beside an uploaded logo) and the 3.4 → 3.5 case; both rest on the
+  code read in Cause.

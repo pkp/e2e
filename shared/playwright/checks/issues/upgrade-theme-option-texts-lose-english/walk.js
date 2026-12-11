@@ -3,7 +3,8 @@
 // locale key en_US, so the theme's settings form shows the English box empty, and the next "Save"
 // writes the empty English box over it.
 // The Steps, per app:
-//   precondition: the stable-3_3_0 default dataset loaded as a 3.3 install (lib.js load33), with the
+//   precondition: the stable-3_3_0 default dataset's dump, files and config loaded (lib.js load33; no 3.3
+//     code runs), with the
 //     row 3.3 writes when a manager saves a multilingual theme option "tagline" in English and French
 //     (lib.js insertOption; no theme bundled with 3.3 offers such an option). OJS: the row of the theme
 //     main bundles with a multilingual "Tagline", Eidos (`eidostheme`); OMP, OPS: no theme on main or
@@ -11,8 +12,9 @@
 //     and is read in the database only.
 //   1. php tools/upgrade.php upgrade (the install's config kept).
 //   2-6 (OJS on main): sign in as dbarnes; Settings > Website > "Plugins": Eidos ticked when it is not;
-//     "Appearance" > "Theme": choose "Eidos", read the "Tagline" boxes; "Save"; reload, choose "Eidos",
-//     read the boxes again; the row read after each.
+//     "Appearance" > "Theme": choose "Eidos", read the "Tagline" English box and the "languages completed"
+//     line, press the form's "French" toggle, read the French box; "Save"; reload, read them again the
+//     same way; the row read after each.
 // LT_MODE=nb is the neighbour check, which runs alone: the 3.3 dataset with two rows a key rename must
 // leave alone (lt11dneighbourplugin: an object keyed by en_US and a non-locale key; a value keyed fr_CA
 // and es), upgraded, and every plugin_settings row read with a digest. The fix in and out must read the same.
@@ -61,6 +63,13 @@ async function openTheme(page, app, choose) {
         await sleep(500);
     }
     o.boxes = await boxes(panel);
+    o.counter = await panel.locator(`[id*="-${SETTING}-"]`).first().locator('xpath=ancestor::*[contains(@class,"pkpFormField")][1]')
+        .innerText().then((t) => (t.match(/\d+\/\d+ languages completed/) || [null])[0]).catch(() => null);
+    // The form's language toggle: "French" shows the French boxes beside the English ones.
+    const toggle = panel.getByRole('button', {name: 'French', exact: true}).first();
+    o.frenchToggle = await toggle.click({timeout: 10_000}).then(() => 'clicked').catch((e) => `not clicked: ${flat(e.message, 120)}`);
+    await sleep(400);
+    o.boxesWithFrench = await boxes(panel);
     return {o, panel};
 }
 
