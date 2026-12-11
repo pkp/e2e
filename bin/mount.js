@@ -146,7 +146,7 @@ function mount(appName) {
         // and public dirs (harness.md "Dataset fleets").
         '/config.test.*.inc.php',
         '/public-ds*/',
-        // bin/dataset-build.js's scratch installs' public dirs.
+        // A dataset build's scratch install's public dir (dataset/lib/install.js).
         '/public-build*/',
         '/.env.playwright',
     ]);

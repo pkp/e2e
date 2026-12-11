@@ -11,13 +11,15 @@
  * the screens look them up.
  *
  * The Builder holds the run: the address, one signed-in Session per user
- * (`b.as('dbarnes')`), the mail catcher, and `b.step()`, which prints one
- * progress line per step and names the step in any error.
+ * (`b.as('dbarnes')`), the mail catcher, and `b.step()`, a Playwright
+ * test step (the report and the trace show it with its time) that names
+ * the step in any error.
  */
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const {Session, formFields, checkboxByLabel, selectOptions, setFields, inputValue, decodeEntities} = require('./session.js');
+const {test} = require('@playwright/test');
 const {MailCatcher} = require('./mail.js');
 
 /** The dataset's password convention: the username twice; admin's is admin. */
@@ -25,33 +27,38 @@ function passwordOf(username) {
     return username === 'admin' ? 'admin' : `${username}${username}`;
 }
 
-let requestCount = 0;
-
 class Builder {
-    constructor({app, env, filesDir}) {
+    /**
+     * @param {{app: string, env: object, filesDir: string, playwright: object}} options
+     *   env: BASE_URL (where the app answers), PUBLIC_URL (the address the
+     *   app is told it has, when not BASE_URL: sent as the Host of every
+     *   request, so the links the app writes carry it), MAIL_URL and the
+     *   installer's DBTYPE, DBHOST, DBNAME, DBUSERNAME, DBPASSWORD, FILESDIR;
+     *   playwright: the `playwright` fixture, for the sessions' request contexts.
+     */
+    constructor({app, env, filesDir, playwright}) {
         this.app = app;
         this.env = env;
         this.baseUrl = env.BASE_URL.replace(/\/+$/, '');
+        this.publicUrl = (env.PUBLIC_URL || env.BASE_URL).replace(/\/+$/, '');
+        this.playwright = playwright;
         this.filesDir = filesDir;
         this.mail = new MailCatcher(env.MAIL_URL);
         this.sessions = new Map();
-        this.steps = 0;
+        this.retired = []; // browsers of users who signed out, closed before the next step
         this.context = null; // the context's url path, once the script sets it
         this.current = null; // the step running now
         this.data = {}; // what the script looked up and keeps (ids by name…)
     }
 
-    requests() {
-        return requestCount;
-    }
-
     newSession(name) {
-        const s = new Session(this.baseUrl, {name});
+        const host = this.publicUrl === this.baseUrl ? {} : {Host: new URL(this.publicUrl).host};
+        const s = new Session(() => this.playwright.request.newContext({baseURL: this.baseUrl, extraHTTPHeaders: host}), {name});
         const raw = s.raw.bind(s);
-        s.raw = (...args) => {
-            requestCount++;
+        s.raw = (method, url, options) => {
             s.step = this.current;
-            return raw(...args);
+            // A link the app wrote carries the address it is told it has; the request goes to where it answers.
+            return raw(method, url.startsWith(`${this.publicUrl}/`) ? url.slice(this.publicUrl.length) : url, options);
         };
         return s;
     }
@@ -89,7 +96,9 @@ class Builder {
 
     /** Forget a user's browser (they signed out); the next `as()` signs in again. */
     signOut(username) {
+        const s = this.sessions.get(username);
         this.sessions.delete(username);
+        if (s) this.retired.push(s);
     }
 
     /** A browser nobody is signed in to. */
@@ -97,18 +106,22 @@ class Builder {
         return this.newSession('anonymous');
     }
 
+    /** Close every browser (the end of the run). */
+    async dispose() {
+        for (const s of [...this.retired.splice(0), ...this.sessions.values()]) await s.dispose();
+        this.sessions.clear();
+    }
+
     /**
      * One step: `fn(session)` as `username` (null: no session handed in),
-     * timed and printed; errors carry the label.
+     * a test step of that name; errors carry the label.
      */
     async step(label, username, fn) {
-        const started = Date.now();
-        this.current = `${label}${username ? ` (as ${username})` : ''}`;
-        const session = username ? await this.as(username) : null;
-        const result = await fn(session);
-        this.steps++;
-        console.log(`  ${label}${username ? ` — ${username}` : ''} (${((Date.now() - started) / 1000).toFixed(2)} s)`);
-        return result;
+        return test.step(`${label}${username ? ` — ${username}` : ''}`, async () => {
+            this.current = `${label}${username ? ` (as ${username})` : ''}`;
+            for (const s of this.retired.splice(0)) await s.dispose();
+            return fn(username ? await this.as(username) : null);
+        });
     }
 }
 
@@ -475,7 +488,7 @@ async function inviteToRole(b, s, {email: inviteeEmail, role, masthead = true}) 
  * with localized values as {locale: text}.
  */
 async function acceptInvitation(b, {id, since, user}) {
-    const base = b.baseUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const base = b.publicUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const link = await b.mail.waitFor({
         to: user.email,
         since,
@@ -483,7 +496,7 @@ async function acceptInvitation(b, {id, since, user}) {
     });
     const key = link[1];
     const s = b.anonymous();
-    await s.get(link[0].replace(b.baseUrl, ''), {expect: [200, 302]});
+    await s.get(link[0].replace(b.publicUrl, ''), {expect: [200, 302]});
     const page = await s.get(b.url(`en/invitation/accept?id=${id}&key=${key}`));
     const token = pageCsrf(page.body);
     if (!token) s.fail(page, 'no CSRF token on the accept page');
@@ -1320,7 +1333,7 @@ async function checkJobQueue(b) {
             const url = b.api(`jobs/${list}`, 'index');
             const answer = await s.getJson(url);
             if (answer.total !== 0) throw new Error(`${answer.total} ${label} jobs in the queue (${url})`);
-            read.push(url.replace(b.env.BASE_URL, ''));
+            read.push(url);
         }
         return read;
     });

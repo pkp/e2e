@@ -1,8 +1,8 @@
-_Generated from the scripts by `node dataset/build.js ops --describe --write`; do not edit._
+_Generated from the spec files by `npm run dataset-describe -- ops --write`; do not edit._
 
 # The OPS dataset
 
-What `node dataset/build.js ops` builds on a fresh OPS install, stage by stage: the setup, then 19 submissions. A submission's ID is its place in the build order; "Ends in" is its stage and status at the end, as `docs/process/dataset.md` words them. Every password is the username twice (`admin`: `admin`). "Through the wizard" means the author went through the submission wizard's screens; "through the API path" means the submission was made in one go, the shortcut the Cypress data suite takes.
+What `npm run dataset:ops` builds on a fresh OPS install, stage by stage: the setup, then 19 submissions. A submission's ID is its place in the build order; "Ends in" is its stage and status at the end, as `docs/process/dataset.md` words them. Every password is the username twice (`admin`: `admin`). "Through the wizard" means the author went through the submission wizard's screens; "through the API path" means the submission was made in one go, the shortcut the Cypress data suite takes.
 
 ## Setup
 

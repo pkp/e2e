@@ -108,7 +108,7 @@ listen there:
 | +0 … +19 | the runner's workers, one `php -S` each | Playwright `webServer` |
 | +50 | the probe server (`patterns.md` "Probe kit") | `npm run probe-servers -- --start` |
 | +61 … +69 | dataset fleet 1 … 9 ("Dataset fleets") | `npm run fleet-prep -- --dataset n` |
-| +70 … +79 | a dataset build 0 … 9 ("Building the dataset") | `npm run dataset-build -- <app> --n n` |
+| +70 … +72 | a dataset build on PostgreSQL, MySQL, MariaDB ("Building the dataset") | `npm run dataset:<app>` |
 | +80 … +89 | an app's own Cypress run 0 … 9 ("The stable lines") | `npm run cypress -- <app> --n n` |
 | +90 | the validation variant (below) | Playwright, or `probe-servers --start` when nothing answers |
 | +91 | the reauth variant (below) | Playwright, or `probe-servers --start` when nothing answers |
@@ -637,21 +637,31 @@ rules, how it is organised, and what differs from the Cypress-built
 dataset.
 
 ```bash
-npm run dataset-build -- ojs                  # build, dump to .reports/dataset-build/main-ojs-run/out, clean up
-npm run dataset-build -- omp --label x --keep # its own label; leave the server and the database up
-npm run dataset-compare -- ojs --a db:<reference> --b dump:.reports/dataset-build/main-ojs-run/out/ojs/main/pgsql
+npm run dataset:ojs                               # build, write to .reports/dataset-build/main-ojs-pgsql/out, clean up
+PKP_E2E_DATABASE=mysql npm run dataset:omp        # on MySQL (mariadb the same; npm run db -- start mysql)
+DATASET_KEEP=1 npm run dataset:ops                # leave the database, files and config for a look
+npm run dataset-describe -- ojs                   # what the build makes, from the spec files
+npm run dataset-compare -- ojs --a db:<reference> --b dump:.reports/dataset-build/main-ojs-pgsql/out/ojs/main/pgsql
 ```
 
-- **A build** (`bin/dataset-build.js`) is its own install on the slot's
-  checkout: database `<test db>_build_<label>`, a `php -S` at **base
-  port + 70 + n**, mail to the slot's Mailpit (the users accept their
-  invitations through the link in the mail), `public-build<n>/` in the
-  app root, run directory `.reports/dataset-build/<line>-<app>-<label>/`.
-  The dump lands in pkp/datasets layout under
-  `<run dir>/out/<app>/<branch>/pgsql/` (`database.sql`, `files/`,
-  `public/`, `config.inc.php`). The run ends with its server stopped and
-  its database and public directory removed; `--keep` keeps them. No
-  test lock: like a probe it has its own port and database.
+- **A build** (`configs/dataset-<app>.config.js`) runs on Playwright as
+  its runner: the stages are tests in spec files under
+  `dataset/apps/<app>/`, run in file order by one worker, without
+  retries, stopping at the first failure; no browser starts. It is its
+  own install on the slot's checkout: database `<test db>_build`, a
+  `php -S` at **base port + 70** (PostgreSQL), **+ 71** (MySQL) or
+  **+ 72** (MariaDB), mail to the slot's Mailpit (the users accept their
+  invitations through the link in the mail), `public-build-<database>/`
+  in the app root, run directory
+  `.reports/dataset-build/<line>-<app>-<database>/`. The app is told it
+  lives at `http://localhost`, as every dataset in pkp/datasets. The
+  dataset lands in pkp/datasets layout under
+  `<run dir>/out/<app>/<branch>/<database>/` (`database.sql`, `files/`,
+  `public/`, `config.inc.php`, `native-export-sample.xml`). The run ends
+  with its server stopped and its database, files and public directory
+  removed; `DATASET_KEEP=1` keeps them. No test lock: like a probe it
+  has its own port and database. Builds that share a Mailpit run one at
+  a time.
 - **The comparison** (`bin/dataset-compare.js`) reads two datasets, each
   a live database (`db:<name>`, never written) or a dump
   (`dump:<directory>`, loaded into a scratch database), and prints the

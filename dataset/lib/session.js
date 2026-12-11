@@ -2,8 +2,9 @@
  * @file dataset/lib/session.js
  *
  * One HTTP session against a PKP app, as one person's browser would hold
- * it: a cookie jar over Node's fetch, the session's CSRF token, and helpers
- * for the three kinds of write the screens send:
+ * it: a Playwright request context of its own (every request is in the
+ * test's trace), its cookies, the session's CSRF token, and helpers for
+ * the three kinds of write the screens send:
  *
  *   - the REST API (`api`): JSON bodies, or form-encoded ones the way
  *     jQuery's `$.param` encodes them (the older Vue forms post that way);
@@ -54,61 +55,65 @@ function param(data) {
 
 class Session {
     /**
-     * @param {string} baseUrl e.g. http://127.0.0.1:8070 (no trailing slash)
+     * @param {() => Promise<import('@playwright/test').APIRequestContext>} newContext makes the session's request context, on its first request
      * @param {{name?: string}} [options] name: whose browser this is, for messages
      */
-    constructor(baseUrl, {name = 'anonymous'} = {}) {
-        this.baseUrl = baseUrl.replace(/\/+$/, '');
+    constructor(newContext, {name = 'anonymous'} = {}) {
+        this.newContext = newContext;
+        this.context = null;
         this.name = name;
+        // Kept here, not in the request context's jar: the app sets its
+        // cookies for the host it is told it has (dataset/lib/install.js),
+        // which is not the address the requests go to.
         this.cookies = new Map();
         this.csrfToken = null;
         this.step = null; // the step the next error names
     }
 
-    url(path) {
-        return /^https?:\/\//.test(path) ? path : `${this.baseUrl}${path.startsWith('/') ? '' : '/'}${path}`;
-    }
-
-    cookieHeader() {
-        return [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; ');
-    }
-
     keepCookies(res) {
-        for (const c of res.headers.getSetCookie()) {
-            const [pair, ...attrs] = c.split(';');
+        for (const {name, value: cookie} of res.headersArray()) {
+            if (name.toLowerCase() !== 'set-cookie') continue;
+            const [pair, ...attrs] = cookie.split(';');
             const eq = pair.indexOf('=');
-            const name = pair.slice(0, eq).trim();
+            const key = pair.slice(0, eq).trim();
             const value = pair.slice(eq + 1).trim();
             const expired = attrs.some((a) => /^\s*max-age=(0|-)/i.test(a)) || value === 'deleted' || value === '';
-            if (expired) this.cookies.delete(name);
-            else this.cookies.set(name, value);
+            if (expired) this.cookies.delete(key);
+            else this.cookies.set(key, value);
         }
     }
 
+    /** Close the browser. */
+    async dispose() {
+        if (this.context) await (await this.context).dispose();
+        this.context = null;
+    }
+
     /**
-     * One request. Redirects are not followed; the answer is {status, headers, body, json, location}.
+     * One request. Redirects are not followed; the answer is {status, body, json, location, request}.
      * @param {string} method
      * @param {string} path
-     * @param {{body?: any, contentType?: string, headers?: object, summary?: string}} [options]
+     * @param {{body?: string, multipart?: FormData, contentType?: string, headers?: object, summary?: string}} [options]
      */
-    async raw(method, path, {body, contentType, headers = {}, summary} = {}) {
-        const url = this.url(path);
+    async raw(method, path, {body, multipart, contentType, headers = {}, summary} = {}) {
         const h = {
             Accept: 'application/json, text/html;q=0.9, */*;q=0.8',
             ...headers,
         };
-        if (this.cookies.size) h.Cookie = this.cookieHeader();
+        if (this.cookies.size) h.Cookie = [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; ');
         if (contentType) h['Content-Type'] = contentType;
+        this.context = this.context || this.newContext();
+        const context = await this.context;
         let res;
         try {
-            res = await fetch(url, {method, headers: h, body, redirect: 'manual'});
+            res = await context.fetch(path, {method, headers: h, data: body, multipart, maxRedirects: 0, failOnStatusCode: false});
         } catch (e) {
-            throw new StepError(this.step, {method, url, summary}, null, `no answer (${e.cause ? e.cause.code || e.cause.message : e.message})`);
+            throw new StepError(this.step, {method, url: path, summary}, null, `no answer (${e.message.split('\n')[0]})`);
         }
         this.keepCookies(res);
         const text = await res.text();
         let json;
-        if ((res.headers.get('content-type') || '').includes('json')) {
+        if ((res.headers()['content-type'] || '').includes('json')) {
             try {
                 json = JSON.parse(text);
             } catch {
@@ -116,12 +121,11 @@ class Session {
             }
         }
         return {
-            status: res.status,
-            headers: res.headers,
+            status: res.status(),
             body: text,
             json,
-            location: res.headers.get('location'),
-            request: {method, url, summary},
+            location: res.headers().location || null,
+            request: {method, url: res.url(), summary},
         };
     }
 
@@ -190,10 +194,10 @@ class Session {
         for (const [k, v] of Object.entries(fields)) form.append(k, String(v));
         for (const f of files) {
             const buffer = f.buffer || fs.readFileSync(f.path);
-            form.append(f.field, new Blob([buffer], {type: f.type || 'application/octet-stream'}), f.name);
+            form.append(f.field, new File([buffer], f.name, {type: f.type || 'application/octet-stream'}));
         }
         const answer = await this.raw('POST', path, {
-            body: form,
+            multipart: form,
             headers: {
                 'X-Csrf-Token': this.csrfToken || '',
                 'X-Requested-With': 'XMLHttpRequest',

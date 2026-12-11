@@ -17,8 +17,11 @@ same IDs. It is not a replay of the Cypress requests: what those tests
 do only to check a scenario (add something and delete it, publish and
 unpublish) is left out.
 
-Node 20, CommonJS, no dependencies. OJS, OMP and OPS, each in its own
-`apps/<app>/`.
+It runs on Playwright, this repo's test runner, used here as a runner
+only: each stage of a build is a "test" in a spec file, each submission
+has a spec file of its own, and every request goes through Playwright's
+request client, so a failed stage leaves a trace of what it sent. OJS,
+OMP and OPS, each in its own `apps/<app>/`.
 
 ## What the dataset holds
 
@@ -31,113 +34,147 @@ users and their roles, the sections, series, issues and categories).
 - OMP: [`apps/omp/README.md`](apps/omp/README.md)
 - OPS: [`apps/ops/README.md`](apps/ops/README.md)
 
-The pages are generated from the scripts: every stage carries a `story`,
-and every stage that makes a submission its author, title and final
-state. `node dataset/build.js ojs --describe` prints the page, without
-an install or any environment variable; adding `--write` rewrites the
-committed page. A build stops before its first request while the
-committed page differs from what `--describe` prints, so a change to a
-stage changes its description in the same commit.
+The pages are generated from the spec files: every stage carries a
+`story`, and every stage that makes a submission its author, title and
+final state. `npm run dataset-describe -- ojs` prints the page, without
+an install; adding `--write` rewrites the committed page, and `--check`
+(with no app: all three) fails while a committed page differs from what
+the spec files say, so a change to a stage changes its description in
+the same commit. The HTML report of a build shows the same stories on
+each stage.
 
 ## Running it
 
-On this repo's harness, `bin/dataset-build.js` does everything around
-the builder: a scratch database and install directory, a `php -S` on its
-own port, the run, a `pg_dump` in pkp/datasets layout, the cleanup.
+Playwright is the builder's runner, and only that: nothing is tested and
+no browser starts. A stage of the build is a test, the spec files run
+in the order of their names with one worker, and the first fault stops
+the run.
 
 ```
-npm run dataset-build -- ojs             # build, dump to .reports/dataset-build/…/out, clean up
-npm run dataset-build -- ojs --keep      # leave the server and the database up
-npm run dataset-build -- ops             # the same for OPS
+npm run dataset:ojs                               # build, write the dataset, clean up
+npm run dataset:omp
+npm run dataset:ops
+PKP_E2E_DATABASE=mysql npm run dataset:ojs        # on MySQL; mariadb the same
+DATASET_KEEP=1 npm run dataset:ojs                # leave the database, files and config for a look
 ```
 
-Elsewhere (pkp's CI, a laptop) run the builder against an app that is
-served but not yet installed, with the environment pkp's CI exports for
-its Cypress data run:
+A build is an install of its own on the slot's checkout
+(`dataset/lib/install.js`):
 
-```
-BASE_URL=http://127.0.0.1:8000 DBTYPE=PostgreSQL DBHOST=localhost \
-DBNAME=ojs-ci DBUSERNAME=ojs-ci DBPASSWORD=ojs-ci FILESDIR=/tmp/files \
-MAIL_URL=http://127.0.0.1:1080 node dataset/build.js ojs
-```
+- **The database**: `<test db>_build`, dropped and created before the
+  build. PostgreSQL by default, on the campaign's role;
+  `PKP_E2E_DATABASE=mysql` or `mariadb` uses the server
+  `npm run db -- start <mysql|mariadb>` runs. `TEST_DB_HOST`,
+  `TEST_DB_PORT`, `TEST_DB_USERNAME` and `TEST_DB_PASSWORD` name another
+  server; the role must be allowed to create databases.
+- **The server**: a `php -S` at base port + 70 (PostgreSQL), + 71
+  (MySQL) or + 72 (MariaDB), started and stopped by Playwright.
+- **The address**: the app is told it lives at `http://localhost`, the
+  address of every dataset in pkp/datasets. Every request carries that
+  Host, so the installer writes it into the config and each link the app
+  stores or mails carries it.
+- **Mail**: the slot's Mailpit (`MAILPIT_URL`, `TEST_SMTP_PORT`). The
+  users accept their invitations through the link in the mail. Nothing
+  is deleted there, but builds that share a Mailpit run one at a time:
+  an invitation mail is told from another build's only by recipient,
+  time and invitation ID.
+- **The run directory**: `.reports/dataset-build/<line>-<app>-<database>/`
+  with the install's config, its files, the server's log and
+  Playwright's `test-results/` (the trace of a failed stage holds every
+  request it sent: `npx playwright show-trace <trace.zip>`).
 
-- `BASE_URL`: the app's address.
-- `DBTYPE`: the installer's database driver, by its label or value
-  (`PostgreSQL`, `MySQLi`).
-- `DBHOST`, `DBNAME`, `DBUSERNAME`, `DBPASSWORD`: the database the
-  installer fills.
-- `FILESDIR`: the files directory the installer is given.
-- `MAIL_URL`: the mail catcher's HTTP address, Mailpit or Sendria. The
-  users accept their invitations through the link in the mail, as in the
-  suite. Nothing is deleted there, so a shared catcher is fine.
+After a complete build the dataset is written to
+`<run dir>/out/<app>/<branch>/<database>/` (`DATASET_OUT` names another
+place) as pkp's CI publishes one:
 
-The app must send its mail to that catcher and run its jobs at the end
-of each request (the default `job_runner`), as on pkp's CI.
+- `database.sql`: `pg_dump --clean` with the dataset's role `<app>-ci`
+  as owner, or `mysqldump --no-tablespaces`;
+- `files/` and `public/`;
+- `config.inc.php` with pkp/datasets' conventions: database and role
+  `<app>-ci` on `127.0.0.1`, `files_dir = files`,
+  `public_files_dir = public`, mail to `localhost:1025`;
+- `native-export-sample.xml`: the Native XML plugin's export of the
+  first issue (OJS), monograph (OMP) or preprint (OPS).
 
-`node dataset/build.js ojs --list` names the stages; `--from <stage>`
-and `--to <stage>` run a slice of them, for development against an
-install whose database already holds the stages before (keep a
-`pg_dump` per stage and restore it before each try: a stage is not
-idempotent).
+Then the database, the files and the public directory are removed;
+`DATASET_KEEP=1` keeps them and prints how to serve the install.
+
+`npx playwright test -c configs/dataset-ojs.config.js --list` names the
+stages. `--grep <stage>` runs a slice of them, for development: build
+once with `DATASET_KEEP=1`, then run the slice with `DATASET_RESUME=1`,
+which builds on what the kept run left instead of a fresh install. A
+stage is not idempotent, so keep a dump of the database to restore
+before each try.
 
 The output is one line per step, with the user it runs as and its
-time, a `== <stage>` line per stage and a total. The first fault stops
-the build with exit 1 and prints the step, the request, what was sent
-and the answer.
+time, and one per stage. The first fault stops the build with exit 1
+and prints the step, the request, what was sent and the answer.
 
 ## How it is organised
 
-- `build.js`: the command line, the environment, the stage loop, the
-  check that the overview pages are current.
-- `lib/describe.js`: the overview page of an app (`--describe`) from
-  its script's stages: the setup stages' stories, then one table row per
-  submission, numbered in build order.
-- `lib/session.js`: one person's browser: a cookie jar, the CSRF token,
-  and the three ways the screens write. The REST API (JSON, or
-  form-encoded like jQuery's `$.param`; PUT and DELETE as POST with
-  `X-Http-Method-Override`, as the UI sends them), the legacy
-  `$$$call$$$` handlers (JSON answer with a `status`), and plain page
-  forms. Also the HTML form reader (`formFields`) that yields what a
-  browser would submit, defaults included.
-- `lib/mail.js`: reads the catcher (Mailpit or Sendria), read-only.
-- `lib/pkp.js`: the `Builder` (sessions per user, `b.step()`) and the
-  verbs the three apps share: install, sign in, create a context,
-  invite and accept, register, submit through the wizard or the API
-  path, upload, contributors, decisions, participants, reviewers,
-  reviewer suggestions, reviews, versions, publish, the job queue check.
+- `configs/dataset-<app>.config.js`: the app's Playwright config, a
+  call of `lib/config.js`: one worker, no retries, stop at the first
+  failure, the scratch install around the run.
+- `lib/test.js`: the `test` the spec files declare their stages with,
+  the run's Builder as its `b` fixture, and `about()`, which makes a
+  stage's description the test's annotations.
+- `lib/install.js`: the scratch install and the dataset written at the
+  end.
+- `lib/describe.js` and `lib/overview.js`: the overview page of an app,
+  from its stages' annotations: the setup stages' stories, then one
+  table row per submission, numbered in build order
+  (`npm run dataset-describe`).
+- `lib/session.js`: one person's browser: a Playwright request context,
+  its cookies, the CSRF token, and the three ways the screens write. The
+  REST API (JSON, or form-encoded like jQuery's `$.param`; PUT and
+  DELETE as POST with `X-Http-Method-Override`, as the UI sends them),
+  the legacy `$$$call$$$` handlers (JSON answer with a `status`), and
+  plain page forms. Also the HTML form reader (`formFields`) that yields
+  what a browser would submit, defaults included.
+- `lib/mail.js`: reads Mailpit through the suites' client, read-only.
+- `lib/pkp.js`: the `Builder` (sessions per user, `b.step()`, a
+  Playwright test step) and the verbs the three apps share: install,
+  sign in, create a context, invite and accept, register, submit
+  through the wizard or the API path, upload, contributors, decisions,
+  participants, reviewers, reviewer suggestions, reviews, versions,
+  publish, the job queue check.
 - `lib/ojs-ops.js`: the verbs OJS and OPS share but OMP has not: the
   section grid and galleys (OJS's article galley grid, OPS's preprint
   galley grid), each looking up its app's handler by `b.app`.
-- `apps/ojs/`: OJS. `ojs.js` holds the OJS-only verbs (issues, issue
-  assignment, scheduling); `setup.js` the journal's setup stages before
-  any submission (the suite's `10-ApplicationSetup`); `submissions/`
-  the 20 submissions (the suite's `60-content`), one file per spec,
-  named after it (`AmwandengaSubmission.js` for
-  `AmwandengaSubmission.cy.js`); `script.js` the stages, with the
-  submission files listed in the suite's order; `README.md` the
-  generated overview page.
+- `apps/ojs/`: OJS, its files named so that they run in the data
+  suite's order. `10-setup.spec.js` holds the install and the journal's
+  setup stages before any submission (the suite's
+  `10-ApplicationSetup`); `60-submissions/` the 20 submissions (the
+  suite's `60-content`), one spec file per Cypress spec, named after it
+  (`AmwandengaSubmission.spec.js` for `AmwandengaSubmission.cy.js`);
+  the alphabetical order of those files gives the submissions their
+  IDs. `90-finish.spec.js` checks that the job queue is empty and marks
+  the build complete. `ojs.js` holds the OJS-only verbs (issues, issue
+  assignment, scheduling); `README.md` is the generated overview page.
 - A submission's file reads top to bottom: the author and the
-  submission's metadata, then its stage or stages, each with its name,
-  its story, the facts the overview needs and its steps. What several
-  submissions share (the API path's submit, the editor's workflow
-  verbs, `spec`, which makes a stage of such a submission) is in
-  `submissions/common.js`; what only one does stays in its own file.
+  submission's metadata, then its stage or stages, each a
+  `test('<name>', about({…}), async ({b}) => {…})` with its story, the
+  facts the overview needs and its steps. What several submissions
+  share (the API path's submit, the editor's workflow verbs,
+  `aboutSubmission`, which describes the stage that makes such a
+  submission) is in `60-submissions/common.js`; what only one does
+  stays in its own file.
 - `apps/ops/`: OPS, organised the same way. `ops.js` holds the OPS-only
   verbs (the submission wizard's files, which in OPS are galleys;
-  posting); `setup.js` the server's setup stages (context,
+  posting); `10-setup.spec.js` the server's setup stages (context,
   users, the Preprints section's moderators, categories);
-  `submissions/` the 19 preprints, `CkwantesSubmission.js` the one
-  made through the wizard's screens, `CmontgomerieSubmission.js` the
-  one with two versions; `submissions/common.js` also has `posted`, the
-  stage of a preprint that is submitted and then posted.
+  `60-submissions/` the 19 preprints, `CkwantesSubmission.spec.js` the
+  one made through the wizard's screens, `CmontgomerieSubmission.spec.js`
+  the one with two versions; `60-submissions/common.js` also has
+  `posted`, the stage of a preprint that is submitted and then posted.
 - `apps/omp/`: OMP, organised the same way. `omp.js` holds the OMP-only
   verbs (series, a role's settings, chapters, publication formats with
-  their proofs and approvals); `setup.js` the press's setup stages
-  (context, users, categories, series); `submissions/` the 18 books,
-  `AfinkelSubmission.js` and `ZzeddSubmission.js` the two made through
-  the wizard's screens, `EditorialSubmission.js` the one the editor
-  submits; `submissions/common.js` also has the internal review and a
-  format's publication.
+  their proofs and approvals); `10-setup.spec.js` the press's setup
+  stages (context, users, categories, series); `60-submissions/` the 18
+  books, `AfinkelSubmission.spec.js` and `ZzeddSubmission.spec.js` the
+  two made through the wizard's screens, `EditorialSubmission.spec.js`
+  the one the editor submits; `60-submissions/common.js` also has the
+  internal review and a format's publication.
 - `files/`: the upload fixtures (the suite's dummy files).
 
 ## The rules

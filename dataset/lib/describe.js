@@ -1,18 +1,18 @@
 /**
  * @file dataset/lib/describe.js
  *
- * The readable overview of an app's dataset, made from its script alone
+ * The readable overview of an app's dataset, made from its stages alone
  * (no install, no request): the setup stages, then one table row per
  * submission. Every stage carries a `story`, a plain-English description;
  * a stage that makes a submission also carries `submission: {author,
- * title, ends}` (the author's username, the title as submitted, the final
- * stage and status in the words of docs/process/dataset.md). A stage
- * without `submission` after the first one that has it continues the
- * submission before it (OJS's amwandenga-review…): its story joins that
- * row.
+ * title, ends}` (dataset/lib/test.js). A stage without `submission` after
+ * the first one that has it continues the submission before it (OJS's
+ * amwandenga-review…): its story joins that row.
  *
- * The overview is committed as apps/<app>/README.md; build.js refuses to
- * build when that page differs from what this module makes now.
+ * The overview is committed as apps/<app>/README.md.
+ * dataset/lib/overview.js, a Playwright reporter, reads the stages from
+ * the spec files and prints, writes or checks that page
+ * (`npm run dataset-describe`).
  */
 'use strict';
 const fs = require('fs');
@@ -50,19 +50,17 @@ function categoryList(categories) {
 const cell = (text) => String(text).replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
 
 /**
- * The setup stages and the submissions of a script, in build order. A
- * submission's ID is its place among the stages that make one: the app
- * numbers submissions as they are created, and the script creates them in
- * this order.
+ * The setup stages and the submissions among `stages` ([{name, story,
+ * submission?}], in build order). A submission's ID is its place among
+ * the stages that make one: the app numbers submissions as they are
+ * created, and the build creates them in this order.
  */
-function overview(script) {
+function overview(stages) {
     const setup = [];
     const submissions = [];
-    for (const stage of script.stages) {
-        if (!stage.story) throw new Error(`stage "${stage.name}" has no story`);
+    for (const stage of stages) {
         if (stage.submission) {
             const {author, title, ends} = stage.submission;
-            if (!author || !title || !ends) throw new Error(`stage "${stage.name}": its submission needs author, title and ends`);
             submissions.push({id: submissions.length + 1, author, title, ends, stories: [stage.story]});
         } else if (submissions.length) {
             submissions[submissions.length - 1].stories.push(stage.story);
@@ -73,14 +71,14 @@ function overview(script) {
     return {setup, submissions};
 }
 
-/** The overview as Markdown (what `--describe` prints). */
-function describe(app, script) {
-    const {setup, submissions} = overview(script);
+/** The overview as Markdown. */
+function describe(app, stages) {
+    const {setup, submissions} = overview(stages);
     const out = [];
     out.push(`# The ${LABEL[app]} dataset`);
     out.push('');
     out.push(
-        `What \`node dataset/build.js ${app}\` builds on a fresh ${LABEL[app]} install, stage by stage: the setup, then ${submissions.length} ` +
+        `What \`npm run dataset:${app}\` builds on a fresh ${LABEL[app]} install, stage by stage: the setup, then ${submissions.length} ` +
             'submissions. A submission\'s ID is its place in the build order; "Ends in" is its stage and status at the end, ' +
             'as `docs/process/dataset.md` words them. Every password is the username twice (`admin`: `admin`). ' +
             '"Through the wizard" means the author went through the submission wizard\'s screens; ' +
@@ -105,18 +103,18 @@ function pagePath(app) {
 }
 
 /** The page as it should read: a one-line note, then the overview. */
-function page(app, script) {
-    return `_Generated from the scripts by \`node dataset/build.js ${app} --describe --write\`; do not edit._\n\n${describe(app, script)}`;
+function page(app, stages) {
+    return `_Generated from the spec files by \`npm run dataset-describe -- ${app} --write\`; do not edit._\n\n${describe(app, stages)}`;
 }
 
-/** Whether the committed page reads as the scripts describe the dataset now. */
-function pageIsCurrent(app, script) {
+/** Whether the committed page reads as the spec files describe the dataset now. */
+function pageIsCurrent(app, stages) {
     const file = pagePath(app);
-    return fs.existsSync(file) && fs.readFileSync(file, 'utf8') === page(app, script);
+    return fs.existsSync(file) && fs.readFileSync(file, 'utf8') === page(app, stages);
 }
 
-function writePage(app, script) {
-    fs.writeFileSync(pagePath(app), page(app, script));
+function writePage(app, stages) {
+    fs.writeFileSync(pagePath(app), page(app, stages));
     return pagePath(app);
 }
 
