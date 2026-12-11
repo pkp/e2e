@@ -1,0 +1,57 @@
+--- a/pages/user/UserHandler.php
++++ b/pages/user/UserHandler.php
+@@ -92,6 +92,7 @@
+             'individualSubscriptionTypesExist' => $individualSubscriptionTypesExist,
+             'institutionalSubscriptionTypesExist' => $institutionalSubscriptionTypesExist,
+             'paymentsEnabled' => $paymentManager->isConfigured(),
++            'subscriptionExists' => (bool) $request->getUserVar('subscriptionExists'),
+         ]);
+         $templateMgr->display('frontend/pages/userSubscriptions.tpl');
+     }
+@@ -181,9 +182,10 @@
+             if ($institutional) {
+                 $subscriptionForm = new UserInstitutionalSubscriptionForm($request, $user->getId());
+             } else {
+-                // Ensure user does not already have an individual subscription
++                // A user holds one individual subscription per journal: show it on "My Subscriptions",
++                // where its status and the way to pay or renew it are offered, and say why
+                 if ($subscriptionDao->subscriptionExistsByUserForJournal($user->getId(), $journal->getId())) {
+-                    $request->redirect(null, 'index');
++                    $request->redirect(null, 'user', 'subscriptions', null, ['subscriptionExists' => 1]);
+                 }
+                 $subscriptionForm = new UserIndividualSubscriptionForm($request, $user->getId());
+             }
+@@ -265,9 +267,10 @@
+             if ($institutional) {
+                 $subscriptionForm = new UserInstitutionalSubscriptionForm($request, $user->getId());
+             } else {
+-                // Ensure user does not already have an individual subscription
++                // A user holds one individual subscription per journal: show it on "My Subscriptions",
++                // where its status and the way to pay or renew it are offered, and say why
+                 if ($subscriptionDao->subscriptionExistsByUserForJournal($user->getId(), $journal->getId())) {
+-                    $request->redirect(null, 'index');
++                    $request->redirect(null, 'user', 'subscriptions', null, ['subscriptionExists' => 1]);
+                 }
+                 $subscriptionForm = new UserIndividualSubscriptionForm($request, $user->getId());
+             }
+--- a/templates/frontend/pages/userSubscriptions.tpl
++++ b/templates/frontend/pages/userSubscriptions.tpl
+@@ -14,6 +14,8 @@
+  * @uses $institutionalSubscriptionTypesExist boolean Have any institutional
+  *			subscription types been created?
+  * @uses $userInstitutionalSubscriptions array
++ * @uses $subscriptionExists boolean The user was sent here from a purchase of
++ *       a second individual subscription
+  *}
+ {include file="frontend/components/header.tpl" pageTitle="user.subscriptions.mySubscriptions"}
+ 
+@@ -57,6 +59,9 @@
+ 		<div class="my_subscription_individual">
+ 			<h3>{translate key="user.subscriptions.individualSubscriptions"}</h3>
+ 			<p>{translate key="subscriptions.individualDescription"}</p>
++			{if $subscriptionExists && $userIndividualSubscription}
++				{include file="frontend/components/notification.tpl" type="notice" messageKey="user.subscriptions.form.subscriptionExists"}
++			{/if}
+ 			{if $userIndividualSubscription}
+ 				<table class="cmp_table">
+ 					<tr>
