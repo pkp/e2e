@@ -26,8 +26,6 @@
  *   has been published in this category yet.".
  * - A12 🐞: S3 never reads the "Select Categories" window's arrow column
  *   heading.
- * - A20 🐞: S7 reads the marked link in the "Browse" block, never the
- *   breadcrumb's look.
  *
  * Seeding: scenario endpoints only (footnote s). Every scenario runs on its
  * own scratch preprint server (`u16s<n>opw…`) with a throwaway Preprint

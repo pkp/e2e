@@ -29,9 +29,8 @@
  * - A2, A6, A7, A8, A13 🐞: no test sets another order, follows the
  *   picture or reads its alternate text, types a "/" path, or submits
  *   with an editor ticked.
- * - A10, A18, A20, OPS1: the journal's and preprint server's block and
- *   breadcrumb, the delete dialog's box (serial S2 types in it), and the
- *   preprint server's window.
+ * - A10, A18, OPS1: the journal's and preprint server's block, the delete
+ *   dialog's box (serial S2 types in it), and the preprint server's window.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are only read. Every scenario runs on its own scratch press with

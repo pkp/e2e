@@ -326,10 +326,9 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
     a nested list: the top-level categories, each with its sub-categories
     under it, at every level. Each name links to its category's page. On a
     category's page the block marks that category's link: grayed, with a
-    grey bar at its left. While the block is in the sidebar, the last step
-    of every page's breadcrumb ("About the Journal", a category's name) is
-    drawn the same way; without the block it is plain grey text
-    ⚠ [A20](#a20). With no category at all, the block still shows
+    grey bar at its left. The last step of every page's breadcrumb ("About
+    the Journal", a category's name) stays plain grey text, with or without
+    the block. With no category at all, the block still shows
     "Browse" and the line "Categories", with nothing under it
     ⚠ [A10](#a10). <sup>h</sup> <sup>td12</sup>
 15. **On a press** {OMP}. While its "Settings" keep "Categories" ticked
@@ -936,8 +935,8 @@ Left out of the scenarios above, by reason:
     "Computer Science" under "Applied Science" ([OMP2](#omp2)): the guard
     the issue report proposes [report 2026-10-02]
   - {OJS OPS} the breadcrumb's last step without a left border while the
-    "Browse" block is placed ([A20](#a20)): the guard the issue report
-    proposes [report 2026-10-02]
+    "Browse" block is placed (Rule 14; the guard for A20, retired)
+    [report 2026-10-02]
   - {OJS OPS} a journal or server with no category showing no "Browse"
     block once it is placed ([A10](#a10)): the guard the issue report
     proposes [report 2026-10-02]
@@ -1008,8 +1007,6 @@ Left out of the scenarios above, by reason:
     dialog; scenario 2 types in it)
   - A19 (a category with one item, "1 Items"; Fields, the category's
     page; the scenarios keep two items or more on every page they count)
-  - A20 (the breadcrumb's grey bar while the "Browse" block is placed;
-    Rule 14)
   - A21 (the "Path" help in "Edit Category" for a saved category;
     Fields, "Path"; scenario 1 reads it in "Add Category")
   - A22 (the small copy's address typed for a category with no picture;
@@ -1082,7 +1079,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [A17](#a17) | A file that is not a picture, put in any image upload box, leaves a broken preview and a request for "[object Event]" | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A18](#a18) | The box where a manager types a category's name to delete it has no name for a screen reader | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A19](#a19) | A category with one item reads "1 Items" ("1 Titles" on a press) | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A20](#a20) | With the "Browse" block in a journal's sidebar, every page's breadcrumb gets a grey bar | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A22](#a22) | The picture address of a category with no picture never finishes loading | 🐞 | low · crash: server | issues (claude), 2026-11-10 — re-verified |
 | [A23](#a23) | A category page number typed past the last page opens an empty page instead of "404 Not Found" | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
 | [A24](#a24) | A damaged PNG as a category's "Cover Image" fails "Save" halfway, with "An unexpected error has occurred"; a new category is saved without the picture | 🐞 | medium · crash: server | — |
@@ -1307,18 +1303,6 @@ A category with one published item reads "1 Items" ("1 Titles" on a
 press) where "1 Item" is expected.
 Basis: probe, 2026-10-02. <sup>f-a19</sup>
 
-<a id="a20"></a>
-**A20 — With the "Browse" block in a journal's sidebar, every page's breadcrumb gets a grey bar** · 🐞 · low.
-While the "Browse" block is in the sidebar of a journal or a preprint
-server, the last step of every page's breadcrumb ("About the Journal", a
-category's name) gets a grey bar at its left and moves right by about
-half a letter, the way the block marks the category being viewed. Its
-grey colour stays as it was. Without the block the step has no bar.
-No released version has it: it came with a change on `main` and would
-ship with the next release. Pages work as before; the breadcrumb only
-looks like a selected menu entry.
-Basis: probe, 2026-10-02. <sup>f-a20</sup>
-
 <a id="a21"></a>
 **A21 — The "Path" help ends in the word "path", never in a saved category's own path** · ❓ · minor.
 Under "Path" the window reads "The category's URL will be:" with the
@@ -1495,6 +1479,9 @@ Basis: probe, 2026-10-02. <sup>f-ops1</sup>
 
 <a id="a15"></a>
 **A15 — Raw codes on the French category screens** · ✅ · retired. Overturned: a missing translation is no finding.
+
+<a id="a20"></a>
+**A20 — With the "Browse" block in a journal's sidebar, every page's breadcrumb gets a grey bar** · ✅ · retired. Fixed upstream (pkp/pkp-lib#12661, pkp/browse#20).
 
 ---
 
@@ -1790,8 +1777,10 @@ top-level categories with `subCategories` built recursively
 request is `<catalogPage>/category`; `templates/block.tpl` prints
 `plugins.block.browse` "Browse", then `{if $browseCategories}` the line
 `plugins.block.browse.category` "Categories" and the nested lists, the
-current link carrying class `current` (an inline style: left border,
-padding, grey). `$browseCategories` is a `LazyCollection`, an object, so
+current link carrying class `current` (the default theme's
+`sidebar.less` rule `.block_browse a.current`: left border, padding, the
+light text colour; the block's own inline style for `.current` went with
+pkp/browse#20, at the PR head `cd3d56b`, before its merge). `$browseCategories` is a `LazyCollection`, an object, so
 `{if}` holds even when it is empty. OMP `plugins/blocks/browse`: a
 settings file installed per press (`settings.xml`: `enabled` true,
 `browseNewReleases`, `browseCategories`, `browseSeries` all 1),
@@ -1810,9 +1799,12 @@ box ticked on a new context.
 Live-probed 2026-09-25 (Fields, the "Browse" block; Rules 14, 15; Settings
 bullets 7, 8), all three apps: note td12. The journal's and the server's
 "Browse" is a level-2 heading, the press's a `span.title` read as text
-(OMP3). The current link carries a 4 px grey left border with padding, and
-while the block is placed the breadcrumb's last step (`li.current`) gets
-the same (A20). OMP's block indents every `li.is_sub` one step and marks
+(OMP3). The current link carries a 4 px grey left border with padding.
+At the PR heads of pkp/pkp-lib#12661's second part (ojs `7cea22659d`,
+omp `aee7c49951`, ops `c9c3337740`), before their merge, on PKP's
+default dataset with the block placed: "Computer Vision" marked so in
+the block, the breadcrumb's last step with no bar on the category's page
+and on "About", all three apps. OMP's block indents every `li.is_sub` one step and marks
 the current category; with "New releases", "Categories" and "Series" all
 unticked it showed "Browse" alone (OMP4). Thirty top-level categories were
 all listed, with no cap.
@@ -2153,7 +2145,7 @@ with an empty HTML body; the description showed.
 
 <a id="fn-td12"></a>
 **td12** — Live-probed 2026-09-25 (Fields, the "Browse" block; Rules 14,
-15; Settings bullets 7, 8; A10, A20, OMP2, OMP3, OMP4), all three apps: on
+15; Settings bullets 7, 8; A10, OMP2, OMP3, OMP4), all three apps: on
 a scratch journal, server and press with no category, the block enabled
 ("The plugin "Browse Block" has been enabled.") and ticked on screen
 showed "Browse" and "Categories" with an empty list (OJS, OPS), or
@@ -2450,14 +2442,6 @@ Issue report: [pkp-e2e#590](https://github.com/pkp/e2e/issues/590) ([docs/issues
 "{$numTitles} Titles") has one form for every number. Live-probed
 2026-09-25, all three apps: "Physics" and "Quantum", one item each.
 Issue report: [pkp-e2e#587](https://github.com/pkp/e2e/issues/587) ([docs/issues/U16-A19-one-item-reads-1-items.md](../issues/U16-A19-one-item-reads-1-items.md)), shared with [Catalog browse A1](U68-catalog-browse.md#a1).
-
-<a id="fn-f-a20"></a>
-**f-a20** — Note h: the block's inline style for the class `current` also
-matches the breadcrumb's last step, `li.current`. Live-probed 2026-09-25,
-OJS and OPS: "About the Journal" had no bar before the block was placed and
-a 4 px left border in rgb(221, 221, 221) with padding after it, as every
-category page's breadcrumb did; OMP's breadcrumb had no bar.
-Issue report: [pkp-e2e#604](https://github.com/pkp/e2e/issues/604) ([docs/issues/U16-A20-browse-block-restyles-breadcrumb.md](../issues/U16-A20-browse-block-restyles-breadcrumb.md)).
 
 <a id="fn-f-a21"></a>
 **f-a21** — Note d: `CategoryForm` builds the description
