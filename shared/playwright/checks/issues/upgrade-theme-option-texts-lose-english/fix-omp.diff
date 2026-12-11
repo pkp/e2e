@@ -1,0 +1,138 @@
+--- a/dbscripts/xml/upgrade.xml
++++ b/dbscripts/xml/upgrade.xml
+@@ -171,6 +171,7 @@
+ 		<migration class="PKP\migration\upgrade\v3_5_0\I10962_UpdateEmailTemplateVariables"/>
+         <migration class="PKP\migration\upgrade\v3_5_0\I13283_RestoreDegradedOrcidFunctionality"/>
+ 		<migration class="PKP\migration\upgrade\v3_5_0\I13778_RepairRenamedLocaleDefaults"/>
++		<migration class="PKP\migration\upgrade\v3_5_0\I12129_RepairPluginSettingLocaleKeys"/>
+ 		<code function="downloadIPGeoDB"/>
+ 		<note file="docs/release-notes/README-3.5.0" />
+ 	</upgrade>
+@@ -188,6 +189,7 @@
+ 		<migration class="APP\migration\upgrade\v3_5_0\I13562_RepairWeblateUILocales"/>
+ 		<migration class="PKP\migration\upgrade\v3_4_0\I11758_RedispatchRegionCodesFixingJobs"/>
+ 		<migration class="PKP\migration\upgrade\v3_5_0\I13778_RepairRenamedLocaleDefaults"/>
++		<migration class="PKP\migration\upgrade\v3_5_0\I12129_RepairPluginSettingLocaleKeys"/>
+ 	</upgrade>
+ 
+ 	<upgrade minversion="3.3.0.0" maxversion="3.5.9.9">
+--- /dev/null
++++ b/lib/pkp/classes/migration/upgrade/v3_5_0/I12129_RepairPluginSettingLocaleKeys.php
+@@ -0,0 +1,117 @@
++<?php
++
++/**
++ * @file classes/migration/upgrade/v3_5_0/I12129_RepairPluginSettingLocaleKeys.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class I12129_RepairPluginSettingLocaleKeys
++ *
++ * @brief Rename the locale keys of the multilingual values stored in plugin_settings, such as a theme's
++ *   multilingual options, for the locales renamed by MergeLocalesMigration (3.4, e.g. en_US to en) and
++ *   I9707_WeblateUILocales (3.5, e.g. fr_FR to fr). Both renamed them for the Custom Block Manager only.
++ *   A key is renamed only when it is not an installed locale, and a value already stored under the new
++ *   key is kept, so the migration can run more than once.
++ */
++
++namespace PKP\migration\upgrade\v3_5_0;
++
++use Illuminate\Support\Facades\DB;
++use PKP\facades\Locale;
++use PKP\install\DowngradeNotSupportedException;
++use PKP\migration\Migration;
++use PKP\migration\upgrade\v3_4_0\MergeLocalesMigration;
++
++class I12129_RepairPluginSettingLocaleKeys extends Migration
++{
++    /**
++     * Run the migration.
++     */
++    public function up(): void
++    {
++        $installedLocales = json_decode(DB::table('site')->value('installed_locales') ?? '[]', true) ?: [];
++        $localeMap = $this->getLocaleMap($installedLocales);
++        if (empty($localeMap)) {
++            return;
++        }
++
++        DB::table('plugin_settings')
++            ->where('setting_type', '=', 'object')
++            ->chunkById(1000, function ($rows) use ($localeMap) {
++                foreach ($rows as $row) {
++                    $value = $this->renameLocaleKeys($row->setting_value, $localeMap);
++                    if ($value !== null) {
++                        DB::table('plugin_settings')
++                            ->where('plugin_setting_id', '=', $row->plugin_setting_id)
++                            ->update(['setting_value' => $value]);
++                    }
++                }
++            }, 'plugin_setting_id');
++    }
++
++    /**
++     * The old locale => new locale map of both renames, chained (en_US => en, bs_BA => bs => bs_Latn),
++     * without the old locales the install still has installed.
++     */
++    protected function getLocaleMap(array $installedLocales): array
++    {
++        $merged = MergeLocalesMigration::getAffectedLocales()->all();
++        $weblate = I9707_WeblateUILocales::getAffectedLocales();
++        $map = [];
++        foreach (array_unique([...array_keys($merged), ...array_keys($weblate)]) as $oldLocale) {
++            $newLocale = $merged[$oldLocale] ?? $oldLocale;
++            $newLocale = $weblate[$newLocale] ?? $newLocale;
++            if ($newLocale !== $oldLocale && !in_array($oldLocale, $installedLocales)) {
++                $map[$oldLocale] = $newLocale;
++            }
++        }
++        return $map;
++    }
++
++    /**
++     * The stored value with its locale keys renamed, in the shape it was stored in (ThemePlugin::saveOption()
++     * stores a multilingual option JSON encoded twice), or null when it is not a multilingual value or holds
++     * no old locale.
++     */
++    protected function renameLocaleKeys(?string $storedValue, array $localeMap): ?string
++    {
++        $value = json_decode($storedValue ?? '', true);
++        $encodedTwice = is_string($value);
++        if ($encodedTwice) {
++            $value = json_decode($value, true);
++        }
++        if (!is_array($value) || array_is_list($value) || !array_intersect_key($value, $localeMap)) {
++            return null;
++        }
++        foreach (array_keys($value) as $locale) {
++            if (!isset($localeMap[$locale]) && !Locale::isLocaleValid($locale)) {
++                return null;
++            }
++        }
++
++        $isBlank = fn (mixed $text): bool => $text === null || $text === '';
++        $renamed = [];
++        foreach ($value as $locale => $text) {
++            $newLocale = $localeMap[$locale] ?? $locale;
++            // A value stored under the new locale itself wins over the old locale's, unless it is blank
++            if (!array_key_exists($newLocale, $renamed)
++                || ($isBlank($renamed[$newLocale]) && !$isBlank($text))
++                || (!isset($localeMap[$locale]) && !$isBlank($text))) {
++                $renamed[$newLocale] = $text;
++            }
++        }
++
++        $encoded = json_encode($renamed, JSON_UNESCAPED_UNICODE);
++        return $encodedTwice ? json_encode($encoded, JSON_UNESCAPED_UNICODE) : $encoded;
++    }
++
++    /**
++     * Reverse the migration.
++     */
++    public function down(): void
++    {
++        throw new DowngradeNotSupportedException();
++    }
++}
