@@ -635,6 +635,9 @@ test.describe('categories', () => {
         const arts = await block.look('Arts');
         const zoology = await block.look('Zoology');
         expect(arts.color).not.toBe(zoology.color);
+        // The breadcrumb's last step has no bar (Rule 14).
+        await expect(category.currentCrumb()).toHaveText('Arts');
+        await expect(category.currentCrumb()).toHaveCSS('border-left-style', 'none');
 
         // Another category's link: "Optics" marked alone (Rule 14).
         await block.link('Optics').click();

@@ -2154,7 +2154,7 @@ matches the breadcrumb's last step, `li.current`. Live-probed 2026-09-25,
 OJS and OPS: "About the Journal" had no bar before the block was placed and
 a 4 px left border in rgb(221, 221, 221) with padding after it, as every
 category page's breadcrumb did; OMP's breadcrumb had no bar.
-Issue report: [pkp-e2e#604](https://github.com/pkp/e2e/issues/604) ([docs/issues/U16-A20-browse-block-restyles-breadcrumb.md](../../../../docs/issues/U16-A20-browse-block-restyles-breadcrumb.md)).
+Issue report: [pkp-e2e#604](https://github.com/pkp/e2e/issues/604), closed 2026-12-12 when the fix (`pkp/browse#20`, `pkp/ojs#6070`) showed on `main`; `ore` has no port of it yet.
 
 <a id="fn-f-a21"></a>
 **f-a21** — Note d: `CategoryForm` builds the description

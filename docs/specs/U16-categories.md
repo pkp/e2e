@@ -889,7 +889,8 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      "Categories" and under it "Arts", "Mathematics", "Science" and
      "Zoology", in that order, "Physics" under "Science" and "Optics"
      under "Physics", each a link; the "Arts" link is grayed, with a grey
-     bar at its left (Rules 2, 14).
+     bar at its left, and the breadcrumb's last step, "Arts", has no bar
+     (Rules 2, 14).
    - **Another category's link**: press "Optics": its page opens, and the
      block marks the "Optics" link alone (Rule 14).
    - **In French**: open the same address with "fr_CA/" before
@@ -934,9 +935,6 @@ Left out of the scenarios above, by reason:
   - {OMP} the press's "Browse" block nesting "Computer Vision" under
     "Computer Science" under "Applied Science" ([OMP2](#omp2)): the guard
     the issue report proposes [report 2026-10-02]
-  - {OJS OPS} the breadcrumb's last step without a left border while the
-    "Browse" block is placed (Rule 14; the guard for A20, retired)
-    [report 2026-10-02]
   - {OJS OPS} a journal or server with no category showing no "Browse"
     block once it is placed ([A10](#a10)): the guard the issue report
     proposes [report 2026-10-02]

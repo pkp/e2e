@@ -685,7 +685,8 @@ test.describe('Categories', () => {
         await setup.save();
 
         // The block: "Browse", the line "Categories", the tree in order, each
-        // a link; "Arts" marked, grayed with a grey bar (Rules 2, 14).
+        // a link; "Arts" marked, grayed with a grey bar, the breadcrumb's
+        // last step without one (Rules 2, 14).
         await cat.goto('arts', {locale: 'en'});
         await expect(block.root()).toBeVisible();
         await expect(block.root().getByRole('heading', {name: 'Browse', exact: true})).toBeVisible();
@@ -706,6 +707,8 @@ test.describe('Categories', () => {
         const [r, g, b] = (marked.barColor.match(/\d+/g) || []).map(Number);
         expect(r === g && g === b, `the bar is grey (${marked.barColor})`).toBe(true);
         expect(plain.barStyle).toBe('none');
+        await expect(cat.currentCrumb()).toHaveText('Arts');
+        await expect(cat.currentCrumb()).toHaveCSS('border-left-style', 'none');
 
         // Another category's link: "Optics" opens its page, marked alone
         // (Rule 14).
