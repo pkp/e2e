@@ -1,0 +1,121 @@
+/**
+ * @file dataset/lib/describe.js
+ *
+ * The readable overview of an app's dataset, made from its stages alone
+ * (no install, no request): the setup stages, then one table row per
+ * submission. Every stage carries a `story`, a plain-English description;
+ * a stage that makes a submission also carries `submission: {author,
+ * title, ends}` (dataset/lib/test.js). A stage without `submission` after
+ * the first one that has it continues the submission before it (OJS's
+ * amwandenga-review…): its story joins that row.
+ *
+ * The overview is committed as apps/<app>/README.md.
+ * dataset/lib/overview.js, a Playwright reporter, reads the stages from
+ * the spec files and prints, writes or checks that page
+ * (`npm run dataset-describe`).
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const LABEL = {ojs: 'OJS', omp: 'OMP', ops: 'OPS'};
+
+/** "a", "a and b", "a, b and c". */
+function and(items) {
+    return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+/** A username as the overview writes it. */
+const user = (username) => `\`${username}\``;
+
+/** The users of a setup list (each {username, role}) grouped by role, in their order: "`rvaca` (Journal manager); `dbuskins` and `sberardo` (Section editor)". */
+function roster(users) {
+    const roles = new Map();
+    for (const u of users) roles.set(u.role, [...(roles.get(u.role) || []), user(u.username)]);
+    return [...roles].map(([role, names]) => `${and(names)} (${role})`).join('; ');
+}
+
+/** A user's username by the full name the scripts pick them by. */
+function usernameOf(users, fullName) {
+    const u = users.find((x) => `${x.givenName.en} ${x.familyName.en}` === fullName);
+    if (!u) throw new Error(`no user "${fullName}" in the setup's list`);
+    return u.username;
+}
+
+/** Categories as the setup lists them ([title, path, parent title]): "Applied Science, Computer Science (under Applied Science), …". */
+function categoryList(categories) {
+    return and(categories.map(([title, , parent]) => (parent ? `${title} (under ${parent})` : title)));
+}
+
+const cell = (text) => String(text).replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
+
+/**
+ * The setup stages and the submissions among `stages` ([{name, story,
+ * submission?}], in build order). A submission's ID is its place among
+ * the stages that make one: the app numbers submissions as they are
+ * created, and the build creates them in this order.
+ */
+function overview(stages) {
+    const setup = [];
+    const submissions = [];
+    for (const stage of stages) {
+        if (stage.submission) {
+            const {author, title, ends} = stage.submission;
+            submissions.push({id: submissions.length + 1, author, title, ends, stories: [stage.story]});
+        } else if (submissions.length) {
+            submissions[submissions.length - 1].stories.push(stage.story);
+        } else {
+            setup.push(stage);
+        }
+    }
+    return {setup, submissions};
+}
+
+/** The overview as Markdown. */
+function describe(app, stages) {
+    const {setup, submissions} = overview(stages);
+    const out = [];
+    out.push(`# The ${LABEL[app]} dataset`);
+    out.push('');
+    out.push(
+        `What \`npm run dataset:${app}\` builds on a fresh ${LABEL[app]} install, stage by stage: the setup, then ${submissions.length} ` +
+            'submissions. A submission\'s ID is its place in the build order; "Ends in" is its stage and status at the end, ' +
+            'as `docs/process/dataset.md` words them. Every password is the username twice (`admin`: `admin`). ' +
+            '"Through the wizard" means the author went through the submission wizard\'s screens; ' +
+            '"through the API path" means the submission was made in one go, the shortcut the Cypress data suite takes.',
+    );
+    out.push('');
+    out.push('## Setup');
+    out.push('');
+    for (const stage of setup) out.push(`- **${stage.name}**: ${cell(stage.story)}`);
+    out.push('');
+    out.push('## Submissions');
+    out.push('');
+    out.push('| ID | Author | Title | Ends in | What it is |');
+    out.push('|---|---|---|---|---|');
+    for (const s of submissions) out.push(`| ${s.id} | ${user(s.author)} | ${cell(s.title)} | ${cell(s.ends)} | ${cell(s.stories.join(' '))} |`);
+    return `${out.join('\n')}\n`;
+}
+
+/** The committed overview page: apps/<app>/README.md. */
+function pagePath(app) {
+    return path.join(__dirname, '..', 'apps', app, 'README.md');
+}
+
+/** The page as it should read: a one-line note, then the overview. */
+function page(app, stages) {
+    return `_Generated from the spec files by \`npm run dataset-describe -- ${app} --write\`; do not edit._\n\n${describe(app, stages)}`;
+}
+
+/** Whether the committed page reads as the spec files describe the dataset now. */
+function pageIsCurrent(app, stages) {
+    const file = pagePath(app);
+    return fs.existsSync(file) && fs.readFileSync(file, 'utf8') === page(app, stages);
+}
+
+function writePage(app, stages) {
+    fs.writeFileSync(pagePath(app), page(app, stages));
+    return pagePath(app);
+}
+
+module.exports = {and, user, roster, usernameOf, categoryList, overview, describe, pagePath, page, pageIsCurrent, writePage};
