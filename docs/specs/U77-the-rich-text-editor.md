@@ -381,53 +381,418 @@ pictures](U09-custom-pages-and-blocks.md#image-upload)). <sup>b</sup>
 
 ## Canonical scenarios
 
-The scenarios run on a scratch journal with a throwaway Journal Manager
-and a scratch submission; where the interface changes language, the
-scratch journal has French or Arabic added under "UI". <sup>s1</sup>
+The scenarios run on a scratch journal with a throwaway Journal Manager,
+with a scratch submission where they open "Title & Abstract"; where the
+interface changes language, the scratch journal has French or Arabic
+added under "UI". <sup>s1</sup>
+
+1. **A newer form's bar, by keyboard and by mouse**
+
+   Given: Journal Manager, on the "Title & Abstract" page of a scratch
+   submission (its workflow, then "Publication", then "Title &
+   Abstract"), opened afresh, whose Title reads "Rich text title",
+   Subtitle "Rich text subtitle" and Abstract "Rich text abstract.".
+
+   - **The tooltips**: point at the "Abstract"'s "Bold": the tooltip
+     reads "Bold (Ctrl+B)"; at its "Insert/edit link": "Insert/edit link
+     (Ctrl+K)"; at the Title's "Formatting": "Formatting" (Fields).
+   - **The Tab walk**: click into "Prefix" and press Tab seven times: the
+     focus goes to the Title's text, the Title's "Formatting", the
+     Subtitle's text, the Subtitle's "Formatting", the "Abstract"'s
+     "Bold", the "Abstract"'s text, then "Save". Press Shift+Tab seven
+     times: the same stops back to "Prefix". On the page opened afresh
+     the "Abstract"'s stop is "Bold", its first button (Rules 1, 2).
+   - **The arrows, Home and End**: press Tab five times, to the
+     "Abstract"'s "Bold", then ArrowRight seven times: "Italic",
+     "Superscript", "Subscript", "Insert/edit link", "Bullet list",
+     "Numbered list", then "Bold" again. ArrowLeft: "Numbered list".
+     Home: "Bold". End: "Numbered list" (Rule 3).
+   - **The remembered stop**: press ArrowLeft, to "Bullet list", then
+     Tab: the focus is in the "Abstract"'s text; Shift+Tab: "Bullet list"
+     again. Press Tab twice, to "Save", and Shift+Tab twice: "Bullet
+     list" once more (Rule 2).
+   - **By mouse**: click at the end of the "Abstract"'s text, click
+     "Bold" and type " clicked": the focus stays in the text and
+     " clicked" comes out bold. Press Shift+Tab: the focus is on "Bullet
+     list", still the button last reached with the keys; click "Italic"
+     and type " again": " again" goes into the text after " clicked"
+     (Rules 2, 4).
+   - **Using a button by keyboard**: press Ctrl+Home, and
+     Shift+Ctrl+ArrowRight twice to select "Rich text";
+     Shift+Tab ("Bullet list"), Home ("Bold") and Enter: "Rich text"
+     turns bold and the focus stays on "Bold". ArrowRight ("Italic") and
+     Space: "Rich text" is bold and italic, the focus on "Italic"
+     (Rule 4).
+   - **Escape**: press Escape: the focus is back in the "Abstract"'s
+     text, and the workflow panel around "Title & Abstract" stays open,
+     the "Abstract" reading "Rich text abstract. clicked again" as before
+     (Rule 5).
+   - **What a screen reader hears**: a screen reader announces the
+     "Abstract"'s bar as one toolbar holding groups of buttons, and its
+     first button as "Bold" (Rule 7).
+   - **What the editor leaves out**: none of the page's three boxes has
+     a menu bar above its bar or a status line under its text, and no
+     notice about a licence or a key shows over any of them (Rule 24).
+   - **The browser's own menu**: click at the end of the "Abstract"'s
+     text, type " recieve" and right-click on "recieve": the browser's
+     own menu opens, with its spelling suggestions, and the browser
+     underlines the misspelt word (Rule 25).
+   - **Control**: press Shift+Tab, onto "Italic", the button last
+     reached with the keys, then Tab: the focus goes into the
+     "Abstract"'s text, not on to "Superscript": Tab leaves the bar from
+     any of its buttons, and only the arrows move along it (Rules 1, 5).
+
+2. **A title's "Formatting" popup, one line and five kinds**
+
+   Given: Journal Manager, on the "Title & Abstract" page of a scratch
+   submission, opened afresh, whose Title reads "Rich text title",
+   Subtitle "Rich text subtitle" and Abstract "Rich text abstract.".
+
+   - **"Formatting" at all times**: click into "Prefix": the Title and
+     the Subtitle each show "Formatting" at the box's right end
+     (Rule 10).
+   - **One line only**: click at the end of the Title's text and type
+     " one", press Enter, type "two", press Shift+Enter and type "three":
+     the Title reads "Rich text title onetwothree", on one line
+     (Rule 14).
+   - **The popup by keyboard**: press Ctrl+A, selecting the whole title,
+     then Tab: the focus is on the Title's "Formatting" (Rule 1). Press
+     Enter: a popup opens just above the Title, at its right end, with
+     "Bold", "Italic", "Underline", "Superscript" and "Subscript", the
+     focus on "Bold". ArrowRight five times: "Italic", "Underline",
+     "Superscript", "Subscript", then "Bold" again; ArrowLeft:
+     "Subscript"; Home, then End: the focus stays on "Subscript".
+     ArrowLeft twice, to "Underline", and Enter: the title is underlined,
+     the popup stays open and the focus stays on "Underline" (Rule 11).
+   - **Leaving the popup**: press Escape: the popup closes, the focus on
+     "Formatting". Press Space: the popup opens again, the focus on
+     "Bold"; Shift+Tab: it closes and the focus is in the Title's text.
+     Press Tab, then Enter, then Tab: the popup closes and the focus is
+     in the Subtitle's text (Rules 11, 12).
+   - **The keys**: click into the Title's text, press Ctrl+A, then
+     Ctrl+I: the title is italic as well as underlined. As everywhere in
+     this scenario the words are selected first: a format switched on
+     with nothing selected is left out [A7](#a7) (Rule 15).
+   - **Closing it with the mouse**: click into the Title's text, then on
+     its "Formatting": the popup opens, the focus on "Bold"; click
+     "Prefix": the popup closes. Click into the Title's text, press Tab
+     and Enter: the popup opens; click "Prefix": it closes (Rules 11, 13).
+   - **Pasted text**: in the "Abstract", press Ctrl+A and type "first
+     line", press Enter and type "second line"; press Ctrl+A, click
+     "Bold", and copy with Ctrl+C. Click at the end of the Subtitle's
+     text, type a space and paste with Ctrl+V: the Subtitle reads "Rich
+     text subtitle first line second line", on one line, and the pasted
+     words are not bold (Rule 15a).
+   - **Saved**: press "Save" and reload the page: the Title reads "Rich
+     text title onetwothree", italic and underlined, and the Subtitle
+     "Rich text subtitle first line second line", on one line, with no
+     bold (Rules 14, 15, 15a).
+   - **Control**: the Subtitle's own words were never selected for a
+     format: after the reload "Rich text subtitle" is neither italic nor
+     underlined, the popup's buttons having formatted the selected words
+     alone (Rule 11).
+
+3. **Links and a placeholder in the "Abstract"**
+
+   Given: Journal Manager, on the "Title & Abstract" page of a scratch
+   submission, opened afresh, whose Abstract reads "Rich text
+   abstract.".
+
+   - **A link by keyboard**: double-click "abstract" in the "Abstract",
+     press Shift+Tab ("Bold") and ArrowRight four times ("Insert/edit
+     link"), then Enter: the window "Insert/Edit Link" opens with "URL",
+     "Text to display" holding "abstract", "Title", "Open link in..."
+     offering "Current window" and "New window", and "Cancel" and "Save"
+     at its foot, the focus in "URL". Type "/about" and press Enter: the
+     window closes, "abstract" is a link and the focus is back in the
+     text (Fields; Rule 16).
+   - **A link by mouse**: double-click "Rich", click "Insert/edit link",
+     type "https://example.org/full" in "URL" and press "Save": "Rich"
+     is a link (Rule 16).
+   - **An empty "URL"**: double-click "text", click "Insert/edit link"
+     and press "Save" with "URL" empty: the window closes with no
+     message, and "text" stays plain words (Fields).
+   - **A link opened again**: click into "abstract" and click
+     "Insert/edit link": the window opens filled in, "URL" reading
+     "/about" and "Text to display" "abstract"; press "Cancel"
+     (Rule 16).
+   - **A placeholder typed**: click at the end of the text and type
+     " Hello {$contextName}": it stays plain text as typed. Press
+     Backspace: only the "}" goes; type "}" again, then " there"
+     (Rule 19a).
+   - **Saved and loaded again**: press "Save" and reload the page. Click
+     into "abstract" and click "Insert/edit link": "URL" reads "/about";
+     press "Cancel". The same on "Rich": "https://example.org/full";
+     press "Cancel" (Rule 17). "{$contextName}" now shows between
+     "Hello" and "there" as a small grey label in capitals (Rules 19,
+     19a).
+   - **One piece**: click between the label and " there", so the cursor
+     is right after the label, and press ArrowLeft once: the cursor
+     steps over the label to its other side. Press Delete: the label
+     goes whole. Press "Save" and reload: "Hello" and "there" with no
+     label between them (Rule 19).
+   - **Control**: the "Abstract"'s bar offers no "Remove link"; that
+     button is on the older windows' bars only (Fields; Rule 16).
+
+4. **Lists in the "Abstract"**
+
+   Given: Journal Manager, on the "Title & Abstract" page of a scratch
+   submission whose Abstract reads "Rich text abstract.".
+
+   - **Selected paragraphs numbered**: click at the end of the
+     "Abstract"'s text, press Enter and type "p2"; press Ctrl+A and click
+     "Numbered list": "Rich text abstract." and "p2" are a two-item
+     numbered list. Press Ctrl+A and click "Numbered list" again: both
+     are paragraphs once more (Rule 18).
+   - **A list typed**: click at the end of "p2", press Enter, click
+     "Bullet list" and type "one", Enter, "two", Enter, "three", then
+     Enter twice and "after": "one", "two" and "three" are a bulleted
+     list, and "after" is a plain paragraph under it (Rule 18).
+   - **An item moved in**: click at the end of "three" and press Tab:
+     "three" moves in under "two", as a list inside the list, and the
+     focus stays in the box: type "!" and it reads "three!" (Rule 18).
+   - **One item back**: click into "one" and click "Bullet list": "one"
+     alone turns back into a paragraph, and "two" is still an item of
+     the list (Rule 18).
+   - **Control**: click into "after", a paragraph, and press Tab: the
+     focus leaves the box for "Save"; Tab moves in a list item only
+     (Rules 1, 18).
+
+5. **An older window's box: the bar by mouse, links, characters and a tag**
+
+   Given: Journal Manager, on a scratch journal whose forms take English
+   and French, in the "Custom Page" item window (Settings › Website ›
+   "Setup" › "Navigation", "Add item", "Custom Page") with "Editor page"
+   typed in "Title" and "editor-page" in "Path".
+
+   - **The bar**: the bar above "Content" holds, left to right, "Copy",
+     "Paste", the "Paragraph" choice, "Bold", "Italic", "Underline",
+     "Blockquote", "Bullet list", "Numbered list", "Superscript",
+     "Subscript", "Insert/edit link", "Remove link", "Source code",
+     "Fullscreen", "Insert/edit image" and "Insert Tag"; there is no menu
+     bar above it, no status line under the text and no notice about a
+     licence or a key over the box (Fields; Rule 24).
+   - **The empty box**: the empty English "Content" box shows "English"
+     in grey, and the French one "French". Click into the English box:
+     "English" stays; type "A": the name goes; press Backspace: "English"
+     shows again (Rule 27).
+   - **By mouse**: type "Legacy plain" in the English "Content", click
+     "Bold" and type " clicked": the focus stays in the text and
+     " clicked" comes out bold (Rule 4).
+   - **Alt+F10, then a click**: press Alt+F10: the focus is on "Copy",
+     the bar's first button. Click "Italic" and type " again": " again"
+     goes into the text after " clicked" (Rules 4, 6).
+   - **Escape**: press Alt+F10, then Escape: the focus is back in the
+     text, and the window stays open with "Legacy plain clicked again" in
+     "Content"; type " more": it goes into "Content" (Rule 5).
+   - **Links**: double-click "Legacy" and click "Insert/edit link": the
+     window "Insert/Edit Link" opens, "Text to display" holding "Legacy";
+     type "/about" in "URL" and press "Save": "Legacy" is a link. Make
+     "plain" a link to "https://example.org/about" and "more" a link to
+     "https://example.org/more" the same way. Click into "more" and
+     click "Remove link": "more" is plain words again, and "Legacy" and
+     "plain" are still links (Rule 16).
+   - **Characters**: click at the end of the text and type " café –
+     naïve"; click "Source code": the code it shows holds "café – naïve"
+     as typed, never a code such as "&eacute;" in place of "é"; close it
+     (Rule 26).
+   - **"Insert Tag" by mouse**: click at the end of the text and click
+     "Insert Tag": a menu lists the box's tags, each with its value,
+     among them "Principal Contact Name ("Site Admin")". Choose it: it
+     sits at the cursor as a small grey label in capitals reading
+     "PRINCIPAL CONTACT NAME ("SITE ADMIN")". Press Backspace right after
+     it: the label goes whole. Choose it again from "Insert Tag" (Rules
+     19, 20, 20a).
+   - **Saved and opened again**: press "Save", then the "Settings" arrow
+     at the left of "Editor page" in "Navigation Menu Items", then
+     "Edit": "Content" shows the tag as the grey label again. Click into
+     "Legacy" and click "Insert/edit link": "URL" reads "/about"; press
+     "Cancel". The same on "plain": "https://example.org/about"; press
+     "Cancel". "Source code" still shows "café – naïve" (Rules 17, 20a,
+     26).
+   - **Control**: in the window opened again, "more" is plain words:
+     "Remove link" took its link alone (Rule 16).
+
+6. **The editor in French**
+
+   Given: Journal Manager, on a scratch journal with French added under
+   "UI", the interface in English, and a scratch submission whose
+   Abstract reads "Rich text abstract.".
+
+   - **The bars in French**: choose French under "Change Language" in
+     the initials menu ([→ "Change
+     Language"](U57-languages-and-locales.md#change-language)) and open
+     the submission's "Title & Abstract": on the "Abstract"'s bar "Bold"
+     reads "Gras", "Italic" "Italique" and "Insert/edit link"
+     "Insérer/modifier lien", and the Title's "Formatting" reads "Mise en
+     forme" (Rule 21).
+   - **The link window in French**: double-click "abstract" in the
+     "Abstract" and click "Insérer/modifier lien": the link window opens
+     with its heading, its boxes and its buttons in French; close it with
+     its cancel button (Rule 21).
+   - **Control**: choose English under "Change Language": the same
+     buttons read "Bold", "Italic", "Insert/edit link" and "Formatting"
+     again (Rule 21; Settings bullet 1).
+
+7. **A right-to-left interface**
+
+   Given: Journal Manager, on a site with Arabic installed and a scratch
+   journal with English and Arabic under "UI", "Forms" and
+   "Submissions", the interface switched to Arabic under "Change
+   Language", and a scratch submission.
+
+   - **The "Abstract"'s bar**: open the submission's "Title & Abstract":
+     the "Abstract"'s bar runs from right to left, its first button,
+     "Bold", at the right end and "Numbered list" at the left end, each
+     button named in Arabic (Rules 21, 22).
+   - **The arrows follow the screen**: click into the "Abstract"'s text
+     and press Shift+Tab: the focus is on "Bold". ArrowLeft twice:
+     "Italic", then "Superscript", moving leftwards; ArrowRight twice:
+     "Italic", then "Bold". ArrowRight again: "Numbered list", the
+     leftmost, wrapping; ArrowLeft: "Bold", wrapping back. End: "Numbered
+     list"; Home: "Bold" (Rule 22).
+   - **An older window's bar** {OJS}: open Settings › Website › "Setup" ›
+     "Navigation", "Add item", "Custom Page": the bar above "Content"
+     runs from right to left, "Copy" at the right end and "Insert Tag",
+     the last button, at the left (its name not read here [A4](#a4));
+     click into the English "Content" and press Shift+Tab: "Copy"; End:
+     "Insert Tag"; Home: "Copy"; ArrowLeft: "Paste", the next button
+     leftwards (Rule 22). The older windows of a press and a preprint
+     server keep the component's own keys [A1](#a1).
+   - **Control**: choose English under "Change Language" and open "Title
+     & Abstract" again: the "Abstract"'s bar runs from left to right,
+     "Bold" at its left end, and ArrowRight from "Bold" goes to "Italic"
+     (Rules 3, 22).
+
+8. **"More" on a narrow "Abstract" bar** {OJS OMP}
+
+   Given: Journal Manager, on the "Title & Abstract" page of a scratch
+   submission, opened afresh in a browser window 1280 pixels wide, the
+   "Abstract"'s bar holding its seven buttons and no "More".
+
+   - **The remembered button moves into "More"**: click into the
+     "Abstract"'s text, press Shift+Tab ("Bold") and ArrowRight four
+     times ("Insert/edit link"), then Tab, back into the text. Narrow the
+     window to 560 pixels wide: the bar ends with "More", three dots
+     whose tooltip reads "Reveal or hide additional toolbar items", and
+     "Insert/edit link" has left the bar for the popup "More" opens
+     (Rules 8, 9a). Press Shift+Tab: the focus lands on the bar's first
+     button, at its left end (Rule 2a).
+   - **Widened**: press Tab, back into the text, and widen the window to
+     1280 pixels: "More" goes and the seven buttons are back; Shift+Tab:
+     the focus lands on "Insert/edit link" again (Rules 2a, 8).
+   - **The popup by keyboard**: press Tab, narrow the window to 560
+     pixels again and press Shift+Tab, then End: the focus is on "More"
+     (Rule 3). Press Enter: a popup opens under the bar holding the
+     buttons that left it, in their groups, the focus on the first. The
+     arrows move the focus within its group only; Tab moves it to the
+     next group, and from the last group back to the first, the popup
+     staying open. Press Escape: the popup closes and the focus is on
+     "More" (Rules 9, 9a).
+   - **By mouse**: click "More": the popup opens (on a journal, the keys
+     having been on the bar [A6](#a6)); click "More" again: it closes
+     (Rule 9).
+   - **A button in the popup**: click into the "Abstract"'s text and
+     press Shift+Tab: the focus is on "More", the button last reached
+     with the keys; press Space: the popup opens. Move the focus to
+     "Insert/edit link" with Tab, group by group, and press Enter: the
+     window "Insert/Edit Link" opens; press "Cancel" (Rules 2, 9, 9a,
+     16).
+   - **Control**: widen the window to 1280 pixels, click into the
+     "Abstract"'s text and press Shift+Tab, then End: the focus is on
+     "Numbered list", the last of the seven buttons, and the bar has no
+     "More" (Rules 3, 8).
+
+   A preprint server does not run this scenario. <sup>s1</sup>
+
+9. **An older window's bar by keyboard** {OJS}
+
+   Given: Journal Manager, on a scratch journal, in the "Custom Page"
+   item window (Settings › Website › "Setup" › "Navigation", "Add item",
+   "Custom Page") just opened, "Content" empty.
+
+   - **The Tab walk**: click into "Path" and press Tab: the focus is on
+     "Copy"; Tab: in the "Content" text; Tab: on "Preview". Shift+Tab
+     twice: back on "Copy" (Rules 1, 5).
+   - **The arrows, Home and End**: press ArrowRight three times:
+     "Paste", the "Paragraph" choice, then "Bold", across the gaps
+     between the groups. Home: "Copy"; ArrowLeft: "Insert Tag",
+     wrapping; ArrowRight: "Copy", wrapping back; End: "Insert Tag"
+     (Rule 3).
+   - **A greyed-out button**: press ArrowLeft four times: "Insert/edit
+     image", "Fullscreen", "Source code", then "Remove link", greyed out
+     with no link at the cursor, the focus on it. Press Enter: nothing
+     happens. ArrowLeft: "Insert/edit link" (Rule 3).
+   - **Using a button**: press Tab, into the "Content" text, type "Keyed
+     words" and select them with Ctrl+A. Press Shift+Tab: the focus is on
+     "Insert/edit link", the button last reached with the keys. Home, then
+     ArrowRight three times ("Bold"), and Enter: "Keyed words" turn bold
+     and the focus stays on "Bold"; ArrowRight ("Italic") and Space: the
+     words are bold and italic, the focus on "Italic" (Rules 2, 4).
+   - **"Insert Tag" by keyboard**: click at the end of "Keyed words",
+     press Shift+Tab ("Italic"), then End ("Insert Tag") and Enter: the
+     menu of tags opens, the focus left on "Insert Tag". Press ArrowDown
+     through every entry: after the last, the highlight comes back to the
+     first. With "Principal Contact Name ("Site Admin")" highlighted,
+     press Space: the tag goes into the text as a grey label reading
+     "PRINCIPAL CONTACT NAME ("SITE ADMIN")", and the focus is back in the
+     text (Rules 20, 20a, 20b).
+   - **What a screen reader hears**: a screen reader announces the bar
+     as one toolbar holding groups of buttons (Rule 7).
+   - **Control**: press Shift+Tab, onto "Insert Tag", the button last
+     reached with the keys, then Tab: the focus goes into the "Content"
+     text, not along the bar (Rules 1, 5).
+
+   A press and a preprint server do not run this scenario: their older
+   windows keep the component's own keys [A1](#a1). Scenario 5 drives
+   their older bar by mouse.
 
 ## Coverage
 
-| Who, state or setting | Class | Runs in | Why not |
-|-----------------------|-------|---------|---------|
-| Journal Manager writing on "Title & Abstract" by keyboard: the stops, the arrows, Enter and Space, leaving the bar (Actors row 1; Rules 1–6) | main | planned | |
-| The same by mouse: a click on a button, typing on in the text (Actors row 1; Rule 4) | main | planned | |
-| An Author, an Editor or a Reviewer writing in a box of their own screens (Actors row 1) | variant | | Nothing new to test |
-| Journal Manager in an older window's box, the "Custom Page" item's "Content", by keyboard and by mouse, a click while another button has the focus included (Actors row 1; Rules 1–5) | main | planned | |
-| A greyed-out "Remove link" passed by the arrows on an older bar (Rule 3) | variant | planned | |
-| The remembered stop: back on the last used button after Tab out and Shift+Tab (Rule 2) | state | planned | |
-| The window narrowed with the remembered button moved into "More", then widened, on a journal's and a press's "Abstract" (Rule 2a) | guard | planned | |
-| A bar too wide for its box: "More" and its popup, on a journal's and a press's "Abstract" (Rules 8–9a) | state | planned | |
-| One click on "More" on a page opened afresh (Rule 9; A6) | variant | | Register carries it |
-| A one-line box's "Formatting" popup by keyboard and by mouse (Rules 10–13) | main | planned | |
-| Enter refused in a one-line box; only the five kinds of formatting kept, typed or pasted (Rules 14–15a) | guard | planned | |
-| A title with selected words formatted, then saved (Rule 15) | guard | planned | |
-| A title formatted while typing, then saved (Rule 15; A7) | variant | | Register carries it |
-| A "Formatting" popup clicked open from another field; two open at once (Rule 13; A2) | variant | | Register carries it |
-| Escape on a bar: back to the text, with the older window, the workflow panel or the Settings page left as it was (Rule 5) | guard | planned | |
-| A press's and a preprint server's older windows on the compiled scripts (Rules 1, 7, 22; A1; Settings bullet 3) | variant | | Register carries it |
-| Alt+F10 into the bar (Rule 6) | variant | | Nothing new to test |
-| The bar as one toolbar of groups to a screen reader (Rule 7) | guard | planned | |
-| The link window: insert, edit and remove a link, an empty "URL" (Fields; Rule 16) | main | planned | |
-| An address saved as typed (Rule 17) | guard | planned | |
-| An address holding a placeholder cut to the placeholder (Rule 17; A3) | variant | | Register carries it |
-| "Bullet list" and "Numbered list", one item back to a paragraph, Tab nesting an item (Rule 18) | main | planned | |
-| A placeholder in a newer form's box as one piece, saved as written; one typed by hand, a label once the box is loaded again (Rules 19–19a) | guard | planned | |
-| A placeholder typed into a decision's letter (Rule 19a; A8) | variant | | Register carries it |
-| "Insert Tag": a tag chosen by mouse and by keyboard, saved and shown again as its label (Actors row 2; Rules 20–20b) | main | planned | |
-| A box with no tags: "No tags are available." (Rule 20) | variant | | Owned by another feature |
-| The interface in French: the editor's own words (Rule 21; Settings bullet 1) | state | planned | |
-| "Insert Tag" and its empty item in English in a French interface (Rule 20; A4) | variant | | Register carries it |
-| The interface in a right-to-left language: the bars and the arrows (Rule 22; Settings bullet 1) | state | planned | |
-| A newer form's box writing in the interface's direction (Rule 23; A5) | variant | | Register carries it |
-| An older box opened again after an Arabic box (Rule 23; A9) | variant | | Register carries it |
-| No menu bar, no status line, no licence notice (Rule 24) | guard | planned | |
-| The browser's own menu and spelling marks (Rule 25) | guard | planned | |
-| Characters saved as typed (Rule 26) | guard | planned | |
-| An older window's empty box on a two-language journal (Rule 27) | state | planned | |
-| "allowed_title_html" changed (Settings bullet 2) | state | | Rarely met |
-| "enable_minified" Off (Settings bullet 3) | variant | | No seed |
-| "TinyMCE Plugin" always on (Settings bullet 4) | guard | | Owned by another feature |
-| "Insert Content", "Attach Files" and pictures in a box (Actors rows 3–4; Rule 19b) | variant | | Owned by another feature |
+Left out of the scenarios above, by reason:
+
+- **Rarely met**:
+  - "allowed_title_html" changed in the installation's configuration
+    file, a kind taken off the list or added to it (Settings bullet 2;
+    Rule 15)
+- **Nothing new to test**:
+  - an Author, an Editor or a Reviewer writing in a box of their own
+    screens (Actors row 1): the same bar, stops and keys as the Journal
+    Manager's in scenarios 1 and 2
+  - Escape on a bar on a Settings page (Rule 5): the focus back in the
+    text, as scenario 1 reads on "Title & Abstract", with no window or
+    panel around the form to stay open
+- **Register carries it**:
+  - A1 (a press's and a preprint server's older windows on the compiled
+    scripts: the bar no Tab stop, the arrows, Home and End not along it,
+    the bar heard as a group of toolbars, right to left; Rules 1, 7, 22;
+    Settings bullet 3)
+  - A2 (a "Formatting" popup clicked open from another field, left open
+    by a click elsewhere, and two open at once; Rule 13)
+  - A3 (a link address holding a placeholder cut down to the
+    placeholder; Rule 17)
+  - A4 ("Insert Tag" and "No tags are available." in English in a
+    French or Arabic interface; Rule 20)
+  - A5 (a newer form's box writing in the interface's direction, not its
+    language's; Rule 23)
+  - A6 (one click on a journal's "More" on a page opened afresh; Rule 9)
+  - A7 (a title formatted while typing, then saved; Rule 15)
+  - A8 (a placeholder typed into a decision's letter; Rule 19a)
+  - A9 (an older box opened again after an Arabic box, writing right to
+    left; Rule 23)
+- **No seed**:
+  - "enable_minified" Off, the older windows run from the separate
+    script files (Settings bullet 3)
+- **Owned by another feature**:
+  - a box with no tags, its one entry "No tags are available." (Rule 20;
+    *Custom pages & blocks*, scenario 4)
+  - the "TinyMCE Plugin" row's box that cannot be unticked (Settings
+    bullet 4; *Plugins management*, scenario 1)
+  - "Insert Content" and "Attach Files" on an email's box (Actors row 3;
+    Rule 19b; *Editorial decision recording*, scenario 2; *Emails
+    management*, scenario 3)
+  - a picture put in a box with "Insert/edit image" (Actors row 4; Side
+    effects; *Custom pages & blocks*, scenario 5)
 
 ## Findings register
 
@@ -1276,24 +1641,39 @@ after its editor took its settings, so the direction reaches the next
 editor set up on the page and stays for every one after it (note k).
 
 <a id="fn-s1"></a>
-**s1 — the scenarios' install.** A scratch journal with a throwaway
-Journal Manager and a scratch submission with a title, subtitle and
-abstract (`createContext`, `createSubmission`); "Title & Abstract" is
-opened from the dashboard
+**s1 — the scenarios' install.** Every scenario runs on a scratch
+journal from `POST scenarios/context` (`scenarios.md`) with a throwaway
+`manager` in `users[]` (password the username twice; accounts:
+`docs/process/users.md`), the principal contact "Site Admin"
+<admin@mail.test> as a scratch context has it (`seed-facts.md`), and
+the test installs' `enable_minified = On` (note n); the seeded journal
+holds no submission on a fresh install. Scenarios 1–4 and 6–8 add a
+scratch submission (`createSubmission`, `title` "Rich text title",
+`subtitle` "Rich text subtitle", `abstract` "Rich text abstract.");
+"Title & Abstract" is opened from the dashboard
 (`dashboard/editorial?workflowSubmissionId={id}&workflowMenuKey=publication_{publicationId}_titleAbstract`),
 the "Custom Page" item window from Settings › Website › "Setup" ›
 "Navigation" (`NavigationChromePages.js` `NavigationTab.addItem()`).
-The French interface is the scratch journal with
-`context.supportedLocales: ['en', 'fr_CA']` (the seeded journal holds
-no submission on a fresh install); a right-to-left interface needs
-Arabic installed on the site, which `scenarios.md` "Field shapes not
-built yet" says is done on screen and taken off in a `finally`, and
-added to the scratch journal's "UI", "Forms" and "Submissions"; a
-second form language is `context.supportedFormLocales`. A narrow
-window is the browser's viewport (560 × 900). Accounts and passwords:
-`users.md`. Live-probed 2026-12-14: the French and Arabic reads ran on
-such scratch journals on all three apps; the seeded press held no
-submission to open.
+The window is the browser's viewport, 1280 × 900 unless a scenario
+narrows it (scenario 8: 560 × 900). Recipes: 5 —
+`context.supportedLocales` and `context.supportedFormLocales`
+`['en', 'fr_CA']`; the item reopened through its row's "Edit". 6 —
+`context.supportedLocales: ['en', 'fr_CA']`. 7 — Arabic installed on
+the site on screen and taken off in a `finally` (`scenarios.md` "Field
+shapes not built yet"), and `context.supportedLocales`,
+`supportedFormLocales` and `supportedSubmissionLocales` `['en', 'ar']`.
+What a screen reader hears (scenarios 1 and 9) is read from the page's
+roles and names (note d); the browser's own menu and spelling marks
+(scenario 1) are read as the page leaving the right-click to the
+browser and marking the text for its spelling check, which the test
+browser draws neither of (note l). Where each scenario runs: 1–7 on
+all three apps; 8 on a journal and a press, a preprint server's
+"Abstract" keeping its width with all seven buttons and no "More" as
+the window narrows (note f); 9 on a journal, a press's and a preprint
+server's older bars keeping the component's keys (note f-a1), so
+scenario 5 reaches their bar with Alt+F10 and the mouse. Live-probed
+2026-12-14: the French and Arabic reads ran on such scratch journals on
+all three apps; the seeded press held no submission to open.
 
 ## Reference — entry points & surfaces
 
