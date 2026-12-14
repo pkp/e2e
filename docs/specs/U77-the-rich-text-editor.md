@@ -22,10 +22,11 @@ through, the one-line boxes of titles with their "Formatting" button,
 the placeholders and tags of email templates and custom pages, how link
 addresses are kept, and the editor in a right-to-left interface. This
 spec owns that behavior, the same in every box, so that a change to the
-component underneath that breaks it is caught. Which boxes a form has,
-which buttons each bar offers, their word limits and what a saved text
-does afterwards stay with the feature whose form holds the box.
-<sup>a</sup>
+component underneath that breaks it is caught. <sup>a</sup>
+
+Which boxes a form has, which buttons each bar offers, their word
+limits and what a saved text does afterwards stay with the feature
+whose form holds the box (Cross-feature interactions). <sup>o</sup>
 
 The boxes come in two builds, which the reader tells apart by their
 bars. The **newer forms** (most of Settings, the workflow's publication
@@ -54,15 +55,17 @@ every role. Who reaches each screen is that screen's feature's.
 
 ## Fields & validation
 
-**The boxes and their bars.** A button is named here, and on screen in
-its tooltip and to a screen reader, by the name the editor gives it in
-the interface language (English below). Which bar a given box has is its
+**The boxes and their bars.** A button is named here, and to a screen
+reader, by the name the editor gives it in the interface language
+(English below). Its tooltip shows that name followed by its key where
+it has one: "Bold (Ctrl+B)", "Insert/edit link (Ctrl+K)"; "Formatting"
+and "Insert Tag" show the name alone. Which bar a given box has is its
 form's; the rows give the kinds and an example of each. <sup>c</sup>
 
 | Box | Its bar, left to right | Examples |
 |-----|------------------------|----------|
 | One-line box (newer forms) | One button, "Formatting", at the right end of the box; it opens "Bold", "Italic", "Underline", "Superscript", "Subscript" (Rules 10–15) | "Title" and "Subtitle" on a submission's "Title & Abstract"; the title on the first page of the submission wizard; a highlight's "Title" <sup>c</sup> |
-| Multi-line box (newer forms) | The buttons its form chooses, in groups. A box whose form chooses none: "Bold", "Italic", "Superscript", "Subscript", "Insert/edit link". The "Abstract": "Bold", "Italic", "Superscript", "Subscript", "Insert/edit link", "Bullet list", "Numbered list". An email template's body adds "Insert Content", a sending window's message also "Attach Files" | Settings texts; "Abstract" on "Title & Abstract"; Settings › Workflow › "Emails", "Edit Template" <sup>c</sup> |
+| Multi-line box (newer forms) | The buttons its form chooses, in groups. A box whose form chooses none: "Bold", "Italic", "Superscript", "Subscript", "Insert/edit link". The "Abstract": "Bold", "Italic", "Superscript", "Subscript", "Insert/edit link", "Bullet list", "Numbered list". An email template's body: "Bold", "Italic", "Superscript", "Subscript", "Insert/edit link", "Blockquote", "Bullet list", "Numbered list", "Insert Content". A decision's email page ("Notify Authors"): "Bold", "Italic", "Superscript", "Subscript", "Insert/edit link", "Attach Files", "Insert Content" | Settings texts; "Abstract" on "Title & Abstract"; Settings › Workflow › "Emails", "Edit Template"; "Notify Authors" of "Decline Submission" <sup>c</sup> |
 | Older window's box, short bar | "Copy", "Paste", "Bold", "Italic", "Underline", "Insert/edit link", "Remove link", "Source code", "Fullscreen", "Insert/edit image", "Insert Tag" | A custom block's "Content"; an issue's "Description" {OJS}; the message of "Email Reviewer" <sup>c</sup> |
 | Older window's box, full bar | "Copy", "Paste", the "Paragraph" choice ("Paragraph", "Heading 2", "Heading 3"), "Bold", "Italic", "Underline", "Blockquote", "Bullet list", "Numbered list", "Superscript", "Subscript", "Insert/edit link", "Remove link", "Source code", "Fullscreen", "Insert/edit image", "Insert Tag" | The "Content" of a "Custom Page" item (Settings › Website › "Setup" › "Navigation", "Add item") <sup>c</sup> |
 
@@ -73,12 +76,12 @@ with "Bullet list", "Numbered list", "Superscript" and "Subscript" after
 **The link window** (Rule 16), headed "Insert/Edit Link": "URL", "Text
 to display", "Title", "Open link in..." ("Current window" or "New
 window"), and "Cancel" and "Save" at its foot. None of its boxes is
-required by the editor; a "URL" left empty inserts no link. <sup>g</sup>
-<sup>td9</sup>
+required by the editor: "Save" with "URL" empty closes the window with
+no message and inserts no link. <sup>g</sup> <sup>td9</sup>
 
 ## Rules & state
 
-**The toolbar as one stop on the Tab key**
+### The toolbar as one stop on the Tab key
 
 1. **One stop per bar.** Every box's toolbar is a single stop on the
    Tab key: Tab reaches one button of the bar, and the next Tab leaves
@@ -108,33 +111,35 @@ required by the editor; a "URL" left empty inserts no link. <sup>g</sup>
    the next button and ArrowLeft to the previous one, across the gaps
    between the bar's groups, wrapping from the last button to the
    first and back. Home moves to the first button and End to the last,
-   which is "More" when the bar has it. A button the editor has
-   switched off is passed over. <sup>d</sup> <sup>td1</sup>
+   which is "More" when the bar has it. A button the editor greys out,
+   such as "Remove link" with no link at the cursor, stays a stop for
+   the arrows; Enter on it does nothing. <sup>d</sup> <sup>td1</sup>
 4. **Using a button.** Enter or Space on a button does what a click
    does, and the focus stays on the button, so several buttons can be
    used in a row: with words selected, Enter on "Bold", ArrowRight and
    Space on "Italic" make them bold and italic. A click with the mouse
    puts the focus back in the text instead, so typing goes on there:
-   words typed after a click on "Bold" come out bold. In an older
-   window, a click on a button while another button of the same bar
-   has the focus leaves the focus on that other button, and what is
-   typed next goes nowhere ⚠ [A2](#a2). <sup>d</sup>
+   words typed after a click on "Bold" come out bold. A click does
+   this in both builds, also while another button of the bar has the
+   focus. <sup>d</sup>
 5. **Leaving the bar.** Tab leaves the bar forward and Shift+Tab
    backward, from any of its buttons. Escape on a button returns the
-   focus to the box's text: in an older window the window stays open
-   <sup>td2</sup>; in a form inside the workflow panel ([→ the
-   workflow panel](U24-workflow-screen-and-stage-access.md#workflow-entry))
-   Escape also closes the whole panel and returns to the submission
-   list, and anything typed and not saved is gone ⚠ [A3](#a3).
-   <sup>d</sup>
+   focus to the box's text and closes nothing around it: an older
+   window, or the workflow panel around a form such as "Title &
+   Abstract" ([→ the workflow
+   panel](U24-workflow-screen-and-stage-access.md#workflow-entry)),
+   stays open with the typing in it, and on a Settings page the focus
+   just goes back into the text. <sup>d</sup> <sup>td2</sup>
 6. **Alt+F10.** In the text, Alt+F10 moves the focus to the bar's
    first button as well, the component's own way in; from there the
    bar works as Rules 2–5 say. <sup>d</sup>
 7. **What a screen reader hears.** Each bar is announced as one
    toolbar holding groups of buttons, and each button by its name in
-   the Fields table. <sup>d</sup>
+   the Fields table. On a press and a preprint server the older
+   windows' bars are announced the other way round, as a group
+   holding toolbars ([A1](#a1)). <sup>d</sup>
 
-**"More": a bar too wide for its box**
+### "More": a bar too wide for its box
 
 8. **Buttons that do not fit.** When a box is too narrow for its bar (a
    narrow window, the browser zoomed in), the buttons that do not fit
@@ -144,42 +149,57 @@ required by the editor; a "URL" left empty inserts no link. <sup>g</sup>
    <sup>f</sup> <sup>td3</sup>
 9. **The popup.** Enter, Space or a click on "More" opens a popup under
    the bar holding the hidden buttons in their groups, the focus on the
-   first. The arrows move within a group; Tab moves to the next group,
-   and from the last group back to the first; the popup stays open.
-   A button in the popup works as on the bar (Rule 4): "Insert/edit
-   link" opens the link window (Rule 16). Escape closes the popup and
-   leaves the focus on "More", and a second press of "More" closes it
-   too. <sup>f</sup> <sup>td4</sup>
+   first, and a second press of "More" closes it. On a journal's
+   "Abstract", the first click on a page opened afresh only puts the
+   focus on "More", and the popup opens on the second ⚠ [A6](#a6).
+   <sup>f</sup>
+   - 9a. **Inside the popup.** The arrows move within a group; Tab
+     moves to the next group, and from the last group back to the
+     first; the popup stays open. A button in the popup works as on the
+     bar (Rule 4): "Insert/edit link" opens the link window (Rule 16).
+     Escape closes the popup and leaves the focus on "More".
+     <sup>f</sup> <sup>td4</sup>
 
-**One-line boxes**
+### One-line boxes
 
 10. **"Formatting".** A one-line box shows one button at its right end,
     "Formatting", at all times, whether or not the box has the focus.
     <sup>e</sup>
 11. **The popup.** Enter, Space or a click on "Formatting" opens a
-    popup under the box with "Bold", "Italic", "Underline",
-    "Superscript" and "Subscript", the focus on "Bold". The arrows,
-    Home and End move through all five as on a bar (Rule 3). Enter or
-    Space on one formats the selected words and leaves the popup open,
-    the focus on that button. <sup>e</sup>
+    popup just above the box, at its right end, with "Bold", "Italic",
+    "Underline", "Superscript" and "Subscript", the focus on "Bold".
+    ArrowRight and ArrowLeft move through all five, wrapping; Home and
+    End leave the focus where it is. Enter or Space on one formats the
+    selected words and leaves the popup open, the focus on that
+    button. <sup>e</sup>
 12. **Leaving the popup.** Tab in the popup closes it and moves on to
     what follows "Formatting" (the next field); Shift+Tab closes it and
     returns to the box's text; Escape closes it and leaves the focus on
     "Formatting". <sup>e</sup>
-13. **Closing it with the mouse.** A click that puts the focus anywhere
-    else, in another box or field, closes the popup. Clicked open one
-    after the other, the popups of two boxes both stay open
-    ⚠ [A4](#a4). <sup>e</sup>
+13. **Closing it with the mouse.** A popup opened with the keys, or
+    with a click while its box had the focus, closes on a click
+    anywhere else. One clicked open while the focus was elsewhere (in
+    "Prefix", say) closes only on a click into another rich-text box: a
+    click on "Prefix" or on the page leaves it open, and the popups of
+    two boxes clicked open one after the other both stay open
+    ⚠ [A2](#a2). <sup>e</sup>
 14. **One line only.** Enter, with or without Shift, does nothing in a
     one-line box: its text stays on one line. <sup>e</sup>
 15. **What a one-line box keeps.** Bold, italic, underline, superscript
     and subscript, and no other formatting (Settings bullet 2). Ctrl+B,
-    Ctrl+I and Ctrl+U do what the popup's first three buttons do. Text
-    pasted from elsewhere keeps only those five: a link, a heading or a
-    list in it is dropped and its words kept <sup>td5</sup>; two lines
-    pasted become one line <sup>td6</sup>. <sup>e</sup>
+    Ctrl+I and Ctrl+U do what the popup's first three buttons do. A
+    format switched on with nothing selected, by these keys or by the
+    popup's "Bold", shows on the words typed next, but the title then
+    cannot be saved ⚠ [A7](#a7). <sup>e</sup>
+    - 15a. **Pasted text.** Text pasted from elsewhere keeps only those
+      five kinds. Bold and italic copied from a multi-line box are
+      dropped all the same, though they look alike, and so is a link,
+      a heading or a list; their words are kept, run together where
+      they were separate blocks
+      <sup>td5</sup>. Two lines pasted become one line, joined by a
+      space <sup>td6</sup>. <sup>e</sup>
 
-**Links and lists** (in the boxes whose bar has these buttons)
+### Links and lists (in the boxes whose bar has these buttons)
 
 16. **The link window.** "Insert/edit link" opens the link window
     (Fields), "Text to display" holding the selected words; reached by
@@ -193,37 +213,59 @@ required by the editor; a "URL" left empty inserts no link. <sup>g</sup>
     full. In a newer form's box, an address that holds a placeholder
     ("{$...}") is cut down to the placeholder alone, so
     "https://doi.org/{$submissionDoi}" is saved as "{$submissionDoi}"
-    ⚠ [A5](#a5). <sup>g</sup> <sup>td8</sup>
+    ⚠ [A3](#a3). <sup>g</sup> <sup>td8</sup>
 18. **Lists.** "Bullet list" or "Numbered list" turns the paragraph the
     cursor is in, or the selected paragraphs, into a list. Enter starts
-    a new item, Enter on an empty item ends the list, and the same
-    button pressed again turns the items back into paragraphs. What a
-    saved list becomes is the form's ([Publication
-    metadata](U40-publication-metadata.md) for the "Abstract").
-    <sup>h</sup> <sup>td10</sup>
+    a new item and Enter on an empty item ends the list. The same
+    button pressed again turns the item the cursor is in back into a
+    paragraph, or every selected item when the list is selected. Tab
+    in an item moves it in under the item before, as a list inside the
+    list; the focus stays in the box. What a saved list becomes is the
+    form's ([Publication metadata](U40-publication-metadata.md) for the
+    "Abstract"). <sup>h</sup> <sup>td10</sup>
 
-**Placeholders and tags**
+### Placeholders and tags
 
 19. **Placeholders in the newer forms.** Text of the shape
     "{$recipientName}", the placeholders of email templates, shows in a
     newer form's box as a small grey label in capitals, and is one
     piece: the cursor steps over it, and Backspace or Delete beside it
-    removes it whole. It is saved as it was written. "Insert Content"
-    puts one in as a label at once ([→ "Insert
-    Content"](U34-editorial-decision-recording.md#insert-content)).
-    <sup>i</sup> <sup>td11</sup>
+    removes it whole. It is saved as it was written. <sup>i</sup>
+    <sup>td11</sup>
+    - 19a. **Typed by hand.** A placeholder typed by hand stays plain
+      text, and Backspace after it removes only the "}", until the box
+      is next loaded (the form opened again after its "Save", or the
+      page reloaded): then it shows as a label. On a decision's email
+      page, one typed into the letter turns into its value as the "}"
+      is typed, and the cursor jumps to the start of the letter
+      ⚠ [A8](#a8).
+      <sup>i</sup> <sup>td11</sup>
+    - 19b. **"Insert Content".** In "Edit Template", "Insert Content"
+      puts a placeholder in as a label at once; on a decision's email
+      page it puts in the placeholder's value as plain text ([→ "Insert
+      Content"](U34-editorial-decision-recording.md#insert-content)).
+      <sup>i</sup> <sup>td11</sup>
 20. **"Insert Tag" in the older windows.** The last button of an older
     window's bar, "Insert Tag", opens a menu of the tags the box
     offers, each with its value, such as "Principal Contact Name ("Site
-    Admin")". A box that offers none shows one greyed item, "No tags are
-    available.". A chosen tag sits in the text as a grey label reading
-    the menu item, one piece as in Rule 19. It is saved as the tag
-    itself ("{$contactName}") and shows as the label again when the
-    window is opened next. "Insert Tag" and "No tags are available."
-    read in English whatever the interface language ⚠ [A6](#a6).
-    <sup>j</sup> <sup>td12</sup>
+    Admin")". A box that offers none lists one entry, "No tags are
+    available.", in the menu's ordinary text; pressing it closes the
+    menu and puts nothing in the text. "Insert Tag" and "No tags are
+    available." read in English whatever the interface language
+    ⚠ [A4](#a4). <sup>j</sup> <sup>td12</sup>
+    - 20a. **The tag in the text.** A chosen tag sits in the text as a
+      small grey label in capitals reading the menu item ("PRINCIPAL
+      CONTACT NAME ("SITE ADMIN")"), one piece as in Rule 19. It is
+      saved as the tag itself ("{$contactName}") and shows as the label
+      again when the window is opened next. <sup>j</sup>
+      <sup>td12</sup>
+    - 20b. **By keyboard.** Enter on "Insert Tag" opens the menu with
+      the focus left on the button. ArrowDown moves the highlight
+      through the entries, from the last back to the first, and Space
+      puts the highlighted tag in and returns the focus to the text.
+      <sup>j</sup> <sup>td12</sup>
 
-**Language and direction**
+### Language and direction
 
 21. **The editor's own words.** The buttons' names, "More" and the link
     window follow the interface language ([→ "Change
@@ -237,16 +279,20 @@ required by the editor; a "URL" left empty inserts no link. <sup>g</sup>
     from right to left: its first button ("Bold" on the "Abstract") is
     at the right end. The arrows follow the screen: ArrowLeft moves to
     the next button, leftwards, and ArrowRight back, wrapping at both
-    ends; Home moves to the rightmost button and End to the leftmost.
+    ends; Home moves to the rightmost button and End to the leftmost
+    (the older windows of a press and a preprint server: [A1](#a1)).
     <sup>k</sup> <sup>td14</sup>
 23. **Which way the text runs.** In the newer forms a box writes in the
     interface's direction, whatever language the box is for: in an
     English interface the Arabic box of a two-language field writes
-    from left to right ⚠ [A7](#a7). In an older window a box writes in
-    its own language's direction, whatever the interface's.
-    <sup>k</sup> <sup>td15</sup>
+    from left to right ⚠ [A5](#a5). An older window's box also writes
+    in the interface's direction when the window first opens, its
+    Arabic box included. Once a window with an Arabic box has opened,
+    every older box opened again on that page writes from right to
+    left, an English one included, until the page is reloaded
+    ⚠ [A9](#a9). <sup>k</sup> <sup>td15</sup>
 
-**What the editor leaves out**
+### What the editor leaves out
 
 24. **No menu bar and no status line.** A box has no menu bar above its
     toolbar and no status line under its text (no word count, no
@@ -263,8 +309,10 @@ required by the editor; a "URL" left empty inserts no link. <sup>g</sup>
     <sup>l</sup> <sup>td16</sup>
 27. **An older window's empty box.** On a journal whose forms take two
     or more languages, an older window's empty box shows its language's
-    name ("English") in grey until the cursor enters it. <sup>m</sup>
-    <sup>td17</sup>
+    name in grey ("English", and "French" for the French box in an
+    English interface) for as long as it is empty, the cursor in it or
+    not. The name goes with the first character typed and comes back
+    when the box is emptied. <sup>m</sup> <sup>td17</sup>
 
 ## Side effects
 
@@ -291,8 +339,12 @@ pictures](U09-custom-pages-and-blocks.md#image-upload)). <sup>b</sup>
    the test installs). On, the older windows' editors run from the
    application's compiled scripts: on a journal as Rules 1–7 say, on a
    press and a preprint server with the component's own keys
-   [A1](#a1). Off, all three apps follow Rules 1–7. The newer forms
-   are the same at both ends. <sup>n</sup>
+   [A1](#a1). <sup>n</sup>
+   - Off, the older windows run from the separate script files, which
+     hold the one-stop bar of Rules 1–7 in all three apps, and the
+     newer forms load the same scripts as at the other end. This end
+     is read from the code: no test installation runs with it Off.
+     <sup>p</sup>
 4. **"TinyMCE Plugin"** (Settings › Website › "Plugins"; always on).
    Its box cannot be unticked ([Plugins management](U62-plugins-management.md),
    its Rule 10), so no installation runs without the editor.
@@ -310,7 +362,8 @@ pictures](U09-custom-pages-and-blocks.md#image-upload)). <sup>b</sup>
   uploads into any box; this spec owns "Insert Tag" and the tag as one
   piece.
 - [Editorial decision recording](U34-editorial-decision-recording.md)
-  owns the "Insert Content" and "Attach Files" windows;
+  owns a decision's email pages and their "Insert Content" and "Attach
+  Files" windows;
   [Emails management](U56-emails-management.md) the placeholders each
   email offers and the "Edit Template" window; this spec owns the
   placeholder as one piece in the box.
@@ -318,8 +371,8 @@ pictures](U09-custom-pages-and-blocks.md#image-upload)). <sup>b</sup>
   Language", installing a language and the right-to-left pages; this
   spec owns the bars and boxes in them.
 - [Workflow screen & stage access](U24-workflow-screen-and-stage-access.md)
-  owns the workflow panel and its closing; Rule 5 says when Escape on
-  a bar closes it.
+  owns the workflow panel and its closing; Rule 5 says that Escape on
+  a bar leaves it open.
 - [Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md)
   owns the Navigation item window; [Highlights](U11-highlights.md) and
   [Submission wizard](U21-submission-wizard.md) own their one-line
@@ -329,8 +382,8 @@ pictures](U09-custom-pages-and-blocks.md#image-upload)). <sup>b</sup>
 ## Canonical scenarios
 
 The scenarios run on a scratch journal with a throwaway Journal Manager
-and a scratch submission, and on the seeded journal with a ready
-account where the interface changes language. <sup>s1</sup>
+and a scratch submission; where the interface changes language, the
+scratch journal has French or Arabic added under "UI". <sup>s1</sup>
 
 ## Coverage
 
@@ -339,38 +392,42 @@ account where the interface changes language. <sup>s1</sup>
 | Journal Manager writing on "Title & Abstract" by keyboard: the stops, the arrows, Enter and Space, leaving the bar (Actors row 1; Rules 1–6) | main | planned | |
 | The same by mouse: a click on a button, typing on in the text (Actors row 1; Rule 4) | main | planned | |
 | An Author, an Editor or a Reviewer writing in a box of their own screens (Actors row 1) | variant | | Nothing new to test |
-| Journal Manager in an older window's box, the "Custom Page" item's "Content", by keyboard (Actors row 1; Rules 1–5) | main | planned | |
+| Journal Manager in an older window's box, the "Custom Page" item's "Content", by keyboard and by mouse, a click while another button has the focus included (Actors row 1; Rules 1–5) | main | planned | |
+| A greyed-out "Remove link" passed by the arrows on an older bar (Rule 3) | variant | planned | |
 | The remembered stop: back on the last used button after Tab out and Shift+Tab (Rule 2) | state | planned | |
-| The window narrowed with the remembered button moved into "More", then widened (Rule 2a) | guard | planned | |
-| A bar too wide for its box: "More" and its popup (Rules 8–9) | state | planned | |
+| The window narrowed with the remembered button moved into "More", then widened, on a journal's and a press's "Abstract" (Rule 2a) | guard | planned | |
+| A bar too wide for its box: "More" and its popup, on a journal's and a press's "Abstract" (Rules 8–9a) | state | planned | |
+| One click on "More" on a page opened afresh (Rule 9; A6) | variant | | Register carries it |
 | A one-line box's "Formatting" popup by keyboard and by mouse (Rules 10–13) | main | planned | |
-| Enter refused in a one-line box; only the five kinds of formatting kept, typed or pasted (Rules 14–15) | guard | planned | |
-| Two "Formatting" popups open at once (Rule 13; A4) | variant | | Register carries it |
-| Escape on a bar in an older window: back to the text, the window open (Rule 5) | guard | planned | |
-| Escape on a bar inside the workflow panel (Rule 5; A3) | variant | | Register carries it |
-| An older window's bar: a click while another button has the focus (Rule 4; A2) | variant | | Register carries it |
-| A press's and a preprint server's older windows on the compiled scripts (Rule 1; A1; Settings bullet 3) | variant | | Register carries it |
+| Enter refused in a one-line box; only the five kinds of formatting kept, typed or pasted (Rules 14–15a) | guard | planned | |
+| A title with selected words formatted, then saved (Rule 15) | guard | planned | |
+| A title formatted while typing, then saved (Rule 15; A7) | variant | | Register carries it |
+| A "Formatting" popup clicked open from another field; two open at once (Rule 13; A2) | variant | | Register carries it |
+| Escape on a bar: back to the text, with the older window, the workflow panel or the Settings page left as it was (Rule 5) | guard | planned | |
+| A press's and a preprint server's older windows on the compiled scripts (Rules 1, 7, 22; A1; Settings bullet 3) | variant | | Register carries it |
 | Alt+F10 into the bar (Rule 6) | variant | | Nothing new to test |
 | The bar as one toolbar of groups to a screen reader (Rule 7) | guard | planned | |
-| The link window: insert, edit and remove a link (Rule 16) | main | planned | |
+| The link window: insert, edit and remove a link, an empty "URL" (Fields; Rule 16) | main | planned | |
 | An address saved as typed (Rule 17) | guard | planned | |
-| An address holding a placeholder cut to the placeholder (Rule 17; A5) | variant | | Register carries it |
-| "Bullet list" and "Numbered list" (Rule 18) | main | planned | |
-| A placeholder in a newer form's box as one piece, saved as written (Rule 19) | guard | planned | |
-| "Insert Tag": a tag chosen, saved and shown again as its label (Actors row 2; Rule 20) | main | planned | |
+| An address holding a placeholder cut to the placeholder (Rule 17; A3) | variant | | Register carries it |
+| "Bullet list" and "Numbered list", one item back to a paragraph, Tab nesting an item (Rule 18) | main | planned | |
+| A placeholder in a newer form's box as one piece, saved as written; one typed by hand, a label once the box is loaded again (Rules 19–19a) | guard | planned | |
+| A placeholder typed into a decision's letter (Rule 19a; A8) | variant | | Register carries it |
+| "Insert Tag": a tag chosen by mouse and by keyboard, saved and shown again as its label (Actors row 2; Rules 20–20b) | main | planned | |
 | A box with no tags: "No tags are available." (Rule 20) | variant | | Owned by another feature |
 | The interface in French: the editor's own words (Rule 21; Settings bullet 1) | state | planned | |
-| "Insert Tag" and its empty item in English in a French interface (Rule 20; A6) | variant | | Register carries it |
+| "Insert Tag" and its empty item in English in a French interface (Rule 20; A4) | variant | | Register carries it |
 | The interface in a right-to-left language: the bars and the arrows (Rule 22; Settings bullet 1) | state | planned | |
-| A box's writing direction against its language (Rule 23; A7) | variant | | Register carries it |
+| A newer form's box writing in the interface's direction (Rule 23; A5) | variant | | Register carries it |
+| An older box opened again after an Arabic box (Rule 23; A9) | variant | | Register carries it |
 | No menu bar, no status line, no licence notice (Rule 24) | guard | planned | |
 | The browser's own menu and spelling marks (Rule 25) | guard | planned | |
 | Characters saved as typed (Rule 26) | guard | planned | |
 | An older window's empty box on a two-language journal (Rule 27) | state | planned | |
 | "allowed_title_html" changed (Settings bullet 2) | state | | Rarely met |
-| "enable_minified" Off (Settings bullet 3) | variant | | Nothing new to test |
+| "enable_minified" Off (Settings bullet 3) | variant | | No seed |
 | "TinyMCE Plugin" always on (Settings bullet 4) | guard | | Owned by another feature |
-| "Insert Content", "Attach Files" and pictures in a box (Actors rows 3–4) | variant | | Owned by another feature |
+| "Insert Content", "Attach Files" and pictures in a box (Actors rows 3–4; Rule 19b) | variant | | Owned by another feature |
 
 ## Findings register
 
@@ -379,13 +436,15 @@ an entry notes otherwise; the team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
-| [A6](#a6) | "Insert Tag" and "No tags are available." stay in English in every interface language | 🐞 | minor | — |
+| [A4](#a4) | "Insert Tag" and "No tags are available." stay in English in every interface language | 🐞 | minor | — |
+| [A7](#a7) | A title formatted while typing cannot be saved: "No new line allowed." | 🐞 | user-visible | — |
+| [A8](#a8) | A placeholder typed into a decision's letter turns into its value and sends the cursor to the start | 🐞 | user-visible | — |
+| [A9](#a9) | An older window's box writes in the direction meant for the box opened before it | 🐞 | minor | — |
 | [A1](#a1) | On a press and a preprint server the older windows' bars are not a Tab stop | ❓ | minor | — |
-| [A2](#a2) | In an older window, a click on a button while another button has the focus loses the typing that follows | ❓ | user-visible | — |
-| [A3](#a3) | Escape on a toolbar button closes the whole workflow panel | ❓ | user-visible | — |
-| [A4](#a4) | Two "Formatting" popups can be open at once | ❓ | minor | — |
-| [A5](#a5) | A link address that holds a placeholder is cut down to the placeholder | ❓ | minor | — |
-| [A7](#a7) | A newer form's box writes in the interface's direction, not its language's | ❓ | minor | — |
+| [A2](#a2) | A "Formatting" popup clicked open from another field stays open, two at once | ❓ | minor | — |
+| [A3](#a3) | A link address that holds a placeholder is cut down to the placeholder | ❓ | minor | — |
+| [A5](#a5) | A newer form's box writes in the interface's direction, not its language's | ❓ | minor | — |
+| [A6](#a6) | On a journal's narrow "Abstract" bar, the first click on "More" opens nothing | ❓ | minor | — |
 
 ### All apps
 
@@ -395,9 +454,12 @@ On a press or a preprint server whose installation runs the compiled
 scripts (Settings bullet 3), as the test installs do, Tab from "Path" in
 a "Custom Page" item goes straight into the "Content" text: no button of
 its bar is a Tab stop, and the arrows, Home and End do not move along
-it. The bar is reached with Alt+F10 alone, where the arrows move within
-a group and Tab moves from group to group. A journal's older windows,
-and every newer form, follow Rules 1–7.
+it. The bar is reached with Alt+F10 alone, where the arrows move only
+within a group ("Copy" and "Paste" in the first) and Tab moves from
+group to group. A screen reader hears each group of buttons as a
+toolbar of its own. In a right-to-left interface the bar runs right to
+left, but Home and End stay on "Copy". A journal's older windows, and
+every newer form, follow Rules 1–7 and 22.
 Question: should the older windows' bars follow Rules 1–7 on every
 application? Lean: yes; the change that made the bars one stop meant
 all three, and only the press's and the preprint server's compiled
@@ -405,76 +467,102 @@ scripts lack it.
 Basis: probe, 2026-12-14. <sup>f-a1</sup>
 
 <a id="a2"></a>
-**A2 — In an older window, a click on a button while another button has the focus loses the typing that follows** · ❓ · user-visible.
-In an older window's box, with the focus on a button of the bar (after
-Shift+Tab from the text, say), a click on another button such as
-"Bold" leaves the focus on the first button; the words typed next go
-nowhere, and the text keeps only what was there before. In the newer
-forms the same click puts the focus in the text and the words come out
-bold (Rule 4).
-Question: should a click on a button always put the focus back in the
-text? Lean: yes; that is how the newer forms and the bars before the
-one-stop change behave, and a mouse user expects to type on.
+**A2 — A "Formatting" popup clicked open from another field stays open, two at once** · ❓ · minor.
+On "Title & Abstract", with the focus in "Prefix", a click on the
+Title's "Formatting" opens its popup, and a click on "Prefix" or on the
+page's heading leaves it open; a click on the Subtitle's "Formatting"
+then leaves both popups open, one above each box. Only a click into
+another rich-text box, such as the "Abstract", closes them. A popup
+opened with the keys closes on any click elsewhere (Rule 13).
+Question: should a click outside a popup always close it, and opening
+one popup close another? Lean: yes; that is what a popup opened with
+the keys does, and a popup left open covers the form.
 Basis: probe, 2026-12-14. <sup>f-a2</sup>
 
 <a id="a3"></a>
-**A3 — Escape on a toolbar button closes the whole workflow panel** · ❓ · user-visible.
-On a page of the workflow panel, such as a submission's "Title &
-Abstract", Escape on a button of a box's bar closes the whole panel and
-returns to the submission list: anything typed and not saved is gone.
-In an older window the same Escape returns to the text and the window
-stays open. The panel closed the same way before, but only after
-Alt+F10; now every keyboard user reaches the bar with Tab.
-Question: should Escape on a toolbar button only return the focus to
-the text, leaving the panel open? Lean: yes; Escape on a toolbar is the
-way back to the text, as in the older windows, and closing a panel
-with unsaved text is the costlier reading.
-Basis: probe, 2026-12-14. <sup>f-a3</sup>
-
-<a id="a4"></a>
-**A4 — Two "Formatting" popups can be open at once** · ❓ · minor.
-On "Title & Abstract", with the focus in "Prefix", a click on the
-Title's "Formatting" and then on the Subtitle's leaves both popups open,
-one over each box; a click elsewhere closes both.
-Question: should opening one box's popup close another's? Lean: yes;
-one popup at a time is what the keyboard path gives, and two popups
-cover the form.
-Basis: probe, 2026-12-14. <sup>f-a4</sup>
-
-<a id="a5"></a>
-**A5 — A link address that holds a placeholder is cut down to the placeholder** · ❓ · minor.
-In a newer form's box, a link whose "URL" holds a placeholder after
-other text, such as "https://doi.org/{$submissionDoi}", is saved with
-the placeholder alone as its address ("{$submissionDoi}"), and the
-email or page it ends up in links to the placeholder's value without
-the "https://doi.org/" in front. A "URL" that is the placeholder alone
-is kept as it is.
+**A3 — A link address that holds a placeholder is cut down to the placeholder** · ❓ · minor.
+In a newer form's box (an email template's body, the "Abstract" on
+"Title & Abstract"), a link whose "URL" holds a placeholder after other
+text is saved with the placeholder alone as its address:
+"https://doi.org/{$submissionDoi}" becomes "{$submissionDoi}", and
+"https://example.org/sub/{$submissionId}" becomes "{$submissionId}". A
+decision's email page then shows the link pointing at the
+placeholder's value alone (the submission's number, say), and the
+email the author gets links there too; a placeholder the email does
+not fill reaches the author as the address "{$submissionDoi}". A
+"URL" that is the placeholder alone is kept, and the older windows
+keep every address whole.
 Question: should an address that holds a placeholder be kept whole?
 Lean: yes; the cut serves an address the browser filled in in front of
 a bare placeholder, and drops what a writer typed on purpose.
-Basis: code. <sup>f-a5</sup>
+Basis: probe, 2026-12-14. <sup>f-a3</sup>
 
-<a id="a6"></a>
-**A6 — "Insert Tag" and "No tags are available." stay in English in every interface language** · 🐞 · minor.
+<a id="a4"></a>
+**A4 — "Insert Tag" and "No tags are available." stay in English in every interface language** · 🐞 · minor.
 With the interface in French, an older window's "Insert Tag" button
 still has the tooltip "Insert Tag", and a box with no tags still lists
 "No tags are available.", while every other button of the bar reads in
-French (Rule 21). The application carries translatable texts for both
-("Select Tag", "No tags are available for this field."), which the
-button does not use.
-Basis: code. <sup>f-a6</sup>
+French (Rule 21); in Arabic the button reads "Insert Tag" too. The
+application carries translatable texts for both ("Select Tag", "No tags
+are available for this field."), which the button does not use.
+Basis: probe, 2026-12-14. <sup>f-a4</sup>
 
-<a id="a7"></a>
-**A7 — A newer form's box writes in the interface's direction, not its language's** · ❓ · minor.
+<a id="a5"></a>
+**A5 — A newer form's box writes in the interface's direction, not its language's** · ❓ · minor.
 On a journal whose forms take English and Arabic, with the interface in
 English, the Arabic box of a newer form's field (the "Abstract" in
 Arabic, say) writes from left to right, its text starting at the left;
 with the interface in Arabic, the English box writes from right to
-left. An older window's box writes in its own language's direction.
+left.
 Question: should a box write in its own language's direction? Lean:
-yes; the box holds that language's text whatever the interface, as the
-older windows already do.
-Basis: code. <sup>f-a7</sup>
+yes; the box holds that language's text whatever the interface.
+Basis: probe, 2026-12-14. <sup>f-a5</sup>
+
+<a id="a6"></a>
+**A6 — On a journal's narrow "Abstract" bar, the first click on "More" opens nothing** · ❓ · minor.
+On a submission's "Title & Abstract" with the window 560 pixels wide,
+on a page opened afresh, the first click on the "Abstract" bar's
+"More" only puts the focus on it; the popup opens on the second click,
+and the third closes it. Once the keys have been on the bar, one click
+opens it. A press's "More" opens on the first click.
+Question: should one click always open the popup? Lean: yes; Enter and
+Space open it at once, and a mouse user who sees nothing happen clicks
+again.
+Basis: probe, 2026-12-14. <sup>f-a6</sup>
+
+<a id="a7"></a>
+**A7 — A title formatted while typing cannot be saved: "No new line allowed."** · 🐞 · user-visible.
+On "Title & Abstract", words typed into the Title after switching a
+format on with nothing selected (Ctrl+B, Ctrl+I or Ctrl+U, or the
+popup's "Bold" with the cursor in the box) show formatted, but "Save"
+is then refused. "No new line allowed." shows under the Title, which
+holds no new line, and the form reports "The form was not saved
+because 1 error(s) were encountered. Please correct these errors and
+try again."; the stored title stays as it was. Formatting applied to
+selected words saves. The editor did the same before the change that
+made each toolbar one Tab stop.
+Basis: probe, 2026-12-14. <sup>f-a7</sup>
+
+<a id="a8"></a>
+**A8 — A placeholder typed into a decision's letter turns into its value and sends the cursor to the start** · 🐞 · user-visible.
+On a decision's email page ("Notify Authors" of "Decline Submission",
+say), typing "{$contextName}" into the letter turns it into the
+journal's name as the "}" is typed, and the cursor jumps to the start
+of the letter: what is typed next lands before "Dear …", not after the
+name where the writer was typing.
+Basis: probe, 2026-12-14. <sup>f-a8</sup>
+
+<a id="a9"></a>
+**A9 — An older window's box writes in the direction meant for the box opened before it** · 🐞 · minor.
+On a journal whose forms take English and Arabic, with the interface in
+English, a "Custom Page" item's Arabic "Content" box writes from left
+to right when the window first opens. Once a window with an Arabic box
+has opened, every older box opened again on that page writes from
+right to left, the English one included, until the page is reloaded.
+The older windows are meant to write each box in its own language's
+direction; the direction lands on the next box opened instead.
+Basis: probe, 2026-12-14. <sup>f-a9</sup>
+
 
 ---
 
@@ -482,20 +570,29 @@ Basis: code. <sup>f-a7</sup>
 ## Footnotes — mechanism & evidence
 
 The spec describes the editor at the heads of the pull requests that
-make each toolbar one Tab stop (pkp/pkp-lib#9355): pkp/ui-library#991
-at `6bfdf3b5a7`, pkp/pkp-lib#13374 at `c77266acd9` and pkp/ojs#5852 at
-`b8635e897a` (the submodule bumps and a rebuilt `js/pkp.min.js`); OMP
-`a97675df4` and OPS `ee7b1ef39e` at their tips with the two shared
-heads (they have no PR of their own). It is the PR head, before its
-merge, and the spec lives on the companion branch `i9355` until the
-PRs merge. "Seen in the PR review" below means the drives of the
-review of 2026-12-14 at those heads (kept scripts
+make each toolbar one Tab stop (pkp/pkp-lib#9355), as of their third
+round: pkp/ui-library#991 at `ccfbc0cfd6`, pkp/pkp-lib#13374 at
+`1d60879757` and pkp/ojs#5852 at `4d42c4f9e6` (the submodule bumps and
+a rebuilt `js/pkp.min.js`); OMP `a97675df4` and OPS `ee7b1ef39e` at
+their tips with the two shared heads (they have no PR of their own).
+It is the PR head, before its merge, and the spec lives on the
+companion branch `i9355` until the PRs merge. "Seen in the PR review"
+below means the review's drives of 2026-12-14 (kept scripts
 `shared/playwright/checks/sync/pkp-lib-9355/toolbar-keys.js`,
-`drawer-rtl.js`, `escape.js`, `legacy-click.js`), on a scratch
+`drawer-rtl.js`, `escape.js`, `legacy-click.js`) on a scratch
 journal's "Title & Abstract" page (manager) and its Settings › Website
 › "Setup" › "Navigation", "Add item", "Custom Page", the window
-1280 × 900 unless a note says otherwise; they are no claim check of
-this spec.
+1280 × 900 unless a note says otherwise: round 2 at ui-library
+`6bfdf3b5a7`, pkp-lib `c77266acd9` and OJS `b8635e897a`, and round 3
+at the heads above, where `toolbar-keys.js` and `drawer-rtl.js` read
+as at round 2. "Live-probed 2026-12-14" means the spec's own check at
+the round-2 heads, every read twice on all three apps unless a note
+says otherwise, on scratch journals with throwaway accounts and the
+test installs' `enable_minified = On` (kept scripts
+`shared/playwright/checks/U77/K1/k1.js`, `K2/k2.js`, `K3/k3.js`).
+Round 3 changed only what Escape on a toolbar button does (both
+builds) and what a click on an older bar's button does (pkp-lib); the
+review drove both again at round 3 (note d).
 
 <a id="fn-a"></a>
 **a — the two builds.** The newer forms' boxes are ui-library
@@ -520,7 +617,13 @@ OJS issue and section windows, the reviewer emails
 (`emailReviewerForm.tpl` and its siblings), the participant
 notification and others. The plugin is the same file in all three apps
 (`plugins/generic/tinymce`, a submodule, `3d4434b`). Code read
-2026-12-14.
+2026-12-14. Live-probed 2026-12-14 (Purpose): every box sampled had a
+bar, the newer ones ("Title & Abstract", Settings › Journal
+"Masthead", "Edit Template", "Notify Authors" of "Decline Submission",
+the submission wizard's title) starting with "Bold", the older ones
+(the "Custom Page" item, a custom block, an issue's description on a
+journal) running from "Copy", "Paste" to "Insert Tag"; the component
+read 7.9.3 on all three apps.
 
 <a id="fn-b"></a>
 **b — no gate of its own.** Neither build checks a role: the forms
@@ -531,6 +634,13 @@ access check; `TinyMCEPlugin` registers on `TemplateManager::display`
 for the `backend` context. A picture goes to
 `{journal}/api/v1/_uploadPublicFile` through `images_upload_handler`
 (both builds), the moment it is put in the box. Code read 2026-12-14.
+Live-probed 2026-12-14 (Actors; Side effects): "Title & Abstract" had
+the same three bars, stops and Tab walk for the Journal Manager, an
+assigned Section Editor and the Author; typing in the "Abstract" sent
+no request in 2.5 seconds, no email reached the manager or the author
+and no notification was written; "Insert/edit image" › "Upload" in the
+"Custom Page" item sent the picture 70–135 ms after it was picked,
+before any "Save".
 
 <a id="fn-c"></a>
 **c — the bars.** `FieldRichText.php`: `toolbar` "bold italic underline
@@ -559,6 +669,16 @@ screen reader and shows "Paragraph"), "Insert Tag" the `pkpTags`
 tooltip. Seen in the PR review: the "Abstract"'s seven buttons in three
 groups, the Title's and Subtitle's "Formatting" alone, the "Custom
 Page" item's seventeen in eight groups, on all three apps.
+Live-probed 2026-12-14 (Fields): the tooltips on hover "Bold
+(Ctrl+B)" and "Insert/edit link (Ctrl+K)" on the newer and the older
+bars, the accessible names "Bold" and "Insert/edit link", and
+"Formatting" and "Insert Tag" with the name alone; "Edit Template"'s
+body "Bold", "Italic", "Superscript", "Subscript" | "Insert/edit link"
+| "Blockquote", "Bullet list", "Numbered list" | "Insert Content", and
+"Notify Authors" of "Decline Submission" "Bold", "Italic",
+"Superscript", "Subscript" | "Insert/edit link" | "Attach Files" |
+"Insert Content", on all three apps; the one-line, short and full
+older rows and a chapter's "Abstract" on a press as the table says.
 
 <a id="fn-d"></a>
 **d — one stop per bar.** `applyToolbarKeyboardPattern()`, in
@@ -570,18 +690,32 @@ from `triggerTinyMCEInitialized()`): `role="toolbar"` on
 `.tox-toolbar__group` (Rule 7); the items are
 `.tox-toolbar__group > .tox-tbtn:not([disabled])` and
 `.tox-split-button:not([disabled])`, one of them `tabindex="0"`, the
-rest `-1`; `lastUsed` follows `focusin` on the bar; a
+rest `-1` (the component greys a button such as "Remove link" with
+`aria-disabled` and the class `tox-tbtn--disabled`, not the `disabled`
+attribute, so it stays among the items, Rule 3); `lastUsed` follows
+`focusin` on the bar; a
 `MutationObserver` (child list, subtree, the `disabled` attribute)
 re-sets the stop when the component moves groups or disables a button
 (Rule 2a). A capture `keydown` on the editor's container: Tab stops the
 component's own handler and lets the browser move on; ArrowRight and
 ArrowLeft (swapped when the bar's computed `direction` is `rtl`, Rule
-22), Home and End move with wrapping. `execCommand` is wrapped to add
-`skip_focus` while a button has the focus: in ui-library only when the
-last input was a key (`keydown` and `pointerdown` listeners on the
-document), in pkp-lib whenever a button has the focus (A2). Escape and
-Alt+F10 are the component's own: its toolbar Escape focuses the editor
-and does not stop the key (A3). Seen in the PR review, all three apps:
+22), Home and End move with wrapping; since round 3, Escape focuses
+the editor and stops the key there, so a window or panel around the
+form never receives it (Rule 5). `execCommand` is wrapped to add
+`skip_focus` while a button has the focus and the last input was a
+key: in ui-library through `keydown` and `pointerdown` listeners on the
+document, in pkp-lib since round 3 through the bar's `keydown` and a
+`pointerdown` listener on the editor's container (Rule 4). Alt+F10 is
+the component's own. Until round 3 the component's own Escape focused
+the editor and left the key to the page, so the workflow panel closed
+(and, live-probed 2026-12-14, the "Edit Template" window, its focus on
+the list's "Edit" button); before pkp/pkp-lib#9355 (ui-library
+`964319d1ba`, the review's run of the base) Alt+F10 and Escape closed
+the panel the same way. Until round 3 pkp-lib's wrapper also added
+`skip_focus` whenever a button had the focus, so on a journal a click
+on "Bold" while "Copy" had the focus left the focus on "Copy" and the
+typing went nowhere. "Edit Template" was not driven again at round 3;
+its box runs the same listener. Seen in the PR review, all three apps:
 Tab from "Prefix" as Rule 1 and Shift+Tab back the same 14 stops; the
 arrows through the seven buttons, wrapping; Home "Bold", End "Numbered
 list"; Shift+Tab from the text back to the button last moved to; Enter
@@ -593,7 +727,26 @@ with the rebuilt `js/pkp.min.js`: from "Path", "Copy", the text,
 "Preview", "Save"; the arrows from "Copy" to "Paste", "Block
 Paragraph", "Bold"…; End "Insert Tag". Narrowed to 560 px with "Bullet
 list" the stop, "Bold" took it; widened, "Bullet list" had it again.
-The screen reader roles were read from the page, not heard.
+The screen reader roles were read from the page, not heard. Seen in
+the PR review, round 3, all three apps: Escape on the "Abstract"'s
+"Bold" (after Shift+Tab, after Enter on it, after Alt+F10) put the
+focus in the text with the workflow panel open; in the "Custom Page"
+item, "Legacy plain" typed, Shift+Tab ("Copy" on a journal), a click
+on "Bold" and " clicked" typed: the focus in the text and " clicked"
+bold (on a press and a preprint server, whose older bars keep the
+component's keys, the click did the same at both rounds). Live-probed
+2026-12-14 (Rules 1–7; Actors row 1): the Tab walk of Rule 1 and back
+for the Journal Manager, an assigned Section Editor and the Author;
+the remembered stop after Tab out, after Tab to "Save" and back, and
+unmoved by a click on another button; Rule 2a on a journal and a press
+(a preprint server's "Abstract" shows no "More", note f); a greyed
+"Remove link" a stop for ArrowRight and ArrowLeft on a journal's
+"Custom Page" bar (td1); Escape on "Bold" on Settings › Journal
+"Masthead" put the focus in the text; Alt+F10 on "Bold" even with
+"Italic" the remembered stop, on "Formatting" in the Title and on
+"Copy" in the older window; the "Abstract" read as a `toolbar` of
+three `group`s and seven buttons, a journal's "Custom Page" bar as a
+toolbar of eight groups (a press's and a preprint server's: f-a1).
 
 <a id="fn-e"></a>
 **e — one-line boxes.** `FieldRichText.vue` `compiledInit`:
@@ -612,15 +765,29 @@ superscript `b`, `i`, `u`, `sub`, `sup`; `valid_elements` from the
 no link. `leavePopupToolbar()`, a capture `keydown` on the document
 per one-line field: Tab inside `.tox-tinymce-aux` while this field's
 "Formatting" is open clicks it shut, focuses it and lets the browser
-move on (Rule 12); `closeToolbar()` on the editor's `blur`. Seen in the
+move on (Rule 12); `closeToolbar()` on the editor's `blur`, which an
+editor whose popup was clicked open while another field had the focus
+never gets (Rule 13, A2). Seen in the
 PR review, all three apps: Tab to the Title's "Formatting", Enter, the
 popup "Bold, Italic, Underline, Superscript, Subscript" with the focus
 on "Bold"; ArrowRight "Italic", "Underline"; Enter there underlined the
 selected title, the focus and the popup stayed; Tab closed it into the
 Subtitle's text, Shift+Tab into the Title's text, Escape onto
 "Formatting"; a click on "Formatting" with the focus in "Prefix" opened
-it with the focus on "Bold"; a click in the Abstract or on "Prefix"
-closed it; the three boxes' bars showed without the focus.
+it with the focus on "Bold"; a click in the Abstract closed it; the
+three boxes' bars showed without the focus. Live-probed 2026-12-14
+(Rules 10–15): "Formatting" at the box's right end without the focus;
+the popup's top edge 38 px above the box's top edge, the Title's and
+the Subtitle's alike; ArrowRight and ArrowLeft wrapped through the
+five; Home and End left the focus where it was; a popup opened with
+the keys, or clicked open from the Title's own text, closed on a click
+on "Prefix" or the heading, one clicked open from "Prefix" or the
+"Abstract" only on a click into another rich-text box; " one", Enter,
+"two", Shift+Enter, "three" saved as "… onetwothree"; Ctrl+B, Ctrl+I
+and Ctrl+U made `<b>`, `<i>`, `<u>`; Ctrl+K opened no link window; an
+Alt+Shift+1 heading saved as plain text; the five kinds pasted as HTML
+kept, `<s>`, `<em>`, `<strong>`, `<a>` and a styled `<span>` dropped
+with their words kept (td5, td6 for the copies from the "Abstract").
 
 <a id="fn-f"></a>
 **f — "More".** No option of the applications sets `toolbar_mode`, so
@@ -628,15 +795,24 @@ the component's default, "floating", applies: the overflow button
 (tooltip and name "Reveal or hide additional toolbar items") opens the
 hidden groups in a popup in `.tox-tinymce-aux`. Round 1 of the PR
 closed the popup on every Tab; round 2 dropped that, so the
-component's own Tab between the popup's groups runs. Seen in the PR
-review at 560 px wide, OJS and OMP: the "Abstract" bar kept "Bold",
-"Italic", "Superscript", "Subscript" and "More"; End reached "More";
-Enter opened "Insert/edit link | Bullet list, Numbered list" with the
-focus on "Insert/edit link"; the arrows kept it there (a group of one);
-Tab went to "Bullet list" with the popup open, Tab again back to
-"Insert/edit link"; Enter on it opened the link window. On OPS the
-"Abstract" bar did not overflow at that width; the "Custom Page"
-item's bar overflowed on all three.
+component's own Tab between the popup's groups runs. Which buttons
+stay on a narrow bar depends on the box's width on each app's page.
+Seen in the PR review (rounds 2 and 3) and live-probed 2026-12-14 at
+560 and 300 px wide: a journal's "Abstract" bar kept "Bold", "Italic",
+"Superscript", "Subscript" and "More", and Enter on "More" opened
+"Insert/edit link | Bullet list, Numbered list" with the focus on
+"Insert/edit link", the arrows keeping it there (a group of one), Tab
+going to "Bullet list" with the popup open and Tab again back to
+"Insert/edit link", Enter or Space on it opening the link window; a
+press's kept "More" alone, its popup holding all seven buttons in
+three groups with the focus on "Bold", the arrows going to "Italic"
+and "Superscript", Tab to "Insert/edit link", "Bullet list" and back
+to "Bold"; a preprint server's "Abstract" stayed 364 px wide with all
+seven buttons and no "More", the page scrolling sideways. The "Custom
+Page" item's bar showed "More" at 800 px and narrower, and not at
+900 px or wider, on all three apps; its tooltip on hover read "Reveal
+or hide additional toolbar items". Enter on "Bullet list" in the popup
+made the list and kept the focus and the popup (a journal).
 
 <a id="fn-g"></a>
 **g — links.** The component's `link` plugin (7.9.3): "Insert/Edit
@@ -648,40 +824,53 @@ option is set by the applications. Newer forms (`FieldRichTextarea.vue`
 first `{$name}` in the address when it holds one and the address
 unchanged otherwise; the component's `convertURL()` calls a callback
 instead of its own conversion, so no address is made relative or
-absolute (Rule 17, A5). `FieldRichText.vue` deletes
+absolute (Rule 17, A3). `FieldRichText.vue` deletes
 `url_converter_callback`, a key the init does not have, so the one-line
 boxes keep the callback (they have no link button). Older windows:
 `convert_urls: false` (with the upload URL also `relative_urls: false`,
 `remove_script_host: false`). Seen in the PR review, all three apps:
 Enter on "Insert/edit link" opened the window with the focus in "URL";
 Enter there inserted the link and returned the focus to the text.
+Live-probed 2026-12-14 (Fields; Rules 16–17): the window's fields in
+both builds, "Open link in..." on "Current window", none required;
+opened by the mouse or by Enter the focus in "URL", "Save" and Enter in
+"URL" alike inserting the link (td7, td8, td9).
 
 <a id="fn-h"></a>
 **h — lists.** The component's `lists` plugin, loaded where a form
 passes it (the "Abstract": ["link", "lists"]) and in every older box
 (`plugins` "fullscreen, link, lists, code, image, -pkpTags"). No list
 option is set by the applications, so the component's defaults apply,
-`lists_indent_on_tab` among them. Code read 2026-12-14.
+`lists_indent_on_tab` among them, which makes Tab in an item nest it
+(Rule 18). Code read 2026-12-14; live-probed 2026-12-14: td10.
 
 <a id="fn-i"></a>
 **i — placeholders in the newer forms.** `FieldRichTextarea.vue`
 `compiledInit`: `noneditable_regexp: /\{\$[\w]+\}/g` and
 `noneditable_class: 'mceNonEditable pkpTag'`; the component wraps each
-match in a non-editable element when content is loaded or inserted and
-writes the text back as it was on save. `content_css` is the plugin's
+match in a non-editable element when content is loaded or inserted,
+never as text is typed (Rule 19a), and writes the text back as it was
+on save. `content_css` is the plugin's
 `styles/content.css` (with `lib/pkp/styles/mailables/style.css`), whose
 `span.pkpTag` is 10 px, bold, upper case, grey (#777).
 `FieldPreparedContent.vue::insert()` calls the editor's
-`insertContent()`. [Emails management](U56-emails-management.md)'s note
+`insertContent()` with the chosen item's value: on "Edit Template" the
+placeholder itself, on a decision's email page the value the letter
+will carry (Rule 19b). [Emails management](U56-emails-management.md)'s note
 o saw "{$RECIPIENTNAME}" as a grey tag in an "Edit Template" body
-(2026-09-26). Code read 2026-12-14.
+(2026-09-26). Code read 2026-12-14. Live-probed 2026-12-14: td11; the
+label in "Edit Template" 10 px, bold, upper case, grey
+(rgb 119, 119, 119), reading "{$CONTEXTNAME}".
 
 <a id="fn-j"></a>
 **j — "Insert Tag".** `plugins/generic/tinymce/plugins/pkpTags/plugin.js`:
 `addMenuButton('pkpTags', { icon: 'non-breaking', tooltip: 'Insert Tag', … })`,
 its items from `TinyMCEHelper.js::getVariableMap()` (the textarea's
-`data-variables`); with none, one disabled item 'No tags are
-available.'; a chosen item inserts
+`data-variables`); with none, one item 'No tags are available.' with
+`disabled: true` and an `onAction` that does nothing, but the
+component's menu items (7.9.3) read `enabled`, not `disabled`, so the
+entry shows and acts as an ordinary one (Rule 20); a chosen item
+inserts
 `TinyMCEHelper.js::getVariableElement()`, a
 `span.pkpTag.mceNonEditable` with `data-symbolic` and the item's text.
 `SiteHandler.js::triggerTinyMCESetup()`: on `BeforeSetContent` a
@@ -692,10 +881,11 @@ shows the tag). The two English texts are written into `plugin.js`
 carry `plugins.generic.tinymce.pkpTags.listTags` ("Select Tag"; fr_CA
 "Sélectionner une étiquette") and `.noneAvailable` ("No tags are
 available for this field."; fr_CA "Aucune étiquette n'est disponible
-pour ce champ."), which nothing reads (A6). The labels' texts are
+pour ce champ."), which nothing reads (A4). The labels' texts are
 [Custom pages & blocks](U09-custom-pages-and-blocks.md)'s (its note j).
 Seen in the PR review on the "Custom Page" item: End reached "Insert
 Tag"; Enter on it left the focus on the button. Code read 2026-12-14.
+Live-probed 2026-12-14: td12.
 
 <a id="fn-k"></a>
 **k — language and direction.** `TinyMCEPlugin::getTinyMCELocale()`
@@ -709,18 +899,25 @@ The interface direction is `<body dir>` (`templates/layouts/backend.tpl`,
 `currentLocaleLangDir`). Newer forms: `isRTL` reads it and sets the
 editor's `directionality` and, through
 `.pkpFormField--richTextarea--rtl`, `direction: rtl` on the whole
-editor, whatever the field's language (A7); `FieldText.vue` does the
+editor, whatever the field's language (A5); `FieldText.vue` does the
 same for plain boxes. Older windows: `textarea.tpl` prints `dir="rtl"`
 on a rich box whose language runs right to left
 (`locale_direction`), and `triggerTinyMCESetup()` copies it into the
-shared settings object's `directionality` (td15); the component's
+shared settings object's `directionality` during that box's own setup,
+after its editor took its settings, so it reaches only the editors set
+up after it on the page and stays for all of them (A9, td15); the
+component's
 Arabic, Persian and Hebrew files carry `_dir: rtl`. The arrows: note d.
 Seen in the PR review on all three apps with the editors' direction set
 as a right-to-left page sets it (no right-to-left language was
 installed): the "Abstract" bar read, left to right, "Numbered list" …
 "Italic", "Bold"; from "Bold", ArrowRight went to "Numbered list",
 "Bullet list", "Insert/edit link", and ArrowLeft back to "Bullet list",
-"Numbered list", "Bold".
+"Numbered list", "Bold". Live-probed 2026-12-14 (Rules 21–23; Settings
+bullet 1): td13, td14, td15; on a journal whose primary language is
+French, a browser preferring German opened its Login page in French
+and the manager's "Title & Abstract" read "Mise en forme", "Gras" and
+the rest; a new journal's bars read English.
 
 <a id="fn-l"></a>
 **l — what the editor leaves out.** Newer forms (`compiledInit`) and
@@ -731,16 +928,26 @@ gets `license-key="gpl"`), `sandbox_iframes: false`. An older box with
 a `wordCount` attribute would turn the status line on for the plugin's
 `pkpWordcount` counter, but no template passes one and the counter
 calls an interface the component no longer has (a dead piece,
-`docs/tracking/UNASSIGNED.md`). Code read 2026-12-14.
+`docs/tracking/UNASSIGNED.md`). Code read 2026-12-14. Live-probed
+2026-12-14 (Rules 24–26): no menu bar, status line, promotion or
+notice on any bar driven (the three of "Title & Abstract" in English,
+French and Arabic, "Edit Template", "Notify Authors", the "Custom
+Page" item, a custom block, the submission wizard's title); the word
+count under the seeded journal's "Abstract" ("Décompte de mots :
+3/500") a line of the form outside the editor; a right-click in the
+"Abstract" and the "Custom Page" "Content" opened no editor menu and
+was not held back, the text marked for the browser's spelling check
+(the test browser draws neither its menu nor its underlines); td16.
 
 <a id="fn-m"></a>
 **m — an older box's grey language name.** `textarea.tpl` gives each
-box of a multilingual field `placeholder` = the language's name;
-`triggerTinyMCESetup()` adds, on the editor's `init`, a
-`span.mcePlaceholder` with that text beside the editor, hidden while
-the box has content, on `activate`, and shown again on `deactivate`
-when it is empty. A single-language box has no `placeholder`. Code read
-2026-12-14.
+box of a multilingual field `placeholder` = the language's name, which
+the component shows as its own placeholder in the empty text, with the
+cursor in it or not, until a character is typed. A single-language box
+has no `placeholder`. `triggerTinyMCESetup()` also adds, on the
+editor's `init`, a `span.mcePlaceholder` meant to hide on `activate`,
+but no read found one on the page. Code read 2026-12-14; live-probed
+2026-12-14: td17.
 
 <a id="fn-n"></a>
 **n — settings.** `FieldRichText::getConfig()` sends `validElements`
@@ -750,223 +957,323 @@ and `enable_minified = Off`; the test installs' config
 (`shared/playwright/make-test-config.js`) sets `enable_minified` On, so
 the editorial pages load `js/pkp.min.js` instead of the separate
 `lib/pkp/js/` files. OJS's `js/pkp.min.js` was rebuilt in pkp/ojs#5852
-(`c2acd8290a`, "pkp/pkp-lib#9355 Update pkp.min.js") and holds
-`applyToolbarKeyboardPattern`; OMP's and OPS's do not (searched
-2026-12-14). `TinyMCEPlugin::getCanDisable()` returns false and its
-`settings.xml` enables it on install. Code read 2026-12-14.
+(`c2acd8290a` and, at round 3, `bef56169ea`, "pkp/pkp-lib#9355 Update
+pkp.min.js") and holds `applyToolbarKeyboardPattern`; OMP's and OPS's
+do not (searched 2026-12-14). `TinyMCEPlugin::getCanDisable()` returns
+false and its `settings.xml` enables it on install. Code read
+2026-12-14. Live-probed 2026-12-14 (Settings bullets 1–4): bullet 1 as
+note k; bullet 2's default end on all three apps (an HTML paste into
+the Title kept `<b>`, `<i>`, `<u>`, `<sup>`, `<sub>`, the popup's
+"Underline" made `<u>`), its other end emulated by rewriting the
+page's own answer to `validElements` "b,i,sup,sub,s" (the pasted `<u>`
+dropped and `<s>` kept, the popup still offering five buttons, its
+"Underline" leaving no mark); bullet 3's On end, all three test
+installs loading `js/pkp.min.js` and none of the separate files;
+bullet 4's "TinyMCE Plugin" row ticked and greyed for the Journal
+Manager and the Site Administrator, unchanged after a press and a
+reload.
 
 <a id="fn-td1"></a>
-**td1** — to drive: as Journal Manager, open Settings › Website ›
-"Setup" › "Navigation", "Add item", choose "Custom Page", type "Plain
-words" in "Content" with no link in it, Shift+Tab to "Copy", then
-press End and ArrowLeft until "Insert/edit link": record whether the
-greyed-out "Remove link" is a stop on the way or is passed over; do the
-same on OMP and OPS once their older bars follow Rule 1 (A1).
+**td1 — a greyed-out button.** Live-probed 2026-12-14, a journal: in
+the "Custom Page" item's "Content" with no link at the cursor,
+ArrowRight and ArrowLeft stopped on the greyed "Remove link", and Enter
+on it changed nothing and opened nothing. A press's and a preprint
+server's older bars keep the component's keys ([A1](#a1)), so the
+arrows do not reach it there.
 
 <a id="fn-td2"></a>
-**td2** — to drive: as Journal Manager, in the "Custom Page" item
-window of Settings › Website › "Setup" › "Navigation", type "Escape
-test" in "Content", Shift+Tab to "Copy" and press Escape: record where
-the focus is (the text or elsewhere) and whether the "Add item" window
-is still open with the words in it.
+**td2 — Escape in an older window.** Live-probed 2026-12-14, all
+three apps (the bar reached with Alt+F10 on a press and a preprint
+server): "Escape test" typed in the "Custom Page" item's "Content",
+Escape on "Copy": the focus in the text, the "Add item" window open
+with the words in it, and typing went on there; the same after Enter
+on "Bold". Seen in the PR review, round 3: the same on a journal.
 
 <a id="fn-td3"></a>
-**td3** — to drive: as Journal Manager, open a scratch submission's
-"Title & Abstract" with the browser window 1280 pixels wide, then 560
-pixels wide: record per app which of the "Abstract"'s buttons stay on
-the bar and whether "More" shows (OPS's bar did not overflow at 560 in
-the PR review; if it never does, record the width at which the
-"Custom Page" item's "Content" bar shows "More" instead), and that all
-the buttons are back on the bar at 1280.
+**td3 — the bar's width.** Live-probed 2026-12-14, all three apps: at
+1280 px all seven "Abstract" buttons on the bar and no "More"; at 560
+and 300 px as note f says, all seven back at 1280; the "Custom Page"
+item's bar with "More" at 800 px and narrower. Zooming the browser was
+not driven apart from the window's width.
 
 <a id="fn-td4"></a>
-**td4** — to drive: as Journal Manager on "Title & Abstract" at 560
-pixels wide (the bar with "More", td3), Tab to the "Abstract"'s bar,
-End to "More", Enter, then Escape: record whether the popup closes,
-where the focus is ("More" or elsewhere), and whether the workflow
-panel is still open; then click "More" twice and record that the
-second click closes the popup.
+**td4 — leaving "More".** Live-probed 2026-12-14, a journal and a
+press (a preprint server's "Abstract" shows no "More"): at 560 px,
+End to "More", Enter, then Escape: the popup closed, the focus on
+"More", the workflow panel open; Space on "More" opened it too. On a
+press one click on "More" opened the popup and a second closed it; on
+a journal see [A6](#a6).
 
 <a id="fn-td5"></a>
-**td5** — to drive: as Journal Manager on "Title & Abstract", type
-"strong linked" in the "Abstract", make "strong" bold with "Bold" and
-"linked" a link with "Insert/edit link" ("URL" "https://example.org"),
-select both words, Ctrl+C, click into the Title's text at its end,
-Ctrl+V and press "Save": record what the Title shows after a reload,
-"strong" bold or plain, "linked" plain words or a link.
+**td5 — a paste from the "Abstract".** Live-probed 2026-12-14, all
+three apps: "strong linked" typed in the "Abstract", "strong" made bold
+with "Bold" and "linked" a link to "https://example.org", both words
+copied and pasted with Ctrl+V at the end of the Title: plain words
+"strong linked" on the page, after "Save" and after a reload. A pasted
+heading, list, struck-through word and superscript kept only the
+superscript, the other words run together ("Headitemstruck").
 
 <a id="fn-td6"></a>
-**td6** — to drive: as Journal Manager on "Title & Abstract", type
-"first line" in the "Abstract", Enter, "second line", select both
-lines, Ctrl+C, click into the Title's text at its end, Ctrl+V and press
-"Save": record the Title after a reload: "… first line second line",
-"… first linesecond line", only "first line", or two lines.
+**td6 — two lines pasted.** Live-probed 2026-12-14, all three apps:
+"first line", Enter, "second line" in the "Abstract", copied and pasted
+at the end of the Title: "… first line second line" after "Save" and
+after a reload.
 
 <a id="fn-td7"></a>
-**td7** — to drive: as Journal Manager on "Title & Abstract", in the
-"Abstract" select a word made a link earlier and press "Insert/edit
-link": record that the window opens with "URL" and "Text to display"
-filled; then in the "Custom Page" item's "Content", put the cursor in
-a linked word and press "Remove link": record that the word stays and
-is no longer a link.
+**td7 — a link edited and removed.** Live-probed 2026-12-14, all three
+apps: with the cursor on "gamma", a link to "/about" in the
+"Abstract", "Insert/edit link" opened the window with "URL" "/about"
+and "Text to display" "gamma" (the same in an older box); in the
+"Custom Page" item's "Content", "Remove link" with the cursor in a
+linked word left it as plain words and the other links in place, in
+two runs. The newer "Abstract" bar has no "Remove link".
 
 <a id="fn-td8"></a>
-**td8** — to drive: as Journal Manager, in Settings › Workflow ›
-"Emails", open a template's "Edit Template", select a word of its body,
-press "Insert/edit link", type "https://doi.org/{$submissionDoi}" in
-"URL", "Save" the link window and then the template; reopen it, put
-the cursor in the word and press "Insert/edit link": record the "URL"
-(the whole address or "{$submissionDoi}" alone). Then on "Title &
-Abstract" make a word of the "Abstract" a link to "/about", press
-"Save", reload and reopen the link window: record "/about" or a full
-address.
+**td8 — addresses.** Live-probed 2026-12-14, all three apps: on
+"Title & Abstract" the "Abstract" kept "/about" and
+"https://example.org/full" as typed after "Save" and after a reload,
+the window on the link reading "URL" "/about"; in the "Custom Page"
+item "/about", "https://example.org/about" and
+"https://doi.org/{$contactName}" stayed whole after "Save" and "Edit".
+The cut placeholder addresses: note f-a3.
 
 <a id="fn-td9"></a>
-**td9** — to drive: as Journal Manager on "Title & Abstract", select a
-word of the "Abstract", press "Insert/edit link", leave "URL" empty and
-press "Save": record whether a link is inserted and whether the window
-shows a message or closes.
+**td9 — an empty "URL".** Live-probed 2026-12-14, all three apps, a
+newer and an older box: "Save" with "URL" empty closed the window with
+no message, inserted no link and left the focus in the text.
 
 <a id="fn-td10"></a>
-**td10** — to drive: as Journal Manager on "Title & Abstract", in an
-empty "Abstract" press "Bullet list", type "one", Enter, "two", Enter,
-Enter, "after": record that "after" is a plain paragraph under a
-two-item list; then put the cursor in "two" and press Tab: record
-whether the item moves in under "one" (a list inside the list) or the
-focus leaves the box (to "Save"); then press "Bullet list" on "one" and
-record that the items turn back into paragraphs.
+**td10 — lists.** Live-probed 2026-12-14, all three apps, the
+"Abstract": "Bullet list" in an empty box, "one", Enter, "two", Enter,
+Enter, "after": a two-item list and "after" a plain paragraph under
+it, the focus in the text after the button; "p1" and "p2" selected and
+"Numbered list": a two-item numbered list; Tab in "two" moved it in
+under "one", the focus still in the box; "Bullet list" with the cursor
+in "one" turned "one" alone back into a paragraph, and with the whole
+list selected every item.
 
 <a id="fn-td11"></a>
-**td11** — to drive: as Journal Manager in a template's "Edit Template"
-(Settings › Workflow › "Emails"), type "Hello {$contextName} there" by
-hand into the body: record whether "{$contextName}" shows as a grey
-label at once, after the cursor leaves the box, or only after "Save"
-and reopening; with the cursor right after the label press ArrowLeft
-once and record where the cursor lands (before the label or inside
-it), then Backspace after the label and record whether the whole
-placeholder goes; undo, "Save", reopen and record the label still
-reads as the placeholder.
+**td11 — a placeholder typed and inserted.** Live-probed 2026-12-14,
+all three apps: in "Edit Template", "Hello {$contextName} there" typed
+by hand stayed plain text in the box, after the cursor left it and
+after "Save" on the same page, and Backspace after it removed only the
+"}"; opened again, it showed as a label, one ArrowLeft from right
+after it landed before it, Backspace after it and Delete before it
+removed it whole and undo brought it back; the save carried "Hello
+{$contextName} there". "Insert Content" there put a label in at once
+and closed its window. The "Abstract" the same: plain when typed, a
+label after "Save" and a reload. On "Notify Authors" of "Decline
+Submission", "Insert Content" listed values such as the journal's
+name and "Site Admin", and put the value in as plain text.
 
 <a id="fn-td12"></a>
-**td12** — to drive: as Journal Manager in the "Custom Page" item
-window, Tab to the "Content" bar, End to "Insert Tag", Enter: record
-whether the menu opens, where the focus is, and whether ArrowDown moves
-through the five tags and Enter on "Principal Contact Name (…)"
-inserts it; "Save" the item, reopen its "Edit": record that the label
-reads as the menu item; press "Source code" and record that it shows
-"{$contactName}". Then with the interface in French ("Change
-Language", "Français (Canada)") record the tooltip of "Insert Tag" and,
-in a custom block's "Content", the menu's one item (A6).
+**td12 — "Insert Tag".** Live-probed 2026-12-14, all three apps: in
+the "Custom Page" item the menu listed "Principal Contact Name ("Site
+Admin")", "Principal Contact Email ("admin@mail.test")", "Support
+Contact Name ("")", "Support Contact Phone ("")" and "Support Contact
+Email ("")"; Enter on "Insert Tag" opened it with the focus left on the
+button, ArrowDown moved the highlight through the five and from the
+last to the first, and Space put the highlighted tag in and returned
+the focus to the text (on a press and a preprint server the bar was
+reached with Alt+F10 and Tab from group to group, [A1](#a1)). Enter on
+the highlighted entry did the same in four runs on a journal and every
+run on a press and a preprint server, and in two runs on a journal
+closed the menu without putting anything in; that point is unsettled.
+The chosen tag read "PRINCIPAL CONTACT NAME ("SITE ADMIN")", grey
+(rgb 119, 119, 119);
+Backspace right after it removed it whole; after "Save" and "Edit" it
+showed as the label again and "Source code" showed "{$contactName}".
+A custom block's "Content" (and "Email Reviewer" on a journal and a
+press) listed one entry, "No tags are available.", dark and not marked
+disabled; pressing it closed the menu and put nothing in. In French
+the button and that entry read in English ([A4](#a4)).
 
 <a id="fn-td13"></a>
-**td13** — to drive: as a Journal Manager of the seeded journal,
-choose "Français (Canada)" under "Change Language" and open a
-submission's "Title & Abstract": record the tooltips of the
-"Abstract"'s buttons ("Gras", "Italique", "Exposant", "Indice",
-"Insérer/modifier lien", the two list buttons) and the Title's
-"Formatting" ("Mise en forme"), and in the link window its heading and
-boxes.
+**td13 — French.** Live-probed 2026-12-14, all three apps, a scratch
+journal with French under "UI", the interface switched to "Français
+(Canada)": the "Abstract" bar "Gras", "Italique", "Exposant",
+"Indice", "Insérer/modifier lien", "Liste à puces", "Liste
+numérotée"; the Title's "Mise en forme" and its popup "Gras",
+"Italique", "Souligné", "Exposant", "Indice"; the link window
+"Insérer/modifier lien" with "URL", "Texte à afficher", "Titre",
+"Ouvrir le lien dans...", "Annuler", "Enregistrer"; "More" named
+"Affichez ou masquez les éléments supplémentaires de la barre
+d'outils" on a journal and a press; the older bars in French but for
+"Insert Tag".
 
 <a id="fn-td14"></a>
-**td14** — to drive: with Arabic installed on the site and ticked
-under "UI" on a scratch journal, as its Journal Manager in Arabic open
-a scratch submission's "Title & Abstract": record the order of the
-"Abstract"'s buttons from left to right; Shift+Tab from its text to the
-first button and record where it sits; press ArrowLeft three times,
-ArrowRight three times, Home and End and record each button reached;
-then the same in the "Custom Page" item's "Content" bar; then type
-"نص" in the Abstract and record that it starts at the right.
+**td14 — right to left.** Live-probed 2026-12-14, all three apps,
+Arabic installed on the site and a scratch journal with English and
+Arabic under "UI", "Forms" and "Submissions", the interface in Arabic:
+the "Abstract" bar right to left, "غامق" (Bold) at the right end and
+"قائمة مرقمَّة" (Numbered list) at the left; Shift+Tab from the text
+to "غامق"; ArrowLeft three times leftwards ("مائل", "مرتفع", "منخفض")
+and ArrowRight three times back; both ends wrapping; Home "غامق", End
+"قائمة مرقمَّة"; "نص" typed ending at the box's right edge; the Title's
+"التنسيق" ("Formatting") at its right end. A journal's "Custom Page"
+bar the same, "نسخ" (Copy) at the right and "Insert Tag" at the left;
+a press's and a preprint server's: [A1](#a1).
 
 <a id="fn-td15"></a>
-**td15** — to drive: on a scratch journal with English and Arabic
-under "Forms" (Arabic installed), with the interface in English: as
-Journal Manager open the "Custom Page" item window and type "abc" in
-the Arabic "Content" box and in the English one: record which way each
-writes (the text starting at the right or at the left); then on a
-scratch submission in both languages type "abc" in the Arabic
-"Abstract" of "Title & Abstract" and record the same (A7).
+**td15 — writing direction.** Live-probed 2026-12-14, all three
+apps, the journal of td14: with the interface in English the Arabic and
+the English "Abstract" wrote left to right, and in Arabic both right
+to left ([A5](#a5)). The "Custom Page" item's Arabic "Content" box,
+marked `dir="rtl"` on its textarea, wrote left to right when the
+window first opened in English, and both boxes right to left when the
+window was opened again without a reload; in Arabic both right to left
+([A9](#a9)).
 
 <a id="fn-td16"></a>
-**td16** — to drive: as Journal Manager in the "Custom Page" item
-window, type "café – naïve" in "Content" and press "Source code":
-record whether it reads "café – naïve" or shows codes such as
-"&eacute;"; "Save", reopen and record the same.
+**td16 — characters.** Live-probed 2026-12-14, all three apps: "café –
+naïve" typed in the "Custom Page" item's "Content" read
+`<p>café – naïve</p>` in "Source code" before and after "Save" and
+"Edit", and the save sent the characters themselves; the "Abstract"'s
+save carried them too, and the editor showed them after a reload.
 
 <a id="fn-td17"></a>
-**td17** — to drive: on a scratch journal with English and French
-under "Forms", as Journal Manager open the "Custom Page" item window:
-record whether the empty "Content" box shows "English" in grey, and the
-French one "French" (or its French name), and whether the grey name
-goes once the cursor is in the box and comes back when the box is left
-empty.
+**td17 — the grey language name.** Live-probed 2026-12-14, all three
+apps, a scratch journal with English and French under "Forms", the
+interface in English: the "Custom Page" item's empty "Content" boxes
+showed "English" and "French" in grey, the cursor in them or not; the
+name went with the first character and came back when the box was
+emptied. A one-language journal's box showed none.
+
+<a id="fn-o"></a>
+**o — what this spec leaves to others.** The split of a box's
+concerns between this spec and the features whose forms hold the boxes
+is the specs' own division, with no screen behind it.
+
+<a id="fn-p"></a>
+**p — "enable_minified" Off.** `PKPTemplateManager` loads, with it
+Off, the separate files each app's `registry/minifiedScripts.txt`
+lists, `lib/pkp/js/controllers/SiteHandler.js` among them, which
+carries `applyToolbarKeyboardPattern()` in all three apps (note d), in
+place of the app's `js/pkp.min.js`; the newer forms come from
+`js/build.js` at both ends. Read from the code 2026-12-14: no server of the campaign's
+installs runs with it Off, so this end was not driven.
 
 <a id="fn-f-a1"></a>
-**f-a1 — A1 evidence.** Seen in the PR review, round 2, on OMP
-`a97675df4` and OPS `ee7b1ef39e` with lib/pkp at `c77266acd9` and the
-test installs' `enable_minified = On`: in the "Custom Page" item
-window, Tab from "Path" went into the "Content" text and on to
-"Preview"; the bar kept `role="group"`, its eight groups
-`role="toolbar"` and every button `tabindex="-1"`; Shift+Tab from the
-text went back to "Path". The apps' `js/pkp.min.js` predates the
-pkp-lib change (note n). OJS, with the rebuilt file, followed Rules 1–7
-(note d).
+**f-a1 — A1 evidence.** Seen in the PR review, rounds 2 and 3, on OMP
+`a97675df4` and OPS `ee7b1ef39e` with the shared heads and the test
+installs' `enable_minified = On`: in the "Custom Page" item window, Tab
+from "Path" went into the "Content" text and on to "Preview"; the bar
+kept `role="group"`, its eight groups `role="toolbar"` and every button
+`tabindex="-1"`; Shift+Tab from the text went back to "Path". The apps'
+`js/pkp.min.js` predates the pkp-lib change (note n). OJS, with the
+rebuilt file, followed Rules 1–7 (note d). Live-probed 2026-12-14, a
+press and a preprint server: Tab from "Path" to the text, "Preview",
+"Save"; Home, End and the arrows did nothing on "Path"; Alt+F10 to
+"Copy", ArrowRight to "Paste" and back to "Copy", Tab to "Paragraph"
+and "Bold", Home and End not moving; a screen reader's view of the bar
+a `group` holding eight `toolbar`s. With the interface in Arabic the
+bar ran right to left with "نسخ" (Copy) at the right; Shift+Tab from
+the text went to "Path", and from Alt+F10 the arrows only swapped
+"نسخ" and "لصق" (Paste) while Home and End stayed on "نسخ". A journal
+the control: Tab from "Path" to "Copy", the arrows, Home and End
+along the whole bar.
 
 <a id="fn-f-a2"></a>
-**f-a2 — A2 evidence.** pkp-lib `SiteHandler.js`'s `execCommand`
-wrapper adds `skip_focus` whenever `toolbar.contains(document.activeElement)`;
-the component keeps a click from moving the focus, so a click on
-another button leaves it on the focused one. ui-library's wrapper adds
-it only after a key (`isUsingKeyboard`). Seen in the PR review, round
-2, OJS at pkp/ojs#5852 with the rebuilt `js/pkp.min.js`: "Legacy plain"
-typed, Shift+Tab ("Copy"), a click on "Bold", " clicked" typed: the
-focus stayed on "Copy" and the text stayed "Legacy plain"; a click on
-"Bold" from the text put the focus in the text and " clicked" came out
-bold; with the ui-library check copied into the page, the first case
-did the same.
-
-<a id="fn-f-a3"></a>
-**f-a3 — A3 evidence.** Seen in the PR review, round 2: OJS
-(`escape.js`), a scratch submission's "Title & Abstract" in the
-workflow panel, words typed in the "Abstract", Shift+Tab to "Bold" and
-Escape: the panel closed and the address went back to the dashboard's
-list; the same after Enter on "Bold", and after Alt+F10 in place of
-Shift+Tab; OMP and OPS likewise in `toolbar-keys.js`'s `commands` leg
-(the editor gone after Escape). At the base (ui-library `964319d1ba`)
-Alt+F10 and Escape closed the panel too. A listener that answers Escape
-on a toolbar button with the editor's focus and stops the key there
-(the review's `fix-escape.diff`) kept the panel open with the focus in
-the text. The "Custom Page" item: Escape on "Copy" put the focus in
-the text (td2 for the window).
-
-<a id="fn-f-a4"></a>
-**f-a4 — A4 evidence.** Seen in the PR review, rounds 1 and 2, all
+**f-a2 — A2 evidence.** Seen in the PR review, rounds 1 to 3, all
 three apps (`toolbar-keys.js` `mouse` leg): the focus in "Prefix", a
 click on the Title's "Formatting" then on the Subtitle's left two
-popups listed; a click on the page's heading closed both.
-`FieldRichText.vue::closeToolbar()` runs on the editor's `blur`, which
-an editor whose popup was opened by a click without the focus never
-gets.
+popups listed. Live-probed 2026-12-14, all three apps, a page opened
+afresh for each case: two popups clicked open from "Prefix" stayed
+open, one above each box; a click in the "Abstract" closed both, a
+click on "Prefix" or on the panel's heading left both open; one popup
+clicked open from "Prefix" or from the "Abstract" closed only on a
+click into another rich-text box, while one opened with the keys or
+from the Title's own text closed on a click on "Prefix" or the
+heading. `FieldRichText.vue::closeToolbar()` runs on the editor's
+`blur`, which an editor whose popup was opened by a click without the
+focus never gets. The question and the lean are the author's reading,
+with no screen behind them.
 
-<a id="fn-f-a5"></a>
-**f-a5 — A5 evidence.** `FieldRichTextarea.vue` `compiledInit`'s
+<a id="fn-f-a3"></a>
+**f-a3 — A3 evidence.** `FieldRichTextarea.vue` `compiledInit`'s
 `urlconverter_callback` replaces any address that matches
 `/\{\$(\w*)\}/` with the match alone; its comment ("removes script_host
 from smarty variables") is about the address the browser builds in
 front of a bare `{$name}`. The older windows set `convert_urls: false`
-and keep any address. Code read 2026-12-14; td8 drives it.
+and keep any address. Code read 2026-12-14. Live-probed 2026-12-14,
+all three apps: in "Edit Template" of the initial-decline email
+("Submission Declined (Pre-Review)"; on a preprint server "Submission
+Declined"), "https://doi.org/{$submissionDoi}" was saved as
+"{$submissionDoi}" and "https://example.org/sub/{$submissionId}" as
+"{$submissionId}", read on the same page and after reopening, the link
+window on the word reading "URL" "{$submissionDoi}"; "{$submissionId}"
+alone, "/about" and "https://example.org/about" were kept. On "Notify
+Authors" of "Decline Submission" the letter's links pointed at the
+bare value ("31" for the submission's ID), and the email in the mail
+catcher carried the same links, "{$submissionDoi}" unfilled as an
+address. The "Abstract" cut "https://doi.org/{$submissionDoi}" the
+same way after "Save" and a reload; the older windows: td8.
 
-<a id="fn-f-a6"></a>
-**f-a6 — A6 evidence.** Note j: `plugin.js` writes 'Insert Tag' and
+<a id="fn-f-a4"></a>
+**f-a4 — A4 evidence.** Note j: `plugin.js` writes 'Insert Tag' and
 'No tags are available.' into the menu, and the plugin's locale keys
 for the same texts are read by nothing (a grep of the plugin, lib/pkp
 and the app finds the keys only in `locale/*/locale.po`). Code read
-2026-12-14; td12 drives it.
+2026-12-14. Live-probed 2026-12-14, all three apps: with the interface
+in French, the "Custom Page" item's and a custom block's bars read
+"Copier", "Coller", "Gras", "Italique", "Souligné", "Insérer/modifier
+lien", "Enlever le lien", "Code source", "Plein écran",
+"Insérer/modifier image" and "Insert Tag", the tag menu's items in
+French ("Nom du contact principal ("Site Admin")"), a custom block's
+one entry "No tags are available."; with the interface in Arabic the
+"Custom Page" bar's last button read "Insert Tag" beside Arabic
+tooltips such as "نسخ" and "إدراج/تحرير صورة".
+
+<a id="fn-f-a5"></a>
+**f-a5 — A5 evidence.** Note k: the newer forms' `isRTL` reads the
+page's direction only; the field's `localeKey` plays no part. Code
+read 2026-12-14. Live-probed 2026-12-14, all three apps: td15 (the
+Arabic "Abstract" in an English interface its body `dir="ltr"`, "abc"
+starting 14 px from the left; the English one in an Arabic interface
+"abc" ending 14 px from the right).
+
+<a id="fn-f-a6"></a>
+**f-a6 — A6 evidence.** Live-probed 2026-12-14, a journal, four runs:
+"Title & Abstract" at 560 × 900, the page opened afresh, the first
+click on the "Abstract" bar's "More" focused it with no popup listed,
+the second opened the popup and the third closed it; after a Tab into
+the bar and out again, the first click opened it. A press's "More"
+(its bar's only button) opened on the first click; a preprint server's
+"Abstract" shows no "More" (note f). Round 3 left the newer forms'
+clicks as they were (note d). The cause was not traced.
 
 <a id="fn-f-a7"></a>
-**f-a7 — A7 evidence.** Note k: the newer forms' `isRTL` reads the
-page's direction only; the field's `localeKey` plays no part. The
-older windows' `textarea.tpl` prints `dir="rtl"` per box from the
-box's language. Code read 2026-12-14; td15 drives it.
+**f-a7 — A7 evidence.** Live-probed 2026-12-14, all three apps, six
+runs: Ctrl+B (and Ctrl+I, Ctrl+U, the popup's "Bold") with nothing
+selected in the Title, words typed, "Save": the save request answered
+400, the page showing "No new line allowed." under the Title and "The
+form was not saved because 1 error(s) were encountered. Please correct
+these errors and try again.", and the title as sent held the editor's
+hidden caret element (`data-mce-type="format-caret"`) after the typed
+words; all the words, the first or the last word selected and then
+formatted saved (200). A refusal, not a server error. The review drove the same on a journal with the editor
+before pkp/pkp-lib#9355 (ui-library `964319d1ba`) and at round 3: 400
+for the typed words, 200 for the selected ones.
+
+<a id="fn-f-a8"></a>
+**f-a8 — A8 evidence.** Live-probed 2026-12-14, all three apps, two
+runs: on "Notify Authors" of "Decline Submission", "{$contextName}"
+typed at the end of the letter and then " end": the letter ended "…
+typed Scratch context …" and began " endDear Ann Author,", no label
+in it. `FieldPreparedContent.vue`'s `renderedValue` renders the box's
+value with the email's values (`renderPreparedContent()`) each time it
+changes, so the box is handed a new text once the "}" completes a
+placeholder; the cursor's jump follows from that, not traced further.
+On "Edit Template" the prepared content is the placeholders
+themselves, so nothing changes there (td11).
+
+<a id="fn-f-a9"></a>
+**f-a9 — A9 evidence.** Live-probed 2026-12-14, all three apps, two
+runs: td15. `textarea.tpl` prints `dir="rtl"` on the Arabic box;
+`SiteHandler.js::triggerTinyMCESetup()` copies a box's `dir` into the
+shared settings object's `directionality` during that box's own setup,
+after its editor took its settings, so the direction reaches the next
+editor set up on the page and stays for every one after it (note k).
 
 <a id="fn-s1"></a>
 **s1 — the scenarios' install.** A scratch journal with a throwaway
@@ -976,13 +1283,17 @@ opened from the dashboard
 (`dashboard/editorial?workflowSubmissionId={id}&workflowMenuKey=publication_{publicationId}_titleAbstract`),
 the "Custom Page" item window from Settings › Website › "Setup" ›
 "Navigation" (`NavigationChromePages.js` `NavigationTab.addItem()`).
-The French interface runs on `publicknowledge` (fr_CA is a UI
-language there) with a ready manager account (`seed-facts.md`); a
-right-to-left interface needs Arabic installed on the site, which
-`scenarios.md` "Field shapes not built yet" says is done on screen and
-taken off in a `finally`; a second form language is
-`context.supportedFormLocales`. A narrow window is the browser's
-viewport (560 × 900). Accounts and passwords: `users.md`.
+The French interface is the scratch journal with
+`context.supportedLocales: ['en', 'fr_CA']` (the seeded journal holds
+no submission on a fresh install); a right-to-left interface needs
+Arabic installed on the site, which `scenarios.md` "Field shapes not
+built yet" says is done on screen and taken off in a `finally`, and
+added to the scratch journal's "UI", "Forms" and "Submissions"; a
+second form language is `context.supportedFormLocales`. A narrow
+window is the browser's viewport (560 × 900). Accounts and passwords:
+`users.md`. Live-probed 2026-12-14: the French and Arabic reads ran on
+such scratch journals on all three apps; the seeded press held no
+submission to open.
 
 ## Reference — entry points & surfaces
 
@@ -1001,14 +1312,14 @@ viewport (560 × 900). Accounts and passwords: `users.md`.
   (`applyToolbarKeyboardPattern()`, `compiledInit`, `isRTL`),
   `FieldRichText.vue` (`compiledInit`, `leavePopupToolbar()`,
   `closeToolbar()`), `FieldPreparedContent.vue` (`addInsertButton()`,
-  `insert()`), `src/components/Composer/Composer.vue` (`bodyInit`),
+  `insert()`, `renderedValue`), `src/mixins/preparedContent.js`, `src/components/Composer/Composer.vue` (`bodyInit`),
   `src/managers/DiscussionManager/DiscussionMessages.vue`.
 - pkp-lib, newer forms: `classes/components/forms/FieldRichText.php`,
   `FieldRichTextarea.php`, `classes/components/forms/publication/TitleAbstractForm.php`,
   `classes/components/forms/highlight/HighlightForm.php`,
   `classes/components/forms/submission/StartSubmission.php`,
   `classes/template/PKPTemplateManager.php` (`tinyMceContentCSS`,
-  `tinyMceOneLineContentCSS`).
+  `tinyMceOneLineContentCSS`, the `enable_minified` switch).
 - pkp-lib, older windows: `js/controllers/SiteHandler.js`
   (`initializeTinyMCE()`, `triggerTinyMCEInitialized()`,
   `applyToolbarKeyboardPattern()`, `triggerTinyMCESetup()`),
@@ -1022,4 +1333,4 @@ viewport (560 × 900). Accounts and passwords: `users.md`.
   `locale/`), `js/pkp.min.js`, `package.json` (`tinymce`,
   `@tinymce/tinymce-vue`); OMP `templates/controllers/grid/users/chapter/form/chapterForm.tpl`.
 - Configuration: `config.TEMPLATE.inc.php` (`allowed_title_html`,
-  `enable_minified`).
+  `enable_minified`), each app's `registry/minifiedScripts.txt`.
