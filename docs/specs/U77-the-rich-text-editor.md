@@ -106,7 +106,11 @@ no message and inserts no link. <sup>g</sup> <sup>td9</sup>
      stop when buttons move into or out of "More" (Rule 8): a
      remembered button that moved into "More" hands the stop to the
      bar's first button, and takes it back when the window widens and
-     it returns to the bar. <sup>d</sup>
+     it returns to the bar, as long as no key reached the narrowed bar
+     in between: after a Shift+Tab onto the narrowed bar, the widened
+     bar's stop is its first button, "Bold", instead. Narrowing the
+     window so that the remembered button moves into "More" also takes
+     the focus out of the box's text ⚠ [A10](#a10). <sup>d</sup>
 3. **Arrows, Home and End.** On the bar, ArrowRight moves the focus to
    the next button and ArrowLeft to the previous one, across the gaps
    between the bar's groups, wrapping from the last button to the
@@ -129,7 +133,11 @@ no message and inserts no link. <sup>g</sup> <sup>td9</sup>
    Abstract" ([→ the workflow
    panel](U24-workflow-screen-and-stage-access.md#workflow-entry)),
    stays open with the typing in it, and on a Settings page the focus
-   just goes back into the text. <sup>d</sup> <sup>td2</sup>
+   just goes back into the text. On a press and a preprint server,
+   Escape on a button of an older window's bar, with words in the box,
+   has the browser ask "The data on this form has changed. Do you wish
+   to continue without saving?", as closing the window does
+   ⚠ [A1](#a1). <sup>d</sup> <sup>td2</sup>
 6. **Alt+F10.** In the text, Alt+F10 moves the focus to the bar's
    first button as well, the component's own way in; from there the
    bar works as Rules 2–5 say. <sup>d</sup>
@@ -228,8 +236,9 @@ no message and inserts no link. <sup>g</sup> <sup>td9</sup>
 19. **Placeholders in the newer forms.** Text of the shape
     "{$recipientName}", the placeholders of email templates, shows in a
     newer form's box as a small grey label in capitals, and is one
-    piece: the cursor steps over it, and Backspace or Delete beside it
-    removes it whole. It is saved as it was written. <sup>i</sup>
+    piece: ArrowLeft from right after it selects the whole label, and
+    Backspace or Delete beside it, or with it selected, removes it
+    whole. It is saved as it was written. <sup>i</sup>
     <sup>td11</sup>
     - 19a. **Typed by hand.** A placeholder typed by hand stays plain
       text, and Backspace after it removes only the "}", until the box
@@ -259,9 +268,11 @@ no message and inserts no link. <sup>g</sup> <sup>td9</sup>
       again when the window is opened next. <sup>j</sup>
       <sup>td12</sup>
     - 20b. **By keyboard.** Enter on "Insert Tag" opens the menu with
-      the focus left on the button. ArrowDown moves the highlight
-      through the entries, from the last back to the first, and Space
-      puts the highlighted tag in and returns the focus to the text.
+      its first entry highlighted and the focus left on the button. The
+      first ArrowDown moves the focus into the menu, onto that first
+      entry; each ArrowDown after it moves the highlight down, from the
+      last entry back to the first. Space puts the highlighted tag in
+      and returns the focus to the text.
       <sup>j</sup> <sup>td12</sup>
 
 ### Language and direction
@@ -526,9 +537,9 @@ added under "UI". <sup>s1</sup>
      "Hello" and "there" as a small grey label in capitals (Rules 19,
      19a).
    - **One piece**: click between the label and " there", so the cursor
-     is right after the label, and press ArrowLeft once: the cursor
-     steps over the label to its other side. Press Delete: the label
-     goes whole. Press "Save" and reload: "Hello" and "there" with no
+     is right after the label, and press ArrowLeft once: the whole
+     label is selected. Press Delete: the label goes whole. Press "Save"
+     and reload: "Hello" and "there" with no
      label between them (Rule 19).
    - **Control**: the "Abstract"'s bar offers no "Remove link"; that
      button is on the older windows' bars only (Fields; Rule 16).
@@ -583,7 +594,11 @@ added under "UI". <sup>s1</sup>
      goes into the text after " clicked" (Rules 4, 6).
    - **Escape**: press Alt+F10, then Escape: the focus is back in the
      text, and the window stays open with "Legacy plain clicked again" in
-     "Content"; type " more": it goes into "Content" (Rule 5).
+     "Content"; type " more": it goes into "Content" (Rule 5). On a press
+     and a preprint server the Escape has the browser ask "The data on
+     this form has changed. Do you wish to continue without saving?";
+     "Cancel" leaves the window open and the focus in the text
+     [A1](#a1).
    - **Links**: double-click "Legacy" and click "Insert/edit link": the
      window "Insert/Edit Link" opens, "Text to display" holding "Legacy";
      type "/about" in "URL" and press "Save": "Legacy" is a link. Make
@@ -675,14 +690,19 @@ added under "UI". <sup>s1</sup>
      window to 560 pixels wide: the bar ends with "More", three dots
      whose tooltip reads "Reveal or hide additional toolbar items", and
      "Insert/edit link" has left the bar for the popup "More" opens
-     (Rules 8, 9a). Press Shift+Tab: the focus lands on the bar's first
-     button, at its left end (Rule 2a).
-   - **Widened**: press Tab, back into the text, and widen the window to
-     1280 pixels: "More" goes and the seven buttons are back; Shift+Tab:
-     the focus lands on "Insert/edit link" again (Rules 2a, 8).
-   - **The popup by keyboard**: press Tab, narrow the window to 560
-     pixels again and press Shift+Tab, then End: the focus is on "More"
-     (Rule 3). Press Enter: a popup opens under the bar holding the
+     (Rules 8, 9a). The focus has left the text for the workflow panel
+     ⚠ [A10](#a10): click at the end of the "Abstract"'s text, which
+     leaves the remembered button as it was (Rule 4).
+   - **Widened**: with no key pressed on the narrow bar, widen the
+     window to 1280 pixels: "More" goes and the seven buttons are back;
+     Shift+Tab: the focus lands on "Insert/edit link" again (Rules 2a,
+     8).
+   - **The popup by keyboard**: press Tab, back into the text, narrow
+     the window to 560 pixels again and click at the end of the
+     "Abstract"'s text [A10](#a10). Press Shift+Tab: the focus lands on
+     the bar's first button, at its left end (Rule 2a). End: the focus
+     is on "More" (Rule 3). Press Enter: a popup opens under the bar
+     holding the
      buttons that left it, in their groups, the focus on the first. The
      arrows move the focus within its group only; Tab moves it to the
      next group, and from the last group back to the first, the popup
@@ -698,9 +718,11 @@ added under "UI". <sup>s1</sup>
      window "Insert/Edit Link" opens; press "Cancel" (Rules 2, 9, 9a,
      16).
    - **Control**: widen the window to 1280 pixels, click into the
-     "Abstract"'s text and press Shift+Tab, then End: the focus is on
-     "Numbered list", the last of the seven buttons, and the bar has no
-     "More" (Rules 3, 8).
+     "Abstract"'s text and press Shift+Tab: the focus is on "Bold", the
+     bar's first button, not "Insert/edit link": the button last
+     reached with the keys was the narrow bar's "More", which has gone.
+     End: the focus is on "Numbered list", the last of the seven
+     buttons, and the bar has no "More" (Rules 2a, 3, 8).
 
    A preprint server does not run this scenario. <sup>s1</sup>
 
@@ -730,9 +752,11 @@ added under "UI". <sup>s1</sup>
      words are bold and italic, the focus on "Italic" (Rules 2, 4).
    - **"Insert Tag" by keyboard**: click at the end of "Keyed words",
      press Shift+Tab ("Italic"), then End ("Insert Tag") and Enter: the
-     menu of tags opens, the focus left on "Insert Tag". Press ArrowDown
-     through every entry: after the last, the highlight comes back to the
-     first. With "Principal Contact Name ("Site Admin")" highlighted,
+     menu of tags opens, its first entry highlighted, the focus left on
+     "Insert Tag". Press ArrowDown: the focus moves into the menu, onto
+     the first entry, still highlighted. Press ArrowDown through every
+     other entry: after the last, the highlight comes back to the first.
+     With "Principal Contact Name ("Site Admin")" highlighted,
      press Space: the tag goes into the text as a grey label reading
      "PRINCIPAL CONTACT NAME ("SITE ADMIN")", and the focus is back in the
      text (Rules 20, 20a, 20b).
@@ -764,8 +788,9 @@ Left out of the scenarios above, by reason:
 - **Register carries it**:
   - A1 (a press's and a preprint server's older windows on the compiled
     scripts: the bar no Tab stop, the arrows, Home and End not along it,
-    the bar heard as a group of toolbars, right to left; Rules 1, 7, 22;
-    Settings bullet 3)
+    the bar heard as a group of toolbars, right to left, Escape on it
+    asking the window's close question; Rules 1, 5, 7, 22; Settings
+    bullet 3)
   - A2 (a "Formatting" popup clicked open from another field, left open
     by a click elsewhere, and two open at once; Rule 13)
   - A3 (a link address holding a placeholder cut down to the
@@ -779,6 +804,9 @@ Left out of the scenarios above, by reason:
   - A8 (a placeholder typed into a decision's letter; Rule 19a)
   - A9 (an older box opened again after an Arabic box, writing right to
     left; Rule 23)
+  - A10 (the focus out of the "Abstract"'s text when the window
+    narrows, and the Shift+Tab after it staying on the workflow panel;
+    Rule 2a)
 - **No seed**:
   - "enable_minified" Off, the older windows run from the separate
     script files (Settings bullet 3)
@@ -804,6 +832,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A7](#a7) | A title formatted while typing cannot be saved: "No new line allowed." | 🐞 | user-visible | — |
 | [A8](#a8) | A placeholder typed into a decision's letter turns into its value and sends the cursor to the start | 🐞 | user-visible | — |
 | [A9](#a9) | An older window's box writes in the direction meant for the box opened before it | 🐞 | minor | — |
+| [A10](#a10) | Narrowing the window takes the focus out of the "Abstract"'s text | 🐞 | minor | — |
 | [A1](#a1) | On a press and a preprint server the older windows' bars are not a Tab stop | ❓ | minor | — |
 | [A2](#a2) | A "Formatting" popup clicked open from another field stays open, two at once | ❓ | minor | — |
 | [A3](#a3) | A link address that holds a placeholder is cut down to the placeholder | ❓ | minor | — |
@@ -822,13 +851,17 @@ it. The bar is reached with Alt+F10 alone, where the arrows move only
 within a group ("Copy" and "Paste" in the first) and Tab moves from
 group to group. A screen reader hears each group of buttons as a
 toolbar of its own. In a right-to-left interface the bar runs right to
-left, but Home and End stay on "Copy". A journal's older windows, and
-every newer form, follow Rules 1–7 and 22.
+left, but Home and End stay on "Copy". Escape on one of the bar's
+buttons, with words in the box, returns the focus to the text but also
+has the browser ask "The data on this form has changed. Do you wish to
+continue without saving?", the question closing the window asks;
+"Cancel" leaves the window open with the words. A journal's older
+windows, and every newer form, follow Rules 1–7 and 22.
 Question: should the older windows' bars follow Rules 1–7 on every
 application? Lean: yes; the change that made the bars one stop meant
 all three, and only the press's and the preprint server's compiled
 scripts lack it.
-Basis: probe, 2026-12-14. <sup>f-a1</sup>
+Basis: probe; test run, 2026-12-14. <sup>f-a1</sup>
 
 <a id="a2"></a>
 **A2 — A "Formatting" popup clicked open from another field stays open, two at once** · ❓ · minor.
@@ -926,6 +959,23 @@ right to left, the English one included, until the page is reloaded.
 The older windows are meant to write each box in its own language's
 direction; the direction lands on the next box opened instead.
 Basis: probe, 2026-12-14. <sup>f-a9</sup>
+
+<a id="a10"></a>
+**A10 — Narrowing the window takes the focus out of the "Abstract"'s text** · 🐞 · minor.
+On a submission's "Title & Abstract", on a journal or a press, with the
+cursor in the "Abstract"'s text, narrowing the browser window so that
+the bar's button last reached with the keys moves into "More" (Rule 8)
+takes the focus out of the text: the workflow panel as a whole has it,
+no field or button in it. The writer expects the cursor to stay where
+it was. A Shift+Tab pressed next stays on the panel instead of reaching
+the bar's stop; after a click back into the text it reaches the stop as
+Rule 2a says. On a journal "Bold" stays on the narrow bar, so the focus
+stays in the text when "Bold" was the button last reached; on a press
+every button moves into "More", so any button reached with the keys
+does it. A page opened afresh, no button reached, keeps the focus in
+the text. The editor did the same before the change that made each
+toolbar one Tab stop.
+Basis: test run, 2026-12-14. <sup>f-a10</sup>
 
 
 ---
@@ -1091,6 +1141,14 @@ with the rebuilt `js/pkp.min.js`: from "Path", "Copy", the text,
 "Preview", "Save"; the arrows from "Copy" to "Paste", "Block
 Paragraph", "Bold"…; End "Insert Tag". Narrowed to 560 px with "Bullet
 list" the stop, "Bold" took it; widened, "Bullet list" had it again.
+`lastUsed` follows any `focusin` on the bar, so a key that reaches
+the narrowed bar replaces the remembered button (Rule 2a): live-probed
+2026-12-14 (`k1.js`), a journal and a press, Shift+Tab onto the
+narrowed bar ("Bold" on a journal, "More" on a press), Tab out and
+widened: the stop "Bold"; with no key between, "Bullet list". Test
+run 2026-12-14, a journal: the same, the widened bar's Shift+Tab
+landing on "Bold" where "Insert/edit link" had been reached before
+the narrowing.
 The screen reader roles were read from the page, not heard. Seen in
 the PR review, round 3, all three apps: Escape on the "Abstract"'s
 "Bold" (after Shift+Tab, after Enter on it, after Alt+F10) put the
@@ -1352,6 +1410,11 @@ server): "Escape test" typed in the "Custom Page" item's "Content",
 Escape on "Copy": the focus in the text, the "Add item" window open
 with the words in it, and typing went on there; the same after Enter
 on "Bold". Seen in the PR review, round 3: the same on a journal.
+On a press and a preprint server that probe's browser-dialog handler
+answered every question "Cancel" without recording it; the test run of 2026-12-14
+(a press) and the review's `escape.js` at round 3 (a press and a
+preprint server) show the Escape on "Copy" asking the window's close
+question ([A1](#a1), note f-a1).
 
 <a id="fn-td3"></a>
 **td3 — the bar's width.** Live-probed 2026-12-14, all three apps: at
@@ -1422,13 +1485,22 @@ all three apps: in "Edit Template", "Hello {$contextName} there" typed
 by hand stayed plain text in the box, after the cursor left it and
 after "Save" on the same page, and Backspace after it removed only the
 "}"; opened again, it showed as a label, one ArrowLeft from right
-after it landed before it, Backspace after it and Delete before it
-removed it whole and undo brought it back; the save carried "Hello
+after it put the start of the selection before it, Backspace after it
+and Delete before it removed it whole and undo brought it back; the
+save carried "Hello
 {$contextName} there". "Insert Content" there put a label in at once
 and closed its window. The "Abstract" the same: plain when typed, a
 label after "Save" and a reload. On "Notify Authors" of "Decline
 Submission", "Insert Content" listed values such as the journal's
-name and "Site Admin", and put the value in as plain text.
+name and "Site Admin", and put the value in as plain text. The
+probe's read of the cursor after one ArrowLeft took the selection's
+start only, which cannot tell a cursor before the label from the
+label selected. Test run 2026-12-14, a journal's "Abstract", two runs:
+a click right after the label left a cursor there, and one ArrowLeft
+selected the whole label (the component's own handling of a
+non-editable element); Delete then removed it whole. The press's and
+the preprint server's suites read the selection's start, before the
+label, as the probe did.
 
 <a id="fn-td12"></a>
 **td12 — "Insert Tag".** Live-probed 2026-12-14, all three apps: in
@@ -1437,7 +1509,11 @@ Admin")", "Principal Contact Email ("admin@mail.test")", "Support
 Contact Name ("")", "Support Contact Phone ("")" and "Support Contact
 Email ("")"; Enter on "Insert Tag" opened it with the focus left on the
 button, ArrowDown moved the highlight through the five and from the
-last to the first, and Space put the highlighted tag in and returned
+last to the first (test run 2026-12-14, a journal, two runs: the first
+entry highlighted as the menu opened, and after one ArrowDown the
+focus on that entry with the highlight still on it; the component's
+own menu, the same in all three apps), and Space put the highlighted
+tag in and returned
 the focus to the text (on a press and a preprint server the bar was
 reached with Alt+F10 and Tab from group to group, [A1](#a1)). Enter on
 the highlighted entry did the same in four runs on a journal and every
@@ -1535,7 +1611,18 @@ bar ran right to left with "نسخ" (Copy) at the right; Shift+Tab from
 the text went to "Path", and from Alt+F10 the arrows only swapped
 "نسخ" and "لصق" (Paste) while Home and End stayed on "نسخ". A journal
 the control: Tab from "Path" to "Copy", the arrows, Home and End
-along the whole bar.
+along the whole bar. Test run 2026-12-14, a press, two runs: in the
+"Custom Page" item, "Legacy plain clicked again" in "Content",
+Alt+F10 to "Copy" and Escape: the focus in the text, the window open,
+and the browser asked "The data on this form has changed. Do you
+wish to continue without saving?" at that Escape and at no other
+step; answered "Cancel", the window stayed open and " more" typed
+went into "Content". Seen in the PR review, round 3 (`escape.js` with
+an Alt+F10 leg), all three apps: the same question on a press and a
+preprint server, whose compiled scripts lack
+`applyToolbarKeyboardPattern`, and none on a journal, whose rebuilt
+file stops the key at the editor (note d). What "OK" does was not
+read.
 
 <a id="fn-f-a2"></a>
 **f-a2 — A2 evidence.** Seen in the PR review, rounds 1 to 3, all
@@ -1638,6 +1725,29 @@ runs: td15. `textarea.tpl` prints `dir="rtl"` on the Arabic box;
 shared settings object's `directionality` during that box's own setup,
 after its editor took its settings, so the direction reaches the next
 editor set up on the page and stays for every one after it (note k).
+
+<a id="fn-f-a10"></a>
+**f-a10 — A10 evidence.** Test run 2026-12-14, a journal (two runs)
+and a press (three runs), "Title & Abstract" at 1280 × 900, then
+560 × 900: "Insert/edit link" reached with Shift+Tab and ArrowRight,
+Tab back into the "Abstract"'s text (the read passed), the window
+narrowed: before any key the focused element was the workflow
+panel's `div` (`role="dialog"`), and Shift+Tab left it there (on a
+press a probe the same day pressed it twice, the focus staying on the
+panel); the bar's one stop, "Bold" on a journal and "More" on
+a press (`tabindex="0"`), was in place. Diagnosed the same day with
+`shared/playwright/checks/sync/pkp-lib-9355/shrink-shift-tab.js` at
+the round-3 heads: on a press with "Insert/edit link", "Bold" or
+"Numbered list" the last button reached, on a journal with
+"Insert/edit link" or "Numbered list" but not "Bold", the focus left
+the text the moment the window narrowed; after a click back into the
+text Shift+Tab landed on "More" (a press) or "Bold" (a journal), and
+on a press's page opened afresh on "More". On a journal at ui-library
+`964319d1ba`, before pkp/pkp-lib#9355 (the button reached with
+Alt+F10 and the arrows, then a click back into the text), narrowing
+took the focus to the panel the same way: the component redrawing
+the overflowing bar, not the PR's code. Zooming the browser in was
+not driven.
 
 <a id="fn-s1"></a>
 **s1 — the scenarios' install.** Every scenario runs on a scratch
