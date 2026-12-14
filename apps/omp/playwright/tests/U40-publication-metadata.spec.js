@@ -565,9 +565,9 @@ test.describe('Publication metadata (U40)', () => {
         await expect(richBody(page, /^Title\b/)).toContainText(`Submission ${tag}`);
         await expect(richBody(page, /^Abstract/)).toContainText(`Seeded abstract for ${tag}s.`);
 
-        // The save: prefix, subtitle, the title italicized through the
-        // "Formatting" menu that appears once the editor has focus (its
-        // options portal to the document root as a toolbar carrying
+        // The save: prefix, subtitle, the title italicized through its
+        // "Formatting" button (the Title's own: the Subtitle shows one too;
+        // its options portal to the document root as a toolbar carrying
         // Underline, unlike the Abstract's own toolbar), the abstract
         // replaced. A press shows no word counter (OMP2).
         await prefixInput(page).fill('The');
@@ -577,9 +577,9 @@ test.describe('Publication metadata (U40)', () => {
         const titleBody = richBody(page, /^Title\b/);
         await titleBody.click();
         await page.keyboard.press('ControlOrMeta+a');
-        await page.getByRole('button', {name: 'Formatting'}).click();
+        await field(page, /^Title\b/).getByRole('button', {name: 'Formatting'}).click();
         const formatMenu = page
-            .locator('[role="toolbar"]')
+            .locator('.tox-tinymce-aux')
             .filter({has: page.getByRole('button', {name: 'Underline', exact: true})});
         await formatMenu.getByRole('button', {name: 'Italic', exact: true}).click();
         const abstractBody = richBody(page, /^Abstract/);
@@ -610,7 +610,7 @@ test.describe('Publication metadata (U40)', () => {
         await titleBody.click();
         await titleBody.fill(`Submission ${tag}`);
         await page.keyboard.press('ControlOrMeta+a');
-        await page.getByRole('button', {name: 'Formatting'}).click();
+        await field(page, /^Title\b/).getByRole('button', {name: 'Formatting'}).click();
         await formatMenu.getByRole('button', {name: 'Italic', exact: true}).click();
         await abstractBody.click();
         await page.keyboard.press('ControlOrMeta+a');

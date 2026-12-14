@@ -1,11 +1,11 @@
 # FEATURE-MAP — the campaign's unified feature list (Phase 0 deliverable)
 
-This file is the single home for the campaign's feature taxonomy: **76 features
-(U01–U76)** with every atlas atom assigned.
+This file is the single home for the campaign's feature taxonomy: **77 features
+(U01–U77)** with every atlas atom assigned.
 
 - **The atlas is the frozen Phase-0 inventory** (2026-07-28). It split the apps into these features and is not extended: a surface added upstream since then is noted in the row of the feature whose screens it joins, and a new feature gets a new row with the next U-number and a `pending` PROGRESS row (MAINTENANCE "Triage: where does a change land?").
 - **Atom count**: this map accounts for all **2,163** atoms:
-  **2,068 feature-assigned · 68 out of scope · 27 parked in UNASSIGNED.md** (13 at Phase-0 close; 5 U26-derived dead author-dashboard atoms parked later; 11 parked by the 2026-09-27 scope extension, section H; API-030 claimed by U30 2026-11-03; API-062 claimed by U29 2026-11-05).
+  **2,069 feature-assigned · 67 out of scope · 27 parked in UNASSIGNED.md** (13 at Phase-0 close; 5 U26-derived dead author-dashboard atoms parked later; 11 parked by the 2026-09-27 scope extension, section H; API-030 claimed by U30 2026-11-03; API-062 claimed by U29 2026-11-05; PLUG-028 moved from out of scope to U77 2026-12-14).
   The unclaimed count is the campaign's completeness metric.
 - **Atom IDs and modality conventions**: see `atlas/README.md`. IDs are dense per
   modality and never renumbered; ranges here (`AFFW-068..075`) are inclusive.
@@ -447,6 +447,12 @@ Atoms: none (added upstream after the atlas; pkp/pkp-lib#13242, merged 2026-12-0
 Surface: `plugins/themes/eidos/` (`EidosTheme.php`, lazy-load, off on a stock install; its options in `classes/Options.php`: colours, fonts, colour mode, site width, header, homepage blocks and image position, the article sidebar and highlighted metadata, the "How to submit" and browse blocks, share options; 22 page templates under `templates/frontend/pages/`, `*.blade`); pkp-lib's `classes/view/` (`HomepageBlocksRegistry`, `MetadataBlocksRegistry`, `Block`), the `HasHomepageBlocks` and `HasMetadataBlocks` interfaces, `templates/components/{homepage-blocks,metadata-blocks}/`, `PKPTemplateManager::displaySystemMessage()`; OJS's `classes/view/` registries. OMP and OPS carry the shared registries and no theme using them.
 Notes: added 2026-12-02 by the daily upstream session. The "Theme" list (Settings › Website › "Appearance" › "Theme") is U10's and points here: ticking Eidos, choosing it and its option fields are this row's; the Plugins tab's rows are U62's; the pages it draws are the reader features' (U07, U12–U17, U50, U01, U02), whose specs describe the Default theme and stay so: this row's spec owns what Eidos does differently. Open input for the spec: the PR review's bug report and gap analysis (`docs/reports/pr-review/2026-10-14-eidos-theme-{bugs,gap-analysis}.md`), which the team is going through after the merge.
 
+### U77 — The rich-text editor
+Anyone who writes into a rich-text box (a submission's title and abstract, a journal's settings, an email template, a custom page's content) formats the text with the editor's toolbar, by mouse or by keyboard: the toolbar as one tab stop moved through with the arrow keys, Home and End; the one-line fields' "Formatting" button and its popup; the "More" button of a toolbar too wide for its box; the link dialog and the lists; the editor in a right-to-left interface; what a one-line field refuses (a new line, block markup) and the inline markup it saves; the template tags ("Insert Tag", `{$variable}` tags kept whole).
+Atoms: PLUG-028 (from "Cross-cutting UI infrastructure", maintainer request 2026-12-14: PKP's own code on top of TinyMCE, which a TinyMCE update can break, gets a spec and tests of its own).
+Surface: ui-library `src/components/Form/fields/FieldRichTextarea.vue` (the Vue forms' multi-line editor: `applyToolbarKeyboardPattern`, `compiledInit`) and `FieldRichText.vue` (the one-line editor: the "Formatting" group, `toolbar_location: 'bottom'`, Enter blocked, the `b`/`i`/`sup`/`sub` formats, the wrapper stripped); pkp-lib `js/controllers/SiteHandler.js` (`initializeTinyMCE`, `applyToolbarKeyboardPattern`, the legacy forms' editors, served from the apps' `js/pkp.min.js` where `enable_minified = On`) and `plugins/generic/tinymce/` (`TinyMCEPlugin`, the `pkpTags` "Insert Tag" menu, `pkpWordcount`); the TinyMCE package itself (`tinymce` 7 in the apps' `package.json`, `tinymce/tinymce` in pkp-lib's `composer.json`).
+Notes: added 2026-12-14 with the PR review of pkp/pkp-lib#9355 (the toolbar as one tab stop, ui-library#991, pkp-lib#13374, ojs#5852), on its companion branch `i9355` until those merge. The fields themselves stay with the features whose forms hold them (which fields are rich text, their word limits and languages: U40, U07, U56, U09 and the others); the image upload behind a rich-text box is API-007 (U07's), the "Insert Content" window VUE-089 (U34's). This row owns what the editor does the same in every one of those boxes.
+
 ---
 
 ## Appendix — Flag resolutions
@@ -478,7 +484,7 @@ adjudicated in that critic pass.
 | AFFW-608 | U73 | The approve-format/proof confirm rides the format object model on both readings (proof pricing included). Phase 0 called it OOS; moved by the 2026-09-27 scope extension. |
 | AFFW-666..667 | U26 | Author read-review modal — same author-side line as AFFW-487. |
 | AFFW-698..700 | U05 | The legacy header Tasks grid is the in-app notification inbox, not U37's task manager. |
-| AFFW-712..734 | OOS (UI infrastructure) | ⚑ Orchestrator ruling 2026-07-27 (RULINGS): framework chrome with no feature of its own — exercised implicitly by every consuming feature's scenarios; supersedes the U36 reference-block claim, treated the same as PLUG-028. |
+| AFFW-712..734 | OOS (UI infrastructure) | ⚑ Orchestrator ruling 2026-07-27 (RULINGS): framework chrome with no feature of its own — exercised implicitly by every consuming feature's scenarios; supersedes the U36 reference-block claim, treated as PLUG-028 was until it became U77's (2026-12-14). |
 | AFFW-741 | U44 | Issue Identifiers tab anchor rides the pub-id mechanism (rule 8); U50 owns the hosting modal. |
 | AFFW-751 | U44 | Publisher-id field on the issue-galley form: mechanism home; U50 owns the form (AFFW-749..750). |
 
@@ -646,11 +652,11 @@ as reference by U61.
 - SET-056 ([interface]) · SET-058..061 ([cli], [proxy], [debug], [logs])
 - SET-065 ([features] empty placeholder)
 
-### Cross-cutting UI infrastructure (orchestrator ruling 2026-07-27) (24)
+### Cross-cutting UI infrastructure (orchestrator ruling 2026-07-27) (23)
 
 Framework chrome with no feature of its own is out-of-scope-with-reason —
 "exercised implicitly by every consuming feature's scenarios" — mirroring the
 cli/Q5 pattern (RULINGS).
 
 - AFFW-712..734 (23) (shared legacy grid-framework chrome)
-- PLUG-028 (TinyMCE rich-text editor infrastructure)
+- (PLUG-028, the TinyMCE rich-text editor, was here until 2026-12-14: U77's now, at the maintainer's request.)

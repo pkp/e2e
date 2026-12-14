@@ -515,7 +515,12 @@ exports.PublicationScreen = class PublicationScreen {
     async applyFormattingCommand(editorId, command) {
         await this.page.frameLocator(`#${editorId}_ifr`).locator('body').click();
         await this.page.keyboard.press('ControlOrMeta+a');
-        await this.page.getByRole('button', {name: 'Formatting'}).click();
+        // the editor's own "Formatting" (every one-line box shows one)
+        await this.page
+            .locator('.tox-tinymce')
+            .filter({has: this.page.locator(`#${editorId}_ifr`)})
+            .getByRole('button', {name: 'Formatting'})
+            .click();
         const overflow = this.page.locator('.tox-toolbar__overflow');
         await expect(overflow).toBeVisible({timeout: 30_000});
         await overflow.getByRole('button', {name: command, exact: true}).click();

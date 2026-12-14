@@ -960,3 +960,16 @@ until their specs exist. Do not force-claim the defects themselves.
     the reachable surface. Code-verified 2026-09-28 (U67 spec author;
     checkouts ojs `9d9f116f38`, ops `5da5bc48ad`, lib/pkp `fab29cfeca`).
     Resolves: maintainer confirmation as dead code (removal candidates).
+56. **Unreached word counter of the older windows' editors** — attached
+    to **U77** (PLUG-028; claimed). The TinyMCE plugin's
+    `plugins/pkpWordcount/plugin.js` (`pkpwordcount`) is switched on by
+    `SiteHandler.js::triggerTinyMCESetup()` only for a rich textarea
+    with a `wordCount` attribute, which `templates/form/textarea.tpl`
+    prints from `FBV_wordCount`; no `fbvElement` in the three apps,
+    lib/pkp or the bundled plugins passes `wordCount`, and the counter
+    calls `editor.theme.panel`, an interface TinyMCE 7 no longer has, so
+    it would show nothing even if reached. The rich-text editor spec's
+    note l records the reachable surface (no status line). Code-verified
+    2026-12-14 (U77 spec author; checkouts ojs `b8635e897a`, omp
+    `a97675df4`, ops `ee7b1ef39e`, lib/pkp `c77266acd9`). Resolves:
+    maintainer confirmation as dead code (removal candidate).

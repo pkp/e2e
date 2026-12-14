@@ -59,8 +59,9 @@ as a button. Pressing one shows that language's column ("{Field} in
 {language}") beside the submission language's column on every multilingual
 field. Only the submission language's copy is ever required (Rule 3). The
 one-line editors (Title, Subtitle) keep Bold, Italic, Underline, Superscript
-and Subscript behind a "Formatting" menu that appears once the field has
-focus. The Abstract and Plain Language Summary editors show a toolbar of
+and Subscript behind a "Formatting" button at the box's right end, shown
+at all times (how it and the other toolbars work by mouse and keyboard:
+[The rich-text editor](U77-the-rich-text-editor.md)). The Abstract and Plain Language Summary editors show a toolbar of
 Bold, Italic, Superscript, Subscript, a link button, Bullet list and
 Numbered list, with no underline; a list made with those two buttons is
 kept as a list after Save (since 2026-09-15). The statement editors
@@ -397,8 +398,8 @@ descriptions as raw codes ⚠ [OPS3](#ops3). <sup>g</sup>
       stored in the chosen language, and Confirm refuses an empty
       required box. Both are dependable only once the freshly opened
       panel has finished its background loading ⚠ [A15](#a15), and a
-      typed title is kept only once the Title box has loaded: clicked
-      into, it shows a "Formatting" button ⚠ [A22](#a22).
+      typed title is kept only once the Title box has loaded, which its
+      "Formatting" button at the box's right end shows ⚠ [A22](#a22).
     - **13c — Confirm and Cancel.** **Confirm** stores the title (and
       abstract) in the new language and makes it the submission language.
       It copies each file's name and each contributor's names and
@@ -1967,8 +1968,10 @@ when a save sends it empty (A1, retired; before, evaluated on `$props`,
 the request body, so every form without the field was refused).
 Live-probed 2026-08-28 on all three apps (manager): field labels Prefix
 ("Examples: A, The"), Title (required), Subtitle, Abstract (required on
-OJS/OPS, plain on OMP); the Title/Subtitle toolbar is hidden until the
-editor has focus and consists of one "Formatting" drop-down opening
+OJS/OPS, plain on OMP); the Title/Subtitle toolbar (hidden until the
+editor had focus until pkp/pkp-lib#9355; shown at all times at the PR
+heads ui-library `6bfdf3b5a7` and pkp-lib `c77266acd9`, driven
+2026-12-14 before their merge) consists of one "Formatting" drop-down opening
 Bold, Italic, Underline, Superscript, Subscript; the Abstract's visible
 toolbar is Bold, Italic, Superscript, Subscript, "Insert/edit link"
 (editor setting `bold italic superscript subscript | link`) — the Plain

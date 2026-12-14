@@ -267,6 +267,18 @@ touched.
   "Settings", "Statistics"…; some specs say "backend sidebar"), distinct
   from the public pages' *sidebar* of blocks. The navigation-menus spec
   owns the three frames; each entry's own feature owns the page it opens.
+- <a id="rich-text-box"></a>**Rich-text box, toolbar; one-line box;
+  newer forms and older windows** — a *rich-text box* is a text box
+  with a bar of formatting buttons, its *toolbar* ("Bold", "Italic", a
+  link button, lists…), whose text is written as it will look; some
+  specs say "formatted-text box". A *one-line box* (a title) keeps its
+  buttons behind one "Formatting" button. The *newer forms* (most of
+  Settings, the workflow's publication pages, the submission wizard,
+  the email templates) give each box the buttons its form chooses; the
+  *older windows* (a Navigation item, a custom block, a static page, an
+  issue, the emails to a reviewer) start every bar with "Copy" and
+  "Paste" and end it with "Insert Tag". The rich-text editor spec owns
+  how every box behaves; each form's spec owns which boxes it has.
 - **Participants panel** — the per-stage list of assigned users; assignment
   and the recommend-only flag live in its Stage-participants forms.
 - **Tasks (header panel)** — the per-user to-do list opened from the site
