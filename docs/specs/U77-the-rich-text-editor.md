@@ -1,6 +1,6 @@
 ---
 name: the-rich-text-editor
-status: draft
+status: verified
 ---
 
 # The rich-text editor
