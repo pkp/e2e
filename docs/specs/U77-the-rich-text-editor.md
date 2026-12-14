@@ -193,11 +193,10 @@ no message and inserts no link. <sup>g</sup> <sup>td9</sup>
     cannot be saved ⚠ [A7](#a7). <sup>e</sup>
     - 15a. **Pasted text.** Text pasted from elsewhere keeps only those
       five kinds. Bold and italic copied from a multi-line box are
-      dropped all the same, though they look alike, and so is a link,
-      a heading or a list; their words are kept, run together where
-      they were separate blocks
-      <sup>td5</sup>. Two lines pasted become one line, joined by a
-      space <sup>td6</sup>. <sup>e</sup>
+      dropped, though they look alike, and so is a link, a heading or
+      a list. Their words are kept: a heading's and a list's run on
+      with no space <sup>td5</sup>; two paragraphs become one line,
+      joined by a space <sup>td6</sup>. <sup>e</sup>
 
 ### Links and lists (in the boxes whose bar has these buttons)
 
