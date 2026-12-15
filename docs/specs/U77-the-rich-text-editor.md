@@ -143,9 +143,26 @@ no message and inserts no link. <sup>g</sup> <sup>td9</sup>
    bar works as Rules 2–5 say. <sup>d</sup>
 7. **What a screen reader hears.** Each bar is announced as one
    toolbar holding groups of buttons, and each button by its name in
-   the Fields table. On a press and a preprint server the older
+   the Fields table. On a press and a preprint server whose
+   installation runs the compiled scripts (Rule 1), the older
    windows' bars are announced the other way round, as a group
    holding toolbars ([A1](#a1)). <sup>d</sup>
+   - **The box's name.** A box's text and its bar are both named
+     after the box's label, the word "Required" added where the box
+     must be filled in: the Title's text is "Title Required", its bar
+     "Title Required", where before every box's text was a frame
+     called "Rich Text Area". The words under a box (its description,
+     the count of languages filled in such as "1/2 languages
+     completed", an error such as "This field is required.") are the
+     description of the editor's frame, the box drawn around its bar
+     and its text: they are read once, on entering that box, and the
+     bar and the text themselves carry no description, so moving
+     between them reads nothing more. In an older window
+     the "Content" box's text and bar are named "Content". <sup>q</sup>
+   - **The label.** A click on a box's label puts the focus in its
+     text, as a click on any other field's label does: on "Abstract",
+     in the Abstract's text; in an older window, on "Content", in the
+     "Content" text. <sup>q</sup>
 
 ### "More": a bar too wide for its box
 
@@ -439,10 +456,18 @@ added under "UI". <sup>s1</sup>
      (Rule 5).
    - **What a screen reader hears**: a screen reader announces the
      "Abstract"'s bar as one toolbar holding groups of buttons, and its
-     first button as "Bold" (Rule 7).
+     first button as "Bold". It announces the Title's text and the
+     Title's bar as "Title Required" (Rule 7).
+   - **The label**: click into "Prefix", then on the label "Abstract":
+     the focus is in the Abstract's text (Rule 7).
    - **What the editor leaves out**: none of the page's three boxes has
      a menu bar above its bar or a status line under its text, and no
      notice about a licence or a key shows over any of them (Rule 24).
+   - **An error read out**: click into the Title's text, press Ctrl+A
+     and Delete, then "Save": "This field is required." shows under the
+     Title, and a screen reader is given it as the description of the
+     box drawn around the Title's bar and text, which had none before;
+     the Title's text itself still has no description (Rule 7).
    - **The browser's own menu**: click at the end of the "Abstract"'s
      text, type " recieve" and right-click on "recieve": the browser's
      own menu opens, with its spelling suggestions, and the browser
@@ -761,7 +786,10 @@ added under "UI". <sup>s1</sup>
      "PRINCIPAL CONTACT NAME ("SITE ADMIN")", and the focus is back in the
      text (Rules 20, 20a, 20b).
    - **What a screen reader hears**: a screen reader announces the bar
-     as one toolbar holding groups of buttons (Rule 7).
+     as one toolbar holding groups of buttons, and the "Content" text
+     and its bar as "Content" (Rule 7).
+   - **The label**: click into "Path", then on the label "Content": the
+     focus is in the "Content" text (Rule 7).
    - **Control**: press Shift+Tab, onto "Insert Tag", the button last
      reached with the keys, then Tab: the focus goes into the "Content"
      text, not along the bar (Rules 1, 5).
@@ -1592,6 +1620,44 @@ carries `applyToolbarKeyboardPattern()` in all three apps (note d), in
 place of the app's `js/pkp.min.js`; the newer forms come from
 `js/build.js` at both ends. Read from the code 2026-12-14: no server of the campaign's
 installs runs with it Off, so this end was not driven.
+
+<a id="fn-q"></a>
+**q — the box's name.** Since round 4 of the PR review of
+pkp/pkp-lib#9355 (ui-library `fa41b29343`, pkp-lib `870a625d05`, at the
+PR heads before their merge): in ui-library `FieldRichTextarea.vue`
+(inherited by `FieldRichText`) `setEditorLabel()`, from the editor's
+`init_instance_callback` and again when the label or
+`describedByIds` changes, sets `aria-label` on the iframe's `<body>`
+(the label, plus `common.required` when `showRequired`; the
+multilingual label on a field in several languages, such as "Abstract
+in French (Canada)"), `role="presentation"` on the iframe (its `title`
+stays "Rich Text Area"), `aria-labelledby` on `.tox-toolbar__primary`
+pointing at the label's new id (`compileId('label')`), and
+`aria-describedby` with `describedByIds` on the editor's container,
+which keeps the component's `role="application"` and has no name. The
+label's click calls `editor.focus()`. FieldBase's `describedByIds` adds
+the error's id when the field has errors (`errors?.length`; it read an
+`error` prop no form passes), so every newer field's description
+carries its error. In pkp-lib `SiteHandler.js` `applyEditorLabel()`,
+from `triggerTinyMCEInitialized()`, finds the labels whose `for` is the
+field's popover container, the first language's textarea or this
+textarea, gives each an id when it has none, names the body by their
+text (the `aria-hidden` parts left out) and the bar by their ids, and
+binds a click on them to `focus()`; it sets no description. Seen with
+the review's kept check `checks/sync/pkp-lib-9355/sr-names.js` (runs
+`pr9355r4sr`, `pr9355r4fix`), Chromium's accessibility tree read
+through CDP on all three apps: the Title's text "Title Required", the
+Subtitle's "Subtitle", the Abstract's "Abstract Required" on a journal
+and a preprint server and "Abstract" on a press; each bar named the
+same; the container's description "1/2 languages completed" on a
+scratch context with English and French forms, "This field is required.
+0/2 languages completed" after the Title was emptied and saved; a click
+on each label put the focus in its text; on a journal's "Custom Page"
+window the "Content" text and bar "Content" and a click on its label
+into the text. The iframe stays in the tree as a presentational frame
+named "Rich Text Area" (the review's question 9). No screen reader was
+heard: what a reader speaks on entering the editor, the container's
+description included, is the tree's, not a recording.
 
 <a id="fn-f-a1"></a>
 **f-a1 — A1 evidence.** Seen in the PR review, rounds 2 and 3, on OMP

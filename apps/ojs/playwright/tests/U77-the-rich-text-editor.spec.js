@@ -586,12 +586,32 @@ test.describe('the rich-text editor', () => {
         await expect(toolbar.getByRole('group')).toHaveCount(3);
         await expect(toolbar.getByRole('group').first().getByRole('button').first()).toHaveAccessibleName('Bold');
         await expect(toolbar.getByRole('button')).toHaveCount(7);
+        // The box's name (Rule 7; note q): the Title's text and bar
+        // named after its label.
+        await expect(ta.body('title')).toHaveAttribute('aria-label', 'Title Required');
+        await expect(ta.bar('title').getByRole('toolbar')).toHaveAccessibleName('Title Required');
+
+        // The label (Rule 7): a click on "Abstract" puts the focus in its text.
+        await ta.prefix.click();
+        await page.locator(`label[for="${ED.abstract}"]`).click();
+        await expectFocus(page, 'text:abstract', 'a click on the label "Abstract"');
 
         // What the editor leaves out (Rule 24).
         for (const box of ['title', 'subtitle', 'abstract']) {
             await expectNothingAround(page, ta.bar(box), box);
         }
         await expect(page.locator('.tox-notification:visible, .tox-promotion:visible')).toHaveCount(0);
+
+        // An error read out (Rule 7; note q): the Title emptied and saved,
+        // "This field is required." becomes its editor's description.
+        await expect(ta.bar('title')).toHaveAccessibleDescription('');
+        await ta.body('title').click();
+        await page.keyboard.press('Control+A');
+        await page.keyboard.press('Delete');
+        await ta.saveButton.click();
+        await expect(page.getByText('This field is required.', {exact: true})).toBeVisible();
+        await expect(ta.bar('title')).toHaveAccessibleDescription('This field is required.');
+        await expect(ta.body('title'), 'the text itself carries no description').not.toHaveAttribute('aria-describedby', /./);
 
         // The browser's own menu (Rule 25; footnote s1): the right-click is
         // left to the browser, and the text is marked for its spelling check.
@@ -1324,6 +1344,13 @@ test.describe('the rich-text editor', () => {
         await expect(toolbar).toHaveCount(1);
         await expect(toolbar.getByRole('group')).toHaveCount(8);
         await expect(toolbar.getByRole('group').first().getByRole('button').first()).toHaveAccessibleName('Copy');
+        await expect(toolbar).toHaveAccessibleName('Content');
+        await expect(page.frameLocator(`[id="${id}_ifr"]`).locator('body')).toHaveAttribute('aria-label', 'Content');
+
+        // The label (Rule 7): a click on "Content" puts the focus in its text.
+        await item.pathInput.click();
+        await item.root.locator('label', {hasText: /^\s*Content\s*$/}).click();
+        await expectFocus(page, 'text:content[en]', 'a click on the label "Content"');
 
         // Control (Rules 1, 5).
         await walk(page, 'Shift+Tab', [at('Insert Tag')], 'Shift+Tab to the remembered "Insert Tag"');

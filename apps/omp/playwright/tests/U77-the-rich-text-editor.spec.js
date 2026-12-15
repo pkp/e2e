@@ -609,6 +609,15 @@ test.describe('the rich-text editor', () => {
         await expect(toolbar.getByRole('group')).toHaveCount(3);
         await expect(toolbar.getByRole('button').first()).toHaveAccessibleName('Bold');
         expect(await toolbar.getByRole('button').evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-label')))).toEqual(ABSTRACT_BAR);
+        // The box's name (Rule 7; note q): the Title's text and bar named
+        // after its label.
+        await expect(body(page, ED.title)).toHaveAttribute('aria-label', 'Title Required');
+        await expect(box(page, ED.title).getByRole('toolbar')).toHaveAccessibleName('Title Required');
+
+        // The label (Rule 7): a click on "Abstract" puts the focus in its text.
+        await prefix(page).click();
+        await page.locator(`label[for="${ED.abstract}"]`).click();
+        await expect.poll(() => focusAt(page), {message: 'a click on the label "Abstract"'}).toBe('text:abstract');
 
         // What the editor leaves out: no menu bar, no status line, no notice
         // over any of the three boxes, beside the bars they do show (Rule 24).
@@ -620,6 +629,17 @@ test.describe('the rich-text editor', () => {
         }
         await expect(page.locator('.tox-tinymce')).toHaveCount(3);
         await expect(page.locator('.tox-notification'), 'no notice about a licence or a key').toHaveCount(0);
+
+        // An error read out (Rule 7; note q): the Title emptied and saved,
+        // "This field is required." becomes its editor's description.
+        await expect(box(page, ED.title)).toHaveAccessibleDescription('');
+        await body(page, ED.title).click();
+        await page.keyboard.press('Control+A');
+        await page.keyboard.press('Delete');
+        await page.getByRole('button', {name: 'Save', exact: true}).click();
+        await expect(page.getByText('This field is required.', {exact: true})).toBeVisible();
+        await expect(box(page, ED.title)).toHaveAccessibleDescription('This field is required.');
+        await expect(body(page, ED.title), 'the text itself carries no description').not.toHaveAttribute('aria-describedby', /./);
 
         // The browser's own menu: the right-click is left to the browser, and
         // the text is marked for its spelling check (Rule 25; footnote s1).

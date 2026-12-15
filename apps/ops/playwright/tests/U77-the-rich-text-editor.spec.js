@@ -445,6 +445,15 @@ test.describe('The rich-text editor (U77)', () => {
         await expect(toolbar).toHaveCount(1);
         await expect(toolbar.getByRole('group')).toHaveCount(3);
         await expect(toolbar.getByRole('button').first()).toHaveAccessibleName('Bold');
+        // The box's name (Rule 7; note q): the Title's text and bar named
+        // after its label.
+        await expect(rt.body(ids.title)).toHaveAttribute('aria-label', 'Title Required');
+        await expect(rt.box(ids.title).getByRole('toolbar')).toHaveAccessibleName('Title Required');
+
+        // The label (Rule 7): a click on "Abstract" puts the focus in its text.
+        await page.locator(`#${ids.prefix}`).click();
+        await page.locator(`label[for="${abs}"]`).click();
+        await expect(rt.frame(abs)).toBeFocused();
 
         // What the editor leaves out: no menu bar, no status line, no notice
         // about a licence or a key over any of the three boxes; control, the
@@ -456,6 +465,17 @@ test.describe('The rich-text editor (U77)', () => {
             await expect(rt.box(id).locator('.tox-statusbar').filter({visible: true})).toHaveCount(0);
         }
         await expect(page.locator('.tox-notification, .tox-promotion').filter({visible: true})).toHaveCount(0);
+
+        // An error read out (Rule 7; note q): the Title emptied and saved,
+        // "This field is required." becomes its editor's description.
+        await expect(rt.box(ids.title)).toHaveAccessibleDescription('');
+        await rt.body(ids.title).click();
+        await page.keyboard.press('Control+A');
+        await page.keyboard.press('Delete');
+        await page.getByRole('button', {name: 'Save', exact: true}).click();
+        await expect(page.getByText('This field is required.', {exact: true})).toBeVisible();
+        await expect(rt.box(ids.title)).toHaveAccessibleDescription('This field is required.');
+        await expect(rt.body(ids.title), 'the text itself carries no description').not.toHaveAttribute('aria-describedby', /./);
 
         // The browser's own menu: the right-click on a misspelt word is left
         // to the browser, the text marked for its spelling check (Rule 25;
