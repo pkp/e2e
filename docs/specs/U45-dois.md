@@ -616,11 +616,18 @@ links under the list. <sup>g</sup>
       DataCite's published format, which it fetches from DataCite's
       site. A file that fails the check downloads nothing: an "Error"
       window reads "An XML validation error occurred and the XML could
-      not be exported." over a list of what the check found. An install
-      that cannot reach DataCite's site gets the same window, listing
-      "Failed to locate the main schema resource at
-      'http://schema.datacite.org/meta/kernel-4/metadata.xsd'.", as on
-      the test installs. Any ticked item without a published DOI (an
+      not be exported." over a list of what the check found. Each line
+      of the list starts with the DOI of the item it is about, then ": "
+      and the message, and every ticked item adds its own lines, such as
+      "10.1234/hfa58929: Element
+      '{http://datacite.org/schema/kernel-4}publisher': [facet
+      'minLength'] The value has a length of '0'; this underruns the
+      allowed minimum length of '1'.". An install that cannot reach
+      DataCite's site, as the test installs cannot, gets the same window
+      with one line per ticked item, such as "10.1234/6vtn8859: Failed
+      to locate the main schema resource at
+      'http://schema.datacite.org/meta/kernel-4/metadata.xsd'.".
+      <sup>q57</sup> Any ticked item without a published DOI (an
       unpublished work, a published work whose DOI was cleared and whose
       galleys carry none, an unpublished issue) makes the whole action
       fail, nothing exported, with an "Error" window: "One or more
@@ -803,8 +810,18 @@ links under the list. <sup>g</sup>
     the error:" over the agency's message (from Crossref, the messages of
     the records it did not take, then its whole answer). A Crossref file
     is sent unchecked (Rule 29) and Crossref checks it: a file it refuses
-    gives "Error" with Crossref's own message. <sup>q56</sup> When the
-    install cannot reach the agency,
+    gives "Error" with Crossref's own message. <sup>q56</sup> A DataCite
+    file is checked first against DataCite's published format, as
+    "Export DOIs" checks it (Rule 29). A DataCite file that fails the
+    check is not sent: the DOI reads "Error", and "View Error" opens the
+    same window, "The deposit to DataCite failed. The details below
+    explain the cause of the error:", over "The XML is not valid
+    against the DataCite schema and was not deposited. Validation
+    errors:" and the check's messages, one per line. The other items of
+    the same deposit are sent as usual. An install that cannot reach
+    DataCite's site cannot check the file and sends it unchecked, as
+    the test installs do. <sup>q57</sup> When the install cannot reach
+    the agency,
     the DOI reads "Error" once the background deposit has run, and "View
     Error" opens the same window over the connection error: with no
     connection, from Crossref "cURL error 7: Failed to connect to
@@ -2679,6 +2696,7 @@ Left out of the scenarios above, by reason:
   - A29 (an install upgraded from 3.3 keeping an old leftover prefix, an upgrade no test runs; Fields, "DOI Prefix")
 - **No seed**:
   - a DataCite journal's "Export DOIs" download and "Items successfully exported": the test installs cannot reach DataCite's site (Rule 29; Side effects)
+  - a DataCite deposit whose file fails DataCite's format, left unsent with "Error" and the check's messages in "Registration Error Message": the test installs cannot reach DataCite's site, so the check never runs there and every deposit is sent (Rule 33)
   - the reviews file of a work whose review was taken out of public view, which leaves that review out: no screen shows the file the deposit sends (Rules 29, 29b)
   - a deposit the agency itself answers with an error, and the agency's message in the "Registration Error Message" window (Rule 33)
   - a deposit the agency accepted: the panel's "Registered" through the agency and "View Record" (Rules 30, 32)
@@ -4373,6 +4391,51 @@ Crossref filter groups still name `crossref5.4.0.xsd` builds the same
 file; `tools/upgrade.php upgrade` moves them to 5.5.0
 (pkp/pkp-lib#13895). Scenario 13's scratch journal gave
 `…-articles-2.xml`.
+
+<a id="fn-q57"></a>
+**q57** — pkp/pkp-lib#14039, driven 2026-12-16 (Rules 29, 33) at the PR
+head `279afc3a2a` of pkp/ojs#6262 (with pkp/crossref-ojs#130
+`d39854ddb5`), before its merge, against its base `2fa13d285b`. Code:
+`DataciteExportPlugin::exportAsDownload()` writes each object's errors
+as `{DOI}: {message}` (the submission's current publication's DOI, or
+the object's own) and gathers them over every ticked object;
+`PKPDoiController::getXmlExportFailedMessage()` sets them as the
+HTML list (`<ul>`) under `api.dois.400.xmlExportFailed`.
+`DataciteExportPlugin::exportAndDeposit()` runs each object through
+`exportXML()` and `PubObjectsExportPlugin::getSchemaValidityErrorMessages()`
+(libxml schema-validity codes 1800–1899 only, so a schema that cannot
+be loaded is not a failure): with messages, the object is not written
+or sent, `updateDepositStatus()` sets `Doi::STATUS_ERROR` with
+`plugins.generic.datacite.export.error.validation` and the messages,
+one per line, as `dataciteplugin_failedMsg`, and the loop goes on to
+the next object. Driven on PKP's default test dataset (OJS,
+`publicknowledge`) with the fleet's `[proxy]` on a local stand-in for
+the agencies (`shared/playwright/checks/sync/pkp-lib-13508/crossref-stub.js`,
+which serves copies of the agencies' published formats and takes the
+deposits), by `shared/playwright/checks/sync/pkp-lib-14039/run.js` and
+`drive.php`: DataCite chosen, works 1 and 17 published with DOIs; the
+files made invalid through the filter's own hook
+(`datacitexmlfilter::execute`, an empty `<publisher>`), since no stored
+value gives an invalid file. "Export DOIs" of both answered 400, its
+message "An XML validation error occurred and the XML could not be
+exported." over a list of two items, "10.1234/6vtn8859: Element
+'{http://datacite.org/schema/kernel-4}publisher': [facet 'minLength']
+The value has a length of '0'; this underruns the allowed minimum
+length of '1'." and the same for "10.1234/hfa58929"; with DataCite's
+format switched off at the stand-in (503), one item per work,
+"10.1234/6vtn8859: Failed to locate the main schema resource at
+'http://schema.datacite.org/meta/kernel-4/metadata.xsd'." and the same
+for the other DOI. At the base the same exports listed one item, with
+no DOI, for the last work only.
+"Deposit DOIs" of 17 (invalid) then 1 (valid) in one worker: the
+stand-in received one deposit (`POST https://mds.datacite.org/metadata`,
+work 1's); work 17 read "Error" with the stored message "The XML is not
+valid against the DataCite schema and was not deposited. Validation
+errors:" followed by the `publisher` line. With the format switched off,
+work 17's file went unchecked and was sent, and its DOI took the
+stand-in's answer. At the base both deposits were sent in either case.
+The "Registration Error Message" preamble is the one Rule 33 quotes;
+the message under it was read from the stored setting, not on screen.
 
 <a id="fn-m"></a>
 **m** — `components/ListPanel/doi/DoiListItem.vue`: tick box, title link
