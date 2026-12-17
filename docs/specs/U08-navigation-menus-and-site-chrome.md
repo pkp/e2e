@@ -367,7 +367,10 @@ Journal" and "Settings > Journal" included ⚠ [A13](#a13). <sup>m</sup>
     opens its own page, "About" the "About the Journal" page and the
     username what "Dashboard" opens (Rule 19) [A28](#a28). On that
     page Rule 15c marks both "About" and "About the Journal" as the
-    current page, since both lead to it. <sup>q</sup> <sup>td22</sup>
+    current page, since both lead to it. In a right-to-left language the
+    list still opens rightwards from the item's left edge, so the first
+    item's list runs past the right edge of the window ⚠ [A29](#a29).
+    <sup>q</sup> <sup>td22</sup>
     - 16a. **Two levels.** The header shows two levels: an item placed
       deeper than that (possible only when the installation's
       configuration file allows deeper menus, which no screen changes;
@@ -1397,6 +1400,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A21](#a21) | The journals switcher in the editorial header leaves out every journal with exactly the current journal's name | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A22](#a22) | A Site Administrator holding only Reader in a journal gets an "Error" window on every editorial page | 🐞 | low · crash: script | issues (claude), 2026-10-03 — re-verified |
 | [A26](#a26) | A role kept out of Settings can still add, rename and rearrange the journal's navigation menus | 🐞 | user-visible | — |
+| [A29](#a29) | In a right-to-left language the header menu's lists open rightwards, and the first item's list runs off the window | 🐞 | low | issues (claude), 2026-12-17 — re-verified |
 | [OJS1](#ojs1) | Menu window marks "Subscriptions" and "My Subscriptions" items with no eye, so their notices never show {OJS} | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OPS2](#ops2) | A preprint server's "Posting Mode" says "Saved" but keeps nothing, so the server goes on posting {OPS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [OPS4](#ops4) | {OPS} A server's settings address typed with the site's path refuses with "No server in context!", which says nothing a user understands | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
@@ -1690,6 +1694,27 @@ Since: 2026-11-13 · Basis: probe. <sup>f-a28</sup>
 > **Reviewed — Jarda Kotěšovec, 2026-11-17**: ✅ intended (was ❓).
 > Ruling: the top-level items now carry their own address, so they lead
 > there instead of to `#`. Scenarios 1 and 2 assert it.
+
+<a id="a29"></a>
+**A29 — In a right-to-left language the header menu's lists open rightwards, and the first item's list runs off the window** · 🐞 · low.
+On a journal, press or preprint server read in a right-to-left
+language such as Arabic, the default theme's header menu runs from the
+right of the screen, but an item's list still opens from the item's
+left edge and runs rightwards.
+
+When a manager has moved "About", the only item with a list, to the
+top of the menu order, it is drawn rightmost, and pointing at it shows
+its list running past the window's right edge. The list's box runs off
+the screen and its entries' text sits at that box's right side, so
+every entry is cut short and "Contact", the list's last entry, does not
+show at all. The page cannot be scrolled sideways to bring them back.
+Opened from the keyboard, the list lands in the same place.
+
+Nothing is lost: a click on "About" opens the list inside the window,
+and Tab reaches each entry. In the menu as shipped, with "About" last
+in the order and so drawn leftmost, the list opens on the wrong side,
+over the neighbouring items, and stays readable.
+Since: 2018-02-13 · Basis: probe, 2026-12-17. <sup>f-a29</sup>
 
 ### OJS
 
@@ -3161,6 +3186,23 @@ page loaded narrow, leaves the served link untouched, where the code
 before set `href="#"` on it at either width, so both items stayed on
 the page; the change came with pkp/pkp-lib#12654, driven at its PRs'
 heads before their merge.
+
+<a id="fn-f-a29"></a>
+**f-a29** — Seen while reviewing pkp/pkp-lib#13008 (its fix, ojs#6268–6271,
+omp#2668–2671, ops#1595–1598, merged 2026-12-17, keeps the left
+anchoring): `shared/playwright/checks/sync/ojs-5658/nav-dropdown.js`,
+modes `hover-rtl` and `keyboard-rtl`, on the dataset fleets of OJS, OMP
+and OPS on 3.3, 3.5 and `main`, 1280 wide, with `dir="rtl"` set on
+`<html>` and `<body>` after the page loaded (no right-to-left language
+installed). The hovered list follows the default theme's `head.less`
+`.pkp_navigation_primary > li:hover ul` (`left`, and since
+pkp/pkp-lib#7077 `translate3d(7px, 40px, 0px)`); the keyboard-opened
+one Popper.js places from the toggle's left edge (Bootstrap 4, whose
+`dropdown-menu-right` the theme's `main.js` never sets). The first
+item's list ran from x 1143 to 1353 on 3.5 and `main` and to 1262 on
+3.3, past the 1280 window; `rtl.less` mirrors the first item's
+`margin-left: -0.5em` only in OMP.
+Issue report: [pkp-e2e#1258](https://github.com/pkp/e2e/issues/1258) ([docs/issues/U08-A29-rtl-header-dropdown-runs-off-window.md](../issues/U08-A29-rtl-header-dropdown-runs-off-window.md)).
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — OJS `NavigationMenuService` gives `NMI_TYPE_SUBSCRIPTIONS`

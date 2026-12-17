@@ -746,7 +746,13 @@ The apps move; the suite follows. The baselines live in
    the thread or in a comment on the issue ("Mattermost norms", "Who is
    tagged"; no direct messages; the tags are the upstream session's
    alone: a PR check or review posts in its own thread untagged, since
-   whoever asked follows up there). Their answer is a ruling wherever
+   whoever asked follows up there). The post goes out when the issue
+   is filed, not later, and before the summary the session reads the
+   thread back (`list_thread`) to see that each such post is there
+   with its tags: a line saying it is posting, or a tag in a progress
+   note, is not the post, and the assignee notices only a real
+   mention (asked in the thread, 2026-12-17, after #1259's post
+   never went out). Their answer is a ruling wherever
    it comes ("Where direction comes from") and is recorded as
    "Feedback on a filed issue" says.
    The regression gets a row
@@ -1351,6 +1357,21 @@ has to read, so it is complete on its own and it comes last:
   number of the round that found it, so "item 3" means the same thing
   all the way to the merge.
 
+**No go-ahead without the suites.** A round's verdict says "nothing
+outstanding" only when the suites have run at the PR's current heads
+(step 5) and every red is settled. A red is settled when it is a flake
+class or a known red that is not the PR's, named under Tests. It is
+also settled when it is a test an intended change outdates, and the
+companion that follows the change is pushed and its own dispatch at the
+same heads is green (step 7). A reading, however careful, is not a
+go-ahead on its own. Until both runs are back, the round has not
+ended: a verdict sent earlier would say "could not be checked" and
+name what is still running. A new head the developer pushes needs a
+new dispatch before the next verdict. The one exception is a PR that
+changes nothing a suite runs, such as CI workflow files only. It gets
+no dispatch, and the verdict's sentence says the suite has nothing to
+judge.
+
 Its parts, in this order; a part with nothing to say is left out:
 
 1. **The verdict**, the first line, in bold: the issue, the round, and
@@ -1533,6 +1554,13 @@ regression hunt, the spec fold and the suites, all before `main` moves. The
 product is a companion branch, ready to fast-forward when the app PRs
 merge.
 
+The suites run first. Step 5's dispatch goes out as soon as step 1 has
+the heads, before the checkouts are set and before anything is read.
+It then runs in the background, under the keepalive, while steps 2 to
+4 go on. The full suites take the longest of any step. If they start
+last, the round either waits on them or ends without them, and a round
+ends only with them ("No go-ahead without the suites").
+
 1. **Resolve the PR set.** From an issue link, take every PR its body or
    timeline lists (`gh api repos/pkp/pkp-lib/issues/<n>` and
    `.../timeline`), on every branch that has one: `main`, the stable
@@ -1545,7 +1573,7 @@ merge.
    so every app gets the shared PRs' branches checked out individually in
    its submodules (step 2), whether it has its own PR or not. Record each PR's head SHA, base SHA, fork and branch
    name; the companion is named exactly like the app PRs' branch (they
-   share one in practice).
+   share one in practice). Dispatch step 5's run now, before step 2.
 2. **Set the checkouts to the PR refs** ("Session hygiene", "Start on the
    right code"): `git fetch upstream pull/<n>/head:pr-<n>` in the app,
    `git fetch origin pull/<n>/head:pr-<n>` in its `lib/pkp`, merge-base
@@ -1602,8 +1630,9 @@ merge.
    reaches ("Session hygiene", "Every line the change reaches"). Every
    round reads and walks again what the developer changed since the
    last one: a fix can bring a regression of its own.
-5. **Run the suites on CI at the PR refs**, from `main`, as soon as the
-   refs are known, while steps 3 and 4 go on: the unedited suite is
+5. **Run the suites on CI at the PR refs**, from `main`, right after
+   step 1 (it is numbered here for what it checks, not for when it
+   starts), while steps 2 to 4 go on: the unedited suite is
    what catches a bug there. `node bin/ci.js dispatch --ref main
    --<app>-repo <fork>/<app> --<app>-ref <head sha>` for each app with a
    PR, plus `--pkp-lib-ref pull/<n>/head` and `--ui-library-ref
@@ -1644,8 +1673,10 @@ merge.
    and is written by the session that merges it. A change that
    outdates no spec
    span and no test needs no companion at all. Push it, and when it
-   changed a test, dispatch once more with `--ref <companion>`; the app
-   PR's own check picks the companion up by name on its next run.
+   changed a test, dispatch once more with `--ref <companion>` at the
+   PR heads, and wait for it to come back green before the closing
+   message; the app PR's own check picks the companion up by name on
+   its next run.
 8. **Record, then report.** The review's file, the kept checks and a
    dated sync-log entry go to `main`: one line per
    change, the run lines and the CI run ids, and "baselines not advanced"
@@ -1679,6 +1710,50 @@ merge.
    tip commit up to it has been reviewed; when the tips carry unreviewed
    commits beside the PR, the log entry lists them and the next daily
    sync advances (the rule of sync loop step 6 holds here too).
+
+## Fix PRs on request
+
+When a team member asks in the thread for pull requests with a fix
+("create PRs for 3.3, 3.4, 3.5 and main", usually after a PR review
+settled which fix), the bot opens them itself (the maintainer's
+ruling, 2026-12-16, pkp-lib#13008):
+
+1. **Verify first**, on every branch asked for and every app the code
+   lives in (the default theme, for one, is copied in each app): the
+   fix applied in the line's checkouts, driven, then reverted, and the
+   tips driven the same way for the before; a line not yet provisioned
+   is brought up (`npm run fetch-apps -- --line <line> [--update]`).
+   The patches and the kept check go under
+   `shared/playwright/checks/sync/<repo>-<pr>/` on `main`.
+2. **Branches on the bot's forks**, never on pkp's repositories:
+   `pkp-e2e-bot/ojs`, `/omp`, `/ops` (and `/pkp-lib`, `/ui-library`),
+   one branch per base branch, named after the issue
+   (`i<issue>-3_3_0`, …, `i<issue>-main`), each one commit on pkp's
+   current tip of that branch, made in a scratch clone outside the
+   checkouts (`/tmp`, alternates to the checkouts' objects), titled
+   `pkp/pkp-lib#<n> <what it fixes>`, with a `Co-authored-by` for a
+   developer whose PR it builds on. Check that the files the fix
+   touches did not change between the tested checkout and that tip.
+   Push with `GH_CONFIG_DIR=~/.config/gh-ci`.
+3. **Pull requests against pkp**, one per branch and app, all titled
+   alike:
+   `GH_CONFIG_DIR=~/.config/gh-pkp-lib gh pr create -R pkp/<app> --base <branch> --head pkp-e2e-bot:<branch>`.
+   The description says what changes on that branch, what was
+   checked and its result, what is left out, and a table of the whole
+   set; it says "For pkp/pkp-lib#<n>", never "Fixes", so no merge
+   closes the issue, and ends without a "Generated with" line (as the
+   dependency update's).
+4. **One comment on the issue**, when asked: the set of PRs, the
+   change in a few bullets, the checks, and the before/after
+   screenshots, committed under `docs/reports/pr-review/img/<n>/` and
+   linked from `raw.githubusercontent.com/pkp/e2e/main/…`. It is the
+   only comment; nothing on GitHub is answered.
+5. **Record** in the review file and the sync log as a PR review round
+   does; the merge ping then follows "PR review" step 9.
+
+The bot never merges, closes another developer's PR or pushes to
+theirs: a PR it builds on is named in the descriptions and left to its
+author and the team.
 
 ## Plugin review: a plugin-gallery PR shared in the channel
 

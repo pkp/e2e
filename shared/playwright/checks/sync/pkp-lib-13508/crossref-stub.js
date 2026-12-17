@@ -65,7 +65,7 @@ function openssl(args) {
     return execFileSync('openssl', args, {stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8'});
 }
 
-/** The CA, the leaf key and the php.ini fragment under `dir`, made when missing. */
+/** The CA, the leaf key and the php.ini fragment under `dir`, made when missing (the CA also when expiring). */
 function ensureCa(dir) {
     const abs = path.resolve(dir);
     fs.mkdirSync(path.join(abs, 'php'), {recursive: true});
@@ -73,7 +73,16 @@ function ensureCa(dir) {
     const caFile = path.join(abs, 'ca.pem');
     const leafKey = path.join(abs, 'leaf.key');
     let made = false;
-    if (!fs.existsSync(caKey) || !fs.existsSync(caFile)) {
+    // the CA lives 30 days: one expiring within a day is made again (medra-76 met an expired one: cURL error 60)
+    const expiring = () => {
+        try {
+            openssl(['x509', '-in', caFile, '-noout', '-checkend', '86400']);
+            return false;
+        } catch (e) {
+            return true;
+        }
+    };
+    if (!fs.existsSync(caKey) || !fs.existsSync(caFile) || expiring()) {
         openssl([
             'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '30',
             '-subj', '/O=pkp-e2e throwaway/CN=pkp-e2e Crossref stand-in CA',
@@ -171,10 +180,13 @@ function mdFile(body, contentType) {
 /**
  * Start the stand-in.
  *
- * @param {{dir: string, port?: number, answer?: string, logFile?: string, depositDir?: string}} options
- *   (`depositDir`: where the deposited files go, default `<dir>/deposits`)
+ * @param {{dir: string, port?: number, answer?: string, logFile?: string, depositDir?: string, handle?: Function}} options
+ *   (`depositDir`: where the deposited files go, default `<dir>/deposits`; `handle(method, address, body)`: asked
+ *   first for every tunnelled request, it returns `{status, type, body, note}` to answer, `{destroy: true}` to close
+ *   the connection without an answer, or nothing to leave the request to the Crossref answers (medra-76's mEDRA
+ *   stand-in))
  */
-async function startStub({dir, port = DEFAULT_PORT, answer = '200-ok', logFile, depositDir: depositsTo} = {}) {
+async function startStub({dir, port = DEFAULT_PORT, answer = '200-ok', logFile, depositDir: depositsTo, handle} = {}) {
     if (!dir) throw new Error('crossref-stub: a --dir under .reports/ is required (the CA, keys and schema copy are there)');
     const ca = ensureCa(dir);
     const key = fs.readFileSync(ca.leafKey);
@@ -185,6 +197,11 @@ async function startStub({dir, port = DEFAULT_PORT, answer = '200-ok', logFile, 
     let deposits = fs.readdirSync(depositDir).length;
     let current = answer;
     let schemas = true;
+    // hosts whose schema files answer 503 while the rest are served (pkp-lib-14039: w3.org's imports refused, as
+    // pkp/pkp-lib#13842's 429s, while crossref.org answers)
+    let blocked = new Set();
+    // hosts whose CONNECT is answered 502, as a proxy that cannot reach them (medra-76: mEDRA cannot be reached)
+    let refused = new Set();
     const log = (line) => {
         const stamped = `${new Date().toISOString()} ${line}`;
         lines.push(stamped);
@@ -208,7 +225,19 @@ async function startStub({dir, port = DEFAULT_PORT, answer = '200-ok', logFile, 
             const {pathname} = new URL(address);
             let said = {status: 404, type: 'text/plain', body: 'the Crossref stand-in answers GET /schemas/… and POST /v2/deposits only\n'};
             let note = '';
-            if (req.method === 'GET' && pathname.startsWith('/schemas/') && !schemas) {
+            const own = handle ? handle(req.method, address, Buffer.concat(chunks).toString('utf8')) : null;
+            if (own && own.destroy) {
+                log(`${req.method} ${address} -> connection closed without an answer`);
+                req.socket.destroy();
+                return;
+            }
+            if (own) {
+                said = own;
+                note = own.note ? ` ${own.note}` : '';
+            } else if (req.method === 'GET' && blocked.has(new URL(address).host)) {
+                said = {status: 503, type: 'text/plain', body: 'Service Unavailable\n'};
+                note = ' (host blocked)';
+            } else if (req.method === 'GET' && pathname.startsWith('/schemas/') && !schemas) {
                 said = {status: 503, type: 'text/plain', body: 'Service Unavailable\n'};
                 note = ' (schemas switched off)';
             } else if (req.method === 'GET' && pathname.startsWith('/schemas/')) {
@@ -249,7 +278,20 @@ async function startStub({dir, port = DEFAULT_PORT, answer = '200-ok', logFile, 
             res.end(`${lines.join('\n')}\n`);
             return;
         }
-        // a plain (http://) request through the proxy: a schema file from the copy (xml.xsd, MathML …)
+        // a plain (http://) request through the proxy: a schema file from the copy (xml.xsd, MathML …, and the
+        // DataCite and mEDRA schemas pkp-lib-14039 adds), 503 while the schemas are switched off
+        if (req.method === 'GET' && /^http:\/\//i.test(req.url) && blocked.has(new URL(req.url).host)) {
+            log(`GET ${req.url} -> 503 (plain, host blocked)`);
+            res.writeHead(503, {'Content-Type': 'text/plain', Connection: 'close'});
+            res.end('Service Unavailable\n');
+            return;
+        }
+        if (req.method === 'GET' && /^http:\/\//i.test(req.url) && !schemas) {
+            log(`GET ${req.url} -> 503 (plain, schemas switched off)`);
+            res.writeHead(503, {'Content-Type': 'text/plain', Connection: 'close'});
+            res.end('Service Unavailable\n');
+            return;
+        }
         if (req.method === 'GET' && /^http:\/\//i.test(req.url) && fs.existsSync(cachePath(dir, req.url))) {
             const body = fs.readFileSync(cachePath(dir, req.url));
             log(`GET ${req.url} -> 200 (plain, from the schema copy)`);
@@ -264,6 +306,11 @@ async function startStub({dir, port = DEFAULT_PORT, answer = '200-ok', logFile, 
 
     outer.on('connect', (req, socket, head) => {
         const host = String(req.url).replace(/:\d+$/, '');
+        if (refused.has(host)) {
+            log(`CONNECT ${req.url} -> 502 (host refused)`);
+            socket.end('HTTP/1.1 502 Bad Gateway\r\n\r\n');
+            return;
+        }
         let secureContext = contexts.get(host);
         try {
             if (!secureContext) {
@@ -304,6 +351,16 @@ async function startStub({dir, port = DEFAULT_PORT, answer = '200-ok', logFile, 
         setSchemas: (on) => {
             schemas = !!on;
             log(`[stub] schemas ${schemas ? 'served' : 'switched off (503)'}`);
+        },
+        /** Answer 503 for every schema file from these hosts (the others stay served). */
+        setBlocked: (hosts) => {
+            blocked = new Set(hosts || []);
+            log(`[stub] blocked hosts: ${[...blocked].join(', ') || 'none'}`);
+        },
+        /** Answer 502 to every CONNECT to these hosts, as a proxy that cannot reach them. */
+        setRefused: (hosts) => {
+            refused = new Set(hosts || []);
+            log(`[stub] refused hosts: ${[...refused].join(', ') || 'none'}`);
         },
         mark: () => lines.length,
         since: (from = 0) => lines.slice(from),
