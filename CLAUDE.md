@@ -42,8 +42,10 @@ the clone folders and the `pkp-e2e#N` issue labels use.
   its own list, `docs/process/DEP-UPDATE.md`: it updates the frontend's
   npm packages on `main`, checks the update like a code change and
   opens pull requests from the bot's forks for the maintainer to
-  review; it is the one session that opens pull requests on pkp's app
-  repositories, and it never pushes to them or merges.
+  review. The other way pull requests reach pkp's app repositories is
+  a fix the team asks for in the thread ("create PRs for …"):
+  MAINTENANCE "Fix PRs on request". Neither ever pushes to pkp's
+  repositories or merges.
   A PR or issue link shared with a request to check it before merging is
   a **PR review**: `docs/process/MAINTENANCE.md` "PR review", which
   produces a verdict and, once its findings are settled, a companion
@@ -116,8 +118,8 @@ Operational facts:
   server a container from `npm run db -- start mysql`) and
   `PKP_E2E_PHP=php8.2` reproduce one on a machine (harness.md "Other
   databases and PHP versions").
-- Up to three sessions run at once, each in its own **slot**: a full clone
-  of this repo (`/home/e2e/pkp-e2e`, `-s1`, `-s2`) with its own checkouts,
+- Up to four sessions run at once, each in its own **slot**: a full clone
+  of this repo (`/home/e2e/pkp-e2e`, `-s1`, `-s2`, `-s3`) with its own checkouts,
   ports, DBs and Mailpit (`PKP_E2E_SLOT` in `.env`). The SessionStart hook
   says which one you are in; work only there. Playwright runs share one
   machine-wide test lock, so start long runs in the background. A slot is

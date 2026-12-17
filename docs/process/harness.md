@@ -806,7 +806,7 @@ node bin/plugin-sandbox.js canary                     # the acceptance test of t
 
 ## Slots (parallel sessions)
 
-Up to three sessions work on the VM at once, each in its own **slot**: a
+Up to four sessions work on the VM at once, each in its own **slot**: a
 full clone of this repo with its own `checkouts/` (every line), databases,
 Mailpit and API key. Only Postgres, the cores and `origin` are shared.
 
@@ -815,6 +815,7 @@ Mailpit and API key. Only Postgres, the cores and `origin` are shared.
 | 0 | `/home/e2e/pkp-e2e` | 8000/8100/8200 (9000…, 10000…, 11000…) | `<app>_test` | 8025 (1025), systemd | `playwright-test-key` |
 | 1 | `/home/e2e/pkp-e2e-s1` | 8300/8400/8500 (9300…, 10300…, 11300…) | `<app>_test_s1` | 8026 (1026) | `playwright-test-key-s1` |
 | 2 | `/home/e2e/pkp-e2e-s2` | 8600/8700/8800 (9600…, 10600…, 11600…) | `<app>_test_s2` | 8027 (1027) | `playwright-test-key-s2` |
+| 3 | `/home/e2e/pkp-e2e-s3` | 12000/12100/12200 (13000…, 14000…, 15000…) | `<app>_test_s3` | 8028 (1028) | `playwright-test-key-s3` |
 
 - **Identity.** `PKP_E2E_SLOT=<n>` in the clone's `.env` makes it slot n
   (`resolveSlot()` in `bin/apps.js`): every port shifted by
@@ -936,12 +937,14 @@ has three tokens, each in its own `gh` folder:
   pkp's own repositories. It exists for two: the "Related to" link
   between a pkp-e2e issue and the pkp-lib issue that is the same bug
   (REPORT.md "As a GitHub issue"), and the pull requests of the UI
-  dependency update on pkp/ui-library, pkp/ojs, pkp/omp, pkp/ops and
-  pkp/pkp-lib (`DEP-UPDATE.md`). GitHub writes the link on both
+  dependency update on pkp/ui-library and pkp/pkp-lib, and on an app
+  only when its own code changes (`DEP-UPDATE.md`). GitHub writes the link on both
   issues, so the default token, which covers one of them, is refused.
   Only `bin/hk.mjs` uses it for the link (`hk file --post` and
-  `hk related --post`) and only the dependency update for its pull
-  requests; nothing else is written on pkp's repositories with it,
+  `hk related --post`), the dependency update for its pull requests,
+  and a fix the team asks for in the thread for its pull requests and
+  the one evidence comment on the issue (MAINTENANCE "Fix PRs on
+  request"); nothing else is written on pkp's repositories with it,
   though the token would allow more (comments, and on pkp/pkp-lib
   closing and labelling). It cannot merge. It also reads the
   private theme of the ORE site ("The ORE site"), which that line's
@@ -950,8 +953,8 @@ has three tokens, each in its own `gh` folder:
 - `~/.config/gh-ci`, for the bot's own account: the runner repo
   `pkp-e2e-bot/e2e` (contents, workflows and actions there; "CI") and
   the bot's forks of ui-library, ojs, omp, ops and pkp-lib, which hold
-  the branches of the UI dependency update's pull requests
-  (`DEP-UPDATE.md`). pkp's repos refuse it, so `bin/ci.js` uses it only
+  the UI dependency update's branches: those of its pull requests and
+  the apps' that its CI run checks (`DEP-UPDATE.md`). pkp's repos refuse it, so `bin/ci.js` uses it only
   for its calls to the runner, and reads pkp/e2e with the default
   login; the dependency update uses it only to push to the forks.
 

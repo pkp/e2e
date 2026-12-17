@@ -376,6 +376,33 @@ async function readRoundAsAdmin(adminPage, contextPath, submissionId) {
     };
 }
 
+/**
+ * Press a History line's arrow, then "View changes", and return the text of
+ * the window "View Review" (whitespace folded), closing it again. The line
+ * must be the only one it matches.
+ */
+async function viewChanges(page, line) {
+    await expect(line).toHaveCount(1, {timeout: 30_000});
+    await line.locator('a.show_extras').click();
+    await line.locator('xpath=following-sibling::tr[1]').getByRole('link', {name: 'View changes', exact: true}).click();
+    const win = page.getByRole('dialog', {name: 'View Review', exact: true});
+    await expect(win).toContainText(/Author Response|Associated Authors/, {timeout: 30_000});
+    const text = (await win.innerText()).replace(/\s+/g, ' ');
+    await win.getByRole('button', {name: 'Close'}).last().click();
+    await expect(win).toHaveCount(0, {timeout: 15_000});
+    return text;
+}
+
+/** Each of `parts` appears in `text` after the one before it. */
+function inOrder(text, parts) {
+    let at = -1;
+    for (const part of parts) {
+        const next = text.indexOf(part, at + 1);
+        expect(next, `"${part}" after the text before it in "View Review"`).toBeGreaterThan(at);
+        at = next;
+    }
+}
+
 /** Open the workflow "Activity Log & Notes" modal and wait for its grid. */
 async function openActivityLog(page) {
     await page.getByRole('button', {name: 'Activity Log', exact: true}).click();
@@ -943,13 +970,43 @@ test.describe('author response to reviews', () => {
         expect(await pkpMail.count({to: authorMail, contains: title, subject: REQUEST_SUBJECT})).toBe(2);
 
         // The editor sees the second response; the activity log holds the
-        // two request email rows and none for the response's edit/delete.
+        // two request email rows and a History line for each step of the
+        // response, none showing its text (Side effects; note p).
         await managerWorkflow.gotoEditorial(submissionId);
         await table.expectStatus(ALEX, STATUS.submittedOn(daysSince(startDay)));
         await expect(table.moreActions(ALEX)).toBeVisible();
         const log = await openActivityLog(managerPage);
         await expect(log.getByRole('row').filter({hasText: REQUEST_EMAIL_ROW})).toHaveCount(2, {timeout: 30_000});
+        const historyLine = (text) => log.locator('tr.gridRow').filter({hasText: text});
+        await expect(historyLine('An author response was requested for review round 1.')).toHaveCount(2);
+        await expect(historyLine('An author response was submitted for review round 1.')).toHaveCount(2);
+        await expect(historyLine('The author response was modified for review round 1.')).toHaveCount(1);
+        await expect(historyLine('The author response for review round 1 was confirmed by an editor.')).toHaveCount(1);
+        await expect(historyLine('The author response confirmation was reverted for review round 1.')).toHaveCount(1);
+        await expect(historyLine('The author response for review round 1 was deleted.')).toHaveCount(1);
         await expect(log.getByRole('row').filter({hasText: 'reworked the analysis'})).toHaveCount(0);
+        await expect(log.getByRole('row').filter({hasText: 'power analysis'})).toHaveCount(0);
+
+        // "View changes" on the modified line: the text as the Journal
+        // Manager left it over the Author's, and no "Associated Authors",
+        // the ticked author being unchanged.
+        const modifiedLine = historyLine('The author response was modified for review round 1.');
+        await modifiedLine.locator('a.show_extras').click();
+        await modifiedLine
+            .locator('xpath=following-sibling::tr[1]')
+            .getByRole('link', {name: 'View changes', exact: true})
+            .click();
+        const changes = managerPage.getByRole('dialog', {name: 'View Review', exact: true});
+        await expect(changes).toContainText('We added a control group and a power analysis.', {timeout: 30_000});
+        const changesText = (await changes.innerText()).replace(/\s+/g, ' ');
+        const order = ['Updated Value', 'Author Response', 'We added a control group and a power analysis.', 'Previous Value', 'Author Response', 'We added a control group.'];
+        let at = -1;
+        for (const text of order) {
+            const next = changesText.indexOf(text, at + 1);
+            expect(next, `"${text}" after the text before it in "View Review"`).toBeGreaterThan(at);
+            at = next;
+        }
+        expect(changesText).not.toContain('Associated Authors');
     });
 
     test('S4: revisions requested — the card without a request, and the co-author responds', async ({asUser, ojsApi, pkpMail}, testInfo) => {
@@ -1551,8 +1608,10 @@ test.describe('author response to reviews', () => {
         const manager = `${journal}mgr`;
         const author = `${journal}au`;
         const AUTHOR_NAME = 'Pia Public';
+        const FRENCH_ANSWER = 'Notre réponse publique.';
         await ojsApi.createContext({
             tag: journal,
+            context: {primaryLocale: 'en', supportedLocales: ['en', 'fr_CA'], supportedFormLocales: ['en', 'fr_CA'], supportedSubmissionLocales: ['en', 'fr_CA']},
             review: {defaultReviewPublicVisibility: true},
             users: [
                 {username: manager, roles: ['manager'], givenName: 'Max', familyName: 'Scratch'},
@@ -1682,6 +1741,33 @@ test.describe('author response to reviews', () => {
         await expect(pageNotice(managerPage, 'Your changes have been saved.')).toBeVisible({timeout: 10_000});
         await expect(controlView.modal()).toContainText('Our public answer, revised.', {timeout: 30_000});
         await controlView.cancel();
+
+        // A French text alone: the form's "French" tab, the text, "Save
+        // Changes".
+        const frenchView = await openEditorViewByButton(managerPage, table, AUTHOR_NAME);
+        const frenchForm = await frenchView.openModify();
+        await frenchForm.typeInLanguage('French', FRENCH_ANSWER);
+        expect(await frenchForm.saveChanges()).toBe(200);
+        // The Control's notice may still show beside this one: the newest.
+        await expect(pageNotice(managerPage, 'Your changes have been saved.').last()).toBeVisible({timeout: 10_000});
+        await frenchView.cancel();
+
+        // The activity log: a History line for each completion, each revert
+        // and each saved modification; the save abandoned at the question
+        // wrote none. The French save's "View changes" shows both languages
+        // under their names over the English alone (Side effects; note p).
+        await gotoReady(managerPage, () => managerWorkflow.gotoEditorial(submissionId));
+        const log = await openActivityLog(managerPage);
+        const historyLine = (text) => log.locator('tr.gridRow').filter({hasText: text});
+        await expect(historyLine('The author response for review round 1 was confirmed by an editor.')).toHaveCount(2, {timeout: 30_000});
+        await expect(historyLine('The author response confirmation was reverted for review round 1.')).toHaveCount(2);
+        const modifiedLines = historyLine('The author response was modified for review round 1.');
+        await expect(modifiedLines).toHaveCount(2);
+        // Lines logged in the same second are listed in no fixed order.
+        const first = await viewChanges(managerPage, modifiedLines.nth(0));
+        const french = first.includes(FRENCH_ANSWER) ? first : await viewChanges(managerPage, modifiedLines.nth(1));
+        inOrder(french, ['Updated Value', 'Author Response', 'English', 'Our public answer, revised.', 'French', FRENCH_ANSWER, 'Previous Value', 'Author Response', 'Our public answer, revised.']);
+        expect(french.slice(french.indexOf('Previous Value'))).not.toContain('French');
     });
 
     test('S10: two assigned authors on the Contributors list', async ({asUser, ojsApi}, testInfo) => {
@@ -1815,6 +1901,19 @@ test.describe('author response to reviews', () => {
         // The Author's line back in the status box.
         await gotoReady(alexPage, () => alexWorkflow.gotoAuthor(submissionId));
         await expect(alexWorkflow.statusBox(ROUND_1_STATUS)).toContainText(submittedByYou(), {timeout: 30_000});
+
+        // "View changes" on the submitted line and on the modified line
+        // (Side effects; note p): the response as submitted; the authors'
+        // swap alone.
+        await gotoReady(managerPage, () => managerWorkflow.gotoEditorial(submissionId));
+        const log = await openActivityLog(managerPage);
+        const historyLine = (text) => log.locator('tr.gridRow').filter({hasText: text});
+        const submitted = await viewChanges(managerPage, historyLine('An author response was submitted for review round 1.'));
+        inOrder(submitted, ['Author Response', JOINT_ANSWER, 'Associated Authors', BEA]);
+        expect(submitted).not.toContain('Updated Value');
+        const authors = await viewChanges(managerPage, historyLine('The author response was modified for review round 1.'));
+        inOrder(authors, ['Updated Value', 'Associated Authors', ALEX, 'Previous Value', 'Associated Authors', BEA]);
+        expect(authors).not.toContain('Author Response');
 
         // Control: changing whom the response speaks for did not change who
         // submitted it: the card still names the co-author, with "View
