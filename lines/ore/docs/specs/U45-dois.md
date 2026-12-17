@@ -573,14 +573,20 @@ links under the list. <sup>g</sup>
       it fetches from DataCite's site. A file that fails the check
       downloads nothing: an "Error" window reads "An XML validation error
       occurred and the XML could not be exported." over a list of what the
-      check found. The list gives every ticked item's lines, each starting
+      check found, and under the list a link "Download Invalid XML". The
+      link downloads the file the check refused, as one file for one item
+      and packed with the other ticked items' files as one `.tar.gz` for
+      several; the "Error" window stays open over the list until "OK".
+      <sup>q51</sup> The list gives every ticked item's lines, each starting
       with the item's DOI and ": ", such as "10.1234/h7mg4118: Element
       '{http://datacite.org/schema/kernel-4}publisher': [facet
       'minLength'] The value has a length of '0'; this underruns the
       allowed minimum length of '1'.". An install that cannot reach
       DataCite's site, as the test installs cannot, gets the same window
       with one line per ticked item: its DOI, then "Failed to locate the
-      main schema resource at" with the format's address. <sup>q50</sup>
+      main schema resource at" with the format's address, and the same
+      "Download Invalid XML" link, which downloads the unchecked file.
+      <sup>q50</sup> <sup>q51</sup>
       Any ticked item without a published DOI (an
       unpublished work, a published work whose DOI was cleared, an
       unpublished issue) makes the whole action fail, nothing exported,
@@ -3360,6 +3366,27 @@ unchecked and was sent, and its DOI took the stand-in's answer. At the
 tip both deposits were sent in either case. The "Registration Error
 Message" preamble is the one Rule 33 quotes; the message under it was
 read from the stored setting, not on screen.
+
+<a id="fn-q51"></a>
+**q51** — pkp/pkp-lib#14039 round 3, driven 2026-12-17 (Rule 29) at the
+PR head pkp/ojs#6263 `cbba2c8923` (lib/pkp pkp/pkp-lib#14050
+`d33e33d48a`), before its merge. Code: as `main`'s note q60:
+`PKPDoiController::getXmlExportFailedMessage()` appends the "Download
+Invalid XML" link (`…/api/v1/dois/exports/{id}`) after the list when
+the export built a file, and the 400 answer carries `temporaryFileId`;
+`DataciteExportPlugin::exportAsDownload()` writes the file, several
+objects' files packed as one `.tar.gz`, before the errors are read.
+The same link, its download and its 401 (signed out) and 403 (another
+Journal Manager) were driven on `main`'s heads (pkp/ojs#6262, whose
+lib/pkp change is this one's twin) by
+`shared/playwright/checks/sync/pkp-lib-14039/link-walk.js`, DataCite,
+its format switched off at the stand-in. On `ore` the same walk
+(Crossref, whose files are not checked, note q49): "Export DOIs" of a
+work and of the published issue each downloaded its file with "Items
+successfully exported" (the issue's answer `{"temporaryFileIds":[3]}`,
+pkp/ojs#6263's commit for pkp/pkp-lib#12509), no link; `run.js`
+(DataCite): every refused export answered with a file id beside its
+errors.
 
 <a id="fn-m"></a>
 **m** — `components/ListPanel/doi/DoiListItem.vue`: tick box, title link
