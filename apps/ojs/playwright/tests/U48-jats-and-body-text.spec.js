@@ -15,8 +15,6 @@
  * - A2 🐞: S3 presses the "Save" the Layout Editor is offered, as the
  *   scenario does; only the refusal and the unchanged text are asserted,
  *   never that the button is offered to that role.
- * - A7 🐞: S1 and S10 read the galley's text inside the XML's body, never
- *   its paragraphs or markup.
  * - A11 🐞: S3's Funding Coordinator never presses "Download".
  * - A12 🐞: a published version's "Upload" and "Delete" are never read
  *   (S4 and S6 use the published page's box and XML only).

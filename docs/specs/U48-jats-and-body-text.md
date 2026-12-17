@@ -124,11 +124,15 @@ Nothing on either page is required, and neither page has a form-level
    - 2a. **The full-text part.** When the article has an HTML galley, the
      XML gains a body taken from that galley's text. It is taken from the
      galleys of the article's current version, not the version whose page
-     is open ⚠ [A6](#a6), and the galley's paragraphs arrive as one
-     paragraph with their markup shown as text ⚠ [A7](#a7). With no HTML
+     is open ⚠ [A6](#a6). Each of the galley's paragraphs is a paragraph
+     of the body, its text as written ("salt & pepper" stays that, and
+     a `<b>` typed as text stays text); text outside a paragraph (a
+     heading, a list, a table) is a paragraph of its own, a list's items
+     run together in it; emphasis and other markup are dropped. A galley
+     that yields no text is passed over for the next one. With no HTML
      galley the XML has no body on a test install, since a PDF galley
      yields text only where the install has a PDF text extractor.
-     <sup>j</sup> <sup>d8</sup> <sup>d9</sup>
+     <sup>j</sup> <sup>d8</sup> <sup>d9</sup> <sup>d40</sup>
 3. **"Upload".** Choosing a file uploads it at once; a toast reads "Your
    file has been uploaded.", the file's content replaces the XML, the
    line under it becomes "Last Modification at {date} by {username}", and
@@ -338,8 +342,7 @@ Nothing on either page is required, and neither page has a form-level
     article's page shows nothing of it ⚠ [A5](#a5). "Export" (Rule 24)
     makes galleys of it. Once "Export to HTML" has run on a published
     version, the article's page lists an "HTML" galley that shows the
-    text, and the generated XML's body is that galley's text (Rule 2a,
-    with the tags as text [A7](#a7)). <sup>r</sup> <sup>d23</sup>
+    text, and the generated XML's body is that galley's text (Rule 2a). <sup>r</sup> <sup>d23</sup>
     <sup>d33</sup>
 
 <a id="export"></a>
@@ -503,7 +506,7 @@ passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v
      (Rule 2).
    - **The HTML galley's text**: the XML holds a body part (the
      `<body>` element) with the galley's text, "A small HTML file…"
-     ⚠ [A7](#a7) (Rule 2a).
+     (Rule 2a).
    - **A metadata change**: choose "Title & Abstract" under the version,
      replace the "Title" with "Revised JATS article" and press "Save";
      choose "JATS XML" again: the XML holds "Revised JATS article"
@@ -865,7 +868,7 @@ passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v
       24b).
     - **The galley's text in the "JATS XML"**: choose "JATS XML" under
       the version: the XML holds a body part with "Saved sentence." and
-      "Unsaved sentence." ⚠ [A7](#a7) (Rules 2a, 23, 24a).
+      "Unsaved sentence." (Rules 2a, 23, 24a).
     - **"Preview: PDF" and "Create PDF"**: choose "Body Text" under the
       version and press "Export" › "Preview: PDF": a page headed
       "Publication: Preview: PDF" shows "Saved sentence.". Press "Create
@@ -937,6 +940,9 @@ Left out of the scenarios above, by reason:
   - the guard for A15 (issue report `docs/issues/U48-A15-body-text-leaving-loses-text-unasked.md`): with unsaved text on "Body Text", choosing another side-menu entry asks "The data on this form has changed. Do you wish to continue without saving?", and "Cancel" keeps the text. [report 2026-10-02]
   - the guard for A23 (Rule 24b): two exports of one version sent at the
     same moment leave one galley, the later one a revision [upstream 2026-11-09]
+  - Rule 2a, the HTML galley's paragraphs (A7 retired): scenario 1's body
+    holds the galley's paragraphs as paragraphs, a heading as a paragraph
+    of its own and "&" written once, none of its tags as text [report 2026-12-17]
 - **Nothing new to test**:
   - a second "Upload" on a version that already has a file, which
     becomes a revision of that one file, listed in its "History"
@@ -961,8 +967,6 @@ Left out of the scenarios above, by reason:
   - A5 (the saved Body Text absent from the XML and the article's page
     until "Export"; Rule 23)
   - A6 (the body taken from the current version's galleys; Rule 2a)
-  - A7 (the galley's markup shown as text in one paragraph; Rule 2a;
-    scenario 1 reads the galley's text only)
   - A8 (the published copy stale after a metadata edit, or holding a
     preview's XML after publishing; Rules 12, 12a)
   - A9 (the published file's name with a URL path, and a returning
@@ -1036,7 +1040,6 @@ entry notes otherwise; the team settles them on spec review.
 | [A1](#a1) | A Layout Editor, other assistant or Guest Editor without "Permissions" is offered "Make available with publication", and "Confirm" is refused | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A2](#a2) | A Layout Editor without "Permissions" can write on "Body Text", but "Save" is refused and the text is lost | 🐞 | medium | issues (claude), 2026-11-11 — re-verified |
 | [A6](#a6) | A new or older article version's JATS XML carries the current version's galley text, not its own | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A7](#a7) | An article's generated JATS XML gives its HTML galley as one paragraph with the tags as text | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A8](#a8) | Readers download an article's old JATS XML for up to a day after the editor corrects or publishes it | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A9](#a9) | An article's JATS XML download runs its URL path into "publication", and earlier downloaders keep the old file name | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A11](#a11) | A Copyeditor pressing "Download" on an uploaded JATS XML file saves a refusal as "download-file.json" | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
@@ -1123,7 +1126,7 @@ An editor who writes and saves the article on "Body Text" finds it on no
 reader's page, and the "JATS XML" page's generated XML does not carry
 it. "Export to HTML" (Rule 24) puts the text on the article's page as an
 "HTML" galley, and the generated XML then takes its body from that
-galley, with the tags as text ([A7](#a7)).
+galley.
 Question: should the generated JATS XML take its body from the Body Text
 itself rather than from the exported galley? Lean: yes; the exported
 galley is the right route to readers, but the Body Text keeps the
@@ -1147,21 +1150,6 @@ XML" link on the article page, which shows only when an editor ticked
 `main` only). Nothing on screen says the text belongs to another
 version.
 Basis: probe, 2026-10-02. <sup>f-a6</sup>
-
-<a id="a7"></a>
-**A7 — An article's generated JATS XML gives its HTML galley as one paragraph with the tags as text** · 🐞 · medium.
-When an article has an HTML galley, the JATS XML that OJS generates for
-it holds the galley's whole text in one paragraph. The galley's
-paragraph tags appear in that paragraph as literal text, headings run
-into the text, emphasis is dropped, and an "&" in the galley reads
-`&amp;` in the text. Editors see this on the version's "JATS XML" page.
-Readers and indexes get it only where the journal publishes the
-generated XML: when an editor ticks "Make available with publication"
-for the version (`main` only), or when the journal turns on the OAI-PMH
-JATS format and the article has no JATS file of its own among its
-galleys or production files. Both are off by default, and nothing on
-screen says the body is broken.
-Basis: probe, 2026-10-02. <sup>f-a7</sup>
 
 <a id="a8"></a>
 **A8 — Readers download an article's old JATS XML for up to a day after the editor corrects or publishes it** · 🐞 · medium.
@@ -1357,6 +1345,9 @@ Basis: probe, 2026-12-08. <sup>f-a28</sup>
 
 ### Retired
 
+<a id="a7"></a>
+**A7 — An article's generated JATS XML gives its HTML galley as one paragraph with the tags as text** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14019).
+
 <a id="a27"></a>
 **A27 — Under pkp/jatsTemplate#130 a Subscription Manager loses the JATS record's file link** · ✅ · retired. Answered: Subscription Managers keep the access (pkp/pkp-lib#13996 follows).
 
@@ -1451,7 +1442,7 @@ d6, d20, d28).
 **d7** — Live-probed 2026-09-25 (Rules 1, 2), OJS: a keyword saved on "Metadata", ISSNs saved on Settings › Journal › "Masthead", a license URL on "Permissions & Disclosure" and a funder on "Funding" each appeared in the XML on the next opening. The XML carried the journal title, both ISSNs, the section "Articles", the title, the author with the affiliation, the abstract's bulleted list as `<list list-type="bullet">`, the keywords, the license, the funder with its award number, the volume and number on a scheduled version, and a reference list with both references and the data citation. A published version without a license carried the copyright statement only.
 
 <a id="fn-j"></a>
-**j** — `ArticleBody::create($submission)` reads `$submission->getCurrentPublication()->getData('galleys')`, not the publication passed to `convertSubmission()` (A6); galleys sorted HTML first, then PDF, then others; for `text/html` it runs HTMLPurifier with `HTML.Allowed = 'p'` over the file and then `createElement('p', htmlspecialchars($text, ENT_IGNORE))`, so the purified `<p>` tags become escaped text inside one `<p>` (A7); other types go through `SearchFileParser`, which needs an `index[mime]` helper in `config.inc.php` (none on the test installs; seed-facts: PDF full text is not indexed, and the PDF fixtures hold no text). No text → no `<body>`.
+**j** — `ArticleBody::create($submission)` reads `$submission->getCurrentPublication()->getData('galleys')`, not the publication passed to `convertSubmission()` (A6); galleys sorted HTML first, then PDF, then others; for `text/html` it runs HTMLPurifier with `HTML.Allowed = 'p'` and `AutoFormat.AutoParagraph` over the file, drops the paragraphs with no word character (`/<p>\W*<\/p>/u`) and appends the rest as XML (`appendXML()`), so each paragraph stays a `<p>` and text outside one is wrapped in one; other types go through `SearchFileParser`, their text wrapped in one `<p>` (`htmlspecialchars(…, ENT_IGNORE | ENT_XML1 | ENT_DISALLOWED)`) unless it is blank; the first galley with text gives the body. `SearchFileParser` needs an `index[mime]` helper in `config.inc.php` (none on the test installs; seed-facts: PDF full text is not indexed, and the PDF fixtures hold no text). No text → no `<body>`.
 
 <a id="fn-d8"></a>
 **d8** — Live-probed 2026-09-25 (Rule 2a; A7), OJS: with an HTML galley made from `article.html` (and from a two-paragraph fixture), the XML's `<body>` held one `<p>` with the galley's `<p>` tags as escaped text, the heading run into it and inline emphasis dropped; with a PDF galley only, no `<body>`.
@@ -1576,10 +1567,6 @@ Issue report: [pkp-e2e#568](https://github.com/pkp/e2e/issues/568) ([docs/issues
 **f-a6** — Note j: `$submission->getCurrentPublication()` inside `ArticleBody::create()`, while `ArticleFront` and `ArticleBack` use the publication passed in. Probe: d9.
 Issue report: [pkp-e2e#563](https://github.com/pkp/e2e/issues/563) ([docs/issues/U48-A6-jats-body-from-current-version-galleys.md](../issues/U48-A6-jats-body-from-current-version-galleys.md)).
 
-<a id="fn-f-a7"></a>
-**f-a7** — Note j: purify to `<p>` only, then `htmlspecialchars()` into a single `createElement('p', …)`. Probe: d8.
-Issue report: [pkp-e2e#564](https://github.com/pkp/e2e/issues/564) ([docs/issues/U48-A7-jats-body-html-markup-as-text.md](../issues/U48-A7-jats-body-html-markup-as-text.md)).
-
 <a id="fn-f-a8"></a>
 **f-a8** — Note e: the 24-hour `Cache::remember()` is cleared only by upload, delete and the visibility change; neither `Repo::publication()->edit()` nor publishing clears it, so a copy cached from "Preview" (whose download goes through the same `getPublicJatsContent()`) outlives publication. Probe: d14.
 Issue report: [pkp-e2e#569](https://github.com/pkp/e2e/issues/569) ([docs/issues/U48-A8-published-jats-xml-stays-old-after-edit.md](../issues/U48-A8-published-jats-xml-stays-old-after-edit.md)).
@@ -1642,6 +1629,9 @@ ci-triage "Open regressions". Issue report: [pkp-e2e#1165](https://github.com/pk
 <a id="fn-d36"></a>
 **d36** — Settings bullet 1. At the PR heads pkp-lib `5ea4ca411c` (pkp/pkp-lib#13996), jatsTemplate `b65b2b0091` (pkp/jatsTemplate#130) and ojs `1dd29b48f3` (pkp/ojs#6207), before their merge, read and live-probed 2026-12-07 on the OJS dataset fleet with `shared/playwright/checks/sync/pkp-lib-13926/drive.sh` (a production-ready file added to article 1 and to article 2, in Review; "JATS Metadata Format" on): `ArticleFront::createArticleMeta()` builds the link with `ROUTE_API` and `params: ['stageId' => WORKFLOW_STAGE_ID_PRODUCTION]`, `…/api/v1/submissions/1/files/47/download?stageId=5`; `rvaca` (Journal manager), `dbarnes` (Journal editor), `admin` and `rsharif` (given the Subscription Manager role) get the file (200, `application/pdf`) by `Authorization: Bearer`, `rvaca` by `?apiToken=` too; signed out 401. `rsharif` gets 401 for article 2's production-ready file (`SubmissionPublishedPolicy`). Before (ojs `baf7bfcec1`, jatsTemplate `d6ff313256`) the link was `…/jatsTemplate/download/publicknowledge?submissionFileId=47&fileId=1&submissionId=1&stageId=5`, served by `JatsTemplateDownloadHandler` (Journal Manager and Subscription Manager roles, `Authorization: Bearer` only), with the same four users getting the file.
 
+
+<a id="fn-d40"></a>
+**d40** — Rule 2a as pkp/pkp-lib#14019 changes it, driven at the PR heads pkp/jatsTemplate#133 `2079fa45c6` with pkp/ojs#6291 `11e6210fbd` (`main`), before their merge, on PKP's default OJS dataset (2026-12-17, PR review round 3, `shared/playwright/checks/sync/jatsTemplate-133/`): the issue's galley (`<h1>Introduction</h1>` and two paragraphs, one with "salt & pepper") gave `<body><p>Introduction</p><p>First paragraph…</p><p>Second paragraph: salt &amp; pepper.</p></body>`; a list and a table ran into one paragraph ("First itemSecond item"); CJK, Cyrillic, Greek and Arabic paragraphs kept, empty ones dropped; every body valid against the JATS 1.2 Publishing DTD; a plain-text galley one paragraph; a galley whose PDF helper printed nothing passed over for the next galley's text.
 <a id="fn-f-omp1"></a>
 **f-omp1** — Note b and note p: before the fix, OMP's navigation config had no `bodyText` item, so `navigateToMenu('publication_{id}_bodyText')` found no entry after the version form's POST/PUT had run; the address kept `importFileUrl` and `importFileName` (live-probed 2026-10-02). At the PR head `e28a1de30d` (ui-library#979), before its merge, 2026-10-12, `useFileManagerConfig.js` `getManagerConfig()` drops `Actions.FILE_SEND_TO_EDITOR` from every file list's available actions unless `useApp().isOJS()` (`pkp.context.app === 'ojs2'`), so OMP and OPS offer it on no row, for any role; the author ruled (@jarda.kotesovec, 2026-10-12, in the review thread) that a press should not have the action at all. Probe: d28.
 Merged 2026-10-12 as ui-library `c9889f00` (pkp/ui-library#979, with pkp-lib `f4c2578c94` and ojs `22d0136df7`), each the squash of its reviewed head. The report's walk (`checks/issues/press-send-to-text-editor-leads-nowhere/walk.js`, `DOCX=1`) on the default dataset at the merged tips: a press's Word row offers no "Send to Text Editor", a journal's still sends and imports; the report deleted, [pkp-e2e#553](https://github.com/pkp/e2e/issues/553) closed.
