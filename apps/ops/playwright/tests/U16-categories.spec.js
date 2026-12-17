@@ -608,6 +608,7 @@ test.describe('categories', () => {
                     title: {en: 'Science', fr_CA: 'Sciences'},
                     children: [{path: 'physics', title: {en: 'Physics', fr_CA: 'Physique'}, children: [{path: 'optics', title: {en: 'Optics', fr_CA: 'Optique'}}]}],
                 },
+                {path: 'topology', title: {en: 'Topology'}},
                 {path: 'mathematics', title: {en: 'Mathematics'}},
             ],
         });
@@ -657,9 +658,10 @@ test.describe('categories', () => {
             {name: 'Arts', children: []},
             {name: 'Mathematics', children: []},
             {name: 'Science', children: [{name: 'Physics', children: [{name: 'Optics', children: []}]}]},
+            {name: 'Topology', children: []},
             {name: 'Zoology', children: []},
         ]);
-        for (const name of ['Arts', 'Mathematics', 'Science', 'Physics', 'Optics', 'Zoology']) {
+        for (const name of ['Arts', 'Mathematics', 'Science', 'Physics', 'Optics', 'Topology', 'Zoology']) {
             await expect(block.link(name)).toHaveAttribute('href', new RegExp(`/preprints/category/${name.toLowerCase()}$`));
         }
         expect(await block.markedNames()).toEqual(['Arts']);
@@ -684,14 +686,16 @@ test.describe('categories', () => {
         await expect(category.heading()).toHaveText('Optics');
         expect(await block.markedNames()).toEqual(['Optics']);
 
-        // In French: the named categories alphabetically, "Mathematics",
-        // named in English only, last (Rule 2).
+        // In French: the named categories alphabetically, then "Topology" and
+        // "Mathematics", named in English only, in the order they were made
+        // (Rule 2).
         await category.goto('arts', {locale: 'fr_CA'});
         await expect(block.root()).toBeVisible({timeout: T});
         expect(await block.tree()).toEqual([
             {name: 'Animaux', children: []},
             {name: 'Beaux-arts', children: []},
             {name: 'Sciences', children: [{name: 'Physique', children: [{name: 'Optique', children: []}]}]},
+            {name: 'Topology', children: []},
             {name: 'Mathematics', children: []},
         ]);
     });

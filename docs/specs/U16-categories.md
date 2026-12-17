@@ -160,9 +160,9 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
    the "Browse" block, a category page's "Subcategories" and the "Select
    Categories" window. A category with no name in that language shows its
    name in the journal's primary language and comes after every named
-   one, in an order that is not alphabetical and differs from list to
-   list (before every named one on MySQL and MariaDB ⚠ [A26](#a26)). A
-   journal cannot set its own order. <sup>i</sup> <sup>td5</sup>
+   one, on every database; several such categories stand in the order
+   they were made, not alphabetically. A journal cannot set its own
+   order. <sup>i</sup> <sup>td5</sup>
 3. **The tab's arrows.** The tab opens with only the top-level categories
    showing. A row's arrow shows its direct sub-categories, indented under
    it; pressed again, it hides them along with everything opened below
@@ -917,9 +917,9 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
    Given: Journal Manager, on a scratch journal (preprint server) with
    French among its languages and the categories "Arts" (in French
    "Beaux-arts"), "Zoology" ("Animaux"), "Science" ("Sciences") holding
-   "Physics" ("Physique"), which holds "Optics" ("Optique"), and
-   "Mathematics", named in English only, and a visitor, signed out, in a
-   second browser.
+   "Physics" ("Physique"), which holds "Optics" ("Optique"), then
+   "Topology" and "Mathematics", named in English only and made in that
+   order, and a visitor, signed out, in a second browser.
 
    - **"Sidebar" before the plugin**: open Settings › Website ›
      "Appearance" › "Setup": "Sidebar" holds no box "Browse Block"
@@ -933,8 +933,8 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
    - **The block**: the visitor opens the journal's address followed by
      "catalog/category/arts" ("preprints/category/arts" on a preprint
      server): the sidebar holds a block headed "Browse" with the line
-     "Categories" and under it "Arts", "Mathematics", "Science" and
-     "Zoology", in that order, "Physics" under "Science" and "Optics"
+     "Categories" and under it "Arts", "Mathematics", "Science",
+     "Topology" and "Zoology", in that order, "Physics" under "Science" and "Optics"
      under "Physics", each a link; the "Arts" link is grayed, with a grey
      bar at its left, and the breadcrumb's last step, "Arts", has no bar
      (Rules 2, 14).
@@ -942,8 +942,9 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      block marks the "Optics" link alone (Rule 14).
    - **In French**: open the same address with "fr_CA/" before
      "catalog" ({journal address}/fr_CA/catalog/category/arts): the block
-     lists "Animaux", "Beaux-arts" and "Sciences", then "Mathematics"
-     last, with "Physique" under "Sciences" (Rule 2).
+     lists "Animaux", "Beaux-arts" and "Sciences", then "Topology" and
+     "Mathematics", in the order they were made, with "Physique" under
+     "Sciences" (Rule 2).
    - **Control**: before the "Save", the visitor's "Arts" page had no
      "Browse" block (Settings bullet 7). <sup>s</sup>
 
@@ -1131,7 +1132,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [A23](#a23) | A category page number typed past the last page opens an empty page instead of "404 Not Found" | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
 | [A24](#a24) | A damaged PNG as a category's "Cover Image" fails "Save" halfway, with "An unexpected error has occurred"; a new category is saved without the picture | 🐞 | medium · crash: server | — |
 | [A25](#a25) | A manager's category picture is stored as a file with no extension | 🐞 | low | issues (claude), 2026-12-07 — re-verified |
-| [A26](#a26) | On MySQL and MariaDB, a category with no name in the reader's language heads every category list {OJS OMP OPS} | 🐞 | low | @beaug, 2026-12-10; issues (claude), 2026-11-16 — re-verified |
 | [A27](#a27) | A category's page keeps listing an article whose current version left the category | 🐞 | user-visible | — |
 | [OMP2](#omp2) | A press's "Browse" block lists sub-categories in one alphabetical run, not under their parents | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP3](#omp3) | A press's "Browse" block title is not a heading, so screen-reader users cannot reach it by heading | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
@@ -1441,24 +1441,6 @@ regression, not choice. That is `main` only; 3.5 saves categories
 through another window, which keeps the ending.
 Since: 2026-10-16 (pkp/pkp-lib#13512) · Basis: probe, 2026-12-07. <sup>f-a25</sup>
 
-<a id="a26"></a>
-**A26 — On MySQL and MariaDB, a category with no name in the reader's language heads every category list** {OJS OMP OPS} · 🐞 · low.
-On a journal, press or preprint server whose database is MySQL or
-MariaDB, a category with no name in the language a page is read in
-comes first in every category list. In French, for one, an
-English-only "Mathematics" heads the "Browse" block and the manager's
-Categories settings tab, above "Animaux", "Beaux-arts" and "Sciences";
-an English-only subcategory heads its parent's "Subcategories" the same
-way. The expected order is the one PostgreSQL gives: the named
-categories alphabetically, then the unnamed ones.
-A site reaches this state easily: the category form requires a name in
-the primary language only. Every category is still listed and opens.
-The fix is a few lines in the one shared query that orders every
-category list, hence small.
-Since: 2025-05-12 (pkp/pkp-lib#10404) · Basis: probe, 2026-11-16 (MySQL 8.0, MariaDB 10.11). <sup>f-a26</sup>
-
-> **Reviewed — @beaug, 2026-12-10**: confirmed 🐞. Ruling: not critical; fixed as the team has capacity, the issue open until then (Mattermost, the daily upstream session's thread).
-
 <a id="a27"></a>
 **A27 — A category's page keeps listing an article whose current version left the category** · 🐞 · user-visible.
 An editor publishes a new version of an article without a category its
@@ -1549,6 +1531,9 @@ Report: refresh owed — the sweep of 2026-12-21 stored a moderator for a scratc
 
 <a id="a20"></a>
 **A20 — With the "Browse" block in a journal's sidebar, every page's breadcrumb gets a grey bar** · ✅ · retired. Fixed upstream (pkp/pkp-lib#12661, pkp/browse#20).
+
+<a id="a26"></a>
+**A26 — On MySQL and MariaDB, a category with no name in the reader's language heads every category list** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14056, for pkp/pkp-lib#14055).
 
 <a id="a28"></a>
 **A28 — A category's page shows an empty error page** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14063).
@@ -1881,10 +1866,14 @@ all listed, with no cap.
 
 <a id="fn-i"></a>
 **i** — Category order: `PKP\category\Collector::getQueryBuilder()` always
-orders by the `title` setting in the current UI locale (`COALESCE(…) ASC`;
-a category with no title in that locale sorts last on these PostgreSQL
-installs, where NULL follows every value, and sorts first on MySQL and
-MariaDB, A26);
+orders by the `title` setting in the current UI locale: first
+`category_settings.setting_value IS NULL ASC`, so a category with no
+title in that locale (an empty one counts as none) sorts after the
+titled ones on every database, then the title, then `c.category_id`,
+which puts the untitled ones in the order they were made
+(pkp/pkp-lib#14055; until then `COALESCE(…) ASC`, one argument, which
+put them first on MySQL and MariaDB and in no set order among
+themselves);
 the `seq` column (`DAO::resequenceCategories()`) is never read for
 ordering. The page's
 order: `PKPCatalogHandler::category()` computes `$orderBy` / `$orderDir`
@@ -2079,7 +2068,7 @@ second version's publish are made on screen, and each "Run the site's
 background jobs" step is a `runJobs()`.
 Scenario 7 {OJS OPS}: `context.supportedLocales` and
 `supportedFormLocales` `['en', 'fr_CA']`, `title` maps `{en, fr_CA}`
-("Mathematics" `en` alone); the plugin and the sidebar box ticked on
+("Topology" and "Mathematics" `en` alone, made in that order); the plugin and the sidebar box ticked on
 screen, "Sidebar" read before the plugin is (a new journal's and
 server's list holds no "Browse Block", seed-facts). Scenario 8 {OMP}: the "Browse Block" arrives enabled on a new
 press with its three boxes ticked (seed-facts); the sidebar box and the
@@ -2776,10 +2765,6 @@ Assignments" and its sentence with no box; its "Save" (200, "Category
 saved") left the stored row as it was. A new preprint filed under a
 category got no moderator from it.
 Issue report: [pkp-e2e#594](https://github.com/pkp/e2e/issues/594) ([docs/issues/U16-OPS1-preprint-category-offers-no-moderator.md](../issues/U16-OPS1-preprint-category-offers-no-moderator.md)).
-
-<a id="fn-f-a26"></a>
-**f-a26** — Live-probed 2026-11-13 on the `mysql` line (MySQL 8.0.46, PHP 8.3; OJS `3c99722dc8`, OPS `c74e5bf190`, pkp-lib `ad75b174f0`) and the `mariadb` line (MariaDB 10.11), each from a reset install, with `shared/playwright/checks/issues/category-without-translation-listed-first-mysql/walk.js` on OJS and OPS: a scratch context with English and French, "Arts"/"Beaux-arts", "Zoology"/"Animaux", "Science"/"Sciences" (under it "Physics"/"Physique", "Botany"/"Botanique", "Topology" in English only) and "Mathematics" in English only; "Browse Block" enabled and placed in the sidebar. In French the block read "Mathematics", "Animaux", "Beaux-arts", "Sciences" and the "Sciences" page's "Subcategories" "Topology", "Botanique", "Physique" (PostgreSQL: "Mathematics" and "Topology" last). The configurations run [43340246182](https://github.com/pkp/e2e/actions/runs/43340246182) reds OJS and OPS U16 S7 the same way on PHP 8.2 MySQL, PHP 8.2 MariaDB and PHP 8.3 MySQL. Code: `PKP\category\Collector::getQueryBuilder()` left-joins the `title` setting in `Locale::getLocale()` only and orders by `COALESCE(category_settings.setting_value) ASC`, a COALESCE of one argument (no fallback), so a category with no name in that language sorts as NULL: first on MySQL and MariaDB, last on PostgreSQL (note i). Since `198595800a` (pkp/pkp-lib#10404, 2025-05-12); on `ore` too (pkp-lib `356d223ea0`); 3.5 and 3.4 order by `seq` and the tree (code). OMP by code: its lists use the same Collector. Two fixes tried on the `mysql` line (beside the script): `fix.diff`, a category with no name in the language last, which makes every database list as PostgreSQL does (OJS and OPS U16 S7 pass); `fix-shown-name.diff`, sorted by the name shown (the primary language's where the page's is missing), which places "Mathematics" alphabetically on every database and so changes Rule 2 on PostgreSQL too.
-Issue report: [pkp-e2e#1098](https://github.com/pkp/e2e/issues/1098) ([docs/issues/U16-A26-category-without-translation-listed-first-mysql.md](../issues/U16-A26-category-without-translation-listed-first-mysql.md)). The team's copy is `pkp/pkp-lib#14055` (2026-12-17).
 
 <a id="fn-f-a27"></a>
 **f-a27** — Note l. `PKPCatalogHandler::category()` (lib/pkp, shared by
