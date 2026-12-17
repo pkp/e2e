@@ -655,6 +655,7 @@ test.describe('Categories', () => {
                         },
                     ],
                 },
+                {path: 'topology', title: {en: 'Topology'}},
                 {path: 'mathematics', title: {en: 'Mathematics'}},
             ],
         });
@@ -695,9 +696,10 @@ test.describe('Categories', () => {
             {name: 'Arts', children: []},
             {name: 'Mathematics', children: []},
             {name: 'Science', children: [{name: 'Physics', children: [{name: 'Optics', children: []}]}]},
+            {name: 'Topology', children: []},
             {name: 'Zoology', children: []},
         ]);
-        await expect(block.links()).toHaveText(['Arts', 'Mathematics', 'Science', 'Physics', 'Optics', 'Zoology']);
+        await expect(block.links()).toHaveText(['Arts', 'Mathematics', 'Science', 'Physics', 'Optics', 'Topology', 'Zoology']);
         expect(await block.markedNames()).toEqual(['Arts']);
         const marked = await block.look('Arts');
         const plain = await block.look('Science');
@@ -717,12 +719,13 @@ test.describe('Categories', () => {
         await expect(visitor).toHaveURL(/\/category\/optics$/);
         expect(await block.markedNames()).toEqual(['Optics']);
 
-        // In French: the French names alphabetically, "Mathematics", named
-        // in English only, last; "Physique" under "Sciences" (Rule 2).
+        // In French: the French names alphabetically, then "Topology" and
+        // "Mathematics", named in English only, in the order they were made;
+        // "Physique" under "Sciences" (Rule 2).
         await cat.goto('arts', {locale: 'fr_CA'});
         await expect(block.root()).toBeVisible();
         const french = await block.tree();
-        expect(french.map((c) => c.name)).toEqual(['Animaux', 'Beaux-arts', 'Sciences', 'Mathematics']);
+        expect(french.map((c) => c.name)).toEqual(['Animaux', 'Beaux-arts', 'Sciences', 'Topology', 'Mathematics']);
         expect(french[2].children.map((c) => c.name)).toEqual(['Physique']);
     });
 });
