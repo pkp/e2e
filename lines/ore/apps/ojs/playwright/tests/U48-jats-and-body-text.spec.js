@@ -60,6 +60,7 @@ const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmi
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {pastCloseWindow} = require('../../../../shared/playwright/pages/IdentifiersPages.js');
 const {captureDownload} = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
+const {readSitemap, readSource, metaContents, sitemapPath} = require('../../../../shared/playwright/pages/SearchEngineMetadataPages.js');
 const {
     JATS_TEXT: TEXT,
     JatsPage,
@@ -638,6 +639,19 @@ test.describe('JATS & Body Text', () => {
         expect(file.name).toBe(`submission-${numbers.submissionId}-publication-${numbers.publicationId}-jats.xml`);
         expect(flat(file.text)).toBe(shown);
 
+        // The address for search engines: the page's "citation_xml_url"
+        // holds the link's address, and the journal's sitemap lists it
+        // right after the article's page and its "PDF" (Rule 10; U20
+        // Fields).
+        const articlePath = `/index.php/${tag}/article/view/${submission.submissionId}`;
+        const jatsHref = new URL((await jatsLink(visitor).getAttribute('href')) || '', visitor.url()).href;
+        expect(metaContents(await readSource(visitor, articlePath), 'citation_xml_url')).toEqual([jatsHref]);
+        let sitemap = await readSitemap(visitor, sitemapPath(tag));
+        const at = sitemap.locs.indexOf(jatsHref);
+        expect(at).toBeGreaterThan(1);
+        expect(sitemap.paths[at - 2]).toMatch(new RegExp(`/article/view/${submission.submissionId}$`));
+        expect(sitemap.paths[at - 1]).toMatch(new RegExp(`/article/download/${submission.submissionId}/\\d+$`));
+
         // Unticking: the "Disable JATS XML Download" window, "Confirm"; the
         // link goes (Rules 9, 10).
         dialog = await jats.pressMakePublic(false);
@@ -651,6 +665,13 @@ test.describe('JATS & Body Text', () => {
         // (Rule 10).
         await expect(articleLinks(visitor)).toHaveText(['PDF']);
         await expect(jatsLink(visitor)).toHaveCount(0);
+
+        // Unticked, the address is gone from the page's tags and the
+        // sitemap too; the article's page stays listed (Rule 10).
+        expect(metaContents(await readSource(visitor, articlePath), 'citation_xml_url')).toEqual([]);
+        sitemap = await readSitemap(visitor, sitemapPath(tag));
+        expect(sitemap.locs).not.toContain(jatsHref);
+        expect(sitemap.paths.some((p) => p.endsWith(`/article/view/${submission.submissionId}`))).toBe(true);
     });
 
     test('S5: the "JATS XML" link before publication', async ({asUser, ojsApi, browser, baseURL}, testInfo) => {
