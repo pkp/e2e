@@ -800,6 +800,20 @@ links under the list. <sup>g</sup>
     with no text in it (only spaces or empty paragraphs) gets no
     `<competing_interest_statement>`.
     <sup>q57</sup>
+29c. **What a DataCite file holds** {OJS}. The file a DataCite journal's
+    "Export DOIs" downloads, read as in Rule 29b. <sup>q59</sup> Its title, its
+    subjects and its descriptions come in every language the work was
+    given them in, each marked with that language (`xml:lang`, as in
+    `fr-CA`), the work's own language first; a translation left empty
+    (also one that is only an empty paragraph) is left out:
+    - **An article**: its title, then each translated title; its
+      keywords and subjects; its abstract.
+    - **An issue**: the journal's name with the issue's number in each
+      language, its own title as the alternative title (marked with the
+      language that title is in), its description, and its table of
+      contents, which is marked with no language.
+    - **A supplementary file**: its name, its subject and its
+      description.
 30. **The agency panel.** With an agency configured, an item's expanded
     view ends with a box naming the agency, a sentence and buttons:
     <sup>m</sup> <sup>q20</sup>
@@ -2792,7 +2806,7 @@ Left out of the scenarios above, by reason:
   - A23 (a journal's or a preprint server's galley given its DOI alone at a publish; Side effects)
   - A29 (an install upgraded from 3.3 keeping an old leftover prefix, an upgrade no test runs; Fields, "DOI Prefix")
 - **No seed**:
-  - a DataCite journal's "Export DOIs" download and "Items successfully exported": the test installs cannot reach DataCite's site (Rule 29; Side effects)
+  - a DataCite journal's "Export DOIs" download, "Items successfully exported" and what the file holds: the test installs cannot reach DataCite's site (Rules 29, 29c; Side effects)
   - the reviews file of a work whose review was taken out of public view, which leaves that review out: no screen shows the file the deposit sends (Rules 29, 29b)
   - a deposit the agency itself answers with an error, and the agency's message in the "Registration Error Message" window (Rule 33)
   - a deposit the agency accepted: the panel's "Registered" through the agency and "View Record" (Rules 30, 32)
@@ -4494,6 +4508,30 @@ The reviewed heads (`251022b89d`, `dba8982ddd`) gave the same
 abstracts byte for byte and `<i>`/`<b>` for `<em>`/`<strong>` in
 titles and statements. The case files are kept in the slot's
 `.reports/sync/rr13912m/files/`.
+
+<a id="fn-q59"></a>
+**q59** — Built 2026-12-21 at the PR head `pkp/ojs#5867` `6ac605f11b`
+(issue `pkp/pkp-lib#9170`), before its merge, on PKP's default test
+dataset (form languages en and fr_CA), with the DataCite export plugin's
+own filter, validation off, and checked against DataCite's kernel-4
+schema (`checks/sync/pkp-lib-9170/xml-lang.php`). Article 1 given a
+French title, abstract, keywords and subjects: two titles (`en`, then
+`fr-CA` as `TranslatedTitle`), five subjects, two abstracts, each with
+its `xml:lang`. With the work's language set to French, the French
+title and abstract come first and `<language>` reads `fr-CA`. A French
+abstract saved as `<p></p>` and empty German values are not sent.
+Issue 1 titled only in French: its alternative title is marked
+`fr-CA`. With an English and a French description: both, then the
+table of contents without `xml:lang`. Galley 1 made a supplementary
+file with an English and a French subject and description: both of
+each. Every file passed the schema. At the base (OJS `main`
+`33063d7523`) none carried `xml:lang`, only the first language's
+abstract, keywords and subjects were sent, and the supplementary file
+with a subject failed with
+`TypeError: Cannot access offset of type string on string`. An abstract
+holding only `<p>&nbsp;</p>` is still sent as a no-break space, this
+PR's open review point
+(`docs/reports/pr-review/2026-11-03-ojs-5867.md`).
 
 <a id="fn-q58"></a>
 **q58** — pkp/pkp-lib#14052 (bozana): crossref-ojs#134 and
