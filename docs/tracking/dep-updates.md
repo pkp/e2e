@@ -33,7 +33,12 @@ editor (OJS `CcorinoSubmission`, the branch's known flake; OMP
 16:45 UTC on the branches' tips, with a shorter `normalizePlugins()`
 (ui-library) and a dated change note in the Word filter's header (tinymce);
 runs, 3.3: ojs 51112289387, omp 51112288788, ops 51112284085; 3.4: ojs
-51112307624, omp 51112307061, ops 51112309552. The apps' pull requests
+51112307624, omp 51112307061, ops 51112309552. At 17:28 UTC ops
+3.3 was green (12 of 12), the other five still running with no red so far.
+**For the review session:** read the five runs to their end; if OMP 3.3
+fails in `MdawsonSubmission` again, find the cause before calling
+pkp/omp#2688 ready (it has not been seen on the base, so it is not a known
+flake; `CcorinoSubmission` on OJS is one). The apps' pull requests
 conflict each time their base's `lib/pkp` pointer moves (the automatic
 "Submodule update"): rebase them, and pkp-lib's first. The Word filter
 stays our own copy of TinyMCE 5.10.9's (the maintainer, 2026-12-22;
