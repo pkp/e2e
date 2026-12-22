@@ -139,9 +139,9 @@ Operational facts:
   server a container from `npm run db -- start mysql`) and
   `PKP_E2E_PHP=php8.2` reproduce one on a machine (harness.md "Other
   databases and PHP versions").
-- Up to four sessions run at once, each in its own **slot**: a full clone
-  of this repo (`/home/e2e/pkp-e2e`, `-s1`, `-s2`, `-s3`) with its own checkouts,
-  ports, DBs and Mailpit (`PKP_E2E_SLOT` in `.env`). The SessionStart hook
+- Up to five sessions run at once, each in its own **slot**: a full clone
+  of this repo (`/home/e2e/pkp-e2e`, `-s1`, `-s2`, `-s3`, `-s4`) with its own
+  checkouts, ports, DBs and Mailpit (`PKP_E2E_SLOT` in `.env`). The SessionStart hook
   says which one you are in; work only there. Playwright runs share one
   machine-wide test lock, so start long runs in the background. A slot is
   freed only when the session leaves this clone committed and pushed.
