@@ -1,6 +1,6 @@
 // Helpers of walk.js (issue report docs/issues/U13-A1-french-version-name-raw-key.md).
 // Requiring this file runs nothing. Each helper presses what a person presses. installLocale and
-// tickUi are copied from ../uzbek-subscription-texts-placeholders-raw/lib.js so this folder stands alone.
+// tickUi are copied from the walk of pkp-e2e#1054 (deleted with its fix) so this folder stands alone.
 const flat = (s, n = 400) =>
     s == null
         ? s

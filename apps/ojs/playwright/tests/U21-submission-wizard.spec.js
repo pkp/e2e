@@ -1629,7 +1629,7 @@ test.describe('submission wizard', () => {
 
         // The activity log (read on the editorial workflow screen, footnote
         // s) holds the "submission submitted" entry and a "copyright agreed"
-        // entry. Its opening placeholder is register 🐞 A5, not asserted.
+        // entry; the author's name it opens with is Planned (the retired A5).
         const managerPage = await (await asUser(journal.manager)).newPage();
         const workflow = new WorkflowPage(managerPage, journal.path);
         await workflow.gotoEditorial(submissionId);

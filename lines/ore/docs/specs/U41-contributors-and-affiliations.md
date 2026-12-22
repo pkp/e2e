@@ -2637,7 +2637,7 @@ lib/pkp's `author.competingInterests` key with a legacy pre-Vue string
 carrying markup and a template placeholder, and the Vue form renders
 field labels as plain text. OJS and OMP take lib/pkp's plain "Competing
 Interests" (live-probed 2026-08-28, fn j).
-Issue report: [pkp-e2e#765](https://github.com/pkp/e2e/issues/765) ([docs/issues/U41-OPS2-competing-interests-label-raw-markup.md](../../../../docs/issues/U41-OPS2-competing-interests-label-raw-markup.md)).
+Issue report: pkp-e2e#765, closed at the merge of pkp/pkp-lib#14083's third set into `main` (the report and its walk deleted; git keeps them); a preprint server's text, not part of `ore`.
 
 ## Reference — entry points & surfaces
 

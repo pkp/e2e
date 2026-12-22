@@ -1,6 +1,5 @@
-// Helpers of the kept walks of three U27 issue reports (register A15, A37, A1):
+// Helpers of the kept walks of two U27 issue reports (register A15, A1):
 //   walk.js here (docs/issues/U27-A15-reviewer-response-erases-reminder-history.md),
-//   ../resend-request-log-raw-submission-placeholder/walk.js (U27 A37),
 //   ../send-review-to-orcid-offered-before-complete/walk.js (U27 A1).
 // Requiring this file runs nothing. Every helper drives the screens a person uses: the workflow's
 // "Reviewers" panel (a row's "More Actions", "Edit", "Send Reminder", "History", "Resend Review

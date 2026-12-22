@@ -16,9 +16,9 @@
  * coverage gaps):
  * - A4 (🐞): S3 waits for the autosave itself; nothing is asserted about the
  *   footer's "Last saved" reading before a save has run.
- * - A5 (🐞): S16 reads the activity log's copyright entry by its tail
- *   ("agreed to the copyright terms"); its leading placeholder is not
- *   asserted either way.
+ * - A5 (retired, pkp/pkp-lib#14083): S16 reads the activity log's copyright
+ *   entry by its tail ("agreed to the copyright terms"); the author's name it
+ *   opens with is Planned, once the app's lib/pkp carries the fix.
  * - A6 (🐞): no double-submit is attempted.
  * - A7 (🐞): S10's "Off" leg asserts the silence only; nothing is asserted
  *   about the completion screen's email sentence with acknowledgements off.

@@ -1,4 +1,4 @@
-// Helpers of walk.js (issue report docs/issues/U21-A5-copyright-agreed-log-raw-placeholder.md).
+// Helpers from the walk of pkp-e2e#325 (fixed, deleted), kept for ../archiving-pages-copyright-row-license-terms/lib.js.
 // Requiring this file runs nothing. Every helper drives the screens a person uses.
 const path = require('path');
 const {idle, sql} = require('../../../probe');

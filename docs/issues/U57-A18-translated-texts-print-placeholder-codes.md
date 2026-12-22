@@ -9,7 +9,7 @@
   - 3.4: OJS, OMP, OPS (code)
   - 3.3: OJS, OMP, OPS (code; some of the Steps' texts are right there, others are wrong)
 - **Introduced** not traced to one change, since each translator's text has its own mistake; present since at least [49a91d565b](https://github.com/pkp/pkp-lib/commit/49a91d565b2e60da4d3ba1044e102d9c8bfb0f04) (2019-10-23, the French (Canada) text of step 1)
-- **Upstream** pkp/pkp-lib#8081 (open), covering a general check of the translation files, variables included; pkp/pkp-lib#14083 (two sets of pull requests, both merged 2026-12-22 on main, 3.5, 3.4 and 3.3), covering only codes inside link addresses, seven of the texts here with the first set and more with the second
+- **Upstream** pkp/pkp-lib#8081 (open), covering a general check of the translation files, variables included; pkp/pkp-lib#14083 (closed; three sets of pull requests, all merged 2026-12-22 on main, 3.5, 3.4 and 3.3), correcting the codes in the translation files: on main and 3.5 six of the texts here are left, in the Crossref and TinyMCE plugins, which have their own repositories; not covered are the email texts existing sites have stored and a check that catches the next wrong code
 - **Tracked in** spec U57 [A18](https://github.com/pkp/e2e/blob/main/docs/specs/U57-languages-and-locales.md#a18)
 - **Checked** 2026-12-22, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-6
@@ -162,11 +162,10 @@ one, so the figures are estimates):
   well and needs a translator.
 - Three other issue reports in this repository describe single cases of
   this fault, and the fix below corrects the codes they name:
-  [U07-A14](https://github.com/pkp/e2e/blob/main/docs/issues/U07-A14-software-page-version-placeholder-raw.md),
-  [U51-A31](https://github.com/pkp/e2e/blob/main/docs/issues/U51-A31-uzbek-subscription-texts-placeholders-raw.md)
-  and
+  `pkp-e2e#1048` and `pkp-e2e#1054` (both closed, corrected by
+  `pkp/pkp-lib#14083`) and
   [U56-OMP3](https://github.com/pkp/e2e/blob/main/docs/issues/U56-OMP3-press-french-editorial-reminder-journal-placeholder.md). The
-  two dead links U07-A14 also names (Kazakh and Turkish) stay as they are.
+  two dead links `pkp-e2e#1048` also names (Kazakh and Turkish) stay as they are.
 
 ## Proposed fix
 
@@ -267,7 +266,7 @@ this helps translators and does not replace the unit test.
   rebuilds the diffs from the current files.
 - The English text of `log.review.reviewerResendRequest` has a wrong
   placeholder itself, which most translations copied
-  ([U27-A37](https://github.com/pkp/e2e/blob/main/docs/issues/U27-A37-resend-request-log-raw-submission-placeholder.md)).
+  (`pkp-e2e#683`, closed, corrected by `pkp/pkp-lib#14083`).
   The diffs correct it, because the test needs the English text right.
 - Backport: the diffs do not apply to `stable-3_5_0` as they stand.
   `correct.js stable-3_5_0` writes a set that does (checked with

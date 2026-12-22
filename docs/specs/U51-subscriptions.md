@@ -77,7 +77,7 @@ then "Save". <sup>d</sup> <sup>td4</sup>
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | "Publishing Mode" | No | Three choices: "The journal will provide open access to its contents.", "The journal will require subscriptions to access some or all of its contents." and "OJS will not be used to publish the journal's contents online." A new journal arrives with none selected ⚠ [A1](#a1) (Rules 1–4) |
-| "Delayed Open Access" | No | Shown only while the second "Publishing Mode" choice is selected. A list: "Disabled", then "1 Months" ⚠ [A15](#a15) to "60 Months" (Rule 6). Until someone saves a choice in it, the box shows empty instead of "Disabled", and "Save" with it untouched keeps it empty ⚠ [A17](#a17); the journal behaves as "Disabled". With the interface in Uzbek (Latin), the 60 entries after the first all read "{$ x} oy", braces and all, whatever their count ⚠ [A31](#a31) |
+| "Delayed Open Access" | No | Shown only while the second "Publishing Mode" choice is selected. A list: "Disabled", then "1 Months" ⚠ [A15](#a15) to "60 Months" (Rule 6). Until someone saves a choice in it, the box shows empty instead of "Disabled", and "Save" with it untouched keeps it empty ⚠ [A17](#a17); the journal behaves as "Disabled". |
 | "Enable OAI" | No | "Enable" or "Disable"; described in *OAI-PMH* |
 
 **The "Payments" page** (side menu › "Payments", or the journal's
@@ -156,7 +156,7 @@ journal's tab arrives with every text box empty, every list on
 | "Subscription Manager": "Name", "Email", "Phone", "Mailing Address" | "Name", "Email" and "Mailing Address" | Under "These contact details will be listed on the subscription page for customers with enquiries related to subscriptions.". "Save" with one of the three empty shows "This field is required." under it and saves nothing; an "Email" the browser rejects, such as "sub@", shows "Please enter a valid email address." under the box (Rules 24, 26) |
 | "Subscription Information" | No | Formatted text, one per form language, shown on the "Subscriptions" and "My Subscriptions" pages (Rule 26) |
 | "Subscription Expiry" | — | "Full expiry" ("Readers are denied access to all subscription content upon subscription expiry.") or "Partial expiry" ("Readers are denied access to recently published subscription content, but retain access to subscription content published prior to the subscription expiry date.") (Rule 23) |
-| "Subscription Expiry Reminders" | — | Four lists, in screen order: "Notify subscribers by email before subscription expiry." ("Disabled", "1 Months" to "12 Months"), the same label again ("Disabled", "1 Weeks" to "3 Weeks"), "Notify subscribers by email after subscription expiry" (months) and "Notify subscribers by email after subscription expiry." (weeks) [A15](#a15). In Uzbek (Latin) every month entry reads "{$ x} oy" and every week entry "{$ x} hafta" [A31](#a31) (Side effects) |
+| "Subscription Expiry Reminders" | — | Four lists, in screen order: "Notify subscribers by email before subscription expiry." ("Disabled", "1 Months" to "12 Months"), the same label again ("Disabled", "1 Weeks" to "3 Weeks"), "Notify subscribers by email after subscription expiry" (months) and "Notify subscribers by email after subscription expiry." (weeks) [A15](#a15). (Side effects) |
 | "Online Payment Notifications" | — | Four boxes, "Notify Subscription Manager by email upon online purchase of an Individual subscription.", "… online purchase of an Institutional subscription (recommended).", "… online renewal of an Individual subscription.", "… online renewal of an Institutional subscription."; greyed, with a note beginning "Note: To enable these options…", while payments are not set up (Side effects) |
 | "Open Access Options For Subscription Journals" | — | The box "Registered readers will have the option of receiving the table of contents by email when an issue becomes open access." (Side effects) |
 
@@ -290,9 +290,7 @@ sidebar, Settings bullet 13), headed "Subscription"; its lines are Rule
     is saved, an article galley's label is followed by "({currency}
     {fee})", and a "Full Issue" galley's by the "Purchase Issue" fee the
     same way, even while payments are off and nothing can be bought
-    ⚠ [A19](#a19). Read in Uzbek (Latin), the label is followed by
-    "({$ currency} {$ price})", braces and all, in place of the currency
-    and the fee [A31](#a31). With "Only Restrict Access to PDF version
+    ⚠ [A19](#a19). With "Only Restrict Access to PDF version
     of issues and articles" ticked (Settings bullet 6), only PDF galleys
     show the lock;
     the others show none, yet open only while a "Purchase Article" (for
@@ -494,8 +492,7 @@ sidebar, Settings bullet 13), headed "Subscription"; its lines are Rule
     - "Inactive" for any other status but "Active", and for those three
       too while payments are not set up;
     - "Non-expiring", "Expires: {date}" or "Expired: {date}" for an
-      active one. Read in Uzbek (Latin), the last two both read
-      "Muddati: {$ date}", braces and all, with no date [A31](#a31).
+      active one.
 28. **Buying an individual subscription.** "Purchase New Subscription"
     opens "Purchase Individual Subscription" for a signed-in reader who
     has no individual subscription to the journal (with one, its address
@@ -567,9 +564,7 @@ sidebar, Settings bullet 13), headed "Subscription"; its lines are Rule
       "Accessed from: {address}";
     - otherwise, for a signed-in reader with an individual subscription:
       the type's name, the membership in brackets when there is one,
-      then "Non-expiring", "Expires: {date}" or "Expired: {date}" (read
-      in Uzbek (Latin), "Muddati: {$ date}" for both, as on "My
-      Subscriptions" [A31](#a31)). A subscription awaiting payment
+      then "Non-expiring", "Expires: {date}" or "Expired: {date}". A subscription awaiting payment
       reads its status ("Awaiting Manual Payment") only on "My
       Subscriptions"; on every other page it reads
       its dates, so a fresh purchase reads "Expired: {today}"
@@ -755,9 +750,7 @@ sidebar, Settings bullet 13), headed "Subscription"; its lines are Rule
   and giving someone the Subscription Manager role.
 - [OAI-PMH](U19-oai-pmh.md): "Enable OAI" on the "Access" tab.
 - *[Languages & locales](U57-languages-and-locales.md)*: installing a
-  language, offering it on a journal and choosing it for the interface,
-  which is how a user comes to read these screens in Uzbek (Latin)
-  [A31](#a31).
+  language, offering it on a journal and choosing it for the interface.
 - *Login & sessions*: the Login page the refusals of Rule 12 lead to, and
   where the Subscription Manager lands after signing in (Actors).
 
@@ -1536,9 +1529,6 @@ Left out of the scenarios above, by reason:
     the window does not send; Rule 19; scenario 6 passes it)
   - A29 (the open-access email sent twice on the first day of some
     months; Side effects; scenario 12 passes it)
-  - A31 (the month and week lists, the fee on a locked link and a
-    subscription's end date read in Uzbek (Latin); Fields, the "Access"
-    tab and the "Subscription Policies" tab; Rules 10, 27, 33)
   - A32 (an article published with no issue that no screen can make
     open access; Rule 7)
   - A33 (a paid membership opening nothing; Settings bullet 7)
@@ -1602,7 +1592,6 @@ entry notes otherwise; the team settles them on spec review.
 | [A27](#a27) | Subscribers get no expiry reminders: the reminder task stops with an error and sends nothing | 🐞 | high · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [A28](#a28) | After a refused "Save", a subscription's empty date boxes show today's date, but the form does not submit it | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A29](#a29) | Readers get the "Free to read" email twice for an issue opening on 1 March, May, July, October or December | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
-| [A31](#a31) | In Uzbek (Latin), subscription screens print "{$ x}", "{$ price}" and "{$ date}" instead of the values | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
 | [A33](#a33) | A reader who has paid the "Association Membership" is refused restricted galleys like any other reader | 🐞 | medium | issues (claude), 2026-11-23 — re-verified |
 | [A34](#a34) | Each opening of "Purchase Individual Subscription" for a new subscription writes a PHP deprecation notice to the server's log | 🐞 | invisible | — |
 | [A35](#a35) | The first opening of "My Subscriptions" on a new journal writes eleven PHP deprecation notices to the server's log | 🐞 | invisible | — |
@@ -1968,29 +1957,6 @@ reader who follows it finds the issue still restricted. In a leap year
 an issue opening on 29 February gets its email again on 1 March. Since:
 2006-04-18 · Basis: probe, 2026-10-01. <sup>f-a29</sup>
 
-<a id="a31"></a>
-**A31 — In Uzbek (Latin), subscription screens print "{$ x}", "{$ price}" and "{$ date}" instead of the values** · 🐞 · low.
-A journal read in Uzbek (Latin) shows a marker, braces and all, where
-four texts should show the month count, the week count, the fee or the
-end date, in nine places on screen. The "Delayed Open Access" list on
-Settings › Distribution › "Access" and the four reminder lists on the
-"Subscription Policies" tab of the "Subscriptions" page read "{$ x} oy"
-and "{$ x} hafta" for every entry, so a Journal Manager can tell three
-months from twelve only by counting down the list. A locked "PDF" link,
-on the issue's page and the article's, ends with "({$ currency} {$
-price})" instead of the fee, and "My Subscriptions" and the
-"Subscription" block read "Muddati: {$ date}" instead of the end date.
-The payment page a signed-in reader reaches from the locked link states
-the fee as a number, so nobody pays without seeing it. The same pages in
-English show "3 Months", "(USD 10)" and "Expires: 2026-12-31". The same
-mistake hides the fee on the locked link in Arabic, Mongolian and
-Romanian, and the end date of a running subscription in Aragonese. In
-each, the translation writes the value's placeholder differently from
-the one the page fills in (with a space, a hyphen, or the name itself
-translated), so it prints raw. The fix is a corrected text in OJS's
-translation files.
-Basis: probe, 2026-10-21. <sup>f-a31</sup>
-
 <a id="a32"></a>
 **A32 — An article published with no issue cannot be made open access on a journal that requires subscriptions** · ❓ · user-visible.
 On a journal that requires subscriptions, every article published with
@@ -2083,6 +2049,9 @@ chrome](U08-navigation-menus-and-site-chrome.md), its OPS2;
 
 <a id="a30"></a>
 **A30 — An article published with no issue opens its galleys to everyone, past the subscription and "registered readers" restrictions** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13594).
+
+<a id="a31"></a>
+**A31 — In Uzbek (Latin), subscription screens print "{$ x}", "{$ price}" and "{$ date}" instead of the values** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14083).
 
 ---
 
@@ -2364,10 +2333,6 @@ Issue report: [pkp-e2e#406](https://github.com/pkp/e2e/issues/406) ([docs/issues
 **f-a30** — OJS main `pages/article/ArticleHandler.php:622-626`, in `userCanViewGalley()`: after `canPreview()`, a published publication with no issue hits `if (!$issue) { return true; }`, before the `restrictArticleAccess` login check and the subscription and purchase chain of note e. `IssueAction::subscriptionRequired()` is defined per issue only, and `view()` likewise leaves `subscriptionRequired` false with no issue, so `hasAccess` draws the link unlocked. The per-article `accessStatus` toggle lives only in `TocGridHandler`. Introduced by ojs `234fdf6586` (Touhidur Rahman, 2025-06-10, pkp/pkp-lib#9295 "replace setting continuousPublication with first class column published"), which replaced `if ($issue && $issue->getPublished() && …STATUS_PUBLISHED)`, whose else-branch refused, with the early return; publishing with no issue came with `ada320fd81` (2025-05-12, the same pkp-lib#9295), and pkp/dev-team#310 (Alec Smecher, 2026-07-23) moved the condition to the publication's status without touching the return. Live-probed 2026-09-30, OJS main (ojs `9d9f116f38`, lib/pkp `fab29cfeca`), on the seeded journal: an article published with "Don't Assign To An Issue" and a PDF galley, against an article with a PDF galley in a published issue. With "Users must be registered…" ticked, signed out: the control's `article/download` and `article/view` led to Login, the issueless PDF was served. With subscription mode and the control's issue on "Subscription": signed out, Login against served; a Reader without a subscription, `about/subscriptions` against served; the landing page drew the issueless galley link without `restricted`. The Journal Manager opened both (preview). Not driven: a valid subscriber, domain/IP subscriptions, purchases and membership. Proposed fix: drop the early return; with no issue, derive `subscriptionRequired` from `publishingMode == PUBLISHING_MODE_SUBSCRIPTION`, pass `$issue?->getId()` to `subscribedDomain()` and `subscribedUser()` (both already handle a null issue), skip the issue purchase, and use the same rule in `view()` for `hasAccess`; and give issueless articles a way to be made open access (the article `accessStatus`, for instance in the publish form), since otherwise every issueless article of a subscription journal becomes subscription-only; whether they default to open or restricted is an upstream decision. Patched live 2026-09-30 and reverted: this closed both restrictions and left an open journal's galleys open; copying only the login check into the no-issue branch left the subscription bypass. 3.5 (`ArticleHandler.php:550`), 3.4 (`:539`) and 3.3 (`ArticleHandler.inc.php:471`) enter the reader checks only on `$issue && $issue->getPublished()` and redirect otherwise, and publishing there requires an issue, so none of them has the fault. Security-shaped and unreleased: its issue report carries "- **Security** unreleased" (REPORT.md).
 Fixed 2026-10-21 by OJS `dde4cc70f4` ("pkp/pkp-lib#13594 Fix access control for issueless publication", Alec Smecher, a direct commit on OJS `main`; pkp/pkp-lib#13594 closed as completed): the early return is gone, `IssueAction::subscriptionRequired()` takes a null issue and then reads the publishing mode alone, `subscribedDomain()` and `subscribedUser()` get `$issue?->getId()`, the issue purchase is skipped with no issue, and `view()` calls `subscriptionRequired()` with no issue too; the fix adds no setting that makes such an article open access. Live-probed 2026-10-22 (Rule 7), walking the report's kept script on a freshly reset dataset fleet, OJS main (ojs `d05d8078d3`, lib/pkp `1f415a07ca`, pkp/datasets `de96f3c2`): article 5, published with "Don't Assign To An Issue" with a PDF galley, against article 17 in "Vol. 1 No. 2 (2014)" set to "Subscription". With "Users must be registered…" ticked on an open-access journal, signed out: both PDF links without a padlock, both presses to the Login page. Under subscriptions: both links with the padlock; signed out, both to the Login page (`loginMessage=reader.subscriptionRequiredLoginText`); ccorino (Reader, no subscription, payments not set up) both to the journal's home page. Neighbour run: on the open-access journal, signed out, article 5's PDF opened in the viewer; under subscriptions, with manual payments set up and ccorino given an "Active" subscription, dbarnes (Editor) and ccorino opened article 5's PDF and ccorino article 17's, links without a padlock; signed out, article 5's link with the padlock and the Login page. Not driven: institutional (domain/IP) subscriptions, purchases and membership on an article with no issue.
 Issue report: pkp-e2e-sec#4 (closed 2026-10-21); the report and its kept script are deleted (A report's life).
-
-<a id="fn-f-a31"></a>
-**f-a31** — OJS `locale/uz_Latn/manager.po` writes `manager.subscriptionPolicies.xMonths` as "{$ x} oy" and `.xWeeks` as "{$ x} hafta"; OJS `locale/uz_Latn/locale.po` writes `reader.purchasePrice` as "({$ currency} {$ price})" and both `user.subscriptions.expires` and `user.subscriptions.expired` as "Muddati: {$ date}": each placeholder has a space after the `$`. lib/pkp `classes/i18n/translation/LocaleBundle.php::_format()` replaces only the exact `{$x}`, `{$currency}`, `{$price}`, `{$date}`, so the text prints as the file has it. The English strings and their callers: notes d and f-a15 (`AccessForm`, `SubscriptionPolicyForm`), l (`galley_link.tpl`), f (`userSubscriptions.tpl`) and k (the block's `block.tpl`). Live-probed 2026-10-09 (Fields, the "Access" tab and the "Subscription Policies" tab; Rules 10, 27, 33), OJS main (ojs `6d5b793c4e`, lib/pkp `d1bc3a9ecc`), two runs of each walk, each run on freshly loaded data and its own scratch journal, after the Site Administrator installed "Uzbek (Latin)/o‘zbek (lotin) (uz_Latn)" from the site's "Install Locale" window and the journal ticked it under "UI"; the interface was switched from the user menu (page language `uz-Latn`). The lists: "Delayed Open Access", labelled "Kechiktirilgan ochiq kirish", held 61 entries in two texts, "##common.disabled##" once and "{$ x} oy" 60 times, for the scratch Journal Manager and for the Site Administrator; the two month lists under "Obuna muddati tugashi haqida eslatmalar" read "##common.disabled##" and "{$ x} oy" twelve times, the two week lists "##common.disabled##" and "{$ x} hafta" three times, for the Journal Manager and for a scratch Subscription Manager. The fourth "Delayed Open Access" entry saved stored 3 and read "{$ x} oy" right after the save and after a reload, and "3 Months" in English; the third month entry and the second week entry saved on "Subscription Policies" stored 2 and 1, read "{$ x} oy" and "{$ x} hafta" after a reload, and "2 Months" and "1 Weeks" in English. The English controls on the same journals read 61, 13 and 4 different entries. The reader's side, on a scratch journal requiring subscriptions with payments set up, a "Purchase Article" fee of 10 USD, one subscriber running to 2026-12-31 and one ended on 2025-12-31: the galley link read "Requires Subscription or Fee PDF (USD 10)" in English and ended "({$ currency} {$ price})" in Uzbek (Latin), signed out on the article's page and the issue's page and as the ended subscriber on the article's page; "My Subscriptions" and the sidebar block read "Expires: 2026-12-31" and "Expired: 2025-12-31" in English and "Muddati: {$ date}" for both subscribers in Uzbek (Latin). The two Uzbek (Latin) strings are the same words, so with the date filled in the two lines would still read alike. A text the language lacks shows as its key (each list's first entry, "##common.disabled##") or in English, which is no finding. Not driven: `stable-3_5_0`, whose files (ojs `c6e2c3a879`) write the same five strings, the language not being installed on that line's install; a "Full Issue" galley's fee; a non-expiring subscription and an institutional row. Read in the files, not seen: no other language's `manager.po` writes the two list strings with a space (`uz` leaves them untranslated), and the OJS Uzbek (Latin) files write the placeholder this way in dozens of other strings, on other features' screens.
-Issue report: [pkp-e2e#1054](https://github.com/pkp/e2e/issues/1054) ([docs/issues/U51-A31-uzbek-subscription-texts-placeholders-raw.md](../issues/U51-A31-uzbek-subscription-texts-placeholders-raw.md)).
 
 <a id="fn-f-a32"></a>
 **f-a32** — Live-probed 2026-10-23 (Rule 7; A32), OJS main (ojs `3cf9aa91a8`, lib/pkp `1f415a07ca`), PKP's default test dataset (pkp/datasets `300c68e`), two runs, the data reset between them, as rvaca (Journal Manager). "The journal will require subscriptions…" saved on Settings › Distribution › "Access" (stored `publishingMode` 1). Article 17, published in "Vol. 1 No. 2 (2014)" with a PDF galley, was unpublished and published again from "Review Publishing Details" with "Don't Assign To An Issue" (the window had preselected "Assign To Current/Back Issue"); stored afterwards: status 3, `issue_id` NULL, `access_status` 0. Neither the publish window nor any Publication page of the published version ("Title & Abstract", "Contributors", "Metadata", "References", "Funding", "JATS XML", "Body Text", "Galleys", "Media", "Permissions & Disclosure", "Publication Settings") held an access checkbox, radio or list. "Publication Settings" showed the groups "Placement" ("Issue Assignment" with "Don't Assign To An Issue" selected, "Section", "Categories"), "Publication Timing", "Version and Updates", "Display" ("Cover Image", "Pages"), "Access" ("URL Path" alone) and "Identity"; "JATS XML"'s one box reads "Make available with publication". Neither issue's "Table of Contents" grid listed article 17. Signed out: the landing page's link `a.obj_galley_link.pdf.restricted` ("Requires Subscription PDF"); pressing it opened the Login page with `loginMessage=reader.subscriptionRequiredLoginText`, and `article/download/17/3` answered 302 there. Control: with the journal saved back to open access, the same link had no `restricted` class and the download answered 200 `application/pdf`. Code, OJS main `3cf9aa91a8`: `ArticleHandler::view()` and `userCanViewGalley()` already let through a publication whose `accessStatus` is `Submission::ARTICLE_ACCESS_OPEN`, with an issue or without (note e); the only screen that writes `accessStatus` is `TocGridHandler::setAccessStatus()` (note m), whose grid lists one issue's articles. The fix behind A30 (OJS `dde4cc70f4`) restricted such articles and added no setting to open them (note f-a30). Not driven: institutional (domain/IP) subscriptions and purchases on such an article (note f-a30 covers the subscriber and the Reader without one).

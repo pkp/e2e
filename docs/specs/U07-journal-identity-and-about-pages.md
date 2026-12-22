@@ -470,8 +470,6 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
     ("…its presses and submissions to its presses.", "…its servers and
     submissions of preprints."). On a press it still opens "This press
     uses …" ⚠ [OMP2](#omp2). <sup>w</sup> <sup>td18</sup>
-    In a few languages the page shows the raw placeholder text, such as
-    "{$ ojsVersion}", where the version number should be ⚠ [A14](#a14).
 21. **The "Edit" link.** "About the Journal", "Contact", each
     Information page (under the heading) and "Editorial History" (below
     the lists, Rule 16) carry a link "Edit" for the users of Actors row
@@ -1246,7 +1244,6 @@ Left out of the scenarios above, by reason:
   - A9 (the default "For Readers" text's "Privacy Statement" link opening the "Submissions" page; Fields)
   - A10 (a reviewer whose submitted review was cancelled still listed under "Peer Reviewers in Previous Year"; Rule 15)
   - A11 (Hosted Journals "Edit" refused on a journal whose "Country" was never set; Settings bullet 8)
-  - A14 (the page about the software in Russian on a press, Czech on a preprint server, and Hindi and Uzbek on a journal, showing the version's placeholder; Rule 20)
   - OMP1 (Settings › Press headed "Setup"; Rule 1; scenario 2 marks it)
   - OPS2 ("Sponsoring organization" used nowhere; Fields; Rule 10)
   - OPS3 (a preprint server's French privacy default arriving as a raw text key; Fields)
@@ -1282,7 +1279,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [A7](#a7) | Reloading or bookmarking a Settings or Site Settings side tab opens the page's first tab | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A9](#a9) | The default "For Readers" text's "Privacy Statement" link opens the Submissions page, not the Privacy Statement page {OJS OMP} | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A11](#a11) | Hosted Journals "Edit" refuses to save a journal whose "Country" was never set | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A14](#a14) | In six languages the page about the software shows a raw "{$…Version}" placeholder or a dead contact link | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
 | [OMP2](#omp2) | On a site hosting several presses, the site's "About Open Monograph Press" page says "This press uses" {OMP} | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OPS3](#ops3) | A preprint server's French "Privacy Statement" default is the raw text "##default.contextSettings.privacyStatement##" {OPS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [OPS4](#ops4) | A preprint server's French "Editorial Masthead" heads the Moderators "##default.groups.name.sectionEditor##", and a French server's role invitation email names the role so {OPS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
@@ -1413,24 +1409,6 @@ The Site Administrator cannot change anything there, for example untick
 picked. "Create Journal" refuses an empty "Country" the same way.
 *Hosted journals* owns the form ([A1](U59-hosted-journals.md#a1)). Basis: probe, 2026-10-02. <sup>f-a11</sup>
 
-<a id="a14"></a>
-**A14 — In six languages the page about the software shows a raw "{$…Version}" placeholder or a dead contact link** · 🐞 · low.
-A visitor who opens the page about the software (the PKP logo in the
-footer) in one of six languages finds a translation error where the page
-should name the version or link to a contact page: - OJS, Hindi: the
-site-wide page prints "{$ ojsVersion}". - OJS, Uzbek (Latin): the site-
-wide page and each journal's own page print "{$ ojsVersion}". - OMP,
-Russian: the site-wide page and each press's own page print
-"{$ompVersion, которая …". - OPS, Czech: the site-wide page and each
-server's own page print "{$ojsVersion}". - OJS, Kazakh, and OPS,
-Turkish: the last sentence of the site-wide page links to
-"{$contactUrl}", which opens "404 Not Found". English and the other
-languages show the version ("Open Journal Systems 3.6.0.0") and working
-links. No error or notice tells anyone, and no task depends on the page.
-The code is right. The fix is a corrected text in each app's locale
-files, made on Weblate or as a commit to the `.po` files.
-Basis: probe, 2026-10-21. <sup>f-a14</sup>
-
 ### OMP
 
 <a id="omp1"></a>
@@ -1525,6 +1503,9 @@ Basis: probe, 2026-10-01; probe, 2026-11-03 (the email). <sup>f-ops4</sup>
 
 <a id="a12"></a>
 **A12 — In French (Canada), a press's and a preprint server's Masthead settings tab shows untranslated codes** {OMP OPS} · ✅ · retired. Overturned: a missing translation is no finding.
+
+<a id="a14"></a>
+**A14 — In six languages the page about the software shows a raw "{$…Version}" placeholder or a dead contact link** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14083).
 
 ---
 
@@ -2859,49 +2840,6 @@ both read "Appear" / "will appear", as does an editor invited to
 role in OJS" (OMP, OPS likewise). The PR review's walk
 (`checks/sync/pkp-lib-13603/masthead-off.js`) and the kept check above
 were deleted with the report.
-
-<a id="fn-f-a14"></a>
-**f-a14** — Live-probed 2026-10-13 (Rule 20; OJS and OMP `main`, two
-runs each; OPS ships no Russian, Hindi or Uzbek): signed out, the site's
-`index/<locale>/about/aboutThisPublishingSystem`, also reached from the
-footer logo of the site's home, and a scratch context's page in each
-language, after installing the languages on Administration › Site
-Settings › "Site Setup" › "Languages" › "Install Locale" (removed again
-afterwards). OMP `ru`: the site's and the press's pages, headed "Об Open
-Monograph Press", printed "{$ompVersion, которая является …" and no
-version; the press's "свяжитесь с издательством" link still led to its
-Contact page. OJS `hi`: the site's page printed "{$ ojsVersion}", its
-one link (to `http://pkp.sfu.ca/`) wrapping "सार्वजनिक ज्ञान परियोजना
-<द्वारा … के तहत ।"; the journal's page printed "3.6.0.0" with the same
-kind of link and no contact link. OJS `uz_Latn`: both pages printed
-"{$ ojsVersion}". OJS `ru` (the control): both pages printed "3.6.0.0".
-Mechanism: `LocaleBundle` replaces only the exact token
-`{$name}`, so a misspelt one prints as written. OMP `locale/ru/locale.po`
-`about.aboutOMPSite` and `about.aboutOMPPress` read `{$ompVersion,
-которая` with no closing brace; OJS `locale/hi/locale.po`
-`about.aboutOJSSite` and `locale/uz_Latn/locale.po` `about.aboutOJSSite`
-and `about.aboutOJSJournal` read `{$ ojsVersion}`. Read in the code:
-stable-3_5_0 carries the same texts, and stable-3_4_0 too (`uz@latin`);
-on stable-3_3_0 OMP's `ru_RU` leaves the text empty (English shows) and
-OJS's `hi_IN` site text is broken the same way.
-Live-probed 2026-10-15 (OPS `cs`; OJS, OMP and OPS on `main` and
-stable-3_5_0, two runs each after a reset): signed out, the site's
-`index/cs/about/aboutThisPublishingSystem`, also reached from the footer
-logo of the site's Czech home, and a scratch server's page after `admin`
-ticked Czech under "UI" on its Settings › Website › "Setup" ›
-"Languages". All three, headed "O Open Preprint Systems", printed
-"{$ojsVersion}" and no version; the server's "Kontaktujte přímo server"
-link led to its "Kontakt" page. The same server in English printed
-"3.6.0.0" ("3.5.0.5" on 3.5); OJS and OMP in Czech printed the version
-on both pages, on both lines. No raw text keys; nothing in the server
-log. Mechanism: OPS `locale/cs/locale.po` `about.aboutOPSSite` and
-`about.aboutOPSServer` write `{$ojsVersion}`, while
-`templates/frontend/pages/aboutThisPublishingSystem.tpl` passes
-`opsVersion`; the text came with the Weblate commit 99c34f9551
-(2023-05-02). Read in the code: stable-3_4_0 carries the same text and
-template; OPS stable-3_3_0 ships no Czech interface (only plugin
-`cs_CZ` files).
-Issue report: [pkp-e2e#1048](https://github.com/pkp/e2e/issues/1048) ([docs/issues/U07-A14-software-page-version-placeholder-raw.md](../issues/U07-A14-software-page-version-placeholder-raw.md)).
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — OMP `locale/en/locale.po` `manager.setup` "Setup" (OJS

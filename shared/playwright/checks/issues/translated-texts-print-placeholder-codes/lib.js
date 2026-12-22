@@ -1,6 +1,6 @@
 // Helpers of walk.js (issue report docs/issues/U57-A18-translated-texts-print-placeholder-codes.md).
 // Requiring this file runs nothing. installLocale and tickUi are copied from the U51 A31 walk's lib
-// (uzbek-subscription-texts-placeholders-raw); the reading of the letter from checks/U57/I1222/i1222.js.
+// (the walk of pkp-e2e#1054, deleted with its fix); the reading of the letter from checks/U57/I1222/i1222.js.
 const fs = require('fs');
 const path = require('path');
 const {idle} = require('../../../probe');

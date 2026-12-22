@@ -308,9 +308,7 @@ preprint server an Editorial Board Member). <sup>c</sup>
     making available a publication format each add a line naming the
     format: "The publication format "{name}" is made available.", "…is
     no longer available.", "…is approved for publication.", "…is no
-    longer published.". The lines for a new format and a deleted one
-    print "The publication format "{$formatName}" was created." and
-    "…was removed." with the placeholder unfilled ⚠ [OMP1](#omp1).
+    longer published.", "…was created." and "…was removed.".
     <sup>o</sup>
 
 ## Side effects
@@ -550,7 +548,7 @@ Left out of the scenarios above, by reason:
   - a Reviewer's "Submit Review": the "Review complete" lines with nothing under "User" (Rule 4c; [A5](#a5)): the guard the issue report proposes [report 2026-10-04]
   - text typed in "Add Note" and not added on a submission with a note: "Close" asks; after a switch to "History" answered "OK", "Close" asks nothing; no "Leave site?" after either (Rule 10d; [A3](#a3), [A9](#a9), [A10](#a10)): the guard the issue report proposes [report 2026-10-04]
   - a submission's "History" read in French (Canada): its file lines name the file, and its "was assigned" lines the participant (Rule 8a; [A7](#a7)): the guard the issue report proposes [report 2026-10-04]
-  - a publication format created and then deleted: its two "History" lines name the format {OMP} (Rule 11; [OMP1](#omp1)): the guard the issue report proposes [report 2026-10-04]
+  - a publication format created and then deleted: its two "History" lines name the format {OMP} (Rule 11; the guard of the retired OMP1) [report 2026-10-04]
 - **Nothing new to test**:
   - a revision cancelled with "Cancel", leaving no line of it, metadata line included, on either "History" (Rule 6c)
   - a preprint server's file lines, from a galley's file, and its "Change File" cancelled (Rules 6, 6c)
@@ -592,7 +590,6 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [A7](#a7) | Activity Log file lines show an empty file name when read in a language other than the submission's | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A9](#a9) | After closing drops a typed note, the next page change asks "Leave site?" with nothing typed | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A10](#a10) | After a switch to "History" discarded a typed note, "Close" asks again whether to continue without saving | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
-| [OMP1](#omp1) | A press's activity log prints "{$formatName}" instead of the format's name when a publication format is created or deleted | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A4](#a4) | A Site Administrator whose journal roles are all assistant roles gets "Notes" alone | ❓ | latent | — |
 | [A8](#a8) | An "Open" review's assignment line reads "Anonymous Reviewer" for an editor who is also the author | ❓ | minor | — |
 
@@ -724,30 +721,6 @@ Basis: probe, 2026-10-04. <sup>[f-a10](#fn-a10)</sup>
 
 ### OMP
 
-<a id="omp1"></a>
-**OMP1 — A press's activity log prints "{$formatName}" instead of the format's name when a publication format is created or deleted** · 🐞 · low.
-When an editor adds a publication format to a book, or deletes one, the
-book's "Activity Log" shows a raw placeholder where the format's name
-belongs:
-
-- The publication format "{$formatName}" was created.
-- The publication format "{$formatName}" was removed.
-
-The press's other format lines, such as "is made available.", name the
-format.
-
-Nothing is lost: the line is written under the right person and date,
-and the format's name is stored with it. But a reader of the log cannot
-tell from it which format was added or deleted, and a deleted format's
-name shows nowhere else.
-
-The sentence is built from the stored name each time the log is shown,
-so the fix, a corrected placeholder in two texts of each language's
-file, also corrects the lines already in the log, with no repair. Lines
-carried over by an upgrade from 3.3 show the name only while the log is
-read in the press's primary language.
-Basis: probe, 2026-10-04. <sup>[f-omp1](#fn-omp1)</sup>
-
 ### Retired
 
 <a id="a6"></a>
@@ -758,6 +731,9 @@ Basis: probe, 2026-10-04. <sup>[f-omp1](#fn-omp1)</sup>
 
 <a id="a12"></a>
 **A12 — Withdrawn from this register** · ✅ · retired. Kept outside this repo.
+
+<a id="omp1"></a>
+**OMP1 — A press's activity log prints "{$formatName}" instead of the format's name when a publication format is created or deleted** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14083).
 
 ---
 
@@ -1173,10 +1149,11 @@ removed the button; a one-line note had none.
 <a id="fn-o"></a>
 **o** — OMP `locale/en/submission.po`:
 `submission.event.publicationFormatCreated` and `…Removed` use
-`{$formatName}`, while `PublicationFormatForm::execute()` and
-`PublicationFormatService::deleteFormat()` log the name as
-`publicationFormatName` (renamed by the 3.4 migration
-`I8933_EventLogLocalized`); `…MadeAvailable`, `…MadeUnavailable`,
+`{$publicationFormatName}` since pkp/pkp-lib#14083 (before it
+`{$formatName}`, which nothing filled), the name
+`PublicationFormatForm::execute()` and
+`PublicationFormatService::deleteFormat()` log; walked 2026-12-22 on OMP
+`main` (10181f469); `…MadeAvailable`, `…MadeUnavailable`,
 `…Published`, `…Unpublished` (`PublicationFormatGridHandler`) use
 `{$publicationFormatName}` and fill. `submission.event.publicationMetadataUpdated`
 has no caller. Live-probed 2026-09-24 (Rule 11), OMP scratch press, the Press
@@ -1476,17 +1453,6 @@ numbers run across the site and the entry must name the request's own
 submission), and OPS (no reviews). A walk on 2026-10-13 on OJS `main`
 (ojs `7c6fba2064`) saw the 2026-10-09 refusals and controls unchanged.
 Issue report: [pkp-e2e#925](https://github.com/pkp/e2e/issues/925) (filed as "- **Security** unreleased", REPORT.md), closed 2026-10-09 with the fix; the report and its tried fix deleted (git keeps them), its walk kept under `shared/playwright/checks/issues/activity-log-view-changes-reads-any-review/`.
-
-<a id="fn-omp1"></a>
-**f-omp1** — Note o. Live-probed 2026-09-23 (the submission-files claim
-check, OMP scratch press, "Add publication format"): the line "The
-publication format "{$formatName}" was created." under the Journal
-Manager's name. Live-probed 2026-09-24 (OMP scratch press, the Press
-Editor): a format created and then deleted from its row ("Delete",
-"OK") wrote "…"{$formatName}" was created." and "…"{$formatName}" was
-removed." under the editor's name, while its approval and availability
-lines named "K2 Format".
-Issue report: [pkp-e2e#895](https://github.com/pkp/e2e/issues/895) ([docs/issues/U38-OMP1-format-created-removed-lines-placeholder.md](../issues/U38-OMP1-format-created-removed-lines-placeholder.md)).
 
 ## Reference — entry points & surfaces
 

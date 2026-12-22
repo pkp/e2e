@@ -2100,7 +2100,7 @@ submitted" beside the copyright entry rendered verbatim "{$filename}
 `{$filename}` token literal (A5). The copyright box must be re-ticked on
 every fresh visit to Review (test-authoring note).
 A6 issue report: [pkp-e2e#326](https://github.com/pkp/e2e/issues/326) ([docs/issues/U21-A6-double-submit-empty-problems-banner.md](../../../../docs/issues/U21-A6-double-submit-empty-problems-banner.md)).
-A5 issue report: [pkp-e2e#325](https://github.com/pkp/e2e/issues/325) ([docs/issues/U21-A5-copyright-agreed-log-raw-placeholder.md](../../../../docs/issues/U21-A5-copyright-agreed-log-raw-placeholder.md)).
+A5 issue report: pkp-e2e#325, closed at the merge of pkp/pkp-lib#14083's third set into `main` (the report and its walk deleted; git keeps them); `ore`'s pkp-lib still has the fault.
 
 <a id="fn-n"></a>
 **n** — Complete/terminal screens. `complete.tpl` (OJS/OMP, AFFW-129):

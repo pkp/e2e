@@ -1,7 +1,7 @@
 // Helpers of walk.js (issue report docs/issues/U08-A29-rtl-header-dropdown-runs-off-window.md).
 // Requiring this file runs nothing. Every helper presses what a person presses or types an
 // address. installLocale and tickUi are copied from
-// ../uzbek-subscription-texts-placeholders-raw/lib.js so this folder stands alone.
+// the walk of pkp-e2e#1054 (deleted with its fix) so this folder stands alone.
 const {idle} = require('../../../probe');
 
 const T = 30_000;

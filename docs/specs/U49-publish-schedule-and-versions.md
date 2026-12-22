@@ -1898,8 +1898,10 @@ the very first post of a preprint included. A first-time author therefore
 reads "Thank you for posting a new version of your preprint… The new
 version is now available." The "Preprint Posted Acknowledgement" template
 meant for the first post is never sent at all. The acknowledgement body
-also ends with a raw "{$signature}" placeholder. Since: 2026-08-29 ·
+also ends with a raw "{$signature}" placeholder on a server whose stored
+templates predate the corrected text. Since: 2026-08-29 ·
 Basis: probe, 2026-10-02. <sup>[f-ops4](#fn-ops4)</sup>
+Report: refresh owed — pkp/pkp-lib#14083's third set (ops#1626; 3.5 ops#1627, 3.4 ops#1628; merged 2026-12-22) put `{$contextSignature}` in `emails.postedAck.body` and `emails.postedNewVersionAck.body` of every OPS language, the locale half of the fix `docs/issues/U49-OPS4-posted-acknowledgement-raw-signature.md` proposes; no migration, so an existing server keeps the raw code: walked 2026-12-22 on OPS `main` (eea492803c), whose dataset stores the old text, preprint 1's post still ends "{$signature}". The Summary, Impact, Affects, Steps' precondition, Cause and Proposed fix (the migration alone, and `fix-signature.diff`) are to say so (2026-12-22)
 
 <a id="ops5"></a>
 **OPS5 — "Posted" and "published" split the same screen** · ❓ · minor.

@@ -951,8 +951,7 @@ under the prompt "Record the response on behalf of the reviewer". Submit
   reinstate notice asks "Can you still review something for {journal}?")
   and a line in the submission's activity log. The resend's line reads
   "Resent the request to review in round {n} to {reviewer} for submission
-  {$submissionid}.", with that placeholder printed literally where the
-  submission's number belongs ⚠ [A37](#a37). The resend email asks the
+  {number}.". The resend email asks the
   reviewer to "accept or decline the request by {date}", and that date is
   the response date the request had before the resend, not the "Response
   Due Date" picked in the window ⚠ [A44](#a44). <sup>k</sup>
@@ -1787,6 +1786,9 @@ App-specific:
 Left out of the scenarios above, by reason:
 
 - **Planned**:
+  - the resend's line in the activity log naming the submission's number
+    (Side effects; the guard of the retired A37), once the apps'
+    lib/pkp carries pkp/pkp-lib#14110 [report 2026-12-22]
   - the guard for A16 (issue report
     `docs/issues/U13-OJS8-impossible-typed-date-saved-wrong.md`): a review
     due date typed in another format ("11/12/2030") in the "Edit" and "Add
@@ -1912,7 +1914,6 @@ Left out of the scenarios above, by reason:
   - A32 (a Review Details window closed within a moment of opening, before the mark is saved, leaving the row "Review Submitted"; Rule 14a)
   - OMP6 (the review-form block saying "this journal" on a press; Rule 14b)
   - A36 (a reviewer assigned today reading "Yesterday" in the reviewer search; Rule 5)
-  - A37 (the resend's activity-log line printing "{$submissionid}"; Side effects)
   - A39 ("View changes" reading "Competing Interests declared: YES" for an answer of no competing interests; Side effects)
   - A43 ("Thank Reviewer" and "Unassign Reviewer" closing unasked after a change to the message alone; Fields)
   - A44 (the resend email naming the request's old response date; Side effects)
@@ -1986,7 +1987,6 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [OMP6](#omp6) | {OMP} On a press, the Review Details windows introduce a review form with "The questions this journal asks reviewers to answer." | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A32](#a32) | A Review Details window closed within a moment of opening, before its mark as viewed is saved, can leave the row "Review Submitted", and the dashboard's "View unread recommendation", until a page reload | 🐞 | minor | @blessie 2026-09-24 · risk accepted, not fixing |
 | [A36](#a36) | "Add Reviewer" list says "Yesterday" for a reviewer who was sent a request today | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
-| [A37](#a37) | After "Resend Review Request", the activity log prints "{$submissionid}" where the submission's number belongs | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A39](#a39) | The activity log's "View changes" reads "Competing Interests declared: YES" for a reviewer who declared none | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A43](#a43) | "Thank Reviewer" and "Unassign Reviewer" close without asking after a change to the message alone, and the change is lost | 🐞 | medium | — |
 | [A44](#a44) | The "Resend Review Request" email gives the reviewer the old response date, not the one the editor just picked | 🐞 | medium | issues (claude), 2026-10-13 — re-verified |
@@ -2343,21 +2343,6 @@ short of the calendar. Nothing is lost: the editor only judges how
 recently a reviewer was asked by a wrong day. Fixing it touches both
 pkp-lib (a new "Today" label) and ui-library (the count). Basis: probe,
 2026-10-03. <sup>[f-a36](#fn-a36)</sup>
-
-<a id="a37"></a>
-**A37 — After "Resend Review Request", the activity log prints "{$submissionid}" where the submission's number belongs** · 🐞 · low.
-After "Resend Review Request" on a declined row, the submission's
-activity log gains "Resent the request to review in round 1 to
-{reviewer} for submission {$submissionid}.", with the placeholder
-printed literally where the submission's number belongs. The lines of
-the same log about the assignment and the decline print the number.
-"Resend Review Request" is offered only on a declined row. Only the log
-line is affected: the email the reviewer receives is a different text,
-which names the submission by its title. 34 of the translated languages
-print the same placeholder, among them French, the default test
-dataset's second language. The fix is a one-placeholder correction of
-this text in each language file that has the typo. Basis: probe,
-2026-10-03. <sup>[f-a37](#fn-a37)</sup>
 
 <a id="a38"></a>
 **A38 — Which other requests keep a removed reviewer in discussions** · ❓ ·
@@ -2877,6 +2862,9 @@ manager types one. Basis: probe, 2026-10-03.
 
 <a id="omp4"></a>
 **OMP4 — On a press, "Mark as Complete" closed a review request that had no review** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13653: pkp/pkp-lib#13664, pkp/ui-library#1036, pkp/pkp-lib#13665, pkp/ui-library#1037, pkp/ojs#6010).
+
+<a id="a37"></a>
+**A37 — After "Resend Review Request", the activity log prints "{$submissionid}" where the submission's number belongs** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14083).
 
 ---
 
@@ -3871,8 +3859,8 @@ sets
 `requestResent`, nulls `dateConfirmed`, sets both dates; mail
 `ReviewerResendRequest` (MAIL-040, key REVIEW_RESEND_REQUEST), notice
 `notification.reviewerResendRequest`; status REQUEST_RESEND until the next
-response; event log `log.review.reviewerResendRequest` (finding A37,
-note f-a37). Log Response: side modal `WorkflowLogResponseModal.vue` (VUE-067,
+response; event log `log.review.reviewerResendRequest`.
+Log Response: side modal `WorkflowLogResponseModal.vue` (VUE-067,
 AFFW-501/505) posting the log-response form (radio labels quoted in Fields
 from `editor.review.logResponse.form.*`) to the reviews API `confirmReview`
 op (API-032 rider) → `ReviewerAction::confirmReview` — acts only while
@@ -4689,20 +4677,6 @@ for a figure above 1, and `reviewer.list.daySinceLastAssignment`
 whole days since `dateLastReviewAssignment`, floored at 0, so the hour
 does not matter.
 Issue report: [pkp-e2e#724](https://github.com/pkp/e2e/issues/724) ([docs/issues/U27-A36-reviewer-assigned-today-reads-yesterday.md](../issues/U27-A36-reviewer-assigned-today-reads-yesterday.md)).
-
-<a id="fn-a37"></a>
-**f-a37** — Driven 2026-09-28 (OJS and OMP, two runs each, as the Editor
-on a declined row): after the window's "Resend Review Request" the notice
-read "Request to reconsider the review assignment was sent.", the row
-"Request Resent · Response due: …", and the Activity Log's top line
-"Resent the request to review in round 1 to {reviewer} for submission
-{$submissionid}.", while the assignment and decline lines below it read
-the submission's number. Mechanism: the string
-`log.review.reviewerResendRequest` in lib/pkp `locale/en/submission.po`
-names `{$submissionid}`, while `ResendRequestReviewerForm::execute()`
-logs the parameter as `submissionId`, so the lower-case placeholder finds
-no value.
-Issue report: [pkp-e2e#683](https://github.com/pkp/e2e/issues/683) ([docs/issues/U27-A37-resend-request-log-raw-submission-placeholder.md](../issues/U27-A37-resend-request-log-raw-submission-placeholder.md)).
 
 <a id="fn-a38"></a>
 **f-a38** — Driven: *Tasks & discussions* note td13 and its kept check

@@ -50,7 +50,7 @@ const MAP = {
 // RecommendationNotifyEditors::recipients() still gives "editors" (pkp/pkp-lib#9111), and the reviewer form
 // (ReviewerForm::getMailable()) "messageToReviewer".
 const FILLED = {'emails.editorRecommendation.body': ['editors'], 'emails.reviewRequest.body': ['messageToReviewer']};
-// A code the English text itself has wrong, which most translations copied (docs/issues/U27-A37-resend-request-log-raw-submission-placeholder.md):
+// A code the English text itself has wrong, which most translations copied (pkp-e2e#683, corrected by pkp/pkp-lib#14083):
 // the application gives "submissionId".
 const ENGLISH = {'log.review.reviewerResendRequest': {submissionid: 'submissionId'}};
 /** Whether a name is listed for this key alone: whatever fills the name elsewhere, nothing does here. */

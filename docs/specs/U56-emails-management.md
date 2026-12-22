@@ -1204,6 +1204,7 @@ does not reach presses that already have it: the fix needs an upgrade
 step that rewrites the stored text. Until then a manager can correct the
 French body by hand.
 Basis: probe, 2026-10-21. <sup>f-omp3</sup>
+Report: refresh owed — pkp/pkp-lib#14083's third set (pkp-lib#14110; 3.5 pkp-lib#14111, 3.4 pkp-lib#14112; merged 2026-12-22) put `{$contextName}` in `emails.editorialReminder.body` of `locale/fr_CA/emails.po`, the locale half of the report's fix, and corrected the eleven Norwegian texts of `locale/nb_NO/emails.po` the report's diff also covers; no migration (`I10962_UpdateEmailTemplateVariables` unchanged), so an existing press keeps the stored `{$journalName}` (code). The Summary, Impact, Affects, Cause and Proposed fix (the migration, and what is left of the diff) are to say so (2026-12-22)
 
 ### OPS
 

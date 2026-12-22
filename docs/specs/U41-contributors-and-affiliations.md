@@ -86,7 +86,7 @@ encountered. Please correct these errors and try again." <sup>c</sup> <sup>n</su
 | **ROR ID** | No | Organization only. A plain text box ("Enter organization's ROR ID."), separate from the Affiliations field below. Anything typed is accepted without a shape check ⚠ [A4](#a4). |
 | **Homepage URL** | No | Must be a web address. |
 | **ORCID iD** | No | Person only. Present only while the journal has ORCID enabled. The field's states, its "Request verification" flow and iD removal are owned by *[ORCID integration](U04-orcid-integration.md)*. |
-| **Competing Interests** | Yes, when shown | Rich text, multilingual. Present only when the journal requires competing-interest statements (Settings that modify behavior). Guidance: "Please disclose any competing interests this author may have with the research subject." Saving it empty is stopped as a missing required field (the refusal described above this table). On a preprint server the field's label renders as raw code-like text instead of the plain "Competing Interests" ⚠ [OPS2](#ops2). <sup>j</sup> |
+| **Competing Interests** | Yes, when shown | Rich text, multilingual. Present only when the journal requires competing-interest statements (Settings that modify behavior). Guidance: "Please disclose any competing interests this author may have with the research subject." Saving it empty is stopped as a missing required field (the refusal described above this table). <sup>j</sup> |
 | **Bio Statement (e.g., department and rank)** | No | Rich text, multilingual. |
 | **Affiliations** | No | The contributor's institution list, any number of entries. Guidance: 'Enter the full name of the institution below, avoiding any acronyms. Select the name from the dropdown and click "Add" to include the affiliation in your profile (e.g. "Simon Fraser University")'. Typing under "Type the institution name in {language}" queries the public ROR registry as you type, from four characters on, straight from your own browser. Each suggestion shows the institution's name, country, the ROR mark and a link to its registry record. You can also pick your typed text itself, offered first as a bare label, to record a hand-typed institution. "Add" appears only once a suggestion is picked. There is no Add button before that, and text typed but never picked is silently dropped when the form is saved ⚠ [A8](#a8). "Add" puts the institution at the end of the list. The list keeps the order of adding and has no control to change it; the reader's page does not always follow it ⚠ [A26](#a26). While a picked entry sits under "Selected", the search box is disabled: add or remove the entry before typing a new query. A registry-backed entry's identity is fixed. Its row links to the registry record, its name comes from the registry, and its only action is "Remove institution". A typed entry carries one name box, "Type the institution name in {language}", per language ticked under "Metadata" on the journal's "Languages" tab. A screen reader announces those boxes wrongly ⚠ [A10](#a10). It also shows a completeness status: "{count} of {total} languages completed" while incomplete, "All translations available" once every language is filled. The total counts those same languages, whatever languages the submission itself holds: a fresh entry reads "1 of 2 languages completed" on a journal with two, and "All translations available" on a journal with English alone. A typed entry offers both "Edit institution name" and "Remove institution"; the two actions sit behind the row's expander button, named "Click to edit or delete". A save without the submission language's name is refused with "Please provide affiliation name in the submission primary locale." under the field and "Please correct one error." at the form's foot. The foot's error list, which only a screen reader reads, names that refusal "Go to Affiliations: [object Object]" ⚠ [A7](#a7). A refused "Edit" saves nothing. A refused "Add Contributor" has already added the contributor, without the institution, so the corrected save adds the same contributor a second time ⚠ [A24](#a24). A program's edit that leaves the list out keeps every entry (Rule 4a). A typed entry's name saved in a language that is later unticked under "Metadata" (Settings that modify behavior) loses its box. On a submission with no other text in that language, "Save" in that contributor's "Edit" is then refused, even with nothing changed, and no field shows a reason ⚠ [A28](#a28). Removing asks "Are you sure?" with "The affiliation {name} will be deleted." (Yes/No). When a registry search fails, an "ROR API Error" dialog explains why, in one of three messages: "Too many requests have been sent to the ROR API. Please wait a moment before continuing to search.", "The ROR API service is currently unavailable. Please refresh the page or try again later." or "The ROR API service in this installation is deprecated. Please contact your system administrator." Each is dismissed with "OK". The text just searched is then left picked under "Selected" as a typed entry, and the search box stays disabled until that entry's "Remove {text}" is pressed. Registry suggestions do not come back after the dialog. They stay off until the Edit panel is closed and reopened, whatever the dialog's own advice says ⚠ [A11](#a11). Hand-typed entry keeps working throughout. <sup>d</sup> |
 | **Contributor Roles** | Yes | One checkbox per role the journal defines (Rule 11). At least one must be ticked; a save with none is stopped as a missing required field (the refusal described above this table). When the journal has exactly one role, the field disappears. Every contributor save from the form then fails, leaving role-less contributors behind ⚠ [A14](#a14). <sup>c</sup> |
@@ -1107,8 +1107,7 @@ Left out of the scenarios above, by reason:
     `docs/issues/U41-A12-delete-role-button-label-sentence.md`): scenario
     5's "Delete Role", its button named "I understand the consequences,
     delete this role" [report 2026-10-03]
-  - the guard for OPS2 (issue report
-    `docs/issues/U41-OPS2-competing-interests-label-raw-markup.md`):
+  - the guard of the retired OPS2:
     scenario 8 on a preprint server, the contributor form's field
     labelled "Competing Interests" [report 2026-10-03]
   - an article, book or preprint page with four contributors listing a
@@ -1204,8 +1203,6 @@ Left out of the scenarios above, by reason:
   - A36 (on MySQL and MariaDB, "Save" in "Add Contributor" during a Native XML
     import longer than about 50 seconds failing and leaving the
     contributor without a role; Rule 4)
-  - OPS2 (the Competing Interests label rendering raw on a preprint
-    server; Fields)
 - **No seed**:
   - a journal or press upgraded from 3.5 offering its roles' French
     names ("Auteur-e", "Traducteur-trice", on a press also "Auteur du
@@ -1268,7 +1265,6 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A9](#a9) | On an article, book or preprint page, screen readers announce the ROR logo beside an affiliation or funder as an unnamed link | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A10](#a10) | The typed affiliation's per-language name boxes are announced wrongly by a screen reader | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A12](#a12) | The button that deletes a contributor role is labelled with a warning question, not the action | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
-| [OPS2](#ops2) | On a preprint server, the contributor form labels "Competing Interests" with raw link markup | 🐞 | low | issues (claude), 2026-11-23 — re-verified |
 | [A25](#a25) | A contributor's later CRediT rows have unnamed drop-downs, and a click on their labels edits the first row | 🐞 | low | issues (claude), 2026-10-13 — re-verified |
 | [A26](#a26) | On an article, book or preprint page with several contributors, a contributor's affiliations print in reverse order | 🐞 | low | issues (claude), 2026-11-23 — re-verified |
 | [A27](#a27) | A contributor's affiliations on an article, book or preprint page read "First Univ , Second Univ" | 🐞 | low | issues (claude), 2026-10-13 — re-verified |
@@ -1817,24 +1813,6 @@ which authors prepare their own preprint for posting. The same difference
 holds for the neighboring Funding list.
 Basis: probe. <sup>f-ops1</sup>
 
-<a id="ops2"></a>
-**OPS2 — On a preprint server, the contributor form labels "Competing Interests" with raw link markup** · 🐞 · low.
-On a preprint server that requires competing-interest statements, the
-contributor form's "Competing Interests" field is labelled with raw
-code-like text instead of the plain "Competing Interests" a journal or
-press shows. The label reads
-`Competing interests <a target="_new" class="action" href="{$competingInterestGuidelinesUrl}">CI Policy</a>`,
-with an unfilled placeholder and visible link markup. It is an old
-label that OPS's own language files still carry for this field.
-
-The field's guidance and its required mark work; only its name is
-wrong, on screen and in the list of errors a screen reader user moves
-through after saving without a statement, which names the field by the
-same raw text. A French interface shows the same markup in French.
-Readers never see it: the public preprint page shows no
-competing-interests statement.
-Basis: probe + code reading, 2026-11-23. <sup>f-ops2</sup>
-
 ### Retired
 
 <a id="a15"></a>
@@ -1860,6 +1838,9 @@ Basis: probe + code reading, 2026-11-23. <sup>f-ops2</sup>
 
 <a id="a35"></a>
 **A35 — Since pkp-lib's Laravel 12.77 update, saving a contributor with a contributor role fails, so no author can start a submission on `main`** · ✅ · retired. Fixed upstream (pkp/pkp-lib "Fix guard after update to Laravel 12.77").
+
+<a id="ops2"></a>
+**OPS2 — On a preprint server, the contributor form labels "Competing Interests" with raw link markup** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14083).
 
 ---
 
@@ -2533,8 +2514,8 @@ apps (no app touches the field). Author-side enforcement:
 (`author.competingInterests.required` — API-side; from the form the
 client-side required check refuses first, see fn c). Form field:
 required multilingual `FieldRichTextarea` (`author.competingInterests`
-+ `.description`; on OPS the label key is overridden app-side — OPS2,
-f-ops2). Live-probed 2026-08-28 (OJS + OMP scratch contexts):
++ `.description`; OPS's own copy of the label key is gone since
+pkp/pkp-lib#14083, ops#1626). Live-probed 2026-08-28 (OJS + OMP scratch contexts):
 setting placement, field position and required marker as described; a
 saved statement survived the setting's untick/re-tick round trip, the
 field simply vanishing while the setting was off.
@@ -3802,24 +3783,6 @@ page, *[Funding](U43-funding.md)* OPS1). Live-confirmed for
 Contributors 2026-08-28: the OPS submitting author's workflow list
 carries the full controls on their unposted preprint, while the OJS
 and OMP author lists are read-only.
-
-<a id="fn-f-ops2"></a>
-**f-ops2 — OPS2 evidence.** Observed 2026-08-28 (OPS test authoring):
-the field's label renders as the literal text
-`Competing interests <a target="_new" class="action" href="{$competingInterestGuidelinesUrl}">CI Policy</a>`.
-Mechanism: OPS's app-level `locale/en/author.po` overrides
-lib/pkp's `author.competingInterests` key with a legacy pre-Vue string
-carrying markup and a template placeholder, and the Vue form renders
-field labels as plain text. OJS and OMP take lib/pkp's plain "Competing
-Interests" (live-probed 2026-08-28, fn j).
-Drift sweep, live-probed 2026-11-20 (OJS, OMP and OPS on `main`, two
-runs each, scratch contexts; kept script
-`shared/playwright/checks/U41/SW20/sw20.js`, part `ci`): on OPS the
-empty save's error list, read in the accessibility tree, held the button
-`Go to Competing interests <a target="_new" class="action" href="{$competingInterestGuidelinesUrl}">CI Policy</a>: This field is required.`
-beside "Jump to next error"; on OJS and OMP it read "Go to Competing
-Interests: This field is required.".
-Issue report: [pkp-e2e#765](https://github.com/pkp/e2e/issues/765) ([docs/issues/U41-OPS2-competing-interests-label-raw-markup.md](../issues/U41-OPS2-competing-interests-label-raw-markup.md)).
 
 ## Reference — entry points & surfaces
 

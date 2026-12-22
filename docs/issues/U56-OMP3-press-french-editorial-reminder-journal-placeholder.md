@@ -9,7 +9,7 @@
   - 3.4: OMP (code)
   - 3.3: none (code; no "Editorial Reminder" email)
 - **Introduced** not traced to a PR: [bba8358991](https://github.com/pkp/pkp-lib/commit/bba8358991f6a5653438ad4aa392cdf53ffbd48a) · 2024-02-02 · Alec Smecher (asmecher), which brought the French (Canada) translation of `stable-3_4_0` (Weblate, [ddddfbf72a](https://github.com/pkp/pkp-lib/commit/ddddfbf72acf4ae8fbfff4fe43e6a70fceecc7e9), Pierre Lasou (pilasou), 2024-01-25) to the branches that became `main` and `stable-3_5_0`
-- **Upstream** none found (2026-10-21)
+- **Upstream** pkp/pkp-lib#14083 (closed; merged 2026-12-22 on main, 3.5 and 3.4), which corrects the text in the language file but not the copies existing presses have stored
 - **Tracked in** spec U56 [OMP3](https://github.com/pkp/e2e/blob/main/docs/specs/U56-emails-management.md#omp3)
 - **Checked** 2026-10-21, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5

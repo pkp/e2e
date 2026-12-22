@@ -1393,12 +1393,10 @@ are on public pages, and the rest are on screens behind the sign-in, in
 the installer or on the command line. French (Canada) and Dutch have 12
 each, French 10 and German 5; Uzbek (Latin), Lithuanian and Vietnamese
 have the most.
-The same fault, recorded for particular texts: [Journal identity & about
-pages](U07-journal-identity-and-about-pages.md#a14); [Subscriptions &
-open access control](U51-subscriptions.md#a31); [Emails
+The same fault, recorded for one text: [Emails
 management](U56-emails-management.md#omp3).
 Basis: issue report walk, 2026-12-22. <sup>[f-a18](#fn-a18)</sup>
-Report: refresh owed — pkp/pkp-lib#14083 (pkp-lib#14087, ojs#6304, omp#2686, ops#1615; 3.5 pkp-lib#14086, ojs#6303, omp#2685, ops#1614; 3.4 and 3.3 too; merged 2026-12-22) and its follow-up set (pkp-lib#14106, ojs#6316, omp#2693, ops#1622; 3.5 pkp-lib#14107, ojs#6317, omp#2694, ops#1623; 3.4 and 3.3 too; merged the same day) corrected the codes inside link addresses in the translation files, seven of this report's texts by its own count with the first set and more with the follow-up, not yet counted: the figures (`list.js`), the "open pull requests" of Reach and of the fix's notes, the Evidence tips, and the diffs, which no longer apply to `main` in some files (`correct.js` rebuilds them); the one of the five dead links the first set left that is still there on `main` (code): `{$editoriSerieUrl}` (ro `manager.series.seriesEditorInstructions`, OMP), in a text no code uses (2026-12-22)
+Report: refresh owed — the three sets of pkp/pkp-lib#14083 merged 2026-12-22 on `main`, 3.5, 3.4 and 3.3: HTML typos (pkp-lib#14087, ojs#6304, omp#2686, ops#1615; 3.5 pkp-lib#14086, ojs#6303, omp#2685, ops#1614), broken links (pkp-lib#14106, ojs#6316, omp#2693, ops#1622; 3.5 pkp-lib#14107, ojs#6317, omp#2694, ops#1623) and placeholders printed as code (pkp-lib#14110, ojs#6320, omp#2697, ops#1626; 3.5 pkp-lib#14111, ojs#6321, omp#2698, ops#1627). The report's list (`list.js`) goes from 529 texts before the third set to 6 on `main`, and the same 6 on 3.5: crossref ar, ms and vi, tinymce id (two) and ms, plugins with their own repositories; 3.4 and 3.3 keep those of orcidProfile, tinymce, crossref and usageStats. Left besides: the email texts stored on existing sites, and the check that would catch the next one (pkp/pkp-lib#8081). To rewrite: title, Summary, Impact, Affects, Steps (their texts are right now), the figures, Reach, the Proposed fix (the plugins' texts, the migration, the unit test), the diffs, the Evidence tips (2026-12-22)
 
 <a id="a19"></a>
 **A19 — A one-language journal logs an error for every request of a visitor who chose another language elsewhere** · 🐞 · low.

@@ -3567,7 +3567,7 @@ the submission's number. Mechanism: the string
 names `{$submissionid}`, while `ResendRequestReviewerForm::execute()`
 logs the parameter as `submissionId`, so the lower-case placeholder finds
 no value.
-Issue report: [pkp-e2e#683](https://github.com/pkp/e2e/issues/683) ([docs/issues/U27-A37-resend-request-log-raw-submission-placeholder.md](../../../../docs/issues/U27-A37-resend-request-log-raw-submission-placeholder.md)).
+Issue report: pkp-e2e#683, closed at the merge of pkp/pkp-lib#14083's third set into `main` (the report and its walk deleted; git keeps them); `ore`'s pkp-lib still has the fault.
 
 <a id="fn-a38"></a>
 **f-a38** — Driven: *Tasks & discussions* note td13 and its kept check

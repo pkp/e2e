@@ -623,8 +623,8 @@ All effects fire at the moment of submission (Rule 14) unless noted.
   ⚠ [A17](#a17). The email keeps its journal wording even on a preprint
   server ⚠ [OPS6](#ops6). <sup>q</sup>
 - **Activity log.** A "submission submitted" entry always. A "copyright
-  agreed" entry when the copyright box was ticked (Rule 14); that entry's
-  text currently opens with a raw "{$filename}" placeholder ⚠ [A5](#a5).
+  agreed" entry when the copyright box was ticked (Rule 14): "{name}
+  ({username}) agreed to the copyright terms for submission."
   <sup>q</sup>
 - **The comments box becomes a discussion.** Text entered in the For the
   Editors step's comments box opens as a discussion on the submission,
@@ -1203,8 +1203,8 @@ App-specific:
     - **Submitting**: tick it, press "Submit" and confirm the dialog:
       "Submission complete" appears. Press "Review this submission": the
       submission's activity log holds the "submission submitted" entry and
-      a "copyright agreed" entry, whose text opens with a raw "{$filename}"
-      placeholder [A5](#a5).
+      a "copyright agreed" entry, "{name} ({username}) agreed to the
+      copyright terms for submission.", with the author's name.
     - **Control**: on a journal without a copyright notice, "Review" has no
       "Confirmation" section and "Submit" enables once the check passes
       (scenario 2). <sup>s</sup>
@@ -1274,6 +1274,7 @@ Left out of the scenarios above, by reason:
   - scenario 11's automatic assignment on a journal, press or server other than the install's first, its configured editor assigned and emailed and no needs-an-editor alert (A8; the guard its issue report names) [report 2026-10-01]
   - the wizard's heading outline in order on a press's "Details" and a preprint server's "Upload Files", each list's heading one level below its section's {OMP} {OPS} (A31; the guard its issue report names) [report 2026-12-09]
   - an author's plain language summary over the section's word limit saved on "Details" and reported on "Review", with "Submit" disabled until it is shortened (A16; the guard its issue report names) [report 2026-10-01]
+  - the "copyright agreed" entry of scenario 16 opening with the author's name (Side effects, "Activity log"; the guard of the retired A5), once the apps' lib/pkp carries pkp/pkp-lib#14110 [report 2026-12-22]
 - **Rarely met**:
   - a save on which the server itself fails: "Reconnecting" in the footer, the change resent and saved (Rule 9a)
   - a lost connection ("Reconnecting", the disabled "Save for Later" and "Submit", the retry, the "Unsaved Changes" dialog; Rule 9a): a dropped connection is an accident, not a state an author meets in an ordinary week of submitting
@@ -1359,7 +1360,6 @@ are the source; badges, Impact and Basis:
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
 | [A4](#a4) | Submission wizard footer says "Last saved 3 seconds ago" on every page load, when nothing was saved | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
-| [A5](#a5) | The activity log's copyright-agreement entry opens with a raw "{$filename}" placeholder instead of the author's name | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A6](#a6) | Submitting a draft again from a second tab shows a problems banner with nothing to fix | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A7](#a7) | The completion screen claims a confirmation email was sent when none was: acknowledgements off, or an editorial-role submitter | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A8](#a8) | On every journal, press or server but the install's first, a section's or category's configured editors are never assigned | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
@@ -1454,18 +1454,6 @@ page opened at the earliest, or at once if they then move to another
 step. Until then the footer gives a save time while the author's typing
 is not yet saved.
 Basis: probe, 2026-10-01. <sup>[i](#fn-i)</sup>
-
-<a id="a5"></a>
-**A5 — The activity log's copyright-agreement entry opens with a raw "{$filename}" placeholder instead of the author's name** · 🐞 · low.
-When an author completes a submission with the copyright box ticked, the
-activity log's agreement entry opens with a raw placeholder: "{$filename}
-(ccorino) agreed to the copyright terms for submission.", with the
-author's username in the brackets where their name should come first.
-It shows on every journal, press or preprint server that sets a
-copyright notice, since only then does the last step of the submission
-form ask authors to agree. The sentence is built each time the log is
-shown, so a corrected text also repairs the entries already stored.
-Basis: probe, 2026-10-01. <sup>[m](#fn-m)</sup>
 
 <a id="a6"></a>
 **A6 — Submitting a draft again from a second tab shows a problems banner with nothing to fix** · 🐞 · low.
@@ -2158,6 +2146,9 @@ Basis: probe, 2026-12-01. <sup>[fn-ops12](#fn-ops12)</sup>
 <a id="omp3"></a>
 **OMP3 — "Submit As" lists its roles in a changing order** · ✅ · retired. Not reproduced.
 
+<a id="a5"></a>
+**A5 — The activity log's copyright-agreement entry opens with a raw "{$filename}" placeholder instead of the author's name** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14083).
+
 ---
 
 <a id="footnotes"></a>
@@ -2803,12 +2794,12 @@ while the screen showed only the generic problems banner with zero item
 complaints, no toast and no dialog (A6; the `submissionProgress` error key
 has no panel mapping in the Review step's error display). Activity log the
 same day (manager's Activity Log & Notes, History tab): "Article
-submitted" beside the copyright entry rendered verbatim "{$filename}
-({username}) agreed to the copyright terms for submission." — the
-`{$filename}` token literal (A5). The copyright box must be re-ticked on
+submitted" beside the copyright entry, which since pkp/pkp-lib#14083
+reads "{name} ({username}) agreed to the copyright terms for
+submission." (walked 2026-12-22 on the three apps, lib/pkp at
+c8bd70e4b0). The copyright box must be re-ticked on
 every fresh visit to Review (test-authoring note).
 A6 issue report: [pkp-e2e#326](https://github.com/pkp/e2e/issues/326) ([docs/issues/U21-A6-double-submit-empty-problems-banner.md](../issues/U21-A6-double-submit-empty-problems-banner.md)).
-A5 issue report: [pkp-e2e#325](https://github.com/pkp/e2e/issues/325) ([docs/issues/U21-A5-copyright-agreed-log-raw-placeholder.md](../issues/U21-A5-copyright-agreed-log-raw-placeholder.md)).
 
 <a id="fn-n"></a>
 **n** — Complete/terminal screens. `complete.tpl` (OJS/OMP, AFFW-129):

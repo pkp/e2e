@@ -9,7 +9,7 @@
   - 3.4: OPS (code)
   - 3.3: none (code)
 - **Introduced** `pkp/ops#210` for `pkp/pkp-lib#7264` · [bddc79eec5](https://github.com/pkp/ops/commit/bddc79eec58ae4f1f295e9e1cf771adba023e142) · 2021-12-16 · Vitaliy Bezsheiko (Vitaliy-1)
-- **Upstream** pkp/pkp-lib#8348 (closed with a fix), the same fault in other automatic emails, not these two
+- **Upstream** pkp/pkp-lib#8348 (closed with a fix), the same fault in other automatic emails, not these two; pkp/pkp-lib#14083 (closed; merged 2026-12-22 on main, 3.5 and 3.4), which corrects these two texts in the language files but not the copies existing servers have stored
 - **Tracked in** spec U49 [OPS4](https://github.com/pkp/e2e/blob/main/docs/specs/U49-publish-schedule-and-versions.md#ops4)
 - **Checked** 2026-10-02, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5

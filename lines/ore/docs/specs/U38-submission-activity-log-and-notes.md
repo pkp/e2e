@@ -1449,7 +1449,7 @@ Editor): a format created and then deleted from its row ("Delete",
 "OK") wrote "…"{$formatName}" was created." and "…"{$formatName}" was
 removed." under the editor's name, while its approval and availability
 lines named "K2 Format".
-Issue report: [pkp-e2e#895](https://github.com/pkp/e2e/issues/895) ([docs/issues/U38-OMP1-format-created-removed-lines-placeholder.md](../../../../docs/issues/U38-OMP1-format-created-removed-lines-placeholder.md)).
+Issue report: pkp-e2e#895, closed at the merge of pkp/pkp-lib#14083's third set into `main` (the report and its walk deleted; git keeps them); a press's text, not part of `ore`.
 
 ## Reference — entry points & surfaces
 
