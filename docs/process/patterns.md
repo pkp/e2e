@@ -523,6 +523,15 @@ decisions, files, reviewers, publish, galleys — stays app-side in the
 feature's own page object (`ReviewStagePages.js`, `PublishSchedulePages.js`,
 …), because those surfaces differ per app.
 
+A page object opens the panel by address through `workflowAddress()`
+(`shared/playwright/support/workflow-address.js`), never by a deep link of
+its own: the helper's address leaves the list behind the panel searched for
+that one submission, where the bare link loads a page of thirty other tests'
+rows on opening and after every action. A test about the address itself (an
+emailed link, a refused reader) types the bare one
+(`WorkflowPage.editorialUrl()`). A test that reads the list after closing the
+panel opens the dashboard first, or searches it.
+
 **Not built yet**: an `IssuePage.js`. Build it at the shape a suite needs; no
 code exists.
 

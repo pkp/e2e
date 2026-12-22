@@ -1019,6 +1019,16 @@ dispatches on pkp/e2e.
   revalidation); the VM's run without it, so a test that rewrites a PHP
   file under a running server (a plugin's new version) reads the change
   in a bounded retry, or it passes here and reads the old code on CI.
+- **The worker servers' router** (`shared/playwright/router.php`, its
+  header has the reasons and the figures) runs in front of the app in
+  every request. It sends the assets a release ships (`js/`, `styles/`,
+  TinyMCE and the like) with a lifetime, so a test's second page load
+  reuses the scripts as a real browser does; everything a test can write
+  (`public/`, the other plugins' folders) still comes uncached from
+  `php -S`. On PostgreSQL it has each query sent in one round trip
+  instead of three. The probe servers and dataset fleets run without it.
+  A test that would replace a shipped asset under a running server must
+  open a new browser context to see the change.
 - **Worker count**: `PLAYWRIGHT_WORKERS`, or auto-detect when unset. The
   auto-detect uses the performance-core count where the OS exposes it (Apple
   Silicon sysctl, Intel hybrid sysfs), otherwise every CPU core, with a
@@ -1061,7 +1071,9 @@ dispatches on pkp/e2e.
   scenarios.md "POST scenarios/job").
   A test that asserts "still nothing, until the jobs run" cannot share the
   queue with other tests' drains: it carries `@solo` in its title and runs
-  alone in the solo project, last.
+  alone in the solo project, last. Alone means alone on its install: on CI
+  the solo pass runs on four copies of it at once (`bin/solo-pass.js`,
+  "CI").
   In one invocation a single red in `shared` or `<app>` would skip every
   serial and solo test, so `npm run test:<app>` runs the chain as three
   passes, with a fleet reset before the serial one ("Running"). So
@@ -1409,7 +1421,15 @@ other slots run beside it).
   `--pass-with-no-tests` (the passes `npm run test:<app>` runs locally,
   "Running"). Between the first and the second, `reset.js` and the setup
   project (unsharded) give the serial and solo passes a fresh install, as
-  locally. The shard count is set in `run-app.yml` alone,
+  locally. The solo pass runs through `bin/solo-pass.js`: right after that
+  reset it copies the install four times (app folder, database, files dir,
+  each with a Mailpit and a port range of its own, 28100 and up for OJS),
+  and each copy later runs its share of the `@solo` tests one at a time.
+  Its log prints the copies one after another, and their server logs are
+  `server-28<n>00.log`. MySQL, MariaDB and the version folders run the
+  single pass. The same script works on a workstation
+  (`node bin/solo-pass.js ojs`, on a freshly reset fleet with no server up).
+  The shard count is set in `run-app.yml` alone,
   and the app hooks follow it since they call that workflow at `main`.
 - Each pass is split by time, not by count: the reporter
   `shared/playwright/timed-shards.js` packs the pass's tests longest-first
