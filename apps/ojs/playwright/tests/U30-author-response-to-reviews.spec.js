@@ -7,7 +7,7 @@
  * absence scenario, in those trees).
  * Spec: docs/specs/U30-author-response-to-reviews.md
  *
- * Deliberately NOT covered (Findings register): A6, A7, A8, A14, A15, A16, A17, A19, A20, OMP1.
+ * Deliberately NOT covered (Findings register): A6, A7, A8, A14, A17, A19, A20, OMP1.
  *
  * Seeding: scenario endpoints only. publicknowledge and the 18 seeded users
  * are read-only; scenarios 1–4, 6, 8 and 10 use scratch submissions on the
