@@ -96,6 +96,25 @@ to make the copies. The longest job is held by one test, U01 S10, whose two
 minutes are the time-out it tests. The `@solo` tests themselves take a
 little longer each, since they now share the machine's cores.
 
+## An even split
+
+An app's jobs balanced each pass by recorded time, and still ended up to
+two minutes apart. Two causes, both fixed after the runs above:
+
+- The recorded times mixed fast and slow machines. The CPUs differ by up to
+  1.5 times, and all the tests of one job share its machine, so a refresh
+  from raw times would have weighed OJS's three app passes at 40, 49 and 45
+  test-minutes that are 40, 41 and 39 on one CPU. `npm run shard-timings`
+  now fits a factor per CPU and divides by it.
+- Each pass was balanced alone, while the longest `@solo` test holds its
+  job's solo pass. The job that has it now gets less of the app pass.
+
+Judged by times the split was not made from (`main`'s 16 runs, per CPU),
+the longest and the shortest job of an app are 8 s apart on OJS (47 before),
+8 s on OMP (40) and 18 s on OPS (97). The run
+[51107205361](https://github.com/jardakotesovec/e2e-1/actions/runs/51107205361)
+was green on all nine jobs, without a flake on any.
+
 ## Tried, not worth it
 
 - PostgreSQL with `fsync`, `synchronous_commit`, `full_page_writes` and its
@@ -110,8 +129,9 @@ little longer each, since they now share the machine's cores.
   (`ContextFactory`, `installSettings`): nothing safe to trim.
 
 Left alone on purpose: the 500 ms sleeps that wait out an app timer
-(`IdentifiersPages`, `LanguagesPages`), and U01 S10's two minutes, which are
-the behavior it tests.
+(`IdentifiersPages`, `LanguagesPages`). U01 S10 leaves pages open past the
+one-minute Confirm Access window, the shortest the app allows; its two
+minutes on OJS and OPS became OMP's 65 seconds after these runs.
 
 ## What is left
 

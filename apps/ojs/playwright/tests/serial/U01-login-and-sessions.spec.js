@@ -25,7 +25,7 @@
  * scratch journal is made through the worker's server (`ojsApi`), and
  * `admin` signs in through the variant's own Login page in a browser
  * context of its own (cookies ignore the port). The one-minute window is
- * wall time: the test waits the scenario's two minutes from the last
+ * wall time: the test waits 65 seconds from the last
  * Administration request, its one wait.
  */
 const {test, expect} = require('../../support/fixtures.js');
@@ -49,8 +49,11 @@ const SEEDED_JOURNAL_NAME = 'Journal of Public Knowledge';
 const ADMIN = {username: 'admin', fullName: 'admin admin'};
 const LABELS = {hosted: 'Hosted Journals', table: 'Journals', create: 'Create Journal'};
 const CLEAR_TEMPLATES_QUESTION = 'Are you sure you want to clear the cache of compiled templates?';
-/** "Leave all three tabs untouched for two minutes, twice the window." */
-const LEFT_OPEN_MS = 120_000;
+/**
+ * "Leave all three tabs untouched for longer than the window": one minute,
+ * the shortest `password_timeout` there is, plus a margin.
+ */
+const LEFT_OPEN_MS = 65_000;
 
 const SITE = '/index.php/index/en';
 
@@ -66,7 +69,7 @@ function pathOf(page) {
 
 test.describe('login & sessions (alone)', () => {
     test('S10: Confirm Access before Administration, and a page left open past the window @solo', async ({browser, variants, ojsApi, asUser}, testInfo) => {
-        // Two minutes of the scenario's own wait plus the drive around it.
+        // The scenario's own wait plus the drive around it.
         test.setTimeout(330_000);
         const tag = makeTag('s10', testInfo);
         const journalName = `Scratch context ${tag}`;
@@ -155,7 +158,7 @@ test.describe('login & sessions (alone)', () => {
             const lastAdministrationRequest = Date.now();
 
             // Pages left open past the window: all three tabs untouched for
-            // two minutes, twice the window (the scenario's one wait).
+            // longer than the window (the scenario's one wait).
             await waitPastWindow(adminTab, lastAdministrationRequest, LEFT_OPEN_MS);
 
             // On the Security tab, 12 and "Save": refused with the sentence,

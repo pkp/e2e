@@ -1904,8 +1904,7 @@ app's `@solo` serial file, apart from every other test that signs in as
 `admin`: the wrong password's error and "Your last action was not
 completed…" are one-time notices stored for `admin`, which the next
 back-office page any `admin` session loads shows and deletes. The suites
-wait between 65 seconds and two minutes past the last Administration
-request. Scenarios 11 and 12: a `POST scenarios/context` scratch journal
+wait 65 seconds past the last Administration request. Scenarios 11 and 12: a `POST scenarios/context` scratch journal
 with `users: [{username, roles: ['manager']}, {username, roles:
 ['author']}]`, each browser a browser context signed in through the
 scratch journal's Login page with the box as the scenario says (never a

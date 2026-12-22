@@ -1003,7 +1003,7 @@
   "ojs-serial › lines/ore/apps/ojs/playwright/tests/serial/U61-system-administration.spec.js › system administration › S2: System Information": 4.3,
   "ojs-serial › lines/ore/apps/ojs/playwright/tests/serial/U62-plugins-management.spec.js › plugins management › S2: switching a journal's plugin on and off": 9.7,
   "ojs-serial › lines/ore/apps/ojs/playwright/tests/serial/U63-import-export.spec.js › Import & export (serial) › S10: DOAJ with \"DOI Versioning\"": 24.1,
-  "ojs-solo › apps/ojs/playwright/tests/serial/U01-login-and-sessions.spec.js › login & sessions (alone) › S10: Confirm Access before Administration, and a page left open past the window @solo": 132.4,
+  "ojs-solo › apps/ojs/playwright/tests/serial/U01-login-and-sessions.spec.js › login & sessions (alone) › S10: Confirm Access before Administration, and a page left open past the window @solo": 77.4,
   "ojs-solo › apps/ojs/playwright/tests/serial/U03-user-profile.spec.js › user profile (serial) › S13: a leaked password refused on the Password tab @solo": 9.6,
   "ojs-solo › apps/ojs/playwright/tests/serial/U04-orcid-integration.spec.js › ORCID integration (queued email) › S4: \"Request verification\" emails the contributor an authorization link @solo": 12,
   "ojs-solo › apps/ojs/playwright/tests/serial/U08-navigation-menus-and-site-chrome.spec.js › navigation menus & site chrome (the site) › S8: the site's own Navigation tab @solo": 15.1,

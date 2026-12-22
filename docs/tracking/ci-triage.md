@@ -1233,8 +1233,12 @@ trips.
   same line and message on PostgreSQL (PHP 8.3), ops 3/3 of
   [51053708855](https://github.com/pkp-e2e-bot/e2e/actions/runs/51053708855)
   (the PR review of pkp/pkp-lib#14083, translation files only; green on
-  the retry, no server death). **The watch condition is met: diagnosis
-  owed** to the next housekeeping session.
+  the retry, no server death). Third sighting the same day, on OJS
+  (`apps/ojs/playwright/tests/serial/U12-announcements.spec.js:414`, the
+  same message, ojs 3/3 of push run
+  [51103107894](https://github.com/pkp/e2e/actions/runs/51103107894),
+  green on the retry). **The watch condition is met: diagnosis owed** to
+  the next housekeeping session.
 
 - **OPS U07 S8's "Author" row not shown on the Roles tab in 30 s** (OPS,
   PHP 8.3 MySQL, configurations run
