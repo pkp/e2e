@@ -29,9 +29,15 @@ pkp/ojs#6305, pkp/omp#2687, pkp/ops#1616. Branches `i14066-3_3_0` and
 `i14066-3_4_0` on the bot's forks. CI, 2026-12-22: 3.4 green; 3.3 on
 Cypress 9.7, 31 of 33 test jobs green, the two reds timeouts without an
 editor (OJS `CcorinoSubmission`, the branch's known flake; OMP
-`MdawsonSubmission`, `waitJQuery` after the proof files' save). All three
-apps' `lib/pkp` is at pkp-lib#14091's head since 2026-12-22 (runs: ojs
-51105073689, omp 51105083754, ops 51106213701). The security check ran on
+`MdawsonSubmission`, `waitJQuery` after the proof files' save). Rebased 2026-12-22
+16:45 UTC on the branches' tips, with a shorter `normalizePlugins()`
+(ui-library) and a dated change note in the Word filter's header (tinymce);
+runs, 3.3: ojs 51112289387, omp 51112288788, ops 51112284085; 3.4: ojs
+51112307624, omp 51112307061, ops 51112309552. The apps' pull requests
+conflict each time their base's `lib/pkp` pointer moves (the automatic
+"Submodule update"): rebase them, and pkp-lib's first. The Word filter
+stays our own copy of TinyMCE 5.10.9's (the maintainer, 2026-12-22;
+`@openregion/tinymce-word-paste-plugin` is a port of the same code). The security check ran on
 2026-12-22; the merge waits for the maintainer's word. `stable-3_5_0`
 (TinyMCE 7.9.3) is to be updated to the latest as well, after 3.3 and 3.4
 (the maintainer, in the thread, 2026-12-22). Notes:
