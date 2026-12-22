@@ -43,12 +43,14 @@ conflict each time their base's `lib/pkp` pointer moves (the automatic
 stays our own copy of TinyMCE 5.10.9's (the maintainer, 2026-12-22;
 `@openregion/tinymce-word-paste-plugin` is a port of the same code). The security check ran on
 2026-12-22; the merge waits for the maintainer's word. **PR review round 1**
-(asked in the thread, 2026-12-22, these heads) has four items open:
+(asked in the thread, 2026-12-22, these heads) has three items open and a fourth fixed:
 browsers keep the old editor files after the update (3.3 and 3.4), the
 space after an italic word lost from the title (3.4), "No tags are
 available." not grayed out, and on 3.3 `cy.waitJQuery()` giving up after
 5 seconds on a save Cypress 9.7 holds back (the cause of OMP's
-`MdawsonSubmission` reds; the old editor does it too); steps, causes and tried fixes in
+`MdawsonSubmission` reds; the old editor does it too; fixed, pkp-lib#14091 `4f8bd67b34`,
+omp#2688 `8f3f3917f7`, run 51136609044, the one result still to read;
+the first rounds' other five runs are green); steps, causes and tried fixes in
 [the review](../reports/pr-review/2026-12-22-pkp-lib-14066-tinymce.md),
 whose last section names what the 3.5 update has to repeat. `stable-3_5_0`
 (TinyMCE 7.9.3) is to be updated to the latest as well, after 3.3 and 3.4
