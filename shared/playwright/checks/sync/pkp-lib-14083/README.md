@@ -55,7 +55,11 @@ Round 6, 2026-12-22 (the third set, "placeholders printed as code"):
   email text against what its mailables declare, 3.4 on). All three give
   hints: texts a page's script fills later show up too, and each row left
   was read in the code.
-- `names.py` writes the fix of what they found; `round6/<app>-<line>.diff`
-  is its result on the PR heads. With it in, the app printed no code in
-  any of those texts (`Locale::get()` with the values the code passes, in
-  en, de, da and fi; main, 3.5 and 3.4).
+- `names.py` writes the fix of what they found (its diffs, once in
+  `round6/`, went when the PRs took it in).
+
+Round 7, 2026-12-22: the PRs' version of that fix. `mailcheck.js` now
+follows the names the app's DAO renames in a default text at install
+(`variablesToRename()`): in round 6 it printed 3.4's `contextAcronym`
+rows among a hundred that the rename explains, and they were taken for
+the same; no rename covered them, which the developer found and fixed.
