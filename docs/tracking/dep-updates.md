@@ -35,19 +35,20 @@ editor (OJS `CcorinoSubmission`, the branch's known flake; OMP
 runs, 3.3: ojs 51112289387, omp 51112288788, ops 51112284085; 3.4: ojs
 51112307624, omp 51112307061, ops 51112309552. At 17:28 UTC ops
 3.3 was green (12 of 12), the other five still running with no red so far.
-**For the review session:** read the five runs to their end; if OMP 3.3
-fails in `MdawsonSubmission` again, find the cause before calling
-pkp/omp#2688 ready (it has not been seen on the base, so it is not a known
-flake; `CcorinoSubmission` on OJS is one). The apps' pull requests
+**For the review session:** OMP 3.3's `MdawsonSubmission` red is
+explained (the review's item 4); `CcorinoSubmission` on OJS is the
+branch's known flake. The apps' pull requests
 conflict each time their base's `lib/pkp` pointer moves (the automatic
 "Submodule update"): rebase them, and pkp-lib's first. The Word filter
 stays our own copy of TinyMCE 5.10.9's (the maintainer, 2026-12-22;
 `@openregion/tinymce-word-paste-plugin` is a port of the same code). The security check ran on
 2026-12-22; the merge waits for the maintainer's word. **PR review round 1**
-(asked in the thread, 2026-12-22, these heads) has three items open:
+(asked in the thread, 2026-12-22, these heads) has four items open:
 browsers keep the old editor files after the update (3.3 and 3.4), the
 space after an italic word lost from the title (3.4), "No tags are
-available." not grayed out; steps, causes and tried fixes in
+available." not grayed out, and on 3.3 `cy.waitJQuery()` giving up after
+5 seconds on a save Cypress 9.7 holds back (the cause of OMP's
+`MdawsonSubmission` reds; the old editor does it too); steps, causes and tried fixes in
 [the review](../reports/pr-review/2026-12-22-pkp-lib-14066-tinymce.md),
 whose last section names what the 3.5 update has to repeat. `stable-3_5_0`
 (TinyMCE 7.9.3) is to be updated to the latest as well, after 3.3 and 3.4
