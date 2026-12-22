@@ -52,10 +52,9 @@ Cypress 9.7, 31 of 33 test jobs green, the two reds timeouts without an
 editor (OJS `CcorinoSubmission`, the branch's known flake; OMP
 `MdawsonSubmission`, `waitJQuery` after the proof files' save). OJS's and
 OMP's `lib/pkp` pointer is one commit behind pkp-lib#14091's head (OPS's
-galley wait only). Owed before the merge: the security check of the removed
-pkp-lib#13933 normalisation (the maintainer: Mythos, once its usage is
-back). Notes: `shared/playwright/checks/sync/tinymce8-real/port-3_3/` and
-`port-3_4/`. On the merge: the apps' pointers move to the merged commits;
+galley wait only). The security check ran on
+2026-12-22; the merge waits for the maintainer's word. Notes:
+`shared/playwright/checks/sync/tinymce8-real/port-3_3/` and `port-3_4/`. On the merge: the apps' pointers move to the merged commits;
 delete this row and the forks' branches.
 
 ## Held packages
