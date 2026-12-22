@@ -2,8 +2,9 @@
 
 One row per feature, in build order: the pilot, the features whose
 screens most others use, then FEATURE-MAP order. Read it with
-`docs/process/VERSIONS.md`. A build-out session takes the first pending
-row. **One at a time: U37, U08, U21, U24 and U49.** After them several
+`docs/process/VERSIONS.md`. A build-out session finishes a row a session
+left `in_progress`, or else takes the first pending one (`VERSIONS.md`
+"Which row a session takes"). **One at a time: U37, U08, U21, U24 and U49.** After them several
 sessions may build at once. Status is pending / in_progress / done
 / absent (3.5 has no such feature) / parked; "Apps" is `main`'s badge
 until the feature is built. Finding detail lives in each spec's

@@ -169,7 +169,9 @@ morning:
    from its `phase-status.md` and run to its end (RUNBOOK "Resuming a
    feature mid-flight"). A ready **Planned** item the backlog lists was
    left behind by a session that was cut off: its spec is revised now,
-   as "Write the coverage" says. Most mornings there is neither.
+   as "Write the coverage" says. Most mornings there is neither. A
+   stable version's build-out is not this session's: its own sessions
+   finish what they left (`VERSIONS.md` "Which row a session takes").
 3. **Flakes.** Diagnose the flake classes whose watch condition has
    tripped ("Keep the flake rate down"); a flake that reds CI on the
    day is the upstream session's interrupt, its diagnosis this

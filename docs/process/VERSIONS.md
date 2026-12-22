@@ -79,7 +79,7 @@ order.
    `in_progress`, commit and push that one line to `main` before any
    other work. The push is the claim, so it holds between machines. When
    it is refused, pull again: if another session took the row meanwhile,
-   take the next one. On the VM also run
+   choose again ("Which row a session takes"). On the VM also run
    `node bin/slot.js claim U<nn>-<branch>`; the plain `U<nn>` is
    `main`'s feature and stays free for `main`'s sessions.
 2. **Fleet prep.** First bring the version's install up to date and copy
@@ -187,14 +187,49 @@ script as evidence, for that feature's own build to drive.
 
 ## Starting a build-out
 
-A request that names a version starts a **build-out session**: "start
-the build-out for 3.5". The session builds **one feature**, then
-reports and stops, as a feature session of `main` does. It reads
-`RUNBOOK.md`, this file and the version's progress file, and takes the
-first `pending` row. A request may name the feature instead ("build out
-3.5: U40"). An `in_progress` row belongs to the session that claimed
-it; it is taken over only when the maintainer asks for it ("Resuming a
-feature mid-flight").
+A request that names a version starts a **build-out session**: "run the
+3.5 build-out", from a person or from a schedule. The prompt only points
+here. The session builds **one feature**, then reports and stops, as a
+feature session of `main` does. It reads `RUNBOOK.md`, this file and the
+version's progress file, and picks its row as below. A request may name
+the feature instead ("build out 3.5: U40").
+
+### Which row a session takes
+
+Pull first, then read the progress file from the top:
+
+1. **An `in_progress` row comes before any `pending` one.** On the VM,
+   run `node bin/slot.js claim U<nn>-<branch>` for it.
+   - *The claim is given*: the session that had the row is gone. Take the
+     feature over and finish it (RUNBOOK "Resuming a feature
+     mid-flight"); no one has to be asked. The row's note names the last
+     gate reached. The working files are in the clone that session ran
+     in: look for `.reports/U<nn>-<branch>/` in every slot's clone
+     (harness.md "Slots") and copy the folder into this one. When none
+     has it, start again from the first gate whose file is missing.
+   - *The claim is refused*, or the row's note says it was claimed on
+     another machine: the feature is held. A slot that is blocked with
+     unfinished work holds its feature too. When the row is one the
+     progress file marks "one at a time", change nothing, say who holds
+     it and since when, and stop. Any other held row is passed over.
+2. **Otherwise the first `pending` row.** `absent` and `parked` rows are
+   passed over.
+3. **When no row is left**, change nothing, say so, and stop: the
+   build-out is complete, or what remains is held or parked. Name those
+   rows, and say when the schedule can be switched off.
+
+A feature that two sessions in a row left at the same gate is not tried
+a third time: say what stops it, tag the maintainer, and stop. The row's
+note counts the sessions ("gate 5, second session").
+
+Away from the VM there is no list of claims, so an `in_progress` row is
+taken over there only when the maintainer asks for it. A session that
+claims a row there writes "claimed on the workstation" in the row's
+note, so that the VM's sessions leave it alone.
+
+A session that was paused and is resumed runs the `claim` command again
+before it goes on: when it is refused, another session has the feature
+by now, and this one stops.
 
 **Every feature takes the full loop**, however little it seems to
 differ from `main`: every line of the version's spec is driven on the

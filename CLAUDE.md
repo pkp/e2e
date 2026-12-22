@@ -22,11 +22,12 @@ the clone folders and the `pkp-e2e#N` issue labels use.
   what goes where, model discipline) **and `docs/tracking/PROGRESS.md`**
   (live state and the mode banner). Never re-derive the process from memory.
 - **A build-out session** builds one feature of a stable version: a
-  request such as "start the build-out for 3.5". It reads
-  `docs/process/VERSIONS.md` and the version's progress file
-  (`docs/tracking/PROGRESS-stable-3_5_0.md`) beside the RUNBOOK, and
-  works in the version's folder, `lines/<branch>/`, never in `main`'s
-  specs or suites.
+  request such as "run the 3.5 build-out", from a person or a schedule.
+  It reads `docs/process/VERSIONS.md` and the version's progress file
+  (`docs/tracking/PROGRESS-stable-3_5_0.md`) beside the RUNBOOK, picks
+  the feature itself (VERSIONS "Which row a session takes"), and works
+  in the version's folder, `lines/<branch>/`, never in `main`'s specs or
+  suites.
 - **Maintenance sessions** (the resident QA agent) are two, each with
   its own list in `docs/process/MAINTENANCE.md`: the **upstream session**
   (the daily session) also reads `docs/tracking/upstream-sync.md`,
