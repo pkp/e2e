@@ -38,7 +38,13 @@ conflict each time their base's `lib/pkp` pointer moves (the automatic
 "Submodule update"): rebase them, and pkp-lib's first. The Word filter
 stays our own copy of TinyMCE 5.10.9's (the maintainer, 2026-12-22;
 `@openregion/tinymce-word-paste-plugin` is a port of the same code). The security check ran on
-2026-12-22; the merge waits for the maintainer's word. `stable-3_5_0`
+2026-12-22; the merge waits for the maintainer's word. **PR review round 1**
+(asked in the thread, 2026-12-22, these heads) has three items open:
+browsers keep the old editor files after the update (3.3 and 3.4), the
+space after an italic word lost from the title (3.4), "No tags are
+available." not grayed out; steps, causes and tried fixes in
+[the review](../reports/pr-review/2026-12-22-pkp-lib-14066-tinymce.md),
+whose last section names what the 3.5 update has to repeat. `stable-3_5_0`
 (TinyMCE 7.9.3) is to be updated to the latest as well, after 3.3 and 3.4
 (the maintainer, in the thread, 2026-12-22). Notes:
 `shared/playwright/checks/sync/tinymce8-real/port-3_3/` and `port-3_4/`. On the merge: the apps' pointers move to the merged commits;
