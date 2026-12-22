@@ -638,8 +638,20 @@ exports.AcceptInvitationWizard = class AcceptInvitationWizard extends BasePage {
         await this.page.goto(url);
         await receive.catch(() => {});
         if (await this.skipOrcidButton.isVisible().catch(() => false)) {
-            await this.skipOrcidButton.click();
+            await this.skipOrcid();
         }
+    }
+
+    /**
+     * "Skip ORCID verification" → the next step (Rule 7). Pressed once the
+     * page has announced "Loaded": until its invitation request is answered
+     * the step's buttons already show, and the answer then opens the first
+     * step again (`AcceptInvitationPageStore.js`, `onMounted`), undoing a
+     * press made before it.
+     */
+    async skipOrcid() {
+        await expect(this.page.getByText('Loaded', {exact: true})).toHaveCount(1, {timeout: 30_000});
+        await this.skipOrcidButton.click();
     }
 
     /** A pill of the steps rail ("Verify ORCID iD", "Create OPS account", ...). */

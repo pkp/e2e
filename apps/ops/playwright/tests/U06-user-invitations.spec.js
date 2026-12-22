@@ -1036,7 +1036,7 @@ test.describe('user invitations', () => {
 
         // "Skip ORCID verification": "Create OPS account" opens (Rule 5), with
         // its own "Save and continue" (the control for the step above).
-        await wizard.skipOrcidButton.click();
+        await wizard.skipOrcid();
         await expect(wizard.createAccountHeading).toBeVisible();
         await expect(wizard.saveAndContinueButton).toBeVisible();
 

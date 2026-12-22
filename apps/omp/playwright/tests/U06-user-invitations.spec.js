@@ -1098,7 +1098,7 @@ test.describe('User invitations (U6)', () => {
         // "Skip ORCID verification": "Create OMP account" opens, with the
         // footer's own Continue button (the positive control for its absence
         // on the ORCID step).
-        await wizard.skipOrcidButton.click();
+        await wizard.skipOrcid();
         await expect(wizard.stepHeading('Create OMP account')).toBeVisible();
         await expect(wizard.footerButton('Save and continue')).toBeVisible();
 

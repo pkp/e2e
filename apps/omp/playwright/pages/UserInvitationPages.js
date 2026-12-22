@@ -492,6 +492,18 @@ class AcceptInvitationWizard {
         );
     }
 
+    /**
+     * "Skip ORCID verification" → the next step (Rule 7). Pressed once the
+     * page has announced "Loaded": until its invitation request is answered
+     * the step's buttons already show, and the answer then opens the first
+     * step again (`AcceptInvitationPageStore.js`, `onMounted`), undoing a
+     * press made before it.
+     */
+    async skipOrcid() {
+        await expect(this.page.getByText('Loaded', {exact: true})).toHaveCount(1, {timeout: 30_000});
+        await this.skipOrcidButton.click();
+    }
+
     /** Press the footer's "Cancel" and wait for "Cancel Role Invitation Process?" (Rule 17). */
     async openCancelDialog() {
         await this.footerButton('Cancel').click();
