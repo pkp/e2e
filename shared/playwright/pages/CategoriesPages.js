@@ -51,6 +51,7 @@
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {closeMenu} = require('../support/menus.js');
+const {workflowAddress} = require('../support/workflow-address.js');
 
 const T = 30_000;
 
@@ -1011,7 +1012,7 @@ class PublicationEntryPage extends BasePage {
 
     /** Open a submission's workflow from the editorial dashboard and wait for the side menu's "Publication". */
     async gotoWorkflow(submissionId) {
-        await this.page.goto(`/index.php/${this.contextPath}/dashboard/editorial?workflowSubmissionId=${submissionId}`);
+        await this.page.goto(workflowAddress(this.contextPath, submissionId));
         await expect(this.page.getByRole('link', {name: 'Publication', exact: true})).toBeVisible({timeout: T});
     }
 

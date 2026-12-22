@@ -52,6 +52,7 @@
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
+const {workflowAddress} = require('../../../../shared/playwright/support/workflow-address.js');
 const {pressOrcidConnect} = require('../../../../shared/playwright/support/orcid.js');
 
 exports.OrcidSettingsTab = class OrcidSettingsTab extends BasePage {
@@ -247,9 +248,7 @@ exports.ProfileIdentityPage = class ProfileIdentityPage extends BasePage {
  * @returns {Promise<import('@playwright/test').Locator>} the workflow dialog
  */
 exports.openEditorialWorkflow = async function openEditorialWorkflow(page, contextPath, submissionId) {
-    await page.goto(
-        `/index.php/${contextPath}/dashboard/editorial?workflowSubmissionId=${submissionId}`
-    );
+    await page.goto(workflowAddress(contextPath, submissionId));
     const workflow = page.locator('[data-cy="active-modal"]');
     await expect(
         workflow.getByRole('heading', {name: /Workflow: Production/})

@@ -52,6 +52,7 @@
 const {expect} = require('@playwright/test');
 const {waitForJQueryIdle} = require('../support/legacy.js');
 const {waitForEditorReady} = require('../../../../shared/playwright/support/richtext.js');
+const {workflowAddress} = require('../../../../shared/playwright/support/workflow-address.js');
 const {termSuggestionsApplied} = require('../../../../shared/playwright/support/term-suggestions.js');
 
 /**
@@ -105,10 +106,7 @@ exports.PublicationScreen = class PublicationScreen {
      * submission's workflow can open on a Publication page without it.
      */
     async gotoWorkflow(submissionId, {author = false} = {}) {
-        const dashboard = author ? 'mySubmissions' : 'editorial';
-        await this.page.goto(
-            `/index.php/${this.contextPath}/dashboard/${dashboard}?workflowSubmissionId=${submissionId}`
-        );
+        await this.page.goto(workflowAddress(this.contextPath, submissionId, {author}));
         await expect(
             this.page.getByRole('link', {name: 'Publication', exact: true})
         ).toBeVisible({timeout: 30_000});
@@ -272,7 +270,7 @@ exports.PublicationScreen = class PublicationScreen {
      */
     async gotoVersionPage(submissionId, publicationId, pageKey, heading) {
         await this.page.goto(
-            `/index.php/${this.contextPath}/dashboard/editorial?workflowSubmissionId=${submissionId}&workflowMenuKey=publication_${publicationId}_${pageKey}`
+            workflowAddress(this.contextPath, submissionId, {menuKey: `publication_${publicationId}_${pageKey}`})
         );
         await expect(
             this.page.getByRole('heading', {name: `Publication: ${heading}`})

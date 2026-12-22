@@ -31,6 +31,7 @@ const {expect} = require('@playwright/test');
 const {AboutPages} = require('../../../../shared/playwright/pages/ContextIdentityPages.js');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
+const {workflowAddress} = require('../../../../shared/playwright/support/workflow-address.js');
 const {WebsiteSettings} = require('../../../../shared/playwright/pages/AppearancePages.js');
 const {
     UsersListPage,
@@ -148,7 +149,7 @@ class TeamScreens extends BasePage {
  * @param {number} submissionId
  */
 async function publishBook(page, contextPath, submissionId) {
-    await page.goto(`/index.php/${contextPath}/dashboard/editorial?workflowSubmissionId=${submissionId}`);
+    await page.goto(workflowAddress(contextPath, submissionId));
     await expect(page.getByRole('link', {name: 'Publication', exact: true})).toBeVisible({timeout: T});
     const entry = await new WorkflowPage(page, contextPath).revealPublicationEntry('Title & Abstract');
     await entry.click();
