@@ -28,6 +28,7 @@
  * `timings/`.
  */
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
@@ -69,6 +70,41 @@ function median(values) {
     const sorted = [...values].sort((a, b) => a - b);
     const h = sorted.length >> 1;
     return sorted.length % 2 ? sorted[h] : (sorted[h - 1] + sorted[h]) / 2;
+}
+
+/** Deal `[{seconds}]`, longest first, onto the least-loaded of `load`; returns each item's place. */
+function deal(items, load) {
+    return items.map((item) => {
+        const target = load.indexOf(Math.min(...load));
+        load[target] += item.seconds;
+        return target;
+    });
+}
+
+/**
+ * Head starts for the app pass, in test-seconds per job, so that the jobs
+ * end together and not just their app passes. The solo pass runs on
+ * PKP_E2E_SOLO_INSTALLS copies of the install (bin/solo-pass.js), and one
+ * long `@solo` test holds its job's solo pass while the other copies are
+ * done: the job that gets it is given that much less of the app pass,
+ * every worker counted. Zeros where the solo pass is not run that way.
+ */
+function headStarts(app, timings, jobs, workers) {
+    const installs = Number(process.env.PKP_E2E_SOLO_INSTALLS) || 0;
+    if (!installs) {
+        return Array(jobs).fill(0);
+    }
+    const solo = Object.entries(timings)
+        .filter(([key]) => key.startsWith(`${app}-solo › `) && !key.includes(' › lines/'))
+        .map(([, seconds]) => ({seconds}))
+        .sort((a, b) => b.seconds - a.seconds);
+    const shares = Array(jobs * installs).fill(0);
+    deal(solo, shares);
+    // Copy i of job n runs share n + jobs*(i-1), as bin/solo-pass.js deals them.
+    const ends = Array.from({length: jobs}, (_, job) =>
+        Math.max(...shares.filter((_, share) => share % jobs === job)),
+    );
+    return ends.map((end) => (end - Math.min(...ends)) * workers);
 }
 
 class TimedShards {
@@ -119,22 +155,25 @@ class TimedShards {
             .map((u) => ({...u, seconds: u.seconds + u.unknown * fallback}))
             .sort((a, b) => b.seconds - a.seconds || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 
-        const load = Array(shard.total).fill(0);
+        const appPass = namedProjectSuites(suite).some((s) => s.project().name === app);
+        const starts = appPass
+            ? headStarts(app, timings, shard.total, config.workers)
+            : Array(shard.total).fill(0);
+        const load = [...starts];
+        const places = deal(sorted, load);
         const mine = shard.current - 1;
         let tests = 0;
         let unknown = 0;
         testRun.skipSharding();
-        for (const unit of sorted) {
-            const target = load.indexOf(Math.min(...load));
-            load[target] += unit.seconds;
-            if (target === mine) {
+        for (const [i, unit] of sorted.entries()) {
+            if (places[i] === mine) {
                 tests += unit.tests.length;
                 unknown += unit.unknown;
             } else {
                 unit.tests.forEach((t) => testRun.exclude(t));
             }
         }
-        const minutes = load.map((s) => (s / 60).toFixed(1)).join(' · ');
+        const minutes = load.map((s, i) => ((s - starts[i]) / 60).toFixed(1)).join(' · ');
         console.log(
             `timed shards: shard ${shard.current}/${shard.total} runs ${tests} tests` +
                 (unknown ? ` (${unknown} without a recorded time)` : '') +
@@ -176,6 +215,8 @@ class TimedShards {
             [...this.durations].sort(([a], [b]) => (a < b ? -1 : 1)),
         );
         fs.writeFileSync(path.join(dir, `${name}.json`), JSON.stringify(out, null, 2) + '\n');
+        // The machine the times are from: bin/shard-timings.js weighs them by it.
+        fs.writeFileSync(path.join(dir, 'cpu.json'), JSON.stringify({cpu: os.cpus()[0]?.model.trim()}) + '\n');
     }
 }
 

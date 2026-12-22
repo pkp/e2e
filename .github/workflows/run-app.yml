@@ -418,6 +418,9 @@ jobs:
           out=${{ steps.e2e.outputs.suite }}/test-results
           logs=${{ steps.e2e.outputs.suite }}/.server-logs
           node bin/ci-cores.js "$PKP_E2E_CORE_DIR" $logs/cores --watch & cores_pid=$!
+          # How the solo pass below runs; the app pass's split allows for it
+          # (timed-shards.js), so the jobs of an app end together.
+          if [ "${{ inputs.database }}" = pgsql ] && [ -z "$PKP_E2E_LINE" ]; then export PKP_E2E_SOLO_INSTALLS=4; fi
           npx playwright test -c $cfg --retries=1 --shard=$shard --project=shared --project=$app --output=$out/app || rc=1
           # Reset and bootstrap again before the serial pass (bin/test-app.js):
           # the site-level @solo tests re-save every context of the install, and
@@ -428,7 +431,7 @@ jobs:
             echo "::error::the reset before the serial pass failed"; rc=1
           fi
           solo_copies=""
-          if [ "${{ inputs.database }}" = pgsql ] && [ -z "$PKP_E2E_LINE" ]; then
+          if [ -n "$PKP_E2E_SOLO_INSTALLS" ]; then
             node bin/solo-pass.js $app --prepare && solo_copies=1
           fi
           npx playwright test -c $cfg --retries=1 --shard=$shard --project=$app-serial --no-deps --pass-with-no-tests --output=$out/serial || rc=1

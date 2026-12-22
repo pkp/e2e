@@ -44,7 +44,7 @@ if (!appName || !APPS[appName]) {
     console.error('usage: node bin/solo-pass.js <ojs|omp|ops> [--installs n] [--shard n/N] [--config file] [--prepare] [playwright args…]');
     process.exit(1);
 }
-const opts = {installs: '4', config: `configs/${appName}.config.js`};
+const opts = {installs: process.env.PKP_E2E_SOLO_INSTALLS || '4', config: `configs/${appName}.config.js`};
 const rest = [];
 for (let i = 0; i < argv.length; i++) {
     const m = argv[i].match(/^--(installs|shard|config|output)(?:=(.*))?$/);

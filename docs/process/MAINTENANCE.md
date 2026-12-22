@@ -2026,11 +2026,14 @@ the answer; the spec and the test are the record.
   Maintenance never changes app code beyond what RUNBOOK step 10 allows,
   and never moves content routed to the private security repo.
 - **Keep CI balanced.** CI runs each app as three shards (`run-app.yml`);
-  when a shard's Playwright step approaches 25 minutes on CI, one more
-  shard there is the next task, never a cut.
+  the aim is that every job ends within 15 minutes on the faster runners,
+  by an even split and faster tests, not by more shards (Jarda,
+  2026-12-22). The log's `runner:` line names the CPU: EPYC 9V45 and Xeon
+  6973P and 6975P are the fast ones, the others take 1.2 to 1.5 times as
+  long, so compare jobs on one CPU type only.
   The shards are balanced by recorded per-test time (harness.md "CI"):
-  when an app's three Playwright steps on a green `main` run drift more
-  than two minutes apart, or a feature has added a spec's worth of tests,
+  when an app's three Playwright steps drift more than two minutes apart
+  on the same CPU type, or a feature has added a spec's worth of tests,
   run `npm run shard-timings` and commit `shared/playwright/timings/`.
 - **Keep the flake rate down** (the housekeeping session's). A flake
   class whose watch condition trips gets a diagnostician rendered from `briefs/flake-diagnosis.md`, one or two

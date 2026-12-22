@@ -1438,9 +1438,14 @@ other slots run beside it).
   pass's median), and every shard excludes the tests that are not its own
   (a `timed shards:` line opens each pass in the log). Every shard
   uploads its fresh durations as
-  `timings-<app>-<n>`; `npm run shard-timings [-- <run-id> ...]` (default:
-  the three latest green `main` runs) writes their median back into
-  `timings/`. `PKP_E2E_TIMED_SHARDS=0` restores Playwright's split. A
+  `timings-<app>-<n>`, with the CPU they were taken on;
+  `npm run shard-timings [-- <run-id> ...]` (default: the ten latest green
+  `main` runs) corrects them for the CPU's speed, up to 1.5 times apart
+  between runners, and writes their median back into `timings/`. The app
+  pass's split also allows for the solo pass (`PKP_E2E_SOLO_INSTALLS`): the
+  job that holds the longest `@solo` test gets that much less of the app
+  pass, so its `test-minutes per shard` differ on purpose and the jobs end
+  together. `PKP_E2E_TIMED_SHARDS=0` restores Playwright's split. A
   CLI `--reporter` drops the reporter, and with it both halves.
   Failure artifacts are per shard (`playwright-artifacts-<app>-<n>`, with
   `-<branch>` after it on a stable version's jobs) and
