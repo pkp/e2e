@@ -117,9 +117,8 @@ two fields as plain text (Rules 9, 10).
    Once an editor has saved a change to the response (Rule 10a), the
    cell also carries the badge "Last modified by {name}" under its text,
    {name} being the editor who saved last. Every author row shows the same
-   cell: the status is the round's, not the person's. What a Funding
-   Coordinator's cell reads once the response is complete is open
-   ⚠ [A17](#a17). <sup>d</sup>
+   cell: the status is the round's, not the person's. An assigned Funding
+   Coordinator reads the same cell as the editors, the badge included. <sup>d</sup> <sup>f-a17</sup>
 
 <a id="ready"></a>
 3. **When "Request Response" is enabled.** The round is **ready** when it
@@ -362,9 +361,11 @@ two fields as plain text (Rules 9, 10).
     - the buttons "Cancel" (closes), "Modify Response" (Rule 10a) and
       "Mark as Complete" (Rule 15).
 
-    An assigned Funding Coordinator's "…" holds "View" alone, and their
-    window shows the note and the two fields with no name, no date box and
-    no button but the window's "Close". A picture the author pasted into
+    An assigned Funding Coordinator's "…" holds "View" alone. Their window
+    shows what the editors' does, the name, the date box and "Last modified
+    by {name}" included, but without the line under the name, which asks the
+    reader to press "Mark as Complete", and with no button but the window's
+    "Close". A picture the author pasted into
     the response is not shown in "Author Response to Reviews": the
     window shows the text without it, while "Modify Author Response"
     (Rule 10a) shows a broken picture [A14](#a14). <sup>k</sup> <sup>v</sup>
@@ -1071,13 +1072,21 @@ the footnote. <sup>s</sup>
      row holds "View" alone; press it: the window shows the note "The
      following response was submitted by the author. Editors may review
      the response and make edits if necessary.", "Our answer to the
-     reviews." under "Author Response" and the Author's name under
-     "Authors", with no name above them, no date box and no button but the
-     window's "Close": no "Modify Response", no "Mark as Complete" and no
+     reviews." under "Author Response", the Author's name above it and under
+     "Authors", and "Submitted on:" with today's date and a time; no line
+     telling to press "Mark as Complete", and no button but the window's
+     "Close": no "Modify Response", no "Mark as Complete" and no
      "Cancel". Close it: the box "Round 1 Status" holds no "An author
      response was submitted by {name}.", and on the Dashboard's "Assigned
      to me" view the second submission's row holds no such line in its
      "Editorial Activity" cell.
+   - **The same response, marked as complete**: Journal Manager: open the
+     second submission's round, press "View Response", "Mark as Complete"
+     and confirm: the row reads "Response completed by {name}", {name}
+     being the Journal Manager. Funding Coordinator: open that round
+     again: the row reads the same, and its "…" still holds "View" alone;
+     press it: the window reads "Completed on:" with today's date and a
+     time in place of "Submitted on:", and still has no button but "Close".
    - **A round id that does not exist**: Journal Manager: type the
      address with 99999 as the round id: the access-denied page reads
      "Invalid review round.".
@@ -1431,7 +1440,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [OMP1](#omp1) | Press author's "Submit Author Response" email button opens a review round with nothing to respond in | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
 | [A6](#a6) | Under a minimum, the request email says every review is in while one is still due | ❓ | minor | — |
 | [A8](#a8) | A cancelled reviewer's effect on readiness and on the email was not seen | ❓ | minor | — |
-| [A17](#a17) | A Funding Coordinator's table reads "Response submitted on …" for a response already marked complete | ❓ | minor | with the team (the developer, 2026-12-10) |
 
 ### All apps
 
@@ -1498,17 +1506,6 @@ discussion message or an abstract, lose a pasted picture the same way;
 those were not walked. The author's response itself is new on `main`
 and in no release yet.
 Since: 2026-01-23 (pkp/pkp-lib#12048) · Basis: probe, 2026-12-14. <sup>f-a14</sup>
-
-<a id="a17"></a>
-**A17 — A Funding Coordinator reads "submitted" for a completed response** · ❓ · minor.
-Once an editor has pressed "Mark as Complete", the editors' "Author
-Response" table reads "Response completed by {name}", but a Funding
-Coordinator assigned to the stage reads "Response submitted on {date}",
-with no "Last modified by" badge, after a fresh sign-in. Question: should
-the Funding Coordinator see the same state as the editors? Lean: yes; the
-cell claims a state the response has left, and the Funding Coordinator
-already reads the response itself. The team has it under review. Basis:
-probe. <sup>f-a17</sup>
 
 <a id="a19"></a>
 **A19 — A second author who submits after another's response gets a generic error, and the card keeps offering "Submit Response"** · 🐞 · minor.
@@ -1597,6 +1594,9 @@ Since: 2026-01-23 (pkp/ui-library#767) · Basis: probe, 2026-10-04. <sup>f-omp1<
 
 <a id="a16"></a>
 **A16 — A request sent after the only assigned author's account was disabled ended in a mail error dialog** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14116, for pkp/pkp-lib#14115).
+
+<a id="a17"></a>
+**A17 — A Funding Coordinator read "submitted" for a completed response, and no date in its view** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14114 and pkp/ui-library#1113, for pkp/pkp-lib#14098).
 
 <a id="a18"></a>
 **A18 — Once the author who responded was no longer an assigned author, no editor could read, complete, revert or delete the response** · ✅ · retired. Fixed upstream (pkp/ui-library#1100, for pkp/pkp-lib#14044).
@@ -1698,8 +1698,7 @@ Issue report: [pkp-e2e#816](https://github.com/pkp/e2e/issues/816) ([docs/issues
 Issue report: [pkp-e2e#1250](https://github.com/pkp/e2e/issues/1250) ([docs/issues/U30-A14-author-response-pasted-picture-broken.md](../issues/U30-A14-author-response-pasted-picture-broken.md)).
 
 <a id="fn-f-a17"></a>
-**f-a17** — Note v. `ReviewRoundAuthorResponseResource::toArray()` sends `dateConfirmed` only to a user `canUserAccessAuthorResponses()` with `ROLE_ID_SUB_EDITOR` (managers included) or `ROLE_ID_AUTHOR`, and `confirmationChangedByUser` and `lastModifiedByUser` only to the former; `AuthorResponseRequestManagerCellStatus.vue` chooses "completed by" on `authorResponse.dateConfirmed`, so for a Funding Coordinator it takes the "submitted on" branch. Live-probed 2026-12-07 on OJS at the PR heads of note v (`.reports/sync/qa1207/`, `qa-complete-asst-menu-ojs.json` and `qa-retry-asst-ojs.json`), in two scratch journals: the assigned Section Editor's table read "Response completed by Sam Sectioned" with "Last modified by Sam Sectioned", the assigned Funding Coordinator's "Response submitted on 2026-12-07" with no badge; no failed request. Reported in the PR review of pkp/pkp-lib#13523 (item 1); the developer answered on 2026-12-10 that the team is reviewing it, and the PRs merged with the behaviour as driven.
-Issue report: [pkp-e2e#1270](https://github.com/pkp/e2e/issues/1270) ([docs/issues/pkp-lib-14098-assistant-completed-author-response-reads-submitted.md](../issues/pkp-lib-14098-assistant-completed-author-response-reads-submitted.md)).
+**f-a17** — Note v. pkp/pkp-lib#14114 and pkp/ui-library#1113 for pkp/pkp-lib#14098. `ReviewRoundAuthorResponseResource::toArray()` sends `dateConfirmed`, `dateReverted`, `confirmationChangedByUser` and `lastModifiedByUser` to a user `canUserAccessAuthorResponses()` with `ROLE_ID_SUB_EDITOR` (managers included) or `ROLE_ID_ASSISTANT` on the round's stage (the assigned author gets `dateConfirmed` alone), so `AuthorResponseRequestManagerCellStatus.vue` takes the "completed by" branch for a Funding Coordinator; `GET …/authorResponse/{responseId}` admits the same assistants. `useAuthorResponseForm.js` adds the view's info block (`AuthorResponseInfo.vue`) for `canViewAuthorResponseStatus()` (`useAuthorResponse.js`: the editors' roles and `ROLE_ID_ASSISTANT`) and passes `canManage` (`isEditor`), without which the block has no `…readConfirmation` line. Driven 2026-12-24 on OJS at the PR heads `3c7307ab0f` (pkp-lib), `e766d7b236` (ui-library) and `7aee335bff` (ojs), before their merge, on the default test dataset's submission 13 (`shared/playwright/checks/issues/assistant-completed-author-response-reads-submitted/walk.js`, `shared/playwright/checks/sync/pkp-lib-14114/api.js` and `view.js`): the Funding Coordinator's cell and badge as the editor's; their view with the submitter's name and "Submitted on:" before the completion, "Completed on:" after it and "Submitted on:" again after a revert, and no button but "Close"; the editor's view and "Modify Author Response" and the author's view as before. Their request, modify, confirmation and delete calls were each refused with 401 and the response unchanged, and a Copyeditor assigned on Copyediting alone was refused the response with 403 and sent none of the four fields (2026-12-22, pkp-lib at the same head).
 
 <a id="fn-f-a19"></a>
 **f-a19** — Notes j, m. A second `POST …/authorResponse` on a round that holds a response is refused 409 with the generic `api.409.resourceActionConflict` (`lib/pkp/api/v1/reviews/formRequests/AddResponse.php:65-70`), which `useFetch.js:182` shows in the generic "Error" dialog; the card refreshes only in `onSuccessFn` (`AuthorResponseManager.vue:93-99`), and its `onClose` refresh (`:102-103`) is skipped when nothing was saved (`modalStore.js:247`). Introduced by pkp-lib `3dff6a7b6e` (pkp/pkp-lib#12207 for pkp/pkp-lib#12048) and ui-library `8d29739f` (pkp/ui-library#767), 2026-01-23. Lines: `main` and `ore`. Walk ma1211 (2026-12-11), OJS `main` with ui-library `964319d1` and pkp-lib `8b5643375d`, journals `ma1211xma1211godrj3` and `ma1211rma1211gt2wgs` (2 of 2): the submitter and a second assigned author each opened "Submit Response", typed and ticked; the second submitted first (200), then the submitter: 409 `{"error":"Unable to complete the intended action on resource."}`, the dialog "Error" with that text and "OK", the window still open, "Cancel" › "Yes" discarding the text, the card still "Respond to Reviews" / "Submit Response" with the requested line, and "Submit Response" opening an empty window that failed the same way; a reload showed the other author's response (`ma-race-S1-A-submit-ojs.json`, `ma-race-S1-A-submit-r2-ojs.json`, `race-S1-A-card-noreload-ojs.png`). Once more with both presses at the same moment: one 200, one 409, one response stored. Fix (not tried): on a 409 refresh the round and close the window, with a specific message ("A response to these reviews was already submitted by {name}.").

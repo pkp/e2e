@@ -519,15 +519,10 @@ exports.AuthorResponseWindow = class AuthorResponseWindow extends BasePage {
     /**
      * The view's date box by its heading, "Submitted on:" or "Completed
      * on:" (a level-2 heading followed by the date and time, Rules 10, 15;
-     * absent from a Funding Coordinator's view).
+     * a Funding Coordinator's view has it too).
      */
     dateBoxHeading(label) {
         return this.modal().getByRole('heading', {name: label, exact: true});
-    }
-
-    /** Either date-box heading (for an absence read). */
-    anyDateBox() {
-        return this.modal().getByRole('heading', {name: /^(Submitted|Completed) on:$/});
     }
 
     /**
@@ -546,8 +541,8 @@ exports.AuthorResponseWindow = class AuthorResponseWindow extends BasePage {
 
     /**
      * Every element of the window whose whole text is `name`: in an
-     * editor's view the submitter's name above the note's sentence and the
-     * name under "Authors"; in a Funding Coordinator's view only the latter.
+     * editor's or a Funding Coordinator's view the submitter's name above
+     * the text and the name under "Authors".
      */
     nameMentions(name) {
         return this.modal().getByText(name, {exact: true});

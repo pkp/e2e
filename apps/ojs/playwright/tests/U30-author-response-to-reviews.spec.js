@@ -7,7 +7,7 @@
  * absence scenario, in those trees).
  * Spec: docs/specs/U30-author-response-to-reviews.md
  *
- * Deliberately NOT covered (Findings register): A6, A7, A8, A14, A17, A19, A20, OMP1.
+ * Deliberately NOT covered (Findings register): A6, A7, A8, A14, A19, A20, OMP1.
  *
  * Seeding: scenario endpoints only. publicknowledge and the 18 seeded users
  * are read-only; scenarios 1–4, 6, 8 and 10 use scratch submissions on the
@@ -1431,8 +1431,9 @@ test.describe('author response to reviews', () => {
         // The Funding Coordinator and a submitted response (Actors rows;
         // Rule 10; the guard of the retired A3): on the second submission's
         // round "…" holds "View" alone, and the view shows the note, the
-        // text and the Author under "Authors" (the one mention of the name:
-        // none above them), no date box and no button but "Close".
+        // text, the Author's name twice (above the text and under
+        // "Authors"), the box "Submitted on:" and no button but "Close"
+        // (the box and the name: pkp-lib#14098, the guard of the retired A17).
         await gotoReady(ritaPage, () => ritaWorkflow.gotoEditorial(second.submissionId));
         await ritaTable.expectVisible();
         await ritaTable.expectStatus(ALEX, STATUS.submittedOn(daysSince(startDay)));
@@ -1445,8 +1446,8 @@ test.describe('author response to reviews', () => {
         await expect(ritaView.modal().getByRole('heading', {name: 'Author Response', exact: true})).toBeVisible();
         await expect(ritaView.modal()).toContainText('Our answer to the reviews.');
         await expect(ritaView.modal().getByRole('heading', {name: 'Authors', exact: true})).toBeVisible();
-        await expect(ritaView.nameMentions(ALEX)).toHaveCount(1);
-        await expect(ritaView.anyDateBox()).toHaveCount(0);
+        await expect(ritaView.nameMentions(ALEX)).toHaveCount(2);
+        await ritaView.expectDateBox('Submitted on:', daysSince(startDay));
         await expect(ritaView.modal()).not.toContainText(READ_THEN_COMPLETE);
         await expect(ritaView.closeButton()).toBeVisible();
         await expect(ritaView.modifyButton()).toHaveCount(0);
@@ -1462,6 +1463,30 @@ test.describe('author response to reviews', () => {
         const ritaRow = await ritaDashboard.rowInView('assigned-to-me', tag, second.title);
         await expect(ritaDashboard.activityCell(ritaRow)).toContainText(CONFIRMED_SENTENCE, {timeout: 30_000});
         await expect(ritaDashboard.activityCell(ritaRow)).not.toContainText(editorsResponseLine(ALEX));
+
+        // Marked as complete by the Journal Manager, the response reads
+        // "Response completed by {name}" in her table too (pkp-lib#14098),
+        // her "…" still holds "View" alone, and her view reads "Completed on:".
+        await gotoReady(managerPage, () => managerWorkflow.gotoEditorial(second.submissionId));
+        const completeView = await openEditorViewByButton(managerPage, managerTable, ALEX);
+        expect(await completeView.markAsComplete()).toBe(200);
+        await completeView.cancel();
+        await managerTable.expectStatus(ALEX, STATUS.completedBy(MAYA));
+        await gotoReady(ritaPage, () => ritaWorkflow.gotoEditorial(second.submissionId));
+        await ritaTable.expectVisible();
+        await ritaTable.expectStatus(ALEX, STATUS.completedBy(MAYA));
+        await ritaTable.openRowMenu(ALEX);
+        await expect(ritaTable.menuItem('View')).toBeVisible();
+        await expect(ritaPage.getByRole('menuitem')).toHaveCount(1);
+        await ritaTable.closeRowMenu();
+        const ritaCompleteView = await openEditorView(ritaPage, ritaTable, ALEX);
+        await ritaCompleteView.expectDateBox('Completed on:', daysSince(startDay));
+        await expect(ritaCompleteView.dateBoxHeading('Submitted on:')).toHaveCount(0);
+        await expect(ritaCompleteView.modal()).not.toContainText(READ_THEN_COMPLETE);
+        await expect(ritaCompleteView.modifyButton()).toHaveCount(0);
+        await expect(ritaCompleteView.markCompleteButton()).toHaveCount(0);
+        await expect(ritaCompleteView.cancelButton()).toHaveCount(0);
+        await ritaCompleteView.close();
 
         // The Journal Manager by a wrong round: "Invalid review round.".
         const managerRequest = new RequestAuthorResponsePage(managerPage, JOURNAL);
