@@ -194,6 +194,16 @@ feature session of `main` does. It reads `RUNBOOK.md`, this file and the
 version's progress file, and picks its row as below. A request may name
 the feature instead ("build out 3.5: U40").
 
+The VM starts one every day at 01:00, 04:00, 07:00, 10:00, 16:00, 19:00
+and 22:00 Prague time, scheduled through claude-threads (none at midday,
+when the upstream session runs). A session the schedule started goes on
+only while **at most one other build-out runs**, so that two run at once
+at most (the maintainer, 2026-12-22). Before anything else it runs
+`node bin/slot.js claims` and counts the claims whose key ends in
+`-<branch>`; with two or more it says which features are being built and
+in which slots, changes nothing and stops. A blocked slot's claim counts
+too.
+
 ### Which row a session takes
 
 Pull first, then read the progress file from the top:
