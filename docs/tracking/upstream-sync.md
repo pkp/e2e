@@ -9,10 +9,10 @@ The `stable-3_5_0` branch, read for regressions only, has its own file:
 
 | Repo | Last-reviewed commit | Date | Reviewed by |
 |------|----------------------|------|-------------|
-| ojs | `d0cc873cc7` | 2026-12-22 | claude (pkp/pkp-lib#14083 third-set merge, VM s1) |
-| omp | `10181f469d` | 2026-12-22 | claude (pkp/pkp-lib#14083 third-set merge, VM s1) |
-| ops | `eea492803c` | 2026-12-22 | claude (pkp/pkp-lib#14083 third-set merge, VM s1) |
-| pkp-lib | `c8bd70e4b0` (`main`'s tip, pkp/pkp-lib#14083's third set, above pkp/pkp-lib#14056's `944665e31f`; ojs, omp and ops at `5b605986df`) | 2026-12-22 | claude (daily session, VM s0); ui-library `2d8999b932` (`main`'s tip, the merge of #1079; ojs at it, omp and ops at `f8f56a674f`); no bundled plugin submodule moved since 2026-12-18 (OJS `plugins/generic/crossref` `ea9ce1c` and OPS `41b061e`; citationStyleLanguage `193ffbc`, customBlockManager `8ad05b0`, webFeed `b086b9a` (all three apps), OJS jatsTemplate `dce309a`; browse `d5e06f3` in OJS and OPS; lensGalley `d0e37a262b`, pflPlugin `3773d3c527`, staticPages `8651cb94e7`, googleScholar `67f93d71be`, pdfJsViewer `77cb63b27f`, oaiJats `5ab22f3e5e`) |
+| ojs | `5dbc594f03` | 2026-12-22 | claude (pkp/pkp-lib#14099 merge, VM s4) |
+| omp | `69216f9c38` | 2026-12-22 | claude (pkp/pkp-lib#14099 merge, VM s4) |
+| ops | `82f8f6b823` | 2026-12-22 | claude (pkp/pkp-lib#14099 merge, VM s4) |
+| pkp-lib | `6b9602304c` (`main`'s tip, pkp/pkp-lib#14099; ojs, omp and ops at it) | 2026-12-22 | claude (daily session, VM s0); ui-library `2d8999b932` (`main`'s tip, the merge of #1079; ojs at it, omp and ops at `f8f56a674f`); no bundled plugin submodule moved since 2026-12-18 (OJS `plugins/generic/crossref` `ea9ce1c` and OPS `41b061e`; citationStyleLanguage `193ffbc`, customBlockManager `8ad05b0`, webFeed `b086b9a` (all three apps), OJS jatsTemplate `dce309a`; browse `d5e06f3` in OJS and OPS; lensGalley `d0e37a262b`, pflPlugin `3773d3c527`, staticPages `8651cb94e7`, googleScholar `67f93d71be`, pdfJsViewer `77cb63b27f`, oaiJats `5ab22f3e5e`) |
 
 ## Leads
 
@@ -35,6 +35,7 @@ deletes each once it is a report, a register entry or dismissed._
 
 ## Sync log
 
+- **2026-12-22 — Merge of pkp/pkp-lib#14099 (Add missing escaping for navigation menu and announcement contents; "merged" in the thread, VM s4; the PR, pkp-lib#14100, reviewed on 3.5 only, rounds 1 to 5, items 1 to 5 fixed; 3.5's half in `upstream-sync-stable-3_5_0.md`): asmecher pushed pkp-lib `6b9602304c` on `c8bd70e4b0`, the apps' "Submodule update" ojs `5dbc594f03`, omp `69216f9c38`, ops `82f8f6b823`. A port, first read here: the 3.5 change with `main`'s own template, plus blank-line formatting. Walked on the three dataset fleets with `checks/sync/pkp-lib-14100/titles.js` (as on 3.5; the menu's "Edit" form it asks for is 3.5's, 404 here), the menu editor's API and, on OJS, Eidos: titles as typed, the count a badge, "Logout as" 200. CI at the merge, [51161365963](https://github.com/pkp-e2e-bot/e2e/actions/runs/51161365963): 9/9 green. What the port leaves open was told in the thread and is tracked in `../pkp-e2e-sec` (sec-016). The theme repos' own copies (pragma, bootstrap3, classic, healthSciences, immersion) got the same change on `main` and `stable-3_5_0`, read only. Not ported to `ore`, 3.4 or 3.3, by asmecher's decision in the thread. No spec span or test outdated, no companion; the review file deleted. Baselines advanced to these commits, each alone above the last one read.**
 - **2026-12-22 — PR review round 1 of pkp/pkp-lib#10417 (submission lists filtered by the date submitted; asked in the thread, VM s0): MarkusMachel, pkp-lib#14101 `ba9da5135d` on `d08bbe78ae`, ui-library#1109 `311595f511` on the tip `2d8999b932`, ojs#6314 `eedcc7ee9c`, omp#2692 `a254b575eb`, ops#1621 `1e5ecaa7e7`. Five items, all low, and one question. No companion yet. Not merged; baselines not advanced.**
   - Driven at the heads on all three apps, `checks/sync/pkp-lib-14101/date-filter.js`; regression reader rr10417a on OJS, no regression; the fixes of items 1 to 3 tried on OMP. The app refs lack pkp-lib#14078 and #14083 (five commits behind their tips); OMP and OPS take ui-library's reviewed pkp/pkp-lib#13924 commits along. Security: one item, in the private repo.
   - CI at the heads: [51148560800](https://github.com/pkp-e2e-bot/e2e/actions/runs/51148560800), 5/9 green; U19 S4 red on all three apps (the refs lack pkp-lib#14078), OMP U22 S3 red (the intended new fields); OJS U01 S6 and OMP U74 S6 flaky.

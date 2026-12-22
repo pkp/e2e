@@ -19,6 +19,8 @@
 //   an HtmlString): every title as typed in both menus, both languages and the form, badge on "Dashboard"; logged in
 //   as: 200, "Logout as <name>". The user menu's form shows "Dashboard" with its count as an element.
 //   FORMS=en: the same, and the count beside the name on the English page, none with fr_CA on (U05 A15, pkp-e2e#1034).
+// Seen 2026-12-22, main at the merge 6b9602304c (without PKP_E2E_LINE): the same, but the form reads 404 (main edits
+//   menus in the Vue editor).
 const {forEachApp, launch, signIn, sql} = require('../../../probe');
 
 // AS=<username>: log in as this user instead of the author, and nothing else (the 500 only)
