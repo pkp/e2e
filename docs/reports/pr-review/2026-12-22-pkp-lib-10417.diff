@@ -1,0 +1,101 @@
+# lib/pkp (item 1), tried on pkp-lib#14101 ba9da5135d
+diff --git a/api/v1/_submissions/PKPBackendSubmissionsController.php b/api/v1/_submissions/PKPBackendSubmissionsController.php
+index 6e128bb14f..bcefa5923d 100644
+--- a/api/v1/_submissions/PKPBackendSubmissionsController.php
++++ b/api/v1/_submissions/PKPBackendSubmissionsController.php
+@@ -227,6 +227,12 @@ abstract class PKPBackendSubmissionsController extends PKPBaseController
+             ], Response::HTTP_NOT_FOUND);
+         }
+ 
++        if (!$this->isValidDateRange($illuminateRequest->query(), 'dateSubmittedStart', 'dateSubmittedEnd')) {
++            return response()->json([
++                'error' => __('api.submissions.400.invalidDateSubmitted'),
++            ], Response::HTTP_BAD_REQUEST);
++        }
++
+         $collector = $this->getSubmissionCollector($illuminateRequest->query());
+         $queryParams = $illuminateRequest->query();
+ 
+@@ -270,6 +276,12 @@ abstract class PKPBackendSubmissionsController extends PKPBaseController
+         $currentUser = $request->getUser();
+         $queryParams = $illuminateRequest->query();
+ 
++        if (!$this->isValidDateRange($illuminateRequest->query(), 'dateSubmittedStart', 'dateSubmittedEnd')) {
++            return response()->json([
++                'error' => __('api.submissions.400.invalidDateSubmitted'),
++            ], Response::HTTP_BAD_REQUEST);
++        }
++
+         $collector = $this->getSubmissionCollector($queryParams);
+         $collector
+             ->filterByContextIds([$context->getId()])
+@@ -586,7 +598,7 @@ abstract class PKPBackendSubmissionsController extends PKPBaseController
+             }
+         }
+ 
+-        // Invalid dates are rejected by getMany(), the other endpoints ignore them
++        // Invalid dates are rejected by the endpoints that list submissions, the other endpoints ignore them
+         if ((!empty($queryParams['dateSubmittedStart']) || !empty($queryParams['dateSubmittedEnd']))
+             && $this->isValidDateRange($queryParams, 'dateSubmittedStart', 'dateSubmittedEnd')) {
+             $collector->filterByDateSubmitted(($queryParams['dateSubmittedStart'] ?? null) ?: null, ($queryParams['dateSubmittedEnd'] ?? null) ?: null);
+# lib/ui-library (item 2), tried on ui-library#1109 311595f511
+diff --git a/src/components/Form/fields/FieldDate.vue b/src/components/Form/fields/FieldDate.vue
+index 40a08b52..7c8cc8a9 100644
+--- a/src/components/Form/fields/FieldDate.vue
++++ b/src/components/Form/fields/FieldDate.vue
+@@ -56,6 +56,7 @@
+ </template>
+ 
+ <script>
++import {DateTime} from 'luxon';
+ import FieldBase from './FieldBase.vue';
+ import Tooltip from '@/components/Tooltip/Tooltip.vue';
+ 
+@@ -110,23 +111,18 @@ export default {
+ 		/** Resolve relative date keywords to YYYY-MM-DD */
+ 		resolveDate(value) {
+ 			if (!value) return undefined;
+-			const today = new Date();
+-
+ 			if (value instanceof Date) return value.toISOString().split('T')[0];
+ 
++			// The day in the browser's own timezone, which is the one the date picker shows
++			const today = DateTime.local();
++
+ 			switch (value.toLowerCase()) {
+ 				case 'today':
+-					return today.toISOString().split('T')[0];
+-				case 'tomorrow': {
+-					const t = new Date();
+-					t.setDate(today.getDate() + 1);
+-					return t.toISOString().split('T')[0];
+-				}
+-				case 'yesterday': {
+-					const t = new Date();
+-					t.setDate(today.getDate() - 1);
+-					return t.toISOString().split('T')[0];
+-				}
++					return today.toISODate();
++				case 'tomorrow':
++					return today.plus({days: 1}).toISODate();
++				case 'yesterday':
++					return today.minus({days: 1}).toISODate();
+ 				default:
+ 					// Accept literal YYYY-MM-DD
+ 					if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+# lib/ui-library (item 3), tried on ui-library#1109 311595f511
+diff --git a/src/composables/useFiltersForm.js b/src/composables/useFiltersForm.js
+index 828f20b9..349807cb 100644
+--- a/src/composables/useFiltersForm.js
++++ b/src/composables/useFiltersForm.js
+@@ -228,7 +228,9 @@ export function useFiltersForm(_filtersForm) {
+ 			if (queryParams[field.name]) {
+ 				const values = isFieldValueArray(field)
+ 					? ensureArray(queryParams[field.name]).map(fixValueType)
+-					: fixValueType(queryParams[field.name]);
++					: field.component === 'field-date'
++						? queryParams[field.name]
++						: fixValueType(queryParams[field.name]);
+ 
+ 				if (queryParams[`${field.name}_label`]) {
+ 					const labels = ensureArray(queryParams[`${field.name}_label`]);
