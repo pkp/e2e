@@ -26,31 +26,25 @@ is the overview). 3.3: pkp/pkp-lib#14091, pkp/ui-library#1108,
 pkp/tinymce#101, pkp/ojs#6306, pkp/omp#2688, pkp/ops#1617 (rebased
 2026-12-22 on the merged pkp/ops#1607). 3.4: pkp/pkp-lib#14090, pkp/ui-library#1107, pkp/tinymce#100,
 pkp/ojs#6305, pkp/omp#2687, pkp/ops#1616. Branches `i14066-3_3_0` and
-`i14066-3_4_0` on the bot's forks. CI, 2026-12-22: 3.4 green; 3.3 on
-Cypress 9.7, 31 of 33 test jobs green, the two reds timeouts without an
-editor (OJS `CcorinoSubmission`, the branch's known flake; OMP
-`MdawsonSubmission`, `waitJQuery` after the proof files' save). Rebased 2026-12-22
-16:45 UTC on the branches' tips, with a shorter `normalizePlugins()`
-(ui-library) and a dated change note in the Word filter's header (tinymce);
-runs, 3.3: ojs 51112289387, omp 51112288788, ops 51112284085; 3.4: ojs
-51112307624, omp 51112307061, ops 51112309552. At 17:28 UTC ops
-3.3 was green (12 of 12), the other five still running with no red so far.
-**For the review session:** OMP 3.3's `MdawsonSubmission` red is
-explained (the review's item 4); `CcorinoSubmission` on OJS is the
-branch's known flake. The apps' pull requests
+`i14066-3_4_0` on the bot's forks. CI, 2026-12-22: 3.4 green (ojs
+51112307624, omp 51112307061, ops 51112309552). 3.3 runs its tests on
+**Cypress 9.6.1** since 2026-12-22 19:13 UTC, not 9.7: 9.7's Electron 18
+now and then leaves a request unsent for up to 20 seconds, on any page
+(the review's item 4); the two waits pkp/pkp-lib#14091 carried against it
+are out again. Heads: pkp-lib `e8c2c640f6`, ojs `13d55f7c52`, omp
+`a1e9113b81`, ops `df42e4c7ea`; runs ojs 51145986445, omp 51145989028,
+ops 51146003542, **the result still to read** (`CcorinoSubmission` on OJS
+is the branch's known flake). The apps' pull requests
 conflict each time their base's `lib/pkp` pointer moves (the automatic
 "Submodule update"): rebase them, and pkp-lib's first. The Word filter
 stays our own copy of TinyMCE 5.10.9's (the maintainer, 2026-12-22;
 `@openregion/tinymce-word-paste-plugin` is a port of the same code). The security check ran on
 2026-12-22; the merge waits for the maintainer's word. **PR review round 1**
-(asked in the thread, 2026-12-22, these heads) has three items open and a fourth fixed:
+(asked in the thread, 2026-12-22, these heads) has three items open (the fourth, the tests' held-back requests, is fixed):
 browsers keep the old editor files after the update (3.3 and 3.4), the
 space after an italic word lost from the title (3.4), "No tags are
-available." not grayed out, and on 3.3 `cy.waitJQuery()` giving up after
-5 seconds on a save Cypress 9.7 holds back (the cause of OMP's
-`MdawsonSubmission` reds; the old editor does it too; fixed, pkp-lib#14091 `4f8bd67b34`,
-omp#2688 `8f3f3917f7`, run 51136609044, the one result still to read;
-the first rounds' other five runs are green); steps, causes and tried fixes in
+available." not grayed out;
+steps, causes and tried fixes in
 [the review](../reports/pr-review/2026-12-22-pkp-lib-14066-tinymce.md),
 whose last section names what the 3.5 update has to repeat. `stable-3_5_0`
 (TinyMCE 7.9.3) is to be updated to the latest as well, after 3.3 and 3.4
