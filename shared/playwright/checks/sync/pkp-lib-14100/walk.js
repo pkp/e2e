@@ -13,9 +13,9 @@
 //   base: rvaca's / the author's "Dashboard" holds span.task_count ("Dashboard 0", OMP rvaca "Dashboard 12");
 //     the name has none (U05 A15, pkp-e2e#1034); an announcement image's alt `Bridge & "tower" <b>` reads
 //     `Bridge & ` with stray attributes `tower"` and `<b` (list and page).
-//   head: the same "Dashboard" reads `Dashboard <span class="task_count"> 0 </span>` as text (item 1); the sub-editor's
+//   round 1's head: the same "Dashboard" reads `Dashboard <span class="task_count"> 0 </span>` as text (item 1); the sub-editor's
 //     "Dashboard" plain at both; the alt reads as typed, src unchanged; `Policies & "Ethics"` as typed at both.
-//   head + dashboard-title.patch: "Dashboard 0 [badge]" again, and the name gets its badge back (A15), alt and
+//   178ea4ae83 + round 1's dashboard-title.patch: "Dashboard 0 [badge]" again, and the name gets its badge back (A15), alt and
 //     titles as at the head.
 const {forEachApp, launch, signIn, sql, apiAs, idle} = require('../../../probe');
 

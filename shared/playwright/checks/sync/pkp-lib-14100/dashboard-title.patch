@@ -1,25 +1,40 @@
 diff --git a/classes/services/PKPNavigationMenuService.php b/classes/services/PKPNavigationMenuService.php
-index 8baf0aa2d3..8b37ccd644 100755
+index 7494809..9e6f5d9 100755
 --- a/classes/services/PKPNavigationMenuService.php
 +++ b/classes/services/PKPNavigationMenuService.php
-@@ -212,6 +212,8 @@ class PKPNavigationMenuService
+@@ -205,19 +205,18 @@ class PKPNavigationMenuService
+                 case NavigationMenuItem::NMI_TYPE_USER_LOGOUT:
+                     if ($isUserLoggedInAs) {
+                         $userName = $request->getUser() ? ' ' . $request->getUser()->getUserName() : '';
+-                        $navigationMenuItem->setTitle(htmlspecialchars(__('user.logOutAs', ['username' => $userName]), Locale::getLocale()));
++                        $navigationMenuItem->setTitle(__('user.logOutAs', ['username' => $userName]), Locale::getLocale());
+                     }
+                     break;
+                 case NavigationMenuItem::NMI_TYPE_USER_DASHBOARD:
                      $templateMgr->assign('navigationMenuItem', $navigationMenuItem);
                      if ($currentUser->hasRole([Role::ROLE_ID_MANAGER, Role::ROLE_ID_ASSISTANT, Role::ROLE_ID_REVIEWER, Role::ROLE_ID_AUTHOR], $contextId) || $currentUser->hasRole([Role::ROLE_ID_SITE_ADMIN], PKPApplication::SITE_CONTEXT_ID)) {
                          $displayTitle = $templateMgr->fetch('frontend/components/navigationMenus/dashboardMenuItem.tpl');
-+                        // Markup for the templates: navigationMenu.tpl prints it instead of the escaped title
+-                        $navigationMenuItem->setTitle($displayTitle, Locale::getLocale()); // Intentionally not escaped; pkp/pkp-lib#14099
++                        // Markup, already escaped: navigationMenu.tpl prints it instead of the title it escapes; pkp/pkp-lib#14099
 +                        $navigationMenuItem->setData('titleHtml', $displayTitle);
-                         $navigationMenuItem->setTitle($displayTitle, Locale::getLocale());
++                        $navigationMenuItem->setTitle($displayTitle, Locale::getLocale());
                      }
                      break;
+-                default:
+-                    // Ensure that any user-specified titles are escaped. The template does not do this (pkp/pkp-lib#14099).
+-                    $navigationMenuItem->setTitle(htmlspecialchars($navigationMenuItem->getTitle(Locale::getLocale())), Locale::getLocale());
+             }
+ 
+             // Set the URL
 diff --git a/templates/frontend/components/navigationMenu.tpl b/templates/frontend/components/navigationMenu.tpl
-index 9b8a06638c..63d91bae29 100644
+index ff13aac..63d91ba 100644
 --- a/templates/frontend/components/navigationMenu.tpl
 +++ b/templates/frontend/components/navigationMenu.tpl
 @@ -21,7 +21,7 @@
  			{/if}
  			<li class="{$liClass|escape}">
  				<a href="{$navigationMenuItemAssignment->navigationMenuItem->getUrl()|escape}">
--					{$navigationMenuItemAssignment->navigationMenuItem->getLocalizedTitle()|escape}
+-					{$navigationMenuItemAssignment->navigationMenuItem->getLocalizedTitle()}{* Escaped in PHP; see pkp/pkp-lib#14099 *}
 +					{if $navigationMenuItemAssignment->navigationMenuItem->getData('titleHtml')}{$navigationMenuItemAssignment->navigationMenuItem->getData('titleHtml')}{else}{$navigationMenuItemAssignment->navigationMenuItem->getLocalizedTitle()|escape}{/if}
  				</a>
  				{if $navigationMenuItemAssignment->navigationMenuItem->getIsChildVisible()}
@@ -28,7 +43,7 @@ index 9b8a06638c..63d91bae29 100644
  							{if $childNavigationMenuItemAssignment->navigationMenuItem->getIsDisplayed()}
  								<li class="{$liClass|escape}">
  									<a href="{$childNavigationMenuItemAssignment->navigationMenuItem->getUrl()|escape}">
--										{$childNavigationMenuItemAssignment->navigationMenuItem->getLocalizedTitle()|escape}
+-										{$childNavigationMenuItemAssignment->navigationMenuItem->getLocalizedTitle()}{* Escaped in PHP; see pkp/pkp-lib#14099 *}
 +										{if $childNavigationMenuItemAssignment->navigationMenuItem->getData('titleHtml')}{$childNavigationMenuItemAssignment->navigationMenuItem->getData('titleHtml')}{else}{$childNavigationMenuItemAssignment->navigationMenuItem->getLocalizedTitle()|escape}{/if}
  									</a>
  								</li>
