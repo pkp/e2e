@@ -36,7 +36,7 @@ needs it too. Heads: pkp-lib `9c44fb7cf6`, ojs `13d55f7c52`, omp
 `a1e9113b81` (both still on pkp-lib `e8c2c640f6`, one OPS-only test wait
 behind), ops `f458ad9386`; runs: ojs 51145986445 green but for the known
 `Discussions.spec.js` #8097 flake (ci-triage) in one of 11 jobs; omp
-51145989028 and ops 51149211356, **the results still to read**. The apps' pull requests
+51145989028 and ops 51149211356 green (12 of 12 each). The apps' pull requests
 conflict each time their base's `lib/pkp` pointer moves (the automatic
 "Submodule update"): rebase them, and pkp-lib's first. The Word filter
 stays our own copy of TinyMCE 5.10.9's (the maintainer, 2026-12-22;
