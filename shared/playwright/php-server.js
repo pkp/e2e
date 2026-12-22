@@ -33,7 +33,9 @@
  * request that took the process down (`server-crash.js` reads these).
  *
  * `requestLog` (the suite's worker servers; not the probe servers, whose
- * logs kept checks read) prepends `request-begin.php`, which writes a
+ * logs kept checks read) serves through `router.php`: the app's shipped
+ * assets with a lifetime, PostgreSQL queries in one round trip (both are in
+ * its header), and `request-begin.php`, which writes a
  * `[harness] begin <time> pid <pid> <client> <method> <uri>` line as each
  * PHP request starts, so a death names the request it died on (`php -S`
  * logs a path only once it is answered). When `PKP_E2E_CORE_DIR` is set in
@@ -47,7 +49,7 @@ const path = require('path');
 
 const RESTART_LIMIT = 20;
 const LOG_ROTATE_BYTES = 20 * 1024 * 1024;
-const REQUEST_BEGIN_FILE = path.join(__dirname, 'request-begin.php');
+const ROUTER_FILE = path.join(__dirname, 'router.php');
 
 /**
  * The shell command (for `sh -c` or Playwright's webServer.command) that
@@ -57,8 +59,8 @@ const REQUEST_BEGIN_FILE = path.join(__dirname, 'request-begin.php');
  * @returns {string}
  */
 function phpServerCommand({appRoot, port, logFile, requestLog = false}) {
-    const prepend = requestLog ? ` -d auto_prepend_file="${REQUEST_BEGIN_FILE}"` : '';
-    const serve = `php -d max_execution_time=120${prepend} -S 127.0.0.1:${port} -t "${appRoot}" >> "${logFile}" 2>&1`;
+    const router = requestLog ? ` "${ROUTER_FILE}"` : '';
+    const serve = `php -d max_execution_time=120 -S 127.0.0.1:${port} -t "${appRoot}"${router} >> "${logFile}" 2>&1`;
     // 0x31: private anonymous memory, ELF headers, private huge pages; not the
     // shared OPcache segment with its 256 MB JIT buffer.
     const cores = 'if [ -n "$PKP_E2E_CORE_DIR" ]; then ulimit -c unlimited 2>/dev/null; echo 0x31 > /proc/self/coredump_filter 2>/dev/null; fi';
@@ -110,4 +112,4 @@ function phpServerStatus(port, {timeoutMs = 2000} = {}) {
     });
 }
 
-module.exports = {phpServerCommand, phpServerEnv, phpServerReadyUrl, phpServerStatus, RESTART_LIMIT, REQUEST_BEGIN_FILE};
+module.exports = {phpServerCommand, phpServerEnv, phpServerReadyUrl, phpServerStatus, RESTART_LIMIT, ROUTER_FILE};

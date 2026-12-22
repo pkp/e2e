@@ -275,6 +275,12 @@ function definePkpConfig({appName, appRoot, suiteDir, sharedTestDir, basePort}) 
             // perf research). With retries 0 'on-first-retry' never records;
             // flip retries on (or set PWDEBUG traces) when hunting a failure.
             trace: 'on-first-retry',
+            // js/build.js is one 7.8 MB function, and the first Error made in
+            // it had V8 parse the whole of it again for the positions of its
+            // code: 215 of the 308 ms its first run took, in every new
+            // context (2026-12-22). With the flag V8 records them as it
+            // compiles; what the page does is the same.
+            launchOptions: {args: ['--js-flags=--no-enable-lazy-source-positions']},
             // Tests never wait on cosmetic motion; support/motion.js injects
             // the matching CSS override into every context the harness opens.
             reducedMotion: 'reduce',

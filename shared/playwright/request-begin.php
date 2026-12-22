@@ -2,9 +2,9 @@
 /**
  * @file shared/playwright/request-begin.php
  *
- * The `auto_prepend_file` of the suite's `php -S` worker servers
- * (php-server.js `requestLog`): one `[harness] begin` line per PHP request,
- * written to the server's log before the app runs. `php -S` logs a request's
+ * Required by the router script of the suite's `php -S` worker servers
+ * (router.php; php-server.js `requestLog`): one `[harness] begin` line per
+ * PHP request, written to the server's log before the app runs. `php -S` logs a request's
  * path only once it is answered, so a process that dies serving one left a
  * bare `Accepted` line and no way to say which request killed it (ci-triage
  * "A `php -S` worker segfault"; `.reports/flake-1002/segv/diagnosis.md`).
