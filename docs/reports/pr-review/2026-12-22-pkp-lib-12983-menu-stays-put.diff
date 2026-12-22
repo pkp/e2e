@@ -1,0 +1,32 @@
+diff --git a/src/components/Modal/SideModalLayoutMenu2Columns.vue b/src/components/Modal/SideModalLayoutMenu2Columns.vue
+index ad760000..b62360bd 100644
+--- a/src/components/Modal/SideModalLayoutMenu2Columns.vue
++++ b/src/components/Modal/SideModalLayoutMenu2Columns.vue
+@@ -1,7 +1,9 @@
+ <template>
+ 	<div class="min-w-fit p-4">
+ 		<div class="flex w-full bg-secondary">
+-			<div class="flex flex-col border-t border-light">
++			<div
++				class="flex flex-col border-t border-light [overflow-anchor:none]"
++			>
+ 				<slot name="menu"></slot>
+ 				<div class="flex-grow border-x border-b border-light bg-tertiary"></div>
+ 			</div>
+diff --git a/src/components/SideMenu/SideMenu.vue b/src/components/SideMenu/SideMenu.vue
+index a212c58d..f2495de5 100644
+--- a/src/components/SideMenu/SideMenu.vue
++++ b/src/components/SideMenu/SideMenu.vue
+@@ -157,6 +157,12 @@ const navigationStyling = {
+ 	},
+ 	rootlist: {
+ 		class: ['focus-visible:outline-none'],
++		// PanelMenu focuses the whole list of the pressed item, and the browser would scroll that list
++		// into view, moving the menu and the page around it. Take the focus without the scrolling.
++		onVnodeMounted: ({el}) => {
++			el.focus = (options) =>
++				HTMLElement.prototype.focus.call(el, {...options, preventScroll: true});
++		},
+ 	},
+ 	itemLink: ({context}) => {
+ 		return {
