@@ -30,11 +30,13 @@ pkp/ojs#6305, pkp/omp#2687, pkp/ops#1616. Branches `i14066-3_3_0` and
 51112307624, omp 51112307061, ops 51112309552). 3.3 runs its tests on
 **Cypress 9.6.1** since 2026-12-22 19:13 UTC, not 9.7: 9.7's Electron 18
 now and then leaves a request unsent for up to 20 seconds, on any page
-(the review's item 4); the two waits pkp/pkp-lib#14091 carried against it
-are out again. Heads: pkp-lib `e8c2c640f6`, ojs `13d55f7c52`, omp
-`a1e9113b81`, ops `df42e4c7ea`; runs ojs 51145986445, omp 51145989028,
-ops 51146003542, **the result still to read** (`CcorinoSubmission` on OJS
-is the branch's known flake). The apps' pull requests
+(the review's item 4); the longer `cy.waitJQuery()` limit against it is
+out of pkp/pkp-lib#14091 again, the shorter galley wait (OPS) stays, 9.6.1
+needs it too. Heads: pkp-lib `9c44fb7cf6`, ojs `13d55f7c52`, omp
+`a1e9113b81` (both still on pkp-lib `e8c2c640f6`, one OPS-only test wait
+behind), ops `f458ad9386`; runs: ojs 51145986445 green but for the known
+`Discussions.spec.js` #8097 flake (ci-triage) in one of 11 jobs; omp
+51145989028 and ops 51149211356, **the results still to read**. The apps' pull requests
 conflict each time their base's `lib/pkp` pointer moves (the automatic
 "Submodule update"): rebase them, and pkp-lib's first. The Word filter
 stays our own copy of TinyMCE 5.10.9's (the maintainer, 2026-12-22;
