@@ -135,6 +135,12 @@ jobs:
           POSTGRES_DB: ${{ inputs.app }}_test
         ports:
           - 5432:5432
+        # The app reaches the server through its socket: a published port
+        # goes through Docker's proxy, 142 against 55 microseconds a round
+        # trip, and an editorial page makes hundreds (8% of the suite's
+        # test time, 2026-12-22).
+        volumes:
+          - /tmp/pgsock:/var/run/postgresql
         options: >-
           --health-cmd "pg_isready -U pkp"
           --health-interval 5s
@@ -387,6 +393,7 @@ jobs:
           OPS_ROOT: ${{ github.workspace }}/app
           TEST_DB_NAME: ${{ inputs.app }}_test
           TEST_DB_DRIVER: ${{ inputs.database == 'pgsql' && 'postgres9' || 'mysqli' }}
+          TEST_DB_HOST: ${{ inputs.database == 'pgsql' && '/tmp/pgsock' || '127.0.0.1' }}
           TEST_DB_USERNAME: pkp
           TEST_DB_PASSWORD: pkp
           TEST_FILES_DIR: ${{ runner.temp }}/files-test
@@ -420,8 +427,20 @@ jobs:
                  && npx playwright test -c $cfg --retries=1 --project=setup --reporter=line --output=$out/setup; }; then
             echo "::error::the reset before the serial pass failed"; rc=1
           fi
+          solo_copies=""
+          if [ "${{ inputs.database }}" = pgsql ] && [ -z "$PKP_E2E_LINE" ]; then
+            node bin/solo-pass.js $app --prepare && solo_copies=1
+          fi
           npx playwright test -c $cfg --retries=1 --shard=$shard --project=$app-serial --no-deps --pass-with-no-tests --output=$out/serial || rc=1
-          npx playwright test -c $cfg --retries=1 --shard=$shard --project=$app-solo --no-deps --pass-with-no-tests --output=$out/solo || rc=1
+          # The solo tests, one at a time on each of four copies of the
+          # install (bin/solo-pass.js): copied while no server holds the
+          # database, before the serial pass. MySQL, MariaDB and a version's
+          # suite keep the single pass.
+          if [ -n "$solo_copies" ]; then
+            node bin/solo-pass.js $app --retries=1 --shard=$shard --config=$cfg --output=$out/solo || rc=1
+          else
+            npx playwright test -c $cfg --retries=1 --shard=$shard --project=$app-solo --no-deps --pass-with-no-tests --output=$out/solo || rc=1
+          fi
           # A flaky test (red, then green on the retry) leaves its failed
           # attempt's error-context.md; say so, so the artifact step uploads it.
           if find $out -name error-context.md | grep -q .; then echo "attempt_failed=true" >> "$GITHUB_OUTPUT"; fi
