@@ -32,7 +32,9 @@ editor (OJS `CcorinoSubmission`, the branch's known flake; OMP
 `MdawsonSubmission`, `waitJQuery` after the proof files' save). All three
 apps' `lib/pkp` is at pkp-lib#14091's head since 2026-12-22 (runs: ojs
 51105073689, omp 51105083754, ops 51106213701). The security check ran on
-2026-12-22; the merge waits for the maintainer's word. Notes:
+2026-12-22; the merge waits for the maintainer's word. `stable-3_5_0`
+(TinyMCE 7.9.3) is to be updated to the latest as well, after 3.3 and 3.4
+(the maintainer, in the thread, 2026-12-22). Notes:
 `shared/playwright/checks/sync/tinymce8-real/port-3_3/` and `port-3_4/`. On the merge: the apps' pointers move to the merged commits;
 delete this row and the forks' branches.
 
