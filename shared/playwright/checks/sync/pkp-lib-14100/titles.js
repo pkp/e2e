@@ -3,7 +3,7 @@
 //   MODE=set: titles holding & (en and fr_CA) for "About", "Dashboard" and "Logout", before the menu is first
 //     cached (else empty checkouts/stable-3_5_0/<app>/cache/opcache-ds2 first).
 //   MODE=read (default): per user and page language, the primary and user menus' texts and badges; the back
-//     office's "Edit" form of the primary menu (it reads the same menu tree); then, as admin logged in as the
+//     office's "Edit" form of the primary and user menus (it reads the same menu tree); then, as admin logged in as the
 //     author, the status of public pages and the user menu.
 //   FORMS=en | en,fr_CA: the context's "Forms" languages set first (the public pages stay in both languages).
 // Reset first: PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature pr-14100 --dataset 2 --reset
@@ -15,6 +15,10 @@
 //     `Policies &amp; &quot;Ethics&quot;` and `Politiques &amp; l&#039;éthique` (item 4). FORMS=en: no difference more.
 //     AS=dbuskins, their only role changed to Reader in the database: "Login As" itself lands on /index with a 500.
 //   head + dashboard-title.patch: all as at the base, plus the count beside the name (U05 A15, pkp-e2e#1034).
+// Seen 2026-12-22, round 3, the same fleets, head 99f63af913 (the title escaped in the template, the Dashboard's markup
+//   an HtmlString): every title as typed in both menus, both languages and the form, badge on "Dashboard"; logged in
+//   as: 200, "Logout as <name>". The user menu's form shows "Dashboard" with its count as an element.
+//   FORMS=en: the same, and the count beside the name on the English page, none with fr_CA on (U05 A15, pkp-e2e#1034).
 const {forEachApp, launch, signIn, sql} = require('../../../probe');
 
 // AS=<username>: log in as this user instead of the author, and nothing else (the 500 only)
@@ -65,13 +69,13 @@ forEachApp(async (app) => {
             if (who !== 'signed out') await signIn(page, who, {password: who + who, contextPath: app.contextPath});
             await menus(app, page, who);
             if (who === 'rvaca') {
-                const menu = sql(app, "select navigation_menu_id from navigation_menus where context_id=1 and area_name='primary'").trim();
-                for (const lang of ['en', 'fr_CA']) {
+                for (const [area, lang] of [['primary', 'en'], ['primary', 'fr_CA'], ['user', 'en'], ['user', 'fr_CA']]) {
+                    const menu = sql(app, `select navigation_menu_id from navigation_menus where context_id=1 and area_name='${area}'`).trim();
                     await page.goto(app.url(`/index.php/${app.contextPath}/${lang}/about`));
                     const res = await page.request.get(app.url(`/index.php/${app.contextPath}/$$$call$$$/grid/navigation-menus/navigation-menus-grid/edit-navigation-menu?navigationMenuId=${menu}&rowId=${menu}`), {headers: {'X-Requested-With': 'XMLHttpRequest'}, failOnStatusCode: false});
                     const html = (await res.json().catch(() => ({}))).content || '';
-                    const items = await page.evaluate((h) => [...new DOMParser().parseFromString(h, 'text/html').querySelectorAll('#pkpNavAssigned .item_title')].map((e) => e.textContent.replace(/\s+/g, ' ').trim()), html);
-                    console.log(`[fact] ${app.name} menu form ${lang} ${res.status()} (${html.length} chars): ${JSON.stringify(items)}`);
+                    const items = await page.evaluate((h) => [...new DOMParser().parseFromString(h, 'text/html').querySelectorAll('#pkpNavAssigned .item_title')].map((e) => e.textContent.replace(/\s+/g, ' ').trim() + (e.querySelector('span.task_count') ? ' [badge]' : '')), html);
+                    console.log(`[fact] ${app.name} ${area} menu form ${lang} ${res.status()} (${html.length} chars): ${JSON.stringify(items)}`);
                 }
             }
         } finally {
