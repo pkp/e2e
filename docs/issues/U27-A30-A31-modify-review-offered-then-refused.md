@@ -24,12 +24,13 @@ when the window is left. The fault is in no release: it came with the
 reworked review window of August 2026, on `main` only.
 
 On a "Request Declined" row, an editor who wants to record the
-reviewer's review gets "Please correct one error. Go to error: This
-review not editable because it was declined." There is nothing in the
-form to correct. The save goes through only after "Resend Review
-Request", which emails the reviewer a new request unless "Do not send
-email to Reviewer." is ticked. The refusal does not mention that way
-round.
+reviewer's review gets "Please correct one error." There is nothing in
+the form to correct, and the reason, "This review not editable because
+it was declined.", is not shown on screen: only a screen reader gets
+it. The save goes through only after "Resend Review Request", which
+emails the reviewer a new request unless "Do not send email to
+Reviewer." is ticked, and only from a newly opened "Modify Review"
+window. The refusal does not mention that way round.
 
 A Funding coordinator assigned to a submission gets an "Error" dialog
 reading "The current role does not have access to this operation." on
@@ -55,7 +56,9 @@ Review" window into the "Review Details" window.
   External Review), but a manager must give it to someone and assign
   them to each submission; the test dataset has no such user.
 - **Way round**: on a declined request, "Resend Review Request" with
-  "Do not send email to Reviewer." ticked, then the same save. A Funding
+  "Do not send email to Reviewer." ticked, then "Modify Review" opened
+  again and the review entered again: in the refused window "Save
+  Changes" stays disabled. A Funding
   coordinator asks an editor to make the change, which is the intended
   path.
 
@@ -107,9 +110,10 @@ is disabled under "This review is incomplete and cannot be marked as
 complete yet.". The dialog and the window open, and the window takes
 the entries. "Save Changes" shows the notice "The form was not saved
 because 1 error(s) were encountered. Please correct these errors and
-try again." The window stays open with "Please correct one error. Go
-to error: This review not editable because it was declined."
-The save is answered:
+try again." The window stays open with "Please correct one error." and
+"Jump to next error", which moves nothing. The reason, "Go to error:
+This review not editable because it was declined.", is in a list only a
+screen reader gets. The save is answered:
 
 ```
 PUT /index.php/publicknowledge/api/v1/submissions/12/reviewAssignments/17/review
@@ -393,7 +397,7 @@ Tried on `main`, OJS and OMP:
   Section editor `dbuskins` on the journal. Their "Review Details"
   window offers no "Upload", and their "Modify Review" window does.
   After "Resend Review Request" the declined request's save goes
-  through (200, the row "Review Submitted").
+  through from a newly opened window (200, the row "Review Submitted").
 
 **Alternatives**
 

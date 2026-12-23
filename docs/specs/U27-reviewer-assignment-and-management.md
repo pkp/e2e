@@ -492,7 +492,11 @@ under the prompt "Record the response on behalf of the reviewer". Submit
       "this journal" too ⚠ [OMP6](#omp6)) and each question as an editable
       field, a required one marked "* Required". "Save Changes" with a
       required question empty is refused on screen, with "This field is
-      required." under the question, and nothing is saved.
+      required." under the question, and nothing is saved. "Save Changes"
+      then stays disabled until that question is answered; changing
+      another field does not enable it. {OJS} With "Recommendation" empty
+      too, the window's summary reads "Please correct 2 errors." and both
+      have to be filled. <sup>i</sup>
     - The "Reviewer Files": the "Upload" control lives here, not in the
       view window. It opens a three-step upload window ("1. Upload File",
       "2. Review Details", "3. Confirm"). Once that completes, the file is
@@ -542,9 +546,9 @@ under the prompt "Record the response on behalf of the reviewer". Submit
       valid.": it names no question. <sup>i</sup>
     - "Save Changes" then stays disabled in that window, whatever the
       editor changes there, even once they pick that row or tick that box
-      again. "Cancel" ("Yes" if the "Warning" below asks) and "Modify
-      Review" again open a new window, where "Save Changes" can be
-      pressed. <sup>i</sup>
+      again ⚠ [A63](#a63). "Cancel" ("Yes" if the "Warning" below asks)
+      and "Modify Review" again open a new window, where "Save Changes"
+      can be pressed. <sup>i</sup>
 
     What the new window saves depends on the question's type:
     - "Radio buttons": with that row picked again, "Save Changes" saves
@@ -568,9 +572,11 @@ under the prompt "Record the response on behalf of the reviewer". Submit
     not saved because 1 error(s) were encountered. Please correct these
     errors and try again.", "The submitted reviewer recommendation ID is
     not a valid for this Context." shows under "Recommendation", and the
-    window's summary reads "Please correct one error. Go to Recommendation: …". The window
-    stays open, nothing is saved, and "Save Changes" stays disabled until
-    a field changes; a listed choice then saves and closes the window.
+    window's summary reads "Please correct one error." (a screen reader
+    also reads out "Go to Recommendation: …" with the same reason). The
+    window stays open, nothing is saved, and "Save Changes" stays disabled
+    until another "Recommendation" is picked; changing another field does
+    not enable it. An active choice then saves and closes the window.
     <sup>i</sup>
 
     {OJS} When the review's own recommendation was switched off before the
@@ -582,6 +588,13 @@ under the prompt "Record the response on behalf of the reviewer". Submit
     sends, fails on the server with a value that is not one of the
     journal's recommendations, or not a number ⚠ [A60](#a60); the
     footnote gives it, sent by hand. <sup>[f-a60](#fn-a60)</sup>
+
+    Another editor can end a request that has no submitted review (Rule
+    14d) while this window is open on it. If they cancel it, "Save
+    Changes" is refused and stays disabled in that window
+    ⚠ [A63](#a63). If they unassign the reviewer, "Save Changes" answers
+    "Error" / "The requested resource was not found." / "OK", and the
+    window stays open with the button enabled. <sup>i</sup>
 
     The editor-only comment is editable nowhere. It stays display-only in
     both windows, in both apps. "Cancel" returns to the view window. With
@@ -694,9 +707,9 @@ under the prompt "Record the response on behalf of the reviewer". Submit
 
     {OJS} The save needs a "Recommendation". With none picked it is refused
     on screen, with "This field is required." under the select and the
-    summary "Please correct one error. Go to Recommendation: This field is
-    required."; nothing is saved, and "Save Changes" stays disabled until
-    the select changes.
+    summary "Please correct one error." (a screen reader also reads out
+    "Go to Recommendation: This field is required."); nothing is saved,
+    and "Save Changes" stays disabled until a recommendation is picked.
 
     On a press, a request without a review form (Rule 14b) requires
     nothing, and any save submits the review: pressed as the window opens,
@@ -713,9 +726,11 @@ under the prompt "Record the response on behalf of the reviewer". Submit
     row to the activity log ([A53](#a53), Side effects).
 
     A "Request Declined" row offers the button, the dialog and the window
-    too, but the save is refused with "This review not editable because it
-    was declined." ⚠ [A30](#a30); once the request is re-sent (Rule 19) it
-    goes through. Changing an already submitted review (Rule 14b) moves
+    too, but the save is refused, and the screen does not say that the
+    declined request is the reason ⚠ [A30](#a30). Once the request is
+    re-sent (Rule 19), a save goes through from a newly opened "Modify
+    Review" window; in the refused one "Save Changes" stays disabled
+    ⚠ [A63](#a63). Changing an already submitted review (Rule 14b) moves
     none of this: it keeps the reviewer's own submission date.
     <sup>i</sup>
 15. **Downloading a review.** The Review Details window's "Download Review
@@ -1561,16 +1576,17 @@ App-specific:
       not saved because 1 error(s) were encountered. Please correct these
       errors and try again.", "The submitted reviewer recommendation ID is
       not a valid for this Context." shows under "Recommendation", and the
-      window's summary reads "Please correct one error. Go to
-      Recommendation: …". The window stays open, nothing is saved, and
-      "Save Changes" stays disabled until a field changes.
+      window's summary reads "Please correct one error." (a screen reader
+      also reads out "Go to Recommendation: …" with the same reason). The
+      window stays open, nothing is saved, and "Save Changes" is disabled.
     - **"Save Changes" with a change**: replace the "For author and
-      editor" comment with "Revised by the editor." ({OJS}: also pick a
-      different "Recommendation", not the one switched off) and press
-      "Save Changes": the edit window closes, the page notice reads "Your
-      changes have been saved.", and the view window shows "Last modified
-      by {name}" under its title with the edited text ({OJS}: and the new
-      recommendation; a press has no recommendation field [OMP1](#omp1)).
+      editor" comment with "Revised by the editor." ({OJS}: "Save Changes"
+      stays disabled. Then pick a different "Recommendation", not the one
+      switched off: "Save Changes" is enabled). Press "Save Changes": the
+      edit window closes, the page notice reads "Your changes have been
+      saved.", and the view window shows "Last modified by {name}" under
+      its title with the edited text ({OJS}: and the new recommendation; a
+      press has no recommendation field [OMP1](#omp1)).
     - **The activity log**: lists "The following was modified in this
       review: Comments." ({OJS}: and a second row, "…Reviewer
       Recommendation.") attributed to the Editor, and no other "The
@@ -1720,9 +1736,10 @@ App-specific:
       "Submitted recommendation:" line and the "Recommendation" select is
       empty. Press "Save Changes": the save is refused, with "This field is
       required." under the select and the summary "Please correct one
-      error. Go to Recommendation: This field is required.", and "Save
-      Changes" stays disabled until the select changes. Pick a
-      "Recommendation" and, with nothing else entered, press "Save
+      error." (a screen reader also reads out "Go to Recommendation: This
+      field is required."), and "Save Changes" stays disabled until a
+      recommendation is picked. Pick a "Recommendation" and, with nothing
+      else entered, press "Save
       Changes": the "Modify Review" window closes. Press "Cancel": the row, "Request Sent" before, reads "Review
       Submitted" with the recommendation picked and "Read Review". The
       submission's activity log lists "The following was modified in this
@@ -1878,10 +1895,12 @@ Left out of the scenarios above, by reason:
   - the guard for A60 {OJS}: the older recommendation request no screen sends ([A60](#a60)), sent with a recommendation the journal does not have, and with one that is not a number, answers without a server error and adds no Activity Log row (Rule 14b): waits for the fix [report 2026-11-30]
   - the guard for A61: a file whose upload window is closed on "1. Upload File" in "Modify Review" is listed in the Review Details window after the edit window's "Cancel", without a reload (Rule 14b): waits for the fix [incidental 2026-12-18]
   - the guard for A62: on a site whose time zone is west of UTC, "Add Reviewer" and "Resend Review Request" each propose the site's today plus the weeks set for both dates (Rules 9, 19): waits for the fix [incidental 2026-12-23]
+  - the guard for A63: "Save Changes" refused in "Modify Review" on a declined request, the request re-sent in a second tab, then the comment changed in the window still open: "Save Changes" is enabled and saves (Rules 14b, 14d): waits for the fix [incidental 2026-12-23]
 - **Rarely met**:
   - submitting a review for the reviewer on a "Request Resent" row, on an accepted row holding no draft, or with a comment entered, and the row's menu, the reviewer's side and the missing acceptance email after any such save (Rule 14d, Side effects): an editor enters a review on a reviewer's behalf in a rare week
   - the Review Details window on a reminded, an accepted or a declined request with no review: "Reviewer Reminded:", "Request Accepted:" or "Request Declined:", and the empty blocks (Rule 14c): an editor opens the window to read a review, and on a request that has none only in a rare week
   - "Save changes to this review?" before modifying a complete review whose assignment has "Publicly Show Reviewer Comments" ticked, and the sentence the same box adds to "Mark this review as complete?" (Rules 14a, 14b): an editor completes or modifies a publicly shown review in a rare week
+  - a request cancelled, or its reviewer unassigned, by another editor while "Modify Review" is open on it, and the "Save Changes" that follows (Rule 14b): two editors working on one request in the same minutes
   - "Send Review To ORCID" with "Send this review to the reviewer's ORCID?" for a reviewer with an authenticated iD (Rules 3, 23): met only on a journal with ORCID enabled and a reviewer who linked an iD
   - the one-click placeholder in the editor's preview and a fresh keyed link per reminder (Settings, Rule 13): one-click access is off by default, and an editor with it on reads past the placeholder and never compares two reminders' links
   - "Editorial Notes" read-only in the reviewer search (Rules 5, 22): read there only after someone saved a note on that reviewer, a rare week
@@ -1893,7 +1912,7 @@ Left out of the scenarios above, by reason:
   - the "Reviewing Interests" tag field of Create New Reviewer (Fields): filled only when an editor creates an account with interests to record
   - the chooser's refill on a pick (Fields): needs an alternate template a journal seldom adds
   - the blank list sections omitted (Rule 5): seen only in an expanded entry
-  - "Modify Review" on a review with a review form: the questions editable, an empty required one refused (Rule 14b): the comment's path is the one scenario 16 walks
+  - "Modify Review" on a review with a review form: the questions editable, an empty required one refused and "Save Changes" disabled until it is answered (Rule 14b): the comment's path is the one scenario 16 walks
   - the unsaved-changes "Warning" on leaving "Modify Review" with something changed, a comment typed or {OJS} another recommendation chosen, and "No" keeping the change (Rule 14b): a close control
   - "View changes" opened to its "View Review" window (Side effects): scenario 16 reads the action, not the window behind it
   - "Cancel" in the Add Reviewer window with a reviewer chosen and its "Review Due Date" changed, and in the "Edit Review" window with a due date changed, closing without a question (Fields): a close control
@@ -1948,6 +1967,7 @@ Left out of the scenarios above, by reason:
   - A60 ({OJS} the older recommendation request no screen sends failing on a recommendation the journal does not have, after logging it as set; Rule 14b)
   - A61 (a file whose upload is closed at step 1 in "Modify Review" left out of the Review Details window until it is opened again; Rule 14b)
   - A62 (both proposed due dates a day late on a site whose time zone is west of UTC; Rules 9, 19, Settings)
+  - A63 ("Save Changes" in "Modify Review" disabled for good after some refusals, so everything entered has to be entered again; Rules 14b, 14d)
 - **No seed**:
   - the automatic reminder emails from the principal contact at the configured day-offsets, with their "Reviewer Reminded" and log stamps (Rule 13, Side effects, Settings)
   - a section's default "Review Form" preselected in the Add Reviewer window (Rule 10, Settings): the seed sets no default review form on a section
@@ -1995,7 +2015,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A22](#a22) | The Review Details window tells the editor to "upload the file below", but it has no upload control | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OMP2](#omp2) | {OMP} A press's "Add Reviewer" list opens with both review stages' reviewers, and the other stage's reviewer can be added | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [A26](#a26) | A reviewer removed with "Unassign Reviewer" gets the email under the subject "Your review … has been cancelled" | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
-| [A30](#a30) | "Modify Review" is offered on a "Request Declined" row, and its "Save Changes" is refused with "This review not editable because it was declined." | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
+| [A30](#a30) | "Modify Review" is offered on a "Request Declined" row, and its "Save Changes" is refused without the reason on screen | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
 | [A31](#a31) | An assistant-level participant is offered "Modify Review", and "Save Changes" answers "The current role does not have access to this operation.", while its "Upload" goes through | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
 | [OMP6](#omp6) | {OMP} On a press, the Review Details windows introduce a review form with "The questions this journal asks reviewers to answer." | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A32](#a32) | A Review Details window closed within a moment of opening, before its mark as viewed is saved, can leave the row "Review Submitted", and the dashboard's "View unread recommendation", until a page reload | 🐞 | minor | @blessie 2026-09-24 · risk accepted, not fixing |
@@ -2016,6 +2036,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A60](#a60) | {OJS} Editor's unknown reviewer recommendation is logged as set, then fails on the server | 🐞 | low · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [A61](#a61) | A file whose upload is closed at step 1 in "Modify Review" is kept, but the Review Details window leaves it out until it is opened again | 🐞 | minor | — |
 | [A62](#a62) | On a site west of UTC, "Add Reviewer" and "Resend Review Request" propose both due dates one day late | 🐞 | user-visible | — |
+| [A63](#a63) | After some refusals in "Modify Review", "Save Changes" stays disabled whatever the editor changes, and everything entered has to be entered again | 🐞 | user-visible | — |
 | [A4](#a4) | Editorial Notes are one shared note per reviewer; editing them on one submission silently rewrites them everywhere | ❓ | user-visible | — |
 | [A17](#a17) | The due-date pickers accept dates already past without any warning | ❓ | minor | — |
 | [A23](#a23) | {OJS} The Review Details window shows the recommendation twice, under two different labels | ❓ | minor | — |
@@ -2290,14 +2311,18 @@ On a "Request Declined" row the Review Details window offers an enabled
 row. "Save Changes" is refused only after the editor has entered the
 review: the notice reads "The form was not saved because 1 error(s) were
 encountered. Please correct these errors and try again." and the window's
-error summary "Please correct one error. Go to error: This review not
-editable because it was declined.". There is nothing to correct. Nothing is
-saved, the window stays open, the row stays "Request Declined", and leaving
-asks the unsaved-changes warning (Rule 14b). The button should sit disabled
+error summary "Please correct one error.", with a "Jump to next error" that
+moves nothing. The screen never says why: "Go to error: This review not
+editable because it was declined." is there for a screen reader only. There
+is nothing to correct. Nothing is saved, the window stays open, the row
+stays "Request Declined", and leaving asks the unsaved-changes warning
+(Rule 14b). The button should sit disabled
 with that reason beside it, as "Mark as Complete" does on an unanswered
-request (Rule 14c), or the message should name the way forward: once the
-request is re-sent with "Resend Review Request", the same save goes through.
-Since: 2026-08-29 (the modify-reviews rework) · Basis: probe, 2026-10-03.
+request (Rule 14c), or the message should show the reason and name the way
+forward: once the request is re-sent with "Resend Review Request", a save
+goes through from a newly opened "Modify Review" window. In the refused
+window "Save Changes" stays disabled ([A63](#a63)).
+Since: 2026-08-29 (the modify-reviews rework) · Basis: probe, 2026-12-23.
 <sup>[f-a30](#fn-a30)</sup>
 
 <a id="a31"></a>
@@ -2778,6 +2803,28 @@ The same fault puts the dates in some file lists a day off, "Files To Be
 Reviewed" in "Add Reviewer" among them
 (*[Submission files](U36-submission-files.md#a32)* A32).
 Since: 2024-09-06 (about two years) · Basis: probe, 2026-12-23. <sup>[f-a62](#fn-a62)</sup>
+
+<a id="a63"></a>
+**A63 — After some refusals in "Modify Review", "Save Changes" stays disabled and everything entered has to be entered again** · 🐞 · user-visible.
+In three cases a refused "Save Changes" leaves the button disabled for as
+long as that "Modify Review" window is open, whatever the editor changes in
+it:
+
+- the request is declined ([A30](#a30));
+- another editor cancelled the request while the window was open;
+- the review's form has a "Radio buttons" or "Checkboxes" question that
+  lost a row, and the reviewer had picked the row right after it (Rule 14b).
+
+The button stays disabled even when a save could now go through: after the
+declined request is re-sent in another tab, or once the radio question's
+row is picked again. The editor has to press "Cancel" and answer "Yes" to
+"The data on this form has changed. Do you wish to continue without
+saving?", which drops everything typed or picked, then open "Modify Review"
+again and enter it all once more. "No" leaves the entries beside the
+disabled button. Only a file uploaded in the window is kept. Changing a
+field should enable the button again, as it does after a refusal that
+belongs to that field, an empty "Recommendation" {OJS} for one.
+Since: 2026-08-29 (the modify-reviews rework) · Basis: probe, 2026-12-23. <sup>[f-a63](#fn-a63)</sup>
 
 ### OMP
 
@@ -3828,6 +3875,24 @@ radio or checkboxes, opened as "Gamma" and saved, with nothing changed
 and with the single-line question changed. No response of 500 or more and
 no page error. Kept script
 `shared/playwright/checks/U29/I1222/i1222.js`.
+Driven 2026-12-23 (Rules 14b, 14d; OJS and OMP `main`, two runs per app,
+a scratch journal or press per run, the Journal editor or Press editor).
+A required single-line question left empty: refused with no request sent;
+"Save Changes" stayed disabled after a radio, a checkbox, an extended
+text, a drop-down and the competing-interests answer were each changed,
+and was enabled by the question answered. {OJS} "Recommendation" was
+empty too: "Please correct 2 errors.", and one after the question was
+answered; picking one enabled the button and the save went through. {OJS}
+A recommendation switched off meanwhile: the button stayed disabled after
+the comment, the competing-interests answer and its box were changed and
+a file was uploaded, and was enabled by another recommendation. The
+reviewer unassigned in a second tab: the save answered 404 with the
+"Error" dialog quoted in the rule, and after "OK" the button was enabled
+(not pressed again). The request cancelled in a second tab: note f-a63.
+The "Go to …" items of every summary sit in a list drawn 1 by 1 pixel
+(`FormErrors.vue`, `<ul class="-screenReader">`). Kept script
+`shared/playwright/checks/U27/I5-1223/i5.js` (`PART=form`, `off`,
+`stale`).
 
 <a id="fn-j"></a>
 **j** — `ThankReviewerForm` (template `thankReviewerForm.tpl`, AFFW-645):
@@ -4627,8 +4692,17 @@ entry; the browser's save call answered 422 with `{"error":"This review not
 editable because it was declined."}` and the assignment read unchanged.
 `EditReview::prepareForValidation` refuses declined and cancelled
 assignments, while `ReviewDetailsModal.vue` disables the button only while
-the review loads. After "Resend Review Request" the same save went through
-and the row read "Review Submitted" (OMP, the same day).
+the review loads. After "Resend Review Request" the save went through
+and the row read "Review Submitted" (OMP, the same day). Driven again
+2026-12-23 (OJS and OMP `main`, two runs per app; the Journal editor or
+Press editor, the Journal Manager or Press Manager and an assigned Section
+Editor or Series Editor, all alike): the reason, "Go to error: …", sits in
+a list drawn 1 by 1 pixel (`FormErrors.vue`, `<ul class="-screenReader">`),
+and "Jump to next error" left the page where it was. With the request
+re-sent in a second tab, the refused window's "Save Changes" stayed
+disabled; from a window opened afterwards the save answered 200 (note
+f-a63). Kept script `shared/playwright/checks/U27/I5-1223/i5.js`
+(`PART=declined`, `levels`).
 Issue report: [pkp-e2e#702](https://github.com/pkp/e2e/issues/702) ([docs/issues/U27-A30-A31-modify-review-offered-then-refused.md](../issues/U27-A30-A31-modify-review-offered-then-refused.md)).
 
 <a id="fn-a31"></a>
@@ -5340,6 +5414,30 @@ report of their own that names this cause too and says its fix does not
 cover it: [pkp-e2e#1289](https://github.com/pkp/e2e/issues/1289) ([docs/issues/pkp-lib-10579-review-emails-dates-day-early-east-of-utc.md](../issues/pkp-lib-10579-review-emails-dates-day-early-east-of-utc.md)).
 Kept script `shared/playwright/checks/U36/I2-1223/check.js`
 (`PART=zone`; `ZONES=near` for São Paulo).
+
+<a id="fn-a63"></a>
+**f-a63** — Driven 2026-12-23 (Rules 14b, 14d; OJS and OMP `main`, lib/pkp
+`9329705245`, a scratch journal or press per run, two runs per app; the
+Journal editor or Press editor, and on the declined request also the
+Journal Manager or Press Manager and an assigned Section Editor or Series
+Editor). Each refused save answered 422, with `{"error":"This review not
+editable because it was declined."}`, the same with "cancelled", or
+`reviewFormResponses` (note i). "Save Changes" was read after each kind of
+field the window had was changed in turn: disabled every time. On the
+declined request that was the comment, the competing-interests radio and
+its box, {OJS} the recommendation, and a file upload; then the request was
+re-sent in a second tab and the comment changed again: still disabled.
+"Cancel" › "No" kept the entries and the disabled button; "Cancel" › "Yes"
+and "Modify Review" opened a window with the comment and recommendation
+empty and "Save Changes" enabled, and its save answered 200. On a request
+left declined, the new window's save was refused the same way. On the
+deleted row's radio question the row was picked again: still disabled, and
+saved from a new window. Mechanism: `Form.vue` `removeError()` clears an
+error only under the changed field's name, these are keyed `error` and
+`reviewFormResponses`, which name no field, and `FormPage.vue` disables the
+button while any error is left. Kept script
+`shared/playwright/checks/U27/I5-1223/i5.js` (`PART=declined`, `stale`,
+`gap`, `levels`).
 
 <a id="fn-omp1"></a>
 **f-omp1** — Mechanism in notes b, i, o: recommendation roster passed only

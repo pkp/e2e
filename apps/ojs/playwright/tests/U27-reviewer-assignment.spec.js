@@ -12,7 +12,7 @@
  * the record of everything else left out):
  * - 🐞 A1, A2, A7, A12, A13, A15, A16, A18, A19, A21, A22, A26, A30, A31,
  *   A32, A36, A39, A43, A44, A45, A46, A47, A49, A50, A51, A54, A55,
- *   A57, A58, A60, A61.
+ *   A57, A58, A60, A61, A62, A63.
  * - ❓ A4, A17, A23, A28, A29, A38, A42, A48, A52, A53, A56, A59.
  *
  * Seeding: scenario endpoints only; publicknowledge and the 18 seeded users
@@ -2278,7 +2278,7 @@ test.describe('reviewer-assignment', () => {
         // still active, the positive control). Chosen and saved, the save
         // is refused: the page notice, the reason under "Recommendation",
         // the window's summary; the window stays open and "Save Changes"
-        // stays disabled until a field changes.
+        // is disabled.
         await expect(select.locator('option', {hasText: switchedOff})).toHaveCount(1);
         await expect(select.locator('option', {hasText: 'Revisions Required'})).toHaveCount(1);
         await select.selectOption({label: switchedOff});
@@ -2300,17 +2300,18 @@ test.describe('reviewer-assignment', () => {
         await expect(editModal).toBeVisible();
         await expect(saveButton).toBeDisabled();
 
-        // "Save Changes": replace the "For author and editor" comment and
-        // pick a different recommendation, not the one switched off (the
-        // field change enables "Save Changes" again).
+        // "Save Changes" with a change: the "For author and editor" comment
+        // is replaced first, which leaves "Save Changes" disabled and the
+        // refusal standing (the view window's "Modified comment" after the
+        // save below is the control that the form took this change). Then a
+        // different recommendation, not the one switched off, is picked,
+        // and only that enables "Save Changes".
         const commentsEditorId = 'reviewDetailsForm-comments-control';
         await editorPage.waitForFunction(
             (id) => !!window.tinymce?.get(id)?.initialized,
             commentsEditorId,
             {timeout: 30_000}
         );
-        await select.selectOption({label: 'Revisions Required'});
-        await expect(saveButton).toBeEnabled();
         await editorPage.evaluate(
             ([id, value]) => {
                 const editor = window.tinymce.get(id);
@@ -2319,6 +2320,11 @@ test.describe('reviewer-assignment', () => {
             },
             [commentsEditorId, `<p>Modified comment ${tag}</p>`]
         );
+        await expect(modifyReviewCommentsBody(editModal)).toHaveText(`Modified comment ${tag}`);
+        await expect(recommendationSection(editModal).getByText(STALE_RECOMMENDATION, {exact: true})).toBeVisible();
+        await expect(saveButton).toBeDisabled();
+        await select.selectOption({label: 'Revisions Required'});
+        await expect(saveButton).toBeEnabled();
 
         // Control: the "For editor" comment offers no edit control in either
         // window — the edit window's one TinyMCE instance is the shared
@@ -2326,7 +2332,7 @@ test.describe('reviewer-assignment', () => {
         await expect(editModal.getByText(`Private remark ${tag}`)).toBeVisible();
         await expect(editModal.locator('.tox-tinymce')).toHaveCount(1);
 
-        // "Save Changes" with a change: the edit window closes, the page
+        // "Save Changes" pressed: the edit window closes, the page
         // notice reads "Your changes have been saved." (the no-change save's
         // notice gone first, so this one is the save's own), and the view
         // window refreshes with the attribution line and the edited values.
