@@ -875,9 +875,12 @@ catcher's address.
      statement with their submission." and save: editing any contributor
      now shows a required "Competing Interests" field (Settings;
      Fields).
-   - **An empty statement**: press Save with it empty: the save is
-     refused on the form: "This field is required." in red under the
-     field, and "Please correct one error." at the foot (Fields).
+   - **The field's label, on a preprint server**: the label of that field
+     reads "Competing Interests", as on a journal or press (Fields).
+   - **An empty statement**: pick "Canada" as Country if that box is
+     empty (⚠ [A16](#a16)) and press Save with the statement empty: the
+     save is refused on the form: "This field is required." in red under
+     the field, and "Please correct one error." at the foot (Fields).
    - **A statement**: type "No competing interests." and press Save: the
      panel closes (Rule 4; Fields).
    - **The setting off**: untick the setting: the field is gone from the
@@ -1107,9 +1110,6 @@ Left out of the scenarios above, by reason:
     `docs/issues/U41-A12-delete-role-button-label-sentence.md`): scenario
     5's "Delete Role", its button named "I understand the consequences,
     delete this role" [report 2026-10-03]
-  - the guard of the retired OPS2:
-    scenario 8 on a preprint server, the contributor form's field
-    labelled "Competing Interests" [report 2026-10-03]
   - an article, book or preprint page with four contributors listing a
     contributor's two affiliations in the order "Edit" lists them
     ([A26](#a26)): the guard the issue report proposes [report 2026-10-13]
@@ -2913,7 +2913,12 @@ then reads Preview.
 **s8 — scenario 8 seeding.** Scratch journal (the setting is mutated);
 any submission with a contributor. The re-tick is made on the same
 Metadata screen; no context passthrough exists for the setting
-(scenarios.md "Configuring a scratch context").
+(scenarios.md "Configuring a scratch context"). The label read is the
+preprint server suite's: the field's label in the contributor's "Edit",
+read whole apart from its required marker, since OPS2 (retired) showed
+link markup around the words (fn j). The seeded contributor has no
+Country (A16), so one is picked before the empty save, whose foot then
+counts the statement alone. All three apps.
 
 <a id="fn-s9"></a>
 **s9 — scenario 9 seeding.** Seeded journal. The Author is the roster

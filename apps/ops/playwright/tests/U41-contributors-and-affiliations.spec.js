@@ -17,7 +17,7 @@
  *
  * Deliberately NOT covered (register IDs; the spec's Coverage section
  * records everything else left out): A1, A3, A5, A7, A9, A10, A12, A14,
- * A22, A24, A25, A26, A27, A28, A29, A32, A33, OPS2 (🐞, never
+ * A22, A24, A25, A26, A27, A28, A29, A32, A33 (🐞, never
  * asserted either way); A2, A4, A6, A8, A11, A13, A16, A19 (❓, only
  * the scenario's own sentence); OMP1, OMP2 (no OPS surface).
  *
@@ -1719,13 +1719,16 @@ test.describe('Contributors & affiliations (U41)', () => {
 
         screen = await openContributors(page, tag, submissionId);
         panel = await screen.openEditPanel('Ada Author');
-        // The field is asserted by its guidance sentence and its editor —
-        // not its label: on a preprint server the label renders raw markup
-        // (OPS2, never asserted).
         await expect(panel.getByText(ciGuidance)).toBeVisible();
         await expect(
             page.locator(`iframe#${screen.controlId('competingInterests', 'en')}_ifr`)
         ).toBeVisible();
+
+        // "The field's label, on a preprint server": it reads "Competing
+        // Interests" and nothing more but its required mark (Fields).
+        await expect(
+            screen.fieldLabel(screen.formField(panel, 'competingInterests', 'en'))
+        ).toHaveText('Competing Interests * Required');
 
         // "An empty statement": Save with it empty is refused on the form:
         // "This field is required." in red under the field, and "Please

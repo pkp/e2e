@@ -77,6 +77,8 @@
  * Added 2026-12-11 (OPS `main` takes pkp-lib#11972, S1/S13): a field's
  * wrapper and its "* Required" mark (`formField`, `rolesField`,
  * `requiredMark`).
+ *
+ * Added 2026-12-23 (S8's label bullet): a field's label (`fieldLabel`).
  */
 const {expect} = require('@playwright/test');
 const {waitForEditorReady} = require('../../../../shared/playwright/support/richtext.js');
@@ -319,6 +321,12 @@ exports.ContributorsScreen = class ContributorsScreen {
         return panel
             .locator('.pkpFormField')
             .filter({has: this.page.getByRole('checkbox', {name: 'Author', exact: true})});
+    }
+
+    /** A field's label, read whole: a required field's text ends with its
+     * mark, "* Required" (`.reports/U41/screen-notes.md` topsU41). */
+    fieldLabel(field) {
+        return field.locator('.pkpFormFieldLabel');
     }
 
     /** A field's "* Required" mark (`.pkpFormFieldLabel__required` in its
