@@ -116,6 +116,21 @@ class CategorySeeder
     }
 
     /**
+     * Every path of the parsed plans, children included, for the keys that
+     * name a category of the same request (`users[].categories`).
+     *
+     * @return string[]
+     */
+    public static function paths(array $plans): array
+    {
+        $paths = [];
+        foreach ($plans as $plan) {
+            array_push($paths, $plan['path'], ...self::paths($plan['children']));
+        }
+        return $paths;
+    }
+
+    /**
      * Create one planned category and its children, depth first, the way
      * the window's "Save" does. Returns every created category as
      * {id, path, parentId}, the entry first.

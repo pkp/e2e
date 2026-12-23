@@ -94,6 +94,7 @@ abstract class PKPBootstrapSeeder
             (string) $contextParams['primaryLocale'],
             $contextParams['supportedFormLocales'] ?? [(string) $contextParams['primaryLocale']]
         );
+        $this->userSeeder->declareCategories(CategorySeeder::paths($categoryPlans));
         $userPlans = array_map(
             fn (Spec $spec) => $this->userSeeder->parse($spec, $this->structureKey()),
             $root->childList('users')

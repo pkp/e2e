@@ -615,7 +615,9 @@ abstract class PKPContextScenarioBuilder
             $primaryLocale,
             $contextParams['supportedFormLocales'] ?? [$primaryLocale]
         );
-        // users[] after customRoles[], whose keys it may name (U54).
+        // users[] after customRoles[], whose keys it may name (U54), and
+        // categories[], whose paths `users[].categories` names (U21).
+        $this->userSeeder->declareCategories(CategorySeeder::paths($categoryPlans), array_column($rolePlans, 'key'));
         $userPlans = array_map(
             fn (Spec $spec) => $this->userSeeder->parse($spec, $this->structureKey()),
             $root->childList('users')

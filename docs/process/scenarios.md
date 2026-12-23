@@ -620,7 +620,8 @@ Throwaway accounts. Each entry takes `username` and `roles` (both required;
 roles empty only beside `pastRoles`, below), `givenName` (default: the
 username), `familyName` (default: none), `email` (default
 `<username>@mail.test`), `password` (default: the username twice), `sections`
-or `series` (sub-editor assignments, by section abbrev or series path), and
+or `series` (sub-editor assignments, by section abbrev or series path; on
+`stable-3_5_0` `categories` too, last in the list below), and
 `orcid` plus `orcidIsVerified` for a pre-set ORCID iD, stored the way the
 submission key `author` below stores it (`orcidIsVerified: true` carries the
 sign-in completion's live permission, `false` the iD alone). Role keys are the
@@ -720,6 +721,24 @@ apps):
   (seed-facts.md), so moving it to another context (U63 Rule 28) adds the "new
   password" line and a move after one sign-in does not: seed the state the
   case names.
+- `categories`, **on `stable-3_5_0` only** (OJS, OMP; `main`'s copy refuses
+  the key, and there a manager ticks the box on screen): a list of `path`s
+  from the same request's `categories[]`, subcategories included. It is the
+  account ticked under "Editorial Assignments" in each category's window
+  (Settings › Journal or Press › "Categories", the category's name, "Assign
+  {name} as {role}", "OK"), so the window reopens with that box ticked. An
+  account with several roles is ticked once, under its Section Editor (Series
+  Editor) role, else its Editor one, as for `sections` and `series`. With
+  `submitWithCategories: true` an Author who picks the category in the wizard
+  gets that editor assigned, emailed and listed under "Participants" at the
+  submit, and the managers get no "needs an editor" alert, also when the
+  section or series has no editor. Refused (400): a path the request does not
+  declare, a path twice, and an account the window has no box for, i.e. with
+  no editor role that works on the Submission stage (a Journal Manager or a
+  Production Editor alone, an Author; on a preprint server everyone, whose
+  category window offers no box). The context is not created then, except when
+  the account's role is a `customRoles[]` one without that stage: that refusal
+  leaves the context behind, its path taken.
 
 ### `orcid`
 

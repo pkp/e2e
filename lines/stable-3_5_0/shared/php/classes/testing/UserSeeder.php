@@ -40,6 +40,11 @@
  * account's own Profile › "Notifications" › "Save" in the context
  * (saveNotifications(): the app's NotificationSettingsForm through
  * FormPost, acting as the account).
+ *
+ * U21 on stable-3_5_0 (this version's copy alone): `categories`, a list of
+ * category paths of the context, is the account ticked under "Editorial
+ * Assignments" in each category's window (assignToCategories(); parity
+ * ledger 2026-12-23).
  */
 
 namespace PKP\testing;
@@ -96,6 +101,27 @@ class UserSeeder
     public function customRoleCreated(string $key, int $userGroupId): void
     {
         $this->customRoles[$key]['id'] = $userGroupId;
+    }
+
+    /**
+     * The request's category paths, and the installed roles its `roles` key
+     * saves (whose stages may then differ from the registry's); null until
+     * declareCategories() has run (U21).
+     *
+     * @var ?array{paths: string[], savedRoles: string[]}
+     */
+    protected ?array $declaredCategories = null;
+
+    /**
+     * Register the request's `categories[]` paths before users[] is parsed,
+     * so `users[].categories` is refused before the context exists.
+     *
+     * @param string[] $paths
+     * @param string[] $savedRoles the role keys the request's `roles` names
+     */
+    public function declareCategories(array $paths, array $savedRoles = []): void
+    {
+        $this->declaredCategories = ['paths' => $paths, 'savedRoles' => $savedRoles];
     }
 
     /**
@@ -165,6 +191,7 @@ class UserSeeder
             throw new SpecException("{$spec->path}.disabled", 'disabled must be a boolean (the account disabled on Users & Roles)');
         }
         $notifications = $this->parseNotifications($spec);
+        $categories = $this->parseCategories($spec, $roles, $username);
         return [
             'specPath' => $spec->path,
             'username' => $username,
@@ -181,10 +208,76 @@ class UserSeeder
             'password' => (string) $spec->get('password', $username . $username),
             'structures' => (array) $spec->get($structureKey, []),
             'structureKey' => $structureKey,
+            'categories' => $categories,
             'orcid' => $orcid !== null ? (string) $orcid : null,
             'orcidIsVerified' => $orcidIsVerified,
             'notifications' => $notifications,
         ];
+    }
+
+    /**
+     * `categories` (U21): the paths of the categories the account is an
+     * editor of. Parse phase: no writes. A path the request does not
+     * declare is refused here, and so is an account whose roles the window
+     * has no box for; a role `roles` or `customRoles[]` gives its stages is
+     * left to assignToCategories(), which asks the saved role.
+     *
+     * @return string[]
+     */
+    protected function parseCategories(Spec $spec, array $roles, string $username): array
+    {
+        $paths = $spec->get('categories', []);
+        if (!is_array($paths) || !array_is_list($paths)) {
+            throw new SpecException("{$spec->path}.categories", 'categories must be a list of category paths (the account ticked under "Editorial Assignments" in each category\'s window)');
+        }
+        foreach ($paths as $i => $path) {
+            if (!is_string($path) || $path === '') {
+                throw new SpecException("{$spec->path}.categories.{$i}", 'Each entry is a category path');
+            }
+            if (array_search($path, $paths, true) !== $i) {
+                throw new SpecException("{$spec->path}.categories.{$i}", "The category \"{$path}\" is listed twice (the window has one box per person and role)");
+            }
+            if ($this->declaredCategories !== null && !in_array($path, $this->declaredCategories['paths'], true)) {
+                throw new SpecException("{$spec->path}.categories.{$i}", self::unknownCategory($path, $username));
+            }
+        }
+        if ($paths !== []) {
+            $offered = self::submissionStageEditorRoles();
+            $undecided = array_merge(array_keys($this->customRoles), $this->declaredCategories['savedRoles'] ?? []);
+            if (array_intersect(array_map('strval', $roles), $offered) === [] && array_intersect(array_map('strval', $roles), $undecided) === []) {
+                throw new SpecException("{$spec->path}.categories", self::noCategoryBox($username));
+            }
+        }
+        return $paths;
+    }
+
+    /**
+     * The installed editor roles (manager and sub-editor level) that work on
+     * the Submission stage, the ones a category's window lists people under.
+     *
+     * @return string[]
+     */
+    private static function submissionStageEditorRoles(): array
+    {
+        $keys = [];
+        $xml = simplexml_load_file(Core::getBaseDir() . '/registry/userGroups.xml');
+        foreach ($xml->group as $group) {
+            if (in_array((int) hexdec((string) $group['roleId']), [Role::ROLE_ID_MANAGER, Role::ROLE_ID_SUB_EDITOR], true)
+                && in_array((string) WORKFLOW_STAGE_ID_SUBMISSION, explode(',', (string) $group['stages']), true)) {
+                $keys[] = preg_replace('/^default\.groups\.name\./', '', (string) $group['name']);
+            }
+        }
+        return $keys;
+    }
+
+    private static function unknownCategory(string $path, string $username): string
+    {
+        return "Unknown category path \"{$path}\" for user \"{$username}\" (seed it with categories[])";
+    }
+
+    private static function noCategoryBox(string $username): string
+    {
+        return "The category window's \"Editorial Assignments\" has no box for \"{$username}\": none of the account's roles is an editor's that works on the Submission stage";
     }
 
     /**
@@ -568,6 +661,10 @@ class UserSeeder
             }
         }
 
+        if (($plan['categories'] ?? []) !== []) {
+            $this->assignToCategories($context, $user, $assignedGroups, $plan);
+        }
+
         // Profile › "Notifications" › "Save" by the account itself (U65),
         // after its roles and before a disable (a disabled account cannot
         // sign in to save it).
@@ -580,6 +677,57 @@ class UserSeeder
         }
 
         return $user;
+    }
+
+    /**
+     * Settings › <context> › "Categories", the category's window, the
+     * account ticked under "Editorial Assignments" and "OK": the
+     * subeditor_submission_group row CategoryForm::execute writes, on the
+     * category's assoc type. The box ("Assign <name> as <role>") is the
+     * account's sub-editor role, else its editor (manager-level) one, as
+     * for sections and series, among the roles the window lists: those that
+     * work on the Submission stage (CategoryForm::fetch). An account with
+     * none is a 400; on a preprint server that is everyone, the window
+     * offering no box there. Not run: the rest of the form's save (the
+     * category's own fields, unchanged).
+     *
+     * @param UserGroup[] $assignedGroups
+     */
+    protected function assignToCategories(Context $context, User $user, array $assignedGroups, array $plan): void
+    {
+        $specKey = "{$plan['specPath']}.categories";
+        $offeredIds = UserGroup::query()
+            ->withContextIds([$context->getId()])
+            ->withRoleIds([Role::ROLE_ID_MANAGER, Role::ROLE_ID_SUB_EDITOR])
+            ->withStageIds([WORKFLOW_STAGE_ID_SUBMISSION])
+            ->get()
+            ->map(fn (UserGroup $group) => (int) $group->id)
+            ->all();
+        $group = $this->pickSubEditorGroup(array_filter(
+            $assignedGroups,
+            fn (UserGroup $group) => in_array((int) $group->id, $offeredIds, true)
+        ));
+        if (!$group) {
+            throw new SpecException($specKey, self::noCategoryBox($user->getUsername()));
+        }
+        $subEditorsDao = DAORegistry::getDAO('SubEditorsDAO'); /** @var \PKP\context\SubEditorsDAO $subEditorsDao */
+        foreach ($plan['categories'] as $i => $path) {
+            $category = Repo::category()->getCollector()
+                ->filterByContextIds([$context->getId()])
+                ->filterByPaths([$path])
+                ->getMany()
+                ->first();
+            if (!$category) {
+                throw new SpecException("{$specKey}.{$i}", self::unknownCategory($path, $user->getUsername()));
+            }
+            $subEditorsDao->insertEditor(
+                $context->getId(),
+                $category->getId(),
+                $user->getId(),
+                Application::ASSOC_TYPE_CATEGORY,
+                $group->id
+            );
+        }
     }
 
     /**

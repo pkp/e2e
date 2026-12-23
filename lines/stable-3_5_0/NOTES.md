@@ -39,6 +39,20 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **The submission wizard's steps** are Details, Upload Files,
   Contributors, For the Editors, Review; `main` starts with Upload
   Files. A test that submits through the wizard asserts `main`'s order.
+  A reload opens Details again, whatever step was open.
+- **Editors a section or a category names** are assigned at the wizard's
+  submit in every journal, press and server, a scratch one included
+  (`seed-facts.md` and `scenarios.md` say the opposite, for `main`), so
+  the managers' "needs an editor" alert stays away there.
+- **A context seeded with `submissionAcknowledgement: 'off'`** opens
+  Settings › Workflow › "Emails" with "Do not send an email." selected.
+- **`edit_tasks` is no table on 3.5** (discussions are in `queries`), so a
+  kept script of `main` that reads it stops there.
+- **A preprint server's section with no abstract word limit stored** (a
+  new server's own one) makes the workflow's "Title & Abstract" answer
+  500; a seeded section with `wordCount: 0` gets a drive past it.
+- **A new press** stores its author roles as Author, Volume editor,
+  Chapter Author, Translator.
 - **Tasks & discussions** is another screen on 3.5 (U37).
 - **An editor reads a review** in the "Read Review" window ("Review:
   {submission title}", confirmed with "Confirm"); `main`'s "Review
@@ -52,7 +66,8 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **The article page's issue step** in the workflow is headed "Issue"
   where `main` has "Publication Settings".
 - **Seed keys with nothing behind them on 3.5** answer 400 or 500:
-  `enablePublicComments`, `contributors` (contributor types),
+  `enablePublicComments`, `contributors` (a journal's contributor types,
+  and a submission's `contributors[]`: add those on the wizard's step),
   `articleNumber` and `enableArticleNumber`, `metadata.dataCitations`,
   a JATS file's visibility, media variants, `tasks[]` with `type: 'task'`,
   `plugins.eidostheme` (3.5 ships the default theme alone) and
