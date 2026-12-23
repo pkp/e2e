@@ -2004,7 +2004,12 @@ the answer; the spec and the test are the record.
   the push rules of RUNBOOK step 10. `git fetch` before the push; when
   `main` moved during the session, rebase onto it keeping both sides of the
   sync logs; in `friction.md` and `incidentals.md` a row a session
-  deleted stays deleted, and only rows new on either side are kept. Then
+  deleted stays deleted, and only rows new on either side are kept. A
+  commit made in a worktree by copying files out of the clone drops what
+  another session pushed to those files since (eight incidentals rows on
+  2026-12-23, put back): the shared tracking files go over as a diff
+  (`git diff <base> -- <file>`, applied with `git apply --3way`), and the
+  commit's own diff is read before the push. Then
   push. A push that breaks CI breaks every app PR check.
 
 ## Standing duties
