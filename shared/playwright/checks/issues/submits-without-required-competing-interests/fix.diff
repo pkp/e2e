@@ -1,0 +1,19 @@
+--- a/lib/pkp/classes/submission/Repository.php
++++ b/lib/pkp/classes/submission/Repository.php
+@@ -429,6 +429,16 @@
+             }
+         }
+ 
++        // Competing interest statement required from every contributor in submission locale
++        if ($context->getData('requireAuthorCompetingInterests')) {
++            foreach ($publication->getData('authors') as $author) {
++                if (empty($author->getCompetingInterests($locale))) {
++                    $errors['contributors'][] = __('author.competingInterests.required');
++                    break;
++                }
++            }
++        }
++
+         // Required funders
+         if ($context->getData('funders') == $context::METADATA_REQUIRE) {
+             if ($submission->getData('funders')->isEmpty()) {
