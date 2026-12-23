@@ -1,0 +1,28 @@
+--- a/lib/pkp/classes/invitation/invitations/userRoleAssignment/handlers/api/UserRoleAssignmentReceiveController.php
++++ b/lib/pkp/classes/invitation/invitations/userRoleAssignment/handlers/api/UserRoleAssignmentReceiveController.php
+@@ -16,7 +16,6 @@
+ 
+ use APP\core\Application;
+ use APP\facades\Repo;
+-use Carbon\Carbon;
+ use Illuminate\Http\JsonResponse;
+ use Illuminate\Http\Request;
+ use Illuminate\Http\Response;
+@@ -127,16 +126,10 @@
+         foreach ($this->invitation->getPayload()->userGroupsToAdd as $userUserGroup) {
+             $userGroupHelper = UserGroupHelper::fromArray($userUserGroup);
+ 
+-            $dateStart = Carbon::parse($userGroupHelper->dateStart)->startOfDay();
+-            $today = Carbon::today();
+-
+-            // Use today's date if dateStart is in the past, otherwise keep dateStart
+-            $effectiveDateStart = $dateStart->lessThan($today) ? $today->toDateString() : $dateStart->toDateString();
+-
+             Repo::userGroup()->assignUserToGroup(
+                 $user->getId(),
+                 $userGroupHelper->userGroupId,
+-                $effectiveDateStart,
++                $userGroupHelper->dateStart,
+                 $userGroupHelper->dateEnd,
+                 (isset($userGroupHelper->masthead) && $userGroupHelper->masthead)
+             );
