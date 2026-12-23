@@ -12,6 +12,7 @@
 // Added 2026-12-21 (the refresh): a second request per app (CASES.*.second), and the editor's "Modify
 // Review" window, its "Save Changes", the Activity Log's "View changes", the reviewer's own completed step
 // 3 and the "Decline Submission" letter, copied from ../../U29/I1218/i1218.js (never required from there).
+// Added 2026-12-23 (the second refresh): setBoxes.
 const fs = require('fs');
 const path = require('path');
 const {idle, outFile, launch} = require('../../../probe');
@@ -507,6 +508,17 @@ async function pickRadio(page, question, label) {
     return {picked: label, checked: await field.getByRole('radio', {name: label, exact: true}).isChecked().catch(() => null)};
 }
 
+/** In "Modify Review", the boxes of the checkbox question set: `{label: true | false}`, a box already so left alone. */
+async function setBoxes(page, question, want) {
+    const field = modifyReview(page).locator('fieldset, .pkpFormField, [role=group]').filter({hasText: question}).last();
+    const out = {pressed: []};
+    for (const [label, on] of Object.entries(want)) {
+        const box = field.getByRole('checkbox', {name: label, exact: true});
+        if ((await box.isChecked()) !== on) { await box.setChecked(on, {force: true}); out.pressed.push(label); }
+    }
+    return out;
+}
+
 /**
  * "Save Changes" in "Modify Review": the save request's status, its body and the answer, the notices, the
  * window's error lines and whether it stays open. Never throws on the state a fix brings.
@@ -654,5 +666,5 @@ async function declineLetter(page) {
 module.exports = {
     T, sleep, flat, CASES, ENTRIES, createReviewForm, deleteOption, activateReviewForm, openWorkflow, giveReviewForm, openStep3, answerAll,
     reviewDetails, answerUnder, answersShown, pdfTextReader, openReviewDetails, closeReviewDetails, download, pressErrorOk, closeOpenMenu,
-    watchNotices, modifyReview, marksIn, openModifyReview, pickRadio, saveModifyReview, closeModifyReview, activityLogFormChanges, ownStep3, declineLetter,
+    watchNotices, modifyReview, marksIn, openModifyReview, pickRadio, setBoxes, saveModifyReview, closeModifyReview, activityLogFormChanges, ownStep3, declineLetter,
 };

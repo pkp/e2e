@@ -1187,7 +1187,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A17](#a17) | A review form question's answer options are lost after a "Save" refused for an empty question | 🐞 | medium | issues (claude), 2026-12-01 — re-verified |
 | [A19](#a19) | A form "Title" change already dropped at "Form Items" is asked about again by the window's "Close" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A21](#a21) | Saving, copying or (de)activating a review form after another manager added one breaks the "Review Forms" list | 🐞 | low · crash: script | issues (claude), 2026-12-07 — re-verified |
-| [A22](#a22) | Editors see another answer than the reviewer chose on a radio or checkbox review-form question that had an option deleted | 🐞 | high | issues (claude), 2026-12-21 — re-verified |
+| [A22](#a22) | Editors see another answer than the reviewer chose on a radio or checkbox review-form question that had an option deleted | 🐞 | high | issues (claude), 2026-12-23 — re-verified |
 | [A23](#a23) | A removed answer option is kept when "Save" is pressed before its row has faded out | 🐞 | minor | — |
 | [A2](#a2) | A form in use can still be deactivated, although the activation confirmation promises it cannot | ❓ | minor | — |
 | [A3](#a3) | A deadline saved as 0 or left empty makes Add Reviewer preset three weeks for the response but four for the review | ❓ | minor | — |
@@ -1484,24 +1484,24 @@ reads right. Every review made on such a form is exposed, because an
 option can be deleted only before the form's first review request, or
 on a copy of the form before any review.
 
-The answers the reviewers gave are stored intact; they are misread
-when shown. On `main`, "Review Details", its "Modify Review", the
-Activity Log's "View changes" and the review's XML download misread
-them, and nothing tells the editor. In "Modify Review" the save is
-refused while the reviewer's answer, a radio button or a ticked box,
-sits on C, even when the editor changed nothing or only another
-question. A radio button's answer saves once the editor picks C again in
-a newly opened window; a review with C ticked can never be saved,
-whatever the editor ticks or unticks. An editor who picks C and saves
-stores an answer that the reviewer's own review and the decision email
-to the author read as D. On 3.5 the editor's review window is right, and
-the XML and PDF downloads are wrong.
+On `main`, the wrong answers show in "Review Details", "Modify Review",
+the Activity Log's "View changes" and the review's XML download, with
+nothing to tell the editor; the PDF download fails there for another
+reason. On 3.5 the editor's review window is right, and the XML and PDF
+downloads are wrong.
+
+On `main`, "Modify Review" also refuses to save a review whose reviewer
+chose or ticked C, even with nothing changed, and its message does not
+say which question is at fault. A radio button question saves once the
+editor picks an option, after a refusal only in a newly opened window; a
+review with C ticked can never be saved. What the editor picks replaces
+the reviewer's answer and is misread in turn: the reviewer's own review
+and the decision email to the author show C as D, and D as no answer.
 
 The deletion is the red "×" on an option in the review form's item
 window, offered with no warning. A "Drop-down box" question that lost
 an option reads right.
-Since: 2024-11-14 (two years; the editor's windows since 2026-08-18) · Basis: probe, 2026-12-18; issue report walk, 2026-12-21; probe, 2026-12-22. <sup>f-a22</sup>
-Report: refresh owed — the probe of 2026-12-22 (OJS and OMP `main`) found the refusal in "Modify Review" wider than the Summary's "the save is refused while a ticked box sits on C": a radio's answer on C is refused too, both with nothing changed and with only another question changed; the radio saves once C is picked again in a new window, while a review with C ticked can never be saved, whatever is ticked or unticked (the Cause says so, the Summary does not). The Impact's "Lost" ("an editor's correction in "Modify Review" is either refused or saved one option off") leaves out that every other change to such a review is refused with it, and for good when C is ticked; an observation, no class or method the report names is changed (2026-12-22)
+Since: 2024-11-14 (two years; the editor's windows since 2026-08-18) · Basis: probe, 2026-12-18 and 2026-12-22; issue report walk, 2026-12-23. <sup>f-a22</sup>
 
 <a id="a23"></a>
 **A23 — A removed answer option is kept when "Save" is pressed before its row has faded out** · 🐞 · minor.

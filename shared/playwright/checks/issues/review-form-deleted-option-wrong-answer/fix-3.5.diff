@@ -1,0 +1,26 @@
+--- a/lib/pkp/classes/reviewForm/ReviewFormElement.php
++++ b/lib/pkp/classes/reviewForm/ReviewFormElement.php
+@@ -51,11 +51,22 @@
+     /**
+      * Get localized list of possible responses.
+      *
++     * A reviewer's answer to a checkbox or radio button element is stored as the
++     * position of the option in this list (templates/reviewer/review/reviewFormResponse.tpl),
++     * and deleting an option leaves a gap in the stored keys. The list of these
++     * two element types is therefore returned keyed by position, so that an answer
++     * looked up in it finds the option the reviewer chose (see pkp/pkp-lib#2437).
++     * A drop-down box stores the option's key, so its list keeps the stored keys.
++     *
+      * @return array
+      */
+     public function getLocalizedPossibleResponses()
+     {
+-        return $this->getLocalizedData('possibleResponses');
++        $possibleResponses = $this->getLocalizedData('possibleResponses');
++        if (is_array($possibleResponses) && in_array($this->getElementType(), [self::REVIEW_FORM_ELEMENT_TYPE_CHECKBOXES, self::REVIEW_FORM_ELEMENT_TYPE_RADIO_BUTTONS])) {
++            return array_values($possibleResponses);
++        }
++        return $possibleResponses;
+     }
+ 
+     //

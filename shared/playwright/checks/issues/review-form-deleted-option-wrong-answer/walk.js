@@ -25,11 +25,17 @@
 //        the entry is pressed too and its answer recorded: it fails there for another reason, U27 A55)
 //   12   (main) "Modify Review" › "Modify Review": what the window marks
 //   13   "Save Changes", nothing changed: the request, its answer and the notices
-//   14   "Read Review" on Gallego's [Favio's] review: Review Details, "Modify Review", "lv9d Gamma"
-//        picked under "lv9d radio", "Save Changes"
-//   15   "Activity Log": the lines, each form line's "View changes"
-//   16   Gallego [Favio]: the completed review's step 3
-//   17   `dbarnes`: "Decline Submission": the letter (read, then "Cancel" › "Cancel Decision")
+//   14   "Cancel", a new "Modify Review" window: "lv9d Delta" chosen, "lv9d Green" and "lv9d Blue" ticked,
+//        "Save Changes"
+//   (not a step) when that was refused: a third window with every box unticked, "Save Changes", "Cancel"
+//   15   "Read Review" on Gallego's [Favio's] review: Review Details, "Modify Review", "Save Changes" with
+//        nothing changed
+//   16   "Cancel", a new window: only "lv9d Red" ticked under "lv9d checkboxes", "Save Changes"
+//   17   "Cancel", a new window: "lv9d Gamma" chosen under "lv9d radio", "Save Changes"
+//   18   "Activity Log": the lines, each form line's "View changes"
+//   19   Gallego [Favio]: the completed review's step 3
+//   20   `dbarnes`: "Decline Submission": the letter (read, then "Cancel" › "Cancel Decision")
+// (3.5 has no "Modify Review": it skips 12-18 and reads the pages of 19 and 20 as a control.)
 // MODE=nb, the neighbour alone (fix in and out): steps 1-6 and 8-13 with no option deleted from the two
 //   questions, and a third, "lv9d drop-down" (Drop-down box: lv9d One … Four) with "lv9d Two" deleted;
 //   the reviewer also chooses "lv9d Four"; on main "Modify Review" › "Save Changes" must save.
@@ -166,38 +172,54 @@ forEachApp(async (app) => {
             r.close = await L.closeModifyReview(page);
             return r;
         });
+        // a new "Modify Review" window from the open Review Details: what it marks, `change` made in it, "Save Changes", "Cancel"
+        const again = async (label, change = null) => {
+            const r = await L.openModifyReview(page);
+            if (!r.offered) return r;
+            r.shown = await L.marksIn(L.modifyReview(page), QUESTIONS);
+            if (change) { r.change = await change(); r.after = await L.marksIn(L.modifyReview(page), QUESTIONS); }
+            r.save = await L.saveModifyReview(page);
+            await snap(`lv9d-${MODE}-${label}`);
+            r.close = await L.closeModifyReview(page);
+            return r;
+        };
+        const refused = (r) => !!(r && r.save && r.save.net.some((x) => x.s === 422));
+        if (!NB && o.modify && o.modify.offered) {
+            await step('putRight', () => again('put-right', async () => ({                                                         // 14
+                radio: await L.pickRadio(page, RADIO.question, 'lv9d Delta'),
+                boxes: await L.setBoxes(page, BOXES.question, {'lv9d Green': true, 'lv9d Blue': true}),
+            })));
+            if (refused(o.putRight)) await step('untick', () => again('untick', () => L.setBoxes(page, BOXES.question,              // not a step
+                Object.fromEntries(BOXES.options.filter((x) => x !== 'lv9d Yellow').map((x) => [x, false])))));
+        }
         await L.closeReviewDetails(page);
         if (!NB) {
-            await step('modify2', async () => {                                                                                   // 14
+            await step('details2', async () => {                                                                                  // 15
                 await L.openWorkflow(page, app, c.id);
                 const r = await L.openReviewDetails(page, c.second.name);
                 r.shown = await L.answersShown(page, QUESTIONS);
                 await snap(`lv9d-${MODE}-review-details2`);
-                Object.assign(r, await L.openModifyReview(page));
-                if (r.offered) {
-                    r.modifyShown = await L.marksIn(L.modifyReview(page), QUESTIONS);
-                    await snap(`lv9d-${MODE}-modify2-open`);
-                    r.pick = await L.pickRadio(page, RADIO.question, 'lv9d Gamma');
-                    r.save = await L.saveModifyReview(page);
-                    await snap(`lv9d-${MODE}-modify2-saved`);
-                    r.close = await L.closeModifyReview(page);
-                }
-                await L.closeReviewDetails(page);
                 return r;
             });
-            if (o.modify2 && o.modify2.offered) await step('log', async () => {                                                  // 15
+            if (o.modify && o.modify.offered) {
+                await step('unchanged2', () => again('modify2-unchanged'));                                                        // 15
+                await step('other2', () => again('modify2-other', () => L.setBoxes(page, BOXES.question, {'lv9d Red': true})));    // 16
+                await step('modify2', () => again('modify2-saved', () => L.pickRadio(page, RADIO.question, 'lv9d Gamma')));        // 17
+            }
+            await L.closeReviewDetails(page);
+            if (o.modify2 && o.modify2.offered) await step('log', async () => {                                                  // 18
                 await L.openWorkflow(page, app, c.id);
                 const r = await L.activityLogFormChanges(page, QUESTIONS);
                 await snap(`lv9d-${MODE}-log`);
                 return r;
             });
-            await step('own2', async () => {                                                                                      // 16
+            await step('own2', async () => {                                                                                      // 19
                 await signIn(page, c.second.username);
                 const r = await L.ownStep3(page, app, c.id, QUESTIONS);
                 await snap(`lv9d-${MODE}-own2-step3`);
                 return r;
             });
-            await step('letter', async () => {                                                                                    // 17
+            await step('letter', async () => {                                                                                    // 20
                 await signIn(page, 'dbarnes');
                 await L.openWorkflow(page, app, c.id);
                 return L.declineLetter(page);

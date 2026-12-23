@@ -24,3 +24,32 @@
      }
  
      //
+--- a/lib/pkp/api/v1/submissions/reviewAssignments/resources/ReviewResource.php
++++ b/lib/pkp/api/v1/submissions/reviewAssignments/resources/ReviewResource.php
+@@ -69,10 +69,26 @@
+         /** @var ReviewFormResponseDAO $reviewFormResponseDao */
+         $reviewFormResponseDao = DAORegistry::getDAO('ReviewFormResponseDAO');
+ 
++        /** @var ReviewFormElementDAO $reviewFormElementDao */
++        $reviewFormElementDao = DAORegistry::getDAO('ReviewFormElementDAO');
++        $reviewFormElements = $reviewFormElementDao->getByReviewFormId($reviewAssignment->getReviewFormId())->toAssociativeArray();
++
+         $responsesRaw = $reviewFormResponseDao->getReviewReviewFormResponseValues($reviewAssignment->getId());
+         $responsesFinal = [];
+ 
+         foreach ($responsesRaw as $elementId => $value) {
++            // An answer past the end of the list of options in every language belongs to no option. No checkbox
++            // or radio button carries it, so an editor could neither see nor remove it: leave it out.
++            $reviewFormElement = $reviewFormElements[$elementId] ?? null;
++            if (in_array($reviewFormElement?->getElementType(), [ReviewFormElement::REVIEW_FORM_ELEMENT_TYPE_CHECKBOXES, ReviewFormElement::REVIEW_FORM_ELEMENT_TYPE_RADIO_BUTTONS])) {
++                $optionCount = max(array_map(fn ($options) => count((array) $options), $reviewFormElement->getPossibleResponses(null) ?: [[]]));
++                if (is_array($value)) {
++                    $value = array_values(array_filter($value, fn ($index) => (int) $index < $optionCount));
++                } elseif ((int) $value >= $optionCount) {
++                    continue;
++                }
++            }
++
+             // Array responses are for checkboxes
+             // Old submissions via Step 3 review form would have submitted each value as a string
+             // Normalize to an array of integers to keep consistent with how new /review endpoints work.

@@ -1,7 +1,7 @@
 # Editors see another answer than the reviewer chose on a radio or checkbox review-form question that had an option deleted
 
 - **Severity** high
-- **Effort** small
+- **Effort** medium
 - **Kind** regression
 - **Affects**
   - main: OJS, OMP
@@ -11,13 +11,17 @@
 - **Introduced** the downloads: `pkp/pkp-lib#10226` for `pkp/pkp-lib#9873` · [d5d08a789a](https://github.com/pkp/pkp-lib/commit/d5d08a789a7d2a1b0defe13e643c500b828409b8) · 2024-11-14 · RobA (MrRob100); the editor's windows ("Review Details", "Modify Review", the Activity Log's "View changes"), on `main` only: `pkp/pkp-lib#13176` for `pkp/pkp-lib#13117` · [b5c86a8cb7](https://github.com/pkp/pkp-lib/commit/b5c86a8cb74d5f3c3a910f58e9e1e62cd659181f) · 2026-08-18 · Taslan Graham (taslangraham)
 - **Upstream** pkp/pkp-lib#13606 (open), this report's origin; no pull request names it. pkp/pkp-lib#2477 (open), covering the cause: radio and checkbox answers stored as the option's position
 - **Tracked in** [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), row `#13606`; spec U29 [A22](https://github.com/pkp/e2e/blob/main/docs/specs/U29-review-setup-and-review-forms.md#a22)
-- **Checked** 2026-12-21, each branch's tip (the commits in Evidence)
-- **Model** claude-mythos-5-2, parts on claude-opus-5-5
+- **Checked** 2026-12-23, each branch's tip (the commits in Evidence)
+- **Model** claude-mythos-5-2, parts on claude-opus-5-5, claude-opus-5-6
+
+Update 2026-12-23: what "Modify Review" on `main` refuses and
+overwrites is now described in full (Steps 14 to 17), and the fix also
+covers answers that editors already saved there.
 
 Update 2026-12-21: "Modify Review" and the Activity Log on `main`,
-read only in the code before, were walked (Steps 12 to 17); they show
-the same wrong answers, and an editor's save there reaches authors one
-option off.
+read only in the code before, were walked (now Steps 12 to 20); they
+show the same wrong answers, and an editor's save there reaches authors
+one option off.
 
 ## Summary
 
@@ -31,14 +35,19 @@ reads right. Every review made on such a form is exposed, because an
 option can be deleted only before the form's first review request, or
 on a copy of the form before any review.
 
-The answers the reviewers gave are stored intact; they are misread
-when shown. On `main`, "Review Details", its "Modify Review", the
-Activity Log's "View changes" and the review's XML download misread
-them, and nothing tells the editor. In "Modify Review" the save is
-refused while a ticked box sits on C, and an editor who picks C and
-saves stores an answer that the reviewer's own review and the decision
-email to the author read as D. On 3.5 the editor's review window is
-right, and the XML and PDF downloads are wrong.
+On `main`, the wrong answers show in "Review Details", "Modify Review",
+the Activity Log's "View changes" and the review's XML download, with
+nothing to tell the editor; the PDF download fails there for another
+reason. On 3.5 the editor's review window is right, and the XML and PDF
+downloads are wrong.
+
+On `main`, "Modify Review" also refuses to save a review whose reviewer
+chose or ticked C, even with nothing changed, and its message does not
+say which question is at fault. A radio button question saves once the
+editor picks an option, after a refusal only in a newly opened window; a
+review with C ticked can never be saved. What the editor picks replaces
+the reviewer's answer and is misread in turn: the reviewer's own review
+and the decision email to the author show C as D, and D as no answer.
 
 The deletion is the red "×" on an option in the review form's item
 window, offered with no warning. A "Drop-down box" question that lost
@@ -46,21 +55,21 @@ an option reads right.
 
 ## Impact
 
-- **Lost**: no stored answer is lost, but the editor reads wrong ones,
-  and on `main` an editor's correction in "Modify Review" is either
-  refused or saved one option off.
+- **Lost**: on `main`, the reviewer's answer to a question the editor
+  changes in "Modify Review"; the questions left alone keep theirs. The
+  old answer remains only in the Activity Log's stored data, and "View
+  changes" misreads it, so getting it back takes a look in the database.
 - **Who**: journal or press managers, editors, section or series
   editors and assistants, who read, correct and download reviews.
   Authors read the reviewer's answers right in their "Read Review" and
-  in a decision email, unless an editor saved the review in "Modify
-  Review" on `main`. Downloads an editor forwards carry the wrong
-  answers, and so, on OJS `main`, do the published peer reviews (read
-  in the code).
+  in a decision email, unless an editor changed them in "Modify Review".
+  Downloads an editor forwards carry the wrong answers, and so, on OJS
+  `main`, do the published peer reviews (read in the code).
 - **Way round**: on `main`, none in the editor's screens for a review
-  already submitted. Drafting a decision email shows the right answers to the questions
-  "Included in message to author". For later reviews a manager can
-  "Copy" the form, delete the question in the copy, create it again
-  with the options wanted and make the copy the active form.
+  already submitted. Drafting a decision email shows the right answers
+  to the questions "Included in message to author". For later reviews a
+  manager can "Copy" the form, delete the question in the copy, create
+  it again with the options wanted and make the copy the active form.
 
 High: a core task, reading a review, gives a wrong result on `main`
 with nothing to tell it apart, after an ordinary edit of the form. That
@@ -144,19 +153,34 @@ stops at step 11]:
 12. In the window of step 9 press "Modify Review", then "Modify Review"
     in the "Modify this review?" dialog.
 13. Press "Save Changes" without changing anything.
-14. Close the windows. Press "Read Review" on Adela Gallego's [Gonzalo
-    Favio's] row, then "Modify Review" and "Modify Review" again.
-    Choose "lv9d Gamma" under "lv9d radio", the reviewer's own answer,
-    and press "Save Changes".
-15. Close the windows and press "Activity Log". On the line "The
+14. Press "Cancel" and open "Modify Review" again as in step 12. Give
+    the window the reviewer's answers: choose "lv9d Delta" under "lv9d
+    radio", and tick "lv9d Blue" beside "lv9d Green" under "lv9d
+    checkboxes". Press "Save Changes".
+15. Close the windows. Press "Read Review" on Adela Gallego's [Gonzalo
+    Favio's] row, open "Modify Review" as in step 12, and press "Save
+    Changes" without changing anything.
+16. Press "Cancel" and open "Modify Review" again. Tick "lv9d Red"
+    under "lv9d checkboxes", leave "lv9d radio" as it is, and press
+    "Save Changes".
+17. Press "Cancel" and open "Modify Review" again. Choose "lv9d Gamma"
+    under "lv9d radio", the reviewer's own answer, and press "Save
+    Changes".
+18. Close the windows and press "Activity Log". On the line "The
     following was modified in this review: Review Form. Select "View
     changes" to see a detailed summary of all modifications." press the
     arrow, then "View changes".
-16. Sign in as `agallego` [`gfavio`], open the review of step 7 and
+19. Sign in as `agallego` [`gfavio`], open the review of step 7 and
     its "3. Download & Review" tab.
-17. Sign in as `dbarnes`, open the workflow and press "Decline
+20. Sign in as `dbarnes`, open the workflow and press "Decline
     Submission". Read the email to the author, then press "Cancel" and
     "Cancel Decision".
+
+A "Cancel" with something changed asks "The data on this form has
+changed. Do you wish to continue without saving?"; press "Yes". When
+checking a fix: a save that goes through closes "Modify Review" by
+itself, so skip the "Cancel" that starts the next step, and leave an
+option that is already chosen as it is.
 
 **Expected**: in step 9 the window shows "lv9d Delta" under "lv9d
 radio" and "lv9d Green" and "lv9d Blue" under "lv9d checkboxes". The
@@ -168,12 +192,14 @@ XML file of step 10 reads
 ```
 
 and the PDF of step 11 marks the same three options. "Modify Review"
-in step 12 has the same options chosen, and step 13 saves. In step 14
-Review Details and "Modify Review" show "lv9d Gamma" and "lv9d Blue",
-so the save changes nothing and step 15 finds no such line in the
-Activity Log. Step 16 shows "lv9d Gamma" and "lv9d Blue", and the
-email of step 17 quotes "lv9d Delta", "lv9d Green", "lv9d Blue" for
-Aisla McCrae and "lv9d Gamma", "lv9d Blue" for Adela Gallego.
+in step 12 has the same options chosen, and steps 13 and 14 save. In
+step 15 Review Details and "Modify Review" show "lv9d Gamma" and "lv9d
+Blue", and the save goes through. Step 16 saves "lv9d Red" beside them,
+and step 17 changes nothing more. Step 18 finds one "Review Form" line,
+from step 16, whose "View changes" shows "lv9d Red" added. Step 19 shows "lv9d Gamma",
+"lv9d Red" and "lv9d Blue", and the email of step 20 quotes "lv9d
+Delta", "lv9d Green", "lv9d Blue" for Aisla McCrae and "lv9d Gamma",
+"lv9d Blue", "lv9d Red" for Adela Gallego.
 
 **Observed**:
 
@@ -207,18 +233,35 @@ Aisla McCrae and "lv9d Gamma", "lv9d Blue" for Adela Gallego.
   422 {"reviewFormResponses":["The response submitted for the review question with element ID 2 is not valid."]}
   ```
 
-- Step 14: Review Details shows nothing under "lv9d radio" and "lv9d
+- Step 14: the new window opens as in step 12. The save is refused
+  again, with the same notices:
+
+  ```
+  {"reviewerRecommendationId":1,"reviewFormResponses":{"1":3,"2":[1,2,3]}}
+  422 {"reviewFormResponses":["The response submitted for the review question with element ID 2 is not valid."]}
+  ```
+
+- Step 15: Review Details shows nothing under "lv9d radio" and "lv9d
   Green" under "lv9d checkboxes"; "Modify Review" has no radio button
-  chosen and "lv9d Green" ticked. With "lv9d Gamma" chosen, "Save
-  Changes" answers "Your changes have been saved."
-- Step 15: the line is there, by Daniel Barnes. "View changes" shows
-  "lv9d Gamma" and "lv9d Green" under "UPDATED FORM RESPONSES", and
-  nothing and "lv9d Green" under "PREVIOUS FORM RESPONSES". The
+  chosen and "lv9d Green" ticked. The save is refused with the notices
+  of step 13, now for the radio question [OMP: assignment 23]:
+
+  ```
+  POST /index.php/publicknowledge/api/v1/submissions/7/reviewAssignments/12/review
+  {"reviewerRecommendationId":1,"reviewFormResponses":{"1":1,"2":[2]}}
+  422 {"reviewFormResponses":["The response submitted for the review question with element ID 1 is not valid."]}
+  ```
+
+- Step 16: refused in the same way, so "lv9d Red" is not saved.
+- Step 17: "Your changes have been saved."
+- Step 18: the line is there once, by Daniel Barnes. "View changes"
+  shows "lv9d Gamma" and "lv9d Green" under "UPDATED FORM RESPONSES",
+  and nothing and "lv9d Green" under "PREVIOUS FORM RESPONSES". The
   reviewers' own submissions logged only "The round 1 review assigned
   to … has been completed.", with no answers to view.
-- Step 16: the reviewer's own form has "lv9d Delta" chosen and "lv9d
+- Step 19: the reviewer's own form has "lv9d Delta" chosen and "lv9d
   Blue" ticked.
-- Step 17: the email quotes Adela Gallego [Gonzalo Favio] as "lv9d
+- Step 20: the email quotes Adela Gallego [Gonzalo Favio] as "lv9d
   radio lv9d Delta lv9d checkboxes lv9d Blue", and Aisla McCrae [Al
   Zacharia] as "lv9d radio lv9d Delta lv9d checkboxes lv9d Green lv9d
   Blue".
@@ -254,8 +297,9 @@ not declined. A form is locked from the moment it is first given to a
 reviewer, and "Copy" makes an unlocked form with the same items.
 
 The code that reads a stored answer, here "the readers", took it as
-a position until 3.5, and that code still does. The template itself does, for the reviewer's and the author's
-read-only copy, and on 3.5 for the editor's review window too.
+a position until 3.5, and that code still does. The template itself
+does, for the reviewer's and the author's read-only copy, and on 3.5
+for the editor's review window too.
 `ReviewerComments::getReviewFormComments()`
 (`classes/mail/traits/ReviewerComments.php`, lines 125 to 126; the
 reviews quoted into decision emails) and the Review Report plugin
@@ -279,20 +323,43 @@ reading. `ReviewResource::getReviewFormElementPossibleResponses()`
 lines 170 to 185) gives each option its key as `value`. Review Details
 prints, and "Modify Review" marks, the option whose value equals the
 stored answer. Here the stored `1` (Gamma's position) has no key, as
-key 1 was deleted, so it marks nothing. On 3.5 the
-window drew the reviewer's own template, which is why it reads right
-there.
+key 1 was deleted, so it marks nothing. On 3.5 the window draws the
+reviewer's own template, which is why it reads right there.
 
 "Modify Review" starts each question from the stored answer and posts
-it back. `EditReview::isValidReviewFormFieldResponse()`
+every question of the form at each save, changed or not
+(`addReviewFormFields()` and `getReviewFormValues()` in ui-library's
+`src/managers/ReviewerManager/useReviewContentFields.js`).
+`EditReview::isValidReviewFormFieldResponse()`
 (`api/v1/submissions/reviewAssignments/formRequests/EditReview.php`,
 lines 207 to 243) accepts an answer only when `array_key_exists()`
-finds it among the keys, so a stored `1` is refused with 422. On a
-checkbox question that `1` stays in the field's value and in every
-post, since no box has the value `1` for the editor to untick, so that
-review cannot be saved. An answer the editor picks is stored as the option's key, which the
-template and `ReviewerComments` read as a position: "lv9d Gamma" (key
-2) reads as "lv9d Delta" (position 2).
+finds it among the keys, and one refused answer refuses the whole save
+with 422. So every save that still posts a stored `1` is refused.
+
+On a radio question, picking any option replaces the `1`, and the save
+goes through. On a checkbox question the `1` stays in the field's value
+and in every post, since no box has the value `1` for the editor to
+untick, so that review can never be saved.
+
+`ReviewAssignmentController::editReview()` writes only the questions
+whose posted answer differs from the stored one. An option the editor
+picks is stored as its key, which the template and `ReviewerComments`
+read as a position:
+
+| The editor picks | Stored | The reviewer's own review and the decision email show |
+|---|---|---|
+| "lv9d Alpha" | `0` | "lv9d Alpha" |
+| "lv9d Gamma" | `2` | "lv9d Delta" |
+| "lv9d Delta" | `3` | nothing: no option is at position 3 |
+
+A box behaves the same: "lv9d Blue" ticked by the editor is added as
+`3`, which shows as nothing.
+
+That a refused save needs a new window is a separate fault, which the
+fix below leaves. The 422 names `reviewFormResponses`, which is no
+field of the form, so `removeError()` in ui-library's `Form.vue` never
+clears it when a field changes, and `FormPage.vue` keeps "Save Changes"
+disabled.
 
 The Activity Log entry of that save is written by
 `ReviewAssignmentController::editReview()` through
@@ -302,7 +369,9 @@ The Activity Log entry of that save is written by
 with the raw answers, and
 `SubmissionReviewEventLogGridHandler::formatReviewFormOptions()` marks
 an option when its key is among them, so "View changes" shows the
-answers as the editor's windows do. A reviewer's own submission writes
+answers as the editor's windows do. The entry's `reviewFormResponseOld`
+setting (`event_log_settings`) holds the replaced answer as it was
+stored, under `selectedResponses`. A reviewer's own submission writes
 no such entry.
 
 Reach, beyond what the Steps walk:
@@ -325,10 +394,14 @@ Reach, beyond what the Steps walk:
 
 ## Proposed fix
 
-A proposal: return the list of a radio or checkbox question keyed by
-position from the one accessor every reader uses,
-`ReviewFormElement::getLocalizedPossibleResponses()`
-([fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/review-form-deleted-option-wrong-answer/fix.diff)):
+A proposal, in two parts
+([fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/review-form-deleted-option-wrong-answer/fix.diff);
+3.5 needs the first alone,
+[fix-3.5.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/review-form-deleted-option-wrong-answer/fix-3.5.diff)).
+
+The first part is the fix: return the list of a radio or checkbox
+question keyed by position from the one accessor every reader uses,
+`ReviewFormElement::getLocalizedPossibleResponses()`:
 
 ```diff
      public function getLocalizedPossibleResponses()
@@ -362,20 +435,47 @@ because its answers are keys. The item window and its "Response
 Options" list read `getPossibleResponses(null)`, so they keep the
 stored keys they need for their rows.
 
-Tried on `main`, on OJS and OMP, over all seventeen steps. With the
-fix, Review Details shows "lv9d Delta" and "lv9d Green", "lv9d Blue"
-at step 9, the XML of step 10 reads as Expected, "Modify Review" marks
-the reviewer's answers and step 13 saves. At step 14 the windows show
-"lv9d Gamma" and "lv9d Blue", the save leaves the stored answers as
-they were and logs no change, and the reviewer's own review and the
-decline email read "lv9d Gamma", "lv9d Blue". The control cases read
-the same with the fix in and out: two questions that never lost an
-option and a drop-down that lost its second one show, download and save
-through "Modify Review" the options the reviewer chose. The diff
-applies as written to 3.5, where it was tried on OJS on 2026-12-09 and
-gave the XML and the PDF of step 11 as Expected; the code it reaches
-there has not changed since, and 3.5 has none of the editor's windows
-the update walked.
+The second part is for `main` only, where editors may already have
+saved the last option's key. With the first part alone such an answer
+(`3`, with three options left) is past the end of the list: the save is
+refused while a radio question holds it, and a checkbox question that
+holds it can never be saved, the same dead end moved to the last
+option. `ReviewResource::getReviewFormResponses()` therefore leaves out
+an answer past the end of the list, which no button or box shows
+(shortened here; `fix.diff` also loads the form's questions):
+
+```diff
+         foreach ($responsesRaw as $elementId => $value) {
++            $reviewFormElement = $reviewFormElements[$elementId] ?? null;
++            if (in_array($reviewFormElement?->getElementType(), [ReviewFormElement::REVIEW_FORM_ELEMENT_TYPE_CHECKBOXES, ReviewFormElement::REVIEW_FORM_ELEMENT_TYPE_RADIO_BUTTONS])) {
++                $optionCount = max(array_map(fn ($options) => count((array) $options), $reviewFormElement->getPossibleResponses(null) ?: [[]]));
++                if (is_array($value)) {
++                    $value = array_values(array_filter($value, fn ($index) => (int) $index < $optionCount));
++                } elseif ((int) $value >= $optionCount) {
++                    continue;
++                }
++            }
+```
+
+It counts the longest list of all languages, so an answer that only
+another language's list holds is still refused rather than dropped
+(read in the code). The next save then stores what the window shows:
+the stray box goes, and a radio question left without a choice loses
+its stray answer. That save adds a "Review Form" line to the Activity
+Log.
+
+Tried on `main`, on OJS and OMP: every step but 11, which is for 3.5,
+shows Expected, and "lv9d Red", which the editor adds at step 16, reads
+the same in "View changes", the reviewer's own review and the decline
+email. Tried too on a review where the editor had chosen "lv9d Delta"
+and ticked "lv9d Blue" before the fix. With the first part alone every
+save of it was refused. With both parts it saved, and "lv9d Delta"
+chosen again read right for the reviewer and in the email.
+
+Two questions that never lost an option, and a drop-down that lost its
+second one, read and save the same with the fix in and out. On 3.5 the
+first part was tried on OJS and gave the XML and the PDF of step 11 as
+Expected.
 
 **Alternatives**
 
@@ -397,13 +497,20 @@ the update walked.
   the log's formatter and the public peer reviews) beside the email's
   own copy, and the next reader misses it again, as the download did.
 
+- Repair the answers editors already saved, instead of the second part.
+  In a mixed answer such as `[2,3]` the `2` is the reviewer's position
+  and the `3` an editor's key, so no rule over the values alone puts
+  them right.
+
 **What goes with it**
 
-- No data repair: the reviewers' answers are positions and stay valid.
-  An answer an editor saved through "Modify Review" on such a question
-  holds a key one option off, but only on `main`, which no release
-  carries; an install running `main` would correct such a review by
-  hand.
+- No migration: the reviewers' answers are positions and stay valid,
+  and no release has "Modify Review". On an install that runs `main`,
+  an answer an editor picked before the fix has to be corrected by hand
+  in "Modify Review". A stored key that is also a position ("lv9d
+  Gamma", key 2, reads as "lv9d Delta") cannot be told from a
+  reviewer's answer by its value. The Activity Log's "Review Form"
+  lines show which reviews were changed.
 - The activity log draws each entry from the snapshot of options and
   answers it stored when it was written
   (`SubmissionReviewEventLogGridHandler::formatReviewFormOptions()`).
@@ -411,23 +518,25 @@ the update walked.
   written keep their keyed snapshot and show what they showed before.
 - The copies of the renumbering in `ReviewerComments` and the Review
   Report plugin become no-ops and can go later.
-- The test to add: a unit test of
+- The tests to add: a unit test that `ReviewResource` leaves out an
+  answer past the end of the list, and one of
   `ReviewFormElement::getLocalizedPossibleResponses()` with the lists
   `[0 => 'a', 2 => 'c', 3 => 'd']` and `[1 => 'a', 2 => 'b', 3 => 'c']`
   for each of the three types (lib/pkp has no test for review forms
   yet), and an end-to-end scenario that downloads and modifies a review
   answered on a question that lost an option.
 
-Small: one method in lib/pkp and a unit test, with no data repair for
-any release.
+Medium: a few lines in one method of each of two classes, with their
+unit tests, and
+no migration. 3.5 needs only the first method.
 
 ## Evidence
 
 - Kept script:
   [walk.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/review-form-deleted-option-wrong-answer/walk.js)
-  (helpers in `lib.js` beside it) takes Steps 1 to 17 on OJS and OMP.
+  (helpers in `lib.js` beside it) takes Steps 1 to 20 on OJS and OMP.
   On 3.5 it records that Review Details offers no "Modify Review" and
-  skips steps 12 to 15; it still opens the pages of steps 16 and 17 as
+  skips steps 12 to 18; it still opens the pages of steps 19 and 20 as
   a control, and they read both reviewers' answers right there
   ("lv9d Gamma", "lv9d Blue" for Adela Gallego [Gonzalo Favio]), since
   nothing changed them. It keeps each download, and a PDF's first page as a picture,
@@ -445,31 +554,46 @@ any release.
   `Class "ReviewFormElement" not found` (U27 A55), the only server
   errors of the walks; no page script failed. It downloaded the PDF of
   step 8 first, as the precondition on a first review PDF (U27 A49)
-  says, and did not try an XML entry without it. After step 17 it read
-  the stored options and answers from the database: Adela Gallego's
-  radio answer went from `1` to `2` with the editor's save of step 14
-  (OMP: Gonzalo Favio's, the same). Step 17's email was read in the
-  composer and the decision cancelled; no decision was recorded.
+  says, and did not try an XML entry without it. After step 14's
+  refusal it opened one more "Modify Review" window, unticked every box
+  and pressed "Save Changes": refused the same way, the post holding
+  `"2":[1]`. After step 20 it read the stored options and answers from
+  the database: Adela Gallego's radio answer went from `1` to `2` with
+  the editor's save of step 17 (OMP: Gonzalo Favio's, the same). Step
+  20's email was read in the composer and the decision cancelled; no
+  decision was recorded.
 - The Preconditions' ids: submissions 7 (OJS) and 16 (OMP), their
   titles, and the review assignments 10, 11 and 12 (`phudson`,
   `amccrae`, `agallego`) and 21, 22 and 23 (`agallego`, `alzacharia`,
   `gfavio`) are the same in the `main` and the `stable-3_5_0` datasets
-  (both loaded from pkp/datasets 80d7524e, 2026-12-20, and read in the
-  database). 3.5 releases: d5d08a789a is in lib/pkp's tags
-  `3_5_0rc2` and `3_5_0-0` to `3_5_0-7`, every 3.5.0 release.
-- The fix trial: `fix.diff` applied to the app root (OJS, then OMP, each
-  under its own lock), the walk (`PROBE_RUN=fix`), the walk with
-  `MODE=nb` (`nb-in`), the diff reverted, then `MODE=nb` again
-  (`nb-out`), the dataset reloaded before each. With the fix the only server
-  errors were step 11's PDF entry (U27 A55). On 3.5 the diff was tried
-  on 2026-12-09, on OJS alone and the walk once; OMP's 3.5 and the
-  neighbour on 3.5 were not tried.
+  (loaded from pkp/datasets afb4690, 2026-12-22). 3.5 releases:
+  d5d08a789a is in lib/pkp's tags `3_5_0rc2` and `3_5_0-0` to
+  `3_5_0-7`, every 3.5.0 release.
+- The editor's own picks and the answers they leave:
+  [last-option.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/review-form-deleted-option-wrong-answer/last-option.js),
+  on OJS and OMP `main`, run like walk.js on a freshly loaded dataset.
+  The reviewer of step 7 answers; the editor picks "lv9d Alpha", then
+  "lv9d Delta" and ticks "lv9d Blue"; each time the stored answers,
+  Review Details and the reviewer's own review are read, and at the end
+  the decline email and the Activity Log (so the email was not read for
+  "lv9d Alpha"). The first save changed the
+  radio answer alone and left the checkbox answer `[2]` as it was; its
+  log entry holds the reviewer's `1` under `selectedResponses`.
+  `PART=after` then opens the same review with a fix applied.
+- The fix trial, on 2026-12-23, OJS and OMP `main`: `last-option.js`
+  without a fix; its `PART=after` with the first part alone
+  (`fix-3.5.diff`), then with both (`fix.diff`); then, with both and
+  the dataset reloaded before each, walk.js and its `MODE=nb`; and
+  `MODE=nb` again with the diff reverted. The only server errors were
+  step 11's PDF entry (U27 A55). On 3.5 the first part was tried on
+  2026-12-09, on OJS alone and the walk once; the code it reaches there
+  has not changed since. OMP's 3.5 and the control cases on 3.5 were
+  not tried.
 - Tips walked (PostgreSQL, PHP 8.3, the dataset reloaded before each
-  walk): `main` OJS 66a863333d with pkp-lib 9ad78fb9db and ui-library
-  ca5a92e5, OMP 085e01ca7 with pkp-lib 9c2fa5dd11 and ui-library
-  f8f56a67; `stable-3_5_0` OJS e674e90135, OMP 1cd9cfbb7, pkp-lib
-  9d0bd86381, ui-library 71c96fb7. The fault does not depend on the
-  database.
+  walk): `main` OJS feb8569a37 with ui-library 2d8999b9, OMP c21790095
+  with ui-library f8f56a67, both with pkp-lib 9329705245;
+  `stable-3_5_0` OJS b1c1313f99, OMP b75351846, pkp-lib eb51e78f65,
+  ui-library 0f33b2fc. The fault does not depend on the database.
 - 3.5 code: `generateXML()` lines 604 to 614, `reviewDownload.tpl`
   lines 75 to 90; lib/pkp has no `api/v1/submissions/reviewAssignments`
   (no `ReviewResource`, no `EditReview`) and ui-library no "Modify
@@ -486,9 +610,9 @@ any release.
   `deleteItemHandler_`) asks for no confirmation, and the walk's
   deletions met none. `ReviewAssignmentController::editReview()` logs
   the form only when a field changed.
-- 3.4 and 3.3 (lib/pkp `origin/stable-3_4_0` c0bff44f51 and
-  `origin/stable-3_3_0` 1b0700cb7f; OJS `upstream/` 56a16de500 and
-  470a578c08, OMP 9518b946a and 50f5608ac): d5d08a789a is on neither
+- 3.4 and 3.3 (lib/pkp `origin/stable-3_4_0` 9730295753 and
+  `origin/stable-3_3_0` d37257454f; OJS `upstream/` 8d2cf9351c and
+  57a4f64f2a, OMP e9f020aaa and 09af213a7): d5d08a789a is on neither
   branch, nor are `pkp/pkp-lib#13176` and `#13197`. The only readers of
   a radio or checkbox answer are `reviewFormResponse.tpl`, by position,
   and the import of reviews into an email (`ReviewerComments` on 3.4,
@@ -504,7 +628,7 @@ any release.
   on `EditReview::isValidReviewFormFieldResponse()` and on
   `Repository::formatReviewFormElementResponseForLogEntry()` names
   b5c86a8cb7 (`pkp/pkp-lib#13176`, merged 2026-08-18; re-read on
-  2026-12-21). The log's display,
+  2026-12-23). The log's display,
   `SubmissionReviewEventLogGridHandler::formatReviewFormOptions()`,
   came with 30a2572a7a (`pkp/pkp-lib#13197` for `pkp/pkp-lib#13192`,
   2026-08-20) and marks what the entry stored. The public peer reviews'
@@ -512,24 +636,24 @@ any release.
   reviewer's template has posted positions since fb94512f88
   (2014-04-09), and 8ec91ecd0b (`pkp/pkp-lib#2437`, 2017-04-26) made
   the email import read them so.
-- Upstream search (2026-12-09, again 2026-12-21 with "Modify Review",
-  `EditReview`, `getLocalizedPossibleResponses` and the 422's text;
+- Upstream search (2026-12-09, again 2026-12-21 and 2026-12-23 with
+  "Modify Review", `EditReview`, `getLocalizedPossibleResponses` and the
+  422's text;
   pkp/pkp-lib, pkp/ojs, pkp/omp and pkp/ui-library): `pkp/pkp-lib#13606`
   and `pkp/pkp-lib#2477` are this fault, and `#13606` has had no
   comment or pull request since. `pkp/pkp-lib#2437` (closed in 2017) is
-  the same mismatch in the email import, fixed there; `pkp/pkp-lib#13156`, `#13117` and `#13192` (closed) are the
-  features that added the editor's windows and the log.
-- Unverified: the way round for
-  later reviews follows from the Cause and was not walked. A checkbox
-  answer on the option right after the deleted one is still posted
-  after the editor ticks the boxes afresh in a new "Modify Review"
-  window: read in the code (the field starts from the stored answer
-  and no box carries that value), not taken in this walk; the U29
-  check of 2026-12-18,
-  [i1218.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/U29/I1218/i1218.js)
-  part `mr2`, saw it refused so. The author's "Read Review" was not
-  walked here; that check walked it and saw the reviewer's answers
-  right. The unit test was not written.
+  the same mismatch in the email import, fixed there;
+  `pkp/pkp-lib#13156`, `#13117` and `#13192` (closed) are the features
+  that added the editor's windows and the log.
+- Unverified: the way round for later reviews follows from the Cause
+  and was not walked. The author's "Read Review" was not walked here;
+  the U29 check of 2026-12-18,
+  [i1218.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/U29/I1218/i1218.js),
+  walked it and saw the reviewers' answers right. The unit tests were not
+  written.
+- The refusals of steps 13 to 16 were seen as well on 2026-12-22, on
+  forms holding a radio or a checkbox question alone:
+  [i1222.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/U29/I1222/i1222.js).
 - The issue says its authors did not check whether deleting an option
   in the 3.5 item window still leaves the gap: step 3 does, on `main`
   and on 3.5 (stored keys 0, 2, 3).
