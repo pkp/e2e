@@ -1,0 +1,28 @@
+--- a/lib/pkp/classes/template/PKPTemplateManager.php
++++ b/lib/pkp/classes/template/PKPTemplateManager.php
+@@ -1523,10 +1523,24 @@
+ 
+     /**
+      * Clear template compile and cache directories.
++     *
++     * The compiled templates are marked as out of date
++     * rather than deleted, because other requests may be reading them. Smarty
++     * compiles a template again when its compiled file is older than its source,
++     * and puts the new file in place with a rename.
+      */
+     public function clearTemplateCache()
+     {
+-        $this->clearCompiledTemplate();
++        $invalidateOpcache = function_exists('opcache_invalidate') && !ini_get('opcache.restrict_api');
++        foreach (glob($this->getCompileDir() . '*.php') as $file) {
++            // A file of another owner can not be marked, only deleted
++            if (!@touch($file, 1)) {
++                @unlink($file);
++            }
++            if ($invalidateOpcache) {
++                opcache_invalidate($file, true);
++            }
++        }
+         $this->clearAllCache();
+     }
+ 

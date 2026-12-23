@@ -90,7 +90,13 @@ instead).
      saves as empty. Type it from the keyboard (select all, Delete, the
      date, Tab) into the visible box, `[name="<field>-removed"]`; the
      input named `<field>` is the hidden one. Several page objects have a
-     `typeDate` to copy.
+     `typeDate` to copy. In a window with two date boxes side by side (the
+     review windows' due dates), Tab opens the second box's calendar and
+     `typeDate` hangs: pick the days in the calendar, `pickDate()` of
+     `apps/ojs/playwright/pages/ReviewStagePages.js`. A fold there ("Files
+     To Be Reviewed", an `extrasOnDemand` block) only clips its content to
+     no height: read whether it is open from its link, never from the
+     content's visibility.
    - **4d. A closed side modal leaves a hidden shell in the DOM** until
      the next navigation (a Vue one, and a legacy one closed by its own
      "Cancel"), so `getByRole` on the table behind it returns nothing

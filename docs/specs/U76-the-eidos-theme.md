@@ -410,10 +410,11 @@ Name" carries "* Required"; what each accepts and refuses is
     outdated version published on {date}. Read the most recent
     version.", "most recent version" a link to the current one.
     <sup>k</sup>
-    - 28a. **During a "Theme" save.** An article's page opened at the
+    - 28a. **During a "Theme" save.** An article's page, like any other
+      page of the install, opened at the
       moment whoever opens the Settings pages of any journal on the
       install, this one or another, presses "Save" on Settings ›
-      Website › "Appearance" › "Theme" fails with a server error: the
+      Website › "Appearance" › "Theme" can fail with a server error: the
       browser shows an empty page. Loading it again shows the article
       ⚠ [A76](#a76). <sup>k</sup>
 29. **"Download" and "Cite".** With a single galley and nothing else to
@@ -1982,7 +1983,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A72](#a72) | "Reset Password" offers no way back to Login | 🐞 | minor | — |
 | [A73](#a73) | The activation page has an empty title, and "Completed" offers no way on | 🐞 | minor | — |
 | [A75](#a75) | Screen readers announce the "Version history" list as "Share" | 🐞 | minor | — |
-| [A76](#a76) | An article's page opened during any journal's "Theme" save comes back empty | 🐞 | user-visible · crash: server | — |
+| [A76](#a76) | Pages requested while any journal saves its "Theme" tab come back as an empty server error | 🐞 | medium · crash: server | issues (claude), 2026-12-23 — re-verified |
 | [A78](#a78) | The header's drop-downs stand open while a page loads | 🐞 | minor | — |
 | [A79](#a79) | "Comments 2" opens on "There are no comments on this publication yet." until the comments arrive | 🐞 | minor | — |
 | [A80](#a80) | With any citation format unticked, "How to Cite"'s "Selected format" opens showing no format | 🐞 | minor | — |
@@ -2709,15 +2710,24 @@ and then hears a list of versions.
 Since: 2026-12-01 (new) · Basis: test run. <sup>f-a75</sup>
 
 <a id="a76"></a>
-**A76 — An article's page opened during any journal's "Theme" save comes back empty** · 🐞 · user-visible · crash: server.
-A reader opens an article's page of a journal on Eidos at the moment
-whoever opens the Settings pages of any journal on the install, this
-one or another, presses "Save" on the "Theme" tab. The page fails with
-a server error and the browser shows an empty page; loading it again
-shows the article. By the code, any "Save" there does it, a change or
-none, and so do a save of the site's own "Theme" tab and
-Administration's "Delete Template Cache".
-Since: 2026-12-01 (new) · Basis: test run + code. <sup>f-a76</sup>
+**A76 — Pages requested while any journal saves its "Theme" tab come back as an empty server error** · 🐞 · medium · crash: server.
+When someone presses "Save" on a journal's Settings › Website ›
+"Appearance" › "Theme", the server can answer other people's pages with
+an error at that moment. A reader or an editor who is loading a page
+then gets an empty browser window. It can be a page of any journal,
+press or server on the same install, and it happens even when the save
+changes nothing.
+
+Loading the page again brings it back, and no stored data is damaged. A
+form sent at that moment can be saved without the person being told.
+
+It is most likely on OJS's new Eidos theme, which is on `main` only, is
+in no release yet and is off until a journal chooses it. There, "Save"
+was pressed nine times while seven readers kept loading an article, and
+6 of their 600 page loads came back empty. On the Default Theme, the
+only theme the released versions come with, it is rare: 725 to 870
+saves in a row made 4 to 11 of 1,500 page loads fail.
+Since: 2026-12-01 under Eidos (new); 2016-08-31 by the code elsewhere · Basis: test run, 2026-12-04; issue report walk, 2026-12-23. <sup>f-a76</sup>
 
 <a id="a77"></a>
 **A77 — A click on the person icon or "About" after the pointer rests on it closes the drop-down** · ❓ · minor.
@@ -4418,9 +4428,11 @@ in the same second as scenario 5's "Theme" save
 line three times in three; a run of the suite at eight workers
 showed it on the current version's page, `?section=article`,
 `?section=comments`, the galley viewer's way back and a preview
-(`article/view/{id}/version/{publicationId}`). A fix keeps Blade's
-compiled views out of Smarty's compile directory, or clears them in a
-way a render in progress survives.
+(`article/view/{id}/version/{publicationId}`). Smarty's own
+templates fail the same way in a shorter gap ("Invalid compiled
+template"), so any page of the three apps can, on `main` and 3.5.
+Issue report: docs/issues/U76-A76-theme-save-empties-pages-in-progress.md
+(its walk, its counts and the fix tried).
 
 <a id="fn-f-a77"></a>
 **f-a77** — Note e. The account trigger and the primary menu are a

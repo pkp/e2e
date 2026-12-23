@@ -131,14 +131,16 @@ Reach (read in the code unless marked):
   other symptoms and are not covered by the fix below.
   - `FileDateGridColumn`, the date in the file lists of the older
     windows. It is a day off for a file changed within the zone's offset
-    of midnight.
+    of midnight, a day late west of UTC and a day early east of it (seen
+    on `main` with "America/Vancouver", "America/Sao_Paulo" and
+    "Pacific/Auckland").
   - `PKPTemplateManager::smartyDateFormat()`, the templates'
     `date_format`, when it is handed a timestamp and not a date string:
     - The "Add Reviewer" and "Resend Review Request" windows
       (`HasReviewDueDate::getDueDates()`, the last second of the day).
-      West of UTC they propose due dates one day late. Seen in "Add
-      Reviewer" on `main` with "America/Vancouver": 20 January, where
-      four weeks from the site's day was the 19th.
+      West of UTC they propose due dates one day late, at any hour. Seen
+      in both windows on `main` with "America/Vancouver" and
+      "America/Sao_Paulo".
     - The release date in the Plugin Gallery's plugin window
       (`viewPlugin.tpl`), a day early east of UTC.
     - On a press, the book and chapter pages (`monograph_full.tpl` line
@@ -280,5 +282,4 @@ Small: one line in one pkp-lib class, tried, plus a unit test.
   the origin issue and its pull request concern this fault.
 - Not driven: the automatic reminders, the later and resent requests and
   the editors' email about an accepted review, which use the same
-  method; the date in the file lists, the "Resend Review Request" window,
-  the Plugin Gallery and the press's book and chapter pages.
+  method; the Plugin Gallery and the press's book and chapter pages.

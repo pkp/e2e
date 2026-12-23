@@ -1,0 +1,57 @@
+--- a/lib/pkp/classes/template/PKPTemplateManager.php
++++ b/lib/pkp/classes/template/PKPTemplateManager.php
+@@ -1837,10 +1837,24 @@
+     }
+     /**
+      * Clear template compile and cache directories.
++     *
++     * The compiled templates, Smarty's and Blade's, are marked as out of date
++     * rather than deleted, because other requests may be reading them. Both
++     * engines compile a template again when its compiled file is older than its
++     * source, and put the new file in place with a rename.
+      */
+     public function clearTemplateCache()
+     {
+-        $this->clearCompiledTemplate();
++        $invalidateOpcache = function_exists('opcache_invalidate') && !ini_get('opcache.restrict_api');
++        foreach (glob($this->getCompileDir() . '*.php') as $file) {
++            // A file of another owner can not be marked, only deleted
++            if (!@touch($file, 1)) {
++                @unlink($file);
++            }
++            if ($invalidateOpcache) {
++                opcache_invalidate($file, true);
++            }
++        }
+         $this->clearAllCache();
+     }
+ 
+--- a/lib/pkp/classes/core/blade/BladeCompiler.php
++++ b/lib/pkp/classes/core/blade/BladeCompiler.php
+@@ -20,6 +20,26 @@
+ class BladeCompiler extends IlluminateBladeCompiler
+ {
+     /**
++     * Compile the view at the given path.
++     *
++     * Laravel does not write the compiled file when its content is unchanged. A
++     * file marked as out of date would then stay so and be compiled again on
++     * every request, so its time is always updated.
++     *
++     * @see \PKP\template\PKPTemplateManager::clearTemplateCache()
++     */
++    public function compile($path = null)
++    {
++        parent::compile($path);
++
++        $compiledPath = $this->getCompiledPath($this->getPath());
++        @touch($compiledPath);
++        if (function_exists('opcache_invalidate') && !ini_get('opcache.restrict_api')) {
++            opcache_invalidate($compiledPath, true);
++        }
++    }
++
++    /**
+      * Override the compileComponentTags method to use the overridden ComponentTagCompiler
+      * @see \PKP\core\blade\ComponentTagCompiler
+      * @see \Illuminate\View\Compilers\BladeCompiler::compileComponentTags()

@@ -583,7 +583,10 @@ npm run dataset-facts -- --write                         # regenerate dataset.md
   the one way to put the app's day behind the machine's for a fault
   bound to a date) sets it in `config.test.ds<n>.inc.php` after
   each reset, and the Steps name the setting as the team sets it in
-  `config.inc.php`.
+  `config.inc.php`. On a server whose `time_zone` is west of UTC the
+  accounts a seed makes hold no role yet, since each role starts at the
+  seed's UTC time: set `user_user_groups.date_start` back a day or two
+  (`checks/U36/I2-1223/zone.js`).
   A daily scheduled task falls due at the schedule's own midnight, which
   `time_zone` does not move: on `main` set `[general] timezone` to an
   offset whose midnight is a minute away; 3.5's web task runner follows
