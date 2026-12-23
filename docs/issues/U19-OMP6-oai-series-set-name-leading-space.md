@@ -116,10 +116,11 @@ install in this report's walk; the rest is read in the code.
 - Outside HTML, on a press:
   - The "Series" column of the Monograph Report's CSV
     (`plugins/reports/monographReport/Report.php`).
-  - The web feeds, when the Web Feed plugin's option to include
-    identifiers is on (it is off in the dataset):
-    `WebFeedGatewayPlugin::getIdentifiers()` puts the name in each
-    item's summary and `<category term="…">`.
+  - The web feeds: the name is one of each item's subject terms
+    (`<category term="…">` in Atom) and, when the Web Feed plugin's
+    option to include identifiers is on (it is off in the dataset), the
+    "Series:" line of its summary
+    (`WebFeedGatewayPlugin::getIdentifiers()`).
   - The series names handed to the page's scripts as option and filter
     labels (`CatalogEntryForm`, `ForTheEditors`, `CatalogListPanel`,
     the statistics page, the navigation menu item form).
@@ -236,6 +237,7 @@ names left as they are.
   `node bin/try-fix.js apply shared/playwright/checks/issues/oai-series-set-name-leading-space/fix.diff omp`,
   the kept script, then `revert`.
 - Not driven: 3.4 and 3.3 (code only); the site-wide address; a deleted
-  record's set name; the Monograph Report, the web feeds and the select
-  and filter labels (code only); the diff on 3.5.
+  record's set name; the Monograph Report and the select
+  and filter labels (code only); the diff on 3.5. The web feeds were read
+  on `main` on 2026-12-23, with the option on and off, without the fix.
 - Unverified: whether any harvester matches set names as sent.

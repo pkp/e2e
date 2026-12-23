@@ -408,7 +408,10 @@ that stops before its last step (its trigger no longer refused) is
 dead too; a dead check is fixed first. The kept walks of the spec's filed reports
 (`shared/playwright/checks/issues/<report>/`) run the same way,
 twice each on a dataset fleet reset before every run (a walk that
-starts a server of its own is left out). The run list is made from two
+starts a server of its own is left out). The fleet's number is picked
+free when the brief is rendered (`fleet-prep` refuses one another agent
+prepared), and its `fleet.json` is checked before the first walk: without
+one, `bin/probe.js` runs the walk on the campaign fleet and says nothing. The run list is made from two
 reads, not from memory: every folder under `checks/<feature>/`, and
 every script a footnote of the spec names, another feature's report
 walk among them. One fresh checker

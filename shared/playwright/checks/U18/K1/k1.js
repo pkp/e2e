@@ -589,7 +589,7 @@ forEachApp(async (app) => {
                 await sleep(1500);
                 await seedSub('O', 'newer', {title: `Newer-dated ${t}`, published: true, datePublished: '2024-01-01'});
             }
-            if (S.C) for (let i = 1; i <= 31; i++) { await seedSub('C', `cap${String(i).padStart(2, '0')}`, {title: `Cap ${String(i).padStart(2, '0')} ${t}`, published: true, datePublished: `2023-01-${String(i).padStart(2, '0')}`}); }
+            if (S.C) for (let i = 1; i <= 31; i++) { await seedSub('C', `cap${String(i).padStart(2, '0')}`, {title: `Cap ${String(i).padStart(2, '0')} ${t}`, published: true, datePublished: `2023-01-${String(i).padStart(2, '0')}`}); if (i === 1) await sleep(1500); } // Cap 01 a second before the rest: the last change is stamped to the second, and a tie would leave another item out
             fact('seed', {t: S.t, F: S.F, M: S.M, O: S.O, C: S.C, P: S.P, subs: S.subs, subErr: S.subErr, errs: Object.fromEntries(Object.entries(S).filter(([k]) => /Err$/.test(k))), series: S.seriesMade});
             fact('seed-db-status', db(`select s.submission_id, s.status, p.date_published, s.last_modified from submissions s join publications p on p.publication_id=s.current_publication_id where s.submission_id in (${Object.values(S.subs || {}).join(',') || 0}) order by s.last_modified`));
         });
