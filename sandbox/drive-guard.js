@@ -17,7 +17,9 @@
  * page (`page.evaluate(() => fetch(…))`): `page.request` and
  * `context.request` ignore the bypass list and fail on the dead proxy
  * (ECONNREFUSED 127.0.0.1:9) for every host, the pod's included. A POST
- * that 3.5 sends on to its localized URL is warned about on the console.
+ * that 3.5 sends on to its localized URL is warned about on the console;
+ * a component address (`$$$call$$$`) takes no language and answers 404 with
+ * one.
  *
  * Two layers. The context's proxy is a dead port with only the open hosts
  * bypassed (and `<-loopback>`, so other loopback ports, the slots' apps

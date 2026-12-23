@@ -1341,6 +1341,46 @@ function waitForSave(page, urlPart, {method = 'PUT', timeout = 30_000} = {}) {
     }, {timeout});
 }
 
+/**
+ * Close the window on top (a dialog, a side panel, a legacy window) by its
+ * own control: `button` when given, else "Close", else "Cancel" (a link in
+ * the legacy forms), else the corner's close button. Windows under the top
+ * one are out of reach of role queries (patterns.md pitfall 18). Returns the
+ * control pressed (null: none found) and whether a window went; a question
+ * asked on the way out is left standing, as the new top window.
+ */
+async function closeTop(page, {button = null} = {}) {
+    const windows = page.locator('[role="dialog"]').filter({visible: true});
+    const before = await windows.count();
+    if (!before) return {pressed: null, closed: false};
+    const top = windows.last();
+    const named = (name) => top.locator('button:visible, a:visible').filter({
+        hasText: name instanceof RegExp ? name : new RegExp(`^\\s*${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`),
+    }).last();
+    let pressed = null;
+    for (const name of button ? [button] : ['Close', 'Cancel']) {
+        if (await named(name).count()) {
+            pressed = String(name);
+            await named(name).click({timeout: 15_000});
+            break;
+        }
+    }
+    if (!pressed && !button) {
+        const corner = top.getByRole('button', {name: /^Close/}).last();
+        if (await corner.count()) {
+            pressed = 'the corner\'s close button';
+            await corner.click({timeout: 15_000});
+        }
+    }
+    if (!pressed) return {pressed, closed: false};
+    const deadline = Date.now() + 3000;
+    while ((await windows.count()) >= before && Date.now() < deadline) {
+        await pause(100);
+    }
+    await idle(page);
+    return {pressed, closed: (await windows.count()) < before};
+}
+
 async function settled(page, locator, {timeout = 15_000} = {}) {
     await idle(page);
     const deadline = Date.now() + timeout;
@@ -1634,6 +1674,7 @@ module.exports = {
     loc,
     note,
     idle,
+    closeTop,
     settled,
     waitForSave,
     drainJobs,

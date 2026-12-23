@@ -840,10 +840,10 @@ exports.RoleOptionsForm = class RoleOptionsForm extends BasePage {
         await waitForJQueryIdle(this.page);
     }
 
-    /** A Roles grid row by the role's name (every row when null). */
+    /** A Roles grid row by the role's name, its first cell (every row when null): the permission level's cell can read the same word. */
     gridRow(roleName) {
         const rows = this.page.locator('[id^="component-grid-settings-roles-usergroupgrid"] tr.gridRow');
-        return roleName === null ? rows : rows.filter({has: this.page.getByText(roleName, {exact: true})});
+        return roleName === null ? rows : rows.filter({has: this.page.locator('td:first-child').getByText(roleName, {exact: true})});
     }
 
     /** The role's "Settings" › "Edit": the role's form. */
