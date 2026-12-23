@@ -21,22 +21,22 @@ step 8).
 |---|---|---|---|---|---|
 | U26 | Review stage & rounds | OJS OMP | 15 | done | 13 OJS · 14 OMP · 1 OPS (+setup; S1–S12 common, S13 {OMP}, S14 the {OPS} absence, S15 {OJS OMP}). 5🐞+11❓+1✅. Headliner A1. 1 sighting on an existing entry of the private file. Rarely met: 4 states; nothing new to test: 6; No seed: an overdue review, a day-old "Revised Version Uploaded" notice. Built 2026-11-12. |
 | U37 | Tasks & discussions | OJS OMP OPS | 12 | done | 11 OJS · 12 OMP · 9 OPS (+setup; S1–S9 common, S10–S11 {OJS OMP}, S12 {OMP}; S4, S8 and S9 state what 3.5 lacks). 0🐞+4❓. Titled "Discussions": no tasks, templates or History. Headliner A12. The faults only 3.5 shows: 1 high and 10 medium, reports owed (ci-triage). Rarely met: 22 states; nothing new to test: 14; No seed: an edit after the hour. `tasks[]` seeds discussions. Built 2026-12-23. |
-| U08 | Navigation menus & site chrome | OJS OMP OPS | | in_progress | To drive (seen in U26's build, 2026-11-12): the back-office header link reads "##common.help##" on OMP and OPS where OJS reads "Help" (`lines/stable-3_5_0/shared/playwright/checks/U26-stable-3_5_0/K1/k1.js`). |
-| U21 | Submission wizard | OJS OMP OPS | | pending |  |
+| U08 | Navigation menus & site chrome | OJS OMP OPS | 13 | done | 12 OJS · 13 OMP · 12 OPS (+setup; S8, the site's own Navigation tab, in each app's solo project; S1–S12 common, S13 {OMP}). 14🐞+5❓. Headliner OPS2. The older menu window and no "Query Parameters", "Home" item, side-menu search or "Content" group. 1 sighting on an existing entry of the private file. Rarely met: 12 states, 5 of them low faults the rules state (3 in the older menu window alone); nothing new to test: 19; No seed: a site with no journal, a principal contact with no name, another theme. Low-confidence: A10 (seen on PostgreSQL only). Built 2026-12-23. |
+| U21 | Submission wizard | OJS OMP OPS | | pending | To drive (seen in U08's build, 2026-12-23): on OPS, opening "Make a Submission" makes a Reader, a user with no role and a Site Administrator holding Reader alone an Author (`main`'s OPS2, which excepts the last; `lines/stable-3_5_0/shared/playwright/checks/U08-stable-3_5_0/K4/k4.js`). |
 | U24 | Workflow screen & stage access | OJS OMP OPS | | pending | To drive (seen in U37's build, 2026-12-23): a Site Administrator with no manager-level role in the journal gets a dashboard headed "undefined (1)" and an "Error" window on every stage of a submission (`main`'s A8; `lines/stable-3_5_0/shared/playwright/checks/U37-stable-3_5_0/K3/check.js`, `PART=adminonly`). |
 | U49 | Publish, schedule & versions | OJS OMP OPS | | pending |  |
 | U01 | Login & sessions | OJS OMP OPS | | pending |  |
 | U02 | Registration & account validation | OJS OMP OPS | | pending |  |
 | U03 | User profile | OJS OMP OPS | | pending |  |
 | U04 | ORCID integration | OJS OMP OPS | | pending |  |
-| U05 | Notifications center & email preferences | OJS OMP OPS | | pending |  |
+| U05 | Notifications center & email preferences | OJS OMP OPS | | pending | To drive (seen in U08's build, 2026-12-23): `main`'s A15 shows (`lines/stable-3_5_0/shared/playwright/checks/U08-stable-3_5_0/K1/k1.js`). |
 | U06 | User invitations | OJS OMP OPS | | pending |  |
 | U07 | Journal identity & about pages | OJS OMP OPS | | pending |  |
 | U09 | Custom pages & blocks | OJS OMP OPS | | pending |  |
 | U10 | Appearance & theming | OJS OMP OPS | | pending |  |
 | U11 | Highlights | OJS OMP OPS | | pending |  |
 | U12 | Announcements | OJS OMP OPS | | pending |  |
-| U13 | Article landing page & reading | OJS OPS | | pending |  |
+| U13 | Article landing page & reading | OJS OPS | | pending | To drive (seen in U08's build, 2026-12-23): the XML reader's script fails, "Cannot read properties of undefined (reading 'Queue')"; compare `main`'s OJS9 (`lines/stable-3_5_0/shared/playwright/checks/U08-stable-3_5_0/K3/check.js`). Also the return arrow over a preprint's PDF, spoken as "##article.return##" (`main`'s OPS5; same script). |
 | U14 | Reader comments & moderation | OJS | | pending | `main` also has 9 OMP and 9 OPS tests for it. |
 | U15 | Search | OJS OMP OPS | | pending |  |
 | U16 | Categories | OJS OMP OPS | | pending |  |
@@ -44,7 +44,7 @@ step 8).
 | U18 | Web feeds | OJS OMP OPS | | pending |  |
 | U19 | OAI-PMH | OJS OMP OPS | | pending |  |
 | U20 | Search-engine metadata & analytics | OJS OMP OPS | | pending |  |
-| U22 | My Submissions (author dashboard) | OJS OMP OPS | | pending |  |
+| U22 | My Submissions (author dashboard) | OJS OMP OPS | | pending | To drive (seen in U08's build, 2026-12-23): the Subscription Manager lands on the access-denied page at sign-in (`main`'s A7; `lines/stable-3_5_0/shared/playwright/checks/U08-stable-3_5_0/K3/check.js`). |
 | U23 | Submissions dashboard (editorial) | OJS OMP OPS | | pending |  |
 | U25 | Submission stage | OJS OMP OPS | | pending |  |
 | U27 | Reviewer assignment & management | OJS OMP | | pending |  |
@@ -72,7 +72,7 @@ step 8).
 | U51 | Subscriptions & open access control | OJS | | pending |  |
 | U52 | Payments & APCs | OJS | | pending |  |
 | U53 | Users management | OJS OMP OPS | | pending |  |
-| U54 | Roles configuration | OJS OMP OPS | | pending |  |
+| U54 | Roles configuration | OJS OMP OPS | | pending | To drive (seen in U08's build, 2026-12-23): the manager role's own window opens, and its "OK" with nothing changed takes the Settings pages from every Journal Manager (`main`'s A11; `lines/stable-3_5_0/shared/playwright/checks/U08-stable-3_5_0/K5/k5.js`, `PART=roles`). |
 | U55 | Notify users (bulk email) | OJS OMP OPS | | pending |  |
 | U56 | Emails management | OJS OMP OPS | | pending | To drive (seen in U37's build, 2026-12-23): with French ticked for the interface only, "Edit Template" has no French box, so a changed predefined message keeps its old French text for someone working in French (`lines/stable-3_5_0/shared/playwright/checks/U37-stable-3_5_0/K3/check.js`, `PART=french`). |
 | U57 | Languages & locales | OJS OMP OPS | | pending |  |
@@ -87,7 +87,7 @@ step 8).
 | U66 | Institutions | OJS OMP OPS | | pending |  |
 | U67 | Archiving & preservation | OJS | | pending |  |
 | U68 | Catalog browse | OMP | | pending |  |
-| U69 | Monograph landing page | OMP | | pending | To drive (seen 2026-12-23, `main` guards the spot): a chapter whose only contributor has the role "Author", not "Chapter Author": its page shows no "How to Cite" and the citation addresses answer 500 (`CitationStyleLanguagePlugin::setBookChapterAuthors()`, `array_udiff()` with `$citationData->author` null, line 1045 at `6d955e15e0`; the role was set in the database). |
+| U69 | Monograph landing page | OMP | | pending | To drive (seen 2026-12-23, `main` guards the spot): a chapter whose only contributor has the role "Author", not "Chapter Author": its page shows no "How to Cite" and the citation addresses answer 500 (`CitationStyleLanguagePlugin::setBookChapterAuthors()`, `array_udiff()` with `$citationData->author` null, line 1045 at `6d955e15e0`; the role was set in the database). To drive (seen in U08's build, 2026-12-23): the PDF page's script error, `main`'s A9; a server error for each file an HTML book file names that nobody uploaded (`lines/stable-3_5_0/shared/playwright/checks/U08-stable-3_5_0/K3/check.js`). Also the return arrow over a book's HTML file, spoken as "##monograph.return##" (`main`'s A10; same script). |
 | U70 | Catalog management | OMP | | pending |  |
 | U71 | Internal Review stage | OMP | | pending |  |
 | U72 | Chapters & work type | OMP | | pending |  |

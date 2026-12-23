@@ -1,10 +1,10 @@
 /**
  * @file shared/playwright/pages/NavigationChromePages.js
  *
- * Page objects for U08 "Navigation menus & site chrome"
- * (docs/specs/U08-navigation-menus-and-site-chrome.md), shared by the OJS,
- * OMP and OPS suites. App-neutral: every on-screen word that differs per
- * app ("Catalog" / "Archives", "About the Press", "Learning OMP") is passed
+ * Page objects for U08 "Navigation menus & site chrome" on stable-3_5_0
+ * (lines/stable-3_5_0/docs/specs/U08-navigation-menus-and-site-chrome.md),
+ * shared by the OJS, OMP and OPS suites. App-neutral: every on-screen word
+ * that differs per app ("Catalog" / "Archives", "About the Press", "Learning OMP") is passed
  * in by the suite; the locators here are the markup the three apps share
  * (lib/pkp templates, the default theme and the ui-library components,
  * byte-identical in the three checkouts per the spec's footnotes).
@@ -15,30 +15,35 @@
  *   the "Navigation" and "Navigation Menu Items" tables, a row's "Settings"
  *   arrow and its "Edit" / "Remove", the "Remove" confirmation, the notices
  *   at the top right.
- * - MenuWindow — the menu window (Vue side window): "Title", "Active Theme
- *   Navigation Areas", the two panels, the handles, the eye and warning
- *   icons with their "Notice", "Save" / "Cancel", the "Warning" question,
- *   the footer's error summary, the strip atop the window.
+ * - MenuWindow — the menu window (legacy AjaxModal form
+ *   #navigationMenuForm): "Title", "Active Theme Navigation Areas", the two
+ *   panels (jQuery UI sortables) and `drag()`, the eye and warning icons with
+ *   their "Notice", "Save" / "Cancel", the back arrow ("Close"), the strip
+ *   atop the window.
  * - ItemWindow — the item window (legacy AjaxModal form
  *   #navigationMenuItemsForm): "Title", "Navigation Menu Type", "URL",
- *   "Path", "Save" and its back arrow ("Close").
+ *   "Path", "Save" and its back arrow ("Close"). What the browser's own box
+ *   asks when either window is left is read with `PagePrompts`
+ *   (TasksDiscussionsPages.js) and answered there.
  * - PublicChrome — a public page's frame: the name or logo, the primary
  *   menu and its lists, "Search", the user menu, skip links, breadcrumbs,
- *   the footer's logo, page links, the sidebar's "Developed By" block.
+ *   the footer's logo, page links, the sidebar's "Developed By" block; and
+ *   the bare "404 Not Found" page, which has none of it.
+ * - FileViewer — the page a published PDF opens on (Rule 15d).
  * - EditorialChrome — an editorial screen's frame: the dark bar (skip
  *   links, journals switcher, journal name, the "i" help link, Tasks, the
  *   initials and their menu) and the side menu.
+ * - StartSubmissionForm — "Make a Submission", filled as far as "Begin
+ *   Submission" needs, whatever the context asks.
  *
  * DOM shapes confirmed against the running apps by the U08 claim check
- * (.reports/U08/screen-notes.md, the kept scripts under
- * shared/playwright/checks/U08/) and while the OMP suite was built,
- * 2026-09-24; the OPS suite's own reads (menus, noticeDuring,
- * fieldErrorFor, focused, userMenuItems, waitSideMenu) were added when it
- * moved onto this file.
+ * (.reports/U08-stable-3_5_0/screen-notes.md, the kept scripts under
+ * lines/stable-3_5_0/shared/playwright/checks/U08-stable-3_5_0/).
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
-const {waitForJQueryIdle} = require('../support/legacy.js');
+const {waitForJQueryIdle, waitForLegacyFormSettled, pastLegacyModalCleanup} = require('../support/legacy.js');
+const {waitForEditorReady} = require('../support/richtext.js');
 
 const T = 30_000;
 
@@ -94,10 +99,13 @@ class NavigationTab extends BasePage {
     }
 
     /**
-     * Open the tab and wait for both tables. The site's tab is reached
-     * through "Site Setup" › "Navigation" (patterns.md, locator pitfall 2).
+     * Open the tab and wait for both tables, leaving the page first: from
+     * the tab itself the address differs after the "#" alone or not at all,
+     * and would load nothing (patterns.md, locator pitfall 17). The site's
+     * tab is reached through "Site Setup" › "Navigation" (pitfall 2).
      */
     async goto() {
+        await this.page.goto('about:blank');
         await this.page.goto(this.url());
         if (this.isSite) {
             await this.page.locator('#setup-button').first().click();
@@ -197,13 +205,12 @@ class NavigationTab extends BasePage {
     }
 
     /**
-     * Run `action` with a wait for the notice `text` (in the notification
-     * area at the top right) already armed, so a notice raised during the
-     * action is caught even when the action's own waits outlive it.
+     * Run `action` with a wait for the notice `text` already armed, so a
+     * notice raised during the action is caught even when the action's own
+     * waits outlive it (it goes after about five seconds).
      */
     async noticeDuring(text, action, {timeout = T} = {}) {
-        const toast = this.page.locator('[class*="otification"]:visible').filter({hasText: text}).first();
-        const seen = expect(toast).toBeVisible({timeout});
+        const seen = expect(this.notice(text)).toBeVisible({timeout});
         seen.catch(() => {});
         await action();
         await seen;
@@ -275,23 +282,29 @@ class NavigationTab extends BasePage {
         return dialog.getByRole('button', {name, exact: true}).or(dialog.getByRole('link', {name, exact: true})).first();
     }
 
-    /** A notice at the top right, by its sentence. */
+    /**
+     * A notice at the top right, by its whole text: a refusal of the menu
+     * window with two reasons is one notice carrying both sentences, so a
+     * part of it is not that reason's own notice.
+     */
     notice(text) {
-        return this.page.getByText(text, {exact: false}).first();
+        const words = text.trim().split(/\s+/).map(esc).join('\\s+');
+        // After the words comes the notice's own closing button ("×", "Close").
+        return this.page.locator('.app__notifications .pkpNotification').filter({hasText: new RegExp(`^\\s*${words}\\s*(×|$)`)}).first();
     }
 
     /**
      * Press a link that opens the menu window until the window shows: right
-     * after a window closed, the modal store still holds its slot (patterns.md
-     * pitfall 4) and swallows a press.
+     * after a window closed, a legacy link action can still be `disabled`
+     * or its table redrawing, and the press is lost.
      */
     async openMenuWindowBy(link) {
         const win = new MenuWindow(this.page);
         await expect(async () => {
-            if (!(await win.editor.isVisible())) {
+            if (!(await win.titleInput.isVisible())) {
                 await link.click({timeout: 5_000});
             }
-            await expect(win.editor).toBeVisible({timeout: 3_000});
+            await expect(win.titleInput).toBeVisible({timeout: 3_000});
         }).toPass({timeout: T});
         await win.waitOpen();
         return win;
@@ -340,119 +353,144 @@ class NavigationTab extends BasePage {
         const controls = await this.openRowControls('items', title);
         return this.openItemWindowBy(controls.getByRole('link', {name: 'Edit', exact: true}));
     }
-
-    /**
-     * Wait a second after a side window closed, on a page timer, before
-     * the next move ("a second later", spec U08 Rule 6a): the modal store
-     * keeps a closed window's slot, and with it the window's leave-page
-     * prompt, for 450 ms (patterns.md pitfall 4f).
-     */
-    async aSecondLater() {
-        await this.page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 1_000)));
-    }
 }
 
 // ---------------------------------------------------------------------------
 // The menu window
 // ---------------------------------------------------------------------------
 
+/** The drag's window height: both panels of an installed journal fit, so nothing scrolls under the pointer. */
+const DRAG_HEIGHT = 1600;
+
+/** The browser's box when a changed window is left ("The data on this form has changed. …"). */
+const CHANGED_QUESTION = 'The data on this form has changed. Do you wish to continue without saving?';
+
 class MenuWindow extends BasePage {
     constructor(page) {
         super(page);
-        this.editor = page.locator('[data-cy="navigation-menu-editor"]:visible').first();
-        this.root = page.locator('[role="dialog"]:visible').filter({has: page.locator('[data-cy="navigation-menu-editor"]')}).first();
+        this.form = page.locator('form#navigationMenuForm:visible').first();
+        // The two panels' box, the window's landmark: shown while the window is open.
+        this.editor = this.form.locator('#pkpNavManagement');
+        this.root = page.locator('[role="dialog"]').filter({has: page.locator('form#navigationMenuForm')}).last();
         this.heading = this.root.locator('h1, h2').first();
-        this.form = this.root.locator('form').first();
-        this.titleInput = this.root.locator('input[name="title"]');
-        this.areaSelect = this.root.locator('select[name="areaName"]');
-        this.assignedPanel = this.editor.locator('[data-cy="panel-content-assigned"]');
-        this.unassignedPanel = this.editor.locator('[data-cy="panel-content-unassigned"]');
-        this.saveButton = this.root.getByRole('button', {name: 'Save', exact: true});
-        this.cancelButton = this.root.getByRole('button', {name: 'Cancel', exact: true});
+        this.titleInput = this.form.locator('input[name="title"]');
+        this.areaSelect = this.form.locator('select[name="areaName"]');
+        this.assignedPanel = this.form.locator('#pkpNavAssigned');
+        this.unassignedPanel = this.form.locator('#pkpNavUnassigned');
+        this.saveButton = this.form.getByRole('button', {name: 'Save', exact: true});
+        this.cancelButton = this.form.getByRole('link', {name: 'Cancel', exact: true});
+        /** The back arrow at the window's top. */
         this.closeButton = this.root.getByRole('button', {name: 'Close', exact: true});
-        this.jumpToError = this.root.getByRole('button', {name: 'Jump to next error', exact: true});
-        // The foot's summary: the sentence, a screen-reader list and "Jump to next error".
-        this.errorSummary = this.root.locator('.pkpFormErrors');
         // The strip atop the window (Rule 27).
         this.stripHelpLink = this.root.locator('a[target="_blank"]').first();
         this.stripTasksButton = this.root.getByRole('button', {name: /^Tasks/});
         this.stripInitialsButton = this.root.locator('[data-cy="app-user-nav"] button').first();
-        this.warningDialog = page
-            .locator('[role="dialog"]:visible, [role="alertdialog"]:visible')
-            .filter({hasText: 'The data on this form has changed. Do you wish to continue without saving?'})
-            .last();
-        this.noticeDialog = page
-            .locator('[role="dialog"]:visible, [role="alertdialog"]:visible')
-            .filter({has: page.getByRole('button', {name: 'OK', exact: true})})
-            .filter({hasText: /^\s*Notice/})
-            .last();
+        // The window "Notice" an item's icon opens.
+        this.noticeDialog = page.getByRole('dialog', {name: 'Notice', exact: true});
+        this.noticeOk = this.noticeDialog.getByRole('button', {name: 'OK', exact: true});
     }
 
     async waitOpen() {
-        await expect(this.editor).toBeVisible({timeout: T});
         await expect(this.titleInput).toBeVisible({timeout: T});
+        await expect(this.editor).toBeVisible({timeout: T});
+        await waitForLegacyFormSettled(this.page, this.root);
+        // The form's script made the panels sortable: a press or a drag before that is lost.
+        await expect(this.assignedPanel).toHaveClass(/\bui-sortable\b/, {timeout: T});
     }
 
-    /** A panel ('assigned' | 'unassigned'). */
+    /** A panel's list ('assigned' | 'unassigned'). */
     panel(which) {
         return which === 'assigned' ? this.assignedPanel : this.unassignedPanel;
     }
 
-    /** A panel's title ("Assigned Menu Items", "Unassigned Menu Items"), the label in the strip above its body. */
+    /** A panel's title ("Assigned Menu Items", "Unassigned Menu Items"), above its list. */
     panelTitle(which) {
-        return this.panel(which).locator('xpath=preceding-sibling::div[1]').locator('label').first();
+        return this.panel(which).locator('xpath=preceding-sibling::*[1]');
     }
 
     /** A field's label in the window's form ("Title", "Active Theme Navigation Areas"), by its opening words. */
     fieldLabel(label) {
-        return this.form.locator('label, legend').filter({hasText: new RegExp(`^\\s*${esc(label)}`)}).first();
+        return this.form.locator('label, legend, .label').filter({hasText: new RegExp(`^\\s*${esc(label)}`)}).first();
     }
 
-    /** An item of a panel by its title. */
+    /** An item of a panel by its title, a number after the title (Rule 4a) or not. */
     item(which, title) {
-        return this.panel(which).locator(`[data-menu-item-title="${title}"]`).first();
+        const words = this.page.locator(':scope > .item .item_title').filter({hasText: new RegExp(`^\\s*${esc(title)}(\\s+\\d+)?\\s*$`)});
+        return this.panel(which).locator('li').filter({has: words}).last();
     }
 
-    /** An item's handle ("Drag to reorder"). */
-    handle(which, title) {
-        return this.item(which, title).locator('[title="Drag to reorder"]').first();
-    }
-
-    /** An item's crossed-out eye (a condition icon: an icon button that is not the red warning). */
+    /** An item's crossed-out eye (its condition icon). */
     eyeIcon(which, title) {
-        return this.item(which, title).locator('button[title]:not(.text-negative)').first();
+        return this.item(which, title).locator('> .item .btnConditionalDisplay');
     }
 
     /** An item's red warning icon. */
     warningIcon(which, title) {
-        return this.item(which, title).locator('button.text-negative').first();
+        return this.item(which, title).locator('> .item .btnSubmenuWarning');
+    }
+
+    /** Press an item's icon ('eye' | 'warning') and wait for the window "Notice". */
+    async openNotice(which, title, kind) {
+        await (kind === 'eye' ? this.eyeIcon(which, title) : this.warningIcon(which, title)).click();
+        await expect(this.noticeDialog).toBeVisible({timeout: T});
+        await expect(this.noticeOk).toBeVisible({timeout: T});
+        return this.noticeDialog;
+    }
+
+    /** Press "OK" in the window "Notice" and wait until it is gone, its opener's cleanup included. */
+    async closeNotice() {
+        await this.noticeOk.click();
+        await expect(this.noticeDialog).toHaveCount(0, {timeout: T});
+        await pastLegacyModalCleanup(this.page);
     }
 
     /**
-     * A panel as data: each item's title, nesting level (24 px a level)
-     * and icons ('eye' | 'warning'); `text` is the panel's words when it
-     * holds no item. Read through `expect.poll`.
+     * A panel as data, top to bottom: each item's `title` (its words without
+     * the number after them), `number` (that number, null with none),
+     * `level` (0 or 1) and `icons` ('warning' | 'eye'); `text` is the
+     * panel's words when it holds no item ('' for a blank panel). Read
+     * through `expect.poll`.
      */
     async read(which) {
-        return this.panel(which).evaluate((p) => {
-            const items = [...p.querySelectorAll('[data-menu-item-title]')].map((el) => ({
-                title: el.getAttribute('data-menu-item-title'),
-                level: Math.round(parseInt(el.style.marginInlineStart || '0', 10) / 24),
-                icons: [...el.querySelectorAll('button[title]')].map((b) => (b.className.includes('text-negative') ? 'warning' : 'eye')),
-            }));
-            return {items, text: items.length ? null : p.innerText.replace(/\s+/g, ' ').trim()};
+        return this.panel(which).evaluate((panel) => {
+            const items = [];
+            const walk = (list, level) => {
+                for (const li of list.children) {
+                    const item = li.querySelector(':scope > .item');
+                    if (!item) continue;
+                    const words = item.querySelector('.item_title').textContent.replace(/\s+/g, ' ').trim();
+                    const m = words.match(/^(.*\S) (\d+)$/);
+                    items.push({
+                        title: m ? m[1] : words,
+                        number: m ? Number(m[2]) : null,
+                        level,
+                        icons: [...item.querySelectorAll('.item_buttons button')].map((b) => (b.classList.contains('btnSubmenuWarning') ? 'warning' : 'eye')),
+                    });
+                    const nested = li.querySelector(':scope > ul');
+                    if (nested) walk(nested, level + 1);
+                }
+            };
+            walk(panel, 0);
+            return {items, text: items.length ? null : panel.innerText.replace(/\s+/g, ' ').trim()};
         });
     }
 
-    /** A panel's items as "title" (level 0) or "  title" (level 1), top to bottom. */
+    /** A panel's items as "title" (level 0) or "  title" (level 1), top to bottom, the numbers left out. */
     async outline(which) {
         const {items} = await this.read(which);
         return items.map((i) => `${'  '.repeat(i.level)}${i.title}`);
     }
 
-    /** A panel's item titles, in order. */
+    /** A panel's item titles, in order, the numbers left out. */
     async titles(which) {
         return (await this.read(which)).items.map((i) => i.title);
+    }
+
+    /** The number after an item's title (Rule 4a), null when it shows its title alone. */
+    async numberAfter(which, title) {
+        const item = (await this.read(which)).items.find((i) => i.title === title);
+        if (!item) throw new Error(`no item "${title}" in the ${which} panel`);
+        return item.number;
     }
 
     /** The titles of the items carrying an icon of a kind ('eye' | 'warning') in a panel. */
@@ -461,48 +499,175 @@ class MenuWindow extends BasePage {
     }
 
     /**
-     * Drag an item by its handle onto a target: an item of a panel (where
-     * 'center' nests it, 'top' puts it before) or a panel ('panel' drops
-     * on its body). The editor uses native drag events; the mouse moves in
-     * steps so the drop target sees the pointer arrive.
+     * The items of "Assigned Menu Items", nested ones included, that show an
+     * empty dashed slot below them now (only while an item is dragged).
      */
-    async drag(fromPanel, title, {panel, item = null, where = 'center'}) {
-        const handle = this.handle(fromPanel, title);
-        await handle.scrollIntoViewIfNeeded();
-        const target = item ? this.item(panel, item) : this.panel(panel);
-        await target.scrollIntoViewIfNeeded();
-        const sb = await handle.boundingBox();
-        const tb = await target.boundingBox();
-        if (!sb || !tb) {
-            throw new Error(`drag: no box for "${title}" or its target`);
+    async slotsShown() {
+        return this.assignedPanel.evaluate((panel) =>
+            [...panel.querySelectorAll('li')]
+                .filter((li) => {
+                    const slot = li.querySelector(':scope > ul');
+                    if (!li.querySelector(':scope > .item') || li.classList.contains('ui-sortable-helper') || !slot || slot.children.length) return false;
+                    const css = getComputedStyle(slot);
+                    return css.display !== 'none' && css.borderTopStyle === 'dashed' && slot.getBoundingClientRect().height > 0;
+                })
+                .map((li) => li.querySelector(':scope > .item .item_title').textContent.replace(/\s+/g, ' ').trim())
+        );
+    }
+
+    /**
+     * Drag an item, held by its title, and drop it:
+     * `{slot: title}` in the empty slot below that item of "Assigned Menu
+     * Items"; `{before: title}` above that top-level item, under no other;
+     * `{end: 'assigned' | 'unassigned'}` at the end of a panel, under no
+     * other. Returns the items that showed an empty slot while the item was
+     * held.
+     *
+     * The panels are jQuery UI sortables. A drag starts only 250 ms after
+     * the press, so the pointer is moved until the app has taken the item
+     * up. The list then grows by its slots but is measured again only once
+     * the held item has pushed another aside, so a straight move can miss a
+     * slot: the pointer sweeps over the panel and aims again until the app's
+     * own placeholder stands at the target, and only then lets go. The
+     * window is made tall for the move, since a list that scrolls under the
+     * pointer takes another item. The slot right above an item never takes
+     * it (Rule 5d): this helper's sweep would hide that, so no test uses
+     * such a pair.
+     */
+    async drag(from, title, to) {
+        const {page} = this;
+        const size = page.viewportSize();
+        await page.setViewportSize({width: size.width, height: Math.max(size.height, DRAG_HEIGHT)});
+        const words = this.item(from, title).locator('> .item .item_title');
+        await words.scrollIntoViewIfNeeded();
+        const start = await words.evaluate((el) => {
+            const text = [...el.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim()).pop();
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            const box = [...range.getClientRects()].pop();
+            return {x: box.x + Math.min(20, box.width / 2), y: box.y + box.height / 2};
+        });
+        await page.mouse.move(start.x, start.y);
+        await page.mouse.down();
+        try {
+            const held = page.locator('#pkpNavManagement .ui-sortable-helper');
+            let step = 0;
+            await expect(async () => {
+                step += 1;
+                await page.mouse.move(start.x + 6 + (step % 2) * 3, start.y + 4 + (step % 2) * 2, {steps: 3});
+                expect(await held.count(), `"${title}" is held`).toBe(1);
+            }).toPass({timeout: T, intervals: [100]});
+            const slots = await this.slotsShown();
+
+            let tries = 0;
+            await expect(async () => {
+                if (tries) {
+                    const panel = await this.panel(to.end || 'assigned').boundingBox();
+                    await page.mouse.move(panel.x + panel.width / 2, panel.y + panel.height * 0.9, {steps: 12});
+                    await this.painted();
+                    await page.mouse.move(panel.x + panel.width / 2, panel.y + 4 + tries, {steps: 25});
+                    await this.painted();
+                }
+                tries += 1;
+                const aim = await this.dropPoint(to);
+                await page.mouse.move(aim.x + tries * 3, aim.y, {steps: 16});
+                await this.painted();
+                // The list may have shifted under the pointer: aim once more.
+                const again = await this.dropPoint(to);
+                if (!again.taken) {
+                    await page.mouse.move(again.x + tries * 3 + 2, again.y, {steps: 6});
+                    await this.painted();
+                }
+                expect((await this.dropPoint(to)).taken, `"${title}" stands at ${JSON.stringify(to)}`).toBe(true);
+            }).toPass({timeout: T, intervals: [100]});
+            return slots;
+        } finally {
+            await page.mouse.up();
+            await page.setViewportSize(size);
         }
-        const y = where === 'top' ? tb.y + 3 : where === 'bottom' ? tb.y + tb.height - 3 : tb.y + tb.height / 2;
-        await this.page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2);
-        await this.page.mouse.down();
-        await this.page.mouse.move(sb.x + sb.width / 2 + 10, sb.y + sb.height / 2 + 6, {steps: 5});
-        await this.page.mouse.move(tb.x + tb.width / 2, y, {steps: 20});
-        await this.page.mouse.move(tb.x + tb.width / 2 + 1, y, {steps: 5});
-        await this.page.mouse.up();
     }
 
-    /** Press "Save" and wait for the window to close. */
+    /** Two frames and a task, for the sortable's own timers between two moves. */
+    async painted() {
+        await this.page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 0)))));
+    }
+
+    /** Where a held item is let go for a target of `drag()`, and whether the app's placeholder stands there now (`taken`). */
+    async dropPoint(to) {
+        return this.editor.evaluate((editor, target) => {
+            const placeholder = editor.querySelector('.pkp_nav_item_placeholder');
+            const isHeld = (e) => e.classList.contains('ui-sortable-helper');
+            const next = () => {
+                let e = placeholder && placeholder.nextElementSibling;
+                while (e && isHeld(e)) e = e.nextElementSibling;
+                return e;
+            };
+            const title = (li) => li.querySelector(':scope > .item .item_title').textContent.replace(/\s+/g, ' ').trim().replace(/ \d+$/, '');
+            const top = [...editor.querySelectorAll('#pkpNavAssigned > li')].filter((li) => li.querySelector(':scope > .item') && !isHeld(li));
+            const find = (name) => {
+                const li = top.find((e) => title(e) === name);
+                if (!li) throw new Error(`no top-level item "${name}" in "Assigned Menu Items"`);
+                return li;
+            };
+            if (target.slot) {
+                const slot = find(target.slot).querySelector(':scope > ul');
+                const box = slot.getBoundingClientRect();
+                return {x: box.x + box.width / 2, y: box.y + box.height / 2, taken: !!placeholder && placeholder.parentElement === slot};
+            }
+            if (target.before) {
+                const li = find(target.before);
+                const box = li.querySelector(':scope > .item').getBoundingClientRect();
+                return {x: box.x + box.width / 2, y: box.y + box.height * 0.1, taken: next() === li};
+            }
+            const list = editor.querySelector(target.end === 'assigned' ? '#pkpNavAssigned' : '#pkpNavUnassigned');
+            const box = list.getBoundingClientRect();
+            const last = [...list.children].filter((e) => !isHeld(e) && e !== placeholder).pop();
+            return {
+                x: box.x + box.width / 2,
+                y: last ? last.getBoundingClientRect().bottom - 3 : box.y + Math.max(8, Math.min(20, box.height / 2)),
+                taken: !!placeholder && placeholder.parentElement === list && !next(),
+            };
+        }, to);
+    }
+
+    /** Press "Save", which is accepted: the window closes. */
     async save() {
+        const answer = await this.pressSave();
+        expect(answer.body && answer.body.status, 'the menu is saved').toBe(true);
+        await expect(this.form).toBeHidden({timeout: T});
+        await pastLegacyModalCleanup(this.page);
+        await waitForJQueryIdle(this.page);
+    }
+
+    /**
+     * Press "Save" and return the server's answer, applied: `body.status`
+     * false is a refusal, whose reason is a notice at the top right
+     * (`NavigationTab.notice()`), the window staying open.
+     */
+    async pressSave() {
+        const response = this.page.waitForResponse((r) => /update-navigation-menu(\?|$)/.test(r.url()) && r.request().method() === 'POST', {timeout: T});
         await this.saveButton.click();
-        await expect(this.editor).toBeHidden({timeout: T});
+        const r = await response;
+        const body = await r.json().catch(() => null);
+        await waitForJQueryIdle(this.page);
+        return {status: r.status(), body};
     }
 
-    /** A message under a field of the window ("This field is required."). */
+    /** Press "Cancel": the window closes at once (Rule 6a). */
+    async cancel() {
+        await this.cancelButton.click();
+        await expect(this.form).toBeHidden({timeout: T});
+        await pastLegacyModalCleanup(this.page);
+    }
+
+    /** A message in the window ("This field is required."). */
     fieldError(text) {
-        return this.root.getByText(text, {exact: true});
+        return this.form.getByText(text, {exact: true});
     }
 
-    /** The red message under a field, by the field's label ("Title", "Active Theme Navigation Areas"). */
-    fieldErrorFor(label) {
-        return this.form
-            .locator('.pkpFormField')
-            .filter({has: this.page.locator('label, legend').filter({hasText: new RegExp(`^\\s*${esc(label)}`)})})
-            .first()
-            .locator('.pkpFieldError');
+    /** The red message under a box of the window ('title'), by the box's name. */
+    fieldErrorFor(name) {
+        return this.form.locator(`label.error[for="${name}"], label.error[for^="${name}-"]`).filter({visible: true});
     }
 }
 
@@ -520,13 +685,14 @@ class ItemWindow extends BasePage {
         this.pathInput = this.form.locator('input[name="path"]');
         this.saveButton = this.root.getByRole('button', {name: 'Save', exact: true});
         this.cancelButton = this.root.getByRole('button', {name: 'Cancel', exact: true}).or(this.root.getByRole('link', {name: 'Cancel', exact: true}));
+        /** The back arrow at the window's top. */
         this.closeButton = this.root.getByRole('button', {name: 'Close', exact: true});
     }
 
     /** The window's form content loads by AJAX after it opens (patterns.md pitfall 4). */
     async waitOpen() {
         await expect(this.typeSelect).toBeVisible({timeout: T});
-        await waitForJQueryIdle(this.page);
+        await waitForLegacyFormSettled(this.page, this.root);
     }
 
     /** The "Title" box of a form language. */
@@ -549,35 +715,38 @@ class ItemWindow extends BasePage {
         return this.form.getByText(text, {exact: true});
     }
 
+    /** The red message under a box of the window, by the box's name ('title', 'path', 'remoteUrl'). */
+    fieldErrorFor(name) {
+        return this.form.locator(`label.error[for="${name}"], label.error[for^="${name}-"]`).filter({visible: true});
+    }
+
     /**
      * Press "Save" and return the save's JSON answer: `status: false` is a
      * refusal (the window stays), otherwise the window closes.
      */
     async save() {
+        return this.answerOf(() => this.saveButton.click());
+    }
+
+    /** Press Enter in a box of the window ("Title", "Path", "URL"), which saves as "Save" does; returns its answer. */
+    async saveWithEnter(box) {
+        return this.answerOf(() => box.press('Enter'));
+    }
+
+    async answerOf(press) {
         const response = this.page.waitForResponse((r) => /update-navigation-menu-item/.test(r.url()) && r.request().method() === 'POST', {timeout: T});
-        await this.saveButton.click();
+        await press();
         const r = await response;
         const body = await r.json().catch(() => null);
         await waitForJQueryIdle(this.page);
         return {status: r.status(), body};
     }
 
-    /**
-     * The back arrow ("Close"). The window may ask through the browser's
-     * own confirm(); the answer given is `accept` (spec A18, which the
-     * suites do not assert).
-     */
-    async close({accept = true} = {}) {
-        const handler = async (dialog) => {
-            if (accept) await dialog.accept();
-            else await dialog.dismiss();
-        };
-        this.page.once('dialog', handler);
-        await this.closeButton.click();
-        if (accept) {
-            await expect(this.form).toBeHidden({timeout: T});
-        }
-        this.page.off('dialog', handler);
+    /** Wait until the window is gone, its opener's cleanup included. */
+    async expectClosed() {
+        await expect(this.form).toBeHidden({timeout: T});
+        await pastLegacyModalCleanup(this.page);
+        await waitForJQueryIdle(this.page);
     }
 }
 
@@ -599,6 +768,8 @@ class PublicChrome extends BasePage {
         this.locale = locale;
         this.header = page.locator('header.pkp_structure_head');
         this.siteNameLink = page.locator('.pkp_site_name a');
+        /** The button "Open Menu" of a narrow window (Rule 15b). */
+        this.openMenuButton = page.getByRole('button', {name: 'Open Menu', exact: true});
         this.primaryMenu = page.locator('#navigationPrimary');
         this.primaryTopLinks = page.locator('#navigationPrimary > li > :is(a, button)');
         this.userMenu = page.locator('#navigationUser');
@@ -651,8 +822,8 @@ class PublicChrome extends BasePage {
     /**
      * A top-level item with a list, once the theme's script has made it a
      * toggle: at desktop width it gives the served link
-     * `data-toggle="dropdown"` (`main` swaps the link for a button); a press
-     * before that follows the served address.
+     * `data-toggle="dropdown"`; a press before that follows the served
+     * address.
      */
     async toggleReady(menu, title) {
         const toggle = this.topLink(menu, title);
@@ -675,6 +846,68 @@ class PublicChrome extends BasePage {
     async pointAway() {
         const size = this.page.viewportSize() || {width: 1280, height: 720};
         await this.page.mouse.move(5, size.height - 5);
+    }
+
+    /**
+     * Press Tab until the focus is on a link of the header by its words
+     * (`max` presses at most).
+     */
+    async tabTo(link, {max = 15} = {}) {
+        for (let i = 0; i < max; i++) {
+            if (await link.evaluate((el) => el === document.activeElement)) return;
+            await this.page.keyboard.press('Tab');
+        }
+        await expect(link).toBeFocused();
+    }
+
+    /**
+     * How the primary menu's links are drawn now, list entries included:
+     * each link's words, level (0 or 1), `aria-current` and the computed
+     * style a mark would use. Move the pointer and the focus off them first.
+     */
+    async linkLooks() {
+        await this.stylesApplied();
+        return this.primaryMenu.locator('li > a').evaluateAll((links) =>
+            links.map((a) => {
+                const css = getComputedStyle(a);
+                const row = getComputedStyle(a.parentElement);
+                return {
+                    text: a.textContent.replace(/\s+/g, ' ').trim(),
+                    level: a.closest('ul').parentElement.closest('ul') ? 1 : 0,
+                    current: a.getAttribute('aria-current'),
+                    look: [css.color, css.backgroundColor, css.fontWeight, css.fontStyle, css.textDecorationLine, css.borderBottomColor, css.borderBottomWidth, row.backgroundColor, row.borderBottomWidth, a.className, a.parentElement.className].join(' | '),
+                };
+            })
+        );
+    }
+
+    /**
+     * Open an address the context has no page for: a bare page headed "404
+     * Not Found", with an empty browser tab title and no header, sidebar or
+     * footer (Rule 26b).
+     */
+    async expectNoPage(pathname) {
+        const response = await this.page.goto(this.url(pathname));
+        expect(response.status(), `${pathname}: the answer`).toBe(404);
+        await expect(this.page.getByRole('heading', {level: 1, name: '404 Not Found', exact: true}), `${pathname}: the heading`).toBeVisible({timeout: T});
+        await expect(this.page, `${pathname}: the browser tab`).toHaveTitle('');
+        await expect(this.page.locator('body'), `${pathname}: nothing else on the page`).toHaveText(whole('404 Not Found'));
+        await this.expectNoFrame(pathname);
+    }
+
+    /** No header, skip links, menus, "Search", sidebar or footer on the page shown (Rule 15d). */
+    async expectNoFrame(what) {
+        for (const [part, locator] of Object.entries({
+            header: this.header,
+            'skip links': this.skipLinks,
+            'primary menu': this.primaryMenu,
+            'user menu': this.userMenu,
+            Search: this.searchLink,
+            sidebar: this.sidebar,
+            footer: this.footer,
+        })) {
+            await expect(locator, `${what}: no ${part}`).toHaveCount(0);
+        }
     }
 
     /** The links of the list under a top-level item. */
@@ -751,6 +984,18 @@ class PublicChrome extends BasePage {
     /** The "Developed By" block's link by the application's name. */
     developedByLink(appName) {
         return this.sidebar.getByRole('link', {name: appName, exact: true});
+    }
+}
+
+/** The page a published item's PDF opens on: a bar (a press's has a class of its own) and the file under it (Rule 15d). */
+class FileViewer extends BasePage {
+    constructor(page) {
+        super(page);
+        this.bar = page.locator('header.header_view, header.header_viewable_file');
+        this.returnArrow = this.bar.locator('a.return');
+        this.title = this.bar.locator('.title');
+        this.download = this.bar.locator('a.download');
+        this.file = page.locator('#pdfCanvasContainer iframe');
     }
 }
 
@@ -953,6 +1198,12 @@ class EditorialChrome extends BasePage {
         return entry ? entry.items.map((i) => i.label) : null;
     }
 
+    /** Press a side-menu entry that opens a page itself ("Tools", "New Submission"). */
+    async openSideEntry(label) {
+        await this.waitSideMenu();
+        await this.sideEntry(label).getByRole('link').click();
+    }
+
     /** Press a side-menu group's header, then one of its entries. */
     async chooseSideEntry(group, label) {
         const header = this.sideEntry(group);
@@ -965,12 +1216,50 @@ class EditorialChrome extends BasePage {
     }
 }
 
+// ---------------------------------------------------------------------------
+// "Make a Submission"
+// ---------------------------------------------------------------------------
+
+const START_TITLE = 'startSubmission-title-control';
+
+class StartSubmissionForm extends BasePage {
+    constructor(page) {
+        super(page);
+        this.heading = page.getByRole('heading', {level: 1, name: 'Make a Submission', exact: true});
+        this.form = page.locator('form').filter({has: page.locator(`[id="${START_TITLE}"]`)}).first();
+        this.beginButton = page.getByRole('button', {name: 'Begin Submission', exact: true});
+    }
+
+    /** Type the title, then answer what else the page asks: the first choice of each group with none, and every box. */
+    async fill(title) {
+        await expect(this.heading).toBeVisible({timeout: T});
+        await waitForEditorReady(this.page, START_TITLE);
+        const body = this.page.frameLocator(`#${START_TITLE}_ifr`).locator('body');
+        await body.click();
+        await body.pressSequentially(title);
+        await expect(body).toHaveText(title);
+        for (const group of await this.form.locator('fieldset').filter({has: this.page.locator('input[type="radio"]')}).all()) {
+            if (!(await group.locator('input[type="radio"]:checked').count())) await group.locator('input[type="radio"]').first().check();
+        }
+        for (const box of await this.form.locator('input[type="checkbox"]').all()) await box.check();
+    }
+
+    /** Press "Begin Submission" and wait for the step that opens. */
+    async begin() {
+        await this.beginButton.click();
+        await this.page.waitForURL(/\/submission\?id=\d+/, {waitUntil: 'commit', timeout: 45_000});
+    }
+}
+
 module.exports = {
+    CHANGED_QUESTION,
     NavigationTab,
     MenuWindow,
     ItemWindow,
     PublicChrome,
+    FileViewer,
     EditorialChrome,
+    StartSubmissionForm,
     whole,
     flat,
 };

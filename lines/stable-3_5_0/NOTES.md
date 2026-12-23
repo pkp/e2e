@@ -23,7 +23,13 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **A discussion** is seeded with `tasks[]` (title, creator, participants,
   stage, message). 3.5 has no tasks, so `type: 'task'`, `owner`,
   `dateDue` and `started` answer 400; `scenarios.md` has the 3.5 half.
-- **The public menus' toggles** are links, not buttons.
+- **The public menus' toggles** are links, not buttons, and no entry is
+  marked as the current page.
+- **The menu window** (Settings › Website › "Setup" › "Navigation") is the
+  older form, `#navigationMenuForm` with two jQuery UI sortable lists;
+  `NavigationChromePages.js` drives its drags, which a straight mouse
+  move does not (the kept `drag()` is in
+  `shared/playwright/checks/U08-stable-3_5_0/K1/lib.js`).
 - **A plugin's templates** are named after the journal, press or server
   of the request, so seeding code that opens a plugin's window registers
   them first (OMP's `SubmissionScenarioBuilder.php`).
@@ -53,3 +59,13 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   `plugins.doajplugin` (3.5's DOAJ is an import/export plugin). Check
   whether the scenario is for something 3.5 does not have before
   touching the seeding code.
+- **The header menus of a new journal** have no "Home" item and the item
+  window no "Query Parameters".
+- **The editorial side menu** has no search box and no "Content" group,
+  and starts a submission from "Start A New Submission" (or "New
+  Submission" for a Reader): U08's spec, Rule 30, has the whole table.
+- **On a preprint server, opening "Make a Submission"** makes a Reader, or
+  a user with no role there, an Author at once. A test or a script opens
+  it last, and never as a seeded reader.
+- **A box of an older form** carries `aria-invalid="false"` when nothing is
+  wrong; only `aria-invalid="true"` or the class "error" marks one.
