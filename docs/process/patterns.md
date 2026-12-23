@@ -330,6 +330,33 @@ wait on `animationend`, and a true 0 can mean the event never fires.
   alone posts the form without the file. Wait for dropzone's
   `.dz-preview.dz-complete` on the new preview, as
   `UploadBox.uploadHandled()` does.
+- **A closed window's reload is part of closing it.** The workflow reads
+  the submission and the version again after a window closes, and a row
+  that was listed all along is no sign of it: its menu, link and cells
+  stay as they were until the version's answer. A page object that closes
+  such a window waits for the GET the closing sends and for its answer, as
+  `GalleyManager.listReloadedAfter()` does. The header's "Refreshing data"
+  spinner is no sign either: it goes out at the first of the two answers.
+- **A back-office tab writes its address 100 ms after the press.** A
+  `Tabs.vue` tab with `track-history` reads `aria-selected="true"` at once
+  and pushes its id into the address through a 100 ms debounce. A link that
+  opens a tab by its address ("enable announcements",
+  `#announcements/announcement-settings`) relies on `hashchange`, which
+  reads the address when it is delivered: a late write from the earlier
+  press puts the earlier tab back, and the link opens nothing, for good. By
+  the code, a `goto()` that changes only the hash is exposed the same way.
+  A page object whose tab press may be followed by one of these returns
+  after `tabAddressWritten(page, tabId)`
+  (`shared/playwright/support/vue-tabs.js`), as
+  `SiteAnnouncementsTab.openSideTab()` does.
+- **A state that lasts one request is read with that request held.**
+  Playwright does not watch for an element: `waitForSelector` and the
+  locator assertions look a few times in the first quarter second, then
+  only every 500 ms or so, so a "Searching" or "Loading" that stands
+  100 ms can come and go between two looks, however early the wait is
+  armed. A page object holds the request at `page.route`, reads the state,
+  then lets the request go, as
+  `ComposerPage.searchTemplatesReadingNotice()` does.
 - **An editor's upload is inserted after its answer, and a ProseMirror
   `img` is not always content.** The Body Text editor inserts a figure
   only after reading the upload's answer, and the next press ("Save",
@@ -446,6 +473,13 @@ over.
       connection fills one disk page across requests, so the pick moves
       when free space opens lower in the table. Such a red is the app's,
       a register finding, not a test to loosen.
+    - **14d. A before/after comparison names its "before".** A list read
+      once and kept to be polled against later holds what had loaded at
+      that instant: a part that comes by a request of its own is missing,
+      and the later poll never matches, or matches a second half-drawn
+      read. Where the test knows the state, both reads assert it by name
+      (`expectPanelHeadings([…])`, U26 S12); where it cannot, the first
+      read waits for the last part to load.
 15. **A file chooser opened from the keyboard needs interception already
     on.** `page.waitForEvent('filechooser')` alone can miss an Enter
     pressed right after it. Keep one `page.on('filechooser', () => {})`
@@ -853,6 +887,10 @@ script.
   through `settled()` on the form's footer or an editor field). On
   timeout it returns what is there and adds `{settled: false}` to the run
   record's `warnings`, never a throw.
+- `closeTop(page, {button})`: closes the window on top by its own "Close"
+  or "Cancel" (or the button named) and says what it pressed and whether
+  a window went. Role queries cannot reach the windows underneath
+  (pitfall 18).
 - `waitForSave(page, urlPart, {method})`: the response to a save, matched
   on the method the server acts on (a Vue form's PUT arrives as a POST with
   `X-Http-Method-Override`); start it before the press.

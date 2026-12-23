@@ -21,7 +21,10 @@
  * hypothesis names" lever without editing a test (TinyMCE's content
  * stylesheets for the legacy-editor race of U14 S5,
  * `.reports/flake-s28/u14s5-email/diagnosis.md`). Off unless both are set;
- * never in CI.
+ * never in CI. With `PLAYWRIGHT_HOLD_ANSWER=1` the request goes out at once
+ * and its answer is held instead: for a race with a reload, since a held
+ * request reaches the server after the next save and brings the new state
+ * early (U46 S1, 2026-12-23).
  *
  * `PLAYWRIGHT_IFRAME_HOLD=<regex>` with `PLAYWRIGHT_IFRAME_HOLD_MS=<ms>` is
  * the fourth: every "load" listener added to an iframe whose id matches is
@@ -45,6 +48,7 @@ const rate = Number(process.env.PLAYWRIGHT_CPU_THROTTLE || 0);
 const rafHoldMs = Number(process.env.PLAYWRIGHT_RAF_HOLD_MS || 0);
 const holdUrl = process.env.PLAYWRIGHT_HOLD_URL ? new RegExp(process.env.PLAYWRIGHT_HOLD_URL) : null;
 const holdMs = Number(process.env.PLAYWRIGHT_HOLD_MS || 0);
+const holdAnswer = process.env.PLAYWRIGHT_HOLD_ANSWER === '1';
 const iframeHold = process.env.PLAYWRIGHT_IFRAME_HOLD || '';
 const iframeHoldMs = Number(process.env.PLAYWRIGHT_IFRAME_HOLD_MS || 0);
 const lever = process.env.PLAYWRIGHT_LEVER ? require(require('path').resolve(process.env.PLAYWRIGHT_LEVER)) : null;
@@ -61,6 +65,16 @@ async function throttleCpu(context) {
     }
     if (holdUrl && holdMs > 0) {
         await context.route(holdUrl, async (route) => {
+            if (holdAnswer) {
+                try {
+                    const response = await route.fetch();
+                    await new Promise((resolve) => setTimeout(resolve, holdMs));
+                    await route.fulfill({response});
+                } catch {
+                    // The page or the request went away while it was held.
+                }
+                return;
+            }
             await new Promise((resolve) => setTimeout(resolve, holdMs));
             await route.continue().catch(() => {});
         });

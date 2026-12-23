@@ -596,7 +596,8 @@ test.describe('Web feeds', () => {
             expect(gamma && gamma.summaryLines, `"Gamma"'s ${type} summary`).toEqual([
                 'Section: Articles',
                 'Categories: Cat One, Cat Two',
-                'Keywords: tides, moon',
+                // The app reads the keywords in no order (U13 A11).
+                expect.stringMatching(/^Keywords: (tides, moon|moon, tides)$/),
                 'Subjects: Oceanography',
                 'Disciplines: Marine science',
                 '',

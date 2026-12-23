@@ -87,7 +87,9 @@ trips.
 
 - **OMP U15 S1 "no email arrived from the searches" receives another test's mail** (OMP serial). Red at both tries in push run [50730117731](https://github.com/pkp/e2e/actions/runs/50730117731) and dispatch [50874135105](https://github.com/pkp-e2e-bot/e2e/actions/runs/50874135105) (2026-12-21). **Diagnosed and fixed 2026-12-22** (housekeeping, `.reports/flake-1222/u15s1/`): U04 S8 runs beside S1 on another serial worker and records its accepts, whose mail the app sends inside the accept request, in S1's window, and S1 counted any recipient's mail. S1 now reads, after its control mail, its own press's addresses and the messages naming the press or a searched word, as its OJS and OPS twins do: 5 of 5 red under the lever before, 5 of 5 green after; the U15 file green five times over on each app. **Watch condition**: any new sighting.
 
-- **U26 S12 a "Notifications" panel heading after the author reads the review** (OMP, 3.5 line, CI only). `lines/stable-3_5_0/apps/omp/playwright/tests/U26-review-stage-and-rounds.spec.js:1120` polls the review panel's headings for 30 s after "Read Review" and expects them unchanged (`["Round 1 Status", "Reviewers", "Revisions Uploaded"]`); CI received "Notifications" between the first two, at both tries. Solo on the VM green at the `stable-3_5_0` tip and twice at pkp-lib#14071's head (fresh `reset:omp`), so not the change under test. Watch: a second sighting, or one on `main`'s U26 S12, starts a read of what adds the panel (a decision letter the seed's timing lets land before the read). Seen 2026-12-18 (run 50396681720 attempt 2, the PR review of pkp-lib#13421).
+- **OMP U26 S12 a "Notifications" panel heading after the author reads the review** (3.5 only). Sighted 2026-12-18 (run 50396681720, both tries) and in [50925985452](https://github.com/pkp-e2e-bot/e2e/actions/runs/50925985452). **Diagnosed and fixed 2026-12-23** (housekeeping): a race in the test's own flow. The headings to compare with were read once, before the "Notifications" panel's own request had answered. S12 now names the four headings and polls for them at both reads: 5 of 5 red under the lever before, 0 of 5 after; the file at `--repeat-each 5` 70 of 70 on its second run. **Watch condition**: any new sighting. The first run's two reds (S2, S11) were 500s, "Smarty: Invalid compiled template" (05:11 UTC, no theme save found beside them): with U76 A76's reporter.
+
+- **OMP U74 S6 the keywords in another order than typed** (OMP, once, [51119949408](https://github.com/pkp/e2e/actions/runs/51119949408), 2026-12-22). **Diagnosed 2026-12-23** (housekeeping): the app, U13 A11 (pkp-e2e#247): on `main` `publication/DAO.php` `fromRow()` reads the keywords with no order. The test asserted an order the app does not keep; the ONIX file's keywords and U18 S5's "Keywords:" line (OJS, OMP, OPS, never sighted) are now compared in any order: red under the lever before (5 of 5; 3 of 3), green after; both files 40 of 40 per app. **Watch condition**: any new sighting.
 
 - **GitHub fetches time out at checkout or the submodule step** (any app, any shard, the run's first minutes): `fatal: unable to access 'https://github.com/pkp/<repo>/': Connection timed out after 300… milliseconds`, then "Fetched in submodule path … but it did not contain <sha>", the job red before any test. GitHub's side; `gh run rerun --failed` clears it. Seen 2026-12-18 (runs 50396681052, 50396681720: seven and one jobs, ui-library, pkp-lib, citationStyleLanguage, makeSubmission).
 
@@ -770,16 +772,18 @@ trips.
   or failed one. **Watch condition**: an S9 red at "Modify Review"; read
   the recorded loads, `error-context.md` and the worker's server log.
 
-- **OJS U34 S2 "the composer": the template search's "searching" state
-  never seen** (`page.waitForSelector('.composer__templates__searching')`,
-  `U34-editorial-decision-recording.spec.js:540`, 30 s after the CC field
-  is cleared and "Sent to Review" typed into the template search). Lead:
-  the state is transient, so a search that answers before the wait
-  attaches leaves nothing to see. Sighted 2026-09-27 (U71 session's OJS
-  final, VM slot s1, reset database, auto workers), the only red of 574,
-  green alone (`.reports/U71/final-run-ojs.log`, `alone-ojs-U34S2.log`).
-  **Watch condition**: a second sighting; then key the wait to the
-  search's response instead of the transient class.
+- **OJS and OMP U34 S2 "the composer": the template search's "Searching"
+  never seen**. Sighted 2026-09-27 (OJS, VM) and in
+  [51214084660](https://github.com/pkp/e2e/actions/runs/51214084660) (OMP).
+  **Diagnosed 2026-12-23** (housekeeping): a race in the test's own flow.
+  The notice stands about 100 ms, and Playwright looks for an element only
+  every 500 ms after its first quick looks, so the notice can fall between
+  two of them. Lever: the search's Enter taken 280 ms late, red 4/4 on OJS
+  and 8/8 on OMP before, 0/4 on each after. Fix:
+  `ComposerPage.searchTemplatesReadingNotice()` holds the search's request
+  until the notice is read (OJS, OMP, and the `ore` copy). U34 at
+  `--repeat-each 5`: OJS 45/45, OMP 45/45. **Watch condition**: a U34 S2
+  red at the search after the fix.
 
 
 - **Eight first sightings in one Mac final set** (U74 session, 2026-09-29,
@@ -1223,23 +1227,22 @@ trips.
   deadlock. **Watch condition**: a red on both tries, or a sighting on
   the usual configuration.
 
-- **OPS U12 S6's site "Settings" side tab not selected after "must be enabled"** (OPS, solo,
-  PHP 8.3 MySQL, configurations run
-  [49993011313](https://github.com/pkp/e2e/actions/runs/49993011313),
-  2026-12-17, ops 3/3; green on the retry). After the site's
-  announcements notice link (`site.mustEnableLink().click()`), the side
-  tab `#announcement-settings-button` kept `aria-selected="false"` for
-  10 s (`apps/ops/playwright/tests/serial/U12-announcements.spec.js:417`,
-  "S6: the site's announcements @solo"). Second sighting 2026-12-22, the
-  same line and message on PostgreSQL (PHP 8.3), ops 3/3 of
-  [51053708855](https://github.com/pkp-e2e-bot/e2e/actions/runs/51053708855)
-  (the PR review of pkp/pkp-lib#14083, translation files only; green on
-  the retry, no server death). Third sighting the same day, on OJS
-  (`apps/ojs/playwright/tests/serial/U12-announcements.spec.js:414`, the
-  same message, ojs 3/3 of push run
-  [51103107894](https://github.com/pkp/e2e/actions/runs/51103107894),
-  green on the retry). **The watch condition is met: diagnosis owed** to
-  the next housekeeping session.
+- **U12 S6's site "Settings" side tab not selected after "must be enabled"** (OJS and OPS, solo).
+  Sighted 2026-12-17 (OPS,
+  [49993011313](https://github.com/pkp/e2e/actions/runs/49993011313)) and
+  twice on 2026-12-22 (OPS,
+  [51053708855](https://github.com/pkp-e2e-bot/e2e/actions/runs/51053708855);
+  OJS, [51103107894](https://github.com/pkp/e2e/actions/runs/51103107894)).
+  **Diagnosed 2026-12-23** (housekeeping): a race in the test's own flow.
+  A side tab writes its address 100 ms after the press; when that write
+  falls between the notice link's hash change and the page's `hashchange`,
+  the link opens nothing. Lever placing the write there: red 5/5 on OJS and
+  6/6 on OPS before, 0/10 on each after. Fix:
+  `SiteAnnouncementsTab.openSideTab()` returns after `tabAddressWritten()`
+  (`support/vue-tabs.js`), on the three apps. S6 at `--repeat-each 5`
+  10/10 on each app, the app's U12 file 30/30. The `ore` copy takes it with
+  its next refresh. **Watch condition**: a U12 S6 red at the notice link
+  after the fix.
 
 - **OPS U07 S8's "Author" row not shown on the Roles tab in 30 s** (OPS,
   PHP 8.3 MySQL, configurations run
@@ -1760,19 +1763,19 @@ trips.
   **Diagnosed 2026-12-14**: the scenario build's deadlock of "OMP U41 S6's
   contributor list 'Order' button not found" above, fixed there.
 
-- **OJS U76 S6 and S4: an Eidos page answering 500 while another worker saves a theme** (OJS; S6 seven
-  first-attempt reds 2026-12-03, S4 three to 2026-12-04, all green on the retry; the CI tally of 2026-12-04).
-  Diagnosed 2026-12-04 (housekeeping, slot s1; `.reports/flake-1204/u76-eidos/diagnosis.md` there). Three
-  mechanisms: (1) an app fault, five of S6's reds and, under load, S4's: saving a journal's "Theme" tab (U76 S5,
-  every Eidos seed) clears `cache/t_compile` for the whole install, which also holds Eidos's compiled Blade
-  views, so an Eidos page drawn in that moment answers 500 with an empty body (worker log
-  `FileNotFoundException … cache/t_compile/<hash>.blade.php` in the same second as the theme `POST`); U76's
-  register carries it; (2) S6's comments link pressed before `api/v1/comments/public` answered; (3) S4's
-  account menu pressed before the header's Vue app mounted, and reka's open-on-hover closing it on a late
-  click. (2) and (3) fixed in the test and `EidosSite.openMenuTrigger()` (patterns.md "An Eidos page's
-  interactive parts are raw markup until its script mounts them"); (1) left to the app, no workaround (a
-  separate Blade compile folder for the test installs would hide it in every suite). **Watch condition**: a
-  U76 first-attempt red whose worker log lacks the `t_compile` `FileNotFoundException`, or any red at both tries. The watch condition's "lacks the `t_compile` `FileNotFoundException`" reads "lacks a missing `t_compile` file (`FileNotFoundException`, `Failed opening required` or, from 2026-12-22, `View [<hash>] not found`)" from 2026-12-11. Tripped once (upstream session, 2026-12-08: two S4 reds in the configurations run [48047904193](https://github.com/pkp/e2e/actions/runs/48047904193) with no missing `t_compile` file, the article's "Download" list without "JATS XML"), a diagnosis owed to the housekeeping session. The last three sightings since the fixes: S6 (PHP 8.2 PostgreSQL, ojs 2/3; the article tabs not found, `…/article/view/247` 500 with the `t_compile` `FileNotFoundException` at 20:08:12, server-8001.log) and S13 (PHP 8.2 PostgreSQL, ojs 3/3; `h1.article-title` not found, `…/article/view/232` 500 with the `t_compile` `FileNotFoundException` at 20:06:50, server-8001.log), both in the configurations run [49632028452](https://github.com/pkp/e2e/actions/runs/49632028452) (2026-12-15, green on the retry); S13 once in [49797636560](https://github.com/pkp-e2e-bot/e2e/actions/runs/49797636560) (2026-12-16, ui-library#1094's review at the head, ojs 3/3, green on the retry; `h1.article-title` not found, `…/article/view/232` 500 with the `t_compile` `FileNotFoundException` at 12:52:35, server-8003.log), so (1) each. Tripped again 2026-12-17: S4 in [50063959204](https://github.com/pkp-e2e-bot/e2e/actions/runs/50063959204) (pkp-lib#14052's review at the heads, a Crossref-plugin-only change; ojs 1/3, green on the retry), "the authors on one line" (`U76-the-eidos-theme.spec.js:662`) with the two author items on two rows, and no missing `t_compile` file in the job's server logs: a layout read, neither (1) nor (3). **Diagnosed 2026-12-18** (housekeeping, slot s2, `.reports/flake-1218/u76-eidos/diagnosis.md` there): both S4 sightings without a missing `t_compile` file were the test's own race. The 2026-12-17 one read the authors' positions with a raw `evaluateAll` before Eidos's stylesheet applied (held sheet: 5/5 red, 0/5 with the fix), now through `EidosSite.tops()`, which waits for it (patterns.md parallel lesson 16 says a test reads no geometry itself); the 2026-12-08 "Download" list was the server-drawn list taken for the open one, already fixed by `ac465da4b` (2026-12-14; 4/4 red with the old method, 0/4 now). The five CI-tally flakes of 2026-12-17 (S6 ×4, S4, S13) are each (1). Unlevered, the U76 file at `--repeat-each 5` read 39/45 green, all six reds (1). Watch condition unchanged. Two more, each (1), in the configurations run [50995625785](https://github.com/pkp/e2e/actions/runs/50995625785) (2026-12-22, green on the retry): S6 (PHP 8.2 PostgreSQL, ojs 2/3; `…/article/view/275` 500 with the `t_compile` `FileNotFoundException` at 07:20:27, server-8003.log) and S4 (PHP 8.2 MySQL, ojs 2/3; `.article-tabs-popover-trigger` not found, `…/article/view/271` 500 with `InvalidArgumentException: View [64d15013…] not found` at 07:15:30, server-8003.log, while S5 ran beside it). One more, (1), the same day in [51068221644](https://github.com/pkp-e2e-bot/e2e/actions/runs/51068221644) (pkp/pkp-lib#14083's review at the heads, translation files only, ojs 2/3, green on the retry): S6, the "Comments" tab not found, `…/article/view/273` 500 with the `t_compile` `FileNotFoundException` at 13:44:41, server-8002.log. And in the review's next round, [51107413180](https://github.com/pkp-e2e-bot/e2e/actions/runs/51107413180) (ojs 2/3, green on the retry), (1): S4, the "Article" tab not found, `…/article/view/271` 500 with the `t_compile` `FileNotFoundException` at 16:39:50, server-8001.log.
+- **A page answering 500 while another worker saves a theme** (OJS; U76's S3 to S6 and S13, U11 S1). An app
+  fault, U76 A76: saving a journal's "Theme" tab (U76 S5, every Eidos seed) clears `cache/t_compile` for the
+  whole install, which holds the compiled Blade views and Smarty templates, so a page drawn in that moment
+  answers 500: an Eidos page (`FileNotFoundException … cache/t_compile/<hash>…`, `Failed opening required`,
+  `View [<hash>] not found`), or a backend one (`Smarty: Invalid compiled template for …`, the dashboard and
+  Settings › Website, 2026-12-22). No workaround (a separate compile folder for the test installs would hide
+  it in every suite). The test races met beside it were fixed 2026-12-04, 12-14 and 12-18
+  (`EidosSite.openMenuTrigger()`, `EidosSite.tops()`). The tally of 2026-12-23: 21 first-attempt reds in the
+  80 OJS jobs since 2026-12-16 (U76 S6 ×11, S4 ×4, S13 ×4, S3, S5), all green on the retry; the server logs
+  of the 18 jobs show it in each, and in U11 S1's
+  ([51015348857](https://github.com/pkp/ojs/actions/runs/51015348857), ojs 3/3, `#setup-button` not found).
+  **Watch condition**: a U76 first-attempt red whose worker log has none of these messages, or any red at
+  both tries.
 
 - **OMP U29 S3's "Saved" not shown after the Setup tab's save** (OMP, once, configurations run
   [48816922969](https://github.com/pkp/e2e/actions/runs/48816922969), 2026-12-11, PHP 8.2 MySQL, omp 2/3;
@@ -1784,23 +1787,19 @@ trips.
   snapshot timed out (3 s): the page stopped answering, not the server. Not the U29 S4 class above. Not
   diagnosed. **Watch condition**: a second sighting.
 
-- **OJS U46 S1's remote galley menu without "Change File"** (OJS, once,
-  pkp-e2e push run
-  [49280813319](https://github.com/pkp/e2e/actions/runs/49280813319),
-  `main` `e98b6f60`, 2026-12-14, ojs 1/3; green on the retry). After the
-  wizard's "Cancel" with the "Remote" galley listed,
-  `galleys.menuOffers('Remote')` read `['Edit', 'Delete']` where
-  `['Edit', 'Change File', 'Delete']` was expected
-  (`U46-galleys.spec.js:273`, "S1: build a galley and its file"). Not
-  diagnosed; the run's change (U45 only) touches no galley code.
-  **Second sighting** 2026-12-22, OPS U46 S1 (`:293`, the same line and
-  the same two items), ops 1/3 of
-  [51091681043](https://github.com/pkp-e2e-bot/e2e/actions/runs/51091681043)
-  (the PR review of pkp/pkp-lib#14114, which touches no galley code): red
-  on both attempts of the first run; green alone on the VM at the same
-  head; the job's rerun green. `menuOffers()` is read once, right after
-  the row shows. **Watch condition met**: diagnose it (the trace is in the
-  run's artifact `playwright-artifacts-ops-1`).
+- **U46 S1's remote galley menu without "Change File"** (OJS and OPS).
+  Sighted 2026-12-14 (OJS, run
+  [49280813319](https://github.com/pkp/e2e/actions/runs/49280813319)) and
+  2026-12-22 (OPS, run
+  [51091681043](https://github.com/pkp-e2e-bot/e2e/actions/runs/51091681043)).
+  **Diagnosed 2026-12-23** (housekeeping): a race in the test's own flow.
+  `cancelWizard()` returned before the list had reloaded, and the "Remote"
+  row was listed all along. Lever: the version read's answer held 1.5 s
+  (`PLAYWRIGHT_HOLD_ANSWER`), red 4/4 on OJS and OPS before, 0/4 after.
+  Fix: `GalleyManager.listReloadedAfter()`, used by `cancelWizard()` and
+  `uploadInWizard()`. U46 at `--repeat-each 5`: OJS 20/20, OPS 30/30; U45,
+  U73 and U74 green once. **Watch condition**: a U46 S1 red at
+  `menuOffers()` after the fix.
 
 - **OJS U04 S9's "Send Review To ORCID" dialog not shown in 10 s** (OJS, once, configurations run
   [50995625785](https://github.com/pkp/e2e/actions/runs/50995625785), 2026-12-22, PHP 8.2 MySQL, ojs 3/3;
@@ -1808,6 +1807,24 @@ trips.
   reviewer's ORCID?" (`U04-orcid-integration.spec.js:714`), and the page snapshot shows the Workflow page
   without it. Not diagnosed. **Watch condition**: a second sighting; then read whether the row's menu was
   redrawn under the click.
+
+- **OJS U14 S3's report panel not over the comment panel** (OJS, once, pkp/ojs hook run
+  [50829995590](https://github.com/pkp/ojs/actions/runs/50829995590), 2026-12-21, ojs 1/3; green on the
+  retry). `reportPanelPlacement()` (`U14-reader-comments-and-moderation.spec.js:592`) read `onTop` and
+  `overComment` false: a position read once, while the panel may still be sliding in. Not diagnosed. **Watch
+  condition**: a second sighting; then poll the placement or wait the panel's motion out in the reader.
+
+- **OMP U02 S2's first error 40 px below the window's top** (OMP, once, run
+  [51051580188](https://github.com/pkp/e2e/actions/runs/51051580188), 2026-12-22, omp 3/3; green on the
+  retry). `expectAtWindowTop()` (`U02-registration-and-account-validation.spec.js:94`, from `:350`) polled
+  40 for 10 s where at most 2 was expected. Not diagnosed. **Watch condition**: a second sighting; then read
+  what moved the page after the scroll (a stylesheet or a font arriving late).
+
+- **OMP U56 S2's "Save" of the "Emails" tab sends nothing in 30 s** (OMP, once, push run
+  [51119949408](https://github.com/pkp/e2e/actions/runs/51119949408), 2026-12-22, omp 3/3; green on the
+  retry). `WorkflowEmailsSettingsPage.save()` (`shared/playwright/pages/EmailsPages.js:252`, from
+  `U56-emails-management.spec.js:368`) saw no answer to a save. Not diagnosed. **Watch condition**: a second
+  sighting; then read whether the press landed.
 
 ## Companion branches — pkp-e2e branches waiting on app PRs
 

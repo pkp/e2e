@@ -100,6 +100,7 @@ const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage
 const {ToolsPage, NativeXmlPage, resultLines, downloadFrom} = require('../../../../shared/playwright/pages/ImportExportPages.js');
 const {SettingsPages, SettingsForm} = require('../../../../shared/playwright/pages/ContextIdentityPages.js');
 const {WorkflowSubmissionSettings} = require('../../../../shared/playwright/pages/SubmissionIntakePages.js');
+const {unordered} = require('../../../../shared/playwright/support/order.js');
 
 const PRESS = 'publicknowledge';
 const MANAGER = 'manager.maya';
@@ -117,12 +118,22 @@ const SUBJECTS_BOX = 'Enable subject metadata';
 const THEMA_BOX = 'Enable Thema subject categories';
 const THEMA_FREE = 'Allow free-text subjects alongside Thema subject categories.';
 // S6's book's subjects as the file carries them (Rule 24d; `onixSubjects`).
-const KEYWORDS_SUBJECT = {main: null, scheme: '20', version: null, code: null, heading: 'tides; harbours; lighthouses'};
+// The keywords come in no set order (U13 A11), so theirs are compared sorted.
+const KEYWORDS_SUBJECT = {main: null, scheme: '20', version: null, code: null, heading: unordered(['tides', 'harbours', 'lighthouses']).join('; ')};
 const FJW_SUBJECT = {main: '', scheme: '93', version: '1.6', code: 'FJW', heading: 'Adventure fiction: Westerns'};
 
 const ADA = {type: 'agent', role: 'Exclusive sales agent (05)', name: 'Agent Ada'};
 const BERT = {type: 'agent', role: 'Local publisher (07)', name: 'Agent Bert'};
 const SAM = {type: 'supplier', role: DISTRIBUTOR, name: 'Supplier Sam'};
+
+/**
+ * A product's subjects, the keywords inside the scheme-20 heading sorted:
+ * the app reads a publication's keywords in no order (U13 A11), so the
+ * file joins them as the database returns them.
+ */
+function subjectsKeywordsSorted(product) {
+    return onixSubjects(product).map((s) => (s.scheme === '20' ? {...s, heading: unordered((s.heading || '').split('; ')).join('; ')} : s));
+}
 
 /** Unique per-run tag: one alphanumeric token, scenario + app + worker. */
 function makeTag(scenario, testInfo) {
@@ -756,13 +767,14 @@ test.describe('ONIX metadata & export (U74)', () => {
         await expect(download).toBeVisible();
 
         // The book's subjects (Rule 24d; Settings bullet 2): the keywords
-        // as one scheme-20 Subject, then FJW as scheme 93 v1.6, the main
-        // subject though "Coastal lore" comes before it; the free text and
-        // the French NHB out, against FJW read in the same file.
+        // (in any order) as one scheme-20 Subject, then FJW as scheme 93
+        // v1.6, the main subject though "Coastal lore" comes before it; the
+        // free text and the French NHB out, against FJW read in the same
+        // file.
         const message = await onixMessage(page, file.text);
         const products = descendants(message, 'Product');
         expect(products).toHaveLength(1);
-        const subjects = onixSubjects(products[0]);
+        const subjects = subjectsKeywordsSorted(products[0]);
         expect(subjects).toEqual([KEYWORDS_SUBJECT, FJW_SUBJECT]);
         expect(subjects.filter((s) => s.heading === 'Coastal lore' || s.code === 'NHB')).toEqual([]);
         expect(file.text).not.toContain('Coastal lore');
@@ -792,7 +804,7 @@ test.describe('ONIX metadata & export (U74)', () => {
         const untickedFile = await downloadFrom(page, () => untickedDownload.click());
         const untickedProducts = descendants(await onixMessage(page, untickedFile.text), 'Product');
         expect(untickedProducts).toHaveLength(1);
-        const untickedSubjects = onixSubjects(untickedProducts[0]);
+        const untickedSubjects = subjectsKeywordsSorted(untickedProducts[0]);
         expect(untickedSubjects).toEqual([KEYWORDS_SUBJECT, FJW_SUBJECT]);
 
         // The book keeps its categories (Rule 24d): the workflow's

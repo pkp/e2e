@@ -74,6 +74,9 @@ exports.GALLEYS_TEXT = TEXT;
 const UPLOAD_TITLE = TEXT.editTitle;
 exports.GALLEY_UPLOAD_TITLE = UPLOAD_TITLE;
 
+/** The workflow's read of the version shown, whose answer holds the galleys the list draws. */
+const VERSION_READ = /\/api\/v1\/submissions\/\d+\/publications\/\d+(\?|$)/;
+
 /** A whole-text matcher for a button's text (ignores the padding around it). */
 function whole(text) {
     return new RegExp(`^\\s*${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`);
@@ -301,25 +304,54 @@ exports.GalleyManager = class GalleyManager extends BasePage {
     }
 
     /**
+     * Run `close`, which closes the upload wizard, and return once the list
+     * shows what the closing reloaded. However the wizard closes ("Complete"
+     * or "Cancel"), the workflow then reads the version again, with nothing
+     * on screen that marks it, and until the answer the list keeps the
+     * galleys as they were: a remote galley just made local still offers no
+     * "Change File" (U46 S1, `.reports/flake-1223/u46s1/diagnosis.md`). The
+     * close window is waited out after the answer, so the page has applied it.
+     *
+     * @param {() => Promise<void>} close
+     */
+    async listReloadedAfter(close) {
+        /** @type {import('@playwright/test').Request[]} */
+        const reloads = [];
+        const note = (/** @type {import('@playwright/test').Request} */ r) => {
+            if (r.method() === 'GET' && VERSION_READ.test(r.url())) reloads.push(r);
+        };
+        this.page.on('request', note);
+        try {
+            await close();
+            await expect
+                .poll(() => reloads.length, {message: 'the closed wizard has the version read again', timeout: 30_000})
+                .toBeGreaterThan(0);
+        } finally {
+            this.page.off('request', note);
+        }
+        const response = await reloads[reloads.length - 1].response();
+        await response?.finished();
+        await pastCloseWindow(this.page);
+    }
+
+    /**
      * The open upload wizard's whole path ("Add galley" › "Save", or "Change
      * File"): the component when one is asked for, the file, "Continue"
-     * twice, "Complete"; waits for the window to go and its close window to
-     * pass.
+     * twice, "Complete"; returns with the list reloaded
+     * (`listReloadedAfter()`).
      *
      * @param {{component?: string, file: string, name: string}} options
      */
     async uploadInWizard({component, file, name}) {
         const wizard = new UploadWizard(this.page, UPLOAD_TITLE);
         await wizard.expectOpen();
-        await wizard.uploadOne({component, file, name});
-        await pastCloseWindow(this.page);
+        await this.listReloadedAfter(() => wizard.uploadOne({component, file, name}));
     }
 
-    /** The open upload wizard's "Cancel" before any file is up; waits for the close window to pass. */
+    /** The open upload wizard's "Cancel" before any file is up; returns with the list reloaded (`listReloadedAfter()`). */
     async cancelWizard() {
         const wizard = new UploadWizard(this.page, UPLOAD_TITLE);
-        await wizard.cancel({uploaded: false});
-        await pastCloseWindow(this.page);
+        await this.listReloadedAfter(() => wizard.cancel({uploaded: false}));
     }
 
     /**

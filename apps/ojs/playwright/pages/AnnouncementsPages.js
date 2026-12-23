@@ -38,6 +38,7 @@
  */
 const {expect} = require('@playwright/test');
 const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
+const {tabAddressWritten} = require('../../../../shared/playwright/support/vue-tabs.js');
 
 const T = 30_000;
 
@@ -227,9 +228,11 @@ exports.SiteAnnouncementsTab = class SiteAnnouncementsTab {
         return this.tab.locator('[role="tabpanel"]:visible').first();
     }
 
+    /** Select a side tab; returns once the address names it too, so the "enable announcements" link's own address change is not undone. */
     async openSideTab(name) {
         await this.sideTab(name).click();
         await expect(this.sideTab(name)).toHaveAttribute('aria-selected', 'true', {timeout: T});
+        await tabAddressWritten(this.page, `announcement-${name}`);
     }
 
     /** The "Settings" side tab's form. */

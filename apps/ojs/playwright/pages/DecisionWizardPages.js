@@ -488,6 +488,9 @@ exports.DecisionWizardPage = class DecisionWizardPage {
     }
 };
 
+/** "Find Template"'s request. */
+const TEMPLATE_SEARCH = /\/api\/v1\/emailTemplates\?(.*&)?searchPhrase=/;
+
 exports.ComposerPage = class ComposerPage {
     /**
      * @param {import('@playwright/test').Page} page
@@ -564,6 +567,32 @@ exports.ComposerPage = class ComposerPage {
         const box = this.findTemplateBox();
         await box.fill(phrase);
         await box.press('Enter');
+    }
+
+    /**
+     * `searchTemplates()`, with the "Searching" notice read on the way. The
+     * notice stands only while the search's one request runs (some 100 ms),
+     * and Playwright looks for an element every 500 ms once its first quick
+     * looks are spent, so a wait for it, however early it is armed, can miss
+     * it for good. The request is therefore held until the notice has been
+     * read, then let go; the caller reads the results.
+     */
+    async searchTemplatesReadingNotice(phrase) {
+        /** @type {() => void} */
+        let letGo = () => {};
+        const read = new Promise((resolve) => { letGo = () => resolve(undefined); });
+        const hold = async (/** @type {import('@playwright/test').Route} */ route) => {
+            await read;
+            await route.continue().catch(() => {});
+        };
+        await this.page.route(TEMPLATE_SEARCH, hold);
+        try {
+            await this.searchTemplates(phrase);
+            await expect(this.searchingNotice()).toContainText('Searching', {timeout: 30_000});
+        } finally {
+            letGo();
+            await this.page.unroute(TEMPLATE_SEARCH, hold);
+        }
     }
 
     /** The "Switch to:" line under the templates (absent with one form language). */

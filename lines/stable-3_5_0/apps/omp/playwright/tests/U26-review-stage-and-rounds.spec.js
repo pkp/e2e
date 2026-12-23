@@ -1086,7 +1086,11 @@ test.describe('Review stage & rounds (U26)', () => {
         await expect(authorRow.getByRole('button', {name: 'Read Review', exact: true})).toBeVisible();
         const rowBefore = (await authorRow.innerText()).replace(/\s+/g, ' ').trim();
         const frame = new DecisionWorkflow(authorPage, PK).frame;
-        const headingsBefore = await frame.panelHeadingLabels();
+        // The stage's panels, "Notifications" among them: the letters come
+        // by a request of their own after the row above, so the list is
+        // named and polled, never taken with one read.
+        const stagePanels = ['Round 1 Status', 'Notifications', 'Reviewers', 'Revisions Uploaded'];
+        await frame.expectPanelHeadings(stagePanels);
 
         // "Read Review": the window titled "Review: {submission title}"
         // shows the reviewer's name and the completion date, then the shared
@@ -1117,7 +1121,7 @@ test.describe('Review stage & rounds (U26)', () => {
         await expect(authorRow.getByRole('button', {name: 'Read Review', exact: true})).toBeVisible({timeout: 15_000});
         await expect(authorRow).toHaveText(rowBefore, {useInnerText: true});
         await expect(authorModal2.getByRole('button', {name: 'Read Review', exact: true})).toHaveCount(1);
-        await expect.poll(() => frame.panelHeadingLabels(), {timeout: 30_000}).toEqual(headingsBefore);
+        await frame.expectPanelHeadings(stagePanels);
 
         // "Notifications": the decision letter as a subject line and a date;
         // it opens read-only in a side panel, the dialog named

@@ -40,7 +40,7 @@
  * read can hold them: the upload window's progress bar (S2 reads the file's
  * name and "Remove" that follow it) and the greyed letter while a template
  * loads (S2, S7 read the subject and letter that replace it). "Searching" is
- * read through a wait armed before the Enter press.
+ * read while the search's request is held (`searchTemplatesReadingNotice()`).
  *
  * Seeding: scenario endpoints only; `publicknowledge` and the seeded roster
  * are read-only (A1, A7). S1, S2 and S4 run on the seeded journal with
@@ -537,9 +537,7 @@ test.describe('editorial decision recording (U34)', () => {
         // message holds its text, the title inserted earlier gone (Rule 7;
         // Fields).
         await composer.ccInput().fill('');
-        const searching = page.waitForSelector('.composer__templates__searching', {state: 'attached', timeout: 30_000});
-        await composer.searchTemplates('Sent to Review');
-        await searching;
+        await composer.searchTemplatesReadingNotice('Sent to Review');
         await expect(composer.templateButton('Sent to Review')).toBeVisible({timeout: 30_000});
         await expect(composer.searchingNotice()).toHaveCount(0, {timeout: 30_000});
         await composer.loadTemplate('Sent to Review');

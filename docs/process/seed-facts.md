@@ -275,7 +275,7 @@ validation-variant server (harness.md) covers the config-file settings.
   `password1234`; ticked, Profile › Password and the Register page refuse
   `qwerty123456` with "This password has appeared in data leaks. Please choose
   a different, strong password." The installs carry no local list
-  (`lib/pkp/registry/blacklistedPasswords.txt` is absent), so the ticked check
+  (`lib/pkp/registry/blacklistedPasswords.txt` is absent, and so is its folder, which a script that adds the list makes and removes), so the ticked check
   asks Have I Been Pwned online and needs the network. All three apps.
 - Administration › Site Settings › "Statistics" at install: "Do not collect
   any geographical data", "Enable institutional statistics" unticked, "Only

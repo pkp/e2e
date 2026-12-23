@@ -551,6 +551,13 @@ npm run dataset-facts -- --write                         # regenerate dataset.md
   `PHP_CLI_SERVER_WORKERS=2` or `PHP_INI_SCAN_DIR=:<ini dir>` in front of
   `npm run probe-servers -- --start --dataset <n>` (after `--stop`, and
   plain again at the end; a reset keeps a running server).
+- **An install upgraded from 3.3 with work of its own.** `--reset` upgrades
+  the dataset's dump alone. To upgrade what a walk made on 3.3, copy that
+  fleet under the newer code with `carry.js` of
+  `checks/issues/unfinished-submission-refuses-its-author/` (its header
+  has the command). An upgrade from any line, its middle steps
+  included, on copies of the code and databases and ports of its own (so
+  it waits for no app lock), is `checks/U49/I4-1223/` (`code.sh`, `lib.js`).
 - **The reset** (`shared/playwright/dataset.js`): the config is the
   dataset's own `config.inc.php` with the harness's keys patched in
   (`base_url`, `allowed_hosts`, a session cookie of its own, the
@@ -1226,7 +1233,7 @@ to spot: seeding succeeds and the browser step dies.
 - `PLAYWRIGHT_BASE_PORT` / `PLAYWRIGHT_WORKERS`: worker 0's port, and the
   worker count (unset = auto-detect, see above). A second runner beside
   the session's own takes a base whose whole band (+0 … +91) is clear of
-  every slot and line ("Slots"): 13000, 13100 and 13200
+  every slot and line ("Slots"): 17000, 17100 and 17200
   for OJS, OMP and OPS, plus 300 times the slot's number.
 - Flake-hunting levers (`shared/playwright/support/throttle.js`): opt-in,
   never in CI or a final. Each acts on every context the fixtures open
@@ -1236,9 +1243,9 @@ to spot: seeding succeeds and the browser step dies.
   |---|---|
   | `PLAYWRIGHT_CPU_THROTTLE=<n>` | Runs every page's main thread n times slower (Chromium only). A short probe at 6 reproduces a loaded CI runner's jank; a long scenario at 2–4 only runs into its own timeouts. |
   | `PLAYWRIGHT_RAF_HOLD_MS=<ms>` | Defers every `requestAnimationFrame` callback, for a race in the frame or two after a click, which the throttle and `--trace on` both hide. |
-  | `PLAYWRIGHT_HOLD_URL=<regex>` with `PLAYWRIGHT_HOLD_MS=<ms>` | Holds every request whose address matches before it goes out. |
+  | `PLAYWRIGHT_HOLD_URL=<regex>` with `PLAYWRIGHT_HOLD_MS=<ms>` | Holds every request whose address matches before it goes out. With `PLAYWRIGHT_HOLD_ANSWER=1` it goes out at once and the answer is held: the lever for a race with a reload, because a held request reaches the server after the next save and brings the new state early. |
   | `PLAYWRIGHT_IFRAME_HOLD=<regex>` with `PLAYWRIGHT_IFRAME_HOLD_MS=<ms>` | Hands every "load" listener of an iframe whose id matches its event that much later, so one TinyMCE editor finishes its set-up after the others (`-fr_CA-` for a legacy form's second language). A window closed inside the hold logs the hold's own page error, "Cannot set properties of null (setting 'disabled')" (stack frame `<anonymous>`), not the app's. |
-  | `PLAYWRIGHT_LEVER=<module>` | Calls that module's export (`async (context) => {}`) with every context, in every worker: a lever placed relative to the test's own actions, without editing a test. |
+  | `PLAYWRIGHT_LEVER=<module>` | Calls that module's export (`async (context) => {}`) with every context, in every worker: a lever placed relative to the test's own actions, without editing a test. A test that compares two reads of one screen needs it, since the hold above delays both alike. |
 
 - `TEST_API_KEY`: enables and gates `/api/v1/_test/*`. The namespace answers
   404 unless the var is in the server's environment, and 403 unless the
