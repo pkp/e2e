@@ -1,0 +1,15 @@
+diff --git a/plugins/generic/citationStyleLanguage/CitationStyleLanguagePlugin.php b/plugins/generic/citationStyleLanguage/CitationStyleLanguagePlugin.php
+index ec645a2..83b6dd1 100644
+--- a/plugins/generic/citationStyleLanguage/CitationStyleLanguagePlugin.php
++++ b/plugins/generic/citationStyleLanguage/CitationStyleLanguagePlugin.php
+@@ -437,8 +437,8 @@ class CitationStyleLanguagePlugin extends GenericPlugin
+     public function getCitation(PKPRequest $request, Submission $submission, string $citationStyle = 'apa', ?Issue $issue = null, ?Publication $publication = null, ?Chapter $chapter = null): string
+     {
+         $publication ??= $submission->getCurrentPublication();
+-        // A queued job run by the CLI worker has a request without a context: use the submission's
+-        $context = $request->getContext() ?? Application::getContextDAO()->getById($submission->getData('contextId'));
++        // Not the request's: a queued job runs in the CLI worker (no context) or in any context's web request
++        $context = Application::getContextDAO()->getById($submission->getData('contextId'));
+         if (!$chapter) {
+             $chapter = $this->application === 'omp' ? $this->getChapter($request, $publication) : null;
+         }
