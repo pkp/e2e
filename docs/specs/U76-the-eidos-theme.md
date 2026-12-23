@@ -4431,8 +4431,8 @@ showed it on the current version's page, `?section=article`,
 (`article/view/{id}/version/{publicationId}`). Smarty's own
 templates fail the same way in a shorter gap ("Invalid compiled
 template"), so any page of the three apps can, on `main` and 3.5.
-Issue report: docs/issues/U76-A76-theme-save-empties-pages-in-progress.md
-(its walk, its counts and the fix tried).
+The report has the walk, its counts and the fix tried.
+Issue report: [pkp-e2e#1292](https://github.com/pkp/e2e/issues/1292) ([docs/issues/U76-A76-theme-save-empties-pages-in-progress.md](../issues/U76-A76-theme-save-empties-pages-in-progress.md)).
 
 <a id="fn-f-a77"></a>
 **f-a77** — Note e. The account trigger and the primary menu are a

@@ -1764,7 +1764,7 @@ trips.
   contributor list 'Order' button not found" above, fixed there.
 
 - **A page answering 500 while another worker saves a theme** (every app and version, by far most often OJS `main` under Eidos: U76's S3 to S6 and S13, U11 S1). An app
-  fault, U76 A76: saving a journal's "Theme" tab (U76 S5, every Eidos seed) clears `cache/t_compile` for the
+  fault, U76 A76 (pkp-e2e#1292): saving a journal's "Theme" tab (U76 S5, every Eidos seed) clears `cache/t_compile` for the
   whole install, which holds the compiled Blade views and Smarty templates, so a page drawn in that moment
   answers 500: an Eidos page (`FileNotFoundException … cache/t_compile/<hash>…`, `Failed opening required`,
   `View [<hash>] not found`), or a backend one (`Smarty: Invalid compiled template for …`, the dashboard and
