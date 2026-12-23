@@ -1,0 +1,11 @@
+--- a/lib/pkp/classes/mail/variables/ReviewAssignmentEmailVariable.php
++++ b/lib/pkp/classes/mail/variables/ReviewAssignmentEmailVariable.php
+@@ -91,7 +91,7 @@
+ 
+         $format = PKPString::convertStrftimeFormat($context->getLocalizedDateFormatShort($locale));
+ 
+-        return (new \Carbon\Carbon($time))->locale($locale)->translatedFormat($format);
++        return \Carbon\Carbon::createFromTimestamp($time, date_default_timezone_get())->locale($locale)->translatedFormat($format);
+     }
+ 
+     protected function getRecommendation(string $locale): string
