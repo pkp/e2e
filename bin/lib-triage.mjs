@@ -288,6 +288,7 @@ function cmdFetch() {
     if (!numbers.length) { console.error(USAGE); process.exit(1); }
     const dir = path.join(root, '.reports/lib-triage/issues');
     fs.mkdirSync(dir, { recursive: true });
+    const open = openIssues();
     for (const n of numbers) {
         const i = ghJson('issue', 'view', n, '-R', LIB, '--json', 'number,title,state,author,createdAt,labels,body,comments,url');
         const prs = ghJson('api', `repos/${LIB}/issues/${n}/timeline`, '--paginate', '--slurp').flat()
@@ -313,6 +314,15 @@ function cmdFetch() {
             if (!pr.pull_request || listed.has(pr.html_url.toLowerCase())) continue;
             prs.push(`- ${pr.html_url} (${pr.pull_request.merged_at ? 'merged' : pr.state}) ${pr.title}`);
             listed.add(pr.html_url.toLowerCase());
+        }
+        // The ones the queue's search found by their text (readOpenIssues()): the token hides their events.
+        const seen = open.get(+n);
+        for (const name of seen ? [...seen.openPrs, ...seen.mergedPrs] : []) {
+            const url = `https://github.com/${name.replace('#', '/pull/')}`;
+            if (listed.has(url.toLowerCase())) continue;
+            const pr = ghJson('api', `repos/${name.replace('#', '/issues/')}`);
+            prs.push(`- ${url} (${pr.pull_request?.merged_at ? 'merged' : pr.state}) ${pr.title}`);
+            listed.add(url.toLowerCase());
         }
         const text = [
             `# pkp/pkp-lib#${i.number}: ${i.title}`, '',
