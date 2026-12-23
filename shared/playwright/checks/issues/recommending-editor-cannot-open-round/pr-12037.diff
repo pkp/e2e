@@ -1,0 +1,30 @@
+--- a/lib/pkp/classes/security/authorization/internal/DecisionAllowedPolicy.php
++++ b/lib/pkp/classes/security/authorization/internal/DecisionAllowedPolicy.php
+@@ -18,6 +18,7 @@
+ namespace PKP\security\authorization\internal;
+ 
+ use APP\core\Application;
++use APP\decision\Decision;
+ use APP\facades\Repo;
+ use PKP\security\authorization\AuthorizationPolicy;
+ use PKP\security\Role;
+@@ -84,10 +85,16 @@
+                 if ($userGroup && !in_array($userGroup->roleId, [Role::ROLE_ID_MANAGER, Role::ROLE_ID_SUB_EDITOR])) {
+                     continue;
+                 }
+-                if (Repo::decision()->isRecommendation($decisionType->getDecision()) && $stageAssignment->recommendOnly) {
+-                    $isAllowed = true;
+-                } elseif (!$stageAssignment->recommendOnly) {
++
++                $decision = $decisionType->getDecision();
++                if (
++                    !$stageAssignment->recommendOnly ||
++                    $decision === Decision::NEW_EXTERNAL_ROUND ||
++                    $decision === Decision::NEW_INTERNAL_ROUND ||
++                    Repo::decision()->isRecommendation($decision)
++                ) {
+                     $isAllowed = true;
++                    break;
+                 }
+ 
+                 // Check whether there is a decision that a recommending role can make on the stage the submission is in.

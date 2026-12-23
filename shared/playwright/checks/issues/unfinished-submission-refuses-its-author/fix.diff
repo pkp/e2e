@@ -1,0 +1,16 @@
+--- a/lib/pkp/classes/submission/Repository.php
++++ b/lib/pkp/classes/submission/Repository.php
+@@ -569,6 +569,13 @@
+         if ($assignments->contains(fn ($sa) => $sa->canChangeMetadata)) {
+             return true;
+         }
++
++        // Authors can always edit metadata before submitting
++        if ($assignments->contains(fn (StageAssignment $sa) => $sa->userGroup?->roleId == Role::ROLE_ID_AUTHOR)
++            && $this->get($submissionId)?->getData('submissionProgress')) {
++            return true;
++        }
++
+         // Else deny access
+         return false;
+     }
