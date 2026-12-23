@@ -203,8 +203,9 @@ gets one step further and then still fails, when its title is saved; with
 saved. Its second cause is another `DELETE` that may match no row, the second of the
 three in `EntityUpdate::updateSettings()` (lib/pkp
 `classes/core/traits/EntityUpdate.php`, lines 141 to 144), which removes
-the settings an object no longer has. That one is to be reported on its
-own and is not part of this fix.
+the settings an object no longer has. That one is
+[pkp-e2e#1293](https://github.com/pkp/e2e/issues/1293), with a fix of its
+own.
 
 Read the IDs of the old roles first, and delete by those IDs only when
 there are any. Both methods share one helper
@@ -260,9 +261,9 @@ the fix as without it, on all three apps.
 
 **What goes with it**
 
-- "Begin Submission", for whoever takes its second cause: with the
-  `DELETE` at line 141 guarded as well, the wizard opened in 2 seconds on
-  both databases.
+- "Begin Submission" needs the fix of
+  [pkp-e2e#1293](https://github.com/pkp/e2e/issues/1293) as well. With
+  both, the wizard opened within a second on both databases.
 - A new version also saves the new publication's settings, so it may meet
   that second cause too. Not walked.
 - A test: a unit test that stores a contributor with roles and checks in
@@ -332,8 +333,8 @@ Small: a few lines in one shared class, and a unit test.
 - Introduced: `git blame` on both `DELETE` statements gives 52d3a0f8e7
   (merged 2025-11-20 as f155593809). The code before it was read, not run.
 - "none" for 3.5, 3.4 and 3.3 is about the contributor roles. The code of
-  the second cause of "Begin Submission" is also in 3.5 and 3.4; whether
-  "Begin Submission" fails there was not checked.
+  the second cause of "Begin Submission" is also in 3.5 and 3.4
+  (pkp-e2e#1293).
 - Code reads: 3.5, 3.4 and 3.3 have no `credit_contributor_roles` table
   and no `creditContributorRole` classes. There the role is a column of
   the contributor's own row (`user_group_id`), and `author\DAO::insert()`

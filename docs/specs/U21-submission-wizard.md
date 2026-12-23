@@ -3649,7 +3649,7 @@ stored setting holds the gap too, so the report's fix skips both.
 The report's walk, 2026-12-23: 500 after 50.1 s on OJS, OMP and OPS with
 MariaDB 10.11.19 and with MySQL 8.0.46, and during an import in another
 journal of the install (OJS on MariaDB).
-Issue report: [docs/issues/U21-A32-A33-begin-submission-fails-during-native-import.md](../issues/U21-A32-A33-begin-submission-fails-during-native-import.md).
+Issue report: [pkp-e2e#1293](https://github.com/pkp/e2e/issues/1293) ([docs/issues/U21-A32-A33-begin-submission-fails-during-native-import.md](../issues/U21-A32-A33-begin-submission-fails-during-native-import.md)).
 Not held up during imports, two runs each: a file added on "Upload Files",
 an announcement added, a user registered.
 Code: OMP and OPS `main` carry the same trait, transaction and "Submit
@@ -3670,7 +3670,7 @@ console read "TypeError: Cannot read properties of undefined (reading
 'authorsStringShort')". "Complete submission" was opened as the Journal
 Manager, in the two "Journal editor" runs: `GET …/submission?id={id}`
 answered 500 and the page was empty. Cause: note fn-a32.
-Issue report: [docs/issues/U21-A32-A33-begin-submission-fails-during-native-import.md](../issues/U21-A32-A33-begin-submission-fails-during-native-import.md).
+Issue report: [pkp-e2e#1293](https://github.com/pkp/e2e/issues/1293) ([docs/issues/U21-A32-A33-begin-submission-fails-during-native-import.md](../issues/U21-A32-A33-begin-submission-fails-during-native-import.md)).
 
 <a id="fn-a34"></a>
 **fn-a34** — Rule 14a, A34. Live-probed 2026-12-23 on OJS `feb8569a37`, OMP

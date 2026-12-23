@@ -3243,7 +3243,7 @@ MariaDB and was saved at once on OJS with MySQL and on OMP with MariaDB
 (which index the import's `DELETE` uses decides it). A first keyword and a
 first category answered 500 after 50 s on OJS with MySQL, and before the
 report's whole fix on OJS with MariaDB.
-Issue report: [docs/issues/U21-A32-A33-begin-submission-fails-during-native-import.md](../issues/U21-A32-A33-begin-submission-fails-during-native-import.md).
+Issue report: [pkp-e2e#1293](https://github.com/pkp/e2e/issues/1293) ([docs/issues/U21-A32-A33-begin-submission-fails-during-native-import.md](../issues/U21-A32-A33-begin-submission-fails-during-native-import.md)).
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1 — OJS1 evidence.** The submission's status comes from lib/pkp
