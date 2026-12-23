@@ -304,14 +304,25 @@ function headingTexts(names) {
     return names.map((name) => new RegExp(`^\\s*${name}\\s*$`));
 }
 
-/** On "For Readers", the comments box stands under the step's last heading (Rule 7a). */
+/**
+ * On "For Readers", the comments box belongs to the step's last heading
+ * (Rule 7a), as a screen reader's list of headings has it: the heading
+ * before the box in the page's order is the last of the step's level-2
+ * headings. The order is read, not the positions: on screen a section's
+ * heading stands beside its fields, at the same height, and the page still
+ * scrolls for a moment after the step has opened.
+ */
 async function expectCommentsBoxUnderLastHeading(page) {
-    const box = await wizardField(page, new RegExp(`^${MODERATOR_NOTE}`)).boundingBox();
-    const heading = await stepHeadings(page).last().boundingBox();
-    if (!box || !heading) {
-        throw new Error('expectCommentsBoxUnderLastHeading: the comments box or the last heading is not on screen');
-    }
-    expect(box.y).toBeGreaterThan(heading.y);
+    const box = wizardField(page, new RegExp(`^${MODERATOR_NOTE}`));
+    await expect(box).toBeVisible();
+    const {under, last} = await box.evaluate((field) => {
+        const shown = [...document.querySelectorAll('main :is(h1, h2, h3, h4, h5, h6)')].filter((h) => h.checkVisibility());
+        const before = shown.filter((h) => h.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING);
+        const name = (h) => (h ? (h.textContent || '').trim() : null);
+        return {under: name(before.at(-1)), last: name(shown.filter((h) => h.tagName === 'H2').at(-1))};
+    });
+    expect(last, "the step's last heading").toBeTruthy();
+    expect(under, 'the heading the comments box stands under').toBe(last);
 }
 
 /**
