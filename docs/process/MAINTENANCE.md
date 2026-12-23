@@ -518,8 +518,10 @@ more closely.
    app by app, and the lock goes when the command ends, so a locked run
    is kept to minutes and to one app per call: a trial waiting behind it
    holds every later request for its apps (`bin/app-lock.sh status`
-   shows the queue). The brief names the lock and every reporter of the
-   slot.
+   shows the queue). A short drive (a claim check of one row) started
+   beside a reporter names, in its brief, the app no trial holds, and
+   drives that one first. The brief names the lock and every reporter of
+   the slot.
    A refresh
    goes to its reporter with the brief's `{{refresh}}` slot naming the
    report and what changed; it is accepted like a written report, and

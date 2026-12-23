@@ -211,18 +211,30 @@ with the line beside "Save" that Rule 4a quotes.
 
 10. **"Minimum password length (characters)".** 6 on a fresh
     installation. The saved number is the shortest password the site
-    accepts wherever a password is chosen: the Register page, the
-    profile's password change, a password reset and the acceptance of an
-    invitation, each showing "The password must be at least {N}
-    characters." ([Registration & account validation](U02-registration-and-account-validation.md),
-    [User profile](U03-user-profile.md),
-    [Login & sessions](U01-login-and-sessions.md),
-    [User invitations](U06-user-invitations.md)). Passwords chosen before
-    a change keep working. <sup>g</sup> <sup>td7</sup>
-11. **"Compromised Password Check".** Ticked, each new password on the
-    screens of Rule 10 is also checked against a list of passwords known
-    from data leaks, and a listed one is refused with "This password has
-    appeared in data leaks. Please choose a different, strong password."
+    accepts wherever a password is chosen. A shorter one is refused with
+    "The password must be at least {N} characters." on:
+    - the Register page
+      ([Registration & account validation](U02-registration-and-account-validation.md));
+    - Profile › "Password" ([User profile](U03-user-profile.md));
+    - the "Reset Password" page a reset email opens, and the "Change
+      Password" page some accounts must complete at sign-in
+      ([Login & sessions](U01-login-and-sessions.md), Rule 11);
+    - the acceptance of an invitation
+      ([User invitations](U06-user-invitations.md));
+    - the Site Administrator's "Add User" and "Edit User" windows, on the
+      "Users" tab of a journal's Settings Wizard
+      ([Users management](U53-users-management.md), Rules 21, 24).
+
+    Passwords chosen before a change keep working. <sup>g</sup>
+    <sup>td7</sup>
+11. **"Compromised Password Check".** Ticked, a new password on the
+    Register page, on Profile › "Password", on the "Reset Password" page
+    or in the acceptance of an invitation is also checked against a list
+    of passwords known from data leaks, and a listed one is refused with
+    "This password has appeared in data leaks. Please choose a different,
+    strong password." The other three screens of Rule 10, the "Change
+    Password" page at sign-in, "Add User" and "Edit User", do not make
+    this check and accept a listed password ⚠ [A14](#a14).
     The check reads a list of leaked passwords placed in the
     installation's files when there is one; a stock installation ships
     none, so it asks the "Have I Been Pwned" service over the internet
@@ -403,8 +415,8 @@ default on a fresh installation and where each end takes effect.
    6). Another number: the shortest password accepted everywhere
    (Rule 10).
 5. **"Check passwords against compromised password databases"** (Site
-   Setup › "Security"; unticked). Ticked: leaked passwords refused
-   (Rule 11).
+   Setup › "Security"; unticked). Ticked: leaked passwords refused,
+   except on three screens (Rule 11, [A14](#a14)).
 6. **"Enable rate limiting"** (Site Setup › "Security"; unticked, with
    "Maximum attempts" 5 and "Lockout duration (seconds)" 300). Ticked:
    repeated failed sign-ins and reset requests refused for the lockout
@@ -460,10 +472,12 @@ default on a fresh installation and where each end takes effect.
   Wizard.
 - [Login & sessions](U01-login-and-sessions.md) owns the Confirm Access
   gate, and what the sign-in and reset pages say under rate limiting
-  (Rule 12a); [Registration & account validation](U02-registration-and-account-validation.md),
-  [User profile](U03-user-profile.md) and
-  [User invitations](U06-user-invitations.md) own the password fields
-  that apply Rules 10–11. <sup>n</sup>
+  (Rule 12a). It also owns the "Reset Password" and "Change Password"
+  pages, whose password fields Rules 10–11 name; the others belong to
+  [Registration & account validation](U02-registration-and-account-validation.md),
+  [User profile](U03-user-profile.md),
+  [User invitations](U06-user-invitations.md) and
+  [Users management](U53-users-management.md). <sup>n</sup>
 - [Journal identity & about pages](U07-journal-identity-and-about-pages.md)
   owns the Privacy Statement page (Rule 15); this spec owns the site's
   statement.
@@ -590,10 +604,10 @@ journals with throwaway accounts. <sup>s</sup>
 4. **The password rules**
 
    Given: Site Administrator, at a fresh installation's password rules (a
-   minimum of 6 characters, no compromised-password check), with the
-   throwaway account Quinn Ashdown, whose password Kq7vz2 has six
-   characters, signed out in a second browser, and the internet
-   reachable.
+   minimum of 6 characters, no compromised-password check), on a site
+   hosting a scratch journal, with the throwaway account Quinn Ashdown,
+   whose password Kq7vz2 has six characters, signed out in a second
+   browser, a third browser signed out, and the internet reachable.
 
    - **Numbers refused**: open "Site Setup" › "Security", type 3 in
      "Minimum password length (characters)" and press "Save": "This must
@@ -610,9 +624,37 @@ journals with throwaway accounts. <sup>s</sup>
    - **Too short**: Quinn opens Profile › Password, types Kq7vz2 as her
      current password and abcdefg as the new one, in both of its boxes,
      and saves: "The password must be at least 8 characters." (Rule 10).
-   - **A leaked password**: the Site Administrator ticks "Check passwords
-     against compromised password databases" and presses "Save":
-     "Saved". Quinn types qwerty123456 as the new password, in both
+   - **"Add User"**: the Site Administrator opens Administration ›
+     "Hosted Journals" ("Hosted Presses", "Hosted Servers"), the scratch
+     journal's row, the arrow at its start, "Settings wizard", then the
+     tab "Users", and presses "Add User". Type Milo in "Given Name",
+     Bekele in "Family Name", mbekele in "Username",
+     milo.bekele@mail.test in "Email" and abcdefg in "Password" and
+     "Repeat password", leave "Change Password" ticked, and press "OK":
+     "The password must be at least 8 characters." Type Added123 in both
+     password boxes and press "OK": "Step #2: Add User Roles to Milo
+     Bekele" shows. Tick "Author" under "User Roles" and press "Save":
+     the list holds Milo Bekele (Rule 10;
+     [Users management](U53-users-management.md), Rules 21–23).
+   - **The "Change Password" page at sign-in**: in the third browser,
+     Milo signs in on the scratch journal's Login page as mbekele with
+     Added123: the "Change Password" page opens. Milo types Added123 in
+     "Current password" and abcdefg in "New password" and "Repeat new
+     password", and presses "OK": "The password must be at least 8
+     characters." Milo types Added123 in "Current password" again and
+     Changed1 in both new-password boxes, and presses "OK": Milo is
+     signed in (Rule 10; [Login & sessions](U01-login-and-sessions.md),
+     Rule 11).
+   - **"Edit User"**: on the "Users" tab, the Site Administrator presses
+     the arrow of Milo Bekele's row, then "Edit User", types abcdefg in
+     "Password" and "Repeat password" and presses "OK": "The password
+     must be at least 8 characters." Type Edited12 in both boxes and
+     press "OK": "User edited." (Rule 10;
+     [Users management](U53-users-management.md), Rule 24).
+   - **A leaked password**: the Site Administrator opens Site Settings ›
+     "Site Setup" › "Security" again, ticks "Check passwords against
+     compromised password databases" and presses "Save": "Saved". On
+     Profile › Password, Quinn types qwerty123456 as the new password, in both
      boxes, and saves: "This password has appeared in data leaks. Please
      choose a different, strong password." (Rule 11).
    - **Control**: the Site Administrator unticks the box, types 6 in
@@ -863,6 +905,8 @@ Left out of the scenarios above, by reason:
     Fields)
   - A13 (the deprecation lines the first opening of Site Settings after
     an emptied template cache writes to the server's log; Side effects)
+  - A14 (a leaked password accepted on the "Change Password" page at
+    sign-in, "Add User" and "Edit User"; Rule 11)
   - OPS1 (the "Reviewer statistics" box changing nothing on a preprint
     server; Rule 9; scenario 10 names it)
 - **No seed**:
@@ -901,6 +945,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A11](#a11) | Site Settings' "Journal redirect" list ignores the Hosted Journals order, and on PostgreSQL reshuffles after a journal save | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A12](#a12) | Site Settings' "Journal redirect" list shows a journal named with "&" or an apostrophe as `&amp;` and `&#039;` | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A13](#a13) | The first opening of Site Settings after the template cache is emptied writes ten PHP deprecation notices to the server's log | 🐞 | low | — |
+| [A14](#a14) | With "Check passwords against compromised password databases" ticked, the "Change Password" page at sign-in, "Add User" and "Edit User" still accept a leaked password | 🐞 | user-visible | — |
 | [OMP1](#omp1) | On an OMP site, a saved "Site style sheet" is loaded on no page, neither the site's nor any press's | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
 | [A1](#a1) | A fresh installation has no Site Name: the site's home page has an empty title | ❓ | user-visible | — |
 | [A5](#a5) | The site's "Theme" tab offers journal home-page fields that change nothing on the site | ❓ | minor | — |
@@ -1099,6 +1144,23 @@ a clean log; observed ten notices each time the cache is emptied. The
 notices announce that a later release of the template library drops
 what the page relies on; the page would then fail to open.
 Basis: probe, 2026-12-07. <sup>f-a13</sup>
+
+<a id="a14"></a>
+**A14 — With "Check passwords against compromised password databases" ticked, the "Change Password" page at sign-in, "Add User" and "Edit User" still accept a leaked password** · 🐞 · user-visible.
+The Site Administrator ticks the box and expects every new password to
+be checked. Three screens accept a password known from data leaks with
+no message about it: the "Change Password" page some accounts must
+complete at sign-in lets the person in, "Add User" creates the account,
+and "Edit User" shows "User edited." The account can then sign in with
+that password.
+The Register page, Profile › "Password", the "Reset Password" page and
+the acceptance of an invitation refuse the same password with "This
+password has appeared in data leaks. Please choose a different, strong
+password." The three screens do refuse a password that is too short
+(Rule 10).
+The box is new on `main` and on OJS's `ore` branch; no stable release has
+it.
+Basis: probe, 2026-12-23. <sup>f-a14</sup>
 
 ### OMP
 
@@ -1337,7 +1399,16 @@ a password is chosen, not at sign-in. Live-probed 2026-09-26 (Fields
 Password and the site's Register page refused `qwerty123456` with the
 data-leak sentence and accepted a strong password, the internet
 reachable; unticked, both accepted it. The check with no internet
-connection was not driven.
+connection was not driven. Live-probed 2026-12-23 (Rules 10, 11; all
+three apps, two runs each; kept script
+`shared/playwright/checks/U60/I3-1223/check.js`, parts `password` and
+`minimum`): with the minimum at 9, the forced "Change Password" page,
+"Add User", "Edit User" and Register each refused eight characters with
+"The password must be at least 9 characters.", and the first three
+accepted nine. With the box ticked and a made-up password in the local
+list, Profile › Password, Register, "Reset Password" and the invitation's
+account step refused that password with the data-leak sentence; the other
+three screens are f-a14.
 
 <a id="fn-h"></a>
 **h** — `PKPSiteInformationForm`: `about` (`admin.settings.about`),
@@ -1561,7 +1632,13 @@ Site Name. Scenario 3: the first context with a `reader`, the second
 with `context.enabled: false`. Scenario 4: Quinn Ashdown, `reader`, with
 `password: 'Kq7vz2'`; `qwerty123456` is refused through Have I Been
 Pwned, so the test needs the internet (fn-g); the Profile › Password
-boxes carry a 32-character limit (users.md "Maxlength trap"). Scenario
+boxes carry a 32-character limit (users.md "Maxlength trap"). Milo Bekele is
+not seeded: the scenario creates the account on the scratch journal's
+Settings Wizard (`index/admin/wizard/{id}`), and a test gives it a
+username and an address of its own, `<username>@mail.test`, so that a
+second run meets no name already taken. "Edit User" comes after the
+forced page because its "OK" clears the flag that page needs
+([Login & sessions](U01-login-and-sessions.md#a10), its A10). Scenario
 5: Rui Tanaka and Nova Reyes, `reader`s of one context. Scenario 6:
 Quinn Ashdown, `reader`; the reset email is read in the mail catcher,
 Mailpit at `http://127.0.0.1:8025`, scoped by Quinn's address; the
@@ -1983,6 +2060,30 @@ place; the 10 and 9 lines came back on the first opening after "OK" and
 not on the next one, nor after "Delete Data Caches"; and `rvaca`, the
 journal manager, typing the Administration address got "The current
 role does not have access to this operation.".
+
+<a id="fn-f-a14"></a>
+**f-a14** — `LoginChangePasswordForm` (the forced page) and
+`UserDetailsForm` ("Add User", "Edit User") check the new password's
+length alone (`FormValidatorLength`; a `FormValidatorCustom` on
+`getMinPasswordLength()`). `ChangePasswordForm`, `ResetPasswordForm` and
+`RegistrationForm` use `FormValidatorPassword`, and
+`UserRoleAssignmentInvitePayload` the same rule,
+`Password::min()->uncompromised()`, which carries the check. The check
+came with pkp-lib `55d402a8e7` (pkp/pkp-lib#12162, which asks for it
+"whenever a password is created or modified"); `ore` carries the same
+code (read, not driven).
+Live-probed 2026-12-23 (Rule 11; OJS, OMP, OPS on `main`, two runs each;
+kept script `shared/playwright/checks/U60/I3-1223/check.js`, parts
+`password` and `minimum`). With the box ticked and a made-up password in
+`lib/pkp/registry/blacklistedPasswords.txt`, the forced page changed the
+password to it and landed on My Submissions; "Edit User" showed "User
+edited."; "Add User" went on to step 2 with the account made. Signing in
+with that password worked on all three accounts; the added one, its
+"Change Password" box ticked, went on to the forced page. Five characters
+were refused on each with "The password must be at least 6 characters."
+With no local list, so that the check asks Have I Been Pwned, Register
+refused a leaked password and the forced page accepted it; "Add User" and
+"Edit User" were driven against the local list only.
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — OMP's `TemplateManager::initialize()` has no

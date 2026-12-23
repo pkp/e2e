@@ -51,7 +51,7 @@
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {SettingsPages} = require('./ContextIdentityPages.js');
-const {waitForJQueryIdle} = require('../support/legacy.js');
+const {waitForJQueryIdle, legacyAnswerApplied} = require('../support/legacy.js');
 
 const T = 30_000;
 
@@ -816,6 +816,16 @@ exports.UserDetailsWindow = class UserDetailsWindow extends BasePage {
     async openMoreDetails() {
         await this.moreDetailsLink.click();
         await expect(this.userUrl).toBeVisible({timeout: T});
+    }
+
+    /**
+     * Type one password in "Password" and "Repeat password", once the form
+     * is the live one (a refused "OK" can put a new form in its place).
+     */
+    async fillPasswords(password) {
+        await legacyAnswerApplied(this.page, 'userDetailsForm');
+        await this.password.fill(password);
+        await this.password2.fill(password);
     }
 
     /** Press "OK" and wait for the page's requests to settle. */

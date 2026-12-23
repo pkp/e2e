@@ -83,7 +83,7 @@ Login, the site's name stands in for the journal's), but after a refused
 |------------------|-----------|-------|
 | "Login" (username) | yes | Prefilled with the username that just signed in <sup>g</sup> |
 | "Current password" | yes | A wrong value errors "The current password you entered was incorrect." <sup>g</sup> |
-| "New password" / "Repeat new password" | yes | Site minimum length; both must match <sup>g</sup> |
+| "New password" / "Repeat new password" | yes | Site minimum length; both must match. The site's compromised-password check is not made here: a known-breached password is accepted ⚠ [→ Site settings A14](U60-site-settings.md#a14) <sup>g</sup> |
 
 **Confirm Access form** (title "Confirm Access"):
 
@@ -381,8 +381,11 @@ Login, the site's name stands in for the journal's), but after a refused
 
 - **Site password policy.** The minimum password length and the
   compromised-password check ("uncompromised" validation on new passwords)
-  are set on the Administration site settings screen, which the *Site
-  settings* feature owns. <sup>n</sup>
+  are set on the Administration site settings screen, which
+  [Site settings](U60-site-settings.md) owns (its Rules 10–11). The
+  forced "Change Password" page applies the minimum length but not the
+  compromised-password check
+  ⚠ [→ Site settings A14](U60-site-settings.md#a14). <sup>n</sup>
 - **Sign-in rate limiting.** The same screen can enable rate limiting with a
   maximum attempt count (default 5) and a cool-down (default 300 seconds).
   When enabled, repeated failed sign-ins or reset requests are refused for
@@ -1560,6 +1563,12 @@ account. At a journal's Login the divert left the browser signed out
 `source`); completing it landed a reviewer {OJS OMP} on
 `dashboard/reviewAssignments` ("Action Required by me") and a Moderator
 (OPS) on `dashboard/editorial` ("Assigned to me").
+Live-probed 2026-12-23 (fields "New password"; Settings "Site password
+policy"; OJS, OMP, OPS; two runs each; kept script
+`shared/playwright/checks/U60/I3-1223/check.js`): with the site's minimum
+at 9 the page refused eight characters and accepted nine; with the
+compromised-password check on it accepted a listed password, which
+"Reset Password" refused (*Site settings* A14, its note f-a14).
 
 <a id="fn-h"></a>
 **h** — Ops `signInAsUser/{userId}` and `signOutAsUser`
@@ -1764,10 +1773,10 @@ on a page already open was refused instead (finding A16, note f-a16).
 <a id="fn-n"></a>
 **n** — Administration → Site Settings security form
 (`PKPSiteSecurityForm`): `minPasswordLength`,
-`passwordUncompromisedEnabled` (Laravel `Password::uncompromised()` —
-queries the external haveibeenpwned.com API; outbound HTTP fails fast at
-the test config's dead-port `[proxy]`, so the check cannot pass in the
-e2e env),
+`passwordUncompromisedEnabled` (Laravel `Password::uncompromised()`:
+a list file on the server when there is one, else the external
+haveibeenpwned.com API, which answered on the test installs 2026-12-23,
+U60 note f-a14),
 `rateLimitEnabled` + `rateLimitMaxAttempts` (default 5) +
 `rateLimitDecaySeconds` (default 300) — read by `RateLimitingService`
 (note e). The form itself is the *Site settings* feature's. On-screen

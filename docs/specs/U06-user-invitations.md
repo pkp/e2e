@@ -107,7 +107,10 @@ Accept wizard (new invitee):
    "Verify ORCID iD" plus the review step. The ORCID step appears only when
    ORCID is enabled for the journal and the recipient has no verified ORCID
    iD. The review step is always there. Opening the link alone never accepts
-   the roles; the recipient always presses the accept button. <sup>k</sup>
+   the roles; the recipient always presses the accept button. The first
+   step shows before the wizard has loaded the invitation. On a slow
+   answer from the server, a Username typed on "Create OJS account" before
+   then is emptied ⚠ [A21](#a21). <sup>k</sup>
 6. The recipient needs no sign-in: the emailed link is the only credential
    the accept wizard asks for. An existing user gets no password prompt and
    no account fields. The same link opened by the invitee while already
@@ -119,7 +122,9 @@ Accept wizard (new invitee):
 7. On the ORCID step the recipient either verifies their iD through the ORCID
    sign-in window ("Verify ORCID iD") or passes with "Skip ORCID
    verification". This step has no other Continue button; its "Cancel" works
-   as Rule 17 says. <sup>k</sup>
+   as Rule 17 says. "Skip ORCID verification" pressed before the invitation
+   has loaded (Rule 5) opens the next step, and the wizard then goes back
+   to "Verify ORCID iD" ⚠ [A21](#a21). <sup>k</sup>
 8. Accepting grants every listed role from its start date, with the chosen
    masthead visibility, and marks the invitation accepted. A past start date
    takes effect as the acceptance day: the member's row under Current Users
@@ -914,6 +919,8 @@ Left out of the scenarios above, by reason:
     wizard)
   - A20 (the invitation email's role lines in the journal's language,
     its text in the manager's; Side effects)
+  - A21 (on a slow answer, "Skip ORCID verification" undone and a typed
+    Username emptied when the invitation loads; Rules 5, 7)
 - **No seed**:
   - a pending invitation past its deadline, the link stopped and no role
     granted (Rules 1, 2, 4): the test tooling cannot backdate a deadline
@@ -961,6 +968,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A15](#a15) | After "Back" in the invite wizard, "Enter details" shows names that the invitation is then sent without | 🐞 | low | issues (claude), 2026-10-23 — re-verified |
 | [A17](#a17) | "Edit Invitation" logs a PHP warning when the invitee has no Given Name in the interface language | 🐞 | low | issues (claude), 2026-10-23 — re-verified |
 | [A18](#a18) | A newcomer's names typed on "Enter details" go back to the invitation's after "Back", and the account is created with them | 🐞 | low | issues (claude), 2026-11-03 — re-verified |
+| [A21](#a21) | On a slow answer from the server, the accept wizard goes back to "Verify ORCID iD" after "Skip ORCID verification", and empties a Username already typed | 🐞 | user-visible | — |
 | [OMP1](#omp1) | On a press or preprint server, a member's masthead change ends in an "Error" and emails nobody | 🐞 | medium · crash: server | issues (claude), 2026-10-02 — re-verified |
 | [OPS1](#ops1) | The invitation email template has no row on the preprint server's Emails screen | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A2](#a2) | Daily cleanup deletes invitations still being composed | ❓ | latent | — |
@@ -1246,6 +1254,26 @@ email? Lean: yes, a defect: the role lines take the journal's language
 while the text around them follows the sender's screens, and one email
 should read in one language.
 Basis: probe, 2026-11-03. <sup>[f-a20](#fn-a20)</sup>
+
+<a id="a21"></a>
+**A21 — On a slow answer from the server, the accept wizard goes back to "Verify ORCID iD" after "Skip ORCID verification", and empties a Username already typed** · 🐞 · user-visible.
+The accept wizard shows its first step, ready to use, before it has loaded
+the invitation. When the invitation arrives, the wizard opens the first
+step again and undoes what the recipient did meanwhile:
+- With ORCID on, a recipient who has pressed "Skip ORCID verification" is
+  on the next step ("Create OJS account" for a newcomer, "Review & create
+  account" for an existing user) and is put back on "Verify ORCID iD". A
+  second press works, and the next step stays.
+- A Username the newcomer has typed on "Create OJS account" is emptied,
+  whether that is the wizard's first step (ORCID off) or was reached with
+  "Skip ORCID verification". The password and the privacy consent stay.
+
+No message explains either. A recipient meets this only when the server
+takes longer to answer than they take to press or type. On a fast
+connection the invitation loads within about half a second of the step
+showing, and a press after that works. Someone who presses after one to
+one and a half seconds meets it once the answer takes longer than that.
+Basis: probe, 2026-12-23. <sup>[f-a21](#fn-a21)</sup>
 
 ### OMP and OPS
 
@@ -2350,6 +2378,32 @@ have been invited by admin admin to take on new roles at {name} EN",
 de rubrique.", "On accepting the invite, you will be redirected to {name}
 EN." and "Kind regards, {name} EN". No response of 500 or more and no
 page error on the send.
+
+<a id="fn-a21"></a>
+**f-a21** — ui-library `AcceptInvitationPageStore.js`: the steps are drawn
+at once from the page's own data; `onMounted()` awaits
+`receiveInvitation()` (`GET invitations/{id}/key/{key}`) and then calls
+`openStep(steps.value[0].id)`, whatever step is open;
+`receiveInvitation()` writes the invitation's stored `username` (none yet,
+for a newcomer) over the typed one. Claim check 2026-12-23, OJS, OMP and
+OPS on `main` (ui-library `2d8999b9`), two runs each, scratch contexts
+with ORCID on and off, that request's answer held back by a set time or
+the browser's network slowed. "Skip ORCID verification" was pressed in 96
+visits (16 per app and run), by newcomers and by an existing user without
+an ORCID iD: all 54 presses made before the answer ended on "STEP 1 -
+Verify ORCID iD", all 42 made after it stayed on "STEP 2 - Create OJS
+account" (OMP "Create OMP account", OPS "Create OPS account") or "STEP 2 -
+Review & create account". Counted from the moment the step showed: with
+nothing slowed the answer came after 0.1 to 0.6 s and every press fell
+after it; held 1.5 s, the answer came after 1.6 to 1.9 s and a press at
+1.3 to 1.6 s was undone; with Chrome's "Slow 4G" setting the answer came
+after 0.6 to 0.8 s, a press within half a second was undone and one at 1.4
+to 1.6 s stayed. Typing, with the answer held 6 s so that it ended before
+the answer: Username empty, password and consent kept, on "STEP 1 - Create
+OJS account" with ORCID off, and with ORCID on after the second "Skip
+ORCID verification". No notice, no dialog, no response of 500 or more and
+no page error. Kept script:
+`shared/playwright/checks/U60/I3-1223/check.js`, part `orcid`.
 
 <a id="fn-omp1"></a>
 **f-omp1** — Error observed on OMP and OPS (live probes 2026-07-31, two

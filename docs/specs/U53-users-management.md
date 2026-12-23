@@ -119,7 +119,7 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
 | "Preferred Public Name" | no | <sup>l</sup> |
 | "Username" | yes, new accounts only | Lower-case letters, digits, hyphens and underscores, beginning and ending with a letter or digit, at most 32 characters, not already taken ("The selected username is already in use by another user."). "Suggest" beside it fills in the initial of the given name followed by the family name in lower case (the given name alone when there is no family name), with a number added when that is taken; with no given or family name typed it leaves the box empty and says nothing. On "Edit User" the username shows as plain text and cannot change <sup>l</sup> |
 | "Email" | yes | A valid address not used by another account ("The selected email address is already in use by another user.") <sup>td15</sup> |
-| "Password" and "Repeat password" | new accounts, unless "Generate Password" is ticked | At least the site's minimum length, six characters on a default install ("The password must be at least 6 characters."), and both the same ("The passwords do not match."). On "Edit User" both may stay empty: "Leave the password fields blank to keep the current password." <sup>l</sup> <sup>m</sup> |
+| "Password" and "Repeat password" | new accounts, unless "Generate Password" is ticked | At least the site's minimum length, six characters on a default install ("The password must be at least 6 characters."), and both the same ("The passwords do not match."). On "Edit User" both may stay empty: "Leave the password fields blank to keep the current password." The site's compromised-password check is not made here: a password known from data leaks is accepted ⚠ [→ Site settings A14](U60-site-settings.md#a14) <sup>l</sup> <sup>m</sup> |
 | "Generate Password" ("Generate random password for this user.") | no, new accounts only | Rule 23 <sup>l</sup> |
 | "Change Password" ("User must change password on next log in.") | no | Ticked when "Add User" opens (Rule 23). On "Edit User" it always opens unticked, whatever the account's flag, and "OK" saves it as shown, so a flag already set is cleared; see *[Login & sessions](U01-login-and-sessions.md#a10)*, its finding A10 <sup>l</sup> <sup>m</sup> |
 | "Country" | no | <sup>l</sup> |
@@ -1898,6 +1898,12 @@ headed "Change Password". "OK" pressed on it again with nothing changed
 cleared the flag: the next sign-in landed on My Submissions. This is the
 defect *Login & sessions* records as its A10 (`UserDetailsForm::initData()`
 sets the flag only for a new user, `execute()` writes the posted value).
+Live-probed 2026-12-23 (Fields "Password"; "Add User" and "Edit User";
+all three apps, two runs each; kept script
+`shared/playwright/checks/U60/I3-1223/check.js`): with the site's
+compromised-password check on, both windows accepted a password on the
+installation's list of leaked passwords (*Site settings* A14, its note
+f-a14).
 
 <a id="fn-b"></a>
 **b** — List: `UserAccessManager.vue` (heading `grid.user.currentUsers`

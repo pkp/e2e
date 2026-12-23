@@ -411,6 +411,10 @@ machine what that run shows:
   for instance, and says how many; `--force` stops anyway.
   `npm run db -- sql mysql "<statement>" [<database>]` runs a statement
   as root, for a look at a table or at `SHOW ENGINE INNODB STATUS`.
+  The MySQL server runs with `performance_schema` off, so a query of its
+  lock tables answers with no rows and no error: read a waiting statement
+  from `information_schema.innodb_trx` (`trx_state = 'LOCK WAIT'`), and
+  the lock it waits for on MariaDB only.
   Two runs that seed articles into one line's database at once can
   disturb its full-text index: run full-text checks there one at a time.
   On the VM the bot's service may not start a container itself (it

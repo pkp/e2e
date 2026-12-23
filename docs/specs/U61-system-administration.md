@@ -22,6 +22,11 @@ report their errors by email to the site's principal contact. The
 Administration page also leads to the site's journals and the site's
 settings, which other features describe. <sup>a</sup>
 
+The page that installs the application in the first place is not described
+here or in any other spec. Only one fault of it is recorded, in the
+Findings register: it cannot install to a database on another port than
+the usual one ⚠ [A10](#a10).
+
 ## Actors & permissions
 
 Only the Site Administrator reaches Administration and the pages it leads
@@ -679,6 +684,8 @@ Left out of the scenarios above, by reason:
     Rule 20)
   - A9 (a day's routine tasks skipped with the built-in task runner on;
     Rule 21a)
+  - A10 (the install page and a database on another port than the usual
+    one; the rest of the install page is not specified)
 - **No seed**:
   - "Check for updates" answered, up to date or with an update
     available, since the test installs never reach PKP's site (Rule 6)
@@ -720,6 +727,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A6](#a6) | Failed Jobs: after a refused "Requeue All Failed Jobs", loading circles keep turning until the page is reloaded | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A8](#a8) | A site that sets its own time zone still gets its daily routine tasks at midnight UTC | 🐞 | minor | — |
 | [A9](#a9) | With the built-in task runner, a day's routine tasks are skipped when nobody opens a page in the one minute they fall due | 🐞 | user-visible | — |
+| [A10](#a10) | The install page cannot install to a database on another port than the usual one, even when the configuration file names the port | 🐞 | user-visible | — |
 | [A2](#a2) | The three deleting buttons return to Administration with no message, and "Delete Data Caches" asks nothing first | ❓ | minor | — |
 | [A3](#a3) | A failed job's "Delete" removes it for good without asking | ❓ | minor | — |
 | [A5](#a5) | Neither "Delete Caches" button empties the stored copies of public pages | ❓ | latent | — |
@@ -824,6 +832,21 @@ midnight. A quiet site can go days without its review reminders
 {OJS OMP}, its usage statistics, a journal's automatic DOI deposits or
 the publishing of a press's scheduled books, and no screen says so.
 Since: 2024-07-30 · Basis: probe, 2026-12-22. <sup>f-a9</sup>
+
+<a id="a10"></a>
+**A10 — The install page cannot install to a database on another port than the usual one, even when the configuration file names the port** · 🐞 · user-visible.
+The configuration file has a line for a database server's non-standard
+port ("port" under "database"). Someone sets it, fills in the install page
+and presses "Install Open Journal Systems" ("Install Open Monograph
+Press", "Install Open Preprint Systems"). The installation should use that
+port. The page tries the usual one instead (5432 for PostgreSQL). With no
+database server listening there, it comes back with "Errors occurred
+during installation" and "A database error has occurred: …", which names
+the usual port, and nothing is installed.
+The page's "Database Settings" have no box for a port, and a port typed
+after the host ("127.0.0.1:17990") is refused as an unknown host name.
+Once installed, the application does use the port in the file.
+Basis: probe, 2026-12-23. <sup>f-a10</sup>
 
 ### OMP
 
@@ -1566,6 +1589,29 @@ missed one; checked in git 2026-12-22, it is on `stable-3_5_0` (in tags
 3_5_0-6 and 3_5_0-7) and not on `main` (lib/pkp `5e06408cbf`). The issue's
 closing comment says `main` will not get it, since the web runner is to
 be removed there before 3.6 (pkp/pkp-lib#13320, open on 2026-12-22).
+
+<a id="fn-f-a10"></a>
+**f-a10** — `PKPInstall::preInstall()` connects with
+`$this->getParam('databasePort')`, which `InstallForm` neither shows nor
+reads, so the port is always empty; `port` under `[database]` of
+`config.inc.php` is not consulted. Live-probed 2026-12-23 (all three apps,
+two runs), on a fresh copy of each app with a PostgreSQL server of its own
+on port 17990 (OMP 17991, OPS 17992) and `port` set to it in the file:
+"Database Settings" offered "Database driver", "Host", "Username",
+"Password" and "Database name"; with the host `127.0.0.1` the page came
+back with "… connection to server at "127.0.0.1", port 5432 failed …
+(Connection: pgsql, Host: 127.0.0.1, Port: , …)"; with `127.0.0.1:17990`,
+"could not translate host name "127.0.0.1:17990" to address"; the database
+held no table and the file still read `installed = Off` after each. The
+control, the same page and values with the port given to PHP through the
+server's environment (`PGPORT`): "Installation of OJS has completed
+successfully." (OMP, OPS alike), `port` kept in the file; with `PGPORT`
+gone again, the new administrator signed in. MySQL and MariaDB were not
+driven: the same code connects to them. Read from the code: the
+command-line installer asks for no port either. The parameter came with
+lib/pkp `f5d886940c` (committed 2022-09-10); 3.5 and 3.4 have the same
+code, and 3.3 passes no port at all.
+Kept script: `shared/playwright/checks/U60/I3-1223/install.js`.
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — `site.upgradeAvailable.admin` in each app's

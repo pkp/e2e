@@ -407,6 +407,46 @@ exports.ResetPasswordPage = class ResetPasswordPage extends BasePage {
 };
 
 /**
+ * The "Change Password" form a flagged account's sign-in diverts to
+ * (Rule 11): "Login" prefilled, "Current password", "New password" and
+ * "Repeat new password", then "OK".
+ */
+exports.ChangePasswordPage = class ChangePasswordPage extends BasePage {
+    constructor(page) {
+        super(page);
+        this.heading = page.getByRole('heading', {name: 'Change Password'});
+        this.explanation = page.getByText('You must choose a new password before you can log in to this site.');
+        this.form = page.locator('form#loginChangePassword');
+        this.usernameInput = this.form.locator('input[name="username"]');
+        this.currentPasswordInput = this.form.locator('input[name="oldPassword"]');
+        this.passwordInput = this.form.locator('input[name="password"]');
+        this.password2Input = this.form.locator('input[name="password2"]');
+        this.okButton = this.form.getByRole('button', {name: 'OK', exact: true});
+    }
+
+    /** The form took the place of a landing; the username arrives prefilled. */
+    async expectForm(username) {
+        await this.page.waitForURL(/\/login\/changePassword/, {waitUntil: 'commit', timeout: 15_000});
+        await expect(this.heading).toBeVisible();
+        await expect(this.explanation).toBeVisible();
+        await expect(this.usernameInput).toHaveValue(username);
+    }
+
+    /** Type the current password and the new one twice, press "OK" (no wait for the landing). */
+    async change(currentPassword, newPassword) {
+        await this.currentPasswordInput.fill(currentPassword);
+        await this.passwordInput.fill(newPassword);
+        await this.password2Input.fill(newPassword);
+        await this.okButton.click();
+    }
+
+    /** A refusal in the list above the form ("Errors occurred processing this form:"). */
+    refusal(text) {
+        return this.page.getByRole('main').getByRole('link', {name: text, exact: true});
+    }
+};
+
+/**
  * The two answers a refused sign-in shows above the Login form (Rule 2):
  * the one generic sentence, and a disabled account's own sentence when no
  * reason was recorded. Each read waits for its sentence and takes the other

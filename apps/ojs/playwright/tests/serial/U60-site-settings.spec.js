@@ -31,6 +31,8 @@
  * `asUser`; a signed-out visitor is a browser context with an empty
  * storage state (patterns.md "Fixture selection", parallel lesson 8).
  * Scenario 4 asks Have I Been Pwned over the network (footnote g).
+ * It also makes the account Milo Bekele on "Add User", under a username and
+ * an address of its own per run (footnote s).
  */
 const fs = require('fs');
 const path = require('path');
@@ -45,6 +47,8 @@ const {
     SITE_INSTALL,
     putSite,
 } = require('../../../../../shared/playwright/pages/SiteSettingsPages.js');
+const {HostedContextsPage, UserDetailsWindow} = require('../../../../../shared/playwright/pages/UsersManagementPages.js');
+const {ChangePasswordPage} = require('../../pages/LoginSessionsPages.js');
 const {WorkflowPage, openAddReviewerModal, searchReviewerList, closeSideWindow} = require('../../pages/ReviewStagePages.js');
 
 const T = 30_000;
@@ -83,6 +87,7 @@ const NOT_SAVED_ONE = 'The form was not saved because 1 error(s) were encountere
 const ACCESS_DENIED_JOURNAL = 'Access denied.';
 const NO_CONTEXT = 'You cannot call this operation without a context (press, journal, conference, etc).';
 const LOGIN_REFUSED = 'Invalid username/email or password. Please try again.';
+const TOO_SHORT = 'The password must be at least 8 characters.';
 const LEAKED = 'This password has appeared in data leaks. Please choose a different, strong password.';
 const CONSENT = 'Yes, I agree to have my data collected and stored according to the privacy statement.';
 const LATO = 'Lato: A popular modern sans-serif font.';
@@ -363,6 +368,9 @@ test.describe('site settings', () => {
         const tag = makeTag(4, testInfo);
         const quinn = `q${tag}`;
         const quinnPassword = 'Kq7vz2';
+        // Made on "Add User", so named for this run.
+        const milo = `mbekele${tag}`;
+        const miloEmail = `${milo}@mail.test`;
         await ojsApi.createContext({tag, users: [user(quinn, 'Quinn', 'Ashdown', ['reader'], {password: quinnPassword})]});
         const ap = await signedIn(asUser, 'admin');
         const qp = await newVisitor();
@@ -372,7 +380,7 @@ test.describe('site settings', () => {
             // Numbers refused: 3, 4.5 by the server; an empty box by the page
             // (Fields; Rule 4a).
             await site.goto();
-            const form = await site.security();
+            let form = await site.security();
             await expect(form.minPasswordLength).toHaveValue('6');
             await form.minPasswordLength.fill('3');
             let answer = await form.pressSave();
@@ -405,9 +413,81 @@ test.describe('site settings', () => {
             await profile.goto('password');
             await profile.fillPasswords({current: quinnPassword, next: 'abcdefg'});
             await profile.save();
-            await expect(profile.passwordErrorNotice()).toContainText('The password must be at least 8 characters.');
+            await expect(profile.passwordErrorNotice()).toContainText(TOO_SHORT);
+
+            // "Add User": too short is refused and makes no account; eight
+            // characters go on to the roles (Rule 10; U53 Rules 21-23).
+            const hosted = new HostedContextsPage(ap, {hostedLabel: HOSTED});
+            await hosted.gotoFromAdministration();
+            await hosted.openSettingsWizard(tag);
+            let grid = await hosted.openWizardTab('Users');
+            await expect(grid.row(`${quinn}@mail.test`)).toHaveCount(1);
+            await expect(grid.row(miloEmail)).toHaveCount(0);
+            const add = new UserDetailsWindow(ap, 'Add User');
+            await grid.addUserLink().click();
+            await add.expectOpen();
+            await add.givenName.fill('Milo');
+            await add.familyName.fill('Bekele');
+            await add.username.fill(milo);
+            await add.email.fill(miloEmail);
+            await add.fillPasswords('abcdefg');
+            await expect(add.mustChangePassword).toBeChecked();
+            await expect(add.notice(TOO_SHORT)).toHaveCount(0);
+            await add.pressOk();
+            await expect(add.notice(TOO_SHORT).first()).toBeVisible();
+            await expect(add.form).toBeVisible();
+            await expect(add.roleForm).toHaveCount(0);
+            await add.fillPasswords('Added123');
+            await expect(add.mustChangePassword).toBeChecked();
+            await add.pressOk();
+            await add.expectStep2('Milo Bekele');
+            await add.roleBox('Author').check();
+            await add.pressSave();
+            await expect(add.roleForm).toHaveCount(0);
+            await expect.poll(() => grid.rowCells(miloEmail)).toEqual(['Milo', 'Bekele', milo, 'Author', miloEmail]);
+
+            // The "Change Password" page at Milo's first sign-in (Rule 10;
+            // U01 Rule 11).
+            const mp = await newVisitor();
+            const miloLogin = new LoginPage(mp);
+            await miloLogin.gotoContext(tag);
+            await miloLogin.submitCredentials(milo, 'Added123');
+            const change = new ChangePasswordPage(mp);
+            await change.expectForm(milo);
+            await expect(change.refusal(TOO_SHORT)).toHaveCount(0);
+            await change.change('Added123', 'abcdefg');
+            await expect(change.refusal(TOO_SHORT)).toBeVisible();
+            await expect(change.form).toBeVisible();
+            await change.change('Added123', 'Changed1');
+            await mp.waitForURL((url) => url.pathname.endsWith(`/${tag}/dashboard/mySubmissions`), {waitUntil: 'commit', timeout: T});
+            await expect(mp.getByRole('heading', {name: /^Active submissions/})).toBeVisible({timeout: T});
+
+            // "Edit User", on a reloaded tab, so that the notice read is this
+            // window's and not the one "Add User" left (Rule 10; U53 Rule 24).
+            grid = await hosted.reloadWizardTab('Users');
+            const edit = new UserDetailsWindow(ap, 'Edit User');
+            await grid.chooseAction(miloEmail, 'Edit User');
+            await edit.expectOpen();
+            await expect(edit.notice(/\S/)).toHaveCount(0);
+            await edit.fillPasswords('abcdefg');
+            await edit.pressOk();
+            await expect(edit.notice(TOO_SHORT).first()).toBeVisible();
+            await expect(edit.form).toBeVisible();
+            await expect(edit.notice('User edited.')).toHaveCount(0);
+            await edit.fillPasswords('Edited12');
+            await edit.pressOk();
+            await expect(edit.form).toHaveCount(0);
+            await expect(edit.notice('User edited.').first()).toBeVisible();
+            // The password typed there is the account's.
+            const again = new LoginPage(await newVisitor());
+            await again.gotoContext(tag);
+            await again.signIn(milo, 'Edited12');
 
             // A leaked password, with the check ticked (Rule 11).
+            await site.goto();
+            form = await site.security();
+            await expect(form.minPasswordLength).toHaveValue('8');
+            await expect(form.compromisedCheck).not.toBeChecked();
             await form.compromisedCheck.check();
             await form.save();
             await profile.fillPasswords({current: quinnPassword, next: 'qwerty123456'});

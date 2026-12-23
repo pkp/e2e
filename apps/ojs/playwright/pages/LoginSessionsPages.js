@@ -475,6 +475,11 @@ exports.ChangePasswordPage = class ChangePasswordPage extends BasePage {
         await this.password2Input.fill(newPassword);
         await this.okButton.click();
     }
+
+    /** A refusal in the list above the form ("Errors occurred processing this form:"). */
+    refusal(text) {
+        return this.page.getByRole('main').getByRole('link', {name: text, exact: true});
+    }
 };
 
 /**

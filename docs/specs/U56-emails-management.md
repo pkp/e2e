@@ -35,7 +35,10 @@ that [Journal identity & about pages](U07-journal-identity-and-about-pages.md#se
 describes: the journal's manager-level roles while their role has "Permit
 changes to Settings" ticked (the Journal Manager and the Editor on a
 journal and a press, the Preprint Server Manager on a preprint server),
-and the Site Administrator. Below, "a manager" is anyone who opens them.
+and the Site Administrator, who on a press or a preprint server needs a
+manager-level role there too
+⚠ [Journal identity & about pages](U07-journal-identity-and-about-pages.md#a1).
+Below, "a manager" is anyone who opens them.
 Every manager has the same offer on both screens; no control on them
 depends on the role. <sup>a</sup>
 
@@ -1284,7 +1287,10 @@ adds `CanAccessSettingsPolicy` (site admin, or a manager role with
 `permitSettings`); role assignments in each app's `SettingsHandler`
 (OJS: site admin `access`, `settings`; manager `settings`; OMP and OPS:
 site admin `access` only, manager `settings`), which is the press and
-server administrator case of the Settings-gate spec's finding. The API
+server administrator case of the Settings-gate spec's finding. Live-probed
+2026-12-23, `admin` on scratch contexts: with the manager role both screens opened and saved on all three apps; with only
+Reader, or no role, OMP and OPS refused both addresses and OJS opened
+them (`shared/playwright/checks/U60/I3-1223/check.js`). The API
 behind the page: `PKPEmailTemplateController` (reads for site admin,
 manager, sub-editor, assistant; writes for site admin and manager; every
 route behind `CanAccessSettingsPolicy`, which is why a Section Editor's
