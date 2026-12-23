@@ -1,0 +1,25 @@
+--- a/lib/pkp/classes/emailTemplate/DAO.php
++++ b/lib/pkp/classes/emailTemplate/DAO.php
+@@ -166,16 +166,17 @@
+         $schema = $this->schemaService->get($this->schema);
+         $contextDao = Application::getContextDAO();
+ 
+-        $supportedLocalesJson = $row->context_id === PKPApplication::SITE_CONTEXT_ID
+-            ? DB::table('site')->first()->supported_locales
++        // A context's emails are sent in its interface languages and edited in its form languages
++        $localesJson = $row->context_id === PKPApplication::SITE_CONTEXT_ID
++            ? DB::table('site')->pluck('supported_locales')
+             : DB::table($contextDao->settingsTableName)
+                 ->where($contextDao->primaryKeyColumn, $row->context_id)
+-                ->where('setting_name', 'supportedLocales')
+-                ->value('setting_value');
++                ->whereIn('setting_name', ['supportedLocales', 'supportedFormLocales'])
++                ->pluck('setting_value');
+ 
+         $rows = DB::table($this->defaultTable)
+             ->where('email_key', '=', $emailTemplate->getData('key'))
+-            ->whereIn('locale', json_decode($supportedLocalesJson, true))
++            ->whereIn('locale', $localesJson->flatMap(fn (string $json) => json_decode($json, true))->unique())
+             ->get();
+ 
+         $props = ['name', 'subject', 'body'];
