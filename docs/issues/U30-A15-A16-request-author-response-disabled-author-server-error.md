@@ -10,7 +10,7 @@
   - 3.4: none (code; the same)
   - 3.3: none (code; the same)
 - **Introduced** `pkp/pkp-lib#12207` for `pkp/pkp-lib#12048` · [3dff6a7b6e](https://github.com/pkp/pkp-lib/commit/3dff6a7b6e1a51e40849562ee24a5a16b3824be4) · 2026-01-23 · Taslan A. Graham (taslangraham)
-- **Upstream** none found (2026-12-14)
+- **Upstream** pkp/pkp-lib#14115 (open), the team's copy of this issue (2026-12-22), with the fix in pkp/pkp-lib#14116 (open). Before it: none found (2026-12-14)
 - **Tracked in** spec U30 [A15](https://github.com/pkp/e2e/blob/main/docs/specs/U30-author-response-to-reviews.md#a15), [A16](https://github.com/pkp/e2e/blob/main/docs/specs/U30-author-response-to-reviews.md#a16)
 - **Checked** 2026-12-14, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
