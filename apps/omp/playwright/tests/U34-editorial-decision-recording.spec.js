@@ -40,6 +40,9 @@
  * - A10 ❓ (the "Email Templates" snippet after the language switch): S8
  *   reads the French subject and letter; the snippet's language is not
  *   asserted.
+ * - A15 🐞 (a recommendation's letter emailed whatever the deciding editor
+ *   chose under "Discussion added."): S5's Press Editor keeps the defaults,
+ *   where the email and the Tasks row are both due.
  *
  * Two transient states the scenarios name are not asserted, since no settled
  * read can hold them: the upload window's progress bar (S2 reads the file's
@@ -73,7 +76,7 @@
  */
 const path = require('path');
 const {test, expect} = require('../support/fixtures.js');
-const {TasksPanel} = require('../../../../shared/playwright/pages/NotificationsPages.js');
+const {TasksPanel, DISCUSSION_TASK} = require('../../../../shared/playwright/pages/NotificationsPages.js');
 const {ReviewWizardPage} = require('../../../../shared/playwright/pages/ReviewerPages.js');
 const {ContributorsScreen} = require('../pages/ContributorPages.js');
 const {DecisionWorkflow, roundTitle} = require('../pages/ReviewStagePages.js');
@@ -183,6 +186,15 @@ async function workflowAs(asUser, appContext, username, contextPath) {
     const page = await context.newPage();
     const workflow = new DecisionWorkflow(page, contextPath, {appContext});
     return {context, page, workflow, frame: workflow.frame, wizard: new DecisionWizardPage(page), composer: new ComposerPage(page)};
+}
+
+/** The header's Tasks panel, opened from a press's editorial dashboard. */
+async function openTasks(page, contextPath) {
+    await page.goto(`/index.php/${contextPath}/dashboard/editorial`);
+    const tasks = new TasksPanel(page);
+    await expect(tasks.bell()).toBeVisible({timeout: 30_000});
+    await tasks.open();
+    return tasks;
 }
 
 /**
@@ -1015,6 +1027,30 @@ test.describe('editorial decision recording (U34)', () => {
             ed.frame.activityLogRow(`${SE_DISPLAY} recommended that this submission be accepted and sent for copyediting.`)
         ).toHaveCount(1, {timeout: 30_000});
         await ed.frame.closeActivityLog();
+
+        // ── The Editor's Tasks panel ─────────────────────────────────────
+        // One row: the Series editor started the discussion "Editor
+        // Recommendation", with the letter's opening (Side effects).
+        const edTasks = await openTasks(ed.page, tag);
+        await expect(
+            edTasks.row(
+                DISCUSSION_TASK({
+                    creatorName: SE_DISPLAY,
+                    name: SUBJECT.recommendation,
+                    message: `Dear ${EDITOR_DISPLAY}, After considering the reviewers' feedback`,
+                })
+            )
+        ).toHaveCount(1);
+        await edTasks.close();
+
+        // ── The Series editor's Tasks panel ──────────────────────────────
+        // No "Editor Recommendation" row. The Editor's row above, raised by
+        // the same recording and read the same way, is the positive control;
+        // the loaded list's "No Items" settles the read (Side effects).
+        const seTasks = await openTasks(se.page, tag);
+        await expect(seTasks.noItems()).toBeVisible();
+        await expect(seTasks.row(SUBJECT.recommendation)).toHaveCount(0);
+        await seTasks.close();
 
         // ── "Change decision" ────────────────────────────────────────────
         // The three recommendation buttons are back; "Recommend Decline":

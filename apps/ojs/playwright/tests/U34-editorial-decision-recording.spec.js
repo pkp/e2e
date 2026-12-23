@@ -32,6 +32,9 @@
  *   as "Created by" / "Message from", as the scenario states; nothing asserts
  *   who should be listed.
  * - A5 ❓ (author notices no screen shows): nothing reads them.
+ * - A15 🐞 (a recommendation's letter emailed whatever the deciding editor
+ *   chose under "Discussion added."): S5's Editor keeps the default choices;
+ *   nothing unticks or ticks those boxes.
  * - A7 ❓ (the emptied "To:" refused by the banner alone): S6 reads the banner
  *   and "View Error" opening the page; the box's "None" and the missing
  *   message are not asserted.
@@ -70,7 +73,7 @@
  * in the parallel `ojs` project.
  */
 const {test, expect} = require('../support/fixtures.js');
-const {TasksPanel} = require('../../../../shared/playwright/pages/NotificationsPages.js');
+const {TasksPanel, DISCUSSION_TASK} = require('../../../../shared/playwright/pages/NotificationsPages.js');
 const {ReviewWizardPage} = require('../../../../shared/playwright/pages/ReviewerPages.js');
 const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmissionsPage.js');
 const {ContributorsPanel} = require('../pages/ContributorPages.js');
@@ -900,10 +903,14 @@ test.describe('editorial decision recording (U34)', () => {
         const reviewer = `${tag}rv`;
         const EDITOR_DISPLAY = 'Erin Editor';
         const SE_DISPLAY = 'Selma Section';
+        const AUTHOR_DISCUSSION = 'Timetable question';
+        const AUTHOR_MESSAGE = 'When will the round close?';
         // Given: a scratch journal; the first submission with the Editor and
         // the Section Editor assigned to its round with one review
-        // submitted; the second with the Section Editor alone; the
-        // recommend-only flag set on screen on both (footnote s1).
+        // submitted; the second with the Section Editor alone, holding a
+        // discussion the Author opened with them, so that their Tasks panel
+        // has a row to read beside the absent one; the recommend-only flag
+        // set on screen on both (footnote s1).
         await ojsApi.createContext({
             tag,
             context: {name: `Journal ${tag}`},
@@ -929,6 +936,14 @@ test.describe('editorial decision recording (U34)', () => {
             submitter: author,
             title: `Second ${tag}`,
             participants: [{username: sectionEditor, role: 'sectionEditor'}],
+            tasks: [
+                {
+                    title: AUTHOR_DISCUSSION,
+                    creator: author,
+                    participants: [author, sectionEditor],
+                    message: AUTHOR_MESSAGE,
+                },
+            ],
         });
         expect(await pkpMail.count({to: mailOf(editor)})).toBe(0);
 
@@ -962,6 +977,8 @@ test.describe('editorial decision recording (U34)', () => {
         await se.composer.expectRecipientsFixed();
         await se.composer.expectTemplates(['Recommendation Made']);
         expect(await se.composer.letterText()).toContain('My recommendation is: Accept Submission.');
+        const letterOpening = (await se.composer.firstParagraphText()).trim();
+        expect(letterOpening).toBe(`Dear ${EDITOR_DISPLAY},`);
         await se.wizard.expectFooter(['Cancel', 'Record Decision']);
         await expect(se.wizard.skipButton()).toHaveCount(0);
 
@@ -1007,6 +1024,35 @@ test.describe('editorial decision recording (U34)', () => {
             ed.frame.activityLogRow(`${SE_DISPLAY} recommended that this submission be accepted and sent for copyediting.`)
         ).toHaveCount(1, {timeout: 30_000});
         await ed.frame.closeActivityLog();
+
+        // ── The Editor's Tasks panel ─────────────────────────────────────
+        // One row "{Section Editor} started a discussion: Editor
+        // Recommendation: {the letter's opening}", on the first submission
+        // (Side effects).
+        await ed.page.goto(`/index.php/${tag}/dashboard/editorial`);
+        const edTasks = new TasksPanel(ed.page);
+        await edTasks.open();
+        const recommendationTask = DISCUSSION_TASK({
+            creatorName: SE_DISPLAY,
+            name: 'Editor Recommendation',
+            message: letterOpening,
+        });
+        await expect(edTasks.row(recommendationTask).filter({hasText: `First ${tag}`})).toHaveCount(1, {timeout: 30_000});
+        await expect(edTasks.row('Editor Recommendation')).toHaveCount(1);
+        await edTasks.close();
+
+        // ── The Section Editor's Tasks panel ─────────────────────────────
+        // No "Editor Recommendation" row (Side effects). The recommendation's
+        // row already stood in the Editor's panel, and the Author's
+        // discussion is listed in this one: the positive control.
+        await se.page.goto(`/index.php/${tag}/dashboard/editorial`);
+        const seTasks = new TasksPanel(se.page);
+        await seTasks.open();
+        await expect(
+            seTasks.row(DISCUSSION_TASK({creatorName: 'Ava Author', name: AUTHOR_DISCUSSION, message: AUTHOR_MESSAGE}))
+        ).toHaveCount(1, {timeout: 30_000});
+        await expect(seTasks.row('Editor Recommendation')).toHaveCount(0);
+        await seTasks.close();
 
         // ── "Change decision" ────────────────────────────────────────────
         // The three recommendation buttons are back; "Recommend Decline":
