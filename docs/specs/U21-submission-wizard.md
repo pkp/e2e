@@ -1417,8 +1417,8 @@ are the source; badges, Impact and Basis:
 | [A31](#a31) | In the submission wizard, the "Chapters" (press) and "Files" (preprint server) lists' own headings sit at level 4 under a level-2 section | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
 | [A32](#a32) | On MySQL and MariaDB, "Begin Submission" waits for a running Native XML import, or fails after 50 seconds and leaves a draft without a title | 🐞 | medium · crash: server | issues (claude), 2026-12-23 — re-verified |
 | [A33](#a33) | On MySQL and MariaDB, "Begin Submission" failing during an import with "Submit As" on the form leaves a draft its maker cannot find and nobody can open | 🐞 | medium · crash: both | issues (claude), 2026-12-23 — re-verified |
-| [A34](#a34) | On a journal or press, "Submit" fails when a Section Editor on the draft has a disabled account: the submission goes in, but nobody is told | 🐞 | user-visible · crash: server | — |
-| [A35](#a35) | The comments an author types for the editors in the submission wizard are emailed to a participant whose account is disabled | 🐞 | user-visible | — |
+| [A34](#a34) | On a journal or press, "Submit" fails when a Section Editor on the draft has a disabled account: the submission goes in, but nobody is told | 🐞 | medium · crash: server | issues (claude), 2026-12-23 — re-verified |
+| [A35](#a35) | The comments an author types for the editors in the submission wizard are emailed to a participant whose account is disabled | 🐞 | medium | issues (claude), 2026-12-23 — re-verified |
 | [OMP2](#omp2) | A press refuses the comma-separated "Notify Anyone" list its own help text asks for | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OMP4](#omp4) | On a press, a submission made as "Chapter Author" cannot be saved: the title is lost, every save is refused and the wizard hangs | 🐞 | user-visible · crash: script | — |
 | [OPS3](#ops3) | A preprint author cannot delete their own draft: the wizard's "Cancel" does nothing and My Submissions refuses it | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
@@ -1955,7 +1955,7 @@ Submissions" ([→ Submissions dashboard](U23-submissions-dashboard.md#bulk-dele
 Basis: probe, 2026-12-22; issue report walk, 2026-12-23 (the three apps on both databases). <sup>[fn-a33](#fn-a33)</sup>
 
 <a id="a34"></a>
-**A34 — On a journal or press, "Submit" fails when a Section Editor on the draft has a disabled account: the submission goes in, but nobody is told** · 🐞 · user-visible · crash: server.
+**A34 — On a journal or press, "Submit" fails when a Section Editor on the draft has a disabled account: the submission goes in, but nobody is told** · 🐞 · medium · crash: server.
 A Journal Manager assigns a Section Editor (Series Editor on a press) to an
 unfinished submission and later disables that account. When the author
 presses "Submit" and confirms, they expect "Submission complete". Instead
@@ -1969,10 +1969,16 @@ submission only under "Active submissions": "Needs editor" leaves it out,
 although its Participants panel lists the author alone.
 A second "Submit" from another tab shows the same empty banner for another
 reason ([A6](#a6)). A preprint server is not affected.
-Basis: probe, 2026-12-23. <sup>[fn-a34](#fn-a34)</sup>
+The same happens to a manager who finishes an editor's own draft after that
+editor's account was disabled. Opened again, the submission shows
+"Submission complete" and says a confirmation was emailed, though none was.
+The Journal Manager can enable the account before "Submit" to avoid it; the
+Participants panel does not list a disabled editor, so they cannot be taken
+off there.
+Basis: probe, 2026-12-23; issue report walk, 2026-12-23. <sup>[fn-a34](#fn-a34)</sup>
 
 <a id="a35"></a>
-**A35 — The comments an author types for the editors in the submission wizard are emailed to a participant whose account is disabled** · 🐞 · user-visible.
+**A35 — The comments an author types for the editors in the submission wizard are emailed to a participant whose account is disabled** · 🐞 · medium.
 A Journal Manager assigns a person to an unfinished submission and later
 disables that account. The author then types text in the comments box of
 "For the Editors" and submits. The disabled person should get no email: the
@@ -3706,11 +3712,15 @@ follows never runs: the managers' alert, the acknowledgement, the log entry,
 the comments discussion, and by the code the task templates and the
 copyright entry (neither driven). OPS's groups lack the Submission stage
 (note q, OPS10), so no such email is tried there. An Editor's disabled
-account would fail the same way by the code; not driven. The wizard shows
+account fails the same way (the report's walk, below). The wizard shows
 any answer it cannot place on a panel as the bare banner, as in A6 (note m).
 A disabled editor ticked under a section's "Editorial Assignments" is no way
 in by the code, `getBySubmissionGroupIds()` leaving disabled accounts out;
 not driven.
+The report's walk, 2026-12-23, on the default dataset: an Editor's own draft
+finished by a Journal Manager failed the same way on OJS and OMP. On 3.5 the
+three apps failed, OPS in the comments' email (note fn-a35).
+Issue report: [docs/issues/U21-A34-submit-fails-disabled-editor-on-draft.md](../issues/U21-A34-submit-fails-disabled-editor-on-draft.md).
 
 <a id="fn-a35"></a>
 **fn-a35** — Side effects "The comments box becomes a discussion", A35.
@@ -3737,10 +3747,12 @@ which returns nothing for a disabled account. By the code `addQuery()` also
 stores a Tasks row for that person; not read. The panel's own items are
 emailed by `EditorialTaskController::notifyParticipants()`, which loads
 active accounts only (note ab of *Tasks & discussions*).
-Code only, not driven: 3.5 and 3.4 still have the earlier lookup, so there
-that person gets no email and the submit should fail at this point instead.
+3.5 and 3.4 still have the earlier lookup, so there that person gets no
+email and the submit fails at this point instead: driven on OPS 3.5 for the
+issue report, 2026-12-23; 3.4 by the code.
 The ruling, on pkp/pkp-lib#11677 (2025-07-31): "Disabled users should not
 receive emails, but we can expect that they'll be assigned to submissions."
+Issue report: [docs/issues/U21-A34-submit-fails-disabled-editor-on-draft.md](../issues/U21-A34-submit-fails-disabled-editor-on-draft.md).
 
 <a id="fn-omp1"></a>
 **fn-omp1** — OMP divergence points: `StartSubmission` (OMP) adds

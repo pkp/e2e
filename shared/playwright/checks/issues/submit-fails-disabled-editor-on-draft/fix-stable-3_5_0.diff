@@ -1,0 +1,28 @@
+--- a/lib/pkp/classes/context/SubEditorsDAO.php
++++ b/lib/pkp/classes/context/SubEditorsDAO.php
+@@ -284,7 +284,11 @@
+ 
+                 $notifiedEditors[] = $editorAssignment->userId;
+ 
++                // A disabled account keeps its assignments but gets no email
+                 $recipient = Repo::user()->get($editorAssignment->userId);
++                if (!$recipient) {
++                    continue;
++                }
+                 $mailable->recipients([$recipient]);
+ 
+                 Mail::send($mailable);
+--- a/lib/pkp/classes/query/Repository.php
++++ b/lib/pkp/classes/query/Repository.php
+@@ -141,7 +141,11 @@
+                 continue;
+             }
+ 
++            // A disabled account gets no email
+             $recipient = Repo::user()->get($participantUserId);
++            if (!$recipient) {
++                continue;
++            }
+             $mailable = new Mailable();
+             $mailable->to($recipient->getEmail(), $recipient->getFullName());
+             $mailable->from($fromUser->getEmail(), $fromUser->getFullName());
