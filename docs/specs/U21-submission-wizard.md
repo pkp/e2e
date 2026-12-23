@@ -531,6 +531,25 @@ itself enforces before submission is Rule 13.
     the moment of submitting [A26](#a26), the side effects fire
     (*Side effects*), and a ticked copyright agreement is recorded in the
     submission's activity log. <sup>m</sup>
+14a. **A disabled editor on the draft** {OJS OMP}. A Section Editor whom a
+     Journal Manager has assigned to the draft (Actors, "Open a draft's
+     wizard") can have their account disabled before the author submits.
+     "Submit" then fails, although the submission goes in ⚠ [A34](#a34):
+     - Once confirmed, the dialog closes and "Review" stays, with the
+       problems banner (Rule 12b), nothing flagged on any panel and
+       "Submit" disabled. "Back", then "Continue", brings the same banner.
+     - The submission is in the Submission stage all the same. The wizard
+       address, loaded again, shows "Submission complete" (Rule 15), and
+       "Active submissions" lists it for the author and for a Journal
+       Manager.
+     - The submitting author gets no acknowledgement and the managers no
+       "needs an editor" email or task. The activity log has no "Article
+       submitted" ("Initial submission completed." on a press) entry, and
+       text typed in the comments box opens no discussion.
+
+     A preprint server submits such a draft as usual. So do a journal and
+     a press when the disabled account on the draft is a Funding
+     Coordinator's. <sup>[fn-a34](#fn-a34)</sup>
 15. **Submission complete.** After submitting, the author lands on
     "Submission complete". The screen says the journal has been notified
     and a confirmation email sent. It says so even when no email went out:
@@ -580,7 +599,9 @@ itself enforces before submission is Rule 13.
 
 ## Side effects
 
-All effects fire at the moment of submission (Rule 14) unless noted.
+All effects fire at the moment of submission (Rule 14) unless noted. On a
+journal or press, a disabled Section Editor on the draft keeps most of them
+from happening (Rule 14a) [A34](#a34).
 
 - **Acknowledgement to the submitting author.** Sent when the journal's
   submission-acknowledgement setting is on (a fresh journal defaults to
@@ -622,19 +643,24 @@ All effects fire at the moment of submission (Rule 14) unless noted.
   chose an editorial role, and reaches the submitting Editor too
   ⚠ [A17](#a17). The email keeps its journal wording even on a preprint
   server ⚠ [OPS6](#ops6). <sup>q</sup>
-- **Activity log.** A "submission submitted" entry always. A "copyright
-  agreed" entry when the copyright box was ticked (Rule 14): "{name}
-  ({username}) agreed to the copyright terms for submission."
-  <sup>q</sup>
+- **Activity log.** The submit's entry, "Article submitted" ("Initial
+  submission completed." on a press, "Preprint submitted" on a preprint
+  server), except after the failed "Submit" of Rule 14a. A "copyright agreed" entry when the
+  copyright box was ticked (Rule 14): "{name} ({username}) agreed to the
+  copyright terms for submission." <sup>q</sup>
 - **The comments box becomes a discussion.** Text entered in the For the
   Editors step's comments box opens as a discussion on the submission,
   titled as the box is (Rule 7), and the discussion's participants are
   emailed the comment under that same title regardless of the
-  acknowledgement setting. Who the participants are is
-  the discussion's affair (see *Tasks & discussions*, which owns it and
-  the notification email). The one case verified here: with no editor yet
-  assigned, the submitting author is the only participant and so receives
-  a copy of their own comment. <sup>q</sup>
+  acknowledgement setting. Of a participant's own choices for "Discussion
+  added." (Profile › "Notifications"), only "Do not send me an email…"
+  stops that email
+  ⚠ [→ Notifications center A19](U05-notifications-center-and-email-preferences.md#a19).
+  A participant whose account is disabled is sent it too ⚠ [A35](#a35).
+  Who the participants are is the discussion's affair (see *Tasks &
+  discussions*, which owns it and the notification email). With no editor
+  yet assigned, the submitting author is the only participant and so
+  receives a copy of their own comment. <sup>q</sup>
 - **Editorial task templates run.** Any task templates configured for the
   first workflow stage are instantiated on the new submission (see *Tasks &
   discussions*). <sup>q</sup>
@@ -795,7 +821,8 @@ recipe are in the footnote. <sup>s</sup>
 
 2. **Fill every step and submit**
 
-   Given: Author, on a fresh draft, at its "Upload Files" step.
+   Given: Author, on a fresh draft, at its "Upload Files" step; a Journal
+   Manager.
 
    - **Upload Files**: upload one file and press "Continue".
    - **Details**: the title arrives pre-filled; type "An abstract for the
@@ -809,7 +836,9 @@ recipe are in the footnote. <sup>s</sup>
      reopens directly; "Review", not yet reached, is not clickable.
      Reopen "Details" from the rail and press "Continue".
    - **Contributors**: the step already lists you; press "Continue".
-   - **For the Editors**: press "Continue".
+   - **For the Editors**: press "Continue". On a preprint server the step
+     is "For Readers", and its required "Relation status" (Rule 7) is
+     answered first.
    - **Review**: "Checking your submission" clears with no banner. Tick the
      copyright confirmation box if the step shows one (scenario 16) and
      press "Submit": on a journal the dialog reads
@@ -820,9 +849,13 @@ recipe are in the footnote. <sup>s</sup>
      dashboard".
    - **Mailbox**: the acknowledgement email arrives in your mailbox.
    - **"Review this submission"**: press it: the submission's workflow
-     opens, and its activity log holds a "submission submitted" entry.
-   - **The wizard address after submitting**: open the draft's wizard
-     address again: the "Submission complete" screen shows, with no
+     opens.
+   - **The activity log**: Journal Manager: open the same submission and
+     press "Activity Log" in the workflow's header: the log holds the
+     entry "Article submitted" ("Initial submission completed." on a
+     press, "Preprint submitted" on a preprint server; Side effects).
+   - **The wizard address after submitting**: Author: open the draft's
+     wizard address again: the "Submission complete" screen shows, with no
      "Cancel" control.
    - **The comments box**: on a second draft, in a section with no editor
      assigned, type "Please note the data set is under embargo." in the
@@ -1195,16 +1228,19 @@ App-specific:
 16. **The copyright confirmation**
 
     Given: Author, on a complete draft in a journal with a copyright
-    notice, at its "Review" step.
+    notice, at its "Review" step; a Journal Manager of that journal.
 
     - **"Confirmation"**: the check passes with no banner, and a final
       "Confirmation" section asks you to tick "Yes, I agree to the
       copyright statement."; "Submit" stays disabled while it is unticked.
     - **Submitting**: tick it, press "Submit" and confirm the dialog:
       "Submission complete" appears. Press "Review this submission": the
-      submission's activity log holds the "submission submitted" entry and
-      a "copyright agreed" entry, "{name} ({username}) agreed to the
-      copyright terms for submission.", with the author's name.
+      submission's workflow opens.
+    - **The activity log**: Journal Manager: open the same submission and
+      press "Activity Log" in the workflow's header: the log holds the
+      submit's entry (scenario 2) and one that opens with the author's
+      name: "{name} ({username}) agreed to the copyright terms for
+      submission."
     - **Control**: on a journal without a copyright notice, "Review" has no
       "Confirmation" section and "Submit" enables once the check passes
       (scenario 2). <sup>s</sup>
@@ -1274,7 +1310,6 @@ Left out of the scenarios above, by reason:
   - scenario 11's automatic assignment on a journal, press or server other than the install's first, its configured editor assigned and emailed and no needs-an-editor alert (A8; the guard its issue report names) [report 2026-10-01]
   - the wizard's heading outline in order on a press's "Details" and a preprint server's "Upload Files", each list's heading one level below its section's {OMP} {OPS} (A31; the guard its issue report names) [report 2026-12-09]
   - an author's plain language summary over the section's word limit saved on "Details" and reported on "Review", with "Submit" disabled until it is shortened (A16; the guard its issue report names) [report 2026-10-01]
-  - the "copyright agreed" entry of scenario 16 opening with the author's name (Side effects, "Activity log"; the guard of the retired A5), once the apps' lib/pkp carries pkp/pkp-lib#14110 [report 2026-12-22]
 - **Rarely met**:
   - a save on which the server itself fails: "Reconnecting" in the footer, the change resent and saved (Rule 9a)
   - a lost connection ("Reconnecting", the disabled "Save for Later" and "Submit", the retry, the "Unsaved Changes" dialog; Rule 9a): a dropped connection is an accident, not a state an author meets in an ordinary week of submitting
@@ -1314,6 +1349,8 @@ Left out of the scenarios above, by reason:
   - A31 (the level of a legacy list's heading in a screen reader's heading list, on a preprint server's "Upload Files" and a press's "Details")
   - A32 ("Begin Submission" pressed during a Native XML import on MySQL or MariaDB, waiting or failing and leaving a draft without a title; Rule 5b)
   - A33 (the draft such a failed press leaves when the form had "Submit As", missing from My Submissions and opening a blank page; Rule 5b)
+  - A34 ("Submit" on a draft whose assigned Section Editor has a disabled account {OJS OMP}; Rule 14a)
+  - A35 (the email of the comments box sent to a participant whose account is disabled; Side effects, "The comments box becomes a discussion")
   - OMP2 (a second copy address on a press)
   - OMP4 (a submission made as "Chapter Author" on a press, its refused saves and the hang)
   - OPS2 (a Moderator with no other role opening the start screen on a preprint server)
@@ -1352,7 +1389,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-08-25; additions
-2026-08-26, 2026-09-07, 2026-09-28, 2026-09-30, 2026-10-01, 2026-10-05, 2026-10-19, 2026-10-21, 2026-11-13, 2026-11-23, 2026-11-27, 2026-12-09 and 2026-12-22), unreviewed unless an entry notes otherwise; the team settles
+2026-08-26, 2026-09-07, 2026-09-28, 2026-09-30, 2026-10-01, 2026-10-05, 2026-10-19, 2026-10-21, 2026-11-13, 2026-11-23, 2026-11-27, 2026-12-09, 2026-12-22 and 2026-12-23), unreviewed unless an entry notes otherwise; the team settles
 them on spec review. The summary is sorted 🐞 → ❓ → ✅ and the entries below
 are the source; badges, Impact and Basis:
 [Reading a spec](GLOSSARY.md#reading-a-spec).
@@ -1379,6 +1416,8 @@ are the source; badges, Impact and Basis:
 | [A31](#a31) | In the submission wizard, the "Chapters" (press) and "Files" (preprint server) lists' own headings sit at level 4 under a level-2 section | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
 | [A32](#a32) | On MySQL and MariaDB, "Begin Submission" waits for a running Native XML import, or fails after 50 seconds and leaves a draft without a title | 🐞 | user-visible · crash: server | — |
 | [A33](#a33) | On MySQL and MariaDB, "Begin Submission" failing during an import with "Submit As" on the form leaves a draft its maker cannot find and nobody can open | 🐞 | user-visible · crash: both | — |
+| [A34](#a34) | On a journal or press, "Submit" fails when a Section Editor on the draft has a disabled account: the submission goes in, but nobody is told | 🐞 | user-visible · crash: server | — |
+| [A35](#a35) | The comments an author types for the editors in the submission wizard are emailed to a participant whose account is disabled | 🐞 | user-visible | — |
 | [OMP2](#omp2) | A press refuses the comma-separated "Notify Anyone" list its own help text asks for | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OMP4](#omp4) | On a press, a submission made as "Chapter Author" cannot be saved: the title is lost, every save is refused and the wizard hangs | 🐞 | user-visible · crash: script | — |
 | [OPS3](#ops3) | A preprint author cannot delete their own draft: the wizard's "Cancel" does nothing and My Submissions refuses it | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
@@ -1913,6 +1952,39 @@ Manager can remove the draft with the list's "Delete Incomplete
 Submissions" ([→ Submissions dashboard](U23-submissions-dashboard.md#bulk-delete))
 was not tried.
 Basis: probe, 2026-12-22 (OJS on MariaDB); code (OMP, OPS). <sup>[fn-a33](#fn-a33)</sup>
+
+<a id="a34"></a>
+**A34 — On a journal or press, "Submit" fails when a Section Editor on the draft has a disabled account: the submission goes in, but nobody is told** · 🐞 · user-visible · crash: server.
+A Journal Manager assigns a Section Editor (Series Editor on a press) to an
+unfinished submission and later disables that account. When the author
+presses "Submit" and confirms, they expect "Submission complete". Instead
+the server fails and "Review" stays, under "There are one or more problems
+that need to be fixed before you can submit…", with nothing flagged and
+"Submit" disabled.
+The submission has gone in, but nobody is told. The author gets no
+acknowledgement, the managers get no "needs an editor" email or task, and
+the author's comments for the editor open no discussion. A manager finds the
+submission only under "Active submissions": "Needs editor" leaves it out,
+although its Participants panel lists the author alone.
+A second "Submit" from another tab shows the same empty banner for another
+reason ([A6](#a6)). A preprint server is not affected.
+Basis: probe, 2026-12-23. <sup>[fn-a34](#fn-a34)</sup>
+
+<a id="a35"></a>
+**A35 — The comments an author types for the editors in the submission wizard are emailed to a participant whose account is disabled** · 🐞 · user-visible.
+A Journal Manager assigns a person to an unfinished submission and later
+disables that account. The author then types text in the comments box of
+"For the Editors" and submits. The disabled person should get no email: the
+team ruled so for disabled accounts on pkp/pkp-lib#11677. Instead they are
+emailed the comments, although the submission's Participants panel no longer
+lists them ([→ a disabled account](U35-stage-participants.md#disabled)).
+This was seen with a Funding Coordinator on a journal and a press, and with a
+Moderator on a preprint server. When the disabled account is a Section
+Editor's on a journal or press, "Submit" fails before this email
+([A34](#a34)). A reply in a discussion on the "Tasks & Discussions" panel is
+not emailed to a disabled account
+([→ disabled participants](U37-tasks-and-discussions.md#disabled-participants)).
+Basis: probe, 2026-12-23. <sup>[fn-a35](#fn-a35)</sup>
 
 ### OMP
 
@@ -2964,6 +3036,13 @@ for the Editor", From and To both the author's own address, body the
 comment text — and no acknowledgement (the needs-editor mail to the
 manager bounding the wait); the discussion's only participant being the
 submitting author, the author was emailed their own comment.
+The same email against the "Discussion added." boxes, live-probed 2026-12-23
+on the three apps, two runs each (kept script
+`shared/playwright/checks/U21/I1-1223/i1.js`, `PART=box`), three Section
+Editors (Moderators) on the draft: at the defaults, a Tasks row and the
+email ("Comments for the Editor", "Cover Note to Editor", "Comments for the
+Moderator"); "Enable these types of notifications." unticked, the email and
+no Tasks row; "Do not send me an email…" ticked, the Tasks row and no email.
 `LogSubmissionSubmitted`: event-log entry
 `submission.event.submissionSubmitted`. `UpdateAuthorStageAssignments` /
 `RestrictAuthorAssignment`: author metadata-edit rights drop to the group's
@@ -3587,6 +3666,76 @@ console read "TypeError: Cannot read properties of undefined (reading
 Manager, in the two "Journal editor" runs: `GET …/submission?id={id}`
 answered 500 and the page was empty. Cause: note fn-a32.
 
+<a id="fn-a34"></a>
+**fn-a34** — Rule 14a, A34. Live-probed 2026-12-23 on OJS `feb8569a37`, OMP
+`c217900959` and OPS `4fca3df436` (lib/pkp `9329705245`), `main`, scratch
+contexts, kept script `shared/playwright/checks/U21/I1-1223/i1.js`,
+`PART=draft`: four runs per app with a comment typed, two without. The
+Author began the draft, the Journal Manager assigned a Section (Series)
+editor to it on the Participants panel and pressed "Disable User" on that
+account, and the Author submitted.
+OJS and OMP, every run: `POST …/api/v1/submissions/{id}/submit` answered 500
+`{"error":"An email must have a \"To\", \"Cc\", or \"Bcc\" header."}`; no
+notice and no dialog, the same 12 s later, with "Back", "Cancel" and "Save
+for Later" enabled. "Back" and "Continue" (the runs without a comment) sent
+the Review check, which answered 400, and the banner stood again. The
+submission was stored as submitted, in the Submission stage. The mailboxes
+of the Author, the Journal Manager, an Editor and the disabled editor were
+empty, the manager had no Tasks row, and the Activity Log had no "Article
+submitted" (OJS) or "Initial submission completed." (OMP) line. The
+manager's "Needs editor" and "Active submissions" were read in two of the
+runs.
+Controls: with the editor's account enabled (four runs per app), and with a
+disabled Funding Coordinator on the draft (two runs on OJS and OMP),
+"Submission complete" showed, and the emails, the task, the log entry and
+the discussion were there. OPS with the disabled Moderator, all six runs:
+the same, the discussion where a comment was typed.
+Mechanism. `Repo::submission()->submit()` stores the submission as submitted
+and then fires `SubmissionSubmitted`. `AssignEditors` calls
+`SubEditorsDAO::assignEditors()`, which emails `EditorAssigned` to every
+manager or sub-editor assignment with access to the Submission stage. It
+reads the recipient with `Repo::user()->get()`, which returns nothing for a
+disabled account, so the message has no recipient and the send throws. What
+follows never runs: the managers' alert, the acknowledgement, the log entry,
+the comments discussion, and by the code the task templates and the
+copyright entry (neither driven). OPS's groups lack the Submission stage
+(note q, OPS10), so no such email is tried there. An Editor's disabled
+account would fail the same way by the code; not driven. The wizard shows
+any answer it cannot place on a panel as the bare banner, as in A6 (note m).
+A disabled editor ticked under a section's "Editorial Assignments" is no way
+in by the code, `getBySubmissionGroupIds()` leaving disabled accounts out;
+not driven.
+
+<a id="fn-a35"></a>
+**fn-a35** — Side effects "The comments box becomes a discussion", A35.
+Live-probed 2026-12-23 in the runs of note fn-a34 (kept script
+`shared/playwright/checks/U21/I1-1223/i1.js`, `PART=draft`): the leg
+`assistant` on OJS and OMP, two runs each, and the leg `disabled` on OPS,
+four runs. The Journal Manager assigned the Funding Coordinator (OPS: the
+Moderator) to the draft on the Participants panel and pressed "Disable User"
+on the account; the Author typed a comment and submitted, and "Submission
+complete" showed. Every run left one email in the disabled person's mailbox,
+From the Author, the comment as its body, subject "Comments for the Editor"
+(OJS), "Cover Note to Editor" (OMP) or "Comments for the Moderator" (OPS).
+The Participants panel, read afterwards as the Journal Manager, listed the
+Author alone. With no comment typed (OPS, two runs) that mailbox stayed
+empty.
+Mechanism. `addCommentsForEditorsQuery()` (lib/pkp
+`classes/editorialTask/Repository.php`) makes every manager, sub-editor,
+assistant and author assignment of the stage a participant, and `addQuery()`
+emails each `$participant->user`. That accessor calls
+`Repo::user()->get($this->userId, true)`, whose second argument lets disabled
+accounts through. Up to lib/pkp `e0839a4088` (pkp/pkp-lib#10406, 2025-08-04)
+`addQuery()` read the recipient with `Repo::user()->get($participantUserId)`,
+which returns nothing for a disabled account. By the code `addQuery()` also
+stores a Tasks row for that person; not read. The panel's own items are
+emailed by `EditorialTaskController::notifyParticipants()`, which loads
+active accounts only (note ab of *Tasks & discussions*).
+Code only, not driven: 3.5 and 3.4 still have the earlier lookup, so there
+that person gets no email and the submit should fail at this point instead.
+The ruling, on pkp/pkp-lib#11677 (2025-07-31): "Disabled users should not
+receive emails, but we can expect that they'll be assigned to submissions."
+
 <a id="fn-omp1"></a>
 **fn-omp1** — OMP divergence points: `StartSubmission` (OMP) adds
 `workType`; `SubmissionHandler::getSubmittingTo()` returns the work-type
@@ -3821,7 +3970,8 @@ in the same browser context signs out and back in as the same account
 before the first page's "Begin Submission". 2's comments bullet needs a section with no
 assigned editor (a scratch journal's section) and reads the discussion on
 the workflow screen at `/dashboard/editorial?workflowSubmissionId={id}` and
-the copy in the mail catcher; 2's log bullet reads the activity log there.
+the copy in the mail catcher; 2's and 16's log bullets read the activity
+log there as the Journal Manager.
 3 reads the mail catcher for the resume link and opens it signed out;
 its between-saves bullet runs on the page's own clock (installed before
 the wizard loads), moved to 40 seconds after the first save before the

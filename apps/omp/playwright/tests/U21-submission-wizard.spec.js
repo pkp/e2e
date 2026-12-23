@@ -16,9 +16,6 @@
  * coverage gaps):
  * - A4 (🐞): S3 waits for the autosave itself; nothing is asserted about the
  *   footer's "Last saved" reading before a save has run.
- * - A5 (retired, pkp/pkp-lib#14083): S16 reads the activity log's copyright
- *   entry by its tail ("agreed to the copyright terms"); the author's name it
- *   opens with is Planned, once the app's lib/pkp carries the fix.
  * - A6 (🐞): no double-submit is attempted.
  * - A7 (🐞): S10's "Off" leg asserts the silence only; nothing is asserted
  *   about the completion screen's email sentence with acknowledgements off.
@@ -1583,9 +1580,10 @@ test.describe('Submission wizard (U21)', () => {
 
         // "Review this submission" opens the workflow; its activity log
         // holds the "submission submitted" entry and a "copyright agreed"
-        // entry (Side effects; the log is read by the press manager, who
-        // has the "Activity Log" control; the entry's leading placeholder is
-        // A5's and is not asserted).
+        // entry that opens with the author's full name (Side effects; the
+        // log is read by the press manager, who has the "Activity Log"
+        // control). The match is exact: the log's User column holds the same
+        // name beside the entry.
         await page.getByRole('link', {name: 'Review this submission'}).click();
         await expect(
             page
@@ -1598,7 +1596,10 @@ test.describe('Submission wizard (U21)', () => {
         const rows = await activityLogRows(managerPage);
         await expect(rows.filter({hasText: SUBMITTED_LOG_LINE})).toHaveCount(1);
         await expect(
-            rows.filter({hasText: `(${author.username}) agreed to the copyright terms for submission.`})
+            rows.getByText(
+                `${author.name} (${author.username}) agreed to the copyright terms for submission.`,
+                {exact: true}
+            )
         ).toHaveCount(1);
     });
 

@@ -15,7 +15,7 @@
  * site). What the scenarios leave out is the spec's Coverage section.
  *
  * Not covered (register IDs; PRINCIPLES M3): OPS2, OPS3, OPS4, OPS5, OPS6,
- * OPS7, OPS8, OPS9, OPS11, OPS12, A1, A2, A4, A5, A6, A7, A8, A18, A24.
+ * OPS7, OPS8, OPS9, OPS11, OPS12, A1, A2, A4, A6, A7, A8, A18, A24.
  *
  * Seeding: scenario endpoints only. Drafts (`submitted: false`) on the
  * read-only `publicknowledge` server for author-only flows; scratch servers
@@ -2003,9 +2003,10 @@ test.describe('Submission wizard (U21)', () => {
 
         // "Review this submission" opens the workflow; its activity log
         // holds the "submission submitted" entry and a "copyright agreed"
-        // entry (Side effects; the log is read by the server's manager, who
-        // has the "Activity Log" control; the entry's leading placeholder
-        // is A5's and is not asserted).
+        // entry that opens with the author's full name (Side effects; the
+        // log is read by the server's manager, who has the "Activity Log"
+        // control). The match is exact: the log's User column holds the same
+        // name beside the entry.
         await page.getByRole('link', {name: 'Review this submission'}).click();
         await expect(
             authorWorkflow(page).getByRole('navigation').getByText('Title & Abstract')
@@ -2015,7 +2016,10 @@ test.describe('Submission wizard (U21)', () => {
         const rows = await activityLogRows(managerPage);
         await expect(rows.filter({hasText: SUBMITTED_LOG_LINE})).toHaveCount(1);
         await expect(
-            rows.filter({hasText: `(${author.username}) agreed to the copyright terms for submission.`})
+            rows.getByText(
+                `${author.name} (${author.username}) agreed to the copyright terms for submission.`,
+                {exact: true}
+            )
         ).toHaveCount(1);
     });
 

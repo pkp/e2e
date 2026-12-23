@@ -8,7 +8,7 @@
  * Spec: docs/specs/U21-submission-wizard.md
  *
  * Deliberately NOT covered (register IDs; OMP* and OPS* are the press's
- * and the server's): A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A12, A14,
+ * and the server's): A1, A2, A3, A4, A6, A7, A8, A9, A10, A12, A14,
  * A15, A16, A17, A18, A19, A21, A22, A23, A24, A25, A26, A27, A28.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
@@ -1629,13 +1629,18 @@ test.describe('submission wizard', () => {
 
         // The activity log (read on the editorial workflow screen, footnote
         // s) holds the "submission submitted" entry and a "copyright agreed"
-        // entry; the author's name it opens with is Planned (the retired A5).
+        // entry that opens with the author's full name. The match is exact:
+        // the log's User column holds the same name beside the entry.
         const managerPage = await (await asUser(journal.manager)).newPage();
         const workflow = new WorkflowPage(managerPage, journal.path);
         await workflow.gotoEditorial(submissionId);
         const log = await openActivityLog(managerPage);
         await expect(log.getByText('Article submitted', {exact: true})).toBeVisible();
-        await expect(log.getByText(/agreed to the copyright terms for submission\./)).toBeVisible();
+        await expect(
+            log.getByText(`Ada Author (${journal.author}) agreed to the copyright terms for submission.`, {
+                exact: true,
+            })
+        ).toBeVisible();
     });
 
     test('S17: required metadata blocks the submit', async ({asUser, ojsApi}, testInfo) => {
