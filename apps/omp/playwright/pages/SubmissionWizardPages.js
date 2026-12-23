@@ -346,14 +346,18 @@ async function confirmSubmit(page) {
 /**
  * Walk a fresh draft to a completed submission: upload a manuscript, pass
  * every step, and submit from Review. The wizard must be open on its first
- * step. Returns after the "Submission complete" screen appears.
+ * step. `editorNote` is typed into "Cover Note to Editor" on the way.
+ * Returns after the "Submission complete" screen appears.
  */
-async function completeAndSubmitDraft(page, fileName) {
+async function completeAndSubmitDraft(page, fileName, {editorNote = null} = {}) {
     await expectStep(page, STEPS.files);
     await uploadWizardFile(page, fileName);
     await continueTo(page, STEPS.details);
     await continueTo(page, STEPS.contributors);
     await continueTo(page, STEPS.editors);
+    if (editorNote !== null) {
+        await fillRichText(page, CONTROLS.editorNote, editorNote);
+    }
     await openReview(page);
     await expect(problemsBanner(page)).toHaveCount(0);
     await confirmSubmit(page);

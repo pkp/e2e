@@ -555,14 +555,20 @@ async function confirmSubmit(page, {message = SUBMIT_DIALOGS.moderated} = {}) {
 /**
  * Walk a fresh draft (open on its first step) to a completed submission:
  * add a galley, pass every step, answer the required Relation status, and
- * submit from Review. Returns after the "Submission complete" screen appears.
+ * submit from Review. `moderatorNote` is typed into the For Readers step's
+ * "Comments for the Moderator" box. Returns after the "Submission complete"
+ * screen appears.
  */
-async function completeAndSubmitDraft(page, {label = 'PDF', message = SUBMIT_DIALOGS.moderated} = {}) {
+async function completeAndSubmitDraft(page, {label = 'PDF', message = SUBMIT_DIALOGS.moderated, moderatorNote = null} = {}) {
     await expectStep(page, STEPS.files);
     await addGalleyFile(page, {label});
     await continueTo(page, STEPS.details);
     await continueTo(page, STEPS.contributors);
     await continueTo(page, STEPS.readers);
+    if (moderatorNote !== null) {
+        await expect(wizardField(page, /^Comments for the Moderator/)).toBeVisible();
+        await fillRichText(page, CONTROLS.moderatorNote, moderatorNote);
+    }
     await setRelationStatus(page);
     await openReview(page);
     await expect(problemsBanner(page)).toHaveCount(0);

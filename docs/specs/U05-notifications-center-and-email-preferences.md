@@ -88,7 +88,7 @@ or a Reader sees the "Editors" group too. <sup>d</sup>
 
 | Box (UI label, under every row) | Required? | Rules |
 |------------------|-----------|-------|
-| "Enable these types of notifications." | — | Ticked by default. Unticked, the event is not raised for this account in this journal (Rule 5a; one email ignores the box ⚠ [A10](#a10)). Unticking it greys out the email box below it, whose tick is dropped on save (Rule 5c) |
+| "Enable these types of notifications." | — | Ticked by default. Unticked, the event is not raised for this account in this journal (Rule 5a; two emails ignore the box ⚠ [A10](#a10), ⚠ [A19](#a19)). Unticking it greys out the email box below it, whose tick is dropped on save (Rule 5c) |
 | "Do not send me an email for these types of notifications." | — | Unticked by default. Ticked, the event still produces its task where it has one but sends this account no email (Rule 5b). On a row that raises no task in Rule 6 (among them the announcement row, {OJS} "An issue has been published." and the review row), ticking it means nothing tells the account of the event at all, the same as unticking "Enable…" [A17](#a17). Greyed out while "Enable these types of notifications." is unticked |
 
 **The Unsubscribe page** (Rule 8): under the heading "Unsubscribe" and the
@@ -180,16 +180,30 @@ items" on an empty list). No text can be typed anywhere in the panel.
      column, the blank space beside the text included. Only the row's
      last few pixels above its bottom border, and the "Select" cell around
      its box, do nothing. Pressing the link anywhere marks the task read
-     and leaves the window for the submission the task is about: {OJS OMP} the submissions dashboard opens with that
-     submission's workflow in a panel over the list, headed with the
-     author's name and the submission's title under it; {OPS} the browser
-     lands instead on a reader-facing page whose whole text is "A workflow
-     stage was not specified.", and the submission is not reached
-     ⚠ [OPS3](#ops3). The task is marked read either way. The statistics
-     task is the exception, on every application: pressing it marks it
-     read and opens the journal's Statistics › "Editorial Activity" page
-     ([Editorial statistics](U65-editorial-statistics.md#monthly-email)
-     Rule 27).
+     and leaves the window for a page that depends on the task:
+     - "A new article has been submitted to which an editor needs to be
+       assigned." (worded per application as in Fields): {OJS OMP} the
+       submissions dashboard opens with that submission's workflow in a
+       panel over the list, headed with the author's name and the
+       submission's title under it; {OPS} the browser lands instead on a reader-facing page whose whole text is
+       "A workflow stage was not specified.", and the submission is not
+       reached ⚠ [OPS3](#ops3).
+     - A discussion's task ("{who opened it} started a discussion: …",
+       Rule 6): the submission's workflow opens in the same way, for the
+       submission's Author over My Submissions, on the page the submission
+       has reached. {OJS OMP} That is the page of its current stage, so a
+       discussion of that stage is on screen. {OPS} For a Moderator or a
+       Preprint Server Manager it is "Workflow: Production" while the
+       preprint is unposted, again with the discussion on screen. A
+       discussion of an earlier stage, one of a published submission or
+       posted preprint, and {OPS} any discussion for the preprint's Author
+       is not on the page that opens ⚠ [A18](#a18).
+     - "A new version of your submission, "Title", was published.": the
+       public page of that version, not the workflow.
+     - The statistics task: the journal's Statistics › "Editorial
+       Activity" page
+       ([Editorial statistics](U65-editorial-statistics.md#monthly-email)
+       Rule 27).
    - 2d. **The list is per account, not per journal.** It pools every
      journal's tasks, and the same window with the same rows opens from
      any journal's editorial pages and from the site-level Profile page
@@ -233,10 +247,12 @@ items" on an empty list). No text can be typed anywhere in the panel.
 5. **What the Notifications tab's boxes do.** <sup>d</sup>
    - 5a. **"Enable these types of notifications." unticked** means the
      event is not raised for this account in this journal: no task, and
-     no announcement, issue or statistics email. One email ignores the
-     box: the "needs an editor" email still arrives with "Enable…"
-     unticked, and only its
-     "Do not send me an email…" box stops it ⚠ [A10](#a10). Nothing is
+     no announcement, issue or statistics email, and no email of a
+     discussion opened in a "Tasks & Discussions" panel. Two emails ignore
+     the box, and only the "Do not send me an email…" box of their row
+     stops them: the "needs an editor" email ⚠ [A10](#a10), and the email
+     of the comments an Author typed in the submission wizard, on the
+     "Discussion added." row ⚠ [A19](#a19). Nothing is
      stored for later; re-ticking the box brings back future events only.
    - 5b. **"Do not send me an email for these types of notifications."
      ticked** means the event still produces its task, where it has one,
@@ -299,13 +315,13 @@ items" on an empty list). No text can be typed anywhere in the panel.
    | "A new article, "Title," has been submitted." | a new submission into a section whose form has an editor ticked under "Editorial Assignments" (Settings › Journal › "Sections", a section's "Edit"; the assignment itself is *[Submission wizard](U21-submission-wizard.md)*'s). On every journal but the install's first (its oldest; the seeded journal, on a test install) the tick is ignored and this event never happens: the submission raises the "needs an editor" row's event instead, as if nobody were ticked ⚠ [A11](#a11) <sup>e</sup> | nobody, by this row, on any journal but the install's first: the ticked editor gets neither task nor email, and the "needs an editor" row's task and email go to that row's recipients exactly as for that row below (what the ticked editor gets on the install's first journal was never seen, [A11](#a11)) | none of this row's own. That task is the "needs an editor" row's and answers to that row's "Enable…" box, not this one's (Rule 5a, scenario 3); what this row's own boxes change was never seen, the event never having happened on a test install | none of this row's own; link: no. That email is the "needs an editor" row's, stopped only by that row's "Do not send me an email…" box ⚠ [A10](#a10) (scenario 4); nothing to the ticked editor |
    | "A new version of your submission, "Title", was published." | a version goes live (*[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*) | every user holding an Author assignment on the submission | a task, the title inside its sentence and no title line under it (Rule 2b) | the "Publication Published" email; link: no ⚠ [A8](#a8) |
    | "A new article has been submitted to which an editor needs to be assigned." | a new submission with nobody assigned automatically (*[Submission wizard](U21-submission-wizard.md)*) | every user holding a manager-level role in the journal (*Actors & permissions*), the Site Administrator included wherever enrolled in one; a Section Editor, a Copyeditor (on a preprint server an Editorial Board Member), an Author and a Reader get neither task nor email <sup>e</sup> | a task, until a Section Editor is assigned to the submission (Rule 1); the assigned Section Editor gets none | the "needs an editor" email, subject "A new submission needs an editor to be assigned: "{title}""; link: no ⚠ [A8](#a8); sent even with "Enable…" unticked ⚠ [A10](#a10) |
-   | "Discussion added." | a discussion is opened with the person as a participant, and every reply to it (*[Tasks & discussions](U37-tasks-and-discussions.md)*) | the discussion's participants, the person who wrote the message included | a task reading "{who opened it} started a discussion: {name}: {opening message}", where an opening message of 198 characters or fewer shows whole and a longer one shows its first 199 characters followed by "..." (so one of exactly 199 shows whole, with "..." after it); for a reply the same sentence again ⚠ [A1](#a1) <sup>e</sup> | the whole message, however long, subject the discussion's name, its From line naming the person who wrote it; link: yes, in Rule 7a's "Reply to this comment…" sentence |
+   | "Discussion added." | a discussion is opened with the person as a participant, and every reply to it (*[Tasks & discussions](U37-tasks-and-discussions.md)*); the comments an Author types in the submission wizard open one too, when the submission is sent in (*[Submission wizard](U21-submission-wizard.md)*) | the discussion's participants, the person who wrote the message included | a task reading "{who opened it} started a discussion: {name}: {opening message}", where an opening message of 198 characters or fewer shows whole and a longer one shows its first 199 characters followed by "..." (so one of exactly 199 shows whole, with "..." after it); for a reply the same sentence again ⚠ [A1](#a1) <sup>e</sup> | the whole message, however long, subject the discussion's name, its From line naming the person who wrote it; link: yes, in Rule 7a's "Reply to this comment…" sentence. The email of the wizard's comments, subject {OJS} "Comments for the Editor", {OMP} "Cover Note to Editor", {OPS} "Comments for the Moderator", is the exception: link: no ⚠ [A8](#a8); sent even with "Enable…" unticked ⚠ [A19](#a19) |
    | "Discussion activity." | nothing: no event raises it ⚠ [A1](#a1) | — | — | — |
    | "A reviewer has commented on "Title"." | a reviewer submits a review (*[Reviewer assignment & management](U27-reviewer-assignment-and-management.md)*) | only the editors assigned to the submission on its Participants panel, an Editor or a Section Editor; that panel's "Assign" offers no Journal Manager role, so a Journal Manager not assigned in an editor role gets nothing <sup>e</sup> | no task | the review-complete email, subject "Review complete: {reviewer} recommends {recommendation} for #{submission number} {authors} — "{title}"" ({submission number} and {authors} as in Rule 7a; {OMP} "Review complete: {reviewer} reviewed #{n} {authors} — "{title}"", the press's review form offering no recommendation; "recommends None" until *[Reviewer's review](U28-reviewers-review.md#omp2)*'s OMP2 was fixed, 2026-11-09); link: yes, in Rule 7a's "This is an automated message…" sentence |
    | "Weekly email of outstanding tasks" | the monthly reminder of outstanding tasks that *[Submissions dashboard (editorial)](U23-submissions-dashboard.md)* describes (the "Weekly" mislabel is noted in Fields); listed on a preprint server too, where the email is never sent ⚠ [OPS1](#ops1). A scheduled task raises it (above); no screen starts it | Journal Managers and Section Editors with submissions waiting on them (which submissions count is *[Submissions dashboard (editorial)](U23-submissions-dashboard.md)*'s to say) | no task | yes; link: yes, in Rule 7a's "This is an automated message…" sentence |
    | "Statistics report summary." | the monthly statistics email that *[Editorial statistics](U65-editorial-statistics.md#monthly-email)* describes, sent while the journal's "Editorial statistics" choice is "Send a monthly email to editors." (Settings that modify behavior). A scheduled task raises it (above); no screen starts it | every user holding a manager-level role in the journal (*Actors & permissions*), the Site Administrator included wherever enrolled in one, every Section Editor and {OJS} every Guest Editor; an Author and a Reader get neither task nor email, and neither do {OJS OMP} a Reviewer, a Copyeditor or a Funding Coordinator, {OMP} a Volume Editor and {OPS} an Editorial Board Member <sup>e</sup> | a task reading "This is a kind reminder for you to check your publication's health through the editorial report.", with no title line under it (Rule 2b); pressing it opens Statistics › "Editorial Activity" (Rule 2c) | the statistics email, subject "Editorial activity for {month}, {year}" ("Preprint Server activity for {month}, {year}" on a preprint server), with the spreadsheet "editorial-report.csv" attached; link: yes |
 
-   Two emails are governed by no box on this tab:
+   Emails that no box on this tab governs:
    - the reviewer's "Review assignment updated." notice; *[Reviewer assignment & management](U27-reviewer-assignment-and-management.md#a12)*
      records that gap;
    - {OPS} "New Version Posted Acknowledgement", which reaches the author
@@ -313,8 +329,13 @@ items" on an empty list). No text can be typed anywhere in the panel.
      ticked under "A new version of your submission, "Title", was
      published."; the "Preprint Posted" choice under Settings › Workflow ›
      "Emails" governs it
-     (*[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*).
+     (*[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*);
      <sup>e</sup>
+   - {OJS OMP} the letter "Editor Recommendation", which an editor limited
+     to recommendations sends to the deciding editors
+     (*[Editorial decision recording](U34-editorial-decision-recording.md#recommendation)*).
+     The discussion it opens puts a task in their Tasks panels, and that
+     task follows the "Discussion added." row.
 7. **Notification emails and their footer.** <sup>f</sup>
    - 7a. An email marked "link: yes" in Rule 6 ends with a footer: a dash
      ("—") on a line of its own, then one of the three sentences below. In
@@ -328,7 +349,8 @@ items" on an empty list). No text can be typed anywhere in the panel.
      - "This is an automated message from {journal name}. You can unsubscribe from this email at any time." on the review-complete email and on the reminder of outstanding tasks (a scheduled task sends the reminder; no screen does);
      - "Reply to this comment at #{submission number} {authors} or
        unsubscribe from emails sent by {journal name}." on the discussion
-       emails. {submission number} is the number the submission's
+       emails, except the email of the wizard's comments (Rule 6), which
+       has no footer. {submission number} is the number the submission's
        workflow page shows at its top; {authors} is the first author's
        family name, followed by "et al." when the submission has more
        than one author. The "#{submission number} {authors}" part links
@@ -641,8 +663,9 @@ footnote says how) and judge both mailboxes only once they have run.
 4. **Ticking "Do not send me an email…" keeps the task, stops the email**
 
    Given: two Journal Managers, A and B, a Section Editor and an Author,
-   throwaway accounts on the scratch journal; Manager A on Profile ›
-   "Notifications". <sup>s4</sup>
+   throwaway accounts on the scratch journal; a draft of the Author's, not
+   yet submitted, with the Section Editor already assigned to it; Manager A
+   on Profile › "Notifications". <sup>s4</sup>
 
    - **Manager A ticks the email box**: tick "Do not send me an email for
      these types of notifications." under "A new article has been
@@ -674,6 +697,26 @@ footnote says how) and judge both mailboxes only once they have run.
      submission: Manager A's mailbox holds the email whose subject is "A
      new submission needs an editor to be assigned: "{title}"" with the
      second submission's title; the event's emails come again (Rule 5c).
+   - **The Section Editor ticks the discussions' email box**: the Section
+     Editor opens Profile › "Notifications", ticks "Do not send me an
+     email for these types of notifications." under "Discussion added."
+     and presses "Save".
+   - **The Author submits the draft with comments**: the Author presses
+     "Complete submission" in the draft's row on My Submissions, types
+     "Please note the data set is under embargo." into the wizard's
+     comments box ({OJS} "Comments for the Editor" and {OMP} "Cover Note
+     to Editor" on the "For the Editors" step, {OPS} "Comments for the
+     Moderator" on the "For Readers" step;
+     *[Submission wizard](U21-submission-wizard.md)*) and submits the
+     draft.
+   - **The Section Editor's Tasks window**: holds a row reading "{the
+     Author's name} started a discussion: Comments for the Editor: Please
+     note the data set is under embargo.", with the comments box's own
+     title, as above, on a press and a preprint server (Rules 5b, 6).
+   - **The Section Editor's mailbox**: wait until the Author's mailbox
+     holds the Author's own copy of the comments, an email whose subject
+     is the comments box's title; the Section Editor's mailbox holds no
+     email with that subject (Rules 5a, 6).
    - **Control**: Manager B's mailbox holds the email whose subject is "A
      new submission needs an editor to be assigned: "{title}"" with the
      first submission's title: the box stopped Manager A's email alone.
@@ -681,9 +724,9 @@ footnote says how) and judge both mailboxes only once they have run.
 5. **Unsubscribing from an email's footer link**
 
    Given: a Journal Manager and an Author, throwaway accounts on the
-   scratch journal, a submission of the Author's there, and a signed-out
-   visitor's browser; the Manager on that submission's workflow page, on
-   its Submission stage. <sup>s5</sup>
+   scratch journal, a submission of the Author's there, not published, and
+   a signed-out visitor's browser; the Manager on that submission's
+   workflow page, on its Submission stage. <sup>s5</sup>
 
    - **The Manager opens a discussion**: in the panel headed "Desk Review
      Tasks & Discussions" (on a preprint server "Production Tasks &
@@ -721,6 +764,19 @@ footnote says how) and judge both mailboxes only once they have run.
      ticked, and "Enable these types of notifications." is still ticked
      (Rule 8c); the tab has no row that the Unsubscribe page did not list
      a box for.
+   - **The Author opens the discussion's task** {OJS OMP}: on My
+     Submissions press the bell, then the row reading "{the Manager's
+     name} started a discussion: Footer check: Please read the footer.":
+     the submission's workflow opens in a panel over My Submissions, on
+     the Submission stage, with the discussion "Footer check" on screen
+     (Rule 2c). Not run on a preprint server, where the page that opens
+     for the Author does not list the discussion ⚠ [A18](#a18).
+   - **The Manager opens the discussion's task**: on the Dashboard press
+     the bell, then the Manager's own row with the same sentence: the
+     submission's workflow opens in a panel over the submissions
+     dashboard, on the Submission stage ({OPS} on "Workflow:
+     Production"), with the discussion "Footer check" on screen
+     (Rule 2c).
    - **The Manager opens a second discussion**: as before ("Add", "Second
      check" into "Name", the Author's box ticked, "Still reading?" under
      "Discussion", "Save"): the Manager's own mailbox holds the email
@@ -864,6 +920,9 @@ footnote says how) and judge both mailboxes only once they have run.
       "A new version of your submission, "{title}", was published." with
       the submission's title inside it, and no title line under it
       (Rules 2b, 6).
+    - **Opening the task**: press the row's sentence: the public page of
+      the version just published opens, on the journal's reader-facing
+      site, not the submission's workflow (Rule 2c).
     - **Control**: the Journal Manager's Tasks window holds no row opening
       "A new version of your submission" for this title, while it does
       hold the "needs an editor" row the same submission raised, with the
@@ -929,10 +988,12 @@ Left out of the scenarios above, by reason:
   - the email choice on an event whose email is optional for the sender (Rule 5b): the same box as scenario 4's
   - an Editor, a Production Editor, a Funding Coordinator, a Translator or a Reviewer seeing the unread count beside the name (Actors row 3, Rule 4a): the same count scenario 1's Journal Manager reads
   - an assigned Editor getting the review-complete email (Rule 6): the same email as scenario 11's Section Editor
+  - a Section Editor, {OPS} a Moderator, opening a discussion's task (Rule 2c): the same page as scenario 5's Manager
+  - the task of a discussion on a later stage, opened while the submission is on that stage (Rule 2c): the page of the current stage, as in scenario 5
 - **Register carries it**:
   - A3 (a Section Editor's or a Guest Editor's bare name on the reader-side header; Rule 4)
   - A11 (the ticked editor told nothing, the manager-level roles told instead; Rule 6)
-  - A8 (the "Publication Published" and "needs an editor" emails without a footer; Rule 6)
+  - A8 (the "Publication Published" and "needs an editor" emails and the email of the wizard's comments without a footer; Rule 6)
   - OPS1 (two rows a preprint server never raises; Rule 6; scenario 11 names it)
   - A7 (deleting the task killing the link; Rule 7b)
   - A5 (a mail program's own "Unsubscribe" button; Rule 7c)
@@ -943,6 +1004,8 @@ Left out of the scenarios above, by reason:
   - A15 (no unread count beside the name on a journal with French under "Forms"; Rule 4c, *Settings*)
   - A16 (the discussion email's "#{submission number} {authors}" link refusing the submission's Author; Rule 7a)
   - A17 (the tab's opening paragraph promising that checked events appear in the system, on rows that raise no task; *Fields & validation*, Rule 6)
+  - A18 (a discussion's task opening a page that does not list the discussion; Rule 2c; scenario 5 marks it)
+  - A19 (the email of the wizard's comments arriving with "Enable…" unticked on "Discussion added."; Rules 5a, 6)
 - **No seed**:
   - the journal initials on the rows of an account with roles in several journals (Rules 2b, 2d)
   - each journal keeping its own set of choices (Rule 5d)
@@ -964,7 +1027,7 @@ Left out of the scenarios above, by reason:
   - decision tasks landing in the panel with no box to switch them off (*Cross-feature interactions*; *Review stage & rounds*)
   - "Enable…" unticked under "A new announcement has been created." ("New announcement." on a press) stopping the announcement email (Rules 5a, 6; *[Announcements](U12-announcements.md)*, scenario 4)
   - an Author's "Do not send me an email…" under "A new version of your submission, "Title", was published." stopping the "Publication Published" email while the task still arrives (Rule 5b; *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*, scenario 5)
-  - {OPS} "New Version Posted Acknowledgement" still reaching an author who ticked that box (Rule 6, "Two emails are governed by no box"; *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*, scenario 5, whose Author ticks that box before the post)
+  - {OPS} "New Version Posted Acknowledgement" still reaching an author who ticked that box (Rule 6, "Emails that no box on this tab governs"; *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*, scenario 5, whose Author ticks that box before the post)
 
 ## Findings register
 
@@ -984,11 +1047,13 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A15](#a15) | On a journal, press or server with a "Forms" language other than the page's language, the signed-in name on the public pages loses its task count | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
 | [A16](#a16) | A discussion email's "#{submission number} {authors}" link tells the submission's own Author "The current role does not have access to this operation." | 🐞 | user-visible | — |
 | [A17](#a17) | The Notifications tab says checked events appear in the system, but the announcement, issue and review rows only ever send an email | 🐞 | minor | — |
+| [A18](#a18) | A task about a discussion opens the submission on a page that does not list the discussion, when the discussion is of an earlier stage, the submission is published or posted, or the person is a preprint's Author | 🐞 | user-visible | — |
+| [A19](#a19) | An editor who turned off "Discussion added." still gets the email of the comments an Author typed in the submission wizard | 🐞 | user-visible | — |
 | [A4](#a4) | The site-level profile's Notifications tab offers choices that no event honours | ❓ | latent | — |
 | [A5](#a5) | A mail program's own "Unsubscribe" button, offered because of the emails' headers, is probably refused | ❓ | latent | — |
 | [A6](#a6) | Without an API secret in the configuration file, which a fresh install leaves empty, every footer "Unsubscribe" link opens "404 Not Found" | ❓ | user-visible | — |
 | [A7](#a7) | Deleting a task from the Tasks panel kills the Unsubscribe link in the email that announced it | ❓ | latent | — |
-| [A8](#a8) | The "needs an editor" and "Publication Published" emails have no Unsubscribe footer and no hidden headers, unlike the announcement, issue and discussion emails | ❓ | minor | — |
+| [A8](#a8) | The "needs an editor" and "Publication Published" emails and the email of the wizard's comments have no Unsubscribe footer and no hidden headers, unlike the announcement, issue and other discussion emails | ❓ | minor | — |
 | [A9](#a9) | The Unsubscribe page lists "Statistics report summary." on a journal whose statistics email is off | ❓ | minor | — |
 | [A11](#a11) | A Section Editor ticked under "Editorial Assignments" gets neither task nor email for a new submission; the manager-level roles get the "needs an editor" pair instead, and what the editor gets on the install's first journal was never seen | ❓ | user-visible | — |
 | [A12](#a12) | Two tasks raised within the same second are listed in either order in the Tasks window | ❓ | minor | — |
@@ -1116,11 +1181,11 @@ signed in and signed out; the statistics email, its task deleted,
 2026-10-20). <sup>[f-a7](#fn-a7)</sup>
 
 <a id="a8"></a>
-**A8 — Two emails without the footer** · ❓ · minor.
-Two notification emails carry no Unsubscribe footer and none of the hidden
+**A8 — Three emails without the footer** · ❓ · minor.
+Three notification emails carry no Unsubscribe footer and none of the hidden
 headers that let a mail program offer its own "Unsubscribe" button, while
-the announcement, issue and discussion emails carry both; the recipient
-cannot unsubscribe from either email itself. The first is the "needs an
+the announcement, issue and other discussion emails carry both; the
+recipient cannot unsubscribe from any of the three emails itself. The first is the "needs an
 editor" email to the manager-level roles, ending "This is an automated email from
 {journal name}."; a Manager can still stop it from the Profile page's
 "Notifications" tab by ticking "Do not send me an email…" under its row,
@@ -1130,11 +1195,16 @@ Published", from the journal's own name and address), ending with the
 address of the published item. The author's tab has a box for it too,
 "Do not send me an email…" under "A new version of your submission,
 "Title", was published.", and ticked it stops this email while the task
-still arrives; that was seen.
-Question: intended, or an omission? Lean: an omission; both are recurring
-notification emails like the others.
-Basis: probe (both emails' footers and headers; the Manager's box; the
-author's box, 2026-10-20). <sup>[f-a8](#fn-a8)</sup>
+still arrives; that was seen. The third is the email of the comments an
+Author typed in the submission wizard (Rule 6), which holds the comments
+and nothing after them; "Do not send me an email…" under "Discussion
+added." stops it, while the email of a discussion opened in a "Tasks &
+Discussions" panel ends with the footer.
+Question: intended, or an omission? Lean: an omission; all three are
+recurring notification emails like the others.
+Basis: probe (the first two emails' footers and headers; the Manager's
+box; the author's box, 2026-10-20; the wizard's comments, 2026-12-23,
+their headers read from the code). <sup>[f-a8](#fn-a8)</sup>
 
 <a id="a9"></a>
 **A9 — The Unsubscribe page lists an email the journal never sends** · ❓ · minor.
@@ -1164,6 +1234,7 @@ press or server. It is sent only for a submission that nobody is assigned
 to: one in a section or series with no editors under "Editorial
 Assignments", or a book submitted with no series.
 Basis: probe, 2026-10-04. <sup>[f-a10](#fn-a10)</sup>
+Report: refresh owed — the report's "What goes with it" says the email of the wizard's comments, sent by `PKP\editorialTask\Repository::addQuery()` from `addCommentsForEditorsQuery()`, was never walked; walked on 2026-12-23 on `main` (OJS, OMP, OPS), it arrives with "Enable…" unticked on "Discussion added." and is now A19; an observation, no class or method changed (2026-12-23)
 
 <a id="a11"></a>
 **A11 — The ticked editor is told nothing; the Managers are told instead** · ❓ · user-visible.
@@ -1257,7 +1328,8 @@ Basis: probe, 2026-10-21. <sup>[f-a15](#fn-a15)</sup>
 
 <a id="a16"></a>
 **A16 — A discussion email's "#{submission number} {authors}" link tells the submission's own Author "The current role does not have access to this operation."** · 🐞 · user-visible.
-Every discussion email ends "Reply to this comment at #{submission
+Every discussion email, except that of the wizard's comments
+([A8](#a8)), ends "Reply to this comment at #{submission
 number} {authors} or unsubscribe from emails sent by {journal name}."
 (Rule 7a), its "#{submission number} {authors}" a link to the
 submission's editorial workflow. A Journal Manager who presses it lands
@@ -1287,6 +1359,47 @@ receives nothing. "Statistics report summary." is not one of these rows:
 it adds a task as well as its email. An open upstream issue,
 pkp/pkp-lib#8431, proposes redesigning these rows' choices.
 Basis: probe, 2026-12-15. <sup>[f-a17](#fn-a17)</sup>
+
+<a id="a18"></a>
+**A18 — A task about a discussion opens the submission on a page that does not list the discussion** · 🐞 · user-visible.
+A person who presses a discussion's task in the Tasks window ("{who
+opened it} started a discussion: …") expects to land where the discussion
+is. The link opens the submission on the page it has reached, whichever
+stage the discussion belongs to, so the discussion is missing from the
+page in three cases:
+- {OJS OMP} the discussion is of an earlier stage: with the submission in
+  Copyediting, the task of a discussion on the Submission stage opens
+  "Workflow: Copyediting", whose panel lists that stage's discussions only;
+- the submission is published: the task opens "Publication: Title &
+  Abstract", {OPS} for a posted preprint "Preprint: Title & Abstract",
+  which has no discussions panel;
+- {OPS} the person is the preprint's Author: the task opens "Preprint:
+  Title & Abstract" before the posting too, where a Moderator and a
+  Preprint Server Manager get "Workflow: Production" with the discussion
+  on it.
+
+The first two cases are the same for the Author, a Section Editor and a
+Journal Manager. The task is marked read, and neither the task nor the
+page says where the discussion is: the person has to look for it in the
+workflow's side menu, stage by stage under "Workflow", or {OPS} as the
+Author under "Production Tasks & Discussions".
+Basis: probe, 2026-12-23. <sup>[f-a18](#fn-a18)</sup>
+
+<a id="a19"></a>
+**A19 — An editor who turned off "Discussion added." still gets the email of the comments an Author typed in the submission wizard** · 🐞 · user-visible.
+A Section Editor unticks "Enable these types of notifications." under
+"Discussion added." on the profile's "Notifications" tab and saves. A
+discussion opened in a "Tasks & Discussions" panel then reaches them
+neither as a task nor by email, as the tab promises. When an Author sends
+in a submission the editor is already assigned to, with text in the
+wizard's comments box, the editor gets no task, but the comments still
+arrive by email: "Comments for the Editor", {OMP} "Cover Note to Editor",
+{OPS} "Comments for the Moderator". The box that stops this email, "Do not
+send me an email for these types of notifications.", is greyed out while
+"Enable…" is unticked, so an editor who wants neither the task nor the
+email cannot have that. The "needs an editor" email has the same fault
+([A10](#a10)).
+Basis: probe, 2026-12-23. <sup>[f-a19](#fn-a19)</sup>
 
 ### OPS
 
@@ -1404,9 +1517,7 @@ reload; a second Manager's two rows survived. Every action re-renders the
 grid with the boxes cleared. The link target is the grid's own
 `mark-read?redirect=1&selectedElements[]=<id>` (Rule 2c); pressing the
 title or the sentence was tried; the blank space beside the text is
-part of the link (note s1, 2026-10-20). The discussion row's link (OMP) lands the same way, on the
-dashboard with the panel open; the redirect is the same address for every
-submission task. `pkp.currentUser.unreadTasksCount` is set at page load and
+part of the link (note s1, 2026-10-20). `pkp.currentUser.unreadTasksCount` is set at page load and
 updated only by the grid's own actions, so a task raised while a page is
 open gives no badge until the next load (Rule 2a; six samples on each app
 on 2026-09-04, none with a badge before a reload). `markRead`, `markNew`
@@ -1426,6 +1537,13 @@ editor, OPS Moderator) on the submission's Participants panel ("OK",
 bells read "Tasks"; the assigned editor's window got no row either.
 `AssignEditors`' task is deleted for every manager once an editor is
 assigned.
+Live-probed 2026-12-23 on OJS (`feb8569a37`), OMP (`c21790095`) and OPS
+(`4fca3df436`), lib/pkp `9329705245`, two runs each (Rule 2c, where each
+task leads): the Author's "A new version of your submission…" task opened
+`article/view/{id}/version/{n}`, OMP `catalog/book/{id}/version/{n}`, OPS
+`preprint/view/{id}/version/{n}`; the discussion tasks as in note f-a18;
+the "needs an editor" task as before, OPS's again on "A workflow stage was
+not specified.".
 
 <a id="fn-c"></a>
 **c** — `PKPNavigationMenuService::getDisplayStatus()` (`NMI_TYPE_USER_DASHBOARD`,
@@ -1972,7 +2090,7 @@ never "No Items". The toast bullet is note g's probe: two saves in a row stacked
 <a id="fn-s4"></a>
 **s4** — Same accounts and box names as s3. Driven 2026-09-04 on all three
 apps: Manager A's mailbox count stayed at its earlier total while Manager
-B's email for the new title arrived. The Section Editor is a `sectionEditor` in the context's `users[]` (on OPS the same key seeds a Moderator, scenarios.md). The assignment goes through the Participants panel's "Assign" on screen (*Stage participants*' window), never through the submission's `participants[]`: a seeded editor leaves the "needs an editor" rows in place, where the screen's "Assign" deletes them (scenarios.md). Every Manager of the context already holds rows from earlier submissions, so the windows are read by the submission's title, never by count. The Rule 5c bullets read no mailbox while "Enable…" is unticked, since the "needs an editor" email arrives regardless (A10); the second submission goes through the wizard, as a seeded one sends no email (note s1).
+B's email for the new title arrived. The Section Editor is a `sectionEditor` in the context's `users[]` (on OPS the same key seeds a Moderator, scenarios.md). The assignment goes through the Participants panel's "Assign" on screen (*Stage participants*' window), never through the submission's `participants[]`: a seeded editor leaves the "needs an editor" rows in place, where the screen's "Assign" deletes them (scenarios.md). Every Manager of the context already holds rows from earlier submissions, so the windows are read by the submission's title, never by count. The Rule 5c bullets read no mailbox while "Enable…" is unticked, since the "needs an editor" email arrives regardless (A10); the second submission goes through the wizard, as a seeded one sends no email (note s1). The draft is `POST scenarios/submission` with `submitted: false`, the Author as `submitter` and the Section Editor in `participants[]` as `sectionEditor`; it is opened at `submission?id={id}` and walked to "Submit" like the others, the comments typed into `commentsForTheEditors-commentsForTheEditors-control`. The Section Editor's box is `emailNotificationNewQuery`. Everyone assigned to the draft is a participant of the comments' discussion, the Author included, so the Author's copy is the control for the missing email. Live-probed on the three apps on 2026-12-23 (note f-a19).
 
 <a id="fn-s5"></a>
 **s5** — The discussion is added through the workflow's tasks & discussions
@@ -1989,7 +2107,7 @@ the 2026-09-02 pkp tips the save fails with `Class
 "APP\notification\Notification" not found` until the campaign's overlay
 class is mounted (`docs/tracking/app-changes.md` row 12, until
 `pkp/pkp-lib#13072`). Driven 2026-09-04 on all three apps up to and including the
-second discussion, with the Manager's own copy as the control. The email's From name is the Manager's (`From.Name` asserted by the three suites; the address was not recorded). The three broken links are Rule 8a's, built from the emailed address (`validate` cut, `id` cut, `id=999999999`), each answering the bare "404 Not Found" page signed in or out (note f). The text read is Mailpit's "Text" tab, its rendering of the HTML-only email (note s0). "No email confirms it": `count()` on the Author's address stays at 1 after the press. The "user profile" link on the form page is `{context}/user/profile`; signed out it led to Login and then to "Identity" (note f). The toast over the "Notify" side panel is Rule 9a's warning, the panel and its wording *Stage participants*' (its scenario 6); only the hover, the toast's going and the open panel are this scenario's, read as scenario 3's toast is (note g).
+second discussion, with the Manager's own copy as the control. The email's From name is the Manager's (`From.Name` asserted by the three suites; the address was not recorded). The three broken links are Rule 8a's, built from the emailed address (`validate` cut, `id` cut, `id=999999999`), each answering the bare "404 Not Found" page signed in or out (note f). The text read is Mailpit's "Text" tab, its rendering of the HTML-only email (note s0). "No email confirms it": `count()` on the Author's address stays at 1 after the press. The "user profile" link on the form page is `{context}/user/profile`; signed out it led to Login and then to "Identity" (note f). The toast over the "Notify" side panel is Rule 9a's warning, the panel and its wording *Stage participants*' (its scenario 6); only the hover, the toast's going and the open panel are this scenario's, read as scenario 3's toast is (note g). The discussion's task: every participant, the opener included, holds the row, so the Manager and the Author each press their own; the landings are note f-a18's (`dashboard/mySubmissions` or `dashboard/editorial` with `workflowSubmissionId={id}`, `workflowMenuKey=workflow_1`, OPS `workflow_5`), seen on 2026-12-23. The windows are read by the discussion's name, never by count.
 
 <a id="fn-s6"></a>
 **s6** — Accounts of its own, so the Author's tab is at its defaults (scenario 5's Author has every email box ticked and gets no discussion email). The second author is a `contributors[]` entry on `POST scenarios/submission` (scenarios.md), added after the submitter, so the Author stays the first author; the discussion is added as in note s5. The "#{submission number} {authors}" link is read, not pressed (A16). The sign-in in another tab is a second Playwright page in the same browser context, the form left open in the first. The addressee is `Notification::userId` of the link's notification;
@@ -2043,7 +2161,10 @@ line, with the Manager's "needs an editor" row and its title line as the
 positive control. The seed also raises the "needs an editor" task for every
 Manager of the context (seed-facts), which is the control's positive half:
 the Manager's window lists that row for the title and none opening "A new
-version of your submission".
+version of your submission". The press lands on `article/view/{id}/version/{n}`,
+OMP `catalog/book/{id}/version/{n}`, OPS `preprint/view/{id}/version/{n}`
+(note a, 2026-12-23); on OJS the same address opens with the article in no
+issue, its title shown and no notice on the page (test run of 2026-12-23).
 
 <a id="fn-s11"></a>
 **s11** — OJS and OMP only (OPS has no reviewer role and rejects
@@ -2189,7 +2310,9 @@ your submission, "Title", was published." got the task and no
 "Publication Published" email after a publish through the workflow (OJS
 Publication › "Publish", no issue), while the control author got both;
 on OPS the box-ticked author still got "New Version Posted
-Acknowledgement" (Rule 6).
+Acknowledgement" (Rule 6). The email of the wizard's comments: note f-a19;
+`editorialTask/Repository::addQuery()` sends a bare `Mailable` without the
+`Unsubscribe` trait, which is what adds the headers.
 
 <a id="fn-a9"></a>
 **f-a9** — `PKPNotificationsUnsubscribeForm::fetch()` assigns the whole
@@ -2354,6 +2477,47 @@ email. No crash in any run. pkp/pkp-lib#8431 ("Revise unsubscribe
 options in user profile notifications form") is open, labelled an
 enhancement.
 
+<a id="fn-a18"></a>
+**f-a18** — `QueryNotificationManager::getNotificationUrl()` answers
+`Repo::submission()->getWorkflowUrlByUserRoles()` with no stage or page, so
+the address is `{context}/dashboard/editorial?workflowSubmissionId={id}`
+(the Author's `dashboard/mySubmissions?…`), and the workflow picks its
+first page itself: `getInitialSelectionItemKey()` in
+`useWorkflowNavigationConfigOJS.js`, `…OMP.js` and `…OPS.js`, by the
+submission's stage and status; on OPS My Submissions always gets the
+publication's "Title & Abstract". Live-probed 2026-12-23 on OJS, OMP and
+OPS, two runs each, on a scratch context with seeded discussions (the kept
+script `shared/playwright/checks/U21/I1-1223/i1.js`, `PART=row`), each
+task pressed in the Tasks window. As the Author, a Section Editor (OMP
+Series Editor) and a manager on OJS and OMP: discussions of the current
+stage opened "Workflow: Submission", "Workflow: Review (Round 1)" (OMP
+"Workflow: External Review (Round 1)") and "Workflow: Copyediting" with
+the discussion listed; a Submission-stage discussion of the submission in
+Copyediting opened "Workflow: Copyediting" without it; one of a published
+submission opened "Publication: Title & Abstract". On OPS the Moderator
+and the manager landed on "Workflow: Production" with the discussion of
+the unposted preprint listed, the Author on "Preprint: Title & Abstract",
+the discussion found by the side menu's "Production Tasks & Discussions";
+of the posted preprint all three landed on "Preprint: Title & Abstract".
+
+<a id="fn-a19"></a>
+**f-a19** — `editorialTask/Repository::addQuery()`, which
+`addCommentsForEditorsQuery()` calls on submit, ignores that
+`createNotification()` made nothing for a type in `blocked_notification`,
+and checks `BLOCKED_EMAIL_NOTIFICATION_KEY` alone before it mails.
+Live-probed 2026-12-23 on OJS, OMP and OPS, two runs each (the kept script
+`shared/playwright/checks/U21/I1-1223/i1.js`, `PART=box`), with three
+Section Editors (OMP Series Editors, OPS Moderators) on the Author's
+draft: at the defaults, the task and the email; "Enable…" unticked, no
+task and the email; "Do not send me an email…" ticked, the task and no
+email. Subject "Comments for the Editor", OMP "Cover Note to Editor", OPS
+"Comments for the Moderator", From the Author, the body the comments
+alone, no unsubscribe wording. Control, a discussion a manager opened in
+the panel: the task and the email with its footer; neither; the task
+alone. The "Editor Recommendation" letter, OJS and OMP, same runs: all
+three deciding editors got it, without unsubscribe wording, and all but
+the one with "Enable…" unticked got the task (Rule 6's closing list).
+
 <a id="fn-ops1"></a>
 **f-ops1** — OPS's `NotificationSettingsForm` and `NotificationManager` do not
 override the categories or the map (chain check); OPS has no reviewer group
@@ -2385,7 +2549,8 @@ OPS with the needs-editor task,
 pressing the sentence and the title alike; `dateRead` was set (no badge
 afterwards, the row read). OJS and OMP land on
 `dashboard/editorial?workflowSubmissionId=<id>…` with the workflow panel
-open. Not seen on the discussion or "published" tasks; same redirect.
+open. The discussion and "published" tasks do not lead there (notes a,
+f-a18).
 Issue report: [pkp-e2e#847](https://github.com/pkp/e2e/issues/847) ([docs/issues/U05-OPS3-ops-task-link-workflow-stage-not-specified.md](../issues/U05-OPS3-ops-task-link-workflow-stage-not-specified.md)).
 Live-probed 2026-10-20 on OPS, two runs: the needs-editor email's
 subject reads "A new submission needs an editor to be assigned:

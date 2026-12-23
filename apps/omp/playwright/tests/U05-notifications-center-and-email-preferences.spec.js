@@ -12,18 +12,10 @@
  * suite has no serial half.
  * Spec: docs/specs/U05-notifications-center-and-email-preferences.md
  *
- * Deliberately NOT covered (register IDs; a 🐞 is never asserted as the
- * contract, a ❓ is parked, not a gap): A1 🐞, A2 🐞, A3 🐞, A10 🐞, A15 🐞,
- * A16 🐞, A4 ❓, A5 ❓, A6 ❓, A7 ❓, A8 ❓, A9 ❓, A11 ❓, A12 ❓, A13 ❓;
- * OPS1, OPS2 and OPS3 do not arise on a press. Where a test passes through
- * one, it leaves the finding's claim unasserted either way: A10 (S3 and S4
- * read no mailbox of a Manager whose "Enable…" is unticked), A2 (S5 and S6
- * unsubscribe accounts whose tab is at its defaults), A8 (the "needs an
- * editor" email by subject only), A16 (S6 reads the footer's
- * "#{number} {authors}" link, never presses it), A12 (S2 seeds a second
- * apart), A13 (S7 reads the wide "Dashboard" number from the source, never
- * as hidden), A4 (the site-level tab is read, never saved); S11 reads the
- * press's subject without a recommendation (U28 OMP2, pkp/pkp-lib#13646).
+ * Not covered, by register ID: A1 🐞, A2 🐞, A3 🐞, A10 🐞, A15 🐞, A16 🐞,
+ * A17 🐞, A18 🐞, A19 🐞, A4 ❓, A5 ❓, A6 ❓, A7 ❓, A8 ❓, A9 ❓, A11 ❓,
+ * A12 ❓, A13 ❓ (OPS1–OPS3 are a preprint server's). S11 reads the press's
+ * subject without a recommendation (U28 OMP2, pkp/pkp-lib#13646).
  *
  * Isolation: every test seeds its own scratch press with throwaway accounts
  * through the scenario endpoint (unique tags naming the app, at most 13
@@ -48,11 +40,12 @@
  * reads, because `admin` is a Press Manager of every scratch press. The
  * narrow-window reads (S1, S7) set the test's own viewport below 992 px
  * before the page loads and widen it back. S4 assigns the Series Editor
- * with the Participants panel's "Assign", never through the seed's
- * `participants[]`, which leaves the "needs an editor" rows in place
- * (note s4). No hard-coded waits: "stays while the pointer rests on it"
- * (S3, S5) is bounded by the toast's own disappearance after the app's
- * own lifetime.
+ * to the submitted monograph with the Participants panel's "Assign", never
+ * through the seed's `participants[]`, which leaves the "needs an editor"
+ * rows in place (note s4); only its draft, which raises none, is seeded
+ * with the editor on it. No hard-coded waits: "stays while the pointer
+ * rests on it" (S3, S5) is bounded by the toast's own disappearance after
+ * the app's own lifetime.
  */
 const {test, expect} = require('../support/fixtures.js');
 const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
@@ -75,6 +68,8 @@ const {
     narrowWindow,
     widenWindow,
 } = require('../../../../shared/playwright/pages/NotificationsPages.js');
+const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmissionsPage.js');
+const {TasksDiscussionsPanel} = require('../../../../shared/playwright/pages/TasksDiscussionsPages.js');
 const {ParticipantsPanel, NOTICES} = require('../../../../shared/playwright/pages/StageParticipantsPages.js');
 const {disableMotion} = require('../../../../shared/playwright/support/motion.js');
 const {
@@ -82,6 +77,7 @@ const {
     expectWizardOpen,
     completeAndSubmitDraft,
 } = require('../pages/SubmissionWizardPages.js');
+const {MonographLandingPage, bookUrl, endsWith} = require('../pages/MonographLandingPages.js');
 const {RegisterPage, RegistrationCompletePage} = require('../pages/RegistrationPages.js');
 const {getPassword} = require('../../../../shared/playwright/data/users.js');
 const {unordered} = require('../../../../shared/playwright/support/order.js');
@@ -92,6 +88,8 @@ const NEEDS_EDITOR_SUBJECT = 'A new submission needs an editor to be assigned';
 const NEEDS_EDITOR_SETTING = 'notificationEditorAssignmentRequired';
 const DISCUSSION_SETTING = 'notificationNewQuery';
 const DISCUSSIONS_PANEL = 'Desk Review Tasks & Discussions';
+/** The wizard's comments box on a press, the name of the discussion it opens. */
+const EDITOR_NOTE = 'Cover Note to Editor';
 const NEW_VERSION_OPENING = 'A new version of your submission';
 const REVIEW_COMPLETE_SUBJECT = 'Review complete';
 /** The Series Editor's role on the press's "Assign Participant" window (U35). */
@@ -319,6 +317,26 @@ async function addDiscussion(managerPage, {name, participantUsername, ownUsernam
     const response = await saved;
     expect(response.ok(), `discussion save answered ${response.status()}`).toBe(true);
     await expect(modal).toHaveCount(0, {timeout: 30_000});
+}
+
+/**
+ * A discussion's task opens the submission's workflow in a panel over
+ * `dashboard/{list}`, on the Submission stage, with the discussion listed
+ * in that stage's panel (Rule 2c). The window is open and `row` in it.
+ */
+async function expectTaskOpensDiscussion(page, pressPath, {row, list, submissionId, name}) {
+    await new TasksPanel(page).openTask(row);
+    await page.waitForURL(new RegExp(`/${pressPath}/dashboard/${list}\\?.*workflowSubmissionId=${submissionId}\\b`), {
+        waitUntil: 'commit',
+        timeout: 30_000,
+    });
+    const workflow = new WorkflowPage(page, pressPath);
+    await workflow.expectOpen(submissionId);
+    await workflow.expectStageHeading('Submission');
+    const discussions = new TasksDiscussionsPanel(page, pressPath, {title: DISCUSSIONS_PANEL});
+    await discussions.expectSettled();
+    await expect(discussions.row(name)).toHaveCount(1);
+    await expect(discussions.row(name)).toBeVisible();
 }
 
 /** The discussion email to one recipient, with its footer's "unsubscribe" link. */
@@ -691,12 +709,24 @@ test.describe('notifications center & email preferences', () => {
         const seriesEditor = {givenName: 'Sara', familyName: 'Series'};
         const title = `Title ${tag}`;
         const secondTitle = `Again ${tag}`;
+        const draftTitle = `Draft ${tag}`;
+        const comments = 'Please note the data set is under embargo.';
         const press = await seedPress(ompApi, tag, [
             {username: managerA, roles: ['manager']},
             {username: managerB, roles: ['manager']},
             {username: sectionEditor, ...seriesEditor, roles: ['sectionEditor']},
-            {username: author, roles: ['author']},
+            {username: author, givenName: 'Alba', familyName: 'Authorson', roles: ['author']},
         ]);
+        // The Author's draft, not yet submitted, with the Series Editor
+        // already assigned to it (note s4).
+        const {submissionId: draftId} = await ompApi.createSubmission({
+            tag,
+            context: press.path,
+            submitter: author,
+            title: draftTitle,
+            submitted: false,
+            participants: [{username: sectionEditor, role: 'sectionEditor'}],
+        });
 
         // Manager A ticks the email box under the needs-editor row and saves.
         const pageA = await (await asUser(managerA)).newPage();
@@ -801,6 +831,45 @@ test.describe('notifications center & email preferences', () => {
         await submitViaWizard(ompApi, authorPage, press.path, {tag, submitter: author, title: secondTitle});
         const again = await pkpMail.find({to: emailOf(managerA), subject: NEEDS_EDITOR_SUBJECT, contains: secondTitle});
         expect(again.Subject).toBe(`${NEEDS_EDITOR_SUBJECT}: "${secondTitle}"`);
+
+        // The Series Editor ticks the email box under "Discussion added."
+        // and saves; "Enable…" stays ticked.
+        const editorProfile = await openNotificationsTab(editorPage, press.path);
+        const editorPair = editorProfile.notificationPair(DISCUSSION_SETTING);
+        await expect(editorPair.allow).toBeChecked();
+        await expect(editorPair.email).not.toBeChecked();
+        await editorPair.email.check();
+        await editorProfile.save();
+        await expect(successToasts(editorPage).filter({hasText: SAVED_MESSAGE})).toBeVisible();
+
+        // The Author submits the draft with comments: "Complete submission"
+        // in its row on My Submissions, the comments typed into "Cover Note
+        // to Editor" on the "For the Editors" step, "Submit".
+        const mySubmissions = new MySubmissionsPage(authorPage, press.path);
+        await mySubmissions.goto();
+        await mySubmissions.completeSubmissionButton(mySubmissions.row(draftTitle)).click();
+        await expectWizardOpen(authorPage);
+        await expect(authorPage).toHaveURL(new RegExp(`/submission\\?id=${draftId}\\b`));
+        await completeAndSubmitDraft(authorPage, `ms-${tag}.txt`, {editorNote: comments});
+
+        // The Series Editor's Tasks window holds the comments' row, named
+        // after the box (Rules 5b, 6).
+        await gotoEditorial(editorPage, press.path);
+        await editorTasks.open();
+        const commentsRow = editorTasks.row(comments);
+        await expect(commentsRow).toHaveCount(1);
+        await expect(editorTasks.sentence(commentsRow)).toHaveText(
+            DISCUSSION_TASK({creatorName: 'Alba Authorson', name: EDITOR_NOTE, message: comments})
+        );
+        await editorTasks.close();
+
+        // The Series Editor's mailbox: once the Author's own copy of the
+        // comments has arrived, it holds no email with that subject (Rules
+        // 5a, 6).
+        const authorCopy = {to: emailOf(author), subject: EDITOR_NOTE};
+        const copy = await pkpMail.find({...authorCopy, contains: 'under embargo'});
+        expect(copy.Subject).toBe(EDITOR_NOTE);
+        await pkpMail.expectNone({to: emailOf(sectionEditor), subject: EDITOR_NOTE, afterControl: authorCopy});
 
         // Control: Manager B's mailbox holds the email with the first
         // submission's title: the box stopped Manager A's email alone.
@@ -927,6 +996,24 @@ test.describe('notifications center & email preferences', () => {
             expect(tabRows.length).toBeGreaterThan(0);
             expect(tabRows.filter((row) => !OMP_UNSUBSCRIBE_BOXES.includes(row))).toEqual([]);
             expect([...tabRows].sort()).toEqual([...OMP_UNSUBSCRIBE_BOXES].sort());
+
+            // The Author, then the Manager, opens the discussion's task from
+            // their own Tasks window: the workflow opens over My Submissions
+            // (the Manager's over the submissions dashboard) on the
+            // Submission stage, the discussion on screen (Rule 2c; note s5).
+            const firstSentence = DISCUSSION_TASK({creatorName: managerName, name: firstName, message: firstMessage});
+            for (const {page, list, goto} of [
+                {page: visitorPage, list: 'mySubmissions', goto: gotoMySubmissions},
+                {page: managerPage, list: 'editorial', goto: gotoEditorial},
+            ]) {
+                const tasks = new TasksPanel(page);
+                await goto(page, press.path);
+                await tasks.open();
+                const taskRow = tasks.row(firstName);
+                await expect(taskRow).toHaveCount(1);
+                await expect(tasks.sentence(taskRow)).toHaveText(firstSentence);
+                await expectTaskOpensDiscussion(page, press.path, {row: taskRow, list, submissionId, name: firstName});
+            }
 
             // A second discussion: the Manager's copy arrives, the Author's
             // mailbox holds none with that name (the first one is still
@@ -1291,7 +1378,14 @@ test.describe('notifications center & email preferences', () => {
         ]);
         // A submission of the Author's whose version has just been published
         // (the seed publishes it the way the workflow does; note s10).
-        await ompApi.createSubmission({tag, context: press.path, submitter: author, title, submitted: true, published: true});
+        const {submissionId, publicationId} = await ompApi.createSubmission({
+            tag,
+            context: press.path,
+            submitter: author,
+            title,
+            submitted: true,
+            published: true,
+        });
 
         // The bell: the Author opens an editorial page after the publish: a
         // red "1" (Rule 2a).
@@ -1312,6 +1406,18 @@ test.describe('notifications center & email preferences', () => {
         );
         await expect(authorTasks.title(row)).toHaveCount(0);
         await expect(row).toContainText(title);
+
+        // Opening the task: the public page of the version just published
+        // opens on the press's reader-facing site, not the submission's
+        // workflow (Rule 2c; note s10).
+        await authorTasks.openTask(row);
+        const book = new MonographLandingPage(authorPage, press.path);
+        await expect(authorPage).toHaveURL(endsWith(bookUrl(press.path, submissionId, {version: publicationId})), {
+            timeout: 30_000,
+        });
+        await expect(book.title()).toHaveText(title);
+        await expect(book.pressHeader()).toBeVisible();
+        await expect(new WorkflowPage(authorPage, press.path).header()).toHaveCount(0);
 
         // Control: the Press Manager's window holds no row opening "A new
         // version of your submission" for this title, while it holds the

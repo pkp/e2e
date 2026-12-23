@@ -9,7 +9,7 @@
  * Spec: docs/specs/U05-notifications-center-and-email-preferences.md
  *
  * Deliberately NOT covered (register IDs): A1, A2, A3, A4, A5, A6, A7, A8,
- * A9, A10, A11, A12, A13, A15, A16 (OPS1–OPS3 are a preprint server's).
+ * A9, A10, A11, A12, A13, A15, A16, A17, A18, A19 (OPS1–OPS3 are a preprint server's).
  *
  * Isolation: every test seeds its own scratch journal with throwaway
  * accounts through the scenario endpoint (unique tags of at most 12
@@ -63,6 +63,9 @@ const {
 } = require('../../../../shared/playwright/pages/NotificationsPages.js');
 const {ParticipantsPanel, NOTICES} = require('../../../../shared/playwright/pages/StageParticipantsPages.js');
 const {ReviewerAssignmentsPage, ReviewWizardPage} = require('../../../../shared/playwright/pages/ReviewerPages.js');
+const {TasksDiscussionsPanel} = require('../../../../shared/playwright/pages/TasksDiscussionsPages.js');
+const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmissionsPage.js');
+const {ArticleLandingPage} = require('../../../../shared/playwright/pages/ArticleLandingPages.js');
 const {SubmissionWizardPage} = require('../pages/SubmissionWizardPage.js');
 const {RegisterPage, RegistrationCompletePage} = require('../pages/RegistrationPages.js');
 const {getPassword} = require('../../../../shared/playwright/data/users.js');
@@ -74,6 +77,8 @@ const NEEDS_EDITOR_SUBJECT = 'A new submission needs an editor to be assigned';
 const NEEDS_EDITOR_SETTING = 'notificationEditorAssignmentRequired';
 const DISCUSSION_SETTING = 'notificationNewQuery';
 const DISCUSSIONS_PANEL = 'Desk Review Tasks & Discussions';
+/** The wizard's comments box, whose title names the discussion and the email it becomes (Rule 6). */
+const WIZARD_COMMENTS = 'Comments for the Editor';
 const VERSION_PUBLISHED_OPENING = /^\s*A new version of your submission/;
 const VERSION_PUBLISHED_TASK = (title) => `A new version of your submission, "${title}", was published.`;
 const REVIEW_COMPLETE_SUBJECT = 'Review complete';
@@ -159,15 +164,27 @@ async function submitViaWizard(ojsApi, authorPage, journalPath, {tag, submitter,
     });
     const wizard = new SubmissionWizardPage(authorPage, journalPath);
     await wizard.goto(submissionId);
+    await walkAndSubmit(wizard, submissionId);
+    return submissionId;
+}
+
+/**
+ * Walk an open draft from Upload Files to "Submission complete", typing
+ * `comments` into the For the Editors step's "Comments for the Editor" box
+ * when given.
+ */
+async function walkAndSubmit(wizard, submissionId, {comments = null} = {}) {
     await wizard.expectStep('Upload Files');
     await wizard.uploadFile();
     await wizard.continueTo('Details');
     await wizard.continueTo('Contributors');
     await wizard.continueTo('For the Editors');
+    if (comments !== null) {
+        await wizard.fillCommentsForEditor(comments);
+    }
     await wizard.continueToReview(submissionId);
     await expect(wizard.errorBanner()).toHaveCount(0);
     await wizard.submitAndConfirm();
-    return submissionId;
 }
 
 /** The editorial dashboard of a journal (any editorial page carries the bell). */
@@ -313,6 +330,36 @@ async function expectTabState(profile, {emailTicked}) {
 async function nextSecond() {
     const started = Math.floor(Date.now() / 1000);
     await expect.poll(() => Math.floor(Date.now() / 1000), {timeout: 5_000}).toBeGreaterThan(started);
+}
+
+/**
+ * Press the bell, then the task a discussion of the Submission stage
+ * raised, read by its sentence: the submission's workflow opens in a panel
+ * over the dashboard list `list` ("editorial" or "mySubmissions"), on the
+ * Submission stage, with the discussion listed on it (Rule 2c). The page
+ * starts on that list, with no panel open.
+ */
+async function openDiscussionTask(page, journalPath, {list, submissionId, name, sentence}) {
+    const workflow = new WorkflowPage(page, journalPath);
+    await workflow.expectClosed();
+    const tasks = new TasksPanel(page);
+    await tasks.open();
+    const row = tasks.row(name);
+    await expect(row).toHaveCount(1);
+    await expect(tasks.sentence(row)).toHaveText(sentence);
+    await tasks.openTask(row);
+    await page.waitForURL(
+        (url) =>
+            url.pathname.endsWith(`/${journalPath}/dashboard/${list}`) &&
+            url.searchParams.get('workflowSubmissionId') === String(submissionId),
+        {waitUntil: 'commit', timeout: 30_000}
+    );
+    await workflow.expectOpen(submissionId);
+    await workflow.expectStageHeading('Submission');
+    const panel = new TasksDiscussionsPanel(page, journalPath, {title: DISCUSSIONS_PANEL});
+    await panel.expectSettled();
+    await expect(panel.row(name)).toHaveCount(1);
+    await expect(panel.row(name)).toBeVisible();
 }
 
 /** Open the Tasks window, read every row as text, close it. */
@@ -636,12 +683,23 @@ test.describe('notifications center & email preferences', () => {
         const author = `${tag}au`;
         const title = `Title ${tag}`;
         const secondTitle = `Second ${tag}`;
+        const draftTitle = `Draft ${tag}`;
+        const comments = 'Please note the data set is under embargo.';
         const journal = await seedJournal(ojsApi, tag, [
             {username: managerA, roles: ['manager']},
             {username: managerB, roles: ['manager']},
             {username: sectionEditor, givenName: 'Sena', familyName: 'Sectioneditor', roles: ['sectionEditor']},
             {username: author, givenName: 'Alba', familyName: 'Authorson', roles: ['author']},
         ]);
+        // The Author's draft, the Section Editor already assigned to it.
+        const {submissionId: draftId} = await ojsApi.createSubmission({
+            tag,
+            context: journal.path,
+            submitter: author,
+            title: draftTitle,
+            submitted: false,
+            participants: [{username: sectionEditor, role: 'sectionEditor'}],
+        });
 
         // Manager A ticks the email box under the needs-editor row and saves.
         const pageA = await (await asUser(managerA)).newPage();
@@ -736,6 +794,46 @@ test.describe('notifications center & email preferences', () => {
         await submitViaWizard(ojsApi, authorPage, journal.path, {tag, submitter: author, title: secondTitle});
         const mailA = await pkpMail.find({to: emailOf(managerA), subject: NEEDS_EDITOR_SUBJECT, contains: secondTitle});
         expect(mailA.Subject).toBe(`${NEEDS_EDITOR_SUBJECT}: "${secondTitle}"`);
+
+        // The Section Editor ticks the email box under "Discussion added."
+        // and saves, "Enable…" left ticked.
+        const editorProfile = await openNotificationsTab(editorPage, journal.path);
+        const editorPair = editorProfile.notificationPair(DISCUSSION_SETTING);
+        await expect(editorPair.allow).toBeChecked();
+        await expect(editorPair.email).not.toBeChecked();
+        await editorPair.email.check();
+        await editorProfile.save();
+        await expect(successToasts(editorPage).filter({hasText: SAVED_MESSAGE})).toBeVisible();
+
+        // The Author presses "Complete submission" in the draft's row on My
+        // Submissions, types the comments on For the Editors and submits.
+        const mySubmissions = new MySubmissionsPage(authorPage, journal.path);
+        await mySubmissions.goto();
+        const draftRow = mySubmissions.row(draftTitle);
+        await expect(draftRow).toBeVisible({timeout: 30_000});
+        await mySubmissions.completeSubmissionButton(draftRow).click();
+        const draftWizard = new SubmissionWizardPage(authorPage, journal.path);
+        await draftWizard.expectLoaded();
+        expect(new URL(authorPage.url()).searchParams.get('id')).toBe(String(draftId));
+        await walkAndSubmit(draftWizard, draftId, {comments});
+
+        // The Section Editor's window holds the comments' task (Rules 5b, 6).
+        const editorTasks = new TasksPanel(editorPage);
+        await gotoEditorial(editorPage, journal.path);
+        await editorTasks.open();
+        const commentsRow = editorTasks.row(WIZARD_COMMENTS);
+        await expect(commentsRow).toHaveCount(1);
+        await expect(editorTasks.sentence(commentsRow)).toHaveText(
+            DISCUSSION_TASK({creatorName: 'Alba Authorson', name: WIZARD_COMMENTS, message: comments})
+        );
+        await editorTasks.expectUnread(commentsRow);
+
+        // Once the Author's own copy of the comments has arrived, the Section
+        // Editor's mailbox holds no email with that subject (Rules 5a, 6).
+        const authorCopy = {to: emailOf(author), subject: WIZARD_COMMENTS, contains: comments};
+        const mailAuthor = await pkpMail.find(authorCopy);
+        expect(mailAuthor.Subject).toBe(WIZARD_COMMENTS);
+        await pkpMail.expectNone({to: emailOf(sectionEditor), subject: WIZARD_COMMENTS, afterControl: authorCopy});
     });
 
     test("S5: unsubscribing from an email's footer link", async ({browser, baseURL, asUser, ojsApi, pkpMail}, testInfo) => {
@@ -849,6 +947,26 @@ test.describe('notifications center & email preferences', () => {
             for (const sentence of sentences) {
                 expect(boxLabels, `a box for "${sentence}"`).toContain(sentence);
             }
+
+            // The discussion's task, pressed by the Author on My Submissions
+            // and by the Manager (the opener holds the row too) on the
+            // Dashboard: each lands on the Submission stage, the discussion
+            // on screen (Rule 2c).
+            const firstSentence = DISCUSSION_TASK({creatorName: managerName, name: firstName, message: firstMessage});
+            await gotoMySubmissions(visitorPage, journal.path);
+            await openDiscussionTask(visitorPage, journal.path, {
+                list: 'mySubmissions',
+                submissionId,
+                name: firstName,
+                sentence: firstSentence,
+            });
+            await gotoEditorial(managerPage, journal.path);
+            await openDiscussionTask(managerPage, journal.path, {
+                list: 'editorial',
+                submissionId,
+                name: firstName,
+                sentence: firstSentence,
+            });
 
             // A second discussion: the Manager's copy arrives, the Author's
             // mailbox holds none with that name (the first is still there),
@@ -1218,7 +1336,14 @@ test.describe('notifications center & email preferences', () => {
         // The Author's submission, its version just published (the seed
         // raises the Author's task and the Managers' "needs an editor" task;
         // note s10).
-        await ojsApi.createSubmission({tag, context: journal.path, submitter: author, title, submitted: true, published: true});
+        const {submissionId, publicationId} = await ojsApi.createSubmission({
+            tag,
+            context: journal.path,
+            submitter: author,
+            title,
+            submitted: true,
+            published: true,
+        });
 
         // The bell: "1" on the Author's editorial page (Rule 2a).
         const authorPage = await (await asUser(author)).newPage();
@@ -1237,6 +1362,20 @@ test.describe('notifications center & email preferences', () => {
         await expect(tasks.sentence(row)).toHaveText(VERSION_PUBLISHED_OPENING);
         await expect(tasks.sentence(row)).toHaveText(VERSION_PUBLISHED_TASK(title));
         await expect(tasks.title(row)).toHaveCount(0);
+
+        // Pressing the sentence opens the version's public page, on the
+        // journal's reader-facing site, not the workflow (Rule 2c); the
+        // article is in no issue.
+        await tasks.openTask(row);
+        const landing = new ArticleLandingPage(authorPage, journal.path);
+        await authorPage.waitForURL((url) => url.pathname === landing.url(submissionId, {version: publicationId}), {
+            waitUntil: 'commit',
+            timeout: 30_000,
+        });
+        await expect(landing.title()).toHaveText(title, {timeout: 30_000});
+        await expect(landing.notices()).toHaveCount(0);
+        await expect(new ReaderHeader(authorPage).toggle).toBeVisible();
+        await new WorkflowPage(authorPage, journal.path).expectClosed();
 
         // Control: the Manager's window holds the "needs an editor" row for
         // the title, with the title under it (Rule 2b), and none opening "A
