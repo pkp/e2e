@@ -1252,6 +1252,34 @@ exports.selectReviewer = async function selectReviewer(page, modal, name, {actio
 };
 
 /**
+ * Open the collapsed "Files To Be Reviewed" section of the Add Reviewer
+ * form, once a reviewer is selected. Returns the list's grid, loaded.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} modal from openAddReviewerModal
+ */
+exports.openFilesToBeReviewed = async function openFilesToBeReviewed(page, modal) {
+    // Collapsed, the list is only clipped to no height, which Playwright still
+    // reads as visible: the opener's own name is what tells it is open.
+    await modal.getByRole('link', {name: 'Files To Be Reviewed'}).click();
+    await expect(modal.getByRole('link', {name: 'Close File Selection'})).toBeVisible({timeout: 30_000});
+    await waitForLegacyFormSettled(page, modal);
+    return modal.locator('#limitReviewFilesGrid');
+};
+
+/**
+ * Press the Add Reviewer form's "Cancel" and wait for the window to close.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} modal from openAddReviewerModal
+ */
+exports.cancelAddReviewer = async function cancelAddReviewer(page, modal) {
+    await modal.getByRole('link', {name: 'Cancel', exact: true}).click();
+    await expect(modal).toHaveCount(0, {timeout: 30_000});
+    await waitForJQueryIdle(page);
+};
+
+/**
  * Complete an already-open "Assign Participant" legacy form (opened by the
  * Participants panel's "Assign" or the dashboard row's "Assign Editor").
  *
