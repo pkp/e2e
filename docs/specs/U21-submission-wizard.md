@@ -198,7 +198,8 @@ itself enforces before submission is Rule 13.
     <sup>e</sup>
 5b. <a id="begin-during-import"></a>**"Begin Submission" while an import
     runs.** On an install whose database is MySQL or MariaDB, "Begin
-    Submission" waits while someone else's Native XML import (Tools ›
+    Submission" waits while someone else's Native XML import, in any
+    journal of the install (Tools ›
     "Import/Export", see [Import & export](U63-import-export.md)) is
     running ⚠ [A32](#a32):
     - The form shows "Saving" until the import ends, and the wizard then
@@ -1414,8 +1415,8 @@ are the source; badges, Impact and Basis:
 | [A27](#a27) | After signing in again in another tab, the submission wizard keeps resending a refused save behind "An unexpected error" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A29](#a29) | On the open submission wizard, the side menu's "Start A New Submission" does nothing | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A31](#a31) | In the submission wizard, the "Chapters" (press) and "Files" (preprint server) lists' own headings sit at level 4 under a level-2 section | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
-| [A32](#a32) | On MySQL and MariaDB, "Begin Submission" waits for a running Native XML import, or fails after 50 seconds and leaves a draft without a title | 🐞 | user-visible · crash: server | — |
-| [A33](#a33) | On MySQL and MariaDB, "Begin Submission" failing during an import with "Submit As" on the form leaves a draft its maker cannot find and nobody can open | 🐞 | user-visible · crash: both | — |
+| [A32](#a32) | On MySQL and MariaDB, "Begin Submission" waits for a running Native XML import, or fails after 50 seconds and leaves a draft without a title | 🐞 | medium · crash: server | issues (claude), 2026-12-23 — re-verified |
+| [A33](#a33) | On MySQL and MariaDB, "Begin Submission" failing during an import with "Submit As" on the form leaves a draft its maker cannot find and nobody can open | 🐞 | medium · crash: both | issues (claude), 2026-12-23 — re-verified |
 | [A34](#a34) | On a journal or press, "Submit" fails when a Section Editor on the draft has a disabled account: the submission goes in, but nobody is told | 🐞 | user-visible · crash: server | — |
 | [A35](#a35) | The comments an author types for the editors in the submission wizard are emailed to a participant whose account is disabled | 🐞 | user-visible | — |
 | [OMP2](#omp2) | A press refuses the comma-separated "Notify Anyone" list its own help text asks for | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
@@ -1913,11 +1914,12 @@ same template is behind the skipped level in the Tasks list window
 Basis: probe, 2026-12-09; issue report walk, 2026-12-21. <sup>[fn-a30](#fn-a30)</sup>
 
 <a id="a32"></a>
-**A32 — On MySQL and MariaDB, "Begin Submission" waits for a running Native XML import, or fails after 50 seconds and leaves a draft without a title** · 🐞 · user-visible · crash: server.
+**A32 — On MySQL and MariaDB, "Begin Submission" waits for a running Native XML import, or fails after 50 seconds and leaves a draft without a title** · 🐞 · medium · crash: server.
 A user who presses "Begin Submission" should be in the wizard within a
 second. On a journal, press or preprint server whose database is MySQL or
 MariaDB, the form shows "Saving" instead for as long as someone else's
-Native XML import runs, and the wizard opens when the import ends. If the
+Native XML import runs, in any journal of the install, and the wizard
+opens when the import ends. If the
 import goes on for another 50 seconds, the server fails: "An unexpected
 error has occurred. Please reload the page and try again." Nothing on
 screen mentions the import.
@@ -1933,25 +1935,24 @@ import ends, the database holds back what others store for the first time
 on the newest submission. Without "Submit As", the press is held at the
 contributor's role, as "Add Contributor" is
 ([→ Contributors & affiliations A36](U41-contributors-and-affiliations.md#a36)).
-Basis: probe, 2026-12-22 (OJS on MariaDB); code (OMP, OPS). <sup>[fn-a32](#fn-a32)</sup>
+Basis: probe, 2026-12-22; issue report walk, 2026-12-23 (the three apps on both databases). <sup>[fn-a32](#fn-a32)</sup>
 
 <a id="a33"></a>
-**A33 — On MySQL and MariaDB, "Begin Submission" failing during an import with "Submit As" on the form leaves a draft its maker cannot find and nobody can open** · 🐞 · user-visible · crash: both.
+**A33 — On MySQL and MariaDB, "Begin Submission" failing during an import with "Submit As" on the form leaves a draft its maker cannot find and nobody can open** · 🐞 · medium · crash: both.
 A user who holds two roles that may submit gets "Submit As" on the start
 form. When their "Begin Submission" fails during an import as in
 [A32](#a32), whichever role they chose, the draft it leaves is not on
-their My Submissions, under "Active submissions" or "Incomplete
-submissions".
+their My Submissions. A draft begun as "Author" is otherwise listed there;
+one begun in an editorial role never is, whether the press fails or not.
 Only the editorial dashboard's "Active submissions" lists it, for a
 Journal Manager and a Journal Editor, and the page's own script fails on
 the row: it shows the submission's number and "Incomplete" but no author
 or title, with its cells one column out of place. The other rows are
 drawn as usual. "Complete submission", the row's only button, should open
-the wizard; the server fails and the page is blank. Whether a Journal
+the wizard; the server fails and the page is blank. A Journal
 Manager can remove the draft with the list's "Delete Incomplete
-Submissions" ([→ Submissions dashboard](U23-submissions-dashboard.md#bulk-delete))
-was not tried.
-Basis: probe, 2026-12-22 (OJS on MariaDB); code (OMP, OPS). <sup>[fn-a33](#fn-a33)</sup>
+Submissions" ([→ Submissions dashboard](U23-submissions-dashboard.md#bulk-delete)).
+Basis: probe, 2026-12-22; issue report walk, 2026-12-23 (the three apps on both databases). <sup>[fn-a33](#fn-a33)</sup>
 
 <a id="a34"></a>
 **A34 — On a journal or press, "Submit" fails when a Section Editor on the draft has a disabled account: the submission goes in, but nobody is told** · 🐞 · user-visible · crash: server.
@@ -3643,10 +3644,14 @@ fix trial of A36's issue report, not here). That the import holds the
 settings tables through the `DELETE` in `EntityUpdate::updateSettings()`,
 which removes settings an object no longer has and matches no row, is a
 reading of the code; with that `DELETE` guarded as well, the same trial
-opened the wizard in 2 s.
+opened the wizard in 2 s. On OPS with MariaDB the import's `UPDATE` of a
+stored setting holds the gap too, so the report's fix skips both.
+The report's walk, 2026-12-23: 500 after 50.1 s on OJS, OMP and OPS with
+MariaDB 10.11.19 and with MySQL 8.0.46, and during an import in another
+journal of the install (OJS on MariaDB).
+Issue report: [docs/issues/U21-A32-A33-begin-submission-fails-during-native-import.md](../issues/U21-A32-A33-begin-submission-fails-during-native-import.md).
 Not held up during imports, two runs each: a file added on "Upload Files",
-an announcement added, a user registered. An import in another journal of
-the install was not driven; the tables are shared.
+an announcement added, a user registered.
 Code: OMP and OPS `main` carry the same trait, transaction and "Submit
 As"; 3.5 has the same `DELETE` in `EntityUpdate::updateSettings()` and 3.4
 in `EntityDAO`, and neither has a table of contributor roles. Not walked
@@ -3665,6 +3670,7 @@ console read "TypeError: Cannot read properties of undefined (reading
 'authorsStringShort')". "Complete submission" was opened as the Journal
 Manager, in the two "Journal editor" runs: `GET …/submission?id={id}`
 answered 500 and the page was empty. Cause: note fn-a32.
+Issue report: [docs/issues/U21-A32-A33-begin-submission-fails-during-native-import.md](../issues/U21-A32-A33-begin-submission-fails-during-native-import.md).
 
 <a id="fn-a34"></a>
 **fn-a34** — Rule 14a, A34. Live-probed 2026-12-23 on OJS `feb8569a37`, OMP

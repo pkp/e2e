@@ -1,0 +1,350 @@
+--- a/lib/pkp/classes/core/traits/EntityUpdate.php
++++ b/lib/pkp/classes/core/traits/EntityUpdate.php
+@@ -16,6 +16,7 @@
+ 
+ namespace PKP\core\traits;
+ 
++use Illuminate\Database\Query\Builder;
+ use Illuminate\Support\Facades\DB;
+ use PKP\core\DataObject;
+ use PKP\core\EntityDAO;
+@@ -88,49 +89,44 @@
+                 foreach ($props[$propName] as $localeKey => $localeValue) {
+                     // Delete rows with a null value
+                     if (is_null($localeValue)) {
+-                        DB::table($this->getSettingsTable())
+-                            ->where($this->getPrimaryKeyName(), '=', $modelId)
+-                            ->where('setting_name', '=', $propName)
+-                            ->where('locale', '=', $localeKey)
+-                            ->delete();
++                        $this->deleteIfStored(
++                            DB::table($this->getSettingsTable())
++                                ->where($this->getPrimaryKeyName(), '=', $modelId)
++                                ->where('setting_name', '=', $propName)
++                                ->where('locale', '=', $localeKey)
++                        );
+                     } else {
+-                        DB::table($this->getSettingsTable())
+-                            ->updateOrInsert(
+-                                [
+-                                    $this->getPrimaryKeyName() => $modelId,
+-                                    'locale' => $localeKey,
+-                                    'setting_name' => $propName,
+-                                ],
+-                                [
+-                                    'setting_value' => method_exists($this, 'convertToDB')
+-                                        ? $this->convertToDB(
+-                                            value: $localeValue,
+-                                            type: $schema->properties->{$propName}->type,
+-                                            encrypt: $schema->properties->{$propName}->encrypt ?? false
+-                                        )
+-                                        : $localeValue
+-                                ]
+-                            );
+-                    }
+-                }
+-            } else {
+-                DB::table($this->getSettingsTable())
+-                    ->updateOrInsert(
+-                        [
+-                            $this->getPrimaryKeyName() => $modelId,
+-                            'locale' => '',
+-                            'setting_name' => $propName,
+-                        ],
+-                        [
+-                            'setting_value' => method_exists($this, 'convertToDB')
++                        $this->storeIfChanged(
++                            [
++                                $this->getPrimaryKeyName() => $modelId,
++                                'locale' => $localeKey,
++                                'setting_name' => $propName,
++                            ],
++                            method_exists($this, 'convertToDB')
+                                 ? $this->convertToDB(
+-                                    value: $props[$propName],
++                                    value: $localeValue,
+                                     type: $schema->properties->{$propName}->type,
+                                     encrypt: $schema->properties->{$propName}->encrypt ?? false
+                                 )
+-                                : $props[$propName]
+-                        ]
+-                    );
++                                : $localeValue
++                        );
++                    }
++                }
++            } else {
++                $this->storeIfChanged(
++                    [
++                        $this->getPrimaryKeyName() => $modelId,
++                        'locale' => '',
++                        'setting_name' => $propName,
++                    ],
++                    method_exists($this, 'convertToDB')
++                        ? $this->convertToDB(
++                            value: $props[$propName],
++                            type: $schema->properties->{$propName}->type,
++                            encrypt: $schema->properties->{$propName}->encrypt ?? false
++                        )
++                        : $props[$propName]
++                );
+             }
+         }
+ 
+@@ -138,10 +134,11 @@
+         // So backed by this behavior, caller passed the FULL sanitized prop set. Anything in
+         // $deleteSettings was intentionally absent and should be removed.
+         if ($this instanceof EntityDAO && !empty($deleteSettings)) {
+-            DB::table($this->getSettingsTable())
+-                ->where($this->getPrimaryKeyName(), '=', $modelId)
+-                ->whereIn('setting_name', $deleteSettings)
+-                ->delete();
++            $this->deleteIfStored(
++                DB::table($this->getSettingsTable())
++                    ->where($this->getPrimaryKeyName(), '=', $modelId)
++                    ->whereIn('setting_name', $deleteSettings)
++            );
+ 
+             return;
+         }
+@@ -170,11 +167,42 @@
+             }
+ 
+             if (!empty($explicitClears)) {
+-                DB::table($this->getSettingsTable())
+-                    ->where($this->getPrimaryKeyName(), '=', $modelId)
+-                    ->whereIn('setting_name', $explicitClears)
+-                    ->delete();
++                $this->deleteIfStored(
++                    DB::table($this->getSettingsTable())
++                        ->where($this->getPrimaryKeyName(), '=', $modelId)
++                        ->whereIn('setting_name', $explicitClears)
++                );
+             }
+         }
+     }
++
++    /**
++     * Delete the settings a query finds, and run no DELETE when it finds none.
++     *
++     * On MySQL and MariaDB a DELETE that matches no row still locks the gap in the index where the
++     * row would be, until its transaction ends. In a long transaction (the native import) that
++     * keeps every other request from storing a setting there.
++     */
++    protected function deleteIfStored(Builder $query): void
++    {
++        if ($query->exists()) {
++            $query->delete();
++        }
++    }
++
++    /**
++     * Store a setting, and run no UPDATE when it is stored with that value already.
++     *
++     * On MariaDB an UPDATE by the unique key locks the gap before the row as well, see deleteIfStored().
++     */
++    protected function storeIfChanged(array $key, mixed $value): void
++    {
++        $stored = DB::table($this->getSettingsTable())->where($key)->first(['setting_value']);
++
++        if (!$stored) {
++            DB::table($this->getSettingsTable())->insert($key + ['setting_value' => $value]);
++        } elseif (!is_scalar($value) || $stored->setting_value !== (string) $value) {
++            DB::table($this->getSettingsTable())->where($key)->update(['setting_value' => $value]);
++        }
++    }
+ }
+--- a/lib/pkp/tests/classes/core/EntityDAOTest.php
++++ b/lib/pkp/tests/classes/core/EntityDAOTest.php
+@@ -19,6 +19,7 @@
+ namespace PKP\tests\classes\core;
+ 
+ use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\DB;
+ use Illuminate\Support\Facades\Schema;
+ use PHPUnit\Framework\Attributes\CoversClass;
+ use PKP\core\DataObject;
+@@ -214,4 +215,38 @@
+ 
+         $testEntityDao->delete($testEntity);
+     }
++
++    /**
++     * On MySQL and MariaDB a DELETE that matches no row, and on MariaDB an UPDATE, locks a gap in
++     * the settings table's index until the transaction ends, so an update must write only the
++     * settings that change.
++     */
++    public function testEntityDaoUpdateWritesOnlyChangedSettings()
++    {
++        $testEntityDao = app(TestEntityDAO::class);
++
++        $testEntity = new DataObject();
++        $testEntity->setData('parentId', 2);
++        $testEntity->setData('integerColumn', 3);
++        $testEntity->setData('nonlocalizedSettingString', 'kept');
++        $testEntityDao->insert($testEntity);
++
++        $writes = function () use ($testEntityDao, $testEntity): array {
++            DB::flushQueryLog();
++            DB::enableQueryLog();
++            $testEntityDao->update($testEntity);
++            $queries = array_column(DB::getQueryLog(), 'query');
++            DB::disableQueryLog();
++            self::assertNotEmpty($queries);
++            return array_values(preg_grep('/^(insert|update|delete)\b.*test_entity_settings/i', $queries));
++        };
++
++        self::assertSame([], $writes());
++
++        $testEntity->setData('nonlocalizedSettingString', 'changed');
++        self::assertCount(1, $writes());
++        self::assertSame('changed', $testEntityDao->get($testEntity->getId())->getData('nonlocalizedSettingString'));
++
++        $testEntityDao->delete($testEntity);
++    }
+ }
+--- a/lib/pkp/classes/controlledVocab/Repository.php
++++ b/lib/pkp/classes/controlledVocab/Repository.php
+@@ -79,6 +79,12 @@
+         ?int $assocId,
+         bool $deleteFirst = true,
+     ): void {
++        // Write nothing when the list is stored already. On MySQL and MariaDB the DELETE below locks
++        // the end of the index until the transaction ends (the native import), even without a match.
++        if ($deleteFirst && $this->getBySymbolic($symbolic, $assocType, $assocId) === $vocabs) {
++            return;
++        }
++
+         $controlledVocab = $this->build($symbolic, $assocType, $assocId);
+         $controlledVocabEntry = new ControlledVocabEntry();
+         $controlledVocabEntrySettings = $controlledVocabEntry->getSettings();
+--- a/lib/pkp/classes/publication/Repository.php
++++ b/lib/pkp/classes/publication/Repository.php
+@@ -1210,14 +1210,22 @@
+      */
+     public function assignCategoriesToPublication(int $publicationId, array $categoryIds): void
+     {
+-        $records = array_map(fn ($categoryId) => ['publication_id' => $publicationId, 'category_id' => $categoryId], $categoryIds);
++        // Write only what changes. On MySQL and MariaDB an upsert of a stored row, and a DELETE that
++        // matches no row, lock a gap in the index until the transaction ends (the native import).
++        $assigned = PublicationCategory::where('publication_id', $publicationId)
++            ->pluck('category_id', 'publication_category_id');
+ 
+-        PublicationCategory::upsert($records, ['publication_id', 'category_id']);
++        $added = array_diff($categoryIds, $assigned->all());
++        if ($added) {
++            $records = array_map(fn ($categoryId) => ['publication_id' => $publicationId, 'category_id' => $categoryId], array_values($added));
++            PublicationCategory::upsert($records, ['publication_id', 'category_id']);
++        }
+ 
+         // delete categories that are no longer assigned
+-        PublicationCategory::where('publication_id', $publicationId)
+-            ->whereNotIn('category_id', $categoryIds)
+-            ->delete();
++        $removed = $assigned->diff($categoryIds);
++        if ($removed->isNotEmpty()) {
++            PublicationCategory::whereKey($removed->keys()->all())->delete();
++        }
+     }
+ 
+     /**
+--- /dev/null
++++ b/lib/pkp/tests/classes/publication/UnchangedTermsTest.php
+@@ -0,0 +1,97 @@
++<?php
++
++/**
++ * @file tests/classes/publication/UnchangedTermsTest.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class UnchangedTermsTest
++ *
++ * @brief Saving a publication's keywords and categories again must write nothing when they are
++ *  unchanged: on MySQL and MariaDB each write locks a part of the index until its transaction ends.
++ */
++
++namespace PKP\tests\classes\publication;
++
++use APP\core\Application;
++use APP\facades\Repo;
++use Illuminate\Support\Facades\DB;
++use PHPUnit\Framework\Attributes\CoversClass;
++use PKP\controlledVocab\ControlledVocab;
++use PKP\publication\Repository;
++use PKP\tests\DatabaseTestCase;
++
++#[CoversClass(Repository::class)]
++class UnchangedTermsTest extends DatabaseTestCase
++{
++    protected function setUp(): void
++    {
++        parent::setUp();
++        DB::beginTransaction();
++    }
++
++    protected function tearDown(): void
++    {
++        DB::rollBack();
++        parent::tearDown();
++    }
++
++    /** The INSERT, UPDATE and DELETE statements a call runs */
++    private function writes(callable $call): array
++    {
++        DB::flushQueryLog();
++        DB::enableQueryLog();
++        $call();
++        $queries = array_column(DB::getQueryLog(), 'query');
++        DB::disableQueryLog();
++        self::assertNotEmpty($queries);
++        return array_values(preg_grep('/^(insert|update|delete)\b/i', $queries));
++    }
++
++    public function testKeywordsAreWrittenOnlyWhenChanged(): void
++    {
++        $symbolic = ControlledVocab::CONTROLLED_VOCAB_SUBMISSION_KEYWORD;
++        $assocId = 1 + (int) DB::table('publications')->max('publication_id');
++        $save = fn (array $keywords) => Repo::controlledVocab()->insertBySymbolic($symbolic, $keywords, Application::ASSOC_TYPE_PUBLICATION, $assocId);
++        $stored = fn () => Repo::controlledVocab()->getBySymbolic($symbolic, Application::ASSOC_TYPE_PUBLICATION, $assocId);
++
++        self::assertSame([], $this->writes(fn () => $save([])));
++
++        $save(['en' => ['Alpha', 'Beta'], 'fr_CA' => ['Gamma']]);
++        $keywords = $stored();
++        self::assertSame([], $this->writes(fn () => $save($keywords)));
++        self::assertSame($keywords, $stored());
++
++        $save(['en' => ['Beta']]);
++        self::assertSame(['Beta'], array_column($stored()['en'], 'name'));
++        self::assertArrayNotHasKey('fr_CA', $stored());
++
++        $save([]);
++        self::assertSame([], $stored());
++    }
++
++    public function testCategoriesAreWrittenOnlyWhenChanged(): void
++    {
++        $publicationId = (int) DB::table('publications')->min('publication_id');
++        $categoryIds = DB::table('categories')->limit(2)->pluck('category_id')->map(fn ($id) => (int) $id)->all();
++        if (!$publicationId || count($categoryIds) < 2) {
++            $this->markTestSkipped('Needs a publication and two categories.');
++        }
++
++        $save = fn (array $ids) => Repo::publication()->assignCategoriesToPublication($publicationId, $ids);
++        $stored = fn () => DB::table('publication_categories')->where('publication_id', $publicationId)->pluck('category_id')->sort()->values()->all();
++
++        $save([]);
++        self::assertSame([], $stored());
++        self::assertSame([], $this->writes(fn () => $save([])));
++
++        $save($categoryIds);
++        self::assertEqualsCanonicalizing($categoryIds, $stored());
++        self::assertSame([], $this->writes(fn () => $save($categoryIds)));
++
++        $save([$categoryIds[1]]);
++        self::assertEquals([$categoryIds[1]], $stored());
++    }
++}

@@ -1209,8 +1209,9 @@ Left out of the scenarios above, by reason:
     the box; Settings)
   - A26 (the "Other license URL" address box without a name for a screen
     reader; Settings)
-  - A27 (on MySQL and MariaDB, a first "Subtitle" saved on the newest
-    submission during a Native XML import, waiting or failing; Rule 4)
+  - A27 (on MySQL and MariaDB, a first title in a second language saved on
+    the newest submission during a Native XML import, waiting or failing;
+    Rule 4)
   - OMP5 (the press's "License" link that leads nowhere with terms and no
     license; Rule 15; scenario 5 marks it)
   - OMP6 (a Thema category's heading typed in full, not listed: kept as
@@ -1270,7 +1271,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A23](#a23) | Keywords: text erased before suggestions appear opens a list, and leaving the field adds a keyword nobody chose | 🐞 | medium | issues (claude), 2026-12-02 — re-verified |
 | [OMP6](#omp6) | Subjects on a press with Thema: a category's heading typed in full is not listed, so it is kept as free text or cannot be added | 🐞 | minor | — |
 | [A25](#a25) | A rich-text box (License Terms, Abstract, a review's competing-interests statement …): Bold or Italic pressed after a typed space puts the word's first letter at the caret and the rest at the start of the box | 🐞 | user-visible | — |
-| [A27](#a27) | On MySQL and MariaDB, "Save" on "Title & Abstract" waits or fails during a Native XML import when it fills in a field for the first time on the newest submission | 🐞 | user-visible · crash: server | — |
+| [A27](#a27) | On MySQL and MariaDB, "Save" on "Title & Abstract" waits or fails during a Native XML import when it fills in a field for the first time on the newest submission | 🐞 | medium · crash: server | issues (claude), 2026-12-23 — re-verified |
 | [A3](#a3) | Reset permissions rewrites every submission, unpublished and declined included, and logs one "metadata updated" line per version | ❓ | user-visible | — |
 | [A17](#a17) | The Author's Contributors page offers "Add Contributor", "Edit", "Delete" and "Order" on a new version of a published item; whether a save there is kept is untried | ❓ | user-visible | — |
 | [A5](#a5) | A scheduled article keeps "Change", and a language change on it is accepted | ❓ | minor | claim check (claude), 2026-10-07 — seen live |
@@ -1574,24 +1575,27 @@ the words are already on the screen.
 Basis: probe, 2026-12-09. <sup>f-a26</sup>
 
 <a id="a27"></a>
-**A27 — On MySQL and MariaDB, "Save" on "Title & Abstract" waits or fails during a Native XML import when it fills in a field for the first time on the newest submission** · 🐞 · user-visible · crash: server.
+**A27 — On MySQL and MariaDB, "Save" on "Title & Abstract" waits or fails during a Native XML import when it fills in a field for the first time on the newest submission** · 🐞 · medium · crash: server.
 On a journal, press or preprint server whose database is MySQL or
 MariaDB, someone else's Native XML import is running. An editor types a
-first "Subtitle" on the submission made last before the import and
-presses "Save". It should be saved at once; it is saved only when the
+first title in a second language on the submission made last before the
+import and presses "Save". It should be saved at once; it is saved only when the
 import ends. If the import goes on for another 50 seconds, the server
 fails: "An unexpected error has occurred. Please reload the page and try
 again." The page keeps the text, but nothing is stored, and after a reload
 the box is empty.
 Changing the title, or adding a subtitle to an older submission, saves at
-once. In the submission wizard a first abstract is held up the same way,
-but the wizard sends it again by itself and nothing is lost
+once. A first "Subtitle" in the submission's own language on the newest
+submission waits on some installs and not on others. On the newest
+submission a first keyword ("Metadata") and, on a journal, a first
+category ("Publication Settings") are held up like the title. In the
+submission wizard a first abstract is held up the same way, but the wizard sends it again by itself and nothing is lost
 ([→ Submission wizard, Rule 9a](U21-submission-wizard.md#autosave)).
 The same fault holds up "Begin Submission"
 ([→ Submission wizard A32](U21-submission-wizard.md#a32),
 [A33](U21-submission-wizard.md#a33)): until an import ends, the database
 holds back what others store for the first time on the newest submission.
-Basis: probe, 2026-12-22 (OJS on MariaDB); code (OMP, OPS). <sup>f-a27</sup>
+Basis: probe, 2026-12-22; issue report walk, 2026-12-23 (the three apps on both databases). <sup>f-a27</sup>
 
 ### OJS
 
@@ -3232,8 +3236,14 @@ no `INSERT`. Mechanism, and the other branches: the submission wizard
 spec's note fn-a32 (the `DELETE` in `EntityUpdate::updateSettings()`, held
 by the import's one transaction; a reading of the code). By the code, any
 publication setting stored for the first time waits; of this feature's
-pages only "Title & Abstract" was driven. OMP, OPS and MySQL: not driven,
-the same code.
+pages only "Title & Abstract" was driven. The report's walk, 2026-12-23: a
+first French title answered 500 after 50 s on OJS, OMP and OPS with
+MariaDB and with MySQL; a first English "Subtitle" answered 500 on OJS with
+MariaDB and was saved at once on OJS with MySQL and on OMP with MariaDB
+(which index the import's `DELETE` uses decides it). A first keyword and a
+first category answered 500 after 50 s on OJS with MySQL, and before the
+report's whole fix on OJS with MariaDB.
+Issue report: [docs/issues/U21-A32-A33-begin-submission-fails-during-native-import.md](../issues/U21-A32-A33-begin-submission-fails-during-native-import.md).
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1 — OJS1 evidence.** The submission's status comes from lib/pkp
