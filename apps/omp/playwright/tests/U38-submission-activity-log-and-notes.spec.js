@@ -18,8 +18,7 @@
  *   asserts whether one appears.
  * - A8 ❓: S4's "Open" half counts the two assignment lines and never reads
  *   whose name they carry.
- * - A1 🐞, A2 🐞, A5 🐞, A7 🐞, OMP1 🐞, A4 ❓: no scenario reaches
- *   them here.
+ * - A1 🐞, A2 🐞, A5 🐞, A7 🐞, A4 ❓: no scenario reaches them here.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only (A1, A7). Every test seeds its own submission with a unique
@@ -68,6 +67,7 @@ const {
     HISTORY_COLUMNS,
     NOTES_TEXT,
 } = require('../../../../shared/playwright/pages/ActivityLogPages.js');
+const {PublicationFormatsPage} = require('../pages/PublicationFormatPages.js');
 const {DecisionWizardPage, ComposerPage} = require('../pages/DecisionWizardPages.js');
 const {openEditorial} = require('../pages/ReviewStagePages.js');
 const {openReadReview, openModifyReview} = require('../pages/ReviewerAssignmentPages.js');
@@ -482,6 +482,26 @@ test.describe('submission activity log & notes', () => {
         expect((await log.linesWith(uploadLine)).map((l) => l.arrow)).toEqual([false]);
         expect((await log.linesWith(revisionLine)).map((l) => l.arrow)).toEqual([false]);
         expect((await log.linesWith(metadataLine)).map((l) => l.arrow)).toEqual([false]);
+        await log.close();
+
+        // A publication format created and deleted on screen: the list shows
+        // it, then no longer does; "History" lists both lines, naming the
+        // format, under the Press manager's name (Rules 4a, 11).
+        const createdLine = 'The publication format "PDF" was created.';
+        const removedLine = 'The publication format "PDF" was removed.';
+        await reland(page, frame, submissionId);
+        const formats = new PublicationFormatsPage(page, PRESS, {appContext});
+        await formats.openFromMenu();
+        const add = await formats.openAdd();
+        await add.typeName('PDF');
+        await add.ok();
+        await expect(formats.formatRow('PDF')).toHaveCount(1, {timeout: 30_000});
+        await (await formats.openDelete('PDF')).ok();
+        await expect(formats.emptyList()).toBeVisible({timeout: 30_000});
+        await expect(formats.formatRow('PDF')).toHaveCount(0);
+        await log.open();
+        expect(userEvents(await log.linesWith(createdLine))).toEqual([{user: MANAGER_NAME, event: createdLine}]);
+        expect(userEvents(await log.linesWith(removedLine))).toEqual([{user: MANAGER_NAME, event: removedLine}]);
         await log.close();
     });
 
