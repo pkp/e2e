@@ -630,7 +630,8 @@ exports.DecisionPage = class DecisionPage {
             expect(await this.viewSubmissionLink.count()).toBeGreaterThan(0);
         }).toPass({intervals: [500, 1_000, 2_000], timeout: 60_000});
         await this.viewSubmissionLink.click();
-        await expect(this.page.getByRole('heading', {name: /^Workflow:/})).toBeVisible({
+        // A scheduled submission moved to Production lands on a publication page.
+        await expect(this.page.getByRole('heading', {name: /^(Workflow|Publication):/})).toBeVisible({
             timeout: 30_000,
         });
     }

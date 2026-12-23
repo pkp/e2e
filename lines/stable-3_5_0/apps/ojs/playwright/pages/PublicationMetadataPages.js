@@ -830,6 +830,26 @@ exports.PublicationScreen = class PublicationScreen {
         ).toBeVisible({timeout: 30_000});
     }
 
+    /**
+     * The window "Select an issue to schedule for publication", which comes
+     * first when a submission without an issue is scheduled: choose the
+     * issue by its label and save it. The publishing's last window follows
+     * (`WorkflowPage.publishWindow()`; U24 S4, S14).
+     *
+     * @param {string} issueLabel e.g. "Vol. 1 No. 2 (2014)"
+     */
+    async chooseIssueToSchedule(issueLabel) {
+        const issueWindow = this.page.getByRole('dialog', {
+            name: 'Select an issue to schedule for publication',
+            exact: true,
+        });
+        const issues = issueWindow.locator('select[name="issueId"]');
+        await expect(issues).toBeVisible({timeout: 30_000});
+        await issues.selectOption({label: issueLabel});
+        await issueWindow.getByRole('button', {name: 'Save', exact: true}).click();
+        await expect(issueWindow).toHaveCount(0, {timeout: 30_000});
+    }
+
     /** Unpublish the current version through its confirmation dialog. */
     async unpublish() {
         await this.page.getByRole('button', {name: 'Unpublish', exact: true}).click();

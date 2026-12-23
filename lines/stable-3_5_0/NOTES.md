@@ -18,8 +18,10 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   `recommendation`; `main`'s are records a journal edits.
 - **The workflow side menu** lists the publication pages once, straight
   under "Publication", with no node per version, and a page's address
-  carries `publication_{page}` without a publication id.
-  `WorkflowPage.js` hides both.
+  carries `publication_{page}` without a publication id. A version is
+  chosen on the page, with "All Versions"
+  (`WorkflowPage.chooseVersion()`); `WorkflowPage.js` is 3.5's own since
+  U24's build, without `main`'s version-node methods.
 - **A discussion** is seeded with `tasks[]` (title, creator, participants,
   stage, message). 3.5 has no tasks, so `type: 'task'`, `owner`,
   `dateDue` and `started` answer 400; `scenarios.md` has the 3.5 half.
@@ -84,3 +86,20 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   it last, and never as a seeded reader.
 - **A box of an older form** carries `aria-invalid="false"` when nothing is
   wrong; only `aria-invalid="true"` or the class "error" marks one.
+- **There is no Done stage** and no "Return to Workflow" or "Return to
+  Done": a published submission keeps the stage it was published from
+  (U24's spec, Rule 18).
+- **Pressing a review stage's own entry** in the workflow's side menu folds
+  the rounds listed under it, so the next press on "Review Round 1" waits
+  on a hidden link; unfold it first. The group headings fold too.
+- **A manager or Editor who is only the submission's Author** gets an
+  "Error" window on some stage entries: press its "OK" before the next
+  menu entry (`WorkflowPage.dismissErrorDialogsAsTheyCome()`).
+- **"Add discussion"** is a link, not a button.
+- **An option of a settings form** is found by `fieldset.pkpFormField`; a
+  plain `fieldset` filter matches the outer group and presses its first
+  option.
+- **`main`'s kept scripts can end with exit 0 and no facts** past the seed
+  (U24's `I29`, two phases of `SW19`): read the facts file, not the exit
+  code. Those that name a dataset need a dataset fleet.
+- **Seed keys**: `metadata.funders` answers 400 too.

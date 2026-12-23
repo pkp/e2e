@@ -1,27 +1,21 @@
 // @ts-check
 /**
- * @file lib/pkp/playwright/pages/WorkflowPage.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/WorkflowPage.js
  *
- * The per-submission workflow panel — the side modal the editorial dashboard
+ * The per-submission workflow panel: the side modal the editorial dashboard
  * and My Submissions open over their lists. It is one ui-library surface
  * (`pages/workflow/WorkflowPage.vue`) in all three apps, so its frame lives
- * here: opening the panel by address or from a list row, the header
- * (number, contributors' line, title, stage bubble, header buttons), the
- * side menu (groups, stage entries, the striped active entry, review-round
- * sub-entries, the version nodes and their pages), the main-column heading,
- * the status box, the "no access" box, the publication-page control
- * regions, and the three confirm dialogs the frame itself carries (Delete,
- * Return to Workflow, Return to Done). The U24 revision (2026-09-13) added
- * the doors and their refusals: the older typed addresses (`workflow/access`,
- * `authorDashboard/submission`), the access-denied page's sentence, the
- * "Error" dialog over the empty shell (Rule 3), the publication page's
- * "Status:" line, the "Activity Log" window's rows, the version-node labels,
- * the public page's preview notice, and the Cancel legs of the dialogs.
- * The revision of 2026-11-19 added the status box read above the panels
- * and the entry after the newest version node. U50 S6 (2026-12-19) added
- * the page of a named version node (`selectVersionPage`), so the status
- * line reads one version among several.
- * Feature spec: docs/specs/U24-workflow-screen-and-stage-access.md.
+ * here: opening the panel by address or from a list row, the older typed
+ * addresses and their refusals, the "Error" dialog over the empty shell, the
+ * header (number, contributors' line, title, stage bubble, header buttons,
+ * the "Activity Log" and "Library" windows), the side menu (the group
+ * headings, stage entries, the striped active entry, review-round
+ * sub-entries, the publication pages straight under their group), the
+ * main-column heading, the status box, the "no access" box, the publication
+ * page's two control regions ("Status:", "Version:", "All Versions" on the
+ * left; the publishing controls, "Create New Version" among them, on the
+ * right), the window that refuses a publishing, and the "Delete" dialog.
+ * Feature spec: lines/stable-3_5_0/docs/specs/U24-workflow-screen-and-stage-access.md.
  *
  * What lives elsewhere: what each stage entry shows once open (decision
  * buttons, file panels) is the stage feature's and stays in the app-side
@@ -43,12 +37,12 @@
  * the submission number), never on a "Workflow:" heading, so the anchors
  * hold on a preprint server's author view too, which has no Workflow group.
  *
- * DOM facts the locators rely on (confirmed live 2026-09-02, all apps):
+ * DOM facts the locators rely on (confirmed on this version 2026-12-23):
  * - the panel is a reka-ui dialog; the confirm dialogs it opens are dialogs
  *   too, named by their title (patterns.md pitfall 7);
  * - the side menu is a PrimeVue PanelMenu inside `nav`: every group, stage,
- *   round, version node and page is an `a` (role link) whose classes carry
- *   the nesting (`!px-7`/`!px-9` level 2, `!px-10`/`!px-12` level 3), the
+ *   round and page is an `a` (role link) whose classes carry the nesting
+ *   (`!px-7`/`!px-9` level 2, `!px-10`/`!px-12` level 3), the
  *   active-stage stripe (`!border-s-8`) and the selection (`bg-selection-dark`);
  * - the main column is `[data-cy="workflow-primary-items"]`; the status
  *   box and the no-access box are both a `div.border` with a `p`, the status
@@ -60,11 +54,16 @@
  * - the action buttons sit in `[data-cy="workflow-action-items"]`, the
  *   right-hand column in `[data-cy="workflow-secondary-items"]`, and the
  *   publication pages' control regions in `[data-cy="workflow-controls-left"]`
- *   / `-right`; each of those wrappers is absent when it has nothing to show.
+ *   / `-right`; each of those wrappers is absent when it has nothing to show;
+ * - a folded group's entries are not displayed, so role queries (every read
+ *   below) see the unfolded ones only;
+ * - with no entry selected the heading is an empty `h2` and the main column
+ *   an empty box.
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {workflowAddress} = require('../support/workflow-address.js');
+const {waitForEditorReady} = require('../support/richtext.js');
 
 /** The no-access box's whole text (Rule 13); also the stage gate's page (Rule 2a). */
 const NO_ACCESS_TEXT = "You don't currently have access to that stage of the workflow.";
@@ -84,35 +83,17 @@ const ACCESS_DENIED = {
     invalidSubmission: 'Invalid submission.',
 };
 
-/** The three confirm dialogs of Rules 18–19: title and body, verbatim. */
+/** The confirm dialogs of the frame: title and body, verbatim (Rules 17f, 19). */
 const DIALOGS = {
     delete: {
         title: 'Delete',
         message: 'Are you sure you want to permanently delete this submission?',
     },
-    returnToWorkflow: {
-        title: 'Return to Workflow',
-        message:
-            'Return this submission to the workflow stage it occupied before it was moved to Done.',
-    },
-    returnToDone: {
-        title: 'Return to Done',
-        message: 'Return this submission to the Done stage.',
+    createNewVersion: {
+        title: 'Create New Version',
+        message: 'Are you sure you want to create a new version?',
     },
 };
-
-/** Version-node labels are Publish, schedule & versions' (U49); match any shape. */
-const VERSION_NODE_PATTERN = /^(Unassigned version|Version of Record|Author(?:'s)? Original)\b/;
-
-/**
- * 3.5 names a publication page in the address without the version
- * (`publication_metadata`; `main` has `publication_{id}_metadata`), and the
- * address always opens the latest version: an older one is chosen on the
- * page. A key written the way `main` writes it is taken here too.
- */
-function pageKey(menuKey) {
-    return menuKey.replace(/^publication_\d+_/, 'publication_');
-}
 
 exports.WorkflowPage = class WorkflowPage extends BasePage {
     /**
@@ -140,7 +121,7 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
 
     /** The editorial dashboard address that opens the panel (Rule 2c). */
     editorialUrl(submissionId, menuKey = null) {
-        const key = menuKey ? `&workflowMenuKey=${pageKey(menuKey)}` : '';
+        const key = menuKey ? `&workflowMenuKey=${menuKey}` : '';
         return this.contextUrl(
             this.contextPath,
             `/dashboard/editorial?workflowSubmissionId=${submissionId}${key}`
@@ -149,7 +130,7 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
 
     /** The My Submissions address that opens the author's view. */
     authorUrl(submissionId, menuKey = null) {
-        const key = menuKey ? `&workflowMenuKey=${pageKey(menuKey)}` : '';
+        const key = menuKey ? `&workflowMenuKey=${menuKey}` : '';
         return this.contextUrl(
             this.contextPath,
             `/dashboard/mySubmissions?workflowSubmissionId=${submissionId}${key}`
@@ -233,10 +214,24 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         await expect(header.locator('p').filter({hasText: /\S/})).toHaveCount(0);
     }
 
-    /** Press the "Error" dialog's "OK"; the shell stays (U25's finding, not asserted here). */
+    /** Press the "Error" dialog's "OK". */
     async dismissErrorDialog() {
         await this.errorDialog().getByRole('button', {name: 'OK', exact: true}).click();
         await expect(this.errorDialog()).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /**
+     * From now on press "OK" in any "Error" dialog that stands in the way of
+     * the next action or assertion on this page, however often it comes back
+     * (the dialog over the stages of a manager who is the submission's own
+     * Author, Rule 20c). It asserts nothing about the dialog; never use it
+     * on a page whose test reads one.
+     */
+    async dismissErrorDialogsAsTheyCome() {
+        const ok = this.errorDialog().getByRole('button', {name: 'OK', exact: true});
+        await this.page.addLocatorHandler(ok, async () => {
+            await ok.click();
+        });
     }
 
     /** Open a submission's workflow on the editorial dashboard by address. */
@@ -329,13 +324,9 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
     }
 
     /**
-     * The version the menu points at has loaded. The store empties its
-     * selected publication each time the menu moves to another version
-     * (after "Create New Version", to the new one) and the contributors
-     * line renders only once it is back. The "Create New Version" dialog
-     * copies its stage from it once, at mount, so opened before that it
-     * keeps an empty "Publication Stage" (ci-triage "'Create New Version'
-     * dialog's stage select empty under load").
+     * The shown version has loaded: the store empties its selected
+     * publication while another version comes in, and the contributors line
+     * renders only once it is back.
      */
     async expectVersionLoaded() {
         await expect(this.contributorsLine()).toHaveCount(1, {timeout: 30_000});
@@ -400,6 +391,25 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         await expect(this.activityLogDialog()).toHaveCount(0, {timeout: 30_000});
     }
 
+    /** The "Submission Library" window the header's "Library" opens. */
+    libraryDialog() {
+        return this.page.getByRole('dialog').filter({hasText: 'Submission Library'}).last();
+    }
+
+    /** Press "Library" and wait for its window's file list. */
+    async openLibrary() {
+        await this.headerButton('Library').click();
+        const dialog = this.libraryDialog();
+        await expect(dialog.getByRole('link', {name: 'Add a file', exact: true})).toBeVisible({timeout: 30_000});
+        return dialog;
+    }
+
+    /** Close the "Submission Library" window with its own "Close"; the panel stays. */
+    async closeLibrary() {
+        await this.libraryDialog().getByRole('button', {name: 'Close', exact: true}).first().click();
+        await expect(this.libraryDialog()).toHaveCount(0, {timeout: 30_000});
+    }
+
     /**
      * The notice on the public page "Preview" opens in the same tab (Rule
      * 6): "This is a preview and has not been published." followed by a
@@ -417,7 +427,7 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         return this.dialog().getByRole('navigation');
     }
 
-    /** Any menu entry — group, stage, round, version node or page — by label. */
+    /** Any menu entry (group, stage, round or page) by label. */
     menuLink(label) {
         return this.menu().getByRole('link', {name: label, exact: true});
     }
@@ -430,13 +440,43 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         return this.menuLink(this.labels.publicationGroup);
     }
 
-    /** A stage entry ("Submission", "Copyediting", …; the review stage via `reviewStageLink`). */
-    stageLink(label) {
-        return this.menuLink(label);
+    /** A group heading's own control, which carries whether the group is unfolded. */
+    groupToggle(label) {
+        return this.menu().getByRole('button', {name: label, exact: true});
     }
 
-    reviewStageLink() {
-        return this.menuLink(this.labels.reviewStage);
+    /** Press a group's heading: its entries fold away, or come back (Rule 7). */
+    async pressGroup(label) {
+        await this.menuLink(label).click();
+    }
+
+    /** The group's entries are folded away (`false`) or on screen (`true`). */
+    async expectGroupUnfolded(label, unfolded) {
+        // Folded, the heading carries no `aria-expanded` at all; the entries
+        // go a moment after it changes, so their region is waited for too.
+        const toggle = expect(this.groupToggle(label));
+        await (unfolded ? toggle : toggle.not).toHaveAttribute('aria-expanded', 'true', {timeout: 30_000});
+        await expect(this.menu().getByRole('region', {name: label, exact: true})).toHaveCount(unfolded ? 1 : 0);
+    }
+
+    /** The group headings, top to bottom ("Workflow", …, "Publication"). */
+    async groupLabels() {
+        return (await this.menuEntries()).filter((e) => e.level === 1).map((e) => e.label);
+    }
+
+    /**
+     * The menu has no "Publication" group, heading included (Rule 9), read
+     * once the menu has drawn (its entries come in one pass).
+     */
+    async expectNoPublicationGroup() {
+        await expect(this.workflowGroup()).toBeVisible({timeout: 30_000});
+        await expect(this.publicationGroup()).toHaveCount(0);
+        await expect(this.pageLink('Title & Abstract')).toHaveCount(0);
+    }
+
+    /** A stage entry ("Submission", "Review", "Copyediting", …). */
+    stageLink(label) {
+        return this.menuLink(label);
     }
 
     /**
@@ -450,28 +490,14 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         return this.menu().getByRole('treeitem', {name: stage, exact: true}).getByRole('link', {name, exact: true});
     }
 
-    /** The version nodes under the publication group (newest last). */
-    versionNodes() {
-        return this.menu().getByRole('link', {name: VERSION_NODE_PATTERN});
-    }
-
-    /** The newest version node. */
-    latestVersionNode() {
-        return this.versionNodes().last();
-    }
-
     /** A publication page entry ("Title & Abstract", "Contributors", …). */
     pageLink(label) {
         return this.menuLink(label);
     }
 
-    createNewVersionLink() {
-        return this.menuLink('Create New Version');
-    }
-
     /**
-     * Make an entry of the publication group visible ("Create New Version",
-     * "Title & Abstract", …) and return it. The group header is a toggle,
+     * Make a page of the publication group visible ("Title & Abstract",
+     * "Issue", …) and return its entry. The group header is a toggle,
      * so it is pressed only when the entry is hidden, and that is read only
      * once the menu has drawn (the entry or the header on screen): read
      * before, the entry counts as hidden and the press folds an open group
@@ -493,7 +519,7 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
     /**
      * The menu's entries in DOM order as `{label, level, striped, selected}`,
      * the level read from the PanelMenu indentation classes (1 = group,
-     * 2 = stage / version node, 3 = round / page).
+     * 2 = stage or publication page, 3 = round).
      *
      * Read once the menu has drawn its first entry: the menu is built from
      * the submission the panel fetches after it opens, all its entries in
@@ -533,13 +559,9 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         return out;
     }
 
-    /**
-     * The pages listed under the publication group, in order (unfolds it
-     * first). 3.5 lists them once, for whichever version the page shows;
-     * `main` has them under each version's own node.
-     */
-    async pagesUnderLatestVersion() {
-        await this.expandLatestVersionNode();
+    /** The pages listed under the publication group, in order (unfolds it first; Rule 10). */
+    async publicationPages() {
+        await this.revealPublicationEntry('Title & Abstract');
         const entries = await this.menuEntries();
         const start = entries.findIndex((e) => e.level === 1 && e.label === this.labels.publicationGroup);
         const out = [];
@@ -548,64 +570,6 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
             out.push(e.label);
         }
         return out;
-    }
-
-    /**
-     * The label of the menu entry that follows the newest version node and
-     * its pages ("Create New Version" where offered), or null when the node
-     * ends the menu (unfolds the node first; Rule 9).
-     */
-    async entryAfterLatestVersion() {
-        await this.expandLatestVersionNode();
-        const entries = await this.menuEntries();
-        const nodes = entries
-            .map((e, i) => ({...e, i}))
-            .filter((e) => e.level === 2 && VERSION_NODE_PATTERN.test(e.label));
-        if (!nodes.length) return null;
-        const after = entries.slice(nodes[nodes.length - 1].i + 1).find((e) => e.level <= 2);
-        return after ? after.label : null;
-    }
-
-    /** Unfold the publication group when its pages are hidden (3.5 has no version nodes). */
-    async expandLatestVersionNode() {
-        await this.revealPublicationEntry('Title & Abstract');
-    }
-
-    /** The version nodes' labels, in menu order (newest last; Rule 9). */
-    async versionNodeLabels() {
-        return (await this.menuEntries())
-            .filter((e) => e.level === 2 && VERSION_NODE_PATTERN.test(e.label))
-            .map((e) => e.label);
-    }
-
-    /**
-     * A version node's tree item ("Version of Record 1.0"): the node's link
-     * and, unfolded, its pages (the PanelMenu's `treeitem` with its
-     * `group`; U50 S6 probe, 2026-12-19).
-     */
-    versionItem(label) {
-        return this.menu().getByRole('treeitem', {name: label, exact: true});
-    }
-
-    /**
-     * Open the page `pageLabel` under the version node `label`, unfolding
-     * the publication group and the node when they are folded, and return
-     * once that entry is the selected one and the page's heading shows; the
-     * publication status line then reads that version's state
-     * (`expectPublicationStatus`). Pressing a node only folds or unfolds
-     * it: the selected page, and with it the status line, stays another
-     * version's until one of the node's own pages is pressed.
-     */
-    async selectVersionPage(label, pageLabel = 'Title & Abstract') {
-        await this.revealPublicationEntry(label);
-        const item = this.versionItem(label);
-        const entry = item.getByRole('link', {name: pageLabel, exact: true});
-        if (!(await entry.isVisible())) {
-            await item.getByRole('link', {name: label, exact: true}).click();
-        }
-        await entry.click();
-        await expect(entry).toHaveClass(/bg-selection-dark/, {timeout: 30_000});
-        await this.expectHeading(`${this.labels.publicationHeading}: ${pageLabel}`);
     }
 
     /** The round sub-entries listed under the review stage entry, in order (Rule 8). */
@@ -630,12 +594,28 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         await expect(this.menuLink(label)).toHaveClass(/!border-s-8/, {timeout: 30_000});
     }
 
-    async expectNotStriped(label) {
-        await expect(this.menuLink(label)).not.toHaveClass(/!border-s-8/, {timeout: 30_000});
-    }
-
     async expectSelected(label) {
         await expect(this.menuLink(label)).toHaveClass(/bg-selection-dark/, {timeout: 30_000});
+    }
+
+    /** Labels of the selected entries: one, or none (Rule 11). */
+    async selectedLabels() {
+        return (await this.menuEntries()).filter((e) => e.selected).map((e) => e.label);
+    }
+
+    /**
+     * The panel is open with its header and side menu, no entry selected
+     * and nothing in the main column (Rule 11). The bubble bounds the read:
+     * the menu, the selection and the bubble come from the same answer.
+     */
+    async expectNothingSelected() {
+        await expect(this.stageBubble()).toHaveText(/\S/, {timeout: 30_000});
+        await expect(this.workflowGroup()).toBeVisible({timeout: 30_000});
+        await expect(this.heading()).toHaveText('');
+        await expect(this.primaryColumn().locator(':scope > *')).toHaveCount(0);
+        await expect(this.actionItems()).toHaveCount(0);
+        await expect(this.secondaryColumn()).toHaveCount(0);
+        expect(await this.selectedLabels()).toEqual([]);
     }
 
     /** Select a menu entry and wait for its main-column heading. */
@@ -661,7 +641,7 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
 
     /** Select a publication page: heading "Publication: {page}". */
     async selectPage(label) {
-        await this.expandLatestVersionNode();
+        await this.revealPublicationEntry(label);
         await this.select(label, `${this.labels.publicationHeading}: ${label}`);
     }
 
@@ -726,14 +706,7 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         return this.languageLine().getByRole('button', {name: 'Change', exact: true});
     }
 
-    /**
-     * The publication page's read-only "Status: {state}" line in the left
-     * control region (Rule 17), matched on its whole text.
-     */
-    publicationStatusLine() {
-        return this.controlsLeft().getByText(/^\s*Status:\s*\S/);
-    }
-
+    /** The left region's "Status: {state}" (Rule 17a). */
     async expectPublicationStatus(state) {
         await expect(this.controlsLeft()).toContainText(`Status: ${state}`, {timeout: 30_000});
     }
@@ -750,9 +723,134 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         return texts.map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean);
     }
 
+    /** The left region's "Version: {number}", the version being shown (Rule 17b). */
+    async expectVersion(number) {
+        await expect(this.controlsLeft()).toContainText(new RegExp(`Version:\\s*${number}\\b`), {timeout: 30_000});
+    }
+
+    /** The left region's "All Versions" dropdown (Rule 17c). */
+    allVersionsButton() {
+        return this.controlsLeft().getByRole('button', {name: 'All Versions', exact: true});
+    }
+
+    /**
+     * Open "All Versions", assert its entries, oldest first, and close it
+     * again. Each is matched whole: a string, or a pattern where the entry
+     * carries a date (`/^Version 1: \d{4}-\d{2}-\d{2}$/`).
+     */
+    async expectAllVersions(entries) {
+        await this.allVersionsButton().click();
+        const items = async () =>
+            (await this.page.getByRole('menuitem').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
+        await expect
+            .poll(items, {timeout: 30_000})
+            .toEqual(entries.map((e) => (e instanceof RegExp ? expect.stringMatching(e) : e)));
+        await this.allVersionsButton().click();
+        await expect(this.page.getByRole('menuitem')).toHaveCount(0);
+    }
+
+    /**
+     * Choose a version in "All Versions" and wait until the page shows it.
+     * The choice is in no address: a reload or a new opening shows the
+     * newest version again (Rule 12).
+     */
+    async chooseVersion(number) {
+        await this.allVersionsButton().click();
+        await this.page.getByRole('menuitem', {name: new RegExp(`^Version ${number}:`)}).click();
+        await this.expectVersion(number);
+        await this.expectVersionLoaded();
+    }
+
     /** A publishing control in the right region ("Preview", "Schedule For Publication", "Unpublish", …). */
     publishingControl(label) {
         return this.controlsRight().getByRole('button', {name: label, exact: true});
+    }
+
+    /** The right region offers exactly these controls, left to right (auto-waited; Rule 17). */
+    async expectPublishingControls(labels) {
+        await expect(this.controlsRight().getByRole('button')).toHaveText(labels, {timeout: 30_000});
+    }
+
+    /**
+     * Press "Create New Version" on a published version's page and confirm
+     * its dialog with "Yes" (Rule 17f). Resolves once the version call has
+     * answered and the dialog is gone; the panel then lands as when it is
+     * opened, which is the caller's to assert.
+     */
+    async createNewVersion() {
+        await this.publishingControl('Create New Version').click();
+        const dialog = this.confirmDialog('createNewVersion');
+        await expect(dialog).toBeVisible({timeout: 30_000});
+        const created = this.page.waitForResponse(
+            (r) => r.request().method() === 'POST' && /\/publications\/\d+\/version$/.test(new URL(r.url()).pathname),
+            {timeout: 30_000}
+        );
+        await dialog.getByRole('button', {name: 'Yes', exact: true}).click();
+        expect((await created).ok(), 'the new version\'s call').toBe(true);
+        await expect(dialog).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /**
+     * Press "Unpublish" (`label`: "Unpost" on a preprint server) and confirm
+     * its dialog, which carries the same title and button. Resolves once the
+     * call has answered and the dialog is gone.
+     */
+    async unpublish(label = 'Unpublish') {
+        await this.publishingControl(label).click();
+        const dialog = this.page.getByRole('dialog', {name: label, exact: true});
+        await expect(dialog).toBeVisible({timeout: 30_000});
+        const answered = this.page.waitForResponse((r) => /\/unpublish$/.test(new URL(r.url()).pathname), {timeout: 30_000});
+        await dialog.getByRole('button', {name: label, exact: true}).click();
+        expect((await answered).ok(), `the ${label} call`).toBe(true);
+        await expect(dialog).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /**
+     * The last window of a publishing: a legacy window titled per app
+     * ("Schedule For Publication", "Post the preprint"), found by its body.
+     */
+    publishWindow() {
+        return this.page.getByRole('dialog').filter({has: this.page.locator('.pkpWorkflow__publishModal')});
+    }
+
+    /**
+     * The publishing is refused (Rule 18d): the last window lists exactly
+     * these sentences and offers no button that publishes. Leaves the
+     * window open; `closePublishWindow()` closes it.
+     */
+    async expectPublishRefused(sentences) {
+        const body = this.publishWindow().locator('.pkpWorkflow__publishModal');
+        await expect(body.locator('li')).toHaveText(sentences, {timeout: 30_000});
+        await expect(body.getByRole('button', {name: /^(Schedule For Publication|Publish|Post)$/})).toHaveCount(0);
+    }
+
+    /** Close the last window of a publishing with its "Close"; the panel stays. */
+    async closePublishWindow() {
+        await this.publishWindow().getByRole('button', {name: 'Close', exact: true}).first().click();
+        await expect(this.publishWindow()).toHaveCount(0, {timeout: 30_000});
+        await this.expectOpen();
+    }
+
+    /**
+     * On an open "Title & Abstract", type `title` over the title, press
+     * "Save" and wait for the version's write and for the header to show it
+     * (Rule 4). The box is a rich-text editor, waited for until ready.
+     */
+    async saveTitle(title) {
+        const editorId = 'titleAbstract-title-control-en';
+        await waitForEditorReady(this.page, editorId);
+        const body = this.page.frameLocator(`[id="${editorId}_ifr"]`).locator('body');
+        await body.click();
+        await body.press('ControlOrMeta+a');
+        await body.pressSequentially(title);
+        await expect(body).toHaveText(title);
+        const saved = this.page.waitForResponse(
+            (r) => r.request().method() !== 'GET' && /\/submissions\/\d+\/publications\/\d+$/.test(new URL(r.url()).pathname),
+            {timeout: 30_000}
+        );
+        await this.primaryColumn().getByRole('button', {name: 'Save', exact: true}).click();
+        expect((await saved).ok(), 'the "Title & Abstract" save').toBe(true);
+        await expect(this.titleLine()).toHaveText(title, {timeout: 30_000});
     }
 
     /** The status box by its heading ("Status" or "Round N Status"). */
@@ -883,55 +981,43 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         await this.expectPageHeading(pageLabel);
     }
 
+    /**
+     * Add a contributor on the publication group's "Contributors" page
+     * ("Add Contributor", the four required boxes, "Save") and wait for the
+     * row. Selects the page itself. A given no seed key reaches on this
+     * version (`contributors[]` has nothing behind it).
+     */
+    async addContributor({givenName, familyName, email, country = 'CA'}) {
+        await this.selectPage('Contributors');
+        await this.primaryColumn().getByRole('button', {name: 'Add Contributor', exact: true}).click();
+        const form = this.page
+            .locator('[data-cy="active-modal"]')
+            .filter({has: this.page.locator('[name="givenName-en"]')});
+        await expect(form.locator('[name="givenName-en"]')).toBeVisible({timeout: 30_000});
+        await form.locator('[name="givenName-en"]').fill(givenName);
+        await form.locator('[name="familyName-en"]').fill(familyName);
+        await form.locator('[name="email"]').fill(email);
+        await form.locator('select[name="country"]').selectOption(country);
+        const saved = this.page.waitForResponse(
+            (r) => r.request().method() === 'POST' && /\/publications\/\d+\/contributors$/.test(new URL(r.url()).pathname),
+            {timeout: 30_000}
+        );
+        await form.getByRole('button', {name: 'Save', exact: true}).click();
+        expect((await saved).ok(), 'the new contributor\'s save').toBe(true);
+        await expect(form).toHaveCount(0, {timeout: 30_000});
+        await expect(
+            this.primaryColumn().locator('.listPanel__item').filter({hasText: `${givenName} ${familyName}`})
+        ).toBeVisible({timeout: 30_000});
+    }
+
     // ---------------------------------------------------------------------
-    // The frame's confirm dialogs (Rules 18–19)
+    // The frame's confirm dialogs (Rules 17f, 19)
     // ---------------------------------------------------------------------
 
     /** A confirm dialog by its title, verified against its verbatim body. */
     confirmDialog(kind) {
         const {title, message} = DIALOGS[kind];
         return this.page.getByRole('dialog', {name: title, exact: true}).filter({hasText: message});
-    }
-
-    /**
-     * Press a header button that opens one of the frame's dialogs and answer
-     * it. Resolves once the dialog has closed: with the POST its "Confirm"
-     * sent (`responsePath`, matched against the request URL), or null on
-     * "Cancel".
-     */
-    async _answerHeaderDialog(buttonLabel, kind, confirm, responsePath) {
-        await this.headerButton(buttonLabel).click();
-        const dialog = this.confirmDialog(kind);
-        await expect(dialog).toBeVisible({timeout: 30_000});
-        const response = confirm
-            ? this.page.waitForResponse(
-                (r) => r.request().method() === 'POST' && responsePath.test(new URL(r.url()).pathname),
-                {timeout: 30_000}
-            )
-            : null;
-        await dialog
-            .getByRole('button', {name: confirm ? 'Confirm' : 'Cancel', exact: true})
-            .click();
-        await expect(dialog).toHaveCount(0, {timeout: 30_000});
-        return response ? await response : null;
-    }
-
-    /**
-     * "Return to Workflow" (Rule 18a): open the dialog and confirm or cancel
-     * it. On "Confirm" resolves with the decision POST's response (a refusal
-     * raises the "Error" dialog, `errorDialog()`).
-     */
-    async returnToWorkflow({confirm = true} = {}) {
-        return await this._answerHeaderDialog(
-            'Return to Workflow', 'returnToWorkflow', confirm, /\/submissions\/\d+\/decisions$/
-        );
-    }
-
-    /** "Return to Done" (Rule 18b); on "Confirm" resolves with its POST's response. */
-    async returnToDone({confirm = true} = {}) {
-        return await this._answerHeaderDialog(
-            'Return to Done', 'returnToDone', confirm, /\/submissions\/\d+\/returnToDone$/
-        );
     }
 
     /** The stage's "Delete" button and its dialog (Rule 19). */
@@ -952,4 +1038,3 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
 exports.NO_ACCESS_TEXT = NO_ACCESS_TEXT;
 exports.ACCESS_DENIED = ACCESS_DENIED;
 exports.WORKFLOW_DIALOGS = DIALOGS;
-exports.VERSION_NODE_PATTERN = VERSION_NODE_PATTERN;

@@ -23,13 +23,13 @@ step 8).
 | U37 | Tasks & discussions | OJS OMP OPS | 12 | done | 11 OJS · 12 OMP · 9 OPS (+setup; S1–S9 common, S10–S11 {OJS OMP}, S12 {OMP}; S4, S8 and S9 state what 3.5 lacks). 0🐞+4❓. Titled "Discussions": no tasks, templates or History. Headliner A12. The faults only 3.5 shows: 1 high and 10 medium, reports owed (ci-triage). Rarely met: 22 states; nothing new to test: 14; No seed: an edit after the hour. `tasks[]` seeds discussions. Built 2026-12-23. |
 | U08 | Navigation menus & site chrome | OJS OMP OPS | 13 | done | 12 OJS · 13 OMP · 12 OPS (+setup; S8, the site's own Navigation tab, in each app's solo project; S1–S12 common, S13 {OMP}). 14🐞+5❓. Headliner OPS2. The older menu window and no "Query Parameters", "Home" item, side-menu search or "Content" group. 1 sighting on an existing entry of the private file. Rarely met: 12 states, 5 of them low faults the rules state (3 in the older menu window alone); nothing new to test: 19; No seed: a site with no journal, a principal contact with no name, another theme. Low-confidence: A10 (seen on PostgreSQL only). Built 2026-12-23. |
 | U21 | Submission wizard | OJS OMP OPS | 19 | done | 15 OJS · 17 OMP · 17 OPS (+setup; S1–S11, S16, S17 common, S12 {OJS OPS} with OMP's absence, S13 {OJS OMP}, S14 and S18 {OMP}, S15 and S19 {OPS}; OPS has one absence test for S13 and S14). 31🐞+13❓+3✅. Headliner A19. The steps start with "Details"; no plain language summary. The fault only 3.5 shows: 1 medium {OMP} (Rule 7b), report owed (ci-triage). Rarely met: 5 states; nothing new to test: 14; No seed: the site's privacy statement, the start guidance. `users[].categories` seeds a category's editor, on 3.5 alone. Low-confidence: Rule 5b, A32, A33 (read in the code: no 3.5 install on MySQL or MariaDB), A12 (the upgraded state written by SQL). Built 2026-12-23. |
-| U24 | Workflow screen & stage access | OJS OMP OPS | | in_progress | To drive (seen in U37's build, 2026-12-23): a Site Administrator with no manager-level role in the journal gets a dashboard headed "undefined (1)" and an "Error" window on every stage of a submission (`main`'s A8; `lines/stable-3_5_0/shared/playwright/checks/U37-stable-3_5_0/K3/check.js`, `PART=adminonly`). |
-| U49 | Publish, schedule & versions | OJS OMP OPS | | pending |  |
+| U24 | Workflow screen & stage access | OJS OMP OPS | 21 | done | 18 OJS · 18 OMP · 13 OPS (+setup; S1, S5–S8, S11, S14, S16–S18, S20 common, S2–S4, S12, S13, S19 {OJS OMP}, S9 {OMP}, S10 and S21 {OPS}, S15 {OJS}). 11🐞+8❓+2✅. Headliner A13. No Done stage: a published submission keeps its stage; no version nodes in the side menu. The faults only 3.5 shows: 2 medium (Rules 3 and 18e), and U40's 1 high on this screen, reports owed (ci-triage). 1 sighting on an existing entry of the private file. Rarely met: 6 states; nothing new to test: 7; No seed: the deletion refused behind its dialog. Low-confidence: none. Built 2026-12-23. |
+| U49 | Publish, schedule & versions | OJS OMP OPS | | pending | Seen in U24's build, 2026-12-23: on OJS, closing "Select an issue to schedule for publication" without choosing throws a script error with nothing on screen, and an issue chosen there stays assigned when the scheduling is then refused because the submission is not in Copyediting or Production (`lines/stable-3_5_0/shared/playwright/checks/U24-stable-3_5_0/K4/k4.js`, `PHASES=press`). |
 | U01 | Login & sessions | OJS OMP OPS | | pending |  |
 | U02 | Registration & account validation | OJS OMP OPS | | pending |  |
 | U03 | User profile | OJS OMP OPS | | pending |  |
 | U04 | ORCID integration | OJS OMP OPS | | pending |  |
-| U05 | Notifications center & email preferences | OJS OMP OPS | | pending | To drive (seen in U08's build, 2026-12-23): `main`'s A15 shows (`lines/stable-3_5_0/shared/playwright/checks/U08-stable-3_5_0/K1/k1.js`). |
+| U05 | Notifications center & email preferences | OJS OMP OPS | | pending | To drive (seen in U08's build, 2026-12-23): `main`'s A15 shows (`lines/stable-3_5_0/shared/playwright/checks/U08-stable-3_5_0/K1/k1.js`). Seen in U24's build, 2026-12-23: `main`'s OPS3 shows (`lines/stable-3_5_0/shared/playwright/checks/U24-stable-3_5_0/K1/k1.js`, `PART=links`). |
 | U06 | User invitations | OJS OMP OPS | | pending |  |
 | U07 | Journal identity & about pages | OJS OMP OPS | | pending |  |
 | U09 | Custom pages & blocks | OJS OMP OPS | | pending |  |
@@ -44,7 +44,7 @@ step 8).
 | U18 | Web feeds | OJS OMP OPS | | pending |  |
 | U19 | OAI-PMH | OJS OMP OPS | | pending |  |
 | U20 | Search-engine metadata & analytics | OJS OMP OPS | | pending |  |
-| U22 | My Submissions (author dashboard) | OJS OMP OPS | | pending | To drive (seen in U08's build, 2026-12-23): the Subscription Manager lands on the access-denied page at sign-in (`main`'s A7; `lines/stable-3_5_0/shared/playwright/checks/U08-stable-3_5_0/K3/check.js`). |
+| U22 | My Submissions (author dashboard) | OJS OMP OPS | | pending | To drive (seen in U08's build, 2026-12-23): the Subscription Manager lands on the access-denied page at sign-in (`main`'s A7; `lines/stable-3_5_0/shared/playwright/checks/U08-stable-3_5_0/K3/check.js`). Seen in U24's build, 2026-12-23: `main`'s OPS2 shows (`lines/stable-3_5_0/shared/playwright/checks/U24-stable-3_5_0/K5/k5.js`). |
 | U23 | Submissions dashboard (editorial) | OJS OMP OPS | | pending |  |
 | U25 | Submission stage | OJS OMP OPS | | pending |  |
 | U27 | Reviewer assignment & management | OJS OMP | | pending |  |
@@ -53,17 +53,17 @@ step 8).
 | U30 | Author response to reviews | OJS | | pending |  |
 | U31 | Reviewer suggestions | OJS OMP | | pending |  |
 | U32 | Copyediting stage | OJS OMP | | pending |  |
-| U33 | Production stage | OJS OMP OPS | | pending |  |
+| U33 | Production stage | OJS OMP OPS | | pending | Seen in U24's build, 2026-12-23: `main`'s OMP2 shows, the "Catalog Management" notice staying on "Production" after "Unpublish" (the OMP test run). |
 | U34 | Editorial decision recording | OJS OMP OPS | | pending |  |
 | U35 | Stage participants | OJS OMP OPS | | pending | To drive (seen in U37's build, 2026-12-23): on OPS "Notification sent to users." did not show after "Notify"; undetermined (`lines/stable-3_5_0/shared/playwright/checks/U37-stable-3_5_0/K5/check.js`, `PART=notify`). |
 | U36 | Submission files | OJS OMP OPS | | pending |  |
 | U38 | Submission activity log & notes | OJS OMP OPS | | pending |  |
 | U39 | Submission & Publisher Libraries | OJS OMP OPS | | pending |  |
-| U40 | Publication metadata | OJS OMP OPS | | pending | To drive (seen in U26's build, 2026-11-12): on OPS a preprint's Author opening the workflow lands on "Title & Abstract", whose request answers 500 and an Error window covers the workflow, on the seeded server and scratch ones, whose section stores no abstract word limit; check first whether a section made on screen does the same (`lines/stable-3_5_0/shared/playwright/checks/U26-stable-3_5_0/K2/k2.js`, `old.js`). The cause, read in the code: `TitleAbstractForm::__construct()` takes `$section->getData('wordCount')` uncast from `api/v1/submissions/SubmissionController.php`; `main` has the `(int)` cast since `12c625bd7e` (pkp/pkp-lib#13227), stable-3_5_0 does not (seen again in the pkp-lib#13993 PR review, 2026-12-08). Seen in U21's build, 2026-12-23, for a Preprint Server Manager too; by the code a new server's own default section stores no limit (`ContextService::afterAddContext()`), so every such server has it. |
+| U40 | Publication metadata | OJS OMP OPS | | pending | To drive (seen in U26's build, 2026-11-12): on OPS a preprint's Author opening the workflow lands on "Title & Abstract", whose request answers 500 and an Error window covers the workflow, on the seeded server and scratch ones, whose section stores no abstract word limit; check first whether a section made on screen does the same (`lines/stable-3_5_0/shared/playwright/checks/U26-stable-3_5_0/K2/k2.js`, `old.js`). The cause, read in the code: `TitleAbstractForm::__construct()` takes `$section->getData('wordCount')` uncast from `api/v1/submissions/SubmissionController.php`; `main` has the `(int)` cast since `12c625bd7e` (pkp/pkp-lib#13227), stable-3_5_0 does not (seen again in the pkp-lib#13993 PR review, 2026-12-08). Seen in U21's build, 2026-12-23, for a Preprint Server Manager too; by the code a new server's own default section stores no limit (`ContextService::afterAddContext()`), so every such server has it. Seen in U24's build, 2026-12-23: the same 500 on "Title & Abstract", now for Author, manager and Moderator, has a ci-triage row (rated high, report owed); text typed on a publication page and not saved is lost unasked when another version or page is chosen, at "Close" and on a reload (`lines/stable-3_5_0/shared/playwright/checks/U24-stable-3_5_0/K4/k4.js`; `lines/stable-3_5_0/shared/playwright/checks/U24-stable-3_5_0/K3/k3.js`, `PHASES=leave`). |
 | U41 | Contributors & affiliations | OJS OMP OPS | | pending |  |
 | U42 | Citations & references | OJS OMP OPS | | pending |  |
 | U43 | Funding | OJS OMP OPS | | pending |  |
-| U44 | Identifiers (publisher IDs & URN) | OJS OMP OPS | | pending |  |
+| U44 | Identifiers (publisher IDs & URN) | OJS OMP OPS | | pending | Seen in U24's build, 2026-12-23: `main`'s OMP2 shows, "other::urn" on the book page (`lines/stable-3_5_0/shared/playwright/checks/U24-stable-3_5_0/K6/k6.js`, `PHASES=urn`). |
 | U45 | DOIs | OJS OMP OPS | | pending | To drive (seen 2026-12-22, in Chromium and Firefox, not on `main`): on Settings › Distribution › "DOIs" › "Registration" with an agency saved, choosing another can draw its boxes twice or leave the saved agency's beside them, and "Save" sends them all, an empty "Username" among them; save Crossref with a depositor and an account, reload, choose "DataCite", then "Crossref" again (`checks/issues/crossref-settings-browser-fills-saved-login/walk.js` reads the first pair for this reason). |
 | U46 | Galleys | OJS OPS | | pending |  |
 | U47 | Media files | OJS OMP OPS | | pending |  |
@@ -89,9 +89,9 @@ step 8).
 | U68 | Catalog browse | OMP | | pending |  |
 | U69 | Monograph landing page | OMP | | pending | To drive (seen 2026-12-23, `main` guards the spot): a chapter whose only contributor has the role "Author", not "Chapter Author": its page shows no "How to Cite" and the citation addresses answer 500 (`CitationStyleLanguagePlugin::setBookChapterAuthors()`, `array_udiff()` with `$citationData->author` null, line 1045 at `6d955e15e0`; the role was set in the database). To drive (seen in U08's build, 2026-12-23): the PDF page's script error, `main`'s A9; a server error for each file an HTML book file names that nobody uploaded (`lines/stable-3_5_0/shared/playwright/checks/U08-stable-3_5_0/K3/check.js`). Also the return arrow over a book's HTML file, spoken as "##monograph.return##" (`main`'s A10; same script). |
 | U70 | Catalog management | OMP | | pending |  |
-| U71 | Internal Review stage | OMP | | pending |  |
+| U71 | Internal Review stage | OMP | | pending | Seen in U24's build, 2026-12-23: on a press's Internal Review "Request Revisions" opens the decision page without its window first, for every manager; compare *Review stage & rounds* (`lines/stable-3_5_0/shared/playwright/checks/U24-stable-3_5_0/K5/k5.js`, `PHASES=press`). |
 | U72 | Chapters & work type | OMP | | pending |  |
 | U73 | Publication formats & proof terms | OMP | | pending |  |
 | U74 | ONIX metadata & export | OMP | | pending |  |
-| U75 | Preprint relations | OPS | | pending |  |
+| U75 | Preprint relations | OPS | | pending | Seen in U24's build, 2026-12-23: `main`'s A1 and A2 show (`lines/stable-3_5_0/shared/playwright/checks/U24-stable-3_5_0/K4/k4.js`). |
 | U76 | The Eidos theme | OJS | | absent | 3.5 ships the default theme only. |

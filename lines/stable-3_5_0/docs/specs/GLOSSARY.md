@@ -108,17 +108,12 @@ touched.
 - **Draft (incomplete submission)** — a submission started in the wizard
   and not yet submitted; it is the author's alone until the final "Submit".
 - **Stage** — one of the workflow's fixed stops: Submission → Review →
-  Copyediting → Production (OJS), plus Done once a version of record is
-  published. Fixed per app, not configurable. Cross-app: Part II (OMP adds
-  Internal Review; OPS has Production only). The **active stage** is where
-  the submission currently sits; decision buttons render only there.
-- **Done** — the resting place a submission enters by itself when a version
-  of record is published: the stage bubble reads "Published", no stage
-  entry is striped, and the log records the move. It is left by hand with
-  the header's "Return to Workflow" (back to the stage it was published
-  from; "Return to Done" reverses that) or automatically when the last
-  published version is unpublished. The workflow-screen spec owns the
-  rules.
+  Copyediting → Production (OJS). Fixed per app, not configurable.
+  Cross-app: Part II (OMP adds Internal Review; OPS has Production only).
+  The **active stage** is where the submission currently sits; decision
+  buttons render only there. A published submission stays in the stage it
+  was published from, and its stage bubble reads "Published". The
+  workflow-screen spec owns the rules.
 - **Workflow screen** — the per-submission editorial screen with its stage
   navigation; ONE shared surface for every role including the Author (role
   determines what is offered, never a separate screen). The author's reduced
