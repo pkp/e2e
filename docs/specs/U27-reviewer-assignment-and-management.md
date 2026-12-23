@@ -1023,15 +1023,16 @@ review forms* unless said otherwise. <sup>n</sup>
 
 ## Canonical scenarios
 
-Scenarios 2, 3, 4, 5, 6, 7, 9, 10, 11, 16, 20 and 21 run on a scratch
-journal with throwaway accounts: a Journal Manager who also holds the
+Scenarios 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 16, 20 and 21 run on a scratch
+journal with throwaway accounts: an editor whose notices no other test
+reads (1, 5, 12), a Journal Manager who also holds the
 Reviewer role and a reviewer pool past thirty (2), a fresh address (3), a
-user to enroll (4), an editor whose notices no other test reads (5),
-reviewers whose mailbox and task list are read (6, 7, 9, 11), an active
-review form (9, 10, 21), a recommendation switched off (16), a review
-setup of the journal's own (20) and a competing-interests policy (21). Every
-other scenario, scenario 16 on a press and scenario 20's control, runs on
-the seeded journal with ready accounts and scratch submissions. Each email
+user to enroll (4), reviewers whose mailbox or task list is read (1, 6, 7,
+9, 11, 12), an active review form (9, 10, 21), a recommendation switched
+off (16), a review setup of the journal's own (20) and a
+competing-interests policy (21). Every other scenario, scenario 16 on a
+press and scenario 20's control, runs on the seeded journal with ready
+accounts and scratch submissions. Each email
 is read in the mailbox of the
 address it was sent to. The accounts, the passwords and the tooling recipe
 are in the footnote. <sup>s</sup>
@@ -1450,6 +1451,10 @@ are in the footnote. <sup>s</sup>
       the review assignment was sent.", the row reads "Request Resent" (its
       "Response due:" line prints the review deadline ⚠ [A2](#a2)), and the
       reviewer's mailbox holds the reconsider request.
+    - **The activity log**: the submission's activity log lists "Resent the
+      request to review in round {n} to {reviewer} for submission
+      {number}.", with the round's number, the Reviewer's name and the
+      submission's own number in those places.
     - **Control**: the resent row's menu again offers "Unassign Reviewer"
       and "Log Response". <sup>s</sup>
 
@@ -1786,9 +1791,6 @@ App-specific:
 Left out of the scenarios above, by reason:
 
 - **Planned**:
-  - the resend's line in the activity log naming the submission's number
-    (Side effects; the guard of the retired A37), once the apps'
-    lib/pkp carries pkp/pkp-lib#14110 [report 2026-12-22]
   - the guard for A16 (issue report
     `docs/issues/U13-OJS8-impossible-typed-date-saved-wrong.md`): a review
     due date typed in another format ("11/12/2030") in the "Edit" and "Add
@@ -4031,11 +4033,16 @@ come from `POST scenarios/context` with throwaway `users[]` (role keys
 `manager`, `editor`, `author`, `externalReviewer`, `funding`); the mail catcher is
 Mailpit, read by the recipient's address and, for a roster reviewer,
 scoped by the scratch submission's title. Overdue rows are produced with a
-passed due date rather than waited for. Per scenario: 1 seeds no reviewer
-and adds two roster reviewers on screen; `editor.diana` manages the journal
-and the roster reviewers hold roles in it alone, so their rows offer
+passed due date rather than waited for. Per scenario: 1: a scratch
+journal (OMP: press) with a throwaway `editor` (OMP: a throwaway
+`manager`), an `author` who submits, and two throwaway
+`externalReviewer` accounts, both kept out of the round's seed and added
+on screen; the add's notices are read by an account no other test signs in
+as, and the second reviewer's mailbox, which must hold no request, is that
+test's alone. The acting account manages the journal and the two reviewers
+hold roles in it alone, so their rows offer
 "Login As" ([→ who may impersonate whom](U01-login-and-sessions.md#who-may-impersonate),
-read on the same journal's Reviewers table in that spec's scenario 8), and
+read on the seeded journal's Reviewers table in that spec's scenario 8), and
 no account on the test install holds an authenticated ORCID iD (note
 f-a1), so no row offers "Send Review To ORCID". 2: a scratch journal with a
 throwaway `manager`, an `author`, a user holding `['externalReviewer',
@@ -4090,8 +4097,12 @@ Journal Manager signed in in a second browser context beside the
 Editor's, after the Editor's workflow page has loaded. 11: a
 scratch journal with two throwaway reviewers, one seeded `invited`, the
 other holding `['externalReviewer', 'funding']`, seeded `accepted` and
-assigned to the stage through `participants[]` as `funding`. 12: a roster
-reviewer seeded `declined`. 13: a monograph seeded `decisions:
+assigned to the stage through `participants[]` as `funding`. 12: a scratch journal
+(OMP: press) with a throwaway `manager`, an `author` who submits, and a
+throwaway `externalReviewer` seeded `declined`; the refusal's and the
+resend's notices are read by an account no other test signs in as (as in
+5), and the submission's number in the activity log's line is the seeded
+submission's id. 13: a monograph seeded `decisions:
 ['sendInternalReview']` with `reviewRounds[].stage: 'internal'`; "Send to
 External Review" recorded on screen. 14: 9's end state, plus a second reviewer seeded `completed` (the
 unread review opened from the dashboard); the press control

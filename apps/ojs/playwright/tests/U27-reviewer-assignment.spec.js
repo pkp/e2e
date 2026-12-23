@@ -11,7 +11,7 @@
  * Deliberately NOT covered (register IDs; the spec's Coverage section is
  * the record of everything else left out):
  * - 🐞 A1, A2, A7, A12, A13, A15, A16, A18, A19, A21, A22, A26, A30, A31,
- *   A32, A36, A37, A39, A43, A44, A45, A46, A47, A49, A50, A51, A54, A55,
+ *   A32, A36, A39, A43, A44, A45, A46, A47, A49, A50, A51, A54, A55,
  *   A57, A58, A60, A61.
  * - ❓ A4, A17, A23, A28, A29, A38, A42, A48, A52, A53, A56, A59.
  *
@@ -108,6 +108,7 @@ const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {EditorialDashboardPage} = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
 const {ReviewerAssignmentsPage, ReviewWizardPage} = require('../../../../shared/playwright/pages/ReviewerPages.js');
 const {ReviewSettingsPage} = require('../../../../shared/playwright/pages/ReviewSettingsPages.js');
+const {ActivityLogWindow} = require('../../../../shared/playwright/pages/ActivityLogPages.js');
 const {legacyAnswerApplied} = require('../support/legacy.js');
 const {captureDownload} = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
 
@@ -2052,6 +2053,21 @@ test.describe('reviewer-assignment', () => {
             to: `${reviewer}@mail.test`,
             subject: 'Requesting your review again',
         });
+
+        // The activity log: one resend line, naming the round, the reviewer
+        // and the submission's own number (the whole Event cell is read).
+        const log = new ActivityLogWindow(managerPage, workflow.frame);
+        await log.open();
+        await expect
+            .poll(async () =>
+                (await log.historyLines())
+                    .map((line) => line.event)
+                    .filter((event) => event.startsWith('Resent the request to review'))
+            )
+            .toEqual([
+                `Resent the request to review in round 1 to ${reviewer} for submission ${submissionId}.`,
+            ]);
+        await log.close();
     });
 
     test('S14: the recommendation runs through the table', async ({asUser, ojsApi}, testInfo) => {
