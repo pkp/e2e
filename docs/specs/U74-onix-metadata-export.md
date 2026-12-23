@@ -472,7 +472,9 @@ each item by its ONIX element, quoted below as the file shows it.
       "Subject" element:
       - the book's keywords, when it has any, as one "Subject" of
         scheme 20 ("SubjectSchemeIdentifier") whose "SubjectHeadingText"
-        is the keywords in their order, joined by "; ";
+        is the keywords joined by "; ", in no fixed order, not always
+        the order they were typed in ⚠
+        [→ Article landing page & reading A11](U13-article-landing-page-and-reading.md#a11);
       - whatever the press's "Thema Subjects" says, ticked at either
         choice or unticked (Settings bullet 2), each Thema category
         stored on the book (Thema is the book
@@ -483,7 +485,10 @@ each item by its ONIX element, quoted below as the file shows it.
         language: "Adventure fiction: Westerns" for FJW in an English
         book, "Westerns (Fiction)" in a French one. The first category
         in the field's order is marked as the main subject (an empty
-        "MainSubject"), even when free text comes before it.
+        "MainSubject"), even when free text comes before it. The app
+        reads the categories the way it reads the keywords, so their
+        order, and with it the main subject, could turn too; that was
+        read from the code, not seen in a file.
 
       Free-text subjects never reach the file, under "Only allow Thema
       subject categories." too, and the "Export Submissions Results" tab
@@ -888,7 +893,9 @@ footnote. <sup>s</sup>
      the same, its button there (Rule 18).
    - **The book's subjects**: in the downloaded file the product holds a
      "Subject" of scheme 20 ("SubjectSchemeIdentifier") whose
-     "SubjectHeadingText" reads "tides; harbours; lighthouses", then a
+     "SubjectHeadingText" holds "tides", "harbours" and "lighthouses",
+     joined by "; " (any order passes,
+     [→ Article landing page & reading A11](U13-article-landing-page-and-reading.md#a11)), then a
      "Subject" of scheme 93, version 1.6, with the code FJW, the heading
      "Adventure fiction: Westerns" and an empty "MainSubject". No
      "Subject" holds "Coastal lore" or the code NHB, and the "Export
@@ -900,10 +907,10 @@ footnote. <sup>s</sup>
      ([Submission intake configuration](U58-submission-intake-configuration.md)).
      Open the ONIX tool again, tick "Tidewater Tales", press "Export
      Submissions", then "Download Exported File": the product's
-     subjects are the same as before, the scheme-20 one reading "tides;
-     harbours; lighthouses", then FJW "Adventure fiction: Westerns" of
-     scheme 93, version 1.6, with an empty "MainSubject" (Rule 24d;
-     Settings bullet 2).
+     subjects are the same as before, the scheme-20 one holding the
+     same three keywords, again in any order, then FJW "Adventure
+     fiction: Westerns" of scheme 93, version 1.6, with an empty
+     "MainSubject" (Rule 24d; Settings bullet 2).
    - **The book keeps its categories**: open the workflow of "Tidewater
      Tales" and choose "Publication" › the version › "Metadata":
      "Subjects" still lists the category FJW
@@ -1186,6 +1193,9 @@ Left out of the scenarios above, by reason:
     followed by ".3"; Rule 24c)
   - A23 (a book with no cover image sent with the placeholder image as
     its front cover; Rule 24b)
+  - the keywords in another order than typed
+    ([→ Article landing page & reading A11](U13-article-landing-page-and-reading.md#a11);
+    Rule 24d; scenario 6 accepts any order)
 - **No seed**:
   - a digital format's product in the ONIX tool's file stating a file
     size worked out from the format's files approved with "Approve
@@ -2424,7 +2434,16 @@ FJW "Westerns (Fiction)", and nothing else: no FJ, no "Texte libre",
 no scheme-20 `Subject`. No page error and no server error. On OJS and
 OPS (`publicknowledge`, `manager.maya`, two runs) the "Metadata" tab
 with "Enable subject metadata" ticked offered no "Thema Subjects", and
-Tools › "Import/Export" listed no ONIX tool.
+Tools › "Import/Export" listed no ONIX tool. The keywords' order:
+the filter joins `$publication->getData('keywords')` as it comes, and
+takes the Thema entries from `getData('subjects')` the same way; both
+lists are read with no order (note f-a11 of the article landing page's
+spec). Test run 2026-12-22 (scenario 6) on CI: the seeded "tides;
+harbours; lighthouses" read "lighthouses; harbours; tides". Test run
+2026-12-23, five runs of five: with the first keyword's database row
+written again, its value unchanged, just before the export, the file
+read "harbours; lighthouses; tides". The order of two Thema categories
+was not driven that way.
 
 <a id="fn-m"></a>
 **m** — OMP `plugins/importexport/native/filter/NativeXmlPublicationFormatFilter.php`:

@@ -714,6 +714,10 @@ one-line description under its heading (Rule 6). <sup>m</sup>
     Review Stage" holding "Discussion (Review)" alone;
   - on a preprint server: Production Stage "Discussion (Production)" and
     "Assign Editor".
+  - A site upgraded straight from 3.3 has fewer templates: no "Assign
+    Editor" at any stage and, on a press, no "Index Requested" or "Index
+    Completed" ⚠ [A39](#a39). Its "Discussion (…)" templates are named in
+    the wrong language ⚠ [A38](#a38). <sup>td25</sup>
   - The "Discussion (…)" templates' text is "Please enter your message.";
     the others hold a letter about the submission that opens "Dear
     {$recipientName}," (the placeholder shown as a tag), except a
@@ -1514,6 +1518,7 @@ Left out of the scenarios above, by reason:
   - A34 (an overdue task's "Edit" refused until its due date moves; Rule 15f)
   - A35 (a Copyeditor's "Workflow Files" with every stage greyed once the submission is at Production; Rule 14a)
   - A36 (a manager-level person taken off an item while its window is open, told "An unexpected error has occurred" on a reply; Rule 13d)
+  - A38 and A39 (a site upgraded straight from 3.3: its "Discussion (…)" templates named in the wrong language, and no "Assign Editor" template; Settings bullet 1)
   - OMP1 (a press's reviewers listed as "Internal Reviewer"; Rule 20; scenario 11 marks it)
   - OPS1 (a preprint server's empty "Assign Editor" template; Rule 10e; scenario 3 marks it)
 - **No seed**:
@@ -1553,6 +1558,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A34](#a34) | An overdue task's "Edit" refuses every "Save" until its due date is moved to today or later | 🐞 | medium | issues (claude), 2026-10-09 — re-verified |
 | [A36](#a36) | A manager's reply after being taken off a discussion gets "An unexpected error has occurred" instead of the reason | 🐞 | low | issues (claude), 2026-10-09 — re-verified |
 | [A37](#a37) | A site upgraded to 3.6 keeps the tasks table's old "status" column that a fresh install no longer has | 🐞 | low | issues (claude), 2026-12-09 — re-verified |
+| [A38](#a38) | On a site upgraded straight from 3.3, the "Discussion (…)" templates are named in the wrong language | 🐞 | user-visible | — |
 | [OMP1](#omp1) | A press's discussion window lists an External Review reviewer as "Internal Reviewer" | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OPS1](#ops1) | A preprint server's "Assign Editor" template has no text, and choosing it leaves the message box showing text "Save" ignores | 🐞 | low · crash: server | issues (claude), 2026-10-02 — re-verified |
 | [A12](#a12) | An hour after writing it, an Author or assistant can change nothing in their own discussion | ❓ | user-visible | — |
@@ -1565,6 +1571,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A27](#a27) | During Login As, a reply is headed with one person's name and logged under another's | ❓ | minor | — |
 | [A30](#a30) | A task whose owner leaves the submission is left with no owner, and nothing says so | ❓ | minor | — |
 | [A35](#a35) | Once a submission is at Production, a Copyeditor is offered "Workflow Files" with every stage greyed | ❓ | minor | — |
+| [A39](#a39) | A site upgraded straight from 3.3 has no "Assign Editor" template at any stage | ❓ | minor | — |
 | [OPS2](#ops2) | A preprint server offers a "Workflow Files" source that never holds a file | ❓ | minor | — |
 
 ### All apps
@@ -1985,6 +1992,38 @@ three upgrade paths run the same step. The ORE project's production
 branch does not get it, since its sites were installed fresh.
 Since: 2025-09-01 (pkp/pkp-lib#11699) · Basis: probe, 2026-12-09. <sup>[f-a37](#fn-a37)</sup>
 
+<a id="a38"></a>
+**A38 — On a site upgraded straight from 3.3, the "Discussion (…)" templates are named in the wrong language** · 🐞 · user-visible.
+On a journal upgraded from 3.3 straight to 3.6, a Journal Manager who
+uses the French (Canada) interface opens Settings › Workflow › "Tasks
+and Discussions" and reads "Discussion (Submission)", "Discussion
+(Review)", "Discussion (Copyediting)" and "Discussion (Production)".
+They expect the French names a journal upgraded from 3.4 or 3.5 shows:
+"Discussion (soumission)", "Discussion (évaluation)", "Discussion
+(révision)" and "Discussion (production)".
+
+A press shows the same English names, except on its Internal Review
+Stage, whose template reads "Discussion (évaluation)" as it should. On a
+preprint server it is the English interface that is wrong: its
+"Discussion (Production)" reads "Discussion (production)", the French
+name.
+
+3.6 is not released, so no released site has these names yet.
+Basis: probe, 2026-12-23. <sup>[f-a38](#fn-a38)</sup>
+
+<a id="a39"></a>
+**A39 — A site upgraded straight from 3.3 has no "Assign Editor" template at any stage** · ❓ · minor.
+After an upgrade from 3.3 straight to 3.6, Settings › Workflow › "Tasks
+and Discussions" lists no "Assign Editor" template at any stage, and a
+press also lacks "Index Requested" and "Index Completed". A site
+upgraded from 3.4 or 3.5 has them all, as a fresh install does; on a
+preprint server upgraded that way the template is named "Editor
+Assigned". A site that went from 3.3 to 3.5 and then to 3.6 was not
+seen.
+Question: should an upgrade straight from 3.3 bring these templates too?
+Lean: yes, a defect; an upgrade from 3.4 or 3.5 brings them.
+Basis: probe, 2026-12-23. <sup>[f-a39](#fn-a39)</sup>
+
 ### OMP
 
 <a id="omp1"></a>
@@ -2239,6 +2278,9 @@ Basis: probe. <sup>[f-ops2](#fn-ops2)</sup>
 <a id="fn-td24"></a>
 **td24** — Live-probed 2026-12-15 (Rule 1; all three apps, and OJS on `ore`) at pkp/ui-library#1092 `d14242de2e` before its merge (squashed as `21d89ad78d`; on `ore` #1093 as `0ddc7c7e3b`), pkp/pkp-lib#12411, with the kept check `shared/playwright/checks/sync/ui-library-1092/walk.js`: discussions and a task named with spaced prose (99–113 characters), 255 characters and a 103-character word, read on the editor's workflow and the reviewer's steps 3 and 4 at 1024, 1280 and 1600 px. Every name wrapped inside its cell and nothing scrolled sideways; on the editor's workflow at 1280 px "Name" 177 px, "Activity" 134 px, a 255-character name over 15 lines. Before the change (`bb10ceeb`) the table, and the panel with it, grew to 1129 px in the workflow window's 550 px, which scrolled sideways, and the reviewer's step 4 page scrolled sideways. `DiscussionManagerCellName.vue` (`max-w-[40em]`, `[overflow-wrap:anywhere]`), `DiscussionManagerCellActivity.vue` (`max-w-[25em]`).
 
+<a id="fn-td25"></a>
+**td25** — Live-probed 2026-12-23 (Settings bullet 1; A38, A39; all three apps, two runs each, on PostgreSQL): PKP's default datasets of 3.3.0.25, 3.4.0.13 and 3.5.0.7, each upgraded straight to `main` (lib/pkp `9329705245`) with `php tools/upgrade.php upgrade`, then Settings › Workflow › "Tasks and Discussions" read in English and in French (Canada); kept script `shared/playwright/checks/U49/I4-1223/check.js` (`PART=direct` for 3.3, `PART=own` for 3.4 and 3.5). From 3.3, in English: OJS "Discussion (Submission)"; "Discussion (Review)"; "Discussion (Copyediting)", "Request Copyedit"; "Discussion (Production)", "Galleys Complete", "Ready for Production"; OMP the same, with "Discussion (Review)" on Internal Review too; OPS "Discussion (production)" alone. In French, OJS and OMP listed the same English names, except OMP's Internal Review "Discussion (évaluation)"; OPS "Discussion (production)". From 3.4 and from 3.5, in English: the fresh install's templates (note ai), OPS's second one named "Editor Assigned"; in French: "Discussion (soumission)", "Discussion (évaluation)", "Discussion (révision)", "Discussion (production)", with "Assigner un-e rédacteur-trice" on OJS and OMP and "Rédacteur-trice assigné" on OPS.
+
 <a id="fn-a2"></a>
 **f-a2** — `DiscussionManagerFormModal.vue` `#description` = `discussion.form.description` "Open for What? Open to What? Beyond Content" (lib/pkp `locale/en/submission.po`), for add and edit alike. Live-probed 2026-09-04 (Reviewer's review probes, the reviewer's "Add" window). Live-probed 2026-09-23 on all three apps: the line in every "Add" window (Journal Manager, Site Administrator, Editor, Section Editor, Copyeditor, Author, a Reviewer under each review type) and every "Edit" window driven.
 Issue report: [pkp-e2e#426](https://github.com/pkp/e2e/issues/426) ([docs/issues/U37-A2-discussion-window-placeholder-subtitle.md](../issues/U37-A2-discussion-window-placeholder-subtitle.md)).
@@ -2398,6 +2440,12 @@ after the upgrade, absent on a fresh install of the same checkouts. Not
 in the suites: they run on fresh installs. From the housekeeping Lead of
 2026-11-09; open regression row in ci-triage.
 Issue report: [pkp-e2e#1172](https://github.com/pkp/e2e/issues/1172) ([docs/issues/2026-11-09-pkp-lib-11699.md](../issues/2026-11-09-pkp-lib-11699.md)).
+
+<a id="fn-a38"></a>
+**f-a38** — Live-probed 2026-12-23 (note td25). By the code, `I12593_EmailToTaskTemplates::up()` (lib/pkp `classes/migration/upgrade/v3_6_0/`) finds each default template of a site coming from 3.3 named by its key (`DISCUSSION_NOTIFICATION_SUBMISSION`) and translates it with `__(…, [], $locale)`, where `$locale` is left over from the earlier loop over the customized templates; the row's own language is `$item->locale`. So every language's row takes the name in one language. On OPS no customized template sets `$locale`: the upgrade log carries "PHP Warning:  Undefined variable $locale". The names stored after the upgrade read the same as the screens. A press's Internal Review template comes from another step, `I12593_DiscussionInternalReviewTemplate`. In French, "Request Copyedit", "Galleys Complete" and "Ready for Production" also read in English after 3.3: they have no French name stored, where a journal from 3.4 or 3.5 has "Demande de révision", "Épreuves complétées" and "Prêt pour production"; not traced, and not part of this entry.
+
+<a id="fn-a39"></a>
+**f-a39** — Live-probed 2026-12-23 (note td25): no `EDITOR_ASSIGN_SUBMISSION`, `EDITOR_ASSIGN_REVIEW` or `EDITOR_ASSIGN_PRODUCTION` row among the stored templates after an upgrade from 3.3 on any app, nor `INDEX_REQUEST` or `INDEX_COMPLETE` on OMP; all present after 3.4 and 3.5. The cause is not traced. What would settle it: the step of the 3.3 upgrade that drops or skips these templates, and what the Participants panel's "Assign" window then offers. The route 3.3 → 3.5 → `main` was driven only on installs holding an unfinished submission begun on 3.3, whose upgrade to `main` stops, so its templates were never read.
 
 <a id="fn-omp1"></a>
 **f-omp1** — Note n: the reviewer group is the first of the press's two reviewer groups the database returns. Live-probed 2026-09-23 on OMP, two fresh presses: "External Reviewer" in one run's manager window, "Internal Reviewer" in others, the manager's, the Author's and the reviewer's windows differing; OJS prints "Reviewer".

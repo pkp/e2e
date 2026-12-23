@@ -182,6 +182,10 @@ leave question; a window closed or left this way saves nothing either.
    - 9a. A book outside a series with no terms has no such line, so its
      summary opens with the empty line.
    - 9b. An ISBN never appears, although the label names it ⚠ [A3](#a3).
+   - 9c. The keywords come in no fixed order, not always the order they
+     were typed in ⚠
+     [→ Article landing page & reading A11](U13-article-landing-page-and-reading.md#a11).
+     <sup>td8</sup>
 10. **The interface language.** A feed speaks the interface language it
     is read in: read after switching the journal's pages to French (or
     through a French address), the titles, abstracts and the section and
@@ -544,9 +548,12 @@ footnote. <sup>s</sup>
      feeds: "Gamma"'s summary opens with the line "Section: Articles"
      ("Section: Preprints" on a preprint server; on a press, whose book is
      in no series, no such line), then the lines "Categories: Cat One, Cat
-     Two", "Keywords: tides, moon", "Subjects: Oceanography" and
-     "Disciplines: Marine science", then an empty line and "Currents turn
-     at dusk." (Rule 9; Settings bullet 5).
+     Two", "Keywords: tides, moon" or "Keywords: moon, tides" (either
+     order passes,
+     [→ Article landing page & reading A11](U13-article-landing-page-and-reading.md#a11)),
+     "Subjects: Oceanography" and "Disciplines: Marine science", then an
+     empty line and "Currents turn at dusk." (Rules 9, 9c; Settings
+     bullet 5).
    - **A number below the count**: reopen the window, type 2 in "Number of
      publications to display" in place of 30 and press "OK": "Your changes
      have been saved." shows. The visitor reloads the three feeds: each
@@ -703,6 +710,9 @@ Left out of the scenarios above, by reason:
   - A5 {OJS} (a new journal's list choice; Rule 17; scenario 4 reads it)
   - A6 (the "License Terms" in the copyright line, with their paragraph
     tags; the channel table)
+  - the keywords in another order than typed
+    ([→ Article landing page & reading A11](U13-article-landing-page-and-reading.md#a11);
+    Rule 9c; scenario 5 accepts either order)
 - **Owned by another feature**:
   - enabling and disabling "Web Feed Plugin" on "Installed Plugins", its
     confirmation and its messages (Actors row 4; *Plugins management*)
@@ -911,7 +921,7 @@ preprint servers made for the check; the `td` notes record what was seen.
 **td7** — Live-probed 2026-09-25 (Rule 8; the channel table), all three apps, each text set on screen and the feeds read after each save: the title was the context's name, the link its home page; the description was empty on a new context, filled by the search indexing "Description" alone, and replaced by "Journal Summary" ("Press Summary", "Server Summary") once saved; Atom named the principal contact and address, RSS 2.0 added the technical support contact after the Contact tab's save; the language read "en"; the copyright parts appeared once "License Terms" was saved, with its tags (A6). RSS 1.0's publisher read OJS's "Publisher", OMP's "Press Publisher Name" and, on OPS, "Array" (OPS1); its ISSN was the online ISSN until a print ISSN was saved (OJS); the Masthead tabs of a press and a server have no ISSN field, and their feeds carry none.
 
 <a id="fn-td8"></a>
-**td8** — Live-probed 2026-09-25 (Rule 9; A3), all three apps: ticked and "OK", each summary opened "Section: Articles" ("Series: K1 Series" on a press), "Categories: Cat One, Cat Two", "Keywords: Array, Array", "Subjects: Array" and "Disciplines: Array" (A7, retired; the terms worded as entered since 2026-12-04, note f-a7), then an empty line and the abstract; a book outside any series with no terms opened with the empty line (OMP). No ISBN line appeared with an ISBN-13 saved on the book's publication format. Unticked, the abstract alone.
+**td8** — Live-probed 2026-09-25 (Rule 9; A3), all three apps: ticked and "OK", each summary opened "Section: Articles" ("Series: K1 Series" on a press), "Categories: Cat One, Cat Two", "Keywords: Array, Array", "Subjects: Array" and "Disciplines: Array" (A7, retired; the terms worded as entered since 2026-12-04, note f-a7), then an empty line and the abstract; a book outside any series with no terms opened with the empty line (OMP). No ISBN line appeared with an ISBN-13 saved on the book's publication format. Unticked, the abstract alone. Test run 2026-12-23 (Rule 9c; scenario 5), all three apps: with the row of the first keyword, "tides", written again in the database, its value unchanged, just before the feed was read, the summary read "Keywords: moon, tides" on three runs of three (on a press after a first set of three that kept "tides, moon").
 
 <a id="fn-td9"></a>
 **td9** — Live-probed 2026-09-25 (Rule 10), all three apps: with the public pages switched to French, the box read "Dernières publications" with "Logo Atom", "Logo RSS2" and "Logo RSS1"; its Atom link opened `…/fr_CA/gateway/plugin/WebFeedGatewayPlugin/atom` with the French title and abstract and the labels "Rubrique" (OJS), "Séries" (OMP), "Série" (OPS), "Catégories", "Mots-clés", "Sujets" and "Discipline(s)"; RSS 2.0's language read "fr-CA". The French address typed directly gave the same. Parts with no French text fell back to English.

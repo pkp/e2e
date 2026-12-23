@@ -368,7 +368,11 @@ In French most of its headings and descriptions are raw codes
     reads "Unassigned version ({date})": an item's first until given a
     stage, or a copy of a stage-less version with none chosen (the
     dialog's stage select arriving on a stage offers no blank choice).
-    Two made the same day share one name ⚠ [A9](#a9). <sup>i</sup>
+    Two made the same day share one name ⚠ [A9](#a9). The date is the
+    day the version was created. An upgrade from 3.3, 3.4 or 3.5 fills it
+    in for the versions already there, an item's first version taking the
+    day the item was submitted and any later one the day it was last
+    changed, and can stop over it ⚠ [A21](#a21). <sup>i</sup>
 11b. **Creating a version by program.** Programs outside the apps can
     also create a version through the install's programming interface,
     the one the workflow's own screens use. The request is refused
@@ -1331,6 +1335,9 @@ Left out of the scenarios above, by reason:
     (Rule 7): no seed leaves a version pointing at a deleted issue, and
     deleting the issue on the Issues screen empties the version's choice
     instead of leaving it dangling
+  - an upgrade completing on a site that holds an incomplete submission
+    begun on 3.3 (Rule 11a), the guard for A21: the test installs are
+    never upgraded, so no browser suite can run it
 - **Owned by another feature**:
   - the entry page saving for whoever may edit the publication (Actors
     row 6; *Publication metadata*)
@@ -1393,6 +1400,7 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A16](#a16) | A version created by program with a cover image the app accepts is created without the cover, and the picture is left unused | 🐞 | minor | — |
 | [A17](#a17) | A program creating a version is refused unless it sends a version number the app throws away | 🐞 | low | issues (claude), 2026-10-23 — re-verified |
 | [A18](#a18) | "Create New Version" logs a file upload nobody made, under the editor's name | 🐞 | minor | — |
+| [A21](#a21) | The upgrade to `main` stops with a database error, and leaves the site broken, when the site holds one incomplete submission begun on 3.3 | 🐞 | user-visible · crash: server | — |
 | [OJS2](#ojs2) | Editor's "Schedule Only" publishes the article at once when the journal has no published issue | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [OJS5](#ojs5) | Editor's refused "Confirm" in "Review Publishing Details" opens a second, emptied copy of the panel that keeps coming back | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
 | [OPS1](#ops1) | A preprint posted with a future "Date Posted" stays "Scheduled" for good and never goes public | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
@@ -1769,6 +1777,36 @@ Question: should a version's notice carry its Update Type, at least for
 a "Retraction" or a "Withdrawal"? Lean: yes. A retraction that looks
 like a routine amendment misleads readers about whether the work still
 stands. Basis: probe, 2026-12-15. <sup>[f-a20](#fn-a20)</sup>
+
+<a id="a21"></a>
+**A21 — The upgrade to `main` stops with a database error, and leaves the site broken, when the site holds one incomplete submission begun on 3.3** · 🐞 · user-visible · crash: server.
+The server's administrator upgrades a site to `main`, by running
+`php tools/upgrade.php upgrade` on the server or by pressing "Upgrade
+Open Journal Systems" ("Upgrade Open Monograph Press", "Upgrade Open
+Preprint Systems") on the upgrade page, `/index/en/install/upgrade`
+under the site's address. They expect the upgrade to complete. It stops
+partway with a database error when an author once began a submission on
+3.3 and never submitted it. The command prints "ERROR: Upgrade failed: DB: …"; the page shows
+"Errors occurred during installation:" and "A database error has
+occurred: …". Both messages name "created_at", the versions' creation
+date, which the upgrade leaves empty for that submission.
+
+One such submission is enough. It stops the upgrade straight from 3.3,
+and also on a site that has moved to 3.4 or 3.5 since, where the
+submission is still in its author's list, waiting to be completed. An
+incomplete submission begun on 3.4 or 3.5 does not stop it.
+
+The database is left between the two versions. With 3.5's code put back
+after a failed upgrade from 3.5, "My Submissions" fails with a server
+error and a blank page in every app, and so does a preprint server's
+home page; a journal's and a press's home page still open. Running the
+upgrade again fails on another error, even with the submission deleted
+from the database. The only way back found is a copy of the database
+made before the upgrade.
+
+No numbered release carries this yet, so it can be fixed before the
+first one that does.
+Since: 2025-05-30 (pkp/pkp-lib#10669) · Basis: probe, 2026-12-23. <sup>[f-a21](#fn-a21)</sup>
 
 ### OJS
 
@@ -3286,6 +3324,55 @@ French, and the word "Correction" was in neither page. Eidos's
 whatever the type, and no template of either theme reads `updateType`
 (code read).
 
+<a id="fn-a21"></a>
+**f-a21** — `PKP\migration\upgrade\v3_6_0\I4860_MigratePublicationAddCreatedAt::up()`,
+added by pkp-lib `958592a159` (pkp/pkp-lib#10669, 2025-05-30; in no
+numbered release), adds `publications.created_at`, fills it from
+`last_modified`, then overwrites each submission's first publication
+with `submissions.date_submitted`, empty or not, and makes the column
+NOT NULL. `upgrade.xml` runs it on every path from 3.3 to 3.5
+(`minversion="3.3.0.0" maxversion="3.5.9.9"`). On 3.3
+`date_submitted` stays NULL until the wizard's last step
+(`PKPSubmissionSubmitStep4Form::execute()`), and no migration to 3.4 or
+3.5 fills it; on 3.4 and 3.5 "Begin Submission" already stores one
+(`Repository::add()`) (code).
+Live-probed 2026-12-23 on PKP's default dataset of each stable branch
+(3.3.0.25, 3.4.0.13, 3.5.0.7), OJS, OMP and OPS, two runs each,
+PostgreSQL, to `main` at lib/pkp `9329705245`. The submission: the 3.3
+wizard's first page filled in, "Save and continue" pressed once, left on
+"2. Upload Submission". With it, 3.3 → `main`, 3.3 → 3.4 → `main` and
+3.3 → 3.5 → `main` each stopped at the step to `main`: the tool printed
+"ERROR: Upgrade failed: DB: SQLSTATE[23502]: Not null violation: 7
+ERROR:  column "created_at" of relation "publications" contains null
+values (…)" and exited 2. Without it, 3.3 → `main` completed. A
+submission begun on 3.4 or on 3.5 and left at "Details" did not stop the
+upgrade from that version ("Successfully upgraded to version 3.6.0.0").
+The upgrade page was driven from 3.5: "Errors occurred during
+installation:" / "A database error has occurred: SQLSTATE[23502]: Not
+null violation …" with the same column. On 3.5 the author's My
+Submissions listed the submission with "Complete submission".
+After the failure the tool reverts one migration, meets "Downgrade not
+supported" on the next and stops; the stored version number still read
+the old one. The second run, and a third with the submission deleted in
+the database, stopped on other errors: from 3.5 "relation
+"reviewer_recommendations" already exists"; from 3.4 "column "redirect"
+of relation "site" does not exist"; from 3.3 "column best.assoc_id does
+not exist" (OPS "relation "journals" does not exist"). From 3.4 and 3.5
+the tool also said "Check and correct the error and try the upgrade
+again. We recommend restoring from backup, though you may be able to
+continue without doing so." With 3.5's code back on the database left by
+the first failure, `GET /index.php/publicknowledge/en/dashboard/mySubmissions`
+answered 500 on the three apps, and `GET /index.php/publicknowledge/en`
+500 on OPS (server log: "column pc.seq does not exist") and 200 on OJS
+and OMP. Going back to 3.3's or 3.4's code was not driven, nor was
+completing or deleting the submission on screen before the upgrade.
+MySQL and MariaDB: the migration alone, over two hand-made tables, one
+run each under the server's default `sql_mode`, stopped too (MySQL 8.0
+"1138 Invalid use of NULL value", MariaDB 10.11 "1265 Data truncated for
+column 'created_at'"); a whole upgrade was not run there. The fix (code;
+not tried): leave `created_at` at `last_modified` where `date_submitted`
+is empty. Kept check `shared/playwright/checks/U49/I4-1223/check.js`.
+
 <a id="fn-ojs1"></a>
 **f-ojs1** — OJS1 (retired). Live 2026-08-28 (metadata spec, register A1): with
 "Require the author to provide a plain language summary…" on, the
@@ -3824,5 +3911,7 @@ is homed at
   `ops/classes/observers/listeners/SendPostedAcknowledgement.php`
 - `lib/pkp/classes/task/PublishSubmissions.php` +
   `{app}/classes/scheduler/Scheduler.php`
+- `lib/pkp/classes/migration/upgrade/v3_6_0/I4860_MigratePublicationAddCreatedAt.php`
+  — the upgrade step that fills the versions' creation date (A21)
 - `ojs/plugins/themes/eidos/templates/components/article/tab-article.blade`
   — the Eidos article page's "Amendment Notice" (Rule 13a)

@@ -64,7 +64,7 @@ step 8).
 | U42 | Citations & references | OJS OMP OPS | | pending |  |
 | U43 | Funding | OJS OMP OPS | | pending |  |
 | U44 | Identifiers (publisher IDs & URN) | OJS OMP OPS | | pending |  |
-| U45 | DOIs | OJS OMP OPS | | pending |  |
+| U45 | DOIs | OJS OMP OPS | | pending | To drive (seen 2026-12-22, in Chromium and Firefox, not on `main`): on Settings › Distribution › "DOIs" › "Registration" with an agency saved, choosing another can draw its boxes twice or leave the saved agency's beside them, and "Save" sends them all, an empty "Username" among them; save Crossref with a depositor and an account, reload, choose "DataCite", then "Crossref" again (`checks/issues/crossref-settings-browser-fills-saved-login/walk.js` reads the first pair for this reason). |
 | U46 | Galleys | OJS OPS | | pending |  |
 | U47 | Media files | OJS OMP OPS | | pending |  |
 | U48 | JATS & Body Text | OJS | | pending |  |
@@ -87,7 +87,7 @@ step 8).
 | U66 | Institutions | OJS OMP OPS | | pending |  |
 | U67 | Archiving & preservation | OJS | | pending |  |
 | U68 | Catalog browse | OMP | | pending |  |
-| U69 | Monograph landing page | OMP | | pending |  |
+| U69 | Monograph landing page | OMP | | pending | To drive (seen 2026-12-23, `main` guards the spot): a chapter whose only contributor has the role "Author", not "Chapter Author": its page shows no "How to Cite" and the citation addresses answer 500 (`CitationStyleLanguagePlugin::setBookChapterAuthors()`, `array_udiff()` with `$citationData->author` null, line 1045 at `6d955e15e0`; the role was set in the database). |
 | U70 | Catalog management | OMP | | pending |  |
 | U71 | Internal Review stage | OMP | | pending |  |
 | U72 | Chapters & work type | OMP | | pending |  |

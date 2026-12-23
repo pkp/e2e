@@ -1419,7 +1419,11 @@ Left out of the scenarios above, by reason:
   - the guard for A11 (Fields "Keywords:"; issue report
     `docs/issues/U13-A11-keywords-order-not-kept.md`): keywords shown in
     the order typed on the page and in the "Metadata" form (a unit test
-    in pkp-lib reads entries stored with `seq` against primary-key order) [report 2026-10-01]
+    in pkp-lib reads entries stored with `seq` against primary-key
+    order), and, in the scenarios that accept any order until then, in
+    the feeds' "Keywords:" line ([Web feeds](U18-web-feeds.md), scenario
+    5) and a press's ONIX file
+    ([ONIX metadata & export](U74-onix-metadata-export.md), scenario 6) [report 2026-10-01]
   - the guard for A13 (Rule 12a; issue report
     `docs/issues/U13-A13-new-version-preview-reader-called-outdated.md`),
     written once A13 is fixed: a new version's "PDF" (and, on a journal,
@@ -1818,17 +1822,26 @@ Keywords typed "tide" then "current" can show on the article's, book's
 or preprint's page as "Keywords: current, tide", and in a preprint
 server's lists as "current" then "tide". The editor expects the order
 they typed.
-The app saves the order and never reads it back, so the page shows the
-keywords in whatever order the database returns them. Once they show in
-another order, the next save of the publication stores that order, and
-the typed order is kept nowhere. Nothing tells the editor.
-On a freshly installed site the typed order holds; it turns only after
-the database has stored the rows of one list out of order, which an
+The "Keywords:" line of the web feeds
+([Web feeds](U18-web-feeds.md), its Rule 9c) and the keywords in a
+press's ONIX file
+([ONIX metadata & export](U74-onix-metadata-export.md), its Rule 24d)
+turn the same way.
+The app saves the order, but in all these places it shows the keywords
+in whatever order the database returns them. Nothing tells the editor.
+Two points were read from the code, not yet seen on screen:
+Publication › "Metadata" lists the keywords in the saved order even
+while the page shows another; and a save that leaves the keywords
+alone, such as one on "Title & Abstract" or publishing, saves the turned
+order, after which the typed order is kept nowhere.
+On a freshly installed site the typed order holds; when it turns depends
+on how the database has stored the list and how it looks it up, which an
 editor cannot see coming. Subjects, disciplines and supporting agencies
 are stored and read the same way.
 The keywords are typed as described in
 [Publication metadata](U40-publication-metadata.md), its Rule 7.
-Basis: probe, 2026-10-01. <sup>[f-a11](#fn-f-a11)</sup>
+Basis: probe, 2026-10-01; the feeds and the ONIX file, test run, 2026-12-23. <sup>[f-a11](#fn-f-a11)</sup>
+Report: refresh owed — pkp/pkp-lib#9906 (2026-12-07; `33a47e07db` on `main`, `c9944f479a` on 3.5) added `orderBy('seq')` to `Repository::getBySymbolic()`, through which the report's `PKPMetadataForm::getVocabEntryData()` and 3.5's `DAO::setControlledVocab()` read; `DAO::fromRow()` on `main` still has no order. Walk the Steps again on `main` and on 3.5: by the code, on `main` the page still turns while the form at step 6 shows the typed order and its "Save" stores it (step 7), so a save elsewhere or a publish is what loses it, and 3.5 shows none of it (Affects, Impact, way round, Cause, the fix's `getBySymbolic()` line and the backport change with that). Reach gains the web feeds' "Keywords:" line and a press's ONIX file, both seen turned in test runs; in the ONIX file the order of the Thema categories picks the main subject (`MonographONIX30XmlFilter`, code, not walked) ; `ore`'s copy of this entry (`lines/ore/docs/specs/`) takes the same correction once the walk has run there too (2026-12-23)
 
 <a id="a12"></a>
 **A12 — An unpublished first version still dates the article** · ❓ · minor.
@@ -3665,20 +3678,34 @@ Issue report: [pkp-e2e#243](https://github.com/pkp/e2e/issues/243) ([docs/issues
 <a id="fn-f-a11"></a>
 **f-a11** — Note c: `PKP\publication\DAO::fromRow()` reads the keyword
 entries (with the subjects, disciplines and supporting agencies) with
-no `orderBy`; the `seq` that `controlledVocab\Repository::insertBySymbolic()`
-writes 1, 2, … is never read. The order returned follows the query plan
+no `orderBy`, so it ignores the `seq` that
+`controlledVocab\Repository::insertBySymbolic()` writes 1, 2, …. The
+order returned follows the query plan
 (a hash on the entries gives the reverse of the rows' order on disk, a
 hash on the vocabularies the disk order) and the rows' place on disk.
-Every publication save (`DAO::update()` → `saveControlledVocab()`),
+The "Metadata" form reads through `Repository::getBySymbolic()`, ordered
+by `seq` since pkp/pkp-lib#9906 (`33a47e07db`, 2026-12-07); before it,
+the form turned with the page (walked 2026-10-01, all three apps, its
+"Save" storing the turned order). Code read 2026-12-23 at pkp-lib
+`9329705245`, not walked since that change. Every publication save
+(`DAO::update()` → `saveControlledVocab()`),
 publishing and scheduling included, deletes the entries and writes them
-again in the order just read. Seen on OPS test runs 2026-09-25 (twice)
+again: the keywords the form sent, or else those just read by
+`fromRow()`. Seen on OPS test runs 2026-09-25 (twice)
 and 2026-09-26 (scenarios 1 and 10): keywords seeded "tide", "current"
 read "Keywords: current, tide"; in the OJS test database on 2026-09-26
 the same seed's keywords were stored "current" first after the seed's
 publish on four runs, in the typed order on later ones. Probed
 2026-09-26, OJS and OPS: moving one keyword's row on disk turned
 scenario 1's line to "current, tide" on four runs of four; four plain
-"Save"s on Publication › Metadata kept "alpha, beta, gamma".
+"Save"s on Publication › Metadata kept "alpha, beta, gamma". Test runs
+2026-12-22 (CI, a press's ONIX file) and 2026-12-23 (one keyword's row
+written again, its value unchanged: the ONIX file on OMP, the web
+feeds on all three apps): the keywords in another order than seeded
+(notes td26 and td8 of those specs). Kept script:
+`shared/playwright/checks/issues/keywords-order-not-kept/walk.js`, which
+turns the order the same way and reads the page and the form; it does
+not open the feeds or the ONIX file.
 Issue report: [pkp-e2e#247](https://github.com/pkp/e2e/issues/247) ([docs/issues/U13-A11-keywords-order-not-kept.md](../issues/U13-A11-keywords-order-not-kept.md)).
 
 <a id="fn-f-a12"></a>
