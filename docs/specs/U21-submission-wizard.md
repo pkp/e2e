@@ -3720,7 +3720,7 @@ not driven.
 The report's walk, 2026-12-23, on the default dataset: an Editor's own draft
 finished by a Journal Manager failed the same way on OJS and OMP. On 3.5 the
 three apps failed, OPS in the comments' email (note fn-a35).
-Issue report: [docs/issues/U21-A34-submit-fails-disabled-editor-on-draft.md](../issues/U21-A34-submit-fails-disabled-editor-on-draft.md).
+Issue report: [pkp-e2e#1294](https://github.com/pkp/e2e/issues/1294) ([docs/issues/U21-A34-submit-fails-disabled-editor-on-draft.md](../issues/U21-A34-submit-fails-disabled-editor-on-draft.md)).
 
 <a id="fn-a35"></a>
 **fn-a35** — Side effects "The comments box becomes a discussion", A35.
@@ -3752,7 +3752,7 @@ email and the submit fails at this point instead: driven on OPS 3.5 for the
 issue report, 2026-12-23; 3.4 by the code.
 The ruling, on pkp/pkp-lib#11677 (2025-07-31): "Disabled users should not
 receive emails, but we can expect that they'll be assigned to submissions."
-Issue report: [docs/issues/U21-A34-submit-fails-disabled-editor-on-draft.md](../issues/U21-A34-submit-fails-disabled-editor-on-draft.md).
+Issue report: [pkp-e2e#1294](https://github.com/pkp/e2e/issues/1294) ([docs/issues/U21-A34-submit-fails-disabled-editor-on-draft.md](../issues/U21-A34-submit-fails-disabled-editor-on-draft.md)).
 
 <a id="fn-omp1"></a>
 **fn-omp1** — OMP divergence points: `StartSubmission` (OMP) adds
