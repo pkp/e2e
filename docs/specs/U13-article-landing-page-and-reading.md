@@ -148,7 +148,7 @@ right (Rule 21b, [A19](#a19)).
 |------------------|-----------|-------|
 | **Return arrow** | — | An arrow with no visible text. A screen reader reads "Return to Issue Details" for a journal article in an issue ⚠ [OJS6](#ojs6), "Return to Article Details" for one in no issue, and "##article.return##" on a preprint server ⚠ [OPS5](#ops5). Opens the article's page. <sup>d</sup> |
 | **Title** | — | The galley's version's title, a link to the article's page. <sup>d</sup> |
-| **"Download"** | — | Downloads the PDF under its file name. A screen reader reads "Download PDF". <sup>d</sup> |
+| **"Download"** | — | Downloads the PDF under its file name, a space in the name saved as a plus sign ⚠ *[Submission files](U36-submission-files.md#a31)* A31. A screen reader reads "Download PDF". <sup>d</sup> |
 
 **The HTML reader page** {OJS}. Opened from an HTML galley (Rule 11): the
 same bar with the return arrow ("Return to Article Details") and the

@@ -24,6 +24,8 @@
  * - A29 🐞: S9 reads the screen-reader status on the empty panel and after
  *   a finished upload; nothing reads it right after "Cancel upload".
  * - A30 🐞: S4 leaves "Edit a file" with "Cancel" only.
+ * - A31 🐞: no file S4 or S8 downloads has a space in its name.
+ * - A32 🐞: the fleets run at UTC, where the dates S5 and S8 read are right.
  * - A4–A6, A8–A10, A13–A24, A26–A28, OPS1: not on these scenarios' paths.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
@@ -43,7 +45,10 @@
  * question nobody expects keeps its window open; S8 reads the Reviewer's
  * "Reviewer Files" before and after a reload. Downloads are read through
  * Playwright's download event (the suggested name), never by fetching a
- * file address.
+ * file address. S5 takes "today" in UTC before and after the upload, so a
+ * run that crosses midnight passes on either day; S8 compares days, since
+ * the workflow's list writes "2026-12-23" and the older lists "December 23,
+ * 2026".
  * Two reads differ from the letter of a bullet: S6 reads "newest first" on
  * the test's own note, since the seeded note and the upload share one
  * second and tie (`.reports/U36/test-ojs-findings.md` T-ojs-1); S9 does not
@@ -70,6 +75,12 @@ const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmi
 const {ReviewWizardPage} = require('../../../../shared/playwright/pages/ReviewerPages.js');
 const {SubmissionWizardPage} = require('../pages/SubmissionWizardPage.js');
 const {
+    openAddReviewerModal,
+    selectReviewer,
+    openFilesToBeReviewed,
+    cancelAddReviewer,
+} = require('../pages/ReviewStagePages.js');
+const {
     MENU_KEYS,
     WIZARD_STEPS,
     NOT_A_REVISION,
@@ -83,6 +94,8 @@ const {
     DeleteFileDialog,
     SelectFilesWindow,
     ReviewerFileList,
+    OlderFileList,
+    longDate,
     WizardFilesPanel,
     recordBrowserDialogs,
     zipEntryNames,
@@ -95,6 +108,8 @@ const EDITOR = 'editor.diana';
 const SECTION_EDITOR = 'sectioneditor.ana';
 const AUTHOR = 'author.alex';
 const REVIEWER = 'reviewer.julia';
+const REVIEWER_NAME = 'Julia Reviewer';
+const UNASSIGNED_REVIEWER_NAME = 'Paul Reviewer';
 
 const SUBMISSION_FILES = 'Submission Files';
 const DRAFT_FILES = 'Draft Files';
@@ -123,6 +138,9 @@ const SUMMARY_HINT =
 
 /** An upload fixture's path. */
 const fx = (name) => path.join(__dirname, '..', 'fixtures', 'files', name);
+
+/** Today in UTC (the fleets' time zone), `YYYY-MM-DD`. */
+const utcToday = () => new Date().toISOString().slice(0, 10);
 
 /** Unique per-run tag: single alphanumeric token, app + scenario + worker. */
 function makeTag(scenario, testInfo) {
@@ -607,11 +625,20 @@ test.describe('submission files', () => {
             .poll(() => dependent.optionTexts(dependent.componentSelect()))
             .toEqual([SELECT_COMPONENT, ...DEPENDENT_COMPONENTS]);
         await dependent.chooseComponent('Image');
+        const dayBefore = utcToday();
         await dependent.attach(fx('profile-image-400.png'), 'profile-image-400.png');
         await dependent.continueTo(WIZARD_STEPS[1]);
         await dependent.continueTo(WIZARD_STEPS[2]);
         await dependent.complete();
         await expect(edit.dependentNameLink('profile-image-400.png')).toBeVisible({timeout: 30_000});
+        const dayAfter = utcToday();
+
+        // The dependent file's row: today's date and the component "Image".
+        const dependentFiles = new OlderFileList(edit.dependentGrid());
+        await expect(dependentFiles.dateCell('profile-image-400.png')).toHaveText(
+            new RegExp(`^\\s*(${longDate(dayBefore)}|${longDate(dayAfter)})\\s*$`)
+        );
+        await expect(dependentFiles.componentCell('profile-image-400.png')).toHaveText('Image');
         await edit.save();
 
         // Not a row of the stage's list.
@@ -909,12 +936,43 @@ test.describe('submission files', () => {
         await expect(review.uploadSelectButton()).toBeVisible();
         await expect(review.downloadAllButton()).toHaveCount(0);
 
-        // The Reviewer's download: a neutral name.
+        // "Files To Be Reviewed" in "Add Reviewer": the file's date is the
+        // day "Files for Review" gives under "Date uploaded".
+        const uploadedCell = review.dateCell(review.row('article.pdf'));
+        await expect(uploadedCell).toHaveText(/^\s*\d{4}-\d{2}-\d{2}\s*$/);
+        const fileDate = longDate((await uploadedCell.innerText()).trim());
+        const addReviewer = await openAddReviewerModal(page);
+        await selectReviewer(page, addReviewer, UNASSIGNED_REVIEWER_NAME);
+        const toBeReviewed = new OlderFileList(await openFilesToBeReviewed(page, addReviewer));
+        await expect(toBeReviewed.nameCell('article.pdf')).toBeVisible();
+        await expect(toBeReviewed.dateCell('article.pdf')).toHaveText(fileDate);
+        await expect(toBeReviewed.componentCell('article.pdf')).toHaveText(MAIN);
+
+        // "Cancel": the window closes and no reviewer is added, on the page
+        // and after landing again (the seeded Reviewer's row is the control).
+        await cancelAddReviewer(page, addReviewer);
+        const reviewerRows = page.getByRole('table', {name: 'Reviewers', exact: true}).getByRole('row');
+        const expectNoReviewerAdded = async () => {
+            await expect(reviewerRows.filter({hasText: REVIEWER_NAME})).toHaveCount(1, {timeout: 30_000});
+            await expect(reviewerRows.filter({hasText: UNASSIGNED_REVIEWER_NAME})).toHaveCount(0);
+        };
+        await expectNoReviewerAdded();
+        await reland(page, frame, submissionId);
+        await frame.selectRound(1);
+        await expectNoReviewerAdded();
+
+        // The Reviewer's "Review Files" on step 1: the same date and component.
         const reviewerPage = await (await asUser(REVIEWER)).newPage();
         const reviewerWizard = new ReviewWizardPage(reviewerPage, JOURNAL);
         await reviewerWizard.goto(submissionId);
         const reviewerFiles = new ReviewerFileList(reviewerPage, reviewerWizard, 1);
         await reviewerFiles.expectLoaded();
+        const reviewFiles = new OlderFileList(reviewerWizard.reviewFilesGrid(1));
+        await expect(reviewFiles.nameCell('article.pdf')).toBeVisible();
+        await expect(reviewFiles.dateCell('article.pdf')).toHaveText(fileDate);
+        await expect(reviewFiles.componentCell('article.pdf')).toHaveText(MAIN);
+
+        // The Reviewer's download: a neutral name.
         const neutral = await reviewerFiles.download('article.pdf');
         expect(neutral.download.suggestedFilename()).toMatch(
             new RegExp(`^jpk-review-assignment-${submissionId}-article-text-${roundFile.submissionFileId}\\.pdf$`, 'i')

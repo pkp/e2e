@@ -329,6 +329,8 @@ under the prompt "Record the response on behalf of the reviewer". Submit
    defaults come from the journal's review setup, as weeks from today for
    each. When unset, the install falls back to 3 weeks for the response and
    4 for the review; the numbers belong to *Review setup & review forms*.
+   On a site whose time zone is west of UTC (Settings), both dates are
+   proposed one day too late ⚠ [A62](#a62).
    The review due date may not precede the response due date: "Add
    Reviewer", "Edit" and "Resend Review Request" refuse such a pair with a
    notice and accept equal dates (Fields). Nothing warns against a date
@@ -795,7 +797,8 @@ under the prompt "Record the response on behalf of the reviewer". Submit
     <sup>k</sup>
 19. **Resend after a decline.** "Resend Review Request" on a declined row
     asks the reviewer to reconsider, with fresh response and review due dates
-    (Fields) and an optional email. The notice reads "Request to reconsider
+    (Fields), proposed as for a new request (Rule 9) ⚠ [A62](#a62), and an
+    optional email. The notice reads "Request to reconsider
     the review assignment was sent." The row becomes "Request Resent" until
     the reviewer responds again ⚠ [A2](#a2). Its menu again offers "Unassign
     Reviewer" and "Log Response", because the request counts as unanswered
@@ -965,8 +968,8 @@ under the prompt "Record the response on behalf of the reviewer". Submit
 
 ## Settings that modify behavior
 
-All of these live on other features' screens. They are listed here for their
-effect on this panel. The configuration surfaces belong to *Review setup &
+All but the last of these live on other features' screens. They are listed
+here for their effect on this panel. The configuration surfaces belong to *Review setup &
 review forms* unless said otherwise. <sup>n</sup>
 
 - **Default review type**: preselects the "Review Type" radios.
@@ -992,6 +995,10 @@ review forms* unless said otherwise. <sup>n</sup>
   window can be opened from a suggestion, arriving with that person
   preselected or prefilled. The suggestions panel itself is the *Reviewer
   suggestions* feature. <sup>d</sup>
+- **The site's time zone** ("time_zone" in the general section of the
+  installation's configuration file, UTC unless changed): decides which day
+  is "today" for the proposed due dates (Rule 9). At UTC or east of it they
+  are today plus the weeks set; west of it, one day later ⚠ [A62](#a62). <sup>n</sup>
 
 ## Cross-feature interactions
 
@@ -1651,7 +1658,8 @@ App-specific:
     - **The request form**: press "Add Reviewer", search the reviewer by
       name and press "Select Reviewer": "Response Due Date" is preset to
       the date one week from today and "Review Due Date" to the date two
-      weeks from today, "Open" is the selected "Review Type", and
+      weeks from today (each a day later on a site whose time zone is west
+      of UTC ⚠ [A62](#a62)), "Open" is the selected "Review Type", and
       "Publicly Show Reviewer Comments" is ticked.
     - **The add**: press "Add Reviewer": the row reads "Request Sent". Open
       the row's "Edit": the "Edit Review" window shows "Open" selected and
@@ -1869,6 +1877,7 @@ Left out of the scenarios above, by reason:
     Displayed (XML)" each download a file (Rule 15): waits for the fix [incidental 2026-11-27]
   - the guard for A60 {OJS}: the older recommendation request no screen sends ([A60](#a60)), sent with a recommendation the journal does not have, and with one that is not a number, answers without a server error and adds no Activity Log row (Rule 14b): waits for the fix [report 2026-11-30]
   - the guard for A61: a file whose upload window is closed on "1. Upload File" in "Modify Review" is listed in the Review Details window after the edit window's "Cancel", without a reload (Rule 14b): waits for the fix [incidental 2026-12-18]
+  - the guard for A62: on a site whose time zone is west of UTC, "Add Reviewer" and "Resend Review Request" each propose the site's today plus the weeks set for both dates (Rules 9, 19): waits for the fix [incidental 2026-12-23]
 - **Rarely met**:
   - submitting a review for the reviewer on a "Request Resent" row, on an accepted row holding no draft, or with a comment entered, and the row's menu, the reviewer's side and the missing acceptance email after any such save (Rule 14d, Side effects): an editor enters a review on a reviewer's behalf in a rare week
   - the Review Details window on a reminded, an accepted or a declined request with no review: "Reviewer Reminded:", "Request Accepted:" or "Request Declined:", and the empty blocks (Rule 14c): an editor opens the window to read a review, and on a request that has none only in a rare week
@@ -1891,6 +1900,7 @@ Left out of the scenarios above, by reason:
   - the second ends of covered controls: an edit changing only the review type (Rule 12), the XML exports of a review made without a review form (Rule 15), a logged decline (Rule 20)
   - "Mark as Complete" disabled beside "This review is incomplete and cannot be marked as complete yet." on a declined, a re-sent or a review-form request with no review, and an accepted request's reviewer still offered "Finish review" (Rule 14c): the same message and the same open request scenarios 9 and 21 read on an unanswered and an accepted one
   - "Resend Review Request" accepting a review due date equal to the response due date (Rule 9): the same date rule scenario 5 presses in "Add Reviewer"
+  - a site time zone east of UTC (Settings, Rule 9): the proposed due dates are today plus the weeks set, as at UTC, where scenario 20 runs
   - the press's Internal Review stage running scenarios 1–12 as External Review does (Purpose; scenario 13 covers what differs)
 - **Register carries it**:
   - A4 (one shared note per reviewer, rewritten from any submission; Rule 22)
@@ -1937,6 +1947,7 @@ Left out of the scenarios above, by reason:
   - A59 ({OJS} the required "Recommendation" opening empty when the review's own recommendation is switched off, and the save keeping it; Rule 14b)
   - A60 ({OJS} the older recommendation request no screen sends failing on a recommendation the journal does not have, after logging it as set; Rule 14b)
   - A61 (a file whose upload is closed at step 1 in "Modify Review" left out of the Review Details window until it is opened again; Rule 14b)
+  - A62 (both proposed due dates a day late on a site whose time zone is west of UTC; Rules 9, 19, Settings)
 - **No seed**:
   - the automatic reminder emails from the principal contact at the configured day-offsets, with their "Reviewer Reminded" and log stamps (Rule 13, Side effects, Settings)
   - a section's default "Review Form" preselected in the Add Reviewer window (Rule 10, Settings): the seed sets no default review form on a section
@@ -2004,6 +2015,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A58](#a58) | On a review form with a drop-down or radio question saved without options, both XML entries of "Download Review Form" open an "Error" window and no file | 🐞 | medium · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [A60](#a60) | {OJS} Editor's unknown reviewer recommendation is logged as set, then fails on the server | 🐞 | low · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [A61](#a61) | A file whose upload is closed at step 1 in "Modify Review" is kept, but the Review Details window leaves it out until it is opened again | 🐞 | minor | — |
+| [A62](#a62) | On a site west of UTC, "Add Reviewer" and "Resend Review Request" propose both due dates one day late | 🐞 | user-visible | — |
 | [A4](#a4) | Editorial Notes are one shared note per reviewer; editing them on one submission silently rewrites them everywhere | ❓ | user-visible | — |
 | [A17](#a17) | The due-date pickers accept dates already past without any warning | ❓ | minor | — |
 | [A23](#a23) | {OJS} The Review Details window shows the recommendation twice, under two different labels | ❓ | minor | — |
@@ -2745,6 +2757,28 @@ again or the page is reloaded. An editor who closed the upload to drop
 it reads that the file is gone, while it stays with the review.
 Basis: probe, 2026-12-18. <sup>[f-a61](#fn-a61)</sup>
 
+<a id="a62"></a>
+**A62 — On a site west of UTC, "Add Reviewer" and "Resend Review Request" propose both due dates one day late** · 🐞 · user-visible.
+On a site whose time zone (the `time_zone` setting) is west of UTC, as in
+the Americas, "Response Due Date" and "Review Due Date" open one day later
+than today plus the weeks the journal set. With three weeks set for the
+response, a request made on 22 December proposes 13 January, not 12
+January. It happens at any hour of the day, in "Resend Review Request" and
+in all three ways to add a reviewer: one picked from the list, "Create New
+Reviewer" and "Enroll Existing User". At UTC or east of it, the proposed
+dates are right.
+
+Nothing tells the editor that the dates are off. Left as proposed in "Add
+Reviewer", they are saved: the request email, the row's "Edit" window and
+the reviewer's own page all give the late dates, so the reviewer gets a
+day more than the journal's review setup allows. An editor who notices can
+change both dates before sending.
+
+The same fault puts the dates in some file lists a day off, "Files To Be
+Reviewed" in "Add Reviewer" among them
+(*[Submission files](U36-submission-files.md#a32)* A32).
+Since: 2024-09-06 (about two years) · Basis: probe, 2026-12-23. <sup>[f-a62](#fn-a62)</sup>
+
 ### OMP
 
 <a id="omp1"></a>
@@ -3233,7 +3267,8 @@ succeed). The same pair guards the Edit and Resend windows (finding A46
 for the Resend window's extra alert). Defaults live-probed 2026-08-02: each
 date arrived as today + its own configured week count, independently (2/6
 weeks on a scratch journal, 4/8 cross-check on the baseline; the 3/4-week
-unset fallback was not exercised). The pickers' wrong-format-input discard
+unset fallback was not exercised). That holds with the site's `time_zone`
+at UTC or east of it; west of it, finding A62 (note f-a62). The pickers' wrong-format-input discard
 and missing past-date guard are findings A16/A17 (notes f-a16, f-a17).
 
 <a id="fn-g"></a>
@@ -3974,6 +4009,8 @@ the shorter quote the spec once carried never appears.
 default public visibility, review forms + section default
 (`section.reviewFormId`), `reviewerSuggestionEnabled`, `competingInterests`
 (the "Competing Interests" policy text; empty at install, seed-facts.md).
+Site configuration: `[general] time_zone` in `config.inc.php`, which
+`PKPApplication::initializeTimeZone()` applies (note f-a62).
 
 <a id="fn-o"></a>
 **o** — OMP parameterization: `APP\controllers\grid\users\reviewer\
@@ -5267,6 +5304,43 @@ view window's list is not refreshed after a step-1 close was not
 traced. Kept script `shared/playwright/checks/U27/I1218/i1218.js`
 (phase `upload`).
 
+<a id="fn-a62"></a>
+**f-a62** — Driven 2026-12-23 (Rules 9, 19; OJS and OMP `main`, lib/pkp
+`9329705245`, a scratch journal and press set to 3 and 5 weeks, two runs
+per app and zone, each zone a server of its own with that `time_zone`).
+Read in the date boxes, "Response Due Date" / "Review Due Date":
+
+- "UTC", 23 December: 2027-01-13 / 01-27, as expected.
+- "America/Vancouver", 22 December between 22:36 and 23:01, UTC already on
+  the 23rd: 2027-01-13 / 01-27, where 01-12 / 01-26 was due.
+- "America/Sao_Paulo", 23 December around 03:00, UTC on the same day:
+  2027-01-14 / 01-28, where 01-13 / 01-27 was due.
+- "Pacific/Auckland", 23 December: 2027-01-13 / 01-27, as expected.
+
+The Journal Manager or Press Manager read them in "Add Reviewer" with a
+listed reviewer selected, "Create New Reviewer", "Enroll Existing User"
+and "Resend Review Request"; the assigned Section Editor or Series Editor
+in "Create New Reviewer" only. One listed reviewer was added per run with
+the dates as proposed: the stored dates, the request email (in the two
+western zones), the "Edit" window and the reviewer's step 1 gave the same
+late dates. The other forms were not submitted. That the hour plays no
+part is read in the code. Mechanism: `HasReviewDueDate::getDueDates()`
+returns the last second of the site's day as a timestamp; the date box
+(`form/textInput.tpl`) prints it through `date_format`, and
+`PKPTemplateManager::smartyDateFormat()` hands the number to
+`new \Carbon\Carbon()`, which reads it in UTC, where west of UTC that
+second already falls on the next day. The modifier came with
+`pkp/pkp-lib#9303` (`22c03902e1`, 2024-09-06). `stable-3_5_0` has the same
+code; on `stable-3_4_0` the timestamp is the current time plus the weeks,
+so by the code its dates are late only in the hours when UTC is already on
+the next day (neither line driven). The emails' own dates, a day early
+east of UTC (seen here with "Pacific/Auckland": 01-12 / 01-26 in the
+request email), are the same mistake in another class, with an issue
+report of their own that names this cause too and says its fix does not
+cover it: [pkp-e2e#1289](https://github.com/pkp/e2e/issues/1289) ([docs/issues/pkp-lib-10579-review-emails-dates-day-early-east-of-utc.md](../issues/pkp-lib-10579-review-emails-dates-day-early-east-of-utc.md)).
+Kept script `shared/playwright/checks/U36/I2-1223/check.js`
+(`PART=zone`; `ZONES=near` for São Paulo).
+
 <a id="fn-omp1"></a>
 **f-omp1** — Mechanism in notes b, i, o: recommendation roster passed only
 by `ojs-main DashboardHandler`; the authoritative per-app switch is
@@ -5430,6 +5504,7 @@ of its own.
 - `lib/pkp/api/v1/submissions/reviewAssignments/ReviewAssignmentController.php` — Review Details endpoints: assignment fetch/rating, consider (viewed / mark as complete), review fetch/modify
 - `ojs-main/controllers/grid/users/reviewer/ReviewerGridHandler.php` (recommendation by proxy) · `omp-main/…/ReviewerGridHandler.php` (empty)
 - `lib/pkp/controllers/grid/users/reviewer/form/` — `ReviewerForm`, `AdvancedSearchReviewerForm`, `CreateReviewerForm`, `EnrollExistingReviewerForm`, `EditReviewForm`, `ReviewReminderForm`, `ThankReviewerForm`, `ClearReviewForm`, `UnassignReviewerForm`, `CancelReviewForm`, `ReinstateReviewerForm`, `ResendRequestReviewerForm`, `EmailReviewerForm`, `ReviewerGossipForm`, `traits/HasReviewDueDate`
+- `lib/pkp/classes/template/PKPTemplateManager.php::smartyDateFormat()` — prints the proposed due dates in the date boxes
 - `lib/pkp/classes/submission/action/EditorAction.php` — assignment creation + request mail
 - `lib/pkp/classes/submission/reviewAssignment/ReviewAssignment.php` — status machine; `lib/pkp/schemas/reviewAssignment.json`
 - `lib/pkp/classes/submission/maps/Schema.php::getPropertyReviewAssignments()` — row serialization and visibility

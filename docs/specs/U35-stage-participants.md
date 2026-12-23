@@ -124,7 +124,7 @@ levels and a comma two roles of one level. <sup>d</sup>
 |------------------|-----------|-------|
 | "Start Discussion" | — | A heading over the sentence "Begin a discussion between yourself and {name}." <sup>j</sup> |
 | "Choose a predefined message to use, or fill out the form below." | no | As on the "Assign" window (Rule 5), the blank entry chosen again included; "Notify" from there: Rule 11b <sup>j</sup> |
-| "Message" | yes | Rich text. "Notify" with it empty keeps the window open, and a warning at the top right of the page reads "Please ensure that you have filled out the message field and included someone other than yourself in the discussion."; no discussion is added <sup>td11</sup> |
+| "Message" | yes | Rich text. "Notify" with it empty keeps the window open, and a warning at the top right of the page reads "Please ensure that you have filled out the message field and included someone other than yourself in the discussion.". The warning goes by itself after about five seconds, and the window itself shows no reason. No discussion is added <sup>td11</sup> |
 | "Notify" | — | The window's only button; there is no "Cancel" <sup>j</sup> |
 
 ## Rules & state
@@ -346,6 +346,9 @@ levels and a comma two roles of one level. <sup>d</sup>
       window and leaves the workflow open. Reloading the page with a predefined message chosen
       raises the browser's leave-page box; after the reload no discussion
       is added and no email goes out. <sup>j</sup>
+    - 11e. "Notify" with "Message" empty sends nothing and leaves the
+      window open; the reason shows for a few seconds only (Fields,
+      "Message"). <sup>td11</sup>
 <a id="auto-email"></a>
 12. **The automatic assignment email.** When a submission arrives, the
     editors on it are emailed: those already assigned, an editor submitting
@@ -1083,6 +1086,7 @@ Left out of the scenarios above, by reason:
   - "Cancel" on "Edit Assignment" after a box was changed, and its close control asking first (Rule 8f): scenario 3 cancels only an unchanged window
   - "Assignments" counting open review requests and leaving out published submissions (Fields "Assign Participant")
   - "No changes can be made to this participant" for a recommending editor opening a manager-level row (Rule 8c)
+  - the warning on an empty "Message" going by itself after about five seconds (Fields "Notify"; Rule 11e): scenario 6 reads the warning itself
 - **Register carries it**:
   - A1 (a Section Editor's or Guest Editor's "OK" on "Edit Assignment" saving nothing; Rule 8e)
   - A2 ("Remove" offered on the rows "Edit" is not, a Section Editor's own row and its "Error" window included; Actors row "Remove"; Rule 10)
@@ -1621,7 +1625,7 @@ Basis: test run, 2026-10-01. <sup>[f-ops4](#fn-ops4)</sup>
 **td10** — Live-probed 2026-09-22 (Actors row "Remove"; Rule 10; A2; all three apps): an assigned Section Editor's "Remove" › "OK" on an Editor's (a Preprint Server manager's) row removing it; on their own row removing it, with the "Error" window "The current role does not have access to this operation." at once and on every later opening of the submission; a recommending Section Editor offered "Remove" on the deciding Section Editor's row and on the manager-level rows, and left with no action button on the round after removing the deciding one. Code: A2's footnote.
 
 <a id="fn-td11"></a>
-**td11** — Live-probed 2026-09-22 (Fields "Notify"; all three apps): "Notify" with "Message" empty keeping the window open, the warning "Please ensure that you have filled out the message field and included someone other than yourself in the discussion." at the top right of the page, nothing under the box, no discussion added. Code: note j.
+**td11** — Live-probed 2026-09-22 (Fields "Notify"; all three apps): "Notify" with "Message" empty keeping the window open, the warning "Please ensure that you have filled out the message field and included someone other than yourself in the discussion." at the top right of the page, nothing under the box, no discussion added. Code: note j. Live-probed 2026-12-23 (Fields "Notify"; Rule 11e; `main`, all three apps, two runs each; the page's messages read every 100 ms for 12 seconds): "Notify" with "Message" empty, pressed with the window's top on screen and again in a browser window 480 pixels high scrolled down to the button; each time the warning at the top right of the page, in view, for 5.0 to 5.2 seconds, no message inside the window, the window open. `Page.vue` gives every page notice 5000 ms. Kept check `shared/playwright/checks/U36/I2-1223/check.js` (`PART=windows`).
 
 <a id="fn-td12"></a>
 **td12** — Live-probed 2026-09-22 (Rule 12; all three apps, on scratch journals, presses and servers): editors seeded on an unsubmitted draft and the draft submitted by its author through the wizard; each Journal editor and Section editor got exactly one "You have been assigned as an editor on a submission to {journal name}", a person holding both roles one, from the journal's contact, its link opening the submission's Submission stage; the Production editor, the Funding coordinator, the Author and the Journal Manager got none; a Section editor who had ticked "Do not send me an email…" on "A new article, "Title," has been submitted." got none; an editor submitting as "Journal editor" ("Press editor") got one about their own submission; the Notifications-tab rows read as Settings quotes them. A press the same. A preprint server, on two servers, sent it to nobody, the manager who submitted as "Preprint Server manager" included. A submission seeded on the install's first journal listed its section's editors on the panel with the emails logged (none logged on a preprint server). The automatic assignment itself happens only on that journal ([→ the wizard's finding](U21-submission-wizard.md#a8)). Code: note l.

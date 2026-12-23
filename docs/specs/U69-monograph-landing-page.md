@@ -177,7 +177,7 @@ top holds, left to right: <sup>f</sup> <sup>td22</sup>
 |------------------|-----------|-------|
 | **Return arrow** | — | An arrow with no visible text; a screen reader reads "Return to view details about {title}", the title of the file's version (an older version's own title on its file). Opens the book's current page. <sup>f</sup> |
 | **File name** | — | The file's name, plain text. <sup>f</sup> |
-| **"Download"** | — | Downloads the PDF under its file name, the page staying as it is; a screen reader reads "Download Download PDF". <sup>f</sup> |
+| **"Download"** | — | Downloads the PDF under its file name, a space in the name saved as a plus sign ⚠ *[Submission files](U36-submission-files.md#a31)* A31, the page staying as it is; a screen reader reads "Download Download PDF". <sup>f</sup> |
 
 Under the bar the PDF viewer fills the page and shows the PDF, with its
 own page, zoom, search, print and download controls; the viewer's own

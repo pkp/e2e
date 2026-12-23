@@ -27,6 +27,8 @@
  * - DeleteFileDialog — the row menu's "Delete" dialog.
  * - ReviewerFileList — the reviewer's "Review Files" list (a thin reader
  *   over `ReviewerPages.js`' ReviewWizardPage, which owns the wizard).
+ * - OlderFileList / longDate — a row's date and component in the older file
+ *   lists ("Dependent Files", "Files To Be Reviewed", "Review Files").
  * - WizardFilesPanel — the submission wizard's "Files" panel on its
  *   "Upload Files" step (the step itself is the app's SubmissionWizardPage):
  *   "Add File", the empty panel, a row's upload progress and "Cancel
@@ -1130,6 +1132,47 @@ exports.ReviewerFileList = class ReviewerFileList extends BasePage {
     async download(name) {
         return await captureDownload(this.page, () => this.link(name).click());
     }
+};
+
+// ---------------------------------------------------------------------------
+// The older file lists inside other windows (Rule 16)
+// ---------------------------------------------------------------------------
+
+/**
+ * A row reader over one legacy file grid: "Dependent Files"
+ * (`EditFileWindow.dependentGrid()`), "Files To Be Reviewed" (the reviewer
+ * forms' `#limitReviewFilesGrid`), the reviewer's "Review Files"
+ * (`ReviewWizardPage.reviewFilesGrid(step)`). The cells are taken from the
+ * name's own cell onwards, since "Files To Be Reviewed" has a box column
+ * before it.
+ */
+exports.OlderFileList = class OlderFileList {
+    /** @param {import('@playwright/test').Locator} grid the list's grid */
+    constructor(grid) {
+        this.grid = grid;
+    }
+
+    /** The cell holding the named file's download link (its name matched exactly). */
+    nameCell(name) {
+        return this.grid.locator('tr.gridRow td').filter({has: this.grid.page().getByRole('link', {name, exact: true})});
+    }
+
+    /** The date beside the name. */
+    dateCell(name) {
+        return this.nameCell(name).locator('xpath=following-sibling::td[1]');
+    }
+
+    /** The component after the date. */
+    componentCell(name) {
+        return this.nameCell(name).locator('xpath=following-sibling::td[2]');
+    }
+};
+
+/** A day (`YYYY-MM-DD`) as the older lists write it: "December 23, 2026". */
+exports.longDate = function longDate(day) {
+    return new Intl.DateTimeFormat('en-US', {timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric'}).format(
+        new Date(`${day}T00:00:00Z`)
+    );
 };
 
 // ---------------------------------------------------------------------------

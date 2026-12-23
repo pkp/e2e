@@ -630,6 +630,30 @@ function filesToBeReviewedGrid(scope) {
     return scope.locator('#limitReviewFilesGrid');
 }
 
+/**
+ * Open the "Files To Be Reviewed" part of the Add Reviewer window's request
+ * form, which starts folded, and return its grid. The fold's link tells its
+ * state ("Close File Selection" once open): the folded grid is only clipped
+ * to no height, so a visibility read of the grid passes on both.
+ */
+async function openFilesToBeReviewed(page, addModal) {
+    const fold = addModal.locator('#filesAccordian');
+    await fold.getByRole('link', {name: 'Files To Be Reviewed'}).click();
+    await expect(fold.getByRole('link', {name: 'Close File Selection'})).toBeVisible();
+    await waitForLegacyFormSettled(page, addModal);
+    return filesToBeReviewedGrid(addModal);
+}
+
+/**
+ * Leave the Add Reviewer window's request form with its "Cancel" (a legacy
+ * form's link, patterns.md pitfall 7) and wait for the window to go.
+ */
+async function cancelAddReviewer(page, addModal) {
+    await waitForLegacyFormSettled(page, addModal);
+    await addModal.getByRole('link', {name: 'Cancel', exact: true}).click();
+    await expect(page.getByRole('dialog', {name: 'Add Reviewer', exact: true})).toHaveCount(0, {timeout: 20_000});
+}
+
 /** A "Review Type" radio of an Add or Edit window, by its exact label. */
 function reviewTypeRadio(scope, label) {
     return scope.getByRole('radio', {name: label, exact: true});
@@ -1535,6 +1559,8 @@ module.exports = {
     paginationBar,
     noFilesWarning,
     filesToBeReviewedGrid,
+    openFilesToBeReviewed,
+    cancelAddReviewer,
     reviewTypeRadio,
     publicVisibilityBox,
     openReminder,

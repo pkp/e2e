@@ -138,21 +138,25 @@ record what each role is offered once the list is on screen. <sup>b</sup>
    it ⚠ [A6](#a6). <sup>m</sup> <sup>j</sup>
 <a id="download"></a>
 3. **Downloading.** A file's name in a list is a link that downloads the
-   file (in a new browser tab), under the name the list shows; <sup>d19</sup> when that
+   file (in a new browser tab), under the name the list shows, except
+   that every space in the name becomes a plus sign: "Figure renamed.pdf"
+   is saved as "Figure+renamed.pdf" ⚠ [A31](#a31). <sup>d19</sup> When the
    name lacks the file's extension, the download adds it ("Manuscript"
    downloads as "Manuscript.pdf"). While "Submission Files" or
    "Production Ready Files" holds at least one file, "Download All Files"
    under it downloads the whole list as one zip file named after the
    submission's number and the list, with two hyphens between them:
    "12--submission-files.zip", "12--production-ready-files.zip"
-   ⚠ [A12](#a12). An empty list shows no such button. <sup>h</sup> A
+   ⚠ [A12](#a12). The files inside the zip keep the spaces in their
+   names. <sup>[f-a31](#fn-a31)</sup> An empty list shows no such button. <sup>h</sup> A
    reviewer on an "Anonymous Reviewer/Anonymous Author" review downloads
    each file under a neutral name built from the journal's acronym, the
    words "review-assignment", the submission's number, the component and
    the file's number, never the name the author gave it; the editors
    download the same file under its own name. On an "Anonymous
    Reviewer/Disclosed Author" or "Open" review the reviewer gets the
-   file's own name too. <sup>i</sup> <sup>d9</sup>
+   file's own name too, with the same plus signs for spaces
+   ([A31](#a31)). <sup>i</sup> <sup>d9</sup>
 <a id="delete"></a>
 4. **Deleting.** "Delete" asks, in a window titled "Delete", "Are you sure
    you wish to delete this item? This action cannot be undone." with "OK"
@@ -386,13 +390,24 @@ record what each role is offered once the list is on screen. <sup>b</sup>
     [→ the review window](U26-review-stage-and-rounds.md#review-files),
     [→ the Copyediting window](U32-copyediting-stage.md#select-window).
     <sup>w</sup>
-16. **Older file lists.** The file lists inside other windows (the
-    "Dependent Files" list, the reviewer's "Review Files" list, the file
-    list in the editor's windows for a reviewer's request) show the file's
-    number and name, the name a download link, and a "Search" control
-    that narrows the list to files whose name contains the typed text. On
-    the reviewer's "Review Files" list the search keeps every file
-    ⚠ [A20](#a20). <sup>x</sup> <sup>d13</sup>
+16. **Older file lists.** These are the file lists inside other windows
+    and on the reviewer's pages: the "Dependent Files" list, the
+    reviewer's "Review Files" and "Reviewer Files" lists, and "Files To Be
+    Reviewed" in the editor's "Add Reviewer" window and in the window a
+    reviewer row's "Edit" opens. A row shows the file's number, its name
+    (a download link), a date and the file's component; a file under
+    "Reviewer Files" has no component. No heading stands over these on
+    screen. Each list has a "Search" control. On "Dependent Files" and
+    "Files To Be Reviewed" it narrows the list to files whose name
+    contains the typed text; on the reviewer's "Review Files" it keeps
+    every file ⚠ [A20](#a20). <sup>x</sup> <sup>d13</sup>
+    - 16a. **The date** is the day the file was last changed. The
+      workflow's lists show the day it was uploaded ("Date uploaded",
+      Rule 1), so one file can carry two different dates. <sup>x</sup>
+    - 16b. **Away from UTC.** On a site whose time zone is not UTC
+      (Settings), the date is one day off for part of the day: a day late
+      west of UTC, a day early east of it ⚠ [A32](#a32).
+      <sup>[f-a32](#fn-a32)</sup>
 <a id="wizard-panel"></a>
 17. **The submission wizard's "Files" panel** {OJS OMP}. On the "Upload
     Files" step the panel is headed "Files", with "Add File" at the top
@@ -555,6 +570,11 @@ record what each role is offered once the list is on screen. <sup>b</sup>
   <sup>t</sup> <sup>d11</sup>
 - **The largest file an upload accepts** is the server's upload limit, a
   server setting with no screen (Rule 17b). <sup>z</sup>
+- **The site's time zone** ("Site time zone", the "time_zone" line in the
+  general section of the installation's configuration file, UTC unless
+  changed). On UTC the older file lists show the right date; on any other
+  zone it is a day off for part of the day (Rule 16b, [A32](#a32)).
+  <sup>[f-a32](#fn-a32)</sup>
 
 ## Cross-feature interactions
 
@@ -605,8 +625,9 @@ record what each role is offered once the list is on screen. <sup>b</sup>
 
 Scenario 10, and the "Open" review of scenario 8, run on a scratch
 journal with throwaway accounts, since each needs a setting away from its
-install default, and so does scenario 13, whose accounts hold API tokens;
-every other scenario runs on the seeded journal with ready accounts and
+install default, and so do scenarios 5 and 6, with a Journal Manager, an
+Author and, in 6, a Copyeditor of their own, and scenario 13, whose
+accounts hold API tokens; every other scenario runs on the seeded journal with ready accounts and
 scratch submissions. The accounts, the files and the
 tooling recipe are in the footnote. <sup>s0</sup>
 
@@ -786,8 +807,12 @@ tooling recipe are in the footnote. <sup>s0</sup>
      offering only "Multimedia", "Image" and "HTML Stylesheet" ("Image"
      and "HTML Stylesheet" on a press); choose "Image", attach
      "profile-image-400.png", press "Continue", "Continue" and
-     "Complete": the "Dependent Files" list shows "profile-image-400.png";
-     press "Save" in "Edit a file" (Rules 5, 11, 16).
+     "Complete": the "Dependent Files" list shows "profile-image-400.png"
+     (Rules 5, 11).
+   - **The dependent file's row**: beside the name the row shows today's
+     date, written like "December 23, 2026" (on a site whose time zone is
+     not UTC it is a day off for part of the day ⚠ [A32](#a32)), and the
+     component "Image"; press "Save" in "Edit a file" (Rules 16, 16a).
    - **Not a row of the stage's list**: "Submission Files" still lists
      "article.html" and "article.pdf" alone (Rule 11).
    - **"Delete", then "Cancel"**: open "More Actions" › "Delete" on
@@ -904,12 +929,25 @@ tooling recipe are in the footnote. <sup>s0</sup>
    - **"Files for Review"**: select the review round in the workflow
      menu: the list shows "article.pdf", with no "Download All Files"
      under it (Actors row 6; Rule 3).
-   - **The Reviewer's download**: Reviewer: open the review from the
-     reviewer dashboard and press "article.pdf" in its "Review Files"
-     list: the file downloads under a name built from the journal's
-     acronym, the words "review-assignment", the submission's number, the
-     component and the file's number, not as "article.pdf" (Actors row 7;
-     Rule 3).
+   - **"Files To Be Reviewed" in "Add Reviewer"**: press "Add Reviewer" in
+     the "Reviewers" panel, press "Select Reviewer" on a reviewer who is
+     not on the round yet, and open "Files To Be Reviewed" in the form that
+     appears: the row of "article.pdf" shows, beside the name, a date
+     written like "December 23, 2026" and the component "Article Text"
+     ("Book Manuscript" on a press); the date is the day "Files for
+     Review" gives under "Date uploaded", since nobody has changed the file
+     after its upload (on a site whose time zone is not UTC it is a day off
+     for part of the day ⚠ [A32](#a32)); press "Cancel": the window closes
+     and no reviewer is added (Rules 1, 16, 16a;
+     [→ Add Reviewer](U27-reviewer-assignment-and-management.md#search)).
+   - **The Reviewer's "Review Files"**: Reviewer: open the review from the
+     reviewer dashboard: on step 1, the "Review Files" row of "article.pdf"
+     shows the same date and component beside the name as "Files To Be
+     Reviewed" did (Rules 16, 16a).
+   - **The Reviewer's download**: press "article.pdf" in that list: the
+     file downloads under a name built from the journal's acronym, the
+     words "review-assignment", the submission's number, the component and
+     the file's number, not as "article.pdf" (Actors row 7; Rule 3).
    - **The "Open" review**: the second Reviewer: the same press downloads
      the file as "article.pdf" (Actors row 7; Rule 3).
    - **The Reviewer's own file closed on step 1**: the first Reviewer:
@@ -1173,6 +1211,10 @@ Left out of the scenarios above, by reason:
   - A28 (a "Remove" or a component choice the server refuses saying nothing, the "Remove" window left open with its spinner; Rule 18b)
   - A29 (the "Files" panel's screen-reader status reading "Uploading 100% complete" after "Cancel upload" and on an emptied panel; Rule 17c)
   - A30 ("Edit a file" closed with its header "Close", a click beside it or a reload dropping a changed name without asking; Rule 10a)
+  - A31 (a space in a file's name saved as a plus sign; Rule 3)
+  - A32 (the older file lists' dates a day off on a site whose time zone is not UTC; Rule 16b)
+- **No seed**:
+  - a file last changed on a later day than it was uploaded, its two dates read in "Files for Review" and in "Files To Be Reviewed" (Rule 16a)
 - **Owned by another feature**:
   - a Production editor's lists: every stage's while not assigned, Copyediting and Production only once assigned (Actors preamble; *Workflow screen & stage access*, and *Stage participants*, whose A8 records the assigned case)
   - the Author's revision upload through "Upload revisions" (Actors row 2; *Review stage & rounds*, scenario 4)
@@ -1213,6 +1255,8 @@ an entry notes otherwise; the team settles them on spec review.
 | [A28](#a28) | Submission wizard: a file "Remove" the server refuses leaves the window spinning with no message | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A29](#a29) | Submission wizard: screen readers are told "Uploading 100% complete" after an upload is cancelled | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A30](#a30) | Closing "Edit a file" without "Save" drops a changed file name without asking | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
+| [A31](#a31) | A file whose name has a space is saved with a plus sign in its place: "Figure renamed.pdf" as "Figure+renamed.pdf" | 🐞 | user-visible | — |
+| [A32](#a32) | On a site whose time zone is not UTC, the older file lists show a file's date one day off for part of the day | 🐞 | user-visible | — |
 | [A6](#a6) | Every file row's menu button is named "More Actions" alone, so a screen reader cannot tell the rows apart | ❓ | minor | — |
 | [A8](#a8) | The revise list names files only, so two files with the same name read the same | ❓ | minor | — |
 | [A13](#a13) | Deleting a file also deletes every copy made from it on other lists | ❓ | user-visible | — |
@@ -1701,6 +1745,54 @@ and the list keeps the old name.
 On a press, the "Edit a file" window that opens with "Edit" on a
 publication format's file does the same.
 Since: 2026-05-28 · Basis: probe, 2026-10-15. <sup>[f-a30](#fn-a30)</sup>
+
+<a id="a31"></a>
+**A31 — A file whose name has a space is saved with a plus sign in its place** · 🐞 · user-visible.
+A person downloads a file whose name has a space, such as "Figure
+renamed.pdf", and expects it saved under that name. It is saved as
+"Figure+renamed.pdf". Every space is changed and nothing else is, so a
+plus sign that belongs to the name can no longer be told from a space:
+"Été 1+2 (a) & b.pdf" is saved as "Été+1+2+(a)+&+b.pdf".
+
+It was seen in each of these places:
+- {OJS OMP} the "Submission Files" list, for a Journal Manager, a Section
+  Editor and an Author; "Download" on the "History" tab of "More
+  Information"; the submission wizard's "Files" panel (Rule 17); and the
+  "Review Files" list of a Reviewer on an "Open" review;
+- {OJS OPS} the file's link on the publication's
+  *[Galleys](U46-galleys.md)* page;
+- in all three apps, a reader's "Download" of a published PDF. That page
+  belongs to *[Article landing page &
+  reading](U13-article-landing-page-and-reading.md)* {OJS OPS} and
+  *[Monograph landing page](U69-monograph-landing-page.md)* {OMP}.
+
+The list itself, the files inside the "Download All Files" zip and a file
+attached to a decision email keep the space.
+Basis: probe, 2026-12-23. <sup>[f-a31](#fn-a31)</sup>
+
+<a id="a32"></a>
+**A32 — On a site whose time zone is not UTC, the older file lists show a file's date one day off for part of the day** · 🐞 · user-visible.
+The date beside a file in the lists of Rule 16 should be the day, in the
+site's time zone, on which the file was last changed. On a site west of
+UTC, a file changed late in the day shows the next day's date; on a site
+east of UTC, a file changed early in the day shows the date of the day
+before. The hours that go wrong are as many as the zone is away from UTC:
+from 17:00 on in Vancouver, 7 hours behind, and until 13:00 in Auckland,
+13 hours ahead. A file uploaded in Vancouver on the evening of
+22 December shows "December 23, 2026" at once.
+
+It was seen in each of these lists:
+- {OJS OMP} "Files To Be Reviewed" in "Add Reviewer" and in the window a
+  reviewer row's "Edit" opens; the reviewer's "Review Files" on steps 1
+  and 3 and "Reviewer Files" on step 3; "Dependent Files" in "Edit a
+  file";
+- {OJS OPS} "Dependent Files" in a galley's "Edit" window.
+
+On a site set to UTC every date is right. The due dates that "Add
+Reviewer" proposes are a day late west of UTC through the same mistake
+(*[Reviewer assignment &
+management](U27-reviewer-assignment-and-management.md#a62)* A62).
+Since: 2024-09-06 (about two years) · Basis: probe, 2026-12-23. <sup>[f-a32](#fn-a32)</sup>
 
 ### OPS
 
@@ -2565,6 +2657,16 @@ Live-probed 2026-09-23 (Rule 16; OJS and OMP): the "Dependent Files" list
 and "Add Reviewer" windows narrowed on "notes" and gave "No Files" on "zzzz";
 the reviewer's grid sent `search=notes` and `search=zzzz` and answered both
 rows each time (A20).
+The date and component: `FileDateGridColumn` prints the file's `updatedAt`,
+`FileGenreGridColumn` its component; the headings "Name", "Date" and
+"Component" are in the page for a screen reader only. Live-probed 2026-12-23
+(Rules 16, 16a; OJS and OMP, two runs each; "Dependent Files" of a galley's
+"Edit" on OPS too): the date and component on every row of the lists named,
+"Reviewer Files" with a date and an empty component. Six files whose dates
+were set apart in the database (uploaded 5 December 2026, changed 10 December)
+read 2026-12-05 in "Files for Review" and "December 10, 2026" in "Files To Be
+Reviewed"; no change made on a screen was driven to part the two dates. The
+search of "Reviewer Files" was not driven.
 
 <a id="fn-y"></a>
 **y** — `PKP\submissionFile\Repository`: `add()` logs
@@ -2660,11 +2762,11 @@ OPS). A scenario's starting files are seeded through the scenario API:
 their component (`genre`, default the first main-work component), uploader
 and note, `reviewRounds[].files[]` on a round's "Files for Review", given to
 the round's seeded reviewers, and `galleys[]` a galley's file; every other
-file in a scenario is uploaded on screen. Where each scenario runs: 1–7, 9 and 12
+file in a scenario is uploaded on screen. Where each scenario runs: 1–4, 7, 9 and 12
 and all of 8 but its "Open" review on the seeded journal or press `publicknowledge`,
 submissions from `POST scenarios/submission` with submitter `author.alex`
 (on the press `series: 'monographs'`, so the series' editors are assigned
-automatically as on the journal's section ART); 10, 13 and the "Open" review of 8
+automatically as on the journal's section ART); 5, 6, 10, 13 and the "Open" review of 8
 on scratch contexts from `POST scenarios/context`; 11 on the seeded preprint
 server. The Journal Manager is `manager.maya`, the Editor `editor.diana`, the Section Editor
 `sectioneditor.ana` (assigned automatically), the Copyeditor
@@ -2692,7 +2794,9 @@ journal created with `review: {defaultReviewMode: 'open'}` and throwaway
 `author` and `externalReviewer` users, the same seed shape with the throwaway
 author as submitter and the throwaway reviewer on the round; the reviewer's
 download name on the seeded journal starts with the acronym "JPK" ("PKP" on
-the press); the step-1 "Close" of 8's "The Reviewer's own file closed on
+the press); the reviewer picked in 8's "Add Reviewer" is `reviewer.paul`, and
+"Cancel" leaves the round as seeded; the fleets run at UTC, where the dates
+of 5 and 8 are right (A32); the step-1 "Close" of 8's "The Reviewer's own file closed on
 step 1" is pressed as `reviewer.julia` on `publicknowledge`, and that
 nothing asks is read from the run's browser dialogs, none of which fires. 9 — a `submitted: false` draft of `author.alex` with no files,
 which reopens on "Upload Files"; the test continues through the other steps
@@ -3101,6 +3205,44 @@ both lines. OPS preprint 1's workflow showed no "Submission Files". Kept
 check `shared/playwright/checks/U36/H15/h15.js` (`PHASE=edit`,
 `PHASE=formats`).
 Issue report: [pkp-e2e#1003](https://github.com/pkp/e2e/issues/1003) ([docs/issues/U36-A30-edit-a-file-close-drops-name-unasked.md](../issues/U36-A30-edit-a-file-close-drops-name-unasked.md)).
+
+<a id="fn-a31"></a>
+**f-a31** — `PKPFileService::download()` puts `urlencode($filename)`, which
+writes a space as "+", in both `filename=` and `filename*=UTF-8''` of the
+`Content-Disposition` header; every other character is written in a form the
+browser reads back (a real plus as `%2B`). Live-probed 2026-12-23 (Rules 3,
+17; `main`, two runs per app; ojs `feb8569a37`, omp `c21790095`, ops
+`4fca3df436`, lib/pkp `9329705245`; scratch contexts): the names the browser
+saved in the places the entry lists, "Plainfigure.pdf" under its own name as
+the control. The zip of "Download All Files" held "Été 1+2 (a) & b.pdf",
+"Figure renamed.pdf" and "Plainfigure.pdf"; the "Decline Submission" email's
+attachment was "Figure renamed.pdf"; on an "Anonymous Reviewer/Anonymous
+Author" review the neutral name, which has no space, came unchanged. The
+reader's download is the "Download" of the PDF view page (the published file's
+name was set in the database). An "Anonymous Reviewer/Disclosed Author" review
+was not driven with such a name. Kept check
+`shared/playwright/checks/U36/I2-1223/check.js` (`PART=space`).
+
+<a id="fn-a32"></a>
+**f-a32** — `FileDateGridColumn::getTemplateVarsFromRow()` turns the file's
+`updatedAt` into a timestamp in the site's zone and hands it to
+`new \Carbon\Carbon()`, which reads it in UTC; pkp/pkp-lib#9303 (lib/pkp
+`22c03902e1`, 2024-09-06) put that in place of `date()`. The due dates of
+"Add Reviewer" pass through UTC in the same way
+(`PKPTemplateManager::smartyDateFormat()`, same commit). Live-probed
+2026-12-23 (Rule 16b; Settings; `main` at the commits of note f-a31, two runs
+per app and zone, each on a server of its own with `[general] time_zone` set):
+files whose change was set in the database to 10 December 2026 at 00:30,
+09:00, 12:30, 16:30, 17:30 and 23:30 of the site's day (OJS and OMP). On UTC
+all read "December 10, 2026"; on America/Vancouver (UTC−7) 17:30 and 23:30
+read "December 11, 2026"; on America/Sao_Paulo (UTC−3) 23:30 alone did; on
+Pacific/Auckland (UTC+13) 00:30, 09:00 and 12:30 read "December 9, 2026". On
+OPS, 00:30 and 23:30 in a galley's "Dependent Files" on UTC, Vancouver and
+Auckland, with the same result. A file uploaded during the run, on the evening
+of 22 December in Vancouver, read "December 23, 2026". "Files for Review" read
+the right day in every zone (OJS and OMP). Kept check
+`shared/playwright/checks/U36/I2-1223/check.js` (`PART=zone`; `ZONES=near` for
+São Paulo).
 
 <a id="fn-ops1"></a>
 **f-ops1** — Note a (the OPS workflow and wizard configs). Live-probed

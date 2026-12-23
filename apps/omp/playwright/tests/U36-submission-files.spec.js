@@ -31,7 +31,10 @@
  * - A29 🐞: S9 reads the screen-reader status before the first upload and
  *   after a finished one; nothing reads it right after "Cancel upload".
  * - A30 🐞: S4 leaves "Edit a file" with "Cancel" only.
- * - A4–A6, A8–A10, A13–A24, A26–A28, OPS1: not on these scenarios' paths.
+ * - A32 🐞: S5 and S8 read the older lists' dates on the fleet's UTC site,
+ *   where they are right; nothing runs on another time zone.
+ * - A4–A6, A8–A10, A13–A24, A26–A28, A31, OPS1: not on these scenarios'
+ *   paths.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only (A1, A7). Every test seeds its own submission with a unique
@@ -70,6 +73,11 @@
  * screen sends (Rule 10c, note d24) go from a new request context with no
  * cookie, each answer "with" a file a body equal to the fixture's bytes; the
  * Subscription Manager's bullets are the journal's ({OJS}) and do not run.
+ * S5's and S8's dates are compared as days: "December 23, 2026" in the older
+ * lists, "2026-12-23" under "Date uploaded". S5's "today" is the UTC day
+ * before the upload or the one after it, so a run may cross midnight; S8
+ * compares the lists with each other. S8 reads "no reviewer is added" after
+ * a fresh load of the workflow, the seeded reviewer's row the control.
  * Waits are web-first (A5). Everything runs in the parallel `omp` project.
  */
 const fs = require('fs');
@@ -89,6 +97,15 @@ const {
     submitButton,
     confirmSubmit,
 } = require('../pages/SubmissionWizardPages.js');
+const {
+    reviewerPanel,
+    reviewerRow,
+    openAddReviewer,
+    searchReviewerList,
+    selectReviewerAndAwaitForm,
+    openFilesToBeReviewed,
+    cancelAddReviewer,
+} = require('../pages/ReviewerAssignmentPages.js');
 const {
     MENU_KEYS,
     WIZARD_STEPS,
@@ -116,6 +133,9 @@ const EDITOR = 'editor.diana';
 const SECTION_EDITOR = 'sectioneditor.ana';
 const AUTHOR = 'author.alex';
 const REVIEWER = 'reviewer.julia';
+const REVIEWER_NAME = 'Julia Reviewer';
+/** The reviewer S8 picks in "Add Reviewer" and does not add. */
+const OTHER_REVIEWER_NAME = 'Paul Reviewer';
 
 const SUBMISSION_FILES = 'Submission Files';
 const DRAFT_FILES = 'Draft Files';
@@ -267,6 +287,30 @@ function errorMessage(answer) {
 /** A notice the app shows after a legacy save ("Removed file.", "Note posted."). */
 function notice(page, text) {
     return page.getByText(text).first();
+}
+
+/** Today in UTC, the fleet's time zone, as yyyy-mm-dd. */
+function todayUtc() {
+    return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * The row of `name` in an older file list (Rule 16): the file's number and
+ * its name as a link, a date written like "December 23, 2026" and the
+ * component, nothing after it. Returns the date as a day, yyyy-mm-dd.
+ */
+async function olderListDay(grid, name, component) {
+    const row = grid.getByRole('row').filter({has: grid.page().getByRole('link', {name, exact: true})});
+    await expect(row).toHaveCount(1, {timeout: 30_000});
+    await expect(row).toBeVisible();
+    const cells = row.getByRole('cell');
+    const nameCell = cells.filter({has: grid.page().getByRole('link', {name, exact: true})});
+    await expect(nameCell).toHaveText(new RegExp(`\\d+\\s+${name.replace(/[.]/g, '\\.')}\\s*$`));
+    const date = nameCell.locator('xpath=following-sibling::td[1]');
+    await expect(date).toHaveText(/^\s*[A-Z][a-z]+ \d{1,2}, \d{4}\s*$/);
+    await expect(nameCell.locator('xpath=following-sibling::td[2]')).toHaveText(component);
+    await expect(nameCell.locator('xpath=following-sibling::td')).toHaveCount(2);
+    return new Date(`${(await date.innerText()).trim()} UTC`).toISOString().slice(0, 10);
 }
 
 test.describe('submission files', () => {
@@ -644,11 +688,17 @@ test.describe('submission files', () => {
             .poll(() => dependent.optionTexts(dependent.componentSelect()))
             .toEqual([SELECT_COMPONENT, ...DEPENDENT_COMPONENTS]);
         await dependent.chooseComponent('Image');
+        const dayBeforeUpload = todayUtc();
         await dependent.attach(fx('profile-image-400.png'), 'profile-image-400.png');
         await dependent.continueTo(WIZARD_STEPS[1]);
         await dependent.continueTo(WIZARD_STEPS[2]);
         await dependent.complete();
         await expect(edit.dependentNameLink('profile-image-400.png')).toBeVisible({timeout: 30_000});
+        const dayAfterUpload = todayUtc();
+
+        // The dependent file's row: today's date and the component "Image".
+        const dependentDay = await olderListDay(edit.dependentGrid(), 'profile-image-400.png', 'Image');
+        expect([dayBeforeUpload, dayAfterUpload]).toContain(dependentDay);
         await edit.save();
 
         // Not a row of the stage's list.
@@ -945,13 +995,40 @@ test.describe('submission files', () => {
         await expect(review.uploadSelectButton()).toBeVisible();
         await expect(review.downloadAllButton()).toHaveCount(0);
 
-        // The Reviewer's download: a neutral name (the press's acronym "PKP",
-        // the component "Book Manuscript", the file's number).
+        // "Files To Be Reviewed" in "Add Reviewer", for a reviewer who is not
+        // on the round yet: the file's row, dated the day "Files for Review"
+        // gives under "Date uploaded".
+        const reviewRow = await review.expectRow('article.pdf', {type: MAIN});
+        const uploadedDay = (await review.dateCell(reviewRow).innerText()).trim();
+        const workflow = frame.dialog();
+        await expect(reviewerRow(workflow, REVIEWER_NAME)).toBeVisible({timeout: 30_000});
+        await expect(reviewerRow(workflow, OTHER_REVIEWER_NAME)).toHaveCount(0);
+        const addReviewer = await openAddReviewer(page, workflow);
+        await searchReviewerList(page, addReviewer, 'Paul');
+        await selectReviewerAndAwaitForm(page, addReviewer, OTHER_REVIEWER_NAME);
+        const toBeReviewed = await openFilesToBeReviewed(page, addReviewer);
+        expect(await olderListDay(toBeReviewed, 'article.pdf', MAIN)).toBe(uploadedDay);
+
+        // "Cancel": the window closes and no reviewer is added, read on a
+        // fresh load of the workflow: one row with a review type, the seeded
+        // reviewer's.
+        await cancelAddReviewer(page, addReviewer);
+        await reland(page, frame, submissionId);
+        await frame.selectRound(1);
+        await expect(reviewerRow(workflow, REVIEWER_NAME)).toBeVisible({timeout: 30_000});
+        await expect(reviewerPanel(workflow).getByRole('row').filter({hasText: 'Reviewer/'})).toHaveCount(1);
+        await expect(reviewerRow(workflow, OTHER_REVIEWER_NAME)).toHaveCount(0);
+
+        // The Reviewer's "Review Files" on step 1: the same date and component.
         const reviewerPage = await (await asUser(REVIEWER)).newPage();
         const reviewerWizard = new ReviewWizardPage(reviewerPage, PRESS, {privateBoxLabel: 'For editor only'});
         await reviewerWizard.goto(submissionId);
         const reviewerFiles = new ReviewerFileList(reviewerPage, reviewerWizard, 1);
         await reviewerFiles.expectLoaded();
+        expect(await olderListDay(reviewerWizard.reviewFilesGrid(1), 'article.pdf', MAIN)).toBe(uploadedDay);
+
+        // The Reviewer's download: a neutral name (the press's acronym "PKP",
+        // the component "Book Manuscript", the file's number).
         const neutral = await reviewerFiles.download('article.pdf');
         expect(neutral.download.suggestedFilename()).toMatch(
             new RegExp(`^pkp-review-assignment-${submissionId}-book-manuscript-${roundFile.submissionFileId}\\.pdf$`, 'i')
