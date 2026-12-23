@@ -24,6 +24,7 @@
  * - A4 ❓: S4 reads the header's links, never the box, at each choice.
  * - A8 🐞: S2 asserts "Tidal Patterns" back in the three feeds after
  *   "Post" again, never its place in them.
+ * - A9 🐞: no scenario reads an item's license link.
  * - OPS1 🐞: no scenario reads the RSS 1.0 feed's publisher.
  * - A5 ❓ {OJS}: a journal's list choice, absent on a server.
  * - A6 ❓ is read where S7 states it (the "Server Summary" with its tags
@@ -41,7 +42,8 @@
  * server's clock (the last change is stamped to the second, so preprints
  * seeded back to back tie). S3 alone passes `plugins` (the saved number 5)
  * and no test seeds `sidebar` (S3 places the box on screen); S7 names the
- * server, its initials and its principal contact; S8 passes
+ * server, its initials and its principal contact, and seeds a second
+ * server with one posted preprint for its Control; S8 passes
  * `restrictSiteAccess`. The scratch server has no Country and no key sets
  * one, so S7 picks one on the "Masthead" tab before that tab's "Save"
  * (T-ojs-1). The empty-server reads (S6, S7) use a new scratch server:
@@ -149,18 +151,30 @@ function sidebarLabel(box) {
 }
 
 /**
- * Wait until the server's clock (the Date header of a static file) shows a
- * later second than when called. A submission's last change is stamped to
- * the second, so preprints seeded within one second tie in the recent
- * list, whose order then is the database's; the scenarios post them one
- * after another, as a person does.
+ * Wait until the server's clock (the Date header of a static file) stands at
+ * least `seconds` whole seconds past where it stood when called.
+ *
+ * @param {import('@playwright/test').APIRequestContext} request
+ * @param {number} seconds
+ */
+async function serverSecondsLater(request, seconds) {
+    const serverNow = async () => Date.parse((await request.head('/README.md')).headers()['date'] || '');
+    const start = await serverNow();
+    await expect
+        .poll(serverNow, {intervals: [250], timeout: seconds * 1000 + 10_000})
+        .toBeGreaterThanOrEqual(start + seconds * 1000);
+}
+
+/**
+ * The next second on the server's clock. A submission's last change is
+ * stamped to the second, so preprints seeded within one second tie in the
+ * recent list, whose order then is the database's; the scenarios post
+ * them one after another, as a person does.
  *
  * @param {import('@playwright/test').APIRequestContext} request
  */
 async function nextServerSecond(request) {
-    const serverNow = async () => Date.parse((await request.head('/README.md')).headers()['date'] || '');
-    const start = await serverNow();
-    await expect.poll(serverNow, {intervals: [250], timeout: 10_000}).toBeGreaterThan(start);
+    await serverSecondsLater(request, 1);
 }
 
 /** A signed-in actor's page (its own `asUser` context). */
@@ -298,9 +312,27 @@ test.describe('Web feeds', () => {
         // Before: each feed lists "Coral Reefs", then "Tidal Patterns" (Rules 2, 3, 4).
         await expectFeedTitles(visitor, tag, ['Coral Reefs', 'Tidal Patterns']);
 
+        // An edited title: the three feeds show the new title in the old
+        // place, below "Coral Reefs" (Rule 4b); then the title is changed
+        // back. Each save falls in a later second than the last change of
+        // "Coral Reefs", so an edit that moved the item would show it first.
+        // The header's title follows once the workflow has read the saved
+        // version again, so the next change starts on a settled form.
+        const frame = new WorkflowPage(page, tag, {appContext, labels: {publicationGroup: 'Preprint'}});
+        const screen = new PublicationScreen(page);
+        await openWorkflow(page, tag, tidal.submissionId);
+        await screen.openPage('Title & Abstract');
+        await expect(statusReadout(page)).toContainText('Posted', {timeout: 30_000});
+        await nextServerSecond(visitor.request);
+        for (const title of ['Tidal Patterns and Currents', 'Tidal Patterns']) {
+            await screen.fillRichText('titleAbstract', 'title', 'en', title);
+            await screen.save();
+            await expect(frame.titleLine()).toHaveText(title, {timeout: 30_000});
+            await expectFeedTitles(visitor, tag, ['Coral Reefs', title]);
+        }
+
         // Unpublished: "Unpost" on the workflow; each feed lists "Coral
         // Reefs" alone (Rule 3).
-        await openWorkflow(page, tag, tidal.submissionId);
         await expect(statusReadout(page)).toContainText('Posted', {timeout: 30_000});
         await unpostPreprint(page);
         await expect(statusReadout(page)).toContainText('Unposted', {timeout: 30_000});
@@ -317,13 +349,11 @@ test.describe('Web feeds', () => {
         // A second version, retitled and posted: the item reads "Tidal
         // Patterns Revisited" and carries the new version's date, no longer
         // 2024-03-05 (Rule 7; Fields, "What each item carries").
-        const frame = new WorkflowPage(page, tag, {appContext, labels: {publicationGroup: 'Preprint'}});
         await openPublicationPage(page, tag, tidal.submissionId, tidal.publicationId);
         await frame.expectVersionLoaded();
         const created = await createNewVersion(page);
         await openPublicationPage(page, tag, tidal.submissionId, created.id);
         await frame.expectVersionLoaded();
-        const screen = new PublicationScreen(page);
         await screen.fillRichText('titleAbstract', 'title', 'en', 'Tidal Patterns Revisited');
         await screen.save();
         await postPreprint(page);
@@ -692,13 +722,16 @@ test.describe('Web feeds', () => {
         test.slow();
         test.setTimeout(300_000);
         const tag = makeTag('s7', testInfo);
+        const other = makeTag('s7b', testInfo);
         await seedServer(opsApi, tag, {
             context: {name: 'Quiet Waters', acronym: 'QW', contactName: 'Pat Contact', contactEmail: 'pat.contact@example.org'},
         });
+        await seedServer(opsApi, other, {manager: false});
+        await seedPreprint(opsApi, other, 'Open Study', {published: true});
         const page = await actorPage(asUser, `${tag}mg`);
         const home = new RegExp(`/index\\.php/${tag}$`);
-        const readAtom = async () => {
-            const atom = await readFeed(visitor.request, feedPath(tag, 'atom'), 'atom');
+        const readAtom = async (path = tag) => {
+            const atom = await readFeed(visitor.request, feedPath(path, 'atom'), 'atom');
             expect(atom.status).toBe(200);
             expect(atom.contentType).toMatch(/^application\/atom\+xml/);
             return atom;
@@ -714,6 +747,27 @@ test.describe('Web feeds', () => {
         expect(atom.items).toEqual([]);
         expect(atom.body).not.toContain('<entry');
         expect(atom.description).toBe('');
+
+        // The Atom feed's date: read again ten seconds later, it is at least
+        // ten seconds later, the moment of the read (Rule 6). Control: the
+        // second server's Atom feed, which lists "Open Study", read before and
+        // after the same wait, keeps its date (Fields, "What the feed says
+        // about the journal").
+        const ATOM_DATE = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:Z|[+-]\d\d:\d\d)$/;
+        const open = await readAtom(other);
+        expect(open.items.map((i) => i.title)).toEqual(['Open Study']);
+        expect(open.updated).toMatch(ATOM_DATE);
+        expect(atom.updated).toMatch(ATOM_DATE);
+        await serverSecondsLater(visitor.request, 10);
+        const atomAgain = await readAtom();
+        const openAgain = await readAtom(other);
+        expect(atomAgain.items).toEqual([]);
+        expect(
+            Date.parse(String(atomAgain.updated)) - Date.parse(String(atom.updated)),
+            `the empty feed's date, ${atom.updated} then ${atomAgain.updated}`
+        ).toBeGreaterThanOrEqual(10_000);
+        expect(openAgain.items.map((i) => i.title)).toEqual(['Open Study']);
+        expect(openAgain.updated, 'the date of the feed with an item').toBe(open.updated);
 
         // The RSS 1.0 feed: the download "rss.rdf", titled "Quiet Waters",
         // no item (Rule 6).

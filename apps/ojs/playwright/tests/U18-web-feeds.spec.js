@@ -25,9 +25,11 @@
  * Journal Manager in S2–S7, a Reader in S8. Articles are published by the
  * submission scenario (`published`, `datePublished`), one after another in
  * the order the recent list follows; S1's "Future Tides" is `published`
- * into the unpublished issue, so scheduled; S3 alone passes `plugins`
+ * into the unpublished issue, so scheduled; S2's title edit, its undoing,
+ * "Unpublish" and new version are the screens'; S3 alone passes `plugins`
  * (the saved number 5) and no test seeds `sidebar` (S3 places the box on
- * screen); S7 names the journal, its initials and its principal contact;
+ * screen); S7 names the journal, its initials and its principal contact,
+ * and seeds a second journal with "Open Study" published;
  * S8 passes `restrictSiteAccess`. The scratch journal has no Country and no
  * key sets one, so S7 picks one on the "Masthead" tab before that tab's
  * "Save" (T-ojs-1). Articles seeded back to back are a second apart on
@@ -128,19 +130,23 @@ function sidebarLabel(box) {
     return box.locator('xpath=ancestor::label[1]').locator('.pkpFormField--options__optionLabel').first();
 }
 
+/** The server's clock, in milliseconds to the second (the Date header of a static file). */
+async function serverNow(request) {
+    return Date.parse((await request.head('/README.md')).headers()['date'] || '');
+}
+
 /**
- * Wait until the server's clock (the Date header of a static file) shows a
- * later second than when called. A submission's last change is stamped to
- * the second, so articles seeded within one second tie in the recent list,
- * whose order then is the database's; the scenarios publish them one after
- * another, as a person does.
+ * Wait until the server's clock shows a later second than when called. A
+ * submission's last change is stamped to the second, so articles seeded
+ * within one second tie in the recent list, whose order then is the
+ * database's; the scenarios publish them one after another, as a person
+ * does.
  *
  * @param {import('@playwright/test').APIRequestContext} request
  */
 async function nextServerSecond(request) {
-    const serverNow = async () => Date.parse((await request.head('/README.md')).headers()['date'] || '');
-    const start = await serverNow();
-    await expect.poll(serverNow, {intervals: [250], timeout: 10_000}).toBeGreaterThan(start);
+    const start = await serverNow(request);
+    await expect.poll(() => serverNow(request), {intervals: [250], timeout: 10_000}).toBeGreaterThan(start);
 }
 
 /** A signed-in actor's page (its own `asUser` context). */
@@ -306,6 +312,25 @@ test.describe('Web feeds', () => {
         const pub = new PublishScreen(page, tag);
 
         // Before: each feed lists "Coral Reefs", then "Tidal Patterns" (Rules 2, 3, 4).
+        await expectFeedTitles(visitor, tag, ['Coral Reefs', 'Tidal Patterns']);
+
+        // An edited title: the lower article's new title shows in its old
+        // place (Rule 4b). The save falls in a later second than the last
+        // change of "Coral Reefs", so an edit that moved the article would
+        // show it first. The title is then changed back.
+        await pub.gotoWorkflow(tidalId);
+        await pub.openEntry('Title & Abstract');
+        await pub.setRichText('titleAbstract-title-control-en', 'Tidal Patterns and Currents');
+        await nextServerSecond(visitor.request);
+        await pub.save();
+        await expectFeedTitles(visitor, tag, ['Coral Reefs', 'Tidal Patterns and Currents']);
+        // The workflow is opened afresh, so the second save's "Saved" note
+        // is its own and the form holds the stored title.
+        await pub.gotoWorkflow(tidalId);
+        await pub.openEntry('Title & Abstract');
+        await expect.poll(() => pub.richTextContent('titleAbstract-title-control-en')).toContain('Tidal Patterns and Currents');
+        await pub.setRichText('titleAbstract-title-control-en', 'Tidal Patterns');
+        await pub.save();
         await expectFeedTitles(visitor, tag, ['Coral Reefs', 'Tidal Patterns']);
 
         // Unpublished: each feed lists "Coral Reefs" alone (Rule 3).
@@ -742,16 +767,24 @@ test.describe('Web feeds', () => {
         test.slow();
         test.setTimeout(300_000);
         const tag = makeTag('s7', testInfo);
+        const other = `${tag}b`;
         await seedJournal(ojsApi, tag, {
             context: {name: 'Quiet Waters', acronym: 'QW', contactName: 'Pat Contact', contactEmail: 'pat.contact@example.org'},
         });
+        await seedJournal(ojsApi, other, {manager: false});
+        await seedArticle(ojsApi, other, 'Open Study', {published: true});
         const page = await actorPage(asUser, `${tag}mg`);
         const home = new RegExp(`/index\\.php/${tag}$`);
-        const readAtom = async () => {
-            const atom = await readFeed(visitor.request, feedPath(tag, 'atom'), 'atom');
+        const readAtom = async (journal = tag) => {
+            const atom = await readFeed(visitor.request, feedPath(journal, 'atom'), 'atom');
             expect(atom.status).toBe(200);
             expect(atom.contentType).toMatch(/^application\/atom\+xml/);
             return atom;
+        };
+        /** The date an Atom feed gives for itself, in milliseconds. */
+        const feedDate = (atom) => {
+            expect(atom.updated, "the feed's own date").toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/);
+            return Date.parse(atom.updated);
         };
 
         // The Atom feed: "Quiet Waters", the home page, "Pat Contact" with
@@ -764,6 +797,26 @@ test.describe('Web feeds', () => {
         expect(atom.items).toEqual([]);
         expect(atom.body).not.toContain('<entry');
         expect(atom.description).toBe('');
+
+        // The Atom feed's date: read again ten seconds later, by the server's
+        // clock, the empty journal's feed gives a date at least ten seconds
+        // later (Rule 6); control: the second journal's feed, which lists
+        // "Open Study", read on both sides of the same ten seconds, gives
+        // one date (Fields, "What the feed says about the journal").
+        const TEN_SECONDS = 10_000;
+        const emptyFirst = await readAtom();
+        const openFirst = await readAtom(other);
+        expect(openFirst.items.map((i) => i.title)).toEqual(['Open Study']);
+        const readAt = await serverNow(visitor.request);
+        await expect
+            .poll(() => serverNow(visitor.request), {message: "ten seconds on the server's clock", intervals: [1_000], timeout: 30_000})
+            .toBeGreaterThanOrEqual(readAt + TEN_SECONDS);
+        const emptySecond = await readAtom();
+        expect(emptySecond.items).toEqual([]);
+        expect(feedDate(emptySecond) - feedDate(emptyFirst), "the empty feed's date moved on").toBeGreaterThanOrEqual(TEN_SECONDS);
+        const openSecond = await readAtom(other);
+        expect(openSecond.items.map((i) => i.title)).toEqual(['Open Study']);
+        expect(feedDate(openSecond), "the second journal's feed keeps its date").toBe(feedDate(openFirst));
 
         // The RSS 1.0 feed: the download "rss.rdf", titled "Quiet Waters",
         // no item (Rule 6).
