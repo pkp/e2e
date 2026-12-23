@@ -1,0 +1,220 @@
+--- a/config.TEMPLATE.inc.php
++++ b/config.TEMPLATE.inc.php
+@@ -153,8 +153,19 @@
+ ; port = 3306
+ ; unix_socket = /var/run/mysqld/mysqld.sock
+ 
+-; Database collation
+-; collation = utf8_general_ci
++; Database collation (MySQL/MariaDB only; ignored for PostgreSQL).
++; This is the single source of truth for the connection charset, which is derived
++; from the collation: a utf8mb4_* collation uses the utf8mb4 charset, and a utf8_*
++; (or utf8mb3_*) collation uses the legacy utf8 charset. A non-UTF-8 collation
++; (e.g. latin1_*) is rejected with an error.
++; See pkp/pkp-lib#11563.
++; utf8mb4_unicode_ci is recommended and works on MySQL 5.7+ and MariaDB 10.x.
++; Backwards compatibility: if this setting is omitted, the application falls back to the legacy
++; utf8 / utf8_general_ci (the behaviour from before this option existed), so upgrading
++; sites keep their charset and existing tables are left untouched. To keep that legacy
++; behaviour explicitly (and avoid a mixed-charset database after upgrade), set instead:
++;   collation = utf8_general_ci
++collation = utf8mb4_unicode_ci
+ 
+ ; SSL/TLS Database Connection
+ ; NOTE: The web installer does not provide options to configure SSL/TLS.
+@@ -224,7 +235,11 @@
+ locale = en
+ 
+ ; Database connection character set
+-connection_charset = utf8
++; DEPRECATED (pkp/pkp-lib#11563): this setting is no longer used. The connection
++; charset is now derived from the [database] collation setting above so that the
++; charset and collation can never be configured inconsistently. Kept here only to
++; avoid breaking existing config files that still define it.
++; connection_charset = utf8
+ 
+ 
+ ;;;;;;;;;;;;;;;;;
+--- a/lib/pkp/classes/core/PKPContainer.php
++++ b/lib/pkp/classes/core/PKPContainer.php
+@@ -37,6 +37,16 @@
+ 
+ class PKPContainer extends Container
+ {
++    /** Normalized database driver identifiers (Laravel connection drivers). */
++    public const DRIVER_MYSQL = 'mysql';
++    public const DRIVER_MARIADB = 'mariadb';
++    public const DRIVER_POSTGRES = 'pgsql';
++
++    /** Database charset/collation policy. See pkp/pkp-lib#11563. */
++    public const CHARSET_UTF8 = 'utf8';
++    public const CHARSET_UTF8MB4 = 'utf8mb4';
++    public const LEGACY_COLLATION = 'utf8_general_ci';
++
+     /**
+      * The directory name, under the storage (files) directory, where application logs are written
+      */
+@@ -90,16 +100,88 @@
+         $driver ??= Config::getVar('database', 'driver');
+ 
+         if (substr(strtolower($driver), 0, 8) === 'postgres') {
+-            return 'pgsql';
++            return static::DRIVER_POSTGRES;
+         }
+ 
+         return match ($driver) {
+-            'mysql', 'mysqli' => 'mysql',
+-            'mariadb' => 'mariadb'
++            'mysql', 'mysqli' => static::DRIVER_MYSQL,
++            'mariadb' => static::DRIVER_MARIADB
+         };
+     }
+ 
+     /**
++     * Derive the database connection charset (and collation) from the single
++     * source of truth: the `[database] collation` setting. See pkp/pkp-lib#11563.
++     *
++     * The collation drives everything:
++     *   - a `utf8mb4_*` collation               => `utf8mb4` charset
++     *   - a `utf8_*` or `utf8mb3_*` collation    => `utf8` charset (legacy)
++     *   - any non-UTF-8 collation (e.g. latin1_*) => rejected with an Exception
++     *
++     * PostgreSQL has no per-connection collation, so the collation is always null
++     * and the charset is always `utf8`.
++     *
++     * The default collation is intentionally the legacy `utf8_general_ci`: a site
++     * upgrading without adding the new setting keeps its previous behaviour, which
++     * avoids silently mixing utf8mb3 and utf8mb4 tables. New installs receive
++     * `utf8mb4_unicode_ci` from config.TEMPLATE.inc.php.
++     *
++     * @param ?string $driver    Normalized driver (mysql|mariadb|pgsql); resolved from config when null.
++     * @param ?string $collation Configured collation; read from config when null.
++     *
++     * @throws Exception When the collation is not a UTF-8 collation (utf8mb4_* or utf8_*)
++     *
++     * @return array{charset: string, collation: ?string}
++     */
++    public static function getDatabaseCharsetCollation(?string $driver = null, ?string $collation = null): array
++    {
++        $driver ??= static::getDatabaseDriverName();
++
++        // PostgreSQL: no per-connection collation; charset is always utf8.
++        if ($driver === static::DRIVER_POSTGRES) {
++            return ['charset' => static::CHARSET_UTF8, 'collation' => null];
++        }
++
++        $collation ??= Config::getVar('database', 'collation', static::LEGACY_COLLATION);
++        $normalizedCollation = strtolower((string) $collation);
++
++        if (str_starts_with($normalizedCollation, static::CHARSET_UTF8MB4)) {
++            $charset = static::CHARSET_UTF8MB4;
++        } elseif (str_starts_with($normalizedCollation, static::CHARSET_UTF8)) {
++            // utf8_*, utf8mb3_*, or plain utf8 — all map to the utf8 charset.
++            $charset = static::CHARSET_UTF8;
++        } else {
++            // Anything else (e.g. latin1_*, ascii_*) is unsupported: Application stores UTF-8 data.
++            // Fail fast with a clear message instead of letting the database raise an obscure
++            // "COLLATION ... is not valid for CHARACTER SET ..." error. See pkp/pkp-lib#11563.
++            throw new Exception("Unsupported database collation '{$collation}'. Application requires a UTF-8 collation: use utf8mb4_unicode_ci (recommended) or utf8_general_ci (legacy).");
++        }
++
++        return ['charset' => $charset, 'collation' => $collation];
++    }
++
++    /**
++     * Build the charset/collation portion of a database connection config from the
++     * single [database] collation setting. See pkp/pkp-lib#11563.
++     *
++     * Returned as a ready-to-merge array so callers do not repeat the "set charset,
++     * conditionally set collation" logic. PostgreSQL has no per-connection collation,
++     * so the collation key is omitted entirely (rather than set to null) for it.
++     *
++     * @param ?string $driver Normalized driver; resolved from config when null.
++     *
++     * @return array{charset: string, collation?: string}
++     */
++    public static function getDatabaseConnectionCharsetConfig(?string $driver = null): array
++    {
++        $charsetCollation = static::getDatabaseCharsetCollation($driver);
++
++        return $charsetCollation['collation'] === null
++            ? ['charset' => $charsetCollation['charset']]
++            : ['charset' => $charsetCollation['charset'], 'collation' => $charsetCollation['collation']];
++    }
++
++    /**
+      * Add SSL/TLS options to a database connection configuration array.
+      *
+      * For MySQL/MariaDB: adds PDO options (MYSQL_ATTR_SSL_CA, MYSQL_ATTR_SSL_VERIFY_SERVER_CERT)
+@@ -427,14 +509,12 @@
+             'port' => Config::getVar('database', 'port'),
+             'unix_socket' => Config::getVar('database', 'unix_socket'),
+             'password' => Config::getVar('database', 'password'),
+-            'charset' => Config::getVar('i18n', 'connection_charset', 'utf8'),
+-            'collation' => Config::getVar('database', 'collation', 'utf8_general_ci'),
+             // Reuse the PDO connection across requests of the same PHP process
+             // (persistent = On in the [database] section; off by default).
+             'options' => [
+                 PDO::ATTR_PERSISTENT => (bool) Config::getVar('database', 'persistent', false),
+             ],
+-        ];
++        ] + static::getDatabaseConnectionCharsetConfig($driver);
+ 
+         // Add SSL/TLS options if secure mode is enabled
+         if (Config::getVar('database', 'secure', false)) {
+--- a/lib/pkp/classes/install/PKPInstall.php
++++ b/lib/pkp/classes/install/PKPInstall.php
+@@ -101,9 +101,7 @@
+                 'database' => $this->getParam('databaseName'),
+                 'username' => $this->getParam('databaseUsername'),
+                 'password' => $this->getParam('databasePassword'),
+-                'charset' => 'utf8',
+-                'collation' => 'utf8_general_ci',
+-            ];
++            ] + PKPContainer::getDatabaseConnectionCharsetConfig($driver);
+ 
+             // Apply SSL/TLS options from config.inc.php if enabled
+             if (Config::getVar('database', 'secure', false)) {
+@@ -207,6 +205,24 @@
+     public function createConfig()
+     {
+         $request = Application::get()->getRequest();
++
++        // Record the effective collation explicitly so the installed config is self-documenting.
++        $driver = PKPContainer::getDatabaseDriverName(strtolower($this->getParam('databaseDriver')));
++        $charsetCollation = PKPContainer::getDatabaseCharsetCollation($driver);
++
++        $database = [
++            'driver' => $this->getParam('databaseDriver'),
++            'host' => $this->getParam('databaseHost'),
++            'username' => $this->getParam('databaseUsername'),
++            'password' => $this->getParam('databasePassword'),
++            'name' => $this->getParam('databaseName'),
++        ];
++
++        // PostgreSQL has no per-connection collation, so it is not written for pgsql.
++        if ($charsetCollation['collation'] !== null) {
++            $database['collation'] = $charsetCollation['collation'];
++        }
++
+         return $this->updateConfig(
+             [
+                 'general' => [
+@@ -217,16 +233,9 @@
+                     'allowed_hosts' => json_encode([$request->getServerHost(null, false)]),
+                     'time_zone' => $this->getParam('timeZone')
+                 ],
+-                'database' => [
+-                    'driver' => $this->getParam('databaseDriver'),
+-                    'host' => $this->getParam('databaseHost'),
+-                    'username' => $this->getParam('databaseUsername'),
+-                    'password' => $this->getParam('databasePassword'),
+-                    'name' => $this->getParam('databaseName')
+-                ],
++                'database' => $database,
+                 'i18n' => [
+                     'locale' => $this->getParam('locale'),
+-                    'connection_charset' => 'utf8',
+                 ],
+                 'files' => [
+                     'files_dir' => $this->getParam('filesDir')
