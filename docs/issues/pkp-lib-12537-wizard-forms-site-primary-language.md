@@ -12,7 +12,7 @@
 - **Upstream** pkp/pkp-lib#12537 (open), this report's origin; no pull request names it. pkp/pkp-lib#10908 (open), covering "Create Journal" accepting a new journal without values in its own language, which then shows in the wizard
 - **Tracked in** [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), row `pkp/pkp-lib#12537`; spec U59 [A14](https://github.com/pkp/e2e/blob/main/docs/specs/U59-hosted-journals.md#a14)
 - **Checked** 2026-12-11, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
 
 ## Summary
 
