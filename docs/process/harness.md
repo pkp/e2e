@@ -419,6 +419,11 @@ machine what that run shows:
   and `pkp-e2e-mariadb`, which user e2e may start and stop. The same
   `npm run db` commands drive them, so a session does nothing
   differently; never call `podman` from a session on the VM.
+- **An install that starts before the installer** (the install page, a
+  config key it writes): `newInstall()` of
+  `checks/issues/installer-ignores-utf8mb4-setting/lib.js` builds one with
+  a config, an empty database and a server of its own, plus a forwarder on
+  3306 (the install page has no port box), and removes them afterwards.
 - **PHP.** `PKP_E2E_PHP=php8.2` in front of a harness command runs the
   app on that PHP, on any line and on `main`, the way a line's own
   `php` does ("The stable lines", "Runtimes"). PHP 8.2 with MySQL is
@@ -550,7 +555,8 @@ npm run dataset-facts -- --write                         # regenerate dataset.md
   at once or another php.ini value restarts it with
   `PHP_CLI_SERVER_WORKERS=2` or `PHP_INI_SCAN_DIR=:<ini dir>` in front of
   `npm run probe-servers -- --start --dataset <n>` (after `--stop`, and
-  plain again at the end; a reset keeps a running server).
+  plain again at the end; `fleet-prep … --reset` keeps a running server,
+  so the variable in front of that command does nothing).
 - **An install upgraded from 3.3 with work of its own.** `--reset` upgrades
   the dataset's dump alone. To upgrade what a walk made on 3.3, copy that
   fleet under the newer code with `carry.js` of
