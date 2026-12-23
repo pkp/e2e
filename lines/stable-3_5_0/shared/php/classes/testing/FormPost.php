@@ -43,6 +43,27 @@ class FormPost
      */
     public static function run(Form $form, array $vars, string $specPath, string $refusal): mixed
     {
+        return self::during($vars, function () use ($form, $specPath, $refusal) {
+            $form->readInputData();
+            self::assertValid($form, $specPath, $refusal);
+            return $form->execute();
+        });
+    }
+
+    /**
+     * Run $fn with $vars standing as the POST of the running request: for a
+     * window whose "OK" is a handler's own action, which builds and saves
+     * its form itself (U37). The request is put back afterwards.
+     *
+     * @template T
+     *
+     * @param array<string, mixed> $vars
+     * @param callable(): T $fn
+     *
+     * @return T
+     */
+    public static function during(array $vars, callable $fn): mixed
+    {
         $request = Application::get()->getRequest();
         $previousVars = $request->_requestVars;
         $request->_requestVars = $vars;
@@ -50,22 +71,26 @@ class FormPost
         $seedBody = $seedRequest->json();
         $seedRequest->setJson(new InputBag([]));
         try {
-            $form->readInputData();
-            $form->_checks = array_values(array_filter(
-                $form->_checks,
-                fn ($check) => !$check instanceof FormValidatorPost && !$check instanceof FormValidatorCSRF
-            ));
-            if (!$form->validate()) {
-                $messages = [];
-                foreach ($form->getErrorsArray() as $field => $message) {
-                    $messages[] = "{$field}: {$message}";
-                }
-                throw new SpecException($specPath, "{$refusal}: " . implode('; ', $messages));
-            }
-            return $form->execute();
+            return $fn();
         } finally {
             $request->_requestVars = $previousVars;
             $seedRequest->setJson($seedBody);
+        }
+    }
+
+    /** The form's own validation, its POST and CSRF checks aside; a refusal is a 400 naming $specPath with its messages. */
+    public static function assertValid(Form $form, string $specPath, string $refusal): void
+    {
+        $form->_checks = array_values(array_filter(
+            $form->_checks,
+            fn ($check) => !$check instanceof FormValidatorPost && !$check instanceof FormValidatorCSRF
+        ));
+        if (!$form->validate()) {
+            $messages = [];
+            foreach ($form->getErrorsArray() as $field => $message) {
+                $messages[] = "{$field}: {$message}";
+            }
+            throw new SpecException($specPath, "{$refusal}: " . implode('; ', $messages));
         }
     }
 }

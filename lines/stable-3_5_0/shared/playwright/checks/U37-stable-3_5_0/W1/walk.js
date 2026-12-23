@@ -1,5 +1,5 @@
 // U37 "Tasks & discussions" walked on OJS 3.5 (stable-3_5_0), where the feature is the older
-// "Discussions" grid: the walk behind docs/specs/lines/stable-3_5_0/U37-tasks-and-discussions.md.
+// "Discussions" grid: the pilot's walk, a lead for the spec's claim check (K1 to K7).
 //
 // Re-run, one part per process (each part makes its own scratch journal, accounts and submissions,
 // and touches nothing else; the 3.5 probe server must be up, harness.md "The stable lines"):

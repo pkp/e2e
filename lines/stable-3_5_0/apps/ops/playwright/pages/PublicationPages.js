@@ -65,6 +65,7 @@
  */
 const {expect} = require('@playwright/test');
 const {waitForJQueryIdle} = require('../support/legacy.js');
+const {workflowAddress} = require('../../../../shared/playwright/support/workflow-address.js');
 const {waitForEditorReady} = require('../../../../shared/playwright/support/richtext.js');
 const {termSuggestionsApplied} = require('../../../../shared/playwright/support/term-suggestions.js');
 
@@ -79,10 +80,7 @@ const {termSuggestionsApplied} = require('../../../../shared/playwright/support/
  * @param {{author?: boolean}} [options]
  */
 async function openWorkflow(page, contextPath, submissionId, {author = false} = {}) {
-    const dashboard = author ? 'mySubmissions' : 'editorial';
-    await page.goto(
-        `/index.php/${contextPath}/dashboard/${dashboard}?workflowSubmissionId=${submissionId}`
-    );
+    await page.goto(workflowAddress(contextPath, submissionId, {author}));
     await expect(
         page.getByRole('link', {name: 'Preprint', exact: true})
     ).toBeVisible({timeout: 30_000});
@@ -507,9 +505,8 @@ async function openPublicationPage(
     publicationId,
     {author = false, entry = 'titleAbstract', heading = 'Preprint: Title & Abstract'} = {}
 ) {
-    const dashboard = author ? 'mySubmissions' : 'editorial';
     await page.goto(
-        `/index.php/${contextPath}/dashboard/${dashboard}?workflowSubmissionId=${submissionId}&workflowMenuKey=publication_${entry}`
+        workflowAddress(contextPath, submissionId, {author, menuKey: `publication_${entry}`})
     );
     await expect(page.getByRole('heading', {name: heading})).toBeVisible({
         timeout: 30_000,

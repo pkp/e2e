@@ -64,6 +64,7 @@
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
+const {workflowAddress} = require('../support/workflow-address.js');
 
 /** The no-access box's whole text (Rule 13); also the stage gate's page (Rule 2a). */
 const NO_ACCESS_TEXT = "You don't currently have access to that stage of the workflow.";
@@ -240,13 +241,13 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
 
     /** Open a submission's workflow on the editorial dashboard by address. */
     async gotoEditorial(submissionId, {menuKey = null} = {}) {
-        await this.page.goto(this.editorialUrl(submissionId, menuKey));
+        await this.page.goto(workflowAddress(this.contextPath, submissionId, {menuKey}));
         await this.expectOpen(submissionId);
     }
 
     /** Open the author's view of the same workflow (My Submissions) by address. */
     async gotoAuthor(submissionId, {menuKey = null} = {}) {
-        await this.page.goto(this.authorUrl(submissionId, menuKey));
+        await this.page.goto(workflowAddress(this.contextPath, submissionId, {author: true, menuKey}));
         await this.expectOpen(submissionId);
     }
 

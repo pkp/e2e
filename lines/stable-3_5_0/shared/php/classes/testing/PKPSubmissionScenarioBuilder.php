@@ -153,14 +153,13 @@
  *   fixture basename, as for galleys[]; `genre` the name of one of the
  *   components the upload lists offer (enabled, not dependent), default
  *   the first main-work one ("Article Text", "Book Manuscript").
- * - tasks[] {title*, creator*, participants*, type?, stage?, owner?,
- *   dateDue?, started?, message?} — discussions and tasks on a stage's
- *   "Tasks & Discussions" panel (U37), each the panel's "Add" › "Save" by
- *   its creator, after everything else: the window's JSON body through
- *   the AddTask request's own rules and EditorialTaskController::addTask
- *   itself (ApiCall), then, for a started task, ::startTask ("Begin Task
- *   Upon Saving"). A past dateDue (the window refuses one, A10) is the one
- *   lifted rule: it stands for a due date passed since the save.
+ * - tasks[] {title*, creator*, participants*, type?, stage?, message?} —
+ *   discussions on a stage's list (U37), each "Add discussion" › "OK" by
+ *   its creator, after everything else: QueryForm as the window opens it
+ *   (its boxes are the people a seed may name), then
+ *   QueriesGridHandler::updateQuery itself on the window's posted
+ *   variables (FormPost). This version has no tasks: `type: 'task'` and
+ *   owner, dateDue and started are 400s.
  * - libraryFiles[] {name*, type*, description?, file?} — the submission's
  *   Submission Library (U39): each the workflow header's "Library" ›
  *   "Add a file" window, its upload and its "OK", acting as the editor
@@ -260,13 +259,33 @@
  *   before a publish. The OJS overlay (APP\testing\SubmissionScenarioBuilder)
  *   owns it; this core refuses the key and runs the overlay's step.
  *
- * - contributors[] {givenName*, familyName?, email*, country?} (U72): people
+ * - contributors[] {givenName*, familyName?, email*, country?,
+ *   competingInterests?} (U72, competingInterests U63): people
  *   with no account on the version's Contributors list, each the wizard's
  *   "Contributors" step "Add Contributor" › "Save" (a person, the "Author"
  *   box of "Contributor Roles" ticked, "Country" default CA) as the
  *   submitter before the submit: the panel's body through
  *   PKPSubmissionController::addContributor itself (ApiCall), which
  *   appends each after the list's last entry. The three apps alike.
+ *   competingInterests (a string or a locale map) is the window's
+ *   "Competing Interests" rich text box, on the form only while the
+ *   context's requireAuthorCompetingInterests is on, and required there
+ *   (the API's own 400 without it). With the setting off the key stores a
+ *   statement filed while it was on, which outlives it, so one list may
+ *   hold contributors with and without a statement.
+ * - author.competingInterests (U63): the same box on the submitter's own
+ *   entry, "Edit" › "Save" through ::editContributor (ApiCall), the
+ *   statement alone (the window's other boxes stay as they stand).
+ * - copyrightHolder (a string or a locale map), copyrightYear (a whole
+ *   number) (U63): "Permissions & Disclosure", "Copyright Holder" and
+ *   "Copyright Year", saved as the other publication pages are, on the
+ *   three apps; a publish keeps them and stamps only an empty one.
+ * - funders[] {name*, grants? [{number?, name?, doi?}]} (U63): the Funders
+ *   table's "Add Funder" › "Save" (FunderEditForm), a funder typed by name,
+ *   in the wizard's "Details" step or on the workflow's "Funding" page
+ *   alike: the panel's body through PKPFunderController::add itself
+ *   (ApiCall), before the submit and in list order. No `ror`: a registry
+ *   pick has no key. The three apps alike.
  * - The app's version keys (parseVersionOverlay / seedVersionOverlay, OMP's
  *   enableChapterPublicationDates and chapters[], U72), built on the
  *   version after the formats and JATS and before any publish.
@@ -296,11 +315,14 @@ namespace PKP\testing;
 
 use APP\core\Application;
 use APP\facades\Repo;
+use APP\template\TemplateManager;
 use Illuminate\Support\Facades\DB;
 use PKP\author\contributorRole\ContributorRole;
 use PKP\author\contributorRole\ContributorRoleIdentifier;
 use PKP\author\contributorRole\ContributorType;
 use PKP\context\Context;
+use PKP\controllers\grid\queries\form\QueryForm;
+use PKP\controllers\grid\queries\QueriesGridHandler;
 use PKP\controllers\grid\users\reviewer\form\traits\HasReviewDueDate;
 use PKP\core\Core;
 use PKP\core\Registry;
@@ -309,6 +331,10 @@ use PKP\core\PKPString;
 use PKP\file\FileManager;
 use PKP\notification\Notification;
 use PKP\observers\events\MetadataChanged;
+use PKP\security\authorization\AuthorizationDecisionManager;
+use PKP\security\authorization\AuthorizationPolicy;
+use PKP\security\authorization\internal\QueryUserAccessibleWorkflowStageRequiredPolicy;
+use PKP\security\authorization\UserRolesRequiredPolicy;
 use PKP\security\Role;
 use PKP\stageAssignment\StageAssignment;
 use PKP\submission\action\EditorAction;
@@ -421,7 +447,7 @@ abstract class PKPSubmissionScenarioBuilder
      * the app's publication schema has it (a journal). `datePublished`
      * (U17) is the same page's date box.
      */
-    public const PUBLICATION_PAGE_KEYS = ['subtitle', 'plainLanguageSummary', 'keywords', 'subjects', 'disciplines', 'supportingAgencies', 'coverImage', 'categories', 'urlPath', 'articleNumber', 'datePublished'];
+    public const PUBLICATION_PAGE_KEYS = ['subtitle', 'plainLanguageSummary', 'keywords', 'subjects', 'disciplines', 'supportingAgencies', 'coverImage', 'categories', 'urlPath', 'articleNumber', 'datePublished', 'copyrightHolder', 'copyrightYear'];
 
     /** The "Metadata" page's term lists (FieldControlledVocab), by publication property. */
     public const PUBLICATION_TERM_LISTS = ['keywords', 'subjects', 'disciplines', 'supportingAgencies'];
@@ -731,8 +757,12 @@ abstract class PKPSubmissionScenarioBuilder
         $authorPlan = null;
         if (($authorSpec = $root->child('author')) !== null) {
             $authorPlan = [
-                'orcid' => (string) $authorSpec->require('orcid'),
+                // The iD is required unless the entry gives a statement alone.
+                'orcid' => $authorSpec->has('competingInterests') && !$authorSpec->has('orcid') && !$authorSpec->has('orcidIsVerified')
+                    ? null
+                    : (string) $authorSpec->require('orcid'),
                 'orcidIsVerified' => (bool) $authorSpec->get('orcidIsVerified', false),
+                'competingInterests' => $this->parseCompetingInterests($authorSpec, $locale),
             ];
         }
 
@@ -755,7 +785,8 @@ abstract class PKPSubmissionScenarioBuilder
         $publicationPagesPlan = $this->parsePublicationPages($context, $root, $locale, $submitted);
         $jatsPlan = $this->parseJats($context, $root, $submitted);
         $libraryFilePlans = LibraryFileSeeder::parse($root, false);
-        $contributorPlans = $this->parseContributors($root);
+        $contributorPlans = $this->parseContributors($root, $locale);
+        $funderPlans = $this->parseFunders($root, $locale);
         $versionOverlayPlan = $this->parseVersionOverlay($context, $root, [
             'submitted' => $submitted,
             'submitter' => $submitterUsername,
@@ -795,7 +826,7 @@ abstract class PKPSubmissionScenarioBuilder
         // submission's context for the duration of the build.
         $restoreRouterContext = ContextFactory::forceRequestContext($context);
         try {
-            $response = $this->execute($root, $context, $locale, $tag, $submitter, $title, $abstract, $submitted, $published, $submissionProps, $publicationProps, $decisionTypes, $roundPlans, $publishOverlayPlan, $authorPlan, $participantPlans, $suggestionPlans, $commentPlans, $galleyPlans, $filePlans, $taskPlans, $libraryFilePlans, $citationsRaw, $dataCitationPlans, $mediaFilePlans, $formatPlans, $publicationPagesPlan, $jatsPlan, $usageSeeder, $usagePlans, $contributorPlans, $versionOverlayPlan);
+            $response = $this->execute($root, $context, $locale, $tag, $submitter, $title, $abstract, $submitted, $published, $submissionProps, $publicationProps, $decisionTypes, $roundPlans, $publishOverlayPlan, $authorPlan, $participantPlans, $suggestionPlans, $commentPlans, $galleyPlans, $filePlans, $taskPlans, $libraryFilePlans, $citationsRaw, $dataCitationPlans, $mediaFilePlans, $formatPlans, $publicationPagesPlan, $jatsPlan, $usageSeeder, $usagePlans, $contributorPlans, $versionOverlayPlan, $funderPlans);
             // dateSubmitted (U65), last: the whole build moved back to that
             // day for the dates the editorial statistics read.
             if ($dateSubmitted !== null) {
@@ -839,7 +870,8 @@ abstract class PKPSubmissionScenarioBuilder
         ?PKPUsageStatsSeeder $usageSeeder = null,
         array $usagePlans = [],
         array $contributorPlans = [],
-        array $versionOverlayPlan = []
+        array $versionOverlayPlan = [],
+        array $funderPlans = []
     ): array {
         $request = Application::get()->getRequest();
         $seededSuggestions = [];
@@ -849,6 +881,7 @@ abstract class PKPSubmissionScenarioBuilder
         $seededTasks = [];
         $seededLibraryFiles = [];
         $seededDataCitations = [];
+        $seededFunders = [];
         $seededMediaFiles = [];
         $seededFormats = [];
         $seededJats = null;
@@ -904,7 +937,8 @@ abstract class PKPSubmissionScenarioBuilder
                 $authorId = self::authorWrite(fn () => Repo::author()->add($author));
                 Repo::publication()->edit($publication, ['primaryContactId' => $authorId]);
 
-                if ($authorPlan !== null) {
+                $submitterStatement = $authorPlan['competingInterests'] ?? [];
+                if ($authorPlan !== null && $authorPlan['orcid'] !== null) {
                     // The author_settings rows the OAuth verify landing
                     // stores (orcid, orcidIsVerified, and for a verified iD
                     // the access token, scope, refresh token and expiry),
@@ -913,8 +947,8 @@ abstract class PKPSubmissionScenarioBuilder
                         Repo::author()->get($authorId),
                         UserSeeder::orcidOAuthData($context, $authorPlan['orcid'], $authorPlan['orcidIsVerified'], $tag)
                     ));
-                    $authorPlan = null;
                 }
+                $authorPlan = null;
             }
 
             if ($authorPlan !== null) {
@@ -935,6 +969,12 @@ abstract class PKPSubmissionScenarioBuilder
             // spot-check defect 1).
             $publication = Repo::publication()->get($publication->getId());
             Repo::publication()->edit($publication, $publicationEdits);
+
+            // The wizard's "Contributors" step: the submitter's own entry,
+            // "Edit", "Competing Interests", "Save" (U63).
+            if (($submitterStatement ?? []) !== []) {
+                $this->seedSubmitterStatement($context, $submissionId, $authorId, $submitterStatement, $submitAsUserGroup);
+            }
 
             // The wizard's "Contributors" step: "Add Contributor" › "Save"
             // per entry, in list order, as the submitter (U72).
@@ -967,6 +1007,12 @@ abstract class PKPSubmissionScenarioBuilder
                     Repo::publication()->get($publication->getId()),
                     $dataCitationPlans
                 );
+            }
+
+            // The wizard's "Funders" table: "Add Funder" › "Save" per entry,
+            // in list order (U63).
+            if ($funderPlans !== []) {
+                $seededFunders = $this->seedFunders($context, $submissionId, $funderPlans);
             }
 
             // The wizard's "Files" panel, as the submitter, before submit.
@@ -1239,8 +1285,8 @@ abstract class PKPSubmissionScenarioBuilder
             $seededLibraryFiles[] = LibraryFileSeeder::add($context, $plan, $submissionId, $editor);
         }
 
-        // Discussions and tasks, last: each is the stage panel's "Add" ›
-        // "Save" by its creator on the submission as built.
+        // Discussions, last: each is the stage list's "Add discussion" ›
+        // "OK" by its creator on the submission as built.
         if ($taskPlans !== []) {
             $seededTasks = $this->seedTasks(Repo::submission()->get($submissionId), $taskPlans);
         }
@@ -1277,6 +1323,7 @@ abstract class PKPSubmissionScenarioBuilder
             'tasks' => $seededTasks,
             'libraryFiles' => $seededLibraryFiles,
             'dataCitations' => $seededDataCitations,
+            'funders' => $seededFunders,
             'mediaFiles' => $seededMediaFiles,
             'publicationFormats' => $seededFormats,
             'jats' => $seededJats,
@@ -1286,14 +1333,16 @@ abstract class PKPSubmissionScenarioBuilder
 
     /**
      * Read contributors[] (U72): each `{givenName*, familyName?, email*,
-     * country?}`, a person with no account on the version's Contributors
-     * list, added after the submitter's own entry. The values themselves
-     * are judged by the contributor API's own validation at execute (an
-     * invalid address or country is its 400). Parse-phase: no writes.
+     * country?, competingInterests?}`, a person with no account on the
+     * version's Contributors list, added after the submitter's own entry.
+     * The values themselves are judged by the contributor API's own
+     * validation at execute (an invalid address or country is its 400).
+     * competingInterests (U63) is the window's "Competing Interests" box.
+     * Parse-phase: no writes.
      *
-     * @return array<int, array{path: string, givenName: string, familyName: ?string, email: string, country: string}>
+     * @return array<int, array{path: string, givenName: string, familyName: ?string, email: string, country: string, competingInterests: array<string, string>}>
      */
-    protected function parseContributors(Spec $root): array
+    protected function parseContributors(Spec $root, string $locale): array
     {
         $plans = [];
         foreach ($root->childList('contributors') as $spec) {
@@ -1312,9 +1361,78 @@ abstract class PKPSubmissionScenarioBuilder
                 // "Country" is required on the window; the default is the
                 // one the suites pick (ContributorPages "Canada").
                 'country' => $text('country', false) ?? 'CA',
+                'competingInterests' => $this->parseCompetingInterests($spec, $locale),
             ];
         }
         return $plans;
+    }
+
+    /**
+     * `competingInterests` of an author entry (U63): the "Competing
+     * Interests" box per language, [] without the key. The box is a rich
+     * text editor (TinyMCE), which posts typed text as a paragraph; markup
+     * given is kept. Not refused with the context's requirement off: a
+     * statement filed while it was on stays stored (U41 scenario 8).
+     *
+     * @return array<string, string>
+     */
+    private function parseCompetingInterests(Spec $spec, string $locale): array
+    {
+        return !$spec->has('competingInterests') ? [] : array_map(
+            fn (string $text) => str_starts_with(ltrim($text), '<') ? $text : "<p>{$text}</p>",
+            $this->localizedBox($spec, 'competingInterests', $locale)
+        );
+    }
+
+    /**
+     * The submitter's own entry on the Contributors list, "Edit",
+     * "Competing Interests", "Save" (U63), as the submitter: the statement
+     * through PKPSubmissionController::editContributor itself (ApiCall). The
+     * window posts its other boxes as they stand and wants a "Country",
+     * which an entry copied from an account may lack; the seed sends the
+     * statement alone and leaves them.
+     */
+    protected function seedSubmitterStatement(Context $context, int $submissionId, int $authorId, array $statement, UserGroup $submitAsUserGroup): void
+    {
+        $submission = Repo::submission()->get($submissionId);
+        $locales = array_keys($context->getSupportedSubmissionMetadataLocaleNames() + $submission->getPublicationLanguageNames());
+        $controller = ApiCall::controller(
+            \APP\API\v1\submissions\SubmissionController::class,
+            [
+                Application::ASSOC_TYPE_SUBMISSION => $submission,
+                Application::ASSOC_TYPE_USER_ROLES => [(int) $submitAsUserGroup->roleId],
+            ]
+        );
+        $request = ApiCall::request(
+            \Illuminate\Http\Request::class,
+            'PUT',
+            ['competingInterests' => array_replace(array_fill_keys($locales, null), $statement)],
+            ['submissionId' => $submissionId, 'publicationId' => (int) $submission->getData('currentPublicationId'), 'contributorId' => $authorId],
+            'author.competingInterests',
+            'The contributor window\'s "Save" would be refused'
+        );
+        ApiCall::answer(self::authorWrite(fn () => $controller->editContributor($request)), 'author.competingInterests', 'The contributor window\'s "Save" was refused');
+    }
+
+    /**
+     * A multilingual text box's value: a non-empty string, wrapped under the
+     * given locale, or a locale map of such strings. Parse-phase helper.
+     *
+     * @return array<string, string>
+     */
+    private function localizedBox(Spec $spec, string $key, string $locale): array
+    {
+        $value = $spec->require($key);
+        $map = is_array($value) ? $value : [$locale => $value];
+        if ($map === [] || array_is_list($map)) {
+            throw new SpecException("{$spec->path}.{$key}", "{$key} must be a non-empty string or a locale map of such strings");
+        }
+        foreach ($map as $mapLocale => $text) {
+            if (!is_string($text) || trim($text) === '') {
+                throw new SpecException("{$spec->path}.{$key}", "{$key} must be a non-empty string or a locale map of such strings (\"{$mapLocale}\" is not one)");
+            }
+        }
+        return $map;
     }
 
     /**
@@ -1403,7 +1521,11 @@ abstract class PKPSubmissionScenarioBuilder
                     'contributorRoles' => $authorRole ? [(string) $authorRole->id] : null,
                     'creditRoles' => null,
                     'includeInBrowse' => 'true',
-                ],
+                ] + ($context->getData('requireAuthorCompetingInterests') || $plan['competingInterests'] !== []
+                    // The box is posted, empty or not, while the context
+                    // requires it (an empty one is the API's own refusal).
+                    ? ['competingInterests' => array_replace($multilingual(null), $plan['competingInterests'])]
+                    : []),
                 ['submissionId' => $submissionId, 'publicationId' => $publicationId],
                 $plan['path'],
                 'The contributor window\'s "Save" would be refused'
@@ -1518,6 +1640,92 @@ abstract class PKPSubmissionScenarioBuilder
             );
             $saved = ApiCall::answer($controller->add($request), $plan['path'], 'The "Add Data Citation" panel\'s "Save" was refused');
             $seeded[] = ['id' => (int) $saved['id'], 'title' => (string) $saved['title']];
+        }
+        return $seeded;
+    }
+
+    /**
+     * Read funders[] (U63): each `{name*, grants?}`, the "Add Funder"
+     * panel's boxes for a funder typed by name (`ror` is unread, so a 400):
+     * `name` the "Funder" name box per language, `grants[]` the "Funder
+     * Grants" rows, `doi`, `number` and `name` their three cells, at least
+     * one filled (the panel's save drops an empty row, so the seed refuses
+     * one). The Grant DOI's format is judged by the controller's own
+     * validation at execute. Parse-phase: no writes.
+     *
+     * @return array<int, array{path: string, name: array<string, string>, grants: array}>
+     */
+    protected function parseFunders(Spec $root, string $locale): array
+    {
+        $plans = [];
+        foreach ($root->childList('funders') as $spec) {
+            $grants = [];
+            foreach ($spec->childList('grants') as $grantSpec) {
+                $row = [];
+                foreach (['grantDoi' => 'doi', 'grantNumber' => 'number', 'grantName' => 'name'] as $cell => $key) {
+                    $value = $grantSpec->get($key);
+                    if ($value !== null && (!is_string($value) || trim($value) === '')) {
+                        throw new SpecException("{$grantSpec->path}.{$key}", "{$grantSpec->path}.{$key} must be a non-empty string (the grant row's cell as typed)");
+                    }
+                    $row[$cell] = $value;
+                }
+                // A misnamed cell is named as such, before the empty-row check.
+                $grantSpec->assertConsumed();
+                if (array_filter($row) === []) {
+                    throw new SpecException($grantSpec->path, "{$grantSpec->path} needs a number, a name or a doi (the panel's \"Save\" drops an empty grant row)");
+                }
+                $grants[] = $row;
+            }
+            $plans[] = ['path' => $spec->path, 'name' => $this->localizedBox($spec, 'name', $locale), 'grants' => $grants];
+        }
+        return $plans;
+    }
+
+    /**
+     * The "Add Funder" panel's "Save" per plan (U63): its body through
+     * PKPFunderController::add itself (ApiCall), the submission the policy
+     * would have authorized set directly. The panel posts a name box per
+     * language it offers (the submission's metadata languages and its own),
+     * an empty one as null, and the controller checks no language, so a
+     * language the panel lacks is refused here. A refusal of the API's is
+     * the panel's own and becomes a 400 naming the entry.
+     *
+     * @return array<int, array{id: int, name: array<string, string>}>
+     */
+    protected function seedFunders(Context $context, int $submissionId, array $plans): array
+    {
+        if (!class_exists(\PKP\API\v1\funders\PKPFunderController::class)) {
+            throw new SpecException('funders', 'funders is built for the Funders table of upstream main, which this line lacks');
+        }
+        $submission = Repo::submission()->get($submissionId);
+        $locales = array_keys($context->getSupportedSubmissionMetadataLocaleNames() + $submission->getPublicationLanguageNames());
+        $controller = ApiCall::controller(
+            \PKP\API\v1\funders\PKPFunderController::class,
+            [Application::ASSOC_TYPE_SUBMISSION => $submission]
+        );
+        $seeded = [];
+        foreach ($plans as $plan) {
+            if (($unknown = array_diff(array_keys($plan['name']), $locales)) !== []) {
+                throw new SpecException("{$plan['path']}.name", 'The "Add Funder" panel has no name box in ' . implode(', ', $unknown) . '; it offers: ' . implode(', ', $locales));
+            }
+            $request = ApiCall::request(
+                \Illuminate\Http\Request::class,
+                'POST',
+                [
+                    'funder' => [
+                        'id' => null,
+                        'ror' => null,
+                        'name' => array_replace(array_fill_keys($locales, null), $plan['name']),
+                        'rorObject' => null,
+                    ],
+                    'grants' => $plan['grants'],
+                ],
+                ['submissionId' => $submissionId, 'publicationId' => (int) $submission->getData('currentPublicationId')],
+                $plan['path'],
+                'The "Add Funder" panel\'s "Save" would be refused'
+            );
+            $saved = ApiCall::answer($controller->add($request), $plan['path'], 'The "Add Funder" panel\'s "Save" was refused');
+            $seeded[] = ['id' => (int) $saved['id'], 'name' => $plan['name']];
         }
         return $seeded;
     }
@@ -1650,6 +1858,17 @@ abstract class PKPSubmissionScenarioBuilder
             }
             $body['datePublished'] = $value;
         }
+        if ($root->has('copyrightHolder')) {
+            // "Permissions & Disclosure" (U63): a one-line text per language.
+            $body['copyrightHolder'] = $localizedText('copyrightHolder');
+        }
+        if ($root->has('copyrightYear')) {
+            $value = $root->get('copyrightYear');
+            if (!is_int($value)) {
+                throw new SpecException('copyrightYear', 'copyrightYear must be a whole number (the "Copyright Year" box)');
+            }
+            $body['copyrightYear'] = (string) $value;
+        }
         $coverImage = null;
         if (($coverSpec = $root->child('coverImage')) !== null) {
             $fixture = $this->resolveFixture((string) $coverSpec->require('file'), 'coverImage.file');
@@ -1707,6 +1926,7 @@ abstract class PKPSubmissionScenarioBuilder
             ['subtitle', 'plainLanguageSummary'],
             array_merge(self::PUBLICATION_TERM_LISTS, ['articleNumber']),
             ['categoryIds', 'coverImage', 'urlPath', 'datePublished'],
+            ['copyrightHolder', 'copyrightYear'],
         ];
         foreach ($pages as $fields) {
             $pageBody = array_intersect_key($body, array_flip($fields));
@@ -3215,16 +3435,17 @@ abstract class PKPSubmissionScenarioBuilder
     }
 
     /** The editor decisions are attributed to: the installer's admin. */
-    /** The default first message of a seeded discussion or task. */
+    /** The default first message of a seeded discussion. */
     public const DEFAULT_TASK_MESSAGE = 'Seeded message for {tag}.';
 
     /**
-     * Read tasks[] (U37): each entry a discussion or task on one stage's
-     * "Tasks & Discussions" panel, as its "Add" window saves it. Parse
-     * phase: shapes and usernames only; the window's own refusals (Rule 8:
-     * participants assigned to the stage, the creator among them unless
-     * manager-level, two for a discussion, one owner for a task, the
-     * anonymity rules) are the controller's validation, run at execute.
+     * Read tasks[] (U37): each entry a discussion on one stage's list, as
+     * its "Add discussion" window saves it. Parse phase: shapes and
+     * usernames only; the window's own refusals (at least two people
+     * ticked, each assigned to the stage or its reviewer, the
+     * anonymous-review rules) are the form's validation, run at execute.
+     * This version has no tasks, so `type: "task"` and the keys that
+     * describe one are refused.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -3234,7 +3455,7 @@ abstract class PKPSubmissionScenarioBuilder
             return [];
         }
         if (!$submitted) {
-            throw new SpecException('tasks', 'A draft has no workflow and no "Tasks & Discussions" panel: tasks needs submitted: true');
+            throw new SpecException('tasks', 'A draft has no workflow and no discussions list: tasks needs submitted: true');
         }
         $resolveUser = function (string $username, string $specKey): User {
             $user = Repo::user()->getByUsername($username, true);
@@ -3245,12 +3466,22 @@ abstract class PKPSubmissionScenarioBuilder
         };
         $plans = [];
         foreach ($root->childList('tasks') as $spec) {
-            $type = (string) $spec->get('type', 'discussion');
-            if (!in_array($type, ['discussion', 'task'], true)) {
-                throw new SpecException("{$spec->path}.type", 'type must be "discussion" or "task" (the "Enter task information" box)');
+            $type = $spec->get('type', 'discussion');
+            if ($type === 'task') {
+                throw new SpecException("{$spec->path}.type", 'stable-3_5_0 has discussions only, no tasks: type must be "discussion" (or left out)');
             }
-            $isTask = $type === 'task';
+            if ($type !== 'discussion') {
+                throw new SpecException("{$spec->path}.type", 'type must be "discussion" (or left out)');
+            }
+            foreach (['owner', 'dateDue', 'started'] as $taskKey) {
+                if ($spec->has($taskKey)) {
+                    throw new SpecException("{$spec->path}.{$taskKey}", "\"{$taskKey}\" belongs to a task, and stable-3_5_0 has discussions only");
+                }
+            }
             $title = (string) $spec->require('title');
+            if (mb_strlen($title) > 255) {
+                throw new SpecException("{$spec->path}.title", 'The app cannot save a "Subject" over 255 characters');
+            }
             $stageId = $spec->has('stage') ? ApiCall::stageId((string) $spec->get('stage'), "{$spec->path}.stage") : null;
             $creator = $resolveUser((string) $spec->require('creator'), "{$spec->path}.creator");
             $usernames = $spec->require('participants');
@@ -3259,45 +3490,30 @@ abstract class PKPSubmissionScenarioBuilder
             }
             $participants = [];
             foreach ($usernames as $i => $username) {
-                $participants[] = $resolveUser((string) $username, "{$spec->path}.participants.{$i}");
+                $user = $resolveUser((string) $username, "{$spec->path}.participants.{$i}");
+                if (isset($participants[$user->getId()])) {
+                    throw new SpecException("{$spec->path}.participants.{$i}", "\"{$username}\" is listed twice; the window has one box per person");
+                }
+                $participants[$user->getId()] = $user;
             }
-            foreach (['owner', 'dateDue', 'started'] as $taskKey) {
-                if (!$isTask && $spec->has($taskKey)) {
-                    throw new SpecException("{$spec->path}.{$taskKey}", "\"{$taskKey}\" belongs to a task (type: \"task\"); a discussion has no task information");
-                }
-            }
-            $owner = null;
-            $dateDue = null;
-            $started = false;
-            if ($isTask) {
-                $owner = $resolveUser((string) $spec->require('owner'), "{$spec->path}.owner");
-                $dateDue = (string) $spec->require('dateDue');
-                $parsed = \DateTime::createFromFormat('!Y-m-d', $dateDue);
-                if (!$parsed || $parsed->format('Y-m-d') !== $dateDue) {
-                    throw new SpecException("{$spec->path}.dateDue", 'dateDue must be a date as YYYY-MM-DD');
-                }
-                $started = $spec->get('started', true);
-                if (!is_bool($started)) {
-                    throw new SpecException("{$spec->path}.started", 'started must be a boolean ("Begin Task Upon Saving" or "Create Task (Do Not Start)")');
-                }
+            // An empty string reaches the builder as null (Laravel's request
+            // middleware), which would otherwise read as the key left out.
+            if ($spec->has('message') && trim((string) $spec->get('message')) === '') {
+                throw new SpecException("{$spec->path}.message", 'The "Add discussion" window refuses an empty "Message"; leave the key out for the default text');
             }
             // The message box is a rich-text editor, which posts a paragraph
             // ("<p>…</p>") for plain typed text: wrap a bare string the same
             // way; a string that already carries markup is kept.
             $message = (string) $spec->get('message', str_replace('{tag}', $tag, self::DEFAULT_TASK_MESSAGE));
-            if ($message !== '' && !str_starts_with(ltrim($message), '<')) {
+            if (!str_starts_with(ltrim($message), '<')) {
                 $message = "<p>{$message}</p>";
             }
             $plans[] = [
                 'path' => $spec->path,
-                'type' => $type,
                 'title' => $title,
                 'stageId' => $stageId,
                 'creator' => $creator,
-                'participants' => $participants,
-                'owner' => $owner,
-                'dateDue' => $dateDue,
-                'started' => $started,
+                'participants' => array_values($participants),
                 'message' => $message,
             ];
         }
@@ -3305,28 +3521,27 @@ abstract class PKPSubmissionScenarioBuilder
     }
 
     /**
-     * Save each parsed item the way the panel's "Add" window saves it, as
-     * its creator: the window's JSON body (type, title, stageId, dateDue,
-     * participants with the owner's isResponsible, the message as
-     * `description`, no files) run through the AddTask request's own
-     * rules and handed to EditorialTaskController::addTask itself (the
-     * task, its participants, the head note, the "created" History entry,
-     * then notifyParticipants: one "Discussion added." Tasks row and one
-     * email, faked, with its email-log row, per participant and the
-     * creator, and on Copyediting and Production the stage notices'
-     * update). A task with started true is then "Begin Task Upon Saving"'s
-     * second call, EditorialTaskController::startTask, as the creator.
+     * Save each parsed discussion the way "Add discussion" › "OK" saves it,
+     * as its creator. Pressing "Add discussion" constructs QueryForm, which
+     * creates the discussion, the creator's participant row and the empty
+     * head note, and draws the window, whose boxes are the people who can
+     * be named (anyone else is a 400); "OK" is
+     * QueriesGridHandler::updateQuery itself, on the variables the window
+     * posts (the head note's subject and text, the participants, the
+     * submission's last activity, then one "Discussion added." Tasks row
+     * and one email, faked, with its email-log row, per participant but the
+     * creator, and on Copyediting and Production the stage notices' update).
      *
-     * One deliberate difference: the window refuses a due date before
-     * today (A10), so a past dateDue stands for a task whose due date has
-     * passed since it was saved; the seed lifts that one rule
-     * (`after_or_equal:today`) and nothing else, and every other row of
-     * the item is stamped at the seed's time (parity ledger 2026-09-23).
+     * Who may open the window is the app's: the grid's own access policy
+     * works out the creator's roles on each stage, and the grid's access
+     * helper answers from them. Not run: the policies that only match the
+     * request to its operation.
      *
      * @return array<int, array{id: int, title: string, type: string, stage: string}>
      */
     protected function seedTasks(\APP\submission\Submission $submission, array $plans): array
     {
+        $request = Application::get()->getRequest();
         $appStages = Application::getApplicationStages();
         $currentStageId = (int) $submission->getData('stageId');
         $reached = array_values(array_filter($appStages, fn (int $stageId) => $stageId <= $currentStageId));
@@ -3334,70 +3549,72 @@ abstract class PKPSubmissionScenarioBuilder
         foreach ($plans as $plan) {
             $stageId = $plan['stageId'] ?? (in_array($currentStageId, $appStages, true) ? $currentStageId : end($reached));
             if (!in_array($stageId, $reached, true)) {
-                throw new SpecException("{$plan['path']}.stage", 'The submission has not reached the ' . ApiCall::stageWord($stageId) . ' stage, so its panel is not on screen yet (stages reached: ' . implode(', ', array_map(fn (int $id) => ApiCall::stageWord($id), $reached)) . ')');
+                throw new SpecException("{$plan['path']}.stage", 'The submission has not reached the ' . ApiCall::stageWord($stageId) . ' stage, so its list is not on screen yet (stages reached: ' . implode(', ', array_map(fn (int $id) => ApiCall::stageWord($id), $reached)) . ')');
             }
-            $isTask = $plan['type'] === 'task';
-            $participants = [];
-            foreach ($plan['participants'] as $user) {
-                $participant = ['userId' => $user->getId()];
-                if ($isTask) {
-                    $participant['isResponsible'] = $user->getId() === $plan['owner']->getId();
-                }
-                $participants[] = $participant;
-            }
-            if ($isTask && !in_array($plan['owner']->getId(), array_column($participants, 'userId'), true)) {
-                throw new SpecException("{$plan['path']}.owner", 'The owner list offers only the people ticked under "Participants": the owner must be one of participants');
-            }
-            $body = [
-                'type' => $isTask ? \PKP\editorialTask\enums\EditorialTaskType::TASK->value : \PKP\editorialTask\enums\EditorialTaskType::DISCUSSION->value,
-                'title' => $plan['title'],
-                'stageId' => $stageId,
-                'participants' => $participants,
-                'description' => $plan['message'],
-                'submissionFileIds' => [],
-            ];
-            if ($isTask) {
-                $body['dateDue'] = $plan['dateDue'];
-            }
-            $pastDue = $isTask && $plan['dateDue'] < date('Y-m-d');
 
             $previousActingUser = Registry::get('user');
             Registry::set('user', $plan['creator']);
             try {
-                $request = ApiCall::request(
-                    \PKP\API\v1\submissions\tasks\formRequests\AddTask::class,
-                    'POST',
-                    $body,
-                    ['submissionId' => $submission->getId()],
-                    $plan['path'],
-                    'The "Add" window\'s "Save" would be refused',
-                    $pastDue ? fn (array $rules) => array_merge($rules, [
-                        'dateDue' => array_values(array_filter($rules['dateDue'], fn ($rule) => $rule !== 'after_or_equal:today')),
-                    ]) : null
-                );
-                $controller = ApiCall::controller(
-                    \PKP\API\v1\submissions\tasks\EditorialTaskController::class,
-                    [Application::ASSOC_TYPE_SUBMISSION => $submission]
-                );
-                $task = ApiCall::answer($controller->addTask($request), $plan['path'], 'The "Add" window\'s "Save" failed');
-                if ($isTask && $plan['started']) {
-                    $startRequest = ApiCall::request(
-                        \Illuminate\Http\Request::class,
-                        'PUT',
-                        [],
-                        ['submissionId' => $submission->getId(), 'taskId' => $task['id']],
-                        $plan['path'],
-                        ''
-                    );
-                    ApiCall::answer($controller->startTask($startRequest), "{$plan['path']}.started", '"Begin Task Upon Saving" could not start the task');
+                $manager = new AuthorizationDecisionManager();
+                $manager->_authorizedContext[Application::ASSOC_TYPE_SUBMISSION] = $submission;
+                $manager->addPolicy(new UserRolesRequiredPolicy($request));
+                $manager->addPolicy(new QueryUserAccessibleWorkflowStageRequiredPolicy($request));
+                $permitted = $manager->decide() === AuthorizationPolicy::AUTHORIZATION_PERMIT;
+
+                $handler = new QueriesGridHandler();
+                $handler->_authorizationDecisionManager = $manager;
+                $handler->_request = $request;
+                $handler->_stageId = $stageId;
+                if (!$permitted || !$handler->getAccessHelper()->getCanCreate($stageId)) {
+                    throw new SpecException("{$plan['path']}.creator", "\"{$plan['creator']->getUsername()}\" cannot open the " . ApiCall::stageWord($stageId) . ' stage of this submission, so has no "Add discussion" there');
                 }
+
+                // "Add discussion", as QueriesGridHandler::addQuery opens it.
+                $window = new QueryForm($request, Application::ASSOC_TYPE_SUBMISSION, $submission->getId(), $stageId);
+                $window->initData();
+                $window->fetch($request, null, false, $handler->getRequestArgs());
+                $query = $window->getQuery();
+                $manager->_authorizedContext[Application::ASSOC_TYPE_QUERY] = $query;
+
+                // The ticked boxes, posted in the window's own order.
+                $boxes = (array) TemplateManager::getManager($request)->getTemplateVars('allParticipants');
+                $ticked = [];
+                foreach ($plan['participants'] as $i => $user) {
+                    if (!isset($boxes[$user->getId()])) {
+                        throw new SpecException("{$plan['path']}.participants.{$i}", "The \"Add discussion\" window has no box for \"{$user->getUsername()}\"; it offers " . implode('; ', $boxes));
+                    }
+                    $ticked[$user->getId()] = true;
+                }
+                $ticked = array_map(strval(...), array_keys(array_intersect_key($boxes, $ticked)));
+
+                // "OK". A refusal is read off the form first, for its text:
+                // the handler answers one with the window drawn again.
+                FormPost::during([
+                    'csrfToken' => $request->getSession()->token(),
+                    'submissionId' => (string) $submission->getId(),
+                    'stageId' => (string) $stageId,
+                    'queryId' => (string) $query->id,
+                    'wasNew' => '1',
+                    'users' => $ticked,
+                    'template' => '',
+                    'subject' => $plan['title'],
+                    'comment' => $plan['message'],
+                ], function () use ($request, $submission, $stageId, $query, $handler, $plan) {
+                    $form = new QueryForm($request, Application::ASSOC_TYPE_SUBMISSION, $submission->getId(), $stageId, $query->id);
+                    $form->readInputData();
+                    FormPost::assertValid($form, $plan['path'], 'The "Add discussion" window\'s "OK" would be refused');
+                    $answer = $handler->updateQuery([], $request);
+                    if (!$answer->getStatus() || !in_array('dataChanged', array_column($answer->getEvents(), 'name'), true)) {
+                        throw new SpecException($plan['path'], 'The "Add discussion" window\'s "OK" did not save the discussion');
+                    }
+                });
             } finally {
                 Registry::set('user', $previousActingUser);
             }
             $seeded[] = [
-                'id' => (int) $task['id'],
+                'id' => (int) $query->id,
                 'title' => $plan['title'],
-                'type' => $plan['type'],
+                'type' => 'discussion',
                 'stage' => ApiCall::stageWord($stageId),
             ];
         }

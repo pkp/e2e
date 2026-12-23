@@ -264,8 +264,10 @@ a key built later is deleted from this list.
 - The Copyediting notice ("Assign a copyeditor using the Assign link in the
   Participants list." / "Awaiting Copyedits.") shows only on a submission that
   reached Copyediting through `accept` from a review round; a
-  `skipExternalReview` seed (or an on-screen "Accept and Skip Review") never
-  shows it, so a notice scenario seeds `accept`. The box is read by its
+  `skipExternalReview` seed (or an on-screen "Accept and Skip Review") does
+  not show it, so a notice scenario seeds `accept`. (On `stable-3_5_0` such a
+  seed gets the box once a discussion is saved on Copyediting: "Awaiting
+  Copyedits.", and "Assign a copyeditor …" when that discussion is deleted.) The box is read by its
   level-3 "Notification" heading, not by a `notices` selector. Seeded
   submissions carry no Copyediting files (`files[]` seeds "Submission Files"
   and "Production Ready Files" only), so a copyediting decision or list
@@ -2303,6 +2305,25 @@ the window refuses a due date before today, so a past `dateDue` stands for a
 task whose due date has passed since it was saved; the item's other dates are
 the seed's time, so its History says it was created after its due date. A
 draft (`submitted: false`) refuses the key. The three apps alike.
+
+**On `stable-3_5_0`** the key seeds a discussion, the only kind that version
+has: `{title, creator, participants, type?, stage?, message?}`, each saved as
+the stage list's "Add discussion" › "OK" saves it, by its creator (the
+three apps driven). `type` may be left out or `discussion`; `type: 'task'`,
+`owner`, `dateDue` and `started` are 400s that say so. `title` is "Subject",
+at most 255 characters (the app cannot save a longer one), and `message` is
+"Message", never empty. `participants` are the ticked boxes, the creator
+included when theirs is ticked, at least two. A person the window has no box
+for is a 400 that lists the boxes it offers: someone not assigned to the
+stage, a disabled account, the Author for an "Anonymous Reviewer/Anonymous
+Author" reviewer; the anonymous-review refusals are the window's own. The
+creator is anyone who can open the stage: a Journal Manager without an
+assignment, an assigned editor, assistant or Author, a reviewer on the review
+stages (the seed does not ask whether their review form has reached step 3,
+where they find the list). Every participant but the creator gets the
+"Discussion added." Tasks row and the email-log row (mail is faked). The
+list shows the discussions of one request in the order given, and none is
+closed: a closed discussion, a reply and an attached file are made on screen.
 
 ### `libraryFiles[]`
 

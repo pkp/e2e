@@ -20,6 +20,9 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   under "Publication", with no node per version, and a page's address
   carries `publication_{page}` without a publication id.
   `WorkflowPage.js` hides both.
+- **A discussion** is seeded with `tasks[]` (title, creator, participants,
+  stage, message). 3.5 has no tasks, so `type: 'task'`, `owner`,
+  `dateDue` and `started` answer 400; `scenarios.md` has the 3.5 half.
 - **The public menus' toggles** are links, not buttons.
 - **A plugin's templates** are named after the journal, press or server
   of the request, so seeding code that opens a plugin's window registers
@@ -45,7 +48,7 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **Seed keys with nothing behind them on 3.5** answer 400 or 500:
   `enablePublicComments`, `contributors` (contributor types),
   `articleNumber` and `enableArticleNumber`, `metadata.dataCitations`,
-  a JATS file's visibility, media variants, typed editorial tasks,
+  a JATS file's visibility, media variants, `tasks[]` with `type: 'task'`,
   `plugins.eidostheme` (3.5 ships the default theme alone) and
   `plugins.doajplugin` (3.5's DOAJ is an import/export plugin). Check
   whether the scenario is for something 3.5 does not have before

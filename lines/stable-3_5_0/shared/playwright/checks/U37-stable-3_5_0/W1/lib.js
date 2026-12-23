@@ -20,8 +20,8 @@
 // accounts; a submission is app.api.createSubmission({tag, context, submitter, participants: [{username,
 // role: 'sectionEditor'|'copyeditor'}], decisions: TO_PRODUCTION | TO_COPYEDITING | TO_REVIEW, files:
 // [{file: 'article.pdf'}], reviewRounds: [{reviewers: [{username, status}]}]}); a review round's menu
-// key is `workflow_3_${response.reviewRounds[0].id}`. The scenario key `tasks[]` answers 500 on 3.5:
-// make a discussion on screen with addDiscussion(), signed in as its writer.
+// key is `workflow_3_${response.reviewRounds[0].id}`. A given discussion is seeded with
+// `tasks[]` (scenarios.md, its 3.5 half); addDiscussion() makes one on screen, signed in as its writer.
 //
 // Traps: a saved reply closes the discussion's window (reopen it to read the thread); "OK" on an empty
 // "Subject" or "Message" sends no request; the "form has changed" question is the browser's own
@@ -39,7 +39,7 @@ const flat = (s, n = 400) => (s == null ? null : String(s).replace(/\s+/g, ' ').
 /** An upload fixture's path (the OJS suite's fixtures). */
 const fx = (name) => path.join(__dirname, '..', '..', '..', '..', '..', 'apps', 'ojs', 'playwright', 'fixtures', 'files', name);
 
-/** The stages' menu keys of the workflow page. A review round's is `workflow_3_<round id>`. */
+/** The stages' menu keys of the workflow page. A review round's is `workflow_3_<round id>`; a preprint's Author finds the list at `publication_discussions`. */
 const MENU_KEY = {submission: 'workflow_1', review: 'workflow_3', copyediting: 'workflow_4', production: 'workflow_5'};
 
 const grid = (page) => page.locator('[id^="component-grid-queries-queriesgrid"]').first();

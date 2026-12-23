@@ -153,7 +153,7 @@ touched.
   and a component can be required for every submission. Cross-app names:
   Part II (the default main component).
 - **Desk review** — informal name for pre-review screening on the Submission
-  stage (the panel heading reads "Desk Review Tasks & Discussions"). What QA
+  stage (the panel heading reads "Pre-Review Discussions"). What QA
   folk call "desk reject" is, on screen, Decline Submission while queued.
 
 ## Review
@@ -271,16 +271,18 @@ touched.
   and the recommend-only flag live in its Stage-participants forms.
 - **Tasks (header panel)** — the per-user to-do list opened from the site
   header ("Review pending.", "Revision required."…), cleared by the
-  corresponding action. Not to be confused with the Submission-stage
-  discussions panel headed "Desk Review Tasks & Discussions".
-- **Discussions panel; discussion vs task** — the per-stage panel headed
-  "{Stage} Tasks & Discussions" ("Desk Review Tasks & Discussions" on the
-  Submission stage). A **discussion** is a named thread of messages among
-  the people ticked as its participants; a **task** is a discussion that
-  also has a due date and one participant responsible for it (its "Task
-  Owner"), and is started and completed. Distinct from the header's Tasks
-  panel above, where each message also lands. The tasks-and-discussions
-  spec owns the panel and its templates.
+  corresponding action. Not to be confused with the stages'
+  Discussions panels (next entry).
+- **Discussions panel; discussion** — the per-stage list headed
+  "Pre-Review Discussions" on the Submission stage, "Review Discussions" on
+  a review stage, "Copyediting Discussions" and "Production Discussions"; a
+  preprint server's one list is headed "Discussions". A **discussion** is a
+  named thread of messages among the people ticked as its participants, and
+  is open or closed; it has no due date and no person responsible for it.
+  Distinct from the header's Tasks panel above, where each message also
+  lands. A **predefined message** is an email template that fills in a
+  discussion's subject and message. The tasks-and-discussions spec owns
+  the panel.
 - **Libraries (Publisher Library, Submission Library)** — the stores for
   documents that are not the scholarly work (forms, agreements, marketing
   material, reports). The **Publisher Library** belongs to the journal

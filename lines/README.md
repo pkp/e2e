@@ -18,7 +18,3 @@ the repo root.
 - `ore/`: OJS on pkp/ojs `ore`, every feature, copied from the pkp-e2e
   branch that held its suite until 2026-11-12 (its last commit there:
   `918eeb34`). MAINTENANCE "The ore version".
-
-`docs/specs/lines/stable-3_5_0/` holds one list of differences (U37)
-from the pilot's first shape: notes for building that feature's 3.5
-spec, deleted once it exists.

@@ -29,6 +29,7 @@
 const {expect} = require('../support/fixtures.js');
 const {WorkflowPage: WorkflowFrame} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {waitForJQueryIdle, waitForLegacyFormSettled, legacyTabLoaded} = require('../../../../shared/playwright/support/legacy.js');
+const {workflowAddress} = require('../../../../shared/playwright/support/workflow-address.js');
 const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
 
 /** Round status sentences (lib/pkp locale, editor wording — Rule 5). */
@@ -77,11 +78,11 @@ const DECISIONS = {
 };
 
 function editorialUrl(contextPath, submissionId) {
-    return `/index.php/${contextPath}/en/dashboard/editorial?workflowSubmissionId=${submissionId}`;
+    return workflowAddress(`${contextPath}/en`, submissionId);
 }
 
 function authorUrl(contextPath, submissionId) {
-    return `/index.php/${contextPath}/en/dashboard/mySubmissions?workflowSubmissionId=${submissionId}`;
+    return workflowAddress(`${contextPath}/en`, submissionId, {author: true});
 }
 
 /** The workflow side-modal (bottom of the modal stack). */

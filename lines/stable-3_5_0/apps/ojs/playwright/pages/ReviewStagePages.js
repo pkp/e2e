@@ -63,6 +63,7 @@ const {SuggestedReviewersPanel, SUGGESTED_PANEL_HEADING} =
     require('../../../../shared/playwright/pages/ReviewerSuggestionPages.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {getPassword} = require('../../../../shared/playwright/data/users.js');
+const {workflowAddress} = require('../../../../shared/playwright/support/workflow-address.js');
 const {waitForJQueryIdle, waitForLegacyFormSettled, legacyTabLoaded} = require('../support/legacy.js');
 const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
 
@@ -107,17 +108,13 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
 
     /** Open a submission's workflow on the editorial dashboard. */
     async gotoEditorial(submissionId) {
-        await this.page.goto(
-            this.contextUrl(this.contextPath, `/dashboard/editorial?workflowSubmissionId=${submissionId}`)
-        );
+        await this.page.goto(workflowAddress(this.contextPath, submissionId));
         await this.expectOpen();
     }
 
     /** Open the author view of the same workflow (My Submissions). */
     async gotoAuthor(submissionId) {
-        await this.page.goto(
-            this.contextUrl(this.contextPath, `/dashboard/mySubmissions?workflowSubmissionId=${submissionId}`)
-        );
+        await this.page.goto(workflowAddress(this.contextPath, submissionId, {author: true}));
         await this.expectOpen();
     }
 
