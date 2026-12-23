@@ -368,7 +368,11 @@ differs:
 requests from GitHub each run and writes the row's "Owed on pkp-lib"
 cell, so the label follows a pull request that opens, merges or
 closes. A pull request counts whoever opened it, in any pkp
-repository, as long as it is open and names the issue.
+repository, as long as it is open and names the issue. (The bot's
+token is not shown the cross-references on pkp-lib's issues that come
+from pkp's own repositories, so the tool also searches pkp's pull
+requests, the open ones and those merged in the last four weeks, and
+matches the issue's number in their title and text.)
 
 "Owed" is what the session would do on pkp/pkp-lib and does not: the
 labels in the row's "Owed on pkp-lib" cell, and one comment, which is

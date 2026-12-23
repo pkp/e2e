@@ -155,6 +155,49 @@ function readOpenIssues() {
         if (!page.pageInfo.hasNextPage) break;
         cursor = page.pageInfo.endCursor;
     }
+    // The bot's token is not shown the cross-references that come from pkp's own repositories
+    // (2026-12-23: the timeline of #12035 gave it pkp/e2e's alone, of four open or merged pull
+    // requests), so the pull requests are also read by search and matched by their text.
+    for (const p of recentPullRequests()) {
+        const name = `${p.repository.nameWithOwner}#${p.number}`;
+        for (const n of namedIssues(p)) {
+            const i = out.get(n);
+            const list = i && (p.state === 'OPEN' ? i.openPrs : i.mergedPrs);
+            if (list && !list.includes(name)) list.push(name);
+        }
+    }
+    return out;
+}
+// Every open pull request in pkp's repositories, and those merged in the last four weeks. A search
+// returns 1,000 results at most, so the open ones are read in two halves; one query pages all three.
+function recentPullRequests() {
+    const since = new Date(Date.now() - 28 * 864e5).toISOString().slice(0, 10);
+    const left = {
+        newer: 'is:open created:>=2025-01-01',
+        older: 'is:open created:<2025-01-01',
+        merged: `is:merged merged:>=${since}`,
+    };
+    const after = {};
+    const out = [];
+    while (Object.keys(left).length) {
+        const parts = Object.entries(left).map(([k, q]) => `${k}: search(query: "org:pkp is:pr ${q}", type: ISSUE, first: 100${after[k] ? `, after: "${after[k]}"` : ''}) {
+            issueCount pageInfo { hasNextPage endCursor } nodes { ... on PullRequest { number state title body repository { nameWithOwner } } } }`);
+        const data = ghJson('api', 'graphql', '-f', `query={ ${parts.join('\n')} }`).data;
+        for (const [k, r] of Object.entries(data)) {
+            if (r.issueCount > 1000) console.error(`lib-triage: the search "${left[k]}" has ${r.issueCount} results and GitHub returns 1,000: split it`);
+            out.push(...r.nodes.filter((n) => n.number));
+            if (r.pageInfo.hasNextPage) after[k] = r.pageInfo.endCursor;
+            else delete left[k];
+        }
+    }
+    return out;
+}
+// The pkp-lib issues a pull request's title and text name: pkp/pkp-lib#N or the issue's address,
+// and a bare #N in a pkp-lib pull request.
+function namedIssues(p) {
+    const text = `${p.title}\n${p.body || ''}`;
+    const out = new Set([...text.matchAll(/(?:pkp\/pkp-lib#|github\.com\/pkp\/pkp-lib\/issues\/)(\d+)/gi)].map((m) => +m[1]));
+    if (p.repository.nameWithOwner === LIB) for (const m of text.matchAll(/(?<![\w/&-])#(\d+)/g)) out.add(+m[1]);
     return out;
 }
 // pkp's own word on an issue: 'bug', 'not' or '' when its labels and type say neither.
