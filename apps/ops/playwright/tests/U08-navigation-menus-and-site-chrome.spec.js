@@ -21,12 +21,13 @@
  * - A13 🐞: S3 reads the warning's notice up to its first sentence; the
  *   rest speaks of a journal on a preprint server.
  * - A15 🐞: S4 and S7 read the "Navigation" cells after a reload only.
- * - A18 🐞: every browser question is accepted by a handler; S5 never
- *   reads whether the item window asks before it closes.
+ * - A18 🐞: after the used path S5's back arrow is pressed with a handler
+ *   that accepts the browser's question if one comes; whether it comes is
+ *   not read.
  * - OPS1 ✅: S2 reads the manager's side menu without "Content", as the
  *   scenario states.
- * - A2, A4–A10, A14, A16, A21, A22, A25, A26, A27, OJS1, OPS2, OPS4: no
- *   scenario of this app presses them (A4, A14 and A27 are S8's, in the
+ * - A2, A5–A10, A14, A16, A21, A22, A25–A27, A29–A32, OJS1, OPS2, OPS4:
+ *   no scenario of this app asserts them (A14 and A27 are S8's, in the
  *   serial file).
  *
  * Seeding: scenario endpoints only. S1–S3 read the seeded server
@@ -65,6 +66,7 @@ const PRIMARY_OUTLINE = ['Home', 'Announcements', 'Archives', 'About', ...ABOUT_
 const USER_ITEMS = (username) => ['Register', 'Login', username, 'Dashboard', 'View Profile', 'Administration', 'Logout'];
 const ALL_ITEMS = (username) => [...PRIMARY_OUTLINE.map((t) => t.replace(/^> /, '')), ...USER_ITEMS(username), 'Search'];
 const FOOTER_ALT = 'More information about this system, Platform and Workflow by OPS/PKP.';
+const REQUIRED = 'This field is required.';
 const CHANGED = 'The data on this form has changed. Do you wish to continue without saving?';
 const REMOVE_TEXT = 'Are you sure you wish to delete this item? This action cannot be undone.';
 const LEARNING = 'https://docs.pkp.sfu.ca/learning-ops/en/';
@@ -443,6 +445,22 @@ test.describe('navigation menus & site chrome', () => {
             .poll(async () => (await ed.sideMenu()).find((g) => g.label === 'Settings').items.filter((i) => i.selected).map((i) => i.label))
             .toEqual(['Website']);
 
+        // The skip links, on Settings › Website reloaded: Tab, Enter on
+        // "Skip to main content", Tab: the focus is in the page's content,
+        // beside the side menu; reloaded, Tab twice, Enter on "Skip to main
+        // navigation menu", Tab: it is in the side menu (Rule 27c).
+        for (const [name, tabs, part] of [
+            ['Skip to main content', 1, 'content'],
+            ['Skip to main navigation menu', 2, 'side menu'],
+        ]) {
+            await manager.reload();
+            await ed.waitReady();
+            await ed.waitSideMenu();
+            await expect(manager.getByRole('tab', {name: 'Appearance', exact: true})).toBeVisible({timeout: T});
+            await ed.followSkipLink(name, tabs);
+            await expect.poll(() => ed.focusPart(), {message: `after "${name}", the focus is in the ${part}`}).toBe(part);
+        }
+
         // The "i" icon's name, in English and in French: on Settings ›
         // Website no text and no tooltip, "Help" to a screen reader in the
         // dark bar and in the strip atop the Tasks window; reloaded, French
@@ -772,10 +790,11 @@ test.describe('navigation menus & site chrome', () => {
         const tag = makeTag('s5', testInfo);
         await opsApi.createContext({tag, users: [account(tag, 'mg', 'Mona', 'Manager', ['manager'])]});
         const page = await (await asUser(`${tag}mg`)).newPage();
-        const questions = acceptDialogs(page);
         const tab = new NavigationTab(page, tag);
+        const ed = new EditorialChrome(page);
+        const titles = async () => (await tab.rowTitles('items')).sort();
         await tab.goto();
-        const before = await tab.rowTitles('items');
+        await expect.poll(titles).toEqual(ALL_ITEMS(`${tag}mg`).sort());
 
         // No title: "This field is required." under "Title"; the window
         // stays (Fields).
@@ -783,12 +802,21 @@ test.describe('navigation menus & site chrome', () => {
         await item.chooseType('Remote URL');
         await item.urlInput().fill('https://pkp.sfu.ca');
         await item.saveButton.click();
-        await expect(item.fieldError('This field is required.')).toBeVisible();
+        await expect(item.messageUnder(item.titleInput())).toHaveText(REQUIRED);
+        await expect(item.messageUnder(item.titleInput())).toBeVisible();
         await expect(item.form).toBeVisible();
 
-        // No type, not a web address, a path with other characters: each
-        // "Save" leaves the window open and shows its reason at the top
-        // right (Fields; A12, the line under the list, not read).
+        // The back arrow after that refusal: the browser asks; "Cancel":
+        // the window is still open, the address in "URL" (Rule 11a).
+        const kept = await item.questionDuring(() => item.closeButton.click(), {accept: false});
+        expect(kept).toEqual({type: 'confirm', message: CHANGED});
+        await aSecondLater(page);
+        await expect(item.form).toBeVisible();
+        await expect(item.urlInput()).toHaveValue('https://pkp.sfu.ca');
+
+        // No type, not a web address: each "Save" leaves the window open
+        // and shows its reason at the top right (Fields; A12, the line
+        // under the list, not read).
         await item.titleInput().fill('Our page');
         await item.chooseType('Choose a type...');
         await tab.noticeDuring('Please select a navigation menu type.', () => item.save());
@@ -797,7 +825,26 @@ test.describe('navigation menus & site chrome', () => {
         await item.urlInput().fill('pkp.sfu.ca');
         await tab.noticeDuring('A URL must be provided', () => item.save());
         await expect(item.form).toBeVisible();
+
+        // No address: "This field is required." under "URL"; the window
+        // stays (Fields).
+        await item.urlInput().fill('');
+        await item.saveButton.click();
+        await expect(item.messageUnder(item.urlInput())).toHaveText(REQUIRED);
+        await expect(item.messageUnder(item.urlInput())).toBeVisible();
+        await expect(item.form).toBeVisible();
+
+        // No path: "Custom Page" with "Path" empty: the same under "Path"
+        // (Fields).
         await item.chooseType('Custom Page');
+        await expect(item.pathInput).toHaveValue('');
+        await item.saveButton.click();
+        await expect(item.messageUnder(item.pathInput)).toHaveText(REQUIRED);
+        await expect(item.messageUnder(item.pathInput)).toBeVisible();
+        await expect(item.form).toBeVisible();
+
+        // A path with other characters: the window stays, the reason at the
+        // top right (Fields).
         await item.pathInput.fill('my page');
         await tab.noticeDuring("The path field must contain only alphanumeric characters plus '.', '/', '-', and '_'.", () => item.save());
         await expect(item.form).toBeVisible();
@@ -819,17 +866,33 @@ test.describe('navigation menus & site chrome', () => {
         await second.pathInput.fill('our-page');
         await tab.noticeDuring('This path already exists for another navigation menu item.', () => second.save());
         await expect(second.form).toBeVisible();
+        const questions = acceptDialogs(page);
         await second.closeButton.click();
         await expect(second.form).toHaveCount(0);
+        page.removeAllListeners('dialog');
         expect(questions.every((q) => q === CHANGED)).toBe(true);
 
-        // Control: "Our page" once, no "Second page": no refused save
-        // stored anything (Fields).
+        // The side menu under the window: a press on "Tools" beside the
+        // window: the browser asks; "OK": the window closes and Settings ›
+        // Website is still on screen, "Tools" not opened, a second later
+        // too (Rule 11b).
+        const third = await tab.addItem();
+        await third.titleInput().fill('Third page');
+        const left = await third.questionDuring(() => ed.pressSideEntryUnder('Tools', third.root), {accept: true});
+        expect(left).toEqual({type: 'confirm', message: CHANGED});
+        await expect(third.form).toHaveCount(0);
+        await aSecondLater(page);
+        expect(new URL(page.url()).pathname).toBe(`/index.php/${tag}/management/settings/website`);
+        await expect(tab.itemsTable).toBeVisible();
+
+        // Control, on the page loaded anew: "Our page" once, no "Second
+        // page" or "Third page": no refused save and no window closed
+        // unsaved stored anything (Fields; Rule 11a).
+        await page.goto('about:blank');
         await tab.goto();
-        const after = await tab.rowTitles('items');
-        expect(after.filter((t) => t === 'Our page')).toHaveLength(1);
-        expect(after).not.toContain('Second page');
-        expect(after).toHaveLength(before.length + 1);
+        await expect.poll(titles).toEqual([...ALL_ITEMS(`${tag}mg`), 'Our page'].sort());
+        await expect(tab.row('items', 'Second page')).toHaveCount(0);
+        await expect(tab.row('items', 'Third page')).toHaveCount(0);
     });
 
     test('S6: add a menu, remove the primary one, and fill its area', async ({browser, baseURL, asUser, opsApi}, testInfo) => {

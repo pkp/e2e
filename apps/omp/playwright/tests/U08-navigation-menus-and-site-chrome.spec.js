@@ -16,8 +16,10 @@
  * Deliberately NOT covered, by register ID (a 🐞 is never asserted as the
  * contract, a ❓ is parked, not a gap; the spec's Coverage section is the
  * record of everything else left out):
- * - 🐞 A2, A4, A6, A7, A12, A13, A15, A16, A18, A21, A22, A26.
- * - ❓ A5, A8, A9, A10, A14, A25, A27.
+ * - 🐞 A2, A6, A7, A12, A13, A15, A16, A18, A21, A22, A26, A29, A30, A31,
+ *   A32.
+ * - ❓ A5, A8, A9, A10, A25.
+ * - 🐞 A14, ❓ A27: the serial file's.
  * - OJS1, OPS1, OPS2, OPS4: another app's territory.
  *
  * Seeding: scenario endpoints only. S1–S3 read the seeded press
@@ -489,6 +491,23 @@ test.describe('navigation menus & site chrome', () => {
                 })
                 .toEqual({open: true, selected: ['Website']});
 
+            // The skip links, on Settings › "Website" reloaded: Tab, Enter
+            // on "Skip to main content", Tab: the focus is in the page's
+            // content, beside the side menu; reloaded, Tab twice, Enter on
+            // "Skip to main navigation menu", Tab: it is in the side menu
+            // (Rule 27c).
+            for (const [name, tabs, part] of [
+                ['Skip to main content', 1, 'content'],
+                ['Skip to main navigation menu', 2, 'side menu'],
+            ]) {
+                await page.reload();
+                await ed.waitReady();
+                await ed.waitSideMenu();
+                await expect(page.getByRole('tab', {name: 'Appearance', exact: true})).toBeVisible({timeout: T});
+                await ed.followSkipLink(name, tabs);
+                await expect.poll(() => ed.focusPart(), {message: `after "${name}", the focus is in the ${part}`}).toBe(part);
+            }
+
             // The "i" icon's name, in English and in French: on Settings ›
             // "Website" it shows no text and a screen reader names it
             // "Help", in the dark bar and in the Tasks window's strip; with
@@ -815,15 +834,27 @@ test.describe('navigation menus & site chrome', () => {
         const manager = await seedPress(ompApi, tag);
         const page = await actorPage(asUser, manager);
         const nav = new NavigationTab(page, tag);
+        const ed = new EditorialChrome(page);
         await nav.goto();
+        await expect.poll(async () => sorted(await nav.rowTitles('items'))).toEqual(sorted(allItems(manager)));
+        const before = await nav.rowTitles('items');
 
         // No title: "This field is required." under "Title"; the window stays (Fields).
         let item = await nav.addItem();
         await item.chooseType('Remote URL');
         await item.urlInput().fill('https://pkp.sfu.ca');
         await item.saveButton.click();
-        await expect(item.fieldError(REQUIRED)).toBeVisible();
+        await expect(item.messageUnder(item.titleInput())).toHaveText(REQUIRED);
+        await expect(item.messageUnder(item.titleInput())).toBeVisible();
         await expect(item.form).toBeVisible();
+
+        // The back arrow after that refusal: the browser asks; "Cancel":
+        // the window is still open, the address in "URL" (Rule 11a).
+        const kept = await item.questionDuring(() => item.closeButton.click(), {accept: false});
+        expect(kept).toEqual({type: 'confirm', message: CHANGED_QUESTION});
+        await aSecondLater(page);
+        await expect(item.form).toBeVisible();
+        await expect(item.urlInput()).toHaveValue('https://pkp.sfu.ca');
 
         // No type: the window stays and "Please select a navigation menu
         // type." shows at the top right (Fields; the description line, A12,
@@ -847,9 +878,25 @@ test.describe('navigation menus & site chrome', () => {
         expect(answer.body && answer.body.status).toBe(false);
         await expect(item.form).toBeVisible();
 
+        // No address: "This field is required." under "URL"; the window
+        // stays (Fields).
+        await item.urlInput().fill('');
+        await item.saveButton.click();
+        await expect(item.messageUnder(item.urlInput())).toHaveText(REQUIRED);
+        await expect(item.messageUnder(item.urlInput())).toBeVisible();
+        await expect(item.form).toBeVisible();
+
+        // No path: "Custom Page" with "Path" empty: the same under "Path"
+        // (Fields).
+        await item.chooseType('Custom Page');
+        await expect(item.pathInput).toHaveValue('');
+        await item.saveButton.click();
+        await expect(item.messageUnder(item.pathInput)).toHaveText(REQUIRED);
+        await expect(item.messageUnder(item.pathInput)).toBeVisible();
+        await expect(item.form).toBeVisible();
+
         // A path with other characters: the window stays and the path
         // notice shows at the top right (Fields).
-        await item.chooseType('Custom Page');
         await item.pathInput.fill('my page');
         await nav.noticeDuring(PATH_CHARACTERS, async () => {
             answer = await item.save();
@@ -882,12 +929,27 @@ test.describe('navigation menus & site chrome', () => {
         await item.close({accept: true});
         await expect(item.form).toBeHidden();
 
-        // Control: "Our page" once, no "Second page": no refused save
-        // stored anything (Fields).
+        // The side menu under the window: a press on "Tools" beside the
+        // window: the browser asks; "OK": the window closes and Settings ›
+        // Website is still on screen, "Tools" not opened, a second later
+        // too (Rule 11b).
+        item = await nav.addItem();
+        await item.titleInput().fill('Third page');
+        const left = await item.questionDuring(() => ed.pressSideEntryUnder('Tools', item.root), {accept: true});
+        expect(left).toEqual({type: 'confirm', message: CHANGED_QUESTION});
+        await expect(item.form).toBeHidden();
+        await aSecondLater(page);
+        expect(pathOf(page)).toBe(`/index.php/${tag}/management/settings/website`);
+        await expect(nav.itemsTable).toBeVisible();
+
+        // Control, on the page loaded anew: "Our page" once, no "Second
+        // page" or "Third page": no refused save and no window closed
+        // unsaved stored anything (Fields; Rule 11a).
+        await page.goto('about:blank');
         await nav.goto();
-        await expect.poll(async () => (await nav.rowTitles('items')).filter((t) => t === 'Our page').length).toBe(1);
-        expect(await nav.rowTitles('items')).not.toContain('Second page');
-        expect((await nav.rowTitles('items')).length).toBe(18);
+        await expect.poll(async () => sorted(await nav.rowTitles('items'))).toEqual(sorted([...before, 'Our page']));
+        await expect(nav.row('items', 'Second page')).toHaveCount(0);
+        await expect(nav.row('items', 'Third page')).toHaveCount(0);
     });
 
     test('S6: add a menu, remove the primary one, and fill its area', async ({asUser, ompApi, visitor}, testInfo) => {
