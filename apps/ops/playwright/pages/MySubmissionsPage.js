@@ -103,7 +103,9 @@ exports.MySubmissionsPage = class MySubmissionsPage extends withOpsWorkflowPanel
      * The server's home page, `{server}/index`, where an account holding
      * neither an author nor an editorial role lands from the server's own
      * login page (U22 Rule 3, fn-s5): the reader-side page whose "Site
-     * Navigation" carries the signed-in account's user menu.
+     * Navigation" carries the signed-in account's user menu. The theme's
+     * script swaps the menu's link for a button once it runs, so the button
+     * is what a settled page holds.
      *
      * @param {string} username the signed-in account
      */
@@ -114,7 +116,7 @@ exports.MySubmissionsPage = class MySubmissionsPage extends withOpsWorkflowPanel
         await expect(
             this.page
                 .getByRole('navigation', {name: 'Site Navigation'})
-                .getByRole('link', {name: username, exact: true})
+                .getByRole('button', {name: username, exact: true})
         ).toBeVisible({timeout: 30_000});
     }
 
