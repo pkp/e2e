@@ -103,3 +103,15 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   (U24's `I29`, two phases of `SW19`): read the facts file, not the exit
   code. Those that name a dataset need a dataset fleet.
 - **Seed keys**: `metadata.funders` answers 400 too.
+- **Publishing on the screens.** A journal's publish button reads "Schedule
+  For Publication", but "Publish" on a version beside a published one. With
+  no issue on the version it opens "Select an issue to schedule for
+  publication" first; with one it opens the confirmation window at once, as
+  a press and a preprint server do. There is no "Review Publishing Details".
+- **"Create New Version"** asks "Yes" or "No" and nothing else; a version has
+  a number and no kind, and is chosen in "All Versions".
+- **The Author's edit permission** on an assignment is saved by a manager
+  or an Editor only; a Section Editor's "OK" saves nothing.
+- **A seeded `published: true`** leaves the Author's permission to change the
+  publication ticked, where a publish on the screens unticks it: a test
+  about the Author's "Save" after a publish publishes on screen.

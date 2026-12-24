@@ -21,9 +21,9 @@
  *   "Unpost" (confirm dialog "Are you sure you don't want this to be
  *   posted?").
  * - openPublicationPage / statusReadout / createNewVersion /
- *   openEditAssignment — one version's page by address (workflowMenuKey),
- *   the header's "Status:" readout, the Preprint group's "Create New
- *   Version" dialog and a participant's "Edit Assignment" window (Rule 2's
+ *   openEditAssignment — a Publication page by address (workflowMenuKey),
+ *   the header's "Status:" readout, the "Create New Version" button's
+ *   question and a participant's "Edit Assignment" window (Rule 2's
  *   "Allow this person to make changes to the publication…" box); added
  *   2026-09-09 for scenario 3's new-version and after-unpost legs.
  * - Added 2026-09-15 (the coverage revision): the form's refusal readouts
@@ -37,15 +37,9 @@
  *   positive control; `sendMailControl` opens it on a scratch server of
  *   its own, 2026-09-26), `licenseBlock` (the landing page's "License" block)
  *   and `expectPrecedes` (a DOM-order read for "in that order" claims).
- * - Added 2026-09-16 (U49's coverage revision): the preprint page's date
- *   line and "Versions" list (`preprintDateLine`, `preprintVersionsList`;
- *   templates/frontend/objects/preprint_details.tpl) and
- *   `switchOffPublishedEmail` (the Author's Profile › Notifications opt-out
- *   of the "Publication Published" email, saved through the tab's own
- *   Save).
- * - Added 2026-11-12 (U49's revision): the Preprint entry page's
- *   "Identity" group (`identityGroup`, `identityListItems`,
- *   `IDENTITY_SENTENCE`).
+ * - The preprint page's date line and "Versions" list (`preprintDateLine`,
+ *   `preprintVersionsList`), its version head and outdated-version notice
+ *   (`expectVersionHead`, `outdatedNotice`), for U49.
  * - Added 2026-11-12 (U40's revision): the "Metadata" page's Keywords
  *   suggestion list (`keywordsField`, `typeKeywordForSuggestions`,
  *   `clearKeywordBox`; Rule 7b), each read bounded by the list's own
@@ -53,10 +47,14 @@
  * - Added 2026-11-17 (U22's revision): `saveDatePosted` ("Date Posted"
  *   on "Preprint entry", saved) and `postPreprint`'s `after` option, for
  *   the author list's scheduling leg.
- * - Added 2026-12-01 (U49's revision): `PUBLISHED_ROW_SENTENCE`, read
- *   exactly by `switchOffPublishedEmail` before the opt-out.
  * - Added 2026-12-02 (U49's revision): `pressPreview`, the publishing
  *   controls' "Preview" pressed and the version address it opens.
+ * - 2026-12-24 (U49 on this version): the "Post the preprint" window in two
+ *   steps (`openPostWindow`, `confirmPost`), the red dialogs of "Unpost"
+ *   and "Unschedule" (`unpostPreprint`, `unschedulePreprint`), the "Create
+ *   New Version" question (`openNewVersionDialog`, `createNewVersion`),
+ *   "Relations" answered (`saveRelation`) and `PublicationScreen`'s refused
+ *   save (`saveRefused`) and box labels (`expectFieldLabels`).
  *
  * Labels are the live locale strings (ops + lib/pkp locale/en/*.po at the
  * pinned commits); DOM shapes from lib/ui-library WorkflowPublicationForm /
@@ -264,6 +262,33 @@ exports.PublicationScreen = class PublicationScreen {
         return this.fieldWrapper(formId, name, locale).locator('.pkpFieldError');
     }
 
+    /**
+     * Type `value` into a plain box of the open page, press "Save" and wait
+     * for the server's refusal: `message` at the box and "Save" greyed out.
+     * Typing first clears what an earlier refusal left (the message gone,
+     * "Save" back), so each refusal read is its own.
+     */
+    async saveRefused(formId, name, value, message) {
+        await this.input(formId, name).fill(value);
+        await expect(this.fieldError(formId, name)).toHaveCount(0, {timeout: 30_000});
+        await expect(this.saveButton()).toBeEnabled({timeout: 30_000});
+        const answered = this.page.waitForResponse(
+            (r) => r.request().method() !== 'GET' && /\/publications\/\d+$/.test(new URL(r.url()).pathname),
+            {timeout: 30_000}
+        );
+        await this.saveButton().click();
+        expect((await answered).status(), `the save of "${value}"`).toBe(400);
+        await expect(this.fieldError(formId, name)).toHaveText(message, {timeout: 30_000});
+        await expect(this.saveButton()).toBeDisabled();
+    }
+
+    /** The open page's box labels are exactly these, top to bottom (auto-waited). */
+    async expectFieldLabels(labels) {
+        await expect(
+            this.page.locator('[data-cy="workflow-primary-items"] .pkpFormFieldLabel')
+        ).toHaveText(labels, {timeout: 30_000});
+    }
+
     /** The form's error summary ("Please correct one error." / "… {n}
      * errors."), rendered under the form after a refused save. */
     errorSummary() {
@@ -319,45 +344,79 @@ exports.PublicationScreen = class PublicationScreen {
     }
 };
 
+/** The open "Post the preprint" window (a legacy window over the workflow). */
+function postWindow(page) {
+    return page
+        .getByRole('dialog', {name: 'Post the preprint', exact: true})
+        .filter({has: page.locator('.pkpWorkflow__publishModal')});
+}
+
+exports.postWindow = postWindow;
+
 /**
- * Post the open workflow's preprint (live-probed 2026-08-28): the stage
- * screen's "Post the preprint" action navigates to the publication screen,
- * whose header carries the "Post" primary control (already there when a
- * publication page is open); "Post" opens the legacy "Post the preprint"
- * modal wrapping the OPS PublishForm ("All requirements have been met. Are
- * you sure you want to post this?"), whose submit button reads "Post".
- * Bounded by the publish API answering OK and the header's "Unpost"
- * control appearing ("Unschedule" for a future "Date Posted": pass
- * `{after: 'Unschedule'}`, U22 S3).
+ * Press "Post" and return the "Post the preprint" window with its "Related
+ * Publication" line in, which ends it in the confirming and the refusing
+ * form alike. From the Production stage view its "Post the preprint" button
+ * is pressed first: it only leads to "Title & Abstract".
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function openPostWindow(page) {
+    const stageAction = page
+        .locator('[data-cy="workflow-action-items"]')
+        .getByRole('button', {name: 'Post the preprint', exact: true});
+    const postControl = page
+        .locator('[data-cy="workflow-controls-right"]')
+        .getByRole('button', {name: 'Post', exact: true});
+    await expect(stageAction.or(postControl).first()).toBeVisible({timeout: 30_000});
+    if (await stageAction.isVisible()) {
+        await stageAction.click();
+    }
+    await postControl.click();
+    const window = postWindow(page);
+    await expect(window.getByText('Related Publication', {exact: true})).toBeVisible({timeout: 30_000});
+    return window;
+}
+
+exports.openPostWindow = openPostWindow;
+
+/**
+ * Press the open window's own "Post", bounded by the publish call answering
+ * OK, the window gone and the control the post leaves on the page ("Unpost",
+ * or "Unschedule" for a future "Date Posted").
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {{after?: string}} [options]
+ */
+async function confirmPost(page, {after = 'Unpost'} = {}) {
+    const window = postWindow(page);
+    const posted = page.waitForResponse(
+        (r) => /\/publications\/\d+\/publish$/.test(new URL(r.url()).pathname),
+        {timeout: 30_000}
+    );
+    await window.getByRole('button', {name: 'Post', exact: true}).click();
+    expect((await posted).ok(), 'the post\'s call').toBe(true);
+    await expect(window).toHaveCount(0, {timeout: 30_000});
+    await expect(
+        page
+            .locator('[data-cy="workflow-controls-right"]')
+            .getByRole('button', {name: after, exact: true})
+    ).toBeVisible({timeout: 30_000});
+}
+
+exports.confirmPost = confirmPost;
+
+/**
+ * Post the open workflow's preprint: "Post", the window's text that nothing
+ * is missing, its "Post" (`openPostWindow`, `confirmPost`; `after` as there).
  *
  * @param {import('@playwright/test').Page} page
  * @param {{after?: string}} [options] the header control the post leaves
  */
 async function postPreprint(page, {after = 'Unpost'} = {}) {
-    const stageAction = page.getByRole('button', {
-        name: 'Post the preprint',
-        exact: true,
-    });
-    const postControl = page.getByRole('button', {name: 'Post', exact: true});
-    await expect(stageAction.or(postControl).first()).toBeVisible({timeout: 30_000});
-    if (await stageAction.isVisible()) {
-        await stageAction.click();
-    }
-    await expect(postControl).toBeVisible({timeout: 30_000});
-    await postControl.click();
-    const confirm = page
-        .getByRole('dialog')
-        .filter({hasText: 'Are you sure you want to post this?'});
-    await expect(confirm).toBeVisible({timeout: 30_000});
-    const posted = page.waitForResponse(
-        (r) => /\/publications\/\d+\/publish/.test(r.url()) && r.ok(),
-        {timeout: 30_000}
-    );
-    await confirm.getByRole('button', {name: 'Post', exact: true}).last().click();
-    await posted;
-    await expect(
-        page.getByRole('button', {name: after, exact: true})
-    ).toBeVisible({timeout: 30_000});
+    const window = await openPostWindow(page);
+    await expect(window).toContainText('Are you sure you want to post this?');
+    await confirmPost(page, {after});
 }
 
 exports.postPreprint = postPreprint;
@@ -385,32 +444,43 @@ async function saveDatePosted(screen, date) {
 exports.saveDatePosted = saveDatePosted;
 
 /**
- * Unpost the open workflow's posted preprint: a posted preprint's workflow
- * opens on its publication screen, whose header carries the "Unpost"
- * control; it opens a confirm dialog ("Are you sure you don't want this to
- * be posted?") whose confirming button also reads "Unpost". Once a second
- * version exists the workflow opens on the NEWEST version, whose header
- * offers no "Unpost": open the posted version by address first
- * (`openPublicationPage`), as U40 S3 does.
- *
- * @param {import('@playwright/test').Page} page
+ * Press "Unpost" or "Unschedule" and confirm its red dialog: titled with the
+ * action, asking `question`, its confirming button the action again beside
+ * "Cancel". Bounded by the unpublish call answering OK and the dialog gone.
  */
-async function unpostPreprint(page) {
-    await page.getByRole('button', {name: 'Unpost', exact: true}).click();
-    const dialog = page
-        .getByRole('dialog')
-        .filter({hasText: "Are you sure you don't want this to be posted?"});
-    await expect(dialog).toBeVisible({timeout: 30_000});
-    const unposted = page.waitForResponse(
-        (r) => /\/publications\/\d+\/unpublish/.test(r.url()) && r.ok(),
+async function takeBack(page, action, question) {
+    await page
+        .locator('[data-cy="workflow-controls-right"]')
+        .getByRole('button', {name: action, exact: true})
+        .click();
+    const dialog = page.getByRole('dialog', {name: action, exact: true});
+    await expect(dialog.getByText(question, {exact: true})).toBeVisible({timeout: 30_000});
+    await expect(dialog.getByRole('button', {name: 'Cancel', exact: true})).toBeVisible();
+    const confirm = dialog.getByRole('button', {name: action, exact: true});
+    // The red of the dialog is its bar, its icon and this button's text.
+    await expect(confirm).toHaveCSS('color', 'rgb(208, 10, 108)');
+    const answered = page.waitForResponse(
+        (r) => /\/publications\/\d+\/unpublish$/.test(new URL(r.url()).pathname),
         {timeout: 30_000}
     );
-    await dialog.getByRole('button', {name: 'Unpost', exact: true}).last().click();
-    await unposted;
+    await confirm.click();
+    expect((await answered).ok(), `the "${action}" call`).toBe(true);
     await expect(dialog).toHaveCount(0, {timeout: 30_000});
 }
 
+/** Unpost the shown posted version (choose it in "All Versions" first where it is not the newest). */
+async function unpostPreprint(page) {
+    await takeBack(page, 'Unpost', "Are you sure you don't want this to be posted?");
+}
+
 exports.unpostPreprint = unpostPreprint;
+
+/** Unschedule the shown scheduled version. */
+async function unschedulePreprint(page) {
+    await takeBack(page, 'Unschedule', "Are you sure you don't want this to be scheduled to be posted?");
+}
+
+exports.unschedulePreprint = unschedulePreprint;
 
 /**
  * Save a Settings form's tab panel, bounded by the contexts API answering
@@ -457,6 +527,46 @@ function relationsControl(page) {
 }
 
 exports.relationsControl = relationsControl;
+
+/** The two answers of "Relations" ("Relation status"). */
+const RELATIONS = {
+    none: 'This preprint has not been published elsewhere.',
+    published: 'This preprint has been published elsewhere.',
+};
+
+exports.RELATIONS = RELATIONS;
+
+/**
+ * Open "Relations", choose an answer (one of `RELATIONS`), type `doi` into
+ * "DOI of the published preprint" (offered with the second answer only;
+ * `''` empties it), press the panel's "Save" and fold it again. Bounded by
+ * the publication's save answering OK.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} answer
+ * @param {{doi?: string}} [options]
+ */
+async function saveRelation(page, answer, {doi} = {}) {
+    await relationsControl(page).click();
+    const panel = page.locator('.pkpWorkflow__publicationRelation .pkpDropdown__content');
+    await panel.getByRole('radio', {name: answer, exact: true}).check();
+    if (doi !== undefined) {
+        const box = panel.getByRole('textbox', {name: 'DOI of the published preprint', exact: true});
+        await box.fill(doi);
+        await expect(box).toHaveValue(doi);
+    }
+    const saved = page.waitForResponse(
+        (r) => r.request().method() !== 'GET' && /\/publications\/\d+$/.test(new URL(r.url()).pathname),
+        {timeout: 30_000}
+    );
+    await panel.getByRole('button', {name: 'Save', exact: true}).click();
+    expect((await saved).ok(), 'the "Relations" save').toBe(true);
+    await expect(panel.getByRole('status')).toContainText('Saved', {timeout: 30_000});
+    await relationsControl(page).click();
+    await expect(panel).toBeHidden({timeout: 30_000});
+}
+
+exports.saveRelation = saveRelation;
 
 /**
  * Press the "Preview" among the open version's publishing controls
@@ -516,33 +626,45 @@ async function openPublicationPage(
 exports.openPublicationPage = openPublicationPage;
 
 /**
- * "Create New Version" from the open workflow's Preprint group (the item
- * sits last in the group, offered to editorial roles only): its dialog is
- * anchored on its own version-source control and confirmed untouched
- * (source = the current version, "Minor Revision" — *Publish, schedule &
- * versions*). Bounded by the version POST answering OK; returns the new
- * publication JSON (its `id` addresses the new version's pages).
+ * Press "Create New Version" beside "Unpost" and return its dialog: the
+ * title, the question and "Yes" / "No".
  *
  * @param {import('@playwright/test').Page} page
  */
-async function createNewVersion(page) {
-    await page.getByRole('link', {name: 'Create New Version', exact: true}).click();
-    const dialog = page
-        .getByRole('dialog')
-        .filter({has: page.locator('#version-versionSource-control')});
-    await expect(dialog.locator('#version-versionSource-control')).toBeVisible({
-        timeout: 30_000,
-    });
+async function openNewVersionDialog(page) {
+    await page
+        .locator('[data-cy="workflow-controls-right"]')
+        .getByRole('button', {name: 'Create New Version', exact: true})
+        .click();
+    const dialog = page.getByRole('dialog', {name: 'Create New Version', exact: true});
+    await expect(
+        dialog.getByText('Are you sure you want to create a new version?', {exact: true})
+    ).toBeVisible({timeout: 30_000});
+    return dialog;
+}
+
+exports.openNewVersionDialog = openNewVersionDialog;
+
+/**
+ * "Create New Version", "Yes" (or "Yes" in the dialog `openNewVersionDialog`
+ * returned, when it is open already). Bounded by the version call answering
+ * OK and the dialog gone; returns the new publication's JSON (its `id` is
+ * the number the version's reader address carries).
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {{dialog?: import('@playwright/test').Locator}} [options]
+ */
+async function createNewVersion(page, {dialog} = {}) {
+    const open = dialog ?? (await openNewVersionDialog(page));
     const created = page.waitForResponse(
-        (r) =>
-            /\/publications\/\d+\/version/.test(r.url()) &&
-            r.request().method() === 'POST' &&
-            r.ok(),
+        (r) => r.request().method() === 'POST' && /\/publications\/\d+\/version$/.test(new URL(r.url()).pathname),
         {timeout: 30_000}
     );
-    await dialog.getByRole('button', {name: 'Confirm', exact: true}).click();
-    const publication = await (await created).json();
-    await expect(dialog).toHaveCount(0, {timeout: 30_000});
+    await open.getByRole('button', {name: 'Yes', exact: true}).click();
+    const response = await created;
+    expect(response.ok(), 'the new version\'s call').toBe(true);
+    const publication = await response.json();
+    await expect(open).toHaveCount(0, {timeout: 30_000});
     return publication;
 }
 
@@ -817,95 +939,27 @@ function preprintVersionsList(page) {
 
 exports.preprintVersionsList = preprintVersionsList;
 
-/** The Identity group's sentence (Fields; lib/pkp locale). */
-const IDENTITY_SENTENCE =
-    'This metadata was recorded at the time of publication and will not change if the publisher updates its identity settings. To correct it, use the CLI batch tool.';
-
-exports.IDENTITY_SENTENCE = IDENTITY_SENTENCE;
-
 /**
- * The open Preprint entry page's "Identity" group (U49 Fields; added
- * 2026-11-12, U49's revision): absent until the version, or an earlier
- * one, has been posted; then it ends the page, reading "Server Identity",
- * IDENTITY_SENTENCE and a list opening "Server Title: {name}" (live
- * 2026-11-12: a `group` named "Identity", its list items `li`).
+ * The preprint page is headed with the version's number: "Preprint / Version
+ * {number}", above the title.
  *
  * @param {import('@playwright/test').Page} page
+ * @param {number} number
  */
-function identityGroup(page) {
-    return page.getByRole('group', {name: 'Identity', exact: true});
+async function expectVersionHead(page, number) {
+    await expect(page.locator('.preprint_label')).toHaveText('Preprint', {timeout: 30_000});
+    await expect(page.locator('.preprint_label + .separator')).toHaveText('/');
+    await expect(page.locator('.separator + .preprint_version')).toHaveText(`Version ${number}`);
 }
 
-exports.identityGroup = identityGroup;
+exports.expectVersionHead = expectVersionHead;
 
-/**
- * The Identity group's list rows ("Server Title: …", …), in page order.
- *
- * @param {import('@playwright/test').Page} page
- */
-function identityListItems(page) {
-    return identityGroup(page).getByRole('listitem');
+/** An older version's page: the notice over it that a newer one is posted. */
+function outdatedNotice(page) {
+    return page.locator('.cmp_notification.notice').filter({hasText: 'This is an outdated version'});
 }
 
-exports.identityListItems = identityListItems;
-
-/** The Profile › Notifications row sentence of the "Publication Published"
- * notice, as the tab prints it ("Title" a literal word, not a title). */
-const PUBLISHED_ROW_SENTENCE = 'A new version of your submission, "Title", was published.';
-
-exports.PUBLISHED_ROW_SENTENCE = PUBLISHED_ROW_SENTENCE;
-
-/**
- * As the signed-in user, switch off the email of Profile › Notifications ›
- * "Submission Events" row "A new version of your submission, "Title", was
- * published." and save the tab through its own "Save" (the
- * `…/profile-tab/save-notification-settings` POST). The row is read first:
- * its sentence exactly PUBLISHED_ROW_SENTENCE, under the "Submission
- * Events" heading (2026-12-01, U49's revision: S5's row text), and both
- * boxes are taken inside that row. Its second box reads "Do not send me an
- * email for these types of notifications."
- * (`emailNotificationPublicationPublished`): it arrives UNTICKED and the
- * opt-out is TICKING it (the form stores the ticked ones as
- * `blocked_emailed_notification`; live 2026-09-16, the U49 OPS run's
- * T-ops-1). The task notice is untouched by it (the "Enable these types of
- * notifications." box stays ticked). Reopens the tab and asserts the box
- * stayed ticked. Shared users are never brought here (PRINCIPLES A7): a
- * throwaway account on a scratch server only.
- *
- * @param {import('@playwright/test').Page} page
- * @param {string} contextPath
- */
-async function switchOffPublishedEmail(page, contextPath) {
-    const {ProfilePage} = require('../../../../shared/playwright/pages/ProfilePage.js');
-    const profile = new ProfilePage(page, contextPath);
-    await profile.goto('notifications');
-    const row = profile.notificationRow(PUBLISHED_ROW_SENTENCE);
-    await expect(row).toHaveCount(1, {timeout: 30_000});
-    await expect(row.locator('ul.checkbox_and_radiobutton > label')).toHaveText(
-        PUBLISHED_ROW_SENTENCE
-    );
-    // The tab is server-rendered and its form already visible, so the
-    // table read is settled (patterns.md lesson 14a).
-    const table = await profile.notificationTable();
-    const group = table.find((g) => g.rows.includes(PUBLISHED_ROW_SENTENCE));
-    expect(group?.group).toBe('Submission Events');
-    const allow = row.getByRole('checkbox', {name: 'Enable these types of notifications.'});
-    const email = row.getByRole('checkbox', {
-        name: 'Do not send me an email for these types of notifications.',
-    });
-    await expect(allow).toHaveAttribute('id', 'notificationPublicationPublished');
-    await expect(email).toHaveAttribute('id', 'emailNotificationPublicationPublished');
-    await expect(allow).toBeChecked({timeout: 30_000});
-    await expect(email).not.toBeChecked();
-    await email.check();
-    await profile.save();
-    await profile.goto('notifications');
-    const pair = profile.notificationPair('notificationPublicationPublished');
-    await expect(pair.allow).toBeChecked({timeout: 30_000});
-    await expect(pair.email).toBeChecked();
-}
-
-exports.switchOffPublishedEmail = switchOffPublishedEmail;
+exports.outdatedNotice = outdatedNotice;
 
 /**
  * The open "Metadata" page's Keywords field (label, chips, the typing box
