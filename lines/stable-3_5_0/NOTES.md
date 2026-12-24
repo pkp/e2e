@@ -138,3 +138,14 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **The row menu of Users & Roles and the wizard's step order** stop
   `main`'s kept scripts inside a step while the process still exits 0
   (U03's SW1, phases `contrib` and `imperson`).
+- **The contributor form** has no "Contributor Type" and no CRediT roles:
+  "Contributor's role" is one group of radios, and the email box reads
+  "Email address". "Country" is required and empty for a seeded contributor,
+  so "Save" sends nothing until one is chosen. `ContributorPages.js` is
+  3.5's own in each app since U04's build.
+- **The Contributors list** offers "Preview" alone to anyone whose
+  assignment lacks the "Permissions" box, a Section Editor included.
+- **ORCID's side** (sign-in, records, deposits) is answered on the probe
+  fleet by the stand-ins in `shared/playwright/checks/U04-stable-3_5_0/`
+  (`K2/orcid-stub.js`, `K3/orcid-stub.js`, `K4/orcid-stub.js`); the probe
+  servers have to trust its certificate, as `K2/k2.js` says.
