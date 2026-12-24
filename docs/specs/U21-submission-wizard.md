@@ -322,9 +322,9 @@ itself enforces before submission is Rule 13.
     <sup>[fn-a30](#fn-a30)</sup>
 8. **Moving between steps.** "Continue" advances one step. "Back" returns
    one step and is absent on the first step. Completed and current steps
-   can be reopened directly from the step rail; a move by "Continue" or
-   from the rail saves the step being left (Rule 9). Steps not yet
-   reached are not clickable there. Each step change updates the browser
+   can be reopened directly from the step rail; steps not yet reached are
+   not clickable there. Each of these moves saves the step being left
+   (Rule 9). Each step change updates the browser
    tab title ("Make a Submission: {step}") and the address bar, so the browser's own
    Back button also steps backwards through the wizard. Editing just the
    "#…" part of the address on an open wizard, though, opens any step, even
@@ -349,9 +349,9 @@ itself enforces before submission is Rule 13.
     <sup>h</sup>
 9. <a id="autosave"></a>**Autosave.** The wizard saves the author's
    changes by itself, never keystroke by keystroke:
-   - *Moving to another step*, by "Continue" or from the step rail, saves
-     the changes made on the step being left at once, even straight
-     after typing.
+   - *Moving to another step*, by "Continue", "Back", the step rail or
+     the browser's Back button, saves the changes made on the step being
+     left at once, even straight after typing.
    - *Staying on a step*, the wizard saves on a timer instead. A change
      is saved once a minute has passed since the last save, the time the
      footer gives as "Last saved" (counted from the page load while
@@ -379,12 +379,19 @@ itself enforces before submission is Rule 13.
     growing intervals. Reconnection sends the kept text and re-enables the
     buttons. "Back", "Cancel" and "Continue" never disable. With nothing
     unsaved the wizard never notices the outage: nothing changes on screen
-    and "Submit" stays enabled while the network is down. Reopening a
-    wizard for which the browser still holds unsaved changes opens an
-    "Unsaved Changes" dialog. It offers to restore them ("Yes") or discard
-    them ("No, discard unsaved changes"). Whether a reload that lands
-    while a retry is being sent keeps the change is not settled
-    ⚠ [A28](#a28). <sup>i</sup>
+    and "Submit" stays enabled while the network is down. Pressed then and
+    confirmed, "Submit" opens "Error", "An unexpected error has occurred.
+    Please reload the page and try again."; after "OK" the wizard is still
+    on "Review", with "Submit" enabled. <sup>i</sup>
+
+    Reopening a wizard for which the browser still holds unsaved changes
+    opens an "Unsaved Changes" dialog. It offers to restore them ("Yes")
+    or discard them ("No, discard unsaved changes"). Closed without an
+    answer, by Escape or a click beside it, the dialog leaves the wizard
+    saving nothing for the rest of the visit, and what the author types
+    is lost ⚠ [A36](#a36). A reload that lands while a retry is being
+    sent loses the change, with no dialog ⚠ [A28](#a28); a reload between
+    two retries keeps it. <sup>i</sup> <sup>[fn-a28](#fn-a28)</sup>
 
     A save on which the server itself fails is kept and resent the same
     way. An import can cause one, on MySQL or MariaDB, when "Details"
@@ -394,21 +401,30 @@ itself enforces before submission is Rule 13.
     "Reconnecting" after 50 seconds, and the abstract is saved when the
     import ends. <sup>i</sup>
 9b. **A save the server refuses.** The server refuses a step's save,
-    whether sent by the timer or by "Continue", in these cases:
+    whether sent by the timer, by "Continue" or by "Save for Later", in
+    these cases:
     - a plain language summary longer than the section's word limit
       (Rule 13) ⚠ [A16](#a16);
     - on a preprint server, a "DOI of the published preprint" typed
       without its web address
-      [→ Preprint relations A7](U75-preprint-relations.md#a7);
-    - on a press, every save of a submission made in the "Chapter Author"
-      role (Rule 3a), the title sent from the start screen included
-      ⚠ [OMP4](#omp4).
+      [→ Preprint relations A7](U75-preprint-relations.md#a7), or an
+      "Other license URL" that is not a web address;
+    - on a press, every save of "Details" on a submission made in the
+      "Chapter Author" role (Rule 3a), the title sent from the start
+      screen included ⚠ [OMP4](#omp4). Its files and contributors are
+      refused too, on their own steps and without the hang of Rule 9c;
+      its "Cover Note to Editor" is kept.
     <sup>[fn-a19](#fn-a19)</sup>
 9c. **After a refused save.** Whatever field was refused, the wizard
-    hangs ⚠ [A19](#a19):
+    hangs ⚠ [A19](#a19), unless another change is waiting to be sent (the
+    end of this rule):
     - "Continue" still moves on one step. An "Error" dialog opens, "An
       unexpected error has occurred. Please reload the page and try
       again.", which does not name the field.
+    - When "Save for Later" sent the change, the author stays on the step
+      and reads "Disconnected", "An error was encountered and we were
+      unable to save your submission. You may have been disconnected.",
+      though the connection is fine. The wizard hangs the same way.
     - The footer shows "Reconnecting" and, about four seconds later,
       "Saving" for good, whether or not "OK" is pressed. No retry is
       sent, and nothing changed later in that visit is sent either.
@@ -417,13 +433,29 @@ itself enforces before submission is Rule 13.
       never clears.
     - After a reload, every field the refused save sent shows what it
       held before ("Details" sends title, keywords, abstract and summary
-      in one save [A16](#a16)). "Unsaved Changes" offers only changes
-      made after the refusal, and "Yes" sends them.
+      in one save [A16](#a16)).
+    - The reload's "Unsaved Changes" offers a change made after the
+      refusal, with everything else that is saved together with it: a
+      title changed later brings back the abstract, keywords and summary
+      typed before. "Yes" sends them, and the wizard hangs again when the
+      server still refuses one.
+
+    Another change waits when the author, after the refused box, also
+    changed a box of the same step that is saved apart from it: the
+    references box after the summary, for example, or the comments box
+    after the DOI. The wizard then does not hang:
+    - The waiting change is sent about four seconds after the refusal, the
+      footer reads "Last saved …" again and "Submit" is enabled.
+    - The refused value is not sent again. "Review" shows the old one, and
+      the submission can go in without it. Only the "Error" dialog said
+      that anything went wrong.
+    - The order of typing decides. With the reference typed first and the
+      summary after it, the wizard hangs.
     <sup>[fn-a19](#fn-a19)</sup>
-9d. **After signing in afresh in another tab.** Once the browser has
-    signed in afresh in another tab (signed out and back in there), the
-    server refuses every save from a wizard page opened before. The
-    wizard does not hang, but the save never goes through ⚠ [A27](#a27):
+9d. **After signing out in another tab.** Once the browser has signed out
+    in another tab, whether or not it signed in again there, the server
+    refuses every save from a wizard page opened before. The wizard does
+    not hang, but the save never goes through ⚠ [A27](#a27):
     - "Continue" still moves on one step, and the "Error" dialog "An
       unexpected error has occurred. Please reload the page and try
       again." opens.
@@ -434,7 +466,10 @@ itself enforces before submission is Rule 13.
     - Both "Save for Later" buttons and "Submit" stay disabled; "Back"
       and "Cancel" stay enabled.
     - A reload opens "Unsaved Changes", and "Yes" sends the kept change,
-      ticked categories included.
+      ticked categories included. A reload that lands while the save is
+      being resent loses it, as in Rule 9a [A28](#a28).
+    - When the browser is still signed out, the reload opens Login first,
+      and signing in leads to the wizard and the dialog.
     <sup>[fn-a27](#fn-a27)</sup>
 10. **Save for Later.** "Save for Later" is offered in the header and the
     footer. It finishes any saves in flight, records the furthest step the
@@ -443,8 +478,9 @@ itself enforces before submission is Rule 13.
     into the wizard, labeled with the draft's contributors and title, and
     the note "We have emailed a copy of this link to you at {email}." The
     email with the resume link goes to the signed-in user who pressed the
-    button ⚠ [A2](#a2). If saving fails, a "Disconnected" dialog explains
-    that the draft could not be saved. <sup>j</sup>
+    button ⚠ [A2](#a2). If saving fails, or the server refuses a change
+    it sends (Rule 9c), a "Disconnected" dialog says that the draft could
+    not be saved. <sup>j</sup>
 11. <a id="reconfigure"></a>**Change Submission Settings.** The "Change"
     control beside the "Submitting to…" line opens the **Change Submission
     Settings** panel. It offers the submission language (when more than one
@@ -464,6 +500,20 @@ itself enforces before submission is Rule 13.
     appears at all. The exception is a press, where the work-type line and
     its "Change" control always remain, because the type can always be
     changed [OMP1](#omp1). <sup>k</sup>
+11a. **Unsaved work and the "Change Submission Settings" panel.**
+    - "Save" loses text typed on the open step and not yet saved. Nothing
+      is asked, and the reloaded wizard shows the old text
+      ⚠ [A37](#a37).
+    - Closed without "Save", by "Close" or Escape, the panel saves nothing
+      and the line beside "Change" stays as it was. Opened again on the
+      same page, though, the panel has the choice that was not saved
+      selected ⚠ [A39](#a39).
+    - After signing out and in again in another tab (Rule 9d), "Save" is
+      refused with the reason, and the panel then stays on "Saving"
+      ⚠ [A38](#a38).
+
+    <sup>[fn-a37](#fn-a37)</sup> <sup>[fn-a38](#fn-a38)</sup>
+    <sup>[fn-a39](#fn-a39)</sup>
 12. <a id="review-step"></a>**The Review step.** Entering Review checks the
     whole submission. "Checking your submission" overlays the panels while
     the check runs. The step then shows one summary panel per earlier step:
@@ -532,10 +582,11 @@ itself enforces before submission is Rule 13.
     the moment of submitting [A26](#a26), the side effects fire
     (*Side effects*), and a ticked copyright agreement is recorded in the
     submission's activity log. <sup>m</sup>
-14a. **A disabled editor on the draft** {OJS OMP}. A Section Editor whom a
-     Journal Manager has assigned to the draft (Actors, "Open a draft's
-     wizard") can have their account disabled before the author submits.
-     "Submit" then fails, although the submission goes in ⚠ [A34](#a34):
+14a. **A disabled editor on the draft** {OJS OMP}. A Journal Manager can
+     assign a Section Editor, a Guest Editor {OJS} or an Editor to the
+     draft (see *Stage participants*), and that person's account can be
+     disabled before the author submits. "Submit" then fails, although the
+     submission goes in ⚠ [A34](#a34):
      - Once confirmed, the dialog closes and "Review" stays, with the
        problems banner (Rule 12b), nothing flagged on any panel and
        "Submit" disabled. "Back", then "Continue", brings the same banner.
@@ -545,12 +596,14 @@ itself enforces before submission is Rule 13.
        Manager.
      - The submitting author gets no acknowledgement and the managers no
        "needs an editor" email or task. The activity log has no "Article
-       submitted" ("Initial submission completed." on a press) entry, and
-       text typed in the comments box opens no discussion.
+       submitted" ("Initial submission completed." on a press) entry and
+       none for a ticked copyright agreement, and text typed in the
+       comments box opens no discussion.
 
-     A preprint server submits such a draft as usual. So do a journal and
-     a press when the disabled account on the draft is a Funding
-     Coordinator's. <sup>[fn-a34](#fn-a34)</sup>
+     A preprint server submits a draft with a disabled Moderator or
+     Preprint Server Manager on it as usual. So do a journal and a press
+     when the disabled account is a Funding Coordinator's, and all three
+     when it is a second Author's. <sup>[fn-a34](#fn-a34)</sup>
 15. **Submission complete.** After submitting, the author lands on
     "Submission complete". The screen says the journal has been notified
     and a confirmation email sent. It says so even when no email went out:
@@ -578,11 +631,14 @@ itself enforces before submission is Rule 13.
     deleted draft's wizard address afterwards answers only a bare
     page-not-found error, without the journal's design. On a preprint
     server the submitting author's own "Cancel" does not work: confirming
-    closes the dialog and nothing else happens. The draft survives, and no
-    message explains why ⚠ [OPS3](#ops3). A manager's cancel works there.
-    Cancelling is only for drafts. A submitted submission's wizard shows no
-    such control; its deletion is the editorial team's (see *Submission
-    stage*). <sup>o</sup>
+    closes the dialog, the draft survives, and no message explains why
+    ⚠ [OPS3](#ops3). On "Review" the problems banner (Rule 12b) then shows
+    with nothing new flagged, and "Submit" is disabled. A manager's cancel
+    works there. Cancelling is only for drafts. A submitted submission's
+    wizard shows no such control; its deletion is the editorial team's (see
+    *Submission stage*). A tab left open on the wizard since before the
+    submit still has the control, but "OK" there deletes nothing and brings
+    the same empty banner on "Review" [A6](#a6). <sup>o</sup>
 17. <a id="section-closed"></a>**A section that closes mid-draft**
     {OJS OPS}. If the draft's section is deactivated, or restricted to
     editors, after the draft was started, a non-editor reopening the wizard
@@ -1311,6 +1367,10 @@ Left out of the scenarios above, by reason:
   - scenario 11's automatic assignment on a journal, press or server other than the install's first, its configured editor assigned and emailed and no needs-an-editor alert (A8; the guard its issue report names) [report 2026-10-01]
   - the wizard's heading outline in order on a press's "Details" and a preprint server's "Upload Files", each list's heading one level below its section's {OMP} {OPS} (A31; the guard its issue report names) [report 2026-12-09]
   - an author's plain language summary over the section's word limit saved on "Details" and reported on "Review", with "Submit" disabled until it is shortened (A16; the guard its issue report names) [report 2026-10-01]
+  - a Title typed on "Details" and left at once by "Back", and by the browser's Back button, kept after a reload (Rule 9) [incidental 2026-12-24]
+  - "Submit" pressed and confirmed on "Review" while the network is down: "Error" opens, and after "OK" "Review" stays with "Submit" enabled (Rule 9a) [incidental 2026-12-24]
+  - "Change Submission Settings" closed by "Close" with another choice picked and not saved: the line beside "Change" still names the old one (Rule 11a) [incidental 2026-12-24]
+  - a draft with a disabled second Author on it, no comment typed, submitted as usual: "Submission complete" and the submitting author's acknowledgement (Rule 14a) [incidental 2026-12-24]
 - **Rarely met**:
   - a save on which the server itself fails: "Reconnecting" in the footer, the change resent and saved (Rule 9a)
   - a lost connection ("Reconnecting", the disabled "Save for Later" and "Submit", the retry, the "Unsaved Changes" dialog; Rule 9a): a dropped connection is an accident, not a state an author meets in an ordinary week of submitting
@@ -1320,7 +1380,7 @@ Left out of the scenarios above, by reason:
   - old bookmarked wizard addresses forwarding to the current wizard (Rule 1): a bookmark from an earlier version is one few authors keep
   - editing the "#…" part of the address to open a step ahead (Rule 8): an author does not edit the address by hand
   - the "Disconnected" dialog when a save fails (Rule 10): a failed save is the dropped connection above
-  - a change saved by a step change straight after typing (Rule 9): scenario 3 reads the timer's save, and the move's save is the same request
+  - a change saved by "Continue" or the step rail straight after typing (Rule 9): scenario 3 reads the timer's save, and the move's save is the same request
   - Site Administrator opening any draft and offered "Cancel" (Actors rows 3–4; the Journal Manager's offer, scenario 4)
   - every other role, with no "Cancel" control to press (Actors row 4; the Section Editor's screen, scenario 4)
   - the closing screens shown to whoever may open the submission, the cancelled screen naming nothing (Actors row 5)
@@ -1328,7 +1388,7 @@ Left out of the scenarios above, by reason:
   - disciplines, supporting agencies, coverage, rights, source and type at their "ask" end (Settings, "Metadata asked of authors"; the same field pattern as subjects, scenario 17)
 - **Register carries it**:
   - A2 (the resume-link email going to a Journal Manager who pressed "Save for Later")
-  - A6 (submitting the same draft twice)
+  - A6 (submitting the same draft twice, and "Cancel" in a tab left open after the submit)
   - A9 (a Section Editor or Site Administrator pressing "Begin Submission")
   - A10 (the step rail on a wizard opened or reloaded in a narrow window)
   - A12 (the Emails screen showing no acknowledgement option on a journal upgraded from 3.3 with the acknowledgement email off)
@@ -1337,21 +1397,25 @@ Left out of the scenarios above, by reason:
   - A16 (a plain language summary over the section's word limit)
   - A17 (the "needs an editor" alert with an editor already on the submission)
   - A18 (a change typed more than a minute after the last save, saved cut after its first letters)
-  - A19 (the wizard hung on "Saving" after any save the server refuses, and the reload's "Unsaved Changes" after it)
+  - A19 (the wizard hung on "Saving" after any save the server refuses, "Disconnected" after such a "Save for Later", the refused value dropped when another box waits, and the reload's "Unsaved Changes")
   - A21 (the order of the "Submit As" roles, and so the role preselected)
   - A22 (the start screen's "Title" box at phone width)
   - A23 (a user with no submitting role starting a submission after the Author role was edited, and "OK" with nothing changed leaving "Author" in place)
   - A24 (a reload, or a bookmark taken from the address bar, opening a saved draft on "Upload Files", and "Save for Later" pressed there)
   - A25 (a Journal Manager with no other role opening "Make a Submission" with self-registration off on every author-role group, and a start form they loaded earlier)
   - A26 (a draft's submission date, read in the statistics reports before and after "Submit")
-  - A27 (a step's save after signing in afresh in another tab, its retries and the reload's "Unsaved Changes")
+  - A27 (a step's save after signing out in another tab, signed in again there or not, its retries and the reload's "Unsaved Changes")
   - A28 (a reload while the wizard is resending a save)
   - A29 (the sidebar's "Start A New Submission" pressed on the open wizard)
   - A31 (the level of a legacy list's heading in a screen reader's heading list, on a preprint server's "Upload Files" and a press's "Details")
   - A32 ("Begin Submission" pressed during a Native XML import on MySQL or MariaDB, waiting or failing and leaving a draft without a title; Rule 5b)
   - A33 (the draft such a failed press leaves when the form had "Submit As", missing from My Submissions and opening a blank page; Rule 5b)
-  - A34 ("Submit" on a draft whose assigned Section Editor has a disabled account {OJS OMP}; Rule 14a)
+  - A34 ("Submit" on a draft whose assigned Section Editor, Guest Editor or Editor has a disabled account {OJS OMP}; Rule 14a)
   - A35 (the email of the comments box sent to a participant whose account is disabled; Side effects, "The comments box becomes a discussion")
+  - A36 ("Unsaved Changes" closed with Escape or a click beside it, and what is typed after; Rule 9a)
+  - A37 (text typed and not yet saved when "Save" is pressed in "Change Submission Settings"; Rule 11a)
+  - A38 ("Save" in "Change Submission Settings" after signing in afresh in another tab; Rule 11a)
+  - A39 ("Change Submission Settings" opened again after closing it without "Save"; Rule 11a)
   - OMP2 (a second copy address on a press)
   - OMP4 (a submission made as "Chapter Author" on a press, its refused saves and the hang)
   - OPS2 (a Moderator with no other role opening the start screen on a preprint server)
@@ -1390,7 +1454,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-08-25; additions
-2026-08-26, 2026-09-07, 2026-09-28, 2026-09-30, 2026-10-01, 2026-10-05, 2026-10-19, 2026-10-21, 2026-11-13, 2026-11-23, 2026-11-27, 2026-12-09, 2026-12-22 and 2026-12-23), unreviewed unless an entry notes otherwise; the team settles
+2026-08-26, 2026-09-07, 2026-09-28, 2026-09-30, 2026-10-01, 2026-10-05, 2026-10-19, 2026-10-21, 2026-11-13, 2026-11-23, 2026-11-27, 2026-12-09, 2026-12-22, 2026-12-23 and 2026-12-24), unreviewed unless an entry notes otherwise; the team settles
 them on spec review. The summary is sorted 🐞 → ❓ → ✅ and the entries below
 are the source; badges, Impact and Basis:
 [Reading a spec](GLOSSARY.md#reading-a-spec).
@@ -1413,14 +1477,18 @@ are the source; badges, Impact and Basis:
 | [A24](#a24) | Submission wizard: a reload opens a draft on its first step with the later steps locked, and "Save for Later" there forgets the step reached | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
 | [A25](#a25) | A journal or press manager is turned away from "Make a Submission" once no author role allows self-registration | 🐞 | medium | issues (claude), 2026-11-23 — re-verified |
 | [A27](#a27) | After signing in again in another tab, the submission wizard keeps resending a refused save behind "An unexpected error" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
+| [A28](#a28) | A reload that lands while the wizard is resending a save loses that change, with no "Unsaved Changes" | 🐞 | minor | — |
 | [A29](#a29) | On the open submission wizard, the side menu's "Start A New Submission" does nothing | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A31](#a31) | In the submission wizard, the "Chapters" (press) and "Files" (preprint server) lists' own headings sit at level 4 under a level-2 section | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
 | [A32](#a32) | On MySQL and MariaDB, "Begin Submission" waits for a running Native XML import, or fails after 50 seconds and leaves a draft without a title | 🐞 | medium · crash: server | issues (claude), 2026-12-23 — re-verified |
 | [A33](#a33) | On MySQL and MariaDB, "Begin Submission" failing during an import with "Submit As" on the form leaves a draft its maker cannot find and nobody can open | 🐞 | medium · crash: both | issues (claude), 2026-12-23 — re-verified |
-| [A34](#a34) | On a journal or press, "Submit" fails when a Section Editor on the draft has a disabled account: the submission goes in, but nobody is told | 🐞 | medium · crash: server | issues (claude), 2026-12-23 — re-verified |
+| [A34](#a34) | On a journal or press, "Submit" fails when an editor on the draft has a disabled account, though the submission goes in | 🐞 | medium · crash: server | issues (claude), 2026-12-23 — re-verified |
 | [A35](#a35) | The comments an author types for the editors in the submission wizard are emailed to a participant whose account is disabled | 🐞 | medium | issues (claude), 2026-12-23 — re-verified |
+| [A36](#a36) | "Unsaved Changes" closed with Escape or a click beside it turns saving off, and what the author then types is lost | 🐞 | user-visible | — |
+| [A37](#a37) | "Save" in "Change Submission Settings" throws away text typed on the step and not yet saved | 🐞 | user-visible | — |
+| [A38](#a38) | After signing in again in another tab, "Save" in "Change Submission Settings" gives the reason and then stays on "Saving" | 🐞 | minor | — |
 | [OMP2](#omp2) | A press refuses the comma-separated "Notify Anyone" list its own help text asks for | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
-| [OMP4](#omp4) | On a press, a submission made as "Chapter Author" cannot be saved: the title is lost, every save is refused and the wizard hangs | 🐞 | user-visible · crash: script | — |
+| [OMP4](#omp4) | On a press, a submission made as "Chapter Author" cannot be completed: its title, files and contributors are refused and the wizard hangs | 🐞 | user-visible · crash: script | — |
 | [OPS3](#ops3) | A preprint author cannot delete their own draft: the wizard's "Cancel" does nothing and My Submissions refuses it | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
 | [OPS5](#ops5) | A can-post preprint submitter gets no acknowledgement email at all | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OPS7](#ops7) | A signed-in user who may not submit to a preprint server reads a raw translation key instead of the reason | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
@@ -1435,7 +1503,7 @@ are the source; badges, Impact and Basis:
 | [A15](#a15) | Leaving the wizard within a minute of the last save drops the change without a question | ❓ | minor | — |
 | [A17](#a17) | "Needs an editor" goes out for a submission that already has an editor on it | ❓ | minor | — |
 | [A26](#a26) | A draft carries a submission date from the moment it was started, and the statistics reports list it under "Date submitted" | ❓ | minor | — |
-| [A28](#a28) | A reload that lands while the wizard is resending a save may lose that change, with no "Unsaved Changes" | ❓ | minor | — |
+| [A39](#a39) | "Change Submission Settings" closed without "Save" opens again with the choice that was not saved | ❓ | minor | — |
 | [OPS2](#ops2) | A preprint server enrolls a visitor with no role, or a Moderator, as Author on merely opening the start screen | ❓ | latent | — |
 | [OPS4](#ops4) | The preprint completion screen thanks the viewer, not the submitter | ❓ | latent | — |
 | [OPS6](#ops6) | The "needs an editor" email keeps its journal wording on a preprint server | ❓ | minor | — |
@@ -1509,7 +1577,13 @@ to fix problems that do not exist. Reloading the tab shows "Submission
 complete". The same empty banner meets an author whose section a
 manager closes to authors while the draft is on "Review"; there a
 reload shows the "Section Closed" page and its reason.
-Basis: probe, 2026-10-01. <sup>[m](#fn-m)</sup>
+The banner also answers "Cancel" and "OK" pressed in the tab left open:
+nothing is deleted, and an author who asked to delete the submission is
+told to fix problems and submit. On "Review" the banner shows at once and
+"Submit" is disabled; on "Details" nothing shows until "Review" is
+opened. A Journal Manager gets the same.
+Basis: probe, 2026-10-01 and 2026-12-24. <sup>[m](#fn-m)</sup>
+Report: refresh owed — the fold of 2026-12-24 saw the same empty banner answer the wizard's "Cancel" and "OK" in the tab left open after the submit, as the author and as a manager, on the three apps (two runs; the delete answered 404 "The requested resource was not found."): a second way in for the Summary, the Steps and the Reach, whose `cancelSubmission()` bullet names only the preprint author's refused cancel and is "checked in the code"; that one is now walked too (OPS3). An observation, no class or method changed (2026-12-24)
 
 <a id="a7"></a>
 **A7 — The completion screen claims an email that was never sent** · 🐞 · low.
@@ -1649,8 +1723,9 @@ it (Rule 9). A change typed after that minute is partly kept: the timer
 sends its first letters at once [A18](#a18).
 Question: should leaving the wizard with an unsaved change save it, or
 ask first? Lean: one or the other. A step change saves the text and a
-lost connection keeps it in the browser, so this is the one way out that
-drops it silently.
+lost connection keeps it in the browser. This is one of two ways out that
+drop it silently; the other is "Save" in "Change Submission Settings"
+([A37](#a37)).
 Basis: probe. <sup>[fn-a15](#fn-a15)</sup>
 
 <a id="a16"></a>
@@ -1714,22 +1789,34 @@ browser. From then on the footer reads "Saving", nothing more is sent,
 both "Save for Later" buttons and "Submit" stay disabled, and "Review"
 never gets past "Checking your submission". The wizard should instead
 stay connected: show the refusal, keep "Last saved …", and save the
-author's next change. The author's only way on is to reload the page.
-The reload drops the refused change, and offers what was typed after it
-in an "Unsaved Changes" dialog. "Yes" sends it again; when it holds a
-form the server still refuses, the wizard hangs again. A lost connection
-or a server failure is retried and recovers; only a refusal hangs.
+author's next change. When "Save for Later" sent the refused change,
+"Disconnected" opens in place of "Error", though the connection is fine,
+and the wizard hangs the same way. The author's only way on is to reload
+the page. The reload drops the refused change, and offers what was typed
+after it in an "Unsaved Changes" dialog, with everything saved together
+with it. "Yes" sends it again; when it holds a value the server still
+refuses, the wizard hangs again. A lost connection or a server failure is
+retried and recovers; only a refusal hangs.
+
+A change already waiting, in another box of the same step changed after
+the refused one, saves the wizard from the hang but not the refused
+value (Rule 9c): "Submit" is enabled again, nothing more is said, and the
+submission can go in without that value.
+
 Reading the server's checks on a submission still being made finds these
 refusals; the abstract's required text and word limit, for instance, are
-checked only once the submission is sent: - `main` only, journals and
-preprint servers: the plain language summary is longer than the
-section's abstract word limit; - preprint servers, `main`, 3.5 and 3.4:
-"DOI of the published preprint" is typed without its web address, or
-"Other license URL" holds something that is not a web address; -
-presses, `main` and 3.5: any save of a submission made as "Chapter
-Author". ([A16](#a16), [→ Preprint relations
-A7](U75-preprint-relations.md#a7), [OMP4](#omp4).)
-Basis: probe, 2026-10-22. <sup>[fn-a19](#fn-a19)</sup>
+checked only once the submission is sent:
+- `main` only, journals and preprint servers: the plain language summary
+  is longer than the section's abstract word limit ([A16](#a16));
+- preprint servers, `main`, 3.5 and 3.4: "DOI of the published preprint"
+  is typed without its web address
+  ([→ Preprint relations A7](U75-preprint-relations.md#a7)), or "Other
+  license URL" holds something that is not a web address;
+- presses, `main` and 3.5: any save of "Details" on a submission made as
+  "Chapter Author" ([OMP4](#omp4)).
+
+Basis: probe, 2026-10-22 and 2026-12-24. <sup>[fn-a19](#fn-a19)</sup>
+Report: refresh owed — the fold of 2026-12-24 (two runs per app) adds to the Summary and Impact: the refused value dropped without a word when a box saved apart was changed after it (a summary, then a reference, on OJS and OPS; a DOI, then the comments, and a license, then the relation status, on OPS), "Submit" enabled again and the submission sent without it, which the "Way round" does not warn of; the hang behind "Disconnected" when "Save for Later" sent the change; and a "Chapter Author"'s "any save", which holds for "Details" (files and contributors are refused without the hang, the "Cover Note to Editor" is saved). An observation, no class or method changed (2026-12-24)
 
 <a id="a21"></a>
 **A21 — "Submit As" preselects another role for an editor who is also an author once their editorial role is saved** · 🐞 · low.
@@ -1866,21 +1953,24 @@ the page is reloaded, nothing typed in it is saved, and both "Save for
 Later" buttons stay disabled. The wizard should give the server's
 reason ("You may have been logged out") and stop resending.
 A reload offers the refused change in "Unsaved Changes", and "Yes" saves
-it, so nothing is lost.
-Basis: probe, 2026-12-01. <sup>[fn-a27](#fn-a27)</sup>
+it, so nothing is lost unless the reload lands while a resend is on its
+way ([A28](#a28)).
+Signing out in the second tab without signing in again does the same; the
+reload then opens Login first.
+Basis: probe, 2026-12-01 and 2026-12-24. <sup>[fn-a27](#fn-a27)</sup>
+Report: refresh owed — the fold of 2026-12-24 (two runs per app) settled A28: a reload that lands while a resend is on its way loses the change, so the Summary's "nothing is lost" and the Impact's "one unconfirmed sighting" no longer hold, and the Severity line names exactly that loss as what would make it medium; the Reach's "signing out in the other tab without signing in again (code; not walked)" is now walked, the reload opening Login first. An observation, no class or method changed; the loss is in `_sendAutosave()`'s resend, which the report's fix stops for a 403 only (2026-12-24)
 
 <a id="a28"></a>
-**A28 — A reload that lands while the wizard is resending a save may lose that change** · ❓ · minor.
-While the wizard is resending a save that failed or was refused (Rules
-9a, 9d), a reload should open "Unsaved Changes" with the kept change.
-Once, on a press, a reload made when the next resend was due opened no
-dialog, and after a second reload the comment typed on "For the Editors"
-was gone. Every other reload, on all three apps, kept the change.
-Question: does a reload that lands while a resend is on its way lose the
-change? Lean: yes, a defect. The wizard takes the change out of the
-browser's store while it resends it and puts it back only when that
-resend fails, which a reload cuts short.
-Basis: probe, 2026-11-27 (seen once); code. <sup>[fn-a28](#fn-a28)</sup>
+**A28 — A reload that lands while the wizard is resending a save loses that change** · 🐞 · minor.
+While the wizard is resending a save that failed for a lost connection, or
+was refused after a sign-out in another tab (Rules 9a, 9d), a reload
+should open "Unsaved Changes" with the kept change. When the reload lands
+while a resend is on its way, no dialog opens, the old text shows, also
+after a second reload, and the change is gone. A reload between two
+resends keeps it.
+Basis: probe, 2026-12-24. <sup>[fn-a28](#fn-a28)</sup>
+Re-checked: claim check (claude), 2026-12-24 — was ❓ (whether such a
+reload loses the change); it does, on all three apps.
 
 <a id="a29"></a>
 **A29 — On the open submission wizard, the side menu's "Start A New Submission" does nothing** · 🐞 · low.
@@ -1955,27 +2045,32 @@ Submissions" ([→ Submissions dashboard](U23-submissions-dashboard.md#bulk-dele
 Basis: probe, 2026-12-22; issue report walk, 2026-12-23 (the three apps on both databases). <sup>[fn-a33](#fn-a33)</sup>
 
 <a id="a34"></a>
-**A34 — On a journal or press, "Submit" fails when a Section Editor on the draft has a disabled account: the submission goes in, but nobody is told** · 🐞 · medium · crash: server.
-A Journal Manager assigns a Section Editor (Series Editor on a press) to an
-unfinished submission and later disables that account. When the author
+**A34 — On a journal or press, "Submit" fails when an editor on the draft has a disabled account, though the submission goes in** · 🐞 · medium · crash: server.
+A Journal Manager assigns a Section Editor (Series Editor on a press), a
+Guest Editor {OJS} or an Editor to an unfinished submission and later
+disables that account. When the author
 presses "Submit" and confirms, they expect "Submission complete". Instead
 the server fails and "Review" stays, under "There are one or more problems
 that need to be fixed before you can submit…", with nothing flagged and
 "Submit" disabled.
-The submission has gone in, but nobody is told. The author gets no
-acknowledgement, the managers get no "needs an editor" email or task, and
-the author's comments for the editor open no discussion. A manager finds the
-submission only under "Active submissions": "Needs editor" leaves it out,
-although its Participants panel lists the author alone.
+The submission has gone in, but neither the author nor a manager is told.
+The author gets no acknowledgement, the managers get no "needs an editor"
+email or task, and the author's comments for the editor open no discussion.
+A copyright agreement the author ticked is not recorded in the activity log.
+A manager finds the submission only under "Active submissions": "Needs
+editor" leaves it out, although its Participants panel lists the author
+alone when nobody else was assigned.
 A second "Submit" from another tab shows the same empty banner for another
-reason ([A6](#a6)). A preprint server is not affected.
+reason ([A6](#a6)). A preprint server is not affected, nor is a draft whose
+disabled account is a Funding Coordinator's or a second Author's.
 The same happens to a manager who finishes an editor's own draft after that
 editor's account was disabled. Opened again, the submission shows
 "Submission complete" and says a confirmation was emailed, though none was.
 The Journal Manager can enable the account before "Submit" to avoid it; the
 Participants panel does not list a disabled editor, so they cannot be taken
 off there.
-Basis: probe, 2026-12-23; issue report walk, 2026-12-23. <sup>[fn-a34](#fn-a34)</sup>
+Basis: probe, 2026-12-23 and 2026-12-24; issue report walk, 2026-12-23. <sup>[fn-a34](#fn-a34)</sup>
+Report: refresh owed — the fold of 2026-12-24 (two runs per app) saw a disabled Guest Editor (OJS) fail "Submit" as a Section Editor's account does, and a ticked copyright agreement go unrecorded in the activity log, neither named in the report (Summary, Impact "Lost", Observed); with several editors on the draft, one of them can still get the assignment email, so the Summary's "no editor or manager gets an email" is too wide. An observation, no class or method changed (2026-12-24)
 
 <a id="a35"></a>
 **A35 — The comments an author types for the editors in the submission wizard are emailed to a participant whose account is disabled** · 🐞 · medium.
@@ -1985,13 +2080,62 @@ disables that account. The author then types text in the comments box of
 team ruled so for disabled accounts on pkp/pkp-lib#11677. Instead they are
 emailed the comments, although the submission's Participants panel no longer
 lists them ([→ a disabled account](U35-stage-participants.md#disabled)).
-This was seen with a Funding Coordinator on a journal and a press, and with a
-Moderator on a preprint server. When the disabled account is a Section
-Editor's on a journal or press, "Submit" fails before this email
-([A34](#a34)). A reply in a discussion on the "Tasks & Discussions" panel is
+This was seen with a Funding Coordinator on a journal and a press, a
+Moderator and a Preprint Server Manager on a preprint server, and a second
+Author on all three. When the disabled account is an editor's on a journal
+or press, "Submit" fails before this email ([A34](#a34)). A reply in a discussion on the "Tasks & Discussions" panel is
 not emailed to a disabled account
 ([→ disabled participants](U37-tasks-and-discussions.md#disabled-participants)).
-Basis: probe, 2026-12-23. <sup>[fn-a35](#fn-a35)</sup>
+Basis: probe, 2026-12-23 and 2026-12-24. <sup>[fn-a35](#fn-a35)</sup>
+Report: refresh owed — with A34's, in the same report: the fold of 2026-12-24 (two runs per app) saw the comments' email reach a disabled second Author (OJS, OMP, OPS) and a disabled Preprint Server Manager (OPS) too, and a Tasks entry waiting for them once the account is enabled again; the Reach names a Moderator and a Funding Coordinator only, and the Summary and Affects give that email to a preprint server alone. An observation, no class or method changed (2026-12-24)
+
+<a id="a36"></a>
+**A36 — "Unsaved Changes" closed with Escape or a click beside it turns saving off, and what the author then types is lost** · 🐞 · user-visible.
+An author reopens a draft for which the browser holds unsaved changes, and
+"Unsaved Changes" asks whether to restore them. Escape, or a click beside
+the dialog, closes it without an answer. From then on nothing typed in that
+visit is saved, by "Continue" or by the timer, while the footer keeps
+reading "Last saved …" and "Save for Later" and "Submit" stay enabled.
+"Review" shows the old text, "Save for Later" opens Saved for Later without
+the new text being saved, and "Submit" sends the submission in with the old
+text. The same dialog returns when the draft is reopened. The wizard should
+save as usual, or the dialog should close only by one of its two buttons.
+A Journal Manager finishing the author's draft loses their text the same
+way.
+Basis: probe, 2026-12-24. <sup>[fn-a36](#fn-a36)</sup>
+
+<a id="a37"></a>
+**A37 — "Save" in "Change Submission Settings" throws away text typed on the step and not yet saved** · 🐞 · user-visible.
+An author types a title on "Details", presses "Change", picks another
+section (another Submission Type on a press) or another language and
+presses "Save". The wizard reloads with the old title. Nothing was asked,
+no "Unsaved Changes" opens, and the title is still the old one after a
+reload. The author expects the typed title to be kept, as it is when they
+move to another step (Rule 9). A Journal Manager in the author's draft
+loses their text the same way.
+Basis: probe, 2026-12-24. <sup>[fn-a37](#fn-a37)</sup>
+
+<a id="a38"></a>
+**A38 — After signing in again in another tab, "Save" in "Change Submission Settings" gives the reason and then stays on "Saving"** · 🐞 · minor.
+With the wizard open, the author signs out and in again in another tab,
+then presses "Save" in "Change Submission Settings". "Error" opens with the
+reason, "The form could not be submitted. You may have been logged out.
+Please reload the page and try again." After "OK" the panel should let them
+try again; it keeps showing "Saving", with "Save" disabled. Closing the
+panel and opening it again, or a reload, clears that. The setting is
+unchanged.
+Basis: probe, 2026-12-24. <sup>[fn-a38](#fn-a38)</sup>
+
+<a id="a39"></a>
+**A39 — "Change Submission Settings" closed without "Save" opens again with the choice that was not saved** · ❓ · minor.
+An author picks another section, or another Submission Type on a press, in
+"Change Submission Settings" and closes the panel by "Close" or Escape.
+Nothing is asked and nothing is saved, and the line beside "Change" still
+names the old one. Opened again on the same page, the panel has the unsaved
+choice selected, so "Save", pressed there for another reason, applies it.
+Question: should the panel open on the submission's own setting? Lean:
+yes. Closing it reads as leaving the setting alone.
+Basis: probe, 2026-12-24. <sup>[fn-a39](#fn-a39)</sup>
 
 ### OMP
 
@@ -2021,10 +2165,10 @@ address, though its own screen says otherwise.
 Basis: probe, 2026-10-01. <sup>[fn-omp2](#fn-omp2)</sup>
 
 <a id="omp4"></a>
-**OMP4 — On a press, a submission made as "Chapter Author" cannot be saved: the title is lost, every save is refused and the wizard hangs** · 🐞 · user-visible · crash: script.
+**OMP4 — On a press, a submission made as "Chapter Author" cannot be completed: its title, files and contributors are refused and the wizard hangs** · 🐞 · user-visible · crash: script.
 A submitter whose submission is made in the "Chapter Author" role
-expects to fill the wizard in like any author. Instead nothing they
-enter is kept. The title typed on "Make a Submission" is lost without a
+expects to fill the wizard in like any author. Instead only the "Cover
+Note to Editor" is kept of what they enter. The title typed on "Make a Submission" is lost without a
 message: the wizard opens on "Upload Files" headed "{number} / {family
 name}" with no title. On "Details", a title typed and "Continue" moves
 on to "Contributors" but opens the "Error" dialog "An unexpected error
@@ -2034,12 +2178,15 @@ and the wizard hangs as [A19](#a19) describes: on "Review" "Checking
 your submission" never clears, and both "Save for Later" buttons and
 "Submit" stay disabled. After a reload the draft opens on "Upload
 Files" with no title and no "Unsaved Changes" dialog, and every later
-save is refused the same way, so the submission can never be completed.
+save of "Details" is refused the same way. A file added on "Upload Files"
+is refused in its row, "You are not allowed to add and edit these files.",
+and the "Add Contributor" window stays open on "Save". So the submission
+can never be completed.
 Two users end up in that role: a user with no submitting role, once a
 manager has edited the Author role ([A23](#a23)), and a user whose only
 author-role group on the press is "Chapter Author". A press's
 "Author" and "Translator" are not affected.
-Basis: probe, 2026-10-19. <sup>[fn-omp4](#fn-omp4)</sup>
+Basis: probe, 2026-10-19 and 2026-12-24. <sup>[fn-omp4](#fn-omp4)</sup>
 
 ### OPS
 
@@ -2081,14 +2228,17 @@ Lean: no. Enrol at creation, as the other apps do. Basis: probe.
 <a id="ops3"></a>
 **OPS3 — A preprint author cannot delete their own draft: the wizard's "Cancel" does nothing and My Submissions refuses it** · 🐞 · medium.
 On a preprint server, an author who presses "Cancel" in the submission
-wizard and confirms "Cancel submission" sees the dialog close and
-nothing else. The draft is not deleted, the wizard stays open, and no
-message says why. Deleting the draft from My Submissions with "Delete
+wizard and confirms "Cancel submission" sees the dialog close. The draft
+is not deleted, the wizard stays open, and no message says why. Pressed on
+"Review", it also puts up "There are one or more problems that need to be
+fixed before you can submit…" with nothing new flagged and disables
+"Submit", until "Back" and "Continue"; on "Details" nothing shows. Deleting the draft from My Submissions with "Delete
 Incomplete Submissions" fails too, with the error "You do not have
 permission to delete this submission.", although the screen offered the
 deletion.
 Only a server manager can delete the draft for the author.
-Basis: probe, 2026-10-04. <sup>[o](#fn-o)</sup>
+Basis: probe, 2026-10-04 and 2026-12-24. <sup>[o](#fn-o)</sup>
+Report: refresh owed — the fold of 2026-12-24 (two runs) saw the author's refused "Cancel" on "Review" put up the problems banner with nothing new flagged and disable "Submit" until "Back" and "Continue": the Summary's "sees the dialog close and nothing else", the Impact's silent refusal and the Cause's "so `{error: …}` shows nowhere" (`cancelSubmission()` into `this.errors`) hold off "Review" only. An observation, no class or method changed (2026-12-24)
 
 <a id="ops4"></a>
 **OPS4 — The completion screen thanks whoever is looking at it** · ❓ · latent.
@@ -2696,6 +2846,16 @@ followed. The rail back to "Upload Files" saved the same way. The
 2026-08-25 observation in note f (no write on "Continue") was a step with
 nothing changed. An untouched step sent its timer save 58.7–59.7 s after
 typing stopped. Leaving: note fn-a15.
+Live-probed 2026-12-24, two runs per app on all three (scratch contexts,
+kept script `shared/playwright/checks/U21/I1224a/i1224a.js`; the notes
+below that name this script are the same runs). Rule 9: a Title typed and
+"Continue", the rail or the browser's Back button pressed 0.2 s after the
+last key, and a comment typed and "Back" pressed, each sent one PUT
+0.1–0.5 s later, and the change was there on reopening and after a
+reload. Rule 9a: on "Review" with nothing unsaved and the network off,
+75 s changed nothing; "Submit", confirmed, sent `PUT …/submit`, which got
+no answer, and "Error" opened. "Save for Later" there opened
+"Disconnected".
 Server failure (Rule 9a), live-probed 2026-12-22, OJS `main` on MariaDB
 10.11, two runs: a draft begun just before a Native XML import of 74 and
 79 s, a first abstract typed on "Details", "Continue" pressed 1 s into
@@ -2745,7 +2905,8 @@ manager recorded). With the `…/saveForLater` request aborted, a
 "Disconnected" dialog read "An error was encountered and we were unable
 to save your submission. You may have been disconnected." with one
 "OK"; after it the wizard stayed on its step, both buttons enabled, and
-the draft had recorded nothing.
+the draft had recorded nothing. The same dialog for a change the server
+refuses, 2026-12-24: note fn-a19.
 
 <a id="fn-k"></a>
 **k** — Reconfigure. "Change" opens `ReconfigureSubmissionModal` (VUE-081,
@@ -2768,7 +2929,7 @@ one-section scratch journal and preprint server the wizard rendered no
 "Submitting to…" line and no "Change" control anywhere, while a matching
 scratch press kept "Submitting a Monograph. Change" — the work type stays
 reconfigurable. OMP and OPS reconfigure fork controls: notes fn-omp1 /
-fn-ops1.
+fn-ops1. Unsaved work and the panel (Rule 11a): notes fn-a37 to fn-a39.
 
 <a id="fn-l"></a>
 **l** — Review step. Entering the last step runs `validate()` — a
@@ -2878,6 +3039,13 @@ reads "{name} ({username}) agreed to the copyright terms for
 submission." (walked 2026-12-22 on the three apps, lib/pkp at
 c8bd70e4b0). The copyright box must be re-ticked on
 every fresh visit to Review (test-authoring note).
+A6's "Cancel", live-probed 2026-12-24, two runs per app on all three (kept
+script `shared/playwright/checks/U21/I1224a/i1224a.js`, `PART=secondtab`): a
+draft submitted from one tab, "Cancel" and "OK" pressed in others left open
+on it, where no "Submit" had been pressed. The delete answered 404 "The
+requested resource was not found."; on "Review" the banner stood at once,
+nothing flagged, "Submit" disabled; on "Details" nothing showed, and the
+banner stood on arriving on "Review". The same as the Journal Manager.
 A6 issue report: [pkp-e2e#326](https://github.com/pkp/e2e/issues/326) ([docs/issues/U21-A6-double-submit-empty-problems-banner.md](../issues/U21-A6-double-submit-empty-problems-banner.md)).
 
 <a id="fn-n"></a>
@@ -2934,6 +3102,12 @@ another draft succeeded through the same flow. Mechanism: OPS drafts sit
 on the Production stage, so the author never holds the *submission-stage*
 author assignment `canCurrentUserDelete()` demands — the footer's
 `$canCancelSubmission` check does not mirror it.
+OPS3 on "Review", live-probed 2026-12-24, two runs (kept script
+`shared/playwright/checks/U21/I1224a/i1224a.js`, `PART=cancel`): after the
+403 the banner stood and "Submit", enabled before, was disabled, still so
+a few seconds later; "Back" and "Continue" cleared both. The "Files" panel read
+"No files have been uploaded for this submission." before and after
+(OPS9). On "Details" the same 403 showed nothing.
 OPS3 issue report: [pkp-e2e#331](https://github.com/pkp/e2e/issues/331) ([docs/issues/U21-OPS3-author-cancel-draft-does-nothing.md](../issues/U21-OPS3-author-cancel-draft-does-nothing.md)).
 
 <a id="fn-p"></a>
@@ -3236,7 +3410,12 @@ change (note i). Live-probed 2026-09-30, two runs per app on all three:
 the Title typed 2–7 s after the page load and My Submissions opened by
 address 1.5 s later; no request and no dialog on leaving, the seeded
 title on reopening and after a reload, no "Unsaved Changes" dialog.
-Typed 70 s after the load instead: note fn-a18.
+Typed 70 s after the load instead: note fn-a18. Live-probed 2026-12-24,
+two runs per app on all three (kept script
+`shared/playwright/checks/U21/I1224a/i1224a.js`, `PART=timer`): the same
+by the page's own "My Submissions" link, by a reload and by closing the
+tab; the browser's Back button steps back through the wizard first and so
+saves (note i).
 
 <a id="fn-a16"></a>
 **fn-a16** — A16. The save is the step's `PUT
@@ -3330,6 +3509,35 @@ the Title read as before. Controls the same runs (Rule 9a): a 500 from
 the route and an aborted request on the same save gave "Reconnecting",
 a retry 4.1–4.7 s later answering 200, "Last saved 4 seconds ago", the
 buttons enabled, and the Title kept after a reload.
+Live-probed 2026-12-24, two runs per app on all three (kept script
+`shared/playwright/checks/U21/I1224a/i1224a.js`, `PART=refuse`; each app's own
+refusals, and a 400 answered by a route), the same page error 4.1–5 s
+after each refusal with nothing waiting:
+- Refused by the timer, "Continue" and "Save for Later" alike: a summary
+  over the section's limit (OJS, OPS), a bare DOI (OPS), a "Chapter
+  Author"'s "Details" (OMP). "Other license URL" with words in it (OPS):
+  400 "This is not a valid URL."; a web address or an empty box saved.
+- "Save for Later": "Disconnected" on the open step, then the hang.
+- Another change waiting: a summary, then a reference (OJS, OPS); a DOI,
+  then a comment (OPS); a license, then the relation status (OPS): the
+  second save went 4.2–4.3 s after the 400 and answered 200, no page
+  error, and the submission went in without the refused value. The reference
+  or the comment typed first was saved first, and the refusal after it
+  hung the wizard. A press has no such pair of its own; with the route's
+  400 it did the same. The queue is why: `_runReconnect()` sends the next
+  stored save, and an accepted one clears `isDisconnected`.
+- Two refused boxes on one step (a "Chapter Author"'s "Details", title and
+  reference): "Error" opened again for the second at 4 s, and the hang came
+  about 12.6 s after the first.
+- After the reload, "Yes" sent the whole form of the later change (title,
+  keywords, abstract and summary in one save); with the summary still over
+  the limit, or as "Chapter Author", it was refused and the wizard hung
+  again. On OPS a title changed after a refused DOI came back without the
+  DOI, which another save holds.
+- Refused on the timer, with the author still on the step, a title (OMP)
+  or a summary (OJS, OPS) came back in "Unsaved Changes" without having
+  been changed again once "Continue" was pressed; a DOI did not. Refused
+  by "Continue", with nothing changed after, no dialog opened.
 Issue report: [pkp-e2e#322](https://github.com/pkp/e2e/issues/322) ([docs/issues/U21-A19-wizard-refused-save-hangs-saving.md](../issues/U21-A19-wizard-refused-save-hangs-saving.md)).
 
 <a id="fn-a21"></a>
@@ -3531,6 +3739,11 @@ closed with "OK" at about 3 s, was open again at 36 s. A reload opened
 "Yes" sent the save, 200, and a second reload showed the comment and
 "Category A" kept (but one OMP run: A28). No server error and no page
 error in any run.
+Live-probed 2026-12-24, two runs per app on all three (kept script
+`shared/playwright/checks/U21/I1224a/i1224a.js`, `PART=relogin` and
+`PART=refuse`): the same after signing out and in again. Signed out only:
+five refusals in 65 s with the same 403, the reload on the Login page, and
+after signing in there the wizard with "Unsaved Changes".
 Issue report: [pkp-e2e#1127](https://github.com/pkp/e2e/issues/1127) ([docs/issues/U21-A27-wizard-signed-in-again-resends-refused-save.md](../issues/U21-A27-wizard-signed-in-again-resends-refused-save.md)).
 
 <a id="fn-a28"></a>
@@ -3542,9 +3755,13 @@ r1 without a category, the reload went out about 32 s after the fourth
 resend, when the next was due; it opened no "Unsaved Changes" and no
 save was sent, and the second reload showed "Comments for the Editor"
 empty. OMP's r2 and an OMP-only r3, and every OJS and OPS run, restored
-the change. What would settle it: a reload timed while one resend is
-held pending (a Playwright route holding that one PUT), then the
-Unsaved Changes read.
+the change. Settled 2026-12-24, two runs per app on all three (kept
+script `shared/playwright/checks/U21/I1224a/i1224a.js`, `PART=resend`): with one
+resend held on its way by a Playwright route while the page reloaded,
+after a lost connection and after a refused save alike, the browser's
+store was empty, no dialog opened, the old Title showed, and so again
+after a second reload, with nothing sent. A reload between two resends
+opened the dialog, and "Yes" saved the change.
 
 <a id="fn-a29"></a>
 **fn-a29** — Rule 1, A29. ui-library `src/composables/useSideMenu.js`
@@ -3709,8 +3926,8 @@ manager or sub-editor assignment with access to the Submission stage. It
 reads the recipient with `Repo::user()->get()`, which returns nothing for a
 disabled account, so the message has no recipient and the send throws. What
 follows never runs: the managers' alert, the acknowledgement, the log entry,
-the comments discussion, and by the code the task templates and the
-copyright entry (neither driven). OPS's groups lack the Submission stage
+the comments discussion, the copyright entry, and by the code the task
+templates (not driven). OPS's groups lack the Submission stage
 (note q, OPS10), so no such email is tried there. An Editor's disabled
 account fails the same way (the report's walk, below). The wizard shows
 any answer it cannot place on a panel as the bare banner, as in A6 (note m).
@@ -3720,6 +3937,20 @@ not driven.
 The report's walk, 2026-12-23, on the default dataset: an Editor's own draft
 finished by a Journal Manager failed the same way on OJS and OMP. On 3.5 the
 three apps failed, OPS in the comments' email (note fn-a35).
+Live-probed 2026-12-24, two runs per app (kept script
+`shared/playwright/checks/U21/I1224a/i1224a.js`, `PART=disabled`, each account with and
+without a comment typed): the same 500 with a disabled Section (Series)
+editor and Journal (Press) editor on OJS and OMP, a disabled Guest editor
+on OJS, and an Editor's own draft finished by the Journal Manager. The
+copyright box had been ticked each time; the activity log held no "agreed
+to the copyright terms" line, which the controls had. With three Section
+(Series) editors on the draft, the second disabled, the first got "You have
+been assigned as an editor on a submission to {journal}" and its log line;
+the third, the author and the managers got nothing. "Submission complete"
+as usual, comment or not: a disabled Funding Coordinator (OJS, OMP), a
+disabled second Author (all three), a disabled Moderator or Preprint Server
+manager (OPS), and a Section (Series) editor or Moderator enabled again
+before "Submit".
 Issue report: [pkp-e2e#1294](https://github.com/pkp/e2e/issues/1294) ([docs/issues/U21-A34-submit-fails-disabled-editor-on-draft.md](../issues/U21-A34-submit-fails-disabled-editor-on-draft.md)).
 
 <a id="fn-a35"></a>
@@ -3743,16 +3974,65 @@ emails each `$participant->user`. That accessor calls
 `Repo::user()->get($this->userId, true)`, whose second argument lets disabled
 accounts through. Up to lib/pkp `e0839a4088` (pkp/pkp-lib#10406, 2025-08-04)
 `addQuery()` read the recipient with `Repo::user()->get($participantUserId)`,
-which returns nothing for a disabled account. By the code `addQuery()` also
-stores a Tasks row for that person; not read. The panel's own items are
+which returns nothing for a disabled account. `addQuery()` also stores a
+Tasks row for that person (read 2026-12-24, below). The panel's own items are
 emailed by `EditorialTaskController::notifyParticipants()`, which loads
 active accounts only (note ab of *Tasks & discussions*).
 3.5 and 3.4 still have the earlier lookup, so there that person gets no
 email and the submit fails at this point instead: driven on OPS 3.5 for the
 issue report, 2026-12-23; 3.4 by the code.
+Live-probed 2026-12-24, two runs per app (kept script
+`shared/playwright/checks/U21/I1224a/i1224a.js`, `PART=disabled`): the one email reached a
+disabled Funding Coordinator (OJS, OMP), a disabled second Author (all
+three) and a disabled Moderator and Preprint Server manager (OPS). With no
+comment typed those mailboxes stayed empty. Read after the account was
+enabled again, that person's Tasks held "{author} started a discussion:
+{title of the box}: …".
 The ruling, on pkp/pkp-lib#11677 (2025-07-31): "Disabled users should not
 receive emails, but we can expect that they'll be assigned to submissions."
 Issue report: [pkp-e2e#1294](https://github.com/pkp/e2e/issues/1294) ([docs/issues/U21-A34-submit-fails-disabled-editor-on-draft.md](../issues/U21-A34-submit-fails-disabled-editor-on-draft.md)).
+
+<a id="fn-a36"></a>
+**fn-a36** — Rule 9a, A36. ui-library `mixins/autosave.js`
+`_initAutosave()` starts the save timer only from the callbacks of the
+dialog's two buttons, so a dialog closed any other way leaves the wizard
+with no timer and no queue. Live-probed 2026-12-24, two runs per app on all
+three (kept script `shared/playwright/checks/U21/I1224a/i1224a.js`, `PART=offline`): a
+Title typed offline and the page reloaded online; "Unsaved Changes" closed
+with Escape, or by a click beside it; another Title typed, "Continue", then
+75 s. Nothing was sent, the footer went from "Last saved 12 seconds ago" to
+"Last saved 1 minute ago", "Save for Later" and, on "Review", "Submit" were
+enabled, and "Review" read the seeded Title. "Save for Later" opened Saved
+for Later naming the seeded Title, and the dialog came back on reopening;
+"Submit" (Escape only) gave "Submission complete" with the seeded Title.
+The Journal Manager in the author's draft, by Escape: the same. No page
+error.
+
+<a id="fn-a37"></a>
+**fn-a37** — Rule 11a, A37. ui-library
+`SubmissionWizardPage.reconfigureSubmission()` (note k) reloads the page
+without sending the forms changed since the last save. Live-probed
+2026-12-24, two runs per app on all three (kept script
+`shared/playwright/checks/U21/I1224a/i1224a.js`, `PART=change`): a Title typed on
+"Details", "Change", another section (OJS, OPS), another Submission Type
+(OMP) or, on all three, another language, "Save". Only the settings'
+requests were sent, each 200; the wizard reloaded on "Upload Files" with
+the seeded Title, no dialog, the same on reopening and after a reload. The
+Journal Manager in the author's draft, changing the section or the type:
+the same.
+
+<a id="fn-a38"></a>
+**fn-a38** — Rule 11a, A38. The same runs: signed out and in again in a
+second page of the browser, "Save" in the panel got the 403 of note
+fn-a27, whose reason the "Error" dialog showed. After "OK" the panel showed "Saving" and "Save"
+disabled; closed and opened again, it had "Save" enabled, still with the
+unsaved choice (A39). After a reload the line named the old setting.
+
+<a id="fn-a39"></a>
+**fn-a39** — Rule 11a, A39. The same runs: another section (OJS, OPS) or
+Submission Type (OMP) picked, the panel closed by "Close" in one case and
+by Escape in another. No request, no dialog, the line unchanged; opened
+again, the panel had the unsaved choice selected, and "Save" applied it.
 
 <a id="fn-omp1"></a>
 **fn-omp1** — OMP divergence points: `StartSubmission` (OMP) adds
@@ -3826,6 +4106,15 @@ own profile's "Roles" tab (offered there unticked) would hold the same
 group; not walked. Controls: OJS and OMP saves under "Author" and
 "Translator", which carry the Submission stage, answered 200 and the
 titles were stored (note fn-a23).
+Live-probed 2026-12-24, two runs on a scratch press (kept script
+`shared/playwright/checks/U21/I1224a/i1224a.js`, `PART=refuse`): a reference drew 401 and
+the hang; a file added on "Upload Files" 401 "You are not allowed to add
+and edit these files." in its row, and "Add Contributor" 401 with the
+window still open, neither with the hang; a comment in "Cover Note to
+Editor" 200, and "Review" showed it. The other fields of "For the Editors"
+that are saved to the publication (metadata, categories, Series) would be
+refused with "Details" by the code; not driven. "Save for Later" pressed
+with nothing changed opened Saved for Later.
 
 <a id="fn-ops1"></a>
 **fn-ops1** — OPS divergence points: `SubmissionHandler` (OPS)

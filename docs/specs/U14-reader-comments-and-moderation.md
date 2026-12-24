@@ -331,7 +331,7 @@ either ⚠ [A26](#a26).
     - 17b. **On a journal, with Reader as their only role.** The page opens
       with its rows listed, under an "Error" dialog reading "The current
       role does not have access to this operation." with "OK". The dialog
-      is the side menu's, not this page's: every editorial page shows it
+      is the side menu's, not this page's: most editorial pages show it
       to this account on each load ⚠ [A9](#a9). Once "OK" is pressed the
       page works as a Journal Manager's: each tab lists its comments, the
       row's "…" and the comment panel offer the same actions, and
@@ -1065,7 +1065,7 @@ Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A5](#a5) | The Comments tab's "Save" reloads the Website Settings page on Appearance › Theme instead of confirming in place | ❓ | minor | — |
 | [A7](#a7) | The comment's "…" button has no name for a screen reader | ❓ | minor | — |
 | [A8](#a8) | Closing the report panel wipes the open comment's number from the address too | ❓ | minor | — |
-| [A9](#a9) | A Site Administrator whose only journal role is Reader gets an "Error" dialog on every editorial page, the Comments page included | ❓ | minor | claim check (claude), 2026-09-28 — the dialog is the side menu's |
+| [A9](#a9) | A Site Administrator whose only journal role is Reader gets an "Error" dialog on most editorial pages, the Comments page included | ❓ | minor | claim check (claude), 2026-09-28 — the dialog is the side menu's |
 | [A15](#a15) | Under a comment, nothing but the icon's fill tells an unverified ORCID iD from a verified one, and the iD is no longer written out | ❓ | minor | — |
 | [A27](#a27) | An "Author's Original" published after a "Version of Record" would be listed below it, the comment box staying with the "Version of Record" | ❓ | latent | — |
 | [OMP1](#omp1) | On a press, a Site Administrator holding no manager role is offered Content › Comments but the page answers the access-denied page | ❓ | minor | — |
@@ -1148,17 +1148,16 @@ shareable and briefly names nothing that is open. Basis: test run.
 <sup>f-a8</sup>
 
 <a id="a9"></a>
-**A9 — A Site Administrator with only a Reader role gets an error dialog on every editorial page** · ❓ · minor.
+**A9 — A Site Administrator with only a Reader role gets an error dialog on most editorial pages** · ❓ · minor.
 On a journal, a Site Administrator whose only role in the journal is
 Reader gets the Comments page with its rows listed under an "Error"
 dialog reading "The current role does not have access to this
 operation." with "OK", on each load; after "OK" the page works (Rule
 17b). The dialog is the side menu's, not this page's: the menu offers
 this account "Editor Dashboard" although the dashboard lists nothing for
-it, and every editorial page shows the dialog to this account, the
-dashboard, the settings pages, Announcements, Statistics and Tools
-included. A press and a preprint server show it on the editorial pages
-they open to the account. The full entry, its question and its lean are
+it, and most editorial pages show the dialog to this account
+([Navigation menus](U08-navigation-menus-and-site-chrome.md#a22), its
+Rule 30a, lists them for each app). The full entry, its question and its lean are
 *[Submissions dashboard (editorial)](U23-submissions-dashboard.md#a9)*'s
 A9.
 Re-checked: claim check (claude), 2026-09-28 — this entry's question (the

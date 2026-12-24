@@ -1116,7 +1116,18 @@ this reaches each holder of those roles who has no other role with
 Settings access. It also reaches the only holder of a role that a
 journal, press or preprint server creates at the manager level with the
 box ticked. A Journal Manager can tick the box again.
-Basis: probe, 2026-10-02. <sup>f-a11</sup>
+
+The Journal Manager role's own window does the same to every Journal
+Manager at once, wherever it can be opened. On a new journal it normally
+cannot: the role is the first row of the list, which has no "Edit"
+([A1](#a1)). Where another role is listed above it (Rule 2), its row has
+"Edit", and a Journal Manager's "OK" there with nothing changed takes the
+Settings pages from every Journal Manager who has no other role with
+Settings access; as installed, a preprint server then has only the Site
+Administrator left with them. The Site Administrator can tick the box
+again. Mending A1 alone would open this window everywhere.
+Basis: probe, 2026-12-24. <sup>f-a11</sup>
+Report: refresh owed — the drive of 2026-12-24 on `main` (OJS, OMP, OPS) walked what the report's Reach reads in the code: with the manager role stored after another one (a change of stored order in the database, on scratch contexts; no screen was seen to do it in this drive, though Rule 2 records created roles listed first), its row has "Edit", "Permit changes to Settings" is ticked and greyed for a manager with no second Settings role, and "OK" with nothing changed shows "Your changes have been saved." and the alert "Access denied." and takes the Settings pages from every Journal Manager; an Editor, and a manager who is also an Editor, keep them (OJS, OMP), and on OPS nobody but the Site Administrator does; so "Who" and "Way round" ("a Journal Manager ticks" the box again) need the case where only the Site Administrator (or, on OJS and OMP, an Editor) can, and the report should say that fixing A1 alone opens it; `UserGroupForm::execute()`, `initData()` and `UserGroupFormHandler.updatePermitSettings()` are unchanged (2026-12-24)
 
 <a id="a12"></a>
 **A12 — "Stage Assignment" hidden, or shown with every box greyed** · ❓ · minor.
@@ -1910,7 +1921,17 @@ greyed and pressed "OK" with nothing changed ("Your changes have been
 saved."; the post carried no `permitSettings`); Users & Roles then
 answered "The current role does not have access to this operation." on a
 reload and in a fresh sign-in, and the Journal Manager's "Edit" of the
-role showed the box unticked and open.
+role showed the box unticked and open. Live-probed 2026-12-24, two runs,
+all three apps: as installed the manager role's row had no arrow for a
+Journal Manager, a manager who is also an Editor (OJS, OMP) and `admin`.
+On scratch contexts whose manager role was moved after another role in
+the database, the row had "Edit"; the window showed the box ticked and
+greyed for the manager, ticked and open for the one who is also an
+Editor. After the manager's "OK" a second Journal Manager lost the
+"Settings" group and got the access-denied page at Settings › Users &
+Roles; the Editor and the manager who is also an Editor still opened it
+(OJS, OMP). `admin` then saw the box unticked and open, and ticking it
+brought the group back.
 Issue report: [pkp-e2e#434](https://github.com/pkp/e2e/issues/434) ([docs/issues/U54-A11-own-role-ok-removes-settings-access.md](../issues/U54-A11-own-role-ok-removes-settings-access.md)).
 
 <a id="fn-f-a12"></a>

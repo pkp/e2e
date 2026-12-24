@@ -41,8 +41,8 @@ account.
 | **Use the public user menu** (Rules 18–19) | • signed out: "Login", and "Register" while the journal accepts registrations<br>• signed in: the username, "Dashboard", "View Profile", "Logout"<br>• "Administration": the Site Administrator only<br>• where "Dashboard" leads depends on the role, Rule 19; a Section Editor is sent to the Profile page [A2](#a2) <sup>e</sup> |
 | **See and follow the "Edit" shortcut on a public page** (Rule 25) | • a signed-in user holding a manager-level role in that journal<br>• nobody else, a Site Administrator without a manager-level role in the journal included <sup>f</sup> |
 | **Use the editorial header** (Rules 27–28) | • any signed-in user on an editorial screen, whatever their roles, including a user with no role in that journal <sup>g</sup> |
-| **Switch journals from the editorial header** (Rule 29) | • the Site Administrator: every other journal on the site<br>• any other user: the other journals where they hold a role<br>• in both cases a journal with the current journal's name is left out ([A21](#a21))<br>• with no other journal to offer, the control is absent <sup>g</sup> |
-| **See the side menu** (Rule 30) | • a signed-in user holding at least one role in the journal; each entry's own condition is in Rule 30's table; a user none of whose entries shows (a Reader while "Disable Submissions" is on; {OJS} the Subscription Manager too, while payments are off) sees no side menu<br>• the Site Administrator holding Reader alone in the journal: the manager's side menu, with an "Error" window on every editorial page ([A22](#a22))<br>• a user with no role in the journal, and every user on the site's own editorial screens (Administration): no side menu <sup>h</sup> |
+| **Switch journals from the editorial header** (Rule 29) | • the Site Administrator: every other journal on the site<br>• any other user: the other journals where they hold a role<br>• in both cases a journal with the current journal's name is left out ([A21](#a21))<br>• a user whose only role in the chosen journal is Reader is offered it too, and gets the access-denied page there (Rule 29a)<br>• with no other journal to offer, the control is absent <sup>g</sup> |
+| **See the side menu** (Rule 30) | • a signed-in user holding at least one role in the journal; each entry's own condition is in Rule 30's table; a user none of whose entries shows (a Reader while "Disable Submissions" is on; {OJS} the Subscription Manager too, while payments are off) sees no side menu<br>• the Site Administrator holding Reader alone in the journal: the manager's side menu, with an "Error" window on most editorial pages (Rule 30a)<br>• a user with no role in the journal, and every user on the site's own editorial screens (Administration): no side menu <sup>h</sup> |
 
 ## Fields & validation
 
@@ -84,12 +84,13 @@ it is left by the back arrow at its top (Rule 11). The boxes after
 | "Navigation Menu Type" | yes | A list starting with "Choose a type..." and then the types of the table below. The line under the list reads "Select a Navigation Menu Type or Custom to make your own" and, once a type is chosen, that type's one-line description ("Link to the page displaying your announcements." for "Announcements"). Set back to "Choose a type...", the line keeps the last type's description ⚠ [A12](#a12). Left at "Choose a type...": not saved, with "Please select a navigation menu type." at the top right (below the table) <sup>l</sup> <sup>td2</sup> |
 | "Path" (type "Custom Page") | yes | Letters, digits and ".", "/", "-", "_" only. A path with other characters ("my page"): not saved, with "The path field must contain only alphanumeric characters plus '.', '/', '-', and '_'." at the top right; the path of another item of the journal: not saved, with "This path already exists for another navigation menu item." at the top right (below the table). Under it: "This page will be accessible at: {address}… where %PATH% is the path entered above. Note: No two pages can have the same path. Using paths that are built into the system may cause you to lose access to important functions." <sup>l</sup> |
 | "Content" and "Preview" (type "Custom Page") | no | The page's formatted text, per language, and a button that opens the unsaved page in a new browser tab. The page itself is *Custom pages & blocks*'s <sup>l</sup> |
-| "URL" (type "Remote URL") | yes, in the primary language | One box per form language, up to 255 characters. A box that does not hold a full web address ("https://…"; "pkp.sfu.ca" is not one): not saved, with "A URL must be provided" at the top right (below the table); a box of another language may stay empty <sup>l</sup> |
+| "URL" (type "Remote URL") | yes, in the primary language | One box per form language, up to 255 characters. Text that is not a full web address ("https://…"; "pkp.sfu.ca" is not one): not saved, with "A URL must be provided" at the top right (below the table). A working address with an accented letter in it, or with a space before or after it, is refused the same way ⚠ [A30](#a30). A box of another language may stay empty <sup>l</sup> <sup>td2</sup> |
 | "Select Series" / "Select Category" {OMP} (types "Series" and "Category") | yes | A list of the press's series, or of its top-level categories, under "Please select the series to which you would like this menu item to link." ("…the category…") <sup>l</sup> |
 | "Query Parameters" (every type but "Custom Page" and "Remote URL") | no | One box per form language under "Optional query string to append to the URL (e.g., tab=metrics). Do not include the leading '?' character."; each stops accepting characters after 1000. The item's link gets the text after a "?" <sup>l</sup> <sup>td3</sup> |
 
-An empty "Title" is refused in the window before anything is sent, with
-"This field is required." under the box. Every other refusal above (no
+An empty "Title", an empty "Path" (type "Custom Page") and an empty "URL"
+(type "Remote URL") are refused in the window before anything is sent,
+with "This field is required." under the box. Every other refusal above (no
 type, a "Path" with other characters or already used, a "URL" that is
 not a full web address) leaves the window open and stores nothing, and
 shows its reason at once at the top right, over the window, as a notice
@@ -101,8 +102,10 @@ is the text the menu window's eye icon opens (Rule 7), "—" where the
 window shows no eye. On a press or preprint server the page names follow
 GLOSSARY Part II, but the notices, the "About" type's description ("Link
 to a page displaying the About the Journal content in Settings >
-Journal") and the warning of Rule 7b read as on a journal, "About the
-Journal" and "Settings > Journal" included ⚠ [A13](#a13). <sup>m</sup>
+Journal"), on a preprint server the "Archives" type's description ("Link
+to your issue archive.") and the warning of Rule 7b read as on a journal,
+"About the Journal" and "Settings > Journal" included ⚠ [A13](#a13).
+<sup>m</sup>
 
 | Type | The item opens | The item shows | Notice in the menu window |
 |------|----------------|----------------|---------------------------|
@@ -157,8 +160,13 @@ Journal" and "Settings > Journal" included ⚠ [A13](#a13). <sup>m</sup>
        under "Assigned Menu Items"; for the installed "User Navigation
        Menu", which holds every site item, "Unassigned Menu Items" reads
        "All items have been assigned.". <sup>td9</sup>
-     - The item window works as on a journal (Fields), "Navigation Menu
-       Type" listing types with no site page too ⚠ [A14](#a14).
+     - The item window works as on a journal (Fields). In the site's
+       header, "Home", "Custom Page", "Remote URL", "Search", "Login",
+       "Register", "View Profile", "Administration" and "Logout" items
+       work as the item types table says, and "Dashboard" as Rule 19c
+       says. "Navigation Menu Type" lists types with no site page too,
+       "About" and "Submissions" among them; such an item shows in the
+       site's header to everyone and leads nowhere ⚠ [A14](#a14). <sup>td9</sup>
 2. **What a new journal has.** Two menus and the items below (eighteen
    on a journal, seventeen on a press or preprint server), each under its
    installed title in the visitor's language while that language is one
@@ -291,17 +299,31 @@ Journal" and "Settings > Journal" included ⚠ [A13](#a13). <sup>m</sup>
     every menu's "Unassigned Menu Items" until a manager drags it into
     one (Rule 5). A changed title or address shows in every menu that
     holds the item from the next page load. <sup>l</sup> <sup>td10</sup>
-    - 11a. **Leaving the item window.** The window's back arrow
-      ("Close"), changed or not, opens the browser's own box "The data on
+    - 11a. **Closing the item window.** The window's back arrow
+      ("Close"), the Escape key and a press beside the window, with
+      anything changed or not, open the browser's own box "The data on
       this form has changed. Do you wish to continue without saving?":
-      "Cancel" keeps the window, "OK" closes it and stores nothing. Right
-      after a refused "Save" the back arrow instead closes the window at
-      once, with no box and nothing stored; once a box is changed again,
-      it opens the box again. Leaving Settings › Website while the window
-      is open, even untouched (a side-menu entry, a typed address), raises
-      the browser's leave question; with the window closed first, the page is
-      left quietly ⚠ [A18](#a18). The menu window asks in the page
-      instead, and only after a change (Rule 6).
+      "Cancel" keeps the window and the text in it, "OK" closes it and
+      stores nothing ⚠ [A18](#a18). The menu window asks in the page
+      instead, and only after a change (Rule 6). After a refused "Save":
+      <sup>l</sup>
+      - refused for an empty box ("This field is required."), all three
+        still ask;
+      - refused for any other reason, all three close the window at once,
+        with no box and nothing stored;
+      - once a box is changed after such a refusal and the manager has
+        moved out of it (with Tab, or by pressing another box), all three
+        ask again. While they are still typing in that box, the back arrow
+        asks, but Escape and a press beside the window close the window at
+        once and the text is lost.
+    - 11b. **Leaving the page with the item window open.** A typed
+      address or a reload raises the browser's leave question, with
+      anything changed or not. It raises none, and the text is lost, in
+      the two cases where Escape does not ask (Rule 11a). The side menu
+      lies under the window: a press on one of its entries counts as a
+      press beside the window, and "OK" in the box closes the window
+      without opening the entry. With the window closed first, the page is
+      left quietly. <sup>l</sup>
 12. **Titles and languages.** An installed item shows its installed
     title in the visitor's language when that language is ticked under
     "Forms" (Settings › Website › "Setup" › "Languages"). A language
@@ -568,7 +590,11 @@ Journal" and "Settings > Journal" included ⚠ [A13](#a13). <sup>m</sup>
       names it "Help" ("Aide" with the interface in French), in the dark
       bar and in the strip atop the Tasks window alike.
     - 27c. **Skip links.** The first press of the Tab key reveals "Skip to
-      main content" and "Skip to main navigation menu".
+      main content" and "Skip to main navigation menu". Enter on the first
+      moves the focus to the page's content, Enter on the second to the
+      side menu. On a screen with no side menu (Actors row 8) the second
+      is offered all the same and does nothing ⚠ [A31](#a31).
+      <sup>f-a31</sup>
 28. **The initials menu.** Pressing the initials opens, top to bottom:
     <sup>g</sup>
     - "Change Language" with the journal's interface languages, the
@@ -590,9 +616,13 @@ Journal" and "Settings > Journal" included ⚠ [A13](#a13). <sup>m</sup>
     ([→ site order](U59-hosted-journals.md#site-order)). A journal that
     carries the current journal's name is left out of the list
     ⚠ [A21](#a21). <sup>g</sup> <sup>td16</sup>
-    - 29a. **Where it lands.** Choosing a journal opens, for most users,
-      that journal's landing page for them
-      ([→ landing](U22-my-submissions.md#landing)). The Site
+    - 29a. **Where it lands.** Choosing a journal opens, for a user who
+      holds a manager-level role, Section Editor, an assistant-level role,
+      Reviewer or Author there, that journal's landing page for them
+      ([→ landing](U22-my-submissions.md#landing)). A user whose only role
+      there is Reader, or {OJS} Subscription Manager, gets the
+      access-denied page (Rule 26a), whatever roles they hold in the
+      journal they came from ⚠ [A32](#a32). The Site
       Administrator, when on the Dashboard, a Settings page,
       "Announcements", "Institutions", "Comments", "Tools", "Statistics"
       or "Issues" {OJS}, gets the same page in the chosen journal; from
@@ -628,15 +658,30 @@ Journal" and "Settings > Journal" included ⚠ [A13](#a13). <sup>m</sup>
     it is open.
     - 30a. **A Site Administrator with Reader alone.** Once the Site
       Administrator's manager role in a journal has ended and they hold
-      Reader alone there, each editorial page of that journal opens with
-      a window "Error", "The current role does not have access to this
-      operation.", while the side menu still offers "Editor Dashboard"
+      Reader alone there, the side menu still offers "Editor Dashboard"
       (the search box alone), "Start A New Submission", "DOIs",
       "Settings", "Content" (on a preprint server only while public
       comments are on, [OPS1](#ops1)), "Statistics", "Tools" and
-      "Administration" ⚠ [A22](#a22). Where
-      "Settings" then leads is
-      [→ settings access](U07-journal-identity-and-about-pages.md#settings-access).
+      "Administration", but most editorial pages open with a window
+      "Error", "The current role does not have access to this operation."
+      ⚠ [A22](#a22): <sup>f-a22</sup>
+      - with the window: the Dashboard, "DOIs", "Statistics", "Tools", the
+        Profile page, "Issues" {OJS}, "Catalog" {OMP}, and on a journal
+        and a press "Make a Submission", the page "Start A New Submission"
+        opens;
+      - the Settings pages, "Announcements" and "Comments" (while public
+        comments are on): on a journal with the window; on a press and a
+        preprint server the access-denied page in their place, with no
+        window
+        ([→ settings access](U07-journal-identity-and-about-pages.md#settings-access);
+        *Reader comments & moderation*, Rule 17);
+      - without the window: the Administration page.
+
+      On a preprint server "Make a Submission" opens without the window
+      and makes the administrator an Author there
+      ([Submission wizard](U21-submission-wizard.md#ops2)). From then on
+      "Tools" and the Dashboard open without it too, the Dashboard still
+      listing nothing.
 31. **Notices while a page is left.** The top-right area where notices
     appear ([Notifications center & email preferences](U05-notifications-center-and-email-preferences.md))
     shows nothing while an editorial page is being left for another.
@@ -878,6 +923,12 @@ are in the footnote. <sup>y</sup>
      "Editorial Activity", "Users", "Counter R5" and "Reports". Choose
      "Settings" › "Website": the "Settings" group is open and "Website" is
      highlighted (Rule 30).
+   - **The Journal Manager's skip links**: on Settings › "Website",
+     reload the page, press Tab, then Enter on "Skip to main content",
+     then Tab: the focus is in the page's content, beside the side menu.
+     Reload the page, press Tab twice, then Enter on "Skip to main
+     navigation menu", then Tab: the focus is in the side menu (Rule
+     27c).
    - **The "i" icon's name, in English and in French**: on Settings ›
      "Website", the dark bar's "i" icon shows no text, and a screen
      reader names it "Help"; press the Tasks bell: the Tasks window
@@ -1031,6 +1082,10 @@ are in the footnote. <sup>y</sup>
      Menu Type", type "https://pkp.sfu.ca" in "URL" and press "Save" with
      "Title" empty: "This field is required." shows under "Title" and the
      window stays open (Fields).
+   - **The back arrow after that refusal**: press the back arrow at the
+     window's top: the browser asks "The data on this form has changed.
+     Do you wish to continue without saving?"; press "Cancel": the window
+     is still open, with "https://pkp.sfu.ca" in "URL" (Rule 11a).
    - **No type**: type "Our page" in "Title", set "Navigation Menu Type"
      back to "Choose a type..." and press "Save": the window stays open
      and "Please select a navigation menu type." shows at the top right;
@@ -1040,10 +1095,15 @@ are in the footnote. <sup>y</sup>
      address in "URL" with "pkp.sfu.ca" and press "Save": the window
      stays open and "A URL must be provided" shows at the top right
      (Fields).
-   - **A path with other characters**: choose "Custom Page", type "my
-     page" in "Path" and press "Save": the window stays open and "The
-     path field must contain only alphanumeric characters plus '.', '/',
-     '-', and '_'." shows at the top right (Fields).
+   - **No address**: empty "URL" and press "Save": "This field is
+     required." shows under "URL" and the window stays open (Fields).
+   - **No path**: choose "Custom Page" and press "Save" with "Path"
+     empty: "This field is required." shows under "Path" and the window
+     stays open (Fields).
+   - **A path with other characters**: type "my page" in "Path" and press
+     "Save": the window stays open and "The path field must contain only
+     alphanumeric characters plus '.', '/', '-', and '_'." shows at the
+     top right (Fields).
    - **A path accepted**: replace the path with "our-page" and press
      "Save": the window closes, "Navigation menu item was successfully
      added" shows at the top right, and "Navigation Menu Items" lists "Our
@@ -1054,8 +1114,15 @@ are in the footnote. <sup>y</sup>
      another navigation menu item." shows at the top right (Fields).
      Press the back arrow at the window's top: the window closes at
      once, with no question [A18](#a18) (Rule 11a).
+   - **The side menu under the window**: press "Add item", type "Third
+     page" in "Title" and press "Tools" in the side menu, which lies
+     under the window: the browser asks "The data on this form has
+     changed. Do you wish to continue without saving?"; press "OK": the
+     window closes and Settings › Website is still on screen, "Tools" not
+     opened (Rule 11b).
    - **Control**: "Navigation Menu Items" lists "Our page" once, and no
-     "Second page": no refused save stored anything (Fields).
+     "Second page" or "Third page": no refused save and no window closed
+     unsaved stored anything (Fields; Rule 11a).
 
 6. **Add a menu, remove the primary one, and fill its area**
 
@@ -1170,16 +1237,34 @@ are in the footnote. <sup>y</sup>
      reading "User Navigation Menu", the seven items under "Assigned Menu
      Items" and "Unassigned Menu Items" reading "All items have been
      assigned."; press "Cancel": the window closes at once (Rules 1b, 6).
-   - **The site menu removed**: press the "Settings" arrow of "Site
-     links", then "Remove" and "OK": "Navigation menu was successfully
-     removed" shows at the top right, and "Navigation" lists "User
-     Navigation Menu" alone again (Rules 1b, 9).
    - **An item added**: press "Add item": "Navigation Menu Type" lists a
      journal's types (Fields), those with no site page included
      [A14](#a14); type "PKP" in "Title", choose "Remote URL" there, type
      "https://pkp.sfu.ca" in "URL" and press "Save": "Navigation menu item
      was successfully added" shows at the top right and "Navigation Menu
      Items" lists "PKP" (Rules 1b, 11).
+   - **A page added**: press "Add item", type "Our page" in "Title",
+     choose "Custom Page", type "our-page" in "Path" and "Welcome to our
+     site." in "Content" and press "Save": "Navigation menu item was
+     successfully added" shows at the top right and "Navigation Menu
+     Items" lists "Our page" (Rules 1b, 11; Fields).
+   - **Both put in the site's header**: press the "Settings" arrow of
+     "Site links", then "Edit"; choose "primary" in "Active Theme
+     Navigation Areas", drag "PKP" and "Our page" from "Unassigned Menu
+     Items" into "Assigned Menu Items" and press "Save": "Navigation menu
+     was successfully updated" shows at the top right (Rules 1b, 5, 6).
+   - **The visitor follows them**: the visitor reloads the site's home
+     page: "PKP" and "Our page" stand in the row of links across the top;
+     press "Our page": a page opens whose address ends in "/our-page",
+     reading "Welcome to our site."; go back to the site's home page and
+     press "PKP": https://pkp.sfu.ca opens in the same browser tab (Rules
+     1b, 8; item types table).
+   - **The site menu removed**: press the "Settings" arrow of "Site
+     links", then "Remove" and "OK": "Navigation menu was successfully
+     removed" shows at the top right, and "Navigation" lists "User
+     Navigation Menu" alone again (Rules 1b, 9). The visitor opens the
+     site's home page: neither "PKP" nor "Our page" is in its header (Rule
+     8).
    - **An item renamed**: press the "Settings" arrow of "Login", then
      "Edit"; replace "Login" with "Sign in" and press "Save": "Navigation
      menu item was successfully updated". The visitor reloads the site's
@@ -1187,13 +1272,15 @@ are in the footnote. <sup>y</sup>
      11, 18). Put "Login" back the same way.
    - **An item removed**: press the "Settings" arrow of "PKP", then
      "Remove" and "OK": "Navigation menu item was successfully removed"
-     shows and "PKP" leaves the table (Rule 13).
+     shows and "PKP" leaves the table (Rule 13). Remove "Our page" the
+     same way.
    - **The Site Administrator on the site's home page**: in a wide
      window, the username at the top right carries no count of unread
      tasks, shown on a journal's pages even at "0" (Rule 19b); press it:
      "Dashboard" in its list is bare too (Rule 19c).
-   - **Control**: while "PKP" existed, the visitor's site home page showed
-     no "PKP" link and no primary menu (Rules 2, 11).
+   - **Control**: once "PKP" was saved and before "Site links" held it,
+     the visitor's reloaded site home page showed no "PKP" link and no
+     primary menu (Rules 2, 11).
 
 9. **The journals switcher, and a journal where the user holds no role**
 
@@ -1336,6 +1423,7 @@ Left out of the scenarios above, by reason:
   - "Administration" pressed on a journal with one interface language after the site's pages opened in French, opening in French too (Rule 18a)
   - the initials menu read with the interface in French, every entry in French (Rule 28; scenario 2 reads it in English)
   - the notice area while an editorial page is left (Rule 31)
+  - the journals switcher used by a manager-level role, a Section Editor, an assistant or a Reviewer: each lands on their own landing page, as the Author of scenario 9 does (Rule 29a)
   - the site's only menu removed with "OK": the same removal as a journal's (Rules 1b, 9; scenario 6), and "Add Menu" gives the site a menu back
   - the Editor and the Production Editor on the Navigation tab: the same tab and the same offer as the Journal Manager in scenarios 3 to 7 (Actors row 1)
 - **Register carries it**:
@@ -1346,15 +1434,18 @@ Left out of the scenarios above, by reason:
   - A8 (a menu arranged only with a mouse; Rule 5c)
   - A10 (a menu title in other letter case saved as a second menu; Fields)
   - A12 (the type's description kept after "Choose a type..."; Fields; scenario 5 marks it)
-  - A13 (a press's and a preprint server's notices speaking of a journal; item types table; Rule 7b; scenario 3 marks it)
-  - A14 (the site's item window offering types with no site page; Rule 1b; scenario 8 marks it)
+  - A13 (a press's and a preprint server's notices and type descriptions speaking of a journal; Fields; Rule 7b; scenario 3 marks it)
+  - A14 (items of types with no site page leading nowhere from the site's header; Rule 1b; scenario 8 marks it)
   - A15 (the "Navigation" cells kept stale until a reload; Rule 3b; scenarios 4 and 7 mark it)
   - A16 (both panel texts in the menu window of a journal with no item; Rule 4)
-  - A18 (the item window asking on a close with nothing typed, holding the page while open, and closing without asking after a refused "Save"; Rule 11a; scenario 5 marks it)
+  - A18 (the item window asking on a close with nothing typed, holding the page while open, and losing the text without asking after most refused saves; Rules 11a, 11b; scenario 5 marks it)
   - A21 (two journals of the same name hiding each other in the switcher; Rule 29)
   - A22 (the Site Administrator holding Reader alone: the manager's side menu and an "Error" window; Rule 30a)
   - A25 (the initials menu left open by the Escape key; Rule 28)
   - A27 (the Site Administrator's "Dashboard" on the site's pages showing a task count in a narrow window's "Open Menu" list; Rule 19c)
+  - A30 (a working "URL" with an accented letter or a stray space refused with "A URL must be provided"; Fields)
+  - A31 ("Skip to main navigation menu" doing nothing on a screen with no side menu; Rule 27c)
+  - A32 (the journals switcher taking a Reader to the access-denied page; Rule 29a)
   - OJS1 (no eye on "Subscriptions" and "My Subscriptions" {OJS}; Rule 7a)
   - OPS2 ("Posting Mode" not kept, so "Archives" stays {OPS}; Settings bullet 2)
   - OPS4 ("No server in context!" on a settings address opened at the site's level {OPS}; Rule 26c)
@@ -1394,13 +1485,17 @@ an entry notes otherwise; the team settles them on spec review.
 | [A7](#a7) | In a narrow window the public header's menu button is named "Open Menu" in every language | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A12](#a12) | In the menu item window, a chosen type's description replaces the "Navigation Menu Type" heading and stays after "Choose a type..." | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A13](#a13) | On a press and a preprint server the notices still say "About the Journal" and "Settings > Journal" | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
+| [A14](#a14) | "About", "Submissions" and other items with no site page show in the site's header and lead to Login or an error page | 🐞 | minor | — |
 | [A15](#a15) | Website › "Navigation": after an item is renamed or removed, each menu's item list keeps the old items until a reload | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A16](#a16) | With every navigation menu item removed, "Add Menu" says to drag items and that all items are assigned | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
-| [A18](#a18) | The item window asks before closing even when nothing was typed, and so does leaving the page; right after a refused "Save" it closes without asking | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
+| [A18](#a18) | The item window asks before closing even when nothing was typed, and so does leaving the page; right after most refused saves it closes without asking | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A21](#a21) | The journals switcher in the editorial header leaves out every journal with exactly the current journal's name | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
-| [A22](#a22) | A Site Administrator holding only Reader in a journal gets an "Error" window on every editorial page | 🐞 | low · crash: script | issues (claude), 2026-10-03 — re-verified |
+| [A22](#a22) | A Site Administrator holding only Reader in a journal gets an "Error" window on most editorial pages | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A26](#a26) | A role kept out of Settings can still add, rename and rearrange the journal's navigation menus | 🐞 | user-visible | — |
 | [A29](#a29) | In a right-to-left language the header menu's lists open rightwards, and the first item's list runs off the window | 🐞 | low | issues (claude), 2026-12-17 — re-verified |
+| [A30](#a30) | A working "Remote URL" address with an accented letter, or a space before or after it, is refused with "A URL must be provided" | 🐞 | minor | — |
+| [A31](#a31) | "Skip to main navigation menu" is offered on editorial screens with no side menu, where it does nothing | 🐞 | minor | — |
+| [A32](#a32) | A Reader who chooses another journal in the journals switcher gets the access-denied page | 🐞 | user-visible | — |
 | [OJS1](#ojs1) | Menu window marks "Subscriptions" and "My Subscriptions" items with no eye, so their notices never show {OJS} | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OPS2](#ops2) | A preprint server's "Posting Mode" says "Saved" but keeps nothing, so the server goes on posting {OPS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [OPS4](#ops4) | {OPS} A server's settings address typed with the site's path refuses with "No server in context!", which says nothing a user understands | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
@@ -1408,7 +1503,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [A8](#a8) | A menu can only be arranged with a mouse | ❓ | user-visible | — |
 | [A9](#a9) | Items saved three levels deep never show in the header | ❓ | latent | — |
 | [A10](#a10) | A menu titled like another in other letter case is saved as a second menu | ❓ | minor | — |
-| [A14](#a14) | The site's "Add item" offers types the site has no page for | ❓ | minor | — |
 | [A25](#a25) | The editorial header's initials menu stays open when Escape is pressed | ❓ | minor | — |
 | [A27](#a27) | On the site's pages the Site Administrator's "Dashboard" shows a task count but opens the Profile page | ❓ | minor | — |
 | [A28](#a28) | In a narrow window "About" and the username open a page instead of only their list | ✅ | minor | Jarda 2026-11-17 |
@@ -1467,8 +1561,9 @@ In a narrow browser window, as on a phone, the public header's menus
 fold behind a button drawn as three lines. That button's name, the
 words a screen reader speaks for it, is "Open Menu" in every interface
 language, French included. On the same French page the search link
-reads "Rechercher", and the skip links and the menu entries are in
-French too.
+reads "Rechercher" and the skip links are in French too. So are the menu
+entries on the site's pages, and on a journal's where French is ticked
+under "Forms" as well as "UI" (Rule 12).
 
 The button still opens and closes the menus. A screen-reader user
 reading the site in another language hears one English button among
@@ -1477,7 +1572,8 @@ translated controls, at the top of the page.
 It shows on the journal's, press's, server's and site's pages in the
 default theme and in any theme that keeps the default header, whenever the
 window is narrow enough to fold the menus.
-Basis: probe, 2026-10-03. <sup>f-a7</sup>
+Basis: probe, 2026-12-24. <sup>f-a7</sup>
+Report: refresh owed — the drive of 2026-12-24 on `main` (OJS, OMP, OPS; signed out and as a Reader) saw the menu entries of a French page in English ("Home", "About", "Register", "Login") while French is ticked under "UI" alone, the seeded journal's state, and in French only with French under "Forms" too or on the site's pages; the report's Summary says "the menu entries are in French too" without that condition, and its Observed fits its dataset, which ticks French under "Forms"; the button and its Cause (`header.tpl`) are not touched, no class or method changed (2026-12-24)
 
 <a id="a8"></a>
 **A8 — Menus can only be arranged with a mouse** · ❓ · user-visible.
@@ -1535,30 +1631,43 @@ Basis: probe, 2026-10-03. <sup>f-a12</sup>
 
 <a id="a13"></a>
 **A13 — A press's and a preprint server's notices speak of a journal** · 🐞 · low.
-On a press and a preprint server, three texts of the Navigation tab read
-as on a journal: the "About" item's notice ("…the About the Journal
-section under Settings > Journal."), the "About" type's description in
+On a press and a preprint server, three texts of the Navigation tab, and
+on a preprint server a fourth, read as on a journal: the "About" item's
+notice ("…the About the Journal section under Settings > Journal."), the
+"About" type's description in
 "Add item" ("Link to a page displaying the About the Journal content in
 Settings > Journal"), and the red warning on a menu item that has items
 under it, on the installed menus "About" and the item named after the
 manager's username (Rule 7b: "…a second menu item, "About the
 Journal", …"). There the screens read "About the Press" and "Press"
 ("About the Server", "Server"), so the manager is sent to names the
-screen does not use. The "Contact" notice names no journal there; only
+screen does not use. The fourth text is the "Archives" type's description
+in a preprint server's "Add item", "Link to your issue archive.": a
+preprint server has no issues, and the item opens its list of preprints.
+The "Contact" notice names no journal there; only
 its place is wrong ([A6](#a6), the same report).
-Basis: probe, 2026-10-03. <sup>f-a13</sup>
+Basis: probe, 2026-12-24. <sup>f-a13</sup>
+Report: refresh owed — the drive of 2026-12-24 on `main` adds a fourth text on a preprint server: the "Archives" type's description in "Add item", "Link to your issue archive.", for a type that opens the list of preprints; the report's Summary and Steps name three texts, and its Proposed fix would have to cover the description OPS's `NavigationMenuService` gives `NMI_TYPE_ARCHIVES`; an observation, no class or method changed (2026-12-24)
 
 <a id="a14"></a>
-**A14 — The site's item window offers types with no site page** · ❓ · minor.
-On the site's Navigation tab, "Navigation Menu Type" lists the journal's
-types: "About", "Submissions", "Editorial Masthead", "Contact",
-"Privacy Statement", and "Current Issue", "Archives", "Subscriptions",
-"My Subscriptions" {OJS}, "Catalog", "New Releases" {OMP}, "Archives"
-{OPS}. None of these has a page on the site.
-Question: should the site's item window offer only the types that lead
-somewhere on the site? Lean: yes; what such an item does in the site's
-header was not seen, and a type with no site page can only mislead.
-Basis: probe. <sup>f-a14</sup>
+**A14 — Items of types with no site page show in the site's header and lead nowhere** · 🐞 · minor.
+On the site's Navigation tab, "Navigation Menu Type" offers the Site
+Administrator types that have no page on the site: "About",
+"Submissions", "Editorial Masthead", "Subscriptions" {OJS}, "Catalog" and
+"New Releases" {OMP}. Placed in a site menu that fills an area, such an
+item shows in the site's header to everyone, signed in or not. Pressed
+signed out, it opens Login. Pressed by a Reader, a Journal Manager or the
+Site Administrator, it opens the access-denied page reading "You cannot
+call this operation without a context (press, journal, conference, etc)."
+in place of Rule 26a's sentence. "My Subscriptions" {OJS} shows to
+everyone too and only opens the site's home page again.
+
+Other types are saved in the menu and show to nobody: "Current Issue"
+{OJS}, "Archives" {OJS OPS}, "Announcements" while the site's
+announcements are off, and "Contact" and "Privacy Statement" while the
+site has neither filled in. The list should offer only the types that
+lead somewhere on the site.
+Basis: probe, 2026-12-24. <sup>f-a14</sup>
 
 <a id="a15"></a>
 **A15 — Website › "Navigation": after an item is renamed or removed, each menu's item list keeps the old items until a reload** · 🐞 · low.
@@ -1598,13 +1707,21 @@ question. The menu window asks only after a change, in the page.
 
 Right after a refused "Save" it is the other way round: the window
 stays open with the entries and a notice at the top right says why,
-but the back arrow then closes it at once, with no question, and the
-entries are gone; leaving the page does not ask either. Every reason
-for a refusal does it: a missing type, an address that is not a full
-web address, a path with characters other than letters, digits, ".",
-"/", "-" and "_", or a path another item already uses. The two halves
-have different causes, in two reports.
-Basis: probe, 2026-10-03. <sup>f-a18</sup>
+but the back arrow, Escape and a click beside the window then close it at
+once, with no question, and the entries are gone; typing an address or
+reloading does not ask either. Every refusal with such a notice does it:
+a missing type, an address that is not a full web address, a path with
+characters other than letters, digits, ".", "/", "-" and "_", or a path
+another item already uses. A "Save" refused for an empty box, with "This
+field is required." under it, does not: every way out still asks.
+
+Changing a box after such a refusal brings the question back only once
+the manager has moved out of that box. While they are still typing in it,
+Escape, a click beside the window, a typed address and a reload lose the
+text with no question; the back arrow asks. The two halves have different causes, in
+two reports.
+Basis: probe, 2026-12-24. <sup>f-a18</sup>
+Report: refresh owed — the drive of 2026-12-24 on `main` (OJS, OMP, OPS; "Add item" and "Edit") narrows and widens the refused-save report (pkp-e2e#651): a "Save" refused for an empty box ("Title", "Path", "URL": "This field is required.") does not drop the question, so its Summary's "Every reason for a refusal does it" needs the condition; after any other refusal, text typed with the caret still in the box is lost unasked on Escape, a click beside the window, a typed address or a reload, so its Way round ("Changing any box after the refusal also brings the question back") holds only once the box is left; it rests on `FormHandler.js` `submitHandler_()`, `formChange()` and `containerCloseHandler()`, none of them changed; the report of the other half (pkp-e2e#650) is not touched (2026-12-24)
 
 <a id="a21"></a>
 **A21 — The journals switcher in the editorial header leaves out every journal with exactly the current journal's name** · 🐞 · low.
@@ -1616,25 +1733,33 @@ while from a third journal both are listed.
 Basis: probe, 2026-10-03. <sup>f-a21</sup>
 
 <a id="a22"></a>
-**A22 — A Site Administrator holding only Reader in a journal gets an "Error" window on every editorial page** · 🐞 · low · crash: script.
+**A22 — A Site Administrator holding only Reader in a journal gets an "Error" window on most editorial pages** · 🐞 · low.
 A Site Administrator whose manager role in a journal has been removed keeps
-the manager's side menu there. Every editorial page of that journal then
-opens with a window "Error", "The current role does not have access to
-this operation.". On 3.5 the dashboard's page script also fails in the
-browser.
+the manager's side menu there. The Dashboard and most other editorial
+pages of that journal (Rule 30a lists them) then open with a window
+"Error", "The current role does not have access to this operation.". The
+window closes with "OK" and the page behind it works (Tools, Statistics, a
+journal's Settings).
 
 "Editor Dashboard" offers none of its usual lists ("Assigned to me",
-"Active submissions" and the rest). On `main` it holds only the search
-box, and a search there opens the same window and finds nothing, so the
-dashboard leads to no submission. On 3.5 the page shows the journal's
-submissions in one list headed "undefined (…)". The window closes with
-"OK" and the page behind it works (Tools, Statistics, a journal's
-Settings).
+"Active submissions" and the rest). It holds only the search box, and a
+search there opens the same window and finds nothing. On a journal and a
+press, a submission's own address leads no further: the submission's
+window opens behind "Error" with its number alone, and after "OK" nothing
+more loads. "View Submission" in a press's Catalog opens the same empty
+window. The administrator can therefore open no submission of that
+journal. On a press and a preprint server "Users & Roles" is refused with
+the other Settings pages, so they cannot give themselves the manager role
+back there either.
+
+On 3.5 the dashboard shows the journal's submissions in one list headed
+"undefined (…)", and its page script fails in the browser.
 
 The manager role can only be removed while the administrator holds
 another role there, so in practice this is an administrator left with
 Reader alone.
-Basis: probe, 2026-12-09. <sup>f-a22</sup>
+Basis: probe, 2026-12-24. <sup>f-a22</sup>
+Report: refresh owed — the drive of 2026-12-24 on `main` changed the reach: OMP's and OPS's Settings pages and "Announcements" give the access-denied page with no window, Administration opens with none on all three apps, and OPS's "Make a Submission" opens with none and ends the window there by making the administrator an Author (title and Summary "every editorial page"); a submission opened by its address, or by OMP's Catalog "View Submission", stays an empty window (OJS, OMP), which "Lost" says was not checked; the Way round narrows, "Users & Roles" being refused on OMP and OPS, while OJS's opens and whether the role can be given there was not driven; no page script failed on `main`, also with a submission that has a reviewer assigned (OJS, OMP), so the Crash bullet's "script" is 3.5's alone; the report's `PKPBackendSubmissionsController`, `Repository::getDashboardViews()`, `getSearchView()` and `PKPSubmissionController` are unchanged (2026-12-24)
 
 <a id="a25"></a>
 **A25 — The initials menu does not close on Escape** · ❓ · minor.
@@ -1715,6 +1840,49 @@ and Tab reaches each entry. In the menu as shipped, with "About" last
 in the order and so drawn leftmost, the list opens on the wrong side,
 over the neighbouring items, and stays readable.
 Since: 2018-02-13 · Basis: probe, 2026-12-17. <sup>f-a29</sup>
+
+<a id="a30"></a>
+**A30 — A working address with an accented letter or a stray space is refused with "A URL must be provided"** · 🐞 · minor.
+In "Add item" or an item's "Edit", a manager gives a "Remote URL" item an
+address that opens in any browser, such as "https://bücher.example/" or
+"https://pkp.sfu.ca/página", or pastes "https://pkp.sfu.ca/" with a space
+before or after it. "Save" is refused with the notice "A URL must be
+provided", though the box holds one, and nothing says which character is
+the matter. An address with a space inside it gets the same notice.
+
+The same addresses are saved in their coded form
+("https://xn--bcher-kva.example/", "https://pkp.sfu.ca/p%C3%A1gina"), and
+the plain one without the space. The window should accept them, or name
+what it does not accept.
+Basis: probe, 2026-12-24. <sup>f-a30</sup>
+
+<a id="a31"></a>
+**A31 — "Skip to main navigation menu" does nothing on editorial screens with no side menu** · 🐞 · minor.
+On an editorial screen the Tab key reveals "Skip to main content" and
+"Skip to main navigation menu" whether or not the screen has a side menu.
+Without one, Enter on the second leaves the focus on the link itself, so a
+keyboard or screen-reader user is offered a menu that is not there. "Skip
+to main content" works.
+
+It shows on Administration, "Hosted Journals", "Site Settings" and "System
+Information", on the Profile page of a user with no role in the journal,
+and for a user none of whose side-menu entries shows: a Reader, {OJS} a
+Subscription Manager too, while "Disable Submissions" is on.
+Basis: probe, 2026-12-24. <sup>f-a31</sup>
+
+<a id="a32"></a>
+**A32 — A Reader who chooses another journal in the journals switcher gets the access-denied page** · 🐞 · user-visible.
+The journals switcher offers every other journal where the user holds a
+role. A user whose only role in the chosen journal is Reader lands on the
+access-denied page, "Error", "The current role does not have access to
+this operation.", instead of a page of that journal they may open. Their
+roles in the journal they came from make no difference. Signing in on the
+chosen journal's own Login page takes the same Reader to its home page.
+
+{OJS} A Subscription Manager gets the same page from the switcher, and
+after signing in too
+([My Submissions](U22-my-submissions.md#a7)).
+Basis: probe, 2026-12-24. <sup>f-a32</sup>
 
 ### OJS
 
@@ -2283,8 +2451,9 @@ load under "About" and in the user menu, signed out, as the manager and
 as a Reader. The back arrow opened the browser's box "The data on this
 form has changed. Do you wish to continue without saving?" changed or
 not (four closes per app, "Cancel" and "OK"); with the window open and
-untouched, a side-menu entry or a typed address raised the browser's
-leave prompt, with it closed first none. Test run 2026-09-24 (Rule
+untouched, a typed address raised the browser's leave prompt, with it
+closed first none (the side menu, and every way out
+after each refusal, Rules 11a, 11b: note f-a18). Test run 2026-09-24 (Rule
 11a; scenario 5; OJS and OPS): "Second page", "Custom Page", "our-page",
 "Save" answered `status: false` and the window stayed; the back arrow
 then closed it with no browser box (questions seen `[]`), the table
@@ -2313,7 +2482,10 @@ matching none of the texts. "Title" emptied in English (French filled):
 "This field is required." under it, before any request; "The menu item
 title is required." never showed. A type chosen and "Choose a type..." chosen
 again: the line kept the type's description. Typing 260 characters in
-"Title" kept 255.
+"Title" kept 255. Live-probed 2026-12-24, two runs (Fields; all three
+apps): an empty "Title", "URL" or "Path" each gave "This field is
+required." in the window, no request sent and no notice; "pkp.sfu.ca"
+gave "A URL must be provided" in "Add item", nothing stored.
 
 <a id="fn-td3"></a>
 **td3** — Live-probed 2026-09-23 (Fields, "Query Parameters"; all three
@@ -2503,7 +2675,9 @@ Cannot convert undefined or null to object" (ui-library `useForm.js`
 site's pages); pkp-lib#13649 gives the site's pages
 `supportedFormLocales` in `PKPTemplateManager` and lets the menu
 service's `getUnassignedItems()` and `getAllMenuItems()` take a null
-context.
+context. Live-probed 2026-12-24 (Rule 1b; all three apps): the site
+menu's "Edit" and "Add Menu" as above, and one item of each type in a
+site menu (note f-a14).
 
 <a id="fn-td10"></a>
 **td10** — Live-probed 2026-09-23 (Rules 9, 11, 13; all three apps): as
@@ -2965,9 +3139,10 @@ screen and English chosen back before the next role signs in. 8 — as
 `admin`, on a site where any scratch context exists (the side tab needs a second context, seed-facts) and
 with no "Site Name", as every fresh fleet has it (seed-facts); it
 changes the site's own menus and items, which every test on the install
-shares, so it runs alone, removes the menu it adds and puts "Login"
-back. 9 — two scratch contexts, each
-enrolling `admin` as manager (every `createContext` does) and each
+shares, so it runs alone, removes the menu and the two items it adds and
+puts "Login" back. 5 — "Tools" lies under the item window's overlay, so
+the mouse presses its place on the page (note f-a18). 9 — two scratch
+contexts, each enrolling `admin` as manager (every `createContext` does) and each
 seeded `enablePublicComments: true`, while `publicknowledge` keeps
 comments off (seed-facts); a throwaway
 `author` in the first's `users[]` only; the visitor is a second
@@ -3025,6 +3200,12 @@ the template's current layout. Live-probed 2026-09-23 (all three apps):
 journals, one given French on the Languages tab on screen; "Search",
 the skip links and the footer logo's text in French there; the site's
 French home page read "S'inscrire", "Se connecter".
+Live-probed 2026-12-24, two runs (all three apps; signed out and as a
+Reader): "Open Menu" on every French page; with French under "UI" alone,
+the seeded journal included, the entries read "Home", "Current",
+"Archives", "About", "Register", "Login" beside "Rechercher" and French
+skip links; with French under "Forms" too "Page d'accueil", "Numéro
+courant", "À propos", "S'inscrire", "Se connecter" (OJS's; Rule 12).
 Issue report: [docs/issues/U08-A7-open-menu-button-always-english.md](../issues/U08-A7-open-menu-button-always-english.md), filed as [pkp-e2e#642](https://github.com/pkp/e2e/issues/642).
 
 <a id="fn-f-a8"></a>
@@ -3051,12 +3232,26 @@ Issue report: [docs/issues/U08-A12-item-type-description-kept.md](../issues/U08-
 
 <a id="fn-f-a13"></a>
 **f-a13** — Note m. Live-probed 2026-09-23 (td8 and the item types
-drive), OMP and OPS, OJS the control.
+drive), OMP and OPS, OJS the control. Live-probed 2026-12-24, two runs:
+the three texts unchanged on OMP and OPS; OPS's "Archives" description
+"Link to your issue archive.", the same line as OJS's; OMP has no such
+type.
 Issue report: [docs/issues/U08-A6-A13-menu-notices-wrong-settings-places.md](../issues/U08-A6-A13-menu-notices-wrong-settings-places.md), filed as [pkp-e2e#637](https://github.com/pkp/e2e/issues/637).
 
 <a id="fn-f-a14"></a>
 **f-a14** — Live-probed 2026-09-23 (td9), all three apps: the site's
-"Add item" type list, the same as a journal's (note m).
+"Add item" type list, the same as a journal's (note m). Live-probed
+2026-12-24 (OJS twice, OMP and OPS three times;
+`shared/playwright/checks/U08/I1224/i1224.js`, part `site`): one item of
+every type saved and put in a new site menu, the site's home page read
+and each shown item pressed signed out, as a Reader, a Journal Manager
+and `admin`. "About", "Submissions", "Editorial Masthead" (and
+"Subscriptions"; "Catalog", "New Releases") went to `index/login` signed
+out and to
+`user/authorizationDenied?message=user.authorization.contextRequired`
+signed in; "My Subscriptions" to `index/index`. "Contact", "Privacy
+Statement" and "Announcements" were not tried with the site's contact,
+statement or announcements set. The site's menus were put back.
 
 <a id="fn-f-a15"></a>
 **f-a15** — Live-probed 2026-09-23 (note i), all three apps; a reload
@@ -3081,6 +3276,16 @@ and `containerCloseHandler()` confirms `form.dataHasChanged` only while
 `formChangesTracked` is set, which the next `formChange()` sets again.
 Test run 2026-09-24 on OJS and OPS, and by hand on OPS (note l): no box
 after a refused "Save", the box again after a changed "Title".
+Live-probed 2026-12-24, two runs (Rules 11a, 11b; all three apps, "Add
+item" and "Edit"): the back arrow, Escape and a press beside the window,
+then a typed address and a reload, each tried untouched, typed, typed
+with the caret in the box, after each refusal, and after a refusal
+followed by a change with the caret out of the box and in it, as the
+rules give them; the browser's back was not driven. With the window open,
+the point of the side menu's "Tools" lies under the window's overlay: a
+press there raised the form's box, and "OK" closed the window with the
+page unchanged. A box's change reaches the form's `formChange()` when the
+caret leaves it.
 Issue report: [docs/issues/U08-A18-item-window-asks-with-nothing-typed.md](../issues/U08-A18-item-window-asks-with-nothing-typed.md), filed as [pkp-e2e#650](https://github.com/pkp/e2e/issues/650).
 Issue report: [docs/issues/U08-A18-item-window-refused-save-closes-unasked.md](../issues/U08-A18-item-window-refused-save-closes-unasked.md), filed as [pkp-e2e#651](https://github.com/pkp/e2e/issues/651).
 
@@ -3105,7 +3310,16 @@ operation.", "OK", and the side menu read "Editor Dashboard" (its one
 line the box "Search submissions", shown once the group was pressed),
 "Start A New Submission", "DOIs", "Settings", "Content" (OJS, OMP; none
 on OPS, the scratch server's public comments being off by default),
-"Statistics", "Tools", "Administration".
+"Statistics", "Tools", "Administration". Live-probed 2026-12-24, two runs
+(Rule 30a; all three apps, on scratch contexts): the pages with and
+without the window as the rule lists them; the side menu's and the
+Dashboard's requests answered 401; no page script error, also with a
+submission that has a reviewer assigned (OJS, OMP). A submission's
+address (`dashboard/editorial?workflowSubmissionId={id}`) and the
+Catalog's "View Submission" {OMP} left a side window with the id alone.
+On OPS that address was opened only after "Make a Submission" had
+enrolled `admin` as Author: one "Error" window, and after "OK" the whole
+workflow.
 Issue report: [docs/issues/U08-A22-admin-without-role-dashboard-error.md](../issues/U08-A22-admin-without-role-dashboard-error.md), filed as [pkp-e2e#639](https://github.com/pkp/e2e/issues/639).
 
 <a id="fn-f-a25"></a>
@@ -3203,6 +3417,37 @@ item's list ran from x 1143 to 1353 on 3.5 and `main` and to 1262 on
 3.3, past the 1280 window; `rtl.less` mirrors the first item's
 `margin-left: -0.5em` only in OMP.
 Issue report: [pkp-e2e#1258](https://github.com/pkp/e2e/issues/1258) ([docs/issues/U08-A29-rtl-header-dropdown-runs-off-window.md](../issues/U08-A29-rtl-header-dropdown-runs-off-window.md)).
+
+<a id="fn-f-a30"></a>
+**f-a30** — `PKPNavigationMenuItemsForm::validate()` tests the value as
+typed with `FILTER_VALIDATE_URL` (note l), which takes ASCII addresses
+only and no space. Live-probed 2026-12-24, two runs, all three apps, in
+"Add item" and in "Edit" (there the accented host and the space after):
+each address A30 names refused and not stored, the stored address kept in
+"Edit"; the coded forms and the plain address saved.
+
+<a id="fn-f-a31"></a>
+**f-a31** — `SkipLink.vue` always lists `app-main` and `app-nav`, and its
+`moveFocus()` does nothing when the target is missing; `app-nav` is the
+root of `SideNav.vue`, which the page leaves out without a side menu
+(note h). Live-probed 2026-12-24, two runs, all three apps: Tab, Tab,
+Enter on each screen A31 names left the focus on the button; on a
+manager's Settings › Website and a Reader's Profile page, both with a side
+menu, the focus moved to the menu; Enter on "Skip to main content" moved
+it to the content on every one of them.
+
+<a id="fn-f-a32"></a>
+**f-a32** — The switcher's link is the chosen context's `submissions`
+page (note g), which refuses an account holding neither Author, an
+editorial role nor Reviewer
+([→ landing](U22-my-submissions.md#landing)). Live-probed 2026-12-24, two
+runs, all three apps, from the Profile page of one scratch context to a
+second: Reader in both, Author in the first and Reader in the second, no
+role in the first and Reader in the second, and {OJS} Subscription
+Manager landed on
+`user/authorizationDenied?message=user.authorization.roleBasedAccessDenied`;
+every other level, and a Reader who is Author in the second, on their
+landing page.
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — OJS `NavigationMenuService` gives `NMI_TYPE_SUBSCRIPTIONS`
