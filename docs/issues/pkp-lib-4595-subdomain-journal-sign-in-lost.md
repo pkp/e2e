@@ -275,3 +275,5 @@ expiry, and the upgrade case needs a check of its own.
   with "Invalid username/email or password." on both versions and was
   not traced, so the report claims no way round through it. The
   already-signed-in case in the Cause is a code read, not run.
+
+Report: refresh owed — the site login refused at the main address, which Evidence leaves untraced, looks like pkp/pkp-lib#13713 (docs/issues/pkp-lib-13713-site-pages-sign-in-language-base-url-index.md): check it with that report's `fix.diff` in and name the cause (2026-12-24)
