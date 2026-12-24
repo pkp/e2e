@@ -732,6 +732,16 @@ exports.SubmissionWizardPage = class SubmissionWizardPage extends BasePage {
         return modal.frameLocator(`#contributor-biography-control-${locale}_ifr`).locator('body');
     }
 
+    /** The form's "ORCID iD" field (on a journal with ORCID enabled): the iD with "Delete", or "Request verification". */
+    contributorOrcidField(modal) {
+        return modal.locator('.pkpFormField').filter({hasText: 'ORCID iD'});
+    }
+
+    /** The "ORCID iD" field's "Delete" button, there beside an iD only. */
+    contributorDeleteOrcidButton(modal) {
+        return this.contributorOrcidField(modal).getByRole('button', {name: 'Delete', exact: true});
+    }
+
     /** The ORCID field's "Request verification" button (a contributor with no verified iD). */
     contributorRequestVerificationButton(modal) {
         return modal.getByRole('button', {name: 'Request verification'});

@@ -221,6 +221,30 @@ exports.UsersRolesPage = class UsersRolesPage extends BasePage {
     }
 
     /**
+     * `searchUsers()` on the screen in another language, where the table's
+     * name is translated or a raw key: the table is found by the row of the
+     * email address sought, which no language changes, and the read is
+     * bounded by the list's own answer and its row count.
+     *
+     * @param {string} phrase
+     * @param {string} email the email address of a user the phrase finds
+     */
+    async searchUsersInAnyLanguage(phrase, email) {
+        await this.userSearchInput.fill('');
+        await this.userSearchInput.pressSequentially(phrase, {delay: 20});
+        const answer = this.page.waitForResponse(
+            (r) =>
+                /\/api\/v1\/users\?/.test(r.url()) &&
+                new URL(r.url()).searchParams.get('searchPhrase') === phrase,
+            {timeout: 30_000}
+        );
+        await this.userSearchInput.press('Enter');
+        const {items} = await (await answer).json();
+        const table = this.page.getByRole('table').filter({has: this.page.getByRole('row').filter({hasText: email})});
+        await expect(table.locator('tbody tr')).toHaveCount(items.length);
+    }
+
+    /**
      * A Current Users row: carries at least one held role name, never the
      * "Invited {date}" status text.
      *

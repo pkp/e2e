@@ -1,13 +1,13 @@
 // @ts-check
 /**
- * @file lib/pkp/playwright/pages/ProfilePage.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/ProfilePage.js
  *
  * The Profile page (`{context}/user/profile`, site level `index/user/profile`)
  * and its seven tabs: Identity, Contact, Roles, Public, Password,
  * Notifications and API Key. One shared surface in all three apps
  * (`lib/pkp/templates/user/*.tpl`, `PKP\controllers\tab\user\ProfileTabHandler`,
  * no app override), so the mechanics live here.
- * Feature spec: docs/specs/U03-user-profile.md.
+ * Feature spec: lines/stable-3_5_0/docs/specs/U03-user-profile.md.
  *
  * App neutrality (PRINCIPLES M2): nothing here gates on an app name and no
  * app-specific string is hard-coded. What differs per app is passed in by
@@ -33,18 +33,29 @@
  *   `#rolesForm`, `#publicProfileForm`, `#changePasswordForm`,
  *   `#notificationSettingsForm`, `#apiProfileForm`) saved by an
  *   `AjaxFormHandler` POST to `…/profile-tab/save-{op}`; a success answers a
- *   content-less JSON and the toast `[role="status"].app__notifications`
- *   "Your changes have been saved." (Identity and API Key render it in
- *   their in-place block `#identityFormNotification` / `#apiProfileNotification`
- *   instead; a refusal re-renders the form in place);
+ *   content-less JSON and "Your changes have been saved."; a refusal
+ *   re-renders the form in place;
+ * - a message shows in one of two places (Rule 2a, 2b): the tab's in-place
+ *   block (`#identityFormNotification`, …, `inTabNotice()`) or the page's
+ *   `[role="status"].app__notifications` at the top right (`toast`). API Key
+ *   always answers in the tab, Password's refusals too; Roles, Public,
+ *   Notifications and a saved password always at the top right; Identity
+ *   and Contact in the tab while its top is in the window, else at the top
+ *   right. "Save" sits at the form's foot, so the window's height decides
+ *   it: at `ORDINARY_WINDOW` (720 high) Identity answers in the tab and
+ *   Contact at the top right, at `TALL_WINDOW` both in the tab. The in-tab
+ *   one stays about 6 s, the other about 5 s;
+ * - a refusal on Identity and Contact also takes the place of a label
+ *   (`boxLabel()`), the asterisk of a required box kept;
  * - the multilingual name boxes carry no accessible label
  *   (`input[name="givenName[en]"]`-style names are the anchor); the API key
  *   box is `input[name="apiKey"]`; the homepage box `input[name="userUrl"]`;
- *   the interests box is jQuery tag-it (`#interests ul.tagit li.tagit-new
- *   input`, chips `.tagit-label`);
+ *   the interests box, on every app's Roles tab, is jQuery tag-it
+ *   (`#interests ul.tagit li.tagit-new input`, chips `.tagit-label`), its
+ *   suggestions looked up at `user/get-interests?term=` about 300 ms after
+ *   the last key;
  * - a browser-side refusal puts `label.error` directly under the box and
- *   sends nothing; the Contact tab's server-side email refusal comes back as
- *   the toast and as the Email box's label text;
+ *   sends nothing;
  * - the Public tab's uploader is plupload: `#plupload input[type=file]`
  *   accepts `setInputFiles()`; a success reloads the whole page at
  *   `…/user/profile?uniq=…#publicProfile`; a refusal raises a browser
@@ -58,10 +69,7 @@
  *   `open()` answers it OK;
  * - the Notifications tab pairs `#{settingName}` (allow) with
  *   `#email{SettingName}` (email) and disables the second while the first is
- *   unticked; groups are `h4` elements inside the form, each row a
- *   `.section` whose sentence is the `label` at the top of its
- *   `ul.checkbox_and_radiobutton` (`notificationTable()` reads both in DOM
- *   order).
+ *   unticked; groups are `h4` elements inside the form.
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
@@ -111,8 +119,20 @@ const TAB_LABELS = {
     apiKey: 'API Key',
 };
 
+// A message fades after about five seconds, so "not there" is read within one:
+// a longer retry would pass on a message that did show and went.
+const AT_ONCE = {timeout: 1000};
 /** The saved message, verbatim (`common.changesSaved`). */
 const SAVED_MESSAGE = 'Your changes have been saved.';
+
+/** The heading of a server refusal shown in the tab, verbatim (Rule 2b, 10a). */
+const REFUSED_HEADING = 'Errors occurred processing this form';
+
+/** The suites' own window: Identity answers a "Save" in the tab, Contact at the top right (Rule 2a). */
+const ORDINARY_WINDOW = {width: 1280, height: 720};
+
+/** A window the whole Contact tab fits in: its "Save" answers in the tab (Rule 2a). */
+const TALL_WINDOW = {width: 1280, height: 2400};
 
 /** The top-right user menu of the editorial layout (`TopNavActions.vue`). */
 function userNav(page) {
@@ -263,13 +283,11 @@ function failOnDroppedRequest(page, what) {
     };
 }
 
-exports.waitForAnswer = waitForAnswer;
-exports.failOnDroppedRequest = failOnDroppedRequest;
-exports.TAB_ANCHORS = TAB_ANCHORS;
-exports.TAB_LABELS = TAB_LABELS;
 exports.SAVED_MESSAGE = SAVED_MESSAGE;
+exports.REFUSED_HEADING = REFUSED_HEADING;
+exports.ORDINARY_WINDOW = ORDINARY_WINDOW;
+exports.TALL_WINDOW = TALL_WINDOW;
 exports.userNav = userNav;
-exports.userNavButton = userNavButton;
 exports.openUserNav = openUserNav;
 
 exports.ProfilePage = class ProfilePage extends BasePage {
@@ -282,7 +300,10 @@ exports.ProfilePage = class ProfilePage extends BasePage {
         this.contextPath = contextPath;
         this.heading = page.getByRole('heading', {name: 'Profile', exact: true});
         this.tabs = page.locator('#profileTabs');
+        /** The page's messages at the top right, outside the tab. */
         this.toast = page.locator('[role="status"].app__notifications');
+        /** The context's name at the top left of the page, a link out of it (Rule 2e). */
+        this.contextTitle = page.locator('a.app__contextTitle');
     }
 
     // ---------------------------------------------------------------------
@@ -429,6 +450,49 @@ exports.ProfilePage = class ProfilePage extends BasePage {
         return this.form(tab).locator(`#${TAB_NOTICES[tab]}`);
     }
 
+    /**
+     * "Your changes have been saved." inside the tab, and not at the top
+     * right (Rule 2a). The first read finds the message, which bounds the
+     * second.
+     */
+    async expectSavedInTab(tab) {
+        await expect(this.inTabNotice(tab)).toContainText(SAVED_MESSAGE);
+        await expect(this.toast).not.toContainText(SAVED_MESSAGE, AT_ONCE);
+    }
+
+    /** "Your changes have been saved." at the top right, and not inside the tab (Rule 2a). */
+    async expectSavedAtTopRight(tab) {
+        await expect(this.toast).toContainText(SAVED_MESSAGE);
+        await expect(this.inTabNotice(tab)).not.toContainText(SAVED_MESSAGE, AT_ONCE);
+    }
+
+    /**
+     * A server's refusal inside the tab: the heading "Errors occurred
+     * processing this form" and the sentence, nothing at the top right
+     * (Rule 2b).
+     */
+    async expectRefusedInTab(tab, sentence) {
+        await expect(this.inTabNotice(tab)).toContainText(REFUSED_HEADING);
+        await expect(this.inTabNotice(tab)).toContainText(sentence);
+        await expect(this.toast).not.toContainText(sentence, AT_ONCE);
+    }
+
+    /** A server's refusal at the top right, and not inside the tab (Rule 2b). */
+    async expectRefusedAtTopRight(tab, sentence) {
+        await expect(this.toast).toContainText(sentence);
+        await expect(this.inTabNotice(tab)).not.toContainText(sentence, AT_ONCE);
+    }
+
+    /**
+     * The label of a box on Identity or Contact, by the box's name without
+     * its language (`givenName`, `familyName`, `email`, …): the box's own
+     * words, or the refusal that stands in their place (Rule 2b). The
+     * labels of the pop-up panel's boxes are not matched.
+     */
+    boxLabel(tab, field) {
+        return this.form(tab).locator(`label.sub_label[for^="${field}-"]`);
+    }
+
     /** The tab bar's entry for a tab (role `tab`, named by its label). */
     tabEntry(tab) {
         return this.tabs.getByRole('tab', {name: TAB_LABELS[tab], exact: true});
@@ -452,11 +516,6 @@ exports.ProfilePage = class ProfilePage extends BasePage {
     /** The closing sentence on the visible tab. */
     privacySentence() {
         return this.panel().getByText('Your data is stored in accordance with our');
-    }
-
-    /** The legend "Required fields are marked with an asterisk: *". */
-    requiredLegend() {
-        return this.panel().getByText('Required fields are marked with an asterisk: *');
     }
 
     // ---------------------------------------------------------------------
@@ -527,9 +586,9 @@ exports.ProfilePage = class ProfilePage extends BasePage {
         return this.form('contact').locator('input[name="email"]');
     }
 
-    /** The Email box's label (it carries the server's refusal text, Fields). */
+    /** The Email box's label (it carries the server's refusal text, Rule 2b). */
     emailLabel() {
-        return this.form('contact').locator('label[for^="email"]');
+        return this.boxLabel('contact', 'email');
     }
 
     phone() {
@@ -597,6 +656,16 @@ exports.ProfilePage = class ProfilePage extends BasePage {
         return this.currentContextSection().getByRole('checkbox', {name, exact: true});
     }
 
+    /** Every role box of the current context (none on one closed to registrations, Rule 8a). */
+    roleBoxes() {
+        return this.currentContextSection().getByRole('checkbox');
+    }
+
+    /** The heading "Roles" over the boxes. */
+    rolesHeading() {
+        return this.form('roles').locator('#userGroups > legend').filter({hasText: /^\s*Roles\s*$/});
+    }
+
     /**
      * A named context's box list (the other-contexts fold, or the site-level
      * list): the `ul.checkbox_and_radiobutton` whose own label is the
@@ -640,7 +709,7 @@ exports.ProfilePage = class ProfilePage extends BasePage {
         );
     }
 
-    /** The "Reviewing interests" typing box (absent where the app offers none). */
+    /** The "Reviewing interests" typing box. */
     interestsInput() {
         return this.form('roles').locator('#interests ul.tagit li.tagit-new input');
     }
@@ -658,11 +727,30 @@ exports.ProfilePage = class ProfilePage extends BasePage {
         return this.page.locator('ul.tagit-autocomplete .ui-menu-item-wrapper');
     }
 
-    /** Type into the interests box without ending the word (the suggestions open). */
+    /**
+     * Type into the interests box after what it holds, without ending the
+     * word, and wait for the answer to the lookup of all the box then holds
+     * (sent about 300 ms after the last key), which is what a "nothing is
+     * suggested" is read from. Returns the words the site answered with
+     * (Rule 8d).
+     *
+     * @param {string} text
+     * @returns {Promise<string[]>}
+     */
     async typeInterest(text) {
         const input = this.interestsInput();
         await input.click();
+        const word = (await input.inputValue()) + text;
+        const answered = waitForAnswer(
+            this.page,
+            (request) =>
+                /\/get-?interests/i.test(request.url()) && new URL(request.url()).searchParams.get('term') === word,
+            `lookup of the interest "${word}"`
+        );
         await input.pressSequentially(text);
+        const response = await answered;
+        const {content} = await response.json();
+        return Object.values(content || {});
     }
 
     /**
@@ -692,6 +780,25 @@ exports.ProfilePage = class ProfilePage extends BasePage {
         return this.form('public').locator('#plupload input[type="file"]');
     }
 
+    /** The picture under "Profile Image" (absent without one). */
+    profileImage() {
+        return this.form('public').getByRole('img', {name: 'Profile Image', exact: true});
+    }
+
+    /** The picture's own size, in pixels, once it has loaded (Rule 9a). */
+    async expectProfileImageSize({width, height}) {
+        await expect
+            .poll(
+                () =>
+                    this.profileImage().evaluate((img) => ({
+                        width: /** @type {HTMLImageElement} */ (img).naturalWidth,
+                        height: /** @type {HTMLImageElement} */ (img).naturalHeight,
+                    })),
+                {message: 'the size of the picture under "Profile Image"', timeout: 30_000}
+            )
+            .toEqual({width, height});
+    }
+
     /** The uploader's error line (a refused file's sentence). */
     uploaderError() {
         return this.form('public').locator('#plupload .pkpUploaderError');
@@ -706,7 +813,9 @@ exports.ProfilePage = class ProfilePage extends BasePage {
      * Choose an image file. A success reloads the whole page on the Public
      * tab (`?uniq=…#publicProfile`); this waits for that reload and the tab.
      * Register a dialog handler before calling this: a refused file raises a
-     * browser alert.
+     * browser alert, and with "Homepage URL" typed and not saved the reload
+     * asks the browser's leave-page question first (a `beforeunload` dialog;
+     * accepted, the page reloads).
      */
     async uploadImage(filePath) {
         // The success path is a JavaScript redirect to `?uniq=…#publicProfile`:
@@ -714,10 +823,24 @@ exports.ProfilePage = class ProfilePage extends BasePage {
         // carry the anchor, so a URL wait would resolve too early).
         const uploaded = waitForAnswer(this.page, (request) => /upload-profile-image/.test(request.url()), 'profile image upload');
         const reloaded = this.page.waitForEvent('load', {timeout: 30_000});
+        await this.leaveTheBox();
         await this.imageFileInput().setInputFiles(filePath);
         await uploaded;
         await reloaded;
         await this.expectOpen('public');
+    }
+
+    /**
+     * Take the cursor out of the box it is in, as a press on "Upload File"
+     * does and `setInputFiles()` does not: the form counts a typed homepage
+     * as unsent only once its box is left.
+     */
+    async leaveTheBox() {
+        await this.page.evaluate(() => {
+            if (document.activeElement instanceof HTMLElement) {
+                document.activeElement.blur();
+            }
+        });
     }
 
     /**
@@ -813,10 +936,10 @@ exports.ProfilePage = class ProfilePage extends BasePage {
         return this.form('password').locator('input[name="password2"]');
     }
 
-    /** The in-tab refusal notice headed "Errors occurred processing this form". */
+    /** The in-tab refusal notice headed "Errors occurred processing this form"; it fades about 6 s after it came. */
     passwordErrorNotice() {
         return this.form('password').locator('.pkp_notification', {
-            hasText: 'Errors occurred processing this form',
+            hasText: REFUSED_HEADING,
         });
     }
 
@@ -837,12 +960,7 @@ exports.ProfilePage = class ProfilePage extends BasePage {
         return this.form('password').locator(`label.error[for^="${name}-"]`);
     }
 
-    /** The tab's "Cancel" link (Rule 10c). */
-    passwordCancelLink() {
-        return this.form('password').getByRole('link', {name: 'Cancel', exact: true});
-    }
-
-    /** Fill the three boxes. */
+    /** Fill the three boxes ('' empties one; spaces around a password are kept as typed). */
     async fillPasswords({current, next, repeat = next}) {
         await this.currentPassword().fill(current);
         await this.newPassword().fill(next);
@@ -861,44 +979,6 @@ exports.ProfilePage = class ProfilePage extends BasePage {
     /** The tab's group headings, in order. */
     notificationGroups() {
         return this.form('notifications').locator('h4');
-    }
-
-    /**
-     * One event row: the `.section` holding the row's sentence (a `label`
-     * at the top of its `ul.checkbox_and_radiobutton`) and its two boxes.
-     */
-    notificationRow(sentence) {
-        return this.form('notifications')
-            .locator('.section')
-            .filter({has: this.page.locator('ul.checkbox_and_radiobutton > label', {hasText: sentence})});
-    }
-
-    /**
-     * The tab as data: `[{group, rows: [sentence, …]}, …]` in screen order
-     * (the `h4` headings and the `.section` rows are siblings inside
-     * `#notificationSettings`, so the grouping is read from the DOM order).
-     */
-    async notificationTable() {
-        return this.form('notifications').evaluate((form) => {
-            const groups = [];
-            for (const node of form.querySelectorAll('#notificationSettings > h4, #notificationSettings > .section')) {
-                if (node.tagName === 'H4') {
-                    groups.push({group: node.textContent.trim(), rows: []});
-                    continue;
-                }
-                const label = node.querySelector('ul.checkbox_and_radiobutton > label');
-                if (label && groups.length) {
-                    groups[groups.length - 1].rows.push(label.textContent.trim());
-                }
-            }
-            return groups;
-        });
-    }
-
-    /** Every row's sentence, in screen order, groups flattened. */
-    async notificationSentences() {
-        const table = await this.notificationTable();
-        return table.flatMap((entry) => entry.rows);
     }
 
     /** All "Enable these types of notifications." boxes. */

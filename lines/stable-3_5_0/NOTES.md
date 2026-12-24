@@ -130,3 +130,11 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **There is no "Confirm Access" page, no limit on failed sign-ins and no
   audit log**: the second server with `password_timeout` set behaves as the
   first, and `admin/confirmAccess` answers "404 Not Found".
+- **"Reviewing interests" suggests a stored interest only once its whole word
+  is typed**, letter case counting on PostgreSQL; a part of the word opens no
+  list. A preprint server's Roles tab has the box too.
+- **A new submission's first contributor carries the profile's ORCID iD**,
+  so its "Edit" shows the iD with "Delete" and no "Request verification".
+- **The row menu of Users & Roles and the wizard's step order** stop
+  `main`'s kept scripts inside a step while the process still exits 0
+  (U03's SW1, phases `contrib` and `imperson`).
