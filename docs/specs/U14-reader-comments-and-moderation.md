@@ -1013,7 +1013,7 @@ Left out of the scenarios above, by reason:
   - the guard for A14 (issue report `docs/issues/U14-A14-refused-comment-report-loses-reason.md`): once fixed, a reader whose report is refused because the session ended keeps "Report Comment" open with the typed reason under the "Error" window, and a report on a comment hidden meanwhile drops the comment from the list. [report 2026-10-26]
   - the Comments page's browser tab reading "Comments | {journal}" on each of its lists and after a reload (Rule 10; A13) [report 2026-10-04]
   - the guard for A26 (issue report `docs/issues/U76-A65-author-original-article-comments-never-show.md`): once fixed, an article published as "Author's Original" with public comments on shows both blocks, its part headed "Author's Original 1.0 (0)" with the comment box, and its page's script runs without failing; waits for the fix (Rule 3; A26) [report 2026-12-18]
-  - the guard for A28 (issue report `docs/issues/U14-A28-refused-comment-gives-no-reason.md`): once fixed, a reader who submits a comment on an article taken down since the page was opened reads the server's reason in the "Error" window, the text still in the box; waits for the fix (Rule 5; A28) [report 2026-12-24]
+  - the guard for A28 (pkp-e2e#1305, issue report `docs/issues/U14-A28-refused-comment-gives-no-reason.md`): once fixed, a reader who submits a comment on an article taken down since the page was opened reads the server's reason in the "Error" window, the text still in the box; waits for the fix (Rule 5; A28) [report 2026-12-24]
 - **Rarely met**:
   - an Editor whose role does not permit settings changes, refused the "Comments" tab and still opening the Comments page {OJS OMP} (Actors rows 5 and 6; a preprint server has no second manager-level role to untick): unticking "Permit changes to Settings" on a role is a setup few journals make, not a state an editor meets in an ordinary week
   - a Site Administrator holding no manager role in the journal, with no task row in their Tasks panel (Actors row 7): the state needs the Site Administrator's manager role ended on their own edit page, a setup no journal makes in an ordinary week
@@ -2627,7 +2627,7 @@ try again.", the text still in the box. `ore` (OJS `430b5e4fba`) sends
 `publicationId`: a version published meanwhile was answered 422 "You are
 only allowed to comment on the most recently published publication.", in
 the same window.
-Issue report: docs/issues/U14-A28-refused-comment-gives-no-reason.md.
+Issue report: [pkp-e2e#1305](https://github.com/pkp/e2e/issues/1305) ([docs/issues/U14-A28-refused-comment-gives-no-reason.md](../issues/U14-A28-refused-comment-gives-no-reason.md)).
 
 <a id="fn-f-omp1"></a>
 **f-omp1 — OMP1.** Footnote m: `omp/pages/management/SettingsHandler::__construct()`

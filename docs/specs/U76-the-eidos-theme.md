@@ -1803,7 +1803,7 @@ account. The footnote holds the accounts, passwords and tooling recipe.
 Left out of the scenarios above, by reason:
 
 - **Planned**:
-  - the guard for A88 (issue report `docs/issues/U76-A88-eidos-preview-offers-comment-form.md`): once fixed, with Eidos and public comments on, the "Comments" tab of an unpublished article's preview has no form to add a comment, and a published article's has one; waits for the fix (Rule 37b; A88) [report 2026-12-24]
+  - the guard for A88 (pkp-e2e#1304, issue report `docs/issues/U76-A88-eidos-preview-offers-comment-form.md`): once fixed, with Eidos and public comments on, the "Comments" tab of an unpublished article's preview has no form to add a comment, and a published article's has one; waits for the fix (Rule 37b; A88) [report 2026-12-24]
 - **Rarely met**:
   - menus placed in the "homepage" and "policy" areas, shown in the
     "About the Journal with Homepage Menu" block and the footer
@@ -4577,7 +4577,7 @@ signed in and does not read `publications`, which
 submission 12, in review, showed "Add a comment", the box and "Submit
 comment" under Eidos and no form under the Default Theme; article 17,
 published, showed the form.
-Issue report: docs/issues/U76-A88-eidos-preview-offers-comment-form.md.
+Issue report: [pkp-e2e#1304](https://github.com/pkp/e2e/issues/1304) ([docs/issues/U76-A88-eidos-preview-offers-comment-form.md](../issues/U76-A88-eidos-preview-offers-comment-form.md)).
 
 ## Reference — entry points & surfaces
 
