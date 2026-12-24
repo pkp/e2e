@@ -493,7 +493,7 @@ test.describe('sections', () => {
         await list.selectOption({label: 'Articles'});
         const moved = await saveEntry(page);
         expect(moved.ok(), 'the "Preprint entry" save is accepted').toBe(true);
-        await expect(page.getByRole('status').filter({hasText: 'Saved'}).first()).toBeVisible({timeout: T});
+        await expect(page.locator('.pkpFormPage__status', {hasText: 'Saved'}).first()).toBeVisible({timeout: T});
         await expect(page.locator('.pkpFieldError').filter({visible: true})).toHaveCount(0);
         await openEntry(page, tag, item.submissionId);
         await expect(page.locator('select[name="sectionId"] option:checked')).toHaveText(whole('Articles'));

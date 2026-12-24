@@ -179,6 +179,11 @@ a key built later is deleted from this list.
 - Submission: `contributors[].creditRoles` (a contributor's CRediT roles with
   their degrees; U48's generated "JATS XML" read of a role and its degree
   waits under "No seed" for it).
+- Submission: `contributors[].orcid` and `contributors[].orcidIsVerified` (an
+  iD on a contributor other than the submitter, as `author` takes them; the
+  publish window's ORCID warnings need two such people); `galleys[]` with a
+  dependent file (added on screen before the publish: a published version's
+  galley window offers no "Upload File" on OJS and OPS).
 - User: `users[].country` (the profile's country; a contributor copied from a
   throwaway account has none, and the contributor "Edit" window refuses a
   save without one, so U21 S5 picks it in that window).
@@ -282,10 +287,9 @@ a key built later is deleted from this list.
   a scenario that assigns through the form seeds the user in the context and
   leaves them out of `participants[]`.
 - `participants[]` with `role: 'sectionEditor'` seeds a Moderator on OPS.
-- `Repo::stageAssignment()->build()` uses `firstOr`. Re-assigning the same
-  user and role silently keeps the existing row and drops new flags such as
-  `canChangeMetadata`. If a participant needs different flags from the
-  automatic author assignment, use a different user as the submitter.
+- A `participants[]` entry for somebody the submit has assigned already (the
+  submitter as author, a section's own editor) sets the flags it names on
+  that assignment and leaves the others as they are.
 - A second `reviewRounds[]` entry builds round 2 with its reviewer, which is
   the one way to reach "Cancel Review Round" with a reviewer on it. A declined
   preprint (OPS) opens on its publication tab ("Title & Abstract"), with

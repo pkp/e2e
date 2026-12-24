@@ -221,7 +221,7 @@ async function savePublicationSettings(page, screen) {
     const response = await answered;
     const body = (await response.text().catch(() => '')).slice(0, 400);
     expect(response.status(), `Publication Settings "Save" answered ${response.status()}: ${body}`).toBe(200);
-    await expect(page.locator('[role="status"]:has-text("Saved")')).toBeVisible({timeout: 30_000});
+    await expect(page.locator('.pkpFormPage__status', {hasText: 'Saved'})).toBeVisible({timeout: 30_000});
 }
 
 test.describe('issues (serial)', () => {

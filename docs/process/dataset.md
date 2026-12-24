@@ -81,8 +81,10 @@ what the team's installs hold (harness.md "Dataset fleets").
 - Mail: every dataset user's address is `<username>@mailinator.com`
   (`pkpadmin@mailinator.com` for `admin`), the same in all three apps, so
   a mailbox read on a slot's Mailpit is scoped by recipient and time, not
-  by app. The dataset's own config runs the job runner and the scheduled
-  tasks on web requests (`job_runner = On`, `task_runner = On`), as a
+  by app or version: walks that run side by side put the app and version in
+  the title or text they mail, and read by it. The dataset's own config
+  runs the job runner and the scheduled tasks on web requests
+  (`job_runner = On`, `task_runner = On`), as a
   team install does and unlike the campaign fleets, so mail a job sends
   goes out without `drainJobs()`.
 - Submission IDs and names come from the Cypress data build, whose order

@@ -230,6 +230,9 @@ function probeApps() {
     if (process.env.ONLY) {
         const only = parse(process.env.ONLY);
         list = list.filter((name) => only.includes(name));
+        if (!list.length) {
+            throw new Error(`probe: ONLY=${process.env.ONLY} leaves no app to run — ONLY takes app names (${all.join(', ')}); name a script's own part switch PART or PHASES`);
+        }
     }
     for (const name of list) {
         if (!APPS[name]) {
@@ -531,7 +534,7 @@ function watchNotices() {
  * @param {object} app the bag from withApp
  * @param {{storageState?: object|string, headless?: boolean, record?: boolean, args?: string[], locale?: string}} [options]
  *   `locale` is the language the browser prefers (`fr-CA`: its Accept-Language and `navigator.language`).
- *   `args` are extra Chromium switches (a `--host-resolver-rules` that maps made-up host names to this machine).
+ *   `args` are extra Chromium switches (a `--host-resolver-rules` that maps made-up host names to this machine; `page.request` does not follow it, a `fetch` inside the page does).
  *   `record: false` attaches no response or console listener, and `apiAs` on its pages records nothing, so the run
  *   record stays empty for a check that must leave no address behind.
  */

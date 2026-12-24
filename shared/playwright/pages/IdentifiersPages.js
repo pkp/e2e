@@ -215,7 +215,7 @@ exports.PublisherIdSettings = class PublisherIdSettings extends BasePage {
         );
         await this.form().getByRole('button', {name: 'Save', exact: true}).click();
         await saved;
-        await expect(this.page.locator('[role="status"]').filter({hasText: 'Saved'}).first()).toBeVisible({
+        await expect(this.page.locator('.pkpFormPage__status', {hasText: 'Saved'}).first()).toBeVisible({
             timeout: 30_000,
         });
     }

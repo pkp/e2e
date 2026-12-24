@@ -201,12 +201,14 @@ instead).
     `opacity: 0` under a styled button. `setInputFiles()` on the input works;
     clicking the button opens a real OS dialog.
 14. **Form saves, refusals and page notices.**
-    - **14a. `[role="status"]:has-text("Saved")`** is the canonical
+    - **14a. `.pkpFormPage__status` with the text "Saved"** is the canonical
       form-save confirmation. Wait on it before reloading or asserting
-      persistence. "Saving" and "Saved" coexist for a beat as two
-      `.pkpFormPage__status` spans, so filter by text, never a bare
-      `toHaveText`. A successful Vue settings save shows only that inline
-      status for about five seconds and no page notice.
+      persistence. "Saving" and "Saved" coexist for a beat as two such
+      spans, so filter by text, never a bare `toHaveText`. Never look for
+      "Saved" in `[role="status"]` across the page: the notices' own box
+      has that role, and "The form was not saved…" matches there. A
+      successful Vue settings save shows only that inline status for about
+      five seconds and no page notice.
     - **14b. A refused Vue save** raises the page notice "The form was not
       saved because…" (or the 401/403 answer's error text), and its field
       errors carry class `pkpFieldError` (a `[class*=error]` sweep misses

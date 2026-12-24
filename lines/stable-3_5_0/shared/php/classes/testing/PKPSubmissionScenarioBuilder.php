@@ -750,6 +750,10 @@ abstract class PKPSubmissionScenarioBuilder
                     'userGroup' => $userGroup,
                     'recommendOnly' => $recommendOnly,
                     'canChangeMetadata' => $canChangeMetadata,
+                    'flags' => array_filter([
+                        'recommendOnly' => $participantSpec->has('recommendOnly') ? $recommendOnly : null,
+                        'canChangeMetadata' => $participantSpec->has('canChangeMetadata') ? $canChangeMetadata : null,
+                    ], fn ($flag) => $flag !== null),
                 ];
             }
         }
@@ -1048,13 +1052,19 @@ abstract class PKPSubmissionScenarioBuilder
         // start from the role's recommendOnly / permitMetadataEdit; no
         // email or notification — recorded parity deviation).
         foreach ($participantPlans as $plan) {
-            Repo::stageAssignment()->build(
+            $assignment = Repo::stageAssignment()->build(
                 $submissionId,
                 $plan['userGroup']->id,
                 $plan['user']->getId(),
                 $plan['recommendOnly'],
                 $plan['canChangeMetadata']
             );
+            // build() returns a row the submit made already (the author's, a
+            // section's own editor's) as it stands: the boxes the spec names
+            // are stored on it, as that window's "Edit" does.
+            if ($plan['flags']) {
+                $assignment->update($plan['flags']);
+            }
         }
 
         // "Submission Files" › "Upload" by the team, after the submit and

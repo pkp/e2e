@@ -109,7 +109,7 @@ async function saveSettingsForm(managerPage, anchor) {
         .getByRole('button', {name: 'Save', exact: true})
         .click();
     await saved;
-    await expect(managerPage.locator('[role="status"]:has-text("Saved")')).toBeVisible({
+    await expect(managerPage.locator('.pkpFormPage__status', {hasText: 'Saved'})).toBeVisible({
         timeout: 30_000,
     });
 }

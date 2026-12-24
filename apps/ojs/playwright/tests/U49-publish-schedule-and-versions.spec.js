@@ -1684,7 +1684,7 @@ test.describe('publish, schedule & versions', () => {
             // The page shows "Saved" (Fields; the form's footer note lasts
             // five seconds, so it is read with the save it follows).
             await expect(
-                managerPage.locator('[role="status"]').filter({hasText: 'Saved'}).first()
+                managerPage.locator('.pkpFormPage__status', {hasText: 'Saved'}).first()
             ).toBeVisible({timeout: 5_000});
         }).toPass({intervals: [1_000, 2_000], timeout: 90_000});
 

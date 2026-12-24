@@ -676,6 +676,6 @@ exports.ServerSettingsPages = class ServerSettingsPages extends BasePage {
         const saveBody = await response.json();
         const statement = saveBody.privacyStatement?.en ?? '';
         expect(statement.replace(/<[^>]+>|&nbsp;|\s/g, '')).toBe('');
-        await expect(this.page.locator('[role="status"]').filter({hasText: 'Saved'})).toBeVisible();
+        await expect(this.page.locator('.pkpFormPage__status', {hasText: 'Saved'})).toBeVisible();
     }
 };

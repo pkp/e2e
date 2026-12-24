@@ -478,7 +478,7 @@ test.describe('Registration & account validation (U02)', () => {
         await managerPage.keyboard.press('Backspace');
         await expect(editor).toHaveText('');
         await saveSettingsForm(managerPage, privacyPanel);
-        await expect(managerPage.getByRole('status').filter({hasText: 'Saved'})).toBeVisible({
+        await expect(managerPage.locator('.pkpFormPage__status', {hasText: 'Saved'})).toBeVisible({
             timeout: 20_000,
         });
 

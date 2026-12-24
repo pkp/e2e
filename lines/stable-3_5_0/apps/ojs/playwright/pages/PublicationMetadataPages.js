@@ -305,7 +305,7 @@ exports.PublicationScreen = class PublicationScreen {
         await this.saveButton().click();
         const response = await saved;
         await expect(
-            this.page.locator('[role="status"]:has-text("Saved")')
+            this.page.locator('.pkpFormPage__status', {hasText: 'Saved'})
         ).toBeVisible({timeout: 30_000});
         return response;
     }

@@ -644,7 +644,7 @@ exports.CommentsSettingsTab = class CommentsSettingsTab extends BasePage {
     }
 
     savedStatus() {
-        return this.page.locator('[role="status"]', {hasText: 'Saved'});
+        return this.form().locator('.pkpFormPage__status', {hasText: 'Saved'});
     }
 
     /**

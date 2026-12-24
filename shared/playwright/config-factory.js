@@ -270,6 +270,9 @@ function definePkpConfig({appName, appRoot, suiteDir, sharedTestDir, basePort}) 
         use: {
             ...devices['Desktop Chrome'],
             baseURL: `http://127.0.0.1:${basePort}`,
+            // A press on a control that is not there fails after a minute, not at
+            // the end of a test.slow() test's three or four.
+            actionTimeout: 60_000,
             // 'retain-on-failure' records a full trace per test and discards
             // it on pass — ~12% of suite wall time and half the CPU (2026-08-21
             // perf research). With retries 0 'on-first-retry' never records;

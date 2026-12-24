@@ -248,7 +248,7 @@ exports.PublicationScreen = class PublicationScreen {
         await this.saveButton().click();
         const savedResponse = await saved;
         await expect(
-            this.page.locator('[role="status"]', {hasText: 'Saved'}).first()
+            this.page.locator('.pkpFormPage__status', {hasText: 'Saved'}).first()
         ).toBeVisible({timeout: 30_000});
         // The saved publication JSON — callers can verify what actually
         // persisted (a late component refresh can remount the form and

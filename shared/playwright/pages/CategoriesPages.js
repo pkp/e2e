@@ -1054,7 +1054,7 @@ class PublicationEntryPage extends BasePage {
         );
         await this.saveButton().click();
         const response = await saved;
-        await expect(this.page.locator('[role="status"]').filter({hasText: 'Saved'}).first()).toBeVisible({timeout: T});
+        await expect(this.page.locator('.pkpFormPage__status', {hasText: 'Saved'}).first()).toBeVisible({timeout: T});
         return response;
     }
 }
