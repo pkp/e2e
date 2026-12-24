@@ -1,6 +1,6 @@
 ---
 name: orcid-integration
-status: draft
+status: verified
 ---
 
 # ORCID integration
