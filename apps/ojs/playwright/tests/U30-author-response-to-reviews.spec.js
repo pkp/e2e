@@ -20,7 +20,8 @@
  * throwaway users whose addresses carry app + test, scenario 9 one through
  * `review: {defaultReviewPublicVisibility: true}`, scenario 11 one with
  * its own throwaway Author and co-author (it disables the co-author's
- * account, which a ready account must never be); scenario 6 adds a
+ * account, which a ready account must never be) and two submissions, both
+ * seeded before the account is disabled; scenario 6 adds a
  * scratch journal with its own throwaway Author, and sends its console
  * requests from the signed-in page (footnote s). There is no scenario-API
  * key for a submitted author response, so the response states are reached by
@@ -1929,7 +1930,7 @@ test.describe('author response to reviews', () => {
         await expect(alexCard.submitButton()).toHaveCount(0);
     });
 
-    test('S11: the author who responded, disabled and then removed', async ({asUser, ojsApi}, testInfo) => {
+    test('S11: the author who responded, disabled and then removed', async ({asUser, ojsApi, pkpMail}, testInfo) => {
         test.slow();
         const tag = makeTag('s11', testInfo);
         const startDay = installDay();
@@ -1949,13 +1950,23 @@ test.describe('author response to reviews', () => {
                 {username: coauthor, roles: ['author'], givenName: 'Ben', familyName: 'Beta'},
             ],
         });
-        const {submissionId} = await seedReviewedRound(ojsApi, tag, {
+        const authorMail = `${author}@mail.test`;
+        const coauthorMail = `${coauthor}@mail.test`;
+        const shape = {
             context: tag,
             submitter: author,
             reviewers: [{username: rev, status: 'completed', confirmed: true}],
             participants: [{username: coauthor, role: 'author'}],
-            contributors: [{givenName: 'Ben', familyName: 'Beta', email: `${coauthor}@mail.test`}],
+        };
+        const {submissionId, title} = await seedReviewedRound(ojsApi, tag, {
+            ...shape,
+            title: `First ${tag}`,
+            contributors: [{givenName: 'Ben', familyName: 'Beta', email: coauthorMail}],
         });
+        // The second submission, never asked, without the co-author on its
+        // Contributors list, seeded while both accounts are enabled. Neither
+        // title contains the other: the mailboxes are counted by title.
+        const second = await seedReviewedRound(ojsApi, tag, {...shape, title: `Second ${tag}`});
 
         // Given: the request sent, and the co-author's response submitted.
         const managerPage = await (await asUser(mgr)).newPage();
@@ -1976,12 +1987,12 @@ test.describe('author response to reviews', () => {
         await window.expectClosed();
         await coCard.expectStatus(STATUS.submittedBy(COAUTHOR));
 
-        // The co-author's account disabled: her row stays, last, with "View
-        // Response", which opens the response; her "…" holds "View" and
+        // The co-author's account disabled: their row stays, last, with "View
+        // Response", which opens the response; their "…" holds "View" and
         // "Delete", both enabled (Rule 10).
         const users = new UsersListPage(managerPage, tag);
         await users.goto();
-        const coRow = users.row(`${coauthor}@mail.test`);
+        const coRow = users.row(coauthorMail);
         await users.chooseAction(coRow, 'Disable User');
         const disable = new DisableUserWindow(managerPage, `Disable ${COAUTHOR}`);
         await disable.expectForm();
@@ -2011,8 +2022,38 @@ test.describe('author response to reviews', () => {
         await expect(table.menuItem('Delete')).toBeDisabled();
         await table.closeRowMenu();
 
+        // The request page with the co-author disabled: on the second
+        // submission's round the table lists the Author's row alone, ready
+        // (the same read found two rows on the first), and "To" holds the
+        // Author's chip alone (Rule 4b).
+        await gotoReady(managerPage, () => managerWorkflow.gotoEditorial(second.submissionId));
+        await table.expectVisible();
+        await table.expectStatus(AUTHOR, STATUS.ready);
+        await expect(table.rows()).toHaveCount(1);
+        await expect(table.row(COAUTHOR)).toHaveCount(0);
+        await expect(table.requestResponseButton()).toBeEnabled({timeout: 30_000});
+        await table.requestResponseButton().click();
+        const requestPage = new RequestAuthorResponsePage(managerPage, tag);
+        await requestPage.expectLoaded();
+        await expect(requestPage.recipientChip(AUTHOR)).toHaveCount(1);
+        await expect(requestPage.recipientChips()).toHaveCount(1);
+
+        // The request goes to the enabled author alone. Controls: the
+        // Author's own email for this submission, and the first submission's
+        // request in the co-author's mailbox, read the same way.
+        await requestPage.submit();
+        await pkpMail.find({to: coauthorMail, contains: title, subject: REQUEST_SUBJECT});
+        await pkpMail.expectNone({
+            to: coauthorMail,
+            contains: second.title,
+            subject: REQUEST_SUBJECT,
+            afterControl: {to: authorMail, contains: second.title, subject: REQUEST_SUBJECT},
+        });
+        expect(await pkpMail.count({to: authorMail, contains: second.title, subject: REQUEST_SUBJECT})).toBe(1);
+
         // Enabled again, then removed from the Participants panel: with no
-        // reload, the table still lists her row, last, with "View Response".
+        // reload, the first submission's table still lists their row, last,
+        // with "View Response".
         await users.goto();
         await users.chooseAction(coRow, 'Enable User');
         const enable = new DisableUserWindow(managerPage, `Enable ${COAUTHOR}`);
