@@ -950,11 +950,6 @@ function noContributorsLine(page) {
     return page.locator('.listPanel--contributor').getByText('No items found.', {exact: true});
 }
 
-/** The For the Editors step's "Series" choice by the series' title ("None" preselected). */
-function seriesRadio(page, title) {
-    return page.getByRole('radio', {name: title, exact: true});
-}
-
 /**
  * On an open wizard's "Details", walk to "For the Editors", pick the
  * series and press "Continue": "Review" opens, and the step's save has
@@ -1093,7 +1088,6 @@ module.exports = {
     stepSaveCarrying,
     closeChangeSettings,
     noContributorsLine,
-    seriesRadio,
     pickSeriesAndReview,
     sectionClosedHeading,
     continueInAnyLanguage,
