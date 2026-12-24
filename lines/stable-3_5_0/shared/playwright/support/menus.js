@@ -4,28 +4,21 @@
  * Closing an open ui-library "More Actions" menu (`DropdownActions`)
  * without choosing an item.
  *
- * `DropdownActions` is a reka-ui `DropdownMenu` (non-modal) since
- * ui-library#1006 (pkp-lib#12647); before it, it was a headlessui 1.7
- * Menu. The menu content renders inline beside its button, only while
- * open, as `[data-reka-menu-content][role="menu"]`, and it is a reka-ui
- * dismissable layer: Escape closes the topmost layer only, so an Escape
- * pressed while the menu is open closes the menu and leaves the workflow
- * panel or side window behind it open.
- *
- * Under headlessui the focus reached the menu two animation frames after
- * the button's click and only the menu element handled Escape; an Escape
- * sent through `page.keyboard` in that window closed the enclosing reka-ui
- * dialog instead (patterns.md locator pitfall 7; U30 S4,
- * .reports/flake-s26/u30/diagnosis.md). `locator.press()` on the menu
- * stays the one way to close it: it reaches the menu whatever the
- * frame timing, and a menu that is not open fails the press instead of
- * sending a stray Escape to the page.
+ * On `stable-3_5_0` `DropdownActions` is a headlessui 1.7 `Menu`: its
+ * content, `[role="menu"]` with an `id` that starts `headlessui-menu-items`,
+ * renders inline beside its button, only while open. Focus reaches it two
+ * animation frames after the button's click and only the menu element
+ * handles Escape; an Escape sent through `page.keyboard` in that window
+ * closes the enclosing dialog instead (patterns.md locator pitfall 7).
+ * `locator.press()` on the menu is the way to close it: it focuses the menu
+ * first, and a menu that is not open fails the press instead of sending a
+ * stray Escape to the page.
  */
 const {expect} = require('@playwright/test');
 
-/** The open "More Actions" menu (reka-ui menu content, `role="menu"`). */
+/** The open "More Actions" menu (headlessui `MenuItems`, `role="menu"`). */
 function openMenu(page) {
-    return page.locator('[data-reka-menu-content][role="menu"]');
+    return page.locator('[role="menu"][id^="headlessui-menu-items"]');
 }
 
 /**

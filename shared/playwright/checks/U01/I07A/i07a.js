@@ -163,7 +163,8 @@ forEachApp(async (app) => {
         const menu = LS.publicUserMenu(page);
         const out = {count: await menu.count()};
         if (!out.count) return out;
-        const toggle = menu.getByRole('button', {name: new RegExp(`^${username}`)}).first();
+        const byName = {name: new RegExp(`^\\s*${username}`)}; // a link on stable-3_5_0
+        const toggle = menu.getByRole('button', byName).or(menu.getByRole('link', byName)).first();
         await toggle.waitFor({timeout: T}).catch(() => {});
         out.toggle = await toggle.getAttribute('data-toggle').catch(() => null);
         await page.waitForFunction((u) => {

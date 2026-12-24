@@ -6,8 +6,8 @@
  * user menu and its "Logout" / "Logout as" entries, the reader-facing
  * pages' user menu, the Login As confirmation dialog, the Users & Roles row
  * menu, the lost-password and set-a-new-password pages, the forced "Change
- * Password" form, the review stage's "Create New Reviewer" form, the two
- * refusal pages of a hand-built Login As address, the Login form's refusal
+ * Password" form, the review stage's "Create New Reviewer" form, the
+ * refusal pages of a hand-built Login As address and of Administration, the Login form's refusal
  * line (the generic failure, the disabled-account sentence), and the session helpers
  * (an anonymous context, a fresh UI sign-in, a "browser restart" that
  * carries only the expiry-dated cookies).
@@ -20,13 +20,80 @@ const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {getPassword} = require('../../../../shared/playwright/data/users.js');
+const {legacyAnswerApplied} = require('../../../../shared/playwright/support/legacy.js');
+const {closeMenu} = require('../../../../shared/playwright/support/menus.js');
 
 const LOGIN_AS_CONFIRM =
     'Log in as this user? All actions you perform will be attributed to this user.';
 const LOGGED_IN_AS = 'You are currently logged in as';
 const GENERIC_LOGIN_ERROR = 'Invalid username/email or password. Please try again.';
+const ERRORS_OCCURRED = 'Errors occurred processing this form:';
 const ACCOUNT_DISABLED =
     'Your account has been disabled. Please contact the administrator for more information.';
+
+/**
+ * Press a password form's button for a refusal the browser makes (an empty
+ * required box): "This field is required." stands under each of the `boxes`
+ * empty boxes, the address stays, and no request but the page's own reads
+ * left meanwhile. Returns the POSTs sent (none expected); the caller pairs
+ * it with a press that does send one, read the same way (`pressAndCount`).
+ */
+async function pressRefusedInBrowser(page, form, button, boxes) {
+    const address = page.url();
+    const posts = [];
+    const onRequest = (request) => {
+        if (request.method() === 'POST') posts.push(request.url());
+    };
+    page.on('request', onRequest);
+    try {
+        // The form's own script makes the refusal; pressed before it is
+        // bound, the empty form would go to the site.
+        await legacyAnswerApplied(page, /** @type {string} */ (await form.getAttribute('id')));
+        await button.click();
+        await expect(form.getByText('This field is required.', {exact: true})).toHaveCount(boxes);
+    } finally {
+        page.off('request', onRequest);
+    }
+    expect(page.url(), 'the refused press left the page where it was').toBe(address);
+    return posts;
+}
+
+/**
+ * A refusal the site makes: the form is back with "Errors occurred
+ * processing this form:" and `sentence` as its one line, above the boxes.
+ */
+async function expectRefusedAtTop(form, sentence) {
+    const errors = form.locator('#formErrors');
+    await expect(errors.getByRole('listitem')).toHaveText([sentence]);
+    await expect(errors.getByText(ERRORS_OCCURRED, {exact: true})).toBeVisible();
+    // Above the boxes: the boxes' area follows the list inside the form.
+    await expect(form.locator('#formErrors ~ *').filter({has: form.page().locator('input[name="password"]')})).toHaveCount(1);
+}
+
+/**
+ * Type into a password box, leave the box, then open another address: the
+ * browser asks its own question about leaving, answered "leave". Fails when
+ * no question comes. The box must be typed in and left (Tab) for the form
+ * to count as changed; a `fill()` alone does not mark it.
+ */
+async function leaveHalfFilled(page, form, box, text, address) {
+    await legacyAnswerApplied(page, /** @type {string} */ (await form.getAttribute('id')));
+    await box.pressSequentially(text);
+    await box.press('Tab');
+    await expect(box).toHaveValue(text);
+    const asked = [];
+    const leave = (dialog) => {
+        asked.push(dialog.type());
+        dialog.accept().catch(() => {});
+    };
+    page.on('dialog', leave);
+    try {
+        await page.goto(address);
+    } finally {
+        page.off('dialog', leave);
+    }
+    expect(asked, "the browser's own question about leaving, once").toEqual(['beforeunload']);
+}
 
 /**
  * The top-right user menu (initials button + its dropdown). While
@@ -159,6 +226,13 @@ exports.UserMenu = class UserMenu extends BasePage {
         return /** @type {string} */ (href);
     }
 
+    /** Press "Edit Profile" and wait for the profile's address. */
+    async editProfile() {
+        await this.open();
+        await this.root.getByRole('link', {name: 'Edit Profile', exact: true}).click();
+        await this.page.waitForURL(/\/user\/profile/, {waitUntil: 'commit', timeout: 15_000});
+    }
+
     /** Press "Logout" and wait for the Login page (Rule 6). */
     async logout() {
         await this.open();
@@ -250,6 +324,10 @@ exports.SiteUserMenu = class SiteUserMenu extends BasePage {
     constructor(page) {
         super(page);
         this.root = page.locator('#navigationUser');
+        // The menu's top level (the username alone when signed in) and the
+        // entries under the username.
+        this.topItems = this.root.locator(':scope > li > a');
+        this.entries = this.root.locator(':scope > li li a');
         this.logoutLink = this.root.getByRole('link', {name: 'Logout', exact: true});
     }
 
@@ -264,15 +342,51 @@ exports.SiteUserMenu = class SiteUserMenu extends BasePage {
     }
 
     /**
-     * Open the menu and press "Logout"; lands on the Login page (Rule 6).
+     * Open the menu under the signed-in username.
      * The name is a plain link until the theme's script swaps it for a
      * drop-down button (`data-toggle="dropdown"`, default theme `js/main.js`);
      * a press before that follows the link and the menu never opens (seen on
      * the OMP suite, CI 37724191553), so the press waits for the button.
      */
-    async logout(username) {
+    async open(username) {
         await expect(this.toggle(username)).toHaveAttribute('data-toggle', 'dropdown');
         await this.toggle(username).click();
+        await expect(this.entries.last()).toBeVisible();
+    }
+
+    /**
+     * The header of a public page while impersonating (Rule 13a): the
+     * impersonated username alone, the menu under it "Dashboard", "View
+     * Profile" and "Logout as {username}", and no "You are currently logged
+     * in as" anywhere on the page. Leaves the menu open.
+     *
+     * @param {string} username the impersonated account
+     * @param {string} impersonator the account behind it, named nowhere
+     */
+    async expectWearing(username, impersonator) {
+        await expect(this.topItems).toHaveCount(1);
+        await expect(this.toggle(username)).toBeVisible();
+        await this.open(username);
+        await expect(this.entries).toHaveText(['Dashboard', 'View Profile', `Logout as ${username}`]);
+        await expect(this.root).not.toContainText(impersonator);
+        await expect(this.page.getByText(LOGGED_IN_AS)).toHaveCount(0);
+    }
+
+    /**
+     * On the menu `expectWearing` left open, press "Logout as {username}"
+     * and wait to land away from /login (Rule 15).
+     */
+    async logoutAs(username) {
+        await this.entries.filter({hasText: `Logout as ${username}`}).click();
+        await this.page.waitForURL((url) => !url.pathname.includes('/login'), {
+            waitUntil: 'commit',
+            timeout: 30_000,
+        });
+    }
+
+    /** Open the menu and press "Logout"; lands on the Login page (Rule 6). */
+    async logout(username) {
+        await this.open(username);
         await expect(this.logoutLink).toBeVisible();
         await this.logoutLink.click();
         await this.page.waitForURL(/\/login/, {waitUntil: 'commit', timeout: 15_000});
@@ -321,12 +435,24 @@ exports.UsersRolesMenu = class UsersRolesMenu extends BasePage {
         super(page);
         this.searchBox = page.getByRole('searchbox');
         this.items = page.getByRole('menuitem');
+        this.rows = page.getByRole('table', {name: /^Current Users \(/}).locator('tbody tr');
     }
 
-    /** Narrow the Current Users table by a name (the search commits on Enter). */
+    /**
+     * Narrow the Current Users table by a name (the search commits on Enter)
+     * and wait until the table shows the answer's rows: a row sought may
+     * have been listed all along, and a menu opened on it before the answer
+     * is drawn closes when the rows are.
+     */
     async search(term) {
         await this.searchBox.fill(term);
+        const answer = this.page.waitForResponse(
+            (r) => /\/api\/v1\/users\?/.test(r.url()) && r.url().includes('searchPhrase='),
+            {timeout: 30_000}
+        );
         await this.searchBox.press('Enter');
+        const {items} = await (await answer).json();
+        await expect(this.rows).toHaveText(items.map((user) => new RegExp(escapeRegExp(user.email))));
     }
 
     menuItem(name) {
@@ -340,11 +466,7 @@ exports.UsersRolesMenu = class UsersRolesMenu extends BasePage {
     }
 
     async close() {
-        // headlessui moves focus into the menu a frame after the button's
-        // click and handles Escape only there; an Escape sent to the page
-        // in that frame hits the button and is ignored (ci-triage, U01 S7,
-        // 2026-09-13). Pressing it on the menu itself focuses it first.
-        await this.items.first().locator('xpath=ancestor::*[@role="menu"][1]').press('Escape');
+        await closeMenu(this.page);
         await expect(this.items).toHaveCount(0);
     }
 };
@@ -409,6 +531,7 @@ exports.ResetPasswordPage = class ResetPasswordPage extends BasePage {
     constructor(page) {
         super(page);
         this.heading = page.getByRole('heading', {name: 'Reset Password'});
+        this.form = page.locator('form#updateResetPassword');
         this.passwordInput = page.locator('input[name="password"]');
         this.password2Input = page.locator('input[name="password2"]');
         this.saveButton = page.getByRole('button', {name: 'Save', exact: true});
@@ -427,13 +550,38 @@ exports.ResetPasswordPage = class ResetPasswordPage extends BasePage {
         await expect(this.passwordInput).toBeVisible();
     }
 
-    async setPassword(password) {
-        await this.expectForm();
+    /** Type "New password" and "Repeat new password" and press "Save" (no wait for the answer). */
+    async save(password, repeated = password) {
         await this.passwordInput.fill(password);
-        await this.password2Input.fill(password);
+        await this.password2Input.fill(repeated);
         await this.saveButton.click();
+    }
+
+    /** "Password has been updated successfully…" with its "Login" link. */
+    async expectUpdated() {
         await expect(this.updated).toBeVisible();
         await expect(this.loginLink).toBeVisible();
+    }
+
+    async setPassword(password) {
+        await this.expectForm();
+        await this.save(password);
+        await this.expectUpdated();
+    }
+
+    /** "Save" with both boxes empty: the form's own refusal; the POSTs sent (none expected). */
+    async saveEmpty() {
+        return pressRefusedInBrowser(this.page, this.form, this.saveButton, 2);
+    }
+
+    /** The site refused the "Save": `sentence` at the top of the form. */
+    async expectRefused(sentence) {
+        await expectRefusedAtTop(this.form, sentence);
+    }
+
+    /** Type in "New password", then open `address`, agreeing to leave. */
+    async leaveHalfFilled(text, address) {
+        await leaveHalfFilled(this.page, this.form, this.passwordInput, text, address);
     }
 
     async expectDeadLink() {
@@ -469,16 +617,27 @@ exports.ChangePasswordPage = class ChangePasswordPage extends BasePage {
     }
 
     /** Type the current password and the new one twice, press "OK" (no wait for the landing). */
-    async change(currentPassword, newPassword) {
+    async change(currentPassword, newPassword, repeated = newPassword) {
         await this.currentPasswordInput.fill(currentPassword);
         await this.passwordInput.fill(newPassword);
-        await this.password2Input.fill(newPassword);
+        await this.password2Input.fill(repeated);
         await this.okButton.click();
     }
 
-    /** A refusal in the list above the form ("Errors occurred processing this form:"). */
-    refusal(text) {
-        return this.page.getByRole('main').getByRole('link', {name: text, exact: true});
+    /** "OK" with the three password boxes empty: the form's own refusal; the POSTs sent (none expected). */
+    async pressOkEmpty() {
+        return pressRefusedInBrowser(this.page, this.form, this.okButton, 3);
+    }
+
+    /** The site refused the "OK": `sentence` at the top of the form, still "Change Password". */
+    async expectRefused(sentence) {
+        await expectRefusedAtTop(this.form, sentence);
+        await expect(this.heading).toBeVisible();
+    }
+
+    /** Type in "New password", then open `address`, agreeing to leave. */
+    async leaveHalfFilled(text, address) {
+        await leaveHalfFilled(this.page, this.form, this.passwordInput, text, address);
     }
 };
 
@@ -503,9 +662,10 @@ exports.CreateReviewerWindow = class CreateReviewerWindow extends BasePage {
      * "Add Reviewer", "Create New Reviewer", the four boxes, "Add Reviewer":
      * the window closes.
      *
-     * @param {{givenName: string, familyName: string, username: string, email: string}} reviewer
+     * @param {{givenName: string, familyName: string, username: string, email: string, skipEmail?: boolean}} reviewer
+     *   `skipEmail` ticks "Do not send email to Reviewer."
      */
-    async create({givenName, familyName, username, email}) {
+    async create({givenName, familyName, username, email, skipEmail = false}) {
         await this.addReviewerButton.click();
         const createLink = this.searchWindow.getByRole('link', {name: 'Create New Reviewer'});
         await expect(createLink).toBeVisible({timeout: 30_000});
@@ -515,20 +675,27 @@ exports.CreateReviewerWindow = class CreateReviewerWindow extends BasePage {
         await this.form.locator('input[name="familyName[en]"]').fill(familyName);
         await this.form.locator('input[name="username"]').fill(username);
         await this.form.locator('input[name="email"]').fill(email);
+        if (skipEmail) {
+            const box = this.form.getByRole('checkbox', {name: 'Do not send email to Reviewer.'});
+            await box.check();
+            await expect(box).toBeChecked();
+        }
         await this.form.getByRole('button', {name: 'Add Reviewer', exact: true}).click();
         await expect(this.createWindow).toHaveCount(0, {timeout: 30_000});
     }
 };
 
 /**
- * The two refusal pages of a hand-built `login/signInAsUser/{id}` address
- * (Rules 14, 17): the role gate's access-denied page, and the reach
- * refusal a Journal Manager gets for an out-of-reach user.
+ * The refusal pages: the role gate's access-denied sentence and the one of
+ * Administration typed under a journal's address, and those of a hand-built `login/signInAsUser/{id}` address
+ * (Rules 14b, 16, 17): the same role gate, and the reach refusal a Journal Manager gets for an out-of-reach user.
  */
 exports.LoginAsRefusalPage = class LoginAsRefusalPage extends BasePage {
     constructor(page) {
         super(page);
         this.accessDenied = page.getByText('The current role does not have access to this operation.');
+        // The site's own area under a journal's address (Rule 16).
+        this.accessDeniedUnderJournal = page.getByRole('main').getByText('Access denied.', {exact: true});
         this.outOfReach = page.getByText(
             'Sorry, you do not have administrative rights over this user. This may be because:'
         );

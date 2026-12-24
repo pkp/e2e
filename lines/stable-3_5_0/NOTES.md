@@ -123,3 +123,10 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **A new password that is too short** gets the length line alone, whatever
   the repeat holds; "The passwords do not match." shows once it is long
   enough. A test that types a short pair gets the other line.
+- **The Language block's links** on the public pages leave out the test
+  server's port, so pressing one leaves the server: open its address with
+  the port put back (`withPort()` in
+  `shared/playwright/checks/U01-stable-3_5_0/K1/k1.js`).
+- **There is no "Confirm Access" page, no limit on failed sign-ins and no
+  audit log**: the second server with `password_timeout` set behaves as the
+  first, and `admin/confirmAccess` answers "404 Not Found".

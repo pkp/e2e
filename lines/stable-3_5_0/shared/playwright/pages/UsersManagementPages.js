@@ -620,9 +620,15 @@ exports.UserGrid = UserGrid;
 // ---------------------------------------------------------------------------
 
 exports.MergeUserWindow = class MergeUserWindow extends BasePage {
-    constructor(page) {
+    /**
+     * @param {import('@playwright/test').Page} page
+     * @param {{title?: string}} [options] the window's heading: "Merge user"
+     *   from Users & Roles, "Merge User" from the wizard's "Users" list
+     */
+    constructor(page, {title = 'Merge user'} = {}) {
         super(page);
-        this.dialog = page.getByRole('dialog', {name: 'Merge user', exact: true});
+        this.title = title;
+        this.dialog = page.getByRole('dialog', {name: title, exact: true});
         this.grid = new UserGrid(page, this.dialog);
         this.confirmDialog = page.getByRole('dialog', {name: 'Confirm', exact: true});
         this.confirmOk = this.confirmDialog.getByRole('button', {name: 'OK', exact: true});
@@ -631,7 +637,7 @@ exports.MergeUserWindow = class MergeUserWindow extends BasePage {
 
     /** Wait for the window and its first row. */
     async expectOpen() {
-        await expect(this.dialog.getByRole('heading', {name: 'Merge user', exact: true})).toBeVisible({timeout: T});
+        await expect(this.dialog.getByRole('heading', {name: this.title, exact: true})).toBeVisible({timeout: T});
         await expect(this.dialog.locator('tr.gridRow').first()).toBeVisible({timeout: T});
         await waitForJQueryIdle(this.page);
     }
