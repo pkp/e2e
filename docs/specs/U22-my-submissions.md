@@ -34,7 +34,7 @@ alongside Author changes nothing here. A Journal Manager who also authors
 sees their authored submissions on this list like any author. The two
 exceptions follow the account's roles: the Filters panel (Rule 5), and the
 old author-dashboard link, which opens another author's submission for a
-Journal Manager who also holds Author (Rule 3).
+Journal Manager, Editor or Production editor who also holds Author (Rule 3).
 What a row *offers* depends on the submission's state (Rules 6–8), not on
 the author's other roles.
 
@@ -122,9 +122,11 @@ revision upload it can open is owned by *[Review stage & rounds](U26-review-stag
      "You do not currently have sufficient privileges to view the
      submission. Please edit your profile to ensure that you have been
      granted the appropriate roles under "Register As".";
-   - a Journal Manager who also holds Author: to their own My Submissions
-     with that submission's workflow panel open, though they are not its
-     author.
+   - a Journal Manager, Editor or Production editor who also holds Author:
+     to their own My Submissions with that submission's workflow panel
+     open, though they are not its author; in review an "Error" window sits
+     over the panel
+     ([→ workflow screen A20](U24-workflow-screen-and-stage-access.md#a20)).
 
    The same forward works for the author's link to a still-incomplete
    draft. It opens a workflow panel the list itself never offers for a

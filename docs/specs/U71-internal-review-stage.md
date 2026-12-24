@@ -1056,8 +1056,10 @@ panels stay on screen, and the same entry opened by a typed address shows
 the heading with nothing under it. Both times the page's script fails with
 an error in the browser's console. The page opens only when someone presses the stage's
 name; the round's own entry under it still opens the round. It is one
-fault with the editor's side of the same entry,
-[→ workflow screen A6](U24-workflow-screen-and-stage-access.md#a6), and
+fault with the editor's side of the same entry, where "Add Reviewer",
+"Upload" and "Upload/Select Files" open windows reading only "Invalid
+review round."
+([→ workflow screen A6](U24-workflow-screen-and-stage-access.md#a6)), and
 shares its issue report and its severity.
 Basis: probe, 2026-10-02. <sup>[f-omp7](#fn-omp7)</sup>
 

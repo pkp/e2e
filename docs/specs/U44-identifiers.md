@@ -358,10 +358,12 @@ windows are the galley row's "Edit" on the Galleys page (a window headed
     [A4](#a4). <sup>q6</sup> Each galley's copy keeps its publisher ID
     and URN ⚠ [A5](#a5). <sup>c</sup> <sup>q7</sup>
 20. **Switching the plugin off hides, and keeps.** With the "URN" plugin
-    disabled, the tabs' URN areas go. On a journal the reader blocks and
-    the "Identifiers" page go too. A press keeps listing the
-    "Identifiers" page, with no "URN" box or "Save", and its
-    book page keeps showing each format's stored URN [OMP7](#omp7). The stored URNs
+    disabled, a journal loses the galley window's URN area, the reader
+    blocks and the "Identifiers" page. A press keeps listing the
+    "Identifiers" page, with no "URN" box or "Save"; its
+    book page keeps showing each format's stored URN, and the format's
+    "Identifiers" tab keeps it with "Clear", which takes it off the book
+    page [OMP7](#omp7). The stored URNs
     are kept and return when the plugin is enabled again. <sup>b</sup> <sup>q13</sup>
 21. **What readers see.** A published article's page shows a "URN"
     heading with a link whose text and target are the resolver address
@@ -1421,7 +1423,8 @@ Basis: probe, 2026-10-02. <sup>f-omp6</sup>
 **OMP7 — With the URN plugin switched off, a press's book page still shows format URNs** · 🐞 · medium.
 A press that switches the "URN" plugin off still shows each format's
 stored URN on its book page, and keeps listing an "Identifiers" page
-with no "URN" box; a journal hides both. The full entry is the workflow screen's
+with no "URN" box; a journal hides both. "Clear" on the format's
+"Identifiers" tab, still there, takes the URN off the book page. The full entry is the workflow screen's
 ([→ Workflow screen & stage access, OMP3](U24-workflow-screen-and-stage-access.md#omp3)).
 Basis: probe, 2026-10-02. <sup>f-omp7</sup>
 
@@ -1952,7 +1955,10 @@ included; an article in Vol 1 No 2 kept its URN.
 article page had no URN, "Identifiers" was not listed, and the galley
 window had only "Edit Metadata"; OMP kept "Identifiers" listed with its
 heading and no field or "Save"; enabled again, the URNs were back on
-both apps.
+both apps. Live-probed 2026-12-24, OMP `main`, two runs: with the plugin
+disabled the publication format's "Edit" window kept its "Identifiers"
+tab, the stored URN and "Clear", which removed the URN from the public
+book page.
 
 <a id="fn-q14"></a>
 **q14** — Live-probed 2026-09-24 (Rule 13), OJS galley and OMP chapter:
