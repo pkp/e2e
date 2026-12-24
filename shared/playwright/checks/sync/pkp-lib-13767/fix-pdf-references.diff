@@ -1,0 +1,32 @@
+--- a/lib/pkp/api/v1/bodyText/resources/BodyTextResource.php
++++ b/lib/pkp/api/v1/bodyText/resources/BodyTextResource.php
+@@ -20,6 +20,7 @@
+ use Illuminate\Http\Resources\Json\JsonResource;
+ use PKP\bodyText\BodyText;
+ use PKP\facades\Locale;
++use PKP\i18n\interfaces\LocaleInterface;
+ 
+ /** @mixin BodyText */
+ class BodyTextResource extends JsonResource
+@@ -46,7 +47,9 @@
+             ...$fileMetadata,
+             'citationStyles' => $availableStyles,
+             // Translate the bibliography heading into the language of the selected body text.
+-            'bibliographyHeading' => __('submission.citations', locale: $this->contentLocale ?? $this->primaryLocale),
++            // A submission language may have no translation of the application: use the English heading then.
++            'bibliographyHeading' => Locale::getBundle($this->contentLocale ?? $this->primaryLocale)->translateSingular('submission.citations')
++                ?? __('submission.citations', locale: LocaleInterface::DEFAULT_LOCALE),
+             'savedCitationStyleLabel' => $this->whenNotNull($savedStyleLabel),
+             'contentLocales' => $this->when($hasContent, fn () => $this->contentLocaleNames()),
+             'bodyTextContent' => $this->when($hasContent, fn () => $this->editorContent),
+--- a/lib/ui-library/src/components/BodyTextEditor/BodyTextEditor.vue
++++ b/lib/ui-library/src/components/BodyTextEditor/BodyTextEditor.vue
+@@ -863,6 +863,8 @@
+ function getBibliography(doc) {
+ 	const citations = getCitationList(doc);
+ 	if (!citations.length) return;
++	// The journal offers no style the editor can format: export without a reference list.
++	if (!availableCitationStyles.value.length && !citationStyleId.value) return;
+ 	if (isLoadingCitationStyle.value) {
+ 		throw new Error(t('publication.bodyText.citationStyle.loading'));
+ 	}

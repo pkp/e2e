@@ -49,6 +49,7 @@ forEachApp(async (app) => {
         const t = tag('p13767');
         const p = `${t}j`;
         const r1 = await app.api.createContext({tag: p, context: {name: `PR13767 PDF journal ${p}`, acronym: 'PRPD', contactName: 'PR Contact', contactEmail: `${p}c@mail.test`},
+            plugins: {citationstylelanguageplugin: {enabled: true}},
             users: [{username: `${p}mgr`, roles: ['manager'], givenName: 'Mira', familyName: 'Manager'}, {username: `${p}au`, roles: ['author'], givenName: 'Ava', familyName: 'Author'}]});
         S.J = {path: r1.path || p, mgr: `${p}mgr`, au: `${p}au`};
         S.s = {};

@@ -48,6 +48,7 @@ forEachApp(async (app) => {
         const t = tag('o13767');
         const p = `${t}j`;
         const r1 = await app.api.createContext({tag: p, context: {name: `PR13767 journal ${p}`, acronym: 'PRCO', contactName: 'PR Contact', contactEmail: `${p}c@mail.test`},
+            plugins: {citationstylelanguageplugin: {enabled: true}},
             users: [{username: `${p}mgr`, roles: ['manager'], givenName: 'Mira', familyName: 'Manager'}, {username: `${p}au`, roles: ['author'], givenName: 'Ava', familyName: 'Author'}]});
         S.J = {path: r1.path || p, mgr: `${p}mgr`, au: `${p}au`};
         S.s = {};
@@ -262,21 +263,24 @@ forEachApp(async (app) => {
         const otherIds = ((await (await apiAs(page, 'GET', `submissions/${o.id}/publications/${o.pub}`)).json()).citations || []).map((c) => c.id);
         const doc = {type: 'doc', content: [{type: 'paragraph', content: [{type: 'text', text: 'API.'}]}]};
         const put = async (name, body) => {
-            const r = await apiAs(page, 'PUT', `submissions/${s.id}/publications/${s.pub}/bodyText`, body);
+            const r = await apiAs(page, 'PUT', `submissions/${s.id}/publications/${s.pub}/bodyText?contentLocale=en`, body);
             fact(`api.${name}`, {status: r.status(), body: flat(await r.text(), 300), order: (await order(s)).db});
         };
         await page.goto(pageUrl(s, 'bodyText'));
         await idle(page);
         fact('api.start', await order(s));
         const ids = s.ids;
-        await put('valid', {bodyText: JSON.stringify({doc, citationStyle: 'ieee', citationOrder: [String(ids.Third), String(ids.Second)]})});
-        await put('otherPublication', {bodyText: JSON.stringify({doc, citationStyle: 'ieee', citationOrder: [String(otherIds[3]), String(ids.First)]})});
+        await put('valid', {doc, citationStyle: 'ieee', citationOrder: [String(ids.Third), String(ids.Second)]});
+        await put('otherPublication', {doc, citationStyle: 'ieee', citationOrder: [String(otherIds[3]), String(ids.First)]});
         fact('api.otherPublicationUntouched', (await order(o)).db);
-        await put('string', {bodyText: JSON.stringify({doc, citationStyle: 'ieee', citationOrder: 'abc'})});
-        await put('object', {bodyText: JSON.stringify({doc, citationStyle: 'ieee', citationOrder: {a: 1}})});
-        await put('nested', {bodyText: JSON.stringify({doc, citationStyle: 'ieee', citationOrder: [[1]]})});
-        await put('nullEntry', {bodyText: JSON.stringify({doc, citationStyle: 'ieee', citationOrder: [null, String(ids.Second)]})});
-        await put('notJson', {bodyText: 'not json'});
+        await put('string', {doc, citationStyle: 'ieee', citationOrder: 'abc'});
+        await put('object', {doc, citationStyle: 'ieee', citationOrder: {a: 1}});
+        await put('nested', {doc, citationStyle: 'ieee', citationOrder: [[1]]});
+        await put('nullEntry', {doc, citationStyle: 'ieee', citationOrder: [null, String(ids.Second)]});
+        await put('duplicate', {doc, citationStyle: 'ieee', citationOrder: [ids.Second, String(ids.Second)]});
+        await put('zero', {doc, citationStyle: 'ieee', citationOrder: [0]});
+        await put('huge', {doc, citationStyle: 'ieee', citationOrder: ['99999999999999999999']});
+        await put('empty', {doc, citationStyle: 'ieee', citationOrder: []});
         await put('missing', {});
     }
 
