@@ -1,0 +1,30 @@
+--- a/lib/pkp/classes/doi/Repository.php
++++ b/lib/pkp/classes/doi/Repository.php
+@@ -116,7 +116,7 @@
+             return true;
+         }
+ 
+-        if ($ids->has($excludeDoiId) && $ids->count() < 2) {
++        if ($ids->contains($excludeDoiId) && $ids->count() < 2) {
+             return false;
+         }
+ 
+--- a/lib/pkp/api/v1/dois/PKPDoiController.php
++++ b/lib/pkp/api/v1/dois/PKPDoiController.php
+@@ -308,6 +308,16 @@
+             ], Response::HTTP_NOT_FOUND);
+         }
+ 
++        // validate() let the value pass, so a record that has it can only be this one. Compared by the
++        // database, as there: MySQL and MariaDB ignore letter case. It is the same DOI, so edit the
++        // record in place. A copy would be a second record with a DOI other versions may still hold.
++        if (isset($params['doi']) && Repo::doi()->isDuplicate($params['doi'])) {
++            Repo::doi()->edit($doi, $params);
++            $doi = Repo::doi()->get($doi->getId());
++
++            return response()->json(Repo::doi()->getSchemaMap()->map($doi), Response::HTTP_OK);
++        }
++
+         // All minor versions of the same submission, version stage and version major have one, the same DOI.
+         // So get all the minor versions that have the same DOI.
+         // Eventually we could just edit all the same DOIs, but this way we eventually keep

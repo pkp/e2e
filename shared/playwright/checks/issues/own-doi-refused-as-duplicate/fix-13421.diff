@@ -1,0 +1,11 @@
+--- a/lib/pkp/classes/doi/Repository.php
++++ b/lib/pkp/classes/doi/Repository.php
+@@ -116,7 +116,7 @@
+             return true;
+         }
+ 
+-        if ($ids->has($excludeDoiId) && $ids->count() < 2) {
++        if ($ids->contains($excludeDoiId) && $ids->count() < 2) {
+             return false;
+         }
+ 
