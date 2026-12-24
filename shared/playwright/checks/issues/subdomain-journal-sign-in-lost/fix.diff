@@ -61,7 +61,7 @@
 +        $config = $this->manager->getSessionConfig();
 +        $host = strtolower(Application::get()->getRequest()->getServerHost(false, false) ?: '');
 +        if ($host && $config['domain'] && $host !== $config['domain']) {
-+            $response->headers->clearCookie($session->getName(), $config['path'], $host, $config['secure'] ?? false, $config['http_only'] ?? true, false, $config['same_site'] ?? null);
++            $response->headers->clearCookie($session->getName(), $config['path'], $host, $config['secure'] ?? false, $config['http_only'] ?? true, $config['same_site'] ?? null);
 +        }
 +    }
  }
