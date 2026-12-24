@@ -131,12 +131,15 @@ added again. The same refusals apply. <sup>j</sup>
      its close button after anything was typed or chosen asks, in the
      browser's own dialog, "The data on this form has changed. Do you wish
      to continue without saving?": "OK" closes the window and saves
-     nothing, "Cancel" keeps it open. The "Cancel" at the foot of the
+     nothing, "Cancel" keeps it open. The Escape key and a press beside
+     "Add a file" ask the same, and leaving the page brings up the
+     browser's leave-page question, but only once the user has moved out of
+     the box they typed in: while they are still in it, all three drop the
+     text without asking ⚠ [A11](#a11). The "Cancel" at the foot of the
      window closes it without asking. After an "OK" pressed with no file
-     chosen (Rule 3a), the close button of "Add a file" drops what was
-     typed without asking ⚠ [A11](#a11). Leaving the page while
-     "Add a file" holds typed values brings up the browser's leave-page
-     question. <sup>q</sup>
+     chosen (Rule 3a), every way out of "Add a file" drops what was typed
+     without asking, until a box is changed again ⚠ [A11](#a11).
+     <sup>q</sup> <sup>[f-a11](#fn-a11)</sup>
 4. **"Edit".** The row's "Edit" opens the "Edit" window (Fields). "OK"
    saves and closes it: the row shows the new name, and a changed type
    moves the row to that type's group. "Cancel" closes it unchanged.
@@ -604,7 +607,7 @@ Left out of the scenarios above, by reason:
   - A7 ("Permit changes to Settings" unticked on the Editor, "View Document Library" still changing the Publisher Library; Settings bullet 2)
   - A9 (a second file's name, or "OK" in "Add a file" or "Edit", pressed within two seconds of a download; Rule 8a; guard under Planned)
   - A10 (the "403 Forbidden" pages sent as ordinary pages; Rules 5, 8b, 10b)
-  - A11 (closing "Add a file" after an "OK" with no file; Rule 3b; guard under Planned)
+  - A11 ("Add a file" left after an "OK" with no file, or with the caret still in the box typed in; Rule 3b; guard under Planned)
   - A12 (a row's strip opened within two seconds of a download, closed by the list drawn again; Rule 8a; guard under Planned)
 - **No seed**:
   - an edit or a delete sent through a submission's window for another submission's file, refused (Rule 7)
@@ -626,7 +629,7 @@ entry notes otherwise; the team settles them on spec review.
 | [A4](#a4) | Library files download under a mangled name when the uploaded name repeats its extension or is long | 🐞 | low | issues (claude), 2026-10-07 — re-verified |
 | [A5](#a5) | With strict mode on, deleting a Submission Library file, dashboard search and the reviewer's file list stop working | 🐞 | low · crash: server | issues (claude), 2026-10-03 — re-verified |
 | [A9](#a9) | A second file's name pressed, or a save, within two seconds of a download makes the page's script fail | 🐞 | low · crash: script | issues (claude), 2026-10-03 — re-verified |
-| [A11](#a11) | After an "OK" without a file, closing "Add a file" drops what was typed without asking | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
+| [A11](#a11) | "Add a file" closes without asking, and drops what was typed, after a refused "OK" or while the user is still in the box | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A12](#a12) | A row's "Edit"/"Delete" strip opened within two seconds of a download closes by itself when the list is drawn again | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A6](#a6) | Every workflow participant, the Author included, edits and deletes every file of the Submission Library, whoever added it | ❓ | minor | — |
 | [A7](#a7) | A manager-level role without "Permit changes to Settings" still changes the Publisher Library through "View Document Library" | ❓ | minor | — |
@@ -765,18 +768,24 @@ page means to refuse and only the status it is sent with disagrees.
 Basis: probe. <sup>[f-a10](#fn-a10)</sup>
 
 <a id="a11"></a>
-**A11 — After an "OK" without a file, "Add a file" closes without asking** · 🐞 · low.
+**A11 — "Add a file" closes without asking, and drops what was typed, after a refused "OK" or while the user is still in the box** · 🐞 · low.
 Closing a changed "Add a file" or "Edit" window asks "The data on this
 form has changed. Do you wish to continue without saving?" (Rule 3b).
-But pressing "OK" in "Add a file" with no file chosen is refused with
-the notice "A library file is required. Please ensure that you have
-chosen and uploaded a file.", and the window's close button then shuts
-it at once and drops the typed name and the chosen type without asking;
-leaving the page asks nothing either. Changing a box after the refusal
-brings the question back. Both libraries, the same fault as a refused
-navigation menu item's window
+Two cases ask nothing, and the typed name and the chosen type are gone:
+- "OK" pressed with no file chosen is refused with the notice "A library
+  file is required. Please ensure that you have chosen and uploaded a
+  file."; the window's close button, the Escape key and a press beside the
+  window then each shut it at once, and leaving the page asks nothing;
+- text typed with the caret still in its box: Escape, a press beside the
+  window and leaving the page ask nothing, after a refusal or not. The
+  close button asks.
+
+Changing a box after the refusal and moving out of it brings the question
+back for all four. Both libraries lose the text after the refusal, the
+same fault as a refused navigation menu item's window
 ([→ Navigation menus](U08-navigation-menus-and-site-chrome.md#a18)).
-Basis: probe, 2026-10-03. <sup>[f-a11](#fn-a11)</sup>
+Basis: probe, 2026-10-03 and 2026-12-24. <sup>[f-a11](#fn-a11)</sup>
+Report: refresh owed — the check of 2026-12-24 (two runs per app, the library tab under Settings) adds to the shared report Escape, a press beside the window and leaving the page after the refusal, and the text lost with the caret still in the box, without any refusal in this window. An observation, no class or method changed (2026-12-24)
 
 <a id="a12"></a>
 **A12 — A strip opened right after a download closes by itself** · 🐞 · low.
@@ -936,7 +945,7 @@ Issue report: [docs/issues/U39-A9-A12-library-download-redraws-list.md](../issue
 **f-a10** — Notes d and g: both handlers send `HTTP/1.0 403 Forbidden` before the text. Live-probed 2026-09-24 (Rules 8b, 10b; all three apps, every run): the public address of an unticked, a Submission Library, a deleted, an unknown (999999) and another journal's file, and a refused Submission Library download, each answered status 200, `text/html; charset=utf-8`, with the body "403 Forbidden", on the test installs' PHP servers. Other web servers were not checked. Live-probed 2026-10-07 (Rules 5, 8b, 10b; all three apps, two runs): the same 200 `text/html; charset=utf-8` for every refused public address and refused Submission Library download, for a deleted file's download address in both libraries and the address with a number no file has, and for the OPS Moderator's composer "Download" tab.
 
 <a id="fn-a11"></a>
-**f-a11** — Note q. Live-probed 2026-09-24 (all three apps, twice each): "No file" typed, "Other" chosen, "OK" with no upload, then the window's "Close": no question, the window gone, no row added.
+**f-a11** — Note q. Live-probed 2026-09-24 (all three apps, twice each): "No file" typed, "Other" chosen, "OK" with no upload, then the window's "Close": no question, the window gone, no row added. Live-probed 2026-12-24 on the library tab of Settings › Workflow (all three apps, two runs each, the same answers; kept script `shared/playwright/checks/U39/I1224/i1224.js`): the close button, Escape, a press beside the window and a typed address, each with the name typed and left, typed with the caret still in it, refused, and refused then typed again both ways. The Submission Library's window was not driven for these; "Edit" neither.
 Issue report: [docs/issues/U08-A18-item-window-refused-save-closes-unasked.md](../issues/U08-A18-item-window-refused-save-closes-unasked.md), filed as [pkp-e2e#651](https://github.com/pkp/e2e/issues/651).
 
 <a id="fn-a12"></a>
