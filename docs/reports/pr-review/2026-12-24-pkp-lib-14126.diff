@@ -11,32 +11,69 @@ index 7f7b5ab6..6a35bd73 100644
  		</slot>
  	</section>
  </template>
-diff --git a/lib/pkp/api/v1/comments/formRequests/AddComment.php b/lib/pkp/api/v1/comments/formRequests/AddComment.php
-index 5f1becb654..7a7aa54c80 100644
---- a/lib/pkp/api/v1/comments/formRequests/AddComment.php
-+++ b/lib/pkp/api/v1/comments/formRequests/AddComment.php
-@@ -18,6 +18,8 @@ use APP\core\Application;
- use APP\facades\Repo;
- use Illuminate\Contracts\Validation\Validator;
- use Illuminate\Foundation\Http\FormRequest;
-+use Illuminate\Http\Exceptions\HttpResponseException;
-+use Illuminate\Http\Response;
- use Illuminate\Validation\Rule;
- use PKP\core\PKPString;
- use PKP\publication\PKPPublication;
-@@ -94,4 +96,15 @@ class AddComment extends FormRequest
-         $request['commentText'] = PKPString::stripUnsafeHtml($this->input('commentText'));
-         return $request;
-     }
+diff --git a/lib/ui-library/src/frontend/components/PkpComments/usePkpCommentsStore.js b/lib/ui-library/src/frontend/components/PkpComments/usePkpCommentsStore.js
+index ee65e156..b287466d 100644
+--- a/lib/ui-library/src/frontend/components/PkpComments/usePkpCommentsStore.js
++++ b/lib/ui-library/src/frontend/components/PkpComments/usePkpCommentsStore.js
+@@ -179,8 +179,13 @@ export const usePkpCommentsStore = defineStore('pkpComments', () => {
+ 
+ 		const {apiUrl} = useUrl('comments');
+ 
+-		const {fetch: submitComment, isSuccess} = usePkpFetch(apiUrl, {
++		const {
++			fetch: submitComment,
++			isSuccess,
++			validationError,
++		} = usePkpFetch(apiUrl, {
+ 			method: 'POST',
++			expectValidationError: true,
+ 			body: {
+ 				submissionId,
+ 				commentText: commentText.value,
+@@ -194,6 +199,13 @@ export const usePkpCommentsStore = defineStore('pkpComments', () => {
+ 			await loadComments(publicationId, true);
+ 		}
+ 
++		if (validationError.value) {
++			// Show the reason the server gives, whichever field it is filed under
++			usePkpModal().openDialogNetworkError({
++				data: {error: Object.values(validationError.value).flat()[0]},
++			});
++		}
 +
-+    /**
-+     * Give the reason under `error` too, where the comment form's error window reads it.
-+     */
-+    public function failedValidation(Validator $validator)
-+    {
-+        $errors = $validator->errors();
-+        throw new HttpResponseException(
-+            response()->json(['error' => $errors->first(), ...$errors->toArray()], Response::HTTP_UNPROCESSABLE_ENTITY)
-+        );
-+    }
- }
+ 		isCommentSubmitting.value = false;
+ 	}
+ 
+diff --git a/lib/ui-library/src/frontend/components/PkpCommentsSection/usePkpCommentsStore.js b/lib/ui-library/src/frontend/components/PkpCommentsSection/usePkpCommentsStore.js
+index 94df3b1a..2f79ad6c 100644
+--- a/lib/ui-library/src/frontend/components/PkpCommentsSection/usePkpCommentsStore.js
++++ b/lib/ui-library/src/frontend/components/PkpCommentsSection/usePkpCommentsStore.js
+@@ -244,8 +244,13 @@ export const usePkpCommentsStore = defineStore('pkpComments', () => {
+ 
+ 		const {apiUrl} = useUrl('comments');
+ 
+-		const {fetch: submitComment, isSuccess} = usePkpFetch(apiUrl, {
++		const {
++			fetch: submitComment,
++			isSuccess,
++			validationError,
++		} = usePkpFetch(apiUrl, {
+ 			method: 'POST',
++			expectValidationError: true,
+ 			body: {
+ 				submissionId: submissionId.value,
+ 				commentText: commentText.value,
+@@ -259,6 +264,13 @@ export const usePkpCommentsStore = defineStore('pkpComments', () => {
+ 			await loadComments(true);
+ 		}
+ 
++		if (validationError.value) {
++			// Show the reason the server gives, whichever field it is filed under
++			usePkpModal().openDialogNetworkError({
++				data: {error: Object.values(validationError.value).flat()[0]},
++			});
++		}
++
+ 		isCommentSubmitting.value = false;
+ 	}
+ 

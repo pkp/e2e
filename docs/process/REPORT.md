@@ -330,6 +330,11 @@ that turns the symptom off. Before writing it, work out:
    other apps' twins and the surrounding code solve the same problem.
    The fix follows that pattern and names it ("the other DAOs read
    `$this->primaryKeyColumn`"). A new pattern needs a reason.
+   An API's validation answer is one of these patterns: a refused form
+   request answers `{field: [messages]}` (`PKPExceptionHandler`), so a
+   reason the screen does not show is mended in the frontend
+   (`expectValidationError` of `useFetch` and `usePkpFetch`), never by one
+   request answering in a shape of its own (the team, 2026-12-24).
 3. **Every instance.** A search for the same mistake elsewhere (the same
    call, the same assumption). Each one is covered by the fix or named as
    left out.

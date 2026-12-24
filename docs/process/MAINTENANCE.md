@@ -1450,7 +1450,8 @@ five as a rule:
 - **Why it matters**: who meets it and how bad it is, with the severity
   word.
 - **The fix**: what to change, where, and what it gave when it was
-  tried.
+  tried. A small one is worked out as `REPORT.md` "Proposed fix" says
+  too, how the code base already does it first of all.
 
 The test is that the developer can judge the item without opening
 anything else. Its last line links its section in the review's file,
