@@ -1231,7 +1231,12 @@ trips.
   green on the retry): OJS U04 S11 (ojs 3/3, `DELETE FROM journal_settings`), OMP U04 S12 (omp 2/3,
   `DELETE FROM press_settings`), OPS U04 S11 (ops 1/3, `DELETE FROM server_settings`); again in the configurations run
   [51266409590](https://github.com/pkp/e2e/actions/runs/51266409590) (2026-12-23, PHP 8.2 MariaDB, green on the retry):
-  OJS U76 S13 outside a serial file (ojs 1/3, `UPDATE journals SET seq`). The run's "Database log" step holds both sides of each
+  OJS U76 S13 outside a serial file (ojs 1/3, `UPDATE journals SET seq`); again in the configurations run
+  [51528775063](https://github.com/pkp/e2e/actions/runs/51528775063) (2026-12-24, PHP 8.2 MariaDB): OJS U04 S11
+  (ojs 3/3, serial, `DELETE FROM journal_settings`), OMP U16 S5 (omp 2/3, serial, `DELETE FROM press_settings`)
+  and OPS U16 S5 (ops 2/3, serial, `DELETE FROM server_settings`), green on the retry, and OJS U20 S8 outside a
+  serial file (ojs 3/3, `UPDATE journals SET seq`), whose retry fell to a race of its own, fixed the same day
+  (the test looked for a notice that leaves the page after 5 s). The run's "Database log" step holds both sides of each
   deadlock. **Watch condition**: a red on both tries, or a sighting on
   the usual configuration.
 
@@ -1737,13 +1742,6 @@ trips.
   the name in the press's language"). Nothing in the run's changes touches invitations. Not diagnosed.
   **Watch condition**: a second sighting.
 
-- **OJS U20 S8's "has been enabled" notice not attached in 10 s** (OJS, once, configurations run
-  [47009035500](https://github.com/pkp/e2e/actions/runs/47009035500), 2026-12-03, PHP 8.2
-  MariaDB, ojs 3/3; green on the retry). After the Google Analytics settings window's "OK" answered 200,
-  `expect(analytics.notice(X.enabledNotice(X.plugins.googleAnalytics))).toBeAttached()`
-  (`apps/ojs/playwright/tests/U20-search-engine-metadata-and-analytics.spec.js:785`) found no
-  `.pkpNotification` "The plugin "Google Analytics Plugin" has been enabled." Not the "Error" window class
-  above (the window opened and saved). Not diagnosed. **Watch condition**: a second sighting.
 - **OMP U69 S6's new version's POST not answered in 30 s** (OMP, once, configurations run
   [47009035500](https://github.com/pkp/e2e/actions/runs/47009035500), 2026-12-03, PHP 8.2
   MariaDB, omp 2/3; green on the retry). `createNewVersion()`
@@ -1782,6 +1780,8 @@ trips.
   80 OJS jobs since 2026-12-16 (U76 S6 ×11, S4 ×4, S13 ×4, S3, S5), all green on the retry; the server logs
   of the 18 jobs show it in each, and in U11 S1's
   ([51015348857](https://github.com/pkp/ojs/actions/runs/51015348857), ojs 3/3, `#setup-button` not found).
+  Again on 2026-12-24 in the configurations run [51528775063](https://github.com/pkp/e2e/actions/runs/51528775063):
+  U76 S4 on PHP 8.2 MariaDB and PHP 8.3 MySQL, green on the retry.
   Since the tally, the same messages in the logs: 2026-12-23, S6 (nightly 51308706114 and configurations run
   51266409590, PHP 8.2 PostgreSQL) and S4 (the same run, PHP 8.2 MariaDB). A U76 S13 red with
   `1213 Deadlock` in its seed is "A serial file's seeding deadlocks on MySQL and MariaDB", not this.
@@ -1860,7 +1860,6 @@ verdict yet) · `ready` (pushed, green at the PR ref, developer told) ·
 
 | App PR | Branch | State | Since | Note (one line) |
 |--------|--------|-------|-------|-----------------|
-| pkp/pkp-lib#14116 + pkp/ojs#6324 (`main`; OMP and OPS by their next pointer update) (issue pkp/pkp-lib#14115, a disabled assigned author breaks "Request Response") | `i14115-main` | ready | 2026-12-22 | PR review asked in the thread, round 1 (VM s1). Heads `397d1bbe75`, `1cb3731257` (taslangraham). Nothing outstanding; question 1 (the refusal's wording) open. Review file `docs/reports/pr-review/2026-12-22-pkp-lib-14115.md`. CI at the heads [51124773119](https://github.com/pkp-e2e-bot/e2e/actions/runs/51124773119) 9/9 green. Companion `4f3d36f0f`: U30 A15 and A16 retired, Rules 4a, 4b, 4c, 14, notes n and u, the guard Planned (Rule 4b), PROGRESS 5🐞; no test changed. **At the merge**: `git range-diff` against the heads; rebase the companion onto `main` (`i14098-main` edits U30 too), CI, fast-forward; a new wording from question 1 goes into Rule 4a and note u; walk.js on OJS and OMP at the merged tips, then the report, its walk and pkp-e2e#1251 close; write the Planned guard; delete the review file, the lead, this row and the remote branch. |
 | pkp/pkp-lib#14114 (`main`; no app PR: each app by its next pointer update) (issue pkp/pkp-lib#14098, an assistant is not told that an author response is complete) | `i14098-main` | ready | 2026-12-22 | PR review asked in the thread, round 1 (VM s0). Head `3c7307ab0f` (taslangraham). Nothing outstanding. Review file `docs/reports/pr-review/2026-12-22-pkp-lib-14098.md`. CI at the head [51091681043](https://github.com/pkp-e2e-bot/e2e/actions/runs/51091681043): 9/9 green after one rerun of ops 1/3 (U46 S1, ci-triage "remote galley menu without Change File"; OJS U76 S4 and S6 flaky). Companion `67a80675b`: U30 Rule 2's cell, Rule 10, note f-a17, A17 narrowed to the view (🐞), S6 gains the completed response; [51093136488](https://github.com/pkp-e2e-bot/e2e/actions/runs/51093136488), OJS 3/3 green (U76 S13 flaky). **At the merge**: `git range-diff` against the head; fast-forward only once OJS's `lib/pkp` pointer carries the merge (S6 is red before it); carry A17's new reach to the issue report and pkp-e2e#1270 ("Keeping a report in step"), which stay open for the view's "Completed on:" (ui-library, no PR yet); delete the review file, this row and the remote branch. |
 | pkp/jatsTemplate#133 + pkp/ojs#6291 (`main`, branch `i14019-main`), with the 3.5 set jatsTemplate#132 + ojs#6275 (branch `i14019-350`) (issue pkp/pkp-lib#14019, an HTML galley's JATS body as one paragraph with the tags as text) | `i14019-main` | ready | 2026-12-17 | PR review asked in the thread, round 3 (VM s0; rounds 1 and 2 s2, s0). Heads jatsTemplate `2079fa45c6` / ojs `11e6210fbd` (`main`), `acdeb6072f` / `459a49e4d8` (3.5) (ewhanson). Nothing outstanding (items 1 to 5 fixed). Review file `docs/reports/pr-review/2026-12-17-jatsTemplate-133.md`. CI at the heads 50169543019 (`main`, 3/3), 50169634085 (3.5, 3/3). Companion `18f254160`: U48 A7 retired, Rule 2a, Rule 23, scenarios 1 and 10 unmarked, note j, d40, the guard Planned (Rule 2a), PROGRESS 15🐞; spec only (the test file's header note); CI 50170352871 3/3. No 3.5 companion (`lines/stable-3_5_0` has no U48). **At the merge**: plugin PRs before the pointer bumps; `git range-diff` against the heads; rebase the companion onto `main`, CI, fast-forward; walk.js (steps and nb) on `main` and 3.5 at the merged tips, then delete `docs/issues/U48-A7-jats-body-html-markup-as-text.md` with `checks/issues/jats-body-html-markup-as-text/` and close pkp-e2e#564 naming both merges (its `assignments.md` row too), update the pkp-lib-triage row #14019; write the Planned Rule 2a guard; advance the baselines; delete the review file, this row and the remote branch. |
 | pkp/ui-library#991 + pkp/pkp-lib#13374 + pkp/ojs#5852 (`main`; issue pkp/pkp-lib#9355, the rich-text toolbar as one Tab stop and, since round 4, the editors named after their labels; OMP and OPS PRs not opened yet, review item 3) | `i9355` | ready | 2026-12-15 | PR review asked in the thread, round 4 (VM s2). Heads `fa41b29343`, `870a625d05`, `7ba7e1dadf` (jardakotesovec), still on the round-1 bases. Two items outstanding (3, 5; both low) and question 9 (the iframe's title "Rich Text Area"). Carries U40 (the always-shown "Formatting" button) and U77 "The rich-text editor" (verified; round 4 adds Rule 7's names and the label's click, note q, S1 and S9 assertions). CI 49538467766 (companion, 9/9 green; OMP and OPS pinned to `a97675df4` / `ee7b1ef39e`: OMP and OPS `main` since pkp-lib#13870's npm workspace fail `npm ci` with #991's older ui-library until #991 is rebased onto `3319602b88`). At the merge: rebase `i9355` onto `main`, run CI at the merged app heads, push to `main`, delete the branch; U34's decision letter then points to U77 Rule 19 and A8 ("Insert Content" puts a value in as plain text, and a placeholder typed by hand turns into its value at the closing "}", the cursor jumping to the start; `.reports/U77/cc-K3.md` K3-2, K3-3, slot s1). |
