@@ -58,7 +58,7 @@ const {
     publicUserName,
 } = require('../pages/LoginSessionsPages.js');
 const wizard = require('../pages/SubmissionWizardPages.js');
-const {RolesTab, SiteAccessTab} = require('../../../../shared/playwright/pages/RolesConfigurationPages.js');
+const {RolesTab, SiteAccessTab, replayWhenFirstRow} = require('../../../../shared/playwright/pages/RolesConfigurationPages.js');
 const {SiteSettingsPage} = require('../../../../shared/playwright/pages/SiteSettingsPages.js');
 const {recordBrowserDialogs} = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
 const {getPassword, getEmail} = require('../../../../shared/playwright/data/users.js');
@@ -2112,99 +2112,104 @@ test.describe('user profile', () => {
 
     test('S15: the Press Manager decides which roles a user may take', async ({browser, baseURL, ompApi, asUser}, testInfo) => {
         test.slow();
-        test.setTimeout(180_000);
-        const tag = makeTag('s15', testInfo);
-        const username = `${tag}rd`;
-        const manager = `${tag}mg`;
-        const email = `${username}@mail.test`;
-        const role = 'Field Correspondent';
-        // A role of the press's own, level Author, "Allow user
-        // self-registration" not ticked (fn-s).
-        await ompApi.createContext({
-            tag,
-            customRoles: [{key: 'fieldCorrespondent', level: 'author', name: role, abbrev: 'FC'}],
-            users: [
-                {username, givenName: 'Rob', familyName: 'Scratch', roles: ['reader']},
-                {username: manager, givenName: 'Mona', familyName: 'Manager', roles: ['manager']},
-            ],
+        test.setTimeout(240_000);
+        // The Roles list has no fixed order and its first row has no
+        // "Settings" arrow (U54), so a run in which a role this scenario
+        // opens landed first is taken again on a fresh press.
+        await replayWhenFirstRow(testInfo, async () => {
+            const tag = makeTag('s15', testInfo);
+            const username = `${tag}rd`;
+            const manager = `${tag}mg`;
+            const email = `${username}@mail.test`;
+            const role = 'Field Correspondent';
+            // A role of the press's own, level Author, "Allow user
+            // self-registration" not ticked (fn-s).
+            await ompApi.createContext({
+                tag,
+                customRoles: [{key: 'fieldCorrespondent', level: 'author', name: role, abbrev: 'FC'}],
+                users: [
+                    {username, givenName: 'Rob', familyName: 'Scratch', roles: ['reader']},
+                    {username: manager, givenName: 'Mona', familyName: 'Manager', roles: ['manager']},
+                ],
+            });
+
+            const {context, page} = await freshLogin(browser, baseURL, tag, username);
+            try {
+                // No box for the role; "Reader" and "Author" among the boxes
+                // there are (Rule 8a).
+                const profile = new ProfilePage(page, tag);
+                await profile.goto('roles');
+                expect(await profile.currentContextRoleLabels()).toEqual(PRESS_ROLE_BOXES);
+                await expect(profile.roleBox('Reader')).toBeChecked();
+                await expect(profile.roleBox('Author')).toBeVisible();
+                await expect(profile.roleBox(role)).toHaveCount(0);
+
+                // An editorial role's window: the option greyed out (Rule 8a; the
+                // other role's window below, where it can be ticked, is the
+                // control).
+                const managerPage = await (await asUser(manager)).newPage();
+                const roles = new RolesTab(managerPage, tag, {stages: []});
+                await roles.goto();
+                let roleWindow = await roles.openEdit('Series editor');
+                await expect(roleWindow.optionBox(SELF_REGISTRATION)).toBeVisible();
+                await expect(roleWindow.optionBox(SELF_REGISTRATION)).toBeDisabled();
+                await roleWindow.cancel();
+
+                // The role opened to users: its box is there after a reload,
+                // unticked; ticked and saved, Users & Roles lists both roles
+                // (Rule 8b).
+                roleWindow = await roles.openEdit(role);
+                await expect(roleWindow.optionBox(SELF_REGISTRATION)).toBeEnabled();
+                await expect(roleWindow.optionBox(SELF_REGISTRATION)).not.toBeChecked();
+                await roleWindow.optionBox(SELF_REGISTRATION).check();
+                await roleWindow.save();
+                await page.reload();
+                await profile.expectOpen('roles');
+                await expect(profile.roleBox(role)).toBeVisible();
+                await expect(profile.roleBox(role)).not.toBeChecked();
+                await profile.roleBox(role).check();
+                await profile.save();
+                await expect(profile.toast).toContainText(SAVED_MESSAGE);
+                let row = await usersRolesRow(managerPage, tag, username, email);
+                await expect(row).toContainText('Reader');
+                await expect(row).toContainText(role);
+
+                // The role closed again: the box is gone after a reload, and
+                // "Save" leaves the role the tab does not show untouched
+                // (Rule 8b).
+                await roles.goto();
+                roleWindow = await roles.openEdit(role);
+                await expect(roleWindow.optionBox(SELF_REGISTRATION)).toBeChecked();
+                await roleWindow.optionBox(SELF_REGISTRATION).uncheck();
+                await roleWindow.save();
+                await page.reload();
+                await profile.expectOpen('roles');
+                expect(await profile.currentContextRoleLabels()).toEqual(PRESS_ROLE_BOXES);
+                await expect(profile.roleBox(role)).toHaveCount(0);
+                await profile.save();
+                await expect(profile.toast).toContainText(SAVED_MESSAGE);
+                row = await usersRolesRow(managerPage, tag, username, email);
+                await expect(row).toContainText('Reader');
+                await expect(row).toContainText(role);
+
+                // The press closed to registrations: after a reload none of its
+                // roles has a box (Rule 8a; the four just above are the control).
+                // The tab is not saved from here on (A4).
+                const access = new SiteAccessTab(managerPage, tag);
+                await access.goto();
+                await access.radio(PRESS_REGISTERS).check();
+                await access.save();
+                await page.reload();
+                await profile.expectOpen('roles');
+
+                // Control: the heading "Roles" and the "Reviewing interests" box
+                // are still there; only the role boxes are gone (Rule 8d).
+                await expect(profile.rolesHeading()).toBeVisible();
+                await expect(profile.interestsInput()).toBeVisible();
+                await expect(profile.roleBoxes()).toHaveCount(0);
+            } finally {
+                await context.close();
+            }
         });
-
-        const {context, page} = await freshLogin(browser, baseURL, tag, username);
-        try {
-            // No box for the role; "Reader" and "Author" among the boxes
-            // there are (Rule 8a).
-            const profile = new ProfilePage(page, tag);
-            await profile.goto('roles');
-            expect(await profile.currentContextRoleLabels()).toEqual(PRESS_ROLE_BOXES);
-            await expect(profile.roleBox('Reader')).toBeChecked();
-            await expect(profile.roleBox('Author')).toBeVisible();
-            await expect(profile.roleBox(role)).toHaveCount(0);
-
-            // An editorial role's window: the option greyed out (Rule 8a; the
-            // other role's window below, where it can be ticked, is the
-            // control).
-            const managerPage = await (await asUser(manager)).newPage();
-            const roles = new RolesTab(managerPage, tag, {stages: []});
-            await roles.goto();
-            let roleWindow = await roles.openEdit('Series editor');
-            await expect(roleWindow.optionBox(SELF_REGISTRATION)).toBeVisible();
-            await expect(roleWindow.optionBox(SELF_REGISTRATION)).toBeDisabled();
-            await roleWindow.cancel();
-
-            // The role opened to users: its box is there after a reload,
-            // unticked; ticked and saved, Users & Roles lists both roles
-            // (Rule 8b).
-            roleWindow = await roles.openEdit(role);
-            await expect(roleWindow.optionBox(SELF_REGISTRATION)).toBeEnabled();
-            await expect(roleWindow.optionBox(SELF_REGISTRATION)).not.toBeChecked();
-            await roleWindow.optionBox(SELF_REGISTRATION).check();
-            await roleWindow.save();
-            await page.reload();
-            await profile.expectOpen('roles');
-            await expect(profile.roleBox(role)).toBeVisible();
-            await expect(profile.roleBox(role)).not.toBeChecked();
-            await profile.roleBox(role).check();
-            await profile.save();
-            await expect(profile.toast).toContainText(SAVED_MESSAGE);
-            let row = await usersRolesRow(managerPage, tag, username, email);
-            await expect(row).toContainText('Reader');
-            await expect(row).toContainText(role);
-
-            // The role closed again: the box is gone after a reload, and
-            // "Save" leaves the role the tab does not show untouched
-            // (Rule 8b).
-            await roles.goto();
-            roleWindow = await roles.openEdit(role);
-            await expect(roleWindow.optionBox(SELF_REGISTRATION)).toBeChecked();
-            await roleWindow.optionBox(SELF_REGISTRATION).uncheck();
-            await roleWindow.save();
-            await page.reload();
-            await profile.expectOpen('roles');
-            expect(await profile.currentContextRoleLabels()).toEqual(PRESS_ROLE_BOXES);
-            await expect(profile.roleBox(role)).toHaveCount(0);
-            await profile.save();
-            await expect(profile.toast).toContainText(SAVED_MESSAGE);
-            row = await usersRolesRow(managerPage, tag, username, email);
-            await expect(row).toContainText('Reader');
-            await expect(row).toContainText(role);
-
-            // The press closed to registrations: after a reload none of its
-            // roles has a box (Rule 8a; the four just above are the control).
-            // The tab is not saved from here on (A4).
-            const access = new SiteAccessTab(managerPage, tag);
-            await access.goto();
-            await access.radio(PRESS_REGISTERS).check();
-            await access.save();
-            await page.reload();
-            await profile.expectOpen('roles');
-
-            // Control: the heading "Roles" and the "Reviewing interests" box
-            // are still there; only the role boxes are gone (Rule 8d).
-            await expect(profile.rolesHeading()).toBeVisible();
-            await expect(profile.interestsInput()).toBeVisible();
-            await expect(profile.roleBoxes()).toHaveCount(0);
-        } finally {
-            await context.close();
-        }
     });
 });
