@@ -3368,7 +3368,7 @@ column 'created_at'"); a whole upgrade was not run there. The fix (in the
 issue report, tried on the three apps) copies a date only where there is
 one, and takes the submission's last change where it has no submission
 date. Kept check `shared/playwright/checks/U49/I4-1223/check.js`.
-Issue report: docs/issues/U49-A21-upgrade-stops-over-unsubmitted-submission.md.
+Issue report: [pkp-e2e#1301](https://github.com/pkp/e2e/issues/1301) ([docs/issues/U49-A21-upgrade-stops-over-unsubmitted-submission.md](../issues/U49-A21-upgrade-stops-over-unsubmitted-submission.md)).
 
 <a id="fn-ojs1"></a>
 **f-ojs1** — OJS1 (retired). Live 2026-08-28 (metadata spec, register A1): with

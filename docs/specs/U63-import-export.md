@@ -4678,7 +4678,7 @@ and "Could not convert selected objects." (exit 0, no file); with no
 downloaded the published issue's file with both articles. Walked again
 2026-12-24 for the issue report on `main` and `stable-3_5_0`: the same;
 the `articles` form's file is the page's, byte for byte.
-Issue report: docs/issues/U63-OJS13-command-line-pubmed-issue-export-fails.md.
+Issue report: [pkp-e2e#1302](https://github.com/pkp/e2e/issues/1302) ([docs/issues/U63-OJS13-command-line-pubmed-issue-export-fails.md](../issues/U63-OJS13-command-line-pubmed-issue-export-fails.md)).
 
 <a id="fn-f-ojs14"></a>
 **f-ojs14** — `ImportExportPlugin::displayXMLValidationErrors()` (lib/pkp)
