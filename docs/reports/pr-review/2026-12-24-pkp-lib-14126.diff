@@ -1,0 +1,42 @@
+diff --git a/lib/ui-library/src/frontend/components/PkpCommentsSection/PkpCommentsSection.vue b/lib/ui-library/src/frontend/components/PkpCommentsSection/PkpCommentsSection.vue
+index 7f7b5ab6..6a35bd73 100644
+--- a/lib/ui-library/src/frontend/components/PkpCommentsSection/PkpCommentsSection.vue
++++ b/lib/ui-library/src/frontend/components/PkpCommentsSection/PkpCommentsSection.vue
+@@ -19,7 +19,7 @@
+ 			<PkpCommentsCta v-if="!store.getCurrentUser()">
+ 				{{ t('userComment.addCommentPrompt') }}
+ 			</PkpCommentsCta>
+-			<PkpCommentAdd v-else></PkpCommentAdd>
++			<PkpCommentAdd v-else-if="store.publications.length"></PkpCommentAdd>
+ 		</slot>
+ 	</section>
+ </template>
+diff --git a/lib/pkp/api/v1/comments/formRequests/AddComment.php b/lib/pkp/api/v1/comments/formRequests/AddComment.php
+index 5f1becb654..7a7aa54c80 100644
+--- a/lib/pkp/api/v1/comments/formRequests/AddComment.php
++++ b/lib/pkp/api/v1/comments/formRequests/AddComment.php
+@@ -18,6 +18,8 @@ use APP\core\Application;
+ use APP\facades\Repo;
+ use Illuminate\Contracts\Validation\Validator;
+ use Illuminate\Foundation\Http\FormRequest;
++use Illuminate\Http\Exceptions\HttpResponseException;
++use Illuminate\Http\Response;
+ use Illuminate\Validation\Rule;
+ use PKP\core\PKPString;
+ use PKP\publication\PKPPublication;
+@@ -94,4 +96,15 @@ class AddComment extends FormRequest
+         $request['commentText'] = PKPString::stripUnsafeHtml($this->input('commentText'));
+         return $request;
+     }
++
++    /**
++     * Give the reason under `error` too, where the comment form's error window reads it.
++     */
++    public function failedValidation(Validator $validator)
++    {
++        $errors = $validator->errors();
++        throw new HttpResponseException(
++            response()->json(['error' => $errors->first(), ...$errors->toArray()], Response::HTTP_UNPROCESSABLE_ENTITY)
++        );
++    }
+ }
