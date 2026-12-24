@@ -45,8 +45,9 @@ behavior under test.
   behavior per test.
 - **A7 — Tests are independent.** Any order, parallel workers. No test depends
   on another or leaves state that affects one. A test that changes a shared
-  singleton (site settings) restores it in the test. What cannot be isolated
-  runs in the serial project with a note saying why. **Never enrol a shared
+  singleton (site settings) restores it in a fixture's teardown: a `finally`
+  is skipped when the test dies on an unhandled rejection. What cannot be
+  isolated runs in the serial project with a note saying why. **Never enrol a shared
   seeded user in a new role.** Roles are global and leak into unrelated
   suites (this broke the build once). Use throwaway users for any
   role-changing probe.

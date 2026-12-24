@@ -557,6 +557,7 @@ module.exports = {
     runUpgrade,
     dropDatabase,
     campaignCredentials,
+    parseIni,
     contextTables,
     query,
 };

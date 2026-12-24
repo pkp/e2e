@@ -165,5 +165,18 @@ console.log(
     `[probe] feature ${process.env.PROBE_FEATURE}, agent ${process.env.PROBE_AGENT}, apps ${apps.join(', ')}` +
         `${process.env.ONLY ? ` (ONLY=${process.env.ONLY})` : ''} → .reports/${process.env.PROBE_FEATURE}/${process.env.PROBE_AGENT}/`,
 );
+// An earlier walk that rewrote the dataset fleet's config and died leaves an address no page of
+// this run is served from: the pages load, but links, redirects and cookies go elsewhere.
+if (process.env.PKP_E2E_DATASET) {
+    const {datasetFleet, parseIni} = require('../shared/playwright/dataset.js');
+    for (const name of apps) {
+        const fleet = datasetFleet(name, Number(process.env.PKP_E2E_DATASET));
+        if (!fs.existsSync(fleet.configFile)) continue;
+        const base = (parseIni(fs.readFileSync(fleet.configFile, 'utf8')).general || {}).base_url;
+        if (base && base !== fleet.baseURL) {
+            console.error(`[probe] ${name}: base_url in ${path.relative(REPO_ROOT, fleet.configFile)} is ${base}, not the fleet's ${fleet.baseURL}. Unless your script set it, reset the fleet (fleet-prep --reset)`);
+        }
+    }
+}
 process.argv = [process.argv[0], scriptPath, ...rest];
 require(scriptPath);
