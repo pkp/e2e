@@ -1437,8 +1437,7 @@ By then the plugin's files are already deleted, which is a separate
 fault, so the plugin has stopped working on every journal. Its row stays
 in the list until the page is reloaded. Uploading the version that was
 installed brings the plugin back, for an administrator who still has its
-package. The deleted files are
-[A5](#a5).
+package. The deleted files are [A5](#a5).
 Basis: probe, 2026-12-24. <sup>f-a23</sup>
 
 ### OMP
@@ -2772,7 +2771,7 @@ the failing one stays applied; on 3.5 the gallery window's "OK" and
 "Cancel" are greyed out, on `main` they stay pressable. With
 `display_errors = On` the save answers 200 with the error's text and the
 window spins all the same (OPS).
-Issue report: [docs/issues/U62-A23-plugin-upgrade-php-error-window-spins.md](../issues/U62-A23-plugin-upgrade-php-error-window-spins.md).
+Issue report: [pkp-e2e#1303](https://github.com/pkp/e2e/issues/1303) ([docs/issues/U62-A23-plugin-upgrade-php-error-window-spins.md](../issues/U62-A23-plugin-upgrade-php-error-window-spins.md)).
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — fn-i. Live-probed 2026-09-27 (OJS, two runs): with
