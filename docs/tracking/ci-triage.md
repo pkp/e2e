@@ -1842,6 +1842,14 @@ trips.
   `U56-emails-management.spec.js:368`) saw no answer to a save. Not diagnosed. **Watch condition**: a second
   sighting; then read whether the press landed.
 
+- **OMP U21 S14's "Edit" on the "Review" step leaves "Review" open** (`stable-3_5_0`, OMP, once, run
+  [51565540877](https://github.com/pkp-e2e-bot/e2e/actions/runs/51565540877), 2026-12-24, omp 1/3; green on the
+  retry). The press on the "Chapters" panel's "Edit"
+  (`lines/stable-3_5_0/apps/omp/playwright/tests/U21-submission-wizard.spec.js:1732`), right after
+  `openReview()`, moved nothing: the rail read "5 Review" for 20 s. Not diagnosed; it reads like the wizard
+  press swallowed the instant a step becomes current. **Watch condition**: a second sighting; then press
+  through `pressUntil()` as the footer's buttons are.
+
 ## Companion branches — pkp-e2e branches waiting on app PRs
 
 One row per branch prepared for a developer's open OJS, OMP or OPS pull
