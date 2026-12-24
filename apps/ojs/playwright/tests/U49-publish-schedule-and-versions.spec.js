@@ -19,6 +19,9 @@
  *   list.
  * - A18 🐞 (the upload line nobody made): S4 reads "A new version was
  *   created." only.
+ * - A27 🐞 (the Author's email link refused): S4 follows the participating
+ *   editor's link, and for the Author the task notice only.
+ * - A24 🐞, A22 ❓, A23 ❓, A25 ❓, A26 ❓: nothing here drives them.
  * - OJS2 🐞 (the first "Schedule Only" pick): S11 and S12 schedule on a
  *   journal with a published back issue or through the
  *   Publication-Settings-first route.
@@ -30,14 +33,15 @@
  *   Section Editor is assigned "recommend only" (spec fn-s8), so its
  *   absence is the intended one.
  * - A1 ❓ (S4 asserts the participating editor's receipt and the reviewer's
- *   and the manager's silence; the submitting author's copy neither way),
+ *   and the manager's silence, and the submitting author's task notice;
+ *   the author's email neither way),
  *   A19 ❓ (S8 asserts
  *   what the Assistant's screens offer), A3 ❓ (every published version is a Version of
  *   Record; S6's button is matched by regex), A4 ❓ (S6 asserts "Minor
  *   Revision" greyed only), A20 ❓ (S5's Eidos leg reads the "Amendment
  *   Notice" heading its scenario names; that no reader page names the
  *   Update Type is asserted neither way), A9 ❓, OJS7 ❓: parked.
- * - A7 ❓, OMP1, OPS1–OPS6: other apps' territory.
+ * - A7 ❓, OMP1–OMP3, OPS1–OPS6: other apps' territory.
  *
  * Seeding: scenario endpoints only. publicknowledge is read-only — S9
  * seeds its own submissions there (one scheduled into the seeded,
@@ -74,6 +78,8 @@ const {
     EditorialDashboardPage,
 } = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
 const {ProfilePage} = require('../../../../shared/playwright/pages/ProfilePage.js');
+const {TasksPanel} = require('../../../../shared/playwright/pages/NotificationsPages.js');
+const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {SettingsPages} = require('../../../../shared/playwright/pages/ContextIdentityPages.js');
 const {EidosSite} = require('../pages/EidosPages.js');
 
@@ -83,6 +89,7 @@ const PMUR_REFUSAL =
     'A PMUR version cannot be published without an associated review round. Please assign a review round to this publication version before proceeding.';
 const NO_SUMMARIES = "No saved summaries found for this submission's review revisions.";
 const DATE_FORMAT = 'The date must be in the format YYYY-MM-DD, such as 2019-01-01.';
+const VERSION_CREATED_NOTICE = 'A new version of a submission was created';
 const PUBLISHED_ROW = 'A new version of your submission, "Title", was published.';
 const IDENTITY_SENTENCE =
     'This metadata was recorded at the time of publication and will not change if the publisher updates its identity settings. To correct it, use the CLI batch tool.';
@@ -219,7 +226,7 @@ function menuItem(page, name) {
 
 /** The "A new version of a submission was created" rows in a Tasks grid. */
 function newVersionNoticeRows(tasks) {
-    return tasks.locator('tr').filter({hasText: 'A new version of a submission was created'});
+    return tasks.locator('tr').filter({hasText: VERSION_CREATED_NOTICE});
 }
 
 /** A submission's "was published" rows in a Tasks grid. */
@@ -829,6 +836,38 @@ test.describe('publish, schedule & versions', () => {
         const managerTasks = await openTasks(managerPage);
         await expect(managerTasks.locator('tbody tr').first()).toBeVisible({timeout: 30_000});
         await expect(newVersionNoticeRows(managerTasks)).toHaveCount(0);
+
+        // Where they lead: the participating editor presses the title in the
+        // email and the submission's workflow opens on the editorial
+        // dashboard; pressing the notice's title in the header's Tasks opens
+        // it on the new version's "Title & Abstract". The submitting Author
+        // presses the same notice and lands on that page on My Submissions.
+        // (The Author's own email link is A27's 🐞, not followed.)
+        const emailLink = pkpMail.extractLink(
+            (await pkpMail.fullMessage(mail.ID)).HTML,
+            `Submission ${tag}s`
+        );
+        expect(emailLink, 'the email links the title').toBeTruthy();
+        await sePage.goto(emailLink);
+        const seWorkflow = new WorkflowPage(sePage, tag);
+        await expect(sePage).toHaveURL(new RegExp(`/${tag}/dashboard/editorial\\?`));
+        await seWorkflow.expectOpen(submissionId);
+        await sePage.goto(`/index.php/${tag}/dashboard/editorial`);
+        const seNotices = new TasksPanel(sePage);
+        await seNotices.open();
+        await seNotices.openTaskByTitle(seNotices.row(VERSION_CREATED_NOTICE).first());
+        const landing = {
+            submissionId,
+            publicationId: draftId,
+            versionLabel: 'Version of Record 1.1',
+        };
+        await seWorkflow.expectLandedOnVersionPage(landing);
+        const authorPage = await (await asUser(author)).newPage();
+        await authorPage.goto(`/index.php/${tag}/dashboard/mySubmissions`);
+        const authorNotices = new TasksPanel(authorPage);
+        await authorNotices.open();
+        await authorNotices.openTaskByTitle(authorNotices.row(VERSION_CREATED_NOTICE).first());
+        await new WorkflowPage(authorPage, tag).expectLandedOnVersionPage({...landing, author: true});
 
         // The Activity Log adds "A new version was created."
         await pub.gotoWorkflow(submissionId);

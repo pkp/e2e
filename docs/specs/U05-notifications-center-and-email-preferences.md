@@ -1337,10 +1337,13 @@ on the workflow. The submission's own Author, signed in, lands instead on
 the page "The current role does not have access to this operation.", so
 in every discussion email to an author the link meant for replying leads
 nowhere they can use; they have to find the submission on My Submissions
-themselves. A preprint's first-post email has the same kind of link
-([Publish, schedule & versions OPS6](U49-publish-schedule-and-versions.md#ops6)).
+themselves. The email that announces a new version has the same kind of
+link in every app
+([Publish, schedule & versions A27](U49-publish-schedule-and-versions.md#a27)),
+and so has a preprint's first-post email, which is not sent today
+([its OPS6](U49-publish-schedule-and-versions.md#ops6)).
 Basis: probe, 2026-10-20. <sup>[f-a16](#fn-a16)</sup>
-Report: paused — written and read 2026-10-21, held until a related item is settled before it is published (2026-10-21)
+Report: paused — before it goes out a refresh is owed: the fold of 2026-12-24 (OJS, OMP, OPS `main`, two runs) saw the new-version email's one link refuse the submission's Author the same way (Publish, schedule & versions A27), a third email with this fault, sent today in every app; written and read 2026-10-21, held until a related item is settled before it is published (2026-10-21)
 
 <a id="a17"></a>
 **A17 — The Notifications tab says checked events appear in the system, but the announcement, issue and review rows only ever send an email** · 🐞 · minor.
@@ -2451,7 +2454,9 @@ submission's Author (the Author role alone), the link answered
 `user/authorizationDenied?message=user.authorization.roleBasedAccessDenied`,
 the page reading "The current role does not have access to this
 operation."; signed in as the Journal Manager, the same link opened the
-submission's workflow.
+submission's workflow. The new-version email's link, the same address,
+was driven 2026-12-24 on the three apps
+([its f-a27](U49-publish-schedule-and-versions.md#fn-a27)).
 
 <a id="fn-a17"></a>
 **f-a17** — The paragraph is lib/pkp's `notification.settingsDescription`

@@ -20,8 +20,10 @@
  *
  * Deliberately NOT covered (register IDs; the spec's Coverage section is
  * the record of everything else left out): A2, A5, A6, A10, A12,
- * A14–A18, OPS1, OPS4, OPS6 (🐞); A1, A3, A4, A9, A13, OPS2, OPS3, OPS5
- * (❓); A19, OJS2, OJS4–OJS7, OMP1 (other apps).
+ * A14–A18, A24, A27 (S4 follows the Moderator's email link, and for the
+ * Author the task notice only), OPS1, OPS4, OPS6 (🐞); A1, A3, A4, A9, A13,
+ * A22, A23, A25, A26, OPS2, OPS3, OPS5 (❓); A19, OJS2, OJS4–OJS7,
+ * OMP1–OMP3 (other apps).
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only — PK tests mutate only their own seeded submissions; every
@@ -60,6 +62,7 @@ const {
     completeAndSubmitDraft,
 } = require('../pages/SubmissionWizardPages.js');
 const {waitForJQueryIdle} = require('../support/legacy.js');
+const {TasksPanel} = require('../../../../shared/playwright/pages/NotificationsPages.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 
 const PK = 'publicknowledge';
@@ -787,7 +790,11 @@ test.describe('Publish, schedule & versions (U49)', () => {
         // read the same way (Side effects; A1 owns the audience question
         // and is not asserted).
         const versionMail = {subject: 'A new version was created', contains: tag};
-        await pkpMail.find({to: mailOf(`${tag}md`), ...versionMail, timeoutMs: 30_000});
+        const moderatorMail = await pkpMail.find({
+            to: mailOf(`${tag}md`),
+            ...versionMail,
+            timeoutMs: 30_000,
+        });
         await pkpMail.find({to: mailOf(`${tag}au`), ...versionMail, timeoutMs: 30_000});
         await pkpMail.expectNone({
             to: mailOf(`${tag}mg`),
@@ -809,6 +816,41 @@ test.describe('Publish, schedule & versions (U49)', () => {
         await managerPage.goto(`/index.php/${tag}/dashboard/editorial`);
         const managerTasks = await openTasksPanel(managerPage);
         await expect(managerTasks.getByText(NEW_VERSION_NOTICE)).toHaveCount(0);
+
+        // Where they lead: the Moderator presses the title in the
+        // email and the submission's workflow opens on the editorial
+        // dashboard; pressing the notice's title in the header's Tasks opens
+        // it on the new version's "Title & Abstract". The submitting Author
+        // presses the same notice and lands on that page on My Submissions.
+        // (The Author's own email link is A27's 🐞, not followed.)
+        const preprintLabels = {labels: {publicationGroup: 'Preprint'}};
+        const emailLink = pkpMail.extractLink(
+            (await pkpMail.fullMessage(moderatorMail.ID)).HTML,
+            title
+        );
+        expect(emailLink, 'the email links the title').toBeTruthy();
+        await moderatorPage.goto(emailLink);
+        const moderatorWorkflow = new WorkflowPage(moderatorPage, tag, preprintLabels);
+        await expect(moderatorPage).toHaveURL(new RegExp(`/${tag}/dashboard/editorial\\?`));
+        await moderatorWorkflow.expectOpen(submissionId);
+        await moderatorPage.goto(`/index.php/${tag}/dashboard/editorial`);
+        const moderatorNotices = new TasksPanel(moderatorPage);
+        await moderatorNotices.open();
+        await moderatorNotices.openTaskByTitle(moderatorNotices.row(NEW_VERSION_NOTICE).first());
+        const landing = {
+            submissionId,
+            publicationId: newPublication.id,
+            versionLabel: `${AO} 1.1`,
+        };
+        await moderatorWorkflow.expectLandedOnVersionPage(landing);
+        const authorNotices = new TasksPanel(authorPage);
+        await authorPage.reload();
+        await authorNotices.open();
+        await authorNotices.openTaskByTitle(authorNotices.row(NEW_VERSION_NOTICE).first());
+        await new WorkflowPage(authorPage, tag, preprintLabels).expectLandedOnVersionPage({
+            ...landing,
+            author: true,
+        });
 
         // "The Activity Log": adds "A new version was created." (Side
         // effects).

@@ -402,6 +402,12 @@ exports.TasksPanel = class TasksPanel extends BasePage {
         await this.link(row).click();
     }
 
+    /** Press the submission's title in the row; as `openTask`, on the title itself. */
+    async openTaskByTitle(row) {
+        await expect(this.title(row)).toBeVisible();
+        await this.title(row).click();
+    }
+
     /**
      * Press the blank part of the row (Rule 2c): 4 px inside the task cell's
      * bottom-right corner, below the link that wraps the sentence and the

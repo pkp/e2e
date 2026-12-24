@@ -18,7 +18,9 @@
  *
  * Deliberately NOT covered (the spec's Findings register; its Coverage
  * section is the record of everything else left out): A1–A7, A9, A10,
- * A12–A19, OMP1; OJS2, OJS4–OJS7, OPS1–OPS6 (other apps).
+ * A12–A19, A22–A27 (A27: S4 follows the participating editor's email link,
+ * and for the Author the task notice only), OMP1–OMP3; OJS2, OJS4–OJS7,
+ * OPS1–OPS6 (other apps).
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only (A1, A7): the mailbox- and profile-scoped tests (S1, S3,
@@ -888,7 +890,7 @@ test.describe('Publish, schedule & versions (U49)', () => {
         // and the task notice; the assigned reviewer and the manager (no
         // stage assignment) get neither (the editor's receipt bounds the
         // silences; A1's verdict on the template's wording is parked).
-        await pkpMail.find({
+        const editorMail = await pkpMail.find({
             to: `${tag}ed@mail.test`,
             subject: 'A new version was created',
             contains: `Submission ${tag}`,
@@ -909,15 +911,43 @@ test.describe('Publish, schedule & versions (U49)', () => {
         // Tasks hold it (the positive control), the assigned reviewer's
         // and the manager's, read the same way (the window's grid loaded),
         // do not.
-        const editorTasks = await openTasksPanel(await (await asUser(`${tag}ed`)).newPage(), tag);
+        const editorPage = await (await asUser(`${tag}ed`)).newPage();
+        const editorTasks = await openTasksPanel(editorPage, tag);
         await expect(editorTasks.row(VERSION_CREATED_NOTICE).first()).toBeVisible({timeout: 30_000});
-        const authorTasks = await openTasksPanel(await (await asUser(`${tag}au`)).newPage(), tag);
+        const authorPage = await (await asUser(`${tag}au`)).newPage();
+        const authorTasks = await openTasksPanel(authorPage, tag);
         await expect(authorTasks.row(VERSION_CREATED_NOTICE).first()).toBeVisible({timeout: 30_000});
         for (const silent of [`${tag}rv`, `${tag}mg`]) {
             const silentTasks = await openTasksPanel(await (await asUser(silent)).newPage(), tag);
             await expect(silentTasks.grid()).toBeVisible();
             await expect(silentTasks.row(VERSION_CREATED_NOTICE)).toHaveCount(0);
         }
+
+        // Where they lead: the participating editor presses the title in the
+        // email and the submission's workflow opens on the editorial
+        // dashboard; pressing the notice's title in the header's Tasks opens
+        // it on the new version's "Title & Abstract". The submitting Author
+        // presses the same notice and lands on that page on My Submissions.
+        // (The Author's own email link is A27's 🐞, not followed.)
+        const emailLink = pkpMail.extractLink(
+            (await pkpMail.fullMessage(editorMail.ID)).HTML,
+            `Submission ${tag}`
+        );
+        expect(emailLink, 'the email links the title').toBeTruthy();
+        await editorPage.goto(emailLink);
+        const editorWorkflow = new WorkflowPage(editorPage, tag);
+        await expect(editorPage).toHaveURL(new RegExp(`/${tag}/dashboard/editorial\\?`));
+        await editorWorkflow.expectOpen(submissionId);
+        const editorNotices = await openTasksPanel(editorPage, tag);
+        await editorNotices.openTaskByTitle(editorNotices.row(VERSION_CREATED_NOTICE).first());
+        const landing = {
+            submissionId,
+            publicationId: draftId,
+            versionLabel: 'Version of Record 1.1',
+        };
+        await editorWorkflow.expectLandedOnVersionPage(landing);
+        await authorTasks.openTaskByTitle(authorTasks.row(VERSION_CREATED_NOTICE).first());
+        await new WorkflowPage(authorPage, tag).expectLandedOnVersionPage({...landing, author: true});
     });
 
     test('S5: publish the new version', async ({asUser, ompApi, page, pkpMail}, testInfo) => {
