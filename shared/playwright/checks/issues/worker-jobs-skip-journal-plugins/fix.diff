@@ -1,0 +1,1300 @@
+--- a/lib/pkp/classes/cliTool/CommandLineTool.php
++++ b/lib/pkp/classes/cliTool/CommandLineTool.php
+@@ -57,7 +57,7 @@
+     /** @var \PKP\user\User the user provided */
+     public ?User $user = null;
+ 
+-    public function __construct($argv = [])
++    public function __construct($argv = [], $loadPlugins = true)
+     {
+         // Initialize the request object with a page router
+         $application = Application::get();
+@@ -68,8 +68,10 @@
+         $router->setApplication($application);
+         $request->setRouter($router);
+ 
+-        // Initialize the locale and load generic plugins.
+-        PluginRegistry::loadCategory('generic');
++        if ($loadPlugins) {
++            // Initialize the locale and load generic plugins.
++            PluginRegistry::loadCategory('generic');
++        }
+ 
+         $this->argv = isset($argv) && is_array($argv) ? $argv : [];
+ 
+--- a/lib/pkp/classes/core/PKPApplication.php
++++ b/lib/pkp/classes/core/PKPApplication.php
+@@ -100,6 +100,13 @@
+     public array $enabledProducts = [];
+ 
+     /**
++     * Instance of context(journal/press/server) when running on CLI
++     *
++     * @var Context|null
++     */
++    protected ?Context $cliContext = null;
++
++    /**
+      * Constructor
+      */
+     public function __construct()
+@@ -184,6 +191,42 @@
+     }
+ 
+     /**
++     * Set the context set when app running on CLI
++     */
++    public function setCliContext(int|Context|null $context = null): void
++    {
++        if (is_null($context)) {
++            $this->cliContext = null;
++            return;
++        }
++
++        if ($context instanceof Context) {
++            $this->cliContext = $context;
++            return;
++        }
++
++        $contextDao = static::getContextDAO();
++
++        $this->cliContext = $contextDao->getById($context) ?? throw new \InvalidArgumentException('Invalid context ID');
++    }
++
++    /**
++     * Clear/unset the context set on CLI
++     */
++    public function clearCliContext(): void
++    {
++        $this->cliContext = null;
++    }
++
++    /**
++     * Get the context set when app running on CLI
++     */
++    public function getCliContext(): ?Context
++    {
++        return $this->cliContext;
++    }
++
++    /**
+      * Initialize Laravel container and register service providers
+      */
+     public function initializeLaravelContainer(): void
+--- a/lib/pkp/classes/core/PKPQueueProvider.php
++++ b/lib/pkp/classes/core/PKPQueueProvider.php
+@@ -17,17 +17,26 @@
+ use APP\core\Application;
+ use Illuminate\Contracts\Debug\ExceptionHandler;
+ use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
++use Illuminate\Database\PostgresConnection;
++use Illuminate\Database\Query\Builder as QueryBuilder;
+ use Illuminate\Queue\Events\JobFailed;
++use Illuminate\Queue\Events\JobProcessed;
++use Illuminate\Queue\Events\JobProcessing;
++use Illuminate\Queue\Events\Looping;
+ use Illuminate\Queue\QueueServiceProvider as IlluminateQueueServiceProvider;
+ use Illuminate\Queue\Worker;
+ use Illuminate\Queue\WorkerOptions;
++use Illuminate\Support\Facades\DB;
+ use Illuminate\Support\Facades\Facade;
+ use Illuminate\Support\Facades\Queue;
+ use PKP\config\Config;
++use PKP\context\ContextDAO;
+ use PKP\job\models\Job as PKPJobModel;
++use PKP\plugins\PluginRegistry;
+ use PKP\queue\JobRunner;
+-use PKP\queue\WorkerConfiguration;
+ use PKP\queue\PKPQueueDatabaseConnector;
++use PKP\queue\WorkerConfiguration;
++use PKP\services\PKPSchemaService;
+ 
+ class PKPQueueProvider extends IlluminateQueueServiceProvider
+ {
+@@ -37,6 +46,27 @@
+     protected ?string $queue = null;
+ 
+     /**
++     * Context whose plugins/hooks/schema this worker loaded in Queue::before. `null` (site level) is a
++     * first-class value, so pair it with $contextCommitted; the Looping listener compares the next
++     * job's context against this to decide when to quit and relaunch for a clean per-context process.
++     * Static, as the registered provider sets it and app('pkpJobQueue'), another instance, is asked.
++     */
++    protected static ?int $committedContextId = null;
++
++    /**
++     * Whether this worker has committed to a context yet (processed its first job and loaded plugins).
++     * Distinguishes "no job processed yet" from "committed to the null/site context".
++     */
++    protected static bool $contextCommitted = false;
++
++    /**
++     * Whether the daemon should relaunch itself after a context-change quit. Set true ONLY by the
++     * Looping listener on a context change — never for other stop reasons (signals, queue:restart,
++     * --max-jobs/--max-time, memory, --stop-when-empty), which exit gracefully for the supervisor.
++     */
++    protected static bool $relaunchOnContextChange = false;
++
++    /**
+      * Set a specific queue to target to run the associated jobs
+      */
+     public function forQueue(string $queue): self
+@@ -47,6 +77,37 @@
+     }
+ 
+     /**
++     * Apply context-aware filtering to the job query.
++     */
++    public function applyJobContextAwareFilter(
++        EloquentBuilder|QueryBuilder $jobQuery,
++        ?int $contextId = null
++    ): EloquentBuilder|QueryBuilder {
++        if (DB::connection() instanceof PostgresConnection) {
++            // Failed to cast payload to jsonb because it contains PHP-serialized objects
++            // with null bytes (\u0000) which PostgreSQL's jsonb parser rejects.
++            // Use text-based regex to extract the top-level context_id instead using SUBSTRING
++            // instead of REGEXP_REPLACE .
++            return $jobQuery->where(
++                fn ($query) => $query
++                    ->whereRaw(
++                        "SUBSTRING(payload FROM '\"context_id\":\\s*([0-9]+)') = ?",
++                        [(string) $contextId]
++                    )
++                    ->orWhereRaw(
++                        "payload !~ '\"context_id\":\\s*[0-9]+'"
++                    )
++            );
++        }
++
++        return $jobQuery->where(
++            fn ($query) => $query
++                ->where('payload->context_id', $contextId)
++                ->orWhereNull('payload->context_id')
++        );
++    }
++
++    /**
+      * Get a job model builder instance to query the jobs table
+      */
+     public function getJobModelBuilder(): EloquentBuilder
+@@ -68,10 +129,20 @@
+     }
+ 
+     /**
+-     * Run the queue worker via an infinite loop daemon
++     * Run the queue worker via an infinite loop daemon.
++     *
++     * Plugins load once per process for the first job's context; the worker quits on a context change
++     * (see the Looping listener; null/site is first-class) so a fresh process re-bootstraps for the new
++     * context. With $selfRestart and pcntl it re-execs ITSELF in place; otherwise the supervisor and/or
++     * the scheduled ProcessQueueJobs task handle recovery, as before.
+      */
+-    public function runJobsViaDaemon(string $connection, string $queue, array $workerOptions = []): void
++    public function runJobsViaDaemon(string $connection, string $queue, array $workerOptions = [], bool $selfRestart = true): void
+     {
++        // Clear any stale value so only a context-change during THIS daemon run can trigger a relaunch.
++        static::$relaunchOnContextChange = false;
++
++        $relaunch = $this->relaunchCallback();
++
+         $worker = $this->app->get('queue.worker'); /** @var \Illuminate\Queue\Worker $worker */
+ 
+         $worker
+@@ -81,6 +152,42 @@
+                 $queue,
+                 $this->getWorkerOptions($workerOptions)
+             );
++
++        // Daemon loop exited. If it quit because the next job changed context, re-exec a fresh,
++        // identical process (pcntl_exec keeps the same PID and never returns on success) so
++        // plugins/hooks/schema re-bootstrap for the new context. If pcntl is missing or the exec
++        // fails, just exit 0 (unchanged) and let the supervisor / ProcessQueueJobs task recover.
++        if ($selfRestart && static::$relaunchOnContextChange) {
++            static::$relaunchOnContextChange = false;
++            $relaunch();
++        }
++    }
++
++    /**
++     * Get a callback that replaces the current worker with a fresh, identical process, so that the
++     * next context's plugins, hooks and schemas load. It returns only when the process could not be
++     * replaced (no pcntl). To be asked for before any job runs: a job may chdir(), and pcntl_exec()
++     * keeps the current directory.
++     * (PHP interpreter flags like php -d/-c are not in $_SERVER['argv'], so they are not preserved
++     * across re-exec: configure them via php.ini/env.)
++     */
++    public function relaunchCallback(): \Closure
++    {
++        $launchCwd = getcwd();
++        $argv = $_SERVER['argv'] ?? [];
++        if (isset($argv[0])) {
++            $argv[0] = realpath($argv[0]) ?: $argv[0];
++        }
++
++        return function () use ($launchCwd, $argv): void {
++            if (!$argv || !function_exists('pcntl_exec')) {
++                return;
++            }
++            if ($launchCwd !== false) {
++                @chdir($launchCwd);
++            }
++            pcntl_exec(PHP_BINARY, $argv);
++        };
+     }
+ 
+     /**
+@@ -113,6 +220,7 @@
+ 
+     /**
+      * Bootstrap any application services.
++     *
+      */
+     public function boot()
+     {
+@@ -147,8 +255,9 @@
+                     return;
+                 }
+ 
+-                $jobRunner = app('jobRunner'); /** @var JobRunner $jobRunner */
++                $jobRunner = app('jobRunner'); /** @var \PKP\queue\JobRunner $jobRunner */
+                 $jobRunner
++                    ->setCurrentContextId(Application::get()->getRequest()->getContext()?->getId())
+                     ->withMaxExecutionTimeConstrain()
+                     ->withMaxJobsConstrain()
+                     ->withMaxMemoryConstrain()
+@@ -158,7 +267,8 @@
+         }
+ 
+         Queue::failing(function (JobFailed $event) {
+-            error_log($event->exception->__toString());
++            $contextId = $event->job->payload()['context_id'] ?? 'unknown';
++            error_log("Job failed for context_id {$contextId}: {$event->exception}");
+ 
+             app('queue.failer')->log(
+                 $event->connectionName,
+@@ -172,7 +282,175 @@
+                     'trace' => $event->exception->getTrace(),
+                 ])
+             );
++
++            // Clear the context for current CLI session when job failed to process
++            // Not necessary when jobs are running via JobRunner as that runs at the end of request life cycle
++            if (app()->runningInConsole() && !Application::get()->isUnderMaintenance()) {
++                Application::get()->clearCliContext();
++            }
+         });
++
++        // We will only register the payload creator if the application is not under maintenance
++        // to prevent any unintended DB access.
++        if (!Application::get()->isUnderMaintenance()) {
++            Queue::createPayloadUsing(function (string $connection, string $queue, array $payload) {
++                // If a `context_id` already exists, will not try to set a new one.
++                if (array_key_exists('context_id', $payload)) {
++                    return [];
++                }
++
++                $jobInstance = $payload['data']['command']; /** @var \Illuminate\Contracts\Queue\ShouldQueue $jobInstance */
++
++                if ($jobInstance instanceof \PKP\queue\ContextAwareJob) {
++                    return ['context_id' => $jobInstance->getContextId()];
++                }
++
++                return [];
++            });
++        }
++
++        Queue::before(function (JobProcessing $event) {
++            // Set the context for current CLI session if available right before job start processing
++            // Not necessary when jobs are running via JobRunner as that runs at the end of request life cycle
++            if (!app()->runningInConsole() || Application::get()->isUnderMaintenance()) {
++                return;
++            }
++
++            $contextId = $event->job->payload()['context_id'] ?? null;
++
++            $contextDao = Application::getContextDAO();
++
++            // Validate if the context exists
++            if ($contextId) {
++                $context = $contextDao->getById($contextId);
++
++                if (!$context) {
++                    $jobName = $event->job->payload()['displayName'] ?? 'Unknown';
++
++                    // The job's context no longer exists (e.g. the journal was deleted after the job was
++                    // enqueued) and won't reappear, so retrying is pointless. Fail it immediately.
++                    $event->job->fail(new \RuntimeException(
++                        "Job execution failed: Invalid context_id {$contextId}. The context does not exist in the database for job: {$jobName}."
++                    ));
++
++                    return;
++                }
++
++                // Set the CLI context before plugins load. loadCategory() already passes $contextId to
++                // each plugin's register(), so this mainly serves the job runtime: code reading
++                // $request->getContext() resolves via the getCliContext() fallback in PKPRouter. Re-set
++                // per job — Queue::after clears it after each one, while the reconcile below runs once per worker.
++                Application::get()->setCliContext($context);
++            }
++
++            // Load the context's enabled generic + pubIds plugins once per worker, mirroring
++            // Dispatcher::dispatch(). The Looping listener keeps a worker single-context, so one load
++            // per process suffices. Skipped under unit tests to avoid unintended side effects.
++            if (!static::$contextCommitted && !app()->runningUnitTests()) {
++                PluginRegistry::loadCategory('generic', true, $contextId);
++                PluginRegistry::loadCategory('pubIds', true, $contextId);
++
++                // Commit the context whose plugins just loaded (from the actual job, not the Looping
++                // peek — avoids a first-job peek/pop race) so Looping can detect a later context change.
++                static::$committedContextId = $contextId !== null ? (int) $contextId : null;
++                static::$contextCommitted = true;
++
++                // Plugins may extend the `context` schema via Schema::get::context (e.g. plagiarism's
++                // iThenticate settings), but the schema + Context object above were built before they
++                // registered. Mirror Dispatcher::dispatch(): reload them so the job sees the full set.
++                if ($contextId) {
++                    $this->reconcileCliContextAfterPluginLoad($contextDao, (int) $contextId);
++                }
++            }
++        });
++
++        Queue::after(function (JobProcessed $event) {
++            // Clear the context for current CLI session if available when job finish the processing
++            // Not necessary when jobs are running via JobRunner as that runs at the end of request life cycle
++            if (app()->runningInConsole() && !Application::get()->isUnderMaintenance()) {
++                Application::get()->clearCliContext();
++            }
++        });
++
++        // Peek the next job before popping it: if its context differs from the one this worker
++        // committed to in Queue::before, quit so a fresh process re-bootstraps (runJobsViaDaemon()
++        // relaunches in place). `null`/site is first-class, so any change relaunches; not gated on
++        // multi-context. `run` never fires Looping, so commandJobs::run() asks the same itself.
++        $this->app['events']->listen(Looping::class, function (Looping $event) {
++
++            if (!app()->runningInConsole() || app()->runningUnitTests()) {
++                return true;
++            }
++
++            if (!$this->nextJobChangesContext($event->connectionName, $event->queue)) {
++                return true; // Same context (or nothing to compare yet) — keep processing.
++            }
++
++            // Context change — set the relaunch flag (only this branch does) and quit before popping;
++            // runJobsViaDaemon() then re-execs a fresh worker for the new context.
++            static::$relaunchOnContextChange = true;
++            app('queue.worker')->shouldQuit = true;
++            return false; // pauseWorker() will see shouldQuit and exit the loop.
++        });
++    }
++
++    /**
++     * Peek (no pop/lock/reserve) at the next job for the connection/queue and report whether its
++     * context differs from the one this worker committed to in Queue::before. `null`/site is
++     * first-class, so any change counts; not gated on multi-context. Extracted from the Looping
++     * listener, and asked by `jobs.php run` before each job, which never fires Looping.
++     *
++     * @return bool true if the worker should quit to re-bootstrap for the new context; false when it
++     *   hasn't committed yet, there is no next job, or the next job shares the committed context.
++     */
++    public function nextJobChangesContext(string $connectionName, string $queue): bool
++    {
++        // Nothing processed yet → no committed context to compare against.
++        if (!static::$contextCommitted) {
++            return false;
++        }
++
++        // Mirror DatabaseQueue's availability predicate (available + reserved-but-expired) using the
++        // connection's retry_after, so the peek matches the job the worker will actually pop.
++        $retryAfter = (int) (config("queue.connections.{$connectionName}.retry_after") ?? 60);
++        $now = now()->getTimestamp();
++        $reservedExpiredBefore = $now - $retryAfter;
++
++        $nextJob = DB::table('jobs')
++            ->where('queue', $queue)
++            ->where(fn (QueryBuilder $query) => $query
++                ->where(fn (QueryBuilder $available) => $available
++                    ->whereNull('reserved_at')
++                    ->where('available_at', '<=', $now))
++                ->orWhere('reserved_at', '<=', $reservedExpiredBefore))
++            ->orderBy('id', 'asc')
++            ->first();
++
++        if (!$nextJob) {
++            return false; // No next job to compare against; keep looping.
++        }
++
++        $payload = json_decode($nextJob->payload, true);
++        $nextContextId = isset($payload['context_id']) ? (int) $payload['context_id'] : null;
++
++        return $nextContextId !== static::$committedContextId;
++    }
++
++    /**
++     * Reconcile the CLI context's schema and object after context-scoped plugins have loaded.
++     *
++     * Plugins can extend the `context` schema via Schema::get::context, but Queue::before caches the
++     * schema and builds the Context object before they register. Mirror Dispatcher::dispatch():
++     * force-reload the schema and rebuild the object so the job sees the complete set.
++     */
++    protected function reconcileCliContextAfterPluginLoad(ContextDAO $contextDao, int $contextId): void
++    {
++        // Re-fire the Schema::get::context hook now that the context-scoped plugin hooks exist.
++        app()->get('schema')->get(PKPSchemaService::SCHEMA_CONTEXT, true);
++
++        // Rebuild the Context object from the now-enriched schema. getById performs no object
++        // caching, so this returns a fresh object that includes the plugin-added settings.
++        Application::get()->setCliContext($contextDao->getById($contextId));
+     }
+ 
+     /**
+--- a/lib/pkp/classes/core/PKPRouter.php
++++ b/lib/pkp/classes/core/PKPRouter.php
+@@ -191,6 +191,14 @@
+             // Resolve the path to the context
+             /** @deprecated 3.5 The usage of "_" as a site context has been deprecated */
+             if (in_array($path, [Application::SITE_CONTEXT_PATH, '', '_'])) {
++                
++                // Before setting the context as site level (e.g. null)
++                // If the app currently run on CLI, return the on CLI context ONLY IF set
++                // as in the CLI, `getRequestedContextPath` always resolve to site level
++                if (app()->runningInConsole() && Application::get()->getCliContext()) {
++                    return Application::get()->getCliContext();
++                }
++
+                 $this->_context = null;
+             } else {
+                 // FIXME: Can't just use Application::get()->getContextDAO() without test breakage
+@@ -202,6 +210,15 @@
+ 
+                 // If the context couldn't be retrieved, it's a 404 error.
+                 if (!$this->_context) {
++
++                    // Before throwing exception at unable to resolve context
++                    // If the app currently run on CLI, return the on CLI context ONLY IF set
++                    // as in the CLI, context is either resolve to site level or not able to resolve 
++                    // which result the exception as NOT FOUND .
++                    if (app()->runningInConsole() && Application::get()->getCliContext()) {
++                        return Application::get()->getCliContext();
++                    }
++
+                     throw new \Symfony\Component\HttpKernel\Exception\NotFoundHttpException();
+                 }
+             }
+--- /dev/null
++++ b/lib/pkp/classes/queue/ContextAwareJob.php
+@@ -0,0 +1,22 @@
++<?php
++/**
++ * @file classes/queue/ContextAwareJob.php
++ *
++ * Copyright (c) 2025 Simon Fraser University
++ * Copyright (c) 2025 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class ContextAwareJob
++ *
++ * @brief Abstraction to determine the context id for context aware jobs
++ */
++
++namespace PKP\queue;
++
++interface ContextAwareJob
++{
++    /**
++     * Get the context id of this context aware job
++     */
++    public function getContextId(): int;
++}
+--- /dev/null
++++ b/lib/pkp/classes/queue/DatabaseQueue.php
+@@ -0,0 +1,106 @@
++<?php
++
++/**
++ * @file classes/queue/DatabaseQueue.php
++ *
++ * Copyright (c) 2025 Simon Fraser University
++ * Copyright (c) 2025 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class DatabaseQueue
++ *
++ * @brief Override the default database queue implementation to account for context-aware job processing.
++ */
++
++namespace PKP\queue;
++
++use Illuminate\Queue\DatabaseQueue as IlluminateDatabaseQueue;
++use Illuminate\Queue\Jobs\DatabaseJobRecord;
++
++class DatabaseQueue extends IlluminateDatabaseQueue
++{
++    /**
++     * Indicates if the queue is context-aware and should consider this when picking jobs.
++     * By default it is not context-aware.
++     */
++    protected bool $contextAware = false;
++
++    /**
++     * The context id to use for context-aware job picking
++     */
++    protected ?int $contextId = null;
++
++    /**
++     * Enable context-aware job picking.
++     */
++    public function enableJobInContextAwareMode(): self
++    {
++        $this->contextAware = true;
++
++        return $this;
++    }
++
++    /**
++     * Set the context ID for context-aware job picking.
++     */
++    public function setContextId(?int $contextId): self
++    {
++        $this->contextId = $contextId;
++
++        return $this;
++    }
++
++    /**
++     * Pop the next job off of the queue.
++     * Override the default implementation to account for context-aware job picking.
++     * @see \Illuminate\Queue\DatabaseQueue::pop()
++     *
++     * @param  string|null  $queue
++     * @return \Illuminate\Contracts\Queue\Job|null
++     *
++     * @throws \Throwable
++     */
++    public function pop($queue = null)
++    {
++        $queue = $this->getQueue($queue);
++
++        // Determine the job popping method to use considering the context awareness
++        $jobPoppingMethod = $this->contextAware
++            ? 'getNextAvailableContextAwareJob'
++            : 'getNextAvailableJob';
++
++        return $this->database->transaction(function () use ($queue, $jobPoppingMethod) {
++            if ($job = $this->{$jobPoppingMethod}($queue)) {
++                return $this->marshalJob($queue, $job);
++            }
++        });
++    }
++
++    /**
++     * Get the next available job for the queue which is context aware e.g. match the following conditions
++     *  - payload->context_id match the prop contextId
++     *  - or payload->context_id is NULL
++     *  - or payload->context_id is not present
++     *
++     * @param  string|null  $queue
++     * @return \Illuminate\Queue\Jobs\DatabaseJobRecord|null
++     */
++    protected function getNextAvailableContextAwareJob($queue)
++    {
++        $jobPickQuery = $this->database->table($this->table)
++                    ->lock($this->getLockForPopping())
++                    ->where('queue', $this->getQueue($queue))
++                    ->where(function ($query) {
++                        $this->isAvailable($query);
++                        $this->isReservedButExpired($query);
++                    });
++
++        $jobQueue = app('pkpJobQueue'); /** @var \PKP\core\PKPQueueProvider $jobQueue */
++        $job =  $jobQueue
++            ->applyJobContextAwareFilter($jobPickQuery, $this->contextId)
++            ->orderBy('id', 'asc')
++            ->first();
++
++        return $job ? new DatabaseJobRecord((object) $job) : null;
++    }
++}
+--- a/lib/pkp/classes/queue/JobRunner.php
++++ b/lib/pkp/classes/queue/JobRunner.php
+@@ -81,6 +81,11 @@
+      */
+     protected int $jobProcessedOnRunner = 0;
+ 
++    /**
++     * The context of the current request: only its jobs, and jobs of no context, are processed
++     */
++    protected ?int $currentContextId = null;
++
+     // Private constructor to prevent direct instantiation
+     private function __construct() {}
+ 
+@@ -232,6 +237,16 @@
+     }
+ 
+     /**
++     * Set the context whose plugins the current request has loaded
++     */
++    public function setCurrentContextId(?int $contextId): self
++    {
++        $this->currentContextId = $contextId;
++
++        return $this;
++    }
++
++    /**
+      * Process/Run/Execute jobs off CLI
+      */
+     public function processJobs(?EloquentBuilder $jobBuilder = null): bool
+@@ -247,6 +262,12 @@
+ 
+             $jobBuilder ??= $this->jobQueue->getJobModelBuilder();
+ 
++            $queueHandler = app()->get(\Illuminate\Contracts\Queue\Queue::class);
++            if ($queueHandler instanceof DatabaseQueue) {
++                $queueHandler->enableJobInContextAwareMode()->setContextId($this->currentContextId);
++                $jobBuilder = $this->jobQueue->applyJobContextAwareFilter($jobBuilder, $this->currentContextId);
++            }
++
+             // return back if there is no job to process
+             if (!$jobBuilder->count()) {
+                 return false;
+--- a/lib/pkp/classes/queue/PKPQueueDatabaseConnector.php
++++ b/lib/pkp/classes/queue/PKPQueueDatabaseConnector.php
+@@ -15,7 +15,7 @@
+ namespace PKP\queue;
+ 
+ use Illuminate\Queue\Connectors\DatabaseConnector as IlluminateQueueDatabaseConnector;
+-use Illuminate\Queue\DatabaseQueue;
++use PKP\queue\DatabaseQueue;
+ use PKP\config\Config;
+ 
+ class PKPQueueDatabaseConnector extends IlluminateQueueDatabaseConnector
+--- a/lib/pkp/classes/task/ProcessQueueJobs.php
++++ b/lib/pkp/classes/task/ProcessQueueJobs.php
+@@ -14,13 +14,30 @@
+ 
+ namespace PKP\task;
+ 
++use APP\core\Application;
++use Illuminate\Support\ProcessUtils;
+ use PKP\config\Config;
++use PKP\core\Core;
+ use PKP\core\PKPContainer;
+ use PKP\scheduledTask\ScheduledTask;
++use Symfony\Component\Process\Exception\ProcessTimedOutException;
++use Symfony\Component\Process\PhpExecutableFinder;
++use Symfony\Component\Process\Process;
+ 
+ class ProcessQueueJobs extends ScheduledTask
+ {
+     /**
++     * Sentinel returned by spawnWorkerBatch() when a batch child had to be killed for exceeding its
++     * hard timeout (distinct from any real worker exit code), signalling the batch loop to stop.
++     */
++    protected const BATCH_SPAWN_FAILED = -1;
++
++    /**
++     * The max time schedule queue to process jobs via scheduler CLI
++     */
++    public const SCHEDULED_QUEUE_MAX_EXECUTION_TIME_ON_CLI = 50;
++
++    /**
+      * @copydoc ScheduledTask::getName()
+      */
+     public function getName(): string
+@@ -48,15 +65,15 @@
+             return true;
+         }
+ 
+-        // When processing queue jobs vai schedule task in CLI mode
+-        // will process a limited number of jobs at a single time
++        // In CLI mode, process a bounded number of jobs per tick in fresh worker batches. A single
++        // process can only load one context's plugins (see runBoundedWorkerBatches() below), so each
++        // batch is a fresh `jobs.php work` child, looped under a job threshold and a wall-clock budget
++        // so multiple contexts are drained per tick, each with its own plugin set.
+         if (PKPContainer::getInstance()->runningInConsole()) {
+-            $maxJobCountToProcess = abs(Config::getVar('queues', 'job_runner_max_jobs', 30));
+-
+-            while ($jobBuilder->count() && $maxJobCountToProcess) {
+-                $jobQueue->runJobInQueue();
+-                --$maxJobCountToProcess;
+-            }
++            $this->runBoundedWorkerBatches(
++                abs(Config::getVar('queues', 'job_runner_max_jobs', 30)),
++                abs(Config::getVar('queues', 'scheduled_queue_max_execution_time', static::SCHEDULED_QUEUE_MAX_EXECUTION_TIME_ON_CLI)),
++            );
+ 
+             return true;
+         }
+@@ -74,6 +91,7 @@
+         // Executes a limited number of jobs when processing a request
+         $jobRunner = app('jobRunner'); /** @var \PKP\queue\JobRunner $jobRunner */
+         $jobRunner
++            ->setCurrentContextId(Application::get()->getRequest()->getContext()?->getId())
+             ->withMaxExecutionTimeConstrain()
+             ->withMaxJobsConstrain()
+             ->withMaxMemoryConstrain()
+@@ -82,4 +100,104 @@
+ 
+         return true;
+     }
++
++    /**
++     * Process pending jobs in bounded batches, each a FRESH worker process, for the CLI scheduler.
++     *
++     * In CLI a single process can only load one context's plugins (the $contextCommitted latch in
++     * PKPQueueProvider::Queue::before, plus accumulated hooks that cannot be unregistered), so draining
++     * several contexts correctly requires a fresh process per context. Each batch spawns `jobs.php work`
++     * with --no-self-restart; that child loads its first job's context cleanly and exits on the first of:
++     * a context change (Looping), --max-jobs, --max-time, or an empty queue (--stop-when-empty). We then
++     * compare the job count to size the next batch and relaunch, until the per-tick $jobThreshold or the
++     * $budgetSeconds wall-clock budget is reached, or a batch makes no progress. Returns jobs processed.
++     */
++    protected function runBoundedWorkerBatches(int $jobThreshold, int $budgetSeconds, ?string $queue = null): int
++    {
++        $queue = $queue ?: Config::getVar('queues', 'default_queue', 'queue');
++        $budgetSeconds = max(1, min($budgetSeconds, 55)); // wall-clock safety; always under the 60s tick
++        $deadline = $this->now() + $budgetSeconds;
++        $php = (new PhpExecutableFinder())->find(false) ?: PHP_BINARY;
++        $jobsTool = Core::getBaseDir() . '/lib/pkp/tools/jobs.php';
++        $processed = 0;
++
++        while (true) {
++            $remainingTime = $deadline - $this->now();
++            if ($remainingTime <= 1) {
++                break; // out of wall-clock budget
++            }
++
++            $remainingQuota = $jobThreshold - $processed;
++            if ($remainingQuota <= 0) {
++                break; // per-tick job threshold reached
++            }
++
++            $before = $this->pendingJobCount($queue);
++            if ($before <= 0) {
++                break; // queue drained
++            }
++
++            // Initiate the worker as a FRESH process, sized to what is left of the job threshold.
++            $spawned = $this->spawnWorkerBatch([
++                $php,
++                $jobsTool,
++                'work',
++                '--queue=' . $queue,
++                '--max-jobs=' . $remainingQuota,
++                '--max-time=' . max(1, (int) floor($remainingTime)),
++                '--stop-when-empty',
++                '--no-self-restart',
++            ], $remainingTime + 5);
++
++            if ($spawned === self::BATCH_SPAWN_FAILED) {
++                break;
++            }
++
++            // The child usually quits at a context boundary before --max-jobs, so the count delta is
++            // the only accurate measure of work done and is what sizes the next batch's quota.
++            $delta = max(0, $before - $this->pendingJobCount($queue));
++            $processed += $delta;
++
++            if ($delta === 0) {
++                break; // no progress (jobs reserved by another worker or failing) — avoid a busy loop
++            }
++        }
++
++        return $processed;
++    }
++
++    /**
++     * Current wall-clock time in fractional seconds. Seam for deterministic testing of the batch loop.
++     */
++    protected function now(): float
++    {
++        return microtime(true);
++    }
++
++    /**
++     * Count pending jobs on the given queue. Seam for testing the batch loop without a database.
++     */
++    protected function pendingJobCount(string $queue): int
++    {
++        return app('pkpJobQueue')->forQueue($queue)->getJobModelBuilder()->count();
++    }
++
++    /**
++     * Run a single bounded worker batch as a fresh child process; returns its exit code, or
++     * BATCH_SPAWN_FAILED if it had to be killed for exceeding the hard timeout. Seam for testing.
++     */
++    protected function spawnWorkerBatch(array $command, float $hardTimeout): int
++    {
++        $process = Process::fromShellCommandline(
++            implode(' ', array_map(fn ($arg) => ProcessUtils::escapeArgument($arg), $command))
++        );
++        // Hard backstop ABOVE the graceful --max-time, to kill a child stuck inside a single long job.
++        $process->setTimeout($hardTimeout);
++
++        try {
++            return $process->run();
++        } catch (ProcessTimedOutException $e) {
++            return self::BATCH_SPAWN_FAILED;
++        }
++    }
+ }
+--- a/lib/pkp/jobs/bulk/BulkEmailSender.php
++++ b/lib/pkp/jobs/bulk/BulkEmailSender.php
+@@ -22,7 +22,7 @@
+ use PKP\jobs\BaseJob;
+ use PKP\mail\Mailable;
+ 
+-class BulkEmailSender extends BaseJob
++class BulkEmailSender extends BaseJob implements \PKP\queue\ContextAwareJob
+ {
+     use Batchable;
+ 
+@@ -76,6 +76,14 @@
+         $this->fromName = $fromName;
+     }
+ 
++    /**
++     * Get the context ID for this job.
++     */
++    public function getContextId(): int
++    {
++        return $this->contextId;
++    }
++
+     public function handle()
+     {
+         $users = Repo::user()
+--- a/lib/pkp/jobs/citation/CitationJob.php
++++ b/lib/pkp/jobs/citation/CitationJob.php
+@@ -20,14 +20,23 @@
+ use Illuminate\Support\Facades\Log;
+ use PKP\citation\enum\CitationProcessingStatus;
+ use PKP\jobs\BaseJob;
++use PKP\queue\ContextAwareJob;
+ use Throwable;
+ 
+-abstract class CitationJob extends BaseJob
++abstract class CitationJob extends BaseJob implements ContextAwareJob
+ {
+     protected int $contextId;
+     protected int $citationId;
+ 
+     /**
++     * Get the context ID for this job.
++     */
++    public function getContextId(): int
++    {
++        return $this->contextId;
++    }
++
++    /**
+      * Called by the queue when this job is abandoned. Marks the citation FAILED so it stops
+      * appearing as queued or still processing, and logs the failure for debugging.
+      */
+--- a/lib/pkp/jobs/doi/DepositContext.php
++++ b/lib/pkp/jobs/doi/DepositContext.php
+@@ -25,7 +25,7 @@
+ use PKP\job\exceptions\JobException;
+ use PKP\jobs\BaseJob;
+ 
+-class DepositContext extends BaseJob
++class DepositContext extends BaseJob implements \PKP\queue\ContextAwareJob
+ {
+     protected int $contextId;
+ 
+@@ -41,6 +41,14 @@
+     }
+ 
+     /**
++     * Get the context ID for this job.
++     */
++    public function getContextId(): int
++    {
++        return $this->contextId;
++    }
++
++    /**
+      * Execute the job.
+      *
+      */
+--- a/lib/pkp/jobs/doi/DepositPeerReview.php
++++ b/lib/pkp/jobs/doi/DepositPeerReview.php
+@@ -22,8 +22,9 @@
+ use PKP\context\Context;
+ use PKP\job\exceptions\JobException;
+ use PKP\jobs\BaseJob;
++use PKP\queue\ContextAwareJob;
+ 
+-class DepositPeerReview extends BaseJob
++class DepositPeerReview extends BaseJob implements ContextAwareJob
+ {
+     protected int $reviewId;
+     protected int $submissionId;
+@@ -48,6 +49,14 @@
+         $this->contextId = $contextId;
+     }
+ 
++    /**
++     * Get the context ID for this job.
++     */
++    public function getContextId(): int
++    {
++        return $this->contextId;
++    }
++
+     public function handle(): void
+     {
+         /** @var Context $context */
+--- a/lib/pkp/jobs/doi/DepositSubmission.php
++++ b/lib/pkp/jobs/doi/DepositSubmission.php
+@@ -24,7 +24,7 @@
+ use PKP\job\exceptions\JobException;
+ use PKP\jobs\BaseJob;
+ 
+-class DepositSubmission extends BaseJob
++class DepositSubmission extends BaseJob implements \PKP\queue\ContextAwareJob
+ {
+     protected int $submissionId;
+ 
+@@ -49,6 +49,14 @@
+     }
+ 
+     /**
++     * Get the context ID for this job.
++     */
++    public function getContextId(): int
++    {
++        return $this->context->getId();
++    }
++
++    /**
+      * Execute the job.
+      *
+      */
+--- a/lib/pkp/jobs/email/EditorialReminder.php
++++ b/lib/pkp/jobs/email/EditorialReminder.php
+@@ -34,7 +34,7 @@
+ use PKP\user\User;
+ use PKP\workflow\WorkflowStageDAO;
+ 
+-class EditorialReminder extends BaseJob
++class EditorialReminder extends BaseJob implements \PKP\queue\ContextAwareJob
+ {
+     protected int $editorId;
+     protected int $contextId;
+@@ -48,6 +48,14 @@
+     }
+ 
+     /**
++     * Get the context ID for this job.
++     */
++    public function getContextId(): int
++    {
++        return $this->contextId;
++    }
++
++    /**
+      * Execute the job.
+      */
+     public function handle(): void
+--- a/lib/pkp/jobs/email/ReviewReminder.php
++++ b/lib/pkp/jobs/email/ReviewReminder.php
+@@ -27,7 +27,7 @@
+ use PKP\mail\mailables\ReviewRemindAuto;
+ use PKP\jobs\BaseJob;
+ 
+-class ReviewReminder extends BaseJob
++class ReviewReminder extends BaseJob implements \PKP\queue\ContextAwareJob
+ {
+     public function __construct(
+         public int $contextId,
+@@ -39,6 +39,14 @@
+     }
+ 
+     /**
++     * Get the context ID for this job.
++     */
++    public function getContextId(): int
++    {
++        return $this->contextId;
++    }
++
++    /**
+      * Execute the job.
+      */
+     public function handle(): void
+--- a/lib/pkp/jobs/notifications/NewAnnouncementNotifyUsers.php
++++ b/lib/pkp/jobs/notifications/NewAnnouncementNotifyUsers.php
+@@ -31,7 +31,7 @@
+ use PKP\notification\Notification;
+ use PKP\user\User;
+ 
+-class NewAnnouncementNotifyUsers extends BaseJob
++class NewAnnouncementNotifyUsers extends BaseJob implements \PKP\queue\ContextAwareJob
+ {
+     use Batchable;
+ 
+@@ -59,6 +59,14 @@
+         $this->sender = $sender;
+     }
+ 
++    /**
++     * Get the context ID for this job.
++     */
++    public function getContextId(): int
++    {
++        return $this->contextId;
++    }
++
+     public function handle()
+     {
+         /** @var \PKP\announcement\Announcement $announcement */
+--- a/lib/pkp/jobs/notifications/StatisticsReportMail.php
++++ b/lib/pkp/jobs/notifications/StatisticsReportMail.php
+@@ -30,7 +30,7 @@
+ use PKP\notification\Notification;
+ use SplFileObject;
+ 
+-class StatisticsReportMail extends BaseJob
++class StatisticsReportMail extends BaseJob implements \PKP\queue\ContextAwareJob
+ {
+     use Batchable;
+ 
+@@ -49,6 +49,14 @@
+         $this->dateEnd = $dateEnd;
+     }
+ 
++    /**
++     * Get the context ID for this job.
++     */
++    public function getContextId(): int
++    {
++        return $this->contextId;
++    }
++
+     public function handle()
+     {
+         $contextDao = Application::getContextDAO();
+--- a/lib/pkp/jobs/orcid/DepositOrcidSubmission.php
++++ b/lib/pkp/jobs/orcid/DepositOrcidSubmission.php
+@@ -27,7 +27,7 @@
+ use PKP\orcid\enums\OrcidDepositType;
+ use PKP\orcid\OrcidManager;
+ 
+-class DepositOrcidSubmission extends BaseJob implements ShouldBeUnique
++class DepositOrcidSubmission extends BaseJob implements ShouldBeUnique, \PKP\queue\ContextAwareJob
+ {
+     public function __construct(
+         private Author $author,
+@@ -44,6 +44,14 @@
+     }
+ 
+     /**
++     * Get the context ID for this job.
++     */
++    public function getContextId(): int
++    {
++        return $this->context->getId();
++    }
++
++    /**
+      * @inheritDoc
+      */
+     public function handle(): void
+--- a/lib/pkp/jobs/orcid/RevokeOrcidToken.php
++++ b/lib/pkp/jobs/orcid/RevokeOrcidToken.php
+@@ -25,7 +25,7 @@
+ use PKP\orcid\OrcidManager;
+ use PKP\user\User;
+ 
+-class RevokeOrcidToken extends BaseJob
++class RevokeOrcidToken extends BaseJob implements \PKP\queue\ContextAwareJob
+ {
+     public function __construct(
+         private readonly Context  $context,
+@@ -42,6 +42,14 @@
+     }
+ 
+     /**
++     * Get the context ID for this job.
++     */
++    public function getContextId(): int
++    {
++        return $this->context->getId();
++    }
++
++    /**
+      * @inheritDoc
+      */
+     public function handle(): void
+--- a/lib/pkp/jobs/orcid/SendAuthorMail.php
++++ b/lib/pkp/jobs/orcid/SendAuthorMail.php
+@@ -27,7 +27,7 @@
+ use PKP\mail\mailables\OrcidRequestAuthorAuthorization;
+ use PKP\orcid\OrcidManager;
+ 
+-class SendAuthorMail extends BaseJob implements ShouldBeUnique
++class SendAuthorMail extends BaseJob implements ShouldBeUnique, \PKP\queue\ContextAwareJob
+ {
+     public function __construct(
+         private Author $author,
+@@ -42,6 +42,14 @@
+     }
+ 
+     /**
++     * Get the context ID for this job.
++     */
++    public function getContextId(): int
++    {
++        return $this->context->getId();
++    }
++
++    /**
+      * handle the queue job execution process
+      */
+     public function handle()
+--- a/lib/pkp/jobs/orcid/SendUpdateScopeMail.php
++++ b/lib/pkp/jobs/orcid/SendUpdateScopeMail.php
+@@ -29,7 +29,7 @@
+ use PKP\orcid\OrcidManager;
+ use PKP\user\User;
+ 
+-class SendUpdateScopeMail extends BaseJob implements ShouldBeUnique
++class SendUpdateScopeMail extends BaseJob implements ShouldBeUnique, \PKP\queue\ContextAwareJob
+ {
+     public function __construct(
+         /** @var Identity $identity Will be either a user or an author */
+@@ -42,6 +42,14 @@
+     }
+ 
+     /**
++     * Get the context ID for this job.
++     */
++    public function getContextId(): int
++    {
++        return $this->contextId;
++    }
++
++    /**
+      * @inheritDoc
+      */
+     public function handle()
+--- a/lib/pkp/jobs/submissions/UpdateSubmissionSearchJob.php
++++ b/lib/pkp/jobs/submissions/UpdateSubmissionSearchJob.php
+@@ -26,7 +26,7 @@
+ use PKP\search\parsers\SearchFileParser;
+ use PKP\submissionFile\SubmissionFile;
+ 
+-class UpdateSubmissionSearchJob extends BaseJob
++class UpdateSubmissionSearchJob extends BaseJob implements \PKP\queue\ContextAwareJob
+ {
+     /**
+      * The maximum number of SECONDS a job should get processed before consider failed
+@@ -50,6 +50,14 @@
+     }
+ 
+     /**
++     * Get the context ID for this job.
++     */
++    public function getContextId(): int
++    {
++        return Repo::submission()->get($this->submissionId)->getData('contextId');
++    }
++
++    /**
+      * Execute the job.
+      *
+      */
+--- a/lib/pkp/locale/en/admin.po
++++ b/lib/pkp/locale/en/admin.po
+@@ -1017,6 +1017,12 @@
+ msgid "admin.cli.tool.jobs.work.option.test.description"
+ msgstr "Run the worker deamon for test queue"
+ 
++msgid "admin.cli.tool.jobs.work.option.noSelfRestart.description"
++msgstr ""
++"Do not let the worker relaunch itself when the next job belongs to a "
++"different context; exit instead and leave the restart to a process supervisor "
++"and/or the scheduler"
++
+ msgid "admin.scheduledTask.removeExpiredInvitations"
+ msgstr "Dispatch a job to automatically remove expired Invitations"
+ 
+--- a/lib/pkp/tools/jobs.php
++++ b/lib/pkp/tools/jobs.php
+@@ -71,9 +71,9 @@
+     /**
+      * Constructor
+      */
+-    public function __construct($argv = [])
++    public function __construct($argv = [], $loadPlugins = true)
+     {
+-        parent::__construct($argv);
++        parent::__construct($argv, $loadPlugins);
+ 
+         array_shift($argv);
+ 
+@@ -289,12 +289,19 @@
+             $queue = PKPJobModel::TESTING_QUEUE;
+         }
+ 
++        // By default, on a multi-context site the daemon relaunches itself (in place) when the next
++        // job belongs to a different context, so it can re-register plugins/hooks/schema without an
++        // external supervisor. Passing --no-self-restart keeps the legacy behaviour of exiting on a
++        // context change and leaving the restart to a supervisor and/or the scheduler.
++        $selfRestart = !in_array('--no-self-restart', $parameterList);
++
+         $this->listenForEvents();
+ 
+         app('pkpJobQueue')->runJobsViaDaemon(
+             $connection,
+             $queue,
+-            $this->gatherWorkerOptions($parameterList)
++            $this->gatherWorkerOptions($parameterList),
++            $selfRestart
+         );
+     }
+ 
+@@ -343,11 +350,22 @@
+ 
+         $this->listenForEvents();
+ 
++        $connection = Config::getVar('queues', 'default_connection', 'database');
++        $relaunch = $jobQueue->relaunchCallback();
++        $jobCount = 0;
++
+         while ($jobBuilder->count()) {
++            // One process holds one context's plugins: a fresh one takes the next context's jobs.
++            // Where the process can't be replaced, the jobs left wait for the next run.
++            if ($jobQueue->nextJobChangesContext($connection, $queue)) {
++                $relaunch();
++                break;
++            }
++
+             $jobQueue->runJobInQueue();
++            $jobCount++;
+ 
+             if (in_array('--once', $parameterList)) {
+-                $jobCount = 1;
+                 break;
+             }
+         }
+@@ -519,6 +537,7 @@
+             '--max-time[=MAX-TIME]' => __('admin.cli.tool.jobs.work.option.maxTime.description', ['default' => $workerConfig->getMaxTime()]),
+             '--rest[=REST]' => __('admin.cli.tool.jobs.work.option.rest.description', ['default' => $workerConfig->getRest()]),
+             '--test' => __('admin.cli.tool.jobs.work.option.test.description'),
++            '--no-self-restart' => __('admin.cli.tool.jobs.work.option.noSelfRestart.description'),
+         ];
+ 
+         $this->printCommandList($options, false);
+@@ -563,7 +582,7 @@
+ }
+ 
+ try {
+-    $tool = new commandJobs($argv ?? []);
++    $tool = new commandJobs($argv ?? [], false);
+     $tool->execute();
+ } catch (Throwable $e) {
+     $output = new \PKP\cliTool\CommandInterface();
