@@ -1,0 +1,30 @@
+--- a/plugins/generic/recommendByAuthor/RecommendByAuthorPlugin.php
++++ b/plugins/generic/recommendByAuthor/RecommendByAuthorPlugin.php
+@@ -89,20 +89,16 @@
+             // false positives or miss some entries. But there's no other way
+             // until OJS allows users to consistently normalize authors (via name,
+             // email, ORCID, whatever).
+-            $authorsIterator = Repo::author()
++            $submissionIds = Repo::author()
+                 ->getCollector()
+                 ->filterByContextIds([$displayedArticle->getData('contextId')])
+                 ->filterByName($author->getLocalizedGivenName(), $author->getLocalizedFamilyName())
+-                ->getMany();
+-
+-            $publicationIds = [];
+-            foreach ($authorsIterator as $thisAuthor) {
+-                $publicationIds[] = $thisAuthor->getData('publicationId');
+-            }
+-            $submissionIds = array_map(function ($publicationId) {
+-                $publication = Repo::publication()->get($publicationId);
+-                return $publication->getData('status') == PKPSubmission::STATUS_PUBLISHED ? $publication->getData('submissionId') : null;
+-            }, array_unique($publicationIds));
++                ->getQueryBuilder()
++                ->where('p.status', PKPSubmission::STATUS_PUBLISHED)
++                ->select('p.submission_id')
++                ->pluck('submission_id')
++                ->map(fn ($submissionId) => (int) $submissionId)
++                ->all();
+             $foundArticles = array_unique(array_merge($foundArticles, $submissionIds));
+         }
+ 

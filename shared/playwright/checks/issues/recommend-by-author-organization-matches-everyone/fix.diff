@@ -1,0 +1,25 @@
+--- a/plugins/generic/recommendByAuthor/RecommendByAuthorPlugin.php
++++ b/plugins/generic/recommendByAuthor/RecommendByAuthorPlugin.php
+@@ -83,6 +83,13 @@
+         $authors = $displayedPublication->getData('authors');
+         $foundArticles = [];
+         foreach ($authors as $author) { /** @var Author $author */
++            $givenName = $author->getLocalizedGivenName();
++            $familyName = $author->getLocalizedFamilyName();
++            // Organizations and anonymous contributors have no personal name, and
++            // without a name the search below would match every author in the journal.
++            if (empty($givenName) && empty($familyName)) {
++                continue;
++            }
+             // The following article search is by name only as authors are
+             // not normalized in OJS. This is rather crude and may produce
+             // false positives or miss some entries. But there's no other way
+@@ -91,7 +98,7 @@
+             $authorsIterator = Repo::author()
+                 ->getCollector()
+                 ->filterByContextIds([$displayedArticle->getData('contextId')])
+-                ->filterByName($author->getLocalizedGivenName(), $author->getLocalizedFamilyName())
++                ->filterByName($givenName, $familyName)
+                 ->getMany();
+ 
+             $publicationIds = [];
