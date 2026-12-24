@@ -1001,7 +1001,7 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [A20](#a20) | A gallery plugin whose maintainer has no email address opens an "Error" window instead of its details | 🐞 | low · crash: server | — |
 | [A21](#a21) | A gallery plugin named with "&" heads its details window with `&amp;` | 🐞 | low | — |
 | [A22](#a22) | Deleting a theme with its own translations, as the routine tasks run, fails a task with errors in the server's log | 🐞 | low | — |
-| [A23](#a23) | An upgrade whose step fails with a PHP error leaves its window spinning with no notice, though the plugin is already gone | 🐞 | user-visible · crash: server | — |
+| [A23](#a23) | Plugins: an upgrade that stops on a PHP error leaves its window spinning, and nothing says the plugin is gone | 🐞 | medium · crash: server | issues (claude), 2026-12-24 — re-verified |
 | [A4](#a4) | "Delete" is offered on plugins nobody can switch off, and on the theme in use | ❓ | minor | — |
 | [A6](#a6) | A Site Administrator with no manager role in a journal cannot switch its plugins | ❓ | minor | — |
 | [A8](#a8) | The theme a journal uses can be switched off | ❓ | user-visible · crash: server | — |
@@ -1424,21 +1424,22 @@ server administrator reading the log meets it.
 Basis: probe, 2026-12-14. <sup>f-a22</sup>
 
 <a id="a23"></a>
-**A23 — An upgrade whose step fails with a PHP error leaves its window spinning with no notice, though the plugin is already gone** · 🐞 · user-visible · crash: server.
-A Site Administrator upgrades a plugin with its row's "Upgrade", or
-with the Plugin Gallery's "Upgrade", and a step of the upgrade fails
-with a PHP error rather than reporting a failure, such as a step that
-calls something the new release added to its installation step (Rule
-18c). The application fails on the server and no notice shows: in
-"Upgrade Plugin" the spinner stays beside "Cancel" with "Save" greyed
-out, and the gallery's window "Are you sure you wish to upgrade this
-plugin?" stays open with its spinner. Expected: the window closes
-with "Upgrade failed. {error}", as for a failure the step reports
-(Rule 20). Meanwhile the plugin's files are already gone, as in
-[A5](#a5), and its row stays listed until the page is reloaded, so
-nothing tells the administrator, left waiting on the spinner, that
-the plugin has stopped working.
-Basis: probe, 2026-12-21. <sup>f-a23</sup>
+**A23 — Plugins: an upgrade that stops on a PHP error leaves its window spinning, and nothing says the plugin is gone** · 🐞 · medium · crash: server.
+When a Site Administrator upgrades a plugin and the new version's own
+upgrade step stops on a PHP error (it calls code that does not exist,
+for example), the application fails on the server and the screen says
+nothing. The "Upgrade Plugin" window, or the Plugin Gallery's
+confirmation window, stays open with its spinner turning. When the step
+fails on a database error, the window closes with the notice "Upgrade
+failed." and the reason.
+
+By then the plugin's files are already deleted, which is a separate
+fault, so the plugin has stopped working on every journal. Its row stays
+in the list until the page is reloaded. Uploading the version that was
+installed brings the plugin back, for an administrator who still has its
+package. The deleted files are
+[A5](#a5).
+Basis: probe, 2026-12-24. <sup>f-a23</sup>
 
 ### OMP
 
@@ -2765,6 +2766,13 @@ that fails by throwing an `Exception` (f-a5's `abort`) gave "Upgrade
 failed. ##…##" the same day, the row gone at once. Kept scripts
 `shared/playwright/checks/U62/I1221/i1221.js` (parts `upgrade`,
 `gallery`) and `shared/playwright/checks/U62/I62/i62.js` (part `web`).
+Walked again 2026-12-24 for the issue report on `main` and
+`stable-3_5_0`, three apps each: the same. A migration that ran before
+the failing one stays applied; on 3.5 the gallery window's "OK" and
+"Cancel" are greyed out, on `main` they stay pressable. With
+`display_errors = On` the save answers 200 with the error's text and the
+window spins all the same (OPS).
+Issue report: [docs/issues/U62-A23-plugin-upgrade-php-error-window-spins.md](../issues/U62-A23-plugin-upgrade-php-error-window-spins.md).
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — fn-i. Live-probed 2026-09-27 (OJS, two runs): with

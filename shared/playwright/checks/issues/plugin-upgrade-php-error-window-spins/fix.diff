@@ -1,0 +1,95 @@
+--- a/lib/pkp/classes/install/Installer.php
++++ b/lib/pkp/classes/install/Installer.php
+@@ -41,6 +41,7 @@
+ use PKP\task\UpdateRorRegistryDataset;
+ use PKP\xml\PKPXMLParser;
+ use PKP\xml\XMLNode;
++use Throwable;
+ 
+ class Installer
+ {
+@@ -296,7 +297,13 @@
+     {
+         $this->log(sprintf('version: %s', $this->newVersion->getVersionString(false)));
+         foreach ($this->actions as $action) {
+-            if (!$this->executeAction($action)) {
++            try {
++                if (!$this->executeAction($action)) {
++                    return false;
++                }
++            } catch (Throwable $e) {
++                error_log((string) $e);
++                $this->setError(self::INSTALLER_ERROR_DB, $e->getMessage());
+                 return false;
+             }
+         }
+@@ -431,13 +438,13 @@
+                 assert(isset($action['attr']['class']));
+                 $fullClassName = $action['attr']['class'];
+                 $this->log(sprintf('migration: %s', $fullClassName));
+-                $migration = new $fullClassName($this, $action['attr']);
+-
+                 try {
++                    $migration = new $fullClassName($this, $action['attr']);
+                     $migration->up();
+                     $this->migrations[] = $migration;
+-                } catch (Exception $e) {
++                } catch (Throwable $e) {
+                     // Log an error message
++                    error_log((string) $e);
+                     $this->setError(
+                         self::INSTALLER_ERROR_DB,
+                         Config::getVar('debug', 'show_stacktrace') ? (string) $e : $e->getMessage()
+@@ -451,7 +458,7 @@
+                         } catch (DowngradeNotSupportedException $e) {
+                             $this->log(sprintf('downgrade for "%s" unsupported: %s', get_class($previousMigration), $e->getMessage()));
+                             break;
+-                        } catch (Exception $e) {
++                        } catch (Throwable $e) {
+                             $this->log(sprintf('error while downgrading "%s": %s', get_class($previousMigration), Config::getVar('debug', 'show_stacktrace') ? (string) $e : $e->getMessage()));
+                             break;
+                         }
+--- a/lib/pkp/controllers/grid/plugins/form/UploadPluginForm.php
++++ b/lib/pkp/controllers/grid/plugins/form/UploadPluginForm.php
+@@ -27,6 +27,7 @@
+ use PKP\notification\Notification;
+ use PKP\plugins\PluginHelper;
+ use PKP\plugins\PluginRegistry;
++use Throwable;
+ 
+ class UploadPluginForm extends Form
+ {
+@@ -116,7 +117,10 @@
+                 default:
+                     throw new Exception(__('common.unknownError'));
+             }
+-        } catch (Exception $e) {
++        } catch (Throwable $e) {
++            if (!$e instanceof Exception) {
++                error_log((string) $e);
++            }
+             $notificationMgr->createTrivialNotification($user->getId(), Notification::NOTIFICATION_TYPE_ERROR, ['contents' => $e->getMessage()]);
+         } finally {
+             if ($temporaryFile) {
+--- a/lib/pkp/controllers/grid/plugins/PluginGalleryGridHandler.php
++++ b/lib/pkp/controllers/grid/plugins/PluginGalleryGridHandler.php
+@@ -42,6 +42,7 @@
+ use PKP\security\Validation;
+ use PKP\site\Version;
+ use SplFileObject;
++use Throwable;
+ 
+ /**
+  * Global value for 'all' category string value
+@@ -377,7 +378,10 @@
+                         : __('manager.plugins.installSuccessful', ['versionNumber' => $version])
+                 ]
+             );
+-        } catch (Exception $e) {
++        } catch (Throwable $e) {
++            if (!$e instanceof Exception) {
++                error_log((string) $e);
++            }
+             // Failure notification
+             $notificationMgr->createTrivialNotification(
+                 $user->getId(),
