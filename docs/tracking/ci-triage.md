@@ -300,6 +300,12 @@ trips.
   after, each; OJS U28 `--repeat-each 5` at eight workers 80 of 80, every
   other wizard caller on OJS and OMP green once. Rule in patterns.md "UI
   realities". **Watch condition**: a U28 S10 red after the fix.
+  Seen 2026-12-24 on `stable-3_5_0`, in another caller: OMP U37 S12 "a
+  press's two review stages", first attempt red and the retry green (CI run
+  51653923918, omp 1/3): after `accept()` the tab "2." stayed
+  `aria-selected="false"`, still disabled, for 30 s
+  (`lines/stable-3_5_0/shared/playwright/pages/ReviewerPages.js:361`). Once;
+  the trace was not read.
 - **CI worker server refusing connections during the login smoke** (OJS
   job, once). The U06 push's run 34773613958 (2026-09-13, `main`) failed
   its OJS job on the shared login smoke alone: `socket hang up` on the
