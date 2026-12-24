@@ -430,6 +430,9 @@ exports.ProfilePage = class ProfilePage extends BasePage {
      * asserts the feedback it expects (toast, in-tab block or refusal).
      */
     async save() {
+        // The message of an earlier save stays about five seconds: it is gone
+        // before the next press, so what is read after it is this save's.
+        await expect(this.toast).not.toContainText(SAVED_MESSAGE);
         const saved = this.waitForSave();
         await this.saveButton().click();
         await saved;
