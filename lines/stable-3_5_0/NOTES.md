@@ -115,3 +115,11 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **A seeded `published: true`** leaves the Author's permission to change the
   publication ticked, where a publish on the screens unticks it: a test
   about the Author's "Save" after a publish publishes on screen.
+- **The site's password policy** is one box, "Minimum password length
+  (characters)", on Administration › Site Settings › Site Setup ›
+  "Settings"; there is no "Security" side tab. "Save" on that form sends
+  nothing while "Site Name" is empty, as it is on every fleet: fill a name,
+  save, and empty it again with `setSite({title: ''})`.
+- **A new password that is too short** gets the length line alone, whatever
+  the repeat holds; "The passwords do not match." shows once it is long
+  enough. A test that types a short pair gets the other line.

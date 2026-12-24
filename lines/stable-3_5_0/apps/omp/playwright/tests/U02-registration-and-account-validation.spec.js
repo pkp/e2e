@@ -1,35 +1,36 @@
 // @ts-check
 /**
- * @file playwright/tests/U02-registration-and-account-validation.spec.js
+ * @file lines/stable-3_5_0/apps/omp/playwright/tests/U02-registration-and-account-validation.spec.js
  *
- * U02 — Registration & account validation, OMP suite (spec:
- * docs/specs/U02-registration-and-account-validation.md). One test per
- * canonical scenario the spec runs on a press (common scenarios 1–8, in OMP
- * vocabulary: press, Press Manager, External Reviewer — glossary
- * substitution). The spec lists no OMP-only scenario; OMP1 and OMP2 are
- * register findings, not scenarios.
+ * Registration & account validation — the OMP suite of stable-3_5_0, one
+ * test per canonical scenario (1–8), in the press's words: press, Press
+ * Manager, Series Editor, External Reviewer.
+ * Spec: lines/stable-3_5_0/docs/specs/U02-registration-and-account-validation.md
  *
- * Not covered, by register ID (the spec's Coverage section is the record
- * of everything else left out): A1, A2, A3, A4, A5, A6, A7, A8, A9, A10,
- * OMP1, OMP2.
+ * Deliberately NOT covered (register IDs; the spec's Coverage section is
+ * the record of everything else left out): A1, A2, A3, A4, A5, A6, A7, A8,
+ * A9, A10, A11, OMP1, OMP2. Where a scenario meets one, the test goes round
+ * it: S6 never reads the text of the site-level consent refusal (OMP1),
+ * only its place, its count and the box it leads to, and S7 says nothing of
+ * the thank-you page's own missing "Login" link (A2), only that the header
+ * has one.
  *
- * Seeding: scenario endpoints only. S1–S3 and S8 register throwaway
- * accounts on the read-only `publicknowledge` press (registering there
- * changes no setting; the roster users are only read). S4–S7 use a scratch
- * press with a throwaway Press Manager, because they change a setting
- * (privacy statement, registration, technical support contact); S5 seeds a
- * second scratch press disabled since its creation and a third with
- * `restrictSiteAccess: true`, registration left open (fn-s). Every registrant has a
- * unique username and mailbox naming app + test (Mailpit is shared across
- * the three fleets — never cleared). S6's two reviewing interests carry the
- * test's tag: a word two accounts typed on the site-level page is stored
- * once per account (Rule 8, fn-s). Every registration and every sign-in
- * that follows one runs in a browser context the test opens itself
- * (`freshPage`), never the cached `.auth` storage state; "a second browser"
- * is a second such context, and S7's browser without JavaScript is one
- * created with `javaScriptEnabled: false` (fn-s). S7 runs against the
- * validation-variant server (`variants.validation`, same DB; harness.md),
- * the only place `require_validation` and the ALTCHA check are on.
+ * Seeding: scenario endpoints only (fn-s). S1–S3 and S8 run on the
+ * read-only `publicknowledge` press (registering there changes no setting;
+ * the roster users are only read), S1's fourth visitor on a scratch press
+ * whose pages and forms are in English and French. S4–S7 use a scratch
+ * press with a throwaway Press Manager; S5 seeds a second one disabled since
+ * its creation and a third with `restrictSiteAccess: true`, and S7's carries
+ * its technical support contact from the seed (`supportName`,
+ * `supportEmail`). Every registrant has a unique username and mailbox naming
+ * app + test (Mailpit is shared across the three fleets). Interests carry
+ * the test's tag, so that no other account holds the word (Rule 8). Every
+ * registration, and every sign-in that follows one, runs in a signed-out
+ * browser context of its own (`freshPage`); S7's browser without JavaScript
+ * is one created with `javaScriptEnabled: false`. S7 runs against the
+ * validation-variant server (`variants.validation`, the same database;
+ * harness.md), the only place `require_validation` and the ALTCHA check
+ * are on.
  */
 const {test: baseTest, expect} = require('../support/fixtures.js');
 const {
@@ -40,11 +41,16 @@ const {
     ProfileNameTabs,
     ActivationPage,
     loginFormRegisterLink,
+    openResetPassword,
     ACCESS_DENIED,
 } = require('../pages/RegistrationPages.js');
 
 const PK = 'publicknowledge';
 const PK_NAME = 'Public Knowledge Press';
+/** An existing account's username and email, the taken values (fn-s). */
+const TAKEN = {username: 'reader.rosa', email: 'reader.rosa@mail.test'};
+/** Long enough for the site's minimum of 6, and a repeat that differs. */
+const DIFFERING = {password: 'abcdefgh', password2: 'abcdefgi'};
 /** The site's contact, the sender of site-level mail (fn-s). */
 const SITE_CONTACT = {name: 'Open Monograph Press', email: 'admin@mail.test'};
 
@@ -53,6 +59,8 @@ const MSG = {
     emailTaken: 'The selected email address is already in use by another user.',
     passwordsDiffer: 'The passwords do not match.',
     passwordShort: 'The password must be at least 6 characters.',
+    usernameFormat:
+        'The username can contain only lower-case alphanumeric characters, underscores, and hyphens, and must begin and end with an alphanumeric character.',
     consentRequired: 'You must agree to the terms of the privacy statement.',
     registrationClosed: 'This press is currently not accepting user registrations.',
     spamCheck: 'You must complete the validation check used to prevent spam submissions.',
@@ -85,16 +93,6 @@ function makeRegistrant(tag, suffix = '') {
 }
 
 /**
- * The refusal list as the re-shown page opens: its top edge at the
- * window's top, within a few pixels, the page scrolled down to it.
- */
-async function expectAtWindowTop(register, locator) {
-    await expect(locator).toBeInViewport();
-    await expect.poll(() => register.topInWindow(locator)).toBeGreaterThanOrEqual(-2);
-    await expect.poll(() => register.topInWindow(locator)).toBeLessThanOrEqual(2);
-}
-
-/**
  * A box a refusal line's link scrolled to: the page scrolled down from
  * where it stood at the list (`fromY`) and the box in the window. The box
  * reaches the window's top only where the page is long enough below it;
@@ -104,6 +102,18 @@ async function expectScrolledTo(register, box, fromY) {
     await expect.poll(() => register.scrollY()).toBeGreaterThan(fromY);
     await expect(box).toBeInViewport();
 }
+
+/**
+ * The registrant as the French Register page takes them: the three values
+ * the profile shows again (Rule 16).
+ */
+const inFrench = (who) => ({
+    ...who,
+    givenName: 'Prénom',
+    familyName: 'Nom',
+    affiliation: 'Laboratoire FR',
+    countryCode: 'IS',
+});
 
 /** The signed-out / signed-in user block of the reader-site header. */
 const headerNav = (page) => page.locator('#navigationUser');
@@ -130,14 +140,21 @@ async function signInAndLand(page, username, password) {
  * Scratch press with a throwaway Press Manager (scenarios 4–7). The
  * default privacy statement and open registration come with it;
  * `restrictSiteAccess` seeds "Users must be registered and log in to view
- * the press site." ticked (S5's press that requires sign-in, fn-s).
+ * the press site." ticked (S5's press that requires sign-in, fn-s);
+ * `support` fills Settings › Press › Contact › "Technical Support Contact"
+ * (S7).
  */
-async function seedPress(ompApi, tag, {enabled = true, restrictSiteAccess = false} = {}) {
+async function seedPress(
+    ompApi,
+    tag,
+    {enabled = true, restrictSiteAccess = false, support = null} = {}
+) {
     const manager = `mgr${tag}`;
     await ompApi.createContext({
         tag,
         context: {name: {en: `U02 Press ${tag}`}, ...(enabled ? {} : {enabled: false})},
         ...(restrictSiteAccess ? {restrictSiteAccess: true} : {}),
+        ...(support ? {supportName: support.name, supportEmail: support.email} : {}),
         users: [
             {
                 username: manager,
@@ -197,7 +214,7 @@ const test = baseTest.extend({
 test.describe('Registration & account validation (U02)', () => {
     test.beforeEach(async ({}, testInfo) => testInfo.setTimeout(180_000));
 
-    test('S1: register with a press and land on the completion page', async ({freshPage, pkpMail}, testInfo) => {
+    test('S1: register with a press and land on the completion page', async ({ompApi, freshPage, pkpMail}, testInfo) => {
         const tag = makeTag(testInfo, 'u02s1');
         const who = makeRegistrant(tag);
         const page = await freshPage();
@@ -281,20 +298,16 @@ test.describe('Registration & account validation (U02)', () => {
         await expect(headerNav(second)).toContainText(secondWho.username);
 
         // The third visitor: the press's French Register page; the profile's
-        // [en] boxes then show the copy into the site's primary language
-        // (Rule 16). The French page's own strings are not asserted.
+        // [en] boxes then show the copy into the site's primary language,
+        // with no French box beside them, the seeded press's forms being in
+        // English only (Rule 16; the fourth visitor's French boxes are the
+        // positive control). The French page's own strings are not asserted.
         const third = await freshPage();
         const thirdWho = makeRegistrant(tag, 'c');
         await third.goto(RegisterPage.contextUrlFr(PK));
         const register3 = new RegisterPage(third);
         await expect(register3.form).toBeVisible();
-        await register3.fillIdentity({
-            ...thirdWho,
-            givenName: 'Prénom',
-            familyName: 'Nom',
-            affiliation: 'Laboratoire FR',
-            countryCode: 'IS',
-        });
+        await register3.fillIdentity(inFrench(thirdWho));
         await register3.privacyConsent.check();
         await register3.submitInPageLanguage();
         await expect(third.locator('form#register')).toHaveCount(0);
@@ -305,8 +318,43 @@ test.describe('Registration & account validation (U02)', () => {
         await names.selectIdentity();
         await expect(names.givenName('en')).toHaveValue('Prénom');
         await expect(names.familyName('en')).toHaveValue('Nom');
+        await expect(names.givenName('fr_CA')).toHaveCount(0);
+        await expect(names.familyName('fr_CA')).toHaveCount(0);
         await names.selectContact();
         await expect(names.affiliation('en')).toHaveValue('Laboratoire FR');
+        await expect(names.affiliation('fr_CA')).toHaveCount(0);
+
+        // The fourth visitor: the French Register page of a press whose forms
+        // are in French too. The [en] boxes read as the third visitor's, and
+        // each brings up a French box with the same value once the cursor is
+        // in it (Rule 16).
+        const bilingual = makeTag(testInfo, 'u02s1f');
+        await ompApi.createContext({
+            tag: bilingual,
+            context: {
+                name: {en: `U02 Press ${bilingual}`, fr_CA: `U02 Presse ${bilingual}`},
+                supportedLocales: ['en', 'fr_CA'],
+                supportedFormLocales: ['en', 'fr_CA'],
+            },
+        });
+        const fourth = await freshPage();
+        const fourthWho = makeRegistrant(tag, 'd');
+        await fourth.goto(RegisterPage.contextUrlFr(bilingual));
+        const register4 = new RegisterPage(fourth);
+        await expect(register4.form).toBeVisible();
+        await register4.fillIdentity(inFrench(fourthWho));
+        await register4.privacyConsent.check();
+        await register4.submitInPageLanguage();
+        await expect(fourth.locator('form#register')).toHaveCount(0);
+        await expect(headerNav(fourth)).toContainText(fourthWho.username);
+        await fourth.goto(ProfileNameTabs.url(bilingual));
+        const names4 = new ProfileNameTabs(fourth);
+        await expect(fourth.getByRole('heading', {name: 'Profile'})).toBeVisible({timeout: 20_000});
+        await names4.selectIdentity();
+        await names4.expectFrenchBoxOnFocus((locale) => names4.givenName(locale), 'Prénom');
+        await names4.expectFrenchBoxOnFocus((locale) => names4.familyName(locale), 'Nom');
+        await names4.selectContact();
+        await names4.expectFrenchBoxOnFocus((locale) => names4.affiliation(locale), 'Laboratoire FR');
     });
 
     test('S2: the form refuses bad input', async ({freshPage}, testInfo) => {
@@ -317,14 +365,14 @@ test.describe('Registration & account validation (U02)', () => {
         const register = new RegisterPage(page);
         await expect(register.heading).toBeVisible();
 
-        // A taken username in capitals, a taken email in capitals, a short
-        // password and a different repeat (Rules 15, Fields & validation).
+        // A taken username with capital letters, a taken email in capitals,
+        // and a repeat that differs from a long enough password (Rule 15,
+        // Fields & validation).
         await register.fillIdentity({
             ...who,
             username: 'Reader.Rosa',
             email: 'READER.ROSA@MAIL.TEST',
-            password: 'abc',
-            password2: 'abcd',
+            ...DIFFERING,
         });
         await register.privacyConsent.check();
         await register.submit();
@@ -335,6 +383,9 @@ test.describe('Registration & account validation (U02)', () => {
             MSG.passwordsDiffer,
             MSG.emailTaken,
         ]);
+        // Control: badly formed as well as taken, the username draws the
+        // taken line alone.
+        await expect(page.getByText(MSG.usernameFormat)).toHaveCount(0);
         await expect(register.username).toHaveValue('Reader.Rosa');
         await expect(register.password).toHaveValue('');
         await expect(register.password2).toHaveValue('');
@@ -345,11 +396,8 @@ test.describe('Registration & account validation (U02)', () => {
         // The error list's links: the page opens scrolled down so that the
         // list is the first thing in the window (the "Register" heading
         // above it scrolled past), the address ending in "#formErrors".
-        await expect(page).toHaveURL(/#formErrors$/);
-        await expect.poll(() => register.scrollY()).toBeGreaterThan(0);
-        await expectAtWindowTop(register, register.errorList);
+        await register.expectErrorListAtWindowTop();
         await expect(register.errorsHeading).toBeInViewport();
-        await expect(register.heading).not.toBeInViewport();
         await expect(register.errorLinks).toHaveCount(3);
 
         // Each line, pressed from the list, scrolls the page down to its box
@@ -377,6 +425,27 @@ test.describe('Registration & account validation (U02)', () => {
         await expect(register.privacyConsent).toBeChecked();
         await register.submit();
         await expect(register.errorLines).toHaveText([MSG.passwordShort]);
+
+        // The short password with a different repeat: the same one line,
+        // without "The passwords do not match." The boxes, empty again, tell
+        // this refusal's page from the one before it.
+        await expect(register.password).toHaveValue('');
+        await register.password.fill('abc');
+        await register.password2.fill('abd');
+        await expect(register.privacyConsent).toBeChecked();
+        await register.submit();
+        await expect(register.password).toHaveValue('');
+        await expect(register.password2).toHaveValue('');
+        await expect(register.errorLines).toHaveText([MSG.passwordShort]);
+        await expect(page.getByText(MSG.passwordsDiffer)).toHaveCount(0);
+
+        // Pressing that line puts the cursor in "Password".
+        await register.expectErrorListAtWindowTop();
+        const atShortLine = await register.scrollY();
+        await expect(register.password).not.toBeFocused();
+        await register.errorLink(MSG.passwordShort).click();
+        await expect(register.password).toBeFocused();
+        await expectScrolledTo(register, register.password, atShortLine);
     });
 
     test('S3: register as a reviewer', async ({freshPage}, testInfo) => {
@@ -426,6 +495,40 @@ test.describe('Registration & account validation (U02)', () => {
         await expect(roles.currentContextBox('Reader')).not.toBeChecked();
         await expect(roles.checkedBoxes).toHaveCount(1);
         await roles.expectInterests(interests);
+
+        // The second visitor: the offer ticked, an interest typed, the offer
+        // unticked again. The interests box goes out of sight; the account
+        // is a Reader, and what was typed is kept (Rule 7).
+        const second = await freshPage();
+        const secondWho = makeRegistrant(tag, 'b');
+        const interest = `geology${tag}`;
+        await second.goto(RegisterPage.contextUrl(PK));
+        const register2 = new RegisterPage(second);
+        await expect(register2.heading).toBeVisible();
+        await register2.fillIdentity(secondWho);
+        await register2.privacyConsent.check();
+        await register2.reviewerOptin.check();
+        await expect(register2.reviewerInterests).toBeVisible();
+        await register2.interests.fill(interest);
+        await expect(register2.interests).toBeInViewport();
+        await register2.reviewerOptin.uncheck();
+        // The block folds to no height and clips its box, which Playwright
+        // still calls visible: the box is read against the window.
+        await expect(register2.reviewerInterests).toBeHidden();
+        await expect(register2.interests).not.toBeInViewport();
+        await register2.submit();
+        const complete2 = new RegistrationCompletePage(second);
+        await expect(complete2.heading).toBeVisible();
+        await expect(complete2.newSubmission).toBeVisible();
+        await expect(complete2.viewSubmissions).toHaveCount(0);
+        await complete2.editProfile.click();
+        await expect(second.getByRole('heading', {name: 'Profile'})).toBeVisible({timeout: 20_000});
+        const roles2 = new ProfileRolesTab(second);
+        await roles2.select();
+        await expect(roles2.currentContextBox('Reader')).toBeChecked();
+        await expect(roles2.currentContextBox('External Reviewer')).not.toBeChecked();
+        await expect(roles2.checkedBoxes).toHaveCount(1);
+        await roles2.expectInterests([interest]);
     });
 
     test('S4: privacy consent is required when a statement exists', async ({ompApi, asUser, freshPage}, testInfo) => {
@@ -571,10 +674,12 @@ test.describe('Registration & account validation (U02)', () => {
         await expect(page).toHaveURL(disabledLogin);
         await expect(page.locator('form#register')).toHaveCount(0);
         await expect(page.getByText(/disabled/i)).toHaveCount(0);
+        // "Forgot your password?" there opens "Reset Password" (Rule 2).
+        await openResetPassword(page, disabled.path);
 
         // The press that requires sign-in: its homepage answers the visitor
-        // with that press's Login page; its typed Register address still
-        // renders the full form, never the closed message, with "Register"
+        // with that press's Login page, whose "Forgot your password?" opens
+        // "Reset Password"; its typed Register address still renders the full form, never the closed message, with "Register"
         // beside "Login" in the header (Rule 3).
         const restrictedLogin = new RegExp(`/index.php/${restricted.path}/login`);
         await page.goto(`/index.php/${restricted.path}`);
@@ -582,6 +687,7 @@ test.describe('Registration & account validation (U02)', () => {
         await expect(page).toHaveURL(restrictedLogin);
         await expect(page.getByRole('heading', {name: 'Login', exact: true})).toBeVisible();
         await expect(page.locator('form#register')).toHaveCount(0);
+        await openResetPassword(page, restricted.path);
         await page.goto(RegisterPage.contextUrl(restricted.path));
         const restrictedRegister = new RegisterPage(page);
         await expect(restrictedRegister.heading).toBeVisible();
@@ -670,12 +776,32 @@ test.describe('Registration & account validation (U02)', () => {
         await register.siteInterests.fill(interests.join(', '));
         await expect(register.siteInterests).toHaveValue(`${interests[0]}, ${interests[1]}`);
 
-        // The seeded press's consent line left unticked: the page re-shows
-        // with one refusal line. On a press site that line is a bare code
-        // (OMP1), so its text is not read; its count and the box it leads
-        // to are (fn-s).
+        // The order of the error lines: the seeded press's consent line
+        // unticked, an existing account's username and email, and a repeat
+        // that differs. Four lines, the consent refusal first. On a press
+        // site that line is a bare code (OMP1), so its text is not read; its
+        // place and the box it leads to are (fn-s).
         const pkConsent = register.contextConsent(PK_NAME);
+        const pkConsentId = await pkConsent.getAttribute('id');
         await pkConsent.uncheck();
+        await register.fillIdentity({...who, ...TAKEN, ...DIFFERING});
+        await register.submit();
+        await expect(register.errorsHeading).toHaveText(MSG.errorsHeading);
+        await expect(register.errorLines).toHaveText([
+            /\S/,
+            MSG.usernameTaken,
+            MSG.passwordsDiffer,
+            MSG.emailTaken,
+        ]);
+        await expect(register.errorLinks.first()).toHaveAttribute('href', `#${pkConsentId}`);
+
+        // That line still unticked, the two role boxes and the other press's
+        // consent line still ticked, and everything else in order: the
+        // consent refusal alone.
+        await expect(pkConsent).not.toBeChecked();
+        await expect(register.contextRoleBox(PK_NAME, 'Reader')).toBeChecked();
+        await expect(register.contextRoleBox(press.name, 'External Reviewer')).toBeChecked();
+        await expect(register.contextConsent(press.name)).toBeChecked();
         await register.fillIdentity(who);
         await register.submit();
         await expect(register.errorsHeading).toHaveText(MSG.errorsHeading);
@@ -683,7 +809,7 @@ test.describe('Registration & account validation (U02)', () => {
         await expect(register.errorLinks).toHaveCount(1);
         // Pressing the line scrolls to the seeded press's consent box and
         // puts the cursor in it; it held no cursor before the press.
-        await expectAtWindowTop(register, register.errorList);
+        await register.expectErrorListAtWindowTop();
         const atList = await register.scrollY();
         await expect(pkConsent).not.toBeFocused();
         await register.errorLinks.first().click();
@@ -758,23 +884,13 @@ test.describe('Registration & account validation (U02)', () => {
         await expect(roles2.checkedBoxes).toHaveCount(0);
     });
 
-    test('S7: email validation', async ({ompApi, asUser, pkpMail, freshPage, variants}, testInfo) => {
+    test('S7: email validation', async ({ompApi, pkpMail, freshPage, variants}, testInfo) => {
         const tag = makeTag(testInfo, 'u02s7');
-        const press = await seedPress(ompApi, tag);
         const who = makeRegistrant(tag);
+        // The validation mail is sent from the press's technical support
+        // contact (Rule 12).
         const support = {name: `Support ${tag}`, email: `${tag}-support@mail.test`};
-
-        // The Press Manager sets Settings › Press › Contact › "Technical
-        // Support Contact" (the validation mail is sent from it; Rule 12).
-        const managerPage = await (await asUser(press.manager)).newPage();
-        await managerPage.goto(`/index.php/${press.path}/management/settings/context`);
-        await managerPage.locator('#contact-button').click();
-        const contactPanel = managerPage.locator('#contact');
-        const supportGroup = contactPanel.getByRole('group', {name: 'Technical Support Contact'});
-        await expect(supportGroup).toBeVisible({timeout: 20_000});
-        await supportGroup.getByRole('textbox', {name: /^Name/}).fill(support.name);
-        await supportGroup.getByRole('textbox', {name: /^Email/}).fill(support.email);
-        await saveSettingsForm(managerPage, contactPanel);
+        const press = await seedPress(ompApi, tag, {support});
 
         const base = variants.validation;
         const registerUrl = `${base}${RegisterPage.contextUrl(press.path)}`;
@@ -818,6 +934,12 @@ test.describe('Registration & account validation (U02)', () => {
         await expect(main.getByRole('link', {name: 'Home'})).toBeVisible();
         await expect(main.getByRole('link')).toHaveCount(1);
 
+        // "Login" in the header, opened next: the "Username or Email" box
+        // already holds the new username (Rule 11).
+        await headerNav(page).getByRole('link', {name: 'Login', exact: true}).click();
+        await expect(page.locator('form#login')).toBeVisible();
+        await expect(page.getByLabel('Username or Email')).toHaveValue(who.username);
+
         // The same username and email again: the unvalidated account already
         // claims them (Rule 15).
         await page.goto(registerUrl);
@@ -856,8 +978,10 @@ test.describe('Registration & account validation (U02)', () => {
         expect(activateHref).toMatch(/\/user\/activateUser\//);
         await activation.activateButton.click();
         await expect(activation.activated).toBeVisible({timeout: 20_000});
+        await expect(headerNav(page).getByRole('link', {name: 'Login', exact: true})).toBeVisible();
 
-        // The button's own address reopened: the Login page, silently (Rule 13).
+        // The button's own address reopened, signed out: the Login page,
+        // without a word (Rule 13).
         await page.goto(activateHref);
         await expect(page.locator('form#login')).toBeVisible();
         await expect(page.getByRole('heading', {name: 'Login', exact: true})).toBeVisible();
@@ -868,8 +992,17 @@ test.describe('Registration & account validation (U02)', () => {
         // activation (Control): it works, landing on the press homepage.
         await page.goto(`${base}/index.php/${press.path}/login`);
         await signInAndLand(page, who.username, who.password);
-        await expect(page).toHaveURL(new RegExp(`/index.php/${press.path}(/index)?/?$`));
+        const pressHome = new RegExp(`/index.php/${press.path}(/index)?/?$`);
+        await expect(page).toHaveURL(pressHome);
         await expect(headerNav(page)).toContainText(who.username);
+
+        // The button's own address once more, signed in: the press's
+        // homepage, again without a word (Rule 13).
+        await page.goto(activateHref);
+        await expect(page).toHaveURL(pressHome);
+        await expect(headerNav(page)).toContainText(who.username);
+        await expect(activation.activated).toHaveCount(0);
+        await expect(page.getByRole('heading', {name: MSG.invitationUnavailable})).toHaveCount(0);
 
         // The emailed link once more: "Invitation Unavailable" with Login and
         // Register buttons.
@@ -924,6 +1057,37 @@ test.describe('Registration & account validation (U02)', () => {
         await signInAndLand(second, secondWho.username, secondWho.password);
         await expect(second).toHaveURL(/\/index.php\/index(\/en)?(\/index)?\/?$/);
         await expect(headerNav(second)).toContainText(secondWho.username);
+
+        // The third visitor, a new External Reviewer of the press: activated,
+        // they land on the list headed "Action Required by me", not on the
+        // press's homepage (Rule 13).
+        const third = await freshPage({baseURL: base});
+        const thirdWho = makeRegistrant(tag, 'c');
+        await third.goto(registerUrl);
+        const reviewerRegister = new RegisterPage(third);
+        await expect(reviewerRegister.heading).toBeVisible();
+        await reviewerRegister.fillIdentity(thirdWho);
+        await reviewerRegister.privacyConsent.check();
+        await expect(third.getByText(MSG.reviewerOptin)).toBeVisible();
+        await reviewerRegister.reviewerOptin.check();
+        await reviewerRegister.submit();
+        await expect(
+            third.getByRole('heading', {name: MSG.pendingTitle})
+        ).toBeVisible({timeout: 30_000});
+        const reviewerMail = await validationMail(pkpMail, thirdWho.email);
+        await third.goto(reviewerMail.link);
+        const reviewerActivation = new ActivationPage(third);
+        await expect(reviewerActivation.description).toBeVisible();
+        await reviewerActivation.activateButton.click();
+        await expect(reviewerActivation.activated).toBeVisible({timeout: 20_000});
+        await third.goto(`${base}/index.php/${press.path}/login`);
+        await signInAndLand(third, thirdWho.username, thirdWho.password);
+        await expect(third).toHaveURL(
+            new RegExp(`/index.php/${press.path}/(en/)?dashboard/reviewAssignments`)
+        );
+        await expect(
+            third.getByRole('heading', {name: /Action Required by me/})
+        ).toBeVisible({timeout: 20_000});
     });
 
     test('S8: a signed-in user opening Register sees the completion page', async ({asUser}) => {

@@ -2,7 +2,7 @@
  * @file playwright/pages/RegistrationPages.js
  *
  * OJS-local Page Objects for registration & account validation (spec:
- * docs/specs/U02-registration-and-account-validation.md).
+ * lines/stable-3_5_0/docs/specs/U02-registration-and-account-validation.md).
  *
  * Surfaces:
  * - RegisterPage — the "Register" form, journal-level ({journal}/user/register)
@@ -17,8 +17,10 @@
  *   role boxes and the "Reviewing interests" list.
  * - ProfileNotificationsTab — the profile's Notifications tab, the
  *   "Public Announcements" rows' two boxes (Rule 6).
- * - ProfileNameTabs — the Identity and Contact tabs' `[en]` name and
- *   affiliation boxes (Rule 16).
+ * - ProfileNameTabs — the Identity and Contact tabs' name and affiliation
+ *   boxes: the `[en]` ones, and the second-language box of the same field
+ *   that the cursor brings up on a journal with its forms in that language
+ *   too (Rule 16).
  * - ActivationPage — the emailed link's "Confirm and activate your account"
  *   page, its "Activate Account" button and the thank-you page (Rule 13).
  * - siteHeader(page) — the front-end user navigation (#navigationUser).
@@ -29,6 +31,7 @@
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
+const {legacyLoadsSettled} = require('../../../../shared/playwright/support/legacy.js');
 const {expectTextsInAnyOrder} = require('../../../../shared/playwright/support/order.js');
 
 /** The front-end user navigation: "Register" / "Login" or the username menu. */
@@ -152,6 +155,32 @@ exports.RegisterPage = class RegisterPage extends BasePage {
         await this.username.fill(username);
         await this.password.fill(password);
         await this.password2.fill(password2);
+    }
+
+    /**
+     * "Reviewing interests" on the journal-level page is on screen (the
+     * reviewer offer ticked): the box can be scrolled into the window.
+     */
+    async expectInterestsShown() {
+        await this.stylesApplied();
+        await expect(this.reviewerInterests).toBeVisible();
+        await this.interests.scrollIntoViewIfNeeded();
+        await expect(this.interests).toBeInViewport();
+    }
+
+    /**
+     * "Reviewing interests" is out of sight (the offer unticked). The theme
+     * folds the group to no height and clips it, so the box inside keeps its
+     * size and `toBeHidden()` fails on it; the group's own height and the
+     * viewport read, which counts the clipping, tell. The offer's box beside
+     * it, on screen, is the positive control.
+     */
+    async expectInterestsOutOfSight() {
+        await this.stylesApplied();
+        await expect(this.reviewerInterests).toBeHidden();
+        await this.reviewerOptin.scrollIntoViewIfNeeded();
+        await expect(this.reviewerOptin).toBeInViewport();
+        await expect(this.interests).not.toBeInViewport();
     }
 
     /** A site-level journal block, by the journal's name. */
@@ -354,17 +383,35 @@ exports.RegisterPage = class RegisterPage extends BasePage {
     }
 
     /**
-     * The refused page as it opens: the address ends in "#formErrors" and
-     * the list is the first thing in the window, its top at the window's
-     * top and the page's "Register" heading above it scrolled out of view
-     * (the heading's presence the positive control of that read; note b).
+     * The refused page as it opens: the address ends in "#formErrors", the
+     * page is scrolled down, the "Register" heading is out of the window
+     * (its presence the positive control of that read), and the refusal
+     * list is the first thing in the window but, in some loads, for the
+     * line "Required fields are marked with an asterisk: *". The list's
+     * script jumps while the page is still being laid out and can stop
+     * 40 px short, so the list's top may stand as far down as that line
+     * and the gap under it reach, and no further.
      */
     async expectErrorListAtTop() {
         await expect(this.page).toHaveURL(/#formErrors$/);
+        await this.stylesApplied();
         await expect(this.errors).toBeInViewport();
+        await expect.poll(() => this.scrollOffset()).toBeGreaterThan(0);
+        const requiredLine = this.page
+            .locator('.page_register > p')
+            .filter({hasText: 'Required fields are marked with an asterisk: *'});
+        await expect(requiredLine).toHaveCount(1);
         await expect
-            .poll(() => this.errors.evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top))))
-            .toBeLessThanOrEqual(1);
+            .poll(async () => {
+                const line = await requiredLine.elementHandle();
+                return this.errors.evaluate((list, lineAbove) => {
+                    const top = list.getBoundingClientRect().top;
+                    const reach = top - lineAbove.getBoundingClientRect().top;
+                    if (top < -2) return `scrolled past: ${top} px`;
+                    return top <= reach ? 'first in the window' : `too far down: ${top} px of ${reach}`;
+                }, line);
+            })
+            .toBe('first in the window');
         await expect(this.heading).toHaveCount(1);
         await expect(this.heading).not.toBeInViewport();
     }
@@ -543,7 +590,8 @@ exports.ProfileNotificationsTab = class ProfileNotificationsTab extends BasePage
 exports.ProfileNameTabs = class ProfileNameTabs extends BasePage {
     /**
      * The Identity tab (the page opens on it) and the Contact tab, read for
-     * the `[en]` boxes: the copy into the site's primary language (Rule 16).
+     * the `[en]` boxes, the copy into the site's primary language, and for
+     * a second language's box of the same field (Rule 16).
      *
      * @param {import('@playwright/test').Page} page
      * @param {string} contextPath journal path
@@ -580,6 +628,47 @@ exports.ProfileNameTabs = class ProfileNameTabs extends BasePage {
 
     affiliation(locale = 'en') {
         return this.contactForm.locator(`input[name="affiliation[${locale}]"]`);
+    }
+
+    /**
+     * Put the cursor in a field's `[en]` box. The box's second-language twin
+     * is brought up by a script the tab attaches once its loads are over; a
+     * cursor put there earlier brings up nothing.
+     *
+     * @param {import('@playwright/test').Locator} box
+     */
+    async putCursorIn(box) {
+        await legacyLoadsSettled(this.page);
+        await box.click();
+        await expect(box).toBeFocused();
+    }
+
+    /**
+     * On a journal whose forms carry `locale` too: the field's box for that
+     * language is out of sight, appears once the cursor is in the `[en]` box
+     * and holds `value` (Rule 16).
+     *
+     * @param {(locale: string) => import('@playwright/test').Locator} field `givenName`, `familyName` or `affiliation` of this object, bound
+     * @param {string} locale
+     * @param {string} value
+     */
+    async expectTwinOnCursor(field, locale, value) {
+        const twin = field(locale);
+        await expect(twin).toHaveCount(1);
+        await expect(twin).toBeHidden();
+        await this.putCursorIn(field('en'));
+        await expect(twin).toBeVisible();
+        await expect(twin).toHaveValue(value);
+    }
+
+    /**
+     * On a journal with its forms in English only: no box for `locale`
+     * beside the field's `[en]` box, the cursor in that box or not (Rule 16).
+     */
+    async expectNoTwin(field, locale) {
+        await expect(field(locale)).toHaveCount(0);
+        await this.putCursorIn(field('en'));
+        await expect(field(locale)).toHaveCount(0);
     }
 };
 

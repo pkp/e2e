@@ -1,6 +1,6 @@
 ---
 name: registration-and-account-validation
-status: draft
+status: verified
 ---
 
 # Registration & account validation
@@ -51,23 +51,24 @@ never offered on a Register page; it arrives on the first submission (see
 
 **Register page** (title "Register"; the line "Required fields are marked
 with an asterisk: *" sits above the form). The same form appears on the
-journal-level and the site-level page; the sections after "Login" differ
-and are marked. An empty required box never reaches the site: the browser
-stops the form at the first one with its own prompt. A submission the site
-rejects re-shows the page with "Errors occurred processing this form:" at
-the top, followed by one line per problem, at most one per field, in the
-order username, password, email, then consent; on the site-level page
-the consent lines come first, the site's before the journals'. The page
-opens scrolled down so that the list is the first thing in the window (the address ends
-in "#formErrors"). Each line is a link. Pressing "The selected username
-is already in use by another user.", "The password must be at least {N}
-characters.", "The passwords do not match." or "The selected email
-address is already in use by another user.", or Enter on it, scrolls the
-page to "Username", "Password" or "Email address" and puts the cursor in
-that box; on the site-level page each consent refusal does the same for
-its consent box. The journal-level consent refusal does nothing ([A10](#a10)). Everything typed is kept
-except the two password boxes, which come back empty and must be
-retyped. <sup>b</sup>
+journal-level and the site-level page; the sections after "Login" differ and
+are marked. An empty required box never reaches the site: the browser stops
+the form at the first one with its own prompt. A submission the site rejects
+re-shows the page with "Errors occurred processing this form:" at the top,
+followed by one line per problem, at most one per field, in the order
+username, password, email, then consent; on the site-level page the consent
+lines come first, the site's before the journals'. The page opens scrolled
+down to the list (the address ends in "#formErrors"). The list is usually
+the first thing in the window; now and then the line "Required fields are
+marked with an asterisk: *" still shows above it. Each line is a link.
+Pressing "The selected username is already in use by another user.", "The
+password must be at least {N} characters.", "The passwords do not match." or
+"The selected email address is already in use by another user.", or Enter on
+it, scrolls the page to "Username", "Password" or "Email address" and puts
+the cursor in that box; on the site-level page each consent refusal does the
+same for its consent box. The journal-level consent refusal does nothing
+([A10](#a10)). Everything typed is kept except the two password boxes, which
+come back empty and must be retyped. <sup>b</sup>
 
 *"Profile" section:*
 
@@ -554,11 +555,12 @@ the footnote. <sup>s</sup>
      in use by another user.", "The passwords do not match." and "The
      selected email address is already in use by another user."; the
      username stays as typed and both password boxes are empty.
-   - **The error list's links**: the page opens scrolled down so that
-     "Errors occurred processing this form:" is the first thing in the
-     window, and the address ends in "#formErrors". Press "The selected
-     username is already in use by another user.": the page scrolls to
-     "Username" and the cursor is in that box. Scroll back up to the list
+   - **The error list's links**: the page opens scrolled down to "Errors
+     occurred processing this form:", which is the first thing in the window
+     or stands just under the line "Required fields are marked with an
+     asterisk: *", and the address ends in "#formErrors". Press "The
+     selected username is already in use by another user.": the page scrolls
+     to "Username" and the cursor is in that box. Scroll back up to the list
      and press "The passwords do not match.": the cursor is in "Password".
      Scroll back up again and press "The selected email address is already
      in use by another user.": the cursor is in "Email address".
@@ -1339,6 +1341,21 @@ journal's second (OMP: the two codes of OMP1). Clicked or with Enter, both
 put the cursor in their boxes. Code: `RegistrationForm::validate()` adds
 the site-level consent errors before `parent::validate()` runs the checks
 above.
+Corrected 2026-12-24 (*Fields & validation*, where the page opens;
+scenario 2): the list was said to be the first thing in the window after
+every refusal. Test runs that day on this version, scenarios 2 and 6
+repeated on each app. OMP, sixteen times each: in 6 of the 32 runs the
+list stood 40 px below the window's top, under "Required fields are marked
+with an asterisk: *", on the journal-level and the site-level page alike,
+each time on a refusal that followed another; a drive of 72 visits with
+three refusals each read it at the top every time. OPS, fifteen times each:
+in one run of scenario 2 the list was not at the window's top after the
+visit's first refusal; the run did not record where it stood. OJS, fifteen
+times each: scenario 2 read the list at the top after the first refusal
+every time, and no later refusal's position was read. Inferred cause, not
+confirmed: the script of `formErrors.tpl` sets the hash while the page is
+still being laid out (on OMP the list was 316 px down the page at the
+jump, 356 px once laid out).
 
 <a id="fn-c"></a>
 **c** — Role content: `PKP\user\form\UserFormHelper::assignRoleContent()`
@@ -2084,8 +2101,8 @@ as the taken values (typed `Reader.Rosa`, `READER.ROSA@MAIL.TEST`); the site
 minimum is 6 on the test installs, so abcdefgh is long enough to draw the
 "do not match" line and abc short enough to draw the length line, whatever
 the repeat (note td2); its error-list bullet reads the
-address's `#formErrors` hash and the list at the window's top after the
-refusal, then clicks each of the three lines in turn (links to
+address's `#formErrors` hash and the page scrolled down to the list after
+the refusal (not always to the pixel, note b), then clicks each of the three lines in turn (links to
 `#username`, `#password`, `#email`, note b) and reads the focused box.
 Scenario 3's second visitor, `u02s3b-<app>` in a fresh browser context, reads
 `input#interests` hidden after the untick and one chip on the Roles tab
@@ -2137,10 +2154,13 @@ seeded context's) and read for no ticked box anywhere (note c). Scenario 7
 runs against the validation-variant server (the fleet's fixed extra server
 with `require_validation = On` and `altcha = on`, reached through the
 `variants` fixture; the harness notes describe it) on a scratch context
-from `POST scenarios/context` whose Journal Manager first sets Settings ›
-Journal › Contact › "Technical Support Contact" (name and email; "Saved"):
-the seeded context has no support contact, so registering there under
-validation crashes (A6). Its first attempt, username `u02s7-<app>`, runs in
+from `POST scenarios/context` that has a technical support contact: on OMP
+and OPS the seed carries it (`supportName`, `supportEmail`), on OJS the
+Journal Manager first sets it on Settings › Journal › Contact › "Technical
+Support Contact" (name and email; "Saved"). The seeded context has none, so
+registering there under validation crashes (A6). Test runs 2026-12-24 on
+this version (OJS, OMP, OPS): the "Validate Your Account" email came from
+that name and address. Its first attempt, username `u02s7-<app>`, runs in
 a browser context created with JavaScript disabled (Playwright's
 `javaScriptEnabled: false`; the ALTCHA widget then posts no `altcha` field,
 note f); the same username and email then register with JavaScript on, and
@@ -2178,8 +2198,9 @@ Live-probed 2026-10-12 (OJS, OMP, OPS `main`, two runs each; kept scripts
 8 driven as written, but for scenario 6's "Which journals…" bullet, whose
 "Request the following roles." proved not to be on screen (note c,
 corrected that day).
-Changed for this version on 2026-12-24, from that day's drive and not yet
-acted out as scenario steps: scenario 1's fourth visitor (note k), scenario
+Changed for this version on 2026-12-24, from that day's drive, and acted
+out as scenario steps in that day's test runs (OJS, OMP, OPS, each in the
+scenarios it has): scenario 1's fourth visitor (note k), scenario
 2's passwords (note td2), scenario 3's second visitor (note k), scenario 5's
 "Reset Password" (note g), scenario 6's order of the error lines (notes b,
 td2), scenario 7's filled "Username or Email" box, button address opened

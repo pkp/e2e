@@ -1,5 +1,5 @@
 /**
- * @file playwright/pages/RegistrationPages.js
+ * @file lines/stable-3_5_0/apps/omp/playwright/pages/RegistrationPages.js
  *
  * OMP page objects for U02 — Registration & account validation: the
  * press-level and site-level "Register" form (form#register), the
@@ -15,6 +15,7 @@
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
+const {legacyLoadsSettled} = require('../../../../shared/playwright/support/legacy.js');
 const {expectTextsInAnyOrder} = require('../../../../shared/playwright/support/order.js');
 
 /**
@@ -77,11 +78,37 @@ exports.RegisterPage = class RegisterPage extends BasePage {
     }
 
     /**
-     * Where an element's top edge sits in the window, in pixels from the
-     * window's top (negative: scrolled past).
+     * The refused page as it opens: the address ends in "#formErrors", the
+     * page is scrolled down, the "Register" heading is out of the window
+     * (its presence the positive control of that read), and the refusal
+     * list is the first thing in the window but, in some loads, for the
+     * line "Required fields are marked with an asterisk: *". The list's
+     * script jumps while the page is still being laid out and can stop
+     * 40 px short, so the list's top may stand as far down as that line
+     * and the gap under it reach, and no further.
      */
-    async topInWindow(locator) {
-        return locator.evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    async expectErrorListAtWindowTop() {
+        await expect(this.page).toHaveURL(/#formErrors$/);
+        await this.stylesApplied();
+        await expect(this.errorList).toBeInViewport();
+        await expect.poll(() => this.scrollY()).toBeGreaterThan(0);
+        const requiredLine = this.page
+            .locator('.page_register > p')
+            .filter({hasText: 'Required fields are marked with an asterisk: *'});
+        await expect(requiredLine).toHaveCount(1);
+        await expect
+            .poll(async () => {
+                const line = await requiredLine.elementHandle();
+                return this.errorList.evaluate((list, lineAbove) => {
+                    const top = list.getBoundingClientRect().top;
+                    const reach = top - lineAbove.getBoundingClientRect().top;
+                    if (top < -2) return `scrolled past: ${top} px`;
+                    return top <= reach ? 'first in the window' : `too far down: ${top} px of ${reach}`;
+                }, line);
+            })
+            .toBe('first in the window');
+        await expect(this.heading).toHaveCount(1);
+        await expect(this.heading).not.toBeInViewport();
     }
 
     /** How far the page is scrolled down, in pixels. */
@@ -264,6 +291,17 @@ exports.RegisterPage = class RegisterPage extends BasePage {
  */
 exports.loginFormRegisterLink = (page) => page.locator('form#login a.register');
 
+/**
+ * Press "Forgot your password?" on the Login page shown: that press's
+ * "Reset Password" page opens, its form on it (Rules 2 and 3).
+ */
+exports.openResetPassword = async (page, contextPath) => {
+    await page.locator('form#login').getByRole('link', {name: 'Forgot your password?'}).click();
+    await expect(page.getByRole('heading', {name: 'Reset Password', exact: true})).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/index.php/${contextPath}/(en/)?login/lostPassword`));
+    await expect(page.locator('form#lostPasswordForm')).toBeVisible();
+};
+
 /** The refusal page a Reader meets at a private address (Rule 9). */
 exports.ACCESS_DENIED = 'The current role does not have access to this operation.';
 
@@ -445,5 +483,23 @@ exports.ProfileNameTabs = class ProfileNameTabs extends BasePage {
 
     affiliation(locale = 'en') {
         return this.contactForm.locator(`input[name="affiliation[${locale}]"]`);
+    }
+
+    /**
+     * On a press with its forms in French too: a field's `[en]` box holds
+     * `value`; its French box is out of sight until the cursor is in the
+     * `[en]` one, then appears and holds `value` as well (Rule 16). A
+     * script of the tab's shows it, so the click waits for the tab's loads.
+     *
+     * @param {(locale: string) => import('@playwright/test').Locator} box one of this page's readers
+     * @param {string} value
+     */
+    async expectFrenchBoxOnFocus(box, value) {
+        await expect(box('en')).toHaveValue(value);
+        await expect(box('fr_CA')).toBeHidden();
+        await legacyLoadsSettled(this.page);
+        await box('en').click();
+        await expect(box('fr_CA')).toBeVisible();
+        await expect(box('fr_CA')).toHaveValue(value);
     }
 };

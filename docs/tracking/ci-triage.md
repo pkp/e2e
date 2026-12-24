@@ -1830,6 +1830,11 @@ trips.
   retry). `expectAtWindowTop()` (`U02-registration-and-account-validation.spec.js:94`, from `:350`) polled
   40 for 10 s where at most 2 was expected. Not diagnosed. **Watch condition**: a second sighting; then read
   what moved the page after the scroll (a stylesheet or a font arriving late).
+  Seen again on `stable-3_5_0` in U02's build (2026-12-24): OMP, S2 and S6 repeated sixteen times each, 6 of 32
+  red, all at the same 40 px, the "Required fields…" line above the list; OPS, S2, 1 of 15, on the first
+  refusal, the position not recorded; OJS none in 15 of each. The list's own script makes the jump before the page has its final layout (read by hand: the
+  list at 316 px then, 356 px after; that this is the cause is an inference). The 3.5 suites accept the list
+  right under that line; `main`'s three suites still ask for the exact position.
 
 - **OMP U56 S2's "Save" of the "Emails" tab sends nothing in 30 s** (OMP, once, push run
   [51119949408](https://github.com/pkp/e2e/actions/runs/51119949408), 2026-12-22, omp 3/3; green on the

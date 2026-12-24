@@ -1,26 +1,27 @@
 // @ts-check
 /**
- * @file playwright/tests/U02-registration-and-account-validation.spec.js
+ * @file lines/stable-3_5_0/apps/ojs/playwright/tests/U02-registration-and-account-validation.spec.js
  *
- * Registration & account validation — OJS suite, one test per canonical
- * scenario the spec runs on OJS (scenarios 1–8, all common; the spec lists
- * no OJS-specific scenario).
- * Spec: docs/specs/U02-registration-and-account-validation.md
+ * Registration & account validation — the OJS suite of stable-3_5_0, one
+ * test per canonical scenario the spec runs on OJS (scenarios 1–8, all
+ * common; the spec lists no OJS-specific scenario).
+ * Spec: lines/stable-3_5_0/docs/specs/U02-registration-and-account-validation.md
  *
- * Deliberately NOT covered (register IDs from the spec's Findings register —
- * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap): A1 🐞,
- * A2 🐞, A3 🐞, A4 🐞, A5 ❓, A6 🐞, A7 ❓, A8 ❓, A9 🐞, A10 🐞. Where a test passes
- * through one (S7 walks the two activation pages, S5 opens the site-level
- * page beside a closed journal, S7 sets the support contact first, S4's
- * journal-level consent refusal leaves its link unpressed) it asserts the effect
- * the spec states and leaves the finding's own claim unasserted either way.
- * The spec's Coverage section records everything else left out.
+ * Deliberately NOT covered (register IDs; the spec's Coverage section is the
+ * record of everything else left out):
+ * - 🐞 and ❓ A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11. Where a scenario
+ *   meets one, the test goes round it: S4 leaves the journal-level consent
+ *   refusal's link unpressed (A10), S5 leaves the "privacy statement" link
+ *   of the journal that requires sign-in unpressed (A11), S7 sets the
+ *   support contact first (A6) and reads the two activation pages by their
+ *   sentences (A2).
  *
  * Isolation: every registration uses a throwaway username (`u02<scenario>ojs…`)
  * on the seeded journal or on a scratch journal; settings change only on
  * scratch journals, through the manager's own screens, or as a scenario
  * key at creation (S5's journal that requires sign-in, `restrictSiteAccess`,
- * scenarios.md). Every registration,
+ * scenarios.md, and the languages of S1's fourth visitor's journal,
+ * `supportedLocales` and `supportedFormLocales`). Every registration,
  * and every sign-in that follows one, happens in a browser context the test
  * opens itself, never through the shared .auth cache. S6's two reviewing
  * interests carry the test's tag: a word two accounts typed on the
@@ -42,6 +43,7 @@ const {
     siteHeader,
     loginFormRegisterLink,
 } = require('../pages/RegistrationPages.js');
+const {LostPasswordPage} = require('../pages/LoginSessionsPages.js');
 const {waitForContextSettingsSave} = require('../pages/PublicationMetadataPages.js');
 
 const JOURNAL = 'publicknowledge';
@@ -155,7 +157,7 @@ async function validationMail(pkpMail, email, origin) {
 }
 
 test.describe('registration & account validation', () => {
-    test('S1: register with a journal and land on the completion page', {tag: '@smoke'}, async ({page, browser, baseURL, pkpMail}, testInfo) => {
+    test('S1: register with a journal and land on the completion page', {tag: '@smoke'}, async ({page, browser, baseURL, ojsApi, pkpMail}, testInfo) => {
         test.slow();
         const who = registrant(makeTag('s1', testInfo));
 
@@ -256,7 +258,9 @@ test.describe('registration & account validation', () => {
         // Register page (fr_CA where "/en" sits, Rule 1). Only the form's
         // boxes are driven, never the French page's strings; the profile,
         // opened in English, shows the typed name and affiliation in its
-        // [en] boxes, the copy into the site's primary language (Rule 16).
+        // [en] boxes, the copy into the site's primary language, and no
+        // French box beside them, the seeded journal's forms being in
+        // English only (Rule 16).
         const third = registrant(makeTag('s1c', testInfo));
         const thirdBrowser = await anonContext(browser, baseURL);
         try {
@@ -276,10 +280,51 @@ test.describe('registration & account validation', () => {
             await profile.goto();
             await expect(profile.givenName('en')).toHaveValue('Prénom');
             await expect(profile.familyName('en')).toHaveValue('Nom');
+            await profile.expectNoTwin((locale) => profile.givenName(locale), 'fr_CA');
+            await profile.expectNoTwin((locale) => profile.familyName(locale), 'fr_CA');
             await profile.openContact();
             await expect(profile.affiliation('en')).toHaveValue('Laboratoire FR');
+            await profile.expectNoTwin((locale) => profile.affiliation(locale), 'fr_CA');
         } finally {
             await thirdBrowser.close();
+        }
+
+        // The fourth visitor, in a browser of their own, on a scratch journal
+        // that offers its pages and its forms in both languages: the same
+        // registration on its French page, the same three values in the
+        // [en] boxes; the cursor in each of them brings up the French box of
+        // the field, holding the same value (Rule 16).
+        const bilingual = makeTag('s1j', testInfo);
+        await ojsApi.createContext({
+            tag: bilingual,
+            context: {supportedLocales: ['en', 'fr_CA'], supportedFormLocales: ['en', 'fr_CA']},
+        });
+        const fourth = registrant(makeTag('s1d', testInfo));
+        const fourthBrowser = await anonContext(browser, baseURL);
+        try {
+            const fourthPage = await fourthBrowser.newPage();
+            const fourthRegister = new RegisterPage(fourthPage, bilingual);
+            await fourthRegister.gotoLocale('fr_CA');
+            await expect(fourthPage).toHaveURL(new RegExp(`/${bilingual}/fr_CA/user/register`));
+            await expect(fourthRegister.form).toBeVisible();
+            await fillJournalForm(fourthRegister, fourth, {
+                givenName: 'Prénom',
+                familyName: 'Nom',
+                affiliation: 'Laboratoire FR',
+            });
+            await fourthRegister.submitButton.click();
+            await expect(siteHeader(fourthPage)).toContainText(fourth.username);
+            const profile = new ProfileNameTabs(fourthPage, bilingual);
+            await profile.goto();
+            await expect(profile.givenName('en')).toHaveValue('Prénom');
+            await expect(profile.familyName('en')).toHaveValue('Nom');
+            await profile.expectTwinOnCursor((locale) => profile.givenName(locale), 'fr_CA', 'Prénom');
+            await profile.expectTwinOnCursor((locale) => profile.familyName(locale), 'fr_CA', 'Nom');
+            await profile.openContact();
+            await expect(profile.affiliation('en')).toHaveValue('Laboratoire FR');
+            await profile.expectTwinOnCursor((locale) => profile.affiliation(locale), 'fr_CA', 'Laboratoire FR');
+        } finally {
+            await fourthBrowser.close();
         }
     });
 
@@ -291,14 +336,16 @@ test.describe('registration & account validation', () => {
         await register.fillProfile();
         await register.privacyConsent.check();
 
-        // A taken username in capitals, a taken email in capitals, a short
-        // password and a different repeat: exactly three lines, in order
-        // (Fields & validation, Rule 15).
+        // A taken username with a capital letter, a taken email in capitals
+        // and a repeat that differs from a long enough password: exactly
+        // three lines, in order, the username's being the "already in use"
+        // one alone, without the format sentence (Fields & validation,
+        // Rule 15).
         await register.fillLogin({
             username: 'Reader.Rosa',
             email: 'READER.ROSA@MAIL.TEST',
-            password: 'abc',
-            password2: 'abd',
+            password: 'abcdefgh',
+            password2: 'abcdefgi',
         });
         await register.submitButton.click();
         await register.expectErrors([USERNAME_TAKEN, PASSWORDS_MISMATCH, EMAIL_TAKEN]);
@@ -327,9 +374,24 @@ test.describe('registration & account validation', () => {
         await register.fillLogin({username: who.username, email: who.email, password: 'abc'});
         await register.submitButton.click();
         await register.expectErrors([PASSWORD_TOO_SHORT]);
+
+        // A short password with a different repeat: the same one line, no
+        // "The passwords do not match.". The password boxes come back empty,
+        // the sign that the list read is the new answer's. The line puts the
+        // cursor in "Password".
+        await register.privacyConsent.setChecked(true);
+        await register.password.fill('abc');
+        await register.password2.fill('abd');
+        await register.submitButton.click();
+        await expect(register.password).toHaveValue('');
+        await expect(register.password2).toHaveValue('');
+        await register.expectErrors([PASSWORD_TOO_SHORT]);
+        await expect(register.password).not.toBeFocused();
+        const before = await register.followErrorLink(PASSWORD_TOO_SHORT);
+        await register.expectCursorMovedTo(register.password, before);
     });
 
-    test('S3: register as a reviewer', async ({page}, testInfo) => {
+    test('S3: register as a reviewer', async ({page, browser, baseURL}, testInfo) => {
         test.slow();
         const who = registrant(makeTag('s3', testInfo));
         const register = new RegisterPage(page, JOURNAL);
@@ -376,6 +438,39 @@ test.describe('registration & account validation', () => {
         await expect(roles.roleBox('Reviewer')).toBeChecked();
         await expect(roles.roleBox('Reader')).not.toBeChecked();
         await roles.expectInterests(['ethics', 'statistics']);
+
+        // The second visitor, in a browser of their own, ticks the offer,
+        // types an interest and unticks the offer: the interests box goes
+        // out of sight. The account is a Reader and no Reviewer, with no
+        // "View Submissions" (Rule 10), and the interest is kept all the
+        // same (Rule 7).
+        const second = registrant(makeTag('s3b', testInfo));
+        const secondBrowser = await anonContext(browser, baseURL);
+        try {
+            const secondPage = await secondBrowser.newPage();
+            const secondRegister = new RegisterPage(secondPage, JOURNAL);
+            await secondRegister.goto();
+            await secondRegister.expectForm();
+            await fillJournalForm(secondRegister, second);
+            await secondRegister.reviewerOptin.check();
+            await secondRegister.expectInterestsShown();
+            await secondRegister.interests.fill('geology');
+            await secondRegister.reviewerOptin.uncheck();
+            await secondRegister.expectInterestsOutOfSight();
+            await secondRegister.submitButton.click();
+            const secondComplete = new RegistrationCompletePage(secondPage);
+            await secondComplete.expectOpen();
+            await secondComplete.expectLinks(['Make a New Submission', 'Edit My Profile', 'Continue Browsing']);
+            await expect(secondComplete.link('View Submissions')).toHaveCount(0);
+            await secondComplete.link('Edit My Profile').click();
+            const secondRoles = new ProfileRolesTab(secondPage, JOURNAL);
+            await secondRoles.open();
+            await expect(secondRoles.roleBox('Reader')).toBeChecked();
+            await expect(secondRoles.roleBox('Reviewer')).not.toBeChecked();
+            await secondRoles.expectInterests(['geology']);
+        } finally {
+            await secondBrowser.close();
+        }
     });
 
     test('S4: privacy consent is required when a statement exists', async ({page, context, browser, baseURL, ojsApi, asUser}, testInfo) => {
@@ -535,14 +630,26 @@ test.describe('registration & account validation', () => {
         await expect(page.locator('form#register')).toHaveCount(0);
         await expect(page.getByRole('main')).not.toContainText(/disabled/i);
 
+        // "Forgot your password?" on that Login page: the disabled journal's
+        // own "Reset Password" page (Rule 2).
+        const resetPassword = new LostPasswordPage(page);
+        await resetPassword.openFromLogin();
+        await expect(page).toHaveURL(new RegExp(`/index\\.php/${disabledTag}/(en/)?login/lostPassword`));
+        await resetPassword.expectForm();
+
         // The journal that requires sign-in: its homepage shows that
-        // journal's Login page instead (Rule 3).
+        // journal's Login page instead, whose "Forgot your password?" opens
+        // the "Reset Password" page too (Rule 3).
         await page.goto(`/index.php/${restrictedTag}`);
         await expect(page).toHaveURL(
             new RegExp(`/index\\.php/${restrictedTag}/(en/)?login\\?source=`)
         );
         await loginPage.expectForm();
         await expect(page.locator('form#register')).toHaveCount(0);
+
+        await resetPassword.openFromLogin();
+        await expect(page).toHaveURL(new RegExp(`/index\\.php/${restrictedTag}/(en/)?login/lostPassword`));
+        await resetPassword.expectForm();
 
         // Its typed Register address (Rule 1): the full "Register" form, not
         // the closed message (the form's boxes are the positive control of
@@ -644,15 +751,32 @@ test.describe('registration & account validation', () => {
         await register.siteInterests.fill(interests.join(', '));
         await expect(register.siteInterests).toHaveValue(`${interests[0]}, ${interests[1]}`);
 
-        // The seeded journal's consent line left unticked: refused with the
-        // one line; pressing it scrolls down to that journal's consent box
+        // The order of the error lines: the seeded journal's consent line
+        // unticked, an existing account's username and email and a repeat
+        // that differs draw four lines, the consent refusal first (Fields &
+        // validation, the Register page).
+        const seededConsentBox = register.contextConsentBox(seededBlock);
+        await seededConsentBox.uncheck();
+        await register.fillProfile();
+        await register.fillLogin({
+            username: 'reader.rosa',
+            email: 'reader.rosa@mail.test',
+            password: 'abcdefgh',
+            password2: 'abcdefgi',
+        });
+        await register.submitButton.click();
+        await register.expectErrors([CONTEXT_CONSENT_REFUSAL, USERNAME_TAKEN, PASSWORDS_MISMATCH, EMAIL_TAKEN]);
+
+        // That line still unticked, the rest as left and a fresh username
+        // and email: refused with the one line; pressing it scrolls down to that journal's consent box
         // and puts the cursor in it (Fields & validation, the Register page;
         // note b). The rest comes back as left (the two role boxes, the
         // other journal's consent line, the interests), the two password
         // boxes empty and retyped.
-        const seededConsentBox = register.contextConsentBox(seededBlock);
-        await seededConsentBox.uncheck();
-        await register.fillProfile();
+        await expect(seededConsentBox).not.toBeChecked();
+        await expect(register.contextRoleBox(seededBlock, 'Reader')).toBeChecked();
+        await expect(register.contextRoleBox(scratchBlock, 'Reviewer')).toBeChecked();
+        await expect(register.contextConsentBox(scratchBlock)).toBeChecked();
         await register.fillLogin(who);
         await register.submitButton.click();
         await register.expectErrors([CONTEXT_CONSENT_REFUSAL]);
@@ -746,6 +870,7 @@ test.describe('registration & account validation', () => {
         const manager = `mgr${tag}`;
         const who = registrant(tag);
         const second = registrant(`${tag}b`);
+        const third = registrant(`${tag}c`);
         const support = {name: `Support ${tag}`, email: `${tag}support@mail.test`};
         await ojsApi.createContext({tag, users: [{username: manager, roles: ['manager']}]});
 
@@ -810,6 +935,13 @@ test.describe('registration & account validation', () => {
             await expect(siteHeader(page).getByRole('link', {name: 'Register', exact: true})).toBeVisible();
             await expect(siteHeader(page).getByRole('link', {name: 'Login', exact: true})).toBeVisible();
 
+            // "Login" in the header, pressed next: the "Username or Email"
+            // box already holds the new username (Rule 11).
+            await siteHeader(page).getByRole('link', {name: 'Login', exact: true}).click();
+            const loginPage = new LoginPage(page);
+            await loginPage.expectForm();
+            await expect(loginPage.usernameInput).toHaveValue(who.username);
+
             // The same username and email again: the unvalidated account
             // already claims them (Rule 15).
             await register.goto();
@@ -841,7 +973,7 @@ test.describe('registration & account validation', () => {
             const activateAddress = await activation.activate();
             expect(activateAddress).toMatch(/\/user\/activateUser\//);
 
-            // The button's own address reopened: the Login page, silently
+            // The button's own address reopened, signed out: the Login page, silently
             // (Rule 13).
             await page.goto(activateAddress);
             await expect(page.locator('form#login')).toBeVisible();
@@ -859,6 +991,15 @@ test.describe('registration & account validation', () => {
             });
             await expect(page).toHaveURL(new RegExp(`^${origin}/index\\.php/${tag}(/en)?(/index)?/?$`));
             await expect(siteHeader(page)).toContainText(who.username);
+
+            // The button's own address once more, signed in: the journal's
+            // homepage, again without a word (Rule 13).
+            await page.goto(activateAddress);
+            await expect(page).toHaveURL(new RegExp(`^${origin}/index\\.php/${tag}(/en)?(/index)?/?$`));
+            await expect(siteHeader(page)).toContainText(who.username);
+            await expect(activation.thankYou).toHaveCount(0);
+            await expect(activation.confirmText).toHaveCount(0);
+            await expect(activation.unavailableHeading).toHaveCount(0);
 
             // The emailed link once more: "Invitation Unavailable" with
             // "Login" and "Register" (Rule 14).
@@ -916,6 +1057,37 @@ test.describe('registration & account validation', () => {
             await expect(page.getByRole('heading', {name: JOURNAL_NAME})).toBeVisible();
         } finally {
             await secondBrowser.close();
+        }
+
+        // The third visitor, in a browser of their own: the scratch journal's
+        // Register page with the reviewer offer ticked; after activating,
+        // sign-in on the journal's Login page opens the Reviewer's list, not
+        // the journal's homepage (Rule 13).
+        const thirdBrowser = await anonContext(browser, baseURL);
+        try {
+            const page = await thirdBrowser.newPage();
+            const register = new RegisterPage(page, tag, {origin});
+            await register.goto();
+            await register.expectForm();
+            await fillJournalForm(register, third);
+            await register.reviewerOptin.check();
+            await register.submitWithSpamCheck();
+            await expect(page.getByRole('heading', {name: AWAITING_VERIFICATION})).toBeVisible({
+                timeout: 30_000,
+            });
+
+            const mail = await validationMail(pkpMail, third.email, origin);
+            const activation = new ActivationPage(page);
+            await page.goto(mail.link);
+            await activation.activate();
+
+            await signInWithSpamCheck(page, journalLogin, third);
+            await expect(page.getByRole('heading', {name: /^Action Required by me/})).toBeVisible({
+                timeout: 30_000,
+            });
+            await expect(page).toHaveURL(new RegExp(`^${origin}/index\\.php/${tag}/(en/)?dashboard/reviewAssignments`));
+        } finally {
+            await thirdBrowser.close();
         }
     });
 

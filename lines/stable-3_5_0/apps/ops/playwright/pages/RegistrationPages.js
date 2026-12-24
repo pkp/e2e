@@ -1,7 +1,7 @@
 /**
- * @file playwright/pages/RegistrationPages.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/pages/RegistrationPages.js
  *
- * OPS feature POMs for the registration suite (U2).
+ * OPS feature POMs for the registration suite (U02) of stable-3_5_0.
  *
  * Surfaces:
  * - RegisterPage — the server-level ({server}/user/register) and site-level
@@ -18,26 +18,30 @@
  *   (form#notificationSettingsForm), read for a row's "Enable these types of
  *   notifications." and "Do not send me an email…" boxes (spec fn-e).
  * - ProfileNameTabs — the profile's Identity and Contact tabs, read for the
- *   `[en]` boxes a registration on the French page copied into (spec fn-k).
+ *   `[en]` boxes a registration on the French page copied into, and for the
+ *   French box of the same field that the cursor brings up on a server with
+ *   its forms in French too (spec fn-k).
  * - ActivationPage — the page the emailed "Validate Your Account" link opens
  *   ("Confirm and activate your account" → "Activate Account", an anchor
  *   styled as a button) and the thank-you page after it (spec fn-i).
  * - loginFormRegisterLink — the Login page's "Register" link BELOW the form,
  *   the one carrying the interrupted destination (spec fn-h).
- * - ServerSettingsPages — the three manager screens this feature's
- *   scenarios drive on a scratch server: Settings › Server › Contact
- *   (technical support contact), Settings › Users & Roles › Site Access
- *   Options (close registration) and Settings › Website › Setup › Privacy
- *   Statement (empty the statement).
+ * - openResetPassword — the Login page's "Forgot your password?" and the
+ *   "Reset Password" page it opens (spec fn-g).
+ * - ServerSettingsPages — the two manager screens this feature's
+ *   scenarios drive on a scratch server: Settings › Users & Roles › Site
+ *   Access Options (close registration) and Settings › Website › Setup ›
+ *   Privacy Statement (empty the statement).
  *
  * Selector sources: lib/pkp/templates/frontend/pages/userRegister.tpl,
  * frontend/components/registrationForm.tpl, registrationFormContexts.tpl,
  * userRegisterComplete.tpl, common/formErrors.tpl, user/profile.tpl,
- * user/userGroups.tpl; the Vue settings forms PKPContactForm ('contact'),
- * PKPUserAccessForm ('userAccess') and PKPPrivacyForm ('privacy').
+ * user/userGroups.tpl; the Vue settings forms PKPUserAccessForm
+ * ('userAccess') and PKPPrivacyForm ('privacy').
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
+const {legacyLoadsSettled} = require('../support/legacy.js');
 
 exports.RegisterPage = class RegisterPage extends BasePage {
     /**
@@ -320,32 +324,37 @@ exports.RegisterPage = class RegisterPage extends BasePage {
     }
 
     /**
-     * Where the refusal list sits in the window: its top edge's distance
-     * from the window's top (rounded px; null when it has no box) and how
-     * far the window is scrolled.
-     *
-     * @returns {Promise<{top: number|null, scrollY: number}>}
-     */
-    async errorListPlacement() {
-        const box = await this.errorBox.boundingBox();
-        const scrollY = await this.page.evaluate(() => Math.round(window.scrollY));
-        return {top: box === null ? null : Math.round(box.y), scrollY};
-    }
-
-    /**
-     * The page re-shown after a refusal opened at `#formErrors` with the
-     * list as the first thing in the window: its top at the window's top
-     * (within a pixel) and the window scrolled down to it, the jump the
-     * list's own script makes (`location.hash = "formErrors"`).
+     * The refused page as it opens: the address ends in "#formErrors", the
+     * page is scrolled down, the "Register" heading is out of the window
+     * (its presence the positive control of that read), and the refusal
+     * list is the first thing in the window but, in some loads, for the
+     * line "Required fields are marked with an asterisk: *". The list's
+     * script jumps while the page is still being laid out and can stop
+     * 40 px short, so the list's top may stand as far down as that line
+     * and the gap under it reach, and no further.
      */
     async expectErrorListAtWindowTop() {
         await expect(this.page).toHaveURL(/#formErrors$/);
+        await this.stylesApplied();
+        await expect(this.errorBox).toBeInViewport();
+        await expect.poll(() => this.page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+        const requiredLine = this.page
+            .locator('.page_register > p')
+            .filter({hasText: 'Required fields are marked with an asterisk: *'});
+        await expect(requiredLine).toHaveCount(1);
         await expect
             .poll(async () => {
-                const {top, scrollY} = await this.errorListPlacement();
-                return top !== null && Math.abs(top) <= 1 && scrollY > 0;
-            }, {timeout: 10_000})
-            .toBe(true);
+                const line = await requiredLine.elementHandle();
+                return this.errorBox.evaluate((list, lineAbove) => {
+                    const top = list.getBoundingClientRect().top;
+                    const reach = top - lineAbove.getBoundingClientRect().top;
+                    if (top < -2) return `scrolled past: ${top} px`;
+                    return top <= reach ? 'first in the window' : `too far down: ${top} px of ${reach}`;
+                }, line);
+            })
+            .toBe('first in the window');
+        await expect(this.heading).toHaveCount(1);
+        await expect(this.heading).not.toBeInViewport();
     }
 
     /**
@@ -477,6 +486,20 @@ exports.ProfileRolesTab = class ProfileRolesTab extends BasePage {
 exports.loginFormRegisterLink = (page) => page.locator('form#login a.register');
 
 /**
+ * Press "Forgot your password?" on the Login page shown: that server's
+ * "Reset Password" page opens with its form (Rules 2 and 3).
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} contextPath the server whose Login page is shown
+ */
+exports.openResetPassword = async (page, contextPath) => {
+    await page.locator('form#login').getByRole('link', {name: 'Forgot your password?', exact: true}).click();
+    await expect(page.getByRole('heading', {name: 'Reset Password', exact: true})).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/index\\.php/${contextPath}/(en/)?login/lostPassword$`));
+    await expect(page.locator('form#lostPasswordForm')).toBeVisible();
+};
+
+/**
  * The profile's "Notifications" tab (form#notificationSettingsForm): each
  * row pairs an "Enable these types of notifications." box (`#{settingName}`)
  * with a "Do not send me an email for these types of notifications." box
@@ -510,7 +533,8 @@ exports.ProfileNotificationsTab = class ProfileNotificationsTab extends BasePage
 
 /**
  * The profile's "Identity" and "Contact" tabs, read for the `[en]` boxes a
- * registration on another language's page copied into (Rule 16, spec fn-k).
+ * registration on another language's page copied into, and for the same
+ * field's box in a second language (Rule 16, spec fn-k).
  */
 exports.ProfileNameTabs = class ProfileNameTabs extends BasePage {
     constructor(page) {
@@ -548,6 +572,50 @@ exports.ProfileNameTabs = class ProfileNameTabs extends BasePage {
 
     affiliation(locale = 'en') {
         return this.contactForm.locator(`input[name="affiliation[${locale}]"]`);
+    }
+
+    /**
+     * Put the cursor in a box of the open tab. The script that brings up a
+     * second-language box is attached once the tab's loads are over; a
+     * cursor put there earlier brings up nothing.
+     *
+     * @param {import('@playwright/test').Locator} box
+     */
+    async putCursorIn(box) {
+        await legacyLoadsSettled(this.page);
+        await box.click();
+        await expect(box).toBeFocused();
+    }
+
+    /**
+     * On a server with its forms in French too: a field's `[en]` box holds
+     * `value`; its French box is out of sight until the cursor is in the
+     * `[en]` one, then appears and holds `value` as well (Rule 16).
+     *
+     * @param {(locale: string) => import('@playwright/test').Locator} box one of this object's readers
+     * @param {string} value
+     */
+    async expectFrenchBoxOnFocus(box, value) {
+        await expect(box('en')).toHaveValue(value);
+        await expect(box('fr_CA')).toHaveCount(1);
+        await expect(box('fr_CA')).toBeHidden();
+        await this.putCursorIn(box('en'));
+        await expect(box('fr_CA')).toBeVisible();
+        await expect(box('fr_CA')).toHaveValue(value);
+    }
+
+    /**
+     * On a server with its forms in English only: a field's `[en]` box holds
+     * `value` and there is no French box beside it, nor does the cursor in
+     * the `[en]` box bring one up (Rule 16).
+     *
+     * @param {(locale: string) => import('@playwright/test').Locator} box one of this object's readers
+     * @param {string} value
+     */
+    async expectNoFrenchBox(box, value) {
+        await expect(box('en')).toHaveValue(value);
+        await this.putCursorIn(box('en'));
+        await expect(box('fr_CA')).toHaveCount(0);
     }
 };
 
@@ -595,28 +663,6 @@ exports.ServerSettingsPages = class ServerSettingsPages extends BasePage {
                 ['PUT', 'POST'].includes(r.request().method()) &&
                 r.ok()
         );
-    }
-
-    /**
-     * Settings › Server › Contact: fill the "Technical Support Contact"
-     * name and email and save.
-     */
-    async setTechnicalSupportContact({name, email}) {
-        await this.page.goto(this.contextUrl(this.contextPath, '/management/settings/context'));
-        await this.page.locator('#contact-button').click();
-        const nameInput = this.page.locator('#contact-supportName-control');
-        await expect(nameInput).toBeVisible({timeout: 20_000});
-        await nameInput.fill(name);
-        await this.page.locator('#contact-supportEmail-control').fill(email);
-        const saved = this.waitForContextSave();
-        await this.page
-            .locator('form')
-            .filter({has: nameInput})
-            .getByRole('button', {name: 'Save', exact: true})
-            .click();
-        const response = await saved;
-        const body = await response.json();
-        expect(body.supportEmail).toBe(email);
     }
 
     /**

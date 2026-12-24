@@ -1,33 +1,41 @@
 // @ts-check
 /**
- * @file playwright/tests/U02-registration-and-account-validation.spec.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/tests/U02-registration-and-account-validation.spec.js
  *
- * U2 — Registration & account validation, OPS suite. One test per canonical
- * scenario of docs/specs/U02-registration-and-account-validation.md, in OPS
- * vocabulary (preprint server, Server Manager, Moderators; no reviewer role
- * at all). Scenario 3 is {OJS OMP} — a preprint server installs no reviewer
- * role, so it costs one absence test with a positive control per assertion
- * (RUNBOOK multi-app rule 3, spec Rule 7). Scenario 7 runs against the
- * fleet's fixed validation-variant server (`variants.validation`: email
- * validation and the ALTCHA spam check on, same database), reached by
- * explicit navigation; the ALTCHA widget verifies in the browser as a user
- * would see it, and the wait is on the browser's own POST carrying the
- * widget's field. Every registration uses a throwaway account; the seeded
- * server's settings are never touched (settings changes happen on scratch
- * servers), and Mailpit reads are scoped by a unique throwaway recipient
- * (PRINCIPLES A8).
+ * Registration & account validation — the OPS suite of stable-3_5_0, one
+ * test per canonical scenario (1–8), in the server's words: preprint
+ * server, Server Manager, Moderator. Scenario 3 is {OJS OMP}: a preprint
+ * server installs no reviewer role, so S3 is its absence check with a
+ * positive control (RUNBOOK multi-app rule 3, spec Rule 7), and S7's third
+ * visitor, a new Reviewer, is {OJS OMP} too.
+ * Spec: lines/stable-3_5_0/docs/specs/U02-registration-and-account-validation.md
  *
- * Not covered, by register ID (the spec's Coverage section is the record
- * of everything else left out): A1, A2, A3, A4, A5, A6, A7, A8, A9, A10,
- * OPS1.
+ * Deliberately NOT covered (register IDs; the spec's Coverage section is
+ * the record of everything else left out): A1, A2, A3, A4, A5, A6, A7, A8,
+ * A9, A10, A11, OPS1. Where a scenario meets one, the test goes round it:
+ * S4 leaves the server-level consent refusal's link unpressed (A10), S5
+ * leaves the "privacy statement" link of the server that requires sign-in
+ * unpressed (A11), S6 leaves the site-level interests box empty and unread
+ * (OPS1), S7 seeds the support contact (A6) and says nothing of the
+ * thank-you page's missing "Login" link (A2).
  *
- * Every registration and every sign-in that follows one runs in a browser
- * context the test opens itself (`newVisitor`), never the shared `.auth`
- * storage state; "a second browser" is a second such context, and S7's
- * browser without JavaScript is one created with `javaScriptEnabled: false`
- * (fn-s). S5's disabled server is a second scratch context seeded with
- * `enabled: false`, and its server that requires sign-in a third, seeded
- * with `restrictSiteAccess: true` and registration left open (fn-s).
+ * Seeding: scenario endpoints only (fn-s). S1–S3 and S8 run on the seeded
+ * server, whose settings are never touched, S1's fourth visitor on a scratch
+ * server with its pages and forms in English and French. S4–S7 use scratch
+ * servers: S5 a closed one, one seeded with `enabled: false` and one with
+ * `restrictSiteAccess: true` and registration left open; S7's carries its
+ * technical support contact from the seed (`supportName`, `supportEmail`).
+ * Every registration uses a throwaway account and runs, like every sign-in
+ * that follows one, in a browser context the test opens itself
+ * (`newVisitor`) or the signed-out default page; S7's browser without
+ * JavaScript is a context created with `javaScriptEnabled: false`. Mailpit
+ * reads are scoped by a unique throwaway recipient (PRINCIPLES A8).
+ *
+ * S7 runs against the fleet's validation-variant server
+ * (`variants.validation`: email validation and the ALTCHA spam check on,
+ * same database), reached by explicit navigation; the ALTCHA widget
+ * verifies in the browser as a user would see it, and the wait is on the
+ * browser's own POST carrying the widget's field.
  */
 const {test, expect} = require('../support/fixtures.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
@@ -42,6 +50,7 @@ const {
     ActivationPage,
     ServerSettingsPages,
     loginFormRegisterLink,
+    openResetPassword,
 } = require('../pages/RegistrationPages.js');
 
 const APP = 'ops';
@@ -53,6 +62,10 @@ const USERNAME_TAKEN = 'The selected username is already in use by another user.
 const EMAIL_TAKEN = 'The selected email address is already in use by another user.';
 const PASSWORDS_DIFFER = 'The passwords do not match.';
 const PASSWORD_SHORT = 'The password must be at least 6 characters.';
+const USERNAME_FORMAT =
+    'The username can contain only lower-case alphanumeric characters, underscores, and hyphens, and must begin and end with an alphanumeric character.';
+/** Long enough for the site's minimum of 6, and a repeat that differs. */
+const DIFFERING = {password: 'abcdefgh', password2: 'abcdefgi'};
 const CONSENT_REQUIRED = 'You must agree to the terms of the privacy statement.';
 const CONTEXT_CONSENT_REQUIRED =
     'You must consent to the privacy statement for any server with which you are registering.';
@@ -96,6 +109,23 @@ function makeRegistrant(tag, suffix = '') {
         givenName: `Given${username}`,
         familyName: 'Registrant',
         affiliation: 'Test University',
+    };
+}
+
+/**
+ * What a visitor types on the French Register page: the three values the
+ * profile shows again (Rule 16), the country by its code.
+ */
+function inFrench(r) {
+    return {
+        givenName: 'Prénom',
+        familyName: 'Nom',
+        affiliation: 'Laboratoire FR',
+        countryCode: 'IS',
+        email: r.email,
+        username: r.username,
+        password: r.password,
+        password2: r.password,
     };
 }
 
@@ -159,8 +189,8 @@ async function signInAt(page, base, contextPath, username, password) {
     await answered;
 }
 
-test.describe('registration & account validation (U2) — OPS', () => {
-    test('S1: register with the server and land on the completion page', async ({browser, baseURL, pkpMail}) => {
+test.describe('registration & account validation', () => {
+    test('S1: register with the server and land on the completion page', async ({browser, baseURL, opsApi, pkpMail}) => {
         test.slow();
         const tag = makeTag('u02s1');
         const r = makeRegistrant(tag);
@@ -240,23 +270,17 @@ test.describe('registration & account validation (U2) — OPS', () => {
         await expect(userNav(second)).toContainText(secondR.username);
 
         // The third visitor: the server's French Register page; the profile's
-        // [en] boxes then show the copy into the site's primary language
-        // (Rule 16, fn-k). The French page's own strings are not asserted.
+        // [en] boxes then show the copy into the site's primary language,
+        // with no French box beside them, the seeded server's forms being in
+        // English only (Rule 16, fn-k; the fourth visitor's French boxes are
+        // the positive control). The French page's own strings are not
+        // asserted.
         const third = await (await newVisitor(browser, baseURL)).newPage();
         const thirdR = makeRegistrant(tag, 'c');
         const register3 = new RegisterPage(third);
         await register3.gotoFrench(PK);
         await expect(register3.form).toBeVisible();
-        await register3.fill({
-            givenName: 'Prénom',
-            familyName: 'Nom',
-            affiliation: 'Laboratoire FR',
-            countryCode: 'IS',
-            email: thirdR.email,
-            username: thirdR.username,
-            password: thirdR.password,
-            password2: thirdR.password,
-        });
+        await register3.fill(inFrench(thirdR));
         await register3.privacyConsentBox.check();
         await register3.submitInPageLanguage();
         await expect(register3.form).toHaveCount(0);
@@ -264,10 +288,38 @@ test.describe('registration & account validation (U2) — OPS', () => {
         const names = new ProfileNameTabs(third);
         await names.goto(PK);
         await names.selectIdentity();
-        await expect(names.givenName('en')).toHaveValue('Prénom');
-        await expect(names.familyName('en')).toHaveValue('Nom');
+        await names.expectNoFrenchBox((locale) => names.givenName(locale), 'Prénom');
+        await names.expectNoFrenchBox((locale) => names.familyName(locale), 'Nom');
         await names.selectContact();
-        await expect(names.affiliation('en')).toHaveValue('Laboratoire FR');
+        await names.expectNoFrenchBox((locale) => names.affiliation(locale), 'Laboratoire FR');
+
+        // The fourth visitor: the French Register page of a scratch server
+        // that offers its pages and its forms in both languages. The [en]
+        // boxes read as the third visitor's, and the cursor in each of them
+        // brings up a French box holding the same value (Rule 16, fn-k).
+        const bilingual = makeTag('u02s1f');
+        await opsApi.createContext({
+            tag: bilingual,
+            context: {supportedLocales: ['en', 'fr_CA'], supportedFormLocales: ['en', 'fr_CA']},
+        });
+        const fourth = await (await newVisitor(browser, baseURL)).newPage();
+        const fourthR = makeRegistrant(tag, 'd');
+        const register4 = new RegisterPage(fourth);
+        await register4.gotoFrench(bilingual);
+        await expect(fourth).toHaveURL(new RegExp(`/index\\.php/${bilingual}/fr_CA/user/register$`));
+        await expect(register4.form).toBeVisible();
+        await register4.fill(inFrench(fourthR));
+        await register4.privacyConsentBox.check();
+        await register4.submitInPageLanguage();
+        await expect(register4.form).toHaveCount(0);
+        await expect(userNav(fourth)).toContainText(fourthR.username);
+        const names4 = new ProfileNameTabs(fourth);
+        await names4.goto(bilingual);
+        await names4.selectIdentity();
+        await names4.expectFrenchBoxOnFocus((locale) => names4.givenName(locale), 'Prénom');
+        await names4.expectFrenchBoxOnFocus((locale) => names4.familyName(locale), 'Nom');
+        await names4.selectContact();
+        await names4.expectFrenchBoxOnFocus((locale) => names4.affiliation(locale), 'Laboratoire FR');
     });
 
     test('S2: the form refuses bad input', async ({page}) => {
@@ -277,19 +329,22 @@ test.describe('registration & account validation (U2) — OPS', () => {
         await expect(register.heading).toBeVisible();
 
         // A taken username typed with a capital, that account's email in
-        // capitals, a short password and a different repeat (Rule 15).
+        // capitals, and a repeat that differs from a long enough password
+        // (Rule 15).
         await fillRegistrant(register, r);
         await register.fill({
             username: 'Reader.Rosa',
             email: getEmail('reader.rosa').toUpperCase(),
-            password: 'abc',
-            password2: 'xyz',
+            ...DIFFERING,
         });
         await register.privacyConsentBox.check();
         await register.submit();
 
         await expect(register.errorBox).toContainText(ERRORS_HEADING);
         await expect(register.errorLines).toHaveText([USERNAME_TAKEN, PASSWORDS_DIFFER, EMAIL_TAKEN]);
+        // Control: badly formed as well as taken, the username draws the
+        // taken line alone.
+        await expect(page.getByText(USERNAME_FORMAT)).toHaveCount(0);
         await expect(register.usernameInput).toHaveValue('Reader.Rosa');
         await expect(register.passwordInput).toHaveValue('');
         await expect(register.password2Input).toHaveValue('');
@@ -316,6 +371,26 @@ test.describe('registration & account validation (U2) — OPS', () => {
         await register.privacyConsentBox.check();
         await register.submit();
         await expect(register.errorLines).toHaveText([PASSWORD_SHORT]);
+
+        // The short password with a different repeat: the same one line,
+        // without "The passwords do not match." The password boxes, empty
+        // again, tell this refusal's page from the one before it.
+        await expect(register.passwordInput).toHaveValue('');
+        await register.fill({password: 'abc', password2: 'abd'});
+        await register.privacyConsentBox.check();
+        await register.submit();
+        await expect(register.passwordInput).toHaveValue('');
+        await expect(register.password2Input).toHaveValue('');
+        await expect(register.errorLines).toHaveText([PASSWORD_SHORT]);
+        await expect(page.getByText(PASSWORDS_DIFFER)).toHaveCount(0);
+
+        // Pressing that line puts the cursor in "Password".
+        await register.expectErrorListAtWindowTop();
+        await expect(register.passwordInput).not.toBeFocused();
+        await register.pressErrorLink(PASSWORD_SHORT);
+        await expect(page).toHaveURL(/#password$/);
+        await expect(register.passwordInput).toBeFocused();
+        await expect(register.passwordInput).toBeInViewport();
     });
 
     test('S3 {OJS OMP}: the server\'s Register offers no reviewer box (absence)', async ({page}) => {
@@ -476,6 +551,8 @@ test.describe('registration & account validation (U2) — OPS', () => {
         await expect(page).toHaveURL(disabledLoginUrl);
         await expect(register.form).toHaveCount(0);
         await expect(page.getByText(/disabled/i)).toHaveCount(0);
+        // "Forgot your password?" there opens "Reset Password" (Rule 2).
+        await openResetPassword(page, disabled);
 
         // The server that requires sign-in: its homepage shows that server's
         // Login page instead (Rule 3, fn-s)…
@@ -485,6 +562,8 @@ test.describe('registration & account validation (U2) — OPS', () => {
         await restrictedLogin.expectForm();
         await expect(page.getByRole('heading', {name: 'Login', exact: true})).toBeVisible();
         await expect(register.form).toHaveCount(0);
+        // …whose "Forgot your password?" opens "Reset Password" too…
+        await openResetPassword(page, restricted);
         // …while its typed Register address shows the full form, not the
         // closed message, and the header there offers "Register" beside
         // "Login" (Rules 1 and 3).
@@ -577,10 +656,31 @@ test.describe('registration & account validation (U2) — OPS', () => {
             await register.contextConsentBox(name).check();
         }
 
-        // The seeded server's consent line left unticked: one refusal line,
-        // a link to that server's consent box (fn-s, fn-b). OPS leaves the
-        // interests box empty (OPS1).
+        // The order of the error lines: the seeded server's consent line
+        // unticked, an existing account's username and email and a repeat
+        // that differs draw four lines, the consent refusal first (fn-b).
+        // OPS leaves the interests box empty (OPS1).
         await register.contextConsentBox(PK_NAME).uncheck();
+        await fillRegistrant(register, r);
+        await register.fill({username: 'reader.rosa', email: getEmail('reader.rosa'), ...DIFFERING});
+        await register.submit();
+        await expect(register.errorBox).toContainText(ERRORS_HEADING);
+        await expect(register.errorLines).toHaveText([
+            CONTEXT_CONSENT_REQUIRED,
+            USERNAME_TAKEN,
+            PASSWORDS_DIFFER,
+            EMAIL_TAKEN,
+        ]);
+
+        // That line still unticked, the two role boxes and the other
+        // server's consent line still ticked, a fresh username and email and
+        // the same password twice: the consent refusal alone, a link to the
+        // seeded server's consent box (fn-s, fn-b).
+        await expect(register.contextConsentBox(PK_NAME)).not.toBeChecked();
+        for (const name of [PK_NAME, scratchName]) {
+            await expect(register.readerBox(name)).toBeChecked();
+        }
+        await expect(register.contextConsentBox(scratchName)).toBeChecked();
         await fillRegistrant(register, r);
         await register.submit();
         await expect(register.errorBox).toContainText(ERRORS_HEADING);
@@ -652,20 +752,16 @@ test.describe('registration & account validation (U2) — OPS', () => {
         await expect(roles2.form.locator('input[type="checkbox"]:checked')).toHaveCount(0);
     });
 
-    test('S7: email validation', async ({browser, opsApi, asUser, pkpMail, variants}) => {
+    test('S7: email validation', async ({browser, opsApi, pkpMail, variants}) => {
         test.slow();
         const tag = makeTag('u02s7');
-        const manager = `m${tag}`;
         const support = {name: `Support ${tag}`, email: `${tag}-support-${APP}@mail.test`};
-        await opsApi.createContext({tag, users: [{username: manager, roles: ['manager']}]});
+        // The scratch server needs a technical support contact to send the
+        // validation email (Rule 12; the seeded server has none, A6).
+        await opsApi.createContext({tag, supportName: support.name, supportEmail: support.email});
         const r = makeRegistrant(tag);
         const base = variants.validation;
         const registerUrl = `${base}/index.php/${tag}/user/register`;
-
-        // The scratch server needs a technical support contact to send the
-        // validation email (Rule 12; the seeded server has none — A6).
-        const managerPage = await (await asUser(manager)).newPage();
-        await new ServerSettingsPages(managerPage, tag).setTechnicalSupportContact(support);
 
         // A browser without JavaScript: the ALTCHA widget posts nothing, the
         // form comes back refused with the spam line, no account created
@@ -702,6 +798,12 @@ test.describe('registration & account validation (U2) — OPS', () => {
         await expect(userNav(page).getByRole('link', {name: 'Register', exact: true})).toBeVisible();
         await expect(userNav(page)).not.toContainText(r.username);
 
+        // "Login" in the header, pressed next: the "Username or Email" box
+        // already holds the new username (Rule 11).
+        await userNav(page).getByRole('link', {name: 'Login', exact: true}).click();
+        await new LoginPage(page).expectForm();
+        await expect(page.getByLabel('Username or Email')).toHaveValue(r.username);
+
         // The same username and email again: the unvalidated account already
         // claims them (Rule 15).
         await page.goto(registerUrl);
@@ -737,7 +839,8 @@ test.describe('registration & account validation (U2) — OPS', () => {
         await activation.activateButton.click();
         await expect(activation.activated).toBeVisible();
 
-        // The button's own address reopened: the Login page, silently (Rule 13).
+        // The button's own address reopened, signed out: the Login page,
+        // without a word (Rule 13).
         await page.goto(activateHref);
         await new LoginPage(page).expectForm();
         await expect(page.getByRole('heading', {name: 'Login', exact: true})).toBeVisible();
@@ -748,8 +851,18 @@ test.describe('registration & account validation (U2) — OPS', () => {
         // as before activation (Control), and lands on the server homepage.
         await signInAt(page, base, tag, r.username, r.password);
         await page.waitForURL((url) => !url.pathname.includes('/login'), {waitUntil: 'commit'});
-        await expect(page).toHaveURL(new RegExp(`/index\\.php/${tag}(/index)?/?$`));
+        const serverHome = new RegExp(`/index\\.php/${tag}(/index)?/?$`);
+        await expect(page).toHaveURL(serverHome);
         await expect(userNav(page)).toContainText(r.username);
+
+        // The button's own address once more, signed in: the server's
+        // homepage, again without a word (Rule 13).
+        await page.goto(activateHref);
+        await expect(page).toHaveURL(serverHome);
+        await expect(userNav(page)).toContainText(r.username);
+        await expect(activation.activated).toHaveCount(0);
+        await expect(activation.description).toHaveCount(0);
+        await expect(page.getByRole('heading', {name: INVITATION_UNAVAILABLE})).toHaveCount(0);
 
         // The emailed link once more: "Invitation Unavailable" with "Login"
         // and "Register" (Rule 14).
