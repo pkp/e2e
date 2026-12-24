@@ -3,7 +3,7 @@
 // submission wizard, the dashboard's lists, the workflow's Participants "Assign" window, Settings › Users &
 // Roles › "Disable User", the "Activity Log", the "Tasks" window; plus the read of a mailbox.
 // Copied, with small changes: the participants helpers from ../typed-participant-message-not-sent/lib.js,
-// `disableUser` from ../request-author-response-disabled-author-server-error/lib.js, the wizard's helpers
+// `disableUser` from the walk of the closed pkp-e2e#1251, the wizard's helpers
 // from checks/U21/I1-1223/i1.js.
 const path = require('path');
 const {idle, screen} = require('../../../probe');

@@ -21,7 +21,9 @@
  * `review: {defaultReviewPublicVisibility: true}`, scenario 11 one with
  * its own throwaway Author and co-author (it disables the co-author's
  * account, which a ready account must never be) and two submissions, both
- * seeded before the account is disabled; scenario 6 adds a
+ * seeded before the account is disabled, the second with the co-author and
+ * a contributor who has an email address and no account on its Contributors
+ * list; scenario 6 adds a
  * scratch journal with its own throwaway Author, and sends its console
  * requests from the signed-in page (footnote s). There is no scenario-API
  * key for a submitted author response, so the response states are reached by
@@ -1941,8 +1943,10 @@ test.describe('author response to reviews', () => {
         const AUTHOR = 'Ada Writer';
         const COAUTHOR = 'Ben Beta';
         const ANSWER = 'Our answer, by the co-author.';
+        const journalName = `Journal ${tag}`;
         await ojsApi.createContext({
             tag,
+            context: {name: journalName},
             users: [
                 {username: mgr, roles: ['manager'], givenName: 'Mia', familyName: 'Manager'},
                 {username: rev, roles: ['externalReviewer'], givenName: 'Rae', familyName: 'Viewer'},
@@ -1952,6 +1956,7 @@ test.describe('author response to reviews', () => {
         });
         const authorMail = `${author}@mail.test`;
         const coauthorMail = `${coauthor}@mail.test`;
+        const contributorMail = `${tag}nc@mail.test`;
         const shape = {
             context: tag,
             submitter: author,
@@ -1963,10 +1968,19 @@ test.describe('author response to reviews', () => {
             title: `First ${tag}`,
             contributors: [{givenName: 'Ben', familyName: 'Beta', email: coauthorMail}],
         });
-        // The second submission, never asked, without the co-author on its
-        // Contributors list, seeded while both accounts are enabled. Neither
-        // title contains the other: the mailboxes are counted by title.
-        const second = await seedReviewedRound(ojsApi, tag, {...shape, title: `Second ${tag}`});
+        // The second submission, never asked, seeded while both accounts are
+        // enabled: its Contributors list holds the co-author, under the
+        // account's email, and a contributor with an email address and no
+        // account. Neither title contains the other: the mailboxes are
+        // counted by title.
+        const second = await seedReviewedRound(ojsApi, tag, {
+            ...shape,
+            title: `Second ${tag}`,
+            contributors: [
+                {givenName: 'Ben', familyName: 'Beta', email: coauthorMail},
+                {givenName: 'Nina', familyName: 'Noaccount', email: contributorMail},
+            ],
+        });
 
         // Given: the request sent, and the co-author's response submitted.
         const managerPage = await (await asUser(mgr)).newPage();
@@ -2038,18 +2052,32 @@ test.describe('author response to reviews', () => {
         await expect(requestPage.recipientChip(AUTHOR)).toHaveCount(1);
         await expect(requestPage.recipientChips()).toHaveCount(1);
 
-        // The request goes to the enabled author alone. Controls: the
-        // Author's own email for this submission, and the first submission's
-        // request in the co-author's mailbox, read the same way.
+        // The request goes to the enabled author alone: one email in the
+        // Author's mailbox, the request itself, with its greeting.
         await requestPage.submit();
-        await pkpMail.find({to: coauthorMail, contains: title, subject: REQUEST_SUBJECT});
-        await pkpMail.expectNone({
-            to: coauthorMail,
-            contains: second.title,
-            subject: REQUEST_SUBJECT,
-            afterControl: {to: authorMail, contains: second.title, subject: REQUEST_SUBJECT},
-        });
-        expect(await pkpMail.count({to: authorMail, contains: second.title, subject: REQUEST_SUBJECT})).toBe(1);
+        const secondRequest = {contains: second.title, subject: REQUEST_SUBJECT};
+        const request = await pkpMail.find({to: authorMail, ...secondRequest});
+        const requestText = (await pkpMail.fullMessage(request.ID)).Text.replace(/\s+/g, ' ').trim();
+        expect(requestText).toContain(`Hello ${AUTHOR},`);
+        expect(requestText).not.toContain('The following email was sent to');
+
+        // The copy to the other contributors (Side effects): the contributor
+        // with no account and the disabled co-author each get one email under
+        // the same subject, and it is the copy, not the request: by its own
+        // words it was sent to the Author alone, and it names the co-author
+        // nowhere. Every mailbox is counted once all three emails are in.
+        for (const address of [contributorMail, coauthorMail]) {
+            const copy = await pkpMail.find({to: address, ...secondRequest});
+            const copyText = (await pkpMail.fullMessage(copy.ID)).Text.replace(/\s+/g, ' ').trim();
+            expect(copyText.startsWith(`The following email was sent to ${AUTHOR} from ${journalName} regarding "${second.title}".`), `${address}: ${copyText}`).toBe(true);
+            expect(copyText).toContain(
+                `You are receiving a copy of this notification because you are identified as an author of the submission. Any instructions in the message below are intended for the submitting author, ${AUTHOR}, and no action is required of you at this time.`
+            );
+            expect(copyText).not.toContain(COAUTHOR);
+        }
+        for (const address of [authorMail, contributorMail, coauthorMail]) {
+            expect(await pkpMail.count({to: address, ...secondRequest}), address).toBe(1);
+        }
 
         // Enabled again, then removed from the Participants panel: with no
         // reload, the first submission's table still lists their row, last,
