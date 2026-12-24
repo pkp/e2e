@@ -206,6 +206,9 @@ page shows a list.
 - `pkp/pkp-lib#12141` reworks this template's pagination, with PR
   `pkp/ojs#5231` open on `stable-3_5_0`; a forward-port of it to `main`
   will conflict with this change.
+- Fix pkp/e2e#1299 first or with this. Until then the list this fix brings
+  back names unrelated articles on the page of an article with an
+  organization or an anonymous contributor.
 - Test: an e2e scenario in U13, an article page with the plugin on and
   two published articles by one contributor, one of them outside an
   issue.
