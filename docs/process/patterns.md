@@ -778,6 +778,11 @@ PROBE_FEATURE=U03 PROBE_AGENT=g1 node bin/probe.js all my-probe.js   # or ojs|om
 runs as three processes at once instead (`… probe.js ojs`, `omp`, `ops`),
 which keep apart: each app has its own servers and record files.
 
+A measure of layout (a zoom, a narrow window, a header that wraps) needs
+people with an ordinary first and last name: a seeded user's name is its
+scratch username, one long word that wraps the header by itself. Give
+them `givenName` and `familyName` in `users` (scenarios.md).
+
 ```js
 const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag} =
     require('../../shared/playwright/probe');
