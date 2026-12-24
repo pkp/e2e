@@ -403,7 +403,9 @@ as "Uzbek (Latin)/o‘zbek (lotin) (uz_Latn)". <sup>a</sup>
     screens of a journal with two or more interface languages, the
     initials menu opens with "Change Language" (on Administration, with
     the site's languages); with one there is no such heading. Choosing a
-    language reopens the same screen in that language. A Reader signs in
+    language reopens the same screen in that language. On a journal
+    whose own address leaves out "/index.php/{path}" (Settings bullet 6)
+    it opens the journal's home page instead ⚠ [A21](#a21). A Reader signs in
     onto the journal's public home, which has no initials menu; their one
     editorial screen is Profile, whose initials menu has "Change
     Language". <sup>o</sup>
@@ -513,6 +515,13 @@ as "Uzbek (Latin)/o‘zbek (lotin) (uz_Latn)". <sup>a</sup>
    the application). Its first language the journal offers decides the
    language of a first visit (Rule 18) ⚠ [A11](#a11); a language the
    journal does not offer changes nothing. <sup>m</sup>
+6. **The journal's own address** (the line `base_url[{path}]` of the
+   configuration file, `config.inc.php`; no screen shows it). Default:
+   none, the journal being at the site's address followed by
+   "/index.php/{path}". Set to an address of that same form, it changes
+   nothing for "Change Language"; set to a host of the journal's own, or
+   to a path without "/index.php/", it makes "Change Language" open the
+   journal's home page (Rule 20). <sup>[f-a21](#fn-a21)</sup>
 
 ## Cross-feature interactions
 
@@ -1066,6 +1075,8 @@ Left out of the scenarios above, by reason:
     scenario 8 passes it)
   - A20 (a remembered language a journal of two or more interface
     languages does not offer; Rule 18)
+  - A21 ("Change Language" on a journal whose own address leaves out
+    "/index.php/{path}"; Rule 20; Settings bullet 6)
   - OMP1 (the press's line under the site's list opening with an
     asterisk; Fields; scenario 1 names it)
 - **Owned by another feature**:
@@ -1115,6 +1126,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A16](#a16) | Two saves at once on a journal's "Languages" tab: one change is silently undone | 🐞 | medium | issues (claude), 2026-12-02 — re-verified |
 | [A18](#a18) | In over fifty languages, texts and emails show a code such as "{$jaar}" where a date, name or number belongs | 🐞 | medium | issues (claude), 2026-12-22 — re-verified |
 | [A19](#a19) | A one-language journal logs an error for every request of a visitor who chose another language elsewhere | 🐞 | low | issues (claude), 2026-12-22 — re-verified |
+| [A21](#a21) | "Change Language" opens the journal's home page, not the same screen, when the journal's own address leaves out "/index.php/{path}" | 🐞 | low | — |
 | [A2](#a2) | "Reload defaults" is offered to the Site Administrator alone | ❓ | minor | — |
 | [A10](#a10) | With German the site's primary, the site's home once named a press in French | ❓ | minor | — |
 | [A11](#a11) | A browser that lists only "en-US" opened a French-primary journal in French, not English | ❓ | minor | — |
@@ -1437,6 +1449,22 @@ the journal's primary language? Lean: yes, as Rule 18's order reads and
 as the fix proposed for [A19](#a19) makes it.
 Basis: probe, 2026-12-22. <sup>[f-a20](#fn-a20)</sup>
 
+<a id="a21"></a>
+**A21 — "Change Language" opens the journal's home page, not the same screen, when the journal's own address leaves out "/index.php/{path}"** · 🐞 · low.
+A journal can be given an address of its own in the site's configuration
+file (Settings bullet 6): a host of its own, such as
+`http://myjournal.example.com`, or a path such as
+`http://www.example.com/myjournal`, the two forms the file's own examples
+show. On such a journal, someone who chooses a language in "Change
+Language" expects the screen they are on in that language, and gets the
+journal's public home page in it.
+Nothing is lost but the place: the same screen, opened again, is in the
+chosen language.
+The sidebar block's fault ([A3](#a3)) ends on a home page too, from
+another cause: the address the block passes on is incomplete, where
+"Change Language" passes on the right one and it is not recognised.
+Basis: probe, 2026-12-24. <sup>[f-a21](#fn-a21)</sup>
+
 ### OMP
 
 <a id="omp1"></a>
@@ -1590,6 +1618,9 @@ Issue report: [pkp-e2e#1278](https://github.com/pkp/e2e/issues/1278) ([docs/issu
 
 <a id="fn-a20"></a>
 **f-a20** — `Locale::getLocale()` stops at the session's `currentLocale` when one is set, and `setLocale()` replaces an unsupported one with `getPrimaryLocale()`, never `getPreferredLocale()` (note m). pkp/pkp-lib#13839's analysis reads the same, and its proposed fix would let the browser's language decide. Code read 2026-12-21 at OJS `66a863333d`. At the one-language end both readings give the same page (note m). Driven 2026-12-22 on the three apps' `main` with PKP's default dataset and Spanish installed on the site: `shared/playwright/checks/issues/remembered-language-logs-error-every-request/walk.js neighbour`.
+
+<a id="fn-a21"></a>
+**f-a21** — `PKPPageRouter::_setLocale()` puts the language into the address "Change Language" sends only when that address starts with the site's index address followed by `/{path}`; otherwise it redirects to `/index/{code}`. A3 and [pkp/pkp-lib#13463](https://github.com/pkp/pkp-lib/issues/13463) end in the same redirect because the sidebar block sends an address without the port or under another host name; correcting what the block sends would not mend this one. The issue report on pkp/pkp-lib#13713 ([docs/issues/pkp-lib-13713-site-pages-sign-in-language-base-url-index.md](../issues/pkp-lib-13713-site-pages-sign-in-language-base-url-index.md)) names it under "Left out". Live-probed 2026-12-24 on `main`, OJS `72ce089930`, OMP `fdaa061ad` and OPS `02762db6f4`, two runs each, PKP's default test dataset, kept script `shared/playwright/checks/U28/I1224/i1224.js`, `PART=lang`, a small proxy doing the web server's rewriting; `rvaca` (manager) on Settings › Workflow and an Author (`ccorino`; OMP `aclark`) on Profile, each choosing "français". No `base_url[publicknowledge]`, and `http://{site}/index.php/publicknowledge`: the same screen in French. `http://pkjournal.test` and `http://site.test/publicknowledge` (each with the proxy's port): `user/setLocale/fr_CA` redirected to `/index.php/index/fr_CA`, from there to the journal's address, and `/index.php/publicknowledge/fr_CA`, the journal's home, opened in French; the first screen, opened again, was in French. Not driven: the sidebar block on such a journal (every test address carries a port, so A3 would hide the answer), and a site with several journals, where by the code the site's home page opens instead.
 
 <a id="fn-omp1"></a>
 **f-omp1** — `admin.locale.maybeIncomplete`: `omp/locale/en/admin.po` "* Marked locales may be incomplete.", `ojs/locale/en/admin.po` and `ops/locale/en/admin.po` "Marked locales may be incomplete.". Code read 2026-09-27. Live-probed 2026-09-27: the lines as quoted under the site's list, the asterisks beside the languages the same; OMP's French line also opens with one ("*Les paramètres marqués pourraient être incomplets.").

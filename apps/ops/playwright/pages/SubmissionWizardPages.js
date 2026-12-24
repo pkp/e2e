@@ -25,6 +25,10 @@
  * on the 2026-11-27 revision: the refused "Begin Submission" (Rule 5a:
  * `pressBeginSubmission`, its notice, field error and foot summary, the
  * Title box and confirmation boxes read back) and the "Categories" picker.
+ * Added on the 2026-12-24 revision: `stepSaveCarrying` (the save a left
+ * step sends), `closeChangeSettings`, and the wizard with the interface in
+ * French (`continueInAnyLanguage`, `setNoRelationInAnyLanguage`,
+ * `confirmSubmitInFrench`).
  */
 const path = require('path');
 const {expect} = require('../support/fixtures.js');
@@ -828,6 +832,76 @@ async function cancelDraft(page) {
     });
 }
 
+/**
+ * Wait for the step save that carries `text`: the wizard's own write of the
+ * version (`POST …/publications/{id}` with the PUT override), accepted by
+ * the server. Arm it before the press that leaves the step, then await
+ * `savedShown` before a reload.
+ */
+function stepSaveCarrying(page, text) {
+    return page.waitForResponse(
+        (r) =>
+            /\/publications\/\d+/.test(r.url()) &&
+            ['POST', 'PUT'].includes(r.request().method()) &&
+            decodeURIComponent((r.request().postData() || '').replace(/\+/g, ' ')).includes(text) &&
+            r.ok(),
+        {timeout: 30_000}
+    );
+}
+
+/** The footer back on "Last saved…": the page has taken the save's answer. */
+async function savedShown(page) {
+    await expect(footer(page)).toContainText('Last saved', {timeout: 30_000});
+    await expect(footer(page)).not.toContainText('Saving');
+}
+
+/** Close the "Change Submission Settings" panel with its "Close", without "Save". */
+async function closeChangeSettings(page, modal) {
+    await modal.getByRole('button', {name: 'Close', exact: true}).first().click();
+    await expect(
+        page.getByRole('heading', {name: 'Change Submission Settings'})
+    ).toHaveCount(0, {timeout: 30_000});
+}
+
+/**
+ * Advance one step with the footer's last button, whatever the interface
+ * language calls it ("Continuer"), and wait until the rail's current step
+ * has changed.
+ */
+async function continueInAnyLanguage(page) {
+    const before = (await currentRailStep(page).innerText()).trim();
+    await pressUntil(footer(page).getByRole('button').last(), (timeout) =>
+        expect(currentRailStep(page)).not.toHaveText(before, {timeout})
+    );
+}
+
+/**
+ * `setRelationStatus`'s "has not been published elsewhere", whatever the
+ * interface language calls it (`Publication::PUBLICATION_RELATION_NONE`).
+ */
+async function setNoRelationInAnyLanguage(page) {
+    await page.locator('input[type="radio"][name="relationStatus"][value="1"]').check();
+}
+
+/**
+ * On the French wizard's last step, once the check has answered: press
+ * "Soumettre", confirm its dialog the same way and wait for "Soumission
+ * complète".
+ */
+async function confirmSubmitInFrench(page) {
+    await expect(page.locator('.submissionWizard__reviewPanel').first()).toBeVisible({timeout: 30_000});
+    await expect(page.locator('.submissionWizard__loadingReview')).toHaveCount(0, {timeout: 20_000});
+    const submit = footer(page).getByRole('button', {name: 'Soumettre', exact: true});
+    await expect(submit).toBeEnabled({timeout: 20_000});
+    await expect(problemsBanner(page)).toHaveCount(0);
+    const dialog = page
+        .getByRole('dialog')
+        .filter({hasText: 'Êtes-vous certain-e de vouloir terminer cette soumission?'});
+    await pressUntil(submit, (timeout) => expect(dialog).toBeVisible({timeout}));
+    await dialog.getByRole('button', {name: 'Soumettre', exact: true}).click();
+    await expect(page.getByRole('heading', {name: 'Soumission complète'})).toBeVisible({timeout: 30_000});
+}
+
 module.exports = {
     FIXTURE_PDF,
     STEPS,
@@ -909,4 +983,10 @@ module.exports = {
     saveForLaterAt,
     cancelDraft,
     openChangeSettings,
+    stepSaveCarrying,
+    savedShown,
+    closeChangeSettings,
+    continueInAnyLanguage,
+    setNoRelationInAnyLanguage,
+    confirmSubmitInFrench,
 };

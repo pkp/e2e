@@ -153,7 +153,12 @@ right (Rule 21b, [A19](#a19)).
 **The HTML reader page** {OJS}. Opened from an HTML galley (Rule 11): the
 same bar with the return arrow ("Return to Article Details") and the
 title, no "Download", and the HTML full text filling the page under it.
-The title is the current version's, even on an older version's galley.
+The title is the current version's, even on an older version's galley. A
+picture or style sheet the file names that was never uploaded is missing
+from the page; its own address shows the article's text again in place of
+the "404 Not Found" page, and one opening of the galley can be counted
+as several views
+⚠ *[Statistics — usage](U64-usage-statistics.md#ojs2)* OJS2.
 <sup>e</sup> <sup>q9</sup>
 
 <a id="how-to-cite"></a>
@@ -1594,6 +1599,9 @@ Left out of the scenarios above, by reason:
     scenario 9)
   - usage recorded for each page opening and download (Side effects;
     *Statistics — usage*)
+  - a picture or style sheet an HTML galley names and nobody uploaded,
+    answered with the article's text {OJS} (Fields, the HTML reader page;
+    [Statistics — usage](U64-usage-statistics.md#ojs2), its OJS2)
   - the publishing mode, subscriptions, public comments, a public JATS
     XML, DOIs and URN (Settings bullet 12; the features it names)
   - a press's book page, this page's counterpart on a press (Purpose;
@@ -2640,6 +2648,17 @@ dependent files…" ticked for "Multimedia", "Image" and "HTML
 Stylesheet"; the galley upload offered none of the three. The window's
 "Close" after a change asked "The data on this form has changed. Do you
 wish to continue without saving?"; "Save" closed it with no notice.
+Live-probed 2026-12-24 (Fields, the HTML reader page), OJS `main`
+`72ce089930`, two runs on scratch journals, kept script
+`shared/playwright/checks/U28/I1224/i1224.js`, `PART=html`, as a visitor,
+a Reader and the Journal Manager: an HTML galley naming `article.css` and
+`figure.png`, neither uploaded, showed its text without the picture, and
+`…/article/download/{id}/{galley}/article.css` and `…/figure.png` each
+answered 200 `text/html`; the first, typed in the browser, showed the
+article's text. Each opening wrote three file lines to the usage log, two
+with `figure.png` uploaded as a media file, which then showed. Cause and
+counting: [Statistics — usage](U64-usage-statistics.md#ojs2), its OJS2.
+On OMP `main` a missing file's address answers "404 Not Found".
 
 <a id="fn-q7"></a>
 **q7** — Live-probed 2026-09-25 (Rules 10, 22; A4), OJS and OPS: an

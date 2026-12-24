@@ -19,7 +19,10 @@
  * `categories[]`, `submissionAcknowledgement` and its two
  * copy keys, and the users' `affiliation`; a second scratch journal at the
  * builder's defaults is the
- * one-section, one-language journal of scenario 5). Mailpit
+ * one-section, one-language journal of scenario 5). A draft is made complete
+ * by the seed's `files[]` where uploading is not what the test reads, and
+ * scenario 10's second Author and other contributors are the submission's
+ * `participants[]` and `contributors[]`. Mailpit
  * assertions are scoped by unique throwaway recipients (PRINCIPLES A8) and
  * every silence is bounded by a control message read the same way. Waits
  * are event-based (the Review check on its own `_validateOnly` response, the
@@ -32,10 +35,12 @@ const {
     StartSubmissionPage,
     SubmissionWizardPage,
     FIXTURE_PDF_NAME,
+    FRENCH_LABELS,
 } = require('../pages/SubmissionWizardPage.js');
 const {WorkflowPage} = require('../pages/ReviewStagePages.js');
 const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmissionsPage.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
+const {LanguageMenu} = require('../../../../shared/playwright/pages/LanguagesPages.js');
 const {getPassword} = require('../../../../shared/playwright/data/users.js');
 const {waitForJQueryIdle} = require('../support/legacy.js');
 const {closeTab} = require('../../../../shared/playwright/support/tabs.js');
@@ -52,7 +57,9 @@ function makeTag(scenario, testInfo) {
 
 /**
  * Seed a scratch journal named by the tag, with a throwaway author (always)
- * and optionally a throwaway manager and section editor. Usernames/emails
+ * and optionally a throwaway manager, section editor, editor and production
+ * editor, each with that one role, and `extraUsers` (`{suffix, givenName,
+ * familyName, roles}`). Usernames/emails
  * carry the tag so Mailpit assertions stay recipient-scoped (A8). `settings`
  * are context passthrough keys (scenarios.md "Configuring a scratch
  * context"); `authorNames` a locale map for the author's given/family name;
@@ -61,7 +68,7 @@ function makeTag(scenario, testInfo) {
 async function seedScratchJournal(
     ojsApi,
     tag,
-    {manager = false, sectionEditor = false, editor = false, context = {}, sections, settings = {}, authorNames, authorAffiliation} = {}
+    {manager = false, sectionEditor = false, editor = false, productionEditor = false, extraUsers = [], context = {}, sections, settings = {}, authorNames, authorAffiliation} = {}
 ) {
     const users = [
         {
@@ -100,6 +107,18 @@ async function seedScratchJournal(
             roles: ['editor'],
         });
     }
+    if (productionEditor) {
+        users.push({
+            username: `${tag}pe`,
+            givenName: 'Petra',
+            familyName: 'Production',
+            email: `${tag}pe@mail.test`,
+            roles: ['productionEditor'],
+        });
+    }
+    for (const {suffix, ...user} of extraUsers) {
+        users.push({username: `${tag}${suffix}`, email: `${tag}${suffix}@mail.test`, ...user});
+    }
     const spec = {tag, context, users, ...settings};
     if (sections) {
         spec.sections = sections;
@@ -113,6 +132,7 @@ async function seedScratchJournal(
         managerEmail: `${tag}mg@mail.test`,
         sectionEditor: `${tag}se`,
         editor: `${tag}ed`,
+        productionEditor: `${tag}pe`,
     };
 }
 
@@ -130,12 +150,15 @@ async function seedDraft(ojsApi, tag, contextPath, submitter, extra = {}) {
 
 /**
  * Walk a seeded scratch-journal draft from Upload Files to a validated
- * Review step (uploads the required Article Text file on the way).
+ * Review step (uploads the required Article Text file on the way, unless
+ * the seed gave the draft one: `upload: false`).
  * `onForTheEditors` runs on that step before Continue.
  */
-async function walkDraftToReview(wizard, submissionId, {onForTheEditors} = {}) {
+async function walkDraftToReview(wizard, submissionId, {onForTheEditors, upload = true} = {}) {
     await wizard.expectStep('Upload Files');
-    await wizard.uploadFile();
+    if (upload) {
+        await wizard.uploadFile();
+    }
     await wizard.continueTo('Details');
     await wizard.continueTo('Contributors');
     await wizard.continueTo('For the Editors');
@@ -686,11 +709,48 @@ test.describe('submission wizard', () => {
         await wizard.expectStep('Review');
         await expect(wizard.currentStepLabel()).not.toContainText('Upload Files');
 
-        // Control: a third draft moved to Details by "Continue" and never
-        // saved for later reopens from My Submissions at Upload Files
-        // (Rule 6a).
+        // Left by "Back" straight after typing (Rule 9): on a third, fresh
+        // draft a Title typed on Details and "Back" pressed at once: Upload
+        // Files shows, and the move's own save carries the Title. Its answer
+        // (armed before the typing) is the wait before the reload, after
+        // which "Continue" shows the typed Title. The typed titles keep the
+        // draft's tag, so My Submissions finds the row below.
+        const leftByBack = `Left by Back ${tag}b`;
         await wizard.goto(control.submissionId);
+        await wizard.expectStep('Upload Files');
         await wizard.continueTo('Details');
+        await expect(wizard.titleEditorBody()).toHaveText(`Submission ${tag}b`);
+        const backSaved = wizard.armFieldSave(control.submissionId, 'Left+by+Back');
+        await wizard.fillTitle(leftByBack);
+        await wizard.pressUntil(wizard.backButton(), (timeout) =>
+            expect(wizard.currentStepLabel()).toContainText('Upload Files', {timeout})
+        );
+        expect((await backSaved).ok()).toBeTruthy();
+        await expect(wizard.lastSavedStatus()).toContainText('Last saved', {timeout: 30_000});
+        await page.reload();
+        await wizard.expectLoaded();
+        await wizard.expectStep('Upload Files');
+        await wizard.continueTo('Details');
+        await expect(wizard.titleEditorBody()).toHaveText(leftByBack, {timeout: 30_000});
+
+        // Left by the browser's Back button: the same, the step left through
+        // the browser's own history instead of the footer.
+        const leftByBrowser = `Left by the browser ${tag}b`;
+        const browserSaved = wizard.armFieldSave(control.submissionId, 'Left+by+the+browser');
+        await wizard.fillTitle(leftByBrowser);
+        await page.goBack();
+        await wizard.expectStep('Upload Files');
+        expect((await browserSaved).ok()).toBeTruthy();
+        await expect(wizard.lastSavedStatus()).toContainText('Last saved', {timeout: 30_000});
+        await page.reload();
+        await wizard.expectLoaded();
+        await wizard.expectStep('Upload Files');
+        await wizard.continueTo('Details');
+        await expect(wizard.titleEditorBody()).toHaveText(leftByBrowser, {timeout: 30_000});
+
+        // Control: the third draft, moved to Details by "Continue" and never
+        // saved for later, reopens from My Submissions at Upload Files
+        // (Rule 6a).
         await page.goto(`/index.php/${journal.path}/dashboard/mySubmissions`);
         const row = await findRowByTag(page, `${tag}b`);
         await row.getByRole('button', {name: 'Complete submission', exact: true}).click();
@@ -704,12 +764,19 @@ test.describe('submission wizard', () => {
         const tag = makeTag('s4', testInfo);
         // A scratch journal so the author's and the manager's mailboxes are
         // throwaway addresses of their own (A8).
-        const journal = await seedScratchJournal(ojsApi, tag, {manager: true, sectionEditor: true});
+        const journal = await seedScratchJournal(ojsApi, tag, {
+            manager: true,
+            sectionEditor: true,
+            editor: true,
+            productionEditor: true,
+        });
         const own = await seedDraft(ojsApi, `${tag}a`, journal.path, journal.author);
         const other = await seedDraft(ojsApi, `${tag}b`, journal.path, journal.author);
         const assigned = await seedDraft(ojsApi, `${tag}c`, journal.path, journal.author, {
             participants: [{username: journal.sectionEditor, role: 'sectionEditor'}],
         });
+        const forEditor = await seedDraft(ojsApi, `${tag}e`, journal.path, journal.author);
+        const forProduction = await seedDraft(ojsApi, `${tag}p`, journal.path, journal.author);
 
         // Control: the assigned Section Editor opens the draft's wizard but
         // is offered no "Cancel" (bounded by the footer's other buttons).
@@ -758,10 +825,36 @@ test.describe('submission wizard', () => {
         await expect(managerPage.getByRole('link')).toHaveCount(0);
         await expect(managerPage.locator('.pkpSteps')).toHaveCount(0);
 
-        // Mailboxes: no email arrives for either cancel. The bound is the
+        // Editor and Production Editor on an author's draft (Rule 16): each
+        // opens one of the author's two further drafts, is offered "Cancel"
+        // and confirms it. My Submissions lists both drafts before; after,
+        // neither, where the same search finds the surviving draft (the
+        // control).
+        const mySubmissions = new MySubmissionsPage(page, journal.path);
+        await mySubmissions.goto();
+        await mySubmissions.findRowByTag(`${tag}e`);
+        await mySubmissions.findRowByTag(`${tag}p`);
+        for (const [role, username, draft] of [
+            ['Editor', journal.editor, forEditor],
+            ['Production Editor', journal.productionEditor, forProduction],
+        ]) {
+            await test.step(`${role} cancels an author's draft`, async () => {
+                const rolePage = await (await asUser(username)).newPage();
+                const roleWizard = new SubmissionWizardPage(rolePage, journal.path);
+                await roleWizard.goto(draft.submissionId);
+                await expect(roleWizard.cancelButton()).toBeVisible();
+                await roleWizard.cancelAndConfirm();
+            });
+        }
+        await mySubmissions.goto();
+        await mySubmissions.findRowByTag(`${tag}c`);
+        await mySubmissions.expectNoRowFor(`${tag}e`);
+        await mySubmissions.expectNoRowFor(`${tag}p`);
+
+        // Mailboxes: no email arrives for any of the cancels. The bound is the
         // manager's own "Save for Later" on the surviving draft, whose
         // resume-link mail goes to the presser (Rule 10) and is sent after
-        // both cancels; once it is in, each mailbox is counted.
+        // the cancels; once it is in, each mailbox is counted.
         await managerWizard.goto(assigned.submissionId);
         await managerWizard.saveForLater();
         await pkpMail.find({to: journal.managerEmail, contains: `${tag}c`});
@@ -817,6 +910,31 @@ test.describe('submission wizard', () => {
         // The wizard reloads and the line names the new section + language.
         await expect(wizard.submittingToLine()).toContainText('Beta', {timeout: 45_000});
         await expect(wizard.submittingToLine()).toContainText(/Français|French/);
+
+        // The panel closed without "Save" (Rule 11a): "Change" again, the
+        // section the draft had at first picked, "Close": no question from
+        // the page or the browser, and the line still names the section just
+        // saved. A browser question would be caught here and accepted, so it
+        // is counted instead of blocking. The panel is not opened again on
+        // this page (register A39, not asserted).
+        const closeQuestions = [];
+        const onCloseDialog = async (dialog) => {
+            closeQuestions.push(`${dialog.type()}: ${dialog.message()}`);
+            await dialog.accept();
+        };
+        page.on('dialog', onCloseDialog);
+        await wizard.expectStep('Upload Files');
+        const unsaved = await wizard.openReconfigure();
+        await expect(unsaved.getByRole('radio', {name: 'Beta', exact: true})).toBeChecked();
+        await unsaved.getByRole('radio', {name: 'Alpha', exact: true}).check();
+        await expect(unsaved.getByRole('radio', {name: 'Alpha', exact: true})).toBeChecked();
+        await expect(page.getByRole('dialog')).toHaveCount(1);
+        await wizard.closeReconfigure(unsaved);
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        expect(closeQuestions).toEqual([]);
+        page.off('dialog', onCloseDialog);
+        await expect(wizard.submittingToLine()).toContainText('Submitting to the Beta section');
+        await expect(wizard.submittingToLine()).not.toContainText('Alpha');
 
         // Review, one panel per language (Rule 12): the Details and For the
         // Editors panels each appear twice, once per submission language;
@@ -1138,10 +1256,19 @@ test.describe('submission wizard', () => {
         test.slow();
         const tag = makeTag('s9', testInfo);
         // The target journal, its roles never edited (Rule 3a), with a
-        // Journal Manager, an Editor, a Section Editor with no other role and
-        // an Author; and a second scratch context that mints two accounts
-        // holding no role in the target journal.
-        const journal = await seedScratchJournal(ojsApi, tag, {manager: true, editor: true, sectionEditor: true});
+        // Journal Manager, an Editor, a Section Editor and a Production Editor
+        // with no other role, an Author, and an Editor who is also an Author
+        // (the control for "Submit As"); and a second scratch context that
+        // mints two accounts holding no role in the target journal.
+        const journal = await seedScratchJournal(ojsApi, tag, {
+            manager: true,
+            editor: true,
+            sectionEditor: true,
+            productionEditor: true,
+            extraUsers: [
+                {suffix: 'ea', givenName: 'Tova', familyName: 'Tworoles', roles: ['editor', 'author']},
+            ],
+        });
         await ojsApi.createContext({
             tag: `${tag}h`,
             users: [
@@ -1180,6 +1307,42 @@ test.describe('submission wizard', () => {
         const u1Row = usersTable().getByRole('row').filter({hasText: `${tag}u1@mail.test`});
         await expect(u1Row).toBeVisible({timeout: 30_000});
         await expect(u1Row).toContainText('Author');
+
+        // A Production Editor starts a submission (Actors, Rule 4a): the
+        // start form offers no "Submit As" (an Editor who is also an Author
+        // gets it, the control), "Begin Submission" opens the wizard on
+        // Upload Files, and Contributors lists nobody.
+        const twoRolesPage = await (await asUser(`${tag}ea`)).newPage();
+        const twoRolesStart = new StartSubmissionPage(twoRolesPage, journal.path);
+        await twoRolesStart.goto();
+        await expect(twoRolesStart.beginButton()).toBeVisible({timeout: 30_000});
+        await expect(twoRolesStart.fieldLegend('Submit As')).toBeVisible();
+        const productionPage = await (await asUser(journal.productionEditor)).newPage();
+        const productionStart = new StartSubmissionPage(productionPage, journal.path);
+        await productionStart.goto();
+        await expect(productionStart.heading()).toBeVisible({timeout: 30_000});
+        await expect(productionStart.beginButton()).toBeVisible();
+        await expect(productionStart.fieldLegend('Submit As')).toHaveCount(0);
+        await productionStart.fillTitle('Production start');
+        await productionStart.checklistBox().check();
+        await productionStart.privacyBox().check();
+        await productionStart.begin();
+        const productionWizard = new SubmissionWizardPage(productionPage, journal.path);
+        await productionWizard.expectLoaded();
+        await productionWizard.expectStep('Upload Files');
+        await expect(productionWizard.submissionDetailsLine()).toContainText('Production start');
+        await productionWizard.continueTo('Details');
+        await productionWizard.continueTo('Contributors');
+        await expect(productionPage.getByText('No items found.', {exact: true})).toBeVisible({timeout: 30_000});
+        await expect(productionWizard.contributorItem('Petra Production')).toHaveCount(0);
+
+        // The Production Editor's row on "Users" names that one role (its
+        // third cell is "Roles"; the first user's above, given the Author
+        // role by the same press, is the control).
+        await managerPage.goto(`/index.php/${journal.path}/management/settings/access`);
+        await expect(u1Row.getByRole('cell').nth(2)).toHaveText(/Author/, {timeout: 30_000});
+        const productionRow = usersTable().getByRole('row').filter({hasText: `${journal.productionEditor}@mail.test`});
+        await expect(productionRow.getByRole('cell').nth(2)).toHaveText(/^\s*Production editor\s*$/);
 
         // Self-registration off: the Journal Manager turns it off on the
         // journal's one author-role group that allows it, "Author" (the
@@ -1249,6 +1412,52 @@ test.describe('submission wizard', () => {
             return `Submission ${draftTag}`;
         }
 
+        // A second Author and two other contributors: on a journal at the
+        // default, a complete draft with a second Author assigned to it and
+        // two contributors, each with an email of their own. One
+        // acknowledgement goes to both Authors together and greets both; one
+        // co-author message goes to the two contributors together. Each
+        // mailbox holds its one message and nothing else; the needs-an-editor
+        // mail of the same submit bounds the counts.
+        const together = await seedScratchJournal(ojsApi, `${tag}t`, {
+            manager: true,
+            extraUsers: [{suffix: 'a2', givenName: 'Olga', familyName: 'Other', roles: ['author']}],
+        });
+        const secondAuthorEmail = `${tag}ta2@mail.test`;
+        const otherEmails = [`${tag}tco@mail.test`, `${tag}tdi@mail.test`];
+        const togetherDraft = await seedDraft(ojsApi, `${tag}t1`, together.path, together.author, {
+            files: [{file: FIXTURE_PDF_NAME}],
+            participants: [{username: `${tag}ta2`, role: 'author'}],
+            contributors: [
+                {givenName: 'Cora', familyName: 'Coauthor', email: otherEmails[0]},
+                {givenName: 'Dina', familyName: 'Coauthor', email: otherEmails[1]},
+            ],
+        });
+        const togetherPage = await (await asUser(together.author)).newPage();
+        const togetherWizard = new SubmissionWizardPage(togetherPage, together.path);
+        await togetherWizard.goto(togetherDraft.submissionId);
+        await walkDraftToReview(togetherWizard, togetherDraft.submissionId, {upload: false});
+        await expect(togetherWizard.errorBanner()).toHaveCount(0);
+        await togetherWizard.submitAndConfirm();
+        await pkpMail.find({to: together.managerEmail, contains: `Submission ${tag}t1`});
+        const addresses = (list) => (list || []).map((a) => a.Address).sort();
+        const acknowledgement = await pkpMail.find({to: together.authorEmail});
+        const acknowledgementFull = await pkpMail.fullMessage(acknowledgement.ID);
+        expect(acknowledgement.Subject).toContain('Thank you for your submission to');
+        expect(addresses(acknowledgementFull.To)).toEqual([together.authorEmail, secondAuthorEmail].sort());
+        const greeting = acknowledgementFull.Text.split('Thank you for your submission')[0];
+        expect(greeting).toContain('Ada Author');
+        expect(greeting).toContain('Olga Other');
+        expect((await pkpMail.find({to: secondAuthorEmail})).ID).toBe(acknowledgement.ID);
+        const coAuthors = await pkpMail.find({to: otherEmails[0]});
+        const coAuthorsFull = await pkpMail.fullMessage(coAuthors.ID);
+        expect(coAuthorsFull.Text.replace(/\s+/g, ' ')).toContain('You have been named as a co-author');
+        expect(addresses(coAuthorsFull.To)).toEqual([...otherEmails].sort());
+        expect((await pkpMail.find({to: otherEmails[1]})).ID).toBe(coAuthors.ID);
+        for (const address of [together.authorEmail, secondAuthorEmail, ...otherEmails]) {
+            expect(await pkpMail.count({to: address}), `messages to ${address}`).toBe(1);
+        }
+
         // A fresh journal's "Submission Confirmation" is all authors (the
         // default); this one also copies the journal's contact and an extra
         // address (the "Copies" bullet, seeded through the Emails keys).
@@ -1270,13 +1479,14 @@ test.describe('submission wizard', () => {
         const own = await pkpMail.find({to: journal.authorEmail, contains: title});
         const co = await pkpMail.find({to: coEmail});
 
-        // Copies: the author's acknowledgement is copied to the journal's
-        // contact and blind-copied to the extra address; the co-author's
-        // message goes to them alone.
+        // Copies: the author's acknowledgement is blind-copied to the
+        // journal's contact and to the extra address, neither showing as a
+        // visible copy (To holds the author alone, Cc nobody); the
+        // co-author's message goes to them alone.
         const ownFull = await pkpMail.fullMessage(own.ID);
-        const ownCopies = [...(ownFull.Cc || []), ...(ownFull.Bcc || [])].map((a) => a.Address);
-        expect(ownCopies).toContain(contactEmail);
-        expect(ownCopies).toContain(copyEmail);
+        expect(addresses(ownFull.Bcc)).toEqual([contactEmail, copyEmail].sort());
+        expect(addresses(ownFull.To)).toEqual([journal.authorEmail]);
+        expect(ownFull.Cc || []).toEqual([]);
         const coFull = await pkpMail.fullMessage(co.ID);
         expect((coFull.To || []).map((a) => a.Address)).toEqual([coEmail]);
         expect(coFull.Cc || []).toEqual([]);
@@ -1321,15 +1531,23 @@ test.describe('submission wizard', () => {
 
         // First half — a section with configured section editors, on the
         // seeded first journal (where auto-assignment works; on newer
-        // journals it fails — register 🐞 A8, not asserted): the configured
-        // editors are assigned and the submission reaches their dashboard.
-        const {submissionId} = await ojsApi.createSubmission({
-            tag,
-            context: JOURNAL,
-            submitter: 'author.alex',
-            title: `Submission ${tag}`,
+        // journals it fails — register 🐞 A8, not asserted): the author
+        // submits a complete draft in the wizard; the configured editors are
+        // assigned, the Section Editor gets the assignment email, and the
+        // submission reaches their dashboard.
+        const {submissionId} = await seedDraft(ojsApi, tag, JOURNAL, 'author.alex', {
             section: 'ART',
+            files: [{file: FIXTURE_PDF_NAME}],
         });
+        const alexPage = await (await asUser('author.alex')).newPage();
+        const alexWizard = new SubmissionWizardPage(alexPage, JOURNAL);
+        await alexWizard.goto(submissionId);
+        await walkDraftToReview(alexWizard, submissionId, {upload: false});
+        await alexWizard.submitAndConfirm();
+        // The roster's mailboxes are shared, so each read is scoped by the
+        // title's tag as well (A8).
+        const assigned = await pkpMail.find({to: 'sectioneditor.ana@mail.test', contains: `Submission ${tag}`});
+        expect(assigned.Subject).toContain('You have been assigned as an editor on a submission to');
         const managerPage = await (await asUser('manager.maya')).newPage();
         const workflow = new WorkflowPage(managerPage, JOURNAL);
         await workflow.gotoEditorial(submissionId);
@@ -1343,9 +1561,14 @@ test.describe('submission wizard', () => {
 
         // Second half — a submission to a scratch journal whose section has
         // no assigned editor: the manager receives the needs-an-editor email
-        // and a task notification.
+        // and a task notification. Its interface languages are English and
+        // French, for the French half below.
         const tag2 = `${tag}b`;
-        const journal = await seedScratchJournal(ojsApi, tag2, {manager: true});
+        const journalName = `Bilingual ${tag2}`;
+        const journal = await seedScratchJournal(ojsApi, tag2, {
+            manager: true,
+            context: {name: journalName, supportedLocales: ['en', 'fr_CA']},
+        });
         const draft = await seedDraft(ojsApi, tag2, journal.path, journal.author);
         const authorPage = await (await asUser(journal.author)).newPage();
         const wizard = new SubmissionWizardPage(authorPage, journal.path);
@@ -1353,7 +1576,20 @@ test.describe('submission wizard', () => {
         await walkDraftToReview(wizard, draft.submissionId);
         await wizard.submitAndConfirm();
 
-        await pkpMail.find({to: journal.managerEmail, contains: tag2});
+        const needsEditor = await pkpMail.find({to: journal.managerEmail, contains: `Submission ${tag2}`});
+        expect(needsEditor.Subject).toContain('A new submission needs an editor to be assigned');
+
+        // Control: the first journal's manager holds no "needs an editor"
+        // email for the first submission, the one that got its editor
+        // (bounded by its assignment email above and by this later submit's
+        // own "needs an editor" email, read the same way).
+        expect(
+            await pkpMail.count({
+                to: 'manager.maya@mail.test',
+                subject: 'A new submission needs an editor to be assigned',
+                contains: `Submission ${tag}`,
+            })
+        ).toBe(0);
         const scratchManagerPage = await (await asUser(journal.manager)).newPage();
         await scratchManagerPage.goto(`/index.php/${journal.path}/dashboard/editorial`);
         await scratchManagerPage.getByRole('button', {name: 'Tasks'}).click();
@@ -1361,6 +1597,51 @@ test.describe('submission wizard', () => {
             scratchManagerPage.getByText(
                 'A new article has been submitted to which an editor needs to be assigned.'
             )
+        ).toBeVisible({timeout: 30_000});
+
+        // Submitted in French (Side effects): the author switches the
+        // interface to French through "Change Language" under the initials,
+        // opens another complete draft in the same section, types a comment
+        // for the editors and submits it with "Soumettre".
+        const frenchTitle = `Submission ${tag}f`;
+        const french = await seedDraft(ojsApi, `${tag}f`, journal.path, journal.author, {
+            files: [{file: FIXTURE_PDF_NAME}],
+        });
+        await authorPage.goto(`/index.php/${journal.path}/dashboard/mySubmissions`);
+        await new LanguageMenu(authorPage).choose('français', 'fr_CA');
+        const frenchWizard = new SubmissionWizardPage(authorPage, journal.path, {labels: FRENCH_LABELS});
+        await frenchWizard.goto(french.submissionId);
+        await expect(authorPage).toHaveURL(new RegExp(`/index\\.php/${journal.path}/fr_CA/submission`));
+        await frenchWizard.expectStep('Téléverser les fichiers');
+        await frenchWizard.continueTo('Détails');
+        await frenchWizard.continueTo('Contributeurs-trices');
+        await frenchWizard.continueTo('Pour les rédacteur.trice.s');
+        await frenchWizard.fillCommentsForEditor('Une note pour la rédaction.');
+        const frenchChecked = frenchWizard.armValidation(french.submissionId);
+        await frenchWizard.continueTo('Évaluation');
+        await frenchChecked;
+        await expect(frenchWizard.submitButton()).toBeEnabled();
+        await frenchWizard.submitAndConfirm();
+
+        // The acknowledgement and the manager's "needs an editor" email are
+        // in French, though the manager's own interface is in English.
+        const oneSpace = (text) => text.replace(/\s+/g, ' ');
+        const frenchAck = await pkpMail.find({to: journal.authorEmail, contains: frenchTitle});
+        expect(oneSpace(frenchAck.Subject)).toBe(`Accusé de réception de la soumission à ${journalName}`);
+        const frenchNeedsEditor = await pkpMail.find({to: journal.managerEmail, contains: frenchTitle});
+        expect(oneSpace(frenchNeedsEditor.Subject)).toBe(
+            `Un-e rédacteur-trice doit être assigné-e à la nouvelle soumission : ${frenchTitle}`
+        );
+
+        // The manager's workflow, in English (its own headings), lists the
+        // comment as a discussion with a French title.
+        const scratchWorkflow = new WorkflowPage(scratchManagerPage, journal.path);
+        await scratchWorkflow.gotoEditorial(french.submissionId);
+        await expect(
+            scratchManagerPage.getByRole('heading', {name: 'Desk Review Tasks & Discussions'})
+        ).toBeVisible({timeout: 30_000});
+        await expect(
+            scratchManagerPage.getByText('Commentaires pour le rédacteur ou la rédactrice', {exact: true})
         ).toBeVisible({timeout: 30_000});
     });
 
@@ -1373,6 +1654,9 @@ test.describe('submission wizard', () => {
         const policy = `Beta takes short reports only (${tag}).`;
         const journal = await seedScratchJournal(ojsApi, tag, {
             manager: true,
+            editor: true,
+            productionEditor: true,
+            sectionEditor: true,
             sections: [
                 {abbrev: 'ALP', title: 'Alpha', wordCount: 10},
                 {abbrev: 'BET', title: 'Beta', policy: `<p>${policy}</p>`},
@@ -1395,6 +1679,20 @@ test.describe('submission wizard', () => {
         const managerDeactivated = await seedDraft(ojsApi, `${tag}d`, journal.path, journal.manager, {
             section: 'DEL',
         });
+        // A complete draft of their own in the section to be restricted for
+        // each of the other editorial roles.
+        const editorialDrafts = [];
+        for (const [role, username, suffix] of [
+            ['Editor', journal.editor, 'e'],
+            ['Production Editor', journal.productionEditor, 'p'],
+            ['Section Editor', journal.sectionEditor, 's'],
+        ]) {
+            const draft = await seedDraft(ojsApi, `${tag}${suffix}`, journal.path, username, {
+                section: 'RHO',
+                files: [{file: FIXTURE_PDF_NAME}],
+            });
+            editorialDrafts.push({role, username, submissionId: draft.submissionId});
+        }
 
         // The manager restricts Rho to editors and deactivates Delta
         // (Settings → Journal → Sections).
@@ -1525,6 +1823,24 @@ test.describe('submission wizard', () => {
             managerPage.getByText(/is not accepting submissions to the Delta section/)
         ).toBeVisible();
         await expect(managerPage.locator('.pkpSteps')).toHaveCount(0);
+
+        // The other editorial roles' drafts (Rule 17): Rho still restricted,
+        // each opens their own draft there: the wizard, its line naming Rho,
+        // not the "Section Closed" page, and Review, its check answered and
+        // its Files panel filled, raises no section complaint.
+        for (const {role, username, submissionId: draftId} of editorialDrafts) {
+            await test.step(`${role}'s own draft in the restricted section`, async () => {
+                const rolePage = await (await asUser(username)).newPage();
+                const roleWizard = new SubmissionWizardPage(rolePage, journal.path);
+                await roleWizard.goto(draftId);
+                await expect(roleWizard.sectionClosedHeading()).toHaveCount(0);
+                await expect(roleWizard.submittingToLine()).toContainText('Rho');
+                await walkDraftToReview(roleWizard, draftId, {upload: false});
+                await expect(roleWizard.reviewPanel('Files')).toContainText(FIXTURE_PDF_NAME);
+                await expect(rolePage.getByText(/is not accepting submissions to the Rho section/)).toHaveCount(0);
+                await expect(roleWizard.errorBanner()).toHaveCount(0);
+            });
+        }
 
         // Every section closed: the manager deactivates the remaining open
         // sections too; the author's "Make a Submission" is the "Not

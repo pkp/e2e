@@ -290,7 +290,8 @@ give no access to any screen in this spec. <sup>l</sup>
     and no file is allowed and goes through on a journal and a press
     alike, despite the journal's sentence under "Recommendation" ([A7](#a7)). A
     submit that passes moves to
-    step 4. Step 4 ("4. Completion") reads "Review Submitted" and "Thank
+    step 4, unless an assigned editor's account is disabled
+    ([A25](#a25)). Step 4 ("4. Completion") reads "Review Submitted" and "Thank
     you for completing the review of this submission. Your review has been
     submitted successfully. We appreciate your contribution to the quality
     of the work that we publish; the editor may contact you again for more
@@ -409,15 +410,18 @@ give no access to any screen in this spec. <sup>l</sup>
   and Series Editor; the journal's principal contact when nobody is
   assigned) receive the email "Review accepted: {reviewer}
   accepted review assignment for #{id} {authors} — "{title}"", sent under
-  the reviewer's name with their address as reply-to. The submission's
+  the reviewer's name with their address as reply-to. An assigned editor
+  whose account is disabled gets nothing, and the others still get theirs.
+  The submission's
   activity log records the acceptance, the editor's row turns "Request
   Accepted" and its History gains the "Request Accepted" date
   ([→ history](U27-reviewer-assignment-and-management.md#history)). What
   the acceptance does to an earlier reminder on the editor's row is
   [→ reminders](U27-reviewer-assignment-and-management.md#reminders).
   <sup>n</sup>
-- **Declining** → the same editors receive the email "Unable to Review",
-  its body the window's message, sent the same way. The activity log
+- **Declining** → the same editors, again without a disabled account,
+  receive the email "Unable to Review", its body the window's message,
+  sent the same way. The activity log
   records the decline, the editor's row turns "Request Declined", and a
   one-click link for the assignment stops working. <sup>n</sup>
 - **Submitting** → every Editor and Section Editor on the stage's
@@ -452,6 +456,9 @@ give no access to any screen in this spec. <sup>l</sup>
   under it), the round status box moves on
   ([→ round status](U26-review-stage-and-rounds.md#round-status)), and a
   one-click link for the assignment stops working. <sup>n</sup>
+- **Submitting while an assigned editor's account is disabled** → the
+  review goes in, but step 3 hangs and some of the effects above never
+  come ⚠ [A25](#a25).
 - **Saving for later** → no email, no task, no log entry; the saved
   values show in the editor's "Review Details" window (Rule 13). <sup>i</sup>
 - **Uploading a reviewer file** → the file joins "Reviewer Files" on step 3
@@ -1132,6 +1139,7 @@ Left out of the scenarios above, by reason:
   - a reviewer's HTML file uploaded under "Reviewer Files" reaching "2. Review Details", and its row's "Edit", with the name box alone: no alert and no "Loading" ([A22](#a22); Fields step 3): the guard, waits for the fix [incidental 2026-12-14]
 - **Rarely met**:
   - the "Read Round {N} Review" window of a round declined with an empty message, showing the "Decline Review Request" window's prefilled text in place of a typed reason (Rule 14)
+  - one request accepted and one declined while the second of three assigned editors has a disabled account: "Review accepted: …" and "Unable to Review" in the mailboxes of the two enabled editors, nothing in the disabled one's (Side effects "Accepting", "Declining"): an account is seldom disabled while its holder is still an assigned editor
 - **Nothing new to test**:
   - the competing-interests choice recorded by declining, and its badge on the declined row (Rule 8)
   - "OK" on the review form's leave question, which opens the tab and drops the change (Rule 18)
@@ -1162,6 +1170,7 @@ Left out of the scenarios above, by reason:
   - A22 (an HTML or XML reviewer file bringing two alerts and a "Loading" line that stays, at upload and at "Edit"; Fields step 3)
   - A23 (an answer set without a keystroke making the next "Submit Review" or "Save for Later" press do nothing, after a refused submit or, on a long form, with none; Fields step 3)
   - A24 (a file the editor added before the submit listed under the reviewer's "Reviewer Files" with an "Edit" and a "Delete" that refuse the reviewer; Fields step 3)
+  - A25 ("Submit Review" hanging on step 3 while an assigned editor's account is disabled; Rule 13, Side effects)
   - OMP3 (the press's review-form refusal opening with a raw key; Fields)
   - OMP5 (a recommendation added to a press's step 3 making "Submit Review" fail and leaving the review half submitted; Fields step 3)
   - OPS1 (a home-made reviewer role landing on a page headed "undefined (0)" that lists nothing under an "Error" window; Purpose, scenario 17)
@@ -1206,6 +1215,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A21](#a21) | A reviewer's one-click link mailed before the upgrade from 3.4 opens the Login page, with no message | 🐞 | medium | issues (claude), 2026-12-02 — re-verified |
 | [A22](#a22) | A reviewer uploading an HTML or XML file under "Reviewer Files" gets two error boxes, though the file is saved | 🐞 | low | — |
 | [A24](#a24) | A file the editor added to an unsubmitted review shows the reviewer an "Edit" and a "Delete" that refuse them | 🐞 | minor | — |
+| [A25](#a25) | A reviewer's "Submit Review" hangs on step 3 when an assigned editor has a disabled account, though the review goes in | 🐞 | medium · crash: server | — |
 | [OMP3](#omp3) | {OMP} On a press, a review form refused for an unanswered required question shows the reviewer a raw text code | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP5](#omp5) | {OMP} A recommendation added to a press's step 3 makes "Submit Review" fail with no message and leaves the review half submitted | 🐞 | low · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [OPS1](#ops1) | {OPS} On a preprint server, a user given a "Reviewer"-level role lands after every sign-in on a page headed "undefined (0)" under an "Error" window | 🐞 | low · crash: script | issues (claude), 2026-10-02 — re-verified |
@@ -1674,6 +1684,30 @@ no such controls, or the controls to work.
 Nothing is lost: the file stays listed for the reviewer and in the
 editor's "Review Details" window.
 Basis: probe, 2026-12-20. <sup>[f-a24](#fn-a24)</sup>
+
+<a id="a25"></a>
+**A25 — A reviewer's "Submit Review" hangs on step 3 when an assigned editor has a disabled account, though the review goes in** · 🐞 · medium · crash: server.
+An editor is assigned to a submission and their account is later
+disabled. A reviewer of that submission presses "Submit Review" and
+"OK" and expects "4. Completion". Instead the app fails on the server:
+"3. Download & Review" stays with a spinner, "Submit Review" and "Save
+for Later" are greyed out, and no message appears.
+
+The review has gone in all the same. The wizard's address, opened
+again, shows "4. Completion" with "Review Submitted", and the
+reviewer's row on the editors' Reviewers panel reads "Review
+Submitted". What should follow stops halfway:
+- editors assigned after the disabled one get no "Review complete: …"
+  email, while those assigned before do;
+- the activity log has no "The round {N} review assigned to {reviewer}
+  for submission {id} has been completed.";
+- "Review pending." for the submission stays in the reviewer's Tasks
+  panel.
+
+Accepting and declining a request work as usual on such a submission.
+An author's "Submit" fails from the same cause
+([→ Submission wizard A34](U21-submission-wizard.md#a34)).
+Basis: probe, 2026-12-24. <sup>[f-a25](#fn-a25)</sup>
 
 ### OMP
 
@@ -3284,6 +3318,34 @@ reload; the editor's window still listed both files. No response of
 400 or more and no page error. The grid gives every row it lists the
 same actions (footnote h: `ReviewerReviewAttachmentsGridHandler`, ADD |
 DELETE | EDIT until the review is submitted).
+
+<a id="fn-a25"></a>
+**f-a25** — `PKPReviewerReviewStep3Form::execute()` stores the review,
+then loops over the MANAGER/SUB_EDITOR stage assignments and reads each
+editor with `Repo::user()->get()`, which returns nothing for a disabled
+account; the message then has no recipient and the send throws, so the
+rest of the loop, the deletion of the reviewer's task and the log entry
+never run. The cause is that of
+[Submission wizard A34](U21-submission-wizard.md#a34)
+([pkp-e2e#1294](https://github.com/pkp/e2e/issues/1294)); the fix
+proposed there does not cover this line. Live-probed 2026-12-24 on
+`main`, OJS `72ce089930` and OMP `fdaa061ad`, scratch contexts, kept
+script `shared/playwright/checks/U28/I1224/i1224.js`, `PART=review`
+(OJS three runs, OMP two): assigned in this order, a Journal (Press)
+editor, a Section (Series) editor whose account the manager disabled
+with "Disable User", and a second Section (Series) editor. "Submit
+Review" and "OK": `POST reviewer/saveStep/{id}?step=3` answered 500,
+the server log `LogicException: An email must have a "To", "Cc", or
+"Bcc" header.`; no notice, both buttons disabled; the first editor got
+"Review complete: …", the other two nothing. Accepting the request
+(all five runs) sent "Review accepted: …", and declining another (OJS
+two runs, OMP two) "Unable to Review", to the two enabled editors
+alone. Control, the same submission set-up without the disabled editor
+(OJS two runs, OMP two): "4. Completion" opened, both editors got
+"Review complete: …", the log had the line and the task went. A
+disabled Editor in place of the Section Editor: code only, the same
+loop. First seen on OJS `main` 2026-12-23
+(`shared/playwright/checks/issues/submit-fails-disabled-editor-on-draft/review-submit.js`).
 
 <a id="fn-omp1"></a>
 **f-omp1** — OMP `classes/core/Application.php::hasCustomizableReviewerRecommendation()`

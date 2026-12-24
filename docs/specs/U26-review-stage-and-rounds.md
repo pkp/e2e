@@ -360,6 +360,11 @@ and the reviewer forms to *Reviewer assignment & management*.
   Coordinator. The email is sent under the author's own name and address.
   All of this takes effect the moment the file is attached in the upload
   window's first step. <sup>l</sup>
+- **An assigned editor's account is disabled.** On the submission's first
+  revised file the disabled editor gets no email, and the other assigned
+  editors get theirs. When no assigned editor has an enabled account, and
+  on every upload after the first "Revised Version Uploaded" email, the
+  upload window fails, though the file is added ⚠ [A16](#a16).
 - **Leaving the upload window after the attach.** Closing the window
   through its header "Close" first asks "The data on this form has
   changed. Do you wish to continue without saving?". Answered "OK", the
@@ -381,7 +386,8 @@ and the reviewer forms to *Reviewer assignment & management*.
   have signed in since that notice (a new sign-in, not a page reload). An
   editor assigned after that notice who has not signed in since gets
   nothing either. Once the last notice is a day old, the next upload
-  emails every assigned editor. <sup>l</sup>
+  emails every assigned editor. With a disabled account among them, a
+  further upload fails ([A16](#a16)). <sup>l</sup>
 - **Request Revisions decision.** Each author assigned to the stage gets a
   task naming the submission in the header's Tasks panel. On a journal the
   task reads "Revision required." for every author. On a press it reads
@@ -881,6 +887,7 @@ Left out of the scenarios above, by reason:
   - "Returned back to review." after "Move to Review" on a round whose every review was confirmed before the return, and the reviewer sentences after a return with a review still unconfirmed (Rules 5, 6c; Cross-feature): sending a submission back from Copyediting is not an ordinary week's action
   - deleting the only revised file flipping the status back to "requested" (Rule 7): an author seldom deletes their only revised file; the task half of the path is A9
   - "New editorial recommendations have been submitted." with a second recommending editor pending (Rule 5): two recommending editors on one submission is not an ordinary week's set-up; scenario 11 walks the other two recommendation sentences with one
+  - the submission's first revised file uploaded while one of two assigned editors has a disabled account: the upload goes on to "2. Review Details", "Revised Version Uploaded" in the enabled editor's mailbox, nothing in the disabled one's (Side effects "An assigned editor's account is disabled"): an account is seldom disabled while its holder is still an assigned editor
 - **Nothing new to test**:
   - Funding Coordinator, the one assistant-level group the stage's assignment dialog offers (Actors rows 1 and 3; the file selection of scenario 1's Editor, with no decision buttons)
   - editorial roles filing revisions through the "Revisions Uploaded" panel's own controls, and the status flip that follows (Actors row 4, Rule 5; the panel and the flip of scenario 4)
@@ -907,6 +914,7 @@ Left out of the scenarios above, by reason:
   - A10 (the "Revisions Uploaded" description on a round with no revision request; Rule 9)
   - A6 (the restored round's box no longer recalling its revision request; Rule 12)
   - A11 (the upload window's "Cancel" link removing the attached file while the "Revised Version Uploaded" email stands; Side effects)
+  - A16 (the author's upload ending in "HTTP Error." while an assigned editor's account is disabled; Side effects)
   - OMP3 (the press's task wording "Revisions to consider in External Review.", and with two authors on the stage the two wordings side by side; Side effects)
 - **No seed**:
   - "A review is overdue." winning over an unread review and reviews still underway (Rules 5, 6a): no seed backdates a request or a review deadline
@@ -942,6 +950,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A13](#a13) | After "Resubmit for Review", the author's "Resubmit for review." task stays once they upload their revisions | 🐞 | low | issues (claude), 2026-10-19 — re-verified |
 | [A14](#a14) | With two authors on a submission, a revised file clears only one author's "Revision required." task | 🐞 | low | issues (claude), 2026-10-19 — re-verified |
 | [A15](#a15) | In the author's "Read Review" window of a form-based review, a screen reader announces the typed and drop-down answers as boxes with no name | 🐞 | minor | — |
+| [A16](#a16) | An author's "Upload revisions" ends in "HTTP Error." when an assigned editor has a disabled account, though the file is added | 🐞 | medium · crash: server | — |
 | [A2](#a2) | The author sees the editor's status wording; the author-tailored wording exists but is never shown | ❓ | user-visible | — |
 | [A3](#a3) | What the read-review window's attachments section lists: observation recorded privately with the maintainer pending a fix | ❓ | latent | — |
 | [A4](#a4) | A round whose only reviewers declined or were cancelled reports "All reviews are confirmed and a decision is needed." | ❓ | user-visible | — |
@@ -1169,6 +1178,26 @@ question it answers. The radio buttons and checkboxes are named only
 by their options. The reviewer's own form has the same nameless boxes
 ([→ the reviewer's step 3](U28-reviewers-review.md#step-3)).
 Basis: probe, 2026-12-20. <sup>[f-a15](#fn-a15)</sup>
+
+<a id="a16"></a>
+**A16 — An author's "Upload revisions" ends in "HTTP Error." when an assigned editor has a disabled account, though the file is added** · 🐞 · medium · crash: server.
+An editor is assigned to a submission and their account is later
+disabled. The author attaches a revised file in "Upload Review File" and
+expects "Continue" to lead on. Instead the app fails on the server: the
+file box reads "HTTP Error." in red, the lists above it are greyed out
+and "Continue" stays disabled, so the upload cannot be finished.
+
+The file is in all the same. Once the workflow is opened again,
+"Revisions Uploaded" lists it for the author and the editors, and the
+box reads "Revisions have been submitted and a decision is needed." No
+editor is emailed, and nothing tells the author that the file arrived.
+
+It happens on every upload once the submission has had one "Revised
+Version Uploaded" email. When no assigned editor has an enabled account,
+it happens on the first upload too. The first upload with an enabled
+editor beside the disabled one works. An author's "Submit" fails from the
+same cause ([→ Submission wizard A34](U21-submission-wizard.md#a34)).
+Basis: probe, 2026-12-24. <sup>[f-a16](#fn-a16)</sup>
 
 ### OMP
 
@@ -2346,6 +2375,37 @@ template passes no `labelFor`), and the radio and checkbox groups'
 `fieldset` has no legend or name. The reviewer's
 own step 3, drawn by the same template, showed the same bare `textbox`
 and `combobox` entries.
+
+<a id="fn-a16"></a>
+**f-a16** — `PKP\submissionFile\Repository::notifyEditorsRevisionsUploaded()`,
+run once the file is stored (note l), reads each assigned editor with
+`Repo::user()->get()`, which returns nothing for a disabled account.
+With an earlier notice in the email log it calls `getDateLastLogin()` on
+that nothing; with none it adds the nothing to the recipients, and the
+send throws when nobody else is among them. The cause is that of
+[Submission wizard A34](U21-submission-wizard.md#a34)
+([pkp-e2e#1294](https://github.com/pkp/e2e/issues/1294)); the fix
+proposed there does not cover this method. Live-probed 2026-12-24 on
+`main`, OJS `72ce089930` and OMP `fdaa061ad`, scratch contexts, two runs
+each, kept script `shared/playwright/checks/U28/I1224/i1224.js`,
+`PART=revisions`; the manager disabled the Section (Series) editor's
+account with "Disable User":
+- the Journal (Press) editor and the disabled editor, no earlier notice:
+  the upload answered 200, "Continue" worked, the first got "Revised
+  Version Uploaded", the disabled one nothing;
+- the same two after a first upload made while both were enabled (both
+  got the email): `POST …/wizard/file-upload/file-upload-wizard/upload-file`
+  answered 500, `Call to a member function getDateLastLogin() on null`;
+- the disabled editor alone, no earlier notice: 500, `An email must have
+  a "To", "Cc", or "Bcc" header.`
+
+After both failures nobody was emailed, and the reopened round listed the
+file (beside the first one in the second case). In the second case the
+enabled editor had not signed in since the first notice, so the daily
+limit gave them no email anyway; that an editor who is due one loses it
+follows from the code, where the failure comes before any send, and was
+not driven. A disabled Editor or Guest Editor {OJS} in place of the
+Section Editor: code only, the same loop.
 
 <a id="fn-omp1"></a>
 **f-omp1** — OMP stage roster and decision registry in note q; internal

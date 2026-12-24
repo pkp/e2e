@@ -15,7 +15,8 @@
  * site). What the scenarios leave out is the spec's Coverage section.
  *
  * Not covered (register IDs; PRINCIPLES M3): OPS2, OPS3, OPS4, OPS5, OPS6,
- * OPS7, OPS8, OPS9, OPS11, OPS12, A1, A2, A4, A6, A7, A8, A18, A24.
+ * OPS7, OPS8, OPS9, OPS10, OPS11, OPS12, A1, A2, A4, A6, A7, A8, A18, A24,
+ * A39.
  *
  * Seeding: scenario endpoints only. Drafts (`submitted: false`) on the
  * read-only `publicknowledge` server for author-only flows; scratch servers
@@ -27,9 +28,13 @@
  * `wordCount`, `policy` and `abstractsNotRequired`,
  * `supportedSubmissionLocales`, a throwaway's profile `affiliation`; a
  * second scratch server at the builder's
- * defaults is scenario 5's one-section, one-language server), a section is
+ * defaults is scenario 5's one-section, one-language server; scenario 11's
+ * English and French one), a section is
  * mutated, or Mailpit is read (PRINCIPLES A8 — every mail assertion is
- * scoped by a unique throwaway recipient). The settings scenarios 7, 8, 9
+ * scoped by a unique throwaway recipient, or on the seeded server by a title
+ * only this run has). Scenario 10's second Author and other contributors are
+ * the submission's `participants[]` and `contributors[]`. The settings
+ * scenarios 7, 8, 9
  * and 12 switch their setting through the manager's own screen, as the
  * spec's bullets say. All tests run in the parallel `ops` project; nothing
  * global is touched.
@@ -109,8 +114,16 @@ const {
     saveForLater,
     cancelDraft,
     openChangeSettings,
+    stepSaveCarrying,
+    savedShown,
+    closeChangeSettings,
+    continueInAnyLanguage,
+    setNoRelationInAnyLanguage,
+    confirmSubmitInFrench,
 } = require('../pages/SubmissionWizardPages.js');
 const {MySubmissionsPage} = require('../pages/MySubmissionsPage.js');
+const {EditorialDashboardPage} = require('../pages/EditorialDashboardPage.js');
+const {LanguageMenu} = require('../../../../shared/playwright/pages/LanguagesPages.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {getPassword} = require('../../../../shared/playwright/data/users.js');
 const {closeTab} = require('../../../../shared/playwright/support/tabs.js');
@@ -154,6 +167,7 @@ async function seedServer(
         managerauthor: ['manager', 'author'],
         moderator: ['sectionEditor'],
         author: ['author'],
+        author2: ['author'],
         reader: ['reader'],
         reader2: ['reader'],
     };
@@ -815,18 +829,53 @@ test.describe('Submission wizard (U21)', () => {
         await expectStep(page, STEPS.review);
         await expect(currentRailStep(page)).not.toContainText(STEPS.files);
 
-        // Control: a third draft, moved to "Details" by "Continue" and never
-        // saved for later, reopens from My Submissions at "Upload Files"
-        // (Rule 6a).
-        await page.goto(wizardUrl(server.path, third.submissionId));
-        await expectWizardOpen(page);
-        await continueTo(page, STEPS.details);
-        await mySub.goto();
-        const row = await mySub.findRowByTag(`${tag}c`);
-        await mySub.completeSubmissionButton(row).click();
-        await expectWizardOpen(page);
-        expect(page.url()).toContain(`id=${third.submissionId}`);
-        await expectStep(page, STEPS.files);
+        // Left by "Back" straight after typing (Rule 9): on a third, fresh
+        // draft, in a sign-in of its own (the moved clock above is its whole
+        // context's), type in "Title" on "Details" and at once press "Back":
+        // "Upload Files" shows. The save the move sends carries the text;
+        // its answer is waited for, then the page is reloaded and "Details"
+        // reopened by "Continue".
+        const tab = await (await asUser(author.username)).newPage();
+        await tab.goto(wizardUrl(server.path, third.submissionId));
+        await expectWizardOpen(tab);
+        await expectStep(tab, STEPS.files);
+        await continueTo(tab, STEPS.details);
+        await expect(richTextBody(tab, CONTROLS.title)).toHaveText(`Submission ${tag}c`);
+        const reopenDetails = async () => {
+            await savedShown(tab);
+            await tab.reload();
+            await expectWizardOpen(tab);
+            await expectStep(tab, STEPS.files);
+            await continueTo(tab, STEPS.details);
+        };
+        const leftByBack = stepSaveCarrying(tab, 'Left by Back');
+        await fillRichText(tab, CONTROLS.title, 'Left by Back');
+        await backTo(tab, STEPS.files);
+        await leftByBack;
+        await reopenDetails();
+        await expect(richTextBody(tab, CONTROLS.title)).toHaveText('Left by Back');
+
+        // Left by the browser's Back button: the same, the browser's own
+        // Back pressed in place of the footer's.
+        const leftByBrowser = stepSaveCarrying(tab, 'Left by the browser');
+        await fillRichText(tab, CONTROLS.title, 'Left by the browser');
+        await tab.goBack();
+        await expectStep(tab, STEPS.files);
+        await leftByBrowser;
+        await reopenDetails();
+        await expect(richTextBody(tab, CONTROLS.title)).toHaveText('Left by the browser');
+
+        // Control: the third draft, moved to "Details" by "Continue" and
+        // never saved for later, reopens from My Submissions at "Upload
+        // Files" (Rule 6a).
+        const tabSub = new MySubmissionsPage(tab, server.path);
+        await tabSub.goto();
+        const row = tabSub.row('Left by the browser');
+        await expect(row).toBeVisible({timeout: 30_000});
+        await tabSub.completeSubmissionButton(row).click();
+        await expectWizardOpen(tab);
+        expect(new URL(tab.url()).searchParams.get('id')).toBe(String(third.submissionId));
+        await expectStep(tab, STEPS.files);
     });
 
     test('S4: the manager cancels another author\'s draft; an assigned moderator gets no Cancel; no email', async ({opsApi, pkpMail, asUser}, testInfo) => {
@@ -965,6 +1014,30 @@ test.describe('Submission wizard (U21)', () => {
             {timeout: 30_000}
         );
 
+        // The panel closed without "Save": "Change" again, the section the
+        // draft had at first picked and the panel's "Close" pressed: nothing
+        // is asked (no browser question, no window left open) and the line
+        // still names the section just saved. The panel is not opened again
+        // on this page (register A39, not asserted).
+        const asked = [];
+        const onDialog = async (dialog) => {
+            asked.push(`${dialog.type()}: ${dialog.message()}`);
+            await dialog.accept();
+        };
+        page.on('dialog', onDialog);
+        const unsaved = await openChangeSettings(page);
+        await expect(unsaved.getByRole('radio', {name: 'Second Section', exact: true})).toBeChecked();
+        await unsaved.getByRole('radio', {name: 'Preprints', exact: true}).check();
+        await expect(page.getByRole('dialog')).toHaveCount(1);
+        await closeChangeSettings(page, unsaved);
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        expect(asked, 'nothing asked on closing the panel').toEqual([]);
+        page.off('dialog', onDialog);
+        await expect(submittingToLine(page)).toContainText(
+            /Submitting to the Second Section section in French/
+        );
+        await expect(submittingToLine(page)).not.toContainText('Preprints');
+
         // Review, one panel per language: press "Continue" until Review:
         // the Details and For Readers panels each appear twice, once per
         // language (Rule 12); Files once (positive control, read the same
@@ -1027,7 +1100,8 @@ test.describe('Submission wizard (U21)', () => {
         );
         await expect(entry).toHaveCount(1);
         await closeContributorEdit(entry);
-        await openReview(page, {viaRail: true});
+        await continueTo(page, STEPS.readers);
+        await openReview(page);
         await expect(contributorsPanel).toContainText(
             'The given name is missing in French (Canada) for one or more of the contributors.'
         );
@@ -1381,7 +1455,7 @@ test.describe('Submission wizard (U21)', () => {
         // author's and the co-author variant to the other contributor
         // (Side effects; the panel's own mechanics belong to Contributors
         // & affiliations).
-        const server = await seedServer(opsApi, tag, ['author']);
+        const server = await seedServer(opsApi, tag, ['author', 'author2']);
         const author = server.users.author;
         const contributorEmail = `${tag}contrib@mail.test`;
         const seeded = await seedDraft(opsApi, tag, {
@@ -1397,6 +1471,50 @@ test.describe('Submission wizard (U21)', () => {
             contains: 'named as a co-author',
             timeoutMs: 30_000,
         });
+        for (const to of [author.email, contributorEmail]) {
+            expect(await pkpMail.count({to}), `messages to ${to}`).toBe(1);
+        }
+
+        // A second Author and two other contributors: a draft with a second
+        // Author assigned as a participant and two contributors with emails
+        // of their own. One acknowledgement goes to both Authors together,
+        // greeting both by name, and one co-author message to both
+        // contributors together (the same message ID in both mailboxes, and
+        // one per mailbox).
+        const twoTag = `${tag}t`;
+        const secondAuthor = server.users.author2;
+        const others = ['x', 'y'].map((key) => ({
+            givenName: `Other${key}`,
+            familyName: 'Contributor',
+            email: `${twoTag}${key}@mail.test`,
+        }));
+        const two = await seedDraft(opsApi, twoTag, {
+            context: server.path,
+            submitter: author.username,
+            participants: [{username: secondAuthor.username, role: 'author'}],
+            contributors: others,
+        });
+        await page.goto(wizardUrl(server.path, two.submissionId));
+        await expectWizardOpen(page);
+        await completeAndSubmitDraft(page);
+        const oneMessageTo = async (emails, subject) => {
+            const contains = `Submission ${twoTag}`;
+            const found = [];
+            for (const to of emails) {
+                found.push(await pkpMail.find({to, subject, contains, timeoutMs: 30_000}));
+                expect(await pkpMail.count({to, contains}), `messages to ${to}`).toBe(1);
+            }
+            expect(found[1].ID, `one message for ${emails.join(' and ')}`).toBe(found[0].ID);
+            const message = await pkpMail.fullMessage(found[0].ID);
+            expect(message.To.map((r) => r.Address).sort()).toEqual([...emails].sort());
+            return message.Text.replace(/\s+/g, ' ');
+        };
+        const jointAck = await oneMessageTo([author.email, secondAuthor.email], ACK_SUBJECT);
+        const greeting = jointAck.slice(0, jointAck.indexOf(ACK_SUBJECT));
+        expect(greeting).toContain(author.name);
+        expect(greeting).toContain(secondAuthor.name);
+        const jointCoauthor = await oneMessageTo(others.map((o) => o.email), COAUTHOR_ACK_SUBJECT);
+        expect(jointCoauthor).toContain('You have been named as a co-author');
 
         // Copies: a server whose Emails screen copies the server's contact
         // and an extra address (seeded through the acknowledgement copy
@@ -1419,6 +1537,8 @@ test.describe('Submission wizard (U21)', () => {
         const ack = await pkpMail.find({to: copies.users.author.email, subject: ACK_SUBJECT, timeoutMs: 30_000});
         const ackFull = await pkpMail.fullMessage(ack.ID);
         expect((ackFull.Bcc || []).map((r) => r.Address).sort()).toEqual([contactEmail, extraEmail].sort());
+        expect(ackFull.To.map((r) => r.Address)).toEqual([copies.users.author.email]);
+        expect(ackFull.Cc || []).toEqual([]);
         const coauthorAck = await pkpMail.find({
             to: copiesContributor,
             subject: COAUTHOR_ACK_SUBJECT,
@@ -1495,15 +1615,16 @@ test.describe('Submission wizard (U21)', () => {
     test('S11: moderators learn of the new submission', async ({opsApi, pkpMail, asUser}, testInfo) => {
         const tag = makeTag(testInfo, 'u21s11');
 
-        // First half — a submission into the seeded server's section, whose
-        // configured moderators are auto-assigned (the base server is the
-        // install's oldest context, where assignment works — ⚠ A8 elsewhere;
-        // the assignment email itself belongs to Stage participants).
-        const assigned = await opsApi.createSubmission({
-            tag: `${tag}a`,
-            context: PK,
-            submitter: 'author.alex',
-        });
+        // First half — the Author submits into the seeded server's section,
+        // whose configured moderators are auto-assigned (the base server is
+        // the install's oldest context, where assignment works — ⚠ A8
+        // elsewhere).
+        const assignedTitle = `Submission ${tag}a`;
+        const assigned = await seedDraft(opsApi, `${tag}a`);
+        const alexPage = await (await asUser('author.alex')).newPage();
+        await alexPage.goto(wizardUrl(PK, assigned.submissionId, {localePrefix: PK_PREFIX}));
+        await expectWizardOpen(alexPage);
+        await completeAndSubmitDraft(alexPage);
         const mayaPage = await (await asUser('manager.maya')).newPage();
         await mayaPage.goto(
             `/index.php/${PK}${PK_PREFIX}/dashboard/editorial?workflowSubmissionId=${assigned.submissionId}`
@@ -1518,10 +1639,42 @@ test.describe('Submission wizard (U21)', () => {
         });
         await expect(participants.getByText('Ravi Section Editor')).toBeVisible();
 
+        // The submission is on the moderator's Dashboard. The bullet's
+        // assignment email never comes on a preprint server (OPS10), so it
+        // is not asserted either way.
+        const anaDashboard = new EditorialDashboardPage(
+            await (await asUser('sectioneditor.ana')).newPage(),
+            PK
+        );
+        await anaDashboard.goto();
+        await anaDashboard.findRowByTag(`${tag}a`);
+        // Control: the manager's mailbox holds no "needs an editor" email
+        // for this submission (the Author's acknowledgement of the same
+        // submit bounds the read; the second half finds that email for a
+        // submission that got nobody).
+        await pkpMail.expectNone({
+            to: 'manager.maya@mail.test',
+            subject: NEEDS_EDITOR_SUBJECT,
+            contains: assignedTitle,
+            afterControl: {
+                to: 'author.alex@mail.test',
+                subject: ACK_SUBJECT,
+                contains: assignedTitle,
+                timeoutMs: 30_000,
+            },
+        });
+
         // Second half — a scratch server whose section has no moderators:
         // every manager gets the needs-an-editor email and a task
-        // notification (Side effects; unique throwaway recipient).
-        const server = await seedServer(opsApi, tag, ['manager', 'author']);
+        // notification (Side effects; unique throwaway recipient). Its
+        // interface languages are English and French, French among its form
+        // and submission languages too.
+        const locales = ['en', 'fr_CA'];
+        const server = await seedServer(opsApi, tag, ['manager', 'author'], {
+            locales,
+            submissionLocales: locales,
+            context: {supportedFormLocales: locales},
+        });
         const draft = await seedDraft(opsApi, tag, {
             context: server.path,
             submitter: server.users.author.username,
@@ -1550,6 +1703,62 @@ test.describe('Submission wizard (U21)', () => {
                 )
                 .first()
         ).toBeVisible({timeout: 20_000});
+
+        // Submitted in French (Side effects): the author switches the
+        // interface to French under their initials, opens another complete
+        // draft in the same section, types a comment on the fourth step and
+        // submits it with "Soumettre".
+        const frenchTag = `${tag}f`;
+        const frenchTitle = `Submission ${frenchTag}`;
+        const french = await seedDraft(opsApi, frenchTag, {
+            context: server.path,
+            submitter: server.users.author.username,
+            galleys: [{label: 'PDF', file: 'preprint.pdf'}],
+        });
+        await authorPage.goto(`/index.php/${server.path}/en/dashboard/mySubmissions`);
+        await new LanguageMenu(authorPage).choose(/^français/, 'fr_CA');
+        await authorPage.goto(wizardUrl(server.path, french.submissionId, {localePrefix: '/fr_CA'}));
+        await expect(
+            authorPage.getByRole('heading', {name: /Faire une soumission/}).first()
+        ).toBeVisible({timeout: 20_000});
+        await expectStep(authorPage, 'Téléverser les fichiers');
+        for (let step = 0; step < 3; step++) {
+            await continueInAnyLanguage(authorPage);
+        }
+        await fillRichText(authorPage, CONTROLS.moderatorNote, 'Une note pour la rédaction.');
+        await setNoRelationInAnyLanguage(authorPage);
+        await continueInAnyLanguage(authorPage);
+        await confirmSubmitInFrench(authorPage);
+
+        // The author's acknowledgement is in French, and so is the
+        // manager's needs-an-editor email, though the manager's interface
+        // is English.
+        const frenchAck = await pkpMail.find({
+            to: server.users.author.email,
+            subject: 'Accusé de réception',
+            contains: frenchTitle,
+            timeoutMs: 30_000,
+        });
+        expect(frenchAck.Subject.replace(/\s+/g, ' ')).toBe(
+            `Accusé de réception de la soumission à U21 Server ${tag}`
+        );
+        const frenchAlert = await pkpMail.find({
+            to: server.users.manager.email,
+            contains: frenchTitle,
+            timeoutMs: 30_000,
+        });
+        expect(frenchAlert.Subject.replace(/\s+/g, ' ')).toBe(
+            `Un-e rédacteur-trice doit être assigné-e à la nouvelle soumission : ${frenchTitle}`
+        );
+        // The workflow, in the manager's English, lists the comment as a
+        // discussion with a French title.
+        await openEditorial(managerPage, server.path, french.submissionId);
+        await expect(
+            managerPage
+                .getByRole('table', {name: 'Production Tasks & Discussions'})
+                .getByRole('row')
+                .filter({hasText: 'Commentaires pour le,la rédacteur-trice'})
+        ).toBeVisible({timeout: 30_000});
     });
 
     test('S12: closed and restricted sections gate intake and block a draft', async ({opsApi, asUser}, testInfo) => {

@@ -30,7 +30,8 @@
  * the start form's refused press (its POST's answer, the Section field
  * error, the foot's error list, the page notice, the Title read back) and
  * For the Editors' category picker and comments editor on the 2026-11-27
- * revision.
+ * revision; the wizard's French labels (`FRENCH_LABELS`) and the "Change
+ * Submission Settings" panel's "Close" on the 2026-12-24 revision.
  */
 const path = require('path');
 const {expect} = require('@playwright/test');
@@ -40,6 +41,24 @@ const {waitForEditorReady} = require('../../../../shared/playwright/support/rich
 /** Default upload fixture (app-local). */
 const FIXTURE_PDF = path.join(__dirname, '..', 'fixtures', 'files', 'article.pdf');
 const FIXTURE_PDF_NAME = 'article.pdf';
+
+/** The wizard's own words the page object presses or waits on, in English. */
+const ENGLISH_LABELS = {
+    heading: /Make a Submission/,
+    continue: 'Continue',
+    submit: 'Submit',
+    submitQuestion: 'will be submitted to',
+    complete: 'Submission complete',
+};
+
+/** The same words with the interface in French (pass as the `labels` option). */
+const FRENCH_LABELS = {
+    heading: /Faire une soumission/,
+    continue: 'Continuer',
+    submit: 'Soumettre',
+    submitQuestion: 'sera soumise à',
+    complete: 'Soumission complète',
+};
 
 /** End-anchored, escaped name matcher (rail labels are "N Name"). */
 function endAnchored(name) {
@@ -63,6 +82,7 @@ async function fillTinyMce(page, controlId, text) {
 
 exports.FIXTURE_PDF = FIXTURE_PDF;
 exports.FIXTURE_PDF_NAME = FIXTURE_PDF_NAME;
+exports.FRENCH_LABELS = FRENCH_LABELS;
 
 exports.StartSubmissionPage = class StartSubmissionPage extends BasePage {
     /**
@@ -219,10 +239,14 @@ exports.SubmissionWizardPage = class SubmissionWizardPage extends BasePage {
     /**
      * @param {import('@playwright/test').Page} page
      * @param {string} contextPath
+     * @param {{labels?: object}} [options] `labels: FRENCH_LABELS` for a
+     *   wizard read with the interface in French; step names are always the
+     *   caller's own words.
      */
-    constructor(page, contextPath) {
+    constructor(page, contextPath, {labels = ENGLISH_LABELS} = {}) {
         super(page);
         this.contextPath = contextPath;
+        this.labels = labels;
     }
 
     wizardUrl(submissionId) {
@@ -237,7 +261,7 @@ exports.SubmissionWizardPage = class SubmissionWizardPage extends BasePage {
     /** The wizard page shell is mounted (heading + step rail). */
     async expectLoaded() {
         await expect(
-            this.page.getByRole('heading', {name: /Make a Submission/})
+            this.page.getByRole('heading', {name: this.labels.heading})
         ).toBeVisible({timeout: 30_000});
         await expect(this.page.locator('.pkpSteps')).toBeVisible({timeout: 30_000});
     }
@@ -261,7 +285,7 @@ exports.SubmissionWizardPage = class SubmissionWizardPage extends BasePage {
     }
 
     continueButton() {
-        return this.footer().getByRole('button', {name: 'Continue', exact: true});
+        return this.footer().getByRole('button', {name: this.labels.continue, exact: true});
     }
 
     backButton() {
@@ -269,7 +293,7 @@ exports.SubmissionWizardPage = class SubmissionWizardPage extends BasePage {
     }
 
     submitButton() {
-        return this.footer().getByRole('button', {name: 'Submit', exact: true});
+        return this.footer().getByRole('button', {name: this.labels.submit, exact: true});
     }
 
     /** The footer Save for Later (a second copy sits in the header). */
@@ -410,7 +434,7 @@ exports.SubmissionWizardPage = class SubmissionWizardPage extends BasePage {
 
     /** The "Submission complete" screen's heading (Rule 15). */
     completeHeading() {
-        return this.page.getByRole('heading', {name: 'Submission complete'});
+        return this.page.getByRole('heading', {name: this.labels.complete});
     }
 
     /**
@@ -744,12 +768,10 @@ exports.SubmissionWizardPage = class SubmissionWizardPage extends BasePage {
     async submitAndConfirm() {
         const dialog = this.page
             .getByRole('dialog')
-            .filter({hasText: 'will be submitted to'});
+            .filter({hasText: this.labels.submitQuestion});
         await this.pressUntil(this.submitButton(), (timeout) => expect(dialog).toBeVisible({timeout}));
-        await dialog.getByRole('button', {name: 'Submit', exact: true}).click();
-        await expect(
-            this.page.getByRole('heading', {name: 'Submission complete'})
-        ).toBeVisible({timeout: 45_000});
+        await dialog.getByRole('button', {name: this.labels.submit, exact: true}).click();
+        await expect(this.completeHeading()).toBeVisible({timeout: 45_000});
     }
 
     /** Press the footer Cancel, confirm, land on "Submission cancelled". */
@@ -793,5 +815,22 @@ exports.SubmissionWizardPage = class SubmissionWizardPage extends BasePage {
         return this.page
             .locator('[data-cy="active-modal"]')
             .filter({hasText: 'Change Submission Settings'});
+    }
+
+    /** Press "Change" and return the open "Change Submission Settings" panel. */
+    async openReconfigure() {
+        await this.changeButton().click();
+        const modal = this.reconfigureModal();
+        // The side-modal wrapper reports visibility:hidden — anchor on inner
+        // content (patterns.md locator pitfall 5).
+        await expect(modal.getByText('Change Submission Settings')).toBeVisible({timeout: 30_000});
+        await expect(modal.getByRole('button', {name: 'Save', exact: true})).toBeVisible({timeout: 30_000});
+        return modal;
+    }
+
+    /** Close the "Change Submission Settings" panel without "Save" (its "Close" button). */
+    async closeReconfigure(modal) {
+        await modal.getByRole('button', {name: 'Close', exact: true}).first().click();
+        await expect(modal).toHaveCount(0, {timeout: 30_000});
     }
 };

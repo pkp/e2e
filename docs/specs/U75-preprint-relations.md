@@ -60,13 +60,13 @@ the wizard's "For Readers" step:
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| "Relation status" | Marked "* Required" on the wizard step, which still submits without an answer ⚠ [A8](#a8); unmarked in "Relations" | Three choices, in this order: "This preprint's relations have not been entered.", "This preprint has not been published elsewhere.", "This preprint has been published elsewhere." In "Relations" the version's saved status is ticked; a preprint whose status was never answered shows none of the three ticked (Rule 2a). On the wizard step the question carries the description "Please indicate if this preprint has been published or submitted for publication elsewhere." ⚠ [A5](#a5), and which choice shows ticked there is Rules 2a and 2b. <sup>d</sup> |
+| "Relation status" | Marked "* Required" on the wizard step, which still submits without an answer ⚠ [A8](#a8); unmarked in "Relations" | Three choices, in this order: "This preprint's relations have not been entered.", "This preprint has not been published elsewhere.", "This preprint has been published elsewhere." In "Relations" the version's saved status is ticked; a preprint whose status was never answered shows none of the three ticked (Rule 2a). On the wizard step the question carries the description "Please indicate if this preprint has been published or submitted for publication elsewhere." ⚠ [A5](#a5), and which choice shows ticked there is Rules 2a and 2b. In French the question carries another question's heading and its answers show as codes, here, on "Review" and in "Relations" ⚠ [A12](#a12). <sup>d</sup> |
 | "DOI of the published preprint" | No | Shown only while "This preprint has been published elsewhere." is ticked (Rule 3). Takes any full web address, "http" or "https": a DOI's address such as "https://doi.org/10.1234/abcd", or any other such as "http://example.org/x". A value that is not a full web address is refused with "This is not a valid URL." under the box: a DOI written on its own ("10.1234/abcd"), and also "doi.org/10.1234/abcd" and "doi:10.1234/abcd" ⚠ [A4](#a4). On the wizard step such a value is not saved either, but "Continue" ends in an error window instead of the message ⚠ [A7](#a7). Left empty, it is accepted and saved as nothing. The box has no help text. <sup>d</sup> <sup>td3</sup> |
 | "Save" ("Relations" only; the wizard saves its steps itself) | — | Rule 5 |
 
 **The Review step's "Relation status" panel**: its heading, an "Edit"
 button that does nothing [A11](#a11), and one line that reads the
-answer (Rule 7). <sup>g</sup>
+answer (Rule 7), in French a code [A12](#a12). <sup>g</sup>
 
 ## Rules & state
 
@@ -566,6 +566,8 @@ Left out of the scenarios above, by reason:
   - A10 ("For Readers" after a reload showing no saved answer ticked;
     Rule 2b)
   - A11 (the Review step's "Edit" on the "Relation status" panel; Rule 7)
+  - A12 (the question's heading and answers in French, on the wizard, on
+    "Review" and in "Relations"; Fields)
 - **No seed**:
   - "Registration Agency" at "Crossref": the deposited record carrying
     the relation (Settings bullet 2; Rule 10): no deposit or export
@@ -586,8 +588,8 @@ Left out of the scenarios above, by reason:
 
 ## Findings register
 
-Verdicts are the author's judgment (claude, 2026-09-27), unreviewed unless
-an entry notes otherwise; the team settles them on spec review.
+Verdicts are the author's judgment (claude, 2026-09-27; addition
+2026-12-24), unreviewed unless an entry notes otherwise; the team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
@@ -599,6 +601,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A9](#a9) | A preprint's submission "Review" says "not published elsewhere" when the author never answered "Relation status" | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A10](#a10) | After a reload, the wizard's "For Readers" shows the saved relation unticked, and answering again erases the DOI | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [A11](#a11) | The Review step's "Edit" on the "Relation status" panel does nothing | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
+| [A12](#a12) | In French, a preprint's required "Relation status" question is headed "submitted for publication", and its answers show as codes | 🐞 | minor | — |
 | [A4](#a4) | "DOI of the published preprint" refuses a DOI written on its own | ❓ | minor | — |
 | [A5](#a5) | The wizard asks whether the preprint was "submitted for publication elsewhere" but offers no answer for it | ❓ | minor | — |
 | [A6](#a6) | Crossref receives the full web address marked as a DOI | ❓ | invisible | — |
@@ -763,6 +766,24 @@ the top or the "For Readers" panel's "Edit". Since a 2026 change to the
 template hooks, a template fetched from a hook no longer sees the
 calling template's step, so these panels' "Edit" names none.
 Basis: probe, 2026-10-03. <sup>f-a11</sup>
+
+<a id="a12"></a>
+**A12 — In French, a preprint's required "Relation status" question is headed "submitted for publication", and its answers show as codes** · 🐞 · minor.
+An Author with the wizard in French (Canada) reads, on the step "For
+Readers", the required question "Relation status" under the heading
+"Soumis-e pour publication" ("Submitted for publication"). Its three
+answers read "##publication.relation.unknown##",
+"##publication.relation.none##" and
+"##publication.relation.published##", and the DOI box is labelled
+"##publication.relation.vorDoi##". So the heading asks something else, and
+nothing on screen tells the answers apart: the Author has to pick one of
+three codes. "Review" repeats the heading over the chosen code, and the
+workflow's "Relations" panel shows the same heading and codes.
+The codes are what any text without a French translation shows
+([→ Languages & locales](U57-languages-and-locales.md)); the wrong heading
+is a translation of another text. In English the question reads as it
+should.
+Basis: probe, 2026-12-24. <sup>f-a12</sup>
 
 ---
 
@@ -1294,6 +1315,18 @@ in both `review-relation.tpl` and `review-license.tpl`, so neither
 panel's "Edit" jump back to its step. Live-probed 2026-09-27 on five
 runs over two drafts.
 Issue report: [pkp-e2e#675](https://github.com/pkp/e2e/issues/675) ([docs/issues/U75-A11-review-panel-edit-stays-on-review.md](../issues/U75-A11-review-panel-edit-stays-on-review.md)).
+
+<a id="fn-f-a12"></a>
+**f-a12** — Live-probed 2026-12-24, two runs on OPS `main` (02762db6f4), a
+scratch server in English and French (kept script
+`shared/playwright/checks/U21/I1224b/i1224b.js`, `PART=relation`): the
+heading and the codes as quoted, on "For Readers", on "Review" and in the
+workflow's "Relations" panel, where the DOI box was not opened; the same
+screens in English read as Fields and Rule 7 give them. In ops
+`locale/fr_CA/submission.po` `publication.relation.label` is "Soumis-e pour
+publication", marked fuzzy; `publication.relation.none`,
+`publication.relation.published` and `publication.relation.vorDoi` have an
+empty translation, and `publication.relation.unknown` is not in the file.
 
 ## Reference — entry points & surfaces
 

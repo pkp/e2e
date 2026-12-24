@@ -6,7 +6,7 @@
  * docs/specs/U21-submission-wizard.md). One test per canonical scenario a
  * press runs, in OMP vocabulary (press, monograph, Submission Type, "Cover
  * Note to Editor" — glossary substitution): common scenarios 1–11, 16 and
- * 17, then the OMP-specific scenarios 13 and 14 plus the press absence of
+ * 17, then the OMP-specific scenarios 13, 14 and 18 plus the press absence of
  * scenario 12's section machinery (OMP1). Scenario 15 is OPS-only (galley
  * intake) and has no press analogue. What the scenarios leave out is the
  * spec's Coverage section.
@@ -27,6 +27,10 @@
  * - A8 (🐞): S11's auto-assignment half runs on the seeded press — the
  *   install's oldest context, where assignment works; nothing is asserted
  *   about auto-assignment on scratch presses.
+ * - A18 (🐞): S3's two "left by Back" bullets press within a minute of the
+ *   last save.
+ * - A39 (❓): S5 does not open "Change Submission Settings" again after
+ *   closing it without "Save".
  * - A24 (🐞): S3 reopens its drafts only through My Submissions' "Complete
  *   submission" (and the emailed link), never by a reload or a typed
  *   "#…" address, which open "Upload Files".
@@ -47,7 +51,7 @@
  * "signed in afresh in another tab" is a second tab of the Author's own
  * browser context signing out through the user menu and back in. S3 runs on
  * the page's own clock, moved instead of waited out. The
- * settings scenarios 7, 8, 9 and 13 switch their setting through the
+ * settings scenarios 7, 8, 9, 13 and 18 switch their setting through the
  * manager's own screen, as the spec's bullets say. All tests run in the
  * parallel `omp` project; nothing global is touched.
  */
@@ -105,6 +109,14 @@ const {
     saveForLater,
     cancelDraft,
     openChangeSettings,
+    stepSaveCarrying,
+    closeChangeSettings,
+    noContributorsLine,
+    seriesRadio,
+    pickSeriesAndReview,
+    sectionClosedHeading,
+    continueInAnyLanguage,
+    confirmSubmitInFrench,
 } = require('../pages/SubmissionWizardPages.js');
 const {
     openEditorial,
@@ -114,7 +126,11 @@ const {
 } = require('../pages/ReviewStagePages.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmissionsPage.js');
-const {getPassword} = require('../../../../shared/playwright/data/users.js');
+const {EditorialDashboardPage} = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
+const {LanguageMenu} = require('../../../../shared/playwright/pages/LanguagesPages.js');
+const {SectionsTab} = require('../../../../shared/playwright/pages/SectionsPages.js');
+const {UsersListPage} = require('../../../../shared/playwright/pages/UsersManagementPages.js');
+const {getPassword, getEmail} = require('../../../../shared/playwright/data/users.js');
 const {closeTab} = require('../../../../shared/playwright/support/tabs.js');
 
 const PK = 'publicknowledge';
@@ -149,7 +165,9 @@ async function seedPress(ompApi, tag, userKeys, {settings = {}, context = {}, us
     const roleByKey = {
         manager: ['manager'],
         editor: ['editor'],
+        productionEditor: ['productionEditor'],
         author: ['author'],
+        author2: ['author'],
         seriesEditor: ['sectionEditor'],
         reader: ['reader'],
         reader2: ['reader'],
@@ -730,23 +748,60 @@ test.describe('Submission wizard (U21)', () => {
         await expect(currentRailStep(page)).toHaveText(reviewStep, {timeout: 20_000});
         await expect(currentRailStep(page)).not.toContainText(STEPS.files);
 
-        // Control: a third draft, moved to "Details" by "Continue" and
+        // Left by "Back" straight after typing (Rule 9): on a third, fresh
+        // draft, type in "Title" on
+        // "Details" and at once press "Back": "Upload Files" shows. The
+        // save the move sends carries the text; its answer is waited for
+        // (armed before the press), then the page is reloaded and "Details"
+        // reopened by "Continue".
+        const tab = await page.context().newPage();
+        await tab.goto(wizardUrl(press.path, third.submissionId));
+        await expectWizardOpen(tab);
+        await expectStep(tab, STEPS.files);
+        await continueTo(tab, STEPS.details);
+        await expect(richTextBody(tab, CONTROLS.title)).toHaveText(`Submission ${tag}c`);
+        const leftByBack = stepSaveCarrying(tab, 'Left by Back');
+        await fillRichText(tab, CONTROLS.title, 'Left by Back');
+        await backTo(tab, STEPS.files);
+        await leftByBack;
+        await tab.reload();
+        await expectWizardOpen(tab);
+        await expectStep(tab, STEPS.files);
+        await continueTo(tab, STEPS.details);
+        await expect(richTextBody(tab, CONTROLS.title)).toHaveText('Left by Back');
+
+        // Left by the browser's Back button: the same, the browser's own
+        // Back pressed in place of the footer's.
+        const leftByBrowser = stepSaveCarrying(tab, 'Left by the browser');
+        await fillRichText(tab, CONTROLS.title, 'Left by the browser');
+        await tab.goBack();
+        await expectStep(tab, STEPS.files);
+        await leftByBrowser;
+        await tab.reload();
+        await expectWizardOpen(tab);
+        await expectStep(tab, STEPS.files);
+        await continueTo(tab, STEPS.details);
+        await expect(richTextBody(tab, CONTROLS.title)).toHaveText('Left by the browser');
+
+        // Control: the third draft, moved to "Details" by "Continue" and
         // never saved for later, reopens from My Submissions at "Upload
         // Files" (Rule 6).
-        await page.goto(wizardUrl(press.path, third.submissionId));
-        await expectWizardOpen(page);
-        await continueTo(page, STEPS.details);
-        await mySub.goto();
-        const row = await mySub.findRowByTag(`${tag}c`);
-        await mySub.completeSubmissionButton(row).click();
-        await expectWizardOpen(page);
-        expect(page.url()).toContain(`id=${third.submissionId}`);
-        await expectStep(page, STEPS.files);
+        const tabSub = new MySubmissionsPage(tab, press.path);
+        await tabSub.goto();
+        await tabSub.searchFor('browser');
+        const row = tabSub.row('Left by the browser');
+        await expect(row).toBeVisible({timeout: 30_000});
+        await tabSub.completeSubmissionButton(row).click();
+        await expectWizardOpen(tab);
+        expect(tab.url()).toContain(`id=${third.submissionId}`);
+        await expectStep(tab, STEPS.files);
     });
 
     test('S4: cancel a draft; a manager cancels another author\'s; an assigned series editor gets no Cancel', async ({ompApi, pkpMail, asUser}, testInfo) => {
         const tag = makeTag(testInfo, 'u21s4');
-        const press = await seedPress(ompApi, tag, ['author', 'manager', 'seriesEditor']);
+        const press = await seedPress(ompApi, tag, [
+            'author', 'manager', 'seriesEditor', 'editor', 'productionEditor',
+        ]);
         const author = press.users.author;
         const manager = press.users.manager;
         const own = await seedDraft(ompApi, tag, {
@@ -765,6 +820,17 @@ test.describe('Submission wizard (U21)', () => {
             context: press.path,
             submitter: author.username,
         });
+        // The Press editor's and the Production Editor's drafts.
+        const editors = [
+            {key: 'editor', suffix: 'd'},
+            {key: 'productionEditor', suffix: 'e'},
+        ];
+        for (const item of editors) {
+            item.draft = await seedDraft(ompApi, `${tag}${item.suffix}`, {
+                context: press.path,
+                submitter: author.username,
+            });
+        }
         const ownUrl = wizardUrl(press.path, own.submissionId);
         const otherUrl = wizardUrl(press.path, other.submissionId);
 
@@ -797,14 +863,15 @@ test.describe('Submission wizard (U21)', () => {
         await expect(page.getByRole('link', {name: 'Return to your dashboard'})).toBeVisible();
 
         // The draft is gone from My Submissions: the author's "Active
-        // submissions" view counts the two drafts left and lists them
+        // submissions" view counts the four drafts left and lists them
         // (positive control, read the same way), and no row carries the
         // cancelled draft's title.
         const mySub = new MySubmissionsPage(page, press.path);
         await mySub.goto();
-        await mySub.expectViewHeading('Active submissions', 2);
-        await expect(mySub.row(`Submission ${tag}b`)).toBeVisible();
-        await expect(mySub.row(`Submission ${tag}c`)).toBeVisible();
+        await mySub.expectViewHeading('Active submissions', 4);
+        for (const suffix of ['b', 'c', 'd', 'e']) {
+            await expect(mySub.row(`Submission ${tag}${suffix}`)).toBeVisible();
+        }
         await expect(mySub.row(new RegExp(`Submission ${tag}(?![a-z0-9])`))).toHaveCount(0);
 
         // The deleted draft's wizard address, noted before cancelling, now
@@ -827,10 +894,32 @@ test.describe('Submission wizard (U21)', () => {
         await expect(footer(managerPage).locator('#cancelSubmission')).toBeVisible();
         await cancelDraft(managerPage);
 
-        // Mailboxes: no email arrives on either cancel, in the author's
+        // Editor and Production Editor on an author's draft: each opens the
+        // wizard of one of the two drafts, is offered "Cancel" and lands on
+        // "Submission cancelled"; the author's My Submissions then lists
+        // neither (positive control: the spare draft, the one row left of
+        // the four listed above).
+        for (const {key, draft} of editors) {
+            const rolePage = await (await asUser(press.users[key].username)).newPage();
+            await rolePage.goto(wizardUrl(press.path, draft.submissionId));
+            await expectWizardOpen(rolePage);
+            await expect(
+                footer(rolePage).locator('#cancelSubmission'),
+                `${key}: "Cancel" in the footer`
+            ).toBeVisible();
+            await cancelDraft(rolePage);
+        }
+        await mySub.goto();
+        await mySub.expectViewHeading('Active submissions', 1);
+        await expect(mySub.row(`Submission ${tag}c`)).toBeVisible();
+        for (const suffix of ['d', 'e']) {
+            await expect(mySub.row(`Submission ${tag}${suffix}`)).toHaveCount(0);
+        }
+
+        // Mailboxes: no email arrives on any cancel, in the author's
         // mailbox or the manager's. Positive control taken the same way:
         // the author's "Save for Later" on the spare draft, whose email is
-        // sent after both cancels, so it bounds the silence.
+        // sent after the cancels, so it bounds the silence.
         await page.goto(wizardUrl(press.path, spare.submissionId));
         await expectWizardOpen(page);
         await saveForLater(page);
@@ -889,6 +978,25 @@ test.describe('Submission wizard (U21)', () => {
             'Submitting an Edited Volume in French (Canada).',
             {timeout: 30_000}
         );
+
+        // The panel closed without "Save": "Change" again, the Submission
+        // Type the draft does not have picked and the panel's "Close"
+        // pressed: nothing is asked (no browser question, no window left
+        // open) and the line still names the type just saved.
+        const asked = [];
+        const onDialog = async (dialog) => {
+            asked.push(dialog.type());
+            await dialog.accept();
+        };
+        page.on('dialog', onDialog);
+        const unsaved = await openChangeSettings(page);
+        await expect(unsaved.getByRole('radio', {name: WORK_TYPES.editedVolume})).toBeChecked();
+        await unsaved.getByRole('radio', {name: WORK_TYPES.monograph}).check();
+        await closeChangeSettings(page, unsaved);
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        expect(asked, 'nothing asked on closing the panel').toEqual([]);
+        page.off('dialog', onDialog);
+        await expect(submittingToLine(page)).toContainText('Submitting an Edited Volume in French (Canada).');
 
         // Review, one panel per language: the Details and For the Editors
         // panels each appear twice, once per language (Rule 12); Files once
@@ -1031,7 +1139,7 @@ test.describe('Submission wizard (U21)', () => {
         await expect(submitButton(page)).toBeEnabled();
 
         // A section that waives abstracts: a press has no section at intake
-        // and requires an abstract only if its setup says so (OMP1, Rule
+        // and never requires an abstract (OMP1, Rule
         // 13), so any draft reaches Review with the abstract empty and no
         // abstract complaint. A third draft, begun from the start form so
         // nothing is filled in: on Details the "Abstract" label carries no
@@ -1173,10 +1281,11 @@ test.describe('Submission wizard (U21)', () => {
     test('S9: a user with no submitting role is enrolled as Author; without self-registration the start screen refuses', async ({ompApi, asUser}, testInfo) => {
         const tag = makeTag(testInfo, 'u21s9');
         // A fresh scratch press (its roles never edited, Rule 3a) with a
-        // Press Manager, a Press editor, a Series editor and an Author, each
-        // holding that one role, and two roleless readers.
+        // Press Manager, a Press editor, a Production Editor, a Series editor
+        // and an Author, each holding that one role, and two roleless
+        // readers.
         const press = await seedPress(ompApi, tag, [
-            'manager', 'editor', 'seriesEditor', 'author', 'reader', 'reader2',
+            'manager', 'editor', 'productionEditor', 'seriesEditor', 'author', 'reader', 'reader2',
         ]);
 
         // The bare reader holds no Author role yet: the profile's Roles tab
@@ -1208,12 +1317,37 @@ test.describe('Submission wizard (U21)', () => {
         await readerPage.getByRole('tab', {name: 'Roles'}).click();
         await expect(currentContextAuthorBox(readerPage)).toBeChecked({timeout: 20_000});
 
+        // A Production Editor starts a submission: the start form offers no
+        // "Submit As" (positive control: "Submission Type", read the same
+        // way); the wizard opens on "Upload Files", and "Contributors"
+        // lists nobody (Rule 5).
+        const production = press.users.productionEditor;
+        const productionPage = await (await asUser(production.username)).newPage();
+        await productionPage.goto(startUrl(press.path));
+        await expect(startFormLegend(productionPage, 'Submission Type')).toBeVisible({timeout: 20_000});
+        await expect(startFormLegend(productionPage, 'Submit As')).toHaveCount(0);
+        await beginSubmission(productionPage, {title: 'Production start', workType: WORK_TYPES.monograph});
+        await continueTo(productionPage, STEPS.details);
+        await continueTo(productionPage, STEPS.contributors);
+        await expect(noContributorsLine(productionPage)).toBeVisible({timeout: 20_000});
+        await expect(contributorRows(productionPage)).toHaveCount(0);
+
+        // The manager's "Users" list names that one role in their row, no
+        // author role added (positive control: the first reader's row, read
+        // the same way, names the Author role their start added).
+        const managerPage = await (await asUser(press.users.manager.username)).newPage();
+        const usersList = new UsersListPage(managerPage, press.path);
+        await usersList.goto();
+        await expect(
+            usersList.rolesCell(usersList.row(press.users.reader.email))
+        ).toContainText('Author');
+        await expect(usersList.rolesCell(usersList.row(production.email))).toHaveText(/^\s*Production editor\s*$/);
+
         // Control: the manager turns off self-registration on the press's
         // self-registering author-role groups — OMP ships TWO (Author and
         // Chapter Author), and the gate only closes when no author-role
         // group self-registers; a second bare reader then gets
         // "Not Allowed" (Rule 3).
-        const managerPage = await (await asUser(press.users.manager.username)).newPage();
         await managerPage.goto(`/index.php/${press.path}/management/settings/access`);
         await managerPage.locator('#roles-button').click();
         for (const roleName of ['Author', 'Chapter Author']) {
@@ -1268,7 +1402,7 @@ test.describe('Submission wizard (U21)', () => {
         // author's and the co-author variant to the other contributor
         // (Side effects; the panel's own mechanics belong to Contributors
         // & affiliations).
-        const press = await seedPress(ompApi, tag, ['author']);
+        const press = await seedPress(ompApi, tag, ['author', 'author2', 'manager']);
         const author = press.users.author;
         const contributorEmail = `${tag}contrib@mail.test`;
         const seeded = await seedDraft(ompApi, tag, {
@@ -1279,6 +1413,53 @@ test.describe('Submission wizard (U21)', () => {
         await submitWithCoauthor(page, press.path, seeded, tag, contributorEmail);
         await pkpMail.find({to: author.email, subject: ACK_SUBJECT, timeoutMs: 30_000});
         await pkpMail.find({to: contributorEmail, subject: COAUTHOR_ACK_SUBJECT, timeoutMs: 30_000});
+
+        // A second Author and two other contributors: a draft with a second
+        // Author assigned as a participant and two contributors with emails
+        // of their own. One acknowledgement goes to both Authors together,
+        // greeting both by name, and one co-author message to both
+        // contributors together; each mailbox holds the one message (the
+        // same message ID in both, and one per mailbox).
+        const twoTag = `${tag}t`;
+        const second = press.users.author2;
+        const others = ['x', 'y'].map((key) => ({
+            givenName: `Other${key}`,
+            familyName: 'Contributor',
+            email: `${twoTag}${key}@mail.test`,
+        }));
+        const two = await seedDraft(ompApi, twoTag, {
+            context: press.path,
+            submitter: author.username,
+            participants: [{username: second.username, role: 'author'}],
+            contributors: others,
+        });
+        await page.goto(wizardUrl(press.path, two.submissionId));
+        await expectWizardOpen(page);
+        await completeAndSubmitDraft(page, `ms-${twoTag}.txt`);
+        const oneMessageTo = async (emails, subject) => {
+            const found = [];
+            for (const to of emails) {
+                found.push(await pkpMail.find({to, subject, contains: `Submission ${twoTag}`, timeoutMs: 30_000}));
+                expect(await pkpMail.count({to, subject, contains: `Submission ${twoTag}`}), to).toBe(1);
+            }
+            expect(found[1].ID, `one message for ${emails.join(' and ')}`).toBe(found[0].ID);
+            const message = await pkpMail.fullMessage(found[0].ID);
+            expect(message.To.map((r) => r.Address).sort()).toEqual([...emails].sort());
+            return message.Text.replace(/\s+/g, ' ');
+        };
+        const jointAck = await oneMessageTo([author.email, second.email], ACK_SUBJECT);
+        const greeting = jointAck.slice(0, jointAck.indexOf('Thank you for your submission'));
+        expect(greeting).toContain(author.name);
+        expect(greeting).toContain(second.name);
+        const jointCoauthor = await oneMessageTo(others.map((o) => o.email), COAUTHOR_ACK_SUBJECT);
+        expect(jointCoauthor).toContain('You have been named as a co-author');
+        // …and nothing else: neither contributor got the Authors' message,
+        // nor the second Author the contributors' (each mailbox's own
+        // message, found above, bounds the read).
+        for (const other of others) {
+            expect(await pkpMail.count({to: other.email}), other.email).toBe(1);
+        }
+        expect(await pkpMail.count({to: second.email}), second.email).toBe(1);
 
         // Copies: a press whose Emails screen copies the press contact and
         // an extra address (seeded through the acknowledgement copy keys).
@@ -1361,52 +1542,123 @@ test.describe('Submission wizard (U21)', () => {
     test('S11: editors learn of the new submission', async ({ompApi, pkpMail, asUser}, testInfo) => {
         const tag = makeTag(testInfo, 'u21s11');
 
-        // First half — a submission into a series with configured series
-        // editors: they are assigned (seeded press, where auto-assignment
-        // works; the assignment email itself belongs to Stage
-        // participants).
-        const assigned = await ompApi.createSubmission({
-            tag: `${tag}a`,
-            context: PK,
-            submitter: 'author.alex',
-            series: 'monographs',
-        });
-        const mayaPage = await (await asUser('manager.maya')).newPage();
-        const modal = await openEditorial(mayaPage, PK, assigned.submissionId);
-        const participants = secondaryRegion(modal);
-        await expect(participants.getByText('Ana Section Editor')).toBeVisible({
-            timeout: 20_000,
-        });
-        await expect(participants.getByText('Diana Editor')).toBeVisible();
+        // The series with an editor (a press's section): on the seeded
+        // press, the install's first, where the assignment works (A8), the
+        // author picks "Monographs" on "For the Editors" and submits. Its
+        // Series editor gets the assignment email, finds the submission on
+        // their Dashboard and is listed in its Participants panel, with the
+        // series' other configured editor.
+        const assignedTag = `${tag}a`;
+        const assignedTitle = `Submission ${assignedTag}`;
+        const assigned = await seedDraft(ompApi, assignedTag, {files: [{file: 'article.pdf'}]});
+        const alexPage = await (await asUser('author.alex')).newPage();
+        await alexPage.goto(wizardUrl(PK, assigned.submissionId, {localePrefix: PK_PREFIX}));
+        await expectWizardOpen(alexPage);
+        await expectStep(alexPage, STEPS.files);
+        await pickSeriesAndReview(alexPage, 'Monographs');
+        await expect(problemsBanner(alexPage)).toHaveCount(0);
+        await confirmSubmit(alexPage);
 
-        // Second half — no series, nobody assigned: every press manager
-        // gets the needs-an-editor email and a task notification (Side
-        // effects; scratch press so the recipient is a unique throwaway).
-        const press = await seedPress(ompApi, tag, ['manager', 'author']);
-        const draft = await seedDraft(ompApi, tag, {
-            context: press.path,
-            submitter: press.users.author.username,
-        });
-        const authorPage = await (await asUser(press.users.author.username)).newPage();
-        await authorPage.goto(wizardUrl(press.path, draft.submissionId));
-        await expectWizardOpen(authorPage);
-        await completeAndSubmitDraft(authorPage, `ms-${tag}.txt`);
-
-        await pkpMail.find({
-            to: press.users.manager.email,
-            subject: NEEDS_EDITOR_SUBJECT,
-            contains: tag,
+        const assignment = await pkpMail.find({
+            to: getEmail('sectioneditor.ana'),
+            contains: assignedTitle,
             timeoutMs: 30_000,
         });
+        expect(assignment.Subject).toMatch(/^You have been assigned as an editor on a submission to /);
+        const anaPage = await (await asUser('sectioneditor.ana')).newPage();
+        const dashboard = new EditorialDashboardPage(anaPage, PK);
+        await dashboard.goto();
+        await dashboard.expectViewHeading('Assigned to me');
+        await expect(await dashboard.findRowByTag(assignedTag)).toContainText(assignedTitle);
+        const modal = await openEditorial(anaPage, PK, assigned.submissionId);
+        const participants = secondaryRegion(modal);
+        await expect(participants.getByText('Ana Section Editor')).toBeVisible({timeout: 20_000});
+        await expect(participants.getByText('Diana Editor')).toBeVisible();
 
+        // The section with none, and "Submitted in French": one submit, of
+        // a draft with no series on a scratch press (its manager a unique
+        // throwaway address), made in French, carries both bullets: the
+        // manager gets the needs-an-editor email and the Tasks entry, and
+        // the emails are in the author's language (Side effects). The
+        // email's English wording is read in S10.
+        // The press's interface languages are English and French, French
+        // among its form and submission languages too.
+        const locales = ['en', 'fr_CA'];
+        const press = await seedPress(ompApi, tag, ['manager', 'author'], {
+            context: {supportedLocales: locales, supportedSubmissionLocales: locales, supportedFormLocales: locales},
+        });
+        const frenchTag = `${tag}f`;
+        const french = await seedDraft(ompApi, frenchTag, {
+            context: press.path,
+            submitter: press.users.author.username,
+            files: [{file: 'article.pdf'}],
+        });
+        const authorPage = await (await asUser(press.users.author.username)).newPage();
+
+        // The author switches the interface to French under their initials,
+        // opens the complete draft with no series, types a comment on the
+        // fourth step and submits it with "Soumettre".
+        await authorPage.goto(`/index.php/${press.path}/en/dashboard/mySubmissions`);
+        await new LanguageMenu(authorPage).choose(/^français/, 'fr_CA');
+        await authorPage.goto(wizardUrl(press.path, french.submissionId, {localePrefix: '/fr_CA'}));
+        await expect(authorPage.getByRole('heading', {name: /Faire une soumission/}).first()).toBeVisible({timeout: 20_000});
+        await expect(currentRailStep(authorPage)).toBeVisible();
+        for (let step = 0; step < 3; step++) {
+            await continueInAnyLanguage(authorPage);
+        }
+        await fillRichText(authorPage, CONTROLS.editorNote, 'Une note pour la rédaction.');
+        await continueInAnyLanguage(authorPage);
+        await confirmSubmitInFrench(authorPage);
+
+        // The author's acknowledgement is in French, and so is the
+        // manager's needs-an-editor email, though the manager's interface
+        // is English.
+        const frenchTitle = `Submission ${frenchTag}`;
+        const frenchAck = await pkpMail.find({
+            to: press.users.author.email,
+            contains: frenchTitle,
+            timeoutMs: 30_000,
+        });
+        expect(frenchAck.Subject).toBe(`Accusé de réception de la soumission à U21 Press ${tag}`);
+        const frenchAlert = await pkpMail.find({
+            to: press.users.manager.email,
+            contains: frenchTitle,
+            timeoutMs: 30_000,
+        });
+        expect(frenchAlert.Subject).toBe(
+            `Un-e rédacteur-trice doit être assigné-e à la nouvelle soumission : ${frenchTitle}`
+        );
+        // The header's Tasks panel, in the manager's English, asks for an
+        // editor for that submission.
         const managerPage = await (await asUser(press.users.manager.username)).newPage();
-        await managerPage.goto(`/index.php/${press.path}/dashboard/editorial`);
+        await managerPage.goto(`/index.php/${press.path}/en/dashboard/editorial`);
         const tasks = await openTasksPanel(managerPage);
         await expect(
             tasks.getByText(
                 'A new monograph has been submitted to which an editor needs to be assigned.'
             ).first()
         ).toBeVisible({timeout: 20_000});
+        await expect(tasks).toContainText(frenchTitle);
+        // The workflow, in the manager's English, lists the comment as a
+        // discussion with a French title.
+        const workflow = await openEditorial(managerPage, press.path, french.submissionId);
+        const discussions = workflow.locator('[data-cy="discussion-manager"]').first();
+        await expect(
+            discussions.getByRole('heading', {name: 'Desk Review Tasks & Discussions'})
+        ).toBeVisible({timeout: 30_000});
+        await expect(
+            discussions.getByRole('row').filter({hasText: 'Note de couverture pour le rédacteur en chef'})
+        ).toBeVisible({timeout: 30_000});
+
+        // Control: the seeded press's manager holds no "needs an editor"
+        // email for the first submission, the one that got its editor. The
+        // same alert for the other press's later submit has arrived in its
+        // manager's mailbox (found above), which bounds the read.
+        await pkpMail.expectNone({
+            to: getEmail('manager.maya'),
+            contains: assignedTitle,
+            afterControl: {to: press.users.manager.email, contains: frenchTitle, timeoutMs: 30_000},
+        });
     });
 
     test('S12 (absence): a press intakes by work type — no section anywhere', async ({ompApi, asUser}, testInfo) => {
@@ -1808,5 +2060,101 @@ test.describe('Submission wizard (U21)', () => {
         await openReview(offPage);
         await expect(problemsBanner(offPage)).toHaveCount(0);
         await expect(submitButton(offPage)).toBeEnabled();
+    });
+
+    test('S18: a draft\'s series closes', async ({ompApi, asUser}, testInfo) => {
+        const tag = makeTag(testInfo, 'u21s18');
+        const SERIES = 'Alpha';
+        const contactName = 'U21 Contact';
+        const press = await seedPress(ompApi, tag, ['manager', 'author'], {
+            context: {contactName, contactEmail: `${tag}contact@mail.test`},
+            settings: {series: [{path: 'alpha', title: SERIES}]},
+        });
+        const {manager, author} = press.users;
+        const complete = {context: press.path, files: [{file: 'article.pdf'}]};
+        const authors = await seedDraft(ompApi, `${tag}a`, {...complete, submitter: author.username});
+        const managers = await seedDraft(ompApi, `${tag}m`, {...complete, submitter: manager.username});
+        const noSeries = await seedDraft(ompApi, `${tag}n`, {...complete, submitter: author.username});
+
+        // The given: the author's and the manager's complete drafts, each
+        // with the series picked on "For the Editors" (each passes "Review").
+        const page = await (await asUser(author.username)).newPage();
+        const managerPage = await (await asUser(manager.username)).newPage();
+        for (const [p, draft] of [[page, authors], [managerPage, managers]]) {
+            await p.goto(wizardUrl(press.path, draft.submissionId));
+            await expectWizardOpen(p);
+            await expectStep(p, STEPS.files);
+            await pickSeriesAndReview(p, SERIES);
+            await expect(problemsBanner(p)).toHaveCount(0);
+            await expect(submitButton(p)).toBeEnabled();
+        }
+
+        const closedMessage =
+            `U21 Press ${tag} is not accepting submissions to the ${SERIES} series. ` +
+            `If you need help recovering your submission, please contact ${contactName}.`;
+        const expectSectionClosed = async (p) => {
+            await expect(sectionClosedHeading(p)).toBeVisible({timeout: 30_000});
+            await expect(p.locator('body')).toContainText(closedMessage);
+            await expect(p.locator('.pkpSteps__buttons')).toHaveCount(0);
+        };
+        const mySub = new MySubmissionsPage(page, press.path);
+        const openFromMySubmissions = async (draftTag) => {
+            await mySub.goto();
+            const row = await mySub.findRowByTag(draftTag);
+            await mySub.completeSubmissionButton(row).click();
+        };
+
+        // Closed to authors: the manager ticks the box in the series' "Edit"
+        // window; the author's draft, opened from My Submissions, answers
+        // the "Section Closed" page instead of the wizard (Rule 17).
+        const NOT_DIRECTLY = "Don't allow authors to submit directly to this series.";
+        const settingsPage = await managerPage.context().newPage();
+        const seriesTab = new SectionsTab(settingsPage, press.path, {tab: 'Series', addLabel: 'Add Series'});
+        await seriesTab.goto();
+        const closing = await seriesTab.openEdit(SERIES);
+        await closing.checkbox(NOT_DIRECTLY).check();
+        expect((await closing.saveAndClose()).ok()).toBe(true);
+        await openFromMySubmissions(`${tag}a`);
+        await expectSectionClosed(page);
+
+        // The Press Manager's own draft, closed to authors: the wizard
+        // opens, the series still picked, "Review" raises no complaint
+        // about it and "Submit" is enabled.
+        await managerPage.goto(wizardUrl(press.path, managers.submissionId));
+        await expectWizardOpen(managerPage);
+        await expect(sectionClosedHeading(managerPage)).toHaveCount(0);
+        await continueTo(managerPage, STEPS.details);
+        await continueTo(managerPage, STEPS.contributors);
+        await continueTo(managerPage, STEPS.editors);
+        await expect(seriesRadio(managerPage, SERIES)).toBeChecked();
+        await openReview(managerPage);
+        await expect(reviewPanel(managerPage, 'For the Editors')).toBeVisible();
+        await expect(problemsBanner(managerPage)).toHaveCount(0);
+        await expect(managerPage.getByText(/is not accepting submissions/)).toHaveCount(0);
+        await expect(submitButton(managerPage)).toBeEnabled();
+
+        // Deactivated: the box unticked and saved, the series deactivated
+        // instead: the author's draft answers the same page.
+        await seriesTab.goto();
+        const reopening = await seriesTab.openEdit(SERIES);
+        await expect(reopening.checkbox(NOT_DIRECTLY)).toBeChecked();
+        await reopening.checkbox(NOT_DIRECTLY).uncheck();
+        expect((await reopening.saveAndClose()).ok()).toBe(true);
+        await seriesTab.goto();
+        expect((await seriesTab.confirm(await seriesTab.pressInactive(SERIES))).ok()).toBe(true);
+        await expect(seriesTab.inactiveBox(SERIES)).toBeChecked();
+        await openFromMySubmissions(`${tag}a`);
+        await expectSectionClosed(page);
+
+        // The Press Manager's own draft, deactivated: the same page.
+        await managerPage.goto(wizardUrl(press.path, managers.submissionId));
+        await expectSectionClosed(managerPage);
+
+        // Control: with the series still deactivated, the author's draft
+        // with no series picked opens in the wizard.
+        await openFromMySubmissions(`${tag}n`);
+        await expectWizardOpen(page);
+        expect(page.url()).toContain(`id=${noSeries.submissionId}`);
+        await expect(sectionClosedHeading(page)).toHaveCount(0);
     });
 });

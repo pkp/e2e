@@ -40,9 +40,9 @@ gets the Login page.
 | Action | Who may — and when |
 |--------|--------------------|
 | **Open the Make a Submission start screen** | • any signed-in user, whatever their roles. The screen itself then decides whether they may proceed (Rule 3) <sup>c</sup> |
-| **Start a submission** (press "Begin Submission") | • Author: with their existing role<br>• Journal Manager: with their existing role. On a journal or press only while an author-role group allows self-registration (Rule 3) [A25](#a25); a Preprint Server Manager either way<br>• an Editor who is also an Author: under the role they pick in "Submit As" (Rule 4a). On a preprint server a Preprint Server Manager who is also an Author picks the same way [OPS1](#ops1)<br>• a Section Editor who is also an Author: only as Author. "Submit As" also offers "Section editor", but "Begin Submission" refuses it ⚠ [A14](#a14). On a preprint server a Moderator who is also an Author is not offered the Moderator role and submits as Author<br>• Section Editor with no other role: admitted, but silently enrolled in an author-role group, as in Rule 3a, and their submission is made under that new role instead of their editorial one ⚠ [A9](#a9). A pure Site Administrator likely gets the same treatment; this is unverified, and recorded as an open question ([A9](#a9)). On a preprint server a Moderator with no other role is enrolled on merely opening the start screen [OPS2](#ops2).<br>• any other signed-in user: admitted while an author-role group allows self-registration (Rule 3), and enrolled on "Begin Submission" in an author-role group, not always "Author" (Rule 3a) [A23](#a23). Otherwise they get the "Not Allowed" page. On a preprint server the enrolment happens on merely opening the start screen, so that page shows only on their first visit ⚠ [OPS2](#ops2) <sup>c</sup> |
-| **Open a draft's wizard** (fill, autosave, change settings, save for later, submit) | • the submitting author: their own draft. On a press, a submission made in the "Chapter Author" role opens, but none of its saves goes through (Rule 9b) [OMP4](#omp4)<br>• Journal Manager; Site Administrator: any draft in the journal<br>• assigned Section Editor: drafts a Journal Manager has assigned them to as a participant, through the Participants panel on the draft's workflow screen (see *Stage participants*) <sup>f</sup> |
-| **Cancel a draft** (the footer "Cancel" control, Rule 16) | • the submitting author; Journal Manager; Site Administrator. Only they are shown the control. Behind the scenes the deletion is refused for anyone else; that is a safeguard, not a testable step, because no other role has a control to press. On a preprint server the author's own cancel is refused too ⚠ [OPS3](#ops3) <sup>o</sup> |
+| **Start a submission** (press "Begin Submission") | • Author: with their existing role<br>• Journal Manager: with their existing role. On a journal or press only while an author-role group allows self-registration (Rule 3) [A25](#a25); a Preprint Server Manager either way<br>• {OJS OMP} an Editor with no other role: with that role, whatever the author roles allow<br>• {OJS OMP} a Production Editor with no other role: with that role, only while an author-role group allows self-registration (Rule 3) [A25](#a25)<br>• a user whose only role is another author role ("Translator"; on a press also "Volume editor" or "Chapter Author"): with that role; "Chapter Author" only while an author-role group allows self-registration (Rule 3) [A25](#a25)<br>• an Editor who is also an Author: under the role they pick in "Submit As" (Rule 4a). On a preprint server a Preprint Server Manager who is also an Author picks the same way [OPS1](#ops1)<br>• a Section Editor, a Guest Editor {OJS} or a Funding Coordinator {OJS OMP} who is also an Author: only as Author. "Submit As" also offers their other role, but "Begin Submission" refuses it ⚠ [A14](#a14). A user who is both Section Editor and Funding Coordinator, with no manager or author role, cannot start a submission (Rule 4a). On a preprint server a Moderator who is also an Author is not offered the Moderator role and submits as Author<br>• a Section Editor, a Guest Editor {OJS} or a Funding Coordinator {OJS OMP} with no other role: admitted, but silently enrolled in an author-role group (Rule 3a), and their submission is made under that new role instead of their own ⚠ [A9](#a9). The same happens on a journal or press to a Site Administrator with no manager or author role there. On a preprint server such a Site Administrator, and a Moderator with no other role, are enrolled on merely opening the start screen [OPS2](#ops2)<br>• any other signed-in user: admitted while an author-role group allows self-registration (Rule 3), and enrolled on "Begin Submission" in an author-role group, not always "Author" (Rule 3a) [A23](#a23). Otherwise they get the "Not Allowed" page. On a preprint server the enrolment happens on merely opening the start screen, so that page shows only on their first visit ⚠ [OPS2](#ops2) <sup>c</sup> |
+| **Open a draft's wizard** (fill, autosave, change settings, save for later, submit) | • the submitting author: their own draft. On a press, a submission made in the "Chapter Author" role opens, but of what they enter only the "Cover Note to Editor" is saved (Rule 9b) [OMP4](#omp4)<br>• Journal Manager; Editor and Production Editor {OJS OMP}; Site Administrator: any draft in the journal<br>• assigned Section Editor: drafts a Journal Manager has assigned them to as a participant, through the Participants panel on the draft's workflow screen (see *Stage participants*) <sup>f</sup> |
+| **Cancel a draft** (the footer "Cancel" control, Rule 16) | • the submitting author; Journal Manager; Editor and Production Editor {OJS OMP}; Site Administrator. Only they are shown the control. Behind the scenes the deletion is refused for anyone else; that is a safeguard, not a testable step, because no other role has a control to press. On a preprint server the author's own cancel is refused too ⚠ [OPS3](#ops3) <sup>o</sup> |
 | **See the Saved for Later / Submission complete / Submission cancelled screens** | • whoever may open the underlying submission. The cancelled screen names no submission and shows for anyone signed in <sup>n</sup> |
 | **Reach the wizard from the reader site** ("Make a Submission" block, {OJS OMP}) | • any visitor, once a Journal Manager has enabled the block (Rule 1). It links to the journal's submissions information page, which in turn leads to the wizard <sup>a</sup> |
 
@@ -95,9 +95,12 @@ itself enforces before submission is Rule 13.
      be registered by the editorial staff…". A preprint server asks
      instead whether they hold a manager or author role there, and shows
      the page only on a first visit, which enrols them anyway (Rule 3a).
-     On a journal or press this catches a Journal Manager with no other
-     role (their stock role works in no stage), although a submission
-     they start goes through, made in the manager role ⚠ [A25](#a25).
+     On a journal or press this catches a Journal Manager or a
+     Production Editor with no other role, and on a press a user whose
+     only role is "Chapter Author": as installed, none of these roles
+     works in the Submission stage. While an author role allows
+     self-registration, each of them gets the form and starts a
+     submission in that same role ⚠ [A25](#a25).
    - *Every section closed* {OJS OPS}. Every section is closed to them:
      "…submissions to all sections of this journal have been deactivated
      or restricted…". A section is closed when it has been deactivated,
@@ -112,27 +115,31 @@ itself enforces before submission is Rule 13.
    on "Author" alone leaves the way in open; the page appears only once
    it is off on both {OMP}. On a journal or preprint server only "Author"
    does. <sup>c</sup>
-3a. **The role a user without one is given.** A user with no submitting
-    role who passes the gates (Rule 3) gets no "Submit As". Pressing
-    "Begin Submission" enrolls them in one of the journal's author-role
-    groups, self-registering or not (as installed, "Author" and
-    "Translator" on a journal; "Author", "Chapter Author", "Translator"
-    and "Volume editor" on a press), and the submission is made in it.
-    No rule decides which one. On PostgreSQL (other databases untested):
+3a. **The role a user without one is given.** This is about a user who
+    holds neither a manager-level role (Journal Manager, Editor,
+    Production Editor) nor an author role in the journal, and who passes
+    the gates (Rule 3). A Section Editor is such a user, and so is a Site
+    Administrator with no role in the journal [A9](#a9). They get no
+    "Submit As", unless they hold two of the roles it lists (Rule 4a).
+    Pressing "Begin Submission" enrolls them in one of the journal's
+    author-role groups, self-registering or not (as installed, "Author"
+    and "Translator" on a journal; "Author", "Chapter Author",
+    "Translator" and "Volume editor" on a press), and the submission is
+    made in it. No rule decides which one. On PostgreSQL (other databases
+    untested):
     - While the Author role has never been edited, it is "Author".
     - Once a Journal Manager has saved a change to the Author role
       (Settings › Users & Roles › "Roles", "Edit", "OK"), even one saved
-      back in a second "Edit", it is "Translator" on a journal and
-      "Chapter Author" on a press. Once "Chapter Author" has been edited
-      too, it can be any of the press's author roles: "Translator",
-      "Volume editor" and "Author" have been seen ⚠ [A23](#a23). A
-      submission made as "Chapter Author" cannot be saved (Rule 9b)
-      [OMP4](#omp4).
+      back in a second "Edit", it can be another author role:
+      "Translator" on a journal; "Chapter Author", "Volume editor" or
+      "Translator" on a press. In most journals and presses tried the
+      same steps still gave "Author" ⚠ [A23](#a23). A submission made as
+      "Chapter Author" cannot be completed (Rule 9b) [OMP4](#omp4).
 
     A preprint server has one author-role group, "Author". Merely
     opening the start screen enrolls in it every user who holds no
-    manager or author role there and is not a Site Administrator, a
-    Moderator included, self-registration or not ⚠ [OPS2](#ops2).
+    manager or author role there, a Moderator and a Site Administrator
+    included, self-registration or not ⚠ [OPS2](#ops2).
     <sup>c</sup>
 4. **The start form.** The screen is headed "Make a Submission" and carries
    the start form (fields above), ending in the primary button
@@ -146,17 +153,28 @@ itself enforces before submission is Rule 13.
 4a. **"Submit As".** The list offers the user's roles with submission
     access, and the first one listed is selected when the form opens.
     - No app fixes the order of the list, so which role is preselected
-      depends on the install. On the seeded journal, press and server the
-      editorial role is listed first and selected; on a scratch journal
-      or preprint server "Author" was listed first ⚠ [A21](#a21).
-    - On a journal or press the stock Journal Manager role has no
-      submission access, so a Journal Manager who is also an Author gets
-      no choice. A preprint server's manager role has it: a Preprint
+      depends on the install. On most presses and preprint servers the
+      editorial role is listed first and selected; on a newly made
+      journal it is either that role or "Author". Saving the editorial
+      role under Settings › Users & Roles › "Roles" can put "Author"
+      first ⚠ [A21](#a21).
+    - On a journal or press the stock Journal Manager and Production
+      Editor roles have no submission access, so one who is also an Author
+      gets no choice and submits as Author. A preprint server's manager role has it: a Preprint
       Server Manager who is also an Author is offered "Author" and
       "Preprint Server manager" [OPS1](#ops1).
-    - A Section Editor who is also an Author is offered "Section editor"
-      ("Series editor" on a press), which "Begin Submission" refuses
-      [A14](#a14). A preprint server does not offer its Moderator role.
+    - "Section editor" ("Series editor" on a press), "Guest editor"
+      {OJS} and "Funding coordinator" {OJS OMP} are offered beside
+      "Author", and "Section editor" beside "Journal editor" too, but
+      "Begin Submission" refuses them: the form stays as filled, "You are
+      not allowed to submit in this user role." shows under "Submit As",
+      the foot of the form reads "Please correct one error.", and the
+      notice "The form was not saved because 1 error(s) were encountered.
+      Please correct these errors and try again." shows. A user who is
+      both Section Editor and Funding Coordinator, and holds no manager
+      or author role, is offered only those two, so no choice starts a
+      submission [A14](#a14). A preprint server does not offer its
+      Moderator role.
     - The description reads "Select the role that best describes your
       contribution to this submission." With a manager-level editorial
       role among the options ("Journal editor", "Press editor",
@@ -303,11 +321,13 @@ itself enforces before submission is Rule 13.
    section in English.", with a "Change" control (Rule 11). A press states
    the work type instead ("Submitting a Monograph."). <sup>g</sup>
 7a. **The steps' headings for a screen reader.** A screen reader lists
-    a step's headings under the page's level-1 "Make a Submission:
-    {step}", the step's sections at level 2 ("Upload Files", "Submission
-    Details", "Contributors"). A list inside a section has its heading
-    one level below, at level 3 ("Files" under "Upload Files", "List of
-    Contributors" under "Contributors", "List of Reviewer Suggestions"
+    a step's headings under the page's level-1 heading, which should read
+    "Make a Submission: {step}" but ends in the words of the button beside
+    it, "Make a Submission: Details Save for Later" ⚠ [A40](#a40). The
+    step's sections are at level 2 ("Upload Files", "Submission Details",
+    "Contributors"). A list inside a section has its heading
+    one level below, at level 3 ("Files" under "Upload Files" on a
+    journal or press, "List of Contributors" under "Contributors", "List of Reviewer Suggestions"
     under "Reviewer Suggestions"). A section with no name of its own, such as
     the references box on "Details", or a data availability statement
     or funding statement that follows data citations or Funders
@@ -315,8 +335,7 @@ itself enforces before submission is Rule 13.
     two screens the list skips a level ⚠ [A31](#a31):
     - *Upload Files* on a preprint server: the "Files" list's heading is
       level 4, straight under the level-2 "Upload Files", with no level
-      3 between. On a journal or press "Files" is level 2, like "Upload
-      Files".
+      3 between.
     - *Details* on a press: a level-2 "Chapters" is followed directly by
       a level-4 "Chapters".
     <sup>[fn-a30](#fn-a30)</sup>
@@ -339,10 +358,14 @@ itself enforces before submission is Rule 13.
     or reloaded in a narrow window, though, often keeps the full rail
     running past the right edge, and the page scrolls sideways
     ⚠ [A10](#a10):
-    - On a journal or press, every load at phone width (375 to 540
-      pixels) keeps the full rail, and so do some loads at 700 to 900
-      pixels. A load at 600 pixels collapses.
+    - On a journal or press, every load at phone width (375 and 414
+      pixels) keeps the full rail. From 480 to 900 pixels some loads keep
+      it and others collapse it, at the same width.
     - A preprint server collapses on every load, at every width.
+
+    In a window as narrow as a phone's, the collapsed rail's "Show all
+    steps" button lies partly or wholly under the current step's name,
+    where a tap does nothing ⚠ [A41](#a41).
 
     The "Make a Submission" start screen before the wizard has a
     narrow-window fault of its own (Rule 4, [A22](#a22)).
@@ -389,9 +412,10 @@ itself enforces before submission is Rule 13.
     or discard them ("No, discard unsaved changes"). Closed without an
     answer, by Escape or a click beside it, the dialog leaves the wizard
     saving nothing for the rest of the visit, and what the author types
-    is lost ⚠ [A36](#a36). A reload that lands while a retry is being
-    sent loses the change, with no dialog ⚠ [A28](#a28); a reload between
-    two retries keeps it. <sup>i</sup> <sup>[fn-a28](#fn-a28)</sup>
+    is lost ⚠ [A36](#a36). A reload between two retries keeps the change
+    and opens that dialog; one that lands while a retry is being sent
+    opens none, and the box shows its old text ⚠ [A28](#a28).
+    <sup>i</sup> <sup>[fn-a28](#fn-a28)</sup>
 
     A save on which the server itself fails is kept and resent the same
     way. An import can cause one, on MySQL or MariaDB, when "Details"
@@ -520,7 +544,9 @@ itself enforces before submission is Rule 13.
     Files (summarizing Upload Files), Details, Contributors, For the
     Editors, Reviewer Suggestions when that step is present (Rule 7)
     {OJS OMP}, and the app-specific panels (a License panel on a preprint
-    server [OPS1](#ops1); Chapters on a press [OMP1](#omp1)). On a
+    server [OPS1](#ops1); Chapters on a press [OMP1](#omp1)). A press's
+    "For the Editors" panel leaves out the series picked on that step
+    ⚠ [OMP5](#omp5). On a
     preprint server the Files panel lists the galleys, but only those
     uploaded since the wizard page was last opened or reloaded
     ⚠ [OPS9](#ops9), and in the order they were uploaded: a new order
@@ -560,11 +586,11 @@ itself enforces before submission is Rule 13.
     [Publication metadata](U40-publication-metadata.md)), but a summary
     over it never reaches this check: its save is refused on the way
     (Rule 9b) [A16](#a16). A press
-    requires an abstract only if its setup says so. A submission whose
-    section has since closed is blocked with the section-closed message
-    (Rule 17). Submitting the same draft twice, say from a second browser
-    tab left on Review, is refused. But the refusal ("This submission has
-    already been submitted…") never reaches the screen: the author sees
+    never requires an abstract. Two more things stop "Submit" without the
+    author being told why: the draft was already submitted, say from a
+    second browser tab ("This submission has already been submitted…"), or
+    its section, on a press its series, was closed after "Review" was
+    opened (Rule 17). Neither refusal reaches the screen: the author sees
     only the generic problems banner with nothing flagged below it
     ⚠ [A6](#a6). <sup>m</sup>
 14. **Submitting.** On the Review step the primary button reads "Submit".
@@ -621,9 +647,9 @@ itself enforces before submission is Rule 13.
     is thanked for "your" preprint and invited to post it ⚠ [OPS4](#ops4).
     <sup>n</sup>
 16. **Cancelling.** The wizard footer offers "Cancel" (as a link-style
-    control) to the submitting author, a Journal Manager and a Site
-    Administrator only. It opens the dialog "Cancel submission", which
-    reads "Are you sure you wish to cancel this submission? This will
+    control) to the submitting author, a Journal Manager, an Editor and a
+    Production Editor {OJS OMP}, and a Site Administrator only. It opens
+    the dialog "Cancel submission", which reads "Are you sure you wish to cancel this submission? This will
     delete the submission and all associated data. This action cannot be
     undone." with "OK" / "Cancel". Confirming deletes the draft permanently
     and lands on "Submission cancelled", which offers "Create a new
@@ -639,33 +665,49 @@ itself enforces before submission is Rule 13.
     *Submission stage*). A tab left open on the wizard since before the
     submit still has the control, but "OK" there deletes nothing and brings
     the same empty banner on "Review" [A6](#a6). <sup>o</sup>
-17. <a id="section-closed"></a>**A section that closes mid-draft**
-    {OJS OPS}. If the draft's section is deactivated, or restricted to
-    editors, after the draft was started, a non-editor reopening the wizard
-    gets a "Section Closed" page instead: "{journal} is not accepting
-    submissions to the {section} section. If you need help recovering your
-    submission, please contact {contact}." The same closure blocks the
-    final submit (Rule 13). An editor-only restriction does not block a
-    Site Administrator, Journal Manager or Section Editor: their own
-    draft's wizard opens and "Review" raises no section complaint.
-    Deactivation blocks them like anyone else: reopening their own draft
-    in a deactivated section shows the "Section Closed" page, so the
-    submit check is never reached. A press has no section at intake,
-    so this rule has no press analogue [OMP1](#omp1).
+17. <a id="section-closed"></a>**A section that closes mid-draft.** If the
+    draft's section {OJS OPS} is deactivated, or restricted to editors, after the
+    draft was started, an author reopening the wizard gets a "Section
+    Closed" page instead: "{journal} is not accepting submissions to the
+    {section} section. If you need help recovering your submission, please
+    contact {contact}." "Submit" pressed on a "Review" that was already
+    open is refused too (Rule 13). An editor-only restriction does not
+    block a Site Administrator, Journal Manager, Editor, Production
+    Editor, Section Editor or Guest Editor {OJS}: their own draft's wizard
+    opens and "Review" raises no section complaint. Deactivation blocks
+    them like anyone else: reopening their own draft in a deactivated
+    section shows the "Section Closed" page.
+
+    On a press the same holds for the series picked on "For the Editors"
+    (Rule 7), once a Press Manager deactivates it or ticks "Don't allow
+    authors to submit directly to this series.": the page, headed "Section
+    Closed" as well, reads "{press} is not accepting submissions to the
+    {series} series. If you need help recovering your submission, please
+    contact {contact}." Closed to authors only, a series does not stop the
+    Press Manager, a Press Editor, a Production Editor, a Series Editor or
+    the Site Administrator; deactivated, it stops them too. A draft with
+    no series picked has nothing to close.
     <sup>p</sup>
 
 ## Side effects
 
 All effects fire at the moment of submission (Rule 14) unless noted. On a
-journal or press, a disabled Section Editor on the draft keeps most of them
-from happening (Rule 14a) [A34](#a34).
+journal or press, with a disabled Section Editor, Guest Editor {OJS} or
+Editor on the draft none of the emails, tasks, discussion and log entries
+below come, except the assignment email of an editor added to the draft
+before the disabled one (Rule 14a) [A34](#a34).
+Every email "Submit" sends, the ones to editors and managers included, is
+in the language the author had the wizard in, and so is the title of the
+comments' discussion, whatever language its readers use. <sup>q</sup>
 
 - **Acknowledgement to the submitting author.** Sent when the journal's
   submission-acknowledgement setting is on (a fresh journal defaults to
   emailing all authors) and the submitter chose "Author". A submitter who
-  chose an editorial role in "Submit As" gets none [A7](#a7). Per setup,
-  the journal's contact can be copied and extra copy addresses added. Both ride as blind copies on the
-  submitting author's message only, never as visible copies. A journal or preprint
+  chose an editorial role in "Submit As" gets none [A7](#a7). A second
+  Author on the draft shares the submitter's message, which names both.
+  Per setup, the journal's contact can be copied and extra copy addresses
+  added. Both ride as blind copies on the submitting author's message
+  only, never as visible copies. A journal or preprint
   server takes several extra addresses separated by commas; a press refuses
   such a list with "This is not a valid email address.", though its own
   help text invites one, so a press copies one extra address only
@@ -674,12 +716,15 @@ from happening (Rule 14a) [A34](#a34).
   saying they can post it. In practice no acknowledgement reaches them at
   all ⚠ [OPS5](#ops5). <sup>q</sup>
 - **Acknowledgement to the other contributors.** When the setting is "all
-  authors", every contributor with an email who is not a submitting author
-  gets a separate acknowledgement. <sup>q</sup>
+  authors", the contributors with an email who are not submitting authors
+  get another acknowledgement, "You have been named as a co-author on a
+  submission to {journal}." It is one message addressed to all of them, so
+  each sees the others' addresses. <sup>q</sup>
 - **Section editors are assigned and notified.** The journal's setup can
   pre-assign editorial users per section. Those editors are assigned to
   the new submission and emailed, and it appears on their Dashboard and
-  in the submission's Participants list. The assignment
+  in the submission's Participants list; on a preprint server no email
+  comes ⚠ [OPS10](#ops10). The assignment
   email itself belongs to *Stage participants*. On any journal created
   after the install's first, the assignment silently fails: nobody is
   assigned or emailed, and the needs-an-editor path below fires instead
@@ -694,17 +739,22 @@ from happening (Rule 14a) [A34](#a34).
   section's setup assigned no editor, every Journal Manager, Editor and
   Production Editor gets a task notification ("A new article has been
   submitted to which an editor needs to be assigned.", worded per app)
-  and the "needs an editor" email, unless they have unsubscribed from
-  that email. Editors already on the submission do not count: the alert
+  and the "needs an editor" email. Of a manager's own choices for the
+  row of that same sentence (Profile › "Notifications"), "Do not send me an email for these
+  types of notifications." stops the email. "Enable these types of
+  notifications." unticked stops the task, but the email still comes
+  ⚠ [→ Notifications center A10](U05-notifications-center-and-email-preferences.md#a10).
+  Editors already on the submission do not count: the alert
   still goes out when a Section Editor is on the draft or the submitter
   chose an editorial role, and reaches the submitting Editor too
   ⚠ [A17](#a17). The email keeps its journal wording even on a preprint
   server ⚠ [OPS6](#ops6). <sup>q</sup>
 - **Activity log.** The submit's entry, "Article submitted" ("Initial
   submission completed." on a press, "Preprint submitted" on a preprint
-  server), except after the failed "Submit" of Rule 14a. A "copyright agreed" entry when the
-  copyright box was ticked (Rule 14): "{name} ({username}) agreed to the
-  copyright terms for submission." <sup>q</sup>
+  server), and a "copyright agreed" entry when the copyright box was ticked
+  (Rule 14): "{name} ({username}) agreed to the copyright terms for
+  submission." After the failed "Submit" of Rule 14a neither is written.
+  <sup>q</sup>
 - **The comments box becomes a discussion.** Text entered in the For the
   Editors step's comments box opens as a discussion on the submission,
   titled as the box is (Rule 7), and the discussion's participants are
@@ -721,9 +771,12 @@ from happening (Rule 14a) [A34](#a34).
 - **Editorial task templates run.** Any task templates configured for the
   first workflow stage are instantiated on the new submission (see *Tasks &
   discussions*). <sup>q</sup>
-- **{OPS} DOIs are assigned.** A preprint server configured to register
-  DOIs mints them for the new preprint and its galleys at submission.
-  <sup>q</sup>
+- **{OPS} DOIs are assigned.** On a preprint server that has a DOI prefix
+  and "Automatic DOI Assignment" at "Upon reaching the production stage",
+  the new preprint gets its DOI at the submit, and so do its galleys when
+  "Items with DOIs" includes them. At "Upon publication" and "Never", and
+  on a new server, which has no prefix, it gets none (see
+  [DOIs](U45-dois.md#doi-creation) for every choice). <sup>q</sup>
 - **On Save for Later** (Rule 10): the resume-link email goes to the user
   who pressed the button ⚠ [A2](#a2). <sup>j</sup>
 - **On Cancel** (Rule 16): the draft and everything attached to it are
@@ -754,6 +807,8 @@ them live are the subject of *Submission intake configuration*.
   whose save it refuses (Rule 9b). More than one open section adds the
   "Section" choice to the start form (Rule 4) and the "Submitting to…"
   line with its "Change" control (Rule 11). See *Sections*.
+- **Series** {OMP}: a series that is deactivated or closed to authors stops
+  the drafts that have it picked (Rule 17).
 - **Metadata asked of authors**: each metadata item the journal's setup
   sets to "ask" or "require" during submission adds its field to the
   Details or For the Editors step (Rule 7). Setting it to "require" makes
@@ -835,9 +890,10 @@ them live are the subject of *Submission intake configuration*.
 Scenarios 1 to 4, 6, 14 and 15 run on the seeded journal with ready
 accounts, as do the assigned-editor half of scenario 11 and the
 two install-default bullets of scenario 17; the drafts and submissions are
-scratch, and so is the section that waives abstracts in scenario 6 on a
-preprint server. The others change a journal setting, a section or a
-language, so they run on a scratch journal with throwaway accounts, and
+scratch, and so are the section that waives abstracts in scenario 6 on a
+preprint server and the journal of the Editor's and Production Editor's
+bullet in scenario 4. The others change a journal setting, a section, a
+series or a language, so they run on a scratch journal with throwaway accounts, and
 scenario 10's second contributor and copy addresses are throwaway too.
 The accounts, their passwords, the mail catcher's address and the tooling
 recipe are in the footnote. <sup>s</sup>
@@ -960,14 +1016,25 @@ recipe are in the footnote. <sup>s</sup>
      "Details". Reopen "Upload Files" from the step rail, press "Save for
      Later" again and reopen the draft from My Submissions the same way:
      it reopens on "Review" again.
-   - **Control**: a third draft, moved to "Details" by "Continue" and never
+   - **Left by "Back" straight after typing**: on a third, fresh draft,
+     press "Continue" on "Upload Files", type Left by Back in "Title" on
+     "Details" and at once press "Back": "Upload Files" shows. Wait a few
+     seconds, reload the page and press "Continue": "Details" shows Left by
+     Back in "Title".
+   - **Left by the browser's Back button**: in the same "Title", type Left
+     by the browser instead and at once press the browser's Back button:
+     "Upload Files" shows. Wait a few seconds, reload the page and press
+     "Continue": "Details" shows Left by the browser in "Title".
+   - **Control**: the third draft, moved to "Details" by "Continue" and never
      saved for later, reopens from My Submissions at "Upload Files".
      <sup>j</sup>
 
 4. **Cancel a draft**
 
    Given: Author on their own draft; Journal Manager and a Section Editor
-   assigned as a participant, each on another author's draft.
+   assigned as a participant, each on another author's draft; on a journal
+   or press, also an Editor and a Production Editor, and two more drafts
+   of an author's.
 
    - **The author's own draft**: in the wizard footer press "Cancel": the
      "Cancel submission" dialog reads "Are you sure you wish to cancel this
@@ -976,14 +1043,20 @@ recipe are in the footnote. <sup>s</sup>
      cancelled" screen appears, offering "Create a new submission" and
      "Return to your dashboard", and the draft is gone from My Submissions.
      On a preprint server this bullet passes only for a manager: the
-     author's own confirmation closes the dialog and nothing else happens
-     [OPS3](#ops3).
+     author's own confirmation closes the dialog and the draft survives,
+     with no message why [OPS3](#ops3).
    - **Journal Manager on another author's draft**: open its wizard: the
      footer offers "Cancel"; press it and confirm with "OK": "Submission
      cancelled" appears.
    - **The deleted draft's address**: open the wizard address that draft
      had, noted from the address bar before cancelling: only a bare
      page-not-found error shows, without the journal's design.
+   - **Editor and Production Editor on an author's draft** {OJS OMP}:
+     Editor: open the wizard of one of the two drafts: the footer offers
+     "Cancel"; press it and confirm with "OK": "Submission cancelled"
+     appears. Production Editor: do the same on the other draft:
+     "Submission cancelled" appears. The author of both: My Submissions
+     lists neither.
    - **Mailboxes**: no email arrives, in the author's mailbox or the
      Journal Manager's.
    - **Control**: the Section Editor assigned as a participant to another
@@ -1005,6 +1078,11 @@ recipe are in the footnote. <sup>s</sup>
      language and save: the wizard reloads and the line now names the new
      section and language. On a press the panel offers the Submission Type
      and the language instead [OMP1](#omp1).
+   - **The panel closed without "Save"**: press "Change" again, pick the
+     section the draft had at first (on a press, the Submission Type it
+     does not have) and press the panel's "Close": nothing is asked, and
+     the line beside "Change" still names the section just saved (on a
+     press, the type).
    - **Review, one panel per language**: press "Continue" until "Review":
      the Details and For the Editors panels each appear twice, once per
      language.
@@ -1058,8 +1136,8 @@ recipe are in the footnote. <sup>s</sup>
    - **A section that waives abstracts**: on a third draft, in a section
      that does not require an abstract ("Reviews" on the seeded journal),
      leave the abstract empty and reach "Review": the Details panel raises
-     no abstract complaint. A press has no section at intake and requires
-     an abstract only if its setup says so [OMP1](#omp1).
+     no abstract complaint. A press has no section at intake and never
+     requires an abstract [OMP1](#omp1).
    - **Control**: with every item fixed, the banner is gone and "Submit" is
      enabled, any copyright box ticked (scenario 2). <sup>l</sup>
 
@@ -1093,7 +1171,8 @@ recipe are in the footnote. <sup>s</sup>
 9. **A user with no role submits**
 
    Given: a Journal Manager, an Editor, a Section Editor with no other
-   role and an Author of the journal, and two signed-in users with no role
+   role and an Author of the journal, on a journal or press a Production
+   Editor with no other role too, and two signed-in users with no role
    in it (for example a Reviewer of another journal on the same site, or
    a bare reader account), on a journal whose roles have never been
    edited (Rule 3a).
@@ -1104,6 +1183,14 @@ recipe are in the footnote. <sup>s</sup>
    - **The account afterwards**: it holds the journal's Author role. On a
      preprint server the enrolment happens on merely opening the start
      screen [OPS2](#ops2).
+   - **A Production Editor starts a submission** {OJS OMP}: Production
+     Editor: open "Make a Submission": the start form offers no "Submit
+     As". Type Production start in "Title", pick a Submission Type on a
+     press, tick any confirmation box offered and press "Begin
+     Submission": the wizard opens on "Upload Files". Press "Continue"
+     until "Contributors": the list reads "No items found.". Journal
+     Manager: under Settings › Users & Roles › "Users", the Production
+     Editor's row names that one role, no author role added.
    - **Self-registration off**: Journal Manager: turn off self-registration
      on every author-role group (on a press that means both Author and
      Chapter Author; turning off Author alone leaves the way in open
@@ -1125,8 +1212,16 @@ recipe are in the footnote. <sup>s</sup>
 10. **All contributors are acknowledged**
 
     Given: Author and Journal Manager, on a journal whose "Submission
-    Confirmation" is all authors, the default.
+    Confirmation" is all authors, the default; one draft of the Author's
+    has a second Author assigned to it as a participant and two other
+    contributors, each with an email of their own.
 
+    - **A second Author and two other contributors**: Author: submit that
+      draft: one acknowledgement goes out, addressed to you and the second
+      Author together and greeting both by name, and it is in both
+      mailboxes. One other message, "You have been named as a co-author…",
+      is addressed to the two other contributors together, and it is in
+      both of theirs.
     - **A second contributor**: Author: add a second contributor with a
       distinct email on the "Contributors" step, then submit: two
       acknowledgement emails arrive, one in your mailbox, one in the other
@@ -1151,11 +1246,12 @@ recipe are in the footnote. <sup>s</sup>
 
     Given: Author and Journal Manager, on a journal with one section that
     has a section editor assigned to it and a second section that has
-    none.
+    none, and with English and French as its interface languages.
 
     - **The section with an editor**: Author: submit a fresh submission to
-      it. Section Editor: the assignment email arrives, the submission is
-      on your Dashboard, and the submission's Participants panel lists you.
+      it. Section Editor: the assignment email arrives (on a preprint
+      server none does [OPS10](#ops10)), the submission is on your
+      Dashboard, and the submission's Participants panel lists you.
       On any journal created after the install's first this half fails:
       the editor is never assigned [A8](#a8).
     - **The section with none**: Author: submit a fresh submission to it.
@@ -1163,6 +1259,19 @@ recipe are in the footnote. <sup>s</sup>
       journal wording on a preprint server [OPS6](#ops6)) and the header
       Tasks panel shows "A new article has been submitted to which an
       editor needs to be assigned." (worded per app).
+    - **Submitted in French**: Author: switch the interface to French
+      ("Change Language" in the menu under your initials), open another
+      complete draft in the section with none, type "Une note pour la
+      rédaction." in the fourth step's comments box, press "Soumettre" on
+      the last step and confirm: the acknowledgement in your mailbox is in
+      French, "Accusé de réception de la soumission à {journal}". Journal
+      Manager, with the interface in English: the "needs an editor" email
+      is in French too, "Un-e rédacteur-trice doit être assigné-e à la
+      nouvelle soumission : {title}", and the submission's workflow lists
+      the comment as a discussion with a French title: "Commentaires pour
+      le rédacteur ou la rédactrice" on a journal, "Note de couverture pour
+      le rédacteur en chef" on a press, "Commentaires pour le,la
+      rédacteur-trice" on a preprint server.
     - **Control**: the Journal Manager's mailbox holds no "needs an editor"
       email for the first submission, the one that got its editor.
       <sup>q</sup>
@@ -1174,7 +1283,9 @@ App-specific:
     Given: Journal Manager and Author, on a journal with several open
     sections, one with an abstract word limit of 10 words and one with a
     section policy; the Journal Manager has a complete draft in the section
-    to be restricted and one in the section to be deactivated.
+    to be restricted and one in the section to be deactivated; on a
+    journal, an Editor, a Production Editor and a Section Editor each have
+    a complete draft of their own in the section to be restricted.
 
     - **Restricting and deactivating**: Journal Manager: restrict one
       section to editors and deactivate another.
@@ -1215,6 +1326,9 @@ App-specific:
       on their own draft in the deactivated section, reopening it shows
       the same "Section Closed" page the author gets, and the wizard never
       opens.
+    - **The other editorial roles' drafts** {OJS}: Editor, Production Editor
+      and Section Editor, each on their own draft in the restricted
+      section: the wizard opens, and "Review" raises no section complaint.
     - **Every section closed**: Journal Manager: deactivate the remaining
       open sections too. Author: "Make a Submission" shows the "Not
       Allowed" page with "…submissions to all sections of this journal have
@@ -1222,9 +1336,8 @@ App-specific:
       explanation is a raw locale code [OPS7](#ops7).
     - **Control**: Journal Manager: reactivate a deactivated section: the
       author's start form opens again, that section applied unshown
-      (Rule 4). A press has no section at
-      intake, so this scenario has no press analogue [OMP1](#omp1)
-      (scenario 14). <sup>p</sup>
+      (Rule 4). A press has no section at intake [OMP1](#omp1); its
+      closed series is scenario 18. <sup>p</sup>
 
 13. **Suggest reviewers when asked** {OJS OMP}
 
@@ -1354,6 +1467,30 @@ App-specific:
       seeded journal asks for them by install default), "Details" shows no
       "Keywords" field and "Review" passes without one. <sup>s</sup>
 
+18. **A draft's series closes** {OMP}
+
+    Given: Press Manager and Author, on a press with a series, each with a
+    complete draft of their own that has that series picked on "For the
+    Editors"; the Author has a second draft with no series picked.
+
+    - **Closed to authors**: Press Manager: under Settings › Press ›
+      "Series", open the series' "Edit" window, tick "Don't allow authors
+      to submit directly to this series." and save. Author: open the draft
+      with the series from My Submissions: a page headed "Section Closed"
+      shows instead of the wizard: "{press} is not accepting submissions to
+      the {series} series. If you need help recovering your submission,
+      please contact {contact}."
+    - **The Press Manager's own draft, closed to authors**: Press Manager:
+      open it: the wizard opens, "Review" raises no complaint about the
+      series and "Submit" is enabled.
+    - **Deactivated**: Press Manager: untick that box, save, and deactivate
+      the series instead. Author: open the draft with the series again:
+      the same "Section Closed" page shows, naming the series.
+    - **The Press Manager's own draft, deactivated**: Press Manager: open it
+      again: the "Section Closed" page shows, and the wizard does not open.
+    - **Control**: Author: with the series still deactivated, the draft with
+      no series picked opens in the wizard. <sup>p</sup> <sup>s</sup>
+
 ## Coverage
 
 Left out of the scenarios above, by reason:
@@ -1367,15 +1504,13 @@ Left out of the scenarios above, by reason:
   - scenario 11's automatic assignment on a journal, press or server other than the install's first, its configured editor assigned and emailed and no needs-an-editor alert (A8; the guard its issue report names) [report 2026-10-01]
   - the wizard's heading outline in order on a press's "Details" and a preprint server's "Upload Files", each list's heading one level below its section's {OMP} {OPS} (A31; the guard its issue report names) [report 2026-12-09]
   - an author's plain language summary over the section's word limit saved on "Details" and reported on "Review", with "Submit" disabled until it is shortened (A16; the guard its issue report names) [report 2026-10-01]
-  - a Title typed on "Details" and left at once by "Back", and by the browser's Back button, kept after a reload (Rule 9) [incidental 2026-12-24]
-  - "Submit" pressed and confirmed on "Review" while the network is down: "Error" opens, and after "OK" "Review" stays with "Submit" enabled (Rule 9a) [incidental 2026-12-24]
-  - "Change Submission Settings" closed by "Close" with another choice picked and not saved: the line beside "Change" still names the old one (Rule 11a) [incidental 2026-12-24]
-  - a draft with a disabled second Author on it, no comment typed, submitted as usual: "Submission complete" and the submitting author's acknowledgement (Rule 14a) [incidental 2026-12-24]
 - **Rarely met**:
   - a save on which the server itself fails: "Reconnecting" in the footer, the change resent and saved (Rule 9a)
   - a lost connection ("Reconnecting", the disabled "Save for Later" and "Submit", the retry, the "Unsaved Changes" dialog; Rule 9a): a dropped connection is an accident, not a state an author meets in an ordinary week of submitting
+  - "Submit" pressed and confirmed on "Review" while the network is down: "Error" opens, and after "OK" "Review" stays with "Submit" enabled (Rule 9a): the same accident, falling on the one press of "Submit"
   - Submit As offered to a user with two submitting roles, with the editorial-role hint, and a submission made in an editorial role: its only participant, the Contributors note, the editor-assigned email to the submitter (Rules 4a, 5, 12b; Side effects): a second role with submission access is a grant few authors hold
   - a Section Editor already on the draft emailed at the submit (Side effects, "Editors already on the submission are emailed too"): a Journal Manager seldom adds an editor before the author has submitted
+  - a draft with a disabled second Author on it submitted as usual, with "Submission complete" and the submitting author's acknowledgement (Rule 14a): a second Author's account is seldom disabled while the draft is still being filled in
 - **Nothing new to test**:
   - old bookmarked wizard addresses forwarding to the current wizard (Rule 1): a bookmark from an earlier version is one few authors keep
   - editing the "#…" part of the address to open a step ahead (Rule 8): an author does not edit the address by hand
@@ -1383,26 +1518,29 @@ Left out of the scenarios above, by reason:
   - a change saved by "Continue" or the step rail straight after typing (Rule 9): scenario 3 reads the timer's save, and the move's save is the same request
   - Site Administrator opening any draft and offered "Cancel" (Actors rows 3–4; the Journal Manager's offer, scenario 4)
   - every other role, with no "Cancel" control to press (Actors row 4; the Section Editor's screen, scenario 4)
+  - an Editor, or a user whose only role is "Translator" or "Volume editor", beginning a submission in their own role {OJS OMP} (Actors, "Start a submission"; the Production Editor's, scenario 9)
+  - a Guest Editor's {OJS}, a Moderator's {OPS} or a Site Administrator's own draft in a section restricted to editors, and a Press Editor's, a Production Editor's, a Series Editor's or a Site Administrator's in a series closed to authors {OMP} (Rule 17; the editorial roles' drafts, scenario 12, and the Press Manager's, scenario 18)
+  - a press's empty abstract raising no complaint (Rule 13; scenario 6's first bullet)
   - the closing screens shown to whoever may open the submission, the cancelled screen naming nothing (Actors row 5)
   - a screening plugin granting can-post {OPS} (Settings, "Author screening"; the manager's variants, scenario 15's control)
   - disciplines, supporting agencies, coverage, rights, source and type at their "ask" end (Settings, "Metadata asked of authors"; the same field pattern as subjects, scenario 17)
 - **Register carries it**:
   - A2 (the resume-link email going to a Journal Manager who pressed "Save for Later")
   - A6 (submitting the same draft twice, and "Cancel" in a tab left open after the submit)
-  - A9 (a Section Editor or Site Administrator pressing "Begin Submission")
+  - A9 (a Section Editor, Guest Editor, Funding Coordinator or Site Administrator with no author role pressing "Begin Submission")
   - A10 (the step rail on a wizard opened or reloaded in a narrow window)
   - A12 (the Emails screen showing no acknowledgement option on a journal upgraded from 3.3 with the acknowledgement email off)
-  - A14 (a Section Editor who is also an Author choosing "Section editor" in "Submit As")
+  - A14 (a Section Editor, Guest Editor or Funding Coordinator choosing that role in "Submit As", and a user with only two such roles)
   - A15 (leaving the wizard within a minute of the last save)
   - A16 (a plain language summary over the section's word limit)
   - A17 (the "needs an editor" alert with an editor already on the submission)
   - A18 (a change typed more than a minute after the last save, saved cut after its first letters)
   - A19 (the wizard hung on "Saving" after any save the server refuses, "Disconnected" after such a "Save for Later", the refused value dropped when another box waits, and the reload's "Unsaved Changes")
-  - A21 (the order of the "Submit As" roles, and so the role preselected)
+  - A21 (the order of the "Submit As" roles, and so the role preselected, before and after a role is saved)
   - A22 (the start screen's "Title" box at phone width)
   - A23 (a user with no submitting role starting a submission after the Author role was edited, and "OK" with nothing changed leaving "Author" in place)
   - A24 (a reload, or a bookmark taken from the address bar, opening a saved draft on "Upload Files", and "Save for Later" pressed there)
-  - A25 (a Journal Manager with no other role opening "Make a Submission" with self-registration off on every author-role group, and a start form they loaded earlier)
+  - A25 (a Journal Manager, a Production Editor or a press's Chapter Author with no other role opening "Make a Submission" with self-registration off on every author-role group, and a start form a manager loaded earlier)
   - A26 (a draft's submission date, read in the statistics reports before and after "Submit")
   - A27 (a step's save after signing out in another tab, signed in again there or not, its retries and the reload's "Unsaved Changes")
   - A28 (a reload while the wizard is resending a save)
@@ -1416,23 +1554,23 @@ Left out of the scenarios above, by reason:
   - A37 (text typed and not yet saved when "Save" is pressed in "Change Submission Settings"; Rule 11a)
   - A38 ("Save" in "Change Submission Settings" after signing in afresh in another tab; Rule 11a)
   - A39 ("Change Submission Settings" opened again after closing it without "Save"; Rule 11a)
+  - A40 (the words of "Save for Later" in the page's level-1 heading; Rule 7a)
+  - A41 ("Show all steps" under the current step's name at phone width; Rule 8a)
   - OMP2 (a second copy address on a press)
   - OMP4 (a submission made as "Chapter Author" on a press, its refused saves and the hang)
-  - OPS2 (a Moderator with no other role opening the start screen on a preprint server)
+  - OMP5 (the picked series missing from "Review"'s "For the Editors" panel; Rule 12)
+  - OPS2 (a Moderator, or a Site Administrator, with no manager or author role opening the start screen on a preprint server)
   - OPS4 (a manager reading another author's completion screen)
   - OPS8 (a further galley on a draft that already listed one when the wizard was opened)
   - OPS9 (the Review step's "Files" panel after a reload)
-  - OPS10 (a Moderator already on a preprint at its submission)
+  - OPS10 (no email to a preprint's Moderators at its submission; Side effects; scenario 11 marks it)
   - OPS11 (the Review step's "Files" panel after "Order" on "Upload Files")
   - OPS12 (the start form's reason for a section closed while it was open, on a preprint server)
 - **No seed**:
   - a journal with a task template for the first workflow stage (Side effects, "Editorial task templates run")
-  - a preprint server configured to register DOIs {OPS} (Side effects, "DOIs are assigned")
   - the site-wide substitution of the site's privacy statement (Settings, "Start-of-submission guidance, checklist, privacy statement")
   - the "Before you begin" guidance, and the start form with no checklist or privacy statement configured (Settings, "Start-of-submission guidance, checklist, privacy statement"); no scenario key sets or clears them
   - the reader-site "Make a Submission" block once enabled {OJS OMP} (Actors row 6, Rule 1); no scenario key enables a plugin or places a sidebar block
-  - a press whose setup requires an abstract (Rule 13); no scenario key sets it
-  - a Journal Manager unsubscribed from the "needs an editor" email (Side effects); no scenario key sets a user's email opt-outs
 - **Owned by another feature**:
   - the Upload Files panel and its file types (*Submission files*)
   - the order of galleys no one has ordered yet (*Galleys*)
@@ -1450,6 +1588,8 @@ Left out of the scenarios above, by reason:
   - the submission's arrival on its stage (*Submission stage*)
   - the assignment email (*Stage participants*)
   - the discussion's participants and the tasks (*Tasks & discussions*)
+  - a manager's own choices for the "needs an editor" event (*Notifications center*, scenarios 3 and 4)
+  - the DOIs a preprint gets at the submit {OPS} (*DOIs*, scenario 4)
 
 ## Findings register
 
@@ -1471,9 +1611,9 @@ are the source; badges, Impact and Basis:
 | [A16](#a16) | In the submission wizard, a plain language summary over the word limit is refused with an unexplained "Error" | 🐞 | medium · crash: script | issues (claude), 2026-10-22 — re-verified |
 | [A18](#a18) | Submission wizard saves a field cut off mid-typing when the author starts typing after a quiet minute | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A19](#a19) | After the server refuses one save, the submission wizard hangs on "Saving" and the author cannot submit | 🐞 | medium · crash: script | issues (claude), 2026-10-22 — re-verified |
-| [A21](#a21) | "Submit As" preselects another role for an editor who is also an author once their editorial role is saved | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
+| [A21](#a21) | "Submit As" can preselect another role for an editor who is also an author once their editorial role is saved | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A22](#a22) | On a phone, "Make a Submission" squeezes the "Title" box to nothing, so no submission can be started | 🐞 | medium | issues (claude), 2026-10-15 — re-verified |
-| [A23](#a23) | Once a manager edits the Author role, a user with no role who starts a submission is made "Translator" on a journal, "Chapter Author" on a press | 🐞 | minor | — |
+| [A23](#a23) | Once a manager edits the Author role, a user with no role who starts a submission can be made "Translator" on a journal, "Chapter Author" or "Volume editor" on a press | 🐞 | minor | — |
 | [A24](#a24) | Submission wizard: a reload opens a draft on its first step with the later steps locked, and "Save for Later" there forgets the step reached | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
 | [A25](#a25) | A journal or press manager is turned away from "Make a Submission" once no author role allows self-registration | 🐞 | medium | issues (claude), 2026-11-23 — re-verified |
 | [A27](#a27) | After signing in again in another tab, the submission wizard keeps resending a refused save behind "An unexpected error" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
@@ -1487,6 +1627,8 @@ are the source; badges, Impact and Basis:
 | [A36](#a36) | "Unsaved Changes" closed with Escape or a click beside it turns saving off, and what the author then types is lost | 🐞 | user-visible | — |
 | [A37](#a37) | "Save" in "Change Submission Settings" throws away text typed on the step and not yet saved | 🐞 | user-visible | — |
 | [A38](#a38) | After signing in again in another tab, "Save" in "Change Submission Settings" gives the reason and then stays on "Saving" | 🐞 | minor | — |
+| [A40](#a40) | A screen reader reads the button "Save for Later" into the title of every wizard step | 🐞 | minor | — |
+| [A41](#a41) | On a phone, the wizard's "Show all steps" button is hidden under the current step's name | 🐞 | minor | — |
 | [OMP2](#omp2) | A press refuses the comma-separated "Notify Anyone" list its own help text asks for | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OMP4](#omp4) | On a press, a submission made as "Chapter Author" cannot be completed: its title, files and contributors are refused and the wizard hangs | 🐞 | user-visible · crash: script | — |
 | [OPS3](#ops3) | A preprint author cannot delete their own draft: the wizard's "Cancel" does nothing and My Submissions refuses it | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
@@ -1499,15 +1641,16 @@ are the source; badges, Impact and Basis:
 | [A1](#a1) | Closing submissions does not stop drafts already started; they can still be filled and submitted | ❓ | latent | — |
 | [A2](#a2) | The save-for-later confirmation email goes to whoever pressed the button, not to the submitting author | ❓ | latent | — |
 | [A3](#a3) | The submissions-closed notice shown to would-be authors ends with an instruction meant for managers | ❓ | minor | — |
-| [A9](#a9) | Pressing "Begin Submission" silently enrolls a pure Section Editor as Author, and probably a pure Site Administrator too | ❓ | latent | — |
+| [A9](#a9) | Starting a submission quietly turns a Section Editor or a Site Administrator into an Author | ❓ | latent | — |
 | [A15](#a15) | Leaving the wizard within a minute of the last save drops the change without a question | ❓ | minor | — |
 | [A17](#a17) | "Needs an editor" goes out for a submission that already has an editor on it | ❓ | minor | — |
 | [A26](#a26) | A draft carries a submission date from the moment it was started, and the statistics reports list it under "Date submitted" | ❓ | minor | — |
 | [A39](#a39) | "Change Submission Settings" closed without "Save" opens again with the choice that was not saved | ❓ | minor | — |
-| [OPS2](#ops2) | A preprint server enrolls a visitor with no role, or a Moderator, as Author on merely opening the start screen | ❓ | latent | — |
+| [OMP5](#omp5) | A press's "Review" does not show the series the author chose | ❓ | minor | — |
+| [OPS2](#ops2) | A preprint server enrolls a visitor with no role, a Moderator or a Site Administrator as Author on merely opening the start screen | ❓ | latent | — |
 | [OPS4](#ops4) | The preprint completion screen thanks the viewer, not the submitter | ❓ | latent | — |
 | [OPS6](#ops6) | The "needs an editor" email keeps its journal wording on a preprint server | ❓ | minor | — |
-| [OPS10](#ops10) | A Moderator already on a preprint is not emailed when it is submitted | ❓ | minor | — |
+| [OPS10](#ops10) | No Moderator is emailed when a preprint is submitted, those the section assigns included | ❓ | user-visible | — |
 | [A13](#a13) | Changing the submission language inside the wizard leaves every language-bound value, the copied contributor affiliation and given name included, to be filled for the new language before submitting | ✅ | — | @jarda.kotesovec 2026-09-12 · intended |
 | [OMP1](#omp1) | A press submits by work type (Monograph / Edited Volume), with no section at intake and an optional Series later | ✅ | — | — |
 | [OPS1](#ops1) | A preprint server's wizard is galley-based and single-stage: license & relation questions, moderation-aware messaging, can-post variants | ✅ | — | — |
@@ -1574,8 +1717,8 @@ flagged on any panel and "Submit" now disabled. The app's own refusal,
 submissions dashboard to view it.", never appears.
 The submission went in once, from the first tab, but the author is told
 to fix problems that do not exist. Reloading the tab shows "Submission
-complete". The same empty banner meets an author whose section a
-manager closes to authors while the draft is on "Review"; there a
+complete". The same empty banner meets an author whose section (on a
+press, series) a manager closes while the draft is on "Review"; there a
 reload shows the "Section Closed" page and its reason.
 The banner also answers "Cancel" and "OK" pressed in the tab left open:
 nothing is deleted, and an author who asked to delete the submission is
@@ -1615,37 +1758,38 @@ the same setup works, which hides the fault from a quick check.
 Basis: probe, 2026-10-01. <sup>[q](#fn-q)</sup>
 
 <a id="a9"></a>
-**A9 — Starting a submission quietly turns a Section Editor into an Author** · ❓ · latent.
-The start screen admits a user whose only role is Section Editor on the
-strength of that editorial role. But pressing "Begin Submission" enrolls
-them in an author-role group (Rule 3a), without asking, and without the
+**A9 — Starting a submission quietly turns a Section Editor or a Site Administrator into an Author** · ❓ · latent.
+On a journal or press the start screen admits a user whose only role is
+Section Editor, Guest Editor {OJS} or Funding Coordinator on the strength
+of that role. But pressing "Begin Submission" enrolls them in an
+author-role group (Rule 3a), without asking, and without the
 self-registration check the ordinary sign-up path applies. The submission
-is made under that new role, with the section editor auto-listed as its
-contributor and primary contact (Rule 5). A pure Site Administrator
-likely gets the same treatment. That half is unverified: confirming it
-would permanently change the roles of the one seeded administrator account
-the whole test install depends on, so it awaits a check with a disposable
-administrator.
+is made under that new role, with the user auto-listed as its contributor
+and primary contact (Rule 5). A Site Administrator with neither a manager
+nor an author role in the journal goes the same way. On a preprint server
+opening the start screen has already done it ([OPS2](#ops2)).
 Question: should starting a submission change a section editor's (or
 administrator's) roles? Lean: unintended. The start screen offers the
-editorial role, but the creation step recognizes only manager and author
-roles, and the developers already track the gap behind that mismatch.
-Basis: probe + code inspection (Section Editor); code inspection only
-(Site Administrator). <sup>[fn-a9](#fn-a9)</sup>
+form on the strength of the role they hold, but the creation step
+recognizes only manager and author roles, and the developers already
+track the gap behind that mismatch.
+Basis: probe, 2026-12-24. <sup>[fn-a9](#fn-a9)</sup>
 
 <a id="a10"></a>
 **A10 — Submission wizard opened in a narrow window can keep its full row of steps, running past the window's edge** · 🐞 · low.
 When the submission wizard is opened or reloaded in a window too narrow for
 its row of five steps, the row should shrink to "1/5 steps" with a "Show
 all steps" button. Often it does not: the full row stays and runs past the
-right edge, and the page scrolls sideways. On a journal or press this
-happens on every load at phone width; the row needs a window about 1070
-pixels wide, and some loads at tablet and small-laptop widths keep it too.
+right edge, and the page scrolls sideways. The row needs a window about
+1070 pixels wide. On a journal or press every load at phone width (375 and
+414 pixels) keeps the full row; from 480 to 900 pixels one load keeps it
+and the next, at the same width, may not.
 The steps still work, reached by scrolling sideways. Reloading brings the
 fault back. A preprint server escapes on `main` only because its first step
 finishes loading a moment after the page, and that late change makes the
 wizard check the width again.
-Basis: probe, 2026-10-01. <sup>[h](#fn-h)</sup>
+Basis: probe, 2026-10-01 and 2026-12-24. <sup>[h](#fn-h)</sup>
+Report: refresh owed — the fold of 2026-12-24 (two runs per app, three loads per width) saw every load at 375 and 414 pixels keep the full row on OJS and OMP, and loads at 480 pixels (both), 540 (OJS) and 600 (OMP) keep it on some loads and collapse it on others; the Expected's "on a load in a 600-pixel window" and the Cause's "no late change at 540 pixels or narrower" do not hold, while the Steps' 375 pixels does. New beside it: once a phone-width load does collapse the row, its "Show all steps" button is covered (A41), so a fix of `maybeToggleCollapsedView()` alone brings that up on OJS and OMP. An observation, no class or method changed (2026-12-24)
 
 <a id="a12"></a>
 **A12 — On a journal upgraded from 3.3 with the acknowledgement email off, the Emails settings show no Submission Confirmation option selected** · 🐞 · low.
@@ -1704,11 +1848,17 @@ with "You are not allowed to submit in this user role." under "Submit
 As", and no submission is created. The offer is what is wrong: the
 server refuses a section editor's role for submitting, as 3.4's did, and
 before 3.5 the form never offered it.
+"Guest editor" on a journal and "Funding coordinator" on a journal or press
+are offered and refused the same way, and so is "Section editor" beside
+"Journal editor" ("Series editor" beside "Press editor"). A user who is
+Section Editor and Funding Coordinator, and neither a manager nor an
+author, is offered only those two roles and cannot start a submission at
+all, while either role alone is let in and made an Author [A9](#a9).
 An Editor who is also an Author is not affected: "Journal editor" ("Press
 editor") is offered and accepted. A preprint server never offers its
-Moderator role, so it is not affected either. The same gap turns a
-Section Editor with no other role into an Author [A9](#a9).
-Basis: probe, 2026-10-01. <sup>[fn-a14](#fn-a14)</sup>
+Moderator role, so it is not affected either.
+Basis: probe, 2026-10-01 and 2026-12-24. <sup>[fn-a14](#fn-a14)</sup>
+Report: refresh owed — the fold of 2026-12-24 (two runs, OJS and OMP) walked what the report has from the code: "Guest editor" (OJS) and "Funding coordinator" offered and refused, and "Section editor" ("Series editor") refused beside "Journal editor" ("Press editor"). It also found a user with no way in: Section Editor and Funding Coordinator without Author, both choices refused, so the Way round "choose "Author"" and the Low's "the submission gets started after one refused press" do not hold for them, and the impact is to be read again; the Who names only roles held together with Author. An observation, no class or method changed (2026-12-24)
 
 <a id="a15"></a>
 **A15 — Leaving the wizard drops a change made within a minute of the last save** · ❓ · minor.
@@ -1819,16 +1969,18 @@ Basis: probe, 2026-10-22 and 2026-12-24. <sup>[fn-a19](#fn-a19)</sup>
 Report: refresh owed — the fold of 2026-12-24 (two runs per app) adds to the Summary and Impact: the refused value dropped without a word when a box saved apart was changed after it (a summary, then a reference, on OJS and OPS; a DOI, then the comments, and a license, then the relation status, on OPS), "Submit" enabled again and the submission sent without it, which the "Way round" does not warn of; the hang behind "Disconnected" when "Save for Later" sent the change; and a "Chapter Author"'s "any save", which holds for "Details" (files and contributors are refused without the hang, the "Cover Note to Editor" is saved). An observation, no class or method changed (2026-12-24)
 
 <a id="a21"></a>
-**A21 — "Submit As" preselects another role for an editor who is also an author once their editorial role is saved** · 🐞 · low.
+**A21 — "Submit As" can preselect another role for an editor who is also an author once their editorial role is saved** · 🐞 · low.
 "Make a Submission" asks a user who holds more than one submitting role
 to choose one under "Submit As", and selects the role it lists first.
 No app decides that order: the roles come out as the database returns
-them. An editor who is also an author sees "Journal editor" ("Press
-editor", "Preprint Server manager") listed first and selected, until a
-manager changes an option of that editorial role in Settings › Users &
-Roles › "Roles", even if they change it straight back. From then on
-"Author" is listed first and selected, for every user who holds both
-roles.
+them. On most presses and preprint servers an editor who is also an
+author sees the editorial role ("Press editor", "Preprint Server
+manager") listed first and selected; on a newly made journal it is
+"Author" or "Journal editor". Once a manager changes an option of that
+editorial role in Settings › Users & Roles › "Roles", even if they change
+it straight back, "Author" can be listed first and selected instead, for
+every user who holds both roles. In most journals and presses tried the
+order stayed as it was.
 
 The user can always choose the other role. But which role is selected
 for them depends on the install's history, not on a rule: two installs
@@ -1836,8 +1988,9 @@ with the same roles can differ, and one install's default changes when
 a manager saves a role option that has nothing to do with submitting.
 
 This happens on PostgreSQL, which stores a saved role again at the end
-of its table.
-Basis: probe, 2026-10-15. <sup>[fn-a21](#fn-a21)</sup>
+of its table; that alone does not decide the order.
+Basis: probe, 2026-10-15 and 2026-12-24. <sup>[fn-a21](#fn-a21)</sup>
+Report: refresh owed — the fold of 2026-12-24 (two runs per app, four new contexts each) makes the swap a chance, not a rule: after the editorial role was saved and saved back, "Author" came first in 1 of 8 presses and in none of 8 journals, and stayed second in the one preprint server where the role could be saved; before any save 5 of 8 new journals already listed "Author" first. The title, the Summary's "From then on "Author" is listed first and selected" and the Steps' 5 to 7 promise it every time, and the Cause's "So once "Journal editor" is saved, it is read after "Author"" does not follow from the storage order alone. An observation, no class or method changed (2026-12-24)
 
 <a id="a22"></a>
 **A22 — On a phone, "Make a Submission" squeezes the "Title" box to nothing, so no submission can be started** · 🐞 · medium.
@@ -1861,28 +2014,27 @@ the screen opens, so they get the side menu and the empty box too.
 Basis: probe, 2026-10-15. <sup>[fn-a22](#fn-a22)</sup>
 
 <a id="a23"></a>
-**A23 — Once a manager edits the Author role, a user with no role who starts a submission is made "Translator" on a journal, "Chapter Author" on a press** · 🐞 · minor.
+**A23 — Once a manager edits the Author role, a user with no role who starts a submission can be made "Translator" on a journal, "Chapter Author" or "Volume editor" on a press** · 🐞 · minor.
 A user with no submitting role who presses "Begin Submission" should
 become an author of the journal, and on a journal or press whose Author
 role has never been edited they become "Author" (Rule 3a). Once a
 Journal Manager has saved a change to the Author role, even ticking
 "Consider role in masthead list", "OK", then unticking it, "OK", the
-same press of "Begin Submission" makes them "Translator" on a journal,
-a role the journal does not open to self-registration, and "Chapter
-Author" on a press. Once "Chapter Author" has been edited as well, a
-press gives any of its author roles: "Translator", "Volume editor" and
-"Author" have all been seen. Pressing "OK" in the role's "Edit" window
-without changing anything does not do it. Nothing
-on screen tells the user; the new role shows in the user's row on
-Settings › Users & Roles › "Users".
-On a journal the submission goes ahead under "Translator". On a press
-it cannot be saved at all [OMP4](#omp4).
+same press of "Begin Submission" can make them "Translator" on a
+journal, a role the journal does not open to self-registration, and
+"Chapter Author", "Volume editor" or "Translator" on a press. In most
+journals and presses tried the same steps still gave "Author". Pressing
+"OK" in the role's "Edit" window without changing anything does not do
+it. Nothing on screen tells the user; the new role shows in the user's
+row on Settings › Users & Roles › "Users".
+The submission goes ahead under the new role, except under "Chapter
+Author", where it cannot be completed [OMP4](#omp4).
 As with [A21](#a21), no app decides the order: the user gets whichever
-author-role group the database returns first; on PostgreSQL, the only
-database tried, a role saved again moves to the end of its table. A
-preprint server has a single author-role group, so it is not affected.
-Basis: probe, 2026-10-19 and 2026-11-23. <sup>[fn-a23](#fn-a23)</sup>
-Report: paused — written 2026-10-21, held until a related item is settled before it is published (2026-10-21)
+author-role group the database returns first (PostgreSQL, the only
+database tried). A preprint server has a single author-role group, so it
+is not affected.
+Basis: probe, 2026-10-19, 2026-11-23 and 2026-12-24. <sup>[fn-a23](#fn-a23)</sup>
+Report: paused — before it goes out a refresh is owed: the fold of 2026-12-24 (two runs, four new contexts each) saw the role change in 1 of 8 presses ("Volume editor") and in none of 8 journals after the same saves, so "is made" is "can be made", and the saved role had moved to the end of the table every time, so the storage order alone does not decide; written 2026-10-21, held until a related item is settled before it is published (2026-10-21)
 
 <a id="a24"></a>
 **A24 — Submission wizard: a reload opens a draft on its first step with the later steps locked, and "Save for Later" there forgets the step reached** · 🐞 · low.
@@ -1916,10 +2068,17 @@ manager the Author role lets them in, as an author. Ticking
 self-registration on an author role again does too, but while it is on,
 any registered user can start a submission.
 
-Editors, Section Editors, Authors and every other role that works in the
-submission stage still get the form, and so does a site administrator
-who is a manager there. A preprint server's manager is not affected.
-Basis: probe + walk, 2026-11-23. <sup>[fn-a25](#fn-a25)</sup>
+A Production Editor with no other role is turned away the same way, and
+on a press so is a user whose only role is "Chapter Author", an author
+role the press itself ships. While an author role allows
+self-registration, both begin a submission in that role.
+
+Editors, Section Editors, Authors (a press's Chapter Author excepted) and
+every other role that works in the submission stage still get the form,
+and so does a site administrator who is a manager there. A preprint
+server's manager is not affected.
+Basis: probe, 2026-11-23 and 2026-12-24. <sup>[fn-a25](#fn-a25)</sup>
+Report: refresh owed — the fold of 2026-12-24 (two runs, OJS and OMP) widened the reach: a "Production editor" with no other role, which the report's Reach has from the code, is turned away too, and on a press so is a user whose only role is "Chapter Author", which the report does not name; while an author role allows self-registration each begins a submission in that role. The title, the Summary's "Editors, Section Editors, Authors … still get the form" and the Who name managers only. An observation, no class or method changed (2026-12-24)
 
 <a id="a26"></a>
 **A26 — A draft reads as submitted from the moment it was started** · ❓ · minor.
@@ -2054,6 +2213,8 @@ the server fails and "Review" stays, under "There are one or more problems
 that need to be fixed before you can submit…", with nothing flagged and
 "Submit" disabled.
 The submission has gone in, but neither the author nor a manager is told.
+Of several editors on the draft, one added before the disabled one still
+gets the assignment email; one added after does not.
 The author gets no acknowledgement, the managers get no "needs an editor"
 email or task, and the author's comments for the editor open no discussion.
 A copyright agreement the author ticked is not recorded in the activity log.
@@ -2137,6 +2298,30 @@ Question: should the panel open on the submission's own setting? Lean:
 yes. Closing it reads as leaving the setting alone.
 Basis: probe, 2026-12-24. <sup>[fn-a39](#fn-a39)</sup>
 
+<a id="a40"></a>
+**A40 — A screen reader reads the button "Save for Later" into the title of every wizard step** · 🐞 · minor.
+A screen reader reads each step's page title as "Make a Submission: {step}
+Save for Later", for example "Make a Submission: Details Save for Later".
+The "Save for Later" button at the top of the page is part of the level-1
+heading. The title should be "Make a Submission: {step}" alone, as the
+browser tab has it, with the button beside it. Nothing is lost; the title
+reads as if the step were called that.
+Basis: probe, 2026-12-24. <sup>[fn-a40](#fn-a40)</sup>
+
+<a id="a41"></a>
+**A41 — On a phone, the wizard's "Show all steps" button is hidden under the current step's name** · 🐞 · minor.
+In a window 375 pixels wide the row of steps shrinks to "{n}/5 steps" with
+a "Show all steps" button, which should open the list of steps. On "Upload
+Files" none of the button shows, and on "Details" about a third of it does.
+At 414 pixels a third shows on "Upload Files" and all of it on "Details".
+A tap on the covered part lands on the current step's name and does
+nothing. The keyboard opens the list, "Continue" and "Back" still move, and
+from 480 pixels up the button works.
+A preprint server shows this on every load at phone width. A journal or
+press shows it only when an open wizard is narrowed, because a load there
+keeps the full row ([A10](#a10)).
+Basis: probe, 2026-12-24. <sup>[fn-a41](#fn-a41)</sup>
+
 ### OMP
 
 <a id="omp1"></a>
@@ -2146,8 +2331,9 @@ associated with the book as a whole." or "Edited Volume: Authors are
 associated with their own chapter.", instead of a section. Nothing at
 intake filters by series. The wizard header states the type ("Submitting a
 Monograph."), "Change Submission Settings" offers the type and language, and
-an optional Series choice (default "None") sits in the For the Editors step.
-The Details step additionally lists the book's Chapters, and the Review step
+an optional Series choice (default "None") sits in the For the Editors step;
+a series that later closes stops the draft as a journal's section does
+(Rule 17). The Details step additionally lists the book's Chapters, and the Review step
 summarizes them. Chapter management itself belongs to
 *Chapters & work type* {OMP}. Basis: code inspection; the press replaces the
 section machinery by design. <sup>[fn-omp1](#fn-omp1)</sup>
@@ -2182,11 +2368,20 @@ save of "Details" is refused the same way. A file added on "Upload Files"
 is refused in its row, "You are not allowed to add and edit these files.",
 and the "Add Contributor" window stays open on "Save". So the submission
 can never be completed.
-Two users end up in that role: a user with no submitting role, once a
-manager has edited the Author role ([A23](#a23)), and a user whose only
-author-role group on the press is "Chapter Author". A press's
+Two users can end up in that role: a user with no submitting role, by
+chance, once a manager has edited the Author role ([A23](#a23)), and a user
+whose only author-role group on the press is "Chapter Author". A press's
 "Author" and "Translator" are not affected.
 Basis: probe, 2026-10-19 and 2026-12-24. <sup>[fn-omp4](#fn-omp4)</sup>
+
+<a id="omp5"></a>
+**OMP5 — A press's "Review" does not show the series the author chose** · ❓ · minor.
+The "For the Editors" panel on "Review" lists the step's other fields and
+leaves out the series picked there, so the author cannot check it before
+"Submit" without going back to the step.
+Question: should "Review" name the series? Lean: yes. The panel is where
+the author checks that step's other choices.
+Basis: probe, 2026-12-24. <sup>[fn-omp5](#fn-omp5)</sup>
 
 ### OPS
 
@@ -2216,13 +2411,14 @@ inspection + probe; a deliberate single-stage design. <sup>[fn-ops1](#fn-ops1)</
 On a journal or press, a roleless signed-in user is enrolled in an
 author-role group (Rule 3a) only when their submission is created, and
 opening the start screen changes nobody's roles. On a preprint server a
-user who holds no manager or author role there and is not a Site
-Administrator (a user with no role, or a Moderator) is enrolled as
-Author on opening the "Make a Submission" screen, self-registration or
-not, even when that visit shows "Not Allowed" (Rule 3). Backing out
+user who holds no manager or author role there (a user with no role, a
+Moderator or a Site Administrator) is enrolled as Author on opening the
+"Make a Submission" screen, self-registration or not, even when that visit
+shows "Not Allowed" (Rule 3). Backing out
 leaves the Author role on their account.
 Question: should merely viewing the start screen change a user's roles?
-Lean: no. Enrol at creation, as the other apps do. Basis: probe.
+Lean: no. Enrol at creation, as the other apps do. Basis: probe,
+2026-12-24.
 <sup>[c](#fn-c)</sup>
 
 <a id="ops3"></a>
@@ -2320,16 +2516,20 @@ breaks a further galley's upload [OPS8](#ops8).
 Basis: probe, 2026-10-01. <sup>[fn-ops9](#fn-ops9)</sup>
 
 <a id="ops10"></a>
-**OPS10 — A Moderator already on a preprint is not told it was submitted** · ❓ · minor.
-On a journal or press an editor already on the submission when it is
-submitted gets "You have been assigned as an editor on a submission to
-{journal}" at that moment (Side effects). On a preprint server neither a
-Moderator added to the draft by a Preprint Server Manager nor a
-submitter who chose "Preprint Server manager" gets any such email.
-Question: should a preprint server tell the Moderators already on a
-preprint that it has been submitted? Lean: yes. The journal and the
-press send it for the same event.
-Basis: probe. <sup>[fn-ops10](#fn-ops10)</sup>
+**OPS10 — No Moderator is emailed when a preprint is submitted, those the section assigns included** · ❓ · user-visible.
+On a journal or press the editors the section assigns at the submit, and
+any editor already on the submission, get "You have been assigned as an
+editor on a submission to {journal}" at that moment (Side effects). On a
+preprint server the section's Moderators are assigned, are in the
+Participants list and find the preprint on their Dashboard, but no email
+reaches them. Neither does one reach a Moderator added to the draft by a
+Preprint Server Manager, or a submitter who chose "Preprint Server
+manager". The managers are not told either when a section assigned a
+Moderator, so nobody is emailed that the preprint came in.
+Question: should a preprint server email the Moderators of a preprint that
+has been submitted? Lean: yes. The journal and the press send it for the
+same event.
+Basis: probe; suite runs, 2026-12-24. <sup>[fn-ops10](#fn-ops10)</sup>
 
 <a id="ops11"></a>
 **OPS11 — After "Order" on "Upload Files", the Review step lists the galleys in their old order** · 🐞 · low.
@@ -2517,6 +2717,24 @@ Reader and a Moderator with no other role ("Author, Reader", "Author,
 Moderator"), and their second visit got the start form, in both runs:
 the override assigns the author group before it looks for a
 self-registering one, and returns none (Rules 3, 3a; OPS2).
+Live-probed 2026-12-24 (Actors; Rules 3, 3a; OPS2), two runs per app on
+`main`, scratch contexts, PostgreSQL, kept script
+`shared/playwright/checks/U21/I1224b/i1224b.js`, `PART=people` and
+`PART=admin`. Author roles as installed: a Journal (Press) manager,
+Journal (Press) editor, Production editor, Translator, Volume editor and
+Chapter Author with no other role each began a submission in that role, no
+role added ("Contributors" "No items found." for the three editorial ones);
+a Section (Series) editor, Guest editor, Copyeditor and Funding coordinator
+came out with "Author" added. Self-registration off on every author role:
+"Not Allowed" for the manager, Production editor, Copyeditor, Reader and
+(OMP) Chapter Author; the form for the Author, Journal (Press) editor,
+Section (Series) editor, Guest editor, Funding coordinator, Translator and
+Volume editor. OPS: "Not Allowed" with the raw code for a Moderator and a
+Reader, enrolled all the same; the form for the manager. `admin` holding
+Reader alone in a scratch context: on OPS opening the page made the account
+"Author, Reader"; on OJS and OMP opening it changed nothing, "Begin
+Submission" gave no "Submit As" and left "Author, Reader". With the manager
+role too, `admin` was not enrolled (OPS).
 OPS7 issue report: [pkp-e2e#332](https://github.com/pkp/e2e/issues/332) ([docs/issues/U21-OPS7-preprint-not-allowed-page-raw-key.md](../issues/U21-OPS7-preprint-not-allowed-page-raw-key.md)).
 
 <a id="fn-d"></a>
@@ -2786,6 +3004,14 @@ before the child steps render, so it measures an empty row; only a later
 size change (OPS's "Upload Files" filling in after "Loading") makes it
 check again. On `stable-3_5_0` the same day OJS stayed uncollapsed at
 1024 and 1050px on every load and OPS at 1024px on three loads of four.
+Live-probed 2026-12-24 (A10, A41; script `shared/playwright/checks/U21/I1224b/i1224b.js`,
+`PART=steps`, case `narrow`), two runs per app, three loads per width: on
+OJS and OMP every load at 375, 414 and 768px kept the full rail; at 480px
+OJS collapsed on two loads of three and OMP on one (second run), at 540px
+OJS on one of three (second run), at 600px OMP on one of three (first
+run), and the other loads kept it. OPS collapsed on every load at every
+width. An open wizard narrowed from a wide window collapsed on all three.
+"Show all steps": note fn-a41.
 A10 issue report: [pkp-e2e#316](https://github.com/pkp/e2e/issues/316) ([docs/issues/U21-A10-phone-wizard-step-rail-not-collapsed.md](../issues/U21-A10-phone-wizard-step-rail-not-collapsed.md)).
 
 <a id="fn-i"></a>
@@ -2982,7 +3208,7 @@ Review" and the address at `#review`, with no script error and no
 dialog, while "For Readers" "Edit" opened "4 For Readers" (`#editors`);
 the cause, a step id missing from both panels' templates, is in the
 *Preprint relations* spec's note f-a11. The OPS Files panel after a
-reload: note fn-ops9.
+reload: note fn-ops9. A press's series on "Review": note fn-omp5.
 
 <a id="fn-m"></a>
 **m** — Submit gates and the submit action. Enablement:
@@ -3026,7 +3252,11 @@ verbatim identical on OJS and OPS — "The abstract is too long. It should
 be 50 words or less. It is currently 60 words long."; on a scratch press
 the Abstract field carried no "Required" marker and an empty abstract
 raised no complaint (the otherwise-empty monograph's only complaint:
-"You must upload at least one Book Manuscript file."). Double-submit the
+"You must upload at least one Book Manuscript file."). Re-probed
+2026-12-24, two runs: OMP's "Abstract" unmarked and empty, "Review"
+flagging the missing file alone, and no abstract item under Settings ›
+Workflow › "Metadata"; on OJS and OPS "Abstract * Required", flagged "This
+field is required.". Double-submit the
 same day (two tabs, one author): the second tab's confirm drew the server
 refusal — 400, "This submission has already been submitted. Please visit
 your submissions dashboard to view it." in the browser's own traffic —
@@ -3108,6 +3338,17 @@ OPS3 on "Review", live-probed 2026-12-24, two runs (kept script
 a few seconds later; "Back" and "Continue" cleared both. The "Files" panel read
 "No files have been uploaded for this submission." before and after
 (OPS9). On "Details" the same 403 showed nothing.
+Who opens a draft and is offered "Cancel" (Actors; Rule 16), live-probed
+2026-12-24, two runs per app (script `shared/playwright/checks/U21/I1224b/i1224b.js`,
+`PART=people`, cases `open` and `cancel`), one account per role on the
+Author's draft: the wizard with "Cancel" for the Author, the manager,
+`admin` and, on OJS and OMP, the Journal (Press) editor and the Production
+editor, whose groups carry the manager role; no wizard for another Author,
+an unassigned Section (Series) editor or Moderator, a Guest editor,
+Copyeditor, Funding coordinator, Translator, Chapter Author, Volume editor
+or Reader. "OK" as the Journal (Press) editor, the Production editor, the
+manager and `admin` landed on "Submission cancelled"; the draft's address
+then answered 404.
 OPS3 issue report: [pkp-e2e#331](https://github.com/pkp/e2e/issues/331) ([docs/issues/U21-OPS3-author-cancel-draft-does-nothing.md](../issues/U21-OPS3-author-cancel-draft-does-nothing.md)).
 
 <a id="fn-p"></a>
@@ -3115,9 +3356,10 @@ OPS3 issue report: [pkp-e2e#331](https://github.com/pkp/e2e/issues/331) ([docs/i
 checks the draft's section: `getIsInactive()`, or `getEditorRestricted()`
 and the user not in `getEditorRestrictedRoles()` → the message page
 `submission.wizard.sectionClosed[.message]` replaces the wizard. The same
-pair of conditions re-checked at submit (note m). OMP publications carry no
-section at intake, so the rule is OJS/OPS (and their handler/repository
-copies are forks — cross-app probe). Live-probed 2026-08-25 (scratch
+pair of conditions re-checked at submit (note m). Both checks read the
+publication's section through the app's own section id, which on OMP is the
+series, so a press's picked series is checked the same way; its start form
+asks for none. Live-probed 2026-08-25 (scratch
 contexts): deactivating the draft's section, and separately restricting it
 to editors, each replaced the author's wizard with a reader-frontend
 "Section Closed" page, body verbatim "{journal} is not accepting
@@ -3135,7 +3377,22 @@ manager signed in) and never the wizard; in the editors-only case their
 wizard opened, Review raised no section complaint and "Submit" was
 enabled. `showWizard()` sends everyone to the page on `getIsInactive()`
 alone; only the editor-restricted branch is role-gated, so the submit-time
-re-check is unreachable for a deactivated section.
+re-check is reached for a deactivated section only from a "Review" already
+open.
+Live-probed 2026-12-24, two runs per app (script `shared/playwright/checks/U21/I1224b/i1224b.js`,
+`PART=closed`). OMP, drafts with a series picked on "For the Editors":
+"Don't allow authors to submit directly to this series." ticked, the
+Author's draft answered the "Section Closed" page, "{press} is not
+accepting submissions to the {series} series. …", while the Press manager,
+Press editor, Production editor, a Series editor and `admin` opened their
+own draft, "Review" with no complaint and "Submit" enabled; the series
+deactivated, the page for all of them. Closed either way while the Author
+was on "Review", the submit answered 400 with the message under `seriesId`,
+and the screen showed only the banner, nothing flagged, "Submit" disabled
+(A6). OJS, the section restricted: the Journal manager, Journal editor,
+Production editor, Section editor, Guest editor and `admin` opened their
+own draft, and the first three the Author's too; OPS the manager, the
+Moderator and `admin`. Deactivated: the page for everyone on both.
 
 <a id="fn-q"></a>
 **q** — Submit-time side effects (listeners on the `SubmissionSubmitted`
@@ -3160,9 +3417,8 @@ a submission to…"), and a "Notify Anyone" address arrived only as Bcc on
 the submitter's message (suite runs 2026-09-07, OMP and OPS: with "Notify
 Primary Contact" on and a "Notify Anyone" address set, the submitter's
 message carried exactly the contact and that address as Bcc and nothing
-as Cc, and the co-author's message carried neither; OJS by the shared
-listener, whose OJS run read the two addresses in Cc-or-Bcc without
-telling them apart); with "Do not send an email." nothing arrived —
+as Cc, and the co-author's message carried neither; the same on OJS,
+suite runs 2026-12-24); with "Do not send an email." nothing arrived —
 the needs-editor mail bounding the wait — while the completion screen
 still read "…you've been emailed a confirmation for your records." (A7).
 An OMP end-to-end control the same day mirrored the OJS fan-out exactly
@@ -3244,8 +3500,8 @@ editor on a submission to {journal}" and the Participants list kept the
 editor and the Author; on OPS the Moderator, listed before and after
 the submit, got nothing. OPS groups carry only the Production stages
 (`registry/userGroups.xml` stages 5,6), so the Submission-stage filter
-matches no moderator there (OPS10). The same filter would also skip
-moderators the section assigns automatically; that case was not driven. The control draft with no editor sent no such email. Both
+matches no moderator there (OPS10). The same filter skips the
+moderators the section assigns automatically (fn-ops10). The control draft with no editor sent no such email. Both
 Journal Managers and `admin` (a Journal Manager of every scratch
 context) got "A new submission needs an editor to be assigned:
 \"{title}\"" in both cases, on all three apps (A17). A throwaway
@@ -3256,6 +3512,28 @@ confirmation for your records." (A7); the same user type submitting as
 "Author" got "Thank you for your submission to {journal}". On OPS the
 "Preprint Server manager" submitter got only the needs-an-editor email
 (the can-post case, OPS5).
+Live-probed 2026-12-24, two runs per app (script `shared/playwright/checks/U21/I1224b/i1224b.js`,
+`PART=mail` and `PART=dois`; the second Author, the contributors, the
+managers' notification choices and the DOI settings seeded, not set on
+screen). A second Author and two other contributors on the draft: one
+message to both Authors, "Dear Ada Author, Olga Other,", and one to both
+contributors, "Dear Cora Contributor, Dina Contributor, You have been named
+as a co-author on a submission to {journal}."; without a second Author the
+submitter's went to them alone (OPS: first run only). The needs-an-editor
+event: a manager with "Do not send me an email for these types of
+notifications." got the task and no email, one with "Enable these types of
+notifications." unticked the email and no task. The wizard in French, on a
+context in English and French: the acknowledgement, the co-author's, the
+editor's assignment (OJS, OMP), the needs-an-editor and the comments' email
+all in French, and the discussion titled "Commentaires pour le rédacteur ou
+la rédactrice" (OJS), "Note de couverture pour le rédacteur en chef" (OMP),
+"Commentaires pour le,la rédacteur-trice" (OPS; the panel's title there in
+the first run only) for a manager reading in English; the wizard in
+English, all in English. DOIs (OPS), a prefix set and preprints and galleys
+both ticked: at "Upon reaching the production stage" the submit gave the
+preprint and its galley a DOI each, on the DOIs page too; at "Upon
+publication" and "Never", and on a new server with no prefix, none.
+"Immediately, when an item is created" not driven here (*DOIs*, Rule 5).
 A7 issue reports: [pkp-e2e#328](https://github.com/pkp/e2e/issues/328) ([docs/issues/U21-A7-completion-screen-claims-unsent-confirmation.md](../issues/U21-A7-completion-screen-claims-unsent-confirmation.md)) (the screen's claim) and [pkp-e2e#327](https://github.com/pkp/e2e/issues/327) ([docs/issues/U21-A7-OPS5-editorial-submitter-no-acknowledgement.md](../issues/U21-A7-OPS5-editorial-submitter-no-acknowledgement.md)) (the editorial-role submitter, with OPS5).
 OPS5 issue report: [pkp-e2e#327](https://github.com/pkp/e2e/issues/327) ([docs/issues/U21-A7-OPS5-editorial-submitter-no-acknowledgement.md](../issues/U21-A7-OPS5-editorial-submitter-no-acknowledgement.md)).
 A8 issue report: [pkp-e2e#329](https://github.com/pkp/e2e/issues/329) ([docs/issues/U21-A8-section-editors-not-assigned-second-journal.md](../issues/U21-A8-section-editors-not-assigned-second-journal.md)).
@@ -3293,9 +3571,14 @@ Section Editor: "Translator" on OJS in two runs; on OMP with "Author"
 and "Chapter Author" saved, "Volume editor" in one run and "Author" in
 the other, note fn-a23). A pure Site Administrator's admin group
 is site-level while the roster is context-scoped, so the same fallback
-should fire — not driven: the only site administrator on a test install is
-the seeded `admin` account every suite depends on, and the probe would
-permanently add an Author role to it.
+fires: driven 2026-12-24 with `admin` holding Reader alone in a scratch
+context, two runs on OJS and OMP (note c): "Begin Submission" made the
+submission as "Author" and left the account "Author, Reader". The start
+form stood under the "Error" window "The current role does not have access
+to this operation." until "OK"
+([→ Navigation menus A22](U08-navigation-menus-and-site-chrome.md#a22)).
+The same day a Guest editor (OJS) and a Funding coordinator (OJS, OMP) with
+no other role came out with "Author" added, as the Section editor did.
 
 <a id="fn-a12"></a>
 **fn-a12** — Emails screen after "Do not send an email.". The off end of
@@ -3396,6 +3679,19 @@ Submission" left the start form in place with the error under "Submit
 As", and no draft was created; "Author" picked, the same user submitted
 normally. OPS control: a Moderator + Author got no "Submit As" and
 submitted as Author.
+Live-probed 2026-12-24, two runs per app (script `shared/playwright/checks/U21/I1224b/i1224b.js`,
+`PART=refused`), one account per pair of roles. Offered both roles and
+refused (400) the one that is not "Author": Section (Series) editor, Guest
+editor (OJS) and Funding coordinator, each with Author. Journal (Press)
+editor + Section (Series) editor: both offered, only the sub-editor role
+refused. Section (Series) editor + Funding coordinator: both offered, both
+refused. Accepted: Journal (Press) editor + Author, Translator + Author, and
+on OPS manager + Author. No "Submit As": Production editor + Author (made as
+Author) and, on OPS, Moderator + Author (as Author) and manager + Moderator
+(as manager). On a refusal the foot read "Please correct one error." and the
+notice "The form was not saved because 1 error(s) were encountered. Please
+correct these errors and try again." showed. The refused role was the
+preselected one on OMP in both runs and on OJS in one of two.
 Issue report: [pkp-e2e#319](https://github.com/pkp/e2e/issues/319) ([docs/issues/U21-A14-section-editor-submit-as-refused.md](../issues/U21-A14-section-editor-submit-as-refused.md)).
 
 <a id="fn-a15"></a>
@@ -3556,6 +3852,17 @@ fn-omp3 (a Series editor + Author and a Press editor + Author, four
 visits each) kept one order on every visit. Scratch contexts on
 2026-09-28 listed "Author" first on OJS (six visits) and OPS (four):
 note fn-omp3.
+Live-probed 2026-12-24, two runs per app, four new contexts in each, two
+users holding the editorial role and Author, two visits each, which always
+agreed within a context (script `shared/playwright/checks/U21/I1224b/i1224b.js`,
+`PART=order`). Before any save: "Press editor" first in 8 of 8, "Preprint
+Server manager" first in 8 of 8, "Author" first in 5 of 8 journals and
+"Journal editor" in 3. After the editorial role was saved and saved back:
+OJS unchanged in 8 of 8, OMP "Author" first in 1 of 8 and unchanged in 7;
+saving "Author" too changed nothing more. OPS: the manager role could be
+saved in one context only, with no change; in the other seven it was the
+first row of the "Roles" list, which has no "Edit"
+([→ Roles configuration A1](U54-roles-configuration.md#a1)).
 Issue report: [pkp-e2e#986](https://github.com/pkp/e2e/issues/986) ([docs/issues/U21-A21-submit-as-role-order-not-fixed.md](../issues/U21-A21-submit-as-role-order-not-fixed.md)).
 
 <a id="fn-a22"></a>
@@ -3633,6 +3940,16 @@ with no other role pressed "Begin Submission" (answered 200) after
 on "Author" and "Chapter Author"). The account then held "Section
 editor, Translator" on OJS in both runs, and on OMP "Series editor,
 Volume editor" in one run and "Author, Series editor" in the other.
+Live-probed 2026-12-24, two runs per app, four new scratch contexts in each,
+a Reader beginning a submission at every stage (script `shared/playwright/checks/U21/I1224b/i1224b.js`,
+`PART=role3a`). Before any save: "Author" in 8 of 8 on each app. After
+"Author" was saved with a change and after it was saved back: OJS "Author"
+in all 8 contexts; OMP "Author" in 7 of 8 and "Volume editor" in one (second
+run), from the first save on, also after "Chapter Author" was saved twice.
+"Translator" and "Chapter Author" were not given this time and rest on
+the drives of 2026-10-19 and 2026-11-23. The saved role had moved to the
+end of the stored list in every context, so the storage order alone does not
+decide. OPS: always "Author".
 
 <a id="fn-a24"></a>
 **fn-a24** — `SubmissionWizardPage.vue` `created()` opens the step
@@ -3682,6 +3999,12 @@ offered "Start A New Submission", which landed on the same page, its
 links "Contact" and the contact's mail address. The Preprint Server
 manager got the form at both ends. No response of 500 or more and no
 page error in any run.
+Live-probed 2026-12-24, two runs on OJS and OMP (script
+`shared/playwright/checks/U21/I1224b/i1224b.js`, `PART=people`, cases
+`begin` and `gates`): a Production editor with no other role, and on OMP a
+user whose only role is "Chapter Author", got "Not Allowed" with
+self-registration off on every author role, and began a submission in that
+same role with the author roles as installed; the rest of the roles: note c.
 Issue report: [pkp-e2e#1109](https://github.com/pkp/e2e/issues/1109) ([docs/issues/U21-A25-manager-turned-away-from-make-submission.md](../issues/U21-A25-manager-turned-away-from-make-submission.md)).
 
 <a id="fn-a26"></a>
@@ -3831,6 +4154,10 @@ keywords and funders off, no empty heading. "Contributors": h2
 "Contributors", h2 "Contributors" on all three. "Upload Files": h2
 "Upload Files", h2 "Files" on OJS and OMP, h2 "Upload Files", h4
 "Files" on OPS.
+Live-probed 2026-12-24, two runs per app (script `shared/playwright/checks/U21/I1224b/i1224b.js`,
+`PART=steps`): "Upload Files" h2, then h3 "Files" on OJS and OMP, h4 "Files"
+on OPS; "Details" on OMP h2 "Chapters", h4 "Chapters"; "Contributors" h2, h3
+"List of Contributors". The level-1 heading: note fn-a40.
 A31's issue report, which does not cover A30: [pkp-e2e#1226](https://github.com/pkp/e2e/issues/1226) ([docs/issues/U21-A31-wizard-list-heading-skips-level.md](../issues/U21-A31-wizard-list-heading-skips-level.md)).
 
 <a id="fn-a32"></a>
@@ -4034,6 +4361,25 @@ Submission Type (OMP) picked, the panel closed by "Close" in one case and
 by Escape in another. No request, no dialog, the line unchanged; opened
 again, the panel had the unsaved choice selected, and "Save" applied it.
 
+<a id="fn-a40"></a>
+**fn-a40** — Rule 7a, A40. Live-probed 2026-12-24, two runs per app on OJS,
+OMP and OPS `main` (script `shared/playwright/checks/U21/I1224b/i1224b.js`,
+`PART=steps`, case `walk`), the headings as the browser's accessibility tree
+gives them: on each of the five steps the h1 read "Make a Submission: {step}
+Save for Later", the "Save for Later" button an element inside the `<h1>`;
+the browser tab read "Make a Submission: {step}".
+
+<a id="fn-a41"></a>
+**fn-a41** — Rule 8a, A41. Live-probed 2026-12-24, two runs per app (script
+`shared/playwright/checks/U21/I1224b/i1224b.js`, `PART=steps`, case
+`narrow`), an open wizard narrowed from a wide window. The share of the
+38-pixel button not under the current step's label
+(`button.pkpSteps__step__label`): at 375px none on "Upload Files" and 30% on
+"Details"; at 414px 30% and 100%; from 480px 100% on both. A press on the
+button's middle at 375px landed on the current step's label and the list
+stayed closed; the keyboard opened it. On OPS a load at 375 or 414px gives
+the same collapsed rail; on OJS and OMP it keeps the full one (note h).
+
 <a id="fn-omp1"></a>
 **fn-omp1** — OMP divergence points: `StartSubmission` (OMP) adds
 `workType`; `SubmissionHandler::getSubmittingTo()` returns the work-type
@@ -4043,8 +4389,9 @@ empty; `ForTheEditors` (OMP) adds `seriesId` (options from
 `getSubmitSeries()` — active, non-editor-restricted series — plus "None");
 `getDetailsStep()` (OMP) appends the chapters grid section and review
 panel. OMP has no `validateSubmit` override — no abstract requirement or
-word limit at intake (press abstracts are governed by its own metadata
-settings only; live-confirmed 2026-08-25, note m). Live-probed 2026-08-25: "Change Submission Settings"
+word limit at intake (live-confirmed 2026-08-25 and 2026-12-24, note m).
+`showWizard()` and the submit check a picked series as OJS's do a section
+(note p). Live-probed 2026-08-25: "Change Submission Settings"
 offered only the Submission Type pair (plus "Submission Language" on a
 bilingual scratch press), never a series; the "Series" radio ("None"
 preselected, then the press's series) sat on the For the Editors step; and
@@ -4115,6 +4462,14 @@ Editor" 200, and "Review" showed it. The other fields of "For the Editors"
 that are saved to the publication (metadata, categories, Series) would be
 refused with "Details" by the code; not driven. "Save for Later" pressed
 with nothing changed opened Saved for Later.
+
+<a id="fn-omp5"></a>
+**fn-omp5** — Rule 12, OMP5. Live-probed 2026-12-24, two runs on OMP `main`
+(script `shared/playwright/checks/U21/I1224b/i1224b.js`, `PART=review`,
+case `series`): "Alpha series" picked on "For the Editors" and saved
+(`seriesId` stored); the "For the Editors" panel on "Review" listed
+"Subjects" and "Cover Note to Editor" only, also after the wizard was
+reopened.
 
 <a id="fn-ops1"></a>
 **fn-ops1** — OPS divergence points: `SubmissionHandler` (OPS)
@@ -4208,7 +4563,10 @@ Issue report: [pkp-e2e#333](https://github.com/pkp/e2e/issues/333) ([docs/issues
 <a id="fn-ops10"></a>
 **fn-ops10** — OPS10. Mechanism and the 2026-09-28 drive: note q (the
 Submission-stage filter on the editor-assigned email matches no OPS
-group).
+group). The Moderators a section assigns: three suite runs of scenario 11,
+2026-12-24, one submit each by `author.alex` into the seeded server's
+section, which has two Moderators set; the Author's acknowledgement was the
+only message to a seeded account that carried the submission's title.
 
 <a id="fn-ops11"></a>
 **fn-ops11** — OPS11 and Rule 7's "Order". On "Upload Files" the
@@ -4286,12 +4644,17 @@ typing and on from there, so the save is read against the last save and
 not against the typing. 3's saved-from-an-earlier-step bullet walks a
 second scratch draft through the UI and reopens it only through My
 Submissions' "Complete submission", never by a reload or a typed "#…"
-address, which open "Upload Files" (A24). 4
+address, which open "Upload Files" (A24). 3's two bullets on leaving a
+step press "Back" within a minute of the last save (A18), and reload once
+the save's request has been answered. 4
 needs `sectioneditor.ana` assigned to the draft's submission for the
 control (the scenario builder's `participants[]` passthrough, or manually
 as `manager.maya` through the workflow screen's Participants panel — note
 f) and `manager.maya` for the manager's cancel; 4's deleted-address bullet
-re-types the cancelled draft's `submission?id={id}` address. 5: a scratch
+re-types the cancelled draft's `submission?id={id}` address; 4's Editor
+and Production Editor bullet (OJS, OMP): a scratch context with one account
+each on the role keys `editor` and `productionEditor` (the roster has no
+Production Editor) and two drafts of its Author's. 5: a scratch
 journal with two open sections and two submission languages (the context
 builder's `sections[]` and `supportedSubmissionLocales` passthroughs), its
 throwaway Author's profile carrying a typed affiliation (no registry
@@ -4314,7 +4677,8 @@ there before "Save"; with the country empty "Save" sends nothing and the
 form's one error is "Go to Country: This field is required." 5's one-section bullets: a second scratch
 journal at the builder's defaults (no `sections[]`, no `supportedSubmissionLocales`: one section,
 one submission language; a scratch press at the same defaults for the
-press half). 6's
+press half). 5's closed-panel bullet does not open the panel again on that
+page: it would show the unsaved choice selected (A39). 6's
 contributor bullet: a scratch submission whose second contributor carries a
 name in the second language only (a builder recipe to settle at test time;
 a missing key goes back to the harness step); 6's waived-abstract bullet:
@@ -4330,11 +4694,20 @@ seeded with a `policy`, which 12's closed-meanwhile bullet then flips
 `isInactive` on while the author's start form is open. 9: a scratch journal with a throwaway Journal
 Manager, two scratch users with no role in it, and for the roles bullet
 one throwaway account each in its `users[]` with the role key `editor`,
-`sectionEditor` or `author`, no other (OPS: `author` and `manager`). 10 sets
+`sectionEditor` or `author`, no other (OPS: `author` and `manager`); its
+Production Editor (OJS, OMP) is the key `productionEditor` alone and begins
+before self-registration goes off, which would turn them away (A25). 10 sets
 Workflow → Emails' "Submission Confirmation" (all authors, submitting
 author only, off; the copy to the contact; an extra copy address) on a
 scratch journal, with throwaway contributor and copy addresses for
-mail-catcher scoping. 15's order bullet: a second galley uploaded in the
+mail-catcher scoping; its second Author is a
+`participants[]` entry with the role `author` on a seeded draft that has two
+`contributors[]`, each with an `email`. 11's French bullet: a scratch context
+with `supportedLocales: ['en', 'fr_CA']`, the wizard opened under `/fr_CA/`
+and the Journal Manager's workflow under `/en/`; the draft has no editor on
+it. 12's editorial roles (OJS): one account each on `editor`,
+`productionEditor` and `sectionEditor`, each the submitter of a seeded draft
+in the section before the Journal Manager restricts it. 15's order bullet: a second galley uploaded in the
 same visit as the first (OPS8 breaks one added after a reload). 16: a
 scratch journal with a copyright notice (the context's
 `copyrightNotice`); 17: a scratch journal seeded
@@ -4350,7 +4723,9 @@ the field; run 2026-09-07 on all three apps), with a throwaway Author on
 each; 17's install-default bullets: the seeded context as `author.alex`,
 which has categories and `submitWithCategories` at the fresh context's
 "No" (the keywords bullet may also run on a scratch one with no
-`metadata` key, which has no category). Never mutate the
+`metadata` key, which has no category). 18 (OMP): a scratch press with one
+`series[]` entry, the two drafts' series picked on "For the Editors" before
+the Press Manager changes the series on screen. Never mutate the
 shared roster or seeded sections — scratch sections/users for every
 closure test.
 
