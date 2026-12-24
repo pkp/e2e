@@ -1,6 +1,6 @@
 ---
 name: login-and-sessions
-status: draft
+status: verified
 ---
 
 # Login & sessions
