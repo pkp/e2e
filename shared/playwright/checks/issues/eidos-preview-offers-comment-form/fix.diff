@@ -1,0 +1,12 @@
+diff --git a/lib/ui-library/src/frontend/components/PkpCommentsSection/PkpCommentsSection.vue b/lib/ui-library/src/frontend/components/PkpCommentsSection/PkpCommentsSection.vue
+--- a/lib/ui-library/src/frontend/components/PkpCommentsSection/PkpCommentsSection.vue
++++ b/lib/ui-library/src/frontend/components/PkpCommentsSection/PkpCommentsSection.vue
+@@ -19,7 +19,7 @@
+ 			<PkpCommentsCta v-if="!store.getCurrentUser()">
+ 				{{ t('userComment.addCommentPrompt') }}
+ 			</PkpCommentsCta>
+-			<PkpCommentAdd v-else></PkpCommentAdd>
++			<PkpCommentAdd v-else-if="store.publications.length"></PkpCommentAdd>
+ 		</slot>
+ 	</section>
+ </template>

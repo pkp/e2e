@@ -636,6 +636,9 @@ Name" carries "* Required"; what each accepts and refuses is
       yet." and, for a visitor who is not signed in, offers "Sign in to
       leave a comment" twice; then the two comments replace the message
       and the link shows once ⚠ [A79](#a79). <sup>m</sup>
+    - 37b. **On a preview.** The preview of an article with no published
+      version shows the form to add a comment too ⚠ [A88](#a88), where
+      the Default Theme shows none. <sup>f-a88</sup>
 38. **The galley viewers.** A PDF or HTML galley opens on its own page: a
     bar with a back arrow to the article, the article's title and, for a
     PDF, "Download", then the file. The galleys of the current version
@@ -1799,6 +1802,8 @@ account. The footnote holds the accounts, passwords and tooling recipe.
 
 Left out of the scenarios above, by reason:
 
+- **Planned**:
+  - the guard for A88 (issue report `docs/issues/U76-A88-eidos-preview-offers-comment-form.md`): once fixed, with Eidos and public comments on, the "Comments" tab of an unpublished article's preview has no form to add a comment, and a published article's has one; waits for the fix (Rule 37b; A88) [report 2026-12-24]
 - **Rarely met**:
   - menus placed in the "homepage" and "policy" areas, shown in the
     "About the Journal with Homepage Menu" block and the footer
@@ -1992,6 +1997,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A83](#a83) | Escape does not close "How to Cite" | 🐞 | minor | — |
 | [A84](#a84) | A long article address runs past the "How to Cite" window's edge | 🐞 | minor | — |
 | [A86](#a86) | The "Metrics" chart's months are unreadable while "Default Theme" is unticked | 🐞 | user-visible | — |
+| [A88](#a88) | Under Eidos, the preview of an unpublished article offers the form to add a comment, which the Default Theme leaves out | 🐞 | low | issues (claude), 2026-12-24 — re-verified |
 | [A2](#a2) | The homepage image shows in the header of every page | ❓ | minor | — |
 | [A6](#a6) | Crossref's "Cited by" and other plugin additions to the Default Theme's pages do not show | ❓ | user-visible | — |
 | [A7](#a7) | The "Sidebar" blocks stand in the footer of every page | ❓ | minor | — |
@@ -2839,6 +2845,15 @@ after the date is changed or on imported content.
 Question: should the block count from the date it names, as the chart
 does? Lean: yes; the sentence says "since" that date.
 Since: 2026-12-01 (new) · Basis: probe. <sup>f-a87</sup>
+
+<a id="a88"></a>
+**A88 — Under Eidos, the preview of an unpublished article offers the form to add a comment, which the Default Theme leaves out** · 🐞 · low.
+On a journal that uses the Eidos theme and has public comments on, an
+editor or author previewing an article that is not published yet finds
+"Add a comment" with a text box and "Submit comment" in its "Comments"
+tab. The preview should not offer the form; under the Default Theme it
+does not.
+Since: 2026-12-01 (new) · Basis: probe, 2026-12-24. <sup>f-a88</sup>
 
 ### Retired
 
@@ -4553,6 +4568,16 @@ views and 6 downloads since December 18, 2026." and on "Metrics" twelve
 zeros; an article published the same day with 5 abstract views and the
 same downloads, all before that day, showed no block (both figures
 above zero, A26).
+
+<a id="fn-f-a88"></a>
+**f-a88** — `PkpCommentsSection.vue:22` draws `PkpCommentAdd` for anyone
+signed in and does not read `publications`, which
+`UserCommentComponent` fills with published versions only. Live-probed
+2026-12-24 on the default dataset (OJS `72ce089930`): the preview of
+submission 12, in review, showed "Add a comment", the box and "Submit
+comment" under Eidos and no form under the Default Theme; article 17,
+published, showed the form.
+Issue report: docs/issues/U76-A88-eidos-preview-offers-comment-form.md.
 
 ## Reference — entry points & surfaces
 

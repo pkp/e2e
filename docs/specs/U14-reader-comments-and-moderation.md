@@ -179,7 +179,9 @@ either ⚠ [A26](#a26).
    unapproved comments), while the sidebar's "All Comments" count does
    not (Rule 3b). Nothing is sent to the writer, and no message announces
    the submit beyond the comment showing. The moderators are told (Side
-   effects). <sup>f</sup> <sup>pr13242</sup>
+   effects). A comment the server refuses, as on an article taken down
+   while the page was open, stays in the box under an "Error" window that
+   does not give the reason ⚠ [A28](#a28). <sup>f</sup> <sup>pr13242</sup>
 6. **Who sees which comment.** <sup>e</sup>
    - 6a. **Three states, one word on screen.** A comment is *pending*
      (just written), *approved* (a moderator pressed "Approve Comment") or
@@ -1011,6 +1013,7 @@ Left out of the scenarios above, by reason:
   - the guard for A14 (issue report `docs/issues/U14-A14-refused-comment-report-loses-reason.md`): once fixed, a reader whose report is refused because the session ended keeps "Report Comment" open with the typed reason under the "Error" window, and a report on a comment hidden meanwhile drops the comment from the list. [report 2026-10-26]
   - the Comments page's browser tab reading "Comments | {journal}" on each of its lists and after a reload (Rule 10; A13) [report 2026-10-04]
   - the guard for A26 (issue report `docs/issues/U76-A65-author-original-article-comments-never-show.md`): once fixed, an article published as "Author's Original" with public comments on shows both blocks, its part headed "Author's Original 1.0 (0)" with the comment box, and its page's script runs without failing; waits for the fix (Rule 3; A26) [report 2026-12-18]
+  - the guard for A28 (issue report `docs/issues/U14-A28-refused-comment-gives-no-reason.md`): once fixed, a reader who submits a comment on an article taken down since the page was opened reads the server's reason in the "Error" window, the text still in the box; waits for the fix (Rule 5; A28) [report 2026-12-24]
 - **Rarely met**:
   - an Editor whose role does not permit settings changes, refused the "Comments" tab and still opening the Comments page {OJS OMP} (Actors rows 5 and 6; a preprint server has no second manager-level role to untick): unticking "Permit changes to Settings" on a role is a setup few journals make, not a state an editor meets in an ordinary week
   - a Site Administrator holding no manager role in the journal, with no task row in their Tasks panel (Actors row 7): the state needs the Site Administrator's manager role ended on their own edit page, a setup no journal makes in an ordinary week
@@ -1058,6 +1061,7 @@ Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A14](#a14) | A reader's comment report the server refuses closes the "Report Comment" window and loses the typed reason | 🐞 | low | @jarda.kotesovec 2026-10-22 · handled separately; issues (claude), 2026-10-26 — re-verified |
 | [A24](#a24) | Each load of an article's page writes two PHP warnings to the error log per comment shown | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
 | [A25](#a25) | A moderator's "Approve Comment" or "Hide Comment" writes two PHP warnings to the server's error log | 🐞 | low | issues (claude), 2026-12-15 — re-verified |
+| [A28](#a28) | A reader whose comment the server refuses is told "An unexpected error has occurred" instead of the reason | 🐞 | low | issues (claude), 2026-12-24 — re-verified |
 | [A26](#a26) | With public comments on, an article with an "Author's Original" version shows no comments and no way to comment | 🐞 | medium · crash: script | — |
 | [A1](#a1) | A hidden comment reads to its writer exactly like one awaiting approval | ❓ | minor | — |
 | [A2](#a2) | Approving or hiding a comment leaves every moderator's "pending review" task in place | ❓ | minor | — |
@@ -1285,6 +1289,24 @@ whatever the order of publishing (which version is current is
 and the comments follow the current version. The blocks show it once
 A26 is fixed.
 Basis: probe, 2026-12-18. <sup>f-a27</sup>
+
+<a id="a28"></a>
+**A28 — A reader whose comment the server refuses is told "An unexpected error has occurred" instead of the reason** {OJS} · 🐞 · low.
+When the server refuses a reader's comment on an article, the "Error"
+window says "An unexpected error has occurred. Please reload the page and
+try again." The server sends the reason with its refusal, but the window
+does not show it.
+
+A reader meets this when the article changes while they have its page
+open:
+
+- The article is taken down. The reader does not learn that it no longer
+  takes comments, and the reloaded page answers "404 Not Found".
+- On `ore`, a new version is published. The reader does not learn that
+  comments now go to the new version; the reloaded page offers its form.
+
+It is the same under the Default Theme and Eidos.
+Since: 2025-08-26 · Basis: probe, 2026-12-24. <sup>f-a28</sup>
 
 ### OMP
 
@@ -2589,6 +2611,23 @@ ranking with a page that loads, could not be published: the publish is
 refused without an associated review round ("A PMUR version cannot be
 published without an associated review round…"), and the round is
 greyed for a version created after it.
+
+<a id="fn-f-a28"></a>
+**f-a28 — A28.** A failed form request answers `{field: [messages]}`
+(`PKPExceptionHandler::render()`); `addComment()` in both
+`usePkpCommentsStore.js` files calls `usePkpFetch` without
+`expectValidationError`, so `openDialogNetworkError()`
+(`pkpModalStore.js`) reads `errorMessage` and `error`, finds neither and
+shows `common.unknownError`. Live-probed 2026-12-24 on the default
+dataset (OJS `72ce089930`, Default Theme): the article unpublished and
+deleted while a reader had its page open, "Submit" answered 422
+`{"submissionId":["The requested resource was not found."]}` and the
+window read "An unexpected error has occurred. Please reload the page and
+try again.", the text still in the box. `ore` (OJS `430b5e4fba`) sends
+`publicationId`: a version published meanwhile was answered 422 "You are
+only allowed to comment on the most recently published publication.", in
+the same window.
+Issue report: docs/issues/U14-A28-refused-comment-gives-no-reason.md.
 
 <a id="fn-f-omp1"></a>
 **f-omp1 — OMP1.** Footnote m: `omp/pages/management/SettingsHandler::__construct()`
