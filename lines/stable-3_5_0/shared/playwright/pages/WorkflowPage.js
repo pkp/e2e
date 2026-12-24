@@ -271,6 +271,37 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         }
     }
 
+    /**
+     * A link from elsewhere (an email, a task notice) opened the panel on a
+     * version's page: the submission's panel, on the editorial dashboard or
+     * (`author`) on My Submissions, the address naming that version's page,
+     * the page's entry under the version node `versionLabel` the selected
+     * one, and the page's heading showing.
+     *
+     * @param {{submissionId: number, publicationId: number, versionLabel: string, pageKey?: string, pageLabel?: string, author?: boolean}} landing
+     */
+    async expectLandedOnVersionPage({
+        submissionId,
+        publicationId,
+        versionLabel,
+        pageKey = 'titleAbstract',
+        pageLabel = 'Title & Abstract',
+        author = false,
+    }) {
+        await expect(this.page).toHaveURL(
+            new RegExp(`/${this.contextPath}(/[a-z]{2}(_[A-Za-z]+)?)?/dashboard/${author ? 'mySubmissions' : 'editorial'}\\?`),
+            {timeout: 30_000}
+        );
+        await this.expectOpen(submissionId);
+        await expect
+            .poll(() => this.menuKeyFromUrl(), {timeout: 30_000})
+            .toBe(`publication_${publicationId}_${pageKey}`);
+        await expect(
+            this.versionItem(versionLabel).getByRole('link', {name: pageLabel, exact: true})
+        ).toHaveClass(/bg-selection-dark/, {timeout: 30_000});
+        await this.expectPageHeading(pageLabel);
+    }
+
     /** No workflow panel is open. */
     async expectClosed() {
         await expect(this.page.locator('[data-cy="sidemodal-header"]')).toHaveCount(0, {

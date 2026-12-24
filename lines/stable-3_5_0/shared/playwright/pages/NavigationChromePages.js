@@ -44,6 +44,7 @@ const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {waitForJQueryIdle, waitForLegacyFormSettled, pastLegacyModalCleanup} = require('../support/legacy.js');
 const {waitForEditorReady} = require('../support/richtext.js');
+const {motionEnded} = require('../support/motion.js');
 
 const T = 30_000;
 
@@ -721,6 +722,32 @@ class ItemWindow extends BasePage {
     }
 
     /**
+     * The message right under one box of the window (`titleInput()`,
+     * `urlInput()`, `pathInput`): "Save" pressed with the box empty puts
+     * it there and sends nothing.
+     */
+    messageUnder(input) {
+        return input.locator('xpath=following-sibling::label[contains(concat(" ", normalize-space(@class), " "), " error ")]');
+    }
+
+    /**
+     * Run `action`, a press that makes the browser ask with its own box
+     * (Rules 11a, 11b), answer the box ("OK" for `accept`, else "Cancel")
+     * and return what it was: `{type, message}`. Fails when no box comes.
+     */
+    async questionDuring(action, {accept}) {
+        const asked = this.page.waitForEvent('dialog', {timeout: T}).then(async (dialog) => {
+            const question = {type: dialog.type(), message: dialog.message()};
+            if (accept) await dialog.accept();
+            else await dialog.dismiss();
+            return question;
+        });
+        asked.catch(() => {});
+        await action();
+        return asked;
+    }
+
+    /**
      * Press "Save" and return the save's JSON answer: `status: false` is a
      * refusal (the window stays), otherwise the window closes.
      */
@@ -735,6 +762,9 @@ class ItemWindow extends BasePage {
 
     async answerOf(press) {
         const response = this.page.waitForResponse((r) => /update-navigation-menu-item/.test(r.url()) && r.request().method() === 'POST', {timeout: T});
+        // A press that never lands fails here, by its own words: the wait's
+        // rejection, unhandled, would end the test before its cleanup.
+        response.catch(() => {});
         await press();
         const r = await response;
         const body = await r.json().catch(() => null);
@@ -1202,6 +1232,52 @@ class EditorialChrome extends BasePage {
     async openSideEntry(label) {
         await this.waitSideMenu();
         await this.sideEntry(label).getByRole('link').click();
+    }
+
+    /**
+     * Press a side-menu entry that lies under an open side window: a mouse
+     * press on the strip of it still in sight left of the window, where the
+     * window's backdrop takes the press (Rule 11b).
+     *
+     * @param {string} label the entry's label
+     * @param {import('@playwright/test').Locator} window the open window (`ItemWindow.root`)
+     */
+    async pressSideEntryUnder(label, window) {
+        await this.stylesApplied();
+        await motionEnded(window);
+        const entry = await this.sideEntry(label).boundingBox();
+        const over = await window.boundingBox();
+        if (!entry || !over || over.x - entry.x < 10) {
+            throw new Error(`pressSideEntryUnder: no strip of "${label}" in sight beside the window`);
+        }
+        const right = Math.min(entry.x + entry.width, over.x);
+        await this.page.mouse.click((entry.x + right) / 2, entry.y + entry.height / 2);
+    }
+
+    /** Which part of the screen holds the keyboard focus: 'content', 'side menu', or null for neither. */
+    async focusPart() {
+        return this.page.evaluate(() => {
+            const el = document.activeElement;
+            if (el?.closest('nav#app-nav')) return 'side menu';
+            return el?.closest('main#app-main') ? 'content' : null;
+        });
+    }
+
+    /**
+     * On a page just loaded, press Tab `tabs` times, which reaches the skip
+     * link `name`, press Enter on it, then Tab once more (Rule 27c); read
+     * `focusPart()` after. For a screen with a side menu: without one the
+     * second link keeps the focus (A31).
+     */
+    async followSkipLink(name, tabs) {
+        const link = this.skipButtons.filter({hasText: whole(name)});
+        for (let i = 0; i < tabs; i++) {
+            await this.page.keyboard.press('Tab');
+        }
+        await expect(link).toBeFocused();
+        await this.page.keyboard.press('Enter');
+        await expect(link).not.toBeFocused();
+        await this.page.keyboard.press('Tab');
     }
 
     /** Press a side-menu group's header, then one of its entries. */

@@ -920,6 +920,98 @@ async function openMakeSubmissionPluginRow(page, contextPath, {localePrefix = ''
     return row;
 }
 
+/**
+ * Wait for the step save that carries `text`: the wizard's own write of the
+ * version (`POST …/publications/{id}` with the PUT override), accepted by
+ * the server. Arm it before the press that leaves the step, so a reload
+ * after it finds the text stored.
+ */
+function stepSaveCarrying(page, text) {
+    return page.waitForResponse(
+        (r) =>
+            /\/publications\/\d+/.test(r.url()) &&
+            ['POST', 'PUT'].includes(r.request().method()) &&
+            decodeURIComponent((r.request().postData() || '').replace(/\+/g, ' ')).includes(text) &&
+            r.ok(),
+        {timeout: 30_000}
+    );
+}
+
+/** Close the "Change Submission Settings" panel with its "Close", without "Save". */
+async function closeChangeSettings(page, modal) {
+    await modal.getByRole('button', {name: 'Close', exact: true}).first().click();
+    await expect(
+        page.getByRole('heading', {name: 'Change Submission Settings'})
+    ).toHaveCount(0, {timeout: 30_000});
+}
+
+/** The Contributors step's line for a draft with no contributor. */
+function noContributorsLine(page) {
+    return page.locator('.listPanel--contributor').getByText('No items found.', {exact: true});
+}
+
+/** The For the Editors step's "Series" choice by the series' title ("None" preselected). */
+function seriesRadio(page, title) {
+    return page.getByRole('radio', {name: title, exact: true});
+}
+
+/**
+ * On an open wizard's "Details", walk to "For the Editors", pick the
+ * series and press "Continue": "Review" opens, and the step's save has
+ * stored the series (its answer carries it).
+ */
+async function pickSeriesAndReview(page, title) {
+    await continueTo(page, STEPS.files);
+    await continueTo(page, STEPS.contributors);
+    await continueTo(page, STEPS.editors);
+    await seriesRadio(page, title).check();
+    const stored = page.waitForResponse(
+        (r) =>
+            /\/publications\/\d+/.test(r.url()) &&
+            ['POST', 'PUT'].includes(r.request().method()) &&
+            /seriesId=\d+/.test(r.request().postData() || ''),
+        {timeout: 30_000}
+    );
+    await openReview(page);
+    expect((await stored).ok(), 'the series is saved').toBe(true);
+}
+
+/** The heading of the page shown instead of the wizard when the draft's series is closed. */
+function sectionClosedHeading(page) {
+    return page.getByRole('heading', {name: 'Section Closed', exact: true});
+}
+
+/**
+ * Advance one step with the footer's last button, whatever the interface
+ * language calls it ("Continuer"), and wait until the rail's current step
+ * has changed.
+ */
+async function continueInAnyLanguage(page) {
+    const before = (await currentRailStep(page).innerText()).trim();
+    await pressUntil(footer(page).getByRole('button').last(), (timeout) =>
+        expect(currentRailStep(page)).not.toHaveText(before, {timeout})
+    );
+}
+
+/**
+ * On the French wizard's last step, once the check has answered: press
+ * "Soumettre", confirm its dialog the same way and wait for "Soumission
+ * complète".
+ */
+async function confirmSubmitInFrench(page) {
+    await expect(page.locator('.submissionWizard__reviewPanel').first()).toBeVisible({timeout: 30_000});
+    await expect(page.locator('.submissionWizard__loadingReview')).toHaveCount(0, {timeout: 20_000});
+    await expect(problemsBanner(page)).toHaveCount(0);
+    const submit = footer(page).getByRole('button', {name: 'Soumettre', exact: true});
+    await expect(submit).toBeEnabled({timeout: 20_000});
+    const dialog = page
+        .getByRole('dialog')
+        .filter({hasText: 'Êtes-vous certain-e de vouloir terminer cette soumission?'});
+    await pressUntil(submit, (timeout) => expect(dialog).toBeVisible({timeout}));
+    await dialog.getByRole('button', {name: 'Soumettre', exact: true}).click();
+    await expect(page.getByRole('heading', {name: 'Soumission complète'})).toBeVisible({timeout: 30_000});
+}
+
 module.exports = {
     STEPS,
     EN,
@@ -998,4 +1090,12 @@ module.exports = {
     setSeriesClosedToAuthors,
     deactivateSeries,
     openMakeSubmissionPluginRow,
+    stepSaveCarrying,
+    closeChangeSettings,
+    noContributorsLine,
+    seriesRadio,
+    pickSeriesAndReview,
+    sectionClosedHeading,
+    continueInAnyLanguage,
+    confirmSubmitInFrench,
 };
