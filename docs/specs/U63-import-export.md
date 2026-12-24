@@ -2022,7 +2022,7 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [OJS6](#ojs6) | DOAJ export list's title and author search finds nothing unless the letter case matches | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OJS9](#ojs9) | A DOAJ deposit that cannot connect to DOAJ leaves the article "Submitted" for good, with no error | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [OJS10](#ojs10) | A journal manager's "Export Issues" list shows the issues in no set order | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
-| [OJS13](#ojs13) | From the command line, the PubMed tool's issue export stops with a PHP error and writes no file | 🐞 | user-visible · crash: server | — |
+| [OJS13](#ojs13) | From the command line, the PubMed tool's export of an issue stops with a PHP error and writes no file | 🐞 | medium · crash: server | issues (claude), 2026-12-24 — re-verified |
 | [OJS15](#ojs15) | Native XML Plugin refuses the issue files that bring in a section abbreviated "0" | 🐞 | medium | — |
 | [OMP1](#omp1) | Pressing "Tab Delimited Content Import Plugin" on a press's Tools page opens a blank page | 🐞 | low · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [OMP4](#omp4) | A press's command-line CSV import stops with a fatal error, imports nothing and leaves an empty submission | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
@@ -2495,15 +2495,16 @@ it holds no such number and could do nothing.
 Basis: probe, 2026-10-09. <sup>f-ojs12</sup>
 
 <a id="ojs13"></a>
-**OJS13 — From the command line, the PubMed tool's issue export stops with a PHP error and writes no file** · 🐞 · user-visible · crash: server.
-Run from the server's command line, the PubMed tool's `issue {number}`
-form (Rule 32a) should write the PubMed file of that issue's articles,
-as "Export Issues" does on the tool's page. Instead it stops with a PHP
-fatal error and writes no file, for every issue, published or not, so
-a script that exports issues gets nothing. The way round: the tool's
-page exports the same issue, and the `articles` form exports its
-articles listed by number. Releases 3.4 and 3.5 have the same fault.
-Basis: probe, 2026-12-14. <sup>f-ojs13</sup>
+**OJS13 — From the command line, the PubMed tool's export of an issue stops with a PHP error and writes no file** · 🐞 · medium · crash: server.
+Run from the server's command line, the PubMed tool's export of an
+issue should write the PubMed file of that issue's articles, as "Export
+Issues" does on the tool's page. Instead the command stops with a PHP
+fatal error and writes no file, whichever issue is named.
+
+The way round is "Export Issues" on the tool's page, or the same
+command's export of articles, given the submission ID of every article
+in the issue.
+Basis: probe, 2026-12-24. <sup>f-ojs13</sup>
 
 <a id="ojs14"></a>
 **OJS14 — Every PubMed export the check refuses ends in a server failure** · ❓ · minor · crash: server.
@@ -4674,10 +4675,10 @@ expecting (Article)+, got", "Invalid XML:", the `<ArticleSet/>` text
 and "Could not convert selected objects." (exit 0, no file); with no
 `articles` or `issue`, the usage ("Usage:", then the `articles` and
 `issue` lines). The same journal's "Export Issues" on the tool's page
-downloaded the published issue's file with both articles. Code read:
-`stable-3_5_0` holds the same lines, and `stable-3_4_0` the same call
-(`$issues = [$issue]` into `exportIssues($issueIds, …)` →
-`getByIssueId(int $issueId)`).
+downloaded the published issue's file with both articles. Walked again
+2026-12-24 for the issue report on `main` and `stable-3_5_0`: the same;
+the `articles` form's file is the page's, byte for byte.
+Issue report: docs/issues/U63-OJS13-command-line-pubmed-issue-export-fails.md.
 
 <a id="fn-f-ojs14"></a>
 **f-ojs14** — `ImportExportPlugin::displayXMLValidationErrors()` (lib/pkp)

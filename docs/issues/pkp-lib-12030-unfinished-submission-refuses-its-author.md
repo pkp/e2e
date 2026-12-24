@@ -95,7 +95,8 @@ Preconditions:
   `stable-3_3_0`.
 - `main` cannot take this path today: its upgrade stops with a database
   error when the install holds an unfinished submission. That is a
-  separate fault, not reported yet.
+  separate fault,
+  [U49-A21](https://github.com/pkp/e2e/blob/main/docs/issues/U49-A21-upgrade-stops-over-unsubmitted-submission.md).
 
 1. On 3.3, sign in as `ccorino` [OMP: `aclark`] and press "New
    Submission". Fill in the first step and press "Save and continue".

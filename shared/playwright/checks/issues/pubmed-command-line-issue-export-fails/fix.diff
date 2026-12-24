@@ -1,0 +1,101 @@
+--- a/plugins/importexport/pubmed/PubMedExportPlugin.php
++++ b/plugins/importexport/pubmed/PubMedExportPlugin.php
+@@ -312,9 +312,8 @@
+                         echo __('plugins.importexport.pubmed.export.error.issueNotFound', ['issueId' => $issueId]) . "\n\n";
+                         return;
+                     }
+-                    $issues = [$issue];
+                     try {
+-                        file_put_contents($xmlFile, $this->exportIssues($issues, $journal));
++                        file_put_contents($xmlFile, $this->exportIssues([$issue->getId()], $journal));
+                     } catch (Exception $e) {
+                         echo $e->getMessage() . "\n\n";
+                     }
+--- a/plugins/importexport/pubmed/tests/PubMedExportPluginTest.php
++++ b/plugins/importexport/pubmed/tests/PubMedExportPluginTest.php
+@@ -14,12 +14,17 @@
+ 
+ namespace APP\plugins\importexport\pubmed\tests;
+ 
++use APP\issue\Issue;
++use APP\issue\Repository as IssueRepository;
++use APP\journal\Journal;
++use APP\journal\JournalDAO;
+ use APP\plugins\importexport\pubmed\filter\ArticlePubMedXmlFilter;
+ use APP\plugins\importexport\pubmed\PubMedExportPlugin;
+ use DOMDocument;
+ use DOMImplementation;
+ use Exception;
+ use PHPUnit\Framework\Attributes\CoversClass;
++use PKP\db\DAORegistry;
+ use PKP\filter\Filter;
+ use PKP\tests\PKPTestCase;
+ use PKP\xslt\XMLTypeDescription;
+@@ -30,6 +35,22 @@
+     /** @var object Stream wrapper that refuses and records every https URL requested */
+     private object $https;
+ 
++    /**
++     * @copydoc PKPTestCase::getMockedDAOs()
++     */
++    protected function getMockedDAOs(): array
++    {
++        return [...parent::getMockedDAOs(), 'JournalDAO'];
++    }
++
++    /**
++     * @copydoc PKPTestCase::getMockedContainerKeys()
++     */
++    protected function getMockedContainerKeys(): array
++    {
++        return [...parent::getMockedContainerKeys(), IssueRepository::class];
++    }
++
+     protected function setUp(): void
+     {
+         parent::setUp();
+@@ -132,6 +153,44 @@
+     }
+ 
+     /**
++     * Test that the command line's "issue" form exports the issue by its ID.
++     */
++    public function testCliExportsIssueById(): void
++    {
++        $journal = new Journal();
++        $journal->setId(3);
++        $journalDao = $this->createMock(JournalDAO::class);
++        $journalDao->method('getByPath')->willReturn($journal);
++        DAORegistry::registerDAO('JournalDAO', $journalDao);
++
++        $issue = new Issue();
++        $issue->setId(7);
++        $issueRepository = $this->createMock(IssueRepository::class);
++        $issueRepository->method('getByBestId')->willReturn($issue);
++        app()->instance(IssueRepository::class, $issueRepository);
++
++        $plugin = $this->getMockBuilder(PubMedExportPlugin::class)
++            ->disableOriginalConstructor()
++            ->onlyMethods(['exportIssues'])
++            ->getMock();
++        $exported = null;
++        $plugin->method('exportIssues')->willReturnCallback(function (array $issueIds) use (&$exported): string {
++            $exported = $issueIds;
++            return '<ArticleSet/>';
++        });
++
++        $file = tempnam(sys_get_temp_dir(), 'pubmed');
++        try {
++            $args = [$file, 'publicknowledge', 'issue', '7'];
++            $plugin->executeCLI('importExport.php', $args);
++            self::assertSame([7], $exported);
++            self::assertStringEqualsFile($file, '<ArticleSet/>');
++        } finally {
++            unlink($file);
++        }
++    }
++
++    /**
+      * Create a minimal export document the way ArticlePubMedXmlFilter does, with the DOCTYPE pointing at NCBI.
+      */
+     private function createExportDocument(): DOMDocument

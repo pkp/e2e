@@ -1400,7 +1400,7 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A16](#a16) | A version created by program with a cover image the app accepts is created without the cover, and the picture is left unused | 🐞 | minor | — |
 | [A17](#a17) | A program creating a version is refused unless it sends a version number the app throws away | 🐞 | low | issues (claude), 2026-10-23 — re-verified |
 | [A18](#a18) | "Create New Version" logs a file upload nobody made, under the editor's name | 🐞 | minor | — |
-| [A21](#a21) | The upgrade to `main` stops with a database error, and leaves the site broken, when the site holds one incomplete submission begun on 3.3 | 🐞 | user-visible · crash: server | — |
+| [A21](#a21) | One submission begun on 3.3 and never submitted stops the upgrade to `main` and breaks the site | 🐞 | high · crash: server | issues (claude), 2026-12-24 — re-verified |
 | [OJS2](#ojs2) | Editor's "Schedule Only" publishes the article at once when the journal has no published issue | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [OJS5](#ojs5) | Editor's refused "Confirm" in "Review Publishing Details" opens a second, emptied copy of the panel that keeps coming back | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
 | [OPS1](#ops1) | A preprint posted with a future "Date Posted" stays "Scheduled" for good and never goes public | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
@@ -1779,34 +1779,24 @@ like a routine amendment misleads readers about whether the work still
 stands. Basis: probe, 2026-12-15. <sup>[f-a20](#fn-a20)</sup>
 
 <a id="a21"></a>
-**A21 — The upgrade to `main` stops with a database error, and leaves the site broken, when the site holds one incomplete submission begun on 3.3** · 🐞 · user-visible · crash: server.
-The server's administrator upgrades a site to `main`, by running
-`php tools/upgrade.php upgrade` on the server or by pressing "Upgrade
-Open Journal Systems" ("Upgrade Open Monograph Press", "Upgrade Open
-Preprint Systems") on the upgrade page, `/index/en/install/upgrade`
-under the site's address. They expect the upgrade to complete. It stops
-partway with a database error when an author once began a submission on
-3.3 and never submitted it. The command prints "ERROR: Upgrade failed: DB: …"; the page shows
-"Errors occurred during installation:" and "A database error has
-occurred: …". Both messages name "created_at", the versions' creation
-date, which the upgrade leaves empty for that submission.
+**A21 — One submission begun on 3.3 and never submitted stops the upgrade to `main` and breaks the site** · 🐞 · high · crash: server.
+An administrator upgrades a site to `main`, and the upgrade stops partway
+with a database error. One submission that an author began on 3.3 and
+never submitted is enough to cause it, also when the site has moved to
+3.4 or 3.5 since.
 
-One such submission is enough. It stops the upgrade straight from 3.3,
-and also on a site that has moved to 3.4 or 3.5 since, where the
-submission is still in its author's list, waiting to be completed. An
-incomplete submission begun on 3.4 or 3.5 does not stop it.
+The site is then broken: "My Submissions" answers with a server error,
+and so do a journal's and a preprint server's home pages. Running the
+upgrade again fails too, so the administrator has to restore a backup.
+The error does not say that a submission is the cause. Deleting the
+unfinished submissions first avoids it, but on 3.3 the screens offer
+"Delete" only to their authors.
 
-The database is left between the two versions. With 3.5's code put back
-after a failed upgrade from 3.5, "My Submissions" fails with a server
-error and a blank page in every app, and so does a preprint server's
-home page; a journal's and a press's home page still open. Running the
-upgrade again fails on another error, even with the submission deleted
-from the database. The only way back found is a copy of the database
-made before the upgrade.
-
-No numbered release carries this yet, so it can be fixed before the
-first one that does.
-Since: 2025-05-30 (pkp/pkp-lib#10669) · Basis: probe, 2026-12-23. <sup>[f-a21](#fn-a21)</sup>
+Two other leftovers stop the upgrade the same way: a QuickSubmit page
+that someone opened on 3.5 and left without pressing "Save" or "Cancel",
+and a book imported on 3.3 with the press's command-line CSV tool. A
+submission begun on 3.4 or 3.5 through "New Submission" does no harm.
+Since: 2025-05-30 (pkp/pkp-lib#10669) · Basis: probe, 2026-12-24. <sup>[f-a21](#fn-a21)</sup>
 
 ### OJS
 
@@ -3364,14 +3354,21 @@ continue without doing so." With 3.5's code back on the database left by
 the first failure, `GET /index.php/publicknowledge/en/dashboard/mySubmissions`
 answered 500 on the three apps, and `GET /index.php/publicknowledge/en`
 500 on OPS (server log: "column pc.seq does not exist") and 200 on OJS
-and OMP. Going back to 3.3's or 3.4's code was not driven, nor was
-completing or deleting the submission on screen before the upgrade.
+and OMP. Going back to 3.3's or 3.4's code was not driven. Driven
+2026-12-24 for the issue report: with the submission deleted first, by
+its author on 3.3, by "Delete Incomplete Submissions" on 3.5 or by
+`tools/deleteSubmissions.php` (OJS, OPS), the upgrade completed. A
+QuickSubmit page opened on 3.5 and left, and a book from 3.3's
+command-line CSV tool (OMP), each stopped it the same way: the CSV
+book's `last_modified` is empty too.
 MySQL and MariaDB: the migration alone, over two hand-made tables, one
 run each under the server's default `sql_mode`, stopped too (MySQL 8.0
 "1138 Invalid use of NULL value", MariaDB 10.11 "1265 Data truncated for
-column 'created_at'"); a whole upgrade was not run there. The fix (code;
-not tried): leave `created_at` at `last_modified` where `date_submitted`
-is empty. Kept check `shared/playwright/checks/U49/I4-1223/check.js`.
+column 'created_at'"); a whole upgrade was not run there. The fix (in the
+issue report, tried on the three apps) copies a date only where there is
+one, and takes the submission's last change where it has no submission
+date. Kept check `shared/playwright/checks/U49/I4-1223/check.js`.
+Issue report: docs/issues/U49-A21-upgrade-stops-over-unsubmitted-submission.md.
 
 <a id="fn-ojs1"></a>
 **f-ojs1** — OJS1 (retired). Live 2026-08-28 (metadata spec, register A1): with

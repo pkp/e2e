@@ -1,0 +1,30 @@
+--- a/lib/pkp/classes/migration/upgrade/v3_6_0/I4860_MigratePublicationAddCreatedAt.php
++++ b/lib/pkp/classes/migration/upgrade/v3_6_0/I4860_MigratePublicationAddCreatedAt.php
+@@ -34,13 +34,15 @@
+         });
+ 
+         // Default: last_modified
+-        DB::table('publications')->update([
++        DB::table('publications')->whereNotNull('last_modified')->update([
+             'created_at' => DB::raw('last_modified')
+         ]);
+ 
+-        // Overwrite with submission.date_submitted for first publication per submission
++        // Overwrite with submission.date_submitted for first publication per submission;
++        // a submission without one (never submitted, or imported) has its last_modified instead
+         DB::table('submissions')
+-            ->select('submission_id', 'date_submitted')
++            ->select('submission_id', DB::raw('COALESCE(date_submitted, last_modified) AS created_at'))
++            ->whereNotNull(DB::raw('COALESCE(date_submitted, last_modified)'))
+             ->orderBy('submission_id')
+             ->chunk(500, function ($submissions) {
+                 foreach ($submissions as $submission) {
+@@ -52,7 +54,7 @@
+                     if ($firstPublication) {
+                         DB::table('publications')
+                             ->where('publication_id', $firstPublication->publication_id)
+-                            ->update(['created_at' => $submission->date_submitted]);
++                            ->update(['created_at' => $submission->created_at]);
+                     }
+                 }
+             });
