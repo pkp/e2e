@@ -3923,7 +3923,7 @@ Re-verified 2026-12-25 on the default dataset, the built-in task runner
 too: set off by the press's "About" page it published both books and told
 both Authors; by the site's bare address it failed as from the command
 line. 3.5 published both in one run.
-Issue report: docs/issues/U49-OMP2-press-daily-check-stops-at-first-book.md
+Issue report: [pkp-e2e#1315](https://github.com/pkp/e2e/issues/1315) ([docs/issues/U49-OMP2-press-daily-check-stops-at-first-book.md](../issues/U49-OMP2-press-daily-check-stops-at-first-book.md)).
 
 <a id="fn-omp3"></a>
 **f-omp3** — `PublishSubmissions::executeActions()` takes the submissions
