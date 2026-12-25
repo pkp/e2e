@@ -1,0 +1,32 @@
+--- a/lib/pkp/classes/invitation/invitations/userRoleAssignment/payload/UserRoleAssignmentInvitePayload.php
++++ b/lib/pkp/classes/invitation/invitations/userRoleAssignment/payload/UserRoleAssignmentInvitePayload.php
+@@ -169,7 +169,8 @@
+                 'integer',
+                 new UserGroupExistsRule(),
+                 new UserGroupBelongsToContextRule($invitation),
+-                new AddUserGroupRule($invitation),
++                // A role given by other means while the invitation was open does not stop its acceptance
++                Rule::when($validationContext !== ValidationContext::VALIDATION_CONTEXT_FINALIZE, [new AddUserGroupRule($invitation)]),
+             ],
+             'userGroupsToAdd.*.masthead' => 'required|bool',
+             'userGroupsToAdd.*.dateStart' => 'required|date',
+--- a/lib/pkp/classes/invitation/invitations/userRoleAssignment/handlers/api/UserRoleAssignmentReceiveController.php
++++ b/lib/pkp/classes/invitation/invitations/userRoleAssignment/handlers/api/UserRoleAssignmentReceiveController.php
+@@ -127,6 +127,17 @@
+         foreach ($this->invitation->getPayload()->userGroupsToAdd as $userUserGroup) {
+             $userGroupHelper = UserGroupHelper::fromArray($userUserGroup);
+ 
++            // Keep a role the user was given by other means while the invitation was open,
++            // with the masthead choice the user accepts here
++            if (Repo::userGroup()->userInGroup($user->getId(), $userGroupHelper->userGroupId)) {
++                Repo::userGroup()->updateActiveUserUserGroupMasthead(
++                    $user->getId(),
++                    $userGroupHelper->userGroupId,
++                    (bool) $userGroupHelper->masthead
++                );
++                continue;
++            }
++
+             $dateStart = Carbon::parse($userGroupHelper->dateStart)->startOfDay();
+             $today = Carbon::today();
+ 
