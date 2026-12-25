@@ -23,6 +23,8 @@
 //             and SVG refused at "Save", a WebP stored, the panel reopened before and
 //             after a reload, the slide, put right with a PNG; a refused
 //             picture on "Add Highlight"
+//   gif       a real GIF: on "Add Highlight", then over a stored PNG the way
+//             `image` tries its four types (Rule 10b)
 //   broken    a highlight whose replacement picture was refused (A11): another
 //             box of it edited, "Save Order" on its list, the picture taken off
 //   order     the end arrows, "Cancel", "Order" again and "Save Order" with
@@ -44,7 +46,7 @@ const path = require('path');
 const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, outFile, serverLog} =
     require('../../../probe');
 
-const ALL = ['fields', 'titles', 'closeedit', 'image', 'broken', 'order', 'side', 'profile', 'many'];
+const ALL = ['fields', 'titles', 'closeedit', 'image', 'gif', 'broken', 'order', 'side', 'profile', 'many'];
 const PHASES = process.env.PHASES ? process.env.PHASES.split(',') : ALL;
 const T = 20_000;
 const REPO = path.resolve(__dirname, '../../../../../../..');
@@ -218,7 +220,7 @@ async function home(app, P, name, focus = null) {
     } finally { await close(); }
 }
 
-/** Pictures a manager could pick: a real JPEG and WebP drawn by the browser, a BMP and an SVG written here. */
+/** Pictures a manager could pick: a real JPEG and WebP drawn by the browser, a BMP, a GIF and an SVG written here. */
 async function pictures(page) {
     const dir = outFile('upl'); fs.mkdirSync(dir, {recursive: true});
     const out = (n, b) => { const f = path.join(dir, n); fs.writeFileSync(f, b); return f; };
@@ -230,7 +232,17 @@ async function pictures(page) {
     const w = 60, h = 40, bmp = Buffer.alloc(54 + w * h * 3, 0x55);
     bmp.fill(0, 0, 54); bmp.write('BM', 0); bmp.writeUInt32LE(bmp.length, 2); bmp.writeUInt32LE(54, 10); bmp.writeUInt32LE(40, 14);
     bmp.writeInt32LE(w, 18); bmp.writeInt32LE(h, 22); bmp.writeUInt16LE(1, 26); bmp.writeUInt16LE(24, 28); bmp.writeUInt32LE(w * h * 3, 34);
+    // GIF89a, 128 colours, each pixel its own 8-bit code, the code table cleared before it would need wider codes
+    const codes = [];
+    for (let i = 0; i < 300 * 200; i++) { if (i % 100 === 0) codes.push(128); codes.push(Math.floor((i % 300) / 3)); }
+    codes.push(129);
+    const u16 = (n) => [n & 255, n >> 8], blocks = [];
+    for (let i = 0; i < codes.length; i += 255) { const b = codes.slice(i, i + 255); blocks.push(b.length, ...b); }
+    const gif = Buffer.from([...Buffer.from('GIF89a'), ...u16(300), ...u16(200), 0xF6, 0, 0,
+        ...Array.from({length: 128}, (_, i) => [i * 2, 160, 90]).flat(),
+        0x2C, 0, 0, 0, 0, ...u16(300), ...u16(200), 0, 7, ...blocks, 0, 0x3B]);
     return {
+        gif: out('picture.gif', gif),
         jpeg: out('real.jpg', await drawn('image/jpeg')),
         webp: out('picture.webp', await drawn('image/webp')),
         bmp: out('picture.bmp', bmp),
@@ -239,6 +251,38 @@ async function pictures(page) {
         big: out('big.png', Buffer.alloc(Math.round(2.5 * 1024 * 1024))),
         pdf: out('notes.pdf', '%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n'),
     };
+}
+
+/** A sound PNG stored on the highlight `title`, then replaced by `kind`: what "Save" answers, the files, the panel, the slide. */
+async function replaceWith(page, app, C, kind, pics, title, mine) {
+    const im = async () => imageState(page);
+    await openTab(page, app, C.P); await openEdit(page, title);
+    if ((await im()).previewShown) await field(page, 'Image').getByRole('button', {name: 'Remove', exact: true}).click();
+    await sleep(300);
+    await upload(page, PNG); await altBox(page).fill('Conference hall');
+    const good = await save(page); await gone(page);
+    const goodSlide = (await home(app, C.P, `image-07-${kind}-good-home`, new RegExp(title))).find((s) => s.titleText === title);
+    const r = {good: good?.status, goodFiles: mine(), goodSlide};
+    await openTab(page, app, C.P); await openEdit(page, title);
+    await field(page, 'Image').getByRole('button', {name: 'Remove', exact: true}).click(); await sleep(300);
+    r.upload = await upload(page, pics[kind]);
+    r.chosen = await im();
+    const foot = await footer(page);
+    if (foot?.buttons.includes('Save')) r.answer = await save(page); else r.saveOffered = foot;
+    await sleep(1500); r.panelOpen = (await openDialogs(page)) > 0; r.files = mine();
+    if (r.panelOpen) { r.after = await im(); r.footer = await footer(page); }
+    await snap(page, `image-07-${kind}-refused`, r);
+    if (await openDialogs(page)) await closePanel(page);
+    await openEdit(page, title);
+    const now = await im();
+    await snap(page, `image-08-${kind}-reopened`, {reopened: now});
+    await closePanel(page);
+    await openTab(page, app, C.P); await openEdit(page, title);
+    const later = await im();
+    await snap(page, `image-09-${kind}-after-reload`, {reopened: later});
+    await closePanel(page);
+    const h = await home(app, C.P, `image-10-${kind}-home`, new RegExp(title));
+    record(`image-11-${kind}`, {...r, reopened: now, afterReload: later, slide: h.find((s) => s.titleText === title)});
 }
 
 // -----------------------------------------------------------------------------
@@ -506,34 +550,7 @@ forEachApp(async (app) => {
         await snap(page, 'image-06-pdf-removed-closed', {cleared, clearedFoot, files: mine(), reopened: await im()});
         await closePanel(page);
         // td6: pictures refused at "Save"
-        for (const kind of ['pngAsJpg', 'bmp', 'webp', 'svg']) {
-            await openTab(page, app, C.P); await openEdit(page, 'Conference');
-            if ((await im()).previewShown) await field(page, 'Image').getByRole('button', {name: 'Remove', exact: true}).click();
-            await sleep(300);
-            await upload(page, PNG); await altBox(page).fill('Conference hall');
-            const good = await save(page); await gone(page);
-            const goodSlide = (await home(app, C.P, `image-07-${kind}-good-home`, /Conference/)).find((s) => s.titleText === 'Conference');
-            const r = {good: good?.status, goodFiles: mine(), goodSlide};
-            await openTab(page, app, C.P); await openEdit(page, 'Conference');
-            await field(page, 'Image').getByRole('button', {name: 'Remove', exact: true}).click(); await sleep(300);
-            r.upload = await upload(page, pics[kind]);
-            r.chosen = await im();
-            const foot = await footer(page);
-            if (foot?.buttons.includes('Save')) r.answer = await save(page); else r.saveOffered = foot;
-            r.after = await im(); r.footer = await footer(page); r.files = mine();
-            await snap(page, `image-07-${kind}-refused`, r);
-            if (await openDialogs(page)) await closePanel(page);
-            await openEdit(page, 'Conference');
-            const now = await im();
-            await snap(page, `image-08-${kind}-reopened`, {reopened: now});
-            await closePanel(page);
-            await openTab(page, app, C.P); await openEdit(page, 'Conference');
-            const later = await im();
-            await snap(page, `image-09-${kind}-after-reload`, {reopened: later});
-            await closePanel(page);
-            const h = await home(app, C.P, `image-10-${kind}-home`, /Conference/);
-            record(`image-11-${kind}`, {...r, reopened: now, afterReload: later, slide: h.find((s) => s.titleText === 'Conference')});
-        }
+        for (const kind of ['pngAsJpg', 'bmp', 'webp', 'svg']) await replaceWith(page, app, C, kind, pics, 'Conference', mine);
         // put right again, so the later phases start from a sound list
         await openTab(page, app, C.P); await openEdit(page, 'Conference');
         await field(page, 'Image').getByRole('button', {name: 'Remove', exact: true}).click(); await sleep(300);
@@ -552,6 +569,28 @@ forEachApp(async (app) => {
         const rowsNow = (await panelState(page)).rows;
         await openTab(page, app, C.P);
         await snap(page, 'image-13-add-corrected', {rowsBefore, answer: w2?.status, rowsNow, rowsReloaded: (await panelState(page)).rows, files: files(dir)});
+    });
+
+    await phase('gif', st.two, async (page, C) => {
+        const dir = highlightsDir(app, C.id);
+        const pics = await pictures(page);
+        // on "Add Highlight"
+        await openTab(page, app, C.P); await openAdd(page);
+        await setRich(page, 'Title', 'Gif added'); await box(page, 'URL').fill('https://example.org/g'); await box(page, 'Button Label').fill('Go');
+        const up = await upload(page, pics.gif);
+        await altBox(page).fill('A green band');
+        const chosen = await imageState(page);
+        await shot(page, 'gif-01-chosen');
+        const answer = await save(page); await sleep(1500);
+        const panelOpen = (await openDialogs(page)) > 0;
+        const foot = panelOpen ? await footer(page) : null;
+        await snap(page, 'gif-02-add-saved', {up, chosen, answer, panelOpen, foot, files: files(dir), rows: (await panelState(page)).rows});
+        const h = await home(app, C.P, 'gif-03-home', /Gif added/);
+        record('gif-04-added', {slide: h.find((x) => x.titleText === 'Gif added'), files: files(dir)});
+        // over a stored PNG
+        await openTab(page, app, C.P);
+        const a = await add(page, {title: 'Gif over', label: 'Register', file: PNG, alt: 'Conference hall'});
+        await replaceWith(page, app, C, 'gif', pics, 'Gif over', () => files(dir).filter((f) => f.startsWith(`${a?.body?.id}.`)));
     });
 
     await phase('broken', st.two, async (page, C) => {

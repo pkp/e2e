@@ -226,3 +226,12 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **Any "Theme" save** deletes the compiled style sheets of every install that
   shares the checkout, a script's `ownServer()` included, so two timed reads of a
   colour spoil each other.
+- **A refused form's foot** shows the error count and "Jump to next error" beside
+  "Save"; the "Go to {field}: …" buttons are for a screen reader only, so
+  `toBeVisible()` passes on them while nobody sees them.
+- **A picture box that shows a picture** has no drop box and no "Upload File":
+  press "Remove" first. The refused file's name stays in the page for a screen
+  reader only.
+- **A role without "Permit changes to Settings"** is seeded with a
+  `customRoles[]` entry of `level: 'manager'`, whose box arrives unticked;
+  `roles.*.permitSettings` does not do it on a preprint server.

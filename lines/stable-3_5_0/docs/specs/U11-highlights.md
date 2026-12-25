@@ -1,6 +1,6 @@
 ---
 name: highlights
-status: draft
+status: verified
 ---
 
 # Highlights {OJS OMP OPS}
@@ -184,15 +184,16 @@ languages are filled. <sup>d</sup>
     and "Save" put the new picture in the old one's place; the new picture
     arrives with an empty "Alternate text" box ⚠ [A9](#a9). <sup>g</sup>
 
-10b. **A picture refused at "Save".** PNG, JPEG and WebP pictures are saved.
-    The app refuses a picture of a type it does not store, such as a BMP or
-    an SVG, and one whose file name's extension does not match the kind of
-    picture it holds, such as a PNG named "photo.jpg": the panel stays open
-    with "There was an error uploading this image." under "Image". On "Add
-    Highlight" nothing has been added then, and "Remove" and "Save" in the
+10b. **A picture refused at "Save".** PNG, JPEG, GIF and WebP pictures are
+    saved. The app refuses a picture of a type it does not store, such as a
+    BMP or an SVG, and one whose file name's extension does not match the
+    kind of picture it holds, such as a PNG named "photo.jpg": the panel
+    stays open with "There was an error uploading this image." under
+    "Image", printed one letter to a line on both panels ⚠ [A11](#a11). On
+    "Add Highlight" nothing has been added, and "Remove" and "Save" in the
     same panel add the highlight once, without a picture. On "Edit
-    Highlight" the old picture should stay in place; instead it is deleted
-    and the slide is left empty ⚠ [A11](#a11). <sup>g</sup>
+    Highlight" the old picture should stay; instead it is deleted and the
+    slide is left empty ⚠ [A11](#a11). <sup>g</sup>
 
 11. **Languages.** The panel's text fields are entered in each language
     ticked under "Forms" on the journal's Languages settings; the site's
@@ -406,11 +407,12 @@ address are in its footnote.
      day" in "Title", "https://example.org/open-day" in "URL" and "Visit"
      in "Button Label", drop a PNG picture named "photo.jpg" in "Image"
      and press "Save": the panel stays open with "There was an error
-     uploading this image." under "Image" and, signed out, the home page
-     still shows "Call for papers" alone; press "Remove", then "Save": the
-     panel closes and the list holds two rows, "Call for papers" and one
-     "Open day"; signed out, the home page's second and last slide is
-     "Open day", with no picture (Rules 5, 10b).
+     uploading this image." under "Image", printed one letter to a line
+     ⚠ [A11](#a11), and, signed out, the home page still shows "Call for
+     papers" alone; press "Remove", then "Save": the panel closes and the
+     list holds two rows, "Call for papers" and one "Open day"; signed
+     out, the home page's second and last slide is "Open day", with no
+     picture (Rules 5, 10b).
    - **Nothing else happens**: no email arrived in the mail catcher from
      these saves and deletes, and the header's Tasks panel holds no task
      (Side effects).
@@ -540,8 +542,8 @@ Left out of the scenarios above, by reason:
   - a file over the server's upload limit refused in the "Image" box
     (Fields): the same box's refusal scenario 1 meets with a text file,
     with a file larger than the limit
-  - a WebP picture saved and shown (Rule 10b): the same as scenario 1's
-    PNG and scenario 3's JPEG
+  - a GIF or WebP picture saved and shown (Rule 10b): the same as scenario
+    1's PNG and scenario 3's JPEG
   - a BMP or an SVG refused at "Save" on "Add Highlight" (Rule 10b): the
     same message as scenario 1's PNG named "photo.jpg"
   - Escape on a plain box or a click outside the panel closing "Add
@@ -575,7 +577,8 @@ Left out of the scenarios above, by reason:
   - A10 (a highlight read back through the programming interface from
     the address listed with it; Rule 15)
   - A11 (a replacement picture the app refuses at "Save", which deletes
-    the old one and spoils the later saves; Rules 9, 10b)
+    the old one and spoils the later saves, and the refusal's message
+    printed one letter to a line; Rules 9, 10b)
   - A12 (past 100 highlights, an add or a "Save Order" leaving the list
     at its first 100 rows until a reload; Rule 5)
   - OMP1 (a press upgraded from OMP 3.4 losing its book and series
@@ -773,9 +776,11 @@ highlight are saved; the rows stay as moved until a reload.
 slide; "Remove" and a picture the app accepts put the slide right.
 A file that is not a picture, such as a PDF, does not reach it: the
 "Image" box refuses it before "Save", and the old picture stays.
+On "Add Highlight" the message is printed one letter to a line too, but
+nothing is lost there.
 A regression, not a choice (code reading): until 2026-10-14 such a picture was stored in place of the old one.
 Since: 2026-10-14 (pkp/pkp-lib#13512; code reading) · Basis: probe, 2026-12-07; 2026-12-25. <sup>f-a11</sup> <sup>td6</sup>
-Report: refresh owed — the 3.5 drive of 2026-12-25 adds two consequences the report does not name: while the highlight keeps the refused `temporaryFileId`, every later `Repository::edit()` of it runs `handleImageUpload()` again, so a "Save" of another box is refused with the image error though the change is stored, and `HighlightsController::order()`, which has no `catch`, answers 500 after saving the rows above it; an SVG and a BMP were driven on the three apps (the report: a BMP on OJS); and step 6's box shows no "Upload File", which is there for a screen reader only, so "Remove" comes before the new upload (2026-12-25)
+Report: refresh owed — the 3.5 drive of 2026-12-25 adds two consequences the report does not name: while the highlight keeps the refused `temporaryFileId`, every later `Repository::edit()` of it runs `handleImageUpload()` again, so a "Save" of another box is refused with the image error though the change is stored, and `HighlightsController::order()`, which has no `catch`, answers 500 after saving the rows above it; an SVG and a BMP were driven on the three apps (the report: a BMP on OJS); and step 6's box shows no "Upload File", which is there for a screen reader only, so "Remove" comes before the new upload; and the message is printed one letter to a line on "Add Highlight" too, where `HighlightsController::add()` answers the same bare string from its `catch`, while the report shows it on "Edit Highlight" alone and calls the add clean (2026-12-25)
 
 <a id="a12"></a>
 **A12 — Highlights list shows only its first 100 rows after adding a highlight or saving the order** · 🐞 · low.
@@ -903,22 +908,28 @@ panel's own requests held none for one highlight. Code: notes p and f-a10.
 
 <a id="fn-td6"></a>
 **td6** — Live-probed 2026-12-25 (Rules 9, 10b; A11), on a scratch context
-with English and French under "Forms" and a highlight that has a PNG and
-the alternate text "Conference hall": "Remove", then a PNG named
-"photo.jpg", a BMP or an SVG, then "Save": 400
+with English and French under "Forms" and a highlight that has a PNG and the
+alternate text "Conference hall": "Remove", then a PNG named "photo.jpg", a
+BMP or an SVG, then "Save": 400
 `{"image":"There was an error uploading this image."}`, the message one
 letter to a line, the old file gone from the folder. Reopened without a
 reload: the old picture. After a reload: no picture, an empty "Alternate
 text", "Remove", "Restore Original", the drop box and "Upload File" in the
 page for a screen reader only. The signed-out slide: an empty grey band. A
-WebP and a JPEG picture were stored and shown. Another box ("URL") changed
-and saved while the picture was still refused: 400 with the image error,
-the new "URL" there after a reload. "Order", rows moved, "Save Order": 500
-and an "Error" dialog; after "OK" the rows stayed moved; after a reload a
-move above that highlight was kept, also on the home page, and a move below
-it was not. "Remove" and "Save" on it: 200, and "Save Order" worked again.
-On "Add Highlight" "photo.jpg" was refused with the same message, no row
-was added, and "Remove" and "Save" added one row. Code: note f-a11.
+WebP and a JPEG picture were stored and shown. So was a GIF, both on "Add
+Highlight" and, after "Remove", over the PNG on "Edit Highlight": 200, the
+panel closed with no message, the file stored as `{id}.gif` (the PNG gone),
+the picture on the signed-out slide and in the panel after a reload. Another
+box ("URL") changed and saved while the picture was still refused: 400 with
+the image error, the new "URL" there after a reload. "Order", rows moved,
+"Save Order": 500 and an "Error" dialog; after "OK" the rows stayed moved;
+after a reload a move above that highlight was kept, also on the home page,
+and a move below it was not. "Remove" and "Save" on it: 200, and "Save
+Order" worked again. On "Add Highlight" "photo.jpg" was refused with the
+same message, one letter to a line on OJS, OMP and OPS alike, no row was
+added, and "Remove" and "Save" added one row. Test run 2026-12-25, OMP,
+scenario 1: the message under "Image" on "Add Highlight" read "T h e r e
+w a s …", each letter a piece of text of its own. Code: note f-a11.
 
 <a id="fn-a"></a>
 **a — the two panels and their shared code.** Journal scope:
@@ -1439,8 +1450,10 @@ panel and the home page on the three apps. The PNG picture is
 `apps/ojs/playwright/fixtures/files/profile-image-400.png`, "photo.jpg" the
 same file under that name, the refused file any `.txt` (the suites write
 `notes.txt`). The suites assert the slide's `<img>` with its alternate text
-and the stored file under the public files directory. Signed-out reads run in
-a second browser context. Mail is read in the mail catcher (Mailpit,
+and the stored file under the public files directory. They compare the
+message under the refused "photo.jpg" with its white space left out, since it
+is printed one letter to a line (A11). Signed-out reads run in a second
+browser context. Mail is read in the mail catcher (Mailpit,
 `http://127.0.0.1:8025`); the absence is read against a positive control the
 test sends the same way (scenarios.md "Mailpit"); the Tasks panel is the
 header's. The access-denied page is `management/settings/website` on the
@@ -1653,10 +1666,11 @@ unchanged), and the same commit removed
 no file. `Highlight::getImageUrl()` builds the address from the missing
 `uploadName` and `dateUploaded`, hence `…/highlights/?`. The issue's
 intention: settings uploads "should be checked for type" ("Expected Result:
-The file should be rejected."). An add with a refused picture is clean:
-`HighlightsController::add()` still deletes the new highlight in its `catch`
-(code). Live-probed 2026-10-19 on PKP's default dataset (pkp/datasets
-`eaf024c`, PostgreSQL), freshly loaded, as `rvaca`, OJS, OMP and OPS `main`
+The file should be rejected."). An add with a refused picture
+loses nothing: `HighlightsController::add()` still deletes the new highlight
+in its `catch`, which answers the same bare string as `edit()`'s, hence the
+same letters (code). Live-probed 2026-10-19 on PKP's default dataset
+(pkp/datasets `eaf024c`, PostgreSQL), freshly loaded, as `rvaca`, OJS, OMP and OPS `main`
 (lib/pkp `042726ebf6`) and `stable-3_5_0` (`092ec34b0f`): a highlight added
 with `photo.png` (stored `1.png`, shown on the slide), then "Edit",
 "Remove", `photo.jpg` (a PNG under a `.jpg` name), "Save":
