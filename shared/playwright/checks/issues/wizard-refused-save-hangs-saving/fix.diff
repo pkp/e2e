@@ -54,12 +54,12 @@
  			reconfigureSubmissionProps: [],
  			/** An array of ids of forms that have changed since the last save. Default: `[]` */
  			staleForms: [],
-+			/** An array of ids of forms whose last save the server refused, unchanged since. Default: `[]` */
++			/** An array of ids of forms whose last save the server refused. Default: `[]` */
 +			refusedForms: [],
  			/** An array of ids of steps that have been started. Default: `[]` */
  			startedSteps: [],
  			/** **Required** An array of steps. See "Steps and Sections" below. */
-@@ -339,38 +341,56 @@
+@@ -339,38 +341,66 @@
  		 * A callback function fired when an autosave fails
  		 *
  		 * If we fail to connect to the server (0) or receive a
@@ -101,23 +101,33 @@
 +				this.isDisconnected = true;
 +				this.ajaxErrorCallback({});
 +				return;
- 			}
- 
--			this.isDisconnected = true;
--			this.ajaxErrorCallback({});
++			}
++
 +			// The server refused the save. Sending it again would be refused
 +			// again, so drop it and stay connected: the next change is saved.
 +			const autosaves = (this.getLocalStorage(this.autosavesKey) ?? []).filter(
-+				(payload) => payload.id !== autosave.id,
++				(payload) =>
++					payload.id !== autosave.id ||
++					payload.timestamp !== autosave.timestamp,
 +			);
 +			this.setLocalStorage(this.autosavesKey, autosaves);
 +			this.isDisconnected = false;
 +			// Another change may be waiting: "Review" checks after it is saved
 +			this.isAutosaving = !!(autosaves.length || this.pendingAutosaves.length);
++			// A later save of the same form is waiting: its answer decides
++			if (
++				[...autosaves, ...this.pendingAutosaves].some(
++					(payload) => payload.id === autosave.id,
++				)
++			) {
++				return;
++			}
 +			if (!this.refusedForms.includes(autosave.id)) {
 +				this.refusedForms.push(autosave.id);
-+			}
-+
+ 			}
+ 
+-			this.isDisconnected = true;
+-			this.ajaxErrorCallback({});
 +			// The wizard goes on, so the message must not ask for a reload
 +			const response = xhr.responseJSON ?? {};
 +			this.ajaxErrorCallback({
@@ -131,7 +141,7 @@
  		},
  
  		/**
-@@ -383,6 +403,7 @@
+@@ -383,6 +413,7 @@
  		 * @param {Object} response The server response, usually the object that was saved
  		 */
  		autosaveSucceeded(autosave, response) {
@@ -139,8 +149,13 @@
  			if (response.submissionId) {
  				this.publication = response;
  			} else if (response.dateSubmitted) {
-@@ -558,12 +579,23 @@
+@@ -556,14 +587,28 @@
+ 		 * get saved first.
+ 		 */
  		saveForLater() {
++			if (this.isLoading) {
++				return;
++			}
  			this.isLoading = true;
  
 +			// Send a refused form again, so its change is not left behind
@@ -163,11 +178,3 @@
  				if (this.isDisconnected) {
  					clearInterval(waitForSaves);
  					this.isLoading = false;
-@@ -758,6 +790,7 @@
- 		 */
- 		updateAutosaveForm(formId, data) {
- 			this.updateForm(formId, data);
-+			this.refusedForms = this.refusedForms.filter((id) => id !== formId);
- 			if (this.staleForms.indexOf(formId) === -1) {
- 				this.staleForms.push(formId);
- 			}

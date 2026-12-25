@@ -50,7 +50,15 @@
  				if (typeof this.autosaveSucceeded === 'function') {
 --- a/lib/ui-library/src/components/Container/SubmissionWizardPage.vue
 +++ b/lib/ui-library/src/components/Container/SubmissionWizardPage.vue
-@@ -19,6 +19,7 @@
+@@ -9,6 +9,7 @@
+ import SubmissionFilesListPanel from '../ListPanel/submissionFiles/SubmissionFilesListPanel.vue';
+ import DataCitationManager from '@/managers/DataCitationManager/DataCitationManager.vue';
+ import FunderManager from '@/managers/FunderManager/FunderManager.vue';
++import {shouldShowField} from '@/components/Form/formHelpers';
+ import ajaxError from '@/mixins/ajaxError';
+ import autosave from '@/mixins/autosave';
+ import dialog from '@/mixins/dialog';
+@@ -19,6 +20,7 @@
  import {useDataChangedProvider} from '@/composables/useDataChangedProvider';
  import {useFetch} from '@/composables/useFetch';
  import {useModal} from '@/composables/useModal';
@@ -58,18 +66,43 @@
  
  export default {
  	components: {
-@@ -71,6 +72,10 @@
+@@ -71,6 +73,10 @@
  			reconfigureSubmissionProps: [],
  			/** An array of ids of forms that have changed since the last save. Default: `[]` */
  			staleForms: [],
-+			/** An array of ids of forms whose last save the server refused, unchanged since. Default: `[]` */
++			/** An array of ids of forms whose last save the server refused. Default: `[]` */
 +			refusedForms: [],
 +			/** An array of ids of refused forms that show the server's messages, unchanged since. They hold the author on their step. Default: `[]` */
 +			heldForms: [],
  			/** An array of ids of steps that have been started. Default: `[]` */
  			startedSteps: [],
  			/** **Required** An array of steps. See "Steps and Sections" below. */
-@@ -339,38 +344,94 @@
+@@ -132,6 +138,7 @@
+ 			return (
+ 				!this.isAutosaving &&
+ 				!this.isDisconnected &&
++				!this.pendingAutosaves.length &&
+ 				this.isValid &&
+ 				this.isConfirmed
+ 			);
+@@ -321,7 +328,15 @@
+ 				if (!form) {
+ 					return;
+ 				}
+-				this.addAutosave(form.id, form.action, {...form.submitValues});
++				const data = {...form.submitValues};
++				// Leave out a field that is not shown: the author could not
++				// correct it if the server refused it
++				form.fields.forEach((field) => {
++					if (!shouldShowField(field, form.fields, form.groups)) {
++						delete data[field.name];
++					}
++				});
++				this.addAutosave(form.id, form.action, data);
+ 			}
+ 		},
+ 
+@@ -339,38 +354,104 @@
  		 * A callback function fired when an autosave fails
  		 *
  		 * If we fail to connect to the server (0) or receive a
@@ -96,16 +129,9 @@
  		autosaveErrored(autosave, xhr, status) {
 -			if ([0, 500].includes(xhr.status)) {
 +			if (!xhr.status || xhr.status >= 500) {
- 				return;
- 			}
- 
--			if (xhr.status !== 403) {
--				let autosaves = this.getLocalStorage(this.autosavesKey);
--				if (autosaves.length) {
--					this.setLocalStorage(
--						this.autosavesKey,
--						autosaves.filter((payload) => payload.id !== autosave.id),
--					);
++				return;
++			}
++
 +			if (xhr.status === 403) {
 +				this.isDisconnected = true;
 +				this.ajaxErrorCallback({});
@@ -115,16 +141,33 @@
 +			// The server refused the save. Sending it again would be refused
 +			// again, so drop it and stay connected: the next change is saved.
 +			const autosaves = (this.getLocalStorage(this.autosavesKey) ?? []).filter(
-+				(payload) => payload.id !== autosave.id,
++				(payload) =>
++					payload.id !== autosave.id ||
++					payload.timestamp !== autosave.timestamp,
 +			);
 +			this.setLocalStorage(this.autosavesKey, autosaves);
 +			this.isDisconnected = false;
 +			// Another change may be waiting: "Review" checks after it is saved
 +			this.isAutosaving = !!(autosaves.length || this.pendingAutosaves.length);
++			// A later save of the same form is waiting: its answer decides
++			if (
++				[...autosaves, ...this.pendingAutosaves].some(
++					(payload) => payload.id === autosave.id,
++				)
++			) {
+ 				return;
+ 			}
 +			if (!this.refusedForms.includes(autosave.id)) {
 +				this.refusedForms.push(autosave.id);
 +			}
-+
+ 
+-			if (xhr.status !== 403) {
+-				let autosaves = this.getLocalStorage(this.autosavesKey);
+-				if (autosaves.length) {
+-					this.setLocalStorage(
+-						this.autosavesKey,
+-						autosaves.filter((payload) => payload.id !== autosave.id),
+-					);
 +			// Field validation errors on fields of the refused form: show them
 +			// there and take the author back to its step, as a form outside the
 +			// wizard does (Form.vue error()). A refusal naming any other field
@@ -178,15 +221,19 @@
  		},
  
  		/**
-@@ -383,6 +444,7 @@
+@@ -383,6 +464,11 @@
  		 * @param {Object} response The server response, usually the object that was saved
  		 */
  		autosaveSucceeded(autosave, response) {
++			if ([...this.refusedForms, ...this.heldForms].includes(autosave.id)) {
++				this.updateForm(autosave.id, {errors: {}});
++			}
++			this.heldForms = this.heldForms.filter((id) => id !== autosave.id);
 +			this.refusedForms = this.refusedForms.filter((id) => id !== autosave.id);
  			if (response.submissionId) {
  				this.publication = response;
  			} else if (response.dateSubmitted) {
-@@ -465,6 +527,34 @@
+@@ -465,6 +551,34 @@
  			if (!newStep) {
  				return;
  			}
@@ -221,8 +268,13 @@
  			this.currentStepId = stepId;
  		},
  
-@@ -558,12 +648,23 @@
+@@ -556,14 +670,28 @@
+ 		 * get saved first.
+ 		 */
  		saveForLater() {
++			if (this.isLoading) {
++				return;
++			}
  			this.isLoading = true;
  
 +			// Send a refused form again, so its change is not left behind
@@ -245,11 +297,10 @@
  				if (this.isDisconnected) {
  					clearInterval(waitForSaves);
  					this.isLoading = false;
-@@ -758,6 +859,8 @@
+@@ -758,6 +886,7 @@
  		 */
  		updateAutosaveForm(formId, data) {
  			this.updateForm(formId, data);
-+			this.refusedForms = this.refusedForms.filter((id) => id !== formId);
 +			this.heldForms = this.heldForms.filter((id) => id !== formId);
  			if (this.staleForms.indexOf(formId) === -1) {
  				this.staleForms.push(formId);

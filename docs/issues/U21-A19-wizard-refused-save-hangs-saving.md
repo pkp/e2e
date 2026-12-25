@@ -374,9 +374,9 @@ leads here:
 
 Treat a refusal as what it is: the server answered, so the wizard stays
 connected. Stop the reconnect loop when it has nothing to send, instead of
-sending nothing. And remember which form was refused until it is changed
-or saved, so that "Save for Later" sends it again and does not leave the
-page without it. All of it is in ui-library
+sending nothing. And remember which form was refused until it is saved, so
+that "Save for Later" sends it again and does not leave the page without
+it. All of it is in ui-library
 ([fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/wizard-refused-save-hangs-saving/fix.diff)):
 
 ```diff
@@ -436,12 +436,12 @@ page without it. All of it is in ui-library
  			reconfigureSubmissionProps: [],
  			/** An array of ids of forms that have changed since the last save. Default: `[]` */
  			staleForms: [],
-+			/** An array of ids of forms whose last save the server refused, unchanged since. Default: `[]` */
++			/** An array of ids of forms whose last save the server refused. Default: `[]` */
 +			refusedForms: [],
  			/** An array of ids of steps that have been started. Default: `[]` */
  			startedSteps: [],
  			/** **Required** An array of steps. See "Steps and Sections" below. */
-@@ -339,38 +341,56 @@
+@@ -339,38 +341,66 @@
  		 * A callback function fired when an autosave fails
  		 *
  		 * If we fail to connect to the server (0) or receive a
@@ -483,23 +483,33 @@ page without it. All of it is in ui-library
 +				this.isDisconnected = true;
 +				this.ajaxErrorCallback({});
 +				return;
- 			}
- 
--			this.isDisconnected = true;
--			this.ajaxErrorCallback({});
++			}
++
 +			// The server refused the save. Sending it again would be refused
 +			// again, so drop it and stay connected: the next change is saved.
 +			const autosaves = (this.getLocalStorage(this.autosavesKey) ?? []).filter(
-+				(payload) => payload.id !== autosave.id,
++				(payload) =>
++					payload.id !== autosave.id ||
++					payload.timestamp !== autosave.timestamp,
 +			);
 +			this.setLocalStorage(this.autosavesKey, autosaves);
 +			this.isDisconnected = false;
 +			// Another change may be waiting: "Review" checks after it is saved
 +			this.isAutosaving = !!(autosaves.length || this.pendingAutosaves.length);
++			// A later save of the same form is waiting: its answer decides
++			if (
++				[...autosaves, ...this.pendingAutosaves].some(
++					(payload) => payload.id === autosave.id,
++				)
++			) {
++				return;
++			}
 +			if (!this.refusedForms.includes(autosave.id)) {
 +				this.refusedForms.push(autosave.id);
-+			}
-+
+ 			}
+ 
+-			this.isDisconnected = true;
+-			this.ajaxErrorCallback({});
 +			// The wizard goes on, so the message must not ask for a reload
 +			const response = xhr.responseJSON ?? {};
 +			this.ajaxErrorCallback({
@@ -513,7 +523,7 @@ page without it. All of it is in ui-library
  		},
  
  		/**
-@@ -383,6 +403,7 @@
+@@ -383,6 +413,7 @@
  		 * @param {Object} response The server response, usually the object that was saved
  		 */
  		autosaveSucceeded(autosave, response) {
@@ -521,8 +531,13 @@ page without it. All of it is in ui-library
  			if (response.submissionId) {
  				this.publication = response;
  			} else if (response.dateSubmitted) {
-@@ -558,12 +579,23 @@
+@@ -556,14 +587,28 @@
+ 		 * get saved first.
+ 		 */
  		saveForLater() {
++			if (this.isLoading) {
++				return;
++			}
  			this.isLoading = true;
  
 +			// Send a refused form again, so its change is not left behind
@@ -545,14 +560,6 @@ page without it. All of it is in ui-library
  				if (this.isDisconnected) {
  					clearInterval(waitForSaves);
  					this.isLoading = false;
-@@ -758,6 +790,7 @@
- 		 */
- 		updateAutosaveForm(formId, data) {
- 			this.updateForm(formId, data);
-+			this.refusedForms = this.refusedForms.filter((id) => id !== formId);
- 			if (this.staleForms.indexOf(formId) === -1) {
- 				this.staleForms.push(formId);
- 			}
 ```
 
 - The mixin's `onError` still sets `isDisconnected` first. The wizard
@@ -563,7 +570,13 @@ page without it. All of it is in ui-library
 - `refusedForms` is needed once a refusal no longer counts as a lost
   connection: the refused form is already off the list of changed forms,
   so without it "Save for Later" goes on to "Saved for Later" with the
-  change gone.
+  change gone. A second press while the first is still waiting is
+  ignored; it would have left the page before the refusal was seen.
+- Only the refused save is dropped, by form id and timestamp. Today every
+  stored save of that form goes. An author who corrects the box while an
+  outage is retried has the correction waiting behind the refused save;
+  it is now sent next, and its answer decides, so no dialog opens for the
+  value they have already replaced.
 - `lastSentTimestamp` spaces out the timed save. Today's timer starts from
   the last accepted save, which a refusal does not move, so with the
   wizard still running a slow correction would be sent half typed and
@@ -606,15 +619,26 @@ steps. With the fix in:
 - "Save for Later" with a refused change shows the dialog and leaves the
   author on the step. Pressed again with nothing changed, it sends the
   form again, with the same result; so does "Save for Later" after a
-  refused "Continue" (OPS). Once the field is corrected it opens "Saved for
-  Later". The Chapter Author gets there after a reload.
+  refused "Continue" (OPS). Once the field is
+  corrected it opens "Saved for Later". The Chapter Author gets there
+  after a reload.
+
+OPS was walked with the linked diff. OJS and OMP were walked with the
+version before it, which lacked two things:
+dropping only the refused save, and ignoring a second "Save for Later"
+while the first is waiting.
 
 On OPS only:
 
+- The DOI's save answered 503 twice, the box corrected and "Continue"
+  pressed meanwhile: the retried first save is refused (400), the
+  correction is saved right after it (200), and no dialog opens. "Review"
+  reads "This preprint has been published.".
 - A correction typed key by key for 14 seconds, more than a minute after
-  the last accepted save: one refusal and one dialog. With the timer left
-  as it is today and the rest of the fix in, the same typing brought five
-  of each, about one a second.
+  the last accepted save: at most one refusal and one dialog (one in the
+  first walk; none in the second, where the timed save fell while the box
+  was empty). With the timer left as it is today and the rest of the fix
+  in, the same typing brought five of each, about one a second.
 - A save answered 503, then 504, then let through (answers put in by the
   test browser): no dialog, "Reconnecting", and the change is saved on
   the third try. Without the fix the 503 alone
@@ -659,14 +683,6 @@ change opens "Saved for Later".
   [U21 A27](https://github.com/pkp/e2e/blob/main/docs/issues/U21-A27-wizard-signed-in-again-resends-refused-save.md)
   rewrites the 403 branch, and its lines go inside this diff's. Not tried
   together.
-- `autosaveErrored()` drops the refused form's stored saves by form id
-  (`payload.id !== autosave.id`), not only the refused one. After an
-  outage, when a retried save is refused, a later save of the same form
-  queued during the outage goes too, and it may hold the author's
-  correction. The method's comment speaks of deleting "the invalid
-  autosave payload", so the wider drop looks unintended. The fix keeps
-  it as it is; filtering by `payload.timestamp` instead would drop only
-  the refused save. Not tried.
 - When a refusal ends a reconnect (the outage's retry is refused),
   `connectionTimerInterval` stays doubled: only `success` and the new
   guard reset it. The only effect is that the first retry of the next
@@ -685,7 +701,7 @@ change opens "Saved for Later".
   module-level variables, `isAutosaveRequestPending` and
   `connectionTimerInterval`, between cases.
 
-Medium: about fifty lines in two files of one repo, with unit tests. It
+Medium: about seventy lines in two files of one repo, with unit tests. It
 also changes when the timer saves and what the dialog says.
 
 ## Evidence
@@ -702,10 +718,11 @@ also changes when the timer saves and what the dialog says.
   `MODE=later` the refused "Save for Later" and, with a fix in, the
   presses after it (`FIRST=continue` starts from a refused "Continue");
   `MODE=slow` and `MODE=gateway` (OPS) the slow correction and the 503 and
-  504; `MODE=waiting` a second box changed after the refused one, up to
-  the submission read as `dbarnes` (`ORDER=before` types that box first);
-  and `MODE=chapter-other`, OMP only, a Chapter Author's file, contributor
-  and cover note.
+  504; `MODE=retry` (OPS) the correction made while a 503 is retried;
+  `MODE=waiting` a second box changed after the refused one, up to the
+  submission read as `dbarnes` (`ORDER=before` types that box first); and
+  `MODE=chapter-other`, OMP only, a Chapter Author's file, contributor and
+  cover note.
 - Walked 2026-12-25 on PostgreSQL: OJS `main` 72ce089930 (pkp-lib
   63c92db834, ui-library 2d8999b9), OMP `main` fdaa061ad7 and OPS `main`
   02762db6f4 (pkp-lib d08e06d6ca, ui-library f8f56a67); OMP
@@ -718,9 +735,13 @@ also changes when the timer saves and what the dialog says.
 - `MODE=waiting` with `REFUSAL=license` (OPS `main`): "Other license URL"
   with words in it, then "This preprint has not been published
   elsewhere.", went in the same way, with no license.
-- The fix, 2026-12-25: `fix.diff` on the three apps, on the commits above.
-  The five refusals of the slow correction are from an earlier form of it
-  that left the timer alone.
+- The fix, 2026-12-25, on the commits above. `fix.diff` as linked: OPS,
+  the steps, `MODE=later` (also with `FIRST=continue`), `MODE=retry`,
+  `MODE=slow`, `MODE=gateway` and `MODE=neighbour`. The version before it:
+  OJS and OMP, the steps and `MODE=later`. A second "Save for
+  Later" within a second of the first was tried only in a simulation of
+  the page's script. The five refusals of the slow correction are from an
+  earlier form still, which left the timer alone.
 - The 503: OPS `main` on the commit above, the answer put in by the test
   browser in place of the server's (`MODE=gateway`), without the fix and
   with it. The other apps, 3.5 and 3.4 run the same code.

@@ -9,6 +9,8 @@
 //   the limit on "Details" and presses Continue (U21 A16).
 // MODE=again: the refusal, then "Continue" pressed again with the box unchanged, then the rail's "Review" and, when
 //   offered, "Submit"; dbarnes reads the submitted preprint's "Relations" (with a file and an abstract).
+// MODE=changed: the refusal, then the answer changed to "This preprint has not been published elsewhere." (the DOI box goes)
+//   and "Continue"; then "Submit" when offered, and dbarnes reads the submitted preprint's "Relations".
 // MODE=neighbour: what a fix must leave alone. (a) The same wizard step with the full address
 //   "https://doi.org/10.1234/u75r3": saved, no dialog, no message; (c) then "Details" from the rail and Continue, with
 //   "Review"'s problems on that form: the wizard moves on. (b) The control: dbarnes, submission 1,
@@ -185,6 +187,40 @@ forEachApp(async (app) => {
             return;
         }
 
+        if (MODE === 'changed') {
+            await toRelationStep('u75r3 answer changed after the refusal', BARE_DOI, {file: true, abstract: true});
+            t0 = Date.now();
+            await L.pressContinue(page);
+            o.dialogs = await L.watchDialogs(page, 4000);
+            await L.pressOk(page);
+            await L.sleep(3000);
+            o.refused = {step: await L.currentStep(page), writes: writes(t0), controls: await L.readControls(page)};
+            if (!L.endAnchored(o.relationStep).test(o.refused.step)) await L.pressBack(page, o.relationStep).catch((e) => { o.refused.backError = L.flat(e.message, 200); });
+            await page.getByRole('radio', {name: 'This preprint has not been published elsewhere.', exact: true}).check();
+            await L.sleep(500);
+            o.boxShown = await doiBox.isVisible().catch(() => false);
+            const t1 = Date.now();
+            const sent = [];
+            page.on('request', (q) => { if (/\/publications\/\d+$/.test(new URL(q.url()).pathname) && q.method() !== 'GET') sent.push(L.flat(decodeURIComponent(q.postData() || ''), 300)); });
+            await L.footer(page).getByRole('button', {name: 'Continue', exact: true}).click();
+            const dialogs = await L.watchDialogs(page, 6000);
+            const rv = await snap('changed-continue');
+            o.changed = {step: await L.currentStep(page), sent, writes: writes(t1), dialogs, controls: await L.readControls(page), pageErrors: errsSince(t1),
+                fieldErrors: await page.locator('.pkpFormFieldError:visible, .pkpFieldError:visible').allInnerTexts().catch(() => null),
+                notices: (await readField()).notices, relationText: L.flat((((rv.text && rv.text.main) || '').match(/Relation status[\s\S]{0,160}/) || [])[0], 200)};
+            await L.pressOk(page);
+            const submit = L.footer(page).getByRole('button', {name: 'Submit', exact: true});
+            if (await submit.isEnabled({timeout: 3000}).catch(() => false)) {
+                await submit.click();
+                const d = page.getByRole('dialog').filter({hasText: /will be submitted to|Are you sure you want to (complete|submit)/});
+                await d.waitFor({timeout: L.T});
+                await d.getByRole('button', {name: 'Submit', exact: true}).click();
+                o.complete = await page.getByRole('heading', {name: 'Submission complete'}).waitFor({timeout: 45_000}).then(() => true).catch(() => false);
+                o.relationsAfter = await readRelations(o.submissionId);
+                await snap('changed-relations', o.relationsAfter);
+            }
+            return;
+        }
         if (MODE === 'again') {
             // The refusal, then "Continue" pressed again with the box left as it is, then on to "Review" and "Submit"
             // (a file and an abstract, so that "Submit" can be offered); dbarnes reads the preprint's "Relations".
@@ -295,6 +331,13 @@ forEachApp(async (app) => {
             await L.sleep(1200);
             o.control = {writes: writes(t0), field: await readField(), panelText: L.flat(await panel.innerText().catch(() => null), 600), pageErrors: errsSince(t0)};
             await snap('control-relations', o.control);
+            // (d) the same panel, the answer then changed: the box goes, "Save" again.
+            await panel.getByRole('radio', {name: 'This preprint has not been published elsewhere.', exact: true}).check();
+            const t3 = Date.now();
+            await panel.getByRole('button', {name: 'Save', exact: true}).click();
+            await L.sleep(3000);
+            o.controlChanged = {writes: writes(t3), boxShown: await panel.locator('input[name="vorDoi"]').isVisible().catch(() => false), panelText: L.flat(await panel.innerText().catch(() => null), 500)};
+            await snap('control-changed', o.controlChanged);
             return;
         }
 

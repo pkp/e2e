@@ -21,6 +21,8 @@
 //   accepted save, "OK" pressed whenever a window opens; counts the refusals and the windows. For a fix only.
 // MODE=gateway: the first two saves of a "Continue" on "Details" answered 503 and 504 by a route (fault injection: the
 //   server never sees them), as a proxy in front of a busy server does.
+// MODE=retry (OPS, for a fix): the bare DOI's save answered 503 twice by a route; meanwhile "Back", the DOI corrected and
+//   "Continue"; then the retried first save reaches the server and is refused, with the correction waiting behind it.
 // MODE=chapter-other (OMP): the Chapter Author's file, contributor and "Cover Note to Editor".
 // MODE=neighbour: the path a fix must leave alone, no precondition. The author (ccorino, OMP aclark) types an abstract
 //   on "Details" and presses Continue with the browser offline (a lost connection), then online again:
@@ -307,6 +309,32 @@ forEachApp(async (app) => {
                 }
                 o.laterAgain = await press('later-again');
             }
+            return;
+        }
+        if (MODE === 'retry') {
+            let left = 2;
+            await page.route((u) => /\/publications\/\d+$/.test(u.pathname), (route) => {
+                const body = decodeURIComponent(route.request().postData() || '');
+                return left > 0 && body.includes(BARE_DOI) && !body.includes(DOI_URL) ? (left--, route.fulfill({status: 503, contentType: 'text/html', body: '<h1>Service Unavailable</h1>'})) : route.continue();
+            });
+            t0 = Date.now();
+            await L.pressContinue(page);
+            await L.sleep(1000);
+            if (!L.endAnchored(refusedStep).test(await L.currentStep(page))) await L.pressBack(page, refusedStep);
+            await correct();
+            await L.pressContinue(page);
+            o.correctedAtS = (Date.now() - t0) / 1000;
+            o.retry = {dialogs: await L.watchDialogs(page, 25_000), step: await L.currentStep(page), writes: writes(t0), footer: await footerLog(t0), controls: await L.readControls(page), pageErrors: errsSince(t0)};
+            const rv = await snap('retry-settled', o.retry);
+            const main = (rv && rv.text && rv.text.main) || await page.locator('main, .app__page').first().innerText().catch(() => '');
+            o.retry.relation = L.flat((String(main).match(/Relation status[\s\S]{0,160}/) || [])[0], 200);
+            await L.pressBack(page, refusedStep).catch(() => {});
+            await L.sleep(500);
+            o.retryBack = {step: await L.currentStep(page), box: await doiBox.inputValue().catch(() => null), fieldErrors: await page.locator('.pkpFormFieldError:visible, .pkpFieldError:visible').allInnerTexts().catch(() => null)};
+            await snap('retry-back', o.retryBack);
+            await L.pressContinue(page).catch((e) => { o.retryBack.continueError = L.flat(e.message, 200); });
+            await L.sleep(2000);
+            o.retryBack.then = await L.currentStep(page);
             return;
         }
         if (MODE === 'slow') {

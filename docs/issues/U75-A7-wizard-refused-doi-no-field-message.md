@@ -165,15 +165,15 @@ payload (except on a 403), sets `isDisconnected` again, and calls
 occurred" window. The server's answer, `xhr.responseJSON`, which names
 the field and the message, is never read.
 
-The wizard already has what it needs to show it. Each step's form takes
-an `errors` map keyed by field name, the wizard's
-`updateForm(formId, data)` sets it, and `autosave.id` is the refused form's id. The
-"Relations" dropdown uses the same form component: its `Form.vue`
-`error()` passes a 400's `responseJSON` through `structuredErrors()` into
-the form's `errors` and shows the `form.errors` notice. The wizard's
-`validate()`, `submit()` and `cancelSubmission()` read `responseJSON` too,
-but into the page-level `errors`, the list "Review" shows, which holds
-the saved submission's problems and is rebuilt by every check.
+The wizard already has what it needs to show it. Each step's form takes an
+`errors` map keyed by field name, the wizard's `updateForm(formId, data)`
+sets it, and `autosave.id` is the refused form's id. The "Relations"
+dropdown uses the same form component: its `Form.vue` `error()` passes a
+400's `responseJSON` through `structuredErrors()` into the form's `errors`
+and shows the `form.errors` notice. The wizard's `validate()`, `submit()`
+and `cancelSubmission()` read `responseJSON` too, but into the page-level
+`errors`, the list "Review" shows, which holds the saved submission's
+problems and is rebuilt by every check.
 
 The whole "Relation status" form is refused, so the "published
 elsewhere" answer is not saved either. The wizard has moved on to
@@ -214,7 +214,7 @@ rest read in the code and in the U21 walks linked):
 
 ## Proposed fix
 
-Two changes in ui-library's `SubmissionWizardPage.vue`:
+Three changes in ui-library's `SubmissionWizardPage.vue`:
 
 1. In `autosaveErrored()`, when a 400 or 422 names only fields of the
    refused form, treat it as Form.vue does: put the errors on that
@@ -224,13 +224,24 @@ Two changes in ui-library's `SubmissionWizardPage.vue`:
    hold, and every other status, keeps the generic window as today.
 2. Keep the author on that step until they change the form. The wizard
    records the refused form's id (`heldForms`); `openStep()` will not
-   move past a step holding such a form, and shows the notice again;
-   `updateAutosaveForm()`, which every change of the form goes through,
-   drops the id, so the changed form is sent again when the author moves
-   on. A form changed while its save was on its way is not held, since
-   the change will be sent. The problems "Review" copies onto the forms
-   (its `errors` watcher) do not hold the author, since they never enter
-   the list.
+   move past a step holding such a form, and shows the notice again. Any
+   change to the form releases it (`updateAutosaveForm()`), and so does
+   an accepted save of it (`autosaveSucceeded()`), which also clears the
+   message. A form changed before the refusal came back is not held: the
+   change is still to be sent. When its save is already queued, nothing
+   is shown for the refused one, and the queued save's answer decides.
+   The problems "Review" copies onto the forms (its `errors` watcher) do
+   not hold the author, since they never enter the list.
+3. Leave out of the wizard's save any field that is not on screen
+   (`addAutosaves()`, with the form's own `shouldShowField()`). The DOI
+   box goes when the author changes the answer to "not published
+   elsewhere", but today its value is still sent, and refused. With the
+   hold, that would keep the author on the step with nothing there to
+   correct (walked with an earlier version of this fix). It is done in
+   the wizard, because `Form.vue`'s `submitValues()` serves every form of
+   the apps, and a rule on the server would need a second repo; of the
+   forms the wizard saves this way, only "Relation status" has such a
+   field.
 
 The change needs U21 A19's fix (stay connected after a refusal, and send
 the refused form again with "Save for Later"), since without it the
@@ -245,10 +256,25 @@ part only, on top of the other.
 ```diff
 --- a/lib/ui-library/src/components/Container/SubmissionWizardPage.vue
 +++ b/lib/ui-library/src/components/Container/SubmissionWizardPage.vue
++import {shouldShowField} from '@/components/Form/formHelpers';
 +import {structuredErrors} from '@/composables/useForm';
 @@ data()
 +			/** An array of ids of refused forms that show the server's messages, unchanged since. They hold the author on their step. Default: `[]` */
 +			heldForms: [],
+@@ canSubmit()
+ 				!this.isDisconnected &&
++				!this.pendingAutosaves.length &&
+@@ addAutosaves()
+-				this.addAutosave(form.id, form.action, {...form.submitValues});
++				const data = {...form.submitValues};
++				// Leave out a field that is not shown: the author could not
++				// correct it if the server refused it
++				form.fields.forEach((field) => {
++					if (!shouldShowField(field, form.fields, form.groups)) {
++						delete data[field.name];
++					}
++				});
++				this.addAutosave(form.id, form.action, data);
 @@ autosaveErrored(), as U21 A19's fix leaves it: after the refused form is noted, before the dialog
 +			// Field validation errors on fields of the refused form: show them
 +			// there and take the author back to its step, as a form outside the
@@ -287,7 +313,12 @@ part only, on top of the other.
 +				);
 +				return;
 +			}
-+
+@@ autosaveSucceeded(autosave, response)
++			if ([...this.refusedForms, ...this.heldForms].includes(autosave.id)) {
++				this.updateForm(autosave.id, {errors: {}});
++			}
++			this.heldForms = this.heldForms.filter((id) => id !== autosave.id);
+ 			this.refusedForms = this.refusedForms.filter((id) => id !== autosave.id);
 @@ openStep(stepId)
  			if (!newStep) {
  				return;
@@ -323,9 +354,15 @@ part only, on top of the other.
  			this.currentStepId = stepId;
 @@ updateAutosaveForm(formId, data)
  			this.updateForm(formId, data);
- 			this.refusedForms = this.refusedForms.filter((id) => id !== formId);
 +			this.heldForms = this.heldForms.filter((id) => id !== formId);
 ```
+
+The line in `canSubmit()` closes a gap. For up to half a second after
+"Review" opens, the last save is not on its way yet and "Submit" is
+enabled, so a double click on the last "Continue" could open the submit
+confirmation before the refusal arrives, and submit without the DOI (seen
+in a simulation of the page's script, with and without the line; not
+walked).
 
 Tried on `main` on OPS (2026-12-25). With the linked diff in, step 5 opens no
 window: the author is back on "For Readers" with "This is not a valid
@@ -348,6 +385,18 @@ again. Corrected, it is saved and "Saved for Later" opens. With a comment
 for the moderators typed after the DOI, "Continue" saves the comment,
 then runs "Review"'s check, and the author is back on "For Readers";
 "Submit" is not reached.
+
+When the author answers the refusal by choosing "This preprint has not
+been published elsewhere.", the DOI box goes and "Continue" sends the
+answer without the DOI. It is saved (200), "Review" opens without a
+message, and the submission goes in with that answer. With an earlier
+version of this fix, which still sent the hidden DOI, the same steps were
+refused again and brought the author back to "For Readers", with no DOI
+box and no message there.
+
+When the DOI's save is answered 503 and the author corrects the box while
+it is retried, the first save is refused, the correction is saved right
+after it, and the author stays on "Review" with no message.
 
 Without the second change (the first only, as this report first proposed;
 walked 2026-10-22), the second "Continue" sends nothing and moves on to
@@ -387,8 +436,20 @@ reached on today's `main` (Reach above), so it was not walked.
 
 - U21 A19's fix, carried in the linked diff: take that one diff for both
   reports.
-- Editing the refused box clears its message, through the form's own
-  field handling, and releases the hold.
+- The "Relations" dropdown in the workflow has the same hidden DOI: after
+  a refused bare DOI, "This preprint has not been published elsewhere."
+  and "Save" send the DOI again and are refused, and the panel points to
+  the DOI box, which is no longer there (walked). It saves through
+  `Form.vue`, which this fix leaves alone; having the server ignore
+  `vorDoi` for any other answer, as `APP\publication\Repository::relate()`
+  does, before the check would settle both.
+- A valid DOI saved before the author changes the answer stays stored, as
+  today, and can reach Crossref. That is
+  [U75 A3's report](https://github.com/pkp/e2e/blob/main/docs/issues/U75-A3-relation-change-keeps-published-version-doi.md);
+  its fix clears the DOI on every edit with another answer, sent with the
+  DOI or without it, so the two fit together (read in the code, not tried
+  together). It runs after the check that refuses a bare DOI, so it does
+  not replace the third change above.
 - An author who will not correct the box can still leave: after a reload,
   which drops the refused answer, "Save for Later" works.
 - Whether the box should accept a DOI written on its own is a separate
@@ -402,17 +463,21 @@ reached on today's `main` (Reach above), so it was not walked.
   is the same change against 3.5, both fixes included, and applies
   cleanly (not walked). On
   `stable-3_4_0` `autosaveErrored()` differs by a trailing comma, but
-  3.4 has no `@/composables/useForm` and no `this.t`: a 3.4 backport
+  3.4 has no `@/composables/useForm`, no `formHelpers.js` and no
+  `this.t`: a 3.4 backport repeats the `showWhen` test of its
+  `FormGroup.vue`,
   passes `responseJSON` as it is, as 3.4's `Form.vue` does, uses
   `this.__('form.errors', …)`, and checks 400 only, the one status 3.4's
   `Form.vue` handles.
 - Guard: vitests in ui-library: an autosave answered 400 with
-  `{"vorDoi":[…]}` sets that form's `errors`, opens its step and opens
-  no dialog; `openStep()` to a later step then stays put until the form
-  changes; one answered 400 naming a field the form does not hold opens
-  the dialog.
+  `{"vorDoi":[…]}` sets that form's `errors`, opens its step and opens no
+  dialog; `openStep()` to a later step then stays put until the form
+  changes or is saved; with a later save of the form queued, the refused
+  one shows and holds nothing; a field hidden by `showWhen` is not sent;
+  one answered 400 naming a field the form does not hold opens the dialog.
 
-Medium: about seventy lines in one ui-library file, following Form.vue's
+Medium: about 160 lines in two ui-library files with U21 A19's fix
+included (about ninety of them this report's), following Form.vue's
 handling of the same answer, but the hold changes how the wizard's steps
 behave, which the team should agree on, plus unit tests.
 
@@ -423,12 +488,13 @@ behave, which the team should agree on, plus unit tests.
   run on an install loaded from the default dataset:
   `node bin/probe.js ops shared/playwright/checks/issues/wizard-refused-doi-no-field-message/walk.js`.
   `MODE=submit` takes the steps "Submitting after the refusal",
-  `MODE=again` the second "Continue" with the box unchanged (then the
-  rail's "Review" and "Submit" when offered), `MODE=neighbour` the
-  full-address save, "Details" after "Review"'s check and the "Relations"
-  control, and `MODE=wordlimit` a summary over the word limit on "Details"
-  (the manager turns the summary on and gives "Preprints" a word count of
-  10).
+  `MODE=changed` the answer changed after the refusal, `MODE=again` the
+  second "Continue" with the box unchanged (then the rail's "Review" and
+  "Submit" when offered), `MODE=neighbour` the full-address save,
+  "Details" after "Review"'s check and the "Relations" control (then with
+  its answer changed), and `MODE=wordlimit` a summary over the word limit
+  on "Details" (the manager turns the summary on and gives "Preprints" a
+  word count of 10).
 - Walked 2026-10-22 on PostgreSQL: OPS `main` 5091e916d9 (pkp-lib
   1f415a07ca, ui-library e47a4887), the steps, "Submitting after the
   refusal" and the word-limit refusal; OPS `stable-3_5_0` 71ad98eb83
@@ -436,14 +502,18 @@ behave, which the team should agree on, plus unit tests.
   after the refusal". pkp/datasets de96f3c2 (2026-10-21). `MODE=again`
   was walked on OPS `main` the same day without a fix and with the first
   change alone.
-- The fix, 2026-12-25: `fix.diff` on OPS `main` 02762db6f4 (pkp-lib
-  d08e06d6ca, ui-library f8f56a67; pkp/datasets 001353c): the steps,
-  `MODE=again`, `MODE=neighbour` and the word-limit refusal, and from
+- The fix, 2026-12-25: `fix.diff` as linked, on OPS `main` 02762db6f4
+  (pkp-lib d08e06d6ca, ui-library f8f56a67; pkp/datasets 001353c): the
+  steps, `MODE=changed`, `MODE=again`, `MODE=neighbour`, `MODE=wordlimit`,
+  and from
   [U21 A19's script](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/wizard-refused-save-hangs-saving/walk.js)
-  `MODE=later`, `MODE=later FIRST=continue` and `MODE=waiting`. The
-  neighbour checks without a fix are from 2026-10-22. `fix.diff` applies
+  `MODE=later` (also with `FIRST=continue`), `MODE=retry` and
+  `MODE=waiting`. The version before it, on the same commits:
+  `MODE=changed`, which showed the hidden DOI holding the author. The
+  neighbour checks without a fix are from 2026-10-22, except the changed
+  answer in "Relations", which the fix does not touch. `fix.diff` applies
   to OJS, OMP and OPS `main`, and `fix-stable-3_5_0.diff` to the three on
-  `stable-3_5_0` (`patch --dry-run`).
+  `stable-3_5_0` (`git apply --check`).
 - The 3.5 walk saw the same 400, window, "Review" panel and empty field
   message, and after the reload the same submission with no relation;
   its code read: `autosaveErrored()` and `openStep()` are identical to
@@ -476,7 +546,5 @@ behave, which the team should agree on, plus unit tests.
 - Introduced: `git blame` on `autosaveErrored()` stops at 467034aa4,
   which created the method (7f13651e9 later reformatted one line).
 - Unverified: the fix on OJS and OMP (their wizards share the file; not
-  walked with it), the 3.5 diff in a walk, a 422 answer (no wizard save
-  returns one today), and whether a DOI left in the box after the answer
-  is switched to "not published elsewhere" is still sent and refused
-  again.
+  walked with it), the 3.5 diff in a walk, and a 422 answer (no wizard
+  save returns one today).
