@@ -1,0 +1,104 @@
+--- a/lib/ui-library/src/pages/workflow/WorkflowPage.vue
++++ b/lib/ui-library/src/pages/workflow/WorkflowPage.vue
+@@ -49,7 +49,7 @@
+ 		</template>
+ 		<SideModalLayoutMenu2Columns>
+ 			<template #menu>
+-				<nav>
++				<nav ref="nav" class="sticky top-0 flex flex-none" :style="{maxHeight}">
+ 					<SideMenu
+ 						v-bind="workflowStore.sideMenuProps"
+ 						width-variant="compact"
+@@ -145,6 +145,8 @@
+ </template>
+ 
+ <script setup>
++import {computed, nextTick, onMounted, ref, watch} from 'vue';
++import {useElementSize} from '@vueuse/core';
+ import {storeToRefs} from 'pinia';
+ import SideMenu from '@/components/SideMenu/SideMenu.vue';
+ import SideModalBody from '@/components/Modal/SideModalBody.vue';
+@@ -161,4 +163,29 @@
+ const progressStore = useProgressStore();
+ 
+ const {submission, selectedPublication} = storeToRefs(workflowStore);
++
++const nav = ref(null);
++const scrollContainer = ref(null);
++const navInset = ref(0);
++
++onMounted(() => {
++	scrollContainer.value = nav.value?.closest('.pkp-modal-scroll-container');
++	// The nav is sticky, so its offsetTop changes as you scroll. Use the parent's offset instead.
++	navInset.value = nav.value?.parentElement.offsetTop ?? 0;
++});
++
++const {height: scrollContainerHeight} = useElementSize(scrollContainer);
++
++const maxHeight = computed(() =>
++	scrollContainerHeight.value
++		? `${Math.floor(scrollContainerHeight.value) - navInset.value}px`
++		: null,
++);
++
++// Each section should open at the top, rather than keeping the previous scroll position.
++// The watch fires before the new section renders, so use nextTick.
++watch(
++	() => workflowStore.sideMenuProps.activeItemKey,
++	() => nextTick(() => scrollContainer.value?.scrollTo({top: 0})),
++);
+ </script>
+--- a/lib/ui-library/src/components/Modal/SideModalLayoutMenu2Columns.vue
++++ b/lib/ui-library/src/components/Modal/SideModalLayoutMenu2Columns.vue
+@@ -1,7 +1,7 @@
+ <template>
+ 	<div class="min-w-fit p-4">
+ 		<div class="flex w-full bg-secondary">
+-			<div class="flex flex-col border-t border-light">
++			<div class="flex flex-col border-t border-light [overflow-anchor:none]">
+ 				<slot name="menu"></slot>
+ 				<div class="flex-grow border-x border-b border-light bg-tertiary"></div>
+ 			</div>
+--- a/lib/ui-library/src/components/SideMenu/SideMenu.vue
++++ b/lib/ui-library/src/components/SideMenu/SideMenu.vue
+@@ -36,7 +36,7 @@
+ </template>
+ 
+ <script setup>
+-import {computed} from 'vue';
++import {computed, nextTick} from 'vue';
+ import PanelMenu from 'primevue/panelmenu';
+ import Icon from '../Icon/Icon.vue';
+ import Badge from '../Badge/Badge.vue';
+@@ -111,6 +111,23 @@
+ 	return menuSizes[props.widthVariant];
+ });
+ 
++/**
++ * PanelMenu focuses the whole list of a pressed item, and the browser scrolls that list into view,
++ * which moves the menu and the page around it. Take the focus without that scrolling, and only
++ * bring the highlighted item into view, which a pressed item already is.
++ */
++function focusWithoutJump(list) {
++	list.focus = async (options) => {
++		HTMLElement.prototype.focus.call(list, {...options, preventScroll: true});
++		await nextTick();
++		const highlightedId = list.getAttribute('aria-activedescendant');
++		document
++			.getElementById(highlightedId)
++			?.querySelector('a')
++			?.scrollIntoView({block: 'nearest'});
++	};
++}
++
+ const navigationStyling = {
+ 	header: {
+ 		class: ['focus-visible:outline-none focus-visible:bg-hover'],
+@@ -126,6 +143,7 @@
+ 	},
+ 	rootlist: {
+ 		class: ['focus-visible:outline-none'],
++		onVnodeMounted: ({el}) => focusWithoutJump(el),
+ 	},
+ 	itemLink: ({context}) => {
+ 		return {
