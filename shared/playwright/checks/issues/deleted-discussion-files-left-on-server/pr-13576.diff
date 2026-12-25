@@ -1,0 +1,55 @@
+--- a/lib/pkp/classes/editorialTask/EditorialTask.php
++++ b/lib/pkp/classes/editorialTask/EditorialTask.php
+@@ -106,7 +106,8 @@ protected static function booted(): void
+     {
+         // Delete connected model data when an Editorial Task is deleted.
+         static::deleted(function (EditorialTask $task) {
+-            Note::withAssoc(PKPApplication::ASSOC_TYPE_QUERY, $task->id)->delete();
++            // Delete notes one by one so that their model events fire and attached files are removed
++            Note::withAssoc(PKPApplication::ASSOC_TYPE_QUERY, $task->id)->get()->each->delete();
+             Notification::withAssoc(PKPApplication::ASSOC_TYPE_QUERY, $task->id)->delete();
+         });
+     }
+--- a/lib/pkp/classes/editorialTask/Repository.php
++++ b/lib/pkp/classes/editorialTask/Repository.php
+@@ -237,7 +237,7 @@ public function deleteBySubmissionId(int $submissionId): void
+ 
+         if (!empty($taskIds)) {
+             EditorialTask::whereIn($primaryKeyName, $taskIds)->delete();
+-            Note::whereIn('assoc_id', $taskIds)->where('assoc_type', PKPApplication::ASSOC_TYPE_QUERY)->delete();
++            Note::whereIn('assoc_id', $taskIds)->where('assoc_type', PKPApplication::ASSOC_TYPE_QUERY)->get()->each->delete();
+             Notification::whereIn('assoc_id', $taskIds)->where('assoc_type', PKPApplication::ASSOC_TYPE_QUERY)->delete();
+         }
+     }
+--- a/lib/pkp/classes/note/Note.php
++++ b/lib/pkp/classes/note/Note.php
+@@ -20,9 +20,9 @@
+ use Illuminate\Database\Eloquent\Casts\Attribute;
+ use Illuminate\Database\Eloquent\Model;
+ use Illuminate\Database\Eloquent\Relations\MorphTo;
+-use Illuminate\Support\Facades\DB;
+ use PKP\core\PKPApplication;
+ use PKP\db\DAO;
++use PKP\submissionFile\SubmissionFile;
+ 
+ class Note extends Model
+ {
+@@ -57,10 +57,15 @@ protected function casts(): array
+ 
+     protected static function booted(): void
+     {
++        // Delete the submission files attached to a note when the note is deleted.
++        // Bulk deletes (e.g. Note::withAssoc(...)->delete()) do not fire this event,
++        // so notes need to be deleted per model, see EditorialTask::booted()
+         static::deleted(function (Note $note) {
+-            DB::table(Repo::submissionFile()->dao->table)->where('assoc_type', '=', PKPApplication::ASSOC_TYPE_NOTE)
+-                ->where('assoc_id', '=', $note->id)
+-                ->delete();
++            Repo::submissionFile()
++                ->getCollector()
++                ->filterByAssoc(PKPApplication::ASSOC_TYPE_NOTE, [$note->id])
++                ->getMany()
++                ->each(fn (SubmissionFile $submissionFile) => Repo::submissionFile()->delete($submissionFile));
+         });
+     }
+ 

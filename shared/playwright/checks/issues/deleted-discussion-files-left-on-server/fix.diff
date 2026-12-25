@@ -1,0 +1,64 @@
+--- a/lib/pkp/classes/editorialTask/EditorialTask.php
++++ b/lib/pkp/classes/editorialTask/EditorialTask.php
+@@ -106,7 +106,8 @@
+     {
+         // Delete connected model data when an Editorial Task is deleted.
+         static::deleted(function (EditorialTask $task) {
+-            Note::withAssoc(PKPApplication::ASSOC_TYPE_QUERY, $task->id)->delete();
++            // One by one: a bulk delete fires no model event, and Note's removes the attached files
++            Note::withAssoc(PKPApplication::ASSOC_TYPE_QUERY, $task->id)->get()->each->delete();
+             Notification::withAssoc(PKPApplication::ASSOC_TYPE_QUERY, $task->id)->delete();
+         });
+     }
+--- a/lib/pkp/classes/editorialTask/Repository.php
++++ b/lib/pkp/classes/editorialTask/Repository.php
+@@ -237,7 +237,7 @@
+ 
+         if (!empty($taskIds)) {
+             EditorialTask::whereIn($primaryKeyName, $taskIds)->delete();
+-            Note::whereIn('assoc_id', $taskIds)->where('assoc_type', PKPApplication::ASSOC_TYPE_QUERY)->delete();
++            Note::whereIn('assoc_id', $taskIds)->where('assoc_type', PKPApplication::ASSOC_TYPE_QUERY)->get()->each->delete();
+             Notification::whereIn('assoc_id', $taskIds)->where('assoc_type', PKPApplication::ASSOC_TYPE_QUERY)->delete();
+         }
+     }
+--- a/lib/pkp/classes/note/Note.php
++++ b/lib/pkp/classes/note/Note.php
+@@ -23,6 +23,7 @@
+ use Illuminate\Support\Facades\DB;
+ use PKP\core\PKPApplication;
+ use PKP\db\DAO;
++use PKP\submissionFile\SubmissionFile;
+ 
+ class Note extends Model
+ {
+@@ -57,10 +58,28 @@
+ 
+     protected static function booted(): void
+     {
++        // Fires when one model is deleted, not on a bulk Note::withAssoc(...)->delete()
+         static::deleted(function (Note $note) {
+-            DB::table(Repo::submissionFile()->dao->table)->where('assoc_type', '=', PKPApplication::ASSOC_TYPE_NOTE)
++            $files = Repo::submissionFile()
++                ->getCollector()
++                ->filterByAssoc(PKPApplication::ASSOC_TYPE_NOTE, [$note->id])
++                ->filterByFileStages([SubmissionFile::SUBMISSION_FILE_QUERY, SubmissionFile::SUBMISSION_FILE_NOTE])
++                ->getMany();
++
++            foreach ($files as $file) {
++                // A copy taken into another list ("Draft Files") stays. The foreign key on
++                // source_submission_file_id would delete it together with this file.
++                DB::table('submission_files')
++                    ->where('source_submission_file_id', '=', $file->getId())
++                    ->update(['source_submission_file_id' => null]);
++                Repo::submissionFile()->delete($file);
++            }
++
++            // Such a copy also carries this note's association
++            DB::table('submission_files')
++                ->where('assoc_type', '=', PKPApplication::ASSOC_TYPE_NOTE)
+                 ->where('assoc_id', '=', $note->id)
+-                ->delete();
++                ->update(['assoc_type' => null, 'assoc_id' => null]);
+         });
+     }
+ 
