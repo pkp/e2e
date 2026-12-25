@@ -182,3 +182,10 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   replaces the whole text, an invitation's links included.
 - **On a member's name boxes** the site's primary language, English, is open
   beside the journal's language, whatever language the screens are in.
+- **The manager role's own row** on Users & Roles › "Roles" has "Edit" and
+  "Remove" on 3.5. "OK" in its window, with nothing changed, takes the
+  Settings pages from every manager of that journal, press or server: press
+  it in a scratch one only (U07's K1).
+- **`main`'s kept scripts that load page objects** through the kit's
+  `app.suiteDir` get `main`'s, and stop at 3.5's wizard, publish step or
+  "Cancel Reviewer": name the file under `lines/stable-3_5_0/` instead.
