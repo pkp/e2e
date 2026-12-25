@@ -1,9 +1,9 @@
 // @ts-check
 /**
- * @file playwright/pages/HighlightsPages.js
+ * @file lines/stable-3_5_0/apps/ojs/playwright/pages/HighlightsPages.js
  *
- * OJS-local Page Object and flow helpers for the Highlights feature
- * (spec: docs/specs/U11-highlights.md).
+ * OJS-local Page Object and flow helpers for the Highlights feature on
+ * stable-3_5_0 (spec: lines/stable-3_5_0/docs/specs/U11-highlights.md).
  *
  * Surfaces:
  * - HighlightsTab — Settings › Website › Setup › Highlights: the list panel
@@ -14,10 +14,12 @@
  *   one-line TinyMCE "Title", the TinyMCE "Description", the "URL" and
  *   "Button Label" boxes (one per form language), the "Image" dropzone with
  *   its preview, "Alternate text", "Remove" and "Restore Original", the
- *   language buttons at the top, the error summary and "Save".
+ *   language buttons at the top, and the foot with the error summary,
+ *   "Jump to next error" and "Save".
  * - SiteHighlightsTab — the same list on Administration › Site Settings ›
  *   Site Setup › Highlights (`index/admin/settings#highlights`), the Site
- *   Administrator's; its panel is the same HighlightPanel.
+ *   Administrator's; its panel is the same HighlightPanel, and nothing can
+ *   be saved there on this version (A5).
  * - carousel(page) — the home page's `.highlights` block: slides, arrows,
  *   dots (the journal's home page or the site's).
  * - pageNotice(page, text) — a notice of the page's own
@@ -27,9 +29,9 @@
  * Labels are the live locale strings; DOM shapes from lib/ui-library
  * src/components/ListPanel/highlights/*, src/components/Form/fields/
  * FieldUploadImage.vue and FieldRichText.vue, and the default theme's
- * highlights.tpl, confirmed against the running app while this suite was
- * built (2026-09-17; the kept claim-check scripts under
- * shared/playwright/checks/U11/ hold the same locators).
+ * highlights.tpl; the kept claim-check scripts under
+ * lines/stable-3_5_0/shared/playwright/checks/U11-stable-3_5_0/ hold the
+ * same locators.
  */
 const {expect} = require('@playwright/test');
 const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
@@ -94,9 +96,9 @@ exports.HighlightsTab = class HighlightsTab {
         return this.rows().filter({has: this.page.locator('.listPanel__itemTitle', {hasText: title})});
     }
 
-    /** Every row's name, in display order. */
-    async rowTitles() {
-        return this.rows().locator('.listPanel__itemTitle').allInnerTexts();
+    /** The rows' names in display order, for `toHaveText([…])`. */
+    rowNames() {
+        return this.rows().locator('.listPanel__itemTitle');
     }
 
     /** The empty list's "No items found." */
@@ -280,6 +282,16 @@ const HighlightPanel = class HighlightPanel {
         return this.dialog.locator('.pkpFormField--uploadImage');
     }
 
+    /** What the panel scrolls in. */
+    scroller() {
+        return this.dialog.locator('.pkp-modal-scroll-container');
+    }
+
+    /** The panel's foot: the error summary, "Jump to next error" and "Save". */
+    foot() {
+        return this.dialog.locator('.pkpFormPage__footer');
+    }
+
     /** A field's label element (its text carries "{Field} in French" on a second language). */
     label(field) {
         return field.locator('label.pkpFormFieldLabel').first();
@@ -378,6 +390,30 @@ const HighlightPanel = class HighlightPanel {
         return this.dialog.locator('.pkpFormLocales button').filter({hasText: name});
     }
 
+    /**
+     * The upload box with "Upload File", the refused files' names and the
+     * message under them. It stays in the page while a picture shows, drawn
+     * for a screen reader alone (`-screenReader`): expectUploadArea().
+     */
+    uploadArea() {
+        return this.imageField().locator('.pkpFormField__control > div').filter({has: this.page.locator('.dropzone')});
+    }
+
+    /** The upload box is on screen, or gives its place to the picture. */
+    async expectUploadArea({shown}) {
+        await expect(this.uploadArea()).toHaveCount(1);
+        if (shown) {
+            await expect(this.uploadArea()).not.toHaveClass(/-screenReader/);
+            await expect(this.uploadFileButton()).toBeVisible();
+        } else {
+            await expect(this.uploadArea()).toHaveClass(/-screenReader/);
+        }
+    }
+
+    uploadFileButton() {
+        return this.uploadArea().getByRole('button', {name: 'Upload File', exact: true});
+    }
+
     /** The dropzone's hidden file input (appended to the body, so the last one on the page). */
     fileInput() {
         return this.page.locator('input[type=file]').last();
@@ -415,6 +451,19 @@ const HighlightPanel = class HighlightPanel {
     }
 
     /**
+     * The message on screen under a chosen picture. A picture refused at
+     * "Save" gets it printed one letter to a line (A11), so its letters are
+     * compared with the spaces and line breaks taken out.
+     */
+    async expectPictureError(sentence) {
+        const shown = this.imageField().locator('.pkpFormField__control > .pkpFieldError');
+        await expect(shown).toBeVisible({timeout: T});
+        await expect
+            .poll(async () => (await shown.innerText()).replace(/\s+/g, ''), {timeout: T})
+            .toBe(sentence.replace(/\s+/g, ''));
+    }
+
+    /**
      * Drop an image into the box, bounded by its temporary-file upload
      * answering OK, and wait for the preview.
      */
@@ -432,14 +481,32 @@ const HighlightPanel = class HighlightPanel {
         return this.dialog.getByRole('button', {name: 'Save', exact: true});
     }
 
-    /** The error summary under the fields, above "Save" (`.pkpFormErrors`). */
+    /** The error summary in the panel's foot, beside "Save" (`.pkpFormErrors`). */
     errorSummary() {
-        return this.dialog.locator('.pkpFormErrors');
+        return this.foot().locator('.pkpFormErrors');
     }
 
-    /** A "Go to {field}: {message}" button of the summary. */
-    errorLink(text) {
-        return this.errorSummary().getByRole('button', {name: text, exact: true});
+    /** The "Go to {field}: {message}" buttons' list, drawn for a screen reader alone. */
+    errorLinks() {
+        return this.errorSummary().locator('ul.-screenReader');
+    }
+
+    jumpButton() {
+        return this.errorSummary().getByRole('button', {name: 'Jump to next error', exact: true});
+    }
+
+    /**
+     * Scroll the panel down until `field` is out of view, click "Jump to
+     * next error" and wait for the field to be in view, whole.
+     */
+    async jumpToNextError(field) {
+        await this.scroller().evaluate((el) => {
+            el.scrollTop = el.scrollHeight;
+        });
+        await expect(field).not.toBeInViewport();
+        await expect(this.jumpButton()).toBeInViewport();
+        await this.jumpButton().click();
+        await expect(field).toBeInViewport({ratio: 1, timeout: T});
     }
 
     /**
@@ -497,8 +564,8 @@ exports.carousel = function carousel(page) {
         descriptionOf: (s) => s.locator('.swiper-slide-desc'),
         buttonOf: (s) => s.locator('a.swiper-slide-button'),
         imageOf: (s) => s.locator('img'),
-        /** Every slide's headline in document order. */
-        titles: () => slides.locator('.swiper-slide-title').allInnerTexts(),
+        /** The slides' headlines in document order, for `toHaveText([…])`. */
+        titles: slides.locator('.swiper-slide-title'),
         prev: block.locator('.swiper-button-prev'),
         next: block.locator('.swiper-button-next'),
         dots: block.locator('.swiper-pagination-bullet'),
@@ -507,6 +574,11 @@ exports.carousel = function carousel(page) {
         pageBlocks: page.locator('.pkp_structure_main > div.page_index_journal > div'),
         /** The site's home page's blocks (`div.page_index_site`: the carousel, then the journals). */
         siteBlocks: page.locator('.pkp_structure_main > div.page_index_site > div'),
+        /** The picture of a slide has loaded and is drawn. */
+        expectPictureDrawn: async (s) => {
+            await expect(s.locator('img')).toBeVisible({timeout: T});
+            await expect.poll(() => s.locator('img').evaluate((img) => img.naturalWidth), {timeout: T}).toBeGreaterThan(0);
+        },
     };
 };
 

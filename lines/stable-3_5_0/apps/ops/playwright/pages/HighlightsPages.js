@@ -1,11 +1,10 @@
 // @ts-check
 /**
- * @file playwright/pages/HighlightsPages.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/pages/HighlightsPages.js
  *
  * OPS-local Page Object and flow helpers for the Highlights feature
- * (spec: docs/specs/U11-highlights.md): the OJS sibling
- * (apps/ojs/playwright/pages/HighlightsPages.js) in a preprint server's
- * vocabulary. The shared HighlightsListPanel and highlights.tpl are the same
+ * (spec: lines/stable-3_5_0/docs/specs/U11-highlights.md): the OJS sibling
+ * (the same file under apps/ojs) in a preprint server's vocabulary. The shared HighlightsListPanel and highlights.tpl are the same
  * on all three apps; only the home page's block class differs
  * (`div.page_index_server`). Duplication between app suites is deliberate
  * (PRINCIPLES M1).
@@ -19,20 +18,23 @@
  *   one-line TinyMCE "Title", the TinyMCE "Description", the "URL" and
  *   "Button Label" boxes (one per form language), the "Image" dropzone with
  *   its preview, "Alternate text", "Remove" and "Restore Original", the
- *   language buttons at the top, the error summary and "Save".
+ *   language buttons at the top, the globe icons with their language count,
+ *   and the foot with the error summary, "Jump to next error" and "Save".
  * - SiteHighlightsTab — Administration › Site Settings › Site Setup ›
- *   Highlights: the same list panel on the site's own list (Rules 12, 13).
+ *   Highlights: the same list panel on the site's own list, which this
+ *   version offers but cannot save (Rules 12, 13; A5): a test only reads it.
  * - pageNotice(page, text) — a page notice at the top right (the refused
  *   save's "The form was not saved because…").
  * - carousel(page) — the home page's `.highlights` block: slides, arrows,
- *   dots; on the site's home page the blocks of `div.page_index_site`.
+ *   dots; on the site's home page the list of servers.
  *
  * Labels are the live locale strings; DOM shapes from lib/ui-library
  * src/components/ListPanel/highlights/*, src/components/Form/fields/
  * FieldUploadImage.vue and FieldRichText.vue, and the default theme's
- * highlights.tpl, confirmed against the running OPS app while this suite was
- * built (2026-09-17; the kept claim-check scripts under
- * shared/playwright/checks/U11/ hold the same locators).
+ * highlights.tpl, confirmed against the running stable-3_5_0 OPS app
+ * (2026-12-25; the kept claim-check scripts under
+ * lines/stable-3_5_0/shared/playwright/checks/U11-stable-3_5_0/ hold the
+ * same locators).
  */
 const {expect} = require('@playwright/test');
 const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
@@ -310,6 +312,22 @@ const HighlightPanel = class HighlightPanel {
         return field.locator('.multilingualProgress');
     }
 
+    /**
+     * Point at a box's globe icon and read what shows: the tooltip carries
+     * `text`, and goes once the pointer leaves (Fields). The icon is
+     * `aria-hidden`, so it is found by its place, not by a role.
+     */
+    async expectCountOnHover(field, text) {
+        const icon = this.languageCount(field).locator('button');
+        const tooltip = this.page.locator('.v-popper__popper--shown');
+        await expect(icon).toBeVisible();
+        await expect(tooltip).toHaveCount(0);
+        await icon.hover();
+        await expect(tooltip).toHaveText(new RegExp(`^\\s*${text}\\s*$`));
+        await this.page.mouse.move(0, 0);
+        await expect(tooltip).toHaveCount(0);
+    }
+
     /** The field's message under its box (`.pkpFieldError`). */
     fieldError(field) {
         return field.locator('.pkpFieldError');
@@ -392,6 +410,57 @@ const HighlightPanel = class HighlightPanel {
         return this.imageField().locator('input.pkpFormField--uploadImage__altTextInput');
     }
 
+    /** "Upload File" under the drop box. */
+    uploadFileButton() {
+        return this.imageField().getByRole('button', {name: 'Upload File', exact: true});
+    }
+
+    /**
+     * The part of the "Image" field that holds the drop box, the refused
+     * file's name and "Upload File". While a picture shows it stays in the
+     * page for a screen reader alone (`.-screenReader`, clipped to a pixel),
+     * which Playwright still counts as visible.
+     */
+    dropBoxArea() {
+        return this.imageField()
+            .locator('.pkpFormField--upload__control > div')
+            .filter({has: this.page.locator('.pkpFormField--upload__addFile')});
+    }
+
+    /**
+     * The empty drop box and "Upload File" are on screen, and no picture is.
+     * (With a refused file listed, the box shows its name in place of "Drop
+     * files here to upload".)
+     */
+    async expectDropBoxShown() {
+        await expect(this.preview()).toHaveCount(0);
+        await expect(this.altTextInput()).toHaveCount(0);
+        await expect(this.dropBoxArea()).not.toHaveClass(/-screenReader/);
+        await expect(this.dropBoxArea().getByText('Drop files here to upload', {exact: true})).toBeVisible();
+        await expect(this.uploadFileButton()).toBeVisible();
+    }
+
+    /** A picture and its "Alternate text" box stand in place of the drop box (Fields "Image"). */
+    async expectPictureInPlaceOfDropBox() {
+        await expect(this.preview()).toBeVisible();
+        await expect(this.altTextInput()).toBeVisible();
+        await expect(this.dropBoxArea()).toHaveClass(/-screenReader/);
+    }
+
+    /**
+     * The message under a picture the server refused at "Save" (Rule 10b).
+     * This version prints it one letter to a line (A11), so the letters are
+     * compared without the spaces between them. The field carries a second
+     * copy beside the drop box, for a screen reader.
+     */
+    async expectPictureRefused(message) {
+        const shown = this.imageField().locator('.pkpFormField--upload__control > .pkpFieldError');
+        await expect(shown).toBeVisible({timeout: T});
+        await expect
+            .poll(async () => ((await shown.textContent()) || '').replace(/\s+/g, ''), {timeout: T})
+            .toBe(message.replace(/\s+/g, ''));
+    }
+
     removeButton() {
         return this.imageField().getByRole('button', {name: 'Remove', exact: true});
     }
@@ -409,9 +478,13 @@ const HighlightPanel = class HighlightPanel {
         return this.fieldError(this.imageField());
     }
 
-    /** The refused file's entry in the box (its name and a "Remove file" link). */
+    /**
+     * The refused file's entry in the box as the screen shows it (its name
+     * and a "Remove file" link). Once a picture stands in place of the box
+     * the entry is kept for a screen reader alone, and this finds none.
+     */
     refusedFile() {
-        return this.imageField().locator('.dz-preview.dz-error');
+        return this.imageField().locator('.dz-preview.dz-error:not(.-screenReader *)');
     }
 
     /**
@@ -432,14 +505,34 @@ const HighlightPanel = class HighlightPanel {
         return this.dialog.getByRole('button', {name: 'Save', exact: true});
     }
 
-    /** The error summary under the fields, above "Save" (`.pkpFormErrors`). */
+    /** The error summary beside "Save" at the foot of the panel (`.pkpFormErrors`). */
     errorSummary() {
-        return this.dialog.locator('.pkpFormErrors');
+        return this.dialog.locator('.pkpFormPage__footer .pkpFormErrors');
     }
 
-    /** A "Go to {field}: {message}" button of the summary. */
+    /**
+     * A "Go to {field}: {message}" button of the summary, which the screen
+     * does not show: it sits in the summary's screen-reader list
+     * (`ul.-screenReader`, clipped to a pixel).
+     */
     errorLink(text) {
-        return this.errorSummary().getByRole('button', {name: text, exact: true});
+        return this.errorSummary().locator('ul.-screenReader').getByRole('button', {name: text, exact: true});
+    }
+
+    /** "Jump to next error", drawn beside "Save". */
+    jumpButton() {
+        return this.errorSummary().getByRole('button', {name: 'Jump to next error', exact: true});
+    }
+
+    /**
+     * Scroll down to the foot, "Title" out of view, and click "Jump to next
+     * error": "Title", the first flagged box, comes into view (Fields).
+     */
+    async jumpToTitle() {
+        await this.jumpButton().scrollIntoViewIfNeeded();
+        await expect(this.titleField()).not.toBeInViewport();
+        await this.jumpButton().click();
+        await expect(this.titleField()).toBeInViewport({ratio: 0.9});
     }
 
     /**
@@ -508,10 +601,7 @@ exports.carousel = function carousel(page) {
          * carousel first, then the archive header and "Latest preprints".
          */
         pageBlocks: page.locator('.pkp_structure_main > div.page_index_server > div'),
-        /**
-         * The site's home page's blocks (`div.page_index_site`'s children):
-         * the site's carousel first, then the list of servers (Rule 13).
-         */
-        siteBlocks: page.locator('.pkp_structure_main > div.page_index_site > div'),
+        /** The site's home page's list of servers (`div.page_index_site`, Rule 13). */
+        siteServers: page.locator('.pkp_structure_main > div.page_index_site > div.servers'),
     };
 };

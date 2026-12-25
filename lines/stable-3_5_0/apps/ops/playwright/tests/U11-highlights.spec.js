@@ -1,59 +1,63 @@
 // @ts-check
 /**
- * @file playwright/tests/U11-highlights.spec.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/tests/U11-highlights.spec.js
  *
- * Highlights — OPS suite, one test per canonical scenario (S1–S4, all
- * common; the feature has no app-specific scenario) as a preprint server
- * runs them: the spec's "journal" is the server, its Website settings are
- * the Server Manager's (a preprint server installs no Editor or Production
- * Editor group, Actors), the home page's blocks are the carousel, the
- * archive header, "Latest preprints" and "About the Server" (Rule 2), and
- * the stored picture lives under `public/contexts/<id>/highlights/`
- * (footnote g).
- * Spec: docs/specs/U11-highlights.md
+ * Highlights — the OPS suite of stable-3_5_0, one test per canonical
+ * scenario (S1–S4, all common) as a preprint server runs them: the spec's
+ * "journal" is the server, its Website settings are the Preprint Server
+ * Manager's (a preprint server installs no Editor or Production Editor
+ * role, Actors; S1's Subscription Manager is {OJS}), the home page's blocks
+ * are the carousel, the preprint search box, "Latest preprints" and "About
+ * the Server" (Rule 2), and the stored picture lives under
+ * `public/contexts/<id>/highlights/` (footnote g).
+ * Spec: lines/stable-3_5_0/docs/specs/U11-highlights.md
  *
- * Deliberately NOT covered (register IDs from the spec's Findings register —
- * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap): A1 🐞,
- * A2 ❓, A3 🐞, A4 🐞, A6 ❓, A8 ❓, A9 ❓, A10 🐞, A11 🐞, A12 🐞.
- * The spec's Coverage section records everything else left out.
+ * Deliberately NOT covered (register IDs; the spec's Coverage section is
+ * the record of everything else left out): A1, A2, A3, A4, A5, A6, A8, A9,
+ * A10, A11, A12. Where a scenario meets one, the test goes round it: S1
+ * changes only "URL" and "Alternate text" before it closes "Edit
+ * Highlight" (A4) and reads the refused picture's message without the
+ * spaces between its letters (A11); S3 presses no dot (A6); S4 presses no
+ * "Save" on the site's panel (A5).
  *
  * Seeding: scenario endpoints only. Every scenario runs on a scratch server
- * with throwaway accounts (footnotes s1–s4); there is no highlight seed key,
- * so every highlight is added through the "Add Highlight" panel, the
- * surface under test. Scenario 4's second form language comes from the
- * context passthrough `supportedFormLocales` (scenarios.md "POST
- * scenarios/context"), never from the Languages screen; its site bullet
- * signs in as `admin` on the site's own Highlights tab, which the scratch
- * server (the install's second) brings out, and deletes its one site
- * highlight before the test ends, so the shared site's home page carries a
- * carousel only for those few steps (footnote s4). The suite asserts
- * the slide's `<img>`, its alternate text and the stored file under the
- * server's public files directory, not the rendered picture (which loads
- * on the test installs since the 2026-11-06 drift sweep, footnote g). Signed-out
- * reads run in a second browser context with an empty storage state
- * (patterns.md, parallel lesson 8). The mailbox silence (S1) is read in the
- * shared Mailpit scoped to the throwaway accounts' addresses and bounded by
+ * with throwaway accounts (footnotes s1–s4). S1 to S3 add their highlights
+ * through the "Add Highlight" panel; S4's given highlight comes from the
+ * context's `highlights[]` key and its second language from
+ * `supportedLocales` and `supportedFormLocales`. S1's role without "Permit
+ * changes to Settings" is a `customRoles[]` entry at the manager level,
+ * whose box arrives unticked. S4's site bullet signs in as `admin`, reads
+ * the site's own Highlights tab and home page, which the scratch server
+ * (the install's second) brings out, and saves nothing. The pictures: the
+ * PNG fixture, the same file named "photo.jpg", and a JPEG drawn in the
+ * browser, since the fixtures hold none.
+ *
+ * Signed-out reads run in a second browser context with an empty storage
+ * state (patterns.md, parallel lesson 8). The mailbox silence (S1) is read
+ * in the shared Mailpit by the throwaway accounts' addresses and bounded by
  * a mail the test sends the same way, a discussion the manager opens on a
- * seeded preprint's Production stage (A8, M4; the control U43 uses on this
- * app); the Tasks silence is the bell and the window's "No Items", bounded
- * by the seeded preprint's own task (M6). The slide button's address is
- * followed against a routed stand-in for example.org, so no test reaches an
- * outside address. Waits are event-based (highlights API responses,
- * temporary-file uploads, web-first assertions) — no hard-coded sleeps.
+ * seeded preprint's Production stage (A8, M4); the Tasks silence is the
+ * bell and the window's "No Items", bounded by the seeded preprint's own
+ * task (M6). The slide button's address is followed against a routed
+ * stand-in for example.org, so no test reaches an outside address. Waits
+ * are event-based (highlights API responses, temporary-file uploads,
+ * web-first assertions) — no hard-coded sleeps.
  * Everything runs in the parallel `ops` project.
  */
 const fs = require('fs');
 const path = require('path');
 const {test, expect} = require('../support/fixtures.js');
 const {HighlightsTab, SiteHighlightsTab, carousel, pageNotice} = require('../pages/HighlightsPages.js');
-const {PublicationScreen, openWorkflow, addDiscussion} = require('../pages/PublicationPages.js');
 const {TasksPanel} = require('../../../../shared/playwright/pages/NotificationsPages.js');
+const {EditorialChrome} = require('../../../../shared/playwright/pages/NavigationChromePages.js');
+const {DiscussionList, PagePrompts} = require('../../../../shared/playwright/pages/TasksDiscussionsPages.js');
 
 const SERVER = 'publicknowledge';
 const PNG = path.resolve(__dirname, '../fixtures/files/profile-image-400.png');
 const REQUIRED = 'This field is required.';
 const ACCESS_DENIED = 'The current role does not have access to this operation.';
 const TYPE_REFUSED = "You can't upload files of this type.";
+const PICTURE_REFUSED = 'There was an error uploading this image.';
 const NOT_SAVED_THREE = 'The form was not saved because 3 error(s) were encountered. Please correct these errors and try again.';
 const LANGUAGES_NONE = '0/2 languages completed';
 
@@ -89,6 +93,22 @@ async function signedOut(browser, baseURL) {
     return browser.newContext({baseURL, storageState: {cookies: [], origins: []}, reducedMotion: 'reduce'});
 }
 
+/** Draw a JPEG picture in the browser and store it as `filePath` (footnote s3: the fixtures hold none). */
+async function drawJpeg(page, filePath) {
+    const dataUrl = await page.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 300;
+        canvas.height = 200;
+        const pen = canvas.getContext('2d');
+        pen.fillStyle = '#0a7';
+        pen.fillRect(0, 0, 300, 200);
+        return canvas.toDataURL('image/jpeg', 0.9);
+    });
+    expect(dataUrl, 'the browser drew a JPEG').toMatch(/^data:image\/jpeg;base64,/);
+    fs.writeFileSync(filePath, Buffer.from(dataUrl.split(',')[1], 'base64'));
+    return filePath;
+}
+
 /**
  * The server's home page in a page, in the given language ('' for the bare
  * address). The main block always carries the archive header's search
@@ -109,10 +129,13 @@ test.describe('highlights', () => {
         const author = `${tag}au`;
         const reader = `${tag}rd`;
         const spare = `${tag}x`;
+        const desk = `${tag}dk`;
         const {contextId} = await opsApi.createContext({
             tag,
+            customRoles: [{key: 'desk', level: 'manager', name: 'Desk Manager', abbrev: 'DM'}],
             users: [
                 account(tag, 'mg', 'Mona', 'Manager', 'manager'),
+                account(tag, 'dk', 'Dora', 'Desk', 'desk'),
                 account(tag, 'se', 'Sara', 'Moderator', 'sectionEditor'),
                 account(tag, 'au', 'Ada', 'Author', 'author'),
                 account(tag, 'rd', 'Rita', 'Reader', 'reader'),
@@ -121,6 +144,7 @@ test.describe('highlights', () => {
         });
         const page = await (await asUser(manager)).newPage();
         const visitor = await (await signedOut(browser, baseURL)).newPage();
+        const prompts = new PagePrompts(page);
         const tab = new HighlightsTab(page, tag);
         const home = carousel(visitor);
 
@@ -140,9 +164,9 @@ test.describe('highlights', () => {
 
         // An empty save: the panel opens with the five fields, none marked
         // required; "Save" with nothing filled is refused in place with
-        // "Please correct 3 errors.", one "Go to …" button per fault, "Jump
-        // to next error", the message under each of the three fields and
-        // Save grayed out (Fields).
+        // "Please correct 3 errors." and "Jump to next error" beside "Save",
+        // the message under each of the three fields and Save grayed out; a
+        // screen reader also meets one "Go to …" button per fault (Fields).
         let panel = await tab.openAdd();
         for (const field of [panel.titleField(), panel.descriptionField(), panel.urlField(), panel.buttonLabelField(), panel.imageField()]) {
             await expect(field).toBeVisible();
@@ -166,13 +190,18 @@ test.describe('highlights', () => {
         await expect(panel.errorLink(`Go to Title: ${REQUIRED}`)).toBeVisible();
         await expect(panel.errorLink(`Go to URL: ${REQUIRED}`)).toBeVisible();
         await expect(panel.errorLink(`Go to Button Label: ${REQUIRED}`)).toBeVisible();
-        await expect(panel.errorSummary().getByRole('button', {name: 'Jump to next error', exact: true})).toBeVisible();
+        await expect(panel.jumpButton()).toBeVisible();
         await expect(panel.fieldError(panel.titleField())).toHaveText(REQUIRED);
         await expect(panel.fieldError(panel.urlField())).toHaveText(REQUIRED);
         await expect(panel.fieldError(panel.buttonLabelField())).toHaveText(REQUIRED);
         await expect(panel.fieldError(panel.descriptionField())).toHaveCount(0);
         await expect(panel.fieldError(panel.imageField())).toHaveCount(0);
         await expect(notice).toHaveCount(0, {timeout: 30_000});
+
+        // The jump to the first error: from the foot of the panel, "Title"
+        // out of view, a click on "Jump to next error" brings it into view
+        // (Fields).
+        await panel.jumpToTitle();
 
         // The first highlight: Save closes the panel and "Call for papers"
         // is the only row, with no reload; signed out, the slide is the
@@ -203,10 +232,11 @@ test.describe('highlights', () => {
         // The second highlight, with a picture: a text file is refused in
         // the box with "You can't upload files of this type." and nothing
         // is sent (bounded by the PNG's own upload, the one request the box
-        // makes); the PNG shows a preview and an "Alternate text" box;
-        // saved, "Annual conference" is the last row; signed out, two
-        // slides with arrows and one dot each, the second with the picture
-        // described "Conference hall" (Fields; Rules 4, 5, 10).
+        // makes); the PNG shows a preview and an "Alternate text" box in
+        // place of the drop box and "notes.txt"; saved, "Annual conference"
+        // is the last row; signed out, two slides with arrows and one dot
+        // each, the second with the picture described "Conference hall"
+        // (Fields; Rules 4, 5, 10).
         const notes = testInfo.outputPath('notes.txt');
         fs.writeFileSync(notes, 'Not a picture.\n');
         const uploads = [];
@@ -223,29 +253,27 @@ test.describe('highlights', () => {
         // under it, and the panel counts it as a form error: the summary,
         // its "Go to Image: …" and "Jump to next error" buttons, "Save" and
         // "Upload File" grayed out (Fields "Image").
-        const uploadFileButton = panel.imageField().getByRole('button', {name: 'Upload File', exact: true});
         await expect(panel.refusedFile()).toContainText('notes.txt');
         await expect(panel.refusedFile().getByRole('link', {name: 'Remove file', exact: true})).toBeVisible();
         await expect(panel.dropzoneError()).toHaveText(TYPE_REFUSED);
         await expect(panel.errorSummary()).toContainText('Please correct one error.');
         await expect(panel.errorLink(`Go to Image: ${TYPE_REFUSED}`)).toBeVisible();
-        await expect(panel.errorSummary().getByRole('button', {name: 'Jump to next error', exact: true})).toBeVisible();
+        await expect(panel.jumpButton()).toBeVisible();
         await expect(panel.saveButton()).toBeDisabled();
-        await expect(uploadFileButton).toBeDisabled();
+        await expect(panel.uploadFileButton()).toBeDisabled();
         await expect(panel.preview()).toHaveCount(0);
-        // A picture dropped next clears both messages; the refused name
-        // stays listed under the preview with its link.
+        // A picture dropped next clears both messages and stands in place
+        // of the box and the refused name, which stay for a screen reader.
         await panel.uploadImage(PNG);
         expect(uploads, 'the refused text file sent nothing; the PNG is the one upload').toHaveLength(1);
         await expect(panel.errorSummary()).toHaveCount(0);
         await expect(panel.dropzoneError()).toHaveCount(0);
-        await expect(panel.refusedFile()).toContainText('notes.txt');
-        await expect(panel.refusedFile().getByRole('link', {name: 'Remove file', exact: true})).toBeVisible();
+        await panel.expectPictureInPlaceOfDropBox();
+        await expect(panel.refusedFile()).toHaveCount(0);
         await expect(panel.saveButton()).toBeEnabled();
         // "Preview of the currently selected image." is the preview's
         // alternate text (footnote g), not a printed line.
         await expect(panel.preview()).toHaveAttribute('alt', 'Preview of the currently selected image.');
-        await expect(panel.altTextInput()).toBeVisible();
         await expect(panel.imageField()).toContainText(
             'Describe this image for visitors viewing the site in a text-only browser or with assistive devices. Example: "Our editor speaking at the PKP conference."'
         );
@@ -271,25 +299,40 @@ test.describe('highlights', () => {
         const storedImage = path.join(highlightsDir(contextId), imageName);
         expect(fs.existsSync(storedImage), `the picture is stored at ${storedImage}`).toBe(true);
 
+        // An edit closed without "Save": "URL" and "Alternate text" typed
+        // over, the close control asks nothing, and the panel opened again
+        // reads the saved values (Rule 6a). The two boxes are the ones the
+        // panel drops; the other text boxes are left alone (A4).
+        panel = await tab.openEdit('Annual conference');
+        await panel.expectTitleText('Annual conference');
+        await panel.urlInput().fill('https://example.org/changed');
+        await panel.altTextInput().fill('Main hall');
+        await expect(panel.urlInput()).toHaveValue('https://example.org/changed');
+        await expect(panel.altTextInput()).toHaveValue('Main hall');
+        const asked = prompts.count();
+        await panel.close();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        expect(prompts.count(), 'closing the panel asked nothing').toBe(asked);
+
         // Edit: the panel opens with the row's values and the picture
-        // previewed; "Remove" clears it, "Restore Original" brings it back,
-        // "Remove" again and a new title saved: the row reads the new title
-        // in place; signed out, the second slide is text-only (Fields;
-        // Rules 6, 10).
+        // previewed; "Remove" clears it with its "Alternate text" box and
+        // brings the drop box back, "Restore Original" brings the picture
+        // back, "Remove" again and a new title saved: the row reads the new
+        // title in place; signed out, the second slide is text-only
+        // (Fields; Rules 6, 10a).
         panel = await tab.openEdit('Annual conference');
         await panel.expectTitleText('Annual conference');
         await expect(panel.urlInput()).toHaveValue('https://example.org/conference');
         await expect(panel.buttonLabelInput()).toHaveValue('Register');
-        await expect(panel.preview()).toBeVisible();
+        await panel.expectPictureInPlaceOfDropBox();
         await expect(panel.altTextInput()).toHaveValue('Conference hall');
         await panel.removeButton().click();
-        await expect(panel.preview()).toHaveCount(0);
-        await expect(panel.restoreButton()).toBeVisible();
+        await panel.expectDropBoxShown();
         await panel.restoreButton().click();
-        await expect(panel.preview()).toBeVisible();
+        await panel.expectPictureInPlaceOfDropBox();
         await expect(panel.altTextInput()).toHaveValue('Conference hall');
         await panel.removeButton().click();
-        await expect(panel.preview()).toHaveCount(0);
+        await panel.expectDropBoxShown();
         await panel.typeTitle('Annual conference 2027');
         await panel.save();
         await expect(tab.rows()).toHaveCount(2);
@@ -327,6 +370,35 @@ test.describe('highlights', () => {
         await expect(home.next).toBeHidden();
         await expect(home.dots.first()).toBeHidden();
 
+        // A picture refused at "Save": a PNG named "photo.jpg" keeps the
+        // panel open with the message under "Image" and adds nothing;
+        // "Remove" and "Save" in the same panel add "Open day" once, with no
+        // picture (Rules 5, 10b).
+        const photo = testInfo.outputPath('photo.jpg');
+        fs.copyFileSync(PNG, photo);
+        panel = await tab.openAdd();
+        await panel.typeTitle('Open day');
+        await panel.urlInput().fill('https://example.org/open-day');
+        await panel.buttonLabelInput().fill('Visit');
+        await panel.uploadImage(photo);
+        await panel.saveRefused('Please correct one error.');
+        await panel.expectPictureRefused(PICTURE_REFUSED);
+        await gotoHome(visitor, tag);
+        await expect(home.slides).toHaveCount(1);
+        await expect(home.titleOf(home.slide(0))).toHaveText('Call for papers');
+        await panel.removeButton().click();
+        await panel.expectDropBoxShown();
+        await expect(panel.saveButton()).toBeEnabled();
+        await panel.save();
+        await expect(tab.row('Open day')).toBeVisible();
+        await expect(tab.rows()).toHaveCount(2);
+        expect(await tab.rowTitles()).toEqual(['Call for papers', 'Open day']);
+        await gotoHome(visitor, tag);
+        await expect(home.slides).toHaveCount(2);
+        expect(await home.titles()).toEqual(['Call for papers', 'Open day']);
+        await expect(home.imageOf(home.slide(1))).toHaveCount(0);
+        await expect(home.slide(1)).not.toHaveClass(/-has-image/);
+
         // Nothing else happens (Side effects): the header's Tasks panel
         // holds no task — the bell carries no number and the window reads
         // "No Items"; then a preprint seeded on the server is the positive
@@ -353,26 +425,36 @@ test.describe('highlights', () => {
         // No email arrived from the saves and deletes: a discussion the
         // manager opens on the seeded preprint's Production stage with the
         // spare ticked is the one mail sent the same way and bounds the
-        // read (its copy reaches the spare, and the manager's own copy as
-        // the discussion's creator is the only mail the manager's box may
-        // hold); the three other throwaway addresses hold nothing.
+        // read (whoever opens a discussion gets no copy of it); the
+        // manager's own box and the four other throwaway ones hold nothing.
         const discussion = `Control ${tag}`;
-        await openWorkflow(page, tag, submissionId);
-        await new PublicationScreen(page).openProductionStage();
-        await addDiscussion(page, {name: discussion, message: `Control message ${tag}.`, participants: [spare]});
+        const discussions = new DiscussionList(page, tag, {heading: 'Discussions'});
+        await discussions.gotoEditorial(submissionId, 'workflow_5');
+        await discussions.addDiscussion({subject: discussion, message: `Control message ${tag}.`, tick: ['Xena Spare']});
         await pkpMail.find({to: mailOf(spare), subject: discussion});
-        expect(
-            await pkpMail.count({to: mailOf(manager)}),
-            "the manager's box holds nothing but the discussion's own copy"
-        ).toBe(await pkpMail.count({to: mailOf(manager), subject: discussion}));
-        for (const username of [sectionEditor, author, reader]) {
+        for (const username of [manager, desk, sectionEditor, author, reader]) {
             expect(await pkpMail.count({to: mailOf(username)}), `no mail to ${username}`).toBe(0);
         }
 
-        // Control: Moderator, Author and Reader each get the access-denied
-        // page at the address the manager used (Actors row 1); the
-        // manager's own visit above is the positive control.
-        for (const username of [sectionEditor, author, reader]) {
+        // A manager-level role that may not change settings: its menu, on
+        // the page it lands on, has no "Settings"; the manager's own menu,
+        // read the same way, has it (Actors row 1).
+        await page.goto(`/index.php/${tag}/dashboard/editorial`);
+        const managerMenu = new EditorialChrome(page);
+        await managerMenu.waitSideMenu();
+        await expect(managerMenu.sideEntry('Settings')).toBeVisible();
+        const deskPage = await (await asUser(desk)).newPage();
+        await deskPage.goto(`/index.php/${tag}/dashboard/editorial`);
+        const deskMenu = new EditorialChrome(deskPage);
+        await deskMenu.waitSideMenu();
+        await expect(deskMenu.sideEntry('Settings')).toHaveCount(0);
+        await deskPage.close();
+
+        // The same account, then the control's Moderator, Author and
+        // Reader, each get the access-denied page at the address the
+        // manager used (Actors row 1); the manager's own visit above is the
+        // positive control.
+        for (const username of [desk, sectionEditor, author, reader]) {
             const other = await (await asUser(username)).newPage();
             await other.goto(`/index.php/${tag}/en/management/settings/website`);
             await expect(other.getByText(ACCESS_DENIED, {exact: true})).toBeVisible({timeout: 30_000});
@@ -472,6 +554,7 @@ test.describe('highlights', () => {
         const page = await (await asUser(manager)).newPage();
         const tab = new HighlightsTab(page, tag);
         await tab.goto();
+        const jpeg = await drawJpeg(page, testInfo.outputPath('conference.jpg'));
         await tab.addHighlight({
             title: 'Call for papers',
             description: 'Submissions open until June.',
@@ -483,7 +566,7 @@ test.describe('highlights', () => {
             description: 'Programme and registration.',
             url: 'https://example.org/conference',
             label: 'Register',
-            image: PNG,
+            image: jpeg,
             alt: 'Conference hall',
         });
         await tab.addHighlight({title: 'New book series', url: 'https://example.org/books', label: 'Browse'});
@@ -525,15 +608,18 @@ test.describe('highlights', () => {
         await visitor.waitForURL('https://example.org/cfp', {waitUntil: 'commit'});
         expect(visitor.url()).toBe('https://example.org/cfp');
 
-        // The second slide: the picture described "Conference hall", the
-        // headline, the description and the "Register" button; the second
-        // dot is on (Rules 4, 10; A6 parked: no dot is pressed).
+        // The second slide: the JPEG picture, stored as one and drawn,
+        // described "Conference hall", the headline, the description and
+        // the "Register" button; the second dot is on (Rules 4, 10, 10b; A6
+        // parked: no dot is pressed).
         await gotoHome(visitor, tag);
         await home.next.click();
         const second = home.activeSlide;
         await expect(home.titleOf(second)).toHaveText('Annual conference');
         await expect(second).toHaveClass(/-has-image/);
         await expect(home.imageOf(second)).toHaveAttribute('alt', 'Conference hall');
+        await expect(home.imageOf(second)).toHaveAttribute('src', /\/highlights\/\d+\.jpg(\?|$)/);
+        await expect.poll(() => home.imageOf(second).evaluate((img) => img.complete && img.naturalWidth)).toBe(300);
         await expect(home.descriptionOf(second)).toHaveText('Programme and registration.');
         await expect(home.buttonOf(second)).toHaveText('Register');
         await expect(home.buttonOf(second)).toHaveAttribute('href', 'https://example.org/conference');
@@ -571,7 +657,8 @@ test.describe('highlights', () => {
         const manager = `${tag}mg`;
         await opsApi.createContext({
             tag,
-            context: {supportedLocales: ['en', 'fr_CA'], supportedFormLocales: ['en', 'fr_CA']},
+            context: {name: `Server ${tag}`, supportedLocales: ['en', 'fr_CA'], supportedFormLocales: ['en', 'fr_CA']},
+            highlights: [{title: 'Call for papers', url: 'https://example.org/cfp', urlText: 'Read more'}],
             users: [account(tag, 'mg', 'Mona', 'Manager', 'manager')],
         });
         const page = await (await asUser(manager)).newPage();
@@ -579,7 +666,8 @@ test.describe('highlights', () => {
         const tab = new HighlightsTab(page, tag);
         const home = carousel(visitor);
         await tab.goto();
-        await tab.addHighlight({title: 'Call for papers', url: 'https://example.org/cfp', label: 'Read more'});
+        await expect(tab.rows()).toHaveCount(1);
+        await expect(tab.row('Call for papers')).toBeVisible();
 
         // The two-language panel: the language button shows "Title in
         // French", "Description in French" and "Button Label in French"
@@ -594,11 +682,13 @@ test.describe('highlights', () => {
         await expect(panel.buttonLabelInput('fr_CA')).toBeVisible();
 
         // The language counts: each of the six boxes, English and French,
-        // carries "0/2 languages completed"; "URL" and "Image", single
-        // boxes, carry none (Fields; Rule 11).
+        // carries the globe icon, and pointing at it shows "0/2 languages
+        // completed", which a screen reader hears too; "URL" and "Image",
+        // single boxes, carry none (Fields; Rule 11).
         for (const locale of ['en', 'fr_CA']) {
             for (const field of [panel.titleField(locale), panel.descriptionField(locale), panel.buttonLabelField(locale)]) {
                 await expect(panel.languageCount(field)).toHaveText(LANGUAGES_NONE);
+                await panel.expectCountOnHover(field, LANGUAGES_NONE);
             }
         }
         await expect(panel.languageCount(panel.urlField())).toHaveCount(0);
@@ -646,102 +736,50 @@ test.describe('highlights', () => {
         expect(await home.titles()).toEqual(['Call for papers', 'Second call']);
         await expect(home.buttonOf(home.slide(1))).toHaveText('Read on');
 
-        // An edit emptying the primary language is refused with "You must
-        // complete this field in English." under "Title" (Fields "Title").
+        // An edit emptying the primary language: the panel reads the French
+        // values back; "Title" cleared is refused with "You must complete
+        // this field in English." under it (Fields "Title"; Rules 6, 11).
         await tab.goto({locale: 'en'});
         panel = await tab.openEdit('Second call');
         await panel.expectTitleText('Second call');
+        await panel.localeButton('French').click();
+        await panel.expectTitleText('Appel à contributions', 'fr_CA');
+        await expect(panel.buttonLabelInput('fr_CA')).toHaveValue('Lire');
         await panel.typeTitle('');
         await panel.saveRefused('Please correct one error.');
         await expect(panel.fieldError(panel.titleField())).toHaveText('You must complete this field in English.');
         await expect(panel.fieldError(panel.buttonLabelField())).toHaveCount(0);
 
-        // The site's highlights, Site Administrator (Rules 3, 4, 5, 6, 8,
-        // 11, 13; footnote s4). The site's list and home page are shared by
-        // every test on the install, so the bullet is kept short and its
-        // highlight is deleted before the test ends, by the bullet itself
-        // or, on a failure, by the clean-up below. The scratch server
-        // seeded above is the second server that shows the site's tab and
-        // opens the site's home page (Rule 12).
+        // The site's highlights, Site Administrator: the empty list with
+        // "Order" and "Add Highlight" above it; the panel's language button
+        // shows the French boxes (the site's English and French); the close
+        // control closes it and nothing is saved (Actors row 2; Rules 3, 11,
+        // 12; A5: no "Save" is pressed here). The scratch server seeded
+        // above is the second server that shows the site's tab.
         const admin = await (await asUser('admin')).newPage();
         const site = new SiteHighlightsTab(admin);
-        let siteClean = false;
-        try {
-            // The given: the site holds no highlights of its own.
-            await site.goto();
-            await expect(site.emptyMessage()).toBeVisible();
-            await expect(site.rows()).toHaveCount(0);
+        await site.goto();
+        await expect(site.emptyMessage()).toBeVisible();
+        await expect(site.rows()).toHaveCount(0);
+        await expect(site.orderButton()).toBeVisible();
+        await expect(site.addButton()).toBeVisible();
+        panel = await site.openAdd();
+        await expect(panel.titleField('fr_CA')).toBeHidden();
+        await panel.localeButton('French').click();
+        await expect(panel.titleField('fr_CA')).toBeVisible();
+        await expect(panel.label(panel.titleField('fr_CA'))).toContainText('Title in French');
+        await expect(panel.label(panel.descriptionField('fr_CA'))).toContainText('Description in French');
+        await expect(panel.label(panel.buttonLabelField('fr_CA'))).toContainText('Button Label in French');
+        await panel.close();
+        await expect(site.emptyMessage()).toBeVisible();
 
-            // "Add Highlight" and the language button: the French boxes
-            // (the site's English and French).
-            panel = await site.openAdd();
-            await expect(panel.titleField('fr_CA')).toBeHidden();
-            await panel.localeButton('French').click();
-            await expect(panel.titleField('fr_CA')).toBeVisible();
-            await expect(panel.label(panel.titleField('fr_CA'))).toContainText('Title in French');
-            await expect(panel.label(panel.descriptionField('fr_CA'))).toContainText('Description in French');
-            await expect(panel.label(panel.buttonLabelField('fr_CA'))).toContainText('Button Label in French');
-
-            // Saved in both languages: the panel closes and "Site news" is
-            // the list's only row.
-            await panel.typeTitle('Site news');
-            await panel.typeTitle('Nouvelles du site', 'fr_CA');
-            await panel.urlInput().fill('https://example.org/site');
-            await panel.buttonLabelInput().fill('Read');
-            await panel.buttonLabelInput('fr_CA').fill('Lire');
-            await panel.save();
-            await expect(site.rows()).toHaveCount(1);
-            await expect(site.row('Site news')).toBeVisible();
-            await expect(site.emptyMessage()).toHaveCount(0);
-
-            // Signed out, the site's address opens the site's home page:
-            // the carousel above the list of servers, one slide "Site news"
-            // with a "Read" button, without arrows or a dot.
-            await visitor.goto('/index.php/index');
-            await expect(home.siteBlocks.last()).toHaveClass(/servers/, {timeout: 30_000});
-            await expect(home.siteBlocks).toHaveCount(2);
-            await expect(home.siteBlocks.first()).toHaveClass(/highlights/);
-            await expect(home.slides).toHaveCount(1);
-            await expect(home.titleOf(home.slide(0))).toHaveText('Site news');
-            await expect(home.buttonOf(home.slide(0))).toHaveText('Read');
-            await expect(home.buttonOf(home.slide(0))).toHaveAttribute('href', 'https://example.org/site');
-            await expect(home.prev).toBeHidden();
-            await expect(home.next).toBeHidden();
-            await expect(home.dots.first()).toBeHidden();
-
-            // "Edit" and the language button read the French back; the
-            // panel's close control closes it.
-            panel = await site.openEdit('Site news');
-            await panel.expectTitleText('Site news');
-            await panel.localeButton('French').click();
-            await panel.expectTitleText('Nouvelles du site', 'fr_CA');
-            await expect(panel.buttonLabelInput('fr_CA')).toHaveValue('Lire');
-            await panel.close();
-
-            // Deleted: the list reads "No items found." and, signed out,
-            // the site's home page carries no carousel, the list of
-            // servers (the positive read) moving up.
-            await site.deleteButton('Site news').click();
-            await expect(site.deleteDialog()).toContainText(
-                'Are you sure you want to delete Site news? This action can not be undone.'
-            );
-            await site.confirmDelete();
-            siteClean = true;
-            await expect(site.rows()).toHaveCount(0);
-            await expect(site.emptyMessage()).toBeVisible();
-            await visitor.goto('/index.php/index');
-            await expect(home.siteBlocks.first()).toHaveClass(/servers/, {timeout: 30_000});
-            await expect(home.siteBlocks).toHaveCount(1);
-            await expect(home.block).toHaveCount(0);
-        } finally {
-            if (!siteClean) {
-                // A failure above leaves the shared site's highlight: delete it.
-                await site.goto();
-                while ((await site.row('Site news').count()) > 0) {
-                    await site.deleteButton('Site news').first().click();
-                    await site.confirmDelete();
-                }
-            }
-        }
+        // Signed out, the site's address opens the site's home page: it
+        // lists the servers, the scratch one among them, and carries no
+        // carousel (Rules 3, 13); the scratch server's own carousel above is
+        // the positive read of the same locator.
+        await visitor.goto('/index.php/index');
+        await expect(home.siteServers).toBeVisible({timeout: 30_000});
+        await expect(home.siteServers.getByRole('link', {name: `Server ${tag}`, exact: true})).toBeVisible();
+        await expect(home.block).toHaveCount(0);
     });
 });

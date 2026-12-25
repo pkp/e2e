@@ -1,36 +1,44 @@
 // @ts-check
 /**
- * @file playwright/pages/HighlightsPages.js
+ * @file lines/stable-3_5_0/apps/omp/playwright/pages/HighlightsPages.js
  *
- * OMP-local Page Objects for the Highlights feature
- * (spec: docs/specs/U11-highlights.md). The OJS and OPS suites keep their
- * own copies (PRINCIPLES M1); the shared HighlightsListPanel, the
- * highlight form and the default theme's carousel are identical across
- * the apps at the pinned tips, so the shapes match.
+ * OMP-local Page Objects for the Highlights feature of stable-3_5_0
+ * (spec: lines/stable-3_5_0/docs/specs/U11-highlights.md). The OJS and OPS
+ * suites keep their own copies (PRINCIPLES M1).
  *
  * Surfaces:
  * - HighlightsTab — Settings › Website › Setup › Highlights: the list panel
  *   (rows, "No items found.", "Order" / "Save Order" / "Cancel" / "Add
  *   Highlight"), the ordering arrows and the "Delete Highlight" dialog.
  * - SiteHighlightsTab — the same list on Administration › Site Settings ›
- *   Site Setup › Highlights (the site's own highlights).
+ *   Site Setup › Highlights (the site's own; nothing can be saved there,
+ *   A5, so a test only reads it).
  * - HighlightPanel — the "Add Highlight" / "Edit Highlight" side panel:
  *   its five fields (the TinyMCE "Title" and "Description", "URL", "Button
  *   Label", the "Image" dropzone with its preview, "Alternate text",
- *   "Remove" and "Restore Original"), the language toggle, the refusal
- *   summary, the language counts, the page's notice and "Save" / "Close".
- * - HomeCarousel — the press home page's carousel (and the site's, on the
- *   site's home page above the list of presses): the block, its slides
- *   (headline, description, button, picture), the arrows and the dots.
+ *   "Remove" and "Restore Original"), the language toggle, the refusal's
+ *   count beside "Save", the language counts with their tooltips, the
+ *   page's notice and "Save" / "Close".
+ * - HomeCarousel — the press home page's carousel: the block, its slides
+ *   (headline, description, button, picture), the arrows and the dots; and
+ *   the site's home page, whose list of presses stands without one.
+ * - writeJpeg — a real JPEG file, drawn in the browser (no fixture is one).
  *
- * Labels are the live locale strings; DOM shapes from lib/ui-library
- * src/components/ListPanel/highlights/*, src/components/Form/* and the
- * default theme's highlights.tpl + main.js (Swiper), confirmed against the
- * running OMP app while this suite was built (2026-09-17). Locators for
- * every screen were first found by the U11 claim-check scripts
- * (shared/playwright/checks/U11/).
+ * The panel keeps some parts for a screen reader only, inside a 1 px box
+ * (`.-screenReader`): the "Go to {field}: …" buttons, and the drop box, the
+ * refused file's name and "Upload File" while a picture shows. Playwright's
+ * `toBeVisible()` passes on them, so what a person sees is read with
+ * `expectDrawn` / `expectScreenReaderOnly`.
+ *
+ * Labels are the live locale strings; DOM shapes from the version's
+ * lib/ui-library src/components/ListPanel/highlights/*,
+ * src/components/Form/* and the default theme's highlights.tpl + main.js
+ * (Swiper). The version's claim-check scripts drive the same screens
+ * (lines/stable-3_5_0/shared/playwright/checks/U11-stable-3_5_0/).
  */
+const fs = require('node:fs/promises');
 const {expect} = require('@playwright/test');
+const {motionEnded} = require('../../../../shared/playwright/support/motion.js');
 
 const T = 30_000;
 
@@ -39,6 +47,29 @@ function websiteSettingsUrl(contextPath, locale = 'en') {
     return `/index.php/${contextPath}/${locale}/management/settings/website`;
 }
 exports.websiteSettingsUrl = websiteSettingsUrl;
+
+/**
+ * Write a real JPEG picture to `filePath`, drawn by the browser of `page`.
+ *
+ * @param {import('@playwright/test').Page} page any open page
+ * @param {string} filePath
+ * @returns {Promise<string>} `filePath`
+ */
+async function writeJpeg(page, filePath) {
+    const dataUrl = await page.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 300;
+        canvas.height = 200;
+        const g = canvas.getContext('2d');
+        g.fillStyle = '#0a7';
+        g.fillRect(0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/jpeg', 0.9);
+    });
+    expect(dataUrl).toMatch(/^data:image\/jpeg;base64,/);
+    await fs.writeFile(filePath, Buffer.from(dataUrl.split(',')[1], 'base64'));
+    return filePath;
+}
+exports.writeJpeg = writeJpeg;
 
 exports.HighlightsTab = class HighlightsTab {
     /**
@@ -337,6 +368,19 @@ exports.HighlightPanel = class HighlightPanel {
     }
 
     /**
+     * Point the mouse at a box's globe icon and read the tooltip it shows,
+     * then move away until the tooltip is gone (so the next icon's is read
+     * alone).
+     */
+    async expectGlobeTooltip(field, text) {
+        const shown = this.page.locator('.v-popper__popper--shown');
+        await this.languageCount(field).locator('button').hover();
+        await expect(shown).toHaveText(text, {timeout: T});
+        await this.page.mouse.move(2, 2);
+        await expect(shown).toHaveCount(0, {timeout: T});
+    }
+
+    /**
      * The page's notice (the app's notification area, not the panel) whose
      * text holds `text`: a refused save also shows "The form was not saved
      * because {n} error(s) were encountered. …" there for a few seconds.
@@ -345,9 +389,71 @@ exports.HighlightPanel = class HighlightPanel {
         return this.page.locator('.app__notifications .pkpNotification').filter({hasText: text});
     }
 
-    /** The refusal summary above "Save" ("Please correct {n} errors." and its buttons). */
+    /** The refusal's count at the foot of the panel ("Please correct {n} errors." and its buttons). */
     errorSummary() {
-        return this.dialog().locator('.pkpFormErrors');
+        return this.dialog().locator('.pkpFormPage__footer .pkpFormErrors');
+    }
+
+    /** The count's "Jump to next error". */
+    jumpToErrorButton() {
+        return this.errorSummary().getByRole('button', {name: 'Jump to next error', exact: true});
+    }
+
+    /** The count's "Go to {field}: {message}" (for a screen reader only). */
+    goToErrorButton(fieldLabel, message) {
+        return this.errorSummary().getByRole('button', {name: `Go to ${fieldLabel}: ${message}`, exact: true});
+    }
+
+    /**
+     * The count and its "Jump to next error" are drawn beside "Save": to its
+     * left, on the same line.
+     */
+    async expectSummaryBesideSave() {
+        await this.expectDrawn(this.jumpToErrorButton());
+        await motionEnded(this.saveButton());
+        await expect
+            .poll(async () => {
+                const jump = await this.jumpToErrorButton().boundingBox();
+                const save = await this.saveButton().boundingBox();
+                if (!jump || !save) return 'not on screen';
+                const sameLine = jump.y < save.y + save.height && save.y < jump.y + jump.height;
+                return sameLine && jump.x + jump.width <= save.x ? 'beside' : JSON.stringify({jump, save});
+            })
+            .toBe('beside');
+    }
+
+    // ---- what a person sees, and what only a screen reader meets -------
+
+    /** `locator` is on the page and drawn: visible, and in no screen-reader-only box. */
+    async expectDrawn(locator) {
+        await expect(locator).toBeVisible({timeout: T});
+        await expect.poll(() => HighlightPanel.inScreenReaderBox(locator), {message: 'drawn on the screen'}).toBe(false);
+    }
+
+    /** `locator` is in the page for a screen reader and not drawn. */
+    async expectScreenReaderOnly(locator) {
+        await expect(locator).toBeAttached({timeout: T});
+        await expect.poll(() => HighlightPanel.inScreenReaderBox(locator), {message: 'for a screen reader only'}).toBe(true);
+    }
+
+    /** Whether the element sits in a box cut to 1 px (`.-screenReader`). */
+    static inScreenReaderBox(locator) {
+        return locator.evaluate((el) => {
+            const box = el.closest('.-screenReader');
+            if (!box) return false;
+            const {width, height} = box.getBoundingClientRect();
+            return width <= 1 && height <= 1 && getComputedStyle(box).overflow === 'hidden';
+        });
+    }
+
+    /** Scroll the panel down to its foot. */
+    async scrollToFoot() {
+        await motionEnded(this.dialog());
+        await this.dialog()
+            .locator('.pkp-modal-scroll-container')
+            .evaluate((box) => {
+                box.scrollTop = box.scrollHeight;
+            });
     }
 
     /** The footer's "Save". */
@@ -391,10 +497,9 @@ exports.HighlightPanel = class HighlightPanel {
         }
     }
 
-    /** A rich-text field's text as the editor shows it. */
-    async readRich(key, locale = 'en') {
-        const body = await this.richBody(key, locale);
-        return (await body.innerText()).trim();
+    /** A rich-text field shows `text` (auto-waited: an opened "Edit" fills its editors after they start). */
+    async expectRich(key, text, locale = 'en') {
+        await expect(await this.richBody(key, locale)).toHaveText(text, {timeout: T});
     }
 
     /** "URL"'s box. */
@@ -448,6 +553,44 @@ exports.HighlightPanel = class HighlightPanel {
         await expect(this.fieldError(this.imageField())).toContainText(message, {timeout: T});
     }
 
+    /** The drop box's "Drop files here to upload". */
+    dropBox() {
+        return this.imageField().getByRole('button', {name: 'Drop files here to upload', exact: true});
+    }
+
+    /** "Upload File". */
+    uploadFileButton() {
+        return this.imageField().getByRole('button', {name: 'Upload File', exact: true});
+    }
+
+    /** A refused file's name as the box lists it. */
+    refusedFile(name) {
+        return this.imageField().getByText(name, {exact: true});
+    }
+
+    /** A refused file's "Remove file" link. */
+    removeFileLink() {
+        return this.imageField().getByText('Remove file').first();
+    }
+
+    /** The message printed under a chosen picture (its twin in the hidden drop box is a screen reader's). */
+    pictureError() {
+        return this.imageField().locator('.pkpFormField__control > .pkpFieldError');
+    }
+
+    /**
+     * `text` is the message printed under the chosen picture. The app sets a
+     * "Save" refusal's letters apart (register A11), so the letters are
+     * compared with the white space left out.
+     */
+    async expectPictureError(text) {
+        const letters = (s) => s.replace(/\s+/g, '');
+        await this.expectDrawn(this.pictureError());
+        await expect
+            .poll(async () => letters((await this.pictureError().textContent()) || ''), {timeout: T})
+            .toBe(letters(text));
+    }
+
     /** The preview picture. */
     preview() {
         return this.imageField().locator('.pkpFormField--upload__preview img');
@@ -487,8 +630,8 @@ exports.HighlightPanel = class HighlightPanel {
     }
 
     /**
-     * Press "Save" on a form the app refuses: the summary "Please correct
-     * {n} error(s)." appears above "Save" and the panel stays open.
+     * Press "Save" on a form the app refuses: "Please correct {n} errors."
+     * appears beside "Save" and the panel stays open.
      */
     async saveRefused(summaryText) {
         await this.saveButton().click();
@@ -534,16 +677,18 @@ exports.HomeCarousel = class HomeCarousel {
     }
 
     /**
-     * On the site's home page (`goto('index')`), the list of presses, when it
-     * comes after the carousel in the page's content block (Rule 13).
+     * On the site's home page (`goto('index')`), the list of presses
+     * ("Presses").
      */
-    pressListAfterCarousel() {
-        return this.pageBlock().locator('> .highlights ~ .presses');
-    }
-
-    /** On the site's home page, the list of presses ("Presses"). */
     pressList() {
         return this.pageBlock().locator('> .presses');
+    }
+
+    /** The listed press's name, a link to `contextPath`'s home page. */
+    listedPress(contextPath) {
+        return this.pressList()
+            .locator('h3 a')
+            .and(this.page.locator(`[href$="/index.php/${contextPath}"], [href*="/index.php/${contextPath}/"]`));
     }
 
     /** The carousel block (absent while the list is empty). */
@@ -596,6 +741,16 @@ exports.HomeCarousel = class HomeCarousel {
     /** A slide's picture. */
     image(slide) {
         return slide.locator('img');
+    }
+
+    /** A slide's picture is loaded and drawn, not a broken image. */
+    async expectPictureLoaded(slide) {
+        await expect(this.image(slide)).toBeVisible({timeout: T});
+        await expect
+            .poll(() => this.image(slide).evaluate((img) => /** @type {HTMLImageElement} */ (img).naturalWidth), {
+                message: "the slide's picture is loaded",
+            })
+            .toBeGreaterThan(0);
     }
 
     /** "Previous slide" (by class: the French interface names it with a raw key, A7). */
