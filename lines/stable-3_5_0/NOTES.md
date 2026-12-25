@@ -209,3 +209,20 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   checkout's `config.test.inc.php`; a file generated before that rule holds an
   absolute path and every upload answers "The public files directory was not
   found…". Correct the line by hand.
+- **"Theme" has no field for the home page's parts.** A journal's home page
+  shows its current issue, but no list of recent articles and no links to its
+  categories (U10's spec, Rules 10, 13, 15).
+- **The "Sidebar" list** on "Appearance" › "Setup" is read once per page load: a
+  block plugin switched on or off changes it only after a reload.
+- **A category's page, a press's catalog and a preprint list** order items
+  published on one day differently from page to page: give seeded items a
+  `datePublished` each before walking the pages.
+- **The "Downloads" chart** on an item's page counts from the item's publication
+  day: a seed with `usage[]` needs a `datePublished` before the days it counts.
+- **A completed review after a decision** (OJS) has no "Read Review" in its row;
+  "Review Details" in the row's menu opens the same window.
+- **A press's "Cover image" box** is on the workflow's "Catalog Entry" page, and
+  Settings › Press › "Categories" opens a category by a press on its name.
+- **Any "Theme" save** deletes the compiled style sheets of every install that
+  shares the checkout, a script's `ownServer()` included, so two timed reads of a
+  colour spoil each other.
