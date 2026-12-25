@@ -206,8 +206,7 @@ types and what the boxes do belong to
      the browser's own leave-page question, in the browser's wording;
      leaving discards the change, and the tab shows the saved value again.
      With only rich text typed
-     [A19](#a19), or on a reload with only interests changed [A29](#a29),
-     nothing is asked and the change is gone.
+     [A19](#a19), or only interests changed [A29](#a29), nothing is asked and the change is gone.
    - 2f. **Opening a tab.** Each tab reloads its content when opened.
      The address "…/user/profile/" plus a tab's name (in tab
      order "identity", "contact", "roles", "publicProfile",
@@ -1783,7 +1782,8 @@ Since: 2026-09-16 (pkp/pkp-lib#13181) · Basis: probe, 2026-09-18 (OJS, OMP, OPS
 On the "Roles" tab {OJS OMP}, a user who adds or removes an interest, or
 leaves one half typed, and changes nothing else is not asked "The data on
 this form has changed. Do you wish to continue without saving?" when they
-press another tab or reload: the change is gone. A role box ticked there
+press another tab, nor by the browser when they reload or leave the page
+by a link: the change is gone. A role box ticked there
 gets the question.
 Basis: probe, 2026-12-25. <sup>[f-a29](#fn-a29)</sup>
 

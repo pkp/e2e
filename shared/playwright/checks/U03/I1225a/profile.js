@@ -500,4 +500,47 @@ async function partPrivacy(app) {
     } finally { K.F.dialogs = b.seen.concat(m.seen); K.save(); await b.close(); await m.close(); }
 }
 
-module.exports = {names: partNames, privacy: partPrivacy, sig: partSig, forms: partForms, checks: partChecks, feedback: partFeedback, leave: partLeave};
+// ═══════════════════════════════════════════════════════════════════════════ linkInterest
+/** Rule 2e: the page left by the context's name in the top bar with only an interest added on Roles; "Phone" on Contact as the control. */
+async function partLinkInterest(app) {
+    if (app.name === 'ops') return; // no interests box there
+    const K = kit(app, 'linkInterest');
+    const t = tag(`u03aiw${RUN}`), u = `${t}rd`;
+    await app.api.createContext({tag: t, users: [{username: u, givenName: 'Lin', familyName: 'Leaver', roles: ['reader']}]});
+    const b = await L.browserFor(app, 'linkInterest'), {page} = b;
+    const chips = () => page.locator('form#rolesForm #interests li.tagit-choice').allInnerTexts();
+    const go = (tab) => open(page, K.ctx(t, `/en/user/profile/${tab}`), tab);
+    const leave = async () => {
+        const n = b.seen.length, link = page.locator('a.app__contextTitle').first(), label = flat(await link.innerText());
+        await link.click();
+        await page.waitForURL((x) => !/user\/profile/.test(x.href), {timeout: 20000}).catch(() => {});
+        await idle(page);
+        return {link: label, asked: b.since(n).map((d) => `${d.type}: ${d.message}`), landed: K.rel(page.url())};
+    };
+    try {
+        await signIn(page, u, {contextPath: t});
+        await K.step('interest', async () => {
+            await go('roles');
+            const o = {before: await chips()}, box = page.locator('form#rolesForm #interests input[type="text"]:visible').first();
+            await box.click(); await box.pressSequentially(`unsent ${t.slice(-6)}`, {delay: 15}); await box.press('Enter'); await sleep(400);
+            o.added = await chips();
+            await L.snap(page, 'link-interest-added');
+            Object.assign(o, await leave());
+            await go('roles');
+            await L.snap(page, 'link-interest-reopened');
+            o.reopened = await chips();
+            return o;
+        });
+        await K.step('phone', async () => {
+            await go('contact');
+            const box = page.locator('form#contactForm input[name="phone"]');
+            await box.fill('555 0155'); await page.locator('form#contactForm select[name="country"]').focus(); await sleep(300);
+            const o = await leave();
+            await go('contact');
+            o.reopened = await box.inputValue();
+            return o;
+        });
+    } finally { K.F.dialogs = b.seen; K.save(); await b.close(); }
+}
+
+module.exports = {linkInterest: partLinkInterest, names: partNames, privacy: partPrivacy, sig: partSig, forms: partForms, checks: partChecks, feedback: partFeedback, leave: partLeave};

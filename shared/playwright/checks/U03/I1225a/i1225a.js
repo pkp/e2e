@@ -18,6 +18,7 @@
 //              checks     addresses and names the browser lets through; initials before and after the next load
 //              feedback   where a save's message shows at window heights 500, 900, 2400 (Rules 2a, 2b)
 //              leave      another tab with one unsent change on every tab; after a refused save; a link out (Rules 2c to 2e)
+//              linkInterest  the context's name pressed with only an interest added; "Phone" as the control (Rule 2e) {OJS OMP}
 //              sig        "Notify" and its predefined messages with a signature saved and with none (Fields "Signature")
 //  email.js    clash      two accounts, one new address; the account's own address in capitals (Rule 6)
 //              tab        the pending tab: Phone saved and unsaved, "Cancel" beside the notice (Rule 6e)
@@ -37,7 +38,7 @@
 // Facts: <part>-facts-<run>-<app>.json; screens beside them. STEPS=<regex> narrows keys.js's parts. No assertions.
 const {forEachApp, note} = require('../../../probe');
 
-const DEFAULT = 'names,privacy,forms,checks,leave,feedback,sig,clash,tab,links,press,suggested,interests,register,roles,public,pw,api,notif';
+const DEFAULT = 'names,privacy,forms,checks,leave,linkInterest,feedback,sig,clash,tab,links,press,suggested,interests,register,roles,public,pw,api,notif';
 const PARTS = (process.env.PART || DEFAULT).split(',');
 const RUN = process.env.PROBE_RUN || 'r1';
 
