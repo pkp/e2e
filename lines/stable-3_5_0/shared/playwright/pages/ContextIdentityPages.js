@@ -25,7 +25,7 @@
  *   summary with its "Go to" buttons (for screen readers alone, clipped on
  *   screen) and "Jump to next error".
  * - RolesTab — Settings › Users & Roles › "Roles": a role's "Edit" window,
- *   its "Role Options" boxes, "OK" and "Cancel".
+ *   its "Role Options" boxes, "OK" and "Cancel"; the list's page numbers.
  *
  * DOM shapes: the claim check on this version
  * (.reports/U07-stable-3_5_0/screen-notes.md, the kept scripts under
@@ -653,6 +653,11 @@ exports.RolesTab = class RolesTab extends BasePage {
     constructor(page, contextPath) {
         super(page);
         this.contextPath = contextPath;
+        this.grid = page.locator('div[id^="component-grid-settings-roles-usergroupgrid"]').first();
+        this.rows = this.grid.locator('tr.gridRow');
+        /** The page numbers under the list, the current page's among them, without the "<" and ">" links. */
+        this.pageNumbers = this.grid.locator('.gridPages').locator('a, strong').filter({hasText: /^\s*\d+\s*$/});
+        this.currentPageNumber = this.grid.locator('.gridPages strong').filter({hasText: /^\s*\d+\s*$/});
         this.roleWindow = page.locator('form#userGroupForm');
         this.okButton = this.roleWindow.getByRole('button', {name: 'OK', exact: true});
         this.cancelLink = this.roleWindow.getByRole('link', {name: 'Cancel', exact: true});
@@ -663,21 +668,32 @@ exports.RolesTab = class RolesTab extends BasePage {
      * the page really loads even when it is already open on `#roles`
      * (patterns.md, locator pitfall 17): after a window's "OK" the grid
      * redraws the saved role's row without its "Settings" link.
+     *
+     * @param {{row?: string|null}} [options] the role whose row the open
+     *   list must show; null for any (a journal whose "Items per page" is
+     *   low shows other roles first)
      */
-    async goto() {
+    async goto({row = 'Author'} = {}) {
         await this.page.goto(this.contextUrl(this.contextPath, '/management/settings/access'));
         const tab = this.page.getByRole('tab', {name: 'Roles', exact: true});
         await expect(tab).toBeVisible({timeout: T});
         if ((await tab.getAttribute('aria-selected')) !== 'true') {
             await tab.click();
         }
-        await expect(this.roleRow('Author')).toBeVisible({timeout: T});
+        await expect(row === null ? this.rows.first() : this.roleRow(row)).toBeVisible({timeout: T});
         await waitForJQueryIdle(this.page);
     }
 
     /** A role's row of the grid (its first cell reads "Settings {role}"). */
     roleRow(name) {
         return this.page.getByRole('row', {name: new RegExp(`^Settings ${esc(name)}\\b`)});
+    }
+
+    /** Press a page number under the list and wait until it is the current one. */
+    async pressPageNumber(n) {
+        await this.pageNumbers.filter({hasText: new RegExp(`^\\s*${n}\\s*$`)}).click();
+        await expect(this.currentPageNumber).toHaveText(whole(String(n)), {timeout: T});
+        await waitForJQueryIdle(this.page);
     }
 
     /** Open a role's "Edit" window (the row's controls sit in the next row). */

@@ -1,9 +1,9 @@
 /**
- * @file shared/playwright/pages/AppearancePages.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/AppearancePages.js
  *
- * Page objects for U10 "Appearance & theming"
- * (docs/specs/U10-appearance-and-theming.md), shared by the OJS, OMP and
- * OPS suites. App-neutral: every on-screen word that differs per app ("Journal
+ * Page objects for U10 "Appearance & theming" on stable-3_5_0
+ * (lines/stable-3_5_0/docs/specs/U10-appearance-and-theming.md), shared by
+ * the OJS, OMP and OPS suites. App-neutral: every on-screen word that differs per app ("Journal
  * thumbnail" / "Press thumbnail", the role names, "About the Journal") and
  * each app's field names (`journalThumbnail`, `pressThumbnail`,
  * `serverThumbnail`) are passed in by the suite; the locators here are the
@@ -40,16 +40,21 @@
  *   footer text, the sidebar's blocks, the favicon and style sheets, the
  *   site's list of contexts with their thumbnails, and a preprint server's
  *   search box and "Latest preprints" (getters added by the OPS suite).
+ * - PublicLook also reads an item's page: `headingLooks()`, the "Downloads"
+ *   chart (`downloadsChart`, `chartRead()`, `pointAtMonth()`); a category's
+ *   page is read by its `listedTitles()` and PublicChrome's
+ *   `previousLink` / `nextLink`.
+ * - StatisticsPage — Statistics › "Articles" ("Monographs", "Preprints"):
+ *   "Daily" and the days written in the table under the chart.
  * - EditorialLook — an editorial screen's header colour, font, favicon and
  *   headings (the controls of Rules 4, 26, 27).
  * - disablePlugin() — Settings › Website › "Plugins": untick a plugin and
  *   confirm (U09's PluginsTab covers the rest of that tab).
  *
- * DOM shapes from the U10 claim check (.reports/U10/screen-notes.md, the
- * kept scripts under shared/playwright/checks/U10/) and the OJS and OMP
- * suites' runs, 2026-09-24 (UploadBox.dropRefused / chooseByKeyboard,
- * AppearanceForm.saveRefused and PublicLook.openFromMenu came from the OMP
- * suite).
+ * DOM shapes from the claim check on this version
+ * (.reports/U10-stable-3_5_0/screen-notes.md, the kept scripts under
+ * lines/stable-3_5_0/shared/playwright/checks/U10-stable-3_5_0/) and the
+ * suites' own runs, 2026-12-25.
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
@@ -61,6 +66,14 @@ const T = 30_000;
 
 /** The refusal an upload box shows for a file of a type it does not take. */
 const WRONG_TYPE = "You can't upload files of this type.";
+
+/** The refusal an upload box shows for a file larger than the server takes, sizes as the box writes them ("3MiB"). */
+function tooBig(size, max) {
+    return `File is too big (${size}). Max filesize: ${max}.`;
+}
+
+/** The notice a refused save raises for one error. */
+const NOT_SAVED = 'The form was not saved because 1 error(s) were encountered. Please correct these errors and try again.';
 
 /** Text with runs of white space collapsed. */
 function flat(text) {
@@ -100,6 +113,11 @@ const FIELD_ANCESTOR = 'xpath=ancestor::*[contains(concat(" ", normalize-space(@
 // ---------------------------------------------------------------------------
 
 class AppearanceForm extends SettingsForm {
+    /** The passing notice at the top right that a save the server refused raises, for one error. */
+    get notSavedNotice() {
+        return this.page.locator('.app__notifications').getByText(NOT_SAVED);
+    }
+
     /** The form's language button ("French", "English") at the top of the form. */
     languageButton(label) {
         return this.form.locator('.pkpFormLocales button').filter({hasText: whole(label)});
@@ -242,6 +260,11 @@ class UploadBox extends BasePage {
         this.handledUploads = this.dropzone.locator('.dz-preview.dz-complete');
     }
 
+    /** The box's refusal by its words. */
+    refusalReading(message) {
+        return this.field.getByText(message, {exact: true});
+    }
+
     /**
      * Wait for an upload's answer and for the page to have handled it.
      * Playwright sees the answer when its headers arrive; the box takes the
@@ -309,8 +332,9 @@ class UploadBox extends BasePage {
      * sent" read).
      *
      * @param {{name: string, mimeType: string, buffer: Buffer}} file
+     * @param {string} [message] the refusal's words (`tooBig()` for a file over the server's limit)
      */
-    async dropRefused(file) {
+    async dropRefused(file, message = WRONG_TYPE) {
         const sent = [];
         const onRequest = (r) => {
             if (/\/temporaryFiles/.test(r.url())) sent.push(r.url());
@@ -318,7 +342,7 @@ class UploadBox extends BasePage {
         this.page.on('request', onRequest);
         try {
             await this.drop(file);
-            await expect(this.refusal).toBeVisible({timeout: T});
+            await expect(this.refusalReading(message)).toBeVisible({timeout: T});
         } finally {
             this.page.off('request', onRequest);
         }
@@ -506,7 +530,7 @@ class AppearanceSetupForm extends AppearanceForm {
     constructor(page, {thumbnailField = 'journalThumbnail'} = {}) {
         super(page, '[id^="appearanceSetup-pageFooter-control"]');
         this.thumbnailField = thumbnailField;
-        this.sidebar = new OrderableList(page, this.form.locator('fieldset').filter({has: page.locator('input[name="sidebar"]')}));
+        this.sidebar = new OrderableList(page, this.form.locator('fieldset.pkpFormField').filter({has: page.locator('input[name="sidebar"]')}));
     }
 
     logo(locale = 'en') {
@@ -601,10 +625,11 @@ class DateTimeForm extends AppearanceForm {
      * A group of choices by its field name and language: 'dateFormatLong'
      * ("Date"), 'dateFormatShort' ("Date (Short)"), 'timeFormat' ("Time"),
      * 'datetimeFormatLong' ("Date & Time"), 'datetimeFormatShort' ("Date &
-     * Time (Short)").
+     * Time (Short)"). The outer "Date and Time Formats" group is a plain
+     * `fieldset` around them all, so the field's own class is named.
      */
     group(field, locale = 'en') {
-        return this.form.locator('fieldset').filter({has: this.page.locator(`input[type="radio"][name="${field}-${locale}"]`)});
+        return this.form.locator('fieldset.pkpFormField').filter({has: this.page.locator(`input[type="radio"][name="${field}-${locale}"]`)});
     }
 
     /** The group's legend, as read. */
@@ -870,10 +895,6 @@ class PublicLook extends PublicChrome {
         this.aboutHeading = this.about.locator('h2').first();
         this.additionalContent = page.locator('.additional_content');
         this.homepageImage = page.locator('.page_index_journal > .homepage_image img, .page_homepage > img, .page_index_server > img');
-        this.categoryLinks = page.locator('.categoryHeader .categories_listing a');
-        this.latest = page.locator('.latest_articles');
-        this.latestHeading = this.latest.locator('h2').first();
-        this.latestItems = this.latest.locator('.obj_article_summary');
         this.currentIssue = page.locator('section.current_issue');
         this.currentIssueHeading = this.currentIssue.locator('h2').first();
         this.currentIssueTitle = this.currentIssue.locator('.current_issue_title');
@@ -927,29 +948,98 @@ class PublicLook extends PublicChrome {
         );
     }
 
-    /** The titles of the articles under "Latest Publications", in page order. */
-    async latestTitles() {
-        return (await this.latestItems.locator('.title').allInnerTexts()).map(flat);
+    /** The titles of the items a category's page lists, in page order (after its heading). */
+    async listedTitles() {
+        await expect(this.heading).toBeVisible({timeout: T});
+        return (await this.main.locator('.obj_article_summary .title, .obj_monograph_summary .title, .obj_preprint_summary .title').allInnerTexts()).map(flat);
     }
 
     /**
-     * The count and page links under "Latest Publications": the words that
-     * stand in the list outside its entries, the links among them and the
-     * current page's number.
+     * Follow "Next" or "Previous" under a list and wait for the new page.
+     *
+     * @param {'next'|'previous'} which
      */
-    async latestPaging() {
-        return this.latest.locator('ul.cmp_article_list').first().evaluate((ul) => {
-            const nodes = [...ul.childNodes].filter((n) => !(n.nodeType === 1 && n.tagName === 'LI'));
-            const text = nodes.map((n) => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
-            const links = nodes.filter((n) => n.nodeType === 1 && n.tagName === 'A').map((a) => a.textContent.trim());
-            const current = nodes.find((n) => n.nodeType === 1 && n.tagName === 'STRONG');
-            return {text, links, current: current ? current.textContent.trim() : null};
+    async turnPage(which) {
+        const link = which === 'next' ? this.nextLink : this.previousLink;
+        const href = await link.getAttribute('href');
+        await Promise.all([this.page.waitForURL(href, {waitUntil: 'load', timeout: T}), link.click()]);
+        await expect(this.header).toBeVisible({timeout: T});
+    }
+
+    /**
+     * Every heading shown between the header and the footer: its words and
+     * its colour, in page order.
+     */
+    async headingLooks() {
+        await expect(this.main).toBeVisible({timeout: T});
+        await this.stylesApplied();
+        return this.main.evaluate((main) =>
+            [...main.querySelectorAll('h1, h2, h3, h4, h5, h6')]
+                .filter((h) => h.offsetParent !== null && !h.closest('.pkp_screen_reader') && !h.classList.contains('pkp_screen_reader'))
+                .map((h) => ({text: h.textContent.replace(/\s+/g, ' ').trim(), colour: getComputedStyle(h).color}))
+        );
+    }
+
+    /** The colour of the one shown heading with these words. */
+    async headingColour(text) {
+        const found = (await this.headingLooks()).filter((h) => h.text === text);
+        expect(found, `one heading "${text}" on the page`).toHaveLength(1);
+        return found[0].colour;
+    }
+
+    /** The "Downloads" section of an item's page. */
+    get downloadsChart() {
+        return this.main.locator('.item.downloads_chart');
+    }
+
+    /** The section's heading ("Downloads"). */
+    get downloadsHeading() {
+        return this.downloadsChart.locator('h2, h3').first();
+    }
+
+    /** What a reader could press or choose in the section (the chart itself is a picture). */
+    get downloadsControls() {
+        return this.downloadsChart.locator('a, button, input, select, [role="button"], [tabindex]');
+    }
+
+    /**
+     * The drawn chart as the page's own script holds it (the chart is a
+     * picture, so its words are in no element): its type, the months along
+     * its foot and each month's number (null for a month before the item
+     * was published, which has no bar). Waits until it is drawn.
+     */
+    async chartRead() {
+        await expect(this.downloadsChart.locator('canvas.usageStatsGraph')).toBeVisible({timeout: T});
+        await this.page.waitForFunction(CHART_DRAWN, null, {timeout: T});
+        return this.page.evaluate(() => {
+            const chart = Object.values(window.pkpUsageStats.charts)[0];
+            return {type: chart.config.type, months: [...chart.data.labels], values: chart.data.datasets[0].data.map((n) => n ?? null)};
         });
     }
 
-    /** A page link under "Latest Publications" by its words ("2", ">", ">>"). */
-    latestPageLink(label) {
-        return this.latest.locator('ul.cmp_article_list > a').filter({hasText: whole(label)});
+    /**
+     * Point the mouse at a month's bar and return the box the chart draws
+     * beside it: its title (the month) and its lines ("All Downloads: 3").
+     *
+     * @param {number} index the month's place along the chart's foot, from 0
+     */
+    async pointAtMonth(index) {
+        const canvas = this.downloadsChart.locator('canvas.usageStatsGraph');
+        await canvas.scrollIntoViewIfNeeded();
+        await this.page.waitForFunction(CHART_DRAWN, null, {timeout: T});
+        const at = await this.page.evaluate((i) => {
+            const chart = Object.values(window.pkpUsageStats.charts)[0];
+            const bar = chart.getDatasetMeta(0).data[i];
+            return {x: bar.x, y: (bar.y + bar.base) / 2};
+        }, index);
+        await canvas.hover({position: at});
+        const shown = () =>
+            this.page.evaluate(() => {
+                const box = Object.values(window.pkpUsageStats.charts)[0].tooltip;
+                return box && box.opacity > 0 ? {title: (box.title || []).join(' '), lines: (box.body || []).flatMap((b) => b.lines)} : null;
+            });
+        await expect.poll(shown, {timeout: T}).not.toBeNull();
+        return shown();
     }
 
     /** The header's look: its background colour and picture, and the colour of its name link and menu links. */
@@ -1124,6 +1214,48 @@ class PublicLook extends PublicChrome {
     }
 }
 
+/**
+ * Whether the page's one "Downloads" chart is drawn and its bars have grown
+ * to their height: a bar grows for about a second (the chart's own drawing,
+ * not CSS motion), and a mouse that points at it earlier, then rests, brings
+ * up nothing.
+ */
+const CHART_DRAWN = () => {
+    const chart = Object.values((window.pkpUsageStats && window.pkpUsageStats.charts) || {})[0];
+    const bars = chart && chart.chartArea ? chart.getDatasetMeta(0).data : [];
+    return bars.length > 0 && bars.every((bar) => Number.isNaN(bar.y) || Math.abs(bar.y - bar.getProps(['y'], true).y) < 0.5);
+};
+
+class StatisticsPage extends BasePage {
+    /**
+     * Statistics › "Articles" ("Monographs", "Preprints").
+     *
+     * @param {import('@playwright/test').Page} page
+     * @param {string} contextPath
+     * @param {{locale?: string}} [options]
+     */
+    constructor(page, contextPath, {locale = ''} = {}) {
+        super(page);
+        this.contextPath = contextPath;
+        this.locale = locale;
+        this.dailyButton = page.getByRole('button', {name: 'Daily', exact: true});
+        // The chart's figures as a table only a screen reader gets.
+        this.dayCells = page.locator('table.-screenReader tbody th[scope="row"]');
+    }
+
+    async goto() {
+        await this.page.goto(contextAddress(this.contextPath, this.locale, '/stats/publications/publications'));
+        await expect(this.dailyButton).toBeVisible({timeout: T});
+    }
+
+    /** Choose "Daily" and return the days once the table is written by day. */
+    async chooseDaily() {
+        await this.dailyButton.click();
+        await expect.poll(() => this.dayCells.count(), {timeout: T}).toBeGreaterThan(20);
+        return (await this.dayCells.allTextContents()).map(flat);
+    }
+}
+
 class EditorialLook extends BasePage {
     /** The editorial screen's look: the top bar's colour, the text's font, the favicons, the headings' colours. */
     async read() {
@@ -1155,8 +1287,10 @@ module.exports = {
     WebsiteSettings,
     SettingsWizard,
     PublicLook,
+    StatisticsPage,
     EditorialLook,
     disablePlugin,
+    tooBig,
     WRONG_TYPE,
     flat,
 };
