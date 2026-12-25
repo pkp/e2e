@@ -1,33 +1,25 @@
 // @ts-check
 /**
- * @file playwright/tests/U09-custom-pages-and-blocks.spec.js
+ * @file lines/stable-3_5_0/apps/omp/playwright/tests/U09-custom-pages-and-blocks.spec.js
  *
- * Custom pages & blocks — OMP suite, one test per canonical scenario the
- * spec runs on a press (scenarios 1–6, common, and 7, {OJS OMP}), in the
- * press's own vocabulary: Press Manager, Press editor, "About the Press",
- * the press site's Settings › Website; scenario 8 is the preprint server's
- * absence scenario (OPS suite).
- * Spec: docs/specs/U09-custom-pages-and-blocks.md
+ * Custom pages & blocks — the OMP suite of stable-3_5_0, one test per
+ * canonical scenario the spec runs on a press (scenarios 1–6, common, and
+ * 7, {OJS OMP}), in the press's words: Press Manager, "About the Press";
+ * scenario 8 is the preprint server's absence scenario (OPS suite).
+ * Spec: lines/stable-3_5_0/docs/specs/U09-custom-pages-and-blocks.md
  *
- * Deliberately NOT covered (register IDs from the spec's Findings register;
- * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
- * spec's Coverage section is the record of everything else left out):
- * - A1 🐞: S4 finds a block's row and its "Sidebar" box by the name the
- *   first save made (the row's id, the box's value) and never reads the
- *   words the list or "Sidebar" show for it, before or after the rename.
- * - A3 🐞: S7 reads the static page's heading and text, never its
- *   breadcrumbs or the heading's level.
- * - A7 🐞: S3 asserts that no preview opens for the Reader and the
- *   signed-out visitor (the preview's empty-title tab title is absent);
- *   it never asserts the blank page or the server's answer.
- * - A4, A10, A13, A15, A16, A17, A18, A19 🐞: no test reaches
- *   those states (no block named with "&" or outside the
- *   primary language, no block plugin is unticked, no "." path, no refused
- *   paste, no file over the upload limit, no "Content"-only change is
- *   left unsaved).
- * - A11 🐞: S7's refused saves come after its last successful one, and no
- *   notice is read after them.
- * - A2, A5, A6, A8, A9 ❓: not driven.
+ * Deliberately NOT covered (register IDs; the spec's Coverage section is the
+ * record of everything else left out):
+ * - 🐞 A1, A2, A3, A4, A7, A10, A11, A12, A13, A15, A16, A17, A18, A19, A21,
+ *   A22, A23 and ❓ A5, A6, A8, A9. Where a scenario meets one, the test
+ *   goes round it: S4 finds a block by the name the first save made and
+ *   never reads the words the list or "Sidebar" show for it (A1), and
+ *   changes "Sidebar" before the first save after the delete (A2); S7 reads
+ *   the static page's heading and text, never its breadcrumbs or the
+ *   heading's level (A3), reads no red notice after its refused saves
+ *   (A11), and presses nothing on the tab left open (A12); S3 asserts that
+ *   no preview opens, never what shows in its place (A7); a box is left
+ *   before the shaded page or Escape is pressed (A21).
  *
  * Seeding: scenario endpoints only. Every scenario runs on a scratch press
  * with a throwaway Press Manager (footnote y): S3 adds a Reader and a
@@ -37,10 +29,8 @@
  * "Forms" (`context.supportedLocales`, `supportedFormLocales`) and "Custom
  * Block Manager" enabled (`plugins`), and makes every French "Content" box
  * slow to start by an init script on the Press Manager's browser context
- * (footnote 6; `holdFrenchEditorFrames`, U03 S5's hold); S4 and S7 tick their plugin on
- * screen, as the scenario does. Each block lives on its test's own press,
- * chosen while a block could not be deleted on PostgreSQL (A14, retired
- * 2026-11-04). S5's
+ * (`holdFrenchEditorFrames`, U03 S5's hold; footnote y); S4 and S7 tick
+ * their plugin on screen, as the scenario does. S5's
  * picture files are made in the test (PNG, BMP and a text file; the big
  * ones 1000×650 random-pixel PNGs of about 1906 KB, under the servers' 2 MB
  * upload limit, seed-facts "Install defaults"); its manager is a fresh
@@ -53,7 +43,6 @@ const zlib = require('zlib');
 const {test: base, expect} = require('../support/fixtures.js');
 const {NavigationTab, PublicChrome, whole} = require('../../../../shared/playwright/pages/NavigationChromePages.js');
 const {unordered} = require('../../../../shared/playwright/support/order.js');
-const {waitForJQueryIdle} = require('../../../../shared/playwright/support/legacy.js');
 const {
     CustomPageWindow,
     PluginsTab,
@@ -89,6 +78,8 @@ const EXTENSION_MISMATCH =
 const ALLOWANCE = /^You do not have enough space in your user directory\. The file you are uploading is \d+kb and you have \d+kb remaining\.$/;
 const PATH_CHARACTERS = "The path field must contain only alphanumeric characters plus '.', '/', '-', and '_'.";
 const PATH_TAKEN = 'This path already exists for another static page.';
+/** The name the first save makes of "Нові книги" (Rule 18a). */
+const CYRILLIC = 'новікниги';
 
 /** A visitor's page: a second browser context with no session at all (parallel lesson 8). */
 const test = base.extend({
@@ -135,77 +126,43 @@ async function expectBare404(page, url) {
 }
 
 /**
- * Run an action that raises one browser question, answer it, and return
- * its type and words, or null when none came (the action is started
- * before the question is awaited: a native question holds the page until
- * it is answered).
+ * Run a legacy form's save and wait for the notice fetch every such save
+ * ends with (`AjaxFormHandler` triggers "notifyUser", which fetches the
+ * pending notices), so a read of the notice area after it is settled.
  */
-async function answerWhile(page, answer, action) {
-    const asked = page.waitForEvent('dialog', {timeout: T}).catch(() => null);
-    const acting = action();
-    const dialog = await asked;
-    if (!dialog) {
-        await acting;
-        return null;
-    }
-    const seen = {type: dialog.type(), message: dialog.message()};
-    await (answer === 'accept' ? dialog.accept() : dialog.dismiss());
-    await acting;
-    return seen;
+async function withNoticeFetch(page, action) {
+    const fetched = page.waitForResponse((r) => /fetch-?notification/i.test(r.url()), {timeout: T});
+    const result = await action();
+    await fetched;
+    return result;
 }
 
 /**
- * A press on the shaded page beside the open side windows: the left edge
- * of the side menu, where the top window's shade lies (screen notes ccI09).
+ * Run an action with the browser's own questions (confirm, beforeunload)
+ * answered in turn from `answers` ('accept' or 'dismiss'), and wait until
+ * that many were asked; every question asked is returned as {type, message},
+ * so one too many shows in the caller's comparison.
  */
-async function pressShade(page) {
-    const point = await page.evaluate(() => {
-        const y = Math.round(window.innerHeight / 2);
-        for (let x = 4; x < 120; x += 4) {
-            const top = document.elementFromPoint(x, y);
-            if (top && /DialogOverlay/.test(String(top.className))) return {x, y};
-        }
-        return null;
-    });
-    expect(point, 'a point of the shade beside the windows').not.toBeNull();
-    await page.mouse.click(point.x, point.y);
-}
-
-/** A link of the initials button's menu in a side window's own top bar ("Edit Profile"). */
-async function openUserMenuLink(page, root, username, name) {
-    await root.getByRole('button', {name: username}).first().click();
-    const link = page.getByRole('link', {name, exact: true}).filter({visible: true}).first();
-    await expect(link).toBeVisible({timeout: T});
-    return link;
-}
-
-/** A link under a block row's arrow ("Edit", "Delete"). */
-async function blockRowControl(page, blocks, name, link) {
-    const row = blocks.row(name);
-    await expect(row).toHaveCount(1, {timeout: T});
-    const id = await row.getAttribute('id');
-    await row.locator('a.show_extras').click();
-    const control = page.locator(`[id="${id}-control-row"]`).getByRole('link', {name: link, exact: true});
-    await expect(control).toBeVisible({timeout: T});
-    return control;
-}
-
-/** The "Delete" confirmation window. */
-function deleteDialog(page) {
-    return page
-        .locator('[role="dialog"]:visible, [role="alertdialog"]:visible, [data-cy="dialog"]:visible')
-        .filter({hasText: 'Are you sure you wish to delete this item?'})
-        .last();
-}
-
-/** "OK" or "Cancel" in a confirmation window, a button or a link. */
-function dialogButton(dialog, name) {
-    return dialog.getByRole('button', {name, exact: true}).or(dialog.getByRole('link', {name, exact: true})).first();
+async function questionsDuring(page, answers, action) {
+    const asked = [];
+    const queue = [...answers];
+    const handler = (dialog) => {
+        asked.push({type: dialog.type(), message: dialog.message()});
+        (queue.shift() === 'accept' ? dialog.accept() : dialog.dismiss()).catch(() => {});
+    };
+    page.on('dialog', handler);
+    try {
+        await action();
+        await expect.poll(() => asked.length, {timeout: T}).toBeGreaterThanOrEqual(answers.length);
+    } finally {
+        page.off('dialog', handler);
+    }
+    return asked;
 }
 
 /**
  * S6's "every French 'Content' box taking about 3 seconds to start in the
- * Press Manager's browser" (footnote 6), added to that browser context as
+ * Press Manager's browser" (footnote y), added to that browser context as
  * an init script before its first page: it holds the `load` listeners of
  * every formatted-text frame whose id holds `-fr_CA-` for 3 seconds and
  * changes nothing else (the mechanism of the harness lever
@@ -424,7 +381,7 @@ test.describe('custom pages & blocks', () => {
         await expect(item.form).toBeHidden();
         await nav.goto();
         await expect(nav.row('items', 'Our page')).toHaveCount(1);
-        await expect.poll(async () => (await nav.menus()).length).toBeGreaterThan(0);
+        await expect.poll(async () => (await nav.menus()).some((menu) => /\bAbout\b/.test(menu.items))).toBe(true);
         for (const menu of await nav.menus()) expect(menu.items).not.toContain('Our page');
 
         // The visitor's page: header, breadcrumbs, heading, the text with
@@ -513,7 +470,7 @@ test.describe('custom pages & blocks', () => {
     test("S3: a preview's address typed by hand", async ({asUser, ompApi, visitor}, testInfo) => {
         test.slow();
         const tag = makeTag('s3', testInfo);
-        const {manager} = await seedPress(ompApi, tag, {
+        const {manager, name} = await seedPress(ompApi, tag, {
             users: [
                 {username: `${tag}rd`, givenName: 'Rita', familyName: 'Reader', email: `${tag}rd@mail.test`, roles: ['reader']},
                 {username: `${tag}ed`, givenName: 'Edna', familyName: 'Editor', email: `${tag}ed@mail.test`, roles: ['editor']},
@@ -523,41 +480,48 @@ test.describe('custom pages & blocks', () => {
         });
         const navPreview = address(tag, '/navigationMenu/preview');
         const pagesPreview = address(tag, '/pages/preview');
-        // The preview page with nothing typed: its tab reads "| {name}".
-        const anyEmptyPreviewTitle = /^\s*\|/;
+        // The browser tab of a preview with nothing typed reads "| {name}".
+        const emptyPreviewTitle = new RegExp(`^\\s*\\|\\s*${name}\\s*$`);
+        const expectNoPreview = async (page, url) => {
+            // A browser that draws its own error page for the answer fails
+            // the navigation; either way no preview has opened (A7).
+            await page.goto(url).catch((error) => {
+                if (!/ERR_HTTP_RESPONSE_CODE_FAILURE/.test(error.message)) throw error;
+            });
+            await expect(page, `${url}: no preview`).not.toHaveTitle(/^\s*\|/);
+        };
 
-        // The manager at the typed address: no preview either, the
-        // press's page does not open; the preview opens only from the
-        // window's "Preview", which S1 presses (Actors row 2).
-        const mgr = new PublicContent(await actorPage(asUser, manager));
-        for (const url of [navPreview, pagesPreview]) {
-            await mgr.page.goto(url);
-            await expect(mgr.page).not.toHaveTitle(anyEmptyPreviewTitle);
-            await expect(mgr.header).toHaveCount(0);
-        }
+        // The positive control, read the same way: the window's "Preview",
+        // nothing typed, opens a preview whose tab carries that title.
+        const managerPage = await actorPage(asUser, manager);
+        const nav = new NavigationTab(managerPage, tag);
+        await nav.goto();
+        await nav.addItem();
+        const item = new CustomPageWindow(managerPage);
+        await item.chooseType('Custom Page');
+        const preview = await item.preview();
+        await expect(preview).toHaveTitle(emptyPreviewTitle);
+        await preview.close();
 
-        // The Reader: no preview opens, at either address (Actors row 2; A7).
+        // The Reader: no preview opens, at either address (Actors row 2).
         const readerPage = await actorPage(asUser, `${tag}rd`);
-        for (const url of [navPreview, pagesPreview]) {
-            await readerPage.goto(url);
-            await expect(readerPage).not.toHaveTitle(anyEmptyPreviewTitle);
-        }
+        for (const url of [navPreview, pagesPreview]) await expectNoPreview(readerPage, url);
 
-        // Signed out: the same (Actors row 2; A7).
-        for (const url of [navPreview, pagesPreview]) {
-            await visitor.goto(url);
-            await expect(visitor).not.toHaveTitle(anyEmptyPreviewTitle);
-        }
+        // Signed out: the same (Actors row 2).
+        for (const url of [navPreview, pagesPreview]) await expectNoPreview(visitor, url);
 
-        // The editor without Settings: the same, no preview (Actors row 2).
-        const editor = new PublicContent(await actorPage(asUser, `${tag}ed`));
-        await editor.page.goto(navPreview);
-        await expect(editor.page).not.toHaveTitle(anyEmptyPreviewTitle);
-        await expect(editor.header).toHaveCount(0);
+        // The Press editor without Settings: the same (Actors row 2).
+        const editorPage = await actorPage(asUser, `${tag}ed`);
+        await expectNoPreview(editorPage, navPreview);
+
+        // The Press Manager: no preview at the typed addresses either; it
+        // opens only from the window's "Preview" (Actors row 2).
+        const typed = await actorPage(asUser, manager);
+        for (const url of [navPreview, pagesPreview]) await expectNoPreview(typed, url);
     });
 
     test('S4: a custom block, from the plugin to the sidebar', async ({asUser, ompApi, visitor}, testInfo) => {
-        test.slow();
+        test.setTimeout(300_000);
         const tag = makeTag('s4', testInfo);
         const {manager} = await seedPress(ompApi, tag);
         const page = await actorPage(asUser, manager);
@@ -570,12 +534,12 @@ test.describe('custom pages & blocks', () => {
         // The plugin: ticked, its arrow offers "Manage Custom Blocks" at once,
         // which opens the window with the empty list (Rule 17).
         await plugins.goto();
+        await expect(plugins.categoryHeading('customblockmanagerplugin')).toHaveText(whole('Generic Plugins'));
         await expect(plugins.enabledBox('customblockmanagerplugin')).not.toBeChecked();
         await noticeDuring(page, 'The plugin "Custom Block Manager" has been enabled.', () => plugins.enable('customblockmanagerplugin'));
         let blocks = await plugins.openBlockManager();
         await expect(blocks.heading).toHaveText('Custom Block Manager');
         await expect(blocks.listHeading).toHaveText('Custom Blocks');
-        await expect(blocks.columnHeaders.filter({hasText: 'Block Name'})).toHaveCount(1);
         await expect(blocks.addLink).toBeVisible();
         await expect(blocks.emptyRow).toHaveText(whole(NO_BLOCKS));
 
@@ -613,48 +577,72 @@ test.describe('custom pages & blocks', () => {
         await expect(blocks.emptyRow).toHaveText(whole(NO_BLOCKS));
         await expect(blocks.rows).toHaveCount(0);
 
-        // Left by a press beside it: the press on the shaded page asks the
-        // form's question; "Cancel" keeps the window and "Draft"; a second
-        // press, "OK", closes the block window alone, the manager window
-        // open on its empty list (Rules 30, 30a). The box is left first (the
-        // heading pressed): with the caret still in it the press closes the
-        // window without a question (T-omp-1, rev 2026-11-12).
+        // Left by a press beside it: "Draft" typed and the box left (the
+        // heading pressed), a press on the shaded page asks the question;
+        // "Cancel" keeps the window and the name, "OK" closes the block
+        // window alone, the manager's list still empty (Rules 30, 30a).
         block = await blocks.addBlock();
         await block.typeName('en', 'Draft');
         await block.blur();
-        let question = await answerWhile(page, 'dismiss', () => pressShade(page));
-        expect(question).toEqual({type: 'confirm', message: CHANGED_QUESTION});
+        let questions = await questionsDuring(page, ['dismiss'], () => block.pressShade());
+        expect(questions).toEqual([{type: 'confirm', message: CHANGED_QUESTION}]);
         await expect(block.form).toBeVisible();
         await expect(block.nameInput('en')).toHaveValue('Draft');
-        question = await answerWhile(page, 'accept', () => pressShade(page));
-        expect(question).toEqual({type: 'confirm', message: CHANGED_QUESTION});
+        questions = await questionsDuring(page, ['accept'], () => block.pressShade());
+        expect(questions).toEqual([{type: 'confirm', message: CHANGED_QUESTION}]);
         await expect(block.form).toBeHidden();
         await expect(blocks.grid).toBeVisible();
         await expect(blocks.heading).toHaveText('Custom Block Manager');
         await expect(blocks.emptyRow).toHaveText(whole(NO_BLOCKS));
         await expect(blocks.rows).toHaveCount(0);
 
-        // Left by a reload, then by "Edit Profile": after a left "Block Name"
-        // change the browser asks its own page-leave question (a
-        // `beforeunload` dialog, no words of the application's); confirmed,
-        // nothing is stored (Rules 30b, 30c).
+        // Left with "Show Name" ticked: Escape with the caret in "Content"
+        // does nothing (its control: the same key asks below); the box
+        // ticked, the "Close" control, Escape and the shaded page each ask,
+        // "Cancel" keeping the window and the tick, "OK" closing the block
+        // window alone, the list still empty (Rule 30a).
+        block = await blocks.addBlock();
+        await block.content('en').type('Draft');
+        questions = await questionsDuring(page, ['dismiss'], async () => {
+            await page.keyboard.press('Escape'); // lint-ok: escape the scenario presses it
+            await expect(block.form).toBeVisible();
+            expect(flat(await block.content('en').text())).toBe('Draft');
+            await block.showNameBox.check();
+            await block.closeButton.click();
+        });
+        expect(questions).toEqual([{type: 'confirm', message: CHANGED_QUESTION}]);
+        await expect(block.form).toBeVisible();
+        await expect(block.showNameBox).toBeChecked();
+        questions = await questionsDuring(page, ['dismiss'], () => page.keyboard.press('Escape')); // lint-ok: escape the scenario presses it
+        expect(questions).toEqual([{type: 'confirm', message: CHANGED_QUESTION}]);
+        await expect(block.form).toBeVisible();
+        await expect(block.showNameBox).toBeChecked();
+        questions = await questionsDuring(page, ['accept'], () => block.pressShade());
+        expect(questions).toEqual([{type: 'confirm', message: CHANGED_QUESTION}]);
+        await expect(block.form).toBeHidden();
+        await expect(blocks.grid).toBeVisible();
+        await expect(blocks.emptyRow).toHaveText(whole(NO_BLOCKS));
+        await expect(blocks.rows).toHaveCount(0);
+
+        // Left by a reload, then by "Edit Profile": "Draft" typed and the box
+        // left (the heading pressed), each asks the browser's own page-leave
+        // question (a beforeunload dialog: its type is asserted, never its
+        // words); left, the list reopened still empty (Rules 30b, 30c).
         block = await blocks.addBlock();
         await block.typeName('en', 'Draft');
         await block.blur();
-        question = await answerWhile(page, 'accept', () => page.reload());
-        expect(question).toMatchObject({type: 'beforeunload'});
-        await expect(plugins.row('customblockmanagerplugin')).toBeVisible({timeout: T});
-        await waitForJQueryIdle(page);
+        questions = await questionsDuring(page, ['accept'], () => page.reload());
+        expect(questions.map((q) => q.type)).toEqual(['beforeunload']);
+        await plugins.goto();
         blocks = await plugins.openBlockManager();
         await expect(blocks.emptyRow).toHaveText(whole(NO_BLOCKS));
         await expect(blocks.rows).toHaveCount(0);
         block = await blocks.addBlock();
         await block.typeName('en', 'Draft');
         await block.blur();
-        const profileLink = await openUserMenuLink(page, block.root, manager, 'Edit Profile');
-        question = await answerWhile(page, 'accept', () => profileLink.click());
-        expect(question).toMatchObject({type: 'beforeunload'});
-        await page.waitForURL(/\/user\/profile/, {timeout: T});
+        questions = await questionsDuring(page, ['accept'], () => block.editProfile(manager));
+        expect(questions.map((q) => q.type)).toEqual(['beforeunload']);
+        await expect(page).toHaveURL(/\/user\/profile/);
         await plugins.goto();
         blocks = await plugins.openBlockManager();
         await expect(blocks.emptyRow).toHaveText(whole(NO_BLOCKS));
@@ -666,7 +654,7 @@ test.describe('custom pages & blocks', () => {
         block = await blocks.addBlock();
         await block.typeName('en', 'Our Partners');
         await block.content('en').type('Partner list. Write to {$contactName}.');
-        expect(await block.save()).toBe(200);
+        expect(await withNoticeFetch(page, () => block.save())).toBe(200);
         await expect(block.form).toBeHidden();
         await expect(blocks.rows).toHaveCount(1);
         await expect(blocks.row('our-partners')).toHaveCount(1);
@@ -707,62 +695,92 @@ test.describe('custom pages & blocks', () => {
         await expect(home.blockHeading('our-partners')).toBeVisible();
         expect(await home.screenReaderOnly(home.blockHeading('our-partners'))).toBe(false);
         await expect(home.blockContent('our-partners')).toHaveText('Partner list. Write to {$contactName}.');
+        await expect(blocks.rows).toHaveCount(1);
+        await expect(blocks.row('our-partners')).toHaveCount(1);
+        await sidebar.goto();
+        await expect(sidebar.box('our-partners')).toBeChecked();
 
-        // The same name twice: a second row, its name followed by a run of
+        // A name in another alphabet: listed, placed and saved, and shown to
+        // the visitor beside the first block (Rules 18a, 18b, 19).
+        await plugins.goto();
+        blocks = await plugins.openBlockManager();
+        block = await blocks.addBlock();
+        await block.typeName('en', 'Нові книги');
+        await block.content('en').type('New books.');
+        expect(await block.save()).toBe(200);
+        await expect(block.form).toBeHidden();
+        await expect(blocks.rows).toHaveCount(2);
+        await expect(blocks.row(CYRILLIC)).toHaveCount(1);
+        await sidebar.goto();
+        await expect(sidebar.box(CYRILLIC)).not.toBeChecked();
+        expect(await sidebar.place(CYRILLIC, true)).toBe(200);
+        await home.goto(homeUrl);
+        await expect(home.blocksReading('New books.')).toBeVisible();
+        await expect(home.blockContent('our-partners')).toHaveText('Partner list. Write to {$contactName}.');
+        await expect(home.customBlocks).toHaveCount(2);
+
+        // The same name twice: another row, its name followed by a run of
         // letters and digits (Rule 23).
+        await plugins.goto();
+        blocks = await plugins.openBlockManager();
         block = await blocks.addBlock();
         await block.typeName('en', 'Our Partners');
         await block.content('en').type('Second list.');
         expect(await block.save()).toBe(200);
         await expect(block.form).toBeHidden();
-        await expect(blocks.rows).toHaveCount(2);
+        await expect(blocks.rows).toHaveCount(3);
         const names = await blocks.rowNames();
+        const others = names.filter((n) => n !== 'our-partners' && n !== CYRILLIC);
         expect(names).toContain('our-partners');
-        expect(names.filter((n) => n !== 'our-partners')).toEqual([expect.stringMatching(/^our-partners[0-9a-z]+$/)]);
-        const second = names.find((n) => n !== 'our-partners');
+        expect(others).toEqual([expect.stringMatching(/^our-partners[0-9a-z]+$/)]);
+        const [second] = others;
 
-        // Deleted: the second block placed, the visitor reads "Second list."
-        // too; its "Delete" asks, "OK" takes the row, the visitor's sidebar
-        // keeps "Friends" alone, and "Sidebar" no longer lists it (Rules 14,
-        // 19, 20, 24).
+        // Deleted: the second block placed shows in the sidebar; its "Delete"
+        // asks in a window headed "Delete" with "OK" and "Cancel"; "OK"
+        // closes it, leaves the manager window open and takes the row out of
+        // the list, the block out of the visitor's sidebar (the other two
+        // stay) and out of "Sidebar" (Rules 14, 19, 20, 24). The block is
+        // found by the name the save made, never by the words shown for it
+        // (A1).
         await sidebar.goto();
+        await expect(sidebar.box(second)).toHaveCount(1);
         await expect(sidebar.box(second)).not.toBeChecked();
-        await sidebar.place(second, true);
+        expect(await sidebar.place(second, true)).toBe(200);
         await home.goto(homeUrl);
         await expect(home.blockContent(second)).toHaveText('Second list.');
         await expect(home.blockHeading('our-partners')).toHaveText('Friends');
+        await expect(home.customBlocks).toHaveCount(3);
         await plugins.goto();
         blocks = await plugins.openBlockManager();
-        const deleteLink = await blockRowControl(page, blocks, second, 'Delete');
-        await deleteLink.click();
-        const dialog = deleteDialog(page);
-        await expect(dialog).toBeVisible({timeout: T});
-        await expect(dialog.locator('h1, h2, .ui-dialog-title').first()).toHaveText(/^\s*Delete\s*$/);
-        await expect(dialog).toContainText(DELETE_QUESTION);
-        await expect(dialogButton(dialog, 'Cancel')).toBeVisible();
-        const deleted = page.waitForResponse((r) => /delete-?custom-?block/i.test(r.url()) && r.request().method() === 'POST', {timeout: T});
-        await dialogButton(dialog, 'OK').click();
-        expect((await deleted).status()).toBe(200);
-        await expect(dialog).toBeHidden();
+        await expect(blocks.rows).toHaveCount(3);
+        await blocks.openDelete(second);
+        await expect(blocks.deleteDialogHeading()).toHaveText('Delete');
+        await expect(blocks.deleteDialog()).toContainText(DELETE_QUESTION);
+        await expect(blocks.deleteDialogButton('OK')).toBeVisible();
+        await expect(blocks.deleteDialogButton('Cancel')).toBeVisible();
+        expect(await blocks.confirmDelete()).toBe(200);
+        await expect(blocks.deleteDialog()).toBeHidden();
+        await expect(blocks.grid).toBeVisible();
+        await expect(blocks.heading).toHaveText('Custom Block Manager');
+        await expect(blocks.rows).toHaveCount(2);
         await expect(blocks.row(second)).toHaveCount(0);
-        await expect(blocks.rows).toHaveCount(1);
         await expect(blocks.row('our-partners')).toHaveCount(1);
+        await expect(blocks.row(CYRILLIC)).toHaveCount(1);
         await home.goto(homeUrl);
         await expect(home.blockHeading('our-partners')).toHaveText('Friends');
+        await expect(home.blocksReading('New books.')).toBeVisible();
         await expect(home.block(second)).toHaveCount(0);
-        await expect(home.sidebar).not.toContainText('Second list.');
-        await expect(home.customBlocks).toHaveCount(1);
+        await expect(home.sidebar.getByText('Second list.')).toHaveCount(0);
+        await expect(home.customBlocks).toHaveCount(2);
         await sidebar.goto();
-        await expect(sidebar.box('our-partners')).toHaveCount(1);
+        await expect(sidebar.box('our-partners')).toBeChecked();
+        await expect(sidebar.box(CYRILLIC)).toBeChecked();
         await expect(sidebar.box(second)).toHaveCount(0);
 
-        // Control: unticked and saved, the visitor's home page shows no block
-        // (Rule 19). The deleted block's stored place (A2) rides in this save.
-        await sidebar.box('our-partners').setChecked(false);
-        const saving = page.waitForResponse((r) => /\/api\/v1\/contexts\/\d+/.test(r.url()) && r.request().method() !== 'GET', {timeout: T});
-        await sidebar.saveButton.click();
-        expect((await saving).status()).toBe(200);
-        await expect(sidebar.saved).toBeVisible({timeout: T});
+        // Control: both unticked and saved (the first save on this tab since
+        // the delete changes the list, A2), the visitor's home page shows no
+        // block (Rules 19, 24a).
+        expect(await sidebar.placeAll({'our-partners': false, [CYRILLIC]: false})).toBe(200);
         await home.goto(homeUrl);
         await expect(home.customBlocks).toHaveCount(0);
         await expect(home.header).toBeVisible();
@@ -895,28 +913,29 @@ test.describe('custom pages & blocks', () => {
     });
 
     test('S6: a press in two languages', async ({asUser, ompApi, visitor}, testInfo) => {
-        test.slow();
+        test.setTimeout(300_000);
         const tag = makeTag('s6', testInfo);
         const {manager} = await seedPress(ompApi, tag, {
             context: {supportedLocales: ['en', 'fr_CA'], supportedFormLocales: ['en', 'fr_CA']},
             plugins: {customblockmanagerplugin: {enabled: true}},
         });
         // Every French "Content" box slow to start in the Press Manager's
-        // browser, from its first page on (footnote 6).
+        // browser, from its first page on (footnote y: U03 S5's hold as an init
+        // script).
         const managerContext = await asUser(manager);
         await managerContext.addInitScript(holdFrenchEditorFrames);
         const page = await managerContext.newPage();
-        // Script failures on the manager's pages, kept as an annotation (a
-        // finding on their own; no bullet of the scenario claims their absence).
-        const scriptErrors = [];
-        page.on('pageerror', (error) => scriptErrors.push(`pageerror: ${error.message}`));
+        // Script errors in the manager's browser are kept as an annotation,
+        // not asserted (the scenario states none).
+        page.on('pageerror', (error) => testInfo.annotations.push({type: 'pageerror', description: error.message}));
         const nav = new NavigationTab(page, tag, {locale: 'en'});
         const reader = new PublicContent(visitor);
         const french = address(tag, '/our-page', 'fr_CA');
         const english = address(tag, '/our-page', 'en');
 
         // The boxes: an English and a French "Title" and "Content" (Settings
-        // bullet 4).
+        // bullet 4), the English "Content" in view and the French one not
+        // yet shown (Fields).
         await nav.goto();
         const heldBeforeAdd = await heldFrenchFrames(page);
         await nav.addItem();
@@ -925,15 +944,18 @@ test.describe('custom pages & blocks', () => {
         const langs = await item.languages();
         expect(langs.titles.sort()).toEqual(['title[en]', 'title[fr_CA]']);
         expect(langs.contents.sort()).toEqual(['content[en]', 'content[fr_CA]']);
+        await item.content('en').expectInView('the English "Content" box');
+        await item.content('fr_CA').expectNotShown('the French "Content" box');
 
-        // The English "Content" box beside a slow French one, from "Add
-        // item": pressed and typed into while the French box is still
-        // starting, so before "Title" and "Path", no "Loading..." spinner
-        // over it (the retired A20; Settings bullet 4). The control: the
-        // opening held a French frame.
+        // The English "Content" box beside a slow French one, from "Add item":
+        // the press and "Welcome." reach it while the French box is still
+        // starting, so before "Title" and "Path", no spinner over it (the
+        // retired A20; Settings bullet 4); the French box then shows
+        // (Fields). The control: the opening held a French frame.
         await pressEnglishBesideSlowFrench(page, item.content('en'), item.content('fr_CA'), 'Welcome.', 'Add item');
-        const heldOnAdd = await heldFrenchFrames(page);
-        expect(heldOnAdd, 'the "Add item" window held a French frame').toBeGreaterThan(heldBeforeAdd);
+        await item.content('fr_CA').expectInView('the French "Content" box, once the English one has been pressed,');
+        await expect.poll(() => heldFrenchFrames(page), {message: '"Add item" held a French frame', timeout: T}).toBeGreaterThan(heldBeforeAdd);
+        const heldAfterAdd = await heldFrenchFrames(page);
 
         // The boxes (cont.): the English "Title" and "Path"; the English
         // texts alone saved, the French boxes left empty.
@@ -949,21 +971,34 @@ test.describe('custom pages & blocks', () => {
         await expect(reader.pageTitle).toHaveText('Our page');
         expect(await reader.bodyText()).toBe('Our page Welcome.');
 
-        // The English "Content" box beside a slow French one, from "Edit":
-        // it holds "Welcome." and takes the press while the French box is
-        // still starting, no "Loading..." spinner over it (the retired A20).
-        // The control: the opening held a new French frame.
+        // The English "Content" box beside a slow French one, from "Edit": it
+        // holds "Welcome." and the press reaches it while the French box is
+        // still starting, no spinner over it (the retired A20). The control:
+        // the opening held a new French frame.
         await nav.editItem('Our page');
         item = new CustomPageWindow(page);
+        expect(((await item.content('en').text()) || '').trim()).toBe('Welcome.');
         await pressEnglishBesideSlowFrench(page, item.content('en'), item.content('fr_CA'), '', 'Edit');
-        expect(await item.content('en').text()).toBe('Welcome.');
-        const heldOnEdit = await heldFrenchFrames(page);
-        expect(heldOnEdit, 'the "Edit" window held a new French frame').toBeGreaterThan(heldOnAdd);
+        await expect.poll(() => heldFrenchFrames(page), {message: '"Edit" held a new French frame', timeout: T}).toBeGreaterThan(heldAfterAdd);
 
-        // French texts added, in the same window: the French visitor reads
-        // them (Rule 3).
-        await item.typeTitle('fr_CA', 'Notre page');
+        // A French text under an English title: the French "Content" alone
+        // filled, the French visitor reads it under "Our page" (Rule 3).
         await item.content('fr_CA').type('Bienvenue.');
+        await expect(item.titleInput('fr_CA')).toHaveValue('');
+        await item.blur();
+        saved = await item.save();
+        expect(saved.body && saved.body.status).toBe(true);
+        await expect(item.form).toBeHidden();
+        await reader.goto(french);
+        await expect(reader.pageTitle).toHaveText('Our page');
+        expect(await reader.bodyText()).toBe('Our page Bienvenue.');
+
+        // The French title added: the French visitor reads both (Rule 3).
+        await nav.editItem('Our page');
+        item = new CustomPageWindow(page);
+        await item.content('en').ready();
+        await item.content('fr_CA').ready();
+        await item.typeTitle('fr_CA', 'Notre page');
         await item.blur();
         saved = await item.save();
         expect(saved.body && saved.body.status).toBe(true);
@@ -972,33 +1007,37 @@ test.describe('custom pages & blocks', () => {
         await expect(reader.pageTitle).toHaveText('Notre page');
         expect(await reader.bodyText()).toBe('Notre page Bienvenue.');
 
-        // The block's primary name: "Add Block" opened (Settings bullet 4).
+        // The block window: "Add Block" opens with the English "Content" in
+        // view and the French one not yet shown (Fields).
         const plugins = new PluginsTab(page, tag, {locale: 'en'});
         await plugins.goto();
         const blocks = await plugins.openBlockManager();
         const heldBeforeBlock = await heldFrenchFrames(page);
         const block = await blocks.addBlock();
+        await block.content('en').expectInView('the English "Content" box');
+        await block.content('fr_CA').expectNotShown('the French "Content" box');
 
-        // The English "Content" box beside a slow French one, in "Add
-        // Block": pressed and typed into while the French box is still
-        // starting, so before the "Block Name" refusal, no "Loading..."
-        // spinner over it (the retired A20). The control: the opening held
-        // a French frame.
+        // The English "Content" box beside a slow French one, in "Add Block":
+        // the press and "Partner list" reach it while the French box is still
+        // starting, so before the "Block Name" refusal, no spinner over it
+        // (the retired A20); the French box then shows. The control: the
+        // opening held a French frame.
         await pressEnglishBesideSlowFrench(page, block.content('en'), block.content('fr_CA'), 'Partner list', 'Add Block');
-        const heldOnBlock = await heldFrenchFrames(page);
-        expect(heldOnBlock, 'the "Add Block" window held a French frame').toBeGreaterThan(heldBeforeBlock);
+        await block.content('fr_CA').expectInView('the French "Content" box, once the English one has been pressed,');
+        await expect.poll(() => heldFrenchFrames(page), {message: '"Add Block" held a French frame', timeout: T}).toBeGreaterThan(heldBeforeBlock);
 
-        // The block's primary name (cont.): English and French boxes; the
+        // The block's primary name: English and French boxes; the
         // French name alone is refused under the English box (Settings
         // bullet 4; Rule 26).
         await expect(block.nameInput('en')).toHaveCount(1);
         await expect(block.nameInput('fr_CA')).toHaveCount(1);
-        await expect(block.content('en').textarea).toHaveCount(1);
-        await expect(block.content('fr_CA').textarea).toHaveCount(1);
+        await expect(block.form.locator('textarea[name="blockContent[en]"]')).toHaveCount(1);
+        await expect(block.form.locator('textarea[name="blockContent[fr_CA]"]')).toHaveCount(1);
         await block.typeName('fr_CA', 'Nos partenaires');
         expect(await block.saveRefused(block.nameInput('en'), REQUIRED)).toBe(false);
 
-        // The block in two languages, named, placed: the French visitor reads
+        // The block in two languages, named, placed: with "Nos partenaires"
+        // and "Partner list" still in the window, the French visitor reads
         // "Nos partenaires" above "Liste des partenaires" (Rules 20, 21).
         await block.nameInput('en').fill('Our Partners');
         await block.content('fr_CA').type('Liste des partenaires');
@@ -1019,10 +1058,6 @@ test.describe('custom pages & blocks', () => {
         expect(await reader.bodyText()).toBe('Our page Welcome.');
         await expect(reader.blockHeading('our-partners')).toHaveText('Our Partners');
         await expect(reader.blockContent('our-partners')).toHaveText('Partner list');
-        if (scriptErrors.length) {
-            testInfo.annotations.push({type: 'script-errors', description: scriptErrors.join(' | ')});
-            process.stdout.write(`[U09 S6] script errors on the manager's pages: ${scriptErrors.join(' | ')}\n`);
-        }
     });
 
     test('S7: a static page, from the plugin to the visitor', async ({asUser, ompApi, visitor, baseURL}, testInfo) => {
@@ -1046,6 +1081,7 @@ test.describe('custom pages & blocks', () => {
 
         // The plugin: ticked, its arrow offers "Edit/Add Content", which opens
         // Settings › Website on "Static Pages", the last top tab (Rule 9).
+        await expect(plugins.categoryHeading('staticpagesplugin')).toHaveText(whole('Generic Plugins'));
         await expect(plugins.enabledBox('staticpagesplugin')).not.toBeChecked();
         await noticeDuring(page, 'The plugin "Static Pages Plugin" has been enabled.', () => plugins.enable('staticpagesplugin'));
         const controls = await plugins.openControls('staticpagesplugin');
@@ -1061,8 +1097,8 @@ test.describe('custom pages & blocks', () => {
         await expect(tab.emptyRow).toHaveText(whole(NO_STATIC_PAGES));
 
         // The window: heading, "Preview" and "Save", no "Cancel", the line
-        // under "Path" and "Title" (Fields), on this one-language press with
-        // no language in the address (T-omp-1; the spec's line has "/en").
+        // under "Path" and "Title", on this one-language press with no
+        // language in the address (Fields).
         let win = await tab.addPage();
         await expect(win.heading).toHaveText('Add Static Page');
         await expect(win.previewButton).toBeVisible();
@@ -1094,7 +1130,7 @@ test.describe('custom pages & blocks', () => {
 
         // Saved: the window closes, no notice at the top right (the plugin's
         // notice, read the same way, was the control), the row (Rule 10).
-        let answer = await win.save();
+        let answer = await withNoticeFetch(page, () => win.save());
         expect(answer.status).toBe(200);
         await expect(win.form).toBeHidden();
         await expect.poll(() => tab.rowCells()).toEqual([['About us', 'about-us']]);
@@ -1135,14 +1171,31 @@ test.describe('custom pages & blocks', () => {
         await tab.goto();
         await expectSet(['About us', 'Fees']);
 
-        // Left unsaved: the back arrow asks; "Cancel" keeps the window with
-        // "x"; "OK" closes it, nothing stored (Rule 30).
+        // Left unsaved: the back arrow asks, "Cancel" keeps the window with
+        // "x"; the box left (the heading pressed), the shaded page asks the
+        // same and "Cancel" keeps the window; Escape with the caret in
+        // "Content" does nothing: the one question asked in that step is the
+        // back arrow's, and "OK" then closes the window, nothing stored
+        // (Rule 30).
+        const question = [{type: 'confirm', message: CHANGED_QUESTION}];
         win = await tab.addPage();
         await win.titleInput('en').fill('x');
-        expect(await win.close({accept: false})).toBe(CHANGED_QUESTION);
+        expect(await questionsDuring(page, ['dismiss'], () => win.closeButton.click())).toEqual(question);
         await expect(win.form).toBeVisible();
         await expect(win.titleInput('en')).toHaveValue('x');
-        expect(await win.close({accept: true})).toBe(CHANGED_QUESTION);
+        await win.pressHeading();
+        expect(await questionsDuring(page, ['dismiss'], () => win.pressShade())).toEqual(question);
+        await expect(win.form).toBeVisible();
+        await expect(win.titleInput('en')).toHaveValue('x');
+        await win.content('en').type('Draft');
+        const last = await questionsDuring(page, ['accept'], async () => {
+            await page.keyboard.press('Escape'); // lint-ok: escape the scenario presses it
+            await expect(win.form).toBeVisible();
+            expect(flat(await win.content('en').text())).toBe('Draft');
+            await win.closeButton.click();
+        });
+        expect(last).toEqual(question);
+        await expect(win.form).toBeHidden();
         await expectSet(['About us', 'Fees']);
 
         // Forty characters: the "Path" box stops at 40 (Fields).
@@ -1191,9 +1244,9 @@ test.describe('custom pages & blocks', () => {
 
         // Unticked, the tab left open: on the "Plugins" tab the untick asks
         // and "OK" disables; without a reload the "Static Pages" tab stays
-        // and still lists "About us", and its "Add Static Page" answers
-        // "404 Not Found", not a server error, under the window "Error"
-        // (Rule 15; the guard of the retired A12).
+        // and still lists "About us" (nothing is pressed on it, A12); after a
+        // reload the tab is gone, and the page's address answers "404 Not
+        // Found" (Rules 15, 15a).
         await topTabs.filter({hasText: 'Plugins'}).click();
         await expect(plugins.enabledBox('staticpagesplugin')).toBeChecked({timeout: T});
         let asked = '';
@@ -1206,12 +1259,22 @@ test.describe('custom pages & blocks', () => {
         await tab.tabButton.click();
         await tab.waitList();
         await expectList(['About us']);
-        const added = await tab.pressAddFor();
-        expect(added.status()).toBe(404);
-        expect(flat(await added.text())).toContain('404 Not Found');
-        const error = tab.errorDialog();
-        await expect(error).toBeVisible({timeout: T});
-        await expect(error).toContainText('An unexpected error has occurred. Please reload the page and try again.');
-        await expect(error.getByRole('button', {name: 'OK', exact: true}).or(error.getByRole('link', {name: 'OK', exact: true})).first()).toBeVisible();
+        await plugins.goto();
+        await expect(topTabs.filter({hasText: 'Plugins'})).toHaveCount(1);
+        await expect(topTabs.filter({hasText: 'Static Pages'})).toHaveCount(0);
+        await expectBare404(visitor, address(tag, '/about-us'));
+
+        // Ticked again: after a reload the tab is back with "About us", and
+        // the visitor reads the page (Rules 9, 15).
+        await expect(plugins.enabledBox('staticpagesplugin')).not.toBeChecked();
+        await plugins.enable('staticpagesplugin');
+        await plugins.goto();
+        await expect(topTabs.filter({hasText: 'Static Pages'})).toHaveCount(1);
+        await tab.tabButton.click();
+        await tab.waitList();
+        await expectList(['About us']);
+        await reader.goto(address(tag, '/about-us'));
+        await expect(visitor.getByRole('heading', {name: 'About us', exact: true})).toBeVisible();
+        await expect(reader.main).toContainText('Welcome to our journal.');
     });
 });

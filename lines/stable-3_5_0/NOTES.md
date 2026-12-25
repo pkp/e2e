@@ -189,3 +189,23 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **`main`'s kept scripts that load page objects** through the kit's
   `app.suiteDir` get `main`'s, and stop at 3.5's wizard, publish step or
   "Cancel Reviewer": name the file under `lines/stable-3_5_0/` instead.
+- **After a placed custom block is deleted**, "Save" on Settings › Website ›
+  "Appearance" › "Setup" is refused until the "Sidebar" list is changed (U09's
+  spec, A2): a test changes the list first. A refused "Save" there leaves the
+  button grey until a field changes.
+- **With two form languages** a window of the older kind opens with the primary
+  language's boxes in view; the other language's show once a box has the focus
+  (`RichTextBox.expectNotShown()`, `expectInView()`).
+- **An older form asks before it closes** only once the changed box has lost the
+  focus: press the window's heading first. After a "Save" the server refused, it
+  counts as unchanged and asks nothing. Escape with the caret in a
+  formatted-text box does nothing.
+- **A refused older form** keeps its message for the next notice, which can come
+  beside a good save, under the same account.
+- **The reviewer row's menu** reads "Resend Review Request" and "Reinstate
+  Reviewer"; "Confirm" in "Read Review" opens no window by itself, "Thank
+  Reviewer" is then in the row.
+- **Pictures in a formatted-text box** need `public_files_dir = public` in the
+  checkout's `config.test.inc.php`; a file generated before that rule holds an
+  absolute path and every upload answers "The public files directory was not
+  found…". Correct the line by hand.

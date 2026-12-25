@@ -1,6 +1,6 @@
 ---
 name: custom-pages-and-blocks
-status: draft
+status: verified
 ---
 
 # Custom pages & blocks
