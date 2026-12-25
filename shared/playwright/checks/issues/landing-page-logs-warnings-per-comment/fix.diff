@@ -1,6 +1,17 @@
 --- a/lib/pkp/classes/core/SettingsBuilder.php
 +++ b/lib/pkp/classes/core/SettingsBuilder.php
-@@ -282,6 +282,16 @@
+@@ -20,8 +20,10 @@
+ use Illuminate\Database\Eloquent\Builder;
+ use Illuminate\Database\Query\Builder as QueryBuilder;
+ use Illuminate\Support\Arr;
++use Illuminate\Support\Collection;
+ use Illuminate\Support\Facades\DB;
+ use Illuminate\Support\Str;
++use LogicException;
+ use PKP\core\traits\EntityUpdate;
+ use stdClass;
+ 
+@@ -282,6 +284,26 @@
      }
  
      /**
@@ -14,38 +25,81 @@
 +    }
 +
 +    /**
++     * Whether the selected column is a setting of the model, i.e. not a column of a joined table with the same name
++     */
++    protected function isSettingColumn(string $column): bool
++    {
++        $table = Str::contains($column, '.') ? Str::before($column, '.') : $this->model->getTable();
++
++        return $table === $this->model->getTable() && $this->isSetting(Str::afterLast($column, '.'));
++    }
++
++    /**
       * @see \PKP\core\traits\EntityUpdate::getSettingsTable()
       */
      public function getSettingsTable(): ?string
-@@ -329,7 +339,25 @@
+@@ -329,28 +351,69 @@
          // First, get all Model columns from the main table
          $primaryKey = $this->model->getKeyName();
  
 -        $collection = $this->query->get();
-+        // The columns set with select() take precedence, the same as in the query builder
-+        $selectedColumns = Arr::wrap($this->query->columns ?? $columns);
++        // The columns set with select() take precedence, the same as in the query builder.
++        // The columns of get() only filter the attributes, so they don't have to be columns of the main table.
++        $selectedColumns = $this->query->columns ?? [];
 +        $settingColumns = null;
++        $rowKey = $primaryKey;
 +
 +        $query = clone $this->query;
 +        if ($this->isColumnProjection($selectedColumns)) {
 +            // Only the columns of the main table can be selected from it,
 +            // the primary key is needed to attach the settings to the rows
 +            $columns = array_map(fn (string $column) => Arr::last(explode('.', $column)), $selectedColumns);
-+            [$settingColumns, $primaryColumns] = collect($columns)->partition(
-+                fn (string $column) => $this->isSetting($column)
-+            );
-+            if (!$primaryColumns->contains($primaryKey)) {
-+                $primaryColumns->push($primaryKey);
++            [$settingColumns, $primaryColumns] = collect($selectedColumns)
++                ->partition(fn (string $column) => $this->isSettingColumn($column))
++                ->map(fn (Collection $columns) => $columns->values());
++            $settingColumns = $settingColumns->map(fn (string $column) => Str::afterLast($column, '.'));
++            if ($settingColumns->isNotEmpty()) {
++                // A selected column of a joined table with the name of the primary key would become the key of the model,
++                // and saving the model would write its settings to another model
++                $modelKey = $this->model->getQualifiedKeyName();
++                foreach ($primaryColumns as $column) {
++                    if (Str::afterLast($column, '.') === $primaryKey && $column !== $primaryKey && $column !== $modelKey) {
++                        throw new LogicException("Cannot select {$column} with model settings: it would replace the model key {$modelKey}.");
++                    }
++                }
++
++                $rowKey = 'settings_model_id';
++                $primaryColumns->push($modelKey . ' as ' . $rowKey);
 +            }
-+            $query->columns = $primaryColumns->values()->all();
++            $query->columns = $primaryColumns->all();
 +        }
 +
 +        $collection = $query->get();
          if ($collection->isEmpty()) {
              return $collection->all();
          }
-@@ -348,9 +376,12 @@
-             $rowIndexesById[$row->{$primaryKey}][] = $index;
+ 
+         $rows = $collection->all();
+ 
++        if ($settingColumns?->isEmpty()) {
++            foreach ($rows as $row) {
++                $this->filterRow($row, $columns);
++            }
++            return $rows;
++        }
++
+         // the main query may return multiple rows per primary key. map settings to all rows sharing the same primary key.
+         $ids = array_map(
+-            fn ($row) => $row->{$primaryKey},
++            fn ($row) => $row->{$rowKey},
+             $rows
+         );
+         $uniqueIds = array_values(array_unique($ids));
+ 
+         $rowIndexesById = [];
+         foreach ($rows as $index => $row) {
+-            $rowIndexesById[$row->{$primaryKey}][] = $index;
++            $rowIndexesById[$row->{$rowKey}][] = $index;
          }
  
 -        $settings = DB::table($this->model->getSettingsTable())
@@ -56,7 +110,23 @@
 +        if ($settingColumns) {
 +            $settingsQuery->whereIn('setting_name', $settingColumns->values()->all());
 +        }
-+        $settings = $settingColumns?->isEmpty() ? collect() : $settingsQuery->get();
++        $settings = $settingsQuery->get();
  
          $settings->each(function (stdClass $setting) use (&$rows, $rowIndexesById, $primaryKey) {
              $settingModelId = $setting->{$primaryKey};
+@@ -381,6 +444,15 @@
+             }
+         }
+ 
++        // Keep the primary key of the models with selected settings, so they can be saved
++        $columns = Arr::wrap($columns);
++        if (!in_array('*', $columns) && !in_array($primaryKey, $columns) && collect($columns)->contains(fn (mixed $column) => is_string($column) && $this->isSetting($column))) {
++            foreach ($rows as $row) {
++                $row->{$primaryKey} = $row->{$rowKey};
++            }
++            $columns[] = $primaryKey;
++        }
++
+         foreach ($rows as $row) {
+             $this->filterRow($row, $columns);
+         }

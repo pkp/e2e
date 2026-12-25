@@ -11,8 +11,14 @@
 - **Introduced** PR `pkp/pkp-lib#12421` for `pkp/pkp-lib#12420` · [2d0ff65aed](https://github.com/pkp/pkp-lib/commit/2d0ff65aed8d3c2fc4bd5526e45d847056c7d32a) · 2026-03-12 · Taslan A. Graham (taslangraham)
 - **Upstream** pkp/pkp-lib#12705 (open; fix in PR pkp/pkp-lib#13586, not yet in main). The issue covers every query that selects only some columns of a model with settings; this page's comment count is one, and a comment on the PR reports its warning. Merging the PR ends the warnings on this page (its `select()` part, tried here), so no separate fix is needed
 - **Tracked in** spec U14 [A24](https://github.com/pkp/e2e/blob/main/docs/specs/U14-reader-comments-and-moderation.md#a24)
-- **Checked** 2026-11-16, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Checked** 2026-11-16, each branch's tip; `main` walked again 2026-12-25 (the commits in Evidence)
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
+
+Update 2026-12-25: the open pull request has changed since this report
+was written. The fix below is its `select()` part as it stands today, and
+was tried again. The Cause now also names the second form of the fault
+that `pkp/pkp-lib#12705` lists under item 3: selecting one of the texts
+themselves.
 
 ## Summary
 
@@ -127,6 +133,17 @@ Reach:
   pattern (`selectRaw('stage_id, COUNT(stage_id) as count')` on
   `EditorialTask`, a model with settings) and would warn once per stage
   group the same way; nothing calls it today (checked in the code).
+- A select that names a setting, such as
+  `Announcement::query()->select(['announcement_id', 'title'])->get()`,
+  fails outright: the same method sends the whole list to the main table,
+  which has no such column, and the database answers `column "title" does
+  not exist`. No code in lib/pkp or the three apps does this today, so
+  only a plugin or a script would meet it (called from a script, `main`
+  and 3.5, all three apps).
+- On 3.5 the builder has the same gap in an older form: a select without
+  the key raises no warning, but the rows are indexed by the missing key,
+  so three matching records come back as one (called from a script). No
+  code there does this either.
 - The other narrowed selects on models with settings in lib/pkp and the
   three apps are subqueries or `DB::table()` reads, which do not pass
   through the builder (checked in the code).
@@ -138,44 +155,46 @@ Eloquent, and `SettingsBuilder` is the layer that needs the primary key.
 The open PR `pkp/pkp-lib#13586` (item 3 of `pkp/pkp-lib#12705`) does
 this, and its `select()` part alone is the whole fix for this report.
 When the select is a plain list of column names,
-`getModelWithSettings()` adds the primary key to the main table's query.
-It then loads only the settings named in the list; here none are named,
-so the settings query is skipped. `filterRow()`, now given the selected
-list instead of `['*']`, drops the key from the returned rows.
+`getModelWithSettings()` separates the settings from the main table's
+columns. If no setting is named, as here, it reads the rows, skips the
+settings and never looks for the key. If one is, it adds the primary key
+to the main table's query and loads only the settings named.
 
 ```diff
 -        $collection = $this->query->get();
-+        // The columns set with select() take precedence, the same as in the query builder
-+        $selectedColumns = Arr::wrap($this->query->columns ?? $columns);
-+        $settingColumns = null;
-+
-+        $query = clone $this->query;
++        $selectedColumns = $this->query->columns ?? [];
++        …
 +        if ($this->isColumnProjection($selectedColumns)) {
-+            // Only the columns of the main table can be selected from it,
-+            // the primary key is needed to attach the settings to the rows
-+            $columns = array_map(fn (string $column) => Arr::last(explode('.', $column)), $selectedColumns);
-+            [$settingColumns, $primaryColumns] = collect($columns)->partition(
-+                fn (string $column) => $this->isSetting($column)
-+            );
-+            if (!$primaryColumns->contains($primaryKey)) {
-+                $primaryColumns->push($primaryKey);
++            // $settingColumns and $primaryColumns: the selected list, split in two
++            …
++            if ($settingColumns->isNotEmpty()) {
++                …
++                $rowKey = 'settings_model_id';
++                $primaryColumns->push($modelKey . ' as ' . $rowKey);
 +            }
-+            $query->columns = $primaryColumns->values()->all();
++            $query->columns = $primaryColumns->all();
 +        }
 +
 +        $collection = $query->get();
+         …
++        if ($settingColumns?->isEmpty()) {
++            foreach ($rows as $row) {
++                $this->filterRow($row, $columns);
++            }
++            return $rows;
++        }
 ```
 
-The full diff, with `isColumnProjection()` and the settings query kept
-to the selected settings, is
+The full diff is
 [fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/landing-page-logs-warnings-per-comment/fix.diff),
-the PR's `select()` hunks applied to today's `main` without its
-`update()` and `delete()` parts, which they do not depend on. It was
-tried on OJS `main`: with it in, steps 5 to 7 write no line, and the
-page still reads "All Comments (1)" and "Version of Record 1.0 (2)" or
-"(1)". A full-row read keeps its settings: an approved comment's panel
-on the Comments page reads "This comment was approved on 2026-11-16 by
-Daniel Barnes." with the fix in and out.
+the PR's `select()` part on today's `main` without its `update()` and
+`delete()` parts, which it does not depend on. It was tried on OJS
+`main`: with it in, steps 5 to 7 write no line, and the page still reads
+"All Comments (1)" and "Version of Record 1.0 (2)" or "(1)". A select
+that names a setting returns it, on all three apps. A full-row read keeps
+its settings: an approved comment's panel on the Comments page reads
+"This comment was approved on 2026-12-25 by Daniel Barnes." with the fix
+in and out.
 
 - **Alternatives.**
   - `->toBase()->get()` in `UserCommentComponent` (or a `count()` per
@@ -185,17 +204,12 @@ Daniel Barnes." with the fix in and out.
   - Adding `user_comment_id` to the component's select: silences the
     warnings but loads every comment's settings for nothing.
 - **What goes with it.**
-  - The diff, like the PR, strips the table prefix from the selected
-    columns and writes the bare names, the key included, back to the
-    query, so a `table.column` select on a joined query would become an
-    ambiguous column. This page's select names no table and joins
-    nothing; keeping the prefix on the query's columns closes the gap.
   - The PR leaves expressions and aliases on the old path, so
     `EditorialTask` `countOpenPerStage()`'s `selectRaw()` would still
     warn once a caller uses it. A `->toBase()` there covers it.
-  - Once merged, `get(['col', …])` on a model with settings selects only
-    those columns from the database instead of `*`; no caller in lib/pkp
-    or the three apps passes such a list today (checked in the code).
+  - A select that names a setting returns the primary key too, so the
+    record can be saved. One that also names a joined table's column of
+    the same name as the key is refused with a `LogicException`.
   - No stored data to repair; the PR's 3.5 twin, `pkp/pkp-lib#13587`,
     carries the builder change there.
   - The guard: `SettingsBuilderTest` cases for a narrowed select without
@@ -253,7 +267,12 @@ PR.
   moderation, under review) do not touch `UserCommentComponent` or
   `SettingsBuilder` (`UserCommentController`, `publication/DAO`,
   `user/Repository`, `userComment/Repository`; ojs: the submodule only).
-- Unverified: the PR's `update()` and `delete()` parts and its unit
-  tests were not run; a server with `display_errors = On` was not
+- 2026-12-25: `walk.js` and its `neighbour` mode run on OJS `main`
+  `72ce089930` (lib/pkp `63c92db834`), the diff in and out; the PR's
+  `select()` unit tests pass with it. The diff is cut from the PR's head
+  `24a1b718e2`. The calls from a script are cases s1 to s4 of
+  [check.php](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/bulk-text-update-stops-with-error/check.php),
+  run on `main` and `stable-3_5_0`, all three apps.
+- Unverified: a server with `display_errors = On` was not
   walked. MySQL not checked; the warning comes from PHP, not the
   database.
