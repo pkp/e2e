@@ -439,6 +439,19 @@ exports.ProfilePage = class ProfilePage extends BasePage {
         await waitForJQueryIdle(this.page);
     }
 
+    /**
+     * Press "Save" again at once, while the message of the save before still
+     * stands at the top right (U05 S3: the second message stacks under the
+     * first, which `save()` waits out).
+     */
+    async saveAgainAtOnce() {
+        await expect(this.toast).toContainText(SAVED_MESSAGE);
+        const saved = this.waitForSave();
+        await this.saveButton().click();
+        await saved;
+        await waitForJQueryIdle(this.page);
+    }
+
     /** Arm a wait for the tab's save POST (any tab); see `waitForAnswer()`. */
     waitForSave() {
         return waitForAnswer(
@@ -982,6 +995,34 @@ exports.ProfilePage = class ProfilePage extends BasePage {
     /** The tab's group headings, in order. */
     notificationGroups() {
         return this.form('notifications').locator('h4');
+    }
+
+    /**
+     * The tab as data: `[{group, rows: [sentence, …]}, …]` in screen order
+     * (the `h4` headings and the `.section` rows are siblings inside
+     * `#notificationSettings`, so the grouping is read from the DOM order).
+     */
+    async notificationTable() {
+        return this.form('notifications').evaluate((form) => {
+            const groups = [];
+            for (const node of form.querySelectorAll('#notificationSettings > h4, #notificationSettings > .section')) {
+                if (node.tagName === 'H4') {
+                    groups.push({group: node.textContent.trim(), rows: []});
+                    continue;
+                }
+                const label = node.querySelector('ul.checkbox_and_radiobutton > label');
+                if (label && groups.length) {
+                    groups[groups.length - 1].rows.push(label.textContent.trim());
+                }
+            }
+            return groups;
+        });
+    }
+
+    /** Every row's sentence, in screen order, groups flattened. */
+    async notificationSentences() {
+        const table = await this.notificationTable();
+        return table.flatMap((entry) => entry.rows);
     }
 
     /** All "Enable these types of notifications." boxes. */

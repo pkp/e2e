@@ -149,3 +149,20 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   fleet by the stand-ins in `shared/playwright/checks/U04-stable-3_5_0/`
   (`K2/orcid-stub.js`, `K3/orcid-stub.js`, `K4/orcid-stub.js`); the probe
   servers have to trust its certificate, as `K2/k2.js` says.
+- **Publishing or scheduling raises no task and no email for the submission's
+  Author** (OPS sends its acknowledgement emails); "Create New Version" gives
+  everyone assigned the task "A new version of a submission was created".
+- **Who opens a discussion or writes a reply** gets neither its task nor its
+  email, and a reply's row replaces the earlier reply's.
+- **The Tasks window** keeps a hidden "No Items" cell while it lists rows
+  (`TasksPanel.expectSettled()`), and shows two lines of a task's sentence
+  while `innerText` returns all of it.
+- **The preprint wizard's `completeAndSubmitDraft()`** uploads no file unless
+  told `{galley: true}`; without one or a seeded galley Review refuses.
+- **A declined preprint** lands on a heading "Preprint: …", which
+  `DecisionPage.record()` does not wait for; its "Delete" is on the
+  "Production" entry.
+- **Text typed into a wizard step right after "Continue"** can land in the
+  step's first box: opening a step moves the focus there. Wait, type, and read
+  the box back.
+- **The reviewer form's "Recommendation" list** is `select#recommendation`.

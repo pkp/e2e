@@ -1,10 +1,10 @@
 // @ts-check
 /**
- * @file lib/pkp/playwright/pages/NotificationsPages.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/NotificationsPages.js
  *
  * The notification surfaces every signed-in user meets, shared by the three
- * app suites (feature spec: docs/specs/U05-notifications-center-and-email-
- * preferences.md):
+ * app suites (feature spec: lines/stable-3_5_0/docs/specs/
+ * U05-notifications-center-and-email-preferences.md):
  * - `TasksPanel` — the bell in the editorial header (`TopNavActions.vue`)
  *   and the "Tasks" window it opens: a legacy grid
  *   (`TaskNotificationsGridHandler`) in a side modal, with the row boxes and
@@ -45,9 +45,9 @@
  *   page has no form and the same address (wait on the POST, not the URL);
  * - a broken footer link answers the bare page `<h1>404 Not Found</h1>`,
  *   no title, no journal header (probed 2026-09-13, `.reports/U05/tojs`);
- * - the reader-side user menu is `#navigationUserWrapper > ul > li > button`
- *   (the name, `data-toggle="dropdown"`, which the theme's script puts in
- *   place of the served link at desktop width, pkp-lib#12654) holding `span.task_count` for the
+ * - the reader-side user menu is `#navigationUserWrapper > ul > li > a`
+ *   (the name, a link with `data-toggle="dropdown"` at desktop width)
+ *   holding `span.task_count` for the
  *   roles Rule 4 names, and under it a hidden `ul.dropdown-menu` whose
  *   entries are links ("Dashboard" with its own `span.task_count` where the
  *   name has one, "View Profile", "Logout"); the entries are in the DOM but
@@ -58,8 +58,9 @@
  * - a toast lives 5 s (`Page.vue` `expire: Date.now() + 5000`), swept every
  *   250 ms unless the pointer rests on the toast area (`:hover` on the
  *   container pauses the sweep for every toast);
- * - the window's grid header is two `th` cells, "Select" and "Tasks", with
- *   no box in either; Escape closes the window and the bell's badge is
+ * - the window's grid header is two `th` cells, "Select" and "Tasks", clipped
+ *   out of sight (a screen reader reads them) and with no box in either;
+ *   Escape closes the window and the bell's badge is
  *   refreshed as after "Close"; a row's `.message` is a block as wide as
  *   the cell, so the blank space right of the sentence (x ≈ 1234 at
  *   1280 px, the sentence ending near x 690) is still inside the row's link
@@ -67,7 +68,7 @@
  * - below 992 px the reader-facing header loads with a `button` "Open
  *   Menu" (`button.pkp_site_nav_toggle`) and the user menu is NOT turned
  *   into a dropdown: the name is `#navigationUser > li > a` (the served
- *   link to the Dashboard, pkp-lib#12654) with no `data-toggle` and its
+ *   link) with no `data-toggle` and its
  *   `span.task_count` hidden, the entries are
  *   `#navigationUser > li > ul a` with no `dropdown-menu` class, listed
  *   under the name once "Open Menu" is pressed, the "Dashboard" entry's
@@ -82,6 +83,9 @@ const {waitForJQueryIdle} = require('../support/legacy.js');
 /** The task sentence a discussion raises (`submission.query.new`). */
 const DISCUSSION_TASK = ({creatorName, name, message}) =>
     `${creatorName} started a discussion: ${name}: ${message}`;
+
+/** The task sentence a reply in a discussion raises (`submission.query.activity`). */
+const REPLY_TASK = ({creatorName, name, message}) => `${creatorName} replied to ${name}: ${message}`;
 
 /** Every toast currently shown at the top right (`.pkpNotification`). */
 function toasts(page) {
@@ -204,6 +208,7 @@ async function widenWindow(page, size = WIDE_WINDOW) {
 }
 
 exports.DISCUSSION_TASK = DISCUSSION_TASK;
+exports.REPLY_TASK = REPLY_TASK;
 exports.warningToasts = warningToasts;
 exports.TOAST_EDGE = TOAST_EDGE;
 exports.expectToastLook = expectToastLook;
@@ -305,8 +310,9 @@ exports.TasksPanel = class TasksPanel extends BasePage {
     }
 
     /**
-     * The "Select" column's header holds no box, so no box ticks every row
-     * at once; each row's own box is the positive control, read the same way.
+     * No box stands above the rows, so no box ticks every row at once: the
+     * "Select" column's header holds none, and the window's only boxes are
+     * the rows' own, one at the start of each (the positive control).
      */
     async expectSelectHeaderWithoutBox() {
         await expect(this.selectHeader()).toBeVisible();
@@ -319,6 +325,7 @@ exports.TasksPanel = class TasksPanel extends BasePage {
             await expect(this.box(this.rows().nth(i))).toHaveCount(1);
             await expect(this.box(this.rows().nth(i))).toBeVisible();
         }
+        await expect(this.dialog().locator('input[type="checkbox"]')).toHaveCount(rows);
     }
 
     /** Every task row, newest first. */
@@ -350,9 +357,14 @@ exports.TasksPanel = class TasksPanel extends BasePage {
         );
     }
 
-    /** The empty list's "No Items" cell. */
+    /** The empty list's "No Items" cell (in the page, out of sight, while the list holds rows). */
     noItems() {
         return this.dialog().getByText('No Items', {exact: true});
+    }
+
+    /** The list has loaded: a row or "No Items" is on screen. The bound of a "no row for …" read. */
+    async expectSettled() {
+        await expect(this.noItems().or(this.rows()).filter({visible: true}).first()).toBeVisible({timeout: 30_000});
     }
 
     /** A row's sentence (`.message`). */
@@ -409,7 +421,7 @@ exports.TasksPanel = class TasksPanel extends BasePage {
     }
 
     /**
-     * Press the blank part of the row (Rule 2c): 4 px inside the task cell's
+     * Press the margin of the row (Rule 2c): 4 px inside the task cell's
      * bottom-right corner, below the link that wraps the sentence and the
      * title. Nothing
      * happens: the window stays open with the row as it was, on the same
@@ -653,7 +665,7 @@ exports.ReaderHeader = class ReaderHeader extends BasePage {
         return this.page.getByRole('button', {name: 'Open Menu', exact: true});
     }
 
-    /** The signed-in name at any width (a `button` toggle at desktop width, the served `a` below 992 px). */
+    /** The signed-in name at any width (a link, with a dropdown at desktop width only). */
     nameLink() {
         return this.wrapper.locator('#navigationUser > li > :is(a, button)');
     }

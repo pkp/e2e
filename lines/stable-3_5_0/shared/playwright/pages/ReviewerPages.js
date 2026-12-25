@@ -301,8 +301,8 @@ exports.ReviewWizardPage = class ReviewWizardPage extends BasePage {
         // Step 3
         this.commentsBody = page.frameLocator('iframe[id^="comments"]:not([id^="commentsPrivate"])').locator('body');
         this.privateCommentsBody = page.frameLocator('iframe[id^="commentsPrivate"]').locator('body');
-        this.recommendationSelect = page.locator('select#reviewerRecommendationId');
-        this.recommendationError = page.locator('label#reviewerRecommendationId-error.error');
+        this.recommendationSelect = page.locator('select#recommendation');
+        this.recommendationError = page.locator('label#recommendation-error.error');
         this.saveForLaterButton = page.getByRole('button', {name: 'Save for Later', exact: true});
         this.submitReviewButton = page.getByRole('button', {name: options.submitLabel || 'Submit Review', exact: true});
         this.messageBox = page.locator('#reviewStep3MessageBox');

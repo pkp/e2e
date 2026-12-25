@@ -1580,7 +1580,7 @@ Left out of the scenarios above, by reason:
 
 - **Rarely met**:
   - Submit As offered to a user with two submitting roles, with the editorial-role hint, and a submission made in the editorial role picked there: its only participant, the editor-assigned email to the submitter (Rules 4a, 5; Side effects): a second role with submission access is a grant few authors hold
-  - a Section Editor already on the draft emailed at the submit, and one who turned that email off not emailed (Side effects, "Editors already on the submission are emailed too"): a Journal Manager seldom adds an editor before the author has submitted
+  - a Section Editor already on the draft who turned the assignment email off, not emailed at the submit (Side effects, "Editors already on the submission are emailed too"): a Journal Manager seldom adds an editor before the author has submitted
   - the start form reached by scrolling sideways in a window as narrow as a phone's (Rule 4): few authors submit from a phone
   - a lost connection ("Reconnecting", the disabled "Save for Later" and "Submit", the retry, the "Unsaved Changes" dialog, and "Submit" pressed on "Review" meanwhile; Rules 9a, 14): a dropped connection is an accident, not a state an author meets in an ordinary week of submitting
   - a save on which the server itself fails: "Reconnecting" in the footer, the change resent and saved (Rule 9a)
@@ -1654,6 +1654,7 @@ Left out of the scenarios above, by reason:
   - where "Review this submission" lands (*Workflow screen & stage access*)
   - the submission's arrival on its stage (*Submission stage*)
   - the assignment email (*Stage participants*)
+  - a Section Editor already on the draft emailed at the submit {OJS OMP} (Side effects, "Editors already on the submission are emailed too"; *[Notifications center & email preferences](U05-notifications-center-and-email-preferences.md)*, scenario 4)
   - the discussion's participants (*Discussions*)
   - the email that still comes with "Enable these types of notifications." unticked, for the "needs an editor" alert and for a comment (*Notifications center*, A19)
 
