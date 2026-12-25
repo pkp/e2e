@@ -1864,6 +1864,13 @@ trips.
   `openReview()`, moved nothing: the rail read "5 Review" for 20 s. Not diagnosed; it reads like the wizard
   press swallowed the instant a step becomes current. **Watch condition**: a second sighting; then press
   through `pressUntil()` as the footer's buttons are.
+- **3.5 OPS U21 S6's radio did not take its click** (OPS on `stable-3_5_0`, once, dispatch run
+  [51736020874](https://github.com/pkp-e2e-bot/e2e/actions/runs/51736020874), 2026-12-25, the U06 build-out,
+  ops 2/3; green on the retry). `locator.check: Clicking the checkbox did not change its state` on "This
+  preprint has not been published elsewhere."
+  (`lines/stable-3_5_0/apps/ops/playwright/tests/U21-submission-wizard.spec.js:1157`, S6 "validation blocks an
+  empty submission"); the radio was "not stable" just before, so the form was still moving. Not diagnosed.
+  **Watch condition**: a second sighting.
 
 ## Companion branches — pkp-e2e branches waiting on app PRs
 
