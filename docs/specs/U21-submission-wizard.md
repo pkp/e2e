@@ -1610,7 +1610,7 @@ are the source; badges, Impact and Basis:
 | [A14](#a14) | A section editor who is also an author is offered "Submit As: Section editor", and "Begin Submission" refuses it | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A16](#a16) | In the submission wizard, a plain language summary over the word limit is refused with an unexplained "Error" | 🐞 | medium · crash: script | issues (claude), 2026-10-22 — re-verified |
 | [A18](#a18) | Submission wizard saves a field cut off mid-typing when the author starts typing after a quiet minute | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
-| [A19](#a19) | After the server refuses one save, the submission wizard hangs on "Saving" and the author cannot submit | 🐞 | medium · crash: script | issues (claude), 2026-10-22 — re-verified |
+| [A19](#a19) | After the server refuses one save, the submission wizard hangs on "Saving" and the author cannot submit | 🐞 | medium · crash: script | issues (claude), 2026-12-25 — re-verified |
 | [A21](#a21) | "Submit As" can preselect another role for an editor who is also an author once their editorial role is saved | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A22](#a22) | On a phone, "Make a Submission" squeezes the "Title" box to nothing, so no submission can be started | 🐞 | medium | issues (claude), 2026-10-15 — re-verified |
 | [A23](#a23) | Once a manager edits the Author role, a user with no role who starts a submission can be made "Translator" on a journal, "Chapter Author" or "Volume editor" on a press | 🐞 | minor | — |
@@ -1622,8 +1622,8 @@ are the source; badges, Impact and Basis:
 | [A31](#a31) | In the submission wizard, the "Chapters" (press) and "Files" (preprint server) lists' own headings sit at level 4 under a level-2 section | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
 | [A32](#a32) | On MySQL and MariaDB, "Begin Submission" waits for a running Native XML import, or fails after 50 seconds and leaves a draft without a title | 🐞 | medium · crash: server | issues (claude), 2026-12-23 — re-verified |
 | [A33](#a33) | On MySQL and MariaDB, "Begin Submission" failing during an import with "Submit As" on the form leaves a draft its maker cannot find and nobody can open | 🐞 | medium · crash: both | issues (claude), 2026-12-23 — re-verified |
-| [A34](#a34) | On a journal or press, "Submit" fails when an editor on the draft has a disabled account, though the submission goes in | 🐞 | medium · crash: server | issues (claude), 2026-12-23 — re-verified |
-| [A35](#a35) | The comments an author types for the editors in the submission wizard are emailed to a participant whose account is disabled | 🐞 | medium | issues (claude), 2026-12-23 — re-verified |
+| [A34](#a34) | "Submit" fails, though the submission goes in, when an editor or the author of the draft has a disabled account | 🐞 | medium · crash: server | issues (claude), 2026-12-25 — re-verified |
+| [A35](#a35) | The comments an author types for the editors in the submission wizard are emailed to a participant whose account is disabled | 🐞 | medium | issues (claude), 2026-12-25 — re-verified |
 | [A36](#a36) | "Unsaved Changes" closed with Escape or a click beside it turns saving off, and what the author then types is lost | 🐞 | user-visible | — |
 | [A37](#a37) | "Save" in "Change Submission Settings" throws away text typed on the step and not yet saved | 🐞 | user-visible | — |
 | [A38](#a38) | After signing in again in another tab, "Save" in "Change Submission Settings" gives the reason and then stays on "Saving" | 🐞 | minor | — |
@@ -1933,40 +1933,45 @@ Basis: probe, 2026-10-01. <sup>[fn-a18](#fn-a18)</sup>
 <a id="a19"></a>
 **A19 — After the server refuses one save, the submission wizard hangs on "Saving" and the author cannot submit** · 🐞 · medium · crash: script.
 When the server refuses one of a step's saves, whatever the field, the
-wizard shows its "Error" dialog. Four seconds later, unless another
-change is already waiting to be sent, the page's own script fails in the
-browser. From then on the footer reads "Saving", nothing more is sent,
-both "Save for Later" buttons and "Submit" stay disabled, and "Review"
-never gets past "Checking your submission". The wizard should instead
-stay connected: show the refusal, keep "Last saved …", and save the
-author's next change. When "Save for Later" sent the refused change,
-"Disconnected" opens in place of "Error", though the connection is fine,
-and the wizard hangs the same way. The author's only way on is to reload
-the page. The reload drops the refused change, and offers what was typed
-after it in an "Unsaved Changes" dialog, with everything saved together
-with it. "Yes" sends it again; when it holds a value the server still
-refuses, the wizard hangs again. A lost connection or a server failure is
-retried and recovers; only a refusal hangs.
+wizard shows its "Error" dialog. Four seconds later the page's own script
+fails in the browser. From then on the footer reads "Saving", nothing
+more is sent, both "Save for Later" buttons and "Submit" stay disabled,
+and "Review" never gets past "Checking your submission". When "Save for
+Later" sent the change, a "Disconnected" window takes the place of
+"Error", though the connection is fine, and the wizard hangs the same
+way. The wizard should instead stay connected: show the refusal, keep
+"Last saved …", and save the author's next change.
 
-A change already waiting, in another box of the same step changed after
-the refused one, saves the wizard from the hang but not the refused
-value (Rule 9c): "Submit" is enabled again, nothing more is said, and the
-submission can go in without that value.
+The author's only way on is to reload the page. The refused value is lost
+at the reload, unless the author changed that box, or one saved together
+with it, after the refusal: then "Yes" in "Unsaved Changes" sends it
+again, and a value the server still refuses hangs the wizard again.
 
-Reading the server's checks on a submission still being made finds these
-refusals; the abstract's required text and word limit, for instance, are
-checked only once the submission is sent:
-- `main` only, journals and preprint servers: the plain language summary
-  is longer than the section's abstract word limit ([A16](#a16));
-- preprint servers, `main`, 3.5 and 3.4: "DOI of the published preprint"
-  is typed without its web address
-  ([→ Preprint relations A7](U75-preprint-relations.md#a7)), or "Other
-  license URL" holds something that is not a web address;
+When the author changed two boxes on the step before "Continue", the
+refused one and then a second one (on a journal the summary, then the
+references; on a preprint server the DOI, then the comments), the wizard
+does not hang. The second box is saved, "Submit" is enabled again, and the
+submission can go in without the refused value. The author's only signs
+are the "Error" dialog, which names no box, and "Review", where the value
+reads as not given ([→ Preprint relations A7](U75-preprint-relations.md#a7)).
+
+The server refuses:
+
+- `main` only, journals and preprint servers: a plain language summary
+  longer than the section's abstract word limit;
+- preprint servers, `main`, 3.5 and 3.4: a "DOI of the published
+  preprint" typed without its web address, or an "Other license URL"
+  that is not a web address;
 - presses, `main` and 3.5: any save of "Details" on a submission made as
-  "Chapter Author" ([OMP4](#omp4)).
+  "Chapter Author". That author's files and contributors are refused too,
+  but without the hang; their "Cover Note to Editor" is saved.
 
-Basis: probe, 2026-10-22 and 2026-12-24. <sup>[fn-a19](#fn-a19)</sup>
-Report: refresh owed — the fold of 2026-12-24 (two runs per app) adds to the Summary and Impact: the refused value dropped without a word when a box saved apart was changed after it (a summary, then a reference, on OJS and OPS; a DOI, then the comments, and a license, then the relation status, on OPS), "Submit" enabled again and the submission sent without it, which the "Way round" does not warn of; the hang behind "Disconnected" when "Save for Later" sent the change; and a "Chapter Author"'s "any save", which holds for "Details" (files and contributors are refused without the hang, the "Cover Note to Editor" is saved). An observation, no class or method changed (2026-12-24)
+A 502, 503 or 504, which a proxy answers for a busy or restarting server,
+hangs the wizard the same way on every app, `main`, 3.5 and 3.4. Nothing
+the author typed is wrong then, and the change is lost all the same.
+
+The summary case is [A16](#a16), the Chapter Author's [OMP4](#omp4).
+Basis: probe, 2026-10-22 and 2026-12-24; issue report walk, 2026-12-25. <sup>[fn-a19](#fn-a19)</sup>
 
 <a id="a21"></a>
 **A21 — "Submit As" can preselect another role for an editor who is also an author once their editorial role is saved** · 🐞 · low.
@@ -2204,34 +2209,36 @@ Submissions" ([→ Submissions dashboard](U23-submissions-dashboard.md#bulk-dele
 Basis: probe, 2026-12-22; issue report walk, 2026-12-23 (the three apps on both databases). <sup>[fn-a33](#fn-a33)</sup>
 
 <a id="a34"></a>
-**A34 — On a journal or press, "Submit" fails when an editor on the draft has a disabled account, though the submission goes in** · 🐞 · medium · crash: server.
-A Journal Manager assigns a Section Editor (Series Editor on a press), a
-Guest Editor {OJS} or an Editor to an unfinished submission and later
-disables that account. When the author
-presses "Submit" and confirms, they expect "Submission complete". Instead
-the server fails and "Review" stays, under "There are one or more problems
-that need to be fixed before you can submit…", with nothing flagged and
-"Submit" disabled.
-The submission has gone in, but neither the author nor a manager is told.
-Of several editors on the draft, one added before the disabled one still
-gets the assignment email; one added after does not.
-The author gets no acknowledgement, the managers get no "needs an editor"
-email or task, and the author's comments for the editor open no discussion.
-A copyright agreement the author ticked is not recorded in the activity log.
-A manager finds the submission only under "Active submissions": "Needs
-editor" leaves it out, although its Participants panel lists the author
-alone when nobody else was assigned.
-A second "Submit" from another tab shows the same empty banner for another
-reason ([A6](#a6)). A preprint server is not affected, nor is a draft whose
-disabled account is a Funding Coordinator's or a second Author's.
-The same happens to a manager who finishes an editor's own draft after that
-editor's account was disabled. Opened again, the submission shows
-"Submission complete" and says a confirmation was emailed, though none was.
-The Journal Manager can enable the account before "Submit" to avoid it; the
-Participants panel does not list a disabled editor, so they cannot be taken
-off there.
-Basis: probe, 2026-12-23 and 2026-12-24; issue report walk, 2026-12-23. <sup>[fn-a34](#fn-a34)</sup>
-Report: refresh owed — the fold of 2026-12-24 (two runs per app) saw a disabled Guest Editor (OJS) fail "Submit" as a Section Editor's account does, and a ticked copyright agreement go unrecorded in the activity log, neither named in the report (Summary, Impact "Lost", Observed); with several editors on the draft, one of them can still get the assignment email, so the Summary's "no editor or manager gets an email" is too wide. An observation, no class or method changed (2026-12-24)
+**A34 — "Submit" fails, though the submission goes in, when an editor or the author of the draft has a disabled account** · 🐞 · medium · crash: server.
+The server fails when an author, or a manager finishing someone's draft,
+presses "Submit" on a journal's or press's submission that has an editor
+whose account is disabled. It also fails, on a preprint server too, when a
+manager finishes the draft of an author whose account is disabled, if the
+draft has comments for the editors. They expect "Submission complete" but
+stay on "Review", under "There are one or more problems that need to be
+fixed before you can submit", with nothing marked and "Submit" disabled.
+The submission has gone in all the same.
+
+In both cases the comments open no discussion, and a ticked agreement to
+the copyright notice is not recorded. With a disabled editor, the author
+also gets no acknowledgement, and the managers and most or all of the
+editors get no email; with a disabled author, the submission's usual emails
+still go out. A manager can prevent the failure by enabling the account
+before "Submit", but nothing on the draft shows the disabled account.
+
+A draft has an editor when a Journal Manager assigned one (a Section or
+Series Editor, a Guest Editor {OJS} or an Editor) or when an editor started
+it. Of several, one added before the disabled one still gets the assignment
+email. A disabled Funding Coordinator or second Author does not stop
+"Submit"; what they get instead is [A35](#a35).
+
+Opened again, the submission shows "Submission complete" and says a
+confirmation was emailed, though none was. A manager finds it only under
+"Active submissions": "Needs editor" leaves it out, although its
+Participants panel lists the author alone when nobody else was assigned. A
+second "Submit" from another tab shows the same empty banner for another
+reason ([A6](#a6)).
+Basis: probe, 2026-12-23 and 2026-12-24; issue report walk, 2026-12-25. <sup>[fn-a34](#fn-a34)</sup>
 
 <a id="a35"></a>
 **A35 — The comments an author types for the editors in the submission wizard are emailed to a participant whose account is disabled** · 🐞 · medium.
@@ -2247,8 +2254,7 @@ Author on all three. When the disabled account is an editor's on a journal
 or press, "Submit" fails before this email ([A34](#a34)). A reply in a discussion on the "Tasks & Discussions" panel is
 not emailed to a disabled account
 ([→ disabled participants](U37-tasks-and-discussions.md#disabled-participants)).
-Basis: probe, 2026-12-23 and 2026-12-24. <sup>[fn-a35](#fn-a35)</sup>
-Report: refresh owed — with A34's, in the same report: the fold of 2026-12-24 (two runs per app) saw the comments' email reach a disabled second Author (OJS, OMP, OPS) and a disabled Preprint Server Manager (OPS) too, and a Tasks entry waiting for them once the account is enabled again; the Reach names a Moderator and a Funding Coordinator only, and the Summary and Affects give that email to a preprint server alone. An observation, no class or method changed (2026-12-24)
+Basis: probe, 2026-12-23 and 2026-12-24; issue report walk, 2026-12-25. <sup>[fn-a35](#fn-a35)</sup>
 
 <a id="a36"></a>
 **A36 — "Unsaved Changes" closed with Escape or a click beside it turns saving off, and what the author then types is lost** · 🐞 · user-visible.
@@ -3834,6 +3840,11 @@ after each refusal with nothing waiting:
   or a summary (OJS, OPS) came back in "Unsaved Changes" without having
   been changed again once "Continue" was pressed; a DOI did not. Refused
   by "Continue", with nothing changed after, no dialog opened.
+The report's walk, 2026-12-25, on the default dataset (the three apps on
+`main`, OMP and OPS on 3.5): the hang, the "Disconnected" one and the second
+box as above. A 503, answered by the test browser to one save on OPS `main`,
+hung the wizard the same way: `autosaveErrored()` retries 0, 500 and 403
+alone, so 502, 503 and 504 count as refusals.
 Issue report: [pkp-e2e#322](https://github.com/pkp/e2e/issues/322) ([docs/issues/U21-A19-wizard-refused-save-hangs-saving.md](../issues/U21-A19-wizard-refused-save-hangs-saving.md)).
 
 <a id="fn-a21"></a>
@@ -4278,6 +4289,12 @@ as usual, comment or not: a disabled Funding Coordinator (OJS, OMP), a
 disabled second Author (all three), a disabled Moderator or Preprint Server
 manager (OPS), and a Section (Series) editor or Moderator enabled again
 before "Submit".
+The report's walk, 2026-12-25, on the default dataset, `main` and 3.5, the
+three apps: a Journal Manager finishing the draft of a disabled Author, a
+comment typed, got a 500, "addQuery(): Argument #5 ($fromUser) must be of
+type PKP\user\User, null given"; with no comment typed, 200.
+`addCommentsForEditorsQuery()` sends the comments in the name of the draft's
+first author and reads that account with `Repo::user()->get()`.
 Issue report: [pkp-e2e#1294](https://github.com/pkp/e2e/issues/1294) ([docs/issues/U21-A34-submit-fails-disabled-editor-on-draft.md](../issues/U21-A34-submit-fails-disabled-editor-on-draft.md)).
 
 <a id="fn-a35"></a>
@@ -4306,8 +4323,10 @@ Tasks row for that person (read 2026-12-24, below). The panel's own items are
 emailed by `EditorialTaskController::notifyParticipants()`, which loads
 active accounts only (note ab of *Tasks & discussions*).
 3.5 and 3.4 still have the earlier lookup, so there that person gets no
-email and the submit fails at this point instead: driven on OPS 3.5 for the
-issue report, 2026-12-23; 3.4 by the code.
+email and the submit fails at this point instead: driven on 3.5 for the
+issue report, a disabled Moderator or Preprint Server Manager on OPS
+(2026-12-23) and a disabled second Author on the three apps (2026-12-25);
+3.4 by the code.
 Live-probed 2026-12-24, two runs per app (kept script
 `shared/playwright/checks/U21/I1224a/i1224a.js`, `PART=disabled`): the one email reached a
 disabled Funding Coordinator (OJS, OMP), a disabled second Author (all

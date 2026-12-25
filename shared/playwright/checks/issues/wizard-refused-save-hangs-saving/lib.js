@@ -1,7 +1,13 @@
 // Helpers for walk.js (U21 A19). Requiring this file runs nothing.
+const path = require('path');
 const {idle, loc} = require('../../../probe');
 const {waitForEditorReady} = require('../../../support/richtext.js');
 
+const REPO = path.resolve(__dirname, '../../../../..');
+const FIXTURES = {
+    ojs: path.join(REPO, 'apps/ojs/playwright/fixtures/files/article.pdf'),
+    ops: path.join(REPO, 'apps/ops/playwright/fixtures/files/preprint.pdf'),
+};
 const T = 30_000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const flat = (s, n = 400) => (s == null ? s : String(s).replace(/\s+/g, ' ').trim().slice(0, n));
@@ -148,4 +154,69 @@ async function giveRole(page, app, username, role) {
     return (await grid.rowCells(username).catch(() => [])).join(' | ');
 }
 
-module.exports = {giveRole, T, sleep, flat, endAnchored, watchFooter, enablePlainLanguageSummary, setSectionWordCount, typeRich, beginSubmission, footer, current, currentStep, pressContinue, pressBack, readControls};
+/** "Upload Files": one file with its kind, through the step's own "Add File".
+ *  Copied from checks/issues/plain-summary-required-refuses-other-saves/lib.js. */
+async function uploadFile(app, page) {
+    if (app.name === 'ojs') {
+        const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', {name: 'Add File', exact: true}).click()]);
+        await chooser.setFiles(FIXTURES.ojs);
+        await page.getByRole('button', {name: 'Article Text', exact: true}).click();
+        await page.locator('.listPanel__item--submissionFile').filter({hasText: 'article.pdf'}).getByText('Article Text').waitFor({timeout: T});
+    } else if (app.name === 'omp') {
+        await page.locator('.submissionFilesListPanel input[type="file"]').setInputFiles({name: 'u21ir23-manuscript.txt', mimeType: 'text/plain', buffer: Buffer.from('Manuscript u21ir23')});
+        const genre = page.locator('.listPanel--submissionFiles__setGenre').getByRole('button', {name: 'Book Manuscript', exact: true});
+        await genre.waitFor({timeout: T});
+        const saved = page.waitForResponse((r) => r.url().includes('/files/') && r.ok());
+        await genre.click();
+        await saved;
+        await page.locator('.listPanel--submissionFiles__itemGenre').filter({hasText: 'Book Manuscript'}).first().waitFor({timeout: 20_000});
+    } else {
+        const labelDialog = page.getByRole('dialog').filter({has: page.locator('#preprintGalleyForm')});
+        for (let attempt = 0; ; attempt++) {
+            await page.getByRole('link', {name: 'Add File', exact: true}).click();
+            try { await labelDialog.first().waitFor({timeout: 5000}); break; } catch (e) { if (attempt >= 2) throw e; }
+        }
+        await labelDialog.locator('input[name="label"]').fill('PDF');
+        await labelDialog.getByRole('button', {name: 'Save', exact: true}).click();
+        const upload = page.getByRole('dialog').filter({has: page.locator('div[id^="fileUploadWizard"]')});
+        const genre = upload.locator('select[name="genreId"]').first();
+        await genre.waitFor({timeout: T});
+        await genre.selectOption({label: 'Preprint Text'});
+        await upload.locator('input[type="file"]').setInputFiles(FIXTURES.ops);
+        await page.waitForFunction(() => { const b = [...document.querySelectorAll('[role="dialog"] button')].find((x) => x.innerText.trim() === 'Continue'); return b && !b.disabled; }, null, {timeout: T});
+        await upload.getByRole('button', {name: 'Continue', exact: true}).click();
+        await upload.getByRole('tab', {name: '2. Review Details'}).waitFor({timeout: T});
+        await upload.getByRole('button', {name: 'Continue', exact: true}).click();
+        await upload.getByRole('tab', {name: '3. Confirm'}).waitFor({timeout: T});
+        await upload.getByRole('button', {name: 'Complete', exact: true}).click();
+        await upload.waitFor({state: 'hidden', timeout: T});
+        await idle(page);
+        await page.locator('.submissionWizard').getByRole('link', {name: 'PDF'}).first().waitFor({timeout: 20_000});
+    }
+    await idle(page);
+}
+
+/** Every window open now: its text, one line each. */
+async function dialogTexts(page) {
+    return page.evaluate(() => [...document.querySelectorAll('[role="dialog"]')].filter((d) => d.getClientRects().length && getComputedStyle(d).visibility !== 'hidden')
+        .map((d) => d.innerText.replace(/\s+/g, ' ').trim().slice(0, 300)).filter(Boolean)).catch(() => []);
+}
+
+/** The windows seen over `ms`, each once, with the second it first showed. */
+async function watchDialogs(page, ms) {
+    const from = Date.now();
+    const seen = [];
+    while (Date.now() - from < ms) {
+        for (const text of await dialogTexts(page)) if (!seen.some((x) => x.text === text)) seen.push({atS: Math.round((Date.now() - from) / 100) / 10, text});
+        await sleep(100);
+    }
+    return seen;
+}
+
+/** Press "OK" in whatever error window is open. */
+async function pressOk(page) {
+    const b = page.getByRole('dialog').getByRole('button', {name: 'OK', exact: true});
+    if (await b.count()) await b.last().click({timeout: 5000}).catch(() => {});
+}
+
+module.exports = {giveRole, uploadFile, dialogTexts, watchDialogs, pressOk, T, sleep, flat, endAnchored, watchFooter, enablePlainLanguageSummary, setSectionWordCount, typeRich, beginSubmission, footer, current, currentStep, pressContinue, pressBack, readControls};

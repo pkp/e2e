@@ -1,6 +1,30 @@
 --- a/lib/ui-library/src/mixins/autosave.js
 +++ b/lib/ui-library/src/mixins/autosave.js
-@@ -217,7 +217,14 @@
+@@ -55,6 +55,11 @@
+ 			lastSavedTimestamp: Date.now(),
+ 
+ 			/**
++			 * A timestamp when the last autosave was sent, accepted or not
++			 */
++			lastSentTimestamp: Date.now(),
++
++			/**
+ 			 * Autosave payloads that are in the queue waiting to be saved
+ 			 */
+ 			pendingAutosaves: [],
+@@ -190,9 +195,9 @@
+ 			const payload = this._getNextAutosave();
+ 
+ 			if (!payload) {
+-				// If the last autosave was more than a minute ago,
++				// If the last autosave was sent more than a minute ago,
+ 				// save their progress
+-				if (Date.now() - this.lastSavedTimestamp > 60000) {
++				if (Date.now() - this.lastSentTimestamp > 60000) {
+ 					this.addAutosaves();
+ 				}
+ 				return;
+@@ -217,7 +222,14 @@
  				return;
  			}
  			setTimeout(() => {
@@ -16,6 +40,14 @@
  					success: (r) => {
  						connectionTimerInterval = 4000;
  						this.isDisconnected = false;
+@@ -241,6 +253,7 @@
+ 		_sendAutosave(payload, config) {
+ 			isAutosaveRequestPending = true;
+ 			this.isAutosaving = true;
++			this.lastSentTimestamp = Date.now();
+ 
+ 			const onSuccess = (r) => {
+ 				if (typeof this.autosaveSucceeded === 'function') {
 --- a/lib/ui-library/src/components/Container/SubmissionWizardPage.vue
 +++ b/lib/ui-library/src/components/Container/SubmissionWizardPage.vue
 @@ -19,6 +19,7 @@
@@ -26,16 +58,44 @@
  
  export default {
  	components: {
-@@ -71,6 +72,8 @@
+@@ -71,6 +72,10 @@
  			reconfigureSubmissionProps: [],
  			/** An array of ids of forms that have changed since the last save. Default: `[]` */
  			staleForms: [],
 +			/** An array of ids of forms whose last save the server refused, unchanged since. Default: `[]` */
 +			refusedForms: [],
++			/** An array of ids of refused forms that show the server's messages, unchanged since. They hold the author on their step. Default: `[]` */
++			heldForms: [],
  			/** An array of ids of steps that have been started. Default: `[]` */
  			startedSteps: [],
  			/** **Required** An array of steps. See "Steps and Sections" below. */
-@@ -359,17 +362,57 @@
+@@ -339,38 +344,94 @@
+ 		 * A callback function fired when an autosave fails
+ 		 *
+ 		 * If we fail to connect to the server (0) or receive a
+-		 * 500 server error, we assume that this problem will
++		 * server error (5xx), we assume that this problem will
+ 		 * eventually be resolved. No action is required.
+ 		 *
+ 		 * If we get a 403 authorization error, we assume that
+ 		 * the user's login or CSRF token has expired and ask
+ 		 * them to reload/login again.
+ 		 *
+-		 * Otherwise, the problem is probably with the request,
+-		 * in which case we must delete the invalid autosave
+-		 * payload and ask the user to reload the page.
++		 * Otherwise, the server has refused the request, in which
++		 * case we must delete the invalid autosave payload and tell
++		 * the user. The form is sent again when it is changed or
++		 * when the user saves for later.
+ 		 *
+ 		 * @param {Object} autosave The autosave payload, with the form id at payload.id
+ 		 * @param {jqXHR} xhr jQuery XHR, a superset of XMLHttpRequest
+ 		 * @param {String} status See `error` docs at https://api.jquery.com/jquery.ajax
+ 		 */
+ 		autosaveErrored(autosave, xhr, status) {
+-			if ([0, 500].includes(xhr.status)) {
++			if (!xhr.status || xhr.status >= 500) {
  				return;
  			}
  
@@ -54,14 +114,16 @@
 +
 +			// The server refused the save. Sending it again would be refused
 +			// again, so drop it and stay connected: the next change is saved.
-+			let autosaves = this.getLocalStorage(this.autosavesKey);
-+			if (autosaves?.length) {
-+				this.setLocalStorage(
-+					this.autosavesKey,
-+					autosaves.filter((payload) => payload.id !== autosave.id),
-+				);
-+			}
++			const autosaves = (this.getLocalStorage(this.autosavesKey) ?? []).filter(
++				(payload) => payload.id !== autosave.id,
++			);
++			this.setLocalStorage(this.autosavesKey, autosaves);
 +			this.isDisconnected = false;
++			// Another change may be waiting: "Review" checks after it is saved
++			this.isAutosaving = !!(autosaves.length || this.pendingAutosaves.length);
++			if (!this.refusedForms.includes(autosave.id)) {
++				this.refusedForms.push(autosave.id);
++			}
 +
 +			// Field validation errors on fields of the refused form: show them
 +			// there and take the author back to its step, as a form outside the
@@ -85,8 +147,12 @@
 +			const names = Object.keys(errors);
 +			if (names.length && names.every((name) => fieldNames.includes(name))) {
 +				this.updateForm(autosave.id, {errors});
-+				if (!this.refusedForms.includes(autosave.id)) {
-+					this.refusedForms.push(autosave.id);
++				// Not when the author has changed the form since it was sent
++				if (
++					!this.staleForms.includes(autosave.id) &&
++					!this.heldForms.includes(autosave.id)
++				) {
++					this.heldForms.push(autosave.id);
  				}
 +				this.openStep(step.id);
 +				pkp.eventBus.$emit(
@@ -98,35 +164,55 @@
  			}
  
 -			this.isDisconnected = true;
- 			this.ajaxErrorCallback({});
+-			this.ajaxErrorCallback({});
++			// The wizard goes on, so the message must not ask for a reload
++			const response = xhr.responseJSON ?? {};
++			this.ajaxErrorCallback({
++				responseJSON: {
++					errorMessage:
++						response.errorMessage ??
++						response.error ??
++						this.t('form.errors', {count: Object.keys(response).length || 1}),
++				},
++			});
  		},
  
-@@ -465,6 +508,33 @@
+ 		/**
+@@ -383,6 +444,7 @@
+ 		 * @param {Object} response The server response, usually the object that was saved
+ 		 */
+ 		autosaveSucceeded(autosave, response) {
++			this.refusedForms = this.refusedForms.filter((id) => id !== autosave.id);
+ 			if (response.submissionId) {
+ 				this.publication = response;
+ 			} else if (response.dateSubmitted) {
+@@ -465,6 +527,34 @@
  			if (!newStep) {
  				return;
  			}
-+			// A form whose save the server refused holds the author on its step
-+			// until they change it: moving on would leave the change unsaved.
-+			const newIndex = this.steps.indexOf(newStep);
-+			let refusedForm;
-+			const heldStep = this.steps.slice(0, newIndex).find((step) =>
-+				step.sections.some((section) => {
-+					if (
-+						section.type === 'form' &&
-+						this.refusedForms.includes(section.form.id)
-+					) {
-+						refusedForm = section.form;
-+						return true;
-+					}
-+					return false;
-+				}),
-+			);
++			// A form that shows the server's messages holds the author on its
++			// step until they change it: moving on would leave it unsaved.
++			let heldForm;
++			const heldStep = this.steps
++				.slice(0, this.steps.indexOf(newStep))
++				.find((step) =>
++					step.sections.some((section) => {
++						if (
++							section.type === 'form' &&
++							this.heldForms.includes(section.form.id)
++						) {
++							heldForm = section.form;
++							return true;
++						}
++						return false;
++					}),
++				);
 +			if (heldStep) {
 +				this.currentStepId = heldStep.id;
 +				pkp.eventBus.$emit(
 +					'notify',
 +					this.t('form.errors', {
-+						count: Object.keys(refusedForm.errors || {}).length || 1,
++						count: Object.keys(heldForm.errors || {}).length || 1,
 +					}),
 +					'warning',
 +				);
@@ -135,11 +221,36 @@
  			this.currentStepId = stepId;
  		},
  
-@@ -758,6 +828,7 @@
+@@ -558,12 +648,23 @@
+ 		saveForLater() {
+ 			this.isLoading = true;
+ 
++			// Send a refused form again, so its change is not left behind
++			this.staleForms = [
++				...new Set([...this.staleForms, ...this.refusedForms]),
++			];
++			this.refusedForms = [];
+ 			this.addAutosaves();
+ 
+ 			const waitForSaves = setInterval(() => {
+ 				if (this.isAutosaving) {
+ 					return;
+ 				}
++				if (this.refusedForms.length) {
++					// The author has been told: stay on the page
++					clearInterval(waitForSaves);
++					this.isLoading = false;
++					return;
++				}
+ 				if (this.isDisconnected) {
+ 					clearInterval(waitForSaves);
+ 					this.isLoading = false;
+@@ -758,6 +859,8 @@
  		 */
  		updateAutosaveForm(formId, data) {
  			this.updateForm(formId, data);
 +			this.refusedForms = this.refusedForms.filter((id) => id !== formId);
++			this.heldForms = this.heldForms.filter((id) => id !== formId);
  			if (this.staleForms.indexOf(formId) === -1) {
  				this.staleForms.push(formId);
  			}

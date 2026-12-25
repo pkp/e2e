@@ -11,11 +11,12 @@
 - **Introduced** `pkp/ui-library#241` for `pkp/pkp-lib#7191` · [467034aa4](https://github.com/pkp/ui-library/commit/467034aa4171bca0c46fa9e0e4b8b8dcdaa7cee2) · 2022-10-31 · Alec Smecher (asmecher), PR author; commit by Nate Wright (NateWr)
 - **Upstream** none found (2026-10-22)
 - **Tracked in** spec U75 [A7](https://github.com/pkp/e2e/blob/main/docs/specs/U75-preprint-relations.md#a7)
-- **Checked** 2026-10-22, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Checked** 2026-10-22, each branch's tip; the fix 2026-12-25 on OPS `main` (the commits in Evidence)
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
 
-Update 2026-10-22: walked again after `pkp/pkp-lib#13585`; the fix now
-also keeps the author on the refused step until the box is changed.
+Update 2026-12-25: the linked fix now carries the redone fix of the hang
+([pkp-e2e#322](https://github.com/pkp/e2e/issues/322)), so "Save for
+Later" no longer leaves the refused DOI behind.
 
 ## Summary
 
@@ -165,8 +166,8 @@ occurred" window. The server's answer, `xhr.responseJSON`, which names
 the field and the message, is never read.
 
 The wizard already has what it needs to show it. Each step's form takes
-an `errors` map keyed by field name, the wizard's `updateForm(formId,
-data)` sets it, and `autosave.id` is the refused form's id. The
+an `errors` map keyed by field name, the wizard's
+`updateForm(formId, data)` sets it, and `autosave.id` is the refused form's id. The
 "Relations" dropdown uses the same form component: its `Form.vue`
 `error()` passes a 400's `responseJSON` through `structuredErrors()` into
 the form's `errors` and shows the `form.errors` notice. The wizard's
@@ -197,8 +198,8 @@ rest read in the code and in the U21 walks linked):
   section with an abstract word limit: the "Details" save of a summary
   over that limit (OJS, OPS) gets the same generic window
   ([U21 A16](https://github.com/pkp/e2e/blob/main/docs/issues/U21-A16-plain-summary-over-word-limit-refused.md)).
-  The summary is a field of "Details", so the fix below shows the
-  message there.
+  The summary is a field of "Details", so the fix below shows the message
+  there.
 - No other wizard save is refused naming a field: in pkp-lib's
   `PKP\publication\Repository::validate()` and the OJS and OPS
   subclasses, every check that can refuse an in-progress submission's
@@ -222,34 +223,33 @@ Two changes in ui-library's `SubmissionWizardPage.vue`:
    the generic window. A refusal that names any field the form does not
    hold, and every other status, keeps the generic window as today.
 2. Keep the author on that step until they change the form. The wizard
-   records the refused form's id (`refusedForms`); `openStep()` will not
+   records the refused form's id (`heldForms`); `openStep()` will not
    move past a step holding such a form, and shows the notice again;
    `updateAutosaveForm()`, which every change of the form goes through,
    drops the id, so the changed form is sent again when the author moves
-   on. The problems "Review" copies onto the forms (its `errors`
-   watcher) do not hold the author, since they never enter the list.
+   on. A form changed while its save was on its way is not held, since
+   the change will be sent. The problems "Review" copies onto the forms
+   (its `errors` watcher) do not hold the author, since they never enter
+   the list.
 
-The change needs U21 A19's fix (stay connected after a refusal), since
-without it the wizard still hangs after the message, and it sits on the
-lines that fix rewrites. The linked
+The change needs U21 A19's fix (stay connected after a refusal, and send
+the refused form again with "Save for Later"), since without it the
+wizard still hangs after the message, and it sits on the lines that fix
+rewrites. The linked
 [fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/wizard-refused-doi-no-field-message/fix.diff)
-therefore holds both, A19's change to `autosave.js` and
-`autosaveErrored()` and this report's part, and applies to today's
-`main` as it stands. The diff below is this report's part only, on top
-of A19's change: its context line `this.isDisconnected = false;` is
-A19's.
+therefore holds both fixes whole,
+[pkp-e2e#322](https://github.com/pkp/e2e/issues/322)'s and this one, and
+applies to today's `main` as it stands. The diff below is this report's
+part only, on top of the other.
 
 ```diff
 --- a/lib/ui-library/src/components/Container/SubmissionWizardPage.vue
 +++ b/lib/ui-library/src/components/Container/SubmissionWizardPage.vue
 +import {structuredErrors} from '@/composables/useForm';
 @@ data()
- 			staleForms: [],
-+			/** An array of ids of forms whose last save the server refused, unchanged since. Default: `[]` */
-+			refusedForms: [],
-@@ autosaveErrored(), as U21 A19's fix leaves it: after the 403 return and the payload drop
- 			this.isDisconnected = false;
-+
++			/** An array of ids of refused forms that show the server's messages, unchanged since. They hold the author on their step. Default: `[]` */
++			heldForms: [],
+@@ autosaveErrored(), as U21 A19's fix leaves it: after the refused form is noted, before the dialog
 +			// Field validation errors on fields of the refused form: show them
 +			// there and take the author back to its step, as a form outside the
 +			// wizard does (Form.vue error()). A refusal naming any other field
@@ -272,8 +272,12 @@ A19's.
 +			const names = Object.keys(errors);
 +			if (names.length && names.every((name) => fieldNames.includes(name))) {
 +				this.updateForm(autosave.id, {errors});
-+				if (!this.refusedForms.includes(autosave.id)) {
-+					this.refusedForms.push(autosave.id);
++				// Not when the author has changed the form since it was sent
++				if (
++					!this.staleForms.includes(autosave.id) &&
++					!this.heldForms.includes(autosave.id)
++				) {
++					this.heldForms.push(autosave.id);
 +				}
 +				this.openStep(step.id);
 +				pkp.eventBus.$emit(
@@ -284,33 +288,33 @@ A19's.
 +				return;
 +			}
 +
- 			this.ajaxErrorCallback({});
 @@ openStep(stepId)
  			if (!newStep) {
  				return;
  			}
-+			// A form whose save the server refused holds the author on its step
-+			// until they change it: moving on would leave the change unsaved.
-+			const newIndex = this.steps.indexOf(newStep);
-+			let refusedForm;
-+			const heldStep = this.steps.slice(0, newIndex).find((step) =>
-+				step.sections.some((section) => {
-+					if (
-+						section.type === 'form' &&
-+						this.refusedForms.includes(section.form.id)
-+					) {
-+						refusedForm = section.form;
-+						return true;
-+					}
-+					return false;
-+				}),
-+			);
++			// A form that shows the server's messages holds the author on its
++			// step until they change it: moving on would leave it unsaved.
++			let heldForm;
++			const heldStep = this.steps
++				.slice(0, this.steps.indexOf(newStep))
++				.find((step) =>
++					step.sections.some((section) => {
++						if (
++							section.type === 'form' &&
++							this.heldForms.includes(section.form.id)
++						) {
++							heldForm = section.form;
++							return true;
++						}
++						return false;
++					}),
++				);
 +			if (heldStep) {
 +				this.currentStepId = heldStep.id;
 +				pkp.eventBus.$emit(
 +					'notify',
 +					this.t('form.errors', {
-+						count: Object.keys(refusedForm.errors || {}).length || 1,
++						count: Object.keys(heldForm.errors || {}).length || 1,
 +					}),
 +					'warning',
 +				);
@@ -319,10 +323,11 @@ A19's.
  			this.currentStepId = stepId;
 @@ updateAutosaveForm(formId, data)
  			this.updateForm(formId, data);
-+			this.refusedForms = this.refusedForms.filter((id) => id !== formId);
+ 			this.refusedForms = this.refusedForms.filter((id) => id !== formId);
++			this.heldForms = this.heldForms.filter((id) => id !== formId);
 ```
 
-Tried on `main` on OPS (2026-10-22). With the fix in, step 5 opens no
+Tried on `main` on OPS (2026-12-25). With the linked diff in, step 5 opens no
 window: the author is back on "For Readers" with "This is not a valid
 URL." under the box (marked invalid), the notice "The form was not saved
 because 1 error(s) were encountered. …", the footer on "Last saved …"
@@ -336,12 +341,19 @@ A summary over the word limit on "Details" brings the author back to
 It should be 10 words or less. It is currently 19 words long." under
 the summary.
 
-Without the second change (the first only, as this report first
-proposed), the second "Continue" sends nothing and moves on to
-"Review", which reads "This preprint has not been published
-elsewhere."; "Submit" completes the submission and the preprint's
-"Relations" shows no answer. Without either change the wizard hangs as
-U21 A19 describes.
+"Save for Later" with the refused DOI keeps the author on "For Readers"
+with the message and the notice, and so does a second press with nothing
+changed, or one after a refused "Continue"; each press sends the DOI
+again. Corrected, it is saved and "Saved for Later" opens. With a comment
+for the moderators typed after the DOI, "Continue" saves the comment,
+then runs "Review"'s check, and the author is back on "For Readers";
+"Submit" is not reached.
+
+Without the second change (the first only, as this report first proposed;
+walked 2026-10-22), the second "Continue" sends nothing and moves on to
+"Review", which reads "This preprint has not been published elsewhere.";
+"Submit" completes the submission and the preprint's "Relations" shows no
+answer. Without either change the wizard hangs as U21 A19 describes.
 
 The neighbour checks, the same with the fix in and out: the full address
 on the same step is saved at once and "Review" shows "This preprint has
@@ -373,20 +385,22 @@ reached on today's `main` (Reach above), so it was not walked.
 
 **What goes with it**:
 
-- U21 A19's fix, carried in the linked diff.
+- U21 A19's fix, carried in the linked diff: take that one diff for both
+  reports.
 - Editing the refused box clears its message, through the form's own
   field handling, and releases the hold.
-- "Save for Later" is not held: it saves what was accepted and leaves
-  the refused change unsaved, as the author has been told (read in the
-  code, `saveForLater()`; not walked).
+- An author who will not correct the box can still leave: after a reload,
+  which drops the refused answer, "Save for Later" works.
 - Whether the box should accept a DOI written on its own is a separate
-  question (spec U75 [A4](https://github.com/pkp/e2e/blob/main/docs/specs/U75-preprint-relations.md#a4)).
+  question (spec U75
+  [A4](https://github.com/pkp/e2e/blob/main/docs/specs/U75-preprint-relations.md#a4)).
   This fix tells the author what the box wants either way.
 - No stored data to repair, no REST API or plugin hook change.
 - Backport: on `stable-3_5_0` the diff's import hunk does not apply,
   since 3.5 lacks the two import lines it uses as context;
   [fix-stable-3_5_0.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/wizard-refused-doi-no-field-message/fix-stable-3_5_0.diff)
-  is the same change against 3.5 and applies cleanly (not walked). On
+  is the same change against 3.5, both fixes included, and applies
+  cleanly (not walked). On
   `stable-3_4_0` `autosaveErrored()` differs by a trailing comma, but
   3.4 has no `@/composables/useForm` and no `this.t`: a 3.4 backport
   passes `responseJSON` as it is, as 3.4's `Form.vue` does, uses
@@ -411,20 +425,25 @@ behave, which the team should agree on, plus unit tests.
   `MODE=submit` takes the steps "Submitting after the refusal",
   `MODE=again` the second "Continue" with the box unchanged (then the
   rail's "Review" and "Submit" when offered), `MODE=neighbour` the
-  full-address save, "Details" after "Review"'s check and the
-  "Relations" control, and `MODE=wordlimit` a summary over the word
-  limit on "Details" (the manager turns the summary on and gives
-  "Preprints" a word count of 10).
+  full-address save, "Details" after "Review"'s check and the "Relations"
+  control, and `MODE=wordlimit` a summary over the word limit on "Details"
+  (the manager turns the summary on and gives "Preprints" a word count of
+  10).
 - Walked 2026-10-22 on PostgreSQL: OPS `main` 5091e916d9 (pkp-lib
   1f415a07ca, ui-library e47a4887), the steps, "Submitting after the
   refusal" and the word-limit refusal; OPS `stable-3_5_0` 71ad98eb83
   (pkp-lib ce67d3f62b, ui-library 2576e00a), the steps and "Submitting
-  after the refusal". pkp/datasets de96f3c2 (2026-10-21). The fix was
-  tried on OPS `main` the same day: `MODE=again` with the first change
-  alone, with `fix.diff` and without a fix; the steps and the word-limit
-  refusal with `fix.diff`; the neighbour checks with `fix.diff` in and
-  out. `fix.diff` applies to OJS, OMP and OPS `main` with
-  `git apply --check`; `fix-stable-3_5_0.diff` to OPS `stable-3_5_0`.
+  after the refusal". pkp/datasets de96f3c2 (2026-10-21). `MODE=again`
+  was walked on OPS `main` the same day without a fix and with the first
+  change alone.
+- The fix, 2026-12-25: `fix.diff` on OPS `main` 02762db6f4 (pkp-lib
+  d08e06d6ca, ui-library f8f56a67; pkp/datasets 001353c): the steps,
+  `MODE=again`, `MODE=neighbour` and the word-limit refusal, and from
+  [U21 A19's script](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/wizard-refused-save-hangs-saving/walk.js)
+  `MODE=later`, `MODE=later FIRST=continue` and `MODE=waiting`. The
+  neighbour checks without a fix are from 2026-10-22. `fix.diff` applies
+  to OJS, OMP and OPS `main`, and `fix-stable-3_5_0.diff` to the three on
+  `stable-3_5_0` (`patch --dry-run`).
 - The 3.5 walk saw the same 400, window, "Review" panel and empty field
   message, and after the reload the same submission with no relation;
   its code read: `autosaveErrored()` and `openStep()` are identical to

@@ -26,3 +26,19 @@
              $mailable = new Mailable();
              $mailable->to($recipient->getEmail(), $recipient->getFullName());
              $mailable->from($fromUser->getEmail(), $fromUser->getFullName());
+@@ -185,9 +189,12 @@
+             ->withStageIds([$submission->getData('stageId')])
+             ->get();
+ 
+-        $fromUser = $authorAssignments->isEmpty()
+-            ? Application::get()->getRequest()->getUser()
+-            : Repo::user()->get($authorAssignments->first()->userId);
++        // The first author whose account is enabled, else the person who submits
++        $fromUser = $authorAssignments
++            ->map(fn (StageAssignment $assignment) => Repo::user()->get($assignment->userId))
++            ->filter()
++            ->first()
++            ?? Application::get()->getRequest()->getUser();
+ 
+         return $this->addQuery(
+             $submission->getId(),

@@ -4,7 +4,7 @@
 // Roles › "Disable User", the "Activity Log", the "Tasks" window; plus the read of a mailbox.
 // Copied, with small changes: the participants helpers from ../typed-participant-message-not-sent/lib.js,
 // `disableUser` from the walk of the closed pkp-e2e#1251, the wizard's helpers
-// from checks/U21/I1-1223/i1.js.
+// from checks/U21/I1-1223/i1.js, `setCopyrightNotice` from ../copyright-agreed-log-raw-placeholder/lib.js.
 const path = require('path');
 const {idle, screen} = require('../../../probe');
 const {waitForEditorReady} = require('../../../support/richtext.js');
@@ -225,6 +225,18 @@ async function enableUser(page, app, name) {
     return {disabledIcon: await list.disabledIcon(list.row(name).first()).count()};
 }
 
+/** As the signed-in manager: Settings › Workflow › "Submission" › "Author Guidance", the "Copyright Notice", "Save". */
+async function setCopyrightNotice(page, app, text) {
+    const {WorkflowSubmissionSettings} = require('../../../pages/SubmissionIntakePages.js');
+    const p = new WorkflowSubmissionSettings(page, app.contextPath, {locale: 'en'});
+    await p.goto('Author Guidance');
+    await p.guidance.type('Copyright Notice', text);
+    await p.guidance.pressSave();
+    await p.guidance.savedStatus.waitFor({timeout: T});
+    await idle(page);
+    return p.guidance.text('Copyright Notice');
+}
+
 /** The open workflow's "Activity Log": the text of its rows. */
 async function activityLog(page) {
     await page.getByRole('button', {name: 'Activity Log', exact: true}).first().click();
@@ -255,4 +267,4 @@ async function mails(app, username, since, words) {
     return out;
 }
 
-module.exports = {WORDS, T, sleep, flat, base, beginAndLeave, findRow, resumeDraft, rows, fillToReview, submit, problems, footer, footerButtons, currentStep, openWorkflow, participants, discussions, assign, disableUser, enableUser, activityLog, tasks, mails};
+module.exports = {WORDS, T, sleep, flat, base, beginAndLeave, findRow, resumeDraft, rows, fillToReview, submit, problems, footer, footerButtons, currentStep, openWorkflow, participants, discussions, assign, disableUser, enableUser, setCopyrightNotice, activityLog, tasks, mails};
