@@ -1,9 +1,9 @@
 /**
  * @file shared/playwright/pages/CustomContentPages.js
  *
- * Page objects for U09 "Custom pages & blocks"
- * (docs/specs/U09-custom-pages-and-blocks.md), shared by the OJS, OMP and
- * OPS suites. App-neutral: every on-screen word that differs per app is
+ * Page objects for U09 "Custom pages & blocks" on stable-3_5_0
+ * (lines/stable-3_5_0/docs/specs/U09-custom-pages-and-blocks.md), shared by
+ * the OJS, OMP and OPS suites. App-neutral: every on-screen word that differs per app is
  * passed in by the suite; the locators are the markup the three apps share
  * (lib/pkp templates, the Custom Block Manager and Static Pages plugins,
  * the TinyMCE bar pkp configures).
@@ -23,8 +23,8 @@
  * - BlockManager / BlockWindow — the "Custom Block Manager" window, its
  *   "Custom Blocks" list with a row's "Edit" and "Delete" (the "Delete"
  *   window), and the block window ("Block Name", "Content", "Show Name",
- *   "Save", "Cancel", the shaded page beside it, the initials button's
- *   "Edit Profile" in its top bar).
+ *   "Save", "Cancel", the "Close" control, the shaded page beside it, the
+ *   initials button's "Edit Profile" in its top bar).
  * - SidebarSetup — Settings › Website › "Appearance" › "Setup", the
  *   "Sidebar" boxes and "Save".
  * - StaticPagesTab / StaticPageWindow {OJS OMP} — the "Static Pages" tab,
@@ -33,9 +33,9 @@
  * - PublicContent — what the visitor reads: the page's heading and text,
  *   a custom block in the sidebar, the pictures of the page.
  *
- * DOM shapes from the U09 claim check (.reports/U09/screen-notes.md, the
- * kept scripts under shared/playwright/checks/U09/) and the OJS suite's
- * runs, 2026-09-24.
+ * DOM shapes from the version's claim check
+ * (.reports/U09-stable-3_5_0/screen-notes.md, the kept scripts under
+ * lines/stable-3_5_0/shared/playwright/checks/U09-stable-3_5_0/).
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
@@ -136,6 +136,21 @@ class RichTextBox extends BasePage {
             await new RichTextBox(this.page, this.page.locator(`textarea[id="${firstId}"]`), this.scope).clickBody();
             await expect(frame).toBeVisible({timeout: T});
         }
+    }
+
+    /**
+     * The box is in view: its writing area shows. Another form language's
+     * box shows only once the primary language's has been pressed (Fields
+     * "The formatted text boxes").
+     */
+    async expectInView(what = 'the "Content" box') {
+        await expect(await this.frame(), `${what} is in view`).toBeVisible({timeout: T});
+    }
+
+    /** The box is in the window and not shown yet (the primary language's box not pressed so far). */
+    async expectNotShown(what = 'the "Content" box') {
+        await expect(this.textarea, `${what} is in the window`).toHaveCount(1, {timeout: T});
+        await expect(await this.frame(), `${what} is not shown yet`).toBeHidden({timeout: T});
     }
 
     /**
@@ -482,6 +497,17 @@ async function openPreview(page, button) {
     return popup;
 }
 
+/**
+ * A press on the page beside the top window, shaded while it is open: the
+ * top shade (`div.DialogOverlay`, one per stacked window) at the left edge,
+ * where no window's panel lies. A question the browser asks is the caller's
+ * to answer.
+ */
+async function pressShade(page) {
+    const viewport = page.viewportSize() || {width: 1280, height: 720};
+    await page.locator('.DialogOverlay').last().click({position: {x: 10, y: Math.round(viewport.height / 2)}});
+}
+
 // ---------------------------------------------------------------------------
 // Settings › Website › "Plugins"
 // ---------------------------------------------------------------------------
@@ -705,6 +731,8 @@ class BlockWindow extends BasePage {
         this.showNameBox = this.form.locator('input[name="showName"]');
         this.saveButton = this.form.getByRole('button', {name: 'Save', exact: true});
         this.cancelLink = this.form.getByRole('link', {name: 'Cancel', exact: true}).or(this.form.getByRole('button', {name: 'Cancel', exact: true})).first();
+        /** The window's close control. */
+        this.closeButton = this.root.getByRole('button', {name: 'Close', exact: true});
     }
 
     async waitOpen() {
@@ -787,15 +815,9 @@ class BlockWindow extends BasePage {
         await this.cancelLink.click();
     }
 
-    /**
-     * A press on the page beside the window, shaded while it is open: the
-     * top shade (`div.DialogOverlay`, one per stacked window) at the left
-     * edge, where neither window's panel lies (screen notes ccI09). A
-     * question the browser asks is the caller's to answer.
-     */
+    /** A press on the page beside the window (`pressShade()`). */
     async pressShade() {
-        const viewport = this.page.viewportSize() || {width: 1280, height: 720};
-        await this.page.locator('.DialogOverlay').last().click({position: {x: 10, y: Math.round(viewport.height / 2)}});
+        await pressShade(this.page);
     }
 
     /** The initials button of the top bar the window carries, named by the signed-in username. */
@@ -849,7 +871,12 @@ class SidebarSetup extends BasePage {
 
     /** Tick or untick a block and "Save", waiting for "Saved". */
     async place(value, placed) {
-        await this.box(value).setChecked(placed);
+        return this.placeAll({[value]: placed});
+    }
+
+    /** Tick or untick several blocks (`{name: ticked}`), then "Save" once, waiting for "Saved". */
+    async placeAll(boxes) {
+        for (const [value, placed] of Object.entries(boxes)) await this.box(value).setChecked(placed);
         const answer = this.page.waitForResponse((r) => /\/api\/v1\/contexts\/\d+/.test(r.url()) && r.request().method() !== 'GET', {timeout: T});
         await this.saveButton.click();
         const r = await answer;
@@ -978,25 +1005,6 @@ class StaticPagesTab extends BasePage {
     topTabs() {
         return this.page.getByRole('main').getByRole('tablist').first().getByRole('tab');
     }
-
-    /**
-     * Press "Add Static Page" without waiting for its window (Rule 15: once
-     * the plugin is unticked, the window's address answers "404 Not
-     * Found"). Returns the window request's answer.
-     */
-    async pressAddFor() {
-        const answered = this.page.waitForResponse((r) => /add-?static-?page/i.test(r.url()), {timeout: T});
-        await this.addLink.click();
-        return answered;
-    }
-
-    /** The window "Error" ("An unexpected error has occurred. …") over the page. */
-    errorDialog() {
-        return this.page
-            .locator('[role="dialog"]:visible, [role="alertdialog"]:visible, [data-cy="dialog"]:visible')
-            .filter({hasText: 'An unexpected error has occurred'})
-            .last();
-    }
 }
 
 class StaticPageWindow extends BasePage {
@@ -1040,6 +1048,16 @@ class StaticPageWindow extends BasePage {
     /** Leave the boxes (the "Path" box takes the click). */
     async blur() {
         await this.pathInput.click();
+    }
+
+    /** Press the window's heading, so the box the caret is in is left. */
+    async pressHeading() {
+        await this.heading.click();
+    }
+
+    /** A press on the page beside the window (`pressShade()`). */
+    async pressShade() {
+        await pressShade(this.page);
     }
 
     /**
@@ -1132,6 +1150,14 @@ class PublicContent extends BasePage {
         return this.sidebar.locator(`[id="customblock-${name}"]`);
     }
 
+    /**
+     * The custom blocks whose whole content reads `text`: a block whose name
+     * has letters outside a to z carries them as hyphens in its id.
+     */
+    blocksReading(text) {
+        return this.customBlocks.filter({has: this.page.locator('.content').filter({hasText: new RegExp(`^\\s*${esc(text)}\\s*$`)})});
+    }
+
     /** A block's heading. */
     blockHeading(name) {
         return this.block(name).locator('h2').first();
@@ -1173,6 +1199,7 @@ module.exports = {
     StaticPageWindow,
     PublicContent,
     openPreview,
+    pressShade,
     notices,
     flat,
 };
