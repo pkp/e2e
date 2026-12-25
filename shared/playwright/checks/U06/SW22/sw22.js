@@ -95,7 +95,7 @@ forEachApp(async (app) => {
     };
     const invRows = async (page) => (await invTable(page).locator('tbody tr').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
     const rowAction = async (page, row, item) => {
-        await row.getByRole('button', {name: /management.options|^More Actions$/i}).click();
+        await row.getByRole('button', {name: /^Options$|management.options|^More Actions$/i}).click();
         await page.getByRole('menuitem', {name: item}).click();
     };
     const newRow = (page) => page.getByRole('row').filter({has: page.getByLabel(/^Select a new role/)}).last();

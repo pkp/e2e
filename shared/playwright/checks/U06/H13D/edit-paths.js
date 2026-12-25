@@ -104,7 +104,7 @@ forEachApp(async (app) => {
                 await page.locator('main').getByRole('button', {name: /^Next/}).first().click();
                 await idle(page);
             }
-            await inv.getByRole('button', {name: /management.options/i}).click();
+            await inv.getByRole('button', {name: /^Options$|management.options|^More Actions$/i}).click();
             await page.getByRole('menuitem', {name: /^Edit/}).click();
             const dlg = page.getByRole('dialog').filter({hasText: 'Edit Invitation'});
             await dlg.waitFor({timeout: T});

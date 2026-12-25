@@ -152,7 +152,7 @@ forEachApp(async (app) => {
         await gotoAccess(page, ctx);
         const row = invitationsTable(page).locator('tbody tr').filter({hasText: to});
         out.rows = await row.count();
-        await row.getByRole('button', {name: /management.options/i}).click();
+        await row.getByRole('button', {name: /^Options$|management.options|^More Actions$/i}).click();
         const items = page.getByRole('menuitem');
         await expect(items.first()).toBeVisible({timeout: 10_000});
         out.menuItems = (await items.allInnerTexts()).map((x) => flat(x, 60));

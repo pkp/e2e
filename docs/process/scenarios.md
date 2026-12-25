@@ -659,7 +659,8 @@ apps):
   is a 400: the table prints "Appear on the masthead" there and offers no
   choice. The screen's change sends the member an email the seed does not, and
   on OMP and OPS answers 500 after saving the choice (U06's register: the
-  `USER_ROLE_MASTHEAD_UPDATE` template is missing there); the seeded row
+  `USER_ROLE_MASTHEAD_UPDATE` template is missing there; `stable-3_5_0` has it
+  and sends the email); the seeded row
   equals the saved one.
 - `pastRoles[]`, each `{role, dateStart?, dateEnd?}` (`YYYY-MM-DD`, start ≤
   end ≤ today; both default to today): a role period that has ended, given and

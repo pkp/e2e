@@ -287,6 +287,7 @@ forEachApp(async (app) => {
             await signOut(vp);
             await vp.goto(link);
             await expect(vp.getByRole('heading', {name: new RegExp(`Create ${ACR[app.name]} account`)})).toBeVisible({timeout: 30_000});
+            await idle(vp); // a Username typed before the invitation has loaded is emptied (A21)
             await vp.getByLabel(/^Username/).fill(user);
             await vp.getByLabel(/^Password/).fill(pass);
             await vp.getByRole('checkbox').check();

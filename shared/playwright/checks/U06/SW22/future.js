@@ -1,5 +1,5 @@
 // U06 drift sweep SW22, Rule 8's axis: an existing Author invited to a further role
-// with a start date in the future (2026-12-01) and one in the past (2026-10-01),
+// with a start date 60 days in the future and one 60 days in the past,
 // both accepted signed out; the start date the users list and the member's Edit
 // page show afterwards (the past end is also in sw22.js "past").
 // Run twice (PROBE_RUN r1, r2), one app per lock call:
@@ -14,7 +14,8 @@ forEachApp(async (app) => {
     const {expect} = require('@playwright/test');
     const T = tag('u06sw22f');
     const facts = {app: app.name, run: process.env.PROBE_RUN || null, tag: T, dates: {}};
-    const people = {fut: '2026-12-01', pas: '2026-10-01'};
+    const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+    const people = {fut: day(60), pas: day(-60)};
     await app.api.createContext({tag: T, users: [{username: `mgr${T}`, roles: ['manager']},
         ...Object.keys(people).map((k) => ({username: `${k}${T}`, givenName: k, familyName: 'Member', roles: ['author']}))]});
     const newRow = (page) => page.getByRole('row').filter({has: page.getByLabel(/^Select a new role/)}).last();
@@ -57,7 +58,7 @@ forEachApp(async (app) => {
             await expect(usersTable(page).locator('tbody tr').first()).toBeVisible({timeout: 30_000});
             await idle(page);
             facts.dates[k].userRow = (await usersTable(page).locator('tbody tr').filter({hasText: to}).innerText()).replace(/\s+/g, ' ');
-            await usersTable(page).getByRole('row').filter({hasText: to}).getByRole('button', {name: /management.options|^More Actions$/i}).click();
+            await usersTable(page).getByRole('row').filter({hasText: to}).getByRole('button', {name: /^Options$|management.options|^More Actions$/i}).click();
             await page.getByRole('menuitem', {name: /^Edit$/}).click();
             await expect(page.getByRole('heading', {name: /Enter details/})).toBeVisible({timeout: 30_000});
             await idle(page);
