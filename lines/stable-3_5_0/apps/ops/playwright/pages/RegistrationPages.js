@@ -41,6 +41,7 @@
  */
 const {expect} = require('@playwright/test');
 const {expectFirstInWindow} = require('../../../../shared/playwright/support/error-list.js');
+const {waitForJQueryIdle} = require('../../../../shared/playwright/support/legacy.js');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
 const {legacyLoadsSettled} = require('../support/legacy.js');
 
@@ -96,6 +97,16 @@ exports.RegisterPage = class RegisterPage extends BasePage {
      */
     async gotoFrench(contextPath) {
         await this.page.goto(this.contextUrl(contextPath, '/fr_CA/user/register'));
+    }
+
+    /**
+     * The same address with "/en" in it, for a visitor whose session is in
+     * another language (Rule 1).
+     *
+     * @param {string} contextPath
+     */
+    async gotoEnglish(contextPath) {
+        await this.page.goto(this.contextUrl(contextPath, '/en/user/register'));
     }
 
     /**
@@ -328,11 +339,16 @@ exports.RegisterPage = class RegisterPage extends BasePage {
      * The refused page as it opens: the address ends in "#formErrors", the
      * page is scrolled down, the "Register" heading is out of the window
      * (its presence the positive control of that read), and the refusal
-     * list is the first thing in the window (`expectFirstInWindow()`).
+     * list is the first thing in the window but, in some loads, for the
+     * line "Required fields are marked with an asterisk: *". The list's
+     * script jumps while the page is still being laid out and can stop
+     * 40 px short, so the list's top may stand as far down as that line
+     * and the gap under it reach, and no further.
      */
     async expectErrorListAtWindowTop() {
         await expect(this.page).toHaveURL(/#formErrors$/);
         await this.stylesApplied();
+        await expect(this.errorBox).toBeInViewport();
         await expect.poll(() => this.page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
         await expectFirstInWindow(this.page, this.errorBox);
         await expect(this.heading).toHaveCount(1);
@@ -534,6 +550,13 @@ exports.ProfileNameTabs = class ProfileNameTabs extends BasePage {
         await expect(this.heading).toBeVisible({timeout: 20_000});
     }
 
+    /** The profile a link opened ("Edit My Profile"): its Identity tab loaded and settled. */
+    async expectIdentityOpen() {
+        await expect(this.heading).toBeVisible({timeout: 20_000});
+        await expect(this.identityForm).toBeVisible({timeout: 20_000});
+        await waitForJQueryIdle(this.page);
+    }
+
     async selectIdentity() {
         await this.identityTab.click();
         await expect(this.identityForm).toBeVisible({timeout: 20_000});
@@ -598,6 +621,45 @@ exports.ProfileNameTabs = class ProfileNameTabs extends BasePage {
         await expect(box('en')).toHaveValue(value);
         await this.putCursorIn(box('en'));
         await expect(box('fr_CA')).toHaveCount(0);
+    }
+
+    /** Every language's box of a field (`givenName`, `familyName`, `affiliation`) on either tab. */
+    languageBoxes(field) {
+        return this.page
+            .locator('form#identityForm, form#contactForm')
+            .locator(`input[name^="${field}["]`);
+    }
+
+    /** Click into "Given Name" once the tab has settled; the cursor is in the box after it. */
+    async clickGivenName() {
+        await waitForJQueryIdle(this.page);
+        await this.givenName('en').click();
+        await expect(this.givenName('en')).toBeFocused();
+    }
+
+    /** The small panels that hold a field's other languages' boxes, on either tab. */
+    get languagePanels() {
+        return this.page
+            .locator('form#identityForm, form#contactForm')
+            .locator('.localization_popover');
+    }
+
+    /**
+     * Click into "Given Name": its French box, out of sight until then (the
+     * control), opens beside it (`form/textInput.tpl`).
+     */
+    async pressIntoGivenName() {
+        await expect(this.givenName('fr_CA')).toBeHidden();
+        await this.clickGivenName();
+        await expect(this.givenName('fr_CA')).toBeVisible();
+    }
+
+    /** Click into "Affiliation" on the Contact tab: the same for its French box. */
+    async pressIntoAffiliation() {
+        await waitForJQueryIdle(this.page);
+        await expect(this.affiliation('fr_CA')).toBeHidden();
+        await this.affiliation('en').click();
+        await expect(this.affiliation('fr_CA')).toBeVisible();
     }
 };
 

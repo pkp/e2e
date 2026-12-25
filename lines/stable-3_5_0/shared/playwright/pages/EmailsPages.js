@@ -817,14 +817,14 @@ exports.ManageEmailsPage = class ManageEmailsPage extends BasePage {
     }
 
     /** "Add Template": a further template for the mailable, saved (U34). */
-    async addTemplate(win, {name, subject, bodyHtml}) {
+    async addTemplate(win, {name, subject, bodyHtml, locale = 'en'}) {
         await win.getByRole('button', {name: 'Add Template', exact: true}).click();
         const form = this.templateWindow();
-        await expect(form.locator('input[name^="name"]')).toBeVisible({timeout: 30_000});
-        await form.locator('input[name^="name"]').first().fill(name);
-        await form.locator('input[name^="subject"]').first().fill(subject);
-        const id = await visibleEditorId(this.page, form);
-        await setEditorContent(this.page, id, bodyHtml);
+        await expect(this.nameBox(locale)).toBeVisible({timeout: 30_000});
+        await this.nameBox(locale).fill(name);
+        await this.subjectBox(locale).fill(subject);
+        await waitEditor(this.page, this.bodyId(locale));
+        await setEditorContent(this.page, this.bodyId(locale), bodyHtml);
         await this.save(form);
         await expect(win.getByRole('listitem').filter({hasText: name})).toBeVisible({timeout: 30_000});
     }

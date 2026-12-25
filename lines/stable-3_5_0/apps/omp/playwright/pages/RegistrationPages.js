@@ -14,9 +14,9 @@
  * userRegisterComplete.tpl and lib/pkp/templates/user/userGroups.tpl.
  */
 const {expect} = require('@playwright/test');
-const {expectFirstInWindow} = require('../../../../shared/playwright/support/error-list.js');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
-const {legacyLoadsSettled} = require('../../../../shared/playwright/support/legacy.js');
+const {legacyLoadsSettled, waitForLegacyFormSettled} = require('../../../../shared/playwright/support/legacy.js');
+const {expectFirstInWindow} = require('../../../../shared/playwright/support/error-list.js');
 const {expectTextsInAnyOrder} = require('../../../../shared/playwright/support/order.js');
 
 /**
@@ -82,11 +82,16 @@ exports.RegisterPage = class RegisterPage extends BasePage {
      * The refused page as it opens: the address ends in "#formErrors", the
      * page is scrolled down, the "Register" heading is out of the window
      * (its presence the positive control of that read), and the refusal
-     * list is the first thing in the window (`expectFirstInWindow()`).
+     * list is the first thing in the window but, in some loads, for the
+     * line "Required fields are marked with an asterisk: *". The list's
+     * script jumps while the page is still being laid out and can stop
+     * 40 px short, so the list's top may stand as far down as that line
+     * and the gap under it reach, and no further.
      */
     async expectErrorListAtWindowTop() {
         await expect(this.page).toHaveURL(/#formErrors$/);
         await this.stylesApplied();
+        await expect(this.errorList).toBeInViewport();
         await expect.poll(() => this.scrollY()).toBeGreaterThan(0);
         await expectFirstInWindow(this.page, this.errorList);
         await expect(this.heading).toHaveCount(1);
@@ -428,8 +433,32 @@ exports.ProfileNotificationsTab = class ProfileNotificationsTab extends BasePage
 };
 
 /**
+ * The Login page's "Forgot your password?" and the "Reset Password" page it
+ * opens (`login/lostPassword`; spec fn-g).
+ */
+exports.ResetPasswordPage = class ResetPasswordPage extends BasePage {
+    constructor(page) {
+        super(page);
+        this.heading = page.getByRole('heading', {name: 'Reset Password', exact: true});
+        this.form = page.locator('form#lostPasswordForm');
+        this.email = this.form.locator('input#email');
+        this.submitButton = this.form.getByRole('button', {name: 'Reset Password', exact: true});
+    }
+
+    /** Press "Forgot your password?" on the Login page on screen. */
+    async openFromLogin() {
+        await this.page
+            .locator('form#login')
+            .getByRole('link', {name: 'Forgot your password?', exact: true})
+            .click();
+    }
+};
+
+/**
  * The profile page's "Identity" and "Contact" tabs, read for the `[en]`
- * boxes a registration on another language's page copied into (Rule 16).
+ * boxes a registration on another language's page copied into and, on a
+ * press whose form languages include that language, for the box that holds
+ * the value beside each of them (Rule 16).
  */
 exports.ProfileNameTabs = class ProfileNameTabs extends BasePage {
     constructor(page) {
@@ -483,5 +512,30 @@ exports.ProfileNameTabs = class ProfileNameTabs extends BasePage {
         await box('en').click();
         await expect(box('fr_CA')).toBeVisible();
         await expect(box('fr_CA')).toHaveValue(value);
+    }
+
+    /** Every box of one language on a tab's form, whatever the field. */
+    localeBoxes(form, locale) {
+        return form.locator(`[name$="[${locale}]"]`);
+    }
+
+    /**
+     * Click into a box and leave the cursor there. Boxes of other languages
+     * beside it, where the press has them, open on that focus, which the
+     * page's own script watches only once it has bound the field (a click
+     * before that opens nothing).
+     */
+    async clickInto(form, box) {
+        await waitForLegacyFormSettled(this.page, form);
+        const field = form.locator('.localization_popover_container').filter({has: box});
+        await expect
+            .poll(() =>
+                field.evaluateAll((els) =>
+                    els.every((el) => window.jQuery(el).data('pkp.handler') !== undefined)
+                )
+            )
+            .toBe(true);
+        await box.click();
+        await expect(box).toBeFocused();
     }
 };

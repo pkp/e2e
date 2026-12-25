@@ -31,8 +31,8 @@
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
-const {expectFirstInWindow} = require('../../../../shared/playwright/support/error-list.js');
 const {legacyLoadsSettled} = require('../../../../shared/playwright/support/legacy.js');
+const {expectFirstInWindow} = require('../../../../shared/playwright/support/error-list.js');
 const {expectTextsInAnyOrder} = require('../../../../shared/playwright/support/order.js');
 
 /** The front-end user navigation: "Register" / "Login" or the username menu. */
@@ -387,11 +387,16 @@ exports.RegisterPage = class RegisterPage extends BasePage {
      * The refused page as it opens: the address ends in "#formErrors", the
      * page is scrolled down, the "Register" heading is out of the window
      * (its presence the positive control of that read), and the refusal
-     * list is the first thing in the window (`expectFirstInWindow()`).
+     * list is the first thing in the window but, in some loads, for the
+     * line "Required fields are marked with an asterisk: *". The list's
+     * script jumps while the page is still being laid out and can stop
+     * 40 px short, so the list's top may stand as far down as that line
+     * and the gap under it reach, and no further.
      */
     async expectErrorListAtTop() {
         await expect(this.page).toHaveURL(/#formErrors$/);
         await this.stylesApplied();
+        await expect(this.errors).toBeInViewport();
         await expect.poll(() => this.scrollOffset()).toBeGreaterThan(0);
         await expectFirstInWindow(this.page, this.errors);
         await expect(this.heading).toHaveCount(1);

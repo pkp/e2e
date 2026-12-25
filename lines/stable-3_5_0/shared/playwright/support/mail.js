@@ -50,6 +50,12 @@ class PkpMail {
             query += ` "${contains}"`;
         }
         const result = await this._get('/api/v1/search', {query});
+        // Mailpit's `to:` matches a part of an address: ann@mail.test finds joann@mail.test too.
+        if (/^[^@\s<>]+@[^@\s<>]+$/.test(to)) {
+            const address = to.toLowerCase();
+            result.messages = (result.messages || []).filter((m) =>
+                (m.To || []).some((recipient) => recipient.Address.toLowerCase() === address));
+        }
         if (since) {
             const from = new Date(since).getTime();
             result.messages = (result.messages || []).filter((m) => new Date(m.Created).getTime() >= from);

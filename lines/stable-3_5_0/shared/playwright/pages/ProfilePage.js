@@ -409,6 +409,31 @@ exports.ProfilePage = class ProfilePage extends BasePage {
         return message;
     }
 
+    /** The context's name in the top bar, a link to its homepage. */
+    contextNameLink() {
+        return this.page.locator('a.app__contextTitle').first();
+    }
+
+    /**
+     * Press the context's name in the top bar while the open tab holds an
+     * unsent change, choose to leave in the browser's own leave-page question
+     * (Rule 2e), and wait for the page to be left. Returns the question's
+     * type (`beforeunload`; the browser words it itself, so Playwright gets
+     * no message). Fails when no question comes. A test that answers every
+     * dialog with a handler of its own does not call this.
+     */
+    async leaveByContextName() {
+        let type = null;
+        const answered = this.page.waitForEvent('dialog', {timeout: 30_000}).then(async (dialog) => {
+            type = dialog.type();
+            await dialog.accept();
+        });
+        await this.contextNameLink().click();
+        await answered;
+        await this.page.waitForURL((url) => !/\/user\/profile/.test(url.pathname), {timeout: 30_000});
+        return type;
+    }
+
     /** The currently visible tab panel. */
     panel() {
         return this.tabs.locator('.ui-tabs-panel:visible');
@@ -770,6 +795,25 @@ exports.ProfilePage = class ProfilePage extends BasePage {
     }
 
     /**
+     * Type an interest and leave it unended, with nothing suggested for it:
+     * the lookup of the whole word is answered and no suggestion stands, so a
+     * "Save" pressed next takes the word (Rule 8d; A33 is the suggested
+     * case). Give a word with a random ending, short enough to leave room on
+     * its line (A32).
+     */
+    async typeInterestUnsuggested(text) {
+        const looked = this.page.waitForResponse(
+            (response) => /\/vocabs\/interests/.test(response.url()) && new URL(response.url()).searchParams.get('term') === text,
+            {timeout: 30_000}
+        );
+        await this.typeInterest(text);
+        await looked;
+        await waitForJQueryIdle(this.page);
+        await expect(this.interestSuggestions().filter({visible: true})).toHaveCount(0);
+        await expect(this.interestsInput()).toHaveValue(text);
+    }
+
+    /**
      * Type one interest and end it with Enter or a comma (both add a chip).
      *
      * @param {string} text
@@ -818,6 +862,22 @@ exports.ProfilePage = class ProfilePage extends BasePage {
     /** The uploader's error line (a refused file's sentence). */
     uploaderError() {
         return this.form('public').locator('#plupload .pkpUploaderError');
+    }
+
+    /** The stored picture under "Profile Image" (absent without one). */
+    profileImage() {
+        return this.form('public').getByRole('img', {name: 'Profile Image', exact: true});
+    }
+
+    /** The stored picture has loaded and is `width` × `height` pixels itself (Rule 9a). */
+    async expectProfileImageSize(width, height) {
+        await expect(this.profileImage()).toBeVisible();
+        await expect
+            .poll(
+                () => this.profileImage().evaluate((img) => (img.complete ? [img.naturalWidth, img.naturalHeight] : null)),
+                {message: "the stored profile image's own size", timeout: 30_000}
+            )
+            .toEqual([width, height]);
     }
 
     /** The "Delete" button under an existing image (absent without one). */
