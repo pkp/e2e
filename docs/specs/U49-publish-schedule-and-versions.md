@@ -281,8 +281,11 @@ In French most of its headings and descriptions are raw codes
    <sup>n</sup>
 6a. **When a scheduled date arrives.** A press checks its scheduled books
    once a day, with nobody pressing anything, and publishes every book
-   whose date has come. That works when someone opening a page of the
-   press sets the check off. Run by cron, or set off by the site's
+   whose date has come. The check falls due in the first minute after
+   midnight (UTC on a fresh install); a night on which nothing sets it off
+   in that minute is missed, and the books wait for the next. It works
+   when someone opening a page of the press sets it off. Run by cron (the
+   command to run it by hand is in the footnote), or set off by the site's
    address with no press in it, the check fails at the first book it
    publishes. That book is live; the others due stay "Scheduled" until
    the next day's check, which again publishes one ⚠ [OMP2](#omp2). A
@@ -422,7 +425,9 @@ In French most of its headings and descriptions are raw codes
     version is created without it ⚠ [A16](#a16). The request may also carry
     the new
     version's stage and its major and minor numbers, the three that make
-    up its name ("Version of Record 1.0"). A name already in use, or
+    up its name ("Version of Record 1.0"); the fields' names are in the
+    footnotes <sup>[f-a26](#fn-a26)</sup>, the cover's in
+    <sup>[f-a12](#fn-a12)</sup>. A name already in use, or
     numbers that skip ahead, are accepted; and a version made this way
     adds no line to the Activity Log and sends the Author no email
     ⚠ [A26](#a26).
@@ -2199,9 +2204,9 @@ Basis: probe, 2026-12-25. <sup>[f-omp3](#fn-omp3)</sup>
 **OMP4 — The Activity Log names someone who did nothing as the publisher of a scheduled book** · 🐞 · low.
 When the daily check publishes a scheduled book, the Activity Log should
 name nobody, or the person who scheduled it. Instead it names whoever
-set the check off. If a signed-in Reviewer opened a page of the press,
+set the check off. If another book's Author, signed in, opened a page of the press,
 "The submission was published." and "{user} moved this submission to the
-Done stage." both carry the Reviewer's name. If the visitor was signed
+Done stage." both carry that Author's name. If the visitor was signed
 out, the first line has no name and the second names an assigned editor
 who pressed nothing; run by cron, both name the site's administrator.
 Basis: probe, 2026-12-25. <sup>[f-omp4](#fn-omp4)</sup>
@@ -2726,10 +2731,14 @@ submissions whose date has arrived. Run on OMP 2026-12-24 with
 `php lib/pkp/tools/scheduler.php test` and the task's name, the books'
 `date_published` first set to that day in the database: fn-omp2 (two
 books due), fn-omp3 (a new version due beside a published one). Not
-driven: cron's own `scheduler.php run` at 00:00, and DOIs created "Upon
-publication" on this path. The built-in task runner, set off by a page
-of the press on 2026-12-25 (signed out, and signed in as a Reviewer),
-published the books due and told their Authors (fn-omp2).
+driven: DOIs created "Upon publication" on this path. Cron's own
+`scheduler.php run`, in the due minute, ends the same way (the report on
+OMP2). The due minute and the missed night: the walks of
+`docs/issues/pkp-lib-14036-press-server-automatic-doi-deposit-never-runs.md`,
+which reads the same scheduler. The built-in task runner, set off by a page
+of the press on 2026-12-25 (signed out, and signed in as another book's Author),
+published the one ordinary book due in each check and told its Author; two
+books due at once are fn-omp2's walk.
 
 <a id="fn-o"></a>
 **o** — `validatePublish()`: shared — `publication.required.declined`
@@ -4082,7 +4091,7 @@ check fail (exit code 0).
 **f-omp4** — `publish()` logs the request's user; `ApplyDoneWorkflowStage`
 takes the request's user, else the earliest assigned editor, a manager
 or the administrator. Run 2026-12-25 on the default dataset, twice, the
-log read as `dbarnes`: set off by a page `aclark` (a Reviewer) opened,
+log read as `dbarnes`: set off by a page `aclark` (another book's Author) opened,
 "Arthur Clark" on both lines; by a signed-out visitor, an empty user on
 "The submission was published." and "Daniel Barnes moved this submission
 to the Done stage."; by `scheduler.php`, "admin admin" on both.
