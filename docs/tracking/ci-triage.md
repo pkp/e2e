@@ -1825,6 +1825,16 @@ trips.
   reviewer's ORCID?" (`U04-orcid-integration.spec.js:714`), and the page snapshot shows the Workflow page
   without it. Not diagnosed. **Watch condition**: a second sighting; then read whether the row's menu was
   redrawn under the click.
+- **OJS U21 S3's "Saved for Later" page not shown in 45 s** (OJS, once, on
+  `stable-3_5_0`). First attempt red and the retry green in CI run
+  [51693961572](https://github.com/pkp-e2e-bot/e2e/actions/runs/51693961572)
+  (2026-12-25, ojs 2/3, the 3.5 build of U05, which touches neither the
+  test nor its page object); green in the run before it, 51693391439.
+  `SubmissionWizardPage.saveForLater()`
+  (`lines/stable-3_5_0/apps/ojs/playwright/pages/SubmissionWizardPage.js:893`),
+  pressed right after the rail's step back to "Details" on the second draft:
+  the page still showed Details with "Save for Later" enabled and "Last saved
+  45 seconds ago", so the press looks lost, not slow. The trace was not read.
 
 - **OJS U14 S3's report panel not over the comment panel** (OJS, once, pkp/ojs hook run
   [50829995590](https://github.com/pkp/ojs/actions/runs/50829995590), 2026-12-21, ojs 1/3; green on the
