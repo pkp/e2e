@@ -102,6 +102,9 @@ trips.
 
 - **GitHub fetches time out at checkout or the submodule step** (any app, any shard, the run's first minutes): `fatal: unable to access 'https://github.com/pkp/<repo>/': Connection timed out after 300… milliseconds`, then "Fetched in submodule path … but it did not contain <sha>", the job red before any test. GitHub's side; `gh run rerun --failed` clears it. Seen 2026-12-18 (runs 50396681052, 50396681720: seven and one jobs, ui-library, pkp-lib, citationStyleLanguage, makeSubmission).
 
+- **A package's zip refused with HTTP 429 at `composer install`** (one shard, no test ran). Run
+  [51765340710](https://github.com/pkp-e2e-bot/e2e/actions/runs/51765340710), 2026-12-25, ops 2/3 on
+  `stable-3_5_0`: `codeload.github.com` refused `mpdf/mpdf`. `gh run rerun --failed` was green. Once.
 - **Weblate's `languages.csv` refused with HTTP 429 or 503 at `composer install`** (any app, a whole shard). pkp-lib's `ComposerScript::weblateFilesDownload()` (`post-install-cmd`) logs "The Weblate file 'languages.csv' cannot be downloaded! Curl error: The requested URL returned error: 429" and exits 0, so the step stays green; with no `lib/pkp/lib/weblateLanguages/languages.json` every PHP entry point dies with "Failed to load Weblate locales" (`Locale.php:471`), the bootstrap's `installTest.php` and the reset before the serial pass fail, and every test of the shard is red in under a second (the job then sat 90 minutes on the database wait). Sighted once: pkp/ops `main` hook run [47269030239](https://github.com/pkp/ops/actions/runs/47269030239) (2026-12-04, `b8ba38ceb1`, the merge of ops#1510, shard 3/3; shards 1 and 2 green), the same commit green on a pkp-e2e dispatch. Again 2026-12-24 and 25, with HTTP 503, one shard each time: dispatch [51605559449](https://github.com/pkp-e2e-bot/e2e/actions/runs/51605559449) (OMP 2/3), pushes [51686592931](https://github.com/pkp/e2e/actions/runs/51686592931) (OMP 3/3), [51688905780](https://github.com/pkp/e2e/actions/runs/51688905780) (OPS 3/3) and [51695147723](https://github.com/pkp/e2e/actions/runs/51695147723) (OMP 2/3). **Fixed 2026-12-25** (housekeeping): `run-app.yml` looks for `languages.json` after `composer install` and runs `composer run-script weblateFilesDownload` again after 10, 20, 40 and 80 s, then fails the step by name. **Watch condition**: the step red after its five tries, or "Failed to load Weblate locales" in a job whose install step was green.
 
 - **U10 S4 the Installed Plugins grid shows no Custom Block Manager
@@ -1827,7 +1830,7 @@ trips.
   reviewer's ORCID?" (`U04-orcid-integration.spec.js:714`), and the page snapshot shows the Workflow page
   without it. Not diagnosed. **Watch condition**: a second sighting; then read whether the row's menu was
   redrawn under the click.
-- **OJS U21 S3's "Saved for Later" page not shown in 45 s** (OJS, once, on
+- **OJS U21 S3's "Saved for Later" page not shown in 45 s** (OJS, twice, on
   `stable-3_5_0`). First attempt red and the retry green in CI run
   [51693961572](https://github.com/pkp-e2e-bot/e2e/actions/runs/51693961572)
   (2026-12-25, ojs 2/3, the 3.5 build of U05, which touches neither the
@@ -1836,7 +1839,11 @@ trips.
   (`lines/stable-3_5_0/apps/ojs/playwright/pages/SubmissionWizardPage.js:893`),
   pressed right after the rail's step back to "Details" on the second draft:
   the page still showed Details with "Save for Later" enabled and "Last saved
-  45 seconds ago", so the press looks lost, not slow. The trace was not read.
+  45 seconds ago", so the press looks lost, not slow. The trace was not read. Seen again the
+  same day in run
+  [51763957983](https://github.com/pkp-e2e-bot/e2e/actions/runs/51763957983)
+  (ojs 3/3, the 3.5 build of U07, which touches neither file either): the same
+  wait, green on the retry. Next: read that run's trace.
 
 - **OJS U14 S3's report panel not over the comment panel** (OJS, once, pkp/ojs hook run
   [50829995590](https://github.com/pkp/ojs/actions/runs/50829995590), 2026-12-21, ojs 1/3; green on the
