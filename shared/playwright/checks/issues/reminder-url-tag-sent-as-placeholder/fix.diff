@@ -1,0 +1,38 @@
+--- a/lib/pkp/controllers/grid/users/reviewer/form/ReviewReminderForm.php
++++ b/lib/pkp/controllers/grid/users/reviewer/form/ReviewReminderForm.php
+@@ -30,6 +30,7 @@
+ use PKP\log\event\PKPSubmissionEventLogEntry;
+ use PKP\log\SubmissionEmailLogEventType;
+ use PKP\mail\mailables\ReviewRemind;
++use PKP\mail\variables\ContextEmailVariable;
+ use PKP\mail\variables\ReviewAssignmentEmailVariable;
+ use PKP\notification\Notification;
+ use PKP\security\Validation;
+@@ -112,7 +113,7 @@
+     {
+         $templateMgr = TemplateManager::getManager($request);
+         $templateMgr->assign('emailVariables', [
+-            'passwordResetUrl' => __('common.url'),
++            ContextEmailVariable::PASSWORD_LOST_URL => __('user.login.resetPassword'),
+         ]);
+         // Provide templates for the <select>
+         $templates = $this->getEmailTemplates();
+--- a/lib/pkp/classes/controllers/grid/users/reviewer/PKPReviewerGridHandler.php
++++ b/lib/pkp/classes/controllers/grid/users/reviewer/PKPReviewerGridHandler.php
+@@ -61,6 +61,7 @@
+ use PKP\mail\mailables\ReviewerUnassign;
+ use PKP\mail\mailables\ReviewRemind;
+ use PKP\mail\traits\Sender;
++use PKP\mail\variables\ContextEmailVariable;
+ use PKP\mail\variables\ReviewAssignmentEmailVariable;
+ use PKP\notification\Notification;
+ use PKP\notification\PKPNotificationManager;
+@@ -1028,7 +1029,7 @@
+         return new JSONMessage(true, [
+             'body' => Mail::compileParams($template->getLocalizedData('body'), $data),
+             'variables' => [
+-                'passwordResetUrl' => __('common.url'),
++                ContextEmailVariable::PASSWORD_LOST_URL => __('user.login.resetPassword'),
+             ],
+         ]);
+     }
