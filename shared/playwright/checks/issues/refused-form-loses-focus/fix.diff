@@ -1,0 +1,110 @@
+--- a/lib/ui-library/src/components/Form/FormErrors.vue
++++ b/lib/ui-library/src/components/Form/FormErrors.vue
+@@ -1,5 +1,5 @@
+ <template>
+-	<div class="pkpFormErrors">
++	<div class="pkpFormErrors" tabindex="-1">
+ 		<Icon icon="Error" class="h-5 w-5" :inline="true" />
+ 		{{ message }}
+ 		<ul class="-screenReader">
+--- a/lib/ui-library/src/components/Form/FormPage.vue
++++ b/lib/ui-library/src/components/Form/FormPage.vue
+@@ -25,6 +25,7 @@
+ 		>
+ 			<FormErrors
+ 				v-if="Object.keys(errors).length && showErrorFooter"
++				ref="formErrors"
+ 				:errors="errors"
+ 				:fields="fields"
+ 				@show-field="showField"
+@@ -59,10 +60,9 @@
+ 			</PkpButton>
+ 			<PkpButton
+ 				v-if="submitButton"
++				ref="submitButton"
+ 				v-bind="submitButton"
+-				:disabled="
+-					isSaving || !canSubmit || (isLastPage && !!Object.keys(errors).length)
+-				"
++				:disabled="isSubmitDisabled"
+ 				@click="submit"
+ 			>
+ 				{{ submitButton.label }}
+@@ -131,6 +131,7 @@
+ 		return {
+ 			hasRecentSave: false,
+ 			recentSaveInterval: null,
++			submitHadFocus: false,
+ 		};
+ 	},
+ 	computed: {
+@@ -165,6 +166,31 @@
+ 			}
+ 			return '';
+ 		},
++
++		/**
++		 * Is the submit button disabled?
++		 *
++		 * @return {Boolean}
++		 */
++		isSubmitDisabled() {
++			return (
++				this.isSaving ||
++				!this.canSubmit ||
++				(this.isLastPage && !!Object.keys(this.errors).length)
++			);
++		},
++	},
++	watch: {
++		/**
++		 * A disabled button loses the focus. This runs before the button is
++		 * disabled in the DOM, so remember whether it has the focus now.
++		 */
++		isSubmitDisabled(isDisabled) {
++			if (isDisabled) {
++				this.submitHadFocus =
++					this.$refs.submitButton?.$el === document.activeElement;
++			}
++		},
+ 	},
+ 	mounted() {
+ 		/**
+@@ -179,6 +205,12 @@
+ 			}
+ 		}, 250);
+ 	},
++	updated() {
++		if (this.submitHadFocus && !this.isSaving) {
++			this.submitHadFocus = false;
++			this.restoreFocus();
++		}
++	},
+ 	unmounted() {
+ 		clearInterval(this.recentSaveInterval);
+ 	},
+@@ -204,6 +236,24 @@
+ 		},
+ 
+ 		/**
++		 * Give the focus back once the form has been saved or refused: to the
++		 * list of errors, to the first refused field when the form shows no
++		 * list, or to the submit button when there is no error. Leave it alone
++		 * when the user has moved it in the meantime.
++		 */
++		restoreFocus() {
++			const submitButton = this.$refs.submitButton?.$el;
++			if (![document.body, submitButton].includes(document.activeElement)) {
++				return;
++			}
++			const target = Object.keys(this.errors).length
++				? (this.$refs.formErrors?.$el ??
++					this.$el.querySelector('[aria-invalid="true"]'))
++				: submitButton;
++			target?.focus();
++		},
++
++		/**
+ 		 * Request the previous page
+ 		 */
+ 		previousPage() {

@@ -1,0 +1,57 @@
+--- a/lib/ui-library/src/components/Form/FormErrors.vue
++++ b/lib/ui-library/src/components/Form/FormErrors.vue
+@@ -1,5 +1,5 @@
+ <template>
+-	<div class="pkpFormErrors">
++	<div class="pkpFormErrors" tabindex="-1">
+ 		<Icon icon="Error" class="h-5 w-5" :inline="true" />
+ 		{{ message }}
+ 		<ul class="-screenReader">
+@@ -75,6 +75,14 @@
+ 	},
+ 	methods: {
+ 		/**
++		 * Move keyboard focus to the error summary so assistive technology
++		 * users land where the validation feedback is displayed.
++		 */
++		focus() {
++			this.$el.focus();
++		},
++
++		/**
+ 		 * Emit an event to display the next error in the list
+ 		 */
+ 		showNextError() {
+--- a/lib/ui-library/src/components/Form/FormPage.vue
++++ b/lib/ui-library/src/components/Form/FormPage.vue
+@@ -25,6 +25,7 @@
+ 		>
+ 			<FormErrors
+ 				v-if="Object.keys(errors).length && showErrorFooter"
++				ref="formErrors"
+ 				:errors="errors"
+ 				:fields="fields"
+ 				@show-field="showField"
+@@ -166,6 +167,22 @@
+ 			return '';
+ 		},
+ 	},
++	watch: {
++		errors(newErrors, oldErrors) {
++			if (
++				!this.isCurrentPage ||
++				!this.showErrorFooter ||
++				!Object.keys(newErrors).length ||
++				Object.keys(oldErrors || {}).length
++			) {
++				return;
++			}
++
++			this.$nextTick(() => {
++				this.$refs.formErrors?.focus();
++			});
++		},
++	},
+ 	mounted() {
+ 		/**
+ 		 * Set an interval timer to check if there is a recent save
