@@ -1857,15 +1857,21 @@ trips.
   **Next**: read a trace, then press until the page answers, as the footer's
   buttons are (`pressUntil()`).
 
-- **OMP U49 S14's "Date Published" back at the old date after a good save** (OMP, once, on
+- **OMP U49 S14's "Date Published" back at the old date after a good save** (OMP, twice, on
   `stable-3_5_0`). First attempt red and the retry green in CI run
   [51799735499](https://github.com/pkp-e2e-bot/e2e/actions/runs/51799735499) (2026-12-25, omp 3/3, the 3.5
   build of U09, which touches neither the test nor its page object). `saveEntry()`
   (`lines/stable-3_5_0/apps/omp/playwright/pages/PublishSchedulePages.js:267`), called from the test's line
   148 right after "Catalog Entry" was opened again: the version's write answered 200 and "Saved" showed, but
   the box read "2030-01-01" for 10 s where today's date had been typed. Only the retry has a trace, so whether
-  the write carried the new date is not known. Not diagnosed. **Watch condition**: a second sighting; then
-  check the date in the write's request.
+  the write carried the new date is not known.
+  Second sighting the same evening, run
+  [51842397076](https://github.com/pkp-e2e-bot/e2e/actions/runs/51842397076) (omp 3/3, the 3.5 build of U10,
+  again green on the retry), with the same lines and values. Not diagnosed. A lead, from the helper alone:
+  `pressEntrySave()` (line 251) types right after the page was opened again and never reads the box back before
+  "Save", so a late load of the version could put the stored date back first. **Next**: check the date in the
+  write's request (`postData()` in the helper's own assertion does it); when it carries the old one, read the box
+  back before the press.
 
 - **OJS U14 S3's report panel not over the comment panel** (OJS, once, pkp/ojs hook run
   [50829995590](https://github.com/pkp/ojs/actions/runs/50829995590), 2026-12-21, ojs 1/3; green on the
