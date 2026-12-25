@@ -22,34 +22,43 @@
  * Not asserted here, by register ID (a 🐞 is never asserted as the contract,
  * a ❓ is parked; the spec's Coverage section records the rest): A2, A4, A5,
  * A6, A7, A8, A9, A10, A11, A12, A14, A17, A18, A19, A20, A21, A22, A23,
- * A25, A27, OPS2, OPS3. A13 and A16 are passed by S12, which reads the first
- * contributor's name and ORCID field as today's screen shows them.
+ * A25, A27, A29, A30, A31, A32, A33, A34, OPS2, OPS3. A13 and A16 are passed
+ * by S12, which reads the first contributor's name and ORCID field as today's
+ * screen shows them.
+ *
+ * Where Identity's and Contact's message shows depends on the window (Rule
+ * 2a): inside the tab with the tab's top on screen, at the top right with it
+ * scrolled away. The suite's window is Playwright's usual 1280 × 720, where
+ * the short Identity form keeps its top on screen (S2) and pressing "Save" at
+ * the end of the long Contact form scrolls its top away (S3, S11, S12); S3
+ * saves once in a window 2400 pixels high, where the whole Contact tab fits.
  *
  * Isolation: every account that changes is a throwaway user in a scratch
  * server seeded through the scenario endpoint (unique tags naming the app;
- * the scenario API rejects reviewer roles on OPS, and none is asked for);
- * the roster and `publicknowledge` are only read (S1). Scenario 10 runs as
- * a scratch server's own Preprint Server Manager rather than `manager.maya`,
- * so no seeded user's notification choices are touched (PRINCIPLES A7).
- * Every sign-in that a scenario may end (sign-out, password change,
- * impersonation) or move into French (S2's manager reads Users & Roles in
- * French, which flips that session's language) happens in the test's own
- * fresh browser context through the real Login form, never through the
- * shared .auth cache; the cached identities used are `reader.rosa` (S1's
- * control read) and the scratch managers that only read (S6). Mailpit reads
- * are scoped by the throwaway recipient (PRINCIPLES A8) and every silence
- * claim is bounded by a message the test itself triggers. A refused image
- * upload raises a browser alert (Rule 9a), so S7 records every dialog
- * before its uploads, and S4's third browser records the alert of its tab
- * press, signed out by the save elsewhere (Rule 6a); S3 answers the
- * unsaved-changes question itself; S9 answers the delete question. S9's "application" is a request the test
- * sends itself from a cookie-less request context, `GET {server}/api/v1/
- * submissions` with the key as a bearer token, the direct call the scenario
- * names (footnote s). S5 makes the French "Signature" box slow to start
- * with the A24 report's init script (footnote s) and, instead of the
- * footnote's "about 4 seconds", waits for that box's editor to come up
- * after each step: the marker check that failed under A24 runs 500 ms
- * after the form is built, so it has run by then. No hard-coded waits.
+ * the scenario API rejects reviewer roles on OPS, and none is asked for); the
+ * roster and `publicknowledge` are only read (S1). Scenario 10 runs as a
+ * scratch server's own Preprint Server Manager rather than `manager.maya`, so
+ * no seeded user's notification choices are touched (PRINCIPLES A7). Every
+ * sign-in that a scenario may end (sign-out, password change, impersonation)
+ * or move into French (S2's manager reads Users & Roles in French, which
+ * flips that session's language) happens in the test's own fresh browser
+ * context through the real Login form, never through the shared .auth cache;
+ * the cached identities used are `reader.rosa` (S1's control read) and S6's
+ * scratch manager, who works in the two scratch servers alone. Mailpit reads are scoped by the
+ * throwaway recipient (PRINCIPLES A8) and every silence claim is bounded by a
+ * message the test itself triggers. A refused image upload raises a browser
+ * alert (Rule 9a), so S7 records every dialog before its uploads (the
+ * leave-page questions apart), and S4's third browser records the alert of
+ * its tab press, signed out by the save elsewhere (Rule 6a); S3 answers the
+ * unsaved-changes question and the leave-page question itself; S9 answers the
+ * delete question. S9's "application" is a request the test sends itself from
+ * a cookie-less request context, `GET {server}/api/v1/submissions` with the
+ * key as a bearer token, the direct call the scenario names (footnote s). S5
+ * makes the French "Signature" box slow to start with the A24 report's init
+ * script (footnote s) and, instead of the footnote's "about 4 seconds", waits
+ * for that box's editor to come up after each step: the marker check that
+ * failed under A24 runs 500 ms after the form is built, so it has run by
+ * then. No hard-coded waits.
  */
 const path = require('path');
 const {test, expect} = require('../support/fixtures.js');
@@ -61,6 +70,7 @@ const {
     userNav,
     openUserNav,
 } = require('../../../../shared/playwright/pages/ProfilePage.js');
+const {RolesTab} = require('../../../../shared/playwright/pages/RolesConfigurationPages.js');
 const {UsersRolesPage} = require('../pages/UserInvitationPages.js');
 const {UserMenu, loginAsFromUsersRow} = require('../pages/LoginSessionsPages.js');
 const wizard = require('../pages/SubmissionWizardPages.js');
@@ -69,6 +79,7 @@ const {getPassword, getEmail} = require('../../../../shared/playwright/data/user
 
 const SERVER = 'publicknowledge';
 const REQUIRED = 'This field is required.';
+const EMAIL_INVALID = 'A valid email address is required.';
 const EMAIL_TAKEN = 'The selected email address is already in use by another user.';
 const URL_INVALID = 'Please enter a valid URL.';
 const UPLOAD_REFUSED = 'The file could not be uploaded or revised.';
@@ -91,10 +102,18 @@ const NOTIFICATION_GROUPS = ['Public Announcements', 'Submission Events', 'Revie
 const API_KEY_GENERATE_NOTE = 'Generating a new API key will invalidate any existing key for this user.';
 const API_KEY_REMOVE_NOTE = 'Deleting a key will revoke access to any application that uses it.';
 const API_UNAUTHORIZED = 'You are not authorized to access the requested resource.';
-const IMAGE_FIXTURE = path.resolve(__dirname, '../fixtures/files/profile-image-400.png');
+/** A .png 400 pixels wide and 100 high; the profile keeps it at 150 × 100 (Rule 9a). */
+const IMAGE_FIXTURE = path.resolve(__dirname, '../fixtures/files/profile-image-400x100.png');
 const TEXT_FIXTURE = path.resolve(__dirname, '../fixtures/files/not-an-image.txt');
 const TEXT_AS_IMAGE_FIXTURE = path.resolve(__dirname, '../fixtures/files/not-an-image.png');
 const TEST_ORCID = 'https://orcid.org/0000-0002-1825-0097';
+
+/** The suite's window, and one the whole Contact tab fits in (Rule 2a; the page is some 1450 pixels long). */
+const USUAL_WINDOW = {width: 1280, height: 720};
+const TALL_WINDOW = {width: 1280, height: 2400};
+/** Scenario 6's two Author-level roles: one closed to self-registration, one made with it open. */
+const CLOSED_ROLE = 'Field Observer';
+const OPEN_ROLE = 'Field Correspondent';
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + app + worker. */
 function makeTag(scenario, testInfo) {
@@ -245,6 +264,24 @@ async function expectNoInterestsBox(profile) {
     await expect(profile.form('roles').locator('#interests')).toHaveCount(0);
     await expect(profile.interestsInput()).toHaveCount(0);
     await expect(profile.form('roles').getByText('Reviewing interests')).toHaveCount(0);
+}
+
+/**
+ * Record the page's leave-page questions (`beforeunload`, whose wording is
+ * the browser's own) and answer each "leave"; every other dialog goes to
+ * `others`, accepted. Returns both lists, live.
+ */
+function recordLeaveQuestions(page) {
+    const seen = {leave: 0, /** @type {string[]} */ others: []};
+    page.on('dialog', (dialog) => {
+        if (dialog.type() === 'beforeunload') {
+            seen.leave += 1;
+        } else {
+            seen.others.push(dialog.message());
+        }
+        dialog.accept().catch(() => {});
+    });
+    return seen;
 }
 
 /**
@@ -597,13 +634,31 @@ test.describe('user profile', () => {
             await expect(profile.phone()).toHaveValue('');
             expect(saves.count).toBe(0);
 
-            // Country, phone and affiliation save; reopening shows them (Rule 7).
+            // A link out of the page, the change unsent: the server's name in
+            // the top bar raises the browser's own leave-page question; left,
+            // the server's homepage opens and Contact shows Phone as it was
+            // (Rule 2e).
+            await profile.phone().fill('555 0177');
+            await expect(profile.contextNameLink()).toHaveText(`Scratch context ${tag}`);
+            expect(await profile.leaveByContextName()).toBe('beforeunload');
+            await expect(page).toHaveURL(new RegExp(`/index\\.php/${tag}(/en)?(/index)?/?$`));
+            await expect(page.getByRole('banner').getByRole('button', {name: new RegExp(`^${username}`)})).toBeVisible();
+            await expect(profile.tabs).toHaveCount(0);
+            await profile.goto('contact');
+            await expect(profile.phone()).toHaveValue('');
+            expect(saves.count).toBe(0);
+
+            // Country, phone and affiliation save, answered at the top right:
+            // in the usual window, 720 pixels high, "Save" stands below the
+            // fold and the tab's top is scrolled away (Rule 2a). Reopening
+            // shows the values (Rule 7).
+            expect(page.viewportSize()).toEqual(USUAL_WINDOW);
             await profile.country().selectOption({label: 'Canada'});
             await profile.phone().fill('555 0100');
             await profile.affiliation().fill('Contact Institute');
             await profile.save();
             expect(saves.count).toBe(1);
-            await expect(profile.toast).toContainText(SAVED_MESSAGE);
+            await expect(profile.toast.locator('.pkpNotification')).toContainText(SAVED_MESSAGE);
             await profile.open('identity');
             await profile.open('contact');
             await expect(profile.phone()).toHaveValue('555 0100');
@@ -621,14 +676,21 @@ test.describe('user profile', () => {
             await expect(profile.form('contact').locator('textarea[name^="signature["]')).toHaveCount(1);
 
             // "Working Languages": one box per site language; the second
-            // ticked and saved, held on reopening, the site still shown in
-            // English (Rule 7).
+            // ticked and saved with the whole tab on screen, so the message
+            // is inside the tab and nothing is at the top right (Rule 2a; the
+            // earlier save's message there, read above, is the control, and
+            // is waited out first). Held on reopening, the site still shown
+            // in English (Rule 7).
+            const topRight = profile.toast.locator('.pkpNotification');
+            await expect(topRight).toHaveCount(0, {timeout: 20_000});
+            await page.setViewportSize(TALL_WINDOW);
             await expect(profile.workingLanguageBoxes()).toHaveCount(2);
             await expect(profile.workingLanguageBox('en')).toBeVisible();
             await profile.workingLanguageBox('fr_CA').check();
             await profile.save();
             expect(saves.count).toBe(2);
-            await expect(profile.toast).toContainText(SAVED_MESSAGE);
+            await expect(profile.inTabNotice('contact')).toContainText(SAVED_MESSAGE);
+            await expect(topRight).toHaveCount(0);
             await profile.open('identity');
             await profile.open('contact');
             await expect(profile.workingLanguageBox('fr_CA')).toBeChecked();
@@ -636,12 +698,22 @@ test.describe('user profile', () => {
             await expect(profile.tabEntry('contact')).toBeVisible();
             await expect(profile.saveButton()).toBeVisible();
 
+            // An address with two dots together, back in the usual window (the
+            // tab's top scrolled away again): refused by the server at the
+            // top right and as the box's label (Rule 2b).
+            await page.setViewportSize(USUAL_WINDOW);
+            await profile.email().fill('pat..profile@mail.test');
+            await profile.save();
+            expect(saves.count).toBe(3);
+            await expect(profile.toast).toContainText(EMAIL_INVALID);
+            await expect(profile.emailLabel()).toContainText(EMAIL_INVALID);
+
             // Another account's address: refused by the server at the top
             // right and in the box's label.
             await profile.email().fill(getEmail('author.alex'));
             await profile.phone().fill('555 0199');
             await profile.save();
-            expect(saves.count).toBe(3);
+            expect(saves.count).toBe(4);
             await expect(profile.toast).toContainText(EMAIL_TAKEN);
             await expect(profile.emailLabel()).toContainText(EMAIL_TAKEN);
 
@@ -951,9 +1023,11 @@ test.describe('user profile', () => {
         // A Reader who holds no other role (the scenario API has no reviewer
         // key on OPS, and none is needed), the same Reader (and the same
         // manager) enrolled in a second scratch server by naming the
-        // username again (fn-s).
+        // username again (fn-s). The first server has an Author-level role of
+        // its own, "Allow user self-registration" unticked as the key leaves it.
         await opsApi.createContext({
             tag,
+            customRoles: [{key: 'fieldObserver', level: 'author', name: CLOSED_ROLE, abbrev: 'FO'}],
             users: [
                 {username, givenName: 'Rae', familyName: 'Scratch', roles: ['reader']},
                 {username: manager, givenName: 'Mona', familyName: 'Manager', roles: ['manager']},
@@ -976,13 +1050,16 @@ test.describe('user profile', () => {
             // server (OPS1); no reviewer box and no editorial box; the server
             // not named; a closed fold reading "Register with other servers"
             // (Rules 8a, 8c). The two boxes offered are the positive control
-            // for the absent third one, read from the same list.
+            // for the absent ones, read from the same list; the role closed to
+            // self-registration, "Field Observer", has none either (that it
+            // exists is read on the Roles list below).
             await expect(profile.form('roles').getByText('Roles', {exact: true})).toBeVisible();
             expect(await profile.currentContextRoleLabels()).toEqual(SERVER_ROLE_BOXES);
             await expect(profile.roleBox('Reader')).toBeChecked();
             await expect(profile.roleBox('Author')).not.toBeChecked();
             await expect(profile.currentContextSection().getByRole('checkbox', {name: /Reviewer/})).toHaveCount(0);
             await expect(profile.form('roles').getByRole('checkbox', {name: /Reviewer/})).toHaveCount(0);
+            await expect(profile.form('roles').getByRole('checkbox', {name: CLOSED_ROLE})).toHaveCount(0);
             await expect(profile.currentContextSection()).not.toContainText(contextName);
             await expect(profile.otherContextsLinkText()).toHaveText(OTHER_SERVERS);
             expect(await profile.isOtherContextsOpen()).toBe(false);
@@ -1083,9 +1160,35 @@ test.describe('user profile', () => {
             await expectNoInterestsBox(managerProfile);
             await expect(managerProfile.interestSuggestions()).toHaveCount(0);
 
+            // A role opened to self-registration: the Preprint Server Manager
+            // makes "Field Correspondent" on Settings › Users & Roles ›
+            // "Roles" with "Allow user self-registration" ticked; the
+            // Reader's own Roles tab gains its box, unticked, and has still
+            // none for "Field Observer", which the Roles list does show
+            // (Rule 8a).
+            const rolesTab = new RolesTab(managerPage, tag, {stages: ['Production']});
+            await rolesTab.goto();
+            await expect(rolesTab.row(CLOSED_ROLE)).toBeVisible();
+            const roleWindow = await rolesTab.openCreate();
+            await roleWindow.chooseLevel('Author');
+            await roleWindow.nameBox().fill(OPEN_ROLE);
+            await roleWindow.abbrevBox().fill('FC');
+            await roleWindow.optionBox('Allow user self-registration').check();
+            await roleWindow.save();
+            await expect(rolesTab.row(OPEN_ROLE)).toBeVisible();
+            await profile.goto('roles');
+            await expect(profile.roleBox(OPEN_ROLE)).not.toBeChecked();
+            // (Compared as a set: the app orders the roles of one level by nothing.)
+            const boxesNow = [...SERVER_ROLE_BOXES, OPEN_ROLE].sort();
+            expect((await profile.currentContextRoleLabels()).sort()).toEqual(boxesNow);
+            await expect(profile.form('roles').getByRole('checkbox', {name: CLOSED_ROLE})).toHaveCount(0);
+            await expect(profile.roleBox('Reader')).toBeChecked();
+
             // Control: the Preprint Server Manager's own Roles tab shows the
             // same boxes, with no "Preprint Server Manager" box (Rule 8a).
-            expect(await managerProfile.currentContextRoleLabels()).toEqual(SERVER_ROLE_BOXES);
+            await managerProfile.goto('roles');
+            await expect(managerProfile.roleBox(OPEN_ROLE)).not.toBeChecked();
+            expect((await managerProfile.currentContextRoleLabels()).sort()).toEqual(boxesNow);
             await expect(managerProfile.roleBox('Preprint Server Manager')).toHaveCount(0);
             await expect(managerProfile.form('roles').getByText(/Preprint Server manager/i)).toHaveCount(0);
         } finally {
@@ -1106,22 +1209,38 @@ test.describe('user profile', () => {
         try {
             // A refused upload raises a browser alert (Rule 9a): every dialog
             // is recorded and dismissed from here on, so a refusal is read
-            // instead of hanging the test.
-            /** @type {string[]} */
-            const alerts = [];
-            page.on('dialog', (dialog) => {
-                alerts.push(dialog.message());
-                dialog.accept();
-            });
+            // instead of hanging the test. The leave-page question is counted
+            // apart from the alerts.
+            const dialogs = recordLeaveQuestions(page);
+            const alerts = dialogs.others;
             const profile = new ProfilePage(page, tag);
             await profile.goto('public');
             await expect(profile.form('public').getByRole('button', {name: 'Upload File'})).toBeVisible();
             await expect(profile.deleteImageButton()).toHaveCount(0);
 
-            // A .png larger than 150 × 150: the page reloads on the Public tab
-            // with "Delete" under "Profile Image" (Rule 9a).
+            // A .png 400 × 100: the page reloads on the Public tab with
+            // "Delete" under "Profile Image", the picture there 150 × 100, no
+            // question asked with nothing typed (Rule 9a).
             await profile.uploadImage(IMAGE_FIXTURE);
             await profile.expectSelectedTab('public');
+            await expect(profile.deleteImageButton()).toBeVisible();
+            await profile.expectProfileImageSize(150, 100);
+            expect(alerts).toEqual([]);
+            expect(dialogs.leave).toBe(0);
+
+            // The .png again with "Homepage URL" typed and unsaved: the
+            // browser's own leave-page question; left, the page reloads on
+            // the Public tab with the box empty and the image still there
+            // (Rule 9a). The box is left, as a press on "Upload File" leaves
+            // it: the form takes a typed value as a change only then.
+            await profile.homepage().click();
+            await profile.homepage().pressSequentially('https://example.org/unsaved');
+            await expect(profile.homepage()).toHaveValue('https://example.org/unsaved');
+            await profile.homepage().press('Tab');
+            await profile.uploadImage(IMAGE_FIXTURE);
+            expect(dialogs.leave).toBe(1);
+            await profile.expectSelectedTab('public');
+            await expect(profile.homepage()).toHaveValue('');
             await expect(profile.deleteImageButton()).toBeVisible();
             expect(alerts).toEqual([]);
 
@@ -1265,6 +1384,21 @@ test.describe('user profile', () => {
             await expect(profile.passwordErrorNotice()).not.toContainText(CURRENT_PASSWORD_WRONG);
             await expect(profile.newPasswordSubLabel()).toHaveText(PASSWORDS_MISMATCH);
 
+            // "Repeat new password" alone left empty: sent, and refused with
+            // the same sentence in the same two places (Fields, Password
+            // tab). The boxes come back empty with the refused form, so the
+            // notice read after that is this save's own.
+            const before = saves.count;
+            await profile.fillPasswords({current, next, repeat: ''});
+            await expect(profile.repeatPassword()).toHaveValue('');
+            await profile.save();
+            expect(saves.count).toBe(before + 1);
+            await expect(profile.currentPassword()).toHaveValue('');
+            await expect(profile.newPassword()).toHaveValue('');
+            await expect(profile.passwordErrorNotice()).toContainText(ERRORS_HEADING);
+            await expect(profile.passwordErrorNotice()).toContainText(PASSWORDS_MISMATCH);
+            await expect(profile.newPasswordSubLabel()).toHaveText(PASSWORDS_MISMATCH);
+
             // The current password as the new one.
             await profile.fillPasswords({current, next: current});
             await profile.save();
@@ -1321,11 +1455,16 @@ test.describe('user profile', () => {
     test('S9: create and delete an API key', async ({browser, baseURL, opsApi, playwright}, testInfo) => {
         test.slow();
         const tag = makeTag('s9', testInfo);
+        const tagB = makeTag('s9b', testInfo);
         const username = `${tag}au`;
-        await opsApi.createContext({
-            tag,
-            users: [{username, givenName: 'Kay', familyName: 'Api', roles: ['author']}],
-        });
+        // An author of two scratch servers: the second names the username
+        // again (fn-s).
+        for (const contextTag of [tag, tagB]) {
+            await opsApi.createContext({
+                tag: contextTag,
+                users: [{username, givenName: 'Kay', familyName: 'Api', roles: ['author']}],
+            });
+        }
 
         const {context, page} = await freshLogin(browser, baseURL, tag, username);
         // The application: a request context with no session of its own (fn-s).
@@ -1355,6 +1494,23 @@ test.describe('user profile', () => {
 
             // Reloaded: the same key.
             await profile.goto('apiKey');
+            await expect(profile.apiKeyBox()).toHaveValue(key);
+
+            // The second server's profile and the site-level one show the
+            // same key, the account's own (Rule 12); back to the first
+            // server's tab.
+            const second = new ProfilePage(page, tagB);
+            await second.goto('apiKey');
+            await expect(page).toHaveURL(new RegExp(`/${tagB}/(en/)?user/profile`));
+            await expect(second.apiKeyBox()).toHaveValue(key);
+            await expect(second.deleteApiKeyButton()).toBeVisible();
+            const site = new ProfilePage(page, null);
+            await site.goto('apiKey');
+            await expect(page).toHaveURL(/\/index\/(en\/)?user\/profile/);
+            await expect(site.apiKeyBox()).toHaveValue(key);
+            await expect(site.deleteApiKeyButton()).toBeVisible();
+            await profile.goto('apiKey');
+            await expect(page).toHaveURL(new RegExp(`/${tag}/(en/)?user/profile`));
             await expect(profile.apiKeyBox()).toHaveValue(key);
 
             // The application given the key: its request is answered.

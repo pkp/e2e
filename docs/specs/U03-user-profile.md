@@ -39,7 +39,7 @@ user's.
 | **Open the Profile page** | • Any signed-in user, whatever their roles, including a user with no role anywhere and the Site Administrator (Rule 1)<br>• Signed out, the profile address shows the Login page and continues to the profile after sign-in (the *Login & sessions* interrupted-visit rule) <sup>a</sup> |
 | **Edit Identity, Contact, Public, Password, Notifications** | • The account holder, for their own account only (Rules 4–11) <sup>a</sup> |
 | **Request an email-address change** | • The account holder, while no other change of theirs is pending (Rule 6) <sup>d</sup> |
-| **Confirm or reject an email-address change** | • Whoever opens the emailed link, signed in or not; the link alone decides, and a signed-out visitor is asked to sign in only afterwards (Rules 6c–6d). Opened in a browser signed in as another account, "confirm" still switches the requesting account's address, and that other account lands on its own Contact tab with no message saying whose address changed ⚠ [A21](#a21) <sup>d</sup> |
+| **Confirm or reject an email-address change** | • Whoever opens the emailed link, signed in or not; the link alone decides, and a signed-out visitor is asked to sign in only afterwards (Rules 6c–6d). In a browser signed in as another account, "confirm" still switches the requesting account's address and "reject" still discards its request; that other account lands on its own Contact tab with no message ⚠ [A21](#a21) <sup>d</sup> |
 | **Take or give up a role on the Roles tab** | • Any signed-in user, from a Reader to the Site Administrator, sees the same boxes: the roles a journal marks as open to self-registration, in journals that accept registrations (Rule 8). A role without a box on this tab can be neither taken nor dropped here, and a box that is there ends the role whoever granted it ⚠ [A6](#a6) <sup>e</sup> |
 | **Create or delete an API key** | • The account holder, when the installation has an API secret configured (Rule 12d) <sup>h</sup> |
 
@@ -47,32 +47,40 @@ user's.
 
 Every tab carries the sentence "Your data is stored in accordance with our
 privacy statement." (the link opens the journal's Privacy Statement page in
-a new tab; on the site-level profile it opens an error page instead
+a new tab, and an error page where there is no statement to show, Rule 14
 [A14](#a14)). It sits below the tab's fields: on Identity, Contact, Roles,
 Public and Notifications above the legend and "Save", on Password above
 "Cancel" and "Save", and last on API Key, under its button. Every tab
 except Password and API Key also carries the legend
 "Required fields are marked with an asterisk: *". Every tab has a "Save"
 button (the API Key tab has its own button instead); only the Password tab
-also has a "Cancel" link (Rule 10c). Fields marked *multilingual* show one
+also has a "Cancel" link (Rule 10c). <sup>j</sup>
+
+Fields marked *multilingual* show one
 box per language the journal accepts on its forms (on the site-level
 profile of Rule 3, one per language the site itself has), the primary
-language first; a second language's box sits in a small pop-up panel, named
+language first. Identity always has one for the
+site's primary language too. A second language's box sits in a small pop-up
+panel, named
 for that language, that opens when the first box is focused (clicked into,
 or reached with the Tab key). On a journal with one form language there is
 one box. Fields marked *rich text* are tall boxes with a formatting toolbar
-(bold, italic, link and the like) above them. A
-field the browser can check itself (a required box left empty, a malformed
-email address or web address) is refused before anything is sent, with the
-sentence directly under the box; the server's own sentences for those checks
-never reach the screen. <sup>j</sup>
+(bold, italic, link and the like) above them.
+<sup>j</sup>
+
+A
+field the browser can check itself (a required box left empty, an email
+address with no "@" or with a space, a web address with no "http://") is
+refused before anything is sent, with the
+sentence directly under the box.
+What it lets through the server may still refuse (Rule 2b). <sup>j</sup>
 
 **Identity tab:**
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | "Username" | — | Shown as plain text, never editable <sup>c</sup> |
-| "Given Name" (multilingual) | yes, in the site's primary language | Empty in the primary language: "This field is required." under the box, and nothing is sent. Up to 255 characters <sup>c</sup> |
+| "Given Name" (multilingual) | yes, in the journal's primary language and in the site's | Empty in the journal's primary language: "This field is required." under the box, and nothing is sent. Empty in the site's, where that is another language: refused by the server with "A given name is required. (English)". The box takes at most 255 characters <sup>c</sup> |
 | "Family Name" (multilingual) | no | A family name in a language whose given name is empty is refused: "You have added a family name for a language that is missing the given name. Please add a given name for this language." <sup>c</sup> |
 | "Preferred Public Name" (multilingual) | no | Free text under the hint "Please provide the full name as the author should be identified on the published work. Example: Dr. Alan P. Mwandenga". When set, it replaces the given-plus-family name where the user's name is listed, in the language it was typed in (Rule 4); a new submission's first contributor does not inherit it ⚠ [A13](#a13) <sup>c</sup> |
 | "Preferred Avatar Initials" | no | At most two characters (a third is not accepted), turned into capitals as they are typed, under the hint "Enter the two letters you’d like to use as your avatar. These initials will be displayed to represent you." (Rule 5) <sup>c</sup> |
@@ -82,27 +90,27 @@ never reach the screen. <sup>j</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| "Email address" | yes | Must look like an email address, else "Please enter a valid email address." under the box and nothing is sent. Another account's address is refused by the server: "The selected email address is already in use by another user." appears as a message at the top right and as the box's label, in place of the label's own words (the asterisk stays), and none of the tab's other changes is saved. Changing it does not take effect on Save; it starts a confirmation (Rule 6). While a change is pending the box is read-only and a notice with a "Cancel" button sits above it <sup>d</sup> |
+| "Email address" | yes | No "@": "Please enter a valid email address." under the box, and nothing is sent. Refused by the server (Rule 2b): two dots together, with "A valid email address is required.", and another account's address, with "The selected email address is already in use by another user." Changing the address does not take effect on Save; it starts a confirmation (Rule 6). While a change is pending the box is read-only and a notice with a "Cancel" button sits above it <sup>d</sup> |
 | "Signature" (multilingual, rich text) | no | Free text; it ends the prefilled message of the editorial decision emails this user composes (see *Cross-feature interactions*). Text typed here with no other box changed is lost without a question when another tab is pressed (Rule 2c) [A19](#a19) <sup>d</sup> |
 | "Phone" | no | Up to 24 characters; longer input is cut there <sup>d</sup> |
-| "Affiliation" (multilingual) | no | Plain text. The value a new submission copies into its first contributor (Rule 7) and the affiliation the editorial masthead is built to show beside a team member's name <sup>d</sup> |
+| "Affiliation" (multilingual) | no | Plain text. The value a new submission copies into its first contributor (Rule 7) and the affiliation the "Editorial Masthead" page shows beside a team member's name <sup>d</sup> |
 | "Mailing Address" (rich text) | no | Free text, one box whatever the languages. Unsaved text is lost unasked as with "Signature" [A19](#a19) <sup>d</sup> |
 | "Country" | yes | A dropdown of country names with a blank first entry; left blank: "This field is required." under the box, and nothing is sent. A newly created account may have no country yet, so the tab cannot be saved until one is chosen <sup>d</sup> |
-| "Working Languages" | no | One checkbox per site language, shown when the site has more than one language (Rule 7 says what a one-language site is expected to do); ticking a box changes nothing on screen <sup>d</sup> |
+| "Working Languages" | no | One checkbox per site language, shown only when the site has more than one language (Rule 7); ticking a box changes nothing on screen <sup>d</sup> |
 
 **Roles tab:**
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | Role boxes under the heading "Roles" | no | One box per role open to self-registration in the journal the page was opened in, directly under the heading; the journal is not named (Rule 8a). Ticked when the user holds the role <sup>e</sup> |
-| "Register with other journals" (OJS) · "Register with other presses" (OMP) · "Register with other servers" (OPS) | — | A link that opens and closes a list under it (a *fold*; the list is closed on arrival), naming every other journal, each with its own boxes (a journal closed to registrations by name only [A4](#a4)) (Rule 8c). Open, the link reads "Hide other journals" / "Hide other presses" / "Hide other servers" <sup>e</sup> |
+| "Register with other journals" (OJS) · "Register with other presses" (OMP) · "Register with other servers" (OPS) | — | A link that opens and closes a list under it (a *fold*; the list is closed on arrival), naming every other journal that is public on the site, each with its own boxes (a journal closed to registrations by name only [A4](#a4)) (Rule 8c). Open, the link reads "Hide other journals" / "Hide other presses" / "Hide other servers" <sup>e</sup> |
 | "Reviewing interests" {OJS OMP} | no | A tag box: type an interest and press Enter or comma to add it; while typing, interests already saved on the site are suggested. Absent on a preprint server [OPS1](#ops1) <sup>e</sup> |
 
 **Public tab:**
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| "Profile Image" | no | An upload area ("Drag and drop a file here to begin upload", button "Upload File"); the file picker offers .jpg, .jpeg, .png and .gif, and nothing on screen names the accepted types. A .jpg or .png is shrunk and cropped to 150 × 150 pixels by the browser before sending. A file whose name ends in anything else is refused by the upload area itself, with "File extension error." and nothing sent; a file the server refuses is announced in the upload area and in a browser alert (Rule 9a). Once an image exists, a "Delete" button sits under it (Rule 9b) <sup>f</sup> |
+| "Profile Image" | no | An upload area ("Drag and drop a file here to begin upload", button "Upload File"); the file picker offers .jpg, .jpeg, .png and .gif, and nothing on screen names the accepted types. A .jpg or .png is cut by the browser to at most 150 pixels on each side before sending (Rule 9a). A file whose name ends in anything else is refused by the upload area itself, with "File extension error." and nothing sent; a file the server refuses is announced in the upload area and in a browser alert (Rule 9a). Once an image exists, a "Delete" button sits under it (Rule 9b) <sup>f</sup> |
 | "Bio Statement (e.g., department and rank)" (multilingual, rich text) | no | Free text; shown to readers on a published item's page (Rule 9d). Text typed here with no other box changed is lost without a question when another tab is pressed (Rule 2c) [A19](#a19) <sup>f</sup> |
 | "Homepage URL" | no | Must be a full web address including "http://" or "https://", else "Please enter a valid URL." under the box and nothing is sent; the sentence goes once the address is corrected (Rule 9c). The box takes at most 255 characters <sup>f</sup> |
 
@@ -112,22 +120,24 @@ change the password for your account."):
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | "Current password" | yes | Must be the account's password: "The current password you entered was incorrect." The box stops accepting input at 32 characters ⚠ [A7](#a7) <sup>g</sup> |
-| "New password" | yes | Under the hint "The password must be at least {N} characters." (6 on a default install). Shorter: that same sentence as an error, which also replaces the hint. Equal to the current password: "Your new password is the same as your old password." A known-breached password is refused with "This password has appeared in data leaks. Please choose a different, strong password." when the site's compromised-password check is on (see *Settings*). Same 32-character cap [A7](#a7) <sup>g</sup> |
+| "New password" | yes | Under the hint "The password must be at least {N} characters." (6 on a default install). Shorter: that same sentence as an error, which also replaces the hint. Equal to what was typed into "Current password": "Your new password is the same as your old password." A known-breached password is refused with "This password has appeared in data leaks. Please choose a different, strong password." when the site's compromised-password check is on (see *Settings*). Same 32-character cap [A7](#a7) <sup>g</sup> |
 | "Repeat new password" | yes | Must match: "The passwords do not match." (shown in the notice and repeated under "New password"). Same cap [A7](#a7). At most one sentence about the new password is reported per attempt (Rule 10a) <sup>g</sup> |
 
-Saved with all three boxes empty, the tab sends nothing and shows "This field is
-required." under "Current password" and "New password" (not under "Repeat
-new password"), with no "Errors occurred processing this form" notice;
-nothing on the tab marks them as required. The labels do not name the boxes for a screen reader: "Current
+Saved with "Current password" or "New password" empty, the tab sends nothing
+and shows "This field is
+required." under the empty one, with no "Errors occurred processing this form"
+notice. "Repeat new password" alone left empty
+is refused with "The passwords do not match." Nothing on the tab marks the
+boxes as required. The labels do not name the boxes for a screen reader: "Current
 password" has no name, "New password" is announced by its hint, and "Repeat
-new password" is the line under the third box rather than a label above it
-⚠ [A22](#a22). <sup>g</sup>
+new password" is the line under the third box rather than a label above it.
+Some boxes on other tabs have no name either ⚠ [A22](#a22). <sup>g</sup>
 
 **Notifications tab:** a description sentence, then one group per category
 with, for every event type, the two checkboxes "Enable these types of
 notifications." and "Do not send me an email for these types of
 notifications." Unticking the first greys out the second; a tick already in
-the second stays on screen, greyed, and a Save drops it (Rule 11). The
+the second stays on screen, greyed, and a Save made so drops it (Rule 11). The
 types and what the boxes do belong to
 [Notifications center & email preferences](U05-notifications-center-and-email-preferences.md). <sup>i</sup>
 
@@ -155,42 +165,49 @@ types and what the boxes do belong to
 2. **Saving is per tab.** <sup>b</sup>
    - 2a. **Saving.** "Save" on a tab saves that tab only. On success the
      tab stays open and "Your changes have been saved." appears. Where it
-     appears depends on the tab: on Contact, Roles, Public, Password and
-     Notifications as a dismissable message at the top right of the page,
-     outside the tab; on Identity inside the tab only, until the tab is
-     next opened; on API Key inside the tab, after "Create API Key" and
-     after "Delete" (Rule 12). The Contact tab's "Cancel" of a pending
-     email change answers inside the tab as well (Rule 6e).
-   - 2b. **Refusals.** A check the browser makes stops the save before
+     appears depends on the tab:
+     - on Roles, Public, Password and Notifications at the top right of the page,
+     outside the tab, as a message that can be closed;
+     - on API Key inside the tab (Rule 12);
+     - on Identity and Contact inside the tab, at its top, or at the top
+       right of the page when the tab's top is scrolled out of view.
+   - 2b. **Refusals.** Whichever check fails, nothing on the tab is saved.
+     A check the browser makes stops the save before
      anything is sent and puts its sentence directly under the box (Fields
-     above). A check the server makes comes back with the tab re-rendered:
-     the Password and Identity tabs in an in-tab notice headed "Errors
-     occurred processing this form" (Rule 10a; on Identity the sentence is
-     repeated under "Given Name"), the Contact tab as the top-right
-     message plus the box's label (Fields above). Whichever check fails,
-     nothing on the tab is saved.
+     above). A check the server makes comes back in a message in the place
+     Rule 2a gives (on
+     Password inside the tab, Rule 10a), headed "Errors
+     occurred processing this form" when inside the tab. On Identity and
+     Contact the sentence
+     also replaces the label of the box it is about ("Family Name" for a
+     missing given name).
    - 2c. **Another tab, with changes unsent.** Pressing another tab while
      the open tab holds a change that was never sent (typed and not yet
      saved, or stopped by a browser check) first asks, in the browser's own
      dialog, "The data on this form has changed. Do you wish to continue
      without saving?". OK opens the other tab, and every unsent change on
      the tab is lost, rich text included. Cancel keeps the tab as it is,
-     every typed value still there. The one exception is text typed into
+     every typed value still there.
+
+     Two changes raise no question when they are the only one: text typed into
      a rich-text box ("Signature" and "Mailing Address" on Contact, "Bio
-     Statement" on Public) with nothing else changed: it raises no
-     question, the other tab opens at once, and reopening the tab shows
-     the saved text instead ⚠ [A19](#a19).
+     Statement" on Public) ⚠ [A19](#a19), and
+     {OJS OMP} a change to "Reviewing interests" on Roles
+     ⚠ [A29](#a29). The other tab opens at once, and reopening the tab shows
+     what was last saved.
    - 2d. **Another tab, after a refused save.** After a save the server
-     refused, the re-rendered tab asks nothing: pressing another tab opens
+     refused, the tab asks nothing: pressing another tab opens
      it at once, and the values typed before that save are gone
      ⚠ [A17](#a17). Only a change typed into the tab after the refusal is
      asked about again.
-   - 2e. **Reloading the page.** Reloading the page while the open tab
+   - 2e. **Reloading or leaving the page.** Reloading the page, or leaving
+     it by a link, while the open tab
      holds an unsent change outside the rich-text boxes ("Phone", say) asks
      the browser's own leave-page question, in the browser's wording;
      leaving discards the change, and the tab shows the saved value again.
-     With only rich text typed, the reload asks nothing and the text is
-     gone [A19](#a19).
+     With only rich text typed
+     [A19](#a19), or on a reload with only interests changed [A29](#a29),
+     nothing is asked and the change is gone.
    - 2f. **Opening a tab.** Each tab reloads its content when opened.
      The address "…/user/profile/" plus a tab's name (in tab
      order "identity", "contact", "roles", "publicProfile",
@@ -209,11 +226,12 @@ types and what the boxes do belong to
    address opens there ("…/index/user/profile/roles" ends on the journal's
    profile with "Roles" open). Any other user (a role in two or more
    journals, or in none, or the Site Administrator of a site with several
-   journals) gets a site-level profile: the Roles tab lists every journal
-   inline with no fold (Rule 8c), the Identity tab shows no ORCID block,
+   journals) gets a site-level profile: the Roles tab lists every public
+   journal inline (Rule 8c), the Identity tab shows no ORCID block,
    the Notifications tab's choices are kept apart from every journal's,
-   and each tab's privacy link opens an error page [A14](#a14).
-   Whether a Site Administrator on a site with a single journal is forwarded like a one-journal user is not settled: it is read from the code, not seen (every site checked had several journals). <sup>b</sup>
+   and each tab's privacy link leads to the site's own statement (Rule 14).
+   The Site Administrator of a site with a single journal is sent to that
+   journal's profile. <sup>b</sup>
 4. **Names and the display name.** Where the user's name is listed (Users &
    Roles, emails) it is "Given Name Family Name" in the current language,
    unless "Preferred Public Name" is set in that language, in which case
@@ -254,7 +272,8 @@ types and what the boxes do belong to
      "confirm" and "reject". Its sender and sign-off are described under
      *Side effects*.
    - 6c. **Confirm.** Opening "confirm" while the request is pending switches
-     the account to the new address at once and lands on the profile's
+     the account to the new address at once (Rule 6g gives the exception) and
+     lands on the profile's
      Contact tab, showing the new address, editable, with "Your changes have
      been saved." at the top right. An account with roles in more
      than one journal, having asked for the change inside one of them,
@@ -282,7 +301,8 @@ types and what the boxes do belong to
      email: the notice disappears, "Email address" becomes editable again,
      showing the old address, and the emailed links stop working. The only feedback
      is "Your changes have been saved.", shown inside the tab rather than at
-     the top right.
+     the top right. A change typed on the tab and not saved ("Phone",
+     say) is lost with it, with no question ⚠ [A31](#a31).
    - 6f. **One at a time, three days.** While a request is pending no second
      address can be entered. A request not answered within the invitation
      lifetime (3 days by default; see *Settings*) lapses by itself: the
@@ -290,14 +310,18 @@ types and what the boxes do belong to
      and both emailed links show "Invitation Unavailable". A link that was already used,
      cancelled or lapsed shows the "Invitation Unavailable" page described
      in [User invitations](U06-user-invitations.md#invitation-landing).
+   - 6g. **An address taken meanwhile.** When another account has taken
+     the new address by the time "confirm" is opened, "confirm" ends on a
+     blank page and the request stays pending ⚠ [A30](#a30).
 7. **The other contact details** save immediately. "Working Languages"
    lists the site's languages when it has more than one; a site with a
-   single language is expected to hide the block (read from the code; no
-   one-language site was seen). The boxes record which of those languages
+   single language does not show the block. The boxes record which of those
+   languages
    the user works in and do not change the language the site is shown in.
    The names, email, country, affiliation, bio statement and homepage are
-   copied into the first contributor of every new submission the user
-   starts, empty values included; a verified ORCID is not, and the
+   copied into the first contributor of every new submission the user starts as an
+   Author, empty values included; the profile's ORCID iD, verified or not, is
+   not, and the
    contributor is offered its own "Request verification" instead
    ⚠ [A16](#a16) (see *Cross-feature interactions*). The journal's public
    "Editorial Masthead" page shows the "Affiliation" beside a team member's
@@ -312,38 +336,57 @@ types and what the boxes do belong to
      "Reader", "Author" and "Reviewer" on a journal; a press adds "Chapter
      Author" and labels the reviewer role "External Reviewer" [OMP1](#omp1);
      a preprint server offers "Reader" and "Author" only [OPS1](#ops1).
-     Every other role (Journal Manager, Section Editor, Copyeditor and so
-     on) never appears here and cannot be taken or dropped on this tab. A
+
+     Any other role whose "Permission level" is Author, Reviewer or Reader
+     ("Translator", say) gets a box once "Allow user self-registration" is
+     ticked on it. On the rest (Journal Manager, Section Editor, Copyeditor and so
+     on) that option is greyed out, so those roles never appear here and
+     cannot be taken or dropped on this tab. <sup>e</sup>
+
+     A
      journal closed to registrations has no boxes on its own tab, and nothing
      on screen marks where they would be. It stays listed by name, with no
      boxes, in other journals' "Register with other journals" lists, on the
      site-level profile's Roles tab and on the site-wide Register page
      ([Registration & account validation A4](U02-registration-and-account-validation.md#a4))
-     ⚠ [A4](#a4). When exactly one other journal accepts registrations, the
-     closed journal's own tab has no "Register with other journals" link at
-     all [A4](#a4).
+     ⚠ [A4](#a4).
+     <sup>e</sup>
    - 8b. **Ticking and unticking.** A box is ticked when the user currently
      holds that role. Ticking a box and pressing "Save" grants the role at
      once, exactly as registering for it would, with no confirmation;
      unticking and saving ends the role at once, whoever had granted it and
      whatever work the user has in progress, without a warning ⚠ [A6](#a6).
      Roles the tab does not show are untouched by Save, and a Save with
-     nothing changed leaves every role as it was. What the same Save does
+     nothing changed leaves every role as it was, except on the tab of a
+     journal closed to registrations ⚠ [A4](#a4). What the same Save does
      to the account's reviewing interests is Rule 8d.
    - 8c. **Other journals.** On a journal-level profile the journal opened
-     comes first, and every other journal sits by name in a list that a link
+     comes first, and every other journal that is public on the site sits by
+     name in a list that a link
      opens and closes (the fold of Fields above), closed on arrival: with its
      own boxes when it accepts registrations, with nothing under it when it
      does not [A4](#a4). The link reads "Register
      with other journals" on a journal, "Register with other presses" on a
      press, "Register with other servers" on a preprint server, and once the
      list is open "Hide other journals" / "Hide other presses" / "Hide other
-     servers". On the site-level profile (Rule 3) all journals are listed
-     inline, each under its own name, with no such link.
+     servers".
+
+     The link is there only while at least two journals on the
+     site accept registrations. On the site-level profile (Rule 3) every
+     public journal is listed
+     inline, each under its own name, with no such link. <sup>e</sup>
    - 8d. **Reviewing interests** {OJS OMP}. The tag box under the roles is
      offered to every user, whether or not they hold a reviewer role, and
-     saves with the tab; an interest is suggested while typing only once
-     someone has saved it, and then to every user on the site. When the
+     saves with the tab. An interest is suggested only once
+     someone has saved it, and then to every user on the site, from its first
+     letters.
+
+     A word still being typed when "Save" is pressed is saved with the
+     others, unless the box is suggesting something for it ⚠ [A33](#a33);
+     where its tag fills the line, "Save" has to be pressed twice
+     ⚠ [A32](#a32).
+
+     When the
      site holds two copies of the same interest, a Save gives the account
      both: the tab still shows the interest once, but the account's
      "View more details" under Users & Roles › "Edit" lists it twice
@@ -356,10 +399,13 @@ types and what the boxes do belong to
      account ⚠ [OPS3](#ops3).
 9. **The Public tab.** <sup>f</sup>
    - 9a. **Uploading an image.** Choosing a file starts the upload straight
-     away, with no Save. A .jpg or .png is first shrunk and cropped by the
-     browser to 150 × 150 pixels (a smaller picture is kept at its own
-     size); the whole page then reloads on the Public tab, where "Profile
-     Image" now carries a "Delete" button. The browser does not shrink a
+     away, with no Save. A .jpg or .png is first cut by the browser to at most
+     150 pixels on each side (400 × 100 becomes 150 × 100). The whole page
+     then reloads on the Public tab, where "Profile
+     Image" now carries a "Delete" button. With other changes unsaved, the
+     browser first asks its
+     leave-page question; leaving loses them, and the picture is changed all
+     the same. The browser does not shrink a
      .gif, so a .gif larger than 150 × 150 is refused with "The file could
      not be uploaded or revised.", shown inside the upload area (where it
      stays until the next upload or reload) and as a browser alert box that
@@ -372,7 +418,7 @@ types and what the boxes do belong to
      survives.
    - 9b. **Deleting the image.** "Delete" removes the image at once, with no
      confirmation, and reloads the page on the Public tab without the
-     button; the bio statement and homepage stay.
+     button; the saved bio statement and homepage stay.
    - 9c. **Bio statement and homepage** save with the tab's "Save" (the image
      needs no Save); the feedback is the top-right saved message. A homepage
      refused with "Please enter a valid URL." loses that sentence as soon as
@@ -385,18 +431,18 @@ types and what the boxes do belong to
      7), and the editorial masthead shows neither ⚠ [A9](#a9).
 10. **Changing the password.** <sup>g</sup>
     - 10a. All three boxes are checked together: the current password must
-      be right, the new one at least the site minimum, different from the
-      current one, typed twice the same, and, when the site's
+      be right, the new one at least the site minimum, different from what was
+      typed into "Current password", typed twice the same, and, when the site's
       compromised-password check is on (see *Settings*), not a known-breached
-      password. A refusal is one in-tab notice headed "Errors occurred
+      password. Spaces before and after the new password do not
+      count. A refusal is one in-tab notice headed "Errors occurred
       processing this form". It holds the current-password sentence when
       that check fails, and at most one sentence about the new password
       (Fields above): "Your new password is the same as your old password."
       is reported before "The passwords do not match.", that before the
       too-short sentence, and that before "This password has appeared in
-      data leaks. Please choose a different, strong password."; the
-      same-as-current check runs only once the
-      current password is right. The new-password sentence is also shown
+      data leaks. Please choose a different, strong password.". The
+      new-password sentence is also shown
       under "New password", in place of the hint. The three boxes are
       emptied and nothing changes. The notice stays about six seconds,
       then fades away by itself, whether or not the form is saved again
@@ -406,15 +452,18 @@ types and what the boxes do belong to
       an earlier attempt's "Errors occurred processing this form" notice:
       when the save comes within six seconds of a refusal, the notice
       stays next to the message until it fades (Rule 10a). The three boxes
-      still hold the passwords just typed, and after a refused attempt the
-      line under "New password" stays empty instead of showing the hint
-      again ⚠ [A11](#a11). The session that made the
+      still hold the passwords just typed ⚠ [A11](#a11). After a
+      refusal shown under "New password", the line there stays empty instead
+      of showing the hint again.
+
+      The session that made the
       change stays signed in; every other session of the account is ended.
       In that other browser the next full page load reaches the Login
       page; presses on a Profile page still open there do not. The first press
       on a tab leaves the tab's content area as it last was there (empty
       for a tab not opened there before), with no message, and the page's
-      own script fails ⚠ [A25](#a25). Every later press, on a tab or on
+      own script fails ⚠ [A25](#a25); a "Save" pressed first
+      stays greyed, its spinner turning. Every later press, on a tab or on
       "Save", is refused with a browser alert reading "Login required."; after OK the
       pressed tab is marked open, showing what it last showed there, and
       nothing is saved. No email is sent. The old
@@ -443,7 +492,8 @@ types and what the boxes do belong to
     unsubscribe page belong to
     [Notifications center & email preferences](U05-notifications-center-and-email-preferences.md).
     <sup>i</sup>
-12. **The API key.** <sup>h</sup>
+12. **The API key** is the account's, not the journal's: every journal's
+    profile and the site-level one show the same key. <sup>h</sup>
     - 12a. **States.** With no key, the tab shows "None" and a "Create API
       Key" button with the note "Generating a new API key will invalidate any
       existing key for this user." With a key, the tab shows the key itself
@@ -461,9 +511,12 @@ types and what the boxes do belong to
       changes have been saved." inside it (what becomes of an application
       using the key: *Side effects*).
     - 12d. **No secret configured.** The tab works only when the
-      installation's configuration sets an API secret (see *Settings*);
-      without one it offers no button and says so. This state has no screen
-      that switches it and is described from the code alone. <sup>k</sup>
+      installation's configuration sets an API secret (see *Settings*).
+      Without one it has no button, says "Before generating an API key, your
+      site administrator must set a secret in the config file
+      ("api_key_secret")." and shows "None" even to a user who has a key
+      ⚠ [A34](#a34); API requests are refused until a secret is set.
+      <sup>h</sup>
 13. **A role not yet started.** When the page is opened in a journal where
     the user holds no active role, but a dated role assignment is waiting to
     start (a role invitation with a start date in the future that the
@@ -475,8 +528,10 @@ types and what the boxes do belong to
     earliest start of any waiting role on the site ⚠ [A5](#a5). <sup>j</sup>
 14. **The privacy link** on each tab opens the Privacy Statement of the
     journal the profile was opened in, in a new browser tab. On the
-    site-level profile (Rule 3) the same link opens a "404 Not Found" page
-    ⚠ [A14](#a14). The page itself belongs to *Journal identity & about
+    site-level profile (Rule 3) it leads to the site's own statement, which
+    is empty on a new install: the link then opens a "404 Not Found" page
+    ⚠ [A14](#a14). So does the link of a journal whose "Privacy Statement"
+    is empty. The page itself belongs to *Journal identity & about
     pages*. <sup>j</sup>
 
 ## Side effects
@@ -508,9 +563,8 @@ types and what the boxes do belong to
   or ending one changes nothing there. <sup>e</sup>
 - **On deleting an API key** (Rule 12c): an API request made with it <sup>h</sup> is
   refused at once, with "You are not authorized to access the requested
-  resource."; until then, and after a cancelled "Delete", the key works.
-  Creating a key revokes nothing: "Create API Key" is offered only
-  without a key. A request whose key is not in the form of a key (only
+  resource."; until then, and after a cancelled "Delete", the key works. A
+  request whose key is not in the form of a key (only
   its first two dot-separated parts, or a made-up string) is refused
   too, with "The apiToken could not be decoded because of the following
   error: {$error}", the "{$error}" shown as it is where a reason should
@@ -602,11 +656,12 @@ types and what the boxes do belong to
   what the Add Reviewer window's
   [reviewer search](U27-reviewer-assignment-and-management.md#search) shows
   and filters on.
-- **Submission wizard / Contributors & affiliations.** A new submission's
-  first contributor starts from this profile's names, email, country,
+- **Submission wizard / Contributors & affiliations.** The first contributor
+  of a submission started as an Author starts from this profile's names,
+  email, country,
   affiliation, bio statement and homepage (Rule 7), the given-plus-family
   name rather than the preferred public name ⚠ [A13](#a13) and without the
-  profile's verified ORCID [A16](#a16); afterwards the
+  profile's ORCID iD [A16](#a16); afterwards the
   two are independent, and the affiliation copied is the plain-text one, not
   [that feature's](U41-contributors-and-affiliations.md) institution records.
 - **Journal identity & about pages** (spec not yet written) owns the "Editorial Masthead"
@@ -618,8 +673,10 @@ types and what the boxes do belong to
 - **Emails management** (spec not yet written) owns the "Change Email Address Invitation"
   template, listed on a journal and a press and missing from a preprint
   server's list ⚠ [OPS2](#ops2). The Contact tab's "Signature" is what the
-  editorial decision emails this user composes end with (the Participants
-  panel's "Notify" message does not carry it).
+  editorial decision emails this user composes end with. On a journal
+  and a press several predefined messages of the Participants panel's "Notify"
+  end with it too ("Request Copyedit", say); a message typed from nothing does
+  not. <sup>d</sup>
 - **Subscriptions & open access control** {OJS}. The same "user" page family
   hosts a journal's subscription screens for the reader; they are that
   spec's, not this page's.
@@ -628,7 +685,7 @@ types and what the boxes do belong to
 
 Scenario 1, which leaves the accounts as it found them, uses ready
 accounts on the seeded journal; every other scenario runs as throwaway
-accounts on a scratch journal (scenario 6 on two). Read an email in the mailbox of the address it was sent to. The
+accounts on a scratch journal (scenarios 6 and 9 on two). Read an email in the mailbox of the address it was sent to. The
 ready accounts and their passwords, the mail catcher's address and the
 tooling recipe are in the footnote. <sup>s</sup>
 
@@ -674,8 +731,9 @@ tooling recipe are in the footnote. <sup>s</sup>
    - **A preferred name and initials**: fill the name back in, set
      "Preferred Public Name" to "Dr. Pat Profile", type "zq" into
      "Preferred Avatar Initials" (the letters turn into capitals as you
-     type; a third letter is not accepted) and save: "Your changes have
-     been saved." appears inside the tab, and nothing at the top right.
+     type; a third letter is not accepted) and save, the tab's top on
+     screen: "Your changes have
+     been saved." appears inside the tab, and nothing at the top right (Rule 2a).
    - **The avatar after a reload**: reload the page: the top-right avatar
      shows "ZQ", and the top bar still shows the username.
    - **The French boxes**: click into "Given Name": a small pop-up panel
@@ -719,17 +777,31 @@ tooling recipe are in the footnote. <sup>s</sup>
      is, "555 0100" still typed. Press "Identity" again and OK: "Identity"
      opens, and reopening "Contact" shows "Phone" as it was before
      (Rule 2c).
+   - **A link out of the page, the change unsent**: set "Phone" to
+     "555 0177" and press the journal's name at the top of the page: the
+     browser asks its own leave-page question, in its own wording. Choose to
+     leave: the journal's homepage opens, and "Contact", opened again, shows
+     "Phone" as it was before (Rule 2e).
    - **A valid save**: choose "Canada" in "Country", set "Phone" to
-     "555 0100" and "Affiliation" to "Contact Institute", and save: "Your
-     changes have been saved." at the top right, and reopening the tab
+     "555 0100" and "Affiliation" to "Contact Institute", and save, the tab's top
+     scrolled away: "Your
+     changes have been saved." at the top right (Rule
+     2a), and reopening the tab
      shows the new values.
    - **One box per field**: click into "Affiliation": no pop-up panel
      opens; on a journal with one form language each multilingual field
      has one box (Fields & validation, the multilingual fields).
-   - **"Working Languages"**: the block lists two boxes, one per site
-     language; tick the second and save: "Your changes have been saved.";
-     reopening the tab shows it ticked, and the site is still shown in the
-     same language as before (Rule 7).
+   - **"Working Languages", saved with the tab's top on screen**: make the
+     window tall enough, or zoom out, until the whole tab shows. The block
+     lists two boxes, one per site language; tick the second and save: "Your
+     changes have been saved." appears inside the tab, at its top, and nothing
+     at the top right of the page (Rule 2a); reopening the tab shows it ticked,
+     and the site is still shown in the same language as before (Rule 7). Set
+     the window back to its usual size.
+   - **An address with two dots together**: type "pat..profile@mail.test"
+     into "Email address" and save, the tab's top scrolled away: "A valid
+     email address is required." appears at the top right and as the box's
+     label (Rule 2b).
    - **Another account's address**: type the other account's email address
      into "Email address", set "Phone" to "555 0199", and save: "The
      selected email address is already in use by another user." appears at
@@ -820,7 +892,9 @@ tooling recipe are in the footnote. <sup>s</sup>
 
    Given: a Reader, holding no other role, signed in on a scratch journal,
    on the profile's "Roles" tab, the same account a Reader of a second
-   scratch journal as well; the journals' Journal Manager signed in in a
+   scratch journal as well; the first journal with an Author-level role of
+   its own, "Field Observer", whose "Allow user self-registration" is
+   unticked; the journals' Journal Manager signed in in a
    second browser. <sup>s</sup>
 
    - **The boxes under "Roles"**: under the heading "Roles" the boxes
@@ -828,8 +902,8 @@ tooling recipe are in the footnote. <sup>s</sup>
      on a press "Reader", "Author", "Chapter Author" and "External
      Reviewer" [OMP1](#omp1); on a preprint server "Reader" and "Author"
      only [OPS1](#ops1) (a journal with its default role settings; see
-     *Settings*). No box for any editorial role exists, and the journal is
-     not named.
+     *Settings*). No box for any editorial role exists, none for "Field
+     Observer" (Rule 8a), and the journal is not named.
    - **The closed fold**: below the boxes a closed fold reads "Register
      with other journals" on a journal, "Register with other presses" on a
      press and "Register with other servers" on a preprint server.
@@ -851,8 +925,11 @@ tooling recipe are in the footnote. <sup>s</sup>
      roles (Rule 8c).
    - **"Reviewing interests"**: on a journal or press, add two
      "Reviewing interests", "glaciology" (press Enter after it) and
-     "ethnobotany" (a comma after it), and save: both are listed on
-     reopening. On a preprint server the box does not exist and the tab
+     "ethnobotany" (a comma after it), then type "silvics" and press "Save"
+     with neither after it: all three are listed on
+     reopening (Rule 8d). Take another short word when the box suggests
+     something for "silvics" [A33](#a33) or its tag would fill the line
+     [A32](#a32). On a preprint server the box does not exist and the tab
      ends after the fold [OPS1](#ops1).
    - **An interest suggested to another user**: on a journal or press, the
      Journal Manager, on their own profile's "Roles" tab, types "glac" into
@@ -868,6 +945,15 @@ tooling recipe are in the footnote. <sup>s</sup>
      first scratch journal's own profile, reopened on "Notifications",
      shows that box still ticked: the site-level choices are kept apart
      from the journal's (Rule 11).
+   - **A role opened to self-registration**: on the first journal, the
+     Journal Manager presses "Create New Role" on Settings › Users & Roles ›
+     "Roles" (the window belongs to
+     [Roles configuration](U54-roles-configuration.md)), chooses "Author" in
+     "Permission level", types "Field Correspondent" in "Role Name" and "FC"
+     in "Abbreviation", ticks "Allow user self-registration" and presses
+     "OK". The Reader opens the first journal's own profile on "Roles": a
+     "Field Correspondent" box, unticked, now stands among the others, and
+     there is still none for "Field Observer" (Rule 8a).
    - **Control**: the Journal Manager's own "Roles" tab shows the same
      boxes, with no "Journal Manager" box among them: every user sees the
      same boxes, only the ticks differ (Rule 8a).
@@ -875,13 +961,19 @@ tooling recipe are in the footnote. <sup>s</sup>
 7. **Set a profile image, then remove it**
 
    Given: an Author, signed in on a scratch journal, on the profile's
-   "Public" tab, with a .png larger than 150 × 150 pixels, a plain-text
+   "Public" tab, with a .png 400 pixels wide and 100 high, a plain-text
    file, and a copy of that text file whose name ends in ".png" at hand.
    <sup>s</sup>
 
    - **A .png upload**: choose the .png in the upload area: the page
      reloads at once on the "Public" tab with a "Delete" button under
-     "Profile Image".
+     "Profile Image", and the picture there is 150 pixels wide and 100 high
+     (Rule 9a).
+   - **An upload with "Homepage URL" unsaved**: type
+     "https://example.org/unsaved" into "Homepage URL" and choose the .png
+     again: the browser asks its own leave-page question. Choose to leave:
+     the page reloads on the "Public" tab with "Homepage URL" empty and the
+     "Delete" button still there (Rule 9a).
    - **A plain-text file under its own name**: drop the .txt file into the
      upload area: "File extension error." appears inside the upload area,
      with no browser alert and no page reload, and the "Delete" button is
@@ -926,6 +1018,10 @@ tooling recipe are in the footnote. <sup>s</sup>
      "newpass99" into "New password" and "newpass98" into "Repeat new
      password", and save: "The passwords do not match." in the notice and
      again under "New password".
+   - **"Repeat new password" alone left empty**: type the right current
+     password and "newpass99" into "New password", leave "Repeat new
+     password" empty, and save: "The passwords do not match." in the notice
+     and under "New password" (Fields & validation, Password tab).
    - **The current password as the new one**: type the current password
      into all three boxes and save: "Your new password is the same as your
      old password.".
@@ -952,11 +1048,12 @@ tooling recipe are in the footnote. <sup>s</sup>
 
 9. **Create and delete an API key**
 
-   Given: an Author, signed in on a scratch journal, on the profile's "API
-   Key" tab, on an installation with an API secret configured (without one
-   the tab has no button, Rule 12d, and the scenario cannot run); an
-   application at hand that sends the journal's API a request carrying a
-   key it is given. <sup>s</sup>
+   Given: an Author of two scratch journals, signed in on the first, on the
+   profile's "API Key" tab, on an installation with an API secret configured
+   (without one the tab has no button, Rule 12d, and the scenario cannot run);
+   an application at hand that sends the journal's API a request carrying a key
+   it is given.
+   <sup>s</sup>
 
    - **No key**: the box reads "None" beside a "Create API Key" button with
      the note "Generating a new API key will invalidate any existing key
@@ -966,6 +1063,10 @@ tooling recipe are in the footnote. <sup>s</sup>
      access to any application that uses it.", and "Your changes have been
      saved." shows inside the tab.
    - **The tab reloaded**: reload the tab: the same key is shown.
+   - **The second journal and the site level**: open the second journal's
+     profile on "API Key", then the site-level profile
+     ("…/index/user/profile/apiSettings"): both show the same key, the
+     account's own (Rule 12). Go back to the first journal's "API Key" tab.
    - **An application using the key**: give the application the key shown
      and have it send its request: the key works, and the request is
      answered rather than refused.
@@ -1164,14 +1265,15 @@ Left out of the scenarios above, by reason:
 - **Nothing new to test**:
   - a tab named in the site-level address kept on the forward to a one-journal user's profile (Rule 3; scenario 2 opens the site-level address with no tab named, and scenario 1 reads a tab named in a journal's address)
   - no submission or activity-log entry written by this page (*Side effects*): the log is a submission's, and reading its silence needs a submission and a positive control for nothing this page does
-  - the browser's own leave-page question on reloading the page with an unsent "Phone" (Rule 2e; scenario 3 asks the same question of another tab)
+  - the browser's own leave-page question on reloading the page with an unsent "Phone" (Rule 2e; scenario 3 reads the same question on a link out of the page)
+  - the English "Given Name" emptied on a journal whose forms take French alone, refused by the server (Fields, "Given Name"; Rule 2b; scenario 2 reads the same box refused when empty, and scenario 3 a server's refusal in the message and the label)
   - the Password tab's "Errors occurred processing this form" notice fading by itself with no further save (Rule 10a; scenario 8 watches the same notice fade after the valid save, which does not remove it)
   - "reject" on a request made on the site-level profile itself (Rule 6d; the same "Decline Invitation" page and button as scenario 5's request made inside a journal)
   - "View Profile" in the menu under the username on the journal's public pages (Rule 1; scenario 1's "Edit Profile" opens the same page)
   - a "Minimum password length (characters)" other than the default: the hint's and the refusal's number (*Settings* "Site password policy"; scenario 8 reads both at the default, and another number only re-words them)
 - **Register carries it**:
   - A10 (a site-level request's message signing off "Array"; *Side effects*)
-  - A11 (the typed passwords kept, and the hint not shown again after a refused attempt, once a password change is saved; Rule 10b; scenario 8 marks it)
+  - A11 (the typed passwords kept, and the hint not shown again after a refusal under "New password", once a password change is saved; Rule 10b; scenario 8 marks it)
   - A18 ("confirm" and "reject" landing an account with roles in more than one journal on the site-level profile; Rules 6c and 6d)
   - A19 (text typed only into "Signature", "Mailing Address" or "Bio Statement" lost unasked on the next tab or a reload; Rules 2c and 2e)
   - A20 (an interest stored twice on the site listed twice for the account after a Roles "Save"; Rule 8d)
@@ -1182,12 +1284,18 @@ Left out of the scenarios above, by reason:
   - A8 (the confirmation message going to the current address, not the new one; Rule 6b; scenario 4 marks it)
   - A9 (the profile image and homepage shown on no reader-facing page; Rule 9d)
   - A13 (a new submission's first contributor getting the given-plus-family name, not the preferred one; Rule 4; scenario 12 marks it)
-  - A16 (a verified ORCID not reaching the first contributor; Rule 7; scenario 12 marks it)
-  - A21 ("confirm" opened in another account's browser switching the requesting account's address without a word; Actors row "Confirm or reject an email-address change")
-  - A22 (the Password tab's boxes not named by their labels for a screen reader; Fields, Password tab)
+  - A16 (the profile's ORCID iD, verified or not, not reaching the first contributor; Rule 7; scenario 12 marks it)
+  - A21 ("confirm" and "reject" opened in another account's browser acting on the requesting account's change without a word; Actors row "Confirm or reject an email-address change")
+  - A22 (boxes not named by their labels for a screen reader; Fields, Password tab)
   - A23 (the email-change message greeting by given and family name; Rule 4)
-  - A25 (another browser's tab press failing after a password change; Rule 10b)
+  - A25 (another browser's first press failing after a password change; Rule 10b)
   - A27 (an API request with a key that is not in the form of one refused with an unfilled "{$error}"; *Side effects*, "On deleting an API key")
+  - A29 (a change to "Reviewing interests" alone lost unasked; Rules 2c and 2e)
+  - A30 ("confirm" for an address taken meanwhile; Rule 6g)
+  - A31 (the pending notice's "Cancel" dropping an unsaved "Phone"; Rule 6e)
+  - A32 ("Save" moving away when the tag fills the line; Rule 8d)
+  - A33 (an interest left out while one is suggested; Rule 8d)
+  - A34 ("None" shown for a stored key with no API secret; Rule 12d)
 - **No seed**:
   - no API secret configured: the API Key tab without its button (Rule 12d; `api_key_secret`)
   - a Site Administrator on a site with a single journal at the site-level address (Rule 3)
@@ -1196,14 +1304,16 @@ Left out of the scenarios above, by reason:
   - audit lines in the server log with `log_audit` on (*Side effects*)
   - the "Your role is scheduled to begin on {date}" banner (Rule 13): a dated, accepted role invitation
   - "User Registration" closed: no boxes anywhere on the Roles tab (*Settings*, Rule 8a): what is missing is a passthrough for the Site Access Options choice on `POST scenarios/context`; a Journal Manager's choice would be set-up for the Reader's read, not a step
-  - "Allow user self-registration" off for a role: its box gone (*Settings*, Rule 8a): the same missing per-role passthrough (a `userGroups[]` key)
+  - a single journal on the site accepting registrations: no "Register with other journals" link (Rule 8c), which takes closing every other journal
 - **Owned by another feature**:
+  - "Allow user self-registration" greyed out on a Section Editor's level (Rule 8a; *Roles configuration*, scenario 3)
   - "Affiliation" beside a team member's name on the "Editorial Masthead" (Rule 7; *Journal identity & about pages*)
   - the bio statement under "Author Biography" on a published item's page (Rule 9d; *Article landing page & reading*)
   - an outstanding password-reset link dying with a password change (Rule 10b; *Login & sessions*)
   - the ORCID block on the Identity tab (*Settings*; *ORCID integration*)
   - the "Statistics report summary." row disappearing when the editorial-report email is off (*Settings*; *Notifications center & email preferences*)
   - a tick in "Do not send me an email for these types of notifications." dropped by the save that unticks its "Enable these types of notifications." box (Rule 11; *Notifications center & email preferences*, its Rule 5c)
+  - the predefined "Notify" messages that end with the "Signature" (*Cross-feature interactions*; *Stage participants*)
 
 ## Findings register
 
@@ -1223,25 +1333,31 @@ unless its Basis line says otherwise.
 | [A11](#a11) | After a successful password change, the profile's Password tab still holds the typed passwords | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A12](#a12) | "Cancel" on the profile's Password tab does nothing, and turns off the unsaved-change question | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A14](#a14) | On the site-wide Profile page, every tab's "privacy statement" link opens "404 Not Found" | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
+| [A16](#a16) | The ORCID iD on an author's profile, verified or not, does not reach the first contributor of their new submission | 🐞 | medium | claim check (claude), 2026-12-25 — a regression (was ❓) |
 | [A17](#a17) | After a refused "Save" on the Profile page's Contact tab, another tab drops the typed values unasked | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A18](#a18) | "confirm" and "reject" land an account with roles in more than one journal on the site-level profile, outside the journal where it asked for the email change | 🐞 | minor | @jarda.kotesovec 2026-09-25 · risk accepted |
 | [A19](#a19) | Text typed only into "Signature", "Mailing Address" or "Bio Statement" is lost with no question when another tab is pressed or the page is reloaded | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A20](#a20) | After a newcomer registers with an existing reviewing interest, accounts that save their Roles tab list it twice | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
-| [A25](#a25) | After a password change, a page left open in another browser drops its next save or tab press instead of going to the Login page | 🐞 | medium · crash: script | issues (claude), 2026-10-15 — re-verified |
+| [A25](#a25) | After a password change, a page left open in another browser drops its next save or tab press instead of going to the Login page | 🐞 | high · crash: script | claim check (claude), 2026-12-25 — severity raised |
 | [A27](#a27) | An API request with a malformed key is refused with "{$error}" where the reason should be | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
 | [A28](#a28) | An email-change "reject" link mailed before the upgrade ends on a blank error page, the request still pending | 🐞 | low · crash: server | issues (claude), 2026-12-08 — re-verified |
+| [A29](#a29) | A change to "Reviewing interests" alone is lost with no question when another tab is pressed or the page is reloaded | 🐞 | low | — |
+| [A30](#a30) | "confirm" for an email address another account has taken meanwhile ends on a blank page | 🐞 | medium · crash: server | — |
+| [A31](#a31) | "Cancel" beside a pending email change drops what was typed on the Contact tab, unasked | 🐞 | low | — |
+| [A32](#a32) | "Save" on the Roles tab moves away under the press when the interest being typed fills the line | 🐞 | low | — |
+| [A33](#a33) | An interest still being typed at "Save" is left out while the box suggests something for it | 🐞 | low | — |
 | [OPS2](#ops2) | A preprint server sends the email-change message but its emails list has no "Change Email Address Invitation" row to edit | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [OPS3](#ops3) | On a preprint server, saving the Profile's Roles tab erases the account's reviewing interests | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A5](#a5) | The "role scheduled to begin" banner shows in any journal where the user has no role, even when the waiting role is elsewhere, and gives the earliest waiting date on the site | ❓ | minor | claim check (claude), 2026-10-14 — widened |
-| [A6](#a6) | A user can drop a Reader, Author or Reviewer role a manager gave them by unticking it; an Author is then locked out of My Submissions without warning | ❓ | user-visible | — |
+| [A6](#a6) | A user can drop a Reader, Author or Reviewer role a manager gave them by unticking it; an Author is then locked out of My Submissions, and a reviewer out of an open review request, without warning | ❓ | user-visible | claim check (claude), 2026-12-25 — widened |
 | [A8](#a8) | The email-change confirmation goes to the old address; the new address is never checked to exist | ❓ | user-visible | — |
 | [A9](#a9) | The "Public" tab's image is shown nowhere; only the bio statement reaches readers, on a published item's page | ❓ | latent | — |
 | [A13](#a13) | A new submission's first contributor gets the given-plus-family name, not the "Preferred Public Name" the hint promises for published work | ❓ | minor | — |
-| [A16](#a16) | A verified ORCID on the profile does not reach a new submission's first contributor, which is offered "Request verification" instead | ❓ | minor | — |
-| [A21](#a21) | "confirm" opened in a browser signed in as another account switches the requesting account's address, and the person there is told nothing | ❓ | minor | — |
-| [A22](#a22) | The Password tab's boxes are not named by their labels for a screen reader | ❓ | minor | — |
+| [A21](#a21) | "confirm" or "reject" opened in a browser signed in as another account acts on the requesting account's change, and nobody is told | ❓ | minor | claim check (claude), 2026-12-25 — widened |
+| [A22](#a22) | Several boxes of the Profile page are not named by their labels for a screen reader | ❓ | minor | claim check (claude), 2026-12-25 — widened |
 | [A23](#a23) | The email-change message greets a user who has a "Preferred Public Name" by given and family name, unlike the other emails | ❓ | minor | — |
-| [OMP1](#omp1) | A press offers "Chapter Author" and "External Reviewer" as self-service roles; "Internal Reviewer" is never offered | ✅ | invisible | — |
+| [A34](#a34) | With no API secret configured, the API Key tab says "None" to a user whose key is stored | ❓ | minor | — |
+| [OMP1](#omp1) | A press offers "Chapter Author" and "External Reviewer" as self-service roles by default, not "Internal Reviewer" | ✅ | invisible | — |
 | [OPS1](#ops1) | A preprint server offers "Reader" and "Author" only and has no "Reviewing interests" box | ✅ | invisible | — |
 
 ### All apps
@@ -1254,12 +1370,14 @@ could not be uploaded or revised.", which is right. But the picture
 they already had goes too: on the next reload "Profile Image" is empty
 and its "Delete" button is gone, and nothing said so.
 
-Both files stay on the server and are still served: the refused .gif,
-and the earlier picture, which the user now believes is gone.
+An earlier .jpg or .png stays on the server and is still served, though
+the user now believes it is gone; an earlier .gif is overwritten by the
+refused one.
 
-A .jpg or .png never meets this, because the browser shrinks it to
-150 × 150 before it is sent. The fix is a few lines in one method.
-Basis: probe, 2026-10-03. <sup>[f-a2](#fn-a2)</sup>
+A .jpg or .png never meets this, because the browser cuts it to at most
+150 pixels on each side before it is sent. The fix is a few lines in one method.
+Basis: probe, 2026-10-03; 2026-12-25. <sup>[f-a2](#fn-a2)</sup>
+Report: refresh owed — "Both files stay on the server" and the Way round's old address hold for an earlier .jpg or .png only (`PublicProfileForm::uploadProfileImage()` overwrites a .gif); the browser cuts to at most 150 pixels a side, not to 150 × 150 (2026-12-25)
 
 <a id="a4"></a>
 **A4 — Saving Roles in a journal closed to registrations ends the user's roles in another journal, and journals that offer no role are still listed** · 🐞 · medium.
@@ -1279,7 +1397,9 @@ own profile, once they notice.
 
 On any site where the closed journal sits beside other journals, it is
 also still listed by name with nothing to tick under it: on other
-journals' profiles under "Register with other journals", on the
+journals' profiles under "Register with other journals", where that link is
+there (Rule
+8c), on the
 site-level profile's Roles tab, and on the site-wide Register page under
 "Which journals on this site would you like to register with?". A
 visitor or a user reads it as a journal they could join, and finds no
@@ -1291,7 +1411,8 @@ page, which offers only Reader and Reviewer, lists it empty once those
 two have self-registration off; the profiles, which also offer Author,
 once Author has it off too. Saving the Roles tab in such a journal ends
 nothing.
-Basis: probe, 2026-10-13. <sup>[f-a4](#fn-a4)</sup>
+Basis: probe, 2026-10-13; 2026-12-25. <sup>[f-a4](#fn-a4)</sup>
+Report: refresh owed — the Summary's "On any site" is too wide: with exactly one journal open, no journal's own profile has "Register with other journals" (`UserFormHelper::assignRoleContent()`), so only the site-level profile and the Register page name the closed ones (2026-12-25)
 
 <a id="a5"></a>
 **A5 — The scheduled-role banner ignores which journal is open** · ❓ · minor.
@@ -1318,13 +1439,15 @@ once, with no warning, even when a Journal Manager assigned it deliberately
 progress who unticks "Author" is saved without a word; My Submissions then
 answers "The current role does not have access to this operation." and the
 submission cannot be opened until the box is ticked again, which restores
-everything. A reviewer who drops the role stays in Users & Roles with an empty
+everything. A reviewer {OJS OMP} with an open review request is locked out of
+it the same way. A user left with no role stays in Users & Roles with an empty
 roles column.
 Question: is self-removal of a self-registrable role intended, and should an
-Author with live submissions be warned or refused? Lean: intended for the
-role itself (the box that grants can revoke), but the silent lock-out of an
-author from their own submissions needs at least a warning.
-Basis: probe, 2026-09-03; re-checked 2026-09-04. <sup>[f-a6](#fn-a6)</sup>
+Author with live submissions, or a reviewer with an open review request, be
+warned or refused? Lean: intended for the
+role itself (the box that grants can revoke), but the silent lock-out needs at
+least a warning.
+Basis: probe, 2026-09-03; re-checked 2026-09-04 and 2026-12-25. <sup>[f-a6](#fn-a6)</sup>
 
 <a id="a7"></a>
 **A7 — Password boxes cut off at 32 characters** · 🐞 · medium.
@@ -1333,10 +1456,13 @@ reported with it. The profile's "Current password", "New password" and
 "Repeat new password" boxes stop taking characters after the 32nd,
 without a word, like every password box but the role-invitation
 wizard's. A longer password is shortened here and again at sign-in, so
-the two match, but nobody can have a password longer than 32
-characters, and nobody is told that the one they chose is not the one
+the two match, but nobody is told that the one they chose is not the one
 they have.
-Basis: probe, 2026-10-03. <sup>[f-a7](#fn-a7)</sup>
+
+An account whose longer password was set in that wizard cannot change it
+here: "The current password you entered was incorrect."
+Basis: probe, 2026-10-03; 2026-12-25. <sup>[f-a7](#fn-a7)</sup>
+Report: refresh owed — "nobody can have a password longer than 32 characters" is wrong by its own exception, the role-invitation wizard; such an account is refused on the Password tab too (`changePassword.tpl`) (2026-12-25)
 
 <a id="a8"></a>
 **A8 — The confirmation goes to the old address** · ❓ · user-visible.
@@ -1393,9 +1519,11 @@ tab is not cleared: the three boxes still hold the passwords just typed.
 Two more things show when the change follows a refused attempt. The
 refusal's "Errors occurred processing this form" notice stays above the
 boxes until it fades on its own, about six seconds after the refusal.
-And the line under "New password" stays empty: the hint "The password
+And after a refusal shown under "New password", the line there stays empty:
+the hint "The password
 must be at least 6 characters." does not come back.
-Basis: probe, 2026-10-15. <sup>[f-a11](#fn-a11)</sup>
+Basis: probe, 2026-10-15; 2026-12-25. <sup>[f-a11](#fn-a11)</sup>
+Report: refresh owed — the hint goes missing only after a refusal shown under "New password", not after "a wrong current password" alone, which the Impact names (2026-12-25)
 
 <a id="a12"></a>
 **A12 — "Cancel" on the profile's Password tab does nothing, and turns off the unsaved-change question** · 🐞 · low.
@@ -1433,23 +1561,21 @@ pages, the link opens a "404 Not Found" page, from every tab.
 
 The link leads to the site's own Privacy Statement, which stays empty
 until the Site Administrator writes one under Site Settings, so the
-page promises a statement it cannot show.
-Basis: probe, 2026-10-03. <sup>[f-a14](#fn-a14)</sup>
+page promises a statement it cannot show. A journal whose own statement is
+empty does the
+same.
+Basis: probe, 2026-10-03; 2026-12-25. <sup>[f-a14](#fn-a14)</sup>
+Report: refresh owed — two notes "read in the code" are now seen on OJS, OMP and OPS: a journal's own profile with its statement emptied, and the way round (the site's statement written, the link opens it) (2026-12-25)
 
 <a id="a16"></a>
-**A16 — A verified ORCID does not reach a new submission's first contributor** · ❓ · minor.
-An account whose Identity tab holds a verified ORCID (the public "Editorial
-Masthead" prints it beside the name) starts a new submission: the first
-contributor is created from the profile's names, email, country,
-affiliation, bio statement and homepage (Rule 7), but with no ORCID, and its
-"Edit" dialog offers "Request verification" as if none were known. Nothing
-in the copy carries the ORCID, so this reads as a gap left in the design
-rather than a regression.
-Question: should the first contributor inherit the profile's verified ORCID?
-Lean: yes; the profile's verification is the stronger one, and asking the
-author to verify again on every submission serves no one. The verification
-flow itself belongs to [ORCID integration](U04-orcid-integration.md).
-Basis: probe, 2026-09-04. <sup>[f-a16](#fn-a16)</sup>
+**A16 — The ORCID iD on an author's profile does not reach their new submission's first contributor** · 🐞 · medium.
+An author whose profile holds an ORCID iD, verified or not, starts a new
+submission. The first contributor takes the profile's other details (Rule
+7), but not the iD: its "Edit" window offers "Request verification" as if none
+were known, and the submission goes on without the iD, with nobody
+told, unless the author verifies it again. On 3.5 the iD does arrive.
+Since: 2026-04-01 · Basis: probe, 2026-09-04; 2026-12-25. <sup>[f-a16](#fn-a16)</sup>
+Re-checked: claim check (claude), 2026-12-25 — a regression, not a gap in the design (was ❓).
 
 <a id="a17"></a>
 **A17 — After a refused "Save" on the Profile page's Contact tab, another tab drops the typed values unasked** · 🐞 · low.
@@ -1464,13 +1590,15 @@ those values.
 Nothing saved is lost, but every box changed on the tab (phone,
 affiliation, signature, mailing address) has to be typed again.
 
-On "Contact" the refusal a user meets is an address already in use: a
-malformed address or an empty required box is stopped in the browser
+On "Contact" the refusals a user meets are an address already in use and
+one with two dots together; an address with no "@" or an empty required box is
+stopped in the browser
 before anything is sent, and that path keeps the question. The same
 code serves every refused save on the Profile page's other tabs, and
 every older-style form that the server sends back after a refusal, in a
 tab or in a window.
-Basis: probe, 2026-10-03. <sup>[f-a17](#fn-a17)</sup>
+Basis: probe, 2026-10-03; 2026-12-25. <sup>[f-a17](#fn-a17)</sup>
+Report: refresh owed — the Summary says a malformed address is stopped in the browser; "name..name@" and "name.@" reach the server and lead to the same loss, and so do refused saves on "Identity" and "Password", now seen (2026-12-25)
 
 <a id="a18"></a>
 **A18 — Confirming or rejecting an email change takes a multi-journal account out of its journal** · 🐞 · minor.
@@ -1503,7 +1631,7 @@ Contact, or into "Bio Statement" on Public, with no other box changed, does
 not count as a change. Pressing another tab opens it at once, with no "The
 data on this form has changed. Do you wish to continue without saving?";
 reopening the tab shows the saved text, and the typed text is gone. A
-reload of the page asks nothing either. Any other unsent change gets the
+reload of the page asks nothing either. A change to any plain box gets the
 question (Rule 2c), so a user who writes a signature or a biography and
 moves to another tab before "Save" loses it without warning, while a
 changed "Phone" beside it would have stopped them.
@@ -1511,7 +1639,8 @@ It is one fault of the shared form code, which never counts text typed into a
 rich-text box as a change; the same loss on a reviewer's review and in the
 static page, custom block, reviewer email and issue windows is reported with it
 ([Custom pages & blocks A19](U09-custom-pages-and-blocks.md#a19)).
-Basis: probe, 2026-10-02. <sup>[f-a19](#fn-a19)</sup>
+Basis: probe, 2026-10-02; 2026-12-25. <sup>[f-a19](#fn-a19)</sup>
+Report: refresh owed — "the question is skipped only when a text box with formatting buttons is the one thing changed" is too narrow: a change to "Reviewing interests" is lost too, from another cause (A29); a link out of the page loses a signature as well (2026-12-25)
 
 <a id="a20"></a>
 **A20 — After a newcomer registers with an existing reviewing interest, accounts that save their Roles tab list it twice** · 🐞 · low.
@@ -1524,40 +1653,48 @@ first in the list, it is not stored again.
 After that, any account that holds "ethics" and presses "Save" on its
 Profile's "Roles" tab, even with nothing changed, is given both stored
 copies. Its tab still shows "ethics" once, but a manager's "View more
-details" under Users & Roles › "Edit" reads "ethics, ethics". An account
-is not affected until it saves its own Roles tab. Every further copy adds
-one more repeat at the next save, and nothing on screen removes a copy.
+details" under Users & Roles › "Edit" reads "ethics, ethics". An existing
+account
+is not affected until it saves its own Roles tab; a newcomer who
+types the interest first in the list gets the repeat at registration. Every
+further copy adds
+one more repeat at the next save. Removing the interest
+clears the repeats only until it is added again.
 
 It needs reviewer self-registration with interests typed, which a journal
-and a press offer by default. On 3.5 a preprint server shows it too. On
-`main` a server's Roles tab has no interests box, and its "Save" erases
-the interests instead ([OPS3](#ops3)).
-Basis: probe, 2026-10-15. <sup>[f-a20](#fn-a20)</sup>
+and a press offer by default. On a preprint server the site-wide Register page
+does it too, but the Roles tab's "Save" erases the interests
+([OPS3](#ops3)).
+Basis: probe, 2026-10-15; 2026-12-25. <sup>[f-a20](#fn-a20)</sup>
+Report: refresh owed — "An account is not affected until it saves its own Roles tab" is wrong for a newcomer who types the interest first (`setInterestsForUser()` links every copy at registration), on OPS `main` too, which Affects leaves out; removing the interest clears the account's repeats until it is added again (2026-12-25)
 
 <a id="a21"></a>
-**A21 — "confirm" opened in another account's browser switches the address without a word** · ❓ · minor.
+**A21 — "confirm" and "reject" opened in another account's browser act without a word** · ❓ · minor.
 A person signed in as one account who opens the "confirm" link of another
 account's pending email change (on a shared computer, say, or from a
 forwarded message) switches that other account to its new address at
 once, since the link alone decides (Rule 6c). They land on their own
 profile's Contact tab, showing their own address, with no message at all:
-nothing says that an address has changed, or whose.
+nothing says that an address has changed, or whose. "reject"
+discards the request the same way. The account that made the request reads
+a bare "Your changes have been saved." on its next page.
 Question: should a link opened by a different signed-in account say whose
 address it changed, or ask to sign in as that account? Lean: yes, a
 message naming the account; the switch itself is as designed.
-Basis: probe, 2026-10-14. <sup>[f-a21](#fn-a21)</sup>
+Basis: probe, 2026-10-14; 2026-12-25. <sup>[f-a21](#fn-a21)</sup>
 
 <a id="a22"></a>
-**A22 — The Password tab's boxes are not named by their labels** · ❓ · minor.
+**A22 — Several boxes of the Profile page are not named by their labels** · ❓ · minor.
 On the Password tab a screen reader does not hear the boxes by the words
 on screen: "Current password" has no name at all, and "New password" is
 announced as its hint, "The password must be at least {N} characters.";
-the third box is named by the line under it, "Repeat new password". The
-boxes of the other tabs are named by their labels. A user who relies on a
-screen reader cannot tell which box wants the current password.
-Question: should the three boxes be labelled as the other tabs' boxes
-are? Lean: yes.
-Basis: probe, 2026-10-14. <sup>[f-a22](#fn-a22)</sup>
+the third box is named by the line under it, "Repeat new password". A user who
+relies on a
+screen reader cannot tell which box wants the current password. On the other
+tabs "Given Name", "Family Name", "Preferred Public Name", "Affiliation",
+"Reviewing interests" {OJS OMP} and "API Key" have no name at all.
+Question: should every box of the profile be named by its label? Lean: yes.
+Basis: probe, 2026-10-14; 2026-12-25. <sup>[f-a22](#fn-a22)</sup>
 
 <a id="a23"></a>
 **A23 — The email-change message greets a preferred name by given and family name** · ❓ · minor.
@@ -1572,30 +1709,43 @@ addressed that way.
 Basis: probe, 2026-10-14. <sup>[f-a23](#fn-a23)</sup>
 
 <a id="a25"></a>
-**A25 — After a password change, a page left open in another browser drops its next save or tab press instead of going to the Login page** · 🐞 · medium · crash: script.
+**A25 — After a password change, a page left open in another browser drops its next save or tab press instead of going to the Login page** · 🐞 · high · crash: script.
 A password change signs the account out of its other browsers. In such a
 browser, a back-office page left open fails on the first thing it loads
 or saves without a reload, and nothing says that the session has ended:
 
 - "Save" on a settings form, such as Settings › Journal › "Masthead",
   shows "Saved", but nothing is stored.
+- "Record Decision" shows "Submission Declined" and "All notifications have
+  been sent, except any you chose to skip.", but nothing is recorded and no
+  email goes out.
+- The submission wizard's footer reads "Last saved … ago" for a change that
+  is not stored.
+- "Save for Later" and "Submit Review" on a review {OJS OMP} keep their
+  spinner turning and store nothing.
 - On the Profile page, a tab press throws a JavaScript error: the tab is
   marked open and its area keeps what it last showed there (empty for a
-  tab not opened there before). A "Save" there keeps its spinner turning
+  tab not opened there before). A "Save" there stays greyed with its spinner
+  turning
   and stores nothing.
 - A list's "Search", such as on Settings › Website › Plugins, keeps its
   spinner turning and the list does not change.
 
 What was typed in that first save is not stored; a reload shows the
-Login page. Later presses get the alert "Login required.", which does not say the session has ended
-either ([→ Login & sessions A16](U01-login-and-sessions.md#a16)).
+Login page. A second press is refused, in words that differ by page: "Login
+required." on the Profile page, "The current role does not have access to this
+operation." on "Plugins" ([→ Login & sessions
+A16](U01-login-and-sessions.md#a16)); only a settings form says "You may have
+been logged out."
 
-By the code, the longer forms do the same: the submission wizard's
-first autosave and a decision's "Record Decision" are taken as done, and
-a reviewer's review form saves nothing. Every way an account's own
-password changes does this: on the Profile page, under Users & Roles,
-through "Reset Password" from the email, and at sign-in when asked to.
-Basis: probe, 2026-10-15. <sup>[f-a25](#fn-a25)</sup>
+Every way an account's own
+password changes does this: on the Profile page,
+on one's own row in Administration › Hosted Journals › "Settings wizard" ›
+"Users", through "Reset Password" from the email, and at sign-in when asked
+to. The state is rarely met, but a decision that looks recorded and is not
+makes it high.
+Basis: probe, 2026-10-15; 2026-12-25. <sup>[f-a25](#fn-a25)</sup>
+Report: refresh owed — severity medium → high: "Record Decision" is walked on OJS, OMP and OPS and does what the Impact says would raise it; the wizard, the review (OJS, OMP) and the other ways the password changes are walked too, where the report reads the code; "under Users & Roles" is wrong (it is the "Settings wizard"); step 6's alert now reads "Login required." (pkp/pkp-lib#13862); the fix is untried on these pages (2026-12-25)
 
 <a id="a27"></a>
 **A27 — An API request with a malformed key is refused with "{$error}" where the reason should be** · 🐞 · low.
@@ -1628,15 +1778,67 @@ French. Messages mailed after the upgrade are not affected, so a site
 is exposed only for the three days after its upgrade.
 Since: 2026-09-16 (pkp/pkp-lib#13181) · Basis: probe, 2026-09-18 (OJS, OMP, OPS); 2026-09-25 (OJS); 2026-12-08 (OJS, OMP, OPS, main and 3.5). <sup>[f-a28](#fn-a28)</sup>
 
+<a id="a29"></a>
+**A29 — A change to "Reviewing interests" alone is lost unasked** · 🐞 · low.
+On the "Roles" tab {OJS OMP}, a user who adds or removes an interest, or
+leaves one half typed, and changes nothing else is not asked "The data on
+this form has changed. Do you wish to continue without saving?" when they
+press another tab or reload: the change is gone. A role box ticked there
+gets the question.
+Basis: probe, 2026-12-25. <sup>[f-a29](#fn-a29)</sup>
+
+<a id="a30"></a>
+**A30 — "confirm" for an address taken meanwhile ends on a blank page** · 🐞 · medium · crash: server.
+Two users ask for the same free email address, and one confirms first. The
+other's "confirm" link then fails on the server and shows a blank page,
+each time. Their address stays and the request stays pending until they
+press "Cancel". Nothing says that the address is taken; their next Profile
+page even says "Your changes have been saved."
+Basis: probe, 2026-12-25. <sup>[f-a30](#fn-a30)</sup>
+
+<a id="a31"></a>
+**A31 — "Cancel" beside a pending email change drops what was typed on the tab** · 🐞 · low.
+While an email change is pending, a user types a new "Phone" on the Contact
+tab and presses "Cancel" beside the notice before saving. The request is
+discarded, as asked, but the typed phone goes too, with no question, and
+the tab says "Your changes have been saved."
+Basis: probe, 2026-12-25. <sup>[f-a31](#fn-a31)</sup>
+
+<a id="a32"></a>
+**A32 — "Save" on the Roles tab moves away under the press** · 🐞 · low.
+A user types an interest into "Reviewing interests" {OJS OMP} and presses
+"Save" without Enter or a comma. The word becomes a tag, and when the tag
+fills the line the box grows and "Save" moves down from under the pointer:
+nothing is saved and nothing is said. A second press saves.
+Basis: probe, 2026-12-25. <sup>[f-a32](#fn-a32)</sup>
+
+<a id="a33"></a>
+**A33 — An interest left while the box is suggesting something for it is not saved** · 🐞 · low.
+A user types an interest into "Reviewing interests" {OJS OMP} and presses
+"Save" while the box is showing a suggestion for it. "Your changes have been
+saved." appears, but the interest is not saved, and it is gone when the tab
+is reopened. A new word that begins a saved one is lost as well ("lichen"
+beside "lichens"). Ended with Enter or a comma, it is saved.
+Basis: probe, 2026-12-25. <sup>[f-a33](#fn-a33)</sup>
+
+<a id="a34"></a>
+**A34 — With no API secret configured, a stored key is shown as "None"** · ❓ · minor.
+When the installation's API secret is removed from its configuration, the
+API Key tab reads "None" even for a user who has a key, so the key looks
+deleted. With the same secret back, the same key shows and works.
+Question: should the tab tell a user who has a key that API keys are
+switched off, instead of "None"? Lean: yes.
+Basis: probe, 2026-12-25. <sup>[f-a34](#fn-a34)</sup>
+
 ### OMP
 
 <a id="omp1"></a>
 **OMP1 — A press's self-service roles** · ✅ · invisible.
-On a press the Roles tab offers "Reader", "Author", "Chapter Author" and
-"External Reviewer"; "Internal Reviewer" is never offered, because the
-press's default roles mark it closed to self-registration. The same
+By default a press's Roles tab offers "Reader", "Author", "Chapter Author" and
+"External Reviewer", not "Internal Reviewer", which the press's default
+roles mark closed to self-registration (Rule 8a). The same
 machinery as a journal's, with the press's own role roster.
-Basis: probe, 2026-09-03; re-checked 2026-09-04. <sup>[f-omp1](#fn-omp1)</sup>
+Basis: probe, 2026-09-03; re-checked 2026-09-04 and 2026-12-25. <sup>[f-omp1](#fn-omp1)</sup>
 
 ### OPS
 
@@ -1794,9 +1996,7 @@ finding A1; the 2026-09-18 probe below replaces this read); a two-journal user
 stays site-level with the journals inline and no ORCID block. Live-probed 2026-09-04 (claim check), all three apps (Rules 2–3): holds; `admin` on fleets holding
 16 / 11 / 20 journals stays site-level, so the one-journal administrator
 case (forwarded by the count, `getAvailable()` returning one context) was
-not drivable — settle it on a fresh install with `publicknowledge` alone:
-`admin` at `index/user/profile/roles` either forwarded to
-`publicknowledge/user/profile#roles` or kept at the site level; the
+not drivable that day (driven 2026-12-25, below); the
 site-level Identity tab showed one box per site language (two on the
 fleets) and no ORCID block; the one-journal forward also dropped
 `notificationSettings` that day. Live-probed 2026-09-18, all three apps, two
@@ -1854,8 +2054,8 @@ the browser's `beforeunload` dialog (Playwright reports no message; the
 wording is the browser's), answered to leave, and Contact then showed the
 saved, empty phone; with only "Signature" typed the reload raised no dialog
 and the text was gone. Mechanism: `SiteHandler.pageUnloadHandler_` asks
-for any form that has raised `formChanged`. Leaving by a link to another
-page was not driven. Live-probed 2026-10-14 (drift sweep), all three
+for any form that has raised `formChanged`. Live-probed 2026-10-14 (drift
+sweep), all three
 apps, two runs each (Rules 2b, 2f; the kept script
 `shared/playwright/checks/U03/SW1/sw1.js`): a French "Family Name"
 ("Famille") saved with the French "Given Name" empty came back with the
@@ -1867,7 +2067,14 @@ the Password tab answers; each tab press sent its own `GET
 …/profile-tab/<op>`, and a "Roles" box ticked and saved left the
 "Notifications" tab's groups and rows as they were (no tab shows a value
 another tab saves, so the 2026-09-03 clause about a change showing on
-another tab once reopened is withdrawn).
+another tab once reopened is withdrawn). Live-probed 2026-12-25
+(claim check), all three apps (Rules 2a–2e, 3; the kept script
+`shared/playwright/checks/U03/I1225a/i1225a.js`): Identity's and Contact's
+messages showed in the tab or, its top scrolled away, at the top right
+(windows 500, 900 and 2400 pixels high); a link out of the page with "Phone"
+typed raised the `beforeunload` question; on a copy of the install with one
+journal, `admin` at `index/user/profile/roles` landed on that journal's
+"Roles".
 
 <a id="fn-c"></a>
 **c** — `PKP\user\form\IdentityForm` (`user/identityForm.tpl`): username as
@@ -1906,7 +2113,12 @@ three apps (Rules 4–5; Fields Identity): holds, with one precision — with
 English UI listed that name and in the French UI (`fr_CA`) "Ulla Bergmann"
 (given + family taken from English, the French names being empty), because
 `getFullName()` reads `preferredPublicName` per locale; the "Decline
-Submission" email opened "Dear Dr. Ulla P. Bergmann-Pub,".
+Submission" email opened "Dear Dr. Ulla P. Bergmann-Pub,". Live-probed
+2026-12-25 (claim check), all three apps (Fields
+Identity; `shared/playwright/checks/U03/I1225a/i1225a.js`): on a journal with
+French forms on a site whose primary language is English, Identity had both
+boxes, and the English "Given Name" emptied was sent and refused with "A given
+name is required. (English)".
 
 <a id="fn-d"></a>
 **d** — `PKP\user\form\ContactForm` (`user/contactForm.tpl`): checks
@@ -1955,9 +2167,9 @@ masthead: `frontend/pages/editorialMasthead.tpl` prints
 Copy into a submission: `Repo::author()->newAuthorFromUser()` copies given
 and family names, biography, affiliation (through
 `Repo::affiliation()->migrateUserAffiliation()`), country, email and URL,
-and never reads `orcid` or `orcidIsVerified` (re-read 2026-09-04; finding
-A16).
-Label: the box's label is `user.email`, which lib/pkp defines twice,
+and
+not the ORCID iD (finding A16, note f-a16). Label: the box's label is
+`user.email`, which lib/pkp defines twice,
 "Email address" in `locale/en/common.po` and "Email" in
 `locale/en/user.po`; the screen shows the first. Live-probed 2026-09-28,
 all three apps, two runs, as `author.alex` (Fields Contact): the box is
@@ -1995,7 +2207,9 @@ to validate the changed email.`; the text body ends "Kind regards, Site Admin"
 level (A10). Signature: a section editor's saved signature ended the
 prefilled "Notify Authors" body of "Decline Submission" (OJS, OPS) and "Send
 to External Review" (OMP); the Participants "Notify" dialog composed no
-signature. Contributor copy seen in the wizard's "Edit" dialog: names,
+signature that day (a message typed
+from nothing; the predefined ones: 2026-12-25, below). Contributor copy seen
+in the wizard's "Edit" dialog: names,
 email, bio and homepage filled, "Country *" and the affiliation box empty as
 they were on the profile, no ORCID box (ORCID off on the scratch context).
 Masthead: the roster users carry no affiliation, so the masthead showed
@@ -2007,10 +2221,8 @@ the "ORCID iD" paragraph with "Request verification" (A16); the masthead
 showed "Masthead University K2" under the section editor's name; the text
 body opens "Dear Dee Probe," before "You are receiving this email…"; the
 signed-in "confirm" and "reject" landings both carry the saved toast, while
-"Cancel" answers the in-tab block only. Not driven: "Working Languages" on
-a one-language site (the `count > 1` guard; a site-wide change — settle by
-unticking `fr_CA` under Administration › Site Settings › Languages and
-reopening any Contact tab). Live-probed 2026-10-14 (drift sweep), all
+"Cancel" answers the in-tab block only.
+Live-probed 2026-10-14 (drift sweep), all
 three apps, three runs each (Rule 6f; the kept script
 `shared/playwright/checks/U03/SW1/sw1.js`): the lapse, with a pending
 request's `invitations.expiry_date` moved one hour into the past on
@@ -2105,7 +2317,17 @@ the two-journal account is finding A18. Live-probed 2026-09-18, OJS (lib/pkp
 `14473fe784`), OMP and OPS (both `1bcd4dd55f`), the same script, one run per
 app: the same links, chains and landings on all three, the one-context
 account ending on `{context}/user/profile#contact` titled "Profile | {the
-context's name}"; the site-level request's "reject" is in note f-a3.
+context's name}"; the site-level request's "reject" is in note f-a3. Live-probed
+2026-12-25 (claim check), all three apps (Fields Contact; Rule 7;
+`shared/playwright/checks/U03/I1225a/i1225a.js` and
+`shared/playwright/checks/U03/I1225b/i1225b.js`): "name..name@…" and "name.@…"
+were sent and refused; with French switched off for the site, no "Working
+Languages". An author's details arrived on the first contributor, while a user
+with only the Journal Manager role started with none (*Submission wizard*).
+*Signature*, as a Section Editor in "Notify": it ended "Request Copyedit",
+Production's "Assign Editor", "Ready for Production", "Galleys Complete" (OJS)
+and "Index Requested" (OMP); the review stages were not opened, and OPS does
+not fill the message (*Stage participants* OPS2).
 
 <a id="fn-e"></a>
 **e** — `PKP\user\form\RolesForm` (`user/rolesForm.tpl` → `user/userGroups.tpl`
@@ -2153,9 +2375,8 @@ self-registrable role ticked and nothing ticked for `sectioneditor.ana`,
 presses" (OMP), "Register with other servers" → "Hide other servers" (OPS)
 and, open, lists every other registration-open context by name with its
 boxes (a collapsed fold still reports its contents visible to Playwright's
-`isVisible`, so judge by the link text); whether the fold is absent when
-only one journal accepts registrations was not seen (the fleets already held
-many scratch contexts). Closing a journal (Users & Roles › Site Access
+`isVisible`, so judge by the link text). Closing a journal (Users & Roles ›
+Site Access
 Options › "The Journal Manager will register all user accounts…"): its own
 tab holds an empty `.section` that is zero pixels tall, so nothing shows
 (its `user.register.registerAs` label never prints, because
@@ -2206,7 +2427,13 @@ user was suggested to another who had typed none. Not driven: whether an
 interest typed on the Register page arrives on the Roles tab (settle by
 registering with the reviewer box ticked and one interest, then reading the
 new account's Roles tab); the OPS site-level Register page (the linked
-*Registration & account validation* finding's screen).
+*Registration & account validation* finding's screen). Live-probed
+2026-12-25 (claim check), all three apps (Rules 8a, 8c, 8d;
+`shared/playwright/checks/U03/I1225a/i1225a.js`): "Allow user
+self-registration" was greyed out on Section editor and Copyeditor and open on
+"Translator" (OJS, OMP) and "Reader"; a new Author-level role with it ticked
+got its box; a journal not public was in neither list; with one journal open,
+no tab had the link.
 
 <a id="fn-f"></a>
 **f** — `PKP\user\form\PublicProfileForm` (`user/publicProfileForm.tpl`):
@@ -2275,7 +2502,12 @@ filter (`extensions: "jpg,jpeg,png,gif"`, the same list as the input's
 bytes under a `.png` name were sent once and answered "The file could not
 be uploaded or revised." in the area and as an alert; "Delete" was still
 present after a reload in both cases, so the earlier probes' "a file that is
-not an image" was the `.png`-named case only.
+not an image" was the `.png`-named case only. Live-probed 2026-12-25 (claim
+check),
+all three apps (Rule 9a; `shared/playwright/checks/U03/I1225a/i1225a.js`): a
+400 × 100 picture was stored at 150 × 100, a 100 × 400 one at 100 × 150;
+"Homepage URL" and the bio typed and unsaved raised the `beforeunload`
+question on an upload and on "Delete", and were lost.
 
 <a id="fn-g"></a>
 **g** — `PKP\user\form\ChangePasswordForm` (`user/changePassword.tpl`,
@@ -2385,6 +2617,11 @@ read by the journal's manager, listed the same events before and after
 the author saved Password, Identity, Public, Notifications and Roles,
 created and deleted an API key and requested an email change (Side
 effects, "No submission or activity-log entry").
+Live-probed 2026-12-25 (claim check), all three apps (Fields Password; Rule
+10a; `shared/playwright/checks/U03/I1225a/i1225a.js`): one wrong password in
+all three boxes drew the current-password and the same-as-old sentences
+together; "Repeat new password" alone left empty was sent and refused; "abcde"
+and a space was too short.
 
 <a id="fn-h"></a>
 **h** — `PKP\user\form\APIProfileForm` (`user/apiProfileForm.tpl`):
@@ -2400,8 +2637,9 @@ without a key the button is `user.apiKey.generate` "Create API Key"
 (primary) with note `user.apiKey.generateWarning`. `execute()`: action NEW →
 `apiKeyEnabled = 1`, `apiKey = bin2hex(random_bytes(32))` (entropy raised
 upstream 2026-06-25, pkp/pkp-lib#12951); DELETE → both null; audit event per
-note g; the tab re-renders with the opposite action (the no-secret state
-and the configuration keys: note k). Live-probed 2026-09-03, all three
+note g; the tab re-renders with the opposite action (the no-secret state: note
+[f-a34](#fn-a34); the configuration keys: note k). Live-probed 2026-09-03, all
+three
 apps (Rule 12): "None" / "Create API Key" / "Generating a new API key will
 invalidate any existing key for this user."; Create renders a 172-character
 key (`eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.…`) with "Delete" and "Deleting a
@@ -2428,7 +2666,10 @@ holds as above, the 172-character key wider than its box (scroll width
 1337–1394 px in a 406 px box), "Delete" asking the browser's confirm,
 OK back to "None" with the in-tab saved message and again after a
 reload; with no key 401, the key 200, after "Delete" 401; a key that
-cannot be decoded: note [f-a27](#fn-a27).
+cannot be decoded: note [f-a27](#fn-a27). Live-probed
+2026-12-25 (claim check), all three apps (Rule 12;
+`shared/playwright/checks/U03/I1225a/i1225a.js`): the same key on another
+journal's profile and at the site level.
 
 <a id="fn-i"></a>
 **i** — `APP\notification\form\NotificationSettingsForm` extends
@@ -2522,14 +2763,12 @@ and "Save" follow it, on Password "Cancel" and "Save", and only on API
 Key, below "Create API Key", is it last.
 
 <a id="fn-k"></a>
-**k** — No screen; read from the code (the 2026-09-04 claim check declared
-these lines rather than driving them). `config.TEMPLATE.inc.php`:
+**k** — Configuration keys, which no screen sets. `config.TEMPLATE.inc.php`:
 `[security] api_key_secret = ""` — `APIProfileForm::fetch()` with an empty
 secret calls `handleOnMissingAPISecret()`, which creates the warning
 notification `user.apiKey.secretRequired` and sets `apiSecretMissing`,
-hiding the button while the box shows "None" (Rule 12d); the test fleets'
-`config.test.inc.php` sets a secret, so the state needs a deliberately
-blanked key to observe. `[invitations] expiration_days = 3`
+hiding the button while the box shows "None" (Rule 12d; driven, note f-a34).
+`[invitations] expiration_days = 3`
 (`Invitation::DEFAULT_EXPIRY_DAYS`) bounds an email-change request (Rule
 6f). `[logs] log_audit` (commented out, Off) gates `AuditLog::log()` (note
 g).
@@ -2557,7 +2796,11 @@ j; scenarios.md "Configuring a scratch context"); its site-level read opens `ind
 tab named it ends on that tab, note b). Scenario 3's "another account's address" is any roster
 address; its context is seeded with no `supportedFormLocales`, so it keeps
 one form language, English (note j); its "Working Languages" block shows two boxes on the fleets (site
-languages `en` and `fr_CA`), the second one ticked. Scenarios 4–5: a scratch
+languages `en` and `fr_CA`), the second one ticked in a window 2400 pixels
+high, where the whole tab fits (note b), the usual window set back
+before the two refused addresses; the link out of the page is the
+context's name in the top bar, the question a `beforeunload` dialog.
+Scenarios 4–5: a scratch
 author with unique throwaway `@mail.test` addresses, mail observed in the
 test mail catcher scoped by that recipient (PRINCIPLES A8): the catcher is
 Mailpit, one shared instance at `MAILPIT_URL` (default
@@ -2606,24 +2849,32 @@ with the check restored (`.reports/sync/s1203/u03s5-ojs.log`,
 Scenario 6: a scratch user seeded `roles: ['reader']` in the first scratch
 context, then a second `POST scenarios/context` naming the same username with
 `roles: ['reader']`, which enrols it there too (seed-facts, 2026-09-04); the
+first context carries `customRoles: [{key: 'fieldObserver', level: 'author',
+name: 'Field Observer', abbrev: 'FO'}]`, a role the key leaves with
+self-registration unticked (scenarios.md "`customRoles[]`"), while "Field
+Correspondent" is made on screen, since no key ticks that box; the
 Users & Roles checks as each context's manager (`admin` is enrolled in both);
 the masthead is `{context}/about/editorialMasthead`, read for the absence
 of the user's name; the other-journal fold on the fleets lists every
 registration-open scratch context and is long, so the second journal is found
 by name; the interest words are shared across tests and the suggestion check
-asserts presence only; the site-level page is `index/user/profile` (the user
+asserts presence only; the interest left without Enter or a comma has a
+random ending, so that no earlier run's word is suggested for it (A33), and
+all three words are short, so that its tag leaves room on the line (A32); the
+site-level page is `index/user/profile` (the user
 holds two contexts, so no forward), its Notifications tab
 `index/user/profile/notificationSettings` and the journal-level read
 `{contextA}/user/profile/notificationSettings`, the first row's "Enable…" box
-restored afterwards. Scenario 7's .png is a fixture larger than 150 × 150;
+restored afterwards. Scenario 7's .png is a 400 × 100 fixture, its stored
+picture read by its natural size (150 × 100, note f), and the unsaved
+"Homepage URL" raises a `beforeunload` dialog;
 the two non-images are one text fixture set on the same file input twice,
 under its own `.txt` name (refused by the uploader's extension filter before
 any request) and under a `.png` name (sent, refused by the server); the
 server's refusal raises a browser alert, so the test registers a dialog
 handler, and the accepted .png's reload and that alert are the controls for
-"no reload" and "no alert" on the `.txt`; suites assert the "Delete"
-button, never the picture, which the test installs did not render
-before 2026-09-24 (it renders since, note f). Scenario 8: a scratch author in two browser
+"no reload" and "no alert" on the `.txt`; the picture
+renders on the test installs since 2026-09-24 (note f). Scenario 8: a scratch author in two browser
 contexts; never change a roster password; the minimum is 6 on the fleets; the
 32-character cap (A7) is avoided by keeping scratch passwords short; the
 site's "Check passwords against compromised password databases" box is
@@ -2631,7 +2882,8 @@ unticked on the fleets, so the Password tab accepts `password1234`; its
 empty-boxes read asserts the two sentences and that no request was sent;
 the no-email read is `expectNone` scoped by the scratch address,
 bounded by a message the test itself triggers to that address afterwards (an
-email-change request, scenario 4's, whose message arrives). Scenario 9: the
+email-change request, scenario 4's, whose message arrives). Scenario 9: a
+scratch author enrolled in a second scratch context as in scenario 6; the
 fleets' `config.test.inc.php` sets `api_key_secret`
 (`shared/playwright/make-test-config.js`), so the button is present; "the
 application" is a request the test sends itself, `GET
@@ -2692,7 +2944,11 @@ or revised." and the .jpg was gone from the tab after a reload, while
 `profileImage-{userId}.gif` (300 × 300) and the .jpg both stayed on disk; a
 text file named `.png` was refused with the same sentence and the picture
 stayed. Live-probed 2026-09-04 (claim check), all three apps: holds (each refusal also
-raised a browser alert with the sentence).
+raised a browser alert with the sentence). Live-probed 2026-12-25 (claim
+check), all three apps
+(`shared/playwright/checks/U03/I1225a/i1225a.js`): the file is
+`profileImage-{userId}.{ext}`, so a refused .gif replaced an earlier .gif on
+disk.
 Issue report: [pkp-e2e#793](https://github.com/pkp/e2e/issues/793) ([docs/issues/U03-A2-refused-gif-wipes-profile-image.md](../issues/U03-A2-refused-gif-wipes-profile-image.md)).
 
 <a id="fn-a3"></a>
@@ -2759,7 +3015,10 @@ with no boxes in another journal's fold and on the site-level list (the
 context loop prints every enabled context and only the box loops skip the
 closed one). Live-probed 2026-09-04 (claim check), all three apps: holds; the closing
 control is Site Access Options › "User Registration" (its strings in note
-e), not a box named "Users can register".
+e), not a box named "Users can register". Live-probed 2026-12-25 (claim check),
+all three apps (`shared/playwright/checks/U03/I1225a/i1225a.js`): with one
+journal open, "Save" on a closed one's tab ended the Reader, Author and
+reviewer roles in the open one; with two open, nothing.
 Issue report: [pkp-e2e#794](https://github.com/pkp/e2e/issues/794) ([docs/issues/U03-A4-closed-journal-listed-on-roles-tab.md](../issues/U03-A4-closed-journal-listed-on-roles-tab.md)).
 
 <a id="fn-a5"></a>
@@ -2796,9 +3055,16 @@ Submissions then redirected to
 editorial navigation gone; re-ticking restored "Active submissions (1)" and
 the workflow opened. A scratch reviewer (OJS "Reviewer", OMP "External
 Reviewer") who unticked the box stayed in Users & Roles with an empty ROLES
-cell; a reviewer with a live review assignment was not tried. Live-probed 2026-09-04 (claim check), all three apps: holds, the OPS author lock-out included; a
+cell; a reviewer with a live review assignment was not tried that day
+(2026-12-25, below). Live-probed 2026-09-04 (claim check), all three apps:
+holds, the OPS author lock-out included; a
 manager-granted reviewer who unticked the box was left with empty ROLES and
-START DATE cells.
+START DATE cells. Live-probed
+2026-12-25 (claim check), OJS and OMP
+(`shared/playwright/checks/U03/I1225a/i1225a.js`): a reviewer with an open
+request unticked the role; the request and `dashboard/reviewAssignments`
+answered "The current role does not have access to this operation." until it
+was ticked again.
 
 <a id="fn-a7"></a>
 **f-a7** — `user/changePassword.tpl`: `maxLength="32"` on `oldPassword`,
@@ -2806,7 +3072,10 @@ START DATE cells.
 records the cap on the Login, Confirm Access, forced-change and reset forms
 and the ruling to raise it; this template carries the same attribute.
 Live-probed 2026-09-03, all three apps: 40 characters typed into each of the
-three boxes leave 32. Live-probed 2026-09-04 (claim check), all three apps: holds.
+three boxes leave 32. Live-probed 2026-09-04 (claim check), all three apps:
+holds. Live-probed 2026-12-25 (claim check), all three apps
+(`shared/playwright/checks/U03/I1225a/i1225a.js`): an account seeded with a
+41-character password was refused.
 Issue report: [pkp-e2e#795](https://github.com/pkp/e2e/issues/795) ([docs/issues/U03-A7-password-boxes-keep-32-characters.md](../issues/U03-A7-password-boxes-keep-32-characters.md)).
 
 <a id="fn-a8"></a>
@@ -2885,7 +3154,11 @@ the form, read it inside its six seconds. Re-walked 2026-10-15 on `main` and `st
 default dataset (kept script
 `shared/playwright/checks/issues/password-tab-not-cleared-after-save/walk.js`);
 the fix the issue report proposes (return a freshly drawn form on a
-successful save) was tried there: boxes empty, hint back, notice gone.
+successful save) was tried there: boxes empty, hint back, notice gone. Live-probed
+2026-12-25 (claim check), all three apps
+(`shared/playwright/checks/U03/I1225a/i1225a.js`): the hint was missing after
+a too-short refusal or "This field is required.", and there after a wrong
+current password alone.
 Issue report: [pkp-e2e#966](https://github.com/pkp/e2e/issues/966) ([docs/issues/U03-A11-password-tab-not-cleared-after-save.md](../issues/U03-A11-password-tab-not-cleared-after-save.md)).
 
 <a id="fn-a12"></a>
@@ -2911,12 +3184,17 @@ listing by the preferred name is per language (note c).
 **f-a14** — All seven tab templates build the privacy link with
 `{url page="about" op="privacy"}`; on the site-level profile
 (`index/user/profile`) the request has no context, so the address is
-`index/about/privacy`, and no site-level `about` page exists to answer it.
-Live-probed 2026-09-04, all three apps: every tab's link at the site level
+`index/about/privacy`, which `AboutSiteHandler::privacy()` answers from the
+site's own "Privacy Statement"; that is empty on a new install, and an empty
+statement, the site's or a journal's, gives not-found. Live-probed 2026-09-04,
+all three apps: every tab's link at the site level
 was `index/en/about/privacy` with `target="_blank"` and opened "404 Not
 Found"; at journal level the same link opened that journal's "Privacy
 Statement". A fix is to fall back to a journal's or the site's statement,
-or to leave the sentence out where there is none.
+or to leave the sentence out where there is none. Live-probed 2026-12-25
+(claim check), all
+three apps (`shared/playwright/checks/U03/I1225a/i1225a.js`): a site statement
+saved, the link opened it; a journal's statement emptied, "404 Not Found".
 Issue report: [pkp-e2e#791](https://github.com/pkp/e2e/issues/791) ([docs/issues/U03-A14-site-profile-privacy-link-not-found.md](../issues/U03-A14-site-profile-privacy-link-not-found.md)).
 
 <a id="fn-a15"></a>
@@ -2947,13 +3225,22 @@ session walk of 2026-10-03 saw the same on `stable-3_5_0`.
 
 <a id="fn-a16"></a>
 **f-a16** — `Repo::author()->newAuthorFromUser()` copies given and family
-names, biography, affiliation, country, email and URL and never `orcid` or
-`orcidIsVerified` (re-read 2026-09-04). Live-probed 2026-09-04, all three
+names, biography, affiliation, country, email and URL. For the ORCID iD it
+calls `$author->setVerifiedOrcidOAuthData($author->getAllData())`, handing the
+new author its own, still empty, data instead of the user's. That line came
+with lib/pkp `e802aa3546` (2026-04-01, pkp/pkp-lib#12521 for
+pkp/pkp-lib#12476, "Auth tokens not transfered from user to author"), which
+took out `$author->setOrcid($user->getOrcid())`; the copy of the same fix on
+`stable-3_5_0` (`5113eebef4`) passes `$user->getAllData()`, and there the iD
+arrives. Live-probed 2026-09-04, all three
 apps: an author whose Identity tab held the verified
 `https://orcid.org/0000-0002-1825-0097` (set through the scenario API; the
 masthead printed its icon) started a submission; the Contributors step
 listed the contributor without an ORCID and its "Edit" dialog showed the
 "ORCID iD" paragraph with a "Request verification" button and no value.
+Live-probed 2026-12-25 (claim check), all three apps
+(`shared/playwright/checks/U03/I1225b/i1225b.js`): the same for a verified and
+an unverified iD; nothing of it is stored on the contributor.
 
 <a id="fn-a17"></a>
 **f-a17** — The question is the `confirm()` raised by
@@ -2976,7 +3263,10 @@ Save sent no request ("This field is required." under the dropdown), and
 changed. Do you wish to continue without saving?" (Cancel kept the tab, OK
 opened the other one); a phone typed into the re-rendered tab after the
 server refusal raised it as well, and a tab whose last save succeeded asked
-nothing.
+nothing. Live-probed 2026-12-25 (claim check),
+all three apps (`shared/playwright/checks/U03/I1225a/i1225a.js`):
+"name..name@…" and "name.@…" with "Phone" typed, and refused saves on Identity
+and Password, lost the values unasked.
 Issue report: [pkp-e2e#792](https://github.com/pkp/e2e/issues/792) ([docs/issues/U03-A17-contact-refused-save-lost-on-next-tab.md](../issues/U03-A17-contact-refused-save-lost-on-next-tab.md)).
 
 <a id="fn-a18"></a>
@@ -3090,7 +3380,8 @@ in the same runs: "Phone" alone and "Homepage URL" alone raised the
 `confirm()`; "Signature" with "Phone" raised it, Cancel kept both typed
 values and OK lost both, after a reload too. Reloading with "Signature"
 alone raised no `beforeunload` dialog and the text was gone, while an
-unsent "Phone" raised one (note b). First sighted 2026-09-28 on the
+unsent "Phone" raised one (note b); a link to another page did the same on
+2026-12-25. First sighted 2026-09-28 on the
 Contact tab from the editorial-decision claim check, three runs per app.
 Issue report: [pkp-e2e#375](https://github.com/pkp/e2e/issues/375) ([docs/issues/U09-A19-static-page-content-change-lost-on-close.md](../issues/U09-A19-static-page-content-change-lost-on-close.md)).
 
@@ -3116,7 +3407,11 @@ Users & Roles › "Edit" › "View more details" read "Reviewing interests
 glacier…, ethics…, ethics…" (before the save: "glacier…, ethics…"). Two
 earlier runs that reused fixed words across runs showed the growth: three
 copies, and "ethics" three times on OJS. OPS registers the copies the
-same way; its save erases instead (OPS3).
+same way; its save erases instead (OPS3). Live-probed 2026-12-25 (claim
+check), all three apps
+(`shared/playwright/checks/U03/I1225a/i1225a.js`): a newcomer who typed the
+interest first was linked to every copy at registration (OPS on the site-wide
+page).
 Issue report: [pkp-e2e#967](https://github.com/pkp/e2e/issues/967) ([docs/issues/U03-A20-interest-listed-twice-after-roles-save.md](../issues/U03-A20-interest-listed-twice-after-roles-save.md)).
 
 <a id="fn-a21"></a>
@@ -3129,7 +3424,10 @@ of one scratch author's pending request, opened in a browser signed in as
 another scratch author, switched the first account's address (read in the
 database before and after) and landed on the second account's own
 `{context}/user/profile#contact`, its own address in the box, with no
-toast and no in-tab message.
+toast and no in-tab message. Live-probed 2026-12-25 (claim check), all three apps
+(`shared/playwright/checks/U03/I1225a/i1225a.js`): "reject" the same way;
+either link shows the saved toast to the requesting account, for which the
+notification is created.
 
 <a id="fn-a22"></a>
 **f-a22** — `user/changePassword.tpl` (labels and sublabel as in note g).
@@ -3139,7 +3437,8 @@ the accessibility snapshot of the Password tab read a `textbox` with no
 name for "Current password" (no `label[for]` on `oldPassword`), `textbox
 "The password must be at least 6 characters."` for "New password" and
 `textbox "Repeat new password"` for the third box, whose words sit on the
-line under it.
+line under it. Live-probed 2026-12-25 (claim check), all three apps
+(`shared/playwright/checks/U03/I1225a/i1225a.js`): the other tabs' boxes.
 
 <a id="fn-a23"></a>
 **f-a23** — Live-probed 2026-10-14 (drift sweep), all three apps, three
@@ -3181,6 +3480,14 @@ this operation." (`user.authorization.roleBasedAccessDenied`, the
 `RoleBasedHandlerOperationPolicy` message, through
 `PKPComponentRouter::handleAuthorizationFailure()`); the list did not
 change.
+Live-probed 2026-12-25 (claim check), all three apps
+(`shared/playwright/checks/U03/I1225b/i1225b.js`), each press the first
+request after the change, with a control: no decision, review or wizard change
+was stored and no email sent; "View Submission Summary" led to the Login page.
+The wizard's "Submit" led there too; typed on, its next saves failed behind
+"Reconnecting". The Profile page, "Reset Password", the change at sign-in and
+the administrator's own row gave the page error; a password set for someone
+else gave the alert at once.
 Issue report: [pkp-e2e#970](https://github.com/pkp/e2e/issues/970) ([docs/issues/U03-A25-stale-session-tab-press-script-error.md](../issues/U03-A25-stale-session-tab-press-script-error.md)).
 
 <a id="fn-a26"></a>
@@ -3261,6 +3568,45 @@ valid key 200, the key with its signature's first character changed
 400 `api.400.invalidApiToken` (also for the deleted key so changed: the
 signature is checked before the key is looked up), the deleted key 401.
 Issue report: [pkp-e2e#1040](https://github.com/pkp/e2e/issues/1040) ([docs/issues/U03-A27-api-token-undecodable-error-unfilled.md](../issues/U03-A27-api-token-undecodable-error-unfilled.md)).
+
+<a id="fn-a29"></a>
+**f-a29** — `form/interestsInput.tpl` sets up the tag box with no change
+event, so `formChangesTracked` stays false. Live-probed 2026-12-25 (claim
+check), OJS and OMP (`shared/playwright/checks/U03/I1225a/i1225a.js`).
+
+<a id="fn-a30"></a>
+**f-a30** — `acceptHandle()` creates the saved notification, then
+`ChangeProfileEmailInvite::finalize()` writes the address with no check that
+it is free, and the request dies before the invitation is marked accepted.
+Live-probed 2026-12-25 (claim check), all three apps
+(`shared/playwright/checks/U03/I1225a/i1225a.js`):
+`GET index/en/invitation/accept` 500, twice; the invitation stayed PENDING.
+
+<a id="fn-a31"></a>
+**f-a31** — `ProfileTabHandler::saveContact()` answers the "Cancel" with the
+form drawn again from the saved values. Live-probed 2026-12-25 (claim check),
+all three apps (`shared/playwright/checks/U03/I1225a/i1225a.js`); another tab
+pressed in that state did ask.
+
+<a id="fn-a32"></a>
+**f-a32** — The tag box makes the tag when it loses focus, before the click
+lands. Live-probed 2026-12-25 (claim check), OJS and OMP
+(`shared/playwright/checks/U03/I1225a/i1225a.js`): "Save" moved 31 to 32
+pixels and no request was sent, in windows 1280 and 1000 pixels wide.
+
+<a id="fn-a33"></a>
+**f-a33** — While the suggestion list is open the tag box makes no tag on
+losing focus. Live-probed 2026-12-25 (claim check), OJS and OMP
+(`shared/playwright/checks/U03/I1225a/i1225a.js`): "Save" posted no
+`interests[]` for the word, twice.
+
+<a id="fn-a34"></a>
+**f-a34** — `APIProfileForm::fetch()` shows `common.none` whenever
+`api_key_secret` is empty. Live-probed 2026-12-25 (claim check), all three
+apps, on a copy of the install with the key left empty
+(`shared/playwright/checks/U03/I1225a/i1225a.js`); an API request with the
+stored key was answered 500 "The API token can not be used to access this site
+because the site administrator has not configured a secret key.".
 
 <a id="fn-omp1"></a>
 **f-omp1** — `omp/registry/userGroups.xml`: `permitSelfRegistration="true"`
