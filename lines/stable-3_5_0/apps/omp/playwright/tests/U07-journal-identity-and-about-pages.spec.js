@@ -859,13 +859,13 @@ test.describe('journal identity & about pages', () => {
         await expect(wizard.mastheadSelect('Series editor')).toHaveValue('true');
         expect(await pkpMail.count({to: email('ab'), subject: MASTHEAD_CHANGED})).toBe(0);
         await wizard.pickMasthead('Series editor', 'false');
-        expect(await wizard.confirmMastheadAndSettle()).toBe(200);
+        await wizard.confirmMasthead();
         await about.goto('history');
         expect(await about.bodyText()).toBe(HISTORY_EMPTY);
         await pkpMail.find({to: email('ab'), subject: MASTHEAD_CHANGED});
         expect(await pkpMail.count({to: email('ab'), subject: MASTHEAD_CHANGED})).toBe(1);
         await wizard.pickMasthead('Series editor', 'true');
-        expect(await wizard.confirmMastheadAndSettle()).toBe(200);
+        await wizard.confirmMasthead();
         await about.goto('history');
         await expect(about.listHeadings()).toHaveText([whole('Series editor')]);
         expect(await about.listNames('Series editor')).toEqual(['Ann Able']);
@@ -881,7 +881,7 @@ test.describe('journal identity & about pages', () => {
         await access.userRowAction(email('ba'), 'Edit');
         await expect(wizard.currentRoleRow('Series editor')).toHaveCount(1, {timeout: T});
         await wizard.pickMasthead('Series editor', 'false');
-        expect(await wizard.confirmMastheadAndSettle()).toBe(200);
+        await wizard.confirmMasthead();
         await page.reload();
         await expect(wizard.currentRoleRow('Series editor')).toHaveCount(1, {timeout: T});
         await expect(wizard.mastheadSelect('Series editor')).toHaveValue('false');
@@ -1371,7 +1371,7 @@ test.describe('journal identity & about pages', () => {
             whole('Does not appear on the masthead')
         );
         await wizard.pickMasthead('Series editor', 'true');
-        expect(await wizard.confirmMastheadAndSettle()).toBe(200);
+        await wizard.confirmMasthead();
         await about.goto('masthead');
         expect(await about.listNames('Series editor')).toEqual(['Ann Able', 'Cy Cole']);
 

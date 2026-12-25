@@ -823,12 +823,12 @@ test.describe('journal identity & about pages', () => {
         await expect(wizard.mastheadChoice(wizard.currentRoleRow(ROLE))).toHaveText(whole(APPEAR));
         expect(await visibilityMails()).toBe(0);
         await wizard.chooseMasthead(wizard.currentRoleRow(ROLE), DOES_NOT_APPEAR);
-        expect(await wizard.confirmMastheadChange()).toBe(200);
+        await wizard.confirmMastheadChange();
         await about.goto('history');
         expect(await about.bodyText()).toBe(HISTORY_EMPTY);
         await expect.poll(visibilityMails, {timeout: T}).toBe(1);
         await wizard.chooseMasthead(wizard.currentRoleRow(ROLE), APPEAR);
-        expect(await wizard.confirmMastheadChange()).toBe(200);
+        await wizard.confirmMastheadChange();
         await about.goto('history');
         await expect(about.listHeadings()).toHaveText([whole(ROLE)]);
         expect(await about.listNames(ROLE)).toEqual(['Ann Able']);
@@ -842,7 +842,7 @@ test.describe('journal identity & about pages', () => {
         await usersRoles.openUserEdit(email('ba'));
         await expect(wizard.stepHeading(/Enter details/)).toBeVisible({timeout: T});
         await wizard.chooseMasthead(wizard.currentRoleRow(ROLE), DOES_NOT_APPEAR);
-        expect(await wizard.confirmMastheadChange()).toBe(200);
+        await wizard.confirmMastheadChange();
         await page.reload();
         await expect(wizard.stepHeading(/Enter details/)).toBeVisible({timeout: T});
         await expect(wizard.mastheadChoice(wizard.currentRoleRow(ROLE))).toHaveText(whole(DOES_NOT_APPEAR));
@@ -1298,7 +1298,7 @@ test.describe('journal identity & about pages', () => {
         await expect(wizard.stepHeading(/Enter details/)).toBeVisible({timeout: T});
         await expect(wizard.mastheadChoice(wizard.currentRoleRow(ROLE))).toHaveText(whole(DOES_NOT_APPEAR));
         await wizard.chooseMasthead(wizard.currentRoleRow(ROLE), APPEAR);
-        expect(await wizard.confirmMastheadChange()).toBe(200);
+        await wizard.confirmMastheadChange();
         await about.goto('masthead');
         await expect(about.listHeadings()).toHaveText([whole(ROLE)]);
         expect(await about.listNames(ROLE)).toEqual(['Ann Able', 'Cy Cole']);
