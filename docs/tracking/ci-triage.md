@@ -1834,8 +1834,8 @@ trips.
   reviewer's ORCID?" (`U04-orcid-integration.spec.js:714`), and the page snapshot shows the Workflow page
   without it. Not diagnosed. **Watch condition**: a second sighting; then read whether the row's menu was
   redrawn under the click.
-- **OJS U21 S3's "Saved for Later" page not shown in 45 s** (OJS, twice, on
-  `stable-3_5_0`). First attempt red and the retry green in CI run
+- **U21 S3's "Saved for Later" page not shown** (`stable-3_5_0`: OJS twice, in
+  45 s; OMP once, in 30 s). First attempt red and the retry green in CI run
   [51693961572](https://github.com/pkp-e2e-bot/e2e/actions/runs/51693961572)
   (2026-12-25, ojs 2/3, the 3.5 build of U05, which touches neither the
   test nor its page object); green in the run before it, 51693391439.
@@ -1847,7 +1847,15 @@ trips.
   same day in run
   [51763957983](https://github.com/pkp-e2e-bot/e2e/actions/runs/51763957983)
   (ojs 3/3, the 3.5 build of U07, which touches neither file either): the same
-  wait, green on the retry. Next: read that run's trace.
+  wait, green on the retry.
+  Third sighting, OMP, run
+  [51760807118](https://github.com/pkp-e2e-bot/e2e/actions/runs/51760807118)
+  (2026-12-25, omp 1/3, the U09 build's library run; green on the retry):
+  `saveForLater()`
+  (`lines/stable-3_5_0/apps/omp/playwright/pages/SubmissionWizardPages.js:594`)
+  from `U21-submission-wizard.spec.js:726`, on the same step. Not diagnosed.
+  **Next**: read a trace, then press until the page answers, as the footer's
+  buttons are (`pressUntil()`).
 
 - **OJS U14 S3's report panel not over the comment panel** (OJS, once, pkp/ojs hook run
   [50829995590](https://github.com/pkp/ojs/actions/runs/50829995590), 2026-12-21, ojs 1/3; green on the
