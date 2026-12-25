@@ -736,6 +736,7 @@ from the server: after these two saves the list is fetched again from an
 API that answers at most 100 highlights, and the page replaces its rows
 with that answer.
 Basis: probe, 2026-11-06; 2026-11-09. <sup>f-a12</sup>
+Report: refresh owed — its "Not affected" says a publication's cover is checked before anything is written, which is untrue when one "Save" carries two languages (*Publish, schedule & versions* A24) (2026-12-25)
 
 ### OMP
 

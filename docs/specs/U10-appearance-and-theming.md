@@ -1721,6 +1721,7 @@ refuses the request.
 ([Submission files](U36-submission-files.md#a21) describes why such a
 picture is sent at all; the disabled controls are [A7](#a7)'s.)
 Basis: probe, 2026-10-20. <sup>f-a16</sup>
+Report: refresh owed — it says a category's image is stored, not checked; its contents are checked, only its file name is not (2026-12-25)
 
 <a id="a17"></a>
 **A17 — Screen readers hear "&quot;" or "&#039;" in the Sidebar arrows of a block named with a quote or apostrophe** · 🐞 · low.

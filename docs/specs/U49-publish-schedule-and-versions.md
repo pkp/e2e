@@ -37,6 +37,10 @@ Who reaches the workflow screen at all is
 **May publish** below is one gate shared by every control in
 this feature: the user's role on the Production stage is Journal Manager,
 Editor or Site Administrator, and they are not a recommending editor.
+An assignment to the submission counts instead of the role the user
+holds: a Journal Manager, Editor or Site Administrator assigned to it
+only as Section Editor, or a Journal Manager or Editor assigned only as
+Layout Editor {OJS OMP}, has none of these controls ⚠ [A2](#a2).
 An assigned Section Editor or Guest Editor gets none of these controls,
 even as a deciding editor ⚠ [A2](#a2). So does a preprint server's
 Moderator, the role the server's own submission screens say will "review
@@ -129,10 +133,10 @@ In French most of its headings and descriptions are raw codes
    (Rule 3). The Submission stage's own "Schedule For Publication" shortcut
    button belongs to that stage (see
    [Submission stage](U25-submission-stage.md#schedule)); it lands on this
-   area. The Production stage view shows a same-labeled action button
-   ("Post the preprint" on a preprint server) to every role who can open
-   the stage, publish-excluded roles included. For them it merely lands on
-   a Publication area with nothing to press ⚠ [A2](#a2). Nothing
+   area. The Production stage view shows a "Schedule For Publication" button
+   ("Post the preprint" on a preprint server) to every role who can open the
+   stage, publish-excluded roles included. For them it merely lands on a
+   Publication area with nothing to press ⚠ [A2](#a2). Nothing
    stage-gates the real publish button either: a journal submission still
    in External Review already offers "Schedule For Publication". Only
    Preview waits for Review to pass (Actors). <sup>k</sup>
@@ -276,8 +280,10 @@ In French most of its headings and descriptions are raw codes
    and the preprint server's still asks "…post this?" ⚠ [OPS1](#ops1).
    <sup>n</sup>
 6a. **When a scheduled date arrives.** A press checks its scheduled books
-   once a day, with nobody pressing anything, and should publish every
-   book whose date has come. Instead the check fails at the first book it
+   once a day, with nobody pressing anything, and publishes every book
+   whose date has come. That works when someone opening a page of the
+   press sets the check off. Run by cron, or set off by the site's
+   address with no press in it, the check fails at the first book it
    publishes. That book is live; the others due stay "Scheduled" until
    the next day's check, which again publishes one ⚠ [OMP2](#omp2). A
    new version scheduled beside a published one is never published by
@@ -373,11 +379,11 @@ In French most of its headings and descriptions are raw codes
     version until the new one is published. Yet under the default theme
     the reader page's date line changes at once: under "Published"
     ("Posted" on a preprint server) it reads "{the day the page is read}
-    — Updated on {the real date}", the same date twice for
-    an item published that day ⚠ [A6](#a6). Signed out, the address the
-    draft's "Preview" opens (the reader page's address with "/version/"
-    and the version's internal number, not the side menu's "1.1")
-    answers the plain "404 Not Found" page in every app. On a journal, a
+    — Updated on {the published version's date}", the same date twice
+    for an item published that day ⚠ [A6](#a6). Signed out, the address the
+    draft's "Preview" opens (the reader page's address with "/version/" and
+    the version's internal number, not the side menu's "1.1") answers the
+    plain "404 Not Found" page in every app. On a journal, a
     galley with a URL Path, typed after a
     version's address by its internal number (read from its link before
     the URL Path was set), is forwarded to the current version's address
@@ -409,11 +415,12 @@ In French most of its headings and descriptions are raw codes
     the field ⚠ [A17](#a17). It may carry a cover image; no screen
     sends one ("Create New Version" sends another request, without a
     cover). A cover the app refuses should refuse the whole request,
-    with no version created. Instead the program is told the request failed, yet the
-    version is created, without the cover ⚠ [A12](#a12). A cover the
-    app accepts should be stored with the new version; instead the
-    program is told the request succeeded and the version is created
-    without it ⚠ [A16](#a16). The request may also carry the new
+    with no version created. Instead the program is told the request
+    failed, yet the version is created, with a cover that does not exist
+    ⚠ [A12](#a12). A cover the app accepts should be stored with the new
+    version; instead the program is told the request succeeded and the
+    version is created without it ⚠ [A16](#a16). The request may also carry
+    the new
     version's stage and its major and minor numbers, the three that make
     up its name ("Version of Record 1.0"). A name already in use, or
     numbers that skip ahead, are accepted; and a version made this way
@@ -530,8 +537,9 @@ In French most of its headings and descriptions are raw codes
   does not switch off the task notice. A preprint server sends it too,
   still worded "published" throughout ⚠ [OPS5](#ops5), alongside its own
   acknowledgement below. When a press's daily check publishes a scheduled
-  book, neither this email nor the task notice below is sent
-  ⚠ [OMP2](#omp2). <sup>x</sup>
+  book, both this email and the task notice below are sent if a page of
+  the press set the check off, and neither is if it ran by cron or from
+  the site's address (Rule 6a) ⚠ [OMP2](#omp2). <sup>x</sup>
 - **Task notice for the author**: the same publish files "A new version of
   your submission, "{title}", was published." into each of those users'
   Tasks. Unpublishing removes the notice again. <sup>x</sup>
@@ -568,13 +576,14 @@ In French most of its headings and descriptions are raw codes
   unpublished."; no unschedule wording exists). A preprint server words
   them with posted/unposted throughout, the scheduling lines included
   ("The submission was scheduled to be posted." / "A new version was
-  scheduled to be posted."). Two more lines, both "Submission metadata
-  updated" under the acting user's name, can come with a publish. On a
-  journal, "Confirm" in "Review Publishing Details" adds one before the
-  publish line, whatever the DOI settings. A publish that makes the
-  work's DOI ("Upon publication" with none made yet; see
-  [DOIs](U45-dois.md#doi-creation)) adds one after it: a single line,
-  even when a press's chapters and formats get their DOIs with it.
+  scheduled to be posted."). A book the press's daily check publishes is
+  logged under someone who did not act ⚠ [OMP4](#omp4). Two more lines, both
+  "Submission metadata updated" under the acting user's name, can come with
+  a publish. On a journal, "Confirm" in "Review Publishing Details" adds one
+  before the publish line, whatever the DOI settings. A publish that makes
+  the work's DOI ("Upon publication" with none made yet; see
+  [DOIs](U45-dois.md#doi-creation)) adds one after it: a single line, even
+  when a press's chapters and formats get their DOIs with it.
   <sup>aa</sup>
 - **Workflow closes on the final version.** Publishing a Version of Record
   (Author's Original on a preprint server) also records the submission's
@@ -1312,6 +1321,11 @@ Left out of the scenarios above, by reason:
     Author with the "Publication Published" email and its task notice
     (Rule 6a); waits for OMP2's fix, and for a seed that gives a
     scheduled book a date already come [incidental 2026-12-24]
+  - the daily check set off by a page of the press {OMP}: two books due
+    both reading "Status: Published", each Author with the "Publication
+    Published" email and its task notice (Rule 6a; Side effects); waits
+    for the same seed as OMP2's guard, and for a way to set the check off
+    from a test [sweep 2026-12-25]
 - **Rarely met**:
   - a new version scheduled beside a published one: the header and the
     lists still reading "Published" (Rule 8a), and on a journal the
@@ -1363,7 +1377,9 @@ Left out of the scenarios above, by reason:
   - A2 (an assigned Section Editor or Guest Editor, and a preprint
     server's Moderator, as deciding editors without the publish button,
     "Unpublish" and "Create New Version", and the Production stage
-    view's button leading them to that Publication area; Actors, Rule 2;
+    view's button leading them to that Publication area; the same for a
+    Journal Manager, Editor or Site Administrator assigned only as one,
+    or, for the first two, only as Layout Editor; Actors, Rule 2;
     scenario 8 marks it)
   - A3 (the journal's button reading "Publish" only once a final-stage
     version is published; a published non-final version leaving the
@@ -1371,15 +1387,16 @@ Left out of the scenarios above, by reason:
     Rules 2, 8)
   - A6's date box (a date saved in the unpublished new version's own
     date box changing the reader page's first date, or giving back the
-    real date alone; Rule 11)
+    line as it was), and an item with two published versions losing its
+    first publication date (Rule 11)
   - A7 (the requirement-shaped stage sentence under the all-met line on
     a press or preprint server; Rule 4; scenario 1 passes it)
   - A9 (same-day unassigned versions sharing one name; Rules 11a, 16)
   - A20 (every amendment notice headed "Amendment Notice", a
     "Retraction" or "Correction" included, and no reader page naming the
     Update Type; Rule 13a)
-  - A10 (in French the version dialog and the entry page reading raw
-    codes; Fields)
+  - A10 (in French the version dialog, the publish window and the entry
+    page reading raw codes; Fields)
   - A12 (a version created through the programming interface with a
     cover image the app refuses; Rule 11b)
   - A13 (a cover picture whose file name's ending does not match its
@@ -1393,8 +1410,8 @@ Left out of the scenarios above, by reason:
   - A17 (a version created through the programming interface without
     the "version" field the app no longer keeps; Rule 11b)
   - A18 (the upload lines "Create New Version" adds to the Activity Log
-    for each galley file; Side effects; scenario 4 reads the version
-    line)
+    for each galley file and each file that belongs to it; Side effects;
+    scenario 4 reads the version line)
   - A22 (a change typed and not saved left out of the publish, and of a
     new version, without a word; Rule 4a)
   - A23 (one ORCID line instead of two when one of two holders of an iD
@@ -1415,10 +1432,14 @@ Left out of the scenarios above, by reason:
     Rule 4)
   - OPS1 (the scheduled preprint waiting forever; Rule 6a; scenario 15
     marks it)
-  - OMP2 (the daily check failing at the first scheduled book it
-    publishes, the others due waiting and no Author told; Rule 6a)
+  - OMP2 (the daily check, run by cron or from the site's address,
+    failing at the first scheduled book it publishes, the others due
+    waiting and no Author told; Rule 6a)
   - OMP3 (a book's new version scheduled beside the published one never
-    going live; Rule 6a)
+    going live, or its old version published again at every check;
+    Rule 6a)
+  - OMP4 (a book published by the daily check logged under someone who
+    did not act; Side effects)
   - OPS3 (a screening plugin lifting the author block with no Post
     control appearing; Actors; scenario 16 marks it)
   - OPS6 (the first-post acknowledgement's "Preprint URL" leading to the
@@ -1492,8 +1513,8 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A2](#a2) | Section and guest editors, series editors and moderators assigned to a submission get no "Publish", "Unpublish" or "Create New Version" | 🐞 | medium | issues (claude), 2026-12-09 — re-verified |
 | [A5](#a5) | Under the default theme readers never see a new version's Summary of Changes, though the editor is told it appears publicly | 🐞 | high | issues (claude), 2026-12-15 — re-verified |
 | [A6](#a6) | Creating a new version, still unpublished, makes the reader page say "Published {today} — Updated on {real date}" | 🐞 | medium | issues (claude), 2026-12-15 — re-verified |
-| [A10](#a10) | In French the "Create New Version" dialog and the Publication Settings / Preprint entry page show raw codes; the versions to copy from cannot be told apart | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A12](#a12) | A version created through the programming interface with a cover image the app refuses is reported as failed, yet created without the cover | 🐞 | minor | — |
+| [A10](#a10) | In French the "Create New Version" dialog, the publish window and the Publication Settings / Preprint entry page show raw codes; the versions to copy from cannot be told apart | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
+| [A12](#a12) | A version created through the programming interface with a cover image the app refuses is reported as failed, yet created with a cover that does not exist | 🐞 | minor | — |
 | [A14](#a14) | A program creating a version with a stage the app does not know gets a server error instead of a refusal | 🐞 | low · crash: server | issues (claude), 2026-10-23 — re-verified |
 | [A15](#a15) | A cover image sent by program with one uploaded picture under two languages fails with a server error, yet replaces the version's English cover or leaves a stray copy of the picture | 🐞 | latent · crash: server | — |
 | [A16](#a16) | A version created by program with a cover image the app accepts is created without the cover, and the picture is left unused | 🐞 | minor | — |
@@ -1506,6 +1527,7 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [OJS5](#ojs5) | Editor's refused "Confirm" in "Review Publishing Details" opens a second, emptied copy of the panel that keeps coming back | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
 | [OMP2](#omp2) | A press's daily check publishes one scheduled book, then fails: others due wait, no Author is told | 🐞 | high · crash: server | issues (claude), 2026-12-25 — re-verified |
 | [OMP3](#omp3) | A book's new version scheduled beside the published one never goes live | 🐞 | medium | — |
+| [OMP4](#omp4) | The Activity Log names someone who did nothing as the publisher of a scheduled book | 🐞 | low | — |
 | [OPS1](#ops1) | A preprint posted with a future "Date Posted" stays "Scheduled" for good and never goes public | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [OPS4](#ops4) | Every post, the first included, sends "New Version Posted Acknowledgement"; the first-post acknowledgement never goes out | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OPS6](#ops6) | The "Preprint URL" in a preprint's first-post email sends its authors to the editorial dashboard, not the preprint | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
@@ -1552,12 +1574,18 @@ manager's role (journal manager or editor, press manager or editor,
 preprint server manager) sees the controls and has to act in the
 editor's place.
 
+An assignment counts instead of the role held. A manager, an editor or
+the Site Administrator assigned to the submission as section editor
+(series editor, moderator) alone has none of the controls either; nor
+has a manager or an editor assigned as Layout Editor alone {OJS OMP}. A
+second assignment as Editor (on a preprint server, as manager) brings
+them back.
+
 On 3.4 these editors had all three, unless their assignment limited
 them to recommending, and the server still lets them publish, unpublish
 and start a version: only the page stopped showing the controls. The
 workflow stage's "Schedule For Publication" button (on a preprint
-server "Post the preprint"; a press has none) still leads them to that
-page.
+server "Post the preprint") still leads them to that page.
 
 It needs no setting: every assigned section editor, guest editor,
 series editor and moderator meets it on every submission. An editor
@@ -1568,7 +1596,8 @@ and a version's first publish on a journal saves its stage and issue,
 which is such a change. So with the fix a guest editor gets "Unpublish"
 and "Create New Version", and "Schedule For Publication" once someone
 allowed to edit the publication has saved those details.
-Since: 2024-10-03 (pkp/ui-library#418) · Basis: probe, 2026-12-09 (3.4 is a code reading). <sup>[f-a2](#fn-a2)</sup>
+Since: 2024-10-03 (pkp/ui-library#418) · Basis: probe, 2026-12-25 (3.4 is a code reading). <sup>[f-a2](#fn-a2)</sup>
+Report: refresh owed — the fold of 2026-12-25 (OJS, OMP, OPS `main`, two runs) saw a manager, an editor (OJS, OMP) and the Site Administrator lose the controls when assigned to the submission only as Section Editor, and the first two when assigned only as Layout Editor, until also assigned as Editor (OPS: as manager): the Summary's "a user with a manager's role … sees the controls", the Way round's giving the editor a manager's role and the severity sentence's "every install has a manager" need that condition, and the fix is to be judged for it (`useWorkflowPermissions()`, unchanged); the Summary's "a press has none" is wrong, a press's Production stage has the "Schedule For Publication" button (`getActionItems()`) (2026-12-25)
 
 <a id="a3"></a>
 **A3 — Only a final-stage version counts for the submission** · ❓ ·
@@ -1633,16 +1662,19 @@ or preprint changes its public page at once, before the new version is
 published. The date under "Published" ("Posted" on a preprint server)
 changes from the real date to "{the day the page is read} — Updated on
 {the real date}". The page still shows the old version, and its
-"Versions" list gains no entry.
+"Versions" list gains no entry. With two or more versions published, the
+line loses the first publication date: "2025-03-15 — Updated on
+2025-08-01" becomes "{the day the page is read} — Updated on
+2025-08-01".
 
 The first date is not the day the draft was created: it is the date of
 each visit, so it moves forward every day until the new version is
 published.
 
 A date saved in the new version's own publication date box changes the
-line while the version stays unpublished. A date earlier than the real
-one makes the line read "{the saved date} — Updated on {the real
-date}"; the same date or a later one gives back the real date alone;
+line while the version stays unpublished. A date earlier than the
+item's first makes the line read "{the saved date} — Updated on {the
+real date}"; the same date or a later one gives back the line as it was;
 emptying the box brings the day of the visit back.
 
 All of this happens on the default theme's pages, the only theme a
@@ -1650,7 +1682,8 @@ press and a preprint server have. On a journal using the Eidos theme
 the article page keeps its real date while the new version stays
 unpublished; only its "… views and … downloads since {date}" line reads
 the day of the visit.
-Since: 2026-08-29 · Basis: probe, 2026-12-15. <sup>[f-a6](#fn-a6)</sup>
+Since: 2026-08-29 · Basis: probe, 2026-12-25. <sup>[f-a6](#fn-a6)</sup>
+Report: refresh owed — the fold of 2026-12-25 (OJS default theme, OMP, OPS `main`, two runs) walked an item with two published versions: a draft of a third takes the first publication date off the line ("{day of the visit} — Updated on {the second version's date}"), and a later date saved on the draft gives back both dates; the Summary and Steps know one published version only, so "Updated on {the real date}" and "gives back the real date alone" do not fit it; no class or method changed (2026-12-25)
 
 <a id="a7"></a>
 **A7 — A requirement-shaped sentence under "all met"** · ❓ · minor.
@@ -1682,7 +1715,7 @@ a name of its own (a program can give two versions one name,
 Basis: probe. <sup>[f-a9](#fn-a9)</sup>
 
 <a id="a10"></a>
-**A10 — In French the version dialog and the entry page show raw codes** · 🐞 · low.
+**A10 — In French the version dialog, the publish window and the entry page show raw codes** · 🐞 · low.
 With the interface in French (Canada), the Journal Manager reads raw
 codes where French words belong:
 - every app, the "Create New Version" dialog: its title "Créer une
@@ -1730,19 +1763,32 @@ codes where French words belong:
   Path descriptions read "##publication.pages.description##" and
   "##publication.publicationSettings.urlPath.description##";
 - a preprint server's page also: "Date Posted" reads
-  "##publication.datePublished##".
+  "##publication.datePublished##";
+- every app also: the publish window's heading over the ORCID lines and
+  its sentence naming the version, the "Return to Workflow" button, and
+  the Activity Log's two lines about the Done stage;
+- a journal also: the title, description and most fields of "Review
+  Publishing Details", and the Issue Assignment choices;
+- a press also: the publish window's question, and on "Catalog Entry"
+  the group headings, most descriptions, "Update Type" and the summary;
+- a preprint server also: the other sentences of its publish, "Unpost"
+  and "Unschedule" windows, the header's "Scheduled", and the Activity
+  Log's lines for posting, scheduling and unposting.
 
 The rest of the two entry pages reads French ("Rubrique" or "Série", the date
 description, "Enregistrer"), and the English screens show none of these
 codes. A French-speaking editor has to guess which version a new one
-copies and what each field is for. Of these texts only "Date Posted" shipped
-in a released version, and its French is empty there too; the rest
-arrived with main's new pages and wait for their translations, which
-the team does not count as a defect (2026-10-02). The pages' menu entry and heading
+copies and what each field is for. Some of these texts lack their French
+on 3.5 too: the heading over the ORCID lines in every app, two of a
+press's, and on a preprint server "Date Posted" and most of its window,
+header and Activity Log texts. The rest arrived with main's new pages
+and wait for their translations, which the team does not count as a
+defect (2026-10-02). The pages' menu entry and heading
 are [Workflow screen & stage access](U24-workflow-screen-and-stage-access.md#a11)'s
 finding, and why a missing French text shows as a code at all is
 [Languages & locales](U57-languages-and-locales.md), its Rule 21a.
-Since: 2026-09-30 · Basis: probe, 2026-10-02. <sup>[f-a10](#fn-a10)</sup>
+Since: 2026-09-30 · Basis: probe, 2026-12-25 (3.5 is a code reading). <sup>[f-a10](#fn-a10)</sup>
+Report: refresh owed — the fold of 2026-12-25 (OJS, OMP, OPS `main`, two runs) read more codes that 3.5's French files lack too: on OPS, which pkp-e2e#548 covers, the publish, "Unpost" and "Unschedule" windows' sentences, the header's "Scheduled" and six Activity Log lines; and `publication.publish.warning` on OJS and OMP, `publication.publish.confirmation` and `submission.submit.seriesPosition.description` on OMP, apps the report does not name; nothing it states was found untrue, no class or method changed (2026-12-25)
 
 <a id="a12"></a>
 **A12 — A version created by program with a refused cover image is reported as failed, yet created** · 🐞 · minor.
@@ -1750,16 +1796,22 @@ A program that creates a new version through the install's programming
 interface (Rule 11b) and sends with it a cover image the app refuses (a
 file that is not a picture, or a picture whose file name's ending does
 not match its kind) is told "There was an error uploading this image."
-and expects no new version. Yet the version is created, without the
-cover: the workflow's "Publication" menu lists it, "Version of Record
-2.0" under the original ("Author's Original 2.0" on a preprint server).
-A program that tries again after the error adds one more version each
-time. Nothing is lost, and no screen sends a cover with this request.
+and expects no new version. Yet the version is created, with a cover
+that does not exist: the workflow's "Publication" menu lists it, "Version
+of Record 2.0" under the original ("Author's Original 2.0" on a preprint
+server). A program that tries again after the error adds one more
+version each time, and no control deletes one. No screen sends a cover
+with this request.
+
+The new version's entry page refuses every "Save" until "Remove" is
+pressed under "Cover Image". Published first, it gives readers an empty
+image on its page and in the lists that show covers.
+
 Until 2026-10-16 a cover that was not a picture was dropped and the
 version created as asked, with no error. That is `main`, and 3.5 since
 2026-10-14.
-Since: 2026-10-16 (pkp/pkp-lib#13512; on 3.5 2026-10-14) · Basis: probe, 2026-10-19. <sup>[f-a12](#fn-a12)</sup>
-Report: refresh owed — filed 2026-12-04 as pkp-e2e#1169 from a regression report written before regressions went through "Issue reports", converted without a new walk: re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads; filed unassigned, the maintainer assigns it later (its Introduced line names who made the change) (2026-12-04)
+Since: 2026-10-16 (pkp/pkp-lib#13512; on 3.5 2026-10-14) · Basis: probe, 2026-12-25. <sup>[f-a12](#fn-a12)</sup>
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1169 from a regression report written before regressions went through "Issue reports", converted without a new walk: re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads; filed unassigned, the maintainer assigns it later (its Introduced line names who made the change) (2026-12-04); and the fold of 2026-12-25 (OJS, OMP, OPS `main`, two runs) saw the version left behind keep a cover that does not exist, its entry page refusing every "Save" until "Remove" and readers getting an empty image once it is published: the Summary's and the severity's "nothing is lost", the Impact's "without its cover image" and the Way round's "delete the extra version" (no screen does) do not hold, the severity is to be judged again, and the fix does not mend versions already made; no class or method changed (2026-12-25)
 
 <a id="a13"></a>
 **A13 — A real picture whose file name has the wrong ending is refused as a cover image** · ❓ · user-visible.
@@ -1772,7 +1824,9 @@ language's cover in the same "Save" may change, [A24](#a24)). Until
 refuse files of the wrong type; a PNG named ".jpg" is a picture of an
 accepted type. The same check now guards a journal's other picture
 uploads too ([Highlights](U11-highlights.md#a11) meets it), and it
-refuses ".jpe", ".jfif" and a name with no ending as well. Its message,
+refuses ".jpe", ".jfif" and a name with no ending as well. A category's
+picture is the exception: its contents are checked, its name is not, so
+the same PNG named ".jpg" is stored. The cover's message,
 "There was an error uploading this image.", does not say what is wrong,
 and no text stands under the box, which goes on showing the refused
 picture; a screen reader alone reads the message, at the form's foot
@@ -1781,7 +1835,7 @@ Question: is refusing a correctly-made picture for its file name
 intended? Lean: yes, as a cheap guard against disguised files; the
 message should then say what to do ("The file's name does not match
 its type. Rename it to .png and upload it again.").
-Since: 2026-10-16 (pkp/pkp-lib#13512; on 3.5 2026-10-14) · Basis: probe, 2026-10-19. <sup>[f-a13](#fn-a13)</sup>
+Since: 2026-10-16 (pkp/pkp-lib#13512; on 3.5 2026-10-14) · Basis: probe, 2026-12-25. <sup>[f-a13](#fn-a13)</sup>
 
 <a id="a14"></a>
 **A14 — A program creating a version with a stage the app does not know gets a server error instead of a refusal** · 🐞 · low · crash: server.
@@ -1855,13 +1909,16 @@ Since: 2025-05-30 (pkp/pkp-lib#10669) · Basis: probe, 2026-10-23. <sup>[f-a17](
 An editor who creates a new version of a published article or posted
 preprint expects the Activity Log to add "A new version was created."
 It also adds "Revision "{file name}" was uploaded for file {n}." under
-the editor's own name, one line per galley file, though nobody uploaded
-anything: the new version received a copy of the galley's file. Nothing
-is lost, but the history credits the editor with an upload. Until
-2026-10-27 a journal and a preprint server logged only the version; a
-press has always logged its formats' files this way.
-Since: 2026-10-27 (pkp/pkp-lib#13637; on 3.5 the same day) · Basis: probe, 2026-10-28. <sup>[f-a18](#fn-a18)</sup>
-Report: refresh owed — filed 2026-12-04 as pkp-e2e#1148 from a regression report the sync wrote before regressions went through "Issue reports": re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads (2026-12-04)
+the editor's own name, one line per galley file and one per file that
+belongs to it, such as an HTML galley's images, though nobody uploaded
+anything: the new version received copies. On a press, a format file that
+belongs to a chapter adds "The metadata for file "{file name}" was edited
+by {username}." too. Nothing is lost, but the history credits the editor
+with acts nobody did. Until 2026-10-27 a journal and a preprint server
+logged only the version; a press has always logged its formats' files this
+way.
+Since: 2026-10-27 (pkp/pkp-lib#13637; on 3.5 the same day) · Basis: probe, 2026-12-25. <sup>[f-a18](#fn-a18)</sup>
+Report: refresh owed — filed 2026-12-04 as pkp-e2e#1148 from a regression report the sync wrote before regressions went through "Issue reports": re-verify end to end, the reporter's walks on the dataset fleets and the fix trial, then the developer and triage reads (2026-12-04); and the fold of 2026-12-25 (OJS, OMP, OPS `main`, two runs) walked the line for an HTML galley's image, which the Reach gives as "(code)", and saw on OMP one more line the report lacks, "The metadata for file … was edited by …", for a format file that belongs to a chapter; no class or method changed (2026-12-25)
 
 <a id="a19"></a>
 **A19 — Assistants assigned on Production get no publish button, no "Unpublish" and no "Create New Version", which 3.4 gave them** · ❓ · user-visible.
@@ -2130,7 +2187,24 @@ the catalog page goes on serving 1.0. No screen says so.
 journal's version scheduled the same way goes live with its issue
 (Rule 5); a preprint server's scheduled versions never do
 ([OPS1](#ops1)).
-Basis: probe, 2026-12-24. <sup>[f-omp3](#fn-omp3)</sup>
+
+Beside a published earlier-stage version, such as "Author's Original
+1.0", the new version does not go live either, and each daily check
+publishes the old one again: the Author gets one more "Publication
+Published" email and task notice, and the Activity Log one more "A new
+version was published.".
+Basis: probe, 2026-12-25. <sup>[f-omp3](#fn-omp3)</sup>
+
+<a id="omp4"></a>
+**OMP4 — The Activity Log names someone who did nothing as the publisher of a scheduled book** · 🐞 · low.
+When the daily check publishes a scheduled book, the Activity Log should
+name nobody, or the person who scheduled it. Instead it names whoever
+set the check off. If a signed-in Reviewer opened a page of the press,
+"The submission was published." and "{user} moved this submission to the
+Done stage." both carry the Reviewer's name. If the visitor was signed
+out, the first line has no name and the second names an assigned editor
+who pressed nothing; run by cron, both name the site's administrator.
+Basis: probe, 2026-12-25. <sup>[f-omp4](#fn-omp4)</sup>
 
 ### OPS
 
@@ -2246,6 +2320,7 @@ Basis: probe, 2026-10-15. <sup>[f-ops6](#fn-ops6)</sup>
 Production-stage roles intersect `ROLE_ID_SITE_ADMIN | ROLE_ID_MANAGER`
 and `currentUserCanRecommendOnly` is false on that stage (the OJS
 "Editor" default group carries the manager role level, so it qualifies).
+Those roles are the user's assignments where there are any (fn-a2).
 All three `workflowConfigEditorial*.js` return an empty right-hand
 control set when `!permissions.canPublish` and gate the side menu's
 `publication_create_new_version` item the same way. Server-side the
@@ -2651,8 +2726,10 @@ submissions whose date has arrived. Run on OMP 2026-12-24 with
 `php lib/pkp/tools/scheduler.php test` and the task's name, the books'
 `date_published` first set to that day in the database: fn-omp2 (two
 books due), fn-omp3 (a new version due beside a published one). Not
-driven: cron's own `scheduler.php run` at 00:00, the built-in task
-runner, and DOIs created "Upon publication" on this path.
+driven: cron's own `scheduler.php run` at 00:00, and DOIs created "Upon
+publication" on this path. The built-in task runner, set off by a page
+of the press on 2026-12-25 (signed out, and signed in as a Reviewer),
+published the books due and told their Authors (fn-omp2).
 
 <a id="fn-o"></a>
 **o** — `validatePublish()`: shared — `publication.required.declined`
@@ -3134,6 +3211,16 @@ three apps: with `useWorkflowPermissions()` letting `ROLE_ID_SUB_EDITOR`
 on Production set `canPublish` (still never for "recommend only"),
 `dbuskins` got the controls, published, made version 1.1 and unpublished
 ("Unpost"), with no request refused.
+Live-probed 2026-12-25, two runs per app (scratch contexts; an
+unpublished and a published item): the Manager, the Editor (OJS, OMP)
+and the administrator had every control unassigned and none assigned
+only as Section Editor (Series Editor, Moderator); the first two had
+none assigned only as Layout Editor. The Production stage's button
+showed throughout, OMP's included. `useWorkflowPermissions.js` reads the
+stage's `currentUserAssignedRoles`, which an assignment replaces. An
+added "Editor" (OPS "Preprint Server manager") assignment brought the
+controls back; a "Journal Manager" or "Press Manager" one did not, that
+group having no workflow stage by default (`registry/userGroups.xml`).
 Issue report: [pkp-e2e#1209](https://github.com/pkp/e2e/issues/1209) ([docs/issues/pkp-lib-13808-section-editor-not-offered-publish.md](../issues/pkp-lib-13808-section-editor-not-offered-publish.md)).
 
 <a id="fn-a3"></a>
@@ -3238,6 +3325,12 @@ on March 15, 2025", OPS "Posted 2026-12-15 — Updated on 2025-03-15". On
 an OJS journal using Eidos, with a new version saved and unpublished,
 the article page's date read "Posted" "March 15, 2025"; the Eidos
 metrics block that reads `$firstPublication` was not read.
+Live-probed 2026-12-25, two runs per app, 1.0 dated 2025-03-15 and 1.1
+dated 2025-08-01 published: "2025-03-15 — Updated on 2025-08-01"; with a
+third version in draft "2026-12-25 — Updated on 2025-08-01"; the draft
+dated 2025-01-10 "2025-01-10 — Updated on 2025-08-01", dated 2025-05-05
+or 2025-10-10 the first line again, emptied the day of the visit. The
+Eidos article page read "August 1, 2025" throughout.
 Issue report: [pkp-e2e#550](https://github.com/pkp/e2e/issues/550) ([docs/issues/U49-A6-new-version-draft-rewrites-published-date.md](../issues/U49-A6-new-version-draft-rewrites-published-date.md)).
 
 <a id="fn-a7"></a>
@@ -3298,6 +3391,25 @@ an empty `msgstr` (OPS `publication.datePublished` in
 `locale/fr_CA/submission.po`), and the client prints the key in place
 of the text. No request failed and no
 script error was logged.
+Live-probed 2026-12-25, two runs per app, the further codes. Publish
+window: `publication.publish.warning`, `publication.required.versionStage`
+with `.assignment` or `.alreadyAssignment` (the last alone on OJS);
+`publication.publish.confirmation` (OMP, OPS) and
+`….confirmation.continuousPublication` (OJS). OPS windows and header:
+`publication.publish.requirements`, `publication.required.declined`,
+`publication.publish.relationStatus`, `publication.relation.unknown`,
+`publication.unschedule.confirm`, `publication.unpublish.confirm`,
+`submission.status.scheduled`. OJS panel:
+`publication.scheduledForPublication.reviewDetails.*`,
+`publication.assignToIssue.*` (on "Publication Settings" too, when the
+journal has issues). Log and button:
+`editor.submission.decision.moveToDone.log`,
+`….returnToWorkflow.log`, `….returnToWorkflow`; OPS also six
+`publication.event.*`. By the locale files `stable-3_5_0` has the English
+and lacks the French of the warning (every app), of the confirmation and
+`submission.submit.seriesPosition.description` (OMP), and of OPS's
+confirmation, requirements, declined, relation status, two confirm
+texts, `submission.status.scheduled` and `publication.event.*`.
 Issue report: [pkp-e2e#548](https://github.com/pkp/e2e/issues/548) ([docs/issues/U49-A10-ops-french-date-posted-raw-key.md](../issues/U49-A10-ops-french-date-posted-raw-key.md)).
 Issue report: [pkp-e2e#228](https://github.com/pkp/e2e/issues/228) ([docs/issues/U13-A1-french-version-name-raw-key.md](../issues/U13-A1-french-version-name-raw-key.md)), the list of versions to copy from.
 
@@ -3345,6 +3457,17 @@ versions stay at 1. Kept check
 `shared/playwright/checks/sync/pkp-lib-13512/followup.js`, fix
 `fix-followup.diff` in the same folder. Tracked in ci-triage "Open
 regressions".
+Live-probed 2026-12-25, two runs per app, the request sent directly with
+a text file, a text file named ".png" and a PNG named ".jpg": each 400
+and one version more, its stored cover the request's own
+`{"temporaryFileId":n}`. On its entry page a changed "URL Path" was
+refused (400), the reason only in the form's foot for the account that
+sent the request, "The file you uploaded could not be found. Please try
+to upload it again." under the box for another; "Title & Abstract"
+saved; "Remove", then "Save", mended the page. Published as it stood, no
+warning; the image, its address broken, was 0 px wide on the reader page
+and on OJS's issue and home pages, OMP's catalog and OPS's preprints
+list and home page.
 Issue report: [pkp-e2e#1169](https://github.com/pkp/e2e/issues/1169) ([docs/issues/2026-10-19-pkp-lib-13512-refused-cover-version-created.md](../issues/2026-10-19-pkp-lib-13512-refused-cover-version-created.md)).
 
 <a id="fn-a13"></a>
@@ -3380,7 +3503,11 @@ runs per app (the builds and the kept check of fn-a22): stored, a PNG
 named `cover.png` and a JPEG named `cover.jpeg` (as `.jpg`); refused, a
 PNG named `cover.jpg` or `cover`, a JPEG named `cover.jpe` or
 `cover.jfif`. On the screen the message stood only in the form's foot,
-for a screen reader (fn-a24's refusal).
+for a screen reader (fn-a24's refusal). Live-probed 2026-12-25, two runs
+per app, on a category: a PNG named `cat.jpg` saved ("Category saved")
+and shown on the public category page; a text file named `.png` refused
+under the box ("An invalid image was uploaded. Accepted formats are
+.png, .gif, or .jpg."), the earlier picture kept.
 
 <a id="fn-a14"></a>
 **f-a14** — The request carries the stage in `versionStage` as `AO`
@@ -3572,6 +3699,10 @@ OPS: a `bool $log = true` flag on `add()`, as `edit()` has, passed
 `false` by `version()` and `versionSubmissionFile()`
 (`checks/sync/pkp-lib-13637/fix.diff`): only the version's own lines,
 the copy kept. Kept check `checks/sync/pkp-lib-13637/version-log.js`.
+Live-probed 2026-12-25, two runs per app, with a PDF galley and an HTML
+galley holding one image: three upload lines, one of them the image's;
+on OMP, the format's file belonging to a chapter, also "The metadata for
+file "article.html" was edited by {the manager's username}.".
 Issue report: [pkp-e2e#1148](https://github.com/pkp/e2e/issues/1148) ([docs/issues/2026-10-28-pkp-lib-13637.md](../issues/2026-10-28-pkp-lib-13637.md)).
 
 <a id="fn-a19"></a>
@@ -3928,14 +4059,34 @@ Issue report: [pkp-e2e#1315](https://github.com/pkp/e2e/issues/1315) ([docs/issu
 <a id="fn-omp3"></a>
 **f-omp3** — `PublishSubmissions::executeActions()` takes the submissions
 filtered by `Submission::STATUS_SCHEDULED` and looks at their current
-publication; a submission with a published version has the status
-Published, and "Unpublish" sets it back to queued, so neither is taken.
+publication; a submission with a published final-stage version has the
+status Published, and "Unpublish" sets it back to queued, so neither is
+taken. Beside a published earlier-stage version the submission counts as
+Scheduled and is taken, but `getCurrentPublication()` prefers the last
+published version, which is published again.
 Live-probed 2026-12-24, two runs (the build and the kept check of
 fn-a22, parts `listing` and `release`): 1.1 scheduled beside a published
 1.0, its date set to that day in the database, the task run: exit code
 0, 1.1 still "Status: Scheduled", the catalog page serving 1.0. 1.0 then
 unpublished: header "Production", catalog page 404, and a further run
 left 1.1 "Scheduled".
+Live-probed 2026-12-25 on the default dataset, two runs, "Author's
+Original 1.0" published and "Version of Record 1.0" due: after each of
+four checks a run (two set off by a press page, two by `scheduler.php`,
+the clock turned back between them) the Version of Record was still
+"Scheduled", the catalog page 404, and there was one more email, one
+more task notice and one more log line. This book does not make the
+check fail (exit code 0).
+
+<a id="fn-omp4"></a>
+**f-omp4** — `publish()` logs the request's user; `ApplyDoneWorkflowStage`
+takes the request's user, else the earliest assigned editor, a manager
+or the administrator. Run 2026-12-25 on the default dataset, twice, the
+log read as `dbarnes`: set off by a page `aclark` (a Reviewer) opened,
+"Arthur Clark" on both lines; by a signed-out visitor, an empty user on
+"The submission was published." and "Daniel Barnes moved this submission
+to the Done stage."; by `scheduler.php`, "admin admin" on both.
+Published on screen, both lines named the editor who pressed.
 
 <a id="fn-ops1"></a>
 **f-ops1** — OPS `setStatusOnPublish()` schedules on a future date, but
