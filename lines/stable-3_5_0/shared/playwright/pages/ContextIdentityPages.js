@@ -1,10 +1,10 @@
 /**
- * @file shared/playwright/pages/ContextIdentityPages.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/ContextIdentityPages.js
  *
- * Page objects for U07 "Journal identity & about pages"
- * (docs/specs/U07-journal-identity-and-about-pages.md), shared by the OJS,
- * OMP and OPS suites. App-neutral: every on-screen word that differs per
- * app (the page headings, "Journal Title" / "Press Name", the role names)
+ * Page objects for U07 "Journal identity & about pages" on stable-3_5_0
+ * (lines/stable-3_5_0/docs/specs/U07-journal-identity-and-about-pages.md),
+ * shared by the OJS, OMP and OPS suites. App-neutral: every on-screen word that
+ * differs per app (the page headings, "Journal title" / "Press Name", the role names)
  * is passed in by the suite; the locators here are the markup the three
  * apps share (lib/pkp templates and the ui-library forms).
  *
@@ -22,14 +22,15 @@
  *   "Masthead" / "Contact", Settings › Website › "Setup" › "Information" /
  *   "Privacy Statement", Settings › Workflow › "Submission" › "Disable
  *   Submissions"): its boxes, rich-text boxes, "Save", "Saved", the error
- *   summary with its "Go to" buttons and "Jump to next error".
- * - RolesTab — Settings › Users & Roles › "Roles": a role's "Edit" window
- *   and its "Role Options" boxes.
+ *   summary with its "Go to" buttons (for screen readers alone, clipped on
+ *   screen) and "Jump to next error".
+ * - RolesTab — Settings › Users & Roles › "Roles": a role's "Edit" window,
+ *   its "Role Options" boxes, "OK" and "Cancel".
  *
- * DOM shapes confirmed against the running apps by the U07 claim check
- * (.reports/U07/screen-notes.md, the kept scripts under
- * shared/playwright/checks/U07/) and while the OJS suite was built,
- * 2026-09-23.
+ * DOM shapes: the claim check on this version
+ * (.reports/U07-stable-3_5_0/screen-notes.md, the kept scripts under
+ * lines/stable-3_5_0/shared/playwright/checks/U07-stable-3_5_0/) and the OJS
+ * suite's own runs, 2026-12-25.
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
@@ -223,14 +224,20 @@ exports.AboutPages = class AboutPages extends BasePage {
         );
     }
 
-    /** The masthead's "View the full editorial history." line (Rule 14d). */
+    /** The masthead's "View Editorial History" line (Rule 14d). */
     historyLine() {
         return this.main.locator('.page_masthead > p').filter({has: this.page.locator('a')}).filter({hasText: /View/});
     }
 
-    /** The link words "editorial history" of that line. */
+    /** The link words "Editorial History" of that line. */
     historyLink() {
-        return this.historyLine().getByRole('link', {name: 'editorial history', exact: true});
+        return this.historyLine().getByRole('link', {name: 'Editorial History', exact: true});
+    }
+
+    /** The line reads "View Editorial History" and nothing else, "Editorial History" alone its link. */
+    async expectHistoryLine() {
+        await expect(this.historyLine()).toHaveText(whole('View Editorial History'), {timeout: T});
+        await expect(this.historyLine().getByRole('link')).toHaveText([whole('Editorial History')]);
     }
 
     /** The horizontal rule after the history line. */
@@ -520,9 +527,55 @@ class SettingsForm extends BasePage {
         return this.errorSummary.locator('ul button');
     }
 
-    /** A group of the form by its heading ("Descriptions"). */
+    /**
+     * The footer after a refused save: the count's sentence ("Please correct
+     * 3 errors."), "Jump to next error" on screen, "Save" grayed out, and one
+     * "Go to {box}: {reason}" button per flagged box for a screen reader, none
+     * of which shows on screen.
+     *
+     * @param {string} sentence
+     * @param {string[]} goTo the buttons' whole names, in any order
+     */
+    async expectRefusedFooter(sentence, goTo) {
+        await expect(this.errorSummary).toContainText(sentence, {timeout: T});
+        await expect(this.jumpToErrorButton).toBeVisible();
+        await expect(this.saveButton).toBeDisabled();
+        await expect(this.goToButtons()).toHaveCount(goTo.length);
+        for (const name of goTo) {
+            // By role and name: a screen reader is offered it.
+            await expect(this.goToButton(name)).toHaveCount(1);
+        }
+        await this.stylesApplied();
+        // The list is clipped to a pixel, which Playwright counts as visible.
+        const box = await this.errorSummary.locator('ul').boundingBox();
+        expect(box && box.width <= 1 && box.height <= 1, 'the "Go to" list is clipped off the screen').toBe(true);
+    }
+
+    /**
+     * Press "Jump to next error" with the mouse: a flagged box that was out
+     * of view comes into view.
+     */
+    async jumpToNextError(idOrPrefix) {
+        await this.jumpToErrorButton.scrollIntoViewIfNeeded();
+        await expect(this.control(idOrPrefix)).not.toBeInViewport();
+        await this.jumpToErrorButton.click();
+        await expect(this.control(idOrPrefix)).toBeInViewport({ratio: 1, timeout: T});
+    }
+
+    /** Every group's heading, top to bottom. */
+    groupHeadings() {
+        return this.form.locator('.pkpFormGroup__legend');
+    }
+
+    /**
+     * A group of the form by its heading ("Descriptions"). The heading's
+     * `legend` is not the fieldset's own child, so the group has no name for
+     * `getByRole` and is found by the heading it holds.
+     */
     group(name) {
-        return this.form.getByRole('group', {name, exact: true});
+        return this.form
+            .locator('fieldset.pkpFormGroup')
+            .filter({has: this.page.locator('.pkpFormGroup__legend', {hasText: whole(name)})});
     }
 
     /** The editable body of a rich-text box by its textarea id (or id prefix). */
@@ -602,6 +655,7 @@ exports.RolesTab = class RolesTab extends BasePage {
         this.contextPath = contextPath;
         this.roleWindow = page.locator('form#userGroupForm');
         this.okButton = this.roleWindow.getByRole('button', {name: 'OK', exact: true});
+        this.cancelLink = this.roleWindow.getByRole('link', {name: 'Cancel', exact: true});
     }
 
     /**
@@ -641,10 +695,26 @@ exports.RolesTab = class RolesTab extends BasePage {
         return this.roleWindow.getByRole('checkbox', {name: label, exact: true});
     }
 
+    /**
+     * Leave the open window with "Cancel", which saves nothing. On this
+     * version "OK" in the window of the manager role takes the Settings pages
+     * from every manager of the context (A15), so that window is left this way.
+     */
+    async cancelRoleWindow() {
+        await this.cancelLink.click();
+        await expect(this.roleWindow).toHaveCount(0, {timeout: T});
+        await waitForJQueryIdle(this.page);
+    }
+
     /** Set a box of a role's window and save the window with "OK". */
     async setRoleBox(roleName, label, checked) {
         await this.goto();
         await this.openRoleWindow(roleName);
+        await this.saveBox(label, checked);
+    }
+
+    /** Set a box of the window already open and save the window with "OK". */
+    async saveBox(label, checked) {
         await this.box(label).setChecked(checked);
         await expect(this.box(label)).toBeChecked({checked});
         const saved = this.page.waitForResponse((r) => r.url().includes('update-user-group'), {timeout: T});

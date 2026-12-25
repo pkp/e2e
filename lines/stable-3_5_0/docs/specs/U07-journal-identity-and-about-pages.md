@@ -1,6 +1,6 @@
 ---
 name: journal-identity-and-about-pages
-status: draft
+status: verified
 ---
 
 # Journal identity & about pages {OJS OMP OPS}

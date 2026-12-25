@@ -1,9 +1,10 @@
 /**
- * @file playwright/pages/ContextIdentityPages.js
+ * @file lines/stable-3_5_0/apps/omp/playwright/pages/ContextIdentityPages.js
  *
  * OMP additions to the shared U07 page objects
- * (shared/playwright/pages/ContextIdentityPages.js, owned by the OJS suite;
- * spec docs/specs/U07-journal-identity-and-about-pages.md). Only what a
+ * (lines/stable-3_5_0/shared/playwright/pages/ContextIdentityPages.js, owned
+ * by the OJS suite; spec
+ * lines/stable-3_5_0/docs/specs/U07-journal-identity-and-about-pages.md). Only what a
  * press marks up differently, and the team screens the press suite drives
  * for scenarios 8, 9 and 13, live here:
  * - PressAboutPages — the shared AboutPages with the site's list of presses
@@ -17,7 +18,8 @@
  * - publishBook() — the Publication pages' "Publish" and its "Schedule For
  *   Publication" window (U49 scenario 1's press path).
  *
- * DOM facts (probe tomp0712, 2026-11-12, OMP main): the user's "Edit"
+ * DOM facts (probe tomp0712, 2026-11-12, OMP main; the suite's runs on
+ * stable-3_5_0, 2026-12-25): the user's "Edit"
  * page heads its roles table "Role", "Start Date", "End Date", "Press
  * Masthead" and an unnamed last column while the masthead is based on
  * enrollments, and drops "Press Masthead" (and every row's cell under it)

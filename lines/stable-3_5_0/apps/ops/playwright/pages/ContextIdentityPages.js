@@ -1,10 +1,11 @@
 /**
- * @file playwright/pages/ContextIdentityPages.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/pages/ContextIdentityPages.js
  *
  * OPS-only additions to the shared U07 page objects
- * (shared/playwright/pages/ContextIdentityPages.js) for "Journal identity &
- * about pages" (docs/specs/U07-journal-identity-and-about-pages.md) on a
- * preprint server:
+ * (lines/stable-3_5_0/shared/playwright/pages/ContextIdentityPages.js) for
+ * "Journal identity & about pages"
+ * (lines/stable-3_5_0/docs/specs/U07-journal-identity-and-about-pages.md) on
+ * a preprint server:
  * - ServerAboutPages — the shared AboutPages with the site's list of
  *   servers (`.page_index_site .servers`, where a journal site lists
  *   `.journals`).
@@ -19,7 +20,8 @@
  *
  * Markup read on the OPS fleet (templates/frontend/pages/indexSite.tpl;
  * the U07 claim check's K1/K3 records), 2026-09-23; the roles tables with
- * the masthead off (.reports/U07/screen-notes.md, tops0712), 2026-11-12.
+ * the masthead off (.reports/U07/screen-notes.md, tops0712), 2026-11-12; the
+ * suite's own runs on stable-3_5_0, 2026-12-25.
  */
 const {expect} = require('@playwright/test');
 const {AboutPages, SettingsPages} = require('../../../../shared/playwright/pages/ContextIdentityPages.js');

@@ -1,43 +1,46 @@
 // @ts-check
 /**
- * @file playwright/tests/U07-journal-identity-and-about-pages.spec.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/tests/U07-journal-identity-and-about-pages.spec.js
  *
- * Journal identity & about pages — OPS suite, one test per canonical
- * scenario the spec runs on a preprint server, in the server's own words
- * ("About the Server", "Server Settings", "Server Title", "Moderator",
- * "This server …"): the common scenarios 1–5, 7, 8, 10, 13 and 14, and the
- * server's own scenario 12. Scenarios 6, 9 and 11 are badged {OJS OMP}: a
- * preprint server has no Information texts (scenario 12 reads their
- * absence), no reviews and no manager-level role but the Preprint Server
- * Manager. The bullets a common scenario badges {OJS} (scenario 3's ISSN
- * and address) have no surface here and are not run.
- * Spec: docs/specs/U07-journal-identity-and-about-pages.md
+ * Journal identity & about pages — the OPS suite of stable-3_5_0, one test
+ * per canonical scenario the spec runs on a preprint server, in the server's
+ * own words ("About the Server", "Server Settings", "Server title",
+ * "Moderator", "This server …"): the common scenarios 1 to 5, 7, 8, 10, 11,
+ * 13 and 14, and the server's own scenario 12. Scenarios 6 and 9 are a
+ * journal's and a press's: a preprint server has no Information texts and no
+ * reviews (scenario 12 reads their absence). A bullet badged {OJS}, {OMP} or
+ * {OJS OMP} inside a common scenario is not run here (S3's ISSN and
+ * addresses, S11's Editor, S14's search-engine details and copyright line).
+ * Spec: lines/stable-3_5_0/docs/specs/U07-journal-identity-and-about-pages.md
  *
- * Deliberately NOT covered (register IDs; the spec's Coverage section is
- * the record of everything else left out):
- * - A1 🐞, A7 🐞, OPS3 🐞
- * - A3 ❓, A6 ❓, A8 ❓ (each read only as its scenario states it), OPS2 ❓
- * - U06's OMP1 🐞 (S8's masthead choice: its error window is dismissed and
- *   the saved choice asserted)
+ * Deliberately NOT covered (register IDs; PRINCIPLES M3; the spec's Coverage
+ * section is the record of everything else left out): A1, A7, A9, A10, A11,
+ * A16, A17, A18, OPS2, OPS3, OPS4. A2, A3, A6, A8 and A15 are read only as
+ * far as the scenarios state them (S11, S4, S1, S10, S11). OMP1 and OMP2 are
+ * a press's.
  *
  * Seeding: scenario endpoints only. S1, S2 and S12 read the seeded server
  * `publicknowledge` with roster accounts and change nothing there; every
- * other test seeds its own scratch server with throwaway accounts
- * (footnote y), through the context keys `name`, `acronym`, `country` and
- * `plugins` (S13, S14) and the user keys `affiliation`, `orcid` /
- * `orcidIsVerified`, `masthead` and `pastRoles[]` (scenarios.md); S4 and
- * S14 seed their preprints through `POST scenarios/submission`. A scratch
+ * other test seeds its own scratch server with throwaway accounts (footnote
+ * y), through the context keys `name`, `acronym`, `country`, `plugins`,
+ * `sections` and `customRoles[]` and the user keys `affiliation`, `orcid` /
+ * `orcidIsVerified`, `masthead` and `pastRoles[]` (scenarios.md); S4 and S14
+ * seed their preprints through `POST scenarios/submission`, on a server whose
+ * section stores an abstract word limit of 0, without which "Title &
+ * Abstract", which a posting passes, does not open on this version. A scratch
  * server has no Country and no technical support contact (seed-facts): S3
  * picks a Country and S4 types the support contact as the scenarios' own
  * steps. Every screen change a scenario's step names (the tabs' saves, the
- * invitations, "Remove Role", the masthead choice, "Remove User", "Disable
+ * invitations, "Remove Role", the masthead choices, "Remove User", "Disable
  * User", "Merge user", the role boxes, the "Editorial Masthead" tab's box,
- * "Disable Submissions", the wizard submission, "Post") is driven on
- * screen. Signed-out reads run in a browser context with an empty storage
- * state (patterns.md, parallel lesson 8); each actor gets its own `asUser`
- * context. Mail is read by unique throwaway recipients (PRINCIPLES A8). No
- * test changes a site setting (S5's site page is only read), so the whole
- * suite runs in the parallel `ops` project.
+ * "Disable Submissions", the wizard submission, "Post") is driven on screen.
+ * S11 leaves the Preprint Server Manager role's window with "Cancel": "OK"
+ * there takes the Settings pages from every manager of the server (A15).
+ * Signed-out reads run in a browser context with an empty storage state
+ * (patterns.md, parallel lesson 8); each actor gets its own `asUser` context.
+ * Mail is read by unique throwaway recipients (PRINCIPLES A8). No test
+ * changes a site setting (S5's site page is only read), so the whole suite
+ * runs in the parallel `ops` project.
  */
 const {test, expect} = require('../support/fixtures.js');
 const {
@@ -77,6 +80,13 @@ const DEFAULT_PRIVACY =
 const NOT_ACCEPTING =
     /This server is not accepting submissions at this time\. Visit the workflow settings to allow submissions\./;
 const MASTHEAD_BOX = 'Consider role in masthead list';
+const PERMIT_BOX = 'Permit changes to Settings';
+const APPEAR = 'Appear on the masthead';
+const DOES_NOT_APPEAR = 'Does not appear on the masthead';
+const VISIBILITY_SUBJECT = 'Your journal masthead visibility has been updated';
+const RIS = 'Endnote/Zotero/Mendeley (RIS)';
+/** The section of a server whose preprints are posted on screen (the file header, Seeding). */
+const SECTIONS = [{title: 'Preprints', abbrev: 'PRE', wordCount: 0}];
 const HISTORY_EMPTY = 'Editorial History Page This section lists past contributors.';
 const THIS_YEAR = new Date().getUTCFullYear();
 
@@ -140,6 +150,35 @@ async function acceptLink(pkpMail, {to, contains}) {
     return url;
 }
 
+/**
+ * An account that may not change the Settings: a side menu with its other
+ * groups and no "Settings" one, and the access-denied page, with no tabs, at
+ * the five addresses.
+ */
+async function expectSettingsRefused(page, contextPath) {
+    const settings = new SettingsPages(page, contextPath);
+    await openLanding(page, contextPath);
+    await expect(settings.nav.locator('[role="button"][aria-controls]').first()).toBeVisible({timeout: T});
+    await expect(settings.settingsGroupHeader).toHaveCount(0);
+    for (const s of SETTINGS) {
+        await settings.gotoExpectingDenied(s.key);
+        await expect(settings.topTabs).toHaveCount(0);
+    }
+}
+
+/** An account that may: the "Settings" group with its five entries, and the five addresses open their pages. */
+async function expectSettingsOpen(page, contextPath) {
+    const settings = new SettingsPages(page, contextPath);
+    await openLanding(page, contextPath);
+    await expect(settings.settingsGroupHeader).toHaveCount(1, {timeout: T});
+    expect(await settings.settingsGroupItems()).toEqual(SETTINGS.map((s) => s.entry));
+    for (const s of SETTINGS) {
+        await settings.goto(s.key);
+        await expect(settings.heading).toHaveText(whole(s.heading));
+        await expect(settings.deniedMessage).toHaveCount(0);
+    }
+}
+
 test.describe('journal identity & about pages', () => {
     test('S1: a visitor reads the seeded server\'s About pages', {tag: '@smoke'}, async ({browser, baseURL, asUser}) => {
         test.slow();
@@ -195,8 +234,7 @@ test.describe('journal identity & about pages', () => {
                 expect(await entries.nth(i).innerText()).not.toContain('@');
             }
         }
-        await expect(about.historyLine()).toHaveText(/^\s*View the full\s+editorial history\.\s*$/);
-        await expect(about.historyLink()).toBeVisible();
+        await about.expectHistoryLine();
         await expect(about.rule()).toHaveCount(1);
         await expect(about.main.locator('.page_masthead > hr ~ *')).toHaveCount(0);
         seen.masthead = {trail: await about.breadcrumbTrail(), body: await about.bodyText()};
@@ -347,9 +385,10 @@ test.describe('journal identity & about pages', () => {
         const settings = new SettingsPages(page, tag);
         const form = await settings.openJournalTab('Masthead');
 
-        // Required boxes left empty: the three flagged, the footer's count
-        // and "Go to" buttons, "Jump to next error", "Save" grayed out; no
-        // request leaves (Fields).
+        // Required boxes left empty: the three flagged, the footer's count,
+        // "Jump to next error", "Save" grayed out; a screen reader also meets
+        // one "Go to" button per flagged box, none on screen; no request
+        // leaves (Fields).
         const requests = [];
         page.on('request', (r) => {
             if (/\/api\/v1\/contexts\/\d+/.test(r.url()) && r.method() === 'POST') requests.push(r.url());
@@ -359,17 +398,21 @@ test.describe('journal identity & about pages', () => {
         await expect(form.fieldError('masthead-name-control')).toHaveText(whole(REQUIRED));
         await expect(form.fieldError('masthead-acronym-control')).toHaveText(whole(REQUIRED));
         await expect(form.fieldError('masthead-country-control')).toHaveText(whole(REQUIRED));
-        await expect(form.errorSummary).toContainText('Please correct 3 errors.');
-        await expect(form.goToButtons()).toHaveCount(3);
-        await expect(form.goToButton('Go to Server Initials: This field is required.')).toHaveCount(1);
-        await expect(form.goToButton('Go to Country: This field is required.')).toHaveCount(1);
-        await expect(form.jumpToErrorButton).toBeVisible();
-        await expect(form.saveButton).toBeDisabled();
+        await form.expectRefusedFooter('Please correct 3 errors.', [
+            'Go to Server title: This field is required.',
+            'Go to Server initials: This field is required.',
+            'Go to Country: This field is required.',
+        ]);
         expect(requests).toEqual([]);
+
+        // "Jump to next error", clicked with the mouse: "Server title", the
+        // first flagged box, comes into view (Fields; A16 is the Enter key).
+        await form.jumpToNextError('masthead-name-control');
 
         // The boxes filled: "Save" stays grayed out until "Country" is chosen.
         await form.control('masthead-name-control').fill('Probe Journal of Identity');
         await form.control('masthead-acronym-control').fill('PJI');
+        await expect(form.control('masthead-acronym-control')).toHaveValue('PJI');
         await expect(form.saveButton).toBeDisabled();
         await form.control('masthead-country-control').selectOption({label: 'Canada'});
         await expect(form.saveButton).toBeEnabled();
@@ -405,18 +448,18 @@ test.describe('journal identity & about pages', () => {
         const serverTitle = `Scratch context ${tag}`;
         await opsApi.createContext({
             tag,
+            sections: SECTIONS,
             users: [
                 account(tag, 'mg', 'Mona', 'Manager', ['manager']),
                 account(tag, 'au', 'Ada', 'Author', ['author']),
             ],
         });
-        // The Author's submission in Production (on a preprint server the
-        // one stage after submission; footnote y).
-        const inProduction = await opsApi.createSubmission({
+        // The Author's submitted preprint, not yet posted (footnote y).
+        const submittedBefore = await opsApi.createSubmission({
             tag: `${tag}p`,
             context: tag,
             submitter: author,
-            title: `Production preprint ${tag}`,
+            title: `Submitted preprint ${tag}`,
         });
         const page = await (await asUser(manager)).newPage();
         const visitor = await signedOutPage(browser, baseURL);
@@ -454,7 +497,9 @@ test.describe('journal identity & about pages', () => {
         await expect(publicPages.contactAddress()).toHaveCount(0);
         expect(await publicPages.bodyText()).toBe('Contact Principal Contact Site Admin admin@mail.test');
 
-        // An invalid address: refused after the press (Fields).
+        // An invalid address, the phone still typed: refused after the press
+        // (Fields).
+        await expect(form.control('contact-contactPhone-control')).toHaveValue('+1 555 0100');
         await form.control('contact-supportName-control').fill('Sam Support');
         await form.control('contact-supportEmail-control').fill('sam.support@mail.test');
         await form.control('contact-contactEmail-control').fill('not-an-email');
@@ -514,7 +559,7 @@ test.describe('journal identity & about pages', () => {
         const authorPage = await (await asUser(author)).newPage();
         await authorPage.goto(wizardUrl(tag, draft.submissionId));
         await expectWizardOpen(authorPage);
-        await completeAndSubmitDraft(authorPage);
+        await completeAndSubmitDraft(authorPage, {galley: true});
         const thanks = await pkpMail.find({to: authorEmail, subject: 'Thank you for your submission', timeoutMs: 30_000});
         expect(flat(thanks.Subject)).toBe(`Thank you for your submission to ${serverTitle}`);
         expect(thanks.From.Name).toBe('Pat Principal');
@@ -527,20 +572,15 @@ test.describe('journal identity & about pages', () => {
         expect(needsEditor.From.Name).toBe('Pat Principal');
         expect(needsEditor.From.Address).toBe('pat.principal@mail.test');
 
-        // The server's next email: the manager posts the submission in
-        // Production (U49 scenario 1); the Author's "Publication Published"
-        // comes in the server's title from the new address (Rule 9; Side
+        // The preprint posted: the manager posts the one submitted before
+        // (U49 scenario 15); the Author's "Preprint Posted Acknowledgement"
+        // comes from "Pat Principal" at the new address (Rule 9; Side
         // effects).
-        await openWorkflow(page, tag, inProduction.submissionId);
+        await openWorkflow(page, tag, submittedBefore.submissionId);
         await postPreprint(page);
-        const published = await pkpMail.find({
-            to: authorEmail,
-            subject: 'Publication Published',
-            contains: `Production preprint ${tag}`,
-            timeoutMs: 30_000,
-        });
-        expect(published.From.Name).toBe(serverTitle);
-        expect(published.From.Address).toBe('pat.principal@mail.test');
+        const posted = await pkpMail.find({to: authorEmail, subject: 'Preprint Posted Acknowledgement', timeoutMs: 30_000});
+        expect(posted.From.Name).toBe('Pat Principal');
+        expect(posted.From.Address).toBe('pat.principal@mail.test');
 
         // The password reset, signed out, from the Login page's "Forgot your
         // password?": sent by the site ("Open Preprint Systems" at the
@@ -667,6 +707,7 @@ test.describe('journal identity & about pages', () => {
 
         // The history: the past Moderators with their periods, the latest
         // first, and the affiliation; nobody still serving (Rule 16).
+        await about.expectHistoryLine();
         await about.historyLink().click();
         await expect(about.heading).toHaveText(whole('Editorial History Page'));
         await expect(about.listHeadings()).toHaveText([whole(ROLE)]);
@@ -715,7 +756,7 @@ test.describe('journal identity & about pages', () => {
             await wizard.expectSearchStep();
             await wizard.searchAndContinue(email(suffix));
             await expect(wizard.userFoundMessage).toBeVisible();
-            await wizard.fillNewRoleRow(0, {role: ROLE, dateStart, masthead: 'Appear on the masthead'});
+            await wizard.fillNewRoleRow(0, {role: ROLE, dateStart, masthead: APPEAR});
             await wizard.saveAndContinueButton.click();
             await wizard.setSubject(subject);
             await wizard.sendAndAwaitConfirmation();
@@ -759,6 +800,7 @@ test.describe('journal identity & about pages', () => {
         await wizard.removeRoleDialog.getByRole('button', {name: 'Remove Role'}).click();
         expect((await ended).status()).toBe(200);
         await expect(wizard.removeRoleDialog).toBeHidden();
+        await expect(wizard.currentRoleRow(ROLE)).toContainText('User Removed From Role');
         await about.goto('masthead');
         expect(await about.listNames(ROLE)).toEqual(['Ben Baker', 'Cal Carter', 'Dee Dunn']);
         await about.goto('history');
@@ -768,19 +810,42 @@ test.describe('journal identity & about pages', () => {
             whole(`${THIS_YEAR} – ${THIS_YEAR}`)
         );
 
+        // The masthead choice of a role that has ended: Able's "Edit" again,
+        // the ended role set to "Does not appear on the masthead" and
+        // confirmed: off the history, with an email to Able; set back: on the
+        // history again, with a second such email (Rule 16; Settings bullet
+        // 3).
+        const visibilityMails = () => pkpMail.count({to: email('ab'), subject: VISIBILITY_SUBJECT});
+        await usersRoles.goto();
+        await usersRoles.openUserEdit(email('ab'));
+        await expect(wizard.stepHeading(/Enter details/)).toBeVisible({timeout: T});
+        await expect(wizard.currentRoleRow(ROLE)).toContainText('User Removed From Role');
+        await expect(wizard.mastheadChoice(wizard.currentRoleRow(ROLE))).toHaveText(whole(APPEAR));
+        expect(await visibilityMails()).toBe(0);
+        await wizard.chooseMasthead(wizard.currentRoleRow(ROLE), DOES_NOT_APPEAR);
+        expect(await wizard.confirmMastheadChange()).toBe(200);
+        await about.goto('history');
+        expect(await about.bodyText()).toBe(HISTORY_EMPTY);
+        await expect.poll(visibilityMails, {timeout: T}).toBe(1);
+        await wizard.chooseMasthead(wizard.currentRoleRow(ROLE), APPEAR);
+        expect(await wizard.confirmMastheadChange()).toBe(200);
+        await about.goto('history');
+        await expect(about.listHeadings()).toHaveText([whole(ROLE)]);
+        expect(await about.listNames(ROLE)).toEqual(['Ann Able']);
+        await expect.poll(visibilityMails, {timeout: T}).toBe(2);
+
         // The masthead choice: Baker set to "Does not appear on the
-        // masthead" and confirmed; on a preprint server the confirmation
-        // answers with an error window (U06's OMP1), dismissed, and the
-        // choice is saved: the select reads it after a reload. Off the
-        // masthead and not on the history (Rule 14e; Settings bullet 3).
+        // masthead" and confirmed: the select keeps the choice after a
+        // reload, and Baker is off the masthead and not on the history (Rule
+        // 14e; Settings bullet 3).
         await usersRoles.goto();
         await usersRoles.openUserEdit(email('ba'));
         await expect(wizard.stepHeading(/Enter details/)).toBeVisible({timeout: T});
-        await wizard.chooseMasthead(wizard.currentRoleRow(ROLE), 'Does not appear on the masthead');
-        await wizard.confirmMastheadChange();
+        await wizard.chooseMasthead(wizard.currentRoleRow(ROLE), DOES_NOT_APPEAR);
+        expect(await wizard.confirmMastheadChange()).toBe(200);
         await page.reload();
         await expect(wizard.stepHeading(/Enter details/)).toBeVisible({timeout: T});
-        await expect(wizard.mastheadSelect(wizard.currentRoleRow(ROLE))).toHaveValue('false');
+        await expect(wizard.mastheadChoice(wizard.currentRoleRow(ROLE))).toHaveText(whole(DOES_NOT_APPEAR));
         await about.goto('masthead');
         expect(await about.listNames(ROLE)).toEqual(['Cal Carter', 'Dee Dunn']);
         await about.goto('history');
@@ -911,6 +976,70 @@ test.describe('journal identity & about pages', () => {
         await expect(settings.mainRegion.getByText(NOT_ACCEPTING)).toHaveCount(0);
     });
 
+    test('S11: manager-level roles that may not change the Settings', async ({asUser, opsApi}, testInfo) => {
+        test.slow();
+        test.setTimeout(240_000);
+        const tag = makeTag('s11', testInfo);
+        await opsApi.createContext({
+            tag,
+            customRoles: [{key: 'lead', level: 'manager', name: 'Office Lead', abbrev: 'OL'}],
+            users: [
+                account(tag, 'mg', 'Mona', 'Manager', ['manager']),
+                account(tag, 'le', 'Lee', 'Lead', ['lead']),
+            ],
+        });
+
+        // A role created at the manager level: Lee has no "Settings" group
+        // and gets the access-denied page at the five addresses; "About the
+        // Server", "Editorial History" and "Contact" each still carry an
+        // "Edit" link (Actors preamble; A2 as the scenario states it).
+        const leePage = await (await asUser(`${tag}le`)).newPage();
+        await expectSettingsRefused(leePage, tag);
+        const leeAbout = new ServerAboutPages(leePage, tag);
+        for (const which of ['about', 'history', 'contact']) {
+            await leeAbout.goto(which);
+            await expect(leeAbout.editLink).toHaveCount(1);
+            await expect(leeAbout.editLink).toBeVisible();
+        }
+
+        // Its box ticked: the "Office Lead" role's window arrives with
+        // "Permit changes to Settings" unticked; ticked and saved with "OK",
+        // Lee, signed in again, has the "Settings" group and the five pages
+        // (Actors preamble).
+        const page = await (await asUser(`${tag}mg`)).newPage();
+        const roles = new RolesTab(page, tag);
+        await roles.goto();
+        await roles.openRoleWindow('Office Lead');
+        await expect(roles.box(PERMIT_BOX)).toBeEnabled();
+        await expect(roles.box(PERMIT_BOX)).not.toBeChecked();
+        await roles.saveBox(PERMIT_BOX, true);
+        const leeAgain = await (await asUser(`${tag}le`)).newPage();
+        await expectSettingsOpen(leeAgain, tag);
+
+        // The Preprint Server Manager's own role: the box ticked and grayed
+        // out; "Cancel" (never "OK", A15) saves nothing, and Settings ›
+        // Server opens as before (Settings bullet 1).
+        const saves = [];
+        page.on('request', (r) => {
+            if (r.url().includes('update-user-group')) saves.push(r.url());
+        });
+        await roles.goto();
+        await roles.openRoleWindow('Preprint Server manager');
+        await expect(roles.box(PERMIT_BOX)).toBeChecked();
+        await expect(roles.box(PERMIT_BOX)).toBeDisabled();
+        await roles.cancelRoleWindow();
+        const settings = new SettingsPages(page, tag);
+        await settings.goto('journal');
+        await expect(settings.heading).toHaveText(whole('Server Settings'));
+        await expect(settings.tab('Masthead')).toHaveAttribute('aria-selected', 'true');
+        expect(saves).toEqual([]);
+
+        // Control: the Preprint Server Manager, signed in anew, holds the
+        // "Settings" group and opens the five pages (Actors row 1).
+        const managerPage = await (await asUser(`${tag}mg`)).newPage();
+        await expectSettingsOpen(managerPage, tag);
+    });
+
     test('S12: no Information texts and no peer reviewers on a preprint server', async ({browser, baseURL, asUser}) => {
         test.slow();
         const page = await (await asUser('manager.maya')).newPage();
@@ -959,7 +1088,7 @@ test.describe('journal identity & about pages', () => {
         // role headings show above the rule (Rule 14a).
         await about.goto('masthead');
         await expect(about.listHeadings()).toHaveText([whole(ROLE), whole('Editorial Board Member')]);
-        await expect(about.historyLine()).toHaveText(/^\s*View the full\s+editorial history\.\s*$/);
+        await about.expectHistoryLine();
         await expect(about.rule()).toHaveCount(1);
         await expect(about.main.locator('.page_masthead > hr ~ *')).toHaveCount(0);
         await expect(about.listHeading('Peer Reviewers in Previous Year')).toHaveCount(0);
@@ -997,6 +1126,7 @@ test.describe('journal identity & about pages', () => {
         const roles = new RolesTab(page, tag);
         const usersRoles = new UsersRolesPage(page, tag);
         const wizard = new SendInvitationWizard(page);
+        const settings = new SettingsPages(page, tag);
         const historyAddress = about.url('history');
 
         // Before: Able under "Moderator", then the history line; its link
@@ -1005,7 +1135,7 @@ test.describe('journal identity & about pages', () => {
         await about.goto('masthead');
         await expect(about.listHeadings()).toHaveText([whole(ROLE)]);
         expect(await about.listNames(ROLE)).toEqual(['Ann Able']);
-        await expect(about.historyLine()).toHaveText(/^\s*View the full\s+editorial history\.\s*$/);
+        await about.expectHistoryLine();
         await about.historyLink().click();
         await expect(about.heading).toHaveText(whole('Editorial History Page'));
         expect(new URL(visitor.url()).pathname).toBe(historyAddress);
@@ -1027,6 +1157,15 @@ test.describe('journal identity & about pages', () => {
         await expect(tab.enrollmentField).toBeVisible();
         await tab.save();
 
+        // The tab reloaded: "Appearance" › "Editorial Masthead" again, the
+        // box unticked (Rule 1; Settings bullet 4a).
+        await page.reload();
+        await expect(settings.tab('Appearance')).toHaveAttribute('aria-selected', 'true', {timeout: T});
+        await expect(settings.selectedSideTab('Appearance')).toHaveText(whole('Editorial Masthead'));
+        await expect(tab.enrollmentBox).toBeVisible({timeout: T});
+        await expect(tab.enrollmentBox).not.toBeChecked();
+        await expect(tab.roles.fieldset).toHaveCount(0);
+
         // The masthead, its text empty: under the heading the "Edit" link
         // alone; no role heading, no Able, no history line, no rule (Rules
         // 14f, 21).
@@ -1044,7 +1183,6 @@ test.describe('journal identity & about pages', () => {
         // History" and saved (Fields).
         await expect(managerAbout.editLink).not.toHaveAttribute('target', /.+/);
         await managerAbout.editLink.click();
-        const settings = new SettingsPages(page, tag);
         await expect(settings.heading).toHaveText(whole('Server Settings'));
         await expect(settings.tab('Masthead')).toHaveAttribute('aria-selected', 'true');
         expect(page.url()).toContain('/management/settings/context#masthead');
@@ -1060,6 +1198,7 @@ test.describe('journal identity & about pages', () => {
         expect(await about.bodyText()).toBe('Editorial Masthead Founded in 2001.');
         await expect(about.editLink).toHaveCount(0);
         await expect(about.listHeadings()).toHaveCount(0);
+        await expect(about.historyLine()).toHaveCount(0);
         await expect(about.rule()).toHaveCount(0);
 
         // The "Editorial History" address opens "Editorial Masthead", signed
@@ -1137,7 +1276,7 @@ test.describe('journal identity & about pages', () => {
         await about.goto('masthead');
         await expect(about.listHeadings()).toHaveText([whole(ROLE)]);
         expect(await about.listNames(ROLE)).toEqual(['Ann Able']);
-        await expect(about.historyLine()).toHaveText(/^\s*View the full\s+editorial history\.\s*$/);
+        await about.expectHistoryLine();
         await expect(about.rule()).toHaveCount(1);
         expect(await about.bodyText()).not.toContain('Cy Cole');
         await about.historyLink().click();
@@ -1151,12 +1290,18 @@ test.describe('journal identity & about pages', () => {
         );
 
         // Cole's masthead choice: "Does not appear on the masthead", the
-        // choice the invitation sent while the masthead was off (Settings
-        // bullet 3).
+        // choice the invitation sent while the masthead was off; set to
+        // "Appear on the masthead" and confirmed, Cole is listed (Rule 14f;
+        // Settings bullet 3).
         await usersRoles.goto();
         await usersRoles.openUserEdit(email('co'));
         await expect(wizard.stepHeading(/Enter details/)).toBeVisible({timeout: T});
-        await expect(wizard.mastheadChoice(wizard.currentRoleRow(ROLE))).toHaveText(whole('Does not appear on the masthead'));
+        await expect(wizard.mastheadChoice(wizard.currentRoleRow(ROLE))).toHaveText(whole(DOES_NOT_APPEAR));
+        await wizard.chooseMasthead(wizard.currentRoleRow(ROLE), APPEAR);
+        expect(await wizard.confirmMastheadChange()).toBe(200);
+        await about.goto('masthead');
+        await expect(about.listHeadings()).toHaveText([whole(ROLE)]);
+        expect(await about.listNames(ROLE)).toEqual(['Ann Able', 'Cy Cole']);
 
         // Control: the Moderator role's window holds "Consider role in
         // masthead list" again (Settings bullet 2).
@@ -1165,7 +1310,7 @@ test.describe('journal identity & about pages', () => {
         await expect(roles.box(MASTHEAD_BOX)).toHaveCount(1);
     });
 
-    test('S14: a published preprint keeps the server\'s name of its day', async ({browser, baseURL, asUser, opsApi}, testInfo) => {
+    test('S14: a published preprint takes the server\'s new name', async ({browser, baseURL, asUser, opsApi}, testInfo) => {
         test.slow();
         test.setTimeout(300_000);
         const tag = makeTag('s14', testInfo);
@@ -1174,6 +1319,7 @@ test.describe('journal identity & about pages', () => {
             tag,
             context: {name: 'Old Probe Journal', acronym: 'OPJ', country: 'CA'},
             plugins: {citationstylelanguageplugin: {enabled: true}},
+            sections: SECTIONS,
             users: [account(tag, 'mg', 'Mona', 'Manager', ['manager']), account(tag, 'au', 'Ada', 'Author', ['author'])],
         });
         const first = await opsApi.createSubmission({
@@ -1192,37 +1338,58 @@ test.describe('journal identity & about pages', () => {
         const visitor = await signedOutPage(browser, baseURL);
         const landing = new ArticleLandingPage(visitor, tag, {op: 'preprint'});
         const chrome = new ServerAboutPages(visitor, tag);
+        const title = 'New Probe Journal';
 
-        // Control, before the save: the first preprint's page shows "Old
-        // Probe Journal" in its header (Rule 7).
+        /** The open preprint's "AMA" citation prints `short` for the server, and none of `gone`. */
+        const expectAma = async (preprintTitle, short, gone) => {
+            await landing.openFormats();
+            const ama = await landing.chooseFormat('AMA');
+            expect(ama).toContain(preprintTitle);
+            expect(ama).toContain(short);
+            for (const words of gone) {
+                expect(ama).not.toContain(words);
+            }
+        };
+
+        /** The open preprint's RIS file holds the server's new name and, beside it, `short`. */
+        const expectRis = async (short) => {
+            // Choosing a format folds the list away.
+            await landing.openFormats();
+            const ris = (await landing.downloadCitation(RIS)).text;
+            expect(ris).toMatch(new RegExp(`^JF +- ${title}\\s*$`, 'm'));
+            expect(ris).toMatch(new RegExp(`^JA +- ${short}\\s*$`, 'm'));
+        };
+
+        // Control, before the first save: the first preprint's page shows
+        // "Old Probe Journal" in its header and in its "How to Cite" (Rules
+        // 7, 7a).
         await landing.goto(first.submissionId);
         await expect(chrome.headerTitle).toHaveText(whole('Old Probe Journal'));
+        await expect(landing.citation()).toContainText('Old Probe Journal');
 
-        // The rename: "Server Title" and "Server Initials" replaced and
+        // The rename: "Server title" and "Server initials" replaced and
         // saved (Fields).
         const page = await (await asUser(`${tag}mg`)).newPage();
         const settings = new SettingsPages(page, tag);
-        const form = await settings.openJournalTab('Masthead');
-        await form.control('masthead-name-control').fill('New Probe Journal');
+        let form = await settings.openJournalTab('Masthead');
+        await form.control('masthead-name-control').fill(title);
         await form.control('masthead-acronym-control').fill('NPJ');
         await form.save();
 
-        // The preprint posted before: the new name in its header and at the
-        // end of its browser title (Rule 7), the old one in its "How to
-        // Cite" (Rule 7a).
+        // The preprint posted before: the new name in its header, at the end
+        // of its browser title and in its "How to Cite", the old one gone
+        // from it (Rules 7, 7a).
         await landing.goto(first.submissionId);
-        await expect(chrome.headerTitle).toHaveText(whole('New Probe Journal'));
-        await expect(visitor).toHaveTitle(/ \| New Probe Journal$/);
-        await expect(landing.citation()).toContainText('Old Probe Journal');
-        await expect(landing.citation()).not.toContainText('New Probe Journal');
+        await expect(chrome.headerTitle).toHaveText(whole(title));
+        await expect(visitor).toHaveTitle(/New Probe Journal$/);
+        await expect(landing.citation()).toContainText('First Probe Preprint');
+        await expect(landing.citation()).toContainText(title);
+        await expect(landing.citation()).not.toContainText('Old Probe Journal');
 
-        // Its abbreviated citation: AMA prints "OPJ", the initials of its
-        // posting day, not "NPJ" (Rule 7a).
-        await landing.openFormats();
-        const firstAma = await landing.chooseFormat('AMA');
-        expect(firstAma).toContain('First Probe Preprint');
-        expect(firstAma).toMatch(/\bOPJ\b/);
-        expect(firstAma).not.toMatch(/\bNPJ\b/);
+        // Its abbreviated citation prints "NPJ", not "OPJ", in place of the
+        // name; its citation file holds the name and "NPJ" (Rules 7a, 10).
+        await expectAma('First Probe Preprint', 'NPJ', ['OPJ', title]);
+        await expectRis('NPJ');
 
         // A preprint posted after the save: the manager posts the second
         // (U49 scenario 1); its "How to Cite" names "New Probe Journal" and
@@ -1230,12 +1397,21 @@ test.describe('journal identity & about pages', () => {
         await openWorkflow(page, tag, second.submissionId);
         await postPreprint(page);
         await landing.goto(second.submissionId);
-        await expect(landing.citation()).toContainText('New Probe Journal');
+        await expect(landing.citation()).toContainText('Second Probe Preprint');
+        await expect(landing.citation()).toContainText(title);
         await expect(landing.citation()).not.toContainText('Old Probe Journal');
-        await landing.openFormats();
-        const secondAma = await landing.chooseFormat('AMA');
-        expect(secondAma).toContain('Second Probe Preprint');
-        expect(secondAma).toMatch(/\bNPJ\b/);
-        expect(secondAma).not.toMatch(/\bOPJ\b/);
+        await expectAma('Second Probe Preprint', 'NPJ', ['OPJ', title]);
+
+        // An abbreviation saved: on both preprints' pages the AMA citation
+        // prints "New Probe J" in place of "NPJ", and the RIS file holds it
+        // beside the name (Rules 7a, 10).
+        form = await settings.openJournalTab('Masthead');
+        await form.control('masthead-abbreviation-control').fill('New Probe J');
+        await form.save();
+        for (const [preprint, preprintTitle] of [[first, 'First Probe Preprint'], [second, 'Second Probe Preprint']]) {
+            await landing.goto(preprint.submissionId);
+            await expectAma(preprintTitle, 'New Probe J', ['NPJ', title]);
+            await expectRis('New Probe J');
+        }
     });
 });
