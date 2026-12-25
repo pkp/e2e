@@ -1,0 +1,73 @@
+--- a/lib/pkp/classes/notification/managerDelegate/EditorDecisionNotificationManager.php
++++ b/lib/pkp/classes/notification/managerDelegate/EditorDecisionNotificationManager.php
+@@ -68,9 +68,12 @@
+             throw new \Exception('Unexpected assoc type!');
+         }
+ 
++        // The submission's own context: a scheduled task runs without a request context.
++        $contextId = Repo::submission()->get($assocId)->getData('contextId');
++
+         // Remove any existing editor decision notifications.
+         $notifications = Notification::withAssoc(Application::ASSOC_TYPE_SUBMISSION, $assocId)
+-            ->withContextId($request->getContext()->getId())
++            ->withContextId($contextId)
+             ->get();
+ 
+         // Delete old notifications.
+@@ -95,7 +98,7 @@
+             $this->createNotification(
+                 $userId,
+                 $this->getNotificationType(),
+-                $request->getContext()->getId(),
++                $contextId,
+                 Application::ASSOC_TYPE_SUBMISSION,
+                 $assocId,
+                 $this->_getNotificationTaskLevel($this->getNotificationType())
+--- a/lib/pkp/classes/notification/managerDelegate/PendingRevisionsNotificationManager.php
++++ b/lib/pkp/classes/notification/managerDelegate/PendingRevisionsNotificationManager.php
+@@ -113,6 +113,8 @@
+             return;
+         }
+         $expectedStageId = $stageData['id'];
++        // The submission's own context: a scheduled task runs without a request context.
++        $contextId = Repo::submission()->get($submissionId)->getData('contextId');
+ 
+         $pendingRevisionDecision = Repo::decision()->getActivePendingRevisionsDecision($submissionId, $expectedStageId, Decision::PENDING_REVISIONS);
+         $removeNotifications = false;
+@@ -122,15 +124,14 @@
+                 // Some user already uploaded a revision. Flag to delete any existing notification.
+                 $removeNotifications = true;
+             } else {
+-                $context = $request->getContext();
+                 $notification = Notification::withAssoc(Application::ASSOC_TYPE_SUBMISSION, $submissionId)
+                     ->withUserId($userId)
+                     ->withType(Notification::NOTIFICATION_TYPE_EDITOR_DECISION_PENDING_REVISIONS)
+-                    ->withContextId($context->getId())
++                    ->withContextId($contextId)
+                     ->first();
+                 if (!$notification) {
+                     Repo::notification()->build(
+-                        $context->getId(),
++                        $contextId,
+                         Notification::NOTIFICATION_LEVEL_TASK,
+                         $this->getNotificationType(),
+                         Application::ASSOC_TYPE_SUBMISSION,
+@@ -146,16 +147,15 @@
+         }
+ 
+         if ($removeNotifications) {
+-            $context = $request->getContext();
+             Notification::withAssoc(Application::ASSOC_TYPE_SUBMISSION, $submissionId)
+                 ->withUserId($userId)
+                 ->withType($this->getNotificationType())
+-                ->withContextId($context->getId())
++                ->withContextId($contextId)
+                 ->delete();
+             Notification::withAssoc(Application::ASSOC_TYPE_SUBMISSION, $submissionId)
+                 ->withUserId($userId)
+                 ->withType(Notification::NOTIFICATION_TYPE_EDITOR_DECISION_PENDING_REVISIONS)
+-                ->withContextId($context->getId())
++                ->withContextId($contextId)
+                 ->delete();
+         }
+     }

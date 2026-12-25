@@ -1504,7 +1504,7 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A27](#a27) | The new-version email's link tells the submission's own Author "The current role does not have access to this operation." | 🐞 | low | — |
 | [OJS2](#ojs2) | Editor's "Schedule Only" publishes the article at once when the journal has no published issue | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [OJS5](#ojs5) | Editor's refused "Confirm" in "Review Publishing Details" opens a second, emptied copy of the panel that keeps coming back | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
-| [OMP2](#omp2) | A press's daily check fails at the first scheduled book it publishes: the others due stay unpublished, and no Author is told | 🐞 | high · crash: server | — |
+| [OMP2](#omp2) | A press's daily check publishes one scheduled book, then fails: others due wait, no Author is told | 🐞 | high · crash: server | issues (claude), 2026-12-25 — re-verified |
 | [OMP3](#omp3) | A book's new version scheduled beside the published one never goes live | 🐞 | medium | — |
 | [OPS1](#ops1) | A preprint posted with a future "Date Posted" stays "Scheduled" for good and never goes public | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [OPS4](#ops4) | Every post, the first included, sends "New Version Posted Acknowledgement"; the first-post acknowledgement never goes out | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
@@ -2098,21 +2098,24 @@ shows the pattern. Since: 2026-08-29 · Basis: probe.
 <sup>[f-omp1](#fn-omp1)</sup>
 
 <a id="omp2"></a>
-**OMP2 — A press's daily check fails at the first scheduled book it publishes: the others due stay unpublished, and no Author is told** · 🐞 · high · crash: server.
+**OMP2 — A press's daily check publishes one scheduled book, then fails: others due wait, no Author is told** · 🐞 · high · crash: server.
 A press schedules its books by date, and once a day a check should
-publish every book whose date has come (Rule 6a). Instead the app itself
-fails right after the first one. That book reads "Status: Published" and
-its catalog page is up. Every other book due still reads "Status:
-Scheduled", and its catalog page answers "404 Not Found". The next day's
-check publishes one more and fails again, so books due together go live
-one day apart.
+publish every book whose date has come. When cron runs that check, it
+ends in a PHP error right after the first book. That book is live. Every
+other book due still reads "Status: Scheduled", and its catalog page
+answers "404 Not Found". The next day's check publishes one more and
+fails again.
 
-The Author of a book published this way gets neither the "Publication
-Published" email nor the task notice, which a book published on screen
-brings, even when that book was the only one due. No screen says that
-the check failed. A Press Manager can publish a waiting book by hand:
-"Unschedule", then "Publish".
-Since: 2026-06-09 (pkp/pkp-lib#12799; `main` only) · Basis: probe, 2026-12-24. <sup>[f-omp2](#fn-omp2)</sup>
+Every book the failing check publishes, even when it was the only one
+due, goes live without the "Publication Published" email and the task
+notice its Author should get. No screen says that the check failed. A
+Press Manager who notices can publish a waiting book by hand.
+
+In a new installation there is no cron, and a page someone opens sets
+the check off. If that page belongs to the press, any of them, the check
+works. If it is the site's address with no press in it, the check fails
+the same way.
+Since: 2026-06-09 (pkp/pkp-lib#12799; `main` only) · Basis: probe, 2026-12-25. <sup>[f-omp2](#fn-omp2)</sup>
 
 <a id="omp3"></a>
 **OMP3 — A book's new version scheduled beside the published one never goes live** · 🐞 · medium.
@@ -3916,6 +3919,11 @@ code 0. No "Publication Published" email and no task notice (type
 16777263) for either book; two books published on screen in the same
 press had both. A version whose stage is not the final one records no
 such decision (code).
+Re-verified 2026-12-25 on the default dataset, the built-in task runner
+too: set off by the press's "About" page it published both books and told
+both Authors; by the site's bare address it failed as from the command
+line. 3.5 published both in one run.
+Issue report: docs/issues/U49-OMP2-press-daily-check-stops-at-first-book.md
 
 <a id="fn-omp3"></a>
 **f-omp3** — `PublishSubmissions::executeActions()` takes the submissions
