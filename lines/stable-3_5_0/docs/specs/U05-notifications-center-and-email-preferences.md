@@ -1,6 +1,6 @@
 ---
 name: notifications-center-and-email-preferences
-status: draft
+status: verified
 ---
 
 # Notifications center & email preferences
