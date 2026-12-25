@@ -1,0 +1,32 @@
+--- a/plugins/themes/default/js/main.js
++++ b/plugins/themes/default/js/main.js
+@@ -92,2 +92,29 @@
+ 
++	// Move the focus to the part of the page a skip link leads to, as SkipLink.vue
++	// does in the backend, so that screen readers announce it. The tabindex goes
++	// when the focus leaves or the mouse is pressed in that part: left in place, it
++	// would send the next Tab after such a press back to the start of the part.
++	$('.cmp_skip_to_content a').click(function(e) {
++		var $target = $(this.hash);
++
++		// An empty anchor stands for the heading after it, or for the part around it
++		if ($target.is('a:empty')) {
++			$target = $target.next(':header').length ? $target.next(':header') : $target.parent();
++		}
++
++		// The menu is hidden on small screens until it is opened
++		if (!$target.is(':visible')) {
++			return;
++		}
++
++		// Jump first: the browser takes the focus away when it does
++		e.preventDefault();
++		window.location.hash = this.hash;
++		$target.attr('tabindex', -1).one('blur mousedown', function() {
++			$target.removeAttr('tabindex');
++		});
++		$target[0].scrollIntoView();
++		$target[0].focus({preventScroll: true});
++	});
++
+ 	// Modify the Chart.js display options used by UsageStats plugin
