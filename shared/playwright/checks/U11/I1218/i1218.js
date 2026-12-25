@@ -31,6 +31,16 @@
 // away with a title changed, then re-read after a reload); the home page's
 // carousel signed out, and each slide's button followed.
 //
+// IMAGES=1 (stable-3_5_0 build, 2026-12-25; its own fleet-prep before each run):
+// series 5 is given an image and book 5 a cover before the upgrade, stored as
+// 3.4's series form and publication form store them, so the two kept highlights
+// show the other end of "no picture when the series or book it opens has none".
+//
+// PRESS=one / PRESS=french (same build, same precondition): before the upgrade
+// the press is left with English as its one interface language, or gets French
+// as its primary language (both languages kept), to read the language of the
+// addresses the upgrade writes.
+//
 // PART=rules (the spec lines the row bears on, Rule 1 Scope and Rule 5
 // Adding, on the campaign fleet of `main`, all three apps):
 //   PROBE_RUN=r1 PART=rules PROBE_FEATURE=U11 PROBE_AGENT=cci1218 \
@@ -46,6 +56,7 @@
 //   reload) and A's home.
 // No other script or file is needed; every output is named by outFile()/record().
 const fs = require('fs');
+const path = require('path');
 const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, sql, outFile, serverLog, tag, apiAs} =
     require('../../../probe');
 const {datasetFleet, runUpgrade} = require('../../../dataset');
@@ -107,6 +118,28 @@ function seedSpotlights(app) {
         series: rows(app, "select s.series_id, s.path, (select setting_value from series_settings x where x.series_id = s.series_id and x.setting_name = 'title' and x.locale = 'en') from series s where s.series_id in (2, 5, 14) order by 1"),
         submissions: rows(app, 'select submission_id, status, current_publication_id from submissions where submission_id in (2, 5, 14) order by 1'),
     };
+}
+
+/** IMAGES=1: an image on series 5 (files dir) and a cover on book 5 (public dir), as 3.4 stores both. */
+function seedImages(app) {
+    const fleet = datasetFleet('omp', app.dataset);
+    const fixtures = path.resolve(__dirname, '../../../../../apps/ojs/playwright/fixtures/files');
+    const put = (dir, name, png) => { // the series' picture is 400 × 100, the book's 400 × 400
+        fs.mkdirSync(dir, {recursive: true});
+        fs.copyFileSync(path.join(fixtures, png), path.join(dir, name));
+        return path.join(dir, name);
+    };
+    const files = [
+        put(path.join(fleet.filesDir, 'presses', '1', 'series'), '5-series.png', 'profile-image-400x100.png'),
+        put(path.join(fleet.filesDir, 'presses', '1', 'series'), '5-series-thumbnail.png', 'profile-image-400x100.png'),
+        put(path.join(fleet.root, fleet.publicDir, 'presses', '1'), 'submission_5_5_coverImage_en.png', 'profile-image-400.png'),
+    ];
+    const image = JSON.stringify({name: '5-series.png', width: 400, height: 100, thumbnailName: '5-series-thumbnail.png', thumbnailWidth: 106, thumbnailHeight: 27, uploadName: 'psychology.png', dateUploaded: '2026-12-01 10:00:00'});
+    const cover = JSON.stringify({dateUploaded: '2026-12-01 10:00:00', uploadName: 'submission_5_5_coverImage_en.png', altText: 'I1218 cover of book 5'});
+    sql(app, `update series set image = '${image}' where series_id = 5; ` +
+        `delete from publication_settings where publication_id = 5 and setting_name = 'coverImage'; ` +
+        `insert into publication_settings (publication_id, locale, setting_name, setting_value) values (5, 'en', 'coverImage', '${cover}')`);
+    return {files, image, cover};
 }
 
 function afterUpgrade(app) {
@@ -247,6 +280,7 @@ async function readHome(app, page) {
         title: el.querySelector('h3, h2, .swiper-slide-title, [class*="title"]')?.innerText.trim() ?? null,
         text: el.innerText.replace(/\s+/g, ' ').trim(),
         img: el.querySelector('img')?.getAttribute('src') ?? null,
+        picture: (() => { const i = el.querySelector('img'); return i ? {alt: i.getAttribute('alt'), naturalWidth: i.naturalWidth, naturalHeight: i.naturalHeight} : null; })(),
         button: (() => { const a = el.querySelector('a'); return a ? {text: a.innerText.trim(), href: a.getAttribute('href')} : null; })(),
     })));
     await loc(page, 'home carousel slides', page.locator('.highlights .swiper-slide:not(.swiper-slide-duplicate)'));
@@ -282,6 +316,10 @@ forEachApp(async (app) => {
             throw new Error('precondition: the fleet must be the 3.4 dataset, not upgraded, with no spotlights (re-run the fleet-prep in the header)');
         }
         facts.seeded = seedSpotlights(app);
+        if (process.env.IMAGES === '1') facts.images = seedImages(app);
+        if (process.env.PRESS === 'one') sql(app, `update press_settings set setting_value = '["en"]' where press_id = 1 and setting_name = 'supportedLocales'`);
+        if (process.env.PRESS === 'french') sql(app, `update presses set primary_locale = 'fr_CA' where press_id = 1`);
+        facts.press = {variant: process.env.PRESS || null, primary: rows(app, 'select primary_locale from presses where press_id = 1'), ui: rows(app, "select setting_value from press_settings where press_id = 1 and setting_name = 'supportedLocales'")};
         log('seeded', JSON.stringify(facts.seeded.spotlights));
 
         const up = runUpgrade(datasetFleet('omp', app.dataset));

@@ -348,6 +348,7 @@ forEachApp(async (app) => {
             await loc(page, 'Appearance › Theme: "Show the … summary on the homepage." box', summaryBox);
             let themeSave = null;
             const catBox = themeForm.getByRole('checkbox', {name: /Include a listing of categories/i});
+            const hasCatOption = (await catBox.count()) > 0; // stable-3_5_0's theme has no such option, and its Categories tab is another screen
             if (await summaryBox.count()) {
                 if (!(await summaryBox.isChecked())) await summaryBox.check();
                 if (await catBox.count() && !(await catBox.isChecked())) await catBox.check();
@@ -415,7 +416,7 @@ forEachApp(async (app) => {
             await snap(page, '05b-announcement-added', {rows: await page.locator('.listPanel__item').allInnerTexts().catch(() => [])});
 
             // Settings › Journal › Categories (OJS: the category list block on the home page)
-            if (isOjs) {
+            if (isOjs && hasCatOption) {
                 await page.goto(ctxUrl(app, P, '/management/settings/context')); await idle(page);
                 const catTab = page.locator('#categories-button').first();
                 await catTab.waitFor({timeout: T});
