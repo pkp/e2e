@@ -1857,6 +1857,16 @@ trips.
   **Next**: read a trace, then press until the page answers, as the footer's
   buttons are (`pressUntil()`).
 
+- **OMP U49 S14's "Date Published" back at the old date after a good save** (OMP, once, on
+  `stable-3_5_0`). First attempt red and the retry green in CI run
+  [51799735499](https://github.com/pkp-e2e-bot/e2e/actions/runs/51799735499) (2026-12-25, omp 3/3, the 3.5
+  build of U09, which touches neither the test nor its page object). `saveEntry()`
+  (`lines/stable-3_5_0/apps/omp/playwright/pages/PublishSchedulePages.js:267`), called from the test's line
+  148 right after "Catalog Entry" was opened again: the version's write answered 200 and "Saved" showed, but
+  the box read "2030-01-01" for 10 s where today's date had been typed. Only the retry has a trace, so whether
+  the write carried the new date is not known. Not diagnosed. **Watch condition**: a second sighting; then
+  check the date in the write's request.
+
 - **OJS U14 S3's report panel not over the comment panel** (OJS, once, pkp/ojs hook run
   [50829995590](https://github.com/pkp/ojs/actions/runs/50829995590), 2026-12-21, ojs 1/3; green on the
   retry). `reportPanelPlacement()` (`U14-reader-comments-and-moderation.spec.js:592`) read `onTop` and
