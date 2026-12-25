@@ -609,6 +609,10 @@ before the wizard) or one choice ("Payment", a journal's first page).
   <sup>w</sup>
 - *[Review setup & review forms](U29-review-setup-and-review-forms.md)*:
   the minimum-reviews setting behind Rule 15. <sup>w</sup>
+- *User profile*: once the account's password is changed in another
+  browser, "Record Decision" on a decision page already open shows its
+  success window, and nothing is recorded or emailed
+  ([→ User profile A25](U03-user-profile.md#a25)).
 - *Payments & APCs* {OJS}: the fee behind Rule 16, the payment methods and
   the author's payment page. <sup>w</sup>
 

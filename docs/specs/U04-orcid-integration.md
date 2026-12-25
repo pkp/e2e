@@ -407,7 +407,10 @@ group" or "Anonymous" contributor's form has no ORCID iD field
   does not stop the publication: the final publish window lists
   "Unauthenticated ORCiDs for contributors detected." or "Duplicate
   ORCiDs for contributors detected." among its warnings and still offers
-  its button. The window and the publish action itself belong to
+  its button. With one iD on two contributors and only one of them
+  verified, one line shows, whichever contributor's problem comes first ⚠
+  [Publish, schedule & versions A23](U49-publish-schedule-and-versions.md#a23).
+  The window and the publish action itself belong to
   [Publish, schedule & versions](U49-publish-schedule-and-versions.md)
   (Rule 4). <sup>j</sup>
 - **Site settings**: the site-wide "ORCID" tab is one of the Site Settings

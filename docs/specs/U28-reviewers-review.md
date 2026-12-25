@@ -539,6 +539,10 @@ forms*. <sup>o</sup>
   decline and submit.
 - **ORCID integration**: the deposit of a completed review is triggered
   from the editor's side, never from the wizard.
+- **User profile**: once the account's password is changed in another
+  browser, "Save for Later" and "Submit Review" on a review already open
+  keep turning, with no message, and store nothing
+  ([→ User profile A25](U03-user-profile.md#a25)).
 
 ## Canonical scenarios
 

@@ -884,6 +884,10 @@ them live are the subject of *Submission intake configuration*.
   the editors on the submission.
 - **Tasks & discussions**: the comments-for-editor discussion and the
   auto-created tasks.
+- **User profile**: once the account's password is changed in another
+  browser, a wizard already open reads "Last saved … ago" for a change
+  that is not stored, and "Submit" leads to the Login page
+  ([→ User profile A25](U03-user-profile.md#a25)).
 
 ## Canonical scenarios
 

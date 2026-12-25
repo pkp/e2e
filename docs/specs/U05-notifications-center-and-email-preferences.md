@@ -261,9 +261,10 @@ items" on an empty list). No text can be typed anywhere in the panel.
      its email box), the choice only matters when the sender chose to email.
    - 5c. **Unticking "Enable…" clears the email choice.** The email box
      greys out at once, keeping whatever tick it had; "Save" records it as
-     unticked, and it shows unticked on the tab's next load. Re-ticking
-     "Enable…" later leaves the email box unticked, so the event's emails
-     come again until it is ticked once more.
+     unticked, and it shows unticked on the tab's next load. Re-ticked
+     before that "Save", "Enable…" gives the email box back with its tick,
+     and both are kept. Re-ticking it later leaves the email box unticked,
+     so the event's emails come again until it is ticked once more.
    - 5d. **The choices are kept per journal.** The tab saves for the journal
      it was opened in, and each journal on a site keeps its own set. The
      site-level profile keeps yet another set. Its address is the journal's
@@ -322,6 +323,11 @@ items" on an empty list). No text can be typed anywhere in the panel.
    | "Statistics report summary." | the monthly statistics email that *[Editorial statistics](U65-editorial-statistics.md#monthly-email)* describes, sent while the journal's "Editorial statistics" choice is "Send a monthly email to editors." (Settings that modify behavior). A scheduled task raises it (above); no screen starts it | every user holding a manager-level role in the journal (*Actors & permissions*), the Site Administrator included wherever enrolled in one, every Section Editor and {OJS} every Guest Editor; an Author and a Reader get neither task nor email, and neither do {OJS OMP} a Reviewer, a Copyeditor or a Funding Coordinator, {OMP} a Volume Editor and {OPS} an Editorial Board Member <sup>e</sup> | a task reading "This is a kind reminder for you to check your publication's health through the editorial report.", with no title line under it (Rule 2b); pressing it opens Statistics › "Editorial Activity" (Rule 2c) | the statistics email, subject "Editorial activity for {month}, {year}" ("Preprint Server activity for {month}, {year}" on a preprint server), with the spreadsheet "editorial-report.csv" attached; link: yes |
 
    Emails that no box on this tab governs:
+   - "A new version was created for "{title}"", which "Create New Version"
+     (*[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*)
+     sends the Author and the assigned editors and assistants, with the
+     task "A new version of a submission was created" beside it; the
+     email carries an "Unsubscribe" link all the same;
    - the reviewer's "Review assignment updated." notice; *[Reviewer assignment & management](U27-reviewer-assignment-and-management.md#a12)*
      records that gap;
    - {OPS} "New Version Posted Acknowledgement", which reaches the author

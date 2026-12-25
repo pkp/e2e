@@ -367,8 +367,8 @@ level allows no stage ⚠ [A12](#a12). <sup>k</sup>
 24. **What each option changes.** <sup>t</sup>
     - "Users must be registered and log in to view the journal site."
       ticked: a signed-out visitor who opens the journal's home page, an
-      About page or an article's page is sent to the Login page; Login and
-      Register stay open ([Journal identity & about pages](U07-journal-identity-and-about-pages.md),
+      About page or an article's page is sent to the Login page; Login,
+      Register and "Reset Password" stay open ([Journal identity & about pages](U07-journal-identity-and-about-pages.md),
       Rule 22; [Registration & account validation](U02-registration-and-account-validation.md),
       Rule 3).
     - "Users must be registered and log in to view open access content."

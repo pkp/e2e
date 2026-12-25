@@ -293,7 +293,7 @@ bottom, and a sixth, "Identity", once the book has been published;
     its catalog details, using the links just above." No links stand
     above it [A2](#a2). A "Date Published" saved on the Catalog Entry page
     before publishing, past or future, leaves "Awaiting approval.". After
-    "Unpublish" the notice stays and "Awaiting approval." does not come
+    "Unschedule" or "Unpublish" the notice stays and "Awaiting approval." does not come
     back ⚠ [A6](#a6). <sup>e</sup> <sup>td15</sup>
 
 ## Side effects
@@ -956,8 +956,8 @@ Basis: probe, 2026-10-15. <sup>f-a5</sup>
 
 <a id="a6"></a>
 **A6 — On a press, an unpublished book's Production stage still says the monograph has been approved** · 🐞 · low.
-When an editor of any press unpublishes a book, its Production stage
-keeps the "Catalog Management" notice: "The monograph has been approved.
+When an editor of any press unpublishes or unschedules a book, its
+Production stage keeps the "Catalog Management" notice: "The monograph has been approved.
 Please visit Marketing and Publication to manage its catalog details,
 using the links just above." Expected is the notice an unpublished book
 has: "Awaiting approval." with "The monograph will not be listed in the
@@ -967,6 +967,7 @@ click on the Publication tab."
 The wrong notice stays until the book is published again. The fix is one
 condition in one shared class; the fault has been there since 3.2.
 Basis: probe, 2026-10-03. <sup>f-a6</sup>
+Report: refresh owed — the notice stays after "Unschedule" as well (OMP `main`, two runs), which the report does not say (2026-12-25)
 
 <a id="a8"></a>
 **A8 — Catalog "Add Entry": "Save" with a word typed publishes the first suggested book, chosen or not** · 🐞 · medium.
