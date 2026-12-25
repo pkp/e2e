@@ -1,0 +1,194 @@
+--- a/lib/pkp/classes/core/SettingsBuilder.php
++++ b/lib/pkp/classes/core/SettingsBuilder.php
+@@ -20,8 +20,10 @@
+ use Illuminate\Database\Eloquent\Builder;
+ use Illuminate\Database\Query\Builder as QueryBuilder;
+ use Illuminate\Support\Arr;
++use Illuminate\Support\Collection;
+ use Illuminate\Support\Facades\DB;
+ use Illuminate\Support\Str;
++use LogicException;
+ use PKP\core\traits\EntityUpdate;
+ use stdClass;
+ 
+@@ -30,6 +32,16 @@
+     use EntityUpdate;
+ 
+     /**
++     * The maximum number of IDs to use in a single query
++     */
++    protected const ID_CHUNK_SIZE = 1000;
++
++    /**
++     * The ID of the loaded model that is saved or deleted
++     */
++    protected ?int $savedModelId = null;
++
++    /**
+      * Get the hydrated models without eager loading.
+      *
+      * @param  array|string  $columns
+@@ -64,10 +76,34 @@
+             return parent::update($primaryValues->toArray());
+         }
+ 
+-        if ($primaryValues->isNotEmpty()) {
+-            $count = parent::update($primaryValues->toArray());
+-        }
++        return DB::transaction(function () use ($settingValues, $primaryValues) {
++            // Resolve the models to update before the primary values are updated,
++            // as that can change which rows the query matches
++            $modelIds = $this->getTargetModelIds();
++
++            // Update the primary values of the resolved models only, as the update statement
++            // of some databases ignores the limit, the offset or the order of the query
++            if ($primaryValues->isNotEmpty()) {
++                $count = 0;
++                $primaryAttributes = $primaryValues->all();
++                foreach (array_chunk($modelIds, static::ID_CHUNK_SIZE) as $ids) {
++                    $count += $this->model->newModelQuery()->whereKey($ids)->update($primaryAttributes);
++                }
++            }
++
++            $this->updateModelSettings($settingValues, $modelIds);
+ 
++            return $count ?? count($modelIds);
++        });
++    }
++
++    /**
++     * Update the settings of the given models
++     *
++     * @param int[] $modelIds
++     */
++    protected function updateModelSettings(Collection $settingValues, array $modelIds): void
++    {
+         // FIXME pkp/pkp-lib#10485 Eloquent transforms attributes to snake case, find and override instead of transforming here
+         $settingValues = $settingValues->mapWithKeys(
+             fn (mixed $value, string $key) => [Str::camel($key) => $value]
+@@ -111,13 +147,10 @@
+             }
+         }
+ 
+-        $this->updateSettings(
+-            $settingValues->toArray(),
+-            $this->model->getKey(),
+-            !is_null($schema) ? json_decode(json_encode($schema)) : null
+-        );
+-
+-        return $count ?? 0;
++        $schema = !is_null($schema) ? json_decode(json_encode($schema)) : null;
++        foreach ($modelIds as $modelId) {
++            $this->updateSettings($settingValues->toArray(), $modelId, $schema);
++        }
+     }
+ 
+     /**
+@@ -162,12 +195,34 @@
+         // Delete the child settings rows first, then the main row. Child-before-parent
+         // is the correct relational-integrity discipline: it works on any schema,
+         // cascade or not, and doesn't depend on the FK constraint as a safety net.
+-        DB::table($this->getSettingsTable())->where(
+-            $this->getPrimaryKeyName(),
+-            $this->model->getRawOriginal($this->getPrimaryKeyName()) ?? $this->model->getKey()
+-        )->delete();
++        return DB::transaction(function () {
++            $targetModelIds = is_null($this->savedModelId) ? $this->getTargetModelIds() : [$this->savedModelId];
++            foreach (array_chunk($targetModelIds, static::ID_CHUNK_SIZE) as $modelIds) {
++                DB::table($this->getSettingsTable())
++                    ->whereIn($this->getPrimaryKeyName(), $modelIds)
++                    ->delete();
++            }
++
++            $count = 0;
++            foreach (array_chunk($targetModelIds, static::ID_CHUNK_SIZE) as $modelIds) {
++                $count += DB::table($this->model->getTable())
++                    ->whereIn($this->getPrimaryKeyName(), $modelIds)
++                    ->delete();
++            }
++
++            return $count;
++        });
++    }
+ 
+-        return parent::delete();
++    /**
++     * Limit the query to the loaded model that is saved or deleted
++     *
++     * @see \PKP\core\traits\ModelWithSettings::setKeysForSaveQuery()
++     */
++    public function whereSavedModel(int $modelId): static
++    {
++        $this->savedModelId = $modelId;
++        return $this->where($this->model->getKeyName(), '=', $modelId);
+     }
+ 
+     /**
+@@ -282,6 +337,44 @@
+     }
+ 
+     /**
++     * Get the IDs of the models the query matches
++     *
++     * The selected columns are replaced by the primary key of the main table, as they don't have to include it
++     * and a joined table can have a column with the same name. A join can also match a model more than once.
++     *
++     * @throws LogicException if the query has a having clause
++     *
++     * @return int[]
++     */
++    protected function getTargetModelIds(): array
++    {
++        $key = $this->model->getQualifiedKeyName();
++        $query = clone $this;
++
++        // The groups can't be resolved to IDs, some databases would return any ID of a group
++        if (!empty($this->query->havings)) {
++            throw new LogicException('Models with settings cannot be updated or deleted with a having clause');
++        }
++
++        // Without a having clause the groups don't change which rows match
++        $query->getQuery()->groups = null;
++        $query->getQuery()->bindings['groupBy'] = [];
++
++        // The order only matters with a limit or an offset, and it can use an alias of the replaced columns
++        if (is_null($this->query->limit) && is_null($this->query->offset)) {
++            $query->reorder();
++        }
++
++        return $query
++            ->select($key)
++            ->pluck($key)
++            ->map(fn (mixed $id) => (int) $id)
++            ->unique()
++            ->values()
++            ->all();
++    }
++
++    /**
+      * @see \PKP\core\traits\EntityUpdate::getSettingsTable()
+      */
+     public function getSettingsTable(): ?string
+--- a/lib/pkp/classes/core/traits/ModelWithSettings.php
++++ b/lib/pkp/classes/core/traits/ModelWithSettings.php
+@@ -106,6 +106,20 @@
+     }
+ 
+     /**
++     * Set the key of the loaded model for a save or delete query, so a delete doesn't resolve its ID from the query
++     *
++     * @see \Illuminate\Database\Eloquent\Model::setKeysForSaveQuery()
++     *
++     * @param SettingsBuilder $query
++     *
++     * @return SettingsBuilder
++     */
++    protected function setKeysForSaveQuery($query)
++    {
++        return $query->whereSavedModel($this->getKeyForSaveQuery());
++    }
++
++    /**
+      * Get a list of attributes from the settings table associated with the Model
+      */
+     public function getSettings(): array
