@@ -18,7 +18,9 @@
  *   (form#notificationSettingsForm), read for a row's "Enable these types of
  *   notifications." and "Do not send me an email…" boxes (spec fn-e).
  * - ProfileNameTabs — the profile's Identity and Contact tabs, read for the
- *   `[en]` boxes a registration on the French page copied into (spec fn-k).
+ *   `[en]` boxes a registration on the French page copied into and, on a
+ *   server with French among its form languages, the French box beside each
+ *   (`pressIntoGivenName()`, `pressIntoAffiliation()`, spec fn-k).
  * - ActivationPage — the page the emailed "Validate Your Account" link opens
  *   ("Confirm and activate your account" → "Activate Account", an anchor
  *   styled as a button) and the thank-you page after it (spec fn-i).
@@ -38,6 +40,7 @@
  */
 const {expect} = require('@playwright/test');
 const {expectFirstInWindow} = require('../../../../shared/playwright/support/error-list.js');
+const {waitForJQueryIdle} = require('../../../../shared/playwright/support/legacy.js');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
 
 exports.RegisterPage = class RegisterPage extends BasePage {
@@ -92,6 +95,16 @@ exports.RegisterPage = class RegisterPage extends BasePage {
      */
     async gotoFrench(contextPath) {
         await this.page.goto(this.contextUrl(contextPath, '/fr_CA/user/register'));
+    }
+
+    /**
+     * The same address with "/en" in it, for a visitor whose session is in
+     * another language (Rule 1).
+     *
+     * @param {string} contextPath
+     */
+    async gotoEnglish(contextPath) {
+        await this.page.goto(this.contextUrl(contextPath, '/en/user/register'));
     }
 
     /**
@@ -511,6 +524,13 @@ exports.ProfileNameTabs = class ProfileNameTabs extends BasePage {
         await expect(this.heading).toBeVisible({timeout: 20_000});
     }
 
+    /** The profile a link opened ("Edit My Profile"): its Identity tab loaded and settled. */
+    async expectIdentityOpen() {
+        await expect(this.heading).toBeVisible({timeout: 20_000});
+        await expect(this.identityForm).toBeVisible({timeout: 20_000});
+        await waitForJQueryIdle(this.page);
+    }
+
     async selectIdentity() {
         await this.identityTab.click();
         await expect(this.identityForm).toBeVisible({timeout: 20_000});
@@ -531,6 +551,45 @@ exports.ProfileNameTabs = class ProfileNameTabs extends BasePage {
 
     affiliation(locale = 'en') {
         return this.contactForm.locator(`input[name="affiliation[${locale}]"]`);
+    }
+
+    /** Every language's box of a field (`givenName`, `familyName`, `affiliation`) on either tab. */
+    languageBoxes(field) {
+        return this.page
+            .locator('form#identityForm, form#contactForm')
+            .locator(`input[name^="${field}["]`);
+    }
+
+    /** Click into "Given Name" once the tab has settled; the cursor is in the box after it. */
+    async clickGivenName() {
+        await waitForJQueryIdle(this.page);
+        await this.givenName('en').click();
+        await expect(this.givenName('en')).toBeFocused();
+    }
+
+    /** The small panels that hold a field's other languages' boxes, on either tab. */
+    get languagePanels() {
+        return this.page
+            .locator('form#identityForm, form#contactForm')
+            .locator('.localization_popover');
+    }
+
+    /**
+     * Click into "Given Name": its French box, out of sight until then (the
+     * control), opens beside it (`form/textInput.tpl`).
+     */
+    async pressIntoGivenName() {
+        await expect(this.givenName('fr_CA')).toBeHidden();
+        await this.clickGivenName();
+        await expect(this.givenName('fr_CA')).toBeVisible();
+    }
+
+    /** Click into "Affiliation" on the Contact tab: the same for its French box. */
+    async pressIntoAffiliation() {
+        await waitForJQueryIdle(this.page);
+        await expect(this.affiliation('fr_CA')).toBeHidden();
+        await this.affiliation('en').click();
+        await expect(this.affiliation('fr_CA')).toBeVisible();
     }
 };
 

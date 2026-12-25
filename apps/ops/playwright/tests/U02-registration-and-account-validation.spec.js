@@ -19,18 +19,21 @@
  *
  * Not covered, by register ID (the spec's Coverage section is the record
  * of everything else left out): A1, A2, A3, A4, A5, A6, A7, A8, A9, A10,
- * OPS1.
+ * A11, OPS1.
  *
  * Every registration and every sign-in that follows one runs in a browser
  * context the test opens itself (`newVisitor`), never the shared `.auth`
  * storage state; "a second browser" is a second such context, and S7's
  * browser without JavaScript is one created with `javaScriptEnabled: false`
- * (fn-s). S5's disabled server is a second scratch context seeded with
- * `enabled: false`, and its server that requires sign-in a third, seeded
- * with `restrictSiteAccess: true` and registration left open (fn-s).
+ * (fn-s). S1's third visitor reads the French boxes on a scratch server
+ * seeded with French among its form languages. S5's disabled server is a
+ * second scratch context seeded with `enabled: false`, and its server that
+ * requires sign-in a third, seeded with `restrictSiteAccess: true` and
+ * registration left open (fn-s).
  */
 const {test, expect} = require('../support/fixtures.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
+const {LostPasswordPage} = require('../pages/LoginSessionsPages.js');
 const {getEmail} = require('../../../../shared/playwright/data/users.js');
 const {disableMotion} = require('../../../../shared/playwright/support/motion.js');
 const {
@@ -160,9 +163,15 @@ async function signInAt(page, base, contextPath, username, password) {
 }
 
 test.describe('registration & account validation (U2) — OPS', () => {
-    test('S1: register with the server and land on the completion page', async ({browser, baseURL, pkpMail}) => {
+    test('S1: register with the server and land on the completion page', async ({browser, baseURL, opsApi, pkpMail}) => {
         test.slow();
         const tag = makeTag('u02s1');
+        // The scratch server with French on its screens and among its form
+        // languages (fn-s).
+        await opsApi.createContext({
+            tag,
+            context: {supportedLocales: ['en', 'fr_CA'], supportedFormLocales: ['en', 'fr_CA']},
+        });
         const r = makeRegistrant(tag);
         const visitor = await newVisitor(browser, baseURL);
         const page = await visitor.newPage();
@@ -266,8 +275,36 @@ test.describe('registration & account validation (U2) — OPS', () => {
         await names.selectIdentity();
         await expect(names.givenName('en')).toHaveValue('Prénom');
         await expect(names.familyName('en')).toHaveValue('Nom');
+        // Clicking into "Given Name" opens no French box beside it: English
+        // is the seeded server's only form language, so each field keeps the
+        // one box just read. The control is the same click on the scratch
+        // server below, which does open one.
+        await names.clickGivenName();
+        await expect(names.languagePanels).toHaveCount(0);
+        await expect(names.givenName('fr_CA')).toHaveCount(0);
+        await expect(names.languageBoxes('givenName')).toHaveCount(1);
+        await expect(names.languageBoxes('familyName')).toHaveCount(1);
         await names.selectContact();
         await expect(names.affiliation('en')).toHaveValue('Laboratoire FR');
+        await expect(names.languageBoxes('affiliation')).toHaveCount(1);
+        await expect(names.languagePanels).toHaveCount(0);
+
+        // The same account, still signed in, at the scratch server's Register
+        // address with "/en" in it: "Registration complete" (Rule 4), and
+        // "Edit My Profile" there shows the French boxes with what was typed
+        // on the French page (Rule 16, fn-k).
+        await register3.gotoEnglish(tag);
+        const thirdComplete = new RegistrationCompletePage(third);
+        await thirdComplete.expectShown();
+        await expect(register3.form).toHaveCount(0);
+        await thirdComplete.editProfileLink.click();
+        await names.expectIdentityOpen();
+        await expect(third).toHaveURL(new RegExp(`/index\\.php/${tag}/`));
+        await names.pressIntoGivenName();
+        await expect(names.givenName('fr_CA')).toHaveValue('Prénom');
+        await names.selectContact();
+        await names.pressIntoAffiliation();
+        await expect(names.affiliation('fr_CA')).toHaveValue('Laboratoire FR');
     });
 
     test('S2: the form refuses bad input', async ({page}) => {
@@ -476,6 +513,12 @@ test.describe('registration & account validation (U2) — OPS', () => {
         await expect(page).toHaveURL(disabledLoginUrl);
         await expect(register.form).toHaveCount(0);
         await expect(page.getByText(/disabled/i)).toHaveCount(0);
+        // "Forgot your password?" there does open its own page, "Reset
+        // Password" (Rule 2, fn-g).
+        const lostPassword = new LostPasswordPage(page);
+        await lostPassword.openFromLogin();
+        await lostPassword.expectForm();
+        await expect(page).toHaveURL(new RegExp(`/index\\.php/${disabled}/login/lostPassword`));
 
         // The server that requires sign-in: its homepage shows that server's
         // Login page instead (Rule 3, fn-s)…
@@ -485,6 +528,10 @@ test.describe('registration & account validation (U2) — OPS', () => {
         await restrictedLogin.expectForm();
         await expect(page.getByRole('heading', {name: 'Login', exact: true})).toBeVisible();
         await expect(register.form).toHaveCount(0);
+        // …"Forgot your password?" there opens "Reset Password" (Rule 3)…
+        await lostPassword.openFromLogin();
+        await lostPassword.expectForm();
+        await expect(page).toHaveURL(new RegExp(`/index\\.php/${restricted}/login/lostPassword`));
         // …while its typed Register address shows the full form, not the
         // closed message, and the header there offers "Register" beside
         // "Login" (Rules 1 and 3).
@@ -577,10 +624,30 @@ test.describe('registration & account validation (U2) — OPS', () => {
             await register.contextConsentBox(name).check();
         }
 
-        // The seeded server's consent line left unticked: one refusal line,
-        // a link to that server's consent box (fn-s, fn-b). OPS leaves the
-        // interests box empty (OPS1).
+        // The seeded server's consent line unticked beside a taken username
+        // and email and a short password: four lines, the consent line first
+        // (Fields & validation, fn-b). OPS leaves the interests box empty
+        // (OPS1).
         await register.contextConsentBox(PK_NAME).uncheck();
+        await fillRegistrant(register, r);
+        await register.fill({
+            username: 'reader.rosa',
+            email: getEmail('reader.rosa'),
+            password: 'abc',
+            password2: 'abc',
+        });
+        await register.submit();
+        await expect(register.errorBox).toContainText(ERRORS_HEADING);
+        await expect(register.errorLines).toHaveText([
+            CONTEXT_CONSENT_REQUIRED,
+            USERNAME_TAKEN,
+            PASSWORD_SHORT,
+            EMAIL_TAKEN,
+        ]);
+
+        // That consent line alone left unticked, everything else now good:
+        // one refusal line, a link to that server's consent box (fn-s, fn-b).
+        await expect(register.contextConsentBox(PK_NAME)).not.toBeChecked();
         await fillRegistrant(register, r);
         await register.submit();
         await expect(register.errorBox).toContainText(ERRORS_HEADING);
@@ -750,6 +817,19 @@ test.describe('registration & account validation (U2) — OPS', () => {
         await page.waitForURL((url) => !url.pathname.includes('/login'), {waitUntil: 'commit'});
         await expect(page).toHaveURL(new RegExp(`/index\\.php/${tag}(/index)?/?$`));
         await expect(userNav(page)).toContainText(r.username);
+
+        // The button's own address once more, now signed in: the page the
+        // sign-in opened, the server homepage, word for word as it was, so
+        // with no message (Rule 13, fn-i).
+        await page.waitForLoadState('load');
+        const homepageText = await page.locator('body').innerText();
+        expect(homepageText).toContain(r.username);
+        await page.goto(activateHref);
+        await expect(page).toHaveURL(new RegExp(`/index\\.php/${tag}(/index)?/?$`));
+        await expect(userNav(page)).toContainText(r.username);
+        await expect(page.locator('body')).toHaveText(homepageText, {useInnerText: true});
+        await expect(activation.activated).toHaveCount(0);
+        await expect(page.getByRole('heading', {name: INVITATION_UNAVAILABLE})).toHaveCount(0);
 
         // The emailed link once more: "Invitation Unavailable" with "Login"
         // and "Register" (Rule 14).

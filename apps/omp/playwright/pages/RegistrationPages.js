@@ -16,6 +16,7 @@
 const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
 const {expectTextsInAnyOrder} = require('../../../../shared/playwright/support/order.js');
+const {waitForLegacyFormSettled} = require('../../../../shared/playwright/support/legacy.js');
 
 /**
  * What a screen reader reads before a press's role boxes on the site-level
@@ -400,8 +401,32 @@ exports.ProfileNotificationsTab = class ProfileNotificationsTab extends BasePage
 };
 
 /**
+ * The Login page's "Forgot your password?" and the "Reset Password" page it
+ * opens (`login/lostPassword`; spec fn-g).
+ */
+exports.ResetPasswordPage = class ResetPasswordPage extends BasePage {
+    constructor(page) {
+        super(page);
+        this.heading = page.getByRole('heading', {name: 'Reset Password', exact: true});
+        this.form = page.locator('form#lostPasswordForm');
+        this.email = this.form.locator('input#email');
+        this.submitButton = this.form.getByRole('button', {name: 'Reset Password', exact: true});
+    }
+
+    /** Press "Forgot your password?" on the Login page on screen. */
+    async openFromLogin() {
+        await this.page
+            .locator('form#login')
+            .getByRole('link', {name: 'Forgot your password?', exact: true})
+            .click();
+    }
+};
+
+/**
  * The profile page's "Identity" and "Contact" tabs, read for the `[en]`
- * boxes a registration on another language's page copied into (Rule 16).
+ * boxes a registration on another language's page copied into and, on a
+ * press whose form languages include that language, for the box that holds
+ * the value beside each of them (Rule 16).
  */
 exports.ProfileNameTabs = class ProfileNameTabs extends BasePage {
     constructor(page) {
@@ -437,5 +462,30 @@ exports.ProfileNameTabs = class ProfileNameTabs extends BasePage {
 
     affiliation(locale = 'en') {
         return this.contactForm.locator(`input[name="affiliation[${locale}]"]`);
+    }
+
+    /** Every box of one language on a tab's form, whatever the field. */
+    localeBoxes(form, locale) {
+        return form.locator(`[name$="[${locale}]"]`);
+    }
+
+    /**
+     * Click into a box and leave the cursor there. Boxes of other languages
+     * beside it, where the press has them, open on that focus, which the
+     * page's own script watches only once it has bound the field (a click
+     * before that opens nothing).
+     */
+    async clickInto(form, box) {
+        await waitForLegacyFormSettled(this.page, form);
+        const field = form.locator('.localization_popover_container').filter({has: box});
+        await expect
+            .poll(() =>
+                field.evaluateAll((els) =>
+                    els.every((el) => window.jQuery(el).data('pkp.handler') !== undefined)
+                )
+            )
+            .toBe(true);
+        await box.click();
+        await expect(box).toBeFocused();
     }
 };

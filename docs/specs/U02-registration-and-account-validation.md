@@ -55,18 +55,21 @@ journal-level and the site-level page; the sections after "Login" differ
 and are marked. An empty required box never reaches the site: the browser
 stops the form at the first one with its own prompt. A submission the site
 rejects re-shows the page with "Errors occurred processing this form:" at
-the top, followed by one line per problem, at most one per field, in the
-order username, password, email, then consent. The page opens scrolled
-down so that the list is the first thing in the window (the address ends
-in "#formErrors"). Each line is a link. Pressing "The selected username
-is already in use by another user.", "The passwords do not match." or
-"The selected email address is already in use by another user.", or
-Enter on it, scrolls the page to "Username", "Password" or "Email
-address" and puts the cursor in that box; on the site-level page each
-consent refusal does the same for its consent box. The journal-level
-consent refusal does nothing ([A10](#a10)). Everything typed is kept
-except the two password boxes, which come back empty and must be
-retyped. <sup>b</sup>
+the top, followed by one line per problem, at most one per field. On the
+journal-level page the order is username, password, email, then consent.
+On the site-level page the consent lines come first (the site's, then the
+one for the journals), then username, password and email. The page opens scrolled down
+to the list (the address ends in "#formErrors"), usually with the list as
+the first thing in the window; now and then the line "Required fields are
+marked with an asterisk: *" still shows above it. Each line is a link.
+Pressing "The selected username is already in use by another user.",
+"The passwords do not match." or "The selected email address is already
+in use by another user.", or Enter on it, scrolls the page to
+"Username", "Password" or "Email address" and puts the cursor in that
+box; on the site-level page each consent refusal does the same for its
+consent box. The journal-level consent refusal does nothing
+([A10](#a10)). Everything typed is kept except the two password boxes,
+which come back empty and must be retyped. <sup>b</sup>
 
 *"Profile" section:*
 
@@ -91,17 +94,17 @@ retyped. <sup>b</sup>
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | ORCID block | no | Shown while ORCID is enabled for the journal (see *Settings* below), under the required-fields line and above "Profile": the button "Create or Connect your ORCID iD" with the link "What is ORCID?" beside it. It belongs to [ORCID integration](U04-orcid-integration.md) <sup>a</sup> |
-| "Yes, I agree to have my data collected and stored according to the privacy statement." | yes, when shown | Shown only when the journal has a Privacy Statement (a fresh install gives every journal one); "privacy statement" opens the journal's "Privacy Statement" page in a new tab. Left unticked: "You must agree to the terms of the privacy statement." (Rule 5); pressing that line in the error list leaves the page and the cursor where they are, so it never leads to the box ⚠ [A10](#a10) <sup>d</sup> |
+| "Yes, I agree to have my data collected and stored according to the privacy statement." | yes, when shown | Shown only when the journal has a Privacy Statement (a fresh install gives every journal one); "privacy statement" opens the journal's "Privacy Statement" page in a new tab (its Login page, when the journal requires sign-in to view its pages: [A11](#a11)). Left unticked: "You must agree to the terms of the privacy statement." (Rule 5); pressing that line in the error list leaves the page and the cursor where they are, so it never leads to the box ⚠ [A10](#a10) <sup>d</sup> |
 | "Yes, I would like to be notified of new publications and announcements." | no | Arrives unticked. Left unticked, the new account starts with the journal's public notification emails switched off (Rule 6) <sup>e</sup> |
 | "Yes, I would like to be contacted with requests to review submissions to this journal." | no | Shown when exactly one reviewer role of the journal is self-registering. With several, the block is headed "Would you be willing to review submissions to this journal?" and offers one "Yes, request the {role} role." box per role {OJS OMP} (Rule 7) <sup>c</sup> |
-| "Reviewing interests" | no | Appears under the reviewer offer once one of its boxes is ticked, as a plain text box; commas separate interests, and each becomes a separate interest on the profile's Roles tab, listed in a "Reviewing interests" field whose label sits below the interests (Rule 7) <sup>k</sup> |
+| "Reviewing interests" | no | Appears under the reviewer offer once one of its boxes is ticked, as a plain text box; commas separate interests, and each becomes a separate interest on the profile's Roles tab, listed in a "Reviewing interests" field whose label sits below the interests (Rules 7 and 8) <sup>k</sup> |
 
 *Site-level page only:*
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | "Which journals on this site would you like to register with?" | no | One block per enabled journal: its name, then a checkbox per self-registering Reader and Reviewer role of that journal (Rule 8). A screen reader also reads "Request the following roles." before the boxes; those words are not on screen. A journal that requires sign-in to view its pages is listed as usual; a disabled journal is left out. A journal that closed registration, or that has no self-registering Reader or Reviewer role, still appears, with nothing to tick under its name ⚠ [A4](#a4) <sup>c</sup> |
-| "Yes, I agree to have my data collected and stored according to this journal's privacy statement." (per journal) | yes, when a role of that journal is ticked | Appears under a journal the moment one of its roles is ticked, when that journal has a Privacy Statement and the site is not in single-statement mode (see *Settings* below); on a press site the line is on screen from the start under every press with a statement ⚠ [OMP2](#omp2). A ticked role whose journal's line is left unticked is refused with one line, however many journals are affected: "You must consent to the privacy statement for any journal with which you are registering." (Rule 5) ⚠ [OMP1](#omp1) <sup>d</sup> |
+| "Yes, I agree to have my data collected and stored according to this journal's privacy statement." (per journal) | yes, when a role of that journal is ticked | Appears under a journal the moment one of its roles is ticked, when that journal has a Privacy Statement and the site is not in single-statement mode (see *Settings* below); on a press site the line is on screen from the start under every press with a statement ⚠ [OMP2](#omp2). A ticked role whose journal's line is left unticked is refused with one line, however many journals are affected: "You must consent to the privacy statement for any journal with which you are registering." (Rule 5) ⚠ [OMP1](#omp1). Its "privacy statement" link opens the same page as on the journal-level page <sup>d</sup> |
 | "If you requested to be a reviewer on any journal, please enter your subject interests." | no | Plain text box, commas separating interests (a press asks "…to be a reviewer for any press…"). An interest typed after a comma and a space that another visitor has typed too is kept a second time (Rule 8). Shown on every site-level page; a preprint server's asks "If you requested to be a reviewer, please enter your subject interests." though it offers no reviewer role, and what is typed there has no home on the profile ⚠ [OPS1](#ops1) <sup>k</sup> |
 | "Yes, I agree to have my data collected and stored according to the privacy statement." (site) | yes, when shown | Shown only when the site itself has a Privacy Statement. Missing: "You must consent to this site's privacy statement." ⚠ [OMP1](#omp1) <sup>d</sup> |
 | "Yes, I would like to be notified of new publications and announcements." | no | Offered, but the choice is not recorded anywhere ⚠ [A3](#a3) <sup>e</sup> |
@@ -147,15 +150,20 @@ retyped. <sup>b</sup>
    [Login & sessions](U01-login-and-sessions.md)'s). A disabled journal (one an administrator has switched off
    under Administration › Hosted Journals; the screen is described in the
    *Site settings* spec) has no Register page at all for a signed-out
-   visitor: its Register address, like every other address of the journal,
-   shows the journal's Login page, whose own "Register" links lead straight
-   back to that Login page with no word that the journal is disabled (a
-   signed-in user gets the completion page even there, Rule 4). <sup>g</sup>
+   visitor: its Register address, like the journal's homepage and its other
+   public pages, shows the journal's Login page, whose own "Register" links
+   lead straight back to that Login page with no word that the journal is
+   disabled (a signed-in user gets the completion page even there, Rule 4).
+   The Login page's "Forgot your password?" still opens the "Reset
+   Password" page. <sup>g</sup>
 3. **Restricted journals still register.** A journal that requires users to
    sign in to view its pages ("Users must be registered and log in to view
    the journal site.") sends a signed-out visitor to Login from its homepage
-   and every other page, but its Register address still renders the full
-   form, and the header there offers "Register" beside "Login". <sup>g</sup>
+   and its other public pages. Its Register address still shows the full
+   form, where the header offers "Register" beside "Login", and its "Reset
+   Password" page opens too. The "privacy statement" link in the form's
+   consent line opens the Login page instead of the statement ⚠
+   [A11](#a11). <sup>d</sup> <sup>g</sup>
 4. **A signed-in visitor gets the completion page.** Opening either Register
    address while signed in shows "Registration complete" (Rule 10) instead
    of the form, whoever the user is and whatever they hold; even a journal
@@ -193,7 +201,9 @@ retyped. <sup>b</sup>
    "Reviewing interests". Closing the Reviewer role to self-registration
    removes both from the page the same way; the notification box stays.
    Interests typed with the offer become the account's reviewing interests,
-   the same list the profile's Roles tab edits. The Author role is never
+   the same list the profile's Roles tab edits; they are saved even when the
+   offer is unticked again before "Register", though the account is then a
+   Reader. The Author role is never
    offered here; a new user who starts a submission is enrolled as an
    Author then ([Submission wizard](U21-submission-wizard.md)). On a
    preprint server, merely opening "Make a New Submission" from the
@@ -209,14 +219,14 @@ retyped. <sup>b</sup>
    registration are offered; a press offers "Reader" and "External
    Reviewer", a preprint server "Reader" alone. With nothing ticked the
    account exists with no role in any journal. When two visitors each type
-   the same interests into the page's interests box as a person does, with
-   a space after the comma ("glacier, ethics"), the site keeps "ethics"
-   twice, one copy for each visitor. On a journal or press each visitor's
-   Roles tab still lists "glacier" and "ethics" once; once either of them
-   presses "Save" on that tab, a Journal Manager reading that account's
-   "View more details" under Users & Roles › "Edit" sees "glacier, ethics,
-   ethics" (the *User profile* finding
-   [an interest listed twice](U03-user-profile.md#a20)).
+   the same interests on a Register page, the site's or a journal's own, as
+   a person does, with a space after the comma ("glacier, ethics"), the
+   site keeps "ethics" twice, one copy for each visitor. On a journal or
+   press each visitor's Roles tab still lists "glacier" and "ethics" once;
+   once either of them presses "Save" on that tab, a Journal Manager reading
+   that account's "View more details" under Users & Roles › "Edit" sees
+   "glacier, ethics, ethics" (the *User profile* finding [an interest listed
+   twice](U03-user-profile.md#a20)).
    <sup>c</sup> <sup>k</sup>
 9. **Signed in on success.** When email validation is not required, a
    successful registration signs the new account in at once. The browser
@@ -276,12 +286,17 @@ retyped. <sup>b</sup>
     account and answers "Thank you for activating your account. You may now
     log in using the credentials you supplied when you created your
     account." The first page carries no heading; the second, headed
-    "Completed", offers no link to the Login page ⚠ [A2](#a2). Signing in now works: on the journal's
-    Login page it lands on the journal's homepage, on the site's Login page
-    (after a site-level registration) on the site's journal list. Opening
-    the button's own address a second time silently lands on the Login
-    page; the browser's Back button instead reloads the emailed link, which
-    by then shows "Invitation Unavailable" (Rule 14).
+    "Completed", offers no link to the Login page ⚠ [A2](#a2).
+
+    Signing in now works. On the journal's Login page a Reader lands on the
+    journal's homepage and a Reviewer {OJS OMP} on the list headed "Action
+    Required by me"; on the site's Login page (after a site-level
+    registration) the landing is the site's journal list.
+
+    Opening the button's own address a second time shows no message: signed
+    out it lands on the Login page, signed in on the page an ordinary
+    sign-in opens. The browser's Back button instead reloads the emailed
+    link, which by then shows "Invitation Unavailable" (Rule 14).
     <sup>i</sup>
 14. **A dead link.** The emailed link works for a limited time. Under the
     hood it is an invitation, so it lives as long as invitations do: 3 days
@@ -303,8 +318,11 @@ retyped. <sup>b</sup>
     claims its username and email. <sup>b</sup>
 16. **Name and affiliation are stored in the language of the page** the
     visitor registered on, and copied into the site's primary language when
-    that differs; the copy is what the profile shows, while the value kept
-    under the page's language has no screen of its own. <sup>k</sup>
+    that differs; the copy is what the profile shows. The value kept under
+    the page's language shows beside it, in a box of its own, when that
+    language is among the journal's form languages
+    ([Languages & locales](U57-languages-and-locales.md)); otherwise no
+    screen shows it. <sup>k</sup>
 
 ## Side effects
 
@@ -458,10 +476,12 @@ retyped. <sup>b</sup>
 
 Scenarios 1–3 register throwaway accounts on the seeded journal (scenario 1
 three of them, the second from the Login page's link and the third on the
-journal's French page, each in a browser of its own); scenarios 4–6 run on
-a scratch journal (5 on three, one of them disabled and one that
-requires sign-in to view its pages; 6 on the seeded journal
-as well, with a second throwaway account registered with nothing ticked);
+journal's French page, each in a browser of its own, the third's profile
+then opened on a scratch journal too; scenario 3 two, each in a browser of
+its own); scenarios 4–6 run on a scratch journal (5 on three, one of them
+disabled and one that requires sign-in to view its pages; 6 on the seeded
+journal as well, with a second throwaway account registered with nothing
+ticked);
 scenario 7 runs on an install that requires email validation and runs the
 ALTCHA spam check, its first attempt from a browser without JavaScript and
 its second account registered on the site-level page; scenario 8 uses ready
@@ -471,8 +491,9 @@ in the footnote. <sup>s</sup>
 1. **Register with a journal and land on the completion page**
 
    Given: a visitor, signed out, on the seeded journal's homepage; a second
-   and a third visitor, signed out, each in a browser of their own.
-   <sup>s</sup>
+   and a third visitor, signed out, each in a browser of their own; a
+   scratch journal with French as a second language on its screens and among
+   its form languages. <sup>s</sup>
 
    - **"Register" in the header**: open the journal's homepage and press
      "Register" in the header.
@@ -508,8 +529,14 @@ in the footnote. <sup>s</sup>
      name, Nom as the family name and Laboratoire FR as the affiliation, a
      fresh username and email, and submits it; the profile then shows
      Prénom, Nom and Laboratoire FR, the copy into the site's primary
-     language; the value kept under the page's language has no screen of
-     its own (Rule 16).
+     language. Click into "Given Name": no French box opens beside it,
+     French not being among the seeded journal's form languages (Rule 16).
+   - **The third visitor's profile on the journal with French forms**: still
+     signed in, the third visitor types the scratch journal's Register
+     address, with "/en" in it (Rule 1): "Registration complete" (Rule 4).
+     Press "Edit My Profile" and click into "Given Name": beside it a French
+     box holds Prénom. On the "Contact" tab click into "Affiliation": beside
+     it a French box holds Laboratoire FR (Rule 16).
    - **Control**: the completion page offered no "View Submissions"
      (Rule 10).
 
@@ -527,11 +554,13 @@ in the footnote. <sup>s</sup>
      already in use by another user.", "The passwords do not match." and
      "The selected email address is already in use by another user."; the
      username stays as typed and both password boxes are empty.
-   - **The error list's links**: the page opens scrolled down so that
-     "Errors occurred processing this form:" is the first thing in the
-     window, and the address ends in "#formErrors". Press "The selected
-     username is already in use by another user.": the page scrolls to
-     "Username" and the cursor is in that box. Scroll back up to the list
+   - **The error list's links**: the page opens scrolled down to "Errors
+     occurred processing this form:", with nothing above it in the window
+     but, now and then, the line "Required fields are marked with an
+     asterisk: *" (*Fields & validation*), and the address ends in
+     "#formErrors". Press "The selected username is already in use by
+     another user.": the page scrolls to "Username" and the cursor is in
+     that box. Scroll back up to the list
      and press "The passwords do not match.": the cursor is in "Password".
      Scroll back up again and press "The selected email address is already
      in use by another user.": the cursor is in "Email address".
@@ -549,7 +578,8 @@ in the footnote. <sup>s</sup>
 
 3. **Register as a reviewer** {OJS OMP}
 
-   Given: a visitor, signed out, on the seeded journal's "Register" page.
+   Given: a visitor, signed out, on the seeded journal's "Register" page; a
+   second visitor, signed out, on the same page in a browser of their own.
    <sup>s</sup>
 
    - **The reviewer offer**: fill the form, tick the privacy consent and
@@ -564,6 +594,13 @@ in the footnote. <sup>s</sup>
      Reviewer role ticked, "Reader" not ticked, and both interests listed
      separately in the "Reviewing interests" field, whose label sits below
      them.
+   - **The second visitor, the offer unticked again**: fill the form with a
+     fresh username and email, tick the privacy consent and the reviewer
+     offer, type glaciology in "Reviewing interests", untick the offer and
+     press "Register": "Registration complete" appears, and "Edit My
+     Profile" › Roles shows "Reader" ticked, the Reviewer role not ticked,
+     and glaciology in the "Reviewing interests" field all the same
+     (Rule 7).
    - **Control**: on a preprint server this scenario does not run; check
      its absence instead: the server's "Register" shows no reviewer box,
      while the notification box that sits beside it on a journal is
@@ -616,9 +653,11 @@ in the footnote. <sup>s</sup>
    - **The disabled journal's Register address**: type the disabled
      journal's Register address: the journal's Login page shows instead,
      and its own "Register" links lead straight back to that Login page,
-     with no word that the journal is disabled (Rule 2).
+     with no word that the journal is disabled. Press "Forgot your
+     password?" there: the "Reset Password" page opens (Rule 2).
    - **The journal that requires sign-in**: the visitor opens the third
      scratch journal's homepage: that journal's Login page shows instead.
+     Press "Forgot your password?" there: the "Reset Password" page opens.
      Type its Register address (Rule 1) into the address bar: the full
      "Register" form shows, not the closed message, and the header there
      offers "Register" beside "Login" (Rule 3).
@@ -628,8 +667,9 @@ in the footnote. <sup>s</sup>
 6. **Register from the site homepage with roles in two journals**
 
    Given: a visitor, signed out, on a site with the seeded journal and a
-   scratch journal, the site itself having no Privacy Statement; a second
-   visitor, signed out, in a second browser. <sup>s</sup>
+   scratch journal, the site itself having no Privacy Statement, with an
+   existing account's username and email at hand; a second visitor, signed
+   out, in a second browser. <sup>s</sup>
 
    - **The site homepage**: open the site homepage (Rule 1) and press
      "Register".
@@ -658,18 +698,30 @@ in the footnote. <sup>s</sup>
      two interests with a comma and a space between them. A preprint server
      shows the box too, though it offers no reviewer role
      [OPS1](#ops1); leave it empty there.
-   - **The seeded journal's consent line left unticked**: untick the
-     consent line under the seeded journal, fill the form and press
-     "Register": the page re-shows with "Errors occurred processing this
-     form:" and one line, "You must consent to the privacy statement for
-     any journal with which you are registering." (a press site shows a
-     bare code in its place [OMP1](#omp1)). Press that line, code or
+   - **The seeded journal's consent line unticked beside other bad input**:
+     untick the consent line under the seeded journal, fill the profile
+     fields, type the existing account's username and email and, in both
+     password boxes, a password shorter than the site minimum, and press
+     "Register": "Errors occurred processing this form:" lists four lines,
+     in this order: "You must consent to the privacy statement for any
+     journal with which you are registering." (a press site shows a bare
+     code in its place [OMP1](#omp1)), "The selected username is already
+     in use by another user.", "The password must be at least {N}
+     characters.", with {N} the site's minimum, and "The selected email
+     address is already in use by another user." (*Fields & validation*).
+   - **The consent line alone left unticked**: leave that consent line
+     unticked, type a fresh username and email and, in both password boxes,
+     the same password of at least the minimum length, and press "Register":
+     the page re-shows with "Errors occurred processing this form:" and one
+     line, "You must consent to the privacy statement for any journal with
+     which you are registering." (a press site shows a bare code in its
+     place [OMP1](#omp1)). Press that line, code or
      sentence: the page scrolls to the seeded journal's consent box and
      the cursor is in it. Tick the box again, make sure the two role boxes
      and the other journal's consent line are still ticked, and type the
      password in both password boxes once more, since they come back empty.
-   - **"Register"**: fill the form and press "Register": "Registration
-     complete" appears with "Edit My Profile" and "Continue Browsing" only.
+   - **"Register"**: press "Register": "Registration complete" appears with
+     "Edit My Profile" and "Continue Browsing" only.
    - **The profile's Roles tab**: "Edit My Profile" › Roles shows exactly
      the ticked roles in their journals and, on a journal or press,
      "glacier" and "ethics" in the "Reviewing interests" field, each listed
@@ -690,8 +742,8 @@ in the footnote. <sup>s</sup>
    the ALTCHA spam check on registration (configuration-file settings, see
    *Settings* below), a visitor, signed out, on the "Register" page of a
    journal that has a technical support contact, first in a browser with
-   JavaScript switched off; a second visitor, signed out, in a browser of
-   their own. <sup>s</sup>
+   JavaScript switched off; the seeded journal on the same site; a second
+   visitor, signed out, in a browser of their own. <sup>s</sup>
 
    - **A browser without JavaScript**: fill the form, ticking the privacy
      consent, and press "Register": the page re-shows with "Errors occurred
@@ -718,22 +770,30 @@ in the footnote. <sup>s</sup>
    - **"Activate Account"**: press it: "Thank you for activating your
      account. You may now log in using the credentials you supplied when
      you created your account."
-   - **The button's own address reopened**: open the address the "Activate
-     Account" button led to a second time: the Login page shows, silently
-     (Rule 13).
+   - **The button's own address reopened**: still signed out, open the
+     address the "Activate Account" button led to a second time: the Login
+     page shows, with no message (Rule 13).
    - **Signing in after activating**: sign in on the journal's Login page:
      it works, landing on the journal homepage.
+   - **The button's own address, signed in**: open the "Activate Account"
+     button's address once more, now signed in: the journal homepage shows,
+     the page the sign-in opened, with no message (Rule 13).
    - **The emailed link once more**: opened again, the "Invitation
      Unavailable" page with "Login" and "Register" buttons.
    - **The second visitor, the site-level page**: opens the site-level
-     Register page (Rule 1), ticks "Reader" under one journal and that
-     journal's consent line, fills the form with a fresh username and email
-     and presses "Register": "Registration awaiting verification" again
-     (Rule 11); the "Validate Your Account" email arrives from the site's
-     contact, its sentence reading "You have created an account with ,
+     Register page (Rule 1), ticks "Reader" under the seeded journal and, on
+     a journal or press, the reviewer role under the first visitor's
+     journal, ticks the consent line of each journal with a ticked role,
+     fills the form with a fresh username and email and presses "Register":
+     "Registration awaiting verification" again (Rule 11); the "Validate
+     Your Account" email arrives from the site's contact, its sentence reading "You have created an account with ,
      but…", the site never having been given a title (Rule 12); follow its
      link, press "Activate Account" and sign in on the site's Login page:
      it works, landing on the site's journal list (Rule 13).
+   - **The second visitor on the journal's Login page** {OJS OMP}: sign out,
+     then sign in on the Login page of the first visitor's journal, where the
+     account is a Reviewer: it lands on the list headed "Action Required by
+     me" (Rule 13).
    - **Control**: the sign-in refused before "Activate Account" and the one
      that worked after it used the same username and password; only the
      activation changed (Rules 11 and 13).
@@ -768,8 +828,9 @@ Left out of the scenarios above, by reason:
     guard the issue report
     (`docs/issues/U02-A6-register-no-support-contact-empty-page.md`)
     proposes, once fixed [report 2026-10-04]
-  - with validation required and the mail server refusing connections,
-    registering leaves no locked account behind ([A6](#a6); Rule 12):
+  - with validation required and the mail server refusing connections or
+    the message, registering on a journal's Register page or the site-wide
+    one leaves no locked account behind ([A6](#a6); Rule 12):
     the guard the issue report
     (`docs/issues/U02-A6-register-mail-down-says-email-sent.md`)
     proposes, once the team settles the fix [report 2026-10-04]
@@ -822,6 +883,7 @@ Left out of the scenarios above, by reason:
   - A8 (the "Submissions" page still offering "Register" on a journal that closed registration; Rule 2)
   - A9 (the PHP deprecation notice each registration landing on "Registration complete" writes to the error log; *Side effects*, "In the server's error log, on registration")
   - A10 (the journal-level consent refusal's link in the error list leading nowhere; *Fields & validation*, the journal-level consent row)
+  - A11 (the "privacy statement" link opening the Login page on a journal that requires sign-in; Rule 3)
 - **No seed**:
   - every journal closed: the site-level page closes and the site Login drops the link (Rule 2)
   - the site's own statement present: the site consent asked (Rule 5)
@@ -839,7 +901,7 @@ Left out of the scenarios above, by reason:
   - a Section Editor refused on Users & Roles, a Production Editor opening it (Actors row 8; *Roles configuration*)
   - the "Submissions" page's "Register" opening the Register page while registration is open (Cross-feature interactions; *Submission intake configuration*)
   - OPS: opening "Make a New Submission" enrolling the Reader as Author (Rule 7; *Submission wizard*)
-  - an interest two visitors typed on the site-level page listed twice for the account after a Roles "Save" (Rule 8; *User profile*)
+  - an interest two visitors typed on a Register page, the site's or a journal's, listed twice for the account after a Roles "Save" (Rule 8; *User profile*)
   - an altered key answering a bare "404 Not Found" (Rule 14; *User invitations*)
   - a dead-link account staying disabled until "Enable User" (Rule 14; *Users management*)
   - the last-login date set on the first sign-in (Side effects; *Login & sessions*)
@@ -861,6 +923,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A6](#a6) | With validation required and no technical support contact on the journal, "Register" ends on an empty page and leaves a disabled account nobody can activate | 🐞 | medium · crash: server | issues (claude), 2026-10-04 — re-verified |
 | [A9](#a9) | Each registration that lands on "Registration complete" writes a PHP deprecation notice to the server's error log | 🐞 | low | — |
 | [A10](#a10) | On a journal's own Register page, the consent refusal's link in the error list goes nowhere | 🐞 | minor | — |
+| [A11](#a11) | On a journal that requires sign-in, the "privacy statement" link on the Register page opens the Login page, so a visitor must agree to a statement they cannot read | 🐞 | user-visible | — |
 | [OMP1](#omp1) | On a press site's site-wide Register page, the two privacy consent refusals show raw codes | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [OMP2](#omp2) | On a press site's site-wide Register page, each press's privacy consent box shows before any role is ticked | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [OPS1](#ops1) | A preprint server's site-wide Register page asks for reviewing interests, though servers have no reviewers | 🐞 | low | issues (claude), 2026-10-13 — re-verified |
@@ -894,9 +957,10 @@ Basis: probe, 2026-10-04. <sup>[f-a1](#fn-a1)</sup>
 **A2 — A new user activating their account sees a confirmation page with no heading, then no Login link** · 🐞 · low.
 The page the emailed activation link opens ("Confirm and activate your
 account") has no heading. Its title area and current breadcrumb are
-empty, and the browser tab shows only the journal's name, where the
-other one-message pages (such as "Reset Password" or "Registration
-awaiting verification") carry a title. The page after "Activate
+empty, and the browser tab shows only the journal's name, or no title at
+all after a registration on the site-wide Register page, where the other
+one-message pages (such as "Reset Password" or "Registration awaiting
+verification") carry a title. The page after "Activate
 Account" says the user "may now log in" but offers no Login link.
 
 With the default theme the header's "Login" link is the way on. With
@@ -909,7 +973,8 @@ It happens only where an administrator has turned on email validation
 for new accounts (`require_validation` in the install's configuration
 file, off by default), on every journal, press or server of that
 install.
-Basis: probe, 2026-12-15. <sup>[f-a2](#fn-a2)</sup>
+Basis: probe, 2026-12-25. <sup>[f-a2](#fn-a2)</sup>
+Report: refresh owed — the fold of 2026-12-25 (OJS, OMP, OPS `main`, two runs each, Default theme) saw on screen the tab with no title at all after a registration on the site's Register page, with a Site Name set or not, and that registration's second page titled "Completed": the Summary's "the browser tab shows only the journal's name" leaves that case out, Cause › Reach has it as "checked in the code", and Evidence's "Not driven" still names the site's Register page; no class or method the report names is changed (`RegistrationAccessInviteRedirectController::acceptHandle()`), and the proposed fix covers it (2026-12-25)
 
 <a id="a3"></a>
 **A3 — Registering on the site-wide Register page ignores an unticked "notify me" box: announcement emails stay on** · 🐞 · medium.
@@ -978,14 +1043,18 @@ signing in is refused with that reason, and registering again is refused
 because the username and email are taken. Adding a support contact
 afterwards helps only later registrations; an account already locked
 stays locked until a manager uses "Enable User" on it under Users & Roles.
-The site-wide Register page is not affected. Expected: the email sent from
-the journal's principal contact when it has no support contact.
-A second cause strands the account the same way behind a page that says
-the email went out: when the mail server cannot be reached, the visitor
-sees "Registration awaiting verification" and "We've sent a confirmation
-email to you at …", no email goes out, and the account stays disabled
-with that reason, with no way to have the link sent again.
-Basis: probe, 2026-10-04. <sup>[f-a6](#fn-a6)</sup>
+The missing contact does not affect the site-wide Register page. Expected:
+the email sent from the journal's principal contact when it has no support
+contact.
+
+A second cause strands the account the same way, on either Register page,
+behind a page that says the email went out. When the mail server cannot be
+reached or refuses the message, the visitor sees "Registration awaiting
+verification" and "We've sent a confirmation email to you at …". No email
+goes out, and the account stays disabled with that reason, with no way to
+have the link sent again.
+Basis: probe, 2026-12-25. <sup>[f-a6](#fn-a6)</sup>
+Report: refresh owed — for pkp-e2e#834 (the mail failure) only: the fold of 2026-12-25 (OJS, OMP, OPS `main`, two runs each) saw the same page and the same locked account when the mail server answers 501 to the sender's address, on a journal's Register page and on the site's. That outdates Cause › Reach ("on screen only at the journal level", "Only the first was walked") and Evidence's "Not driven" (a site-wide registration, a server that refuses the message; a refused login and a site-wide registration with the server unreachable stay undriven), and widens the title and Summary, which name only a server that cannot be reached; `RegistrationHandler::register()`'s `catch` of `TransportException` is unchanged; pkp-e2e#833 (no support contact) still fits (2026-12-25)
 
 <a id="a7"></a>
 **A7 — Reader is granted even when closed to self-registration** · ❓ · latent.
@@ -1051,6 +1120,20 @@ user is left to find the box alone. The site-level page's consent
 refusals work. Expected: the line takes the cursor to the consent box,
 as the others do.
 Basis: probe, 2026-12-18. <sup>[f-a10](#fn-a10)</sup>
+
+<a id="a11"></a>
+**A11 — On a journal that requires sign-in, a visitor must agree to a privacy statement they cannot read** · 🐞 · user-visible.
+A journal can require users to sign in to view its pages and still take
+registrations (Rule 3). Its consent line on the Register page reads "Yes,
+I agree to have my data collected and stored according to the privacy
+statement.", and must be ticked. Pressing "privacy statement" there opens
+the journal's Login page in a new tab, not the statement. The journal's
+consent line on the site-level Register page does the same. The visitor
+can read what they agreed to only once they are registered and signed in,
+when the same address opens the statement. Expected: the link opens the
+statement for the visitor who is asked to agree to it, as it does on a
+journal open to all.
+Basis: probe, 2026-12-25. <sup>[f-a11](#fn-a11)</sup>
 
 ### OMP
 
@@ -1250,6 +1333,21 @@ the site-level page the per-context and the site consent refusals
 (`#privacyConsent[{id}]`, `#privacyConsent[0]`) focused their boxes the
 same way. The lines' order held (username, passwords, email, consent).
 The journal-level consent line is the exception (note f-a10).
+Corrected 2026-12-25 (Fields, the order of the lines and where the page
+opens): the body gave one order for both pages, and the list always at the
+window's top. `RegistrationForm::validate()` adds the site-level consent
+errors (the site's, then the first journal's) before it calls
+`parent::validate()`, which runs the constructor's checks; the
+journal-level consent is the last of those. Live-probed 2026-12-25 (OJS,
+OMP, OPS `main`, two runs each; kept script
+`shared/playwright/checks/U02/I1225/i1225.js`, parts `refuse`, `sitecfg`
+and `scroll`): the site-level page listed the site consent line, the one
+journals' line, then username, password, email, OMP with its raw codes
+(OMP1) in the same places; the journal-level page listed username,
+password, email, consent. Of 124 refused loads, 4 (each of the three apps
+at least once, all journal-level) opened with the list 40 px below the
+window's top, under the last of the "Required fields…" line, and stayed
+there; the rest opened with the list at 0.
 
 <a id="fn-c"></a>
 **c** — Role content: `PKP\user\form\UserFormHelper::assignRoleContent()`
@@ -1382,6 +1480,13 @@ nothing about consent. `sitewide_privacy_statement` read `Off` in every
 test configuration, so the single-statement mode stays code reading. The
 journal-level box has no `id`, which leaves its refusal's link without
 a target (note f-a10).
+Live-probed 2026-12-25 (OJS, OMP, OPS `main`, two runs each; kept script
+`shared/playwright/checks/U02/I1225/i1225.js`, parts `locked` and
+`sitecfg`): on a context that requires sign-in both consent lines'
+"privacy statement" opened the Login page (note f-a11); on an open one
+they opened the statement. With a site statement set, the site's consent
+was asked with or without a role ticked, a ticked role's context asked for
+its own beside it, and the journal-level page asked only for its own.
 
 <a id="fn-e"></a>
 **e** — `RegistrationForm::execute()`: only `if ($request->getContext() &&
@@ -1567,6 +1672,20 @@ above, and `RegistrationHandler::validate()` has no commit since
 Manager will register all user accounts…", then the site header,
 `index/user/register` and `index/en/login` read signed out, and once more
 after one context is reopened.
+Corrected 2026-12-25 (Rules 2 and 3): "every other page" and "every other
+address" of a sign-in-required or a disabled context included the "Reset
+Password" page. `RestrictedSiteAccessPolicy` exempts the page `login`, and
+`PKPPageRouter` lets `login` and `invitation` through to a disabled
+context; `login/lostPassword` is part of the first. Live-probed 2026-12-25
+(OJS, OMP, OPS `main`, two runs each; kept script
+`shared/playwright/checks/U02/I1225/i1225.js`, part `rule3`), signed out,
+on a sign-in-required and on a disabled scratch context: the homepage,
+`about`, `about/submissions`, `about/contact`, `about/privacy`, `search`
+and the content pages landed on Login, while "Forgot your password?" and
+the typed `login/lostPassword` opened "Reset Password", whose button
+answered "A confirmation has been sent to your email address if a matching
+account was found…". `user/register` gave the full form on the first and
+the Login page on the second.
 
 <a id="fn-h"></a>
 **h** — Signed-in visitor: `RegistrationHandler::register()` —
@@ -1795,6 +1914,22 @@ Email (Server Registration)"). Not driven that day: a link expired by
 time, a mail failure, and a second validation link replacing the first
 (no screen issues one; `Invitation::invite()` still deletes the user's
 other pending invitations of the type).
+Corrected 2026-12-25 (Rule 13): the body had every new account land on the
+journal's homepage, and the button's address always end on Login; and the
+second page's empty title and `h1` above are out of date, the page reading
+"Completed" since pkp/pkp-lib#13242 (note f-a2). Live-probed 2026-12-25
+(OJS, OMP, OPS `main`, two runs each, the validation-variant server; kept
+script `shared/playwright/checks/U02/I1225/i1225.js`, part `valid`): after
+activating, sign-in on the context's Login page landed a Reader on
+`{context}/index` and a Reviewer (OJS, OMP) on
+`dashboard/reviewAssignments?currentViewId=reviewer-action-required`,
+"Action Required by me (0)"; the Reviewer signing in on the site's Login
+page landed on the site's context list, as the site-level account did. The
+`activateUser` address opened again: `{context}/login` signed out, in the
+same browser and in a fresh one; signed in, the landing just named for
+each account (`activateUser()` redirects to `login`, which sends a
+signed-in user on). No message in any case. The mail failure was driven
+that day too (note f-a6).
 
 <a id="fn-j"></a>
 **j** — `PKP\task\RemoveUnvalidatedExpiredUsers::executeActions()`: returns
@@ -1876,6 +2011,29 @@ scripts under `shared/playwright/checks/U02/` and the 2026-10-07 script
 again): this note's screen reads held as written, the two visitors' words
 included; what a preprint server's manager reads of them is finding
 OPS1's note.
+Corrected 2026-12-25 (Rules 7, 8 and 16): the journal-level box, not
+driven before with an interest another account held, stores the second copy
+as the site-level one does; and "No screen renders the fr_CA value" above
+is true only while French is not a form language. Live-probed 2026-12-25
+(OJS, OMP, OPS `main`, two runs each; kept script
+`shared/playwright/checks/U02/I1225/i1225.js`, parts `interests` and
+`french`). Interests, OJS and OMP, a scratch context's own Register page:
+two reviewers typing "glacier…, ethics…" left "ethics…" stored twice and
+"glacier…" once, each Roles tab listing both once, and the manager's "View
+more details" reading "glacier…, ethics…, ethics…" after one of them
+pressed "Save"; typed without the space, one copy of each before and after
+"Save". An interest typed with the reviewer box ticked, the box then
+unticked (`#reviewerInterests` hides, its input keeps the value, and
+`execute()` hands `interests` to `setInterestsForUser()` without looking
+at the role) left a Reader whose Roles tab listed it, after a "Save" and a
+reload too, and the manager's page as well. OPS's own page showed neither
+box. French: registered on `{context}/fr_CA/user/register`, the values
+were stored under `en` and `fr_CA`; with French among the context's form
+languages, the profile, opened in English and in French, held "Prénom" in
+a French "Given Name" box and "Laboratoire FR" in a French "Affiliation"
+box, each opening under the English one on a click ("Family Name" held
+"Nom" the same way, its box not opened); with English as the only form
+language there was no French box.
 
 <a id="fn-l"></a>
 **l** — `Validation::registerUserSession()` stamps the account's
@@ -1911,13 +2069,21 @@ h); `u02s1c-<app>` in a fresh browser context on
 `{context}/fr_CA/user/register` (the seeded journals carry `fr_CA` as a UI
 language on all three apps, `seed-facts.md`; the French page's own strings
 are not asserted), the profile's Identity and Contact tabs then read for the
-`[en]` boxes (note k). Scenario 2 reuses `reader.rosa`'s username and email
-as the taken values (typed `Reader.Rosa`, `READER.ROSA@MAIL.TEST`); the site
+`[en]` boxes and for no `[fr_CA]` one (note k), and after it, in the same
+session, the profile of a scratch context seeded with
+`context.supportedLocales` and `context.supportedFormLocales` both
+`['en', 'fr_CA']`, reached from `{scratch context}/en/user/register`: each
+`[en]` box is clicked and the `[fr_CA]` box that opens under it read
+(`givenName[fr_CA]`, `affiliation[fr_CA]`). Scenario 2 reuses
+`reader.rosa`'s username and email as the taken values (typed `Reader.Rosa`, `READER.ROSA@MAIL.TEST`); the site
 minimum is 6 on the test installs; its error-list bullet reads the
 address's `#formErrors` hash and the list at the window's top after the
 refusal, then clicks each of the three lines in turn (links to
 `#username`, `#password`, `#email`, note b) and reads the focused box.
-Scenario 3's absence control on OPS: the
+Scenario 3 registers two accounts on OJS and OMP, `u02s3-<app>` and, in a
+fresh browser context, `u02s3b-<app>`, whose one interest is typed with the
+reviewer box ticked and the box then unticked (`#reviewerInterests` hides,
+its input keeps the value, note k). Scenario 3's absence control on OPS: the
 notification checkbox present, the reviewer box absent. Scenarios 4–6: a
 scratch context from `POST scenarios/context` (Journal Manager
 `manager.maya` or the scratch manager). Scenario 4's second half empties
@@ -1937,10 +2103,16 @@ in for the two completion-page reads at `{closed context}/user/register`
 and `{disabled context}/user/register`, the visitor's reads run in a fresh
 browser context, where the disabled context's Register address, its Login
 page's header "Register" and the in-form "Register" link all answer
-`{disabled context}/login` (note g). Scenario 6 needs two open contexts,
-the seeded one plus the scratch one, and ticks the consent line under each;
-its refusal bullet unticks the seeded context's line before the first
-"Register", clicks the one refusal line (a link to
+`{disabled context}/login` (note g); "Forgot your password?" on the
+disabled and on the restricted context's Login page opens that context's
+`login/lostPassword`, "Reset Password" (note g). Scenario 6 needs two open
+contexts, the seeded one plus the scratch one, and ticks the consent line under each;
+its first refusal bullet unticks the seeded context's line before the first
+"Register" and submits `reader.rosa`'s username and email with a password
+under the minimum (6), four lines in order (note b; on OMP the first is the
+bare code of OMP1, and only that a line stands before the username line is
+read); the second submits the account's own values with that line still
+unticked, clicks the one refusal line (a link to
 `#privacyConsent[{id}]`, note b; on OMP its text is the bare code of
 OMP1 and only the focus is read), reads the focused box, then ticks the
 line and retypes both passwords;
@@ -1972,16 +2144,22 @@ scoped by the throwaway address; the "Activate Account" button's address
 (`user/activateUser/{username}?invitationId=…&invitationKey=…`) is captured
 at the press and reopened after it (it answers the Login page, note i); the
 "once more" step reopens the emailed `invitation/accept` link, not the
-button's address. The site-level account, `u02s7b-<app>`, registers in a
+button's address, and the button's address is opened once more after the
+sign-in (it answers `{context}/index`, note i). The site-level account,
+`u02s7b-<app>`, registers in a
 fresh browser context at the variant server's `index/user/register` with
-"Reader" ticked under the seeded context and that context's consent line;
+"Reader" ticked under the seeded context and, on OJS and OMP, the reviewer
+role under the scratch context, and the consent line of each;
 its mail comes From the site contact (`admin@mail.test`, named "Open
 Journal Systems" / "Open Monograph Press" / "Open Preprint Systems" on the
 fleets) and reads "an account with , but…" because the test site's title
 is empty in both locales (`seed-facts.md`), the fleets' state rather than a
 claim about a titled site; after activating, sign-in on the site's Login
 page (`index/login`) lands on `index/index`, the site's context list (note
-i). Scenario 8: `author.alex` and `sectioneditor.ana` (a Section Editor on
+i), and on OJS and OMP, after signing out, sign-in on
+`{scratch context}/login` lands on
+`dashboard/reviewAssignments?currentViewId=reviewer-action-required`
+(note i). Scenario 8: `author.alex` and `sectioneditor.ana` (a Section Editor on
 OJS and OMP, a Moderator on OPS; `editor.diana` is not seeded on OPS, where
 Login answers "Invalid username/email or password. Please try again.");
 "View Submissions" for the Section Editor opens `dashboard/editorial`,
@@ -2028,6 +2206,15 @@ title, an `h1` present but empty, breadcrumb "Home /", the thank-you
 sentence and "Home" as the only link in `main`, the header still reading
 "Register Login"; by contrast the pending page carried its "Registration
 awaiting verification" title and crumb.
+Since pkp/pkp-lib#13242 (`main`, 2026-12-01) `activateUser()` calls
+`displaySystemMessage()` with the title "Completed", and no back link.
+Live-probed 2026-12-25 (OJS, OMP, OPS `main`, two runs each, the default
+theme; kept script `shared/playwright/checks/U02/I1225/i1225.js`, parts
+`valid` and `sitecfg`): the first page as above, its tab title "|
+{context}" after a journal-level registration and empty after a site-level
+one, a Site Name set or not; the second page headed "Completed", breadcrumb
+"Home / Completed", tab "Completed | {context}" ("Completed" at the site
+level), no Login link.
 Issue report: [pkp-e2e#836](https://github.com/pkp/e2e/issues/836) ([docs/issues/U02-A2-activation-pages-no-heading.md](../issues/U02-A2-activation-pages-no-heading.md)).
 
 <a id="fn-a3"></a>
@@ -2103,8 +2290,8 @@ from `RegistrationHandler.php` line 81's `Mail::send()`; Mailpit held no
 message for the address after 20 s (the scratch-context control arrived
 within 2 s); signing in was refused with "Your account has been disabled
 for the following reason: We've sent a confirmation email to you at
-{email}…". The transport-failure half is code reading only: the test
-install's mail catcher does not offer a failing transport. Whether adding a
+{email}…". The transport failure was not driven that day (it was on
+2026-12-25, below). Whether adding a
 support contact afterwards lets those accounts be activated was not tested
 (the seeded context's settings are read-only for the campaign).
 Live-probed 2026-10-12 (OJS, OMP, OPS `main`, two runs each, the variant
@@ -2120,6 +2307,16 @@ from the new contact, while the two stranded accounts stayed refused until
 "Enable User" (note i), which answers the question left open above. A
 site-level registration with "Reader" under the seeded context, which has
 no support contact, sent its mail from the site's contact.
+Live-probed 2026-12-25 (OJS, OMP, OPS `main`, two runs each; kept script
+`shared/playwright/checks/U02/I1225/i1225.js`, parts `valid` and
+`sitecfg`): with a sender's address the mail server refuses, a scratch
+context's support contact in one drive and the site's contact in the
+other, "Register" answered 200 with "Registration awaiting verification"
+and no notice; the server log read `Expected response code "250" but got
+code "501"`; no message arrived, while a later control's did; the account
+was disabled with the `accountNotValidated` reason, sign-in was refused
+with it, and the same username and email were refused as taken. The
+missing support contact was not driven again.
 Issue reports: [pkp-e2e#833](https://github.com/pkp/e2e/issues/833) ([docs/issues/U02-A6-register-no-support-contact-empty-page.md](../issues/U02-A6-register-no-support-contact-empty-page.md)), the missing sender; [pkp-e2e#834](https://github.com/pkp/e2e/issues/834) ([docs/issues/U02-A6-register-mail-down-says-email-sent.md](../issues/U02-A6-register-mail-down-says-email-sent.md)), the mail failure.
 
 <a id="fn-a7"></a>
@@ -2209,6 +2406,20 @@ and email lines scrolled to and focused their boxes. The consent box sat
 (846 px once, OJS at 1280×900), out of the 720 px window, and 826–828 px
 at 390×844, its label cut at the bottom edge. The box carries no
 `required` attribute, so the refusal always comes from the server.
+
+<a id="fn-a11"></a>
+**f-a11** — Live-probed 2026-12-25 (OJS, OMP, OPS `main`, two runs each;
+kept script `shared/playwright/checks/U02/I1225/i1225.js`, part `locked`),
+scratch contexts with `restrictSiteAccess` on: "privacy statement" in the
+consent line, from `{context}/user/register` and from the context's block
+on `index/user/register`, opened a new tab on
+`{context}/login?source=…/about/privacy`, "Login". The form registered
+with the box ticked, and the same address, signed in, then opened "Privacy
+Statement". On a context open to all the link opened "Privacy Statement"
+from both pages. Code: the link is `about/privacy` (note d);
+`RestrictedSiteAccessPolicy::_getLoginExemptions()` lets the pages `user`,
+`login`, `help`, `header`, `sidebar`, `payment` and `invitation` through
+to a signed-out visitor, not `about`.
 
 <a id="fn-omp1"></a>
 **f-omp1** — `user.register.form.missingSiteConsent` and
