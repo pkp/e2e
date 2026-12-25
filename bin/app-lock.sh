@@ -55,6 +55,7 @@ echo "[applock] $mode $apps: asked $(date +%T)" >&2
 queue "$apps"
 # A caller killed while it waits (a shell timeout, a background task's time limit) loses its place.
 [ "$busy" -eq 0 ] || echo "[applock] $busy ahead: on a busy slot the wait can pass 30 min, so run this with the Bash tool's run_in_background and a 7200000 timeout, never under a shorter limit" >&2
+case "$busy,$apps" in 0,*) ;; *,*,*) echo "[applock] names several apps: until the last is free it holds back every later caller of the others, so give each app a call of its own unless one command needs them together" >&2;; esac
 waiting=()
 for a in ojs omp ops; do
   case ",$apps," in *",$a,"*)
@@ -95,6 +96,14 @@ for a in ojs omp ops; do
   esac
 done
 # The command runs without the lock descriptors, so a server it starts cannot keep a lock.
-( for fd in "${fds[@]}"; do eval "exec $fd>&-"; done; exec "$@" ) && rc=0 || rc=$?
+# It runs in the background so a signal reaches this script meanwhile: a killed caller ends
+# the command with everything it started, and only then lets the lock go.
+killtree() { local c; for c in $(pgrep -P "$1"); do killtree "$c"; done; kill -TERM "$1" 2>/dev/null || true; }
+( for fd in "${fds[@]}"; do eval "exec $fd>&-"; done; exec "$@" ) <&0 & cmd=$!
+ended=
+trap 'ended=143; killtree "$cmd"' TERM INT HUP
+wait "$cmd" && rc=0 || rc=$?
+while kill -0 "$cmd" 2>/dev/null; do wait "$cmd" && rc=0 || rc=$?; done
+[ -z "$ended" ] || rc=$ended
 for h in "${held[@]}"; do rm -f "$h"; done
 exit $rc

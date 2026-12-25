@@ -33,6 +33,7 @@ const {readEnvFile} = require('../support/env.js');
 const users = require('../data/users.js');
 const {VALIDATION_PORT_OFFSET, VARIANTS, variantConfigFile} = require('../config-factory.js');
 const {datasetNumber, datasetFleet} = require('../dataset.js');
+const ownServerModule = require('./own-server.js');
 
 const PROBE_PORT_OFFSET = 50;
 const CONTEXT_TABLES = {
@@ -1504,6 +1505,23 @@ function cli(app, script, args = [], {timeoutMs = 300_000} = {}) {
 }
 
 /**
+ * An installation of the script's own, for a state no fleet has: a copy of
+ * the fleet's database and config file under one PHP server on a free port
+ * from basePort + 70 to + 79. Returns `{app, logFile, close}`: `app` is a
+ * bag for `launch()`, `sql()` and `cli()` that points at the copy; `close()`
+ * stops the server and drops the copy, and runs by itself when the script
+ * exits. The uploaded files are the fleet's own, not a copy, so a script
+ * here deletes none. PostgreSQL lines only.
+ *
+ * @param {object} app the bag from forEachApp
+ * @param {{config?: Array<[string, string, string]>}} [options] config keys to set: [section, key, value]
+ */
+function ownServer(app, options = {}) {
+    const token = [process.env.PROBE_FEATURE, process.env.PROBE_AGENT, process.env.PROBE_RUN].filter(Boolean).join('');
+    return ownServerModule.start(app, options, {token, outFile});
+}
+
+/**
  * One request to the context's own API in the session of the page's user,
  * as a client of that user would send it: the address is the page's
  * `pkp.context.apiBaseUrl` plus `path`, the CSRF token the page's
@@ -1684,6 +1702,7 @@ module.exports = {
     cli,
     apiAs,
     sql,
+    ownServer,
     axExposure,
     serverLog,
     usageLog,

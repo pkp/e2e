@@ -318,6 +318,10 @@ write into the same inbox. The rules below follow from that.
   install supports: Mailpit tags do not exist here, because nothing sets
   `X-Tags`. `pkpMail` refuses any read without a recipient. Mailpit's `to:`
   search matches the To header only: a Cc or Bcc recipient is not found by it.
+- **A mail server that refuses** needs no server of its own: on the
+  validation variant, save `"a>b"@mail.test` as the journal's technical
+  support contact. Mailpit answers 501 to that sender, and the app meets it
+  as any failed send.
 - **`contains` is a content marker, not a scope.** It searches a substring in
   subject and body. Use it when the test controls some text in the message. It
   supplements the recipient scope and never replaces it. On a scratch context
@@ -1436,7 +1440,8 @@ three apps alike. `masthead`: `true` lists the role's members who chose to
 appear on "Editorial Masthead" under the role's name, `false` leaves the role
 off it and off "Editorial History"; any role takes it (on a reviewer role it
 changes nothing: reviewers are listed by their completed reviews, and only
-while the context's `enableEnrollmentMastheadReviewers` is `true`). Install
+while the context's `enableEnrollmentMastheadReviewers` is `true`; the whole
+block goes with the context's `enableEnrollmentMasthead: false`). Install
 defaults: ticked on `editor`, `sectionEditor`, `externalReviewer` and
 `editorialBoardMember` (OPS: `sectionEditor`, "Moderator", and
 `editorialBoardMember`). A role ticked or unticked on screen after the

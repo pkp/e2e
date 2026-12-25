@@ -762,6 +762,10 @@ validation-variant server (harness.md) covers the config-file settings.
   takes no part in the book's stage (a Marketing and sales coordinator at
   Production). A drive that needs an assistant with Production access seeds a
   Layout Editor.
+- A Journal Manager or Press Manager in `participants[]` (`role: 'manager'`)
+  is stored and has no workflow stage, so the assignment gives no rights on
+  the submission; use `editor`. On OPS the manager role has the Production
+  stage.
 - A reviewer seeded in two `reviewRounds` entries holds two open requests,
   rounds 1 and 2, and a discussion lists them under the reviewer as "Round 1 -
   {mode}, Round 2 - {mode}". OJS and OMP.

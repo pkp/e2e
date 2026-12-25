@@ -120,6 +120,12 @@ async function main() {
         console.error(usage);
         process.exit(2);
     }
+    const unscoped = queries.filter((query) => !/\b(repo|org|user):\S/.test(query));
+    if (unscoped.length) {
+        // Without a repository a search runs over all of GitHub.
+        console.error(`gh-search: name a repository (repo:pkp/pkp-lib) or org:pkp in: ${unscoped.join(' | ')}`);
+        process.exit(2);
+    }
     let failed = 0;
     for (const query of queries) {
         try {

@@ -199,7 +199,9 @@ instead).
     validates against an empty body.
 13. **fbv plupload uploads.** The native `<input type=file>` sits at
     `opacity: 0` under a styled button. `setInputFiles()` on the input works;
-    clicking the button opens a real OS dialog.
+    clicking the button opens a real OS dialog. A file dropped on the area
+    goes through CDP (`Input.dispatchDragEvent` with `files: [path]`):
+    plupload ignores a page-made `DataTransfer`.
 14. **Form saves, refusals and page notices.**
     - **14a. `.pkpFormPage__status` with the text "Saved"** is the canonical
       form-save confirmation. Wait on it before reloading or asserting
@@ -420,6 +422,10 @@ over.
    pending jobs, even inside a `Mail::fake()` seeding window, committing side
    effects while swallowing the message. Never run either while parallel
    workers are seeding. The project chain guarantees this in normal runs.
+   What a scheduled task does can depend on what runs it, since it reads the
+   context of the request it runs in: a check of one covers `scheduler.php`
+   (no context, as cron), and the built-in runner (`task_runner = On`) set
+   off by a context's page and by the site's bare address.
    Inside the serial project several workers drain at once, so a test may
    find its job already run by another test's drain; that is fine for a
    test that looks for the effect after its own drain (which also waits for
@@ -660,7 +666,9 @@ no cleanup fixture.
   `waitForEditorReady(page, id)` (`shared/playwright/support/richtext.js`),
   inside the page object that types. Editors of every wizard step and
   hidden tab start with the page, not when shown; one a choice reveals is
-  waited for after that choice.
+  waited for after that choice. Opening a wizard step moves the focus to
+  its first control, so keys sent right after "Continue" can land there:
+  type once the focus has settled, and read the box back.
 - **A choice that fills a TinyMCE box waits for the box's editor first.**
   A legacy window's "Choose a predefined message…" (Notify, Assign
   Participant) and the reviewer select put the template's text in with
@@ -930,6 +938,11 @@ script.
 - `outFile(name)`: names a file the script writes itself (a state file,
   an export) the same way. `PROBE_RUN=r1` puts the run in all three names
   (`<name>-r1-<app>`), so two runs at once keep apart.
+- `ownServer(app, {config})`: an installation of the script's own, for a
+  state no fleet has (a site with one language, another config key): a copy
+  of the fleet's database and config under one server, `{app, close}`, the
+  returned `app` a bag for `launch()`, `sql()` and `cli()`. `config` is a
+  list of `[section, key, value]`. The uploaded files stay the fleet's.
 - `loc(page, description, locator)`: a row in `locators.md` (selector,
   match count, visibility) for the test author, appended when the process
   exits, and to the feature-level
