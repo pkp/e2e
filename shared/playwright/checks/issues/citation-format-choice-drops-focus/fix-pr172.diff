@@ -1,0 +1,112 @@
+--- a/plugins/generic/citationStyleLanguage/css/citationStyleLanguagePlugin.css
++++ b/plugins/generic/citationStyleLanguage/css/citationStyleLanguagePlugin.css
+@@ -65,6 +65,10 @@
+ 	outline : 0;
+ }
+ 
++.citation_display .citation_formats_styles a[aria-current="true"] {
++	font-weight : 700;
++}
++
+ .citation_display .citation_formats_styles li:last-child a {
+ 	border-bottom : none;
+ }
+--- a/plugins/generic/citationStyleLanguage/js/articleCitation.js
++++ b/plugins/generic/citationStyleLanguage/js/articleCitation.js
+@@ -47,6 +47,17 @@
+ 	);
+ 	const citationFormatDropdown = document.getElementById('cslCitationFormats');
+ 
++	function describeSelection(link) {
++		const label = citationFormatBtn && citationFormatBtn.dataset.selectedLabel;
++		if (!label) {
++			return;
++		}
++		citationFormatBtn.setAttribute(
++			'aria-label',
++			label.replace('{$format}', link.textContent.trim())
++		);
++	}
++
+ 	// Check if the required elements exist
+ 	if (!citationOutput || citationFormatLinks.length === 0) {
+ 		return;
+@@ -62,6 +73,8 @@
+ 			}
+ 
+ 			e.preventDefault();
++			const previousLabel = citationFormatBtn && citationFormatBtn.getAttribute('aria-label');
++			describeSelection(link);
+ 			citationOutput.classList.remove('fade-in');
+ 			citationOutput.style.opacity = '0.5';
+ 
+@@ -71,9 +84,19 @@
+ 					citationOutput.innerHTML = r.content;
+ 					citationOutput.classList.add('fade-in');
+ 					citationOutput.style.opacity = '1';
++					citationFormatLinks.forEach((choice) => choice.removeAttribute('aria-current'));
++					link.setAttribute('aria-current', 'true');
+ 				})
+ 				.catch(() => {
+ 					citationOutput.style.opacity = '1';
++					if (!citationFormatBtn) {
++						return;
++					}
++					if (previousLabel) {
++						citationFormatBtn.setAttribute('aria-label', previousLabel);
++					} else {
++						citationFormatBtn.removeAttribute('aria-label');
++					}
+ 				});
+ 		});
+ 	});
+@@ -83,6 +106,11 @@
+ 		return;
+ 	}
+ 
++	const currentChoice = citationFormatDropdown.querySelector('[data-load-citation][aria-current="true"]');
++	if (currentChoice) {
++		describeSelection(currentChoice);
++	}
++
+ 	// Function to handle dropdown display for more citation formats
+ 	citationFormatBtn.addEventListener('click', (e) => {
+ 		e.preventDefault();
+@@ -97,6 +125,9 @@
+ 	// Close the dropdown when any link or button inside is clicked
+ 	citationFormatDropdown.querySelectorAll('a, button').forEach((elem) => {
+ 		elem.addEventListener('click', () => {
++			if (citationFormatDropdown.contains(document.activeElement)) {
++				citationFormatBtn.focus();
++			}
+ 			citationFormatBtn.setAttribute('aria-expanded', false);
+ 			citationFormatDropdown.setAttribute('aria-hidden', true);
+ 		});
+--- a/plugins/generic/citationStyleLanguage/locale/en/locale.po
++++ b/plugins/generic/citationStyleLanguage/locale/en/locale.po
+@@ -85,3 +85,6 @@
+ 
+ msgid "plugins.generic.citationStyleLanguage.settings.publisherLocation.description"
+ msgstr "Some citation formats request the geographic location of the publisher, such as \"London, U.K.\"."
++
++msgid "plugins.generic.citationStyleLanguage.citationFormatSelected"
++msgstr "Citation Format Selected, {$format}"
+--- a/plugins/generic/citationStyleLanguage/templates/citation-block.blade
++++ b/plugins/generic/citationStyleLanguage/templates/citation-block.blade
+@@ -19,7 +19,7 @@
+                     {!! ViewHelper::sanitizeHtml($citation) !!}
+                 </div>
+                 <div class="citation_formats">
+-                    <button class="citation_formats_button label" aria-controls="cslCitationFormats" aria-expanded="false" data-csl-dropdown="true">
++                    <button class="citation_formats_button label" aria-controls="cslCitationFormats" aria-expanded="false" data-csl-dropdown="true" data-selected-label="{{ __('plugins.generic.citationStyleLanguage.citationFormatSelected') }}">
+                         {{ __('submission.howToCite.citationFormats') }}
+                     </button>
+                     <div id="cslCitationFormats" class="citation_formats_list" aria-hidden="true">
+@@ -29,6 +29,7 @@
+                                     <a
+                                         rel="nofollow"
+                                         aria-controls="citationOutput"
++                                        @if($citationStyle['id'] === $citationPrimaryStyle) aria-current="true" @endif
+                                         href="{!!ViewHelper::url([
+                                             'page' => 'citationstylelanguage',
+                                             'op' => 'get',

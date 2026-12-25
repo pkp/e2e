@@ -1,0 +1,13 @@
+--- a/plugins/generic/citationStyleLanguage/js/articleCitation.js
++++ b/plugins/generic/citationStyleLanguage/js/articleCitation.js
+@@ -97,6 +97,10 @@
+ 	// Close the dropdown when any link or button inside is clicked
+ 	citationFormatDropdown.querySelectorAll('a, button').forEach((elem) => {
+ 		elem.addEventListener('click', () => {
++			// Hiding the list would drop the focus from the link in it
++			if (citationFormatDropdown.contains(document.activeElement)) {
++				citationFormatBtn.focus();
++			}
+ 			citationFormatBtn.setAttribute('aria-expanded', false);
+ 			citationFormatDropdown.setAttribute('aria-hidden', true);
+ 		});
