@@ -2,7 +2,7 @@
  * @file playwright/pages/UserInvitationPages.js
  *
  * OJS-local Page Objects for the user-invitations feature (spec:
- * lib/pkp/docs/e2e/specs/U06-user-invitations.md).
+ * lines/stable-3_5_0/docs/specs/U06-user-invitations.md).
  *
  * Three surfaces:
  * - UsersRolesPage — Settings → Users & Roles (Users tab): the Invitations
@@ -14,9 +14,14 @@
  * Labels are the live locale strings (lib/pkp/locale/en/invitation.po,
  * locale/en/invitation.po) — required fields carry a screen-reader
  * "* Required" suffix in their accessible name, hence the ^-anchored regexes.
+ * The role rows' fields are found by their `name` attribute: from the second
+ * row on they have no accessible name (U06 register A8).
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
+
+/** Matches a text that is exactly `text`, padding aside. */
+const whole = (text) => new RegExp(`^\\s*${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`);
 
 exports.UsersRolesPage = class UsersRolesPage extends BasePage {
     /**
@@ -53,17 +58,38 @@ exports.UsersRolesPage = class UsersRolesPage extends BasePage {
     }
 
     /**
-     * Open a row's actions menu and click one item. Works for both tables:
-     * the invitations menu button is named "Invitation management options",
-     * the users one "Options" since pkp/ui-library#1065 (pkp/pkp-lib#13527;
-     * before it the raw ##userAccess.management.options## token, U53 A5,
-     * retired) — the regex matches all of them.
+     * The roles a user's row lists under "Roles", each with the date beside
+     * it under "Start Date" (two cells whose lines run in step), compared as
+     * a set: the row gives its roles in no promised order.
+     *
+     * @param {string} email
+     * @param {Record<string, string>} expected role name → YYYY-MM-DD
+     */
+    async expectRoleDates(email, expected) {
+        const row = this.userRow(email);
+        await expect(row).toBeVisible();
+        await expect
+            .poll(() =>
+                row.evaluate((tr) => {
+                    const heads = [...tr.closest('table').querySelectorAll('thead th')].map((th) => th.textContent.trim());
+                    const lines = (head) =>
+                        [...tr.cells[heads.indexOf(head)].children].map((line) => line.textContent.trim()).filter(Boolean);
+                    const dates = lines('Start Date');
+                    return Object.fromEntries(lines('Roles').map((role, i) => [role, dates[i]]));
+                })
+            )
+            .toEqual(expected);
+    }
+
+    /**
+     * Open a row's actions menu and click one item. The menu's button is
+     * named "Options" on a user, "Invitation management options" on an invitation.
      *
      * @param {import('@playwright/test').Locator} row
      * @param {string|RegExp} itemLabel
      */
     async rowAction(row, itemLabel) {
-        await row.getByRole('button', {name: /^Options$|management.options|^More Actions$/i}).click();
+        await row.getByRole('button', {name: /^Options$|management options$/}).click();
         await this.page.getByRole('menuitem', {name: itemLabel}).click();
     }
 
@@ -111,6 +137,18 @@ exports.SendInvitationWizard = class SendInvitationWizard extends BasePage {
         // The steps rail, found by its content: its list was named by the raw
         // ##invitation.wizard.completeSteps## token until pkp/pkp-lib#13497 gave it a name.
         this.stepsList = page.locator('main').getByRole('list').filter({hasText: 'Enter details'});
+        // "Search User" pressed with an empty box (Fields).
+        this.emptySearchError = page.getByText('Provide at least one search criteria.');
+        // Rule 15: "Cancel" beside the forward button; from "Enter details"
+        // on it asks this question.
+        this.cancelButton = page.locator('main').getByRole('button', {name: 'Cancel', exact: true});
+        this.cancelDialog = page.getByRole('dialog').filter({hasText: 'Are you sure you want to cancel this invitation?'});
+        // "Email Templates" on the compose step (Fields): the box and the
+        // templates listed under it.
+        this.findTemplateInput = page.getByRole('searchbox', {name: 'Find Template'});
+        this.templateResults = page.getByRole('list', {name: 'Search Results'}).getByRole('button');
+        // A member's Edit page: the read-only lines' button (Fields).
+        this.viewMoreButton = page.locator('main').getByRole('button', {name: 'View more details', exact: true});
         // Rule 13's immediate-action dialogs on an existing member's roles table.
         this.mastheadDialog = page.getByRole('dialog', {name: 'Confirm masthead visibility change'});
         this.removeRoleDialog = page.getByRole('dialog', {name: 'Remove Role'});
@@ -124,7 +162,7 @@ exports.SendInvitationWizard = class SendInvitationWizard extends BasePage {
             'You cannot assign them a role while they are disabled. Please enable the user first to invite them to a role.'
         );
         // Every new-role row's role select (none on a disabled user's step).
-        this.newRoleSelects = page.getByLabel(/^Select a new role/);
+        this.newRoleSelects = page.locator('select[name="userGroupId"]');
         // The name boxes in the journal's primary language ("Given Name",
         // "Family Name"); a second form language's boxes are `nameInLanguage`.
         this.givenNameInput = page.getByLabel(/^Given Name/).first();
@@ -165,6 +203,32 @@ exports.SendInvitationWizard = class SendInvitationWizard extends BasePage {
         return this.page.getByLabel(new RegExp(`${field} in ${language}`));
     }
 
+    /**
+     * The language button shown selected (its boxes open) or not (Fields).
+     *
+     * @param {string} language
+     * @param {boolean} selected
+     */
+    async expectLanguageSelected(language, selected) {
+        const marked = expect(this.formLanguageButton(language));
+        await (selected ? marked : marked.not).toHaveClass(/pkpFormLocales__locale--isActive/);
+    }
+
+    /** A column of the roles table by its heading ("Journal Masthead"). */
+    roleColumn(name) {
+        return this.page.locator('main').getByRole('columnheader', {name, exact: true});
+    }
+
+    /** The value a member's read-only line shows under its label ("Phone"). */
+    detailValue(label) {
+        return this.page.locator('main').getByRole('heading', {name: label, exact: true, level: 4}).locator('xpath=following-sibling::*[1]');
+    }
+
+    /** A listed email template by its name, on the compose step. */
+    template(name) {
+        return this.templateResults.filter({hasText: name});
+    }
+
     stepHeading(name) {
         return this.page.getByRole('heading', {name});
     }
@@ -201,7 +265,7 @@ exports.SendInvitationWizard = class SendInvitationWizard extends BasePage {
         // The role drop-down lists the roles in an order a fresh install does
         // not fix (CI moved "Journal editor" last once, ci-triage "U06 S1"), so
         // its options count as a set: written in sorted order, the rest as text.
-        const options = (await this.page.getByLabel(/^Select a new role/).last().locator('option').allInnerTexts())
+        const options = (await this.newRoleSelects.last().locator('option').allInnerTexts())
             .map((o) => o.replace(/\s+/g, ' ').trim())
             .filter(Boolean);
         const listed = options.join(' ');
@@ -242,7 +306,7 @@ exports.SendInvitationWizard = class SendInvitationWizard extends BasePage {
         return this.page
             .getByRole('row')
             .filter({hasText: role})
-            .filter({hasNot: this.page.getByLabel(/^Select a new role/)});
+            .filter({hasNot: this.page.locator('select[name="userGroupId"]')});
     }
 
     /** The Journal Masthead select of a current-role row (values "true"/"false"). */
@@ -256,6 +320,47 @@ exports.SendInvitationWizard = class SendInvitationWizard extends BasePage {
     }
 
     /**
+     * "Confirm" on the masthead confirmation of a held or a removed role's
+     * row: the change answered by the server, the window gone, the select on
+     * the new choice (Rules 13, 13a, 14).
+     */
+    async confirmMasthead(row, label) {
+        await this.pickMasthead(row, label);
+        const saved = this.page.waitForResponse((r) => r.url().includes('/masthead/'));
+        await this.mastheadDialog.getByRole('button', {name: 'Confirm', exact: true}).click();
+        expect((await saved).status()).toBe(200);
+        await expect(this.mastheadDialog).toBeHidden();
+        await expect(this.mastheadSelect(row).locator('option:checked')).toHaveText(label);
+    }
+
+    /** "Remove Role" on a held role's row: its confirmation is open. */
+    async openRemoveRole(row) {
+        await this.removeRoleButton(row).click();
+        await expect(this.removeRoleDialog).toBeVisible();
+    }
+
+    /** "Remove Role" in the open confirmation: answered by the server, the window gone. */
+    async confirmRemoveRole() {
+        const ended = this.page.waitForResponse((r) => r.url().includes('/endRole/'));
+        await this.removeRoleDialog.getByRole('button', {name: 'Remove Role'}).click();
+        expect((await ended).status()).toBe(200);
+        await expect(this.removeRoleDialog).toBeHidden();
+    }
+
+    /**
+     * A removed role's row (Rule 13): one row, still in the table, its End
+     * Date the day given, "User Removed From Role" in place of its button.
+     */
+    async expectRoleEnded(row, role, day) {
+        await expect(row).toHaveCount(1);
+        const cells = row.getByRole('cell');
+        await expect(cells.first()).toHaveText(whole(role));
+        await expect(cells.nth(2)).toHaveText(whole(day));
+        await expect(cells.last()).toHaveText(whole('User Removed From Role'));
+        await expect(this.removeRoleButton(row)).toHaveCount(0);
+    }
+
+    /**
      * The roles table's body rows, held and new alike (the header row
      * carries column headers, no cells).
      */
@@ -264,11 +369,25 @@ exports.SendInvitationWizard = class SendInvitationWizard extends BasePage {
     }
 
     /**
-     * A new-role row's masthead select (the row's last combobox; a Reviewer
-     * row has none, only the fixed text "Appear on the masthead").
+     * A new-role row's masthead select. A Reviewer row has none, only a
+     * fixed text, and no row has one while the masthead is not based on
+     * enrollments.
      */
     newRoleMastheadSelect(row) {
-        return row.getByRole('combobox').filter({hasText: 'Does not appear on the masthead'});
+        return row.locator('select[name="masthead"]');
+    }
+
+    /**
+     * Type in "Find Template" (replacing what it holds). The box searches on
+     * the keys' release, so the text is typed key by key.
+     */
+    async findTemplate(phrase) {
+        await this.findTemplateInput.selectText();
+        if (phrase) {
+            await this.findTemplateInput.pressSequentially(phrase);
+        } else {
+            await this.findTemplateInput.press('Backspace');
+        }
     }
 
     /**
@@ -298,17 +417,30 @@ exports.SendInvitationWizard = class SendInvitationWizard extends BasePage {
             .toBe(true);
     }
 
-    /** The newest new-role row (the one carrying "Select a new role"). */
+    /** The new-role rows (each carrying a "Select a new role" select), in page order. */
+    newRoleRows() {
+        return this.page.getByRole('row').filter({has: this.page.locator('select[name="userGroupId"]')});
+    }
+
+    /** The newest new-role row. */
     newRoleRow() {
-        return this.page
-            .getByRole('row')
-            .filter({has: this.page.getByLabel(/^Select a new role/)})
-            .last();
+        return this.newRoleRows().last();
+    }
+
+    /** An option of a new-role row's role list, by the role's name. */
+    roleOption(row, role) {
+        return row.locator('select[name="userGroupId"] option').filter({hasText: whole(role)});
     }
 
     /** The inline "This field is required." errors inside a row. */
     requiredErrors(row) {
         return row.getByText('This field is required.');
+    }
+
+    /** "Cancel" on "Enter details" or the compose step: its question is open (Rule 15). */
+    async openCancelDialog() {
+        await this.cancelButton.click();
+        await expect(this.cancelDialog).toBeVisible();
     }
 
     /** Step 1 — search, then land on "Enter details". */
@@ -320,30 +452,26 @@ exports.SendInvitationWizard = class SendInvitationWizard extends BasePage {
     }
 
     async fillGivenName(givenName) {
-        await this.page.getByLabel(/^Given Name/).first().fill(givenName);
+        await this.givenNameInput.fill(givenName);
     }
 
     /**
-     * Fill the new-role row (the row that carries a "Select a new role"
-     * combobox). Scoping to that row matters in editUser mode, where the
+     * Fill the newest new-role row (the row that carries a "Select a new
+     * role" select). Scoping to that row matters in editUser mode, where the
      * current-role rows also carry a Journal Masthead select whose change opens
-     * a confirmation dialog (Rule 13) — a global `.last()` would hit it.
-     * Within the row the two comboboxes are [role, masthead] in DOM order.
+     * a confirmation dialog (Rule 13).
      *
      * @param {{role: string, startDate: string, masthead?: string|null}} options
      *   role/masthead are the visible option labels; startDate is YYYY-MM-DD.
-     *   `masthead: null` picks nothing there: the row has no masthead column
-     *   while the masthead is not based on enrollments (U07 Settings bullet 3).
+     *   `masthead: null` picks nothing there: a Reviewer row has no select,
+     *   nor has any row while the masthead is not based on enrollments.
      */
     async fillRoleRow({role, startDate, masthead = 'Appear on the masthead'}) {
-        const row = this.page
-            .getByRole('row')
-            .filter({has: this.page.getByLabel(/^Select a new role/)})
-            .last();
-        await row.getByLabel(/^Select a new role/).selectOption({label: role});
-        await row.getByRole('textbox').fill(startDate);
+        const row = this.newRoleRow();
+        await row.locator('select[name="userGroupId"]').selectOption({label: role});
+        await row.locator('input[name="dateStart"]').fill(startDate);
         if (masthead !== null) {
-            await row.getByRole('combobox').last().selectOption({label: masthead});
+            await this.newRoleMastheadSelect(row).selectOption({label: masthead});
         }
     }
 
@@ -384,6 +512,8 @@ exports.AcceptInvitationWizard = class AcceptInvitationWizard extends BasePage {
         this.usernameInput = page.getByLabel(/^Username/);
         this.passwordInput = page.getByLabel(/^Password/);
         this.privacyCheckbox = page.getByRole('checkbox');
+        // Every message shown under a field of the open step.
+        this.fieldErrors = page.locator('main .pkpFieldError__message').filter({visible: true});
         this.saveAndContinueButton = page.getByRole('button', {name: 'Save and continue'});
         this.acceptButton = page.getByRole('button', {name: 'Accept And Continue to OJS'});
         this.acceptedDialog = page
@@ -403,7 +533,13 @@ exports.AcceptInvitationWizard = class AcceptInvitationWizard extends BasePage {
         // Every step's inputs stay in the page while another step shows, so
         // these read their stored values from any step.
         this.givenNameInput = page.getByLabel(/^Given Name/).first();
+        this.familyNameInput = page.getByLabel(/^Family Name/).first();
         this.countrySelect = page.getByLabel(/^Country of affiliation/);
+        // The review step's button back to "Enter details" (Fields).
+        this.editButton = page.getByRole('button', {name: 'Edit', exact: true});
+        // Rule 6: the refusal shown while somebody else is signed in.
+        this.refusal = page.getByRole('dialog').filter({hasText: 'Invitation not accepted'});
+        this.logoutButton = this.refusal.getByRole('button', {name: 'Logout'});
         // Rule 17a: the wizard's own "Back", beside the forward button on
         // every step but the first.
         this.backButton = page.getByRole('button', {name: 'Back', exact: true});
@@ -419,6 +555,51 @@ exports.AcceptInvitationWizard = class AcceptInvitationWizard extends BasePage {
         this.goBackButton = this.cancelDialog.getByRole('button', {name: 'Go Back'});
         // The closing dialog's way out (Rules 8, 9).
         this.viewAllSubmissionsButton = this.acceptedDialog.getByRole('button', {name: 'View All Submissions'});
+    }
+
+    /**
+     * The invitation is in: the page has announced "Loaded". Until then the
+     * first step already shows, and what is typed or pressed there is undone
+     * when the answer comes (register A21; `AcceptInvitationPageStore.js`,
+     * `onMounted`).
+     */
+    async expectLoaded() {
+        await expect(this.page.getByText('Loaded', {exact: true})).toHaveCount(1, {timeout: 30_000});
+    }
+
+    /** Open an emailed accept link and wait for the invitation to load. */
+    async open(link) {
+        await this.page.goto(link);
+        await this.expectLoaded();
+    }
+
+    /** Reload the wizard's page and wait for the invitation to load. */
+    async reload() {
+        await this.page.reload();
+        await this.expectLoaded();
+    }
+
+    /** The button above the name fields named for a second form language (Fields). */
+    formLanguageButton(language) {
+        return this.page.locator('main').getByRole('button', {name: language, exact: true});
+    }
+
+    /** A name box in a second form language ("Given Name in English"). */
+    nameInLanguage(field, language) {
+        return this.page.getByLabel(new RegExp(`${field} in ${language}`));
+    }
+
+    /** The value the review step shows under a label ("Username", "Country of affiliation"). */
+    reviewValue(label) {
+        return this.page
+            .getByRole('heading', {name: label, exact: true, level: 4})
+            .filter({visible: true})
+            .locator('xpath=following-sibling::*[1]');
+    }
+
+    /** An offered role's row in the review step's "Roles" table. */
+    reviewRoleRow(role) {
+        return this.page.getByRole('table', {name: 'Roles'}).getByRole('row').filter({hasText: role});
     }
 
     stepHeading(name) {
@@ -454,14 +635,11 @@ exports.AcceptInvitationWizard = class AcceptInvitationWizard extends BasePage {
     }
 
     /**
-     * "Skip ORCID verification" → the next step (Rule 7). Pressed once the
-     * page has announced "Loaded": until its invitation request is answered
-     * the step's buttons already show, and the answer then opens the first
-     * step again (`AcceptInvitationPageStore.js`, `onMounted`), undoing a
-     * press made before it.
+     * "Skip ORCID verification" → the next step (Rule 7), pressed once the
+     * invitation has loaded (`expectLoaded`).
      */
     async skipOrcid() {
-        await expect(this.page.getByText('Loaded', {exact: true})).toHaveCount(1, {timeout: 30_000});
+        await this.expectLoaded();
         await this.skipOrcidButton.click();
     }
 

@@ -1,6 +1,6 @@
 ---
 name: user-invitations
-status: draft
+status: verified
 ---
 
 # User invitations
@@ -64,7 +64,7 @@ back, and the search path (Rule 13a) has no such button. <sup>c</sup>
 | Role (per row, "Select a new role") | at least one row | Roles the person already holds are not offered. A role already chosen in another row is listed but cannot be picked. From the second row on, a row's fields lose their screen-reader names ⚠ [A8](#a8) <sup>i</sup> |
 | Start Date (per role row) | yes | A date in the past takes effect as "today" at acceptance (Rule 8) ⚠ [A8](#a8) |
 | End Date (per role row) | no | Cannot be entered when inviting. An added role row's END DATE cell shows "---" and holds no input. The column only displays dates on an existing member's current roles (Rule 13) <sup>i</sup> |
-| Journal Masthead (per role row) | yes | The select starts blank ("Appear on the masthead" / "Does not appear on the masthead"). Leaving it empty blocks the step with "This field is required." On a journal or press (a preprint server's role select offers no reviewer role), choosing Reviewer replaces the select with fixed text, so there is no choice to make: "Appear on the masthead" while "Enable listing of reviewers on the masthead" is ticked, "Does not appear on the masthead" otherwise (the default on a new journal or press). With the masthead not based on enrollments the column is gone ⚠ [A8](#a8) <sup>i</sup> |
+| Journal Masthead (per role row) | yes | The select starts blank ("Appear on the masthead" / "Does not appear on the masthead"). Leaving it empty blocks the step with "This field is required." On a journal or press (a preprint server's role select offers no reviewer role), choosing Reviewer replaces the select with fixed text: "Appear on the masthead" while "Enable listing of reviewers on the masthead" is ticked, "Does not appear on the masthead" otherwise. With "Present a masthead based on user enrollments" unticked the column is gone (Settings) ⚠ [A8](#a8) <sup>i</sup> |
 | Email subject & body (compose step) | prefilled | Freely editable for this send. An empty Subject is not refused (Side effects). Before typing, "Email Templates" › "Find Template" lists "User Invited to Role Notification" alone. Typing searches all the journal's email templates: "Password" lists "Password Reset Confirm" and others. Picking one replaces the subject and the body at once, with no question, so the invitation's accept and decline links are gone from the text. Clearing the box and picking "User Invited to Role Notification" brings the invitation's own subject and body back <sup>g</sup> |
 
 Accept wizard (new invitee):
@@ -332,9 +332,13 @@ Accept wizard (new invitee):
 
     The browser's own Back does not move between the steps: the first press
     changes only the address in the address bar, the second leaves for Users
-    & Roles. A reload
-    on "Enter details" opens an empty "Search User", with no question.
-    <sup>g</sup>
+    & Roles.
+
+    A reload on "Enter details" opens an empty "Search User", with no
+    question. After the next search, "Enter details" shows "Search User" in
+    the list at the top with its number, "1", where a finished step otherwise
+    has a tick. Nothing else on the step differs, and the invitation is sent
+    as usual. <sup>g</sup>
 16. Cancelling a pending invitation (from its row, behind a confirmation
     listing the invitee's details) deactivates the emailed links immediately.
     The recipient then sees the "Invitation Unavailable" page (Rule 4). The
@@ -415,16 +419,16 @@ Accept wizard (new invitee):
   appear in {journal}'s masthead as a {role}." ⚠ [A11](#a11) The email makes
   that promise also for roles the masthead does not list. A reviewer role
   {OJS OMP} has the sentence only while "Enable listing of reviewers on the
-  masthead" is ticked. With the masthead not based on enrollments no role
-  has it. ⚠ [A7](#a7) The email's fixed copy carries small wording slips.
-  <sup>j</sup>
-- **The email's subject and body** are what the compose step showed, except
-  an empty one: an emptied Subject goes out as the stored subject, and
-  nothing says so. With the manager's screens in French the step arrives with
-  both boxes empty, since the stored email has no French text. Sent as it
-  stands, the person gets the stored English subject and text with French
-  role lines. "Passer à anglais" fills both boxes, after a question.
-  <sup>j</sup>
+  masthead" is ticked. With the masthead not based on enrollments (Settings)
+  no role has it. ⚠ [A7](#a7) The email's fixed copy carries small wording
+  slips. <sup>j</sup>
+- **The email's subject and body** are the compose step's, with its codes in
+  curly brackets ("{$ROLESADDED}", say) replaced on sending by the two names
+  and the role lines. An emptied Subject goes out as the stored subject, and
+  nothing says so. With the manager's screens in French both boxes arrive
+  empty, the stored email having no French text; sent so, the person gets the
+  stored English subject and text with French role lines. "Passer à anglais"
+  fills both boxes, after a question. <sup>j</sup>
 - **The email's names**: it greets a new invitee by the name entered on "Enter details" in the journal's primary language ("Dear
   Nova Quill,", or the one name entered: "Dear Nova,"), whichever language
   the manager's screens are in, else in the site's primary language, else
@@ -485,8 +489,8 @@ Accept wizard (new invitee):
 ## Settings that modify behavior
 
 - **Invitation lifetime**: how many days the recipient has to answer (default
-  3) is set in the installation's configuration file, so changing it is the
-  system administrator's job. Administration › "System Information" shows it
+  3) is set in the installation's configuration file, a system
+  administrator's job. Administration › "System Information" shows it
   ("expiration_days").
   No screen changes it; the value in force at the moment of sending applies.
   <sup>e</sup>
@@ -495,26 +499,27 @@ Accept wizard (new invitee):
   journal's own setting then says (Rule 5). <sup>k</sup>
 - **Minimum password length (characters)** (Administration › Site Settings
   › Site Setup › "Settings"; six on a default install): the shortest
-  password the accept wizard takes, and the number its refusal names. The
-  text under the Password field says 6 at any value (Fields). When that
-  tab is there: [Login & sessions](U01-login-and-sessions.md), its
-  *Settings*. <sup>o</sup>
-- **Privacy Statement**: the consent checkbox links to the journal's Privacy
-  Statement page (Fields). A new journal comes with a statement. Once a
-  manager has emptied it, the consent and its link are shown and required as
-  before, and the link opens "404 Not Found". <sup>o</sup>
+  password the accept wizard takes, and the number its refusal names
+  (Fields). When that tab is there: [Login &
+  sessions](U01-login-and-sessions.md), its *Settings*. <sup>o</sup>
+- **Privacy Statement** (Fields): a new journal comes with one. Once a
+  manager has emptied it, the consent is shown and required as before, and
+  its link opens "404 Not Found". <sup>o</sup>
 - **Invitation email template**: the stored template used to prefill the
   compose step is editable on the Emails settings screen. ⚠ [OPS1](#ops1) On
   a preprint server it has no row there, though sending still works. <sup>j</sup>
+- **Masthead** (Settings › Website › "Appearance" › "Editorial Masthead"):
+  "Present a masthead based on user enrollments" is ticked on a new journal.
+  Unticked, the masthead is not based on enrollments: the wizard's masthead
+  column and the email's masthead sentences are gone. "Enable listing of
+  reviewers on the masthead" {OJS OMP}, unticked on a new journal, decides a
+  reviewer role's text in both (Fields, Side effects). <sup>i</sup>
 - **"Forms"** languages (Settings › Website › "Setup" › "Languages"; default
   the journal's primary language alone): each further language ticked adds
   a button named for it above the name fields on "Enter details" in both
-  wizards, which opens the name boxes in that language. The boxes of the
-  site's primary language arrive open instead, and their button hides them
-  (Fields). A journal with French alone under "Forms" still has the "English"
-  button and open English boxes, in both wizards, on a site whose primary
-  language is English. The email's greeting picks among the names entered as
-  Side effects says. <sup>i</sup>
+  wizards, for the name boxes in that language (Fields). A journal with
+  French alone under "Forms" still has the "English" button and open English
+  boxes, in both wizards, on a site whose primary language is English. <sup>i</sup>
 
 ## Cross-feature interactions
 
@@ -523,45 +528,69 @@ Accept wizard (new invitee):
   screen, and everything else about managing existing users, belongs to
   [User management](U53-users-management.md).
 - **Invitation-link landing**: Rule 4 is the shared front door for every
-  emailed invitation link. The reviewer one-click review link (see the future
+  emailed invitation link. The reviewer one-click review link (future
   *Review assignments* spec) and the registration email-validation and
   profile-email-change confirmations all land through it. The one-click
   review link {OJS OMP} keeps working after its first use, until its
-  deadline. Each flow's own behavior belongs to its feature. <sup>f</sup>
+  deadline. <sup>f</sup>
 - **ORCID sign-in window**: what the window "Verify ORCID iD" opens does,
   and what it shows when ORCID fails, belongs to
   [ORCID integration](U04-orcid-integration.md).
 - **Emails management**: the stored invitation email template is edited on
-  the Emails settings screen (future *Emails management* spec). This spec
-  owns only the invitation-specific defect ⚠ [OPS1](#ops1).
+  the Emails settings screen (future *Emails management* spec)
+  ⚠ [OPS1](#ops1).
 - **Roles settings**: which roles exist to be offered, their levels, and the
-  masthead concept belong to the roles-configuration feature. This wizard
-  only uses them.
+  masthead concept belong to the roles-configuration feature.
 - **Masthead pages**: the public "Editorial Masthead" and "Editorial
   History" pages, which list members by the masthead choices made here,
   belong to [Journal identity & about pages](U07-journal-identity-and-about-pages.md).
 - **Languages**: which languages a journal's forms offer, and the language
   a manager's screens are in, are set as
   [Languages & locales](U57-languages-and-locales.md#form-languages)
-  describes. This spec owns only the name boxes of its two wizards and the
-  languages of the invitation email, its greeting included.
+  describes.
 
 ## Canonical scenarios
 
-Every scenario but 9 runs on a scratch journal of its own (scenarios 6
-and 12 on two), with a throwaway Journal Manager, throwaway invitee
-addresses and the emails read in the mail catcher, scenarios 1, 3, 7, 8,
-10 and 11 with extra throwaway users; scenario 9 browses the seeded
-preprint server as its ready Preprint Server Manager. The accounts, the
-addresses and the tooling recipe are in the footnote. <sup>s</sup>
+Every scenario but 9 runs on a scratch journal of its own (scenarios 1,
+6 and 12 on two, scenario 16 on up to three), with a throwaway Journal
+Manager, throwaway invitee addresses and the emails read in the mail
+catcher, scenarios 1, 3, 4, 7, 8, 10, 11, 14 and 15 with extra throwaway
+users; scenario 9 browses the seeded preprint server as its ready Preprint
+Server Manager. The accounts, the addresses and the tooling recipe are in
+the footnote. <sup>s</sup>
 
 1. **Invite a newcomer to a role**
 
    Given: a Journal Manager, signed in, on a scratch journal with a
    throwaway Section Editor and, on a journal or press, a throwaway Editor
-   whose role has "Permit changes to Settings" unticked. <sup>s</sup>
+   whose role has "Permit changes to Settings" unticked; a second scratch
+   journal with a throwaway Author. <sup>s</sup>
 
    - **Users & Roles**: press "Invite to a role".
+   - **"Cancel" on "Search User"**: press "Cancel": no question is asked,
+     and Users & Roles is back (Rule 15). Press "Invite to a role" again.
+   - **"Search User" left empty**: press the "Search User" button with
+     nothing typed: the step stays with "Provide at least one search
+     criteria." (Fields).
+   - **Enter in the search box**: type the email address of the second
+     journal's Author and press Enter: nothing happens, the step stays
+     (Fields).
+   - **An account of another journal**: press the "Search User" button: the
+     wizard answers "The user does not have a role in this journal" and
+     moves to "Enter details", that address in its Email field, as for a
+     newcomer (Fields).
+   - **The browser's own Back on "Enter details"**: press it once: "Enter
+     details" is still open and only the address in the address bar has
+     changed. Press it again: Users & Roles opens (Rule 15a).
+   - **An address with no dot after the "@"**: press "Invite to a role" and
+     search one (the footnote names it): "Enter details" opens with its
+     Email field empty (Fields).
+   - **"Cancel" on "Enter details", nothing typed there**: press "Cancel": a
+     "Cancel Invitation" dialog asks "Are you sure you want to cancel this
+     invitation?" and offers "Cancel Invite" and "Go Back". Press "Go Back":
+     "Enter details" is still open (Rule 15).
+   - **A reload of "Enter details"**: reload the page: an empty "Search
+     User" opens, with no question (Rule 15a).
    - **"Search User"**: enter an email address no account uses (the footnote
      names it) and continue: the wizard answers "The user does not have a
      role in this journal" and moves to "Enter details", the address
@@ -573,6 +602,12 @@ addresses and the tooling recipe are in the footnote. <sup>s</sup>
      shows fixed text with nothing to select, "Does not appear on the
      masthead" while reviewers are not listed, as on a new journal; a
      preprint server offers no reviewer role.) Continue to the compose step.
+   - **"Find Template" on the compose step**: under "Email Templates" the
+     list holds "User Invited to Role Notification" alone. Type Password in
+     "Find Template": "Password Reset Confirm" is among the results. Press
+     it: the subject and the body are replaced at once, with no question.
+     Clear the box and press "User Invited to Role Notification": the
+     invitation's own subject and body are back (Fields).
    - **The compose step**: replace the subject with a marker of this run
      (the footnote names it) and press "Invite user to the role": an
      "Invitation Sent" dialog appears.
@@ -587,8 +622,9 @@ addresses and the tooling recipe are in the footnote. <sup>s</sup>
      Journal Manager, listing the offered role with its start date and
      masthead visibility and the accept and decline links (Side effects).
    - **The email's subject and body**: the subject is the marker typed on
-     the compose step and the body the text that step showed at send time
-     (Side effects).
+     the compose step, the body that step's text word for word, with the two
+     names and the role lines in place of its codes in curly brackets (Side
+     effects).
    - **The email's greeting**: it opens "Dear Nova,", the Given Name entered
      on "Enter details" (Side effects).
    - **A second send to the same address**: press "Invite to a role" again,
@@ -618,15 +654,23 @@ addresses and the tooling recipe are in the footnote. <sup>s</sup>
 
    - **The accept link**: open it: the wizard opens on "Create OJS account"
      with no "Verify ORCID iD" step (Rule 5).
+   - **"Create OJS account" left empty**: press "Save and continue": only
+     "Please confirm that you have read and agree to the privacy statement"
+     shows, and the step stays. Tick the privacy consent and press it again:
+     "The username field cannot be null." shows under Username and "The
+     password field cannot be null." under Password, and the step stays
+     (Fields).
    - **"Create OJS account"**: choose a username and password (the footnote
-     names them) and tick the privacy consent.
+     names them), the privacy consent still ticked.
+   - **A username that is too long**: replace the chosen username with the
+     letter a typed 33 times and press "Save and continue": "This may not be
+     greater than 32 characters." shows under the field, and the step stays
+     (Fields). Retype the chosen username.
    - **The password's minimum**: the Password field states its minimum,
      six characters on a default install. Replace the password with Pass5
-     and press "Save and continue": "The password must be at least 6
-     characters." shows under the field, and the step stays (Settings).
-     Retype the chosen password.
-   - **The consent checkbox's label**: links to the journal's Privacy
-     Statement page (Settings).
+     and press "Save and continue": "This must be at least 6 characters."
+     shows under the field, and the step stays (Fields, Settings). Retype
+     the chosen password.
    - **A username already in use**: replace the chosen username with the
      Journal Manager's (the footnote names it) and press "Save and
      continue": "There is already an existing user with the username
@@ -639,26 +683,37 @@ addresses and the tooling recipe are in the footnote. <sup>s</sup>
      reads "Invited {date}" (Rule 17).
    - **The accept link, reopened**: open it again: "Create OJS account"
      opens with the chosen username still in its box, the Password box
-     empty and the privacy consent unticked (Rule 17). Retype the
-     password, tick the privacy consent, and press "Save and continue".
+     empty and the privacy consent unticked (Rule 17).
+   - **"Privacy Statement" in the consent's label**: press it: the journal's
+     Privacy Statement opens in the same tab, with no question. Press the
+     browser's own Back: "Create OJS account" is open again, the username
+     saved before still in its box, the Password box empty and the privacy
+     consent unticked (Fields). Retype the password, tick the privacy
+     consent, and press "Save and continue".
    - **"Enter details"**: Given Name already reads Nova, the name the
      Journal Manager entered.
    - **The wizard's "Back" on "Enter details"**: type nothing on the step
      and press the wizard's own "Back" button, not the browser's: "Create
      OJS account" opens with the username, the password and the privacy
      consent as they were left (Rule 17a). Press "Save and continue":
-     "Enter details" opens again. Choose Country Canada and press "Save
-     and continue".
-   - **"Review & create account"**: the summary shows the chosen username.
-     Its Edit button reopens "Enter details", whose "Save and continue"
-     returns here.
+     "Enter details" opens again. Type Quill in Family Name, choose Canada
+     in "Country of affiliation" and press "Save and continue".
+   - **"Review & create account"**: the summary shows the chosen username
+     and, as "Country of affiliation", Canada. Its Edit button reopens
+     "Enter details", whose "Save and continue" returns here.
+   - **The manager's Invitations row meanwhile**: on the manager's Users &
+     Roles the row shows the name saved on "Enter details", Nova Quill,
+     beside the address the invitation was sent to (Rule 11a).
    - **A reload of "Review & create account"**: reload the page: "Create
      OJS account" opens with the chosen username in its box, the Password
      box empty and the privacy consent unticked (Rule 17a). Retype the
      password, tick the privacy consent and press "Save and continue":
      "Enter details" opens holding what that step last saved, Given Name
-     Nova and Country Canada (Rule 17a). Press "Save and continue": "Review
-     & create account" opens again.
+     Nova, Family Name Quill and Canada in "Country of affiliation" (Rule
+     17a). Press "Save and continue": "Review & create account" opens again.
+   - **The browser's own Back on "Review & create account"**: press it once:
+     the step stays open, and only the end of the address in the address bar
+     changes (Rule 17a).
    - **"Accept And Continue to OJS"**: press it: a dialog announces the new
      role.
    - **"View All Submissions"**: press it: ⚠ [A4](#a4) the sign-in
@@ -671,54 +726,74 @@ addresses and the tooling recipe are in the footnote. <sup>s</sup>
 3. **Existing user accepts an additional role**
 
    Given: a Journal Manager, signed in, on a scratch journal with a
-   throwaway user who holds the Author role, set to appear on the
-   masthead, the user signed out, and a second
-   throwaway user holding the Author role whose account is disabled.
-   <sup>s</sup>
+   throwaway user who holds the Author and the Reader role, both set to
+   appear on the masthead, the user signed out, and a second throwaway user
+   holding the same two roles whose account is disabled. <sup>s</sup>
 
    - **The disabled user on "Search User"**: press "Invite to a role" on
      Users & Roles and search the disabled user's exact email address:
      the wizard shows "The user is currently disabled." with instructions
      to enable them first, and no role row can be added:
      "Add Another Role" and "Save And Continue" are shown but inactive.
-     The Author role they hold is listed with an active masthead select
-     and an active "Remove Role", by design ("Remove Role" and the
-     masthead select "are to stay active for a disabled user", as A9's
-     review rules); leave them unpressed (Rule 14).
+     The Author and the Reader role they hold are listed, each with an
+     active masthead select and an active "Remove Role", by design
+     (Rule 14).
+   - **The disabled user's masthead select**: in the Author row pick "Does
+     not appear on the masthead", and press "Confirm" in "Confirm masthead
+     visibility change": the change applies at once (Rule 14). The email
+     this sends the disabled user is not read here ⚠ [A9](#a9).
    - **Edit on the disabled user's row**: return to Users & Roles by
      typing its address and press Edit on the disabled user's row in the
      users list: the same warning shows above their details and current
      roles, "Add Another Role" and "Save And Continue" again shown but
-     inactive, the Author row again with an active masthead select and
-     "Remove Role", left unpressed (Rule 14).
-   - **"Search User"**: back on Users & Roles, press "Invite to a role" and search
-     the user's exact email address: the wizard confirms the user exists and
-     shows their details read-only.
-   - **The held Author row on "Enter details"**: above the new-role row,
-     the Author role the user holds is listed with a masthead select and
-     "Remove Role" (Rule 13a).
+     inactive, and the Author row reads "Does not appear on the masthead"
+     (Rule 14).
+   - **The disabled user's "Remove Role"**: press it on the Reader row and
+     confirm with "Remove Role": the row stays with its End Date set to
+     today and "User Removed From Role" in place of its button, while "Add
+     Another Role" and "Save And Continue" stay inactive (Rules 13, 14).
+     This email is not read either ⚠ [A9](#a9).
+   - **The user's address in capitals**: back on Users & Roles, press
+     "Invite to a role" and search the first user's email address typed in
+     capitals: the wizard answers "The user does not have a role in this
+     journal", and "Enter details" opens with that address in its Email
+     field, as for a newcomer (Fields). Return to Users & Roles by typing
+     its address.
+   - **"Search User"**: press "Invite to a role" and search the user's exact
+     email address: the wizard confirms the user exists and shows their
+     details read-only.
+   - **The held roles on "Enter details"**: above the new-role row, the
+     Author and the Reader role the user holds are each listed with a
+     masthead select and "Remove Role" (Rule 13a), and "Select a new role"
+     offers neither (Fields).
    - **"Cancel" on the masthead confirmation**: in the Author row's select,
      pick "Does not appear on the masthead": "Confirm masthead visibility
      change" opens. Press "Cancel": the select is back on "Appear on the
      masthead" and nothing changed (Rule 13a).
    - **"Confirm" on the masthead confirmation**: pick "Does not appear on
      the masthead" again and press "Confirm": the change applies at once,
-     and on a journal the user's mailbox holds "Your journal masthead
-     visibility has been updated" (Rule 13a, Side effects). [OMP1](#omp1)
-     On a press or preprint server the confirmation shows an error and no
-     email arrives; "OK" dismisses it and the change sticks.
+     and the user's mailbox holds "Your journal masthead visibility has
+     been updated" (Rule 13a, Side effects).
+   - **"Remove Role" on the Reader row**: fill in the new-role row below
+     (the offered role the footnote names per app, Start Date today, "Appear
+     on the masthead"), then press "Remove Role" on the Reader row and
+     confirm with "Remove Role": the role ends at once, its End Date set to
+     today, the new-role row keeps what was filled in, and the user's
+     mailbox holds "You have been removed from a role" (Rule 13a, Side
+     effects).
    - **Leaving without sending**: leave the wizard by typing the address of
      Users & Roles: no question is asked, and the Invitations table gains
-     no row
-     (Rule 15). Edit on the user's row in the users list shows "Does not
-     appear on the masthead" on the Author row: the change stays though no
-     invitation was sent (Rule 13a).
+     no row (Rule 15). Edit on the user's row in the users list shows "Does
+     not appear on the masthead" on the Author row and "User Removed From
+     Role" on the Reader row: both changes stay though no invitation was
+     sent (Rule 13a).
    - **"Enter details" and the compose step**: back on Users & Roles, press
      "Invite to a role" again and search the same address; add one new
-     role row (the offered role the footnote names per app, Start Date
-     today, "Appear on the masthead") and send.
-   - **The recipient's mailbox**: holds the invitation email listing the
-     offered role and, as a role already held, Author (Side effects). The
+     role row (the offered role, Start Date today, "Appear on the masthead")
+     and send.
+   - **The recipient's mailbox**: holds the invitation email. It lists
+     Author under "Already assigned roles" and, below that, the offered role
+     under "Newly assigned roles" (Side effects). The
      Author line carries the sentence of the choice confirmed above, "Your
      name will not appear in {journal}'s masthead as a {role}." (Rule 13a,
      Side effects).
@@ -732,13 +807,18 @@ addresses and the tooling recipe are in the footnote. <sup>s</sup>
      lands on the sign-in screen still signed out.
    - **The sign-in screen**: signing in the usual way succeeds, and the
      user's row under Current Users now lists Author and the offered role.
+   - **The Journal Manager's mailbox**: holds no email about the acceptance
+     (Side effects, "No notice to the inviter").
    - **Control**: the invitation's row is gone from the Invitations table
      (Rule 11), where it still stood before the accept button was pressed.
 
 4. **Recipient declines**
 
    Given: the recipient of a pending invitation to a throwaway address,
-   sent as in scenario 1, signed out, holding the emailed links. <sup>s</sup>
+   sent as in scenario 1, signed out, holding the emailed links; on the same
+   scratch journal, a throwaway Author with a pending invitation to a further
+   role, signed in in a browser of their own and holding its links.
+   <sup>s</sup>
 
    - **The decline link**: open it: a "Decline Invitation" page asks for
      confirmation.
@@ -748,8 +828,20 @@ addresses and the tooling recipe are in the footnote. <sup>s</sup>
    - **"Confirm Decline Invitation"**: press it: the browser lands on the
      sign-in page, no role was granted, and the invitation's row is gone
      from the Invitations table.
-   - **Control**: both emailed links now show "Invitation Unavailable"
-     (Rule 4).
+   - **The Author's decline link, signed in**: open it in the Author's
+     browser and press "Confirm Decline Invitation": the Author's My
+     Submissions opens, the Author still signed in. On the manager's Users &
+     Roles that invitation's row is gone too, and the Author's row under
+     Current Users lists Author alone (Rule 10).
+   - **"Site Access Options"**: as the Journal Manager, under Settings ›
+     Users & Roles › "Site Access Options", choose "The Journal Manager will
+     register all user accounts…" and save.
+   - **"Register" on "Invitation Unavailable"**: signed out, open the first
+     recipient's accept link again and press "Register" on the page it now
+     shows: the page that opens says that the journal is closed to
+     registration (Rule 4a).
+   - **Control**: both emailed links of both invitations now show
+     "Invitation Unavailable" (Rule 4).
 
 5. **Manager cancels a pending invitation**
 
@@ -762,9 +854,13 @@ addresses and the tooling recipe are in the footnote. <sup>s</sup>
    - **Confirm**: the row disappears.
    - **The recipient's accept link**: now shows "Invitation Unavailable"
      with Login and Register buttons.
-   - **Control**: the same accept link with its end cut off shows a
-     not-found error instead, never the "Invitation Unavailable" page
-     (Rule 4).
+   - **The same link, somebody signed in**: open it in the Journal Manager's
+     browser: the same page, with both buttons. Press "Login": the Journal
+     Manager's usual landing page opens. Open the link again and press
+     "Register": a page titled "Registration complete" opens (Rule 4a).
+   - **Control**: the same accept link with the last two characters of its
+     key cut off shows "404 Not Found" instead, never the "Invitation
+     Unavailable" page (Rule 4).
 
 6. **Manager edits a pending invitation**
 
@@ -798,7 +894,7 @@ addresses and the tooling recipe are in the footnote. <sup>s</sup>
 
    Given: a Journal Manager, signed in, on a scratch journal with two
    throwaway users: a member holding the Author role, and a bystander,
-   signed in in a browser of their own. <sup>s</sup>
+   an Author too, signed in in a browser of their own. <sup>s</sup>
 
    - **The member's invitation**: invite the member to a further role as in
      scenario 3 ("Search User", then one new role row, sent): their mailbox
@@ -806,25 +902,53 @@ addresses and the tooling recipe are in the footnote. <sup>s</sup>
    - **The accept link in the bystander's browser**: open it: the page
      refuses with "Invitation not accepted. You're logged in as a different
      user." and offers to log out.
+   - **Escape on the refusal**: press Escape: the refusal closes, the
+     wizard is left and the bystander's My Submissions opens, the bystander
+     still signed in (Rule 6).
+   - **A newcomer's invitation, sent with no name**: invite an address no
+     account uses (the footnote names it) as in scenario 1, leaving Given
+     Name and Family Name empty: its mailbox holds the invitation email,
+     which opens "Dear {email},", {email} being that address (Side effects).
+   - **The newcomer's decline link in the bystander's browser**: open it:
+     the "Decline Invitation" page opens, whoever is signed in (Rule 10).
+     Leave "Confirm Decline Invitation" unpressed.
+   - **The newcomer's accept link in the bystander's browser**: open it: the
+     same refusal shows, a newcomer's link being refused to anybody signed
+     in (Rule 6).
    - **Control**: press "Logout", which ends that session, and reopen the
-     link: the real flow starts (Rule 6).
+     link: the real flow starts, for the newcomer on "Create OJS account";
+     the member's link, reopened there, opens the review step (Rules 5, 6).
 
 8. **Propose a role via the user row**
 
    Given: a Journal Manager, signed in, on a scratch journal with a
-   throwaway member holding two roles, Author and Reader. <sup>s</sup>
+   throwaway member holding the roles Author and Reader and, on a journal or
+   press, Reviewer (on a press External Reviewer), with nothing else filled
+   in on their profile. <sup>s</sup>
 
    - **Edit on the member's row in the users list**: press it: the wizard
      opens on their details with no search step. The roles table shows the
      current roles with Remove Role and masthead controls. These act
      immediately and email the member.
+   - **"View more details"**: press it under the Affiliation: seven read-only
+     lines are added, Homepage URL, Phone, Working Languages, Reviewing
+     interests, Bio Statement, Mailing Address and Signature, each reading
+     "--" (Fields).
+   - **"Cancel", nothing changed**: press "Cancel": the browser asks "The
+     data on this form has changed. Do you wish to continue without
+     saving?". Refuse: the page stays as it was (Rule 15).
    - **The masthead control on the Author row**: pick the other of "Appear
      on the masthead" and "Does not appear on the masthead": the
      confirmation dialog says "The user will be notified of this change.";
-     confirm: the change takes effect at once, and on a journal the member's
-     mailbox holds "Your journal masthead visibility has been updated"
-     (Rule 13, Side effects). [OMP1](#omp1) On a press or preprint server the
-     masthead confirmation shows an error, though the change sticks.
+     confirm: the change takes effect at once, and the member's mailbox
+     holds "Your journal masthead visibility has been updated" (Rule 13,
+     Side effects).
+   - **The Reviewer row** {OJS OMP}: it shows the fixed text "Does not appear
+     on the masthead" where the other rows have a select. Press its "Remove
+     Role" and confirm with "Remove Role": the row stays with its End Date
+     set to today and "User Removed From Role", and the member's mailbox
+     holds "You have been removed from a role", naming the role (Rule 13,
+     Side effects).
    - **Remove Role on the Reader row**: press it: the confirmation asks "Are
      you sure you want to remove this role? The user will lose access and
      permissions associated with it." and says nothing of an email; confirm
@@ -866,8 +990,9 @@ App-specific:
 10. **The ORCID step, shown only to a recipient without a verified iD** {OJS OMP OPS}
 
     Given: a Journal Manager, signed in, on a scratch journal with ORCID
-    enabled, with a throwaway user who holds the Author role and a verified
-    ORCID iD (seeded), the user signed out. <sup>s</sup>
+    enabled, with two throwaway users who hold the Author role, one with a
+    verified ORCID iD and one with an ORCID iD that is stored but not
+    verified (both seeded), both signed out. <sup>s</sup>
 
     - **A newcomer's invitation**: invite an email address no account uses
       (the footnote names it) as in scenario 1: its mailbox holds the accept
@@ -890,7 +1015,13 @@ App-specific:
       shapes it for a newcomer with ORCID on (Rule 17).
     - **"Skip ORCID verification"**: press it: "Create OJS account" opens
       (Rule 5).
-    - **The verified user's invitation**: invite the throwaway user to a
+    - **The user whose iD is not verified**: invite them to a further role as
+      in scenario 3 and open the accept link from their mailbox, signed out:
+      the wizard opens on "Verify ORCID iD". Press "Skip ORCID
+      verification": the review step opens and shows the ORCID iD itself
+      under "User Details" (the footnote names it), not the "Not verified"
+      advice (Rule 5; Fields, accept wizard).
+    - **The verified user's invitation**: invite the verified user to a
       further role as in scenario 3 ("Search User", then one new role row,
       sent): their mailbox holds the accept link.
     - **Control**: that accept link, opened signed out, opens the review
@@ -948,8 +1079,8 @@ App-specific:
       Users & Roles press "Invite to a role", search an address no account
       uses (the footnote names it) and continue to "Enter details": "Given
       Name in English" and "Family Name in English" are already open below
-      the "English" button, English being the language of the manager's
-      screens (Fields). Fill in the name in French, Given Name Eva and
+      the "English" button, English being the site's primary language
+      (Fields). Fill in the name in French, Given Name Eva and
       Family Name Anglais, and, in those open boxes without pressing
       "English", Given Name Eve and Family Name English. Add a role row as
       in scenario 1 and send.
@@ -973,98 +1104,156 @@ App-specific:
       manager's screens, appears neither in the first email's greeting nor
       on its "To" line (Side effects).
 
+13. **An invitation on a journal whose forms are in French only** {OJS OMP OPS}
+
+    Given: a Journal Manager, signed in with their screens in English, on a
+    scratch journal whose primary language is French, the only language
+    ticked under "Forms", on a site whose primary language is English.
+    <sup>s</sup>
+
+    - **The name boxes on "Enter details"**: on Users & Roles press "Invite
+      to a role", search an address no account uses (the footnote names it)
+      and continue: an "English" button stands above the name fields, shown
+      selected, and "Given Name in English" and "Family Name in English",
+      each headed "English" alone, are open beside Given Name and Family
+      Name. Press "English": the two English boxes are hidden. Press it
+      again: they are back (Fields; Settings, "Forms").
+    - **French names alone**: type Aline in Given Name and Encre in Family
+      Name, leave the two English boxes empty, add a role row as in scenario
+      1 and send.
+    - **The newcomer's mailbox**: the invitation email opens "Dear Aline
+      Encre," (Side effects).
+    - **The same step with the manager's screens in French**: switch the
+      Journal Manager's screens to French, press the button that opens the
+      wizard and search a second address no account uses (the footnote names
+      it): the English boxes of both names are again open on arrival, beside
+      the French ones (Fields). Leave the wizard by typing the address of
+      Users & Roles.
+    - **The newcomer's "Enter details"**: signed out, with the screens in
+      English, open the accept link, choose a username and password (the
+      footnote names them), tick the privacy consent and press "Save and
+      continue": "Enter details" has the "English" button too, Given Name
+      reads Aline and Family Name Encre, and the English boxes, open, are
+      empty (Fields, accept wizard; Settings, "Forms").
+    - **"Save and continue" with the French names alone**: leave the English
+      boxes empty, choose Canada in "Country of affiliation" and press "Save
+      and continue": "Review & create account" opens. Press its Edit button:
+      on "Enter details" the English boxes now hold Aline and Encre as well
+      (Fields, accept wizard).
+    - **Control**: change nothing, press "Save and continue", then "Accept
+      And Continue to OJS": on the manager's Users & Roles, in English, the
+      newcomer's row under Current Users reads Aline Encre, the name typed
+      in French alone.
+
+14. **A removed role is taken again** {OJS OMP OPS}
+
+    Given: a Journal Manager, signed in, on a scratch journal with a
+    throwaway member who holds the roles Section Editor (on a press Series
+    Editor, on a preprint server Moderator), Author and Reader, each set to
+    appear on the masthead, the member signed out. <sup>s</sup>
+
+    - **Two roles removed**: press Edit on the member's row in the users
+      list; press "Remove Role" on the Section Editor row and confirm, then
+      the same on the Author row: both rows stay, each with its End Date set
+      to today and "User Removed From Role" (Rule 13).
+    - **"Editorial History"**: signed out, open the journal's "Editorial
+      History" page: it lists the member under Section Editor, a role the
+      masthead lists, and not under Author, though both rows read "Appear on
+      the masthead" (Rule 13).
+    - **"Select a new role"**: back on the member's Edit page press "Add
+      Another Role": the list offers Section Editor and Author again (Rule
+      13d). Choose Section Editor, Start Date today, "Appear on the
+      masthead", and send.
+    - **The member accepts**: signed out, open the accept link from the
+      member's mailbox and press "Accept And Continue to OJS": a dialog
+      announces the new role (Rule 8).
+    - **Two rows for one role**: reload the member's Edit page as the Journal
+      Manager: the roles table has two Section Editor rows, the ended one
+      with "User Removed From Role" and a current one with "Remove Role",
+      each with its own masthead select (Rule 13d).
+    - **The two public pages**: signed out, "Editorial Masthead" lists the
+      member under Section Editor, by the current row, and "Editorial
+      History" still does, by the ended one (Rule 13d).
+    - **The ended row's masthead select**: as the Journal Manager pick "Does
+      not appear on the masthead" in it and press "Confirm" in "Confirm
+      masthead visibility change": the change takes effect at once, and the
+      member's mailbox holds "Your journal masthead visibility has been
+      updated" (Rule 13).
+    - **Control**: signed out, "Editorial History" no longer lists the
+      member, while "Editorial Masthead" still does: the current row's choice
+      is untouched (Rule 13d).
+
+15. **An invitation with two roles, one from a past day and one from a later day** {OJS OMP OPS}
+
+    Given: a Journal Manager, signed in, on a scratch journal with a
+    throwaway member who holds the Author role, the member signed out.
+    <sup>s</sup>
+
+    - **The first role row**: press "Invite to a role" on Users & Roles and
+      search the member's exact email address. In the new-role row pick the
+      first offered role (the footnote names the three roles per app), set
+      Start Date to 2026-10-01, a day in the past, and choose "Appear on the
+      masthead".
+    - **The second role row**: press "Add Another Role": in the new row's
+      role list the first role is listed but cannot be picked (Fields). Pick
+      the second offered role, set Start Date to the day 60 days from today,
+      choose "Does not appear on the masthead", and send.
+    - **The member's mailbox**: the invitation email lists Author under
+      "Already assigned roles" and, below that, both offered roles under
+      "Newly assigned roles", each with the date typed: "Starting from
+      2026-10-01" and "Starting from {date}", {date} being the later day
+      (Side effects; Rule 8).
+    - **The accept page**: signed out, open the accept link: the review step
+      shows both roles with the dates typed (Rule 8). Press "Accept And
+      Continue to OJS".
+    - **The member's Edit page**: on the manager's Users & Roles press Edit on
+      the member's row: the first role's start date is today, the day of
+      accepting, and the second's the later day typed (Rule 8).
+    - **The next invitation**: press "Invite to a role" on Users & Roles,
+      search the member again, add the third offered role, Start Date today,
+      "Appear on the masthead", and send: the new email lists Author and the
+      first role under "Already assigned roles", and not the second role,
+      which has not started (Side effects).
+    - **Control**: on Users & Roles the member's row under Current Users does
+      show the second role, with its later date, beside Author and the first
+      role with today's (Rule 8, Side effects).
+
+16. **The masthead choice follows the journal's masthead settings** {OJS OMP OPS}
+
+    Given: a Journal Manager, signed in, managing two scratch journals: one
+    with the masthead settings of a new journal, and one whose masthead is
+    not based on enrollments; on a journal or press also a third, with
+    "Enable listing of reviewers on the masthead" ticked. <sup>s</sup>
+
+    - **A Reviewer on the new journal** {OJS OMP}: press "Invite to a role",
+      search an address no account uses (the footnote names the addresses)
+      and pick Reviewer (on a press External Reviewer) in the role row: the
+      fixed text "Does not appear on the masthead" stands where the masthead
+      select was (Fields). Set Start Date to today and send.
+    - **That Reviewer's mailbox** {OJS OMP}: under "Newly assigned roles" the
+      role has "Starting from {date}" alone, with no sentence about the
+      masthead (Side effects).
+    - **A Reviewer on the journal that lists its reviewers** {OJS OMP}: invite
+      a second address there the same way: the fixed text reads "Appear on
+      the masthead" (Fields), and the email adds "Your name will appear in
+      the {journal}'s masthead as a {role}." (Side effects).
+    - **The journal whose masthead is not based on enrollments**: invite a
+      third address there: the roles table on "Enter details" has no "Journal
+      Masthead" column (Fields). Pick Section Editor (on a press Series
+      Editor, on a preprint server Moderator), set Start Date to today and
+      send: the step asks for no masthead choice, and the email has "Starting
+      from {date}" alone for the role (Side effects).
+    - **Control**: invite a fourth address to the same role on the new
+      journal: the "Journal Masthead" column is there with its select, blank;
+      choose "Appear on the masthead" and send: the email reads "Your name
+      will appear in the {journal}'s masthead as a {role}." (Fields, Side
+      effects).
+
 ## Coverage
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - "Search User": another journal's account, an address in capitals and an
-    address with no dot after the "@" as misses, the empty search refused,
-    Enter doing nothing (Fields) [other 2026-12-25]
-  - the "English" button and its open boxes on a journal with French alone
-    under "Forms", in both wizards, and the open boxes with the manager's
-    screens in French (Fields, Settings) [other 2026-12-25]
-  - "Find Template" finding other emails' templates, picking one replacing
-    the subject and the body, and the invitation's own template bringing
-    both back (Fields) [other 2026-12-25]
-  - an empty Username or Password, and a Username of 33 characters, refused
-    on "Create OJS account" (Fields) [other 2026-12-25]
-  - the "Privacy Statement" link opening in the same tab, and what the
-    browser's Back then shows (Fields) [other 2026-12-25]
-  - "Country of affiliation" as the box's name on "Enter details" and on the
-    review (Fields) [other 2026-12-25]
-  - a newcomer's French names stored in the English boxes too, on a journal
-    whose forms are in French only (Fields) [other 2026-12-25]
-  - a member's ORCID iD that is stored but not verified: "Verify ORCID iD"
-    asked, the bare iD on the review (Fields, Rule 5) [other 2026-12-25]
-  - "Login" and "Register" on "Invitation Unavailable" for someone signed
-    in, and "Register" with registration closed (Rule 4a) [other 2026-12-25]
-  - "Verify ORCID iD" on a journal with ORCID off while it is on for the
-    whole site (Rule 5, Settings) [other 2026-12-25]
-  - a newcomer's link refused while anybody is signed in, Escape leading out
-    of the wizard, and the decline link opening whoever is signed in (Rules
-    6, 10) [other 2026-12-25]
-  - a decline by the invitee signed in as themselves, landing on their usual
-    page (Rule 10) [other 2026-12-25]
-  - a reviewer role's row on a member's Edit page and on the search path,
-    its fixed text and its "Remove Role" (Rules 13, 13a) [other 2026-12-25]
-  - a removed Author set to "Appear on the masthead", missing from
-    "Editorial History" (Rule 13) [other 2026-12-25]
-  - a removed role offered again, accepted, and shown in two rows (Rule 13d)
-    [other 2026-12-25]
-  - "View more details" on a member's Edit page (Fields) [other 2026-12-25]
-  - "Remove Role" on the search path, acting at once with its email though
-    no invitation is sent (Rule 13a) [other 2026-12-25]
-  - a disabled member's masthead select and "Remove Role" pressed, on both
-    paths, with the emails (Rule 14) [other 2026-12-25]
-  - "Cancel" on "Search User" asking nothing, on an untouched "Enter
-    details" asking, and on a member's Edit page asking the browser's
-    question (Rule 15) [other 2026-12-25]
-  - the browser's Back and a reload in the send wizard (Rule 15a), and the
-    browser's Back in the accept wizard (Rule 17a) [other 2026-12-25]
-  - the order of the two lists of roles in the invitation email, and a role
-    accepted with a start date ahead left out of the first (Side effects)
-    [other 2026-12-25]
-  - a reviewer role's line in the invitation email with and without "Enable
-    listing of reviewers on the masthead", and every role's with the
-    masthead not based on enrollments (Side effects) [other 2026-12-25]
-  - "expiration_days" on Administration › "System Information" (Settings)
-    [other 2026-12-25]
-  - the masthead email and the confirmation without an error on a press and
-    a preprint server, on the Edit path and the search path; scenarios 3 and
-    8 still carry the retired OMP1 (Rules 13, 13a, Side effects) [other 2026-12-25]
-  - a second invitation to the same address in other letter case replacing
-    the first (Rule 3); waits for a fix [other 2026-12-25]
-  - "404 Not Found" for a link that lost its key or its number (Rule 4);
-    waits for a fix [other 2026-12-25]
-  - the wizard saying that the invitation was cancelled or has expired
-    meanwhile (Rule 4b); waits for a fix [other 2026-12-25]
-  - a Reader landing on a page they may open, after a first sign-in and
-    after "Cancel Invitation Process" (Rules 9, 17); waits for a fix [other 2026-12-25]
-  - the invitee's name and address kept in the Invitations row (Rule 11a);
-    waits for a fix [other 2026-12-25]
-  - the last role refused, and the role already removed answered, on an Edit
-    page opened before another manager's removal (Rule 13b); waits for a fix
-    [other 2026-12-25]
-  - no error after a manager removes their own only manager-level role (Rule
-    13c); waits for a fix [other 2026-12-25]
-  - "Search User" in the list of steps forgetting the first person, and an
-    edited subject kept after "Back" (Rules 15, 15a); waits for a fix [other 2026-12-25]
-  - the "Cancel Invite" confirmation without "null", and both row actions on
-    an invitation answered meanwhile (Rule 16); waits for a fix [other 2026-12-25]
-  - names, username and password changed and left by the list of steps in
-    the accept wizard (Rule 17b); waits for a fix [other 2026-12-25]
-  - the compose step with an emptied Subject, and with the manager's screens
-    in French (Side effects); waits for a fix [other 2026-12-25]
-  - the manager's name on the "From" line, and the member's in the removal
-    email, when it is entered in one language only (Side effects); waits for
-    a fix [other 2026-12-25]
-  - the privacy consent on a journal whose statement was emptied (Settings);
-    waits for a fix [other 2026-12-25]
 - **Rarely met**:
-  - a past start date taking effect as the acceptance day, read on the
-    member's Current Users row and Edit page (Rule 8): a manager rarely
-    backdates a start date
   - the accept wizard's "Enter details" for a newcomer the manager named
     only in a second form language: the name in that language's boxes,
     behind the button named for it, and Given Name empty (Fields, accept
@@ -1086,16 +1275,29 @@ Left out of the scenarios above, by reason:
   - leaving the accept wizard by a typed address, with no question and the
     typed username not kept (Rule 17): a way out of the wizard that answers
     nothing
-  - the masthead select of a removed role's row, its confirmation and its
-    email (Rule 13, Side effects): scenario 8 changes the same select on a
-    current row
-  - pressing the button of the site's primary language, which hides that
-    language's name boxes on "Enter details" (Fields): a show-or-hide
-    control; scenario 12 reads those boxes open on arrival, and its "French"
-    press opens another language's boxes
-  - a Site Administrator sending, editing, cancelling or proposing (Actors
-    rows 1–5; scenarios 1, 5, 6 and 8's Journal Manager sees the same
-    screens)
+  - "Cancel" in "Edit Invitation", asking only after a change (Rule 15): the
+    same dialog as scenario 1's "Cancel" on "Enter details"
+  - a disabled user's "Remove Role" pressed on the search path, their
+    masthead select changed on the Edit page, and their last role refused
+    (Rule 14): scenario 3 presses each control once, on the other path, and
+    scenario 8 reads the refusal
+  - the refusal of the last role on the search path (Rule 13a): the same
+    dialog as scenario 8's on the Edit page
+  - a reviewer role the member holds, on the search path, with its fixed
+    text and its "Remove Role" (Rule 13a): the same row as scenario 8's on
+    the Edit page
+  - a decline by a Reader signed in as themselves, landing on the journal's
+    home page (Rule 10): the usual landing page of another role, scenario 4's
+    Author landing on theirs
+  - the "1" in place of a tick at "Search User" after a reload of the send
+    wizard's "Enter details" (Rule 15a): scenario 1 makes that reload and the
+    search after it, and only the look of the list differs
+  - a reload of the accept wizard's "Enter details" (Rule 17a): "Create OJS
+    account" opens as after scenario 2's reload of "Review & create account"
+  - a Site Administrator sending, editing, cancelling or proposing, and on a
+    journal or press a Production Editor or an Editor whose role keeps
+    "Permit changes to Settings" (Actors rows 1–5; scenarios 1, 5, 6 and
+    8's Journal Manager sees the same screens)
 - **Register carries it**:
   - A3 (the links of a replaced invitation dying with a not-found error;
     Rules 3, 4, 12; scenario 6 marks it)
@@ -1104,8 +1306,10 @@ Left out of the scenarios above, by reason:
   - A4 (the link never signing anyone in, every recipient who opened it
     signed out landing on the sign-in screen; Rules 6, 9; scenarios 2 and 3
     mark it)
-  - A9 (the role-removal email telling a disabled user their account is
-    still active; Rule 14, Side effects)
+  - A9 (the emails a disabled user gets when their masthead choice or a role
+    of theirs is changed, the removal email telling them their account is
+    still active; Rule 14, Side effects; scenario 3 makes both changes and
+    leaves the emails unread)
   - A7 (the email's wording slips; Side effects)
   - A8 (added role rows carrying no accessible field names, and the first
     row's repeated; Fields)
@@ -1143,12 +1347,20 @@ Left out of the scenarios above, by reason:
     not run the scheduled task
   - the invitation lifetime from the configuration file (Settings): the
     test tooling does not change the configuration file
+  - "Verify ORCID iD" on a journal with ORCID off while the Site
+    Administrator has it on for the whole site (Rule 5, Settings): one
+    setting shared by every test running at once, so it stays off
+  - a "Minimum password length (characters)" other than six, and the refusal
+    naming it (Fields, Settings): the setting is the whole site's, so a
+    change reaches every other test
 - **Owned by another feature**:
-  - the masthead listing updating per the chosen visibility after
-    acceptance (Rule 8, Side effects; the masthead page: *Roles settings*)
-  - the "Editorial History" listing that a removed role's masthead choice
-    decides (Rule 13; *Journal identity & about pages*, whose scenario 8
-    reads the listing after "Remove Role")
+  - which roles and members the masthead page lists, beyond the one member
+    scenario 14 reads there (Rule 8, Side effects; *Journal identity & about
+    pages*, whose scenario 8 reads the page after an acceptance, a removal
+    and a masthead change)
+  - "expiration_days" on Administration › "System Information" (Settings;
+    *System administration & jobs*, whose scenario 2 reads that page's table
+    of settings)
   - the stored invitation email template's row with its Edit button on a
     journal's or press's Emails screen, who may open that screen, and
     editing the template there (Actors row 8; Settings; *[Emails
@@ -1818,6 +2030,14 @@ member's, and the new address got none; after "Back" the same search opened
 empty boxes. On the compose step of "Invite to a role" an edited subject was
 the stored one again after "Back" and forward, the Given Name and the role
 row were sent.
+Test runs 2026-12-25 (Rule 15a), OPS twice and OJS once: with "Enter
+details" reloaded and an address searched again, the list read "1 Search
+User 2 Enter details", and on a wizard opened afresh "Search User" had the
+tick and no number; the invitation went out both times. OMP was not looked
+at; its code is the same. The address keeps `#userDetails` over the reload,
+and `onMounted` in `UserInvitationPageStore.js` opens no step when the
+address has one, so "Enter details" enters `startedSteps` before "Search
+User", and `completedSteps` in `Steps.vue` leaves out the last one entered.
 
 <a id="fn-h"></a>
 **h** — `UserInvitationSearchFormStep.vue`: `GET users?searchPhrase=…&status=all`,
@@ -1912,6 +2132,17 @@ arrival are the form's `visibleLocales`, which
 `UserDetailsForm::getConfig()` and `AcceptUserDetailsForm::getConfig()` set
 to the journal's primary language and the site's. Only English was tried as
 the site's language; for another one the rule is the code's.
+Test runs 2026-12-25 (Fields; scenario 13), OJS and OPS, in a window 1280
+wide, the narrower ones not looked at: Given Name and Family Name stood on
+the left, and to the right of each the English box, headed "English"; the
+box's full name, "Given Name in English", is the one a screen reader gets
+(`FormFieldLabel.vue`).
+Live-probed 2026-12-25 (Fields; Settings, the two masthead boxes), on
+Settings › Website › "Appearance" › "Editorial Masthead": a new journal had
+"Present a masthead based on user enrollments" ticked and "Enable listing of
+reviewers on the masthead" unticked (OPS has no such box); with the first
+unticked and saved the roles table had no masthead column, for a newcomer and
+for a member.
 
 <a id="fn-j"></a>
 **j** — Mailable `PKP\mail\mailables\UserRoleAssignmentInvitationNotify`
@@ -1968,7 +2199,11 @@ from the first list of the next email, while Current Users and the Edit page
 showed it; a reviewer role, held or offered, had its start date alone, and
 "Your name will appear in the {journal}'s masthead as a Reviewer." with the
 reviewers' listing ticked; with the masthead not based on enrollments every
-role had its start date alone. Subject and body: an emptied Subject went out
+role had its start date alone. Subject and body: the compose step's body held
+`{$recipientName}`, `{$inviterName}`, `{$existingRoles}` and `{$rolesAdded}`
+unfilled, drawn in capitals, and the journal's name filled in; the email had
+the names and the role lines in their place, the rest word for word, and for a
+newcomer nothing for `{$existingRoles}`; an emptied Subject went out
 as the stored one; an emptied Message with the screens in English was not
 driven. With the screens in French (Canada), on a French and on an English
 journal, both boxes arrived empty, and the unchanged step sent "You are
@@ -2182,81 +2417,127 @@ an English journal with French screens the removal email named the role
 the masthead email the English names.
 
 <a id="fn-s"></a>
-**s** — Scenario seeding: every scenario but 9 gets a scratch context per
-test and app from `POST scenarios/context` (`scenarios.md`), its tag
-carrying app, scenario and run, every account a `users[]` entry
-(`<username>@mail.test`, password the username twice), the Journal Manager
-a `manager` role entry. Extra entries: scenario 3's user, scenario 7's
-member and scenario 11's user an `author` entry (scenario 3's with
-`masthead` omitted, which seeds "Appear on the masthead"), and
-scenario 3's disabled user a second `author` entry with `disabled: true`,
-disabled as the users list's "Disable User" does it; scenario 7's
-bystander a `reader` entry (any signed-in account that is not the invitee,
-the manager included, serves);
-scenario 8's member `roles: ['author', 'reader']`; scenario 10's context
-passes `orcid: {}` (ORCID enabled on the dummy Public Sandbox pair; every
-other context omits the key, which leaves ORCID off) and its user an
-`author` entry with `orcid` (the sandbox example
-`https://sandbox.orcid.org/0000-0002-1825-0097`) and
-`orcidIsVerified: true`, the seed that stamps the live permission ORCID's own sign-in would
-store. Invitee addresses are `rcpt<tag>@mail.test`, typed on "Search
-User"; the subject marker typed on the compose step is `Invitation<tag>`
-(scenario 6's first send `<tag>first`, its second `<tag>second`), and every
-mailbox read is Mailpit scoped by the recipient plus that marker
-(`pkpMail.find({to, contains})`), the accept and decline links pulled from
-the message body; the masthead emails of scenarios 3 and 8 are read on OJS
-only. Scenario 3 leaves the wizard by typing the Users & Roles
+**s** — Scenario seeding: every scenario but 9 gets a scratch context per test
+and app from `POST scenarios/context` (`scenarios.md`), its tag carrying app,
+scenario and run, every account a `users[]` entry (`<username>@mail.test`,
+password the username twice), the Journal Manager a `manager` role entry.
+Extra entries: scenario 7's member and scenario 11's and 15's users an
+`author` entry; scenario 3's user `roles: ['author', 'reader']` (`masthead`
+omitted, which seeds "Appear on the masthead" on both), and scenario 3's
+disabled user the same with `disabled: true`, disabled as the users list's
+"Disable User" does it; scenario 7's bystander an `author` entry (a Reader is
+refused for the same reason, but Escape leads one to the access-denied page:
+note l); scenario 8's member `roles: ['author', 'reader']`, on OJS and OMP
+`externalReviewer` too, with no profile field seeded beyond the names;
+scenario 14's member `roles: ['sectionEditor', 'author', 'reader']`; scenario
+10's context passes `orcid: {}` (ORCID enabled on the dummy Public Sandbox
+pair; every other context omits the key, which leaves ORCID off) and its two
+users an `author` entry each with `orcid` (the sandbox example
+`https://sandbox.orcid.org/0000-0002-1825-0097`), one with
+`orcidIsVerified: true`, the seed that stamps the live permission ORCID's own
+sign-in would store, and one with `orcidIsVerified: false`, the iD alone.
+Invitee addresses are `rcpt<tag>@mail.test`, typed on "Search User"; the
+subject marker typed on the compose step is `Invitation<tag>` (scenario 6's
+first send `<tag>first`, its second `<tag>second`), and every mailbox read is
+Mailpit scoped by the recipient plus that marker
+(`pkpMail.find({to, contains})`), the accept and decline links pulled from the
+message body; the masthead and removal emails of scenarios 3, 8 and 14 are
+read on the three apps (note r), by the member's address and the subject the
+scenario quotes. Scenario 3 leaves the wizard by typing the Users & Roles
 address, `{journal}/management/settings/access` (note g). Scenario 11's
 pending invitation is sent through the wizard by its Journal Manager, as in
 scenario 3 without the masthead change, before the user's browser opens the
 link; its context omits `orcid`, like every context but scenario 10's.
 Scenario 2's account is `acc<tag>` / `Password<tag>`, the refused control
-`Pass5` (the OJS and OPS suites read "The password must be at least 6
-characters." under Password, the OMP suite the field's error; all three
-read `acc<tag>` on the review step). The offered role is one the invitee does not hold: Copyeditor on
-OJS, Author or External Reviewer on OMP, Moderator on OPS; scenario 6's
-replacement changes the row to a second such role (Author on OJS,
-Copyeditor on OMP). Scenario 11 offers Copyeditor on OJS and OMP and
-Moderator on OPS, the roles the 2026-09-28 and 2026-09-29 claim checks
-offered an existing Author before reading the landings (notes m, u).
-Scenario 9 signs in as the seeded preprint server's
-ready Preprint Server Manager (`manager.maya`) and only browses.
-Scenario 1's Section Editor is a `sectionEditor` entry (a Moderator on
-OPS) and, on OJS and OMP, its Editor an `editor` entry on a context
-seeded `roles: {editor: {permitSettings: false}}` (scenarios.md
-`roles`); each signs in in a browser context of their own and types
-`{journal}/invitation/create/userRoleAssignment` under the scratch
-journal's path, and the signed-out read types it in a fresh browser
-context (f-a1, note b). The "Invitation Sent" sentence is read with the
-app's acronym, {email} the searched `rcpt<tag>@mail.test` (note g).
-Scenario 2's taken username is its Journal Manager's `users[]` username;
-the "Cancel" from "Enter details" follows the first "Save and continue"
-with `acc<tag>`, and the reopened link is the same accept link from the
-mail catcher (note u); its "Back" is the wizard's button on "Enter
-details", pressed before anything is typed there (f-a18), and its reload
-a page reload on the review step's address (note u). Scenario 10's
-newcomer reopens the same accept link from the mail catcher after the
-cancel, the manager's row read in the manager's own browser context, and
-its verified user's review step reads the seeded sandbox iD under "User
-Details" (f-a19). Scenario 6's second journal is a second
+`Pass5`, the username of 33 characters `'a'.repeat(33)`, and the empty boxes
+are pressed before anything is typed (note o); all three suites read
+`acc<tag>` on the review step. The offered role is one the invitee does not
+hold: Copyeditor on OJS, Author or External Reviewer on OMP, Moderator on OPS;
+scenario 6's replacement changes the row to a second such role (Author on OJS,
+Copyeditor on OMP). Scenario 3 offers Copyeditor on OMP, since its steps
+choose in the masthead select, which a reviewer role does not have. Scenario
+11 offers Copyeditor on OJS and OMP and Moderator on OPS, the roles the
+2026-09-28 and 2026-09-29 claim checks offered an existing Author before
+reading the landings (notes m, u). Scenario 15's three roles are Copyeditor,
+Proofreader and Editorial Board Member on OJS and OMP, Moderator, Editorial
+Board Member and Reader on OPS; its later day is computed from the clock, 60
+days ahead, and its flow is that of `K4/k4.js`, parts `onsend` and `dates`.
+Scenario 9 signs in as the seeded preprint server's ready Preprint Server
+Manager (`manager.maya`) and only browses. Scenario 1's second journal is a
+second `POST scenarios/context` with one `author` entry, whose
+`<username>@mail.test` is the address that is a miss; the address with no dot
+is `new<tag>@localhost`, dropped by the search though the Email field takes
+one (note h). Its "Find Template" steps are those of `K1/k1.js`, part `nav`:
+the results are the buttons of the list "Search Results", read after the
+search has answered, and the subject of the picked template is "Password Reset
+Confirmation". The searched templates differ in number per app (note g), so
+the one named is looked for, not counted. Scenario 1's Section Editor is a
+`sectionEditor` entry (a Moderator on OPS) and, on OJS and OMP, its Editor an
+`editor` entry on a context seeded `roles: {editor: {permitSettings: false}}`
+(scenarios.md `roles`); each signs in in a browser context of their own and
+types `{journal}/invitation/create/userRoleAssignment` under the scratch
+journal's path, and the signed-out read types it in a fresh browser context
+(f-a1, note b). The "Invitation Sent" sentence is read with the app's acronym,
+{email} the searched `rcpt<tag>@mail.test` (note g). Scenario 2's taken
+username is its Journal Manager's `users[]` username; the "Cancel" from "Enter
+details" follows the first "Save and continue" with `acc<tag>`, and the
+reopened link is the same accept link from the mail catcher (note u); its
+"Back" is the wizard's button on "Enter details", pressed before anything is
+typed there (f-a18), and its reload a page reload on the review step's address
+(note u). Its "Privacy Statement" is pressed on the reopened step, whose
+Username was saved before the cancel; one not yet saved is lost (note o).
+Scenario 4's journal is open to registration until its Journal Manager closes
+it on screen, after the two declines (no scenario key; `SiteAccessTab` in
+`RolesConfigurationPages.js`, the group "User Registration", the radio
+`disableUserReg`; "The Press Manager will register all user accounts…" on
+OMP, "The Server Manager will register all user accounts." on OPS); its
+second invitee is an `author` entry, invited to the offered role as in
+scenario 3. Scenario 5's cut link drops the last two characters of `key` and
+keeps the rest: a link that lost its whole key fails on the server instead
+(note f). Scenario 7's newcomer is `rcpt<tag>n@mail.test`, sent with both name
+boxes empty. Scenario 10's newcomer reopens the same accept link from the mail
+catcher after the cancel, the manager's row read in the manager's own browser
+context, and its verified user's review step reads the seeded sandbox iD under
+"User Details" (f-a19). Scenario 6's second journal is a second
 `POST scenarios/context` whose `users[]` entry names the first context's
-Journal Manager with `roles: ['manager']` (scenarios.md `users[]`, an
-entry naming an account that already exists); the address "Edit" opens
-is `{journal}/invitation/edit/{id}` (note q), retyped with the second
-context's path, then with `99999999` under the first's (note b).
-Scenario 12's first context is seeded under `context` with
-`primaryLocale: 'fr_CA'`, `supportedLocales: ['en', 'fr_CA']` and
-`supportedFormLocales: ['en', 'fr_CA']`, its Journal Manager named in French only by `givenName: {fr_CA: 'Mia'}`
-and `familyName: {fr_CA: 'Mgr'}` (the user seeder reads a locale map),
-and the second `supportedLocales` and `supportedFormLocales`
-`['en', 'fr_CA']` with English primary, its `users[]` entry naming the
-same Journal Manager; the manager's screens stay English by opening the
-first journal's addresses under `/en/` (a visit to a `/fr_CA/` address
-switches the session to French); the site's primary language is English
-on the test installs. Its invitees are `rcpt<tag>a@mail.test` (Eva
-Anglais, Eve English) and `rcpt<tag>b@mail.test` (Anne Dupont), the names
-of f-a10's drives; the "To" line is the name on the message's recipient
-header in the mail catcher.
+Journal Manager with `roles: ['manager']` (scenarios.md `users[]`, an entry
+naming an account that already exists); the address "Edit" opens is
+`{journal}/invitation/edit/{id}` (note q), retyped with the second context's
+path, then with `99999999` under the first's (note b). Scenario 12's first
+context is seeded under `context` with `primaryLocale: 'fr_CA'`,
+`supportedLocales: ['en', 'fr_CA']` and
+`supportedFormLocales: ['en', 'fr_CA']`, its Journal Manager named in French
+only by `givenName: {fr_CA: 'Mia'}` and `familyName: {fr_CA: 'Mgr'}` (the user
+seeder reads a locale map), and the second `supportedLocales` and
+`supportedFormLocales` `['en', 'fr_CA']` with English primary, its `users[]`
+entry naming the same Journal Manager; the manager's screens stay English by
+opening the first journal's addresses under `/en/` (a visit to a `/fr_CA/`
+address switches the session to French); the site's primary language is
+English on the test installs. Its invitees are `rcpt<tag>a@mail.test` (Eva
+Anglais, Eve English) and `rcpt<tag>b@mail.test` (Anne Dupont), the names of
+f-a10's drives; the "To" line is the name on the message's recipient header in
+the mail catcher. Scenario 13's context has `primaryLocale: 'fr_CA'`,
+`supportedLocales: ['fr_CA', 'en']`, `supportedFormLocales: ['fr_CA']` and
+`name` in both languages; the manager's addresses are opened under `/en/`, and
+the step in French under `/fr_CA/`, last of the manager's sends; the accept
+link gets `/en/` after the journal's path, since a link of a French journal
+opens in French (`K1/k1.js`, part `lang`; `K3/k3.js`, part `langs`). Its
+invitees are `rcpt<tag>a@mail.test` (Aline Encre) and `rcpt<tag>b@mail.test`,
+never sent, its account `acc<tag>` / `Password<tag>`. On French screens the
+button is "anglais" and the boxes "Prénom en anglais" and "Nom de famille en
+anglais". Scenario 14 follows `K2/k2.js`, parts `unlisted` and `regrant`; the
+public pages are `{journal}/about/editorialMasthead` and
+`{journal}/about/editorialHistory`, read in a signed-out browser. Scenario
+16's second and third contexts name the first's Journal Manager again, as
+scenario 6's does; the two settings of Settings › Website › "Appearance" ›
+"Editorial Masthead" are seeded by context keys: "Present a masthead based on
+user enrollments" unticked on the second by `enableEnrollmentMasthead: false`,
+"Enable listing of reviewers on the masthead" ticked on the third (OJS, OMP)
+by `enableEnrollmentMastheadReviewers: true` (OPS refuses that key). The
+checks saved them on screen (`K1/k1.js`, part `settings`; `K4/k4.js`, part
+`onsend`). Its invitees are `rcpt<tag>a@mail.test` to
+`rcpt<tag>d@mail.test`; the control's role is one the masthead lists, so its
+sentence is no case of f-a11.
 
 <a id="fn-t"></a>
 **t** — The daily cleanup has no screen: no page or API shows when it

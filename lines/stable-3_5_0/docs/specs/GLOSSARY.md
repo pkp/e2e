@@ -205,7 +205,7 @@ touched.
 ## Invitations, accounts, ORCID
 
 - **Invitation (role invitation)** — a manager's emailed offer of one or
-  more journal roles (start date, optional end, masthead visibility);
+  more journal roles (start date, masthead visibility);
   accepted (creating/linking an account) or declined via personal links.
   States: draft (being composed) → pending → accepted / declined /
   cancelled. There is no "expired" STATE — a pending invitation past its
@@ -213,13 +213,15 @@ touched.
   deadline check, not a status) and is purged. **Distinct from a review
   request**, which specs also call an "invitation" in email subjects — the
   Add Reviewer flow, not "Invite to a role".
-- **Invitation Unavailable page** — the shared front door for every emailed
-  personal link that no longer works ("This invitation is no longer
-  available…"): answered/cancelled/expired role invitations, stale reviewer
-  one-click links, used registration-validation links.
+- **Invitation Unavailable page** — the page an emailed personal link opens
+  once its invitation is answered, cancelled or expired ("This invitation is
+  no longer available…"): role invitations, stale reviewer one-click links,
+  used registration-validation links. A replaced or purged invitation's link
+  shows "404 Not Found" instead.
 - **Masthead** — the journal's public listing of team members per role; each
-  invited role row carries "Appear on the masthead" / "Does not appear";
-  reviewers always appear.
+  invited role row carries "Appear on the masthead" / "Does not appear on
+  the masthead"; a reviewer role's follows the journal's "Enable listing of
+  reviewers on the masthead" setting.
 - **Disabled account** — refused at sign-in ("Your account has been
   disabled…", optionally with a recorded reason); a disabled user also
   cannot be invited to a role.
