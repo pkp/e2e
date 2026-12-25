@@ -864,22 +864,6 @@ exports.ProfilePage = class ProfilePage extends BasePage {
         return this.form('public').locator('#plupload .pkpUploaderError');
     }
 
-    /** The stored picture under "Profile Image" (absent without one). */
-    profileImage() {
-        return this.form('public').getByRole('img', {name: 'Profile Image', exact: true});
-    }
-
-    /** The stored picture has loaded and is `width` × `height` pixels itself (Rule 9a). */
-    async expectProfileImageSize(width, height) {
-        await expect(this.profileImage()).toBeVisible();
-        await expect
-            .poll(
-                () => this.profileImage().evaluate((img) => (img.complete ? [img.naturalWidth, img.naturalHeight] : null)),
-                {message: "the stored profile image's own size", timeout: 30_000}
-            )
-            .toEqual([width, height]);
-    }
-
     /** The "Delete" button under an existing image (absent without one). */
     deleteImageButton() {
         return this.form('public').getByRole('button', {name: 'Delete', exact: true});
