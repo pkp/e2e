@@ -166,3 +166,19 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   step's first box: opening a step moves the focus there. Wait, type, and read
   the box back.
 - **The reviewer form's "Recommendation" list** is `select#recommendation`.
+- **The row menus of Users & Roles**: the button is "Options" in Current Users
+  and "Invitation management options" in Invitations; pick an item by role and
+  name, since its text is padded.
+- **A member's Edit page** (`management/settings/user/{number}`): "Cancel" asks
+  with the browser's own question, also with nothing changed; in the send wizard
+  it is a dialog of the page.
+- **A masthead change or a removed role** saves and emails the member on a press
+  and a preprint server too (`main` answers with an error there).
+- **The accept wizard empties what is typed** on "Create {app} account" before the
+  invitation has loaded; a quick second visit gets there first. Wait for the page
+  to settle, then type.
+- **"Find Template" on a compose step** searches as keys are typed: `fill()`
+  leaves the list as it was, `pressSequentially()` works. Picking another template
+  replaces the whole text, an invitation's links included.
+- **On a member's name boxes** the site's primary language, English, is open
+  beside the journal's language, whatever language the screens are in.
