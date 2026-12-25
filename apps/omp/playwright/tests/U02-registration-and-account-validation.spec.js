@@ -32,6 +32,7 @@
  * the only place `require_validation` and the ALTCHA check are on.
  */
 const {test: baseTest, expect} = require('../support/fixtures.js');
+const {expectFirstInWindow} = require('../../../../shared/playwright/support/error-list.js');
 const {
     RegisterPage,
     RegistrationCompletePage,
@@ -82,16 +83,6 @@ function makeRegistrant(tag, suffix = '') {
         password: `pw-${username}`,
         givenName: `Reg${tag}${suffix}`,
     };
-}
-
-/**
- * The refusal list as the re-shown page opens: its top edge at the
- * window's top, within a few pixels, the page scrolled down to it.
- */
-async function expectAtWindowTop(register, locator) {
-    await expect(locator).toBeInViewport();
-    await expect.poll(() => register.topInWindow(locator)).toBeGreaterThanOrEqual(-2);
-    await expect.poll(() => register.topInWindow(locator)).toBeLessThanOrEqual(2);
 }
 
 /**
@@ -347,7 +338,7 @@ test.describe('Registration & account validation (U02)', () => {
         // above it scrolled past), the address ending in "#formErrors".
         await expect(page).toHaveURL(/#formErrors$/);
         await expect.poll(() => register.scrollY()).toBeGreaterThan(0);
-        await expectAtWindowTop(register, register.errorList);
+        await expectFirstInWindow(page, register.errorList);
         await expect(register.errorsHeading).toBeInViewport();
         await expect(register.heading).not.toBeInViewport();
         await expect(register.errorLinks).toHaveCount(3);
@@ -683,7 +674,7 @@ test.describe('Registration & account validation (U02)', () => {
         await expect(register.errorLinks).toHaveCount(1);
         // Pressing the line scrolls to the seeded press's consent box and
         // puts the cursor in it; it held no cursor before the press.
-        await expectAtWindowTop(register, register.errorList);
+        await expectFirstInWindow(page, register.errorList);
         const atList = await register.scrollY();
         await expect(pkConsent).not.toBeFocused();
         await register.errorLinks.first().click();

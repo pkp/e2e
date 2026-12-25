@@ -352,6 +352,17 @@ jobs:
               composer --no-ansi --no-interaction --no-progress --working-dir="$dir" install --no-dev --optimize-autoloader
             fi
           done
+          # The install's own script fetches the list of languages from GitHub;
+          # refused (HTTP 429 or 503), it logs the error and exits 0, and with
+          # no list every PHP entry point dies and the whole shard is red.
+          list=lib/pkp/lib/weblateLanguages/languages.json
+          for wait in 10 20 40 80; do
+            [ -s "$list" ] && break
+            echo "::warning::no $list after composer install; asking again in $wait s"
+            sleep "$wait"
+            composer --no-ansi --no-interaction --working-dir=lib/pkp run-script weblateFilesDownload || true
+          done
+          [ -s "$list" ] || { echo "::error::Weblate's languages.csv could not be downloaded (five tries)"; exit 1; }
 
       - name: Set up Node 20
         uses: actions/setup-node@v4

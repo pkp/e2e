@@ -98,9 +98,11 @@ trips.
 
 - **OMP U74 S6 the keywords in another order than typed** (OMP, once, [51119949408](https://github.com/pkp/e2e/actions/runs/51119949408), 2026-12-22). **Diagnosed 2026-12-23** (housekeeping): the app, U13 A11 (pkp-e2e#247): on `main` `publication/DAO.php` `fromRow()` reads the keywords with no order. The test asserted an order the app does not keep; the ONIX file's keywords and U18 S5's "Keywords:" line (OJS, OMP, OPS, never sighted) are now compared in any order: red under the lever before (5 of 5; 3 of 3), green after; both files 40 of 40 per app. **Watch condition**: any new sighting.
 
+- **U13 S6 the IEEE citation a day off** (OJS; OPS has the same read). First attempt red, the retry green, in push run [51689912206](https://github.com/pkp/e2e/actions/runs/51689912206) (2026-12-25, 00:00 UTC): the test noted the citation on 24 December and compared it on the 25th, and IEEE prints the day it is read ("Accessed: Dec. 24, 2026"). **Diagnosed and fixed 2026-12-25** (housekeeping): the comparison leaves the access date out, on OJS, OPS and OJS `ore`. **Watch condition**: any new sighting.
+
 - **GitHub fetches time out at checkout or the submodule step** (any app, any shard, the run's first minutes): `fatal: unable to access 'https://github.com/pkp/<repo>/': Connection timed out after 300… milliseconds`, then "Fetched in submodule path … but it did not contain <sha>", the job red before any test. GitHub's side; `gh run rerun --failed` clears it. Seen 2026-12-18 (runs 50396681052, 50396681720: seven and one jobs, ui-library, pkp-lib, citationStyleLanguage, makeSubmission).
 
-- **Weblate's `languages.csv` refused with HTTP 429 or 503 at `composer install`** (any app, a whole shard). pkp-lib's `ComposerScript::weblateFilesDownload()` (`post-install-cmd`) logs "The Weblate file 'languages.csv' cannot be downloaded! Curl error: The requested URL returned error: 429" and exits 0, so the step stays green; with no `lib/pkp/lib/weblateLanguages/languages.json` every PHP entry point dies with "Failed to load Weblate locales" (`Locale.php:471`), the bootstrap's `installTest.php` and the reset before the serial pass fail, and every test of the shard is red in under a second (the job then sat 90 minutes on the database wait). Sighted once: pkp/ops `main` hook run [47269030239](https://github.com/pkp/ops/actions/runs/47269030239) (2026-12-04, `b8ba38ceb1`, the merge of ops#1510, shard 3/3; shards 1 and 2 green), the same commit green on a pkp-e2e dispatch. Second sighting 2026-12-24, with HTTP 503: pkp-e2e dispatch [51605559449](https://github.com/pkp-e2e-bot/e2e/actions/runs/51605559449), OMP shard 2/3, the other eight jobs green. **Watch condition met, the change is owed** (housekeeping): make `run-app.yml` check for `languages.json` after `composer install` and rerun `composer run-script weblateFilesDownload` with a back-off, failing the step if it is still missing.
+- **Weblate's `languages.csv` refused with HTTP 429 or 503 at `composer install`** (any app, a whole shard). pkp-lib's `ComposerScript::weblateFilesDownload()` (`post-install-cmd`) logs "The Weblate file 'languages.csv' cannot be downloaded! Curl error: The requested URL returned error: 429" and exits 0, so the step stays green; with no `lib/pkp/lib/weblateLanguages/languages.json` every PHP entry point dies with "Failed to load Weblate locales" (`Locale.php:471`), the bootstrap's `installTest.php` and the reset before the serial pass fail, and every test of the shard is red in under a second (the job then sat 90 minutes on the database wait). Sighted once: pkp/ops `main` hook run [47269030239](https://github.com/pkp/ops/actions/runs/47269030239) (2026-12-04, `b8ba38ceb1`, the merge of ops#1510, shard 3/3; shards 1 and 2 green), the same commit green on a pkp-e2e dispatch. Again 2026-12-24 and 25, with HTTP 503, one shard each time: dispatch [51605559449](https://github.com/pkp-e2e-bot/e2e/actions/runs/51605559449) (OMP 2/3), pushes [51686592931](https://github.com/pkp/e2e/actions/runs/51686592931) (OMP 3/3), [51688905780](https://github.com/pkp/e2e/actions/runs/51688905780) (OPS 3/3) and [51695147723](https://github.com/pkp/e2e/actions/runs/51695147723) (OMP 2/3). **Fixed 2026-12-25** (housekeeping): `run-app.yml` looks for `languages.json` after `composer install` and runs `composer run-script weblateFilesDownload` again after 10, 20, 40 and 80 s, then fails the step by name. **Watch condition**: the step red after its five tries, or "Failed to load Weblate locales" in a job whose install step was green.
 
 - **U10 S4 the Installed Plugins grid shows no Custom Block Manager
   row** (OJS `ore`, once). `PluginsTab.goto()`
@@ -1790,7 +1792,7 @@ trips.
   Again on 2026-12-24 in the configurations run [51528775063](https://github.com/pkp/e2e/actions/runs/51528775063):
   U76 S4 on PHP 8.2 MariaDB and PHP 8.3 MySQL, green on the retry.
   Since the tally, the same messages in the logs: 2026-12-23, S6 (nightly 51308706114 and configurations run
-  51266409590, PHP 8.2 PostgreSQL) and S4 (the same run, PHP 8.2 MariaDB). A U76 S13 red with
+  51266409590, PHP 8.2 PostgreSQL) and S4 (the same run, PHP 8.2 MariaDB); 2026-12-24, S3 (pkp/ojs hook run 51641618646) and S5 (e2e 51567937108). A U76 S13 red with
   `1213 Deadlock` in its seed is "A serial file's seeding deadlocks on MySQL and MariaDB", not this.
   **Watch condition**: a U76 first-attempt red whose worker log has none of these messages, or any red at
   both tries.
@@ -1842,16 +1844,12 @@ trips.
   `overComment` false: a position read once, while the panel may still be sliding in. Not diagnosed. **Watch
   condition**: a second sighting; then poll the placement or wait the panel's motion out in the reader.
 
-- **OMP U02 S2's first error 40 px below the window's top** (OMP, once, run
-  [51051580188](https://github.com/pkp/e2e/actions/runs/51051580188), 2026-12-22, omp 3/3; green on the
-  retry). `expectAtWindowTop()` (`U02-registration-and-account-validation.spec.js:94`, from `:350`) polled
-  40 for 10 s where at most 2 was expected. Not diagnosed. **Watch condition**: a second sighting; then read
-  what moved the page after the scroll (a stylesheet or a font arriving late).
-  Seen again on `stable-3_5_0` in U02's build (2026-12-24): OMP, S2 and S6 repeated sixteen times each, 6 of 32
-  red, all at the same 40 px, the "Required fields…" line above the list; OPS, S2, 1 of 15, on the first
-  refusal, the position not recorded; OJS none in 15 of each. The list's own script makes the jump before the page has its final layout (read by hand: the
-  list at 316 px then, 356 px after; that this is the cause is an inference). The 3.5 suites accept the list
-  right under that line; `main`'s three suites still ask for the exact position.
+- **OMP U02 S2's first error 40 px below the window's top** (OMP, once on `main`, run
+  [51051580188](https://github.com/pkp/e2e/actions/runs/51051580188), 2026-12-22, omp 3/3; on `stable-3_5_0`
+  2026-12-24 in 6 of 32 repeats on OMP and 1 of 15 on OPS, always at the "Required fields…" line above the list).
+  The list's own script jumps before the page has its final layout. **Fixed 2026-12-25** (housekeeping): the
+  three suites on `main` take the list right under that line too, as the 3.5 suites do
+  (`expectFirstInWindow()`, `support/error-list.js`). **Watch condition**: a red of that helper.
 
 - **OMP U56 S2's "Save" of the "Emails" tab sends nothing in 30 s** (OMP, once, push run
   [51119949408](https://github.com/pkp/e2e/actions/runs/51119949408), 2026-12-22, omp 3/3; green on the

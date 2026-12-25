@@ -134,6 +134,9 @@ async function publishShownVersion(page, pub) {
     await expect(page.getByRole('button', {name: 'Unpublish', exact: true})).toBeVisible({timeout: 30_000});
 }
 
+/** A citation without its access date, today's by the server's clock: a run that crosses midnight reads two days. */
+const undated = (citation) => citation.replace(/Accessed: \S+ \d{1,2}, \d{4}/, 'Accessed:');
+
 test.describe('article landing page and reading', () => {
     test('S1: a published article\'s page', {tag: '@smoke'}, async ({page, ojsApi}, testInfo) => {
         test.setTimeout(180_000);
@@ -781,7 +784,7 @@ test.describe('article landing page and reading', () => {
         // number "[1]" the chosen one lacked, so it is read as containing
         // the noted text (T-ojs-3, `.reports/U13/test-ojs-findings.md`).
         await landing.reload();
-        await expect.poll(async () => flat(await landing.citation().innerText())).toContain(ieee);
+        await expect.poll(async () => undated(flat(await landing.citation().innerText()))).toContain(undated(ieee));
         expect(ieee).not.toContain('London, U.K.');
         await landing.openFormats();
         await expect(landing.formatLinks()).toHaveText(['MLA']);
@@ -811,7 +814,7 @@ test.describe('article landing page and reading', () => {
         await settings.noticeDuring(TEXT.pluginEnabled('Citation Style Language'), () => settings.setEnabled(true));
         await landing.reload();
         await expect(landing.citationBlock()).toHaveCount(1);
-        await expect.poll(async () => flat(await landing.citation().innerText())).toContain(ieee);
+        await expect.poll(async () => undated(flat(await landing.citation().innerText()))).toContain(undated(ieee));
 
         // Control: "MLA" is still the only other format (Settings bullet 4).
         await landing.openFormats();

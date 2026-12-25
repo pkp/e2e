@@ -76,14 +76,6 @@ exports.RegisterPage = class RegisterPage extends BasePage {
         return this.errorList.getByRole('link', {name: message, exact: true});
     }
 
-    /**
-     * Where an element's top edge sits in the window, in pixels from the
-     * window's top (negative: scrolled past).
-     */
-    async topInWindow(locator) {
-        return locator.evaluate((el) => Math.round(el.getBoundingClientRect().top));
-    }
-
     /** How far the page is scrolled down, in pixels. */
     async scrollY() {
         return this.page.evaluate(() => Math.round(window.scrollY));

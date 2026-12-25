@@ -213,6 +213,9 @@ async function textOf(locator) {
 }
 
 
+/** A citation without its access date, today's by the server's clock: a run that crosses midnight reads two days. */
+const undated = (citation) => citation.replace(/Accessed: \S+ \d{1,2}, \d{4}/, 'Accessed:');
+
 test.describe('article landing page and reading', () => {
     test('S1: a published preprint\'s page', {tag: '@smoke'}, async ({page, opsApi}, testInfo) => {
         test.setTimeout(180_000);
@@ -847,7 +850,7 @@ test.describe('article landing page and reading', () => {
         // carries none (Rule 16). "Harbour Currents" below, posted after
         // "OK", is the control that carries it.
         await landing.reload();
-        await expect.poll(() => textOf(landing.citation())).toBe(ieee);
+        await expect.poll(async () => undated(await textOf(landing.citation()))).toBe(undated(ieee));
         expect(await textOf(landing.citation())).not.toContain('London, U.K.');
         await landing.openFormats();
         await expect(landing.formatLinks()).toHaveText(['MLA']);
@@ -895,7 +898,7 @@ test.describe('article landing page and reading', () => {
         await csl.noticeDuring(TEXT.pluginEnabled(CSL), () => csl.setEnabled(true));
         await expect(csl.enabledBox()).toBeChecked();
         await landing.reload();
-        await expect.poll(() => textOf(landing.citation())).toBe(ieee);
+        await expect.poll(async () => undated(await textOf(landing.citation()))).toBe(undated(ieee));
 
         // Control: "MLA" alone still: the settings were kept (Settings bullet 4).
         await landing.openFormats();

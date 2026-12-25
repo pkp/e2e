@@ -37,6 +37,7 @@
  * PKPUserAccessForm ('userAccess') and PKPPrivacyForm ('privacy').
  */
 const {expect} = require('@playwright/test');
+const {expectFirstInWindow} = require('../../../../shared/playwright/support/error-list.js');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
 
 exports.RegisterPage = class RegisterPage extends BasePage {
@@ -320,32 +321,14 @@ exports.RegisterPage = class RegisterPage extends BasePage {
     }
 
     /**
-     * Where the refusal list sits in the window: its top edge's distance
-     * from the window's top (rounded px; null when it has no box) and how
-     * far the window is scrolled.
-     *
-     * @returns {Promise<{top: number|null, scrollY: number}>}
-     */
-    async errorListPlacement() {
-        const box = await this.errorBox.boundingBox();
-        const scrollY = await this.page.evaluate(() => Math.round(window.scrollY));
-        return {top: box === null ? null : Math.round(box.y), scrollY};
-    }
-
-    /**
      * The page re-shown after a refusal opened at `#formErrors` with the
-     * list as the first thing in the window: its top at the window's top
-     * (within a pixel) and the window scrolled down to it, the jump the
-     * list's own script makes (`location.hash = "formErrors"`).
+     * list as the first thing in the window (`expectFirstInWindow()`) and
+     * the window scrolled down to it.
      */
     async expectErrorListAtWindowTop() {
         await expect(this.page).toHaveURL(/#formErrors$/);
-        await expect
-            .poll(async () => {
-                const {top, scrollY} = await this.errorListPlacement();
-                return top !== null && Math.abs(top) <= 1 && scrollY > 0;
-            }, {timeout: 10_000})
-            .toBe(true);
+        await expectFirstInWindow(this.page, this.errorBox);
+        await expect.poll(() => this.page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     }
 
     /**

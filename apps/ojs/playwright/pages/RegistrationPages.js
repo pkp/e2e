@@ -29,6 +29,7 @@
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
+const {expectFirstInWindow} = require('../../../../shared/playwright/support/error-list.js');
 const {expectTextsInAnyOrder} = require('../../../../shared/playwright/support/order.js');
 
 /** The front-end user navigation: "Register" / "Login" or the username menu. */
@@ -355,16 +356,13 @@ exports.RegisterPage = class RegisterPage extends BasePage {
 
     /**
      * The refused page as it opens: the address ends in "#formErrors" and
-     * the list is the first thing in the window, its top at the window's
-     * top and the page's "Register" heading above it scrolled out of view
+     * the list is the first thing in the window (`expectFirstInWindow()`),
+     * the page's "Register" heading above it scrolled out of view
      * (the heading's presence the positive control of that read; note b).
      */
     async expectErrorListAtTop() {
         await expect(this.page).toHaveURL(/#formErrors$/);
-        await expect(this.errors).toBeInViewport();
-        await expect
-            .poll(() => this.errors.evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top))))
-            .toBeLessThanOrEqual(1);
+        await expectFirstInWindow(this.page, this.errors);
         await expect(this.heading).toHaveCount(1);
         await expect(this.heading).not.toBeInViewport();
     }
