@@ -9,7 +9,7 @@
   - 3.4: none (code; no such query class)
   - 3.3: none (code; no such query class)
 - **Introduced** `pkp/pkp-lib#10542` for `pkp/pkp-lib#10292` · [47d1b477a9](https://github.com/pkp/pkp-lib/commit/47d1b477a9976e98dc2affa7a36bbb6d16bbe5fe) · 2024-10-22 · Vitalii Bezsheiko (Vitaliy-1)
-- **Upstream** pkp/pkp-lib#12705 (open; this report's origin), whose items 1 and 2 are this report (item 3 is [pkp-e2e#1099](https://github.com/pkp/e2e/issues/1099), items 4 to 6 are improvements); fix in PR pkp/pkp-lib#13586 (`main`) and PR pkp/pkp-lib#13587 (3.5), not yet merged, which cover all of this report
+- **Upstream** pkp/pkp-lib#12705 (open), this report's origin, whose items 1 and 2 are this report (item 3 is [pkp-e2e#1099](https://github.com/pkp/e2e/issues/1099), items 4 to 6 are improvements); fix in PR pkp/pkp-lib#13586 (`main`) and PR pkp/pkp-lib#13587 (3.5), not yet merged, which cover all of this report
 - **Tracked in** [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), the row of `pkp/pkp-lib#12705` (items 1 and 2)
 - **Checked** 2026-12-25, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-6
