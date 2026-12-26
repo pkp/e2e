@@ -514,9 +514,11 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
     `Increase position of &quot;Developed By&quot; Block` ⚠ [A17](#a17). <sup>s</sup> <sup>td26</sup>
 24. **Placing.** After "Save", every ticked block shows, in the
     list's order, in the sidebar beside the content of every public page
-    of the journal; the announcement feed's block {OJS} shows on the
-    home page alone while its plugin's own settings are as installed
-    ([Announcements](U12-announcements.md), Rule 18). An unticked block
+    of the journal; the announcement feed's block {OJS}, while its
+    plugin's own settings are as installed, shows on the home page alone,
+    and not when the visitor gets there by pressing the journal's name,
+    which leads to an address ending in "/index"
+    ([Announcements](U12-announcements.md#a16), Rule 18 and A16). An unticked block
     shows nowhere. A block with nothing to show adds nothing (the
     "Language Toggle Block" on a journal with one interface language).
     With no block ticked the public pages have no sidebar; the content
@@ -1566,7 +1568,7 @@ Left out of the scenarios above, by reason:
   - a change left unsaved, gone without a question once the page is left (Rule 2; [Journal identity & about pages](U07-journal-identity-and-about-pages.md), Rule 5)
   - "Usage statistics display options" on a chart, beyond the bars scenario 11 reads: the "Downloads" section of an article's, a book's and a preprint's page (Rule 9; Settings bullet 7; [Article landing page & reading](U13-article-landing-page-and-reading.md) scenario 7, [Monograph landing page](U69-monograph-landing-page.md) scenario 2)
   - the catalog fields of a press: "Show Series", "Featured Books", "New Releases", "Order of monographs" and the cover sizes {OMP} (Rule 17; Settings bullets 8, 14, 19; [Catalog browse](U68-catalog-browse.md) scenarios 1, 4 and 5, [Catalog management](U70-catalog-management.md))
-  - the announcement feed's block, on the home page alone while its plugin's settings are as installed {OJS} (Rule 24; [Announcements](U12-announcements.md) scenario 7)
+  - the announcement feed's block, on the home page alone, and only at the journal's plain address, while its plugin's settings are as installed {OJS} (Rule 24; [Announcements](U12-announcements.md) scenario 7)
   - "Items per page" on the listing pages (Rule 29; [Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md) scenario 10)
   - "Items per page" and "Page links" on the older editorial lists other than "Roles", and the "Users" list's own page length (Rules 29, 30; [Roles configuration](U54-roles-configuration.md), [Users management](U53-users-management.md))
   - "Items per page" and "Page links" on the Search page's results (Rules 29, 30; [Search](U15-search.md) scenario 6)
@@ -3804,7 +3806,12 @@ before "Language Toggle Block" in one run, after it in the other), so a
 block added later stood in the middle of them. On OJS the announcement
 feed's block, its plugin's settings as installed, showed on the home page
 and not on the Announcements, About, Submissions, Archives, Search and
-Login pages, where "Web Feed Plugin" beside it did.
+Login pages, where "Web Feed Plugin" beside it did. Live-probed
+2026-12-25 (Rule 24), OJS, two runs, part `feed` of
+`lines/stable-3_5_0/shared/playwright/checks/U12-stable-3_5_0/K5/k5.js`:
+with those settings the block showed on the home page at `{journal}` and
+not at `{journal}/index`, where the journal's name leads; with any
+"Display feed links…" choice saved, both addresses were alike.
 
 <a id="fn-td27"></a>
 **td27** — Live-probed 2026-09-24 (Rule 25; A4; all three apps): the

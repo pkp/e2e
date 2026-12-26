@@ -235,3 +235,19 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **A role without "Permit changes to Settings"** is seeded with a
   `customRoles[]` entry of `level: 'manager'`, whose box arrives unticked;
   `roles.*.permitSettings` does not do it on a preprint server.
+- **A list panel's "Search"** (Announcements, the site's too) filters as keys are
+  typed, with no Enter: `fill()` leaves the list as it was, `pressSequentially()`
+  works. From page 2 of a list longer than thirty rows the page controls are
+  gone until a reload (U12's spec, A27).
+- **In a formatted-text box that holds text**, "Bold", "Italic" or "Superscript"
+  pressed before typing sends the words to the start of the text (U12's spec,
+  A25): type first, select, then press the button.
+- **A second form language in a side panel**: its boxes are labelled with the
+  language's name alone ("French"); "{Field} in French" is for a screen reader.
+- **An announcement type** added or removed reaches the announcement panel only
+  after a reload.
+- **Two scripts that call `ownServer()` for one app in the same second** can take
+  the same port, and the second then drives the first one's copy: look for
+  "Failed to listen" in the own-server log.
+- **A context whose primary language is French** stores a seeded user's name in
+  French alone, so the name is empty on its English pages and in the From line.
