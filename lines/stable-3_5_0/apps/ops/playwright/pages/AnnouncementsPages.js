@@ -1,9 +1,10 @@
 // @ts-check
 /**
- * @file playwright/pages/AnnouncementsPages.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/pages/AnnouncementsPages.js
  *
- * OPS-local Page Objects and flow helpers for the Announcements feature
- * (spec: docs/specs/U12-announcements.md), as a preprint server shows it:
+ * OPS-local Page Objects and flow helpers for the Announcements feature of
+ * stable-3_5_0 (spec: lines/stable-3_5_0/docs/specs/U12-announcements.md),
+ * as a preprint server shows it:
  * the settings sentence names "server news and events", the header's
  * "Announcements" item comes first, the stored picture lives under
  * `public/contexts/<id>/announcements/`, and no feed plugin is installed.
@@ -20,7 +21,8 @@
  *   their icons (`topLevelIcons`).
  * - AnnouncementsPage — the server's Announcements page
  *   (`management/settings/announcements`): the "Announcements" tab's list
- *   panel (search, rows, "View" / "Edit" / "Delete", "Add Announcement",
+ *   panel (search, filtered by the keys typed alone, "Clear search
+ *   phrase", rows, "View" / "Edit" / "Delete", "Add Announcement",
  *   the "Delete Announcement" dialog) and the "Announcement Types" tab's
  *   legacy grid (rows, the arrow, "Edit" / "Remove", the "Add Announcement
  *   Type" window and the remove confirm).
@@ -34,15 +36,21 @@
  *   S8).
  * - PublicAnnouncements / AnnouncementView / homeBlock / primaryNavItems —
  *   the reader's side: the Announcements page, an announcement's page, the
- *   home page block and skip link, the header's primary navigation.
+ *   home page block (its heading for a screen reader only, its two halves
+ *   side by side or one under the other) and skip link, the header's
+ *   primary navigation; expectLoginPage — the Login page a server closed to
+ *   visitors sends a signed-out one to.
+ * - expectScreenReaderOnly / expectPictureDrawn — a part clipped to a pixel
+ *   for a screen reader, which `toBeVisible()` passes on; a picture the
+ *   browser loaded.
  * - pluginRows / sidebarField / feedUrl — the S7 absence: the Plugins grid's
  *   rows, the Appearance › Setup "Sidebar" list and the feed addresses a
  *   journal's plugin would answer.
  *
  * Labels are the live locale strings; DOM shapes confirmed against the
- * running app by the U12 claim check (the kept scripts under
- * shared/playwright/checks/U12/ and .reports/U12/screen-notes.md,
- * 2026-09-17), by the OJS and OMP suites, and while this suite was built.
+ * running stable-3_5_0 OPS app by the claim check (the kept scripts under
+ * lines/stable-3_5_0/shared/playwright/checks/U12-stable-3_5_0/, 2026-12-25)
+ * and while this suite was run.
  */
 const {expect} = require('@playwright/test');
 const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
@@ -51,6 +59,70 @@ const {tabAddressWritten} = require('../../../../shared/playwright/support/vue-t
 const T = 30_000;
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * The part is on the page for a screen reader only: clipped to a pixel or
+ * nothing. `toBeVisible()` passes on it (lines/stable-3_5_0/NOTES.md), so
+ * its clipping is read, once the page's style sheets are in (parallel
+ * lesson 16).
+ *
+ * @param {import('@playwright/test').Locator} locator one element
+ * @param {string} what the part, for the message
+ */
+async function expectScreenReaderOnly(locator, what) {
+    await expect(locator, `${what} is on the page`).toHaveCount(1, {timeout: T});
+    await locator.page().waitForLoadState('load');
+    await expect
+        .poll(
+            () =>
+                locator.evaluate((el) => {
+                    // The clipped box is the element or one it sits in.
+                    for (let e = el; e && e !== document.body; e = e.parentElement) {
+                        const box = e.getBoundingClientRect();
+                        const style = getComputedStyle(e);
+                        // The back office shrinks the part to a pixel; the
+                        // reader's pages clip it to nothing, off the window.
+                        if (style.overflow === 'hidden' && box.width <= 1 && box.height <= 1) {
+                            return 'clipped';
+                        }
+                        if (style.position === 'absolute' && /^rect\(1px,? 1px,? 1px,? 1px\)$/.test(style.clip)) {
+                            return 'clipped';
+                        }
+                    }
+                    const box = el.getBoundingClientRect();
+                    return `drawn ${Math.round(box.width)}x${Math.round(box.height)}`;
+                }),
+            {message: `${what} is for a screen reader only`, timeout: T}
+        )
+        .toBe('clipped');
+}
+exports.expectScreenReaderOnly = expectScreenReaderOnly;
+
+/** The picture is on screen and the browser has loaded its file. */
+exports.expectPictureDrawn = async function expectPictureDrawn(image, what = 'the picture') {
+    await expect(image, `${what} is on screen`).toBeVisible({timeout: T});
+    await expect
+        .poll(() => image.evaluate((img) => (img.complete ? img.naturalWidth : 0)), {message: `${what} is loaded`, timeout: T})
+        .toBeGreaterThan(0);
+};
+
+/**
+ * A form's error count stands at the foot to the left of "Save", on the
+ * same line (Fields).
+ */
+async function expectLeftOfSave(summary, save) {
+    await summary.page().waitForLoadState('load');
+    await expect
+        .poll(
+            async () => {
+                const [a, b] = [await summary.boundingBox(), await save.boundingBox()];
+                if (!a || !b) return 'not drawn';
+                return a.x + a.width <= b.x && a.y < b.y + b.height && b.y < a.y + a.height ? 'left of Save' : JSON.stringify({a, b});
+            },
+            {message: 'the error count stands to the left of "Save"', timeout: T}
+        )
+        .toBe('left of Save');
+}
 
 // -------------------------------------------------------------------------
 // Settings › Website › Setup › Announcements (Rule 2; Fields)
@@ -113,6 +185,11 @@ class AnnouncementsSettingsForm {
         return this.panel.locator('.pkpFormPage__footer .pkpFormErrors');
     }
 
+    /** "Jump to next error", drawn beside the error count. */
+    jumpButton() {
+        return this.errorSummary().getByRole('button', {name: 'Jump to next error', exact: true});
+    }
+
     /** A rich-text box's editable body once TinyMCE has made it editable. */
     async richBody(field) {
         const frame = field.locator('iframe').first();
@@ -152,7 +229,13 @@ class AnnouncementsSettingsForm {
 
     /** Press "Save" and wait for the "Saved" status. */
     async save() {
+        // "Saved" stays up for five seconds, so a second save within them needs the save's own answer.
+        const saved = this.page.waitForResponse(
+            (r) => /\/api\/v1\/(contexts\/\d+|site)$/.test(r.url()) && r.request().method() === 'POST' && r.ok(),
+            {timeout: T}
+        );
         await this.saveButton().click();
+        await saved;
         await expect(this.savedStatus()).toBeVisible({timeout: T});
     }
 
@@ -377,18 +460,49 @@ class AnnouncementsList {
         return Number(m[1]);
     }
 
-    /**
-     * Type a phrase in "Search" and press Enter (the box commits on Enter
-     * only), bounded by the list's own fetch (Rule 4).
-     */
-    async search(phrase) {
-        const fetched = this.page.waitForResponse(
-            (r) => /\/api\/v1\/announcements\?/.test(r.url()) && r.request().method() === 'GET' && r.ok(),
+    /** "Clear search phrase", beside the box while it holds a phrase. */
+    clearSearchButton() {
+        return this.panel.getByRole('button', {name: 'Clear search phrase', exact: true});
+    }
+
+    /** The list's own fetch for `phrase` ('' for the whole list) answering OK. */
+    fetchedFor(phrase) {
+        return this.page.waitForResponse(
+            (r) =>
+                /\/api\/v1\/announcements\?/.test(r.url()) &&
+                r.request().method() === 'GET' &&
+                (new URL(r.url()).searchParams.get('searchPhrase') || '') === phrase &&
+                r.ok(),
             {timeout: T}
         );
-        await this.searchBox().fill(phrase);
-        await this.searchBox().press('Enter');
+    }
+
+    /**
+     * Type `phrase` in "Search" in place of what it holds ('' empties the
+     * box with the keyboard), without Enter: the list filters a moment after
+     * the last key and on keys alone, so never `fill()`. Bounded by the
+     * list's fetch for that very phrase (Rule 4).
+     */
+    async search(phrase) {
+        const fetched = this.fetchedFor(phrase);
+        await this.searchBox().click();
+        await this.page.keyboard.press('ControlOrMeta+A');
+        if (phrase) {
+            await this.searchBox().pressSequentially(phrase);
+        } else {
+            await this.page.keyboard.press('Delete');
+        }
+        await expect(this.searchBox()).toHaveValue(phrase);
         await fetched;
+    }
+
+    /** Press "Clear search phrase": the box is empty and the whole list is fetched. */
+    async clearSearch() {
+        const fetched = this.fetchedFor('');
+        await this.clearSearchButton().click();
+        await fetched;
+        await expect(this.searchBox()).toHaveValue('');
+        await expect(this.clearSearchButton()).toHaveCount(0);
     }
 
     async openAdd() {
@@ -495,6 +609,25 @@ class AnnouncementTypesGrid {
         return this.window().locator(`input[name="name[${locale}]"]`);
     }
 
+    /**
+     * The second language's box shows under the first, once that has the
+     * focus, with the language's name in gray inside it (Fields).
+     */
+    async expectSecondNameBox(locale, language) {
+        await expect(this.nameInput(locale)).toBeVisible({timeout: T});
+        await expect(this.nameInput(locale)).toHaveAttribute('placeholder', language);
+        await expect
+            .poll(
+                async () => {
+                    const [a, b] = [await this.nameInput('en').boundingBox(), await this.nameInput(locale).boundingBox()];
+                    if (!a || !b) return 'not drawn';
+                    return b.y >= a.y + a.height - 1 ? 'under' : JSON.stringify({a, b});
+                },
+                {message: `the ${language} box stands under the first`, timeout: T}
+            )
+            .toBe('under');
+    }
+
     async openAdd() {
         await this.addLink().click();
         await expect(this.window().getByRole('heading', {name: 'Add Announcement Type'})).toBeVisible({timeout: T});
@@ -504,6 +637,7 @@ class AnnouncementTypesGrid {
     async openEdit(name) {
         const controls = await this.openRowControls(name);
         await controls.getByRole('link', {name: 'Edit', exact: true}).click();
+        await expect(this.window().getByRole('heading', {name: 'Edit', exact: true})).toBeVisible({timeout: T});
         await expect(this.nameInput('en')).toBeVisible({timeout: T});
         await expect(this.nameInput('en')).toHaveValue(name, {timeout: T});
     }
@@ -673,9 +807,31 @@ const AnnouncementPanel = class AnnouncementPanel {
         return this.dialog.getByRole('checkbox', {name: 'Send an email about this to all registered users.', exact: true});
     }
 
-    /** A field's label element (its text carries "{Field} in French" on a second language). */
+    /** A field's label element. */
     label(field) {
         return field.locator('label.pkpFormFieldLabel').first();
+    }
+
+    /**
+     * A second language's box stands beside the first's, labelled with the
+     * language alone ("French"); a screen reader reads `spoken` ("Title in
+     * French") in its place (Fields; Rule 14).
+     */
+    async expectSecondLanguageBox(first, second, language, spoken) {
+        await expect(second).toBeVisible({timeout: T});
+        await expect(this.label(second).locator('[aria-hidden="true"]').first()).toHaveText(language);
+        await expect(this.label(second).locator('.-screenReader').first()).toHaveText(spoken);
+        await expectScreenReaderOnly(this.label(second).locator('.-screenReader').first(), `"${spoken}"`);
+        await expect
+            .poll(
+                async () => {
+                    const [a, b] = [await first.boundingBox(), await second.boundingBox()];
+                    if (!a || !b) return 'not drawn';
+                    return b.x >= a.x + a.width - 1 && b.y < a.y + a.height && a.y < b.y + b.height ? 'beside' : JSON.stringify({a, b});
+                },
+                {message: `the box of "${spoken}" stands beside the first language's`, timeout: T}
+            )
+            .toBe('beside');
     }
 
     /** The field's message under its box (`.pkpFieldError`). */
@@ -761,6 +917,34 @@ const AnnouncementPanel = class AnnouncementPanel {
         return this.imageField().getByRole('button', {name: 'Upload File', exact: true});
     }
 
+    /**
+     * The drop box with its "Upload File": beside a picture it stays in the
+     * page for a screen reader alone (`.-screenReader`, clipped to a pixel),
+     * which Playwright still counts as visible.
+     */
+    dropBoxArea() {
+        return this.imageField()
+            .locator('.pkpFormField--upload__control > div')
+            .filter({has: this.page.locator('.pkpFormField--upload__addFile')});
+    }
+
+    /** The empty drop box and "Upload File" are on screen, and no picture is. */
+    async expectDropBoxShown() {
+        await expect(this.preview()).toHaveCount(0);
+        await expect(this.altTextInput()).toHaveCount(0);
+        await expect(this.dropBoxArea()).not.toHaveClass(/-screenReader/);
+        await expect(this.dropBoxArea().getByText('Drop files here to upload', {exact: true})).toBeVisible();
+        await expect(this.uploadFileButton()).toBeVisible();
+    }
+
+    /** A picture and its "Alternate text" box stand in place of the drop box (Fields "Image"). */
+    async expectPictureInPlaceOfDropBox() {
+        await expect(this.preview()).toBeVisible();
+        await expect(this.altTextInput()).toBeVisible();
+        await expect(this.removeButton()).toBeVisible();
+        await expect(this.dropBoxArea()).toHaveClass(/-screenReader/);
+    }
+
     /** The box's refusal of a file ("You can't upload files of this type."). */
     dropzoneError() {
         return this.fieldError(this.imageField());
@@ -811,7 +995,7 @@ const AnnouncementPanel = class AnnouncementPanel {
         return this.imageField().locator('.dz-filename');
     }
 
-    /** The first message under "Image" (the box repeats a save's refusal in its file list). */
+    /** The first message under "Image" (the clipped drop box repeats a save's refusal for a screen reader). */
     imageError() {
         return this.fieldError(this.imageField()).first();
     }
@@ -844,9 +1028,19 @@ const AnnouncementPanel = class AnnouncementPanel {
         return this.dialog.locator('.pkpFormErrors');
     }
 
-    /** A "Go to {field}: {message}" button of the summary. */
+    /** A "Go to {field}: {message}" button of the summary, for a screen reader only (`ul.-screenReader`). */
     errorLink(text) {
-        return this.errorSummary().getByRole('button', {name: text, exact: true});
+        return this.errorSummary().locator('ul.-screenReader').getByRole('button', {name: text, exact: true});
+    }
+
+    /** "Jump to next error", drawn beside the error count. */
+    jumpButton() {
+        return this.errorSummary().getByRole('button', {name: 'Jump to next error', exact: true});
+    }
+
+    /** The error count stands at the foot of the panel, to the left of "Save" (Fields). */
+    async expectErrorCountLeftOfSave() {
+        await expectLeftOfSave(this.errorSummary(), this.saveButton());
     }
 
     /**
@@ -1051,7 +1245,42 @@ exports.homeBlock = function homeBlock(page) {
         more: section.locator('div.more article'),
         moreTitles: () => section.locator('div.more article a').allInnerTexts().then((items) => items.map((s) => s.trim())),
         moreDates: section.locator('div.more article .date'),
+        /** The heading "Announcements" is read by a screen reader only (Rule 11). */
+        expectHeadingForScreenReader: async () => {
+            await expect(section.locator('h2').first()).toHaveText('Announcements');
+            await expectScreenReaderOnly(section.locator('h2').first(), "the block's heading");
+        },
+        /**
+         * Where the title links stand from the first summary: 'beside' it
+         * (a wide window) or 'below' it (a narrow one) (Rule 11).
+         */
+        expectMoreStands: async (place) => {
+            await page.waitForLoadState('load');
+            await expect
+                .poll(
+                    async () => {
+                        const a = await articles.first().boundingBox();
+                        const b = await section.locator('div.more').boundingBox();
+                        if (!a || !b) return 'not drawn';
+                        if (b.x >= a.x + a.width - 2 && b.y < a.y + a.height) return 'beside';
+                        return b.y >= a.y + a.height - 2 ? 'below' : JSON.stringify({a, b});
+                    },
+                    {message: `the title links stand ${place} the first summary`, timeout: T}
+                )
+                .toBe(place);
+        },
     };
+};
+
+/**
+ * The address sends a signed-out visitor to the Login page of a server
+ * closed to visitors (Actors row 4).
+ */
+exports.expectLoginPage = async function expectLoginPage(page, contextPath, url) {
+    await page.goto(url);
+    await expect(page).toHaveURL(new RegExp(`/index\\.php/${contextPath}/(en/)?login\\?source=`));
+    await expect(page.locator('form#login')).toBeVisible({timeout: T});
+    await expect(page.locator('.pkp_structure_main h1').first()).toHaveText('Login');
 };
 
 /** The server's (or the site's) home page in a page, in the given language ('' for the bare address). */

@@ -1271,6 +1271,15 @@ trips.
   10/10 on each app, the app's U12 file 30/30. The `ore` copy takes it with
   its next refresh. **Watch condition**: a U12 S6 red at the notice link
   after the fix.
+  **A second race in the same file, seen 2026-12-26** in U12's 3.5 build
+  (OJS S6 `@solo`, slot s4): the settings form's `save()` waits for the
+  "Saved" status alone, which stays up for five seconds, so S6's cleanup,
+  which saves twice within two seconds, closed the browser before the
+  second save was stored; the site's announcements stayed on and the next
+  run was red at S6's first line. Fixed in the three 3.5 copies: `save()`
+  waits for the form's own POST (`contexts/{id}` or `site`). `main`'s
+  three `AnnouncementsPages.js` have the same `save()` and no fix yet:
+  the next housekeeping session takes it over.
 
 - **OPS U07 S8's "Author" row not shown on the Roles tab in 30 s** (OPS,
   PHP 8.3 MySQL, configurations run

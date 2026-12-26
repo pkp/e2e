@@ -1,59 +1,67 @@
 // @ts-check
 /**
- * @file playwright/tests/U12-announcements.spec.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/tests/U12-announcements.spec.js
  *
- * Announcements — OPS suite, one test per canonical scenario as a preprint
- * server runs it: S1, S2, S3, S5 and S8 (common) here, plus S7's absence
- * (a preprint server installs no "Announcement Feed Plugin", multi-app
- * rule 3); S4 (the email, which drains the site's job queue) and S6 (the
- * site's own announcements, a fleet-global setting) in
- * playwright/tests/serial/U12-announcements.spec.js.
- * Spec: docs/specs/U12-announcements.md
+ * Announcements — the OPS suite of stable-3_5_0, one test per canonical
+ * scenario as a preprint server runs it: S1, S2, S3, S5 and S8 (common)
+ * here, plus S7's absence (a preprint server installs no "Announcement Feed
+ * Plugin", multi-app rule 3); S4 (the email, which drains the site's job
+ * queue) and S6 (the site's own announcements, a fleet-global setting) in
+ * serial/U12-announcements.spec.js beside it.
+ * Spec: lines/stable-3_5_0/docs/specs/U12-announcements.md
  *
- * The spec's "journal" is the server: its manager-level role is the
- * Preprint Server Manager alone (no Editor or Production Editor group, and
- * no role can lose "Permit changes to Settings", Actors), the settings
- * sentence names "server news and events", the header's "Announcements"
- * item comes first, the control roles are the Moderator (the `sectionEditor`
- * key), the Author and the Reader, and the stored picture lives under
- * `public/contexts/<id>/announcements/` (footnote s2).
+ * The spec's "journal" is the server: its one installed manager-level role
+ * is the Preprint Server Manager (no Editor or Production Editor role,
+ * Actors), so S1's role without "Permit changes to Settings" is a
+ * `customRoles[]` entry at the manager level, whose box arrives unticked;
+ * the settings sentence names "server news and events", the header's
+ * "Announcements" item comes first, the control roles are the Moderator
+ * (the `sectionEditor` key), the Author and the Reader, and the stored
+ * picture lives under `public/contexts/<id>/announcements/` (note j).
  *
- * Deliberately NOT covered (register IDs; the spec's Coverage section
- * records everything else left out): A1, A3, A5, A6, A7, A8, A9, A10, A11,
- * A12, A13, A14, A15, A16, A17, A18, A19, A20, A22, OMP1, OMP2.
+ * Deliberately NOT covered (register IDs; the spec's Coverage section is
+ * the record of everything else left out): A1, A3, A5, A6, A7, A8, A9, A10,
+ * A11, A12, A13, A14, A15, A16, A17, A18, A19, A20, A22, A24, A25, A26, A27,
+ * A28, A29, OMP2. Where a scenario meets one, the test goes round it: S3
+ * reads an edited type and the lists only after a reload (A13, A28) and says
+ * nothing of the removed type's announcement (A1); S5 reloads after the
+ * edit it closes unsaved (A11); every expiry date is typed in a browser at
+ * the install's zone (A3).
  *
- * Seeding: scenario endpoints only, through the context passthroughs
- * `enableAnnouncements`, `numAnnouncementsHomepage`, `announcements[]` and
- * `context.supportedFormLocales` for the second form language
- * (scenarios.md "POST scenarios/context"); no settings screen is driven to
- * reach a given. Every scenario runs on a scratch server with throwaway
- * accounts (footnotes s1–s8): the seeded server keeps announcements off
- * and no test changes it. Announcements seeded in one request share a
- * posted second (scenarios.md), so S3 finds rows by title. The picture
- * never loads on the test installs (seed-facts): the suite asserts the
- * `<img>` with its alternate text and the stored file under the server's
- * public files directory, never the rendered picture; S8's pictures are
- * the kept check's files (shared/playwright/checks/U12/I27A/) and the icon
- * SWA builds, and its refused text file's empty preview (Categories A17)
- * is read neither way. S2's "today" and "tomorrow" are UTC, the install's
- * zone, and the browser runs in the machine's zone, UTC on the VM and on
- * CI (a browser west of it meets A3). Signed-out reads run
- * in a second browser context with an empty storage state (patterns.md,
- * parallel lesson 8). Every absence is a settled read with a positive
- * control taken the same way (M4, M6): the refused saves' notice read as
- * a fresh one at the top right, the expired and unknown addresses' "no
- * message" against the Announcements page opened by its own address, the
- * text file named ".png" let in with no message against the refusal the
- * same box shows on "Save", the refused add's absence after a reload
- * against the four saved ones, the "404 Not Found" page against
- * the same address answering once the box is ticked, the header without
- * "Announcements" against "Archives" in the same list, the side menu
- * without its entry against "Settings" in the same list, the refused text
- * file's silence against the PNG's upload request, the empty search
- * against the phrases that find a row, the missing feed plugin row
- * against the "Web Feed Plugin" row of the same grid. Waits are
- * event-based (announcements API responses, temporary-file uploads, the
- * list's own fetch, web-first assertions) — no hard-coded sleeps.
+ * Seeding: scenario endpoints only, through the context keys
+ * `enableAnnouncements`, `numAnnouncementsHomepage`, `announcements[]`,
+ * `restrictSiteAccess` (S1's server closed to visitors), `customRoles[]`
+ * and `context.supportedFormLocales` for the second form language; no
+ * settings screen is driven to reach a given. Every scenario runs on a
+ * scratch server with throwaway accounts (footnotes s1–s8): the seeded
+ * server keeps announcements off and no test changes it. Announcements
+ * seeded in one request share a posted second, so S3 finds rows by title.
+ * S8's pictures are the kept check's files at the repository's root
+ * (shared/playwright/checks/U12/I27A/) and the icon SWA builds, and its
+ * refused text file's empty preview (Categories A17) is read neither way.
+ * S2's "today" and "tomorrow" are UTC, the install's zone, and the browser
+ * runs in the machine's zone, UTC on the VM and on CI.
+ *
+ * Signed-out reads run in a second browser context with an empty storage
+ * state (patterns.md, parallel lesson 8). Parts that are in the page for a
+ * screen reader only (the home page block's heading, the "Go to …" buttons,
+ * the upload box behind a picture) are read by their clipping, never by
+ * `toBeVisible()`, which passes on them. Every absence is a settled read
+ * with a positive control taken the same way (M4, M6): the expired and
+ * unknown addresses' "no message" against the Announcements page opened by
+ * its own address, the text file named ".png" let in with no message
+ * against the refusal the same box shows on "Save", the refused add's
+ * absence after a reload against the four saved ones, the "404 Not Found"
+ * page against the same address answering once the box is ticked, the
+ * header without "Announcements" against "Archives" in the same list, the
+ * side menu without its entry against "Settings" in the same list (and
+ * without "Settings" against "Announcements"), the closed server's Login
+ * page against the same addresses read by its Reader, the refused text
+ * file's silence against the PNG's upload request, the empty search against
+ * the phrases that find a row, the missing feed plugin row against the "Web
+ * Feed Plugin" row of the same grid. Waits are event-based (announcements
+ * API responses, temporary-file uploads, the list's own fetch, web-first
+ * assertions) — no hard-coded sleeps.
  * Everything here runs in the parallel `ops` project.
  */
 const fs = require('fs');
@@ -69,6 +77,9 @@ const {
     homeBlock,
     gotoHome,
     expectNotFound,
+    expectLoginPage,
+    expectPictureDrawn,
+    expectScreenReaderOnly,
     primaryNavItems,
     primaryNavItem,
     skipToAnnouncements,
@@ -85,8 +96,8 @@ const TYPE_REFUSED = "You can't upload files of this type.";
 const DATE_REFUSED = 'The date format is not valid. Enter each date in the format YYYY-MM-DD.';
 const NOT_SAVED_ONE = 'The form was not saved because 1 error(s) were encountered. Please correct these errors and try again.';
 const IMAGE_REFUSED = 'There was an error uploading this image.';
-/** The kept check's pictures (footnote s8). */
-const PICTURES = path.resolve(__dirname, '../../../../shared/playwright/checks/U12/I27A');
+/** The kept check's pictures, `main`'s, at the repository's root (footnote s8). */
+const PICTURES = path.resolve(__dirname, '../../../../../../shared/playwright/checks/U12/I27A');
 /** A 16×16 icon (an ICO holding a PNG), the one `shared/playwright/checks/U12/SWA/swa.js` builds (footnote s8). */
 const ICO_B64 =
     'AAABAAEAEBAAAAEAIABSAAAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAABlJREFUeJxjOGFj858SzDBqwKgBowYMFwMA7fE/HyYCVCYAAAAASUVORK5CYII=';
@@ -154,15 +165,30 @@ test.describe('announcements', () => {
         const moderator = `${tag}se`;
         const author = `${tag}au`;
         const reader = `${tag}rd`;
+        const desk = `${tag}dk`;
         await opsApi.createContext({
             tag,
+            customRoles: [{key: 'desk', level: 'manager', name: 'Desk Manager', abbrev: 'DM'}],
             users: [
                 account(tag, 'mg', 'Mona', 'Manager', 'manager'),
                 account(tag, 'se', 'Sara', 'Moderator', 'sectionEditor'),
                 account(tag, 'au', 'Ada', 'Author', 'author'),
                 account(tag, 'rd', 'Rita', 'Reader', 'reader'),
+                account(tag, 'dk', 'Dora', 'Desk', 'desk'),
             ],
         });
+        // The second server, closed to visitors, with a Reader of its own.
+        const closed = `${tag}c`;
+        const closedReader = `${closed}rd`;
+        const closedSeed = await opsApi.createContext({
+            tag: closed,
+            restrictSiteAccess: true,
+            enableAnnouncements: true,
+            numAnnouncementsHomepage: 1,
+            announcements: [{title: 'Members only'}],
+            users: [account(closed, 'rd', 'Cleo', 'Reader', 'reader')],
+        });
+        const membersOnlyId = closedSeed.announcements.find((a) => a.title === 'Members only').id;
         const page = await (await asUser(manager)).newPage();
         const visitor = await (await signedOut(browser, baseURL)).newPage();
         const publicList = new PublicAnnouncements(visitor, tag);
@@ -211,7 +237,7 @@ test.describe('announcements', () => {
         await settings.countInput().fill('abc');
         await expectNoticeTopRight(page, NOT_SAVED_ONE, () => settings.saveRefused('Please correct one error.'));
         await expect(settings.fieldError(settings.countField())).toHaveText('This is not a valid integer.');
-        await expect(settings.errorSummary()).toContainText('Jump to next error');
+        await expect(settings.jumpButton()).toBeVisible();
         await settings.countInput().fill('-1');
         await expect(settings.saveButton()).toBeEnabled();
         await expectNoticeTopRight(page, NOT_SAVED_ONE, () => settings.saveRefused('Please correct one error.'));
@@ -250,15 +276,15 @@ test.describe('announcements', () => {
         expect(labels.indexOf('Announcements')).toBeGreaterThanOrEqual(0);
         expect(labels.indexOf('Announcements')).toBeLessThan(labels.indexOf('DOIs'));
 
-        // The public side on: the header carries "Announcements" right
-        // after "Home", on a preprint server; pressed, the Announcements page opens with its
+        // The public side on: the header carries "Announcements" first, on
+        // a preprint server; pressed, the Announcements page opens with its
         // breadcrumb, heading and the introduction, then an empty list; the
-        // home page carries no block (Rules 2, 9, 11, 12).
+        // home page carries no block (Rules 2, 9, 11, 12). The page's having
+        // no sentence about it is A10's.
         await gotoHome(visitor, tag);
         items = await primaryNavItems(visitor);
-        expect(items.indexOf('Home')).toBe(0);
-        expect(items.indexOf('Announcements')).toBe(1);
-        expect(items.indexOf('Archives')).toBe(2);
+        expect(items.indexOf('Announcements')).toBe(0);
+        expect(items.indexOf('Archives')).toBe(1);
         await expect(home.section).toHaveCount(0);
         await expect(skipToAnnouncements(visitor)).toHaveCount(0);
         await primaryNavItem(visitor, 'Announcements').click();
@@ -287,6 +313,52 @@ test.describe('announcements', () => {
         await expect(admin.tab('Announcement Types')).toBeVisible();
         await expect(admin.list().emptyMessage()).toBeVisible();
         await expect(admin.list().rows()).toHaveCount(0);
+
+        // A manager-level role without the Settings: the side menu shows
+        // "Announcements" and no "Settings"; the entry opens the server's
+        // Announcements page, empty, with "Add Announcement" above the
+        // list; the Website settings answer the access-denied page (Rules
+        // 3, 4; Settings).
+        const deskPage = await (await asUser(desk)).newPage();
+        await deskPage.goto(`/index.php/${tag}/dashboard/editorial`);
+        const deskMenu = new SideMenu(deskPage);
+        await expect(deskMenu.announcementsEntry()).toBeVisible();
+        const deskLabels = await deskMenu.topLevelLabels();
+        expect(deskLabels).toContain('Announcements');
+        expect(deskLabels).not.toContain('Settings');
+        await deskMenu.announcementsEntry().click();
+        const deskAdmin = new AnnouncementsPage(deskPage, tag);
+        await expect(deskAdmin.heading()).toHaveText('Announcements');
+        await expect(deskPage).toHaveURL(/management\/settings\/announcements/);
+        await expect(deskAdmin.list().emptyMessage()).toBeVisible();
+        await expect(deskAdmin.list().rows()).toHaveCount(0);
+        await expect(deskAdmin.list().addButton()).toBeVisible();
+        await expectDenied(deskPage, `/index.php/${tag}/en/management/settings/website`);
+        await expect(deskPage.locator('#setup-button')).toHaveCount(0);
+        await deskPage.close();
+
+        // A server closed to visitors: signed out, the Announcements page,
+        // the page of "Members only" and the home page each show the Login
+        // page instead; its own Reader reads all three (Actors row 4; Rules
+        // 9–11).
+        const closedList = new PublicAnnouncements(visitor, closed);
+        const closedView = new AnnouncementView(visitor, closed);
+        for (const url of [closedList.url(), closedView.url(membersOnlyId), `/index.php/${closed}`]) {
+            await expectLoginPage(visitor, closed, url);
+            await expect(visitor.getByText('Members only')).toHaveCount(0);
+        }
+        const memberPage = await (await asUser(closedReader)).newPage();
+        const memberList = new PublicAnnouncements(memberPage, closed);
+        await memberList.goto();
+        expect(await memberList.titles()).toEqual(['Members only']);
+        const memberView = new AnnouncementView(memberPage, closed);
+        await memberView.goto(membersOnlyId);
+        await expect(memberView.heading()).toHaveText('Members only');
+        await expect(memberPage).toHaveURL(new RegExp(`/announcement/view/${membersOnlyId}$`));
+        await gotoHome(memberPage, closed);
+        await expect(homeBlock(memberPage).articles).toHaveCount(1);
+        await expect(homeBlock(memberPage).first.titleLink).toHaveText('Members only');
+        await memberPage.close();
 
         // Control: the Moderator, the Author and the Reader each get the
         // access-denied page at both addresses and have no "Announcements"
@@ -346,14 +418,15 @@ test.describe('announcements', () => {
         await expect(list.addButton()).toBeVisible();
 
         // An empty save: the panel's fields, the email box unticked, no
-        // "Announcement Type"; "Save" is refused in place with the summary,
-        // its "Go to Title" button, "Jump to next error" and the message
-        // under "Title" (Fields; Rule 13).
+        // "Announcement Type"; "Save" is refused in place: the error count
+        // to the left of "Save" with "Jump to next error" (and, for a screen
+        // reader only, "Go to Title: …"), the message under "Title", the
+        // notice at the top right (Fields; Rule 13).
         let panel = await list.openAdd();
         await expect(panel.label(panel.titleField())).toHaveText(/^\s*Title\s*$/);
         await expect(panel.shortDescriptionField()).toContainText('A brief description to appear along with the announcement title.');
         await expect(panel.announcementField()).toContainText('The full text of the announcement.');
-        await expect(panel.imageField()).toBeVisible();
+        await panel.expectDropBoxShown();
         await expect(panel.label(panel.imageField())).toHaveText(/^\s*Image\s*$/);
         await expect(panel.expiryField()).toContainText(
             'The announcement will be displayed to readers until this date. Leave blank if the announcement should be displayed indefinitely.'
@@ -362,8 +435,9 @@ test.describe('announcements', () => {
         await expect(panel.sendEmailBox()).not.toBeChecked();
         await expect(panel.typeField()).toHaveCount(0);
         await expectNoticeTopRight(page, NOT_SAVED_ONE, () => panel.saveRefused('Please correct one error.'));
-        await expect(panel.errorLink(`Go to Title: ${REQUIRED}`)).toBeVisible();
-        await expect(panel.errorSummary().getByRole('button', {name: 'Jump to next error', exact: true})).toBeVisible();
+        await panel.expectErrorCountLeftOfSave();
+        await expect(panel.jumpButton()).toBeVisible();
+        await expectScreenReaderOnly(panel.errorLink(`Go to Title: ${REQUIRED}`), '"Go to Title: …"');
         await expect(panel.fieldError(panel.titleField())).toHaveText(REQUIRED);
         await expect(panel.fieldError(panel.expiryField())).toHaveCount(0);
 
@@ -386,6 +460,7 @@ test.describe('announcements', () => {
         await panel.fileInput().setInputFiles(notes);
         await expect(panel.refusedFile()).toContainText('notes.txt');
         await expect(panel.removeFileLink()).toBeVisible();
+        await expect(panel.removeFileLink()).toHaveText('REMOVE FILE', {useInnerText: true});
         await expect(panel.dropzoneError()).toHaveText(TYPE_REFUSED);
         await expect(panel.errorSummary()).toContainText('Please correct one error.');
         await expect(panel.saveButton()).toBeDisabled();
@@ -393,17 +468,18 @@ test.describe('announcements', () => {
         await panel.removeFileLink().click();
         await expect(panel.refusedFile()).toHaveCount(0);
         await expect(panel.dropzoneError()).toHaveCount(0);
+        await panel.expectDropBoxShown();
         await expect(panel.saveButton()).toBeEnabled();
         expect(uploads, 'the refused text file sent nothing').toHaveLength(0);
 
         // The first announcement, with a picture: the PNG shows a preview
-        // with "Alternate text"; saved, "Call for papers" is the only row
+        // with "Alternate text" and "Remove" in place of the upload box; saved, "Call for papers" is the only row
         // with "View", "Edit" and "Delete" alone (Rule 5).
         await panel.typeShortDescription('Deadline 1 June.');
         await panel.typeAnnouncement('Submissions are open until 1 June.');
         await panel.uploadImage(PNG);
         expect(uploads, 'the PNG is the one upload').toHaveLength(1);
-        await expect(panel.altTextInput()).toBeVisible();
+        await panel.expectPictureInPlaceOfDropBox();
         await panel.altTextInput().fill('Server logo');
         await expect(panel.sendEmailBox()).not.toBeChecked();
         await panel.save();
@@ -419,14 +495,15 @@ test.describe('announcements', () => {
 
         // The public pages, signed out: the summary with its picture,
         // title link, today's date, short description and "Read More"; the
-        // home page block with the same summary and its skip link; the
-        // announcement's page with breadcrumb, heading, date, the picture
+        // home page block with the same summary, its heading for a screen
+        // reader only, and its skip link; the announcement's page with breadcrumb, heading, date, the picture
         // above the text, the browser title and no other control (Rules 5,
         // 9, 10, 11).
         await publicList.goto();
         await expect(publicList.articles()).toHaveCount(1);
         let summary = publicList.summary('Call for papers');
         await expect(summary.image).toHaveAttribute('alt', 'Server logo');
+        await expectPictureDrawn(summary.image);
         await expect(summary.titleLink).toHaveText('Call for papers');
         await expect(summary.titleLink).toHaveAttribute('href', new RegExp(`/announcement/view/${callId}$`));
         await expect(summary.date).toHaveText(today);
@@ -437,13 +514,14 @@ test.describe('announcements', () => {
         expect(fs.existsSync(storedImage), `the picture is stored at ${storedImage}`).toBe(true);
         await gotoHome(visitor, tag);
         await expect(home.section).toBeVisible();
-        await expect(home.heading).toHaveText('Announcements');
+        await home.expectHeadingForScreenReader();
         await expect(home.articles).toHaveCount(1);
         await expect(home.first.titleLink).toHaveText('Call for papers');
         await expect(home.first.image).toHaveAttribute('alt', 'Server logo');
+        await expectPictureDrawn(home.first.image);
         await expect(home.first.date).toHaveText(today);
         await expect(home.first.summary).toContainText('Deadline 1 June.');
-        await expect(home.first.readMore).toBeVisible();
+        await expect(home.first.readMoreVisible).toHaveText('Read More');
         await expect(skipToAnnouncements(visitor)).toHaveText('Skip to announcements');
         await home.first.readMore.click();
         await expect(view.heading()).toHaveText('Call for papers');
@@ -451,6 +529,7 @@ test.describe('announcements', () => {
         await expect(view.breadcrumb()).toHaveText(/^\s*Home\s*\/\s*Announcements\s*\/\s*Call for papers\s*$/);
         await expect(view.date()).toHaveText(today);
         await expect(view.image()).toHaveAttribute('alt', 'Server logo');
+        await expectPictureDrawn(view.image());
         await expect(view.description()).toContainText('Submissions are open until 1 June.');
         expect(await view.article().locator('img, .description').evaluateAll((els) => els.map((e) => e.className))).toEqual([
             'obj_announcement_full_image',
@@ -469,8 +548,9 @@ test.describe('announcements', () => {
         // The second announcement, short description only, expiring
         // tomorrow: "Workshop" is the first row; signed out it is listed
         // first, its page shows the short description as its text, and the
-        // home page block shows it as a full summary with "Call for papers"
-        // under it as a title link with its date (Rules 4, 5, 10, 11).
+        // home page block shows it as a full summary and "Call for papers"
+        // as a title link with its date, beside it in a wide window and
+        // below it in a narrow one (Rules 4, 5, 10, 11).
         panel = await list.openAdd();
         await panel.titleInput().fill('Workshop');
         await panel.typeShortDescription('Registration open.');
@@ -494,6 +574,11 @@ test.describe('announcements', () => {
         expect(await home.moreTitles()).toEqual(['Call for papers']);
         await expect(home.moreDates.first()).toHaveText(today);
         await expect(home.more.first().locator('.summary')).toHaveCount(0);
+        await home.expectMoreStands('beside');
+        const wide = visitor.viewportSize();
+        await visitor.setViewportSize({width: 480, height: 900});
+        await home.expectMoreStands('below');
+        await visitor.setViewportSize(wide || {width: 1280, height: 720});
 
         // Edit: the panel opens with the row's values and tomorrow's date;
         // a new title saves in place, still first; signed out the same
@@ -524,6 +609,7 @@ test.describe('announcements', () => {
         await expect(home.articles).toHaveCount(1);
         await expect(home.first.titleLink).toHaveText('Call for papers');
         await expect(home.first.summary).toContainText('Deadline 1 June.');
+        await expect(home.first.readMoreVisible).toHaveText('Read More');
         await expect(home.more).toHaveCount(0);
         // "With no message": the page each address lands on reads exactly
         // as the Announcements page opened by its own address (the
@@ -557,25 +643,23 @@ test.describe('announcements', () => {
         await publicList.goto();
         expect(await publicList.titles()).toEqual(['Workshop 2027', 'Call for papers']);
 
-        // The picture removed: the preview with "Remove"; "Restore Original"
-        // is offered once "Remove" is pressed and brings the preview back
-        // (T-ojs-1's sequence, the panel opening with "Remove" alone);
+        // The picture removed: the preview with "Remove", no upload box and
+        // no "Restore Original"; "Remove" clears the preview and offers
+        // "Restore Original", which brings it and its alternate text back;
         // "Remove" then "Save" leaves the page and the summaries text-only
         // and deletes the file (Fields "Image"; Rule 15).
         panel = await list.openEdit('Call for papers');
-        await expect(panel.preview()).toBeVisible();
+        await panel.expectPictureInPlaceOfDropBox();
         await expect(panel.altTextInput()).toHaveValue('Server logo');
-        await expect(panel.removeButton()).toBeVisible();
-        await expect(panel.uploadFileButton()).toBeVisible();
         await expect(panel.restoreButton()).toHaveCount(0);
         await panel.removeButton().click();
-        await expect(panel.preview()).toHaveCount(0);
+        await panel.expectDropBoxShown();
         await expect(panel.restoreButton()).toBeVisible();
         await panel.restoreButton().click();
-        await expect(panel.preview()).toBeVisible();
+        await panel.expectPictureInPlaceOfDropBox();
         await expect(panel.altTextInput()).toHaveValue('Server logo');
         await panel.removeButton().click();
-        await expect(panel.preview()).toHaveCount(0);
+        await panel.expectDropBoxShown();
         await panel.save();
         await view.goto(callId);
         await expect(view.heading()).toHaveText('Call for papers');
@@ -641,10 +725,11 @@ test.describe('announcements', () => {
         const list = admin.list();
         const publicList = new PublicAnnouncements(visitor, tag);
         const view = new AnnouncementView(visitor, tag);
-        const home = homeBlock(visitor);
 
-        // "Search": one word in the title, one in the short description,
-        // the two together across texts, then the box cleared (Rule 4).
+        // "Search", typed without Enter: one word in the title, one in the
+        // short description, the two together across texts, the box emptied
+        // with the keyboard, then "workshop" and "Clear search phrase" (Rule
+        // 4).
         await admin.goto();
         await expect(list.rows()).toHaveCount(3);
         await list.search('call');
@@ -658,7 +743,16 @@ test.describe('announcements', () => {
         await expect(list.rows()).toHaveCount(0);
         await list.search('');
         await expect(list.rows()).toHaveCount(3);
-        expect((await list.rowTitles()).sort()).toEqual(['Call for papers', 'Reading group', 'Workshop']);
+        const allThree = ['Call for papers', 'Reading group', 'Workshop'];
+        await expect.poll(async () => (await list.rowTitles()).sort()).toEqual(allThree);
+        await expect(list.clearSearchButton()).toHaveCount(0);
+        await list.search('workshop');
+        await expect(list.rows()).toHaveCount(1);
+        await expect.poll(() => list.rowTitles()).toEqual(['Workshop']);
+        await expect(list.clearSearchButton()).toBeVisible();
+        await list.clearSearch();
+        await expect(list.rows()).toHaveCount(3);
+        await expect.poll(async () => (await list.rowTitles()).sort()).toEqual(allThree);
 
         // The empty types table: headed "Announcement Types" with its
         // "Name" column, reading "No announcement types have been
@@ -680,6 +774,7 @@ test.describe('announcements', () => {
         await types.windowSaveButton().click();
         await expect(types.nameError()).toBeVisible();
         await expect(types.nameInput('en')).toBeVisible();
+        await expect(types.rows()).toHaveCount(0);
 
         // Two types added: the toast and the row, twice (Rule 13).
         await types.nameInput('en').fill('Conference');
@@ -702,13 +797,16 @@ test.describe('announcements', () => {
         await types.nameInput('en').fill('Conference 2027');
         await types.save();
         await expect(types.toast('Announcement type edited.')).toBeVisible();
-        await admin.goto();
+        await page.reload();
+        await expect(admin.heading()).toHaveText('Announcements');
         await admin.openTypesTab();
         await expect.poll(() => admin.types().rowNames()).toEqual(['Conference 2027', 'Event']);
 
         // A typed announcement: the panel now offers "Announcement Type"
         // with the two round buttons, none chosen; "Event" chosen and
-        // saved is chosen again on the next edit (Fields; Rule 13).
+        // saved is chosen again on the next edit (Fields; Rule 13). That it
+        // cannot be cleared and that no reader's page prints it are A6's
+        // and A5's.
         await admin.openAnnouncementsTab();
         let panel = await list.openEdit('Workshop');
         await expect(panel.typeField()).toBeVisible();
@@ -717,7 +815,6 @@ test.describe('announcements', () => {
         await expect(panel.typeRadios()).toHaveCount(2);
         await expect(panel.typeRadio('Conference 2027')).toBeVisible();
         await expect(panel.typeRadio('Event')).toBeVisible();
-        await expect(panel.typeRadios().filter({has: page.locator(':checked')})).toHaveCount(0);
         await expect(panel.typeRadio('Conference 2027')).not.toBeChecked();
         await expect(panel.typeRadio('Event')).not.toBeChecked();
         await panel.typeRadio('Event').check();
@@ -730,6 +827,7 @@ test.describe('announcements', () => {
         await expect(publicList.summary('Workshop').titleLink).toBeVisible();
         await view.goto(workshopId);
         await expect(view.heading()).toHaveText('Workshop');
+        await expect(view.description()).toContainText('Registration open.');
 
         // A type removed: the confirm's sentence with "OK" and "Cancel";
         // "OK" removes the type with its toast and its row, "Conference
@@ -744,10 +842,13 @@ test.describe('announcements', () => {
         await expect(typesAgain.toast('Announcement type removed.')).toBeVisible();
         await expect(typesAgain.row('Event')).toHaveCount(0);
         await expect.poll(() => typesAgain.rowNames()).toEqual(['Conference 2027']);
-        await admin.goto();
 
-        // Control: the two untyped announcements are still listed and,
-        // signed out, still on the Announcements page (Rule 13).
+        // Control, after a reload (A28): the two untyped announcements are
+        // still listed and, signed out, still on the Announcements page
+        // (Rule 13).
+        await page.reload();
+        await expect(admin.heading()).toHaveText('Announcements');
+        await admin.openAnnouncementsTab();
         await expect(list.row('Call for papers')).toBeVisible();
         await expect(list.row('Reading group')).toBeVisible();
         await publicList.goto();
@@ -775,17 +876,28 @@ test.describe('announcements', () => {
         const publicList = new PublicAnnouncements(visitor, tag);
         const home = homeBlock(visitor);
 
-        // The two-language panel: the language button shows the French
-        // boxes, labelled "{Field} in French" (Fields; Rule 14).
+        // The two-language panel: the language button shows a second box
+        // beside each of the three, labelled "French", which a screen reader
+        // reads as "{Field} in French" (Fields; Rule 14).
         await admin.goto();
         await expect(list.rows()).toHaveCount(1);
         let panel = await list.openAdd();
         await expect(panel.titleInput('fr_CA')).toBeHidden();
         await panel.localeButton('French').click();
         await expect(panel.titleInput('fr_CA')).toBeVisible();
-        await expect(panel.label(panel.titleField('fr_CA'))).toContainText('Title in French');
-        await expect(panel.label(panel.shortDescriptionField('fr_CA'))).toContainText('Short Description in French');
-        await expect(panel.label(panel.announcementField('fr_CA'))).toContainText('Announcement in French');
+        await panel.expectSecondLanguageBox(panel.titleField('en'), panel.titleField('fr_CA'), 'French', 'Title in French');
+        await panel.expectSecondLanguageBox(
+            panel.shortDescriptionField('en'),
+            panel.shortDescriptionField('fr_CA'),
+            'French',
+            'Short Description in French'
+        );
+        await panel.expectSecondLanguageBox(
+            panel.announcementField('en'),
+            panel.announcementField('fr_CA'),
+            'French',
+            'Announcement in French'
+        );
 
         // A French-only save refused: the summary and the message under
         // "Title" (Fields "Title"; Rule 14).
@@ -817,9 +929,12 @@ test.describe('announcements', () => {
         await expect(home.first.titleLink).toHaveText('Appel à contributions');
         await expect(home.first.summary).toContainText('Date limite le 1er juin.');
         expect(await home.moreTitles()).toEqual(['Call for papers']);
+        await expect(home.moreDates.first()).toHaveText(isoDate(0));
 
         // An edit emptying the primary language is refused with "You must
-        // complete this field in English." under "Title" (Fields "Title").
+        // complete this field in English." under "Title"; the panel closed
+        // and the page reloaded (A11), the row reads "Second call" (Fields
+        // "Title"; Rule 6).
         await admin.goto({locale: 'en'});
         panel = await list.openEdit('Second call');
         await expect(panel.titleInput('en')).toHaveValue('Second call');
@@ -827,15 +942,21 @@ test.describe('announcements', () => {
         await panel.saveRefused('Please correct one error.');
         await expect(panel.fieldError(panel.titleField('en'))).toHaveText('You must complete this field in English.');
         await panel.close();
+        await page.reload();
+        await expect(admin.heading()).toHaveText('Announcements');
+        await expect(list.rows()).toHaveCount(2);
+        await expect.poll(() => list.rowTitles()).toEqual(['Second call', 'Call for papers']);
 
-        // A type in two languages: "Name" in English and in French; the
-        // French box alone is refused, the English one saves (Fields; Rule 13).
+        // A type in two languages: "Name" is offered in English; pressed, a
+        // second box shows under it with "French" in gray inside; the French
+        // one alone is refused, the English one saves (Fields; Rule 13).
         await admin.openTypesTab();
         const types = admin.types();
         await types.openAdd();
         await expect(types.nameInput('en')).toBeVisible();
-        await types.nameInput('en').focus();
-        await expect(types.nameInput('fr_CA')).toBeVisible();
+        await expect(types.nameInput('fr_CA')).toBeHidden();
+        await types.nameInput('en').click();
+        await types.expectSecondNameBox('fr_CA', 'French');
         await types.nameInput('fr_CA').fill('Conférence');
         await types.windowSaveButton().click();
         await expect(types.nameError()).toBeVisible();
@@ -851,7 +972,7 @@ test.describe('announcements', () => {
         expect(await publicList.titles()).toEqual(['Second call', 'Call for papers']);
         await expect(publicList.summary('Call for papers').summary).toContainText('Deadline 1 June.');
         // What the English page prints under "Second call", which has no
-        // English short description, is not the scenario's (T-ojs-2).
+        // English short description, is A17's.
     });
 
     test('S7: no announcement feed on a preprint server (absence)', async ({browser, baseURL, asUser, opsApi}, testInfo) => {
@@ -945,7 +1066,7 @@ test.describe('announcements', () => {
         // The positive read of "no message" above: the same box, the same
         // locator, now carries the refusal.
         await expect(panel.imageError()).toHaveText(IMAGE_REFUSED);
-        await expect(panel.errorLink(`Go to Image: ${IMAGE_REFUSED}`)).toBeVisible();
+        await expect(panel.errorLink(`Go to Image: ${IMAGE_REFUSED}`)).toHaveCount(1);
         await panel.close();
         await page.reload();
         await expect(admin.heading()).toHaveText('Announcements');
@@ -997,19 +1118,23 @@ test.describe('announcements', () => {
         await expect(publicList.container()).not.toContainText('Not a picture');
         for (const notice of added) {
             await expect(publicList.summary(notice.title).image).toHaveAttribute('alt', notice.alt);
+            await expectPictureDrawn(publicList.summary(notice.title).image, `the picture of "${notice.title}"`);
         }
         for (const notice of added) {
             await view.goto(ids[notice.title]);
             await expect(view.heading()).toHaveText(notice.title);
             await expect(view.image()).toHaveAttribute('alt', notice.alt);
+            await expectPictureDrawn(view.image(), `the picture of "${notice.title}"`);
         }
         await gotoHome(visitor, tag);
         await expect(home.articles).toHaveCount(1);
         await expect(home.first.titleLink).toHaveText('Notice 4');
         await expect(home.first.image).toHaveAttribute('alt', 'Picture 4');
+        await expectPictureDrawn(home.first.image);
 
-        // New pictures on an edit: "Remove", a new picture of the same type
-        // and a new alternate text; each "Save" closes the panel; signed
+        // New pictures on an edit: the picture previewed and no upload box;
+        // "Remove", a new picture of the same type, whose "Alternate text"
+        // starts empty, and a new alternate text; each "Save" closes the panel; signed
         // out, each page and summary shows the new description (Fields
         // "Image"; Rules 6, 15).
         const replaced = [
@@ -1020,10 +1145,11 @@ test.describe('announcements', () => {
         ];
         for (const notice of replaced) {
             panel = await list.openEdit(notice.title);
-            await expect(panel.preview()).toBeVisible();
+            await panel.expectPictureInPlaceOfDropBox();
             await panel.removeButton().click();
-            await expect(panel.preview()).toHaveCount(0);
+            await panel.expectDropBoxShown();
             await panel.uploadImage(notice.file);
+            await expect(panel.altTextInput()).toHaveValue('');
             await panel.altTextInput().fill(notice.alt);
             await panel.save();
             await expect(list.row(notice.title)).toBeVisible();
@@ -1080,12 +1206,18 @@ test.describe('announcements', () => {
         await expect(view.image()).toHaveAttribute('alt', 'New picture 1');
 
         // The picture removed after a refusal: the picture's address as the
-        // page prints it, then "Remove" and "Save": signed out, the page and
-        // the summary are text-only, and the file that address named is
-        // gone (Rule 15, footnote s8; Fields "Image").
+        // page prints it opens the picture; then "Remove" and "Save": signed
+        // out, the page and the summary are text-only, and the address no
+        // longer opens it, its file gone (Rule 15, footnote s8; Fields
+        // "Image").
         const copied = await view.image().getAttribute('src');
         expect(copied || '', 'the printed address names the stored file').toMatch(new RegExp(`/announcements/${ids['Notice 1']}\\.jpg(\\?|$)`));
         expect(stored(ids['Notice 1'], 'jpg')).toBe(true);
+        const pictureAt = async (address) => {
+            const answer = await visitor.request.get(new URL(address, visitor.url()).href, {failOnStatusCode: false});
+            return answer.ok() && /^image\//.test(answer.headers()['content-type'] || '');
+        };
+        expect(await pictureAt(copied), 'the copied address opens the picture').toBe(true);
         panel = await list.openEdit('Notice 1 revised');
         await expect(panel.preview()).toBeVisible();
         await panel.removeButton().click();
@@ -1099,6 +1231,7 @@ test.describe('announcements', () => {
         await expect(publicList.summary('Notice 1 revised').summary).toContainText('First notice.');
         await expect(publicList.summary('Notice 1 revised').image).toHaveCount(0);
         expect(stored(ids['Notice 1'], 'jpg'), 'the removed picture is gone from the public files').toBe(false);
+        expect(await pictureAt(copied), 'the copied address no longer opens the picture').toBe(false);
 
         // Another manager's save: the Site Administrator, from the side
         // menu, changes only "Title" of "Notice 2"; signed out, its page

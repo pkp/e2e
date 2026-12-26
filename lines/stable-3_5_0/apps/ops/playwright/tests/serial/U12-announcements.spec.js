@@ -1,56 +1,55 @@
 // @ts-check
 /**
- * @file playwright/tests/serial/U12-announcements.spec.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/tests/serial/U12-announcements.spec.js
  *
- * Announcements — the two scenarios that cannot run beside the parallel
- * OPS suite: S4 (the email and who gets it) drains the site's job queue
- * with `runJobs()`, which pops the SHARED queue and must never run while
- * parallel workers seed (patterns.md parallel lesson 7); S6 (the site's
- * announcements) ticks the site's own "Enable announcements", a setting
- * every test reading the site's home page would see, and restores it
+ * Announcements on stable-3_5_0 — the two scenarios that cannot run beside
+ * the parallel OPS suite: S4 (the email and who gets it) drains the site's
+ * job queue with `runJobs()`, which pops the SHARED queue and must never run
+ * while parallel workers seed (patterns.md parallel lesson 7); S6 (the
+ * site's announcements) ticks the site's own "Enable announcements", a
+ * setting every test reading the site's home page would see, and restores it
  * (PRINCIPLES A7, A9). On a preprint server the roles are the Preprint
  * Server Manager, the Moderator (the `sectionEditor` key), the Author and
  * the Reader; the Notifications row reads "A new announcement has been
  * created." here as on a journal.
- * Spec: docs/specs/U12-announcements.md
+ * Spec: lines/stable-3_5_0/docs/specs/U12-announcements.md
  *
- * Coverage boundaries are declared in the parallel suite's header
- * (playwright/tests/U12-announcements.spec.js); this file adds only:
- * - S4 reads the mail after the drain only; its "still nothing before
- *   the jobs run" is not read on a server (the OJS and OMP suites read it);
- * - S4's "Cancelled meeting" is read as listed and then gone, never as
- *   the first row (it may share a posted second with the add before it);
- *   its two failed jobs are told on Administration › "View Failed Jobs"
- *   by the announcement's number in the payload the page's own list load
+ * What the suite deliberately does not cover (register IDs) is declared in
+ * the parallel file's header (../U12-announcements.spec.js); of A18, S6
+ * reads only that no email comes. This file adds:
+ * - the list orders by the posted time, kept to the second, so S4 waits for
+ *   a new second before each "Save": "the first row" is then the newest
+ *   (scenarios.md: a shared posted second leaves the order arbitrary);
+ * - S4's two failed jobs are told on Administration › "View Failed Jobs" by
+ *   the announcement's number in the payload the page's own list load
  *   carries, the jobs run again after each five-second pause until both
  *   rows are listed;
  * - the "New Announcement" email's "full announcement" link carries the
  *   config `base_url` host (worker 0's port, seed-facts), so S4 opens the
  *   link's path on its own origin;
- * - S6's Tasks silence is not re-read (S4 reads it once on a server);
  * - the site's announcements and types are shared state across runs, so
  *   S6 removes the type it added before unticking and sweeps its rows in
  *   a `finally` (PRINCIPLES A7).
  *
- * S4 carries `@solo` and runs alone in the `ops-solo` project: it deletes
- * an announcement before its jobs run, and another serial worker's drain
- * could run those jobs while the announcement still exists, mailing
- * "Cancelled meeting" (patterns.md parallel lesson 7; flake-1130 u12s4);
- * its own drains are then the only ones, so the deleted announcement's
- * failed jobs are read with "Failed At" inside them.
+ * S4 carries `@solo` and runs alone in the `ops-solo` project: it reads that
+ * no mail has come before the jobs run, and deletes an announcement before
+ * its jobs run; another serial worker's drain could send the first and run
+ * the second's while the announcement still exists, mailing "Cancelled
+ * meeting" (patterns.md parallel lesson 7). Its own drains are then the only
+ * ones, so the deleted announcement's failed jobs are read with "Failed At"
+ * inside them.
  *
  * S6 carries `@solo` and runs alone in the `ops-solo` project: its notices
  * ("Announcement type added.", "…removed.") are the Site
  * Administrator's, and a notice waits on the server until a page of the
  * same account fetches it (lib/pkp NotificationHandler::fetchNotification
  * takes and deletes them all), so another serial test's `admin` page
- * could take it first (parallel lesson 2); S6 also changes site-wide
- * state (flake-s26 fixAD).
+ * could take it first (parallel lesson 2); S6 also changes site-wide state.
  *
  * Mailpit is shared across fleets and workers: every read is scoped by a
  * throwaway recipient (or `admin@mail.test` for the site administrator,
- * with the run's tag as the content marker), and every silence rides on a
- * message delivered by the same queue drain.
+ * with the run's tag as the content marker where the mail carries one), and
+ * every silence rides on a message delivered by the same queue drain.
  */
 const {test, expect} = require('../../support/fixtures.js');
 const {ProfilePage, SAVED_MESSAGE} = require('../../../../../shared/playwright/pages/ProfilePage.js');
@@ -96,12 +95,15 @@ async function signedOut(browser, baseURL) {
     return browser.newContext({baseURL, storageState: {cookies: [], origins: []}, reducedMotion: 'reduce'});
 }
 
+/** When the last "Save" of an "Add Announcement" answered (this file's own clock). */
+let postedBy = 0;
+
 /**
  * Add an announcement through the panel: title, short description, the
- * email box as asked; the row is listed. Its position is not read here: two
- * adds within one second share a posted second and the list's order among
- * them is arbitrary (scenarios.md); S2 reads positions with public reads
- * between the adds.
+ * email box as asked; the panel closes and the row is the list's first. The
+ * list orders by the posted time, kept to the second, so the "Save" waits
+ * until the clock (the install's own, the same machine) has left the second
+ * the one before was posted in, as S8 does.
  */
 async function addAnnouncement(list, {title, shortDescription, sendEmail = false}) {
     const panel = await list.openAdd();
@@ -114,8 +116,12 @@ async function addAnnouncement(list, {title, shortDescription, sendEmail = false
     } else {
         await expect(panel.sendEmailBox()).not.toBeChecked();
     }
+    const nextSecond = Math.floor(postedBy / 1000) * 1000 + 1000;
+    await expect.poll(() => Date.now(), {message: 'a new posted second'}).toBeGreaterThanOrEqual(nextSecond);
     const id = await panel.save();
+    postedBy = Date.now();
     await expect(list.row(title)).toBeVisible();
+    await expect.poll(() => list.rowTitles().then((titles) => titles[0]), {message: `"${title}" is the first row`}).toBe(title);
     return id;
 }
 
@@ -217,23 +223,28 @@ test.describe('announcements (queued email; the site)', () => {
         await expect(pair.email).not.toBeChecked();
 
         // An announcement without the email, then one with it: each is
-        // the first row; signed out, the second is already public (Rules
-        // 5, 17; Fields "Send Email").
+        // the first row; signed out, the second is already public, while
+        // nothing has reached the mail catcher (the drain below, which
+        // mails the same addresses, is the control) (Rules 5, 17; Fields
+        // "Send Email"; Side effects).
         const admin = new AnnouncementsPage(page, tag);
         const list = admin.list();
         await admin.goto();
         await addAnnouncement(list, {title: 'Board meeting', shortDescription: 'Agenda to follow.'});
         const callId = await addAnnouncement(list, {title: 'Call for papers', shortDescription: 'Deadline 1 June.', sendEmail: true});
-        expect((await list.rowTitles()).sort()).toEqual(['Board meeting', 'Call for papers']);
+        await expect.poll(() => list.rowTitles()).toEqual(['Call for papers', 'Board meeting']);
         const visitor = await (await signedOut(browser, baseURL)).newPage();
         const publicList = new PublicAnnouncements(visitor, tag);
         await publicList.goto();
-        expect((await publicList.titles()).sort()).toEqual(['Board meeting', 'Call for papers']);
+        expect(await publicList.titles()).toEqual(['Call for papers', 'Board meeting']);
+        const nobodyYet = [manager, reader, author, moderator].map(mailOf).concat(ADMIN_MAIL);
+        for (const to of nobodyYet) {
+            expect(await pkpMail.count({to, contains: tag}), `no mail to ${to} before the jobs run`).toBe(0);
+        }
 
         // Deleted before the jobs run: "Cancelled meeting", added with the
-        // email box ticked, is listed; "Delete", then "Yes": the row is
-        // gone (Rule 7; Side effects). Its position is not read (the
-        // posted second it may share, above).
+        // email box ticked, is the first row; "Delete", then "Yes": the row
+        // is gone (Rule 7; Side effects).
         const cancelledId = await addAnnouncement(list, {title: 'Cancelled meeting', sendEmail: true});
         await expect(list.rows()).toHaveCount(3);
         await list.deleteAnnouncement('Cancelled meeting');
@@ -378,7 +389,6 @@ test.describe('announcements (queued email; the site)', () => {
         test.slow();
         test.setTimeout(300_000);
         const tag = makeTag('s6', testInfo);
-        const manager = `${tag}mg`;
         await opsApi.createContext({
             tag,
             enableAnnouncements: true,
@@ -386,6 +396,8 @@ test.describe('announcements (queued email; the site)', () => {
         });
         const page = await (await asUser('admin')).newPage();
         const visitor = await (await signedOut(browser, baseURL)).newPage();
+        // The address of the site's Announcements page, as a link names it.
+        const siteListAddress = new RegExp(`/${SITE}(/en)?/announcement$`);
         const site = new SiteAnnouncementsTab(page);
         const sitePublic = new PublicAnnouncements(visitor, SITE);
         const siteHome = homeBlock(visitor);
@@ -424,6 +436,10 @@ test.describe('announcements (queued email; the site)', () => {
             await form.enableBox().check();
             await form.typeIntroduction('News from the site.');
             await form.countInput().fill('1');
+            await page.evaluate(() => {
+                // @ts-ignore a marker on the window the save must not reload away
+                window.__u12NoReload = true;
+            });
             await form.save();
             await site.openSideTab('items');
             const list = site.list();
@@ -432,12 +448,18 @@ test.describe('announcements (queued email; the site)', () => {
             await expect(list.addButton()).toBeVisible();
             await site.openSideTab('types');
             await expect(site.types().emptyMessage()).toBeVisible();
+            // @ts-ignore the marker
+            expect(await page.evaluate(() => window.__u12NoReload), 'the page was not reloaded').toBe(true);
 
             // A site announcement, with the email box ticked: the only row;
-            // found by "Search"; edited in place (Rules 4–6, 16).
+            // "Search" finds nothing for "workshop" and the row for
+            // "maintenance"; edited in place (Rules 4–6, 16).
             await site.openSideTab('items');
             const siteId = await addAnnouncement(list, {title: 'Site maintenance', shortDescription: 'Sunday morning.', sendEmail: true});
             await expect(list.rows()).toHaveCount(1);
+            await list.search('workshop');
+            await expect(list.emptyMessage()).toBeVisible();
+            await expect(list.rows()).toHaveCount(0);
             await list.search('maintenance');
             await expect(list.rows()).toHaveCount(1);
             await expect.poll(() => list.rowTitles()).toEqual(['Site maintenance']);
@@ -449,9 +471,11 @@ test.describe('announcements (queued email; the site)', () => {
 
             // The site's pages on: the site's Announcements page with its
             // heading, introduction and the summary; the site's home page
-            // block and skip link; "Read More" opens the announcement's
-            // page; the scratch server's pages show none of it (Rules 1,
-            // 9–11, 16).
+            // block, its heading for a screen reader only, and skip link, and
+            // no link to the site's Announcements page; "Read More" opens the
+            // announcement's page, whose breadcrumb carries that link and
+            // opens the page; the scratch server's pages show none of it
+            // (Rules 1, 9–11, 16).
             await sitePublic.goto();
             await expect(sitePublic.heading()).toHaveText('Announcements');
             await expect(sitePublic.container()).toContainText('News from the site.');
@@ -462,15 +486,25 @@ test.describe('announcements (queued email; the site)', () => {
             await expect(summary.readMoreVisible).toHaveText('Read More');
             await gotoHome(visitor, SITE);
             await expect(siteHome.section).toBeVisible();
-            await expect(siteHome.heading).toHaveText('Announcements');
+            await siteHome.expectHeadingForScreenReader();
             await expect(siteHome.articles).toHaveCount(1);
             await expect(siteHome.first.titleLink).toHaveText('Site maintenance on Sunday');
             await expect(siteHome.first.summary).toContainText('Sunday morning.');
+            await expect(siteHome.first.readMoreVisible).toHaveText('Read More');
             await expect(skipToAnnouncements(visitor)).toHaveText('Skip to announcements');
+            const siteListLinks = async () =>
+                visitor.locator('a[href]').evaluateAll((links) => links.map((a) => /** @type {HTMLAnchorElement} */ (a).pathname));
+            expect((await siteListLinks()).filter((path) => siteListAddress.test(path)), 'no link to the Announcements page').toEqual([]);
             await siteHome.first.readMore.click();
             const siteView = new AnnouncementView(visitor, SITE);
             await expect(siteView.heading()).toHaveText('Site maintenance on Sunday');
             await expect(visitor).toHaveURL(new RegExp(`/${SITE}/(en/)?announcement/view/${siteId}$`));
+            // The same read on this page finds the breadcrumb's link.
+            expect((await siteListLinks()).filter((path) => siteListAddress.test(path))).toHaveLength(1);
+            await siteView.breadcrumb().getByRole('link', {name: 'Announcements', exact: true}).click();
+            await expect(visitor).toHaveURL(siteListAddress);
+            await expect(sitePublic.heading()).toHaveText('Announcements');
+            expect(await sitePublic.titles()).toEqual(['Site maintenance on Sunday']);
             const serverPublic = new PublicAnnouncements(visitor, tag);
             await serverPublic.goto();
             await expect(serverPublic.articles()).toHaveCount(0);
@@ -479,25 +513,26 @@ test.describe('announcements (queued email; the site)', () => {
             await expect(homeBlock(visitor).section).toHaveCount(0);
             await expect(visitor.locator('.pkp_structure_main')).not.toContainText('Site maintenance');
 
-            // Control first, so the silence below rides on it: "Server
-            // notice", added on the scratch server with the email box
-            // ticked, mails the Site Administrator, who holds a role there
-            // (Actors row 6).
-            const managerPage = await (await asUser(manager)).newPage();
-            const serverAdmin = new AnnouncementsPage(managerPage, tag);
+            // A server's announcement beside it, the control the silence
+            // below rides on: "Journal notice", added on the scratch
+            // server's Announcements page with the email box ticked, is the
+            // first row (Rule 5).
+            const serverPage = await (await asUser('admin')).newPage();
+            const serverAdmin = new AnnouncementsPage(serverPage, tag);
             await serverAdmin.goto();
-            await addAnnouncement(serverAdmin.list(), {title: `Server notice ${tag}`, shortDescription: 'From the server.', sendEmail: true});
-            await managerPage.close();
+            await addAnnouncement(serverAdmin.list(), {title: 'Journal notice', sendEmail: true});
+            await serverPage.close();
 
             // No email: the site's background jobs run; the mail catcher
             // holds no email titled "Site maintenance" for the Site
-            // Administrator, read after the server's notice arrived
-            // (Actors row 6; Rule 16).
+            // Administrator, read after "Journal notice", which the same run
+            // did email to them, a role holder in the scratch server, had
+            // arrived (the control) (Actors row 6; Rule 16).
             runJobs();
             await pkpMail.expectNone({
                 to: ADMIN_MAIL,
                 subject: 'Site maintenance',
-                afterControl: {to: ADMIN_MAIL, subject: `Server notice ${tag}`},
+                afterControl: {to: ADMIN_MAIL, subject: 'Journal notice', contains: tag},
             });
             expect(await pkpMail.count({to: ADMIN_MAIL, contains: 'Sunday morning.'}), 'no site announcement mail').toBe(0);
 

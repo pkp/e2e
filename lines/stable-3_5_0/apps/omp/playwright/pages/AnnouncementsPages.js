@@ -1,12 +1,12 @@
 // @ts-check
 /**
- * @file playwright/pages/AnnouncementsPages.js
+ * @file lines/stable-3_5_0/apps/omp/playwright/pages/AnnouncementsPages.js
  *
- * OMP-local Page Objects for the Announcements feature
- * (spec: docs/specs/U12-announcements.md). The OJS and OPS suites keep their
- * own copies (PRINCIPLES M1); the shared settings form, list panel, side
- * panel, types grid and public templates are lib/pkp's at the pinned tips,
- * so the shapes match, with the press's own strings where they differ
+ * OMP-local Page Objects for the Announcements feature of stable-3_5_0
+ * (spec: lines/stable-3_5_0/docs/specs/U12-announcements.md). The OJS and
+ * OPS suites keep their own copies (PRINCIPLES M1); the settings form, list
+ * panel, side panel, types grid and public templates are lib/pkp's, so the
+ * shapes match, with the press's own strings where they differ
  * ("Additional Information" for the introduction, OMP1; the "Edit" link's
  * screen-reader span "Open a new page to edit this information").
  *
@@ -16,32 +16,103 @@
  *   on Administration › Site Settings › Announcements › "Settings".
  * - AnnouncementsPage — the press's Announcements page
  *   (`management/settings/announcements`): heading, the two tabs, the
- *   list panel (`AnnouncementsList`) and the types grid
+ *   list panel (`AnnouncementsList`, its "Search" filtered by the keys
+ *   typed alone, "Clear search phrase") and the types grid
  *   (`AnnouncementTypesGrid`).
  * - AnnouncementPanel — the "Add Announcement" / "Edit Announcement" side
  *   panel: "Title", the two TinyMCE boxes, "Image" with its preview,
  *   "Expiry Date", "Announcement Type", "Send Email", the language button,
- *   the refusal summary, "Save" and "Close".
+ *   the refusal summary, "Save" and "Close"; an "Add Announcement" save
+ *   waits for a posted second of its own, so the newest row is the first.
  * - AnnouncementTypeWindow — the legacy "Add Announcement Type" / "Edit"
  *   window ("Name" per language, "Save", "Cancel").
  * - PublicAnnouncements — the visitor's side: the Announcements page, an
- *   announcement's page, the home page block and the header item, on a
- *   press and on the site.
- * - sideMenuLabels — the editorial side menu's entries, in order.
+ *   announcement's page, the home page block (its heading for a screen
+ *   reader only, its two halves side by side or one under the other), the
+ *   header item, and the Login page a press closed to visitors shows
+ *   instead, on a press and on the site.
+ * - expectScreenReaderOnly / expectPictureDrawn — a part clipped for a
+ *   screen reader, which `toBeVisible()` passes on; a picture the browser
+ *   loaded.
+ * - sideMenuLabels / sideMenuDrawings — the editorial side menu's entries
+ *   and their icons, in order.
  *
- * Labels are the live locale strings; DOM shapes from lib/ui-library
- * src/components/ListPanel/announcements/*, src/components/Form/*,
- * lib/pkp/templates/frontend/{pages,objects}/announcement*.tpl and the
- * AnnouncementTypeGridHandler's grid, confirmed against the running OMP
- * app while this suite was built (2026-09-17). Locators for every screen
- * were first found by the U12 claim-check scripts
- * (shared/playwright/checks/U12/) and the tomp shape probe.
+ * Labels are the live locale strings; DOM shapes confirmed against the
+ * running stable-3_5_0 OMP app by the claim check (the kept scripts under
+ * lines/stable-3_5_0/shared/playwright/checks/U12-stable-3_5_0/, 2026-12-25)
+ * and while this suite was run.
  */
 const {expect} = require('@playwright/test');
 const {waitForJQueryIdle} = require('../../../../shared/playwright/support/legacy.js');
 const {tabAddressWritten} = require('../../../../shared/playwright/support/vue-tabs.js');
 
 const T = 30_000;
+
+/** When the last "Save" of an "Add Announcement" answered, in this worker. */
+let lastAddAt = 0;
+
+/**
+ * The part is on the page for a screen reader only: `toBeVisible()` passes
+ * on it (lines/stable-3_5_0/NOTES.md), so its clipping is read, once the
+ * page's style sheets are in (patterns.md parallel lesson 16). The back
+ * office shrinks such a part to a pixel; the reader's pages keep its box and
+ * clip it (`clip: rect(1px, …)`).
+ *
+ * @param {import('@playwright/test').Locator} locator one element
+ * @param {string} what the part, for the message
+ */
+async function expectScreenReaderOnly(locator, what) {
+    await expect(locator, `${what} is on the page`).toHaveCount(1, {timeout: T});
+    await locator.page().waitForLoadState('load');
+    await expect
+        .poll(
+            () =>
+                locator.evaluate((el) => {
+                    for (let e = el; e && e !== document.body; e = e.parentElement) {
+                        const box = e.getBoundingClientRect();
+                        const style = getComputedStyle(e);
+                        if (style.overflow === 'hidden' && box.width <= 1 && box.height <= 1) {
+                            return 'clipped';
+                        }
+                        if (style.position === 'absolute' && /^rect\(1px,? 1px,? 1px,? 1px\)$/.test(style.clip)) {
+                            return 'clipped';
+                        }
+                    }
+                    const box = el.getBoundingClientRect();
+                    return `drawn ${Math.round(box.width)}x${Math.round(box.height)}`;
+                }),
+            {message: `${what} is for a screen reader only`, timeout: T}
+        )
+        .toBe('clipped');
+}
+exports.expectScreenReaderOnly = expectScreenReaderOnly;
+
+/** The picture is on screen and the browser has loaded its file. */
+exports.expectPictureDrawn = async function expectPictureDrawn(image, what = 'the picture') {
+    await expect(image, `${what} is on screen`).toBeVisible({timeout: T});
+    await expect
+        .poll(() => image.evaluate((img) => (img.complete ? img.naturalWidth : 0)), {message: `${what} is loaded`, timeout: T})
+        .toBeGreaterThan(0);
+};
+
+/**
+ * `second` stands where `place` says from `first`: 'beside' it (to its
+ * right, on the same lines) or 'below' it.
+ */
+async function expectStands(first, second, place, message) {
+    await first.page().waitForLoadState('load');
+    await expect
+        .poll(
+            async () => {
+                const [a, b] = [await first.boundingBox(), await second.boundingBox()];
+                if (!a || !b) return 'not drawn';
+                if (b.x >= a.x + a.width - 2 && b.y < a.y + a.height && a.y < b.y + b.height) return 'beside';
+                return b.y >= a.y + a.height - 2 ? 'below' : JSON.stringify({a, b});
+            },
+            {message, timeout: T}
+        )
+        .toBe(place);
+}
 
 /** The Website settings page on a context, with the locale segment. */
 function websiteSettingsUrl(contextPath, locale = 'en') {
@@ -74,15 +145,19 @@ function sideMenuEntry(page, label) {
 exports.sideMenuEntry = sideMenuEntry;
 
 /**
- * The notices at the top right of the back office (`.app__notifications`)
- * reading `text`, such as a refused form's "The form was not saved because
- * 1 error(s) were encountered. …" (Fields). They are the page's own
- * client-side toasts, gone about five seconds after they show.
+ * Each side menu entry's icon drawing (its `svg path`s' `d`, joined; '' for
+ * an entry with no icon), in the order of `sideMenuLabels`.
  */
-function pageNotices(page, text) {
-    return page.locator('.app__notifications .pkpNotification').filter({hasText: text});
+async function sideMenuDrawings(page) {
+    const nav = page.getByRole('navigation', {name: 'Site Navigation'});
+    await expect(nav).toBeVisible({timeout: T});
+    return nav
+        .locator('[role="button"]')
+        .evaluateAll((entries) =>
+            entries.map((entry) => [...entry.querySelectorAll('svg path')].map((p) => p.getAttribute('d') || '').join(' '))
+        );
 }
-exports.pageNotices = pageNotices;
+exports.sideMenuDrawings = sideMenuDrawings;
 
 /**
  * Wait until a TinyMCE editor is initialized and return its body (inside
@@ -184,6 +259,11 @@ class AnnouncementSettingsForm {
         return this.root.locator('.pkpFormErrors');
     }
 
+    /** "Jump to next error", drawn beside the error count. */
+    jumpButton() {
+        return this.errorSummary().getByRole('button', {name: 'Jump to next error', exact: true});
+    }
+
     /** The form's "Save". */
     saveButton() {
         return this.root.getByRole('button', {name: 'Save', exact: true});
@@ -191,7 +271,13 @@ class AnnouncementSettingsForm {
 
     /** Press "Save" and wait for the "Saved" status (patterns.md pitfall 14). */
     async save() {
+        // "Saved" stays up for five seconds, so a second save within them needs the save's own answer.
+        const saved = this.page.waitForResponse(
+            (r) => /\/api\/v1\/(contexts\/\d+|site)$/.test(r.url()) && r.request().method() === 'POST' && r.ok(),
+            {timeout: T}
+        );
         await this.saveButton().click();
+        await saved;
         await expect(this.root.locator('[role="status"]').filter({hasText: 'Saved'})).toBeVisible({timeout: T});
     }
 
@@ -337,6 +423,12 @@ exports.AnnouncementsPage = class AnnouncementsPage {
         await expect(this.list().panel()).toBeVisible({timeout: T});
     }
 
+    /** Reload the page; it opens again on the tab it was on. */
+    async reload() {
+        await this.page.reload();
+        await expect(this.heading()).toBeVisible({timeout: T});
+    }
+
     /** A top tab of the page: "Announcements" or "Announcement Types". */
     tab(name) {
         return this.page.getByRole('tab', {name, exact: true});
@@ -420,19 +512,49 @@ exports.AnnouncementsList = class AnnouncementsList {
         return this.panel().locator('.pkpPagination');
     }
 
-    /**
-     * Type `phrase` in "Search" and press Enter (the box commits on Enter
-     * alone), bounded by the list's own fetch answering.
-     */
-    async search(phrase) {
-        const fetched = this.page.waitForResponse(
-            (r) => /\/api\/v1\/announcements\?/.test(r.url()) && r.request().method() === 'GET',
+    /** "Clear search phrase", beside the box while it holds a phrase. */
+    clearSearchButton() {
+        return this.panel().getByRole('button', {name: 'Clear search phrase', exact: true});
+    }
+
+    /** The list's own fetch for `phrase` ('' for the whole list) answering OK. */
+    fetchedFor(phrase) {
+        return this.page.waitForResponse(
+            (r) =>
+                /\/api\/v1\/announcements\?/.test(r.url()) &&
+                r.request().method() === 'GET' &&
+                (new URL(r.url()).searchParams.get('searchPhrase') || '') === phrase &&
+                r.ok(),
             {timeout: T}
         );
-        await this.searchBox().fill(phrase);
-        await this.searchBox().press('Enter');
-        const response = await fetched;
-        expect(response.ok(), `search answered ${response.status()}`).toBe(true);
+    }
+
+    /**
+     * Type `phrase` in "Search" in place of what it holds ('' empties the
+     * box with the keyboard), without Enter: the list filters a moment after
+     * the last key and on keys alone, so never `fill()`. Bounded by the
+     * list's fetch for that very phrase (Rule 4).
+     */
+    async search(phrase) {
+        const fetched = this.fetchedFor(phrase);
+        await this.searchBox().click();
+        await this.page.keyboard.press('ControlOrMeta+A');
+        if (phrase) {
+            await this.searchBox().pressSequentially(phrase);
+        } else {
+            await this.page.keyboard.press('Delete');
+        }
+        await expect(this.searchBox()).toHaveValue(phrase);
+        await fetched;
+    }
+
+    /** Press "Clear search phrase": the box is empty and the whole list is fetched. */
+    async clearSearch() {
+        const fetched = this.fetchedFor('');
+        await this.clearSearchButton().click();
+        await fetched;
+        await expect(this.searchBox()).toHaveValue('');
+        await expect(this.clearSearchButton()).toHaveCount(0);
     }
 
     /** A row's "View" (a link to the public page). */
@@ -467,8 +589,8 @@ exports.AnnouncementsList = class AnnouncementsList {
     }
 
     /**
-     * Add an announcement through the panel: the fields, then "Save";
-     * the new row is waited for. Returns the saved announcement (the API's
+     * Add an announcement through the panel: the fields, then "Save"; the
+     * new row is the list's first (Rule 5). Returns the saved announcement (the API's
      * answer: `id` among others).
      */
     async add({title, shortDescription = null, announcement = null, dateExpire = null, sendEmail = false}) {
@@ -478,8 +600,14 @@ exports.AnnouncementsList = class AnnouncementsList {
             await panel.sendEmailBox().check();
         }
         const saved = await panel.save();
-        await expect(this.row(title)).toHaveCount(1, {timeout: T});
+        await this.expectFirst(title);
         return saved;
+    }
+
+    /** The row reading `title` is listed once, and first. */
+    async expectFirst(title) {
+        await expect(this.row(title)).toHaveCount(1, {timeout: T});
+        await expect(this.titles().first()).toHaveText(title, {timeout: T});
     }
 
     /** The "Delete Announcement" dialog. */
@@ -601,6 +729,20 @@ exports.AnnouncementPanel = class AnnouncementPanel {
         return field.locator('.pkpFormFieldLabel, legend').first();
     }
 
+    /**
+     * A second language's box stands beside the first's, labelled with the
+     * language alone ("French"); a screen reader reads `spoken` ("Title in
+     * French") in its place (Fields; Rule 14).
+     */
+    async expectSecondLanguageBox(first, second, language, spoken) {
+        await expect(second).toBeVisible({timeout: T});
+        const label = this.label(second);
+        await expect(label.locator('[aria-hidden="true"]').first()).toHaveText(language);
+        await expect(label.locator('.-screenReader').first()).toHaveText(spoken);
+        await expectScreenReaderOnly(label.locator('.-screenReader').first(), `"${spoken}"`);
+        await expectStands(first, second, 'beside', `the box of "${spoken}" stands beside the first language's`);
+    }
+
     /** A field's hint under its label. */
     description(field) {
         return field.locator('.pkpFormField__description');
@@ -614,6 +756,21 @@ exports.AnnouncementPanel = class AnnouncementPanel {
     /** The refusal summary next to "Save" ("Please correct one error." and its buttons). */
     errorSummary() {
         return this.dialog().locator('.pkpFormErrors');
+    }
+
+    /** A "Go to {field}: {message}" button of the summary, for a screen reader only. */
+    errorLink(text) {
+        return this.errorSummary().getByRole('button', {name: text, exact: true});
+    }
+
+    /** "Jump to next error", drawn beside the error count. */
+    jumpButton() {
+        return this.errorSummary().getByRole('button', {name: 'Jump to next error', exact: true});
+    }
+
+    /** The error count stands at the foot of the panel, to the left of "Save" (Fields). */
+    async expectErrorCountLeftOfSave() {
+        await expectStands(this.errorSummary(), this.saveButton(), 'beside', 'the error count stands to the left of "Save"');
     }
 
     /** The footer's "Save". */
@@ -719,6 +876,35 @@ exports.AnnouncementPanel = class AnnouncementPanel {
         return this.imageField().getByRole('button', {name: 'Upload File', exact: true});
     }
 
+    /**
+     * The drop box with its "Upload File": beside a picture it stays in the
+     * page for a screen reader alone (`.-screenReader`, clipped to a pixel),
+     * which Playwright still counts as visible.
+     */
+    dropBoxArea() {
+        return this.imageField()
+            .locator('.pkpFormField--upload__control > div')
+            .filter({has: this.page.locator('.pkpFormField--upload__addFile')});
+    }
+
+    /** The empty drop box and "Upload File" are on screen, and no picture is. */
+    async expectDropBoxShown() {
+        await expect(this.preview()).toHaveCount(0);
+        await expect(this.altTextInput()).toHaveCount(0);
+        await expect(this.dropBoxArea()).not.toHaveClass(/-screenReader/);
+        await expect(this.dropBoxArea().getByText('Drop files here to upload', {exact: true})).toBeVisible();
+        await expect(this.uploadFileButton()).toBeVisible();
+    }
+
+    /** A picture, "Alternate text" and "Remove" stand in place of the drop box (Fields "Image"). */
+    async expectPictureInPlaceOfDropBox() {
+        await expect(this.preview()).toBeVisible();
+        await expect(this.altTextInput()).toBeVisible();
+        await expect(this.removeImageButton()).toBeVisible();
+        await expect(this.dropBoxArea()).toHaveClass(/-screenReader/);
+        await expectScreenReaderOnly(this.dropBoxArea(), 'the upload box');
+    }
+
     /** The preview picture. */
     preview() {
         return this.imageField().locator('.pkpFormField--upload__preview img');
@@ -744,9 +930,17 @@ exports.AnnouncementPanel = class AnnouncementPanel {
     /**
      * Press "Save" and wait for the announcements API to answer OK and the
      * panel to close (Rules 5, 6). Returns the API's answer (the saved
-     * announcement with its `id`).
+     * announcement with its `id`). The list orders by the posted time, kept
+     * to the second, so an "Add Announcement" save first waits until the
+     * clock (the install's own, the same machine) has left the second the
+     * one before was posted in.
      */
     async save() {
+        const adding = this.name === 'Add Announcement';
+        if (adding) {
+            const nextSecond = Math.floor(lastAddAt / 1000) * 1000 + 1000;
+            await expect.poll(() => Date.now(), {message: 'a new posted second'}).toBeGreaterThanOrEqual(nextSecond);
+        }
         const saved = this.page.waitForResponse(
             (r) => /\/api\/v1\/announcements(\/\d+)?$/.test(r.url()) && r.request().method() === 'POST',
             {timeout: T}
@@ -754,6 +948,9 @@ exports.AnnouncementPanel = class AnnouncementPanel {
         await this.saveButton().click();
         const response = await saved;
         expect(response.ok(), `announcement save answered ${response.status()}`).toBe(true);
+        if (adding) {
+            lastAddAt = Date.now();
+        }
         const body = await response.json();
         await expect(this.dialog()).toHaveCount(0, {timeout: T});
         return body;
@@ -879,11 +1076,6 @@ exports.AnnouncementTypesGrid = class AnnouncementTypesGrid {
         await expect(dialog).toHaveCount(0, {timeout: T});
         await waitForJQueryIdle(this.page);
     }
-
-    /** The notice at the top right of the screen ("Announcement type added." and its siblings). */
-    toast(text) {
-        return this.page.locator('[class*="notification"]:visible').filter({hasText: text}).first();
-    }
 };
 
 exports.AnnouncementTypeWindow = class AnnouncementTypeWindow {
@@ -909,6 +1101,16 @@ exports.AnnouncementTypeWindow = class AnnouncementTypeWindow {
     /** "Name" in `locale` (the French twin shows once the English box is focused). */
     nameInput(locale = 'en') {
         return this.dialog().locator(`input[name="name[${locale}]"]`);
+    }
+
+    /**
+     * The second language's box shows under the first, once that has the
+     * focus, with the language's name in gray inside it (Fields).
+     */
+    async expectSecondNameBox(locale, language) {
+        await expect(this.nameInput(locale)).toBeVisible({timeout: T});
+        await expect(this.nameInput(locale)).toHaveAttribute('placeholder', language);
+        await expectStands(this.nameInput('en'), this.nameInput(locale), 'below', `the ${language} box stands under the first`);
     }
 
     /** The window's heading. */
@@ -1007,6 +1209,24 @@ exports.PublicAnnouncements = class PublicAnnouncements {
         await expect(this.page.locator('#navigationPrimary')).toHaveCount(0);
     }
 
+    /**
+     * The address sends a signed-out visitor to the Login page of a press
+     * closed to visitors (Actors row 4).
+     */
+    async expectLoginPage(contextPath, url) {
+        await this.page.goto(url);
+        await expect(this.page).toHaveURL(new RegExp(`/index\\.php/${contextPath}/(en/)?login\\?source=`));
+        await expect(this.page.locator('form#login')).toBeVisible({timeout: T});
+        await expect(this.heading()).toHaveText('Login');
+    }
+
+    /** The paths every link of the page leads to (server-rendered, so settled after a navigation). */
+    async linkPaths() {
+        return this.page
+            .locator('a[href]')
+            .evaluateAll((links) => links.map((a) => /** @type {HTMLAnchorElement} */ (a).pathname));
+    }
+
     // ---- the chrome ---------------------------------------------------
 
     /** The header's primary menu items, in order (top level only). */
@@ -1087,6 +1307,11 @@ exports.PublicAnnouncements = class PublicAnnouncements {
         return summary.locator('a.read_more');
     }
 
+    /** The words the screen shows of "Read More" (the rest is a screen reader's). */
+    readMoreShown(summary) {
+        return summary.locator('a.read_more [aria-hidden="true"]');
+    }
+
     /** A summary's picture. */
     image(summary) {
         return summary.locator('img.obj_announcement_summary_image');
@@ -1114,6 +1339,11 @@ exports.PublicAnnouncements = class PublicAnnouncements {
         return this.full().locator('.description');
     }
 
+    /** The picture comes before the text, on the page and on screen (Rule 10). */
+    async expectPictureAboveText() {
+        await expectStands(this.fullImage(), this.fullText(), 'below', 'the text stands below the picture');
+    }
+
     // ---- the home page block ------------------------------------------
 
     /** The block headed "Announcements" (absent without a count or a live announcement). */
@@ -1124,6 +1354,25 @@ exports.PublicAnnouncements = class PublicAnnouncements {
     /** The block's heading. */
     homeHeading() {
         return this.homeBlock().locator('h2').first();
+    }
+
+    /** The block's heading "Announcements" is read by a screen reader only (Rule 11). */
+    async expectHomeHeadingForScreenReader() {
+        await expect(this.homeHeading()).toHaveText('Announcements');
+        await expectScreenReaderOnly(this.homeHeading(), "the block's heading");
+    }
+
+    /**
+     * Where the title links stand from the first summary: 'beside' it (a
+     * wide window) or 'below' it (a narrow one) (Rule 11).
+     */
+    async expectHomeMoreStands(place) {
+        await expectStands(
+            this.homeFirst(),
+            this.homeBlock().locator('div.more'),
+            place,
+            `the title links stand ${place} the first summary`
+        );
     }
 
     /** The block's first item (a full summary). */

@@ -1,11 +1,13 @@
 // @ts-check
 /**
- * @file playwright/tests/serial/U12-announcements.spec.js
+ * @file lines/stable-3_5_0/apps/omp/playwright/tests/serial/U12-announcements.spec.js
  *
- * Announcements — OMP suite, the serial part: S4 (the email and who gets
- * it) and S6 (the site's announcements). The parallel scenarios (S1, S2,
- * S3, S5 and S7's absence) and the suite's coverage boundaries are in
- * `../U12-announcements.spec.js`. Spec: docs/specs/U12-announcements.md
+ * Announcements — the OMP suite of stable-3_5_0, the serial part: S4 (the
+ * email and who gets it) and S6 (the site's announcements). The parallel
+ * scenarios (S1, S2, S3, S5, S8 and S7's absence) are in
+ * `../U12-announcements.spec.js`, whose header lists what the suite
+ * deliberately does not cover (register IDs).
+ * Spec: lines/stable-3_5_0/docs/specs/U12-announcements.md
  *
  * Serial project, on purpose (PRINCIPLES A7, A9; patterns.md parallel
  * lesson 7): the "New Announcement" email and its notification are queued
@@ -15,22 +17,21 @@
  * test reading the site's home page would see, and restores it before it
  * returns (a best-effort restore runs even when the test fails midway).
  * S4 additionally asserts "nothing has reached the mail catcher yet"
- * between its ticked add and its own drain, which no other test's drain
- * may race, so it carries `@solo` and runs alone in the `omp-solo` project
- * after the serial one (harness.md "Project chain"). S6 carries `@solo`
- * too: its notices ("Announcement type added.") are the Site
- * Administrator's, and a notice waits on the server until a page of the
- * same account fetches it (lib/pkp NotificationHandler::fetchNotification
- * takes and deletes them all), so another serial test's `admin` page could
- * take it first (parallel lesson 2; flake-s26 fixAD).
+ * between its ticked add and its own drain, and deletes an announcement
+ * before its jobs run, which no other test's drain may race, so it carries
+ * `@solo` and runs alone in the `omp-solo` project after the serial one
+ * (harness.md "Project chain"). S6 carries `@solo` too: its notices
+ * ("Announcement type added.") are the Site Administrator's, and a notice
+ * waits on the server until a page of the same account fetches it (lib/pkp
+ * NotificationHandler::fetchNotification takes and deletes them all), so
+ * another serial test's `admin` page could take it first (parallel lesson
+ * 2).
  *
- * Not asserted here, by register ID: A9 🐞 (no edit ticks the email box),
- * A14 🐞 (the press's primary language is English, so the email's sentence
- * is the English one either way). S4 reads the deleted announcement's two
- * failed rows (A23 retired: each job leaves its own). S4's
- * Notifications-row givens for the Author and the Series editor are set through Profile › Notifications by
- * the test, as footnote s4 says (the tab is *Notifications center & email
- * preferences*'; there is no seed key for it).
+ * S4 reads the deleted announcement's two failed rows, one per job; its
+ * Notifications-row givens for the Author and the Series editor are set
+ * through Profile › Notifications by the test, as footnote s4 says (there
+ * is no seed key for them). S6 reads the scratch press's Announcements page
+ * alone, never its home page (OMP2), and of A18 only that no email comes.
  *
  * Mailpit is shared across fleets and workers: every read is scoped by a
  * throwaway recipient whose address carries app + test, the absences ride
@@ -42,6 +43,7 @@
  */
 const {test: base, expect} = require('../../support/fixtures.js');
 const {AnnouncementsPage, SiteAnnouncementsTab, PublicAnnouncements} = require('../../pages/AnnouncementsPages.js');
+const {expectNoticeTopRight} = require('../../../../../shared/playwright/pages/SectionsPages.js');
 const {ProfilePage, SAVED_MESSAGE} = require('../../../../../shared/playwright/pages/ProfilePage.js');
 const {TasksPanel, successToasts} = require('../../../../../shared/playwright/pages/NotificationsPages.js');
 const {AdministrationPage, FailedJobsPage} = require('../../../../../shared/playwright/pages/AdminPages.js');
@@ -166,8 +168,13 @@ test.describe('Announcements (U12), queued email and the site', () => {
         const page = await (await asUser(manager.username)).newPage();
         const managerProfile = new ProfilePage(page, tag);
         await managerProfile.goto('notifications');
-        const row = managerProfile.notificationRow(NEW_ANNOUNCEMENT_ROW);
+        const row = managerProfile
+            .form('notifications')
+            .locator('.section')
+            .filter({has: page.getByText(NEW_ANNOUNCEMENT_ROW, {exact: true})});
         await expect(row).toHaveCount(1);
+        await expect(row).toContainText('Enable these types of notifications.');
+        await expect(row).toContainText('Do not send me an email for these types of notifications.');
         const managerPair = managerProfile.notificationPair(NEW_ANNOUNCEMENT_SETTING);
         await expect(row.locator(`input#${NEW_ANNOUNCEMENT_SETTING}`)).toHaveCount(1);
         await expect(managerPair.allow).toBeChecked();
@@ -202,32 +209,26 @@ test.describe('Announcements (U12), queued email and the site', () => {
         await panel.fill({title: CFP, shortDescription: CFP_SHORT});
         await panel.sendEmailBox().check();
         const cfp = await panel.save();
-        // Two by-hand adds within one second share a posted second, so the
-        // two rows come in either order (scenarios.md): read them sorted.
-        await expect(list.titles()).toHaveCount(2);
-        await expect.poll(async () => (await list.titles().allTextContents()).map((t) => t.trim()).sort())
-            .toEqual([CFP, 'Board meeting'].sort());
+        await expect(list.titles()).toHaveText([CFP, 'Board meeting']);
         await pub.gotoList(tag);
-        await expect(pub.summary(CFP)).toHaveCount(1);
-        expect(await pkpMail.count({to: manager.email, subject: CFP})).toBe(0);
-        expect(await pkpMail.count({to: reader.email, subject: CFP})).toBe(0);
+        await expect(pub.summaryTitles()).toHaveText([CFP, 'Board meeting']);
+        // The drain below, which mails these addresses, is the control.
+        for (const to of [manager.email, reader.email, author.email, seriesEditor.email, getEmail('admin')]) {
+            expect(await pkpMail.count({to, contains: tag}), `no mail to ${to} before the jobs run`).toBe(0);
+        }
 
         // Deleted before the jobs run: "Cancelled meeting" with the email
-        // box ticked is the first row (unless it shares its posted second
-        // with "Call for papers": the list orders by that date alone);
-        // "Delete" › "Yes" removes the row (Rule 7; Side effects).
+        // box ticked is the first row; "Delete" › "Yes" removes the row
+        // (Rule 7; Side effects).
         panel = await list.openAdd();
         await panel.fill({title: CANCELLED});
         await panel.sendEmailBox().check();
         const cancelled = await panel.save();
-        await expect(list.row(CANCELLED)).toHaveCount(1, {timeout: T});
-        if (cancelled.datePosted !== cfp.datePosted) {
-            await expect(list.titles().first()).toHaveText(CANCELLED);
-        }
+        await list.expectFirst(CANCELLED);
         await list.openDelete(CANCELLED);
         await list.answerDelete('Yes');
         await expect(list.row(CANCELLED)).toHaveCount(0);
-        await expect(list.row(CFP)).toHaveCount(1);
+        await expect(list.titles()).toHaveText([CFP, 'Board meeting']);
 
         // The email: after the jobs, one "New Announcement" email each for
         // the Press Manager, who posted it, and the Reader: the subject,
@@ -346,8 +347,11 @@ test.describe('Announcements (U12), queued email and the site', () => {
         test.slow();
         test.setTimeout(420_000);
         const tag = makeTag('s6', testInfo);
-        const manager = scratchUser(tag, 'mg', 'Mona', 'Manager', ['manager']);
-        await ompApi.createContext({tag, enableAnnouncements: true, users: [manager]});
+        await ompApi.createContext({
+            tag,
+            enableAnnouncements: true,
+            users: [scratchUser(tag, 'mg', 'Mona', 'Manager', ['manager'])],
+        });
         const adminEmail = getEmail('admin');
         const SITE_TITLE = 'Site maintenance';
         const SITE_TITLE_EDITED = 'Site maintenance on Sunday';
@@ -379,14 +383,16 @@ test.describe('Announcements (U12), queued email and the site', () => {
                 await expect(site.notEnabledText()).toBeVisible();
                 await expect(site.notEnabledLink()).toHaveAttribute('href', '#announcements/announcement-settings');
                 await expect(site.list().panel()).toHaveCount(0);
+                await expect(site.types().grid()).toHaveCount(0);
             }
+            await site.notEnabledLink().click();
+            await expect(site.sideTab('settings')).toHaveAttribute('aria-selected', 'true');
 
             // Switched on: the box, "News from the site." and "1", "Save":
             // with no reload (a window marker survives), "Announcements"
             // shows the list panel with "No items found.", "Search" and
             // "Add Announcement", and "Announcement Types" the empty table
             // (Rule 16; Fields).
-            await site.openSideTab('settings');
             const form = site.form();
             await expect(form.enableBox()).not.toBeChecked();
             await form.enableBox().check();
@@ -412,14 +418,18 @@ test.describe('Announcements (U12), queued email and the site', () => {
             expect(await adminPage.evaluate(() => window.__u12NoReload)).toBe(true);
 
             // A site announcement: added with the email box ticked, it is
-            // the only row; "Search" finds it; "Edit" renames it in place
-            // (Rules 4–6, 16).
+            // the only row; "Search" finds nothing for "workshop" and the
+            // row for "maintenance"; "Edit" renames it in place (Rules 4–6,
+            // 16).
             await site.openSideTab('items');
             let panel = await list.openAdd();
             await panel.fill({title: SITE_TITLE, shortDescription: SITE_SHORT});
             await panel.sendEmailBox().check();
             const siteAnnouncement = await panel.save();
             await expect(list.titles()).toHaveText([SITE_TITLE]);
+            await list.search('workshop');
+            await expect(list.noItems()).toBeVisible();
+            await expect(list.rows()).toHaveCount(0);
             await list.search('maintenance');
             await expect(list.titles()).toHaveText([SITE_TITLE]);
             panel = await list.openEdit(SITE_TITLE);
@@ -428,60 +438,78 @@ test.describe('Announcements (U12), queued email and the site', () => {
             await panel.save();
             await expect(list.titles()).toHaveText([SITE_TITLE_EDITED]);
 
-            // The control's press announcement, added with the email box
-            // ticked before the jobs run: "Journal notice" on the scratch
-            // press mails the Site Administrator, who holds a role there
-            // (Actors row 6).
-            const managerPage = await (await asUser(manager.username)).newPage();
-            const mgmt = new AnnouncementsPage(managerPage);
-            await mgmt.goto(tag);
-            await mgmt.list().add({title: NOTICE, shortDescription: 'For the press.', sendEmail: true});
-
             // The site's pages on: signed out, the site's Announcements
             // page shows the heading, the introduction and the summary
-            // with "Read More"; the site's home page the block and the
-            // skip link; "Read More" opens the announcement's page; the
-            // scratch press's pages show none of it (Rules 1, 9–11, 16).
+            // with "Read More"; the site's home page the block, its heading
+            // for a screen reader only, and the skip link, and no link to
+            // the site's Announcements page; "Read More" there opens the
+            // announcement's page, whose breadcrumb carries that link and
+            // opens the page; the scratch press's Announcements page shows
+            // none of it (Rules 1, 9–11, 16).
             await pub.gotoList(SITE);
             await expect(pub.heading()).toHaveText('Announcements');
             await expect(pub.introduction()).toContainText('News from the site.');
             await expect(pub.summaries()).toHaveCount(1);
             const summary = pub.summary(SITE_TITLE_EDITED);
             await expect(pub.summaryText(summary)).toContainText(SITE_SHORT);
-            await expect(pub.readMore(summary)).toBeVisible();
+            await expect(pub.readMoreShown(summary)).toHaveText('Read More');
             await pub.gotoHome(SITE);
             await expect(pub.homeBlock()).toHaveCount(1);
-            await expect(pub.homeHeading()).toHaveText('Announcements');
-            await expect(pub.homeFirst()).toContainText(SITE_TITLE_EDITED);
+            await pub.expectHomeHeadingForScreenReader();
+            await expect(pub.homeMore()).toHaveCount(0);
+            await expect(pub.titleLink(pub.homeFirst())).toHaveText(SITE_TITLE_EDITED);
+            await expect(pub.summaryText(pub.homeFirst())).toContainText(SITE_SHORT);
+            await expect(pub.readMoreShown(pub.homeFirst())).toHaveText('Read More');
             await expect(pub.skipToAnnouncements()).toHaveText('Skip to announcements');
-            await pub.gotoList(SITE);
-            await pub.readMore(pub.summary(SITE_TITLE_EDITED)).click();
-            await expect(visitor).toHaveURL(new RegExp(`/index/(en/)?announcement/view/${siteAnnouncement.id}$`));
+            const siteListAddress = new RegExp(`/${SITE}(/en)?/announcement$`);
+            const toSiteList = async () => (await pub.linkPaths()).filter((path) => siteListAddress.test(path));
+            expect(await toSiteList(), "no link to the site's Announcements page").toEqual([]);
+            await pub.readMore(pub.homeFirst()).click();
+            await expect(visitor).toHaveURL(new RegExp(`/${SITE}/(en/)?announcement/view/${siteAnnouncement.id}$`));
             await expect(pub.heading()).toHaveText(SITE_TITLE_EDITED);
+            // The same read on this page finds the breadcrumb's link.
+            expect(await toSiteList(), "the breadcrumb's link").toHaveLength(1);
+            await pub.breadcrumbs().getByRole('link', {name: 'Announcements', exact: true}).click();
+            await expect(visitor).toHaveURL(siteListAddress);
+            await expect(pub.heading()).toHaveText('Announcements');
+            await expect(pub.summaryTitles()).toHaveText([SITE_TITLE_EDITED]);
             await pub.gotoList(tag);
-            await expect(pub.summary(NOTICE)).toHaveCount(1);
-            await expect(pub.summary(SITE_TITLE_EDITED)).toHaveCount(0);
+            await expect(pub.heading()).toHaveText('Announcements');
+            await expect(pub.summaries()).toHaveCount(0);
             await expect(visitor.getByText(SITE_TITLE_EDITED)).toHaveCount(0);
             // The scratch press's home page is not read here: on a press
             // with no "Display on Homepage" count it carries the site's
-            // block while the site's announcements are on (T-omp-2, a
-            // defect the suite stays silent on, PRINCIPLES M3).
+            // block while the site's announcements are on (OMP2, on which
+            // the suite stays silent, PRINCIPLES M3).
 
-            // No email: after the jobs, the mail catcher holds the press
-            // announcement's email for the Site Administrator and none
-            // titled "Site maintenance" (Actors row 6; Rule 16).
+            // A press's announcement beside it, the control the silence
+            // below rides on: "Journal notice", added on the scratch press's
+            // Announcements page with the email box ticked, is the first row
+            // (Rule 5).
+            const pressPage = await (await asUser('admin')).newPage();
+            const mgmt = new AnnouncementsPage(pressPage);
+            await mgmt.goto(tag);
+            await mgmt.list().add({title: NOTICE, sendEmail: true});
+            await expect(mgmt.list().titles()).toHaveText([NOTICE]);
+
+            // No email: the site's background jobs run; the mail catcher
+            // holds no email titled "Site maintenance" for the Site
+            // Administrator, read after "Journal notice", which the same run
+            // did email to them, a role holder in the scratch press, had
+            // arrived (the control) (Actors row 6; Rule 16).
             runJobs();
-            const control = {to: adminEmail, subject: NOTICE};
-            await pkpMail.find(control);
-            await pkpMail.expectNone({to: adminEmail, contains: SITE_TITLE, afterControl: control});
+            const control = {to: adminEmail, subject: NOTICE, contains: tag};
+            await pkpMail.expectNone({to: adminEmail, subject: SITE_TITLE, afterControl: control});
+            expect(await pkpMail.count({to: adminEmail, contains: SITE_SHORT}), 'no site announcement mail').toBe(0);
 
             // A site type: "Site news" is added with "Announcement type
             // added." (Rule 16).
+            await site.goto();
             await site.openSideTab('types');
+            await expect(types.grid()).toBeVisible();
             const window = await types.openAdd();
             await window.nameInput('en').fill('Site news');
-            await window.save();
-            await expect(types.toast('Announcement type added.')).toBeVisible();
+            await expectNoticeTopRight(adminPage, 'Announcement type added.', () => window.save());
             await expect(types.row('Site news')).toHaveCount(1);
 
             // Deleted and switched off: the row deleted (and the type
