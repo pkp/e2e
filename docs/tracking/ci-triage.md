@@ -1868,7 +1868,7 @@ trips.
   **Next**: read a trace, then press until the page answers, as the footer's
   buttons are (`pressUntil()`).
 
-- **OMP U49 S14's "Date Published" back at the old date after a good save** (OMP, twice, on
+- **OMP U49 S14's "Date Published" back at the old date after a good save** (OMP, three times, on
   `stable-3_5_0`). First attempt red and the retry green in CI run
   [51799735499](https://github.com/pkp-e2e-bot/e2e/actions/runs/51799735499) (2026-12-25, omp 3/3, the 3.5
   build of U09, which touches neither the test nor its page object). `saveEntry()`
@@ -1878,7 +1878,9 @@ trips.
   the write carried the new date is not known.
   Second sighting the same evening, run
   [51842397076](https://github.com/pkp-e2e-bot/e2e/actions/runs/51842397076) (omp 3/3, the 3.5 build of U10,
-  again green on the retry), with the same lines and values. Not diagnosed. A lead, from the helper alone:
+  again green on the retry), with the same lines and values. Third sighting, run
+  [52127954935](https://github.com/pkp-e2e-bot/e2e/actions/runs/52127954935) (2026-12-27, omp 2/3, the 3.5
+  build of U13, green on the retry), the same again. Not diagnosed. A lead, from the helper alone:
   `pressEntrySave()` (line 251) types right after the page was opened again and never reads the box back before
   "Save", so a late load of the version could put the stored date back first. **Next**: check the date in the
   write's request (`postData()` in the helper's own assertion does it); when it carries the old one, read the box
