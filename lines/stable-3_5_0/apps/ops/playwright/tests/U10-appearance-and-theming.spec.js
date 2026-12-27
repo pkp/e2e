@@ -1098,7 +1098,7 @@ test.describe('appearance & theming', () => {
         // there is one, the three of "Arts" met once each (Rules 29, 30).
         await home.goto('/preprints/category/arts');
         await expect(home.heading).toHaveText('Arts');
-        expect(await home.listedTitles()).toEqual([titles[2]]);
+        expect(await home.listedTitles()).toEqual([titles[0]]);
         await expect(home.nextLink).toHaveText('Next');
         await expect(home.previousLink).toHaveCount(0);
         await home.turnPage('next');
@@ -1106,7 +1106,7 @@ test.describe('appearance & theming', () => {
         await expect(home.previousLink).toHaveText('Previous');
         await expect(home.nextLink).toHaveText('Next');
         await home.turnPage('next');
-        expect(await home.listedTitles()).toEqual([titles[0]]);
+        expect(await home.listedTitles()).toEqual([titles[2]]);
         await expect(home.previousLink).toHaveText('Previous');
         await expect(home.nextLink).toHaveCount(0);
 

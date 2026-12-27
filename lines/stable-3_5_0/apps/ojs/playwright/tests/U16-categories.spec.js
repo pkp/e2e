@@ -1,0 +1,1402 @@
+// @ts-check
+/**
+ * @file playwright/tests/U16-categories.spec.js
+ *
+ * Categories — OJS suite for stable-3_5_0: one test per canonical scenario
+ * the journal runs, S1 to S6, S9 (common), S7 ({OJS OPS}) and S10 ({OJS
+ * OMP}). S8 and S11 are the press's, in the OMP tree. No scenario waits for
+ * background jobs, so everything runs in the parallel `ojs` project.
+ * Spec: lines/stable-3_5_0/docs/specs/U16-categories.md
+ *
+ * Two `test.fixme`s stand beside S1 and S9 for the app's own faults, each
+ * asserting what the spec says should happen (docs/tracking/ci-triage.md,
+ * the row 'Not traced: the older "Categories" tab and window…'): the order
+ * lost at "Add Category" (Rule 2b) and the editors lost after a refused
+ * path (Fields, the category window). Their ordinary tests assert an order
+ * only of seeded categories or after "Done", and tick no editor before a
+ * refusal by the server.
+ *
+ * Deliberately NOT covered (register IDs from the spec's Findings register;
+ * the spec's Coverage section is the record of everything else left out):
+ * A3, A6, A7, A8, A9, A10, A14, A17, A21, A22, A23, A24, A29, A30, A31, A32,
+ * A33, A34, A35, OMP3, OMP4, OPS1.
+ *
+ * Seeding: scenario endpoints only, as footnote s says. Every scenario runs
+ * on its own scratch journal with throwaway accounts (the username twice as
+ * password); `categories[]` seeds the tree in the list's order. S6's second
+ * version is made on screen before the scenario starts (no key makes one),
+ * S7's plugin and sidebar box are ticked on screen, S10's Funding
+ * Coordinator too. The visitor is a browser context with an empty storage
+ * state (patterns.md, parallel lesson 8); every signed-in actor gets their
+ * own `asUser` context. Every absence is read settled and paired with a
+ * positive control taken the same way (M4, M6); mailbox silences are
+ * bounded by a control mail (pkpMail.expectNone()).
+ */
+const path = require('path');
+const {test: base, expect} = require('../support/fixtures.js');
+const {
+    UNSAVED_QUESTION,
+    CategoriesTab,
+    CategoryWindow,
+    CategoryPicker,
+    CategoryPage,
+    BrowseBlock,
+} = require('../../../../shared/playwright/pages/CategoriesPages.js');
+const {ArticleLandingPage} = require('../../../../shared/playwright/pages/ArticleLandingPages.js');
+const {WebsiteSettings} = require('../../../../shared/playwright/pages/AppearancePages.js');
+const {PluginsTab} = require('../../../../shared/playwright/pages/CustomContentPages.js');
+const {EditorialDashboardPage} = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
+const {TasksPanel} = require('../../../../shared/playwright/pages/NotificationsPages.js');
+const {ParticipantsPanel} = require('../../../../shared/playwright/pages/StageParticipantsPages.js');
+const {onPostgres} = require('../../../../shared/playwright/support/database.js');
+const {legacyLoadsSettled} = require('../../../../shared/playwright/support/legacy.js');
+const {PublishScreen} = require('../pages/PublishSchedulePages.js');
+const {SubmissionWizardPage} = require('../pages/SubmissionWizardPage.js');
+
+const PRODUCTION = ['sendExternalReview', 'accept', 'sendToProduction'];
+const PICTURE = path.join(__dirname, '..', 'fixtures', 'files', 'profile-image-400.png');
+/** Any file with the ending will do (footnote s): a one-pixel picture. */
+const GIF = {
+    name: 'picture.gif',
+    mimeType: 'image/gif',
+    buffer: Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64'),
+};
+const EVE_BOX = 'Assign Eve Editor as Journal editor';
+const REQUIRED = 'This field is required.';
+const PATH_TAKEN = 'The category path already exists. Please enter a unique path.';
+const NOTHING_YET = 'Nothing has been published in this category yet.';
+const ISSUE = {volume: 1, number: 1, year: 2026};
+const ISSUE_LABEL = 'Vol. 1 No. 1 (2026)';
+const AS = 'Applied Science';
+const CS = 'Applied Science > Computer Science';
+const ENG = 'Applied Science > Engineering';
+const ASSIGNED_SUBJECT = 'You have been assigned as an editor on a submission to';
+
+/** A visitor's page: a second browser context with no session at all (parallel lesson 8). */
+const test = base.extend({
+    visitor: async ({browser, baseURL}, use) => {
+        const context = await browser.newContext({baseURL, storageState: {cookies: [], origins: []}, reducedMotion: 'reduce'});
+        const page = await context.newPage();
+        await use(page);
+        await context.close();
+    },
+});
+
+/** Unique per-run tag: single alphanumeric token, feature + scenario + app + worker. */
+function makeTag(scenario, testInfo) {
+    return `u16${scenario}ojw${testInfo.parallelIndex}${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/** A throwaway account's address (users.md: `<username>@mail.test`). */
+const mailOf = (username) => `${username}@mail.test`;
+
+/** A throwaway account for `createContext`'s `users[]`. */
+function user(username, givenName, familyName, roles, extra = {}) {
+    return {username, givenName, familyName, email: mailOf(username), roles, ...extra};
+}
+
+/**
+ * A scratch journal with a throwaway Journal Manager (`${tag}mg`) and
+ * Author (`${tag}au`), plus `extra` accounts and context keys.
+ */
+async function seedJournal(ojsApi, tag, {extra = [], ...keys} = {}) {
+    await ojsApi.createContext({
+        tag,
+        users: [user(`${tag}mg`, 'Mona', 'Manager', ['manager']), user(`${tag}au`, 'Ada', 'Author', ['author']), ...extra],
+        ...keys,
+    });
+    return {manager: `${tag}mg`, author: `${tag}au`};
+}
+
+/** An article by the journal's Author, placed in `categories` and published unless `keys` says otherwise. */
+async function seedArticle(ojsApi, tag, n, title, categories, keys = {published: true}) {
+    return ojsApi.createSubmission({tag: `${tag}a${n}`, context: tag, submitter: `${tag}au`, title, categories, ...keys});
+}
+
+/** A page of an actor's own signed-in browser context. */
+async function actorPage(asUser, username) {
+    return (await asUser(username)).newPage();
+}
+
+/** Collect every question the browser itself asks on a page, answering "OK". */
+function browserQuestions(page) {
+    const asked = [];
+    page.on('dialog', (dialog) => {
+        asked.push(`${dialog.type()}: ${dialog.message()}`);
+        dialog.accept().catch(() => {});
+    });
+    return asked;
+}
+
+/** `locator` at the top right of `frame`: in its right half, above `below`, read once the boxes have settled. */
+async function expectTopRight(locator, frame, below, what) {
+    await expect(async () => {
+        const box = await locator.boundingBox();
+        const outer = await frame.boundingBox();
+        const under = await below.boundingBox();
+        expect(box && outer && under, `${what}: all have a box`).toBeTruthy();
+        expect(box.x + box.width / 2, what).toBeGreaterThan(outer.x + outer.width / 2);
+        expect(box.y + box.height, what).toBeLessThanOrEqual(under.y + 1);
+    }).toPass({timeout: 5_000});
+}
+
+/** The category links an article's page names under "Categories". */
+function categoryLinks(landing) {
+    return landing.sideItem('Categories').getByRole('link');
+}
+
+/** An open workflow's "Issue" page, once its form is drawn. */
+async function openIssueEntry(pub, submissionId) {
+    await pub.gotoEditorial(submissionId);
+    await pub.openIssuePage();
+}
+
+/**
+ * A submission list filtered by one category through the "Filters" window's
+ * tick boxes, bounded by the list's reload.
+ */
+async function filterByCategory(page, contextPath, line, {view = 'active', heading = 'Active submissions'} = {}) {
+    const dash = new EditorialDashboardPage(page, contextPath);
+    await dash.goto(`?currentViewId=${view}`);
+    await dash.expectViewHeading(heading);
+    const picker = new CategoryPicker(page, await dash.openFilters());
+    await picker.box(line).check();
+    await applyFilters(dash, line);
+    return dash;
+}
+
+/** "Apply Filters", bounded by the list's reload and the filter's chip. */
+async function applyFilters(dash, line) {
+    const reloaded = dash.listReload();
+    await dash.applyFilters();
+    await reloaded;
+    await expect(dash.filterChipButton(`Categories: ${line}`)).toBeVisible();
+}
+
+/** Press "Continue" from the step a freshly opened wizard stands on until "For the Editors" shows. */
+async function toForTheEditors(wizard) {
+    await wizard.expectStep('Details');
+    await wizard.continueTo('Upload Files');
+    await wizard.continueTo('Contributors');
+    await wizard.continueTo('For the Editors');
+    await expect(wizard.commentsForEditorEditor()).toBeVisible({timeout: 30_000});
+}
+
+/** Settings › Workflow › Submission › "Metadata": the form and its two "Categories" choices. */
+async function openCategoriesSetting(page, contextPath) {
+    await page.goto(`/index.php/${contextPath}/management/settings/workflow`);
+    await page.locator('#metadata-button').click();
+    const no = page.getByRole('radio', {name: 'No, do not show authors this field.', exact: true});
+    const yes = page.getByRole('radio', {name: 'Yes, add a categories field to the submission wizard.', exact: true});
+    await expect(no).toBeVisible({timeout: 30_000});
+    const form = page.locator('form').filter({has: no});
+    const save = async () => {
+        const saved = page.waitForResponse((r) => r.url().includes('/api/v1/contexts/') && r.request().method() === 'POST', {timeout: 30_000});
+        await form.getByRole('button', {name: 'Save', exact: true}).click();
+        expect((await saved).status()).toBe(200);
+        await expect(form.locator('[role="status"]').filter({hasText: 'Saved'}).first()).toBeVisible({timeout: 30_000});
+    };
+    return {form, no, yes, save};
+}
+
+test.describe('Categories', () => {
+    test('S1: Build the category tree', async ({asUser, ojsApi, visitor}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s1', testInfo);
+        const {manager, author} = await seedJournal(ojsApi, tag, {
+            context: {supportedLocales: ['en', 'fr_CA'], supportedFormLocales: ['en', 'fr_CA']},
+            extra: [user(`${tag}ed`, 'Eve', 'Editor', ['editor'])],
+        });
+        const {submissionId} = await ojsApi.createSubmission({
+            tag,
+            context: tag,
+            submitter: author,
+            title: `Placement ${tag}`,
+            decisions: PRODUCTION,
+        });
+        const page = await actorPage(asUser, manager);
+        const tab = new CategoriesTab(page, tag);
+        const pub = new PublishScreen(page, tag);
+        const picker = new CategoryPicker(page);
+        const cat = new CategoryPage(visitor, tag);
+
+        // A journal with no category: "Add Category" at the top right, no
+        // "Order", "No Items"; the article's "Issue" page has no "Categories"
+        // field, its "Date Published" box being the read's control.
+        await tab.goto();
+        await expect(tab.heading()).toBeVisible();
+        await expect(tab.emptyLine()).toBeVisible();
+        await expect(tab.emptyLine()).toHaveText('No Items');
+        await expect(tab.rows()).toHaveCount(0);
+        await expectTopRight(tab.addLink(), tab.grid(), tab.emptyLine(), '"Add Category" at the list\'s top right');
+        await expect(tab.orderLink()).toBeHidden();
+        await openIssueEntry(pub, submissionId);
+        await expect(pub.entryBox('datePublished')).toBeVisible();
+        await expect(picker.field()).toHaveCount(0);
+
+        // The window's fields (Fields).
+        await tab.goto();
+        let win = await tab.openAdd();
+        await expect(win.heading()).toBeVisible();
+        await expect(win.cancelLink()).toBeVisible();
+        await expect(win.okButton()).toBeVisible();
+        await expect(win.parentChosen()).toHaveText('None');
+        await expect(win.pathLine()).toHaveText(new RegExp(`^\\s*The category's URL will be:\\s+\\S+/index\\.php/${tag}/(en/)?catalog/category/path\\s*$`));
+        await expect(win.form()).toContainText('Order of articles');
+        await expect(win.orderChosen()).toHaveText('Title (A-Z)');
+        await expect(win.form()).toContainText('Editorial Assignments');
+        await expect(win.form()).toContainText(
+            'Select the editorial users who should be assigned automatically to all new submissions to this category.'
+        );
+        expect(await win.editorLabels()).toEqual([EVE_BOX]);
+        await expect(win.editorBox(EVE_BOX)).not.toBeChecked();
+
+        // "OK" with nothing typed: refused in the browser, nothing sent, the
+        // tick kept (Fields, the category window; Rule 4).
+        await win.editorBox(EVE_BOX).check();
+        expect(await win.saveRefusedInPlace(win.fieldError('path')), 'nothing sent').toBe(0);
+        await expect(win.fieldError('name[en]')).toHaveText(REQUIRED);
+        await expect(win.fieldError('path')).toHaveText(REQUIRED);
+        await expect(win.heading()).toBeVisible();
+        await expect(win.editorBox(EVE_BOX)).toBeChecked();
+
+        // A top-level category, in two languages: the French box shows once
+        // "Name" has the focus (the refusal put it there, so it is taken away
+        // first); saved, no message, "No Items" under it.
+        await win.pathBox().click();
+        await expect(win.nameBox('fr_CA')).toBeHidden();
+        await win.nameBox().click();
+        await expect(win.nameBox('fr_CA')).toBeVisible();
+        await win.nameBox().fill('Science');
+        await win.nameBox('fr_CA').fill('Sciences');
+        await win.pathBox().fill('science');
+        await win.save();
+        await expect(tab.notices()).toHaveCount(0);
+        await tab.expectRows(['Science']);
+        await expect(tab.noItemsUnder('Science')).toBeVisible();
+        await expect(tab.noItemsUnder('Science')).toHaveText('No Items');
+
+        // Refused paths: one taken, then one with a space (its message's
+        // words are A9's); the window stays open (Fields, "Path"; Rule 4).
+        win = await tab.openAdd();
+        await win.nameBox().fill('Arts');
+        await win.pathBox().fill('science');
+        await win.saveRefused();
+        await expect(win.fieldError('path')).toHaveText(PATH_TAKEN);
+        await expect(tab.notices().first()).toBeVisible();
+        await expect(win.nameBox()).toHaveValue('Arts');
+        await win.pathBox().fill('my arts');
+        await win.saveRefused();
+        await expect(win.fieldError('path')).not.toHaveText(PATH_TAKEN);
+        await expect(win.fieldError('path')).toHaveText(/\S/);
+        await expect(win.heading()).toBeVisible();
+
+        // Spaces around a path are dropped; "Order" now shows (Rules 2, 4, 6).
+        await win.pathBox().fill(' arts ');
+        await win.save();
+        await tab.expectRows(['Science', 'Arts']);
+        await expect(tab.orderLink()).toBeVisible();
+        win = await tab.openEdit('Arts');
+        await expect(win.pathBox()).toHaveValue('arts');
+        await win.cancel();
+
+        // A path in capitals: on PostgreSQL "Crafts" with "ARTS" saves
+        // beside "Arts"; on MySQL or MariaDB it is refused as taken, "crafts"
+        // saves, and "category/ARTS" opens "Arts" (Rules 4, 5a).
+        win = await tab.openAdd();
+        await win.nameBox().fill('Crafts');
+        await win.pathBox().fill('ARTS');
+        if (onPostgres) {
+            await win.save();
+        } else {
+            await win.saveRefused();
+            await expect(win.fieldError('path')).toHaveText(PATH_TAKEN);
+            await win.pathBox().fill('crafts');
+            await win.save();
+            await cat.goto('ARTS');
+            await expect(cat.heading()).toHaveText('Arts');
+        }
+        await tab.expectRowsAnyOrder(['Science', 'Arts', 'Crafts']);
+
+        // Sub-categories: "Physics" in place of "No Items", then "Chemistry"
+        // last under "Science" (Rules 1, 2).
+        win = await tab.openAdd();
+        await win.nameBox().fill('Physics');
+        await win.pathBox().fill('physics');
+        await win.parentSelect().selectOption({label: 'Science'});
+        await win.save();
+        await tab.expectUnder('Science', ['Physics']);
+        await expect(tab.noItemsUnder('Science')).toBeHidden();
+        await expect(tab.noItemsUnder('Arts')).toBeVisible();
+        win = await tab.openAdd();
+        await win.nameBox().fill('Chemistry');
+        await win.pathBox().fill('chemistry');
+        await win.parentSelect().selectOption({label: 'Science'});
+        await win.save();
+        await tab.expectUnder('Science', ['Physics', 'Chemistry']);
+
+        // "Close", Escape and "Cancel" on a changed window (Fields).
+        win = await tab.openEdit('Crafts');
+        await win.nameBox().fill('Handicrafts');
+        await win.leaveBox();
+        expect(await win.close('dismiss')).toEqual([UNSAVED_QUESTION]);
+        await expect(win.nameBox()).toHaveValue('Handicrafts');
+        expect(await win.escape('accept')).toEqual([UNSAVED_QUESTION]);
+        await tab.expectRowsAnyOrder(['Science', '— Physics', '— Chemistry', 'Arts', 'Crafts']);
+        win = await tab.openEdit('Crafts');
+        await win.nameBox().fill('Handicrafts');
+        await win.leaveBox();
+        expect(await win.cancel(), 'nothing asks').toEqual([]);
+        await tab.expectRowsAnyOrder(['Science', '— Physics', '— Chemistry', 'Arts', 'Crafts']);
+
+        // "Edit Category": the saved values, the parent grayed out, "Insert
+        // Tag" with none to offer, a description typed (Rules 1, 6).
+        win = await tab.openEdit('Science');
+        await expect(win.nameBox()).toHaveValue('Science');
+        await expect(win.nameBox('fr_CA')).toHaveValue('Sciences');
+        await expect(win.pathBox()).toHaveValue('science');
+        await expect(win.editorBox(EVE_BOX)).toBeChecked();
+        await expect(win.parentSelect()).toBeDisabled();
+        await win.expectNoTags();
+        await win.typeDescription('Work in the natural sciences.');
+
+        // The picture: a .gif refused, a PNG taken, saved with a new path
+        // and shown as a small copy with "Delete" (Rules 4, 6).
+        await win.chooseCover(GIF);
+        await expect(win.uploadError()).toHaveText(/File extension error\./);
+        await win.uploadCover(PICTURE);
+        await expect(win.uploadedFileName()).toHaveText('profile-image-400.png');
+        await expect(win.changeFileButton()).toBeVisible();
+        await win.pathBox().fill('natural-science');
+        await expect(tab.notices()).toHaveCount(0, {timeout: 30_000});
+        await win.save();
+        await expect(tab.notices()).toHaveCount(0);
+        win = await tab.openEdit('Science');
+        await expect(win.preview()).toBeVisible();
+        await expect(win.deletePictureLink()).toBeVisible();
+        await expect(win.editorBox(EVE_BOX)).toBeChecked();
+        await win.cancel();
+
+        // The visitor's page, with nothing listed yet (Rules 9, 11, 12).
+        await cat.goto('natural-science');
+        expect(await cat.crumbs()).toEqual(['Home', 'Science']);
+        await expect(cat.crumbLinks()).toHaveText(['Home']);
+        await expect(cat.heading()).toHaveText('Science');
+        await expect(cat.picture()).toBeVisible();
+        await expect.poll(async () => (await cat.pictureSize()).naturalWidth, {timeout: 30_000}).toBe(100);
+        expect((await cat.pictureSize()).naturalHeight).toBe(100);
+        await expect(cat.description()).toHaveText('Work in the natural sciences.');
+        await expect(cat.subcategories().getByRole('heading')).toHaveText('Subcategories');
+        await expect(cat.subcategoryLinks()).toHaveCount(2);
+        for (const name of ['Physics', 'Chemistry']) {
+            await expect(cat.subcategoryLinks().filter({hasText: name})).toHaveCount(1);
+        }
+        await expect(cat.count()).toHaveText('0 Items');
+        await expect(cat.emptyLine(NOTHING_YET)).toBeVisible();
+        await expect(cat.items()).toHaveCount(0);
+
+        // The old address and the address in capitals (Rules 5, 5a, 13).
+        await cat.expectBareNotFound('science');
+        await cat.goto('arts');
+        await expect(cat.heading()).toHaveText('Arts');
+        if (onPostgres) {
+            await cat.goto('ARTS');
+            await expect(cat.heading()).toHaveText('Crafts');
+        }
+
+        // A path changed only in letter case, and an address in other
+        // capitals, per database (Rules 4, 5, 5a, 13).
+        win = await tab.openEdit('Science');
+        await expect(win.pathBox()).toHaveValue('natural-science');
+        await win.pathBox().fill('NATURAL-SCIENCE');
+        await win.save();
+        await cat.goto('NATURAL-SCIENCE');
+        await expect(cat.heading()).toHaveText('Science');
+        if (onPostgres) {
+            await cat.expectBareNotFound('natural-science');
+            await cat.expectBareNotFound('Arts');
+        } else {
+            await cat.goto('natural-science');
+            await expect(cat.heading()).toHaveText('Science');
+            await cat.goto('Arts');
+            await expect(cat.heading()).toHaveText('Arts');
+        }
+
+        // The picture deleted, the window left by "Cancel"; the description
+        // stays (Rule 12b). The page showed the picture above.
+        await cat.goto('NATURAL-SCIENCE');
+        await expect(cat.picture()).toBeVisible();
+        win = await tab.openEdit('Science');
+        const question = await win.openDeletePicture();
+        await expect(question.root()).toContainText('Are you sure you wish to delete this item? This action cannot be undone.');
+        await win.confirmDeletePicture(question);
+        await win.cancel();
+        await cat.reload();
+        await expect(cat.description()).toHaveText('Work in the natural sciences.');
+        await expect(cat.picture()).toHaveCount(0);
+
+        // Control: the article's "Issue" page, reloaded, holds "Categories"
+        // with one tick box per category, none ticked (Rule 16).
+        await openIssueEntry(pub, submissionId);
+        await page.reload();
+        await expect(picker.boxes()).toHaveCount(5, {timeout: 30_000});
+        const boxes = await picker.read();
+        expect(boxes.map((b) => b.line).sort()).toEqual(['Arts', 'Crafts', 'Science', 'Science > Chemistry', 'Science > Physics']);
+        expect(boxes.filter((b) => b.checked)).toEqual([]);
+    });
+
+    // The app's fault, stated in Fields, "The category window": an "OK"
+    // refused for the path comes back with every "Editorial Assignments" box
+    // unticked, so the next "OK" saves the category without its editors.
+    // Enabled when the ticks survive the refusal.
+    test.fixme('S1: the editors ticked in the window survive a refused path (Fields, the category window: every "Editorial Assignments" box comes back unticked; ci-triage "Not traced: the older "Categories" tab and window")', async ({asUser, ojsApi}, testInfo) => {
+        const tag = makeTag('s1f', testInfo);
+        const {manager} = await seedJournal(ojsApi, tag, {
+            extra: [user(`${tag}ed`, 'Eve', 'Editor', ['editor'])],
+            categories: [{path: 'science', title: 'Science'}],
+        });
+        const tab = new CategoriesTab(await actorPage(asUser, manager), tag);
+        await tab.goto();
+        let win = await tab.openAdd();
+        await win.nameBox().fill('Arts');
+        await win.pathBox().fill('science');
+        await win.editorBox(EVE_BOX).check();
+        await win.saveRefused();
+        await expect(win.fieldError('path')).toHaveText(PATH_TAKEN);
+        await expect(win.editorBox(EVE_BOX)).toBeChecked();
+        await win.pathBox().fill('arts');
+        await win.save();
+        win = await tab.openEdit('Arts');
+        await expect(win.editorBox(EVE_BOX)).toBeChecked();
+    });
+
+    test('S2: Remove a category, its sub-categories first', async ({asUser, ojsApi, pkpMail, visitor}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s2', testInfo);
+        const {manager, author} = await seedJournal(ojsApi, tag, {
+            categories: [
+                {path: 'arts', title: 'Arts'},
+                {
+                    path: 'history',
+                    title: 'History',
+                    children: [
+                        {path: 'modern-history', title: 'Modern History'},
+                        {path: 'cold-war', title: 'Cold War'},
+                    ],
+                },
+            ],
+        });
+        const empires = await seedArticle(ojsApi, tag, 1, 'Empires', ['history']);
+        const posters = await seedArticle(ojsApi, tag, 2, 'Wall Posters', ['cold-war', 'arts']);
+
+        // Before the removals, as the visitor reads them: the controls of
+        // the later absences.
+        const landing = new ArticleLandingPage(visitor, tag);
+        await landing.goto(empires.submissionId);
+        await expect(categoryLinks(landing)).toHaveText(['History']);
+        await landing.goto(posters.submissionId);
+        await expect(categoryLinks(landing)).toHaveCount(2);
+        await expect(categoryLinks(landing).filter({hasText: 'Cold War'})).toHaveCount(1);
+
+        const page = await actorPage(asUser, manager);
+        const tab = new CategoriesTab(page, tag);
+        await tab.goto();
+        await tab.expectRows(['Arts', 'History', '— Modern History', '— Cold War']);
+        const tasks = new TasksPanel(page);
+        await expect(tasks.bell()).toBeVisible();
+        const tasksBefore = await tasks.count();
+        const managerMailBefore = await pkpMail.count({to: mailOf(manager)});
+        const authorMailBefore = await pkpMail.count({to: mailOf(author)});
+
+        // The rows' links (Rules 3, 7).
+        for (const name of ['Arts', 'Modern History', 'Cold War']) {
+            await expect(tab.arrow(name)).toBeVisible();
+        }
+        await expect(tab.arrow('History')).toHaveCount(0);
+        await expect(tab.strip('History').getByRole('link', {name: 'Remove', exact: true})).toHaveCount(0);
+        await tab.openStrip('Arts');
+        await expect(tab.stripLinks('Arts')).toHaveText(['Remove']);
+        await tab.closeStrip('Arts');
+
+        // "Cancel" (Fields, the questions before removing; Rules 3, 7).
+        await tab.openStrip('Cold War');
+        await expect(tab.stripLinks('Cold War')).toHaveText(['Edit', 'Remove']);
+        let question = await tab.openRemove('Cold War', 'Confirm');
+        await expect(question.root()).toContainText('Are you sure you wish to remove this category?');
+        await question.answer('Cancel');
+        await tab.expectRows(['Arts', 'History', '— Modern History', '— Cold War']);
+
+        // A sub-category removed, then the last one, then the category: no
+        // message at any of them (Rule 7).
+        question = await tab.openRemove('Cold War', 'Confirm');
+        await tab.confirmRemove(question, 'Cold War');
+        await expect(tab.notices()).toHaveCount(0);
+        await tab.expectRows(['Arts', 'History', '— Modern History']);
+        await expect(tab.arrow('History')).toHaveCount(0);
+        question = await tab.openRemove('Modern History', 'Confirm');
+        await tab.confirmRemove(question, 'Modern History');
+        await tab.expectRows(['Arts', 'History']);
+        await expect(tab.arrow('History')).toBeVisible();
+        question = await tab.openRemove('History', 'Delete');
+        await expect(question.root()).toContainText('Are you sure you wish to delete this item? This action cannot be undone.');
+        await tab.confirmRemove(question, 'History');
+        await expect(tab.notices()).toHaveCount(0);
+        await tab.expectRows(['Arts']);
+
+        // The visitor's side (Rules 7, 13; Side effects).
+        await landing.goto(empires.submissionId);
+        await expect(landing.title()).toHaveText('Empires');
+        await expect(landing.sideItem('Categories')).toHaveCount(0);
+        await expect(landing.sideColumn().getByRole('link', {name: 'History', exact: true})).toHaveCount(0);
+        await landing.goto(posters.submissionId);
+        await expect(landing.title()).toHaveText('Wall Posters');
+        await expect(categoryLinks(landing)).toHaveText(['Arts']);
+        const cat = new CategoryPage(visitor, tag);
+        for (const gone of ['history', 'modern-history', 'cold-war']) {
+            await cat.expectBareNotFound(gone);
+        }
+
+        // The submission lists' filter holds "Arts" alone (Side effects).
+        const dash = new EditorialDashboardPage(page, tag);
+        await dash.goto('?currentViewId=active');
+        await new CategoryPicker(page, await dash.openFilters()).expectBoxes(['Arts']);
+
+        // No email, no notice: bounded by a "Reset Password" mail the
+        // visitor asks for to the manager's address (Side effects).
+        await visitor.goto(`/index.php/${tag}/login/lostPassword`);
+        await visitor.locator('form#lostPasswordForm input#email').fill(mailOf(manager));
+        await visitor.locator('form#lostPasswordForm').getByRole('button', {name: 'Reset Password'}).click();
+        await pkpMail.find({to: mailOf(manager), subject: 'Password Reset Confirmation'});
+        expect(await pkpMail.count({to: mailOf(manager)})).toBe(managerMailBefore + 1);
+        expect(await pkpMail.count({to: mailOf(author)})).toBe(authorMailBefore);
+        await tab.goto();
+        await tasks.expectCount(tasksBefore);
+
+        // Control: "Arts" still opens and lists "Wall Posters" (Rule 7).
+        await cat.goto('arts');
+        await expect(cat.heading()).toHaveText('Arts');
+        await expect(cat.itemTitles()).toHaveText(['Wall Posters']);
+    });
+
+    test('S3: Place an article in categories', async ({asUser, ojsApi}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s3', testInfo);
+        const editor = `${tag}se`;
+        const reader = `${tag}sr`;
+        const {manager, author} = await seedJournal(ojsApi, tag, {
+            extra: [user(editor, 'Sol', 'Sectioned', ['sectionEditor']), user(reader, 'Rae', 'Readonly', ['sectionEditor'])],
+            issues: [{...ISSUE, published: true}],
+            categories: [
+                {path: 'arts', title: 'Arts'},
+                {
+                    path: 'applied-science',
+                    title: AS,
+                    children: [
+                        {path: 'computer-science', title: 'Computer Science'},
+                        {path: 'engineering', title: 'Engineering'},
+                    ],
+                },
+            ],
+        });
+        const title = `Vision Paper ${tag}`;
+        const {submissionId} = await ojsApi.createSubmission({
+            tag,
+            context: tag,
+            submitter: author,
+            title,
+            decisions: PRODUCTION,
+            participants: [
+                {username: editor, role: 'sectionEditor'},
+                {username: reader, role: 'sectionEditor', canChangeMetadata: false},
+            ],
+        });
+        const LINES = ['Arts', AS, CS, ENG];
+
+        // Control: the "Arts" filter, applied before "The field", does not
+        // list the article (Rule 17).
+        const managerPage = await actorPage(asUser, manager);
+        let dash = await filterByCategory(managerPage, tag, 'Arts');
+        await expect(dash.noItemsRow().or(dash.emptyState()).first()).toBeVisible();
+        await expect(dash.row(title)).toHaveCount(0);
+
+        // The field, then two boxes ticked, their parent not (Rules 2, 16).
+        const page = await actorPage(asUser, editor);
+        const asked = browserQuestions(page);
+        const pub = new PublishScreen(page, tag);
+        const picker = new CategoryPicker(page);
+        await openIssueEntry(pub, submissionId);
+        await picker.expectBoxes(LINES);
+        await picker.box(ENG).check();
+        await picker.box('Arts').check();
+        await picker.expectBoxes(LINES, ['Arts', ENG]);
+
+        // Leaving without saving: nothing asks, nothing is kept (Rule 16b).
+        await pub.selectPage('Title & Abstract');
+        await pub.openIssuePage();
+        await picker.expectBoxes(LINES);
+        expect(asked, 'nothing asks').toEqual([]);
+
+        // Saved, with no issue chosen, and read after a reload (Rules 16b, 16c).
+        await picker.box(ENG).check();
+        await picker.box('Arts').check();
+        await pub.pressEntrySave(true);
+        await page.reload();
+        await picker.expectBoxes(LINES, ['Arts', ENG]);
+
+        // A saved category unticked, not saved: it is back (Rule 16b).
+        await picker.box('Arts').uncheck();
+        await picker.expectBoxes(LINES, [ENG]);
+        await pub.selectPage('Title & Abstract');
+        await pub.openIssuePage();
+        await picker.expectBoxes(LINES, ['Arts', ENG]);
+        expect(asked, 'nothing asks').toEqual([]);
+
+        // An editor who may not change the version: "Save" stays grayed out
+        // whatever they tick (Rule 16b).
+        const otherPage = await actorPage(asUser, reader);
+        const otherPub = new PublishScreen(otherPage, tag);
+        const otherPicker = new CategoryPicker(otherPage);
+        await openIssueEntry(otherPub, submissionId);
+        await otherPicker.expectBoxes(LINES, ['Arts', ENG]);
+        await expect(otherPub.pageSave()).toBeDisabled();
+        await otherPicker.box(AS).check();
+        await otherPicker.expectBoxes(LINES, ['Arts', AS, ENG]);
+        await expect(otherPub.pageSave()).toBeDisabled();
+        await otherPage.reload();
+        await otherPicker.expectBoxes(LINES, ['Arts', ENG]);
+
+        // The filter (Journal Manager): by the category itself, never by its
+        // parent (Rule 17).
+        dash = await filterByCategory(managerPage, tag, 'Arts');
+        await expect(dash.row(title)).toHaveCount(1);
+        dash = await filterByCategory(managerPage, tag, ENG);
+        await expect(dash.row(title)).toHaveCount(1);
+        dash = await filterByCategory(managerPage, tag, AS);
+        await expect(dash.noItemsRow().or(dash.emptyState()).first()).toBeVisible();
+        await expect(dash.row(title)).toHaveCount(0);
+    });
+
+    test('S4: The author picks categories while submitting', async ({asUser, ojsApi}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s4', testInfo);
+        const single = (title) => ({path: title.toLowerCase(), title});
+        const {manager, author} = await seedJournal(ojsApi, tag, {
+            categories: [
+                single('Arts'),
+                {path: 'applied-science', title: AS, children: [single('Engineering')]},
+                ...['Botany', 'Chemistry', 'Economics', 'History', 'Law', 'Music', 'Philosophy'].map(single),
+            ],
+        });
+        const draft = (n) =>
+            ojsApi.createSubmission({
+                tag: `${tag}d${n}`,
+                context: tag,
+                submitter: author,
+                title: `Draft ${n} ${tag}`,
+                submitted: false,
+                files: [{file: 'article.pdf'}],
+            });
+        const first = await draft(1);
+        const second = await draft(2);
+        const LINES = ['Arts', AS, ENG, 'Botany', 'Chemistry', 'Economics', 'History', 'Law', 'Music', 'Philosophy'];
+
+        // Control: before the first "Save" on Settings the Author's step has
+        // no "Categories" field; "Comments for the Editor" is the read's
+        // control (Settings bullet 1).
+        const authorPage = await actorPage(asUser, author);
+        const wizard = new SubmissionWizardPage(authorPage, tag);
+        const picker = new CategoryPicker(authorPage);
+        await wizard.goto(first.submissionId);
+        await toForTheEditors(wizard);
+        await expect(picker.field()).toHaveCount(0);
+
+        // The setting stands at "No"; "Yes" is chosen and saved.
+        const page = await actorPage(asUser, manager);
+        let setting = await openCategoriesSetting(page, tag);
+        await expect(setting.form).toContainText(
+            'Should the submitting author be asked to select a category when they make a new submission?'
+        );
+        await expect(setting.no).toBeChecked();
+        await expect(setting.yes).not.toBeChecked();
+        await setting.yes.check();
+        await setting.save();
+
+        // The Author's step, reloaded: ten tick boxes, none ticked (Fields,
+        // the picker; Actors row 3).
+        await authorPage.reload();
+        await wizard.expectLoaded();
+        await toForTheEditors(wizard);
+        await expect(picker.description()).toHaveText('Select only the categories that are appropriate for your submission.');
+        await picker.expectBoxes(LINES);
+
+        // A category picked, shown on "Review" (Rule 16).
+        await picker.box('Arts').check();
+        await wizard.continueToReview(first.submissionId);
+        await expect(wizard.reviewItem('For the Editors', 'Categories')).toHaveText(/^\s*Categories\s*Arts\s*$/);
+
+        // The editor's side (Rule 16).
+        await wizard.submitAndConfirm();
+        const pub = new PublishScreen(page, tag);
+        const placed = new CategoryPicker(page);
+        await openIssueEntry(pub, first.submissionId);
+        await placed.expectBoxes(LINES, ['Arts']);
+
+        // The typing box in "Filters" (Rules 16a, 17).
+        const dash = new EditorialDashboardPage(page, tag);
+        await dash.goto('?currentViewId=active');
+        const filter = new CategoryPicker(page, await dash.openFilters());
+        await expect(filter.typingBox()).toBeVisible();
+        await expect(filter.boxes()).toHaveCount(0);
+        await filter.type('art');
+        await filter.choose('Arts');
+        await applyFilters(dash, 'Arts');
+        await expect(dash.row(`Draft 1 ${tag}`)).toHaveCount(1);
+
+        // An eleventh category (Rule 4).
+        const tab = new CategoriesTab(page, tag);
+        await tab.goto();
+        const win = await tab.openAdd();
+        await win.nameBox().fill('Zoology');
+        await win.pathBox().fill('zoology');
+        await win.save();
+        await tab.expectLast('Zoology');
+
+        // The typing box in the wizard (Fields, the picker; Rule 16a). No
+        // letters are left in the box (A30).
+        await wizard.goto(second.submissionId);
+        await toForTheEditors(wizard);
+        await expect(picker.typingBox()).toBeVisible();
+        await expect(picker.typingBox()).toHaveValue('');
+        await expect(picker.boxes()).toHaveCount(0);
+        await expect(picker.chips()).toHaveCount(0);
+        await picker.type('sci');
+        await expect(picker.options()).toHaveText([AS, ENG]);
+        await picker.choose(ENG);
+        await expect(picker.chips()).toHaveCount(1);
+        await expect(picker.chips()).toContainText(ENG);
+        await picker.type('SCI');
+        await expect(picker.options()).toHaveText([AS]);
+        await picker.choose(AS);
+        await expect(picker.chips()).toHaveCount(2);
+        await picker.removeButton(AS).click();
+        await expect(picker.chips()).toHaveCount(1);
+        await expect(picker.removeButton(ENG)).toBeVisible();
+
+        // "Review" (Fields, the picker).
+        await wizard.continueToReview(second.submissionId);
+        await expect(wizard.reviewItem('For the Editors', 'Categories')).toHaveText(
+            /^\s*Categories\s*Applied Science > Engineering\s*$/
+        );
+
+        // "No" again: the field is gone from the step and from "Review", the
+        // draft's category stays (Settings bullet 1).
+        setting = await openCategoriesSetting(page, tag);
+        await expect(setting.yes).toBeChecked();
+        await setting.no.check();
+        await setting.save();
+        await authorPage.reload();
+        await wizard.expectLoaded();
+        await toForTheEditors(wizard);
+        await expect(picker.field()).toHaveCount(0);
+        await wizard.continueToReview(second.submissionId);
+        await expect(wizard.reviewItem('For the Editors', 'Comments for the Editor')).toBeVisible();
+        await expect(wizard.reviewItem('For the Editors', 'Categories')).toHaveCount(0);
+        await wizard.submitAndConfirm();
+        await openIssueEntry(pub, second.submissionId);
+        await expect(placed.boxes()).toHaveCount(11);
+        expect((await placed.read()).filter((b) => b.checked).map((b) => b.line)).toEqual([ENG]);
+    });
+
+    test('S5: A visitor browses by category', async ({asUser, ojsApi, visitor}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s5', testInfo);
+        const NEXT = {volume: 1, number: 2, year: 2026};
+        const {manager} = await seedJournal(ojsApi, tag, {
+            itemsPerPage: 2,
+            issues: [{...ISSUE, published: true}, NEXT],
+            categories: [
+                {
+                    path: 'science',
+                    title: 'Science',
+                    children: [
+                        {path: 'astronomy', title: 'Astronomy'},
+                        {path: 'physics', title: 'Physics'},
+                    ],
+                },
+            ],
+        });
+        const out = (datePublished) => ({published: true, issue: ISSUE, ...(datePublished ? {datePublished} : {})});
+        await seedArticle(ojsApi, tag, 1, 'Sun Study', ['science'], out());
+        await seedArticle(ojsApi, tag, 2, 'Moon Study', ['science'], out());
+        await seedArticle(ojsApi, tag, 3, 'Alpha Result', ['physics'], out('2024-03-02'));
+        await seedArticle(ojsApi, tag, 4, 'Beta Result', ['physics'], out('2024-03-03'));
+        await seedArticle(ojsApi, tag, 5, 'Gamma Result', ['physics'], out('2024-03-01'));
+        await seedArticle(ojsApi, tag, 6, 'Draft Theory', ['physics'], {});
+        await seedArticle(ojsApi, tag, 7, 'Next Issue Theory', ['physics'], {published: true, issue: NEXT});
+        const cat = new CategoryPage(visitor, tag);
+
+        // A parent's page (Rules 2, 8, 9, 10, 11).
+        await cat.goto('science');
+        expect(await cat.crumbs()).toEqual(['Home', 'Science']);
+        await expect(cat.crumbLinks()).toHaveText(['Home']);
+        await expect(cat.crumbLink('Home')).toHaveAttribute('href', new RegExp(`/index\\.php/${tag}(/en)?(/index)?$`));
+        await expect(cat.heading()).toHaveText('Science');
+        await expect(cat.subcategoryLinks()).toHaveText(['Astronomy', 'Physics']);
+        await expect(cat.itemTitles()).toHaveText(['Moon Study', 'Sun Study']);
+        await expect(cat.paging()).toHaveCount(0);
+
+        // A sub-category's page, over two pages; the three listed articles
+        // are the control that neither "Draft Theory" nor "Next Issue
+        // Theory" is (Rules 8, 9, 10, 11).
+        await cat.subcategoryLinks().filter({hasText: 'Physics'}).click();
+        await expect(cat.heading()).toHaveText('Physics');
+        expect(await cat.crumbs()).toEqual(['Home', 'Science', 'Physics']);
+        await expect(cat.crumbLinks()).toHaveText(['Home', 'Science']);
+        await expect(cat.count()).toHaveText('3 Items');
+        await expect(cat.subcategories()).toHaveCount(0);
+        const firstPage = async () => {
+            await expect(cat.itemTitles()).toHaveText(['Alpha Result', 'Beta Result']);
+            await expect(cat.paging()).toContainText('1-2 of 3');
+            await expect(cat.pageLink('Next')).toBeVisible();
+            await expect(cat.pageLink('Previous')).toHaveCount(0);
+        };
+        await firstPage();
+        await cat.pageLink('Next').click();
+        await expect(visitor).toHaveURL(/\/category\/physics\/2$/);
+        await expect(cat.itemTitles()).toHaveText(['Gamma Result']);
+        await expect(cat.paging()).toContainText('3-3 of 3');
+        await expect(cat.pageLink('Previous')).toBeVisible();
+        await expect(cat.pageLink('Next')).toHaveCount(0);
+        await cat.pageLink('Previous').click();
+        await firstPage();
+
+        // The heading over the list, drawn in a phone's width alone (Fields,
+        // the category's page).
+        await expect(cat.listHeading()).toHaveText('All Items');
+        const {height} = visitor.viewportSize();
+        await visitor.setViewportSize({width: 390, height});
+        await expect.poll(() => cat.listHeadingDrawn(), {message: '"All Items" at 390 pixels'}).toBe(true);
+        await visitor.setViewportSize({width: 1280, height});
+        await expect.poll(() => cat.listHeadingDrawn(), {message: '"All Items" at 1280 pixels'}).toBe(false);
+
+        // Back up the breadcrumb (Rule 11), then an unknown address (Rule 13).
+        await cat.crumbLink('Science').click();
+        await expect(cat.heading()).toHaveText('Science');
+        await expect(visitor).toHaveURL(/\/category\/science$/);
+        await expect(cat.itemTitles()).toHaveText(['Moon Study', 'Sun Study']);
+        await cat.expectBareNotFound('nowhere');
+
+        // Another order (Journal Manager), each read by the visitor (Rule
+        // 10; Settings bullet 3); the count stays 3 (Rule 8).
+        const tab = new CategoriesTab(await actorPage(asUser, manager), tag);
+        await tab.goto();
+        for (const [order, titles] of [
+            ['Title (Z-A)', ['Gamma Result', 'Beta Result']],
+            ['Publication date (oldest first)', ['Gamma Result', 'Alpha Result']],
+            ['Publication date (newest first)', ['Beta Result', 'Alpha Result']],
+        ]) {
+            const win = await tab.openEdit('Physics');
+            await win.orderSelect().selectOption({label: order});
+            await win.save();
+            await cat.goto('physics');
+            await expect(cat.itemTitles(), order).toHaveText(titles);
+            await expect(cat.count()).toHaveText('3 Items');
+        }
+    });
+
+    test('S6: An article joins and leaves a category\'s page', async ({asUser, ojsApi, visitor}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s6', testInfo);
+        const {manager} = await seedJournal(ojsApi, tag, {
+            issues: [{...ISSUE, published: true}],
+            categories: [
+                {path: 'science', title: 'Science'},
+                {path: 'oceans', title: 'Oceans'},
+                {path: 'rivers', title: 'Rivers'},
+            ],
+        });
+        const out = {published: true, issue: ISSUE};
+        await seedArticle(ojsApi, tag, 1, 'Sun Study', ['science'], out);
+        const moon = await seedArticle(ojsApi, tag, 2, 'Moon Study', ['science'], out);
+        const late = await seedArticle(ojsApi, tag, 3, 'Late Study', ['science'], {decisions: PRODUCTION});
+        const star = await seedArticle(ojsApi, tag, 4, 'Star Study', ['oceans'], out);
+        const LINES = ['Science', 'Oceans', 'Rivers'];
+
+        const page = await actorPage(asUser, manager);
+        const pub = new PublishScreen(page, tag);
+        const picker = new CategoryPicker(page);
+        const cat = new CategoryPage(visitor, tag);
+        const landing = new ArticleLandingPage(visitor, tag);
+        const published = {view: 'published', heading: 'Published'};
+
+        // The given: "Star Study"'s second version, made on screen and moved
+        // from "Oceans" to "Rivers" (footnote s: no key makes one).
+        await pub.gotoEditorial(star.submissionId);
+        await pub.selectPage('Title & Abstract');
+        await pub.createNewVersion();
+        // The panel may land on "Workflow: Copyediting": back to the version.
+        await pub.selectPage('Title & Abstract');
+        await pub.expectVersion(2);
+        await pub.openIssuePage();
+        await picker.expectBoxes(LINES, ['Oceans']);
+        await picker.box('Oceans').uncheck();
+        await picker.box('Rivers').check();
+        await pub.pressEntrySave(true);
+        await page.reload();
+        await picker.expectBoxes(LINES, ['Rivers']);
+
+        // Published: "Late Study" joins at once (Rules 8a, 17; Side effects).
+        await cat.goto('science');
+        await expect(cat.count()).toHaveText('2 Items');
+        await expect(cat.itemTitles()).toHaveText(['Moon Study', 'Sun Study']);
+        await pub.gotoEditorial(late.submissionId);
+        await pub.selectPage('Title & Abstract');
+        await pub.pressPublishAndPickIssue(ISSUE_LABEL);
+        await pub.confirmPublishing('Publish');
+        await pub.expectPublicationStatus('Published');
+        await cat.reload();
+        await expect(cat.count()).toHaveText('3 Items');
+        await expect(cat.itemTitles()).toHaveText(['Late Study', 'Moon Study', 'Sun Study']);
+        await landing.goto(late.submissionId);
+        await expect(categoryLinks(landing)).toHaveText(['Science']);
+
+        // Unpublished: "Moon Study" leaves at once (Rule 8a).
+        await pub.gotoEditorial(moon.submissionId);
+        await pub.selectPage('Title & Abstract');
+        await pub.unpublish();
+        await cat.goto('science');
+        await expect(cat.count()).toHaveText('2 Items');
+        await expect(cat.itemTitles()).toHaveText(['Late Study', 'Sun Study']);
+
+        // Moved while published: at once too (Rule 8a).
+        await openIssueEntry(pub, late.submissionId);
+        await picker.expectBoxes(LINES, ['Science']);
+        await picker.box('Science').uncheck();
+        await picker.box('Oceans').check();
+        await pub.pressEntrySave(true);
+        await cat.reload();
+        await expect(cat.itemTitles()).toHaveText(['Sun Study']);
+        await cat.goto('oceans');
+        await expect(cat.itemTitles()).toHaveText(['Late Study', 'Star Study']);
+
+        // What readers see of "Star Study": listed on `on`, not on `off`, its
+        // own page naming `names`.
+        const oceans = {path: 'oceans', with: ['Late Study', 'Star Study'], without: ['Late Study']};
+        const rivers = {path: 'rivers', with: ['Star Study'], without: []};
+        const expectStarOn = async (on, off) => {
+            await cat.goto(on.path);
+            await expect(cat.itemTitles()).toHaveText(on.with);
+            await cat.goto(off.path);
+            await expect(cat.count()).toHaveText(`${off.without.length} Items`);
+            await expect(cat.itemTitles()).toHaveText(off.without);
+        };
+        const expectFilters = async (finds, misses) => {
+            let dash = await filterByCategory(page, tag, finds, published);
+            await expect(dash.row('Star Study')).toHaveCount(1);
+            dash = await filterByCategory(page, tag, misses, published);
+            await expect(dash.row('Star Study')).toHaveCount(0);
+            return dash;
+        };
+
+        // A new version waiting changes nothing (Rules 8b, 17a). "Rivers"
+        // holds no published article, so its list is empty.
+        await expectStarOn(oceans, rivers);
+        await landing.goto(star.submissionId);
+        await expect(categoryLinks(landing)).toHaveText(['Oceans']);
+        const empty = await expectFilters('Oceans', 'Rivers');
+        await expect(empty.noItemsRow().or(empty.emptyState()).first()).toBeVisible();
+
+        // The new version published (Rules 8c, 17a). "Oceans" still finds
+        // "Late Study", the control that its list has drawn.
+        const chooseStar = async (version) => {
+            await pub.gotoEditorial(star.submissionId);
+            await pub.selectPage('Title & Abstract');
+            await pub.chooseVersion(version);
+            await pub.expectVersion(version);
+        };
+        const publishSecond = async () => {
+            await chooseStar(2);
+            await pub.pressPublishDirect('Publish');
+            await pub.confirmPublishing('Publish');
+            await pub.expectPublicationStatus('Published');
+        };
+        await publishSecond();
+        await expectStarOn(rivers, oceans);
+        await landing.goto(star.submissionId);
+        await expect(categoryLinks(landing)).toHaveText(['Rivers']);
+        const others = await expectFilters('Rivers', 'Oceans');
+        await expect(others.row('Late Study')).toHaveCount(1);
+
+        // The current version unpublished, the first staying (Rule 8c).
+        await chooseStar(2);
+        await pub.unpublish();
+        await expectStarOn(oceans, rivers);
+
+        // The earlier version unpublished, the second published again (Rule 8c).
+        await publishSecond();
+        await chooseStar(1);
+        await pub.expectPublicationStatus('Published');
+        await pub.unpublish();
+        await expectStarOn(rivers, oceans);
+
+        // Control: "Sun Study" stayed listed throughout (Rule 8).
+        await cat.goto('science');
+        await expect(cat.itemTitles()).toHaveText(['Sun Study']);
+    });
+
+    test('S7: The "Browse" block on a journal', async ({asUser, ojsApi, visitor}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s7', testInfo);
+        const {manager} = await seedJournal(ojsApi, tag, {
+            context: {supportedLocales: ['en', 'fr_CA'], supportedFormLocales: ['en', 'fr_CA']},
+            categories: [
+                {path: 'arts', title: {en: 'Arts', fr_CA: 'Beaux-arts'}},
+                {path: 'zoology', title: {en: 'Zoology', fr_CA: 'Animaux'}},
+                {
+                    path: 'science',
+                    title: {en: 'Science', fr_CA: 'Sciences'},
+                    children: [{path: 'physics', title: {en: 'Physics', fr_CA: 'Physique'}}],
+                },
+                {path: 'topology', title: {en: 'Topology'}},
+                {path: 'mathematics', title: {en: 'Mathematics'}},
+            ],
+        });
+        const cat = new CategoryPage(visitor, tag);
+        const block = new BrowseBlock(visitor);
+        /** The block's six links, "Physics" alone indented. */
+        const drawn = (names) => names.map((name, i) => ({name, indented: i === 3}));
+
+        // Control: before the "Save" the visitor's "Arts" page has no
+        // "Browse" block (Settings bullet 7); the page's heading is the read.
+        await cat.goto('arts', {locale: 'en'});
+        await expect(cat.heading()).toHaveText('Arts');
+        await expect(block.root()).toHaveCount(0);
+
+        // "Sidebar" before the plugin: no box "Browse Block"; "Information
+        // Block" in the same list is the read's control, and "Placed" below
+        // the positive one (Settings bullet 7).
+        const page = await actorPage(asUser, manager);
+        const settings = new WebsiteSettings(page, tag);
+        await settings.goto();
+        let setup = await settings.open('appearance-setup');
+        await expect(setup.sidebar.box('Information Block')).toBeVisible();
+        await expect(setup.sidebar.row('Browse Block')).toHaveCount(0);
+
+        // The plugin: "Browse Block" unticked, then ticked (Settings bullet 7).
+        const plugins = new PluginsTab(page, tag);
+        await plugins.goto();
+        await expect(plugins.enabledBox('browseblockplugin')).not.toBeChecked();
+        expect(await plugins.enable('browseblockplugin')).toBe(200);
+        await expect(plugins.enabledBox('browseblockplugin')).toBeChecked();
+
+        // Placed: "Sidebar" holds "Browse Block", unticked; ticked and saved.
+        await settings.goto();
+        setup = await settings.open('appearance-setup');
+        await expect(setup.sidebar.box('Browse Block')).toBeVisible();
+        await expect(setup.sidebar.box('Browse Block')).not.toBeChecked();
+        await setup.sidebar.box('Browse Block').check();
+        await setup.save();
+
+        // The block: "Browse", the line "Categories", the six links in the
+        // manager's order, "Physics" indented; "Arts" marked, grayed with a
+        // grey bar (Rules 2, 14).
+        await cat.goto('arts', {locale: 'en'});
+        await expect(block.root().getByRole('heading', {name: 'Browse', exact: true})).toBeVisible();
+        await expect(block.categories()).toHaveCount(1);
+        await expect(block.links()).toHaveCount(6);
+        expect(await block.entries()).toEqual(drawn(['Arts', 'Zoology', 'Science', 'Physics', 'Topology', 'Mathematics']));
+        expect(await block.markedNames()).toEqual(['Arts']);
+        const marked = await block.look('Arts');
+        const plain = await block.look('Science');
+        expect(marked.color).not.toBe(plain.color);
+        expect(parseFloat(marked.barWidth)).toBeGreaterThan(0);
+        expect(marked.barStyle).toBe('solid');
+        const [r, g, b] = (marked.barColor.match(/\d+/g) || []).map(Number);
+        expect(r === g && g === b, `the bar is grey (${marked.barColor})`).toBe(true);
+        expect(plain.barStyle).toBe('none');
+
+        // Another category's link: "Physics" opens its page, marked alone
+        // (Rule 14).
+        await block.link('Physics').click();
+        await expect(cat.heading()).toHaveText('Physics');
+        await expect(visitor).toHaveURL(/\/category\/physics$/);
+        expect(await block.markedNames()).toEqual(['Physics']);
+
+        // In French: the same places, "Topology" and "Mathematics" by their
+        // English names (Rule 2).
+        await cat.goto('arts', {locale: 'fr_CA'});
+        await expect(block.links()).toHaveCount(6);
+        expect(await block.entries('Catégories')).toEqual(
+            drawn(['Beaux-arts', 'Animaux', 'Sciences', 'Physique', 'Topology', 'Mathematics'])
+        );
+    });
+
+    test('S9: Order the categories, and give one another parent', async ({asUser, ojsApi, visitor}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s9', testInfo);
+        const {manager} = await seedJournal(ojsApi, tag, {
+            plugins: {browseblockplugin: {enabled: true}},
+            sidebar: ['browseblockplugin'],
+            categories: [
+                {path: 'arts', title: 'Arts'},
+                {
+                    path: 'science',
+                    title: 'Science',
+                    children: [
+                        {path: 'physics', title: 'Physics'},
+                        {path: 'chemistry', title: 'Chemistry'},
+                    ],
+                },
+                {path: 'history', title: 'History'},
+            ],
+        });
+        await seedArticle(ojsApi, tag, 1, 'Sun Study', ['physics']);
+        const cat = new CategoryPage(visitor, tag);
+        const block = new BrowseBlock(visitor);
+
+        // Control: before "Done" the visitor's block reads the seeded order
+        // (Rule 2).
+        await cat.goto('science');
+        await expect(block.links()).toHaveText(['Arts', 'Science', 'Physics', 'Chemistry', 'History']);
+
+        // The keyboard (Rule 3a).
+        const page = await actorPage(asUser, manager);
+        const asked = browserQuestions(page);
+        const tab = new CategoriesTab(page, tag);
+        await tab.goto();
+        await tab.expectRows(['Arts', 'Science', '— Physics', '— Chemistry', 'History']);
+        await tab.tabTo(tab.nameLink('Arts'));
+        await page.keyboard.press('Enter');
+        let win = new CategoryWindow(page);
+        await win.expectOpen();
+        await expect(win.heading()).toBeVisible();
+        await win.cancel();
+        await tab.tabButton().focus();
+        await tab.tabTo(tab.arrow('Arts'));
+        await page.keyboard.press('Enter');
+        await expect(tab.stripLinks('Arts')).toHaveText(['Remove']);
+        await tab.closeStrip('Arts');
+
+        // "Order": "Add Category" opens nothing meanwhile (Rule 2a); "A new
+        // category" below is the control that it does otherwise.
+        await tab.startOrdering();
+        await tab.addLink().click();
+        await legacyLoadsSettled(page);
+        await expect(win.form()).toHaveCount(0);
+        await expect(tab.doneLink()).toBeVisible();
+
+        // "Done": the new order, no message (Rules 2, 2a; Side effects).
+        await tab.drag('History', 'Arts');
+        await tab.expectRows(['History', 'Arts', 'Science', '— Physics', '— Chemistry']);
+        await tab.drag('Chemistry', 'Physics');
+        const ORDERED = ['History', 'Arts', 'Science', '— Chemistry', '— Physics'];
+        await tab.expectRows(ORDERED);
+        await tab.done();
+        await expect(tab.notices()).toHaveCount(0);
+        await tab.expectRows(ORDERED);
+
+        // The visitor's side (Rule 2).
+        await cat.goto('science');
+        await expect(cat.subcategoryLinks()).toHaveText(['Chemistry', 'Physics']);
+        await expect(block.links()).toHaveText(['History', 'Arts', 'Science', 'Chemistry', 'Physics']);
+
+        // Left before "Done": another tab and back keeps it, a reload drops
+        // it, and nothing asks (Rule 2a).
+        const MOVED = ['Arts', 'History', 'Science', '— Chemistry', '— Physics'];
+        await tab.startOrdering();
+        await tab.drag('Arts', 'History');
+        await tab.expectRows(MOVED);
+        await tab.leaveFor('Masthead');
+        await tab.openTab();
+        await tab.expectRows(MOVED);
+        await expect(tab.doneLink()).toBeVisible();
+        await expect(tab.cancelOrderingLink()).toBeVisible();
+        await tab.reload();
+        await tab.expectRows(ORDERED);
+        expect(asked, 'nothing asks').toEqual([]);
+
+        // "Cancel ordering" (Rule 2a; the "No Items" lines are A33's).
+        await tab.startOrdering();
+        await tab.drag('Arts', 'History');
+        await tab.expectRows(MOVED);
+        await tab.cancelOrdering();
+        await tab.expectRows(ORDERED);
+        await tab.reload();
+        await tab.expectRows(ORDERED);
+
+        // Another parent (Fields, "Parent Category"; Rules 1, 11).
+        win = await tab.openEdit('Physics');
+        await expect(win.parentChosen()).toHaveText('Science');
+        await expect(win.parentOptions()).toHaveCount(4);
+        expect((await win.parentOptions().allTextContents()).map((t) => t.trim()).sort()).toEqual(['Arts', 'History', 'None', 'Science']);
+        await win.parentSelect().selectOption({label: 'Arts'});
+        await win.save();
+        await tab.expectRows(['History', 'Arts', '— Physics', 'Science', '— Chemistry']);
+        await cat.goto('physics');
+        expect(await cat.crumbs()).toEqual(['Home', 'Arts', 'Physics']);
+        await expect(cat.itemTitles()).toHaveText(['Sun Study']);
+
+        // No parent: a top-level category, wherever it stands (Rules 1, 11).
+        win = await tab.openEdit('Physics');
+        await win.parentSelect().selectOption({label: 'None'});
+        await win.save();
+        await tab.expectRowsAnyOrder(['History', 'Arts', 'Physics', 'Science', '— Chemistry']);
+        await expect(tab.nameLink('Physics')).toBeVisible();
+        await expect(tab.nameLink('Chemistry')).toHaveCount(0);
+        await cat.reload();
+        expect(await cat.crumbs()).toEqual(['Home', 'Physics']);
+
+        // A new category goes last; the others' places are Rule 2b's.
+        win = await tab.openAdd();
+        await win.nameBox().fill('Zoology');
+        await win.pathBox().fill('zoology');
+        await win.save();
+        await tab.expectLast('Zoology');
+        await tab.expectRowsAnyOrder(['History', 'Arts', 'Physics', 'Science', '— Chemistry', 'Zoology']);
+    });
+
+    // The app's fault, stated in Rule 2b: "Add Category" numbers all the
+    // journal's categories afresh without regard to their order, so the order
+    // set with "Order" is lost. Enabled when it lasts.
+    test.fixme('S9: the order set with "Order" lasts through "Add Category" (Rule 2b: the earlier categories change places; ci-triage "Not traced: the older "Categories" tab and window")', async ({asUser, ojsApi}, testInfo) => {
+        const tag = makeTag('s9f', testInfo);
+        const {manager} = await seedJournal(ojsApi, tag, {
+            categories: [
+                {path: 'arts', title: 'Arts'},
+                {
+                    path: 'science',
+                    title: 'Science',
+                    children: [
+                        {path: 'physics', title: 'Physics'},
+                        {path: 'chemistry', title: 'Chemistry'},
+                    ],
+                },
+                {path: 'history', title: 'History'},
+            ],
+        });
+        const tab = new CategoriesTab(await actorPage(asUser, manager), tag);
+        await tab.goto();
+        await tab.startOrdering();
+        await tab.drag('History', 'Arts');
+        await tab.drag('Chemistry', 'Physics');
+        await tab.done();
+        await tab.expectRows(['History', 'Arts', 'Science', '— Chemistry', '— Physics']);
+        const win = await tab.openAdd();
+        await win.nameBox().fill('Optics');
+        await win.pathBox().fill('optics');
+        await win.parentSelect().selectOption({label: 'Science'});
+        await win.save();
+        await tab.expectRows(['History', 'Arts', 'Science', '— Chemistry', '— Physics', '— Optics']);
+    });
+
+    test('S10: A category\'s editors are assigned when a submission arrives', async ({asUser, ojsApi, pkpMail}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s10', testInfo);
+        const paula = `${tag}pp`;
+        const sam = `${tag}ss`;
+        const dan = `${tag}dd`;
+        const una = `${tag}us`;
+        const flo = `${tag}ff`;
+        const {manager, author} = await seedJournal(ojsApi, tag, {
+            submitWithCategories: true,
+            sections: [{abbrev: 'ALP', title: 'Alpha'}],
+            roles: {copyeditor: {stages: {submission: true}}},
+            categories: [
+                {path: 'arts', title: 'Arts'},
+                {path: 'science', title: 'Science', children: [{path: 'physics', title: 'Physics'}]},
+            ],
+            extra: [
+                user(paula, 'Paula', 'Physics', ['sectionEditor'], {categories: ['physics']}),
+                user(sam, 'Sam', 'Section', ['sectionEditor'], {categories: ['physics'], sections: ['ALP']}),
+                user(dan, 'Dan', 'Disabled', ['sectionEditor'], {categories: ['physics'], disabled: true}),
+                user(una, 'Una', 'Science', ['sectionEditor'], {categories: ['science']}),
+                user(flo, 'Flo', 'Funding', ['funding']),
+                user(`${tag}cc`, 'Cora', 'Copy', ['copyeditor']),
+                user(`${tag}pe`, 'Petra', 'Production', ['productionEditor']),
+            ],
+        });
+        const draft = (n) =>
+            ojsApi.createSubmission({
+                tag: `${tag}d${n}`,
+                context: tag,
+                submitter: author,
+                title: `Arrival ${n} ${tag}`,
+                section: 'ALP',
+                submitted: false,
+                files: [{file: 'article.pdf'}],
+            });
+        const first = await draft(1);
+        const second = await draft(2);
+
+        // Whom the window offers: these five and nobody else, none ticked
+        // (Fields, "Editorial Assignments").
+        const page = await actorPage(asUser, manager);
+        const tab = new CategoriesTab(page, tag);
+        await tab.goto();
+        let win = await tab.openEdit('Arts');
+        const FLO_BOX = 'Assign Flo Funding as Funding coordinator';
+        expect((await win.editorLabels()).sort()).toEqual(
+            [
+                'Assign Paula Physics as Section editor',
+                'Assign Sam Section as Section editor',
+                'Assign Una Science as Section editor',
+                FLO_BOX,
+                'Assign Cora Copy as Copyeditor',
+            ].sort()
+        );
+        await expect(win.tickedEditorBoxes()).toHaveCount(0);
+
+        // A user ticked (Rules 4, 6).
+        await win.editorBox(FLO_BOX).check();
+        await win.save();
+        win = await tab.openEdit('Arts');
+        await expect(win.editorBox(FLO_BOX)).toBeChecked();
+        await expect(win.tickedEditorBoxes()).toHaveCount(1);
+        await win.cancel();
+
+        // The submission arrives (Rules 18, 18a).
+        const authorPage = await actorPage(asUser, author);
+        const wizard = new SubmissionWizardPage(authorPage, tag);
+        const picker = new CategoryPicker(authorPage);
+        const submit = async (submissionId, lines) => {
+            await wizard.goto(submissionId);
+            await toForTheEditors(wizard);
+            await picker.expectBoxes(['Arts', 'Science', 'Science > Physics']);
+            for (const line of lines) await picker.box(line).check();
+            await wizard.continueToReview(submissionId);
+            await wizard.submitAndConfirm();
+        };
+        await submit(first.submissionId, ['Arts', 'Science > Physics']);
+        const participants = new ParticipantsPanel(page, tag);
+        await participants.goto(first.submissionId);
+        await expect(participants.row('Paula Physics', 'Section editor')).toHaveCount(1);
+        await expect(participants.row('Sam Section', 'Section editor')).toHaveCount(1);
+        await expect(participants.row('Flo Funding', 'Funding coordinator')).toHaveCount(1);
+        await expect(participants.row('Una Science')).toHaveCount(0);
+        await expect(participants.row('Dan Disabled')).toHaveCount(0);
+
+        // The emails: one each for Paula Physics and Sam Section, none for
+        // the others, bounded by Paula's (Rule 18a; Side effects).
+        const assigned = {contains: `Arrival 1 ${tag}`, subject: ASSIGNED_SUBJECT};
+        for (const username of [paula, sam]) {
+            await pkpMail.find({to: mailOf(username), ...assigned});
+            expect(await pkpMail.count({to: mailOf(username), subject: ASSIGNED_SUBJECT}), username).toBe(1);
+        }
+        for (const username of [flo, una, dan]) {
+            await pkpMail.expectNone({to: mailOf(username), subject: ASSIGNED_SUBJECT, afterControl: {to: mailOf(paula), ...assigned}});
+        }
+
+        // The editor's list (Rule 18a).
+        const paulaDash = new EditorialDashboardPage(await actorPage(asUser, paula), tag);
+        await paulaDash.goto('?currentViewId=assigned-to-me');
+        await paulaDash.expectViewHeading('Assigned to me');
+        await expect(paulaDash.row(`Arrival 1 ${tag}`)).toHaveCount(1);
+
+        // Control: no category ticked, the section's editor alone (Rule 18).
+        await submit(second.submissionId, []);
+        await participants.goto(second.submissionId);
+        await expect(participants.row('Sam Section', 'Section editor')).toHaveCount(1);
+        await expect(participants.row('Paula Physics')).toHaveCount(0);
+        await expect(participants.row('Flo Funding')).toHaveCount(0);
+    });
+});
