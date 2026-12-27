@@ -1,10 +1,10 @@
 // @ts-check
 /**
- * @file shared/playwright/pages/ArticleLandingPages.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/ArticleLandingPages.js
  *
  * Page objects for the Article landing page & reading feature (spec:
- * docs/specs/U13-article-landing-page-and-reading.md), shared by the OJS
- * and OPS suites. App-neutral (PRINCIPLES M2): the object word in the
+ * lines/stable-3_5_0/docs/specs/U13-article-landing-page-and-reading.md),
+ * shared by the OJS and OPS suites. App-neutral (PRINCIPLES M2): the object word in the
  * address ("article", "preprint") and every per-app string are passed in
  * by the suite; the class names below are the default theme's, the same
  * on a journal and a preprint server where both have the part.
@@ -13,19 +13,23 @@
  * - ArticleLandingPage — the published (or previewed) item's page: the
  *   breadcrumb, the notices, the label line's parts (preprint server), title and
  *   subtitle, the contributors, the main column's sections ("Keywords:",
- *   "DOI:", "Abstract", "Plain Language Summary", "Downloads" and its chart,
- *   "References" through CitationsPages' `landingReferences`), the side
- *   column (cover image, the two galley lists, "Published" / "Posted",
- *   "Versions", the labelled sub-items "Issue", "Section", "Categories",
- *   "Article Number"), the outline readers used for the order and
- *   "nothing else" claims, and the "How to Cite" block (the citation,
- *   "More Citation Formats", its formats, "Download Citation").
+ *   "DOI:", "Abstract", "Downloads" and its chart, "References" through
+ *   CitationsPages' `landingReferences`), the side column (cover image, the
+ *   two galley lists, "Published" / "Posted", "Versions", the labelled
+ *   sub-items "Issue", "Section", "Categories"), the outline readers used
+ *   for the order and "nothing else" claims, the "How to Cite" block (the
+ *   citation, "More Citation Formats", its formats, "Download Citation"),
+ *   a contributor's competing-interests statement and the two
+ *   recommendation lists under the article {OJS}.
  * - GalleyReaderPage — the PDF and HTML reader pages: the bar (return
  *   arrow, title, "Download"), the outdated-version notice and its place, the pdf.js
- *   viewer's controls and page count, the HTML frame.
+ *   viewer's controls and page count, the HTML frame; the eLife Lens page
+ *   an XML galley opens {OJS}, which has no bar.
  * - CitationStyleSettings — Settings › Website › "Plugins": the "Citation
  *   Style Language" row (its box, the disable question, its "Settings")
  *   and the plugin's settings window (`#citationStyleLanguageSettingsForm`).
+ * - PublicationFactsSettings — the same row and window of the "Publication
+ *   Facts Label plugin" {OJS} (`#pflPluginSettingsForm`).
  * - ArticleSummaries — the article summary on the listing pages (an
  *   issue's table of contents, the home page's lists, category, archive
  *   and search pages).
@@ -36,10 +40,10 @@
  * publishing) is WorkflowPage's and the app's own publication pages'; the
  * galley builders are GalleysPages'.
  *
- * DOM facts (U13 claim check, `.reports/U13/screen-notes.md` ccK1–ccK5,
- * the default theme's `article_details.tpl` / `preprint_details.tpl`,
+ * DOM facts (this version's claim check, 2026-12-26/27, and the default
+ * theme's `article_details.tpl` / `preprint_details.tpl`,
  * `article_summary.tpl` / `preprint_summary.tpl`, the pdf.js viewer's
- * `display.tpl` and the CSL plugin's `citation-block.blade`, 2026-09-25):
+ * `display.tpl` and the plugins' own templates):
  * - the page is `article.obj_article_details` (`obj_preprint_details`);
  *   the main column `.main_entry`, the side column `.entry_details`; each
  *   part's h2 (or h3) is `.label`, and the headings the eye never sees
@@ -57,7 +61,13 @@
  * - the citation list toggles `aria-expanded` on its button and
  *   `aria-hidden` on `#cslCitationFormats`; a format fetches
  *   `citationstylelanguage/get/<id>` and closes the list; with no format
- *   offered the button opens nothing.
+ *   offered the button opens nothing;
+ * - the "Downloads" chart is a canvas: Chart.js keeps the month before the
+ *   publication as `null` and draws its tip on the canvas too, so both are
+ *   read from the chart object after a real move of the mouse;
+ * - "Similar Articles" is `#articlesBySimilarityList`; its pager is a
+ *   sibling of the empty paragraph `#articlesBySimilarityPages`, which the
+ *   browser closes before the pager's block starts.
  */
 const fs = require('fs');
 const {expect} = require('@playwright/test');
@@ -117,6 +127,12 @@ const CITATION_DOWNLOADS = {
     BibTeX: 'bibtex',
 };
 exports.CITATION_DOWNLOADS = CITATION_DOWNLOADS;
+
+/** The settings window's "Contributors" lists: the heading and the boxes' name. */
+const CONTRIBUTOR_LISTS = {
+    Authors: 'groupAuthor[]',
+    Translators: 'groupTranslator[]',
+};
 
 /** Collapse runs of white space and trim. */
 function flat(text) {
@@ -340,7 +356,7 @@ exports.ArticleLandingPage = class ArticleLandingPage extends BasePage {
         return this.mainColumn().locator('.item.keywords');
     }
 
-    /** A main-column section by its heading's words ("Abstract", "Plain Language Summary", "Downloads"). */
+    /** A main-column section by its heading's words ("Abstract", "Downloads"). */
     mainSection(heading) {
         return this.mainColumn()
             .locator('section.item')
@@ -374,8 +390,11 @@ exports.ArticleLandingPage = class ArticleLandingPage extends BasePage {
     }
 
     /**
-     * The drawn chart as Chart.js holds it: its type and every value of
-     * its first data set; null until it is drawn.
+     * The drawn chart as Chart.js holds it: its type, the months' names in
+     * order and every value of its first data set (null: a month before the
+     * publication); null until it is drawn.
+     *
+     * @returns {Promise<{type: string, labels: string[], values: Array<number|null>}|null>}
      */
     async chartReading() {
         return this.downloadsChart().locator('canvas.usageStatsGraph').evaluate((canvas) => {
@@ -383,8 +402,101 @@ exports.ArticleLandingPage = class ArticleLandingPage extends BasePage {
             const chart = w.Chart && w.Chart.getChart ? w.Chart.getChart(canvas) : null;
             if (!chart) return null;
             const set = chart.data.datasets[0] || {data: []};
-            return {type: chart.config.type, values: [...set.data].map(Number)};
+            return {
+                type: chart.config.type,
+                labels: [...chart.data.labels].map(String),
+                values: [...set.data].map((v) => (v === null || v === undefined ? null : Number(v))),
+            };
         });
+    }
+
+    /**
+     * Point at the bar over a month's name with the mouse and read the tip
+     * the chart draws: `{title, lines}` ("Dec", ["All Downloads: 5"]).
+     *
+     * @param {string} label the month's name on the chart
+     * @returns {Promise<{title: string, lines: string[]}>}
+     */
+    async pointAtMonth(label) {
+        const canvas = this.downloadsChart().locator('canvas.usageStatsGraph');
+        await canvas.scrollIntoViewIfNeeded();
+        /** The middle of the drawn bar, in the canvas's own pixels. */
+        const middle = () =>
+            canvas.evaluate((el, month) => {
+                const chart = /** @type {any} */ (window).Chart.getChart(el);
+                const bar = chart.getDatasetMeta(0).data[chart.data.labels.indexOf(month)];
+                const {x, y, base} = bar.getProps(['x', 'y', 'base'], true);
+                return {x, y: (y + base) / 2};
+            }, label);
+        let tip = null;
+        await expect(async () => {
+            await this.page.mouse.move(0, 0);
+            await canvas.hover({position: await middle()});
+            await expect
+                .poll(
+                    async () => {
+                        tip = await canvas.evaluate((el) => {
+                            const {tooltip} = /** @type {any} */ (window).Chart.getChart(el);
+                            if (!tooltip || !tooltip.opacity) return null;
+                            return {title: tooltip.title.join(' '), lines: tooltip.body.flatMap((b) => b.lines)};
+                        });
+                        return tip;
+                    },
+                    {timeout: 3_000}
+                )
+                .not.toBeNull();
+        }).toPass({timeout: T});
+        return /** @type {any} */ (tip);
+    }
+
+    // --- under the article {OJS} (Rules 19b, 20) --------------------------
+
+    /**
+     * The competing-interests statement under a contributor, as the
+     * Publication Facts plugin prints it.
+     */
+    competingInterests(name) {
+        return this.contributors().filter({hasText: name}).locator('.ciStatement .ciStatementContents');
+    }
+
+    /** "Most read articles by the same author(s)": the whole list with its heading. */
+    sameAuthorList() {
+        return this.page.locator('#articlesBySameAuthorList');
+    }
+
+    /** Its entries, top to bottom. */
+    sameAuthorEntries() {
+        return this.sameAuthorList().locator('ul > li');
+    }
+
+    /** A page number under it. */
+    sameAuthorPage(number) {
+        return this.sameAuthorList().locator('#articlesBySameAuthorPages').getByRole('link', {name: String(number), exact: true});
+    }
+
+    /** "Similar Articles": the whole list with its heading. */
+    similarList() {
+        return this.page.locator('#articlesBySimilarityList');
+    }
+
+    /** Its entries, top to bottom. */
+    similarEntries() {
+        return this.similarList().locator('ul > li');
+    }
+
+    /** The line under it: "1-10 of 12". */
+    similarPageLine() {
+        return this.similarList().locator('.cmp_pagination .current');
+    }
+
+    /** "Next" or "Previous" under it, by its text (the theme puts an arrow glyph in the accessible name). */
+    similarPageLink(name) {
+        return this.similarList().locator('.cmp_pagination a').filter({hasText: whole(name)});
+    }
+
+    /** "You may also start an advanced similarity search for this article." */
+    similarSearchLine() {
+        return this.similarList().locator('#articlesBySimilaritySearch');
     }
 
     // --- the side column -------------------------------------------------
@@ -462,7 +574,7 @@ exports.ArticleLandingPage = class ArticleLandingPage extends BasePage {
         return this.versionsPart().getByRole('link', {name: text, exact: true});
     }
 
-    /** A side-column sub-item by its label ("Issue", "Section", "Categories", "Article Number"). */
+    /** A side-column sub-item by its label ("Issue", "Section", "Categories"). */
     sideItem(label) {
         return this.sideColumn()
             .locator('.sub_item, section.item')
@@ -742,6 +854,23 @@ exports.GalleyReaderPage = class GalleyReaderPage extends BasePage {
     htmlFrame() {
         return this.page.frameLocator('iframe[name="htmlFrame"]');
     }
+
+    // --- the eLife Lens page {OJS} ----------------------------------------
+
+    /** The whole of the Lens reader's page. */
+    lens() {
+        return this.page.locator('#container');
+    }
+
+    /** A panel's tab of the Lens reader ("Contents", "Info"). */
+    lensPanelTab(name) {
+        return this.lens().locator('a').filter({hasText: whole(name)});
+    }
+
+    /** The header a page of the journal has, and the Lens page lacks. */
+    siteHeader() {
+        return this.page.locator('.pkp_structure_head');
+    }
 };
 
 // ---------------------------------------------------------------------------
@@ -876,8 +1005,13 @@ exports.CitationStyleSettings = class CitationStyleSettings extends BasePage {
             }
             await expect(this.form()).toBeVisible({timeout: 3_000});
         }).toPass({timeout: T});
-        await expect(this.publisherLocationBox()).toBeVisible({timeout: T});
+        await expect(this.lastBox()).toBeVisible({timeout: T});
         await waitForJQueryIdle(this.page);
+    }
+
+    /** The box that says the form is all there. */
+    lastBox() {
+        return this.publisherLocationBox();
     }
 
     /** "Primary Citation Format"'s radio for a format name ("IEEE"). */
@@ -923,6 +1057,34 @@ exports.CitationStyleSettings = class CitationStyleSettings extends BasePage {
         return this.form().locator('input[name="enabledCitationDownloads[]"]:checked');
     }
 
+    /**
+     * The boxes of a "Contributors" list: "Authors" or "Translators" (one
+     * per contributor role of the context; this version's window alone).
+     *
+     * @param {'Authors'|'Translators'} list
+     */
+    contributorBoxes(list) {
+        return this.form().locator(`input[name="${CONTRIBUTOR_LISTS[list]}"]`);
+    }
+
+    /** A role's box in a "Contributors" list. */
+    contributorBox(list, role) {
+        return this.form()
+            .locator('li')
+            .filter({has: this.page.locator(`input[name="${CONTRIBUTOR_LISTS[list]}"]`)})
+            .filter({hasText: whole(role)})
+            .getByRole('checkbox');
+    }
+
+    /** The roles ticked in a "Contributors" list, in the window's order. */
+    async tickedContributors(list) {
+        return this.contributorBoxes(list).evaluateAll((boxes) =>
+            boxes
+                .filter((b) => /** @type {HTMLInputElement} */ (b).checked)
+                .map((b) => (b.closest('li')?.textContent || '').replace(/\s+/g, ' ').trim())
+        );
+    }
+
     publisherLocationBox() {
         return this.form().locator('input[name="publisherLocation"]');
     }
@@ -960,6 +1122,63 @@ exports.CitationStyleSettings = class CitationStyleSettings extends BasePage {
         const response = await answered;
         await this.expectClosed();
         return response;
+    }
+};
+
+// ---------------------------------------------------------------------------
+// Settings › Website › "Plugins": "Publication Facts Label plugin" {OJS}
+// (Settings bullet 7; Fields, the settings window)
+// ---------------------------------------------------------------------------
+
+exports.PublicationFactsSettings = class PublicationFactsSettings extends exports.CitationStyleSettings {
+    /**
+     * @param {import('@playwright/test').Page} page
+     * @param {string} contextPath
+     */
+    constructor(page, contextPath) {
+        super(page, contextPath);
+        this.pluginId = 'pflplugin';
+        this.pluginName = 'Publication Facts Label plugin';
+    }
+
+    form() {
+        return this.page.locator('#pflPluginSettingsForm');
+    }
+
+    lastBox() {
+        return this.scopusUrlBox();
+    }
+
+    /** "Society name or acronym". */
+    societyBox() {
+        return this.form().locator('input[name="academicSociety"]');
+    }
+
+    /** The "URL" under it. */
+    societyUrlBox() {
+        return this.form().locator('input[name="academicSocietyUrl"]');
+    }
+
+    /** The "URL" under "Scopus". */
+    scopusUrlBox() {
+        return this.form().locator('input[name="scopusUrl"]');
+    }
+
+    /** The red words under a box the browser refused before sending. */
+    errorUnder(box) {
+        return box.locator('xpath=following-sibling::label[contains(@class, "error")]');
+    }
+
+    /** "OK" the server refuses: waits for its answer; the window stays, filled anew. */
+    async saveRefused() {
+        const answered = this.page.waitForResponse(
+            (r) => /verb=settings/.test(r.url()) && /save=/.test(r.url()) && r.request().method() === 'POST',
+            {timeout: T}
+        );
+        await this.okButton().click();
+        await answered;
+        await waitForJQueryIdle(this.page);
+        await expect(this.form()).toBeVisible({timeout: T});
     }
 };
 

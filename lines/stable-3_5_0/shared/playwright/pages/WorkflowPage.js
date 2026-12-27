@@ -884,6 +884,38 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         await expect(this.titleLine()).toHaveText(title, {timeout: 30_000});
     }
 
+    /**
+     * On the publication group's "Metadata" page, replace every keyword by
+     * `terms`, press "Save" and wait for the version's write. Selects the
+     * page itself.
+     *
+     * @param {string[]} terms
+     */
+    async saveKeywords(terms) {
+        await this.selectPage('Metadata');
+        const input = this.primaryColumn().locator('#metadata-keywords-control-en');
+        await expect(input).toBeVisible({timeout: 30_000});
+        const field = this.primaryColumn().locator('.pkpAutosuggest').filter({has: this.page.locator('#metadata-keywords-control-en')});
+        const chips = field.getByRole('button', {name: /^Remove /});
+        for (let left = await chips.count(); left > 0; left--) {
+            await chips.first().click();
+            await expect(chips).toHaveCount(left - 1);
+        }
+        for (const [n, term] of terms.entries()) {
+            await input.click();
+            await input.pressSequentially(term, {delay: 15});
+            await input.press('Enter');
+            await expect(chips).toHaveCount(n + 1, {timeout: 30_000});
+            await expect(field.getByRole('button', {name: `Remove ${term}`})).toBeVisible();
+        }
+        const saved = this.page.waitForResponse(
+            (r) => r.request().method() !== 'GET' && /\/submissions\/\d+\/publications\/\d+$/.test(new URL(r.url()).pathname),
+            {timeout: 30_000}
+        );
+        await this.primaryColumn().getByRole('button', {name: 'Save', exact: true}).click();
+        expect((await saved).ok(), 'the "Metadata" save').toBe(true);
+    }
+
     /** The status box by its heading ("Status" or "Round N Status"). */
     statusBox(heading = 'Status') {
         return this.primaryColumn()
@@ -1016,9 +1048,13 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
      * Add a contributor on the publication group's "Contributors" page
      * ("Add Contributor", the four required boxes, "Save") and wait for the
      * row. Selects the page itself. A given no seed key reaches on this
-     * version (`contributors[]` has nothing behind it).
+     * version (`contributors[]` has nothing behind it). `role` picks one of
+     * "Contributor's role"'s radios by its name; without it the form's own
+     * preselected role stays.
+     *
+     * @param {{givenName: string, familyName: string, email: string, country?: string, role?: string|null}} contributor
      */
-    async addContributor({givenName, familyName, email, country = 'CA'}) {
+    async addContributor({givenName, familyName, email, country = 'CA', role = null}) {
         await this.selectPage('Contributors');
         await this.primaryColumn().getByRole('button', {name: 'Add Contributor', exact: true}).click();
         const form = this.page
@@ -1029,6 +1065,9 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         await form.locator('[name="familyName-en"]').fill(familyName);
         await form.locator('[name="email"]').fill(email);
         await form.locator('select[name="country"]').selectOption(country);
+        if (role !== null) {
+            await form.getByRole('radio', {name: role, exact: true}).check();
+        }
         const saved = this.page.waitForResponse(
             (r) => r.request().method() === 'POST' && /\/publications\/\d+\/contributors$/.test(new URL(r.url()).pathname),
             {timeout: 30_000}
