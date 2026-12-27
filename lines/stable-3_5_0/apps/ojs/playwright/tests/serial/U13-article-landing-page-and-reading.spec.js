@@ -18,7 +18,9 @@
  * password), as footnote s says: the two plugins on, sixteen articles by
  * three authors in one published issue, one of them read (`usage[]`). The
  * visitor is the fixture `page` (no default user). Articles that match
- * equally stand in no fixed order, so those are read as sets.
+ * equally stand in no fixed order, so those are read as sets. Which of the
+ * two lists stands first differs between installs (Rule 20), so each is read
+ * on its own and their order is not asserted.
  */
 const {test, expect} = require('../../support/fixtures.js');
 const {runJobs} = require('../../../../../shared/playwright/support/jobs.js');
@@ -119,15 +121,11 @@ test.describe('article landing page and reading (serial)', () => {
         await expect(landing.title()).toHaveText('Tidal Patterns');
         expect(await titlesOf(byAuthor)).toEqual(NOTES.filter((title) => !firstPage.includes(title)));
 
-        // "Similar Articles": under the first list, "Kelp Forests" first,
-        // then nine of the "Tidal Notes"; "Next" holds the other two
-        // (Rule 20b).
+        // "Similar Articles": "Kelp Forests" first, then nine of the "Tidal
+        // Notes"; "Next" holds the other two (Rule 20b).
         await open('Tidal Patterns');
         const similar = landing.similarEntries();
         await expect(landing.similarList().getByRole('heading')).toHaveText('Similar Articles');
-        const authorBox = await landing.sameAuthorList().boundingBox();
-        const similarBox = await landing.similarList().boundingBox();
-        expect(similarBox.y).toBeGreaterThanOrEqual(authorBox.y + authorBox.height);
         await expect(similar).toHaveCount(10);
         const [closest, ...others] = await titlesOf(similar);
         expect(closest).toBe('Kelp Forests');

@@ -1,6 +1,6 @@
 ---
 name: article-landing-page-and-reading
-status: draft
+status: verified
 ---
 
 # Article landing page & reading {OJS OPS}
@@ -651,8 +651,9 @@ results ([Search](U15-search.md), Rule 6). Top to bottom: <sup>j</sup>
       the label. The panel ends "To learn about these publication facts,
       click" with an icon that leads to PKP's page too. Links to other
       sites open a new tab. <sup>q13</sup> <sup>q15</sup>
-20. **Recommendations** {OJS}. Under the article: <sup>n</sup>
-    <sup>q14</sup>
+20. **Recommendations** {OJS}. Two lists under the article. With both on,
+    which one stands first differs from one installation to another.
+    <sup>n</sup> <sup>q14</sup>
     - 20a. **"Most read articles by the same author(s)"**, while
       "Recommend Articles by Author" is on (Settings bullet 8): the
       journal's other published articles by a contributor of the same
@@ -1556,9 +1557,9 @@ mail catcher's address and tooling recipe are in the footnote. <sup>s</sup>
     - **The list's second page**: press "2" under the list: the page opens
       again, and the list holds the one "Tidal Notes" not yet shown
       ([OJS25](#ojs25)) (Rule 20a).
-    - **"Similar Articles"**: open "Tidal Patterns" again: under the first
-      list, "Similar Articles" opens with "Kelp Forests", which shares both
-      keywords, then nine of the "Tidal Notes", with "1-10 of 12" and
+    - **"Similar Articles"**: open "Tidal Patterns" again: under the
+      article, "Similar Articles" opens with "Kelp Forests", which shares
+      both keywords, then nine of the "Tidal Notes", with "1-10 of 12" and
       "Next". Press "Next": the list holds the other two, with "Previous"
       ([OJS25](#ojs25)) (Rule 20b).
     - **The search link**: under the list stands "You may also start an
@@ -2363,7 +2364,7 @@ under "Similar Articles", opens the article's page again at its top. The
 reader has to scroll down to the list to see its second page, and the
 other list is back on its first.
 Question: should the page open at the list? Lean: yes (🐞); the address of
-the first list's page links already names it.
+the author list's page links already names it.
 Basis: probe, 2026-12-27. <sup>[f-ojs25](#fn-f-ojs25)</sup>
 
 <a id="ojs26"></a>
@@ -3194,6 +3195,13 @@ article." with `…advancedSearch` "start an advanced similarity search",
 linked to `search/search?query={keywords}`. The search index is filled by
 queued jobs, which the test installs run only on demand (seed facts;
 [Search](U15-search.md)).
+Which list stands first: both plugins hook
+`Templates::Article::Footer::PageFooter` with no sequence of their own, so
+they run in the order they were loaded, and
+`PluginRegistry::loadFromDatabase()` loads them in the order
+`VersionDAO::getCurrentProducts()` reads the enabled plugins. That query,
+`versions` joined to `plugin_settings`, has no ORDER BY, so the database
+decides.
 Walked 2026-10-01 (Rule 20), OJS at `92b9a16b48`, PKP's default test data
 ([docs/issues/U13-OJS4-recommend-by-author-list-never-shown.md](../../../../docs/issues/U13-OJS4-recommend-by-author-list-never-shown.md),
 [docs/issues/U13-OJS10-similar-articles-list-never-shown.md](../../../../docs/issues/U13-OJS10-similar-articles-list-never-shown.md)):
@@ -3213,7 +3221,12 @@ and among the keywords, two shared words before one; articles sharing
 equally many stood in another order in the second run. The search link
 opened "Search" with the keywords in its box. An article with no keywords
 had no "Similar Articles", one by an author with no other article no author
-list.
+list. The CI install of 2026-12-27 showed the other order, "Similar
+Articles" first. Scenario 13 run the same day on the local OJS install in
+both orders: author list first as the install stood; "Similar Articles"
+first once PostgreSQL was made to read `versions` row by row, with the
+`recommendByAuthor` row moved behind the other. Moving the row alone
+changed nothing, as PostgreSQL then took the order from `plugin_settings`.
 
 <a id="fn-j"></a>
 **j** — Summary: OJS `templates/frontend/objects/article_summary.tpl`,
