@@ -251,3 +251,14 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   "Failed to listen" in the own-server log.
 - **A context whose primary language is French** stores a seeded user's name in
   French alone, so the name is empty on its English pages and in the From line.
+- **"Languages" on a preprint server's site** marks French (Canada) "*" as
+  incomplete; a journal's does not.
+- **The "Publication Facts" box** (OJS) shows on a test install only with
+  stand-in figures for PKP's site (`pfl-stub.js` in U13's K5), a reviewer
+  assigned to a published article of the journal and, on PostgreSQL, no "Start Date".
+- **"View submission"** on the preview of an article scheduled or published from
+  Production opens "Title & Abstract", not the stage.
+- **Keywords** follow the order typed, and an article with none in the page's
+  language shows those of its own language.
+- **A category's page** lists published items without the queued jobs, where
+  `main` reads the search index.
