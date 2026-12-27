@@ -1,6 +1,6 @@
 ---
 name: search
-status: draft
+status: verified
 ---
 
 # Search
