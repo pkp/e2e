@@ -1,34 +1,39 @@
 // @ts-check
 /**
- * @file playwright/pages/SearchPages.js
+ * @file lines/stable-3_5_0/apps/ojs/playwright/pages/SearchPages.js
  *
  * OJS-local Page Object for the Search feature (spec:
- * docs/specs/U15-search.md): the reader-facing Search page inside a
+ * lines/stable-3_5_0/docs/specs/U15-search.md): the reader-facing Search page inside a
  * journal and the same page opened at the site level, plus the one
  * journal setting a Search scenario drives (Settings › Distribution ›
  * Access › "Publishing Mode", scenario 9).
  *
  * DOM facts the locators rely on (ojs/templates/frontend/pages/search.tpl,
  * frontend/objects/article_summary.tpl, PKPTemplateManager::smartyPageLinks,
- * confirmed live 2026-09-02):
+ * confirmed live on this version 2026-12-27):
  * - the page is `.page_search` with an `h1` "Search" and one
  *   `form.cmp_form` (GET to the page's own address): box `input#query`
- *   (label "Search articles for", shown above it since pkp/ojs#5832; no placeholder), fieldset
+ *   (hint text "Search"; its label "Search articles for" is a
+ *   `.pkp_screen_reader`, clipped at full size), fieldset
  *   `.search_advanced` (legend "Advanced filters") holding the two date
  *   legends "Published After" / "Published Before" with selects
  *   `#dateFromYear/#dateFromMonth/#dateFromDay` and `#dateTo…` (each with a
- *   leading blank option; Month labels "Jan"…"Dec"), the site-level-only
- *   `select#searchContext` ("By Journal"), and `button.submit` "Search";
+ *   leading blank option; Month labels "Jan"…"Dec"), `input#authors` ("By
+ *   Author"), the site-level-only `select#searchJournal` ("By Journal"),
+ *   and `button.submit` "Search"; the results page keeps every box and
+ *   select as searched, "By Author" too, so a test empties it before a
+ *   search that is not to be narrowed;
  * - results are `ul.search_results > li`, each an `.obj_article_summary`
- *   with `.title a` (the landing-page link; outside a journal the link
+ *   with `.cover img` when the article has a cover image, `.title a` (the
+ *   landing-page link; outside a journal the link
  *   carries the journal's name in `span.subtitle`), `.meta .authors`,
  *   `.meta .published` and never a `.galleys_links` list (hideGalleys);
  * - one or more hits: a screen-reader-only `div.pkp_screen_reader[role=status]`
  *   above the list ("Found one item." with one hit; the plural is OJS1's
  *   raw code, never asserted), read from the element's text, not on screen;
  * - on a journal that requires subscriptions, a restricted issue's article
- *   is the same summary markup as an open one's (title, authors, date; the
- *   U15 sweep of 2026-12-14, `resultMarkup` reads it);
+ *   is the same summary markup as an open one's (title, authors, date;
+ *   `resultMarkup` reads it);
  * - nothing found: a `span[role=status]` wrapping `.cmp_notification`
  *   "No Results" and no `.cmp_pagination`;
  * - paging: `.cmp_pagination` with the "{from} - {to} of {total} items"
@@ -40,6 +45,7 @@
 const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
 const {waitForContextSettingsSave} = require('./PublicationMetadataPages.js');
+const {expectScreenReaderOnly} = require('../../../../shared/playwright/support/screen-reader.js');
 
 /** The Publishing Mode radio labels, verbatim (Settings › Distribution › Access). */
 const PUBLISHING_MODE_LABELS = {
@@ -51,22 +57,32 @@ const PUBLISHING_MODE_LABELS = {
 /** The sentence a signed-in non-staff user gets on a journal that does not publish online (Rule 13). */
 const DOES_NOT_PUBLISH_TEXT = 'This journal does not publish its content online.';
 
+/** The page's own words by the language it is read in. */
+const WORDS = {
+    en: {heading: 'Search', noResults: 'No Results'},
+    fr_CA: {heading: 'Rechercher', noResults: 'Aucun résultat'},
+};
+
 exports.SearchPage = class SearchPage extends BasePage {
     /**
      * @param {import('@playwright/test').Page} page
      * @param {string|null} contextPath the journal's path, or null for the
      *   site-wide page (Rule 10)
+     * @param {{locale?: 'en'|'fr_CA'}} [options] locale: the page opened
+     *   under that language's address, the site then being read in it; left
+     *   out, the bare address and English
      */
-    constructor(page, contextPath = null) {
+    constructor(page, contextPath = null, {locale} = {}) {
         super(page);
         this.contextPath = contextPath;
+        this.locale = locale;
+        this.words = WORDS[locale || 'en'];
     }
 
     /** The page's address (`{journal}/search`, or `index/search` site-wide). */
     url() {
-        return this.contextPath
-            ? this.contextUrl(this.contextPath, '/search')
-            : this.siteUrl('/search');
+        const path = this.locale ? `/${this.locale}/search` : '/search';
+        return this.contextPath ? this.contextUrl(this.contextPath, path) : this.siteUrl(path);
     }
 
     /** Open the page by address and wait for its heading. */
@@ -95,7 +111,7 @@ exports.SearchPage = class SearchPage extends BasePage {
     }
 
     heading() {
-        return this.page.getByRole('heading', {name: 'Search', exact: true, level: 1});
+        return this.page.getByRole('heading', {name: this.words.heading, exact: true, level: 1});
     }
 
     /** The Search page is showing: its heading and its box. */
@@ -112,30 +128,19 @@ exports.SearchPage = class SearchPage extends BasePage {
         return this.page.locator('input#query');
     }
 
-    /** The box's visible label (`label[for="query"]`, "Search articles for"). */
+    /** The box's label (`label[for="query"]`, "Search articles for"), read out and not shown. */
     queryLabel() {
         return this.page.locator('.page_search label[for="query"]');
     }
 
-    /**
-     * The label sits above the box: its bottom edge at or above the box's
-     * top edge (a layout read on a settled page, never a click target),
-     * read once the theme's stylesheet is in (patterns.md parallel lesson
-     * 16): the page is usually reached by the header's link, and before
-     * the sheet lands the label and the box share one line, the label's
-     * bottom a text line below the box's top.
-     */
-    async expectLabelAboveBox() {
-        await this.stylesApplied();
-        await expect(this.queryLabel()).toBeVisible();
-        await expect(this.queryBox()).toBeVisible();
-        const label = await this.queryLabel().boundingBox();
-        const box = await this.queryBox().boundingBox();
-        expect(label).not.toBeNull();
-        expect(box).not.toBeNull();
-        if (label && box) {
-            expect(label.y + label.height).toBeLessThanOrEqual(box.y + 1);
-        }
+    /** The label is there for a screen reader alone: nobody sees it beside the box. */
+    async expectLabelNotShown() {
+        await expectScreenReaderOnly(this.queryLabel());
+    }
+
+    /** "By Author" under "Advanced filters". */
+    authorBox() {
+        return this.advancedFilters().getByRole('textbox', {name: 'By Author', exact: true});
     }
 
     /**
@@ -245,7 +250,20 @@ exports.SearchPage = class SearchPage extends BasePage {
 
     /** The site-wide page's "By Journal" select (Rule 10). */
     byJournalSelect() {
-        return this.page.locator('select#searchContext');
+        return this.page.locator('select#searchJournal');
+    }
+
+    /** Assert the journal "By Journal" shows as chosen. */
+    async expectJournalChosen(name) {
+        await expect(this.byJournalSelect().locator('option:checked')).toHaveText(name);
+    }
+
+    /** Assert whether both Year lists offer a year. */
+    async expectYearOffered(year, offered) {
+        for (const prefix of ['dateFrom', 'dateTo']) {
+            const option = this.yearOptions(prefix).filter({hasText: new RegExp(`^\\s*${year}\\s*$`)});
+            await expect(option).toHaveCount(offered ? 1 : 0);
+        }
     }
 
     // ---------------------------------------------------------------------
@@ -300,9 +318,9 @@ exports.SearchPage = class SearchPage extends BasePage {
         return this.page.locator('.page_search div[role="status"].pkp_screen_reader');
     }
 
-    /** The "No Results" notice (nothing found). */
+    /** The "No Results" notice (nothing found), in the page's language. */
     noResultsNotice() {
-        return this.page.locator('.page_search .cmp_notification').filter({hasText: 'No Results'});
+        return this.page.locator('.page_search .cmp_notification').filter({hasText: this.words.noResults});
     }
 
     /** Nothing was found: empty list and the notice. */
@@ -316,6 +334,31 @@ exports.SearchPage = class SearchPage extends BasePage {
         await expect(this.results()).toHaveCount(1);
         await expect(this.titleLink(this.results().first())).toContainText(title);
         return this.results().first();
+    }
+
+    /**
+     * Exactly the results with these titles, in any order (articles with as
+     * many occurrences each come in no fixed order, Rule 11), and no "No
+     * Results". A title is matched whole.
+     *
+     * @param {string[]} titles
+     */
+    async expectResults(titles) {
+        await expect(this.results()).toHaveCount(titles.length);
+        await expect
+            .poll(async () => {
+                const shown = await this.results().locator('.title a').allInnerTexts();
+                return shown.map((t) => t.replace(/\s+/g, ' ').trim()).sort();
+            })
+            .toEqual([...titles].sort());
+        await expect(this.noResultsNotice()).toHaveCount(0);
+    }
+
+    /** A result's cover image, drawn (Rule 6). */
+    async expectCoverDrawn(result) {
+        const image = result.locator('.cover img');
+        await expect(image).toBeVisible();
+        await expect.poll(() => image.evaluate((img) => /** @type {HTMLImageElement} */ (img).naturalWidth)).toBeGreaterThan(0);
     }
 
     /** The paging block under the list ("{from} - {to} of {total} items" plus links). */
@@ -336,6 +379,16 @@ exports.SearchPage = class SearchPage extends BasePage {
     /** The current page's number (plain text among the links). */
     currentPageNumber() {
         return this.pagination().locator('strong');
+    }
+
+    /**
+     * Assert the page numbers under the list, the current one included, left
+     * to right ("<<", "<", ">" and ">>" left out).
+     *
+     * @param {number[]} numbers
+     */
+    async expectPageNumbers(numbers) {
+        await expect(this.pagination().locator('strong, a').filter({hasText: /^\s*\d+\s*$/})).toHaveText(numbers.map(String));
     }
 
     /** Follow a page link and wait for the new page. */

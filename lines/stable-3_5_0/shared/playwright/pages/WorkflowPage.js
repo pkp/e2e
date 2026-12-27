@@ -64,6 +64,7 @@ const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {workflowAddress} = require('../support/workflow-address.js');
 const {waitForEditorReady} = require('../support/richtext.js');
+const {termSuggestionsApplied} = require('../support/term-suggestions.js');
 
 /** The no-access box's whole text (Rule 13); also the stage gate's page (Rule 2a). */
 const NO_ACCESS_TEXT = "You don't currently have access to that stage of the workflow.";
@@ -907,6 +908,49 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
             await input.press('Enter');
             await expect(chips).toHaveCount(n + 1, {timeout: 30_000});
             await expect(field.getByRole('button', {name: `Remove ${term}`})).toBeVisible();
+        }
+        const saved = this.page.waitForResponse(
+            (r) => r.request().method() !== 'GET' && /\/submissions\/\d+\/publications\/\d+$/.test(new URL(r.url()).pathname),
+            {timeout: 30_000}
+        );
+        await this.primaryColumn().getByRole('button', {name: 'Save', exact: true}).click();
+        expect((await saved).ok(), 'the "Metadata" save').toBe(true);
+    }
+
+    /**
+     * On an open "Metadata" page, add one term to a term field ("Keywords",
+     * "Supporting Agencies", …): type it, wait until the suggestion lookup
+     * has answered and been applied, press Enter and see the term chosen.
+     */
+    async addTerm(label, term) {
+        const field = this.primaryColumn()
+            .locator('.pkpFormField')
+            .filter({has: this.page.getByRole('combobox', {name: label, exact: true})});
+        const box = field.getByRole('combobox', {name: label, exact: true});
+        const looked = this.page.waitForResponse(
+            (r) => r.url().includes('/vocabs?') && new URL(r.url()).searchParams.get('term') === term,
+            {timeout: 30_000}
+        );
+        await box.click();
+        await box.fill(term);
+        await looked;
+        await termSuggestionsApplied(this.page);
+        await box.press('Enter');
+        await expect(field.getByRole('button', {name: `Remove ${term}`})).toHaveCount(1, {timeout: 30_000});
+    }
+
+    /**
+     * On an open "Metadata" page, add terms and fill text boxes, each by its
+     * label, then press "Save" and wait for the version's write.
+     *
+     * @param {{terms?: Record<string, string>, boxes?: Record<string, string>}} values
+     */
+    async saveMetadata({terms = {}, boxes = {}}) {
+        for (const [label, term] of Object.entries(terms)) {
+            await this.addTerm(label, term);
+        }
+        for (const [label, text] of Object.entries(boxes)) {
+            await this.primaryColumn().getByRole('textbox', {name: label, exact: true}).fill(text);
         }
         const saved = this.page.waitForResponse(
             (r) => r.request().method() !== 'GET' && /\/submissions\/\d+\/publications\/\d+$/.test(new URL(r.url()).pathname),
