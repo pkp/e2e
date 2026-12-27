@@ -262,3 +262,9 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   language shows those of its own language.
 - **A category's page** lists published items without the queued jobs, where
   `main` reads the search index.
+- **Search** finds whole words only ("publi" does not find "publications", "publi*"
+  does), and drops common words, words under three letters and numbers. The words of
+  a text, HTML or XML galley are searched once the jobs have run (`seed-facts.md`
+  says none is, for `main`), and an empty search box lists nothing (U15's spec,
+  Rules 3 to 5).
+- **Seed keys**: `metadata.plainLanguageSummary` answers 400 too.
