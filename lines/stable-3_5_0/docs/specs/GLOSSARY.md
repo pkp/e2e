@@ -253,8 +253,9 @@ touched.
 
 - **Header, editorial header, side menu** — the *header* (public header)
   tops every reader-facing page of a journal or of the site: the logo or
-  name, the primary navigation menu, "Search", and at the top right the
-  user menu ("Login" and "Register", or the signed-in username with
+  name, the primary navigation menu, "Search" (on a journal's pages, the
+  Search page itself excepted), and at the top right the user menu
+  ("Login" and "Register", or the signed-in username with
   "Dashboard", "View Profile", "Logout" under it). The *editorial header*
   is the dark bar across the editorial screens (the Dashboard, Settings,
   a workflow): the journals switcher, the journal's name, the help icon,
@@ -304,15 +305,6 @@ touched.
   here.
 - **Submission wizard** — the author's multi-step submission flow; its
   Contributors step hosts the author-side ORCID request.
-- **Comments page** — the manager's moderation list for public comments,
-  reached from the editorial side menu's Content › Comments (address
-  `management/settings/userComments`): tabs "All", "Approved",
-  "Hidden/Needs Approval", "Reported", a "…" menu per row, and the comment
-  and report panels. Distinct from the "Comments" tab of Settings › Website
-  › Content, which holds the switch "Enable Public Comments". **Settled
-  usage**: "the Comments page" for the moderation list, "public comments"
-  for the feature; the reader-side block is "the comments block" on the
-  landing page.
 
 ## The test install (used in Canonical scenarios)
 
@@ -430,7 +422,7 @@ Terms not in this file mean the same thing in all three apps.
 | issue | — no issues. Counterpart feature: catalog (New Releases / Featured) | — no issues; continuous posting |
 | issue assignment | — counterpart feature: catalog entry | — |
 | galley | publication format (+ ONIX metadata) | galley (unchanged) |
-| Archive (back issues) | — no back-issue archive. Counterpart feature: Catalog browse (own OMP spec; maintainer scope extension 2026-07-27) | Preprints archive listing |
+| Archive (back issues) | — no back-issue archive. Counterpart feature: Catalog browse (own OMP spec; maintainer scope extension 2026-07-27) | Archives (the list of all preprints) |
 | Hosted Journals (site admin) | Hosted Presses | Hosted Servers |
 | Publisher Library (Settings › Workflow tab) | Press Library | Preprint Server Library |
 
