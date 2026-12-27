@@ -1,6 +1,6 @@
 ---
 name: categories
-status: draft
+status: verified
 ---
 
 # Categories
