@@ -92,7 +92,10 @@ abstract class PKPBootstrapSeeder
         $categoryPlans = CategorySeeder::parse(
             $root,
             (string) $contextParams['primaryLocale'],
-            $contextParams['supportedFormLocales'] ?? [(string) $contextParams['primaryLocale']]
+            $contextParams['supportedFormLocales'] ?? [(string) $contextParams['primaryLocale']],
+            // The base fixture's "Computer Vision" stands on a third level,
+            // which no screen of this version makes (parity ledger 2026-12-27).
+            CategorySeeder::LEVELS + 1
         );
         $this->userSeeder->declareCategories(CategorySeeder::paths($categoryPlans));
         $userPlans = array_map(
@@ -109,9 +112,7 @@ abstract class PKPBootstrapSeeder
         foreach ($structurePlans as $plan) {
             $this->addStructure($context, $plan, $sequence++);
         }
-        foreach ($categoryPlans as $plan) {
-            CategorySeeder::add($context, $plan, null);
-        }
+        CategorySeeder::addAll($context, $categoryPlans);
         $users = [];
         foreach ($userPlans as $plan) {
             $user = $this->userSeeder->seed(

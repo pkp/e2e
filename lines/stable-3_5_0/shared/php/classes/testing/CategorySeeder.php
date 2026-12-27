@@ -12,21 +12,33 @@
  * @brief The `categories[]` list of both context endpoints, the bootstrap
  * seed and the scratch context (U10): each entry {path*, title?,
  * description? (U76), children[]?}, a category of Settings › <Journal|Press|Server> ›
- * "Categories", its children the subcategories added from the row's "More
- * Actions" › "Add". The screen's "Add Category" › "Save" posts `title`,
- * `path`, an empty `description` and the "Order of …" list's default
- * `sortOption` to `categories` (`?parentCategoryId={id}` for a
- * subcategory), and CategoryCategoryController::add validates it
- * (Repo::category()->validate) and writes it (Repo::category()->add); the
- * seed runs the same validation and the same repository write, the list's
- * default sort option included (parity ledger 2026-08-23, 2026-09-24). The
- * rows are the screen's: `categories` (parent, path, no image) and the
- * `sortOption` and `title` settings; the empty description stores no row.
- * Not run: the controller's image and editorial-assignment steps, which an
- * entry cannot set (no cover image, no "Editorial Assignments").
+ * "Categories", its children the sub-categories added with the entry as
+ * their "Parent Category". This is stable-3_5_0's copy (U16): the version's
+ * "Add Category" window is the legacy CategoryForm, and each entry is that
+ * form's own readInputData(), validate() and execute() on the POST the
+ * window's "OK" sends (FormPost), so the rows are the window's: the
+ * `categories` row, a `title` and a `description` row for every form
+ * language (empty where nothing is typed), and `sortOption` on the choice
+ * the "Order of …" list arrives on, its first, "Title (A-Z)". Entries are
+ * added in list order, a parent before its children.
+ *
+ * Their places (a deliberate deviation, parity ledger 2026-12-27). The
+ * form's execute() ends in DAO::resequenceCategories(), which numbers the
+ * context's categories 1, 2, 3… in whatever order the database returns them
+ * and leaves the new one on REALLY_BIG_NUMBER. PostgreSQL returns them in no
+ * fixed order: on screen, most fresh contexts of five categories ended with
+ * the earlier four mixed. A seed must read the same
+ * each time, so addAll() ends by writing the numbers the window leaves when
+ * the database returns them as made, where the stored ones differ: list
+ * order from 1, the last entry on REALLY_BIG_NUMBER.
+ *
+ * Not set by an entry: a cover image and "Editorial Assignments"
+ * (`users[].categories` ticks those).
  *
  * Parse phase (no writes): the window's refusals are the seed's 400s, a path
- * outside the repository's pattern, a path used twice in the context, a
+ * outside the window's pattern or longer than its box, a path used twice in
+ * the context, a third level (the "Parent Category" list offers top-level
+ * categories alone; the bootstrap's own list may hold one, $levels), a
  * title with an empty primary-locale value or in a locale the context's
  * forms lack. The title defaults to the path, as the bootstrap always did.
  */
@@ -35,33 +47,54 @@ namespace PKP\testing;
 
 use APP\facades\Repo;
 use PKP\context\Context;
+use PKP\controllers\grid\settings\category\form\CategoryForm;
 
 class CategorySeeder
 {
-    /** lib/pkp category\Repository::CATEGORY_PATH_REGEX (private there). */
+    /** The window's "Path" pattern (CategoryForm's FormValidatorRegExp). */
     public const PATH_REGEX = '/^[a-zA-Z0-9\/._-]+$/';
+
+    /** The "Path" box's length. */
+    public const PATH_LENGTH = 32;
+
+    /** Top-level categories and their sub-categories: all the window makes. */
+    public const LEVELS = 2;
 
     /**
      * Read the `categories[]` list of $root into plans (parse phase).
      *
      * @param string[] $formLocales the locales the context's forms carry
+     * @param int $levels how deep the list may go; the bootstrap alone asks for more
      *
      * @return array<int, array{specPath: string, path: string, title: array<string, string>, children: array}>
      */
-    public static function parse(Spec $root, string $primaryLocale, array $formLocales): array
+    public static function parse(Spec $root, string $primaryLocale, array $formLocales, int $levels = self::LEVELS): array
     {
         $seen = [];
-        return array_map(
-            fn (Spec $spec) => self::parseOne($spec, $primaryLocale, $formLocales, $seen),
-            $root->childList('categories')
-        );
+        return self::parseList($root->childList('categories'), $primaryLocale, $formLocales, $levels, $seen);
     }
 
-    private static function parseOne(Spec $spec, string $primaryLocale, array $formLocales, array &$seen): array
+    /** @param array<string, string> $seen path → spec key, of every entry read so far */
+    private static function parseList(array $specs, string $primaryLocale, array $formLocales, int $levels, array &$seen): array
     {
+        $plans = [];
+        foreach ($specs as $spec) {
+            $plans[] = self::parseOne($spec, $primaryLocale, $formLocales, $levels, $seen);
+        }
+        return $plans;
+    }
+
+    private static function parseOne(Spec $spec, string $primaryLocale, array $formLocales, int $levels, array &$seen): array
+    {
+        if ($levels < 1) {
+            throw new SpecException($spec->path, 'A sub-category holds no categories of its own (the window\'s "Parent Category" list offers top-level categories alone)');
+        }
         $path = $spec->require('path');
         if (!is_string($path) || !preg_match(self::PATH_REGEX, $path)) {
             throw new SpecException("{$spec->path}.path", 'A category path holds letters, digits, "/", ".", "_" and "-" only (the "Add Category" window\'s own refusal)');
+        }
+        if (strlen($path) > self::PATH_LENGTH) {
+            throw new SpecException("{$spec->path}.path", 'The window\'s "Path" box takes ' . self::PATH_LENGTH . ' characters at most');
         }
         if (isset($seen[$path])) {
             throw new SpecException("{$spec->path}.path", "The category path \"{$path}\" is already used by {$seen[$path]} (the window refuses a path the context already has)");
@@ -84,7 +117,7 @@ class CategorySeeder
         // `description` (U76): the window's "Description", a rich-text box
         // per form language, stored as its editor holds typed text, wrapped
         // in a paragraph ("<p>…</p>"); a value starting with "<" is stored
-        // as given. Without it the window posts the box empty (no row).
+        // as given. Without it the window posts the box empty.
         $description = null;
         if ($spec->has('description')) {
             $raw = $spec->get('description');
@@ -108,10 +141,7 @@ class CategorySeeder
             'path' => $path,
             'title' => $title,
             'description' => $description,
-            'children' => array_map(
-                fn (Spec $child) => self::parseOne($child, $primaryLocale, $formLocales, $seen),
-                $spec->childList('children')
-            ),
+            'children' => self::parseList($spec->childList('children'), $primaryLocale, $formLocales, $levels - 1, $seen),
         ];
     }
 
@@ -131,42 +161,48 @@ class CategorySeeder
     }
 
     /**
-     * Create one planned category and its children, depth first, the way
-     * the window's "Save" does. Returns every created category as
-     * {id, path, parentId}, the entry first.
+     * Create the planned categories in list order, depth first, then settle
+     * their places (the class comment). Returns every created category as
+     * {id, path, parentId}, in the order made.
      *
      * @return array<int, array{id: int, path: string, parentId: ?int}>
      */
-    public static function add(Context $context, array $plan, ?int $parentId): array
+    public static function addAll(Context $context, array $plans): array
     {
-        $category = Repo::category()->newDataObject();
-        $category->setData('contextId', $context->getId());
-        // The "Order of …" list arrives on its default
-        // (Repo::submission()->getDefaultSortOption()) and is always posted.
-        $props = [
-            'contextId' => $context->getId(),
+        $created = [];
+        $restore = ContextFactory::forceRequestContext($context);
+        try {
+            foreach ($plans as $plan) {
+                array_push($created, ...self::add($context, $plan, null));
+            }
+        } finally {
+            $restore();
+        }
+        $last = count($created) - 1;
+        foreach ($created as $i => ['id' => $id]) {
+            $place = $i === $last ? REALLY_BIG_NUMBER : $i + 1;
+            $category = Repo::category()->get($id, $context->getId());
+            if ((int) $category->getSequence() !== $place) {
+                Repo::category()->edit($category, ['sequence' => $place]);
+            }
+        }
+        return $created;
+    }
+
+    /** "Add Category", the boxes filled, "OK", for one entry and then its children. */
+    private static function add(Context $context, array $plan, ?int $parentId): array
+    {
+        $formLocales = (array) $context->getSupportedFormLocales();
+        $posted = fn (?array $typed) => array_merge(array_fill_keys($formLocales, ''), $typed ?? []);
+        $category = FormPost::run(new CategoryForm($context->getId()), [
+            'name' => $posted($plan['title']),
+            'parentId' => (string) $parentId,
             'path' => $plan['path'],
-            'title' => $plan['title'],
-            'sortOption' => Repo::submission()->getDefaultSortOption(),
-        ];
-        if (!empty($plan['description'])) {
-            $props['description'] = $plan['description'];
-        }
-        // stable-3_5_0 takes (object, props, allowedLocales, primaryLocale); main takes the context.
-        $errors = (new \ReflectionMethod(Repo::category(), 'validate'))->getNumberOfParameters() === 4
-            ? Repo::category()->validate($category, $props, $context->getData('supportedFormLocales'), $context->getData('primaryLocale'))
-            : Repo::category()->validate($category, $props, $context);
-        if (!empty($errors)) {
-            throw new SpecException($plan['specPath'], 'The "Add Category" window would refuse the entry: ' . json_encode($errors));
-        }
-        $category->setData('path', $props['path']);
-        $category->setData('title', $props['title']);
-        $category->setData('parentId', $parentId);
-        $category->setData('sortOption', $props['sortOption']);
-        if (isset($props['description'])) {
-            $category->setData('description', $props['description']);
-        }
-        $categoryId = Repo::category()->add($category);
+            'description' => $posted($plan['description']),
+            'sortOption' => array_key_first(Repo::submission()->getSortSelectOptions()),
+            'temporaryFileId' => '',
+        ], $plan['specPath'], 'The "Add Category" window would refuse the entry');
+        $categoryId = (int) $category->getId();
 
         $created = [['id' => $categoryId, 'path' => $plan['path'], 'parentId' => $parentId]];
         foreach ($plan['children'] as $childPlan) {

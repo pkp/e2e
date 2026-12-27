@@ -268,3 +268,21 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   says none is, for `main`), and an empty search box lists nothing (U15's spec,
   Rules 3 to 5).
 - **Seed keys**: `metadata.plainLanguageSummary` answers 400 too.
+- **Settings › "Categories"** is the older list and window (`#categoriesContainer`,
+  `form#categoryForm`), with two levels and no "Select Categories" window: the workflow
+  and the wizard offer tick boxes, or a typing box in a long list (U16's spec, "The
+  category picker"). Letters left in the typing box choose the first suggestion on the
+  way out: press Escape first (its A30).
+- **`categories[]`** stores the list's order and "Title (A-Z)", as the window does, and
+  answers 400 to a third level: `main`'s kept scripts that seed three stop there. Adding
+  a category on screen can change the places of the others (U16's spec, Rule 2b), so read
+  an order of seeded categories only, or after "Order" and "Done".
+- **An older window with formatted-text boxes** never comes to `networkidle`, so the kit's
+  `idle()` costs five seconds a call there; its requests answer 200 for a refused save
+  too, so read the window (`label.error`), not the status.
+- **"Browse Block" in `sidebar`** needs `plugins: {browseblockplugin: {enabled: true}}`
+  beside it on a journal or a preprint server: without it the seed passes, the block never
+  shows, and "Save" under "Appearance" › "Setup" is refused for "Sidebar".
+- **`navigationMenuItems[].menu`** answers 500 (`getByArea()` returns a result set here).
+- **A category filter** goes by the version readers see once an item is published, and
+  changes nothing on the reviewer's list.

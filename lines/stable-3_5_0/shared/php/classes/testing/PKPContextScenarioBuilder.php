@@ -318,8 +318,8 @@
  *   after the task templates, before users[].
  * - categories[] {path*, title?, children[]?} — Settings › <context> ›
  *   "Categories" (U10): the bootstrap payload's own list and seeding path
- *   (CategorySeeder: the "Add Category" window's validation and repository
- *   write; children are the row's "More Actions" › "Add"). Applied after
+ *   (CategorySeeder: the "Add Category" window's own form on its POST;
+ *   children are added with the entry as "Parent Category"). Applied after
  *   the structures, before users[]; the response lists every category as
  *   {id, path, parentId}, depth first.
  * - themeOptions {<option name>: value} — Settings › Website › Appearance ›
@@ -787,10 +787,7 @@ abstract class PKPContextScenarioBuilder
 
         // Settings › <context> › "Categories", after the structures as in
         // the bootstrap (U10).
-        $categories = [];
-        foreach ($categoryPlans as $plan) {
-            array_push($categories, ...CategorySeeder::add($context, $plan, null));
-        }
+        $categories = CategorySeeder::addAll($context, $categoryPlans);
 
         $users = [];
         foreach ($userPlans as $plan) {

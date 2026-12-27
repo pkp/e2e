@@ -394,7 +394,8 @@ Payload keys:
   `abstractsNotRequired`. OMP series: `path` (required), `title`,
   `description`.
 - `categories[]` with `path` (required), `title`, and nested `children[]`,
-  seeded by the same code as the context scenario's `categories[]` below.
+  seeded by the same code as the context scenario's `categories[]` below. On
+  `stable-3_5_0` it alone takes a third level.
 - `issues[]` (OJS only) with `volume`, `number`, `year` (all required) and
   `published`.
 - `users[]` with roles and sub-editor assignments. Same shape as the context
@@ -549,6 +550,28 @@ scratch context created without the key has no category: the submission lists'
 "Filters" window then offers no "Categories" (U23 and U28 suites rely on it on
 a scratch context), and on a journal the home page's "Include a listing of
 categories" row has nothing to list.
+
+**On `stable-3_5_0`** the window is an older one (a "Parent Category" list, an
+"OK" button), and that version's copy of the key runs the window's own form, so
+these differ from the above:
+
+- **Two levels.** An entry's `children` are categories added with it as
+  "Parent Category", a list that offers top-level categories alone; a third
+  level is a 400. The base seed's own list keeps its one third-level category
+  ("Computer Vision"), which no screen of the version makes.
+- **The order is the list's**, depth first:
+  `[{path: 'a', children: [{path: 'b'}, {path: 'c'}]}, {path: 'd'}]` reads
+  A with B and C under it, then D, in the tab and wherever categories are
+  listed. A category added on screen after that stands last, and the "OK" that
+  adds it may mix the places of the others on PostgreSQL (the app renumbers
+  them in whatever order the database returns them), so a test that needs an
+  order seeds it, and reads no order among the earlier categories after an
+  "Add Category" of its own.
+- **The "Order of …" list is on "Title (A-Z)"** (`title-ASC`), the choice the
+  window arrives on, so a category's page lists its items by title.
+- `title` and `description` leave a row for every form language, empty where
+  nothing is given, as the window's boxes do.
+- A path over 32 characters, the box's length, is a 400 too.
 
 ### `issues[]`
 
