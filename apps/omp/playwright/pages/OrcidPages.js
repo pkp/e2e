@@ -35,12 +35,17 @@
  *   ORCID email's body as text (orcidEmailText) — the 2026-10-26 revision.
  * - The unauthenticated iD's "Delete" on the contributor form (deleteOrcid,
  *   orcidDeleteDialog, UNVERIFIED_NOTE) — the 2026-11-06 revision (S12).
+ * - The 2026-12-28 revision: the settings tab's shown controls (S1), the
+ *   profile's "Given Name" and its refused "Delete" (S3), the address
+ *   ORCID returns to on "Deny" (denialAddress, S4), an iD link anywhere by
+ *   its address (orcidIdLink, S7).
  *
  * The workflow itself is opened with the U26 helpers
  * (playwright/pages/ReviewStagePages.js — openEditorial).
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
+const {pastLegacyModalCleanup} = require('../../../../shared/playwright/support/legacy.js');
 const {pressOrcidConnect} = require('../../../../shared/playwright/support/orcid.js');
 
 exports.OrcidSettingsTab = class OrcidSettingsTab extends BasePage {
@@ -60,6 +65,8 @@ exports.OrcidSettingsTab = class OrcidSettingsTab extends BasePage {
         this.clientIdInput = this.panel.locator('input[name="orcidClientId"]');
         this.clientSecretInput = this.panel.locator('input[name="orcidClientSecret"]');
         this.cityInput = this.panel.locator('input[name="orcidCity"]');
+        // Every box and list the tab shows (the "Enable" box alone while off).
+        this.shownControls = this.panel.locator('input:visible, select:visible, textarea:visible');
         this.saveButton = this.panel.getByRole('button', {name: 'Save', exact: true});
         // The panel's save status: "Saving", then "Saved" for a moment after
         // the context API answers, then empty (screen-notes ccS11972).
@@ -151,6 +158,31 @@ exports.ProfileIdentityPage = class ProfileIdentityPage extends BasePage {
             .locator('a[target="_blank"]')
             .filter({hasText: '(unauthenticated)'});
         this.deleteButton = this.form.locator('#deleteOrcidButton');
+        // "Given Name" in the interface language, and the browser's own
+        // refusal under it (jQuery Validation's label for that box).
+        this.givenNameInput = this.form.locator('input[name^="givenName"]').first();
+        this.givenNameError = this.form.locator('label.error[for^="givenName"]');
+    }
+
+    /** Press "Delete" beside the iD; returns the "Confirm" window (Rule 6c). */
+    async pressDelete() {
+        await this.deleteButton.click();
+        const dialog = this.page.getByRole('dialog', {name: 'Confirm', exact: true});
+        await expect(dialog).toBeVisible();
+        return dialog;
+    }
+
+    /**
+     * Press "OK" in the open "Confirm" window and wait for it to go, past
+     * the legacy window's own clean-up (patterns.md pitfall 4g): a "Delete"
+     * pressed again during it opens nothing.
+     *
+     * @param {import('@playwright/test').Locator} dialog from pressDelete()
+     */
+    async confirmDelete(dialog) {
+        await dialog.getByRole('button', {name: 'OK', exact: true}).click();
+        await expect(dialog).toHaveCount(0);
+        await pastLegacyModalCleanup(this.page);
     }
 
     /** The profile page opens on the Identity tab. */
@@ -223,6 +255,17 @@ exports.orcidField = function orcidField(modal) {
     return modal.locator('.pkpFormField').filter({hasText: 'ORCID iD'});
 };
 
+/**
+ * The link(s) to an iD inside `scope` (a contributor field, a reviewer's
+ * entry, a book's page), by the address each leads to.
+ *
+ * @param {import('@playwright/test').Page|import('@playwright/test').Locator} scope
+ * @param {string} orcid the iD's full address
+ */
+exports.orcidIdLink = function orcidIdLink(scope, orcid) {
+    return scope.locator(`a[href="${orcid}"]`);
+};
+
 /** The "What is ORCID?" public page (Rule 10; `{context}/orcid/about`). */
 exports.AboutOrcidPage = class AboutOrcidPage extends BasePage {
     /**
@@ -272,6 +315,23 @@ exports.AboutOrcidPage = class AboutOrcidPage extends BasePage {
  * that already carries a query.
  */
 exports.DENIAL = '&error=access_denied&error_description=User%20denied%20access';
+
+/**
+ * The address ORCID returns the browser to when "Deny" is pressed for an
+ * emailed authorization link: the link's own `redirect_uri` with ORCID's
+ * denial added, as a path and query on this worker's server (Rules 2a, 9).
+ *
+ * @param {string} authorization the email's authorization link
+ * @returns {string}
+ */
+exports.denialAddress = function denialAddress(authorization) {
+    const redirect = new URL(authorization).searchParams.get('redirect_uri');
+    if (!redirect) {
+        throw new Error(`denialAddress: no redirect_uri in ${authorization}`);
+    }
+    const {pathname, search} = new URL(redirect);
+    return `${pathname}${search}${exports.DENIAL}`;
+};
 
 /**
  * The public "ORCID Authorization" page (orcidVerify.tpl; `{context}/orcid/verify`),

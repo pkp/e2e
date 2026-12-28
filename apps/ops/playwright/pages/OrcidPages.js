@@ -49,6 +49,13 @@
  * form's "Contributor Type" field (`contributorTypeField`), its refused
  * save (`saveContributorRefused`, `TYPE_REFUSAL`) and the page notice
  * (`pageNotice`, `FORM_NOT_SAVED`).
+ *
+ * Added on the 2026-12-28 revision: the settings tab's drawn fields
+ * (`OrcidSettingsTab.fields`); the Identity tab's "Given Name" and its
+ * refusal (`ProfileIdentityPage.givenNameInput`, `givenNameError`,
+ * `pressDeleteRefused`); the
+ * address ORCID returns to on "Deny" (`denyAddress`) and the public
+ * "ORCID Authorization" page (`OrcidAuthorizationPage`).
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
@@ -73,6 +80,8 @@ exports.OrcidSettingsTab = class OrcidSettingsTab extends BasePage {
         this.clientSecretInput = this.panel.locator('input[name="orcidClientSecret"]');
         this.cityInput = this.panel.locator('input[name="orcidCity"]');
         this.saveButton = this.panel.getByRole('button', {name: 'Save', exact: true});
+        // Every field the tab draws: the box alone while it is unticked.
+        this.fields = this.panel.locator('input, select, textarea').filter({visible: true});
         // A refused save: each flagged box's own line, and the form's summary.
         this.clientIdError = this.panel
             .locator('.pkpFormField')
@@ -193,6 +202,10 @@ exports.ProfileIdentityPage = class ProfileIdentityPage extends BasePage {
         super(page);
         this.contextPath = contextPath;
         this.form = page.locator('form#identityForm');
+        // The interface language's "Given Name" box, and the line the browser
+        // puts under it when a form is sent with it empty.
+        this.givenNameInput = this.form.locator('input[name="givenName[en]"]');
+        this.givenNameError = this.form.locator('label.error[for^="givenName"]');
         // The whole ORCID block renders only while ORCID is enabled for the
         // context ({if $orcidEnabled} in identityForm.tpl) — its absence is
         // the Rule 4 assertion.
@@ -221,6 +234,21 @@ exports.ProfileIdentityPage = class ProfileIdentityPage extends BasePage {
     async goto() {
         await this.page.goto(this.contextUrl(this.contextPath, '/user/profile'));
         await expect(this.form).toBeVisible({timeout: 30_000});
+    }
+
+    /**
+     * Press "Delete" and "OK" in its window on a form the browser refuses
+     * (Rule 6c, "Given Name" empty). Returns once "Delete" works again: the
+     * closed window loses the button's `disabled` mark at once, but the
+     * button's click opens a window again only after the window's teardown
+     * (`ModalHandler.modalClose`, 300 ms later; patterns.md 4g), which puts
+     * the focus back on it in the same step.
+     */
+    async pressDeleteRefused() {
+        await this.deleteButton.click();
+        await this.deleteWindow.getByRole('button', {name: 'OK', exact: true}).click();
+        await expect(this.deleteWindow).toHaveCount(0);
+        await expect(this.deleteButton).toBeFocused();
     }
 
     /**
@@ -546,6 +574,65 @@ exports.orcidIconKinds = async function orcidIconKinds(root) {
 exports.expectOrcidIcons = async function expectOrcidIcons(root, kinds) {
     await expect(root).toBeVisible();
     await expect.poll(() => exports.orcidIconKinds(root)).toEqual(kinds);
+};
+
+/**
+ * The address ORCID returns the browser to when "Deny" is pressed on its
+ * consent screen, made from an email's authorization link: the link's
+ * `redirect_uri` (Rule 2a) with ORCID's answer added (footnote s). Its host
+ * is the install's base URL (worker 0's server, same database), so only the
+ * path and query are returned, for the page's own server.
+ *
+ * @param {string} authorizationLink from orcidEmailLinks()
+ * @returns {string}
+ */
+exports.denyAddress = function denyAddress(authorizationLink) {
+    const redirectUri = new URL(new URL(authorizationLink).searchParams.get('redirect_uri') || '');
+    expect(redirectUri.pathname).toMatch(/\/orcid\/verify$/);
+    expect(redirectUri.searchParams.get('token')).toBeTruthy();
+    return (
+        `${redirectUri.pathname}${redirectUri.search}` +
+        '&error=access_denied&error_description=User%20denied%20access'
+    );
+};
+
+/** The "ORCID Authorization" public page (Rule 9; `{server}/orcid/verify`). */
+exports.OrcidAuthorizationPage = class OrcidAuthorizationPage extends BasePage {
+    /**
+     * @param {import('@playwright/test').Page} page
+     */
+    constructor(page) {
+        super(page);
+        this.heading = page.getByRole('heading', {name: 'ORCID Authorization'});
+        this.deniedText = page.getByText('You denied access to your ORCID record.');
+        this.staleText = page.getByText(
+            'Your ORCID iD could not be verified. The link is no longer valid.'
+        );
+        this.header = page.getByRole('banner');
+    }
+
+    /**
+     * Open an address of the page; it answers 200 with its own heading.
+     *
+     * @param {string} address
+     */
+    async goto(address) {
+        const response = await this.page.goto(address);
+        expect(response?.status()).toBe(200);
+        await expect(this.heading).toBeVisible();
+    }
+
+    /** The page says the contributor denied access, and not that the link is dead. */
+    async expectDenied() {
+        await expect(this.deniedText).toBeVisible();
+        await expect(this.staleText).toHaveCount(0);
+    }
+
+    /** The page says the link is no longer valid, and not that access was denied. */
+    async expectStale() {
+        await expect(this.staleText).toBeVisible();
+        await expect(this.deniedText).toHaveCount(0);
+    }
 };
 
 /** Rule 10: the "How and why" sentence only a member-API context's page carries. */

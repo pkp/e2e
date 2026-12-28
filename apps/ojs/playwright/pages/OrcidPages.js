@@ -33,10 +33,13 @@
  * request and the Delete helper on the 2026-11-06 revision (scenario 12);
  * the tab's "Saved" status on the 2026-11-24 revision (scenario 7);
  * the "ORCID Authorization" page after "Deny" on the 2026-11-30 revision
- * (scenario 4).
+ * (scenario 4); the settings tab's whole set of boxes, the Identity tab's
+ * Given Name with its message and sendReviewToOrcid on the 2026-12-28
+ * revision (scenarios 1, 3 and 11).
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
+const {pastLegacyModalCleanup} = require('../../../../shared/playwright/support/legacy.js');
 const {pressOrcidConnect} = require('../../../../shared/playwright/support/orcid.js');
 
 exports.OrcidSettingsTab = class OrcidSettingsTab extends BasePage {
@@ -64,6 +67,11 @@ exports.OrcidSettingsTab = class OrcidSettingsTab extends BasePage {
         // under each empty required box.
         this.errorSummary = this.panel.getByText(/Please correct \d+ errors?\./);
         this.requiredErrors = this.panel.getByText('This field is required.', {exact: true});
+        // Every box, list and radio the tab holds: the "Enable ORCID
+        // functionality" box alone while it is unticked (every
+        // form also holds an undrawn submit input, Form.vue's workaround for
+        // pkp-lib#9884, which is no field of the tab).
+        this.controls = this.panel.locator('input:not([type="submit"]), select, textarea');
     }
 
     /** Settings → Users & Roles, tab "ORCID". */
@@ -144,6 +152,12 @@ exports.ProfileIdentityPage = class ProfileIdentityPage extends BasePage {
         // (orcidProfile.tpl's `$orcid && !$orcidAuthenticated` branch).
         this.unauthenticatedLink = this.orcidContainer.locator('a[target="_blank"]:not(#orcid-link)');
         this.deleteButton = this.form.locator('#deleteOrcidButton');
+        // "Given Name" in the interface language (a one-language scratch
+        // journal has the one box), and the form's own message tied to it.
+        this.givenNameInput = this.form.locator('input[name^="givenName["]');
+        this.givenNameRequired = this.form
+            .locator('label.error[for^="givenName"]')
+            .filter({hasText: 'This field is required.'});
         // The window "Delete" opens (Rule 6c): titled "Confirm", "OK" and
         // "Cancel".
         this.deleteWindow = page
@@ -155,6 +169,24 @@ exports.ProfileIdentityPage = class ProfileIdentityPage extends BasePage {
     async goto() {
         await this.page.goto(this.contextUrl(this.contextPath, '/user/profile'));
         await expect(this.form).toBeVisible({timeout: 30_000});
+    }
+
+    /** Press "Delete" beside the iD and return the "Confirm" window (Rule 6c). */
+    async pressDelete() {
+        await this.deleteButton.click();
+        await expect(this.deleteWindow).toBeVisible();
+        return this.deleteWindow;
+    }
+
+    /**
+     * Press "OK" in the open "Confirm" window and wait for it to go, past
+     * the legacy window's own teardown: a "Delete" pressed again within its
+     * 300 ms opens nothing (patterns.md pitfall 4g).
+     */
+    async confirmDelete() {
+        await this.deleteWindow.getByRole('button', {name: 'OK', exact: true}).click();
+        await expect(this.deleteWindow).toHaveCount(0);
+        await pastLegacyModalCleanup(this.page);
     }
 
     /**
@@ -374,6 +406,29 @@ exports.resendVerification = async function resendVerification(page, field) {
     await expect(dialog).toHaveCount(0);
     await expect(field).toContainText(exports.REQUESTED_TEXT);
     return text;
+};
+
+/**
+ * Press "Send Review To ORCID" in a Reviewers-table row's menu, check the
+ * dialog's question, answer "OK" and wait for the request it posts
+ * (Rule 12). The deposit itself is a queued job.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} row the reviewer's table row
+ */
+exports.sendReviewToOrcid = async function sendReviewToOrcid(page, row) {
+    await row.getByRole('button', {name: 'More Actions'}).click();
+    await page.getByRole('menuitem', {name: 'Send Review To ORCID'}).click();
+    const dialog = page
+        .getByRole('dialog')
+        .filter({hasText: "Send this review to the reviewer's ORCID?"});
+    await expect(dialog).toContainText('Send Review To ORCID');
+    const sent = page.waitForResponse(
+        (response) => response.url().includes('/sendToOrcid') && response.ok()
+    );
+    await dialog.getByRole('button', {name: 'OK', exact: true}).click();
+    await sent;
+    await expect(dialog).toHaveCount(0);
 };
 
 exports.AboutOrcidPage = class AboutOrcidPage extends BasePage {

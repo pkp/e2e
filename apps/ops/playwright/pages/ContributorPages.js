@@ -79,6 +79,10 @@
  * `requiredMark`).
  *
  * Added 2026-12-23 (S8's label bullet): a field's label (`fieldLabel`).
+ *
+ * Added 2026-12-28 (U41 S1; U04 S10, S12): a "Save" whose answer the test
+ * reads itself (`pressSave`), a page notice (`notice`), and the list that
+ * offers "Preview" alone (`expectPreviewAlone`).
  */
 const {expect} = require('@playwright/test');
 const {waitForEditorReady} = require('../../../../shared/playwright/support/richtext.js');
@@ -494,6 +498,41 @@ exports.ContributorsScreen = class ContributorsScreen {
             throw new Error(`The contributor save answered ${response.status()}: ${body.slice(0, 600)}`);
         }
         await expect(panel).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /**
+     * Press the open panel's "Save" and return the contributors API's
+     * answer status, whatever it is; the panel is left as the app leaves it.
+     *
+     * @param {import('@playwright/test').Locator} panel from formDialog()
+     * @returns {Promise<number>}
+     */
+    async pressSave(panel) {
+        const answered = this.page.waitForResponse(
+            (r) => r.url().includes('/contributors') && r.request().method() === 'POST',
+            {timeout: 30_000}
+        );
+        await this.saveButton(panel).click();
+        return (await answered).status();
+    }
+
+    /** A page notice (top right) carrying `text`. */
+    notice(text) {
+        return this.page.locator('.app__notifications .pkpNotification').filter({hasText: text});
+    }
+
+    /**
+     * The list a reader without the "Permissions" box gets: the named rows
+     * show (the bound), and "Preview" is the panel's only button.
+     *
+     * @param {string[]} names
+     */
+    async expectPreviewAlone(names) {
+        for (const name of names) {
+            await expect(this.row(name)).toBeVisible({timeout: 30_000});
+        }
+        await expect(this.previewButton()).toBeVisible();
+        await expect(this.panel().getByRole('button')).toHaveText(['Preview']);
     }
 
     /**

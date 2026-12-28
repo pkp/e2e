@@ -31,10 +31,10 @@ own features. This table covers only the ORCID capability on each of them.
 | **Enable & configure ORCID site-wide** | • Site Administrator: the "ORCID" side tab on Site Settings, whatever the number of journals the install hosts (Rule 2). The same tab holds the site's "Custom Redirect Base URL" (Rule 2a) <sup>b</sup> |
 | **Connect / authorize own iD** | • Any signed-in user: profile, Identity tab (Rules 5–6)<br>• Any visitor: a journal's registration page (Rule 7). Not offered on the site-level registration page <sup>c</sup> |
 | **Remove own iD** | • The user themselves, while their iD is verified: "Delete" beside it on the Identity tab (Rule 6c)<br>• ⚠ [A13](#a13) nobody while the iD is unauthenticated: the tab offers no "Delete" for it <sup>d</sup> |
-| **Request a contributor's verification by email** | • Site Administrator; Journal Manager; Section Editor assigned to the submission: "Request verification" on the contributor's ORCID iD field (Rule 8)<br>• Author of the submission: the same button, from the submission wizard's Contributors step. On a journal or press the contributor list on the author's own dashboard is read-only. On a preprint server that list offers "Edit" on the author's not-yet-posted preprint, and the form it opens carries the same button (the preprint baseline is described in [Contributors & affiliations](U41-contributors-and-affiliations.md#ops1))<br>• An Assistant whose assignment has the "Permissions" box: the same button. An Assistant without the box is offered no "Edit" <sup>e</sup> |
-| **Remove a contributor's iD** | • The same roles as the row above: "Delete" on the contributor's ORCID iD field (Rule 8a) <sup>e</sup> |
+| **Request a contributor's verification by email** | • Site Administrator; Journal Manager; Editor and Production Editor {OJS OMP}: "Request verification" on the contributor's ORCID iD field (Rule 8)<br>• Section Editor or Assistant assigned to the submission: the same button, while their assignment has the "Permissions" box ticked. Without it the Contributors list offers them "Preview" alone<br>• Author of the submission: the same button, in the submission wizard's Contributors step<br>• Author, on the Contributors list of their own dashboard: on a journal or press the list offers "Preview" alone until an editor ticks the "Permissions" box on the author's assignment; with the box, "Edit" opens the form with the same button. On a preprint server the list offers "Edit" on the author's not-yet-posted preprint until an editor unticks the box (the preprint baseline is described in [Contributors & affiliations](U41-contributors-and-affiliations.md#ops1)) <sup>e</sup> |
+| **Remove a contributor's iD** | • The same roles as the row above, on the same terms: "Delete" on the contributor's ORCID iD field (Rule 8a) <sup>e</sup> |
 | **Verify via the emailed link** | • Whoever holds the emailed authorization link. It works signed out, and the link is single-use (Rule 9) <sup>f</sup> |
-| **Send a review to ORCID** {OJS} | • Site Administrator; Journal Manager; Section Editor: "Send Review To ORCID" on the reviewer's row (Rule 12)<br>• ⚠ [A1](#a1) on a press the Site Administrator, Press Manager and assigned Series Editor are offered the same action, though a press deposits nothing <sup>g</sup> |
+| **Send a review to ORCID** {OJS} | • Site Administrator; Journal Manager; Editor; assigned Section Editor: "Send Review To ORCID" on the reviewer's row (Rule 12)<br>• ⚠ [A32](#a32) an Assistant assigned to the submission, on a journal or a press, is offered it too, and "OK" is refused<br>• ⚠ [A1](#a1) on a press the Site Administrator, Press Manager, Press Editor and assigned Series Editor are offered the same action, though a press deposits nothing <sup>g</sup> |
 | **Read the public ORCID pages** | • Anyone, signed in or out: the "What is ORCID?" page and the verification landing page, reached from links or by URL (Rules 9–10) <sup>f</sup> |
 
 ## Fields & validation
@@ -43,7 +43,7 @@ Journal ORCID settings ("ORCID" tab, Settings → Users & Roles):
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| "Enable ORCID functionality" | no | Unchecking hides every ORCID surface for this journal (Rule 4). Checked and locked while the site-wide configuration is active (Rule 3) <sup>a</sup> |
+| "Enable ORCID functionality" | no | Unchecking takes ORCID off this journal's profile tab, registration page and contributor form; iDs already stored stay where they show (Rule 4), and the settings below come back when the box is ticked again (Rule 1). Checked and locked while the site-wide configuration is active (Rule 3) <sup>a</sup> |
 | "ORCID API" | yes (when enabled) | Four choices: Public / Public Sandbox / Member / Member Sandbox. Member unlocks deposits (Rule 11). Sandbox points every ORCID link at ORCID's test service <sup>a</sup> |
 | "Client ID" / "Client Secret" | yes (when enabled) | Credentials issued by ORCID. The secret is entered masked. Both are shown read-only, the secret fully masked, while configured site-wide <sup>a</sup> |
 | "City" | no | Sent as the review venue on review deposits. A review deposit silently requires both this and the journal's country to be set (Rule 12) <sup>g</sup> |
@@ -55,7 +55,7 @@ Site ORCID settings ("ORCID" side tab, Administration › Site Settings):
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | "Enable ORCID functionality site-wide" | no | Ticked and saved, it turns ORCID on for every journal with the credentials below and locks each journal's own tab (Rules 2–3) <sup>b</sup> |
-| "Custom Redirect Base URL" | no | Described "A custom base URL used when constructing ORCID redirect URLs. This can be applied site-wide without enabling the above site-wide ORCID settings override as this setting is only applicable at a site level." A web address such as "https://example.com/"; anything else is refused under the field with "This is not a valid URL." and nothing is saved. Saved empty, the stored value is removed. What a value changes: Rule 2a <sup>b</sup> |
+| "Custom Redirect Base URL" | no | Described "A custom base URL used when constructing ORCID redirect URLs. This can be applied site-wide without enabling the above site-wide ORCID settings override as this setting is only applicable at a site level." An address that names its scheme, such as "https://example.com/"; "ftp://example.com/" is accepted too, and ORCID's sign-in is then sent back to it. An address without a scheme ("example.com") is refused under the field with "This is not a valid URL." and nothing is saved. Saved empty, the stored value is removed. What a value changes: Rule 2a <sup>b</sup> |
 | "ORCID API" / "Client ID" / "Client Secret" | yes (when the box is ticked) | Shown only while the box is ticked, under "Custom Redirect Base URL". "ORCID API" offers the same four choices as the journal's tab <sup>b</sup> |
 
 City, the email toggle and the log level have no site-wide field. They
@@ -74,12 +74,15 @@ group" or "Anonymous" contributor's form has no ORCID iD field
 
 ## Rules & state
 
-1. **Per-journal switch.** ORCID is off until a Journal Manager enables it on
-   the "ORCID" tab and saves credentials. Every rule below assumes it is on
-   for the journal at hand. The tab is always present, enabled or not. A
-   tick or a City left unsaved on the tab survives a trip to another tab
-   of Users & Roles and back, and is dropped without a question when the
-   manager leaves Users & Roles for another page. <sup>a</sup>
+1. **Per-journal switch.** ORCID is off until a Journal Manager enables it
+   on the "ORCID" tab and saves credentials. Every rule below assumes it is
+   on for the journal at hand. The tab is always present, enabled or not.
+   Unticked, it shows the box and no other field; the API, the credentials,
+   City and the other values saved before come back when the box is ticked
+   again. A tick or a City left unsaved on the tab survives a trip to
+   another tab of Users & Roles and back, and is dropped without a question
+   when the manager leaves Users & Roles for another page. <sup>a</sup>
+   <sup>r</sup>
 2. **Site-wide switch.** The Site Administrator's Site Settings
    (Administration › Site Settings) carry an "ORCID" side tab, the last
    one under "Site Setup", whatever the number of journals the install
@@ -108,68 +111,102 @@ group" or "Anonymous" contributor's form has no ORCID iD field
    it on, with no Client ID, once the site-wide box is unticked. Unticking
    the site-wide box and saving gives each journal its own API type,
    Client ID and secret back, editable again. <sup>b</sup>
-4. **Disabled means invisible.** With ORCID off for a journal, the profile's
-   Identity tab shows no ORCID field at all, the registration page shows no
-   ORCID block, and the contributor form has no ORCID iD field. <sup>c</sup>
+4. **With ORCID off, a journal collects no iD.** The profile's Identity tab
+   shows no ORCID field at all, the registration page shows no ORCID block,
+   and the contributor form has no ORCID iD field. <sup>c</sup>
+
+   Turning ORCID off removes no iD. "Save" on a contributor's form in the
+   meantime keeps the iD too, unless it changes the type (Rule 8d), and
+   the field shows it again once ORCID is back on. What is stored or
+   public stays in view: <sup>r</sup>
+   - the published item's page still shows its contributors' iDs;
+   - {OJS OMP} the "Add Reviewer" list still shows the reviewers' iDs
+     (Rule 15), and a reviewer's row still offers "Send Review To ORCID"
+     (Rule 12) [A1](#a1);
+   - the "What is ORCID?" and "ORCID Authorization" pages still open by
+     address (Rules 9, 10).
 5. **Connecting from the profile.** On the Identity tab of an ORCID-enabled
-   journal an ORCID block appears. What it holds depends on the account's iD.
-   With no iD: a "Create or Connect your ORCID iD" button. With an
+   journal an ORCID block appears. What it holds depends on the account's
+   iD. With no iD: a "Create or Connect your ORCID iD" button. With an
    unauthenticated iD: the iD as a hollow-icon link suffixed
    "(unauthenticated)" and an "Authorize and Connect your ORCID iD" button,
    but no "Delete" (Rule 6c). With a verified iD: only the iD as a
-   solid-icon link and its "Delete" button; the connect button and the
-   "What is ORCID?" link beside it are gone. The connect/authorize button
-   opens ORCID's sign-in in a popup window. Completing it closes the popup,
-   stores the verified iD and reloads the tab. ⚠ [A18](#a18) when the
-   journal's server then cannot reach ORCID, or ORCID fails on its own
-   side (not Rule 6d's refusal), the popup instead stays open on a blank
-   page, the tab under it says nothing, and nothing is stored.
-   <sup>c</sup> <sup>h</sup>
+   solid-icon link and its "Delete" button; the connect button and the "What
+   is ORCID?" link beside it are gone. The connect/authorize button opens
+   ORCID's sign-in in a popup window. Completing it closes the popup, stores
+   the verified iD and reloads the tab. ⚠ [A19](#a19) changes typed into the
+   tab's other boxes and not saved are discarded, without a question.
+   ⚠ [A18](#a18) when the journal's server then cannot reach ORCID, or ORCID
+   fails on its own side (not Rule 6d's refusal), the popup instead stays
+   open on a blank page, the tab under it says nothing, and nothing is
+   stored. <sup>c</sup> <sup>h</sup>
 6. Companions of the profile flow:
    6a. ⚠ [A4](#a4) the "What is ORCID?" link beside the button opens the same
    sign-in popup instead of the What-is-ORCID page it names. <sup>c</sup>
    6b. Denying access on ORCID's consent screen from a verification email
    records the refusal where no screen shows it and voids the link, stale
    from then on (Rule 9); an iD the contributor already held stays
-   unverified. A denial from the profile's popup goes unrecognised: the
-   app asks ORCID for a token anyway, unseen, and the Identity tab is
-   unchanged; with ORCID unreachable the popup stays blank [A18](#a18). <sup>f</sup>
+   unverified. ⚠ [A33](#a33) after "Deny" in the profile's popup, the
+   popup closes and the profile shows "ORCID authorization failed: ORCID
+   API credentials may be incorrect."; the iD stays as it was. With ORCID
+   unreachable the popup stays blank [A18](#a18). <sup>f</sup>
    6c. "Delete" beside a verified iD opens a window titled "Confirm" that
    asks "Are you sure you want to remove this ORCID?", with "OK" and
    "Cancel". "OK" removes the iD at once, with no separate save, and tells
-   ORCID to cancel this install's access token. ⚠ [A19](#a19) changes
-   typed into the tab's other boxes and not saved are discarded by "OK",
-   without a question. ⚠ [A13](#a13) an unauthenticated iD has no
-   "Delete", so its owner cannot remove it from the profile. <sup>d</sup>
+   ORCID to cancel this install's access token. With "Given Name" empty it
+   removes nothing: "This field is required." shows under that box and the
+   iD stays. Changes typed into the tab's other boxes and not saved are
+   discarded by "OK", without a question [A19](#a19). ⚠ [A13](#a13) an
+   unauthenticated iD has no "Delete", so its owner cannot remove it from
+   the profile. <sup>d</sup>
    6d. When ORCID refuses the journal's credentials at the end of the
    sign-in (a wrong Client Secret), the popup closes and the
    profile shows a notice opening "ORCID authorization failed:". No iD is
    stored, and the "Create or Connect your ORCID iD" button stays. <sup>c</sup>
-7. **Connecting while registering.** A journal's registration page offers the
-   same "Create or Connect your ORCID iD" button at the top of the form.
-   Connecting is never required to register. In Rule 5's failure, and
-   also when ORCID refuses the journal's credentials (Rule 6d), the popup
-   stays open on a blank page and the form says nothing: no "ORCID
-   authorization failed:" notice appears here [A18](#a18). <sup>i</sup>
-   - Completing ORCID's sign-in fills the name, email, country and
-     affiliation fields from the ORCID record, hides the button and keeps
-     the iD in a hidden field. ⚠ [A3](#a3) the account created afterwards
-     holds the iD unauthenticated, so the new user is offered "Authorize
-     and Connect" again on their profile. <sup>p</sup>
+7. **Connecting while registering.** A journal's registration page offers
+   the same "Create or Connect your ORCID iD" button at the top of the form.
+   Connecting is never required to register. In Rule 5's failure the popup
+   stays open on a blank page and the form, keeping what was typed, says
+   nothing. The same happens when ORCID refuses the journal's credentials
+   (Rule 6d), when the visitor presses "Deny", and when ORCID refuses to
+   give their record: no "ORCID authorization failed:" notice appears here
+   [A18](#a18). <sup>i</sup>
+   - ⚠ [A34](#a34) completing ORCID's sign-in writes the name, email,
+     country and affiliation of the ORCID record over whatever the form
+     holds; a box the record has nothing public for is emptied.
+   - The button then goes, and the form keeps the iD without showing it.
+     ⚠ [A3](#a3) the account created afterwards holds the iD
+     unauthenticated, so the new user is offered "Authorize and Connect"
+     again on their profile.
+   - ⚠ [A35](#a35) when the form comes back with a mistake, such as
+     passwords that do not match, it offers "Authorize and Connect your
+     ORCID iD", though the iD is still held: registering then stores it.
+     <sup>p</sup>
 8. **Contributor verification requests.** On the contributor form, "Request
    verification" emails that contributor an authorization link (Rule 14
    chooses the email). The button then reads "ORCID Verification has been
    requested!" with a "Resend Verification Email" link, which asks the same
-   question and, once the first email has gone out, sends it again.
-   ⚠ [A24](#a24) a resend pressed while the first email still waits to
-   go out sends nothing. For a contributor being added, the
-   request is remembered and the email goes out when the contributor is
-   saved. ⚠ [A5](#a5) when the server refuses the request, the field
-   still switches to "ORCID Verification has been requested!"; a refused
-   "Delete" still shows the iD gone.
+   question and, once the first email has gone out, sends another; only the
+   newest email's link then works (Rule 9). For a contributor being added,
+   the request is remembered and the email goes out when the contributor is
+   saved. On a saved contributor the request counts as soon as "Yes" is
+   pressed, without "Save": closing the form keeps it and drops the form's
+   unsaved changes. ⚠ [A5](#a5) when the server refuses the request, the
+   field still switches to "ORCID Verification has been requested!"; a
+   refused "Delete" still shows the iD gone. <sup>e</sup> <sup>r</sup>
+
+   Out of the box the email leaves at once. On an install that works its
+   background jobs on a schedule or with a worker, as PKP advises for
+   busy sites, it waits for the next run, and until then:
+   - ⚠ [A24](#a24) "Resend Verification Email" sends nothing;
+   - ⚠ [A36](#a36) a name or email corrected on the contributor and
+     saved goes back to the old one when the email leaves, and a
+     contributor removed from the list is emailed all the same.
+
    8a. "Delete" beside a contributor's iD (verified or not) removes it after
-   confirmation and asks ORCID to cancel its token, a request no screen
-   shows; ⚠ [A20](#a20) for an unauthenticated iD too, which holds none. <sup>e</sup>
+   confirmation, at once and without "Save" like the request, and asks ORCID
+   to cancel its token, a request no screen shows; ⚠ [A20](#a20) for an
+   unauthenticated iD too, which holds none. <sup>e</sup>
    8b. **Who can be asked.** Only a person with an email. The request
    is refused for an Organization or Anonymous contributor:
    ⚠ [A26](#a26) a contributor being added who was asked as a Person and
@@ -205,8 +242,9 @@ group" or "Anonymous" contributor's form has no ORCID iD field
    - A link already used to verify, or any link for a contributor whose
      iD is already verified: "An ORCID iD was already stored for this
      submission." <sup>o</sup>
-   - A stale or tampered link: "Your ORCID iD could not be verified. The
-     link is no longer valid." <sup>f</sup>
+   - A stale or tampered link, or the link of a request email older than
+     the newest one (Rule 8): "Your ORCID iD could not be verified. The
+     link is no longer valid." <sup>f</sup> <sup>r</sup>
    - A visitor who pressed Deny at ORCID: "You denied access to your
      ORCID record." <sup>f</sup>
 
@@ -247,25 +285,26 @@ group" or "Anonymous" contributor's form has no ORCID iD field
     site, which every visitor's browser fetches. ⚠ [A30](#a30) a press and
     a preprint server say "article page" too. <sup>f</sup>
 11. **Member API = deposits.** With a Member (or Member Sandbox) API
-    configured, publishing an article adds it as a "work" to the ORCID record
-    of every contributor holding a verified iD with a live deposit
-    permission. "Live" means not expired and not revoked. No screen shows
-    liveness; the deposit simply skips the others. Publishing is the
-    trigger, and so is scheduling a journal article into an issue not yet
-    published ("Schedule For Publication"): the work is sent as soon as
-    the article is scheduled, not when its issue is published. Nothing is
-    deposited before either. A contributor verified under the public API
-    holds no deposit permission. For them the deposit pauses
-    and the journal emails a request to re-authorize with the wider
-    permission (Rule 14). ⚠ [A14](#a14) that email's link, back from
-    ORCID, ends on a blank page because the app fails, so the deposit
-    never resumes. Works deposited once are updated in place on later
-    publishes. An edit of a published item's metadata ("Title &
-    Abstract", "Save") sends nothing, so the work keeps what was
-    published ⚠ [A23](#a23). All of this is for persons only: an
-    Organization or Anonymous contributor that still holds a verified iD,
-    from before the app refused that type change (Rule 8c), gets no
-    work and no re-authorization email.
+    configured, publishing an article adds it as a "work" to the ORCID
+    record of every contributor holding a verified iD with a live deposit
+    permission. "Live" means not past its expiry date. No screen shows
+    liveness; the deposit simply skips the others. ⚠ [A37](#a37) a
+    permission the contributor has withdrawn at ORCID still counts as live:
+    each publish sends the work, ORCID refuses it, and nobody at the journal
+    is told. Publishing is the trigger, and so is scheduling a journal
+    article into an issue not yet published ("Schedule For Publication"):
+    the work is sent as soon as the article is scheduled, not when its issue
+    is published. Nothing is deposited before either. A contributor verified
+    under the public API holds no deposit permission. For them the deposit
+    pauses and the journal emails a request to re-authorize with the wider
+    permission (Rule 14). ⚠ [A14](#a14) that email's link, back from ORCID,
+    ends on a blank page because the app fails, so the deposit never
+    resumes. Works deposited once are updated in place on later publishes.
+    An edit of a published item's metadata ("Title & Abstract", "Save")
+    sends nothing, so the work keeps what was published ⚠ [A23](#a23). All
+    of this is for persons only: an Organization or Anonymous contributor
+    that still holds a verified iD, from before the app refused that type
+    change (Rule 8c), gets no work and no re-authorization email.
     [OMP1](#omp1) presses request and verify iDs identically but deposit
     nothing. <sup>j</sup>
 12. **Review deposits {OJS}.** On a journal with the member API, a completed
@@ -275,30 +314,45 @@ group" or "Anonymous" contributor's form has no ORCID iD field
     review to the reviewer's ORCID?"). Confirming closes the dialog with no
     on-screen message either way; the deposit runs in the background.
     Publishing the article also deposits its completed reviews. A review
-    deposit additionally requires the ORCID settings' City and the
-    journal's country. No screen tells the two cases apart: without the
-    City it is skipped, ⚠ [OJS1](#ojs1) without the country it fails in the
-    background. The row
-    action's presence depends on the reviewer's verified iD alone. The member
-    API gates only the deposit, so a public-API journal offers the action
-    too, and its confirm deposits nothing. ⚠ [A1](#a1) the row action is
-    offered before the review is complete, though nothing is deposited for an
-    incomplete review. <sup>g</sup>
+    deposit additionally requires the ORCID settings' City and the journal's
+    country. The editor sees no difference between the two: without the City
+    it is skipped, and ⚠ [OJS1](#ojs1) without the country it fails in the
+    background, which only the Site Administrator can see, as a new entry in
+    Administration › "View Failed Jobs".
+    ⚠ [OJS3](#ojs3) without the journal's "Online ISSN" (Settings › Journal
+    › "Masthead") ORCID is sent an empty entry. The row action's presence
+    depends on the reviewer's verified iD alone. The member API gates only
+    the deposit, so a public-API journal offers the action too, and so does
+    a journal that turned ORCID off (Rule 4); there its confirm deposits
+    nothing. ⚠ [A1](#a1) the row action is offered before the review is
+    complete, though nothing is deposited for an incomplete review. For an
+    Assistant "OK" opens a window titled "Error" instead, and nothing is
+    sent [A32](#a32). <sup>g</sup>
+    12a. **A reviewer's re-authorization.** For a reviewer whose iD was
+    verified under the public API, "Send Review To ORCID" under the member
+    API first emails them "Requesting updated ORCID record access"
+    (Rule 14). After "Authorize" at ORCID the "ORCID Authorization" page
+    reads "Your ORCID iD has been verified and successfully associated
+    with the submission." and the review is sent; the same link opened and
+    authorized a second time ends the same way. After "Deny" the page
+    says that access was denied, and the same link opened again, to
+    authorize this time, ends on a blank page [A14](#a14). <sup>g</sup>
 13. **Automatic author emails {OJS OMP}.** With the settings tab's email
     toggle on, recording the decision Accept (or Skip Review) emails Rule
-    8's verification request to every person contributor with an email
-    who does not hold a verified iD with an unexpired sign-in
-    authorization, under either API: Rule 11's deposit permission is not
-    needed ⚠ [A6](#a6). An Organization or Anonymous contributor, even
-    with an email, or a person without one, gets nothing
-    [A25](#a25). ⚠ [OPS1](#ops1) a preprint
-    server shows the toggle but has no accepting decision. <sup>k</sup>
+    8's verification request to every person contributor with an email who
+    does not hold a verified iD with an unexpired sign-in authorization,
+    under either API: Rule 11's deposit permission is not needed
+    ⚠ [A6](#a6). ⚠ [OMP2](#omp2) on a press, "Accept Submission" in the
+    Internal Review emails nobody. An Organization or Anonymous contributor,
+    even with an email, or a person without one, gets nothing [A25](#a25).
+    ⚠ [OPS1](#ops1) a preprint server shows the toggle but has no accepting
+    decision. <sup>k</sup>
 14. **Which email goes out.** Under a public API the request email's subject
     line reads "Submission ORCID", which asks the contributor to connect
     their iD. Under a member API it reads "Requesting ORCID record access",
-    which asks for deposit permission. The re-authorization mail of Rule 11
-    is "Requesting updated ORCID record access" ⚠ [A21](#a21), whose text
-    asks for "updateded permissions". All three carry the personal
+    which asks for deposit permission. The re-authorization mail of Rules 11
+    and 12a is "Requesting updated ORCID record access" ⚠ [A21](#a21), whose
+    text asks for "updateded permissions". All three carry the personal
     authorization link and the What-is-ORCID link, sent from the journal's
     principal contact. ⚠ [OPS2](#ops2) on a preprint server none of the three
     appears on the Emails settings screen. The re-authorization mail was once
@@ -318,9 +372,10 @@ group" or "Anonymous" contributor's form has no ORCID iD field
     wizard's "Verify ORCID iD" step (described in
     [User invitations](U06-user-invitations.md)) appears only while ORCID is
     enabled. The reviewer-suggestion form collects a plain, unverified
-    "ORCID iD" text field. Reviewer lists distinguish a verified iD (solid
-    icon) from an unauthenticated one (hollow icon, "(unauthenticated)"
-    suffix); that is described with the Reviewers table in
+    "ORCID iD" text field. The "Add Reviewer" list {OJS OMP} distinguishes
+    a verified iD (solid icon) from an unauthenticated one (hollow icon,
+    "(unauthenticated)" suffix); the Reviewers table itself shows no iD.
+    Both are described in
     [Reviewer assignment & management](U27-reviewer-assignment-and-management.md). <sup>m</sup>
 16. No app ships the old ORCID Profile plugin from the time before the
     built-in integration: Settings › Website › Plugins › "Installed
@@ -378,7 +433,8 @@ group" or "Anonymous" contributor's form has no ORCID iD field
 - **Send e-mail to request ORCID authorization…**: the Rule 13 automatic
   emails; off by default.
 - **City** plus the journal's country (from the journal's masthead settings):
-  both required for review deposits (Rule 12).
+  both required for review deposits (Rule 12). Without the masthead's
+  "Online ISSN" the entry sent is empty [OJS3](#ojs3).
 - **ORCID request log**: logging verbosity only; no user-facing change.
 
 ## Cross-feature interactions
@@ -397,7 +453,8 @@ group" or "Anonymous" contributor's form has no ORCID iD field
 - **User invitations**: the accept wizard's "Verify ORCID iD" step and the
   send wizard's ORCID note are described in
   [User invitations](U06-user-invitations.md). They obey this spec's
-  enablement rules.
+  enablement rules, and the step's ORCID sign-in fails as the profile's
+  does [A18](#a18) [A33](#a33).
 - **Emails management**: the stored ORCID email templates are edited on the
   Emails settings screen (feature spec to come: *Emails management*). This
   spec owns the ORCID-specific gaps ⚠ [OPS2](#ops2) ⚠ [A7](#a7).
@@ -451,6 +508,13 @@ the footnote. <sup>s</sup>
    - **Settings › Website › Plugins**: open it, tab "Installed Plugins":
      the list has no ORCID row. No app ships the old ORCID Profile plugin;
      the ORCID just switched on is the built-in integration (Rule 16).
+   - **The box unticked, then ticked again**: back on the "ORCID" tab, type
+     Burnaby in "City" and press "Save". Untick "Enable ORCID
+     functionality" and press "Save": the tab shows the box and no other
+     field. Tick the box again: before any "Save", "ORCID API" reads
+     "Public Sandbox", "Client ID" reads APP-TEST, "Client Secret" is
+     filled in, masked, and "City" reads Burnaby (Rule 1). Press "Save":
+     ORCID is on again.
    - **Control**: untick "Enable ORCID functionality" and save again: the
      ORCID block is gone, and the Identity tab shows no ORCID field at all.
 
@@ -482,6 +546,11 @@ the footnote. <sup>s</sup>
      a hollow-icon link suffixed "(unauthenticated)" and an "Authorize and
      Connect your ORCID iD" button with the "What is ORCID?" link beside it
      (Rules 5, 6a); ⚠ [A13](#a13) no "Delete" is offered.
+   - **"Delete" with "Given Name" empty**: on the first user's tab, empty
+     "Given Name", press "Delete", and press "OK" in the window that opens:
+     "This field is required." shows under "Given Name", and the iD and
+     its "Delete" stay (Rule 6c). Type the name that was there back into
+     the box.
    - **"Delete"**: on the first user's tab, press Delete. A window titled
      "Confirm" asks "Are you sure you want to remove this ORCID?", with
      "OK" and "Cancel"; press "OK". The iD is gone (Rule 6c).
@@ -526,6 +595,12 @@ the footnote. <sup>s</sup>
      manuscript submission "{title}" to {journal name}." with the
      submission's title in quotes, and closes with the same signature
      (Rule 14a).
+   - **The member-API contributor's form, closed without "Save"**: on the
+     form still open after that request, type Changed in "Family Name" and
+     press "Close". Edit the contributor again: the ORCID iD field reads
+     "ORCID Verification has been requested!", and "Family Name" reads as
+     it did before: the request counted without "Save", the typed name did
+     not (Rule 8).
    - **The member-API contributor, "Deny" at ORCID**: that contributor,
      signed out in a browser of their own, opens the address ORCID returns
      the browser to when "Deny" is pressed on its consent screen for this
@@ -536,6 +611,13 @@ the footnote. <sup>s</sup>
      record." (Rule 9). Opened a second time, the same address answers
      "Your ORCID iD could not be verified. The link is no longer valid.":
      the denial voided the link (Rules 6b, 9).
+   - **The first journal's two emails**: that journal's contributor, signed
+     out in a browser of their own, opens the address ORCID returns to on
+     "Deny", made the same way from the authorization link of the older
+     "Submission ORCID" email: "Your ORCID iD could not be verified. The
+     link is no longer valid." They open the one made from the newer
+     email's link: "You denied access to your ORCID record." Only the
+     newest email's link still works (Rules 8, 9).
    - **The What-is-ORCID link in each email**: open it: each journal's "What
      is ORCID?" page renders; only the member-API one's "How and why" says
      "publication metadata will automatically be pushed…" (Rule 10a).
@@ -575,6 +657,10 @@ the footnote. <sup>s</sup>
      the contributor again: it is still a Person, with the iD and
      "Delete" (Rule 8c).
    - **"Delete"**: press Delete and confirm: the iD is gone.
+   - **The form closed without "Save"**: type Changed in "Family Name" and
+     press "Close". Edit the contributor again: the iD is still gone, and
+     "Family Name" reads as it did before: the removal counted without
+     "Save" (Rules 8, 8a).
    - **Control**: the field offers "Request verification" again; with
      the iD gone, choosing "Anonymous" and pressing "Save" now saves,
      with no message under "Contributor Type" (Rule 8c).
@@ -604,25 +690,43 @@ the footnote. <sup>s</sup>
      section follows the API last saved, though ORCID is now off there
      (Rule 10a). The first journal's page, on "Public Sandbox", has no such
      sentence in that section.
+   - **The "ORCID Authorization" page of the same journal**: type the
+     second journal's `/orcid/verify` address: its "ORCID Authorization"
+     page opens too, though ORCID is off there (Rule 4).
    - **Control**: `/orcid/about`, typed the same way while signed out,
      rendered its page, so the "no longer valid" answer is `/orcid/verify`'s
      own, an explanation and never an error page.
 
-7. **A journal with ORCID off shows none of it**
+7. **A journal with ORCID off collects no iD**
 
    Given: a visitor, and an Author and a Journal Manager signed in, on a
-   scratch journal with ORCID disabled and a submission whose contributor
-   is a Person holding a verified iD (seeded); a second scratch journal
-   with ORCID enabled and its own Author, Journal Manager and submission,
-   whose contributor has no iD. <sup>s</sup>
+   scratch journal with ORCID disabled and a submission whose two
+   contributors are Persons, each holding a verified iD (seeded); the same
+   journal has a published article whose contributor holds a verified iD
+   (seeded); on a journal or press the submission is in review with one
+   reviewer, who holds a verified iD, and two more reviewers are not
+   assigned to it, one with a verified and one with an unauthenticated iD
+   (seeded); a second scratch journal with ORCID enabled and its own
+   Author, Journal Manager and submission, whose contributor has no iD.
+   <sup>s</sup>
 
    - **The registration page**: has no ORCID block.
-   - **A contributor form**: the Journal Manager edits the contributor
-     holding the iD, on the submission's Contributors list: the form has
+   - **The published article's page**: the visitor opens it: it still shows
+     its contributor's iD, as a link (Rule 4).
+   - **"Add Reviewer" and the Reviewers table** {OJS OMP}: the Journal
+     Manager opens the submission's Review stage: the assigned reviewer's
+     row in the Reviewers table shows no iD. Press "Add Reviewer": the list
+     shows the verified reviewer's iD, and the other reviewer's iD followed
+     by "(unauthenticated)" (Rules 4, 15). Close the window without
+     choosing anyone.
+   - **A contributor form**: the Journal Manager edits the first of the
+     submission's contributors, on its Contributors list: the form has
      no ORCID iD field (Rule 4).
    - **Another type with ORCID off**: on the same form, choose
      "Anonymous" under "Contributor Type" and press "Save": the change
      saves, with no message under "Contributor Type" (Rule 8d).
+   - **A contributor saved with ORCID off**: edit the second contributor,
+     type Savedoff in "Family Name" and press "Save": the change saves.
    - **The profile's Identity tab**: the Author's tab shows no ORCID field.
    - **The site-level Register page**: the site's own Register page, reached
      from the site homepage that lists the journals, shows no ORCID block
@@ -639,9 +743,12 @@ the footnote. <sup>s</sup>
      functionality", picks "Public Sandbox" under "ORCID API", types
      APP-TEST in "Client ID" and test-secret in "Client Secret"
      (scenario 1's placeholders), and presses "Save": the tab shows
-     "Saved". They edit the same contributor and choose "Person" under
+     "Saved". They edit the first contributor and choose "Person" under
      "Contributor Type", without saving: the ORCID iD field shows
      "Request verification", the iD gone with the type change (Rule 8d).
+   - **The second contributor, ORCID on again**: edit them: "Family Name"
+     reads Savedoff, and the ORCID iD field shows their iD as a link, with
+     "Delete": the save made while ORCID was off kept it (Rule 4).
    - **Control**: the second journal's Author and Journal Manager see the
      Rule 5 and Rule 8 controls: "Create or Connect your ORCID iD" on the
      Author's Identity tab, "Request verification" on its contributor's
@@ -700,8 +807,12 @@ App-specific:
 
     Given: an Author, signed in, on a scratch journal with ORCID enabled,
     with a submitted submission of their own and a second one of their own
-    not yet submitted; the journal's Journal Manager, in a browser of their
-    own, signed in. <sup>s</sup>
+    not yet submitted; a third, submitted, on which the "Permissions" box
+    of the Author's assignment is changed: ticked on a journal or press,
+    where its contributors are the Author, without an iD, and one with an
+    unauthenticated iD (seeded), unticked on a preprint server; the
+    journal's Journal Manager, in a browser of their own, signed in.
+    <sup>s</sup>
 
     - **The submitted submission's Contributors list**: open the submission
       from the author's dashboard. On a journal or press its Contributors
@@ -720,7 +831,17 @@ App-specific:
       "Would you like to send an email to this author requesting they verify
       their ORCID?"; confirm: the field reads "ORCID Verification has been
       requested!" (Rule 8; Actors row 5).
-    - **Control**: the Journal Manager opens the submitted submission's
+    - **The "Permissions" box ticked** {OJS OMP}: open the third submission
+      from the author's dashboard: its Contributors list offers "Edit" on
+      both contributors. Edit the Author's own: press "Request
+      verification", confirm and close the form. Edit the other one: press
+      "Delete" beside the iD and confirm. Reload the page and edit each
+      again: the first reads "ORCID Verification has been requested!", the second offers
+      "Request verification", the iD gone (Actors rows 5–6; Rules 8, 8a).
+    - **The "Permissions" box unticked** {OPS}: open the third preprint from
+      the author's dashboard: its Contributors list offers "Preview" alone,
+      so no contributor can be opened for editing (Actors rows 5–6).
+    - **Control**: the Journal Manager opens the first submission's
       Contributors list and edits the same contributor: the ORCID iD field
       offers "Request verification" (Rule 8).
 
@@ -730,7 +851,10 @@ App-specific:
     "Public Sandbox" API with a principal contact of its own and two
     submissions not yet published, each by its own contributor holding
     an iD verified while the journal was on that API (seeded); on a
-    journal, also an issue to publish into. <sup>s</sup>
+    journal, also an issue to publish into, the "City" and the country a
+    review deposit needs (Rule 12), and a third submission in review whose
+    reviewer, holding an iD verified the same way (seeded), has submitted
+    their review. <sup>s</sup>
 
     - **The "ORCID" tab**: open Settings → Users & Roles, tab "ORCID".
       Pick "Member Sandbox" under "ORCID API" and save: the journal now
@@ -744,6 +868,12 @@ App-specific:
       deposit permission (Rules 11, 14). It carries the personal
       authorization link and the What-is-ORCID link, and is sent from the
       journal's principal contact (Rule 14).
+    - **"Send Review To ORCID", a reviewer verified under the public API**
+      {OJS}: on the third submission's Reviewers table, open the row menu of
+      the reviewer and press "Send Review To ORCID". The dialog asks "Send
+      this review to the reviewer's ORCID?"; confirm. The reviewer's
+      mailbox holds "Requesting updated ORCID record access", with the same
+      two links, sent from the journal's principal contact (Rules 12a, 14).
     - **Control**: the second submission, not published, has sent
       nothing: its contributor's mailbox holds no request email, since
       nothing is deposited before an article is published (Rule 11). The
@@ -752,13 +882,14 @@ App-specific:
     A press deposits nothing [OMP1](#omp1), so this scenario does not run
     on a press.
 
-12. **What an Assistant may do with a contributor's iD** {OJS OMP OPS}
+12. **What an Assistant or a Section Editor may do with a contributor's iD** {OJS OMP OPS}
 
-    Given: two Assistants, each in a browser of their own, signed in,
-    assigned to a submission on a scratch journal on the "Public Sandbox"
-    API, the first one's assignment with the "Permissions" box and the
-    second one's without; the submission's two contributors are one
-    without an iD and one with an unauthenticated iD (seeded). <sup>s</sup>
+    Given: two Assistants and two Section Editors, each in a browser of
+    their own, signed in, assigned to a submission on a scratch journal on
+    the "Public Sandbox" API, the first of each pair with the "Permissions"
+    box ticked on their assignment and the second without it; the
+    submission's two contributors are one without an iD and one with an
+    unauthenticated iD (seeded). <sup>s</sup>
 
     - **The first Assistant, the contributor without an iD**: on the
       submission's Contributors list, edit the contributor who has no iD.
@@ -777,6 +908,14 @@ App-specific:
       directly." and "Delete" (Actors row 6). Press "Delete" and
       confirm. Reload the page and edit the same contributor again: the
       field offers "Request verification", the iD gone (Rule 8a).
+    - **The first Section Editor, the same contributor**: the submission's
+      Contributors list offers "Edit" on both contributors. Edit the one
+      whose iD is now gone: the ORCID iD field shows "Request
+      verification" (Actors row 5). Press it and confirm: that
+      contributor's mailbox holds "Submission ORCID" (Rules 8, 14).
+    - **The second Section Editor, without the "Permissions" box**: the same
+      list offers "Preview" alone, with no "Edit" on either contributor
+      (Actors row 5).
     - **Control**: the second Assistant, whose assignment has no
       "Permissions" box, opens the same submission's Contributors list:
       neither contributor offers "Edit", so no ORCID iD field is reached
@@ -797,14 +936,15 @@ Left out of the scenarios above, by reason:
   - the guard for A1's early offer, once fixed: the row menu of a reviewer with a verified iD offers no "Send Review To ORCID" before the review is complete (Rule 12; scenario 9's first bullet, which the OJS suite does not assert while A1 stands). [sweep 2026-10-16]
 - **Nothing new to test**:
   - a Site Administrator on the journal's ORCID tab (Actors row 1; scenario 1's Journal Manager sees the same tab)
-  - a Site Administrator or an assigned Section Editor requesting verification (Actors row 5; scenario 4's button)
+  - a Site Administrator, an Editor or a Production Editor requesting verification (Actors row 5; scenario 4's button)
+  - a Section Editor whose assignment has the "Permissions" box removing a contributor's iD (Actors row 6; scenario 12's first Assistant)
   - a contributor's verified iD also offering "Delete" (Rule 8a; scenario 5's unauthenticated one)
   - a public-API journal offering "Send Review To ORCID" too (Rule 12; scenario 9's row action, the API type gating only the deposit)
   - Skip Review also triggering the emails (Rule 13; scenario 8's Accept)
   - each "ORCID API" choice aiming the sign-in popup at ORCID's real or test service (Fields "ORCID API"; Settings): a variant no scenario takes; scenario 2 opens the popup on the "Public Sandbox" choice
 - **Register carries it**:
   - A5 (a refused request or delete shown as done in the field; Rule 8)
-  - A1 (a press's Site Administrator, Press Manager and Series Editor offered "Send Review To ORCID"; Actors row 8)
+  - A1 (a press's Site Administrator, Press Manager, Press Editor and Series Editor, and anyone on a journal or press with ORCID off, offered "Send Review To ORCID"; Actors row 8, Rule 12)
   - A4 ("What is ORCID?" beside the button opening the popup; Rule 6a; scenario 2 marks it)
   - A3 (the registration sign-in filling the form, the iD landing unauthenticated; Rule 7)
   - A8 (the failure line saying "journal manager" on presses and preprint servers; Rule 9; scenario 6 marks it)
@@ -815,7 +955,7 @@ Left out of the scenarios above, by reason:
   - A11 (the French interface: both ORCID tabs named after the old plugin; Rule 17)
   - A23 (an edit of a published item re-sending the work to the contributors' records; Rule 11)
   - A13 (no "Delete" for the owner's unauthenticated iD on the Identity tab; Actors row 4, Rule 6c; scenario 3 marks it)
-  - A14 (the re-authorization email's link failing with a server error; Rule 11)
+  - A14 (the re-authorization email's link failing with a server error; Rule 11; a reviewer's failing after "Deny", Rule 12a)
   - A15 (the "ORCID Authorization" page's browser tab showing no page name; Rule 9)
   - A28 (the "What is ORCID?" address typed at the site level showing a blank page; Rule 10)
   - A31 (the "ORCID Authorization" address typed at the site level showing a blank page; Rule 9)
@@ -823,8 +963,8 @@ Left out of the scenarios above, by reason:
   - A30 (a press's and a preprint server's "What is ORCID?" page saying "article page"; Rule 10b)
   - A16 (the "All" log level writing informational entries in place of errors; Fields, Side effects)
   - A17 ("Save" on the locked tab switching the journal's own ORCID on; Rule 3)
-  - A18 (the popup left blank when the journal's server cannot reach ORCID or ORCID fails, and on the registration page when ORCID refuses the journal's credentials; Rules 5, 7)
-  - A19 ("Delete" on the Identity tab discarding unsaved changes; Rule 6c)
+  - A18 (the popup left blank when the journal's server cannot reach ORCID or ORCID fails, and on the registration page also after "Deny" or when ORCID refuses the journal's credentials or the record; Rules 5, 7)
+  - A19 ("Delete" and a completed sign-in on the Identity tab discarding unsaved changes; Rules 5, 6c)
   - A20 (a contributor's unauthenticated iD deleted with a token cancellation sent to ORCID; Rule 8a)
   - A21 ("updateded permissions" in the re-authorization email; Rule 14)
   - A22 (the landing for a published article saying nothing of the deposit; Side effects)
@@ -832,7 +972,15 @@ Left out of the scenarios above, by reason:
   - A25 ("Request verification" offered for a person stored without an email, which sends nothing and says nothing; Rules 8b, 13)
   - A26 (a contributor asked to verify while being added, then given another type, refused on "Save"; Rule 8b)
   - A27 (a Person with a pending request changed to another type, keeping the request; Rule 8c)
+  - A32 (an Assistant offered "Send Review To ORCID" and refused; Actors row 8, Rule 12)
+  - A33 ("Deny" in the profile's popup answered as a fault in the ORCID credentials; Rule 6b)
+  - A34 (the registration sign-in replacing and emptying what the visitor typed; Rule 7)
+  - A35 (the registration form, back with a mistake, asking to authorize again; Rule 7)
+  - A36 (a waiting request email undoing a saved correction, and reaching a contributor already removed; Rule 8)
+  - A37 (a permission withdrawn at ORCID still used, each publish refused; Rule 11)
   - OJS1 (a review deposit failing in the background on a journal with no country; Rule 12)
+  - OJS3 (an empty review entry sent by a journal with no "Online ISSN"; Rule 12)
+  - OMP2 (a press's "Accept Submission" in the Internal Review asking no contributor; Rule 13)
 - **No seed**:
   - the Site Administrator enabling ORCID site-wide (Actors row 2, Rule 2): Site Settings → ORCID is one setting shared by every test running at once, so it stays off
   - the journal tab's switch, API type and credentials locked under the site-wide configuration, and its own values back once the box is unticked (Rule 3): the same site-wide setting
@@ -845,6 +993,7 @@ Left out of the scenarios above, by reason:
   - any other link for a contributor whose iD is already verified answering "An ORCID iD was already stored for this submission." (Rule 9): the same sign-in, since only a contributor without a verified iD is offered "Request verification" or sent the Accept email (Fields, contributor's ORCID iD field; Rule 13)
   - a contributor who denies access at ORCID from the emailed link keeping an iD they already held, still unauthenticated on their ORCID iD field (Rule 6b): the same sign-in, the denial being pressed on ORCID's consent screen
   - the success landing returning to the front page after ten seconds (Rule 9): the same sign-in
+  - a reviewer's re-authorization answered at ORCID, and their review then sent (Rule 12a): the same sign-in
   - the landing after an emailed authorization on a member-API journal adding "The submission will be added to your ORCID record during publication." for an article not yet published, and no deposit line on a public-API journal (Side effects): the same sign-in
   - publishing on the member API, or scheduling a journal article into a future issue, sending a work to each contributor with a verified iD and a live permission, and none for the others (Rule 11): the deposit shows only in the background job queue, which the screens do not show, and its arrival needs a stand-in for ORCID's service that the suites lack
   - works updated in place on later publishes (Rule 11): the same deposit. The app does remember a deposited work (the identifier ORCID's first answer gives it is stored with the contributor, and the next deposit updates that work); what the suites lack is the stand-in for ORCID's work service
@@ -860,7 +1009,7 @@ Left out of the scenarios above, by reason:
 - **Owned by another feature**:
   - the invitation wizard's "Verify ORCID iD" step, present only while ORCID is enabled (Rule 15; *User invitations*)
   - the reviewer-suggestion form's plain "ORCID iD" field (Rule 15; *Reviewer suggestions*)
-  - the reviewer lists' verified and unauthenticated icons (Rule 15; *Reviewer assignment & management*)
+  - the "Add Reviewer" list's verified and unauthenticated icons (Rule 15; *Reviewer assignment & management*)
   - an unauthenticated or duplicate iD listed as a warning in the final publish window, the publication still published (Cross-feature interactions; *Publish, schedule & versions*, Rule 4)
   - the "ORCID" side tab listed among the Site Settings side tabs of a site hosting several journals (Rule 2; *Site settings*, scenario 1)
   - the site tab's "Save" and a change left unsaved (Cross-feature interactions; *Site settings*, Rule 4)
@@ -868,7 +1017,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-08-07; additions
-2026-08-29, 2026-09-28, 2026-10-05, 2026-10-16, 2026-10-22, 2026-10-26, 2026-11-24, 2026-11-30 and 2026-12-01), unreviewed unless an entry notes otherwise; the team settles
+2026-08-29, 2026-09-28, 2026-10-05, 2026-10-16, 2026-10-22, 2026-10-26, 2026-11-24, 2026-11-30, 2026-12-01 and 2026-12-28), unreviewed unless an entry notes otherwise; the team settles
 them on spec review. The summary is sorted 🐞 → ❓ → ✅ and the entries below
 are the source; badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 
@@ -892,17 +1041,25 @@ are the source; badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a
 | [A28](#a28) | A visitor typing the site-level "What is ORCID?" address gets a blank page | 🐞 | low · crash: server | issues (claude), 2026-12-01 — re-verified |
 | [A29](#a29) | The "What is ORCID?" page loads its ORCID iD icon from ORCID's web site, and shows a broken image where that site cannot be reached | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A31](#a31) | Anyone typing the site-level "ORCID Authorization" address gets a blank page | 🐞 | low · crash: server | issues (claude), 2026-12-01 — re-verified |
+| [A32](#a32) | An Assistant is offered "Send Review To ORCID" and refused with "An unexpected error has occurred." | 🐞 | user-visible | — |
+| [A33](#a33) | A user who presses "Deny" in ORCID's popup is told that the ORCID credentials may be incorrect | 🐞 | minor | — |
+| [A35](#a35) | After a mistake on the registration form, a visitor who connected ORCID is asked to authorize again | 🐞 | minor | — |
+| [A36](#a36) | A verification email that waits to go out undoes a correction to the contributor, and still reaches one who was removed | 🐞 | user-visible · crash: server | — |
+| [A37](#a37) | A permission withdrawn at ORCID is kept: each publish sends the work again and is refused, and nobody at the journal is told | 🐞 | invisible · crash: server | — |
 | [OJS1](#ojs1) | A review sent to ORCID by a journal with no country fails in the background instead of being skipped | 🐞 | low · crash: server | issues (claude), 2026-10-19 — re-verified |
 | [OPS2](#ops2) | The ORCID request emails have no rows on the preprint server's Emails screen | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A3](#a3) | An iD connected while registering lands on the account unverified | ❓ | minor | — |
 | [A6](#a6) | The author-email toggle's label misdescribes when it fires | ❓ | minor | — |
 | [A7](#a7) | The re-authorization email template is not editable in any app. Resolved upstream for journals and presses (pkp/pkp-lib#13050); the preprint-server gap is [OPS2](#ops2)'s | ❓ | latent | rebase check (claude) 2026-08-25 |
 | [A13](#a13) | A user whose own iD is unauthenticated is offered no "Delete" on the profile's Identity tab | ❓ | minor | — |
-| [A19](#a19) | "Delete" beside a verified iD discards the Identity tab's unsaved changes without asking | ❓ | minor | — |
+| [A19](#a19) | "Delete" beside a verified iD, and a completed ORCID sign-in, discard the Identity tab's unsaved changes without asking | ❓ | minor | — |
 | [A20](#a20) | Deleting a contributor's unauthenticated iD asks ORCID to cancel a token it never had | ❓ | latent | — |
 | [A24](#a24) | "Resend Verification Email" sends nothing while the first request email still waits to go out | ❓ | latent | — |
 | [A27](#a27) | A Person asked to verify can be made an Organization or Anonymous, and keeps the verification link | ❓ | latent | — |
 | [A30](#a30) | A press's and a preprint server's "What is ORCID?" page says the iD icon shows "on the article page" | ❓ | minor | — |
+| [A34](#a34) | Connecting ORCID while registering replaces what the visitor typed, and empties boxes | ❓ | minor | — |
+| [OJS3](#ojs3) | A journal with no "Online ISSN" sends ORCID an empty review entry | ❓ | invisible | — |
+| [OMP2](#omp2) | A press's "Accept Submission" in the Internal Review asks no contributor for their ORCID iD | ❓ | user-visible | — |
 | [OPS1](#ops1) | The author-email toggle exists on a preprint server that can never trigger it | ❓ | latent | — |
 | [OMP1](#omp1) | A press requests and verifies iDs but deposits no works | ✅ | user-visible | — |
 
@@ -912,16 +1069,18 @@ are the source; badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a
 **A1 — Send Review To ORCID ignores review completion, and answers with silence** · 🐞 · medium.
 The Reviewers table offers "Send Review To ORCID" on any row whose reviewer
 holds a verified iD, whatever the state of the review: the completion
-condition the action was given never evaluates to false. Confirming it
-then answers with silence. An editor who presses it on a completed
-review and answers "OK" sees the question close and nothing else, though
-in several setups nothing is sent: a press sends no reviews to ORCID by
-design, and a journal sends nothing when its ORCID settings use the
-public API or lack a City, or the journal has no country. Only a journal
-on the member API with both set queues the review, or first emails the
-reviewer a request for permission, also without a word to the editor
-(Rule 12).
-Basis: probe, 2026-10-03. <sup>[f-a1](#fn-a1)</sup>
+condition the action was given never evaluates to false. Confirming it then
+answers with silence. An editor who presses it on a completed review and
+answers "OK" sees the question close and nothing else, though in several
+setups nothing is sent: a press sends no reviews to ORCID by design, and a
+journal sends nothing when ORCID is turned off, its ORCID settings use the
+public API or lack a City, or the journal has no country. Only a journal on
+the member API with both set queues the review ([OJS3](#ojs3) says what it
+sends without an "Online ISSN"), or first emails the reviewer a request for
+permission, also without a word to the editor (Rule 12). An Assistant is
+refused instead ([A32](#a32)).
+Basis: probe, 2026-12-28. <sup>[f-a1](#fn-a1)</sup>
+Report: refresh owed — the drive of 2026-12-28 adds a setup to the list that sends nothing in silence, a journal or press with ORCID turned off, where the action stays on the row (`useReviewerManagerConfig.js` tests no ORCID setting, `DepositOrcidReview::handle()` returns); it also saw two answers the reports do not have: an assigned Assistant refused with an "Error" window by the route of `PKPReviewController::sendToOrcid()` (entry A32), and `OrcidReview::build()` sending an empty entry for a journal with no "Online ISSN" (entry OJS3), a condition the proposed `OrcidManager::canDepositReviews()` does not hold (2026-12-28)
 
 <a id="a3"></a>
 **A3 — Registration-connected iD arrives unverified** · ❓ · minor.
@@ -934,7 +1093,7 @@ granted this install a token that is simply not kept.
 Question: should the registration connect count as verification?
 Lean: yes. Asking the same person to authorize twice reads as a gap, not a
 choice.
-Basis: code (the OAuth leg is unreachable from the test install). <sup>[f-a3](#fn-a3)</sup>
+Basis: probe, 2026-12-28. <sup>[f-a3](#fn-a3)</sup>
 
 <a id="a4"></a>
 **A4 — "What is ORCID?" beside the ORCID button opens ORCID's sign-in instead of the explanation page** · 🐞 · low.
@@ -963,15 +1122,20 @@ organization or anonymous whose form is switched to "Person", and
 "Request verification" pressed, before the form is saved. Neither
 refusal exists in a release yet.
 
-Every other refusal opens a window titled "Error" saying the form could
-not be submitted, while the field behind it contradicts it. Anyone who
-may edit the contributor (an editor, an Assistant allowed to edit, an
-author) meets those when something changes between opening the form
-and pressing the button: they signed out in another tab, their session
-ran out after days without use, ORCID was turned off, they lost the
-right to edit, or the contributor was removed. That is the fault 3.5
-shows today.
-Basis: probe, 2026-11-27. <sup>[f-a5](#fn-a5)</sup>
+Every other refusal opens a window titled "Error" that says what happened,
+while the field behind it contradicts it. Anyone who may edit the
+contributor (an editor, an Assistant allowed to edit, an author) meets those
+when something changes between opening the form and pressing the button.
+When they signed out in another tab, or their session ran out after days
+without use, the window reads "The form could not be submitted. You may have
+been logged out. Please reload the page and try again." When ORCID was
+turned off, it reads "You cannot perform this operation with ORCID
+functionality disabled."; when the contributor was removed, "The author
+requested was not found"; when they lost the right to edit, "You cannot make
+changes to authors on submissions you are not assigned to." That is the
+fault 3.5 shows today.
+Basis: probe, 2026-11-27 and 2026-12-28. <sup>[f-a5](#fn-a5)</sup>
+Report: refresh owed — the drive of 2026-12-28 read the "Error" window in all five ways round: only a signed-out and an ended session say that the form could not be submitted, where the report's Summary says so of every refusal; ORCID turned off, the contributor removed and the right lost each name their reason (the answers of `OrcidController::requestAuthorVerification()` and `deleteForAuthor()`); steps, cause and fix stand (2026-12-28)
 
 <a id="a6"></a>
 **A6 — The email toggle's label misdescribes its trigger** · ❓ · minor.
@@ -1007,10 +1171,12 @@ server (a used or stale link, a refusal at ORCID, an iD already stored),
 the "ORCID Authorization" page closes with "Please contact the journal
 manager with your name, ORCID iD, and details of your submission." A
 press has a press manager and a preprint server a preprint server
-manager; there is no journal. The fix is one English sentence. Ten other
-languages translate it, nine of them naming a journal's manager or
-editor; their translators would update them afterwards.
+manager; there is no journal. The fix is one English sentence.
+Thirty-six other languages translate it, 31 of them naming a journal's
+manager, editor or administrator; their translators would update them
+afterwards.
 Basis: probe, 2026-10-03. <sup>[f-a8](#fn-a8)</sup>
+Report: refresh owed — the read of 2026-12-28 counts 36 other languages with `orcid.failure.contact` in lib/pkp's `locale/*/user.po`, 31 of them naming a journal's manager, editor or administrator, where the report's Summary and Evidence say ten and nine (2026-12-28)
 
 <a id="a11"></a>
 **A11 — In 32 interface languages, both ORCID settings tabs carry the name of the retired ORCID Profile plugin** · 🐞 · low.
@@ -1058,8 +1224,14 @@ server and the browser shows a blank page, whether they pressed
 "Authorize" or "Deny". Nothing is stored, so the article never reaches
 their ORCID record, and every later click fails the same way. The fix
 touches two shared classes, and its success path can only be tested
-against ORCID's member sandbox. (Rule 11)
-Basis: probe, 2026-10-07. <sup>[f-a14](#fn-a14)</sup>
+against ORCID's member sandbox.
+
+On a journal a reviewer gets the same email when their review is to be
+sent, and their link works. But a reviewer who presses "Deny" and then
+opens the link again, to authorize this time, gets the same blank page.
+(Rules 11, 12a)
+Basis: probe, 2026-12-28. <sup>[f-a14](#fn-a14)</sup>
+Report: refresh owed — the drive of 2026-12-28 walked the reviewer's link, which the report has as a code reading: a fresh link works and the review is sent, the same link after "Authorize" works again, where the report says a used one answers the blank page, and after "Deny" it does answer the blank page; this rests on `OrcidHandler::updateScope()`, `getReviewerToVerify()`, `handleUserDeniedAccess()` and `VerifyIdentityWithOrcid`, which the report names or proposes to change (2026-12-28)
 
 <a id="a15"></a>
 **A15 — The "ORCID Authorization" page's browser tab shows only "| {journal name}"** · 🐞 · low.
@@ -1111,34 +1283,43 @@ Basis: probe, 2026-10-19. <sup>[f-a17](#fn-a17)</sup>
 <a id="a18"></a>
 **A18 — The ORCID sign-in popup stays open on a blank page, saying nothing, when ORCID cannot be reached or fails** · 🐞 · medium · crash: both.
 A user who signs in at ORCID from the profile's "Create or Connect your
-ORCID iD" (or "Authorize and Connect your ORCID iD"), or from a
-journal's registration page, is sent back to the journal in the popup.
-If at that moment ORCID's service cannot be reached, or answers with a
-failure of its own, the app fails on the server: the popup stays open on
-a blank page, and the profile or the registration form under it says
-nothing. Nothing is stored. When ORCID refuses the journal's credentials
-instead, the popup closes and the profile shows "ORCID authorization
-failed:"; the user expected the same kind of answer here. The
-registration page does not get that refusal notice either. When ORCID
-refuses the journal's credentials there, the popup's own script fails in
-the browser, and the popup stays blank just the same. It happens only on
-a journal, press or server that has ORCID switched on. On an install
-whose server cannot reach ORCID at all (a firewall on outbound traffic,
-a wrong proxy), every attempt fails this way. (Rules 5, 7)
-Basis: probe, 2026-10-19. <sup>[f-a18](#fn-a18)</sup>
+ORCID iD" (or "Authorize and Connect your ORCID iD"), or from a journal's
+registration page, is sent back to the journal in the popup. If at that
+moment ORCID's service cannot be reached, or answers with a failure of its
+own, the app fails on the server: the popup stays open on a blank page, and
+the profile or the registration form under it says nothing. Nothing is
+stored. When ORCID refuses the journal's credentials instead, the popup
+closes and the profile shows "ORCID authorization failed:"; the user
+expected the same kind of answer here. The registration page does not get
+that refusal notice either. When ORCID refuses the journal's credentials
+there, when the visitor presses "Deny", or when ORCID refuses to give their
+record after a good sign-in, the popup's own script fails in the browser,
+and the popup stays blank just the same. It happens only on a journal, press
+or server that has ORCID switched on. On an install whose server cannot
+reach ORCID at all (a firewall on outbound traffic, a wrong proxy), every
+attempt fails this way.
+
+A person accepting an invitation meets the server's failure too, from
+"Verify ORCID iD": the popup stays blank and the step says nothing. "Skip
+ORCID verification" still takes them to the next step. (Rules 5, 7)
+Basis: probe, 2026-12-28. <sup>[f-a18](#fn-a18)</sup>
+Report: refresh owed — the drive of 2026-12-28 widened the reach: the accept wizard (`targetOp=invitation`), which the report has as a code reading, fails the same way with ORCID unreachable or failing, and "Skip ORCID verification" goes on; on the registration page a visitor's "Deny" and a record ORCID refuses to give end in the script failure of `renderFrontendErrorNotification()`; and the profile's "Deny" does answer "ORCID API credentials may be incorrect.", which the report calls probable (entry A33); all in `AuthorizeUserData::execute()` (2026-12-28)
 
 <a id="a19"></a>
-**A19 — "Delete" beside a verified iD discards the Identity tab's unsaved changes without asking** · ❓ · minor.
+**A19 — "Delete" beside a verified iD, and a completed ORCID sign-in, discard the Identity tab's unsaved changes without asking** · ❓ · minor.
 On the profile's Identity tab, a user who types a change into another
 box, such as "Given Name", and then presses "Delete" beside their
 verified iD and "OK" loses the typed change: the iD is removed and the
-tab shows the stored name again, with no question. Pressing another
+tab shows the stored name again, with no question. Completing ORCID's
+sign-in from "Create or Connect your ORCID iD" loses it the same way: the
+tab comes back with the new iD and the stored name. Pressing another
 profile tab with the same unsaved change first asks "The data on this
-form has changed. Do you wish to continue without saving?". (Rule 6c)
-Question: should "Delete" keep, save or warn about unsaved edits to the
-tab's other boxes?
+form has changed. Do you wish to continue without saving?".
+(Rules 5, 6c)
+Question: should "Delete" and the ORCID sign-in keep, save or warn about
+unsaved edits to the tab's other boxes?
 Lean: warn, as switching profile tabs already does.
-Basis: probe, 2026-10-16. <sup>[f-a19](#fn-a19)</sup>
+Basis: probe, 2026-12-28. <sup>[f-a19](#fn-a19)</sup>
 
 <a id="a20"></a>
 **A20 — Deleting a contributor's unauthenticated iD asks ORCID to cancel a token it never had** · ❓ · latent.
@@ -1287,17 +1468,17 @@ Basis: probe, 2026-12-01. <sup>[f-a28](#fn-a28)</sup>
 
 <a id="a29"></a>
 **A29 — The "What is ORCID?" page loads its ORCID iD icon from ORCID's web site, and shows a broken image where that site cannot be reached** · 🐞 · low.
-On a journal's, press's or preprint server's "What is ORCID?" page,
-the sentence under "Where are ORCID iDs displayed?" ("…we display the
-ORCID iD icon … alongside your name…") shows an image that every
-reader's browser fetches from ORCID's web site (info.orcid.org) when the
-page opens, signed in or out. The install has its own ORCID iD icon,
-which the page does not use.
-Where ORCID's web site cannot be reached, the sentence shows a broken
-image followed by the words "iD icon". In the Arabic, Georgian,
-Vietnamese and Norwegian Bokmål translations the image's address no
-longer exists, so those readers see the broken image every time.
+On a journal's, press's or preprint server's "What is ORCID?" page, the
+sentence under "Where are ORCID iDs displayed?" ("…we display the ORCID iD
+icon … alongside your name…") shows an image that every reader's browser
+fetches from ORCID's web site (info.orcid.org) when the page opens, signed
+in or out. The install has its own ORCID iD icon, which the page does not
+use. Where ORCID's web site cannot be reached, the sentence shows a broken
+image followed by the words "iD icon". In the Georgian, Vietnamese and
+Norwegian Bokmål translations the image's address no longer exists, so those
+readers see the broken image every time.
 Basis: probe, 2026-12-01. <sup>[f-a29](#fn-a29)</sup>
+Report: refresh owed — the read of 2026-12-28 found the Arabic `orcid.about.display` with the working icon address: three translations (Georgian, Vietnamese, Norwegian Bokmål) point at a file that is gone, where the report's Summary and Impact name four (2026-12-28)
 
 <a id="a30"></a>
 **A30 — A press's and a preprint server's "What is ORCID?" page says the iD icon shows "on the article page"** · ❓ · minor.
@@ -1332,6 +1513,82 @@ No link leads to the site-level addresses; only someone who types or
 edits one meets the fault.
 Basis: probe, 2026-12-01. <sup>[f-a31](#fn-a31)</sup>
 
+<a id="a32"></a>
+**A32 — An Assistant is offered "Send Review To ORCID" and refused with "An unexpected error has occurred."** · 🐞 · user-visible.
+On a journal or a press, an Assistant assigned to the submission is
+offered "Send Review To ORCID" on the row of a reviewer with a verified
+iD, as a Journal Manager is. When they answer "OK", a window titled
+"Error" reads "An unexpected error has occurred. Please reload the page
+and try again." Nothing is sent, and reloading does not help: an
+Assistant may not send reviews to ORCID, which the window does not say.
+(Actors row 8; Rule 12)
+Basis: probe, 2026-12-28. <sup>[f-a32](#fn-a32)</sup>
+
+<a id="a33"></a>
+**A33 — A user who presses "Deny" in ORCID's popup is told that the ORCID credentials may be incorrect** · 🐞 · minor.
+A user opens ORCID's sign-in from the profile's Identity tab, or from
+"Verify ORCID iD" while accepting an invitation, and presses "Deny". The
+popup closes and the page shows "ORCID authorization failed: ORCID API
+credentials may be incorrect.", as if the journal were set up wrongly.
+They expected to read that they denied access, as the "ORCID
+Authorization" page says after an emailed link (Rule 9). Their iD stays
+as it was, and the invitation can still be accepted. (Rule 6b)
+Basis: probe, 2026-12-28. <sup>[f-a33](#fn-a33)</sup>
+
+<a id="a34"></a>
+**A34 — Connecting ORCID while registering replaces what the visitor typed, and empties boxes** · ❓ · minor.
+A visitor who fills in part of the registration form and then connects
+their ORCID iD finds the name, email, country and affiliation replaced by
+those of their ORCID record. Where the record has nothing public, the box
+they had filled comes back empty. Nothing on the form says so. (Rule 7)
+Question: should the sign-in fill empty boxes only, or at least keep what
+the visitor typed where the record has nothing public?
+Lean: yes to the second at least. An email kept private at ORCID empties
+a box the form requires.
+Basis: probe, 2026-12-28. <sup>[f-a34](#fn-a34)</sup>
+
+<a id="a35"></a>
+**A35 — After a mistake on the registration form, a visitor who connected ORCID is asked to authorize again** · 🐞 · minor.
+A visitor connects their ORCID iD on the registration page and presses
+"Register" with a mistake, such as passwords that do not match. The form
+comes back with the button "Authorize and Connect your ORCID iD" at its
+top, as if the sign-in had to be done again, and the iD that should stand
+above the button does not show: its link is there with no text. The iD is
+still held: correcting the mistake and registering stores it. (Rule 7)
+Basis: probe, 2026-12-28. <sup>[f-a35](#fn-a35)</sup>
+
+<a id="a36"></a>
+**A36 — A verification email that waits to go out undoes a correction to the contributor, and still reaches one who was removed** · 🐞 · user-visible · crash: server.
+On an install that works its background jobs on a schedule or with a
+worker, a "Request verification" email waits for the next run, and what
+an editor does to the contributor meanwhile goes wrong in two ways:
+- A corrected name or email is lost. The editor saves it and the
+  Contributors list shows it, but the email goes to the old address, and
+  the old name and email are then back on the contributor. On a journal
+  or press a correction made while Rule 13's email waits is lost the same
+  way.
+- A contributor removed from the list is emailed all the same, three
+  times: the app fails after each sending and tries again.
+
+No screen of the workflow says so. After a removal the Site
+Administrator's Administration › "View Failed Jobs" gains one entry.
+Where page requests work the jobs, as out of the box, the email has left
+before the change, and the change stays. (Rules 8, 13)
+Basis: probe, 2026-12-28. <sup>[f-a36](#fn-a36)</sup>
+
+<a id="a37"></a>
+**A37 — A permission withdrawn at ORCID is kept: each publish sends the work again and is refused, and nobody at the journal is told** · 🐞 · invisible · crash: server.
+A contributor who verified their iD on a journal or preprint server with
+the member API withdraws its permission on ORCID's own site. The app
+should drop the permission when ORCID next refuses it, but keeps it.
+Publishing, and unpublishing and publishing again, each send the work,
+ORCID refuses it, the background job fails, and the Site Administrator's
+Administration › "View Failed Jobs" gains an entry. On a journal a
+reviewer's withdrawn permission does the same at each "Send Review To
+ORCID". No other screen says that the ORCID record gets nothing.
+(Rules 11, 12)
+Basis: probe, 2026-12-28. <sup>[f-a37](#fn-a37)</sup>
+
 ### OJS
 
 <a id="ojs1"></a>
@@ -1353,6 +1610,19 @@ afterwards fails this way. (Rule 12; the editor's silent "OK" is
 [A1](#a1))
 Basis: probe, 2026-10-19. <sup>[f-ojs1](#fn-ojs1)</sup>
 
+<a id="ojs3"></a>
+**OJS3 — A journal with no "Online ISSN" sends ORCID an empty review entry** · ❓ · invisible.
+A Journal Manager presses "Send Review To ORCID" for a completed review
+on a journal whose member API, City and country are all set but whose
+"Online ISSN" (Settings › Journal › "Masthead") is empty. What goes out
+to ORCID is an entry with nothing in it: no reviewer role, date, venue or
+journal. No screen says that the ISSN is needed. (Rule 12)
+Question: should a review be held back, and the journal told, when it has
+no "Online ISSN"?
+Lean: yes. A journal without a City sends nothing at all, and an empty
+entry credits nobody.
+Basis: probe, 2026-12-28. <sup>[f-ojs3](#fn-ojs3)</sup>
+
 ### OMP
 
 <a id="omp1"></a>
@@ -1370,6 +1640,19 @@ will be added to your ORCID record during publication." (Side effects).
 Rationale: an acknowledged not-yet-built capability, not decay. The code
 marks it as pending future work.
 Basis: probe + code, 2026-10-16. <sup>[f-omp1](#fn-omp1)</sup>
+
+<a id="omp2"></a>
+**OMP2 — A press's "Accept Submission" in the Internal Review asks no contributor for their ORCID iD** · ❓ · user-visible.
+With "Send e-mail to request ORCID authorization from authors when an
+article is accepted ie. sent to copy editing" ticked, a press records
+"Accept Submission" in the Internal Review. The submission is accepted
+and goes to copyediting, which is what the label names, but no
+contributor receives the request. The same button in the External Review,
+and "Accept and Skip Review", send it. (Rule 13)
+Question: should accepting from the Internal Review send the emails too?
+Lean: yes. It is an acceptance that ends in copyediting like the other
+two, and nothing tells the editor that this one sends no request.
+Basis: probe, 2026-12-28. <sup>[f-omp2](#fn-omp2)</sup>
 
 ### OPS
 
@@ -1442,6 +1725,11 @@ each; Rule 1): the box ticked and "Unsaved City" typed, another Users &
 Roles tab and back kept both; leaving for Settings › Journal
 (`management/settings/context`) raised no browser dialog, and nothing
 was saved.
+Live-probed 2026-12-28 (OJS, OMP, OPS; note r, part `off`; Rule 1): the
+box unticked and saved left the box and its description alone on the
+tab; ticked again, before "Save", the tab read "Member Sandbox",
+"APP-TESTCLIENTID", the masked secret, "Burnaby", the email toggle and
+"Errors" as before, and the same after "Save" and a reload.
 
 <a id="fn-b"></a>
 **b** — Site form: `PKP\components\forms\site\OrcidSiteSettingsForm`
@@ -1530,6 +1818,13 @@ the journal that had its own pair got "Public Sandbox", "APP-JOURNALOWN"
 and its secret back, editable. The journal's "Save" posts
 `orcidEnabled=true` beside City, toggle and log level (finding A17).
 At the PR heads of 2026-10-13 (pkp-lib `1836046394`, before their merge; OJS, OMP and OPS the same, on PKP's default test dataset), "https://example.com" saved without its closing slash gave the same addresses as "https://example.com/": `https://example.com/index.php/publicknowledge/orcid/authorizeOrcid?targetOp=profile` (`…targetOp=register` on the registration page, `…/orcid/verify?token=…` in the "Submission ORCID" email); at the first heads it had given `https://example.comindex.php/…` (Rule 2a).
+Live-probed 2026-12-28 (OJS, OMP, OPS; note r, part `redirect`, as
+`admin`; Fields "Custom Redirect Base URL"): "https://example.com/" and
+"ftp://example.com/" each answered "Saved" and filled the field after a
+reload; with the second stored, the profile's sign-in address carried a
+`redirect_uri` starting `ftp://example.com/index.php/`. "example.com" and
+"mailto:someone@example.com" were refused (400, "This is not a valid
+URL.") and the value stored before stayed; an empty value was saved.
 
 <a id="fn-c"></a>
 **c** — Profile: `PKP\user\form\IdentityForm::fetch()` assigns
@@ -1586,6 +1881,9 @@ the token fields and scope `/authenticate`; with 401 `invalid_client`,
 the notice "ORCID authorization failed: Client not found: APP-TEST.
 Reason: invalid_client.", nothing stored, the connect button still
 there. ORCID unreachable, or answering 500: finding A18 (note f-a18).
+Live-probed 2026-12-28 (OJS, OMP, OPS; note r, part `popup`; Rules 5,
+6d): a completed sign-in, and one refused for its credentials, went as
+above.
 
 <a id="fn-d"></a>
 **d** — Delete own iD: `#deleteOrcidButton` (guard
@@ -1611,6 +1909,10 @@ form's save (200) with no notice, the tab and a reload showing "Create
 or Connect your ORCID iD", the account keeping only `orcidIsVerified=0`,
 and one `RevokeOrcidToken` queued, which tried `…/oauth/revoke` once the
 queue was drained. With an unsaved name change: finding A19.
+Live-probed 2026-12-28 (OJS, OMP, OPS; note r, part `popup`; Rule 6c):
+with "Given Name" emptied, "Delete" › "OK" sent no request, "This field
+is required." showed under the box, and the iD was there on the tab and
+after a reload; with the name filled, "OK" removed it.
 
 <a id="fn-e"></a>
 **e** — Contributor field: `PKP\components\forms\FieldOrcid` added to
@@ -1727,6 +2029,22 @@ each, drained with no failure; ORCID on again with the tab's own
 "Save" (Public Sandbox, APP-TEST, test-secret; the status line
 "Saving" then "Saved"), both contributors reopened with "Person"
 chosen showed "Request verification".
+Live-probed 2026-12-28 (OJS, OMP, OPS; note r, part `roles`; Actors rows
+5–6; Rules 8, 8a), one account per level, a contributor without an iD
+and one with a verified iD: "Request verification" › "Yes" and "Delete"
+› "Yes" both answered 200 for the Site Administrator, the Journal
+Manager, the Editor and Production Editor (OJS, OMP), and a Section
+Editor and an Assistant (Copyeditor; OPS an Editorial Board Member)
+assigned with the "Permissions" box. The same two assigned without it
+saw "Preview" alone, no "Add Contributor", "Order", "Edit" or "Delete".
+The submission's Author on OJS and OMP saw "Preview" alone, with the
+ordinary assignment and with the box unticked, and with it ticked
+"Edit", both actions answering 200; on OPS "Edit" with the ordinary
+assignment and "Preview" alone with the box unticked. A Section Editor
+not assigned, another submission's Author, a Reviewer (OJS, OMP) and a
+Reader did not reach the list. With a changed "Family Name" left unsaved
+and the form closed, the reopened form showed the request (or the iD
+gone) and the old name.
 
 <a id="fn-f"></a>
 **f** — Pages: `PKP\pages\orcid\OrcidHandler` (ROUTE-021), ops
@@ -1840,6 +2158,15 @@ longer valid" explanation and the contact line inside the context's
 header and footer. The request email's `verify` link and the scope
 email's `updateScope` link (`SendUpdateScopeMail`) are built with the
 submission's context (code). The site-level address: finding A31.
+Live-probed 2026-12-28 (OJS, OMP, OPS; note r): the profile popup's
+Deny return with ORCID's stand-in answering (part `popup`; Rule 6b), note
+f-a33. Two request emails to one contributor, each delivered before the
+next was asked (part `queue`; Rules 8, 9): the first one's link,
+returned with a code, read "Your ORCID iD could not be verified. The
+link is no longer valid.", and the second's then verified the iD; each
+`SendAuthorMail` stores a new `orcidEmailToken` over the last. With ORCID
+turned off (part `off`; Rule 4) `orcid/about` and `orcid/verify` answered
+200 with their pages.
 
 <a id="fn-g"></a>
 **g** — {OJS} Row action: `useReviewerManagerConfig.js` pushes
@@ -1882,6 +2209,16 @@ completed review's row offered the entry, "OK" 200, the job ending with
 no failed row. OMP (two runs): the entry on a verified reviewer's row
 for the Site Administrator, the Press Manager and the assigned Series
 Editor, "OK" 200, nothing queued; OPS has no Reviewers panel.
+Live-probed 2026-12-28 (OJS two runs, OMP one; note r, part `review`;
+Actors row 8, Rules 12, 12a): the entry on both verified reviewers' rows,
+the complete review's and the incomplete one's, not on the row without an
+iD. Site Administrator, Journal Manager, Editor and assigned Section
+Editor: "OK" answered 200 with no notice; on OJS the complete review was
+then sent (role, date, journal, venue and submission; a second press
+updated the same entry), the incomplete one not, and on OMP nothing was
+queued. The assigned Assistant: note f-a32. ORCID turned off: the entry
+still there, 200, no notice, nothing sent. No "Online ISSN": note
+f-ojs3. The reviewer's re-authorization: note f-a14.
 
 <a id="fn-h"></a>
 **h** — Display value/icons: `Identity::getOrcidDisplayValue()` appends
@@ -1928,7 +2265,8 @@ and the form showed no notice (finding A18). On the profile the same
 per author dispatches `PKP\jobs\orcid\DepositOrcidSubmission` (JOB-017) —
 POST/PUT `…/work[/put-code]` with the app's work payload
 (`APP\orcid\OrcidWork` over `PKPOrcidWork`; OJS adds issue data), storing
-`orcidWorkPutCode` for updates, deleting expired/revoked tokens; a
+`orcidWorkPutCode` for updates, deleting expired tokens (a revoked one
+stays, finding A37); a
 public-scope token instead dispatches `SendUpdateScopeMail` (JOB-020) →
 the `updateScope` landing, which fails before it can resume the deposit
 (finding A14). App split: OJS
@@ -2053,6 +2391,12 @@ OMP, both runs (`checks/U04/SW1/sw1.js` `rule13`): Accept and Accept and
 Skip Review mailed the contributors without an iD, the verified
 submitter nothing, the toggle off only the decision mail; OPS offered
 "Post the preprint" and "Decline Submission" (OPS1).
+Live-probed 2026-12-28 (OMP two runs, OJS one; note r, part `accept`),
+the toggle on: "Accept Submission" in the (External) Review and "Accept
+and Skip Review" delivered "Submission ORCID" to the submitter, a
+contributor without an iD and one with an unauthenticated iD, none to the
+verified one; a press's Internal Review sent none (note f-omp2). The
+toggle off: none, in any of them.
 
 <a id="fn-l"></a>
 **l** — Emails: `SendAuthorMail` picks
@@ -2116,6 +2460,13 @@ swaps the two variables in stored bodies and adds nothing).
 (`UserDetailsForm`, shown only when enabled); reviewer suggestions:
 `ReviewerSuggestionsForm` adds plain `FieldText('orcidId')` when enabled;
 reviewer-list display: see note h.
+Live-probed 2026-12-28 (OJS, OMP; note r, part `off`; Rules 4, 15): "Add
+Reviewer" listed a verified iD's address and, for an unauthenticated one,
+the address with "(unauthenticated)", each a link, with ORCID on and off
+alike; the Reviewers table's row of a reviewer with a verified iD held no
+iD, link or ORCID wording, and "Send Review To ORCID" was in its menu
+both ways. The accept wizard's step with ORCID failing or denied: notes
+f-a18 and f-a33.
 
 <a id="fn-n"></a>
 **n** — French interface (Rule 17): live-probed 2026-09-28 (OJS,
@@ -2169,17 +2520,18 @@ success branch `orcid.verify.success` with its 10-second redirect
 `author_id` names a verified contributor of the `state` publication.
 
 <a id="fn-p"></a>
-**p** — Read from the code, not seen running (Rule 7's completion;
-finding A3): `AuthorizeUserData` case `register` fetches name, email,
+**p** — Rule 7's completion (finding A3): `AuthorizeUserData` case `register` fetches name, email,
 country and employment from ORCID's record and fills the form fields by
 script, the iD into the hidden `orcid` field (note i), hiding the connect
 button; no token is stored anywhere (the
 account does not exist yet), and `RegistrationForm::execute()` saves
-only `$user->setOrcid(...)`, never `orcidIsVerified`. The test installs
-reach no ORCID service, and the stand-in for ORCID's token answer used on
-2026-10-16 (note o) does not answer the record request this step also
-makes; with ORCID unreachable the registration popup's return goes blank
-(finding A18).
+only `$user->setOrcid(...)`, never `orcidIsVerified`. Live-probed
+2026-12-28 (OJS, OMP, OPS, two runs each, signed out; note r, part
+`register`), a local stand-in answering the token, person and employment
+requests: the popup closed, the connect button was hidden, "What is
+ORCID?" alone was left, and the hidden field held the iD. Over typed
+boxes and after a mistake: notes f-a34 and f-a35; the account created:
+note f-a3; "Deny", a refused record and refused credentials: note f-a18.
 
 <a id="fn-q"></a>
 **q** — Plugins (Rule 16): live-probed 2026-10-16 (OJS, OMP, OPS on
@@ -2189,6 +2541,24 @@ Feed Plugin). Neither the `main` nor the `stable-3_5_0` ops checkout
 holds `plugins/generic/orcidProfile`; pkp/pkp-lib#9771 removed the
 bundled plugin (ops `4316a40de4`, 2024-06-07). Finding OPS3, retired.
 
+<a id="fn-r"></a>
+**r** — Live-probed 2026-12-28, the check other notes cite (Rules 1, 4, 8,
+9): OJS `72ce089930`, OMP `fdaa061ad` and OPS `02762db6f4` on `main`, on
+the check's own copy of each install, a local stand-in answering for
+ORCID; nothing reached ORCID itself. Kept script
+`shared/playwright/checks/U04/I1228/i1228.js`, by parts. Two runs on
+each app: `queue`, `popup`, `register`; two on one app: `review` and
+`revoked` (OJS), `accept` and `refused` (OMP), `roles` and `redirect`
+(OPS); the rest one run per app. Part `off` (Rule 4), one run per app: a
+journal with a published item, a verified and an unauthenticated
+contributor, ORCID turned off on its tab: no ORCID iD field on the
+contributor form and no ORCID block on the Register page; the item's page
+still showed the verified iD with its link; `orcid/about` and
+`orcid/verify` opened; "Add Reviewer" and the reviewer's row as in note
+m; a contributor saved meanwhile kept the iD and its token, and the field
+was back unchanged with ORCID on again. The profile's Identity tab was
+not opened with ORCID off here (note c did).
+
 <a id="fn-s"></a>
 **s** — Scenario seeding: scratch journals/submissions via the scenario
 endpoints (`POST scenarios/context`, `POST scenarios/submission`,
@@ -2197,9 +2567,9 @@ scenario and run, every account a `users[]` entry (`<username>@mail.test`,
 password the username twice), the Journal Manager a `manager` role entry.
 ORCID is enabled with dummy sandbox credentials through the context's
 `orcid` key (`orcid: {}` = enabled, Public Sandbox, the dummy
-`APP-TESTCLIENTID` pair; scenario 1's and scenario 7's first journal omit the
-key, which leaves ORCID off; scenario 9's journal and scenario 4's second
-journal pass `apiType: memberSandbox`; scenario 8's two journals pass
+`APP-TESTCLIENTID` pair; scenario 1's and scenario 7's first journal omit
+the key, which leaves ORCID off; scenario 9's journal and scenario 4's
+second journal pass `apiType: memberSandbox`; scenario 8's two journals pass
 `sendMailToAuthorsOnPublication` true and false). The OAuth exchange itself
 needs orcid.org — outbound HTTP fails fast at the test config's dead-port
 `[proxy]`, and no real ORCID account backs the dummy pair — so scenario
@@ -2210,119 +2580,150 @@ proven in the 2026-08-07 reviewer-list probe; since 2026-09-13 a verified
 seed also stamps the access-token fields the profile popup's completion
 stores, so it counts as live for Rules 11 and 13, as the 2026-09-13 OJS
 serial run showed: no "Submission ORCID" to the verified submitter after
-Accept beside the unverified contributor's), the iD ORCID's sandbox
-example `https://sandbox.orcid.org/0000-0002-1825-0097`: a `users[]` entry
-with `orcid` and `orcidIsVerified: true` is scenario 3's first user and
-scenario 9's first reviewer (`externalReviewer`), with `orcidIsVerified:
-false` scenario 3's second user; scenario 9's second reviewer and scenario
-4's contributors carry no `orcid`; the submission seed's `author: {orcid,
-orcidIsVerified}` sets the submitter's contributor record, `false` for
-scenario 5's unauthenticated contributor and `true` for the submitter of
-scenario 8's second submission on the toggle-on journal. Scenario 9's
-submission carries `decisions: ['sendExternalReview']` and one
-`reviewRounds[]` entry naming both reviewers `accepted`; the review is
-completed on screen through the reviewer wizard before the row action is
-pressed. Every ORCID mailable is queued mail and the fleets run with the
-job runner off, so scenarios 4, 8, 11 and 12, the four that read the mail
-catcher, live in each app's `tests/serial/` suite, which drains the queue (`php
-lib/pkp/tools/jobs.php run`) after the action and reads Mailpit scoped by
-the throwaway recipient; every silence claim (scenario 8's toggle-off
+Accept beside the unverified contributor's), the iD ORCID's sandbox example
+`https://sandbox.orcid.org/0000-0002-1825-0097`: a `users[]` entry with
+`orcid` and `orcidIsVerified: true` is scenario 3's first user and scenario
+9's first reviewer (`externalReviewer`), with `orcidIsVerified: false`
+scenario 3's second user; scenario 9's second reviewer and scenario 4's
+contributors carry no `orcid`; the submission seed's
+`author: {orcid, orcidIsVerified}` sets the submitter's contributor record,
+`false` for scenario 5's unauthenticated contributor and `true` for the
+submitter of scenario 8's second submission on the toggle-on journal.
+Scenario 3's first user has the seed's Given Name (the username unless
+`givenName` is set), typed back in the interface language's box after the
+refused "Delete". Scenario 9's submission carries
+`decisions: ['sendExternalReview']` and one `reviewRounds[]` entry naming
+both reviewers `accepted`; the review is completed on screen through the
+reviewer wizard before the row action is pressed. Every ORCID mailable is
+queued mail and the fleets run with the job runner off, so scenarios 4, 8,
+11 and 12, the four that read the mail catcher, live in each app's
+`tests/serial/` suite, which drains the queue
+(`php lib/pkp/tools/jobs.php run`) after the action and reads Mailpit scoped
+by the throwaway recipient; every silence claim (scenario 8's toggle-off
 journal and its verified submitter, scenario 4's not-yet-saved contributor,
-scenario 11's unpublished submission) waits on a positive control
-delivered by the same drain; scenario 4's resend is pressed after a
-drain has delivered the first request (a resend while it is still
-queued sends nothing, A24) and read as a second "Submission ORCID" to
-the same contributor after the next drain, and the email's wording read against
-the contributor's seeded name, the submission's seeded title and the
-scratch journal's default email signature. Scenario 4's "Deny" stands in
-for ORCID by address, as note f-a2's walks did: the member-API journal's
-request email, the only one its contributor is sent (each request email
-carries a token of its own), holds the authorization link
+scenario 11's unpublished submission) waits on a positive control delivered
+by the same drain; scenario 4's resend is pressed after a drain has
+delivered the first request (a resend while it is still queued sends
+nothing, A24) and read as a second "Submission ORCID" to the same
+contributor after the next drain, and the email's wording read against the
+contributor's seeded name, the submission's seeded title and the scratch
+journal's default email signature. Scenario 4's "Deny" stands in for ORCID
+by address, as note f-a2's walks did: the member-API journal's request
+email, the only one its contributor is sent (each request email carries a
+token of its own), holds the authorization link
 (`https://sandbox.orcid.org/oauth/authorize?…&redirect_uri=…`), whose
 `redirect_uri` (`{journal}/orcid/verify?token=…&state=…&author_id=…`) is
 opened in a signed-out page with
 `&error=access_denied&error_description=User%20denied%20access` appended,
-what ORCID returns on "Deny"; the same address is then opened again.
-Scenario 4's
-journals set `context.contactName` ("ORCID Contact <tag>") and
-`context.contactEmail` (`contact-<tag>@mail.test`) and the request email's
-From is read against them; its added contributor's address is
-`nova-<tag>@mail.test`, typed on the Contributors list's add form (Given
-Name, Email and the form's required Country), after the same form is read
-with "Contributor Type" on "Organization or group", "Anonymous" and
-"Person" in turn (all three apps: the field is a Person's alone with or
-without pkp-lib#11972, note e). Scenario 5's type-change steps switch the
-seeded person to "Anonymous", which needs no name of its own, and press
-the form's own "Save": refused while the iD is held, saved after
-"Delete" › "Yes"; the refusal and the save are read on the form. After
-the second refusal the form's own "Close" is pressed and the contributor
-opened again from the Contributors list, as note e's 2026-12-11 probe
-closed its refused form. Scenario
-8's toggle-on journal adds to its first submission, before Accept,
-an "Organization or group" contributor (`org-<tag>@mail.test`) and an
-"Anonymous" one (`anon-<tag>@mail.test`) on the Contributors list's add
-form, as note k's probe did (`contributors[]` seeds persons only); their
-silence waits on the person contributors' "Submission ORCID" from the
-same drain. Scenario 7's first journal's
-submission is seeded with `author: {orcid, orcidIsVerified: true}`, the
-Person the Journal Manager edits; the switch to "Anonymous" is the
-form's own "Save", and ORCID is turned on again with the "ORCID" tab's
-own "Save", the box ticked and the placeholder pair typed, before the
-contributor is reopened and "Person" chosen unsaved. Scenario 7's second
-journal is the enabled one (`orcid: {}`), its submission seeded with
-no `orcid`; each journal's Identity tab is its submitter's, a
-throwaway `author` entry; the site-level Register page is the site's
-`index/user/register` (present because the install hosts more than one
-context once any scratch context exists), and its registration types a
-throwaway username `u04s7-<app>` with `<username>@mail.test`. Scenario 6
-types `{journal}/orcid/about` and `{journal}/orcid/verify` on its first
-journal (`orcid: {}`) and `{journal}/orcid/about` on its second, which
-passes `apiType: memberSandbox` and a `manager` entry; before the
-visitor's reads that manager opens the journal's "ORCID" tab, unticks
-"Enable ORCID functionality" and presses the tab's own "Save" (the save
-keeps the stored "Member Sandbox", note f), and the visitor's page carries
-no session. Scenario 10's
-submissions are two seeds by the same `author` submitter, `submitted: true`
-(opened from the author's dashboard, My Submissions on OJS, whose
-contributor list offers no edit on OJS and OMP; on OPS the row's "Edit" is
-pressed, the field read and the form closed) and `submitted: false` (a wizard-resumable
-draft that opens on "Upload Files"; the Contributors step is reached with
-"Continue"; the request's email is queued mail the parallel suite never
-drains, so the field alone is read); its Control signs in as the journal's
-`manager` entry. Scenario 1's refused save presses the tab's "Save"
-with the box ticked and both credential boxes empty, the Identity tab
-read in a second page of the same session; its unsaved City is typed,
-the "Roles" tab opened and the "ORCID" tab reopened, then the page left
-for Settings › Journal (`management/settings/context`) and the tab
-reopened; its plugins read is Settings › Website › Plugins, "Installed
-Plugins", searched for "ORCID" beside a row the list does show as the
-positive control. Scenario 11's journal is `orcid: {}` (Public Sandbox)
-with `context.contactName` and `context.contactEmail` as scenario 4's;
-its two submissions are seeded by two throwaway `author` submitters,
-each `author: {orcid, orcidIsVerified: true}`, which on a Public Sandbox
-context stores the public scope `/authenticate` (scenarios.md), so the
-email follows from the API switch alone; on OJS the context carries one
-`issues[]` entry and the submissions reach Production through
-`decisions: ['skipExternalReview', 'sendToProduction']`, the first
-published into that issue on its publication's screen (DOIs stay on, a
-new context's default), and on OPS the first is posted. The API switch is the tab's
-own "Save". The drain runs the deposit job, which queues the email, and
-then the email; the email's links are read, never followed (A14).
-Scenario 12's journal is `orcid: {}` (Public Sandbox); its
-submission's submitter carries `author: {orcid, orcidIsVerified: false}`
-(the contributor with the unauthenticated iD) and one `contributors[]`
-entry with a throwaway address and no iD is the contributor without; the
-two Assistants are throwaway `users[]` entries in an Assistant-level
-group, OJS and OMP `copyeditor` (the dataset's `mfritz`, a Copyeditor,
-was the Assistant of note f-a5's 2026-11-02 walk), OPS
-`editorialBoardMember` (that walk's OPS Assistant), each seeded on the
-submission through `participants[]` with `canChangeMetadata: true` for
-the first and `false` for the second (the "Permissions" box,
-scenarios.md). The request is read as one "Submission ORCID" to the
-`contributors[]` address after a drain; the field's own state after
-either press is never asserted (A5), the delete being read on the
-form reopened after a reload. Site-level ORCID stays off throughout: Site Settings →
-ORCID is a shared singleton across every parallel worker and fleet.
+what ORCID returns on "Deny"; the same address is then opened again. The
+first journal's two "Submission ORCID" emails are told apart by reading the
+first one's link before the resend is pressed; each link's address for
+"Deny" is made the same way and opened signed out, the older one first,
+since the newer one's denial voids it. Scenario 4's journals set
+`context.contactName` ("ORCID Contact <tag>") and `context.contactEmail`
+(`contact-<tag>@mail.test`) and the request email's From is read against
+them; its added contributor's address is `nova-<tag>@mail.test`, typed on
+the Contributors list's add form (Given Name, Email and the form's required
+Country), after the same form is read with "Contributor Type" on
+"Organization or group", "Anonymous" and "Person" in turn (all three apps:
+the field is a Person's alone with or without pkp-lib#11972, note e).
+Scenario 5's type-change steps switch the seeded person to "Anonymous",
+which needs no name of its own, and press the form's own "Save": refused
+while the iD is held, saved after "Delete" › "Yes"; the refusal and the save
+are read on the form. After the second refusal the form's own "Close" is
+pressed and the contributor opened again from the Contributors list, as note
+e's 2026-12-11 probe closed its refused form. Scenario 8's toggle-on journal
+adds to its first submission, before Accept, an "Organization or group"
+contributor (`org-<tag>@mail.test`) and an "Anonymous" one
+(`anon-<tag>@mail.test`) on the Contributors list's add form, as note k's
+probe did (`contributors[]` seeds persons only); their silence waits on the
+person contributors' "Submission ORCID" from the same drain. Scenario 7's
+first journal's submission is seeded with
+`author: {orcid, orcidIsVerified: true}`, the Person the Journal Manager
+edits; the switch to "Anonymous" is the form's own "Save", and ORCID is
+turned on again with the "ORCID" tab's own "Save", the box ticked and the
+placeholder pair typed, before the contributor is reopened and "Person"
+chosen unsaved. That submission's second contributor is a `contributors[]`
+entry with `orcid` (another example iD,
+`https://sandbox.orcid.org/0000-0001-5109-3700`), `orcidIsVerified: true`
+and the key's default country, which "Save" needs. On OJS and OMP it is sent
+to review (the decision `sendExternalReview` on OJS, `skipInternalReview` on
+OMP) with one `reviewRounds[]` reviewer `accepted`; the three reviewers are
+`externalReviewer` entries of `users[]`, the assigned one and one other with
+`orcidIsVerified: true`, the third with `false`; the assigned one is listed
+in "Add Reviewer" too, marked as assigned, so the iDs are read on the other
+two rows. "Send Review To ORCID" in the row's menu is not read (A1). The
+published article is a second submission, `published: true`, with
+`author: {orcid, orcidIsVerified: true}`. Scenario 7's second journal is the
+enabled one (`orcid: {}`), its submission seeded with no `orcid`; each
+journal's Identity tab is its submitter's, a throwaway `author` entry; the
+site-level Register page is the site's `index/user/register` (present
+because the install hosts more than one context once any scratch context
+exists), and its registration types a throwaway username `u04s7-<app>` with
+`<username>@mail.test`. Scenario 6 types `{journal}/orcid/about` and
+`{journal}/orcid/verify` on its first journal (`orcid: {}`) and
+`{journal}/orcid/about` on its second, which passes `apiType: memberSandbox`
+and a `manager` entry; before the visitor's reads that manager opens the
+journal's "ORCID" tab, unticks "Enable ORCID functionality" and presses the
+tab's own "Save" (the save keeps the stored "Member Sandbox", note f), and
+the visitor's page carries no session. Scenario 10's submissions are two
+seeds by the same `author` submitter, `submitted: true` (opened from the
+author's dashboard, My Submissions on OJS, whose contributor list offers no
+edit on OJS and OMP; on OPS the row's "Edit" is pressed, the field read and
+the form closed) and `submitted: false` (a wizard-resumable draft that opens
+on "Upload Files"; the Contributors step is reached with "Continue"; the
+request's email is queued mail the parallel suite never drains, so the field
+alone is read); the third is `submitted: true` with a `participants[]` entry
+for the submitter themselves, `role: 'author'`, `canChangeMetadata: true` on
+OJS and OMP and `false` on OPS, which sets the box on the assignment they
+already have, and on OJS and OMP one `contributors[]` entry with `orcid` and
+`orcidIsVerified: false`; its request is read on the form reopened after a
+reload, where a refused one would read "Request verification" again (A5);
+its Control signs in as the journal's `manager` entry. Scenario 1's refused
+save presses the tab's "Save" with the box ticked and both credential boxes
+empty, the Identity tab read in a second page of the same session; its
+unsaved City is typed, the "Roles" tab opened and the "ORCID" tab reopened,
+then the page left for Settings › Journal (`management/settings/context`)
+and the tab reopened; its plugins read is Settings › Website › Plugins,
+"Installed Plugins", searched for "ORCID" beside a row the list does show as
+the positive control; its saved City is typed after that, and the masked
+"Client Secret" is read as a filled password box, never by its text.
+Scenario 11's journal is `orcid: {}` (Public Sandbox) with
+`context.contactName` and `context.contactEmail` as scenario 4's; its two
+submissions are seeded by two throwaway `author` submitters, each
+`author: {orcid, orcidIsVerified: true}`, which on a Public Sandbox context
+stores the public scope `/authenticate` (scenarios.md), so the email follows
+from the API switch alone; on OJS the context carries one `issues[]` entry
+and the submissions reach Production through
+`decisions: ['skipExternalReview', 'sendToProduction']`, the first published
+into that issue on its publication's screen (DOIs stay on, a new context's
+default), and on OPS the first is posted. On OJS that context also passes
+`orcid: {city: 'Burnaby'}` and `context.country: 'CA'`, without which the
+review job stops, or fails, before it asks for the permission (note g); the
+reviewer is an `externalReviewer` entry of `users[]` with
+`orcidIsVerified: true`, and the third submission, by a submitter with no
+iD, carries `decisions: ['sendExternalReview']` and that reviewer
+`completed` in `reviewRounds[]`. "Send Review To ORCID" is pressed after the
+API switch, and the reviewer's email is read at `<username>@mail.test` after
+a drain. The API switch is the tab's own "Save". The drain runs the deposit
+job, which queues the email, and then the email; the email's links are read,
+never followed (A14). Scenario 12's journal is `orcid: {}` (Public Sandbox);
+its submission's submitter carries `author: {orcid, orcidIsVerified: false}`
+(the contributor with the unauthenticated iD) and one `contributors[]` entry
+with a throwaway address and no iD is the contributor without; the two
+Assistants are throwaway `users[]` entries in an Assistant-level group, OJS
+and OMP `copyeditor` (the dataset's `mfritz`, a Copyeditor, was the
+Assistant of note f-a5's 2026-11-02 walk), OPS `editorialBoardMember` (that
+walk's OPS Assistant), each seeded on the submission through
+`participants[]` with `canChangeMetadata: true` for the first and `false`
+for the second (the "Permissions" box, scenarios.md); the two Section
+Editors are `sectionEditor` entries (OPS's Moderator), seeded the same two
+ways, and the first one's request is read at the submitter's address after a
+further drain. The request is read as one "Submission ORCID" to the
+`contributors[]` address after a drain; the field's own state after either
+press is never asserted (A5), the delete being read on the form reopened
+after a reload. Site-level ORCID stays off throughout: Site Settings → ORCID
+is a shared singleton across every parallel worker and fleet.
 
 <a id="fn-a1"></a>
 **f-a1** — `useReviewerManagerConfig.js` "ORCID reviewer deposit" block:
@@ -2337,6 +2738,10 @@ review succeeded with no feedback of any kind; a Press Manager gets the
 same action, dialog and silent success (OMP — base `SendReviewToOrcid` is
 a no-op there). Live-probed 2026-10-16 (OMP, two runs): the Site
 Administrator and the assigned Series Editor are offered it too (note g).
+Live-probed 2026-12-28 (OJS two runs, OMP one; note g): the entry stayed
+with ORCID turned off, "OK" answered 200 with no notice, and
+`DepositOrcidReview::handle()` returned before contacting ORCID (OJS; on
+OMP nothing was queued).
 Issue report: [pkp-e2e#684](https://github.com/pkp/e2e/issues/684) ([docs/issues/U27-A1-send-review-to-orcid-offered-before-complete.md](../issues/U27-A1-send-review-to-orcid-offered-before-complete.md)).
 Issue report: [pkp-e2e#736](https://github.com/pkp/e2e/issues/736) ([docs/issues/U04-A1-send-review-to-orcid-confirms-in-silence.md](../issues/U04-A1-send-review-to-orcid-confirms-in-silence.md)).
 
@@ -2375,11 +2780,16 @@ the base `8096e67cd2` the same walk read `##orcid.authDenied##`. A2 is
 retired.
 
 <a id="fn-a3"></a>
-**f-a3** — Read from the code, not seen running (note p): `AuthorizeUserData` case `register` only fills form
+**f-a3** — Note p: `AuthorizeUserData` case `register` only fills form
 fields; `RegistrationForm::execute()` stores `orcid` without
 `orcidIsVerified` or token data. Contrast case `profile`, which stores the
 full verified set. The follow-up state (hollow icon + "Authorize and
 Connect") is the note-c authorise variant.
+Live-probed 2026-12-28 (OJS, OMP, OPS; note r, part `register`):
+registered after a completed sign-in, the account held `orcid` with no
+`orcidIsVerified` and no token, and its Identity tab showed the iD with
+"(unauthenticated)" and "Authorize and Connect your ORCID iD"; the same
+after a registration first refused for a mistake.
 
 <a id="fn-a4"></a>
 **f-a4** — `orcidProfile.tpl`: the about link carries
@@ -2399,6 +2809,18 @@ otherwise admits Assistants (the contributors feature's gate). Live-probed
 showed the requested state / the iD removed.
 At the heads of pkp/pkp-lib#13659 + ui-library#1033 (issue pkp/pkp-lib#13517; `f47bab3952`, before their merge) the routes admit the Assistant: on the dataset, OJS and OMP `mfritz` and an OPS Editorial Board Member, each with the "Permissions" box, got 200 for both, the "Requesting ORCID record access" email arrived and the iD was removed (bases: 401 both, as above). 3.5 carries the same change since pkp/pkp-lib#13538 (merged 2026-10-23; code). Merged on `main` 2026-10-30 (pkp-lib `9dfab21b47`, ui-library `eb988214e9`, each the reviewed head's tree): walked again 2026-11-02 at the tips (OJS `bc4a83e9db`, OMP `853bf3b052`, OPS `fd893a8c92`) with `checks/issues/assistant-orcid-controls-refused/walk.js`, as at the heads. The server's refusal is retired (pkp-e2e#750 closed); the field's state stays as A5.
 Walked 2026-11-03 at the tips (OJS `e7ce037799`, OMP `828150a8f`, OPS `53749f7d2f`; 3.5 the same) with `checks/issues/assistant-orcid-controls-refused/walk-signed-out.js`: `dbarnes` opens a contributor's "Edit", signs out in a second tab, and "Request verification" or "Delete" in the first answers `403` ("The form could not be submitted. You may have been logged out. Please reload the page and try again."), while the field reads "ORCID Verification has been requested!" or shows the iD gone; nothing is sent or removed. `FieldOrcid.vue` tests the `isSuccess` ref without `.value` (main and 3.5); the report's fix, tried, leaves the field unchanged after both refusals.
+Live-probed 2026-12-28 (OJS, OMP, OPS; note r, part `refused`), five ways
+round, "Request verification" and "Delete" in each: signed out in a
+second tab and session ended, 403 and the window "The form could not be
+submitted. You may have been logged out. Please reload the page and try
+again."; ORCID turned off, 403 "You cannot perform this operation with
+ORCID functionality disabled."; contributor removed, 404 "The author
+requested was not found"; assignment taken away, 403 "You cannot make
+changes to authors on submissions you are not assigned to." The field
+read as done before and after "OK" each time, and nothing was sent or
+removed. OJS's signed-out "Delete" was not reached (the dashboard's own
+"Error" window covered it). The two silent refusals were not driven
+again.
 Issue reports: the field's state, [pkp-e2e#749](https://github.com/pkp/e2e/issues/749) ([docs/issues/U04-A5-orcid-field-refusal-shown-as-done.md](../issues/U04-A5-orcid-field-refusal-shown-as-done.md)); the server's refusal, [pkp-e2e#750](https://github.com/pkp/e2e/issues/750) (closed 2026-11-02, fixed by pkp/pkp-lib#13517).
 
 <a id="fn-a6"></a>
@@ -2425,6 +2847,12 @@ override still builds its own list without it, so the OPS absence stands.
 landing (`orcid.failure.contact`, note f) — no per-app recast. Live-probed
 2026-08-07: the OMP and OPS `/orcid/verify` pages both close with the
 sentence verbatim, "journal manager" unchanged.
+Read 2026-12-28 in lib/pkp's `locale/*/user.po` at the heads of note r:
+36 files beside English hold a translation of `orcid.failure.contact`; 31
+name a journal's manager, editor or administrator. Arabic, Greek,
+Finnish, Norwegian Bokmål and Portuguese (Portugal) name no journal; the
+Finnish sentence opens by saying that the "OJS" system could not reach
+ORCID.
 Issue report: [pkp-e2e#738](https://github.com/pkp/e2e/issues/738) ([docs/issues/U04-A8-orcid-failure-page-says-journal-manager.md](../issues/U04-A8-orcid-failure-page-says-journal-manager.md)).
 
 <a id="fn-a10"></a>
@@ -2518,7 +2946,16 @@ since `itemType` is set, to `new VerifyIdentityWithOrcid(null, …)`. The
 handler and the job are the same on `stable-3_5_0`. A reviewer's
 re-authorization (OJS `DepositOrcidReview` dispatches the same email
 with `itemType=review`; `getReviewerToVerify()` looks the user up by
-`userId` and token, without `state`) was not driven.
+`userId` and token, without `state`), live-probed 2026-12-28 (OJS, two
+runs, signed out; note r, part `review`): "Send Review To ORCID" for a
+verified reviewer whose token had the scope `/authenticate` delivered
+"Requesting updated ORCID record access". Its `updateScope` address
+returned with a code answered 200 with the success sentence, the token
+now `/activities/update`, and the review was sent; returned again, the
+same. Returned with `error=access_denied` it answered 200 and the page
+said that access was denied, the iD kept, the token and the email token
+gone (`handleUserDeniedAccess()`); the same address then returned with a
+code answered 500 with an empty page.
 Issue report: [pkp-e2e#932](https://github.com/pkp/e2e/issues/932) ([docs/issues/U04-A14-orcid-reauthorization-link-blank-page.md](../issues/U04-A14-orcid-reauthorization-link-blank-page.md)).
 
 <a id="fn-a15"></a>
@@ -2607,6 +3044,18 @@ Server Error` response"); a 401 gave Rule 6d's notice (note c).
 Mechanism: `AuthorizeUserData::execute()` catches only the token
 request's `ClientException`, ORCID's refusals; the same catch on
 `stable-3_5_0` (read, not driven there).
+Live-probed 2026-12-28 (OJS, OMP, OPS; note r, parts `register` and
+`wizard`). Registration page: "Deny" (the stand-in refusing the token
+request with 400), a record refused with 404 after a good token, and 401
+`invalid_client` each answered 200 with the popup open and blank, its
+script stopped by "Cannot read properties of undefined (reading
+'eventBus')", the form keeping what was typed. Accept wizard, "Verify
+ORCID iD": ORCID unreachable (a newcomer and an existing user) and
+answering 500 (a newcomer) each answered 500 on
+`orcid/authorizeOrcid?targetOp=invitation…`, the popup open and blank,
+no notice, the step unchanged; "Skip ORCID verification" went on to the
+next step. Credentials refused there: the popup closed with Rule 6d's
+notice.
 Issue report: [pkp-e2e#1007](https://github.com/pkp/e2e/issues/1007) ([docs/issues/U04-A18-orcid-popup-blank-when-orcid-unreachable.md](../issues/U04-A18-orcid-popup-blank-when-orcid-unreachable.md)).
 
 <a id="fn-a19"></a>
@@ -2617,6 +3066,11 @@ each): a user with a verified iD typed "VeraChanged" over "Vera" in
 Control: the same unsaved change and another profile tab pressed asked
 "The data on this form has changed. Do you wish to continue without
 saving?"; leaving the profile for another page asked nothing.
+Live-probed 2026-12-28 (OJS, OMP, OPS, two runs each; note r, part
+`popup`): a completed sign-in over a typed "Given Name" closed the popup
+and reloaded the tab with the iD and the stored name, no question asked;
+leaving the page afterwards still raised the browser's own page-leave
+question.
 
 <a id="fn-a20"></a>
 **f-a20** — Live-probed 2026-10-16 (OJS, OMP, OPS on `main`, two runs
@@ -2805,8 +3259,10 @@ another host. With every outside request refused
 width 0, a 62×20 box showing its alt text) and the console logged
 "Failed to load resource". The `<img>` sits inside the translated
 string `orcid.about.display` (`lib/pkp/locale/en/user.po`; the same
-address in the string's 22 `user.po` translations; `stable-3_5_0` the
-same, code). `OrcidHandler::about()` already assigns the install's own
+string in 32 `user.po` files, English included; read 2026-12-28: 22 use
+the English address, Arabic among them, 7 an older one that leads to it,
+and both answer an image, while Georgian, Vietnamese and Norwegian
+Bokmål name addresses that answer 404). `OrcidHandler::about()` already assigns the install's own
 icon (`orcidIcon`, `OrcidManager::getIcon()`,
 `lib/pkp/templates/images/orcid.svg`) to `orcidAbout.tpl`, which does
 not use it.
@@ -2838,6 +3294,84 @@ pkp/pkp-lib#10319 (48d38e0a9a, 2024-08-28), on `main` and
 `OrcidManager::getApiType()`), the site-wide switch does not bypass it.
 Issue report: [pkp-e2e#1126](https://github.com/pkp/e2e/issues/1126) ([docs/issues/U04-A31-orcid-verify-site-level-blank-page.md](../issues/U04-A31-orcid-verify-site-level-blank-page.md)).
 
+<a id="fn-a32"></a>
+**f-a32** — Live-probed 2026-12-28 (OJS two runs, OMP one; note r, part
+`review`): the assigned Assistant had "Send Review To ORCID" on the
+complete and the incomplete review's row; "OK" posted
+`reviews/{submissionId}/{reviewAssignmentId}/sendToOrcid`, answered 401
+(`user.authorization.roleBasedAccessDenied`), and the window "Error"
+opened with the text quoted; nothing was queued. An Assistant who also
+holds a reviewer role got the same. Control: the assigned Section
+Editor, 200 (note g). The route of `PKPReviewController::sendToOrcid()`
+admits Site Administrator, Manager and Sub-editor; the menu entry
+(`useReviewerManagerConfig.js`) tests no role.
+
+<a id="fn-a33"></a>
+**f-a33** — Live-probed 2026-12-28 (OJS, OMP, OPS; note r, part `popup`,
+two runs each, an account with no iD and one with an unauthenticated iD;
+part `wizard`, one run each, a newcomer and an existing user): the popup
+returned with `error=access_denied` closed, the notice read as quoted and
+nothing stored had changed; in the wizard the step stayed and "Skip ORCID
+verification" went on. Control, credentials refused: Rule 6d's notice
+with ORCID's reason. `AuthorizeUserData::execute()` never reads `error`
+and requests a token without a code; the refusal was the stand-in's
+(400), and `getAuthErrorDisplayMessage()` gives this text for any refusal
+but a 401 that names its error. What ORCID itself answers to such a
+request was not seen.
+
+<a id="fn-a34"></a>
+**f-a34** — Live-probed 2026-12-28 (OJS, OMP, OPS, two runs each; note r,
+part `register`): given name, family name, email, country and
+affiliation typed, then the sign-in completed: with a full record all
+five read the record's values; with a record holding a public name only,
+the two names read the record's and email, country and affiliation were
+empty. `AuthorizeUserData` case `register` writes the five boxes whatever
+they hold (note p).
+
+<a id="fn-a35"></a>
+**f-a35** — Live-probed 2026-12-28 (OJS, OMP, OPS, two runs each; note r,
+part `register`): the sign-in completed, "Register" pressed with two
+different passwords; the form came back with a link to the iD that holds
+no text, above "Authorize and Connect your ORCID iD", the hidden `orcid`
+field filled; corrected and registered, the account held the iD
+(note f-a3). Control, no sign-in: "Create or Connect your ORCID iD".
+`orcidProfile.tpl` prints its `$orcid && !$orcidAuthenticated` branch, and
+`RegistrationForm::fetch()` does not assign `orcidDisplayValue`.
+
+<a id="fn-a36"></a>
+**f-a36** — Live-probed 2026-12-28 (OJS, OMP, OPS, two runs each; note r,
+part `queue`), `job_runner = Off`. Corrected: "Request verification" ›
+"Yes", then the family name and email changed and "Save" (200, the list
+and a reload showing them); the queue worked, the one "Submission ORCID"
+had gone to the old address, none to the new, and the list and the form
+showed the old name and email. Removed: the request confirmed, the
+contributor deleted from the list, the queue worked: three "Submission
+ORCID" in the mailbox and one `SendAuthorMail` under "Failed Jobs",
+"SQLSTATE[23503]: Foreign key violation … insert or update on table
+"credit_contributor_roles"". Control, page requests working the queue:
+the email had left before each change, the correction stayed, one email,
+no failed job. A name corrected while Rule 13's email waited after
+"Accept Submission" (part `accept`, OJS one run, OMP two) was back to the
+old one. One cause: `SendAuthorMail` carries the contributor as it was
+when the job was queued and, after sending, writes that whole copy back;
+for a removed contributor the write fails and the job is tried three
+times.
+
+<a id="fn-a37"></a>
+**f-a37** — Live-probed 2026-12-28 (OJS, OPS; note r, part `revoked`),
+Member Sandbox, the stand-in answering the work with 401 `invalid_token`:
+published, one failed `DepositOrcidSubmission` (ORCID's answer to
+`POST …/work` read as `401 Unauthorized`), the contributor's
+token still stored; unpublished and published again, the work sent and
+refused again, a second failed job. Control, ORCID accepting: sent once,
+the put-code stored, no failed job. A reviewer's refused token (OJS, two
+runs): "Send Review To ORCID" pressed twice left two failed
+`DepositOrcidReview` and the token stored. "Failed Jobs" listed each.
+`DepositOrcidSubmission::handle()` means to drop the token on a 401
+`invalid_token`, but the HTTP client throws `ClientException` first, and
+the `catch` fails the job before that branch; `DepositOrcidReview` has no
+such branch.
+
 <a id="fn-ojs1"></a>
 **f-ojs1** — Live-probed 2026-10-16 (OJS on `main`, two runs): Member
 Sandbox, City "Burnaby", no country, a completed review by a
@@ -2850,6 +3384,17 @@ string and returns the journal's unset `country`; the same on
 `stable-3_5_0` (read, not driven there). The A1 issue report lists this
 failure among the job's outcomes.
 Issue report: [pkp-e2e#1010](https://github.com/pkp/e2e/issues/1010) ([docs/issues/U04-OJS1-orcid-review-no-country-fails-in-background.md](../issues/U04-OJS1-orcid-review-no-country-fails-in-background.md)).
+
+<a id="fn-ojs3"></a>
+**f-ojs3** — Live-probed 2026-12-28 (OJS, two runs; note r, part
+`review`): Member Sandbox, City "Burnaby", country Canada, no Online
+ISSN, a completed review by a member-scope verified reviewer: "OK"
+answered 200 with no notice, and the stand-in received
+`POST …/peer-review` with the body `[]` and accepted it; with an ISSN the body
+carried the reviewer role, date, journal, venue and submission.
+`APP\orcid\OrcidReview::build()` returns an empty list without
+`onlineIssn`, and `DepositOrcidReview::handle()` sends it. What ORCID
+answers to an empty entry was not seen.
 
 <a id="fn-omp1"></a>
 **f-omp1** — `omp-main/classes/orcid/actions/SendSubmissionToOrcid`:
@@ -2866,6 +3411,15 @@ Sandbox): publishing queued no deposit and no mail (note j); the landing
 after an emailed authorization, with a local stand-in for ORCID's token
 answer, read "The submission will be added to your ORCID record during
 publication." for a monograph not yet published (note f).
+
+<a id="fn-omp2"></a>
+**f-omp2** — Live-probed 2026-12-28 (OMP, two runs; note r, part
+`accept`), the toggle on: "Accept Submission" in the Internal Review
+ended on "Submission Accepted" and "…has been accepted for publication
+and sent to the copyediting stage."; no request email was queued or
+delivered. Controls: note k. `SendAuthorOrcidEmail::handle()` lists
+`Decision::ACCEPT` and `Decision::SKIP_EXTERNAL_REVIEW`; the Internal
+Review's is `Decision::ACCEPT_INTERNAL`.
 
 <a id="fn-ops1"></a>
 **f-ops1** — Note k: the trigger decisions do not exist in OPS's decision

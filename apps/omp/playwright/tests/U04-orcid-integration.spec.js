@@ -6,7 +6,7 @@
  * runs on a press, in press vocabulary (glossary substitution: press,
  * monograph, Press Manager). Parallel-safe scenarios live here (S1–S3,
  * S5–S7, S10); the scenarios that assert on queued-job ORCID email
- * (S4, S8, and S11's absence on a press) live in
+ * (S4, S8, S12, and S11's absence on a press) live in
  * tests/serial/U04-orcid-integration.spec.js — ORCID mail only reaches
  * Mailpit after an explicit queue-worker run, which must never happen
  * while parallel agents seed (patterns.md parallel lesson 7). The spec's
@@ -14,8 +14,9 @@
  * Spec: docs/specs/U04-orcid-integration.md
  *
  * Not covered, by register ID (the spec's Coverage section is the record
- * of everything else left out): A1, A3, A4, A5, A6, A8, A13, A18, A19,
- * A20.
+ * of everything else left out): A1, A3, A4, A5, A6, A7, A8, A11, A13, A14,
+ * A15, A16, A17, A18, A19, A20, A21, A22, A23, A24, A25, A26, A27, A28,
+ * A29, A30, A31, A32, A33, A34, A35, A36, A37, OMP2.
  *
  * Every test seeds its own scratch press via the scenario endpoints
  * (publicknowledge and the seeded roster stay untouched); ORCID enablement
@@ -24,24 +25,34 @@
  * press is then turned off on its own tab, as the spec's given says. ORCID's own
  * sign-in never completes on the fleets (dead-port proxy, dummy
  * credentials), so every scenario stops at the popup; verified and
- * unauthenticated iDs are seeded. S10's request email is queued mail this
- * parallel suite never drains, so the field alone is read there.
+ * unauthenticated iDs are seeded (a second contributor's through the
+ * submission's `contributors[]`: S7, S10). S10's request email is queued
+ * mail this parallel suite never drains, so the field alone is read there.
  */
 const {test, expect} = require('../support/fixtures.js');
 const {
     AboutOrcidPage,
     OrcidSettingsTab,
+    OrcidVerifyPage,
     ProfileIdentityPage,
+    deleteOrcid,
     hollowOrcidIcon,
     openContributors,
     openContributorEditor,
     orcidField,
+    orcidIdLink,
     requestVerification,
     solidOrcidIcon,
     REQUEST_QUESTION,
     REQUESTED_TEXT,
 } = require('../pages/OrcidPages.js');
 const {openEditorial} = require('../pages/ReviewStagePages.js');
+const {
+    closeLegacyWindow,
+    openAddReviewer,
+    reviewerListEntry,
+    reviewerRow,
+} = require('../pages/ReviewerAssignmentPages.js');
 const {ContributorsScreen} = require('../pages/ContributorPages.js');
 const {RegisterPage, RegistrationCompletePage} = require('../pages/RegistrationPages.js');
 const {WebsitePluginsPage} = require('../../../../shared/playwright/pages/PluginsPages.js');
@@ -56,6 +67,12 @@ const {
 
 /** A seedable test iD (ORCID's own example iD, sandbox-hosted). */
 const TEST_ORCID = 'https://sandbox.orcid.org/0000-0002-1825-0097';
+
+/** Another of ORCID's example iDs, for a second person. */
+const OTHER_ORCID = 'https://sandbox.orcid.org/0000-0001-5109-3700';
+
+/** The "ORCID Authorization" page's answer to a stale or bare address (Rule 9). */
+const STALE_TEXT = 'Your ORCID iD could not be verified. The link is no longer valid.';
 
 /** The member-API sentence of the "How and why" section (Rule 10a). */
 const DEPOSIT_SENTENCE = 'publication metadata will automatically be pushed to your ORCID record';
@@ -157,6 +174,29 @@ test.describe('ORCID integration', () => {
         await expect(plugins.list.pluginRows).toHaveCount(0);
         await expect(plugins.list.grid.getByText(/ORCID/i)).toHaveCount(0);
 
+        // The box unticked, then ticked again (Rule 1): a City saved, the
+        // box unticked and saved leaves the box alone on the tab; ticked
+        // again, every value is back before any "Save" ("Client Secret" a
+        // filled password box); "Save" turns ORCID on again.
+        await settings.goto();
+        await settings.cityInput.fill('Burnaby');
+        await settings.save();
+        await expect(settings.shownControls).not.toHaveCount(1);
+        await settings.enableCheckbox.uncheck();
+        await settings.save();
+        await expect(settings.enableCheckbox).not.toBeChecked();
+        await expect(settings.shownControls).toHaveCount(1);
+        await settings.enableCheckbox.check();
+        await expect(settings.apiSelect).toBeVisible();
+        await expect(settings.apiSelect.locator('option:checked')).toHaveText('Public Sandbox');
+        await expect(settings.clientIdInput).toHaveValue('APP-TEST');
+        await expect(settings.clientSecretInput).toHaveAttribute('type', 'password');
+        await expect(settings.clientSecretInput).not.toHaveValue('');
+        await expect(settings.cityInput).toHaveValue('Burnaby');
+        await settings.save();
+        await profile.goto();
+        await expect(profile.connectButton).toBeVisible();
+
         // Untick and save (control): the tab kept the saved state, and the
         // Identity tab shows no ORCID field at all (Rule 4).
         await settings.goto();
@@ -248,11 +288,22 @@ test.describe('ORCID integration', () => {
         await expect(secondProfile.orcidLink).toHaveCount(0);
         await expect(secondProfile.deleteButton).toHaveCount(0);
 
+        // "Delete" with "Given Name" empty: "OK" is refused in the browser,
+        // "This field is required." under "Given Name", and the iD and its
+        // "Delete" stay (Rule 6c); the name typed back clears the way.
+        await expect(profile.givenNameInput).toHaveValue(holder);
+        await expect(profile.givenNameError).toHaveCount(0);
+        await profile.givenNameInput.fill('');
+        await profile.confirmDelete(await profile.pressDelete());
+        await expect(profile.givenNameError).toHaveText('This field is required.');
+        await expect(profile.orcidLink).toBeVisible();
+        await expect(profile.deleteButton).toBeVisible();
+        await expect(profile.connectButton).toHaveCount(0);
+        await profile.givenNameInput.fill(holder);
+
         // Delete opens a window titled "Confirm" with the question, "OK" and
         // "Cancel"; "OK" removes the iD at once — no separate save (Rule 6c).
-        await profile.deleteButton.click();
-        const dialog = userPage.getByRole('dialog', {name: 'Confirm', exact: true});
-        await expect(dialog).toBeVisible();
+        const dialog = await profile.pressDelete();
         await expect(dialog).toContainText('Are you sure you want to remove this ORCID?');
         await expect(dialog.getByRole('button', {name: 'OK', exact: true})).toBeVisible();
         await expect(dialog.getByRole('button', {name: 'Cancel', exact: true})).toBeVisible();
@@ -276,7 +327,7 @@ test.describe('ORCID integration', () => {
             tag,
             users: [
                 {username: manager, roles: ['manager']},
-                {username: author, roles: ['author']},
+                {username: author, familyName: 'Original', roles: ['author']},
             ],
             orcid: {},
         });
@@ -395,20 +446,33 @@ test.describe('ORCID integration', () => {
         await dialog.getByRole('button', {name: 'Yes', exact: true}).click();
         await deleted;
 
-        // Control: the field reverts to the no-iD state offering a fresh
-        // request.
-        await expect(reopenedField.getByRole('button', {name: 'Request verification'})).toBeVisible();
-        await expect(idLinkIn(reopenedField)).toHaveCount(0);
-        await expect(reopenedField).not.toContainText('(unauthenticated)');
-        await expect(hollowOrcidIcon(reopenedField)).toHaveCount(0);
+        const expectNoIdHeld = async (scope) => {
+            await expect(scope.getByRole('button', {name: 'Request verification'})).toBeVisible();
+            await expect(idLinkIn(scope)).toHaveCount(0);
+            await expect(scope).not.toContainText('(unauthenticated)');
+            await expect(hollowOrcidIcon(scope)).toHaveCount(0);
+        };
+        await expectNoIdHeld(reopenedField);
+
+        // The form closed without "Save": the removal counted, the typed
+        // "Family Name" did not (Rules 8, 8a).
+        const familyName = (scope) => scope.locator('input[name^="familyName"]').first();
+        await expect(familyName(reopened)).toHaveValue('Original');
+        await contributors.fillPersonFields(reopened, {family: 'Changed'});
+        await contributors.closePanel(reopened);
+        const afterClose = await contributors.openRowEdit(author);
+        await expect(familyName(afterClose)).toHaveValue('Original');
+
+        // Control: the field offers a fresh request.
+        await expectNoIdHeld(orcidField(afterClose));
 
         // With the iD gone, "Anonymous" chosen and "Save" pressed now saves:
         // the contributors API answers OK, the form closes with no message
         // under "Contributor Type", and the list's row reads "Anonymous"
         // (Rule 8c).
-        await contributors.typeRadio(reopened, 'Anonymous').check();
-        await expect(orcidField(reopened)).toHaveCount(0);
-        await contributors.savePanel(reopened);
+        await contributors.typeRadio(afterClose, 'Anonymous').check();
+        await expect(orcidField(afterClose)).toHaveCount(0);
+        await contributors.savePanel(afterClose);
         await expect(contributors.row('Anonymous')).toHaveCount(1);
         await expect(contributors.row(author)).toHaveCount(0);
     });
@@ -458,9 +522,7 @@ test.describe('ORCID integration', () => {
 
         await page.goto(`/index.php/${tag}/orcid/verify`);
         await expect(page.getByRole('heading', {name: 'ORCID Authorization'})).toBeVisible();
-        await expect(
-            page.getByText('Your ORCID iD could not be verified. The link is no longer valid.')
-        ).toBeVisible();
+        await expect(page.getByText(STALE_TEXT)).toBeVisible();
         // The page's closing contact sentence is register finding A8 (it says
         // "journal manager" on a press) — deliberately not asserted.
 
@@ -480,27 +542,61 @@ test.describe('ORCID integration', () => {
         expect(publicHowAndWhy.length).toBeGreaterThan(0);
         expect(offHowAndWhy).toContain(DEPOSIT_SENTENCE);
         expect(publicHowAndWhy).not.toContain(DEPOSIT_SENTENCE);
+
+        // The "ORCID Authorization" page of the same press opens too, though
+        // ORCID is off there (Rule 4).
+        const offVerify = new OrcidVerifyPage(page);
+        expect(await offVerify.goto(`/index.php/${tagOff}/orcid/verify`)).toBe(200);
+        await expect(offAbout.header).toContainText(`Scratch context ${tagOff}`);
+        await expect(offVerify.message).toContainText(STALE_TEXT);
     });
 
-    test('S7: a press with ORCID off shows none of it', async ({page, asUser, ompApi}, testInfo) => {
+    test('S7: a press with ORCID off collects no iD', async ({page, asUser, ompApi}, testInfo) => {
         test.slow();
         const tagOff = makeTag('s7f', testInfo);
         const tagOn = makeTag('s7n', testInfo);
-        const seedFor = (tag, orcid) =>
+        const seedFor = (tag, extra) =>
             ompApi.createContext({
                 tag,
+                ...extra,
                 users: [
                     {username: `mgr${tag}`, roles: ['manager']},
                     {username: `aut${tag}`, roles: ['author']},
+                    ...(extra.users || []),
                 ],
-                ...(orcid ? {orcid: {}} : {}),
             });
-        await seedFor(tagOff, false);
-        await seedFor(tagOn, true);
-        // The off press's contributor is a Person holding a verified iD
-        // (seeded).
+        // The off press's three reviewers: the one the submission is seeded
+        // with, and two not assigned, one verified and one unauthenticated.
+        const reviewer = (key, givenName, orcid, orcidIsVerified) => ({
+            username: `${key}${tagOff}`, givenName, familyName: 'Referee',
+            roles: ['externalReviewer'], orcid, orcidIsVerified,
+        });
+        await seedFor(tagOff, {
+            users: [
+                reviewer('rva', 'Rhona', TEST_ORCID, true),
+                reviewer('rvb', 'Vera', TEST_ORCID, true),
+                reviewer('rvc', 'Uma', OTHER_ORCID, false),
+            ],
+        });
+        await seedFor(tagOn, {orcid: {}});
+        // The off press's submission, in review: its two contributors are
+        // Persons, each holding a verified iD (seeded).
         const {submissionId: subOff} = await ompApi.createSubmission({
             tag: tagOff, context: tagOff, submitter: `aut${tagOff}`,
+            author: {orcid: TEST_ORCID, orcidIsVerified: true},
+            contributors: [{
+                givenName: 'Sage', familyName: 'Second', email: `sage-${tagOff}@mail.test`,
+                orcid: OTHER_ORCID, orcidIsVerified: true,
+            }],
+            decisions: ['skipInternalReview'],
+            reviewRounds: [
+                {stage: 'external', reviewers: [{username: `rva${tagOff}`, status: 'accepted'}]},
+            ],
+        });
+        const publishedTitle = `Orcid Book ${tagOff}`;
+        const {submissionId: publishedOff} = await ompApi.createSubmission({
+            tag: `${tagOff}p`, context: tagOff, submitter: `aut${tagOff}`,
+            title: publishedTitle, published: true,
             author: {orcid: TEST_ORCID, orcidIsVerified: true},
         });
         const {submissionId: subOn} = await ompApi.createSubmission({
@@ -515,6 +611,15 @@ test.describe('ORCID integration', () => {
         await expect(page.locator('#connect-orcid-button')).toHaveCount(0);
         await page.goto(RegisterPage.contextUrl(tagOn));
         await expect(page.locator('#connect-orcid-button')).toBeVisible();
+
+        // The published book's page still shows its contributor's iD, as a
+        // link (Rule 4).
+        await page.goto(`/index.php/${tagOff}/catalog/book/${publishedOff}`);
+        await expect(page.getByRole('heading', {level: 1, name: publishedTitle})).toBeVisible();
+        const bookOrcid = orcidIdLink(page.getByRole('main'), TEST_ORCID);
+        await expect(bookOrcid).toHaveCount(1);
+        await expect(bookOrcid).toBeVisible();
+        await expect(bookOrcid).toContainText(TEST_ORCID);
 
         // The site-level Register page (the site hosts more than one press
         // once a scratch press exists): no ORCID block either, while the
@@ -574,7 +679,31 @@ test.describe('ORCID integration', () => {
         // Contributor form: no ORCID iD field on the off press; the field
         // with its request control on the enabled one (Rule 8).
         const offManagerPage = await (await asUser(`mgr${tagOff}`)).newPage();
-        await openEditorial(offManagerPage, tagOff, subOff);
+        const offWorkflow = await openEditorial(offManagerPage, tagOff, subOff);
+
+        // "Add Reviewer" and the Reviewers table (Rules 4, 15): the assigned
+        // reviewer's row shows no iD; the window's list shows it for that
+        // same reviewer (the control), the verified reviewer's iD, and the
+        // other's followed by "(unauthenticated)". The row's menu is left
+        // unread (A1). The window is closed without choosing anyone.
+        const assignedRow = reviewerRow(offWorkflow, 'Rhona Referee');
+        await expect(assignedRow).toBeVisible();
+        await expect(assignedRow.locator('a[href*="orcid"]')).toHaveCount(0);
+        await expect(assignedRow).not.toContainText(/orcid/i);
+        const addReviewer = await openAddReviewer(offManagerPage, offWorkflow);
+        await expect(
+            orcidIdLink(reviewerListEntry(addReviewer, 'Rhona Referee'), TEST_ORCID)
+        ).toBeVisible();
+        const verifiedEntry = reviewerListEntry(addReviewer, 'Vera Referee');
+        await expect(orcidIdLink(verifiedEntry, TEST_ORCID)).toBeVisible();
+        await expect(verifiedEntry).toContainText(TEST_ORCID);
+        await expect(verifiedEntry).not.toContainText('(unauthenticated)');
+        const unauthenticatedEntry = reviewerListEntry(addReviewer, 'Uma Referee');
+        await expect(orcidIdLink(unauthenticatedEntry, OTHER_ORCID)).toBeVisible();
+        await expect(unauthenticatedEntry).toContainText(`${OTHER_ORCID} (unauthenticated)`);
+        await closeLegacyWindow(offManagerPage, addReviewer);
+
+        // The contributor form.
         await openContributors(offManagerPage);
         const offModal = await openContributorEditor(offManagerPage, `aut${tagOff}`);
         await expect(offModal.locator('#contributor-email-control')).toBeVisible();
@@ -593,6 +722,15 @@ test.describe('ORCID integration', () => {
         await offContributors.savePanel(offDialog);
         await expect(offContributors.row('Anonymous')).toHaveCount(1);
         await expect(offContributors.row(`aut${tagOff}`)).toHaveCount(0);
+
+        // A contributor saved with ORCID off: the second one, "Savedoff"
+        // typed in "Family Name", saves.
+        const secondDialog = await offContributors.openRowEdit('Sage Second');
+        await expect(offContributors.field(secondDialog, /^Given Name/)).toBeVisible();
+        await expect(orcidField(secondDialog)).toHaveCount(0);
+        await offContributors.fillPersonFields(secondDialog, {family: 'Savedoff'});
+        await offContributors.savePanel(secondDialog);
+        await expect(offContributors.row('Sage Savedoff')).toHaveCount(1);
 
         const onManagerPage = await (await asUser(`mgr${tagOn}`)).newPage();
         await openEditorial(onManagerPage, tagOn, subOn);
@@ -632,6 +770,18 @@ test.describe('ORCID integration', () => {
         ).toHaveCount(0);
         await expect(reopenedField).not.toContainText(TEST_ORCID.split('/').pop());
         await offContributors.closePanel(reopened);
+
+        // The second contributor, ORCID on again: "Savedoff" was saved, and
+        // the iD the save was made over is there, verified, with "Delete"
+        // (Rule 4).
+        const secondReopened = await offContributors.openRowEdit('Sage Savedoff');
+        await expect(secondReopened.locator('input[name^="familyName"]').first()).toHaveValue('Savedoff');
+        const secondField = orcidField(secondReopened);
+        await expect(orcidIdLink(secondField, OTHER_ORCID)).toBeVisible();
+        await expect(solidOrcidIcon(secondField)).toBeVisible();
+        await expect(secondField).not.toContainText('(unauthenticated)');
+        await expect(secondField.getByRole('button', {name: 'Delete', exact: true})).toBeVisible();
+        await expect(secondField.getByRole('button', {name: 'Request verification'})).toHaveCount(0);
     });
 
     test('S10: the Author\'s contributor list is read-only; the wizard offers the request', async ({asUser, ompApi}, testInfo) => {
@@ -654,6 +804,19 @@ test.describe('ORCID integration', () => {
         });
         const draft = await ompApi.createSubmission({
             tag: `${tag}d`, context: tag, submitter: author, title: draftTitle, submitted: false,
+        });
+
+        // A third, submitted, with the "Permissions" box ticked on the
+        // Author's own assignment; beside them a contributor with an
+        // unauthenticated iD.
+        const grantedTitle = `granted${tag}`;
+        await ompApi.createSubmission({
+            tag: `${tag}g`, context: tag, submitter: author, title: grantedTitle, submitted: true,
+            participants: [{username: author, role: 'author', canChangeMetadata: true}],
+            contributors: [{
+                givenName: 'Uma', familyName: 'Unproven', email: `uma-${tag}@mail.test`,
+                orcid: TEST_ORCID, orcidIsVerified: false,
+            }],
         });
 
         // The submitted submission, opened from the author's dashboard: its
@@ -698,6 +861,38 @@ test.describe('ORCID integration', () => {
         expect(wizardQuestion).toContain(REQUEST_QUESTION);
         await expect(wizardField).toContainText(REQUESTED_TEXT);
         await expect(wizardField.getByRole('button', {name: 'Request verification'})).toHaveCount(0);
+
+        // The "Permissions" box ticked: the third submission's list offers
+        // "Edit" on both contributors. The Author's own: "Request
+        // verification" confirmed, the form closed; the other: "Delete"
+        // beside the iD confirmed. Both read after a reload, where a refused
+        // press would show its old state (A5; Actors rows 5–6, Rules 8, 8a).
+        await mySub.goto();
+        await mySub.viewButton(await mySub.findRowByTag(grantedTitle)).click();
+        await mySub.expectWorkflowOpen();
+        await contributors.openFromWorkflow();
+        await expect(contributors.rows()).toHaveCount(2);
+        for (const name of [author, 'Uma Unproven']) {
+            await expect(contributors.row(name).getByRole('button', {name: 'Edit', exact: true})).toBeVisible();
+        }
+        const own = await contributors.openRowEdit(author);
+        expect(await requestVerification(authorPage, orcidField(own))).toContain(REQUEST_QUESTION);
+        await contributors.closePanel(own);
+        const other = await contributors.openRowEdit('Uma Unproven');
+        await expect(orcidIdLink(orcidField(other), TEST_ORCID)).toBeVisible();
+        await expect(orcidField(other)).toContainText('(unauthenticated)');
+        await deleteOrcid(authorPage, orcidField(other));
+        await contributors.closePanel(other);
+        await contributors.reload();
+        const ownAgain = await contributors.openRowEdit(author);
+        await expect(orcidField(ownAgain)).toContainText(REQUESTED_TEXT);
+        await contributors.closePanel(ownAgain);
+        const otherAgain = await contributors.openRowEdit('Uma Unproven');
+        await expect(
+            orcidField(otherAgain).getByRole('button', {name: 'Request verification'})
+        ).toBeVisible();
+        await expect(orcidIdLink(orcidField(otherAgain), TEST_ORCID)).toHaveCount(0);
+        await contributors.closePanel(otherAgain);
 
         // Control: the Press Manager, in a browser of their own, edits the
         // same contributor on the submitted submission: "Request verification"

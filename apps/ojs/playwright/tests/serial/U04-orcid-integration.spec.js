@@ -12,7 +12,8 @@
  *
  * Deliberately NOT covered (register IDs): the parallel suite's header
  * (playwright/tests/U04-orcid-integration.spec.js) lists them. The emailed
- * links are read, never followed (A14).
+ * authorization links are read, never followed to ORCID (A14); S4 opens
+ * only the return address they name, with ORCID's "Deny" answer added.
  *
  * Mailpit is shared across fleets and workers: every assertion is scoped by
  * a unique throwaway recipient (the seeded contributor's address carries
@@ -37,6 +38,7 @@ const {
     orcidIconKind,
     requestVerification,
     resendVerification,
+    sendReviewToOrcid,
     REQUEST_QUESTION,
     REQUEST_WAITS_FOR_SAVE,
     REQUESTED_TEXT,
@@ -203,6 +205,15 @@ test.describe('ORCID integration (queued email)', () => {
         await expect
             .poll(() => pkpMail.count({to: recipient, subject: PUBLIC_SUBJECT}), {timeout: 20_000})
             .toBe(2);
+        // The newer email's own link, told apart from the older one's by the
+        // message read before the resend.
+        const newer = (await pkpMail.inboxFor(recipient)).filter(
+            (message) => message.Subject === PUBLIC_SUBJECT && message.ID !== summary.ID
+        );
+        expect(newer).toHaveLength(1);
+        const newerAuthLink = pkpMail.extractLink((await pkpMail.fullMessage(newer[0].ID)).HTML, AUTH_LINK);
+        expect(newerAuthLink).toContain('sandbox.orcid.org');
+        expect(newerAuthLink).not.toBe(authLink);
 
         // A contributor being added: Given Name Nova, a throwaway address,
         // Country Canada (the "Author" role box is the form's own required
@@ -243,6 +254,20 @@ test.describe('ORCID integration (queued email)', () => {
         await openContributors(memberPage);
         const memberModal = await openContributorEditor(memberPage, `aut${tagMember}`);
         await requestVerification(memberPage, orcidField(memberModal));
+
+        // The member-API contributor's form, closed without "Save": Changed
+        // typed in "Family Name", then "Close". The reopened form still
+        // reads the request, and "Family Name" reads as before (Rule 8).
+        const memberPanel = new ContributorsPanel(memberPage);
+        const memberFamily = memberPanel.control(memberModal, 'familyName-en');
+        const familyBefore = await memberFamily.inputValue();
+        expect(familyBefore).not.toBe('Changed');
+        await memberFamily.fill('Changed');
+        await memberPanel.closePanel(memberModal);
+        await openContributorEditor(memberPage, `aut${tagMember}`);
+        await expect(orcidField(memberModal)).toContainText(REQUESTED_TEXT);
+        await expect(memberFamily).toHaveValue(familyBefore);
+        await memberPanel.closePanel(memberModal);
 
         // One drain delivers the member journal's request. Nova's form is
         // still open and unsaved, so the same drain carries nothing for the
@@ -290,6 +315,20 @@ test.describe('ORCID integration (queued email)', () => {
         await expect(verify.body.getByText(CONTACT_LINE)).toBeVisible();
         await expect(verify.body.getByText(DENIED, {exact: true})).toHaveCount(0);
         await visitorContext.close();
+
+        // The first journal's two emails: its contributor, signed out in a
+        // browser of their own, opens the older email's "Deny" address
+        // first: "no longer valid"; the newer one's then reads the denial:
+        // only the newest email's link still works (Rules 8, 9).
+        const firstContext = await browser.newContext({baseURL, storageState: {cookies: [], origins: []}});
+        const firstVerify = new OrcidVerifyPage(await firstContext.newPage());
+        await firstVerify.gotoReturn(authLink, ORCID_DENY_ANSWER);
+        await expect(firstVerify.body.getByText(NO_LONGER_VALID)).toBeVisible();
+        await expect(firstVerify.body.getByText(DENIED, {exact: true})).toHaveCount(0);
+        await firstVerify.gotoReturn(newerAuthLink, ORCID_DENY_ANSWER);
+        await expect(firstVerify.body.getByText(DENIED, {exact: true})).toBeVisible();
+        await expect(firstVerify.body.getByText(NO_LONGER_VALID)).toHaveCount(0);
+        await firstContext.close();
 
         // The new address's mailbox holds nothing: the silence is bounded by
         // the request email the same drain delivered.
@@ -469,16 +508,22 @@ test.describe('ORCID integration (queued email)', () => {
         const manager = `mgr${tag}`;
         const first = `aua${tag}`;
         const second = `aub${tag}`;
+        const third = `auc${tag}`;
+        const reviewer = `rev${tag}`;
+        // The "City" and the journal's country are what a review deposit
+        // needs before it asks for the permission (Rule 12).
         await ojsApi.createContext({
             tag,
-            context: contactFor(tag),
+            context: {...contactFor(tag), country: 'CA'},
             users: [
                 {username: manager, roles: ['manager']},
                 {username: first, roles: ['author']},
                 {username: second, roles: ['author']},
+                {username: third, roles: ['author']},
+                {username: reviewer, roles: ['externalReviewer'], orcid: TEST_ORCID, orcidIsVerified: true},
             ],
             issues: [{volume: 1, number: 1, year: 2026, published: true}],
-            orcid: {},
+            orcid: {city: 'Burnaby'},
         });
         const seedFor = async (submitter) => {
             const {submissionId} = await ojsApi.createSubmission({
@@ -492,6 +537,15 @@ test.describe('ORCID integration (queued email)', () => {
         };
         const firstSubmission = await seedFor(first);
         await seedFor(second);
+        // The third, in review: its reviewer, whose iD was verified under
+        // the public API too, has submitted their review.
+        const {submissionId: reviewed} = await ojsApi.createSubmission({
+            tag: `${third}s`,
+            context: tag,
+            submitter: third,
+            decisions: ['sendExternalReview'],
+            reviewRounds: [{reviewers: [{username: reviewer, status: 'completed'}]}],
+        });
         const firstRecipient = `${first}@mail.test`;
         const secondRecipient = `${second}@mail.test`;
 
@@ -530,6 +584,32 @@ test.describe('ORCID integration (queued email)', () => {
         expect(pkpMail.extractLink(full.HTML, AUTH_LINK)).toContain('sandbox.orcid.org');
         expect(pkpMail.extractLink(full.HTML, ABOUT_LINK)).toContain(`/${tag}/orcid/about`);
 
+        // "Send Review To ORCID", a reviewer verified under the public API
+        // {OJS}: nothing for the reviewer yet (bounded by the first
+        // contributor's email); the row's action confirmed and the queue
+        // drained, their mailbox holds the same request, with the same two
+        // links, from the principal contact (Rules 12a, 14).
+        const reviewerRecipient = `${reviewer}@mail.test`;
+        await pkpMail.expectNone({
+            to: reviewerRecipient,
+            subject: REAUTH_SUBJECT,
+            afterControl: {to: firstRecipient, subject: REAUTH_SUBJECT},
+        });
+        const workflow = new WorkflowPage(managerPage, tag);
+        await workflow.gotoEditorial(reviewed);
+        await workflow.expectPageTitle('Review (Round 1)');
+        const reviewerRow = workflow.panelRow('Reviewers', reviewer);
+        await expect(reviewerRow).toContainText('Review Submitted');
+        await sendReviewToOrcid(managerPage, reviewerRow);
+        runJobs();
+        const reviewerSummary = await pkpMail.find({to: reviewerRecipient, subject: REAUTH_SUBJECT});
+        expect(reviewerSummary.Subject).toBe(REAUTH_SUBJECT);
+        expect(reviewerSummary.From.Address).toBe(`contact-${tag}@mail.test`);
+        expect(reviewerSummary.From.Name).toBe(`ORCID Contact ${tag}`);
+        const reviewerFull = await pkpMail.fullMessage(reviewerSummary.ID);
+        expect(pkpMail.extractLink(reviewerFull.HTML, AUTH_LINK)).toContain('sandbox.orcid.org');
+        expect(pkpMail.extractLink(reviewerFull.HTML, ABOUT_LINK)).toContain(`/${tag}/orcid/about`);
+
         // Control: the second submission, not published, has sent nothing:
         // its contributor's mailbox holds none of the three request emails,
         // bounded by the first contributor's email from the same drain.
@@ -542,14 +622,15 @@ test.describe('ORCID integration (queued email)', () => {
         }
     });
 
-    test('S12: what an Assistant may do with a contributor\'s iD', async ({asUser, ojsApi, pkpMail}, testInfo) => {
+    test('S12: what an Assistant or a Section Editor may do with a contributor\'s iD', async ({asUser, ojsApi, pkpMail}, testInfo) => {
         test.slow();
         // A Public Sandbox journal; the submission's two contributors are the
         // submitter, whose contributor record holds an unauthenticated iD
         // (seeded), and one `contributors[]` entry with no iD and a
         // throwaway address. Two Assistants (OJS Copyeditors) are seeded on
         // it through `participants[]`, the first with the "Permissions" box
-        // (`canChangeMetadata: true`), the second without. The submission
+        // (`canChangeMetadata: true`), the second without; two Section
+        // Editors are seeded the same two ways. The submission
         // sits in Copyediting (`sendExternalReview`, `accept`), the stage
         // the Copyeditor group is assigned to, where the Assistant reaches
         // Publication › Contributors (the 2026-11-02 walk of note f-a5 drove
@@ -558,6 +639,8 @@ test.describe('ORCID integration (queued email)', () => {
         const author = `aut${tag}`;
         const first = `cea${tag}`;
         const second = `ceb${tag}`;
+        const firstEditor = `sea${tag}`;
+        const secondEditor = `seb${tag}`;
         const noIdGiven = 'Noor';
         const noIdName = `${noIdGiven} Noid${tag}`;
         const noIdRecipient = `noid-${tag}@mail.test`;
@@ -567,6 +650,8 @@ test.describe('ORCID integration (queued email)', () => {
                 {username: author, roles: ['author']},
                 {username: first, roles: ['copyeditor']},
                 {username: second, roles: ['copyeditor']},
+                {username: firstEditor, roles: ['sectionEditor']},
+                {username: secondEditor, roles: ['sectionEditor']},
             ],
             orcid: {},
         });
@@ -580,6 +665,8 @@ test.describe('ORCID integration (queued email)', () => {
             participants: [
                 {username: first, role: 'copyeditor', canChangeMetadata: true},
                 {username: second, role: 'copyeditor', canChangeMetadata: false},
+                {username: firstEditor, role: 'sectionEditor', canChangeMetadata: true},
+                {username: secondEditor, role: 'sectionEditor', canChangeMetadata: false},
             ],
         });
 
@@ -648,18 +735,53 @@ test.describe('ORCID integration (queued email)', () => {
         await expect(field).not.toContainText('(unauthenticated)');
         await expect(field).not.toContainText(UNVERIFIED_NOTE);
 
-        // Control: the second Assistant, without the "Permissions" box, on
-        // the same Contributors list: both contributors are listed (the
-        // settled read), and neither offers "Edit", so no ORCID iD field is
-        // reached (Actors row 5); the first Assistant's "Edit" on both rows
-        // above is the positive control.
-        await new WorkflowPage(secondPage, tag).gotoEditorial(submissionId);
-        await openContributors(secondPage, {editable: false});
-        const secondItems = contributorsPanel(secondPage).locator('li.listPanel__item');
-        await expect(secondItems.filter({hasText: author})).toBeVisible();
-        await expect(secondItems.filter({hasText: noIdName})).toBeVisible();
-        await expect(secondItems).toHaveCount(2);
-        await expect(secondItems.getByRole('button', {name: 'Edit', exact: true})).toHaveCount(0);
-        await expect(secondPage.getByRole('button', {name: 'Add Contributor'})).toHaveCount(0);
+        // The first Section Editor, the same contributor: "Edit" on both
+        // rows; the one whose iD is now gone offers "Request verification"
+        // (Actors row 5). Nothing has asked them yet (bounded by the other
+        // contributor's email); pressed, confirmed and drained, their
+        // mailbox holds "Submission ORCID" (Rules 8, 14).
+        const authorRecipient = `${author}@mail.test`;
+        await pkpMail.expectNone({
+            to: authorRecipient,
+            subject: PUBLIC_SUBJECT,
+            afterControl: {to: noIdRecipient, subject: PUBLIC_SUBJECT},
+        });
+        const editorPage = await (await asUser(firstEditor)).newPage();
+        await new WorkflowPage(editorPage, tag).gotoEditorial(submissionId);
+        await openContributors(editorPage);
+        const editorItems = contributorsPanel(editorPage).locator('li.listPanel__item');
+        for (const name of [author, noIdName]) {
+            await expect(
+                editorItems.filter({hasText: name}).getByRole('button', {name: 'Edit', exact: true})
+            ).toBeVisible();
+        }
+        const editorModal = await openContributorEditor(editorPage, author);
+        const editorField = orcidField(editorModal);
+        await expect(editorField.getByRole('button', {name: 'Request verification'})).toBeVisible();
+        await requestVerification(editorPage, editorField, {readField: false});
+        runJobs();
+        const authorSummary = await pkpMail.find({to: authorRecipient, subject: PUBLIC_SUBJECT});
+        expect(authorSummary.Subject).toBe(PUBLIC_SUBJECT);
+        expect(await pkpMail.count({to: authorRecipient, subject: PUBLIC_SUBJECT})).toBe(1);
+
+        // The second Section Editor and, as the Control, the second
+        // Assistant, neither with the "Permissions" box, on the same
+        // Contributors list: both contributors are listed (the settled
+        // read), "Preview" is the list's one button, and neither row offers
+        // "Edit", so no ORCID iD field is reached (Actors row 5); the "Edit"
+        // on both rows of the first of each pair is the positive control.
+        const secondEditorPage = await (await asUser(secondEditor)).newPage();
+        for (const page of [secondEditorPage, secondPage]) {
+            await new WorkflowPage(page, tag).gotoEditorial(submissionId);
+            await openContributors(page, {editable: false});
+            const panel = contributorsPanel(page);
+            const items = panel.locator('li.listPanel__item');
+            await expect(items.filter({hasText: author})).toBeVisible();
+            await expect(items.filter({hasText: noIdName})).toBeVisible();
+            await expect(items).toHaveCount(2);
+            await expect(panel.getByRole('button')).toHaveText(['Preview']);
+            await expect(items.getByRole('button', {name: 'Edit', exact: true})).toHaveCount(0);
+            await expect(page.getByRole('button', {name: 'Add Contributor'})).toHaveCount(0);
+        }
     });
 });
