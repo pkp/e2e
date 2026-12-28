@@ -15,14 +15,17 @@
  * select) is here too, read-only, for the absence tests that assert which
  * roles and messages a preprint server offers (U32 S10); the OJS
  * counterpart is `ReviewStagePages.completeAssignParticipantForm`. The
- * U23 2026-11-18 revision adds the sidebar group's view links, the panel
- * header a reload is read against, and the sort clicks with the row
- * order they leave.
- * Feature spec: docs/specs/U23-submissions-dashboard.md.
+ * U23 suite adds the sidebar group's entries, the panel header a reload is
+ * read against, the open Filters panel's own "Clear Filters", and the sort
+ * clicks with the row order they leave; the search box, the days field and
+ * the pager are the shared page object's.
+ * Feature spec: lines/stable-3_5_0/docs/specs/U23-submissions-dashboard.md.
  */
 const {expect} = require('@playwright/test');
 const {EditorialDashboardPage: SharedEditorialDashboardPage} = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
 const {withOpsWorkflowPanel} = require('./MySubmissionsPage.js');
+
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 exports.EditorialDashboardPage = class EditorialDashboardPage extends withOpsWorkflowPanel(
     SharedEditorialDashboardPage
@@ -94,6 +97,28 @@ exports.EditorialDashboardPage = class EditorialDashboardPage extends withOpsWor
         return this.sideNav().locator('a[href*="dashboard/editorial"]');
     }
 
+    /** The "Editor Dashboard" group's own part of the sidebar, its entries. */
+    editorGroup() {
+        return this.sideNav().getByRole('region', {name: 'Editor Dashboard', exact: true});
+    }
+
+    /**
+     * Wait until the group's entries read exactly these labels, in order,
+     * count badges left out (U23 Rules 1, 2: the views, then "Start A New
+     * Submission").
+     */
+    async expectEditorGroupEntries(labels) {
+        await expect(this.editorGroup().getByRole('link')).toHaveText(
+            labels.map((label) => new RegExp(`^\\s*\\d*\\s*${escapeRegExp(label)}\\s*$`)),
+            {timeout: 30_000}
+        );
+    }
+
+    /** The open Filters panel's own "Clear Filters", at its foot (U23 Rule 8b). */
+    panelClearFiltersButton() {
+        return this.filtersModal().getByRole('button', {name: 'Clear Filters', exact: true});
+    }
+
     /**
      * The open workflow panel's header: the submission's ID, contributors,
      * title and stage, then "Preview", "Activity Log", "Library" (OPS; U23
@@ -107,7 +132,7 @@ exports.EditorialDashboardPage = class EditorialDashboardPage extends withOpsWor
      * Click a sortable column's header ('ID' or 'Days') and wait for the
      * address to record the sort: `sortColumn` (`id`, `lastActivity`) and
      * `sortDirection` (`descending`, `ascending`), the view kept (U23
-     * Rules 4–5).
+     * Rules 4, 5).
      */
     async sortBy(columnName, sortColumn, direction) {
         await this.sortButton(columnName).click();
@@ -115,6 +140,19 @@ exports.EditorialDashboardPage = class EditorialDashboardPage extends withOpsWor
             (url) =>
                 url.searchParams.get('sortColumn') === sortColumn &&
                 url.searchParams.get('sortDirection') === direction,
+            {waitUntil: 'commit'}
+        );
+    }
+
+    /** Click a sorted column's header a third time and wait for the address
+     * to drop the sort and keep the view (U23 Rule 5). */
+    async sortOff(columnName, viewId) {
+        await this.sortButton(columnName).click();
+        await this.page.waitForURL(
+            (url) =>
+                !url.searchParams.has('sortColumn') &&
+                !url.searchParams.has('sortDirection') &&
+                url.searchParams.get('currentViewId') === viewId,
             {waitUntil: 'commit'}
         );
     }

@@ -1084,7 +1084,8 @@ exports.reviewDetailsModal = function reviewDetailsModal(page) {
 
 /**
  * 3.5: the editor's "Read Review" window, the legacy `readReviewForm`
- * window titled "Review: {submission title}" (pkp-lib
+ * window titled "Review: {submission title}", or "Review Details: {title}"
+ * when the dashboard's reviewer popover opens it (pkp-lib
  * `templates/controllers/grid/users/reviewer/readReview.tpl`); `main`'s
  * Vue "Review Details" window is not on 3.5.
  *

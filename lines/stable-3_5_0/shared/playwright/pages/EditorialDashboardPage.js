@@ -1,40 +1,40 @@
 /**
- * @file lib/pkp/playwright/pages/EditorialDashboardPage.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/EditorialDashboardPage.js
  *
  * The editorial submissions dashboard (dashboard/editorial) — the same
  * ui-library DashboardPage that serves the author's list, so the list
- * mechanics (heading, sidebar views, in-page search, rows, workflow panel,
- * bulk delete) are inherited from MySubmissionsPage. This subclass rebinds
- * the sidebar to the "Editor Dashboard" group (view links are disambiguated
- * by their dashboard/editorial href — an account holding Author too has a
+ * mechanics (heading, sidebar views, search box, rows, workflow panel, bulk
+ * delete) are inherited from MySubmissionsPage. This subclass rebinds the
+ * sidebar to the "Editor Dashboard" group (view links are told apart by
+ * their dashboard/editorial href: an account holding Author too has a
  * second group with colliding view names) and adds the editorial-only
- * surfaces. App differences are WHICH views/filters exist (spec U23 Rule 2 /
- * Fields table) and each app's vocabulary; per-app suites pass their own
- * names — the mechanics below are one ui-library everywhere. The only
- * genuine app divergence is OPS's workflow panel (no "Workflow:" heading),
- * carried by apps/ops/playwright/pages/EditorialDashboardPage.js.
- * Feature spec: docs/specs/U23-submissions-dashboard.md.
+ * surfaces. App differences are WHICH views and filters exist (spec U23
+ * Rule 2 and the Fields table) and each app's vocabulary; per-app suites
+ * pass their own names. The one app divergence is OPS's workflow panel (no
+ * "Workflow:" heading), carried by
+ * apps/ops/playwright/pages/EditorialDashboardPage.js.
+ * Feature spec: lines/stable-3_5_0/docs/specs/U23-submissions-dashboard.md.
  *
- * Editorial-only surfaces covered:
- * - the sidebar's global "Search submissions" box and the "Search Results"
- *   view it opens (U23 Rule 7);
- * - the search/filter chips row above the table and its clear controls;
- * - the Filters side panel's editors-only fields (U23 Rule 8; the button,
- *   the panel and its plain fields are inherited);
- * - the sortable ID / Days column headers and the pager (U23 Rules 4–5);
- * - activity-cell action buttons ("Assign Editor", "Assign Reviewers") and
- *   the per-reviewer activity indicators with their popovers (U23 Rules
- *   9–10);
- * - the column headers and a row's Stage / Editorial Activity cells (U23
- *   Rule 5), the Filters panel's suggest-list and checkbox fields, the
- *   pager's page buttons, the sidebar badges' color variant (U23 Rule 1)
- *   and the "More Actions" menu's grayed state (U23 Rule 12);
- * - a typed suggest-list pick and its chosen chip ("Categories", U23 Rule
- *   8a), the empty list's "No Items" row (Rule 5), an activity cell's
- *   buttons (Rule 9f), an indicator read as countdown ring or icon with its
- *   overdue color (Rule 10), and selection mode's "Cancel" (Rule 12);
- * - a view's row found by a searched seed tag after the filtered answer
- *   (`rowInView`, U30's dashboard line in the Editorial Activity cell).
+ * Surfaces covered:
+ * - the search box, which narrows the view as keys are typed, with no Enter
+ *   and no chip (`typeSearch`, `typeMoreSearch`, `clearSearch`; Rule 6), and
+ *   every search box on the page, for "the sidebar has none" (Rule 7);
+ * - the filter chips above the table and their clear controls (Rule 8);
+ * - the Filters side panel's fields: the days slider and the box that only
+ *   shows its value, tick boxes (sections, up to seven categories), the
+ *   suggest lists ("Assigned To Editor", "Issues") and their picks;
+ * - the heading's count (`expectViewHeading`) and the sidebar badge
+ *   (`expectViewCount`), read apart: the heading follows the list at once,
+ *   the badge within some seconds (Rule 13); a badge's color (Rule 1);
+ * - the column headers, sort buttons, the "Showing …" line and the pager
+ *   (Rules 4, 5), a row's Stage, Days and Editorial Activity cells;
+ * - activity-cell buttons ("Assign Editor", "Assign Reviewers") and the
+ *   per-reviewer indicators with their popovers (Rules 9, 10);
+ * - the return from a decision's own page (`viewSubmissionSummary`): "View
+ *   Submission Summary" brings the dashboard back with the panel open;
+ * - the "More Actions" menu's grayed state and selection mode's "Cancel"
+ *   (Rule 12);
+ * - a view's row found by a searched seed tag (`rowInView`).
  */
 const {expect} = require('@playwright/test');
 const {MySubmissionsPage} = require('./MySubmissionsPage.js');
@@ -85,6 +85,15 @@ exports.EditorialDashboardPage = class EditorialDashboardPage extends MySubmissi
     }
 
     /**
+     * The entries of the "Editor Dashboard" group in their order: one per
+     * view, its badge's number before its name, then "Start A New
+     * Submission" (U23 Rule 1).
+     */
+    menuGroupEntries() {
+        return this.sideNav().getByRole('region', {name: 'Editor Dashboard', exact: true}).locator('a');
+    }
+
+    /**
      * A view entry in the editorial sidebar group. Scoped by the entry's
      * dashboard/editorial href so an Author-holding account's identically
      * named "My Submissions as Author" entries never match.
@@ -115,49 +124,75 @@ exports.EditorialDashboardPage = class EditorialDashboardPage extends MySubmissi
         return Number(text.trim());
     }
 
-    /** The sidebar's global search box (label "Search submissions"). Once a
-     * phrase is typed, the clear button appears inside the same label and
-     * the accessible name grows to "Search submissions Clear search phrase"
-     * — match by prefix, never exactly. The sidebar scope keeps the in-page
-     * box ("Search submissions, ID, …" under #app-main) out. */
-    globalSearchBox() {
-        return this.sideNav().getByRole('searchbox', {name: /^Search submissions/});
+    /**
+     * Every search box of the page. The one above the list is the only one:
+     * the sidebar has none (U23 Rule 7), so `toHaveCount(1)` here beside
+     * `searchBox()` visible is that absence with its control.
+     */
+    allSearchBoxes() {
+        return this.page.getByRole('searchbox');
     }
 
-    /** Submit a phrase through the sidebar's global search (Enter commit);
-     * lands on the "Search Results" view. */
-    async globalSearch(phrase) {
-        const box = this.globalSearchBox();
+    /**
+     * Arm a wait for the list's answer to exactly this phrase (`''` for the
+     * list without one): the box searches 250 ms after the last key, so an
+     * answer for a phrase half typed is not it.
+     */
+    searchAnswer(phrase) {
+        return this.page.waitForResponse(
+            (r) =>
+                r.request().method() === 'GET' &&
+                /\/_submissions(\/assigned|\/reviews)?\?/.test(r.url()) &&
+                (new URL(r.url()).searchParams.get('searchPhrase') || '') === phrase,
+            {timeout: 30_000}
+        );
+    }
+
+    /**
+     * Type a phrase in place of what the box holds, key by key and with no
+     * Enter, and return once the list has answered to it (U23 Rule 6). Read
+     * the heading's count next: the rows are drawn after the answer.
+     */
+    async typeSearch(phrase) {
+        const box = this.searchBox();
         await expect(box).toBeVisible({timeout: 30_000});
+        const answered = this.searchAnswer(phrase);
         await box.click();
-        // Clear any previous phrase without submitting (Enter is the commit).
-        await box.fill('');
+        await box.press('ControlOrMeta+a');
         await box.pressSequentially(phrase, {delay: 25});
-        await box.press('Enter');
-        await this.expectViewHeading('Search Results');
+        expect((await answered).ok()).toBe(true);
+        await expect(box).toHaveValue(phrase);
     }
 
-    /** The "Search: {phrase}" chip above the table. Pass the phrase to pin
-     * the chip's content, omit it to match any active-search chip. */
-    searchChip(phrase = '') {
-        let chip = this.page
-            .locator('div.bg-selection-light')
-            .filter({hasText: 'Search:'});
-        if (phrase) {
-            chip = chip.filter({hasText: phrase});
-        }
-        return chip;
+    /** Type on after what the box holds, up to the whole phrase (U23 Rule 6). */
+    async typeMoreSearch(phrase) {
+        const box = this.searchBox();
+        const held = await box.inputValue();
+        expect(phrase.startsWith(held)).toBe(true);
+        const answered = this.searchAnswer(phrase);
+        await box.click();
+        await box.press('End');
+        await box.pressSequentially(phrase.slice(held.length), {delay: 25});
+        expect((await answered).ok()).toBe(true);
+        await expect(box).toHaveValue(phrase);
     }
 
-    /** The search chip's X (scoped to the chip — the sidebar box carries an
-     * identically named clear control). */
-    searchChipClearButton() {
-        return this.searchChip().getByRole('button', {name: 'Clear search phrase'});
+    /** The X in the search box ("Clear search phrase" to a screen reader). */
+    clearSearchButton() {
+        return this.contentArea().getByRole('button', {name: 'Clear search phrase', exact: true});
     }
 
-    /** Clear the search via the chip's X. */
-    async clearSearchChip() {
-        await this.searchChipClearButton().click();
+    /** Press the X in the search box: the box empties and the list answers without a phrase. */
+    async clearSearch() {
+        const answered = this.searchAnswer('');
+        await this.clearSearchButton().click();
+        expect((await answered).ok()).toBe(true);
+        await expect(this.searchBox()).toHaveValue('');
+    }
+
+    /** Every chip above the table: one per applied filter value, none for a search phrase (U23 Rules 6, 8a). */
+    chips() {
+        return this.contentArea().locator('div.bg-selection-light');
     }
 
     /** A filter chip above the table, matched by its "{field}: {value}" text. */
@@ -177,20 +212,22 @@ exports.EditorialDashboardPage = class EditorialDashboardPage extends MySubmissi
     }
 
     /** The chips row's "Clear Filters" button (exists while filters are
-     * active; it stays behind an open Filters panel, whose own button then
-     * matches too, so press it with the panel closed; U23 I29 check). */
+     * active). Scoped to the content area: the open Filters panel has a
+     * button of the same name. */
     clearFiltersButton() {
-        return this.page.getByRole('button', {name: 'Clear Filters', exact: true});
+        return this.contentArea().getByRole('button', {name: 'Clear Filters', exact: true});
     }
 
     /**
      * Set the "Days since last activity" slider (PrimeVue slider — keyboard
-     * driven; starts at 0, step 1).
+     * driven, one day per arrow key; Home first, so an applied value is no
+     * start).
      */
     async setDaysSinceLastActivity(days) {
         // Keyboard-driven (a track click would jump to the pointer position).
         const slider = this.filtersModal().getByRole('slider');
         await slider.focus();
+        await slider.press('Home');
         for (let i = 0; i < days; i++) {
             await slider.press('ArrowRight');
         }
@@ -203,24 +240,17 @@ exports.EditorialDashboardPage = class EditorialDashboardPage extends MySubmissi
     }
 
     /**
-     * The number box beside the "Days since last activity" slider. The
-     * label names both the handle and the box, so `getByLabel` matches
-     * two elements: reach the box by its role.
+     * The box beside the "Days since last activity" slider. It is no input:
+     * it only shows the slider's value (U23 Fields table, fn-v7).
      */
     daysBox() {
-        return this.filtersModal().getByRole('spinbutton', {name: 'Days since last activity', exact: true});
+        return this.filtersModal().locator('div:has(> div [role="slider"]) > div.border-form-fields');
     }
 
-    /**
-     * Type a value into the Days box in place of what it holds and leave
-     * it with Tab (the box reaches the slider on leaving or Enter).
-     */
-    async typeDays(value) {
-        const box = this.daysBox();
-        await box.click();
-        await box.press('ControlOrMeta+a');
-        await box.pressSequentially(String(value), {delay: 25});
-        await box.press('Tab');
+    /** The open Filters panel's days field reads this value, box and slider alike. */
+    async expectDays(value) {
+        await expect(this.daysSlider()).toHaveAttribute('aria-valuenow', String(value));
+        await expect(this.daysBox()).toHaveText(new RegExp(`^\\s*${value}\\s*$`));
     }
 
     /** Apply the open Filters panel and wait for it to close. */
@@ -258,10 +288,9 @@ exports.EditorialDashboardPage = class EditorialDashboardPage extends MySubmissi
         return this.filtersModal().getByRole('combobox', {name: label});
     }
 
-    /** The options a suggest-list field currently offers (page-wide: the
-     * list portals out of the field). */
+    /** The options a suggest-list field currently offers. */
     suggestOptions() {
-        return this.page.getByRole('option');
+        return this.page.locator('.autosuggest__results-item:visible');
     }
 
     /** Pick a suggest-list option by its text ("Sela Sectioneditor"); the
@@ -275,37 +304,41 @@ exports.EditorialDashboardPage = class EditorialDashboardPage extends MySubmissi
 
     /**
      * A checkbox option of the open Filters panel by its label: the
-     * "Section" field's sections on a journal or preprint server (U23
-     * Fields table; a press has no such field), and any other options
-     * field the panel grows.
+     * "Section" field's sections on a journal or preprint server (a press has
+     * no such field) and "Categories" up to seven (U23 Fields table).
      */
     filterCheckbox(label) {
         return this.filtersModal().getByRole('checkbox', {name: label, exact: true});
     }
 
     /**
-     * Pick an option of a suggest-list field of the open Filters panel by
-     * typing into it ("Categories": three letters bring the list): types
-     * `typed`, clicks the option reading `optionText`, and waits for the pick
-     * to show inside the field as its "Remove {optionText}" chip. The list
-     * is not waited closed (Categories may leave it open); never press
-     * Escape after a pick, which closes the whole panel (U23 ccI29 notes).
+     * Type into a suggest-list field of the open Filters panel in place of
+     * what is typed there, key by key, and return the items the field's list
+     * answered with for the whole text. The list also answers to the text
+     * half typed, so `suggestOptions()` read before that answer can hold
+     * other suggestions. ("Assigned To Editor" and "Issues"; the long
+     * "Categories" list asks the server nothing.)
      */
-    async pickFilterSuggestion(label, typed, optionText) {
+    async typeInSuggestField(label, text) {
         const field = this.filterSuggestField(label);
+        const answered = this.page.waitForResponse(
+            (r) =>
+                r.request().method() === 'GET' &&
+                /\/(users|issues)[/?]/.test(r.url()) &&
+                new URL(r.url()).searchParams.get('searchPhrase') === text,
+            {timeout: 30_000}
+        );
         await field.click();
-        await field.fill('');
-        await field.pressSequentially(typed, {delay: 25});
-        const option = this.page
-            .locator('[role="listbox"]:visible [role="option"]')
-            .filter({hasText: optionText});
-        await expect(option.first()).toBeVisible({timeout: 30_000});
-        await option.first().click();
-        await expect(this.filterChoice(optionText)).toBeVisible({timeout: 30_000});
+        await field.press('ControlOrMeta+a');
+        await field.pressSequentially(text, {delay: 25});
+        const answer = await answered;
+        expect(answer.ok()).toBe(true);
+        await expect(field).toHaveValue(text);
+        return (await answer.json()).items;
     }
 
     /** A suggest-list field's chosen value inside the open Filters panel,
-     * its "Remove {name}" chip button. */
+     * by its "Remove {name}" button. */
     filterChoice(name) {
         return this.filtersModal().getByRole('button', {
             name: new RegExp(`^Remove ${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`),
@@ -363,6 +396,16 @@ exports.EditorialDashboardPage = class EditorialDashboardPage extends MySubmissi
      * name inside the content area: count 0 once selection mode has ended. */
     selectionCancelButton() {
         return this.contentArea().getByRole('button', {name: 'Cancel', exact: true});
+    }
+
+    /** The "Showing {first} to {last} of {total}" line under the list (U23 Rule 5). */
+    showingLine() {
+        return this.contentArea().getByText(/^\s*Showing \d+ to \d+ of \d+\s*$/);
+    }
+
+    /** The rows' "Days" cells: the fourth column, the title's row header counted (U23 Rule 5). */
+    daysCells() {
+        return this.dataRows().locator(':scope > :nth-child(4)');
     }
 
     /** The pager's button for page `n` (accessible name "Go to Page n"). */
@@ -456,6 +499,40 @@ exports.EditorialDashboardPage = class EditorialDashboardPage extends MySubmissi
         );
     }
 
+    /**
+     * A row's open indicator popover. The review type inside it opens a
+     * small box of its own (`reviewTypeBox`), so this is the outer one.
+     */
+    activityPopover(row) {
+        return super.activityPopover(row).first();
+    }
+
+    /**
+     * The review type in an open popover: a pair of icons that is a button,
+     * whose name ("Anonymous Reviewer/Anonymous Author") only a screen
+     * reader hears until it is pressed (U23 Rule 10).
+     */
+    reviewTypeButton(popover) {
+        return popover.getByRole('button').first();
+    }
+
+    /** The small box the review type's icons open, holding its name. */
+    reviewTypeBox(popover) {
+        return popover.locator('[id^="headlessui-popover-panel"]');
+    }
+
+    /**
+     * An open popover's action buttons, the review type's icons left out
+     * (they are its first button): assert the whole list to read "with X, Y
+     * and Z" and "its only action".
+     */
+    async expectPopoverActions(popover, names) {
+        await expect(popover.getByRole('button')).toHaveText([
+            /\S/,
+            ...names.map((name) => new RegExp(`^\\s*${name}\\s*$`)),
+        ]);
+    }
+
     /** A row's Editorial Activity cell (fifth column, U23 Rule 9); empty
      * once a Submission-stage row has its editor (Rule 9i). The ID column
      * is the row's header (`th`) and the editorial list has a "Days"
@@ -473,12 +550,7 @@ exports.EditorialDashboardPage = class EditorialDashboardPage extends MySubmissi
      */
     async rowInView(viewId, phrase, rowText = phrase) {
         await this.gotoView(viewId);
-        const filtered = this.page.waitForResponse(
-            (r) => r.url().includes('_submissions') && r.url().includes(encodeURIComponent(phrase)),
-            {timeout: 30_000}
-        );
-        await this.searchFor(phrase);
-        expect((await filtered).ok()).toBeTruthy();
+        await this.typeSearch(phrase);
         const row = this.row(rowText);
         await expect(row).toBeVisible({timeout: 30_000});
         return row;
@@ -491,13 +563,44 @@ exports.EditorialDashboardPage = class EditorialDashboardPage extends MySubmissi
         return this.page.getByRole('dialog', {name: /^Review Details:/});
     }
 
+    /**
+     * The list's heading while a panel or a side window is open over it: the
+     * window's own title then answers the page's heading role.
+     */
+    headingBehindPanel() {
+        return this.page.locator('#app-main h1');
+    }
+
+    /** `expectViewHeading` for the list behind an open panel or side window. */
+    async expectHeadingBehindPanel(name, count) {
+        const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        await expect(this.headingBehindPanel()).toHaveText(
+            new RegExp(`^\\s*${escaped} \\(${count}\\)\\s*$`),
+            {timeout: 30_000}
+        );
+    }
+
+    /**
+     * Leave a recorded decision's page through "View Submission Summary" in
+     * the window that closes it: the dashboard loads anew with the
+     * submission's panel open over the list (U23 Rule 13). Read the list
+     * behind it with `expectHeadingBehindPanel` and `expectViewCount`.
+     */
+    async viewSubmissionSummary() {
+        const link = this.page.getByRole('link', {name: 'View Submission Summary', exact: true});
+        await expect(link).toBeVisible({timeout: 60_000});
+        await link.click();
+        await expect(this.page).toHaveURL(/\/dashboard\/editorial\?.*workflowSubmissionId=\d+/, {timeout: 30_000});
+        await this.expectWorkflowOpen();
+    }
+
     /** Arm a wait for the list's next reload (its submissions fetch — the
-     * "Assigned to me" view fetches `_submissions/assigned`, every other
-     * view `_submissions`); call before the action that should reload the
-     * list and await the promise after it. */
+     * "Assigned to me" view fetches `_submissions/assigned`, the review
+     * views `_submissions/reviews`, the others `_submissions`); call before
+     * the action that should reload the list and await the promise after it. */
     listReload() {
         return this.page.waitForResponse(
-            (r) => r.request().method() === 'GET' && /\/_submissions(\/assigned)?\?/.test(r.url()),
+            (r) => r.request().method() === 'GET' && /\/_submissions(\/assigned|\/reviews)?\?/.test(r.url()),
             {timeout: 30_000}
         );
     }
