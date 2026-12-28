@@ -1561,7 +1561,7 @@ Left out of the scenarios above, by reason:
   - A40 (the words of "Save for Later" in the page's level-1 heading; Rule 7a)
   - A41 ("Show all steps" under the current step's name at phone width; Rule 8a)
   - OMP2 (a second copy address on a press)
-  - OMP4 (a submission made as "Chapter Author" on a press, its refused saves and the hang)
+  - OMP4 (a submission made as "Chapter Author" on a press, its refused saves and the hang; with it, a Production Editor with no other role submitting, and a Journal Manager submitting and staying a manager {OJS OMP})
   - OMP5 (the picked series missing from "Review"'s "For the Editors" panel; Rule 12)
   - OPS2 (a Moderator, or a Site Administrator, with no manager or author role opening the start screen on a preprint server)
   - OPS4 (a manager reading another author's completion screen)
@@ -1634,7 +1634,7 @@ are the source; badges, Impact and Basis:
 | [A40](#a40) | A screen reader reads the button "Save for Later" into the title of every wizard step | 🐞 | minor | — |
 | [A41](#a41) | On a phone, the wizard's "Show all steps" button is hidden under the current step's name | 🐞 | minor | — |
 | [OMP2](#omp2) | A press refuses the comma-separated "Notify Anyone" list its own help text asks for | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
-| [OMP4](#omp4) | On a press, a submission made as "Chapter Author" cannot be completed: its title, files and contributors are refused and the wizard hangs | 🐞 | user-visible · crash: script | — |
+| [OMP4](#omp4) | On a press, a submission made as "Chapter Author" cannot be completed: its title, files and contributors are refused and the wizard hangs | 🐞 | medium · crash: script | issues (claude), 2026-12-28 — re-verified |
 | [OPS3](#ops3) | A preprint author cannot delete their own draft: the wizard's "Cancel" does nothing and My Submissions refuses it | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
 | [OPS5](#ops5) | A can-post preprint submitter gets no acknowledgement email at all | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OPS7](#ops7) | A signed-in user who may not submit to a preprint server reads a raw translation key instead of the reason | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
@@ -2361,7 +2361,7 @@ address, though its own screen says otherwise.
 Basis: probe, 2026-10-01. <sup>[fn-omp2](#fn-omp2)</sup>
 
 <a id="omp4"></a>
-**OMP4 — On a press, a submission made as "Chapter Author" cannot be completed: its title, files and contributors are refused and the wizard hangs** · 🐞 · user-visible · crash: script.
+**OMP4 — On a press, a submission made as "Chapter Author" cannot be completed: its title, files and contributors are refused and the wizard hangs** · 🐞 · medium · crash: script.
 A submitter whose submission is made in the "Chapter Author" role
 expects to fill the wizard in like any author. Instead only the "Cover
 Note to Editor" is kept of what they enter. The title typed on "Make a Submission" is lost without a
@@ -2377,12 +2377,13 @@ Files" with no title and no "Unsaved Changes" dialog, and every later
 save of "Details" is refused the same way. A file added on "Upload Files"
 is refused in its row, "You are not allowed to add and edit these files.",
 and the "Add Contributor" window stays open on "Save". So the submission
-can never be completed.
+can never be completed; ticking "Author" on
+their own profile and starting a new one works.
 Two users can end up in that role: a user with no submitting role, by
 chance, once a manager has edited the Author role ([A23](#a23)), and a user
 whose only author-role group on the press is "Chapter Author". A press's
 "Author" and "Translator" are not affected.
-Basis: probe, 2026-10-19 and 2026-12-24. <sup>[fn-omp4](#fn-omp4)</sup>
+Basis: probe, 2026-10-19, 2026-12-24 and 2026-12-28. <sup>[fn-omp4](#fn-omp4)</sup>
 
 <a id="omp5"></a>
 **OMP5 — A press's "Review" does not show the series the author chose** · ❓ · minor.
@@ -4485,6 +4486,13 @@ Editor" 200, and "Review" showed it. The other fields of "For the Editors"
 that are saved to the publication (metadata, categories, Series) would be
 refused with "Details" by the code; not driven. "Save for Later" pressed
 with nothing changed opened Saved for Later.
+Walked again 2026-12-28 on OMP `main` with a user whose only role is
+"Chapter Author" (kept script
+`shared/playwright/checks/issues/production-editor-wizard-file-type-refused/walk.js`,
+`MODE=chapter`): "Add File" refused as above; with "Author" ticked on the
+profile and a new submission started, "Submission complete". The cause is
+the one a Production editor meets in the wizard, so one report covers both.
+OMP4 issue report: [pkp-e2e#1324](https://github.com/pkp/e2e/issues/1324) ([docs/issues/pkp-lib-10929-production-editor-wizard-file-refused.md](../issues/pkp-lib-10929-production-editor-wizard-file-refused.md)).
 
 <a id="fn-omp5"></a>
 **fn-omp5** — Rule 12, OMP5. Live-probed 2026-12-24, two runs on OMP `main`
