@@ -315,3 +315,13 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **The status after "Unpublish"**: "Unscheduled" ("Unposted" on a preprint server) on the
   version readers would get, so on an item with one version; "Unpublished" on any other
   (U49's spec, Rule 1).
+- **OAI-PMH** has a format `main` does not, `rfc1807`, on a journal; an item has one record
+  whatever its versions (a press, one per publication format, and a new version's formats have
+  new numbers); an article has no "Article Number" (U19's spec, Rules 10, 20, 20a).
+- **"DOI Versioning"** is on a preprint server's "DOIs" tab alone, at "Yes, …"; a journal and
+  a press have no such field.
+- **The hosted journal's "Edit" window** refuses "Save" for a context seeded without a
+  country: pick one first. "Remove" on a journal that has an article with a galley file never
+  finishes and leaves it without its user groups (U59's row): use one without a file.
+- **An uploaded JATS file** is read from an article's galley of a main-text component, not
+  from the workflow's "JATS XML" page (U19's spec, Rule 22).

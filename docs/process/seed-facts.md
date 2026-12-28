@@ -248,10 +248,12 @@ validation-variant server (harness.md) covers the config-file settings.
   `{context}/oai` with a 302 to `{context}/en/oai`; a one-language scratch
   context answers at `{context}/oai` itself. Administration › "System
   Information" shows the install's OAI settings (`oai` 1, the repository
-  identifier, `oai_max_records` 100), read-only. A fresh fleet has no deleted
-  OAI record; on OMP a `publicknowledge` format set "Not Available" leaves one
-  in press 1, which every OMP press's own list then shows (U19 A1), until that
-  book is unpublished.
+  identifier, `oai_max_records` 100), read-only. That identifier is the test
+  database's name with dashes and ".localhost" (`ojs-test-s1-3-5.localhost`
+  for `ojs_test_s1_3_5`), so it differs per slot and version line: read it
+  from Identify. A fresh fleet has no deleted OAI record; on OMP a
+  `publicknowledge` format set "Not Available" leaves one in that press's
+  list until its book is unpublished.
 - The site's "Site Name" is empty in both languages on a fresh install:
   site-level mail reads "an account with, but…", the site home's `<title>` is
   empty, Administration's header shows the application's name as plain text,
