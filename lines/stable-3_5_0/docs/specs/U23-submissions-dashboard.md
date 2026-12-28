@@ -1,6 +1,6 @@
 ---
 name: submissions-dashboard
-status: draft
+status: verified
 ---
 
 # Submissions dashboard (editorial)
@@ -414,7 +414,7 @@ the account's roles, never on which dashboard page it opens from:
     | "Review Request overdue by {days} days" | "Edit Due Date" · "View details" · "Unassign" |
     | "Ongoing review - request accepted" | "Edit Due Date" · "View details" · "Cancel Reviewer" |
     | "Review overdue by {days} days" | "Edit Due Date" · "View details" · "Cancel Reviewer" |
-    | "Review completed on {date}" | "View unread recommendation" (then "View recommendation" once that window has been opened) <sup>v11</sup> |
+    | "Review completed on {date}" | "View unread recommendation" (then "View recommendation" once that reviewer's "Review Details: {title}" window has been opened, even if only before the review came ⚠ [A29](#a29)) <sup>v11</sup> |
     | "Review was confirmed by editor" (confirmed, or thanked by a decision's "Notify Reviewers" step) | "View recommendation" |
     | "Review Request declined on {date}" | "Resend Review Request" · "View details" · "Cancel Reviewer" |
     | "Review request cancelled by editor" | "Reinstate Reviewer" (it opens the window the Reviewers panel's "Reinstate Reviewer" opens) |
@@ -620,15 +620,16 @@ recipe and each scenario's starting state are in its footnote.
    on a journal or press, a fourth titled "Reviewed study" that they are on
    as a reviewer only.
 
-   - **Every view**: walk the "Editor Dashboard" entries: only the assigned
-     submission is listed; the unassigned one appears in no view.
+   - **Every view**: walk the "Editor Dashboard" entries: the assigned
+     submission is listed under the views its state matches; the unassigned
+     one appears in no view.
    - **The search box**: on "Active submissions", type Unassigned into the
      box above the list: "Active submissions (0)"; type Listed in its
      place: "Active submissions (1)", "Listed study".
    - **The submission they authored**: it appears in no view either, and
      typing Authored into the same box gives "Active submissions (0)";
      their "My Submissions as Author" sidebar group lists it.
-   - **The submission they review** {OJS OMP}: the same: no view lists it,
+   - **The submission they review** {OJS OMP}: no entry's badge counts it,
      and typing Reviewed into the box gives "Active submissions (0)".
    - **Control**: Journal Manager: "Active submissions" lists all four
      (three on a preprint server), and "Assigned to me" only the
@@ -746,9 +747,10 @@ recipe and each scenario's starting state are in its footnote.
      they are assigned to, with a chip for the filter above the table.
    - **A role's name, left typed**: press "Clear Filters", then "Filters",
      and type Section Editor in the same field: the list offers the Section
-     Editor; pick nothing and press "Apply Filters": the first suggestion
-     is chosen: the Section Editor's chip shows and the list narrows to
-     their submission.
+     Editor; type their name after it ("Section Editor Sela" for a Section
+     Editor named Sela), pick nothing and press "Apply Filters": the first
+     suggestion is chosen: the Section Editor's chip shows and the list
+     narrows to their submission.
    - **A chip's X**: with that filter still active, set "Days since last
      activity" to 30 and press "Apply Filters", then press the Days chip's
      X: that chip alone goes, the "Assigned To Editor" chip stays, and the
@@ -881,9 +883,9 @@ recipe and each scenario's starting state are in its footnote.
    - **The declined reviewer's popover**: click the icon: "Review Request
      declined on {date}", with "Resend Review Request", "View details" and
      "Cancel Reviewer".
-   - **"View details"**: press it: the "Review Details: {title}" window
-     opens, the one the workflow's Reviewers panel opens for that
-     reviewer; close it.
+   - **"View details"**: press it in the declined reviewer's popover: the
+     "Review Details: {title}" window opens, the one the workflow's
+     Reviewers panel opens for that reviewer; close it.
    - **Reviewer**: one of the two accepts the request.
    - **The accepted request**: back on the list, that reviewer's indicator
      is still a countdown ring; its popover reads "Ongoing review - request
@@ -1300,6 +1302,7 @@ Left out of the scenarios above, by reason:
   - A26 (an assistant's "Assign Editor" opening a window that refuses them; Rule 9d)
   - A27 (the monthly email's limit of 20 not kept; Side effects)
   - A28 (the monthly email listing incomplete submissions; Side effects)
+  - A29 (a review never marked unread once its window was opened before the review came {OJS OMP}; Rule 10)
   - OMP1 (no series filter on a press)
   - OMP2 (a book in External Review showing the Internal Review round's reviewers on its row, most of their buttons refused; Rule 10)
   - *My Submissions*, A9 (the ticks that outlive "Cancel" above the list), A10 (a cancelled upload listed under "Author revisions submitted" {OJS OMP}) and A11 (the empty last page after a deletion) (Rules 2, 12)
@@ -1355,6 +1358,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A20](#a20) | A round whose every reviewer was cancelled or declined reads "All reviews are confirmed and a decision is needed." on the dashboard row | ❓ | user-visible | — |
 | [A23](#a23) | A Section Editor or assistant who has ever been asked for a review finds nothing on the dashboard by an author's name | ❓ | minor | — |
 | [A24](#a24) | A bookmarked filter on a category deleted since shows an empty view with nothing saying a filter is on | ❓ | minor · crash: script | — |
+| [A29](#a29) | A review is never marked unread on the dashboard if an editor opened "View details" while the request was still unanswered | ❓ | minor | — |
 | [OMP1](#omp1) | A press's filter panel never offers a series filter, however many series exist | ❓ | minor | — |
 
 ### All apps
@@ -1623,6 +1627,19 @@ declined.", and its link opens the draft's panel, though its author has not
 submitted it. Expected: not listed until it is submitted.
 Basis: probe + code, 2026-12-28. <sup>a28</sup>
 
+<a id="a29"></a>
+**A29 — A review is not marked unread if its window was opened before the review came** · ❓ · minor.
+A Journal Manager presses "View details" on a reviewer's unanswered request
+and closes the window. The reviewer then accepts and submits the review.
+The reviewer's popover on the dashboard then offers "View recommendation"
+from the start, though no editor has opened the review. Expected: "View unread
+recommendation" until one does. "Review completed on {date}" still shows
+that the review is in. Seen on a journal.
+Question: should opening the window before there is a review count as
+reading it? Lean: 🐞; the button's words are about the recommendation, and
+there was none to read.
+Basis: test run, 2026-12-28. <sup>a29</sup>
+
 ### OMP
 
 <a id="omp1"></a>
@@ -1710,7 +1727,7 @@ scripts are kept as `k1.js` to `k4.js` in
 Unless a note names this version, a probe with an earlier date was driven on
 the apps' development line, and the code it exercised reads the same here.
 Where the code differs, the claim has a note driven on this version (v1 to
-v12, v14, a9, a18, a22 to a28, omp2).
+v12, v14, a9, a18, a22 to a29, omp2).
 
 <a id="fn-a"></a>
 **a — page, ops and role gates.** Page `dashboard`, op `editorial`:
@@ -2655,11 +2672,12 @@ role too. Four submissions by the author: "Listed study" with
 ("Unassigned study"), one submitted by the Section Editor's own account
 ("Authored study"), and on OJS and OMP one moved to review with
 `reviewRounds: [{reviewers: [{username: <se>, status: 'invited'}]}]`
-("Reviewed study"). The negative claims ("appears in no view") are checked
-across every sidebar entry, and through the search box of "Active
-submissions" by the one word no other title holds, since any one word that
-matches lists a submission (Rule 6). The words are the titles', never an
-author's name: this account was asked for a review (A23). Author
+("Reviewed study"). That the unassigned and the authored submission appear
+in no view is checked across every sidebar entry; for the reviewed one the
+entries' badges are read. All three are also looked for through the search
+box of "Active submissions" by the one word no other title holds, since any
+one word that matches lists a submission (Rule 6). The words are the titles',
+never an author's name: this account was asked for a review (A23). Author
 and reviewer legs live-probed 2026-08-26 (fn-c).
 
 <a id="fn-s3"></a>
@@ -2668,7 +2686,10 @@ created with and no `categories`; three active submissions and one
 `published: true` ("Published study"), so narrowing is observable against
 the heading count. "Quokka habitat" is by a second throwaway author with
 `familyName: 'Zephyrine'`; "Lichen growth" has an `abstract` holding
-"wolverine", and no other text of the journal holds that word. No typed word
+"wolverine", and no other text of the journal holds that word. It is seeded
+with a keyword too: a submission seeded with an abstract and no `keywords`,
+`subjects` or `categories` queues no indexing job, and the words of its
+abstract are never found (test runs, 2026-12-28). No typed word
 may stand in another title, abstract or author name of the journal, a seed
 tag added to the titles included. An abstract is searched only once the
 queued jobs have run (v5), so the test drains the queue after the seeds
@@ -2722,9 +2743,9 @@ needs the throwaway Section Editor assigned to one submission
 (`participants: [{username: <se>, role: 'sectionEditor'}]`); the suggest
 list is opened without typing first, then the username is typed and read,
 then the name is typed and picked. The role leg types the app's own name of
-the role ("Section Editor", "Series Editor", "Moderator"); the journal has
-one account with it, so the first suggestion is that account (fn-i,
-2026-12-28).
+the role ("Section Editor", "Series Editor", "Moderator") and reads that the
+account is offered, then types the account's name with it ("Section Editor
+Sela" in the OJS suite) and leaves that typed (fn-i, 2026-12-28).
 The chip's-X leg adds the Days filter at 30 on top (the list empties)
 and drops the Days chip: the editor's chip and its one row are back. The
 "Switching views" bullet opens a stage view, which the filter narrows
@@ -2803,7 +2824,9 @@ an open request — an already-accepted one shows the "Ongoing review -
 request accepted" popover instead, which is what the "accepted request"
 bullet reads after the reviewer's on-screen accept. The declined
 reviewer's icon and popover are the declined row of the Rule 10 table
-(fn-k). "View details" opens the "Review Details: {title}" window (fn-k).
+(fn-k). "View details" opens the "Review Details: {title}" window (fn-k); it
+is pressed on the declined reviewer, because on the one who reviews later it
+would leave "View recommendation" for "The completed review" (A29).
 The cancel leg presses the popover's "Cancel Reviewer", confirms in the
 "Cancel Reviewer" window (fn-k) and reads the cancelled row of the Rule 10
 table after the list refetches; the "Reinstate Reviewer" window is opened
@@ -3382,6 +3405,17 @@ after the line is added.
 Journal Manager and a Section Editor; the link was followed on OJS, one run.
 Code: the same job asks the collector for `filterByIncomplete(false)`, which
 leaves nothing out.
+
+<a id="fn-a29"></a>
+**a29 — A29 evidence.** Test runs 2026-12-28 (OJS, scenario 9, two runs, as
+the Journal Manager): "View details" pressed on an invited reviewer's popover
+and the window closed, then that reviewer accepting and submitting on screen;
+the popover of the completed review held the review type's button and "View
+recommendation". Not driven on OMP, whose lib/pkp is the same commit. Code:
+`PKPReviewerGridHandler::readReview()` stores `REVIEW_ASSIGNMENT_VIEWED` on an
+assignment still `REVIEW_ASSIGNMENT_NEW`, whether or not a review is in, and
+`ReviewAssignment::getStatus()` reads a completed assignment so marked as
+`REVIEW_ASSIGNMENT_STATUS_VIEWED`.
 
 <a id="fn-omp1"></a>
 **omp1 — OMP1 evidence.** OMP's

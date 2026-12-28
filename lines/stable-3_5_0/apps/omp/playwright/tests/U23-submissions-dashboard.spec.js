@@ -402,10 +402,10 @@ test.describe('Submissions dashboard — editorial (U23)', () => {
         });
         const OTHERS = ['Unassigned study', 'Authored study', 'Reviewed study'];
 
-        // Every view: walked, each lists the assigned monograph at most; the
-        // other three appear in none (the heading's count, and the badge's,
-        // bound each absence; Rules 2–3). "All in review stage" is read by its
-        // badge alone.
+        // Every view: the assigned monograph is listed under the views its
+        // state matches and is all their badges count; the heading's count
+        // bounds each absence (Rules 2–3). "All in review stage" is read by
+        // its badge.
         const sePage = await (await asUser(se)).newPage();
         const seDash = new EditorialDashboardPage(sePage, tag);
         await seDash.goto();

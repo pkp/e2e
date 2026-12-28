@@ -315,9 +315,9 @@ test.describe('submissions dashboard', () => {
             reviewRounds: [{reviewers: [{username: se, status: 'invited'}]}],
         });
 
-        // Every view: only the assigned submission is listed (Rule 3); the
-        // unassigned one, the one they authored and the one they review
-        // appear in none of their views.
+        // Every view: the assigned submission is listed under the views its
+        // state matches; the unassigned one and the one they authored appear
+        // in none, and no entry's badge counts the one they review (Rule 3).
         const sePage = await (await asUser(se)).newPage();
         const seDash = new EditorialDashboardPage(sePage, tag);
         await seDash.goto();
@@ -325,6 +325,7 @@ test.describe('submissions dashboard', () => {
         // "Needs editor" and "Declined" are the Journal Manager's alone (Rule 2).
         for (const name of MANAGER_VIEWS.filter((view) => !['Needs editor', 'Declined'].includes(view))) {
             const count = listing.includes(name) ? 1 : 0;
+            await seDash.expectViewCount(name, count);
             await seDash.openView(name);
             await seDash.expectViewHeading(name, count);
             if (count > 0) {

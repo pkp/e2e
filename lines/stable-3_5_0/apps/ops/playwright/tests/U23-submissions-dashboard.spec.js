@@ -516,7 +516,7 @@ test.describe('submissions dashboard (editorial)', () => {
         await dash.openFilters();
         await dash.typeInSuggestField(ASSIGNED_FILTER, 'Moderator');
         await expect(dash.suggestOptions().filter({hasText: 'Mira Keeper'})).toHaveCount(1);
-        await dash.typeInSuggestField(ASSIGNED_FILTER, 'Mira Moderator');
+        await dash.typeInSuggestField(ASSIGNED_FILTER, 'Moderator Mira');
         await expect(dash.suggestOptions()).toHaveText([/Mira Keeper/]);
         await dash.applyFilters();
         await expectList(['Moderated study']);
