@@ -420,6 +420,27 @@ exports.ContributorsScreen = class ContributorsScreen {
     }
 
     /**
+     * Press the open panel's "Save" and return the contributors API's
+     * answer status, whatever it is; the panel is left as the app leaves it.
+     *
+     * @param {import('@playwright/test').Locator} panel from formDialog()
+     * @returns {Promise<number>}
+     */
+    async pressSave(panel) {
+        const answered = this.page.waitForResponse(
+            (r) => r.url().includes('/contributors') && r.request().method() === 'POST',
+            {timeout: 30_000}
+        );
+        await this.saveButton(panel).click();
+        return (await answered).status();
+    }
+
+    /** A page notice (top right) carrying `text`. */
+    notice(text) {
+        return this.page.locator('.app__notifications .pkpNotification').filter({hasText: text});
+    }
+
+    /**
      * The list as someone who may not edit it has it: every named
      * contributor listed (the control), and "Preview" the only button
      * anywhere in the panel, so no "Edit" on any row.

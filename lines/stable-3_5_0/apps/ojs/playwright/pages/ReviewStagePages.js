@@ -1269,6 +1269,20 @@ exports.openFilesToBeReviewed = async function openFilesToBeReviewed(page, modal
 };
 
 /**
+ * Press the Add Reviewer window's top "Close" with nobody chosen, and wait
+ * for it to go, past the modal store's close slot (patterns.md pitfall 4f),
+ * so the next press on the workflow behind it is not lost.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} modal from openAddReviewerModal
+ */
+exports.dismissAddReviewer = async function dismissAddReviewer(page, modal) {
+    await exports.closeSideWindow(modal);
+    await expect(modal).toHaveCount(0, {timeout: 30_000});
+    await exports.pastSideModalCloseWindow(page);
+};
+
+/**
  * Press the Add Reviewer form's "Cancel" and wait for the window to close.
  *
  * @param {import('@playwright/test').Page} page

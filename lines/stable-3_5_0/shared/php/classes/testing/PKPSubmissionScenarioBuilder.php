@@ -260,7 +260,8 @@
  *   owns it; this core refuses the key and runs the overlay's step.
  *
  * - contributors[] {givenName*, familyName?, email*, country?,
- *   competingInterests?} (U72, competingInterests U63): people
+ *   competingInterests?, orcid?, orcidIsVerified?} (U72,
+ *   competingInterests U63, orcid U04): people
  *   with no account on the version's Contributors list, each the wizard's
  *   "Contributors" step "Add Contributor" › "Save" (a person, the "Author"
  *   box of "Contributor Roles" ticked, "Country" default CA) as the
@@ -273,6 +274,8 @@
  *   (the API's own 400 without it). With the setting off the key stores a
  *   statement filed while it was on, which outlives it, so one list may
  *   hold contributors with and without a statement.
+ *   orcid and orcidIsVerified are the pair `author` takes, stored on the
+ *   saved contributor the same way (the window itself has no iD to type).
  * - author.competingInterests (U63): the same box on the submitter's own
  *   entry, "Edit" › "Save" through ::editContributor (ApiCall), the
  *   statement alone (the window's other boxes stay as they stand).
@@ -1372,6 +1375,10 @@ abstract class PKPSubmissionScenarioBuilder
                 // one the suites pick (ContributorPages "Canada").
                 'country' => $text('country', false) ?? 'CA',
                 'competingInterests' => $this->parseCompetingInterests($spec, $locale),
+                // Fixture state, as `author` takes it; orcidIsVerified alone
+                // is refused (there is no iD to verify).
+                'orcid' => $spec->has('orcid') || $spec->has('orcidIsVerified') ? (string) $spec->require('orcid') : null,
+                'orcidIsVerified' => (bool) $spec->get('orcidIsVerified', false),
             ];
         }
         return $plans;
@@ -1541,6 +1548,14 @@ abstract class PKPSubmissionScenarioBuilder
                 'The contributor window\'s "Save" would be refused'
             );
             $answer = ApiCall::answer(self::authorWrite(fn () => $controller->addContributor($request)), $plan['path'], 'The contributor window\'s "Save" was refused');
+            if ($plan['orcid'] !== null) {
+                // The rows the emailed link's landing stores, as for the
+                // submitter's own entry (`author`).
+                self::authorWrite(fn () => Repo::author()->edit(
+                    Repo::author()->get((int) $answer['id']),
+                    UserSeeder::orcidOAuthData($context, $plan['orcid'], $plan['orcidIsVerified'], "contributor-{$answer['id']}")
+                ));
+            }
             $seeded[] = ['id' => (int) $answer['id'], 'email' => $plan['email']];
         }
         return $seeded;
