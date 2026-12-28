@@ -12,11 +12,13 @@
  *
  * Cases: two (two ordinary galleys) · longname (original name of 160 characters) · badsecond (the second galley's
  * content is no base64) · empty (an empty <embed>) · longserver (file_name of 104 characters) · samename (two galleys
- * whose file_name reads the same once cleaned) · nonlatin (file_name without a Latin letter or a dot)
+ * whose file_name reads the same once cleaned) · nonlatin (file_name without a Latin letter or a dot) · noext (original
+ * name without an extension) · phpext (original name ending in .php) · roundtrip (the issue of case two, exported with
+ * tools/importExport.php and imported back as another number; needs two in the same run)
  */
 const fs = require('fs');
 const crypto = require('crypto');
-const {forEachApp, launch, signIn, record, shot, idle, tag, outFile, sql, serverLog, lineScratchContext} = require('../../../probe');
+const {forEachApp, launch, signIn, record, shot, idle, tag, outFile, sql, serverLog, cli, lineScratchContext} = require('../../../probe');
 
 const PDF = (t) => Buffer.from(`%PDF-1.4\n% ${t}\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n`);
 const sha = (b) => crypto.createHash('sha1').update(b).digest('hex').slice(0, 10);
@@ -31,14 +33,19 @@ const CASES = {
     longserver: [g('PDF', `${'journal-of-long-names-volume-one-'.repeat(4).slice(0, 100)}.pdf`)],
     samename: [g('English', 'Whole issue.pdf'), g('French', 'whole_issue.pdf')],
     nonlatin: [g('PDF', '第一期')],
+    noext: [g('PDF', '1-8-PB.pdf', {original: 'volume one'})],
+    phpext: [g('PDF', '1-9-PB.pdf', {original: 'issue.php'})],
 };
+CASES.roundtrip = CASES.two;
 const wanted = (process.env.CASES || Object.keys(CASES).join(',')).split(',');
+
+const day = (n) => `2020-01-${String(n).padStart(2, '0')}`;
 
 const xmlFor = (number, galleys, locale) => `<?xml version="1.0" encoding="UTF-8"?>
 <issue xmlns="http://pkp.sfu.ca" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" published="1" current="0" access_status="1" xsi:schemaLocation="http://pkp.sfu.ca native.xsd">
   <issue_identification><volume>9</volume><number>${number}</number><year>2020</year></issue_identification>
-  <date_published>2020-01-0${number}</date_published>
-  <last_modified>2020-01-0${number}</last_modified>
+  <date_published>${day(number)}</date_published>
+  <last_modified>${day(number)}</last_modified>
   <issue_galleys>
 ${galleys.map((x) => `    <issue_galley locale="${locale}"><label>${x.label}</label><issue_file><file_name>${x.fileName}</file_name><file_type>application/pdf</file_type><file_size>${x.content.length}</file_size><content_type>1</content_type><original_file_name>${x.original}</original_file_name><date_uploaded>2020-01-01</date_uploaded><date_modified>2020-01-01</date_modified><embed encoding="base64">${x.embed ?? x.content.toString('base64')}</embed></issue_file></issue_galley>`).join('\n')}
   </issue_galleys>
@@ -72,8 +79,17 @@ forEachApp(async (app) => {
             const number = i + 1;
             const from = log.mark();
             const file = outFile(`${name}.xml`);
-            fs.writeFileSync(file, xmlFor(number, CASES[name], locale));
             const r = (out.cases[name] = {});
+            if (name === 'roundtrip') {
+                const source = sql(app, `select issue_id from issues where journal_id = ${journal} and number = '1'`).trim();
+                const run = cli(app, 'tools/importExport.php', ['NativeImportExportPlugin', 'export', file, ctx.path, 'issue', source]);
+                r.export = {code: run.code, stderr: flat(run.stderr)};
+                const xml = fs.readFileSync(file, 'utf8');
+                r.exportedNames = [...xml.matchAll(/<(?:original_)?file_name>([^<]*)</g)].map((m) => m[1]);
+                fs.writeFileSync(file, xml.replace(/<number>1<\/number>/, `<number>${number}</number>`));
+            } else {
+                fs.writeFileSync(file, xmlFor(number, CASES[name], locale));
+            }
             try {
                 await page.goto(app.url(`/index.php/${ctx.path}/management/importexport/plugin/NativeImportExportPlugin`));
                 await idle(page);
