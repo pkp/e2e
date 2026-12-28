@@ -1,0 +1,77 @@
+--- a/lib/pkp/classes/migration/install/UserCommentsMigration.php
++++ b/lib/pkp/classes/migration/install/UserCommentsMigration.php
+@@ -33,7 +33,7 @@
+             $table->bigInteger('user_id')->comment('ID of the user that made the comment.');
+             $table->bigInteger('context_id')->comment('ID of the context (e.g., journal) the comment belongs to.');
+             $table->bigInteger('publication_id')->comment('ID of the publication that the comment belongs to.');
+-            $table->text('comment_text')->comment('The comment text.');
++            $table->mediumText('comment_text')->comment('The comment text.');
+             $table->boolean('is_approved')->default(false)->comment('Boolean indicating if the comment is approved.');
+             $table->timestamps();
+ 
+@@ -62,7 +62,7 @@
+             $table->bigInteger('user_comment_report_id')->autoIncrement()->comment('Primary key.');
+             $table->bigInteger('user_comment_id')->comment('ID of the user comment that the reported was created for.');
+             $table->bigInteger('user_id')->comment('ID of the user that made the report.');
+-            $table->text('note')->comment('Reason for the report.');
++            $table->mediumText('note')->comment('Reason for the report.');
+             $table->timestamps();
+ 
+             $table->foreign('user_comment_id')
+--- /dev/null
++++ b/lib/pkp/classes/migration/upgrade/v3_6_0/I11769_UserCommentTextType.php
+@@ -0,0 +1,44 @@
++<?php
++
++/**
++ * @file classes/migration/upgrade/v3_6_0/I11769_UserCommentTextType.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class I11769_UserCommentTextType
++ *
++ * @brief Migration that changes the column type of `user_comments.comment_text` and `user_comment_reports.note` to mediumText to allow for longer text.
++ */
++
++namespace PKP\migration\upgrade\v3_6_0;
++
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++use PKP\migration\Migration;
++
++class I11769_UserCommentTextType extends Migration
++{
++    /**
++     * @inheritDoc
++     */
++    public function up(): void
++    {
++        Schema::table('user_comments', function (Blueprint $table) {
++            $table->mediumText('comment_text')->comment('The comment text.')->change();
++        });
++
++        Schema::table('user_comment_reports', function (Blueprint $table) {
++            $table->mediumText('note')->comment('Reason for the report.')->change();
++        });
++    }
++
++    /**
++     * @inheritDoc
++     */
++    public function down(): void
++    {
++        throw new \PKP\install\DowngradeNotSupportedException();
++    }
++}
+--- a/dbscripts/xml/upgrade.xml
++++ b/dbscripts/xml/upgrade.xml
+@@ -229,6 +229,7 @@
+ 		<migration class="PKP\migration\upgrade\v3_6_0\I13109_PermitPublishedMetadataEdit" />
+ 		<migration class="PKP\migration\upgrade\v3_6_0\I13213_TaskTemplateForeignConstraint"/>
+ 		<migration class="PKP\migration\upgrade\v3_6_0\I12813_UpdateAuthorResponseAndSubmissionCommentTextType"/>
++		<migration class="PKP\migration\upgrade\v3_6_0\I11769_UserCommentTextType"/>
+ 		<migration class="PKP\migration\upgrade\v3_6_0\I12994_CompetingInterestsDeclared" />
+         <migration class="APP\migration\upgrade\v3_4_0\I11759_RemoveDuplicateFilters"/>
+ 		<migration class="APP\migration\upgrade\v3_6_0\I7527_IdentityMetadata" />

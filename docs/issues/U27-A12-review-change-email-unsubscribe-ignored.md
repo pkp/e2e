@@ -12,7 +12,7 @@
 - **Upstream** pkp/pkp-lib#14131 (open), the same fault on OJS 3.5.0-7, met on its own; it names the new-version email too and asks for the footer to go from both
 - **Tracked in** spec U27 [A12](https://github.com/pkp/e2e/blob/main/docs/specs/U27-reviewer-assignment-and-management.md#a12)
 - **Checked** 2026-10-03, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
 
 ## Summary
 
