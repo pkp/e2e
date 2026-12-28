@@ -1341,7 +1341,7 @@ unless its Basis line says otherwise.
 | [A27](#a27) | An API request with a malformed key is refused with "{$error}" where the reason should be | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
 | [A28](#a28) | An email-change "reject" link mailed before the upgrade ends on a blank error page, the request still pending | 🐞 | low · crash: server | issues (claude), 2026-12-08 — re-verified |
 | [A29](#a29) | A change to "Reviewing interests" alone is lost with no question when another tab is pressed or the page is reloaded | 🐞 | low | — |
-| [A30](#a30) | "confirm" for an email address another account has taken meanwhile ends on a blank page | 🐞 | medium · crash: server | — |
+| [A30](#a30) | The "confirm" link of an email change opens a blank page once another account has the address | 🐞 | medium · crash: server | issues (claude), 2026-12-28 — re-verified |
 | [A31](#a31) | "Cancel" beside a pending email change drops what was typed on the Contact tab, unasked | 🐞 | low | — |
 | [A32](#a32) | "Save" on the Roles tab moves away under the press when the interest being typed fills the line | 🐞 | low | — |
 | [A33](#a33) | An interest still being typed at "Save" is left out while the box suggests something for it | 🐞 | low | — |
@@ -1788,13 +1788,20 @@ gets the question.
 Basis: probe, 2026-12-25. <sup>[f-a29](#fn-a29)</sup>
 
 <a id="a30"></a>
-**A30 — "confirm" for an address taken meanwhile ends on a blank page** · 🐞 · medium · crash: server.
-Two users ask for the same free email address, and one confirms first. The
-other's "confirm" link then fails on the server and shows a blank page,
-each time. Their address stays and the request stays pending until they
-press "Cancel". Nothing says that the address is taken; their next Profile
-page even says "Your changes have been saved."
-Basis: probe, 2026-12-25. <sup>[f-a30](#fn-a30)</sup>
+**A30 — The "confirm" link of an email change opens a blank page once another account has the address** · 🐞 · medium · crash: server.
+A user asks for a new email address on their Profile page. The "confirm"
+link is mailed to their old address, and before they open it another
+account takes the new one. The link then fails on the server and shows a
+blank page, where the user should be told that the address is in use.
+
+Their account keeps its old address, which is right, but nothing says
+why. The next Profile page they open even says "Your changes have been
+saved." The link keeps failing until the other account gives the address
+up.
+
+Two users who ask for the same free address meet it too: the first to
+confirm gets it, and the other's link fails.
+Basis: probe, 2026-12-28. <sup>[f-a30](#fn-a30)</sup>
 
 <a id="a31"></a>
 **A31 — "Cancel" beside a pending email change drops what was typed on the tab** · 🐞 · low.
@@ -3581,6 +3588,7 @@ it is free, and the request dies before the invitation is marked accepted.
 Live-probed 2026-12-25 (claim check), all three apps
 (`shared/playwright/checks/U03/I1225a/i1225a.js`):
 `GET index/en/invitation/accept` 500, twice; the invitation stayed PENDING.
+Issue report: [docs/issues/U03-A30-email-change-confirm-address-taken-blank-page.md](../issues/U03-A30-email-change-confirm-address-taken-blank-page.md).
 
 <a id="fn-a31"></a>
 **f-a31** — `ProfileTabHandler::saveContact()` answers the "Cancel" with the

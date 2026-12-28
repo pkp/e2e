@@ -1,0 +1,80 @@
+--- a/lib/pkp/classes/invitation/invitations/changeProfileEmail/ChangeProfileEmailInvite.php
++++ b/lib/pkp/classes/invitation/invitations/changeProfileEmail/ChangeProfileEmailInvite.php
+@@ -16,6 +16,7 @@
+ 
+ use APP\core\Application;
+ use APP\facades\Repo;
++use Closure;
+ use Exception;
+ use Illuminate\Mail\Mailable;
+ use PKP\facades\Locale;
+@@ -149,9 +150,19 @@
+      */
+     public function getValidationRules(ValidationContext $validationContext = ValidationContext::VALIDATION_CONTEXT_DEFAULT): array
+     {
+-        return [
+-            'newEmail' => 'required|email',
+-        ];
++        $rules = ['required', 'email'];
++
++        // The address was free when the change was requested; another account may have taken it since.
++        if ($validationContext === ValidationContext::VALIDATION_CONTEXT_FINALIZE) {
++            $rules[] = function (string $attribute, mixed $value, Closure $fail) {
++                $owner = Repo::user()->getByEmail($value, true);
++                if ($owner && (int) $owner->getId() !== $this->getUserId()) {
++                    $fail(__('user.register.form.emailExists'));
++                }
++            };
++        }
++
++        return ['newEmail' => $rules];
+     }
+ 
+     /**
+--- a/lib/pkp/classes/invitation/invitations/changeProfileEmail/handlers/ChangeProfileEmailInviteRedirectController.php
++++ b/lib/pkp/classes/invitation/invitations/changeProfileEmail/handlers/ChangeProfileEmailInviteRedirectController.php
+@@ -19,8 +19,10 @@
+ use PKP\core\PKPApplication;
+ use PKP\invitation\core\enums\InvitationAction;
+ use PKP\invitation\core\enums\InvitationStatus;
++use PKP\invitation\core\enums\ValidationContext;
+ use PKP\invitation\core\InvitationActionRedirectController;
+ use PKP\invitation\invitations\changeProfileEmail\ChangeProfileEmailInvite;
++use PKP\notification\Notification;
+ 
+ class ChangeProfileEmailInviteRedirectController extends InvitationActionRedirectController
+ {
+@@ -37,9 +39,6 @@
+ 
+         $user = Repo::user()->get($this->invitation->getUserId());
+ 
+-        $notificationManager = new NotificationManager();
+-        $notificationManager->createTrivialNotification($user->getId());
+-
+         $url = PKPApplication::get()->getDispatcher()->url(
+             PKPApplication::get()->getRequest(),
+             PKPApplication::ROUTE_PAGE,
+@@ -51,8 +50,23 @@
+             ]
+         );
+ 
++        $notificationManager = new NotificationManager();
++
++        if (!$this->getInvitation()->validate([], ValidationContext::VALIDATION_CONTEXT_FINALIZE)) {
++            // Tell whoever is signed in; a signed-out user is told after signing in.
++            $notificationManager->createTrivialNotification(
++                ($request->getUser() ?? $user)->getId(),
++                Notification::NOTIFICATION_TYPE_ERROR,
++                ['contents' => $this->getInvitation()->getErrors()->first()]
++            );
++            $request->redirectUrl($url);
++            return;
++        }
++
+         $this->getInvitation()->finalize();
+ 
++        $notificationManager->createTrivialNotification($user->getId());
++
+         $request->redirectUrl($url);
+     }
+ 
