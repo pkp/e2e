@@ -1,6 +1,6 @@
 ---
 name: oai-pmh
-status: draft
+status: verified
 ---
 
 # OAI-PMH {OJS OMP OPS}

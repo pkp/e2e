@@ -3,8 +3,8 @@
  * @file lines/stable-3_5_0/apps/ojs/playwright/tests/U19-oai-pmh.spec.js
  *
  * OAI-PMH: the OJS suite of stable-3_5_0, one test per canonical scenario,
- * S1–S12: S1–S6, S11 and S12 common to the three apps with their {OJS}
- * bullets inline ("Future Tides" scheduled in an unpublished issue, four
+ * S1–S12, and four `test.fixme`s: S1–S6, S11 and S12 common to the three
+ * apps with their {OJS} bullets inline ("Future Tides" scheduled in an unpublished issue, four
  * formats, S3's empty journal, S5's "Odd Notes" with its sections named by
  * their number, S12's license terms and MARC title), S7 {OJS OPS} ("Enable
  * OAI"), S8–S10 {OJS} (MARC and RFC1807, JATS, subscriptions and DRIVER).
@@ -14,6 +14,15 @@
  * record of everything else left out): A3, A4, A5, A6, A7, A10, A12, A14,
  * A15, A17, A19, A21, A23, A24, A28, A29, A30, A31, A32, A33. A9 is read as
  * S10 states it.
+ *
+ * Four `test.fixme`s stand beside S2, S9 (two) and S11 for faults of this
+ * version alone, each asserting what should happen (docs/tracking/ci-triage.md,
+ * the three rows "Found by the 3.5 build-out of U19"): the addresses a
+ * journal's record gives at the site-wide address (the paragraph under the
+ * Dublin Core table), the volume of an uploaded JATS file that has its own
+ * (Rule 22a), the collection year of an issue that shows none (the JATS
+ * record), and the datestamp after a new version is unpublished (Rules 5b,
+ * 20a). The ordinary tests read none of the four.
  *
  * Seeding: scenario endpoints only, as footnote s says; publicknowledge and
  * the seeded roster are not used. Every scenario runs on its own scratch
@@ -48,6 +57,8 @@
  * every setting changed is a scratch journal's own.
  */
 const {execFileSync} = require('child_process');
+const fs = require('fs');
+const path = require('path');
 const {test, expect} = require('../support/fixtures.js');
 const {
     SITE_PATH,
@@ -70,7 +81,8 @@ const {
     siteContactEmail,
 } = require('../../../../shared/playwright/pages/OaiPages.js');
 const {AccessSettings} = require('../../../../shared/playwright/pages/SubscriptionsPages.js');
-const {PublishScreen} = require('../pages/PublishSchedulePages.js');
+const {GalleyManager} = require('../../../../shared/playwright/pages/GalleysPages.js');
+const {PublishScreen, IssuesScreen} = require('../pages/PublishSchedulePages.js');
 
 const M = O.messages;
 const KIND = 'article';
@@ -430,6 +442,29 @@ test.describe('OAI-PMH', () => {
 
         // Control: "Hill Notes" does (Rule 15).
         expectLiveRecord(await hillOai.getRecord(mountainId), mountainId, 'Mountain Air', 'Hill Notes, Mountain Air');
+    });
+
+    // The app's fault, stated under the Dublin Core table: at the site-wide
+    // address a journal's record gives the article's and the galleys'
+    // addresses with "index" where the journal's path belongs. Enabled when
+    // they are the journal's own there too.
+    test.fixme('S2: a record read at the site-wide address gives the article\'s own addresses (the Dublin Core record: they say "index" for the journal\'s path; ci-triage "Found by the 3.5 build-out of U19")', async ({ojsApi, baseURL}, testInfo) => {
+        const tag = makeTag('2f', testInfo);
+        await seedJournal(ojsApi, tag);
+        const tidal = await seedArticle(ojsApi, tag, 'Tidal Patterns', {published: true, galleys: PDF});
+        const oai = new OaiRepository(String(baseURL), tag);
+        const site = new OaiRepository(String(baseURL), SITE_PATH);
+        const tidalId = oaiIdentifier(await repositoryIdentifierOf(oai), KIND, tidal.submissionId);
+        const articlePage = `${baseURL}/index.php/${tag}/article/view/${tidal.submissionId}`;
+        const own = {identifier: [articlePage], relation: [`${articlePage}/${tidal.galleys[0].id}`]};
+        const addressesAt = async (from, what) => {
+            const answer = await from.getRecord(tidalId);
+            expectLiveRecord(answer, tidalId, 'Tidal Patterns', what);
+            const {dc} = /** @type {any} */ (recordOf(answer, tidalId));
+            return {identifier: dc.identifier, relation: dc.relation};
+        };
+        expect(await addressesAt(oai, 'at the journal\'s address'), 'Control: at the journal\'s address').toEqual(own);
+        expect(await addressesAt(site, 'at the site-wide address'), 'at the site-wide address').toEqual(own);
     });
 
     test('S3: Records follow publishing', async ({asUser, ojsApi, page, baseURL}, testInfo) => {
@@ -1231,6 +1266,69 @@ test.describe('OAI-PMH', () => {
         expectRefusal(await oai.getRecord(tidalId, 'jats'), 'cannotDisseminateFormat', M.jatsUnavailable, 'Tidal Patterns, unticked again');
     });
 
+    // The app's fault, stated in Rule 22a: the journal's volume is written
+    // after the one an uploaded JATS file already has, "1" becoming "11".
+    // Enabled when the record carries the issue's volume once.
+    test.fixme('S9: an uploaded JATS file that has a volume is handed out with the issue\'s volume once (Rule 22a: "1" becomes "11"; ci-triage "Found by the 3.5 build-out of U19")', async ({asUser, ojsApi, baseURL}, testInfo) => {
+        test.slow();
+        const tag = makeTag('9f', testInfo);
+        await seedJournal(ojsApi, tag, {
+            manager: true,
+            plugins: {oaimetadataformatplugin_jats: {enabled: true}},
+            issues: [{volume: 1, number: 2, year: 2026, published: true}],
+        });
+        const marked = await seedArticle(ojsApi, tag, 'Marked Tides', {decisions: ['skipExternalReview', 'sendToProduction'], galleys: XML});
+        // The fixture has no volume: the manager puts a file with one in its
+        // place ("Change File"), then publishes.
+        const fixture = fs.readFileSync(path.join(__dirname, '../fixtures/files/article.xml'), 'utf8');
+        const withVolume = fixture.replace('</pub-date>', '</pub-date>\n      <volume>1</volume>');
+        expect(withVolume).toContain('<volume>1</volume>');
+        const manager = await actorPage(asUser, `${tag}mg`);
+        const pub = new PublishScreen(manager, tag);
+        const galleys = new GalleyManager(manager, pub);
+        await galleys.open(marked.submissionId);
+        await galleys.changeFile('XML', {name: 'volume.xml', mimeType: 'text/xml', buffer: Buffer.from(withVolume)});
+        await pub.selectPage('Title & Abstract');
+        await pub.pressPublishAndPickIssue('Vol. 1 No. 2 (2026)');
+        await pub.confirmPublishing('Publish');
+        await pub.expectPublicationStatus('Published');
+
+        const oai = new OaiRepository(String(baseURL), tag);
+        const markedId = oaiIdentifier(await repositoryIdentifierOf(oai), KIND, marked.submissionId);
+        const answer = await oai.getRecord(markedId, 'jats');
+        expect(answer.error).toBeNull();
+        const jats = String(recordOf(answer, markedId)?.metadata);
+        expect(inside(jats, 'body'), 'the file is what is handed out').toContain('The body text of the JATS fixture, one paragraph.');
+        const volumes = [...inside(jats, 'article-meta').matchAll(/<volume(?:\s[^>]*)?>([^<]*)<\/volume>/g)].map((m) => m[1]);
+        expect(volumes, 'the volume').toEqual(['1']);
+    });
+
+    // The app's fault, stated in "The JATS record": the collection year of an
+    // article whose issue shows no year has a "%" in front. Enabled when it is
+    // the year the issue was published. The issue is of 2026, published in
+    // 2025, so the two years are told apart.
+    test.fixme('S9: the collection year of an article whose issue shows no year is the year the issue was published (the JATS record: it reads "%2025"; ci-triage "Found by the 3.5 build-out of U19")', async ({asUser, ojsApi, baseURL}, testInfo) => {
+        test.slow();
+        const tag = makeTag('9y', testInfo);
+        const issue = {volume: 1, number: 2, year: 2026};
+        await seedJournal(ojsApi, tag, {
+            manager: true,
+            plugins: {oaimetadataformatplugin_jats: {enabled: true}},
+            issues: [{...issue, published: true, datePublished: '2025-02-20'}],
+        });
+        const tidal = await seedArticle(ojsApi, tag, 'Tidal Patterns', {published: true, issue, galleys: PDF});
+        const oai = new OaiRepository(String(baseURL), tag);
+        const tidalId = oaiIdentifier(await repositoryIdentifierOf(oai), KIND, tidal.submissionId);
+        const collectionYear = async () => {
+            const answer = await oai.getRecord(tidalId, 'jats');
+            expect(answer.error).toBeNull();
+            return String(recordOf(answer, tidalId)?.metadata).match(/<pub-date date-type="collection">\s*<year>([^<]*)<\/year>/)?.[1];
+        };
+        expect(await collectionYear(), 'Control: the issue shows its year').toBe('2026');
+        await new IssuesScreen(await actorPage(asUser, `${tag}mg`), tag).hideYear('Vol. 1 No. 2 (2026)');
+        expect(await collectionYear(), 'the issue shows no year').toBe('2025');
+    });
+
     test('S10: A journal that sells subscriptions, and one that does not publish online', async ({asUser, ojsApi, page, baseURL}, testInfo) => {
         test.slow();
         test.setTimeout(240_000);
@@ -1460,6 +1558,41 @@ test.describe('OAI-PMH', () => {
 
         // Control: "Hill Notes" does not hold it (Rule 15).
         expectRefusal(await hillOai.getRecord(tidalId), 'idDoesNotExist', M.noIdentifier, 'Hill Notes, Tidal Patterns');
+    });
+
+    // The app's fault, stated in Rules 5b and 20a: unpublishing a new version
+    // takes the record back to the earlier version's datestamp, so a harvester
+    // that took the new version is not told it was withdrawn. Enabled when the
+    // datestamp moves to the moment of the unpublishing.
+    test.fixme('S11: a new version unpublished moves the record\'s datestamp on (Rules 5b, 20a: it goes back to the earlier version\'s; ci-triage "Found by the 3.5 build-out of U19")', async ({asUser, ojsApi, baseURL}, testInfo) => {
+        test.slow();
+        const tag = makeTag('11f', testInfo);
+        await seedJournal(ojsApi, tag, {manager: true});
+        const tidal = await seedArticle(ojsApi, tag, 'Tidal Patterns', {published: true, galleys: PDF});
+        const oai = new OaiRepository(String(baseURL), tag);
+        const tidalId = oaiIdentifier(await repositoryIdentifierOf(oai), KIND, tidal.submissionId);
+        const stampOf = async (title) => {
+            const answer = await oai.getRecord(tidalId);
+            expectLiveRecord(answer, tidalId, title, `the record of ${title}`);
+            return Date.parse(/** @type {any} */ (recordOf(answer, tidalId)).header.datestamp);
+        };
+        const firstStamp = await stampOf('Tidal Patterns');
+        const pub = new PublishScreen(await actorPage(asUser, `${tag}mg`), tag);
+        await openTitlePage(pub, tidal.submissionId);
+        await pub.createNewVersion();
+        await pub.selectPage('Title & Abstract');
+        await pub.expectVersion(2);
+        await pub.saveTitle('Tidal Patterns (revised)');
+        await publishShown(pub, 'Publish');
+        const secondStamp = await stampOf('Tidal Patterns (revised)');
+        expect(secondStamp, 'Control: the new version moved it').toBeGreaterThan(firstStamp);
+
+        // The stamps are kept to the second: unpublish in a later one.
+        await expect
+            .poll(async () => Date.parse(String((await oai.identify()).responseDate)), {timeout: 10_000})
+            .toBeGreaterThan(secondStamp);
+        await pub.unpublish();
+        expect(await stampOf('Tidal Patterns'), 'the datestamp after the unpublishing').toBeGreaterThan(secondStamp);
     });
 
     test('S12: A journal in two languages', async ({asUser, ojsApi, browser, baseURL}, testInfo) => {

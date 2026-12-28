@@ -35,7 +35,7 @@ const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {uploadViaWizard} = require('./ReviewStagePages.js');
-const {waitForJQueryIdle} = require('../support/legacy.js');
+const {waitForJQueryIdle, waitForLegacyFormSettled} = require('../support/legacy.js');
 
 const ISSUE_WINDOW = 'Select an issue to schedule for publication';
 const CONFIRMATION_WINDOW = 'Schedule For Publication';
@@ -443,6 +443,31 @@ exports.IssuesScreen = class IssuesScreen extends BasePage {
     /** "Back Issues": unpublish an issue. */
     async unpublish(issue) {
         await this.act('Back Issues', issue, 'Unpublish Issue');
+    }
+
+    /**
+     * "Back Issues" › an issue's title › "Issue Data": untick the box that
+     * shows the "Year" and "Save"; the list then names the issue without it.
+     */
+    async hideYear(issue) {
+        const panel = await this.open('Back Issues');
+        await panel.getByRole('link', {name: issue, exact: true}).click();
+        const window = this.page.getByRole('dialog', {name: /^Issue Management/});
+        await window.getByRole('tab', {name: 'Issue Data', exact: true}).click();
+        const form = window.locator('form#issueForm');
+        const box = form.locator('input[name="showYear"]');
+        await expect(box).toBeChecked({timeout: 30_000});
+        await waitForLegacyFormSettled(this.page, window);
+        await box.uncheck();
+        const saved = this.page.waitForResponse(
+            (r) => r.request().method() === 'POST' && /update-issue/.test(r.url()),
+            {timeout: 30_000}
+        );
+        await form.getByRole('button', {name: 'Save', exact: true}).click();
+        expect((await saved).ok(), 'the "Issue Data" save').toBe(true);
+        await waitForJQueryIdle(this.page);
+        const list = await this.open('Back Issues');
+        await expect(list.getByRole('link', {name: issue.replace(/ \(\d+\)$/, ''), exact: true})).toBeVisible({timeout: 30_000});
     }
 
     /** "Future Issues": delete an issue. */
