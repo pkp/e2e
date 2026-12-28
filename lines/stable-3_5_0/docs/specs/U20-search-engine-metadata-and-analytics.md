@@ -1,6 +1,6 @@
 ---
 name: search-engine-metadata-and-analytics
-status: draft
+status: verified
 ---
 
 # Search-engine metadata & analytics {OJS OMP OPS}
