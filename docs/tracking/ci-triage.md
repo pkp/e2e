@@ -318,6 +318,14 @@ trips.
   `aria-selected="false"`, still disabled, for 30 s
   (`lines/stable-3_5_0/shared/playwright/pages/ReviewerPages.js:361`). Once;
   the trace was not read.
+  Again 2026-12-28 on `stable-3_5_0`, the same line of the page object: OJS
+  U37 S11 "reviewers and the Author on a review stage", first attempt red
+  and the retry green (dispatch
+  [52293494673](https://github.com/pkp-e2e-bot/e2e/actions/runs/52293494673),
+  ojs 2/3, the U20 build, which touches neither). The page kept from the
+  red attempt shows step 1 with "Save and continue" in place of "Accept
+  Review, Continue to Step #2", and the tab "2. Guidelines" still disabled.
+  Not diagnosed: the second sighting on 3.5, so the housekeeping session's.
 - **CI worker server refusing connections during the login smoke** (OJS
   job, once). The U06 push's run 34773613958 (2026-09-13, `main`) failed
   its OJS job on the shared login smoke alone: `socket hang up` on the
