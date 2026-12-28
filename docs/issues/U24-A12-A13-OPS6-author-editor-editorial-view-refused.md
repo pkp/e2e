@@ -1,6 +1,6 @@
 # An editor who is also a submission's author lands in its editorial view from a discussion email, and its controls fail
 
-- **Severity** medium
+- **Severity** low
 - **Effort** small
 - **Kind** intention gap
 - **Affects**
@@ -8,59 +8,59 @@
   - 3.5: OJS, OMP, OPS
   - 3.4: none (code; no editorial dashboard, the workflow page refuses them)
   - 3.3: none (code; as 3.4)
-- **Introduced** `pkp/ui-library#418` for `pkp/pkp-lib#7495` · [619f90a9a3](https://github.com/pkp/ui-library/commit/619f90a9a38cf0e88aab74bd0b081ea4b7ed9f70) · 2024-10-03 (the dashboard opens the workflow from its address for anyone) and `pkp/ui-library#547` for `pkp/pkp-lib#10768` · [2805cd9d46](https://github.com/pkp/ui-library/commit/2805cd9d46194ed6e180412ed706201ca8850666) · 2025-03-06 (the "cannot access" rule, applied to the list only) · Jarda Kotěšovec (jardakotesovec)
-- **Upstream** none found (2026-10-21)
+- **Introduced** `pkp/ui-library#364` for `pkp/pkp-lib#7495` · [0034beaf80](https://github.com/pkp/ui-library/commit/0034beaf8079b3c8ab2df0aba6ee5dac5cb8b28f) · 2024-06-18 (the dashboard opens a submission from its address, for anyone), `pkp/ui-library#412` for `pkp/pkp-lib#7495` · [f77229c3bf](https://github.com/pkp/ui-library/commit/f77229c3bf383292c840fe98c77dba66cac6402b) · 2024-09-19 (what it opens becomes the editorial workflow) and `pkp/ui-library#547` for `pkp/pkp-lib#10768` · [2805cd9d46](https://github.com/pkp/ui-library/commit/2805cd9d46194ed6e180412ed706201ca8850666) · 2025-03-06 (the "cannot access" rule, applied to the list only) · Jarda Kotěšovec (jardakotesovec)
+- **Upstream** none found (2026-12-28)
 - **Tracked in** spec U24 [A12](https://github.com/pkp/e2e/blob/main/docs/specs/U24-workflow-screen-and-stage-access.md#a12), [A13](https://github.com/pkp/e2e/blob/main/docs/specs/U24-workflow-screen-and-stage-access.md#a13), [OPS6](https://github.com/pkp/e2e/blob/main/docs/specs/U24-workflow-screen-and-stage-access.md#ops6)
-- **Checked** 2026-10-21, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Checked** 2026-12-28, each branch's tip (the commits in Evidence)
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
+
+Update 2026-12-28: walked again at every stage, which widened the reach;
+the mailed discussion can be answered in that view, so the severity goes
+from medium to low.
 
 ## Summary
 
-A journal, press or preprint server's editor or manager who is also one
-of a submission's authors, assigned to it only as its author, is told
-on the editorial dashboard's "Active submissions" that they "cannot
-access this submission" and should go to "My Submissions". Yet the
-link in the last line of every discussion email they get about it,
-"Reply to this comment at #…", opens the submission's editorial view,
-and so does its editorial address typed or bookmarked.
+When someone with an editorial role is also the author of a submission,
+and is assigned to it only as its author, the link at the end of every
+discussion email about it ("Reply to this comment at #…") opens the
+submission's editorial view instead of their author's view.
 
-In that view the controls fail one after another. On a review round an
-"Error" dialog reading "You are not allowed to access these files."
-sits over the panel, and "Files for Review" lists nothing. A manager or
-editor is offered the decision buttons: "Request Revisions" opens its
-window, and its "Next" ends on the page "You do not have permission to
-record this decision on this submission.". On a preprint server "Post
-the preprint" does nothing.
+There they can read and answer the discussion, but an "Error" dialog,
+"You are not allowed to access these files.", covers every review round,
+"Copyediting" and "Production" of a journal or press until they press
+"OK", and "Schedule For Publication" or "Post the preprint" does nothing.
+Managers and editors, on a preprint server too, are also offered the
+decision buttons, and each one ends on a refusal; section editors, series
+editors, moderators and assistants are not offered them.
 
-The user reaches their own author's view from "My Submissions". The
-same happens to a section editor (series editor, moderator) or an
-assistant who is the submission's author, without the decision
-buttons.
+One missing check lies behind all of it: the dashboard's list keeps these
+users out of the editorial view, and the address the email links does not.
 
 ## Impact
 
-- **Lost**: no data. The server refuses every editorial action, as it
-  should for an author; what is lost is the user's way to the
-  discussion they were mailed about, and their time.
-- **Who**: anyone holding an editorial role in the journal, press or
-  server who is also an author there: an editor's own editorial, a
-  manager's article. On a journal the manager-level roles are "Journal
-  manager", "Journal editor" and "Production editor"; on a press "Press
-  manager", "Press editor" and "Production editor"; on a preprint server
-  "Preprint Server manager". They meet it each time an editor opens a
-  discussion with them, through the email.
-- **Way round**: open the submission from "My Submissions", as the
-  dashboard's notice says.
+- **Lost**: nothing is lost, and a refused decision records nothing. The
+  view shows the author controls they may not use, and lacks what they
+  have as the author: their publication pages, the editor's
+  notifications and the response to the reviewers.
+- **Who**: anyone with an editorial or assistant role in the journal,
+  press or server who is assigned to a submission there only as its
+  author: an editor's own editorial, a manager's article.
+- **Way round**: open the submission from "My Submissions". The notice
+  that says so is on the editorial dashboard's list, which the email's
+  link skips; the view it opens does not name the way.
 
-Medium: a link the app mails this user at every discussion leads to a
-view that misleads and refuses, with a way round on screen. It would be
-high if the author could not reach their submission at all.
+Low: the task the email asks for gets done in the view it opens, and the
+controls refused there are ones the author is not meant to have. It would
+be medium if the author could not answer the discussion there, or if
+the view recorded something wrong.
 
 ## Steps to reproduce
 
 Preconditions:
 
-- PKP's default test dataset for `main`, OJS, journal `publicknowledge`.
+- PKP's default test dataset for `main`, or the one for `stable-3_5_0`
+  (the same users and submission numbers), journal `publicknowledge`. The
+  steps are for OJS; OMP and OPS differ where the brackets say.
 - `ccorino` (Carlo Corino), the author of submission 2 "The influence of
   lactation on the quantity and quality of cashmere production" (Review,
   round 1), holds the "Journal editor" role. To give it: sign in as
@@ -69,13 +69,29 @@ Preconditions:
   new role row with today's date as its start, "Save And Continue",
   "Invite user to the role". Sign out, open the link in the invitation
   email to `ccorino@mailinator.com` (nobody signed in) and press "Accept
-  And Continue to …". Any start date up to today gives the same result;
-  a later one gives the role only from that day.
+  And Continue to …".
 - [OMP: `afinkel` (Alvin Finkel), author of submission 2 "The West and
   Beyond: New Perspectives on an Imagined Region" (External Review,
   round 1), given "Press editor". OPS: `ccorino`, author of preprint 1
   "The influence of lactation on the quantity and quality of cashmere
   production" (Production), given "Preprint Server manager".]
+- Steps 1 to 7 show the whole fault with that one user. Steps 8 to 12
+  only show its reach, and need the authors of submissions at other
+  stages, each given a role the same way:
+
+  | App | Author | Submission | Role given |
+  |---|---|---|---|
+  | OJS | `dsokoloff` | 7, Review, with reviewers | "Journal editor" |
+  | OJS | `ckwantes` | 3, Copyediting | "Journal editor" |
+  | OJS | `ddiouf` | 5, Production | "Production editor" |
+  | OJS | `vkarbasizaed` | 17, published | "Journal manager" |
+  | OJS | `vwilliamson` | 18, declined | "Journal editor" |
+  | OMP | `lelder` | 12, Internal Review, with reviewers | "Press editor" |
+  | OMP | `aclark` | 1, Copyediting | "Press editor" |
+  | OMP | `bbeaty` | 4, Production | "Production editor" |
+  | OMP | `callan` | 5, published | "Press manager" |
+  | OPS | `ddiouf` | 4, declined | "Preprint Server manager" |
+  | OPS | `ckwantes` | 2, posted | "Preprint Server manager" |
 
 From the discussion email:
 
@@ -83,7 +99,8 @@ From the discussion email:
    [OMP "External Review" round 1; OPS "Production"].
 2. Under "Review Tasks & Discussions" [OPS "Production Tasks &
    Discussions"] press "Add", name it "Proof query", tick Carlo Corino
-   [OMP Alvin Finkel], type a message, "Save". Sign out.
+   [OMP Alvin Finkel], type a message, "Save". [3.5: "Add discussion"
+   under "Review Discussions", OPS "Discussions", and "OK".] Sign out.
 3. Sign in as `ccorino` [OMP `afinkel`]. In the email "Proof query",
    press the link "#2 Corino" [OMP "#2 Finkel et al.", OPS "#1 Corino"]
    in its last line.
@@ -94,13 +111,51 @@ From the dashboard and the address:
 5. Open `/index.php/publicknowledge/en/dashboard/editorial?workflowSubmissionId=2`
    [OPS `…=1`].
 6. [OJS, OMP] Press "OK" on the dialog over the panel. Press "Request
-   Revisions", then "Next" in its window.
-7. [OPS] Press "Post the preprint".
+   Revisions", then "Next" in its window. Open the address again and press
+   "Accept Submission"; do the same with the other decision buttons.
+7. [OPS] Press "Post the preprint", then "Decline Submission".
 
-**Expected**: steps 3 and 5 open the author's view of the submission,
+At the other stages, each author signed in and their own submission opened
+at the address of step 5 with its number:
+
+8. [OJS, OMP] As the author of the submission in Production, press each
+   entry under "Workflow" in turn, the review rounds included ("OK" on
+   each dialog). Do the same on the one in Copyediting and the published
+   one.
+9. Press each decision button, opening the address again after each:
+   - [OJS 3, OMP 1, in Copyediting] "Send To Production" and "Move to
+     Review" [3.5 "Cancel Copyediting"];
+   - [OJS 5, OMP 4, in Production] "Move To Copyediting" [3.5 "Back To
+     Copyediting"];
+   - [OJS 18, OPS 4, declined] "Revert Decline";
+   - [OMP 12, Internal Review] "Request Revisions", "Send to External
+     Review", "Accept Submission", "Create New Review Round" and "Decline
+     Submission".
+10. [OJS, OMP] On the submission in Production press "Schedule For
+    Publication"; on OJS `main` also on "Submission" of the declined one.
+    [OPS] On the declined preprint press "Post the preprint".
+11. [`main`; 3.5 has no such button] On the published submission press
+    "Return to Workflow", then "Confirm".
+12. [OJS, OMP] On the submission with reviewers press "Add Reviewer",
+    "Upload" beside "Revisions Uploaded", and "Edit", "Unassign Reviewer",
+    "Email Reviewer", "History" and "Editorial Notes" in the first
+    reviewer's "More Actions". No revisions have been requested on it.
+
+The author who is also the submission's editor, the case that must stay
+as it is:
+
+13. Sign in as `dbarnes`, open OJS submission 10 [OMP 16, OPS 4] and
+    under "Participants" press "Assign"; assign its author `jnovak` [OMP
+    `mpower`, OPS `ddiouf`] as "Journal editor" [OMP "Press editor", OPS
+    "Preprint Server manager"], a role given to them first as above.
+    Signed in as that author, open the submission at its editorial
+    address.
+
+**Expected**: steps 3, 5 and 8 open the author's view of the submission,
 the one `/index.php/publicknowledge/en/dashboard/mySubmissions?workflowSubmissionId=2`
 shows, where the notice in step 4 sends them ("To view it, go to "My
-Submissions"").
+Submissions""). The buttons of steps 6, 7 and 9 to 12 are not on this
+user's screen at all. Step 13 opens the editorial view, and it works.
 
 **Observed**: the email's last line reads
 
@@ -108,8 +163,7 @@ Submissions"").
 Reply to this comment at #2 Corino ( …/index.php/publicknowledge/en/dashboard/editorial?workflowSubmissionId=2 ) or unsubscribe ( … ) from emails sent by Journal of Public Knowledge
 ```
 
-and step 3 opens the same editorial view as step 5. Step 4 shows, in
-the submission's row:
+Step 4 shows, in the submission's row:
 
 ```
 You cannot access this submission as a Journal Manager since you are the author. To view it, go to "My Submissions"
@@ -135,20 +189,49 @@ GET /index.php/publicknowledge/api/v1/submissions/2/files?fileStages=4&reviewRou
 403 {"error":"You are not allowed to access these files."}
 ```
 
-After "OK", "Files for Review" reads "No Items". "Next" in step 6
-leaves the panel for the page "You do not have permission to record
-this decision on this submission."
+After "OK", "Files for Review" reads "No Items". The discussion of step
+2 opens from "Review Tasks & Discussions", and `ccorino` can read it and
+answer it there; `dbarnes` then sees the answer. "Next" in step 6 leaves
+the panel for the page "You do not have permission to record this
+decision on this submission."
 (`/index.php/publicknowledge/en/user/authorizationDenied?message=editor.submission.workflowDecision.disallowedDecision`).
-Step 7 does nothing: no window, no notice, the panel stays on
-"Production".
+The other decision buttons go straight to that page, with no window
+first, and so does "Decline Submission" in step 7. "Post the preprint"
+does nothing: no window, no notice, the panel stays on "Production".
+
+At the other stages:
+
+- **Step 8**: the same "Error" dialog comes up on every review entry and
+  round (both of the press's, internal and external), on "Copyediting" and
+  on "Production", once the submission has reached them, and not on
+  "Submission". Each time the entry's request for files answers 403 with
+  the same text: `fileStages=4` on a journal's or external round, `19` on
+  an internal one, `6` on "Copyediting", `11` on "Production".
+- **Step 9**: every button goes straight to the page of step 6. Nothing
+  is recorded.
+- **Step 10**: nothing happens, as with "Post the preprint" in step 7.
+- **Step 11**: an "Error" window reads "You do not have permission to
+  record this decision on this submission."
+  (`POST …/submissions/17/decisions` answers 401). The submission stays
+  published and the button is still there after a reload.
+- **Step 12**: each opens a window that holds only a refusal: "You are
+  not allowed to add and edit these files." for "Upload" (once the
+  editor has requested revisions, the author's upload opens there and
+  works), "You don't currently have access to that stage of the
+  workflow." for the others. The reviewers' rows show no name.
 
 Control: `dbarnes` on the same address sees the round's file in "Files
 for Review" (OJS file 14, OMP "chapter1.pdf" and the other chapters),
-and on OPS his "Post the preprint" opens "Preprint: Title & Abstract".
+and on OPS "Post the preprint" opens "Preprint: Title & Abstract" for
+them. On the journal's and the press's submission in Production they get
+no dialog, and "Schedule For Publication" opens "Publication: Title &
+Abstract". The author of step 13 gets a working editorial view, with no
+dialog.
+
 Given "Section editor" [OMP "Series editor", OPS "Moderator"] or
 "Copyeditor" [OPS "Editorial Board Member"] instead, the author gets the
-same view at step 5 with the "Error" dialog and no decision buttons;
-on OPS "Post the preprint" alone.
+same view at step 5, with the "Error" dialog and no decision buttons. On
+OPS there is no dialog, and the only button is "Post the preprint".
 
 ## Cause
 
@@ -169,14 +252,13 @@ for whatever `workflowSubmissionId` the address carries
 in the editorial configuration of the workflow
 (`workflowConfigEditorialOJS.js` and its OMP and OPS extensions).
 `PKPDashboardHandler` serves `dashboard/editorial` to anyone holding a
-site administrator, manager, sub-editor or assistant role in the
-context
+site administrator, manager, sub-editor or assistant role in the context
 ([PKPDashboardHandler.php#L96-L99](https://github.com/pkp/pkp-lib/blob/f37a174626897ca12ab2066c27d159765c8c970a/pages/dashboard/PKPDashboardHandler.php#L96-L99)),
 and `editorial()` itself checks nothing
 ([#L371-L374](https://github.com/pkp/pkp-lib/blob/f37a174626897ca12ab2066c27d159765c8c970a/pages/dashboard/PKPDashboardHandler.php#L371-L374)).
-The discussion email links that address for every recipient: its
-footer, `emails.footer.unsubscribe.discussion`, uses `{$submissionUrl}`,
-which `SubmissionEmailVariable::getSubmissionUrl()` always builds as
+The discussion email links that address for every recipient: its footer,
+`emails.footer.unsubscribe.discussion`, uses `{$submissionUrl}`, which
+`SubmissionEmailVariable::getSubmissionUrl()` always builds as
 `dashboard/editorial`.
 
 Everywhere else this user is the submission's author.
@@ -187,13 +269,18 @@ so for this user it returns the Author role for every stage, and the
 older workflow addresses refuse them through
 `UserAccessibleWorkflowStageRequiredPolicy`. The submission's stages
 carry `currentUserAssignedRoles` = Author, so the view shows no
-"Activity Log" and no publication pages. The three failures follow:
+"Activity Log" and no publication pages. The failures follow:
 
-- **The review files.** The round's "Files for Review" asks for file
-  stage 4. `PKPSubmissionFileController::getMany()` takes the allowed
-  file stages from `Repo::submissionFile()->getAssignedFileStages()` for
-  the roles of `getAccessibleWorkflowStages()`, which for an Author
-  never hold review files, and answers 403
+- **The files.** Each stage's file panel asks for its own file stage:
+  "Files for Review" for 4 (a journal's or external round) or 19 (an
+  internal round), "Draft Files" in Copyediting for 6, "Production Ready
+  Files" for 11. `PKPSubmissionFileController::getMany()` takes the
+  allowed file stages from
+  `Repo::submissionFile()->getAssignedFileStages()` for the roles of
+  `getAccessibleWorkflowStages()`, which adds those four only for an
+  editorial assignment
+  ([submissionFile/Repository.php#L657-L709](https://github.com/pkp/pkp-lib/blob/63c92db834f289bd52ff6bb4b2e995345e630beb/classes/submissionFile/Repository.php#L657-L709)),
+  and answers 403
   ([PKPSubmissionFileController.php#L230-L248](https://github.com/pkp/pkp-lib/blob/f37a174626897ca12ab2066c27d159765c8c970a/api/v1/submissions/PKPSubmissionFileController.php#L230-L248)).
   The panel shows that answer as the "Error" dialog.
 - **The decisions.** The buttons come from the submission's
@@ -203,28 +290,48 @@ carry `currentUserAssignedRoles` = Author, so the view shows no
   ([maps/Schema.php#L1218-L1231](https://github.com/pkp/pkp-lib/blob/f37a174626897ca12ab2066c27d159765c8c970a/classes/submission/maps/Schema.php#L1218-L1231)),
   without asking whether the user is assigned in another role.
   `DecisionAllowedPolicy` finds the Author assignment on the stage,
-  skips it as not editorial and refuses. A section editor or assistant
-  has no manager-level group, so no buttons.
-- **"Post the preprint".** It is not a decision: the editorial OPS
-  configuration offers it in Production to everyone and moves the panel
-  to the publication's "Title & Abstract"
-  ([workflowConfigEditorialOPS.js#L117-L133](https://github.com/pkp/ui-library/blob/99abe2529078b1cf9b8f0d7c0c67c2fce2d2e020/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOPS.js#L117-L133)).
-  For this user the publication pages are not built
+  skips it as not editorial and refuses. "Return to Workflow" is one of
+  these decisions: the Author group is given the Done stage too (stage 6
+  in each app's `registry/userGroups.xml`), so the same policy refuses
+  it. A section editor or assistant has no manager-level group, so no
+  buttons.
+- **"Schedule For Publication" and "Post the preprint".** They are not
+  decisions: the editorial configurations offer them to everyone, on OJS
+  in Submission (`main` only) and Production
+  ([workflowConfigEditorialOJS.js#L711-L722](https://github.com/pkp/ui-library/blob/2d8999b9320ce2b47c99dafbabd6945ee8e2a5b6/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOJS.js#L711-L722),
+  which a press shares for Production), on OPS in Production
+  ([workflowConfigEditorialOPS.js#L117-L133](https://github.com/pkp/ui-library/blob/99abe2529078b1cf9b8f0d7c0c67c2fce2d2e020/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOPS.js#L117-L133)),
+  and pressing one moves the panel to the publication's "Title &
+  Abstract". For this user the publication pages are not built
   (`useWorkflowPermissions`: `canAccessPublication` needs an editorial
   role on the active stage), so the move lands nowhere.
+- **The round's own tools.** "Add Reviewer" and the reviewer's menu open
+  windows of `PKPReviewerGridHandler`, whose `WorkflowStageAccessPolicy`
+  asks for an editorial role on the stage
+  ([PKPReviewerGridHandler.php#L138](https://github.com/pkp/pkp-lib/blob/63c92db834f289bd52ff6bb4b2e995345e630beb/classes/controllers/grid/users/reviewer/PKPReviewerGridHandler.php#L138));
+  "Upload" is refused by `SubmissionFileStageAccessPolicy`, from the
+  same `getAssignedFileStages()`.
 
 The reach:
 
-- The discussion email's link is one of several `{$submissionUrl}`
-  links (walked for the discussion email; the others read in the code).
-  Tasks and notifications link through
+- Every email whose text holds `{$submissionUrl}` links the same address.
+  By the code, three more of them can reach a submission's author who
+  holds an editorial role: "A new version was created for …", sent to
+  everyone assigned; the preprint server's "Preprint Posted
+  Acknowledgement"; and the email to all managers that a new submission
+  has no editor. Only the discussion email was walked.
+- Tasks and notifications link through
   `Repo::submission()->getWorkflowUrlByUserRoles()` and send this user
   to My Submissions.
 - A manager who reviews a submission and has no other assignment on it:
-  the list hides "View" for them too, but the server treats them as a
-  manager there (no stage assignment, so `getAccessibleWorkflowStages()`
-  and `DecisionAllowedPolicy` admit them). Not walked; left out of the
-  fix below.
+  the list hides "View" for them too, and the address opens the
+  editorial view. The server is of two minds there:
+  `getAccessibleWorkflowStages()` and `DecisionAllowedPolicy` admit them
+  as a manager, but `Schema::getPropertyStages()` withholds the manager
+  roles from a user with an active review assignment, so the view offers
+  no stage's content and no publication pages (spec U24
+  [A4](https://github.com/pkp/e2e/blob/main/docs/specs/U24-workflow-screen-and-stage-access.md#a4)).
+  Left out of the fix below.
 
 ## Proposed fix
 
@@ -289,36 +396,38 @@ method sends anyone with an Author assignment to My Submissions, even
 one also assigned as editor; `pkp/pkp-lib#10768` keeps that user in
 the editorial view, the list shows them "View", and the server gives
 them their editorial roles there. Redirecting them would take away a
-view they may use, so the redirect follows the newer rule, and the
-notification links' choice for such a user is left as it is.
+view they may use, so the redirect follows `pkp/pkp-lib#10768`. Tasks and
+notifications go on sending such a user to My Submissions, as today.
 
-The constructor admits sub-editors and assistants as well, and the
-redirect sends them on too when they hold only the Author assignment:
-their editorial list does not include such a submission
-(`pkp/pkp-lib#10768`), and the walk showed them the same failing view.
-An Author assignment counts only while the user still holds an Author
-role in the context, so the redirect never lands anyone on a My
-Submissions they would be refused. `Repo`, `Role` and `PKPRequest` are
-already imported in the handler on `main` and 3.5.
+`PKPDashboardHandler`'s constructor opens the editorial dashboard to
+sub-editors and assistants as well. The redirect sends them on too when
+they hold only the Author assignment: their editorial list does not
+include such a submission (`pkp/pkp-lib#10768`), and the walk showed
+them the same failing view. An Author assignment counts only while the
+user still holds an Author role in the context, so the redirect never
+lands anyone on a My Submissions they would be refused. `Repo`, `Role`
+and `PKPRequest` are already imported in the handler on `main` and 3.5.
 
-Tried on `main` on the three apps: the editorial address (step 5) now
-opens My Submissions on the author's view, with no "Error" dialog and
-no decision buttons (OPS on "Preprint: Title & Abstract"), for the
-author given "Journal editor" ("Press editor", "Preprint Server
-manager") and given "Section editor" ("Series editor", "Moderator").
-`dbarnes` on the same submission, and the author-editor on a submission
-that is not theirs, keep the editorial view, the same with the fix in
-and out.
+Tried on `main` on the three apps: the editorial address now opens My
+Submissions on the author's view, with no "Error" dialog and no decision,
+publishing or "Return to Workflow" button. That holds in review,
+Copyediting and Production, on a declined article and on a published or
+posted submission, and for the author given a manager-level role or
+"Section editor" ("Series editor", "Moderator"). `dbarnes` on the same
+submission, the author-editor on a submission that is not theirs, and an
+author also assigned as editor keep the editorial view, the same with the
+fix in and out.
 
 - **Alternatives**:
   - Apply the list's rule in the ui-library workflow page (show the
     notice in place of the panel): one composable for both places, but
     it waits for the submission to load, needs a JavaScript rebuild, and
     leaves the user on a page that is not theirs.
-  - Fix each control (gate "Files for Review" and "Post the preprint" on
-    an editorial role, make `checkDecisionPermissions()` fall back to the
-    manager group only for a user with no assignment): three changes in
-    two repositories that leave the user in an empty editorial view.
+  - Fix each control (gate the file panels, the publishing buttons and
+    the round's tools on an editorial role, make
+    `checkDecisionPermissions()` fall back to the manager group only for a
+    user with no assignment): a change per control, in two repositories,
+    that leaves the user in an empty editorial view.
   - Give the discussion email a per-recipient link (spec U05
     [A16](https://github.com/pkp/e2e/blob/main/docs/specs/U05-notifications-center-and-email-preferences.md#a16),
     a separate fix for plain authors): it closes the email path for this
@@ -331,8 +440,17 @@ and out.
     falling back to the manager group only for a user with no
     assignment on the submission would align the two. Not tried.
   - The manager-reviewer case above, if the team wants the list's rule
-    there too (a product decision: the server admits them).
-  - Backport: the hunk applies to `stable-3_5_0` as it stands.
+    there too: a product decision, since the server admits them to the
+    decisions but not to the stages.
+  - Backport: the hunk applies to `stable-3_5_0`, but there
+    `getWorkflowUrlByUserRoles()` takes no query values, and PHP drops
+    the extra argument without an error: the user lands on My
+    Submissions at its default entry and `workflowMenuKey` is lost. The
+    backport also needs that method's change from `pkp/pkp-lib#13261`
+    ([384693429b](https://github.com/pkp/pkp-lib/commit/384693429b54d8ae0c7b6479df0dace2fa187b52),
+    `main` only). Both together are
+    [fix-stable-3_5_0.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/author-editor-editorial-view-refused/fix-stable-3_5_0.diff),
+    tried on OJS: the menu entry is kept.
   - A test: an e2e check that an author given an editorial role is sent
     from the editorial address to My Submissions, and that `dbarnes`
     keeps the editorial view.
@@ -472,39 +590,60 @@ Effort: small, because the access rule exists and two places now ask it.
 
 - Kept script:
   [walk.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/author-editor-editorial-view-refused/walk.js)
-  (helpers in its `lib.js`), on an install loaded from PKP's default test
-  dataset and reset before each run, run as
+  (helpers in its `lib.js`), on an install loaded from PKP's default
+  test dataset and reset before each run, run as
   `PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js all shared/playwright/checks/issues/author-editor-editorial-view-refused/walk.js`.
-  It gives the role on screen as the preconditions say. The default mode
-  takes steps 4 to 7 and the `dbarnes` control; `MODE=mail` steps 1 to
-  3; `MODE=role ROLE=sub|asst` the section editor and assistant grants;
-  `MODE=nb` the check that the fix reaches no further (the author-editor
-  on a submission not theirs, OJS 4, OMP 3, OPS 2, and `dbarnes` on the
-  authored one); `MODE=keys` the address with `currentViewId` and the
-  stage's `workflowMenuKey`.
-- The script accepts the invitation in a browser of its own, signed
-  out. "Edit User" in Users & Roles, read in the code
-  (`UserForm::execute()`), writes the same role record through
-  `Repo::userGroup()->assignUserToGroup()` as the invitation's accept
-  (`UserRoleAssignmentReceiveController`); not walked. A role counts from
-  its start date (`UserUserGroup::scopeWithActive()`).
-- Walked on `main` and `stable-3_5_0`, OJS, OMP and OPS (the 3.5 walk:
-  steps 4 to 7 and the control), PostgreSQL, the dataset of
-  pkp/datasets 5f247d04 (2026-10-20); the fault does not depend on the
-  database. `MODE=mail` and `MODE=role` on `main` only.
+  It gives the roles on screen as the preconditions say. The default
+  mode takes steps 4 to 7 and the `dbarnes` control; `MODE=mail` steps 1
+  to 3; `MODE=answer`, after it, the discussion read and answered in
+  that view; `MODE=revise` (OJS) the upload once revisions are
+  requested, on submission 13 (`lkumiega`); `MODE=reach` the other
+  decision buttons of steps 6 and 7, steps 8 to 12 and the `dbarnes`
+  control in Production; `MODE=both` step 13; `MODE=nb` the check that
+  the fix reaches no further (the author-editor on a submission not
+  theirs, OJS 4, OMP 3, OPS 2; the author of `both`; and `dbarnes` on
+  the authored one); `MODE=land` only where each address lands;
+  `MODE=role ROLE=sub|asst` the section editor and assistant grants;
+  `MODE=keys` the address with `currentViewId` and the stage's
+  `workflowMenuKey`, or the one in `KEY`. Modes combine:
+  `MODE=walk,mail,reach,both,nb` is the whole walk.
+- The script accepts the invitation in a browser of its own, signed out.
+  "Edit User" in Users & Roles starts the same invitation
+  (`ManagementHandler::editUser()`, `userRoleAssignment`); read in the
+  code, not walked. A role counts from its start date
+  (`UserUserGroup::scopeWithActive()`).
+- Walked 2026-12-28 on `main` and `stable-3_5_0`, OJS, OMP and OPS, every
+  step, PostgreSQL, the dataset of pkp/datasets b4d5108f (2026-12-27); the
+  fault does not depend on the database. The discussion was answered in the
+  editorial view on OJS, `main` and `stable-3_5_0`; OMP and OPS use the
+  same shared discussion panel and were not walked for it. `MODE=revise`
+  was walked on OJS `main`, where the author's own view also showed the
+  publication pages, "Notifications" and "Respond to Reviews" that the
+  editorial view lacks. `MODE=role` and `MODE=keys` were
+  walked on 2026-10-21, on `main` only.
 - Fix trial on `main`, OJS, OMP and OPS, the fix applied with
-  `node bin/try-fix.js apply <fix.diff> ojs omp ops`: the default mode,
-  `MODE=keys`, `MODE=role ROLE=sub` and `MODE=nb` with the fix in, then
-  `MODE=nb` with it out. `MODE=nb` read the same views and header
-  buttons both times (OJS 4 and OMP 3 "Workflow: Submission", OPS 2
-  "Preprint: Title & Abstract", each with "Activity Log"; `dbarnes` the
-  review round or Production). `MODE=keys` landed on My Submissions at
-  the stage's menu key on OJS and OMP and at "Title & Abstract" on OPS,
-  whose author view has no `workflow_5`; that the key is carried rests
-  on the code (`getWorkflowUrlByUserRoles()` merges the query values),
-  since the keys tried are also the author view's defaults. The
-  assistant grant and the email were not walked with the fix: both reach
-  the same address and the same check.
+  `node bin/try-fix.js apply <fix.diff> <app>`. 2026-12-28:
+  `MODE=land,nb` with the fix in, against the `MODE=nb` of the walk
+  without it, which read the same views and header buttons (OJS 4 and OMP
+  3 "Workflow: Submission", OPS 2 "Preprint: Title & Abstract"; the author
+  also assigned as editor and `dbarnes` the review round, on OPS "Preprint:
+  Title & Abstract" and Production). OPS's declined preprint was not
+  landed on with the fix, its author being the one assigned as editor by
+  then. 2026-10-21: the default mode, `MODE=keys` and `MODE=role ROLE=sub`
+  with the fix in. `MODE=keys` landed on My Submissions at the stage's menu
+  key on OJS and OMP and at "Title & Abstract" on OPS, whose author view
+  has no `workflow_5`. 2026-12-28, OJS `main`: `MODE=keys KEY=workflow_1`,
+  which is not the author view's default entry, landed on "Workflow:
+  Submission", so the key is carried. The assistant grant and the
+  email were not walked with the fix: both reach the same address and the
+  same check. The alternative fix's diff still applies to today's `main`;
+  it was not tried on the cases of 2026-12-28.
+- Fix trial on `stable-3_5_0`, OJS, 2026-12-28. `fix.diff` alone:
+  `MODE=keys KEY=workflow_1` landed on My Submissions at `workflow_3_2`,
+  the key lost. `fix-stable-3_5_0.diff`: modes `land,nb,keys` with the
+  same `KEY` sent each of the six authors to My Submissions, left the
+  neighbours in the editorial view and kept `workflow_1`. OMP and OPS
+  were not tried there.
 - Code reads. `main` and 3.5: `PKPDashboardHandler`,
   `DashboardCellSubmissionActions.vue`, `dashboardPageStore.js`,
   `useWorkflowPermissions.js`, the editorial workflow configurations,
@@ -512,26 +651,34 @@ Effort: small, because the access rule exists and two places now ask it.
   `Repo::submission()->getWorkflowUrlByUserRoles()`,
   `Schema::getPropertyStages()` and `checkDecisionPermissions()`, the
   apps' `getAvailableEditorialDecisions()`, `DecisionAllowedPolicy`,
-  `PKPSubmissionFileController::getMany()`, `SubmissionEmailVariable`,
-  `AnonymizeData` (the reviewer names stay blank for this user: their
-  Author assignment marks them as an author). 3.4 and 3.3 (pkp-lib
-  `stable-3_4_0` `pages/dashboard/DashboardHandler.php`,
+  `PKPSubmissionFileController::getMany()`,
+  `Repo::submissionFile()->getAssignedFileStages()`,
+  `PKPReviewerGridHandler::authorize()`, `FileUploadWizardHandler`,
+  `SubmissionEmailVariable`, `AnonymizeData` (the reviewer names stay
+  blank for this user: their Author assignment marks them as an author).
+  3.4 and 3.3 (pkp-lib `stable-3_4_0`
+  `pages/dashboard/DashboardHandler.php`,
   `pages/workflow/PKPWorkflowHandler.php`,
   `UserAccessibleWorkflowStageRequiredPolicy`; 3.3 the `.inc.php`
   twins): no workflow address on the dashboard, and the submissions list
   links this user to the author dashboard.
 - Introduced: `pkp/pkp-lib#10768` ("Redesigned Dashboard & Workflow rc2
   - users with multiple roles") asked that a Journal Manager assigned as
-  author or reviewer get a warning and no "View" on the editorial
-  dashboard; `pkp/ui-library#547` (2805cd9d46) added both, and its
-  pkp-lib half, `pkp/pkp-lib#11028` (2a42a379ec), the notice's text.
-  The view they did not reach is older: the address opener came with
-  the new workflow page, `pkp/ui-library#418` (619f90a9a3, for
-  `pkp/pkp-lib#7495`), `editorial()` with `DashboardHandlerNext`
-  (c867c8cc00, 2024-04), and the manager fallback of
-  `checkDecisionPermissions()` with `pkp/pkp-lib#10537` (af501d2e3d,
-  2024-10-22).
-- Upstream search (2026-10-21, pkp/pkp-lib, pkp/ui-library; issues and
+    author or reviewer get a warning and no "View" on the editorial
+    dashboard; `pkp/ui-library#547` (2805cd9d46) added both, and its
+    pkp-lib half, `pkp/pkp-lib#11028` (2a42a379ec), the notice's text.
+    The way in by the address is older than that rule:
+    `pkp/ui-library#364` (0034beaf80) opened a panel for the submission
+    named in the address, `pkp/ui-library#412` (f77229c3bf) made that
+    panel the editorial workflow, and `pkp/ui-library#418` (619f90a9a3,
+    2024-10-03) only renamed the parameter to `workflowSubmissionId`.
+    `editorial()` came with `DashboardHandlerNext` (c867c8cc00,
+    2024-04), and the manager fallback of `checkDecisionPermissions()`
+    with `pkp/pkp-lib#10537` (af501d2e3d, 2024-10-22).
+- Upstream search (2026-10-21; 2026-12-28 again for the dialog's text,
+  `checkDecisionPermissions` and `noAccessBeingAuthor`, and for "Schedule
+  For Publication", "Return to Workflow", `DecisionAllowedPolicy` and
+  `getAssignedFileStages`; pkp/pkp-lib, pkp/ui-library; issues and
   PRs): "not allowed to access these files", "manager author own
   submission workflow", "editor author same submission decision",
   `noAccessBeingAuthor`, "workflowSubmissionId author",
@@ -539,16 +686,21 @@ Effort: small, because the access rule exists and two places now ask it.
   dashboard", `checkDecisionPermissions`, "PKPDashboardHandler
   redirect". Read and set aside: `pkp/pkp-lib#10670` (the old workflow
   addresses' redirects), `pkp/pkp-lib#12739` and `#12732`
-  (`{$submissionUrl}` for plain authors).
-- Tips. `main`: ojs 3109a59114 (lib/pkp f37a174626), omp 5777025be and
-  ops f048e747b4 (lib/pkp 042726ebf6; the handler is the same file),
-  lib/ui-library 99abe252. `stable-3_5_0`: ojs 1e78ca0c2b, omp
-  cce424e5e, ops 5eca7fd603 (lib/pkp 68512b5fda, lib/ui-library
-  2576e00a). `stable-3_4_0`: ojs 0012bd1022, omp e30fa7e38, ops
-  0f1e21a117 (lib/pkp 85f47442cf). `stable-3_3_0`: ojs d7d9dd14ec, omp
-  8e72fc883, ops c5532e2161 (lib/pkp 867ce82d8e).
-- Not driven: "Journal manager" and "Production editor" (the same
-  manager role as "Journal editor" in the code), the other
-  `{$submissionUrl}` emails, the other decision buttons, "Request
-  Response" and OPS's "Decline Submission" for this user; the
-  manager-reviewer case; the email and role modes on 3.5.
+  (`{$submissionUrl}` for plain authors); its open 3.5 pull request
+  `pkp/pkp-lib#12740` keeps the editorial address for a recipient who
+  holds an editorial role, so this user's email stays as it is.
+- Tips. `main`: ojs 72ce089930 (lib/pkp 63c92db834, lib/ui-library
+  2d8999b9), omp fdaa061ad and ops 02762db6f4 (lib/pkp d08e06d6ca,
+  lib/ui-library f8f56a67). `stable-3_5_0`: ojs f773b2bdae and omp
+  2b54ca034 (lib/pkp f8d3de8bd3, lib/ui-library 0f33b2fc), ops a01504111a
+  (the same lib/pkp, lib/ui-library 71c96fb7). 3.4 and 3.3 were read on
+  2026-10-21 at `stable-3_4_0` ojs 0012bd1022, omp e30fa7e38, ops
+  0f1e21a117 (lib/pkp 85f47442cf) and `stable-3_3_0` ojs d7d9dd14ec, omp
+  8e72fc883, ops c5532e2161 (lib/pkp 867ce82d8e); up to today's tips
+  (lib/pkp 02ad930c96 and d37257454f) the dashboard and workflow pages have
+  not changed.
+- Not driven: "Production editor" and "Journal manager" ("Press
+  manager") on a review round (the same manager role as "Journal editor"
+  in the code); the other `{$submissionUrl}` emails; "Request Response";
+  the manager-reviewer case (read in the code and in spec U24 A4); the
+  section editor and assistant grants at the other stages and on 3.5.

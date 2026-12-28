@@ -1763,14 +1763,14 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A6](#a6) | Pressing "Review" in the workflow's side menu opens a page with no round: wrong status, no reviewers, "Add Reviewer" refused | 🐞 | medium · crash: script | issues (claude), 2026-11-19 — re-verified |
 | [A9](#a9) | A dead link to an article, a preprint or a page, or an old workflow link to a deleted submission, shows a bare "404 Not Found" page | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A11](#a11) | In French a preprint server's workflow shows raw codes for its "Preprint" heading, the Author's "Discussions" entry, the status line and the "Post" and "Unpost" buttons | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A12](#a12) | A manager who is the submission's Author gets an "Error" dialog, "You are not allowed to access these files.", over its review, Copyediting and Production | 🐞 | medium | issues (claude), 2026-10-21 — re-verified |
-| [A13](#a13) | A manager who is the submission's Author is offered its decision buttons, and the decision is then refused | 🐞 | medium | issues (claude), 2026-10-21 — re-verified |
+| [A12](#a12) | A manager who is the submission's Author gets an "Error" dialog, "You are not allowed to access these files.", over its review, Copyediting and Production | 🐞 | low | issues (claude), 2026-12-28 — re-verified |
+| [A13](#a13) | A manager who is the submission's Author is offered its decision buttons, and the decision is then refused | 🐞 | low | issues (claude), 2026-12-28 — re-verified |
 | [A18](#a18) | At 400 % browser zoom, and at 200 % under a long title, the workflow panel shows only its header: the side menu, the page and the stage's buttons cannot be reached | 🐞 | user-visible | — |
 | [A19](#a19) | After an action the workflow header's "Refreshing data" spinner goes out while the page still shows the old data | 🐞 | user-visible | — |
 | [A20](#a20) | On a slow connection the publication page just left stays on screen, editable, under the new page's heading, and what is typed there is lost | 🐞 | user-visible | — |
 | [OMP3](#omp3) | On a press, disabling the URN plugin leaves URNs on public book pages and an empty "Identifiers" workflow page | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [OPS3](#ops3) | A preprint server labels an unfinished submission "Production", not "Incomplete", in the lists and the workflow header | 🐞 | low | issues (claude), 2026-11-19 — re-verified |
-| [OPS6](#ops6) | "Post the preprint" does nothing for a manager who is the preprint's Author | 🐞 | medium | issues (claude), 2026-10-21 — re-verified |
+| [OPS6](#ops6) | "Post the preprint" does nothing for a manager who is the preprint's Author | 🐞 | low | issues (claude), 2026-12-28 — re-verified |
 | [A1](#a1) | A bookmarked stage address opens the workflow at its usual landing entry, not at the stage the address names | ❓ | minor | — |
 | [A3](#a3) | An incomplete submission's workflow opens by the dashboard address but is refused by the stage-naming address and on four of its pages | ❓ | latent | — |
 | [A4](#a4) | The dashboard tells a manager who also reviews a submission why it is closed to them; its typed address opens a workflow with every stage marked inaccessible | ❓ | latent | claim check (claude), 2026-12-23 — narrowed to the typed address |
@@ -1972,7 +1972,7 @@ It is reported with
 Basis: probe, 2026-12-23. <sup>[f-a11](#fn-a11)</sup> <sup>v15</sup>
 
 <a id="a12"></a>
-**A12 — A manager who is the submission's Author gets an "Error" dialog over its review, Copyediting and Production** · 🐞 · medium.
+**A12 — A manager who is the submission's Author gets an "Error" dialog over its review, Copyediting and Production** · 🐞 · low.
 On a journal or press, a Journal Manager or Editor who is one of a
 submission's Authors, assigned to it only as such, opens it by the
 dashboard address (Rule 20). The panel opens with its editorial panels,
@@ -1987,10 +1987,9 @@ reads "No Items" where an Editor sees the round's file. Expected: either
 the author's view, or editorial panels that do not ask for files the
 reader may not open.
 Basis: probe, 2026-12-23. <sup>[f-a12](#fn-a12)</sup>
-Report: refresh owed — the 3.5 drive of 2026-12-23 widened the reach: the "Error" dialog opens over "Copyediting" and "Production" too, once the submission has reached them, and over every review round, past, declined and Internal Review ones included; the report has it on the review round alone and names file stage 4 alone of the file stages `PKPSubmissionFileController::getMany()` refuses (6, 11 and 19 as well) (2026-12-23)
 
 <a id="a13"></a>
-**A13 — A manager who is the submission's Author is offered its decision buttons, and the decision is then refused** · 🐞 · medium.
+**A13 — A manager who is the submission's Author is offered its decision buttons, and the decision is then refused** · 🐞 · low.
 On their own submission, opened by the dashboard address (Rule 20), a
 Journal Manager or Editor assigned to it only as its Author finds the
 decision buttons an Editor finds, on every stage: on a review round
@@ -2006,7 +2005,6 @@ Expected: no decision buttons for a reader the decision is refused to, or
 the author's view. "Schedule For Publication", and "Post the preprint" on
 a preprint server, fail differently for the same reader [OPS6](#ops6).
 Basis: probe, 2026-12-23. <sup>[f-a13](#fn-a13)</sup>
-Report: refresh owed — the 3.5 drive of 2026-12-23 widened the reach: every decision button is refused, on every stage and on a preprint server ("Decline Submission", "Revert Decline"), and all but "Request Revisions" on an external round go straight to the access-denied page; on a review round "Add Reviewer", "Upload" and the reviewer's menu are refused as well; the report drives "Request Revisions" alone; its Cause (`Schema::checkDecisionPermissions()`, `DecisionAllowedPolicy`) is not touched (2026-12-23)
 
 <a id="a16"></a>
 **A16 — A Section Editor assigned to a submission only in another role finds no decision buttons and no word on why** · ❓ · minor.
@@ -2234,7 +2232,7 @@ three.
 Basis: probe, 2026-12-23. <sup>[f-ops4](#fn-ops4)</sup>
 
 <a id="ops6"></a>
-**OPS6 — "Post the preprint" does nothing for a manager who is the preprint's Author** · 🐞 · medium.
+**OPS6 — "Post the preprint" does nothing for a manager who is the preprint's Author** · 🐞 · low.
 On a preprint server, a Preprint Server Manager who is one of a
 preprint's Authors, assigned to it only as such, opens it by the
 dashboard address (Rule 20) and finds "Post the preprint" and "Decline
@@ -2249,7 +2247,6 @@ somewhere. On a journal or press the same reader's "Schedule For
 Publication" on an active Production does nothing either, and on every
 app their decision buttons end on a refusal [A13](#a13).
 Basis: probe, 2026-12-23. <sup>[f-ops6](#fn-ops6)</sup> <sup>v18</sup>
-Report: refresh owed — the 3.5 drive of 2026-12-23 widened the reach: "Schedule For Publication" on an active "Production" does nothing for the same reader on a journal and a press, where the report has the dead button on a preprint server alone, and "Post the preprint" is as dead on a posted and a declined preprint; the cause is the one the report gives for OPS (`canAccessPublication` false in `useWorkflowPermissions`, so the page the button moves to is not listed) (2026-12-23)
 
 ### Retired
 

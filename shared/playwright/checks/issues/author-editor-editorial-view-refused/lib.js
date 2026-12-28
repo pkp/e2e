@@ -4,7 +4,6 @@
 const {launch, screen, idle} = require('../../../probe');
 
 const T = 30_000;
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const flat = (s, n = 600) => (s == null ? s : String(s).replace(/\s+/g, ' ').trim().slice(0, n));
 
 /** The workflow panel as data: header, heading, primary/secondary/action items, side menu, dialogs. */
@@ -40,7 +39,7 @@ async function settle(page) {
         const d = h && h.closest('[role=dialog]');
         return !d || !/Loading|Refreshing data/.test(d.innerText);
     }, null, {timeout: 15_000}).catch(() => {});
-    await idle(page); await sleep(1000); await idle(page);
+    await idle(page);
 }
 
 /** The "Error" dialog over the panel, if any: its text, then "OK". */
@@ -49,7 +48,7 @@ async function dismissError(page) {
     if (!(await d.isVisible().catch(() => false))) return null;
     const text = flat(await d.innerText(), 300);
     await d.getByRole('button', {name: 'OK', exact: true}).click({timeout: 5000}).catch(() => {});
-    await idle(page); await sleep(600);
+    await d.waitFor({state: 'hidden', timeout: 5000}).catch(() => {});
     return text;
 }
 
@@ -81,7 +80,7 @@ async function inviteToRole(page, app, {email, role, subject}) {
     await page.getByRole('heading', {name: /Enter details/}).first().waitFor({timeout: T});
     await idle(page);
     let newRow = page.getByRole('row').filter({hasText: 'Select a new role'}).last();
-    if (!(await newRow.count())) { await page.getByRole('button', {name: 'Add Another Role'}).click(); await sleep(500); newRow = page.getByRole('row').filter({hasText: 'Select a new role'}).last(); }
+    if (!(await newRow.count())) { await page.getByRole('button', {name: 'Add Another Role'}).click(); await idle(page); newRow = page.getByRole('row').filter({hasText: 'Select a new role'}).last(); }
     await newRow.getByRole('combobox').first().selectOption({label: role});
     await newRow.getByRole('textbox').fill(new Date().toISOString().slice(0, 10));
     await newRow.getByRole('combobox').last().selectOption({label: 'Appear on the masthead'}).catch(() => {});
@@ -89,7 +88,7 @@ async function inviteToRole(page, app, {email, role, subject}) {
     const subj = page.locator('input[name="subject"]');
     await subj.waitFor({timeout: T});
     await page.locator('.composer__loadingTemplateMask').waitFor({state: 'detached', timeout: T}).catch(() => {});
-    await idle(page); await sleep(500);
+    await idle(page);
     await subj.fill(subject);
     await page.getByRole('button', {name: 'Invite user to the role'}).click();
     const sent = page.getByRole('dialog').filter({hasText: 'Invitation Sent'});
@@ -126,4 +125,53 @@ async function acceptInvitation(app, {email, subject, since}) {
     return out;
 }
 
-module.exports = {T, sleep, flat, wfInfo, settle, dismissError, filesForReview, inviteToRole, acceptInvitation};
+/** Press a button and wait for what it brings: another address, another window, or (after `ms`) nothing. */
+async function pressAndWait(page, button, ms = 5000) {
+    const open = () => [...document.querySelectorAll('[role=dialog], [role=alertdialog]')].filter((d) => d.getClientRects().length).length;
+    const [url, n] = [page.url(), await page.evaluate(open)];
+    await button.click({timeout: 8000});
+    await page.waitForFunction(([u, k]) => location.href !== u
+        || [...document.querySelectorAll('[role=dialog], [role=alertdialog]')].filter((d) => d.getClientRects().length).length > k, [url, n], {timeout: ms}).catch(() => {});
+    await page.waitForLoadState('domcontentloaded').catch(() => {});
+    await idle(page);
+    const windows = await page.evaluate(open).catch(() => 0);
+    return {moved: page.url() !== url, opened: windows > n};
+}
+
+/** The text of the window on top, once it has loaded (its last 500 characters). */
+async function topWindow(page) {
+    await page.waitForFunction(() => {
+        const d = [...document.querySelectorAll('[role=dialog], [role=alertdialog]')].filter((e) => e.getClientRects().length).pop();
+        return d && !/Loading/.test(d.innerText) && d.innerText.trim().length > 30;
+    }, null, {timeout: 8000}).catch(() => {});
+    return page.evaluate(() => {
+        const d = [...document.querySelectorAll('[role=dialog], [role=alertdialog]')].filter((e) => e.getClientRects().length).pop();
+        return d ? d.innerText.replace(/\s+/g, ' ').trim().slice(-500) : null;
+    });
+}
+
+/** The page objects of the version driven (3.5 has its own). */
+const pagesFor = (app, file) => require(app.line && app.line !== 'main'
+    ? `../../../../../lines/${app.line}/shared/playwright/pages/${file}` : `../../../pages/${file}`);
+
+/** "Assign" in "Participants": the role, the person, "OK". */
+async function assignParticipant(page, app, id, {menuKey, role, name}) {
+    const {ParticipantsPanel} = pagesFor(app, 'StageParticipantsPages.js');
+    const panel = new ParticipantsPanel(page, app.contextPath);
+    await panel.goto(id, {menuKey});
+    await idle(page);
+    const win = await panel.openAssign();
+    await idle(page);
+    await win.chooseRole(role);
+    await win.search();
+    await win.choosePerson(name);
+    const answered = page.waitForResponse((r) => r.url().includes('save-participant'), {timeout: T});
+    await win.root.getByRole('button', {name: 'OK', exact: true}).click();
+    const r = await answered;
+    await win.expectClosed();
+    await idle(page);
+    return {status: r.status(), rows: await panel.rowLines().catch(() => null)};
+}
+
+module.exports = {T, flat, wfInfo, settle, dismissError, filesForReview, inviteToRole, acceptInvitation,
+    pressAndWait, topWindow, pagesFor, assignParticipant};
