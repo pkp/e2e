@@ -968,12 +968,13 @@ test.describe('Announcements (U12)', () => {
         }
         await pub.gotoHome(tag);
         await expect(pub.homeBlock()).toHaveCount(1);
-        if (saved['Notice 4'].datePosted !== saved['Notice 3'].datePosted) {
-            await expect(pub.homeFirst()).toContainText('Notice 4');
-            await expect(pub.image(pub.homeFirst())).toHaveAttribute('alt', 'Picture 4');
-        } else {
-            await expect(pub.image(pub.homeFirst())).toHaveAttribute('alt', /^Picture [34]$/);
-        }
+        // Notices posted in the same second as the newest come in any order,
+        // and a quick runner saves three of them in one.
+        const newest = adds.filter((add) => saved[add.title].datePosted === saved['Notice 4'].datePosted);
+        await expect(pub.homeFirst()).toContainText(new RegExp(`(${newest.map((add) => add.title).join('|')})`));
+        await expect(pub.image(pub.homeFirst())).toHaveAttribute(
+            'alt', new RegExp(`^(${newest.map((add) => add.alt).join('|')})$`)
+        );
 
         // New pictures on an edit: "Remove", a new picture and a new
         // alternate text on each; each "Save" closes the panel; signed out,
