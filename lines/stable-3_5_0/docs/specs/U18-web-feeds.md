@@ -1,6 +1,6 @@
 ---
 name: web-feeds
-status: draft
+status: verified
 ---
 
 # Web feeds {OJS OMP OPS}
