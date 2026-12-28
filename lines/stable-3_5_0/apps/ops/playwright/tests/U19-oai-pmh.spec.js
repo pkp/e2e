@@ -1,73 +1,62 @@
 // @ts-check
 /**
- * @file playwright/tests/U19-oai-pmh.spec.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/tests/U19-oai-pmh.spec.js
  *
- * OAI-PMH — OPS suite, one test per canonical scenario a preprint server
- * runs: S1–S6 common to the three apps and S7 {OJS OPS} ("Enable OAI");
- * S8–S10 are {OJS}. The server's vocabulary throughout: a posted preprint
- * is the record, identified "oai:{repository identifier}:preprint/{ID}",
- * its page `preprint/view/{id}`; the first section is "Preprints" ("PRE");
- * Dublin Core is the only format; "Unpost" and "Post" are the workflow's
- * unpublish and publish; the Preprint Server Manager is the "Journal
- * Manager"; "Hosted Servers" and "…this preprint server to appear publicly
- * on the site" the Site Administrator's list and box; "Posting Mode" stands
- * before "Enable OAI". A preprint server keeps its own deleted records at
- * its own address (A1, retired, was {OJS OMP}), so S3 and S7 read them there too.
- * Spec: docs/specs/U19-oai-pmh.md
+ * OAI-PMH: the OPS suite of stable-3_5_0, one test per canonical scenario a
+ * preprint server runs: S1–S6, S11 and S12, common to the three apps, and S7
+ * {OJS OPS} ("Enable OAI"); S8–S10 are {OJS}. The server's vocabulary
+ * throughout: a posted preprint is the record, identified "oai:{repository
+ * identifier}:preprint/{ID}", its page `preprint/view/{id}`; the first
+ * section is "Preprints" ("PRE"); Dublin Core is the only format; "Unpost"
+ * and "Post" are the workflow's unpublish and publish; the Preprint Server
+ * Manager is the "Journal Manager"; "Hosted Servers" and "…this preprint
+ * server to appear publicly on the site" the Site Administrator's list and
+ * box; "Posting Mode" stands before "Enable OAI".
+ * Spec: lines/stable-3_5_0/docs/specs/U19-oai-pmh.md
  *
- * Deliberately NOT covered (register IDs from the spec's Findings register;
- * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
- * spec's Coverage section is the record of everything else left out):
- * - A3 🐞: S5 gives dates in the calendar only.
- * - A4 🐞: no last part's "Resume" is read.
- * - A5 🐞: no ListMetadataFormats with an identifier is opened in the browser.
- * - A6 ❓, A14 ❓: no "Supporting Agencies", "Rights" or "Source" is read; no galley language.
- * - A17 🐞: S4's malformed identifier lacks the `…:preprint/` start, the
- *   one shape the server refuses.
- * - A18 🐞: no datestamp is read after an edit or a second "Post".
- * - A19 🐞: no section is deleted or given another abbreviation.
- * - A21 ❓: nothing is read in French.
- * - A28 🐞: no two sections share a set name.
- * - OPS3 ❓: S1 reads the two eu-repo types, as the scenario says.
- * - OPS4 🐞: no server is removed.
- * - OPS5 🐞: no preprint is returned to the workflow.
+ * Deliberately NOT covered (register IDs; the spec's Coverage section is the
+ * record of everything else left out): A3, A4, A5, A6, A14, A17, A18, A19,
+ * A21, A28, A29, A31, OPS3, OPS4.
  *
  * Seeding: scenario endpoints only, as footnote s says; publicknowledge and
  * the seeded roster are only read. Every scenario runs on its own scratch
  * preprint servers, each path the test's unique tag (plus a letter), one
- * language, with throwaway accounts (the username twice as password): an
- * Author "Ada Author" who submits every preprint, a Preprint Server Manager
- * in S1, S3, S7 and on S5's "Odd Notes"; S6's Site Administrator is `admin`. Preprints are posted
- * by the submission scenario (`published`, no `datePublished`), so every
- * datestamp and "Date" is today, UTC, each with the default abstract unless
- * the scenario names one; S1's "Still Water" has its abstract saved empty
- * on its "Title & Abstract" page by the manager, its section "Preprints"
- * seeded `abstractsNotRequired` (the default section refuses an emptied
- * abstract). The first section's `abbrev` is a bare
- * string (a locale map stores "Array", scenarios.md). S5's second server
- * "Odd Notes" seeds sections "+" and "0" as typed (each also a
- * submission's `section` key) and "Bare Notes" as "BAR", whose `abbrev`
- * rows are then deleted through the app's query builder from the PHP CLI
- * (deleteSectionAbbrev, as in U63: the state no screen makes); its "Lost
- * Tides" is unposted on the workflow by the manager before the reads, and
- * the sections' IDs are read from ListSets. S6 passes
- * `restrictSiteAccess` and `context.country` (the Hosted Servers "Edit"
- * refuses to save a server with no Country, seed-facts); "Enable OAI" (S7),
- * the "Unpost" (S3, S5, S7), the second "Post" (S3) and the Hosted Servers window
- * (S6) are the screens'.
+ * language (S12's has two), with throwaway accounts (the username twice as
+ * password): an Author "Ada Author" who submits every preprint, a Preprint
+ * Server Manager in S1, S3, S6, S7, S11 and on S5's "Odd Notes"; S6's Site
+ * Administrator is `admin`. Sections have `wordCount: 0`: without a stored
+ * word limit "Title & Abstract" does not open. Preprints are posted by the
+ * submission scenario (`published`, no `datePublished`), so every datestamp
+ * and "Date" is today, UTC, each with the default abstract unless the
+ * scenario names one; S1's "Still Water" gets its "Prefix" and loses its
+ * abstract in one save on its "Title & Abstract" page by the manager, its
+ * section seeded `abstractsNotRequired` (the default section refuses an
+ * emptied abstract). The first section's `abbrev` is a bare string (a locale
+ * map stores "Array", scenarios.md). S5's "Odd Notes" seeds sections "+",
+ * "0" and "ЖУ" as typed (each also a submission's `section` key) and "Bare
+ * Notes" as "BAR", whose `abbrev` rows are then deleted through the app's
+ * query builder from the PHP CLI (deleteSectionAbbrev, the state no screen
+ * makes); its "Lost Tides" is unposted on the workflow by the manager before
+ * the reads. S6 passes `restrictSiteAccess` and `context.country` (the Hosted
+ * Servers "Edit" refuses to save a server with no Country, seed-facts), S11
+ * `doiPrefix` and `doiVersioning`. "Enable OAI" (S7), the "Unpost" (S3, S5,
+ * S7, S11), the "Post" (S3, S6, S11), the second version (S11) and the
+ * Hosted Servers window (S6) are the screens'.
  *
  * Reading: the visitor is the fixture `page` (no user: signed out). The OAI
  * answers are read raw through OaiPages' OaiRepository, a fresh request
  * context per read (no session, no language cookie, redirects followed),
  * and the browser view ("OAI 2.0 Request Results") is opened in the
- * visitor's page where a scenario reads the page itself (S1, the refusals
- * of S4, Odd Notes' ListSets and ListRecords in S5, the Login pages of S6). A server's unfiltered list is walked
+ * visitor's page where a scenario reads the page itself. S6's signed-in
+ * manager reads in the manager's own browser; S12's browsers are contexts
+ * with a preferred language each. A server's unfiltered list is walked
  * through every part ("Resume"). The site-wide address lists every context
  * on the install: its reads are GetRecord and `set`-filtered lists of the
- * scenario's own servers. Every absence is read on a settled answer (a
- * whole server response) beside a positive control taken the same way
- * (M4, M6). Everything here runs in the parallel `ops` project: every
- * setting changed is a scratch server's own.
+ * scenario's own servers. The repository identifier differs per install and
+ * is read from Identify. Every absence is read on a settled answer (a whole
+ * server response) beside a positive control taken the same way (M4, M6).
+ * Everything here runs in the parallel `ops` project: every setting changed
+ * is a scratch server's own.
  */
 const {execFileSync} = require('child_process');
 const {test, expect} = require('../support/fixtures.js');
@@ -82,13 +71,14 @@ const {
     OaiView,
     EnableOaiField,
     HostedContextEditWindow,
+    saveTitleAbstract,
     siteContactEmail,
 } = require('../../../../shared/playwright/pages/OaiPages.js');
 const {AccessSettings} = require('../../../../shared/playwright/pages/SubscriptionsPages.js');
+const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {
-    openWorkflow,
     openPublicationPage,
-    PublicationScreen,
+    createNewVersion,
     postPreprint,
     unpostPreprint,
     statusReadout,
@@ -99,6 +89,8 @@ const KIND = 'preprint';
 const PDF = [{label: 'PDF', file: 'preprint.pdf'}];
 const HOSTED = {hostedLabel: 'Hosted Servers'};
 const OAI_FORMATS = ['oai_dc'];
+/** The server's own section, with the word limit "Title & Abstract" needs to open (footnote s). */
+const OWN_SECTION = [{abbrev: 'PRE', title: 'Preprints', wordCount: 0}];
 const PREPRINT_TYPES = ['info:eu-repo/semantics/preprint', 'info:eu-repo/semantics/draft'];
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + app + worker. */
@@ -123,6 +115,7 @@ async function seedServer(opsApi, tag, {manager = false, ...keys} = {}) {
             ...(manager ? [user(`${tag}mg`, 'Mona', 'Manager', ['manager'])] : []),
             user(`${tag}au`, 'Ada', 'Author', ['author']),
         ],
+        sections: OWN_SECTION,
         ...keys,
     });
 }
@@ -200,19 +193,9 @@ async function expectViewFrame(view, requestUrl) {
     expect(await view.value('Request URL')).toBe(requestUrl);
 }
 
-/**
- * Save a posted preprint's abstract empty on its "Title & Abstract" page (an
- * empty `abstract` key gets the default, scenarios.md); bounded by the
- * publication save, whose answer must carry the emptied abstract.
- */
-async function emptyAbstractOnScreen(page, tag, item) {
-    await openPublicationPage(page, tag, item.submissionId, item.publicationId);
-    const screen = new PublicationScreen(page);
-    await expect(screen.richTextBody('titleAbstract', 'abstract', 'en')).toContainText('Seeded abstract', {timeout: 30_000});
-    await screen.fillRichText('titleAbstract', 'abstract', 'en', '');
-    const saved = await screen.save();
-    const json = await saved.json();
-    expect(String((json.abstract && json.abstract.en) || '').replace(/<[^>]+>|\s|&nbsp;/g, ''), 'the saved abstract').toBe('');
+/** The workflow page object of a signed-in actor's page, in the server's words. */
+function workflowOf(page, tag, appContext) {
+    return new WorkflowPage(page, tag, {appContext, labels: {publicationGroup: 'Preprint'}});
 }
 
 /**
@@ -246,15 +229,15 @@ function deleteSectionAbbrev(serverId, abbrev) {
 }
 
 /** "Unpost" a posted preprint on its workflow (U49 scenario 3's way, the server's words). */
-async function unpostOnScreen(page, tag, submissionId) {
-    await openWorkflow(page, tag, submissionId);
+async function unpostOnScreen(page, tag, item) {
+    await openPublicationPage(page, tag, item.submissionId, item.publicationId);
     await expect(statusReadout(page)).toContainText('Posted', {timeout: 30_000});
     await unpostPreprint(page);
     await expect(statusReadout(page)).toContainText('Unposted', {timeout: 30_000});
 }
 
 test.describe('OAI-PMH', () => {
-    test('S1: A harvester reads a journal\'s address', async ({asUser, opsApi, page, baseURL}, testInfo) => {
+    test('S1: A harvester reads a journal\'s address', async ({asUser, opsApi, appContext, page, baseURL}, testInfo) => {
         test.slow();
         test.setTimeout(240_000);
         const tag = makeTag(1, testInfo);
@@ -265,7 +248,7 @@ test.describe('OAI-PMH', () => {
         await seedServer(opsApi, tag, {
             manager: true,
             context: {name: 'Sea Letters', contactName: 'Pat Contact', contactEmail: 'pat.contact@example.org'},
-            sections: [{abbrev: 'PRE', title: 'Preprints', abstractsNotRequired: true}],
+            sections: [{...OWN_SECTION[0], abstractsNotRequired: true}],
         });
         const tidal = await seedPreprint(opsApi, tag, 'Tidal Patterns', {
             abstract: 'Tides follow the moon.',
@@ -284,9 +267,12 @@ test.describe('OAI-PMH', () => {
         const preprintPage = `${baseURL}/index.php/${tag}/preprint/view/${tidal.submissionId}`;
         const galleyAddress = `${preprintPage}/${tidal.galleys[0].id}`;
 
-        // "Still Water" loses its abstract on its "Title & Abstract" page, as
-        // the Preprint Server Manager (footnote s).
-        await emptyAbstractOnScreen(await actorPage(asUser, `${tag}mg`), tag, still);
+        // "Still Water" gets its "Prefix" and loses its abstract on its
+        // "Title & Abstract" page, as the Preprint Server Manager (footnote s).
+        const workflow = workflowOf(await actorPage(asUser, `${tag}mg`), tag, appContext);
+        await workflow.gotoEditorial(still.submissionId);
+        await workflow.selectPage('Title & Abstract');
+        await saveTitleAbstract(workflow, {prefix: 'The', emptyAbstract: true});
 
         // Identify: the page "OAI 2.0 Request Results" and the table
         // (Fields, "Identify").
@@ -306,8 +292,9 @@ test.describe('OAI-PMH', () => {
         const repo = await view.value('Repository Identifier');
         expect(repo).not.toBe('');
         expect(await view.value('Sample OAI Identifier')).toBe(oaiIdentifier(repo, KIND, 1));
-        await expect(page.getByRole('heading', {name: 'Unsupported Description Type', exact: true})).toBeVisible();
-        await expect(page.locator('body')).toContainText('Open Preprint Systems');
+        for (const words of ['Open Preprint Systems', 'Public Knowledge Project', 'pkp.contact@gmail.com']) {
+            await expect(view.softwareBlock(), 'the software').toContainText(words);
+        }
         await expectViewFrame(view, address);
         const tidalId = oaiIdentifier(repo, KIND, tidal.submissionId);
         const stillId = oaiIdentifier(repo, KIND, still.submissionId);
@@ -343,9 +330,9 @@ test.describe('OAI-PMH', () => {
         expect(listed && listed.dc && listed.dc.title).toEqual(['Tidal Patterns']);
 
         // Not listed: "Draft Study" and "Elsewhere", beside "Tidal Patterns"
-        // and "Still Water" (Rule 3).
+        // and "The Still Water" (Rule 3).
         const titles = list.records.filter((r) => r.dc).flatMap((r) => r.dc.title);
-        expect(titles).toEqual(['Tidal Patterns', 'Still Water']);
+        expect(titles).toEqual(['Tidal Patterns', 'The Still Water']);
         for (const absent of ['Draft Study', 'Elsewhere']) {
             expect(titles, `${absent} listed`).not.toContain(absent);
         }
@@ -373,7 +360,9 @@ test.describe('OAI-PMH', () => {
         expect(await view.valueList('Format', shown)).toEqual(['application/pdf']);
         expect(await view.valueList('Resource Identifier', shown)).toEqual([preprintPage]);
         expect(await view.valueList('Language', shown)).toEqual(['en']);
-        await expect(view.values('Relation', shown).getByRole('link')).toHaveAttribute('href', galleyAddress);
+        expect(galleyAddress.length, 'an address the page shortens').toBeGreaterThan(50);
+        expect(await view.valueList('Relation', shown)).toEqual(['URL URL not shown as it is very long.']);
+        await expect(view.values('Relation', shown).getByRole('link', {name: 'URL', exact: true})).toHaveAttribute('href', galleyAddress);
         await expectViewFrame(view, address);
         const record = await oai.getRecord(tidalId);
         expectLiveRecord(record, tidalId, 'Tidal Patterns', 'GetRecord');
@@ -381,9 +370,10 @@ test.describe('OAI-PMH', () => {
         expect(dc.relation).toEqual([galleyAddress]);
         expect(dc.identifier).toEqual([preprintPage]);
 
-        // Without an abstract: back on ListRecords, "Still Water" is listed;
-        // its "oai_dc" shows its Dublin Core record, "Title" and no
-        // "Description" (the table "The Dublin Core record").
+        // A "Prefix", and no abstract: back on ListRecords, "Still Water" is
+        // listed; its "oai_dc" shows its Dublin Core record, "Title" "The
+        // Still Water" and no "Description" (the table "The Dublin Core
+        // record").
         await view.pressQuickLink('ListRecords');
         const stillBlock = await view.findRecord(stillId);
         expect(await view.identifierIn(stillBlock)).toBe(stillId);
@@ -394,12 +384,12 @@ test.describe('OAI-PMH', () => {
         await expect(page.getByRole('heading', {name: O.dcHeading, exact: true})).toBeVisible();
         const stillShown = view.record(stillId);
         await expect(view.values('Title', stillShown)).toHaveCount(1);
-        expect(await view.valueList('Title', stillShown)).toEqual(['Still Water']);
+        expect(await view.valueList('Title', stillShown)).toEqual(['The Still Water']);
         await expect(view.values('Author or Creator', stillShown)).toHaveCount(1);
         await expect(view.values('Description', stillShown)).toHaveCount(0);
         await expectViewFrame(view, address);
         const stillRecord = await oai.getRecord(stillId);
-        expectLiveRecord(stillRecord, stillId, 'Still Water', 'GetRecord of Still Water');
+        expectLiveRecord(stillRecord, stillId, 'The Still Water', 'GetRecord of Still Water');
         const stillDc = /** @type {any} */ (recordOf(stillRecord, stillId)).dc;
         expect(stillDc.creator).toEqual(['Author, Ada']);
         expect(stillDc.description).toEqual([]);
@@ -453,6 +443,14 @@ test.describe('OAI-PMH', () => {
         expect(identify.identify && identify.identify.adminEmail).toBe(contactEmail);
         expect(await view.value('Admin Email')).toBe(contactEmail);
 
+        // A server with one language: its address with a language in it lands
+        // on the plain one, which "Base URL" reads (Fields, "The two addresses").
+        const seaAddress = seaOai.address();
+        await view.open(`${sea}/en`, 'verb=Identify');
+        await expect(page).toHaveURL(`${seaAddress}?verb=Identify`);
+        expect(await view.value('Base URL')).toBe(seaAddress);
+        expect(await view.value('Repository Name')).toBe('Sea Letters');
+
         // Each server's record: its identifier from its own ListRecords,
         // then its Dublin Core record at the site-wide address (Rules 15, 16).
         const tidalId = identifierOfTitle(await seaOai.listAll('ListRecords'), 'Tidal Patterns');
@@ -501,7 +499,7 @@ test.describe('OAI-PMH', () => {
         // Unpublished ("Unpost"): the site-wide GetRecord shows the same
         // identifier, today's datestamp, the same set, deleted, no metadata
         // (Rule 4).
-        await unpostOnScreen(manager, tag, tidal.submissionId);
+        await unpostOnScreen(manager, tag, tidal);
         const gone = expectDeletedRecord(await site.getRecord(tidalId), tidalId, 'site-wide GetRecord, unposted');
         expect(gone.datestamp).toMatch(new RegExp(`^${today}T`));
         expect(gone.setSpecs).toEqual(tidalSets);
@@ -629,7 +627,7 @@ test.describe('OAI-PMH', () => {
         test.setTimeout(240_000);
         const tag = makeTag(5, testInfo);
         await seedServer(opsApi, tag, {
-            sections: [{abbrev: 'ART', title: 'Articles'}, {abbrev: 'REV', title: 'Reviews'}],
+            sections: [{abbrev: 'ART', title: 'Articles', wordCount: 0}, {abbrev: 'REV', title: 'Reviews', wordCount: 0}],
         });
         await seedPreprint(opsApi, tag, 'Tidal Patterns', {section: 'ART', published: true});
         await seedPreprint(opsApi, tag, 'Hill Review', {section: 'REV', published: true});
@@ -703,7 +701,8 @@ test.describe('OAI-PMH', () => {
                 {abbrev: '+', title: 'Plus Notes'},
                 {abbrev: '0', title: 'Zero Notes'},
                 {abbrev: 'BAR', title: 'Bare Notes'},
-            ],
+                {abbrev: 'ЖУ', title: 'Beetle Notes', path: 'beetle'},
+            ].map((section) => ({...section, wordCount: 0})),
         });
         const plusTides = await seedPreprint(opsApi, odd, 'Plus Tides', {section: '+', published: true});
         const lostTides = await seedPreprint(opsApi, odd, 'Lost Tides', {section: '+', published: true});
@@ -711,7 +710,7 @@ test.describe('OAI-PMH', () => {
         const bareTides = await seedPreprint(opsApi, odd, 'Bare Tides', {section: 'BAR', published: true});
         const bare = deleteSectionAbbrev(Number(oddServer.contextId), 'BAR');
         expect(bare.deleted, 'the abbreviation rows of "Bare Notes" deleted').toBeGreaterThan(0);
-        await unpostOnScreen(await actorPage(asUser, `${odd}mg`), odd, lostTides.submissionId);
+        await unpostOnScreen(await actorPage(asUser, `${odd}mg`), odd, lostTides);
         const oddOai = new OaiRepository(String(baseURL), odd);
         const site = new OaiRepository(String(baseURL), SITE_PATH);
         const view = new OaiView(page);
@@ -766,6 +765,12 @@ test.describe('OAI-PMH', () => {
         await expect(lostBlock.getByRole('heading', {name: O.dcHeading, exact: true})).toHaveCount(0);
         expect(await view.setSpecs(lostBlock), 'Lost Tides\'s setSpec').toEqual([plusSet]);
 
+        // An abbreviation in another alphabet: "ListSets" again, "Beetle
+        // Notes" is the set "{path}:ZU" (Rule 7a).
+        await view.pressQuickLink('ListSets');
+        await expect(view.requestType()).toHaveText('Request was of type ListSets.');
+        expect(await view.setSpecOf('Beetle Notes')).toBe(`${odd}:ZU`);
+
         // Their sets at Odd Notes' address: "Plus Notes" lists "Plus Tides"
         // and the deleted record of "Lost Tides", and no other; "Zero
         // Notes" "Zero Tides" alone, "Bare Notes" "Bare Tides" alone (Rules
@@ -815,8 +820,9 @@ test.describe('OAI-PMH', () => {
         test.setTimeout(240_000);
         const sea = makeTag(6, testInfo);
         const hill = `${sea}h`;
-        await seedServer(opsApi, sea, {context: {name: 'Sea Letters', acronym: 'SL', country: 'CA'}});
+        await seedServer(opsApi, sea, {manager: true, context: {name: 'Sea Letters', acronym: 'SL', country: 'CA'}});
         await seedPreprint(opsApi, sea, 'Tidal Patterns', {published: true});
+        const coral = await seedPreprint(opsApi, sea, 'Coral Reefs', {submitted: true, galleys: PDF});
         await seedServer(opsApi, hill, {context: {name: 'Hill Notes'}, restrictSiteAccess: true});
         await seedPreprint(opsApi, hill, 'Mountain Air', {published: true});
         const seaOai = new OaiRepository(String(baseURL), sea);
@@ -841,7 +847,10 @@ test.describe('OAI-PMH', () => {
 
         // Before: the identifier from the server's list, and its record at
         // the site-wide address.
-        const tidalId = identifierOfTitle(await seaOai.listAll('ListRecords'), 'Tidal Patterns');
+        const before = await seaOai.listAll('ListRecords');
+        const tidalId = identifierOfTitle(before, 'Tidal Patterns');
+        const coralId = oaiIdentifier(await repositoryIdentifierOf(seaOai), KIND, coral.submissionId);
+        expect(before.headers.map((h) => h.identifier), 'Coral Reefs is not posted yet').toEqual([tidalId]);
         expectLiveRecord(await site.getRecord(tidalId), tidalId, 'Tidal Patterns', 'site-wide GetRecord, before');
 
         // Taken off the site: the Site Administrator unticks "Enable this
@@ -862,6 +871,20 @@ test.describe('OAI-PMH', () => {
         await expect(loginForm).toBeVisible();
         expectDeletedRecord(await site.getRecord(tidalId), tidalId, 'site-wide GetRecord, off the site');
 
+        // Published meanwhile: the manager posts "Coral Reefs", then opens
+        // the server's ListRecords signed in, in the same browser: answered,
+        // with one record, the deleted one of "Tidal Patterns" (Rules 16b, 18).
+        const manager = await actorPage(asUser, `${sea}mg`);
+        await openPublicationPage(manager, sea, coral.submissionId, coral.publicationId);
+        await postPreprint(manager);
+        await expect(statusReadout(manager)).toContainText('Posted', {timeout: 30_000});
+        const signedIn = new OaiView(manager);
+        await signedIn.open(sea, 'verb=ListRecords&metadataPrefix=oai_dc');
+        await expect(signedIn.requestType()).toHaveText('Request was of type ListRecords.');
+        await expect(signedIn.record(tidalId).getByText(O.deleted, {exact: true})).toBeVisible();
+        expect(await signedIn.recordIdentifiers(), 'one record, none of Coral Reefs').toEqual([tidalId]);
+        await expect(signedIn.resumeLink()).toHaveCount(0);
+
         // Back on the site: ticked and saved, the record is live again under
         // the same identifier and Identify names "Sea Letters" (Rule 16b).
         await edit.open(sea);
@@ -873,6 +896,10 @@ test.describe('OAI-PMH', () => {
         await view.open(sea, 'verb=Identify');
         expect(await view.value('Repository Name')).toBe('Sea Letters');
         await expect(loginForm).toHaveCount(0);
+        const back = await seaOai.listAll('ListRecords');
+        expect(back.error).toBeNull();
+        expect(liveTitles(back)).toEqual(['Tidal Patterns', 'Coral Reefs']);
+        expect(back.headers.map((h) => [h.identifier, h.deleted])).toEqual([[tidalId, false], [coralId, false]]);
     });
 
     test('S7: "Enable OAI" withholds a journal\'s records', async ({asUser, opsApi, baseURL}, testInfo) => {
@@ -890,9 +917,7 @@ test.describe('OAI-PMH', () => {
         // The field: after "Posting Mode", with its help line, "Enable"
         // chosen (Fields, "Enable OAI").
         await field.goto();
-        const groups = await field.groupNames();
-        expect(groups.indexOf(O.enableOai)).toBe(groups.indexOf('Posting Mode') + 1);
-        expect(groups.indexOf('Posting Mode')).toBeGreaterThanOrEqual(0);
+        await expect(field.groupLegends()).toHaveText(['Posting Mode', O.enableOai]);
         expect(await field.groupLines()).toEqual([O.enableOai, O.enableOaiHelp, 'Enable', 'Disable']);
         await expect(field.radio('Enable')).toBeChecked();
         await expect(field.radio('Disable')).not.toBeChecked();
@@ -901,7 +926,7 @@ test.describe('OAI-PMH', () => {
         const list = await oai.listAll('ListRecords');
         const tidalId = identifierOfTitle(list, 'Tidal Patterns');
         const coralId = identifierOfTitle(list, 'Coral Reefs');
-        await unpostOnScreen(manager, tag, coral.submissionId);
+        await unpostOnScreen(manager, tag, coral);
 
         // Control, before "Disable": the server's GetRecord of "Tidal Patterns" (Rule 17).
         expectLiveRecord(await oai.getRecord(tidalId), tidalId, 'Tidal Patterns', 'server GetRecord, before');
@@ -932,5 +957,179 @@ test.describe('OAI-PMH', () => {
         await expect(field.radio('Disable')).toBeChecked();
         expect((await field.choose('Enable')).status()).toBe(200);
         expectLiveRecord(await oai.getRecord(tidalId), tidalId, 'Tidal Patterns', 'server GetRecord, enabled again');
+    });
+
+    test('S11: One record whatever the versions', async ({asUser, opsApi, appContext, page, baseURL}, testInfo) => {
+        test.slow();
+        test.setTimeout(240_000);
+        const sea = makeTag(11, testInfo);
+        const hill = `${sea}h`;
+        await seedServer(opsApi, sea, {manager: true, context: {name: 'Sea Letters'}, doiPrefix: '10.1234', doiVersioning: true});
+        const tidal = await seedPreprint(opsApi, sea, 'Tidal Patterns', {published: true, galleys: PDF});
+        await seedServer(opsApi, hill, {context: {name: 'Hill Notes'}});
+        await seedPreprint(opsApi, hill, 'Mountain Air', {published: true});
+        const seaOai = new OaiRepository(String(baseURL), sea);
+        const hillOai = new OaiRepository(String(baseURL), hill);
+        const site = new OaiRepository(String(baseURL), SITE_PATH);
+        const view = new OaiView(page);
+        const preprintPage = `${baseURL}/index.php/${sea}/preprint/view/${tidal.submissionId}`;
+        const tidalId = oaiIdentifier(await repositoryIdentifierOf(seaOai), KIND, tidal.submissionId);
+        /** The server lists one record, live, under the identifier noted, titled `title`; returns its Dublin Core. */
+        const expectOneRecord = async (title, what) => {
+            const list = await seaOai.listAll('ListRecords');
+            expect(list.error, `${what}: no error`).toBeNull();
+            expect(list.headers.map((h) => [h.identifier, h.deleted]), `${what}: one record, not deleted`).toEqual([[tidalId, false]]);
+            expect(liveTitles(list), what).toEqual([title]);
+            return /** @type {any} */ (recordOf(list, tidalId)).dc;
+        };
+        /** The three addresses' Identify, and the list of "Hill Notes" (Rules 3, 16). */
+        const expectEveryAddress = async () => {
+            for (const [path, name] of [[sea, 'Sea Letters'], [hill, 'Hill Notes'], [SITE_PATH, null]]) {
+                await view.open(String(path), 'verb=Identify');
+                await expect(view.requestType()).toHaveText('Request was of type Identify.');
+                if (name) expect(await view.value('Repository Name')).toBe(name);
+            }
+            expect(liveTitles(await hillOai.listAll('ListRecords'))).toEqual(['Mountain Air']);
+        };
+
+        // One version, one record: the list, then "oai_dc" in its header:
+        // "Resource Identifier" is the preprint page's address and a DOI
+        // (Rule 20; the table "The Dublin Core record"; Settings bullet 6).
+        await expectOneRecord('Tidal Patterns', 'one version');
+        await view.open(sea, 'verb=ListRecords&metadataPrefix=oai_dc');
+        expect(await view.recordIdentifiers()).toEqual([tidalId]);
+        await view.record(tidalId).getByRole('link', {name: 'oai_dc', exact: true}).click();
+        await expect(view.requestType()).toHaveText('Request was of type GetRecord.');
+        const shown = await view.valueList('Resource Identifier', view.record(tidalId));
+        expect(shown).toEqual([preprintPage, expect.stringMatching(/^10\.1234\/\S+$/)]);
+        const firstDoi = shown[1];
+
+        // Every address answers (Rules 3, 16).
+        await expectEveryAddress();
+
+        // A second version, not yet posted, retitled: still the one record,
+        // titled as before (Rules 3, 20).
+        const manager = await actorPage(asUser, `${sea}mg`);
+        const workflow = workflowOf(manager, sea, appContext);
+        await workflow.gotoEditorial(tidal.submissionId);
+        await workflow.selectPage('Title & Abstract');
+        await createNewVersion(manager);
+        await workflow.expectPageHeading('Title & Abstract');
+        await workflow.expectVersion(2);
+        await workflow.saveTitle('Tidal Patterns (revised)');
+        const draft = await expectOneRecord('Tidal Patterns', 'version 2 not posted');
+        expect(draft.identifier).toEqual([preprintPage, firstDoi]);
+
+        // The second version posted: one record under the same identifier,
+        // retitled; ListIdentifiers lists that one; "Relation" has the
+        // galley's address alone, "Resource Identifier" another DOI, and
+        // nothing names the version before (Rules 20, 20a, 20b).
+        await postPreprint(manager);
+        await workflow.expectPublicationStatus('Posted');
+        const revised = await expectOneRecord('Tidal Patterns (revised)', 'version 2 posted');
+        const identifiers = await seaOai.listAll('ListIdentifiers');
+        expect(identifiers.error).toBeNull();
+        expect(identifiers.headers.map((h) => [h.identifier, h.deleted])).toEqual([[tidalId, false]]);
+        expect(revised.relation).toEqual([expect.stringMatching(new RegExp(`^${preprintPage}/\\d+$`))]);
+        expect(revised.identifier).toEqual([preprintPage, expect.stringMatching(/^10\.1234\/\S+$/)]);
+        expect(revised.identifier[1], 'version 2 has a DOI of its own').not.toBe(firstDoi);
+        const whole = await seaOai.getRecord(tidalId);
+        expectLiveRecord(whole, tidalId, 'Tidal Patterns (revised)', 'GetRecord, version 2 posted');
+        expect(whole.body, 'the DOI of version 2').toContain(revised.identifier[1]);
+        expect(whole.body, 'the DOI of version 1').not.toContain(firstDoi);
+        expect(whole.body, 'a version\'s address').not.toContain('/version/');
+
+        // The second version unposted: the record is titled "Tidal Patterns"
+        // again, the only one, with no deleted one (Rules 4a, 20a).
+        await unpostPreprint(manager);
+        await workflow.expectPublicationStatus('Unpublished');
+        const restored = await expectOneRecord('Tidal Patterns', 'version 2 unposted');
+        expect(restored.identifier).toEqual([preprintPage, firstDoi]);
+
+        // Every address still answers, and the site-wide GetRecord (Rules 15, 16).
+        await expectEveryAddress();
+        expectLiveRecord(await site.getRecord(tidalId), tidalId, 'Tidal Patterns', 'site-wide GetRecord, version 2 unposted');
+
+        // Control: "Hill Notes" does not hold it (Rule 15).
+        expectRefusal(await hillOai.getRecord(tidalId), 'idDoesNotExist', M.noIdentifier, 'Hill Notes, Tidal Patterns');
+    });
+
+    test('S12: A journal in two languages', async ({opsApi, browser, baseURL}, testInfo) => {
+        test.slow();
+        const tag = makeTag(12, testInfo);
+        const locales = ['fr_CA', 'en'];
+        await seedServer(opsApi, tag, {
+            context: {
+                name: {fr_CA: 'Lettres de mer', en: 'Sea Letters'},
+                primaryLocale: 'fr_CA',
+                supportedLocales: locales,
+                supportedFormLocales: locales,
+                supportedSubmissionLocales: locales,
+            },
+        });
+        const tidal = await seedPreprint(opsApi, tag, 'Tidal Patterns', {
+            locale: 'en',
+            title: {en: 'Tidal Patterns'},
+            abstract: {en: 'Tides follow the moon.'},
+            copyrightHolder: {fr_CA: 'Ada Author', en: 'Ada Author'},
+            copyrightYear: 2026,
+            published: true,
+        });
+        const french = new OaiRepository(String(baseURL), `${tag}/fr_CA`);
+        const english = new OaiRepository(String(baseURL), `${tag}/en`);
+        /** A signed-out visitor's page in a browser of its own, with a preferred language. */
+        const visitorPreferring = async (locale) => {
+            const context = await browser.newContext({baseURL, locale, storageState: {cookies: [], origins: []}});
+            return context.newPage();
+        };
+        /** Open Identify at `path`: it lands on `landed`'s address, which both rows read, named `name`. */
+        const expectIdentify = async (view, path, landed, name) => {
+            await view.open(path, 'verb=Identify');
+            await expect(view.page).toHaveURL(`${landed.address()}?verb=Identify`);
+            expect(await view.value('Base URL')).toBe(landed.address());
+            expect(await view.value('Request URL')).toBe(landed.address());
+            expect(await view.value('Repository Name')).toBe(name);
+        };
+
+        // The server's primary language: a browser that prefers German, a
+        // language the server does not have (Rules 19, 19a).
+        const first = new OaiView(await visitorPreferring('de-DE'));
+        await expectIdentify(first, tag, french, 'Lettres de mer');
+
+        // The browser's preferred language, English (Rules 19, 19a).
+        const second = new OaiView(await visitorPreferring('en-US'));
+        await expectIdentify(second, tag, english, 'Sea Letters');
+
+        // The language last used: the home page in French, then the plain
+        // address again (Rule 19a).
+        const homeInFrench = async () => {
+            await second.page.goto(`/index.php/${tag}/fr_CA`);
+            await expect(second.page).toHaveURL(new RegExp(`/index\\.php/${tag}/fr_CA(/index)?$`));
+            await expect(second.page.locator('html')).toHaveAttribute('lang', 'fr-CA');
+        };
+        await homeInFrench();
+        await expectIdentify(second, tag, french, 'Lettres de mer');
+
+        // The set names (Rule 19): the block of the server's own set.
+        for (const [language, name, other] of [['fr_CA', 'Lettres de mer', 'Sea Letters'], ['en', 'Sea Letters', 'Lettres de mer']]) {
+            await first.open(`${tag}/${language}`, 'verb=ListSets');
+            expect(await first.setSpecOf(name), `the server's set, ${language}`).toBe(tag);
+            await expect(first.setBlock(other), `the other name, ${language}`).toHaveCount(0);
+        }
+
+        // The copyright line (Rule 19).
+        const tidalId = identifierOfTitle(await french.listAll('ListRecords'), 'Tidal Patterns');
+        expect(tidalId).toBe(oaiIdentifier(await repositoryIdentifierOf(french), KIND, tidal.submissionId));
+        for (const [oai, line] of /** @type {[OaiRepository, string][]} */ ([[french, '© Ada Author 2026'], [english, 'Copyright (c) 2026 Ada Author']])) {
+            const answer = await oai.getRecord(tidalId);
+            expectLiveRecord(answer, tidalId, 'Tidal Patterns', line);
+            expect(/** @type {any} */ (recordOf(answer, tidalId)).dc.rights).toEqual([line]);
+        }
+
+        // Control: the home page in French once more, then the English
+        // address: it answers there, in English (Rule 19; Fields, "The two
+        // addresses").
+        await homeInFrench();
+        await expectIdentify(second, `${tag}/en`, english, 'Sea Letters');
     });
 });

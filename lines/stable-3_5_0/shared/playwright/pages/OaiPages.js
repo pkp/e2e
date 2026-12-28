@@ -1,9 +1,9 @@
 // @ts-check
 /**
- * @file shared/playwright/pages/OaiPages.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/OaiPages.js
  *
- * Page objects for U19 "OAI-PMH" (docs/specs/U19-oai-pmh.md), shared by the
- * OJS, OMP and OPS suites. App-neutral: the OAI answers are lib/pkp's
+ * Page objects for U19 "OAI-PMH" (lines/stable-3_5_0/docs/specs/U19-oai-pmh.md),
+ * shared by the OJS, OMP and OPS suites of stable-3_5_0. App-neutral: the OAI answers are lib/pkp's
  * (`OAI`, `oai2.xsl`), the plugin grid and the settings forms lib/pkp's;
  * every word that differs per app (the record kind in an identifier, the
  * "Hosted …" label) is passed in by the suite or read from the answer.
@@ -14,13 +14,16 @@
  *   a fresh request context with no session and no cookie (the app keeps
  *   the language of the last request in a cookie, U19 ccK3), redirects
  *   followed (a context with more than one language answers `{ctx}/oai`
- *   with a 302 to `{ctx}/en/oai`). Each answer comes back parsed:
+ *   with a 302 to `{ctx}/en/oai`). A signed-in person's read goes through
+ *   that person's own browser context (`as: page.request`), and an address
+ *   with a language in it is the context path `{ctx}/fr_CA`. Each answer
+ *   comes back parsed:
  *   parseOai (the request line, the error, Identify, sets, formats, the
  *   records with their headers and metadata, the resumptionToken),
- *   parseDc (a Dublin Core record by element) and parseMarc (a MARC record,
- *   `marcxml` or `oai_marc`, by field number). OaiRepository.listAll walks
- *   a list's parts ("Resume") so a record behind other contexts' deleted
- *   records (register A1) is still found.
+ *   parseDc (a Dublin Core record by element), parseMarc (a MARC record,
+ *   `marcxml` or `oai_marc`, by field number) and parseRfc (an RFC1807
+ *   record by element). OaiRepository.listAll walks a list's parts
+ *   ("Resume").
  * - OaiView — the browser view of an answer (the XSLT page "OAI 2.0
  *   Request Results"): its heading, the two rows of request links, the
  *   key/value rows, the error block, the "Set" and "Metadata Format"
@@ -37,16 +40,21 @@
  *   Servers) › a row's "Edit": "Enable this … to appear publicly on the
  *   site", "Country", "Save" (the list itself is UsersManagementPages'
  *   HostedContextsPage).
+ * - saveTitleAbstract — the workflow's "Title & Abstract": "Prefix" typed
+ *   and the abstract emptied, in one save.
+ * - saveLicenseTerms — Settings › Distribution › "License": the "License
+ *   Terms", one text per language {OJS}.
  * - siteContactEmail — Administration › Site Settings › "Information",
  *   "Email of principal contact".
  *
- * DOM shapes from the U19 claim check (.reports/U19/screen-notes.md, the kept
- * scripts under shared/playwright/checks/U19/) and the OJS test author's
- * probes, 2026-09-26.
+ * DOM shapes from this version's claim check, 2026-12-28 (the kept scripts
+ * under shared/playwright/checks/U19-stable-3_5_0/).
  */
 const {expect, request: playwrightRequest} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {waitForJQueryIdle} = require('../support/legacy.js');
+const {waitForEditorReady} = require('../support/richtext.js');
+const {SettingsForm} = require('./ContextIdentityPages.js');
 const {HostedContextsPage} = require('./UsersManagementPages.js');
 
 const T = 30_000;
@@ -183,6 +191,23 @@ function marcValues(fields, tag) {
 }
 
 /**
+ * An RFC1807 record by element, each the list of its values in document
+ * order: `{'bib-version': [...], id, entry, organization, title, type,
+ * author, date, copyright, other_access, keyword, period, language,
+ * abstract}`; an absent element is an empty list, an empty one `['']`.
+ *
+ * @param {string} xml
+ */
+function parseRfc(xml) {
+    const out = {};
+    for (const name of ['bib-version', 'id', 'entry', 'organization', 'title', 'type', 'author', 'date', 'copyright',
+        'other_access', 'keyword', 'period', 'language', 'abstract']) {
+        out[name] = texts(xml, name);
+    }
+    return out;
+}
+
+/**
  * An OAI answer taken apart. Records are cut at their `<record>` openers
  * (a MARC record inside the metadata carries its own `<record …>`).
  *
@@ -267,16 +292,18 @@ function oaiPath(contextPath, params = '') {
  * Read an OAI address as a harvester does: a fresh request context (no
  * session, no language cookie), redirects followed. Returns the status,
  * the address that answered, the content type, the raw body and the
- * answer parsed (parseOai).
+ * answer parsed (parseOai). With `as` (a signed-in page's `page.request`)
+ * the read is that person's, in their own browser context.
  *
  * @param {string} baseURL
  * @param {string} contextPath
  * @param {Record<string, string>|string} [params]
+ * @param {{as?: import('@playwright/test').APIRequestContext|null}} [options]
  */
-async function readOai(baseURL, contextPath, params = '') {
-    const context = await playwrightRequest.newContext({baseURL});
+async function readOai(baseURL, contextPath, params = '', {as = null} = {}) {
+    const context = as || (await playwrightRequest.newContext());
     try {
-        const response = await context.get(oaiPath(contextPath, params), {failOnStatusCode: false, timeout: T});
+        const response = await context.get(`${baseURL}${oaiPath(contextPath, params)}`, {failOnStatusCode: false, timeout: T});
         const body = await response.text();
         const contentType = response.headers()['content-type'] || '';
         return {
@@ -287,7 +314,7 @@ async function readOai(baseURL, contextPath, params = '') {
             ...parseOai(/xml/.test(contentType) ? body : ''),
         };
     } finally {
-        await context.dispose();
+        if (!as) await context.dispose();
     }
 }
 
@@ -308,11 +335,13 @@ function utcDate(offsetDays = 0) {
 class OaiRepository {
     /**
      * @param {string} baseURL
-     * @param {string} contextPath
+     * @param {string} contextPath `{ctx}`, or `{ctx}/{locale}` for the address with a language in it
+     * @param {{as?: import('@playwright/test').APIRequestContext|null}} [options] a signed-in reader's `page.request`
      */
-    constructor(baseURL, contextPath) {
+    constructor(baseURL, contextPath, {as = null} = {}) {
         this.baseURL = baseURL;
         this.contextPath = contextPath;
+        this.as = as;
     }
 
     /** The address with a request, as a full URL. */
@@ -327,7 +356,7 @@ class OaiRepository {
 
     /** Any request (an object of arguments or a query string as typed). */
     read(params = '') {
-        return readOai(this.baseURL, this.contextPath, params);
+        return readOai(this.baseURL, this.contextPath, params, {as: this.as});
     }
 
     identify() {
@@ -489,6 +518,13 @@ class OaiView extends BasePage {
         return (await this.value('OAI Identifier', scope)).replace(/\s*oai_dc\s+formats\s*$/, '');
     }
 
+    /** Identify's block "Unsupported Description Type": the software's description, as text. */
+    softwareBlock() {
+        return this.page
+            .getByRole('heading', {name: 'Unsupported Description Type', exact: true})
+            .locator('xpath=following-sibling::div[1]');
+    }
+
     /** The error block: its heading, its sentence, "Error Code" and the message. */
     errorHeading() {
         return this.page.getByRole('heading', {name: OAI_TEXT.errorsHeading, exact: true});
@@ -597,10 +633,12 @@ class EnableOaiField extends BasePage {
         return this.access.panel().getByRole('group', {name: OAI_TEXT.enableOai, exact: true});
     }
 
-    /** The tab's groups by name, in page order ("Publishing Mode", "Enable OAI", …). */
-    async groupNames() {
-        return this.access.panel().getByRole('group').evaluateAll((groups) =>
-            groups.map((g) => ((g.querySelector('legend') || {}).textContent || '').replace(/\s+/g, ' ').trim()));
+    /**
+     * The tab's groups by their own legends, in page order ("Publishing
+     * Mode", "Enable OAI"); the group around them all has none.
+     */
+    groupLegends() {
+        return this.access.panel().getByRole('group').locator('xpath=./legend');
     }
 
     /** The group's text: the legend, the help line and the two labels. */
@@ -813,6 +851,67 @@ class HostedContextEditWindow extends BasePage {
 }
 
 // ---------------------------------------------------------------------------
+// The workflow's "Title & Abstract" and Settings › Distribution › "License"
+// ---------------------------------------------------------------------------
+
+/**
+ * On an open "Title & Abstract" page, type `prefix` into the English
+ * "Prefix" and, with `emptyAbstract`, empty the English "Abstract"; one
+ * "Save", bounded by the version's write.
+ *
+ * @param {import('./WorkflowPage.js').WorkflowPage} workflow
+ * @param {{prefix?: string|null, emptyAbstract?: boolean}} values
+ */
+async function saveTitleAbstract(workflow, {prefix = null, emptyAbstract = false}) {
+    const {page} = workflow;
+    const abstractId = 'titleAbstract-abstract-control-en';
+    await waitForEditorReady(page, abstractId);
+    if (prefix !== null) {
+        const box = workflow.primaryColumn().locator('input[id^="titleAbstract-prefix-control-en"]');
+        await box.fill(prefix);
+        await expect(box).toHaveValue(prefix);
+    }
+    if (emptyAbstract) {
+        const body = page.frameLocator(`[id="${abstractId}_ifr"]`).locator('body');
+        await body.click();
+        await body.press('ControlOrMeta+a');
+        await body.press('Delete');
+        await expect(body).toHaveText('');
+    }
+    const saved = page.waitForResponse(
+        (r) => r.request().method() !== 'GET' && /\/submissions\/\d+\/publications\/\d+$/.test(new URL(r.url()).pathname),
+        {timeout: T}
+    );
+    await workflow.primaryColumn().getByRole('button', {name: 'Save', exact: true}).click();
+    expect((await saved).ok(), 'the "Title & Abstract" save').toBe(true);
+}
+
+/**
+ * Settings › Distribution › "License": type the "License Terms", one text
+ * per language, and "Save". A language whose box is folded away is shown
+ * by its button first.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} contextPath `{ctx}` or `{ctx}/{locale}`
+ * @param {Record<string, string>} terms by locale
+ */
+async function saveLicenseTerms(page, contextPath, terms) {
+    const LANGUAGE = {en: 'English', fr_CA: 'French'};
+    const id = (locale) => `license-licenseTerms-control-${locale}`;
+    await page.goto(`/index.php/${contextPath}/management/settings/distribution`);
+    await page.getByRole('tab', {name: 'License', exact: true}).click();
+    const form = new SettingsForm(page, 'textarea[id^="license-licenseTerms-control"]');
+    await form.ready();
+    for (const [locale, text] of Object.entries(terms)) {
+        if (!(await form.richBody(id(locale)).isVisible())) {
+            await form.form.locator('.pkpFormLocales').getByRole('button', {name: new RegExp(LANGUAGE[locale])}).first().click();
+        }
+        await form.typeRich(id(locale), text);
+    }
+    await form.save();
+}
+
+// ---------------------------------------------------------------------------
 // Administration › Site Settings › "Information"
 // ---------------------------------------------------------------------------
 
@@ -838,6 +937,7 @@ module.exports = {
     parseDc,
     parseMarc,
     marcValues,
+    parseRfc,
     oaiPath,
     readOai,
     oaiIdentifier,
@@ -850,5 +950,7 @@ module.exports = {
     PluginGrid,
     JatsFormatWindow,
     HostedContextEditWindow,
+    saveTitleAbstract,
+    saveLicenseTerms,
     siteContactEmail,
 };

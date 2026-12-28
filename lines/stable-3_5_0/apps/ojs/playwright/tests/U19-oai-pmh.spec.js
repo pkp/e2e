@@ -1,74 +1,51 @@
 // @ts-check
 /**
- * @file playwright/tests/U19-oai-pmh.spec.js
+ * @file lines/stable-3_5_0/apps/ojs/playwright/tests/U19-oai-pmh.spec.js
  *
- * OAI-PMH — OJS suite, one test per canonical scenario: S1–S6 common to the
- * three apps (with their {OJS} bullets inline: "Future Tides" scheduled in
- * an unpublished issue, three formats, the article records, S3's empty
- * journal; and {OJS OPS} S5's "Odd Notes", whose sections "+", "0" and
- * none are sets by their number, Rule 7e), S7 {OJS OPS} ("Enable OAI"),
- * S8–S11 {OJS} (MARC, JATS, DRIVER
- * and the journal that does not publish online, the per-version records).
- * Spec: docs/specs/U19-oai-pmh.md
+ * OAI-PMH: the OJS suite of stable-3_5_0, one test per canonical scenario,
+ * S1–S12: S1–S6, S11 and S12 common to the three apps with their {OJS}
+ * bullets inline ("Future Tides" scheduled in an unpublished issue, four
+ * formats, S3's empty journal, S5's "Odd Notes" with its sections named by
+ * their number, S12's license terms and MARC title), S7 {OJS OPS} ("Enable
+ * OAI"), S8–S10 {OJS} (MARC and RFC1807, JATS, subscriptions and DRIVER).
+ * Spec: lines/stable-3_5_0/docs/specs/U19-oai-pmh.md
  *
- * Deliberately NOT covered (register IDs from the spec's Findings register;
- * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
- * spec's Coverage section is the record of everything else left out):
- * - A3 🐞: every date read is in the calendar.
- * - A4 🐞, A24 🐞: no last part's "Resume" is read; S10's `driver` list is
- *   read on its first part, its token neither asserted nor followed.
- * - A5 🐞: no ListMetadataFormats with an identifier is opened in the browser.
- * - A6 ❓, A8 🐞, A14 ❓: no "Supporting Agencies", "Rights" or source line of
- *   an article in no issue is read; no galley language.
- * - A7 🐞: S1 reads the two eu-repo types beside whatever else is there.
- * - A9 ❓: S10 reads "Paper Tides" as the scenario says.
- * - A10 🐞, A11 🐞, A23 🐞: no `jats` ListRecords, no unpublish with DRIVER
- *   on, no member without a galley.
- * - A12 🐞, A15 🐞: MARC records are read by field values; 008 never.
- * - A13 🐞, A21 ❓: nothing is read in French.
- * - A17 🐞, A18 🐞, OMP*, OPS*: the press's and the preprint server's, in those suites.
- * - A19 🐞: no section is deleted.
- * - A27 ❓: S11 does not read the earlier version's "Resource Identifier".
- * - A28 🐞: no two sections share a set name ("Odd Notes"' sets by
- *   number are read as three different ones).
+ * Deliberately NOT covered (register IDs; the spec's Coverage section is the
+ * record of everything else left out): A3, A4, A5, A6, A7, A10, A12, A14,
+ * A15, A17, A19, A21, A23, A24, A28, A29, A30, A31, A32, A33. A9 is read as
+ * S10 states it.
  *
  * Seeding: scenario endpoints only, as footnote s says; publicknowledge and
- * the seeded roster are only read. Every scenario runs on its own scratch
- * journals, each path the test's unique tag (plus a letter), one language,
- * with throwaway accounts (the username twice as password): an Author "Ada
- * Author" who submits every article, a Journal Manager in S3, S7, S9, S11
- * and on S5's "Odd Notes"; S6's Site Administrator is `admin`. Articles
- * are published by the submission scenario (`published`, no `datePublished`), so every datestamp and "Date"
- * is today, UTC. The first section's `abbrev` is a bare string (a locale map
- * stores "Array", scenarios.md). S6 passes `restrictSiteAccess`, S10
- * `publishingMode` and `plugins`, S11 `doiPrefix` and `doiVersioning`.
- * S5's "Odd Notes" seeds the abbreviations "+" and "0" as typed (the
- * submission's `section` resolves them) and "Bare Notes" as "BAR", whose
- * abbreviation rows are then deleted through the app's query builder in
- * the PHP CLI (`deleteSectionAbbrev`, as U63 does: no screen saves an
- * empty one, and there is no test-side database helper);
- * "Enable OAI" (S7), the plugin ticks and the JATS window (S9), the
- * unpublishes (S3, S5, S7), the second publish (S3, S7), the second
- * version (S11) and the
- * Hosted Journals window (S6) are the screens'. S6 seeds "Sea Letters" with
- * `context.country` and `acronym`: the Hosted Journals "Edit" refuses its
- * first "Save" on a journal without a Country (scenarios.md).
+ * the seeded roster are not used. Every scenario runs on its own scratch
+ * journals, each path the test's unique tag (plus a letter), with throwaway
+ * accounts (the username twice as password): an Author "Ada Author" who
+ * submits every article and, where a screen is driven, a Journal Manager;
+ * S6's Site Administrator is `admin`. Articles are published by the
+ * submission scenario (`published`, no `datePublished`), so every datestamp
+ * and "Date" is today, UTC; with no `issue` they go into the "Vol. 1 No. 1
+ * ({this year})" the seed makes. The first section's `abbrev` is a bare
+ * string (a locale map stores "Array", scenarios.md). No key fills "Prefix",
+ * "Pages", the version's license address or the journal's "License Terms":
+ * the manager types them (S8, S9, S12). S5's "Bare Notes" is seeded "BAR",
+ * whose abbreviation rows are then deleted through the app's query builder
+ * in the PHP CLI (`deleteSectionAbbrev`): no screen saves an empty one. The
+ * unpublishes, the publishes of S3, S6 and S11, S11's second version, "Enable
+ * OAI" (S7), the plugin ticks and the JATS window (S9) and the Hosted
+ * Journals window (S6) are the screens'. S6's "Sea Letters" has a `country`
+ * and an `acronym`, without which that window refuses its "Save".
  *
  * Reading: the visitor is the fixture `page` (no user: signed out). The OAI
  * answers are read raw through OaiPages' OaiRepository, a fresh request
- * context per read (no session, no language cookie, redirects followed),
- * and the browser view ("OAI 2.0 Request Results") is opened in the
- * visitor's page where a scenario reads the page itself (S1, the refusals
- * of S4, the Login pages of S6, the deleted record of S3, the Identify
- * pages of S11, the "Unknown Metadata Format" pages, S5's ListSets and
- * ListRecords of "Odd Notes"). A journal's unfiltered
- * list is walked through every part ("Resume"); since A1's fix it holds the
- * journal's own records alone. The site-wide address lists every
- * context on the install: its reads are GetRecord and `set`-filtered lists
- * of the scenario's own journals. Every absence is read on a settled answer
- * (a whole server response) beside a positive control taken the same way
- * (M4, M6). Everything here runs in the parallel `ojs` project: every
- * setting changed is a scratch journal's own.
+ * context per read, and the browser view ("OAI 2.0 Request Results") is
+ * opened in the visitor's page where a scenario reads the page itself; a
+ * signed-in reader's requests go through that person's own browser context.
+ * The site-wide address lists every context on the install, so its reads are
+ * GetRecord and `set`-filtered lists of the scenario's own journals. The
+ * repository identifier is read from Identify, and the formats are compared
+ * as a set (their order differs between installs). Every absence is read on a
+ * settled answer (a whole server response) beside a positive control taken
+ * the same way (M4, M6). Everything here runs in the parallel `ojs` project:
+ * every setting changed is a scratch journal's own.
  */
 const {execFileSync} = require('child_process');
 const {test, expect} = require('../support/fixtures.js');
@@ -77,6 +54,7 @@ const {
     OAI_TEXT: O,
     parseMarc,
     marcValues,
+    parseRfc,
     oaiIdentifier,
     utcDate,
     recordOf,
@@ -87,6 +65,8 @@ const {
     PluginGrid,
     JatsFormatWindow,
     HostedContextEditWindow,
+    saveTitleAbstract,
+    saveLicenseTerms,
     siteContactEmail,
 } = require('../../../../shared/playwright/pages/OaiPages.js');
 const {AccessSettings} = require('../../../../shared/playwright/pages/SubscriptionsPages.js');
@@ -96,9 +76,9 @@ const M = O.messages;
 const KIND = 'article';
 const PDF = [{label: 'PDF', file: 'article.pdf'}];
 const XML = [{label: 'XML', file: 'article.xml'}];
-const PUBLISH_QUESTION = 'Are you sure you want to publish this?';
 const HOSTED = {hostedLabel: 'Hosted Journals'};
-const OAI_FORMATS = ['marcxml', 'oai_dc', 'oai_marc'];
+const OAI_FORMATS = ['marcxml', 'oai_dc', 'oai_marc', 'rfc1807'];
+const CC_BY = 'https://creativecommons.org/licenses/by/4.0';
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + app + worker. */
 function makeTag(scenario, testInfo) {
@@ -185,48 +165,38 @@ async function expectViewFrame(view, requestUrl) {
     expect(await view.value('Request URL')).toBe(requestUrl);
 }
 
-/**
- * Publish the version shown on the workflow again: the publish button, the
- * "Review Publishing Details" panel when it opens (its version selects
- * filled only when empty; "Don't Assign To An Issue" when offered), then
- * the window's "Publish". A press the page swallows is pressed again (U49
- * fn-k).
- *
- * @param {PublishScreen} pub
- */
-async function publishShown(pub) {
-    const page = pub.page;
-    const button = pub.publishButton();
-    await expect(button).toBeVisible({timeout: 30_000});
-    const panel = page.locator('[data-cy="active-modal"]').filter({hasText: 'Review Publishing Details'}).last();
-    const stage = panel.locator('select[name="versionStage"]');
-    const confirmation = pub.confirmationDialog(PUBLISH_QUESTION);
-    await button.click();
-    try {
-        await expect(stage.or(confirmation)).toBeVisible({timeout: 5_000});
-    } catch {
-        await button.click();
-    }
-    await expect(stage.or(confirmation)).toBeVisible({timeout: 30_000});
-    if (await stage.isVisible()) {
-        if (!(await stage.inputValue())) await stage.selectOption('VoR');
-        const minor = panel.locator('select[name="versionIsMinor"]');
-        if ((await minor.isVisible()) && !(await minor.inputValue())) await minor.selectOption('false');
-        const noIssue = panel.getByRole('radio', {name: "Don't Assign To An Issue"});
-        if (await noIssue.isVisible()) await noIssue.check();
-        await panel.getByRole('button', {name: 'Confirm', exact: true}).click();
-    }
-    await expect(confirmation).toBeVisible({timeout: 30_000});
-    await pub.confirmPublish(confirmation, 'Publish');
-    await pub.expectStatus('Published');
+/** Open an article's workflow on its publication page "Title & Abstract". */
+async function openTitlePage(pub, submissionId) {
+    await pub.gotoEditorial(submissionId);
+    await pub.selectPage('Title & Abstract');
+}
+
+/** Publish the version shown, which has its issue: `label` is the publish button's. */
+async function publishShown(pub, label = 'Schedule For Publication') {
+    await pub.pressPublishDirect(label);
+    await pub.confirmPublishing('Publish');
+    await pub.expectPublicationStatus('Published');
 }
 
 /** Unpublish a published article on its workflow (U49 scenario 3's way). */
 async function unpublishOnScreen(pub, submissionId) {
-    await pub.gotoWorkflow(submissionId);
-    await pub.openEntry('Title & Abstract');
-    await pub.expectStatus('Published');
+    await openTitlePage(pub, submissionId);
+    await pub.expectPublicationStatus('Published');
     await pub.unpublish();
+    await pub.expectPublicationStatus('Unscheduled');
+}
+
+/** Type the version's license address on "Permissions & Disclosure" and save. */
+async function saveLicenseAddress(pub, submissionId, address) {
+    await pub.gotoEditorial(submissionId);
+    await pub.selectPage('Permissions & Disclosure');
+    await pub.primaryColumn().locator('input[name="licenseUrl"]').fill(address);
+    await pub.pressEntrySave(true);
+}
+
+/** The inside of an element of a JATS document, or '' when it is empty or not there. */
+function inside(xml, element) {
+    return (String(xml).match(new RegExp(`<${element}(?:\\s[^>]*)?>([\\s\\S]*?)</${element}>`)) || [])[1]?.trim() || '';
 }
 
 /**
@@ -235,9 +205,8 @@ async function unpublishOnScreen(pub, submissionId) {
  * Rule 7e), which no screen and no scenario key makes (the section window
  * refuses "Save" with the box empty). It runs through the app's own query
  * builder in the PHP CLI, on the fleet's config (PKP_CONFIG_FILE), so it
- * holds on every database the suites run on (PRINCIPLES D8); copied from
- * U63's suite, there being no test-side database helper. Returns the rows
- * deleted.
+ * holds on every database the suites run on (PRINCIPLES D8). Returns the
+ * rows deleted.
  */
 function deleteSectionAbbrev(contextPath, abbrev) {
     const code = `
@@ -279,7 +248,7 @@ test.describe('OAI-PMH', () => {
             published: true,
             galleys: PDF,
         });
-        const draft = await seedArticle(ojsApi, tag, 'Draft Study');
+        const draft = await seedArticle(ojsApi, tag, 'Draft Study', {submitted: true});
         const future = await seedArticle(ojsApi, tag, 'Future Tides', {published: true, issue});
         await seedJournal(ojsApi, other);
         const elsewhere = await seedArticle(ojsApi, other, 'Elsewhere', {published: true});
@@ -308,8 +277,9 @@ test.describe('OAI-PMH', () => {
         const repo = await view.value('Repository Identifier');
         expect(repo).not.toBe('');
         expect(await view.value('Sample OAI Identifier')).toBe(oaiIdentifier(repo, KIND, 1));
-        await expect(page.getByRole('heading', {name: 'Unsupported Description Type', exact: true})).toBeVisible();
-        await expect(page.locator('body')).toContainText('Open Journal Systems');
+        for (const words of ['Open Journal Systems', 'Public Knowledge Project', 'pkp.contact@gmail.com']) {
+            await expect(view.softwareBlock(), 'the software').toContainText(words);
+        }
         await expectViewFrame(view, address);
         const tidalId = oaiIdentifier(repo, KIND, tidal.submissionId);
 
@@ -321,11 +291,11 @@ test.describe('OAI-PMH', () => {
         expect(await view.setSpecs(view.setBlock('Articles'))).toEqual([`${tag}:ART`]);
         await expectViewFrame(view, address);
 
-        // ListMetadataFormats: three formats (Rule 10; the table "The formats").
+        // ListMetadataFormats: four formats (Rule 10; the table "The formats").
         await view.pressQuickLink('ListMetadataFormats');
         await expect(view.requestType()).toHaveText('Request was of type ListMetadataFormats.');
         await expect(page.getByText(O.formatsIntro, {exact: true})).toBeVisible();
-        await expect(view.formatBlocks()).toHaveCount(3);
+        await expect(view.formatBlocks()).toHaveCount(4);
         expect(sorted(await view.valueList('metadataPrefix'))).toEqual(OAI_FORMATS);
         await expectViewFrame(view, address);
 
@@ -377,6 +347,8 @@ test.describe('OAI-PMH', () => {
         expect(await view.valueList('Resource Identifier', shown)).toEqual([articlePage]);
         expect(await view.valueList('Language', shown)).toEqual(['en']);
         await expect(view.values('Relation', shown).getByRole('link')).toHaveAttribute('href', galleyAddress);
+        expect(galleyAddress.length, 'an address the page folds').toBeGreaterThan(50);
+        expect(await view.valueList('Relation', shown)).toEqual(['URL URL not shown as it is very long.']);
         await expectViewFrame(view, address);
         const record = await oai.getRecord(tidalId);
         expectLiveRecord(record, tidalId, 'Tidal Patterns', 'GetRecord');
@@ -430,6 +402,13 @@ test.describe('OAI-PMH', () => {
         expect(identify.identify && identify.identify.adminEmail).toBe(contactEmail);
         expect(await view.value('Admin Email')).toBe(contactEmail);
 
+        // A journal with one language: the address with a language in it is
+        // sent on to the plain one (Fields, "The two addresses").
+        await view.open(`${sea}/en`, 'verb=Identify');
+        await expect(page).toHaveURL(`${seaOai.address()}?verb=Identify`);
+        expect(await view.value('Base URL')).toBe(seaOai.address());
+        expect(await view.value('Repository Name')).toBe('Sea Letters');
+
         // Each journal's record: its identifier from its own ListRecords,
         // then its Dublin Core record at the site-wide address (Rules 15, 16).
         const tidalId = identifierOfTitle(await seaOai.listAll('ListRecords'), 'Tidal Patterns');
@@ -441,12 +420,10 @@ test.describe('OAI-PMH', () => {
         // not the other's (Rules 8, 16).
         const seaSet = await site.listRecords({set: sea});
         expect(seaSet.error).toBeNull();
-        expect(liveTitles(seaSet)).toContain('Tidal Patterns');
-        expect(liveTitles(seaSet)).not.toContain('Mountain Air');
+        expect(liveTitles(seaSet)).toEqual(['Tidal Patterns']);
         const hillSet = await site.listRecords({set: hill});
         expect(hillSet.error).toBeNull();
-        expect(liveTitles(hillSet)).toContain('Mountain Air');
-        expect(liveTitles(hillSet)).not.toContain('Tidal Patterns');
+        expect(liveTitles(hillSet)).toEqual(['Mountain Air']);
 
         // Not across journals: "Sea Letters" does not hold "Mountain Air" (Rule 15).
         expectRefusal(await seaOai.getRecord(mountainId), 'idDoesNotExist', M.noIdentifier, 'Sea Letters, Mountain Air');
@@ -640,6 +617,7 @@ test.describe('OAI-PMH', () => {
                 {abbrev: '+', title: 'Plus Notes'},
                 {abbrev: '0', title: 'Zero Notes'},
                 {abbrev: 'BAR', title: 'Bare Notes'},
+                {abbrev: 'ЖУ', title: 'Beetle Notes'},
             ],
         });
         const plus = await seedArticle(ojsApi, odd, 'Plus Tides', {section: '+', published: true});
@@ -697,6 +675,12 @@ test.describe('OAI-PMH', () => {
         await expect(lostBlock.getByText(O.deleted, {exact: true})).toBeVisible();
         await expect(lostBlock.getByRole('heading', {name: O.dcHeading, exact: true})).toHaveCount(0);
         expect(await view.setSpecs(lostBlock), 'the deleted header of Lost Tides').toEqual([plusSet]);
+
+        // An abbreviation in another alphabet is written in Latin letters
+        // (Rule 7a).
+        await view.pressQuickLink('ListSets');
+        await expect(view.requestType()).toHaveText('Request was of type ListSets.');
+        expect(await view.setSpecOf('Beetle Notes')).toBe(`${odd}:ZU`);
 
         // Their sets, at "Odd Notes" and site-wide: each lists its own
         // records and no other (Rules 4b, 7e, 8).
@@ -783,8 +767,12 @@ test.describe('OAI-PMH', () => {
         test.setTimeout(240_000);
         const sea = makeTag(6, testInfo);
         const hill = `${sea}h`;
-        await seedJournal(ojsApi, sea, {context: {name: 'Sea Letters', acronym: 'SL', country: 'CA'}});
+        await seedJournal(ojsApi, sea, {manager: true, context: {name: 'Sea Letters', acronym: 'SL', country: 'CA'}});
         await seedArticle(ojsApi, sea, 'Tidal Patterns', {published: true});
+        const coral = await seedArticle(ojsApi, sea, 'Coral Reefs', {
+            files: [{file: 'article.pdf'}],
+            decisions: ['skipExternalReview', 'sendToProduction'],
+        });
         await seedJournal(ojsApi, hill, {context: {name: 'Hill Notes'}, restrictSiteAccess: true});
         await seedArticle(ojsApi, hill, 'Mountain Air', {published: true});
         const seaOai = new OaiRepository(String(baseURL), sea);
@@ -834,8 +822,27 @@ test.describe('OAI-PMH', () => {
         expect(offRecord && offRecord.header.deleted).toBe(true);
         expect(offRecord && offRecord.metadata).toBeNull();
 
+        // Published meanwhile: the Journal Manager publishes "Coral Reefs"
+        // into the current issue and, signed in, is answered at the
+        // journal's address: one record, the deleted one of "Tidal
+        // Patterns"; "Coral Reefs" has none (Rules 16b, 18).
+        const manager = await actorPage(asUser, `${sea}mg`);
+        const pub = new PublishScreen(manager, sea);
+        await openTitlePage(pub, coral.submissionId);
+        await pub.pressPublishAndPickIssue(`Vol. 1 No. 1 (${utcDate().slice(0, 4)})`);
+        await pub.confirmPublishing('Publish');
+        await pub.expectPublicationStatus('Published');
+        const managerView = new OaiView(manager);
+        await managerView.open(sea, {verb: 'ListRecords', metadataPrefix: 'oai_dc'});
+        await expect(managerView.requestType()).toHaveText('Request was of type ListRecords.');
+        expect(await managerView.recordIdentifiers()).toEqual([tidalId]);
+        await expect(managerView.record(tidalId).getByText(O.deleted, {exact: true})).toBeVisible();
+        const whileOff = await new OaiRepository(String(baseURL), sea, {as: manager.request}).listAll('ListRecords');
+        expect(whileOff.headers.map((h) => [h.identifier, h.deleted])).toEqual([[tidalId, true]]);
+
         // Back on the site: ticked and saved, the record is live again under
-        // the same identifier and Identify names "Sea Letters" (Rule 16b).
+        // the same identifier, Identify names "Sea Letters", and the
+        // visitor's list holds both articles and no deleted record (Rule 16b).
         await edit.open(sea);
         await expect(edit.publicBox).not.toBeChecked();
         await edit.publicBox.check();
@@ -845,6 +852,11 @@ test.describe('OAI-PMH', () => {
         await view.open(sea, 'verb=Identify');
         expect(await view.value('Repository Name')).toBe('Sea Letters');
         await expect(loginForm).toHaveCount(0);
+        const back = await seaOai.listAll('ListRecords');
+        expect(back.error).toBeNull();
+        expect(liveTitles(back)).toEqual(['Tidal Patterns', 'Coral Reefs']);
+        expect(back.headers.filter((h) => h.deleted), 'no deleted record').toEqual([]);
+        expect(identifierOfTitle(back, 'Tidal Patterns')).toBe(tidalId);
     });
 
     test('S7: "Enable OAI" withholds a journal\'s records', async ({asUser, ojsApi, baseURL}, testInfo) => {
@@ -862,8 +874,7 @@ test.describe('OAI-PMH', () => {
         // The field: after "Publishing Mode", with its help line, "Enable"
         // chosen (Fields, "Enable OAI").
         await field.goto();
-        const groups = await field.groupNames();
-        expect(groups.indexOf(O.enableOai)).toBe(groups.indexOf('Publishing Mode') + 1);
+        await expect(field.groupLegends()).toHaveText(['Publishing Mode', O.enableOai]);
         expect(await field.groupLines()).toEqual([O.enableOai, O.enableOaiHelp, 'Enable', 'Disable']);
         await expect(field.radio('Enable')).toBeChecked();
         await expect(field.radio('Disable')).not.toBeChecked();
@@ -888,10 +899,17 @@ test.describe('OAI-PMH', () => {
         expect(identify.identify && identify.identify.repositoryName).toBe('Sea Letters');
         expect((await oai.listSets()).sets).toContainEqual({spec: tag, name: 'Sea Letters'});
 
-        // Deleted records stay: the site-wide GetRecord of "Coral Reefs" (Rule 17a).
+        // Deleted records stay: the site-wide GetRecord of "Coral Reefs",
+        // the journal's own list, which holds that record alone, and its
+        // "Earliest Datestamp", that record's (Rules 17, 17a).
         const coralRecord = recordOf(await site.getRecord(coralId), coralId);
         expect(coralRecord, 'the deleted record of Coral Reefs').toBeTruthy();
         expect(coralRecord && coralRecord.header.deleted).toBe(true);
+
+        const own = await oai.listAll('ListRecords');
+        expect(own.error).toBeNull();
+        expect(own.headers.map((h) => [h.identifier, h.deleted])).toEqual([[coralId, true]]);
+        expect(identify.identify && identify.identify.earliestDatestamp).toBe(own.headers[0].datestamp);
 
         // "Enable" again: the record is back under the same identifier (Rule 17).
         await field.goto();
@@ -900,113 +918,200 @@ test.describe('OAI-PMH', () => {
         expectLiveRecord(await oai.getRecord(tidalId), tidalId, 'Tidal Patterns', 'journal GetRecord, enabled again');
     });
 
-    test('S8: A journal\'s MARC records', async ({ojsApi, page, baseURL}, testInfo) => {
+    test('S8: A journal\'s MARC and RFC1807 records', async ({asUser, ojsApi, page, baseURL}, testInfo) => {
         test.slow();
+        test.setTimeout(240_000);
         const tag = makeTag(8, testInfo);
         const issue = {volume: 1, number: 2, year: 2026};
         await seedJournal(ojsApi, tag, {
+            manager: true,
             context: {name: 'Sea Letters'},
             sections: [{abbrev: 'ART', title: 'Articles', identifyType: 'Research Article'}],
-            issues: [{...issue, published: true}],
+            issues: [{...issue, published: true, datePublished: '2026-02-20'}],
         });
         const tidal = await seedArticle(ojsApi, tag, 'Tidal Patterns', {
             subtitle: 'A Study',
             abstract: 'Tides follow the moon.',
             disciplines: ['Marine Science'],
             subjects: ['Oceanography'],
-            articleNumber: 'e0142',
+            copyrightHolder: 'Ada Author',
+            copyrightYear: 2026,
             published: true,
             issue,
             galleys: PDF,
         });
-        await seedArticle(ojsApi, tag, 'Loose Notes', {published: true, galleys: PDF});
+        const loose = await seedArticle(ojsApi, tag, 'Loose Notes', {
+            published: true,
+            issue,
+            galleys: [{label: 'Elsewhere', urlRemote: 'https://example.org/notes.pdf'}],
+        });
+        const today = utcDate();
+
+        // The given no key fills: "Prefix", "Pages" and the license address,
+        // typed by the manager (footnote s).
+        const pub = new PublishScreen(await actorPage(asUser, `${tag}mg`), tag);
+        await openTitlePage(pub, tidal.submissionId);
+        await saveTitleAbstract(pub, {prefix: 'The'});
+        await pub.openIssuePage();
+        await pub.saveEntry('pages', '15-20');
+        await saveLicenseAddress(pub, tidal.submissionId, CC_BY);
+
         const oai = new OaiRepository(String(baseURL), tag);
         const view = new OaiView(page);
-        const today = utcDate();
-        const articlePage = `${baseURL}/index.php/${tag}/article/view/${tidal.submissionId}`;
+        const pageOf = (article) => `${baseURL}/index.php/${tag}/article/view/${article.submissionId}`;
 
         // The formats (Rule 10).
         expect(prefixes(await oai.listMetadataFormats())).toEqual(OAI_FORMATS);
 
-        // `marcxml`: "Unknown Metadata Format" with the XML as text, and the
-        // fields by number (Rule 12; the table "The MARC records").
         const list = await oai.listAll('ListRecords');
-        const tidalId = identifierOfTitle(list, 'Tidal Patterns: A Study');
+        const tidalId = identifierOfTitle(list, 'The Tidal Patterns: A Study');
         const looseId = identifierOfTitle(list, 'Loose Notes');
-        await view.open(tag, {verb: 'GetRecord', metadataPrefix: 'marcxml', identifier: tidalId});
-        await expect(page.getByRole('heading', {name: O.unknownFormat, exact: true})).toBeVisible();
-        await expect(view.record(tidalId).locator('.xmlSource')).toContainText('Tidal Patterns');
-        const marcAnswer = await oai.getRecord(tidalId, 'marcxml');
-        expect(marcAnswer.error).toBeNull();
-        const marcRecord = recordOf(marcAnswer, tidalId);
-        const marc = parseMarc(String(marcRecord && marcRecord.metadata));
-        const f = (tag_) => marcValues(marc, tag_);
-        expect(f('042')).toEqual([['dc']]);
-        expect(f('100')).toEqual([['Author, Ada']]);
-        expect(f('245')).toEqual([['Tidal Patterns']]);
-        expect(f('245').flat().join(' ')).not.toContain('A Study');
-        expect(f('251')).toEqual([['Version of Record 1.0']]);
-        expect(f('260')[0]).toEqual(['Sea Letters']);
-        expect(f('260').slice(1).flat()).toHaveLength(1);
-        expect(f('260').slice(1).flat()[0]).toMatch(new RegExp(`^${today}`));
-        expect(f('520')).toEqual([['Tides follow the moon.']]);
-        expect(f('546')).toEqual([['eng']]);
-        expect(f('653')).toEqual([['Marine Science'], ['Oceanography']]);
-        expect(f('655')).toEqual([['Research Article']]);
-        expect(f('773')).toEqual([['Sea Letters;', 'Vol. 1 No. 2 (2026), e0142']]);
-        expect(f('856')).toEqual([['application/pdf'], [articlePage]]);
+        const metadataOf = async (identifier, format) => {
+            const answer = await oai.getRecord(identifier, format);
+            expect(answer.error, `${format} of ${identifier}`).toBeNull();
+            const record = recordOf(answer, identifier);
+            expect(record, `${format} of ${identifier}`).toBeTruthy();
+            return {header: /** @type {any} */ (record).header, xml: String(record && record.metadata)};
+        };
+        /** The page names no format for it and shows the XML as text. */
+        const expectShownAsText = async (format) => {
+            await view.open(tag, {verb: 'GetRecord', metadataPrefix: format, identifier: tidalId});
+            await expect(page.getByRole('heading', {name: O.unknownFormat, exact: true}), format).toBeVisible();
+            await expect(view.record(tidalId).locator('.xmlSource'), format).toContainText('The Tidal Patterns');
+        };
 
-        // `oai_marc`: the same fields with the same values (008 not read, A15).
-        const oaiMarcRecord = recordOf(await oai.getRecord(tidalId, 'oai_marc'), tidalId);
-        const oaiMarc = parseMarc(String(oaiMarcRecord && oaiMarcRecord.metadata));
-        const byValue = (fields) => fields.filter((x) => x.tag !== '008').map((x) => [x.tag, x.subfields.map((s) => s.value)]);
-        expect(byValue(oaiMarc)).toEqual(byValue(marc));
-        expect(byValue(marc).length).toBeGreaterThan(10);
+        // `marcxml`, field by number (Rule 12; the table "The MARC records";
+        // 008 not read, A15).
+        await expectShownAsText('marcxml');
+        const marcxml = await metadataOf(tidalId, 'marcxml');
+        const marc = parseMarc(marcxml.xml);
+        const expectShared = (fields, format) => {
+            const f = (number) => marcValues(fields, number).flat();
+            expect(f('042'), `${format} 042`).toEqual(['dc']);
+            expect(f('100'), `${format} 100`).toEqual(['Author, Ada']);
+            expect(f('245'), `${format} 245`).toEqual(['The Tidal Patterns']);
+            expect(f('260'), `${format} 260`).toEqual(['Sea Letters', '2026-02-20 00:00:00']);
+            expect(f('520'), `${format} 520`).toEqual(['Tides follow the moon.']);
+            expect(f('540'), `${format} 540`).toEqual(['Copyright (c) 2026 Ada Author']);
+            expect(f('546'), `${format} 546`).toEqual(['eng']);
+            expect(f('653'), `${format} 653`).toEqual(['Marine Science', 'Oceanography']);
+            expect(f('655'), `${format} 655`).toEqual(['Research Article']);
+            expect(f('856'), `${format} 856`).toEqual(['application/pdf', pageOf(tidal)]);
+        };
+        expectShared(marc, 'marcxml');
+        expect(marcValues(marc, '786').flat()).toEqual(['Sea Letters; Vol. 1 No. 2 (2026)']);
+        expect(marcValues(marc, '773'), 'no 773 in marcxml').toEqual([]);
+        expect(marcxml.xml).not.toContain('15-20');
+        expect(marcxml.xml).not.toContain('A Study');
 
-        // In no issue: 773 without the issue, 260 without a date (Rule 12).
-        const looseRecord = recordOf(await oai.getRecord(looseId, 'marcxml'), looseId);
-        const loose = parseMarc(String(looseRecord && looseRecord.metadata));
-        expect(marcValues(loose, '773')).toEqual([['Sea Letters;']]);
-        expect(marcValues(loose, '260')).toEqual([['Sea Letters']]);
+        // `oai_marc`: the same, with 773 in the place of 786.
+        await expectShownAsText('oai_marc');
+        const oaiMarcXml = await metadataOf(tidalId, 'oai_marc');
+        const oaiMarc = parseMarc(oaiMarcXml.xml);
+        expectShared(oaiMarc, 'oai_marc');
+        expect(marcValues(oaiMarc, '773').flat()).toEqual(['Sea Letters;', 'Vol. 1 No. 2 (2026)']);
+        expect(marcValues(oaiMarc, '786'), 'no 786 in oai_marc').toEqual([]);
+        const others = (fields) => sorted(fields.map((x) => x.tag).filter((t) => !['008', '773', '786'].includes(t)));
+        expect(others(oaiMarc), 'the same fields').toEqual(others(marc));
+
+        // `rfc1807`, element by element (Rule 12; the table "The RFC1807
+        // record"); the copyright is empty here and read in S12.
+        await expectShownAsText('rfc1807');
+        const rfcXml = await metadataOf(tidalId, 'rfc1807');
+        const rfc = parseRfc(rfcXml.xml);
+        expect(rfc['bib-version']).toEqual(['v2']);
+        expect(rfc.id).toEqual([pageOf(tidal)]);
+        expect(rfc.entry).toEqual([rfcXml.header.datestamp]);
+        expect(rfc.organization).toEqual(['Sea Letters', 'Vol. 1 No. 2 (2026); 15-20']);
+        expect(rfc.title).toEqual(['The Tidal Patterns']);
+        expect(rfc.type).toEqual(['Research Article']);
+        expect(rfc.author).toEqual(['Author, Ada']);
+        expect(rfc.date).toEqual([today]);
+        expect(rfc.other_access).toEqual([`url:${pageOf(tidal)}`]);
+        expect(rfc.keyword).toEqual(['Oceanography']);
+        expect(rfc.language).toEqual(['en']);
+        expect(rfc.abstract).toEqual(['Tides follow the moon.']);
 
         // Its Dublin Core record (the table "The Dublin Core record";
         // Settings bullets 11, 13).
         const dcAnswer = await oai.getRecord(tidalId);
-        expectLiveRecord(dcAnswer, tidalId, 'Tidal Patterns: A Study', 'oai_dc GetRecord');
-        const dc = /** @type {any} */ (recordOf(dcAnswer, tidalId)).dc;
-        expect(dc.subject).toEqual(['Oceanography']);
-        expect(sorted(dc.type)).toEqual(sorted(['info:eu-repo/semantics/article', 'Research Article', 'info:eu-repo/semantics/publishedVersion']));
-        expect(dc.source).toEqual(['Sea Letters; Vol. 1 No. 2 (2026); e0142']);
+        expectLiveRecord(dcAnswer, tidalId, 'The Tidal Patterns: A Study', 'oai_dc GetRecord');
+        const dcRecord = /** @type {any} */ (recordOf(dcAnswer, tidalId));
+        expect(dcRecord.dc.subject).toEqual(['Oceanography']);
+        expect(sorted(dcRecord.dc.type)).toEqual(
+            sorted(['info:eu-repo/semantics/article', 'Research Article', 'info:eu-repo/semantics/publishedVersion']));
+        expect(dcRecord.dc.source).toEqual(['Sea Letters; Vol. 1 No. 2 (2026); 15-20']);
+        expect(dcRecord.dc.rights).toEqual(['Copyright (c) 2026 Ada Author', CC_BY]);
+        expect(dcRecord.dc.format).toEqual(['application/pdf']);
+
+        // A galley that is a link: no "Format", no third part in "Source";
+        // an empty file type in 856 (the two tables).
+        const looseAnswer = await oai.getRecord(looseId);
+        expectLiveRecord(looseAnswer, looseId, 'Loose Notes', 'oai_dc of Loose Notes');
+        const looseRecord = /** @type {any} */ (recordOf(looseAnswer, looseId));
+        expect(looseRecord.dc.format).toEqual([]);
+        expect(looseRecord.dc.source).toEqual(['Sea Letters; Vol. 1 No. 2 (2026)']);
+        const looseMarc = await metadataOf(looseId, 'marcxml');
+        expect(marcValues(parseMarc(looseMarc.xml), '856').flat()).toEqual(['', pageOf(loose)]);
 
         // Control: no discipline or subject reads "Array" (Rules 11, 12),
         // beside the names the records do carry.
-        for (const [name, metadata] of [['marcxml', marcRecord && marcRecord.metadata], ['oai_marc', oaiMarcRecord && oaiMarcRecord.metadata],
-            ['oai_dc', /** @type {any} */ (recordOf(dcAnswer, tidalId)).metadata]]) {
-            expect(metadata, name).toContain('Oceanography');
-            expect(metadata, name).not.toContain('Array');
+        const looseRfc = await metadataOf(looseId, 'rfc1807');
+        for (const [name, xml] of [['marcxml', marcxml.xml], ['oai_marc', oaiMarcXml.xml], ['rfc1807', rfcXml.xml], ['oai_dc', dcRecord.metadata]]) {
+            expect(xml, name).toContain('Oceanography');
+            expect(xml, name).not.toContain('Array');
+        }
+        for (const [name, xml] of [['marcxml', looseMarc.xml], ['rfc1807', looseRfc.xml], ['oai_dc', looseRecord.metadata]]) {
+            expect(xml, `${name} of Loose Notes`).toContain('Loose Notes');
+            expect(xml, `${name} of Loose Notes`).not.toContain('Array');
         }
     });
 
     test('S9: The JATS format and its window', async ({asUser, ojsApi, page, baseURL}, testInfo) => {
         test.slow();
-        test.setTimeout(240_000);
+        test.setTimeout(300_000);
         const tag = makeTag(9, testInfo);
-        await seedJournal(ojsApi, tag, {manager: true, context: {name: 'Sea Letters'}});
-        const tidal = await seedArticle(ojsApi, tag, 'Tidal Patterns', {published: true, galleys: PDF});
-        const marked = await seedArticle(ojsApi, tag, 'Marked Tides', {published: true, galleys: XML});
+        const issue = {volume: 1, number: 2, year: 2026};
+        await seedJournal(ojsApi, tag, {
+            manager: true,
+            context: {name: 'Sea Letters'},
+            sections: [{abbrev: 'ART', title: 'Articles', identifyType: 'Research Article'}],
+            issues: [{...issue, published: true}],
+        });
+        const tidal = await seedArticle(ojsApi, tag, 'Tidal Patterns', {
+            published: true,
+            issue,
+            galleys: PDF,
+            jats: {file: 'article.xml'},
+            copyrightHolder: 'Ada Author',
+            copyrightYear: 2026,
+        });
+        expect(tidal.jats.submissionFileId, 'the file on the "JATS XML" page').toBeTruthy();
+        const marked = await seedArticle(ojsApi, tag, 'Marked Tides', {published: true, issue, galleys: XML, abstract: 'Marks on the shore.'});
+        const side = await seedArticle(ojsApi, tag, 'Side Tides', {published: true, issue, galleys: [{...XML[0], genre: 'Other'}]});
+        const manager = await actorPage(asUser, `${tag}mg`);
+        await saveLicenseAddress(new PublishScreen(manager, tag), tidal.submissionId, CC_BY);
+
         const oai = new OaiRepository(String(baseURL), tag);
         const view = new OaiView(page);
         const repo = await repositoryIdentifierOf(oai);
-        const tidalId = oaiIdentifier(repo, KIND, tidal.submissionId);
-        const markedId = oaiIdentifier(repo, KIND, marked.submissionId);
-        const authorEmail = `${tag}au@mail.test`;
+        const [tidalId, markedId, sideId] = [tidal, marked, side].map((a) => oaiIdentifier(repo, KIND, a.submissionId));
+        const journalPath = `${baseURL}/index.php/${tag}/article`;
+        const FILE_PARAGRAPH = 'The body text of the JATS fixture, one paragraph.';
+        const FILE_REFERENCE = 'A cited work';
         const jatsOf = async (identifier) => {
             const answer = await oai.getRecord(identifier, 'jats');
             expect(answer.error, `the jats record of ${identifier}`).toBeNull();
             const record = recordOf(answer, identifier);
+            expect(record && record.metadata, `the jats record of ${identifier}`).toMatch(/<article[\s>]/);
             return String(record && record.metadata);
         };
-        const bodyOf = (jats) => (jats.match(/<body>([\s\S]*?)<\/body>/) || [])[1] || '';
+        /** The document of "Marked Tides" with its file's body and back matter (Rules 22, 22a). */
+        const expectFileServed = (jats, when) => {
+            expect(inside(jats, 'body'), `${when}: the file's body`).toMatch(/<sec\b[\s\S]*<title>Introduction<\/title>/);
+            expect(inside(jats, 'body'), `${when}: the file's body`).toContain(`<p>${FILE_PARAGRAPH}</p>`);
+            expect(inside(jats, 'back'), `${when}: the file's back matter`).toContain(FILE_REFERENCE);
+        };
 
         // Control: before the tick, no "jats", and a `jats` GetRecord is
         // refused (Rules 10, 21).
@@ -1014,16 +1119,16 @@ test.describe('OAI-PMH', () => {
         expectRefusal(await oai.getRecord(tidalId, 'jats'), 'cannotDisseminateFormat', M.noFormat, 'jats before the tick');
         expectLiveRecord(await oai.getRecord(tidalId), tidalId, 'Tidal Patterns', 'oai_dc before the tick');
 
-        // The plugin rows: the three formats ticked and not pressable, "JATS
+        // The plugin rows: the four formats ticked and not pressable, "JATS
         // Metadata Format" unticked (Actors row 4; the table "The formats").
-        const manager = await actorPage(asUser, `${tag}mg`);
+        const ALWAYS_ON = ['DC Metadata Format', 'MARC Metadata Format', 'MARC21 Metadata Format', 'RFC1807 Metadata Format'];
         const grid = new PluginGrid(manager, tag);
         await grid.goto();
-        for (const name of ['DC Metadata Format', 'MARC Metadata Format', 'MARC21 Metadata Format', 'JATS Metadata Format']) {
+        for (const name of [...ALWAYS_ON, 'JATS Metadata Format']) {
             await expect(grid.row(name), name).toHaveCount(1);
             expect(await grid.categoryOf(name), name).toBe('OAI Metadata Format Plugins');
         }
-        for (const name of ['DC Metadata Format', 'MARC Metadata Format', 'MARC21 Metadata Format']) {
+        for (const name of ALWAYS_ON) {
             await expect(grid.box(name), name).toBeChecked();
             await expect(grid.box(name), name).toBeDisabled();
         }
@@ -1031,32 +1136,60 @@ test.describe('OAI-PMH', () => {
         await expect(grid.box('JATS Metadata Format')).toBeEnabled();
 
         // Enabled: "jats" is offered, and the record of "Tidal Patterns" is
-        // a JATS document: its title, this year, "en", no email address of
-        // Ada Author (Rule 21; the JATS record).
+        // a JATS document of the journal's data (Rule 21; the JATS record).
         expect(await grid.setEnabled('JATS Metadata Format', true)).toBeNull();
         expect(prefixes(await oai.listMetadataFormats())).toEqual(sorted(['jats', ...OAI_FORMATS]));
         await view.open(tag, {verb: 'GetRecord', metadataPrefix: 'jats', identifier: tidalId});
         await expect(page.getByRole('heading', {name: O.unknownFormat, exact: true})).toBeVisible();
         await expect(view.record(tidalId).locator('.xmlSource')).toContainText('Tidal Patterns');
         const tidalJats = await jatsOf(tidalId);
-        expect(tidalJats).toMatch(/^<article [^>]*xml:lang="en"/);
-        expect(tidalJats).toMatch(/<article-title[^>]*>Tidal Patterns<\/article-title>/);
-        expect(tidalJats).toContain(`<pub-date date-type="collection"><year>${new Date().getUTCFullYear()}</year></pub-date>`);
-        expect(tidalJats).toContain('<surname>Author</surname><given-names>Ada</given-names>');
-        expect(tidalJats).not.toContain(authorEmail);
-        expect(tidalJats).not.toContain('<email>');
+        const front = inside(tidalJats, 'article-meta');
+        expect(tidalJats).toMatch(/<article\b[^>]*\sxml:lang="en"/);
+        expect(tidalJats).toMatch(/<article\b[^>]*\sarticle-type="research article"/);
+        expect(inside(front, 'article-title')).toBe('Tidal Patterns');
+        expect(inside(front, 'subject')).toBe('Articles');
+        expect(inside(front, 'volume')).toBe('1');
+        expect(inside(front, 'issue')).toBe('2');
+        expect(front).toMatch(/<pub-date date-type="collection">\s*<year>2026<\/year>/);
+        expect(front).toContain(`"${journalPath}/view/${tidal.submissionId}"`);
+        // The download address ends in the file's number, which no answer names.
+        expect(front).toContain(`"${journalPath}/download/${tidal.submissionId}/${tidal.galleys[0].id}/`);
+        expect(inside(front, 'copyright-holder')).toBe('Ada Author');
+        expect(front).toContain(`"${CC_BY}"`);
+        expect(front).toContain('<surname>Author</surname>');
+        expect(tidalJats).not.toContain(`${tag}au@mail.test`);
+        expect(tidalJats).not.toContain('<email');
 
-        // An XML galley: the body and back matter of the galley (Rule 22).
+        // The "JATS XML" page's file is not used (Rule 22); "Marked Tides"
+        // below shows both when a file is.
+        expect(tidalJats).not.toContain(FILE_PARAGRAPH);
+        expect(tidalJats).not.toContain(FILE_REFERENCE);
+
+        // An XML galley: the file's body, back matter and publisher under the
+        // journal's title and abstract (Rules 22, 22a).
         const markedJats = await jatsOf(markedId);
-        expect(bodyOf(markedJats)).toContain('<sec id="s1">');
-        expect(bodyOf(markedJats)).toContain('<p>The body text of the JATS fixture, one paragraph.</p>');
-        expect(markedJats).toMatch(/<back>[\s\S]*<ref-list>[\s\S]*Author A\. A cited work\.[\s\S]*<\/back>/);
+        expectFileServed(markedJats, 'enabled');
+        expect(inside(markedJats, 'publisher-name')).toBe('Public Knowledge Project');
+        expect(inside(inside(markedJats, 'article-meta'), 'article-title')).toBe('Marked Tides');
+        expect(inside(markedJats, 'abstract')).toContain('Marks on the shore.');
+        expect(markedJats).not.toContain('A JATS fixture article');
+        expect(markedJats).not.toContain('A short abstract of the JATS fixture.');
+
+        // An XML galley with the component "Other": the generated document,
+        // its back matter empty (Rules 22, 22b).
+        const sideJats = await jatsOf(sideId);
+        expect(inside(inside(sideJats, 'article-meta'), 'article-title')).toBe('Side Tides');
+        expect(inside(sideJats, 'back')).toBe('');
+        expect(inside(sideJats, 'body')).not.toContain('<sec');
 
         // The window (Fields; Side effects).
-        await grid.goto();
-        await grid.openSettings('JATS Metadata Format');
         const window = new JatsFormatWindow(manager);
-        await window.waitOpen();
+        const openWindow = async () => {
+            await grid.goto();
+            await grid.openSettings('JATS Metadata Format');
+            await window.waitOpen();
+        };
+        await openWindow();
         await expect(window.title).toHaveText('JATS Metadata Format');
         expect(await window.text()).toContain(O.jatsWindowDescription);
         await expect(window.formHeading('Settings')).toBeVisible();
@@ -1067,35 +1200,46 @@ test.describe('OAI-PMH', () => {
         await window.okAccepted();
 
         // Uploaded XML ignored: the galley's whole text in one paragraph, no
-        // back matter (Rule 22; Settings bullet 3).
+        // back matter (Rules 22, 22b; Settings bullet 3).
         const ignored = await jatsOf(markedId);
-        const body = bodyOf(ignored);
+        const body = inside(ignored, 'body');
         expect(body.match(/<p>/g) || []).toHaveLength(1);
         expect(body).not.toContain('<sec');
-        for (const text of ['Journal of Public Knowledge', 'A JATS fixture article', 'The body text of the JATS fixture, one paragraph.',
-            'Author A. A cited work.']) {
+        for (const text of ['A JATS fixture article', 'Introduction', FILE_PARAGRAPH, FILE_REFERENCE]) {
             expect(body, text).toContain(text);
         }
-        expect(ignored).not.toContain('<back>');
-        expect(ignored).toMatch(/<article-title[^>]*>Marked Tides<\/article-title>/);
+        expect(inside(ignored, 'back')).toBe('');
+        expect(inside(inside(ignored, 'article-meta'), 'article-title')).toBe('Marked Tides');
 
-        // The template switched off: `jats` refused, still offered (Rule 21b;
-        // Settings bullet 4).
+        // The template switched off: both refused, `jats` still offered
+        // (Rule 21b; Settings bullet 4).
         await grid.goto();
         expect(await grid.categoryOf('JATS Template Plugin')).toBe('Generic Plugins');
         expect(await grid.setEnabled('JATS Template Plugin', false)).toContain(O.disableQuestion);
-        expectRefusal(await oai.getRecord(tidalId, 'jats'), 'cannotDisseminateFormat', M.jatsUnavailable, 'jats, template off');
-        expect(prefixes(await oai.listMetadataFormats())).toContain('jats');
+        expectRefusal(await oai.getRecord(tidalId, 'jats'), 'cannotDisseminateFormat', M.jatsUnavailable, 'Tidal Patterns, template off');
+        expectRefusal(await oai.getRecord(markedId, 'jats'), 'cannotDisseminateFormat', M.jatsUnavailable, 'Marked Tides, template off');
+        expect(prefixes(await oai.listMetadataFormats())).toEqual(sorted(['jats', ...OAI_FORMATS]));
         expectLiveRecord(await oai.getRecord(tidalId), tidalId, 'Tidal Patterns', 'oai_dc, template off');
+
+        // The box unticked again: "Marked Tides" is served with its file,
+        // "Tidal Patterns" still refused (Rules 21b, 22).
+        await openWindow();
+        await expect(window.labelledBox()).toBeChecked();
+        await window.labelledBox().uncheck();
+        await window.okAccepted();
+        expectFileServed(await jatsOf(markedId), 'unticked again');
+        expectRefusal(await oai.getRecord(tidalId, 'jats'), 'cannotDisseminateFormat', M.jatsUnavailable, 'Tidal Patterns, unticked again');
     });
 
-    test('S10: A journal that sells subscriptions, and one that does not publish online', async ({ojsApi, page, baseURL}, testInfo) => {
+    test('S10: A journal that sells subscriptions, and one that does not publish online', async ({asUser, ojsApi, page, baseURL}, testInfo) => {
         test.slow();
+        test.setTimeout(240_000);
         const paid = makeTag(10, testInfo);
         const print = `${paid}p`;
         const first = {volume: 1, number: 1, year: 2026};
         const second = {volume: 1, number: 2, year: 2026};
         await seedJournal(ojsApi, paid, {
+            manager: true,
             context: {name: 'Paid Letters'},
             publishingMode: 'subscription',
             plugins: {oaimetadataformatplugin_jats: {enabled: true}, driverplugin: {enabled: true}},
@@ -1104,29 +1248,45 @@ test.describe('OAI-PMH', () => {
         const open = await seedArticle(ojsApi, paid, 'Open Tides', {published: true, issue: first, galleys: PDF});
         const closed = await seedArticle(ojsApi, paid, 'Closed Tides', {published: true, issue: second, galleys: PDF});
         const opened = await seedArticle(ojsApi, paid, 'Opened Tides', {published: true, issue: second, galleys: PDF, accessStatus: 'open'});
-        await seedJournal(ojsApi, print, {context: {name: 'Print Letters'}, publishingMode: 'none'});
-        const paper = await seedArticle(ojsApi, print, 'Paper Tides', {published: true, galleys: PDF});
+        // "Print Letters": the same Journal Manager and Author (naming an
+        // existing account adds its roles), and a Reader of its own.
+        await ojsApi.createContext({
+            tag: print,
+            context: {name: 'Print Letters'},
+            publishingMode: 'none',
+            plugins: {driverplugin: {enabled: true}},
+            users: [
+                user(`${paid}mg`, 'Mona', 'Manager', ['manager']),
+                user(`${paid}au`, 'Ada', 'Author', ['author']),
+                user(`${paid}rd`, 'Rita', 'Reader', ['reader']),
+            ],
+        });
+        const paper = await ojsApi.createSubmission({
+            tag: `${print}paper`, context: print, submitter: `${paid}au`, title: 'Paper Tides', published: true, galleys: PDF,
+        });
         const oai = new OaiRepository(String(baseURL), paid);
         const printOai = new OaiRepository(String(baseURL), print);
         const view = new OaiView(page);
         const repo = await repositoryIdentifierOf(oai);
         const id = (item) => oaiIdentifier(repo, KIND, item.submissionId);
+        const authorEmail = `${paid}au@mail.test`;
+        const manager = await actorPage(asUser, `${paid}mg`);
+        const author = await actorPage(asUser, `${paid}au`);
+        const reader = await actorPage(asUser, `${paid}rd`);
+        const as = (actor, path) => new OaiRepository(String(baseURL), path, {as: actor.request});
 
         // The `driver` set (Rule 23; Settings bullet 5).
         expect((await oai.listSets()).sets).toContainEqual({spec: 'driver', name: 'Open Access DRIVERset'});
 
         // Its members: "Open Tides" and "Opened Tides", each also in
-        // "driver", not "Closed Tides"; the list's first part only (A24)
-        // (Rule 23; Settings bullet 7).
+        // "driver", not "Closed Tides" (Rule 23; Settings bullet 7).
         const driver = await oai.listRecords({set: 'driver'});
         expect(driver.error).toBeNull();
-        const members = driver.records.map((r) => r.header && r.header.identifier);
-        expect(members).toContain(id(open));
-        expect(members).toContain(id(opened));
-        expect(members).not.toContain(id(closed));
+        expect(sorted(driver.headers.map((h) => h.identifier))).toEqual(sorted([id(open), id(opened)]));
         for (const item of [open, opened]) {
             const member = recordOf(driver, id(item));
             expect(member && member.header.setSpecs).toEqual([`${paid}:ART`, 'driver']);
+            expect(member && member.header.deleted).toBe(false);
         }
 
         // Refused in `jats`: the two articles of the subscription issue; the
@@ -1134,41 +1294,95 @@ test.describe('OAI-PMH', () => {
         expectRefusal(await oai.getRecord(id(closed), 'jats'), 'cannotDisseminateFormat', M.jatsRefused, 'jats, Closed Tides');
         expectRefusal(await oai.getRecord(id(opened), 'jats'), 'cannotDisseminateFormat', M.jatsRefused, 'jats, Opened Tides');
         const jatsHeaders = (await oai.listAll('ListIdentifiers', {metadataPrefix: 'jats'})).headers.map((h) => h.identifier);
-        for (const item of [open, closed, opened]) expect(jatsHeaders).toContain(id(item));
+        expect(sorted(jatsHeaders)).toEqual(sorted([id(open), id(closed), id(opened)]));
 
-        // Served in `jats`: "Open Tides" (Rule 21a).
+        // Served in `jats`: "Open Tides", without the Author's email address
+        // (Rule 21a; the JATS record).
+        const jatsOf = async (from, item) => {
+            const answer = await from.getRecord(id(item), 'jats');
+            expect(answer.error, 'a jats record').toBeNull();
+            const record = recordOf(answer, id(item));
+            return String(record && record.metadata);
+        };
         await view.open(paid, {verb: 'GetRecord', metadataPrefix: 'jats', identifier: id(open)});
         await expect(page.getByRole('heading', {name: O.unknownFormat, exact: true})).toBeVisible();
         await expect(view.record(id(open)).locator('.xmlSource')).toContainText('Open Tides');
-        const served = await oai.getRecord(id(open), 'jats');
-        expect(served.error).toBeNull();
-        const servedRecord = recordOf(served, id(open));
-        expect(servedRecord && servedRecord.metadata).toMatch(/<article-title[^>]*>Open Tides<\/article-title>/);
+        const served = await jatsOf(oai, open);
+        expect(inside(inside(served, 'article-meta'), 'article-title')).toBe('Open Tides');
+        expect(served).not.toContain(authorEmail);
 
-        // Not published online: "Paper Tides" has a record, and neither
-        // "Resource Identifier" nor "Relation" carries an address of the
-        // journal, where "Open Tides" carries both (Rule 11a; Settings
-        // bullet 7).
-        const paperAnswer = await printOai.getRecord(id(paper));
-        expectLiveRecord(paperAnswer, id(paper), 'Paper Tides', 'Print Letters, Paper Tides');
-        const paperDc = /** @type {any} */ (recordOf(paperAnswer, id(paper))).dc;
-        const printAddress = `${baseURL}/index.php/${print}/`;
-        expect([...paperDc.identifier, ...paperDc.relation].filter((v) => v.includes(printAddress))).toEqual([]);
-        expect(paperDc.format).toEqual(['application/pdf']);
-        const openDc = /** @type {any} */ (recordOf(await oai.getRecord(id(open)), id(open))).dc;
-        expect(openDc.identifier).toContain(`${baseURL}/index.php/${paid}/article/view/${open.submissionId}`);
-        expect(openDc.relation.filter((v) => v.startsWith(`${baseURL}/index.php/${paid}/article/view/${open.submissionId}/`))).toHaveLength(1);
+        // The Journal Manager, signed in: served, with the Author's email
+        // address, and the jats ListRecords holds the three (Actors
+        // preamble; Rule 21a).
+        const asManager = as(manager, paid);
+        for (const [item, title] of [[closed, 'Closed Tides'], [open, 'Open Tides']]) {
+            const jats = await jatsOf(asManager, item);
+            expect(inside(inside(jats, 'article-meta'), 'article-title')).toBe(title);
+            expect(jats, `${title}, the manager's`).toContain(authorEmail);
+        }
+        const managerList = await asManager.listAll('ListRecords', {metadataPrefix: 'jats'});
+        expect(managerList.error).toBeNull();
+        expect(sorted(managerList.headers.map((h) => h.identifier))).toEqual(sorted([id(open), id(closed), id(opened)]));
+
+        // The article's Author, signed in: refused as the visitor is (Actors
+        // preamble).
+        expectRefusal(await as(author, paid).getRecord(id(closed), 'jats'), 'cannotDisseminateFormat', M.jatsRefused, 'jats, Closed Tides, its Author');
+
+        // Not published online: "Paper Tides" has a record without the
+        // article page's or the galley's address, and its RFC1807 record no
+        // "other_access" (Rule 11a; Settings bullet 7). The same records
+        // signed in: the Journal Manager and the Author get them, the Reader
+        // does not (Actors preamble).
+        const paperPage = `${baseURL}/index.php/${print}/article/view/${paper.submissionId}`;
+        const paperGalley = `${paperPage}/${paper.galleys[0].id}`;
+        const paperSeenBy = async (from, who) => {
+            const answer = await from.getRecord(id(paper));
+            expectLiveRecord(answer, id(paper), 'Paper Tides', `Paper Tides, ${who}`);
+            const {dc} = /** @type {any} */ (recordOf(answer, id(paper)));
+            const rfcAnswer = await from.getRecord(id(paper), 'rfc1807');
+            expect(rfcAnswer.error, `rfc1807, ${who}`).toBeNull();
+            const rfcRecord = recordOf(rfcAnswer, id(paper));
+            const rfc = parseRfc(String(rfcRecord && rfcRecord.metadata));
+            expect(rfc.title, `rfc1807, ${who}`).toEqual(['Paper Tides']);
+            return {identifier: dc.identifier, relation: dc.relation, otherAccess: rfc.other_access};
+        };
+        const withheld = {identifier: [], relation: [], otherAccess: []};
+        const given = {identifier: [paperPage], relation: [paperGalley], otherAccess: [`url:${paperPage}`]};
+        expect(await paperSeenBy(printOai, 'the visitor')).toEqual(withheld);
+        expect(await paperSeenBy(as(manager, print), 'the Journal Manager')).toEqual(given);
+        expect(await paperSeenBy(as(author, print), 'the Author')).toEqual(given);
+        expect(await paperSeenBy(as(reader, print), 'the Reader')).toEqual(withheld);
+
+        // The `driver` set of a journal that does not publish online is
+        // listed and holds nothing (Rule 23).
+        expect((await printOai.listSets()).sets).toContainEqual({spec: 'driver', name: 'Open Access DRIVERset'});
+        expectRefusal(await printOai.listRecords({set: 'driver'}), 'noRecordsMatch', M.noRecords, 'driver of Print Letters');
+
+        // A member unpublished stays in the set as a deleted record, beside
+        // "Opened Tides"; "Print Letters" lists none of it (Rule 23b).
+        await unpublishOnScreen(new PublishScreen(manager, paid), open.submissionId);
+        const after = await oai.listRecords({set: 'driver'});
+        expect(after.error).toBeNull();
+        expect(sorted(after.headers.map((h) => h.identifier))).toEqual(sorted([id(open), id(opened)]));
+        const gone = recordOf(after, id(open));
+        expect(gone && gone.header.deleted, 'Open Tides deleted').toBe(true);
+        expect(gone && gone.header.setSpecs).toContain('driver');
+        expect(liveTitles(after)).toEqual(['Opened Tides']);
+        await view.open(paid, {verb: 'ListRecords', metadataPrefix: 'oai_dc', set: 'driver'});
+        await expect(view.record(id(open)).getByText(O.deleted, {exact: true})).toBeVisible();
+        expect(await view.setSpecs(view.record(id(open)))).toContain('driver');
+        expectRefusal(await printOai.listRecords({set: 'driver'}), 'noRecordsMatch', M.noRecords, 'driver of Print Letters, after the unpublish');
 
         // Control: "Closed Tides" in Dublin Core (Rules 3, 21a).
         expectLiveRecord(await oai.getRecord(id(closed)), id(closed), 'Closed Tides', 'oai_dc, Closed Tides');
     });
 
-    test('S11: Every published version its own record', async ({asUser, ojsApi, page, baseURL}, testInfo) => {
+    test('S11: One record whatever the versions', async ({asUser, ojsApi, page, baseURL}, testInfo) => {
         test.slow();
         test.setTimeout(240_000);
         const sea = makeTag(11, testInfo);
         const hill = `${sea}h`;
-        await seedJournal(ojsApi, sea, {manager: true, context: {name: 'Sea Letters'}, doiPrefix: '10.1234', doiVersioning: true});
+        await seedJournal(ojsApi, sea, {manager: true, context: {name: 'Sea Letters'}, doiPrefix: '10.1234'});
         const tidal = await seedArticle(ojsApi, sea, 'Tidal Patterns', {published: true, galleys: PDF});
         await seedJournal(ojsApi, hill, {context: {name: 'Hill Notes'}});
         await seedArticle(ojsApi, hill, 'Mountain Air', {published: true});
@@ -1177,88 +1391,177 @@ test.describe('OAI-PMH', () => {
         const site = new OaiRepository(String(baseURL), SITE_PATH);
         const view = new OaiView(page);
         const articlePage = `${baseURL}/index.php/${sea}/article/view/${tidal.submissionId}`;
-        const siteLanded = `${baseURL}/index.php/index/en/oai`;
 
-        /** Every address answers: the two journals' Identify, Hill Notes' list, the site-wide Identify (Rules 3, 16). */
+        /** Every address answers: the three Identify pages and Hill Notes' list (Rules 3, 15, 16). */
         const everyAddressAnswers = async (when) => {
-            await view.open(sea, 'verb=Identify');
-            await expect(view.requestType(), `${when}: Sea Letters Identify`).toHaveText('Request was of type Identify.');
-            expect(await view.value('Repository Name'), `${when}: Sea Letters`).toBe('Sea Letters');
-            await view.open(hill, 'verb=Identify');
-            await expect(view.requestType(), `${when}: Hill Notes Identify`).toHaveText('Request was of type Identify.');
-            expect(await view.value('Repository Name'), `${when}: Hill Notes`).toBe('Hill Notes');
+            for (const [path, name] of [[sea, 'Sea Letters'], [hill, 'Hill Notes'], [SITE_PATH, null]]) {
+                await view.open(String(path), 'verb=Identify');
+                await expect(view.requestType(), `${when}: Identify of ${name || 'the site'}`).toHaveText('Request was of type Identify.');
+                if (name) expect(await view.value('Repository Name'), when).toBe(name);
+            }
             const hillList = await hillOai.listAll('ListRecords');
             expect(hillList.error, `${when}: Hill Notes ListRecords`).toBeNull();
             expect(liveTitles(hillList), `${when}: Hill Notes ListRecords`).toEqual(['Mountain Air']);
-            await view.open(SITE_PATH, 'verb=Identify');
-            await expect(page).toHaveURL(`${siteLanded}?verb=Identify`);
-            await expect(view.requestType(), `${when}: site-wide Identify`).toHaveText('Request was of type Identify.');
-            await expect(view.errorHeading(), `${when}: site-wide Identify`).toHaveCount(0);
+        };
+        /** The journal lists one record, live, under the one identifier (Rule 20). */
+        const expectOneRecord = async (identifier, title, when) => {
+            const list = await oai.listAll('ListRecords');
+            expect(list.error, when).toBeNull();
+            expect(list.headers.map((h) => [h.identifier, h.deleted]), when).toEqual([[identifier, false]]);
+            expect(liveTitles(list), when).toEqual([title]);
         };
 
-        // One version, one record: "Tidal Patterns" once, under the plain
-        // identifier (Rule 20); its "oai_dc" shows the article page's
-        // address and a DOI "10.1234/…" (the table "The Dublin Core record";
-        // Settings bullet 6).
-        const repo = await repositoryIdentifierOf(oai);
-        const plainId = oaiIdentifier(repo, KIND, tidal.submissionId);
-        const versionId = `${plainId}/version/VoR/1`;
-        const first = await oai.listAll('ListRecords');
-        expect(first.error).toBeNull();
-        expect(first.headers.map((h) => h.identifier)).toEqual([plainId]);
-        expect(liveTitles(first)).toEqual(['Tidal Patterns']);
+        // One version, one record; its "oai_dc" shows the article page's
+        // address and a DOI "10.1234/…" (Rule 20; the table "The Dublin Core
+        // record"; Settings bullet 6).
+        const tidalId = oaiIdentifier(await repositoryIdentifierOf(oai), KIND, tidal.submissionId);
+        await expectOneRecord(tidalId, 'Tidal Patterns', 'one version');
         await view.open(sea, {verb: 'ListRecords', metadataPrefix: 'oai_dc'});
-        const block = await view.findRecord(plainId);
-        await expect(view.recordHeading(versionId)).toHaveCount(0);
-        await block.getByRole('link', {name: 'oai_dc', exact: true}).click();
+        expect(await view.recordIdentifiers()).toEqual([tidalId]);
+        await view.record(tidalId).getByRole('link', {name: 'oai_dc', exact: true}).click();
         await view.expectLoaded();
         await expect(view.requestType()).toHaveText('Request was of type GetRecord.');
-        const shownIds = await view.valueList('Resource Identifier', view.record(plainId));
-        expect(shownIds).toContain(articlePage);
-        const dois = shownIds.filter((v) => v.startsWith('10.1234/'));
-        expect(dois, 'one DOI 10.1234/…').toHaveLength(1);
-        const firstDoi = dois[0];
-        expect(firstDoi).toMatch(/^10\.1234\/\S+$/);
+        const shownIds = await view.valueList('Resource Identifier', view.record(tidalId));
+        expect(shownIds).toEqual([articlePage, expect.stringMatching(/^10\.1234\/\S+$/)]);
 
         // Every address answers (Rules 3, 16).
         await everyAddressAnswers('one version');
 
-        // A second major version: "Create New Version", "Version of Record"
-        // kept, "Major Revision", Confirm; published (U49 scenarios 5, 6).
+        // A second version, not yet published, retitled: the list stays as it
+        // was (Rules 3, 20).
         const pub = new PublishScreen(await actorPage(asUser, `${sea}mg`), sea);
-        await pub.gotoWorkflow(tidal.submissionId);
-        await expect(pub.versionMenuItem('Version of Record 1.0')).toBeVisible({timeout: 30_000});
-        const dialog = await pub.openCreateVersionDialog();
-        await expect(dialog.locator('select[name="versionStage"]')).toHaveValue('VoR');
-        await dialog.locator('select[name="versionIsMinor"]').selectOption('false');
-        await expect(dialog.locator('select[name="versionIsMinor"]')).toHaveValue('false');
-        await pub.confirmVersionDialog(dialog);
-        await expect(pub.versionMenuItem('Version of Record 2.0')).toBeVisible({timeout: 30_000});
-        await pub.openVersionEntry('Version of Record 2.0', 'Title & Abstract');
-        await publishShown(pub);
+        await openTitlePage(pub, tidal.submissionId);
+        await pub.createNewVersion();
+        // The panel may land on "Workflow: Copyediting": back to the version.
+        await pub.selectPage('Title & Abstract');
+        await pub.expectVersion(2);
+        await pub.saveTitle('Tidal Patterns (revised)');
+        await expectOneRecord(tidalId, 'Tidal Patterns', 'second version unpublished yet');
 
-        // The earlier version's record: the version identifier just before
-        // the plain one, both "Tidal Patterns"; its GetRecord shows its
-        // Dublin Core record ("Resource Identifier" not read, A27) (Rule 20).
-        const second = await oai.listAll('ListRecords');
-        expect(second.error).toBeNull();
-        expect(second.headers.map((h) => h.identifier)).toEqual([versionId, plainId]);
-        expect(liveTitles(second)).toEqual(['Tidal Patterns', 'Tidal Patterns']);
-        expectLiveRecord(await oai.getRecord(versionId), versionId, 'Tidal Patterns', 'GetRecord of version 1');
+        // The second version published: one record under the same identifier,
+        // with the new title; "Relation" has the galley's address alone
+        // (Rules 20, 20a).
+        await publishShown(pub, 'Publish');
+        await expectOneRecord(tidalId, 'Tidal Patterns (revised)', 'second version published');
+        expect((await oai.listAll('ListIdentifiers')).headers.map((h) => h.identifier)).toEqual([tidalId]);
+        const current = /** @type {any} */ (recordOf(await oai.getRecord(tidalId), tidalId)).dc;
+        expect(current.relation).toEqual([expect.stringMatching(/^http\S+\/\d+$/)]);
+        expect(current.relation[0].startsWith(`${articlePage}/`), 'the galley\'s address').toBe(true);
 
-        // The current version names the one before: its "Relation" carries
-        // the DOI noted before (Rule 20b; Settings bullet 6).
-        const current = await oai.getRecord(plainId);
-        expectLiveRecord(current, plainId, 'Tidal Patterns', 'GetRecord of the current version');
-        const relation = /** @type {any} */ (recordOf(current, plainId)).dc.relation;
-        expect(relation.filter((v) => v.includes(firstDoi)), `Relation names ${firstDoi}`).toHaveLength(1);
+        // The second version unpublished: the first is back in the record, no
+        // deleted one (Rule 20a).
+        await pub.unpublish();
+        await pub.expectVersion(2);
+        await expectOneRecord(tidalId, 'Tidal Patterns', 'second version unpublished');
 
-        // Every address still answers; the site-wide GetRecord of the
-        // version identifier shows its record (Rules 15, 16).
-        await everyAddressAnswers('two versions');
-        expectLiveRecord(await site.getRecord(versionId), versionId, 'Tidal Patterns', 'site-wide GetRecord of version 1');
+        // Every address still answers, the site-wide GetRecord too (Rules 15, 16).
+        await everyAddressAnswers('second version unpublished');
+        expectLiveRecord(await site.getRecord(tidalId), tidalId, 'Tidal Patterns', 'site-wide GetRecord');
 
         // Control: "Hill Notes" does not hold it (Rule 15).
-        expectRefusal(await hillOai.getRecord(versionId), 'idDoesNotExist', M.noIdentifier, 'Hill Notes, version 1');
+        expectRefusal(await hillOai.getRecord(tidalId), 'idDoesNotExist', M.noIdentifier, 'Hill Notes, Tidal Patterns');
+    });
+
+    test('S12: A journal in two languages', async ({asUser, ojsApi, browser, baseURL}, testInfo) => {
+        test.slow();
+        test.setTimeout(240_000);
+        const tag = makeTag(12, testInfo);
+        const locales = ['fr_CA', 'en'];
+        await seedJournal(ojsApi, tag, {
+            manager: true,
+            context: {
+                name: {fr_CA: 'Lettres de mer', en: 'Sea Letters'},
+                primaryLocale: 'fr_CA',
+                supportedLocales: locales,
+                supportedFormLocales: locales,
+                supportedSubmissionLocales: locales,
+            },
+        });
+        const tidal = await ojsApi.createSubmission({
+            tag: `${tag}tidal`,
+            context: tag,
+            submitter: `${tag}au`,
+            locale: 'en',
+            title: {en: 'Tidal Patterns'},
+            abstract: {en: 'Tides follow the moon.'},
+            copyrightHolder: {fr_CA: 'Ada Author', en: 'Ada Author'},
+            copyrightYear: 2026,
+            published: true,
+        });
+        // The "License Terms", typed in both languages by the manager (no key).
+        await saveLicenseTerms(await actorPage(asUser, `${tag}mg`), `${tag}/en`, {fr_CA: 'Partagez avec mention.', en: 'Share with credit.'});
+
+        const inFrench = new OaiRepository(String(baseURL), `${tag}/fr_CA`);
+        const inEnglish = new OaiRepository(String(baseURL), `${tag}/en`);
+        /** A visitor's browser with a preferred language, no session and no page opened yet. */
+        const visitorPreferring = async (locale) => {
+            const context = await browser.newContext({baseURL, locale, storageState: {cookies: [], origins: []}});
+            return {context, page: await context.newPage()};
+        };
+        /** The page answered at `address`, which "Base URL" and "Request URL" read, under `name`. */
+        const expectIdentifyAt = async (page, address, name, what) => {
+            const view = new OaiView(page);
+            await expect(page, what).toHaveURL(`${address}?verb=Identify`);
+            expect(await view.value('Base URL'), what).toBe(address);
+            expect(await view.value('Request URL'), what).toBe(address);
+            expect(await view.value('Repository Name'), what).toBe(name);
+        };
+
+        // The journal's primary language, for a browser that prefers German
+        // (Rules 19, 19a).
+        const german = await visitorPreferring('de-DE');
+        await new OaiView(german.page).open(tag, 'verb=Identify');
+        await expectIdentifyAt(german.page, inFrench.address(), 'Lettres de mer', 'a browser preferring German');
+        await german.context.close();
+
+        // The browser's preferred language, English (Rules 19, 19a).
+        const english = await visitorPreferring('en-US');
+        const view = new OaiView(english.page);
+        await view.open(tag, 'verb=Identify');
+        await expectIdentifyAt(english.page, inEnglish.address(), 'Sea Letters', 'a browser preferring English');
+
+        // The language last used: the home page in French, then the plain
+        // address again (Rule 19a).
+        const openFrenchHome = async () => {
+            await english.page.goto(`/index.php/${tag}/fr_CA`);
+            await expect(english.page.locator('html')).toHaveAttribute('lang', /^fr/);
+        };
+        await openFrenchHome();
+        await view.open(tag, 'verb=Identify');
+        await expectIdentifyAt(english.page, inFrench.address(), 'Lettres de mer', 'after the French home page');
+
+        // The set names (Rule 19).
+        for (const [locale, name, other] of [['fr_CA', 'Lettres de mer', 'Sea Letters'], ['en', 'Sea Letters', 'Lettres de mer']]) {
+            await view.open(`${tag}/${locale}`, 'verb=ListSets');
+            expect(await view.setSpecOf(name), `the journal's set, ${locale}`).toBe(tag);
+            await expect(view.setBlock(other), `no set named ${other}, ${locale}`).toHaveCount(0);
+        }
+
+        // The copyright line and the license terms (Rule 19; the table "The
+        // RFC1807 record").
+        const tidalId = identifierOfTitle(await inEnglish.listAll('ListRecords'), 'Tidal Patterns');
+        expect(tidalId).toBe(oaiIdentifier(await repositoryIdentifierOf(inEnglish), KIND, tidal.submissionId));
+        for (const [from, line, terms] of [
+            [inFrench, '© Ada Author 2026', 'Partagez avec mention.'],
+            [inEnglish, 'Copyright (c) 2026 Ada Author', 'Share with credit.'],
+        ]) {
+            const answer = await from.getRecord(tidalId);
+            expectLiveRecord(answer, tidalId, 'Tidal Patterns', `oai_dc at ${from.address()}`);
+            expect(/** @type {any} */ (recordOf(answer, tidalId)).dc.rights).toEqual([line]);
+            const rfcRecord = recordOf(await from.getRecord(tidalId, 'rfc1807'), tidalId);
+            expect(parseRfc(String(rfcRecord && rfcRecord.metadata)).copyright).toEqual([terms]);
+        }
+
+        // A title in the submission's language alone (the table "The MARC
+        // records").
+        const marcRecord = recordOf(await inFrench.getRecord(tidalId, 'marcxml'), tidalId);
+        expect(marcValues(parseMarc(String(marcRecord && marcRecord.metadata)), '245')).toEqual([['Tidal Patterns']]);
+
+        // Control: the language in the address decides, not the one last used
+        // (Rule 19; Fields, "The two addresses").
+        await openFrenchHome();
+        await view.open(`${tag}/en`, 'verb=Identify');
+        await expectIdentifyAt(english.page, inEnglish.address(), 'Sea Letters', 'the English address after the French home page');
+        await english.context.close();
     });
 });
