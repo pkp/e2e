@@ -1512,7 +1512,9 @@ which the window allows. The "Role Options" boxes are left as the window
 leaves them once a level is chosen: "Permit submission metadata edit." ticked
 (a level change enables the box but does not untick it, so the window posts it
 on every level; greyed on `manager`, whose save forces it), every other box
-unticked (stored with the masthead and self-registration off). `key` is the
+unticked (stored with the masthead and self-registration off, and without
+"Show role title in contributor list", so a contributor's role is missing
+wherever that box shows it). `key` is the
 name the same request's `users[].roles`, `pastRoles[].role` and `masthead`
 give the role; it is the request's own word, not stored anywhere. The role is
 listed on "Roles" with its name, level and ticked boxes, at no fixed place
