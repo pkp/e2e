@@ -26,8 +26,9 @@ signed in, expiry), and the screens they run on.
 The manager-level roles are Journal Manager, Editor and Production editor
 (a preprint server has only its manager); holding one of them in a journal
 is what "managing" it means here. A user is "wholly within a manager's
-journals" when every role they hold anywhere on the site sits in journals
-that manager manages.
+journals" when every role they still hold, anywhere on the site, sits in
+journals that manager manages (Rule 14a says where a role that has ended
+still counts).
 Who can reach the Users & Roles screen itself belongs to the users-management
 feature (see *Cross-feature interactions*).
 
@@ -38,7 +39,7 @@ feature (see *Cross-feature interactions*).
 | **Set a new password from the emailed link** | • The holder of the emailed link, while the link is valid (Rules 8–10) <sup>f</sup> |
 | **Complete a forced password change** | • The account holder, at their next sign-in, when their account is flagged to require it (Rule 11) <sup>g</sup> |
 | **Flag an account for a forced password change** | • Site Administrator: any account of a hosted journal, through "Add User" or "Edit User" in that journal's "Settings wizard" › "Users" (Rule 11a)<br>• Whoever creates a reviewer through "Create New Reviewer" {OJS OMP}: that new account only, flagged automatically (Rule 11a)<br>• Journal Manager: cannot flag an existing account. The journal's own Users & Roles offers no such control, and the wizard's address answers them with the access-denied page ⚠ [A5](#a5) <sup>g</sup> |
-| **Impersonate a user (Login As)** | • Site Administrator: any account except their own or another Site Administrator's (Rule 14)<br>• Journal Manager, Editor and Production editor: accounts wholly within the journals they manage (Rule 14)<br>• Nobody else. No role below manager level is offered the action anywhere. Even the action's address, captured by hand in a session that does offer it (Rule 14), answers them with the access-denied page: "The current role does not have access to this operation." (Rule 17) <sup>h</sup> |
+| **Impersonate a user (Login As)** | • Site Administrator: any account except their own or another Site Administrator's (Rule 14), though Users & Roles offers the action on the latter ⚠ [A23](#a23)<br>• Journal Manager, Editor and Production editor: accounts wholly within the journals they manage (Rule 14)<br>• Nobody else. No role below manager level is offered the action anywhere. Even the action's address, typed by hand (Rule 14b), answers them with the access-denied page: "The current role does not have access to this operation." (Rule 17) <sup>h</sup> |
 | **Return to their own account** | • The impersonator, through "Logout as {username}" in the user menu, or "Logout as {full name}" at the top of the workflow Participants panel (Rule 15) <sup>j</sup> |
 | **Pass the Confirm Access gate** | • Site Administrator. The gate exists only when the site's configuration requires re-authentication, and only the Administration area asks (Rule 16). Every other role is turned away from Administration by its ordinary role gate, never by this one <sup>k</sup> |
 | **See the access-denied page** | • Any signed-in user who reaches a screen their role does not allow (Rule 17). A signed-out visitor gets the Login page instead (Rule 4) <sup>l</sup> |
@@ -51,9 +52,9 @@ feature (see *Cross-feature interactions*).
 |------------------|-----------|-------|
 | "Username or Email" | yes | Either the account's username or its email address |
 | "Password" | yes | The typing box stops accepting input at 32 characters, even though passwords may be longer ⚠ [A1](#a1). A "Forgot your password?" link sits under it <sup>a</sup> |
-| "Keep me logged in" | no | Keeps the sign-in alive for a fixed window from login (30 days by default), beyond the idle lifetime that otherwise ends it (Rules 5, 5a). The box is ticked every time the form shows ⚠ [A2](#a2) <sup>c</sup> |
+| "Keep me logged in" | no | Ticked, a user who comes back after the idle limit is still signed in, up to 30 days (by default) after the sign-in (Rules 5, 5a). The box is ticked every time the form shows ⚠ [A2](#a2) <sup>c</sup> |
 | Spam check | when configured | Appears only when the installation's configuration turns a check on for the login form. reCAPTCHA shows its widget. The ALTCHA check is invisible: nothing extra appears and signing in works as usual, but a browser without JavaScript is refused with "You must complete the validation check used to prevent spam submissions." (see *Settings*) <sup>a</sup> |
-| "Register" link | — | Shown beside the "Login" button while the journal accepts registrations. Disabling registration removes it (see *Settings*) <sup>a</sup> |
+| "Register" link | — | Shown beside the "Login" button. Gone on a journal's own page when that journal's registration is disabled; the site-level page keeps it (see *Settings*) <sup>a</sup> |
 
 **Lost-password page** (title "Reset Password"; reached via "Forgot your
 password?"):
@@ -61,13 +62,18 @@ password?"):
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | "Registered user's email" | yes | Must be an email address. The page instructs "Enter your account email address below and an email will be sent with instructions on how to reset your password." <sup>e</sup> |
-| Spam check | when configured | The Login page's invisible ALTCHA check, per configuration <sup>e</sup> |
-| "Register" link | — | Same as the Login page's. Gone when registration is disabled |
+| Spam check | when configured | The Login page's invisible ALTCHA check, per configuration. A browser without JavaScript is refused, no email is sent, and the page shows "Unable to complete password reset request because You must complete the validation check used to prevent spam submissions.." ⚠ [A20](#a20) <sup>e</sup> |
+| "Register" link | — | Same as the Login page's: gone on a journal's own page when that journal's registration is disabled, kept on the site-level page <sup>a</sup> |
 
 **Set-a-new-password form** (opened by the emailed link; title "Reset
-Password"). The browser tab reads "Reset Password | {journal name}", but
-after a refused "Save" only the journal's name, and the "Reset Password"
-heading is gone ⚠ [A11](#a11) <sup>f</sup>:
+Password"). The browser tab reads "Reset Password | {journal name}". An
+empty box answers "This field is required.", nothing is sent and the tab
+keeps its name. After a "Save" the site refuses (a password too short, two
+different entries), the tab reads only the journal's name and the "Reset
+Password" heading is gone ⚠ [A11](#a11). Leaving the page with something
+typed and not saved raises the browser's own question about leaving;
+leaving anyway stores nothing, and the old password still works
+<sup>f</sup>:
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
@@ -76,8 +82,11 @@ heading is gone ⚠ [A11](#a11) <sup>f</sup>:
 
 **Change Password form** (forced at sign-in; title "Change Password"). The
 browser tab reads "Change Password | {journal name}" (from the site-level
-Login, the site's name stands in for the journal's), but after a refused
-"OK" only the journal's name ⚠ [A11](#a11):
+Login, the site's name stands in for the journal's). An empty box, and
+leaving with something typed, answer as on "Reset Password" above. After an
+"OK" the site refuses (a password too short, two different entries, a wrong
+current password), the tab reads only the journal's name, or the site's;
+the "Change Password" heading stays ⚠ [A11](#a11) <sup>g</sup>:
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
@@ -125,16 +134,19 @@ Login, the site's name stands in for the journal's), but after a refused
    screen's address (a bookmark, an emailed link) gets the plain Login page:
    nothing on it names the destination being held (Rule 4a has the one
    exception). Signing in continues to the address they originally
-   asked for. When that address is a screen their roles do not allow (a
-   Reader who had opened a journal's settings, say), the sign-in lands on
-   the access-denied page instead (Rule 17). The Dashboard address that
-   ends at the word "dashboard" (the link in the monthly "Outstanding
-   editorial tasks" email), with or without a final slash or the
-   language in it, behaves the same: signed out, it opens the Login
-   page, and signing in there leads to the Dashboard (retired
-   [A7](#a7)). Signed in, it opens the user's own dashboard: the
-   Dashboard for a Journal Manager or an Editor, My Submissions for an
-   Author. <sup>b</sup>
+   asked for, without its "#…" part, so a link to a tab inside a settings
+   page opens the page on its first tab. When that address is a screen
+   their roles do not allow (a Reader who had opened a journal's settings,
+   say), the sign-in lands on the access-denied page instead (Rule 17).
+   The Dashboard address that ends at the word "dashboard" (the link in
+   the monthly "Outstanding editorial tasks" email), with or without a
+   final slash or the language in it, behaves the same: signed out, it
+   opens the Login page, and signing in there continues to it (retired
+   [A7](#a7)). What it opens depends on the user's role: <sup>b</sup>
+   - the manager-level roles, section editors and assistants: the
+     Dashboard;
+   - an Author: My Submissions;
+   - a Reader: the journal home page.
 4a. **A sentence above the form, for restricted content** {OJS}. A
    signed-out visitor who presses a galley that needs a subscription gets
    the Login page with a sentence above the form, such as "Subscription
@@ -143,13 +155,22 @@ Login, the site's name stands in for the journal's), but after a refused
    [Subscriptions](U51-subscriptions.md), its Rule 12. No other screen
    adds a sentence there, and on a press or a preprint server none does.
    <sup>b</sup>
+4b. **Another language after a refused sign-in.** On a Login page that
+   holds an address, the visitor can choose another language in the
+   Language block, and signing in still continues to that address. After a
+   refused sign-in the same choice shows a refusal again and forgets the
+   address: the correct sign-in then lands where Rule 3 says
+   ⚠ [A21](#a21). <sup>b</sup>
 5. **Staying signed in.** Closing the browser does not sign a user out:
    ticked or not, the sign-in survives browser restarts. On an
    installation configured to end sessions at browser close, only a
    ticked sign-in survives one (Rule 5a). Unticked, the session ends
    when its idle lifetime runs out (by default 7 days without a visit;
-   see *Settings*). Ticked, "Keep me logged in" keeps the sign-in past that idle
-   limit, for a fixed window from login (by default 30 days; Rule 5a).
+   see *Settings*). Ticked, a return after that idle limit is signed in
+   again, until a window ends that by default lasts 30 days from the
+   sign-in (Rule 5a). The window does not end a sign-in that is in use: a
+   user who keeps visiting within the idle limit stays signed in past it,
+   and a return shortly before its end lasts one more idle limit.
    <sup>c</sup>
 5a. **Back after the session ended, still signed in.** A user who
    signed in with "Keep me logged in" ticked and comes back after the
@@ -166,21 +187,25 @@ Login, the site's name stands in for the journal's), but after a refused
    to access the requested resource." with "OK", although the user is
    still signed in. A reload opens the page signed in, and the search
    then works ⚠ [A16](#a16). A return does not restart the window: it
-   ends 30 days (by default) after the original sign-in. Each change
-   that follows is made while still signed in, before the session ends;
-   its effect shows when the user comes back after it has ended.
-   "Logout" (Rule 6), a password change in another browser, or
-   disabling the account ends the sign-in: the return shows the Login
-   page. Saving an email change or changing one's own password
-   under "Edit Profile" keeps that browser signed in; the other
-   browser of that password change gets the Login page. <sup>c</sup>
+   ends 30 days (by default) after the sign-in, or after the last
+   password change made in that browser under "Edit Profile"; an email
+   change does not move it. Each change that follows is made while still
+   signed in, before the session ends; its effect shows when the user
+   comes back after it has ended. "Logout" in this browser or another
+   (Rule 6), a password change in another browser, or disabling the
+   account ends the sign-in: the return shows the Login page. Saving an
+   email change or changing one's own password under "Edit Profile" keeps
+   that browser signed in; the other browser of that password change gets
+   the Login page. <sup>c</sup>
 6. **Signing out.** "Logout" is in the user menu: under the initials
    button in the editorial header, and under the signed-in username at
    the top right of the public header
    ([Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md),
    its Rule 18). Both sign out the same way.
    Signing out returns the browser to the Login page and ends only this
-   browser's session. The same account signed in elsewhere stays signed in.
+   browser's session. The same account signed in elsewhere stays signed in
+   until that browser's idle limit. Its "Keep me logged in" no longer
+   brings it back: a return after the limit shows the Login page.
    The login form then arrives with the just-departed user's email address
    prefilled in "Username or Email". It is the email even when the sign-in
    had used the username. While impersonating, neither menu offers a plain
@@ -212,10 +237,13 @@ Login, the site's name stands in for the journal's), but after a refused
     Login page and on the site-level one alike.
     The page explains "You must choose a new password before you can log in
     to this site…". Completing the form signs the user in and lands them
-    where an ordinary sign-in from that Login page would (Rule 3): a
-    reviewer, for instance, on the Dashboard's "Action Required by me"
+    where a sign-in from that Login page, opened directly, would (Rule 3):
+    a reviewer, for instance, on the Dashboard's "Action Required by me"
     view; anyone at the site-level Login of a multi-journal site, on the
-    site home page. Their other sessions end at that moment; flagging the
+    site home page. A page the visitor had asked for before signing in
+    (Rule 4) is forgotten, and so is a ticked "Keep me logged in": the
+    user is then signed in as if the box had been left unticked
+    ⚠ [A22](#a22). Their other sessions end at that moment; flagging the
     account alone leaves them signed in. <sup>g</sup>
 11a. **Where the flag is set.** Administration › Hosted Journals, a
     journal's row, the arrow at its start, "Settings wizard", then the tab
@@ -249,32 +277,61 @@ Login, the site's name stands in for the journal's), but after a refused
     Administrators. A Journal Manager, Editor or Production editor may
     impersonate a user wholly within the journals they manage (the terms
     are defined above the Actors table). A user who also holds roles in a
-    journal the manager does not manage is out of reach. Rows never offer
-    the action on the current user's own account. No screen offers a path to an
-    out-of-reach user, but the action's address can be built by hand: use
-    Login As on a row that does offer it, copy the address the browser
-    visited from its history (it ends in a number identifying that user),
-    return to your own account ("Logout as", Rule 15), then open that
-    address with the number changed. Opened for an out-of-reach user, it
-    shows an error page, "Sorry, you do not have administrative rights over
-    this user…", listing the possible causes, with a link back to the users
-    list. <sup>h</sup>
+    journal the manager does not manage is out of reach. "Login As" is in
+    the row menu of these lists, never on the current user's own row:
+    <sup>h</sup> <sup>i</sup>
+    - Settings › Users & Roles;
+    - the workflow's Participants panel;
+    - the Reviewers table {OJS OMP};
+    - for the Site Administrator, the older users list of Rule 11a, in a
+      journal's "Settings wizard" › "Users" (the arrow at the start of a
+      row, then "Login As").
+
+    It works on a disabled account too, which could not sign in itself, and
+    on one with no current role.
+14a. **Where the offer and the reach disagree.** Two kinds of rows offer
+    "Login As" on an account that is out of reach; "OK" in the dialog then opens the
+    error page of Rule 14b, and the user stays signed in as themselves
+    ⚠ [A23](#a23): <sup>h</sup>
+    - on Users & Roles, a Site Administrator is offered it on another Site
+      Administrator's row (the "Settings wizard" › "Users" list leaves it
+      out there);
+    - on Users & Roles and in the Participants panel, a manager whose
+      manager role in another journal has ended is offered it on people
+      active in that journal.
+
+    The reverse: when a person's role in a journal the manager does not
+    manage has ended, Users & Roles and the Participants panel still leave
+    the action out, while the Reviewers table {OJS OMP} offers it and it
+    works ⚠ [A24](#a24).
+14b. **The action's address, for an out-of-reach user.** The address can be
+    built by hand: open "Edit" on the person's row in Users & Roles, which
+    is there on rows without "Login As" too, take the number its address
+    ends in, and open `{journal address}/login/signInAsUser/{number}`.
+    Opened for an out-of-reach user, it shows an error page, "Sorry, you do
+    not have administrative rights over this user…", listing the possible
+    causes, with a link back to the users list. <sup>h</sup>
 15. **Returning.** "Logout as", the user menu's "Logout as {username}" or
     the Participants panel's "Logout as {full name}", restores the original
     account without asking for credentials. Pressed on a workflow screen,
-    either control lands on that submission; elsewhere it lands home.
-    Opened signed out, the address behind "Logout as" shows the Login
-    page (retired [A7](#a7)).
+    either control lands on that submission. Pressed anywhere else, it
+    lands on the original account's own Dashboard: on My Submissions, the
+    profile, the submission wizard, the journal's home page, a site-level
+    page. A Site Administrator who used "Login As" from the "Settings
+    wizard" › "Users" list lands on that journal's Dashboard, not back in
+    Administration, which answers with the access-denied page while the
+    impersonation lasts. Opened signed out, the address behind "Logout as"
+    shows the Login page (retired [A7](#a7)).
     Typing the plain sign-out address instead ends everything: the browser is
     signed out of both identities and lands on the Login page, not back in
     the original account. That address must be captured before
     impersonating, by copying the link behind the user menu's "Logout"
     entry, because the menu no longer offers it afterwards. No deeper
-    nesting is supported, yet the Users & Roles list and the workflow
-    Participants panel still offer Login As while an impersonation is
-    already active. To see this, impersonate a user who can themselves open
-    one of those screens, a Journal Manager, say. Using it starts a second
-    impersonation that replaces the first ⚠ [A4](#a4). <sup>i</sup> <sup>j</sup>
+    nesting is supported, yet the Users & Roles list, the workflow's
+    Participants panel and the Reviewers table {OJS OMP} still offer Login
+    As while an impersonation is already active. To see this, impersonate a
+    user who can themselves open one of those screens, a Journal Manager,
+    say. Using it starts a second impersonation that replaces the first ⚠ [A4](#a4). <sup>i</sup> <sup>j</sup>
 15a. **A sign-in that re-saves the account's password ends an impersonation
     of it.** At sign-in the application re-saves a password stored in an
     older form: an account created by an earlier version or imported, or
@@ -331,14 +388,19 @@ Login, the site's name stands in for the journal's), but after a refused
     by default). The Site Administrator can also expire every session at
     once with the "Expire User Sessions" tool (see *System administration*).
     The user's next page load, a link followed or a page reloaded, then
-    lands on the Login page. A search on a page already open does not:
-    after the idle limit of a sign-in made with "Keep me logged in"
-    unticked (Rule 5), "Expire User Sessions" or the
-    browser's cookies for the site cleared, it is refused with a message
-    that does not say the user is signed out ⚠ [A16](#a16). After the
-    idle limit of a ticked sign-in, a search on a Users & Roles or
-    Dashboard tab left open is refused too, though the user is still
-    signed in (Rule 5a). <sup>m</sup>
+    lands on the Login page. A search on a page already open does not
+    ⚠ [A16](#a16): <sup>m</sup>
+    - after the idle limit of a sign-in made with "Keep me logged in"
+      unticked (Rule 5), "Expire User Sessions" or the browser's cookies
+      for the site cleared, it is refused with a message that does not say
+      the user is signed out;
+    - after a change of network address, or a password change in another
+      browser, the first search brings no result and no message, and the
+      second is refused with that message (on the Dashboard the message
+      usually comes at the first search already);
+    - after the idle limit of a ticked sign-in, a search on a Users & Roles
+      or Dashboard tab left open is refused too, though the user is still
+      signed in (Rule 5a).
 
 ## Side effects
 
@@ -397,14 +459,19 @@ Login, the site's name stands in for the journal's), but after a refused
 - **Configuration file, security section.** For the system administrator,
   with no screen: the reset-link lifetime (`reset_seconds`, default 2 hours);
   the "Keep me logged in" window (`remember_me_lifetime` days, default
-  30, counted from the sign-in);
+  30, counted as Rule 5a says);
   end-session-on-browser-close (`session_expire_on_close`);
   end-session-on-address-change (`session_check_ip`, default on); forcing
-  https for login or the whole site (`force_login_ssl`, `force_ssl`); the
-  Confirm Access window (`password_timeout` minutes, default off); and the
-  salt behind reset links, a secret value that makes the links unforgeable.
+  https for login or the whole site (`force_login_ssl`, `force_ssl`; next
+  bullet); the Confirm Access window (`password_timeout` minutes, default
+  off); and the salt behind reset links, a secret value that makes the links unforgeable.
   The same section's plugin-installation and allowed-HTML keys serve other
   features (see *Cross-feature interactions*). <sup>m</sup>
+- **https forced for the whole site.** With `force_ssl` on, every page
+  opened over http moves to https, and a link that still begins with http
+  loses its meaning on the way: a valid password-reset link opens as
+  expired (Rule 10), and a search link searches for the wrong words
+  ⚠ [A25](#a25). <sup>m</sup>
 - **Idle session lifetime.** `session_lifetime` (days, default 7) in the
   configuration file's `[general]` section. <sup>m</sup>
 - **Security audit log.** `log_audit = On` in the configuration file's
@@ -418,8 +485,9 @@ Login, the site's name stands in for the journal's), but after a refused
   (`altcha_on_lost_password`). The captcha configuration's home is the
   [Registration & account validation](U02-registration-and-account-validation.md#spam-checks) feature. <sup>a</sup>
 - **User registration disabled.** The journal setting that closes
-  registration also removes the Register links from the Login and
-  lost-password pages. A directly-typed register address then answers "This
+  registration also removes the Register links from that journal's Login
+  and lost-password pages. The site-level Login and lost-password pages
+  keep theirs. A directly-typed register address then answers "This
   journal is currently not accepting user registrations." The setting itself
   belongs to the *Roles configuration* feature. <sup>a</sup>
 
@@ -457,7 +525,8 @@ Login, the site's name stands in for the journal's), but after a refused
 ## Canonical scenarios
 
 Scenarios 1 to 3, 7 and 8 use ready accounts on the seeded journal (1 on a
-site that also hosts a scratch journal, 8 on a scratch submission);
+site that also hosts a scratch journal, 8 on a scratch submission; 3 and 7
+also use throwaway accounts of a scratch journal);
 scenarios 4 to 6 act on throwaway accounts of a scratch journal, because
 each changes a password, and scenario 9 does too, because it disables
 one. Scenario 10 has the Site Administrator, a ready account, act on a
@@ -527,7 +596,9 @@ and the tooling recipe are in the footnote. <sup>s</sup>
 
    Given: Editor, signed out, with a submission's workflow address and
    the address behind "Logout as" (the user menu's exit while
-   impersonating, Rule 15) at hand. <sup>s</sup>
+   impersonating, Rule 15) at hand; a Journal Manager's and a Reader's
+   account ready; an Author of a scratch journal that offers English and
+   French and shows the Language block in its sidebar. <sup>s</sup>
 
    - **The bookmarked address**: paste the submission's workflow address
      into the browser: the Login page appears instead of the submission.
@@ -541,6 +612,20 @@ and the tooling recipe are in the footnote. <sup>s</sup>
    - **The address behind "Logout as"**: press "Logout" in the user menu
      and open the address behind "Logout as": the Login page shows
      (Rule 15).
+   - **A link to a tab inside a settings page**: still signed out, open
+     the address of the "Privacy Statement" tab of Settings › Website ›
+     "Setup", which ends in a "#…" part: the Login page appears. Journal
+     Manager: sign in there: Settings › Website opens on its first tab,
+     not on "Privacy Statement" (Rule 4).
+   - **The Dashboard address, a Reader**: press "Logout" in the user menu
+     and open the Dashboard address that ends at the word "dashboard"
+     again: the Login page appears. Reader: sign in there: the browser
+     lands on the journal home page, not on a Dashboard (Rule 4).
+   - **Another language before signing in**: in a second browser, signed
+     out, open the address of the scratch journal's "Edit Profile" page:
+     the Login page appears. Choose French in the Language block, then
+     sign in as the scratch journal's Author: the profile opens, the page
+     that was asked for, not My Submissions (Rule 4b).
    - **Control**: the Login page the submission's address brought up was
      the plain form: nothing on it named the submission being held
      (Rule 4).
@@ -549,7 +634,7 @@ and the tooling recipe are in the footnote. <sup>s</sup>
 
    Given: Author, signed out, on a scratch journal, the same account also
    signed in in a second browser; that journal's Login As address for a
-   Reader at hand (Rule 14). <sup>s</sup>
+   Reader at hand (Rule 14b). <sup>s</sup>
 
    - **An address no account holds**: press "Forgot your password?" on the
      Login page, type nobody@mail.test in "Registered user's email" and
@@ -564,7 +649,18 @@ and the tooling recipe are in the footnote. <sup>s</sup>
      arrives for nobody@mail.test (Rule 7).
    - **"Reset Password"**: open the email and follow its link: the "Reset
      Password" form opens, its browser tab reading "Reset Password |
-     {journal name}" (Fields). Type Recovered1 in "New password" and
+     {journal name}" (Fields).
+   - **An empty box**: leave both boxes empty and press "Save": "This
+     field is required." shows, nothing is sent, and the browser tab still
+     reads "Reset Password | {journal name}" (Fields).
+   - **Refused passwords**: type abc, shorter than the minimum stated
+     under the field, in "New password" and "Repeat new password" and
+     press "Save": the site refuses it and the form shows again. Type
+     Recovered1 in "New password" and Recovered2 in "Repeat new password"
+     and press "Save": refused too (Fields). After a refusal the browser
+     tab and the heading lose the page's name ⚠ [A11](#a11); go on in the
+     form as it stands.
+   - **Saving the new password**: type Recovered1 in "New password" and
      "Repeat new password" and save: the page answers "Password has been
      updated successfully. Please login with updated password." with a
      "Login" link, and you are still signed out.
@@ -597,8 +693,16 @@ and the tooling recipe are in the footnote. <sup>s</sup>
      again." with a "Reset Password" link back to the lost-password form;
      press it: the lost-password page opens, asking for "Registered
      user's email" (Rule 10).
-   - **A mangled code**: open the link with its code mangled: the same
-     answer.
+   - **A mangled code**: ask for a fresh link through "Forgot your
+     password?" for the same address and open it with its code mangled:
+     the same answer.
+   - **Leaving the form unsaved**: open that fresh link as it was sent.
+     Type Unsaved1 in
+     "New password" and "Repeat new password" and, without saving, open
+     the journal's Login page address: the browser itself asks whether to
+     leave the page. Leave: the Login page shows; sign in with the
+     password the account had before: it works, nothing having been
+     stored (Fields). Press "Logout" in the user menu.
    - **Control**: a link from a fresh "Forgot your password?" request for
      the same address opens the "Reset Password" form (Rule 9); the
      refusal is the stale link's own.
@@ -618,6 +722,21 @@ and the tooling recipe are in the footnote. <sup>s</sup>
    - **Signing in with them**: on the journal's Login page sign in with
      nova's: instead of landing anywhere, the "Change Password" form
      appears.
+   - **An empty box**: leave the password boxes empty and press "OK":
+     "This field is required." shows, nothing is sent, and the browser
+     tab still reads "Change Password | {journal name}" (Fields).
+   - **Refused passwords**: type the emailed password in "Current
+     password" and abc, shorter than the site's minimum, in "New
+     password" and "Repeat new password", and press "OK": the site
+     refuses it and the "Change Password" form shows again. Do the same
+     with Changed1 in "New password" and Changed3 in "Repeat new
+     password": refused too (Fields). After a refusal the browser tab
+     loses the page's name ⚠ [A11](#a11); the heading stays.
+   - **Leaving the form unsaved**: type Unsaved1 in "New password" and,
+     without pressing "OK", open the journal's Login page address: the
+     browser itself asks whether to leave the page. Leave, and sign in
+     again with nova's emailed password: it is still the account's
+     password, and the "Change Password" form appears again (Fields).
    - **"Change Password"**: type the emailed password in "Current
      password" and Changed1 in "New password" and "Repeat new password",
      then press "OK": the reviewer is signed in and lands on the
@@ -641,7 +760,9 @@ and the tooling recipe are in the footnote. <sup>s</sup>
 
 7. **Administrator impersonates a user and returns**
 
-   Given: Site Administrator, signed in on the seeded journal. <sup>s</sup>
+   Given: Site Administrator, signed in on the seeded journal; a scratch
+   journal with an Author, a disabled Author and an account whose only
+   role there has ended. <sup>s</sup>
 
    - **The user menu before impersonating**: open the top-right user menu
      (the initials button): it offers "Logout"; copy the link behind that
@@ -664,8 +785,36 @@ and the tooling recipe are in the footnote. <sup>s</sup>
      it offers no plain "Logout", only "Logout as {author}" (Rule 6).
    - **"Logout as {author}"**: choose "Logout as {author}": the
      administrator is back in their own session, with no password asked.
-   - **Control**: impersonate the Author again the same way and type the
-     copied sign-out address instead: the Login page shows, the browser
+   - **A disabled Author's row**: on the scratch journal's Users & Roles,
+     choose "Login As" in the disabled Author's row menu and press OK: the
+     browser is now that Author's session, although the account could not
+     sign in itself; the user menu reads "You are currently logged in as
+     {username}" (Rules 13, 14).
+   - **"Logout as" on the profile**: press "Edit Profile" in that menu
+     and, on the profile, choose "Logout as {username}" in the user menu:
+     the browser lands on the administrator's own Dashboard, not on the
+     profile (Rule 15).
+   - **The row of an account with no current role, and "Logout as" on the
+     journal's home page**: on the scratch journal's Users & Roles, choose
+     "Login As" in that account's row menu and press OK, then open the
+     journal's home page: the menu under the account's username at the top
+     right offers "Logout as {username}" and no plain "Logout" (Rules 6,
+     14). Choose it: the browser lands on the administrator's own
+     Dashboard, not on the home page (Rule 15).
+   - **"Settings wizard" › "Users"**: open Administration › Hosted
+     Journals, press the arrow at the start of the scratch journal's row
+     and "Settings wizard", then the tab "Users". Press the arrow at the
+     start of the Author's row, choose "Login As" and press OK: the
+     browser is now that Author's session, the user menu reading "You are
+     currently logged in as {username}" (Rules 13, 14).
+   - **Administration while impersonating**: open Administration's
+     address: the access-denied page shows instead. Open the Author's My
+     Submissions and choose "Logout as {username}" in the user menu: the
+     browser lands on the scratch journal's Dashboard, not back in
+     Administration (Rule 15).
+   - **Control**: on the seeded journal's Users & Roles, impersonate its
+     Author again the same way and type the copied sign-out address
+     instead of "Logout as {author}": the Login page shows, the browser
      signed out of both identities and not back in the administrator's
      account; opening Users & Roles now shows the Login page too
      (Rules 4, 15).
@@ -675,8 +824,9 @@ and the tooling recipe are in the footnote. <sup>s</sup>
    Given: Editor, on a submission's workflow on the seeded journal with a
    Section Editor assigned as participant and an Author, the submission in
    review with a Reviewer who accepted the request {OJS OMP}; a throwaway
-   account holding a role only on a scratch journal, for the Journal
-   Manager's case. <sup>i</sup> <sup>s</sup>
+   account holding a role only on a scratch journal, the number that ends
+   the address of its row's "Edit" page there at hand (Rule 14b), for the
+   Journal Manager's case. <sup>i</sup> <sup>s</sup>
 
    - **"Login As" on the Section Editor's row**: on the Participants
      panel, the Editor's own row offers no "Login As" (Rule 14); open a
@@ -687,26 +837,24 @@ and the tooling recipe are in the footnote. <sup>s</sup>
    - **"Logout as {the participant's full name}"**: press it to return to
      the editor's view of the same submission.
    - **The Author's row**: impersonating the submission's Author instead
-     lands on the author's own My Submissions view, which shows no
-     Participants panel. The way back is then the user menu's "Logout as
+     lands on the author's own view of that submission, its workflow opened
+     over My Submissions, which shows no Participants panel. The way back is then the user menu's "Logout as
      {author}" entry; choose it: the Editor is back in their own session,
      on the same submission, with no password asked (Rule 15).
    - **The Reviewers table** {OJS OMP}: on the submission's review stage,
      the Reviewer's row menu in the Reviewers table offers "Login As"; a
      preprint server has no Reviewers table.
    - **Journal Manager, a hand-built address to an out-of-reach user**:
-     Journal Manager: on Users & Roles, choose "Login As" on the Author's
-     row and press OK, copy the address the browser visited from its
-     history (it ends in a number identifying that user), choose "Logout
-     as {author}", then open that address with the number changed to the
-     one identifying the scratch journal's account: the page answers
-     "Sorry, you do not have administrative rights over this user…",
-     listing the possible causes, with a link back to the users list
-     (Rule 14).
-   - **Control**: opened with the copied number, the Author's own, the
-     same address impersonates the Author again, and "Logout as {author}"
-     returns the Journal Manager (Rule 14); the refusal is the
-     out-of-reach account's alone.
+     Journal Manager: open `{journal address}/login/signInAsUser/{number}`,
+     the address being the seeded journal's and the number the scratch
+     journal's account's: the page answers "Sorry, you do not have administrative
+     rights over this user…", listing the possible causes, with a link
+     back to the users list (Rule 14b).
+   - **Control**: on Users & Roles, choose "Edit" on the Author's row, take
+     the number its address ends in and open the same address with that
+     number: it impersonates the Author, and "Logout as {author}" returns
+     the Journal Manager (Rules 14, 15); the refusal is the out-of-reach
+     account's alone.
 
 9. **A disabled account is refused at sign-in**
 
@@ -827,7 +975,9 @@ and the tooling recipe are in the footnote. <sup>s</sup>
 
     Given: an Author of a scratch journal, signed in on its Login page
     with "Keep me logged in" ticked in two browsers, on "Edit Profile"
-    in both; the Journal Manager signed in in a third. <sup>s</sup>
+    in both; the moment the first browser's "Keep me logged in" cookie
+    ends noted from its list of the site's cookies; the Journal Manager
+    signed in in a third. <sup>s</sup>
 
     - **Saving a new email address**: in the first browser, on the
       profile's "Contact" tab, type kept.author@mail.test in "Email
@@ -836,16 +986,31 @@ and the tooling recipe are in the footnote. <sup>s</sup>
       (Rule 5): delete the session cookie, not the "Keep me logged in"
       one. <sup>s</sup> Reload the page: the profile opens, not the Login
       page (Rule 5a).
+    - **The 30 days after the email change**: in the browser's own list of
+      the site's cookies, the "Keep me logged in" cookie still ends at the
+      moment it did after the sign-in: neither the email change nor the
+      return moved it (Rule 5a). <sup>s</sup>
     - **Changing the password in this browser**: on the profile's
       "Password" tab, type the current password in "Current password"
       and Remembered1 in "New password" and "Repeat new password", and
       save (see *User profile*, its Rule 10b); end its session again and
       reload: the profile opens, still signed in (Rule 5a).
+    - **The 30 days after the password change**: in the same list, the
+      cookie now ends later than it did after the sign-in, by the time
+      between the sign-in and the password change: the 30 days started
+      anew (Rule 5a).
     - **The other browser of that password change**: in the second
       browser, reload the page: the Login page shows (Rule 5a).
     - **"Logout"**: in the first browser, press "Logout" in the user
       menu; end its session and open the profile's address again: the
       Login page shows (Rules 5a, 6).
+    - **"Logout" in the account's other browser**: in the second browser,
+      on its Login page, sign in as the Author with Remembered1, "Keep me
+      logged in" ticked, and do the same in the first. In the first
+      browser press "Logout" in the user menu. In the second, reload the
+      page: the profile opens, still signed in (Rule 6); end its session
+      and reload: the Login page shows, "Keep me logged in" no longer
+      bringing the Author back (Rules 5a, 6).
     - **Disabling the account**: in the second browser, on that Login
       page, sign in as the Author with Remembered1, "Keep me logged in"
       ticked: the profile opens (Rule 4).
@@ -910,12 +1075,18 @@ Left out of the scenarios above, by reason:
   - the other changes Administration saves in place, refused the same way once the confirmed window has lapsed: adding a journal, saving the site's Languages, Plugins, Navigation and Highlights, the site's announcements, and retrying or deleting failed jobs (Rule 16): the same answer as scenario 10's Site Settings "Save" and journal removal
 - **Register carries it**:
   - A5 (no journal-level users screen offering the forced-change flag; Rule 11a)
-  - A16 (a search on a page left open after its session ended refused with an alert or an "Error" window instead of the Login page, and on Users & Roles and the Dashboard after the idle limit of a ticked sign-in too, the user still signed in; Rules 5a, 18)
+  - A16 (a search on a page left open after its session ended answered with nothing, an alert or an "Error" window instead of the Login page, and on Users & Roles and the Dashboard after the idle limit of a ticked sign-in too, the user still signed in; Rules 5a, 18)
   - A17 (a session ended by a password change in another browser logged as an IP address change; *Side effects*, "Audit lines")
   - A18 (the PHP deprecation notice each sign-out writes to the error log; Rule 6)
   - A19 (the two PHP deprecation notices each reset email writes to the error log while the site has no Site Name; *Side effects*, "On a reset request")
+  - A20 (a reset request refused by the spam check in two sentences run together; Fields, "Lost-password page")
+  - A21 (another language chosen after a refused sign-in showing a refusal again and forgetting the held address; Rule 4b)
+  - A22 (a sign-in that stops at "Change Password" forgetting the page asked for and the tick on "Keep me logged in"; Rule 11)
+  - A23 ("Login As" offered on an account out of reach, "OK" opening the error page; Rule 14a)
+  - A24 (a role that has ended elsewhere hiding "Login As" on two screens and not on a third; Rule 14a)
+  - A25 (a link that begins with http losing its meaning once https is forced for the whole site; Settings, "https forced for the whole site")
 - **No seed**:
-  - other Site Administrators never offered Login As (Rule 14): what is missing is a second site administrator
+  - another Site Administrator out of reach of "Login As" (Rules 14, 14a): what is missing is a second site administrator
   - the reset link expiring on the clock (Rule 8, `reset_seconds`)
   - a link whose username no longer exists landing on the lost-password page (Rule 10)
   - a session ending on a network-address change (Rule 18, `session_check_ip`)
@@ -923,9 +1094,10 @@ Left out of the scenarios above, by reason:
   - rate limiting on: refusals during the cool-down, A6 (Settings)
   - a session ending at browser close (Settings, `session_expire_on_close`)
   - forced https for login or the site (Settings, `force_login_ssl`, `force_ssl`)
-  - the idle session lifetime (Settings, `session_lifetime`)
+  - the idle session lifetime (Settings, `session_lifetime`), and a ticked sign-in in use past the 30 days (Rule 5)
   - the audit lines a sign-in and a "Logout" write with the audit log on (*Side effects*; Settings, `log_audit`): the switch sits in the configuration file and holds for the whole run, and no screen shows the log
   - on a preprint server, a flagged account signing in at the site-level Login page and, on completing "Change Password", landing on the site home page (Rule 11): what is missing is a way to seed a flagged account; a preprint server has no "Create New Reviewer" to flag one, as scenario 6 does (Rule 11a)
+  - on a preprint server, the "Change Password" form's empty box, refused passwords and question about leaving (Fields), which scenario 6 reads on a journal and a press: what is missing is the same flagged account
 - **Owned by another feature**:
   - the sentence above the Login form for a galley that needs a subscription (Rule 4a; *[Subscriptions](U51-subscriptions.md)*, scenario 1)
   - the Site Administrator's "Add User" flagging a new account, whose first sign-in diverts to "Change Password" (Rule 11a; *[Users management](U53-users-management.md)*, scenario 7)
@@ -934,12 +1106,12 @@ Left out of the scenarios above, by reason:
   - an action taken while impersonating carrying the target's name, and its activity-log line "{impersonator} (acting as {target})" (Side effects): no action of this feature writes a submission activity-log entry; the actions belong to the workflow stages and the log screen to *Submission activity log & notes*
   - the reset email's first sentence naming no site while the site has no Site Name (*Side effects*, "On a reset request"; *[Site settings](U60-site-settings.md)*, its A1)
   - spam checks on login and lost-password (Settings; *Registration & account validation*)
-  - registration disabled removing the Register links (Settings; *Roles configuration*)
+  - registration disabled removing the Register links from the journal's own pages and keeping the site-level ones (Settings; *Roles configuration*)
 
 ## Findings register
 
-Verdicts are the author's judgment (claude, 2026-08-01), unreviewed unless an
-entry notes otherwise; the team settles them on spec review. The summary is
+Verdicts are the author's judgment (claude, 2026-08-01; additions
+2026-12-28), unreviewed unless an entry notes otherwise; the team settles them on spec review. The summary is
 sorted 🐞 → ❓ → ✅ and the entries below are the source; badges, Impact and
 Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 
@@ -951,12 +1123,18 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A10](#a10) | The Site Administrator's "Edit User" never shows "Change Password" ticked, and saving it removes the flag | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
 | [A11](#a11) | After a refused "Change Password" or "Reset Password", the browser tab loses the page's name | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A15](#a15) | "Login As" ends and a save made as the user is silently lost when that user first signs in after an upgrade | 🐞 | medium | issues (claude), 2026-10-19 — re-verified |
-| [A16](#a16) | A back-office page left open after its session ended answers a search with an alert or an "Error" window that does not say the user is signed out, instead of the Login page | 🐞 | low | issues (claude), 2026-11-02 — re-verified |
+| [A16](#a16) | A back-office page left open after its session ended answers a search with an alert, an "Error" window that does not say the user is signed out, or nothing, instead of the Login page | 🐞 | low · crash: script | issues (claude), 2026-11-02 — re-verified |
 | [A17](#a17) | Audit log records a session ended by a password change in another browser as an IP address change | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
 | [A18](#a18) | Each sign-out writes a PHP deprecation notice to the server's error log | 🐞 | low | — |
 | [A19](#a19) | Each password-reset email writes two PHP deprecation notices to the server's error log while the site has no Site Name | 🐞 | low | — |
+| [A20](#a20) | A password-reset request refused by the spam check is answered in two sentences run together | 🐞 | minor | — |
+| [A21](#a21) | After a refused sign-in, choosing another language shows a refusal again and forgets the page the visitor had asked for | 🐞 | minor | — |
+| [A22](#a22) | A sign-in that stops at "Change Password" forgets the page the user had asked for and the tick on "Keep me logged in" | 🐞 | minor | — |
+| [A25](#a25) | With https forced for the whole site, a link that begins with http loses its meaning: a valid password-reset link opens as expired, a search link searches for the wrong words | 🐞 | user-visible | — |
 | [A5](#a5) | No journal-level users screen offers the "must change password" box, so a Journal Manager cannot require a forced change on an existing account; only the Site Administrator's Hosted Journals list offers it | ❓ | user-visible | Jarda 2026-08-25 · to triage |
 | [A9](#a9) | The last-login date is recorded on every sign-in, but no users screen shows it, so a manager cannot see when an account last signed in | ❓ | minor | — |
+| [A23](#a23) | "Login As" is offered on two kinds of rows where using it only opens the "Sorry, you do not have administrative rights over this user" page | ❓ | user-visible | — |
+| [A24](#a24) | A role that has ended in another journal hides "Login As" on Users & Roles and in the Participants panel, while the Reviewers table offers it and it works | ❓ | user-visible | — |
 | [A6](#a6) | With rate limiting on, even the correct password is refused as "Invalid username/email or password" during the cool-down; the concealment is intended | ✅ | latent | Jarda 2026-08-25 |
 
 ### All apps
@@ -996,8 +1174,9 @@ What the tick costs depends on the version:
 
 - On `main`, the 3.5 branch and 3.5.0-6, a ticked sign-in lets the
   browser back into the account without the password for 30 days from
-  the sign-in, however long the browser stood unused. An unticked one
-  ends after a week without a visit.
+  the sign-in, or from the last password change made in that browser,
+  however long the browser stood unused. An unticked one ends after a
+  week without a visit.
 - On 3.4 and 3.3, a ticked sign-in lasts until 30 days pass without a
   visit; an unticked one ends when the browser closes.
 - In the 3.5 releases before 3.5.0-6 the cookie signs no one back in.
@@ -1007,7 +1186,8 @@ What the tick costs depends on the version:
 Those it hurts are the users who unticked the box before a refused
 sign-in, and those who did not notice it was ticked, most of all on a
 shared or public computer.
-Since: 2015-08-07 (pkp/pkp-lib#658) · Basis: probe, 2026-11-02. <sup>[f-a2](#fn-a2)</sup>
+Since: 2015-08-07 (pkp/pkp-lib#658) · Basis: probe, 2026-11-02; 2026-12-28. <sup>[f-a2](#fn-a2)</sup>
+Report: refresh owed — the drive of 2026-12-28 saw a password change under "Edit Profile" start the 30 days anew in that browser (an email change does not), where the report's Summary, its Cause ("counted from the sign-in") and "What goes with it" count them from the sign-in alone; the cookie is sent again by `PKPSessionGuard::logoutOtherDevices()`, which the report does not name; the ticked box's cause in `userLogin.tpl` is not touched (2026-12-28)
 
 > **Reviewed — Jarda Kotěšovec, 2026-08-25**: confirmed 🐞 — unintended
 > behaviour (the malformed attribute), and persistent sessions should be
@@ -1112,62 +1292,91 @@ Since: 2013-02-14 (13 years) · Basis: probe, 2026-10-04. <sup>[f-a10](#fn-a10)<
 <a id="a11"></a>
 **A11 — After a refused "Change Password" or "Reset Password", the browser tab loses the page's name** · 🐞 · low.
 An administrator can require a user to choose a new password; that
-user's next sign-in then stops at a "Change Password" page. When "OK"
-there is refused (a wrong current password, say), the page comes back
-with the error, but the browser tab reads only the journal's name
-instead of "Change Password | {journal name}". The profile's own
-"Password" tab is a different form and keeps its page's title.
+user's next sign-in then stops at a "Change Password" page. When the
+site refuses "OK" there (a password too short, two different entries, a
+wrong current password), the page comes back with the error, but the
+browser tab reads only the journal's name instead of "Change Password |
+{journal name}"; at the site-level Login it reads only the site's. An
+empty box is refused in the browser ("This field is required.") and the
+tab keeps its name. The profile's own "Password" tab is a different form
+and keeps its page's title.
 
-When "Save" is refused on the "Reset Password" page the password-reset
-email links to (the two passwords differ), the tab likewise reads only
-the journal's name, and the page loses its "Reset Password" heading.
+When the site refuses "Save" on the "Reset Password" page the
+password-reset email links to (a password too short, two different
+entries), the tab likewise reads only the journal's name, and the page
+loses its "Reset Password" heading.
 
 A screen-reader user hears only the journal's name as the page's title,
 and on "Reset Password" finds no heading to move to.
-Since: 2020-05-13 (pkp/pkp-lib#5866) · Basis: probe, 2026-10-04. <sup>[f-a11](#fn-a11)</sup>
+Since: 2020-05-13 (pkp/pkp-lib#5866) · Basis: probe, 2026-10-04; 2026-12-28. <sup>[f-a11](#fn-a11)</sup>
+Report: refresh owed — the drive of 2026-12-28 narrowed the reach: an empty box on either page is refused in the browser ("This field is required.") and the tab keeps its name, so only a refusal by the site loses it (a password too short, two different entries, a wrong current password), where the report's Summary says "When "OK" there is refused" without that limit; its Cause (`LoginHandler::savePassword()`, `updateResetPassword()`) is not touched (2026-12-28)
 
 <a id="a15"></a>
 **A15 — "Login As" ends and a save made as the user is silently lost when that user first signs in after an upgrade** · 🐞 · medium.
 A Journal Manager has used "Login As" on an Author. The Author then
 signs in, in another browser, for the first time since the install was
-upgraded from 3.4 or earlier. From then on, the manager's next request
-signs them out of both accounts. A save they make as the Author is
-dropped without a word: the form stays on screen with the typed values,
-and nothing is stored. Their next page is the Login page. The manager
-has to sign in again, use "Login As" again and redo the change; the
-second impersonation holds. It can happen only at the Author's first
-sign-in after the upgrade, because that sign-in stores the Author's
-password again with today's hashing settings, and the app treats the
-changed stored value as a password change. (Rules 15, 15a)
-Basis: probe, 2026-10-19. <sup>[f-a15](#fn-a15)</sup>
+upgraded from 3.5.0-1 or earlier. From then on, the manager's next
+request signs them out of both accounts. A change they save on the
+Author's profile, on the "Contact" tab, is dropped without a word: the
+form stays on screen with the typed values, and nothing is stored. In the
+submission wizard "Save for Later" stores nothing either, but says so: a
+window headed "Disconnected" reads "An error was encountered and we were
+unable to save your submission. You may have been disconnected." Their
+next page is the Login page. The manager has to sign in again, use "Login
+As" again and redo the change; the second impersonation holds. It can
+happen only at the Author's first sign-in after the upgrade, because that
+sign-in stores the Author's password again with today's hashing settings,
+and the app treats the changed stored value as a password change.
+(Rules 15, 15a)
+Basis: probe, 2026-10-19; 2026-12-28. <sup>[f-a15](#fn-a15)</sup>
+Report: refresh owed — the drive of 2026-12-28 limits the silent loss to the profile's save: "Save for Later" in the submission wizard opens the window "Disconnected", which says the submission was not saved; and the sign-in that ends "Login As" also comes after an upgrade from 3.5.0-0 or 3.5.0-1 (code), which the report's Cause says and its Summary and "Who" ("3.4 or earlier") do not; `PKPUserProvider::rehashPasswordIfRequired()` and `PKPAuthenticateSession` are not touched (2026-12-28)
 
 <a id="a16"></a>
-**A16 — A back-office page left open after its session ended answers a search with a refusal, not the Login page** · 🐞 · low.
-Once a session has ended (after the idle limit of a sign-in made with
-"Keep me logged in" unticked, "Expire User Sessions" or the browser's
-cookies for the site cleared), the user expects the next thing they do
-to bring up the Login page, as opening or reloading any page does
-(Rules 5, 18). On a page already open in a tab, a search
-is refused instead, in words that do not say the session has ended. On
-Settings › Website › "Plugins", every "Search", the first included,
-raises the browser alert "The current role does not have access to this
-operation.", the access-denied sentence of Rule 17; after "OK" the
-spinner beside "Search" keeps turning and the list stays unfiltered. On
-Settings › Users & Roles, a search typed in the box "Enter a user's
-name, role (e.g Journal editor), or affiliation", and on the Dashboard
-one typed in "Search submissions", opens a window headed "Error"
-reading "You are not authorized to access the requested resource."
-with "OK". Nothing leads to the Login page until the user follows a
-link or reloads, so they may well conclude that their role has lost
-access. Since 31 October 2026 (pkp/pkp-lib#12780), a user signed in
-with "Keep me logged in" ticked who comes back to such a Users & Roles
-or Dashboard tab after the idle limit gets the same window although
-still signed in: a reload opens the page signed in, and the search
-then works (Rule 5a).
-After a password change in another browser, a Profile page open here
-behaves as [User profile A25](U03-user-profile.md#a25) and
-[A26](U03-user-profile.md#a26) record.
-Basis: probe, 2026-11-02. <sup>[f-a16](#fn-a16)</sup>
+**A16 — A back-office page left open after its session ended answers a search with a refusal or with nothing, not the Login page** · 🐞 · low · crash: script.
+Once a session has ended, the user expects the next thing they do to
+bring up the Login page, as opening or reloading any page does (Rules 5,
+18). On a page already open in a tab, a search is refused instead, in
+words that do not say the session has ended, or does nothing. Nothing
+leads to the Login page until the user follows a link or reloads, so they
+may well conclude that their role has lost access.
+
+After the idle limit of a sign-in made with "Keep me logged in" unticked,
+"Expire User Sessions" or the browser's cookies for the site cleared,
+every search, the first included, is refused:
+
+- On Settings › Website › "Plugins", "Search" raises the browser alert
+  "The current role does not have access to this operation.", the
+  access-denied sentence of Rule 17. After "OK" the spinner beside
+  "Search" keeps turning and the list stays unfiltered.
+- On Settings › Users & Roles, a search typed in the box "Enter a user's
+  name, role (e.g Journal editor), or affiliation", and on the Dashboard
+  one typed in "Search submissions", opens a window headed "Error"
+  reading "You are not authorized to access the requested resource." with
+  "OK". Behind it Users & Roles shows "Current Users (0)" and "No Items",
+  even for a person who is there.
+
+After a change of the visitor's network address, or a password change in
+another browser, the first search shows no message:
+
+- On Users & Roles it lists "Current Users (0)" and "No Items" for a
+  person who is there.
+- On "Plugins" the spinner keeps turning and the list stays as it was.
+- The Dashboard is the exception: its "Error" window usually opens at the
+  first search already.
+
+The second search gets the "Error" window, or on "Plugins" the alert.
+
+On a Profile page left open over that password change, the first tab
+pressed fails in the page's own code: nothing opens and nothing is said.
+The second raises the alert "Login required."
+([→ User profile A25](U03-user-profile.md#a25)).
+
+Since 31 October 2026 (pkp/pkp-lib#12780), a user signed in with "Keep me
+logged in" ticked who comes back to such a Users & Roles or Dashboard tab
+after the idle limit gets the same window although still signed in: a
+reload opens the page signed in, and the search then works (Rule 5a).
+Basis: probe, 2026-11-02; 2026-12-28. <sup>[f-a16](#fn-a16)</sup>
+Report: refresh owed — the drive of 2026-12-28 adds to both reports: two more ends of the session, a change of network address (in neither) and a password change in another browser (in their Causes only), after which the first search is answered with a redirect to the Login page and shows no message, so that only the second meets `PKPComponentRouter::handleAuthorizationFailure()` (the "Plugins" report) or `PolicyAuthorizer` (the "Error" window report), the Dashboard's window usually opening at the first; the "Error" window report also does not say that the refused search empties the Users & Roles list, "Current Users (0)" for a person who is there; and the "Plugins" report's alert "##user.authorization.userRequired##" on a Profile page reads "Login required." now (pkp/pkp-lib#13862) (2026-12-28)
 
 <a id="a17"></a>
 **A17 — Audit log records a session ended by a password change in another browser as an IP address change** · 🐞 · low.
@@ -1207,6 +1416,100 @@ email still arrives, and no screen shows the notices. The cause: the
 email's text takes the site's name, and the empty name is used
 unchecked. Expected a clean log; observed two notices per request.
 Basis: probe, 2026-12-07. <sup>[f-a19](#fn-a19)</sup>
+
+<a id="a20"></a>
+**A20 — A reset request refused by the spam check is answered in two sentences run together** · 🐞 · minor.
+With the ALTCHA check on for the lost-password page, a browser without
+JavaScript is refused and no email is sent. The page shows "Unable to
+complete password reset request because You must complete the validation
+check used to prevent spam submissions.." (in French "Impossible de
+compléter la demande de réinitialisation du mot de passe en raison de :
+Vous devez compléter la vérification de validation utilisée pour empêcher
+la soumission de pourriel.."): a capital in mid-sentence and two full
+stops, where one well-formed sentence is expected, as on the Login page.
+The typed address is gone from the box. The request is refused as it
+should be; only the wording is wrong.
+Basis: probe, 2026-12-28. <sup>[f-a20](#fn-a20)</sup>
+
+<a id="a21"></a>
+**A21 — After a refused sign-in, choosing another language shows a refusal again and forgets the page the visitor had asked for** · 🐞 · minor.
+A signed-out visitor opens a settings address, mistypes the password on
+the Login page, then picks "français" in the Language block. The Login
+page comes back in French with "Nom d'utilisateur-trice ou mot de passe
+invalide. Veuillez essayer de nouveau.", though nothing was sent, and
+"Username or Email" is empty. The correct sign-in then lands on the
+Dashboard, not on the settings page. Without the refusal, the same choice
+of language keeps the page, and that is what is expected here too. The
+visitor has to open the settings address again.
+
+After a disabled account's refusal, the message that comes back is also
+the wrong one: the sentence for a wrong password, in place of "Your
+account has been disabled. Please contact the administrator for more
+information."
+Basis: probe, 2026-12-28. <sup>[f-a21](#fn-a21)</sup>
+
+<a id="a22"></a>
+**A22 — A sign-in that stops at "Change Password" forgets the page the user had asked for and the tick on "Keep me logged in"** · 🐞 · minor.
+A user whose account is flagged for a password change opens a private
+page signed out, signs in with "Keep me logged in" ticked and completes
+"Change Password". They land where a sign-in from the Login page opened
+directly would (Rule 3), not on the page they had asked for, and they are
+signed in as if the box had been left unticked: after the idle limit the
+Login page shows. The same account, not flagged, lands on the page it
+asked for and stays remembered. The user has to open the page again; the
+lost tick shows nowhere.
+Basis: probe, 2026-12-28. <sup>[f-a22](#fn-a22)</sup>
+
+<a id="a23"></a>
+**A23 — "Login As" is offered on accounts that are out of reach, and using it opens an error page** · ❓ · user-visible.
+Two kinds of rows offer "Login As" although the action is refused:
+
+- On Users & Roles, a Site Administrator sees it on another Site
+  Administrator's row. The "Settings wizard" › "Users" list leaves it out
+  on the same row, and a manager is not offered it on either
+  administrator.
+- A Journal Manager whose manager role in another journal has ended sees
+  it, on Users & Roles and in the Participants panel, on people active in
+  that journal. The Reviewers table {OJS OMP} leaves it out.
+
+"OK" in the dialog leads to "Sorry, you do not have administrative rights
+over this user…" (Rule 14b), and the user stays signed in as themselves.
+Question: should the row leave the action out wherever using it is
+refused? Lean: yes, a 🐞 of low weight, since the other lists already do
+and the user is led to an error page for a press the screen offered.
+Basis: probe, 2026-12-28. <sup>[f-a23](#fn-a23)</sup>
+
+<a id="a24"></a>
+**A24 — A role that has ended in another journal still hides "Login As" on two screens, and not on a third** · ❓ · user-visible.
+A person holds a role in the manager's journal and once held one in a
+journal the manager does not manage. That second role has ended. On Users
+& Roles and in the Participants panel their row has no "Login As". In the
+Reviewers table {OJS OMP} it has, and using it works; so does the
+action's address built by hand (Rule 14b). A manager who looks on Users &
+Roles concludes that the person is out of reach.
+Question: should a role that has ended put a person out of a manager's
+reach? Lean: no, a 🐞 of low weight: the action itself and the Reviewers
+table count only roles still held, and the two other lists should follow
+them.
+Basis: probe, 2026-12-28. <sup>[f-a24](#fn-a24)</sup>
+
+<a id="a25"></a>
+**A25 — With https forced for the whole site, a link that still begins with http loses its meaning on the way** · 🐞 · user-visible.
+With `force_ssl` on, a page opened over http moves to https, and the user
+expects the page the link names. A link whose address has a "?" arrives
+with what follows it repeated:
+
+- A reset link emailed before the site was put on https opens "Reset
+  Password" with "Sorry, the link you clicked on has expired or is not
+  valid. Please try resetting your password again.", though the same link
+  typed with https shows the form.
+- A search link for "Slanted" arrives with "Slanted?query=Slanted" in the
+  search box, and searches for that.
+
+With `force_login_ssl` alone, a page the visitor had asked for still
+opens after signing in. The user is not told what went wrong; typing
+"https" in the address is the way round.
+Basis: probe, 2026-12-28. <sup>[f-a25](#fn-a25)</sup>
 
 ### Retired
 
@@ -1251,11 +1554,12 @@ live-driven); ALTCHA per `altcha` + `altcha_on_login` /
 `altcha_on_lost_password` (`FormValidatorReCaptcha` / `FormValidatorAltcha`)
 — live-probed 2026-08-01 (OJS): the ALTCHA widget stays invisible and solves
 itself at submit, so sign-in simply works; only a JavaScript-less submission
-is refused, with the error quoted in Fields. Register link:
+is refused, with the error quoted in Fields (the lost-password page's own
+refusal: finding A20, note f-a20). Register link:
 `{if !$disableUserReg}` in `userLogin.tpl` / `userLostPassword.tpl` —
 live-probed 2026-07-31 on scratch contexts (OJS + OPS) and 2026-08-01
-(OMP scratch press): disabling registration removes the link from both
-pages, and the typed register address answers "This journal is currently
+(OMP scratch press): disabling registration removes the link from both of
+the journal's own pages, and the typed register address answers "This journal is currently
 not accepting user registrations." (app-localized journal/press/server
 wording) — all three apps observed. Disabled accounts live-probed
 2026-09-29 (Rule 2; OJS, OMP, OPS; two runs each; scratch contexts; one
@@ -1266,6 +1570,14 @@ the typed username; a disabled account's wrong password answers the
 generic `user.login.loginError`. The next correct sign-in in the same
 browser after a disabled account's refusal: note f-a12 (finding A12,
 retired 2026-10-19).
+Live-probed 2026-12-28 (kept script
+`shared/playwright/checks/U01/I1228/i1228.js`, whose header names every
+`PART`; parts `spam`, `regoff`, `refuse`, `landing`; scratch contexts):
+with `altcha_on_login = On` and JavaScript off, the Login page's refusal
+as quoted (OJS, OMP, OPS); with a journal's registration closed, no
+"Register" on its Login and lost-password pages, while `index/login` and
+`index/login/lostPassword` kept it (OJS, OMP, OPS); Rules 1 and 2 as
+written (OJS, OPS; not run on OMP that day).
 
 <a id="fn-b"></a>
 **b** — Landing: `LoginHandler::_redirectAfterLogin()` — with a context and
@@ -1316,12 +1628,24 @@ OPS; two runs each): `dashboard/editorial`, a submission's workflow
 address and `management/settings/context` typed signed out each gave the
 plain Login page with `source`, and the scratch manager's sign-in landed
 on each.
+Live-probed 2026-12-28 (Rules 4, 4b; OJS, OMP, OPS; the script of note a,
+parts `held` and `language`): `…/management/settings/website#…` naming
+"Setup" › "Privacy Statement", typed signed out, opened after sign-in on
+"Appearance" › "Theme", and typed signed in on "Privacy Statement"; the
+bare Dashboard address led a Journal Manager, a Section Editor (OPS
+Moderator) and an Assistant to `dashboard/editorial`, an Author to
+`dashboard/mySubmissions` and a Reader to the journal's `index`; a Reviewer
+was not driven on it. `source` is kept through a refusal, and through the
+Language block pressed before any refusal, but not through the block after
+one (finding A21, note f-a21); a flagged account is diverted before
+`source` is read (finding A22, note f-a22).
 
 <a id="fn-c"></a>
 **c** — Remember: `Validation::login(..., $remember)` → Laravel
 `Auth::attempt($credentials, $remember)`; recaller-cookie lifetime
-`[security] remember_me_lifetime` (days, default 30, absolute from login —
-`PKPContainer` session config); idle lifetime `[general] session_lifetime`
+`[security] remember_me_lifetime` (days, default 30, counted from the
+sign-in and again from a password change made in that browser —
+`PKPContainer` session config, `PKPSessionGuard::logoutOtherDevices()`); idle lifetime `[general] session_lifetime`
 (days, default 7); `[security] session_expire_on_close` empties the cookie
 lifetime. Checkbox markup: `userLogin.tpl` `input#remember` (finding A2).
 Live-probed 2026-08-01 (OJS): signed in with the box unticked, the sign-in
@@ -1401,6 +1725,17 @@ on Users & Roles or the Dashboard already open opened the "Error"
 window; after "OK" a reload opened the page signed in, and the same
 search then answered with no window, Users & Roles listing "Current
 Users (0)" (finding A16, note f-a16).
+Live-probed 2026-12-28 (Rules 5, 5a, 6; OJS, OMP, OPS; the script of note
+a, parts `clock`, `idle` and `close`). With a one-minute idle limit and a
+four-minute window, waited out for real, a ticked sign-in visited all along
+was still signed in after the window, and so was one that returned shortly
+before its end; a return after the window with no visit gave the Login page
+(OPS). Every session aged eight days: ticked returns signed in, unticked
+ones on the Login page; a password change on Profile › Password moved the
+`remember_web_…` cookie's end by the time gone since the sign-in, an email
+change left it; after "Logout" in one browser, the other browser, ticked,
+came back to the Login page. A real browser closed and started again, with
+`session_expire_on_close` off and on, was run on OPS only, as Rule 5 says.
 
 <a id="fn-d"></a>
 **d** — `LoginHandler::signOut()` → `Validation::logout()`: invalidates the
@@ -1438,7 +1773,9 @@ as {username}", "Edit Profile", "Logout as {username}" (both
 `login/signOutAsUser`) and the public list "Dashboard", "View Profile",
 "Logout as {username}", neither a plain "Logout". The back-office reads
 were the same on `stable-3_5_0` (OJS, OMP, OPS, one run); its public
-pages' menu was not driven.
+pages' menu was not driven. What "Logout" ends in the account's other
+browsers: the session there goes on until its idle limit, the remembered
+sign-in does not (live-probed 2026-12-28, note c).
 
 <a id="fn-e"></a>
 **e** — `LoginHandler::lostPassword()` / `requestResetPassword()`:
@@ -1475,7 +1812,8 @@ its note td4). With the French contact name emptied, the French page's
 mail still came from the English one. ALTCHA: none on the default
 install; with `altcha_on_lost_password = On`, one invisible
 `altcha-widget` on the lost-password page, its solved `altcha` field
-posted, and the same confirmation and email.
+posted, and the same confirmation and email. With JavaScript off the
+request is refused (live-probed 2026-12-28): finding A20, note f-a20.
 
 <a id="fn-f"></a>
 **f** — Link: `login/resetPassword/{username}?confirm={hash:expiry}` built
@@ -1499,7 +1837,11 @@ characters."). The form's tab title: live-probed 2026-10-04 (OJS, OMP,
 OPS; the issues session's walk), the first display's tab reads "Reset
 Password | {context name}"; the raw key it once showed is finding A3
 (retired, note f-a3); the title and heading lost after a refused "Save"
-are finding A11.
+are finding A11. Live-probed 2026-12-28 (OJS, OMP, OPS; the script of note
+a, parts `refusals` and `forced`): an empty box is stopped in the browser
+with "This field is required."; leaving with something typed raised the
+browser's question on this form and on "Change Password", and the old
+password still signed in afterwards.
 
 <a id="fn-g"></a>
 **g** — Flag: `user.mustChangePassword`. Set on screen by the Site
@@ -1569,6 +1911,12 @@ policy"; OJS, OMP, OPS; two runs each; kept script
 at 9 the page refused eight characters and accepted nine; with the
 compromised-password check on it accepted a listed password, which
 "Reset Password" refused (*Site settings* A14, its note f-a14).
+Live-probed 2026-12-28 (Rule 11; Fields "Change Password form"; OJS, OMP,
+OPS; the script of note a, part `forced`): the divert at both Login pages,
+the landing per role (Journal Manager, Editor and Production editor {OJS
+OMP}, Section Editor or Moderator, Assistant, Reviewer {OJS OMP}, Author,
+Reader) and the account's other sessions ending at the change, not at the
+flag, as Rule 11 says. What the divert forgets: finding A22, note f-a22.
 
 <a id="fn-h"></a>
 **h** — Ops `signInAsUser/{userId}` and `signOutAsUser`
@@ -1587,8 +1935,8 @@ both the guards and the handler. Session switch:
 (Confirm Access) window; `signOutAs()` restores. Live-probed 2026-07-31
 (row menus identical in all three apps): Login As present on an author's
 row for the administrator and the manager, absent on one's own row and —
-for the manager — on a Site Administrator's row; the cross-journal case
-hides the row action, and the typed address answers the denial page, whose
+for the manager — on a Site Administrator's row; the cross-journal case,
+with both roles still held, hides the row action, and the typed address answers the denial page, whose
 back link is labeled "All Enrolled Users". The Manager role behind the
 policy and the reach test (`ROLE_ID_MANAGER`) is the one the Journal
 Manager, Editor (`editor.diana`, scenario 8's actor) and Production editor
@@ -1600,6 +1948,23 @@ the Section editor's Participants-panel rows (menu "Edit", "Notify",
 "Login As", "Remove"), the confirmation reads as in Rule 12, and OK
 impersonates; OPS seeds neither group, and its Preprint Server Manager and
 `admin` get the same.
+Live-probed 2026-12-28 (Rules 14, 14a, 14b; the script of note a, parts
+`rows`, `deny`, `enter`, `wizard` and `history`; scratch contexts): the
+rows of Users & Roles, the Participants panel and the Reviewers table read
+as each manager-level role and as `admin` (OJS, OMP, OPS); no role below
+manager level is offered the action, and the typed address gives those the
+access-denied page (OJS, OMP). The lists do not share the reach test.
+`getAdministrationLevel()`, behind the action itself and behind
+`Validation::canUserLoginAs()`, counts roles still held; Users & Roles
+reads `Repo::user()->permissionMapForManager()`, which does not leave out
+ended roles, and offers a Site Administrator every row but their own
+(findings A23, A24). Chromium's History page after a "Login As" lists the
+Login page, the Dashboard and My Submissions and no `signInAsUser`, which
+redirects at once; Firefox keeps that visit marked hidden, so its list
+leaves it out. The row's "Edit" address, `management/settings/user/{id}`,
+ends in the same id, on the row of someone out of reach too. "Login As"
+worked on a disabled account and on one with no current role, by the typed
+address on OJS and OMP and from the row on OPS.
 
 <a id="fn-i"></a>
 **i** — Offering surfaces and their guards, all confirming with
@@ -1622,7 +1987,16 @@ legacy `UserGridRow` LinkAction `logInAs`, guarded by the note-h reach test
 **and** `!Validation::loggedInAs()`; mid-impersonation the grid itself is
 unreachable (the impersonated non-administrator fails Administration's role
 gate — live-probed 2026-07-31), so that extra guard is not observable on
-screen (finding A4).
+screen (finding A4). This list leaves the action out on another
+administrator's row; list (1) does not (finding A23).
+Live-probed 2026-12-28 (OJS, OMP, OPS; the script of note a, parts
+`wizard` and `second`): "Login As" from that list as a Journal Manager, an
+Author and a Reader, the return to the journal's Dashboard, and the
+access-denied page at Administration while impersonating; mid-impersonation,
+"Login As" used from the Users & Roles list, the Participants panel and the
+Reviewers table each started a second impersonation (OMP; the three menus'
+offer on OJS and OMP, the first two on OPS: walked 2026-10-04, note f-a4's
+report).
 Live-probed 2026-07-31 across surfaces: the confirmation dialog is
 verbatim-identical everywhere in all three apps; every Participants-panel
 row but the viewer's own offers the action; the Reviewers table carries it
@@ -1641,7 +2015,7 @@ menu text
 `ParticipantManager.vue` renders a warnable "Logout as" list entry when
 `isUserLoggedInAs`; `useUserAuth.getLogoutAsUrl()` returns to the same
 submission when a workflow page is open, else plain `signOutAsUser` →
-home. Live-probed 2026-07-31: the menu shows the impersonated account's
+the original account's Dashboard. Live-probed 2026-07-31: the menu shows the impersonated account's
 username ("You are currently logged in as author.alex" / "Logout as
 author.alex" while the administrator impersonated author.alex); the
 Participants-panel entry shows the impersonated user's full name ("Logout
@@ -1663,6 +2037,12 @@ wearing `author.alex` and a scratch Journal Manager): the menu's two
 "Logout as {username}" entries, before and after "Edit Profile", both
 lead to `login/signOutAsUser`. The impersonation a sign-in that
 re-saves the account's password ends (Rule 15a): finding A15, note f-a15.
+Live-probed 2026-12-28 (Rule 15; OJS, OMP, OPS; the script of note a, part
+`flow`): a scratch Journal Manager wearing an Author pressed "Logout as" on
+My Submissions, the profile, the submission wizard, the journal's home page
+and a site-level page, each time landing on `dashboard/editorial`; from a
+workflow page, on that submission. The plain sign-out address typed
+mid-impersonation was driven again on OPS, with the same end.
 
 <a id="fn-k"></a>
 **k** — Gate: `[security] password_timeout` (minutes; commented out/0 =
@@ -1769,6 +2149,11 @@ Live-probed 2026-10-15 (Rule 18; OJS, OMP, OPS on `main`, OJS on
 `stable-3_5_0`, two runs each): after "Expire User Sessions", the
 manager's side-menu link and a reload landed on the Login page; a search
 on a page already open was refused instead (finding A16, note f-a16).
+Live-probed 2026-12-28 (Rule 18; Settings; OJS, OMP, OPS; the script of
+note a, parts `address` and `ssl`, each on a server of its own with the key
+under test): with `session_check_ip` on, a changed address led a link and a
+reload to the Login page; with `force_ssl` every page moved to https (the
+repeated query: finding A25, note f-a25).
 
 <a id="fn-n"></a>
 **n** — Administration → Site Settings security form
@@ -1835,13 +2220,23 @@ journal (OPS: a scratch server's, a throwaway `manager` of it signing
 in); its Dashboard address is the journal's `…/dashboard` (Rule 4 holds
 it with a final slash or the language in it too), and the address
 behind "Logout as" is `…/login/signOutAsUser` (note d), each typed
-signed out, after a "Logout".
+signed out, after a "Logout". Its settings address is
+`…/management/settings/website#…` naming "Setup" › "Privacy Statement"
+(the first tab is "Appearance" › "Theme", note b), its Journal Manager
+`manager.maya` and its Reader `reader.rosa` (OPS: a throwaway `manager`
+and `reader` of the scratch server). The two-language journal is a `POST
+scenarios/context` with `context: {supportedLocales: ['en', 'fr_CA']}`,
+`sidebar: ['languagetoggleblockplugin']` and `users: [{username, roles:
+['author']}]`, the page asked for being `…/user/profile`; on a worker
+server the Language block's link and the page to come back to inside it
+(`source`) both lack the port, so the suites open the link's path and
+query on the worker's address with the port put back in `source`.
 Scenarios 4–5 a throwaway `author` on a scratch journal (`POST
 scenarios/context` with `users: [{username, roles: ['author']},
 {username, roles: ['reader']}]`; the `reader` exists to be "another
 account": the Login As address scenario 4 types is
 `login/signInAsUser/{id}` with that user's id from the context response,
-built rather than captured), with mail observed in the test mail catcher
+built by hand, as Rule 14b says), with mail observed in the test mail catcher
 by the throwaway address; nobody@mail.test holds no account on the test
 installs (every account's address is `<username>@mail.test`) and its
 silence is read after the account's own email arrived; scenario 4's
@@ -1849,7 +2244,10 @@ second browser is a second browser context signed in as the throwaway
 before the reset is saved, and the tab it reads on "Reset Password" is
 the page's title, the journal's name being the scratch journal's;
 scenario 5's fresh link is a second
-lost-password request for the same address. Scenario 6 two scratch
+lost-password request for the same address, and the unsaved form is
+opened from one of its own, since signing in ends a link (Rule 8). The
+browser's question about leaving is its `beforeunload` dialog, accepted;
+Recovered2, Changed3 and Unsaved1 are typed and never stored. Scenario 6 two scratch
 reviewers created via Create New Reviewer, one after the other, on a
 scratch submission in review (`POST
 scenarios/context` with a throwaway `editor` and `author`, `POST
@@ -1870,6 +2268,11 @@ administrator's "AA" muted with "BA" overlaid in the warning color. The
 sign-out address is the href behind the user menu's "Logout" entry
 (`login/signOut`), captured before the first Login As; the
 administrator's own row is found by searching Users & Roles for `admin`.
+Its scratch journal is a `POST scenarios/context` with `users:
+[{username, roles: ['author']}, {username, roles: ['author'], disabled:
+true}, {username, roles: [], pastRoles: [{role: 'author'}]}]`; `admin` is
+a manager of every scratch context, so its Dashboard and Users & Roles
+open to them; "Settings wizard" is `index/admin/wizard/{context id}`.
 Scenario 8 `editor.diana` (OPS: `manager.maya`) on a scratch submission
 in the seeded journal's Articles section, which auto-assigns the section's
 editors (`sectioneditor.ana` as the Section Editor participant), with
@@ -1880,9 +2283,10 @@ account a throwaway `reader` of a `POST scenarios/context` scratch
 journal: a scratch user holds roles only there, outside `manager.maya`'s
 journals, while `admin` is enrolled as a manager in every scratch context
 and so never finds a user out of reach; the number in the address is that
-user's id from the context response, and the copied address is
-`login/signInAsUser/{id}` as the browser visited it from the Author's
-row (no return address on the Users & Roles surface, note i). Scenario 4's
+user's id from the context response, the one its row's "Edit" address
+(`management/settings/user/{id}`) ends in, and the address is
+`login/signInAsUser/{id}` (no return address on the Users & Roles surface,
+note i). Scenario 4's
 account caveat: resetting a roster password must be undone or done on a
 scratch user for the same reason as 6. Scenario 9 two throwaway `author`s
 on a scratch journal (`POST scenarios/context` with `users:
@@ -1933,7 +2337,9 @@ Remembered1 stand for an address and a password the suites tag per run;
 "Edit Profile"'s address is `…/user/profile`; the Journal Manager is
 the scratch journal's own, signed in in a third browser context, and
 "Disable User" leaves "Reason for disabling user" empty, as scenario
-9's `disabled` key does.
+9's `disabled` key does. The cookie whose end is read is `remember_web_…`:
+its expiry is noted after the sign-in, equal after the email change and
+the return, later after the password change (note c).
 
 <a id="fn-a1"></a>
 **f-a1** — `maxlength="32"` hardcoded on the password inputs of
@@ -1959,7 +2365,10 @@ What the tick costs on `main` and `stable-3_5_0` since pkp-lib
 `442148e14e` / `c4c0aa8c52` (2026-10-31): driven 2026-11-01 on OJS,
 OMP and OPS of both lines (note c), a ticked sign-in comes back signed
 in after its session ended, within the remember cookie's 30 days from
-the sign-in; an unticked one meets the Login page.
+the sign-in; an unticked one meets the Login page. Live-probed 2026-12-28
+(OJS, OMP, OPS): a password change on Profile › Password sends the cookie
+again with a new end, an email change does not (note c); on OJS and OPS the
+box, unticked and the sign-in refused, came back ticked.
 Issue report: [pkp-e2e#820](https://github.com/pkp/e2e/issues/820) ([docs/issues/U01-A2-keep-me-logged-in-always-ticked.md](../issues/U01-A2-keep-me-logged-in-always-ticked.md)).
 
 <a id="fn-a3"></a>
@@ -2129,7 +2538,12 @@ contexts, accounts flagged through the Site Administrator's wizard): at
 Password" and the error, and the title reads only the journal's name
 (`LoginHandler::savePassword()` re-displays
 `user/loginChangePassword.tpl` without the page title the
-`changePassword` op sets).
+`changePassword` op sets). Live-probed 2026-12-28 (OJS, OMP, OPS; the
+script of note a, parts `refusals` and `forced`): an empty box, stopped in
+the browser, leaves the tab's name; five characters, two different entries
+and, on "Change Password", a wrong current password lose it, and "Reset
+Password" loses its heading. At the site-level Login the tab then reads
+"Open Journal Systems", "Open Monograph Press" or "Open Preprint Systems".
 Issue report: [pkp-e2e#821](https://github.com/pkp/e2e/issues/821) ([docs/issues/U01-A11-refused-password-form-tab-loses-name.md](../issues/U01-A11-refused-password-form-tab-loses-name.md)).
 
 <a id="fn-a12"></a>
@@ -2302,6 +2716,13 @@ So any account whose stored hash has another cost (PHP's default 10
 before 8.4, an import, the test seed's 4) meets it once, at its next
 sign-in; not driven outside the test seed. The same check is what ends
 the account's other sessions on a reset or a forced change (Rules 9, 11).
+Live-probed 2026-12-28 (OJS, OMP, OPS; the script of note a, part
+`rehash`): the Contact tab's save left the typed values on screen, with no
+notice and nothing stored; the submission wizard's "Save for Later", with a
+title typed, opened "Disconnected", the stored title unchanged; with nothing
+typed it opened no window and led to the Login page (OMP). The releases, by
+the code of their tags and not walked from such an install: pkp/pkp-lib#11933
+is first in `3_5_0-2`, so `3_5_0-0` and `3_5_0-1` still store the older cost.
 Issue report: [pkp-e2e#1014](https://github.com/pkp/e2e/issues/1014) ([docs/issues/U01-A15-author-sign-in-ends-login-as.md](../issues/U01-A15-author-sign-in-ends-login-as.md)).
 
 <a id="fn-a16"></a>
@@ -2329,9 +2750,8 @@ Roles" link and a reload landed on `login?source=…management%2Fsettings%2Facce
 "Username or Email" empty. Controls: with the session left alone, and
 after a "Logout" in a second browser signed in as the same account, every
 press answered `200` with its results and no window. The probe's search
-phrases matched no user, so the list's "Current Users (0)" behind the
-"Error" window is the control's count too, not something the refusal
-empties. Code: an older-style list's request refused by its access check
+phrases matched no user; a phrase that matches one is emptied by the
+refusal too (2026-12-28, below). Code: an older-style list's request refused by its access check
 gets `PKPComponentRouter::handleAuthorizationFailure()` → `JSONMessage(false, …)`,
 the same on `stable-3_4_0` and `stable-3_3_0` (code read, not walked);
 the API's answer there was not read.
@@ -2342,10 +2762,8 @@ Password in another; kept script `shared/playwright/checks/U01/H19/cc19l.js`):
 the open Dashboard's own count request (`GET api/v1/_submissions/viewsCount`)
 answered `302` to `login?source=` that API address, a third answer
 beside the `200` refusal and the `401` above; it is the request that
-writes finding A17's audit line (note f-a17). What the open Dashboard
-showed in response was not read: the walk moved that browser to a new
-page next (the Login page). A look at that Dashboard a few seconds after
-the save, before any navigation, would settle it.
+writes finding A17's audit line (note f-a17). The open Dashboard itself
+shows nothing until a search is typed (2026-12-28, below).
 Walked 2026-11-02 (Rules 5a, 18; OJS, OMP, OPS on `main`, lib/pkp
 `442148e14e`, and on `stable-3_5_0`, lib/pkp `c4c0aa8c52`, each from a
 fresh load of PKP's default test dataset; `dbarnes` on Settings › Users
@@ -2367,6 +2785,21 @@ no window. Cause (code read): since `442148e14e` (pkp/pkp-lib#12780,
 2026-10-31) `PKPSessionGuard::userFromRecaller()` signs a remembered
 user in again on page and component requests but returns `null` on
 REST API requests, so the open page's search arrives with no user.
+Live-probed 2026-12-28 (Rules 5a, 18; OJS, OMP, OPS; the script of note a,
+parts `search` and `address`; PKP's own idle limit; scratch contexts): a
+phrase that gives "Current Users (1)" with the session alive (that control
+on OPS) gave "Current Users (0)" and "No Items" behind the window. After a
+password change in another browser, and after a change of network address
+(`session_check_ip`), the first request was answered `302` to the Login
+page and the second `401` (on Plugins the role message), so the first
+search on Users & Roles and on "Plugins" showed no message. The Dashboard
+sends a second request with its search, so its window opened at the first
+one, but for one OJS search from the side menu's box after the password
+change, silent in one run and with the window in the next. A link and a
+reload gave the Login page. The Profile page left open over the password
+change: the first tab pressed stayed empty and logged the script error
+"Unexpected token '<', "<!DOCTYPE "... is not valid JSON", the second
+raised "Login required.".
 Issue reports (two causes): [pkp-e2e#1015](https://github.com/pkp/e2e/issues/1015) ([docs/issues/U01-A16-plugins-search-after-session-ended-role-alert.md](../issues/U01-A16-plugins-search-after-session-ended-role-alert.md)) (the older lists, tabs and forms: the role alert); [pkp-e2e#1016](https://github.com/pkp/e2e/issues/1016) ([docs/issues/U01-A16-users-search-after-session-ended-error-window.md](../issues/U01-A16-users-search-after-session-ended-error-window.md)) (the newer lists: the "Error" window).
 
 <a id="fn-a17"></a>
@@ -2453,6 +2886,74 @@ implicitly treated as a required parameter"
 (`emailTemplate/Repository.php`, `emailTemplate/DAO.php`), which `main`
 no longer has. Code read: any email built with the site among its data
 runs the same lines; only the reset request was driven.
+
+<a id="fn-a20"></a>
+**f-a20** — `LoginHandler::requestResetPassword()` puts the check's own
+sentence into `user.login.lostPassword.confirmationSentFailedWithReason` as
+its `{$reason}`. Live-probed 2026-12-28 (OJS, OMP, OPS; kept script
+`shared/playwright/checks/U01/I1228/i1228.js`, `PART=spam`; a server with
+`altcha_on_lost_password = On`, a browser with JavaScript off): the sentence
+as quoted, in English and in French, on the journal's page and on the
+site-level one, and no email; the same request with JavaScript on was
+confirmed and sent its one email.
+
+<a id="fn-a21"></a>
+**f-a21** — The refused form is the answer at `login/signIn`, whose address
+carries no `source`; the Language block sends the browser back to that
+address, and `LoginHandler::signIn()` run with no username answers
+`user.login.loginError` again. Live-probed 2026-12-28 (OJS, OMP, OPS; the
+script of note f-a20, `PART=language`): a settings address typed signed out,
+a wrong password, "français": the refusal in French, "Username or Email"
+empty; back in English the same; the correct sign-in landed the manager on
+the Dashboard, an Author on My Submissions, a Reader on the journal's home
+page. A disabled account's refusal, then "français", gave the
+wrong-password sentence. With the Login page opened directly the refusal
+came back the same way. Controls: the language chosen with no refusal
+before it, and a refusal followed by the correct password with no language
+chosen, both opened the settings page.
+
+<a id="fn-a22"></a>
+**f-a22** — `LoginHandler::signIn()` sends a flagged account to
+`changePassword/{username}` before it reads `source`, and `savePassword()`
+signs in with `Validation::login()` without the remember argument, then
+`sendHome()`. Live-probed 2026-12-28 (OJS, OMP, OPS; the script of note
+f-a20, `PART=forced`): a settings page typed signed out by a manager, the
+profile by an Author, the divert, the change completed: the Dashboard and My
+Submissions; at the same accounts' next ordinary sign-in the page asked for
+opened. With "Keep me logged in" ticked there was no `remember_web_…` cookie
+after the change, one after an ordinary ticked sign-in; with the session
+cookie gone the next page was the Login page.
+
+<a id="fn-a23"></a>
+**f-a23** — Users & Roles: `user/maps/Schema::getPropertyCanLoginAs()`
+returns true on every row but one's own for a Site Administrator, and for a
+manager reads `Repo::user()->permissionMapForManager()`, which counts manager
+roles that have ended. The action asks `Validation::getAdministrationLevel()`,
+which refuses a Site Administrator as target and counts active roles only
+(note h). Live-probed 2026-12-28 (the script of note f-a20, `PART=rows` and
+`deny`): both rows' menus, the dialog and the error page from Users & Roles
+(OJS, OMP, OPS); the Participants panel's offer on the three apps, pressed on
+OJS and OPS.
+
+<a id="fn-a24"></a>
+**f-a24** — `permissionMapForManager()` counts the person's ended roles as
+well (note h); the Reviewers table reads `Validation::canUserLoginAs()`.
+Live-probed 2026-12-28 (the script of note f-a20, `PART=rows` and `deny`): a
+person of the manager's journal with an ended role in a second one had no
+"Login As" on Users & Roles and in the Participants panel (OJS, OMP, OPS);
+from the Reviewers table (OJS, OMP) "OK" opened the reviewer's "Action
+Required by me", and the typed address started the impersonation too.
+
+<a id="fn-a25"></a>
+**f-a25** — `PKPRequest::redirectSSL()` appends `QUERY_STRING` to
+`REQUEST_URI`, which already holds it. pkp/pkp-lib#3375 describes it, closed
+under the milestone OJS 2.4.9; the code here still does it. Live-probed
+2026-12-28 (OJS, OMP, OPS; the script of note f-a20, `PART=ssl`, a server of
+its own with the key under test): the reset link over http and over https,
+and `search?query=Slanted` (on a press "No titles were found which matched
+your search for "Slanted?query=Slanted"."); with https not forced, and with
+`force_login_ssl` alone, the box held "Slanted". With `force_login_ssl` alone
+a held page still opened after signing in.
 
 ## Reference — entry points & surfaces
 

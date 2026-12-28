@@ -10,10 +10,32 @@
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
+const {legacyLoadsSettled} = require('../support/legacy.js');
+
+/** Per page, the requests to the site it still waits on, and how many it has sent. */
+const siteRequests = new WeakMap();
+
+/** Keep count of the page's requests to the site, for `endSession()`. A page already counted stays as it is. */
+function trackRequests(page) {
+    if (siteRequests.has(page)) {
+        return;
+    }
+    const requests = {open: new Set(), sent: 0};
+    siteRequests.set(page, requests);
+    page.on('request', (request) => {
+        if (request.url().includes('/index.php')) {
+            requests.open.add(request);
+            requests.sent++;
+        }
+    });
+    page.on('requestfinished', (request) => requests.open.delete(request));
+    page.on('requestfailed', (request) => requests.open.delete(request));
+}
 
 exports.LoginPage = class LoginPage extends BasePage {
     constructor(page) {
         super(page);
+        trackRequests(page);
         this.usernameInput = page.locator('input#username');
         this.passwordInput = page.locator('input#password');
         this.submitButton = page.locator('form#login button[type="submit"]');
@@ -135,9 +157,31 @@ exports.LoginPage = class LoginPage extends BasePage {
      * sign-out that left no session) and of the "Keep me logged in" cookie
      * still held (null after an unticked sign-in or a sign-out).
      *
+     * The page's own requests are answered first. Every answer of the site
+     * sets the session cookie again, so one still on its way (the profile
+     * asks for `notification/fetchNotification` after its heading shows)
+     * would bring the session back, and the next page load would be no
+     * return at all. The count starts with the first `LoginPage` built on
+     * the page: build it before the page's first address.
+     *
      * @returns {Promise<{session: string|null, remember: string|null}>}
      */
     async endSession() {
+        const requests = siteRequests.get(this.page);
+        let sent = -1;
+        await this.page.waitForLoadState('load');
+        await expect
+            .poll(
+                async () => {
+                    await legacyLoadsSettled(this.page);
+                    // Nothing open, and nothing sent since the last look.
+                    const quiet = requests.open.size === 0 && requests.sent === sent;
+                    sent = requests.sent;
+                    return quiet ? [] : [...requests.open].map((request) => request.url()).concat('(looked once)');
+                },
+                {message: 'the page waits on no answer of the site', timeout: 20_000, intervals: [250]}
+            )
+            .toEqual([]);
         const context = this.page.context();
         const session = (await context.cookies()).find((cookie) => /SID$/.test(cookie.name));
         if (session) {
@@ -152,3 +196,5 @@ exports.LoginPage = class LoginPage extends BasePage {
         return {session: session ? session.name : null, remember: remember ? remember.name : null};
     }
 };
+
+exports.LoginPage.trackRequests = trackRequests;

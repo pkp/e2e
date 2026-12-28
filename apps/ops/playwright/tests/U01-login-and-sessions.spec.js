@@ -22,7 +22,8 @@
  *
  * Deliberately NOT covered (register IDs from the spec's Findings
  * register): A1 🐞, A2 🐞, A4 🐞, A5 ❓, A6 ✅, A10 🐞, A11 🐞,
- * A15 🐞, A16 🐞, A17 🐞. The spec's Coverage section
+ * A15 🐞, A16 🐞, A17 🐞, A20 🐞, A21 🐞, A22 🐞, A23 ❓, A24 ❓,
+ * A25 🐞. The spec's Coverage section
  * records everything else left out.
  *
  * Session hygiene: every sign-in, sign-out and impersonation flow runs in a
@@ -40,7 +41,8 @@ const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {getPassword, getEmail} = require('../../../../shared/playwright/data/users.js');
 const {UsersRolesPage} = require('../pages/UserInvitationPages.js');
 const {ProfilePage} = require('../../../../shared/playwright/pages/ProfilePage.js');
-const {UsersListPage, DisableUserWindow} = require('../../../../shared/playwright/pages/UsersManagementPages.js');
+const {UsersListPage, DisableUserWindow, HostedContextsPage} = require('../../../../shared/playwright/pages/UsersManagementPages.js');
+const {LanguageBlock} = require('../../../../shared/playwright/pages/LanguagesPages.js');
 const {
     UserMenu,
     LoginAsDialog,
@@ -52,6 +54,7 @@ const {
     PublicUserMenu,
     anonContext,
     freshLogin,
+    leaveFor,
     restartedContext,
 } = require('../pages/LoginSessionsPages.js');
 
@@ -97,8 +100,6 @@ async function requestResetLink(page, pkpMail, {contextPath, email, nth = 1}) {
 
 /** The "Keep me logged in" cookie's name (`remember_web_…`). */
 const REMEMBER_COOKIE = /^remember_web_/;
-/** The session cookie's name (`OPS…SID`). */
-const SESSION_COOKIE = /SID$/i;
 
 /**
  * A fresh browser context signed in on a server's Login page with "Keep me
@@ -120,19 +121,23 @@ async function signInKept(browser, baseURL, username, {contextPath, remember, pa
 
 /**
  * "The session ended", as the idle limit or a browser close on an
- * installation that ends sessions there does it (fn-s; the 2026-11-01
- * walk, git b998b772^ shared/playwright/checks/sync/pkp-lib-12780/remember-me.js):
- * the context's session cookie removed, its "Keep me logged in" cookie kept.
- * Returns the names of the cookies left.
+ * installation that ends sessions there does it (fn-s), by the shared
+ * `LoginPage.endSession()`: the page's session cookie removed, its "Keep me
+ * logged in" cookie kept. Returns the names of the cookies left.
  */
-async function endSession(context) {
-    const session = (await context.cookies()).filter((cookie) => SESSION_COOKIE.test(cookie.name));
-    for (const cookie of session) {
-        await context.clearCookies({name: cookie.name});
-    }
-    const left = (await context.cookies()).map((cookie) => cookie.name);
-    expect(left.filter((name) => SESSION_COOKIE.test(name)), 'the session cookie is gone').toEqual([]);
-    return left;
+async function endSession(page) {
+    await new LoginPage(page).endSession();
+    return (await page.context().cookies()).map((cookie) => cookie.name);
+}
+
+/**
+ * The moment the browser's "Keep me logged in" cookie ends, in seconds, as
+ * its own list of the site's cookies has it (fn-s).
+ */
+async function rememberEnds(context) {
+    const kept = (await context.cookies()).filter((cookie) => REMEMBER_COOKIE.test(cookie.name));
+    expect(kept, 'one "Keep me logged in" cookie').toHaveLength(1);
+    return kept[0].expires;
 }
 
 test.describe('login & sessions (U1) — OPS', () => {
@@ -337,17 +342,29 @@ test.describe('login & sessions (U1) — OPS', () => {
         }
     });
 
-    test('S3: a bookmarked private address waits for sign-in', async ({page, opsApi}) => {
+    test('S3: a bookmarked private address waits for sign-in', async ({page, browser, baseURL, opsApi}) => {
         test.slow();
         const tag = makeTag('u1s3');
         const manager = `m${tag}`;
         const author = `a${tag}`;
+        const reader = `d${tag}`;
         await opsApi.createContext({
             tag,
             users: [
                 {username: manager, roles: ['manager']},
                 {username: author, roles: ['author']},
+                {username: reader, roles: ['reader']},
             ],
+        });
+        // The server that offers English and French and shows the Language
+        // block in its sidebar, with an Author of its own (fn-s).
+        const bilingual = makeTag('u1s3f');
+        const bilingualAuthor = `a${bilingual}`;
+        await opsApi.createContext({
+            tag: bilingual,
+            context: {supportedLocales: ['en', 'fr_CA']},
+            sidebar: ['languagetoggleblockplugin'],
+            users: [{username: bilingualAuthor, roles: ['author']}],
         });
         const seeded = await opsApi.createSubmission({tag, context: tag, submitter: author});
         const workflowUrl = `/index.php/${tag}/dashboard/editorial?workflowSubmissionId=${seeded.submissionId}`;
@@ -401,6 +418,70 @@ test.describe('login & sessions (U1) — OPS', () => {
         await page.waitForURL(/\/login/, {waitUntil: 'commit'});
         await login.expectForm();
         await expect(userMenu.root).toHaveCount(0);
+
+        // A link to a tab inside a settings page: still signed out, the
+        // address of Settings › Website › "Setup" › "Privacy Statement",
+        // which ends in a "#…" part: the Login page; the manager's sign-in
+        // there opens Settings › Website on its first tab, "Appearance" ›
+        // "Theme", not on "Privacy Statement" (Rule 4).
+        const privacyTab = `/index.php/${tag}/management/settings/website#setup/privacy`;
+        const topTab = (id) => page.locator(`#${id}-button`);
+        const sideTab = (name) => page.getByRole('tab', {name, exact: true});
+        await page.goto(privacyTab);
+        await login.expectForm();
+        await expect(userMenu.root).toHaveCount(0);
+        await login.signIn(manager, getPassword(manager));
+        await page.waitForURL(new RegExp(`/${tag}/management/settings/website`), {waitUntil: 'commit', timeout: 15_000});
+        await expect(topTab('appearance')).toHaveAttribute('aria-selected', 'true');
+        await expect(sideTab('Theme')).toHaveAttribute('aria-selected', 'true');
+        await expect(topTab('setup')).toHaveAttribute('aria-selected', 'false');
+        await expect(sideTab('Privacy Statement')).toHaveCount(0);
+        // The positive control of that read: typed signed in, the same
+        // address opens on "Privacy Statement" (left first, a change of
+        // the "#…" part alone being no new page).
+        await page.goto('about:blank');
+        await page.goto(privacyTab);
+        await expect(topTab('setup')).toHaveAttribute('aria-selected', 'true');
+        await expect(sideTab('Privacy Statement')).toHaveAttribute('aria-selected', 'true');
+
+        // The Dashboard address, a Reader: "Logout", the address ending at
+        // the word "dashboard" again: the Login page; the Reader's sign-in
+        // there lands on the server's home page, not on a Dashboard
+        // (Rule 4).
+        await userMenu.logout();
+        await login.expectForm();
+        await page.goto(`/index.php/${tag}/dashboard`);
+        await page.waitForURL(/\/login/, {waitUntil: 'commit'});
+        await login.expectForm();
+        await login.signIn(reader, getPassword(reader));
+        await page.waitForURL(new RegExp(`/${tag}(/en)?/index$`), {waitUntil: 'commit', timeout: 15_000});
+        await expect(new PublicUserMenu(page).userItem(reader)).toBeVisible();
+        await expect(page.getByRole('heading', {name: 'Latest preprints'})).toBeVisible();
+        await expect(userMenu.root).toHaveCount(0);
+        expect(new URL(page.url()).pathname).not.toMatch(/\/dashboard/);
+
+        // Another language before signing in: in a second browser, signed
+        // out, the bilingual server's "Edit Profile" address: the Login
+        // page; French in its Language block, then the Author's sign-in:
+        // the profile that was asked for, not My Submissions (Rule 4b).
+        const second = await anonContext(browser, baseURL);
+        try {
+            const secondPage = await second.newPage();
+            const secondLogin = new LoginPage(secondPage);
+            await secondPage.goto(`/index.php/${bilingual}/user/profile`);
+            await secondLogin.expectForm();
+            await expect(secondPage.locator('html')).toHaveAttribute('lang', /^en/);
+            await new LanguageBlock(secondPage).choose('français');
+            await secondLogin.expectForm();
+            await expect(secondPage.locator('html')).toHaveAttribute('lang', /^fr/);
+            await secondLogin.signIn(bilingualAuthor, getPassword(bilingualAuthor));
+            await secondPage.waitForURL(/\/user\/profile/, {waitUntil: 'commit', timeout: 15_000});
+            await expect(new ProfilePage(secondPage, bilingual).form('identity')).toBeVisible();
+            await expect(new UserMenu(secondPage).button).toContainText(bilingualAuthor);
+            await expect(secondLogin.form).toHaveCount(0);
+        } finally {
+            await second.close();
+        }
     });
 
     test('S4: recover a forgotten password', async ({page, browser, baseURL, opsApi, pkpMail}) => {
@@ -453,14 +534,45 @@ test.describe('login & sessions (U1) — OPS', () => {
 
             // "Reset Password": the link opens the set-a-new-password form,
             // its browser tab reading "Reset Password | {server name}"
-            // (Fields). Saved: the success sentence with a "Login" link,
-            // and still signed out (Rule 9): "Login" opens the form, which
-            // a signed-in visitor is sent away from (Rule 1).
+            // (Fields).
             await page.goto(resetUrl);
             const reset = new ResetPasswordPage(page);
             await reset.expectForm();
             await reset.expectTab(`Scratch context ${tag}`);
-            await reset.setPassword(newPassword);
+
+            // An empty box: both left empty, "Save" is refused in the page:
+            // "This field is required.", nothing sent, the tab's name kept
+            // (Fields). The refused passwords below are the positive
+            // control of the count: those saves do reach the site.
+            const saves = [];
+            page.on('request', (request) => {
+                if (request.method() === 'POST' && request.url().includes('/login/updateResetPassword')) {
+                    saves.push(request.url());
+                }
+            });
+            await reset.saveButton.click();
+            await expect(reset.requiredErrors).toHaveCount(2);
+            await expect(reset.requiredErrors.first()).toBeVisible();
+            await reset.expectTab(`Scratch context ${tag}`);
+            await expect(reset.heading).toBeVisible();
+            expect(saves).toHaveLength(0);
+
+            // Refused passwords: abc, shorter than the minimum, then two
+            // different entries: each time the site refuses and the form
+            // shows again (Fields; what the tab and the heading then read
+            // is A11).
+            await reset.saveRefused('abc', 'abc', 'The password must be at least 6 characters.');
+            expect(saves).toHaveLength(1);
+            await reset.saveRefused(newPassword, `${newPassword}2`, 'The passwords do not match.');
+            expect(saves).toHaveLength(2);
+
+            // Saving the new password, in the form as it stands: the
+            // success sentence with a "Login" link, and still signed out
+            // (Rule 9): "Login" opens the form, which a signed-in visitor
+            // is sent away from (Rule 1).
+            await reset.save(newPassword, newPassword);
+            await reset.expectUpdated();
+            expect(saves).toHaveLength(3);
             await reset.loginLink.click();
             await login.expectForm();
             await expect(new UserMenu(page).root).toHaveCount(0);
@@ -563,26 +675,43 @@ test.describe('login & sessions (U1) — OPS', () => {
         await lost.expectForm();
         await expect(reset.deadLink).toHaveCount(0);
 
-        // A mangled code: the same answer.
-        const mangle = (address) =>
-            address.replace(/confirm=(.{6})/, (whole, lead) => `confirm=${lead === 'abcdef' ? 'fedcba' : 'abcdef'}`);
-        const mangled = mangle(resetUrl);
-        expect(mangled).not.toBe(resetUrl);
+        // A mangled code: a fresh link for the same address, opened with
+        // its code mangled: the same answer. The link itself is live (it
+        // opens the form next), so the refusal is the mangled code's.
+        const fresh = await requestResetLink(page, pkpMail, {contextPath: tag, email, nth: 2});
+        expect(fresh.link).not.toBe(resetUrl);
+        const mangled = fresh.link.replace(
+            /confirm=(.{6})/,
+            (whole, lead) => `confirm=${lead === 'abcdef' ? 'fedcba' : 'abcdef'}`
+        );
+        expect(mangled).not.toBe(fresh.link);
         await page.goto(mangled);
         await reset.expectDeadLink();
 
+        // Leaving the form unsaved: the fresh link as it was sent opens the
+        // form; a password typed in both boxes and not saved, the Login
+        // page's address raises the browser's own question about leaving.
+        // Left, the Login page shows, and the password the account had
+        // before signs in, nothing having been stored (Fields).
+        await page.goto(fresh.link);
+        await reset.expectForm();
+        await expect(reset.deadLink).toHaveCount(0);
+        await reset.typeUnsaved(`Un${tag}`);
+        expect(await leaveFor(page, `/index.php/${tag}/login`)).toEqual(['beforeunload']);
+        await login.expectForm();
+        await login.signIn(username, newPassword);
+        await expect(page).toHaveURL(/\/dashboard\/mySubmissions/);
+        await expect(userMenu.button).toContainText(username);
+        await userMenu.logout();
+        await login.expectForm();
+
         // Control: a link from a fresh "Forgot your password?" request for
         // the same address opens the "Reset Password" form (Rule 9); the
-        // refusal is the stale link's own. The fresh link with its code
-        // mangled is refused too, so that refusal is the code's and not
-        // the staleness of the link it was tried on above.
-        const fresh = await requestResetLink(page, pkpMail, {contextPath: tag, email, nth: 2});
-        expect(fresh.link).not.toBe(resetUrl);
-        const freshMangled = mangle(fresh.link);
-        expect(freshMangled).not.toBe(fresh.link);
-        await page.goto(freshMangled);
-        await reset.expectDeadLink();
-        await page.goto(fresh.link);
+        // refusal is the stale link's own. A third request: the sign-in
+        // above ended the second link (Rule 8).
+        const last = await requestResetLink(page, pkpMail, {contextPath: tag, email, nth: 3});
+        expect(last.link).not.toBe(fresh.link);
+        await page.goto(last.link);
         await reset.expectForm();
         await expect(reset.deadLink).toHaveCount(0);
     });
@@ -631,8 +760,24 @@ test.describe('login & sessions (U1) — OPS', () => {
         await expect(workflow.getByText('Create New Reviewer')).toHaveCount(0);
     });
 
-    test('S7: administrator impersonates a user and returns', async ({browser, baseURL}) => {
+    test('S7: administrator impersonates a user and returns', async ({browser, baseURL, opsApi}) => {
         test.slow();
+        test.setTimeout(240_000);
+        // The scratch server (fn-s): an Author, a disabled Author and an
+        // account whose only role there has ended; `admin` is a manager of
+        // every scratch server, so its Dashboard and Users & Roles open.
+        const tag = makeTag('u1s7');
+        const scratchAuthor = `a${tag}`;
+        const disabled = `d${tag}`;
+        const roleless = `p${tag}`;
+        await opsApi.createContext({
+            tag,
+            users: [
+                {username: scratchAuthor, roles: ['author']},
+                {username: disabled, roles: ['author'], disabled: true},
+                {username: roleless, roles: [], pastRoles: [{role: 'author'}]},
+            ],
+        });
         // The Author is Bea Author, whose initials ("BA") differ from the
         // administrator's ("AA", the installer's "admin admin"), so the two
         // badges of the top bar can be told apart.
@@ -724,8 +869,86 @@ test.describe('login & sessions (U1) — OPS', () => {
             await page.goto('/index.php/index/admin');
             await expect(page.getByRole('heading', {name: 'Administration'})).toBeVisible();
 
-            // Control: impersonate the Author again the same way and type
-            // the copied sign-out address instead: the Login page, the
+            // A disabled Author's row, on the scratch server's Users &
+            // Roles (the red icon after the name is the disabled mark):
+            // "Login As", OK: that Author's session, although the account
+            // could not sign in itself (Rules 13, 14).
+            const scratchDashboard = new RegExp(`/${tag}(/en)?/dashboard/editorial`);
+            const backOnOwnDashboard = async (username) => {
+                await page.waitForURL(scratchDashboard, {waitUntil: 'commit', timeout: 30_000});
+                await expect(userMenu.button).toContainText('admin');
+                await expect(userMenu.button).not.toContainText(username);
+                await expect(page.locator('form#login')).toHaveCount(0);
+                await userMenu.expectOwnSession();
+            };
+            const scratchList = new UsersListPage(page, tag);
+            await scratchList.goto();
+            const disabledRow = usersTable.row(getEmail(disabled));
+            await expect(scratchList.disabledIcon(disabledRow)).toHaveCount(1);
+            await expect(scratchList.disabledIcon(usersTable.row(getEmail(scratchAuthor)))).toHaveCount(0);
+            await usersTable.rowAction(disabledRow, 'Login As');
+            await dialog.expectOpen();
+            await dialog.ok();
+            await page.waitForURL(new RegExp(`/${tag}(/en)?/dashboard/mySubmissions`), {waitUntil: 'commit', timeout: 30_000});
+            await userMenu.expectImpersonating(disabled);
+
+            // "Logout as" on the profile: "Edit Profile" in that menu, then
+            // "Logout as {username}" there: the administrator's own
+            // Dashboard, not the profile (Rule 15).
+            await userMenu.open();
+            await userMenu.root.getByRole('link', {name: 'Edit Profile', exact: true}).click();
+            const profile = new ProfilePage(page, tag);
+            await profile.expectOpen('identity');
+            await expect(profile.usernameText()).toContainText(disabled);
+            await userMenu.logoutAs(disabled);
+            await backOnOwnDashboard(disabled);
+
+            // The row of an account with no current role: "Login As", OK,
+            // then the server's home page: the menu under the account's
+            // username offers "Logout as {username}" and no plain "Logout"
+            // (Rules 6, 14); chosen, it lands on the administrator's own
+            // Dashboard, not on the home page (Rule 15).
+            await scratchList.goto();
+            await usersTable.rowAction(usersTable.row(getEmail(roleless)), 'Login As');
+            await dialog.expectOpen();
+            await dialog.ok();
+            await page.waitForURL((url) => !/\/management\/|\/login/.test(url.pathname), {
+                waitUntil: 'commit',
+                timeout: 30_000,
+            });
+            await page.goto(`/index.php/${tag}/index`);
+            const publicMenu = new PublicUserMenu(page);
+            await expect(publicMenu.userItem(roleless)).toBeVisible();
+            await publicMenu.logoutAs(roleless);
+            await backOnOwnDashboard(roleless);
+
+            // "Settings wizard" › "Users": Administration › Hosted Servers,
+            // the scratch server's row, "Settings wizard", the tab "Users";
+            // "Login As" on the Author's row there, OK: that Author's
+            // session (Rules 13, 14).
+            const hosted = new HostedContextsPage(page, {hostedLabel: 'Hosted Servers'});
+            await hosted.gotoFromAdministration();
+            await hosted.openSettingsWizard(tag);
+            const wizardUsers = await hosted.openWizardTab('Users');
+            await wizardUsers.chooseAction(getEmail(scratchAuthor), 'Login As');
+            await dialog.expectOpen();
+            await dialog.ok();
+            await page.waitForURL(new RegExp(`/${tag}(/en)?/dashboard/mySubmissions`), {waitUntil: 'commit', timeout: 30_000});
+            await userMenu.expectImpersonating(scratchAuthor);
+
+            // Administration while impersonating: the access-denied page
+            // instead. Back on the Author's My Submissions, "Logout as"
+            // lands on the scratch server's Dashboard, not back in
+            // Administration (Rule 15).
+            await page.goto('/index.php/index/admin');
+            await expect(new LoginAsRefusalPage(page).accessDenied).toBeVisible();
+            await expect(page.getByRole('heading', {name: 'Administration'})).toHaveCount(0);
+            await page.goto(`/index.php/${tag}/dashboard/mySubmissions`);
+            await userMenu.logoutAs(scratchAuthor);
+            await backOnOwnDashboard(scratchAuthor);
+
+            // Control: impersonate the seeded server's Author again the
+            // same way and type the copied sign-out address instead: the Login page, the
             // browser signed out of both identities; Users & Roles then
             // shows the Login page too (Rules 4, 15).
             await usersRoles.goto();
@@ -747,7 +970,7 @@ test.describe('login & sessions (U1) — OPS', () => {
         }
     });
 
-    test('S8: manager impersonates a participant from the Participants panel', async ({browser, baseURL, opsApi}) => {
+    test('S8: manager impersonates a participant from the Participants panel', async ({browser, baseURL, opsApi, asUser}) => {
         test.slow();
         test.setTimeout(240_000);
         const tag = makeTag('u1s8');
@@ -777,7 +1000,15 @@ test.describe('login & sessions (U1) — OPS', () => {
             tag,
             users: [{username: `d${tag}`, roles: ['reader']}],
         });
-        const outOfReachId = scratch.users.find((user) => user.username === `d${tag}`).id;
+        // Its number, at hand as a person gets it (Rule 14b): the address
+        // of its row's "Edit" page on the scratch server's Users & Roles,
+        // which `admin`, a manager there, opens (a cached sign-in that only
+        // reads the screen).
+        const adminPage = await (await asUser('admin')).newPage();
+        const scratchList = new UsersListPage(adminPage, tag);
+        await scratchList.goto();
+        const outOfReachId = await new UsersRolesTable(adminPage).editNumber(scratchList.row(getEmail(`d${tag}`)));
+        expect(outOfReachId).toBe(scratch.users.find((user) => user.username === `d${tag}`).id);
 
         const workflowUrl = `/index.php/${SERVER}/dashboard/editorial?workflowSubmissionId=${seeded.submissionId}`;
 
@@ -899,39 +1130,37 @@ test.describe('login & sessions (U1) — OPS', () => {
             await expect(userMenu.button).not.toContainText(author);
             await userMenu.expectOwnSession();
 
-            // Preprint Server Manager, a hand-built address to an out-of-reach
-            // user (Rule 14): Login As on the Author's row of Users & Roles,
-            // the visited address copied, "Logout as", then the address with
-            // the number changed to the scratch server's account.
-            const usersRoles = new UsersRolesPage(page, SERVER);
-            const usersTable = new UsersRolesTable(page);
-            await usersRoles.goto();
-            await usersRoles.searchUsers('Alex');
-            const row = usersTable.row(getEmail(author));
-            await expect(row).toBeVisible();
-            await usersTable.rowAction(row, 'Login As');
-            await dialog.expectOpen();
-            const copiedAddress = await dialog.ok();
-            expect(copiedAddress).toMatch(/\/login\/signInAsUser\/\d+$/);
-            await page.waitForURL(/\/dashboard\/mySubmissions/, {waitUntil: 'commit', timeout: 30_000});
-            await expect(userMenu.button).toContainText(author);
-            await userMenu.logoutAs(author);
-            await page.goto(EDITORIAL);
-            await userMenu.expectOwnSession();
-
+            // Preprint Server Manager, a hand-built address to an
+            // out-of-reach user: the seeded server's `login/signInAsUser/`
+            // with the scratch server's account's number: the refusal, its
+            // possible causes and the link back to the users list
+            // (Rule 14b); the manager's own session stands.
             const refusal = new LoginAsRefusalPage(page);
-            await page.goto(copiedAddress.replace(/\/\d+$/, `/${outOfReachId}`));
+            await refusal.gotoSignInAs(SERVER, outOfReachId);
             await expect(refusal.outOfReach).toBeVisible();
             for (const cause of refusal.causes) {
                 await expect(cause).toBeVisible();
             }
             await expect(refusal.usersListLink).toBeVisible();
             await expect(userMenu.root).toHaveCount(0);
+            await page.goto(EDITORIAL);
+            await expect(userMenu.button).toContainText(manager);
+            await userMenu.expectOwnSession();
 
-            // Control: the copied number, the Author's own, impersonates the
-            // Author again and "Logout as" returns the manager; the refusal
-            // is the out-of-reach account's alone.
-            await page.goto(copiedAddress);
+            // Control: "Edit" on the Author's row of Users & Roles, the
+            // number its address ends in, and the same address with that
+            // number: it impersonates the Author, and "Logout as" returns
+            // the manager (Rules 14, 15); the refusal is the out-of-reach
+            // account's alone.
+            const usersRoles = new UsersRolesPage(page, SERVER);
+            const usersTable = new UsersRolesTable(page);
+            await usersRoles.goto();
+            await usersRoles.searchUsers('Alex');
+            const row = usersTable.row(getEmail(author));
+            await expect(row).toBeVisible();
+            const authorId = await usersTable.editNumber(row);
+            expect(authorId).not.toBe(outOfReachId);
+            await refusal.gotoSignInAs(SERVER, authorId);
             await page.waitForURL(/\/dashboard\/mySubmissions/, {waitUntil: 'commit', timeout: 30_000});
             await expect(refusal.outOfReach).toHaveCount(0);
             await userMenu.expectImpersonating(author);
@@ -1066,9 +1295,9 @@ test.describe('login & sessions (U1) — OPS', () => {
             // The session ended in both browsers: the session cookie
             // deleted, the "Keep me logged in" one kept (only the ticked
             // browser holds one).
-            const keptCookies = await endSession(ticked.context);
+            const keptCookies = await endSession(ticked.page);
             expect(keptCookies.filter((name) => REMEMBER_COOKIE.test(name)), 'the ticked browser keeps its "Keep me logged in" cookie').toHaveLength(1);
-            const untickedCookies = await endSession(unticked.context);
+            const untickedCookies = await endSession(unticked.page);
             expect(untickedCookies.filter((name) => REMEMBER_COOKIE.test(name))).toEqual([]);
 
             // The Dashboard: it opens, not the Login page (Rule 5a).
@@ -1168,7 +1397,10 @@ test.describe('login & sessions (U1) — OPS', () => {
         // The Author signed in on the server's Login page with "Keep me
         // logged in" ticked in two browsers, on "Edit Profile" in both;
         // the manager signed in in a third.
+        const signInFrom = Date.now();
         const first = await signInKept(browser, baseURL, author, {contextPath: tag, remember: true});
+        const signInTo = Date.now();
+        const endsAfterSignIn = await rememberEnds(first.context);
         const second = await signInKept(browser, baseURL, author, {contextPath: tag, remember: true});
         const third = await freshLogin(browser, baseURL, manager, {contextPath: tag});
         try {
@@ -1192,25 +1424,44 @@ test.describe('login & sessions (U1) — OPS', () => {
             await profile.email().fill(newEmail);
             await profile.save();
             await expect(profile.pendingEmailNotice()).toBeVisible();
-            await endSession(first.context);
+            await endSession(first.page);
             await first.page.reload();
             await expect(profile.heading).toBeVisible();
             await expect(first.page.locator('form#login')).toHaveCount(0);
             await expect(firstMenu.button).toContainText(author);
             expect(new URL(first.page.url()).pathname).toMatch(/\/user\/profile/);
 
+            // The 30 days after the email change: the cookie still ends at
+            // the moment it did after the sign-in; neither the email change
+            // nor the return moved it (Rule 5a).
+            expect(await rememberEnds(first.context)).toBe(endsAfterSignIn);
+
             // Changing the password in this browser on the "Password" tab,
             // then the session ended again: the reload opens the profile,
             // still signed in (Rule 5a).
             await profile.open('password');
             await profile.fillPasswords({current: getPassword(author), next: newPassword});
+            const changeFrom = Date.now();
             await profile.save();
+            const changeTo = Date.now();
             await expect(profile.toast).toContainText('Your changes have been saved.');
-            await endSession(first.context);
+            const endsAfterChange = await rememberEnds(first.context);
+            await endSession(first.page);
             await first.page.reload();
             await expect(profile.heading).toBeVisible();
             await expect(first.page.locator('form#login')).toHaveCount(0);
             await expect(firstMenu.button).toContainText(author);
+
+            // The 30 days after the password change: the cookie ends later
+            // than it did after the sign-in, by the time between the two
+            // (each bracketed by this test's clock, a second either way for
+            // the cookie's whole seconds): the 30 days started anew
+            // (Rule 5a). The return did not move that end either.
+            const moved = endsAfterChange - endsAfterSignIn;
+            expect(moved).toBeGreaterThan(0);
+            expect(moved).toBeGreaterThanOrEqual((changeFrom - signInTo) / 1000 - 1);
+            expect(moved).toBeLessThanOrEqual((changeTo - signInFrom) / 1000 + 1);
+            expect(await rememberEnds(first.context)).toBe(endsAfterChange);
 
             // The other browser of that password change: the reload shows
             // the Login page (Rule 5a).
@@ -1222,11 +1473,37 @@ test.describe('login & sessions (U1) — OPS', () => {
             // profile's address again: the Login page (Rules 5a, 6).
             await firstMenu.logout();
             await new LoginPage(first.page).expectForm();
-            await endSession(first.context);
+            await endSession(first.page);
             await first.page.goto(profileAddress);
             await first.page.waitForURL(/\/login/, {waitUntil: 'commit'});
             await new LoginPage(first.page).expectForm();
             await expect(firstMenu.root).toHaveCount(0);
+
+            // "Logout" in the account's other browser: the Author signs in
+            // with the new password, "Keep me logged in" ticked, on the
+            // second browser's Login page and on the first's, then "Logout"
+            // in the first. The second's reload opens the profile, still
+            // signed in (Rule 6); its session ended, the reload shows the
+            // Login page, though the browser still holds its "Keep me
+            // logged in" cookie (Rules 5a, 6).
+            const firstLogin = new LoginPage(first.page);
+            await secondLogin.signInRemembered(author, newPassword, true);
+            await second.page.waitForURL(/\/user\/profile/, {waitUntil: 'commit', timeout: 15_000});
+            await expect(secondProfile.heading).toBeVisible();
+            await firstLogin.signInRemembered(author, newPassword, true);
+            await first.page.waitForURL(/\/user\/profile/, {waitUntil: 'commit', timeout: 15_000});
+            await expect(profile.heading).toBeVisible();
+            await firstMenu.logout();
+            await firstLogin.expectForm();
+            await second.page.reload();
+            await expect(secondProfile.heading).toBeVisible();
+            await expect(new UserMenu(second.page).button).toContainText(author);
+            await expect(secondLogin.form).toHaveCount(0);
+            const secondLeft = await endSession(second.page);
+            expect(secondLeft.filter((name) => REMEMBER_COOKIE.test(name))).toHaveLength(1);
+            await second.page.reload();
+            await secondLogin.expectForm();
+            await expect(new UserMenu(second.page).root).toHaveCount(0);
 
             // Disabling the account: in the second browser, on that Login
             // page, the Author signs in with the new password, "Keep me
@@ -1254,7 +1531,7 @@ test.describe('login & sessions (U1) — OPS', () => {
 
             // The second browser, its session ended, reloaded: the Login
             // page (Rule 5a).
-            await endSession(second.context);
+            await endSession(second.page);
             await second.page.reload();
             await secondLogin.expectForm();
             await expect(new UserMenu(second.page).root).toHaveCount(0);

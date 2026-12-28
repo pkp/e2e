@@ -216,8 +216,11 @@ validation-variant server (harness.md) covers the config-file settings.
   route with no handler) answers a bare "404 Not Found" page with an empty
   browser title and no header, sidebar or footer.
 - On the fleets the sidebar Language block's links land on the site home: its
-  link carries the server name without the probe or worker server's port. A
-  script that needs a page in another language opens
+  link carries the server name without the probe or worker server's port, and
+  so does the page to come back to inside it (`source`): opening the link's
+  own path and query is not enough. `LanguageBlock.choose()`
+  (`shared/playwright/pages/LanguagesPages.js`) puts the port back in both; a
+  script that only needs a page in another language opens
   `{journal}/<locale>/{path}`. Three apps.
 - Emails sent by a queued job carry links on the config `base_url` (the worker
   port); emails sent inside a request carry the request's host. A probe on a

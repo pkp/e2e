@@ -244,7 +244,8 @@ exports.UserMenu = class UserMenu extends BasePage {
 /**
  * The user menu of the reader-facing pages (the site home page, a journal's
  * home page): the signed-in username at the top right, which opens a short
- * list ending in "Logout".
+ * list ending in "Logout", or while impersonating in "Logout as {username}"
+ * (Rules 6, 15).
  */
 exports.SiteUserMenu = class SiteUserMenu extends BasePage {
     constructor(page) {
@@ -271,11 +272,31 @@ exports.SiteUserMenu = class SiteUserMenu extends BasePage {
      * the OMP suite, CI 37724191553), so the press waits for the button.
      */
     async logout(username) {
-        await expect(this.toggle(username)).toHaveAttribute('data-toggle', 'dropdown');
-        await this.toggle(username).click();
+        await this.pressToggle(username);
         await expect(this.logoutLink).toBeVisible();
         await this.logoutLink.click();
         await this.page.waitForURL(/\/login/, {waitUntil: 'commit', timeout: 15_000});
+    }
+
+    /** Press the username once the theme's script made it a drop-down button (see `logout`). */
+    async pressToggle(username) {
+        await expect(this.toggle(username)).toHaveAttribute('data-toggle', 'dropdown');
+        await this.toggle(username).click();
+    }
+
+    /** "Logout as {username}", the way out of an impersonation. */
+    logoutAsLink(username) {
+        return this.root.getByRole('link', {name: `Logout as ${username}`, exact: true});
+    }
+
+    /**
+     * Open the menu while impersonating: it offers "Logout as {username}"
+     * and no plain "Logout" (Rule 6). Leaves the menu open.
+     */
+    async openImpersonating(username) {
+        await this.pressToggle(username);
+        await expect(this.logoutAsLink(username)).toBeVisible();
+        await expect(this.logoutLink).toHaveCount(0);
     }
 };
 
@@ -302,8 +323,7 @@ exports.LoginAsDialog = class LoginAsDialog extends BasePage {
 
     /**
      * Press OK and return the address the browser visited for it
-     * (`…/login/signInAsUser/{id}`, a GET that 302s on, so the history never
-     * holds it; the request is the only place to copy it from).
+     * (`…/login/signInAsUser/{id}`, a GET that redirects on).
      */
     async ok() {
         const request = this.page.waitForRequest((req) => req.url().includes('/login/signInAsUser/'));
@@ -337,6 +357,22 @@ exports.UsersRolesMenu = class UsersRolesMenu extends BasePage {
     async open(row) {
         await row.getByRole('button', {name: /^Options$|management.options|^More Actions$/i}).click();
         await expect(this.items.first()).toBeVisible();
+    }
+
+    /**
+     * "Edit" on a row: the number that ends the address of the page it
+     * opens (`…/management/settings/user/{id}`), the account's own (Rule 14b).
+     *
+     * @param {import('@playwright/test').Locator} row
+     * @returns {Promise<string>}
+     */
+    async editNumber(row) {
+        await this.open(row);
+        await this.page.getByRole('menuitem', {name: 'Edit', exact: true}).click();
+        const address = /\/management\/settings\/user\/(\d+)$/;
+        await this.page.waitForURL((url) => address.test(url.pathname), {waitUntil: 'commit', timeout: 15_000});
+        await expect(this.page.getByRole('heading', {name: /STEP 1 - Enter details/})).toBeVisible();
+        return /** @type {RegExpMatchArray} */ (new URL(this.page.url()).pathname.match(address))[1];
     }
 
     async close() {
@@ -404,14 +440,99 @@ exports.LostPasswordPage = class LostPasswordPage extends BasePage {
     }
 };
 
-/** The set-a-new-password form the emailed link opens (Rule 9). */
-exports.ResetPasswordPage = class ResetPasswordPage extends BasePage {
-    constructor(page) {
+/**
+ * What the "Reset Password" and "Change Password" forms share (Fields): the
+ * browser's own "This field is required." under an empty box, and the list
+ * of refusals the site puts above a form it shows again.
+ */
+class PasswordForm extends BasePage {
+    /**
+     * @param {import('@playwright/test').Page} page
+     * @param {{form: string, op: string, button: string}} parts the form's
+     *   selector, the address its button posts to, the button's name
+     */
+    constructor(page, {form, op, button}) {
         super(page);
+        this.op = op;
+        this.form = page.locator(form);
+        this.passwordInput = this.form.locator('input[name="password"]');
+        this.password2Input = this.form.locator('input[name="password2"]');
+        this.submitButton = this.form.getByRole('button', {name: button, exact: true});
+        this.requiredMessages = this.form.getByText('This field is required.', {exact: true});
+    }
+
+    /**
+     * The page's script has taken the form over (its validation marks the
+     * form `novalidate`): before that an empty box is the browser's own
+     * matter and a typed one is not noticed on leaving.
+     */
+    async expectReady() {
+        await expect(this.form).toHaveAttribute('novalidate', 'novalidate');
+    }
+
+    /** A refusal in the list above the form ("Errors occurred processing this form:"). */
+    refusal(text) {
+        return this.page.getByRole('main').getByRole('link', {name: text, exact: true});
+    }
+
+    /**
+     * Record every submission of this form that leaves the browser, from now
+     * on; the returned list grows as they are sent.
+     *
+     * @returns {string[]}
+     */
+    recordSubmissions() {
+        /** @type {string[]} */
+        const sent = [];
+        this.page.on('request', (request) => {
+            if (request.method() === 'POST' && request.url().includes(this.op)) {
+                sent.push(request.url());
+            }
+        });
+        return sent;
+    }
+
+    /**
+     * The site refused the submission: the page the button posted to shows
+     * the form again, with `reason` in the list above it. The browser tab
+     * (and the reset form's heading) are A11's and are not read.
+     *
+     * @param {string} reason
+     */
+    async expectRefused(reason) {
+        await this.page.waitForURL((url) => url.pathname.includes(this.op), {waitUntil: 'commit', timeout: 15_000});
+        await expect(this.refusal(reason)).toBeVisible();
+        await expect(this.passwordInput).toBeVisible();
+        await expect(this.password2Input).toBeVisible();
+        await this.expectReady();
+    }
+
+    /**
+     * Type a new password and leave it unsaved: a real press in the box
+     * first, without which the browser asks nothing on leaving, and the
+     * focus out of the box after, as going to the address bar takes it: the
+     * page notes a changed box only then.
+     *
+     * @param {string} password
+     * @param {{repeat?: boolean}} [options] `repeat` types it in both boxes
+     */
+    async typeUnsaved(password, {repeat = false} = {}) {
+        await this.expectReady();
+        await this.passwordInput.click();
+        await this.passwordInput.fill(password);
+        await this.passwordInput.press('Tab');
+        if (repeat) {
+            await this.password2Input.fill(password);
+            await this.password2Input.press('Tab');
+        }
+    }
+}
+
+/** The set-a-new-password form the emailed link opens (Rule 9). */
+exports.ResetPasswordPage = class ResetPasswordPage extends PasswordForm {
+    constructor(page) {
+        super(page, {form: 'form#updateResetPassword', op: '/login/updateResetPassword', button: 'Save'});
         this.heading = page.getByRole('heading', {name: 'Reset Password'});
-        this.passwordInput = page.locator('input[name="password"]');
-        this.password2Input = page.locator('input[name="password2"]');
-        this.saveButton = page.getByRole('button', {name: 'Save', exact: true});
         this.updated = page.getByText(
             'Password has been updated successfully. Please login with updated password.'
         );
@@ -425,13 +546,19 @@ exports.ResetPasswordPage = class ResetPasswordPage extends BasePage {
     async expectForm() {
         await expect(this.heading).toBeVisible();
         await expect(this.passwordInput).toBeVisible();
+        await this.expectReady();
     }
 
-    async setPassword(password) {
-        await this.expectForm();
+    /** Type the two boxes and press "Save" (no wait for the answer). */
+    async save(password, repeated = password) {
         await this.passwordInput.fill(password);
-        await this.password2Input.fill(password);
-        await this.saveButton.click();
+        await this.password2Input.fill(repeated);
+        await this.submitButton.click();
+    }
+
+    /** Save a new password, on a form just opened or shown again after a refusal. */
+    async setPassword(password) {
+        await this.save(password);
         await expect(this.updated).toBeVisible();
         await expect(this.loginLink).toBeVisible();
     }
@@ -447,17 +574,13 @@ exports.ResetPasswordPage = class ResetPasswordPage extends BasePage {
  * (Rule 11): "Login" prefilled, "Current password", "New password" and
  * "Repeat new password", then "OK".
  */
-exports.ChangePasswordPage = class ChangePasswordPage extends BasePage {
+exports.ChangePasswordPage = class ChangePasswordPage extends PasswordForm {
     constructor(page) {
-        super(page);
+        super(page, {form: 'form#loginChangePassword', op: '/login/savePassword', button: 'OK'});
         this.heading = page.getByRole('heading', {name: 'Change Password'});
         this.explanation = page.getByText('You must choose a new password before you can log in to this site.');
-        this.form = page.locator('form#loginChangePassword');
         this.usernameInput = this.form.locator('input[name="username"]');
         this.currentPasswordInput = this.form.locator('input[name="oldPassword"]');
-        this.passwordInput = this.form.locator('input[name="password"]');
-        this.password2Input = this.form.locator('input[name="password2"]');
-        this.okButton = this.form.getByRole('button', {name: 'OK', exact: true});
     }
 
     /** The form took the place of a landing; the username arrives prefilled. */
@@ -466,19 +589,15 @@ exports.ChangePasswordPage = class ChangePasswordPage extends BasePage {
         await expect(this.heading).toBeVisible();
         await expect(this.explanation).toBeVisible();
         await expect(this.usernameInput).toHaveValue(username);
+        await this.expectReady();
     }
 
     /** Type the current password and the new one twice, press "OK" (no wait for the landing). */
-    async change(currentPassword, newPassword) {
+    async change(currentPassword, newPassword, repeated = newPassword) {
         await this.currentPasswordInput.fill(currentPassword);
         await this.passwordInput.fill(newPassword);
-        await this.password2Input.fill(newPassword);
-        await this.okButton.click();
-    }
-
-    /** A refusal in the list above the form ("Errors occurred processing this form:"). */
-    refusal(text) {
-        return this.page.getByRole('main').getByRole('link', {name: text, exact: true});
+        await this.password2Input.fill(repeated);
+        await this.submitButton.click();
     }
 };
 

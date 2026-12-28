@@ -954,7 +954,7 @@ Left out of the scenarios above, by reason:
   - "Login As" on a row (Actors row 7; *[Login &
     sessions](U01-login-and-sessions.md)*, scenario 7)
   - "Login As" on the row of a user whose role in another journal has
-    ended (Actors row 7; *Login & sessions*, its Rule 14)
+    ended (Actors row 7; *Login & sessions*, its Rule 14a)
   - "Edit User" opening "Change Password" unticked and clearing a flag
     already set (Fields "Change Password"; Rule 24; *Login & sessions*,
     its A10)

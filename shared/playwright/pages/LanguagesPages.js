@@ -758,6 +758,23 @@ class LanguageBlock extends BasePage {
         return this.block.getByRole('link', {name: label, exact: true});
     }
 
+    /**
+     * Choose a language, as pressing its link does on a site whose address
+     * has no port. The app builds the link, and the page to come back to
+     * inside it (`source`), from the server's name, and both lose the port
+     * of a worker server (seed-facts.md), so the link's own path and query
+     * are opened here with the port put back in both places.
+     */
+    async choose(label) {
+        await expect(this.link(label)).toBeVisible({timeout: T});
+        const here = new URL(this.page.url());
+        const url = new URL(/** @type {string} */ (await this.link(label).getAttribute('href')), here);
+        const source = url.searchParams.get('source') || '';
+        expect(source.split(/[:/]/)[0], 'the page the language link comes back to').toBe(here.hostname);
+        url.searchParams.set('source', source.replace(/^[^/]+/, here.host));
+        await this.page.goto(`${url.pathname}${url.search}`);
+    }
+
     /** The links' words, in order. */
     async linkNames() {
         await expect(this.links.first()).toBeVisible({timeout: T});

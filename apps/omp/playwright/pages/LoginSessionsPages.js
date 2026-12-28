@@ -13,7 +13,10 @@
  * U03's S11), the top bar's initials (Rule 13), the Login page's own
  * region, the lost-password page's box and the public pages' user menu,
  * the disabled account's refusal (Rule 2) and the site-level Login page
- * reached from the site's own homepage (Rule 1). S10's "Confirm Access"
+ * reached from the site's own homepage (Rule 1), the two password forms'
+ * refusals and unsaved leave (Fields), the public menu's "Logout as"
+ * (Rule 15), the number that ends a users row's "Edit" address (Rule 14b)
+ * and the ended session of S11 and S12 (Rule 5a). S10's "Confirm Access"
  * form is the shared `ConfirmAccessPage` (AdminPages.js).
  *
  * Function exports, the shape of `ReviewStagePages.js`; every function
@@ -21,6 +24,7 @@
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
+const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 
 const MSG = {
     accessDenied: 'The current role does not have access to this operation.',
@@ -41,6 +45,10 @@ const MSG = {
     /** A disabled account's correct password, no reason recorded (Rule 2). */
     accountDisabled:
         'Your account has been disabled. Please contact the administrator for more information.',
+    /** The password forms' own checks (Fields): the browser's, then the site's. */
+    fieldRequired: 'This field is required.',
+    passwordTooShort: /^The password must be at least \d+ characters\.$/,
+    passwordsDiffer: 'The passwords do not match.',
 };
 
 /** The site's own home page (the press list) and its Login page. */
@@ -50,7 +58,7 @@ const siteLoginUrl = () => '/index.php/index/en/login';
 /** A press's Users & Roles screen. */
 const usersScreenUrl = (contextPath) => `/index.php/${contextPath}/management/settings/access`;
 
-/** The Login As address as the browser visits it from a users row. */
+/** The Login As address (Rule 14b): what a users row opens, and what one builds by hand. */
 const signInAsUserUrl = (contextPath, userId) =>
     `/index.php/${contextPath}/login/signInAsUser/${userId}`;
 
@@ -84,6 +92,62 @@ const lostPasswordEmail = (page) => page.getByLabel("Registered user's email");
 /** The forced "Change Password" form (Rule 11). */
 const changePasswordForm = (page) => page.locator('form#loginChangePassword');
 
+/** The set-a-new-password form the emailed link opens (Rule 9). */
+const resetPasswordForm = (page) => page.locator('form#updateResetPassword');
+
+/** The red "This field is required." lines showing in a password form (the browser's own check). */
+const requiredLines = (form) => form.getByText(MSG.fieldRequired, {exact: true}).filter({visible: true});
+
+/** A line of the list the site's refusal puts above a password form. */
+const formRefusal = (page, text) => page.locator('#formErrors li').filter({hasText: text});
+
+/**
+ * The addresses of the forms the page sends from now on, those matching
+ * `pattern`, as a list that grows: empty after a press the browser refused,
+ * one longer after a press that reached the site.
+ */
+function watchSends(page, pattern) {
+    const sent = [];
+    page.on('request', (request) => {
+        if (request.method() === 'POST' && pattern.test(request.url())) {
+            sent.push(request.url());
+        }
+    });
+    return sent;
+}
+
+/**
+ * Type into a box as a person does, key by key, and leave it: the form then
+ * holds something unsaved. The page is loaded first: the form's script, put
+ * on by then, is what notices the typing, and a refusal's page shows before.
+ */
+async function typeUnsaved(box, text) {
+    await box.page().waitForLoadState('load');
+    await box.click();
+    await box.pressSequentially(text);
+    await box.press('Tab');
+}
+
+/**
+ * Open `address` from a page holding something typed and not saved, and
+ * answer the browser's own question with "Leave". Returns the kinds of the
+ * browser boxes that came up (`beforeunload` is that question).
+ */
+async function leaveUnsaved(page, address) {
+    const asked = [];
+    const answer = async (dialog) => {
+        asked.push(dialog.type());
+        await dialog.accept();
+    };
+    page.on('dialog', answer);
+    try {
+        await page.goto(address);
+    } finally {
+        page.off('dialog', answer);
+    }
+    return asked;
+}
+
 /**
  * The public pages' user menu (the theme's, top right of the site and press
  * home pages): the signed-in username, a drop-down under it.
@@ -105,6 +169,22 @@ async function logoutFromPublicMenu(page, username) {
     await menu.getByRole('link', {name: 'Logout', exact: true}).click();
     await page.waitForURL(/\/login/, {timeout: 15_000});
     await expect(page.locator('form#login')).toBeVisible();
+}
+
+/**
+ * Open the public pages' user menu while impersonating `username`: it offers
+ * "Logout as {username}" and no plain "Logout" (Rule 6). Returns the
+ * "Logout as" link. The wait for the button is `logoutFromPublicMenu`'s.
+ */
+async function openPublicMenuImpersonating(page, username) {
+    const menu = publicUserMenu(page);
+    const name = menu.getByRole('button', {name: new RegExp(`^${username}`)}).first();
+    await expect(name).toHaveAttribute('data-toggle', 'dropdown');
+    await name.click();
+    const exit = menu.getByRole('link', {name: `Logout as ${username}`, exact: true});
+    await expect(exit).toBeVisible();
+    await expect(menu.getByRole('link', {name: 'Logout', exact: true})).toHaveCount(0);
+    return exit;
 }
 
 /** The "Current Users" table of Users & Roles. */
@@ -147,6 +227,16 @@ async function closeUserRowMenu(row) {
     await row.getByRole('button', {name: /^Options$|management[. ]options|^More Actions$/i}).click();
 }
 
+/**
+ * Choose "Edit" in a users row's menu and return the number its page's
+ * address ends in: the user's own, for a hand-built address (Rule 14b).
+ */
+async function editPageNumber(page, row) {
+    await (await openUserRowMenu(page, row)).filter({hasText: /^\s*Edit\s*$/}).click();
+    await page.waitForURL(/\/management\/settings\/user\/\d+$/, {waitUntil: 'commit', timeout: 30_000});
+    return Number(new URL(page.url()).pathname.match(/\/(\d+)$/)[1]);
+}
+
 /** The "Login As" confirmation, a page dialog of the app (not a browser dialog). */
 const loginAsDialog = (page) => page.locator('[data-cy="dialog"]').filter({hasText: 'Login As'});
 
@@ -169,6 +259,28 @@ const noAdminRightsRemedy = (page) => page.getByText(MSG.noAdminRightsRemedy);
 async function persistentCookies(context) {
     const cookies = await context.cookies();
     return cookies.filter((cookie) => cookie.expires > 0);
+}
+
+/**
+ * End the browser's session as the idle limit does (spec fn-s, scenarios
+ * 11 and 12), by the shared `LoginPage.endSession()`. Returns whether a
+ * "Keep me logged in" cookie (`remember_web_…`) is still held, for the
+ * caller to read against the box it signed in with.
+ */
+async function endSession(page) {
+    const ended = await new LoginPage(page).endSession();
+    expect(ended.session, 'the browser had a session to end').toBeTruthy();
+    return ended.remember !== null;
+}
+
+/**
+ * When the browser's "Keep me logged in" cookie (`remember_web_…`) ends, in
+ * seconds since 1970, from the browser's own list of the site's cookies.
+ */
+async function rememberCookieEnd(context) {
+    const kept = (await context.cookies()).filter((cookie) => /^remember_web_/.test(cookie.name));
+    expect(kept.length, 'the browser holds one "Keep me logged in" cookie').toBe(1);
+    return kept[0].expires;
 }
 
 /**
@@ -340,15 +452,23 @@ module.exports = {
     loginPageBody,
     lostPasswordEmail,
     changePasswordForm,
+    resetPasswordForm,
+    requiredLines,
+    formRefusal,
+    watchSends,
+    typeUnsaved,
+    leaveUnsaved,
     ChangePasswordPage,
     publicUserMenu,
     logoutFromPublicMenu,
+    openPublicMenuImpersonating,
     usersTable,
     usersColumnHeaders,
     searchUsers,
     userRow,
     openUserRowMenu,
     closeUserRowMenu,
+    editPageNumber,
     loginAsDialog,
     accessDeniedMessage,
     noAdminRightsMessage,
@@ -358,6 +478,8 @@ module.exports = {
     noAdminRightsCauses,
     noAdminRightsRemedy,
     persistentCookies,
+    rememberCookieEnd,
+    endSession,
     userNav,
     userNavAvatars,
     AVATAR,

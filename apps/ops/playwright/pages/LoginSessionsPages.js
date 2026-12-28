@@ -10,7 +10,8 @@
  * menu, the two refusal pages of a hand-built Login As address (OPS
  * wording: "servers you do not manage"), and the session helpers (an
  * anonymous context, a fresh UI sign-in, a "browser restart" that carries
- * only the expiry-dated cookies).
+ * only the expiry-dated cookies, the browser's question about leaving a
+ * page, the Language block's link on a server with a port).
  *
  * The Login form itself is the shared `LoginPage`; the Users & Roles page
  * (its navigation and search) is `UserInvitationPages.UsersRolesPage`; the
@@ -242,9 +243,8 @@ exports.LoginAsDialog = class LoginAsDialog extends BasePage {
     }
 
     /**
-     * Press OK and return the address the browser visited for it
-     * (`…/login/signInAsUser/{id}`, a GET that 302s on, so the history never
-     * holds it; the request is the only place to copy it from).
+     * Press OK and return the address the browser asked for
+     * (`…/login/signInAsUser/{id}`, a GET that 302s on).
      */
     async ok() {
         const request = this.page.waitForRequest((req) => req.url().includes('/login/signInAsUser/'));
@@ -291,6 +291,21 @@ exports.UsersRolesTable = class UsersRolesTable extends BasePage {
         // 2026-09-13). Pressing it on the menu itself focuses it first.
         await this.items.first().locator('xpath=ancestor::*[@role="menu"][1]').press('Escape');
         await expect(this.items).toHaveCount(0);
+    }
+
+    /**
+     * The number of a row's account, as Rule 14b reads it: "Edit" in the
+     * row's menu, then the number the address of that page ends in. Leaves
+     * the browser on the "Edit" page.
+     *
+     * @param {import('@playwright/test').Locator} row
+     * @returns {Promise<number>}
+     */
+    async editNumber(row) {
+        await this.rowAction(row, 'Edit');
+        const address = /\/management\/settings\/user\/(\d+)$/;
+        await this.page.waitForURL((url) => address.test(url.pathname), {waitUntil: 'commit', timeout: 30_000});
+        return Number(new URL(this.page.url()).pathname.match(address)[1]);
     }
 
     /**
@@ -357,6 +372,8 @@ exports.LostPasswordPage = class LostPasswordPage extends BasePage {
 exports.ResetPasswordPage = class ResetPasswordPage extends BasePage {
     constructor(page) {
         super(page);
+        this.form = page.locator('form#updateResetPassword');
+        this.requiredErrors = this.form.getByText('This field is required.', {exact: true});
         this.heading = page.getByRole('heading', {name: 'Reset Password'});
         this.passwordInput = page.locator('input[name="password"]');
         this.password2Input = page.locator('input[name="password2"]');
@@ -378,11 +395,49 @@ exports.ResetPasswordPage = class ResetPasswordPage extends BasePage {
 
     async setPassword(password) {
         await this.expectForm();
+        await this.save(password, password);
+        await this.expectUpdated();
+    }
+
+    /** Type the two boxes and press "Save" (no wait for the answer). */
+    async save(password, repeated) {
         await this.passwordInput.fill(password);
-        await this.password2Input.fill(password);
+        await this.password2Input.fill(repeated);
         await this.saveButton.click();
+    }
+
+    /** The success sentence with its "Login" link. */
+    async expectUpdated() {
         await expect(this.updated).toBeVisible();
         await expect(this.loginLink).toBeVisible();
+    }
+
+    /**
+     * Press "Save" on entries the site refuses: the form shows again with
+     * that refusal's own sentence above it, and no success sentence. The
+     * sentence is what tells the answered page from the one it replaces
+     * (two refusals have the same address). The tab and the heading are not
+     * read (A11).
+     *
+     * @param {string} password
+     * @param {string} repeated
+     * @param {string} reason the one error listed above the form
+     */
+    async saveRefused(password, repeated, reason) {
+        await this.save(password, repeated);
+        await expect(this.form.locator('#formErrors li')).toHaveText([reason]);
+        await expect(this.passwordInput).toBeVisible();
+        await expect(this.password2Input).toBeVisible();
+        await expect(this.updated).toHaveCount(0);
+    }
+
+    /** Type both boxes as a person does, key by key, and leave them unsaved. */
+    async typeUnsaved(password) {
+        await this.passwordInput.pressSequentially(password);
+        await this.password2Input.pressSequentially(password);
+        await this.password2Input.press('Tab');
+        await expect(this.passwordInput).toHaveValue(password);
+        await expect(this.password2Input).toHaveValue(password);
     }
 
     /**
@@ -502,13 +557,32 @@ exports.PublicUserMenu = class PublicUserMenu extends BasePage {
      * the address.
      */
     async logout(username) {
-        const item = this.userItem(username);
-        await expect(item).toHaveAttribute('data-toggle', 'dropdown');
-        await item.click();
-        const logout = item.locator('xpath=following-sibling::ul[1]').getByRole('link', {name: 'Logout', exact: true});
+        const list = await this.open(username);
+        const logout = list.getByRole('link', {name: 'Logout', exact: true});
         await expect(logout).toBeVisible();
         await logout.click();
         await this.page.waitForURL(/\/login/, {waitUntil: 'commit', timeout: 15_000});
+    }
+
+    /** Press the username and return the list it opens. */
+    async open(username) {
+        const item = this.userItem(username);
+        await expect(item).toHaveAttribute('data-toggle', 'dropdown');
+        await item.click();
+        return item.locator('xpath=following-sibling::ul[1]');
+    }
+
+    /**
+     * While impersonating, the menu under the impersonated account's
+     * username offers "Logout as {username}" and no plain "Logout"
+     * (Rule 6); press it (no wait for the landing).
+     */
+    async logoutAs(username) {
+        const list = await this.open(username);
+        const logoutAs = list.getByRole('link', {name: `Logout as ${username}`, exact: true});
+        await expect(logoutAs).toBeVisible();
+        await expect(list.getByRole('link', {name: 'Logout', exact: true})).toHaveCount(0);
+        await logoutAs.click();
     }
 };
 
@@ -598,6 +672,30 @@ exports.restartedContext = async function restartedContext(browser, baseURL, sig
     const context = await exports.anonContext(browser, baseURL);
     await context.addCookies(persistent);
     return {context, carried: persistent.map((cookie) => cookie.name)};
+};
+
+/**
+ * Open an address from a page with something typed and unsaved, and answer
+ * the browser's own question about leaving with "Leave". Returns the types
+ * of the dialogs the page raised (`['beforeunload']` when it asked).
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} address
+ */
+exports.leaveFor = async function leaveFor(page, address) {
+    /** @type {string[]} */
+    const asked = [];
+    const answer = (dialog) => {
+        asked.push(dialog.type());
+        dialog.accept().catch(() => {});
+    };
+    page.on('dialog', answer);
+    try {
+        await page.goto(address);
+    } finally {
+        page.off('dialog', answer);
+    }
+    return asked;
 };
 
 exports.LOGIN_AS_CONFIRM = LOGIN_AS_CONFIRM;

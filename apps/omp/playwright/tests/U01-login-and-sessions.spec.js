@@ -12,7 +12,7 @@
  *
  * Not covered, by register ID (the spec's Coverage section is the record
  * of everything else left out): A1, A2, A4, A5, A6, A10, A11,
- * A15, A16, A17.
+ * A15, A16, A17, A18, A19, A20, A21, A22, A23, A24, A25.
  *
  * Seeding: scenario endpoints only. Scratch submissions ride the read-only
  * `publicknowledge` press; S1 adds a scratch press with no users so the
@@ -20,6 +20,9 @@
  * throwaway users because a roster password must never change and every
  * mail assertion needs a unique throwaway recipient naming app + test
  * (Mailpit is one shared instance across the three fleets — never cleared).
+ * S3's scratch press offers English and French and shows the Language block;
+ * S7's holds an Author, a disabled Author and an account whose only role has
+ * ended, `admin` being a Press Manager of every scratch press.
  * S9's scratch press carries two throwaway Authors, the first seeded
  * `disabled: true` (no reason, as "Disable User" with the box left empty;
  * the key is refused on a roster account), and the seeded press beside it
@@ -40,8 +43,14 @@
  * context's expiry-dated cookies (spec fn-s).
  */
 const {test: baseTest, expect} = require('../support/fixtures.js');
+const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {ProfilePage, SAVED_MESSAGE} = require('../../../../shared/playwright/pages/ProfilePage.js');
-const {UsersListPage, DisableUserWindow} = require('../../../../shared/playwright/pages/UsersManagementPages.js');
+const {
+    UsersListPage,
+    DisableUserWindow,
+    HostedContextsPage,
+} = require('../../../../shared/playwright/pages/UsersManagementPages.js');
+const {LanguageBlock} = require('../../../../shared/playwright/pages/LanguagesPages.js');
 const {
     MSG: SESSION_MSG,
     siteHomeUrl,
@@ -54,13 +63,21 @@ const {
     loginPageBody,
     lostPasswordEmail,
     changePasswordForm,
+    resetPasswordForm,
+    requiredLines,
+    formRefusal,
+    watchSends,
+    typeUnsaved,
+    leaveUnsaved,
     publicUserMenu,
     logoutFromPublicMenu,
+    openPublicMenuImpersonating,
     usersColumnHeaders,
     searchUsers,
     userRow,
     openUserRowMenu,
     closeUserRowMenu,
+    editPageNumber,
     loginAsDialog,
     accessDeniedMessage,
     noAdminRightsMessage,
@@ -70,6 +87,8 @@ const {
     noAdminRightsCauses,
     noAdminRightsRemedy,
     persistentCookies,
+    rememberCookieEnd,
+    endSession,
     userNavAvatars,
     AVATAR,
     avatarLook,
@@ -109,6 +128,12 @@ const editorialUrl = (contextPath) => `/index.php/${contextPath}/en/dashboard/ed
 const mySubmissionsUrl = (contextPath) => `/index.php/${contextPath}/en/dashboard/mySubmissions`;
 /** The Dashboard address that ends at the word "dashboard" (Rule 4). */
 const dashboardUrl = (contextPath) => `/index.php/${contextPath}/en/dashboard`;
+/** Settings › Website, at "Setup" › "Privacy Statement" by its "#…" part (spec fn-s). */
+const privacyTabUrl = (contextPath) => `/index.php/${contextPath}/en/management/settings/website#setup/privacy`;
+/** "Edit Profile" (spec fn-s). */
+const profileUrl = (contextPath) => `/index.php/${contextPath}/en/user/profile`;
+/** Administration. */
+const administrationUrl = () => '/index.php/index/admin';
 /** The address behind the user menu's "Logout as" (Rule 15, spec fn-s). */
 const signOutAsUserUrl = (contextPath) => `/index.php/${contextPath}/en/login/signOutAsUser`;
 /** A press's own home page (its public header carries the user menu). */
@@ -235,6 +260,7 @@ const test = baseTest.extend({
                 await context.addCookies(cookies);
             }
             const page = await context.newPage();
+            LoginPage.trackRequests(page);
             if (credentials) {
                 await signIn(page, credentials);
             }
@@ -316,13 +342,15 @@ async function requestReset(page, email) {
     await expect(page.getByRole('link', {name: 'Login'}).first()).toBeVisible();
 }
 
-/** Read the "Password Reset Confirmation" email of `email` (scoped read:
- * unique throwaway recipient) and return its link plus the summary. */
-async function readResetLink(pkpMail, email) {
-    const summary = await pkpMail.find({
-        to: email,
-        subject: 'Password Reset Confirmation',
-    });
+/**
+ * Read the newest "Password Reset Confirmation" email of `email` once the
+ * mailbox holds `count` of them (one per request; a scoped read: unique
+ * throwaway recipient) and return its link plus the summary.
+ */
+async function readResetLink(pkpMail, email, count = 1) {
+    const ofReset = {to: email, subject: 'Password Reset Confirmation'};
+    await expect.poll(() => pkpMail.count(ofReset), {timeout: 20_000}).toBe(count);
+    const summary = await pkpMail.find(ofReset);
     const full = await pkpMail.fullMessage(summary.ID);
     const match = (full.Text || '').match(/https?:\/\/\S*resetPassword\S*/);
     const link = match
@@ -333,18 +361,18 @@ async function readResetLink(pkpMail, email) {
 }
 
 /** Request a reset for `email` from `contextPath`'s lost-password page and
- * return the emailed link. */
-async function requestResetLink(page, pkpMail, {contextPath, email}) {
+ * return the emailed link, the mailbox's `count`th. */
+async function requestResetLink(page, pkpMail, {contextPath, email}, count = 1) {
     await page.goto(loginUrl(contextPath));
     await requestReset(page, email);
-    return (await readResetLink(pkpMail, email)).link;
+    return (await readResetLink(pkpMail, email, count)).link;
 }
 
 /**
- * Complete the set-a-new-password form the emailed link opens; its browser
- * tab reads "Reset Password | {press name}" (Fields).
+ * Open the emailed link: the set-a-new-password form, its browser tab
+ * reading "Reset Password | {press name}" (Fields).
  */
-async function completeReset(page, link, newPassword, pressName) {
+async function openResetForm(page, link, pressName) {
     await page.goto(link);
     await expect(
         page.getByRole('heading', {name: 'Reset Password'})
@@ -353,19 +381,35 @@ async function completeReset(page, link, newPassword, pressName) {
     await expect(
         page.getByText(/The password must be at least \d+ characters/)
     ).toBeVisible();
-    const newPasswordInput = page.locator('input[name="password"]').first();
+}
+
+/** Fill the set-a-new-password form and press "Save". */
+async function submitReset(page, newPassword, repeat = newPassword) {
+    const form = resetPasswordForm(page);
+    const newPasswordInput = form.locator('input[name="password"]');
     await newPasswordInput.evaluate((el) => el.removeAttribute('maxlength'));
     await newPasswordInput.fill(newPassword);
-    await page.locator('input[name="password2"]').fill(newPassword);
-    await page.getByRole('button', {name: 'Save'}).click();
+    await form.locator('input[name="password2"]').fill(repeat);
+    await form.getByRole('button', {name: 'Save'}).click();
+}
+
+/** The answer to a saved new password, with its "Login" link (Rule 9). */
+async function expectPasswordUpdated(page) {
     await expect(page.getByText(MSG.passwordUpdated)).toBeVisible();
     await expect(page.getByRole('link', {name: 'Login'}).first()).toBeVisible();
 }
 
+/** Open the emailed link and save a new password. */
+async function completeReset(page, link, newPassword, pressName) {
+    await openResetForm(page, link, pressName);
+    await submitReset(page, newPassword);
+    await expectPasswordUpdated(page);
+}
+
 /**
- * Login As from a users row of Users & Roles, confirmed with OK: the
- * browser visits `login/signInAsUser/{id}` (returned, as the address the
- * scenario copies from the history) and lands on the target's home.
+ * Login As from a users row of Users & Roles, confirmed with OK: returns
+ * the `login/signInAsUser/{id}` address the browser visits on the way to
+ * the target's home.
  */
 async function loginAsFromUsersRow(page, row) {
     await (await openUserRowMenu(page, row)).filter({hasText: 'Login As'}).click();
@@ -434,12 +478,12 @@ async function expectForcedChange(page, username) {
 }
 
 /** Fill the "Change Password" form and press "OK". */
-async function submitForcedChange(form, currentPassword, newPassword) {
+async function submitForcedChange(form, currentPassword, newPassword, repeat = newPassword) {
     await form.locator('input[name="oldPassword"]').fill(currentPassword);
     const newPasswordInput = form.locator('input[name="password"]').first();
     await newPasswordInput.evaluate((el) => el.removeAttribute('maxlength'));
     await newPasswordInput.fill(newPassword);
-    await form.locator('input[name="password2"]').fill(newPassword);
+    await form.locator('input[name="password2"]').fill(repeat);
     await form.getByRole('button', {name: 'OK'}).click();
 }
 
@@ -481,20 +525,16 @@ async function submitKept(page, username, password, {remember}) {
     });
 }
 
-/**
- * End the browser's session as the idle limit does (spec fn-s, scenarios
- * 11 and 12): its session cookie (`…SID`) removed, its "Keep me logged in"
- * cookie (`remember_web_…`) kept. Returns whether a remember cookie is
- * still held, for the caller to read against the box it signed in with.
- */
-async function endSession(context) {
-    const before = await context.cookies();
-    const session = before.filter((cookie) => /SID$/.test(cookie.name));
-    expect(session.length, 'the browser holds a session cookie').toBe(1);
-    await context.clearCookies({name: session[0].name});
-    const after = await context.cookies();
-    expect(after.map((cookie) => cookie.name)).not.toContain(session[0].name);
-    return after.some((cookie) => /^remember_web_/.test(cookie.name));
+/** The administrator's own Dashboard on `contextPath`, in their own session (Rule 15). */
+async function expectAdminDashboard(page, contextPath) {
+    await page.waitForURL(new RegExp(`/index\\.php/${contextPath}/(en/)?dashboard/editorial`), {
+        timeout: 20_000,
+        waitUntil: 'commit',
+    });
+    await expect(page.getByRole('heading', {name: /Assigned to me/})).toBeVisible({timeout: 20_000});
+    await expect(page.locator('form#login')).toHaveCount(0);
+    await expect(userNav(page).locator('> button')).toHaveAccessibleName(/admin/);
+    await expectOwnSession(page);
 }
 
 /**
@@ -764,6 +804,61 @@ test.describe('Login & sessions (U1)', () => {
         await logoutFromMenu(page);
         await page.goto(signOutAsUserUrl(PK));
         await expectLoginPage(page);
+
+        // A link to a tab inside a settings page: still signed out, the
+        // "Privacy Statement" tab's address gives the Login page; the Press
+        // Manager's sign-in there opens Settings › Website on its first tab,
+        // "Appearance" › "Theme" (Rule 4).
+        const selectedTabs = page.getByRole('tab', {selected: true});
+        await page.goto(privacyTabUrl(PK));
+        await expectLoginPage(page);
+        await submitLoginForm(page, MANAGER.username, MANAGER.password);
+        await page.waitForURL(/\/management\/settings\/website/, {timeout: 15_000, waitUntil: 'commit'});
+        await expect(page.getByRole('heading', {name: 'Website Settings'})).toBeVisible({timeout: 20_000});
+        await expect(selectedTabs).toHaveText(['Appearance', 'Theme']);
+        // The same address opened signed in does open "Privacy Statement":
+        // the "#…" part names that tab, and the sign-in is what dropped it.
+        await page.goto('about:blank');
+        await page.goto(privacyTabUrl(PK));
+        await expect(selectedTabs).toHaveText(['Setup', 'Privacy Statement']);
+
+        // The Dashboard address, a Reader: "Logout", the address that ends
+        // at the word "dashboard" again: the Login page; the Reader's
+        // sign-in there lands on the press home page, not on a Dashboard.
+        await logoutFromMenu(page);
+        await page.goto(dashboardUrl(PK));
+        await expectLoginPage(page);
+        await submitLoginForm(page, READER.username, READER.password);
+        await page.waitForURL(new RegExp(`/index\\.php/${PK}/en(/index)?$`), {timeout: 15_000, waitUntil: 'commit'});
+        await expect(publicUserMenu(page)).toContainText(READER.username);
+        await expect(page).toHaveTitle('Public Knowledge Press');
+        await expect(page).not.toHaveURL(/dashboard/);
+
+        // Another language before signing in: a second browser, signed out,
+        // on a scratch press offering English and French with the Language
+        // block in its sidebar.
+        const langTag = makeTag(testInfo, 'u1s3l');
+        const author = `aut${langTag}`;
+        await ompApi.createContext({
+            tag: langTag,
+            context: {supportedLocales: ['en', 'fr_CA']},
+            sidebar: ['languagetoggleblockplugin'],
+            users: [{username: author, roles: ['author']}],
+        });
+        const secondBrowser = await freshPage();
+        await secondBrowser.goto(profileUrl(langTag));
+        await expectLoginPage(secondBrowser);
+        await expect(secondBrowser.getByRole('heading', {name: 'Login', exact: true})).toBeVisible();
+        // French chosen: the Login page again, in French.
+        await new LanguageBlock(secondBrowser).choose('français');
+        await expect(secondBrowser).toHaveURL(new RegExp(`/index\\.php/${langTag}/fr_CA/login`));
+        await expect(secondBrowser.getByRole('heading', {name: 'Se connecter', exact: true})).toBeVisible();
+        // The Author signs in: the profile opens, the page that was asked
+        // for, not My Submissions (Rule 4b).
+        await submitLoginForm(secondBrowser, author, author + author);
+        await secondBrowser.waitForURL(/\/user\/profile/, {timeout: 15_000, waitUntil: 'commit'});
+        await expectProfileOpen(secondBrowser, new ProfilePage(secondBrowser, langTag));
+        await expect(secondBrowser).not.toHaveURL(/dashboard/);
     });
 
     test('S4: recover a forgotten password', async ({ompApi, pkpMail, freshPage}, testInfo) => {
@@ -799,8 +894,35 @@ test.describe('Login & sessions (U1)', () => {
             afterControl: {to: actor.email, subject: 'Password Reset Confirmation'},
         });
 
-        // "Reset Password": the new password saved; still signed out.
-        await completeReset(page, link, newPassword, actor.pressName);
+        // "Reset Password": the link opens the form, its tab named.
+        await openResetForm(page, link, actor.pressName);
+
+        // An empty box: both left empty, "Save": "This field is required."
+        // under each, nothing sent, the tab's name kept (Fields).
+        const sent = watchSends(page, /\/login\/updateResetPassword/);
+        await resetPasswordForm(page).getByRole('button', {name: 'Save'}).click();
+        await expect(requiredLines(resetPasswordForm(page))).toHaveCount(2);
+        await expect(page).toHaveTitle(`Reset Password | ${actor.pressName}`);
+        await expect(page).toHaveURL(/\/login\/resetPassword\//);
+        expect(sent, 'an empty box sends nothing').toEqual([]);
+
+        // Refused passwords: abc is shorter than the minimum, then two
+        // different entries: the site refuses each and the form shows again.
+        // The same list of sends grows, so it was reading. The tab and the
+        // heading are finding A11's, not asserted.
+        await submitReset(page, 'abc');
+        await expect(formRefusal(page, SESSION_MSG.passwordTooShort)).toBeVisible();
+        await expect(resetPasswordForm(page)).toBeVisible();
+        expect(sent).toHaveLength(1);
+        await submitReset(page, newPassword, 'Recovered2');
+        await expect(formRefusal(page, SESSION_MSG.passwordsDiffer)).toBeVisible();
+        await expect(formRefusal(page, SESSION_MSG.passwordTooShort)).toHaveCount(0);
+        await expect(resetPasswordForm(page)).toBeVisible();
+        expect(sent).toHaveLength(2);
+
+        // Saving the new password: updated; still signed out.
+        await submitReset(page, newPassword);
+        await expectPasswordUpdated(page);
         await page.goto(mySubmissionsUrl(actor.contextPath));
         await expectLoginPage(page);
 
@@ -878,22 +1000,41 @@ test.describe('Login & sessions (U1)', () => {
         await expect(lostPasswordEmail(page)).toHaveValue('');
         await expect(page.getByText(MSG.staleLink)).toHaveCount(0);
 
-        // A link with a mangled code answers the same.
-        const mangled = link.replace(/confirm=[0-9a-f]{8}/, 'confirm=deadbeef');
-        expect(mangled).not.toBe(link);
+        // A mangled code: a fresh link, opened with its code mangled,
+        // answers the same.
+        const freshLink = await requestResetLink(page, pkpMail, actor, 2);
+        expect(freshLink).not.toBe(link);
+        const mangled = freshLink.replace(/confirm=[0-9a-f]{8}/, 'confirm=deadbeef');
+        expect(mangled).not.toBe(freshLink);
         await page.goto(mangled);
         await expect(page.getByText(MSG.staleLink)).toBeVisible();
+        await expect(page.locator('input[name="password"]')).toHaveCount(0);
         await expect(
             page.getByRole('link', {name: 'Reset Password'})
         ).toBeVisible();
 
+        // Leaving the form unsaved: that fresh link as it was sent opens the
+        // form, so the mangling alone was refused. Unsaved1 typed in both
+        // boxes, the Login page's address opened without saving: the browser
+        // itself asks; "Leave": the Login page, and the password the account
+        // had before signs in, nothing having been stored (Fields).
+        await openResetForm(page, freshLink, actor.pressName);
+        await expect(page.getByText(MSG.staleLink)).toHaveCount(0);
+        await typeUnsaved(resetPasswordForm(page).locator('input[name="password"]'), 'Unsaved1');
+        await typeUnsaved(resetPasswordForm(page).locator('input[name="password2"]'), 'Unsaved1');
+        expect(await leaveUnsaved(page, loginUrl(actor.contextPath))).toEqual(['beforeunload']);
+        await expectLoginPage(page);
+        await submitLoginForm(page, actor.username, newPassword);
+        await page.waitForURL(/\/dashboard\/mySubmissions/, {timeout: 15_000, waitUntil: 'commit'});
+        await expectOwnSession(page);
+        await logoutFromMenu(page);
+
         // Control: a fresh request's link opens "Reset Password" (Rule 9);
         // the refusal was the stale link's own.
-        const freshLink = await requestResetLink(page, pkpMail, actor);
-        expect(freshLink).not.toBe(link);
-        await page.goto(freshLink);
-        await expect(page.getByRole('heading', {name: 'Reset Password'})).toBeVisible();
-        await expect(page.locator('input[name="password"]').first()).toBeVisible();
+        const controlLink = await requestResetLink(page, pkpMail, actor, 3);
+        expect(controlLink).not.toBe(freshLink);
+        await openResetForm(page, controlLink, actor.pressName);
+        await expect(resetPasswordForm(page).locator('input[name="password"]')).toBeVisible();
         await expect(page.getByText(MSG.staleLink)).toHaveCount(0);
     });
 
@@ -960,9 +1101,43 @@ test.describe('Login & sessions (U1)', () => {
         await expect(reviewerPage).toHaveURL(new RegExp(`/index\\.php/${tag}/`));
         const changeForm = await expectForcedChange(reviewerPage, nova.username);
 
-        // A wrong current password errors verbatim (Fields).
+        // An empty box: the password boxes left empty, "OK": "This field is
+        // required." under each, nothing sent, the tab's name kept (Fields).
+        const sent = watchSends(reviewerPage, /\/login\/savePassword/);
+        await expect(reviewerPage).toHaveTitle(`Change Password | ${scratchPressName(tag)}`);
+        await changeForm.getByRole('button', {name: 'OK'}).click();
+        await expect(requiredLines(changeForm)).toHaveCount(3);
+        await expect(reviewerPage).toHaveTitle(`Change Password | ${scratchPressName(tag)}`);
+        await expect(reviewerPage).toHaveURL(/\/login\/changePassword\//);
+        expect(sent, 'an empty box sends nothing').toEqual([]);
+
+        // Refused passwords: abc is shorter than the minimum, then two
+        // different entries: the site refuses each and the form, its heading
+        // kept, shows again. The same list of sends grows, so it was
+        // reading. The tab is finding A11's, not asserted.
+        await submitForcedChange(changeForm, novaMail.password, 'abc');
+        await expect(formRefusal(reviewerPage, SESSION_MSG.passwordTooShort)).toBeVisible();
+        await expectForcedChange(reviewerPage, nova.username);
+        expect(sent).toHaveLength(1);
+        await submitForcedChange(changeForm, novaMail.password, nova.newPassword, `Changed3${tag}`);
+        await expect(formRefusal(reviewerPage, SESSION_MSG.passwordsDiffer)).toBeVisible();
+        await expect(formRefusal(reviewerPage, SESSION_MSG.passwordTooShort)).toHaveCount(0);
+        await expectForcedChange(reviewerPage, nova.username);
+        expect(sent).toHaveLength(2);
+        // A wrong current password errors verbatim too (Fields).
         await submitForcedChange(changeForm, 'not-the-password', nova.newPassword);
         await expect(reviewerPage.getByText(MSG.wrongCurrent)).toBeVisible();
+
+        // Leaving the form unsaved: Unsaved1 typed in "New password", the
+        // Login page's address opened without "OK": the browser itself asks;
+        // "Leave", and nova's emailed password is still the account's: the
+        // sign-in brings "Change Password" again (Fields).
+        await typeUnsaved(changeForm.locator('input[name="password"]'), 'Unsaved1');
+        expect(await leaveUnsaved(reviewerPage, loginUrl(tag))).toEqual(['beforeunload']);
+        await expectLoginPage(reviewerPage);
+        await submitLoginForm(reviewerPage, novaMail.username, novaMail.password);
+        await reviewerPage.waitForURL(/\/login\/changePassword\//, {timeout: 15_000});
+        await expectForcedChange(reviewerPage, nova.username);
 
         // "Change Password": the emailed password as current and a new one:
         // signed in, on the Dashboard's "Action Required by me" view, the
@@ -1015,7 +1190,22 @@ test.describe('Login & sessions (U1)', () => {
         await expectOwnSession(reviewerPage);
     });
 
-    test('S7: administrator impersonates a user and returns', async ({freshPage}) => {
+    test('S7: administrator impersonates a user and returns', async ({ompApi, freshPage}, testInfo) => {
+        testInfo.setTimeout(240_000);
+        // The scratch press: an Author, a disabled Author and an account
+        // whose only role there has ended; `admin` is its Press Manager.
+        const tag = makeTag(testInfo, 'u1s7');
+        const scratchAuthor = `aut${tag}`;
+        const disabledAuthor = `dis${tag}`;
+        const roleless = `pas${tag}`;
+        await ompApi.createContext({
+            tag,
+            users: [
+                {username: scratchAuthor, roles: ['author']},
+                {username: disabledAuthor, roles: ['author'], disabled: true},
+                {username: roleless, roles: [], pastRoles: [{role: 'author'}]},
+            ],
+        });
         // The Author is Bea Author: her initials, "BA", differ from the
         // administrator's ("AA", the installer's "admin admin"; Alex
         // Author's are "AA" too), so the top bar's two sets of initials
@@ -1131,6 +1321,67 @@ test.describe('Login & sessions (U1)', () => {
         await expect(userNavAvatars(page).first()).not.toHaveClass(AVATAR.muted);
         expect((await avatarLook(userNavAvatars(page).first())).color).toBe(ownLook.color);
 
+        // A disabled Author's row, on the scratch press's Users & Roles:
+        // "Login As" and OK give that Author's session, although the account
+        // could not sign in itself (Rules 13, 14).
+        await page.goto(usersScreenUrl(tag));
+        const disabledRow = userRow(page, `${disabledAuthor}@mail.test`);
+        await expect(disabledRow).toBeVisible();
+        await expect(new UsersListPage(page, tag).disabledIcon(disabledRow)).toHaveCount(1);
+        await loginAsFromUsersRow(page, disabledRow);
+        await page.waitForURL(/\/dashboard\/mySubmissions/, {timeout: 20_000, waitUntil: 'commit'});
+        const disabledNav = await expectImpersonating(page, disabledAuthor);
+
+        // "Logout as" on the profile: "Edit Profile" in that menu, then
+        // "Logout as {username}" there: the administrator's own Dashboard,
+        // not the profile (Rule 15).
+        await disabledNav.getByRole('link', {name: 'Edit Profile', exact: true}).click();
+        await page.waitForURL(/\/user\/profile/, {timeout: 20_000, waitUntil: 'commit'});
+        await expectProfileOpen(page, new ProfilePage(page, tag));
+        const profileNav = await expectImpersonating(page, disabledAuthor);
+        await profileNav.getByRole('link', {name: `Logout as ${disabledAuthor}`}).first().click();
+        await expectAdminDashboard(page, tag);
+
+        // The row of an account with no current role: "Login As" and OK,
+        // then the press's home page, whose menu under the username offers
+        // "Logout as {username}" and no plain "Logout" (Rules 6, 14); it
+        // lands on the administrator's Dashboard, not the home page.
+        await page.goto(usersScreenUrl(tag));
+        const rolelessRow = userRow(page, `${roleless}@mail.test`);
+        await expect(rolelessRow).toBeVisible();
+        await loginAsFromUsersRow(page, rolelessRow);
+        await expect(publicUserMenu(page)).toContainText(roleless, {timeout: 20_000});
+        await page.goto(pressHomeUrl(tag));
+        await (await openPublicMenuImpersonating(page, roleless)).click();
+        await expectAdminDashboard(page, tag);
+
+        // "Settings wizard" › "Users": Administration › Hosted Presses, the
+        // arrow of the scratch press's row, "Settings wizard", "Users"; the
+        // arrow of the Author's row, "Login As", OK: that Author's session.
+        const hosted = new HostedContextsPage(page, {hostedLabel: 'Hosted Presses'});
+        await hosted.gotoFromAdministration();
+        await hosted.openSettingsWizard(tag);
+        const wizardUsers = await hosted.openWizardTab('Users');
+        await wizardUsers.chooseAction(`${scratchAuthor}@mail.test`, 'Login As');
+        await confirmLoginAsDialog(page);
+        await page.waitForURL(new RegExp(`/index\\.php/${tag}/(en/)?dashboard/mySubmissions`), {
+            timeout: 20_000,
+            waitUntil: 'commit',
+        });
+        await expectImpersonating(page, scratchAuthor);
+
+        // Administration while impersonating: the access-denied page. From
+        // the Author's My Submissions, "Logout as {username}" lands on the
+        // scratch press's Dashboard, not in Administration (Rule 15).
+        await page.goto(administrationUrl());
+        await expect(page).toHaveURL(/user\/authorizationDenied/);
+        await expect(accessDeniedMessage(page)).toBeVisible();
+        await page.goto(mySubmissionsUrl(tag));
+        await expect(page).toHaveURL(/\/dashboard\/mySubmissions/);
+        const wizardNav = await expectImpersonating(page, scratchAuthor);
+        await wizardNav.getByRole('link', {name: `Logout as ${scratchAuthor}`}).first().click();
+        await expectAdminDashboard(page, tag);
+
         // Control: impersonate the Author again and type the copied sign-out
         // address instead: the Login page, signed out of both identities;
         // Users & Roles then shows the Login page too (Rules 4, 15).
@@ -1162,13 +1413,19 @@ test.describe('Login & sessions (U1)', () => {
         });
         const editorialPath = `/index.php/${PK}/en/dashboard/editorial?workflowSubmissionId=${seeded.submissionId}`;
         // A throwaway account holding a role only on a scratch press: out of
-        // the Press Manager's reach (spec fn-s).
+        // the Press Manager's reach (spec fn-s). Its number is the one that
+        // ends the address of its row's "Edit" page there, read as the Site
+        // Administrator, a manager of every scratch press (Rule 14b).
         const scratchTag = makeTag(testInfo, 'u1s8x');
-        const scratch = await ompApi.createContext({
+        await ompApi.createContext({
             tag: scratchTag,
             users: [{username: `rdr${scratchTag}`, roles: ['reader']}],
         });
-        const outOfReachId = scratch.users.find((user) => user.username === `rdr${scratchTag}`).id;
+        const adminPage = await freshPage({...ADMIN, contextPath: scratchTag});
+        await adminPage.goto(usersScreenUrl(scratchTag));
+        const outOfReachRow = userRow(adminPage, `rdr${scratchTag}@mail.test`);
+        await expect(outOfReachRow).toBeVisible();
+        const outOfReachNumber = await editPageNumber(adminPage, outOfReachRow);
 
         // Fresh sign-in: impersonation migrates the session it runs in.
         const page = await freshPage(EDITOR);
@@ -1282,30 +1539,12 @@ test.describe('Login & sessions (U1)', () => {
         await expect(userNav(page).locator('> button')).not.toHaveAccessibleName(/author\.alex/);
         await expectOwnSession(page);
 
-        // Press Manager, a hand-built address to an out-of-reach user: Login
-        // As on the Author's row of Users & Roles, the visited address copied
-        // (it ends in the Author's id), "Logout as", then the address with
-        // the scratch reader's id: the Rule 14 refusal, its causes and the
-        // link back to the users list.
+        // Press Manager, a hand-built address to an out-of-reach user: the
+        // seeded press's `login/signInAsUser/{number}` with the scratch
+        // account's number: the Rule 14b refusal, its causes and the link
+        // back to the users list.
         const managerPage = await freshPage(MANAGER);
-        await managerPage.goto(usersScreenUrl(PK));
-        await searchUsers(managerPage, 'Alex');
-        const copiedAddress = await loginAsFromUsersRow(managerPage, userRow(managerPage, 'Alex Author'));
-        expect(copiedAddress).toMatch(/\/login\/signInAsUser\/\d+$/);
-        await managerPage.waitForURL(/\/dashboard\/mySubmissions/, {
-            timeout: 20_000,
-            waitUntil: 'commit',
-        });
-        const wornNav = await expectImpersonating(managerPage, 'author.alex');
-        await wornNav.getByRole('link', {name: 'Logout as author.alex'}).first().click();
-        await managerPage.waitForURL(/\/dashboard\/editorial/, {
-            timeout: 20_000,
-            waitUntil: 'commit',
-        });
-        await expectOwnSession(managerPage);
-        const outOfReachAddress = copiedAddress.replace(/\d+$/, String(outOfReachId));
-        expect(outOfReachAddress).not.toBe(copiedAddress);
-        await managerPage.goto(outOfReachAddress);
+        await managerPage.goto(signInAsUserUrl(PK, outOfReachNumber));
         await expect(noAdminRightsMessage(managerPage)).toBeVisible();
         // The possible causes, listed: the opening sentence, the two
         // causes, and who can do it instead.
@@ -1320,10 +1559,15 @@ test.describe('Login & sessions (U1)', () => {
         );
         await expect(managerPage).not.toHaveURL(/dashboard/);
 
-        // Control: the copied number, the Author's own, impersonates the
-        // Author again and "Logout as {author}" returns the Press Manager;
-        // the refusal is the out-of-reach account's alone.
-        await managerPage.goto(copiedAddress);
+        // Control: "Edit" on the Author's row of Users & Roles, the number
+        // its address ends in, and the same address with that number: it
+        // impersonates the Author and "Logout as {author}" returns the Press
+        // Manager; the refusal is the out-of-reach account's alone.
+        await managerPage.goto(usersScreenUrl(PK));
+        await searchUsers(managerPage, 'Alex');
+        const authorNumber = await editPageNumber(managerPage, userRow(managerPage, 'Alex Author'));
+        expect(authorNumber).not.toBe(outOfReachNumber);
+        await managerPage.goto(signInAsUserUrl(PK, authorNumber));
         await managerPage.waitForURL(/\/dashboard\/mySubmissions/, {
             timeout: 20_000,
             waitUntil: 'commit',
@@ -1470,8 +1714,8 @@ test.describe('Login & sessions (U1)', () => {
         // the Dashboard opens, not the Login page; the user menu's "Edit
         // Profile" opens the profile, and Settings › Users & Roles opens,
         // the Author's row listed (Rule 5a).
-        expect(await endSession(ticked.context()), 'the ticked sign-in holds a remember cookie').toBe(true);
-        expect(await endSession(unticked.context()), 'the unticked sign-in holds none').toBe(false);
+        expect(await endSession(ticked), 'the ticked sign-in holds a remember cookie').toBe(true);
+        expect(await endSession(unticked), 'the unticked sign-in holds none').toBe(false);
         await ticked.goto(editorialUrl(tag));
         await expectEditorialDashboard(ticked);
         const nav = await openUserMenu(ticked);
@@ -1558,7 +1802,11 @@ test.describe('Login & sessions (U1)', () => {
         const first = watchFailures(await freshPage(), 'first browser', failures);
         const second = watchFailures(await freshPage(), 'second browser', failures);
         const third = watchFailures(await freshPage(), 'manager browser', failures);
+        const signInFrom = Date.now();
         await signInKept(first, author, {remember: true});
+        const signInTo = Date.now();
+        // The moment the first browser's "Keep me logged in" cookie ends.
+        const endAfterSignIn = await rememberCookieEnd(first.context());
         await signInKept(second, author, {remember: true});
         await signInKept(third, manager, {remember: true});
         const firstProfile = new ProfilePage(first, tag);
@@ -1574,9 +1822,14 @@ test.describe('Login & sessions (U1)', () => {
         await firstProfile.email().fill(newEmail);
         await firstProfile.save();
         await expect(firstProfile.pendingEmailNotice()).toBeVisible();
-        expect(await endSession(first.context()), 'the ticked sign-in holds a remember cookie').toBe(true);
+        expect(await endSession(first), 'the ticked sign-in holds a remember cookie').toBe(true);
         await first.reload();
         await expectProfileOpen(first, firstProfile);
+
+        // The 30 days after the email change: the cookie still ends when it
+        // did after the sign-in; neither the change nor the return moved it
+        // (Rule 5a).
+        expect(await rememberCookieEnd(first.context())).toBe(endAfterSignIn);
 
         // Changing the password in this browser, on the "Password" tab
         // (U03 Rule 10b): saved; the session ended again and the page
@@ -1587,11 +1840,22 @@ test.describe('Login & sessions (U1)', () => {
             await box.evaluate((el) => el.removeAttribute('maxlength'));
         }
         await firstProfile.fillPasswords({current: author.password, next: newPassword});
+        const changeFrom = Date.now();
         await firstProfile.save();
         await expect(firstProfile.toast).toContainText(SAVED_MESSAGE);
-        expect(await endSession(first.context()), 'the remember cookie is still held').toBe(true);
+        const changeTo = Date.now();
+        expect(await endSession(first), 'the remember cookie is still held').toBe(true);
         await first.reload();
         await expectProfileOpen(first, firstProfile);
+
+        // The 30 days after the password change: the cookie now ends later
+        // than it did after the sign-in, by the time between the two: the 30
+        // days started anew (Rule 5a). A second each way is the cookie's own
+        // rounding.
+        const movedBy = (await rememberCookieEnd(first.context())) - endAfterSignIn;
+        expect(movedBy).toBeGreaterThan(0);
+        expect(movedBy).toBeGreaterThanOrEqual((changeFrom - signInTo) / 1000 - 1);
+        expect(movedBy).toBeLessThanOrEqual((changeTo - signInFrom) / 1000 + 1);
 
         // The other browser of that password change: its reload shows the
         // Login page (Rule 5a).
@@ -1601,9 +1865,28 @@ test.describe('Login & sessions (U1)', () => {
         // "Logout" in the first browser; its session ended and the
         // profile's address opened again: the Login page (Rules 5a, 6).
         await logoutFromMenu(first);
-        await endSession(first.context());
+        await endSession(first);
         await first.goto(firstProfile.url());
         await expectLoginPage(first);
+
+        // "Logout" in the account's other browser: the Author signs in with
+        // the new password, the box ticked, in the second browser and in the
+        // first; "Logout" in the first. The second, reloaded, is still
+        // signed in (Rule 6); its session ended and the page reloaded: the
+        // Login page, the remember cookie it still holds no longer bringing
+        // the Author back (Rules 5a, 6).
+        await submitKept(second, author.username, newPassword, {remember: true});
+        await second.waitForURL(/\/user\/profile/, {timeout: 20_000, waitUntil: 'commit'});
+        await expectProfileOpen(second, secondProfile);
+        await submitKept(first, author.username, newPassword, {remember: true});
+        await first.waitForURL(/\/user\/profile/, {timeout: 20_000, waitUntil: 'commit'});
+        await expectProfileOpen(first, firstProfile);
+        await logoutFromMenu(first);
+        await second.reload();
+        await expectProfileOpen(second, secondProfile);
+        expect(await endSession(second), 'the second browser still holds its remember cookie').toBe(true);
+        await second.reload();
+        await expectLoginPage(second);
 
         // Disabling the account: in the second browser, on that Login page,
         // the Author signs in with the new password, the box ticked: the
@@ -1627,7 +1910,7 @@ test.describe('Login & sessions (U1)', () => {
         expect(await list.menuLabels(authorRow)).toContain('Enable User');
         // In the second browser, the session ended and the page reloaded:
         // the Login page (Rule 5a).
-        expect(await endSession(second.context()), 'the ticked sign-in holds a remember cookie').toBe(true);
+        expect(await endSession(second), 'the ticked sign-in holds a remember cookie').toBe(true);
         await second.reload();
         await expectLoginPage(second);
 

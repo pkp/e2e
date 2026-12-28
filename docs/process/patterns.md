@@ -317,6 +317,12 @@ wait on `animationend`, and a true 0 can mean the event never fires.
   force is needed (a box under a styled label, a greyed control), it lives
   in a page object that calls `motionEnded(locator)` (`support/motion.js`)
   on its target first.
+- **A session ended by dropping its cookie needs a quiet page first.**
+  Every answer of the site sets the session cookie again, so one still on
+  its way (the profile asks for its notifications after its heading shows)
+  brings the session back. `LoginPage.endSession()` waits for the page's
+  own requests first; build the `LoginPage` before the page's first
+  address, since the count starts there.
 - **Auth-style redirects**:
   `page.waitForURL(url => !url.pathname.includes('/login'), {waitUntil: 'commit'})`. The default `'load'` is fragile under parallel load
   because Vue dashboards fan out XHRs. `'commit'` fires on the URL change.
