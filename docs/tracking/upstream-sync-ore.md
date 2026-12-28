@@ -58,7 +58,7 @@ The folder was copied from the pkp-e2e `ore` branch at `918eeb34` (2026-11-12, U
 
 ## Read log
 
-- **2026-12-28 — PR review rounds 1 and 2 of pkp/pkp-lib#11107 into `ore` (ojs#6338, at round 2 `35db6bcd0a`, VM s4 and s3): the same patch as `main`'s; the entry is in `upstream-sync.md`. Not merged; baselines not advanced.**
+- **2026-12-28 — PR review rounds 1 to 3 of pkp/pkp-lib#11107 into `ore` (ojs#6338, `35db6bcd0a` since round 2, VM s4, s3 and s1): the same patch as `main`'s; the entry is in `upstream-sync.md`. Not merged; baselines not advanced.**
 - **2026-12-28 (daily session, VM s0) — ojs `ore`, pkp-lib `ore` and ui-library `ore` unchanged since the baselines; no plugin pointer moved. Nothing to read; baselines stand.**
   - Runs: pkp/ojs hook at `1903fc4e73` [51426760227](https://github.com/pkp/ojs/actions/runs/51426760227) green; nightly `ojs-ore` in [52216980456](https://github.com/pkp/e2e/actions/runs/52216980456) (pkp-e2e `e3adda582`) green.
   - Shared submodules (`bin/ore-shared-check.js`): the same fifteen ahead, no pointer moved on either side since 2026-12-24; browse still Open above.
