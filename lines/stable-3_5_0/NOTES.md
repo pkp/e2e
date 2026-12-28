@@ -345,3 +345,12 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   or not the window is finished (U22's spec, Rule 7a).
 - **The "Cancel Reviewer" window's form** is `form#unassignReviewerForm`; `main`'s
   `form#cancelReviewForm` never appears.
+- **Seed keys**: a submission takes `keywords`, `subjects`, `categories` and `datePublished` at the
+  top level, and a `metadata` key on it answers 400. A scheduled book or preprint is
+  `published: true` with a future `datePublished`.
+- **"Assign Participant"** opens on the people of the first role in its list; choosing another role
+  changes nothing until "Search" is pressed.
+- **A preprint draft** needs a galley before the wizard lets it be submitted.
+- **The filters and the sort of a submissions list** stay when another view is chosen; a search
+  narrows as keys are typed, with no Enter and no chip, and there is no "Search submissions" box in
+  the sidebar (U23's spec, Rules 5 to 8).
