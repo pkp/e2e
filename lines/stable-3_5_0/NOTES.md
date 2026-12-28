@@ -304,3 +304,11 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   emailed, and one ticked alone keeps the managers from being told (U16's A31).
 - **With one section open** the start form has no "Section" choice and shows no policy;
   the first entry of `sections[]` keeps the default policy when it names none.
+- **A context's RSS 2.0 feed** answers 500 until something is published there (U18's
+  spec, A1). The headless browser shows that, and any other error answer with no content,
+  as a blank page; a full Chromium or Firefox shows its own error page.
+- **A submission's last change**, which the web feeds sort by, is the moment it was
+  submitted: publishing does not move it, on a journal either, while "Unassign Reviewer",
+  "Reinstate Reviewer" and a changed submission language do (U18's spec, Rules 4a, 4c).
+- **An older window's text box** counts as changed only once it has been left: leaving the
+  page, Escape or a press beside the window asks nothing while the caret is still in it.
