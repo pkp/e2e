@@ -20,6 +20,9 @@ back after the idle limit is signed in again, and does not meet this
 fault. The Steps now untick the box, and the Impact says who still meets
 the fault.
 
+Update 2026-12-28: the fix leaves the "Tasks" window empty when that
+window's own server error is fixed too ("What goes with it").
+
 ## Summary
 
 Once a user's session has ended (after the idle limit of a sign-in made
@@ -312,10 +315,16 @@ in and out.
   ([U03 A26](https://github.com/pkp/e2e/blob/main/docs/specs/U03-user-profile.md#a26))
   no longer shows after a session ends; that report's missing locale key
   stays a fault of its own.
-- Not checked: how a side window (a modal) or a link action, such as a
-  confirm-and-delete, handles an answer of `status: true` that carries
-  only a `redirectRequested` event and no `content`. The trial covered a
-  list's fetch, a tab, a form's "Save" and a file link.
+- A window opened from the page needs handling too. The "Tasks" window
+  fails with a server error today
+  ([pkp-e2e#1318](https://github.com/pkp/e2e/issues/1318)); with that
+  report's fix and this one both in (tried on OJS), it opens empty and
+  without a message, because the window cannot show the Login page it
+  receives (`lib/ui-library/src/components/Modal/AjaxModalWrapper.vue`).
+- Not checked: how a link action, such as a confirm-and-delete, handles
+  an answer of `status: true` that carries only a `redirectRequested`
+  event and no `content`. The trial covered a list's fetch, a tab, a
+  form's "Save" and a file link.
 - 3.5 has the same method, and the diff applies there with an offset.
   3.4 has `app('request')`, but it returns the `PKPRequest` (bound so in
   `PKPContainer`), which has no `expectsJson()`, so the diff as written
