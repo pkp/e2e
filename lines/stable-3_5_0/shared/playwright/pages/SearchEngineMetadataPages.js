@@ -2,8 +2,8 @@
  * @file shared/playwright/pages/SearchEngineMetadataPages.js
  *
  * Page objects for U20 "Search-engine metadata & analytics"
- * (docs/specs/U20-search-engine-metadata-and-analytics.md), shared by the
- * OJS, OMP and OPS suites. App-neutral: the sitemap, the page head, the
+ * (lines/stable-3_5_0/docs/specs/U20-search-engine-metadata-and-analytics.md),
+ * shared by the OJS, OMP and OPS suites of stable-3_5_0. App-neutral: the sitemap, the page head, the
  * "Search Indexing" form and the plugin grid are lib/pkp's; every on-screen
  * word that differs per app (the wizard's first tab, "…of the journal…")
  * is passed in by the suite.
@@ -18,9 +18,15 @@
  * - readSource / metaContents / metasMatching / linksOf / headAsBuilt — a
  *   page's source as "view source" shows it (the navigation's raw answer),
  *   its `<meta>` and `<link>` tags, and the head as the browser built it.
+ * - downloadFrom / followOffSite — an address that saves a file, and one that
+ *   leads on to another site, which is answered on the machine.
+ * - expectNotFound — the "404 Not Found" page, on a source already read.
+ * - typePrefixAndItalicWord — the workflow's "Title & Abstract": "Prefix"
+ *   typed and one word of "Title" put in italics (the suite presses "Save").
  * - SearchIndexingForm — the "Search Indexing" form (Settings ›
  *   Distribution, or the Settings Wizard's side tab): its intro, the
- *   "sitemap" link, the two boxes, their help texts, "Save" and "Saved".
+ *   "sitemap" link, the two boxes, their help texts, "Save" and "Saved";
+ *   `inLanguage` shows another form language's two boxes.
  * - PluginRow — one row of Settings › Website › "Plugins" › "Installed
  *   Plugins" by plugin id: its category, its box (with the "Disable"
  *   question), the page's notice, the arrow and the links under it.
@@ -28,13 +34,14 @@
  * - HostedContexts — Administration › "Hosted Journals" and the Settings
  *   Wizard's "Search Indexing" side tab.
  *
- * DOM shapes from the U20 claim check (.reports/U20/screen-notes.md, the
- * kept scripts under shared/playwright/checks/U20/) and the OJS suite's
- * runs, 2026-09-26.
+ * DOM shapes from the U20 claim check on this version (the kept scripts under
+ * lines/stable-3_5_0/shared/playwright/checks/U20-stable-3_5_0/) and the
+ * suites' runs, 2026-12-28.
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {waitForJQueryIdle} = require('../support/legacy.js');
+const {waitForEditorReady} = require('../support/richtext.js');
 
 const T = 30_000;
 
@@ -59,6 +66,7 @@ const TEXT = {
     requiredNote: 'Required fields are marked with an asterisk: *',
     required: 'This field is required.',
     gtagScript: 'https://www.googletagmanager.com/gtag/js?id=',
+    notFound: '404 Not Found',
     xmlViewer: 'This XML file does not appear to have any style information associated with it.',
 };
 
@@ -79,9 +87,9 @@ function sitemapPath(contextPath, {locale = ''} = {}) {
     return `/index.php/${contextPath}${locale ? `/${locale}` : ''}/sitemap`;
 }
 
-/** The site's index of sitemaps. */
-function siteIndexPath() {
-    return '/index.php/index/sitemap';
+/** The site's index of sitemaps, with a language segment when given. */
+function siteIndexPath({locale = ''} = {}) {
+    return sitemapPath('index', {locale});
 }
 
 /** The path of an absolute address (or the address itself when it has no host). */
@@ -234,6 +242,93 @@ function linksOf(source, rel) {
 }
 
 /**
+ * The page just read with `readSource` is the "404 Not Found" page: its
+ * answer and its heading.
+ */
+async function expectNotFound(page, source) {
+    expect(source.status, source.url).toBe(404);
+    await expect(page.getByRole('heading', {name: TEXT.notFound}).first()).toBeVisible({timeout: T});
+}
+
+/**
+ * Open an address the browser saves as a file; returns the file's name.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} url
+ */
+async function downloadFrom(page, url) {
+    const started = page.waitForEvent('download', {timeout: T});
+    started.catch(() => {});
+    // A navigation that turns into a download never commits, and `goto` says so.
+    await page.goto(url).catch((error) => {
+        if (!/Download is starting|ERR_ABORTED/.test(String(error))) throw error;
+    });
+    return (await started).suggestedFilename();
+}
+
+/**
+ * Open an address of the app that leads on to another site, and land there
+ * with nothing leaving the machine. Playwright routes only the first request
+ * of a redirect chain, so a stub of the other site alone would let the
+ * redirected one out: the app's answer is fetched without following it, and
+ * a page that goes on to its "Location" takes its place, a navigation of its
+ * own that the stub answers. Returns {status, location} of the app's answer.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} path the app's address (a path)
+ * @param {string} target the other site's address the browser should land on
+ */
+async function followOffSite(page, path, target) {
+    const offSite = `${new URL(target).origin}/**`;
+    const own = (url) => url.pathname === path;
+    let answer = null;
+    const stub = (route) => route.fulfill({status: 200, contentType: 'text/html', body: '<html><body>elsewhere</body></html>'});
+    const hop = async (route) => {
+        const response = await route.fetch({maxRedirects: 0});
+        answer = {status: response.status(), location: response.headers().location || null};
+        const next = JSON.stringify(answer.location || 'about:blank');
+        await route.fulfill({status: 200, contentType: 'text/html', body: `<script>location.replace(${next})</script>`});
+    };
+    await page.route(offSite, stub);
+    await page.route(own, hop);
+    try {
+        await page.goto(path, {waitUntil: 'commit'});
+        await expect(page).toHaveURL(target, {timeout: T});
+    } finally {
+        await page.unroute(own, hop);
+        await page.unroute(offSite, stub);
+    }
+    return answer;
+}
+
+/**
+ * On an open "Title & Abstract" page, type `prefix` in "Prefix" and put the
+ * last word of "Title", `word`, in italics with the editor's own shortcut.
+ * "Save" is the caller's, through its app's own page object.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {{prefix: string, word: string, locale?: string}} options
+ */
+async function typePrefixAndItalicWord(page, {prefix, word, locale = 'en'}) {
+    const titleId = `titleAbstract-title-control-${locale}`;
+    await waitForEditorReady(page, titleId);
+    const prefixBox = page.locator(`[id="titleAbstract-prefix-control-${locale}"]`);
+    await prefixBox.fill(prefix);
+    await expect(prefixBox).toHaveValue(prefix);
+    const body = page.frameLocator(`[id="${titleId}_ifr"]`).locator('body');
+    await body.click();
+    await body.press('ControlOrMeta+End');
+    await body.press('ControlOrMeta+Shift+ArrowLeft');
+    // @ts-ignore tinymce is the page's global
+    const selected = () => page.evaluate((id) => window.tinymce.get(id).selection.getContent({format: 'text'}), titleId);
+    // @ts-ignore tinymce is the page's global
+    const html = () => page.evaluate((id) => window.tinymce.get(id).getContent(), titleId);
+    await expect.poll(selected, {timeout: T}).toBe(word);
+    await body.press('ControlOrMeta+i');
+    await expect.poll(html, {timeout: T}).toMatch(new RegExp(`<(em|i)>${word}</\\1>`));
+}
+
+/**
  * The head as the browser built it (the element inspector's view): how
  * many style sheets and language links sit in the head and in the body,
  * the body's first lines of text, and where a text node of the body that
@@ -295,8 +390,8 @@ class SearchIndexingForm extends BasePage {
         super(page);
         this.form = page.locator('form').filter({has: page.locator('[id^="searchIndexing-searchDescription-control"]')}).first();
         this.group = this.form.getByRole('group', {name: TEXT.indexingTab, exact: true});
-        this.heading = this.form.locator('.pkpFormGroup__heading > div').first();
-        this.intro = this.form.locator('.pkpFormGroup__heading > div').nth(1);
+        this.heading = this.form.locator('.pkpFormGroup__heading > legend');
+        this.intro = this.form.locator('.pkpFormGroup__description');
         this.sitemapLink = this.form.getByRole('link', {name: 'sitemap', exact: true});
         this.description = this.form.locator(`[id="searchIndexing-searchDescription-control-${locale}"]`);
         this.customTags = this.form.locator(`[id="searchIndexing-customHeaders-control-${locale}"]`);
@@ -311,6 +406,33 @@ class SearchIndexingForm extends BasePage {
         return this.form
             .locator(`label[for="searchIndexing-${field}-control-${locale}"]`)
             .locator('xpath=following-sibling::span[contains(@class, "tooltipButton")][1]');
+    }
+
+    /**
+     * Another form language's two boxes, shown by that language's button
+     * above the form unless they show already. Returns {description,
+     * customTags, descriptionLabel, customTagsLabel}, the labels as a
+     * sighted reader has them (the screen-reader words are apart).
+     *
+     * @param {string} language the button's word ("French")
+     * @param {string} locale the boxes' language code (`fr_CA`)
+     */
+    async inLanguage(language, locale) {
+        const box = (field) => this.form.locator(`[id="searchIndexing-${field}-control-${locale}"]`);
+        const label = (field) =>
+            this.form.locator(`label[for="searchIndexing-${field}-control-${locale}"] > span:not(.-screenReader)`);
+        const shown = {
+            description: box('searchDescription'),
+            customTags: box('customHeaders'),
+            descriptionLabel: label('searchDescription'),
+            customTagsLabel: label('customHeaders'),
+        };
+        if (!(await shown.description.isVisible())) {
+            await this.form.getByRole('button', {name: language, exact: true}).click();
+        }
+        await expect(shown.description).toBeVisible({timeout: T});
+        await expect(shown.customTags).toBeVisible({timeout: T});
+        return shown;
     }
 
     /** Wait until the form is on screen. */
@@ -330,8 +452,13 @@ class SearchIndexingForm extends BasePage {
         return text;
     }
 
-    /** Press "Save" and wait for the save's answer and "Saved" beside the button; returns the status code. */
+    /**
+     * Press "Save" and wait for the save's answer and "Saved" beside the
+     * button; returns the status code. An earlier save's "Saved" is waited
+     * out first, so the one read is this save's.
+     */
     async save() {
+        await expect(this.savedStatus).toHaveCount(0, {timeout: T});
         const answered = this.page.waitForResponse(
             (r) => /\/api\/v1\/contexts\/\d+/.test(r.url()) && r.request().method() === 'POST',
             {timeout: T}
@@ -349,7 +476,8 @@ class SearchIndexingForm extends BasePage {
 class DistributionSettings extends BasePage {
     /**
      * @param {import('@playwright/test').Page} page
-     * @param {string} contextPath
+     * @param {string} contextPath `{path}`, or `{path}/{locale}` where the
+     *   context has several interface languages
      */
     constructor(page, contextPath) {
         super(page);
@@ -692,6 +820,10 @@ module.exports = {
     metaContents,
     metasMatching,
     linksOf,
+    expectNotFound,
+    downloadFrom,
+    followOffSite,
+    typePrefixAndItalicWord,
     headAsBuilt,
     SearchIndexingForm,
     DistributionSettings,

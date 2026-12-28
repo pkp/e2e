@@ -470,6 +470,38 @@ exports.IssuesScreen = class IssuesScreen extends BasePage {
         await expect(list.getByRole('link', {name: issue.replace(/ \(\d+\)$/, ''), exact: true})).toBeVisible({timeout: 30_000});
     }
 
+    /**
+     * "Back Issues" › the arrow on an issue's row › "Edit" › "Issue Data":
+     * type a "URL Path" and "Save"; the window, opened again, holds it.
+     */
+    async setUrlPath(issue, urlPath) {
+        const {window, box} = await this.openUrlPathBox(issue);
+        await box.fill(urlPath);
+        const saved = this.page.waitForResponse(
+            (r) => r.request().method() === 'POST' && /update-issue/.test(r.url()),
+            {timeout: 30_000}
+        );
+        await window.locator('form#issueForm').getByRole('button', {name: 'Save', exact: true}).click();
+        expect((await saved).ok(), 'the "Issue Data" save').toBe(true);
+        await waitForJQueryIdle(this.page);
+        const again = await this.openUrlPathBox(issue);
+        await expect(again.box).toHaveValue(urlPath, {timeout: 30_000});
+    }
+
+    /** "Back Issues" › an issue's "Edit" window on "Issue Data", with its "URL Path" box. */
+    async openUrlPathBox(issue) {
+        const panel = await this.open('Back Issues');
+        const row = panel.locator('tr.gridRow').filter({hasText: issue});
+        await row.locator('a.show_extras').click();
+        await row.locator('xpath=following-sibling::tr[1]').getByRole('link', {name: 'Edit', exact: true}).click();
+        const window = this.page.getByRole('dialog', {name: /^Issue Management/});
+        await window.getByRole('tab', {name: 'Issue Data', exact: true}).click();
+        const box = window.locator('form#issueForm input[name="urlPath"]');
+        await expect(box).toBeVisible({timeout: 30_000});
+        await waitForLegacyFormSettled(this.page, window);
+        return {window, box};
+    }
+
     /** "Future Issues": delete an issue. */
     async deleteFuture(issue) {
         await this.act('Future Issues', issue, 'Delete');

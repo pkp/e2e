@@ -325,3 +325,12 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   finishes and leaves it without its user groups (U59's row): use one without a file.
 - **An uploaded JATS file** is read from an article's galley of a main-text component, not
   from the workflow's "JATS XML" page (U19's spec, Rule 22).
+- **The "404 Not Found" page** carries none of the head's tags and no analytics script, so a
+  read of a page's source there finds nothing (U20's spec, Rule 7).
+- **A setting filled in the second language alone** shows on the primary language's pages too
+  ("Description", "Custom Tags": U20's spec, Rules 9, 10).
+- **On a preprint server only a PDF galley has a view page**: an HTML galley's link, and its
+  view address, download the file (U20's spec, Rule 13).
+- **A press's chapter gets a DOI at publishing** only while its own-page box is ticked, and a
+  chapter with a DOI has its page whatever the box says (U20's spec, Settings bullet 15). The
+  submission key `mediaFiles` answers 500 on a press.
