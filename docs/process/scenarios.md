@@ -2333,7 +2333,8 @@ the landing page's "Additional Files". A `urlRemote` galley takes neither (the
 window hides "URL Path" once the remote box is ticked and opens no wizard):
 both are 400s there. OJS has `article.xml` too, a small JATS article ("A JATS
 fixture article", an abstract, one section, one reference) for an XML galley,
-which the "eLife Lens Article Viewer" lays out on the journal's page; a
+which the "eLife Lens Article Viewer" lays out on the journal's page (the
+3.5 folder has the same file for OMP); a
 preprint server has no XML reader, so OPS has no XML fixture, and no
 `notes.md` either (its text fixture is `not-an-image.txt`).
 
