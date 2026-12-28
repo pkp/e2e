@@ -1,0 +1,147 @@
+--- a/lib/pkp/classes/security/authorization/NoteAccessPolicy.php
++++ b/lib/pkp/classes/security/authorization/NoteAccessPolicy.php
+@@ -21,6 +21,8 @@
+ 
+ use APP\core\Application;
+ use APP\core\Request;
++use APP\facades\Repo;
++use PKP\controllers\grid\queries\QueriesAccessHelper;
+ use PKP\core\PKPRequest;
+ use PKP\note\Note;
+ 
+@@ -89,10 +91,14 @@
+             return AuthorizationPolicy::AUTHORIZATION_DENY;
+         }
+ 
+-        // Notes can only be edited by their original creators
++        // Notes can only be edited by their original creators, except a discussion's first note,
++        // which anyone who may edit the discussion may edit too
+         if ($this->_accessMode === self::NOTE_ACCESS_WRITE
+                 && $note->userId != $this->_request->getUser()->getId()) {
+-            return AuthorizationPolicy::AUTHORIZATION_DENY;
++            $accessHelper = new QueriesAccessHelper($this->getAuthorizedContext(), $this->_request->getUser());
++            if (Repo::note()->getHeadNote($query->id)?->id !== $note->id || !$accessHelper->getCanEdit($query->id)) {
++                return AuthorizationPolicy::AUTHORIZATION_DENY;
++            }
+         }
+ 
+         $this->addAuthorizedContextObject(Application::ASSOC_TYPE_NOTE, $note);
+--- /dev/null
++++ b/lib/pkp/tests/classes/security/authorization/NoteAccessPolicyTest.php
+@@ -0,0 +1,116 @@
++<?php
++
++/**
++ * @file tests/classes/security/authorization/NoteAccessPolicyTest.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class NoteAccessPolicyTest
++ *
++ * @brief Test class for the NoteAccessPolicy class: who may write to a discussion's notes
++ */
++
++namespace PKP\tests\classes\security\authorization;
++
++use APP\core\Application;
++use APP\core\Request;
++use APP\submission\Submission;
++use Illuminate\Support\Facades\DB;
++use PHPUnit\Framework\Attributes\CoversClass;
++use PKP\note\Note;
++use PKP\query\Query;
++use PKP\security\authorization\AuthorizationPolicy;
++use PKP\security\authorization\NoteAccessPolicy;
++use PKP\security\Role;
++use PKP\tests\PKPTestCase;
++use PKP\user\User;
++
++#[CoversClass(NoteAccessPolicy::class)]
++class NoteAccessPolicyTest extends PKPTestCase
++{
++    private Submission $submission;
++    private Query $query;
++    private Note $headNote;
++    private Note $reply;
++    private int $writerId;
++    private int $otherId;
++
++    protected function setUp(): void
++    {
++        parent::setUp();
++        DB::beginTransaction();
++
++        // The notes need two existing users; everything is rolled back in tearDown()
++        [$this->writerId, $this->otherId] = DB::table('users')->orderBy('user_id')->limit(2)->pluck('user_id')->all();
++        $this->submission = new Submission();
++        $this->submission->setId(987654);
++        $this->query = Query::create([
++            'assocType' => Application::ASSOC_TYPE_SUBMISSION,
++            'assocId' => $this->submission->getId(),
++            'stageId' => WORKFLOW_STAGE_ID_PRODUCTION,
++            'seq' => 1,
++        ]);
++        $this->headNote = $this->createNote('2026-01-01 10:00:00');
++        $this->reply = $this->createNote('2026-01-01 11:00:00');
++    }
++
++    protected function tearDown(): void
++    {
++        DB::rollBack();
++        parent::tearDown();
++    }
++
++    private function createNote(string $date): Note
++    {
++        $note = Note::create([
++            'userId' => $this->writerId,
++            'assocType' => Application::ASSOC_TYPE_QUERY,
++            'assocId' => $this->query->id,
++        ]);
++        Note::where('note_id', $note->id)->update(['date_created' => $date]);
++        return $note;
++    }
++
++    private function getWriteEffect(Note $note, int $userId, int $roleId): int
++    {
++        $user = new User();
++        $user->setId($userId);
++        $request = $this->getMockBuilder(Request::class)->onlyMethods(['getUser'])->getMock();
++        $request->method('getUser')->willReturn($user);
++
++        $policy = new NoteAccessPolicy($request, $note->id, NoteAccessPolicy::NOTE_ACCESS_WRITE);
++        $context = [
++            Application::ASSOC_TYPE_QUERY => $this->query,
++            Application::ASSOC_TYPE_SUBMISSION => $this->submission,
++            Application::ASSOC_TYPE_ACCESSIBLE_WORKFLOW_STAGES => [WORKFLOW_STAGE_ID_PRODUCTION => [$roleId]],
++        ];
++        $policy->setAuthorizedContext($context);
++        return $policy->effect();
++    }
++
++    public function testWriterMayEditOwnNotes()
++    {
++        foreach ([$this->headNote, $this->reply] as $note) {
++            self::assertEquals(AuthorizationPolicy::AUTHORIZATION_PERMIT, $this->getWriteEffect($note, $this->writerId, Role::ROLE_ID_AUTHOR));
++        }
++    }
++
++    public function testEditorsMayEditOnlyTheFirstNoteOfOthers()
++    {
++        foreach ([Role::ROLE_ID_MANAGER, Role::ROLE_ID_SITE_ADMIN, Role::ROLE_ID_SUB_EDITOR] as $roleId) {
++            self::assertEquals(AuthorizationPolicy::AUTHORIZATION_PERMIT, $this->getWriteEffect($this->headNote, $this->otherId, $roleId));
++            self::assertEquals(AuthorizationPolicy::AUTHORIZATION_DENY, $this->getWriteEffect($this->reply, $this->otherId, $roleId));
++        }
++    }
++
++    public function testOtherRolesMayNotEditNotesOfOthers()
++    {
++        foreach ([Role::ROLE_ID_ASSISTANT, Role::ROLE_ID_AUTHOR, Role::ROLE_ID_REVIEWER] as $roleId) {
++            foreach ([$this->headNote, $this->reply] as $note) {
++                self::assertEquals(AuthorizationPolicy::AUTHORIZATION_DENY, $this->getWriteEffect($note, $this->otherId, $roleId));
++            }
++        }
++    }
++}
