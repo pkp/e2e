@@ -261,6 +261,12 @@ instead).
     stays about five seconds, so a read of "Your changes have been saved."
     after a second save can find the first save's notice. Read the save's
     response status first, or wait for the earlier notice to go.
+20. **A rich-text field is ready when its frame shows.** The first
+    `<field>` element is a hidden textarea behind the editor: wait for
+    `<field>-control-<locale>_ifr`, never for the textarea.
+21. **Every `Form.vue` form carries an undrawn submit input**
+    (pkp-lib#9884), so an exact count of a form's fields reads one too
+    many: leave `input[type="submit"]` out of the count.
 
 ## Fixture selection
 
@@ -1047,6 +1053,29 @@ defaults"), counted apart.
   `require('../../../probe')`. `npm run lint:probe-imports` fails when
   `playwright/probe` appears under `apps/` or
   `shared/playwright/{tests,pages,support}`.
+- **A workflow opened by address** can come up on another entry than its
+  `workflowMenuKey` names (seen once, OJS `main`), so press the menu
+  entry after opening it. Pressing the review stage's own entry folds
+  its rounds, and a press has a "Review Round 1" under both review
+  stages: find a round under its stage, and press the rounds first.
+- **Another language stays.** After a page under `/fr_CA/` the session
+  is French, and an address without a language opens in French. Read
+  such a page in a browser of its own, or put `/en/` in every
+  back-office address of the walk.
+- **An empty error answer** is a blank page in the headless browser only;
+  a full Chromium or Firefox shows its own error page. Look once in a full
+  browser before a spec or a report says "blank page".
+- **An OAI-PMH answer** is compared by its sorted lines without the
+  dates, the raw answer kept beside: a press gives a field's languages
+  in no fixed order.
+- **A dataset fleet's submission form** wants a "Submission Language"
+  ("English") before "Begin Submission". `fleetMail` keeps only
+  messages that name the fleet's address, which a decision's email need
+  not: check a "no mail" reading against a control that sends one
+  (`app.mail`).
+- **A secret is masked in the strings** given to `record()`, never in the
+  JSON text it writes: a pattern over the text can eat an escaped quote
+  and leave a file nothing can parse.
 - **A run longer than the Bash tool's 600 s cap** is started with the
   tool's own `run_in_background` and a 7200000 `timeout` (the default
   is 30 minutes), never `nohup … &`. Outside the agent tool it runs
