@@ -121,7 +121,10 @@ instead).
      300 ms timer whose `focus()` on the opener scrolls the page back for
      good and takes the keys typed meanwhile; a press in that time can be
      lost without a sound, since Playwright checks the target on the
-     button-down only. Only a quick runner fails. A page object that closes
+     button-down only. The page's own legacy buttons, "Delete" again
+     included, look enabled at once and swallow the click until then; the
+     focus returning to the opener (`toBeFocused()`) is the sign that the
+     teardown is over. Only a quick runner fails. A page object that closes
      such a window, or answers such a confirmation, returns after
      `pastLegacyModalCleanup(page)` (`support/legacy.js`), as
      `ReviewWizardPage.answerSubmitConfirm()` does; a test never presses

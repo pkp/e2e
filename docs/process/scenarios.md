@@ -179,9 +179,7 @@ a key built later is deleted from this list.
 - Submission: `contributors[].creditRoles` (a contributor's CRediT roles with
   their degrees; U48's generated "JATS XML" read of a role and its degree
   waits under "No seed" for it).
-- Submission: `contributors[].orcid` and `contributors[].orcidIsVerified` (an
-  iD on a contributor other than the submitter, as `author` takes them; the
-  publish window's ORCID warnings need two such people); `galleys[]` with a
+- Submission: `galleys[]` with a
   dependent file (added on screen before the publish: a published version's
   galley window offers no "Upload File" on OJS and OPS).
 - User: `users[].country` (the profile's country; a contributor copied from a
@@ -2142,8 +2140,8 @@ has since dropped as expired, a state a deposit produces, has no key.
 
 `contributors[]` (the three apps): people with no account on the version's
 Contributors list, each
-`{givenName, familyName?, email, country?, competingInterests?}`, added
-after the submitter's own entry in list order, the way the wizard's
+`{givenName, familyName?, email, country?, competingInterests?, orcid?, orcidIsVerified?}`,
+added after the submitter's own entry in list order, the way the wizard's
 "Contributors" step adds them: "Add Contributor", a "Person" with "Given
 Name", "Family Name", "Email", "Country" (default `CA`, "Canada") and
 "Contributor Roles" › "Author" ticked, "Save", as the submitter, before the
@@ -2159,6 +2157,11 @@ settings, its role, its CRediT rows) equal the screen's, the Activity Log
 unchanged (three apps driven). The response lists `contributors` (`id`,
 `email`, in the order seeded). An address is what `chapters[].authors` (OMP)
 names a `contributors[]` entry by; the submitter is named by username.
+
+`orcid` and `orcidIsVerified` give the person an iD in the state the `author`
+key gives the submitter's: a full iD address, unauthenticated unless
+`orcidIsVerified` is true, and then with the access token a completed sign-in
+stores. `orcidIsVerified` without `orcid` is a 400.
 
 `competingInterests` is the window's "Competing Interests" box: a string,
 taken in the submission's language, or a locale map
