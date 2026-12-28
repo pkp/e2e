@@ -354,3 +354,11 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **The filters and the sort of a submissions list** stay when another view is chosen; a search
   narrows as keys are typed, with no Enter and no chip, and there is no "Search submissions" box in
   the sidebar (U23's spec, Rules 5 to 8).
+- **A stage's panel headings** are `h3`, but its discussions list ("Pre-Review Discussions", on a preprint
+  server "Discussions") is an older table headed by an `h4` that loads last: `WorkflowPage.expectPanelHeadings()`
+  misses it, `expectStagePanels()` reads it.
+- **The decision buttons of a stage** stand at the top of the right-hand column, above "Participants", and an
+  editor limited to recommendations keeps the send-to-review one on a declined submission (U25's spec, Rules 1c,
+  4, A4).
+- **An assigned Funding Coordinator** gets an "Error" dialog on "Submission" while "Reviewer Suggestion at
+  Submission" is on (U25's spec, Rule 1e): press its "OK" first.

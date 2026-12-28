@@ -12,9 +12,10 @@
  *   shared frame (`shared/playwright/pages/WorkflowPage.js`, held as
  *   `frame`), the Submission stage's reads of U25: the stage label, the
  *   status box above "Submission Files" or its absence, the exact ordered
- *   panel headings, the action region's buttons, the "Schedule For
- *   Publication" press to "Title & Abstract" and the return to
- *   "Submission", the "Reviewers Suggested by Author" panel, Delete; and,
+ *   panel headings, the action region's buttons and those above
+ *   "Participants", the "Submission Files" list, the return to
+ *   "Submission", the "Reviewers Suggested by Author" panel, Delete and
+ *   its refusals; and,
  *   for U34 (2026-09-20), what a decision scenario reads around the wizard:
  *   the exact decision-button list, the "Request Revisions" choice window,
  *   the minimum-reviews dialog, the "Recommendation" box and "Change
@@ -61,6 +62,7 @@ const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
 const {WorkflowPage: WorkflowFrame} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {SuggestedReviewersPanel, SUGGESTED_PANEL_HEADING} =
     require('../../../../shared/playwright/pages/ReviewerSuggestionPages.js');
+const {FileList} = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {getPassword} = require('../../../../shared/playwright/data/users.js');
 const {workflowAddress} = require('../../../../shared/playwright/support/workflow-address.js');
@@ -227,7 +229,7 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
     }
 
     // ---------------------------------------------------------------------
-    // The Submission stage (U25): stage label, status box, panels, shortcut
+    // The Submission stage (U25): stage label, status box, panels, buttons
     // ---------------------------------------------------------------------
 
     /** The stage label under the title reads exactly this ("Submission", "Declined", …). */
@@ -249,12 +251,12 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         await this.frame.expectStatusAbovePanel(body, 'Submission Files');
     }
 
-    /** The open panel's level-3 headings are exactly these, in order (U25 Rules 1, 10). */
-    async expectPanelHeadings(labels) {
-        await this.frame.expectPanelHeadings(labels);
+    /** The stage's panels are exactly these, in order, by their headings; a status box reads "Status" (U25 Rules 1, 8, 10). */
+    async expectStagePanels(labels) {
+        await this.frame.expectStagePanels(labels);
     }
 
-    /** A button of the stage's action region, by exact label (decision buttons and the shortcut). */
+    /** A button of the stage's action region, by exact label. */
     actionButton(label) {
         return this.frame.actionButton(label);
     }
@@ -264,9 +266,40 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         return this.frame.actionButtonLabels();
     }
 
-    /** Press "Schedule For Publication": the panel moves to "Publication: Title & Abstract" (U25 Rule 7). */
-    async pressScheduleForPublication() {
-        await this.frame.pressShortcutToPage('Schedule For Publication', 'Title & Abstract');
+    /** The buttons above "Participants" are exactly these, top to bottom; `[]` says none (U25 Rules 1c, 7, 9). */
+    async expectButtonsAboveParticipants(labels) {
+        await this.frame.expectButtonsAboveParticipants(labels);
+    }
+
+    /**
+     * The author's view has no button of the editors (U25 Rule 10): no
+     * action region, no right-hand column, and none of `labels` anywhere in
+     * the panel. An absence read, bounded by the language line; the caller
+     * reads the panels first.
+     */
+    async expectNoEditorialButtons(labels) {
+        await expect(this.frame.languageLine()).toBeVisible({timeout: 30_000});
+        await expect(this.frame.actionItems()).toHaveCount(0);
+        await expect(this.frame.secondaryColumn()).toHaveCount(0);
+        for (const label of labels) {
+            await expect(this.frame.dialog().getByRole('button', {name: label, exact: true})).toHaveCount(0);
+        }
+    }
+
+    /** The "Submission Files" list (U25 Rule 1a). */
+    submissionFiles() {
+        return new FileList(this.page, this.frame, 'Submission Files');
+    }
+
+    /** Open the panel with "View" on a dashboard row. */
+    async openFromRow(row, submissionId) {
+        await this.frame.openFromRow(row, submissionId);
+        await this.expectOpen();
+    }
+
+    /** The "Error" dialog over the panel (U25 Rule 1e). */
+    errorDialog() {
+        return this.frame.errorDialog();
     }
 
     /** A workflow-menu stage entry by label ("Submission", "Review", "Copyediting", "Production"). */
@@ -298,7 +331,7 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         return new SuggestedReviewersPanel(this.page);
     }
 
-    /** The suggestions panel lists the named person with the author's reason (U25 Rule 1). */
+    /** The suggestions panel lists the named person with the author's reason (U25 Rule 1d). */
     async expectSuggestedReviewer(name, reason) {
         const row = this.suggestedReviewers().row(name);
         await expect(row).toBeVisible({timeout: 30_000});
@@ -313,6 +346,11 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
     /** The stage's "Delete" button and its confirm dialog; on confirm the panel closes (U25 Rule 6). */
     async deleteSubmission({confirm = true} = {}) {
         await this.frame.deleteSubmission({confirm});
+    }
+
+    /** "Delete" and "Confirm" answered by an "Error" dialog reading `message`; after "OK" the panel is closed (U25 Rule 6b). */
+    async deleteSubmissionRefused(message) {
+        await this.frame.deleteSubmissionRefused(message);
     }
 
     // ---------------------------------------------------------------------
@@ -426,9 +464,9 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
     // the Library, the stage uploads (U34)
     // ---------------------------------------------------------------------
 
-    /** The rows of "Review Tasks & Discussions" carrying `text`. */
+    /** The rows of "Review Discussions" carrying `text`. */
     discussionRow(text) {
-        return this.frame.panel('Review Tasks & Discussions').getByRole('row').filter({hasText: text});
+        return this.frame.panel('Review Discussions').getByRole('row').filter({hasText: text});
     }
 
     /** A discussion's window, a dialog titled with its subject. */

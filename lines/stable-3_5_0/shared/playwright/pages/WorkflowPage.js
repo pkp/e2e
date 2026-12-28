@@ -1026,11 +1026,13 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
      * The status box sits at the top of the panel column, directly above the
      * named panel: it reads `body`, and its next sibling in the main column
      * is the panel's wrapper (the language line precedes both). Confirmed
-     * on the Submission stage after a move (U25 probe, 2026-09-15).
+     * on the Submission stage after a move (U25 probe, 2026-09-15). The
+     * sibling is the next one with text: the author's view leaves an empty,
+     * unresolved `<submissionstatus>` tag between the two, which draws nothing.
      */
     async expectStatusAbovePanel(body, panelTitle, heading = 'Status') {
         await this.expectStatus(body, heading);
-        const next = this.statusBox(heading).locator('xpath=following-sibling::*[1]');
+        const next = this.statusBox(heading).locator('xpath=following-sibling::*[normalize-space()][1]');
         await expect(next.getByRole('table', {name: panelTitle, exact: true})).toBeVisible({
             timeout: 30_000,
         });
@@ -1063,6 +1065,22 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         await expect
             .poll(() => this.panelHeadingLabels(), {timeout: 30_000})
             .toEqual(labels);
+    }
+
+    /**
+     * The stage's panels are exactly these, in this order, the discussions
+     * list among them ("Pre-Review Discussions" on the Submission stage; U25
+     * Rules 1, 10): that list is a legacy grid headed by an h4 which comes in
+     * after the page, so the h3 read above leaves it out. A status box counts
+     * as "Status". Auto-waited; text content, so the CSS upper case does not
+     * count.
+     */
+    async expectStagePanels(labels) {
+        const headings = this.dialog()
+            .locator('[data-cy="workflow-primary-items"], [data-cy="workflow-secondary-items"]')
+            .locator('h3, h4')
+            .filter({hasText: /\S/, visible: true});
+        await expect(headings).toHaveText(labels, {timeout: 30_000});
     }
 
     /** The no-access box of Rule 13 (a bordered box with no heading). */
@@ -1112,6 +1130,40 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
     async actionButtonLabels() {
         const labels = await this.actionItems().getByRole('button').allInnerTexts();
         return labels.map((s) => s.trim()).filter(Boolean);
+    }
+
+    /**
+     * Every button and link that stands above the "Participants" heading,
+     * top to bottom, beside the stage's panels: in the right-hand column,
+     * or in a control region over the panels. The side menu and the panel's
+     * header lie outside. `null` while the heading is not drawn, so a read
+     * taken early never counts as "none".
+     */
+    async buttonsAboveParticipants() {
+        return await this.dialog().evaluate((dialog) => {
+            const heading = [...dialog.querySelectorAll('[data-cy="workflow-secondary-items"] h3')].find((h) =>
+                /^\s*participants\s*$/i.test(h.textContent || '')
+            );
+            const primary = dialog.querySelector('[data-cy="workflow-primary-items"]');
+            if (!heading || !primary) return null;
+            // The box that holds both columns.
+            let columns = heading.parentElement;
+            while (columns && !columns.contains(primary)) columns = columns.parentElement;
+            const top = heading.getBoundingClientRect().top;
+            return [...columns.querySelectorAll('button, a[href]')]
+                .filter((el) => !primary.contains(el))
+                .filter((el) => el.getClientRects().length > 0 && el.getBoundingClientRect().bottom <= top)
+                .map((el) => (el.textContent || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim());
+        });
+    }
+
+    /**
+     * The buttons above "Participants" are exactly these, top to bottom (U25
+     * Rules 1c, 7, 9): the one read that says both where the stage's buttons
+     * stand and that there is no other. `[]` says there is none.
+     */
+    async expectButtonsAboveParticipants(labels) {
+        await expect.poll(() => this.buttonsAboveParticipants(), {timeout: 30_000}).toEqual(labels);
     }
 
     /**
@@ -1183,6 +1235,22 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         if (confirm) {
             await this.expectClosed();
         }
+    }
+
+    /**
+     * "Delete", then "Confirm", where the submission cannot be deleted (U25
+     * Rule 6b): an "Error" dialog reads `message`; after "OK" the panel is
+     * closed.
+     */
+    async deleteSubmissionRefused(message) {
+        await this.actionButton('Delete').click();
+        const dialog = this.confirmDialog('delete');
+        await expect(dialog).toBeVisible({timeout: 30_000});
+        await dialog.getByRole('button', {name: 'Confirm', exact: true}).click();
+        await expect(this.errorDialog()).toBeVisible({timeout: 30_000});
+        await expect(this.errorDialog().getByText(message, {exact: true})).toBeVisible();
+        await this.dismissErrorDialog();
+        await this.expectClosed();
     }
 };
 

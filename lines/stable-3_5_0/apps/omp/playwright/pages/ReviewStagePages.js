@@ -1075,19 +1075,50 @@ async function expectStatusBoxAboveFiles(modal, sentence) {
 
 /**
  * The panel headings of the Submission stage's main column, in order
- * (U25 Rule 1): "Submission Files" then "Desk Review Tasks & Discussions".
+ * (U25 Rule 1): "Submission Files" then "Pre-Review Discussions".
  */
-const SUBMISSION_PRIMARY_PANELS = ['Submission Files', 'Desk Review Tasks & Discussions'];
+const SUBMISSION_PRIMARY_PANELS = ['Submission Files', 'Pre-Review Discussions'];
 
 async function expectSubmissionPanels(modal) {
     await expect(
         primaryRegion(modal).getByRole('heading', {
-            name: /^(Submission Files|Desk Review Tasks & Discussions)$/,
+            name: /^(Submission Files|Pre-Review Discussions)$/,
         })
     ).toHaveText(SUBMISSION_PRIMARY_PANELS, {timeout: 20_000});
     await expect(
         secondaryRegion(modal).getByRole('heading', {name: 'Participants', exact: true})
     ).toBeVisible();
+}
+
+/**
+ * Every panel heading of the open stage, top to bottom: the status box's
+ * "Status" when there is one, the main column's panels, then the
+ * right-hand column's. Exactly these, so the read says that no other panel
+ * shows (U25 Rules 1, 8, 10). The discussions list is a legacy grid whose
+ * heading is an h4 and comes in after the page; the others are h3. Text
+ * content, so the CSS upper case does not count.
+ */
+async function expectPanelHeadings(modal, labels) {
+    await expect(
+        modal
+            .locator('[data-cy="workflow-primary-items"], [data-cy="workflow-secondary-items"]')
+            .locator('h3, h4')
+            .filter({hasText: /\S/, visible: true})
+    ).toHaveText(labels, {timeout: 20_000});
+}
+
+/**
+ * The right-hand column read from its top: exactly these buttons or links,
+ * in this order, and then the "Participants" heading (U25 Rules 1c, 2-7).
+ * An empty list says that nothing stands above "Participants".
+ */
+async function expectAboveParticipants(modal, labels) {
+    await expect(
+        modal.locator(
+            '[data-cy="workflow-action-items"] button, [data-cy="workflow-action-items"] a, ' +
+                '[data-cy="workflow-secondary-items"] h3'
+        ).filter({hasNotText: /^\s*Reviewers Suggested by Author\s*$/})
+    ).toHaveText([...labels, 'Participants'], {timeout: 20_000});
 }
 
 /**
@@ -1536,6 +1567,8 @@ module.exports = {
     expectStatusBoxAboveFiles,
     SUBMISSION_PRIMARY_PANELS,
     expectSubmissionPanels,
+    expectPanelHeadings,
+    expectAboveParticipants,
     menuEntriesUnder,
     secondaryHeadings,
     suggestedReviewersHeading,
