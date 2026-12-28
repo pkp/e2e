@@ -1869,7 +1869,7 @@ trips.
   **Next**: read a trace, then press until the page answers, as the footer's
   buttons are (`pressUntil()`).
 
-- **OMP U49 S14's "Date Published" back at the old date after a good save** (OMP, three times, on
+- **OMP U49 S14's "Date Published" back at the old date after a good save** (OMP, four times, on
   `stable-3_5_0`). First attempt red and the retry green in CI run
   [51799735499](https://github.com/pkp-e2e-bot/e2e/actions/runs/51799735499) (2026-12-25, omp 3/3, the 3.5
   build of U09, which touches neither the test nor its page object). `saveEntry()`
@@ -1881,11 +1881,25 @@ trips.
   [51842397076](https://github.com/pkp-e2e-bot/e2e/actions/runs/51842397076) (omp 3/3, the 3.5 build of U10,
   again green on the retry), with the same lines and values. Third sighting, run
   [52127954935](https://github.com/pkp-e2e-bot/e2e/actions/runs/52127954935) (2026-12-27, omp 2/3, the 3.5
-  build of U13, green on the retry), the same again. Not diagnosed. A lead, from the helper alone:
+  build of U13, green on the retry), the same again. Fourth sighting, run
+  [52200770380](https://github.com/pkp-e2e-bot/e2e/actions/runs/52200770380) (2026-12-28, omp 1/3, the 3.5
+  build of U17, green on the retry), the same again. Not diagnosed. A lead, from the helper alone:
   `pressEntrySave()` (line 251) types right after the page was opened again and never reads the box back before
   "Save", so a late load of the version could put the stored date back first. **Next**: check the date in the
   write's request (`postData()` in the helper's own assertion does it); when it carries the old one, read the box
   back before the press.
+
+- **OJS U21 S5's step "Contributors" not reached** (OJS, once, on `stable-3_5_0`, CI run
+  [52200770380](https://github.com/pkp-e2e-bot/e2e/actions/runs/52200770380), 2026-12-28, ojs 2/3, the
+  3.5 build of U17, which touches neither the test nor its page object; green on the retry). The step's name
+  never became the current one in the rail (`SubmissionWizardPage.js:321`, called from
+  `U21-submission-wizard.spec.js:868`'s test). Not diagnosed; the entry on U21 S3's "Saved for Later" above is
+  the same page object and also reads like a lost press. **Watch condition**: a second sighting.
+
+- **OJS U08 S2's page address given up with "net::ERR_ABORTED; maybe frame was detached?"** (OJS, once, on
+  `stable-3_5_0`, the same run, ojs 3/3; green on the retry). `page.goto()` of Settings › Website
+  (`U08-navigation-menus-and-site-chrome.spec.js:513`) right after the Profile page's side menu was read. Not
+  diagnosed. **Watch condition**: a second sighting.
 
 - **OJS U14 S3's report panel not over the comment panel** (OJS, once, pkp/ojs hook run
   [50829995590](https://github.com/pkp/ojs/actions/runs/50829995590), 2026-12-21, ojs 1/3; green on the
