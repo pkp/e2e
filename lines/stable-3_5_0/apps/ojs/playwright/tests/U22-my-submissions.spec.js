@@ -1,16 +1,16 @@
 // @ts-check
 /**
- * @file playwright/tests/U22-my-submissions.spec.js
+ * @file lines/stable-3_5_0/apps/ojs/playwright/tests/U22-my-submissions.spec.js
  *
- * My Submissions (author dashboard) — OJS suite, one test per canonical
- * scenario the spec runs on OJS (scenarios 1–3 and 5 common; scenario 4 is
- * OJS/OMP-only). Scenario 3 carries the OJS-specific "Scheduled for
- * publication" feeder (Rule 7d: issue scheduling).
- * Spec: docs/specs/U22-my-submissions.md
+ * My Submissions (author dashboard) — the OJS suite of stable-3_5_0, one test
+ * per canonical scenario the spec runs on OJS (scenarios 1–3 and 5 common;
+ * scenario 4 is OJS/OMP-only). Scenario 3 carries the OJS-specific
+ * "Scheduled for publication" feeder (Rule 7d: issue scheduling).
+ * Spec: lines/stable-3_5_0/docs/specs/U22-my-submissions.md
  *
  * Deliberately NOT covered (register IDs; the spec's Coverage section
- * records the rest): A1 ❓, A2 ❓, A4 ❓, A5 ❓, A7 🐞, A8 🐞, OMP1 ❓, OPS1 ❓,
- * OPS2 🐞.
+ * records the rest): A2, A4, A5, A7, A9, A10, A11, OJS1, OMP1, OMP2, OPS1,
+ * OPS2.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only. S2, S4 and S5 isolate on scratch journals with throwaway
@@ -19,10 +19,11 @@
  * publicknowledge; S3 mints a throwaway author via a helper context and
  * seeds their submissions in publicknowledge (issue scheduling needs the
  * seeded issues), so every count is scoped to that author's own list. The
- * mailbox reads (S2, S3) are before/after counts on the throwaway author's
- * own address, the "after" bounded by the response that would have carried
- * the mail. Waits are event-based (auto-wait on rows, headings and badges);
- * no hard-coded sleeps. Everything runs in the parallel `ojs` project.
+ * mailbox reads (S2, S3) are on the throwaway author's own address, each
+ * bounded by the response that would have carried the mail. Waits are
+ * event-based (auto-wait on rows, headings and badges; a badge can stand
+ * five seconds behind the rows, Rule 10); no hard-coded sleeps. Everything
+ * runs in the parallel `ojs` project.
  */
 const {test, expect} = require('../support/fixtures.js');
 const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmissionsPage.js');
@@ -30,14 +31,15 @@ const {SubmissionWizardPage} = require('../pages/SubmissionWizardPage.js');
 const {freshLogin} = require('../pages/LoginSessionsPages.js');
 const {
     uploadViaWizard,
+    uploadFirstStepOnly,
+    cancelUploadWizard,
     uploadWizardDialog,
     uploadWizardSteps,
     uploadWizardTitles,
     inMemoryFile,
     WorkflowPage,
-    openReviewDetails,
-    markReviewComplete,
-    closeReviewDetails,
+    openReadReview,
+    confirmReview,
 } = require('../pages/ReviewStagePages.js');
 
 const JOURNAL = 'publicknowledge';
@@ -48,8 +50,20 @@ function makeTag(scenario, testInfo) {
     return `u22${scenario}ojw${testInfo.parallelIndex}${Math.random().toString(36).slice(2, 8)}`;
 }
 
+/**
+ * The list's own next answer (`_submissions…`, the badges' `viewsCount`
+ * apart): armed before a press that refetches the rows, it bounds a "nothing
+ * changed" read after it.
+ */
+function nextListAnswer(page) {
+    return page.waitForResponse(
+        (r) => /\/_submissions\b/.test(r.url()) && !r.url().includes('viewsCount'),
+        {timeout: 30_000}
+    );
+}
+
 test.describe('my submissions', () => {
-    test('S1: track and open a submission', {tag: '@smoke'}, async ({asUser, ojsApi}, testInfo) => {
+    test('S1: track and open a submission', {tag: '@smoke'}, async ({asUser, browser, baseURL, ojsApi}, testInfo) => {
         test.slow();
         const tag = makeTag('s1', testInfo);
         // Title deliberately avoids the word "Submission" so the stage
@@ -61,18 +75,22 @@ test.describe('my submissions', () => {
             title: `arta${tag}`,
         });
 
-        // An author-only account lands on My Submissions, "Active
-        // submissions" view, with the "My Submissions as Author" group in
-        // the sidebar (Rules 1, 3). The sign-in fixture caches cookies at
-        // the site login and asserts nothing about where sign-in lands, so
-        // the landing is read through the retired submission-list address,
-        // which forwards the same way (fn-s1).
+        // The journal's login page: signing in lands on My Submissions, the
+        // "Active submissions" view, with the "My Submissions as Author"
+        // group in the sidebar (Rules 1, 3).
+        const signedIn = await freshLogin(browser, baseURL, 'author.alex', {contextPath: JOURNAL});
+        try {
+            await new MySubmissionsPage(signedIn.page, JOURNAL).expectLanded();
+        } finally {
+            await signedIn.context.close();
+        }
+
+        // The retired submission-list address forwards to the same list
+        // (Rule 3).
         const page = await (await asUser('author.alex')).newPage();
         const mySub = new MySubmissionsPage(page, JOURNAL);
         await mySub.gotoRetiredListAddress();
-        await expect(page).toHaveURL(/\/dashboard\/mySubmissions/);
-        await mySub.expectViewHeading('Active submissions');
-        await expect(mySub.menuGroupLink()).toBeVisible();
+        await mySub.expectLanded();
 
         // The row shows the submission's ID, the authors-and-title line, and
         // the current stage in a bubble (Rule 4); its Editorial Activity
@@ -87,16 +105,36 @@ test.describe('my submissions', () => {
         await expect(mySub.activityCell(row)).toHaveText(/^\s*$/);
 
         // "View" opens the workflow as a panel over the list; the address
-        // records which submission is open (Rule 8).
+        // records which submission is open (Rule 8). The address holds the
+        // search by then: the row was listed before it, so it is no sign.
+        const searched = new RegExp(`[?&]searchPhrase=${tag}\\b`);
+        await expect(page).toHaveURL(searched);
         const urlBefore = page.url();
         await mySub.viewButton(row).click();
         await mySub.expectWorkflowOpen();
-        expect(page.url()).toContain(`workflowSubmissionId=${submissionId}`);
+        await expect(page).toHaveURL(new RegExp(`[?&]workflowSubmissionId=${submissionId}\\b`));
 
         // Close it — the list is back at the exact address it left.
         await mySub.closeWorkflow();
         await expect(row).toBeVisible();
-        expect(page.url()).toBe(urlBefore);
+        await expect(page).toHaveURL(urlBefore);
+
+        // The browser's Back button closes the panel by leaving the list: it
+        // goes to the page opened before My Submissions (the profile here),
+        // whatever views were opened in the sidebar since, those only
+        // replacing the address (Rule 8; test-run finding T-ojs-1).
+        await page.goto(mySub.contextUrl(JOURNAL, '/user/profile'));
+        await expect(page.getByRole('heading', {level: 1, name: 'Profile', exact: true})).toBeVisible({timeout: 30_000});
+        await mySub.goto();
+        await mySub.openView('Declined');
+        await mySub.openView('Active submissions');
+        await mySub.findRowByTag(tag);
+        await expect(page).toHaveURL(searched);
+        await mySub.viewButton(row).click();
+        await mySub.expectWorkflowOpen();
+        await mySub.goBackFromWorkflow();
+        await expect(page).toHaveURL(/\/user\/profile$/);
+        await expect(page.getByRole('heading', {level: 1, name: 'Profile', exact: true})).toBeVisible({timeout: 30_000});
 
         // The old author-dashboard link: My Submissions opens with that
         // submission's workflow panel already open (Rule 3).
@@ -144,7 +182,8 @@ test.describe('my submissions', () => {
         test.slow();
         const tag = makeTag('s2', testInfo);
         // A scratch journal so the list and its badges hold only this test's
-        // rows: two drafts and one submitted control.
+        // rows: three drafts, the third lacking nothing but its "Submit",
+        // and one submitted control (fn-s2).
         const author = `${tag}au`;
         const mailTo = `${author}@mail.test`;
         await ojsApi.createContext({
@@ -153,130 +192,225 @@ test.describe('my submissions', () => {
                 {username: author, givenName: 'Ada', familyName: 'Author', email: mailTo, roles: ['author']},
             ],
         });
+        const titleA = `drafta${tag}`;
+        const titleB = `draftb${tag}`;
+        const titleC = `draftc${tag}`;
+        const titleSubmitted = `subm${tag}`;
         const draftA = await ojsApi.createSubmission({
-            tag, context: tag, submitter: author, title: `drafta${tag}`, submitted: false,
+            tag, context: tag, submitter: author, title: titleA, submitted: false,
         });
         const draftB = await ojsApi.createSubmission({
-            tag, context: tag, submitter: author, title: `draftb${tag}`, submitted: false,
+            tag, context: tag, submitter: author, title: titleB, submitted: false,
+        });
+        const draftC = await ojsApi.createSubmission({
+            tag, context: tag, submitter: author, title: titleC, submitted: false,
+            files: [{file: 'article.pdf'}],
         });
         await ojsApi.createSubmission({
-            tag, context: tag, submitter: author, title: `subm${tag}`,
+            tag, context: tag, submitter: author, title: titleSubmitted,
         });
 
         // fn-s2 seeding: the scenario API has no saved-step key, so the
-        // first draft's wizard is walked to "Details" and saved there with
-        // "Save for Later" before the list is opened.
-        const page = await (await asUser(author)).newPage();
+        // first draft's wizard is walked to "Contributors" and saved there
+        // with "Save for Later" before the list is opened.
+        const authorContext = await asUser(author);
+        const page = await authorContext.newPage();
         const wizard = new SubmissionWizardPage(page, tag);
         await wizard.goto(draftA.submissionId);
-        await wizard.saveForLaterAt('Details');
+        await wizard.continueTo('Upload Files');
+        await wizard.saveForLaterAt('Contributors');
 
         const mySub = new MySubmissionsPage(page, tag);
+        const rowA = mySub.row(titleA);
+        const rowB = mySub.row(titleB);
+        const rowC = mySub.row(titleC);
+        const submittedRow = mySub.row(titleSubmitted);
         await mySub.goto();
 
-        // The "Incomplete submissions" view holds the two drafts and not the
+        // The "Incomplete submissions" view holds the drafts and not the
         // submitted submission (Rule 2); each draft row wears the
         // "Incomplete" stage bubble, offers "Complete submission" and has no
-        // "View" (Rules 4, 6; the submitted row's "View" on the Active view
-        // below is the positive control).
+        // "View", no button at all in its Actions cell (Rules 4, 6; the
+        // submitted row's "View" on the Active view below is the positive
+        // control).
         await mySub.openView('Incomplete submissions');
-        await mySub.expectViewHeading('Incomplete submissions', 2);
-        for (const title of [`drafta${tag}`, `draftb${tag}`]) {
-            const row = mySub.row(title);
+        await mySub.expectViewHeading('Incomplete submissions', 3);
+        for (const row of [rowA, rowB, rowC]) {
             await expect(row).toBeVisible();
             await expect(mySub.stageCell(row)).toHaveText(/^\s*Incomplete\s*$/);
             await expect(mySub.completeSubmissionButton(row)).toBeVisible();
             await expect(mySub.viewButton(row)).toHaveCount(0);
+            await expect(mySub.actionsCell(row).getByRole('button')).toHaveCount(0);
         }
-        await expect(mySub.row(`subm${tag}`)).toHaveCount(0);
+        await expect(submittedRow).toHaveCount(0);
 
-        // "Complete submission" on the saved draft reopens the wizard at
-        // "Details", the step saved with "Save for Later" (Rule 6).
-        await mySub.completeSubmissionButton(mySub.row(`drafta${tag}`)).click();
+        // "Complete submission" on the first draft reopens the wizard at
+        // "Contributors", the step it was saved on (Rule 6).
+        await mySub.completeSubmissionButton(rowA).click();
         await wizard.expectLoaded();
-        expect(page.url()).toContain(`id=${draftA.submissionId}`);
-        await wizard.expectStep('Details');
+        await expect(page).toHaveURL(new RegExp(`[?&]id=${draftA.submissionId}\\b`));
+        await wizard.expectStep('Contributors');
 
-        // Back on the list, "Complete submission" on the other draft, only
-        // to note the address its wizard opens at; then back again.
+        // On the second draft, never saved that way, it reopens at the first
+        // step, "Details" (Rule 6; the first draft's "Contributors" is the
+        // contrast). The address it opens at is kept for the last step.
         await mySub.goto();
         await mySub.openView('Incomplete submissions');
-        await mySub.completeSubmissionButton(mySub.row(`draftb${tag}`)).click();
+        await mySub.completeSubmissionButton(rowB).click();
         await wizard.expectLoaded();
-        expect(page.url()).toContain(`id=${draftB.submissionId}`);
+        await expect(page).toHaveURL(new RegExp(`[?&]id=${draftB.submissionId}\\b`));
+        await wizard.expectStep('Details');
         const draftBWizardAddress = page.url();
         await mySub.goto();
 
         // "Active submissions" holds drafts and the submitted row together,
         // one submission appearing in several views (Rule 2).
-        await mySub.expectViewHeading('Active submissions', 3);
-        await expect(mySub.row(`drafta${tag}`)).toBeVisible();
-        await expect(mySub.row(`draftb${tag}`)).toBeVisible();
-        await expect(mySub.row(`subm${tag}`)).toBeVisible();
-        await expect(mySub.viewButton(mySub.row(`subm${tag}`))).toBeVisible();
-        await mySub.expectViewCount('Incomplete submissions', 2);
+        await mySub.expectViewHeading('Active submissions', 4);
+        for (const row of [rowA, rowB, rowC, submittedRow]) {
+            await expect(row).toBeVisible();
+        }
+        await expect(mySub.viewButton(submittedRow)).toBeVisible();
+        await mySub.expectViewCount('Incomplete submissions', 3);
 
-        // Enter the draft-deletion selection mode: checkboxes appear on
-        // draft rows only, the submitted row gets none (Rule 9), and the
-        // delete button stays disabled until something is selected.
+        // The draft-deletion selection mode: a checkbox on each draft row,
+        // none a person can tick on the submitted one, and the delete button
+        // disabled until something is selected (Rule 9a).
         await mySub.enterBulkDeleteSelection();
-        await expect(mySub.row(`drafta${tag}`).getByRole('checkbox')).toBeVisible();
-        await expect(mySub.row(`draftb${tag}`).getByRole('checkbox')).toBeVisible();
-        await expect(mySub.row(`subm${tag}`).getByRole('checkbox')).toHaveCount(0);
+        for (const row of [rowA, rowB, rowC]) {
+            await expect(mySub.rowCheckbox(row)).toBeVisible();
+            await mySub.expectRowTicked(row, false);
+        }
+        await mySub.expectNoCheckbox(submittedRow);
         await expect(mySub.bulkDeleteButton()).toBeDisabled();
-
-        // Tick the other draft and delete it through the confirm dialog.
-        // The mailbox is counted before, and again after the delete
-        // request has answered (the request that would have carried a
-        // mail), so the silence claim is a bounded before/after count.
-        const mailBefore = await pkpMail.count({to: mailTo});
-        await mySub.checkRowCheckbox(mySub.row(`draftb${tag}`));
+        await mySub.checkRowCheckbox(rowB);
         await expect(mySub.bulkDeleteButton()).toBeEnabled();
-        await mySub.bulkDeleteButton().click();
-        const dialog = mySub.bulkDeleteConfirmDialog();
-        await expect(dialog).toBeVisible({timeout: 30_000});
+
+        // What keeps the tick (Rule 9e): Escape in the confirm dialog …
+        await mySub.openBulkDeleteConfirm();
+        await mySub.escapeBulkDeleteConfirm();
+        await mySub.expectRowTicked(rowB);
+        await mySub.expectRowTicked(rowA, false);
+        // … the submitted row's panel opened and closed (closing it reloads
+        // the rows, which bounds the read) …
+        await mySub.viewButton(submittedRow).click();
+        await mySub.expectWorkflowOpen();
+        const reloaded = nextListAnswer(page);
+        await mySub.closeWorkflow();
+        await reloaded;
+        await mySub.expectRowTicked(rowB);
+        // … and the sidebar entry of the view already open.
+        await mySub.openView('Active submissions');
+        await mySub.expectRowTicked(rowB);
+        await mySub.expectRowTicked(rowA, false);
+        await expect(mySub.bulkDeleteButton()).toBeEnabled();
+
+        // What drops it (Rule 9d): sorting by "ID" …
+        await mySub.sortBy('ID');
+        await mySub.expectSelectionModeOff(rowB);
+        await mySub.enterBulkDeleteSelection();
+        for (const row of [rowA, rowB, rowC]) {
+            await mySub.expectRowTicked(row, false);
+        }
+        await expect(mySub.bulkDeleteButton()).toBeDisabled();
+        // … and a reload.
+        await mySub.checkRowCheckbox(rowB);
+        await mySub.expectRowTicked(rowB);
+        await page.reload();
+        await mySub.expectViewHeading('Active submissions', 4);
+        await mySub.expectSelectionModeOff(rowB);
+        await mySub.enterBulkDeleteSelection();
+        for (const row of [rowA, rowB, rowC]) {
+            await mySub.expectRowTicked(row, false);
+        }
+
+        // A ticked draft submitted meanwhile: with the second and the third
+        // draft ticked, the same author submits the third in a second tab …
+        await mySub.checkRowCheckbox(rowB);
+        await mySub.checkRowCheckbox(rowC);
+        const secondTab = await authorContext.newPage();
+        const tabSub = new MySubmissionsPage(secondTab, tag);
+        const tabWizard = new SubmissionWizardPage(secondTab, tag);
+        await tabSub.goto();
+        await tabSub.completeSubmissionButton(tabSub.row(titleC)).click();
+        await tabWizard.expectLoaded();
+        await tabWizard.expectStep('Details');
+        for (const step of ['Upload Files', 'Contributors', 'For the Editors']) {
+            await tabWizard.continueTo(step);
+        }
+        await tabWizard.continueToReview(draftC.submissionId);
+        await tabWizard.submitAndConfirm();
+
+        // … and "Confirm" in the first tab deletes neither: the "Error"
+        // window, then both still listed, the third now offering "View", and
+        // nothing ticked (Rules 6, 9c). The refreshed list is read on the
+        // third row's new "View".
+        await mySub.expectRowTicked(rowC);
+        await mySub.openBulkDeleteConfirm();
+        await mySub.confirmBulkDelete();
+        await expect(mySub.errorWindow()).toBeVisible({timeout: 30_000});
+        await expect(mySub.errorWindow()).toContainText('The requested resource was not found.');
+        await mySub.closeErrorWindow();
+        await expect(mySub.viewButton(rowC)).toBeVisible({timeout: 30_000});
+        await mySub.expectViewHeading('Active submissions', 4);
+        await mySub.expectSelectionModeOff(rowB);
+        await expect(mySub.completeSubmissionButton(rowB)).toBeVisible();
+
+        // "Delete Incomplete Submissions", then "Confirm", on the second
+        // draft alone, after a reload that finds nothing ticked.
+        await page.reload();
+        await mySub.expectViewHeading('Active submissions', 4);
+        await mySub.expectViewCount('Active submissions', 4);
+        await mySub.expectViewCount('Incomplete submissions', 2);
+        await mySub.enterBulkDeleteSelection();
+        await mySub.expectRowTicked(rowA, false);
+        await mySub.expectRowTicked(rowB, false);
+        await mySub.expectNoCheckbox(submittedRow);
+        await mySub.expectNoCheckbox(rowC);
+        await mySub.checkRowCheckbox(rowB);
+        const dialog = await mySub.openBulkDeleteConfirm();
         await expect(dialog).toContainText(
             'Are you sure you want to delete the selected items? This action cannot be undone.'
         );
         await expect(dialog.getByRole('button', {name: 'Cancel', exact: true})).toBeVisible();
-        const deleted = page.waitForResponse(
-            (r) =>
-                /\/_submissions\b/.test(r.url()) &&
-                ['POST', 'DELETE'].includes(r.request().method()) &&
-                r.status() < 400,
-            {timeout: 30_000}
-        );
-        await dialog.getByRole('button', {name: 'Confirm', exact: true}).click();
-        await deleted;
+        expect((await mySub.confirmBulkDelete()).ok()).toBeTruthy();
 
         // The draft is gone and the heading and sidebar counts drop in place
-        // — no reload (Rules 9, 10).
-        await expect(mySub.row(`draftb${tag}`)).toHaveCount(0, {timeout: 30_000});
-        await expect(mySub.row(`drafta${tag}`)).toBeVisible();
-        await mySub.expectViewHeading('Active submissions', 2);
+        // — no reload (Rules 9b, 10).
+        await expect(rowB).toHaveCount(0, {timeout: 30_000});
+        await expect(rowA).toBeVisible();
+        await mySub.expectViewHeading('Active submissions', 3);
         await mySub.expectViewCount('Incomplete submissions', 1);
-        await mySub.expectViewCount('Active submissions', 2);
+        await mySub.expectViewCount('Active submissions', 3);
 
         // The deleted draft: listed under neither "Active submissions" nor
-        // "Incomplete submissions", nothing on the list offers to restore
+        // "Incomplete submissions", and nothing on the list offers to restore
         // it (the surviving draft's "Complete submission" is the positive
-        // control that row actions are being read), and no email arrived
-        // in the author's mailbox (Side effects).
+        // control that row actions are being read).
         await expect(page.getByRole('button', {name: /restore|undo/i})).toHaveCount(0);
-        await expect(mySub.completeSubmissionButton(mySub.row(`drafta${tag}`))).toBeVisible();
+        await expect(mySub.completeSubmissionButton(rowA)).toBeVisible();
         await mySub.openView('Incomplete submissions');
         await mySub.expectViewHeading('Incomplete submissions', 1);
-        await expect(mySub.row(`drafta${tag}`)).toBeVisible();
-        await expect(mySub.row(`draftb${tag}`)).toHaveCount(0);
+        await expect(rowA).toBeVisible();
+        await expect(rowB).toHaveCount(0);
         await expect(page.getByRole('button', {name: /restore|undo/i})).toHaveCount(0);
-        expect(await pkpMail.count({to: mailTo})).toBe(mailBefore);
+
+        // No email about it: the mailbox is read after the deletion has
+        // answered (the request that would have carried one), and the third
+        // draft's own acknowledgement is the control that mail to this
+        // address arrives (Side effects, fn-s2).
+        await pkpMail.expectNone({
+            to: mailTo,
+            contains: titleB,
+            afterControl: {to: mailTo, contains: titleC},
+        });
 
         // Control: the submitted row had no checkbox and is still listed
-        // after the delete (Actors row 6, Rule 9).
+        // after the delete (Actors row 6, Rule 9a).
         await mySub.openView('Active submissions');
-        await mySub.expectViewHeading('Active submissions', 2);
-        await expect(mySub.row(`subm${tag}`)).toBeVisible();
-        await expect(mySub.viewButton(mySub.row(`subm${tag}`))).toBeVisible();
+        await mySub.expectViewHeading('Active submissions', 3);
+        await expect(rowB).toHaveCount(0);
+        await expect(submittedRow).toBeVisible();
+        await expect(mySub.viewButton(submittedRow)).toBeVisible();
 
         // Its wizard address, noted above, no longer opens the wizard (Side
         // effects; the same address opened it before the delete, the
@@ -303,15 +437,19 @@ test.describe('my submissions', () => {
                 {username: author, givenName: 'Vera', familyName: 'Views', email: mailTo, roles: ['author']},
             ],
         });
+        // The search matches a submission on any one typed word, so the tag
+        // is glued to each word of a title and no two titles share a word.
+        const quokka = `Quokka${tag} habitat${tag} survey${tag}`;
+        const lichen = `Lichen${tag} growth${tag} record${tag}`;
         const toProduction = ['skipExternalReview', 'sendToProduction'];
         await ojsApi.createSubmission({
-            tag, context: JOURNAL, submitter: author, title: `puba${tag}`,
+            tag, context: JOURNAL, submitter: author, title: quokka,
             decisions: toProduction, published: true,
             issue: {volume: 1, number: 2, year: 2014},
         });
         await ojsApi.createSubmission({
-            tag, context: JOURNAL, submitter: author, title: `pubb${tag}`,
-            decisions: toProduction, published: true,
+            tag, context: JOURNAL, submitter: author, title: lichen,
+            decisions: ['skipExternalReview'], published: true,
             issue: {volume: 1, number: 2, year: 2014},
         });
         await ojsApi.createSubmission({
@@ -348,7 +486,7 @@ test.describe('my submissions', () => {
             ['Revisions submitted', 0, null],
             ['Incomplete submissions', 0, null],
             ['Scheduled for publication', 1, `sched${tag}`],
-            ['Published', 2, `puba${tag}`],
+            ['Published', 2, quokka],
             ['Declined', 1, `decl${tag}`],
         ];
         for (const [name, count, expectedRow] of views) {
@@ -384,11 +522,19 @@ test.describe('my submissions', () => {
             /^\s*To be published in issue Vol\. 2 No\. 1 \(2015\)\s*$/
         );
 
-        // The published submissions under "Published" (Rule 2).
+        // The published submissions under "Published" (Rule 2): the one
+        // published from Production has an empty activity cell (Rule 7e),
+        // the one published from Copyediting keeps that stage's reading
+        // (Rule 7c), the positive control of the empty one.
         await mySub.openView('Published');
         await mySub.expectViewHeading('Published', 2);
-        await expect(mySub.row(`puba${tag}`)).toBeVisible();
-        await expect(mySub.row(`pubb${tag}`)).toBeVisible();
+        const quokkaRow = mySub.row(quokka);
+        const lichenRow = mySub.row(lichen);
+        await expect(quokkaRow).toBeVisible();
+        await expect(lichenRow).toBeVisible();
+        await expect(mySub.stageCell(quokkaRow)).toHaveText(/^\s*Published\s*$/);
+        await expect(mySub.activityCell(lichenRow)).toHaveText(/^\s*Copyedited Files Uploaded: 0\s*$/);
+        await expect(mySub.activityCell(quokkaRow)).toHaveText(/^\s*$/);
 
         // The declined one under "Declined", with its "Declined" stage
         // bubble and an empty activity cell (Rules 2, 4, 7e; the scheduled
@@ -407,12 +553,22 @@ test.describe('my submissions', () => {
         await expect(mySub.emptyState()).toBeVisible();
 
         // Search narrows the current view to the typed title; the heading
-        // keeps the view's name and count (Rule 5).
+        // keeps the view's name and its number follows, while the view's
+        // badge in the sidebar keeps the whole view's count (Rule 5).
         await mySub.openView('Published');
-        await mySub.searchFor(`puba${tag}`);
-        await expect(mySub.row(`puba${tag}`)).toBeVisible({timeout: 30_000});
-        await expect(mySub.row(`pubb${tag}`)).toHaveCount(0);
+        await mySub.expectViewHeading('Published', 2);
+        await mySub.searchFor(quokka);
         await mySub.expectViewHeading('Published', 1);
+        await expect(quokkaRow).toBeVisible();
+        await expect(lichenRow).toHaveCount(0);
+        await mySub.expectViewCount('Published', 2);
+
+        // One word of each title: both are listed, each matching one of the
+        // two words (Rule 5).
+        await mySub.searchFor(`habitat${tag} Lichen${tag}`);
+        await mySub.expectViewHeading('Published', 2);
+        await expect(quokkaRow).toBeVisible();
+        await expect(lichenRow).toBeVisible();
 
         // "Filters": the panel offers the days-since-last-activity filter
         // and, the seeded journal having them, the section, categories and
@@ -448,32 +604,43 @@ test.describe('my submissions', () => {
         test.slow();
         const tag = makeTag('s4', testInfo);
         // The first scratch journal, at the default review type
-        // (double-anonymous), with a throwaway author and two reviewers:
-        // the revision-request submission (round 1 revisions requested, one
-        // reviewer accepted), the under-review one (two reviewers, one
-        // accepted, one completed) and the one whose round was answered
-        // "Resubmit for Review" (its one reviewer completed). The second
-        // scratch journal has its
-        // default review type set to Open and one submission whose single
-        // reviewer has completed (fn-s4).
+        // (double-anonymous), with a throwaway author and three reviewers:
+        // two revision-request submissions (round 1 revisions requested, one
+        // reviewer accepted), the under-review one (three reviewers, one
+        // accepted, one completed, one declined), one just sent to review
+        // and the one whose round was answered "Resubmit for Review" (its
+        // one reviewer completed). The second scratch journal has its
+        // default review type set to Open and two submissions, the single
+        // reviewer completed on one and only accepted on the other (fn-s4).
         const author = `${tag}au`;
         const reviewerOne = `${tag}rv`;
         const reviewerTwo = `${tag}rw`;
+        const reviewerThree = `${tag}rx`;
         await ojsApi.createContext({
             tag,
             users: [
                 {username: author, givenName: 'Ada', familyName: 'Author', email: `${author}@mail.test`, roles: ['author']},
                 {username: reviewerOne, givenName: 'Rex', familyName: 'Reviewer', email: `${reviewerOne}@mail.test`, roles: ['externalReviewer']},
                 {username: reviewerTwo, givenName: 'Rita', familyName: 'Reviewer', email: `${reviewerTwo}@mail.test`, roles: ['externalReviewer']},
+                {username: reviewerThree, givenName: 'Ron', familyName: 'Reviewer', email: `${reviewerThree}@mail.test`, roles: ['externalReviewer']},
             ],
         });
+        for (const word of ['Revise', 'Closed']) {
+            await ojsApi.createSubmission({
+                tag,
+                context: tag,
+                submitter: author,
+                title: `${word} ${tag}`,
+                decisions: ['sendExternalReview', 'requestRevisions'],
+                reviewRounds: [{reviewers: [{username: reviewerOne, status: 'accepted'}]}],
+            });
+        }
         await ojsApi.createSubmission({
             tag,
             context: tag,
             submitter: author,
-            title: `Revise ${tag}`,
-            decisions: ['sendExternalReview', 'requestRevisions'],
-            reviewRounds: [{reviewers: [{username: reviewerOne, status: 'accepted'}]}],
+            title: `Justsent ${tag}`,
+            decisions: ['sendExternalReview'],
         });
         await ojsApi.createSubmission({
             tag,
@@ -484,6 +651,7 @@ test.describe('my submissions', () => {
             reviewRounds: [{reviewers: [
                 {username: reviewerOne, status: 'accepted'},
                 {username: reviewerTwo, status: 'completed'},
+                {username: reviewerThree, status: 'declined'},
             ]}],
         });
         await ojsApi.createSubmission({
@@ -516,16 +684,14 @@ test.describe('my submissions', () => {
             reviewRounds: [{reviewers: [{username: openReviewer, status: 'completed'}]}],
             participants: [{username: openEditor, role: 'editor'}],
         });
-        // The editor confirms the completed open review ("Read Review" ›
-        // "Mark as Complete"): only a confirmed open review names its
-        // reviewer to the author (pkp/pkp-lib#13602).
-        const openEditorPage = await (await asUser(openEditor)).newPage();
-        const openWorkflow = new WorkflowPage(openEditorPage, openTag);
-        await openWorkflow.gotoEditorial(openId);
-        const openReviewerRow = openWorkflow.panelRow('Reviewers', 'Olga Reviewer');
-        const openReadModal = await openReviewDetails(openEditorPage, openReviewerRow);
-        await markReviewComplete(openEditorPage, openReadModal);
-        await closeReviewDetails(openEditorPage, openReadModal);
+        await ojsApi.createSubmission({
+            tag: openTag,
+            context: openTag,
+            submitter: openAuthor,
+            title: `Openpending ${openTag}`,
+            decisions: ['sendExternalReview'],
+            reviewRounds: [{reviewers: [{username: openReviewer, status: 'accepted'}]}],
+        });
 
         const page = await (await asUser(author)).newPage();
         const mySub = new MySubmissionsPage(page, tag);
@@ -534,9 +700,10 @@ test.describe('my submissions', () => {
         // The submission lists under "Revisions requested"; its activity
         // cell reads "Revision requested" with "Submit revisions" (Rules 2,
         // 7a).
-        await mySub.expectViewCount('Revisions requested', 2);
+        await mySub.expectViewCount('Revisions requested', 3);
         await mySub.expectViewCount('Revisions submitted', 0);
         await mySub.openView('Revisions requested');
+        await mySub.expectViewHeading('Revisions requested', 3);
         const row = mySub.row(`Revise ${tag}`);
         await expect(row).toBeVisible();
         await expect(mySub.activityCell(row)).toContainText('Revision requested');
@@ -546,6 +713,20 @@ test.describe('my submissions', () => {
         // round, "Review (Round 1)" (Rule 4); the second submission's row
         // under "Active submissions" is read the same way below.
         await expect(mySub.stageCell(row)).toHaveText(/^\s*Review \(Round 1\)\s*$/);
+
+        // The dialog cancelled with nothing attached changes nothing: read
+        // once the list has answered the closing (Rule 7a; the upload below,
+        // which does move the row, is the positive control).
+        await mySub.submitRevisionsButton(row).click();
+        await expect(uploadWizardSteps(uploadWizardDialog(page))).toHaveCount(3);
+        const afterCancel = nextListAnswer(page);
+        await cancelUploadWizard(page);
+        await afterCancel;
+        await mySub.expectViewHeading('Revisions requested', 3);
+        await expect(row).toBeVisible();
+        await expect(mySub.activityCell(row)).toContainText('Revision requested');
+        await expect(mySub.submitRevisionsButton(row)).toBeVisible();
+        await mySub.expectViewCount('Revisions submitted', 0);
 
         // "Submit revisions" opens the upload dialog directly: three steps,
         // "Upload File", "Review Details" and "Confirm", and no title of its
@@ -569,7 +750,7 @@ test.describe('my submissions', () => {
         // 10; the counter is register ❓ A1, asserted as the spec's current
         // text). Control: the delivered row no longer offers "Submit
         // revisions" (Rule 7a).
-        await mySub.expectViewCount('Revisions requested', 1);
+        await mySub.expectViewCount('Revisions requested', 2);
         await mySub.expectViewCount('Revisions submitted', 1);
         await mySub.openView('Revisions submitted');
         const rowAfter = mySub.row(`Revise ${tag}`);
@@ -579,15 +760,31 @@ test.describe('my submissions', () => {
         await expect(mySub.submitRevisionsButton(rowAfter)).toHaveCount(0);
         await expect(rowAfter.getByText('Revision requested')).toHaveCount(0);
 
+        // The dialog closed after a file is attached: on the second
+        // submission "Close" on the first step raises the browser's own
+        // question, "OK" answers it, and the file counts as delivered all
+        // the same (Rules 7a, 7b).
+        await mySub.openView('Revisions requested');
+        await mySub.expectViewHeading('Revisions requested', 2);
+        await mySub.submitRevisionsButton(mySub.row(`Closed ${tag}`)).click();
+        const question = await uploadFirstStepOnly(page, {file: inMemoryFile(`closed${tag}.txt`)});
+        expect(question, 'the browser asks before the dialog closes').not.toBeNull();
+        await mySub.expectViewCount('Revisions requested', 1);
+        await mySub.expectViewCount('Revisions submitted', 2);
+        await mySub.openView('Revisions submitted');
+        await mySub.expectViewHeading('Revisions submitted', 2);
+        const closedAfter = mySub.row(`Closed ${tag}`);
+        await expect(closedAfter).toBeVisible();
+        await expect(mySub.reviewCounter(closedAfter)).toHaveText(/Review update 0\/1/);
+        await expect(mySub.submitRevisionsButton(closedAfter)).toHaveCount(0);
+
         // A request toward a new round: the submission answered "Resubmit
         // for Review" is listed under "Revisions requested" with the same
-        // "Revision requested" cell and "Submit revisions"; uploading a file
-        // the same way moves it from "Revisions requested" to "Revisions
-        // submitted", its cell reading "Review update 1/1" (Rules 7a, 7b;
-        // pkp/pkp-lib#14005). The absence under "Revisions requested" is
-        // read on the settled view ("No Items", its badge at 0), the row
-        // under "Revisions submitted" its positive control. Control: the
-        // delivered row no longer offers "Submit revisions" (Rule 7a).
+        // cell and "Submit revisions"; uploading a file the same way takes it
+        // out of there, "Revisions submitted" does not list it, and "Active
+        // submissions" does, its cell reading "Review update 1/1" (Rules 7a,
+        // 7b). Each absence is read on the settled view: "No Items" on the
+        // one, the two delivered rows on the other.
         await mySub.openView('Revisions requested');
         await mySub.expectViewHeading('Revisions requested', 1);
         const resubmit = mySub.row(`Resubmit ${tag}`);
@@ -597,24 +794,26 @@ test.describe('my submissions', () => {
         await mySub.submitRevisionsButton(resubmit).click();
         await uploadViaWizard(page, {file: inMemoryFile(`resubmit${tag}.txt`)});
         await mySub.expectViewCount('Revisions requested', 0);
-        await mySub.expectViewCount('Revisions submitted', 2);
-        await mySub.openView('Revisions submitted');
-        await mySub.expectViewHeading('Revisions submitted', 2);
-        const resubmitAfter = mySub.row(`Resubmit ${tag}`);
-        await expect(resubmitAfter).toBeVisible();
-        await expect(mySub.reviewCounter(resubmitAfter)).toHaveText(/Review update 1\/1/);
-        await expect(mySub.submitRevisionsButton(resubmitAfter)).toHaveCount(0);
-        await expect(resubmitAfter.getByText('Revision requested')).toHaveCount(0);
-        await mySub.openView('Revisions requested');
         await mySub.expectViewHeading('Revisions requested', 0);
         await expect(mySub.emptyState()).toBeVisible({timeout: 30_000});
-        await expect(mySub.row(`Resubmit ${tag}`)).toHaveCount(0);
-
-        // Under review, nothing asked: under "Active submissions" the second
-        // submission's cell reads "Review update 1/2" and shows no
-        // "Reviewers assigned:" row, the reviews not being open (Rule 7b;
-        // the open journal's avatar row below is the positive control).
+        await expect(resubmit).toHaveCount(0);
+        await mySub.openView('Revisions submitted');
+        await mySub.expectViewHeading('Revisions submitted', 2);
+        await expect(rowAfter).toBeVisible();
+        await expect(closedAfter).toBeVisible();
+        await expect(resubmit).toHaveCount(0);
+        await mySub.expectViewCount('Revisions submitted', 2);
         await mySub.openView('Active submissions');
+        await expect(resubmit).toBeVisible();
+        await expect(mySub.reviewCounter(resubmit)).toHaveText(/Review update 1\/1/);
+        await expect(mySub.submitRevisionsButton(resubmit)).toHaveCount(0);
+        await expect(resubmit.getByText('Revision requested')).toHaveCount(0);
+
+        // Under review, nothing asked: the under-review submission's cell
+        // reads "Review update 1/2", the reviewer who declined not counted,
+        // and shows no "Reviewers assigned:" row, the reviews not being open
+        // (Rule 7b; the open journal's avatar row below is the positive
+        // control).
         const underReview = mySub.row(`Underreview ${tag}`);
         await expect(underReview).toBeVisible();
         await expect(mySub.stageCell(underReview)).toHaveText(/^\s*Review \(Round 1\)\s*$/);
@@ -622,91 +821,147 @@ test.describe('my submissions', () => {
         await expect(mySub.reviewersAssignedLabel(underReview)).toHaveCount(0);
         await expect(mySub.reviewerAvatars(underReview)).toHaveCount(0);
 
-        // A completed open review: on the journal whose default review type
-        // is Open, the cell reads "Review update 1/1" with a "Reviewers
-        // assigned:" row of one avatar; the avatar's popover names the
-        // reviewer and the review type (Rule 7b).
+        // A round with no reviewer yet reads "Review update 0/0" (Rule 7b).
+        await expect(mySub.reviewCounter(mySub.row(`Justsent ${tag}`))).toHaveText(/Review update 0\/0/);
+
+        // A submitted open review, no editor having confirmed it: on the
+        // journal whose default review type is Open the cell reads "Review
+        // update 1/1" with a "Reviewers assigned:" row of one avatar, whose
+        // popover names the reviewer and, in a label of its own, the review
+        // type (Rule 7b).
         const openPage = await (await asUser(openAuthor)).newPage();
         const openSub = new MySubmissionsPage(openPage, openTag);
         await openSub.goto();
-        await openSub.expectViewHeading('Active submissions', 1);
+        await openSub.expectViewHeading('Active submissions', 2);
         const openRow = openSub.row(`Openreview ${openTag}`);
-        await expect(openRow).toBeVisible();
-        await expect(openSub.reviewCounter(openRow)).toHaveText(/Review update 1\/1/);
-        await expect(openSub.reviewersAssignedLabel(openRow)).toBeVisible();
-        await expect(openSub.reviewerAvatars(openRow)).toHaveCount(1);
+        const expectOneAvatar = async () => {
+            await expect(openRow).toBeVisible();
+            await expect(openSub.reviewCounter(openRow)).toHaveText(/Review update 1\/1/);
+            await expect(openSub.reviewersAssignedLabel(openRow)).toBeVisible();
+            await expect(openSub.reviewerAvatars(openRow)).toHaveCount(1);
+        };
+        await expectOneAvatar();
         const popover = await openSub.openReviewerPopover(openRow);
         await expect(popover).toContainText('Olga Reviewer');
-        await expect(popover.getByText('Open', {exact: true}).first()).toBeAttached();
+        await expect(popover.getByText('Open', {exact: true})).toBeVisible();
         await openSub.closeActivityPopover(openRow);
+
+        // An open review not yet submitted: "Review update 0/1" and no
+        // "Reviewers assigned:" row (Rule 7b; the row above is the positive
+        // control).
+        const pendingRow = openSub.row(`Openpending ${openTag}`);
+        await expect(openSub.reviewCounter(pendingRow)).toHaveText(/Review update 0\/1/);
+        await expect(openSub.reviewersAssignedLabel(pendingRow)).toHaveCount(0);
+        await expect(openSub.reviewerAvatars(pendingRow)).toHaveCount(0);
+
+        // The Editor confirms the open review ("Read Review" › "Confirm";
+        // the round's status line shows it went in), the author reloads, and
+        // the cell is unchanged (Rules 7b, 10).
+        const editorPage = await (await asUser(openEditor)).newPage();
+        const workflow = new WorkflowPage(editorPage, openTag);
+        await workflow.gotoEditorial(openId);
+        const readWindow = await openReadReview(editorPage, workflow.panelRow('Reviewers', 'Olga Reviewer'));
+        await confirmReview(editorPage, readWindow);
+        await editorPage.reload();
+        await workflow.expectOpen();
+        await workflow.expectStatus('Round 1 Status', 'All reviews are confirmed and a decision is needed.');
+        await openPage.reload();
+        await openSub.expectViewHeading('Active submissions', 2);
+        await expectOneAvatar();
     });
 
-    test('S5: landing for an account holding other roles too', async ({asUser, browser, baseURL, ojsApi}, testInfo) => {
+    test('S5: landing for an account holding other roles too', async ({browser, baseURL, ojsApi}, testInfo) => {
         test.slow();
         const tag = makeTag('s5', testInfo);
-        // A scratch journal with six throwaway accounts: four holding two
-        // roles each, one holding only Reader and the author-only control,
-        // who holds one submitted submission;
-        // the account with no role in the journal is minted with Reader in
-        // a helper context and never enrolled in the scratch journal
-        // (fn-s5). The sign-in fixture caches cookies at the site login, so
-        // the first three landings and the control's are read through the
-        // retired submission-list address, which forwards the same way as
-        // the journal's own login (Rule 3, fn-c); the Reader-only and
-        // no-role accounts are refused there, so theirs are read by a real
-        // sign-in on the scratch journal's own login page.
-        const authorReviewer = `${tag}ar`;
-        const authorEditor = `${tag}ae`;
-        const editorReviewer = `${tag}er`;
-        const managerAuthor = `${tag}ma`;
-        const readerOnly = `${tag}rd`;
-        const authorOnly = `${tag}au`;
-        const noRole = `${tag}nr`;
+        // A scratch journal with nine throwaway accounts: five holding two
+        // roles each, one only Translator, one only Reader, and the
+        // author-only control with two submitted submissions, the Author and
+        // Section Editor account assigned to the second as its Section
+        // Editor. The account with no role in the journal is minted with
+        // Reader in a helper context and never enrolled here (fn-s5).
+        const user = (key) => `${tag}${key}`;
         await ojsApi.createContext({
             tag,
             users: [
-                {username: authorReviewer, givenName: 'Ann', familyName: 'Authorreviewer', roles: ['author', 'externalReviewer']},
-                {username: authorEditor, givenName: 'Abe', familyName: 'Authoreditor', roles: ['author', 'sectionEditor']},
-                {username: editorReviewer, givenName: 'Eve', familyName: 'Editorreviewer', roles: ['sectionEditor', 'externalReviewer']},
-                {username: managerAuthor, givenName: 'Max', familyName: 'Managerauthor', roles: ['manager', 'author']},
-                {username: readerOnly, givenName: 'Rea', familyName: 'Reader', roles: ['reader']},
-                {username: authorOnly, givenName: 'Ada', familyName: 'Author', roles: ['author']},
+                {username: user('ar'), givenName: 'Ann', familyName: 'Authorreviewer', roles: ['author', 'externalReviewer']},
+                {username: user('ae'), givenName: 'Abe', familyName: 'Authoreditor', roles: ['author', 'sectionEditor']},
+                {username: user('er'), givenName: 'Eve', familyName: 'Editorreviewer', roles: ['sectionEditor', 'externalReviewer']},
+                {username: user('ma'), givenName: 'Max', familyName: 'Managerauthor', roles: ['manager', 'author']},
+                {username: user('ad'), givenName: 'Art', familyName: 'Authorreader', roles: ['author', 'reader']},
+                {username: user('tr'), givenName: 'Tia', familyName: 'Translator', roles: ['translator']},
+                {username: user('rd'), givenName: 'Rea', familyName: 'Reader', roles: ['reader']},
+                {username: user('au'), givenName: 'Ada', familyName: 'Author', roles: ['author']},
             ],
         });
-        const {submissionId: controlId} = await ojsApi.createSubmission({
-            tag, context: tag, submitter: authorOnly, title: `ctrl${tag}`,
+        const {submissionId: firstId} = await ojsApi.createSubmission({
+            tag, context: tag, submitter: user('au'), title: `first${tag}`,
+        });
+        const {submissionId: secondId} = await ojsApi.createSubmission({
+            tag, context: tag, submitter: user('au'), title: `second${tag}`,
+            participants: [{username: user('ae'), role: 'sectionEditor'}],
         });
         await ojsApi.createContext({
             tag: `${tag}h`,
             users: [
-                {username: noRole, givenName: 'Nor', familyName: 'Ole', roles: ['reader']},
+                {username: user('nr'), givenName: 'Nor', familyName: 'Ole', roles: ['reader']},
             ],
         });
 
+        /** Sign in on the journal's own login page, run the reads, close the browser window. */
+        const signedInAs = async (key, reads) => {
+            const {context, page} = await freshLogin(browser, baseURL, user(key), {contextPath: tag});
+            try {
+                await reads(page, new MySubmissionsPage(page, tag));
+            } finally {
+                await context.close();
+            }
+        };
+        const expectDashboard = async (page) => {
+            await expect(page).toHaveURL(/\/dashboard\/editorial/, {timeout: 30_000});
+            await expect(page.getByRole('heading', {level: 1})).toHaveText(/Assigned to me/, {timeout: 30_000});
+        };
+
         // Author and Reviewer: the reviewer dashboard, with the "My
         // Submissions as Author" group still in the sidebar (Rule 3).
-        const arPage = await (await asUser(authorReviewer)).newPage();
-        const arSub = new MySubmissionsPage(arPage, tag);
-        await arSub.gotoRetiredListAddress();
-        await expect(arPage).toHaveURL(/\/dashboard\/reviewAssignments/);
-        await expect(arPage.getByRole('heading', {level: 1})).toHaveText(/Action Required by me/);
-        await expect(arSub.menuGroupLink()).toBeVisible();
+        await signedInAs('ar', async (page, sub) => {
+            await expect(page).toHaveURL(/\/dashboard\/reviewAssignments/, {timeout: 30_000});
+            await expect(page.getByRole('heading', {level: 1})).toHaveText(/Action Required by me/, {timeout: 30_000});
+            await expect(sub.menuGroupLink()).toBeVisible();
+        });
 
-        // Author and Section Editor: the Dashboard, with the author group
-        // still in the sidebar (Rule 3).
-        const aePage = await (await asUser(authorEditor)).newPage();
-        const aeSub = new MySubmissionsPage(aePage, tag);
-        await aeSub.gotoRetiredListAddress();
-        await expect(aePage).toHaveURL(/\/dashboard\/editorial/);
-        await expect(aePage.getByRole('heading', {level: 1})).toHaveText(/Assigned to me/);
-        await expect(aeSub.menuGroupLink()).toBeVisible();
+        await signedInAs('ae', async (page, sub) => {
+            // Author and Section Editor: the Dashboard, with the author group
+            // still in the sidebar, folded; pressing it shows its views, and
+            // "Active submissions" there opens My Submissions (Rule 3).
+            await expectDashboard(page);
+            await sub.unfoldAuthorGroup();
+            await expect(page).toHaveURL(/\/dashboard\/editorial/);
+            await sub.openAuthorGroupView('Active submissions');
+
+            // The old author-dashboard link of another author's submission:
+            // refused for the one the account is not assigned to, the panel
+            // over its own My Submissions for the one it is (Rule 3).
+            await sub.gotoOldAuthorDashboardLink(firstId);
+            await expect(sub.workflowAccessDenied()).toBeVisible({timeout: 30_000});
+            await expect(page.getByRole('dialog')).toHaveCount(0);
+            await sub.gotoOldAuthorDashboardLink(secondId);
+            await sub.expectForwardedToPanel(secondId);
+            await expect(sub.workflowDialog()).toContainText(`second${tag}`);
+            await expect(sub.workflowAccessDenied()).toHaveCount(0);
+        });
 
         // Section Editor and Reviewer: the Dashboard (Rule 3).
-        const erPage = await (await asUser(editorReviewer)).newPage();
-        const erSub = new MySubmissionsPage(erPage, tag);
-        await erSub.gotoRetiredListAddress();
-        await expect(erPage).toHaveURL(/\/dashboard\/editorial/);
-        await expect(erPage.getByRole('heading', {level: 1})).toHaveText(/Assigned to me/);
+        await signedInAs('er', async (page) => {
+            await expectDashboard(page);
+        });
+
+        // Author and Reader, then Translator only: My Submissions, with the
+        // "My Submissions as Author" group in the sidebar (Rules 1, 3).
+        for (const key of ['ad', 'tr']) {
+            await signedInAs(key, async (page, sub) => {
+                await sub.expectLanded(0);
+            });
+        }
 
         // Journal Manager and Author, the old author-dashboard link: with
         // the author-only account's submission ID, the account's own My
@@ -715,53 +970,47 @@ test.describe('my submissions', () => {
         // sentence. Closed, the list behind it is the account's own, which
         // holds none of its rows (the author's own list below, which does,
         // is the positive control).
-        const maPage = await (await asUser(managerAuthor)).newPage();
-        const maSub = new MySubmissionsPage(maPage, tag);
-        await maSub.gotoOldAuthorDashboardLink(controlId);
-        await maSub.expectForwardedToPanel(controlId);
-        await expect(maSub.workflowDialog()).toContainText(`ctrl${tag}`);
-        await expect(maSub.workflowDialog()).toContainText(String(controlId));
-        await expect(maSub.workflowAccessDenied()).toHaveCount(0);
-        await expect(maSub.authorRoleMissing()).toHaveCount(0);
-        await maSub.closeWorkflow();
-        await maSub.expectViewHeading('Active submissions', 0);
-        await expect(maSub.emptyState()).toBeVisible({timeout: 30_000});
-        await expect(maSub.row(`ctrl${tag}`)).toHaveCount(0);
+        await signedInAs('ma', async (page, sub) => {
+            await expectDashboard(page);
+            await sub.gotoOldAuthorDashboardLink(firstId);
+            await sub.expectForwardedToPanel(firstId);
+            await expect(sub.workflowDialog()).toContainText(`first${tag}`);
+            await expect(sub.workflowDialog()).toContainText(String(firstId));
+            await expect(sub.workflowAccessDenied()).toHaveCount(0);
+            await expect(sub.authorRoleMissing()).toHaveCount(0);
+            await sub.closeWorkflow();
+            await sub.expectViewHeading('Active submissions', 0);
+            await expect(sub.emptyState()).toBeVisible({timeout: 30_000});
+            await expect(sub.row(`first${tag}`)).toHaveCount(0);
+        });
 
-        // Control: the author-only account lands on My Submissions, as in
-        // scenario 1 (Rule 3), its own submission listed; its list and
-        // sidebar are the positive control of the two refusals below.
-        const auPage = await (await asUser(authorOnly)).newPage();
-        const auSub = new MySubmissionsPage(auPage, tag);
-        await auSub.gotoRetiredListAddress();
-        await expect(auPage).toHaveURL(/\/dashboard\/mySubmissions/);
-        await auSub.expectViewHeading('Active submissions', 1);
-        await expect(auSub.row(`ctrl${tag}`)).toBeVisible({timeout: 30_000});
-        await expect(auSub.sideNav()).toBeVisible();
-        await expect(auSub.menuGroupLink()).toBeVisible();
+        // Control: the author-only account lands on My Submissions, its own
+        // submissions listed (Rule 3); its list and sidebar are the positive
+        // control of the two refusals below.
+        await signedInAs('au', async (page, sub) => {
+            await sub.expectLanded(2);
+            await expect(sub.row(`first${tag}`)).toBeVisible({timeout: 30_000});
+            await expect(sub.row(`second${tag}`)).toBeVisible();
+            await expect(sub.sideNav()).toBeVisible();
+        });
 
-        // Reader only, then no role in the journal: signed in on the
-        // journal's own login page, the browser lands on the journal's home
-        // page ({journal path}/index); the retired submission-list address
-        // then gives the access-denied page, with no list and no sidebar
-        // (Rule 3, fn-c).
-        for (const username of [readerOnly, noRole]) {
-            const {context, page} = await freshLogin(browser, baseURL, username, {contextPath: tag});
-            try {
-                await expect(page, `${username} lands on the journal's home page`).toHaveURL(
+        // Reader only, then no role in the journal: the browser lands on the
+        // journal's home page ({journal path}/index); the retired
+        // submission-list address then gives the access-denied page, with no
+        // list and no sidebar (Rule 3, fn-c).
+        for (const key of ['rd', 'nr']) {
+            await signedInAs(key, async (page, sub) => {
+                await expect(page, `${user(key)} lands on the journal's home page`).toHaveURL(
                     new RegExp(`/index\\.php/${tag}/index$`),
                     {timeout: 30_000}
                 );
                 await expect(page.getByRole('heading', {level: 1, name: `Scratch context ${tag}`})).toBeVisible();
-                const sub = new MySubmissionsPage(page, tag);
                 await page.goto(sub.retiredListUrl());
                 await expect(sub.accessDenied()).toBeVisible({timeout: 30_000});
                 await expect(page.getByRole('heading', {name: /^Active submissions/})).toHaveCount(0);
                 await expect(sub.sideNav()).toHaveCount(0);
                 await expect(sub.menuGroupLink()).toHaveCount(0);
-            } finally {
-                await context.close();
-            }
+            });
         }
     });
 });

@@ -1,42 +1,35 @@
 // @ts-check
 /**
- * @file playwright/tests/U22-my-submissions.spec.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/tests/U22-my-submissions.spec.js
  *
- * My Submissions (author dashboard) — OPS suite, one test per canonical
- * scenario the spec runs on OPS (the common scenarios 1–3 and 5 in OPS
- * vocabulary — preprint server, preprint, Moderator, "Production" as every
- * live preprint's stage — plus ONE absence test for scenario 4, which is
- * {OJS OMP}: a preprint server has no review, so its author sidebar carries
- * four views and no row ever offers "Submit revisions").
- * Spec: docs/specs/U22-my-submissions.md
+ * My Submissions (author dashboard) — the OPS suite of stable-3_5_0, one
+ * test per canonical scenario the spec runs on a preprint server, in its own
+ * words (preprint, Moderator, Preprint Server Manager, "Production" as every
+ * live preprint's stage): the common scenarios 1 to 3 and 5, and one absence
+ * test for scenario 4, which is {OJS OMP}: a preprint server has no review,
+ * so its author sidebar carries four views and no row offers "Submit
+ * revisions". A bullet badged {OJS}, {OMP} or {OJS OMP} inside a scenario is
+ * not run here.
+ * Spec: lines/stable-3_5_0/docs/specs/U22-my-submissions.md
  *
- * Deliberately NOT covered (Findings register IDs): OPS2 🐞, A7 🐞, A8 🐞,
- * OPS1 ❓, A1 ❓, A2 ❓, A4 ❓, A5 ❓, OMP1 ❓. The spec's Coverage section
- * records everything else left out.
+ * Deliberately NOT covered (register IDs; PRINCIPLES M3): OPS1, OPS2, A4,
+ * A5, A7, A9, A11. (A1, A2, A10, OJS1, OMP1 and OMP2 are the other apps'.)
+ * OPS2 ends S2's author leg at the open confirm dialog: "Confirm" is pressed
+ * by the Preprint Server Manager who also authors alone.
  *
- * Seeding: scenario endpoints only; publicknowledge and the seeded roster
- * are read-only. S1 and the absence test ride author.alex's own rows in
- * publicknowledge, scoped by tag search (S1 signs author.bea and
- * manager.maya in through the fixture for its denial legs: the old
- * author-dashboard link for both, the list's address for the manager);
- * S2, S3 and S5 isolate on scratch preprint servers with throwaway
- * accounts (sidebar badge counts and landings need a list only the test
- * controls). S3's scheduling leg is on screen: the scratch server's
- * throwaway Preprint Server Manager saves a future "Date Posted" on the
- * preprint's "Preprint entry" page and posts it (fn-s3). S2 seeds
- * its resume step through the wizard's own "Save for Later" (spec fn-s2:
- * the wizard resumes only at a SAVED step, and the scenario API has no
- * saved-step key). The sign-in fixture caches cookies at the site login and
- * asserts nothing about where sign-in lands, so S1's and S5's landings are
- * read through the retired `{server}/submissions` address, which forwards
- * the same way (fn-s1, fn-s5); S5's Reader-only and no-role accounts are
- * refused there, so they and S5's author-only control sign in on the
- * scratch server's own login page in a fresh context of their own (fn-s5).
- * Mailpit reads (S2, S3) are scoped by the throwaway author's address
- * (PRINCIPLES A8) and taken as a before/after count settled by the
- * scenario's own list reads. Waits are event-based
- * (auto-wait on rows, headings, badges, dialogs and the landing URL); no
- * hard-coded sleeps. Everything runs in the parallel `ops` project.
+ * Seeding: scenario endpoints only. S1 and the absence test use author.alex's
+ * own rows on the read-only `publicknowledge` server, found by title or tag.
+ * S2, S3 and S5 have scratch servers of their own with throwaway accounts,
+ * whose section has an abstract word limit stored (`SECTIONS`): without one,
+ * as on the seeded server, the workflow panel opens under an "Error" window
+ * (fn-s1), which `openPanelSettled()` answers in S1. S2 seeds its resume step
+ * through the wizard's own "Save for Later" (fn-s2). S1's Author, and S5's
+ * Author-only, Author and Reader, Reader-only and no-role accounts, sign in
+ * on the server's own login page in a context of their own; the other
+ * landings are read through the retired `{server}/submissions` address, which
+ * forwards the same way (fn-s1, fn-s5). S3's silence is bounded by the
+ * "Preprint Posted Acknowledgement" its own scheduling leg sends the same
+ * author. All tests run in the parallel `ops` project.
  */
 const {test, expect} = require('../support/fixtures.js');
 // The OPS extension of the shared POM: same list mechanics, OPS-shaped
@@ -50,6 +43,7 @@ const {
     STEPS,
     wizardUrl,
     saveForLaterAt,
+    continueTo,
 } = require('../pages/SubmissionWizardPages.js');
 // A fresh, unshared context signed in on a server's own login page (the
 // sign-in fixture caches its sessions at the site login).
@@ -65,6 +59,12 @@ const {
 
 const SERVER = 'publicknowledge';
 const DAYS_FILTER = 'Days since last activity';
+
+/** A scratch server's one section, its abstract word limit stored as 0 (fn-s2). */
+const SECTIONS = [{title: 'Preprints', abbrev: 'PRE'}];
+
+/** The email a posted or scheduled preprint sends its authors. */
+const POSTED_MAIL = 'Preprint Posted Acknowledgement';
 
 /** The OPS author's whole view roster (spec Rule 2), in sidebar order. */
 const OPS_VIEWS = [
@@ -85,7 +85,7 @@ function user(username, givenName, familyName, roles) {
 }
 
 test.describe('my submissions', () => {
-    test('S1: track and open a preprint', {tag: '@smoke'}, async ({asUser, opsApi}, testInfo) => {
+    test('S1: track and open a preprint', {tag: '@smoke'}, async ({asUser, opsApi, browser, baseURL}, testInfo) => {
         test.slow();
         const tag = makeTag('s1', testInfo);
         // Title deliberately avoids the word "Production" so the stage
@@ -97,10 +97,18 @@ test.describe('my submissions', () => {
             title: `arta${tag}`,
         });
 
-        // An author-only account lands on My Submissions, "Active
-        // submissions" view, with the "My Submissions as Author" group in
-        // the sidebar (Rules 1, 3) — read through the retired
-        // submission-list address, which forwards to the same list (fn-s1).
+        // The server's login page: an author-only account lands on My
+        // Submissions, "Active submissions" view, with the "My Submissions
+        // as Author" group in the sidebar (Rules 1, 3).
+        const signedIn = await freshLogin(browser, baseURL, 'author.alex', {contextPath: SERVER});
+        try {
+            await new MySubmissionsPage(signedIn.page, SERVER).expectLanded();
+        } finally {
+            await signedIn.context.close();
+        }
+
+        // The retired submission-list address forwards to the same list
+        // (Rule 3).
         const page = await (await asUser('author.alex')).newPage();
         const mySub = new MySubmissionsPage(page, SERVER);
         await mySub.gotoRetiredListAddress();
@@ -121,26 +129,37 @@ test.describe('my submissions', () => {
 
         // "View" opens the workflow as a panel over the list; the address
         // records which submission is open (Rule 8).
+        await expect(page).toHaveURL(new RegExp(`[?&]searchPhrase=${tag}(&|$)`));
         const urlBefore = page.url();
-        await mySub.viewButton(row).click();
-        await mySub.expectWorkflowOpen();
-        expect(page.url()).toContain(`workflowSubmissionId=${submissionId}`);
+        await mySub.openPanelSettled(() => mySub.viewButton(row).click());
+        await expect(page).toHaveURL(new RegExp(`[?&]workflowSubmissionId=${submissionId}(&|$)`));
 
-        // Close it — the list is back at the exact address it left.
+        // "Close": the list is back, at the exact address it left.
         await mySub.closeWorkflow();
         await expect(row).toBeVisible();
-        expect(page.url()).toBe(urlBefore);
+        await expect(page).toHaveURL(urlBefore);
+
+        // The browser's Back button closes the panel by leaving the list: it
+        // goes to the page opened before My Submissions (the profile here),
+        // whatever views were opened in the sidebar since (Rule 8).
+        const profileHeading = page.getByRole('heading', {level: 1, name: 'Profile', exact: true});
+        await page.goto(mySub.contextUrl(SERVER, '/user/profile'));
+        await expect(profileHeading).toBeVisible({timeout: 30_000});
+        await mySub.goto();
+        await mySub.openView('Declined');
+        await mySub.openView('Active submissions');
+        await mySub.findRowByTag(tag);
+        await expect(page).toHaveURL(new RegExp(`[?&]searchPhrase=${tag}(&|$)`));
+        await mySub.openPanelSettled(() => mySub.viewButton(row).click());
+        await mySub.goBackFromWorkflow();
+        await expect(page).toHaveURL(/\/user\/profile$/, {timeout: 30_000});
+        await expect(profileHeading).toBeVisible({timeout: 30_000});
+        await expect(mySub.workflowNavEntry()).toHaveCount(0);
 
         // The old author-dashboard link: My Submissions opens with that
         // preprint's workflow panel already open (Rule 3); no refusal.
-        await mySub.gotoOldAuthorDashboardLink(submissionId);
-        await page.waitForURL(
-            (url) =>
-                url.pathname.includes('/dashboard/mySubmissions') &&
-                url.searchParams.get('workflowSubmissionId') === String(submissionId),
-            {waitUntil: 'commit', timeout: 30_000}
-        );
-        await mySub.expectWorkflowOpen();
+        await mySub.openPanelSettled(() => mySub.gotoOldAuthorDashboardLink(submissionId));
+        await mySub.expectForwardedToPanel(submissionId);
         await expect(mySub.workflowDialog()).toContainText(`arta${tag}`);
         await expect(mySub.workflowDialog()).toContainText(String(submissionId));
         await expect(mySub.workflowAccessDenied()).toHaveCount(0);
@@ -178,55 +197,61 @@ test.describe('my submissions', () => {
         await expect(managerPage.getByRole('table')).toHaveCount(0);
     });
 
-    test('S2: resume drafts and the deletion flow up to its confirm dialog', async ({asUser, opsApi, pkpMail}, testInfo) => {
+    test('S2: resume and clean up drafts', async ({asUser, opsApi}, testInfo) => {
         test.slow();
         const tag = makeTag('s2', testInfo);
-        // A scratch preprint server so the list and its badges hold only this
-        // test's rows: two drafts and one submitted control.
+        // A scratch preprint server so the lists and their badges hold only
+        // this test's rows: the author's two drafts and one submitted
+        // preprint, and the draft of a Preprint Server Manager who also
+        // authors.
         const author = `${tag}au`;
-        const mailTo = `${author}@mail.test`;
+        const managerAuthor = `${tag}ma`;
         await opsApi.createContext({
             tag,
-            users: [user(author, 'Ada', 'Author', ['author'])],
+            sections: SECTIONS,
+            users: [
+                user(author, 'Ada', 'Author', ['author']),
+                user(managerAuthor, 'Max', 'Managauth', ['manager', 'author']),
+            ],
         });
-        const draftA = await opsApi.createSubmission({
-            tag, context: tag, submitter: author, title: `drafta${tag}`, submitted: false,
-        });
-        const draftB = await opsApi.createSubmission({
-            tag, context: tag, submitter: author, title: `draftb${tag}`, submitted: false,
-        });
+        const [draftA, draftB] = [
+            await opsApi.createSubmission({
+                tag, context: tag, submitter: author, title: `drafta${tag}`, submitted: false,
+            }),
+            await opsApi.createSubmission({
+                tag, context: tag, submitter: author, title: `draftb${tag}`, submitted: false,
+            }),
+        ];
         await opsApi.createSubmission({
             tag, context: tag, submitter: author, title: `subm${tag}`,
         });
+        await opsApi.createSubmission({
+            tag, context: tag, submitter: managerAuthor, title: `mgrdraft${tag}`, submitted: false,
+        });
 
-        // fn-s2 seeding: give draftA a deterministic resume step — the wizard
-        // resumes at the last step saved with "Save for Later"; a step merely
-        // continued past is not remembered (Rule 6), and the scenario API has
-        // no saved-step knob. Walk draftA's wizard to Details and save there.
+        // Given (fn-s2): the first draft is saved on "Contributors" with
+        // "Save for Later"; the scenario API has no key for a saved step.
         const page = await (await asUser(author)).newPage();
         await page.goto(wizardUrl(tag, draftA.submissionId));
         await expectWizardOpen(page);
-        await expectStep(page, STEPS.files);
-        await saveForLaterAt(page, STEPS.details);
-
-        // The author's mailbox before anything is done from the list (the
-        // list sends nothing, Side effects: a before/after count).
-        const mailBefore = await pkpMail.count({to: mailTo});
+        await continueTo(page, STEPS.files);
+        await saveForLaterAt(page, STEPS.contributors);
 
         const mySub = new MySubmissionsPage(page, tag);
+        const rowA = mySub.row(`drafta${tag}`);
+        const rowB = mySub.row(`draftb${tag}`);
+        const rowSubmitted = mySub.row(`subm${tag}`);
         await mySub.goto();
 
-        // OPS1, asserted as the spec's current text: there is no "Incomplete
-        // submissions" view, so the drafts sit under "Active submissions"
-        // alongside the submitted row (the roster itself is the absence
-        // test's territory); each draft row wears the "Production" stage
-        // bubble, offers "Complete submission" and has no "View" — its
-        // Actions cell is empty (Rules 2, 4, 6). The submitted row's "View"
-        // is the positive control for the no-"View" claim.
+        // There is no "Incomplete submissions" view on a preprint server
+        // (the absence test's territory), so the drafts sit under "Active
+        // submissions" beside the submitted row; each draft row wears the
+        // "Production" bubble, offers "Complete submission" and has no
+        // button in its Actions cell (Rules 2, 4, 6). The submitted row's
+        // "View" is the positive control.
         await mySub.expectViewHeading('Active submissions', 3);
         await mySub.expectViewCount('Active submissions', 3);
-        for (const title of [`drafta${tag}`, `draftb${tag}`]) {
-            const row = mySub.row(title);
+        for (const row of [rowA, rowB]) {
             await expect(row).toBeVisible();
             await expect(mySub.stageCell(row)).toHaveText(/^\s*Production\s*$/);
             await expect(mySub.completeSubmissionButton(row)).toBeVisible();
@@ -234,82 +259,127 @@ test.describe('my submissions', () => {
             await expect(mySub.actionsCell(row)).toHaveText(/^\s*$/);
             await expect(mySub.actionsCell(row).getByRole('button')).toHaveCount(0);
         }
-        await expect(mySub.viewButton(mySub.row(`subm${tag}`))).toBeVisible();
-        await expect(mySub.completeSubmissionButton(mySub.row(`subm${tag}`))).toHaveCount(0);
+        await expect(mySub.viewButton(rowSubmitted)).toBeVisible();
+        await expect(mySub.completeSubmissionButton(rowSubmitted)).toHaveCount(0);
 
-        // "Complete submission" on the saved draft reopens the submission
-        // wizard at the step last saved with "Save for Later" — Details,
-        // saved above (Rule 6).
-        await mySub.completeSubmissionButton(mySub.row(`drafta${tag}`)).click();
+        // "Complete submission" on the first draft reopens the wizard at
+        // "Contributors", the step it was saved on (Rule 6).
+        await mySub.completeSubmissionButton(rowA).click();
         await expectWizardOpen(page);
-        await expectStep(page, STEPS.details);
+        await expectStep(page, STEPS.contributors);
         expect(page.url()).toContain(`id=${draftA.submissionId}`);
 
-        // Return to the list; "Complete submission" on the other draft, only
-        // to note the address its wizard opens at; return again. (Opening
-        // that address after a delete is a {OJS OMP} bullet: no draft is
-        // deleted on a preprint server, OPS2.)
+        // Return to the list; on the second draft, never saved that way, the
+        // wizard reopens at its first step, "Details" (Rule 6).
         await mySub.goto();
         await mySub.expectViewHeading('Active submissions', 3);
-        await mySub.completeSubmissionButton(mySub.row(`draftb${tag}`)).click();
+        await mySub.completeSubmissionButton(rowB).click();
         await expectWizardOpen(page);
-        const draftBWizardAddress = page.url();
-        expect(draftBWizardAddress).toContain(`submission?id=${draftB.submissionId}`);
+        await expectStep(page, STEPS.details);
+        expect(page.url()).toContain(`id=${draftB.submissionId}`);
 
-        // "Active submissions": draft and submitted rows sit together (Rule
-        // 2; on a preprint server the drafts have no second view to appear
-        // in, OPS1).
+        // "Active submissions": draft and submitted rows sit together
+        // (Rule 2).
         await mySub.goto();
         await mySub.expectViewHeading('Active submissions', 3);
-        await expect(mySub.row(`drafta${tag}`)).toBeVisible();
-        await expect(mySub.row(`draftb${tag}`)).toBeVisible();
-        await expect(mySub.row(`subm${tag}`)).toBeVisible();
-        await expect(mySub.viewButton(mySub.row(`subm${tag}`))).toBeVisible();
+        await expect(rowA).toBeVisible();
+        await expect(rowB).toBeVisible();
+        await expect(rowSubmitted).toBeVisible();
 
-        // "More Actions" → "Delete Incomplete Submissions": selection mode
-        // (Rule 9 — the flow is offered end to end on a preprint server; the
-        // confirm press itself is register 🐞 OPS2 and is never taken).
-        // Checkboxes appear on draft rows only — the submitted row gets none
-        // (positive control: both draft rows carry one) — and the delete
-        // button stays disabled until something is selected.
+        // "More Actions" → "Delete Incomplete Submissions": a checkbox on
+        // each draft row, none to tick on the submitted row, and the delete
+        // button disabled until a draft is ticked (Rule 9a).
         await mySub.enterBulkDeleteSelection();
-        await expect(mySub.row(`drafta${tag}`).getByRole('checkbox')).toBeVisible();
-        await expect(mySub.row(`draftb${tag}`).getByRole('checkbox')).toBeVisible();
-        await expect(mySub.row(`subm${tag}`).getByRole('checkbox')).toHaveCount(0);
+        await mySub.expectRowTicked(rowA, false);
+        await mySub.expectRowTicked(rowB, false);
+        await mySub.expectNoCheckbox(rowSubmitted);
         await expect(mySub.bulkDeleteButton()).toBeDisabled();
-
-        // Tick the other draft — the delete button enables — and press it:
-        // the "Confirm Delete of Incomplete Submissions" dialog offers
-        // "Confirm" and "Cancel", the offer the spec states plainly.
-        await mySub.checkRowCheckbox(mySub.row(`draftb${tag}`));
+        await mySub.checkRowCheckbox(rowB);
         await expect(mySub.bulkDeleteButton()).toBeEnabled();
-        await mySub.bulkDeleteButton().click();
-        const dialog = mySub.bulkDeleteConfirmDialog();
-        await expect(dialog).toBeVisible({timeout: 30_000});
+
+        // What keeps the tick (Rule 9e): Escape in the confirm dialog, the
+        // submitted row's panel opened and closed, and a press on the
+        // sidebar entry of the view already open.
+        await mySub.openBulkDeleteConfirm();
+        await mySub.escapeBulkDeleteConfirm();
+        await mySub.expectRowTicked(rowB);
+        await mySub.expectRowTicked(rowA, false);
+        await mySub.openPanelSettled(() => mySub.viewButton(rowSubmitted).click());
+        await mySub.closeWorkflow();
+        await mySub.expectRowTicked(rowB);
+        await mySub.openView('Active submissions');
+        await mySub.expectRowTicked(rowB);
+        await expect(mySub.bulkDeleteButton()).toBeEnabled();
+
+        // What drops the tick (Rule 9d): a press on the "ID" heading, and a
+        // reload. After each the checkboxes are gone, and selection mode
+        // entered again has no draft ticked.
+        await mySub.sortBy('ID');
+        await mySub.expectSelectionModeOff(rowB);
+        await mySub.enterBulkDeleteSelection();
+        await mySub.expectRowTicked(rowA, false);
+        await mySub.expectRowTicked(rowB, false);
+        await mySub.checkRowCheckbox(rowB);
+        await mySub.expectRowTicked(rowB);
+        await page.reload();
+        await mySub.expectSelectionModeOff(rowB);
+        await mySub.enterBulkDeleteSelection();
+        await mySub.expectRowTicked(rowA, false);
+        await mySub.expectRowTicked(rowB, false);
+
+        // The second draft ticked alone and the button pressed: the dialog
+        // asks its question and offers "Confirm" and "Cancel" (Rule 9b).
+        // What "Confirm" does for this account is OPS2, so it is not
+        // pressed; the dialog's "Cancel" ends selection mode with nothing
+        // deleted (Rule 9d).
+        await page.reload();
+        await mySub.expectSelectionModeOff(rowB);
+        await mySub.enterBulkDeleteSelection();
+        await mySub.checkRowCheckbox(rowB);
+        const dialog = await mySub.openBulkDeleteConfirm();
         await expect(dialog).toContainText(
             'Are you sure you want to delete the selected items? This action cannot be undone.'
         );
-        await expect(dialog.getByRole('button', {name: 'Confirm', exact: true})).toBeVisible();
-
-        // Cancel in the dialog leaves selection mode entirely — ticks
-        // dropped, nothing deleted (Rule 9): the selection-mode buttons and
-        // checkboxes are gone, both drafts still listed, counts unchanged.
         await dialog.getByRole('button', {name: 'Cancel', exact: true}).click();
         await expect(dialog).toHaveCount(0, {timeout: 30_000});
-        await expect(mySub.bulkDeleteButton()).toHaveCount(0);
-        await expect(mySub.row(`draftb${tag}`).getByRole('checkbox')).toHaveCount(0);
-        await expect(mySub.row(`drafta${tag}`)).toBeVisible();
-        await expect(mySub.row(`draftb${tag}`)).toBeVisible();
+        await mySub.expectSelectionModeOff(rowB);
         await mySub.expectViewHeading('Active submissions', 3);
-        await mySub.expectViewCount('Active submissions', 3);
+
+        // A Preprint Server Manager who also authors: from the Dashboard the
+        // account opens "Active submissions" under "My Submissions as
+        // Author", ticks its own draft and confirms: the draft is gone at
+        // once, the badge following, and still gone after a reload (Rules
+        // 9b, 10; the draft's row beforehand is the positive control).
+        const maPage = await (await asUser(managerAuthor)).newPage();
+        const maSub = new MySubmissionsPage(maPage, tag);
+        await maSub.gotoRetiredListAddress();
+        await maSub.unfoldAuthorGroup();
+        await maSub.openAuthorGroupView('Active submissions');
+        await maSub.expectViewHeading('Active submissions', 1);
+        const ownDraft = maSub.row(`mgrdraft${tag}`);
+        await expect(ownDraft).toBeVisible({timeout: 30_000});
+        await maSub.enterBulkDeleteSelection();
+        await maSub.checkRowCheckbox(ownDraft);
+        await maSub.openBulkDeleteConfirm();
+        expect((await maSub.confirmBulkDelete()).ok(), 'the deletion').toBe(true);
+        await maSub.expectViewHeading('Active submissions', 0);
+        await expect(maSub.emptyState()).toBeVisible({timeout: 30_000});
+        await expect(ownDraft).toHaveCount(0);
+        await expect(maSub.errorWindow()).toHaveCount(0);
+        await expect(maSub.authorGroupViewLink('Active submissions')).toHaveText(
+            /^\s*0\s*Active submissions\s*$/,
+            {timeout: 30_000}
+        );
+        await maPage.reload();
+        await maSub.expectViewHeading('Active submissions', 0);
+        await expect(maSub.emptyState()).toBeVisible({timeout: 30_000});
 
         // Control: the submitted row had no checkbox and is still listed
-        // after the flow, its "View" intact (Actors row 6, Rule 9); the
-        // author's mailbox holds what it held before (Side effects; the
-        // count is settled by the list reads above).
-        await expect(mySub.row(`subm${tag}`)).toBeVisible();
-        await expect(mySub.viewButton(mySub.row(`subm${tag}`))).toBeVisible();
-        expect(await pkpMail.count({to: mailTo})).toBe(mailBefore);
+        // after the delete, its "View" intact (Actors row 6, Rule 9a).
+        await page.reload();
+        await mySub.expectViewHeading('Active submissions', 3);
+        await expect(rowSubmitted).toBeVisible({timeout: 30_000});
+        await expect(mySub.viewButton(rowSubmitted)).toBeVisible();
     });
 
     test('S3: browse the views and search', async ({asUser, opsApi, pkpMail}, testInfo) => {
@@ -328,8 +398,13 @@ test.describe('my submissions', () => {
         const mailTo = `${author}@mail.test`;
         const other = `${tag}bu`;
         const manager = `${tag}mg`;
+        // Titles (fn-s3): the tag is glued to each word, so no two titles
+        // share one.
+        const quokka = `Quokka${tag} habitat${tag} survey${tag}`;
+        const lichen = `Lichen${tag} growth${tag} record${tag}`;
         await opsApi.createContext({
             tag,
+            sections: SECTIONS,
             users: [
                 user(author, 'Vera', 'Views', ['author']),
                 user(other, 'Otto', 'Other', ['author']),
@@ -337,10 +412,10 @@ test.describe('my submissions', () => {
             ],
         });
         await opsApi.createSubmission({
-            tag, context: tag, submitter: author, title: `puba${tag}`, published: true,
+            tag, context: tag, submitter: author, title: quokka, published: true,
         });
         await opsApi.createSubmission({
-            tag, context: tag, submitter: author, title: `pubb${tag}`, published: true,
+            tag, context: tag, submitter: author, title: lichen, published: true,
         });
         await opsApi.createSubmission({
             tag, context: tag, submitter: author, title: `decl${tag}`,
@@ -355,7 +430,6 @@ test.describe('my submissions', () => {
             tag, context: tag, submitter: other, title: otherTitle,
         });
 
-        const mailBefore = await pkpMail.count({to: mailTo});
         const page = await (await asUser(author)).newPage();
         const mySub = new MySubmissionsPage(page, tag);
         await mySub.goto();
@@ -369,7 +443,7 @@ test.describe('my submissions', () => {
         const views = [
             ['Active submissions', 1, prodTitle],
             ['Scheduled for publication', 0, null],
-            ['Published', 2, `puba${tag}`],
+            ['Published', 2, quokka],
             ['Declined', 1, `decl${tag}`],
         ];
         for (const [name, count, expectedRow] of views) {
@@ -384,11 +458,17 @@ test.describe('my submissions', () => {
             await expect(mySub.row(otherTitle)).toHaveCount(0);
         }
 
-        // The posted preprints under "Published" (Rule 2).
+        // The posted preprints under "Published", each with an empty
+        // Editorial Activity cell (Rules 2, 7e; the Stage cell's text is the
+        // positive control that the row's cells are being read).
         await mySub.openView('Published');
         await mySub.expectViewHeading('Published', 2);
-        await expect(mySub.row(`puba${tag}`)).toBeVisible();
-        await expect(mySub.row(`pubb${tag}`)).toBeVisible();
+        for (const title of [quokka, lichen]) {
+            const posted = mySub.row(title);
+            await expect(posted).toBeVisible({timeout: 30_000});
+            await expect(mySub.stageCell(posted)).toHaveText(/^\s*Published\s*$/);
+            await expect(mySub.activityCell(posted)).toHaveText(/^\s*$/);
+        }
 
         // The declined one under "Declined", with its "Declined" stage
         // bubble and an empty Editorial Activity cell (Rules 2, 4, 7e; the
@@ -409,14 +489,23 @@ test.describe('my submissions', () => {
         await mySub.expectViewHeading('Scheduled for publication', 0);
         await expect(mySub.emptyState()).toBeVisible();
 
-        // Search narrows the current view to the typed title; the heading
-        // keeps the view's name and count (Rule 5).
+        // The search box on "Published": one title typed whole narrows the
+        // list to that preprint, the heading's count following and the
+        // sidebar badge keeping the whole view's (Rule 5).
         await mySub.openView('Published');
         await mySub.expectViewHeading('Published', 2);
-        await mySub.searchFor(`puba${tag}`);
-        await expect(mySub.row(`puba${tag}`)).toBeVisible({timeout: 30_000});
-        await expect(mySub.row(`pubb${tag}`)).toHaveCount(0);
+        await mySub.searchFor(quokka);
         await mySub.expectViewHeading('Published', 1);
+        await expect(mySub.row(quokka)).toBeVisible({timeout: 30_000});
+        await expect(mySub.row(lichen)).toHaveCount(0);
+        await mySub.expectViewCount('Published', 2);
+
+        // One word of each title in its place: both preprints are listed,
+        // each matching one of the two words (Rule 5).
+        await mySub.searchFor(`habitat${tag} Lichen${tag}`);
+        await mySub.expectViewHeading('Published', 2);
+        await expect(mySub.row(quokka)).toBeVisible({timeout: 30_000});
+        await expect(mySub.row(lichen)).toBeVisible();
 
         // "Filters": on a scratch server (one section, no categories, no
         // issues) the panel offers the days-since-last-activity filter
@@ -435,12 +524,9 @@ test.describe('my submissions', () => {
         await expect(mySub.filterField('Section')).toHaveCount(0);
         await expect(mySub.filterField('Categories')).toHaveCount(0);
         await expect(mySub.filterField('Issues')).toHaveCount(0);
+        await expect(filters.getByRole('checkbox')).toHaveCount(0);
+        await expect(filters.getByRole('combobox')).toHaveCount(0);
         await mySub.closeFilters();
-
-        // The author's mailbox: nothing arrived through any of the above
-        // (Side effects): the count is the one taken before the walk, read
-        // before the scheduling leg (fn-s3).
-        expect(await pkpMail.count({to: mailTo})).toBe(mailBefore);
 
         // The submission at Production: under "Active submissions" the
         // author's unposted preprint is listed with the "Production" stage
@@ -468,6 +554,13 @@ test.describe('my submissions', () => {
         await saveDatePosted(screen, '2030-01-01');
         await postPreprint(managerPage, {after: 'Unschedule'});
         await expect(statusReadout(managerPage)).toContainText('Scheduled', {timeout: 30_000});
+
+        // The author's mailbox: the walk, the searches and the panel sent
+        // nothing (Side effects): the acknowledgement of the scheduling
+        // above, the control that mail to this address arrives, is all the
+        // address holds.
+        await pkpMail.find({to: mailTo, subject: POSTED_MAIL, timeoutMs: 30_000});
+        expect(await pkpMail.count({to: mailTo})).toBe(1);
 
         // "Scheduled for publication" after the future date: the author
         // reloads My Submissions; the preprint is listed there with the
@@ -531,6 +624,13 @@ test.describe('my submissions', () => {
         await expect(mySub.viewLink('Revisions requested')).toHaveCount(0);
         await expect(mySub.viewLink('Revisions submitted')).toHaveCount(0);
         await expect(mySub.viewLink('Incomplete submissions')).toHaveCount(0);
+        await expect(mySub.authorViewLinks()).toHaveCount(OPS_VIEWS.length);
+
+        // No row of the view offers "Submit revisions" (the rows' own "View"
+        // is the positive control).
+        await expect(mySub.row(`abs${tag}`)).toBeVisible({timeout: 30_000});
+        await expect(mySub.viewButton(mySub.row(`abs${tag}`))).toBeVisible();
+        await expect(page.getByRole('button', {name: 'Submit revisions', exact: true})).toHaveCount(0);
 
         // A submitted preprint's row offers "View" (positive control) and no
         // revisions affordance of any kind — no "Submit revisions" button,
@@ -545,24 +645,28 @@ test.describe('my submissions', () => {
         test.slow();
         const tag = makeTag('s5', testInfo);
         const helperTag = makeTag('s5h', testInfo);
-        // A scratch preprint server with the two two-role accounts a
-        // preprint server can hold — Author and Section Editor, OPS's
-        // `sectionEditor` key being the Moderator group, and Preprint Server
-        // Manager and Author — a Reader-only account and the author-only
-        // control with one submitted preprint; the account with no role in
-        // the server is minted with `reader` in a helper server and never
-        // enrolled in this one (fn-s5; the two Reviewer combinations are
-        // {OJS OMP}: OPS has no reviewer key).
+        // A scratch preprint server with the three two-role accounts a
+        // preprint server can hold: Author and Section Editor (OPS's
+        // `sectionEditor` key being the Moderator group), Preprint Server
+        // Manager and Author, and Author and Reader. Beside them a
+        // Reader-only account and the author-only control with two submitted
+        // preprints, the first account assigned to the second as its
+        // Moderator. The account with no role in the server is minted with
+        // `reader` in a helper server and never enrolled in this one (fn-s5;
+        // the Reviewer combinations are {OJS OMP}: OPS has no reviewer key).
         const authorModerator = `${tag}am`;
         const managerAuthor = `${tag}ma`;
+        const authorReader = `${tag}ar`;
         const authorOnly = `${tag}ao`;
         const readerOnly = `${tag}rd`;
         const noRole = `${helperTag}nr`;
         await opsApi.createContext({
             tag,
+            sections: SECTIONS,
             users: [
                 user(authorModerator, 'Abe', 'Authormod', ['author', 'sectionEditor']),
                 user(managerAuthor, 'Max', 'Managauth', ['manager', 'author']),
+                user(authorReader, 'Arno', 'Authread', ['author', 'reader']),
                 user(authorOnly, 'Ada', 'Authonly', ['author']),
                 user(readerOnly, 'Rhea', 'Readonly', ['reader']),
             ],
@@ -575,6 +679,11 @@ test.describe('my submissions', () => {
         const control = await opsApi.createSubmission({
             tag, context: tag, submitter: authorOnly, title: controlTitle,
         });
+        const assignedTitle = `asg${tag}`;
+        const assigned = await opsApi.createSubmission({
+            tag, context: tag, submitter: authorOnly, title: assignedTitle,
+            participants: [{username: authorModerator, role: 'sectionEditor'}],
+        });
 
         // Author and Section Editor (Moderator): the browser lands on the
         // Dashboard, its "Assigned to me" view under the "Editor Dashboard"
@@ -586,8 +695,45 @@ test.describe('my submissions', () => {
         const amSub = new MySubmissionsPage(amPage, tag);
         const amDash = new EditorialDashboardPage(amPage, tag);
         await amSub.gotoRetiredListAddress();
-        await amDash.expectLanded(0);
+        await amDash.expectLanded(1);
         await expect(amSub.menuGroupLink()).toBeVisible();
+
+        // The author group on the Dashboard is folded: pressed, it shows its
+        // views under it and leaves the page where it was; "Active
+        // submissions" there opens My Submissions, the account's own, empty
+        // list (Rule 3).
+        const dashboardAddress = amPage.url();
+        await amSub.unfoldAuthorGroup();
+        for (const name of OPS_VIEWS) {
+            await expect(amSub.authorGroupViewLink(name)).toBeVisible();
+        }
+        expect(amPage.url()).toBe(dashboardAddress);
+        await amSub.openAuthorGroupView('Active submissions');
+        await amSub.expectViewHeading('Active submissions', 0);
+
+        // The same account and the old author-dashboard link: with the
+        // preprint it is not assigned to, the access-denied page and no
+        // panel; with the one it is assigned to, its own My Submissions with
+        // that preprint's panel open (Rule 3).
+        await amSub.gotoOldAuthorDashboardLink(control.submissionId);
+        await expect(amSub.workflowAccessDenied()).toBeVisible({timeout: 30_000});
+        await expect(amSub.workflowNavEntry()).toHaveCount(0);
+        await expect(amPage.getByRole('dialog')).toHaveCount(0);
+        await amSub.openPanelSettled(() => amSub.gotoOldAuthorDashboardLink(assigned.submissionId));
+        await amSub.expectForwardedToPanel(assigned.submissionId);
+        await expect(amSub.workflowDialog()).toContainText(assignedTitle);
+        await expect(amSub.workflowAccessDenied()).toHaveCount(0);
+        await amSub.closeWorkflow();
+        await amSub.expectViewHeading('Active submissions', 0);
+
+        // Author and Reader: signed in on the server's own login page, the
+        // account lands on My Submissions (Rule 3).
+        const ar = await freshLogin(browser, baseURL, authorReader, {contextPath: tag});
+        try {
+            await new MySubmissionsPage(ar.page, tag).expectLanded(0);
+        } finally {
+            await ar.context.close();
+        }
 
         // Preprint Server Manager and Author, the old author-dashboard link
         // carrying the author-only control's preprint: the account's own My
@@ -598,14 +744,8 @@ test.describe('my submissions', () => {
         // naming the preprint is the positive control).
         const maPage = await (await asUser(managerAuthor)).newPage();
         const maSub = new MySubmissionsPage(maPage, tag);
-        await maSub.gotoOldAuthorDashboardLink(control.submissionId);
-        await maPage.waitForURL(
-            (url) =>
-                url.pathname.includes('/dashboard/mySubmissions') &&
-                url.searchParams.get('workflowSubmissionId') === String(control.submissionId),
-            {waitUntil: 'commit', timeout: 30_000}
-        );
-        await maSub.expectWorkflowOpen();
+        await maSub.openPanelSettled(() => maSub.gotoOldAuthorDashboardLink(control.submissionId));
+        await maSub.expectForwardedToPanel(control.submissionId);
         await expect(maSub.workflowDialog()).toContainText(controlTitle);
         await expect(maSub.workflowAccessDenied()).toHaveCount(0);
         await expect(maSub.authorRoleMissingDenied()).toHaveCount(0);
@@ -619,19 +759,19 @@ test.describe('my submissions', () => {
         // login page, lands on My Submissions, as in scenario 1 (Rule 3) —
         // its sidebar carries the author group and no "Editor Dashboard"
         // group (the two-role sidebar above is the positive control for
-        // that absence); its list holds its one preprint. The retired list
+        // that absence); its list holds its two preprints. The retired list
         // address forwards it to the same list: the positive control for
         // the two refusals below.
         const ao = await freshLogin(browser, baseURL, authorOnly, {contextPath: tag});
         try {
             const aoSub = new MySubmissionsPage(ao.page, tag);
             const aoDash = new EditorialDashboardPage(ao.page, tag);
-            await aoSub.expectLanded(1);
+            await aoSub.expectLanded(2);
             await expect(aoSub.row(controlTitle)).toBeVisible({timeout: 30_000});
             await expect(aoDash.menuGroupLink()).toHaveCount(0);
             await expect(aoSub.sideNav()).not.toContainText('Editor Dashboard');
             await aoSub.gotoRetiredListAddress();
-            await aoSub.expectLanded(1);
+            await aoSub.expectLanded(2);
             await expect(aoSub.accessDenied()).toHaveCount(0);
         } finally {
             await ao.context.close();

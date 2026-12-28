@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * @file playwright/pages/MySubmissionsPage.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/pages/MySubmissionsPage.js
  *
  * OPS extension of the shared My Submissions POM
  * (shared/playwright/pages/MySubmissionsPage.js). The list mechanics are the
@@ -8,9 +8,11 @@
  * a row's "View" opens: it lands on the preprint's publication tabs with no
  * stage menu (spec U22 fn-e), and its header carries the submission's
  * authors line as the panel heading — there is no "Workflow: …" heading the
- * shared anchors key on. Re-anchor the three workflow-panel helpers on the
+ * shared anchors key on. Re-anchor the workflow-panel helpers on the
  * panel's own workflow navigation (the "Preprint" menu entry); everything
- * else is inherited unchanged.
+ * else is inherited unchanged. The panel opens on "Title & Abstract", which
+ * a server whose section stores no abstract word limit answers with an
+ * "Error" window over it: `openPanelSettled()` waits that answer out.
  *
  * The re-anchoring is a mixin (`withOpsWorkflowPanel`) because the same
  * panel serves the editorial dashboard too — the OPS EditorialDashboardPage
@@ -56,6 +58,28 @@ const withOpsWorkflowPanel = (Base) => class extends Base {
             .click();
         await expect(this.workflowNavEntry()).toHaveCount(0, {timeout: 30_000});
     }
+
+    /**
+     * Open the workflow panel by `open` (a press on "View", an address) and
+     * return once the page it lands on, "Title & Abstract", has its answer.
+     * Where the section stores no abstract word limit, the seeded server
+     * included, that answer is refused and an "Error" window covers the
+     * panel (U24 Rule 11; U22 fn-s1): its "OK" is pressed. Nothing here
+     * depends on the refusal: an accepted answer opens no window.
+     *
+     * @param {() => Promise<unknown>} open what opens the panel
+     */
+    async openPanelSettled(open) {
+        const answered = this.page.waitForResponse(
+            (r) => /\/_components\/titleAbstract$/.test(new URL(r.url()).pathname),
+            {timeout: 30_000}
+        );
+        await Promise.all([answered, open()]);
+        if (!(await answered).ok()) {
+            await this.closeErrorWindow();
+        }
+        await this.expectWorkflowOpen();
+    }
 };
 
 exports.withOpsWorkflowPanel = withOpsWorkflowPanel;
@@ -71,6 +95,16 @@ exports.MySubmissionsPage = class MySubmissionsPage extends withOpsWorkflowPanel
      */
     assignedToModeratorField() {
         return this.filterField('Assigned to Moderator');
+    }
+
+    /**
+     * Every view entry of the "My Submissions as Author" group: the links to
+     * a `dashboard/mySubmissions` view (the group's own toggle and "Start A
+     * New Submission" stay out). A preprint server's author has four (U22
+     * Rule 2).
+     */
+    authorViewLinks() {
+        return this.sideNav().locator('a[href*="dashboard/mySubmissions"]');
     }
 
     /**
@@ -103,9 +137,8 @@ exports.MySubmissionsPage = class MySubmissionsPage extends withOpsWorkflowPanel
      * The server's home page, `{server}/index`, where an account holding
      * neither an author nor an editorial role lands from the server's own
      * login page (U22 Rule 3, fn-s5): the reader-side page whose "Site
-     * Navigation" carries the signed-in account's user menu. The theme's
-     * script swaps the menu's link for a button once it runs, so the button
-     * is what a settled page holds.
+     * Navigation" carries the signed-in account's user menu. The menu's
+     * toggle is a link.
      *
      * @param {string} username the signed-in account
      */
@@ -116,7 +149,7 @@ exports.MySubmissionsPage = class MySubmissionsPage extends withOpsWorkflowPanel
         await expect(
             this.page
                 .getByRole('navigation', {name: 'Site Navigation'})
-                .getByRole('button', {name: username, exact: true})
+                .getByRole('link', {name: username, exact: true})
         ).toBeVisible({timeout: 30_000});
     }
 

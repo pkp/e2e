@@ -1,11 +1,11 @@
 /**
- * @file lib/pkp/playwright/pages/MySubmissionsPage.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/MySubmissionsPage.js
  *
  * The author's My Submissions dashboard (dashboard/mySubmissions) — the same
  * ui-library DashboardPage in all three apps, so the mechanics live here.
  * App differences are WHICH views exist (spec U22 Rule 2) and each app's
  * vocabulary; per-app suites pass their own view names and assert their own
- * roster. Feature spec: docs/specs/U22-my-submissions.md.
+ * roster. Feature spec: lines/stable-3_5_0/docs/specs/U22-my-submissions.md.
  *
  * Surfaces covered:
  * - the sidebar "My Submissions as Author" menu group: view entries with
@@ -15,9 +15,11 @@
  *   narrows the CURRENT view — no cross-status search view for authors),
  *   and the absence read bounded by the search's own answer;
  * - row affordances ("View", "Complete submission", "Submit revisions");
- * - the workflow panel a row's "View" opens over the list;
- * - the "More Actions" → "Delete Incomplete Submissions" selection mode and
- *   its confirm dialog;
+ * - the workflow panel a row's "View" opens over the list, closed by its
+ *   "Close" or by the browser's Back;
+ * - the "More Actions" → "Delete Incomplete Submissions" selection mode, its
+ *   checkboxes, its confirm dialog (confirmed, or left by Escape) and the
+ *   "Error" window a refused deletion answers with;
  * - the ways in and the refusals (U22 Rules 1, 3 and the Actors table): the
  *   retired submission-list address, the old author-dashboard link (and
  *   the panel it opens), and the three access-denied sentences;
@@ -203,6 +205,40 @@ exports.MySubmissionsPage = class MySubmissionsPage extends BasePage {
         );
     }
 
+    /**
+     * The menu group's own part of the sidebar, its views (Rule 1). An
+     * account that also has the "Editor Dashboard" group finds "Active
+     * submissions" there too, so its author views are read in here.
+     */
+    authorGroup() {
+        return this.sideNav().getByRole('region', {name: 'My Submissions as Author', exact: true});
+    }
+
+    /** A view entry of the author group alone (see `authorGroup()`). */
+    authorGroupViewLink(name) {
+        return this.authorGroup()
+            .locator('a')
+            .filter({has: this.page.getByText(name, {exact: true})});
+    }
+
+    /**
+     * On another role's list the author group is folded: press it, and its
+     * views show under it (Rule 3). Asserts both sides of the press.
+     */
+    async unfoldAuthorGroup(viewName = 'Active submissions') {
+        await expect(this.menuGroupLink()).toBeVisible({timeout: 30_000});
+        await expect(this.authorGroupViewLink(viewName)).toBeHidden();
+        await this.menuGroupLink().click();
+        await expect(this.authorGroupViewLink(viewName)).toBeVisible({timeout: 30_000});
+    }
+
+    /** Press a view of the (unfolded) author group: My Submissions opens on it (Rule 3). */
+    async openAuthorGroupView(name) {
+        await this.authorGroupViewLink(name).click();
+        await expect(this.page).toHaveURL(/\/dashboard\/mySubmissions/, {timeout: 30_000});
+        await this.expectViewHeading(name);
+    }
+
     /** Open a view from the sidebar (expands the group if collapsed). */
     async openView(name) {
         const link = this.viewLink(name);
@@ -257,6 +293,23 @@ exports.MySubmissionsPage = class MySubmissionsPage extends BasePage {
     /** The in-page submissions-table search box (scoped by accessible name). */
     searchBox() {
         return this.page.getByRole('searchbox', {name: /Search submissions, ID/});
+    }
+
+    /** A sortable column header's sort button ('ID'; 'Days' on the editors'
+     * list): the button inside the columnheader carries the label plus a
+     * screen-reader "Sort" text (TableColumn.vue). */
+    sortButton(columnName) {
+        return this.page.getByRole('columnheader', {name: columnName}).getByRole('button');
+    }
+
+    /** Press a sortable column's heading and wait for the list's own sorted answer. */
+    async sortBy(columnName) {
+        const sorted = this.page.waitForResponse(
+            (r) => r.url().includes('_submissions') && r.url().includes('orderBy='),
+            {timeout: 30_000}
+        );
+        await this.sortButton(columnName).click();
+        expect((await sorted).ok()).toBeTruthy();
     }
 
     /** Type a phrase into the search box (replacing any earlier one) and commit it (Enter-only commit). */
@@ -415,15 +468,56 @@ exports.MySubmissionsPage = class MySubmissionsPage extends BasePage {
     }
 
     /**
-     * Tick a draft row's selection checkbox. The input is screen-reader-only
-     * (`sr-only`) behind a styled span that intercepts pointer events, so the
-     * ordinary actionability check never passes — force the check and let
-     * Playwright verify the resulting checked state.
+     * Press the browser's Back button with the panel open and wait for the
+     * panel to be gone (Rule 8). Views, searches and the panel only replace
+     * the address, so Back goes to the page loaded before the list, whatever
+     * was opened on the list since; the caller reads where it landed.
      */
+    async goBackFromWorkflow() {
+        await this.expectWorkflowOpen();
+        await this.page.goBack({waitUntil: 'commit'});
+        await expect(this.page).not.toHaveURL(/workflowSubmissionId=/, {timeout: 30_000});
+        await expect(this.page.getByRole('heading', {name: /^Workflow:/})).toHaveCount(0, {
+            timeout: 30_000,
+        });
+    }
+
+    /**
+     * A row's selection checkbox (Rule 9a). On a submitted row the page holds
+     * a disabled one, hidden from view, which `getByRole` counts (fn-v8): a
+     * box a person can tick is an enabled one, and only those are found here.
+     */
+    rowCheckbox(row) {
+        return row.getByRole('checkbox', {disabled: false});
+    }
+
+    /** Tick a draft row's selection checkbox. */
     async checkRowCheckbox(row) {
-        const box = row.getByRole('checkbox');
-        await expect(box).toBeVisible({timeout: 30_000});
-        await box.check({force: true});
+        await this.rowCheckbox(row).check();
+    }
+
+    /** The list is in selection mode with this draft row ticked, or not ticked. */
+    async expectRowTicked(row, ticked = true) {
+        await expect(this.bulkDeleteButton()).toBeVisible({timeout: 30_000});
+        await expect(this.rowCheckbox(row)).toBeChecked({checked: ticked, timeout: 30_000});
+    }
+
+    /** A row offers no checkbox to tick while the list is in selection mode. */
+    async expectNoCheckbox(row) {
+        await expect(this.bulkDeleteButton()).toBeVisible({timeout: 30_000});
+        await expect(row).toBeVisible({timeout: 30_000});
+        await expect(this.rowCheckbox(row)).toHaveCount(0);
+    }
+
+    /**
+     * The list is out of selection mode (Rule 9d): no box in any row, hidden
+     * ones included, and no delete button above; `row` is one that is still
+     * listed, so the table read is a settled one.
+     */
+    async expectSelectionModeOff(row) {
+        await expect(this.bulkDeleteButton()).toHaveCount(0, {timeout: 30_000});
+        await expect(row).toBeVisible({timeout: 30_000});
+        await expect(this.page.getByRole('table').getByRole('checkbox')).toHaveCount(0);
     }
 
     /** The "More Actions" ellipsis button above the list. */
@@ -464,5 +558,49 @@ exports.MySubmissionsPage = class MySubmissionsPage extends BasePage {
         return this.page
             .getByRole('dialog')
             .filter({hasText: 'Confirm Delete of Incomplete Submissions'});
+    }
+
+    /** Press the selection mode's delete button and return its open confirm dialog. */
+    async openBulkDeleteConfirm() {
+        await this.bulkDeleteButton().click();
+        const dialog = this.bulkDeleteConfirmDialog();
+        await expect(dialog.getByRole('button', {name: 'Confirm', exact: true})).toBeVisible({
+            timeout: 30_000,
+        });
+        return dialog;
+    }
+
+    /** Leave the open confirm dialog by Escape (Rule 9e). */
+    async escapeBulkDeleteConfirm() {
+        await this.bulkDeleteConfirmDialog()
+            .getByRole('button', {name: 'Cancel', exact: true})
+            .press('Escape');
+        await expect(this.bulkDeleteConfirmDialog()).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /**
+     * Press "Confirm" in the open confirm dialog and return the answer to the
+     * deletion (`DELETE _submissions`, sent as a POST with an override).
+     */
+    async confirmBulkDelete() {
+        const answered = this.page.waitForResponse(
+            (r) =>
+                /\/_submissions\b/.test(r.url()) &&
+                ['POST', 'DELETE'].includes(r.request().method()),
+            {timeout: 30_000}
+        );
+        await this.bulkDeleteConfirmDialog().getByRole('button', {name: 'Confirm', exact: true}).click();
+        return answered;
+    }
+
+    /** The "Error" window a refused request opens over the list. */
+    errorWindow() {
+        return this.page.getByRole('dialog', {name: 'Error', exact: true});
+    }
+
+    /** Close the open "Error" window with its "OK". */
+    async closeErrorWindow() {
+        await this.errorWindow().getByRole('button', {name: 'OK', exact: true}).click();
+        await expect(this.errorWindow()).toHaveCount(0, {timeout: 30_000});
     }
 };

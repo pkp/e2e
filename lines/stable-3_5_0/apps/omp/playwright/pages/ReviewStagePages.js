@@ -24,7 +24,10 @@
  * Added for the 3.5 suite: `addReviewer` and `acceptReviewRequest` (the
  * OJS 3.5 page object's steps, which drive a press unchanged), the
  * "Request Revisions" choice window's open/close/option helpers, and
- * `closeUploadWizard` returning the browser question it answered.
+ * `closeUploadWizard` returning the browser question it answered. For U22
+ * S4 the standalone wizard's first step stands alone
+ * (`attachInStandaloneUploadWizard`), and its "Cancel" is
+ * `cancelStandaloneUploadWizard`.
  */
 const {expect} = require('../support/fixtures.js');
 const {WorkflowPage: WorkflowFrame} = require('../../../../shared/playwright/pages/WorkflowPage.js');
@@ -643,15 +646,25 @@ async function uploadRoundReviewFile(page, modal, fileName) {
 }
 
 /**
- * Complete the same three-step upload wizard when it opens as a standalone
- * dialog over the dashboard list (the author's "Submit revisions" action,
- * U22). There it has no [data-cy="active-modal"] wrapper and no header text
- * of its own (spec U22 fn-g), so the dialog is anchored by its step tabs.
+ * The upload wizard as a standalone dialog over the dashboard list (the
+ * author's "Submit revisions" action, U22). There it has no
+ * [data-cy="active-modal"] wrapper and no header text of its own (spec U22
+ * fn-g), so the dialog is anchored by its step tabs.
  */
-async function completeStandaloneUploadWizard(page, fileName) {
-    const wizard = page
+function standaloneUploadWizard(page) {
+    return page
         .getByRole('dialog')
         .filter({has: page.getByRole('tab', {name: '1. Upload File'})});
+}
+
+/**
+ * The first step only of the standalone wizard: pick the component and
+ * transfer the file (the "Change File" button is the transfer's own
+ * signal). Returns the wizard, still open on step 1; `closeUploadWizard()`
+ * leaves it with the file attached.
+ */
+async function attachInStandaloneUploadWizard(page, fileName) {
+    const wizard = standaloneUploadWizard(page);
     await expect(wizard.getByRole('tab', {name: '1. Upload File'})).toBeVisible({
         timeout: 20_000,
     });
@@ -668,6 +681,21 @@ async function completeStandaloneUploadWizard(page, fileName) {
     await expect(wizard.getByRole('button', {name: /Change File/})).toBeVisible({
         timeout: 20_000,
     });
+    return wizard;
+}
+
+/** Leave the standalone wizard by its own "Cancel", with nothing attached. */
+async function cancelStandaloneUploadWizard(page) {
+    const wizard = standaloneUploadWizard(page);
+    await expect(wizard.locator('select[id^="genreId"]')).toBeVisible({timeout: 20_000});
+    await waitForLegacyFormSettled(page, wizard);
+    await wizard.locator('a, button').filter({hasText: /^\s*Cancel\s*$/}).filter({visible: true}).click();
+    await expect(wizard).toHaveCount(0, {timeout: 20_000});
+}
+
+/** Walk the standalone wizard through its three steps with one new file. */
+async function completeStandaloneUploadWizard(page, fileName) {
+    const wizard = await attachInStandaloneUploadWizard(page, fileName);
     await wizard.getByRole('button', {name: 'Continue'}).click();
     // Step 2 — Review Details (file name arrives prefilled).
     await expect(wizard.getByText('Name the file')).toBeVisible({timeout: 10_000});
@@ -1476,6 +1504,9 @@ module.exports = {
     closeRequestRevisionsChoice,
     completeUploadWizard,
     uploadRoundReviewFile,
+    standaloneUploadWizard,
+    attachInStandaloneUploadWizard,
+    cancelStandaloneUploadWizard,
     completeStandaloneUploadWizard,
     assignParticipant,
     openTasksPanel,

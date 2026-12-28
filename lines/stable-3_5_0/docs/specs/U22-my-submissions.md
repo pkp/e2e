@@ -259,8 +259,11 @@ revision upload it can open is owned by *[Review stage & rounds](U26-review-stag
    so the open state can be bookmarked or shared. This is the submission's
    My Submissions address. Closing the panel with
    "Close" returns to the list at the exact address it left. The browser's
-   Back button closes the panel too, but goes to the view opened before
-   this one. The panel's contents are
+   Back button, with the panel open or not, leaves the list: it goes to the
+   page opened before My Submissions, whatever views were opened in the
+   sidebar since
+   ([→ deep links](U24-workflow-screen-and-stage-access.md#deep-link)).
+   The panel's contents are
    [→ the workflow screen](U24-workflow-screen-and-stage-access.md#workflow-entry)
    and the stage features
    ([submission stage](U25-submission-stage.md#author-view),
@@ -386,10 +389,12 @@ footnote.
      (Rule 8).
    - **Closing the panel**: press "Close": the list is back, at the exact
      address it left (Rule 8).
-   - **The browser's Back button**: open "Declined" in the sidebar, then
-     "Active submissions"; press "View" on the submission's row again, then
-     the browser's Back button: the panel closes and the list shows
-     "Declined", the view opened before "Active submissions" (Rule 8).
+   - **The browser's Back button**: open your profile ("Edit Profile"
+     under your initials in the header), then the list's address
+     `{journal path}/dashboard/mySubmissions`. Open "Declined" in the
+     sidebar, then "Active submissions"; press "View" on the submission's
+     row, then the browser's Back button: the panel is gone and the Profile
+     page, opened before the list, is back (Rule 8).
    - **The old author-dashboard link**: open
      `{journal path}/authorDashboard/submission/{id}` with the
      submission's ID: My Submissions opens with that submission's workflow
@@ -724,6 +729,8 @@ Left out of the scenarios above, by reason:
   - the sidebar badges following up to five seconds after the heading
     (Rule 10): scenarios 2 and 4 read the badges after a deletion and an
     upload
+  - the browser's Back button with no panel open (Rule 8): it leaves the
+    list for the page opened before it, as scenario 1's Back does
   - the heading's number under a filter (Rule 5): it follows as it does
     under scenario 3's search
   - an article or monograph scheduled straight from Copyediting keeping
@@ -1276,14 +1283,24 @@ rows while the badge still read 4, and 3 when read again after 6 s; the same aft
 "Submit revisions". `src/stores/appStore.js` reloads the counts at most once
 in 5000 ms (`useThrottleFn`).
 Live-probed 2026-12-28 (Rule 8), three apps: "Close" returned to the identical address
-from a plain list, from one searched and sorted and from "Declined" sorted;
-the browser's Back with a panel open over "Declined" closed it and showed
-"Active submissions", the view opened before. An author not on the submission
-who typed `dashboard/mySubmissions?workflowSubmissionId={id}` got the empty
-panel under "Error", "The current role does not have access to this
+from a plain list, from one searched and sorted and from "Declined" sorted.
+An author not on the submission who typed
+`dashboard/mySubmissions?workflowSubmissionId={id}` got the empty panel under "Error", "The current role does not have access to this
 operation."; Journal Manager + Author got the submission's panel (a submission
 not in review). The assigned Section Editor + Author at the typed address was
 not driven.
+The browser's Back (Rule 8), test run 2026-12-28 (scenario 1) and driven by
+hand the same day, both on the three apps: the profile, then the list
+by its address, "Declined", "Active submissions", "View", Back: `user/profile`
+under the heading "Profile", no panel. The same with no panel open, and after
+"Contributors" was pressed in the panel. `history.length` stayed the same from
+the list's opening to the open panel. On OPS, Back straight after signing in
+showed "Active submissions" though "Declined" had been opened just before: the
+page before the list is the login page, which forwards a signed-in account
+there. Code: the views, the search and the
+panel write the address through `useQueryParams.js` (`useUrlSearchParams()`
+of `@vueuse/core`), which calls `history.replaceState()` and adds no history
+entry.
 
 <a id="fn-f"></a>
 **f — the activity cell.**
@@ -1507,7 +1524,8 @@ asserts nothing about where sign-in lands); the old author-dashboard link
 and fn-c (the other author's link, "You don't currently have access to that
 stage of the workflow."; the Journal Manager's, "You do not currently have
 sufficient privileges to view the submission. …").
-The Back button per fn-e; `author.alex`'s "Declined" view may be empty,
+The Back button per fn-e: the profile is `{journal path}/user/profile`, opened
+by address in the three suites; `author.alex`'s "Declined" view may be empty,
 which its heading does not depend on. On OPS the seeded server's section
 stores no abstract word limit, so the panel opens on "Title & Abstract"
 under an "Error" window

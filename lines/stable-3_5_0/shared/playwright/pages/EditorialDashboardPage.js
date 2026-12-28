@@ -391,15 +391,6 @@ exports.EditorialDashboardPage = class EditorialDashboardPage extends MySubmissi
         await expect(this.bulkDeleteMenuItem()).toBeHidden({timeout: 30_000});
     }
 
-    /** A sortable column header's sort button ('ID' or 'Days') — the button
-     * inside the columnheader carries the label plus a screen-reader "Sort"
-     * text (TableColumn.vue). */
-    sortButton(columnName) {
-        return this.page
-            .getByRole('columnheader', {name: columnName})
-            .getByRole('button');
-    }
-
     /** All data rows of the submissions table (header row excluded). */
     dataRows() {
         return this.page.locator('table tbody tr');

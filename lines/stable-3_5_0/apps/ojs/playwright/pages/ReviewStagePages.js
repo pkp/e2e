@@ -730,6 +730,21 @@ exports.uploadFirstStepOnly = async function uploadFirstStepOnly(page, {genre = 
 };
 
 /**
+ * Leave the already-open upload wizard's first step by its own "Cancel",
+ * with nothing attached (U22 Rule 7a: with a file attached it takes the file
+ * away again, a path of its own).
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+exports.cancelUploadWizard = async function cancelUploadWizard(page) {
+    const dialog = uploadWizardDialog(page);
+    await waitForLegacyFormSettled(page, dialog);
+    await dialog.getByRole('link', {name: 'Cancel', exact: true}).click();
+    await expect(dialog).toHaveCount(0, {timeout: 30_000});
+    await waitForJQueryIdle(page);
+};
+
+/**
  * The "Files for Review" panel's selection window, "Current Review Files
  * For Round {N}", opened by the panel's "Upload/Select Files" button. It
  * lists the submission's workflow files with a checkbox each, carries the
