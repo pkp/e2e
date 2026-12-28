@@ -16,6 +16,16 @@
  * context opens; pairs with `reducedMotion: 'reduce'` in config-factory.js
  * for anything honoring prefers-reduced-motion.
  *
+ * On stable-3_5_0 one motion heeds neither: `this.$scrollTo` of
+ * vue-scrollto, a 500 ms requestAnimationFrame loop that `Steps.vue` starts
+ * on every step change (the submission wizard, the decision pages, the
+ * invitations) and `Form.vue` on a page change or a jump to an error.
+ * `disableMotion` makes it jump at once, as `main`'s `useScrollTo` does
+ * under reduced motion. Left running, it pulls the page back between
+ * Playwright's check of a button and its press: the press lands on what
+ * stands there then, and into a rich-text box's iframe it is lost without
+ * a sound (U21 S3's "Save for Later").
+ *
  * Shortened is not gone. An animation still starts at its first keyframe
  * and stays there until the browser has produced the frames that start it
  * and move its clock past 0.01ms: two or three frames, 12 to 31 ms on an
@@ -44,7 +54,54 @@ const DISABLE_MOTION_CSS = `
 `;
 
 /**
- * Register the animation-disabling stylesheet on a BrowserContext.
+ * In the page: make vue-scrollto's `$scrollTo` arrive within its own call.
+ * The library's code still computes and sets the position; only its frames
+ * are handed to it at once, the second one past any duration. The app's own
+ * Vue apps are patched when the document is parsed, those created later (a
+ * legacy window's) as they are created.
+ */
+function jumpVueScrollTo() {
+    const patch = (app) => {
+        const globals = app && app.config && app.config.globalProperties;
+        if (!globals || !globals.$scrollTo || globals.$scrollTo.pkpJump) {
+            return;
+        }
+        const scrollTo = globals.$scrollTo;
+        const jump = function (...args) {
+            const raf = window.requestAnimationFrame;
+            let time = 1;
+            window.requestAnimationFrame = (step) => {
+                time += 1e9;
+                step(time);
+                return 0;
+            };
+            try {
+                return scrollTo.apply(this, args);
+            } finally {
+                window.requestAnimationFrame = raf;
+            }
+        };
+        jump.pkpJump = true;
+        globals.$scrollTo = jump;
+    };
+    document.addEventListener('DOMContentLoaded', () => {
+        const pkp = /** @type {any} */ (window).pkp;
+        if (!pkp || typeof pkp.pkpCreateVueApp !== 'function') {
+            return;
+        }
+        Object.values((pkp.registry && pkp.registry._instances) || {}).forEach(patch);
+        const create = pkp.pkpCreateVueApp;
+        pkp.pkpCreateVueApp = function (...args) {
+            const app = create.apply(this, args);
+            patch(app);
+            return app;
+        };
+    });
+}
+
+/**
+ * Register the animation-disabling stylesheet on a BrowserContext, and the
+ * jump that replaces vue-scrollto's animated scroll.
  * Call once per context, before its pages navigate.
  *
  * @param {import('@playwright/test').BrowserContext} context
@@ -76,6 +133,7 @@ async function disableMotion(context) {
             document.addEventListener('DOMContentLoaded', inject);
         }
     }, DISABLE_MOTION_CSS);
+    await context.addInitScript(jumpVueScrollTo);
 }
 
 /**

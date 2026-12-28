@@ -293,6 +293,14 @@ wait on `animationend`, and a true 0 can mean the event never fires.
   (`chromium.launch()`, flagged by `npm run lint:suite`): it runs the
   app's real animations, and a press during a slide is lost without a
   sound.
+- **A press on a page that still scrolls can be lost without a sound.**
+  Playwright checks the target before the press; when the page moves in
+  between and the press lands in another document (a rich-text box's
+  iframe), it reports success. CSS and `reducedMotion` do not stop a
+  scroll that a script draws frame by frame: `support/motion.js` makes
+  `stable-3_5_0`'s (`$scrollTo`, on every wizard step change) jump. When a
+  press right after a step or page change did nothing, look for such a
+  scroll and switch it off there; do not add a second press to the test.
 - **No `{force: true}` in a test.** A just-opened side window is mounted
   off screen for a few frames while `toBeVisible()`, counts and text reads
   already pass. A plain action waits that out; `{force: true}` and

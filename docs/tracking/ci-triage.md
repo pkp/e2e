@@ -1846,28 +1846,21 @@ trips.
   reviewer's ORCID?" (`U04-orcid-integration.spec.js:714`), and the page snapshot shows the Workflow page
   without it. Not diagnosed. **Watch condition**: a second sighting; then read whether the row's menu was
   redrawn under the click.
-- **U21 S3's "Saved for Later" page not shown** (`stable-3_5_0`: OJS twice, in
-  45 s; OMP once, in 30 s). First attempt red and the retry green in CI run
-  [51693961572](https://github.com/pkp-e2e-bot/e2e/actions/runs/51693961572)
-  (2026-12-25, ojs 2/3, the 3.5 build of U05, which touches neither the
-  test nor its page object); green in the run before it, 51693391439.
-  `SubmissionWizardPage.saveForLater()`
-  (`lines/stable-3_5_0/apps/ojs/playwright/pages/SubmissionWizardPage.js:893`),
-  pressed right after the rail's step back to "Details" on the second draft:
-  the page still showed Details with "Save for Later" enabled and "Last saved
-  45 seconds ago", so the press looks lost, not slow. The trace was not read. Seen again the
-  same day in run
-  [51763957983](https://github.com/pkp-e2e-bot/e2e/actions/runs/51763957983)
-  (ojs 3/3, the 3.5 build of U07, which touches neither file either): the same
-  wait, green on the retry.
-  Third sighting, OMP, run
-  [51760807118](https://github.com/pkp-e2e-bot/e2e/actions/runs/51760807118)
-  (2026-12-25, omp 1/3, the U09 build's library run; green on the retry):
-  `saveForLater()`
-  (`lines/stable-3_5_0/apps/omp/playwright/pages/SubmissionWizardPages.js:594`)
-  from `U21-submission-wizard.spec.js:726`, on the same step. Not diagnosed.
-  **Next**: read a trace, then press until the page answers, as the footer's
-  buttons are (`pressUntil()`).
+- **U21 S3's "Saved for Later" page not shown** (`stable-3_5_0`: OJS twice, OMP once, 2026-12-25; runs
+  [51693961572](https://github.com/pkp-e2e-bot/e2e/actions/runs/51693961572),
+  [51763957983](https://github.com/pkp-e2e-bot/e2e/actions/runs/51763957983) and
+  [51760807118](https://github.com/pkp-e2e-bot/e2e/actions/runs/51760807118); green on each retry), **and two single
+  sightings of the same cause**: OJS U21 S5's step "Contributors" not reached (run
+  [52200770380](https://github.com/pkp-e2e-bot/e2e/actions/runs/52200770380), 2026-12-28) and OPS U21 S6's radio that
+  "did not change its state" (run [51736020874](https://github.com/pkp-e2e-bot/e2e/actions/runs/51736020874),
+  2026-12-25). **Diagnosed and fixed 2026-12-28** (housekeeping, slot s2): the harness. Every step change of a 3.5
+  wizard starts a 500 ms scripted scroll (vue-scrollto's `$scrollTo`, `Steps.vue`) that neither the motion stylesheet
+  nor `reducedMotion` stops; it pulls the page back between Playwright's check of a button and the press, which lands
+  elsewhere (S3: in the abstract's iframe) or loses its click. Lever (the scroll live, 40 ms before the press, or
+  between button-down and button-up): S3 red 10 of 10 on OJS and on OMP before, 0 of 10 after; S6 9 of 12, then 0 of
+  12; S5 3 of 12, then 0 of 12. `disableMotion()` (`lines/stable-3_5_0/shared/playwright/support/motion.js`) makes
+  that scroll jump, for every caller. `main`'s own scroll heeds `reducedMotion`. **Watch condition**: a sighting of
+  any of the three after the fix.
 
 - **OMP U49 S14's "Date Published" back at the old date after a good save** (OMP, on `stable-3_5_0`; the serial
   file's S14). Four first-attempt reds, each green on the retry, 2026-12-25 to 12-28: runs
@@ -1880,13 +1873,6 @@ trips.
   loaded; the test came back before that, typed into the old form, and the fresh one wiped the date. Lever (the
   forms' answers held): red 5 of 5 before, 0 of 5 after. `WorkflowPage.selectPage()` of the version waits the left
   form out, for every caller. `main` mounts a fresh form per page. **Watch condition**: a sighting after the fix.
-
-- **OJS U21 S5's step "Contributors" not reached** (OJS, once, on `stable-3_5_0`, CI run
-  [52200770380](https://github.com/pkp-e2e-bot/e2e/actions/runs/52200770380), 2026-12-28, ojs 2/3, the
-  3.5 build of U17, which touches neither the test nor its page object; green on the retry). The step's name
-  never became the current one in the rail (`SubmissionWizardPage.js:321`, called from
-  `U21-submission-wizard.spec.js:868`'s test). Not diagnosed; the entry on U21 S3's "Saved for Later" above is
-  the same page object and also reads like a lost press. **Watch condition**: a second sighting.
 
 - **OJS U08 S2's page address given up with "net::ERR_ABORTED; maybe frame was detached?"** (OJS, once, on
   `stable-3_5_0`, the same run, ojs 3/3; green on the retry). `page.goto()` of Settings › Website
@@ -1916,16 +1902,9 @@ trips.
   [51565540877](https://github.com/pkp-e2e-bot/e2e/actions/runs/51565540877), 2026-12-24, omp 1/3; green on the
   retry). The press on the "Chapters" panel's "Edit"
   (`lines/stable-3_5_0/apps/omp/playwright/tests/U21-submission-wizard.spec.js:1732`), right after
-  `openReview()`, moved nothing: the rail read "5 Review" for 20 s. Not diagnosed; it reads like the wizard
-  press swallowed the instant a step becomes current. **Watch condition**: a second sighting; then press
-  through `pressUntil()` as the footer's buttons are.
-- **3.5 OPS U21 S6's radio did not take its click** (OPS on `stable-3_5_0`, once, dispatch run
-  [51736020874](https://github.com/pkp-e2e-bot/e2e/actions/runs/51736020874), 2026-12-25, the U06 build-out,
-  ops 2/3; green on the retry). `locator.check: Clicking the checkbox did not change its state` on "This
-  preprint has not been published elsewhere."
-  (`lines/stable-3_5_0/apps/ops/playwright/tests/U21-submission-wizard.spec.js:1157`, S6 "validation blocks an
-  empty submission"); the radio was "not stable" just before, so the form was still moving. Not diagnosed.
-  **Watch condition**: a second sighting.
+  `openReview()`, moved nothing: the rail read "5 Review" for 20 s. The press is of the kind
+  the scripted scroll above swallowed (fixed 2026-12-28), but the lever never made this one red (0 of 80), so that
+  is likely, not shown. **Watch condition**: a second sighting after 2026-12-28; then read its trace.
 
 ## Companion branches — pkp-e2e branches waiting on app PRs
 
