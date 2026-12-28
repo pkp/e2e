@@ -1336,6 +1336,27 @@ test.describe("Reviewer's review (U28)", () => {
         await firstWizard.expectOpen(titleFor(tag));
         await expect(firstWizard.acceptButton).toBeVisible();
 
+        // A request on another submission: the same reviewer is added to a
+        // second monograph of the press; its email's link opens that review,
+        // and the first email's link still opens the first.
+        const otherTag = makeTag(testInfo, 'u28s10d');
+        const other = await seedScratchMonograph(ompApi, otherTag, press, {participants: []});
+        modal = await openEditorial(editorPage, tag, other.submissionId);
+        await addReviewerFromList(editorPage, modal, {search: `Rv${tag}`, name: `Rv${tag} Reviewer`});
+        const otherMail = await pkpMail.find({to: reviewerEmail, subject: 'Manuscript Review Request', contains: otherTag});
+        const otherLink = oneClickLink((await pkpMail.fullMessage(otherMail.ID)).HTML);
+        expect(otherLink).toContain('/invitation/accept');
+        expect(otherLink).not.toBe(link);
+        for (const [target, title] of [[otherLink, titleFor(otherTag)], [link, titleFor(tag)]]) {
+            const page = await anonymousPage(browser, baseURL);
+            await page.goto(target);
+            const {wizard} = reviewerScreens(page, tag);
+            await wizard.expectOpen(title);
+            await wizard.expectStep(1);
+            await expect(wizard.acceptButton).toBeVisible();
+            await page.context().close();
+        }
+
         // Response due today: the manager sets "Response Due Date" to today
         // through the row's "Edit" window (on a fresh load of the workflow:
         // the calendar the Add Reviewer window initialised sits under a

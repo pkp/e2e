@@ -1309,8 +1309,8 @@ test.describe('reviewer\'s review', () => {
         const link = linkMatching(html, /invitation\/accept/);
         expect(link).not.toBeNull();
 
-        // The request link is opened before anything else reaches this
-        // reviewer (a later one-click email kills it: A9, asserted neither way).
+        // The request link is opened before the reminder goes out (a replaced
+        // link's bare 404 is A9, asserted neither way).
         const first = await anonymousContext(browser, baseURL);
         const second = await anonymousContext(browser, baseURL);
         const third = await anonymousContext(browser, baseURL);
@@ -1337,6 +1337,36 @@ test.describe('reviewer\'s review', () => {
             await page1.waitForURL(/\/reviewer\/submission/, {waitUntil: 'commit'});
             await wizard1.expectOpen();
             await wizard1.expectStep(1);
+
+            // A request on another submission: the same reviewer is added to a
+            // second one of the journal; its email's link opens that review,
+            // and the first email's link still opens the first.
+            const otherTag = makeTag('s10d', testInfo);
+            const {submissionId: otherId, title: otherTitle} = await seedInReview(ojsApi, otherTag, {context: tag, submitter: author});
+            await workflow.gotoEditorial(otherId);
+            await addReviewer(managerPage, reviewerName);
+            const otherRequest = await pkpMail.find({
+                to: `${reviewer}@mail.test`,
+                subject: 'Invitation to review',
+                contains: otherTag,
+            });
+            const otherLink = linkMatching((await pkpMail.fullMessage(otherRequest.ID)).HTML, /invitation\/accept/);
+            expect(otherLink).not.toBeNull();
+            expect(otherLink).not.toBe(link);
+            for (const [target, title] of [[otherLink, otherTitle], [link, `Submission ${tag}`]]) {
+                const context = await anonymousContext(browser, baseURL);
+                try {
+                    const page = await context.newPage();
+                    await page.goto(target);
+                    await page.waitForURL(/\/reviewer\/submission/, {waitUntil: 'commit'});
+                    const wizard = new ReviewWizardPage(page, tag);
+                    await wizard.expectOpen(title);
+                    await wizard.expectStep(1);
+                } finally {
+                    await context.close();
+                }
+            }
+            await workflow.gotoEditorial(submissionId);
 
             // Response due today: the manager sets the response date to today
             // in the row's "Edit" window, the review date left on its later

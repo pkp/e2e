@@ -375,9 +375,10 @@ give no access to any screen in this spec. <sup>l</sup>
     ([→ the invitation-link landing](U06-user-invitations.md#invitation-landing)).
     Each reminder mints a link of its own, and the earlier link dies the
     moment the reminder is sent: it shows a bare "404 Not Found" page, not
-    "Invitation Unavailable" ⚠ [A9](#a9); a request on another submission
-    of the same journal does the same to the reviewer's earlier request
-    link. A browser already signed in as somebody else gets a blank page
+    "Invitation Unavailable" ⚠ [A9](#a9). A request on another submission
+    of the same journal leaves the reviewer's earlier request link working:
+    each review has a link of its own. A browser already signed in as
+    somebody else gets a blank page
     with no message at all ⚠ [A10](#a10). With the setting off, the
     emails carry the plain wizard address, which asks for sign-in on the
     journal's Login page and then opens the wizard. <sup>m</sup>
@@ -878,6 +879,13 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
       in a second signed-out browser: the wizard again. Open it once more
       in the first browser, still signed in as the reviewer: the wizard
       again.
+    - **A request on another submission**: Journal Manager: add the same
+      reviewer to a second submission of the journal
+      ([→ finding a reviewer](U27-reviewer-assignment-and-management.md#search)).
+      Reviewer: the second request email carries its own link; opened in a
+      signed-out browser it lands on the second submission's wizard. The
+      first email's link, opened after it, still lands on the first
+      submission's wizard, on "1. Request".
     - **Response due today**: Journal Manager: in the row's "Edit" window
       set "Response Due Date" to today's date, leaving "Review Due Date" on
       its later date
@@ -1128,7 +1136,6 @@ Left out of the scenarios above, by reason:
   - the accepted row of the reviewer's list reading "Please complete this review by" with the due date in the journal's short date format and no clock time ([A5](#a5); Rule 3): the guard the issue report proposes, once fixed [report 2026-10-02]
   - {OJS} step 3 of a review without a review form reading "You should enter a review or upload a file before selecting a recommendation." under "Recommendation" ([A7](#a7); Rule 12): the guard the issue report proposes, once fixed [incidental 2026-10-05]
   - a file link opened by a reviewer with no assignment on the submission landing on the access-denied page, and opened signed out landing on the Login page, where signing in downloads the file ([A6](#a6); Rule 15): the guard the issue report proposes, once fixed [report 2026-10-02]
-  - a reviewer holding requests on two submissions opening each request email's one-click link onto its own review, while a sent reminder still replaces the same review's link ([A9](#a9); Rule 16): the guard the issue report proposes, once fixed [report 2026-10-02]
   - the request email's one-click link still opening the review after "Send Reminder" was pressed and the "Review Reminder" window closed with "Cancel" ([A9](#a9); Rule 16): the guard the issue report proposes, once fixed [report 2026-10-02]
   - a reviewer's one-click link opened in a browser signed in as another user showing "You are signed in as a different user", and "Sign out and continue" opening the review as the reviewer ([A10](#a10); Actors row 9, Rule 16): the guard the issue report proposes, once fixed [report 2026-10-02]
   - a reviewer typing a first answer on a review form with a required question seeing no "Please fill in required fields." box and no "This field is required." mark, "Save for Later" then showing "Your changes have been saved." alone, and a refused "Submit Review" still showing both ([A14](#a14); Fields step 3): the guard the issue report proposes, once fixed [report 2026-10-02]
@@ -1159,7 +1166,7 @@ Left out of the scenarios above, by reason:
   - A5 (the accepted row's due date printed with a midnight clock time; Rule 3)
   - A6 (the file refusal as one line of machine text, not the access-denied page; Rule 15)
   - A7 (the journal's step 3 saying "You must enter a review or upload a file before selecting a recommendation.", a check the step does not make; Rule 12)
-  - A9 (a reminder or another submission's request killing the earlier one-click link with a bare "404 Not Found"; Rule 16)
+  - A9 (a "Send Reminder" window opened and cancelled killing the one-click link, and a replaced link's bare "404 Not Found"; Rule 16)
   - A10 (a one-click link opened while signed in as somebody else showing a blank page; Actors row 9, Rule 16)
   - A11 (the left-behind assignment's wizard still taking and submitting a review; Rule 17)
   - A12 (the reviewer's own round listed under "Previous Reviews" once a later round opened without them; Actors row 8, Rule 14)
@@ -1208,7 +1215,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A5](#a5) | A reviewer's list shows an accepted review's due date with a midnight clock time, "2026-10-30 00:00:00" | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A6](#a6) | A file link opened after signing out, or without access to the file, shows one line of machine text | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A7](#a7) | Reviewer's step 3 on a journal says a review or file is required, yet an empty review is submitted | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A9](#a9) | A second request, or a "Send Reminder" window opened and cancelled, kills the reviewer's one-click link, which then shows a bare "404 Not Found" | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
+| [A9](#a9) | A "Send Reminder" window opened and cancelled kills the reviewer's one-click link, which then shows a bare "404 Not Found" | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A10](#a10) | A reviewer's one-click review link shows a blank page in a browser signed in as another user | 🐞 | medium · crash: server | issues (claude), 2026-10-02 — re-verified |
 | [A12](#a12) | A reviewer's own review is listed under "Previous Reviews" once the submission has a later round | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A14](#a14) | A reviewer's first answer on a review form brings up "Please fill in required fields.", still shown after "Save for Later" | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
@@ -1369,25 +1376,22 @@ A press's step states no such rule, and an empty review is submitted there at on
 Basis: probe, 2026-10-02. <sup>[f-a7](#fn-a7)</sup>
 
 <a id="a9"></a>
-**A9 — A second request, or a "Send Reminder" window opened and cancelled, kills the reviewer's one-click link, which then shows a bare "404 Not Found"** · 🐞 · medium.
+**A9 — A "Send Reminder" window opened and cancelled kills the reviewer's one-click link, which then shows a bare "404 Not Found"** · 🐞 · medium.
 With "One-click Reviewer Access" on, a reviewer's emails carry a personal
 link that opens the review without a sign-in, and only the newest link
-the journal made for that reviewer works. Three faults sit behind that,
+the journal made for that review works. Two faults sit behind that,
 each with its own report:
-- A request to the same reviewer on a second submission of the journal
-  kills the link in the first request's email, although that review is
-  still waiting for the reviewer.
 - Pressing "Send Reminder" on a reviewer's row withdraws the reviewer's
   current link as soon as the "Review Reminder" window opens; after
   "Cancel" nothing is mailed and the reviewer has no working link at all.
-- A link withdrawn in either way, or replaced by a reminder that was
-  sent, opens a bare page reading only "404 Not Found", not the
+- A link withdrawn that way, or replaced by a reminder that was sent,
+  opens a bare page reading only "404 Not Found", not the
   "Invitation Unavailable" page a cancelled or expired invitation gets;
   the same fault as a replaced role invitation's
   ([User invitations A3](U06-user-invitations.md#a3)).
 
 A sent reminder replacing the same review's link is the invitations'
-design. Nobody is told in any of the three; the reviewer can still sign
+design. Nobody is told in either; the reviewer can still sign
 in with username and password and open the review from "My Assignments
 as Reviewer".
 Basis: probe, 2026-10-02. <sup>[f-a9](#fn-a9)</sup>
@@ -2497,10 +2501,9 @@ row's "Send Reminder" (an overdue row's control; dialog "Review Reminder",
 email "A reminder to please complete your review", body "login to the
 journal" / "login to the press") minted a new invitation (new `id` and
 `key`) that landed on the wizard the same way. The older link answered a
-bare HTTP 404 "404 Not Found" (no app page) on every open after a later
-one-click email to the same reviewer on the same context, whether that
-was a reminder or a request on another submission; a request link opened
-with no later email in between worked (finding A9). Opened while signed
+bare HTTP 404 "404 Not Found" (no app page) on every open after a
+reminder for the same review; a request link opened with no reminder in
+between worked, also after a request on another submission (finding A9). Opened while signed
 in as the scratch author, both a request and a reminder link answered
 HTTP 500 with an empty body; the server log holds the exception above
 (finding A10). With the setting off (the seeded journal), the request
@@ -2963,20 +2966,24 @@ Issue report: [docs/issues/U28-A7-empty-review-can-be-submitted.md](../issues/U2
 
 <a id="fn-a9"></a>
 **f-a9** — `Invitation::invite()` (`lib/pkp/classes/invitation/core/Invitation.php`)
-ends by deleting every other PENDING invitation of the same type for the
-same user and context, so each `ReviewerAccessInvite` sent (a request, a
-`ReviewRemind`, an automatic reminder) removes the reviewer's earlier
-ones; a deleted id no longer resolves in `InvitationHandler` and falls to
+ends by deleting the PENDING invitations `getInvitationsToDelete()`
+returns. For a `ReviewerAccessInvite` those are the user's others in the
+context with the same `payload.reviewAssignmentId`
+(`pkp/pkp-lib#14138`, for `pkp/pkp-lib#11154`), so each one made for a
+review (a request, a `ReviewRemind`, an automatic reminder) removes that
+review's earlier one and no other review's; before that PR it removed
+them all. Driven 2026-12-28 on OJS and OMP at the PR head `038411ec64`,
+before its merge: after a request on a second submission both emails'
+links opened their own review, and a sent reminder still replaced its
+review's request link. A deleted id no longer resolves in `InvitationHandler` and falls to
 a `NotFoundHttpException`, which is why the bare 404 renders instead of
 the "Invitation Unavailable" page that a still-existing, non-pending
 invitation gets. Live-probed 2026-09-04 on OJS and OMP (a scratch context
 with "One-click Reviewer Access" on): a request link opened after a
-reminder had gone to the same reviewer, and a request link opened after
-a request on another submission had gone to them, both answered HTTP 404
-with the plain body "404 Not Found" on every open (three opens on OMP);
+reminder had gone to the same reviewer answered HTTP 404 with the plain
+body "404 Not Found" on every open (three opens on OMP);
 a request link opened with no later email in between landed on the
 wizard. The code reading is the explanation, not a driven fact.
-Issue report: [docs/issues/U28-A9-reviewer-link-dead-after-second-request.md](../issues/U28-A9-reviewer-link-dead-after-second-request.md), filed as [pkp-e2e#593](https://github.com/pkp/e2e/issues/593).
 Issue report: [docs/issues/U28-A9-reminder-window-kills-reviewer-link.md](../issues/U28-A9-reminder-window-kills-reviewer-link.md), filed as [pkp-e2e#592](https://github.com/pkp/e2e/issues/592).
 Issue report (the bare "404 Not Found" page, joined): [docs/issues/U06-A3-replaced-invitation-links-not-found.md](../issues/U06-A3-replaced-invitation-links-not-found.md), filed as [pkp-e2e#513](https://github.com/pkp/e2e/issues/513).
 
