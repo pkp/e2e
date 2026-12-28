@@ -232,6 +232,7 @@ test.describe('contributors and affiliations', () => {
                 context: JOURNAL,
                 submitter: author,
                 title: `Submission ${tag}`,
+                participants: [{username: 'sectioneditor.ana', role: 'sectionEditor'}],
             }),
             ojsApi.createSubmission({
                 tag: controlTag,
@@ -527,9 +528,43 @@ test.describe('contributors and affiliations', () => {
         await expect(panel.row('Alan Mwandenga')).toBeVisible();
         await expect(panel.row('Ada Author')).toBeVisible();
 
+        // The Section Editor removes an organization being edited: the
+        // manager's "Edit" of "Mailless Org" stays open with "Renamed Org"
+        // typed while the Section Editor, in a browser of their own,
+        // deletes the row (Rule 5).
+        dialog = await panel.openEdit('Mailless Org');
+        await expect(panel.organizationNameInput(dialog)).toHaveValue('Mailless Org', {timeout: 30_000});
+        await panel.organizationNameInput(dialog).fill('Renamed Org');
+        const editorPage = await (await asUser('sectioneditor.ana')).newPage();
+        const editorPanel = await openContributors(editorPage, JOURNAL, submissionId);
+        await expect(editorPanel.row('Mailless Org')).toBeVisible({timeout: 30_000});
+        await deleteContributor(editorPage, editorPanel, 'Mailless Org');
+
+        // "Save" on the removed organization: the API's 404 shows as the
+        // notice and the panel stays open with "Renamed Org"; after "Close"
+        // the list still shows "Mailless Org"; a reload drops it (Rule 4).
+        const notFound = page.waitForResponse(
+            (r) => r.url().includes('/contributors/') && r.request().method() === 'POST',
+            {timeout: 30_000}
+        );
+        await panel.saveRefused(dialog, notices.filter({hasText: 'The requested resource was not found.'}));
+        expect((await notFound).status()).toBe(404);
+        await expect(panel.organizationNameInput(dialog)).toHaveValue('Renamed Org');
+        await panel.closePanel(dialog);
+        await expect(panel.row('Mailless Org')).toBeVisible();
+        await expect(panel.row('Renamed Org')).toHaveCount(0);
+        panel = await openContributors(page, JOURNAL, submissionId);
+        await expect(panel.row('Alan Mwandenga')).toBeVisible({timeout: 30_000});
+        await expect(panel.row('Mailless Org')).toHaveCount(0);
+        await expect(panel.row('Renamed Org')).toHaveCount(0);
+
         // Nothing else happens: the Activity Log has no new entry from the
-        // adds, edits and deletes (Side effects) …
+        // adds, edits and deletes, the manager's or the Section Editor's
+        // (Side effects) …
         let log = await metadataUpdatedLines(pub, MANAGER_NAME);
+        await expect(log.rows).toHaveCount(0);
+        await log.close();
+        log = await metadataUpdatedLines(pub, 'Ana Section Editor');
         await expect(log.rows).toHaveCount(0);
         await log.close();
 

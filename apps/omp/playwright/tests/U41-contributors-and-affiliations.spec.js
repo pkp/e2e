@@ -53,9 +53,9 @@
  * submitter's address (footnote s1), so like U40's S1 they run on a
  * scratch press with throwaway users whose addresses carry app + test
  * (u41s1ompw0…@mail.test) rather than enrolling a throwaway author in
- * publicknowledge; every other test seeds its own scratch press because it
- * changes press settings or roles, publishes, or reads a reviewer's
- * assignment. publicknowledge and the 18 seeded users are never changed
+ * publicknowledge (S1's Series Editor is a throwaway there too); every
+ * other test seeds its own scratch press because it changes press
+ * settings or roles, publishes, or reads a reviewer's assignment. publicknowledge and the 18 seeded users are never changed
  * (A1, A7). S12's second contributor comes from the submission seed's
  * `contributors[]`; everywhere else the add/edit panel IS the surface
  * under test, so contributors beyond the auto-created submitter are
@@ -477,6 +477,10 @@ test.describe('Contributors & affiliations (U41)', () => {
         const tag = makeTag('s1', testInfo);
         const spec = scratchPressSpec(tag, {other: true});
         const [, author, other] = spec.users;
+        // The Section Editor of the scenario: a throwaway Series Editor
+        // assigned to the submission.
+        const seriesEditor = scratchUser(tag, 'se', 'Sena', 'Series', ['sectionEditor']);
+        spec.users.push(seriesEditor);
         await ompApi.createContext(spec);
         const [{submissionId}, otherSubmission] = await Promise.all([
             ompApi.createSubmission({
@@ -484,6 +488,7 @@ test.describe('Contributors & affiliations (U41)', () => {
                 context: tag,
                 submitter: author.username,
                 title: `Submission ${tag}`,
+                participants: [{username: seriesEditor.username, role: 'sectionEditor'}],
             }),
             ompApi.createSubmission({
                 tag: `${tag}b`,
@@ -807,6 +812,37 @@ test.describe('Contributors & affiliations (U41)', () => {
         await expect(screen.rows()).toHaveCount(3);
         await expect(screen.row('Alan Mwandenga')).toBeVisible();
         await expect(screen.row('Mailless Org')).toBeVisible();
+
+        // The Section Editor removes an organization being edited: its
+        // "Edit" open on the Press Manager's screen with "Renamed Org"
+        // typed, the Series Editor deletes it in a browser of their own
+        // (Rule 5).
+        dialog = await screen.openRowEdit('Mailless Org');
+        const orgNameBox = dialog.locator('input[name^="organizationName"]').first();
+        await expect(orgNameBox).toHaveValue('Mailless Org');
+        await orgNameBox.fill('Renamed Org');
+        const editorPage = await (await asUser(seriesEditor.username)).newPage();
+        const editorScreen = await openContributors(editorPage, tag, submissionId);
+        await expect(editorScreen.rows()).toHaveCount(3);
+        await editorScreen.deleteContributor('Mailless Org');
+        await expect(editorScreen.rows()).toHaveCount(2);
+
+        // "Save" on the removed organization: the notice, the panel open
+        // with what was typed; after "Close" the list still shows it, until
+        // the page is reloaded (Rule 4).
+        await expect(notices).toHaveCount(0, {timeout: 30_000});
+        await screen.saveButton(dialog).click();
+        await expect(
+            notices.filter({hasText: 'The requested resource was not found.'})
+        ).toBeVisible({timeout: 30_000});
+        await expect(dialog).toBeVisible();
+        await expect(orgNameBox).toHaveValue('Renamed Org');
+        await screen.closePanel(dialog);
+        await expect(screen.row('Mailless Org')).toBeVisible();
+        await screen.reload();
+        await expect(screen.rows()).toHaveCount(2);
+        await expect(screen.row('Alan Mwandenga')).toBeVisible();
+        await expect(screen.row('Mailless Org')).toHaveCount(0);
 
         // Nothing else happens: the Activity Log has no new line after
         // the adds, edits and deletes (the count read before them), and

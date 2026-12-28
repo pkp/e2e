@@ -173,6 +173,8 @@ test.describe('Contributors & affiliations (U41)', () => {
             context: PK,
             submitter: author,
             title: `Submission ${tag}`,
+            // The Moderator who removes a contributor in a second browser.
+            participants: [{username: 'sectioneditor.ana', role: 'sectionEditor'}],
         });
         // The spec's addresses are alan@example.test and its siblings; the
         // mail catcher is shared across workers and fleets, so each address
@@ -515,6 +517,37 @@ test.describe('Contributors & affiliations (U41)', () => {
         await expect(screen.row('Alan Mwandenga')).toBeVisible();
         await expect(screen.row('Mailless Org')).toBeVisible();
         await expect(screen.rows()).toHaveCount(3);
+
+        // The Moderator removes an organization being edited: "Renamed Org"
+        // typed in the open "Edit" of "Mailless Org", the panel left open;
+        // in a second browser the Moderator deletes "Mailless Org", and the
+        // row is removed there (Rule 5).
+        panel = await screen.openEditPanel('Mailless Org');
+        const organizationName = screen.input('organizationName', 'en');
+        await expect(organizationName).toHaveValue('Mailless Org');
+        await organizationName.fill('Renamed Org');
+        const moderatorPage = await (await asUser('sectioneditor.ana')).newPage();
+        const theirs = await openContributors(moderatorPage, PK, submissionId);
+        await theirs.rowDeleteButton('Mailless Org').click();
+        await expect(theirs.deleteContributorDialog()).toBeVisible({timeout: 30_000});
+        await theirs.confirmDelete('Mailless Org');
+        await expect(theirs.row('Alan Mwandenga')).toBeVisible();
+
+        // "Save" on the removed organization: the notice, the panel open
+        // with what was typed; after "Close" the list still shows "Mailless
+        // Org", and after a reload the row is gone (Rule 4).
+        expect(await screen.pressSave(panel)).toBe(404);
+        await expect(screen.notice('The requested resource was not found.').first()).toBeVisible();
+        await expect(panel).toBeVisible();
+        await expect(organizationName).toHaveValue('Renamed Org');
+        await screen.closePanel(panel);
+        await expect(screen.row('Mailless Org')).toBeVisible();
+        await expect(screen.rows()).toHaveCount(3);
+        await screen.reload();
+        await expect(screen.row('Alan Mwandenga')).toBeVisible();
+        await expect(screen.rows()).toHaveCount(2);
+        await expect(screen.row('Mailless Org')).toHaveCount(0);
+        await expect(screen.row('Renamed Org')).toHaveCount(0);
 
         // "Nothing else happens": the Activity Log & Notes → History has no
         // new entry after the adds, edits and deletes (Side effects); the

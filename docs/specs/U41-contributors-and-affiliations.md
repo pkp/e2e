@@ -136,8 +136,18 @@ screen, Rule 12): <sup>e</sup>
    formats (Rule 7). "Close" at the panel's top, or the Escape key, shuts
    the panel at once, with no question and no notice, and saves nothing:
    after a reload the list shows the contributors as they were before
-   the panel opened. The one exception is the contributor a refused "Add
-   Contributor" has already added ([A24](#a24)). <sup>c</sup> {OJS OMP}
+   the panel opened. The one exception: when "Add Contributor" is refused
+   for an institution entered by hand with no name in the submission's
+   language, the new contributor is already saved ([A24](#a24)).
+   <sup>c</sup>
+
+   "Save" on a contributor whom someone else has removed since the panel
+   opened saves nothing: the notice "The requested resource was not
+   found." shows, and the panel stays open with what was typed. After
+   "Close" the list still shows that contributor until the page is
+   reloaded. <sup>c</sup>
+
+   {OJS OMP}
    On an install whose database is MySQL or MariaDB, "Save" in "Add
    Contributor" pressed while a Native XML import runs in the same install waits from
    the press until the import ends; once that wait passes about 50
@@ -510,7 +520,8 @@ catcher's address.
 1. **Maintain the contributor list**
 
    Given: Journal Manager, on the seeded journal, with a submitted
-   scratch submission.
+   scratch submission; a Section Editor assigned to that submission,
+   signed in in a second browser.
 
    - **"Contributors"**: open the submission's workflow, then the
      Publication area, then "Contributors": the entry sits second, right
@@ -587,6 +598,18 @@ catcher's address.
      row; press "Delete" again and confirm with "Delete Contributor":
      the row is removed; delete the "Anonymous" row the same way, its
      dialog asking to remove "Anonymous" (Rules 3, 5).
+   - **The Section Editor removes an organization being edited**: as the
+     Journal Manager, open the "Edit" of "Mailless Org", type "Renamed
+     Org" as Organization Name and leave the panel open; in the second
+     browser, as the Section Editor, open the same submission's
+     "Contributors", press "Delete" on "Mailless Org" and confirm with
+     "Delete Contributor": the row is removed there (Rule 5).
+   - **"Save" on the removed organization**: back in the Journal
+     Manager's browser, press Save in the open panel: the notice "The
+     requested resource was not found." shows, and the panel stays open
+     with "Renamed Org" as Organization Name; press "Close": the list
+     still shows "Mailless Org"; reload the page: the row is gone
+     (Rule 4).
    - **Nothing else happens**: no email arrived in the mail catcher from
      these saves, and the submission's Activity Log & Notes → History
      has no new entry (Side effects).
@@ -2184,6 +2207,14 @@ organization's `POST`, a person's `PUT` with only a given name and an
 organization's `PUT` with only an email all answered 200, with nothing
 in the server log (kept script
 `shared/playwright/checks/sync/pkp-lib-13879/form-only-language.js`).
+Live-probed 2026-12-28 (Rule 4, a contributor removed elsewhere; OJS
+`72ce089930` and OPS `02762db6f4` one run, OMP `fdaa061ad` two; kept
+script `shared/playwright/checks/U04/I1228/i1228.js`, part `refused`,
+steps "removed elsewhere"): "Edit" open in one session, the contributor
+deleted in another, "Save" pressed in the first: 404, the notice quoted,
+no window and no error at the form's foot, "Save" still enabled; after
+"Close" the list still held the row, and after a reload it was gone. The
+same with ORCID on and off.
 
 <a id="fn-d"></a>
 **d — affiliations.** Model `PKP\affiliation\*` + `author_affiliations`
@@ -2795,7 +2826,13 @@ after "Close" and Escape is the page's own. The screen-reader list is
 the foot's "Go to …" buttons in the accessibility tree, none drawn on
 screen (fn c, 2026-11-20; the email field's own label is A19's). The
 two-row save leaves both rows on "Conceptualization" and reads the
-reopened "Edit" (fn c, 2026-11-20). All three apps.
+reopened "Edit" (fn c, 2026-11-20). The Section Editor (a Moderator on
+OPS) is seeded in the submission's `participants[]` with the role key
+`sectionEditor`, whose default assignment may edit the list: a roster
+account on the seeded journal, a throwaway one where a suite runs the
+scenario on a scratch context. "Mailless Org" is the one removed because
+no later step needs it; the notice is fn c's, 2026-12-28. All three
+apps.
 
 <a id="fn-s2"></a>
 **s2 — scenario 2 seeding.** A scratch submission of its own (the
