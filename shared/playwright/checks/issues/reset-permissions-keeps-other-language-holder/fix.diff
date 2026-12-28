@@ -1,0 +1,15 @@
+--- a/lib/pkp/classes/submission/Repository.php
++++ b/lib/pkp/classes/submission/Repository.php
+@@ -817,7 +817,12 @@
+                 'copyrightHolder' => $submission->_getContextLicenseFieldValue(null, Submission::PERMISSIONS_FIELD_COPYRIGHT_HOLDER),
+                 'licenseUrl' => $submission->_getContextLicenseFieldValue(null, Submission::PERMISSIONS_FIELD_LICENSE_URL),
+             ];
++            $copyrightHolder = (array) $params['copyrightHolder'];
+             foreach ($publications as $publication) {
++                // Saving keeps the stored value of a locale missing from the data, so
++                // set the locales that the default does not have to null
++                $storedLocales = array_keys((array) $publication->getData('copyrightHolder'));
++                $params['copyrightHolder'] = $copyrightHolder + array_fill_keys($storedLocales, null);
+                 Repo::publication()->edit($publication, $params);
+             }
+         }
