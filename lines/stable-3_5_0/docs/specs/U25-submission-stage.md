@@ -1,6 +1,6 @@
 ---
 name: submission-stage
-status: draft
+status: verified
 ---
 
 # Submission stage {OJS OMP OPS}
