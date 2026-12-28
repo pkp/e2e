@@ -10,9 +10,9 @@
   - 3.3: none (code; the row is always shown)
 - **Introduced** journal path: `pkp/pkp-lib#8407` for `pkp/pkp-lib#5716` · [1a7fbb216f](https://github.com/pkp/pkp-lib/commit/1a7fbb216faff64f262d5ac14f263ea70f7ae6f5) · 2022-11-03 · Nate Wright (NateWr); site-level path: `pkp/pkp-lib#8600` for `pkp/pkp-lib#8592` · [7e687266fd](https://github.com/pkp/pkp-lib/commit/7e687266fd6c2cba56ba9f7c125b8932bcc20a49) · 2023-02-02 · Nate Wright (NateWr)
 - **Upstream** none found (2026-10-03)
-- **Tracked in** U65 [A14](https://github.com/pkp/e2e/blob/main/docs/specs/U65-editorial-statistics.md#a14)
+- **Tracked in** U65 [A14](https://github.com/pkp/e2e/blob/main/docs/specs/U65-editorial-statistics.md#a14), U05 [A4](https://github.com/pkp/e2e/blob/main/docs/specs/U05-notifications-center-and-email-preferences.md#a4)
 - **Checked** 2026-10-03, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
 
 ## Summary
 

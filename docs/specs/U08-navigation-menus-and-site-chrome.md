@@ -429,8 +429,8 @@ to your issue archive.") and the warning of Rule 7b read as on a journal,
       signing in, the Dashboard, the reviewer dashboard or My Submissions
       ([→ landing](U22-my-submissions.md#landing)); a Site Administrator
       holding no role there but Reader is taken to its home page. For
-      everyone else, the Profile page: a Reader, and a Section Editor, who
-      is sent there
+      everyone else, the Profile page: a Reader, on OJS a Subscription
+      Manager, and a Section Editor, who is sent there
       although the Dashboard is where they work ⚠ [A2](#a2).
     - 19b. **The count.** For the first group of 19a, the number of
       unread tasks follows only the username in a wide window, and only
@@ -1517,7 +1517,8 @@ user's name takes a Journal Manager or Editor, an assistant, a Reviewer
 or an Author to the page they work from (Rule 19a). A Section Editor
 (Series Editor on a press, Moderator on a preprint server), or on OJS a
 Guest Editor, who holds none of those roles is taken to their Profile page
-instead, although signing in put them on the Dashboard.
+instead, although signing in put them on the Dashboard. On OJS a
+Subscription Manager who holds none of them is taken there too.
 They never see their number of unread tasks on the public pages either.
 It is missing beside their name in the header. In a narrow window or on a
 phone, the header collapses into an "Open Menu" list, and its "Dashboard"
@@ -1530,7 +1531,8 @@ On such a journal the other roles still see it after "Dashboard" in the
 narrow menu, and these editors do not.
 Their "Dashboard" has led to the Profile page since 3.1 (2017); 3.0
 took them to their submissions.
-Basis: probe, 2026-10-28; issue report refresh walk, 2026-10-29. <sup>f-a2</sup>
+Basis: probe, 2026-12-28; issue report refresh walk, 2026-10-29. <sup>f-a2</sup>
+Report: refresh owed — the drive of 2026-12-28 (OJS `main`, two runs) saw a Subscription Manager with no other role meet both faults: "Dashboard" opens the Profile page and the count is missing; the report names the Section Editor and the Guest Editor alone; its Cause (`PKPNavigationMenuService::getDisplayStatus()`) is not touched (2026-12-28)
 
 <a id="a5"></a>
 **A5 — The "About" notice describes a condition that never applies** · ❓ · minor.
@@ -3166,6 +3168,10 @@ submissions", …); "Assigned to me" opened
 `dashboard/editorial?currentViewId=assigned-to-me`. The name carried no
 number in a wide window, and "Dashboard" none in the narrow "Open Menu"
 list, where the Journal Manager and the Author showed theirs (Rule 19b).
+Probed 2026-12-28 (OJS, two runs, `shared/playwright/checks/U05/I1228/`,
+part `count`): a Subscription Manager with no other role in the journal and
+one unread task, the same bare name and "Dashboard", which opened the
+Profile page; one who is also an Author read the number in both places.
 Issue report: [docs/issues/U08-A2-section-editor-dashboard-opens-profile.md](../issues/U08-A2-section-editor-dashboard-opens-profile.md), filed as [pkp-e2e#634](https://github.com/pkp/e2e/issues/634).
 
 <a id="fn-f-a5"></a>

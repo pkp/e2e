@@ -9,9 +9,10 @@
  * Spec: docs/specs/U05-notifications-center-and-email-preferences.md
  *
  * Deliberately NOT covered (register IDs): A1, A2, A3, A4, A5, A6, A7, A8,
- * A9, A10, A11, A12, A13, A15, A16, A17, A18, A19 (OPS1–OPS3 are a preprint server's).
+ * A9, A10, A11, A12, A13, A15, A16, A17, A18, A19,
+ * A20, A21, A22, A23 (OPS1–OPS3 are a preprint server's).
  *
- * Isolation: every test seeds its own scratch journal with throwaway
+ * Isolation: every test seeds its own scratch journal (S3 two) with throwaway
  * accounts through the scenario endpoint (unique tags of at most 12
  * characters, so no password reaches the Register page's 32-character
  * cap); `publicknowledge` and the roster are only read (S7), and S7's
@@ -29,7 +30,7 @@
  * Unsubscribe page) lives in the test's own fresh browser context through
  * the real Login form, never in the shared .auth cache. Leaving the
  * workflow page after a discussion save raises the browser's leave-page
- * prompt, so S5 and S6 answer it. S7 reads a moving count (the Site
+ * prompt, so S3, S5 and S6 answer it. S7 reads a moving count (the Site
  * Administrator is a Manager of every scratch journal, so a parallel
  * worker's seed can raise a task between two reads); each pair of reads
  * is repeated until both agree, never asserted against a fixed value. No
@@ -83,6 +84,9 @@ const VERSION_PUBLISHED_OPENING = /^\s*A new version of your submission/;
 const VERSION_PUBLISHED_TASK = (title) => `A new version of your submission, "${title}", was published.`;
 const REVIEW_COMPLETE_SUBJECT = 'Review complete';
 const SECTION_EDITOR_ROLE = 'Section editor';
+const EDITOR_ROLE = 'Journal editor';
+const GUEST_EDITOR_ROLE = 'Guest editor';
+const FUNDING_ROLE = 'Funding coordinator';
 const UNSUBSCRIBE_LINK = /\/notification\/unsubscribe\?validate=[^&]+&id=\d+$/;
 const STALE_PAGE_SENTENCE = (email) =>
     `There was an unexpected error and we could not unsubscribe the email address ${email}. You can unsubscribe from all email notifications in your user profile or contact us directly for help.`;
@@ -362,6 +366,46 @@ async function openDiscussionTask(page, journalPath, {list, submissionId, name, 
     await expect(panel.row(name)).toBeVisible();
 }
 
+/**
+ * Assign a person on screen: the submission's Participants panel, "Assign",
+ * the role, the person, "OK"; the panel then lists them in that role.
+ */
+async function assignOnPanel(page, journalPath, submissionId, {role, name}) {
+    const panel = new ParticipantsPanel(page, journalPath);
+    await panel.goto(submissionId);
+    const assign = await panel.openAssign();
+    await assign.chooseRole(role);
+    await assign.search();
+    await assign.choosePerson(name);
+    await assign.ok();
+    await expect(panel.row(name, role)).toHaveCount(1);
+}
+
+/**
+ * Each person's Tasks window, read settled on a fresh page ("No Items" or a
+ * row): it holds one row for every title in `held` and none for a title in
+ * `gone`. `people` is a list of [username, page].
+ */
+async function expectTaskTitles(people, journalPath, {held = [], gone = []}) {
+    for (const [username, page] of people) {
+        const tasks = new TasksPanel(page);
+        await gotoEditorial(page, journalPath);
+        await tasks.open();
+        // The "No Items" cell stays in the page, hidden, beside a window's rows.
+        await expect(
+            tasks.noItems().or(tasks.rows()).filter({visible: true}).first(),
+            `${username}'s window, settled`
+        ).toBeVisible();
+        for (const title of held) {
+            await expect(tasks.row(title), `${username}'s row for "${title}"`).toHaveCount(1);
+        }
+        for (const title of gone) {
+            await expect(tasks.row(title), `${username}'s row for "${title}"`).toHaveCount(0);
+        }
+        await tasks.close();
+    }
+}
+
 /** Open the Tasks window, read every row as text, close it. */
 async function readTaskRows(page) {
     const tasks = new TasksPanel(page);
@@ -577,15 +621,26 @@ test.describe('notifications center & email preferences', () => {
 
     test('S3: unticking "Enable…" stops the task, not the email', async ({asUser, ojsApi, pkpMail}, testInfo) => {
         test.slow();
-        test.setTimeout(180_000);
+        test.setTimeout(240_000);
         const tag = makeTag('s3', testInfo);
         const managerA = `${tag}ma`;
         const managerB = `${tag}mb`;
+        const managerBName = 'Mabel Managerson';
         const author = `${tag}au`;
         const priorTitle = `Prior ${tag}`;
         const title = `Title ${tag}`;
         const controlTitle = `Control ${tag}`;
+        const elsewhereTitle = `Elsewhere ${tag}`;
+        const firstCheck = 'First journal check';
+        const secondCheck = 'Second journal check';
+        const checkMessage = 'Please confirm.';
         const journal = await seedJournal(ojsApi, tag, [
+            {username: managerA, roles: ['manager']},
+            {username: managerB, givenName: 'Mabel', familyName: 'Managerson', roles: ['manager']},
+            {username: author, roles: ['author']},
+        ]);
+        // The second journal: the same three accounts, the same roles.
+        const secondJournal = await seedJournal(ojsApi, makeTag('s3', testInfo), [
             {username: managerA, roles: ['manager']},
             {username: managerB, roles: ['manager']},
             {username: author, roles: ['author']},
@@ -617,7 +672,7 @@ test.describe('notifications center & email preferences', () => {
 
         // The Author submits through the wizard (the email is needed).
         const authorPage = await (await asUser(author)).newPage();
-        await submitViaWizard(ojsApi, authorPage, journal.path, {tag, submitter: author, title});
+        const submissionId = await submitViaWizard(ojsApi, authorPage, journal.path, {tag, submitter: author, title});
 
         // Manager B's window gains the row and the bell "2".
         const pageB = await (await asUser(managerB)).newPage();
@@ -627,6 +682,7 @@ test.describe('notifications center & email preferences', () => {
         await tasksB.open();
         await expect(tasksB.row(title)).toHaveCount(1);
         await tasksB.expectUnread(tasksB.row(title));
+        await tasksB.close();
 
         // Manager B's mailbox holds the email with the subject (the control
         // that bounds A's window read; A's mailbox is A10's, not read).
@@ -643,6 +699,73 @@ test.describe('notifications center & email preferences', () => {
         await expect(tasksA.row(title)).toHaveCount(0);
         await tasksA.close();
 
+        // Manager B unticks "Enable…" under the same row on the site-level tab
+        // and saves; the tab's next load shows it kept (Rule 5d).
+        const siteProfileB = await openNotificationsTab(pageB, null);
+        const sitePairB = siteProfileB.notificationPair(NEEDS_EDITOR_SETTING);
+        await expect(sitePairB.allow).toBeChecked();
+        await sitePairB.allow.uncheck();
+        await siteProfileB.save();
+        await expect(successToasts(pageB).filter({hasText: SAVED_MESSAGE})).toBeVisible();
+        await siteProfileB.goto('notifications');
+        await expect(sitePairB.allow).not.toBeChecked();
+
+        // The Author unticks "Enable…" under "Discussion added." on the first
+        // journal's tab, then on the site-level one, each kept on the next load.
+        for (const path of [journal.path, null]) {
+            const authorProfile = await openNotificationsTab(authorPage, path);
+            const authorPair = authorProfile.notificationPair(DISCUSSION_SETTING);
+            await expect(authorPair.allow).toBeChecked();
+            await authorPair.allow.uncheck();
+            await authorProfile.save();
+            await expect(successToasts(authorPage).filter({hasText: SAVED_MESSAGE})).toBeVisible();
+            await authorProfile.goto('notifications');
+            await expect(authorPair.allow).not.toBeChecked();
+        }
+
+        // The Author's submission to the second journal (the seed raises the
+        // rows; only the rows are read): both Managers' windows gain its row;
+        // neither the first journal's choice nor the site-level one reaches
+        // the second journal (Rule 5d).
+        const {submissionId: elsewhereId} = await ojsApi.createSubmission({
+            tag,
+            context: secondJournal.path,
+            submitter: author,
+            title: elsewhereTitle,
+        });
+        await expectTaskTitles([[managerA, pageA], [managerB, pageB]], secondJournal.path, {held: [elsewhereTitle]});
+
+        // Manager B opens a discussion with the Author in each journal, the
+        // first journal's first.
+        pageB.on('dialog', (dialog) => dialog.accept()); // the leave-page prompt after a save
+        for (const [path, id, name] of [
+            [journal.path, submissionId, firstCheck],
+            [secondJournal.path, elsewhereId, secondCheck],
+        ]) {
+            await new WorkflowPage(pageB, path).gotoEditorial(id);
+            await addDiscussion(pageB, {name, opener: managerB, participantUsername: author, message: checkMessage});
+        }
+
+        // The Author's window holds the second journal's row (the control)
+        // and none for the first journal's discussion (Rules 5a, 5d).
+        const tasksAuthor = new TasksPanel(authorPage);
+        await gotoMySubmissions(authorPage, journal.path);
+        await tasksAuthor.open();
+        await expect(tasksAuthor.row(secondCheck)).toHaveCount(1);
+        await expect(tasksAuthor.sentence(tasksAuthor.row(secondCheck))).toHaveText(
+            DISCUSSION_TASK({creatorName: managerBName, name: secondCheck, message: checkMessage})
+        );
+        await expect(tasksAuthor.row(firstCheck)).toHaveCount(0);
+        await tasksAuthor.close();
+
+        // The Author's mailbox holds the second journal's email; once it has
+        // arrived, and Manager B's own copy of the first journal's (that
+        // discussion did send), none for the first (Rules 5a, 5d).
+        const secondMail = {to: emailOf(author), subject: secondCheck};
+        expect((await pkpMail.find(secondMail)).Subject).toBe(secondCheck);
+        expect((await pkpMail.find({to: emailOf(managerB), subject: firstCheck})).Subject).toBe(firstCheck);
+        await pkpMail.expectNone({to: emailOf(author), subject: firstCheck, afterControl: secondMail});
+
         // Re-ticked: the email box is offered again, unticked; "Save": the
         // window still holds no row for that submission (Rule 5a).
         await profileA.goto('notifications');
@@ -653,7 +776,7 @@ test.describe('notifications center & email preferences', () => {
         await profileA.save();
         await expect(successToasts(pageA).filter({hasText: SAVED_MESSAGE})).toBeVisible();
         await gotoEditorial(pageA, journal.path);
-        await tasksA.expectCount(1);
+        await tasksA.expectCount(2); // the earlier row and the second journal's
         await tasksA.open();
         await expect(tasksA.row(title)).toHaveCount(0);
         await expect(tasksA.row(priorTitle)).toHaveCount(1);
@@ -665,7 +788,7 @@ test.describe('notifications center & email preferences', () => {
         // events only (Rule 5a).
         await ojsApi.createSubmission({tag, context: journal.path, submitter: author, title: controlTitle});
         await gotoEditorial(pageA, journal.path);
-        await tasksA.expectCount(2);
+        await tasksA.expectCount(3);
         await tasksA.open();
         await expect(tasksA.row(controlTitle)).toHaveCount(1);
         await tasksA.expectUnread(tasksA.row(controlTitle));
@@ -680,15 +803,26 @@ test.describe('notifications center & email preferences', () => {
         const managerB = `${tag}mb`;
         const sectionEditor = `${tag}se`;
         const sectionEditorName = 'Sena Sectioneditor';
+        const editor = `${tag}ed`;
+        const editorName = 'Edda Chiefeditor';
+        const funding = `${tag}fu`;
+        const fundingName = 'Finn Fundington';
+        const guestEditor = `${tag}ge`;
+        const guestEditorName = 'Gus Guestwell';
         const author = `${tag}au`;
+        const authorName = 'Alba Authorson';
         const title = `Title ${tag}`;
         const secondTitle = `Second ${tag}`;
+        const thirdTitle = `Third ${tag}`;
         const draftTitle = `Draft ${tag}`;
         const comments = 'Please note the data set is under embargo.';
         const journal = await seedJournal(ojsApi, tag, [
             {username: managerA, roles: ['manager']},
             {username: managerB, roles: ['manager']},
             {username: sectionEditor, givenName: 'Sena', familyName: 'Sectioneditor', roles: ['sectionEditor']},
+            {username: editor, givenName: 'Edda', familyName: 'Chiefeditor', roles: ['editor']},
+            {username: funding, givenName: 'Finn', familyName: 'Fundington', roles: ['funding']},
+            {username: guestEditor, givenName: 'Gus', familyName: 'Guestwell', roles: ['guestEditor']},
             {username: author, givenName: 'Alba', familyName: 'Authorson', roles: ['author']},
         ]);
         // The Author's draft, the Section Editor already assigned to it.
@@ -744,23 +878,10 @@ test.describe('notifications center & email preferences', () => {
         // for it either (Rules 1, 6). Each window is read settled ("No
         // Items" or a row), the rows both Managers held above being the
         // positive control.
-        const panel = new ParticipantsPanel(pageB, journal.path);
-        await panel.goto(submissionId);
-        const assign = await panel.openAssign();
-        await assign.chooseRole(SECTION_EDITOR_ROLE);
-        await assign.search();
-        await assign.choosePerson(sectionEditorName);
-        await assign.ok();
-        await expect(panel.row(sectionEditorName)).toHaveCount(1);
+        await assignOnPanel(pageB, journal.path, submissionId, {role: SECTION_EDITOR_ROLE, name: sectionEditorName});
         const editorPage = await (await asUser(sectionEditor)).newPage();
-        for (const [username, page] of [[managerA, pageA], [managerB, pageB], [sectionEditor, editorPage]]) {
-            const tasks = new TasksPanel(page);
-            await gotoEditorial(page, journal.path);
-            await tasks.open();
-            await expect(tasks.noItems().or(tasks.rows().first()), `${username}'s window, settled`).toBeVisible();
-            await expect(tasks.row(title), `${username}'s row for the title`).toHaveCount(0);
-            await tasks.close();
-        }
+        const managers = [[managerA, pageA], [managerB, pageB]];
+        await expectTaskTitles([...managers, [sectionEditor, editorPage]], journal.path, {gone: [title]});
 
         // Manager A unticks "Enable…" under the same row: the email box greys
         // out and keeps its tick; "Save" (Rule 5c). No mailbox is read while
@@ -791,9 +912,46 @@ test.describe('notifications center & email preferences', () => {
 
         // The Author submits again: Manager A's mailbox holds the email with
         // the second title; the event's emails come again (Rule 5c).
-        await submitViaWizard(ojsApi, authorPage, journal.path, {tag, submitter: author, title: secondTitle});
+        const secondId = await submitViaWizard(ojsApi, authorPage, journal.path, {tag, submitter: author, title: secondTitle});
         const mailA = await pkpMail.find({to: emailOf(managerA), subject: NEEDS_EDITOR_SUBJECT, contains: secondTitle});
         expect(mailA.Subject).toBe(`${NEEDS_EDITOR_SUBJECT}: "${secondTitle}"`);
+
+        // Manager B assigns the Funding Coordinator, who is no editor, to the
+        // second submission: both Managers' windows still hold its row (Rule 1).
+        await assignOnPanel(pageB, journal.path, secondId, {role: FUNDING_ROLE, name: fundingName});
+        await expectTaskTitles(managers, journal.path, {held: [secondTitle]});
+
+        // Manager B removes the Section Editor, the first submission's only
+        // editor ("More Actions" › "Remove" › "OK"; the Author's row stays):
+        // the task does not come back, the second submission's row being the
+        // positive control in each window (Rule 1).
+        const firstPanel = new ParticipantsPanel(pageB, journal.path);
+        await firstPanel.goto(submissionId);
+        const removal = await firstPanel.openRemove(sectionEditorName);
+        await removal.ok();
+        await expect(firstPanel.row(sectionEditorName)).toHaveCount(0);
+        await firstPanel.reland();
+        await expect(firstPanel.row(authorName)).toHaveCount(1);
+        await expect(firstPanel.row(sectionEditorName)).toHaveCount(0);
+        await expectTaskTitles(managers, journal.path, {held: [secondTitle], gone: [title]});
+
+        // Manager B assigns the Editor to the second submission: neither
+        // window holds its row any more (held just above) (Rule 1).
+        await assignOnPanel(pageB, journal.path, secondId, {role: EDITOR_ROLE, name: editorName});
+        await expectTaskTitles(managers, journal.path, {gone: [secondTitle]});
+
+        // The Author's third submission (the seed raises the rows; only the
+        // rows are read) is in both windows; once Manager B has assigned the
+        // Guest Editor to it, in neither (Rule 1).
+        const {submissionId: thirdId} = await ojsApi.createSubmission({
+            tag,
+            context: journal.path,
+            submitter: author,
+            title: thirdTitle,
+        });
+        await expectTaskTitles(managers, journal.path, {held: [thirdTitle]});
+        await assignOnPanel(pageB, journal.path, thirdId, {role: GUEST_EDITOR_ROLE, name: guestEditorName});
+        await expectTaskTitles(managers, journal.path, {gone: [thirdTitle]});
 
         // The Section Editor ticks the email box under "Discussion added."
         // and saves, "Enable…" left ticked.
@@ -824,7 +982,7 @@ test.describe('notifications center & email preferences', () => {
         const commentsRow = editorTasks.row(WIZARD_COMMENTS);
         await expect(commentsRow).toHaveCount(1);
         await expect(editorTasks.sentence(commentsRow)).toHaveText(
-            DISCUSSION_TASK({creatorName: 'Alba Authorson', name: WIZARD_COMMENTS, message: comments})
+            DISCUSSION_TASK({creatorName: authorName, name: WIZARD_COMMENTS, message: comments})
         );
         await editorTasks.expectUnread(commentsRow);
 

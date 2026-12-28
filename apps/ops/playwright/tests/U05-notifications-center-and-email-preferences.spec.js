@@ -25,8 +25,8 @@
  * Spec: docs/specs/U05-notifications-center-and-email-preferences.md
  *
  * Not covered, by register ID: A1 🐞, A2 🐞, A3 🐞, A10 🐞, A15 🐞, A16 🐞,
- * A17 🐞, A18 🐞, A19 🐞, OPS2 🐞, OPS3 🐞, A4 ❓, A5 ❓, A6 ❓, A7 ❓,
- * A8 ❓, A9 ❓, A11 ❓, A12 ❓, A13 ❓, OPS1 ❓.
+ * A17 🐞, A18 🐞, A19 🐞, A20 🐞, OPS2 🐞, OPS3 🐞, A4 🐞, A5 ❓, A6 ❓, A7 ❓,
+ * A8 ❓, A9 ❓, A11 ❓, A12 ❓, A13 ❓, A22 ❓, A23 ❓, OPS1 ❓.
  *
  * Isolation: every test seeds its own scratch preprint server with
  * throwaway accounts through the scenario endpoint (unique tags naming the
@@ -44,9 +44,9 @@
  * scenario ends (S6's sign-out in another tab) or that a signed-out page
  * leads to (S5's "user profile") happens in the test's own fresh browser
  * context through the real Login form, never through the shared .auth
- * cache. S5 and S6 save a discussion from the workflow page; leaving the
- * workflow page afterwards raises the browser's leave-page
- * prompt, so both tests answer it. S7's admin reads (the site-level
+ * cache. S3, S5 and S6 save a discussion from the workflow page; leaving
+ * the workflow page afterwards raises the browser's leave-page
+ * prompt, so the three tests answer it. S7's admin reads (the site-level
  * window's rows, the site home's "Dashboard" number) are re-read together
  * when a parallel worker's seed lands between two reads, because `admin`
  * is a Preprint Server Manager of every scratch server. No hard-coded
@@ -54,11 +54,15 @@
  * the toast's own disappearance once the pointer leaves, and S2's "newest
  * first" by the clock's next second, the condition the order depends on.
  * The narrow-window reads (S1, S7) set the test's own page below 992 px and
- * back (no seed key; note s1). S4's Moderator is assigned to the first
- * submission on screen with "Assign" and "Message" left empty, never
- * through `participants[]`, which would leave the "needs an editor" rows in
- * place; only the draft that carries the comments is seeded with the
- * Moderator on it (note s4).
+ * back (no seed key; note s1). S4's assignments to the two submissions
+ * (the Moderator, the second Author, Manager A) go through "Assign" on
+ * screen with "Message" left empty, never through `participants[]`, which
+ * would leave the "needs an editor" rows in place; only the draft that
+ * carries the comments is seeded with the Moderator on it (note s4). S3's
+ * second server is a second scratch context naming the same three
+ * accounts, so the Tasks window (the account's own, across servers) holds
+ * the rows of both; its submission is seeded, only its row being read
+ * (note s3).
  */
 const {test, expect} = require('../support/fixtures.js');
 const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
@@ -102,6 +106,9 @@ const NEW_VERSION_OPENING = 'A new version of your submission';
 const COUNTRY = 'Iceland';
 /** The Moderator's role as the Participants panel and its "Assign" window spell it. */
 const MODERATOR_ROLE = 'Moderator';
+const AUTHOR_ROLE = 'Author';
+/** The Manager's role as the Participants panel and its "Assign" window spell it. */
+const MANAGER_ROLE = 'Preprint Server manager';
 /** The workflow's one stage entry (Production) on a preprint server. */
 const PRODUCTION = 'workflow_5';
 const UNSUBSCRIBE_ERROR = (email) =>
@@ -360,6 +367,63 @@ async function addDiscussion(managerPage, {name, participantUsername, ownUsernam
     await expect(modal).toHaveCount(0, {timeout: 30_000});
 }
 
+/**
+ * Save "Enable…" unticked under one row of the open Notifications tab, and
+ * read the box unticked on the tab's next load, so a choice that is
+ * claimed to change nothing elsewhere (Rule 5d) is known to be stored.
+ */
+async function untickEnableAndSave(profile, settingName) {
+    const pair = profile.notificationPair(settingName);
+    await expect(pair.allow).toBeChecked();
+    await pair.allow.uncheck();
+    await expect(pair.email).toBeDisabled();
+    await profile.save();
+    await expect(successToasts(profile.page).filter({hasText: SAVED_MESSAGE}).first()).toBeVisible();
+    await profile.goto('notifications');
+    await expect(pair.allow).not.toBeChecked();
+}
+
+/**
+ * "Assign" on a submission's Participants panel, on screen: the role, the
+ * person, "Message" left empty (so no discussion and no discussion task go
+ * with it), "OK"; the panel lists the person in that role (the assignment
+ * took).
+ */
+async function assignOnScreen(panel, submissionId, person, role) {
+    const name = `${person.givenName} ${person.familyName}`;
+    await panel.goto(submissionId, {menuKey: PRODUCTION});
+    const assign = await panel.openAssign();
+    await assign.chooseRole(role);
+    await assign.search();
+    await assign.choosePerson(name);
+    expect((await assign.messageText()).trim()).toBe('');
+    await assign.ok();
+    await expect
+        .poll(async () => (await panel.rowLines()).find((lines) => lines[1] === name), {timeout: 30_000})
+        .toEqual(ParticipantsPanel.lines(person, role));
+}
+
+/**
+ * Each person's Tasks window, opened afresh on an editorial page, holds a
+ * row for every title in `present` and none for those in `absent`. The
+ * absence is read once the list has settled on its rows or on "No Items".
+ */
+async function expectTaskTitles(people, serverPath, {present = [], absent = [], when}) {
+    for (const [username, page] of people) {
+        const tasks = new TasksPanel(page);
+        await gotoEditorial(page, serverPath);
+        await tasks.open();
+        await expect(tasks.rows().or(tasks.noItems()).first()).toBeVisible();
+        for (const title of present) {
+            await expect(tasks.row(title), `${username}'s row for "${title}" ${when}`).toHaveCount(1);
+        }
+        for (const title of absent) {
+            await expect(tasks.row(title), `${username}'s row for "${title}" ${when}`).toHaveCount(0);
+        }
+        await tasks.close();
+    }
+}
+
 /** The discussion email to one recipient, with its footer's "unsubscribe" link. */
 async function discussionEmail(pkpMail, {to, name}) {
     const summary = await pkpMail.find({to, subject: name});
@@ -616,7 +680,7 @@ test.describe('notifications center & email preferences', () => {
 
     test('S3: unticking "Enable…" stops the task, not the email', async ({asUser, opsApi, pkpMail}, testInfo) => {
         test.slow();
-        test.setTimeout(180_000);
+        test.setTimeout(300_000);
         const tag = makeTag('s3', testInfo);
         const managerA = `${tag}ma`;
         const managerB = `${tag}mb`;
@@ -624,7 +688,18 @@ test.describe('notifications center & email preferences', () => {
         const priorTitle = `Prior ${tag}`;
         const title = `Title ${tag}`;
         const secondTitle = `Later ${tag}`;
+        const otherServerTitle = `Elsewhere ${tag}`;
+        const firstDiscussion = `First journal check ${tag}`;
+        const secondDiscussion = `Second journal check ${tag}`;
+        const message = 'Please confirm.';
         const server = await seedServer(opsApi, tag, [
+            {username: managerA, roles: ['manager']},
+            {username: managerB, givenName: 'Milo', familyName: 'Manager', roles: ['manager']},
+            {username: author, roles: ['author']},
+        ]);
+        // The second server, where the same three accounts hold the same
+        // roles (the roles are added to the existing accounts).
+        const otherServer = await seedServer(opsApi, `${tag}b`, [
             {username: managerA, roles: ['manager']},
             {username: managerB, roles: ['manager']},
             {username: author, roles: ['author']},
@@ -658,10 +733,11 @@ test.describe('notifications center & email preferences', () => {
 
         // The Author submits through the wizard (the email is needed).
         const authorPage = await (await asUser(author)).newPage();
-        await submitViaWizard(opsApi, authorPage, server.path, {tag, submitter: author, title});
+        const submissionId = await submitViaWizard(opsApi, authorPage, server.path, {tag, submitter: author, title});
 
         // Manager B's window gains the row and the bell "2".
         const pageB = await (await asUser(managerB)).newPage();
+        pageB.on('dialog', (dialog) => dialog.accept()); // the leave-page prompt after a discussion's save
         const tasksB = new TasksPanel(pageB);
         await gotoEditorial(pageB, server.path);
         await tasksB.expectCount(2);
@@ -683,6 +759,68 @@ test.describe('notifications center & email preferences', () => {
         await expect(tasksA.row(title)).toHaveCount(0);
         await tasksA.close();
 
+        // Manager B unticks "Enable…" under the same row on the site-level
+        // tab (Rule 5d).
+        const siteProfileB = await openNotificationsTab(pageB, null);
+        await expect(pageB).toHaveURL(/\/index\/(en\/)?user\/profile/);
+        await untickEnableAndSave(siteProfileB, NEEDS_EDITOR_SETTING);
+
+        // The Author unticks "Enable…" under "Discussion added." in two
+        // places: on the first server's tab, then on the site-level tab.
+        await untickEnableAndSave(await openNotificationsTab(authorPage, server.path), DISCUSSION_SETTING);
+        const siteProfileAuthor = await openNotificationsTab(authorPage, null);
+        await expect(authorPage).toHaveURL(/\/index\/(en\/)?user\/profile/);
+        await untickEnableAndSave(siteProfileAuthor, DISCUSSION_SETTING);
+
+        // The Author submits to the second server (the seed raises the row;
+        // only the rows are read): both Managers' windows gain its row;
+        // neither the first server's choice (A) nor the site-level one (B)
+        // reaches the second server (Rule 5d).
+        const other = await opsApi.createSubmission({
+            tag,
+            context: otherServer.path,
+            submitter: author,
+            title: otherServerTitle,
+        });
+        await expectTaskTitles([[managerA, pageA]], otherServer.path, {
+            present: [priorTitle, otherServerTitle],
+            absent: [title],
+            when: 'after the submission to the second server',
+        });
+        await expectTaskTitles([[managerB, pageB]], otherServer.path, {
+            present: [priorTitle, title, otherServerTitle],
+            when: 'after the submission to the second server',
+        });
+
+        // Manager B opens a discussion with the Author in each server, the
+        // first server's first. Manager B's own copy shows that the first
+        // one was sent.
+        await new WorkflowPage(pageB, server.path).gotoEditorial(submissionId);
+        await addDiscussion(pageB, {name: firstDiscussion, participantUsername: author, ownUsername: managerB, message});
+        await new WorkflowPage(pageB, otherServer.path).gotoEditorial(other.submissionId);
+        await addDiscussion(pageB, {name: secondDiscussion, participantUsername: author, ownUsername: managerB, message});
+        await pkpMail.find({to: emailOf(managerB), subject: firstDiscussion});
+
+        // The Author's window: the second server's discussion, and no row
+        // for the first's (Rules 5a, 5d).
+        const authorTasks = new TasksPanel(authorPage);
+        await gotoMySubmissions(authorPage, server.path);
+        await authorTasks.open();
+        await expect(authorTasks.row(secondDiscussion)).toHaveCount(1);
+        await expect(authorTasks.sentence(authorTasks.row(secondDiscussion))).toHaveText(
+            DISCUSSION_TASK({creatorName: 'Milo Manager', name: secondDiscussion, message})
+        );
+        await expect(authorTasks.row(firstDiscussion)).toHaveCount(0);
+        await authorTasks.close();
+
+        // The Author's mailbox: once the second server's discussion email
+        // has arrived, it holds none for the first's (Rules 5a, 5d).
+        await pkpMail.expectNone({
+            to: emailOf(author),
+            subject: firstDiscussion,
+            afterControl: {to: emailOf(author), subject: secondDiscussion},
+        });
+
         // Re-ticked: the email box is offered again, unticked; "Save": the
         // window still holds no row for that submission (Rule 5a).
         await profileA.goto('notifications');
@@ -693,7 +831,7 @@ test.describe('notifications center & email preferences', () => {
         await profileA.save();
         await expect(successToasts(pageA).filter({hasText: SAVED_MESSAGE})).toBeVisible();
         await gotoEditorial(pageA, server.path);
-        await tasksA.expectCount(1);
+        await tasksA.expectCount(2);
         await tasksA.open();
         await expect(tasksA.row(priorTitle)).toHaveCount(1);
         await expect(tasksA.row(title)).toHaveCount(0);
@@ -701,11 +839,11 @@ test.describe('notifications center & email preferences', () => {
 
         // Control: the Author submits again (the seed raises the row; only
         // the row is read): Manager A's window gains the row for this second
-        // submission and the bell reads "2"; re-ticking brings back future
+        // submission and the bell reads "3"; re-ticking brings back future
         // events only (Rule 5a).
         await opsApi.createSubmission({tag, context: server.path, submitter: author, title: secondTitle});
         await gotoEditorial(pageA, server.path);
-        await tasksA.expectCount(2);
+        await tasksA.expectCount(3);
         await tasksA.open();
         await expect(tasksA.row(secondTitle)).toHaveCount(1);
         await tasksA.expectUnread(tasksA.row(secondTitle));
@@ -720,7 +858,10 @@ test.describe('notifications center & email preferences', () => {
         const managerB = `${tag}mb`;
         const moderator = `${tag}se`;
         const author = `${tag}au`;
+        const secondAuthor = `${tag}a2`;
+        const managerAPerson = {givenName: 'Maud', familyName: 'Manager'};
         const moderatorPerson = {givenName: 'Sam', familyName: 'Moderator'};
+        const secondAuthorPerson = {givenName: 'Otto', familyName: 'Other'};
         const title = `Title ${tag}`;
         const secondTitle = `Again ${tag}`;
         const draftTitle = `Draft ${tag}`;
@@ -729,10 +870,11 @@ test.describe('notifications center & email preferences', () => {
         // server (`sectionEditor` in users[], scenarios.md), assigned to the
         // Author's draft alone.
         const server = await seedServer(opsApi, tag, [
-            {username: managerA, roles: ['manager']},
+            {username: managerA, ...managerAPerson, roles: ['manager']},
             {username: managerB, roles: ['manager']},
             {username: moderator, ...moderatorPerson, roles: ['sectionEditor']},
             {username: author, givenName: 'Alba', familyName: 'Authorson', roles: ['author']},
+            {username: secondAuthor, ...secondAuthorPerson, roles: ['author']},
         ]);
         const draft = await opsApi.createSubmission({
             tag,
@@ -788,24 +930,9 @@ test.describe('notifications center & email preferences', () => {
         // title any more, and the Moderator's window holds none for it
         // either (Rules 1, 6).
         const panel = new ParticipantsPanel(pageB, server.path, {appContext});
-        await panel.goto(submissionId, {menuKey: PRODUCTION});
-        const assign = await panel.openAssign();
-        await assign.chooseRole(MODERATOR_ROLE);
-        await assign.search();
-        await assign.choosePerson(`${moderatorPerson.givenName} ${moderatorPerson.familyName}`);
-        expect((await assign.messageText()).trim()).toBe('');
-        await assign.ok();
-        await expect
-            .poll(async () => (await panel.rowLines()).find((lines) => lines[1] === `${moderatorPerson.givenName} ${moderatorPerson.familyName}`), {timeout: 30_000})
-            .toEqual(ParticipantsPanel.lines(moderatorPerson, MODERATOR_ROLE));
-        for (const [username, page] of [[managerA, pageA], [managerB, pageB]]) {
-            const tasks = new TasksPanel(page);
-            await gotoEditorial(page, server.path);
-            await tasks.open();
-            await expect(tasks.grid()).toBeVisible();
-            await expect(tasks.row(title), `${username}'s row after the assignment`).toHaveCount(0);
-            await tasks.close();
-        }
+        const managers = [[managerA, pageA], [managerB, pageB]];
+        await assignOnScreen(panel, submissionId, moderatorPerson, MODERATOR_ROLE);
+        await expectTaskTitles(managers, server.path, {absent: [title], when: "after the Moderator's assignment"});
         const moderatorPage = await (await asUser(moderator)).newPage();
         const moderatorTasks = new TasksPanel(moderatorPage);
         await gotoEditorial(moderatorPage, server.path);
@@ -845,8 +972,47 @@ test.describe('notifications center & email preferences', () => {
         // The Author submits again: Manager A's mailbox holds the email
         // with the second submission's title; the event's emails come again
         // (Rule 5c).
-        await submitViaWizard(opsApi, authorPage, server.path, {tag, submitter: author, title: secondTitle});
+        const secondSubmissionId = await submitViaWizard(opsApi, authorPage, server.path, {
+            tag,
+            submitter: author,
+            title: secondTitle,
+        });
         await pkpMail.find({to: emailOf(managerA), subject: NEEDS_EDITOR_SUBJECT, contains: secondTitle});
+
+        // Manager B assigns somebody who is no editor, the second Author, to
+        // the second submission: both windows still hold its row (Rule 1).
+        await assignOnScreen(panel, secondSubmissionId, secondAuthorPerson, AUTHOR_ROLE);
+        await expectTaskTitles(managers, server.path, {
+            present: [secondTitle],
+            when: "after the second Author's assignment",
+        });
+
+        // Manager B removes the first submission's only editor ("More
+        // Actions" › "Remove" › "OK"): the panel lists the Moderator no
+        // more (the Author's row is the control), and the task does not come
+        // back; the second submission's row is the control in the same
+        // windows (Rule 1).
+        const moderatorName = `${moderatorPerson.givenName} ${moderatorPerson.familyName}`;
+        await panel.goto(submissionId, {menuKey: PRODUCTION});
+        await expect(panel.row(moderatorName)).toHaveCount(1);
+        const removal = await panel.openRemove(moderatorName);
+        await removal.ok();
+        await expect(panel.row(moderatorName)).toHaveCount(0, {timeout: 30_000});
+        await expect(panel.row('Alba Authorson')).toHaveCount(1);
+        await expectTaskTitles(managers, server.path, {
+            present: [secondTitle],
+            absent: [title],
+            when: "after the Moderator's removal",
+        });
+
+        // Manager B assigns another kind of editor, Manager A as "Preprint
+        // Server manager", to the second submission: neither window holds
+        // its row any more (Rule 1).
+        await assignOnScreen(panel, secondSubmissionId, managerAPerson, MANAGER_ROLE);
+        await expectTaskTitles(managers, server.path, {
+            absent: [title, secondTitle],
+            when: "after Manager A's assignment",
+        });
 
         // The Moderator ticks the email box under "Discussion added." and
         // saves.
