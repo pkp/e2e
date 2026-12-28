@@ -1550,6 +1550,7 @@ form also offer Blockquote, Bullet list and Numbered list. A manager
 cannot make a list or a quote in the internal guidelines on screen;
 pasting a list from another document works round it. Basis: probe,
 2026-10-04. <sup>f-omp3</sup>
+Report: refresh owed — the pkp-lib session's report of pkp-lib#14128 (2026-12-28, `docs/issues/pkp-lib-14128-lists-in-guidelines-shown-as-plain-lines.md`) shows that review step 2 prints lists as plain lines (`step2.tpl`, one line for both boxes; walked with the external guidelines on `main` and 3.5), so this report's "an internal reviewer sees it as a list", which was read in the code, is wrong, and pasting a list is only half a way round (2026-12-28)
 
 ### Retired
 

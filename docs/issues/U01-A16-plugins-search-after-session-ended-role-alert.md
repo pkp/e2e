@@ -12,7 +12,7 @@
 - **Upstream** pkp/pkp-lib#1576 (closed without a fix in 2021, for a settings tab); its PR pkp/pkp-lib#4531 (open since 2019) would change the alert's words, not lead to the Login page
 - **Tracked in** U01 [A16](https://github.com/pkp/e2e/blob/main/docs/specs/U01-login-and-sessions.md#a16)
 - **Checked** 2026-11-02, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
 
 Update 2026-11-02: walked again after `pkp/pkp-lib#12780`. Since that
 change, a user who signed in with "Keep me logged in" ticked and comes
