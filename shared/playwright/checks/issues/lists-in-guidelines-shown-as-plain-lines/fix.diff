@@ -1,0 +1,132 @@
+--- a/lib/pkp/templates/manager/reviewForms/previewReviewForm.tpl
++++ b/lib/pkp/templates/manager/reviewForms/previewReviewForm.tpl
+@@ -22,7 +22,7 @@
+ 
+ <form class="pkp_form" id="previewReviewForm" method="post" action="#">
+ 	<h3>{$title|escape}</h3>
+-	<p>{$description}</p>
++	<div class="semantic-defaults">{$description}</div>
+ 
+ 	{include file="reviewer/review/reviewFormResponse.tpl"}
+ </form>
+--- a/lib/pkp/templates/reviewer/review/reviewFormResponse.tpl
++++ b/lib/pkp/templates/reviewer/review/reviewFormResponse.tpl
+@@ -25,7 +25,7 @@
+ 
+ 	{fbvFormSection translate=false title=$reviewFormElement->getLocalizedQuestion() list=$list required=$req}
+ 		{assign var=description value=$reviewFormElement->getLocalizedDescription()}
+-		{if $description}<div class="description">{$description}</div>{/if}
++		{if $description}<div class="description semantic-defaults">{$description}</div>{/if}
+ 		{if $reviewFormElement->getElementType() == $reviewFormElement::REVIEW_FORM_ELEMENT_TYPE_SMALL_TEXT_FIELD}
+ 			{fbvElement name="reviewFormResponses[$elementId]" type="text" translate=false  id="reviewFormResponses-$elementId" value=$value inline=true size=$fbvStyles.size.SMALL readonly=$disabled required=$req aria-required="{$ariaReq}"}
+ 		{elseif $reviewFormElement->getElementType() == $reviewFormElement::REVIEW_FORM_ELEMENT_TYPE_TEXT_FIELD}
+--- a/lib/pkp/templates/reviewer/review/step1.tpl
++++ b/lib/pkp/templates/reviewer/review/step1.tpl
+@@ -40,7 +40,7 @@
+ 		{$currentPublication->getLocalizedTitle()|strip_unsafe_html}
+ 	{/fbvFormSection}
+ 	{fbvFormSection label=$descriptionFieldKey}
+-		{$currentPublication->getLocalizedData('abstract')|strip_unsafe_html}
++		<div class="semantic-defaults">{$currentPublication->getLocalizedData('abstract')|strip_unsafe_html}</div>
+ 	{/fbvFormSection}
+ 
+ 	{fbvFormSection label="editor.submissionReview.reviewType"}
+--- a/lib/pkp/templates/reviewer/review/step2.tpl
++++ b/lib/pkp/templates/reviewer/review/step2.tpl
+@@ -23,7 +23,7 @@
+ 
+ {fbvFormArea id="reviewStep2"}
+ 	{fbvFormSection label="reviewer.submission.reviewerGuidelines"}
+-		<p>{$reviewerGuidelines}</p>
++		<div class="semantic-defaults">{$reviewerGuidelines}</div>
+ 	{/fbvFormSection}
+ 
+ 	{capture assign=cancelUrl}{url page="reviewer" op="submission" path=$submission->getId() step=1 escape=false}{/capture}
+--- a/lib/pkp/templates/reviewer/review/step3.tpl
++++ b/lib/pkp/templates/reviewer/review/step3.tpl
+@@ -39,7 +39,7 @@
+ 	{if $reviewForm}
+ 		{fbvFormSection}
+ 			<h3>{$reviewForm->getLocalizedTitle()|escape}</h3>
+-			<p>{$reviewForm->getLocalizedDescription()}</p>
++			<div class="semantic-defaults">{$reviewForm->getLocalizedDescription()}</div>
+ 
+ 			{include file="reviewer/review/reviewFormResponse.tpl"}
+ 		{/fbvFormSection}	
+--- a/lib/ui-library/src/pages/reviewerSubmission/RoundHistoryModal.vue
++++ b/lib/ui-library/src/pages/reviewerSubmission/RoundHistoryModal.vue
+@@ -49,7 +49,7 @@
+ 									v-strip-unsafe-html="
+ 										store.reviewRoundHistory.declineEmail.body
+ 									"
+-									class="mt-4"
++									class="semantic-defaults mt-4"
+ 								></p>
+ 							</div>
+ 							<p v-else>
+@@ -110,7 +110,10 @@
+ 											})
+ 										}}
+ 									</dt>
+-									<dd v-strip-unsafe-html="reviewComment"></dd>
++									<dd
++										v-strip-unsafe-html="reviewComment"
++										class="semantic-defaults"
++									></dd>
+ 								</template>
+ 							</dl>
+ 						</div>
+@@ -134,7 +137,10 @@
+ 											})
+ 										}}
+ 									</dt>
+-									<dd v-strip-unsafe-html="reviewComment"></dd>
++									<dd
++										v-strip-unsafe-html="reviewComment"
++										class="semantic-defaults"
++									></dd>
+ 								</template>
+ 							</dl>
+ 						</div>
+@@ -175,6 +181,7 @@
+ 					<div
+ 						v-if="metadata.bodyHtml"
+ 						v-strip-unsafe-html="metadata.bodyHtml"
++						class="semantic-defaults"
+ 					></div>
+ 				</div>
+ 			</template>
+--- a/lib/ui-library/src/styles/_global.less
++++ b/lib/ui-library/src/styles/_global.less
+@@ -60,6 +60,15 @@
+ 		padding-inline-start: 40px;
+ 	}
+ 
++	/* Ordered List */
++	ol {
++		display: block;
++		list-style-type: decimal;
++		margin-block-start: 1em;
++		margin-block-end: 1em;
++		padding-inline-start: 40px;
++	}
++
+ 	/* List Item */
+ 	li {
+ 		display: list-item;
+@@ -76,6 +85,15 @@
+ 		margin-inline-start: 0px;
+ 		margin-inline-end: 0px;
+ 	}
++
++	/* Block Quote */
++	blockquote {
++		display: block;
++		margin-block-start: 1em;
++		margin-block-end: 1em;
++		margin-inline-start: 40px;
++		margin-inline-end: 40px;
++	}
+ }
+ 
+ @tailwind components;
