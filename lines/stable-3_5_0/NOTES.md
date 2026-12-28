@@ -334,3 +334,14 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **A press's chapter gets a DOI at publishing** only while its own-page box is ticked, and a
   chapter with a DOI has its page whatever the box says (U20's spec, Settings bullet 15). The
   submission key `mediaFiles` answers 500 on a press.
+- **"Delete Incomplete Submissions" on a submissions list** puts a disabled checkbox, seen by a
+  screen reader only, on every submitted row too: `getByRole('checkbox')` counts it, so assert
+  `toBeDisabled()`, not `toHaveCount(0)` (U22's spec, Rule 9).
+- **A submissions list**: the heading's count follows the search and the filters, the sidebar badge
+  stays; after a deletion or an upload the badge can stand five seconds behind (U22's spec, Rules 5, 10).
+- **Search on a submissions list** finds an item when any one of the typed words matches, so give
+  seeded titles that share a tag a word of their own to search by (U22's spec, Rule 5).
+- **A file attached in "Submit revisions" or "Upload revisions"** counts as delivered at once, whether
+  or not the window is finished (U22's spec, Rule 7a).
+- **The "Cancel Reviewer" window's form** is `form#unassignReviewerForm`; `main`'s
+  `form#cancelReviewForm` never appears.
