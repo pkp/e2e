@@ -1257,7 +1257,11 @@ trips.
   (the test looked for a notice that leaves the page after 5 s); again in the configurations run
   [51743232566](https://github.com/pkp/e2e/actions/runs/51743232566) (2026-12-25, PHP 8.2 MariaDB, all serial,
   green on the retry): OJS U04 S12 (ojs 1/3, `DELETE FROM journal_settings`), OMP U04 S11 (omp 2/3,
-  `DELETE FROM press_settings`), OPS U16 S5 (ops 2/3, `DELETE FROM server_settings`). The run's "Database log" step holds both sides of each
+  `DELETE FROM press_settings`), OPS U16 S5 (ops 2/3, `DELETE FROM server_settings`); again, PHP 8.2 MariaDB,
+  green on the retry, in the configurations runs [51910172600](https://github.com/pkp/e2e/actions/runs/51910172600)
+  (2026-12-26: OJS U04 S11 and S12, serial, `DELETE FROM journal_settings`, and U18 S8 outside a serial file,
+  ojs 1/3, `UPDATE journals SET seq`) and [52198014190](https://github.com/pkp/e2e/actions/runs/52198014190)
+  (2026-12-28: OJS U04 S11, serial, ojs 3/3, `DELETE FROM journal_settings`). The run's "Database log" step holds both sides of each
   deadlock. **Watch condition**: a red on both tries, or a sighting on
   the usual configuration.
 
@@ -1814,7 +1818,9 @@ trips.
   U76 S4 on PHP 8.2 MariaDB and PHP 8.3 MySQL, green on the retry.
   Since the tally, the same messages in the logs: 2026-12-23, S6 (nightly 51308706114 and configurations run
   51266409590, PHP 8.2 PostgreSQL) and S4 (the same run, PHP 8.2 MariaDB); 2026-12-24, S3 (pkp/ojs hook run 51641618646) and S5 (e2e 51567937108); 2026-12-25,
-  S4 (configurations run 51743232566, PHP 8.2 MariaDB). A U76 S13 red with
+  S4 (configurations run 51743232566, PHP 8.2 MariaDB); 2026-12-26, S5 (51910172600, PHP 8.2 MariaDB); 2026-12-27,
+  S4 twice (52069145970, PHP 8.2 and 8.3 MySQL); 2026-12-28, S6 twice (52198014190, PHP 8.2 MySQL, and nightly
+  52216980456). A U76 S13 red with
   `1213 Deadlock` in its seed is "A serial file's seeding deadlocks on MySQL and MariaDB", not this.
   **Watch condition**: a U76 first-attempt red whose worker log has none of these messages, or any red at
   both tries.
