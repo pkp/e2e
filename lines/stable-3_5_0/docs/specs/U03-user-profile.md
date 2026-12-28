@@ -1451,7 +1451,7 @@ source; badges, Impact and Basis:
 | [A18](#a18) | "confirm" and "reject" land an account with roles in more than one journal on the site-level profile, outside the journal where it asked for the email change | 🐞 | minor | @jarda.kotesovec 2026-09-25 · risk accepted |
 | [A19](#a19) | Text typed only into "Signature", "Mailing Address" or "Bio Statement" is lost with no question when another tab is pressed, or the page is reloaded or left | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A20](#a20) | After a newcomer registers with an existing reviewing interest, accounts that save their Roles tab list it twice | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
-| [A25](#a25) | After a password change, a page left open in another browser drops its next save or tab press instead of going to the Login page | 🐞 | medium · crash: script | issues (claude), 2026-10-15 — re-verified |
+| [A25](#a25) | After a password change in another browser, an open page reports a decision or a save as done and never stores it | 🐞 | high · crash: script | issues (claude), 2026-12-28 — re-verified |
 | [A27](#a27) | An API request with a malformed key is refused with "{$error}" where the reason should be | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
 | [A28](#a28) | An email-change "reject" link mailed before the upgrade ends on a blank error page, the request still pending | 🐞 | low · crash: server | issues (claude), 2026-12-08 — re-verified |
 | [OPS2](#ops2) | A preprint server sends the email-change message but its emails list has no "Change Email Address Invitation" row to edit | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
@@ -1824,45 +1824,18 @@ addressed that way.
 Basis: probe, 2026-10-14. <sup>[f-a23](#fn-a23)</sup>
 
 <a id="a25"></a>
-**A25 — After a password change, a page left open in another browser drops its next save or tab press instead of going to the Login page** · 🐞 · medium · crash: script.
-A password change signs the account out of its other browsers. In such a
-browser, a back-office page left open fails on the first thing it loads
-or saves without a reload, and nothing says that the session has ended:
+**A25 — After a password change in another browser, an open page reports a decision or a save as done and never stores it** · 🐞 · high · crash: script.
+A password change signs the account out of its other browsers, but a
+back-office page still open in one of them does not say so, and the first
+thing the user does there is lost. Some pages report it as done: "Record
+Decision" says that the submission is declined and the author notified,
+and a settings form shows "Saved", though nothing is stored or sent.
 
-- "Save" on a settings form, such as Settings › Journal › "Masthead",
-  shows "Saved", but nothing is stored.
-- A decision's "Record Decision" ("Decline Submission", say) shows
-  "Submission Declined" with "All notifications have been sent, except any
-  you chose to skip.". The submission is still active, no email went out,
-  and after signing in again "Decline Submission" is still offered.
-- The submission wizard's footer reads "Last saved … ago" for the first
-  change, which is not stored: reloaded then, the page has lost it without
-  a word. If the author types on, the next saves fail as after a sign-out
-  in another tab, and "Unsaved Changes" offers the text back after signing
-  in ([Submission wizard](U21-submission-wizard.md), its Rule 9d).
-- On the Profile page, a tab press throws a JavaScript error: the tab is
-  marked open and its area keeps what it last showed there (empty for a
-  tab not opened there before). A "Save" there stays greyed with its
-  spinner turning and stores nothing. "Save for Later" and "Submit Review"
-  on a reviewer's review {OJS OMP} do the same; after signing in again the
-  step is empty.
-- A list's "Search", such as on Settings › Website › Plugins, keeps its
-  spinner turning and the list does not change.
-
-What was typed in that first save is not stored; a reload shows the Login
-page. A second press is refused in words that differ by page: the alert "Login
-required." on the Profile page; "The form could not be submitted. You may have
-been logged out. Please reload the page and try again." on "Masthead"; the
-alert "The current role does not have access to this operation." on "Plugins"
-([→ Login & sessions A16](U01-login-and-sessions.md#a16)).
-
-Every way an account's own password changes does this: on the Profile
-page, on one's own row in Administration › Hosted Journals › "Settings
-wizard" › "Users", through "Reset Password" from the email, and at sign-in
-when asked to. A password someone else sets there raises "Login required."
-at the open page's first press, with no script error.
-Basis: probe, 2026-10-15; 2026-12-24. <sup>[f-a25](#fn-a25)</sup>
-Report: refresh owed — the 3.5 drive of 2026-12-24 saw on screen, on OJS, OMP and OPS, what the report has as a code reading: "Record Decision" reports a decline as recorded and its emails as sent while nothing was recorded or sent, the walk the report's Impact names as what would raise its medium (lean: high, the severity to be set again); the submission wizard reads "Last saved … ago" for a change that is not stored; "Save for Later" and "Submit Review" (OJS, OMP) hang and store nothing; and "under Users & Roles" is on 3.5 one's own row in Administration › Hosted Journals › "Settings wizard" › "Users" (2026-12-24)
+Others give no answer: "Save for Later" and "Submit Review" on a review
+keep a spinner turning, and a tab on the Profile page stays empty. A
+second try, where the page allows one, is refused with a message such as
+"Login required."; an ordinary expired session is not this fault.
+Basis: probe, 2026-12-28. <sup>[f-a25](#fn-a25)</sup>
 
 <a id="a27"></a>
 **A27 — An API request with a malformed key is refused with "{$error}" where the reason should be** · 🐞 · low.
@@ -3718,6 +3691,9 @@ the "Users" tab of the "Settings wizard", through "Reset Password" and at
 sign-in: the 302 and the script error on the first tab press; set there by
 somebody else: 200 JSON with the alert from the first press on. Only the
 first tab press logged a page error.
+Walked again 2026-12-28 for the issue report on `stable-3_5_0` (OJS, OMP,
+OPS): the Profile tabs, a list's "Search", a settings form's "Save",
+"Record Decision", the submission wizard and {OJS OMP} a review.
 Issue report: [pkp-e2e#970](https://github.com/pkp/e2e/issues/970) ([docs/issues/U03-A25-stale-session-tab-press-script-error.md](../../../../docs/issues/U03-A25-stale-session-tab-press-script-error.md)).
 
 <a id="fn-a26"></a>

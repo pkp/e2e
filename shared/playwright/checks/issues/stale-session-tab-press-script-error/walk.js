@@ -27,12 +27,14 @@
 //   H15E_MODE=nbdl            neighbour: B holds submission 7's workflow (Review) open; after the change
 //                             B presses the review file's name (a link that opens a new tab), a plain
 //                             browser navigation that must still reach the Login page (fix in and out)
+//   H15E_MODE=decision | wizard | review | ways | upload | leave | nbexport   see modes.js beside this file
 //
 // Each mode starts from a freshly reset dataset fleet (the password changes).
 // Run: PROBE_FEATURE=<feature> PROBE_AGENT=h15e [PROBE_RUN=…] [H15E_MODE=nb] node bin/probe.js <app|all> \
 //        shared/playwright/checks/issues/stale-session-tab-press-script-error/walk.js
 const {forEachApp, launch, signIn, record} = require('../../../probe');
 const L = require('./lib.js');
+const M = require('./modes.js');
 
 const USER = 'dbarnes';
 const CURRENT = 'dbarnesdbarnes';
@@ -97,6 +99,12 @@ async function listSearch(page, plugins, ms = 6000) {
 forEachApp(async (app) => {
     const T = app.contextPath;
     const out = {line: app.line || 'main', mode: MODE};
+    if (M[MODE]) {
+        if (/^(review|leave)$/.test(MODE) && app.name === 'ops') return;
+        await M[MODE](app, (name, fn) => step(out, name, fn));
+        console.log(JSON.stringify({app: app.name, ...out}, null, 1));
+        return;
+    }
     const A = await launch(app);
     const B = await launch(app);
     try {
