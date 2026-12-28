@@ -518,7 +518,9 @@ belongs to its own feature. <sup>f</sup>
 <a id="publication-chrome"></a>
 17. **The publication page frame.** A publication page opens under its
     "Publication: {page}" heading with two control regions above the page's
-    content. The left region holds, for editorial roles only, the "Current
+    content. On a slow connection the content of the page just left can stay
+    under the new heading until the new page has loaded ⚠ [A20](#a20). The
+    left region holds, for editorial roles only, the "Current
     Submission Language: {language}" line, with its "Change" link for those
     who may publish (the right region, below) and for anyone assigned with
     the right to change the publication ("Permissions" in the assignment's
@@ -1700,6 +1702,9 @@ Left out of the scenarios above, by reason:
     showing its header and nothing below it; Rule 1)
   - A19 (the "Refreshing data" spinner going out before the page shows
     the new data; Rule 4)
+  - A20 (the publication page left staying on screen, editable, under the
+    new page's heading until that page has loaded, and a date typed there
+    lost; Rule 17)
   - OMP3 (a press keeping "Identifiers" after the plugin is turned off;
     Settings)
   - OPS2 (a preprint declined at Production landing on "Title &
@@ -1762,6 +1767,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A13](#a13) | A manager who is the submission's Author is offered its decision buttons, and the decision is then refused | 🐞 | medium | issues (claude), 2026-10-21 — re-verified |
 | [A18](#a18) | At 400 % browser zoom, and at 200 % under a long title, the workflow panel shows only its header: the side menu, the page and the stage's buttons cannot be reached | 🐞 | user-visible | — |
 | [A19](#a19) | After an action the workflow header's "Refreshing data" spinner goes out while the page still shows the old data | 🐞 | user-visible | — |
+| [A20](#a20) | On a slow connection the publication page just left stays on screen, editable, under the new page's heading, and what is typed there is lost | 🐞 | user-visible | — |
 | [OMP3](#omp3) | On a press, disabling the URN plugin leaves URNs on public book pages and an empty "Identifiers" workflow page | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [OPS3](#ops3) | A preprint server labels an unfinished submission "Production", not "Incomplete", in the lists and the workflow header | 🐞 | low | issues (claude), 2026-11-19 — re-verified |
 | [OPS6](#ops6) | "Post the preprint" does nothing for a manager who is the preprint's Author | 🐞 | medium | issues (claude), 2026-10-21 — re-verified |
@@ -2104,6 +2110,23 @@ offers "Change File" too. Expected: the spinner stays until the page shows
 the new data.
 Since: 2024-12-09 (3.5.0) · Basis: probe, 2026-12-23. <sup>[f-a19](#fn-a19)</sup>
 
+<a id="a20"></a>
+**A20 — The publication page just left stays on screen, editable, under the new page's heading, and what is typed there is lost** · 🐞 · user-visible.
+On a slow connection, a Journal Manager who has saved a date on "Issue"
+("Catalog Entry" on a press, "Preprint entry" on a preprint server) and
+presses "Title & Abstract" sees the heading change at once, but the boxes
+of the page just left stay under it, and can be typed in, until "Title &
+Abstract" has loaded. Only the header's "Refreshing data" spinner shows
+that a page is still loading.
+
+Going back before then loses work. The manager presses "Issue" again and
+types another date in "Date Published" ("Date Posted" on a preprint
+server). When the page has loaded, the box is back at the saved date.
+"Save" then stores that old date and shows "Saved"; no message says that
+the typed one is gone. Expected: the boxes of the page just left go as soon
+as another page is pressed.
+Basis: probe, 2026-12-28. <sup>[f-a20](#fn-a20)</sup>
+
 ### OMP
 
 <a id="omp1"></a>
@@ -2442,6 +2465,9 @@ Issue report: [pkp-e2e#1041](https://github.com/pkp/e2e/issues/1041) ([docs/issu
 
 <a id="fn-a19"></a>
 **f-a19** — The reload is ui-library `useWorkflowDataSubmissionPublication.js::refetchSubmissionPublication()`: `GET submissions/{id}` and `GET submissions/{id}/publications/{id}` sent together; the galley rows come from the second. Each request reports to `src/stores/progressStore.js` through `useFetch.js`. `fetchStarted()` sets the screen's count back to 0 when the screen already has one, where it should do so only when it has none, so two running requests count as one and the first `fetchFinished()` brings the count to 0. In the file since it was added (ui-library `72c3280b`, 2024-12-09, pkp/pkp-lib#10663), and the same file on this version (read in OJS). By the code (`modalStore.js`), a window closed after a save in it lays the full-screen cover over the page until the reload is done; one closed without a save, such as the upload window left with "Cancel", gets no cover. Live-probed 2026-12-23 (Rule 4; OJS, OPS `main` at ojs feb8569a37, ops 4fca3df436, lib/pkp 9329705245; scratch contexts, the Journal Manager; kept check `shared/playwright/checks/U24/spinner-1223/spinner.js`; the submission's answer handed to the page after 1.5 s, the version's after 3 s): "Change File" on a galley, then "Cancel" in the upload window: the spinner showed about 0.1 to 0.2 s after the two requests went out, went out about 50 ms after the submission's answer, and the version's answer came 1.5 s later (both apps); no server error. The stale row menu was read the same day in the galleys suites (OJS, OPS, the version's answer held 1.5 s): "Edit", "Delete" for the remote galley just made local, on 4 of 4 runs per app; the spinner was not read in those runs. Live-probed 2026-12-23 on this version (K2): on "Galleys" (OJS, OPS) as the entry says, with either request the slower one. On "Submission Files" › "Upload" › "Cancel" (OJS, OMP), the submission's and the version's answers held 1.5 and 3 s, either way round, the page also asked for the file list and the participants, and the spinner went out about 50 ms after the file list came, at least 1.6 s before either held answer.
+
+<a id="fn-a20"></a>
+**f-a20** — `WorkflowPage.vue` keys each item of the main column by its index, component and namespace, which are the same for every publication page built on `WorkflowPublicationForm.vue`, so going from one to another keeps the one component. Its `watch(relativeUrl)` fetches the new form without clearing the old one: `useFetch.js` keeps `data` while the next request runs (it empties it only with `clearData`) and aborts the request before it. The answer then replaces the whole form, a typed value included, and `Form.vue::submitValues` sends what the form holds at the press. By the code the same goes for any two of the pages built on that component ("Title & Abstract", "Metadata", "References", "Identifiers", "Permissions & Disclosure", "Issue" / "Catalog Entry" / "Preprint entry"), the Author's included, and not for "Contributors", "Galleys" or "JATS XML", which are other components; only the pair in the entry was driven. Read at ui-library `0f33b2fca9` (OJS, OMP) and `71c96fb7a6` (OPS), the same files. Live-probed 2026-12-28 on this version (Rule 17; OJS, OMP, OPS, two runs each, identical; a scratch context's manager, an unpublished submission; kept check `lines/stable-3_5_0/shared/playwright/checks/U24-stable-3_5_0/F1228/stale-form.js`, which hands every form request's answer to the page 3 s late): 1 s after "Title & Abstract" was pressed its heading stood over the entry page's boxes, the date box editable at 2030-01-01, "Refreshing data" in the header; back on the entry page 2026-12-28 was typed, and 4 s later the box read 2030-01-01; "Save" sent `datePublished=2030-01-01`, answered 200, and showed "Saved". No server error, no page error. Without any delay added the *Publish, schedule & versions* suite met it on CI on a press, four times between 2026-12-25 and 2026-12-28 ("Catalog Entry" to "Title & Abstract" and straight back), the save following the form's request by 59 to 96 ms.
 
 <a id="fn-omp3"></a>
 **f-omp3** — Note h: the page is listed while `publicationSettings.identifiersEnabled` is true, computed in `PKPDashboardHandler::index()` from the `pubIds` plugin registry. Live-probed 2026-09-02 (scratch presses and journals `u24d1`, as their manager): enabling the URN plugin and ticking `enablePublicationURN` in its settings added "Identifiers" on both apps; disabling the plugin (dialog "Disable" / "Are you sure you want to disable this plugin?", toast "The plugin "URN" has been disabled.") removed the page on OJS, while on OMP, in a fresh browser and login with the plugin's row unticked, the "Publication" group still listed "Identifiers", which opened as "Publication: Identifiers" with an empty main column. The seeded press, where URN was never enabled, lists no such page. The press's `plugins/pubIds/urn/version.xml` has `lazy-load` 0 and the journal's 1, on this version too, and a plugin with 0 counts as enabled whatever its "Enabled" setting (read in the code; the issue report's Cause). Live-probed 2026-12-23 on this version (K3, K6; OMP, OJS as control): with the plugin disabled the page was listed on both books; on the published one it held the warning alone, on the unpublished one nothing; with "Monographs" never ticked it was absent before and after. The public book page kept the URN under "PDF", the format that was given one; the book's own URN left the page's head. The format's window kept its "Identifiers" tab, with the URN, "Clear" and "Save".

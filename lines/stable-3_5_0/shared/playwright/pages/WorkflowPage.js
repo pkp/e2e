@@ -96,6 +96,22 @@ const DIALOGS = {
     },
 };
 
+/**
+ * The publication pages that are one form of the version, by menu label over
+ * the three apps, and that form's id, which opens the id of each of its
+ * controls ("catalogEntry-datePublished-control").
+ */
+const PAGE_FORMS = {
+    'Title & Abstract': 'titleAbstract',
+    Metadata: 'metadata',
+    References: 'citations',
+    Identifiers: 'publicationIdentifiers',
+    'Permissions & Disclosure': 'publicationLicense',
+    Issue: 'issueEntry',
+    'Catalog Entry': 'catalogEntry',
+    'Preprint entry': 'issueEntry',
+};
+
 exports.WorkflowPage = class WorkflowPage extends BasePage {
     /**
      * @param {import('@playwright/test').Page} page
@@ -671,10 +687,31 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
         );
     }
 
-    /** Select a publication page: heading "Publication: {page}". */
+    /**
+     * Select a publication page: heading "Publication: {page}", and the form
+     * of the page left gone from under it.
+     */
     async selectPage(label) {
         await this.revealPublicationEntry(label);
         await this.select(label, `${this.labels.publicationHeading}: ${label}`);
+        await this.leftFormGone(label);
+    }
+
+    /**
+     * The main column holds no other page's form. The heading changes at the
+     * press, but the app keeps the form of the page left on screen, editable,
+     * until the new page's form has loaded and replaces it. A test that goes
+     * back before that finds the first form still there: what it reads is not
+     * what is stored now, and what it types is wiped when the page's own form
+     * lands, so "Save" sends the stored value again
+     * (.reports/flake-1228/u49s14/diagnosis.md).
+     */
+    async leftFormGone(label) {
+        const form = PAGE_FORMS[label];
+        if (!form) return;
+        await expect(
+            this.primaryColumn().locator(`.pkpForm [id*="-control"]:not([id^="${form}-"])`)
+        ).toHaveCount(0, {timeout: 30_000});
     }
 
     // ---------------------------------------------------------------------

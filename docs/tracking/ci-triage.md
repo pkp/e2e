@@ -1869,25 +1869,17 @@ trips.
   **Next**: read a trace, then press until the page answers, as the footer's
   buttons are (`pressUntil()`).
 
-- **OMP U49 S14's "Date Published" back at the old date after a good save** (OMP, four times, on
-  `stable-3_5_0`). First attempt red and the retry green in CI run
-  [51799735499](https://github.com/pkp-e2e-bot/e2e/actions/runs/51799735499) (2026-12-25, omp 3/3, the 3.5
-  build of U09, which touches neither the test nor its page object). `saveEntry()`
-  (`lines/stable-3_5_0/apps/omp/playwright/pages/PublishSchedulePages.js:267`), called from the test's line
-  148 right after "Catalog Entry" was opened again: the version's write answered 200 and "Saved" showed, but
-  the box read "2030-01-01" for 10 s where today's date had been typed. Only the retry has a trace, so whether
-  the write carried the new date is not known.
-  Second sighting the same evening, run
-  [51842397076](https://github.com/pkp-e2e-bot/e2e/actions/runs/51842397076) (omp 3/3, the 3.5 build of U10,
-  again green on the retry), with the same lines and values. Third sighting, run
-  [52127954935](https://github.com/pkp-e2e-bot/e2e/actions/runs/52127954935) (2026-12-27, omp 2/3, the 3.5
-  build of U13, green on the retry), the same again. Fourth sighting, run
-  [52200770380](https://github.com/pkp-e2e-bot/e2e/actions/runs/52200770380) (2026-12-28, omp 1/3, the 3.5
-  build of U17, green on the retry), the same again. Not diagnosed. A lead, from the helper alone:
-  `pressEntrySave()` (line 251) types right after the page was opened again and never reads the box back before
-  "Save", so a late load of the version could put the stored date back first. **Next**: check the date in the
-  write's request (`postData()` in the helper's own assertion does it); when it carries the old one, read the box
-  back before the press.
+- **OMP U49 S14's "Date Published" back at the old date after a good save** (OMP, on `stable-3_5_0`; the serial
+  file's S14). Four first-attempt reds, each green on the retry, 2026-12-25 to 12-28: runs
+  [51799735499](https://github.com/pkp-e2e-bot/e2e/actions/runs/51799735499),
+  [51842397076](https://github.com/pkp-e2e-bot/e2e/actions/runs/51842397076),
+  [52127954935](https://github.com/pkp-e2e-bot/e2e/actions/runs/52127954935) and
+  [52200770380](https://github.com/pkp-e2e-bot/e2e/actions/runs/52200770380). **Diagnosed and fixed 2026-12-28**
+  (housekeeping, slot s2, `.reports/flake-1228/u49s14/`): a race in the test's own flow that an app fault opens
+  (app-changes row 30). On 3.5 the form of the publication page left stays on screen until the new page's form has
+  loaded; the test came back before that, typed into the old form, and the fresh one wiped the date. Lever (the
+  forms' answers held): red 5 of 5 before, 0 of 5 after. `WorkflowPage.selectPage()` of the version waits the left
+  form out, for every caller. `main` mounts a fresh form per page. **Watch condition**: a sighting after the fix.
 
 - **OJS U21 S5's step "Contributors" not reached** (OJS, once, on `stable-3_5_0`, CI run
   [52200770380](https://github.com/pkp-e2e-bot/e2e/actions/runs/52200770380), 2026-12-28, ojs 2/3, the

@@ -35,6 +35,10 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **A plugin's templates** are named after the journal, press or server
   of the request, so seeding code that opens a plugin's window registers
   them first (OMP's `SubmissionScenarioBuilder.php`).
+- **A publication page left keeps its form on screen**, editable, under
+  the new page's heading until the new page's form has loaded, and what
+  is typed in it is lost. `WorkflowPage.selectPage()` waits the left form
+  out: change pages through it, never by pressing the menu entry.
 
 ## Met in each feature's own tests
 
