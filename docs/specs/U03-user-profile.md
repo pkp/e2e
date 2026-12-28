@@ -3588,7 +3588,7 @@ it is free, and the request dies before the invitation is marked accepted.
 Live-probed 2026-12-25 (claim check), all three apps
 (`shared/playwright/checks/U03/I1225a/i1225a.js`):
 `GET index/en/invitation/accept` 500, twice; the invitation stayed PENDING.
-Issue report: [docs/issues/U03-A30-email-change-confirm-address-taken-blank-page.md](../issues/U03-A30-email-change-confirm-address-taken-blank-page.md).
+Issue report: [pkp-e2e#1326](https://github.com/pkp/e2e/issues/1326) ([docs/issues/U03-A30-email-change-confirm-address-taken-blank-page.md](../issues/U03-A30-email-change-confirm-address-taken-blank-page.md)).
 
 <a id="fn-a31"></a>
 **f-a31** — `ProfileTabHandler::saveContact()` answers the "Cancel" with the
