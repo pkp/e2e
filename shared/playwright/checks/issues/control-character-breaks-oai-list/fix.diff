@@ -1,0 +1,90 @@
+--- a/lib/pkp/classes/core/PKPRequest.php
++++ b/lib/pkp/classes/core/PKPRequest.php
+@@ -619,7 +619,13 @@
+      */
+     public function &getUserVars(): array
+     {
+-        $this->_requestVars ??= array_map(fn ($s) => is_string($s) ? trim($s) : $s, array_merge($_GET, $_POST));
++        if ($this->_requestVars === null) {
++            $requestVars = array_merge($_GET, $_POST);
++            array_walk_recursive($requestVars, function (&$s) {
++                $s = is_string($s) ? PKPString::removeInvalidXmlCharacters($s) : $s;
++            });
++            $this->_requestVars = array_map(fn ($s) => is_string($s) ? trim($s) : $s, $requestVars);
++        }
+         return $this->_requestVars;
+     }
+ 
+--- a/lib/pkp/classes/core/PKPRoutingProvider.php
++++ b/lib/pkp/classes/core/PKPRoutingProvider.php
+@@ -28,6 +28,7 @@
+ use PKP\middleware\HasRoles;
+ use PKP\middleware\HasUser;
+ use PKP\middleware\PolicyAuthorizer;
++use PKP\middleware\RemoveInvalidXmlCharacters;
+ use PKP\middleware\SetupContextBasedOnRequestUrl;
+ use PKP\middleware\ValidateCsrfToken;
+ 
+@@ -50,6 +51,7 @@
+         DecodeApiTokenWithValidation::class,
+         ValidateCsrfToken::class,
+         ValidatePostSize::class,
++        RemoveInvalidXmlCharacters::class,
+         TrimStrings::class,
+         ConvertEmptyStringsToNull::class,
+         PolicyAuthorizer::class,
+--- a/lib/pkp/classes/core/PKPString.php
++++ b/lib/pkp/classes/core/PKPString.php
+@@ -356,6 +356,18 @@
+     }
+ 
+     /**
++     * Remove the characters XML does not allow: control characters other than tab,
++     * line feed and carriage return, and U+FFFE and U+FFFF.
++     *
++     * @see https://www.w3.org/TR/xml/#charsets
++     */
++    public static function removeInvalidXmlCharacters(string $string): string
++    {
++        // preg_replace() returns null for a string that is not UTF-8; leave that one as it is
++        return preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', $string) ?? $string;
++    }
++
++    /**
+      * Does a strict conversion of a string to a boolean value.
+      *
+      * @param string $value The value to convert.
+--- /dev/null
++++ b/lib/pkp/classes/middleware/RemoveInvalidXmlCharacters.php
+@@ -0,0 +1,31 @@
++<?php
++
++/**
++ * @file classes/middleware/RemoveInvalidXmlCharacters.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class RemoveInvalidXmlCharacters
++ *
++ * @ingroup middleware
++ *
++ * @brief Global middleware to remove the characters XML does not allow from the request's values
++ */
++
++namespace PKP\middleware;
++
++use Illuminate\Foundation\Http\Middleware\TransformsRequest;
++use PKP\core\PKPString;
++
++class RemoveInvalidXmlCharacters extends TransformsRequest
++{
++    /**
++     * @copydoc TransformsRequest::transform()
++     */
++    protected function transform($key, $value)
++    {
++        return is_string($value) ? PKPString::removeInvalidXmlCharacters($value) : $value;
++    }
++}
