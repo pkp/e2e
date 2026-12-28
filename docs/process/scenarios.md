@@ -1340,10 +1340,11 @@ with the form's own message), so on OJS the feed block needs
 `plugins: {announcementfeedplugin: {enabled: true}}` in the same request. The
 Web Feed block (`WebFeedBlockPlugin`) likewise needs
 `plugins: {webfeedplugin: {enabled: true}}` alongside, although the plugin
-arrives enabled (K3). Not every disabled block is refused:
+arrives enabled (K3). On `main` not every disabled block is refused:
 `makesubmissionblockplugin` is accepted with the plugin still off and then
 renders nothing, so seed it with
-`plugins: {makesubmissionblockplugin: {enabled: true}}`. Applies to the three
+`plugins: {makesubmissionblockplugin: {enabled: true}}`; `stable-3_5_0`
+refuses every block that is off. Applies to the three
 apps alike; a fresh context has no block placed. Not a list of strings: a 400.
 
 ### `pageFooter`, `additionalHomeContent`, `about`, `privacyStatement`

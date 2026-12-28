@@ -724,6 +724,7 @@ abstract class PKPContextScenarioBuilder
         }
         if (array_key_exists('sidebar', $formSettings)) {
             $this->loadBlockPlugins($context, $touchedPlugins);
+            $this->assertBlocksEnabled($context, $formSettings['sidebar']);
         }
         if ($formSettings !== []) {
             $specKeys = $intakeSettings['specKeys'] + array_combine(
@@ -2037,6 +2038,25 @@ abstract class PKPContextScenarioBuilder
         foreach ($touchedPlugins as $plugin) {
             if ($plugin->getCategory() === 'generic' && $plugin->getEnabled($context->getId())) {
                 $plugin->register('generic', $plugin->getPluginPath(), $context->getId());
+            }
+        }
+    }
+
+    /**
+     * Refuse a "Sidebar" entry whose block plugin is off in the context. The
+     * save's own check asks which blocks the request has loaded, and the
+     * builder's may have loaded every one, so a disabled block passed it,
+     * showed nowhere and made the context's own "Setup" form refuse each
+     * later save.
+     */
+    protected function assertBlocksEnabled(Context $context, array $names): void
+    {
+        foreach ($names as $name) {
+            $plugin = PluginRegistry::getPlugin('blocks', $name);
+            // A block a generic plugin provides has no state of its own: it is loaded only while that plugin is on.
+            $standAlone = $plugin && str_starts_with($plugin->getPluginPath(), 'plugins/blocks/');
+            if ($standAlone && !$plugin->getEnabled($context->getId())) {
+                throw new SpecException('sidebar', "The block plugin \"{$name}\" is not enabled in the context, so the \"Sidebar\" list does not offer it: add plugins: {{$name}: {enabled: true}} to the request");
             }
         }
     }

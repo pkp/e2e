@@ -20,6 +20,7 @@ const fs = require('fs');
 const {APPS, REPO_ROOT, resolveApp} = require('./apps.js');
 const {MARKER} = require('./try-fix.js');
 const {requireEnv} = require('../shared/playwright/probe/index.js');
+const {unknownPhases, watchFailed} = require('../shared/playwright/probe/script-check.js');
 
 const USAGE =
     'usage: PROBE_FEATURE=<spec id> PROBE_AGENT=<agent id> node bin/probe.js <ojs|omp|ops|ojs,omp|all> <script> [args…]';
@@ -160,6 +161,25 @@ if (!fs.existsSync(scriptPath)) {
     console.error(`probe: no such script: ${script}`);
     process.exit(1);
 }
+
+// A phase name the script does not know runs nothing and says nothing, and a
+// phase that dies is a line in the middle of the log: both are told at the
+// end too.
+const notes = [];
+for (const {name, unknown} of unknownPhases(scriptPath)) {
+    notes.push(`${name} names ${unknown.join(', ')}, which ${path.relative(REPO_ROOT, scriptPath)} does not know: not run`);
+    console.error(`[probe] ${notes.at(-1)}`);
+}
+const failedLines = watchFailed();
+process.on('exit', (code) => {
+    const failed = failedLines();
+    if (failed.length > 0) {
+        notes.push(`${failed.length} line(s) of this run say FAILED (exit ${process.exitCode || code}); the first: ${failed[0]}`);
+    }
+    for (const line of notes) {
+        console.error(`[probe] INCOMPLETE: ${line}`);
+    }
+});
 
 console.log(
     `[probe] feature ${process.env.PROBE_FEATURE}, agent ${process.env.PROBE_AGENT}, apps ${apps.join(', ')}` +

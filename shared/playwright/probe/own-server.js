@@ -3,12 +3,14 @@
  *
  * ownServer(app, options): an installation of the script's own, for a state no
  * fleet has (a site with one language, another config key). It copies the
- * fleet's database and config file, starts one PHP server on them and returns
- * a bag like `app` that points there. Exported by the kit (index.js).
+ * fleet's database, files folder and config file, starts one PHP server on
+ * them and returns a bag like `app` that points there. Exported by the kit
+ * (index.js).
  */
 const fs = require('fs');
 const http = require('http');
 const net = require('net');
+const path = require('path');
 const {execFileSync, spawn} = require('child_process');
 
 const FIRST_OFFSET = 70; // basePort + 70 … + 79: between the dataset fleets and the config variants
@@ -37,6 +39,20 @@ const isTaken = (port) => new Promise((resolve) => {
     socket.on('error', () => resolve(false));
 });
 
+/**
+ * Claim a port for this process: an abstract socket named after it, which one
+ * process of the machine can hold and which goes with the process, however it
+ * ends. A free port alone is no claim: two callers of the same second both
+ * found it free, and the second one drove the first one's server.
+ *
+ * @returns {Promise<import('net').Server|null>} close() gives the port back; null when it is claimed
+ */
+const claim = (port) => new Promise((resolve, reject) => {
+    const holder = net.createServer();
+    holder.on('error', (error) => (error.code === 'EADDRINUSE' ? resolve(null) : reject(error)));
+    holder.listen(`\0pkp-e2e-own-server-${port}`, () => resolve(holder.unref()));
+});
+
 const answers = (origin) => new Promise((resolve) => {
     const request = http.get(`${origin}/README.md`, (response) => {
         response.resume();
@@ -50,16 +66,23 @@ async function start(app, {config = []}, {token, outFile}) {
         throw new Error(`probe: ownServer copies a PostgreSQL database; the line "${app.line}" has another`);
     }
     let port = app.basePort + FIRST_OFFSET;
-    while (await isTaken(port)) {
-        port += 1;
+    let held = null;
+    for (; !held; port += held ? 0 : 1) {
         if (port > app.basePort + LAST_OFFSET) {
             throw new Error(`probe: ownServer: ports ${app.basePort + FIRST_OFFSET} to ${app.basePort + LAST_OFFSET} are all taken`);
         }
+        held = await claim(port);
+        if (held && await isTaken(port)) { // a server no claim stands for
+            held.close();
+            held = null;
+        }
     }
     const origin = `http://127.0.0.1:${port}`;
-    const db = `${app.db}_own_${token}_${port}`.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 63);
-    const configFile = outFile('own-config.inc.php');
-    const cache = outFile('own-cache.d');
+    const db = `${app.db}_own_${port}_${token}`.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 63);
+    // Named by port: two servers of one script and one PROBE_RUN share nothing.
+    const configFile = outFile(`own-config-${port}.inc.php`);
+    const cache = outFile(`own-cache-${port}.d`);
+    const files = outFile(`own-files-${port}.d`);
     const logFile = outFile('own-server.log');
     let child = null;
     const stop = () => process.exit(1); // runs the exit listener
@@ -75,9 +98,10 @@ async function start(app, {config = []}, {token, outFile}) {
             child = null;
         }
         execFileSync('dropdb', ['--if-exists', '--force', db]);
-        for (const file of [configFile, cache]) {
+        for (const file of [configFile, cache, files]) {
             fs.rmSync(file, {force: true, recursive: true});
         }
+        held.close();
     };
     process.on('exit', close); // a script that throws leaves nothing behind
     SIGNALS.forEach((signal) => process.once(signal, stop)); // nor one that a time limit kills
@@ -87,6 +111,12 @@ async function start(app, {config = []}, {token, outFile}) {
     fs.mkdirSync(cache, {recursive: true});
     let text = fs.readFileSync(app.configFile, 'utf8');
     const own = [['general', 'base_url', `"${origin}"`], ['database', 'name', db], ['cache', 'path', cache]];
+    if (!config.some(([section, key]) => section === 'files' && key === 'files_dir')) {
+        const fleetFiles = (text.match(/^files_dir\s*=\s*"?([^"\n]+?)"?\s*$/m) || [])[1];
+        fs.rmSync(files, {force: true, recursive: true});
+        fs.cpSync(path.resolve(app.root, fleetFiles), files, {recursive: true, filter: (source) => fs.existsSync(source)}); // a file another walk deletes meanwhile
+        own.push(['files', 'files_dir', files]);
+    }
     for (const [section, key, value] of [...own, ...config]) {
         text = setKey(text, section, key, value);
     }
@@ -100,7 +130,14 @@ async function start(app, {config = []}, {token, outFile}) {
     });
     fs.closeSync(log);
     child.unref();
-    for (let i = 0; !(await answers(origin)); i++) {
+    let ended = null;
+    child.on('exit', (code, signal) => {
+        ended = signal || `exit ${code}`;
+    });
+    for (let i = 0; !(await answers(origin)) || ended; i++) {
+        if (ended) {
+            throw new Error(`probe: ownServer: the server on ${origin} ended at its start (${ended}; ${logFile})`);
+        }
         if (i >= 60) {
             throw new Error(`probe: ownServer did not answer on ${origin} in 15 s (${logFile})`);
         }

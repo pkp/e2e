@@ -209,8 +209,9 @@ sandbox's (slot 0: 23000, the probe server 23050).
   The port bands (`main` +0, 3.5 +1000, 3.4 +2000, 3.3 +3000, each plus
   the slot's shift, "Slots"), the files dirs (`checkouts/<line>/files/`) and the
   probe servers' pid files (`.reports/servers-<line>/`) are the line's
-  own, so every line's servers stay up together. The server logs share
-  `apps/<app>/playwright/.server-logs/`, told apart by port.
+  own, so every line's servers stay up together. The server logs are in
+  `apps/<app>/playwright/.server-logs/`, told apart by port; a line with a
+  folder has them in its own `lines/<line>/apps/<app>/playwright/`.
 - `npm run fetch-apps -- --line <line> [--update]` provisions and moves a
   line, same remotes and push rules as `main`'s: the app on the branch
   tip of its `upstream`, its submodules (`lib/pkp`, `lib/ui-library`, the
@@ -505,7 +506,9 @@ node bin/try-fix.js status [ojs] [omp] [ops]    # exits 1 while a named app (def
   (`lib/pkp/tools/installEmailTemplate.php`) or read it on a context
   created after the apply. A migration's fix shows on an older dataset
   loaded with `PKP_E2E_DATASET_BRANCH`, which runs the upgrade ("Dataset
-  fleets", the reset).
+  fleets", the reset); on an install already at the version, which the
+  upgrade skips, run the migration alone:
+  `PKP_CONFIG_FILE=<config> php bin/run-migration.php <app root> '<class>' [down]`.
 - A diff's unit test (REPORT.md "Proposed fix", the guard) runs in the
   app checkout against a dataset fleet's install:
   `PKP_CONFIG_FILE=$PWD/config.test.ds<n>.inc.php php lib/pkp/lib/vendor/bin/phpunit -c lib/pkp/tests/phpunit.xml --do-not-cache-result --filter <Test> <file>`

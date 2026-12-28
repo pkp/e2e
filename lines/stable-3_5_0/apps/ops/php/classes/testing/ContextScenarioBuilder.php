@@ -35,7 +35,14 @@ class ContextScenarioBuilder extends PKPContextScenarioBuilder
         return BootstrapSeeder::findSectionId($context, $identifier);
     }
 
-    /** Same field roster as BootstrapSeeder::parseStructure (kept in step). */
+    /**
+     * Same field roster as BootstrapSeeder::parseStructure (kept in step),
+     * but an entry without `wordCount` stores 0, as the section window's
+     * "Save" does with the box empty: with nothing stored, the workflow's
+     * "Title & Abstract" answers 500. The seeded server's section, and the
+     * one a request without `sections[]` leaves as the app made it, keep
+     * nothing stored.
+     */
     protected function parseStructure(Spec $spec): array
     {
         return [
@@ -43,7 +50,7 @@ class ContextScenarioBuilder extends PKPContextScenarioBuilder
             'path' => $spec->get('path'),
             'title' => $spec->get('title'),
             'policy' => $spec->get('policy'),
-            'wordCount' => $spec->get('wordCount'),
+            'wordCount' => $spec->get('wordCount', 0),
             'abstractsNotRequired' => (bool) $spec->get('abstractsNotRequired', false),
             // U23: the section window's "Mark this section as inactive…" and
             // editors-only boxes (context scenario only; the bootstrap

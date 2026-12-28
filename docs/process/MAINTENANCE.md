@@ -402,7 +402,8 @@ the repo root, which follow `main`, are swept. Its kept checks
 (`shared/playwright/checks/<feature>/`) run twice at the tips on
 reset databases, under `PROBE_RUN` r1 and r2, since a fact one run
 shows is undetermined; a check whose header has a `RESEED` switch
-takes `RESEED=1` on both runs. Each run's summary is read for dead
+takes `RESEED=1` on both runs. Each run's last lines (`[probe] INCOMPLETE`)
+and its summary are read for dead
 phases, because a kept check exits 0 when a phase dies, and a walk
 that stops before its last step (its trigger no longer refused) is
 dead too; a dead check is fixed first. The kept walks of the spec's filed reports

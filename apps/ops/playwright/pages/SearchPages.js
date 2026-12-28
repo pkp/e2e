@@ -50,23 +50,23 @@ const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
 
 /**
- * Press a control that submits a plain HTML form (a GET to the Search page)
- * and wait for the resulting document to arrive. The page re-renders at the
- * same address, so the arrival is bounded by the navigation response itself
- * rather than a URL change.
+ * Press a control that opens the Search page anew (a form's button, a page
+ * link) and wait for the new document itself: a search that finds nothing
+ * after another one that found nothing looks the same, so a read before the
+ * new page is in would pass on the old one.
  *
  * @param {import('@playwright/test').Page} page
  * @param {import('@playwright/test').Locator} control
  */
 async function submitAndArrive(page, control) {
-    await Promise.all([
-        page.waitForResponse(
-            (r) => r.request().isNavigationRequest() && r.url().includes('/search'),
-            {timeout: 30_000}
-        ),
-        control.click(),
-    ]);
-    await page.waitForLoadState('domcontentloaded');
+    const arrived = page.waitForEvent('domcontentloaded', {timeout: 30_000});
+    const answered = page.waitForResponse(
+        (r) => r.request().isNavigationRequest() && r.url().includes('/search'),
+        {timeout: 30_000}
+    );
+    await control.click();
+    expect((await answered).ok(), 'the Search page answered').toBe(true);
+    await arrived;
 }
 
 exports.SearchPage = class SearchPage extends BasePage {

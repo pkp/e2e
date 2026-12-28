@@ -54,9 +54,10 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   Settings › Workflow › "Emails" with "Do not send an email." selected.
 - **`edit_tasks` is no table on 3.5** (discussions are in `queries`), so a
   kept script of `main` that reads it stops there.
-- **A preprint server's section with no abstract word limit stored** (a
-  new server's own one) makes the workflow's "Title & Abstract" answer
-  500; a seeded section with `wordCount: 0` gets a drive past it.
+- **A preprint server's section with no abstract word limit stored** (the
+  seeded server's, and a new server's own one) makes the workflow's "Title
+  & Abstract" answer 500. A context seeded with `sections[]` is past it:
+  an entry without `wordCount` stores 0.
 - **A new press** stores its author roles as Author, Volume editor,
   Chapter Author, Translator.
 - **Tasks & discussions** is another screen on 3.5 (U37).
@@ -113,7 +114,9 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   publication" first; with one it opens the confirmation window at once, as
   a press and a preprint server do. There is no "Review Publishing Details".
 - **"Create New Version"** asks "Yes" or "No" and nothing else; a version has
-  a number and no kind, and is chosen in "All Versions".
+  a number and no kind, and is chosen in "All Versions". For an
+  item published from Copyediting the panel then lands on that stage, not on
+  the new version: choose the version's page before reading it.
 - **The Author's edit permission** on an assignment is saved by a manager
   or an Editor only; a Section Editor's "OK" saves nothing.
 - **A seeded `published: true`** leaves the Author's permission to change the

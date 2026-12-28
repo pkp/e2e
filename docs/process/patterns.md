@@ -820,7 +820,8 @@ per app travels in the bag, never in `process.env`, so one process holds
 all three apps. The exception is `PKP_APP_ROOT` and `PKP_SUITE_DIR`, which
 `withApp` exports for the app while `fn` runs because `base-test.js` reads
 them: a suite page object is required inside `fn`, never at the top of the
-script.
+script, from `app.suiteDir` (the driven version's own page objects, where
+it has a folder under `lines/`).
 
 - `app`, `name`, `root`, `port`, `users`, `contextPath`, `url(path)`: the
   app's identity and addresses.
@@ -940,9 +941,11 @@ script.
   (`<name>-r1-<app>`), so two runs at once keep apart.
 - `ownServer(app, {config})`: an installation of the script's own, for a
   state no fleet has (a site with one language, another config key): a copy
-  of the fleet's database and config under one server, `{app, close}`, the
-  returned `app` a bag for `launch()`, `sql()` and `cli()`. `config` is a
-  list of `[section, key, value]`. The uploaded files stay the fleet's.
+  of the fleet's database, files folder and config under one server,
+  `{app, close}`, the returned `app` a bag for `launch()`, `sql()` and
+  `cli()`. `config` is a list of `[section, key, value]`. Seeds go to the
+  fleet (`app.api` is the fleet's), so seed before the call. The checkout
+  is shared: `public/`, uploaded plugins and, on 3.5, `cache/*.css`.
 - `loc(page, description, locator)`: a row in `locators.md` (selector,
   match count, visibility) for the test author, appended when the process
   exits, and to the feature-level
@@ -984,7 +987,8 @@ appears (`notices`, pitfall 14c).
 Its `crashes` list is the subset that means the app itself failed: a
 response of 500 or more, an uncaught page error, or a console error
 opening with a JavaScript error's name (a script failure Vue's error
-handler caught, `caught: true`). The kit prints their count when the
+handler caught, `caught: true`). The same script error on the same page is
+one entry with a `count`. The kit prints their number when the
 process ends. Each one is a finding in its own right, reported on the
 digest block's `Crash:` line even when the screen showed nothing, except
 one the kit tags `known`: a failure every visit gives on the test installs

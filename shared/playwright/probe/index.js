@@ -24,7 +24,7 @@ const path = require('path');
 const {execFileSync, spawnSync} = require('child_process');
 const {chromium} = require('@playwright/test');
 const {request} = require('@playwright/test');
-const {APPS, REPO_ROOT, resolveApp, resolveLine, resolveSlot} = require('../../../bin/apps.js');
+const {APPS, REPO_ROOT, resolveApp, resolveLine, resolveSlot, lineFolder} = require('../../../bin/apps.js');
 const {PkpApi, API_BASE} = require('../support/api.js');
 const {PkpMail} = require('../support/mail.js');
 const {disableMotion} = require('../support/motion.js');
@@ -160,10 +160,14 @@ function resolveProbeApp(name) {
             {port: basePort + offset, configFile: variantConfigFile(configFile, kind)},
         ]),
     );
-    // eslint-disable-next-line import/no-dynamic-require
-    const appContext = require(path.join(app.suiteDir, 'support', 'app.context.js'));
-    const baseURL = `http://127.0.0.1:${port}`;
     const line = resolveLine();
+    // A version with a folder of its own (lines/<branch>/) has its own page
+    // objects and fixtures; main's stand in for an app the folder leaves out.
+    const lineSuite = line && path.join(lineFolder(line), 'apps', name, 'playwright');
+    const suiteDir = lineSuite && fs.existsSync(path.join(lineSuite, 'support', 'app.context.js')) ? lineSuite : app.suiteDir;
+    // eslint-disable-next-line import/no-dynamic-require
+    const appContext = require(path.join(suiteDir, 'support', 'app.context.js'));
+    const baseURL = `http://127.0.0.1:${port}`;
     return {
         app: name,
         name,
@@ -180,7 +184,10 @@ function resolveProbeApp(name) {
         // The site's primary locale: `en`, `en_US` on 3.3.
         primaryLocale: line && line.locales ? line.locales.split(',')[0] : 'en',
         root: app.root,
-        suiteDir: app.suiteDir,
+        suiteDir,
+        // The folders a fleet's server log can be in: a server started
+        // before suiteDir followed the line logs beside main's.
+        serverLogDirs: [...new Set([suiteDir, app.suiteDir])].map((dir) => path.join(dir, '.server-logs')),
         basePort,
         port,
         baseURL,
@@ -270,6 +277,33 @@ function consoleTally(record) {
     return consoleTallies.get(record);
 }
 
+const crashRepeats = new WeakMap(); // run record → Map(what makes a crash the same one → its entry)
+/**
+ * Add a crash to the run record. The same page script error on the same page,
+ * or the same known failure, is one entry with a `count` and the time of the
+ * `last` one, so an error every load repeats hides nothing; different script
+ * errors stop at CONSOLE_CAP, an unknown server error is always kept.
+ */
+function addCrash(record, entry) {
+    if (!crashRepeats.has(record)) {
+        crashRepeats.set(record, new Map());
+    }
+    const seen = crashRepeats.get(record);
+    if (entry.kind === 'server' && !entry.known) {
+        record.crashes.push(entry);
+        return;
+    }
+    const key = JSON.stringify([entry.kind, entry.known || entry.text, entry.known ? '' : entry.url]);
+    const first = seen.get(key);
+    if (first) {
+        first.count = (first.count || 1) + 1;
+        first.last = entry.at;
+    } else if (entry.known || seen.size < CONSOLE_CAP) {
+        seen.set(key, entry);
+        record.crashes.push(entry);
+    }
+}
+
 function runRecord(app) {
     if (!runs.has(app.name)) {
         runs.set(app.name, {
@@ -330,13 +364,14 @@ function flush() {
             }
             const file = runFiles.get(record.app);
             fs.writeFileSync(file, JSON.stringify(record, null, 2));
+            const times = (list) => list.reduce((sum, c) => sum + (c.count || 1), 0);
             const findings = record.crashes.filter((c) => !c.known);
-            const known = record.crashes.length - findings.length;
+            const known = times(record.crashes) - times(findings);
             if (findings.length > 0) {
                 const server = findings.filter((c) => c.kind === 'server').length;
-                const script = findings.length - server;
+                const script = times(findings) - server;
                 console.error(
-                    `[probe] ${record.app}: the app failed ${findings.length} time(s) during this run ` +
+                    `[probe] ${record.app}: the app failed ${server + script} time(s) during this run ` +
                         `(${server} server error(s), ${script} page script error(s)); each is a finding — ` +
                         `see "crashes" in ${path.basename(file)}`,
                 );
@@ -610,9 +645,9 @@ async function launch(app, {storageState, headless = true, record: keepRecord = 
             entry.override = override;
         }
         record.responses.push(entry);
-        if (status >= 500 && !outside && record.crashes.length < CONSOLE_CAP) { // another host's 5xx (often a script's own page.route stub) is not the install's crash
+        if (status >= 500 && !outside) { // another host's 5xx (often a script's own page.route stub) is not the install's crash
             const env = KNOWN_ENVIRONMENT.find((k) => k.url.test(url));
-            record.crashes.push({at: entry.at, kind: 'server', status, method: entry.method, url, ...(env ? {known: env.known} : {})});
+            addCrash(record, {at: entry.at, kind: 'server', status, method: entry.method, url, ...(env ? {known: env.known} : {})});
         }
         const length = response.headers()['content-length'];
         if (length !== undefined) {
@@ -653,6 +688,7 @@ async function launch(app, {storageState, headless = true, record: keepRecord = 
     // Every page of the context gets the listeners below, the first one and
     // each `context.newPage()` or popup after it.
     const watchPage = (page) => {
+        page.setDefaultNavigationTimeout(NAV_TIMEOUT); // on the page too: a script's own setDefaultTimeout() would shorten navigations otherwise
         if (keepRecord) page.on('console', (message) => {
             const type = message.type();
             if (type === 'error' || type === 'warning') {
@@ -662,16 +698,14 @@ async function launch(app, {storageState, headless = true, record: keepRecord = 
                 // logs it as a console error ("TypeError: …") instead of
                 // throwing, so no pageerror fires: it is a crash all the same
                 // (U28 I30, the OPS home-made reviewer list).
-                if (type === 'error' && JS_ERROR.test(text) && record.crashes.length < CONSOLE_CAP) {
-                    record.crashes.push({at: new Date().toISOString(), kind: 'script', caught: true, text: String(text).split('\n')[0].slice(0, 300), url: page.url()});
+                if (type === 'error' && JS_ERROR.test(text)) {
+                    addCrash(record, {at: new Date().toISOString(), kind: 'script', caught: true, text: String(text).split('\n')[0].slice(0, 300), url: page.url()});
                 }
             }
         });
         if (keepRecord) page.on('pageerror', (error) => {
             logConsole('pageerror', error.message || String(error), page.url());
-            if (record.crashes.length < CONSOLE_CAP) {
-                record.crashes.push({at: new Date().toISOString(), kind: 'script', text: String(error.message || error).slice(0, 300), url: page.url()});
-            }
+            addCrash(record, {at: new Date().toISOString(), kind: 'script', text: String(error.message || error).slice(0, 300), url: page.url()});
         });
         // Browser dialogs: while the kit's is the page's only dialog listener it
         // accepts a page-leave question (dismissing it cancels the navigation,
@@ -1250,7 +1284,8 @@ function sql(app, query) {
  */
 function serverLog(app, {match = /error|exception|fatal|warning|failed to handle the hook|\[5\d\d\]/i} = {}) {
     const kind = app.dataset ? `ds${app.dataset}` : 'probe';
-    const file = path.join(app.suiteDir, '.server-logs', `server-${app.port}-${kind}.log`);
+    const written = (log) => (fs.existsSync(log) ? fs.statSync(log).mtimeMs : 0);
+    const [file] = app.serverLogDirs.map((dir) => path.join(dir, `server-${app.port}-${kind}.log`)).sort((a, b) => written(b) - written(a));
     const mark = () => (fs.existsSync(file) ? fs.statSync(file).size : 0);
     const addressed = /\/index\.php\/|\$\$\$call\$\$\$|\s(GET|POST|PUT|DELETE)\s\//;
     const since = (from = 0, {only = null} = {}) =>
@@ -1510,8 +1545,8 @@ function cli(app, script, args = [], {timeoutMs = 300_000} = {}) {
  * from basePort + 70 to + 79. Returns `{app, logFile, close}`: `app` is a
  * bag for `launch()`, `sql()` and `cli()` that points at the copy; `close()`
  * stops the server and drops the copy, and runs by itself when the script
- * exits. The uploaded files are the fleet's own, not a copy, so a script
- * here deletes none. PostgreSQL lines only.
+ * exits. The files folder is a copy too, unless `config` names another. The
+ * bag's `api` is still the fleet's: seed before the call. PostgreSQL lines only.
  *
  * @param {object} app the bag from forEachApp
  * @param {{config?: Array<[string, string, string]>}} [options] config keys to set: [section, key, value]
@@ -1561,9 +1596,9 @@ async function apiAs(page, method, path, body) {
         const status = response.status();
         const entry = {at: new Date().toISOString(), method, url, status, size: null, via: 'apiAs'};
         record.responses.push(entry);
-        if (status >= 500 && record.crashes.length < CONSOLE_CAP) {
+        if (status >= 500) {
             const env = KNOWN_ENVIRONMENT.find((k) => k.url.test(url));
-            record.crashes.push({at: entry.at, kind: 'server', status, method, url, via: 'apiAs', ...(env ? {known: env.known} : {})});
+            addCrash(record, {at: entry.at, kind: 'server', status, method, url, via: 'apiAs', ...(env ? {known: env.known} : {})});
         }
     }
     return response;
