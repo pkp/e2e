@@ -1477,14 +1477,15 @@ Report: refresh owed — the 3.5 drive of 2026-12-27 (OJS, OMP, OPS) walked two 
 
 <a id="a31"></a>
 **A31 — When the only user assigned automatically to a new submission is a Funding Coordinator, nobody is told it arrived** · 🐞 · user-visible.
-On a journal or a press, a submission arrives in a section without
-editors and in a category whose only tick under "Editorial Assignments"
-is a Funding Coordinator. The managers should be told that it needs an
-editor, as they are when nobody is ticked. Instead the Funding
-Coordinator becomes a participant, with no email, and the managers get
-neither the "needs an editor" email nor the task. The submission does
-stand in their "Needs editor" list, where only a manager who looks finds
-it. The alert itself is described in
+On a journal or a press, a submission arrives, and the only tick under
+"Editorial Assignments" in its section (series on a press) and its
+category together is a Funding Coordinator. The managers should be told
+that it needs an editor, as they are when nobody is ticked. Instead the
+Funding Coordinator becomes a participant, with no email, and the
+managers get neither the "needs an editor" email nor the task, whether
+the tick is the section's or the category's. With the category's tick
+the submission was seen in their "Needs editor" list, where only a
+manager who looks finds it. The alert itself is described in
 [Submission wizard](U21-submission-wizard.md) (Side effects).
 Basis: probe, 2026-12-27. <sup>f-a31</sup>
 
@@ -2322,8 +2323,11 @@ Issue report: [pkp-e2e#731](https://github.com/pkp/e2e/issues/731) ([docs/issues
 <a id="fn-f-a31"></a>
 **f-a31** — Note k: `AssignEditors::handle()` returns before the alert when
 `assignEditors()` assigned any user. Live-probed 2026-12-27 (OJS, OMP): note
-td13. A Funding Coordinator ticked under a section goes through the same line;
-not driven.
+td13 for the category's tick. The section's (series') tick, the same day on
+both apps, two runs each: the Funding Coordinator and the Author were the only
+participants, neither the Funding Coordinator nor a manager was emailed, and
+the manager's "Tasks" had no line for the submission; with nobody ticked in
+the section both the email and the task came.
 
 <a id="fn-f-a32"></a>
 **f-a32** — Note k: the window's users come from a collector that leaves out

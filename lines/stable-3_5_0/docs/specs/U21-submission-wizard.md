@@ -726,11 +726,12 @@ disabled account on the draft can keep some or most of them from happening
   preprint submitted to {server}"). <sup>q</sup> <sup>v14</sup>
 - **Section editors are assigned and notified.** The journal's setup can
   pre-assign editorial users per section, and on a journal or press per
-  category. Those editors are assigned to the new submission and emailed (on a
-  preprint server they are assigned without the email [OPS10](#ops10)), and it
-  appears on their Dashboard and in the submission's Participants list. The
-  assignment email itself belongs to *Stage participants*. A configured editor
-  whose account is disabled is left out. <sup>q</sup> <sup>v12</sup>
+  category. Those users are assigned to the new submission, and it appears on
+  their Dashboard and in the submission's Participants list. The editors among
+  them are emailed (on a preprint server nobody is [OPS10](#ops10)); a Funding
+  Coordinator {OJS OMP} is assigned without the email. The assignment email
+  itself belongs to *Stage participants*. A configured user whose account is
+  disabled is left out. <sup>q</sup> <sup>v12</sup>
 - **Editors already on the submission are emailed too.** A Section Editor
   whom a Journal Manager added to the draft, and an Editor who submitted in
   that role, get the same email, "You have been assigned as an editor on a
@@ -738,13 +739,15 @@ disabled account on the draft can keep some or most of them from happening
   have turned that email off (Profile › "Notifications", "Do not send me an
   email…"). A Funding Coordinator on the draft gets none. A preprint server
   sends it to nobody ⚠ [OPS10](#ops10). <sup>q</sup>
-- **Managers are told when nobody was assigned automatically.** If neither
-  the section's nor the chosen category's setup assigned an editor (a disabled
-  one is not assigned, and a press submission with no series chosen gets none
+- **Managers are told when nobody was assigned automatically.** If the
+  section's and the chosen category's setup assigned nobody at all (a disabled
+  user is not assigned, and a press submission with no series chosen gets none
   of a series' editors), every Journal Manager, Editor and Production Editor
   gets a task notification ("A new article has been submitted to which an
   editor needs to be assigned.", worded per app) and the "needs an editor"
-  email. Of a manager's own choices for that row (Profile ›
+  email. A Funding Coordinator ticked there alone {OJS OMP} is somebody
+  assigned: the managers get neither ⚠ [→ Categories
+  A31](U16-categories.md#a31). Of a manager's own choices for that row (Profile ›
   "Notifications"), only "Do not send me an email…" stops the email; with
   "Enable these types of notifications." unticked the task is gone and the
   email still comes ⚠ [→ Notifications center
@@ -1914,7 +1917,7 @@ Basis: probe. <sup>[fn-a15](#fn-a15)</sup>
 
 <a id="a17"></a>
 **A17 — "Needs an editor" goes out for a submission that already has one** · ❓ · minor.
-When a submission arrives, the alert considers only the editors the
+When a submission arrives, the alert considers only the users the
 section's and the chosen category's setup assigns automatically. A
 submission with a Section Editor already on the draft, or one submitted
 by an Editor in that role, still sends every Journal Manager, Editor and
@@ -2712,7 +2715,14 @@ is disabled was neither assigned nor emailed, and "Submission complete"
 showed; when they were the only one ticked, the managers got the alert. With
 an editor under the category alone the managers got none; on a press
 submission with no series chosen the series' editors were not assigned and the
-alert went out. Code: note q.
+alert went out. Live-probed 2026-12-27 (OJS, OMP), two runs each: with a
+Funding Coordinator as the section's (series') only tick, the submission's
+participants were that person and the Author, neither that person nor a manager
+was emailed (Side effects, "Section editors are assigned"), and the manager's
+"Tasks" had no line for it; the same submission to a section with nobody
+ticked brought the managers the email and the task. A category's only tick
+gave the same: [Categories](U16-categories.md#fn-td13), note td13. Code: note q; `AssignEditors::handle()` returns before the alert
+when `assignEditors()` assigned any user.
 
 <a id="fn-v13"></a>
 **v13** — Live-probed 2026-12-23 on `stable-3_5_0`, all three apps, two runs

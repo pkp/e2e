@@ -449,7 +449,9 @@ has only when given (three apps).
 ### `sections[]`
 
 `sections[]` (OJS, OPS): same shape as in the bootstrap payload. The first
-entry renames the default section.
+entry renames the default section, and keeps that section's "Section default
+policy" when it names no `policy`; a later entry without one has none (seen
+on `stable-3_5_0`, 2026-12-27).
 
 An entry's `isInactive` and `editorRestricted` (booleans, context scenario
 only; the bootstrap payload reads neither) are the section window's "Mark

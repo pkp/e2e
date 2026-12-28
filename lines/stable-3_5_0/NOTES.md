@@ -286,3 +286,14 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **`navigationMenuItems[].menu`** answers 500 (`getByArea()` returns a result set here).
 - **A category filter** goes by the version readers see once an item is published, and
   changes nothing on the reviewer's list.
+- **An older window's control named "Close"** is a back arrow at its top, not an "×";
+  only the notices have an "×".
+- **An older table in its "Order" mode** keeps the rows' arrows in the page but hidden
+  (test `isVisible()`), and drags with small mouse steps from the row's left end. "OK"
+  on a row's "Inactive" question puts the dragged rows back (U17's spec, A13).
+- **An article with several versions** holds its section by each of them: move every
+  version under "All Versions" before the section's "Delete" (U17's spec, Rule 7).
+- **Funding Coordinators ticked** in a section or a category are assigned and not
+  emailed, and one ticked alone keeps the managers from being told (U16's A31).
+- **With one section open** the start form has no "Section" choice and shows no policy;
+  the first entry of `sections[]` keeps the default policy when it names none.
