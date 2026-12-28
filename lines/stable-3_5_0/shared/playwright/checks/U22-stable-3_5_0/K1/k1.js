@@ -449,7 +449,9 @@ forEachApp(async (app) => {
                 const r = {before: strip(p.url()), rows: short(await readList(p)).rows}; r.open = (await press('Queued paper')).url; await closePanel(p);
                 r.after = strip(p.url()); r.same = r.after === r.before; r.rowsAfter = short(await readList(p)).rows; return r;
             });
+            // Back leaves for the page loaded before the list (Rule 8), so the profile is loaded just before it.
             await step(O, 'other view, browser Back', async () => {
+                await P.go(cu(S.A, '/user/profile')); await P.go(cu(S.A, '/dashboard/mySubmissions'));
                 const l = await openView(p, 'Declined'); const r = {before: l.url}; r.open = await press('Declined paper'); await closePanel(p); r.after = strip(p.url()); r.same = r.after === r.before;
                 await press('Declined paper'); await p.goBack().catch(() => {}); await idle(p).catch(() => {}); await sleep(900); r.back = {url: strip(p.url()), panels: (await dialogs(p)).length}; return r;
             });
