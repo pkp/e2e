@@ -312,3 +312,6 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   "Reinstate Reviewer" and a changed submission language do (U18's spec, Rules 4a, 4c).
 - **An older window's text box** counts as changed only once it has been left: leaving the
   page, Escape or a press beside the window asks nothing while the caret is still in it.
+- **The status after "Unpublish"**: "Unscheduled" ("Unposted" on a preprint server) on the
+  version readers would get, so on an item with one version; "Unpublished" on any other
+  (U49's spec, Rule 1).

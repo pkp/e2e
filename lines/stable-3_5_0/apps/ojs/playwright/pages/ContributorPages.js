@@ -38,9 +38,12 @@
  * screen-reader error list, the registry stub's failing answers and the
  * search box's picked text, "Add Role" opened on its own (openAddRole).
  * Revised 2026-11-24: a field's "* Required" mark (requiredMark).
- * Revised 2026-12-20: fillPerson's `preferred` (U15 S5).
+ * Revised 2026-12-20: fillPerson's `preferred` (U15 S5). Revised
+ * 2026-12-28: pickRole, this version's one role per contributor, and
+ * addContributor (U18 S2).
  */
 const {expect} = require('@playwright/test');
+const {pastSideModalCloseWindow} = require('../../../../shared/playwright/pages/EmailsPages.js');
 
 exports.ContributorsPanel = class ContributorsPanel {
     /**
@@ -216,13 +219,33 @@ exports.ContributorsPanel = class ContributorsPanel {
         }
     }
 
-    /** Tick a contributor-role checkbox by its role name. */
-    async tickRole(dialog, roleName) {
-        await dialog.getByRole('checkbox', {name: roleName, exact: true}).check();
+    /** Pick a role under "Contributor's role", one group of round buttons. */
+    async pickRole(dialog, roleName) {
+        await dialog.getByRole('radio', {name: roleName, exact: true}).check();
     }
 
-    async untickRole(dialog, roleName) {
-        await dialog.getByRole('checkbox', {name: roleName, exact: true}).uncheck();
+    /**
+     * Add a contributor through "Add Contributor": the person, the role and
+     * "Save". Returns once the list shows the new row and has read the
+     * version again, which the closed window sets off, and once the window's
+     * close slot is past (patterns.md pitfall 4f), so that the next press on
+     * "Add Contributor" opens its window.
+     *
+     * @param {{given: string, family: string, email: string, country: string, role: string}} person
+     */
+    async addContributor({given, family, email, country, role}) {
+        const dialog = await this.openAdd();
+        await this.fillPerson(dialog, {given, family, email, country});
+        await this.pickRole(dialog, role);
+        const reread = this.page.waitForResponse(
+            (r) => r.request().method() === 'GET' && /\/publications\/\d+$/.test(new URL(r.url()).pathname),
+            {timeout: 30_000}
+        );
+        reread.catch(() => {}); // awaited below; a refused save fails in savePanel first
+        await this.savePanel(dialog);
+        await reread;
+        await expect(this.row(`${given} ${family}`)).toBeVisible({timeout: 30_000});
+        await pastSideModalCloseWindow(this.page);
     }
 
     /**

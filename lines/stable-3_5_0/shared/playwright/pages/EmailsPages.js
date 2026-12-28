@@ -135,6 +135,7 @@ exports.isRedLettering = isRedLettering;
 async function pastSideModalCloseWindow(page) {
     await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 500)));
 }
+exports.pastSideModalCloseWindow = pastSideModalCloseWindow;
 
 exports.WorkflowEmailsSettingsPage = class WorkflowEmailsSettingsPage extends BasePage {
     /**

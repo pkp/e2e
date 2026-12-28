@@ -1,52 +1,39 @@
 // @ts-check
 /**
- * @file playwright/tests/U18-web-feeds.spec.js
+ * @file lines/stable-3_5_0/apps/ojs/playwright/tests/U18-web-feeds.spec.js
  *
- * Web feeds — OJS suite, one test per canonical scenario: S1–S8, all common
- * to the three apps, with the {OJS} bullets inline ("Future Tides"
- * scheduled in an unpublished issue, "…on issue pages only.", the
- * current-issue choice with Rule 16d, the A5 list choice of a new journal).
- * Spec: docs/specs/U18-web-feeds.md
+ * Web feeds: the OJS suite of stable-3_5_0, one test per canonical scenario,
+ * S1–S9, all common to the three apps, with the {OJS} bullets inline
+ * ("Future Tides" scheduled in an unpublished issue, the issue's own PDF,
+ * "…on issue pages only.", the current-issue choice, the current issue with
+ * no article).
+ * Spec: lines/stable-3_5_0/docs/specs/U18-web-feeds.md
  *
- * Deliberately NOT covered (register IDs from the spec's Findings register;
- * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
- * spec's Coverage section is the record of everything else left out):
- * - A2 🐞: no unknown feed name is opened.
- * - A3 🐞: no ISBN line is looked for.
- * - A4 ❓: S4 reads the header's links, never the box, at each choice.
- * - A8 🐞, OPS1 🐞: a press's and a preprint server's, in those suites.
- * - A6 ❓ is read where S7 states it (the "Journal Summary" with its tags
- *   written out); no "License Terms" are saved.
+ * Deliberately NOT covered (register IDs; the spec's Coverage section is the
+ * record of everything else left out): A1, A2, A3, A4, A8, A9, A10, A11,
+ * A12, OPS1.
  *
  * Seeding: scenario endpoints only, as footnote s says; publicknowledge and
- * the seeded roster are only read. Every scenario runs on its own scratch
+ * the seeded roster are not used. Every scenario runs on its own scratch
  * journal, its path the test's unique tag, with throwaway accounts (the
  * username twice as password): an Author who submits every article, a
- * Journal Manager in S2–S7, a Reader in S8. Articles are published by the
- * submission scenario (`published`, `datePublished`), one after another in
- * the order the recent list follows; S1's "Future Tides" is `published`
- * into the unpublished issue, so scheduled; S2's title edit, its undoing,
- * "Unpublish" and new version are the screens'; S3 alone passes `plugins`
- * (the saved number 5) and no test seeds `sidebar` (S3 places the box on
- * screen); S7 names the journal, its initials and its principal contact,
- * and seeds a second journal with "Open Study" published;
- * S8 passes `restrictSiteAccess`. The scratch journal has no Country and no
- * key sets one, so S7 picks one on the "Masthead" tab before that tab's
- * "Save" (T-ojs-1). Articles seeded back to back are a second apart on
- * the server's clock (the last change is stamped to the second). The empty-journal reads (S6, S7) use a
- * new scratch journal: publicknowledge collects the suites' published
- * items. Every signed-in actor gets its own `asUser` context; the visitor
- * is a browser context with an empty storage state (patterns.md, parallel
- * lesson 8). The feeds are read with the visitor's request context and
- * parsed (WebFeedPages.readFeed); the RSS 1.0 address is also opened in
- * the browser, which downloads "rss.rdf", and the Atom and RSS 2.0
- * addresses show as text. Every Settings › Website › "Plugins" load fires
- * the Plugin Gallery grid's server 500 (U62's finding): not asserted here.
- * Every absence is read settled and paired with a positive control taken
- * the same way (M4, M6): a feed's whole list of titles beside the absent
- * title, the header's feed links counted on a page that is loaded, a row's
- * arrow counted before and after, the "Sidebar" list's other boxes beside
- * the missing one. Everything here runs in the parallel `ojs` project.
+ * Journal Manager in S2–S7, Readers in S8. Articles are published by the
+ * submission scenario, a second apart on the server's clock where a test
+ * reads their order (the feeds sort by a stamp kept to the second); S2's
+ * title edit, "Unpublish", new version and contributors, and S7's publish,
+ * are the screens'. Every signed-in actor gets its own `asUser` context; the
+ * visitor is a browser context with an empty storage state (patterns.md,
+ * parallel lesson 8).
+ *
+ * The feeds are read with the visitor's request context and parsed
+ * (WebFeedPages.readFeed); the RSS 1.0 address is also opened in the
+ * browser, which downloads "rss.rdf", and the Atom and RSS 2.0 addresses
+ * show as text. Every absence is read settled and paired with a positive
+ * control taken the same way (M4, M6): a feed's whole list of titles beside
+ * the absent title, the header's feed links counted on a page that is
+ * loaded, a row's arrow counted before and after, the "Sidebar" list's other
+ * boxes beside the missing one. Everything here runs in the parallel `ojs`
+ * project.
  */
 const {test: base, expect} = require('../support/fixtures.js');
 const {
@@ -61,20 +48,20 @@ const {
     discoveryHrefs,
     PublicPages,
     WebFeedPluginRow,
-    pastCloseWindow,
 } = require('../../../../shared/playwright/pages/WebFeedPages.js');
 const {SidebarSetup} = require('../../../../shared/playwright/pages/CustomContentPages.js');
 const {SettingsPages, SettingsForm} = require('../../../../shared/playwright/pages/ContextIdentityPages.js');
 const {todayCandidates} = require('../../../../shared/playwright/pages/ArticleLandingPages.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {PublishScreen} = require('../pages/PublishSchedulePages.js');
+const {ContributorsPanel} = require('../pages/ContributorPages.js');
+const {SiteUserMenu} = require('../pages/LoginSessionsPages.js');
 
 const ALL_PAGES = 'Display web feed links on all application pages.';
 const HOMEPAGE_AND_ISSUES = 'Display web feed links on homepage and issue pages only.';
 const ISSUE_PAGES = 'Display web feed links on issue pages only.';
 const CURRENT_ISSUE = 'Display items in current published issue.';
 const RECENT = 'Display a fixed number of the most recent publications.';
-const PUBLISH_QUESTION = 'Are you sure you want to publish this?';
 
 /** A visitor's page: a second browser context with no session at all (parallel lesson 8). */
 const test = base.extend({
@@ -179,33 +166,24 @@ async function expectFeedTitles(visitor, tag, titles) {
     }
 }
 
+/** Expect each of the three feeds to list exactly `titles`, in whatever order. */
+async function expectFeedTitlesInAnyOrder(visitor, tag, titles) {
+    const all = await titlesOfAll(visitor, tag);
+    for (const type of FEED_TYPES) {
+        expect([...all[type]].sort(), `the ${type} feed's items`).toEqual([...titles].sort());
+    }
+}
+
+/** A feed's one item with this title. */
+function itemOf(feed, title) {
+    const found = feed.items.filter((i) => i.title === title);
+    expect(found, `items titled "${title}"`).toHaveLength(1);
+    return found[0];
+}
+
 /** The three feed addresses of a journal (paths), sorted as discoveryHrefs sorts them. */
 function feedPaths(tag) {
     return FEED_TYPES.map((type) => feedPath(tag, type)).sort();
-}
-
-/**
- * Publish the version shown on the workflow: the publish button, the
- * "Review Publishing Details" panel when it opens (its version selects
- * filled only when empty; the page object returns it once its "Issue
- * Assignment" preselection is in; the U13 S3 flake), then the window's
- * "Publish". The page object presses a swallowed press again (U49 fn-k).
- *
- * @param {PublishScreen} pub
- */
-async function publishShown(pub) {
-    const confirmation = pub.confirmationDialog(PUBLISH_QUESTION);
-    const panel = await pub.pressPublish({or: confirmation});
-    if (panel) {
-        const stage = panel.locator('select[name="versionStage"]');
-        if (!(await stage.inputValue())) await stage.selectOption('VoR');
-        const minor = panel.locator('select[name="versionIsMinor"]');
-        if ((await minor.isVisible()) && !(await minor.inputValue())) await minor.selectOption('false');
-        await panel.getByRole('button', {name: 'Confirm', exact: true}).click();
-    }
-    await expect(confirmation).toBeVisible({timeout: 30_000});
-    await pub.confirmPublish(confirmation, 'Publish');
-    await pub.expectStatus('Published');
 }
 
 test.describe('Web feeds', () => {
@@ -218,7 +196,7 @@ test.describe('Web feeds', () => {
             context: {name: 'Sea Letters'},
             issues: [{volume: 1, number: 2, year: 2026}],
         });
-        const articleId = await seedArticle(ojsApi, tag, 'Tidal Patterns', {
+        const articleId = await seedArticle(ojsApi, tag, '<i>Tidal</i> Patterns', {
             abstract: 'Tides follow the moon.',
             published: true,
             datePublished: '2024-03-05',
@@ -233,8 +211,9 @@ test.describe('Web feeds', () => {
 
         // The Atom feed: the browser shows marked-up text with no tab title;
         // titled "Sea Letters", linked to the home page, one item "Tidal
-        // Patterns" with its page, "Ada Author", the abstract and the date
-        // (Rules 1, 7, 8; Fields).
+        // Patterns" in plain text (the exact title below: the seeded one has
+        // "Tidal" in italics) with its page, "Ada Author", the abstract and
+        // the date (Rules 1, 7, 8; Fields).
         const atomShown = await openFeedInBrowser(visitor, feedPath(tag, 'atom'));
         expect(atomShown.status).toBe(200);
         expect(atomShown.contentType).toMatch(/^application\/atom\+xml/);
@@ -282,9 +261,11 @@ test.describe('Web feeds', () => {
             }
         }
 
-        // The item's link: it opens the article's page of "Tidal Patterns" (Rule 7).
+        // The item's link: it opens the article's page of "Tidal Patterns",
+        // where "Tidal" is in italics (Rule 7; Fields).
         await visitor.goto(atom.items[0].link);
         await expect(visitor.locator('h1.page_title')).toHaveText('Tidal Patterns', {timeout: 30_000});
+        await expect(visitor.locator('h1.page_title i')).toHaveText('Tidal');
 
         // Other gateway addresses: the gateway alone lands on the home page;
         // an unknown plugin name answers "404 Not Found" (Rule 15).
@@ -300,7 +281,7 @@ test.describe('Web feeds', () => {
         expect(elsewhere.items.map((i) => i.title)).toEqual(['Elsewhere']);
     });
 
-    test('S2: The feeds follow publishing', async ({asUser, ojsApi, visitor}, testInfo) => {
+    test('S2: The feeds follow publishing', async ({asUser, ojsApi, appContext, visitor}, testInfo) => {
         test.slow();
         test.setTimeout(300_000);
         const tag = makeTag('s2', testInfo);
@@ -309,7 +290,7 @@ test.describe('Web feeds', () => {
         await nextServerSecond(visitor.request);
         await seedArticle(ojsApi, tag, 'Coral Reefs', {published: true});
         const page = await actorPage(asUser, `${tag}mg`);
-        const pub = new PublishScreen(page, tag);
+        const screen = new PublishScreen(page, tag, {appContext});
 
         // Before: each feed lists "Coral Reefs", then "Tidal Patterns" (Rules 2, 3, 4).
         await expectFeedTitles(visitor, tag, ['Coral Reefs', 'Tidal Patterns']);
@@ -318,63 +299,64 @@ test.describe('Web feeds', () => {
         // place (Rule 4b). The save falls in a later second than the last
         // change of "Coral Reefs", so an edit that moved the article would
         // show it first. The title is then changed back.
-        await pub.gotoWorkflow(tidalId);
-        await pub.openEntry('Title & Abstract');
-        await pub.setRichText('titleAbstract-title-control-en', 'Tidal Patterns and Currents');
+        await screen.gotoEditorial(tidalId);
+        await screen.selectPage('Title & Abstract');
         await nextServerSecond(visitor.request);
-        await pub.save();
+        await screen.saveTitle('Tidal Patterns and Currents');
         await expectFeedTitles(visitor, tag, ['Coral Reefs', 'Tidal Patterns and Currents']);
-        // The workflow is opened afresh, so the second save's "Saved" note
-        // is its own and the form holds the stored title.
-        await pub.gotoWorkflow(tidalId);
-        await pub.openEntry('Title & Abstract');
-        await expect.poll(() => pub.richTextContent('titleAbstract-title-control-en')).toContain('Tidal Patterns and Currents');
-        await pub.setRichText('titleAbstract-title-control-en', 'Tidal Patterns');
-        await pub.save();
+        await screen.saveTitle('Tidal Patterns');
         await expectFeedTitles(visitor, tag, ['Coral Reefs', 'Tidal Patterns']);
 
         // Unpublished: each feed lists "Coral Reefs" alone (Rule 3).
-        await pub.gotoWorkflow(tidalId);
-        await pub.openEntry('Title & Abstract');
-        await pub.expectStatus('Published');
-        await pub.unpublish();
+        await screen.expectPublicationStatus('Published');
+        await screen.unpublish();
+        await screen.expectPublicationStatus('Unscheduled');
         await expectFeedTitles(visitor, tag, ['Coral Reefs']);
 
-        // Published again: "Tidal Patterns" is back, first on a journal (Rules 3, 4a).
-        await publishShown(pub);
-        await expectFeedTitles(visitor, tag, ['Tidal Patterns', 'Coral Reefs']);
+        // Published again: each feed lists the two; their order is A8's and
+        // is not read from here on (Rule 3).
+        await screen.pressPublishDirect();
+        await screen.confirmPublishing('Publish');
+        await screen.expectPublicationStatus('Published');
+        await expectFeedTitlesInAnyOrder(visitor, tag, ['Coral Reefs', 'Tidal Patterns']);
 
-        // A second version, retitled and published: the item reads "Tidal
+        // A second version, retitled, with Cara Listed (Author) and Tom
+        // Turner (Translator) added, and published: the item reads "Tidal
         // Patterns Revisited" and carries the new version's date, no longer
         // 2024-03-05 (Rule 7; Fields, "What each item carries").
-        const dialog = await pub.openCreateVersionDialog();
-        await pub.confirmVersionDialog(dialog);
-        await pub.openVersionEntry('Version of Record 1.1', 'Title & Abstract');
-        await pub.setRichText('titleAbstract-title-control-en', 'Tidal Patterns Revisited');
-        await pub.save();
-        await publishShown(pub);
+        await screen.createNewVersion();
+        await screen.selectPage('Title & Abstract');
+        await screen.expectVersion(2);
+        await screen.saveTitle('Tidal Patterns Revisited');
+        await screen.selectPage('Contributors');
+        const contributors = new ContributorsPanel(page);
+        await contributors.addContributor({given: 'Cara', family: 'Listed', email: 'cara.listed@example.org', country: 'Canada', role: 'Author'});
+        await contributors.addContributor({given: 'Tom', family: 'Turner', email: 'tom.turner@example.org', country: 'Canada', role: 'Translator'});
+        await expect(contributors.rows()).toContainText(['Ada Author', 'Cara Listed', 'Tom Turner']);
+        await screen.pressPublishDirect('Publish');
+        await screen.confirmPublishing('Publish');
+        await screen.expectPublicationStatus('Published');
         const feeds = await readAll(visitor, tag);
         const today = todayCandidates();
         for (const type of FEED_TYPES) {
             const titles = feeds[type].items.map((i) => i.title);
             expect([...titles].sort(), `the ${type} feed's items`).toEqual(['Coral Reefs', 'Tidal Patterns Revisited']);
             expect(feeds[type].body, `the old title in the ${type} feed`).not.toMatch(/Tidal Patterns(?! Revisited)/);
-            const item = feeds[type].items.find((i) => i.title === 'Tidal Patterns Revisited');
-            if (type === 'rss2') {
-                expect(item && item.date).not.toBe('Tue, 05 Mar 2024 00:00:00 +0000');
-                const shown = new Date(String(item && item.date)).toISOString().slice(0, 10);
-                expect(today, `the RSS 2.0 date ${item && item.date}`).toContain(shown);
-            } else {
-                expect(item && item.date).not.toMatch(/^2024-03-05/);
-                expect(today, `the ${type} date ${item && item.date}`).toContain(String(item && item.date).slice(0, 10));
-            }
+            const item = itemOf(feeds[type], 'Tidal Patterns Revisited');
+            const shown = type === 'rss2' ? new Date(item.date).toISOString() : item.date;
+            expect(today, `the ${type} date ${item.date}`).toContain(shown.slice(0, 10));
         }
 
-        // Control: "Coral Reefs" stayed in the three feeds throughout (Rule 3),
-        // read above at every step; still dated as seeded.
-        for (const type of FEED_TYPES) {
-            expect(feeds[type].items.map((i) => i.title)).toContain('Coral Reefs');
+        // Several contributors: the RSS 2.0 authors line groups them by
+        // role; Atom and RSS 1.0 give one name each, with no role (Rule 7a;
+        // Fields, "What each item carries").
+        expect(itemOf(feeds.rss2, 'Tidal Patterns Revisited').authors).toEqual(['Ada Author, Cara Listed (Author); Tom Turner (Translator)']);
+        for (const type of ['atom', 'rss']) {
+            expect(itemOf(feeds[type], 'Tidal Patterns Revisited').authors, `the ${type} names`).toEqual(['Ada Author', 'Cara Listed', 'Tom Turner']);
         }
+
+        // Control: "Coral Reefs" stayed in the three feeds throughout: every
+        // list above names it (Rule 3).
     });
 
     test('S3: The "Latest publications" box, and the plugin switched off', async ({asUser, ojsApi, visitor}, testInfo) => {
@@ -482,8 +464,11 @@ test.describe('Web feeds', () => {
         test.slow();
         test.setTimeout(300_000);
         const tag = makeTag('s4', testInfo);
-        const context = await seedJournal(ojsApi, tag, {issues: [{volume: 1, number: 1, year: 2024, published: true}]});
+        const context = await seedJournal(ojsApi, tag, {
+            issues: [{volume: 1, number: 1, year: 2024, published: true, galleys: [{label: 'PDF', file: 'article.pdf'}]}],
+        });
         const issueId = context.issues[0].id;
+        const issuePdfId = context.issues[0].galleys[0].id;
         const articleId = await seedArticle(ojsApi, tag, 'Tidal Patterns', {published: true, issue: {volume: 1, number: 1, year: 2024}});
         const page = await actorPage(asUser, `${tag}mg`);
         const pages = new PublicPages(visitor, tag);
@@ -514,9 +499,11 @@ test.describe('Web feeds', () => {
         await expect(window.cancelLink).toBeVisible();
         await window.cancel();
 
-        // A new journal's discovery links: the home page, the "Archive" and
-        // the page of Vol. 1 No. 1 carry the three (Rule 12).
-        for (const open of [() => pages.home(), () => pages.archive(), () => pages.issue(issueId)]) {
+        // A new journal's discovery links: the home page, "Archives", the
+        // page of Vol. 1 No. 1 and the page its own PDF opens on carry the
+        // three (Rule 12).
+        const issuePages = [() => pages.archive(), () => pages.issue(issueId), () => pages.issueGalley(issueId, issuePdfId)];
+        for (const open of [() => pages.home(), ...issuePages]) {
             await open();
             expect(await discoveryHrefs(visitor)).toEqual(three);
         }
@@ -541,7 +528,8 @@ test.describe('Web feeds', () => {
         }
 
         // "…on issue pages only." {OJS}: the home page carries no feed link;
-        // the "Archive" and the issue's page still carry the three (Rule 12).
+        // "Archives", the issue's page and its PDF's still carry the three
+        // (Rule 12).
         await plugins.goto();
         window = await plugins.openSettings();
         await window.labelled('radio', ISSUE_PAGES).check();
@@ -549,7 +537,7 @@ test.describe('Web feeds', () => {
         await pages.home();
         await expect(pages.homeBlock()).toHaveCount(1);
         await expect(discoveryLinks(visitor)).toHaveCount(0);
-        for (const open of [() => pages.archive(), () => pages.issue(issueId)]) {
+        for (const open of issuePages) {
             await open();
             expect(await discoveryHrefs(visitor)).toEqual(three);
         }
@@ -560,14 +548,16 @@ test.describe('Web feeds', () => {
         test.setTimeout(300_000);
         const tag = makeTag('s5', testInfo);
         const issue = {volume: 1, number: 1, year: 2024};
+        const otherIssue = {volume: 1, number: 2, year: 2024};
         const context = await seedJournal(ojsApi, tag, {
-            issues: [{...issue, published: true}],
+            // The last one published is the current issue.
+            issues: [{...otherIssue, published: true}, {...issue, published: true}],
             categories: [
                 {path: 'cat-one', title: 'Cat One'},
                 {path: 'cat-two', title: 'Cat Two'},
             ],
         });
-        const issueId = context.issues[0].id;
+        const issueId = context.issues[1].id;
         await seedArticle(ojsApi, tag, 'Alpha', {published: true, datePublished: '2024-03-03', issue});
         await nextServerSecond(visitor.request);
         await seedArticle(ojsApi, tag, 'Beta', {published: true, datePublished: '2024-03-02', issue});
@@ -575,6 +565,7 @@ test.describe('Web feeds', () => {
         await seedArticle(ojsApi, tag, 'Gamma', {
             published: true,
             datePublished: '2024-03-01',
+            issue: otherIssue,
             abstract: 'Currents turn at dusk.',
             categories: ['cat-one', 'cat-two'],
             keywords: ['tides', 'moon'],
@@ -584,45 +575,43 @@ test.describe('Web feeds', () => {
         const page = await actorPage(asUser, `${tag}mg`);
         const pages = new PublicPages(visitor, tag);
         const plugins = new WebFeedPluginRow(page, tag);
-        const gammaOf = (feed) => feed.items.find((i) => i.title === 'Gamma');
-        // "Gamma"'s keywords, subject and discipline, as seeded.
-        const gammaTerms = ['tides', 'moon', 'Oceanography', 'Marine science'];
+        /** The words of `terms` among an item's subject terms, in the item's order. */
+        const among = (item, terms) => item.terms.filter((t) => terms.includes(t));
 
-        // The most recently changed first: "Gamma", "Beta", "Alpha";
-        // "Gamma" carries "Cat One", "Cat Two" and its keywords, subject
-        // and discipline, one term each, worded as entered (none reads
-        // "Array"), and the abstract alone (Rules 2, 4; Fields, "What each
-        // item carries"); control: no "Categories:" line yet (Rule 9).
+        // The latest submitted first: "Gamma", "Beta", "Alpha", although
+        // "Alpha" carries the latest date; "Gamma" carries its categories,
+        // keywords, subject and discipline, one term each, worded as entered,
+        // the categories and the keywords each in their own order, and the
+        // abstract alone (Rules 2, 4, 9c; Fields, "What each item carries");
+        // control: no "Categories:" line yet (Rule 9).
         let feeds = await readAll(visitor, tag);
+        expect(feeds.atom.items.map((i) => i.date.slice(0, 10))).toEqual(['2024-03-01', '2024-03-02', '2024-03-03']);
         for (const type of FEED_TYPES) {
             expect(feeds[type].items.map((i) => i.title), `the ${type} feed's items`).toEqual(['Gamma', 'Beta', 'Alpha']);
-            const gamma = gammaOf(feeds[type]);
-            expect(gamma && gamma.terms, `"Gamma"'s ${type} terms`).toEqual(expect.arrayContaining(['Cat One', 'Cat Two', ...gammaTerms]));
-            for (const term of gammaTerms) {
-                expect(gamma.terms.filter((t) => t === term), `"Gamma"'s ${type} terms: one "${term}"`).toHaveLength(1);
-            }
-            expect(gamma.terms, `"Gamma"'s ${type} terms`).not.toContain('Array');
-            expect(gamma && gamma.summary, `"Gamma"'s ${type} summary`).toBe('Currents turn at dusk.');
-            expect(gamma && gamma.summaryLines.some((l) => l.startsWith('Categories:')), 'a "Categories:" line').toBe(false);
+            const gamma = itemOf(feeds[type], 'Gamma');
+            expect(among(gamma, ['Cat One', 'Cat Two']), `"Gamma"'s ${type} categories`).toEqual(['Cat One', 'Cat Two']);
+            expect(among(gamma, ['tides', 'moon']), `"Gamma"'s ${type} keywords`).toEqual(['tides', 'moon']);
+            expect(among(gamma, ['Oceanography']), `"Gamma"'s ${type} subject`).toEqual(['Oceanography']);
+            expect(among(gamma, ['Marine science']), `"Gamma"'s ${type} discipline`).toEqual(['Marine science']);
+            expect(gamma.summary, `"Gamma"'s ${type} summary`).toBe('Currents turn at dusk.');
+            expect(gamma.summaryLines.some((l) => l.startsWith('Categories:')), 'a "Categories:" line').toBe(false);
         }
 
         // "Include identifiers…" ticked: "Gamma"'s summary opens with
         // "Section: Articles", "Categories: Cat One, Cat Two", "Keywords:
         // tides, moon", "Subjects: Oceanography" and "Disciplines: Marine
-        // science", then an empty line and the abstract (Rule 9; Settings
-        // bullet 5).
+        // science", then an empty line and the abstract (Rules 9, 9c;
+        // Settings bullet 5).
         await plugins.goto();
         let window = await plugins.openSettings();
         await window.labelled('checkbox', W.includeIdentifiers).check();
         await window.okAccepted();
         feeds = await readAll(visitor, tag);
         for (const type of FEED_TYPES) {
-            const gamma = gammaOf(feeds[type]);
-            expect(gamma && gamma.summaryLines, `"Gamma"'s ${type} summary`).toEqual([
+            expect(itemOf(feeds[type], 'Gamma').summaryLines, `"Gamma"'s ${type} summary`).toEqual([
                 'Section: Articles',
                 'Categories: Cat One, Cat Two',
-                // The app reads the keywords in no order (U13 A11).
-                expect.stringMatching(/^Keywords: (tides, moon|moon, tides)$/),
+                'Keywords: tides, moon',
                 'Subjects: Oceanography',
                 'Disciplines: Marine science',
                 '',
@@ -656,14 +645,8 @@ test.describe('Web feeds', () => {
         await expect(pages.tocTitles()).toHaveCount(2);
         const toc = (await pages.tocTitles().allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
         expect([...toc].sort()).toEqual(['Alpha', 'Beta']);
-        // Compared as a set: the two articles share the issue's order
-        // number (0, as scheduling leaves it), and the page and the feeds
-        // each list the tie as their own query returns it (Rule 5a; fix
-        // list B, flake-s26).
-        const feedTitles = await titlesOfAll(visitor, tag);
-        for (const type of FEED_TYPES) {
-            expect([...feedTitles[type]].sort(), `the ${type} feed's items`).toEqual([...toc].sort());
-        }
+        // In any order: articles nobody has ordered come in none (Rule 5a).
+        await expectFeedTitlesInAnyOrder(visitor, tag, ['Alpha', 'Beta']);
     });
 
     test('S6: The window\'s number box, "Cancel" and leaving unsaved', async ({asUser, ojsApi}, testInfo) => {
@@ -699,20 +682,19 @@ test.describe('Web feeds', () => {
         window = await openWindow();
         await expectUnsaved(window);
 
-        // "×" after a change: the browser's question, accepted; nothing saved.
+        // The back arrow after a change: the browser's question, accepted;
+        // the window closes and nothing is saved.
         await window.typeNumber('5');
-        await window.numberBox.blur();
-        await window.closeButton.click();
-        await expect(window.form).toHaveCount(0, {timeout: 30_000});
-        expect(dialogs.map((d) => d.message)).toEqual([W.leaveQuestion]);
-        await pastCloseWindow(page);
+        await window.closeByArrow();
+        expect(dialogs).toEqual([{type: 'confirm', message: W.leaveQuestion}]);
         window = await openWindow();
         await expect(window.numberBox).toHaveValue('30');
 
-        // Leaving the page: the browser asks whether to leave; nothing saved.
+        // Leaving the page, the caret out of the box: the browser asks
+        // whether to leave; nothing saved.
         dialogs.length = 0;
         await window.typeNumber('5');
-        await window.numberBox.blur();
+        await window.leaveNumberBox();
         await page.reload();
         expect(dialogs.map((d) => d.type)).toEqual(['beforeunload']);
         window = await openWindow();
@@ -763,14 +745,16 @@ test.describe('Web feeds', () => {
         await window.cancel();
     });
 
-    test('S7: A journal with nothing published, and the feed\'s description', async ({asUser, ojsApi, visitor}, testInfo) => {
+    test('S7: A journal with nothing published, and the feed\'s description', async ({asUser, ojsApi, appContext, visitor}, testInfo) => {
         test.slow();
         test.setTimeout(300_000);
         const tag = makeTag('s7', testInfo);
         const other = `${tag}b`;
         await seedJournal(ojsApi, tag, {
-            context: {name: 'Quiet Waters', acronym: 'QW', contactName: 'Pat Contact', contactEmail: 'pat.contact@example.org'},
+            context: {name: 'Quiet Waters', acronym: 'QW', country: 'CA', contactName: 'Pat Contact', contactEmail: 'pat.contact@example.org'},
+            issues: [{volume: 1, number: 1, year: 2024, published: true, datePublished: '2024-03-01'}],
         });
+        const firstLightId = await seedArticle(ojsApi, tag, 'First Light', {decisions: ['skipExternalReview', 'sendToProduction']});
         await seedJournal(ojsApi, other, {manager: false});
         await seedArticle(ojsApi, other, 'Open Study', {published: true});
         const page = await actorPage(asUser, `${tag}mg`);
@@ -826,16 +810,42 @@ test.describe('Web feeds', () => {
         expect(rdf.items).toEqual([]);
         expect(rdf.body).not.toContain('<item ');
 
-        // The RSS 2.0 feed: "Quiet Waters", in "en", no date and no item
-        // (Rule 6).
+        // A current issue with no article {OJS}: with "Display items in
+        // current published issue." chosen, the three feeds give "Quiet
+        // Waters" with no item, Atom and RSS 2.0 under the issue's date
+        // (Rule 6b). The choice is then put back.
+        const plugins = new WebFeedPluginRow(page, tag);
+        const chooseList = async (choice) => {
+            await plugins.goto();
+            const window = await plugins.openSettings();
+            await window.labelled('radio', choice).check();
+            await window.okAccepted();
+        };
+        await chooseList(CURRENT_ISSUE);
+        const empty = await readAll(visitor, tag);
+        for (const type of FEED_TYPES) {
+            expect(empty[type].title, `the ${type} feed's title`).toBe('Quiet Waters');
+            expect(empty[type].items, `the ${type} feed's items`).toEqual([]);
+            expect(empty[type].body, `an item in the ${type} feed`).not.toMatch(/<(entry|item)[\s>]/);
+        }
+        expect(empty.atom.updated).toBe('2024-03-01T00:00:00+00:00');
+        expect(empty.rss2.updated).toBe('Fri, 01 Mar 2024 00:00:00 +0000');
+        await chooseList(RECENT);
+
+        // The RSS 2.0 feed, once "First Light" is published in Vol. 1 No. 1
+        // (2024): "Quiet Waters", in "en", with that one item (Rules 1, 3).
+        const screen = new PublishScreen(page, tag, {appContext});
+        await screen.gotoEditorial(firstLightId);
+        await screen.selectPage('Title & Abstract');
+        await screen.pressPublishAndPickIssue('Vol. 1 No. 1 (2024)');
+        await screen.confirmPublishing('Publish');
+        await screen.expectPublicationStatus('Published');
         const rss2 = await readFeed(visitor.request, feedPath(tag, 'rss2'), 'rss2');
         expect(rss2.status).toBe(200);
         expect(rss2.contentType).toMatch(/^application\/rss\+xml/);
         expect(rss2.title).toBe('Quiet Waters');
         expect(rss2.language).toBe('en');
-        expect(rss2.updated).toBeNull();
-        expect(rss2.items).toEqual([]);
-        expect(rss2.body).not.toContain('<item>');
+        expect(rss2.items.map((i) => i.title)).toEqual(['First Light']);
 
         // The search indexing "Description" fills the description (Rule 8;
         // Settings bullet 9).
@@ -852,9 +862,6 @@ test.describe('Web feeds', () => {
         // Settings bullet 9).
         const masthead = await settings.openJournalTab('Masthead');
         await masthead.typeRich('masthead-description-control', 'A journal of quiet seas.');
-        // The seeded journal has no Country, which the tab requires before
-        // "Save" (T-ojs-1; no scenario key sets it): picked in the same form.
-        await masthead.control('masthead-country-control').selectOption({label: 'Canada'});
         await masthead.save();
         expect((await readAtom()).description).toBe('<p>A journal of quiet seas.</p>');
     });
@@ -863,7 +870,9 @@ test.describe('Web feeds', () => {
         test.slow();
         const tag = makeTag('s8', testInfo);
         const other = `${tag}b`;
+        const hidden = `${tag}c`;
         const reader = `${tag}rd`;
+        const hiddenReader = `${hidden}rd`;
         await seedJournal(ojsApi, tag, {
             manager: false,
             restrictSiteAccess: true,
@@ -872,6 +881,12 @@ test.describe('Web feeds', () => {
         await seedArticle(ojsApi, tag, 'Tidal Patterns', {published: true});
         await seedJournal(ojsApi, other, {manager: false});
         await seedArticle(ojsApi, other, 'Open Study', {published: true});
+        await seedJournal(ojsApi, hidden, {
+            manager: false,
+            context: {name: 'Hidden Letters', enabled: false},
+            extra: [user(hiddenReader, 'Hugo', 'Reader', ['reader'])],
+        });
+        await seedArticle(ojsApi, hidden, 'Hidden Study', {published: true});
         const pages = new PublicPages(visitor, tag);
 
         // Control: before the sign-in, the second journal's Atom feed shows
@@ -901,5 +916,91 @@ test.describe('Web feeds', () => {
         expect(rdf.filename).toBe(W.downloadName);
         expect(rdf.items.map((i) => i.title)).toEqual(['Tidal Patterns']);
         await expectFeedTitles(visitor, tag, ['Tidal Patterns']);
+
+        // A journal not enabled publicly, signed in: the same Reader, with
+        // no role there, reads its Atom feed (Rule 13).
+        const hiddenShown = await openFeedInBrowser(visitor, feedPath(hidden, 'atom'));
+        expect(hiddenShown.status).toBe(200);
+        expect(hiddenShown.contentType).toMatch(/^application\/atom\+xml/);
+        expect(hiddenShown.text).toContain('Hidden Study');
+
+        // Signed out, the same address opens the Login page; the third
+        // journal's own Reader signs in there and lands on that journal's
+        // home page, not on the feed (Rule 13; Settings bullet 8).
+        await pages.home();
+        await new SiteUserMenu(visitor).logout(reader);
+        const hiddenPages = new PublicPages(visitor, hidden);
+        await hiddenPages.expectLogin(feedPath(hidden, 'atom'));
+        await new LoginPage(visitor).signIn(hiddenReader, `${hiddenReader}${hiddenReader}`);
+        await expect(visitor).toHaveURL(new RegExp(`/index\\.php/${hidden}(/index)?$`));
+        await expect(hiddenPages.homeBlock()).toHaveCount(1);
+        await expect(visitor).toHaveTitle('Hidden Letters');
+    });
+
+    test('S9: The feeds read in French', async ({ojsApi, visitor}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s9', testInfo);
+        const locales = ['en', 'fr_CA'];
+        await seedJournal(ojsApi, tag, {
+            manager: false,
+            context: {
+                name: {en: 'Sea Letters', fr_CA: 'Lettres de mer'},
+                description: {en: 'Letters on the sea.', fr_CA: 'Lettres sur la mer.'},
+                primaryLocale: 'en',
+                supportedLocales: locales,
+                supportedFormLocales: locales,
+                supportedSubmissionLocales: locales,
+            },
+        });
+        await ojsApi.createSubmission({
+            tag: `${tag}tidal`,
+            context: tag,
+            submitter: `${tag}au`,
+            title: {en: 'Tidal Patterns', fr_CA: 'Motifs des marées'},
+            abstract: {en: 'Tides follow the moon.', fr_CA: 'Les marées suivent la lune.'},
+            copyrightHolder: {en: 'Ada Author', fr_CA: 'Ada Author'},
+            copyrightYear: 2024,
+            published: true,
+        });
+        const french = (type) => feedPath(tag, type, {locale: 'fr_CA'});
+        /** The title, the description and the one item, in French (Rule 10). */
+        const expectFrench = (feed) => {
+            expect(feed.title).toBe('Lettres de mer');
+            expect(feed.description).toContain('Lettres sur la mer.');
+            expect(feed.items.map((i) => i.title)).toEqual(['Motifs des marées']);
+            expect(feed.items[0].summary).toBe('Les marées suivent la lune.');
+        };
+
+        // The Atom feed in French (Rule 10).
+        const atom = await readFeed(visitor.request, french('atom'), 'atom');
+        expect(atom.status).toBe(200);
+        expectFrench(atom);
+        expect(atom.items[0].rights).toBe('© Ada Author 2024');
+
+        // The RSS 2.0 feed in French: "fr-CA", the role "Auteur-e".
+        const rss2 = await readFeed(visitor.request, french('rss2'), 'rss2');
+        expect(rss2.status).toBe(200);
+        expectFrench(rss2);
+        expect(rss2.language).toBe('fr-CA');
+        expect(rss2.items[0].authors).toEqual(['Ada Author (Auteur-e)']);
+        expect(rss2.items[0].rights).toContain('© Ada Author 2024');
+
+        // The RSS 1.0 feed in French: the download "rss.rdf".
+        const rdf = await downloadFeed(visitor, french('rss'));
+        expect(rdf.filename).toBe(W.downloadName);
+        expectFrench(rdf);
+        expect(rdf.language).toBe('fr-CA');
+        expect(rdf.items[0].rights).toContain('© Ada Author 2024');
+
+        // Control: the RSS 2.0 feed at the English address (Rule 10; Fields).
+        const english = await readFeed(visitor.request, feedPath(tag, 'rss2', {locale: 'en'}), 'rss2');
+        expect(english.status).toBe(200);
+        expect(english.title).toBe('Sea Letters');
+        expect(english.language).toBe('en');
+        expect(english.description).toContain('Letters on the sea.');
+        expect(english.items.map((i) => i.title)).toEqual(['Tidal Patterns']);
+        expect(english.items[0].summary).toBe('Tides follow the moon.');
+        expect(english.items[0].authors).toEqual(['Ada Author (Author)']);
+        expect(english.items[0].rights).toContain('Copyright (c) 2024 Ada Author');
     });
 });

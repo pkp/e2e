@@ -1,8 +1,9 @@
 /**
- * @file shared/playwright/pages/WebFeedPages.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/WebFeedPages.js
  *
- * Page objects for U18 "Web feeds" (docs/specs/U18-web-feeds.md), shared by
- * the OJS, OMP and OPS suites. App-neutral: the markup is the Web Feed
+ * Page objects for U18 "Web feeds"
+ * (lines/stable-3_5_0/docs/specs/U18-web-feeds.md), shared by the OJS, OMP
+ * and OPS suites. App-neutral: the markup is the Web Feed
  * plugin's own (plugins/generic/webFeed, the same in the three apps) and
  * lib/pkp's plugin grid; every on-screen word that differs per app (the
  * "Display web feed links on…" labels, the list choice a journal alone
@@ -18,18 +19,19 @@
  * - FeedBox — the "Latest publications" box in a public page's sidebar.
  * - discoveryLinks / discoveryHrefs — the feed links of a page's header.
  * - PublicPages — the reader-side pages the scenarios visit (home, About,
- *   Archive, an issue, an article), the "404 Not Found" page and Login.
+ *   Archives, an issue, the page an issue's own PDF opens on, an article),
+ *   the "404 Not Found" page and Login.
  * - WebFeedPluginRow — Settings › Website › "Plugins" › "Installed
  *   Plugins": the "Web Feed Plugin" row, its category, its "Enabled" box
  *   (with the disable question), its arrow and the links under it.
  * - WebFeedSettingsWindow — the plugin's "Settings" window: its title,
  *   description and heading, the round buttons by value, "Number of
  *   publications to display", "Include identifiers…", "OK" (accepted,
- *   refused by the server, stopped in the browser), "Cancel" and "×".
+ *   refused by the server, stopped in the browser), "Cancel" and the back
+ *   arrow at its top, named "Close".
  *
- * DOM shapes from the U18 claim check (.reports/U18/screen-notes.md, the
- * kept scripts under shared/playwright/checks/U18/) and the OJS suite's
- * runs, 2026-09-26. The window's `[role="dialog"]` also matches the
+ * DOM shapes from the claim check of 2026-12-28 (the kept scripts under
+ * lines/stable-3_5_0/shared/playwright/checks/U18-stable-3_5_0/). The window's `[role="dialog"]` also matches the
  * editorial header, so every window locator is scoped to its form.
  */
 const fs = require('fs');
@@ -139,7 +141,9 @@ function summaryLines(summary) {
  * `pubDate`). Each item: `title`, `link`, `authors` (every name; RSS 2.0's
  * one line as its only entry), `summary` (decoded, null when absent),
  * `summaryLines`, `date` (Atom `published`, RSS 2.0 `pubDate`, RSS 1.0
- * `dc:date`) and `terms` (the subject terms' words, in document order).
+ * `dc:date`), `terms` (the subject terms' words, in document order) and
+ * `rights` (the rights line, the license address after it in the two RSS
+ * feeds when there is one).
  *
  * @param {'atom'|'rss2'|'rss'} type
  * @param {string} xml
@@ -170,7 +174,8 @@ function parseFeed(type, xml) {
             date = text(inner, 'dc:date');
             terms = elements(inner, 'dc:subject').map((s) => text(s.inner, 'rdf:value'));
         }
-        return {title: text(inner, 'title'), link, authors, summary, summaryLines: summaryLines(summary), date, terms};
+        const rights = flat(text(inner, type === 'atom' ? 'rights' : 'dc:rights'));
+        return {title: text(inner, 'title'), link, authors, summary, summaryLines: summaryLines(summary), date, terms, rights};
     });
     const channel = {items};
     channel.title = text(head, 'title');
@@ -292,8 +297,8 @@ async function discoveryHrefs(page) {
 }
 
 /**
- * The public pages a scenario visits, on one context (bare addresses: a
- * scratch context has one language).
+ * The public pages a scenario visits, on one context (bare addresses, for a
+ * scratch context with one language).
  */
 class PublicPages extends BasePage {
     /**
@@ -333,6 +338,15 @@ class PublicPages extends BasePage {
     /** An issue's page by id {OJS}. */
     issue(issueId) {
         return this.open(`/issue/view/${issueId}`);
+    }
+
+    /**
+     * The page an issue's own PDF opens on {OJS}: the PDF viewer, a page with
+     * a header of its own and none of the journal's sidebar or menus.
+     */
+    async issueGalley(issueId, galleyId) {
+        await this.page.goto(this.url(`/issue/view/${issueId}/${galleyId}`));
+        await expect(this.page.locator('#pdfCanvasContainer')).toBeVisible({timeout: T});
     }
 
     /** An article's page by submission id (`article/view/{id}` on a journal). */
@@ -509,6 +523,7 @@ class WebFeedSettingsWindow extends BasePage {
         this.identifiersBox = this.form.locator('input[name="includeIdentifiers"]');
         this.okButton = this.form.getByRole('button', {name: 'OK', exact: true});
         this.cancelLink = this.form.getByRole('link', {name: 'Cancel', exact: true});
+        /** The back arrow at the window's top, named "Close". */
         this.closeButton = this.dialog.getByRole('button', {name: 'Close', exact: true});
         this.requiredNote = this.form.getByText(TEXT.requiredNote, {exact: true});
     }
@@ -632,6 +647,23 @@ class WebFeedSettingsWindow extends BasePage {
             this.page.off('request', onRequest);
         }
         return sent;
+    }
+
+    /**
+     * The back arrow at the window's top: the window closes. After a change it
+     * first asks with the browser's own question, which the caller's
+     * `page.on('dialog')` accepts and records.
+     */
+    async closeByArrow() {
+        await this.closeButton.click();
+        await expect(this.form).toHaveCount(0, {timeout: T});
+        await pastCloseWindow(this.page);
+    }
+
+    /** Press the window's heading "Settings", so that the caret leaves the number box. */
+    async leaveNumberBox() {
+        await this.heading.click();
+        await expect(this.numberBox).not.toBeFocused();
     }
 
     /** "Cancel": the window closes; waits out the modal's close window (pitfall 4). */
