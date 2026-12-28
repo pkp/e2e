@@ -937,7 +937,7 @@ an entry notes otherwise; the team settles them on spec review.
 |----|-----------------------------|------|--------|--------|
 | [OMP1](#omp1) | After "Request Revisions" on Internal Review, a press author gets no task in the Tasks panel | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP2](#omp2) | On a press's Internal Review, "Accept Submission" and "Create New Review Round" carry none of the author's revised files | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
-| [OMP7](#omp7) | The author selecting the "Internal Review" entry itself gets a stale or empty page, and the page's script fails | 🐞 | medium · crash: script | issues (claude), 2026-10-02 — re-verified |
+| [OMP7](#omp7) | The author selecting the "Internal Review" entry itself gets a stale or empty page, and the page's script fails | 🐞 | medium · crash: script | issues (claude), 2026-12-28 — re-verified |
 | [OMP8](#omp8) | A press author's "Upload" on a past Internal Review round files the revision there while External Review waits for it | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP9](#omp9) | The stage's address typed without the monograph's number gives an empty page from a server failure | 🐞 | low · crash: server | issues (claude), 2026-10-02 — re-verified |
 | [OMP10](#omp10) | After "Accept Submission" on Internal Review the assigned editors get no notice box on Copyediting | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
@@ -1055,13 +1055,14 @@ changes to "Workflow: Internal Review" but the round's status box and
 panels stay on screen, and the same entry opened by a typed address shows
 the heading with nothing under it. Both times the page's script fails with
 an error in the browser's console. The page opens only when someone presses the stage's
-name; the round's own entry under it still opens the round. It is one
+name; the round's own entry under it still opens the round, once a second press
+on the stage's name has unfolded the rounds again. It is one
 fault with the editor's side of the same entry, where "Add Reviewer",
 "Upload" and "Upload/Select Files" open windows reading only "Invalid
 review round."
 ([→ workflow screen A6](U24-workflow-screen-and-stage-access.md#a6)), and
 shares its issue report and its severity.
-Basis: probe, 2026-10-02. <sup>[f-omp7](#fn-omp7)</sup>
+Basis: probe, 2026-12-28. <sup>[f-omp7](#fn-omp7)</sup>
 
 <a id="omp8"></a>
 **OMP8 — A press author's "Upload" on a past Internal Review round files the revision there while External Review waits for it** · 🐞 · low.

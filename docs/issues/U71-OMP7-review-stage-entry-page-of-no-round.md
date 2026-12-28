@@ -1,4 +1,4 @@
-# Pressing "Review" in the workflow's side menu opens a page with no round: wrong status, no reviewers, "Add Reviewer" refused
+# Pressing "Review" in the workflow's side menu opens a page with no round: wrong status, no reviewers, "Add Reviewer" and the file uploads refused
 
 - **Severity** medium
 - **Effort** small
@@ -10,42 +10,31 @@
   - 3.4: none (code; the "Review" tab opens on its latest round)
   - 3.3: none (code; the "Review" tab opens on its latest round)
 - **Introduced** `pkp/ui-library#622` for `pkp/pkp-lib#9890` · [bd0d6897](https://github.com/pkp/ui-library/commit/bd0d6897727a4377575fac99ee9b238f9d4a5ae0) · 2025-05-19 · Jarda Kotěšovec (jardakotesovec)
-- **Upstream** none found (2026-11-19)
+- **Upstream** none found (2026-12-28)
 - **Tracked in** spec U71 [OMP7](https://github.com/pkp/e2e/blob/main/docs/specs/U71-internal-review-stage.md#omp7), spec U24 [A6](https://github.com/pkp/e2e/blob/main/docs/specs/U24-workflow-screen-and-stage-access.md#a6)
-- **Checked** 2026-11-19, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Checked** 2026-12-28, each branch's tip (the commits in Evidence)
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
 
-Update 2026-11-19: two more symptoms of the same fault. Pressed from
-Production, the author's view keeps Production's box under the new
-heading (steps 9 and 10); and on `main` a journal editor sees a
-second error, and no "Author Response" panel, when the stage's page is
-opened from another page (step 5). The fix, tried again, covers both.
+Update 2026-12-28: "Upload" and "Upload/Select Files" are refused on
+this page the same way as "Add Reviewer" (new steps 4 and 5). On a
+journal's `main` the "Author Response" panel now also loses the author's
+response status, and the script fails four times instead of twice.
+Pressing the stage's name also folds its rounds away, so the way round
+takes a second press on it.
 
 ## Summary
 
-Pressing the stage's name in the workflow's side menu opens a review
-page with no round selected, and the page's script fails in the
-browser: in the author's view, and, on a journal's `main` branch, in
-the editorial view too. The stage's name is the side-menu entry the
-review rounds are listed under: "Review" on a journal, "Internal
-Review" or "External Review" on a press.
+Pressing the stage's name in the workflow's side menu ("Review" on a
+journal, "Internal Review" or "External Review" on a press) opens a page
+that belongs to no review round, and in the author's view the page's
+script fails in the browser. The editor gets a wrong status, an empty
+"Reviewers" list and no decision buttons, and cannot add a reviewer or a
+file there. The author sees only the heading change, and after a reload
+an empty page.
 
-The editor sees a "Status" box reading "The submission has been
-advanced to the next round of review" while Round 1 is the only round
-and still active. There are no decision buttons, "Reviewers" reads "No
-Items" although reviewers are assigned, and "Add Reviewer" opens a
-window reading only "Invalid review round.".
-
-The author sees the heading change to "Workflow: Review" over the page
-the stage's name was pressed from, which stays as it was: the round's
-page, or a later stage's "The Production stage has not yet been
-initiated." box; after a reload the heading stands over an empty page.
-
-On a journal's `main` the editor's "Author Response" panel goes wrong
-as well: it keeps the round's row and "Request Response" button, or
-is missing when the page is opened from another page. Nothing else
-shows the script errors. The page opens for every submission with a
-review round, and only when someone presses the stage's name.
+Nothing is lost, and the round's page comes back when the person presses
+the stage's name again and then the round; it happens on every submission
+that has a review round.
 
 ## Impact
 
@@ -55,15 +44,19 @@ review round, and only when someone presses the stage's name.
   looks as pressable as the rounds under it. The workflow's first
   page, the dashboard and the links in emails and tasks never lead
   there.
-- **Way round**: press "Review Round 1" (or the round wanted), just
-  below the stage's name. Until a round is pressed, the address keeps
-  the stage as the selected page, so a reload or a copied link opens
+- **Way round**: the press also folds the rounds away. Press the stage's
+  name again to unfold them, then "Review Round 1" (or the round wanted):
+  its page comes back for the editor and the author, without a reload. On
+  a journal's `main` the editor may have to reload the round's page to get
+  its "Author Response" panel back. Until a round is pressed, the address
+  keeps the stage as the selected page, so a reload or a copied link opens
   the same page again.
 
-Medium: the page shows a wrong status and an empty reviewer list for
-an active round and says nothing, on every install; it stays at medium
-because it takes a deliberate press and the round is one line below.
-It would be high if the round could not be reached.
+Medium: the page misleads about an active round and refuses new reviewers
+and files, on every install, but two presses bring the round back. The
+rounds are unfolded when a workflow opens, so nobody has to press the
+stage's name to reach one. It would be high if the round could not be
+reached.
 
 ## Steps to reproduce
 
@@ -83,20 +76,23 @@ As the editor:
 2. In the side menu press the stage's name, "Review", just above
    "Review Round 1".
 3. In "Reviewers" press "Add Reviewer", then close the window.
-4. In the side menu press "Production".
-5. Press "Review" again.
+4. In "Revisions Uploaded" press "Upload", then close the window.
+5. In "Files for Review" press "Upload/Select Files", then close the
+   window.
+6. In the side menu press "Production".
+7. Press "Review" again.
 
 As the author:
 
-6. Sign in as `lchristopher` and open submission 12 from "My
+8. Sign in as `lchristopher` and open submission 12 from "My
    Submissions".
-7. In the side menu press "Review".
-8. Reload the page.
-9. Press "Production".
-10. Press "Review" again.
+9. In the side menu press "Review".
+10. Reload the page.
+11. Press "Production".
+12. Press "Review" again.
 
 [On a press, OMP `main`: `dbarnes` is the press editor and is assigned
-to neither monograph, so he opens them from the dashboard's "Active
+to neither monograph, so open them from the dashboard's "Active
 submissions" view. Submission 17, "Open Development: Networked
 Innovations in International Development", author `msmith`, stage
 "Internal Review": step 1 opens "Workflow: Internal Review (Round 1)"
@@ -105,31 +101,36 @@ Hudson. Or submission 2, "The West and Beyond: New Perspectives on an
 Imagined Region", author `afinkel`, stage "External Review": step 1
 opens "Workflow: External Review (Round 1)" with five decision buttons
 and the reviewers Al Zacharia and Gonzalo Favio. Both show "Round 1
-Status" / "Awaiting responses from reviewers.", and the other nine
-steps hold as written.]
+Status" / "Awaiting responses from reviewers.". In steps 2, 7, 9 and 12
+press the monograph's stage where the step says "Review", and in step 8
+sign in as its author.]
 
 [On 3.5, `stable-3_5_0`, the steps and what they show are the same on
-both apps, except that the editor's console stays empty in steps 2
-and 5.]
+both apps, except that the editor has no "Author Response" panel and an
+empty console in steps 2 to 7.]
 
 **Expected**: the stage's name only folds and unfolds its rounds, as the
 "Workflow" and "Publication" lines above it do, and the page in view
 (the round's, or Production's) stays as it is; nothing is logged in the
-browser's console.
+browser's console. Steps 3 to 5 then open the reviewer search, the upload
+form and the list "Current Review Files For Round 1".
 
 **Observed**: after step 2 the heading reads "Workflow: Review"
 ("Workflow: Internal Review" / "Workflow: External Review" on a press)
 and the address carries `workflowMenuKey=workflow_3` (`workflow_2` for
 Internal Review). The page shows "Status" / "The submission has been
 advanced to the next round of review", no decision buttons, and
-"Reviewers" with "No Items". On a press's "Internal Review" the
+"Reviewers" with "No Items". The rounds are folded away: "Review Round
+1" is no longer in the menu. On a press's "Internal Review" the
 right-hand column is empty as well. On OJS `main`, and only there, the
-"Author Response" panel stays as the round's page showed it ("Leo
-Christopher" / "Awaiting reviews", with "Request Response"), and the
-editor's console logs (twice):
+"Author Response" panel keeps the row "Leo Christopher" and loses its
+"Response Status" ("Awaiting reviews or editor confirmation" on the
+round's page), and the editor's console logs the first line below three
+times and the second once:
 
 ```
 TypeError: Cannot read properties of null (reading 'authorResponse')
+TypeError: Cannot read properties of null (reading 'isAuthorResponseRequested')
 ```
 
 After step 3 the window "Add Reviewer" reads only "Invalid review
@@ -139,22 +140,36 @@ round."; the request behind it is
 GET …/$$$call$$$/grid/users/reviewer/reviewer-grid/show-reviewer-form?selectionType=1&submissionId=12&stageId=3&reviewRoundId=undefined  → 200
 ```
 
-After step 4 the page reads "Workflow: Production" / "The Production
-stage has not yet been initiated.". After step 5 it is the page of
-step 2 again. On OJS `main`, and only there, it has no "Author
-Response" panel, and the console logs:
+After step 4 the window "Upload Review File", and after step 5 the
+window "Current Review Files For Round undefined", also read only
+"Invalid review round.":
+
+```
+GET …/$$$call$$$/wizard/file-upload/file-upload-wizard/start-wizard?fileStage=15&reviewRoundId=null&submissionId=12&stageId=3&uploaderRoles=4096  → 200
+GET …/$$$call$$$/grid/files/review/editor-review-files-grid/select-files?fileStage=4&reviewRoundId=null&submissionId=12&stageId=3&uploaderRoles=4096  → 200
+```
+
+On OJS `main`, and only there, closing either window logs the
+`authorResponse` error twice more, and from step 4 on the "Author
+Response" panel has no row at all.
+
+After step 6 the page reads "Workflow: Production" / "The Production
+stage has not yet been initiated.". After step 7 it is the page of
+step 2 again, with "Review Round 1" back in the menu. On OJS `main`, and
+only there, it has no "Author Response" panel, and the console logs:
 
 ```
 TypeError: Cannot read properties of null (reading 'publicationId')
 ```
 
-After step 7 the heading reads "Workflow: Review" over the round's own
+After step 9 the heading reads "Workflow: Review" over the round's own
 page, unchanged ("Round 1 Status" / "Awaiting responses from
-reviewers." and its panels). After step 8 the heading stands over an
-empty page. After step 9 the page reads "Workflow: Production" /
-"The Production stage has not yet been initiated."; after step 10 the
-heading reads "Workflow: Review" over that same Production box. Steps
-7, 8 (twice) and 10 each log, on both apps and both versions:
+reviewers." and its panels), and the rounds are folded away. After step
+10 the heading stands over an empty page, with the rounds unfolded.
+After step 11 the page reads "Workflow: Production" / "The Production
+stage has not yet been initiated."; after step 12 the heading reads
+"Workflow: Review" over that same Production box, and the rounds are
+folded away. Steps 9, 10 (twice) and 12 each log, on both apps and both versions:
 
 ```
 TypeError: Cannot read properties of null (reading 'id')
@@ -164,7 +179,16 @@ TypeError: Cannot read properties of null (reading 'id')
 Control: on submission 4, "Computer Skill Requirements for New and
 Existing Teachers: Implications for Policy and Practice", which has no
 review round, "Review" opens "Status" / "The Review stage has not yet
-been initiated." for the editor and the author, with nothing logged.
+been initiated." for the editor and the author, with nothing logged. On
+submission 12's "Review Round 1" the three windows of steps 3 to 5 open
+as Expected says.
+
+The way back: after steps 2, 9 and 12, pressing "Review" again unfolds
+the rounds and leaves the page as it is. Pressing "Review Round 1" then
+opens the round's page, without a reload and with nothing logged. On OJS
+`main`, when the editor came to "Review" from another page (step 7), the
+round's page comes back without its "Author Response" panel. The panel
+returns when the round is opened again from another page, or on a reload.
 
 ## Cause
 
@@ -174,7 +198,9 @@ been initiated." for the editor and the author, with nothing logged.
 item a `state` of `{primaryMenuItem: 'workflow', stageId, title}`.
 `useSideMenu()` gives any item with a `state` a command that selects
 it. So a review stage's item is a page of its own even when it holds
-rounds, and its state names a stage but no round.
+rounds, and its state names a stage but no round. The same press then
+folds or unfolds the rounds, as for any item that holds others
+(PrimeVue's `PanelMenuSub.onItemClick()`).
 
 The workflow page then runs with `selectedReviewRound` null
 (`workflowStore.js`, line 60), and the review stage's configuration is
@@ -190,44 +216,39 @@ written for a round:
   and `workflowConfigAuthorOJS.js` under the OMP ones, which define
   only Internal Review among the review stages):
   `workflowConfigEditorialOJS.js` passes `reviewRoundId: undefined` to
-  the file lists and to `ReviewerManager` (hence "No Items" and
-  `reviewRoundId=undefined` in the "Add Reviewer" request), and its
+  the two file lists and to `ReviewerManager` (hence "No Items"), and its
   `getActionItems()` returns `[]` without a round.
 - Editorial view, Internal Review: `workflowConfigEditorialOMP.js`
   (from line 202) does the same, and its `getSecondaryItems()` (line
   250) returns `[]` without a round, which is the empty right-hand
   column.
-- The journal editor's two errors and the "Author Response" panel:
+- The three refused windows: "Add Reviewer" sends that missing round as
+  `reviewRoundId=undefined`; `FileManager` turns it into null, so
+  `fileUpload()` and `fileSelectUpload()` (`useFileManagerActions.js`)
+  send `reviewRoundId=null`. The server is right to refuse:
+  `ReviewRoundRequiredPolicy` in pkp-lib finds no round of that ID and
+  answers "Invalid review round.". `fileSelectUpload()` finds no round
+  to number the window's title with either, hence "Round undefined".
+- The journal editor's errors and the "Author Response" panel:
   on `main`, `workflowConfigEditorialOJS.js` (line 378) also lists
-  `AuthorResponseRequestManager`, with `reviewRound: null`. When the
-  stage's name is pressed on the round's page, the panel is already
-  there: its columns are worked out again with the null round, and
-  `useReviewRoundAuthorResponseConfig.js` line 28 throws on
-  `reviewRound.value.authorResponse`, so the panel keeps the round's
-  row, as above. When the page is opened from another page or from
-  its address, the panel is created with the null round: its store's
-  setup throws on `reviewRound.value.publicationId`
-  (`AuthorResponseRequestManagerStore.js` line 35), and the panel is
-  not shown.
-- Why a press's editor and 3.5 log neither error: the component is
+  `AuthorResponseRequestManager`, with `reviewRound: null`. The panel's
+  code (`AuthorResponseRequestManagerStore.js`,
+  `useReviewRoundAuthorResponseConfig.js`) reads `reviewRound.value`
+  without a null check in several places, and each logs an error of its
+  own when it runs.
+- Why a press's editor and 3.5 log none of these errors: the component is
   registered only in `WorkflowPageOJS.vue`, so OMP's External Review
   lists it and renders nothing for it; and the 3.5 editorial
   configurations do not list it at all.
-- Why the old page stays under the new heading: in Vue 3.5.22,
-  `refreshComputed()` (`@vue/reactivity`) marks a computed as current
-  for this round of changes before it calls the getter. When the
-  getter throws, the first reader gets the error, which Vue logs.
-  Every later read before the next reactive change returns the last
-  value the getter did produce, without calling it again. The
-  workflow's render is such a later read: it shows the new heading
-  (`menuTitle`) over the old `primaryItems`, the round's panels in
-  step 7 and Production's box in step 10. After a reload, the last
-  value is the empty list from before the submission loaded, when no
-  menu item was selected yet; hence the empty page.
+- Why the old page stays under the new heading: `primaryItems` is a Vue
+  computed, and one that throws keeps the last value it produced. The
+  page therefore draws the new heading (`menuTitle`) over the previous
+  page's panels. After a reload the last value is the empty list from
+  before the submission loaded.
 - The status: `WorkflowSubmissionStatus.vue` gets
   `selectedReviewRoundId` undefined, which its prop default turns into
-  null, and `null < currentReviewRound.id` is true. Line 99 then
-  prints the past round's sentence; line 74 does the same for a stage
+  null, and `null < currentReviewRound.id` is true. Line 142 then
+  prints the past round's sentence; line 117 does the same for a stage
   the submission has left.
 
 The item was not always selectable. Until the change named above,
@@ -358,10 +379,11 @@ nothing else on OPS changes.
 Tried on `main`, OJS and OMP (the two files are identical in both
 apps' ui-library). With it, pressing the stage's name folds and unfolds the
 rounds, and the page in view, its heading and its address stay: the
-round's page in steps 2 and 7, Production's in steps 5 and 10. "Add
-Reviewer" opens the reviewer search, the author's reload opens
-"Workflow: Review (Round 1)", and nothing is logged, the journal
-editor's two errors included.
+round's page in steps 2 and 9, Production's in steps 7 and 12. "Add
+Reviewer" opens the reviewer search, "Upload" the upload form and
+"Upload/Select Files" the list "Current Review Files For Round 1". The
+author's reload opens "Workflow: Review (Round 1)", and nothing is
+logged in any step.
 
 These neighbouring cases were walked with the fix in and out:
 
@@ -370,7 +392,7 @@ These neighbouring cases were walked with the fix in and out:
   initiated" page either way.
 - A round's entry and a round's address (`workflow_3_{round}`, the form
   the author-response email writes; OJS 12, OMP 17) open the round
-  either way.
+  either way, and the three windows of steps 3 to 5 open there.
 - With the fix in, the stage's key in the address of a submission in
   Copyediting (OJS 3, OMP 1) opens "Workflow: Copyediting", and
   `workflowMenuKey=publication` (OJS 12) opens the round. With the fix
@@ -392,9 +414,18 @@ These neighbouring cases were walked with the fix in and out:
 
 - The two `isDisabled` arguments OMP's builder still passes can go.
 - `useSideMenu.mdx` gets a line saying that an item with `items` and
-  no `state`, `link` or `action` cannot be made active. The other
-  users of `useSideMenu()` are `SideNav.vue`, whose items all carry a
-  `link`, and the stories; none changes (code).
+  no `state`, `link` or `action` cannot be made active.
+- The site's own navigation (`SideNav.vue`), the product's other user of
+  `useSideMenu()`, does not change (code). Its groups ("Dashboards", "Settings", "Statistics") have
+  no `link` either, but pressing one never selects it, and `SideNav.vue`
+  itself calls `setActiveItemKey()` only when a search is cleared, for the entry
+  that was active before or the first dashboard view. Both are pages.
+- With either fix, one case stays open (code). An editor has "Review"
+  open before its first round, another editor starts the round, and this
+  page loads its data again: the open item is now a group, so the
+  workflow has no heading and no content until a menu item is pressed or
+  the page is reloaded. The editor who starts the round is not affected,
+  because the decision page's return address names no menu item.
 - Backport: the two functions are the same on `stable-3_5_0`, and the
   diff applies there as written (`patch --dry-run`).
 - Guard: a `useSideMenu.test.js` case for the group rule, beside the
@@ -410,7 +441,7 @@ Small: a few lines in two ui-library files, and two short tests.
 A second design for the same fault, made without seeing the proposal above, so that the maintainer can compare the two.
 Full diff, tests included: [alternative-fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/review-stage-entry-page-of-no-round/alternative-fix.diff).
 
-**What differs:** the same two changes. Here the menu refuses every item that opens nothing, where the first refuses only headings that group other items. It also removes two settings in OMP's menu that nothing reads, and brings unit tests.
+**What differs:** the same two changes, but here the menu also refuses an item that only runs an action. The address `workflowMenuKey=publication_create_new_version` ("Create New Version") still opens a workflow with no heading and no content with the first fix, and opens the submission's usual first page with this one (code). It also removes two settings in OMP's menu that nothing reads, and brings unit tests.
 
 **Tried** on `main` (OJS, OMP): pressing "Review" ("Internal Review", "External Review" on OMP) while its round was open only folded the heading, for the editor and for the Author, and the round's page stayed. Its panels and "Add Reviewer" worked. A review stage without a round still opened its "has not yet been initiated" page, and an address naming the bare stage opened the submission's usual first page. The unit tests pass.
 
@@ -490,8 +521,6 @@ A review stage with rounds also carried a page of its own although its pages are
  		);
 ```
 
-The two `isDisabled` arguments removed on OMP were read by nothing.
-
 The full diff adds `useSideMenu.test.js` (which items can become active) and `useWorkflowNavigationConfig.test.js` (stages with and without rounds, on OJS and OMP), and states the rule in `useSideMenu.mdx`.
 
 Checks for a missing round in each review page's configuration were turned down: every page added later would need its own.
@@ -501,47 +530,42 @@ Checks for a missing round in each review page's configuration were turned down:
 **To look at:**
 
 - `useSideMenu` is available to plugins. A plugin's menu item with neither `link` nor `state` can no longer be made active by its key.
-- With a review stage open before its first round, create the round: the stage's own page is gone once the menu refreshes, so check that the panel moves on to the round.
-
-Effort: small, because it is one check in the menu and one condition in the navigation.
 
 ## Evidence
 
 - Kept script:
   [walk.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/review-stage-entry-page-of-no-round/walk.js)
-  (helpers in `lib.js` beside it). It takes the ten Steps on OJS
+  (helpers in `lib.js` beside it). It takes the twelve Steps on OJS
   (submission 12) and OMP (submissions 17 and 2); `MODE=nb` takes the
-  nearby cases alone. It opens each workflow at the address the
-  dashboard's "View" opens
+  nearby cases alone and `MODE=back` the way back. It opens each
+  workflow at the address the dashboard's "View" opens
   (`…/dashboard/editorial?workflowSubmissionId=12`, `mySubmissions`
   for an author). Run on pkp-e2e's dataset fleet:
   `PROBE_FEATURE=<feature> PROBE_AGENT=<id> ONLY=ojs,omp node bin/probe.js all shared/playwright/checks/issues/review-stage-entry-page-of-no-round/walk.js`
   (`PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35` in front for 3.5).
-- Walked on 2026-11-19, `main`: OJS 0b12d7646e and OMP 5b348c3f3
-  (lib/pkp 2f2c07fea7, ui-library 836c01b5). `stable-3_5_0`: OJS
-  4032f3dd7d and OMP 496c50188 (lib/pkp ab7f581349, ui-library
-  fd00e45f). Dataset: pkp/datasets 6d98f5ab (2026-11-18), PostgreSQL.
-  No request failed in any walk.
+- Walked on 2026-12-28, `main`: OJS 72ce089930 (lib/pkp 63c92db834,
+  ui-library 2d8999b9) and OMP fdaa061ad (lib/pkp d08e06d6ca, ui-library
+  f8f56a67). `stable-3_5_0`: OJS f773b2bdae and OMP 2b54ca034 (lib/pkp
+  f8d3de8bd3, ui-library 0f33b2fc). Dataset: pkp/datasets b4d5108f
+  (2026-12-27), PostgreSQL. No request failed in any walk.
 - Fix trial on the same `main` tips, OJS and OMP:
   `node bin/try-fix.js apply shared/playwright/checks/issues/review-stage-entry-page-of-no-round/fix.diff ojs omp`
   (it rebuilds the JavaScript), the walk with `PROBE_RUN=fix`, the
-  nearby cases with `MODE=nb PROBE_RUN=nb-in`, then `revert` and the
-  nearby cases again with `MODE=nb PROBE_RUN=nb-out`, each on a freshly
-  reset dataset.
+  nearby cases with `MODE=nb PROBE_RUN=nb-in`, then `revert`. The nearby
+  cases with the fix out (`MODE=nb PROBE_RUN=nb-out`) were read on the
+  same tips before the diff went in.
 - The errors are logged through Vue's error handling, not thrown as
   uncaught page errors. On `stable-3_5_0` Observed is the same as on
-  `main` except the journal editor's: no `authorResponse` or
-  `publicationId` error and no "Author Response" panel, on either
-  app.
-- Vue: `refreshComputed()` and `isDirty()` in `@vue/reactivity` 3.5.22
-  (`checkouts/ojs/node_modules`). A page of a few lines on that Vue
-  build (a heading and a list from one computed that starts throwing)
-  showed the same as steps 7, 8 and 10: the new heading over the old
-  list, and the heading over an empty list when the computed throws
-  on its first evaluation after mount.
-- Not walked: OPS with the fix in (read in the code, Proposed fix);
-  "Request Response" pressed in the "Author Response" panel kept on
-  the no-round page.
+  `main` except the journal editor's: none of the three errors and no
+  "Author Response" panel, on either app.
+- Vue: a computed that throws keeps its last value: `refreshComputed()`
+  in `@vue/reactivity` 3.5.48 (`main`) and 3.5.13 (`stable-3_5_0`), the
+  same in both. A page of a few lines on Vue 3.5.22, the build `main` had
+  on 2026-11-19, showed the same as steps 9, 10 and 12.
+- Not walked: the way back on 3.5 (the rounds fold and unfold there as on
+  `main`); OPS with the fix in (read in the code, Proposed fix);
+  "Request Response" pressed on the no-round page once the reviews are
+  in (on submission 12 it is greyed out, on the round's page as well).
 - Code reads. 3.5 (`checkouts/stable-3_5_0/{ojs,omp}/lib/ui-library`):
   `getWorkflowItem()`, `setActiveItemKey()` and the two author
   configurations' `selectedReviewRound.id` are as on `main`; the
@@ -550,7 +574,7 @@ Effort: small, because it is one check in the menu and one condition in the navi
   tagged from 3_5_0-0 on; the author configurations read the round at
   line 164 (OJS) and 75 (OMP), and `AuthorResponseRequestManager` is
   not in the editorial configurations. 3.4 and 3.3 (ui-library `stable-3_4_0`
-  ee684b34, `stable-3_3_0` 96959f9e; pkp-lib `stable-3_4_0`): no
+  a82664be, `stable-3_3_0` 7f29ba6b; pkp-lib 02ad930c96 and d37257454f): no
   `src/pages/workflow`, no side menu; the workflow's "Review" tab
   (pkp-lib `templates/controllers/tab/workflow/review.tpl`) lists
   one tab per round and selects the latest.
@@ -569,14 +593,15 @@ Effort: small, because it is one check in the menu and one condition in the navi
   status words, "Invalid review round", `workflowMenuKey`,
   `selectedReviewRound`, `getWorkflowItem`, `getPrimaryItems`,
   `setActiveItemKey`; again on 2026-11-19, adding
-  `AuthorResponseRequestManager` and the `publicationId` error, and the
-  menu words for issues updated since 2026-10-01 (nothing new). Read
-  and set aside: `pkp/pkp-lib#10933` (an OMP
-  author pressing "External Review" on a stage not yet started; closed
+  `AuthorResponseRequestManager` and the `publicationId` error, and on
+  2026-12-28, adding "Upload/Select Files", "Current Review Files For
+  Round" and the menu words for issues updated since 2026-11-19 (nothing
+  new). Read and set aside: `pkp/pkp-lib#10933` (an OMP author
+  pressing "External Review" on a stage not yet started; closed
   with a fix in February 2025, before the item with rounds became
   selectable), `pkp/pkp-lib#10771` (the address keys), `pkp/pkp-lib#10643`
   (the status sentences).
-- Unverified, none of it driven: whether a file uploaded from the
-  no-round page's "Revisions Uploaded" or "Files for Review" is
-  accepted, and where it is filed; whether "Files for Review" there
-  lists every round's files (its request carries no round).
+- Read in the code, not walked: "Files for Review" on the no-round page
+  asks for the stage's review files without naming a round
+  (`fileManagerStore.js`), so with two rounds it lists the files of both.
+  The default dataset's submissions in the Steps have one round.
