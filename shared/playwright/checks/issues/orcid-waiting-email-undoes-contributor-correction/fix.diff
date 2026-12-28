@@ -1,0 +1,52 @@
+--- a/lib/pkp/jobs/orcid/SendAuthorMail.php
++++ b/lib/pkp/jobs/orcid/SendAuthorMail.php
+@@ -54,20 +54,26 @@
+             return;
+         }
+ 
+-        if (!in_array($this->author->getData('contributorType'), ContributorType::getTypesWithOrcid()) || !$this->author->getEmail()) {
++        // The author may have been edited or removed since the job was queued
++        $author = Repo::author()->get($this->author->getId());
++        if (!$author) {
++            return;
++        }
++
++        if (!in_array($author->getData('contributorType'), ContributorType::getTypesWithOrcid()) || !$author->getEmail()) {
+             return;
+         }
+ 
+         $contextId = $this->context->getId();
+-        $publicationId = $this->author->getData('publicationId');
++        $publicationId = $author->getData('publicationId');
+         $publication = Repo::publication()->get($publicationId);
+         $submission = Repo::submission()->get($publication->getData('submissionId'));
+ 
+-        $emailToken = md5(microtime() . $this->author->getEmail());
+-        $this->author->setData('orcidEmailToken', $emailToken);
++        $emailToken = md5(microtime() . $author->getEmail());
++        $author->setData('orcidEmailToken', $emailToken);
+         $oauthUrl = OrcidManager::buildOAuthUrl(
+             'verify',
+-            ['token' => $emailToken, 'state' => $publicationId, 'author_id' => $this->author->getId()],
++            ['token' => $emailToken, 'state' => $publicationId, 'author_id' => $author->getId()],
+             $this->context
+         );
+ 
+@@ -81,7 +87,7 @@
+         $mailable->from($this->context->getData('contactEmail'), $this->context->getData('contactName'));
+ 
+         // Send to author
+-        $mailable->recipients([$this->author]);
++        $mailable->recipients([$author]);
+         $emailTemplateKey = $mailable::getEmailTemplateKey();
+         $emailTemplate = Repo::emailTemplate()->getByKey($contextId, $emailTemplateKey);
+         $mailable->body($emailTemplate->getLocalizedData('body'))
+@@ -89,7 +95,7 @@
+         Mail::send($mailable);
+ 
+         if ($this->updateAuthor) {
+-            Repo::author()->dao->update($this->author);
++            Repo::author()->dao->update($author);
+         }
+     }
+ 

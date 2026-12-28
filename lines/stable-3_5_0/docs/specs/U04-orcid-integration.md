@@ -1050,8 +1050,8 @@ are the source; badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a
 | [A32](#a32) | A Section Editor or an Assistant is offered "Send Review To ORCID" and refused with "An unexpected error has occurred." | 🐞 | user-visible | — |
 | [A33](#a33) | A user who presses "Deny" in the profile's ORCID popup is told that the ORCID credentials may be incorrect | 🐞 | minor | — |
 | [A35](#a35) | After a mistake on the registration form, a visitor who connected ORCID is asked to connect again | 🐞 | minor | — |
-| [A36](#a36) | A contributor's corrected name or email goes back to the old one when a waiting verification email leaves | 🐞 | user-visible | — |
-| [A37](#a37) | A contributor removed while their verification email waits is emailed all the same, three times | 🐞 | user-visible · crash: server | — |
+| [A36](#a36) | Contributor's corrected name and email are undone when a waiting ORCID verification email goes out | 🐞 | medium · crash: server | issues (claude), 2026-12-28 — re-verified |
+| [A37](#a37) | A contributor removed while their verification email waits is emailed all the same, three times | 🐞 | medium · crash: server | issues (claude), 2026-12-28 — re-verified |
 | [A38](#a38) | A permission withdrawn at ORCID goes unnoticed: each publish and "Save" sends the work again and adds failed jobs | 🐞 | invisible · crash: server | — |
 | [OJS1](#ojs1) | A review sent to ORCID by a journal with no country fails in the background instead of being skipped | 🐞 | low · crash: server | issues (claude), 2026-10-19 — re-verified |
 | [OPS2](#ops2) | The ORCID request emails have no rows on the preprint server's Emails screen | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
@@ -1485,19 +1485,29 @@ mistake and registering stores it. (Rule 7)
 Basis: probe, 2026-12-24. <sup>[f-a35](#fn-a35)</sup>
 
 <a id="a36"></a>
-**A36 — A contributor's corrected name or email goes back to the old one when a waiting verification email leaves** · 🐞 · user-visible.
-An editor presses "Request verification" on a contributor, notices a
-wrong address, corrects it and presses "Save". The Contributors list
-shows the new values. On an install that works its background jobs on a
-schedule or with a worker, as PKP advises for busy sites, the email is
-still waiting. When it leaves, it goes to the old address, and the
-contributor's old name and email are back on the list. Nothing on any
-screen says so. Where page requests work the jobs, as out of the box, the
-email has left before the correction, and the correction stays. (Rule 8)
-Basis: probe, 2026-12-24. <sup>[f-a36](#fn-a36)</sup>
+**A36 — Contributor's corrected name and email are undone when a waiting ORCID verification email goes out** · 🐞 · medium · crash: server.
+An editor presses "Request verification" for a contributor, then corrects
+the contributor's name, email or any other field and saves. When the
+verification email goes out it is sent to the old address, and everything
+the editor had corrected goes back to what it was. A contributor deleted
+before the email goes out is emailed all the same, three times, and the
+background job behind it fails on the server.
+
+Nothing on the workflow tells the editor, so the old name can go on to be
+published. The correction can be made again once the email has left, and
+"Resend Verification Email" then reaches the new address. A deleted
+contributor's emails cannot be stopped on screen.
+
+It happens on installs that run background jobs on a schedule or with a
+worker, as PKP advises for busy sites. The change has to be saved before the
+jobs next run. There, the automatic verification emails after an acceptance,
+where a journal or press turns them on, undo a correction in the same way.
+With the default job setting the email leaves at once and the correction
+stays. (Rule 8)
+Basis: probe, 2026-12-28. <sup>[f-a36](#fn-a36)</sup>
 
 <a id="a37"></a>
-**A37 — A contributor removed while their verification email waits is emailed all the same, three times** · 🐞 · user-visible · crash: server.
+**A37 — A contributor removed while their verification email waits is emailed all the same, three times** · 🐞 · medium · crash: server.
 On an install that works its background jobs on a schedule or with a
 worker, an editor presses "Request verification" on a contributor and
 then removes them from the submission before the email has left. The
@@ -1506,7 +1516,7 @@ submission they are no longer on: the background job fails after each
 sending and is tried again. The workflow says nothing; the Site
 Administrator's Administration › "View Failed Jobs" gains one entry.
 (Rule 8)
-Basis: probe, 2026-12-24. <sup>[f-a37](#fn-a37)</sup>
+Basis: probe, 2026-12-28. <sup>[f-a37](#fn-a37)</sup>
 
 <a id="a38"></a>
 **A38 — A permission withdrawn at ORCID goes unnoticed: each publish and "Save" sends the work again and adds failed jobs** · 🐞 · invisible · crash: server.
