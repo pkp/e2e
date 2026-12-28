@@ -1,0 +1,119 @@
+--- a/lib/pkp/api/v1/submissions/PKPSubmissionController.php
++++ b/lib/pkp/api/v1/submissions/PKPSubmissionController.php
+@@ -1334,6 +1334,13 @@
+ 
+         $versionIsMinor = $this->validateVersionIsMinor($illuminateRequest);
+ 
++        $newVersionStage = $versionStage ?? $publication->getVersion()?->stage;
++        if ($versionIsMinor && $newVersionStage && !Repo::submission()->allowsMinorVersionFrom($submission, $publication, $newVersionStage)) {
++            return response()->json([
++                'versionIsMinor' => [__('publication.revisionSignificance.minor.sourceNotNewestMajor')],
++            ], Response::HTTP_BAD_REQUEST);
++        }
++
+         $publication = $this->createNewPublicationVersionAndNotify($context, $submission, $publication, $versionStage, $versionIsMinor);
+ 
+         /** @var GenreDAO $genreDao */
+--- a/lib/pkp/classes/submission/Repository.php
++++ b/lib/pkp/classes/submission/Repository.php
+@@ -989,6 +989,22 @@
+         })->filter()); // Remove any null entries from the collection
+     }
+ 
++    /**
++     * Whether a new version copied from the given publication can be a minor version of the given stage.
++     *
++     * Minor versions belong to the newest major version of their stage and share its DOI, so they
++     * can only be copied from a version with that stage and major number.
++     */
++    public function allowsMinorVersionFrom(Submission $submission, Publication $source, VersionStage $versionStage): bool
++    {
++        $sourceVersion = $source->getVersion();
++        $newestMajor = $this->getAllVersionsByPublication($submission)
++            ->filter(fn (PublicationVersionInfo $version) => $version->stage === $versionStage)
++            ->max('majorNumbering');
++
++        return $sourceVersion?->stage === $versionStage && $sourceVersion->majorNumbering === $newestMajor;
++    }
++
+     public function getNextAvailableVersion(Submission $submission, VersionStage $versionStage, bool $isMinorChange = true): PublicationVersionInfo
+     {
+         $nextVersion = new PublicationVersionInfo($versionStage);
+--- a/lib/pkp/locale/en/submission.po
++++ b/lib/pkp/locale/en/submission.po
+@@ -3637,6 +3637,9 @@
+ msgid "publication.revisionSignificance.minor"
+ msgstr "Minor Revision"
+ 
++msgid "publication.revisionSignificance.minor.sourceNotNewestMajor"
++msgstr "A minor revision can only be copied from the newest major version of its publication stage. Choose \"Major Revision\", or copy the metadata from that version."
++
+ msgid "publication.placement"
+ msgstr "Placement"
+ 
+--- a/lib/ui-library/src/pages/workflow/composables/useWorkflowVersionForm.js
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowVersionForm.js
+@@ -254,17 +254,39 @@
+ 		};
+ 	}
+ 
+-	function updateMinorOptionAvailability(newStage) {
+-		const allowMinorVersion = publications.some(
++	// A new version can be a minor one only when it is copied from the newest
++	// major version of the chosen stage, the one whose DOI it will share
++	function isMinorVersionAllowed(newStage) {
++		const stageVersions = publications.filter(
+ 			(pub) => pub.versionStage === newStage,
+ 		);
++		const shouldCreateNewVersion =
++			modeState.isCreateMode || getField('sendToVersion')?.value === 'create';
++
++		if (!shouldCreateNewVersion) {
++			return stageVersions.length > 0;
++		}
++
++		const newestMajor = Math.max(
++			...stageVersions.map((pub) => pub.versionMajor),
++		);
++		const versionSource = getField('versionSource')?.value;
++		return stageVersions.some(
++			(pub) => pub.id === versionSource && pub.versionMajor === newestMajor,
++		);
++	}
++
++	function updateMinorOptionAvailability(newStage, {keepValue = false} = {}) {
++		const allowMinorVersion = isMinorVersionAllowed(newStage);
+ 
+ 		// Update the versionIsMinor field with the updated options availability
+ 		addFieldSelect(
+ 			'versionIsMinor',
+ 			getVersionIsMinorField({
+ 				allowMinorVersion,
+-				currentValue: allowMinorVersion.toString(),
++				currentValue: keepValue
++					? getField('versionIsMinor')?.value
++					: allowMinorVersion.toString(),
+ 			}),
+ 			{override: true},
+ 		);
+@@ -430,10 +452,17 @@
+ 	});
+ 
+ 	watch(
+-		() => getField('versionStage')?.value,
+-		(newStage) => {
++		[
++			() => getField('versionStage')?.value,
++			() => getField('versionSource')?.value,
++			() => getField('sendToVersion')?.value,
++		],
++		([newStage], [oldStage]) => {
+ 			if (!newStage) return;
+-			updateMinorOptionAvailability(newStage);
++			// Another source keeps the significance chosen, where it is still allowed
++			updateMinorOptionAvailability(newStage, {
++				keepValue: newStage === oldStage,
++			});
+ 		},
+ 		{immediate: true},
+ 	);
