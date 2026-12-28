@@ -11,21 +11,27 @@
 //      (its `redirect_uri` with `&code=abc123`).
 //   3. Registration: signed out, the journal's "Register" page, a name and an email typed, the
 //      same button and the same return (`targetOp=register`).
+//   4. Accepting an invitation: `dbarnes` invites a newcomer as Author; signed out, the emailed
+//      link's "Verify ORCID iD" and the same return (`targetOp=invitation`), then "Skip ORCID
+//      verification".
 // Each per row of ROWS: `off` is the fleet's own dead-port `[proxy]` (the Steps: ORCID cannot
 // be reached); the others are a stand-in's answer to the token request (`500`, the control
-// `401-invalid-client`, `200-token`), which needs the fleet's server started once with the
+// `401-invalid-client`, `deny` (ORCID's "Deny" return, no code, the token request refused),
+// `deny-second-query` (the same after a second `?`),
+// `200-not-json` (a proxy's HTML page answered 200), `200-token`, whose public-record requests the stand-in answers 404), which needs the fleet's server started once with the
 // stand-in's CA on PHP's scan path:
-//   D=$PWD/.reports/issues/h19b/orcid-stub
+//   D=$PWD/.reports/issues/orcid-stub
 //   node shared/playwright/checks/sync/pkp-lib-13493/orcid-token-stub.js --init --dir $D
 //   npm run probe-servers -- --stop --dataset 2
 //   PHP_INI_SCAN_DIR=:$D/php npm run probe-servers -- --start --dataset 2
 //
-// Modes (MODE): `walk` (default) the Steps, rows off,500,401-invalid-client; `nb` the neighbour
-// check for a fix trial, rows 401-invalid-client,200-token (a refusal and a success must stay
-// as they are). ROWS=… narrows; TARGETS=profile,register narrows.
+// Modes (MODE): `walk` (default) the Steps, rows off,500,401-invalid-client,deny,deny-second-query,
+// 200-not-json; `nb` the neighbour
+// check for a fix trial, rows 401-invalid-client,deny,200-token (a refusal and a success must stay
+// as they are). ROWS=… narrows; TARGETS=profile,register,invitation narrows.
 //
-//   npm run fleet-prep -- --feature issues-h19b --dataset 2 --reset
-//   STUB_DIR=$D PROBE_FEATURE=issues-h19b PROBE_AGENT=h19b node bin/probe.js all \
+//   npm run fleet-prep -- --feature <feature> --dataset 2 --reset
+//   STUB_DIR=$D PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js all \
 //     shared/playwright/checks/issues/orcid-popup-blank-when-orcid-unreachable/walk.js
 //
 // No assertions: every row is recorded (walk-<row>-<target>-<app>.json, screenshots), and the
@@ -34,17 +40,17 @@ const path = require('path');
 const {forEachApp, launch, signIn, signOut, idle, shot, record, sql, outDir} = require('../../../probe');
 const {datasetFleet} = require('../../../dataset');
 const {startStub} = require('../../sync/pkp-lib-13493/orcid-token-stub');
-const {DEAD_PROXY, setProxy, registerForm, driveReturn, firstLine} = require('./lib');
+const {DEAD_PROXY, setProxy, registerForm, driveReturn, firstLine, inviteOnScreen, wizardState} = require('./lib');
 
 const MODE = process.env.MODE || 'walk';
-const DEFAULT_ROWS = {walk: ['off', '500', '401-invalid-client'], nb: ['401-invalid-client', '200-token']}[MODE];
+const DEFAULT_ROWS = {walk: ['off', '500', '401-invalid-client', 'deny', 'deny-second-query', '200-not-json'], nb: ['401-invalid-client', 'deny', '200-token']}[MODE];
 if (!DEFAULT_ROWS) throw new Error(`MODE ${MODE}: walk | nb`);
 const ROWS = (process.env.ROWS || DEFAULT_ROWS.join(',')).split(',').filter(Boolean);
-const TARGETS = (process.env.TARGETS || 'profile,register').split(',').filter(Boolean);
+const TARGETS = (process.env.TARGETS || 'profile,register,invitation').split(',').filter(Boolean);
 const STUB_PORT = Number(process.env.STUB_PORT || 8711);
-const STUB_DIR = process.env.STUB_DIR || path.resolve('.reports/issues/h19b/orcid-stub');
+const STUB_DIR = process.env.STUB_DIR || path.resolve('.reports/issues/orcid-stub');
 const MANAGER = 'dbarnes';
-const TYPED = {givenName: 'Hana', familyName: 'Novak h19b', email: 'hana.novak.h19b@mail.test'};
+const TYPED = {givenName: 'Hana', familyName: 'Novak ir1228e', email: 'hana.novak.ir1228e@mail.test'};
 
 let stub = null;
 
@@ -83,6 +89,17 @@ forEachApp(async (app) => {
         const {table, id, settings: settingsTable} = app.contextTables;
         R.contextOrcid = sql(app, `SELECT setting_name || '=' || CASE WHEN setting_name = 'orcidClientSecret' THEN '(' || length(setting_value) || ' chars)' ELSE setting_value END FROM ${settingsTable} WHERE ${id} = (SELECT ${id} FROM ${table} WHERE path = '${app.contextPath}') AND setting_name LIKE 'orcid%' ORDER BY 1`).split('\n');
         R.userOrcidBefore = userOrcid();
+
+        let inviteLink = null;
+        if (TARGETS.includes('invitation')) {
+            try {
+                inviteLink = await inviteOnScreen(editor.page, app, {email: `ora.ir1228e.${MODE}@mail.test`, givenName: 'Ora'});
+            } catch (error) {
+                R.inviteError = firstLine(error);
+                console.log(`[${app.name}] invitation: ${R.inviteError}`);
+                await shot(editor.page, `${tag}-invite-error`).catch(() => {});
+            }
+        }
 
         for (const row of ROWS) {
             if (TARGETS.includes('profile')) {
@@ -126,6 +143,27 @@ forEachApp(async (app) => {
                 R.rows.push(facts);
                 record(name, facts);
                 console.log(`[${app.name} ${R.line}] ${MODE} ${row} register: ${facts.summary} · form ${JSON.stringify(facts.after && facts.after.form)}`);
+            }
+            if (inviteLink) {
+                const page = visitor.page;
+                await signOut(page).catch(() => {});
+                await page.goto(inviteLink);
+                await idle(page);
+                const button = page.locator('main').getByRole('button', {name: 'Verify ORCID iD', exact: true}).last();
+                await button.waitFor({timeout: 30_000}).catch(() => {});
+                const name = `${tag}-${row}-invitation`;
+                const facts = await driveReturn({app, name, row, configFile, stub, page, button, after: () => wizardState(page)});
+                facts.target = 'invitation';
+                const skip = page.getByRole('button', {name: 'Skip ORCID verification'});
+                if (await skip.isVisible().catch(() => false)) {
+                    await skip.click();
+                    await skip.waitFor({state: 'hidden', timeout: 15_000}).catch(() => {});
+                    await idle(page);
+                    facts.afterSkip = await wizardState(page);
+                }
+                R.rows.push(facts);
+                record(name, facts);
+                console.log(`[${app.name} ${R.line}] ${MODE} ${row} invitation: ${facts.summary} · ${JSON.stringify(facts.after)} · skipped to ${JSON.stringify(facts.afterSkip && facts.afterSkip.step)}`);
             }
         }
     } finally {

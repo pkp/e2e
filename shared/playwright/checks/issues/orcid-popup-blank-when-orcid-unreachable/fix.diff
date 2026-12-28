@@ -5,10 +5,10 @@
  use Carbon\Carbon;
  use GuzzleHttp\Exception\ClientException;
 +use GuzzleHttp\Exception\GuzzleException;
+ use PKP\invitation\invitations\userRoleAssignment\UserRoleAssignmentInvite;
+ use PKP\orcid\exceptions\OrcidAuthException;
  use PKP\orcid\OrcidManager;
- 
- class AuthorizeUserData
-@@ -42,6 +43,8 @@
+@@ -50,6 +51,8 @@
          $httpClient = Application::get()->getHttpClient();
  
          $errorMessages = [];
@@ -17,8 +17,28 @@
  
          // API Request: GetOAuth token and ORCID
          try {
-@@ -76,10 +79,25 @@
+@@ -91,9 +94,16 @@
+                 $errorMessages[] = 'ORCID authorization failed: ORCID token URL error: ' . $tokenResponse->getStatusCode();
+             } else {
+                 $tokenData = json_decode($tokenResponse->getBody(), true);
+-                $orcid = $tokenData['orcid'];
+-                $orcidUri = (OrcidManager::isSandbox($context) ? OrcidManager::ORCID_URL_SANDBOX : OrcidManager::ORCID_URL) . $orcid;
+-                $accessToken = $tokenData['access_token'];
++                if (empty($tokenData['orcid']) || empty($tokenData['access_token'])) {
++                    // Not ORCID's answer, e.g. the page of a proxy in between
++                    OrcidManager::logError('AuthorizeUserData::execute failed: the token response holds no iD or no access token');
++                    $tokenData = [];
++                    $errorMessages[] = 'ORCID authorization failed: ORCID sent an unexpected answer. Please try again later.';
++                } else {
++                    $orcid = $tokenData['orcid'];
++                    $orcidUri = (OrcidManager::isSandbox($context) ? OrcidManager::ORCID_URL_SANDBOX : OrcidManager::ORCID_URL) . $orcid;
++                    $accessToken = $tokenData['access_token'];
++                }
+             }
+         } catch (ClientException $exception) {
              $message = $this->getAuthErrorDisplayMessage($exception);
+@@ -103,10 +113,25 @@
+             $message = $exception->getMessage();
              OrcidManager::logError("AuthorizeUserData::execute failed:\n {$exception->getMessage()}");
              $errorMessages[] = $message;
 +        } catch (GuzzleException $exception) {
@@ -43,7 +63,7 @@
                  // API request: get user profile (for names; email; etc)
                  try {
                      $profileResponse = $httpClient->request(
-@@ -99,7 +117,7 @@
+@@ -126,7 +151,7 @@
                      } else {
                          $profileJson = json_decode($profileResponse->getBody(), true);
                      }
@@ -52,7 +72,7 @@
                      $errorMessages[] = 'Failed to fetch ORCID profile data.';
                      $profileJson = null;
                  }
-@@ -124,7 +142,7 @@
+@@ -151,7 +176,7 @@
                      } else {
                          $employmentJson = json_decode($employmentsResponse->getBody(), true);
                      }
@@ -61,7 +81,7 @@
                      $errorMessages[] = 'Failed to fetch ORCID employment data';
                      $employmentJson = null;
                  }
-@@ -133,11 +151,12 @@
+@@ -160,11 +185,12 @@
                  echo '
                      <html><body><script type="text/javascript">' .
                      $this->renderFrontendErrorNotification($errorMessages) .
@@ -79,7 +99,7 @@
                      opener.document.getElementById("orcid").value = ' . json_encode($orcidUri) . ';
                      opener.document.getElementById("connect-orcid-button").style.display = "none";
                      window.close();
-@@ -181,13 +200,17 @@
+@@ -226,13 +252,17 @@
  
      /**
       * Display frontend UI notification with contents provided errors

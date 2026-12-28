@@ -1,6 +1,6 @@
 --- a/lib/pkp/pages/orcid/OrcidHandler.php
 +++ b/lib/pkp/pages/orcid/OrcidHandler.php
-@@ -169,10 +169,9 @@
+@@ -170,10 +170,9 @@
          } elseif ($request->getUserVar('error') === 'access_denied') {
              // Handle access denied
              $this->handleUserDeniedAccess($identity, $templateMgr, $request->getUserVar('error_description'));
@@ -14,7 +14,7 @@
              (new VerifyIdentityWithOrcid($identity, $request, $depositType))
                  ->execute()
                  ->updateTemplateMgrVars($templateMgr);
-@@ -248,12 +247,32 @@
+@@ -249,12 +248,32 @@
      private function getIdentityToVerify(Request $request): ?Identity
      {
          return match (OrcidDepositType::tryFrom($request->getUserVar('itemType'))) {

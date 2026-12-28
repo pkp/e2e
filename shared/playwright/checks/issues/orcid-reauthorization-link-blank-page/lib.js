@@ -20,13 +20,13 @@ const SUBJECT = {
  * public API, OrcidManager::ORCID_API_SCOPE_PUBLIC "/authenticate", the expiry in
  * Carbon::toDateTimeString()'s shape about 20 years ahead). Portable SQL.
  */
-function seedPublicVerifiedOrcid(app, submissionId, email) {
+function seedPublicVerifiedOrcid(app, submissionId, email, id = '0000-0002-1825-0097') {
     const statement = `INSERT INTO author_settings (author_id, locale, setting_name, setting_value)
 SELECT a.author_id, '', v.setting_name, v.setting_value
 FROM authors a
 JOIN submissions s ON s.current_publication_id = a.publication_id
 CROSS JOIN (
-  SELECT 'orcid' AS setting_name, 'https://sandbox.orcid.org/0000-0002-1825-0097' AS setting_value
+  SELECT 'orcid' AS setting_name, 'https://sandbox.orcid.org/${id}' AS setting_value
   UNION ALL SELECT 'orcidIsVerified', '1'
   UNION ALL SELECT 'orcidAccessToken', '00000000-1111-2222-3333-444444444444'
   UNION ALL SELECT 'orcidAccessScope', '/authenticate'
@@ -203,4 +203,194 @@ async function requestVerificationOnScreen(page, app, submissionId, name, rec) {
     return out;
 }
 
-module.exports = {T, sleep, flat, SUBJECT, seedPublicVerifiedOrcid, orcidRows, publishOnScreen, awaitMail, readOrcidLink, openReturn, requestVerificationOnScreen};
+/** Per version alike: the dataset's reviewer whose submitted review goes to ORCID (OJS). */
+const REVIEWER = {sid: 7, username: 'phudson', email: 'phudson@mailinator.com', name: 'Paul Hudson'};
+
+/**
+ * Settings › Users & Roles › "ORCID": tick "Enable ORCID functionality", "ORCID API" "Member
+ * Sandbox", a Client ID and Secret, the "City" (a review is sent only when the journal has
+ * one), "Save". Returns the save's answer and what is stored.
+ */
+async function setOrcidMember(page, app, rec, {city = null} = {}) {
+    await page.goto(app.url(`/index.php/${app.contextPath}/management/settings/access`));
+    await idle(page);
+    await page.getByRole('tab', {name: 'ORCID', exact: true}).click();
+    const panel = page.locator('[id="orcidSettings"]');
+    const box = panel.getByRole('checkbox', {name: 'Enable ORCID functionality'});
+    await box.waitFor({state: 'visible', timeout: T});
+    if (!(await box.isChecked())) await box.check();
+    await panel.locator('select[name="orcidApiType"]').selectOption('memberSandbox');
+    await panel.locator('input[name="orcidClientId"]').fill('APP-0000000000000000');
+    await panel.locator('input[name="orcidClientSecret"]').fill('00000000-0000-0000-0000-000000000000');
+    if (city) await panel.locator('input[name="orcidCity"]').fill(city);
+    const saved = page.waitForResponse((r) => /\/api\/v1\/contexts\/\d+/.test(r.url()) && r.request().method() !== 'GET', {timeout: T}).catch(() => null);
+    await panel.getByRole('button', {name: 'Save', exact: true}).click();
+    const r = await saved;
+    const out = {save: r ? r.status() : null, saved: await page.locator('[role="status"]:has-text("Saved")').first().waitFor({timeout: 10_000}).then(() => true, () => false)};
+    rec('orcid-settings', await screen(page));
+    out.stored = sql(app, `select setting_name, setting_value from ${app.contextTables.settings} where setting_name in ('orcidEnabled','orcidApiType','orcidClientId','orcidCity') order by 1`);
+    return out;
+}
+
+/**
+ * As seedPublicVerifiedOrcid(), for a reviewer: the same values on the user, as
+ * VerifyIdentityWithOrcid::saveIdentityData() stores a user's (user_settings, locale '').
+ */
+function seedPublicVerifiedReviewer(app, username) {
+    const statement = `INSERT INTO user_settings (user_id, locale, setting_name, setting_value)
+SELECT u.user_id, '', v.setting_name, v.setting_value
+FROM users u
+CROSS JOIN (
+  SELECT 'orcid' AS setting_name, 'https://sandbox.orcid.org/0000-0002-1694-233X' AS setting_value
+  UNION ALL SELECT 'orcidIsVerified', '1'
+  UNION ALL SELECT 'orcidAccessToken', '00000000-1111-2222-3333-444444444444'
+  UNION ALL SELECT 'orcidAccessScope', '/authenticate'
+  UNION ALL SELECT 'orcidRefreshToken', '55555555-6666-7777-8888-999999999999'
+  UNION ALL SELECT 'orcidAccessExpiresOn', '2046-10-01 00:00:00'
+) v
+WHERE u.username = '${username}';`;
+    const result = sql(app, statement);
+    return {statement, result, rows: reviewerRows(app, username)};
+}
+
+/** The user's ORCID settings, as lines. */
+function reviewerRows(app, username) {
+    return sql(app, `select setting_name, setting_value from user_settings where setting_name like 'orcid%' and user_id=(select user_id from users where username='${username}') order by 1`).split('\n');
+}
+
+/**
+ * The submission's Reviewers table, the reviewer's "More Actions" › "Send Review To ORCID" ›
+ * "OK", as the signed-in editor. Returns the answers and what the screen said; never throws.
+ */
+async function sendReviewOnScreen(page, app, submissionId, name, rec, tag) {
+    const out = {};
+    try {
+        await page.goto('about:blank');
+        await page.goto(app.url(`/index.php/${app.contextPath}/dashboard/editorial?workflowSubmissionId=${submissionId}`));
+        const row = page.locator('[data-cy="reviewer-manager"]').first().getByRole('row').filter({hasText: name}).first();
+        await row.waitFor({timeout: T});
+        await idle(page);
+        await row.getByRole('button', {name: 'More Actions'}).click();
+        const item = page.getByRole('menuitem', {name: 'Send Review To ORCID', exact: true});
+        out.offered = await item.waitFor({timeout: 5000}).then(() => true, () => false);
+        if (!out.offered) return out;
+        await item.click();
+        const w = page.getByRole('dialog', {name: 'Send Review To ORCID'}).last();
+        await w.waitFor({timeout: T});
+        out.question = flat(await w.innerText(), 200);
+        const answered = page.waitForResponse((r) => /sendToOrcid/i.test(r.url()), {timeout: T}).catch(() => null);
+        await w.getByRole('button', {name: 'OK', exact: true}).click();
+        const r = await answered;
+        out.answer = r ? r.status() : null;
+        await w.waitFor({state: 'hidden', timeout: T}).catch(() => { out.windowStays = true; });
+        await idle(page);
+        const s = await screen(page);
+        out.notices = s.notices;
+        rec(`${tag}-sent`, s);
+    } catch (e) {
+        out.error = flat(e.message, 400);
+    }
+    return out;
+}
+
+/** Load the journal's page until the job queue is empty; returns what is left and what failed. */
+async function workQueue(page, app, rounds = 25) {
+    for (let i = 0; i < rounds && Number(sql(app, 'select count(*) from jobs')); i++) {
+        await page.goto(app.url(`/index.php/${app.contextPath}`)).catch(() => {});
+        await idle(page).catch(() => {});
+    }
+    return {left: Number(sql(app, 'select count(*) from jobs')), failed: Number(sql(app, 'select count(*) from failed_jobs'))};
+}
+
+/** MODE=granted: the second contributor added to the submission, and the iD their verification holds. */
+const SECOND = {given: 'Lea', family: 'Second', name: 'Lea Second', email: 'lea.second@mailinator.com', country: 'Canada', id: '0000-0001-5109-3700'};
+
+/** The submission's Contributors page, as the signed-in editor. */
+async function openContributorsPage(page, app, submissionId) {
+    await page.goto('about:blank');
+    await page.goto(app.url(`/index.php/${app.contextPath}/dashboard/editorial?workflowSubmissionId=${submissionId}`));
+    await idle(page);
+    await page.getByRole('link', {name: 'Contributors', exact: true}).first().click();
+    await page.getByRole('button', {name: 'Add Contributor'}).first().waitFor({timeout: T});
+    await idle(page);
+}
+
+/** "Add Contributor" with a plain Person holding the "Author" role, "Save". Returns the answer. */
+async function addContributorOnScreen(page, app, submissionId, who) {
+    await openContributorsPage(page, app, submissionId);
+    await page.getByRole('button', {name: 'Add Contributor', exact: true}).last().click();
+    const dlg = page.getByRole('dialog', {name: 'Add Contributor'});
+    await dlg.locator('input[name="email"]').waitFor({timeout: T});
+    await idle(page);
+    const person = dlg.getByRole('radio', {name: 'Person', exact: true});
+    if (await person.count()) await person.check();
+    await dlg.locator('input[name^="givenName"]').first().fill(who.given);
+    await dlg.locator('input[name^="familyName"]').first().fill(who.family);
+    await dlg.locator('input[name="email"]').fill(who.email);
+    await dlg.locator('select[name="country"]').selectOption({label: who.country});
+    const box = dlg.getByRole('checkbox', {name: 'Author', exact: true});
+    if (await box.count()) await box.first().check();
+    else await dlg.getByRole('radio', {name: 'Author', exact: true}).first().check();
+    const answer = page.waitForResponse((r) => /\/contributors(\?|$)/.test(r.url()) && r.request().method() === 'POST', {timeout: T}).catch(() => null);
+    await dlg.getByRole('button', {name: 'Save', exact: true}).click();
+    const r = await answer;
+    await dlg.waitFor({state: 'hidden', timeout: T}).catch(() => {});
+    return {status: r ? r.status() : null};
+}
+
+/** The contributor's "ORCID iD" field: "Delete" › "Yes". Returns what the field and the request showed; never throws. */
+async function deleteIdOnScreen(page, app, submissionId, name, rec) {
+    const out = {};
+    try {
+        await openContributorsPage(page, app, submissionId);
+        const {deleteOrcid} = require(path.resolve(__dirname, '../../../../../apps/ojs/playwright/pages/OrcidPages.js'));
+        await page.locator('.listPanel__item').filter({hasText: name}).first().getByRole('button', {name: 'Edit', exact: true}).click();
+        const modal = page.locator('[data-cy="active-modal"]').filter({has: page.locator('[id^="contributor-givenName"]')}).last();
+        await modal.locator('[id^="contributor-givenName"]').first().waitFor({timeout: T});
+        const field = modal.locator('.pkpFormField').filter({hasText: 'ORCID iD'}).first();
+        out.fieldBefore = flat(await field.innerText(), 1200);
+        rec('field-before-delete', await screen(page));
+        out.answer = (await deleteOrcid(page, field)).status();
+        await idle(page);
+        out.fieldAfter = flat(await field.innerText().catch(() => null), 1200);
+    } catch (e) {
+        out.error = flat(e.message, 400);
+    }
+    rec('id-deleted', await screen(page).catch(() => null));
+    return out;
+}
+
+/**
+ * The full stand-in for ORCID (checks/U04/I1228/orcid-stub.js) in a process of its own: `set()`
+ * switches its answers, `requests(from)` reads what it was asked. The fleet's PHP must trust its CA
+ * (PHP_INI_SCAN_DIR=:<dir>/php at the server's start) and its [proxy] lines point at it.
+ */
+async function startOrcid(dir, port, json) {
+    const fs = require('fs');
+    const {spawn} = require('child_process');
+    fs.rmSync(json, {force: true});
+    const child = spawn(process.execPath, [path.resolve(__dirname, '../../U04/I1228/orcid-stub.js'), '--dir', dir, '--port', String(port), '--json', json], {stdio: ['ignore', 'pipe', 'inherit']});
+    await new Promise((resolve, reject) => {
+        child.stdout.once('data', resolve);
+        child.once('exit', (code) => reject(new Error(`the stand-in stopped: ${code}`)));
+    });
+    return {
+        url: `http://127.0.0.1:${port}`,
+        set: (query) => fetch(`http://127.0.0.1:${port}/__stub/answer?${query}`).then((r) => r.json()),
+        requests: (from = 0) => (fs.existsSync(json) ? fs.readFileSync(json, 'utf8').split('\n').filter(Boolean).slice(from).map((l) => JSON.parse(l)).map((e) => `${e.method} ${e.path} ${e.status}`) : []),
+        stop: () => child.kill(),
+    };
+}
+
+/** A local port nothing listens on: the install's requests to ORCID fail to connect. */
+const DEAD_PROXY = 'http://127.0.0.1:9';
+
+/** Point the install's `[proxy]` at `url`; returns the address it held. */
+function setProxy(configFile, url) {
+    const fs = require('fs');
+    const before = fs.readFileSync(configFile, 'utf8');
+    fs.writeFileSync(configFile, before.replace(/^(https?_proxy)\s*=.*$/gm, `$1 = "${url}"`));
+    return (before.match(/^http_proxy\s*=\s*"?([^"\n]*)"?/m) || [])[1] || null;
+}
+
+module.exports = {DEAD_PROXY, setProxy, SECOND, addContributorOnScreen, deleteIdOnScreen, startOrcid, REVIEWER, setOrcidMember, seedPublicVerifiedReviewer, reviewerRows, sendReviewOnScreen, workQueue, T, sleep, flat, SUBJECT, seedPublicVerifiedOrcid, orcidRows, publishOnScreen, awaitMail, readOrcidLink, openReturn, requestVerificationOnScreen};

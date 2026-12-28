@@ -79,6 +79,9 @@ const ANSWERS = {
             orcid: '0000-0001-2345-6789',
         }),
     },
+    // Not ORCID's answer at all: the page a proxy or a maintenance screen in between puts up,
+    // answered 200 (U04 A18 issue walk, 2026-12-28).
+    '200-not-json': {status: 200, type: 'text/html;charset=UTF-8', body: '<html><body><h1>Service under maintenance</h1></body></html>'},
     // The same success with the scope ORCID grants a member-API client, so a walk on a
     // member-API journal reaches the work deposit instead of the "Requesting updated ORCID
     // record access" email the public scope brings (U04 issue walks, 2026-10-19).

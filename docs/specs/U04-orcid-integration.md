@@ -1028,11 +1028,11 @@ are the source; badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a
 | [A5](#a5) | A contributor's ORCID iD field shows a refused verification request as sent, and a refused delete as done | 🐞 | medium | issues (claude), 2026-11-27 — re-verified |
 | [A8](#a8) | A press's or preprint server's ORCID verification failure page says to contact "the journal manager" | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A11](#a11) | In 32 interface languages, both ORCID settings tabs carry the name of the retired ORCID Profile plugin | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
-| [A14](#a14) | A contributor following the "Requesting updated ORCID record access" link gets a blank page and can never allow deposits | 🐞 | medium · crash: server | issues (claude), 2026-10-07 — re-verified |
+| [A14](#a14) | A contributor following the "Requesting updated ORCID record access" link gets a blank page and cannot allow deposits on their own | 🐞 | medium · crash: server | issues (claude), 2026-12-28 — re-verified |
 | [A15](#a15) | The "ORCID Authorization" page's browser tab shows only "\| {journal name}" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
 | [A16](#a16) | "All" under "ORCID request log" writes the feature's informational entries in place of its errors | 🐞 | invisible | — |
 | [A17](#a17) | Saving a journal's locked ORCID tab leaves ORCID on, with no Client ID, after the site-wide ORCID switch is turned off | 🐞 | medium | issues (claude), 2026-10-19 — re-verified |
-| [A18](#a18) | The ORCID sign-in popup stays open on a blank page, saying nothing, when ORCID cannot be reached or fails | 🐞 | medium · crash: both | issues (claude), 2026-10-19 — re-verified |
+| [A18](#a18) | The ORCID sign-in popup stays open on a blank page, saying nothing, when ORCID cannot be reached or fails | 🐞 | medium · crash: both | issues (claude), 2026-12-28 — re-verified |
 | [A21](#a21) | The "Requesting updated ORCID record access" email asks contributors for "updateded permissions" | 🐞 | low | issues (claude), 2026-10-19 — re-verified |
 | [A22](#a22) | The ORCID authorization page never tells a contributor their published work is going to their record | 🐞 | low | issues (claude), 2026-10-19 — re-verified |
 | [A23](#a23) | An edit to a published article's or preprint's metadata no longer reaches its contributors' ORCID records | 🐞 | medium | issues (claude), 2026-12-07 — re-verified |
@@ -1214,24 +1214,25 @@ contributor field already allows the same removal.
 Basis: probe, 2026-10-01. <sup>[f-a13](#fn-a13)</sup>
 
 <a id="a14"></a>
-**A14 — A contributor following the "Requesting updated ORCID record access" link gets a blank page and can never allow deposits** · 🐞 · medium · crash: server.
-A journal that moves from ORCID's public API to its member API needs
-wider permission from contributors who verified their iD before the
-move. When such a contributor's article is published, the journal emails
-them "Requesting updated ORCID record access", with a link to ORCID's
-sign-in. When ORCID sends them back to the journal, the app fails on the
-server and the browser shows a blank page, whether they pressed
-"Authorize" or "Deny". Nothing is stored, so the article never reaches
-their ORCID record, and every later click fails the same way. The fix
-touches two shared classes, and its success path can only be tested
-against ORCID's member sandbox.
+**A14 — A contributor following the "Requesting updated ORCID record access" link gets a blank page and cannot allow deposits on their own** · 🐞 · medium · crash: server.
+A journal that moves from ORCID's public API to its member API needs wider
+permission from contributors who verified their iD before the move. When
+such a contributor's article is published, the journal emails them
+"Requesting updated ORCID record access", with a link to ORCID's sign-in.
+When ORCID sends them back to the journal, the app fails on the server and
+the browser shows a blank page, whether they pressed "Authorize" or "Deny".
 
-On a journal a reviewer gets the same email when their review is to be
-sent, and their link works. But a reviewer who presses "Deny" and then
-opens the link again, to authorize this time, gets the same blank page.
-(Rules 11, 12a)
+Nothing is stored, so the article never reaches their ORCID record, and
+every later click on the link fails the same way. The contributor cannot get
+past it alone; a journal manager can, one contributor at a time. The fix
+touches two shared classes. With it in, "Authorize" stores the wider
+permission and sends the article.
+
+On a journal, a reviewer in the same position gets this email when their
+review is confirmed or sent to ORCID, and when the article is published. The
+link in the newest email works. The link of an older email, or one opened
+again after "Deny", ends on the same blank page. (Rules 11, 12a)
 Basis: probe, 2026-12-28. <sup>[f-a14](#fn-a14)</sup>
-Report: refresh owed — the drive of 2026-12-28 walked the reviewer's link, which the report has as a code reading: a fresh link works and the review is sent, the same link after "Authorize" works again, where the report says a used one answers the blank page, and after "Deny" it does answer the blank page; this rests on `OrcidHandler::updateScope()`, `getReviewerToVerify()`, `handleUserDeniedAccess()` and `VerifyIdentityWithOrcid`, which the report names or proposes to change (2026-12-28)
 
 <a id="a15"></a>
 **A15 — The "ORCID Authorization" page's browser tab shows only "| {journal name}"** · 🐞 · low.
@@ -1282,28 +1283,23 @@ Basis: probe, 2026-10-19. <sup>[f-a17](#fn-a17)</sup>
 
 <a id="a18"></a>
 **A18 — The ORCID sign-in popup stays open on a blank page, saying nothing, when ORCID cannot be reached or fails** · 🐞 · medium · crash: both.
-A user who signs in at ORCID from the profile's "Create or Connect your
-ORCID iD" (or "Authorize and Connect your ORCID iD"), or from a journal's
-registration page, is sent back to the journal in the popup. If at that
-moment ORCID's service cannot be reached, or answers with a failure of its
-own, the app fails on the server: the popup stays open on a blank page, and
-the profile or the registration form under it says nothing. Nothing is
-stored. When ORCID refuses the journal's credentials instead, the popup
-closes and the profile shows "ORCID authorization failed:"; the user
-expected the same kind of answer here. The registration page does not get
-that refusal notice either. When ORCID refuses the journal's credentials
-there, when the visitor presses "Deny", or when ORCID refuses to give their
-record after a good sign-in, the popup's own script fails in the browser,
-and the popup stays blank just the same. It happens only on a journal, press
-or server that has ORCID switched on. On an install whose server cannot
-reach ORCID at all (a firewall on outbound traffic, a wrong proxy), every
-attempt fails this way.
+After signing in at ORCID in a popup, a user is sent back to the journal,
+whose server then asks ORCID for their iD. This happens on the profile
+("Create or Connect your ORCID iD"), on a journal's registration page and at
+"Verify ORCID iD" while accepting an invitation. If the server cannot reach
+ORCID, or gets a failure for an answer, the app fails: the popup stays open
+on a blank page, the page under it says nothing, and nothing is stored.
 
-A person accepting an invitation meets the server's failure too, from
-"Verify ORCID iD": the popup stays blank and the step says nothing. "Skip
-ORCID verification" still takes them to the next step. (Rules 5, 7)
+The registration page has a second fault, with ORCID up and working. When
+ORCID refuses the journal's credentials, when the visitor presses "Deny", or
+when ORCID refuses to give their record, the popup's script fails in the
+browser and the popup stays blank. In the first two cases the profile and
+the invitation close the popup and show "ORCID authorization failed:" with a
+reason.
+
+Only a journal, press or server with ORCID switched on is affected. The
+proposed fix covers both faults. (Rules 5, 7)
 Basis: probe, 2026-12-28. <sup>[f-a18](#fn-a18)</sup>
-Report: refresh owed — the drive of 2026-12-28 widened the reach: the accept wizard (`targetOp=invitation`), which the report has as a code reading, fails the same way with ORCID unreachable or failing, and "Skip ORCID verification" goes on; on the registration page a visitor's "Deny" and a record ORCID refuses to give end in the script failure of `renderFrontendErrorNotification()`; and the profile's "Deny" does answer "ORCID API credentials may be incorrect.", which the report calls probable (entry A33); all in `AuthorizeUserData::execute()` (2026-12-28)
 
 <a id="a19"></a>
 **A19 — "Delete" beside a verified iD, and a completed ORCID sign-in, discard the Identity tab's unsaved changes without asking** · ❓ · minor.
@@ -2955,7 +2951,10 @@ now `/activities/update`, and the review was sent; returned again, the
 same. Returned with `error=access_denied` it answered 200 and the page
 said that access was denied, the iD kept, the token and the email token
 gone (`handleUserDeniedAccess()`); the same address then returned with a
-code answered 500 with an empty page.
+code answered 500 with an empty page. Walked the same day for the report
+(OJS, `main` and 3.5): the first email's address answers the same 500 once
+a second email is out, and after "Deny" "Send Review To ORCID" sends no
+email.
 Issue report: [pkp-e2e#932](https://github.com/pkp/e2e/issues/932) ([docs/issues/U04-A14-orcid-reauthorization-link-blank-page.md](../issues/U04-A14-orcid-reauthorization-link-blank-page.md)).
 
 <a id="fn-a15"></a>
@@ -3318,6 +3317,12 @@ and requests a token without a code; the refusal was the stand-in's
 (400), and `getAuthErrorDisplayMessage()` gives this text for any refusal
 but a 401 that names its error. What ORCID itself answers to such a
 request was not seen.
+A production log in `pkp/pkp-lib#13976` shows ORCID adding its "Deny"
+behind a second `?`. Returned in that form (walked 2026-12-28 on `main`,
+OJS, OMP and OPS, for the report on A18), the profile's popup instead
+stayed blank on a 500, "Invalid targetOp", and the wizard said
+"Invitation could not be found. Reload the page and try again.". Which
+form ORCID's live service uses is unverified.
 
 <a id="fn-a34"></a>
 **f-a34** — Live-probed 2026-12-28 (OJS, OMP, OPS, two runs each; note r,

@@ -10,11 +10,15 @@
 //     which answers the token request with the row's status and body (its header says how
 //     the fleet's server is started so PHP trusts it).
 const fs = require('fs');
-const {screen, shot, serverLog, outFile} = require('../../../probe');
+const {idle, screen, shot, serverLog, outFile} = require('../../../probe');
 const {stubOrcidSite} = require('../../../support/orcid');
 
 const DEAD_PROXY = 'http://127.0.0.1:9';
 const CODE = 'abc123';
+const DENIAL = 'error=access_denied&error_description=User%20denied%20access';
+/** ORCID's "Deny": no code comes back, and the token request made without one is refused. */
+const standInAnswer = (row) => (row.startsWith('deny') ? '400-invalid-grant' : row);
+const T = 30_000;
 const TELLS = '[role="alert"], [role="status"], [role="alertdialog"], [role="dialog"], .app__notifications .pkpNotification, .pkp_notification, .ui-pnotify';
 
 const firstLine = (error) => String((error && error.message) || error).split('\n')[0];
@@ -86,7 +90,7 @@ async function registerForm(page) {
  * @param {object} o
  * @param {object} o.app the probe bag
  * @param {string} o.name the record's name
- * @param {string} o.row `off` | a stand-in answer name
+ * @param {string} o.row `off` | `deny`, `deny-second-query` (ORCID's "Deny" answer in place of the code, after `&` or a second `?`) | a stand-in answer name
  * @param {string} o.configFile the fleet's config
  * @param {object|null} o.stub the started stand-in (null when every row is `off`)
  * @param {import('@playwright/test').Page} o.page the page holding the button
@@ -94,7 +98,7 @@ async function registerForm(page) {
  * @param {() => Promise<object>} o.after what the page holds afterwards
  */
 async function driveReturn({app, name, row, configFile, stub, page, button, after}) {
-    const facts = {row, tokenEndpoint: row === 'off' ? `no stand-in: [proxy] ${DEAD_PROXY} (nothing listens)` : `${stub.answers[row].status} ${stub.answers[row].body}`};
+    const facts = {row, tokenEndpoint: row === 'off' ? `no stand-in: [proxy] ${DEAD_PROXY} (nothing listens)` : `${stub.answers[standInAnswer(row)].status} ${stub.answers[standInAnswer(row)].body}`};
     const dialogs = [];
     const onDialog = (dialog) => {
         dialogs.push({type: dialog.type(), message: dialog.message()});
@@ -131,7 +135,7 @@ async function driveReturn({app, name, row, configFile, stub, page, button, afte
             setProxy(configFile, DEAD_PROXY);
         } else {
             setProxy(configFile, stub.proxyUrl);
-            stub.setAnswer(row);
+            stub.setAnswer(standInAnswer(row));
         }
         await stubOrcidSite(context);
         facts.buttonPressed = (await button.innerText({timeout: 10_000}).catch(() => null)) || null;
@@ -149,7 +153,8 @@ async function driveReturn({app, name, row, configFile, stub, page, button, afte
         const redirectUri = authorize.searchParams.get('redirect_uri');
         facts.redirectUri = redirectUri ? redirectUri.replace(/^https?:\/\/[^/]+/, '') : null;
         if (!redirectUri) throw new Error('the popup address carries no redirect_uri');
-        const returnUrl = `${redirectUri}${redirectUri.includes('?') ? '&' : '?'}code=${CODE}`;
+        // `deny-second-query`: as a production log in pkp/pkp-lib#13976 shows ORCID sending it
+        const returnUrl = row === 'deny-second-query' ? `${redirectUri}?${DENIAL}` : `${redirectUri}${redirectUri.includes('?') ? '&' : '?'}${row === 'deny' ? DENIAL : `code=${CODE}`}`;
         facts.returnUrl = returnUrl.replace(/^https?:\/\/[^/]+/, '');
 
         const baseline = new Set((await tells(page)).map((tell) => tell.text));
@@ -162,7 +167,12 @@ async function driveReturn({app, name, row, configFile, stub, page, button, afte
         const answered = context.waitForEvent('response', {predicate: (response) => /\/orcid\/authorizeOrcid/.test(response.url()), timeout: 115_000}).catch((error) => {
             facts.navigation = firstLine(error);
         });
-        await popup.evaluate((url) => window.location.assign(url), returnUrl).catch(() => {});
+        if (row === 'deny-second-query') {
+            await popup.evaluate((url) => window.location.assign(url), returnUrl).catch(() => {});
+        } else {
+            // the Steps' own console line
+            await popup.evaluate((added) => { location.href = new URLSearchParams(location.search).get('redirect_uri') + added; }, `&${row === 'deny' ? DENIAL : `code=${CODE}`}`).catch(() => {});
+        }
         await answered;
 
         // the page under the popup, watched for six seconds: a notice lives five
@@ -211,4 +221,47 @@ async function driveReturn({app, name, row, configFile, stub, page, button, afte
     return facts;
 }
 
-module.exports = {DEAD_PROXY, setProxy, tells, logSince, registerForm, driveReturn, firstLine};
+/**
+ * Settings › Users & Roles › "Invite to a role": a newcomer's address and name, a role, "Save And
+ * Continue", "Invite user to the role". Returns the emailed "accept" address.
+ */
+async function inviteOnScreen(page, app, {email, givenName}) {
+    await page.goto(app.url(`/index.php/${app.contextPath}/management/settings/access`));
+    await page.getByRole('button', {name: 'Invite to a role'}).click({timeout: T});
+    await page.getByLabel(/Search for a user by email address/).fill(email);
+    await page.getByRole('button', {name: 'Search User', exact: true}).click();
+    await page.getByRole('heading', {name: /Enter details/}).waitFor({timeout: T});
+    await idle(page);
+    await page.getByLabel(/^Given Name/).first().fill(givenName);
+    const rows = page.getByRole('row').filter({has: page.getByLabel(/^Select a new role/)});
+    if (!(await rows.count())) await page.getByRole('button', {name: 'Add Another Role'}).click();
+    const row = rows.last();
+    await row.getByLabel(/^Select a new role/).selectOption({label: 'Author'});
+    await row.getByRole('textbox').fill(new Date().toISOString().slice(0, 10));
+    const masthead = row.getByRole('combobox').last();
+    if (await masthead.isEnabled()) await masthead.selectOption({label: 'Does not appear on the masthead'}).catch(() => {});
+    const since = new Date();
+    await page.getByRole('button', {name: 'Save And Continue'}).click();
+    const subject = page.getByLabel(/^Subject/);
+    await subject.waitFor({timeout: T});
+    // The email's text comes with a request of its own.
+    await page.waitForFunction((e) => !!e.value, await subject.elementHandle(), {timeout: T});
+    await idle(page);
+    await page.getByRole('button', {name: 'Invite user to the role'}).click();
+    await page.getByRole('dialog').filter({hasText: 'Invitation Sent'}).waitFor({timeout: T});
+    const mail = await app.fleetMail.find({to: email, since, timeoutMs: T});
+    const html = (await app.fleetMail.fullMessage(mail.ID)).HTML || '';
+    const link = (html.match(/href=['"]([^'"]*\/invitation\/accept\?[^'"]+)['"]/i) || [])[1];
+    if (!link) throw new Error('the invitation email holds no accept link');
+    return link.replace(/&amp;/g, '&');
+}
+
+/** The accept page's own state: its step heading and what its main area says. */
+async function wizardState(page) {
+    return {
+        step: ((await page.locator('h2').filter({hasText: /^\s*STEP/}).first().innerText({timeout: 5000}).catch(() => null)) || '').replace(/\s+/g, ' ').trim() || null,
+        main: clip(((await page.locator('main').first().innerText({timeout: 5000}).catch(() => null)) || '').replace(/\s+/g, ' ').trim(), 400),
+    };
+}
+
+module.exports = {inviteOnScreen, wizardState, DEAD_PROXY, setProxy, tells, logSince, registerForm, driveReturn, firstLine};
