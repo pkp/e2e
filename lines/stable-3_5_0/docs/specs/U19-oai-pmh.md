@@ -259,13 +259,12 @@ Metadata Format" with its XML. Element by element, top to bottom:
 | abstract | the abstract, its formatting removed; empty when there is none <sup>td2</sup> <sup>v</sup> |
 
 **The JATS record** {OJS} (`jats`): the article as a JATS document. An
-article with an XML galley whose file is a JATS document and whose
-component is a main text is handed out as that file, its front matter
-brought up to date from the journal; one with no such galley as the
-document the "JATS Template Plugin" generates for the version ([JATS &
-Body Text](U48-jats-and-body-text.md#generated)) (Rule 22). Either way
-the record carries: <sup>td11</sup> <sup>td12</sup> <sup>h</sup>
-<sup>q5</sup>
+article with an XML galley of a main component (Rule 22) whose file is a
+JATS document is handed out as that file, its front matter brought up to
+date from the journal; one with no such galley as the document the "JATS
+Template Plugin" generates for the version ([JATS & Body
+Text](U48-jats-and-body-text.md#generated)). Either way the record
+carries: <sup>td11</sup> <sup>td12</sup> <sup>h</sup> <sup>q5</sup>
 
 - the submission's language, the title, the keywords, the abstract and
   the section;
@@ -341,18 +340,18 @@ message. <sup>m</sup>
    describes, shown by a browser as the page of "The browser view".
    <sup>a</sup>
 2. **How a request is read.** A request's name and arguments are read
-   from the address, or from a form sent to it. A request with a name
-   or argument it does not take is refused, as the table "Errors" says;
-   the answer to a refused name or a wrong argument does not repeat the
-   request's arguments. In an address, a name or argument given twice is
-   refused too, the argument by name; in a form the last one counts.
+   from the address, or from a form sent by a typed command
+   <sup>td17</sup>. A request with a name or argument it does not take
+   is refused, as the table "Errors" says; the answer to a refused name
+   or a wrong argument does not repeat the request's arguments. In an
+   address, a name or argument given twice is refused too, the argument
+   by name; in a form the last one counts.
    <sup>td17</sup> <sup>c</sup> <sup>m</sup>
    - 2a. A form sent to the plain address of a journal with more than
      one language, or of such a site, is answered "Illegal OAI verb" ⚠
-     [A29](#a29): the request is sent on to the address with a language
-     in it (Rule 19a), and what the form held is lost. The same form sent
-     to `{journal address}/en/oai`, or to a journal with one language, is
-     answered. <sup>td17</sup>
+     [A29](#a29): the request is sent on (Rule 19a) without what the
+     form held. Sent to `{journal address}/en/oai`, or to a journal with
+     one language, the form is answered. <sup>td17</sup>
 3. **What a journal lists.** A journal's address lists one record per
    published article of that journal, which on a journal is always one in
    a published issue. An article still in the workflow, one scheduled in
@@ -639,13 +638,14 @@ message. <sup>m</sup>
       uploaded JATS XML documents" ticked as well, an article with a JATS
       galley is refused too, with the same message. <sup>td11</sup>
 22. **"Ignore uploaded JATS XML documents"** {OJS}. Unticked, the `jats`
-    record of an article with an XML galley whose file is a JATS document
-    and whose component is a main text is that file (22a); of several
-    such galleys the first is taken. Ticked, or with no such galley, it is
-    the generated document (22b). A file uploaded on the workflow's "JATS
-    XML" page, or a JATS galley with the component "Other", is not used:
-    the record is the generated document. <sup>td12</sup> <sup>h</sup>
-    <sup>q5</sup>
+    record of an article with an XML galley of a main component whose file
+    is a JATS document is that file (22a); of several such galleys the
+    first is taken. A main component has "File Metadata" "Document" and
+    no "File Type" box ticked (Settings › Workflow › "Submission" ›
+    "Components"): on a new journal "Article Text", not "Other". Ticked,
+    or with no such galley, it is the generated document (22b); a file on
+    the workflow's "JATS XML" page is not used. <sup>td12</sup>
+    <sup>h</sup> <sup>q5</sup>
     - 22a. Of an uploaded file, the body, the back matter, the
       contributors and their affiliations are the file's own, whatever
       the journal holds. The journal's data replace the file's title and
@@ -917,9 +917,10 @@ accounts, their passwords and the tooling recipe are in the footnote. <sup>s</su
      "Title" reads "Tidal Patterns", "Author or Creator" "Author, Ada",
      "Description" "Tides follow the moon.", "Date" today's date written
      YYYY-MM-DD, and {OJS OPS} "Subject and Keywords" "tides" and "moon"
-     and "Publisher" "Sea Letters"; "Resource Type" reads
+     and "Publisher" "Sea Letters"; "Resource Type" holds
      "info:eu-repo/semantics/article" and
-     "info:eu-repo/semantics/publishedVersion" ("Book" on a press;
+     "info:eu-repo/semantics/publishedVersion", with or without
+     "Peer-reviewed Article" [A7](#a7) ("Book" on a press;
      "info:eu-repo/semantics/preprint" and "info:eu-repo/semantics/draft"
      on a preprint server [OPS3](#ops3)); "Format" "application/pdf"
      ("Digital (on physical carrier) (DA)" on a press); "Resource
@@ -2087,11 +2088,11 @@ Basis: probe, 2026-12-28. <sup>f-a28</sup>
 
 <a id="a29"></a>
 **A29 — A request sent by a form to the plain OAI address of a journal with more than one language is answered "Illegal OAI verb"** · 🐞 · minor.
-A harvester may send its request as a form instead of in the address. At
-the plain address of a journal with more than one language, or of such a
-site, it expects the answer the same request gets in the address. It gets
-"Illegal OAI verb": the request is sent on to the address with a language
-in it, and what the form held is lost on the way. The same form sent to
+A harvester may send its request as a form (Rule 2). At the plain address
+of a journal with more than one language, or of such a site, it expects
+the answer the same request gets in the address. It gets "Illegal OAI
+verb": the request is sent on to the address with a language in it, and
+what the form held is lost. The same form sent to
 `{journal address}/en/oai`, or to a journal with one language, is
 answered.
 Basis: probe, 2026-12-28. <sup>f-a29</sup>
@@ -2342,7 +2343,7 @@ Code read 2026-12-28 at the version's checkouts: ojs `f773b2bdae`, omp `2b54ca03
 **g** — MARC: `OAIMetadataFormat_MARC::toXml()` / `OAIMetadataFormat_MARC21::toXml()` assign the journal, article, current publication, issue, section, `subject` (disciplines then subjects in the publication's locale, else the journal's primary locale, `pluck('name')`), `abstract` (`PKPString::html2text`) and `language` (three letters). Templates `marc/templates/record.tpl` (`oai_marc`, `varfield`/`subfield label`) and `marcxml/templates/record.tpl` (MARC21 slim `datafield tag`/`subfield code`): 008 `datePublished|strtotime|date_format:"%y%m%d %Y"` inside literal quotes; 022 `ind1="#"`; 024 DOI (`marcxml` only); 042 "dc"; 245 `getLocalizedTitle($journal->getPrimaryLocale())`; 100 when one author else 720, `getFullName(false, true, $publicationLocale)`, affiliations `<subfield code="u">` (ROR else name) in both, URL and verified ORCID as `0`; 653; 520; 260 `$b` publisher, 260 `$c` issue `getDatePublished()`, written `<dataField …>` in `marcxml`; 655 `identifyType`; 856 `q` file types and `u` the article URL; `oai_marc` 773 `t` "{journal};" and `g` the issue identification; `marcxml` 786 `n` "{journal}; {issue identification}"; 546; 500 coverage; 540 copyright. No version, no previous version, no pages. A12's departures are the `dataField` element name and the `#` indicators of 022 and 024 (MARC21slim's indicator pattern is `[\da-z ]{1}`), and in `oai_marc` the affiliations' `code="u"` and 022's `label="$a"`. 008 keeps its `%` signs (A15). The "eng" of 008 is typed in both templates. Live-probed 2026-09-26 (the MARC table; Rule 12): notes q4, q14; 2026-12-28: note td10.
 
 <a id="fn-h"></a>
-**h** — JATS: `OAIMetadataFormatPlugin_JATS` ("JATS Metadata Format", `plugins.oaiMetadata.jats.displayName`; description "Structures metadata in a way that is consistent with the JATS XML format.") overrides `getCanEnable()`/`getCanDisable()` (true) and `getEnabled()`/`setEnabled()` on its own `enabled` setting for the request's context (the site's when there is none); `getActions()` adds `settings` ("Settings") only while enabled; `manage()` `verb=settings` runs `OAIJatsSettingsForm` (template `settingsForm.tpl`: `plugins.oaiMetadataFormats.oaiJats.description`, heading `…oaiJats.settings` "Settings", checkbox `forceJatsTemplate` "Ignore uploaded JATS XML documents", `fbvFormButtons`, `common.requiredField`), saving with `createTrivialNotification()` ("Your changes have been saved."). Prefix `jats`, schema `https://jats.nlm.nih.gov/publishing/0.4/xsd/JATS-journalpublishing0.xsd`. `OAIMetadataFormat_JATS::toXml()`: `IssueAction::subscriptionRequired()` without pre-publication access or a subscribed domain → `$oaiDao->oai->error('cannotDisseminateFormat', 'Cannot disseminate format (unauthenticated access to JATS XML not allowed)')` then `exit()` (A10); `findJats()` → null → the same with "(JATS XML not available)". `findJats()`: unless `forceJatsTemplate`, `isCandidateFile()` (mime type `application/xml` or `text/xml`, a main-document genre, an `article/front/article-meta` element) picks uploaded files, the galleys' first; the hook `OAIMetadataFormat_JATS::findJats` lets the "JATS Template Plugin" (`JatsTemplatePlugin::callbackFindJats()`, registered only while enabled) generate the document (`Article::convertOAIToXml()`) only when no candidate is left; otherwise the first candidate itself is loaded, a second one logged as a warning. `ArticleBody::create()` writes the first readable galley's text (HTML, then PDF, then others) into one `<p>`, `ArticleBack::create()` a `ref-list` of the publication's citations, or an empty `<back>`. `_mungeMetadata()` works on either document: `xml:lang`, `dtd-version` "1.1", `specific-use` "eps-0.1"; the `pub` date; the `collection` year, the issue's when `showYear`, else `date('%Y', …)`, which prints the "%"; `self-uri`; title group, keywords, abstracts, `article-id`, DOI, `article-categories` replaced; `volume`, `issue`, `issue-id` and `journal-id[publisher]` appended to an existing element's text; `permissions` only when the file has none; `contrib-group/contrib/email` removed without pre-publication access (`allowedIssuePrePublicationAccess($journal, $request->getUser())`), which a signed-in Journal Manager or Section Editor has (the other roles: note q23), since the page reads the session (note b). `issue-id` and `journal-id[publisher]` take the issue's ID and the journal's path. Only the galleys' files are candidates: the file of the workflow's "JATS XML" page is not looked at. The PDF's text comes from the program that the configuration's `[search] index[application/pdf]` names, which a new install leaves out. Live-probed 2026-09-26 (the window; Rules 21, 21a; Settings bullet 2): notes q3, q5; 2026-12-28 (the JATS record; Rules 21 to 22b): notes td11, td12, q23.
+**h** — JATS: `OAIMetadataFormatPlugin_JATS` ("JATS Metadata Format", `plugins.oaiMetadata.jats.displayName`; description "Structures metadata in a way that is consistent with the JATS XML format.") overrides `getCanEnable()`/`getCanDisable()` (true) and `getEnabled()`/`setEnabled()` on its own `enabled` setting for the request's context (the site's when there is none); `getActions()` adds `settings` ("Settings") only while enabled; `manage()` `verb=settings` runs `OAIJatsSettingsForm` (template `settingsForm.tpl`: `plugins.oaiMetadataFormats.oaiJats.description`, heading `…oaiJats.settings` "Settings", checkbox `forceJatsTemplate` "Ignore uploaded JATS XML documents", `fbvFormButtons`, `common.requiredField`), saving with `createTrivialNotification()` ("Your changes have been saved."). Prefix `jats`, schema `https://jats.nlm.nih.gov/publishing/0.4/xsd/JATS-journalpublishing0.xsd`. `OAIMetadataFormat_JATS::toXml()`: `IssueAction::subscriptionRequired()` without pre-publication access or a subscribed domain → `$oaiDao->oai->error('cannotDisseminateFormat', 'Cannot disseminate format (unauthenticated access to JATS XML not allowed)')` then `exit()` (A10); `findJats()` → null → the same with "(JATS XML not available)". `findJats()`: unless `forceJatsTemplate`, `isCandidateFile()` (mime type `application/xml` or `text/xml`, a genre of the category `GENRE_CATEGORY_DOCUMENT` ("File Metadata" "Document") that is neither dependent nor supplementary, which in `registry/genres.xml` is "Article Text" alone; an `article/front/article-meta` element) picks uploaded files, the galleys' first; the hook `OAIMetadataFormat_JATS::findJats` lets the "JATS Template Plugin" (`JatsTemplatePlugin::callbackFindJats()`, registered only while enabled) generate the document (`Article::convertOAIToXml()`) only when no candidate is left; otherwise the first candidate itself is loaded, a second one logged as a warning. `ArticleBody::create()` writes the first readable galley's text (HTML, then PDF, then others) into one `<p>`, `ArticleBack::create()` a `ref-list` of the publication's citations, or an empty `<back>`. `_mungeMetadata()` works on either document: `xml:lang`, `dtd-version` "1.1", `specific-use` "eps-0.1"; the `pub` date; the `collection` year, the issue's when `showYear`, else `date('%Y', …)`, which prints the "%"; `self-uri`; title group, keywords, abstracts, `article-id`, DOI, `article-categories` replaced; `volume`, `issue`, `issue-id` and `journal-id[publisher]` appended to an existing element's text; `permissions` only when the file has none; `contrib-group/contrib/email` removed without pre-publication access (`allowedIssuePrePublicationAccess($journal, $request->getUser())`), which a signed-in Journal Manager or Section Editor has (the other roles: note q23), since the page reads the session (note b). `issue-id` and `journal-id[publisher]` take the issue's ID and the journal's path. The PDF's text comes from the program that the configuration's `[search] index[application/pdf]` names, which a new install leaves out. Live-probed 2026-09-26 (the window; Rules 21, 21a; Settings bullet 2): notes q3, q5; 2026-12-28 (the JATS record; Rules 21 to 22b): notes td11, td12, q23.
 
 <a id="fn-i"></a>
 **i** — `plugins/generic/driver/DRIVERPlugin` ("DRIVER", `plugins.generic.driver.displayName`; description "The DRIVER plugin extends the OAI-PMH interface according to the DRIVER Guidelines 2.0, helping OJS journals to become DRIVER compliant."; no `settings.xml`, so off on a new journal). While enabled it hooks `OAIDAO::getJournalSets` (adds `new OAISet('driver', 'Open Access DRIVERset', '')`), `JournalOAI::records` / `::identifiers` (for `set=driver`, `DRIVERDAO::getDRIVERRecordsOrIdentifiers()`), `OAIDAO::_returnRecordFromRow` / `_returnIdentifierFromRow` (`addSet()`), and `ArticleTombstoneManager::insertArticleTombstone` (`insertDRIVERArticleTombstone()` stores a `driver` tombstone setting). `isDRIVERRecord()` / `isDRIVERArticle()`: open when `publishingMode == PUBLISHING_MODE_OPEN` (an absent mode reads as 0), or in subscription mode when the issue is open or the article's `accessStatus` is open; restricted when `restrictSiteAccess` or `restrictArticleAccess`; a member only when open and the publication has galleys, tested as `!empty($publication->getData('galleys'))` on a `LazyCollection`, which is never empty (A23); an issue past its open access date counts as `DRIVER_ACCESS_DELAYED`, not open. `getDRIVERRecordsOrIdentifiers()` runs the journal's own record query, deleted records included, walks up to `$limit` rows from the offset and keeps those whose sets include `driver`; `$total` counts the rows walked less one (`$count++ && $total++`; the offset's own loop adds nothing, since `ArrayIterator::next()` returns nothing), and `OAI` prints a token while the offset plus the members returned is below `$total`. So a hundred rows with 99 or 100 members end the list, and rows with two or more outside it print a token (A24). `isDRIVERArticle()` calls `Repo::issue()->get($publication->getData('issueId'))`, whose `int $id` refuses null: an article whose issue `deleteIssue()` has just emptied loses its `driver` tombstone setting, the hook's error being caught (Rule 23b). Live-probed 2026-09-26 (Rule 23; Settings bullets 5, 7–9): note q21; 2026-12-28: notes td13, td14.
@@ -2432,7 +2433,7 @@ Code read 2026-12-28 at the version's checkouts: ojs `f773b2bdae`, omp `2b54ca03
 **td16** — Live-probed 2026-12-28 (Rules 16b, 18), three apps, two runs: unticked under Hosted Journals › "Edit", two live items turned deleted at the moment of the save, in the site-wide lists and, signed in at every level and with no role, in the context's own; an item unpublished before kept its own deleted record. An item published while the context was not public had no record at all until the box was ticked, then a live one. With nothing published the lists answered "No matching records in this repository". Code: notes b, n.
 
 <a id="fn-td17"></a>
-**td17** — Live-probed 2026-12-28 (Rules 2, 2a; Errors), three apps, two runs, at both addresses: `metadataPrefix`, `set`, `from`, `until`, `identifier` and `resumptionToken` given twice in the address each answered "Multiple values are not allowed for the {argument} parameter", `verb` twice "Illegal OAI verb"; sent by a form, each was answered for its last value. The plain address with a form: note f-a29. Code: note m.
+**td17** — Live-probed 2026-12-28 (Rules 2, 2a; Errors), three apps, two runs, at both addresses: `metadataPrefix`, `set`, `from`, `until`, `identifier` and `resumptionToken` given twice in the address each answered "Multiple values are not allowed for the {argument} parameter", `verb` twice "Illegal OAI verb"; sent by a form, each was answered for its last value. By hand, `curl -L -d 'verb=Identify' '{journal address}/oai'` sends the request as such a form (run on OJS, `publicknowledge`: "Illegal OAI verb"; at `…/en/oai`, its Identify). The plain address with a form: note f-a29. Code: note m.
 
 <a id="fn-td18"></a>
 **td18** — Live-probed 2026-12-28 (Actors preamble; Rule 11a; A9), OJS, two runs: signed out, `oai_dc` had no address under "Resource Identifier" and "Relation" and `rfc1807` no `other_access`, while its `id` and MARC 856 kept the article page's, on GetRecord, ListRecords and at the site-wide address. The Journal Manager, the Editor, the Section Editor, the Copyeditor, the Funding Coordinator, the Subscription Manager, the article's Author and a reader with a valid subscription got the addresses; an External Reviewer, another Author, a Reader and a Site Administrator with no role in the journal did not. Code: notes f, g, v; `IssueAction::subscribedUser()`, `Repo::submission()->canPreview()`.
@@ -2583,7 +2584,7 @@ Issue report: [pkp-e2e#341](https://github.com/pkp/e2e/issues/341) ([docs/issues
 **f-a28** — Live-probed 2026-12-16, OJS and OPS with pkp/pkp-lib#13144 in, on a scratch journal (server) as its manager: "Twin Notes" saved with the abbreviation "ART" beside "Articles" ("ART"), two runs, and "Collide Notes" saved as "section-{id}" with the id of "Plus Notes" ("+"), three runs; the section window took both and closed on the "Sections" list. ListSets listed `{path}:ART` under "Articles" and under "Twin Notes", and `{path}:section-{id}` under "Plus Notes" and under "Collide Notes"; GetRecord of a "Twin Notes" and of a "Collide Notes" article named the shared set in its header; `set={path}:ART` listed only Articles' live and deleted records, `set={path}:section-{id}` only Plus Notes'. Live-probed 2026-12-28, OJS and OPS, two runs: the same. Code: note j (`getSetJournalSectionId()`, OPS `getSetServerSectionId()`, take the first section whose `setSpec()` matches). The "section-{id}" half came with pkp/pkp-lib#13144; the typed-twice half predates it.
 
 <a id="fn-f-a29"></a>
-**f-a29** — Live-probed 2026-12-28, three apps, two runs: a form sent to the plain address of a context with English and French, and of the site, answered "Illegal OAI verb" in a browser and in a client that follows the redirect the usual way; the same form to `…/en/oai`, and to a one-language context's `…/oai`, was answered. Code: note c.
+**f-a29** — Live-probed 2026-12-28, three apps, two runs: a form sent to the plain address of a context with English and French, and of the site, answered "Illegal OAI verb" in a browser and in a client that follows the redirect the usual way; the same form to `…/en/oai`, and to a one-language context's `…/oai`, was answered. The command that sends one: note td17. Code: note c.
 
 <a id="fn-f-a30"></a>
 **f-a30** — Live-probed 2026-12-28, OJS, two runs: a contributor added to the published version changed "Author or Creator", and a galley deleted from it took "Format" and "Relation" away, each under the datestamp of the save before (a galley added or replaced was not driven); a journal unticked and ticked again read 07:36:59, deleted 07:37:09, then 07:36:59 again. Code: `PKP\author\Repository::add()` and `PKP\galley\Repository::delete()` do not stamp the publication, and `ArticleTombstoneManager::deleteTombstonesByContextId()` only deletes the tombstones; the datestamp is note e's. The contributor's case is pkp/pkp-lib#13074 ([docs/issues/pkp-lib-13074-contributor-edit-keeps-last-modified.md](../../../../docs/issues/pkp-lib-13074-contributor-edit-keeps-last-modified.md)).
