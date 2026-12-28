@@ -9,7 +9,7 @@
   - 3.4: OJS, OMP, OPS (code)
   - 3.3: none (code; the email has no unsubscribe link)
 - **Introduced** `pkp/pkp-lib#8452` for `pkp/pkp-lib#7874` · [6ce041ca01](https://github.com/pkp/pkp-lib/commit/6ce041ca016af92e5072b28455ed615ef2cb2105) · committed 2022-11-07, merged 2022-12-12 · Vitaliy Bezsheiko (Vitaliy-1)
-- **Upstream** none found (2026-10-03)
+- **Upstream** pkp/pkp-lib#14131 (open), the same fault on OJS 3.5.0-7, met on its own; it names the new-version email too and asks for the footer to go from both
 - **Tracked in** spec U27 [A12](https://github.com/pkp/e2e/blob/main/docs/specs/U27-reviewer-assignment-and-management.md#a12)
 - **Checked** 2026-10-03, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
