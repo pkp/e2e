@@ -1,9 +1,10 @@
 // @ts-check
 /**
- * @file shared/playwright/pages/SectionsPages.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/SectionsPages.js
  *
- * Page objects for U17 "Sections" (docs/specs/U17-sections.md), shared by
- * the OJS, OMP and OPS suites. App-neutral: every on-screen word that
+ * Page objects for U17 "Sections" on stable-3_5_0
+ * (lines/stable-3_5_0/docs/specs/U17-sections.md), shared by the OJS, OMP
+ * and OPS suites. App-neutral: every on-screen word that
  * differs per app (the tab's name "Sections" / "Series", the add link
  * "Create Section" / "Add Series", the window's form id, the address word
  * of a preprint server's pages) is passed in by the suite or has a
@@ -15,8 +16,8 @@
  * - SectionsTab — Settings › Journal (Press, Server) › "Sections"
  *   ("Series"): the table's heading, "Create Section" / "Add Series",
  *   "Order", the column headers, the rows in order, a row's "Editors"
- *   cell and "Inactive" box, the row's arrow and its "Edit" / "Delete"
- *   links, the "Order" mode ("Done", "Cancel ordering", a row dragged
+ *   cell and "Inactive" box, the row's arrow (gone while ordering) and its
+ *   "Edit" / "Delete" links, the "Order" mode ("Done", "Cancel ordering", a row dragged
  *   onto another), and the "No Items" line.
  * - SectionWindow — the section window ("Create Section" / "Edit") and
  *   the series window ("Add Series" / "Edit"): its heading, the boxes by
@@ -24,8 +25,9 @@
  *   by label, the "Editorial Assignments" boxes, the "Review Form" list,
  *   the messages under the boxes, "Save" (bounded by the save's answer or,
  *   when the browser refuses, by the message, counting the posts) and
- *   "Cancel", and the window's "×" (its browser question answered and
- *   returned); {OMP} the series window's lists ("Order of monographs"), its
+ *   "Cancel", and the ways out that can ask first: the back arrow at the
+ *   window's top ("Close"), Escape and the shaded page beside the window
+ *   (the browser's question answered and returned); {OMP} the series window's lists ("Order of monographs"), its
  *   tick-box groups by label ("Categories") and its required-fields note.
  * - ConfirmWindow — the "Confirm" window of an "Inactive" box and the
  *   "Delete" window of a row's "Delete": its question, "OK", "Cancel".
@@ -44,13 +46,14 @@
  * - SectionPage — {OPS} a section's page, preprints/section/{path}: the
  *   heading, the description, the list, the empty line, a 404.
  *
- * DOM shapes from the U17 claim check (.reports/U17/screen-notes.md, the
- * kept scripts under shared/playwright/checks/U17/) and the OJS suite's
- * runs, 2026-09-25.
+ * DOM shapes from the U17 claim check on this version (2026-12-27, the kept
+ * scripts under shared/playwright/checks/U17-stable-3_5_0/) and the suites'
+ * runs, 2026-12-28.
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
-const {waitForJQueryIdle} = require('../support/legacy.js');
+const {waitForJQueryIdle, waitForLegacyFormSettled, legacyAnswerApplied} = require('../support/legacy.js');
+const {pressShade} = require('./CustomContentPages.js');
 
 const T = 30_000;
 
@@ -325,6 +328,16 @@ class SectionsTab extends BasePage {
         return controls;
     }
 
+    /** A row's arrow at its start (in the page but hidden while ordering). */
+    arrow(title) {
+        return this.row(title).locator('a.show_extras, a.hide_extras');
+    }
+
+    /** The "Edit" and "Delete" links now shown, of every row whose arrow is open. */
+    shownRowLinks() {
+        return this.grid().locator('tbody a:visible').filter({hasText: /^\s*(Edit|Delete)\s*$/});
+    }
+
     /** "Create Section" / "Add Series": the window, once its title box is there. */
     async openAdd() {
         await this.addLink().click();
@@ -414,12 +427,13 @@ class SectionsTab extends BasePage {
     /**
      * Drag the row `from` onto the top of the row `to` with the mouse (the
      * jQuery UI sortable needs a real press, a few steps of move and a
-     * release; `dragTo` is too quick for it), then wait until `from` stands
-     * directly above `to`.
+     * release; `dragTo` is too quick for it). The order it leaves is the
+     * caller's to assert.
      */
     async drag(from, to) {
         const source = this.row(from);
         const target = this.row(to);
+        await expect(source).toHaveClass(/\bordering\b/, {timeout: T});
         const sb = await source.boundingBox();
         const tb = await target.boundingBox();
         if (!sb || !tb) throw new Error(`drag: no box for "${from}" or "${to}"`);
@@ -483,10 +497,10 @@ class SectionWindow extends BasePage {
         return this.root().getByRole('heading', {level: 1});
     }
 
-    /** Wait until the form's title box is there and jQuery is idle (the form loads by AJAX). */
+    /** Wait until the form's title box is there and the window has stopped loading and moving (the form loads by AJAX). */
     async waitLoaded() {
         await expect(this.box('title[en]')).toBeVisible({timeout: T});
-        await waitForJQueryIdle(this.page);
+        await waitForLegacyFormSettled(this.page, this.form());
     }
 
     /** A box by its form name ("title[en]", "abbrev[en]", "path", "wordCount", "identifyType[en]"). */
@@ -611,14 +625,18 @@ class SectionWindow extends BasePage {
         const answered = this.page.waitForResponse((r) => isWindowSave(r.request()), {timeout: T});
         await this.saveButton().click();
         const response = await answered;
-        await waitForJQueryIdle(this.page);
+        await legacyAnswerApplied(this.page, this.formId);
         return response;
     }
 
-    /** "Save" that closes the window: bounded by the answer and the window's going. */
+    /**
+     * "Save" that closes the window: bounded by the answer, the window's
+     * going and its slot, so the next opener works at once.
+     */
     async saveAndClose() {
         const response = await this.save();
         await expect(this.form()).toBeHidden({timeout: T});
+        await pastCloseWindow(this.page);
         return response;
     }
 
@@ -648,24 +666,61 @@ class SectionWindow extends BasePage {
     async cancel() {
         await this.cancelLink().click();
         await expect(this.form()).toBeHidden({timeout: T});
+        await pastCloseWindow(this.page);
     }
 
-    /** The window's "×" (aria-label "Close"). */
+    /** The back arrow at the window's top (its accessible name is "Close"). */
     closeButton() {
         return this.root().getByRole('button', {name: /close/i}).first();
     }
 
     /**
-     * Press "×", answering any question it asks (the browser's confirm(),
-     * "The data on this form has changed. …") with `answer`, and wait for
-     * the window to go (`answer` 'accept') or for the question
-     * ('dismiss'). Returns the questions asked, in order: the window's
-     * going is the bound on "no question".
+     * Press the back arrow at the window's top ("Close"), answering any
+     * question it asks: see `leave`.
      *
      * @param {'accept'|'dismiss'} [answer]
      * @returns {Promise<string[]>}
      */
     async closeByX(answer = 'accept') {
+        return this.leave(() => this.closeButton().click(), answer);
+    }
+
+    /**
+     * Press the Escape key, answering any question it asks: see `leave`. The
+     * caret must be in a plain box or on the window: a formatted-text box
+     * keeps the key.
+     *
+     * @param {'accept'|'dismiss'} [answer]
+     * @returns {Promise<string[]>}
+     */
+    async closeByEscape(answer = 'accept') {
+        return this.leave(() => this.page.keyboard.press('Escape'), answer); // lint-ok: escape the scenario presses it on the window itself
+    }
+
+    /**
+     * Press the shaded page beside the window, answering any question it
+     * asks: see `leave`.
+     *
+     * @param {'accept'|'dismiss'} [answer]
+     * @returns {Promise<string[]>}
+     */
+    async closeByShade(answer = 'accept') {
+        return this.leave(() => pressShade(this.page), answer);
+    }
+
+    /**
+     * Take a way out of the window, answering any question it asks (the
+     * browser's confirm(), "The data on this form has changed. …") with
+     * `answer`, and wait for the window to go (`answer` 'accept': "OK") or
+     * for the question ('dismiss': "Cancel", the window stays). Returns the
+     * questions asked, in order: the window's going is the bound on "no
+     * question".
+     *
+     * @param {() => Promise<any>} action
+     * @param {'accept'|'dismiss'} answer
+     * @returns {Promise<string[]>}
+     */
+    async leave(action, answer) {
         const asked = [];
         const onDialog = (dialog) => {
             asked.push(dialog.message());
@@ -673,9 +728,10 @@ class SectionWindow extends BasePage {
         };
         this.page.on('dialog', onDialog);
         try {
-            await this.closeButton().click();
+            await action();
             if (answer === 'accept') {
                 await expect(this.form()).toBeHidden({timeout: T});
+                await pastCloseWindow(this.page);
             } else {
                 await expect.poll(() => asked.length, {timeout: T}).toBeGreaterThan(0);
             }
@@ -728,12 +784,14 @@ class SubmissionsPage extends BasePage {
     /**
      * @param {import('@playwright/test').Page} page
      * @param {string} contextPath
-     * @param {{locale?: string}} [options]
+     * @param {{locale?: string, heading?: string}} [options] heading: the
+     *   page's heading in the language of `locale` ("Soumissions")
      */
-    constructor(page, contextPath, {locale = ''} = {}) {
+    constructor(page, contextPath, {locale = '', heading = 'Submissions'} = {}) {
         super(page);
         this.contextPath = contextPath;
         this.locale = locale;
+        this.pageHeading = heading;
     }
 
     url() {
@@ -743,7 +801,7 @@ class SubmissionsPage extends BasePage {
     /** Open the page and wait for its heading. */
     async goto() {
         await this.page.goto(this.url());
-        await expect(this.root().getByRole('heading', {name: 'Submissions', level: 1})).toBeVisible({timeout: T});
+        await expect(this.root().getByRole('heading', {name: this.pageHeading, level: 1})).toBeVisible({timeout: T});
     }
 
     root() {
