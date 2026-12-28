@@ -1,0 +1,42 @@
+--- a/lib/pkp/classes/controlledVocab/ControlledVocabEntry.php
++++ b/lib/pkp/classes/controlledVocab/ControlledVocabEntry.php
+@@ -205,7 +205,7 @@
+         $attributes = Arr::mapWithKeys($this->getSettings(), function (string $prop) use ($locale, $multilingualProps): array {
+             $propData = $this->getAttribute($prop);
+             $data = isset($multilingualProps[$prop]) && $locale ? $propData[$locale] ?? null : $propData;
+-            return $data ? [$prop => $data] : [];
++            return ($data || $data === '0') ? [$prop => $data] : [];
+         });
+ 
+         if (!isset($attributes['name'])) {
+--- a/lib/pkp/classes/controlledVocab/Repository.php
++++ b/lib/pkp/classes/controlledVocab/Repository.php
+@@ -60,9 +60,13 @@
+             ->get()
+             ->each(function ($entry) use (&$result, $asEntryData) {
+                 foreach ($entry->name as $locale => $value) {
+-                    $result[$locale][] = $asEntryData
++                    $item = $asEntryData
+                         ? $entry->getEntryData($locale)
+                         : $value;
++                    // An entry without a name has no entry data
++                    if ($item !== null) {
++                        $result[$locale][] = $item;
++                    }
+                 }
+             });
+ 
+--- a/lib/pkp/classes/publication/DAO.php
++++ b/lib/pkp/classes/publication/DAO.php
+@@ -213,7 +213,10 @@
+             $entries = [];
+             foreach ($symbolicControlledVocabs->get($symbolicName) ?? [] as $entry) {
+                 foreach ($entry->name as $locale => $value) {
+-                    $entries[$locale][] = $entry->getEntryData($locale);
++                    // An entry without a name has no entry data
++                    if ($entryData = $entry->getEntryData($locale)) {
++                        $entries[$locale][] = $entryData;
++                    }
+                 }
+             }
+             $publication->setData($dataName, $entries);
