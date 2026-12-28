@@ -3364,6 +3364,7 @@ old one. One cause: `SendAuthorMail` carries the contributor as it was
 when the job was queued and, after sending, writes that whole copy back;
 for a removed contributor the write fails and the job is tried three
 times.
+Issue report: [pkp-e2e#1327](https://github.com/pkp/e2e/issues/1327) ([docs/issues/U04-A36-orcid-waiting-email-undoes-contributor-correction.md](../issues/U04-A36-orcid-waiting-email-undoes-contributor-correction.md)).
 
 <a id="fn-a37"></a>
 **f-a37** — Live-probed 2026-12-28 (OJS, OPS; note r, part `revoked`),
