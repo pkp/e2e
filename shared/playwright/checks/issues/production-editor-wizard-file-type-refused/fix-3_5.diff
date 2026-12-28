@@ -1,0 +1,26 @@
+--- a/lib/pkp/api/v1/submissions/PKPSubmissionController.php
++++ b/lib/pkp/api/v1/submissions/PKPSubmissionController.php
+@@ -639,11 +639,19 @@
+                 $query->withUserId($user->getId())->withActive();
+             });
+ 
+-        // For OJS and OMP, also filter by submission stage assignment
+-        // to differentiate between Journal managers, who are not assigned to Submission Stage
+-        // (production editor, journal manager)
++        // For OJS and OMP, leave out the groups that don't have the submission stage (e.g. production editor): assigned in one,
++        // the submitter is refused in the wizard. A manager group with no stages at all (journal manager) stays in,
++        // its users have access to every stage, see PKP\user\Repository::getAccessibleWorkflowStages()
+         if (Application::get()->getName() !== 'ops') {
+-            // $submitterUserGroupsQuery->withStageIds([WORKFLOW_STAGE_ID_SUBMISSION]);
++            $submitterUserGroupsQuery->where(
++                fn ($query) => $query
++                    ->withStageIds([WORKFLOW_STAGE_ID_SUBMISSION])
++                    ->orWhere(
++                        fn ($query) => $query
++                            ->withRoleIds([Role::ROLE_ID_MANAGER])
++                            ->whereDoesntHave('userGroupStages')
++                    )
++            );
+         }
+ 
+         $submitterUserGroups = $submitterUserGroupsQuery->get();
