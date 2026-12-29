@@ -1262,9 +1262,14 @@ class DiscussionList extends BasePage {
         return win;
     }
 
-    /** The strip's "Delete": the question it asks. */
-    async pressDelete(subject) {
-        const strip = await openStrip(this.row(subject));
+    /**
+     * The strip's "Delete": the question it asks. `index` picks one of the
+     * rows when several discussions share the name ("Request Copyedit" sent
+     * twice, U32 S3); without it the name must be one row's.
+     */
+    async pressDelete(subject, {index = null} = {}) {
+        const row = this.row(subject);
+        const strip = await openStrip(index === null ? row : row.nth(index));
         await strip.getByRole('link', {name: 'Delete', exact: true}).click();
         const question = new ConfirmDialog(this.page, TEXT.deleteQuestion);
         await question.expectOpen();

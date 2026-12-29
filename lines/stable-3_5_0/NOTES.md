@@ -411,3 +411,20 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   assigned as Production Editor has no access to either (U31's spec, Actors).
 - **A second form language** is seeded with `context: {supportedLocales, supportedFormLocales}` in the create call;
   no French has to be ticked on screen (U31's suites, S7).
+- **"Cancel Copyediting"** is the Copyediting stage's way back, on the button and on its decision page, whatever stage
+  the submission goes to; `main`'s "Move to Review" is not on 3.5.
+- **A file uploaded in an "Upload/Select Files" window** is in the list once its upload is complete, also when the window
+  is left by "Cancel" or "Close"; only "OK" brings the stage's notice box up to date (U32's spec, Rules 3c, 5b).
+- **Deleting a file deletes every copy made from it**, on later stages too: give each step of a script an upload of its
+  own (U32's spec, A8).
+- **After an older window has closed** over the workflow panel, the panel's tables are out of role queries: read "Draft
+  Files" and "Copyedited Files" by CSS, or reopen the page first.
+- **With no Author among the participants** a decision has no "Notify Authors" page, and "Cancel Copyediting" no step at
+  all: a walk that waits for "Skip this email" hangs there.
+- **"Request Copyedit" and the other extra messages** are templates inside their stage's "Discussion (…)" email on Manage
+  Emails; a search of its list does not find them.
+- **A role's "Edit" window** keeps the "Stage Assignment" boxes in the page, hidden, for the manager-level roles and the
+  Reader: test `isVisible()`.
+- **"Delete" on a discussion** is offered to manager-level people only: a Section Editor's own row has "Edit" alone.
+- **A cancelled internal round on a press** is seeded with the decision `cancelInternalReviewRound`; `cancelReviewRound`
+  after `sendInternalReview` answers 500.

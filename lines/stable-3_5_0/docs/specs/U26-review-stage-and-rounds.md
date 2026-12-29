@@ -113,7 +113,7 @@ and the reviewer forms to *Reviewer assignment & management*.
    | "New editorial recommendations have been submitted." | At least one recommending editor has recorded one, others still pending |
    | "All recommendations are in and a decision is needed." | Every recommending editor has recorded one |
    | "Submission declined." | After a Decline Submission decision on the round |
-   | "Returned back to review." | The submission was sent back from Copyediting ("Cancel Copyediting") with every review of the round already confirmed. Reading or confirming a review after the return replaces it with the reviewer-derived sentences, and it does not come back (Rule 6) |
+   | "Returned back to review." | The submission was sent back from Copyediting ("Cancel Copyediting") with every review of the round already confirmed, or with every reviewer declined, and no recommendation is awaited (Rule 6). Reading or confirming a review after the return replaces it with the reviewer-derived sentences, and it does not come back (Rule 6) |
 
    <sup>c</sup> <sup>d</sup>
 6. **Precedence.** When several sentences could apply, the round reports the
@@ -126,8 +126,11 @@ and the reviewer forms to *Reviewer assignment & management*.
    Copyediting, a round with no reviewers reads "Waiting for reviewers to be
    assigned.", one with reviews underway reads "Awaiting responses from
    reviewers." and one with an unread review "New reviews have been
-   submitted." The returned-back sentence shows only when every review of
-   the round was confirmed before the return.
+   submitted." The returned-back sentence shows only when, before the
+   return, every review of the round was confirmed or every reviewer had
+   declined. Even then the round reads "Awaiting recommendations from
+   editors." while a recommending editor has not yet recorded a
+   recommendation.
    Recorded recommendations take precedence over the reviewer facts: with a
    review still underway, a round where one of two recommendations is in
    reads "New editorial recommendations have been submitted.", and a round
@@ -399,10 +402,9 @@ and the reviewer forms to *Reviewer assignment & management*.
 - **Submission stage**: the "Send for Review" decision ("Send to External
   Review" on a press) that opens Round 1.
 - **Copyediting stage**: sending a submission back from copyediting
-  ("Cancel Copyediting") returns it to its review round. That round's
-  status box usually resumes the reviewer-derived sentences; "Returned back
-  to review." shows only when every review of the round was confirmed
-  before the return (Rules 5–6).
+  ("Cancel Copyediting") returns it to its review round. Whether that
+  round's status box then reads "Returned back to review." or one of its
+  other sentences is Rules 5–6.
 - **Reviewer's review**: a reviewer revisits their own past rounds on their
   reviewer page, including a round-history window. None of that appears on
   this screen.
@@ -774,7 +776,7 @@ App-specific:
 Left out of the scenarios above, by reason:
 
 - **Rarely met**:
-  - "Returned back to review." once every review was confirmed before the return, and the reviewer sentences otherwise (Rules 5–6, Cross-feature): sending a submission back from Copyediting is not an ordinary week's action
+  - "Returned back to review." once every reviewer had declined before the return, and the sentences a review underway, an unread review or an awaited recommendation gives instead (Rules 5–6, Cross-feature): sending a submission back from Copyediting is not an ordinary week's action; *Copyediting stage*, scenario 7, reads the round with its review confirmed and the one with no reviewer
   - deleting the only revised file flipping the status back to "requested" (Rule 7): an author seldom deletes their only revised file; the task half of the path is A9
   - "New editorial recommendations have been submitted." with a second recommending editor pending (Rule 5): two recommending editors on one submission is not an ordinary week's set-up; scenario 11 walks the other two recommendation sentences with one
   - an editor assigned to the stage after the last "Revised Version Uploaded" notice and not signed in since, held back by the daily limit with the rest (Side effects, "Author uploads a revised file"): an editor seldom joins a round between two uploads on the same day
@@ -1304,8 +1306,9 @@ yet been initiated.". "Returned back to review." (Rules 5–6): the
 claim check (2026-07-31) drove Move to Review into a reviewerless round and an
 in-progress round and saw "Waiting for reviewers to be assigned." /
 "Awaiting responses from reviewers." instead — the stored returned-back
-status survives the reviewer scan only in the all-completed-and-confirmed
-state (note c). First seen on screen in the claim check 2026-11-12 (OJS
+status survives the reviewer scan only where the scan finds nothing to
+report: every review completed and confirmed, or every reviewer declined
+(note c). First seen on screen in the claim check 2026-11-12 (OJS
 and OMP, three runs): a round whose every review was confirmed before
 "Accept Submission", sent back with "Cancel Copyediting", read "Round 1
 Status — Returned back to review." for the editor and the author alike;
@@ -1314,7 +1317,13 @@ have been submitted.", and once that review was confirmed "All reviews
 are confirmed and a decision is needed.", never the returned-back
 sentence: opening the unread review recomputes and stores the round's
 status (`ReviewRoundDAO::updateStatus()`, note c), overwriting the stored
-returned-back one. Two dead statuses. `REVIEW_ROUND_STATUS_SENT_TO_EXTERNAL`
+returned-back one. Live-probed 2026-12-29 on this version (OJS and OMP,
+two runs each), the box read on landing and after a reload: a round whose
+one reviewer had declined also read "Returned back to review."; one with
+its review confirmed and a recommend-only editor who had not recommended
+read "Awaiting recommendations from editors." (status 12 is set before
+the stored 16 is looked at, note c). A round whose reviewer was removed
+with "Cancel Reviewer" was not driven. Two dead statuses. `REVIEW_ROUND_STATUS_SENT_TO_EXTERNAL`
 ("Sent for external review.") is set by no decision type in OJS or OMP
 (OMP's `SendExternalReview` sets the internal round to ACCEPTED instead).
 `REVIEW_ROUND_STATUS_ACCEPTED` ("Submission accepted.") is stored by

@@ -112,6 +112,23 @@ exports.UsersRolesPage = class UsersRolesPage extends BasePage {
         return this.page.locator('#roleGridContainer tr.gridRow');
     }
 
+    /**
+     * The "Role Name" cell of every row, top to bottom: the cell's text
+     * without its "Settings" arrow. One read for "the screen lists these
+     * roles and no other".
+     */
+    async roleNames() {
+        return this.roleRows().evaluateAll((rows) =>
+            rows.map((row) => {
+                const cell = row.querySelector('td');
+                return (cell ? cell.textContent || '' : '')
+                    .replace(/\s+/g, ' ')
+                    .replace(/^\s*Settings\s+/, '')
+                    .trim();
+            })
+        );
+    }
+
     /** The "Create New Role" window's form (a legacy modal, `#userGroupForm`). */
     roleForm() {
         return this.page.locator('form#userGroupForm');
