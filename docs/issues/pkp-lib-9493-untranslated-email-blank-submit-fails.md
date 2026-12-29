@@ -30,8 +30,10 @@ for the editors.
 It happens when no editor is assigned to the submission automatically
 and PKP has no translation of the "Submission Needs Editor" email in any
 language the website offers. That email is untranslated in 46 of the 78
-languages of OJS, 11 of the 34 of OMP and one of the 18 of OPS. A manager
-can prevent it by offering the website in English too.
+languages of OJS, 11 of the 34 of OMP and one of the 18 of OPS. On OJS and
+OMP, a submission that does get an editor fails in the same way in fewer
+languages, 20 and 6, because the "Editor Assigned" email has no text in
+them. A manager can prevent both by offering the website in English too.
 
 ## Impact
 
@@ -43,12 +45,15 @@ can prevent it by offering the website in English too.
   first section has no editors until a manager assigns them. The email
   has no text in Catalan (the only such language on OPS), in Italian,
   Polish, Romanian and Swedish (OJS and OMP) and in Simplified Chinese
-  (OJS), among others.
+  (OJS), among others. With editors assigned, the error remains on OJS in
+  Korean and Traditional Chinese, for example, and on OMP in Arabic,
+  Persian, Swedish and Vietnamese.
 - **Way round:** the author only has to reload the page to see that the
   submission is complete, but nothing says so. Besides offering English,
-  a manager can prevent the error by assigning editors to every section,
-  or by writing the text in "Manage Emails" (OPS does not list this email
-  there).
+  a manager can prevent the error by writing the missing text in "Manage
+  Emails" (OPS does not list "Submission Needs Editor" there). Assigning
+  editors to every section helps on OPS, and on OJS and OMP only where
+  "Editor Assigned" is translated, as it is in Italian and Catalan.
 
 Medium: the submission is complete, stands in the managers' lists and
 opens with all its actions, so the work on it goes on. What is lost are
@@ -179,14 +184,26 @@ stays disabled while there is one. Going back a step and forward again
 does not help: the check then answers that the submission has already
 been submitted, and the wizard shows the same general notice (code).
 
-Reach (code; only the "Submission Needs Editor" email was walked):
+Reach (code, unless marked as walked):
 
+- **Submitting to a section or series with editors, on OJS and OMP.**
+  `AssignEditors` first calls `SubEditorsDAO::assignEditors()`, which
+  sends and logs the "Editor Assigned" email (`EDITOR_ASSIGN`) to each
+  editor and fails at the same place. That email has no text in 20
+  languages of OJS, all among the 46, and in 6 of OMP. Two of those,
+  Arabic and Vietnamese, have the "Submission Needs Editor" text, so
+  there only submissions with an editor fail.
+- **The same on OPS does not fail** (walked), although the email has no
+  text in 10 languages there, French and Spanish among them.
+  `assignEditors()` writes only to editors whose role has the submission
+  stage, and OPS has only the production stage, so it sends moderators
+  nothing.
 - **Emails that are logged fail in the same way.** The email to editors
   when a reviewer submits a review (`REVIEW_COMPLETE`) has no text in 45
   of OJS's languages and 10 of OMP's. The same holds for a reviewer who
-  accepts a request (`REVIEW_CONFIRM`), an author who uploads a revision
-  (`REVISED_VERSION_NOTIFY`) and an editor assigned automatically
-  (`EDITOR_ASSIGN`), each with its own list of languages.
+  accepts a request (`REVIEW_CONFIRM`) and an author who uploads a
+  revision (`REVISED_VERSION_NOTIFY`), each with its own list of
+  languages.
 - **Emails that are not logged go out blank, without an error.** On
   `main` the email that tells authors of a publication
   (`AUTHOR_PUBLICATION_PUBLISHED`) has a text in English only, so every
@@ -293,7 +310,7 @@ repair.
   ```
 
   A word at the end runs another check, each on a fresh load: `control`,
-  `after` (the second press and the dashboard lists), `wayround` (the
+  `assigned` (OPS, a section that keeps its moderators), `after` (the second press and the dashboard lists), `wayround` (the
   text written in "Edit Template" first) and `neighbour` (a journal that
   offers Italian and French).
 - Walked on `main` and `stable-3_5_0`, OJS, OMP and OPS, all six as
@@ -333,6 +350,13 @@ repair.
   while the English text was loaded too. `pkp/pkp-lib#9444` later let
   `Mailable::body()` accept null, which moved the failure from there to
   the log.
+- `assigned` ran on OPS `main` and 3.5 with the website in French (Canada)
+  alone, where "Editor Assigned" has no text. The submission completed,
+  the author got the confirmation, and the two moderators were assigned
+  and got no email. With the fix the result on `main` was the same.
+- A submission with an editor on OJS and OMP in a language without the
+  "Editor Assigned" text was read in the code only
+  (`SubEditorsDAO::assignEditors()`, the same on `main`, 3.5 and 3.4).
 - The language counts come from the `emails.po` files of `main`: a
   language counts when the app has a folder for it and the email's text
   is empty or absent.

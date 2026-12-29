@@ -11,9 +11,11 @@
 //              "Manage Emails" does not list this email.
 //   after      what follows the error: "Submit" pressed a second time without a reload, the author's own list,
 //              the lists the submission stands in for `rvaca`, and whether the author's comments are on its page.
+//   assigned   OPS only: the section keeps its moderators and the website is in French (Canada) alone, a
+//              language in which the email to an assigned editor ("Editor Assigned") has no text on OPS.
 //
 // Run (main):   npm run fleet-prep -- --feature <feature> --dataset <n> --reset   (before each run)
-//               PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js all shared/playwright/checks/issues/untranslated-email-blank-submit-fails/walk.js [control|neighbour|wayround|after]
+//               PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js all shared/playwright/checks/issues/untranslated-email-blank-submit-fails/walk.js [control|neighbour|wayround|after|assigned]
 // 3.5: the same with PKP_E2E_LINE=stable-3_5_0 in front.
 // Facts: .reports/<feature>/<id>/facts-<mode>[-<run>]-<app>.json
 const {forEachApp, launch, signIn, signOut, screen, shot, record, idle, serverLog} = require('../../../probe');
@@ -25,7 +27,8 @@ const COMMENT = 'lt29j comment for the editors';
 forEachApp(async (app) => {
     if (!app.dataset) throw new Error('walk.js runs on a dataset fleet (fleet-prep --dataset)');
     if (MODE === 'wayround' && app.name === 'ops') return console.log('[wayround] ops: "Manage Emails" does not list this email');
-    const c = L.CASES[app.name];
+    if (MODE === 'assigned' && app.name !== 'ops') return console.log(`[assigned] ${app.name}: an OPS case`);
+    const c = MODE === 'assigned' ? {...L.CASES.ops, lang: 'fr_CA', editors: null} : L.CASES[app.name];
     const fact = (k, v) => {
         record(`facts-${MODE}`, {[k]: v}, {merge: true});
         console.log(`[${MODE}]`, app.name, k, JSON.stringify(v).slice(0, 1800));
@@ -39,9 +42,11 @@ forEachApp(async (app) => {
     const ui = {control: [c.lang, 'en', 'fr_CA'], neighbour: [c.lang, 'fr_CA']}[MODE] || [c.lang];
     const prefix = ui.length > 1 ? `/${c.lang}` : '';
 
-    await signIn(page, 'admin', ctx);
-    fact('1 install language', await L.installLanguage(page, c.lang));
-    await signOut(page);
+    if (MODE !== 'assigned') {
+        await signIn(page, 'admin', ctx);
+        fact('1 install language', await L.installLanguage(page, c.lang));
+        await signOut(page);
+    }
     await signIn(page, 'rvaca', ctx);
     if (c.editors) fact('2 section editors off', await L.unassignSectionEditors(page, app));
     if (MODE === 'wayround' || MODE === 'neighbour') {
@@ -83,6 +88,10 @@ forEachApp(async (app) => {
     await snap(page, '7-reload');
     fact('8 mail to the editors', await L.mails(app, L.MANAGERS, since, title));
     fact('8 mail to the author', await L.mails(app, [c.author], since, title));
+    if (MODE === 'assigned') {
+        fact('8 mail to the moderators', await L.mails(app, ['dbuskins', 'sberardo'], since, title));
+        fact('8 "Editor Assigned"', L.editorAssigned(app, id));
+    }
     fact('stored', L.stored(app, id));
     if (MODE === 'after') {
         fact('after 2 the author\'s list', await L.lists(page, app, 'mySubmissions', title));

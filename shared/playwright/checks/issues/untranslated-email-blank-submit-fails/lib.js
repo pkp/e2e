@@ -271,6 +271,12 @@ function stored(app, id) {
 const submittedAt = (app, id) => sql(app, `select date_submitted from submissions where submission_id = ${id}`);
 const storedComments = (app, id) => sql(app, `select setting_value from submission_settings where setting_name = 'commentsForTheEditors' and submission_id = ${id}`);
 
+/** The "Editor Assigned" texts per language, and the stages of the roles that the submission's editors hold. */
+const editorAssigned = (app, id) => ({
+    texts: sql(app, `select locale, length(subject), length(body) from email_templates_default_data where email_key = 'EDITOR_ASSIGN' order by 1`).split('\n'),
+    stages: sql(app, `select u.username, string_agg(distinct g.stage_id::text, ',') from stage_assignments s join users u using (user_id) left join user_group_stage g on g.user_group_id = s.user_group_id where s.submission_id = ${id} group by 1 order by 1`).split('\n'),
+});
+
 /** A dashboard's lists: the side menu's entries, then for each its heading and the row that holds `title`. */
 async function lists(page, app, dashboard, title) {
     await page.goto(app.url(`/index.php/${app.contextPath}/dashboard/${dashboard}`));
@@ -295,4 +301,4 @@ async function lists(page, app, dashboard, title) {
     return out;
 }
 
-module.exports = {submittedAt, storedComments, lists, T, MANAGERS, CASES, flat, sleep, unassignSectionEditors, installLanguage, setLanguages, editTemplate, beginSubmission, toReview, submit, readPage, mails, stored};
+module.exports = {editorAssigned, submittedAt, storedComments, lists, T, MANAGERS, CASES, flat, sleep, unassignSectionEditors, installLanguage, setLanguages, editTemplate, beginSubmission, toReview, submit, readPage, mails, stored};
