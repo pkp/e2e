@@ -1,0 +1,11 @@
+--- a/api/v1/submissions/SubmissionController.php
++++ b/api/v1/submissions/SubmissionController.php
+@@ -235,7 +235,7 @@
+             $publicationApiUrl,
+             $locales,
+             $publication,
+-            $section->getData('wordCount'),
++            (int) $section->getData('wordCount'),
+             !$section->getData('abstractsNotRequired')
+         );
+         return response()->json($this->getLocalizedForm($titleAbstract, $submissionLocale, $locales), Response::HTTP_OK);
