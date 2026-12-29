@@ -58,6 +58,7 @@
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
+const {motionEnded} = require('../support/motion.js');
 
 /** Select-all on the platform's key (TinyMCE ignores the other modifier). */
 const SELECT_ALL = process.platform === 'darwin' ? 'Meta+A' : 'Control+A';
@@ -556,6 +557,13 @@ exports.ManageEmailsPage = class ManageEmailsPage extends BasePage {
 
     templatesHeading(win) {
         return win.getByRole('heading', {name: 'Templates', exact: true});
+    }
+
+    /** Where the "Templates" heading sits on the screen (`{x, y, width, height}`), once the window's slide-in has ended. */
+    async templatesHeadingBox(win) {
+        await expect(this.templatesHeading(win)).toBeVisible({timeout: 30_000});
+        await motionEnded(this.templatesHeading(win));
+        return this.templatesHeading(win).boundingBox();
     }
 
     addTemplateButton(win) {

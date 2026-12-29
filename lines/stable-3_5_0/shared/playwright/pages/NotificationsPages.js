@@ -79,6 +79,7 @@
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {waitForJQueryIdle} = require('../support/legacy.js');
+const {motionEnded} = require('../support/motion.js');
 
 /** The task sentence a discussion raises (`submission.query.new`). */
 const DISCUSSION_TASK = ({creatorName, name, message}) =>
@@ -443,10 +444,13 @@ exports.TasksPanel = class TasksPanel extends BasePage {
      * sentence's line (Rule 2c): 30 px inside the link's right edge (x ≈ 1234
      * at 1280 px, spec note s1), checked to lie right of where the sentence's
      * text ends. The press opens the task as a press on the sentence does;
-     * the caller asserts the landing.
+     * the caller asserts the landing. The press goes to a point of the page,
+     * not to an element, so the window's slide-in is waited out first: mid
+     * slide the link stands right of the viewport and the press is lost.
      */
     async pressBesideSentence(row) {
         await expect(this.link(row)).toBeVisible();
+        await motionEnded(row);
         const geometry = await row.evaluate((tr) => {
             const link = tr.querySelector('a');
             const message = tr.querySelector('.task .message');

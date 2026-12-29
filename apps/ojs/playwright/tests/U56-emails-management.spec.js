@@ -419,7 +419,7 @@ test.describe('emails management', () => {
         expect(opened.kind).toBe('several');
         const win = opened.window;
         await expect(win.getByRole('heading', {name: EMAIL, exact: true})).toBeVisible();
-        const box = await win.getByRole('heading', {name: 'Templates', exact: true}).boundingBox();
+        const box = await manage.templatesHeadingBox(win);
         const viewport = mp.viewportSize();
         expect(box && viewport && box.x > viewport.width / 20, 'the window sits over the right of the page').toBe(true);
         expect(await manage.windowParagraphs(win)).toEqual([description, WINDOW_EXPLANATION]);

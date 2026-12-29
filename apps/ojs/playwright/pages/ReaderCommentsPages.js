@@ -70,6 +70,7 @@
 const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
 const {waitForJQueryIdle} = require('../../../../shared/playwright/support/legacy.js');
+const {motionEnded} = require('../../../../shared/playwright/support/motion.js');
 const {EmailUserWindow} = require('../../../../shared/playwright/pages/UsersManagementPages.js');
 
 /** The comment box's placeholder (its only name). */
@@ -1041,12 +1042,14 @@ exports.CommentsPage = class CommentsPage extends BasePage {
      * `onTop`, the report panel is what the page shows at its own centre
      * (nothing covers it); `overComment`, it lies across the comment
      * panel's area; `commentShown`, the comment panel is still on the page
-     * behind it. Waits for both panels.
+     * behind it. Waits for both panels and for the report panel's slide-in,
+     * whose first frames stand wholly right of the viewport.
      */
     async reportPanelPlacement() {
         await expect(this.reportPanel()).toBeVisible({timeout: 30_000});
         await expect(this.commentPanelBehind()).toHaveCount(1, {timeout: 30_000});
         await this.stylesApplied();
+        await motionEnded(this.reportPanel());
         return this.page.evaluate(() => {
             const dialogs = [...document.querySelectorAll('[role="dialog"]')];
             const report = dialogs.find((d) => /View report details by/.test(d.textContent || ''));

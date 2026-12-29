@@ -302,6 +302,13 @@ wait on `animationend`, and a true 0 can mean the event never fires.
   (`chromium.launch()`, flagged by `npm run lint:suite`): it runs the
   app's real animations, and a press during a slide is lost without a
   sound.
+- **A place on the screen is read after the window stops.** A read of
+  where something stands (`boundingBox()`, `elementFromPoint()`) or a press
+  at a point (`page.mouse.click(x, y)`) in a window that has just opened
+  can take it at the first frame of its slide, right of the viewport,
+  where `toBeVisible()` already passes: "on top" reads false, and the
+  press is lost without a sound. The page object calls
+  `motionEnded(locator)` first, as `reportPanelPlacement()` does.
 - **A press on a page that still scrolls can be lost without a sound.**
   Playwright checks the target before the press; when the page moves in
   between and the press lands in another document (a rich-text box's

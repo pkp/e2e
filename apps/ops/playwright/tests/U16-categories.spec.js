@@ -181,8 +181,7 @@ test.describe('categories', () => {
         await expect(window.languageButton('French')).toBeVisible();
         await expect(window.field('Name')).toContainText('0/2 languages completed');
         await expect(window.field('Description')).toContainText('0/2 languages completed');
-        const windowBox = await window.root().boundingBox();
-        expect(windowBox && windowBox.x > 0 && windowBox.x + windowBox.width >= (page.viewportSize()?.width ?? 0) - 2, 'the window stands at the right').toBe(true);
+        await expectFromRight(page, window.root());
         expect(await window.saveRefusedInPlace(window.errorSummary())).toBe(0);
         await expect(window.fieldErrors('Name')).toHaveText('This field is required.');
         await expect(window.fieldErrors('Path')).toHaveText('This field is required.');

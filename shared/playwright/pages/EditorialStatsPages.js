@@ -57,6 +57,7 @@
 const fs = require('fs');
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
+const {motionEnded} = require('../support/motion.js');
 const {StatsPage, parseCsv, pastModalSlot} = require('./UsageStatsPages.js');
 
 const T = 30_000;
@@ -572,9 +573,10 @@ class UserExportWindow extends BasePage {
         return this.dialog.getByRole('button').evaluateAll((bs) => bs.map((b) => (b.getAttribute('aria-label') || b.textContent || '').replace(/\s+/g, ' ').trim()));
     }
 
-    /** Where the window sits on the screen (`{x, y, width, height}`). */
+    /** Where the window sits on the screen (`{x, y, width, height}`), once its slide-in has ended. */
     async position() {
         await expect(this.title).toBeVisible({timeout: T});
+        await motionEnded(this.title);
         return this.dialog.boundingBox();
     }
 

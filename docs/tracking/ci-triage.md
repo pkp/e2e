@@ -1597,16 +1597,17 @@ trips.
   **Watch condition**: a second sighting.
 
 - **U40 S2 "Word Count: 0/50" for a four-word abstract** (OJS, local
-  only). `wordLimitLine()` (`apps/ojs/playwright/pages/PublicationMetadataPages.js`,
-  from the spec's S2 at about line 614) read "Word Count: 0/50" for 30 s:
-  3 of 5 runs of the U40 file at eight workers and 4 of 8 at 4× CPU
-  throttling, in the 2026-11-27 flake diagnosis above
-  (`.reports/flake-1127/u40s2/diagnosis.md`, "Not this class"). Lead,
-  read not driven: `FieldRichTextarea.vue` counts once, 1 s after the
-  form mounts, and an editor that loads its content later stays at 0
-  until the text changes. No CI sighting yet. **Watch condition**: a CI
-  sighting; then a diagnostician (the count's timing against TinyMCE's
-  load, and whether a person on a slow page sees 0 too).
+  only): an app bug, U21 A42. `FieldRichTextarea.vue` counts once, 1 s
+  after the form mounts, and an editor that loads its text later stays at
+  0 until the text changes. A person sees it too: driven 2026-12-29 on the
+  wizard's "Details" (OJS, OPS), 0 on every opening with the browser
+  slowed six times and on some at full speed. In the test,
+  `wordLimitLine()` (`apps/ojs/playwright/pages/PublicationMetadataPages.js`)
+  read "Word Count: 0/50" for 30 s in 3 of 5 runs at eight workers and 4
+  of 8 at 4× CPU throttling (2026-11-27); OPS's U40 S2 reads the same
+  count. No CI sighting yet. **Watch condition**: a CI sighting; then the
+  test reads the count only after it has typed, and the register keeps the
+  0.
 
 - **A worker server truncates `js/build.js`** (OJS, local only). In the
   2026-11-27 U28 revision's first OJS run (`.reports/U28/test-ojs-run1-output/`),
@@ -1879,11 +1880,14 @@ trips.
   (`U08-navigation-menus-and-site-chrome.spec.js:513`) right after the Profile page's side menu was read. Not
   diagnosed. **Watch condition**: a second sighting.
 
-- **OJS U14 S3's report panel not over the comment panel** (OJS, once, pkp/ojs hook run
-  [50829995590](https://github.com/pkp/ojs/actions/runs/50829995590), 2026-12-21, ojs 1/3; green on the
-  retry). `reportPanelPlacement()` (`U14-reader-comments-and-moderation.spec.js:592`) read `onTop` and
-  `overComment` false: a position read once, while the panel may still be sliding in. Not diagnosed. **Watch
-  condition**: a second sighting; then poll the placement or wait the panel's motion out in the reader.
+- **OJS U14 S3's report panel not over the comment panel** (OJS, three times: runs
+  [50829995590](https://github.com/pkp/ojs/actions/runs/50829995590), 2026-12-21, 52247267966 and 52251373506).
+  `reportPanelPlacement()` read the panel's place once, at the first frame of its slide-in, right of the
+  viewport. **Fixed 2026-12-29** (housekeeping): it waits for the slide to end (`motionEnded()`), and so do U05
+  S1's press beside the sentence (`main` and `stable-3_5_0`), which could be lost the same way, and three reads
+  in U16, U56 and U65 that passed without checking. With the slide held: U14 S3 red 8 of 8 before, 0 of 8 after;
+  U05 S1 red in every try before and in none after, on the three apps. Rule in patterns.md "Waiting strategy".
+  **Watch condition**: the same red again; then something else moves the panel.
 
 - **OMP U02 S2's first error 40 px below the window's top** (OMP, once on `main`, run
   [51051580188](https://github.com/pkp/e2e/actions/runs/51051580188), 2026-12-22, omp 3/3; on `stable-3_5_0`
