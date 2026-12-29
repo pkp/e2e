@@ -1,0 +1,54 @@
+--- a/lib/pkp/classes/plugins/PluginHelper.php
++++ b/lib/pkp/classes/plugins/PluginHelper.php
+@@ -216,7 +216,7 @@
+             throw new Exception(__('manager.plugins.uploadPluginsDisabled'));
+         }
+ 
+-        return $this->extractPlugin($path, $originalFileName, function (string $pluginFolder): Version {
++        return $this->extractPlugin($path, $originalFileName, function (string $pluginFolder) use ($path, $originalFileName, $gallerySource): Version {
+             $fileManager = new FileManager();
+             $versionFile = $pluginFolder . static::PLUGIN_VERSION_FILE;
+             $pluginVersion = VersionCheck::getValidPluginVersionInfo($versionFile);
+@@ -226,12 +226,36 @@
+             $baseDir = Core::getBaseDir() . '/';
+             $destinyPath = $baseDir . strtr($pluginVersion->getProductType(), '.', '/') . "/{$pluginVersion->getProduct()}";
+ 
+-            if ($installedPlugin && is_dir($destinyPath)) {
+-                throw new Exception(
+-                    $installedPlugin->compare($pluginVersion) < 0
+-                        ? __('manager.plugins.pleaseUpgrade')
+-                        : __('manager.plugins.installedVersionNewest')
+-                );
++            if ($installedPlugin) {
++                $category = substr($pluginVersion->getProductType(), strlen('plugins.'));
++                $comparison = $installedPlugin->compare($pluginVersion);
++                // A plugin that can't be loaded isn't in the plugin list, so it can only be upgraded or restored from here
++                $isListed = Arr::first(
++                    PluginRegistry::loadCategory($category),
++                    fn (Plugin $plugin) => basename($plugin->getPluginPath()) === $pluginVersion->getProduct()
++                ) !== null;
++                if ($isListed || $comparison > 0) {
++                    throw new Exception(
++                        $comparison < 0
++                            ? __('manager.plugins.pleaseUpgrade')
++                            : __('manager.plugins.installedVersionNewest')
++                    );
++                }
++
++                if ($comparison < 0) {
++                    return $this->upgradePlugin($category, $pluginVersion->getProduct(), $path, $originalFileName, $gallerySource);
++                }
++
++                // Same version: its database is in place, so restore the files only, without running its install migration again
++                $fileManager->rmtree($destinyPath);
++                $fileManager->copyDir($pluginFolder, $destinyPath) || throw new Exception('Failed to copy plugin to destination folder');
++                AuditLog::log(AuditEvent::PLUGIN_INSTALL, LogLevel::NOTICE, [
++                    'product' => $pluginVersion->getProduct(),
++                    'productType' => $pluginVersion->getProductType(),
++                    'version' => $pluginVersion->getVersionString(false),
++                ]);
++
++                return $pluginVersion;
+             }
+ 
+             // Copy the plug-in from the temporary folder to the target folder.
