@@ -1,4 +1,3 @@
-const {dbName} = require('../../../../../bin/apps.js'); // the slot's and line's own test DB (harness.md "Slots")
 // U19 claim check K2 — OJS only: OAI lists while a journal of the install has "DOI Versioning" on.
 // Found by k2.js (every ListRecords/ListIdentifiers/GetRecord at a K2 journal answered 500): the axis is
 // "a journal with DOIs and DOI Versioning on exists on the install" (yes / no). Drives both ends on screen:
@@ -13,26 +12,28 @@ const fs = require('fs');
 const path = require('path');
 const {execFileSync} = require('child_process');
 const {forEachApp, launch, signIn, screen, shot, record, note, idle, outDir} = require('../../../probe');
+const {repositoryId} = require('../repository-id.js');
 
 const T = 30_000;
 const YES = 'Yes, assign a unique DOI to every version of an article.';
 const NO = 'No, all versions of an article should have the same DOI.';
 const log = (...a) => console.log('[k2v]', ...a);
-const psql = (sql) => execFileSync('psql', [dbName('ojs'), '-At', '-F', '|', '-c', sql], {encoding: 'utf8'}).trim();
+const psql = (app, sql) => execFileSync('psql', [app.db, '-At', '-F', '|', '-c', sql], {encoding: 'utf8'}).trim();
 
 forEachApp(async (app) => {
     if (app.name !== 'ojs') return;
+    const REPO_ID = await repositoryId(app);
     const S = JSON.parse(fs.readFileSync(path.join(outDir(), 'k2-state-ojs.json'), 'utf8'));
     const out = {};
     const {page, close} = await launch(app);
     const vis = await launch(app);
-    const versioning = () => psql("select j.journal_id || ':' || j.path from journal_settings s join journals j on j.journal_id=s.journal_id where s.setting_name='doiVersioning' and s.setting_value='1' and exists (select 1 from journal_settings e where e.journal_id=s.journal_id and e.setting_name='enableDois' and e.setting_value='1') order by 1").split('\n').filter(Boolean);
+    const versioning = () => psql(app, "select j.journal_id || ':' || j.path from journal_settings s join journals j on j.journal_id=s.journal_id where s.setting_name='doiVersioning' and s.setting_value='1' and exists (select 1 from journal_settings e where e.journal_id=s.journal_id and e.setting_name='enableDois' and e.setting_value='1') order by 1").split('\n').filter(Boolean);
     const read = async (label) => {
         const r = {versioningJournals: versioning()};
         for (const [k, ctx, qs] of [
             ['c1-li', S.C1.path, 'verb=ListIdentifiers&metadataPrefix=oai_dc'],
             ['c1-lr', S.C1.path, 'verb=ListRecords&metadataPrefix=oai_dc'],
-            ['c1-get', S.C1.path, `verb=GetRecord&metadataPrefix=oai_dc&identifier=oai:${dbName('ojs').replace(/_/g, '-')}.localhost:article/${S.subs.A.id}`],
+            ['c1-get', S.C1.path, `verb=GetRecord&metadataPrefix=oai_dc&identifier=oai:${REPO_ID}:article/${S.subs.A.id}`],
             ['c2-li', S.C2.path, 'verb=ListIdentifiers&metadataPrefix=oai_dc'],
             ['pk-li', 'publicknowledge', 'verb=ListIdentifiers&metadataPrefix=oai_dc'],
             ['site-li', 'index', 'verb=ListIdentifiers&metadataPrefix=oai_dc'],

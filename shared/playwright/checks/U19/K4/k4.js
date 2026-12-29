@@ -1,4 +1,3 @@
-const {dbName} = require('../../../../../bin/apps.js'); // the slot's and line's own test DB (harness.md "Slots")
 // U19 claim check, chunk K4: the site and the switches.
 // Spec: docs/specs/U19-oai-pmh.md — Rules 16–18 (362–387), Rule 24 (430–436, declared: the configuration file),
 // Side effects (437–448), Settings bullets 1 and 7–10 (449–454, 477–499), Cross-feature interactions (523–555),
@@ -29,7 +28,8 @@ const {dbName} = require('../../../../../bin/apps.js'); // the slot's and line's
 const fs = require('fs');
 const path = require('path');
 const {execFileSync} = require('child_process');
-const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, outDir} = require('../../../probe');
+const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, outDir, outFile} = require('../../../probe');
+const {repositoryId} = require('../repository-id.js');
 
 const T = 30_000;
 const ALL = ['seed', 'defaults', 'site', 'harvest', 'unpub', 'withhold', 'enabled', 'access', 'issues', 'remove', 'driver', 'jatswin', 'a9', 'cross', 'sweep'];
@@ -40,9 +40,8 @@ const log = (...a) => console.log(`[k4 +${Math.round((Date.now() - T0) / 1000)}s
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const flat = (s, n = 1500) => (s == null ? s : String(s).replace(/\s+/g, ' ').trim().slice(0, n));
 const statePath = (app) => path.join(outDir(), `k4-state-${app.name}.json`);
-const REPO_ID = Object.fromEntries(['ojs', 'omp', 'ops'].map((n) => [n, `${dbName(n).replace(/_/g, '-')}.localhost`]));
 const KIND = {ojs: 'article', omp: 'publicationFormat', ops: 'preprint'};
-const psql = (app, sql) => { try { return execFileSync('psql', [`${dbName(app.name)}`, '-At', '-F', '|', '-c', sql], {encoding: 'utf8'}).trim(); } catch (e) { return `psql error: ${flat(e.message, 200)}`; } };
+const psql = (app, sql) => { try { return execFileSync('psql', [app.db, '-At', '-F', '|', '-c', sql], {encoding: 'utf8'}).trim(); } catch (e) { return `psql error: ${flat(e.message, 200)}`; } };
 
 // ---------------------------------------------------------------- the OAI answer, parsed (regex; the answers are regular)
 const g1 = (re, s) => { const r = String(s).match(re); return r ? r[1] : null; };
@@ -70,6 +69,7 @@ const short = (p) => ({status: p.status, location: p.location, verb: p.verb, err
     sets: p.sets && p.sets.length > 12 ? {count: p.sets.length} : p.sets, formats: p.formats, token: p.token ? 'yes' : null});
 
 forEachApp(async (app) => {
+    const REPO_ID = await repositoryId(app);
     const A = app.name;
     const isOJS = A === 'ojs', isOMP = A === 'omp', isOPS = A === 'ops';
     const S = !process.env.RESEED && fs.existsSync(statePath(app)) ? JSON.parse(fs.readFileSync(statePath(app), 'utf8')) : {};
@@ -80,7 +80,7 @@ forEachApp(async (app) => {
     const CT = isOJS ? 'journal' : isOMP ? 'press' : 'server';
     const ctxTable = isOJS ? 'journal_settings' : isOMP ? 'press_settings' : 'server_settings';
     const ctxCol = isOJS ? 'journal_id' : isOMP ? 'press_id' : 'server_id';
-    const oid = (n) => `oai:${REPO_ID[A]}:${KIND[A]}/${n}`;
+    const oid = (n) => `oai:${REPO_ID}:${KIND[A]}/${n}`;
     const itemOid = (it) => oid(isOMP ? (it.formats || [])[0] : it.id);
     const cu = (ctx, qs) => app.url(`/index.php/${ctx || 'index'}/oai${qs ? `?${qs}` : ''}`);
     const done = (k) => !process.env.REDO && S.done && S.done[k];
@@ -182,7 +182,7 @@ forEachApp(async (app) => {
         const p = parseOai(body);
         p.status = r.status(); p.hop = hop; p.location = r.headers().location ? r.headers().location.replace(app.baseURL, '') : null;
         if (p.status >= 500) { myCrashes.push({label, url: url.replace(app.baseURL, ''), status: p.status, at: new Date().toISOString()}); p.body = flat(body, 400); }
-        if (label) fs.writeFileSync(path.join(outDir(), `raw-${label}-${A}.xml`), body);
+        if (label) fs.writeFileSync(outFile(`raw-${label}.xml`), body);
         return p;
     };
     const anon = (url, label) => raw(V.request, url, label);
@@ -708,7 +708,7 @@ forEachApp(async (app) => {
             o.viewRecs = await view(cu(Z.path, 'verb=ListRecords&metadataPrefix=oai_dc'), 'a9-01-recs-view');
             for (const pfx of ['oai_marc', 'marcxml']) {
                 const p = await anon(cu(Z.path, `verb=GetRecord&metadataPrefix=${pfx}&identifier=${idf}`), `a9-${pfx}`);
-                const body = fs.readFileSync(path.join(outDir(), `raw-a9-${pfx}-${A}.xml`), 'utf8');
+                const body = fs.readFileSync(outFile(`raw-a9-${pfx}.xml`), 'utf8');
                 const f856 = body.match(/<(?:varfield|datafield)[^>]*(?:id|tag)="856"[^>]*>[\s\S]*?<\/(?:varfield|datafield)>/);
                 o[pfx] = {status: p.status, errors: p.errors, f856: f856 ? flat(f856[0], 600) : null, urls: [...body.matchAll(/https?:\/\/[^<"\s]+/g)].map((m) => m[0]).filter((u) => u.includes(Z.path))};
                 o[`${pfx}View`] = await view(cu(Z.path, `verb=GetRecord&metadataPrefix=${pfx}&identifier=${idf}`), `a9-02-${pfx}-view`);

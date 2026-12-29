@@ -1,4 +1,3 @@
-const {dbName} = require('../../../../../bin/apps.js'); // the slot's and line's own test DB (harness.md "Slots")
 // U19 claim check, chunk K1: the protocol's face.
 // Spec: docs/specs/U19-oai-pmh.md — Purpose (10–29), Actors & permissions (30–49), Fields: the two addresses, the six
 // requests, the browser view, Identify, a record's header, the formats (50–147), Rules 1–2 (251–260), Rule 10 (327–331),
@@ -28,7 +27,8 @@ const fs = require('fs');
 const path = require('path');
 const {execFileSync} = require('child_process');
 const {request: pwRequest} = require('@playwright/test');
-const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, outDir} = require('../../../probe');
+const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, outDir, outFile} = require('../../../probe');
+const {repositoryId} = require('../repository-id.js');
 
 const T = 30_000;
 const ALL = ['seed', 'face', 'site', 'access', 'settings', 'press', 'jats', 'links', 'deleted', 'driver', 'unknownfmt', 'withhold'];
@@ -39,7 +39,7 @@ const log = (...a) => console.log(`[k1 +${Math.round((Date.now() - T0) / 1000)}s
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const flat = (s, n = 1500) => (s == null ? s : String(s).replace(/\s+/g, ' ').trim().slice(0, n));
 const statePath = (app) => path.join(outDir(), `k1-state-${app.name}.json`);
-const db = (app, sql) => { try { return execFileSync('psql', [`${dbName(app.name)}`, '-Atc', sql]).toString().trim(); } catch (e) { return `ERR ${flat(e.message, 200)}`; } };
+const db = (app, sql) => { try { return execFileSync('psql', [app.db, '-Atc', sql]).toString().trim(); } catch (e) { return `ERR ${flat(e.message, 200)}`; } };
 
 // ---------------------------------------------------------------------------
 // The raw XML as data (regex; the answers are small and regular)
@@ -70,6 +70,7 @@ const parseXml = (xml) => {
 };
 
 forEachApp(async (app) => {
+    const REPO_ID = await repositoryId(app);
     const isOJS = app.name === 'ojs';
     const isOMP = app.name === 'omp';
     const isOPS = app.name === 'ops';
@@ -155,7 +156,7 @@ forEachApp(async (app) => {
         if (on('face')) {
             const A = S.A.path;
             const o = {};
-            const idf = isOJS ? `oai:${dbName('ojs').replace(/_/g, '-')}.localhost:article/${S.A.sub.id}` : isOPS ? `oai:${dbName('ops').replace(/_/g, '-')}.localhost:preprint/${S.A.sub.id}` : `oai:${dbName('omp').replace(/_/g, '-')}.localhost:publicationFormat/${S.A.sub.formats[0]}`;
+            const idf = isOJS ? `oai:${REPO_ID}:article/${S.A.sub.id}` : isOPS ? `oai:${REPO_ID}:preprint/${S.A.sub.id}` : `oai:${REPO_ID}:publicationFormat/${S.A.sub.formats[0]}`;
             o.identifier = idf;
             const Q = {
                 identify: 'verb=Identify', sets: 'verb=ListSets', formats: 'verb=ListMetadataFormats', formatsId: `verb=ListMetadataFormats&identifier=${encodeURIComponent(idf)}`,
@@ -171,12 +172,12 @@ forEachApp(async (app) => {
             for (const [k, q] of Object.entries(Q)) {
                 const r = await raw(oaiUrl(A, q));
                 o.raw[k] = {q, status: r.status, hop: r.hop, ct: r.ct, stylesheet: r.stylesheet, ...r.parsed};
-                fs.writeFileSync(path.join(outDir(), `raw-${k}-${app.name}.xml`), r.body);
+                fs.writeFileSync(outFile(`raw-${k}.xml`), r.body);
             }
             // the form sent to the address (Rule 2)
             const post = await raw(oaiUrl(A), {method: 'POST', form: {verb: 'ListRecords', metadataPrefix: 'oai_dc'}});
             o.raw.postForm = {status: post.status, ...post.parsed};
-            fs.writeFileSync(path.join(outDir(), `raw-postForm-${app.name}.xml`), post.body);
+            fs.writeFileSync(outFile(`raw-postForm.xml`), post.body);
             const postBad = await raw(oaiUrl(A), {method: 'POST', form: {verb: 'Identify', foo: 'bar'}});
             o.raw.postFormBad = {status: postBad.status, ...postBad.parsed};
             fact('face-raw', Object.fromEntries(Object.entries(o.raw).map(([k, v]) => [k, {status: v.status, hop: v.hop, ct: v.ct, request: v.request, error: v.error, identify: v.identify, formats: v.formats, sets: v.sets, records: v.records, headers: v.headers, token: v.token}])));
@@ -257,7 +258,7 @@ forEachApp(async (app) => {
                 o[k] = {status: r.status, records: p.records, headers: p.headers.length, token: p.token, sets: p.sets.length, identify: p.identify, error: p.error,
                     ownHeaders: p.headers.filter((h) => h.setSpec.some((s) => s.startsWith(S.t))), colonSets: [...new Set(p.headers.flatMap((h) => h.setSpec).filter((s) => s.includes(':')))].slice(0, 8),
                     versions: p.headers.filter((h) => /\/version\//.test(h.identifier || '')).slice(0, 5)};
-                fs.writeFileSync(path.join(outDir(), `raw-site-${k}-${app.name}.xml`), r.body);
+                fs.writeFileSync(outFile(`raw-site-${k}.xml`), r.body);
             }
             // follow the ListIdentifiers token pages until a series set or a version identifier shows (read only)
             let tok = o.ids.token && o.ids.token.value; let pages = 1;
@@ -396,6 +397,7 @@ forEachApp(async (app) => {
             if (S.R.u.ed) { await as(S.R.u.ed, S.R.path); o.access.edNoPermit = await accessTab(S.R.path, 'set-access-ed-nopermit'); o.plugins.edNoPermit = await pluginsTab(S.R.path, 'set-plugins-ed-nopermit'); }
             // the Access tab left with "Disable" chosen and unsaved (OJS, OPS)
             if (!isOMP) {
+                await as(S.A.u.mg, S.A.path); // on OJS the editor of R, who may not open A's settings, is signed in here
                 await page.goto(`${J(S.A.path)}/management/settings/distribution`); await idle(page).catch(() => {});
                 await page.locator('#access-button').first().click(); await idle(page).catch(() => {});
                 const dis = page.locator('input[name="enableOai"][value="false"]');
@@ -454,7 +456,7 @@ forEachApp(async (app) => {
         // ============================================================== jats (q3 on OJS) and formats (q12)
         if (on('jats')) {
             const o = {};
-            const idf = isOJS ? `oai:${dbName('ojs').replace(/_/g, '-')}.localhost:article/${S.A.sub.id}` : isOPS ? `oai:${dbName('ops').replace(/_/g, '-')}.localhost:preprint/${S.A.sub.id}` : `oai:${dbName('omp').replace(/_/g, '-')}.localhost:publicationFormat/${S.A.sub.formats[0]}`;
+            const idf = isOJS ? `oai:${REPO_ID}:article/${S.A.sub.id}` : isOPS ? `oai:${REPO_ID}:preprint/${S.A.sub.id}` : `oai:${REPO_ID}:publicationFormat/${S.A.sub.formats[0]}`;
             const lmf = async (label) => {
                 const a = await raw(oaiUrl(S.A.path, 'verb=ListMetadataFormats'));
                 const b = await raw(oaiUrl(S.A.path, `verb=ListMetadataFormats&identifier=${encodeURIComponent(idf)}`));
@@ -659,7 +661,7 @@ forEachApp(async (app) => {
         if (on('unknownfmt') && isOJS) {
             const o = {};
             for (const pfx of ['marcxml', 'oai_marc']) {
-                const v = await view(oaiUrl(S.A.path, `verb=GetRecord&metadataPrefix=${pfx}&identifier=${encodeURIComponent(`oai:${dbName('ojs').replace(/_/g, '-')}.localhost:article/${S.A.sub.id}`)}`), `u-${pfx}`);
+                const v = await view(oaiUrl(S.A.path, `verb=GetRecord&metadataPrefix=${pfx}&identifier=${encodeURIComponent(`oai:${REPO_ID}:article/${S.A.sub.id}`)}`), `u-${pfx}`);
                 const t = v.text || ''; const i = t.indexOf('Request was of type');
                 o[pfx] = {status: v.status, text: flat(t.slice(i, i + 700), 700)};
             }

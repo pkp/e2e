@@ -1,4 +1,3 @@
-const {dbName} = require('../../../../../bin/apps.js'); // the slot's and line's own test DB (harness.md "Slots")
 // U19 claim check, chunk K2 — OAI-PMH lists, dates and refusals
 // (docs/specs/U19-oai-pmh.md: Fields "Errors" 231–248; Rules 3–9 261–326; Rules 13–15 344–361; register
 // A1–A4 649–687, OMP3 786–793, OPS1 808–817). Chunk plan: .reports/U19/claimcheck-chunks.md.
@@ -30,6 +29,7 @@ const fs = require('fs');
 const path = require('path');
 const {execFileSync} = require('child_process');
 const {forEachApp, launch, signIn, screen, shot, record, loc, note, idle, tag, outDir} = require('../../../probe');
+const {repositoryId} = require('../repository-id.js');
 
 const T = 30_000;
 const ALL = ['seed', 'bulk', 'lists', 'sets', 'errors', 'dates', 'paging', 'unpub', 'reissue', 'issue', 'section', 'datestamp', 'jats', 'sweep'];
@@ -40,12 +40,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const flat = (s, n = 1500) => (s == null ? s : String(s).replace(/\s+/g, ' ').trim().slice(0, n));
 const statePath = (app) => path.join(outDir(), `k2-state-${app.name}.json`);
 const day = (offset = 0) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
-const REPO_ID = Object.fromEntries(['ojs', 'omp', 'ops'].map((n) => [n, `${dbName(n).replace(/_/g, '-')}.localhost`]));
 const KIND = {ojs: 'article', omp: 'publicationFormat', ops: 'preprint'};
 
 function psql(app, sql) {
     try {
-        return execFileSync('psql', [`${dbName(app)}`, '-At', '-F', '|', '-c', sql], {encoding: 'utf8'}).trim();
+        return execFileSync('psql', [app.db, '-At', '-F', '|', '-c', sql], {encoding: 'utf8'}).trim();
     } catch (e) {
         return `psql error: ${flat(e.message, 200)}`;
     }
@@ -83,12 +82,13 @@ const brief = (p) => ({status: p.status, verb: p.verb, errors: p.errors, request
     sets: p.sets.length > 40 ? {count: p.sets.length, first: p.sets.slice(0, 10), last: p.sets.slice(-5)} : p.sets, token: p.token, responseDate: p.responseDate});
 
 forEachApp(async (app) => {
+    const REPO_ID = await repositoryId(app);
     const A = app.name;
     const isOJS = A === 'ojs', isOMP = A === 'omp', isOPS = A === 'ops';
     const S = fs.existsSync(statePath(app)) ? JSON.parse(fs.readFileSync(statePath(app), 'utf8')) : {};
     const save = () => fs.writeFileSync(statePath(app), JSON.stringify(S, null, 2));
     const fact = (k, v) => { record('k2-facts', {[k]: v}, {merge: true}); log(`[${A} ${k}]`, JSON.stringify(v).slice(0, 2500)); };
-    const q = (sql) => psql(A, sql);
+    const q = (sql) => psql(app, sql);
     const myCrashes = [];
 
     // ------------------------------------------------------------ seed (no browser)
@@ -227,7 +227,7 @@ forEachApp(async (app) => {
         if (d.type() === 'beforeunload') await d.accept().catch(() => {}); else await d.dismiss().catch(() => {});
     });
     const cu = (ctx, qs) => app.url(`/index.php/${ctx || 'index'}/oai${qs ? `?${qs}` : ''}`);
-    const id = (key) => `oai:${REPO_ID[A]}:${KIND[A]}/${key}`;
+    const id = (key) => `oai:${REPO_ID}:${KIND[A]}/${key}`;
     // one OAI request: the browser view (screen) + the raw XML
     async function oai(label, ctx, qs, {view = true} = {}) {
         const url = cu(ctx, qs);

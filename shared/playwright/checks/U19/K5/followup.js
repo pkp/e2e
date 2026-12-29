@@ -1,4 +1,3 @@
-const {dbName} = require('../../../../../bin/apps.js'); // the slot's and line's own test DB (harness.md "Slots")
 // U19 claim check K5, follow-up (OJS): DRIVER ticked again on D on screen; D's set=driver answer (its list size and
 // resumption token, followed); the site-wide address and the driver set; the deleted records of DU (unpublished with
 // DRIVER on, a member) and DN (in no issue, unpublished with DRIVER on: A11) at both addresses; and a second read of
@@ -8,15 +7,16 @@ const {dbName} = require('../../../../../bin/apps.js'); // the slot's and line's
 //   (needs k5-state-ojs.json from k5.js)
 const fs = require('fs');
 const path = require('path');
-const {forEachApp, launch, signIn, screen, shot, record, idle, outDir} = require('../../../probe');
+const {forEachApp, launch, signIn, screen, shot, record, idle, outDir, outFile} = require('../../../probe');
+const {repositoryId} = require('../repository-id.js');
 
 const T = 30_000;
-const REPO = `oai:${dbName('ojs').replace(/_/g, '-')}.localhost:article/`;
 const flat = (s, n = 1500) => (s == null ? s : String(s).replace(/\s+/g, ' ').trim().slice(0, n));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 forEachApp(async (app) => {
     if (app.name !== 'ojs') return;
+    const REPO = `oai:${await repositoryId(app)}:article/`;
     const S = JSON.parse(fs.readFileSync(path.join(outDir(), 'k5-state-ojs.json'), 'utf8'));
     const o = {};
     const {page, close} = await launch(app);
@@ -79,7 +79,7 @@ forEachApp(async (app) => {
         o.siteSets = {parts: ss.parts.length, own: sets};
         o.siteDriver = await walk(null, 'verb=ListIdentifiers&metadataPrefix=oai_dc&set=driver', mine);
         o.siteAllOwnD = (await walk(null, 'verb=ListIdentifiers&metadataPrefix=oai_dc', (h) => h.includes(`${S.t}d:`))).own;
-        o.dbTombs = require('child_process').execFileSync('psql', [dbName('ojs'), '-At', '-c', `select t.tombstone_id||':'||t.data_object_id||':'||coalesce(s.setting_name||'='||s.setting_value,'-') from data_object_tombstones t left join data_object_tombstone_settings s using (tombstone_id) where t.data_object_id in (${D.items.DU.id},${D.items.DN.id}) order by 1`], {encoding: 'utf8'}).trim();
+        o.dbTombs = require('child_process').execFileSync('psql', [app.db, '-At', '-c', `select t.tombstone_id||':'||t.data_object_id||':'||coalesce(s.setting_name||'='||s.setting_value,'-') from data_object_tombstones t left join data_object_tombstone_settings s using (tombstone_id) where t.data_object_id in (${D.items.DU.id},${D.items.DN.id}) order by 1`], {encoding: 'utf8'}).trim();
         // second read of k5.js's one-run facts
         const Sj = S.S;
         const jr = async (rc, it) => { const p = await raw(rc, cu(Sj.path, `verb=GetRecord&metadataPrefix=jats&identifier=${encodeURIComponent(REPO + Sj.items[it].id)}`)); return {status: p.status, errors: p.errors, n: p.headers.length, emails: [...p.md.matchAll(/<email[^>]*>([^<]*)</g)].map((m) => m[1]).length}; };
@@ -92,7 +92,7 @@ forEachApp(async (app) => {
             const s = await screen(page); record(`f-03-SA-${lv}-view`, {...s, status: v && v.status()});
             o.again[`${lv}View`] = flat(s.text && s.text.main, 300);
         }
-        fs.writeFileSync(path.join(outDir(), 'raw-f-SA-mg-ojs.xml'), (await raw(page.request, cu(Sj.path, `verb=GetRecord&metadataPrefix=jats&identifier=${encodeURIComponent(REPO + Sj.items.SA.id)}`))).md);
+        fs.writeFileSync(outFile('raw-f-SA-mg.xml'), (await raw(page.request, cu(Sj.path, `verb=GetRecord&metadataPrefix=jats&identifier=${encodeURIComponent(REPO + Sj.items.SA.id)}`))).md);
     } finally {
         record('f-facts', o);
         console.log(JSON.stringify(o, null, 0).slice(0, 8000));

@@ -1,4 +1,3 @@
-const {dbName} = require('../../../../../bin/apps.js'); // the slot's and line's own test DB (harness.md "Slots")
 // U19 claim check, chunk K3: what a record shows.
 // Spec: docs/specs/U19-oai-pmh.md — Fields "The Dublin Core record" and "The MARC records" (148–195), Rules 11–12
 // (332–343), Rule 19 (388–394), Settings bullets 11–14 (500–522), register A6–A8 (696–727), A12 (758–765), OMP1
@@ -37,7 +36,8 @@ const fs = require('fs');
 const path = require('path');
 const {execFileSync} = require('child_process');
 const {request: pwRequest, chromium} = require('@playwright/test');
-const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, outDir} = require('../../../probe');
+const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, outDir, outFile} = require('../../../probe');
+const {repositoryId} = require('../repository-id.js');
 
 const T = 30_000;
 const ALL = ['seed', 'base', 'settings', 'prep', 'read', 'lang', 'version', 'a7', 'ids', 'fmtmeta', 'more', 'nomode', 'omp1', 'empty'];
@@ -48,7 +48,7 @@ const log = (...a) => console.log(`[k3 +${Math.round((Date.now() - T0) / 1000)}s
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const flat = (s, n = 1500) => (s == null ? s : String(s).replace(/\s+/g, ' ').trim().slice(0, n));
 const statePath = (app) => path.join(outDir(), `k3-state-${app.name}.json`);
-const db = (app, sql) => { try { return execFileSync('psql', [`${dbName(app.name)}`, '-Atc', sql]).toString().trim(); } catch (e) { return `ERR ${flat(e.message, 200)}`; } };
+const db = (app, sql) => { try { return execFileSync('psql', [app.db, '-Atc', sql]).toString().trim(); } catch (e) { return `ERR ${flat(e.message, 200)}`; } };
 const REPO = path.resolve(__dirname, '../../../../..');
 
 // ---------------------------------------------------------------------------
@@ -86,7 +86,7 @@ forEachApp(async (app) => {
     const J = (ctx, l) => `${app.baseURL}/index.php/${ctx}${l ? '/' + l : ''}`;
     const oaiUrl = (ctx, q, l) => `${J(ctx, l)}/oai${q ? '?' + q : ''}`;
     const CTX = isOJS ? 'Journal' : isOMP ? 'Press' : 'Server';
-    const REPO_ID = `${dbName(app.name).replace(/_/g, '-')}.localhost`; // the slot's and line's install (make-test-config.js `[oai] repository_id`)
+    const REPO_ID = await repositoryId(app);
     const PDF = isOPS ? 'preprint.pdf' : 'article.pdf';
 
     // ------------------------------------------------------------------ seed
@@ -175,7 +175,7 @@ forEachApp(async (app) => {
     const s = S.s;
     const idOf = (it) => (isOJS ? `oai:${REPO_ID}:article/${it.id}` : isOPS ? `oai:${REPO_ID}:preprint/${it.id}` : `oai:${REPO_ID}:publicationFormat/${it.formats[0]}`);
     const anon = await pwRequest.newContext();
-    // A raw answer as a harvester sends it (signed out, redirects followed), saved as raw-<name>-<app>.xml.
+    // A raw answer as a harvester sends it (signed out, redirects followed), saved as raw-<name>[-<PROBE_RUN>]-<app>.xml.
     const raw = async (name, url) => {
         // a fresh client per request: the app keeps the last language segment in a "currentLocale" cookie and sends the
         // plain address there on the next request, so a shared cookie jar would read later records in that language
@@ -184,7 +184,7 @@ forEachApp(async (app) => {
         try { r = await rc.get(url, {failOnStatusCode: false, timeout: 60_000}); } catch (e) { await rc.dispose(); return {name, url: url.replace(app.baseURL, ''), err: flat(e.message, 200)}; }
         const body = await r.text();
         await rc.dispose();
-        fs.writeFileSync(path.join(outDir(), `raw-${name}-${app.name}.xml`), body);
+        fs.writeFileSync(outFile(`raw-${name}.xml`), body);
         const out = {name, url: url.replace(app.baseURL, ''), status: r.status(), final: r.url().replace(app.baseURL, ''), error: errOf(body), records: (body.match(/<record>/g) || []).length,
             identifiers: [...body.matchAll(/<identifier>([^<]*)<\/identifier>/g)].map((m) => m[1]), setSpecs: [...body.matchAll(/<setSpec>([^<]*)<\/setSpec>/g)].map((m) => m[1]),
             token: (body.match(/<resumptionToken([^>]*)>([^<]*)</) || []).slice(1)};
@@ -734,7 +734,7 @@ forEachApp(async (app) => {
                 }
                 for (const k of ['A', 'C']) {
                     const f = path.join(outDir(), `r-marcxml-${k}-${app.name}.record.xml`);
-                    const body = fs.readFileSync(path.join(outDir(), `raw-r-marcxml-${k}-${app.name}.xml`), 'utf8');
+                    const body = fs.readFileSync(outFile(`raw-r-marcxml-${k}.xml`), 'utf8');
                     const rec = (body.match(/<record\s+xmlns="http:\/\/www\.loc\.gov\/MARC21\/slim"[\s\S]*?<\/record>/) || [])[0];
                     if (!rec) { o[`xsd${k}`] = {noRecord: true}; continue; }
                     fs.writeFileSync(f, `<?xml version="1.0" encoding="UTF-8"?>\n${rec}\n`);
@@ -763,15 +763,15 @@ forEachApp(async (app) => {
             await b.close();
             o.pkRaw302 = await (async () => { const rc = await pwRequest.newContext(); const r = await rc.get(`${app.baseURL}/index.php/publicknowledge/oai?verb=Identify`, {maxRedirects: 0, failOnStatusCode: false}); const x = {status: r.status(), location: r.headers().location || null}; await rc.dispose(); return x; })();
             o.pkIdentifyRaw = await raw('l-pk-identify', `${app.baseURL}/index.php/publicknowledge/oai?verb=Identify`);
-            o.pkIdentifyBase = (fs.readFileSync(path.join(outDir(), `raw-l-pk-identify-${app.name}.xml`), 'utf8').match(/<baseURL>([^<]*)</) || [])[1];
+            o.pkIdentifyBase = (fs.readFileSync(outFile(`raw-l-pk-identify.xml`), 'utf8').match(/<baseURL>([^<]*)</) || [])[1];
             o.pkSetsFrRaw = await raw('l-pk-sets-fr', `${app.baseURL}/index.php/publicknowledge/fr_CA/oai?verb=ListSets`);
-            o.pkSetsFrNames = (fs.readFileSync(path.join(outDir(), `raw-l-pk-sets-fr-${app.name}.xml`), 'utf8').match(/<setName>[^<]*<\/setName>/g) || []).slice(0, 12);
+            o.pkSetsFrNames = (fs.readFileSync(outFile(`raw-l-pk-sets-fr.xml`), 'utf8').match(/<setName>[^<]*<\/setName>/g) || []).slice(0, 12);
             // the scratch context: Identify, ListSets and the main record in each language
             for (const l of ['en', 'fr_CA']) {
                 const id = await raw(`l-identify-${l}`, oaiUrl(C.path, 'verb=Identify', l));
-                o[`identify_${l}`] = {status: id.status, name: (fs.readFileSync(path.join(outDir(), `raw-l-identify-${l}-${app.name}.xml`), 'utf8').match(/<repositoryName>([^<]*)</) || [])[1]};
+                o[`identify_${l}`] = {status: id.status, name: (fs.readFileSync(outFile(`raw-l-identify-${l}.xml`), 'utf8').match(/<repositoryName>([^<]*)</) || [])[1]};
                 const st = await raw(`l-sets-${l}`, oaiUrl(C.path, 'verb=ListSets', l));
-                o[`sets_${l}`] = {status: st.status, sets: [...fs.readFileSync(path.join(outDir(), `raw-l-sets-${l}-${app.name}.xml`), 'utf8').matchAll(/<setSpec>([^<]*)<\/setSpec>\s*<setName>([^<]*)<\/setName>/g)].map((m) => `${m[1]} = ${m[2]}`)};
+                o[`sets_${l}`] = {status: st.status, sets: [...fs.readFileSync(outFile(`raw-l-sets-${l}.xml`), 'utf8').matchAll(/<setSpec>([^<]*)<\/setSpec>\s*<setName>([^<]*)<\/setName>/g)].map((m) => `${m[1]} = ${m[2]}`)};
                 const g = await get(`l-dc-A-${l}`, s.A, 'oai_dc', l);
                 o[`dcA_${l}`] = {status: g.status, setSpecs: g.setSpecs, types: (g.dc || []).filter((x) => x.el === 'type'), titles: (g.dc || []).filter((x) => x.el === 'title')};
                 o[`view_${l}`] = await view(`l-view-dc-A-${l}`, oaiUrl(C.path, `verb=GetRecord&metadataPrefix=oai_dc&identifier=${encodeURIComponent(idOf(s.A))}`, l), {png: l === 'fr_CA'});

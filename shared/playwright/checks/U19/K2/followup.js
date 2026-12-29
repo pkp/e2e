@@ -1,4 +1,3 @@
-const {dbName} = require('../../../../../bin/apps.js'); // the slot's and line's own test DB (harness.md "Slots")
 // U19 claim check K2 — follow-up to k2.js (run after its "section" phase), OJS and OPS:
 // Rule 7c's "while deleted records remain in it": the deleted section OLD is listed while W's deleted record
 // carries it; W is then published again on screen (now in the first section) and ListSets is read again.
@@ -9,6 +8,7 @@ const {dbName} = require('../../../../../bin/apps.js'); // the slot's and line's
 const fs = require('fs');
 const path = require('path');
 const {forEachApp, launch, signIn, screen, shot, record, idle, outDir} = require('../../../probe');
+const {repositoryId} = require('../repository-id.js');
 
 const T = 30_000;
 const log = (...a) => console.log('[k2f]', ...a);
@@ -69,6 +69,7 @@ forEachApp(async (app) => {
 });
 
 async function ompRepublish(app) {
+    const REPO_ID = await repositoryId(app);
     const S = JSON.parse(fs.readFileSync(path.join(outDir(), 'k2-state-omp.json'), 'utf8'));
     const N = S.subs.N;
     const fmt = N.formats[0].id;
@@ -76,7 +77,7 @@ async function ompRepublish(app) {
     const {page, close} = await launch(app);
     const vis = await launch(app);
     const rec = async (label) => {
-        const url = app.url(`/index.php/index/oai?verb=GetRecord&metadataPrefix=oai_dc&identifier=oai:${dbName('omp').replace(/_/g, '-')}.localhost:publicationFormat/${fmt}`);
+        const url = app.url(`/index.php/index/oai?verb=GetRecord&metadataPrefix=oai_dc&identifier=oai:${REPO_ID}:publicationFormat/${fmt}`);
         await vis.page.goto(url); await idle(vis.page).catch(() => {});
         record(label, await screen(vis.page));
         const x = await (await vis.page.request.get(url)).text();

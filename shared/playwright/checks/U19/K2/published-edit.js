@@ -1,4 +1,3 @@
-const {dbName} = require('../../../../../bin/apps.js'); // the slot's and line's own test DB (harness.md "Slots")
 // U19 claim check K2 — Rule 5 (q9's "metadata edit of a published version") and Rule 4a's "each of its formats":
 //   every app: the published item A's "Title & Abstract" page as C1's manager — is there a "Save" to press;
 //   OMP: book A (two formats) unpublished on screen: both formats' records read at the site-wide address; then
@@ -9,11 +8,13 @@ const {dbName} = require('../../../../../bin/apps.js'); // the slot's and line's
 const fs = require('fs');
 const path = require('path');
 const {forEachApp, launch, signIn, screen, shot, record, loc, idle, outDir} = require('../../../probe');
+const {repositoryId} = require('../repository-id.js');
 
 const T = 30_000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 forEachApp(async (app) => {
+    const REPO_ID = await repositoryId(app);
     const isOMP = app.name === 'omp', isOPS = app.name === 'ops';
     const S = JSON.parse(fs.readFileSync(path.join(outDir(), `k2-state-${app.name}.json`), 'utf8'));
     const A = S.subs.A;
@@ -23,7 +24,7 @@ forEachApp(async (app) => {
     const wf = () => page.locator('[role="dialog"]:visible').first();
     const wfUrl = app.url(`/index.php/${S.C1.path}/dashboard/editorial?workflowSubmissionId=${A.id}&workflowMenuKey=publication_${A.pub}_titleAbstract`);
     const siteGet = async (label, f) => {
-        const url = app.url(`/index.php/index/oai?verb=GetRecord&metadataPrefix=oai_dc&identifier=oai:${dbName(app.name).replace(/_/g, '-')}.localhost:${isOMP ? 'publicationFormat' : isOPS ? 'preprint' : 'article'}/${f}`);
+        const url = app.url(`/index.php/index/oai?verb=GetRecord&metadataPrefix=oai_dc&identifier=oai:${REPO_ID}:${isOMP ? 'publicationFormat' : isOPS ? 'preprint' : 'article'}/${f}`);
         await vis.page.goto(url); await idle(vis.page).catch(() => {});
         record(label, await screen(vis.page));
         const x = await (await vis.page.request.get(url)).text();

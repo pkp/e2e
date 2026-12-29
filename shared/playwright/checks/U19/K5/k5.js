@@ -1,4 +1,3 @@
-const {dbName} = require('../../../../../bin/apps.js'); // the slot's and line's own test DB (harness.md "Slots")
 // U19 claim check, chunk K5: JATS, versions and DRIVER {OJS}.
 // Spec: docs/specs/U19-oai-pmh.md — Fields "The JATS record", "Enable OAI" and the "JATS Metadata Format" "Settings"
 // window (196–230); Rules 20–23 (395–429); Settings bullets 2–6 (455–476); register A10–A11 (740–757);
@@ -23,7 +22,8 @@ const {dbName} = require('../../../../../bin/apps.js'); // the slot's and line's
 const fs = require('fs');
 const path = require('path');
 const {execFileSync} = require('child_process');
-const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, outDir} = require('../../../probe');
+const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, outDir, outFile} = require('../../../probe');
+const {repositoryId} = require('../repository-id.js');
 
 const T = 30_000;
 const ALL = ['seed', 'oai', 'win', 'dois', 'jats', 'sub', 'driver', 'a11', 'versions', 'restore'];
@@ -34,10 +34,9 @@ const log = (...a) => console.log(`[k5 +${Math.round((Date.now() - T0) / 1000)}s
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const flat = (s, n = 1500) => (s == null ? s : String(s).replace(/\s+/g, ' ').trim().slice(0, n));
 const statePath = (app) => path.join(outDir(), `k5-state-${app.name}.json`);
-const REPO = `oai:${dbName('ojs').replace(/_/g, '-')}.localhost:article/`;
 const YES = 'Yes, assign a unique DOI to every version of an article.';
 const NO = 'No, all versions of an article should have the same DOI.';
-const psql = (app, sql) => { try { return execFileSync('psql', [`${dbName(app.name)}`, '-At', '-F', '|', '-c', sql], {encoding: 'utf8'}).trim(); } catch (e) { return `psql error: ${flat(e.message, 200)}`; } };
+const psql = (app, sql) => { try { return execFileSync('psql', [app.db, '-At', '-F', '|', '-c', sql], {encoding: 'utf8'}).trim(); } catch (e) { return `psql error: ${flat(e.message, 200)}`; } };
 const g1 = (re, s) => { const r = String(s).match(re); return r ? r[1] : null; };
 
 // the OAI answer, parsed (regex; the answers are regular)
@@ -75,6 +74,7 @@ const dcOf = (md, el) => [...String(md || '').matchAll(new RegExp(`<dc:${el}[^>]
 const marcField = (md, tag) => [...String(md || '').matchAll(new RegExp(`<(?:datafield|varfield)[^>]*(?:tag|id)="${tag}"[^>]*>([\\s\\S]*?)</(?:datafield|varfield)>`, 'g'))].map((m) => flat(m[1].replace(/<[^>]+>/g, ' '), 200));
 
 forEachApp(async (app) => {
+    const REPO = `oai:${await repositoryId(app)}:article/`;
     const A = app.name;
     const isOJS = A === 'ojs', isOMP = A === 'omp', isOPS = A === 'ops';
     const S = !process.env.RESEED && fs.existsSync(statePath(app)) ? JSON.parse(fs.readFileSync(statePath(app), 'utf8')) : {};
@@ -132,6 +132,7 @@ forEachApp(async (app) => {
             await item(D, 'DB', {issue: {volume: 1, number: 1, year: 2026}});
             await item(D, 'DU', {galleys: pdf, issue: {volume: 1, number: 1, year: 2026}});
             await item(D, 'DN', {galleys: pdf});
+            await item(D, 'DN2', {galleys: pdf});
             const V = await mk('V', {enableDois: true, doiPrefix: '10.5555'});
             await item(V, 'VA', {galleys: pdf});
             const Cc = await mk('C', {enableDois: true, doiPrefix: '10.5556'});
@@ -177,7 +178,7 @@ forEachApp(async (app) => {
         const p = parseOai(body);
         p.status = r.status(); p.hop = hop;
         if (p.status >= 500) { myCrashes.push({label, url: url.replace(app.baseURL, ''), status: p.status, at: new Date().toISOString()}); p.body = flat(body, 300); }
-        if (label) fs.writeFileSync(path.join(outDir(), `raw-${label}-${A}.xml`), body);
+        if (label) fs.writeFileSync(outFile(`raw-${label}.xml`), body);
         return p;
     };
     const anon = (url, label) => raw(Vp.request, url, label);
@@ -705,10 +706,10 @@ forEachApp(async (app) => {
             o.reloaded = {buttons: await wf().getByRole('button').allInnerTexts().then((a) => a.map((x) => flat(x, 40)).filter(Boolean)).catch(() => []), text: flat(s.text.dialog, 400)};
             // the article page, signed out
             o.articlePage = await view(J(D.path, `/article/view/${it.DN.id}`), 'a11-04-article-page');
-            // the other end: DRIVER off, the same unpublish (DN2 would be needed; DN re-read after untick)
+            // the other end: DRIVER off, the same unpublish of a second article in no issue
             o.untick = await setPlugin(D, 'DRIVER', false, 'a11-05-driver-off');
-            o.unpubOff = await unpublish(D, it.DN, null, 'a11-06-DN-unpublish-driver-off');
-            o.afterOff = {pub: pubState(it.DN.id), tomb: tombs(it.DN.id)};
+            o.unpubOff = await unpublish(D, it.DN2, null, 'a11-06-DN2-unpublish-driver-off');
+            o.afterOff = {pub: pubState(it.DN2.id), tomb: tombs(it.DN2.id), rec: brief(await getRec(D, it.DN2.id, 'oai_dc', null))};
             o.retick = await setPlugin(D, 'DRIVER', true, 'a11-07-driver-on-again');
             fact('a11', o); mark('a11');
         });
