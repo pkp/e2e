@@ -1,0 +1,11 @@
+--- a/lib/pkp/templates/reviewer/review/step3.tpl
++++ b/lib/pkp/templates/reviewer/review/step3.tpl
+@@ -60,7 +60,7 @@
+ 	{/fbvFormSection}
+ 
+ 	<!-- Display queries grid -->
+-	{capture assign="queriesGridUrl"}{url router=PKP\core\PKPApplication::ROUTE_COMPONENT component="grid.queries.QueriesGridHandler" op="fetchGrid" submissionId=$submission->getId() stageId=$smarty.const.WORKFLOW_STAGE_ID_EXTERNAL_REVIEW escape=false}{/capture}
++	{capture assign="queriesGridUrl"}{url router=PKP\core\PKPApplication::ROUTE_COMPONENT component="grid.queries.QueriesGridHandler" op="fetchGrid" submissionId=$submission->getId() stageId=$reviewAssignment->getStageId() escape=false}{/capture}
+ 	{load_url_in_div id="queriesGrid" url=$queriesGridUrl}	
+ 
+ 	{$additionalFormFields}
