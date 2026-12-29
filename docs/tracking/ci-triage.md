@@ -1812,7 +1812,7 @@ trips.
   51266409590, PHP 8.2 PostgreSQL) and S4 (the same run, PHP 8.2 MariaDB); 2026-12-24, S3 (pkp/ojs hook run 51641618646) and S5 (e2e 51567937108); 2026-12-25,
   S4 (configurations run 51743232566, PHP 8.2 MariaDB); 2026-12-26, S5 (51910172600, PHP 8.2 MariaDB); 2026-12-27,
   S4 twice (52069145970, PHP 8.2 and 8.3 MySQL); 2026-12-28, S6 twice (52198014190, PHP 8.2 MySQL, and nightly
-  52216980456), then S6 and S8 in one job (52401279947, the PR review of pkp/pkp-lib#11154); 2026-12-29, S6 (52458243570). A U76 S13 red with
+  52216980456), then S6 and S8 in one job (52401279947, the PR review of pkp/pkp-lib#11154); 2026-12-29, S6 (52458243570), then S4 and S6 in one job (52463053160). A U76 S13 red with
   `1213 Deadlock` in its seed is "A serial file's seeding deadlocks on MySQL and MariaDB", not this.
   **Watch condition**: a U76 first-attempt red whose worker log has none of these messages, or any red at
   both tries.
