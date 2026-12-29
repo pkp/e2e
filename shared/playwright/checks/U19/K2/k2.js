@@ -40,7 +40,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const flat = (s, n = 1500) => (s == null ? s : String(s).replace(/\s+/g, ' ').trim().slice(0, n));
 const statePath = (app) => path.join(outDir(), `k2-state-${app.name}.json`);
 const day = (offset = 0) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
-const REPO_ID = {ojs: 'ojs-test.localhost', omp: 'omp-test.localhost', ops: 'ops-test.localhost'};
+const REPO_ID = Object.fromEntries(['ojs', 'omp', 'ops'].map((n) => [n, `${dbName(n).replace(/_/g, '-')}.localhost`]));
 const KIND = {ojs: 'article', omp: 'publicationFormat', ops: 'preprint'};
 
 function psql(app, sql) {

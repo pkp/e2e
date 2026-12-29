@@ -1,3 +1,4 @@
+const {dbName} = require('../../../../../bin/apps.js'); // the slot's and line's own test DB (harness.md "Slots")
 // U19 claim check K2 — follow-up to k2.js (run after its "section" phase), OJS and OPS:
 // Rule 7c's "while deleted records remain in it": the deleted section OLD is listed while W's deleted record
 // carries it; W is then published again on screen (now in the first section) and ListSets is read again.
@@ -75,7 +76,7 @@ async function ompRepublish(app) {
     const {page, close} = await launch(app);
     const vis = await launch(app);
     const rec = async (label) => {
-        const url = app.url(`/index.php/index/oai?verb=GetRecord&metadataPrefix=oai_dc&identifier=oai:omp-test.localhost:publicationFormat/${fmt}`);
+        const url = app.url(`/index.php/index/oai?verb=GetRecord&metadataPrefix=oai_dc&identifier=oai:${dbName('omp').replace(/_/g, '-')}.localhost:publicationFormat/${fmt}`);
         await vis.page.goto(url); await idle(vis.page).catch(() => {});
         record(label, await screen(vis.page));
         const x = await (await vis.page.request.get(url)).text();

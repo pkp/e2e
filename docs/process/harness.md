@@ -568,7 +568,9 @@ npm run dataset-facts -- --write                         # regenerate dataset.md
   the dataset's dump alone. To upgrade what a walk made on 3.3, copy that
   fleet under the newer code with `carry.js` of
   `checks/issues/unfinished-submission-refuses-its-author/` (its header
-  has the command). An upgrade from any line, its middle steps
+  has the command). Drive the 3.3 code from one walk at a time: it keeps
+  plugin settings in the checkout's own `cache/fc-pluginSettings-*`,
+  whichever install it serves. An upgrade from any line, its middle steps
   included, on copies of the code and databases and ports of its own (so
   it waits for no app lock), is `checks/U49/I4-1223/` (`code.sh`, `lib.js`).
 - **The reset** (`shared/playwright/dataset.js`): the config is the

@@ -11,7 +11,7 @@ const path = require('path');
 const {forEachApp, launch, signIn, screen, shot, record, idle, outDir} = require('../../../probe');
 
 const T = 30_000;
-const REPO = 'oai:ojs-test.localhost:article/';
+const REPO = `oai:${dbName('ojs').replace(/_/g, '-')}.localhost:article/`;
 const flat = (s, n = 1500) => (s == null ? s : String(s).replace(/\s+/g, ' ').trim().slice(0, n));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

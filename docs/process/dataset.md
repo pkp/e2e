@@ -53,7 +53,11 @@ what the team's installs hold (harness.md "Dataset fleets").
   document", so the PDF reader's search, text layer and selection can
   be probed on them; the campaign fixture `article.pdf` holds no text
   (U13 H09, 2026-11-09).
-- Two facts no table shows. OMP book 4's only publication format, "PDF",
+- Four facts no table shows. OJS issue 2 is unpublished but holds a "Date
+  Published", so an article scheduled in it exports as a dated one; an
+  issue made on screen with the box empty has none. The sections name
+  their editors: OJS "Reviews" `dbarnes` and `minoue`, OPS "Preprints"
+  `dbuskins` and `sberardo`. OMP book 4's only publication format, "PDF",
   is remotely hosted, so its window has no "Identifiers" tab: a walk that
   needs one adds a format on screen. And every account's password is
   stored at bcrypt cost 12 in the `main` and `stable-3_5_0` dumps, at

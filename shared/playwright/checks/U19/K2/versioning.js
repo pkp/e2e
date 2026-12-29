@@ -32,7 +32,7 @@ forEachApp(async (app) => {
         for (const [k, ctx, qs] of [
             ['c1-li', S.C1.path, 'verb=ListIdentifiers&metadataPrefix=oai_dc'],
             ['c1-lr', S.C1.path, 'verb=ListRecords&metadataPrefix=oai_dc'],
-            ['c1-get', S.C1.path, `verb=GetRecord&metadataPrefix=oai_dc&identifier=oai:ojs-test.localhost:article/${S.subs.A.id}`],
+            ['c1-get', S.C1.path, `verb=GetRecord&metadataPrefix=oai_dc&identifier=oai:${dbName('ojs').replace(/_/g, '-')}.localhost:article/${S.subs.A.id}`],
             ['c2-li', S.C2.path, 'verb=ListIdentifiers&metadataPrefix=oai_dc'],
             ['pk-li', 'publicknowledge', 'verb=ListIdentifiers&metadataPrefix=oai_dc'],
             ['site-li', 'index', 'verb=ListIdentifiers&metadataPrefix=oai_dc'],

@@ -34,7 +34,7 @@ const log = (...a) => console.log(`[k5 +${Math.round((Date.now() - T0) / 1000)}s
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const flat = (s, n = 1500) => (s == null ? s : String(s).replace(/\s+/g, ' ').trim().slice(0, n));
 const statePath = (app) => path.join(outDir(), `k5-state-${app.name}.json`);
-const REPO = 'oai:ojs-test.localhost:article/';
+const REPO = `oai:${dbName('ojs').replace(/_/g, '-')}.localhost:article/`;
 const YES = 'Yes, assign a unique DOI to every version of an article.';
 const NO = 'No, all versions of an article should have the same DOI.';
 const psql = (app, sql) => { try { return execFileSync('psql', [`${dbName(app.name)}`, '-At', '-F', '|', '-c', sql], {encoding: 'utf8'}).trim(); } catch (e) { return `psql error: ${flat(e.message, 200)}`; } };

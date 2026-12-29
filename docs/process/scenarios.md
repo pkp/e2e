@@ -1971,7 +1971,9 @@ wizard and the workflow screens use.
 {tag}."; sections that require an abstract need one, and the default satisfies
 them; an empty string is read as absent and gets the default, so an
 abstract-less submission is made on screen by emptying the abstract), `locale`
-(default: the context's primary locale).
+(default: the context's primary locale). On 3.5 an abstract seeded without
+`keywords`, `subjects` or `categories` queues no indexing job, so search
+never finds its words, where a save on screen always queues one.
 
 ### `submitted`
 

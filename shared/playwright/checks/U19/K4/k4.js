@@ -40,7 +40,7 @@ const log = (...a) => console.log(`[k4 +${Math.round((Date.now() - T0) / 1000)}s
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const flat = (s, n = 1500) => (s == null ? s : String(s).replace(/\s+/g, ' ').trim().slice(0, n));
 const statePath = (app) => path.join(outDir(), `k4-state-${app.name}.json`);
-const REPO_ID = {ojs: 'ojs-test.localhost', omp: 'omp-test.localhost', ops: 'ops-test.localhost'};
+const REPO_ID = Object.fromEntries(['ojs', 'omp', 'ops'].map((n) => [n, `${dbName(n).replace(/_/g, '-')}.localhost`]));
 const KIND = {ojs: 'article', omp: 'publicationFormat', ops: 'preprint'};
 const psql = (app, sql) => { try { return execFileSync('psql', [`${dbName(app.name)}`, '-At', '-F', '|', '-c', sql], {encoding: 'utf8'}).trim(); } catch (e) { return `psql error: ${flat(e.message, 200)}`; } };
 

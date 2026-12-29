@@ -266,11 +266,15 @@ function cmdQueue() {
         const i = open.get(r.number);
         return [held(r) ? 1 : 0, i && i.created >= recent ? 0 : 1, i?.openPrs.length ? 0 : 1, SEVERITIES.indexOf(r.severity), -r.number];
     };
+    // An issue the private security repo names may be covered there: read that first.
+    const secret = path.join(root, '../pkp-e2e-sec/findings');
+    const routed = (n) => fs.existsSync(secret) && fs.readdirSync(secret).some((f) => f.endsWith('.md')
+        && new RegExp(`(?:pkp-lib#|pkp-lib/issues/)${n}\\b`).test(fs.readFileSync(path.join(secret, f), 'utf8')));
     const triage = bugs.filter((r) => r.outcome === 'to triage' && !faults(r).length && due(r) === 'report' && open.has(r.number))
         .sort((a, b) => { const x = rank(a), y = rank(b); for (let k = 0; k < x.length; k++) if (x[k] !== y[k]) return x[k] - y[k]; return 0; });
     section('5. Bugs to triage, in order', triage.map((r) => {
         const i = open.get(r.number);
-        return `#${r.number}${r.part} [${held(r) ? 'held, see the Conclusion · ' : ''}${r.severity}${i.created >= recent ? ' · new' : ''}${i.openPrs.length ? ` · has-pr ${i.openPrs.join(', ')}` : ''}] ${r.title}`;
+        return `#${r.number}${r.part} [${held(r) ? 'held, see the Conclusion · ' : ''}${r.severity}${i.created >= recent ? ' · new' : ''}${i.openPrs.length ? ` · has-pr ${i.openPrs.join(', ')}` : ''}${routed(r.number) ? ' · named in the private repo, look there before dispatch' : ''}] ${r.title}`;
     }));
 
     const person = [...have.values()].filter((r) => r.table === 'For a person');

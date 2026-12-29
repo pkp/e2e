@@ -164,6 +164,17 @@ for (const f of fs.readdirSync(path.join(root, 'docs/issues')).filter((x) => x.e
     if (m) refreshes.push({ spec: '', id: `docs/issues/${f} (no register entry)`, why: m[1], report: `docs/issues/${f}` });
 }
 
+// A fault only a stable version shows has no register entry: its ci-triage row
+// says "report owed" until its issue report is written (VERSIONS.md "Bugs are
+// pursued on `main`"), and carries the severity in bold.
+const regressions = (read('docs/tracking/ci-triage.md').match(/^## Open regressions[\s\S]*?(?=^## )/m) || [''])[0];
+for (const line of regressions.split('\n').filter((l) => /^\| .*reports? (?:is |are )?owed/.test(l))) {
+    const cells = line.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim());
+    const level = (line.match(/\*\*(Critical|High|Medium|Low)\*\*/) || [, 'unknown'])[1].toLowerCase();
+    const spec = (line.match(/checks\/(U\d{2})/) || [, ''])[1];
+    owed.push({ spec, id: `ci-triage "${cells[1].replace(/\*\*/g, '').slice(0, 110)}…"`, impact: `${level} · ${(cells[2] || '').split(';')[0]}` });
+}
+
 // Refreshes that need a walk and reports owed are one list, the most severe
 // first. Within a severity: a crash first, then a refresh before a new report,
 // then the refresh that has waited longest. A refresh takes its report's

@@ -155,7 +155,7 @@ forEachApp(async (app) => {
         if (on('face')) {
             const A = S.A.path;
             const o = {};
-            const idf = isOJS ? `oai:ojs-test.localhost:article/${S.A.sub.id}` : isOPS ? `oai:ops-test.localhost:preprint/${S.A.sub.id}` : `oai:omp-test.localhost:publicationFormat/${S.A.sub.formats[0]}`;
+            const idf = isOJS ? `oai:${dbName('ojs').replace(/_/g, '-')}.localhost:article/${S.A.sub.id}` : isOPS ? `oai:${dbName('ops').replace(/_/g, '-')}.localhost:preprint/${S.A.sub.id}` : `oai:${dbName('omp').replace(/_/g, '-')}.localhost:publicationFormat/${S.A.sub.formats[0]}`;
             o.identifier = idf;
             const Q = {
                 identify: 'verb=Identify', sets: 'verb=ListSets', formats: 'verb=ListMetadataFormats', formatsId: `verb=ListMetadataFormats&identifier=${encodeURIComponent(idf)}`,
@@ -454,7 +454,7 @@ forEachApp(async (app) => {
         // ============================================================== jats (q3 on OJS) and formats (q12)
         if (on('jats')) {
             const o = {};
-            const idf = isOJS ? `oai:ojs-test.localhost:article/${S.A.sub.id}` : isOPS ? `oai:ops-test.localhost:preprint/${S.A.sub.id}` : `oai:omp-test.localhost:publicationFormat/${S.A.sub.formats[0]}`;
+            const idf = isOJS ? `oai:${dbName('ojs').replace(/_/g, '-')}.localhost:article/${S.A.sub.id}` : isOPS ? `oai:${dbName('ops').replace(/_/g, '-')}.localhost:preprint/${S.A.sub.id}` : `oai:${dbName('omp').replace(/_/g, '-')}.localhost:publicationFormat/${S.A.sub.formats[0]}`;
             const lmf = async (label) => {
                 const a = await raw(oaiUrl(S.A.path, 'verb=ListMetadataFormats'));
                 const b = await raw(oaiUrl(S.A.path, `verb=ListMetadataFormats&identifier=${encodeURIComponent(idf)}`));
@@ -659,7 +659,7 @@ forEachApp(async (app) => {
         if (on('unknownfmt') && isOJS) {
             const o = {};
             for (const pfx of ['marcxml', 'oai_marc']) {
-                const v = await view(oaiUrl(S.A.path, `verb=GetRecord&metadataPrefix=${pfx}&identifier=${encodeURIComponent(`oai:ojs-test.localhost:article/${S.A.sub.id}`)}`), `u-${pfx}`);
+                const v = await view(oaiUrl(S.A.path, `verb=GetRecord&metadataPrefix=${pfx}&identifier=${encodeURIComponent(`oai:${dbName('ojs').replace(/_/g, '-')}.localhost:article/${S.A.sub.id}`)}`), `u-${pfx}`);
                 const t = v.text || ''; const i = t.indexOf('Request was of type');
                 o[pfx] = {status: v.status, text: flat(t.slice(i, i + 700), 700)};
             }
