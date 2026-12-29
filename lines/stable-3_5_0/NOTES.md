@@ -363,8 +363,9 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **The decision buttons of a stage** stand at the top of the right-hand column, above "Participants", and an
   editor limited to recommendations keeps the send-to-review one on a declined submission (U25's spec, Rules 1c,
   4, A4).
-- **An assigned Funding Coordinator** gets an "Error" dialog on "Submission" while "Reviewer Suggestion at
-  Submission" is on (U25's spec, Rule 1e): press its "OK" first.
+- **An assigned Funding Coordinator** gets an "Error" dialog on "Submission" and on the review stage while
+  "Reviewer Suggestion at Submission" is on, again after each window closed there (U31's spec, A1):
+  `WorkflowPage.dismissErrorDialogsAsTheyCome()`, called before the first workflow address, presses its "OK".
 - **The editor's review window** is one older form with two names: "Review: {submission title}" from the
   "Read Review" button, "Review Details: {submission title}" from the row's menu (U28's suites, S5 to S7).
 - **"Add Reviewer" on a later round** offers a reviewer of the round before as "Select Reviewer" until that
@@ -403,3 +404,10 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **A review form with a required question** cannot be seeded on a reviewer with `status: 'completed'`.
 - **After the script error of U29's A21** a page never comes to rest for the kit's `idle()` and `screen()`: read it
   with plain polls and take the snapshot last.
+- **"Add Reviewer" asks before it closes** once a box other than the message was changed, through the browser's own
+  question; `ReviewerRequestWindow` in `ReviewerSuggestionPages.js` has `closeAsking()` for it, and its `close()`
+  and `cancel()` fail when a question comes. Its address box reads "Email address" (U31's spec, Rule 9b).
+- **An unassigned Production Editor** acts on the submission and review stages as a Journal Manager does; one
+  assigned as Production Editor has no access to either (U31's spec, Actors).
+- **A second form language** is seeded with `context: {supportedLocales, supportedFormLocales}` in the create call;
+  no French has to be ticked on screen (U31's suites, S7).

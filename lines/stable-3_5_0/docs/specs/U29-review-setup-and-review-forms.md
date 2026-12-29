@@ -1236,8 +1236,6 @@ Left out of the scenarios above, by reason:
     editor has confirmed it (Rule 8)
   - the letter of "Reinstate Reviewer" giving the plain address with
     "One-click Reviewer Access" on (Rule 5)
-  - "Reviewer Suggestion at Submission" turned off again hiding a suggestion
-    already made, from the author and the editors (Rule 6)
   - a form's "Title" saved from a list or window opened before a request
     took the form (Rule 12e)
 - **Nothing new to test**:
@@ -1357,6 +1355,9 @@ Left out of the scenarios above, by reason:
   - "Reviewer Suggestion at Submission" on: the wizard's "Reviewer
     Suggestions" step and the editors' view of the suggestions (Rule 6;
     *Submission wizard*, scenario 13; *Reviewer suggestions*)
+  - "Reviewer Suggestion at Submission" turned off again hiding a suggestion
+    already made, from the author and the editors (Rule 6;
+    *Reviewer suggestions*, scenario 8)
   - the guidelines left empty, "This publisher has not set any reviewer
     guidelines." on step 2, and "Competing Interests" left empty, no block
     on step 1 (Rule 10; *Reviewer's review*, scenarios 2 and 13)

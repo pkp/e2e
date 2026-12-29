@@ -1,9 +1,9 @@
 // @ts-check
 /**
- * @file shared/playwright/pages/ReviewerSuggestionPages.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/ReviewerSuggestionPages.js
  *
  * Shared Page Objects for the reviewer-suggestions feature
- * (spec: docs/specs/U31-reviewer-suggestions.md). App-neutral: every
+ * (spec: lines/stable-3_5_0/docs/specs/U31-reviewer-suggestions.md). App-neutral: every
  * string here is a lib/pkp locale string identical on OJS and OMP; the one
  * per-app label (the reviewer role's name in the Enroll form) is passed in
  * by the suite. The wizard frame itself is each app's SubmissionWizardPage,
@@ -15,8 +15,9 @@
  *   guidance paragraph, the panel with "Add Reviewer Suggestion", its
  *   entries with "Edit" / "Delete", and the Review step's summary block.
  * - ReviewerSuggestionWindow — the "Add Reviewer Suggestion" / "Edit" side
- *   window: boxes, the rich-text reason, Save, field errors, the summary,
- *   the header Close.
+ *   window: boxes (one per form language, by field and locale), the button
+ *   of another form language, the rich-text reason, Save, field errors, the
+ *   summary at the foot, the page notice of a refusal, the header Close.
  * - deleteSuggestionDialog — the "Delete Reviewer Suggestion" dialog.
  * - SuggestedReviewersPanel — the workflow screen's "Reviewers Suggested by
  *   Author" panel (heading + list under Participants), a row's "…" menu
@@ -24,15 +25,23 @@
  * - ReviewerRequestWindow — the legacy Add Reviewer window in its three
  *   prefilled modes ("Selected Reviewer", "Enroll an Existing User as
  *   Reviewer", "Create New Reviewer"), opened from a panel row or from an
- *   entry of the list below; its "Add Reviewer", "Cancel" and header "Close".
+ *   entry of the list below; its "Add Reviewer", "Cancel" and header "Close",
+ *   with the browser's question "Close" may ask (`closeAsking()`).
  * - SuggestionList — "Select a Reviewer from Reviewer Suggestions" inside
  *   the Reviewers panel's own Add Reviewer window: entries, their "Select
- *   Reviewer" button, the already-assigned notice.
+ *   Reviewer" button, the already-assigned notice, and the entries of
+ *   "Locate a Reviewer" as they stand, without a search.
  *
- * DOM shapes from the U31 claim-check snapshots (.reports/U31/cc*, 2026-09-06).
+ * The "Error" dialog an assigned Funding Coordinator meets on the Submission
+ * and Review stages (register A1) is the workflow frame's:
+ * `WorkflowPage.dismissErrorDialogsAsTheyCome()` presses its "OK" whenever it
+ * stands in the way and asserts nothing about it.
+ *
+ * DOM shapes from the claim check of 2026-12-29
+ * (.reports/U31-stable-3_5_0/screen-notes.md and cc*).
  */
 const {expect} = require('@playwright/test');
-const {waitForLegacyFormSettled} = require('../support/legacy.js');
+const {waitForLegacyFormSettled, legacyLoadsSettled} = require('../support/legacy.js');
 
 /** Escape a string for use inside a RegExp. */
 function escapeRegExp(text) {
@@ -127,6 +136,22 @@ exports.ReviewerSuggestionStep = class ReviewerSuggestionStep {
         return window;
     }
 
+    /**
+     * The panel's button that adds a suggestion, whatever the language of
+     * the screens: the first button of the list panel.
+     */
+    addButtonInAnyLanguage() {
+        return this.page.locator('.listPanel--reviewerSuggestions').getByRole('button').first();
+    }
+
+    /** Press it and return the window it opens, found by its form, not by its title. */
+    async openAddInAnyLanguage() {
+        await this.addButtonInAnyLanguage().click();
+        const window = new exports.ReviewerSuggestionWindow(this.page, null);
+        await window.expectOpen();
+        return window;
+    }
+
     /** Press an entry's "Edit" and return the "Edit" window. */
     async openEdit(entry) {
         await this.editButton(entry).click();
@@ -141,6 +166,27 @@ exports.ReviewerSuggestionStep = class ReviewerSuggestionStep {
         const dialog = exports.deleteSuggestionDialog(this.page);
         await expect(dialog).toBeVisible({timeout: 30_000});
         return dialog;
+    }
+
+    /** The guidance text stands to the left of the panel (above it on a narrow window). */
+    async expectGuidanceBesidePanel() {
+        await expect
+            .poll(
+                async () => {
+                    const text = await this.guidance().boundingBox();
+                    const panel = await this.panel().boundingBox();
+                    return !!text && !!panel && text.x + text.width <= panel.x;
+                },
+                {message: 'the guidance text stands beside the panel', timeout: 30_000}
+            )
+            .toBe(true);
+    }
+
+    /** A block of the wizard's Review step by its heading ("For the Editors"). */
+    reviewPanel(name) {
+        return this.page
+            .locator('.submissionWizard__reviewPanel')
+            .filter({has: this.page.getByRole('heading', {name, exact: true, level: 3})});
     }
 
     /**
@@ -181,22 +227,32 @@ exports.DELETE_SUGGESTION_MESSAGE =
 exports.ReviewerSuggestionWindow = class ReviewerSuggestionWindow {
     /**
      * @param {import('@playwright/test').Page} page
-     * @param {string} title 'Add Reviewer Suggestion' | 'Edit'
+     * @param {string | null} title 'Add Reviewer Suggestion' | 'Edit', or
+     *   null for a window read in another language
      */
     constructor(page, title) {
         this.page = page;
         this.title = title;
     }
 
-    /** The side window, anchored by its level-1 heading. */
+    /** The side window, anchored by its level-1 heading (or, untitled, by its form). */
     dialog() {
+        if (this.title === null) {
+            return this.page
+                .getByRole('dialog')
+                .filter({has: this.page.locator('[id^="reviewerSuggestions-givenName-control"]')});
+        }
         return this.page
             .getByRole('dialog')
             .filter({has: this.page.getByRole('heading', {name: this.title, exact: true, level: 1})});
     }
 
     async expectOpen() {
-        await expect(this.dialog().getByRole('heading', {name: this.title, exact: true, level: 1})).toBeVisible({
+        const landmark =
+            this.title === null
+                ? this.dialog().getByRole('heading', {level: 1})
+                : this.dialog().getByRole('heading', {name: this.title, exact: true, level: 1});
+        await expect(landmark).toBeVisible({
             timeout: 30_000,
         });
     }
@@ -214,7 +270,7 @@ exports.ReviewerSuggestionWindow = class ReviewerSuggestionWindow {
     }
 
     email() {
-        return this.dialog().getByRole('textbox', {name: /^Email/}).first();
+        return this.dialog().getByRole('textbox', {name: /^Email address/}).first();
     }
 
     orcid() {
@@ -260,6 +316,46 @@ exports.ReviewerSuggestionWindow = class ReviewerSuggestionWindow {
         }
     }
 
+    // --- Form languages (Rule 13) ---------------------------------------------
+
+    /**
+     * One language's box of a field (`givenName`, `familyName`,
+     * `affiliation`, `suggestionReason`; the last is the editor's iframe).
+     * Another language's boxes stay in the page while they are not on show:
+     * read them with `toBeVisible()` / `toBeHidden()`.
+     */
+    box(field, locale) {
+        const id = `reviewerSuggestions-${field}-control-${locale}`;
+        return this.dialog().locator(field === 'suggestionReason' ? `iframe[id="${id}_ifr"]` : `input[id="${id}"]`);
+    }
+
+    /** The one "Email address" box, whatever the language of the screens. */
+    emailBoxes() {
+        return this.dialog().locator('input[id^="reviewerSuggestions-email-control"]');
+    }
+
+    /** The button named for another form language ("French"), above the boxes. */
+    languageButton(name) {
+        return this.dialog().locator('.pkpFormLocales').getByRole('button', {name, exact: true});
+    }
+
+    /** Type one language's reason once its editor is initialized. */
+    async fillReasonIn(locale, text) {
+        await waitForTinyMce(this.page, `suggestionReason-control-${locale}`);
+        const body = this.box('suggestionReason', locale).contentFrame().locator('body');
+        await body.click();
+        await body.fill(text);
+    }
+
+    /** The error under one language's box of a field. */
+    fieldErrorIn(field, locale) {
+        const id = `reviewerSuggestions-${field}-control-${locale}`;
+        return this.dialog()
+            .locator('.pkpFormField')
+            .filter({has: this.page.locator(`[id="${id}"], [id="${id}_ifr"]`)})
+            .locator('.pkpFieldError');
+    }
+
     saveButton() {
         return this.dialog().getByRole('button', {name: 'Save', exact: true});
     }
@@ -283,9 +379,21 @@ exports.ReviewerSuggestionWindow = class ReviewerSuggestionWindow {
             .locator('.pkpFieldError');
     }
 
-    /** The "Please correct {N} errors." line at the top of the form. */
+    /** The window's foot: "Save" and, after a refusal, the error summary beside it. */
+    foot() {
+        return this.dialog()
+            .locator('.pkpFormPage__footer')
+            .filter({has: this.page.getByRole('button', {name: 'Save', exact: true})});
+    }
+
+    /** The "Please correct {N} errors." line at the window's foot, beside "Save". */
     errorSummary() {
-        return this.dialog().getByText(/Please correct (one|\d+) errors?\./);
+        return this.foot().getByText(/Please correct (one|\d+) errors?\./);
+    }
+
+    /** The page notice a refusal by the server raises (gone after some seconds: read it first). */
+    pageNotice(text) {
+        return this.page.locator('.app__notifications .pkpNotification').filter({hasText: text});
     }
 
     jumpToNextErrorButton() {
@@ -404,9 +512,15 @@ exports.SuggestedReviewersPanel = class SuggestedReviewersPanel {
         return this.rows().filter({hasText: name});
     }
 
-    /** The row's "…" menu button, labelled "{name} More Actions". */
+    /**
+     * The row's "…" menu button, labelled "{name} More Actions". Scoped to
+     * the panel: Participants has a button of the same name when the person
+     * takes part in the submission.
+     */
     moreActionsButton(name) {
-        return this.page.getByRole('button', {name: `${name} More Actions`, exact: true});
+        return this.page
+            .locator('[data-cy="reviewer-suggestion-manager"]')
+            .getByRole('button', {name: `${name} More Actions`, exact: true});
     }
 
     /** Open a row's menu and return its items (headlessui: portalled, page-scoped). */
@@ -430,6 +544,33 @@ exports.SuggestedReviewersPanel = class SuggestedReviewersPanel {
 // ---------------------------------------------------------------------------
 // The legacy Add Reviewer window in its prefilled modes (Rules 9–10)
 // ---------------------------------------------------------------------------
+
+/** The browser's question when "Close" is pressed on a form with a changed box (Rule 9b). */
+exports.CLOSE_QUESTION = 'The data on this form has changed. Do you wish to continue without saving?';
+
+/**
+ * Run a step and return the texts of the browser's own dialogs it raised
+ * (a `confirm()`, an `alert()`), each answered as asked.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {() => Promise<void>} step
+ * @param {{answer?: 'accept' | 'dismiss'}} [options]
+ * @returns {Promise<string[]>}
+ */
+async function browserDialogsDuring(page, step, {answer = 'accept'} = {}) {
+    const seen = [];
+    const onDialog = async (dialog) => {
+        seen.push(dialog.message());
+        await (answer === 'accept' ? dialog.accept() : dialog.dismiss());
+    };
+    page.on('dialog', onDialog);
+    try {
+        await step();
+    } finally {
+        page.off('dialog', onDialog);
+    }
+    return seen;
+}
 
 exports.ASSIGNED_NOTICE = 'This reviewer has already been assigned to this review round.';
 
@@ -524,9 +665,31 @@ exports.ReviewerRequestWindow = class ReviewerRequestWindow {
         return this.dialog().locator('input.datepicker[id^="reviewDueDate"]');
     }
 
+    /** The "Change" link beside a reviewer selected in the window's own lists. */
+    changeLink() {
+        return this.dialog().getByRole('link', {name: 'Change', exact: true});
+    }
+
     /** Enroll form: "Search By Name" and the reviewer role select. */
     searchByName() {
         return this.dialog().locator('input[id^="userId_input"]');
+    }
+
+    /** Replace what "Search By Name" holds: type a name and pick its entry of the list that opens. */
+    async pickUser(name) {
+        const box = this.searchByName();
+        await box.click();
+        await box.press('ControlOrMeta+a');
+        await box.press('Delete');
+        await box.pressSequentially(name, {delay: 30});
+        const match = this.page
+            .locator('ul.ui-autocomplete')
+            .filter({visible: true})
+            .locator('li')
+            .filter({hasText: name});
+        await expect(match).toBeVisible({timeout: 30_000});
+        await match.click();
+        await expect(box).toHaveValue(new RegExp(escapeRegExp(name)));
     }
 
     userGroupSelect() {
@@ -556,6 +719,13 @@ exports.ReviewerRequestWindow = class ReviewerRequestWindow {
 
     suggestUsernameButton() {
         return this.dialog().getByRole('button', {name: 'Suggest', exact: true});
+    }
+
+    /** Press "Suggest" beside "Username" and wait for the box to fill. */
+    async suggestUsername() {
+        await this.suggestUsernameButton().click();
+        await expect(this.username()).not.toHaveValue('', {timeout: 30_000});
+        await legacyLoadsSettled(this.page);
     }
 
     /** The form's own "Add Reviewer" (the last one: the panel's sits behind). */
@@ -588,17 +758,20 @@ exports.ReviewerRequestWindow = class ReviewerRequestWindow {
     }
 
     /**
-     * Press "Cancel" and wait for one window fewer (counted, as `close()`
+     * Press "Cancel", which never asks, and wait for one window fewer (counted, as `close()`
      * does: a `.last()` handle re-resolves to the outer window once a
      * stacked inner one is gone, so a visibility wait on it never ends).
      */
     async cancel() {
         await this.settled();
         const before = await exports.ReviewerRequestWindow.all(this.page).count();
-        await this.cancelControl().click();
-        await expect(exports.ReviewerRequestWindow.all(this.page)).toHaveCount(Math.max(0, before - 1), {
-            timeout: 30_000,
+        const asked = await browserDialogsDuring(this.page, async () => {
+            await this.cancelControl().click();
+            await expect(exports.ReviewerRequestWindow.all(this.page)).toHaveCount(Math.max(0, before - 1), {
+                timeout: 30_000,
+            });
         });
+        expect(asked, '"Cancel" asks nothing').toEqual([]);
     }
 
     /** The header "Close" arrow (the window's first Close). */
@@ -606,12 +779,29 @@ exports.ReviewerRequestWindow = class ReviewerRequestWindow {
         return this.dialog().getByRole('button', {name: /^Close$/}).first();
     }
 
-    async close() {
+    /**
+     * Press the "Close" arrow, press "OK" in the browser's question if one
+     * comes, and wait for one window fewer. Returns the question's text, or
+     * null when the window closed without asking (the window going bounds
+     * the read).
+     *
+     * @returns {Promise<string | null>}
+     */
+    async closeAsking() {
         const before = await exports.ReviewerRequestWindow.all(this.page).count();
-        await this.closeButton().click();
-        await expect(exports.ReviewerRequestWindow.all(this.page)).toHaveCount(Math.max(0, before - 1), {
-            timeout: 30_000,
+        const asked = await browserDialogsDuring(this.page, async () => {
+            await this.closeButton().click();
+            await expect(exports.ReviewerRequestWindow.all(this.page)).toHaveCount(Math.max(0, before - 1), {
+                timeout: 30_000,
+            });
         });
+        expect(asked.length, '"Close" asks once at most').toBeLessThanOrEqual(1);
+        return asked[0] ?? null;
+    }
+
+    /** Press the "Close" arrow where it asks nothing, and wait for one window fewer. */
+    async close() {
+        expect(await this.closeAsking(), '"Close" asks nothing').toBeNull();
     }
 
     /** A field error text inside the form ("This field is required."). */
@@ -699,6 +889,19 @@ exports.SuggestionList = class SuggestionList {
 
     assignedNotice(entry) {
         return entry.getByText(exports.ASSIGNED_NOTICE);
+    }
+
+    /**
+     * The entries of "Locate a Reviewer" below, as the list stands (no
+     * search). The class tells the two lists apart; the suggestions' one is
+     * spelt so in the app.
+     */
+    locatedEntries() {
+        return this.modal.locator('.listPanel--selectReviewer:not(.reviewer-sugestions-list) .listPanel__item');
+    }
+
+    locatedEntry(name) {
+        return this.locatedEntries().filter({hasText: name});
     }
 
     /**
