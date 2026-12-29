@@ -1,6 +1,6 @@
 ---
 name: reviewers-review
-status: draft
+status: verified
 ---
 
 # Reviewer's review {OJS OMP}
