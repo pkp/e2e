@@ -635,9 +635,11 @@ Response"; the window then closes with no notice. <sup>k</sup> <sup>v1</sup>
     not authorized to access the requested resource." / "OK". <sup>i</sup>
     <sup>v21</sup>
     - **The author-only files** omit the editor-only comments and call the
-      reviewer "Reviewer: {letter}", by the row's place in the "Reviewers"
-      panel: the first row is "A", the second "B", declined and unanswered
-      requests counted.
+      reviewer "Reviewer: {letter}". The letter counts the submission's review
+      requests of every round, declined and unanswered ones included, in the
+      order the app lists them at the moment of the download. So Round 2's
+      only reviewer can be "C", and a letter can differ from the row's place
+      in the "Reviewers" panel ⚠ [A84](#a84).
     - **On a review made with a review form**, all four list the form's
       questions with their answers, and the author-only ones leave out every
       question not marked "Included in message to author"
@@ -1352,14 +1354,16 @@ The accounts, the passwords and the tooling recipe are in the footnote.
       open the menu and fetch "Author-Only Sections Displayed (PDF)" and
       "Editor Form Shows All Review Sections (PDF)": both download.
     - **The author-only file**: omits the editor-only remarks and calls the
-      reviewer "Reviewer: {letter}" in place of their name, the letter
-      standing for the row's place in the "Reviewers" panel: "A" for the first
-      row, "B" for the second, "C" for the third.
+      reviewer "Reviewer: {letter}" in place of their name.
     - **"Reviewer Files"**: the group lists "reviewer-report.pdf". Press
       its name: the file downloads. Open its row's arrow: it offers "More
       Information", "Edit" and "Delete".
-    - **The form review**: press "Cancel", then the second Reviewer's "Read
-      Review": the window shows "Strengths" with its description, "*" as its
+    - **The letter**: press "Cancel", reload the page and find the first
+      Reviewer's row in the "Reviewers" panel: the file's letter is "A" if it
+      is the first row, "B" if the second, "C" if the third. Read the row's
+      place now, not before the download ⚠ [A84](#a84).
+    - **The form review**: press the second Reviewer's "Read Review": the
+      window shows "Strengths" with its description, "*" as its
       required mark and "A clear argument.", "Concerns" with "Check the
       sample size.", and "Overall quality" with "Good", "Fair" and "Poor",
       "Fair" picked. The form's title is not shown, and there is no "Reviewer
@@ -1842,6 +1846,7 @@ Left out of the scenarios above, by reason:
   - A81 (the author-only and the full file downloading under one name; Rule 15)
   - A82 (a logged answer dropped without a word when the reviewer answered first; Rule 20)
   - A83 (the rows of the table in no fixed order; Rule 1)
+  - A84 (the author-only file's letter counting every round's requests, and differing from the row's place; Rule 15)
   - OMP2 (the press's opening list mixing both stages' reviewers on its first page, and past 30 leaving some of the stage's own on no page; Rule 5)
   - *Reviewer's review* A9 (the one-click link of an earlier email ended once the editor opens "Send Reminder"; Rule 13)
   - *Submissions dashboard* A29 (a later submit reading "Review Viewed" at once when the editor had opened the window before; Rule 14c)
@@ -1921,6 +1926,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A74](#a74) | A downloaded review prints "&" in a comment as `&amp;` | 🐞 | minor | — |
 | [A75](#a75) | The PDF's "Review Files" names the files the author submitted, not the review's | 🐞 | minor | — |
 | [A76](#a76) | The reinstate email asks the reviewer to submit their "review request" | 🐞 | minor | — |
+| [A84](#a84) | The letter that names a reviewer in the author-only file counts every round's requests, and can differ from the row's place in the "Reviewers" panel | 🐞 | minor | — |
 | [A4](#a4) | Editorial Notes are one shared note per reviewer; saving it from one submission silently rewrites it everywhere, a colleague's text included | ❓ | user-visible | — |
 | [A17](#a17) | The due-date pickers accept dates already past without any warning | ❓ | minor | — |
 | [A42](#a42) | On a "Request Resent" row, the Review Details window reads "Notified:" with the first request's date, not the resend's | ❓ | minor | — |
@@ -2611,6 +2617,21 @@ for each row anew.
 Question: should the rows keep the order the reviewers were added in? Lean: yes.
 Basis: probe, 2026-12-29. <sup>[f-a83](#fn-a83)</sup>
 
+<a id="a84"></a>
+**A84 — The letter that names a reviewer in the author-only file counts every round's requests, and can differ from the row's place in the "Reviewers" panel** · 🐞 · minor.
+The author-only file calls the reviewer "Reviewer: {letter}" in place of their
+name. An editor expects "A", "B" and "C" to be the round's first, second and
+third row. But the letters run on through every round: with two reviewers in
+Round 1, Round 2's only reviewer was "C" on a journal and "B" on a press. On a
+journal the letter also differed from the place the row had when the editor
+looked, a moment before the download: the third row's file read "B", and in
+another round the second row's read "C". The rows themselves have no fixed order
+([A83](#a83)). The file holds the right review; only the name in it cannot be
+relied on when the editor and the author speak of "Reviewer B".
+The letter that differs from the row was not met on a press, and nobody saw one
+review's file change its letter from one download to the next.
+Basis: test run and probe, 2026-12-29. <sup>[f-a84](#fn-a84)</sup>
+
 ### OMP
 
 <a id="omp1"></a>
@@ -2947,9 +2968,10 @@ to the moment of "Confirm" and leaves `declined`, which
 
 <a id="fn-v21"></a>
 **v21** — Live-probed 2026-12-29 (Rule 15; K5): the four files of reviews made with
-and without a form, opened and read. The letters followed the panel's rows and
-stayed the same through "Confirm" and "Edit"; whether a letter changes when a row
-moves (finding A83) was not settled.
+and without a form, opened and read. In that drive, on submissions of one round,
+the letters followed the panel's rows and stayed the same through "Confirm" and
+"Edit". What the letters count over two rounds, and a letter that differs from
+the row's place: finding A84, note f-a84.
 
 <a id="fn-v22"></a>
 **v22** — Live-probed 2026-12-29 (Rule 16; K4): both reverts, after a thank sent
@@ -4529,7 +4551,32 @@ while `dateConfirmed` is empty (note k).
 **f-a83** — Live-probed 2026-12-29 (K1; both apps): four reviewers invited one after another, listed in
 another order on some landings, and the same seeded round listed differently in
 two runs. A row moving within one visit was seen in one run, on OJS only, and is
-not claimed.
+not claimed. Driven again 2026-12-29 (both apps, two runs, twelve rounds of three
+submitted reviews): rounds seeded alike landed in different orders, and no row
+moved while the reviews were opened one after another, nor on a fresh landing.
+
+<a id="fn-a84"></a>
+**f-a84** — Every round counted: driven 2026-12-29 (both apps, two runs, one
+submission each; two reviewers in Round 1, a third alone in Round 2, the PDF
+read): "C" twice on OJS, "B" twice on OMP. The letter beside the row: test run
+2026-12-29 (OJS alone, CI run 52477015976, a fresh install, scenario 10, one
+round of three): listed third on landing, the file read "Reviewer: B"; on the
+retry, listed second, "Reviewer: C"; no other review's window was opened in
+between. By hand the same day (both apps, two runs, an install with over a
+thousand review requests) all 36 letters of twelve one-round submissions matched
+the row's place, the first review's file fetched three times in each with one
+letter. Code: with `authorFriendly` set, `PKPReviewController::generatePDF()` and
+`generateXML()` walk the submission's review assignments, filtered by submission
+and not by round, and take the letter of the last one held by the same reviewer.
+Neither that query nor the panel's (`classes/submission/maps/Schema.php`) names
+an order, so the database gives the rows as it reads them. Opening the reviews
+changed the order the rows are stored in for seven of the twelve rounds; that a
+small install lists them in that order, which would explain the CI run, is
+inferred, not seen. On one round the XML and the PDF of a review carried the same
+letter (note v21's drive); that the XML counts every round too is by the code. By
+the code alone, not seen: a reviewer on two rounds has one letter for both
+reviews; two files fetched at different moments can carry the same letter for two
+reviewers.
 
 <a id="fn-omp1"></a>
 **f-omp1** — Mechanism in notes b, i, o: OMP's review window and its

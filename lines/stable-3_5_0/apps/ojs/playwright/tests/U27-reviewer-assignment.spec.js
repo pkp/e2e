@@ -11,7 +11,7 @@
  * the record of everything else left out):
  * - A1, A2, A4, A7, A12, A13, A15, A16, A17, A18, A19, A28, A36, A42, A43,
  *   A44, A45, A46, A47, A49, A50, A51, A54, A56, A57, A58, A60, A61, A62,
- *   A64–A83.
+ *   A64–A84.
  *
  * Seeding: scenario endpoints only; publicknowledge and the 18 seeded users
  * are read-only. Tests that mutate roles/accounts (S2–S4, S22), need a
@@ -1783,8 +1783,12 @@ test.describe('reviewer-assignment', () => {
         await expect(statusTitle(freeRow)).toHaveText('Review Submitted');
         await expect(statusTitle(formRow)).toHaveText('Review Submitted');
         // A reviewer's letter in the author's file stands for the row's place
-        // in the panel, whose order is not fixed (A83): read here.
+        // in the panel, whose order is not fixed (A83, A84): opening a review for
+        // the first time can move its row, so the place is read on a fresh
+        // landing after the download, with no other window opened between.
         const letterOf = async (person) => {
+            await workflow.gotoEditorial(submissionId);
+            await expect(workflow.panelRow('Reviewers', nameOf(person))).toBeVisible({timeout: 30_000});
             const names = await workflow.panel('Reviewers').getByRole('rowheader').allInnerTexts();
             expect(names).toHaveLength(3);
             return 'ABC'[names.findIndex((name) => name.includes(nameOf(person)))];
@@ -1798,18 +1802,16 @@ test.describe('reviewer-assignment', () => {
             expect(download.suggestedFilename()).toMatch(/\.pdf$/i);
             return squeezed(await pdfText(browser, baseURL, await download.path()));
         };
-        const freeLetter = await letterOf(freeReviewer);
         await win.openFromRow(freeRow);
         await expect(win.commentsHeading()).toBeVisible();
         const authorPdf = await downloadPdf(REVIEW_FORM_DOWNLOADS.authorPdf);
         const editorPdf = await downloadPdf(REVIEW_FORM_DOWNLOADS.editorPdf);
 
-        // The author-only file omits the editor-only remarks and calls the
-        // reviewer by the letter, with the author-facing block as its
-        // positive read.
+        // The author-only file omits the editor-only remarks and the
+        // reviewer's name (the letter in its place is read below), with the
+        // author-facing block as its positive read.
         expect(authorPdf).toContain(squeezed(SHARED));
         expect(authorPdf).not.toContain(squeezed(PRIVATE));
-        expect(authorPdf).toContain(`Reviewer:${freeLetter}Completed`);
         expect(authorPdf).not.toContain(squeezed(freeReviewer.familyName));
 
         // Control: the full PDF carries both comment blocks and the
@@ -1825,12 +1827,16 @@ test.describe('reviewer-assignment', () => {
         const fileActions = await win.fileActions(REPORT);
         await expect(fileActions.getByRole('link')).toHaveText([/More Information/, /Edit/, /Delete/]);
 
+        // The author-only file calls the reviewer by the letter of the row's
+        // place in the panel.
+        await win.cancel();
+        expect(authorPdf).toContain(`Reviewer:${await letterOf(freeReviewer)}Completed`);
+
         // The form review: "Strengths" with its description, "*" and its
         // answer, "Concerns" with its answer and no "*", "Overall quality"
         // with its three options and "Fair" picked; neither the form's title
         // nor a "Reviewer Comments" heading (the first window, read the same
         // way, showed that heading).
-        await win.cancel();
         await win.openFromRow(formRow);
         await expect(win.questionLabel('Strengths')).toHaveText(/^\s*Strengths\s*\*\s*$/);
         await expect(win.questionDescription('Strengths')).toHaveText(DESCRIPTION);
