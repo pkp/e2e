@@ -1,0 +1,17 @@
+--- a/lib/pkp/classes/user/DAO.php
++++ b/lib/pkp/classes/user/DAO.php
+@@ -330,6 +330,14 @@
+             ->whereNull('date_validated')
+             ->whereNull('date_last_login')
+             ->where('date_registered', '<', $dateTillValid)
++            // A registration that waits for validation is disabled (RegistrationForm). An enabled
++            // account was made or enabled by someone else, or registered without validation.
++            ->where('disabled', '=', true)
++            // review_assignments.reviewer_id blocks the deletion of its user
++            ->whereNotExists(
++                fn (Builder $query) => $query->from('review_assignments', 'ra')
++                    ->whereColumn('ra.reviewer_id', '=', 'users.user_id')
++            )
+             ->when(!empty($excludableUsersId), fn ($query) => $query->whereNotIn('id', $excludableUsersId))
+             ->get();
+ 
