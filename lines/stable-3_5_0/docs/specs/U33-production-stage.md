@@ -1,6 +1,6 @@
 ---
 name: production-stage
-status: draft
+status: verified
 ---
 
 # Production stage {OJS OMP OPS}

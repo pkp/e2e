@@ -428,3 +428,12 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **"Delete" on a discussion** is offered to manager-level people only: a Section Editor's own row has "Edit" alone.
 - **A cancelled internal round on a press** is seeded with the decision `cancelInternalReviewRound`; `cancelReviewRound`
   after `sendInternalReview` answers 500.
+- **A journal's Production notice box** changes when the entry is opened from another entry of the workflow's menu, or after
+  a reload; a press on "Production" while it is open changes nothing (`ProductionStagePage.reopenProduction()`; U33's
+  spec, Rule 3c).
+- **"Schedule For Publication" on "Production"** stands at the top of the right-hand column, and is not there before the
+  stage begins; the way back is "Back To Copyediting" (U33's spec, Rules 6 to 7b).
+- **A Journal or Press Manager seeded as a participant in that role** has no row under "Participants" and reads no notice
+  box: check such a seed in the database, not on the panel. A preprint server lists its manager.
+- **A limited (recommend-only) editor** is seeded with `participants[].recommendOnly`; no "Edit Assignment" window is needed.
+- **A seeded galley's file on a preprint server** is `preprint.pdf`; `article.pdf` answers 400 there.

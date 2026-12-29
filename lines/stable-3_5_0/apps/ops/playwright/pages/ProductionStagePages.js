@@ -1,65 +1,63 @@
 // @ts-check
 /**
- * @file playwright/pages/ProductionStagePages.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/pages/ProductionStagePages.js
  *
- * The Production stage entry on a preprint server (feature U33, spec
- * docs/specs/U33-production-stage.md), OPS-only by design (PRINCIPLES M1):
- * what the "Production" entry shows once open, on top of the shared
- * `WorkflowPage` frame (patterns.md "Page Object Model": the frame is
- * shared, the stage's own panels and buttons stay app-side).
+ * The Production stage entry on a preprint server of stable-3_5_0 (feature
+ * U33, spec lines/stable-3_5_0/docs/specs/U33-production-stage.md), OPS-only
+ * by design (PRINCIPLES M1): what the "Production" entry shows once open, on
+ * top of the shared `WorkflowPage` frame, plus the same discussions list on
+ * the last page of the Author's "Preprint" group.
  *
  * Surfaces:
- * - the stage's panels: the "Production Tasks & Discussions" table with its
- *   "Add" button, the right-hand "Participants" panel; and the journal's
- *   surfaces the preprint server never renders (register OPS1), read for
- *   the absence assertions: the "Production Ready Files" list with its
- *   "Upload", the notice box ("Notification" heading, the galley and
- *   press notice texts);
- * - the decision buttons in the action region ("Post the preprint",
- *   "Decline Submission", "Revert Decline", "Delete"), their exact roster
- *   left to right and the highlighted one (`bg-primary`, the frame's
- *   `isPrimary` button);
- * - a participant's row on the "Participants" panel, its "More Actions" ›
- *   "Edit" › "Edit Assignment" window (a legacy side window whose form
- *   arrives by AJAX, so the wait is on its `recommendOnly` box, never on a
- *   button: .reports/U33/screen-notes.md ccK4) and the row's "Only allowed
- *   to recommend an editorial decision" mark afterwards.
+ * - the main column: the language line, then the "Discussions" list (the
+ *   shared `DiscussionList`); the right-hand column: the stage's buttons
+ *   ("Post the preprint", "Decline Submission", "Revert Decline", "Delete")
+ *   above "Participants";
+ * - what a journal or press has and a preprint server never shows (register
+ *   OPS1), read for the absences: the "Production Ready Files" list with its
+ *   "Upload", and the galley and press notices;
+ * - a participant's row on "Participants" with its "Only allowed to recommend
+ *   an editorial decision" mark, and its "Edit Assignment" window;
+ * - for *Editorial decision recording* (U34) and *Submission files* (U36),
+ *   whose suites use this file too: the discussions panel and its "Add
+ *   discussion", the "Notifications" list, a letter's text and the
+ *   "Recommendation" box, named as in `main`'s file.
  *
- * DOM facts (confirmed live 2026-09-19, .reports/U33/screen-notes.md
- * ccK1/ccK4): the action buttons live in `[data-cy="workflow-action-items"]`;
- * "Post the preprint" carries `bg-primary`; the discussions panel is the
- * main column's one table; a row's menu is the button named
- * "{name} More Actions", its entries `role=menuitem` portaled to the page.
+ * DOM facts (.reports/U33-stable-3_5_0/screen-notes.md): the highlighted
+ * button carries `bg-primary`; the discussions list is an older grid under a
+ * level-4 heading, loaded after the page, so what a stage shows is read with
+ * `WorkflowPage.expectStagePanels()`, which waits for it.
  */
 const {expect} = require('@playwright/test');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
-const {waitForJQueryIdle} = require('../support/legacy.js');
+const {DiscussionList} = require('../../../../shared/playwright/pages/TasksDiscussionsPages.js');
+const {waitForJQueryIdle, waitForLegacyFormSettled} = require('../support/legacy.js');
 
 /** The preprint server's Production-stage `workflowMenuKey`. */
 const PRODUCTION_MENU_KEY = 'workflow_5';
 
-/** The discussions panel's title (lib/pkp `submission.queries.production`). */
-const DISCUSSIONS_PANEL = 'Production Tasks & Discussions';
+/** The discussions list's heading, and the name of the Author's page that holds it. */
+const DISCUSSIONS_PANEL = 'Discussions';
 
-/** The journal's file list title (never rendered on a preprint server, OPS1). */
-const FILES_PANEL = 'Production Ready Files';
+/** The right-hand column's heading. */
+const PARTICIPANTS_PANEL = 'Participants';
 
-/** The journal's and the press's notice texts (never rendered here, Rule 3e). */
-const NOTICE_TEXTS = [
+/** What a journal's or a press's Production entry reads and this one never does (Rules 1, 3e; OPS1). */
+const JOURNAL_TEXTS = [
+    'Production Ready Files',
+    'These are the files that will be sent for publication',
     'Assign a user to create galleys using the Assign link in the Participants list.',
     'Awaiting Galleys.',
     'Awaiting approval.',
     'Catalog Management',
 ];
 
-/** The participant row's recommend-only mark after "Edit Assignment". */
+/** The participant row's mark of an assignment limited to recommendations. */
 const RECOMMEND_ONLY_MARK = 'Only allowed to recommend an editorial decision';
 
 exports.PRODUCTION_MENU_KEY = PRODUCTION_MENU_KEY;
 exports.DISCUSSIONS_PANEL = DISCUSSIONS_PANEL;
-exports.FILES_PANEL = FILES_PANEL;
-exports.NOTICE_TEXTS = NOTICE_TEXTS;
-exports.RECOMMEND_ONLY_MARK = RECOMMEND_ONLY_MARK;
+exports.PARTICIPANTS_PANEL = PARTICIPANTS_PANEL;
 
 exports.ProductionStagePage = class ProductionStagePage {
     /**
@@ -74,6 +72,8 @@ exports.ProductionStagePage = class ProductionStagePage {
             appContext: options.appContext,
             labels: {publicationGroup: 'Preprint'},
         });
+        /** The stage's discussions list, read where the page stands. */
+        this.discussions = new DiscussionList(page, contextPath, {heading: DISCUSSIONS_PANEL});
     }
 
     /** Open the editorial view straight at the "Production" entry. */
@@ -83,84 +83,86 @@ exports.ProductionStagePage = class ProductionStagePage {
     }
 
     // ---------------------------------------------------------------------
-    // The panels (Rules 1, 3e, 12; OPS1)
+    // The panels (Rules 1, 3e, 8c; OPS1)
     // ---------------------------------------------------------------------
 
-    /** The "Production Tasks & Discussions" table (main column, or the author's page). */
+    /** The main column opens with "Current Submission Language: {language}" (Rule 1). */
+    async expectLanguageLineFirst(language) {
+        await expect(this.frame.primaryColumn().locator(':scope > *').first()).toHaveText(
+            new RegExp(`^\\s*Current Submission Language:\\s*${language}\\s*$`),
+            {timeout: 30_000}
+        );
+    }
+
+    /**
+     * The entry shows "Discussions", loaded, and "Participants", preceded by
+     * `above` ("Status" on a posted preprint), and no other panel or box.
+     */
+    async expectPanels(above = []) {
+        await this.discussions.expectOpen();
+        await this.frame.expectStagePanels([...above, DISCUSSIONS_PANEL, PARTICIPANTS_PANEL]);
+    }
+
+    /**
+     * The "Discussions" panel (main column, or the Author's page): an older
+     * grid with no table name, found by its frame. `discussions.expectOpen()`
+     * also waits for its heading and its rows.
+     */
     discussionsPanel() {
-        return this.frame.dialog().getByRole('table', {name: DISCUSSIONS_PANEL, exact: true});
+        return this.discussions.root();
     }
 
-    /** The discussions panel's "Add" button. */
+    /** The panel's "Add discussion", a link on this version. */
     discussionsAddButton() {
-        return this.frame.dialog().getByRole('button', {name: 'Add', exact: true});
-    }
-
-    /** The journal's "Production Ready Files" list (an absence read here). */
-    productionReadyFilesList() {
-        return this.frame.dialog().getByRole('table', {name: FILES_PANEL, exact: true});
-    }
-
-    /** The file list's "Upload" button (an absence read here). */
-    uploadButton() {
-        return this.frame.primaryColumn().getByRole('button', {name: 'Upload', exact: true});
-    }
-
-    /** The journal's notice box heading (an absence read here). */
-    noticeHeading() {
-        return this.frame.dialog().getByRole('heading', {name: 'Notification', exact: true});
-    }
-
-    /** Any of the journal's or the press's notice texts (an absence read here). */
-    noticeText(text) {
-        return this.frame.dialog().getByText(text, {exact: true});
+        return this.discussions.addLink();
     }
 
     /**
      * The "Notifications" list a journal's Author reads the decision
-     * letters on (U34 Side effects; *Review stage & rounds* Rule 16),
-     * found by its heading at any level: an absence read on a preprint
-     * server, whose Author pages list no letter.
+     * letters on (U34 Side effects), found by its heading at any level: an
+     * absence read on a preprint server, whose Author pages list no letter.
+     * `main`'s body: no 3.5 suite has run it yet.
      */
     notificationsHeading() {
         return this.frame.dialog().getByRole('heading', {name: 'Notifications', exact: true});
     }
 
-    /** Any text in the panel carrying a letter's subject (an absence read here). */
+    /**
+     * Any text in the panel carrying a letter's subject (an absence read
+     * here). `main`'s body: no 3.5 suite has run it yet.
+     */
     letterText(subject) {
         return this.frame.dialog().getByText(subject);
     }
 
     /**
-     * The panels the preprint server never renders are absent: no file
-     * list, no "Upload", no notice heading and none of the notice texts.
-     * The caller pairs it with the discussions panel as the control.
+     * No file list, no "Upload" and none of the journal's or press's notices.
+     * An absence read: call it after `expectPanels()`, which waits for the
+     * entry's last panel.
      */
     async expectNoJournalSurfaces() {
-        await expect(this.productionReadyFilesList()).toHaveCount(0);
-        await expect(this.uploadButton()).toHaveCount(0);
-        await expect(this.frame.dialog().getByText(/These are the files that will be sent/)).toHaveCount(0);
-        await expect(this.noticeHeading()).toHaveCount(0);
-        for (const text of NOTICE_TEXTS) {
-            await expect(this.noticeText(text)).toHaveCount(0);
+        for (const text of JOURNAL_TEXTS) {
+            await expect(this.frame.dialog().getByText(text)).toHaveCount(0);
         }
+        await expect(this.frame.primaryColumn().getByRole('button', {name: 'Upload'})).toHaveCount(0);
     }
 
     // ---------------------------------------------------------------------
-    // The decision buttons (Rules 1, 6, 8–11)
+    // The buttons (Rules 1, 6, 8c, 9–11)
     // ---------------------------------------------------------------------
 
-    /** A decision button of the action region by its exact label. */
+    /** One of the stage's buttons by its exact label. */
     decisionButton(label) {
         return this.frame.actionButton(label);
     }
 
-    /** The action region's buttons are exactly these, left to right (auto-waited). */
+    /** The stage's buttons are exactly these, in this order, above "Participants" (auto-waited). */
     async expectDecisionButtons(labels) {
         await expect.poll(() => this.frame.actionButtonLabels(), {timeout: 30_000}).toEqual(labels);
+        await this.frame.expectButtonsAboveParticipants(labels);
     }
 
-    /** The highlighted button (the frame's `isPrimary`, class `bg-primary`). */
+    /** The highlighted button (class `bg-primary`). */
     async expectHighlighted(label) {
         await expect(this.decisionButton(label)).toHaveClass(/\bbg-primary\b/, {timeout: 30_000});
     }
@@ -169,16 +171,16 @@ exports.ProductionStagePage = class ProductionStagePage {
         await expect(this.decisionButton(label)).not.toHaveClass(/\bbg-primary\b/, {timeout: 30_000});
     }
 
-    /** Any recommendation control on the panel (an absence read; register A1). */
+    /** Any recommendation control on the panel, button or link (an absence read; register A1). */
     recommendationControls() {
-        return this.frame.dialog().getByRole('button', {name: /recommend/i});
+        return this.frame.dialog().locator('button, a').filter({hasText: /recommend/i});
     }
 
     /**
-     * The "Recommendation" box a journal's review round shows a
-     * recommending editor (an absence read here: a preprint server records
-     * no recommendations, U34 register OPS1). Read by its heading, at any
-     * level, since the box's heading level differs from the panels'.
+     * The "Recommendation" box a journal's review round shows a recommending
+     * editor (an absence read here: a preprint server records no
+     * recommendations), found by its heading at any level. `main`'s body: no
+     * 3.5 suite has run it yet.
      */
     recommendationBox() {
         return this.frame.dialog().getByRole('heading', {name: /^Recommendation$/i});
@@ -193,7 +195,7 @@ exports.ProductionStagePage = class ProductionStagePage {
     }
 
     // ---------------------------------------------------------------------
-    // The "Participants" panel's rows (Actors row 7; footnote s)
+    // The "Participants" panel's rows
     // ---------------------------------------------------------------------
 
     /** A participant's row on the "Participants" panel by the name it shows. */
@@ -201,7 +203,7 @@ exports.ProductionStagePage = class ProductionStagePage {
         return this.frame.secondaryColumn().getByRole('listitem').filter({hasText: name});
     }
 
-    /** The row's recommend-only mark. */
+    /** The row's mark of an assignment limited to recommendations. */
     recommendOnlyMark(name) {
         return this.participantRow(name).getByText(RECOMMEND_ONLY_MARK);
     }
@@ -209,9 +211,10 @@ exports.ProductionStagePage = class ProductionStagePage {
     /**
      * Participants row › "More Actions" › "Edit" › tick "This participant is
      * only allowed to recommend an editorial decision…" › "OK": the
-     * assignment becomes a recommending one (the roster carries no such
-     * assignment, so a scenario sets it here). Bounded by the window
-     * closing and the row's mark appearing.
+     * assignment becomes a recommending one. "Edit Assignment" is an older
+     * window whose form comes after it, so the wait is on the box, never on a
+     * button. Bounded by the window closing and the row's mark appearing. A
+     * test that only needs the state seeds it (`participants[].recommendOnly`).
      */
     async setRecommendOnly(name) {
         const row = this.participantRow(name);
@@ -223,6 +226,7 @@ exports.ProductionStagePage = class ProductionStagePage {
             .filter({has: this.page.locator('input[name="recommendOnly"]')});
         const box = form.locator('input[name="recommendOnly"]');
         await expect(box).toBeVisible({timeout: 30_000});
+        await waitForLegacyFormSettled(this.page, form);
         await box.check();
         await form.getByRole('button', {name: 'OK', exact: true}).click();
         await expect(form).toBeHidden({timeout: 30_000});

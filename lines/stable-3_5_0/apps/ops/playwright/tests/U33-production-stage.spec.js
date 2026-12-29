@@ -1,46 +1,27 @@
 // @ts-check
 /**
- * @file playwright/tests/U33-production-stage.spec.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/tests/U33-production-stage.spec.js
  *
- * Production stage — OPS suite, one test per scenario the spec runs on a
- * preprint server: scenario 8 ("Open a preprint on a preprint server",
- * which doubles as the absence scenario for the journal's file list and
- * notices, register OPS1: every absence paired with a positive control,
- * PRINCIPLES M4, M6) and scenario 9 ("Decline, revert and delete a
- * preprint", the server's own decisions). Scenarios 1–7 are badged
- * {OJS OMP}: a preprint server has no Copyediting stage to arrive from, no
- * production ready files, no galley notice and no "Move To Copyediting"
- * (spec Purpose, Rules 1, 3e), and S8 asserts those absences, so the suite
- * carries no further absence test. The {OPS} exclusivity of "Decline
- * Submission", "Revert Decline" and "Delete" needs no cross-app control
- * here: the OJS and OMP suites assert their own Production buttons
- * (RUNBOOK multi-app rule 3).
- * Spec: docs/specs/U33-production-stage.md
+ * Production stage — the OPS suite of stable-3_5_0, one test per scenario
+ * the spec runs on a preprint server: S8, which doubles as the absence
+ * scenario for the journal's file list and notices (register OPS1; every
+ * absence beside a positive control, PRINCIPLES M4, M6), and S9, the server's
+ * own decisions. S1–S7 are the journal's and the press's.
+ * Spec: lines/stable-3_5_0/docs/specs/U33-production-stage.md
  *
- * Deliberately NOT covered (register IDs from the spec's Findings register;
- * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap): OPS2 🐞
- * (S9 reads the "Submission Reactivated" dialog's title and that its text
- * names the preprint, never the "submission stage" sentence), OPS3 ❓ (S9
- * reads "Post the preprint" on a declined preprint as the spec's current
- * text, and moves with the spec if the ruling flips), A1 ❓ (S8 reads the
- * recommending Moderator's entry as the spec's current text: the panels
- * and "Post the preprint" alone), OMP2 🐞, A2 ❓, A3 ❓, A4 ❓, OJS1 ❓, OJS2 ❓
- * (journal and press surfaces a preprint server never shows), OMP1 ✅
- * (press routing). The spec's Coverage section records everything else
- * left out.
+ * Not covered (register IDs; PRINCIPLES M3; the spec's Coverage section is
+ * the record of everything else left out):
+ * - 🐞 A3, A6, OJS4, OMP2, OPS2 (S9 reads that the closing text of "Revert
+ *   Decline" names the preprint, never the stage it names).
+ * - ❓ A2, OJS1, OJS2, OJS3; A1, A5 and OPS3 are read as the spec's current
+ *   text (S8, S8 and S9) and move with it.
+ * - ✅ OMP1.
  *
- * Seeding: scenario endpoints only; `publicknowledge` and the seeded
- * roster are read-only (A1, A7). S8 runs on `publicknowledge` with roster
- * accounts (`manager.maya` the Preprint Server Manager, `sectioneditor.ana`
- * the Moderator of section PRE, assigned to every preprint there and
- * named in `participants[]` as fn-s says; there is no `recommendOnly` seed
- * key, so the flag is set on screen through the row's "Edit Assignment"
- * window); its posted preprint is `published: true`. S9 runs on a scratch
- * preprint server with throwaway accounts, since it reads a mailbox (A8:
- * every read scoped by the throwaway Author's address, every silence
- * bounded by a message that did arrive); its declined preprint is
- * `decisions: ['decline']`. Tags are unique per run (M5); waits are
- * web-first (A5). Everything runs in the parallel `ops` project.
+ * Seeding: scenario endpoints only, a scratch preprint server with throwaway
+ * accounts per test; its one section stores a word limit, without which
+ * "Title & Abstract" opens under an "Error" window (spec footnote s). S9
+ * reads a mailbox: every read is scoped by the throwaway Author's address,
+ * and "no new email" is bounded by the two emails that did arrive (A8).
  */
 const {test, expect} = require('../support/fixtures.js');
 const {EditorialDashboardPage} = require('../pages/EditorialDashboardPage.js');
@@ -48,15 +29,16 @@ const {MySubmissionsPage} = require('../pages/MySubmissionsPage.js');
 const {DecisionPage} = require('../pages/DecisionPage.js');
 const {ProductionStagePage, DISCUSSIONS_PANEL} = require('../pages/ProductionStagePages.js');
 
-const SERVER = 'publicknowledge';
+/** The scratch server's section, with an abstract word limit stored (0: none). */
+const SECTIONS = [{title: 'Preprints', abbrev: 'PRE', wordCount: 0}];
 
 /** The preprint server's single stage entry (Rule 2; Settings bullet 4). */
 const OPS_STAGES = ['Production'];
 
-/** The queued preprint's buttons, left to right (Rule 1). */
+/** The queued preprint's buttons (Rule 1). */
 const QUEUED_BUTTONS = ['Post the preprint', 'Decline Submission'];
 
-/** The declined preprint's buttons for a manager (Rules 9–11; OPS3) and for a Moderator. */
+/** The declined preprint's buttons for a manager, and for whoever is there as Moderator (Rules 9–11; OPS3). */
 const DECLINED_BUTTONS_MANAGER = ['Post the preprint', 'Revert Decline', 'Delete'];
 const DECLINED_BUTTONS_MODERATOR = ['Post the preprint', 'Revert Decline'];
 
@@ -75,7 +57,7 @@ function user(username, givenName, familyName, roles) {
 }
 
 /** A page as a given user, plus the Production entry's page object for it. */
-async function productionAs(asUser, appContext, username, contextPath = SERVER) {
+async function productionAs(asUser, appContext, username, contextPath) {
     const page = await (await asUser(username)).newPage();
     const stage = new ProductionStagePage(page, contextPath, {appContext});
     return {page, stage, workflow: stage.frame};
@@ -85,30 +67,43 @@ test.describe('production stage (U33) — OPS', () => {
     test('S8: open a preprint on a preprint server', async ({asUser, opsApi, appContext}, testInfo) => {
         test.slow();
         const tag = makeTag('s8', testInfo);
-        const moderator = 'Ana Section Editor';
+        const managerName = `${tag}mg`;
+        const moderatorName = `${tag}md`;
+        const authorName = `${tag}au`;
+
+        // Given: a scratch preprint server; a submitted preprint with a
+        // Moderator limited to recommendations, and a posted one.
+        await opsApi.createContext({
+            tag,
+            sections: SECTIONS,
+            users: [
+                user(managerName, 'Mira', 'Manager', ['manager']),
+                user(moderatorName, 'Mona', 'Moderator', ['sectionEditor']),
+                user(authorName, 'Ada', 'Author', ['author']),
+            ],
+        });
         const [queued, posted] = await Promise.all([
             opsApi.createSubmission({
                 tag: `${tag}q`,
-                context: SERVER,
-                submitter: 'author.alex',
+                context: tag,
+                submitter: authorName,
                 title: `Preprint ${tag}`,
-                participants: [{username: 'sectioneditor.ana', role: 'sectionEditor'}],
+                participants: [{username: moderatorName, role: 'sectionEditor', recommendOnly: true}],
             }),
             opsApi.createSubmission({
                 tag: `${tag}p`,
-                context: SERVER,
-                submitter: 'author.alex',
+                context: tag,
+                submitter: authorName,
                 title: `Posted ${tag}`,
                 published: true,
             }),
         ]);
 
         // ── The workflow menu ────────────────────────────────────────────
-        // The Preprint Server Manager opens the queued preprint's workflow:
-        // the "Workflow" group lists "Production" alone (a settled read of
-        // the whole group, bounded by the entry it must hold), and the
-        // bubble under the title reads "Production" (Rule 2).
-        const manager = await productionAs(asUser, appContext, 'manager.maya');
+        // The Preprint Server Manager opens the preprint's workflow: the
+        // "Workflow" group lists "Production" alone and the bubble reads
+        // "Production" (Rule 2).
+        const manager = await productionAs(asUser, appContext, managerName, tag);
         await manager.workflow.gotoEditorial(queued.submissionId);
         await manager.workflow.expectStageHeading('Production');
         await manager.workflow.expectStage('Production');
@@ -116,78 +111,59 @@ test.describe('production stage (U33) — OPS', () => {
         await expect.poll(() => manager.workflow.stageLabels(), {timeout: 30_000}).toEqual(OPS_STAGES);
 
         // ── The Production stage ─────────────────────────────────────────
-        // The main column shows the "Production Tasks & Discussions" panel
-        // and the right-hand column the "Participants" panel, and those are
-        // the panel headings in that order (the settled read that also
-        // states no other panel shows); no "Production Ready Files" list,
-        // no "Upload" and no notice box (Rules 1, 3e; OPS1), with the
-        // discussions panel as the positive control.
-        await expect(manager.stage.discussionsPanel()).toBeVisible({timeout: 30_000});
-        await expect(manager.workflow.participantsHeading()).toBeVisible();
-        await manager.workflow.expectPanelHeadings([DISCUSSIONS_PANEL, 'Participants']);
-        await manager.workflow.expectNoStatusBox();
+        // Under the language line stands "Discussions", in the right-hand
+        // column "Participants", and no other panel or box: no "Production
+        // Ready Files", no notice (Rules 1, 3e; OPS1). These two panels and
+        // the two buttons below are the scenario's "Control".
+        await manager.stage.expectLanguageLineFirst('English');
+        await manager.stage.expectPanels();
         await manager.stage.expectNoJournalSurfaces();
 
-        // The buttons at the top: "Post the preprint", highlighted, then
-        // "Decline Submission", and nothing else (Rule 1). This is also the
-        // scenario's "Control": each surface an absence below is read
-        // against is on screen here.
+        // Above "Participants": "Post the preprint", highlighted, then
+        // "Decline Submission" (Rule 1).
         await manager.stage.expectDecisionButtons(QUEUED_BUTTONS);
         await manager.stage.expectHighlighted('Post the preprint');
         await manager.stage.expectNotHighlighted('Decline Submission');
 
+        // The given Moderator is there with the limit.
+        await expect(manager.stage.recommendOnlyMark('Mona Moderator')).toBeVisible();
+
         // ── "Post the preprint" ──────────────────────────────────────────
-        // Press it: the newest version's "Title & Abstract" page opens
-        // under the "Preprint" group, no decision recorded (the bubble
-        // still reads "Production"); select "Production" again: the entry
-        // is as before, with both buttons (Rule 6).
+        // Press it: the newest version's "Title & Abstract" page opens under
+        // the "Preprint" group, and the preprint has not moved. "Production"
+        // again: the entry is as before, with both buttons (Rule 6).
         await manager.stage.pressPostThePreprint();
-        await expect
-            .poll(() => manager.workflow.menuKeyFromUrl(), {timeout: 30_000})
-            .toBe(`publication_${queued.publicationId}_titleAbstract`);
         await manager.workflow.expectSelected('Title & Abstract');
+        expect(await manager.workflow.publicationPages()).toContain('Title & Abstract');
+        await manager.workflow.expectVersion(1);
         await manager.workflow.expectStage('Production');
         await manager.workflow.selectStage('Production');
-        await expect(manager.stage.discussionsPanel()).toBeVisible({timeout: 30_000});
-        await expect(manager.workflow.participantsHeading()).toBeVisible();
+        await manager.stage.expectPanels();
         await manager.stage.expectDecisionButtons(QUEUED_BUTTONS);
 
         // ── The recommending Moderator ───────────────────────────────────
-        // The Manager limits the assigned Moderator to recommendations
-        // through the row's "Edit Assignment" window (fn-s: no seed key);
-        // the row then carries the mark.
-        await manager.stage.setRecommendOnly(moderator);
-
-        // The Moderator opens the preprint at "Production": the two panels
-        // and "Post the preprint" alone; no "Decline Submission" and no
-        // recommendation control anywhere on the panel (A1 as the spec's
-        // current text; Actors row 7). "Post the preprint" is the control.
-        const recommending = await productionAs(asUser, appContext, 'sectioneditor.ana');
+        // The same two panels and "Post the preprint" alone: no "Decline
+        // Submission" and no recommendation control (A1 as the spec's
+        // current text; Actors row 6).
+        const recommending = await productionAs(asUser, appContext, moderatorName, tag);
         await recommending.stage.gotoProduction(queued.submissionId);
         await recommending.workflow.expectStage('Production');
-        await expect(recommending.stage.discussionsPanel()).toBeVisible({timeout: 30_000});
-        await expect(recommending.workflow.participantsHeading()).toBeVisible();
-        await recommending.workflow.expectPanelHeadings([DISCUSSIONS_PANEL, 'Participants']);
-        await expect(recommending.stage.decisionButton('Post the preprint')).toBeVisible();
+        await recommending.stage.expectPanels();
         await recommending.stage.expectDecisionButtons(['Post the preprint']);
         await expect(recommending.stage.decisionButton('Decline Submission')).toHaveCount(0);
         await expect(recommending.stage.recommendationControls()).toHaveCount(0);
-        await expect(recommending.workflow.errorDialog()).toHaveCount(0);
 
         // ── The posted preprint ──────────────────────────────────────────
-        // The Manager opens the posted preprint's "Production" entry: the
-        // status box "Submission published." above the discussions panel,
-        // the "Participants" panel beside them, and no button at all (Rule
-        // 8): the action region is gone, bounded by the status box and the
-        // panels having rendered.
+        // The status box "Submission published." above "Discussions",
+        // "Participants" beside it, and "Post the preprint" alone: neither
+        // "Decline Submission" nor "Revert Decline" (Rule 8c; A5 as the
+        // spec's current text).
         await manager.stage.gotoProduction(posted.submissionId);
-        await manager.workflow.expectStatusAbovePanel('Submission published.', DISCUSSIONS_PANEL);
-        await expect(manager.workflow.participantsHeading()).toBeVisible();
-        await manager.workflow.expectPanelHeadings(['Status', DISCUSSIONS_PANEL, 'Participants']);
-        await manager.stage.expectDecisionButtons([]);
-        await expect(manager.workflow.actionItems()).toHaveCount(0);
-        await expect(manager.stage.decisionButton('Post the preprint')).toHaveCount(0);
+        await manager.workflow.expectStatus('Submission published.');
+        await manager.stage.expectPanels(['Status']);
+        await manager.stage.expectDecisionButtons(['Post the preprint']);
         await expect(manager.stage.decisionButton('Decline Submission')).toHaveCount(0);
+        await expect(manager.stage.decisionButton('Revert Decline')).toHaveCount(0);
         await manager.stage.expectNoJournalSurfaces();
     });
 
@@ -195,71 +171,80 @@ test.describe('production stage (U33) — OPS', () => {
         test.slow();
         const tag = makeTag('s9', testInfo);
         const managerName = `${tag}mg`;
+        const managerModeratorName = `${tag}mm`;
         const moderatorName = `${tag}md`;
         const authorName = `${tag}au`;
         const mailTo = `${authorName}@mail.test`;
-        const moderatorDisplay = 'Mona Moderator';
 
-        // Given: a scratch preprint server with a throwaway Manager, a
-        // Moderator and an Author; the Author's submitted preprint with the
-        // Moderator assigned, and their second preprint, declined by seed.
+        // Given: a scratch preprint server with two managers, a Moderator
+        // and an Author; the Author's submitted preprint, with the Moderator
+        // and the second manager both assigned as Moderator, and the
+        // Author's second preprint, declined.
         await opsApi.createContext({
             tag,
+            sections: SECTIONS,
             users: [
                 user(managerName, 'Mira', 'Manager', ['manager']),
+                user(managerModeratorName, 'Mel', 'Managermod', ['manager', 'sectionEditor']),
                 user(moderatorName, 'Mona', 'Moderator', ['sectionEditor']),
                 user(authorName, 'Ada', 'Author', ['author']),
             ],
         });
         const queuedTitle = `Preprint ${tag}`;
-        const declinedTitle = `Declined ${tag}`;
+        const declinedTitle = `Second ${tag}`;
         const [queued, declined] = await Promise.all([
             opsApi.createSubmission({
-                tag: `${tag}q`, context: tag, submitter: authorName, title: queuedTitle,
-                participants: [{username: moderatorName, role: 'sectionEditor'}],
+                tag: `${tag}q`,
+                context: tag,
+                submitter: authorName,
+                title: queuedTitle,
+                participants: [
+                    {username: moderatorName, role: 'sectionEditor'},
+                    {username: managerModeratorName, role: 'sectionEditor'},
+                ],
             }),
             opsApi.createSubmission({
-                tag: `${tag}d`, context: tag, submitter: authorName, title: declinedTitle,
+                tag: `${tag}d`,
+                context: tag,
+                submitter: authorName,
+                title: declinedTitle,
                 decisions: ['decline'],
             }),
         ]);
-        // Seeding sends no mail: the recipient's box starts empty.
+        // Seeding sends no mail: the Author's mailbox starts empty.
         expect(await pkpMail.count({to: mailTo})).toBe(0);
 
         // ── The Author's view ────────────────────────────────────────────
-        // The Author opens the preprint from My Submissions ("Active
-        // submissions" lists it; the declined one is not there): the side
-        // menu has no "Workflow" group (the "Preprint" group is the
-        // control), the view opens on the newest version's "Title &
-        // Abstract" page, and the "Preprint" group's last page, "Production
-        // Tasks & Discussions", shows the panel with its "Add" (Rule 12).
+        // The Author opens the preprint from My Submissions: no "Workflow"
+        // group (the "Preprint" group is the control), the view opens on
+        // "Title & Abstract", and the group's last page, "Discussions",
+        // shows the list with its "Add discussion" (Rule 12).
         const author = await productionAs(asUser, appContext, authorName, tag);
-        const mySub = new MySubmissionsPage(author.page, tag);
-        await mySub.goto();
-        await mySub.expectViewHeading('Active submissions', 1);
-        await mySub.searchFor(tag);
-        const row = mySub.row(queuedTitle);
+        const mySubmissions = new MySubmissionsPage(author.page, tag);
+        await mySubmissions.goto();
+        await mySubmissions.expectViewHeading('Active submissions', 1);
+        const row = mySubmissions.row(queuedTitle);
         await expect(row).toBeVisible({timeout: 30_000});
-        await expect(mySub.row(declinedTitle)).toHaveCount(0);
         await author.workflow.openFromRow(row, queued.submissionId);
         await author.workflow.expectStage('Production');
         await author.workflow.expectPageHeading('Title & Abstract');
         await author.workflow.expectSelected('Title & Abstract');
+        await author.workflow.expectVersion(1);
+        const authorPages = await author.workflow.publicationPages();
+        expect(authorPages.at(-1)).toBe(DISCUSSIONS_PANEL);
         await expect(author.workflow.publicationGroup()).toBeVisible();
         await expect(author.workflow.workflowGroup()).toHaveCount(0);
         await expect(author.workflow.stageLink('Production')).toHaveCount(0);
         const authorAddress = author.page.url();
-        expect(new URL(authorAddress).searchParams.get('workflowSubmissionId')).toBe(String(queued.submissionId));
-        const pages = await author.workflow.pagesUnderLatestVersion();
-        expect(pages[pages.length - 1]).toBe(DISCUSSIONS_PANEL);
+        expect(author.workflow.submissionIdFromUrl()).toBe(String(queued.submissionId));
         await author.workflow.selectPage(DISCUSSIONS_PANEL);
-        await expect(author.stage.discussionsPanel()).toBeVisible({timeout: 30_000});
-        await expect(author.stage.discussionsAddButton()).toBeVisible();
+        await author.stage.discussions.expectOpen();
+        await expect(author.stage.discussions.addLink()).toBeVisible();
 
         // ── "Decline Submission" ─────────────────────────────────────────
-        // The Manager opens the preprint's "Production" entry. Control:
-        // before the decision it offers "Post the preprint" and "Decline
-        // Submission", and neither "Revert Decline" nor "Delete" (Rule 1).
+        // The scenario's "Control" first: before the decision the entry
+        // offers "Post the preprint" and "Decline Submission", and neither
+        // "Revert Decline" nor "Delete" (Rule 1).
         const manager = await productionAs(asUser, appContext, managerName, tag);
         await manager.stage.gotoProduction(queued.submissionId);
         await manager.workflow.expectStage('Production');
@@ -267,10 +252,9 @@ test.describe('production stage (U33) — OPS', () => {
         await expect(manager.stage.decisionButton('Revert Decline')).toHaveCount(0);
         await expect(manager.stage.decisionButton('Delete')).toHaveCount(0);
 
-        // Press "Decline Submission": the wizard opens with the "Notify
-        // Authors" page alone; record the decision: it closes on
-        // "Submission Declined" with its sentence, and back on the
-        // workflow the bubble reads "Declined" (Rule 9).
+        // Press it: the wizard has the "Notify Authors" page alone. Recorded,
+        // it closes on "Submission Declined" with its sentence, and the
+        // bubble reads "Declined" (Rule 9).
         const decision = new DecisionPage(manager.page);
         await manager.stage.decisionButton('Decline Submission').click();
         await decision.expectOpen('Decline Submission');
@@ -285,77 +269,92 @@ test.describe('production stage (U33) — OPS', () => {
         await manager.workflow.expectStage('Declined');
 
         // ── The declined preprint's buttons ──────────────────────────────
-        // Reopen the workflow by address: it opens on "Title & Abstract";
-        // select "Production": "Revert Decline" and "Delete", with "Post
-        // the preprint" still beside them (Rule 9; OPS3 as the spec's
-        // current text), and no "Decline Submission".
+        // Reopened, the workflow is on "Title & Abstract"; "Production"
+        // offers "Revert Decline" and "Delete", "Post the preprint" still
+        // beside them (Rule 9; OPS3 as the spec's current text).
         await manager.workflow.gotoEditorial(queued.submissionId);
         await manager.workflow.expectStage('Declined');
         await manager.workflow.expectPageHeading('Title & Abstract');
+        await manager.workflow.expectSelected('Title & Abstract');
+        const managerAddress = manager.page.url();
         await manager.workflow.selectStage('Production');
         await manager.stage.expectDecisionButtons(DECLINED_BUTTONS_MANAGER);
         await expect(manager.stage.decisionButton('Decline Submission')).toHaveCount(0);
 
         // ── The dashboard's "Declined" view ──────────────────────────────
-        // Lists the preprint (Rule 9), beside the seeded declined one: the
-        // scratch server's count is the test's own.
-        const dash = new EditorialDashboardPage(manager.page, tag);
-        await dash.gotoView('declined');
-        await dash.expectViewHeading('Declined', 2);
-        await expect(dash.row(queuedTitle)).toBeVisible({timeout: 30_000});
-        await expect(dash.row(declinedTitle)).toBeVisible();
+        // Lists the preprint, beside the one seeded declined (Rule 9).
+        const dashboard = new EditorialDashboardPage(manager.page, tag);
+        await dashboard.gotoView('declined');
+        await dashboard.expectViewHeading('Declined', 2);
+        await expect(dashboard.row(queuedTitle)).toBeVisible({timeout: 30_000});
+        await expect(dashboard.row(declinedTitle)).toBeVisible();
 
         // ── The Author's mailbox ─────────────────────────────────────────
-        // Holds the email "Your submission has been declined" (Side effects).
-        const declineMail = await pkpMail.find({to: mailTo, contains: queuedTitle, subject: DECLINE_SUBJECT});
-        expect(declineMail.Subject).toBe(DECLINE_SUBJECT);
+        // Holds "Your submission has been declined" (Side effects).
+        await pkpMail.find({to: mailTo, contains: queuedTitle, subject: DECLINE_SUBJECT});
         expect(await pkpMail.count({to: mailTo})).toBe(1);
 
         // ── The Author's view after the decision ─────────────────────────
-        // My Submissions no longer lists the preprint under "Active
-        // submissions" (bounded by the view's count and its own empty
-        // state); opened by the address it had before, the same pages show
-        // under the bubble "Declined", with "Status: Unposted" on "Title &
-        // Abstract" and no word of the decision on the page (Rule 12).
-        await mySub.goto();
-        await mySub.expectViewHeading('Active submissions', 0);
-        await mySub.searchFor(tag);
-        await expect(mySub.emptyState()).toBeVisible({timeout: 30_000});
-        await expect(mySub.row(queuedTitle)).toHaveCount(0);
+        // "Active submissions" is empty. By the address it had before, the
+        // same pages show under the bubble "Declined", with "Status:
+        // Unposted" on "Title & Abstract" and no word of the decision, there
+        // or on "Discussions" (Rule 12).
+        await mySubmissions.goto();
+        await mySubmissions.expectViewHeading('Active submissions', 0);
+        await expect(mySubmissions.emptyState()).toBeVisible({timeout: 30_000});
+        await expect(mySubmissions.row(queuedTitle)).toHaveCount(0);
         await author.page.goto(authorAddress);
         await author.workflow.expectOpen(queued.submissionId);
         await author.workflow.expectStage('Declined');
         await author.workflow.expectPageHeading('Title & Abstract');
         await author.workflow.expectPublicationStatus('Unposted');
+        await expect(
+            author.workflow.primaryColumn().getByRole('button', {name: 'Save', exact: true})
+        ).toBeVisible({timeout: 30_000});
+        expect(await author.workflow.publicationPages()).toEqual(authorPages);
         await expect(author.workflow.workflowGroup()).toHaveCount(0);
         await expect(author.workflow.primaryColumn().getByText(/declin/i)).toHaveCount(0);
         await expect(author.workflow.controlsLeft().getByText(/declin/i)).toHaveCount(0);
         await author.workflow.selectPage(DISCUSSIONS_PANEL);
-        await expect(author.stage.discussionsPanel()).toBeVisible({timeout: 30_000});
-        await expect(author.stage.discussionsAddButton()).toBeVisible();
+        await author.stage.discussions.expectOpen();
+        await expect(author.stage.discussions.addLink()).toBeVisible();
         await expect(author.workflow.primaryColumn().getByText(/declin/i)).toHaveCount(0);
 
         // ── The Moderator on the declined preprint ───────────────────────
-        // "Post the preprint" and "Revert Decline"; no "Delete" (Rule 11;
-        // Actors rows 8–9), "Revert Decline" being the control.
+        // No "Declined" view among the Moderator's ("Assigned to me" is the
+        // control), so they open the address on the manager's screen and
+        // select "Production": "Post the preprint" and "Revert Decline", no
+        // "Delete" (Rules 9, 11; Actors rows 7–8).
         const moderator = await productionAs(asUser, appContext, moderatorName, tag);
-        await moderator.workflow.gotoEditorial(queued.submissionId);
+        const moderatorDashboard = new EditorialDashboardPage(moderator.page, tag);
+        await moderatorDashboard.goto();
+        await expect(moderatorDashboard.viewLink('Assigned to me')).toBeVisible({timeout: 30_000});
+        await expect(moderatorDashboard.viewLink('Declined')).toHaveCount(0);
+        await moderator.page.goto(managerAddress);
+        await moderator.workflow.expectOpen(queued.submissionId);
         await moderator.workflow.expectStage('Declined');
-        await moderator.workflow.expectPageHeading('Title & Abstract');
         await moderator.workflow.selectStage('Production');
-        await expect(moderator.stage.participantRow(moderatorDisplay)).toBeVisible({timeout: 30_000});
-        await expect(moderator.stage.decisionButton('Revert Decline')).toBeVisible();
+        await expect(moderator.stage.participantRow('Mona Moderator')).toBeVisible({timeout: 30_000});
         await moderator.stage.expectDecisionButtons(DECLINED_BUTTONS_MODERATOR);
         await expect(moderator.stage.decisionButton('Delete')).toHaveCount(0);
 
+        // ── The Preprint Server Manager assigned only as Moderator ───────
+        // The same two buttons and no "Delete", which the first manager has
+        // on this very preprint (Rule 11; Actors rows 7–8).
+        const managerModerator = await productionAs(asUser, appContext, managerModeratorName, tag);
+        await managerModerator.stage.gotoProduction(queued.submissionId);
+        await managerModerator.workflow.expectStage('Declined');
+        await expect(managerModerator.stage.participantRow('Mel Managermod')).toBeVisible({timeout: 30_000});
+        await managerModerator.stage.expectDecisionButtons(DECLINED_BUTTONS_MODERATOR);
+        await expect(managerModerator.stage.decisionButton('Delete')).toHaveCount(0);
+
         // ── "Revert Decline" ─────────────────────────────────────────────
-        // The Manager presses "Revert Decline": the wizard opens with the
-        // "Notify Authors" page alone; record the decision: it closes on
-        // "Submission Reactivated" naming the preprint (its "submission
-        // stage" sentence is OPS2 🐞, not asserted); the bubble reads
-        // "Production", the preprint has left the "Declined" view, and the
-        // buttons are "Post the preprint" and "Decline Submission" again
-        // (Rule 10); the Author's mailbox holds the reversal email.
+        // The first manager presses it: the "Notify Authors" page alone, and
+        // "Submission Reactivated" with a text that names the preprint (the
+        // stage it names is OPS2 🐞, not read). The bubble reads
+        // "Production", the buttons are the queued preprint's again, the
+        // preprint has left "Declined" (Rule 10), and the Author's mailbox
+        // holds the reversal (Side effects).
         await manager.stage.gotoProduction(queued.submissionId);
         await manager.workflow.expectStage('Declined');
         await manager.stage.decisionButton('Revert Decline').click();
@@ -363,7 +362,7 @@ test.describe('production stage (U33) — OPS', () => {
         await decision.expectSteps(['Notify Authors']);
         await expect(decision.stepHeading('Notify Authors')).toBeVisible();
         const revertedDialog = await decision.recordDecision('Submission Reactivated');
-        await expect(revertedDialog).toContainText(`The submission, ${queuedTitle}, is now active`);
+        await expect(revertedDialog).toContainText(`The submission, ${queuedTitle},`);
         await decision.viewSubmission();
         await manager.workflow.expectOpen(queued.submissionId);
         await manager.workflow.expectStage('Production');
@@ -371,35 +370,27 @@ test.describe('production stage (U33) — OPS', () => {
         await manager.stage.expectDecisionButtons(QUEUED_BUTTONS);
         await expect(manager.stage.decisionButton('Revert Decline')).toHaveCount(0);
         await expect(manager.stage.decisionButton('Delete')).toHaveCount(0);
-        await dash.gotoView('declined');
-        await dash.expectViewHeading('Declined', 1);
-        await expect(dash.row(declinedTitle)).toBeVisible({timeout: 30_000});
-        await expect(dash.row(queuedTitle)).toHaveCount(0);
-        const revertMail = await pkpMail.find({to: mailTo, contains: queuedTitle, subject: REVERT_SUBJECT});
-        expect(revertMail.Subject).toBe(REVERT_SUBJECT);
-        const mailBeforeDelete = await pkpMail.count({to: mailTo});
-        expect(mailBeforeDelete).toBe(2);
+        await dashboard.gotoView('declined');
+        await dashboard.expectViewHeading('Declined', 1);
+        await expect(dashboard.row(declinedTitle)).toBeVisible({timeout: 30_000});
+        await expect(dashboard.row(queuedTitle)).toHaveCount(0);
+        await pkpMail.find({to: mailTo, contains: queuedTitle, subject: REVERT_SUBJECT});
+        expect(await pkpMail.count({to: mailTo})).toBe(2);
 
         // ── "Delete" on the second, declined preprint ────────────────────
-        // Open it at "Production": "Delete" stands beside "Revert Decline";
-        // press it and confirm the dialog ("Delete" / "Are you sure you
-        // want to permanently delete this submission?" / "Confirm"): the
-        // panel closes, the preprint no longer lists under "Declined"
-        // (bounded by the view's count and empty state), and the Author's
-        // mailbox holds no new email: the two decision emails above are
-        // the control taken the same way (Rule 11; Side effects).
-        await manager.workflow.gotoEditorial(declined.submissionId);
+        // "Delete" stands beside "Revert Decline"; pressed and confirmed,
+        // the preprint is gone from "Declined", and the Author's mailbox
+        // holds the two decision emails and no new one (Rule 11; Side
+        // effects).
+        await manager.stage.gotoProduction(declined.submissionId);
         await manager.workflow.expectStage('Declined');
-        await manager.workflow.selectStage('Production');
         await manager.stage.expectDecisionButtons(DECLINED_BUTTONS_MANAGER);
         await manager.workflow.deleteSubmission();
-        expect(manager.workflow.submissionIdFromUrl()).toBeNull();
-        await dash.expectViewCount('Declined', 0);
-        await dash.gotoView('declined');
-        await dash.expectViewHeading('Declined', 0);
-        await expect(dash.emptyState()).toBeVisible({timeout: 30_000});
-        await expect(dash.row(declinedTitle)).toHaveCount(0);
-        expect(await pkpMail.count({to: mailTo})).toBe(mailBeforeDelete);
+        await dashboard.gotoView('declined');
+        await dashboard.expectViewHeading('Declined', 0);
+        await expect(dashboard.emptyState()).toBeVisible({timeout: 30_000});
+        await expect(dashboard.row(declinedTitle)).toHaveCount(0);
+        expect(await pkpMail.count({to: mailTo})).toBe(2);
         expect(await pkpMail.count({to: mailTo, contains: declinedTitle})).toBe(0);
     });
 });
