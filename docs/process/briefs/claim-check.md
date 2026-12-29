@@ -5,7 +5,7 @@
 {{spec_path}}          docs/specs/U<nn>-<feature>.md
 {{chunk}}              chunk id, e.g. K2
 {{chunk_scope}}        the chunk plan file and this chunk's body lines, register entries and Coverage rows; for an incidentals row, the row quoted, the rules, Fields rows and register entries it bears on, and the spec line numbers each spans at render time
-{{checklist_path}}     .reports/{{feature}}/claims.txt, from `node docs/process/lint/lint-spec.mjs --claims {{spec_path}}`
+{{checklist_path}}     .reports/{{feature}}/claims.txt, from `node docs/process/lint/lint-spec.mjs --claims {{spec_path}}`; for incidentals the rows are the checklist, and the slot says so
 {{agent}}              PROBE_AGENT, e.g. ccK2 (outputs land in .reports/{{feature}}/{{agent}}/)
 {{tag_prefix}}         scratch tag prefix, e.g. u03k2
 {{fleet_json}}         .reports/{{feature}}/fleet.json, and the prepared fleet.json of every other line or dataset fleet the chunk's lines name (a 3.5 claim, a dataset user or submission); a line no fleet serves is named here as left undriven

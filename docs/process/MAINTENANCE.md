@@ -521,7 +521,9 @@ more closely.
    holds every later request for its apps (`bin/app-lock.sh status`
    shows the queue). A reporter with claim checks beside it tries its
    fix on one app first and sends the other apps' trials together at
-   the end, since each trial stops the checks on its app. A short drive
+   the end, since each trial stops the checks on its app; a claim
+   checker with a sibling runs its own `exclusive` parts last, one app
+   at a time. A short drive
    (a claim check of one row) started
    beside a reporter names, in its brief, the app no trial holds, and
    drives that one first. The brief names the lock and every reporter of
