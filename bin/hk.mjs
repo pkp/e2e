@@ -149,8 +149,10 @@ function footnoteLinks() {
 const issueList = (repo, fields = '', ...more) => ghJson('issue', 'list', '-R', repo, '--state', 'all', '--limit', '5000',
     '--json', `number,title,state,stateReason,labels${fields}`, ...more);
 const norm = (s) => s.trim().replace(/\s+/g, ' ');
-// A body as GitHub returns it against one as a file holds it.
-const lf = (s) => (s || '').replace(/\r\n/g, '\n').trim();
+// A body as GitHub returns it against one as a file holds it. gh prints a
+// control character's escape typed as text (`\u0002`) in caret form (`\^B`).
+const lf = (s) => (s || '').replace(/\r\n/g, '\n')
+    .replace(/\\u00([01][0-9a-f])/gi, (_, h) => `\\^${String.fromCharCode(parseInt(h, 16) + 64)}`).trim();
 
 // Each report with its issue: the one a footnote links, or else one of the same title.
 function withIssues(list, fields = '') {
