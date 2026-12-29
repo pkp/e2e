@@ -1,0 +1,16 @@
+--- a/lib/pkp/api/v1/users/PKPUserController.php
++++ b/lib/pkp/api/v1/users/PKPUserController.php
+@@ -379,8 +379,12 @@
+             ], Response::HTTP_NOT_FOUND);
+         }
+ 
++        // The last active role falls back to Reader, so a last Reader role can't be ended.
+         // Users can't end their own last active role, to not lock themselves out
+-        if ($user->getId() === $currentUser->getId() && $userUserGroups->count() === 1) {
++        if (
++            $userUserGroups->count() === 1 &&
++            ($user->getId() === $currentUser->getId() || $userGroup->roleId === Role::ROLE_ID_READER)
++        ) {
+             return response()->json([
+                 'error' => __('user.removeRole.roleRemainMessage'),
+             ], Response::HTTP_BAD_REQUEST);
