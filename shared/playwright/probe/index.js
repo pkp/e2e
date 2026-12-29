@@ -22,8 +22,7 @@
 const fs = require('fs');
 const path = require('path');
 const {execFileSync, spawnSync} = require('child_process');
-const {chromium} = require('@playwright/test');
-const {request} = require('@playwright/test');
+const {chromium, expect, request} = require('@playwright/test');
 const {APPS, REPO_ROOT, resolveApp, resolveLine, resolveSlot, lineFolder} = require('../../../bin/apps.js');
 const {PkpApi, API_BASE} = require('../support/api.js');
 const {PkpMail} = require('../support/mail.js');
@@ -1720,6 +1719,7 @@ module.exports = {
     resolveProbeApp,
     forEachApp,
     launch,
+    expect,
     signIn,
     signOut,
     switchLanguage,
