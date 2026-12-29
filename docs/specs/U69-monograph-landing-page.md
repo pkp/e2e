@@ -565,6 +565,9 @@ link, not a button. A journal's page puts the instructions under
       a DOI, its address. On a later version the "APA" citation adds
       "(Original work published {year})", the book's first year, even for
       a chapter that version added ⚠ [A14](#a14).
+    - 19c. **From the keyboard.** Reached with the Tab key on the book's
+      page or a chapter page, "More Citation Formats" looks as it does
+      without the focus ⚠ [A31](#a31).
 20. **The "Downloads" chart.** While "Usage statistics display options"
     (Settings bullet 5) is on a chart, the book's page carries a section
     headed "Downloads" ⚠ [A28](#a28) with a bar or a line chart of the
@@ -1361,6 +1364,8 @@ Left out of the scenarios above, by reason:
   - A30 (the deprecation notice in the server's error log at each
     opening of an HTML file while the site has no "Site Name"; Fields,
     the HTML view page; scenario 3 passes it)
+  - A31 (no sign of the keyboard focus on "More Citation Formats"; Rule
+    19c)
   - Article landing page & reading's
     [A19](U13-article-landing-page-and-reading.md#a19) (the PDF and HTML
     view pages laid out left to right in Arabic; Fields, the two view
@@ -1435,6 +1440,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A24](#a24) | On a press, every file link on a book's preview opens "404 Not Found" | 🐞 | medium | issues (claude), 2026-10-13 — re-verified |
 | [A29](#a29) | An item published on the 1st of a month, or dated in a later month, shows an empty "Downloads" chart | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
 | [A30](#a30) | On a press, opening a book's HTML file writes a PHP deprecation notice to the server's error log while the site has no Site Name | 🐞 | low | — |
+| [A31](#a31) | On a book's or chapter's page, "More Citation Formats" shows no sign that it has the keyboard focus | 🐞 | minor | — |
 | [A11](#a11) | A buyer who pays by hand never gets the file | ❓ | user-visible | — |
 | [A2](#a2) | A book published only as an Author's Original has no page | ❓ | minor | — |
 | [A21](#a21) | On a preview, "How to Cite" works only for the roles assigned to the book | ❓ | minor | — |
@@ -1864,6 +1870,18 @@ the site's name wherever the file asks for it, and uses the empty name
 unchecked. Expected a clean log; observed one notice per visit.
 Basis: probe, 2026-12-08. <sup>f-a30</sup>
 
+<a id="a31"></a>
+**A31 — On a book's or chapter's page, "More Citation Formats" shows no sign that it has the keyboard focus** · 🐞 · minor.
+A keyboard reader who moves through a book's page or a chapter page with
+the Tab key reaches "More Citation Formats", and nothing on the button
+changes, so they cannot see where they are. In the list it opens, the
+format or download that has the focus only turns a slightly darker blue.
+The button and the list's entries should each show plainly that they have
+the focus, as the first link of the same page's content does with an
+outline. On an article's page and a preprint's, the button
+and the list's entries turn grey.
+Basis: probe, 2026-12-29. <sup>f-a31</sup>
+
 ### Retired
 
 <a id="a3"></a>
@@ -1995,7 +2013,7 @@ Basis: probe, 2026-12-08. <sup>f-a30</sup>
 **m** — `CitationStyleLanguagePlugin::getTemplateData()` (OMP branch: submission, publication, chapter from the hook), `getCitation()` with `setDocumentType()`: a book (`type` book, `setBookAuthors()` mapping the contributor role identifiers EDITOR, TRANSLATOR, AUTHOR, `addSeriesInformation()` collection title, `seriesPosition` as volume and the series editors, `publisher` the press's name, `serialNumber` from approved formats' codes, `URL` `catalog/book/{urlPath or id}`); a chapter (`type` chapter, chapter authors as author and the book's as container-author, dropped when equal, `container-title` the book's title, pages, URL with `/chapter/{sourceChapterId}`). `citation-block.blade` with `submission.howToCite` and the formats list as on an article. `pages/CitationStyleLanguageHandler::setupRequest()` lets an unpublished submission through only for managers, the Site Administrator and assigned sub-editors or assistants (`canUserAccess()`). A book with no contributor has no author to cite and opens with its title. Live-probed 2026-09-28: see td18.
 
 <a id="fn-td18"></a>
-**td18** — Live-probed 2026-09-28 (Actors row 6; Rule 19; A14, A21, A22): APA "Quillfeather, A., & Second, B. (2024). Tides (Vols. 3). K5 Press …. {address}"; MLA without the series; BibTeX "series={Monographs}", "volume={3}", RIS "T3 - Monographs"; an Edited Volume "Quillfeather, A. (2024). Edited Book (L. Editor, Ed.; T. Translator, Trans.)."; a chapter "Quillfeather, A. (2024). Tides: Low and high. In A. Quillfeather & B. Second, K5 Chapter Book (Vols. 3, pp. 1-20)."; an Edited Volume's chapter "In L. Editor (Ed.), & T. Translator (Trans.), Edited Book (pp. 1-10)"; a DOI link ends the citation where there is one; a download is named after the book's title, on a chapter page too ("Tides.bib"). A later version's chapter "Harbours", added in 2026: "(2026). Harbours. … (Original work published 2024)". A book a Press manager submitted without a contributor: "Manager Book. (2024). {press name}. {address}". On a preview, "MLA" changed the text and "BibTeX" downloaded for the Press manager, Press editor, Production editor, the Site Administrator and an assigned Series editor and Copyeditor; for the book's Author and an unassigned Series editor and Copyeditor the format's request answered 404 and "BibTeX" opened "404 Not Found".
+**td18** — Live-probed 2026-09-28 (Actors row 6; Rule 19; A14, A21, A22): APA "Quillfeather, A., & Second, B. (2024). Tides (Vols. 3). K5 Press …. {address}"; MLA without the series; BibTeX "series={Monographs}", "volume={3}", RIS "T3 - Monographs"; an Edited Volume "Quillfeather, A. (2024). Edited Book (L. Editor, Ed.; T. Translator, Trans.)."; a chapter "Quillfeather, A. (2024). Tides: Low and high. In A. Quillfeather & B. Second, K5 Chapter Book (Vols. 3, pp. 1-20)."; an Edited Volume's chapter "In L. Editor (Ed.), & T. Translator (Trans.), Edited Book (pp. 1-10)"; a DOI link ends the citation where there is one; a download is named after the book's title, on a chapter page too ("Tides.bib"). A later version's chapter "Harbours", added in 2026: "(2026). Harbours. … (Original work published 2024)". A book a Press manager submitted without a contributor: "Manager Book. (2024). {press name}. {address}". On a preview, "MLA" changed the text and "BibTeX" downloaded for the Press manager, Press editor, Production editor, the Site Administrator and an assigned Series editor and Copyeditor; for the book's Author and an unassigned Series editor and Copyeditor the format's request answered 404 and "BibTeX" opened "404 Not Found". Live-probed 2026-12-29 (Rule 19; OMP, two runs), the book's page and a chapter page: "Chicago" chosen under "More Citation Formats" replaced the citation, which is a polite live region; whether a screen reader reads it out is not known, as on an article's page (Article landing page & reading, its note h).
 
 <a id="fn-n"></a>
 **n** — `monograph_full.tpl` `.item.downloads_chart` when the active theme's `displayStats` is not `none`, `displayUsageStatsGraph($monograph->getId())`, the canvas and `.usageStatsUnavailable` ("Download data is not yet available.") as on an article; `chapter.tpl` has no chart. The figures (Rules 20a, 20b, 20c): `ThemePlugin::getAllDownloadsStats()` reads `Cache::remember("downloadStats-{id}", 24 h)`, filled by `ThemePlugin::downloadStatsCacheMiss()` with the book's monthly file downloads from the first version's `datePublished`, so a download dated before that day is never read, in the publication month either; nothing clears that copy when the usage statistics loader runs, `AdminHandler::clearDataCache()` does. `lib/pkp/js/usage-stats-chart.js` on `main` builds one entry per month from January of the first year the server returns to the current month, labelled `{month} {year}`, draws the last twelve and, past twelve, adds the button "All time" / "Last 12 months". On `stable-3_5_0` the chart always shows the last twelve months, labelled by the month alone ("Nov" … "Oct"), with no button; there the current year's months before publication carry no value and the previous year's 0, and neither draws a bar. Live-probed 2026-09-28: see td19; 2026-10-27 and 2026-12-22: see td27.
@@ -2236,6 +2254,9 @@ Issue report: [pkp-e2e#1134](https://github.com/pkp/e2e/issues/1134) ([docs/issu
 
 <a id="fn-f-a30"></a>
 **f-a30** — OMP `plugins/generic/htmlMonographFile/classes/HtmlGalleyHelper::getHTMLContents()` (on `stable-3_5_0` the same `str_replace()` in `HtmlMonographFilePlugin.php`, its `siteTitle` entry; read, not driven) fills `{$pressTitle}`, `{$siteTitle}` and `{$currentUrl}` with `str_replace()`; `siteTitle` is `$site->getLocalizedTitle()`, null while `site_settings` holds no `title`, as on a fresh install, and PHP 8.1 and later raise `E_DEPRECATED`. The replacement runs after the `omp://` rewrite, so a file whose `omp://monograph/` link throws (A25) never reaches it (code). Neither `HtmlMonographFilePlugin` nor `HtmlGalleyHelper` caches the prepared file, where OJS's twin keeps a signed-out reader's copy in `Cache::remember()` (Galleys OJS3, OJS4). Live-probed 2026-12-08 on OMP `main` (omp `8ce492d9b`, lib/pkp `33a47e07db`; two runs): the fleet's own server logs with `E_ALL & ~E_DEPRECATED` and showed no deprecation during any browser read; the frame's request `catalog/download/{book}/{format}/{file}?inline=1`, replayed through `index.php` in the PHP CLI with `E_ALL`, wrote one "PHP Deprecated: str_replace(): Passing null to parameter #2 ($replace) of type array|string is deprecated in …/plugins/generic/htmlMonographFile/classes/HtmlGalleyHelper.php" per replay, signed out and in a Reader's session, twice in a row each, on a file with an image and on a file holding the placeholders; the view page's own address `catalog/view/…` replayed wrote nothing. With a Site Name set ("I08H Site Name", "I08H Nom du site") the same replays wrote nothing; emptied again, one per replay. In the browser the file rendered in every state, its image loaded, signed out and as the Reader.
+
+<a id="fn-f-a31"></a>
+**f-a31** — The plugin's stylesheet sets `outline: 0` on `.citation_formats_button:focus` and on the focused links of `.citation_formats_styles`; OJS's and OPS's Default Theme give both a grey background on focus (`article_details.less`, `preprint_details.less`), OMP's has no rule for the block. Live-probed 2026-12-29 (two runs, each app), each control reached with Tab, its look with and without the focus compared: on a book's and a chapter's page the button's picture was the same to the pixel, and a format and a download went from rgb(0, 103, 152) to rgb(0, 68, 101) in text colour alone; on an article's and a preprint's page the button and the entries took the background rgb(221, 221, 221); the first link of the content took an outline on all three apps.
 
 ## Reference — entry points & surfaces
 

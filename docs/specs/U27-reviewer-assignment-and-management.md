@@ -894,7 +894,8 @@ under the prompt "Record the response on behalf of the reviewer". Submit
   [A11](#a11), retired: fixed upstream). Its unsubscribe link opens a page
   that does not offer this email type ⚠ [A12](#a12). <sup>g</sup>
 - **Manual reminder** → the reminder email (subject "A reminder to please
-  complete your review"), a "Notification sent." notice to the editor, a
+  complete your review", even when another template was chosen in the
+  window ⚠ [A64](#a64)), a "Notification sent." notice to the editor, a
   "Reviewer Reminded" date in History (erased once the reviewer responds
   ⚠ [A15](#a15)), and an activity-log entry. <sup>h</sup>
 - **Automatic reminders** → the overdue-response and overdue-review reminder
@@ -1896,6 +1897,7 @@ Left out of the scenarios above, by reason:
   - the guard for A61: a file whose upload window is closed on "1. Upload File" in "Modify Review" is listed in the Review Details window after the edit window's "Cancel", without a reload (Rule 14b): waits for the fix [incidental 2026-12-18]
   - the guard for A62: on a site whose time zone is west of UTC, "Add Reviewer" and "Resend Review Request" each propose the site's today plus the weeks set for both dates (Rules 9, 19): waits for the fix [incidental 2026-12-23]
   - the guard for A63: "Save Changes" refused in "Modify Review" on a declined request, the request re-sent in a second tab, then the comment changed in the window still open: "Save Changes" is enabled and saves (Rules 14b, 14d): waits for the fix [incidental 2026-12-23]
+  - the guard for A64: a second template added to the "Review Reminder" email with the subject "Our own second reminder", chosen in the "Review Reminder" window and sent with "Send Reminder": the reviewer's email carries that subject over that template's text (Side effects): waits for the fix [incidental 2026-12-29]
 - **Rarely met**:
   - submitting a review for the reviewer on a "Request Resent" row, on an accepted row holding no draft, or with a comment entered, and the row's menu, the reviewer's side and the missing acceptance email after any such save (Rule 14d, Side effects): an editor enters a review on a reviewer's behalf in a rare week
   - the Review Details window on a reminded, an accepted or a declined request with no review: "Reviewer Reminded:", "Request Accepted:" or "Request Declined:", and the empty blocks (Rule 14c): an editor opens the window to read a review, and on a request that has none only in a rare week
@@ -1968,6 +1970,7 @@ Left out of the scenarios above, by reason:
   - A61 (a file whose upload is closed at step 1 in "Modify Review" left out of the Review Details window until it is opened again; Rule 14b)
   - A62 (both proposed due dates a day late on a site whose time zone is west of UTC; Rules 9, 19, Settings)
   - A63 ("Save Changes" in "Modify Review" disabled for good after some refusals, so everything entered has to be entered again; Rules 14b, 14d)
+  - A64 (a reminder sent with another template keeping the default reminder's subject; Side effects)
 - **No seed**:
   - the automatic reminder emails from the principal contact at the configured day-offsets, with their "Reviewer Reminded" and log stamps (Rule 13, Side effects, Settings)
   - a section's default "Review Form" preselected in the Add Reviewer window (Rule 10, Settings): the seed sets no default review form on a section
@@ -2037,6 +2040,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A61](#a61) | A file whose upload is closed at step 1 in "Modify Review" is kept, but the Review Details window leaves it out until it is opened again | 🐞 | minor | — |
 | [A62](#a62) | On a site west of UTC, "Add Reviewer" and "Resend Review Request" propose both due dates one day late | 🐞 | user-visible | — |
 | [A63](#a63) | After some refusals in "Modify Review", "Save Changes" stays disabled whatever the editor changes, and everything entered has to be entered again | 🐞 | user-visible | — |
+| [A64](#a64) | "Send Reminder" with another template chosen sends that template's text under the default reminder's subject | 🐞 | minor | — |
 | [A4](#a4) | Editorial Notes are one shared note per reviewer; editing them on one submission silently rewrites them everywhere | ❓ | user-visible | — |
 | [A17](#a17) | The due-date pickers accept dates already past without any warning | ❓ | minor | — |
 | [A23](#a23) | {OJS} The Review Details window shows the recommendation twice, under two different labels | ❓ | minor | — |
@@ -2825,6 +2829,18 @@ disabled button. Only a file uploaded in the window is kept. Changing a
 field should enable the button again, as it does after a refusal that
 belongs to that field, an empty "Recommendation" {OJS} for one.
 Since: 2026-08-29 (the modify-reviews rework) · Basis: probe, 2026-12-23. <sup>[f-a63](#fn-a63)</sup>
+
+<a id="a64"></a>
+**A64 — "Send Reminder" with another template chosen sends that template's text under the default reminder's subject** · 🐞 · minor.
+A journal can add templates of its own to the "Review Reminder" email
+(Settings › Workflow › Emails), each with its own subject. An editor who
+chooses one of them in the "Review Reminder" window expects the reviewer
+to get that template, subject and text. The email carries the chosen
+template's text under the subject of the default reminder template, "A
+reminder to please complete your review" or whatever a manager has changed
+it to. The chosen template's subject is never sent. The window shows no
+subject, so nothing tells the editor.
+Since: 2026-06 (the window gained its list of templates) · Basis: probe, 2026-12-29. <sup>[f-a64](#fn-a64)</sup>
 
 ### OMP
 
@@ -5438,6 +5454,25 @@ error only under the changed field's name, these are keyed `error` and
 button while any error is left. Kept script
 `shared/playwright/checks/U27/I5-1223/i5.js` (`PART=declined`, `stale`,
 `gap`, `levels`).
+
+<a id="fn-a64"></a>
+**f-a64** — `reviewReminderForm.tpl` names the list `template`, while
+`ReviewReminderForm::readInputData()` reads `templateKey`; `execute()`
+finds it empty and takes the subject from
+`ReviewRemind::getEmailTemplateKey()`, the text from the posted message
+(note h). Both names came with the list (31b41b0a79, pkp/pkp-lib#9921,
+committed to `main` 2026-06-10); stable-3_5_0's window has no list (read in
+code). Finding A26 is another fault: there the handler asks for the wrong
+email's template. Live-probed 2026-12-29 (OJS and OMP `main`, lib/pkp
+`df3295ba5e`, three runs each, a scratch journal or press with a second
+template "Second reminder", subject "Our own second reminder", read back on
+"Manage Emails"; kept check
+`shared/playwright/checks/U27/I1229/reminder.js`): sent by a Section Editor
+and by a Journal or Press Manager, the email held "Second reminder letter."
+under "A reminder to please complete your review". With the default
+template's subject changed to "Edited default reminder subject", the same
+send carried that subject. Controls: the default template left chosen, and
+chosen again after "Second reminder", sent its own subject and text.
 
 <a id="fn-omp1"></a>
 **f-omp1** — Mechanism in notes b, i, o: recommendation roster passed only

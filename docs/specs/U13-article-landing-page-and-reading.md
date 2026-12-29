@@ -3066,7 +3066,13 @@ on a book page. Test run 2026-09-25 (Rule 15), OJS and OPS: with both
 versions published the same day, the current version's "APA" citation
 read "Author, A. (2026). Tidal Patterns Revised. {journal}, 1(1).
 {address}" ("… In {server name}. {address}" on the server), with no
-"(Original work published …)".
+"(Original work published …)". Live-probed 2026-12-29 (Rule 15a; OJS, OMP
+and OPS, two runs): the citation is a polite live region
+(`aria-live="polite"` on `#citationOutput`), in Chromium's accessibility
+tree too, before and after "Chicago" is chosen; so is the citation in the
+Eidos theme's "How to Cite" window. Whether a screen reader reads the new
+citation out is not known: no screen reader was run, and one run with NVDA
+or VoiceOver while a format is chosen would settle it.
 
 <a id="fn-q11"></a>
 **q11** — Live-probed 2026-09-25 (Rules 15, 15c; A7; A8; OJS1), OJS and
