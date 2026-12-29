@@ -1,0 +1,123 @@
+--- a/lib/pkp/classes/emailTemplate/DAO.php
++++ b/lib/pkp/classes/emailTemplate/DAO.php
+@@ -26,6 +26,7 @@
+ use PKP\db\DAORegistry;
+ use PKP\db\XMLDAO;
+ use PKP\facades\Locale;
++use PKP\i18n\interfaces\LocaleInterface;
+ use PKP\site\Site;
+ use PKP\site\SiteDAO;
+ 
+@@ -348,6 +349,26 @@
+     }
+ 
+     /**
++     * Get the English name, subject or body of a default template from the
++     * application's own texts, whether or not the site has English installed
++     *
++     * @param string $property 'name', 'subject' or 'body'
++     *
++     * @return ?string Null when the application has no such template
++     */
++    public function getUntranslatedText(string $emailKey, string $property): ?string
++    {
++        $data = (new XMLDAO())->parseStruct($this->getMainEmailTemplatesFilename(), ['email']);
++        foreach ($data['email'] ?? [] as $entry) {
++            $attrs = $entry['attributes'];
++            if ($attrs['key'] === $emailKey && !empty($attrs[$property])) {
++                return $this->renameApplicationVariables(__($attrs[$property], [], LocaleInterface::DEFAULT_LOCALE));
++            }
++        }
++        return null;
++    }
++
++    /**
+      * Installs the "extra" email templates for a context
+      *
+      * These are default email templates that are not the default email
+--- a/lib/pkp/classes/emailTemplate/EmailTemplate.php
++++ b/lib/pkp/classes/emailTemplate/EmailTemplate.php
+@@ -18,6 +18,23 @@
+ 
+ namespace PKP\emailTemplate;
+ 
++use APP\facades\Repo;
++
+ class EmailTemplate extends \PKP\core\DataObject
+ {
++    /**
++     * @copydoc DataObject::getLocalizedData()
++     *
++     * When none of the context's languages has a text for a default template,
++     * its English text is used, so that no email goes out blank.
++     */
++    public function getLocalizedData(string $key, ?string $preferredLocale = null, ?string &$selectedLocale = null): mixed
++    {
++        $value = parent::getLocalizedData($key, $preferredLocale, $selectedLocale);
++        if (!empty($value) || !in_array($key, ['name', 'subject', 'body'])) {
++            return $value;
++        }
++
++        return Repo::emailTemplate()->dao->getUntranslatedText((string) $this->getData('key'), $key) ?? $value;
++    }
+ }
+--- /dev/null
++++ b/lib/pkp/tests/classes/emailTemplate/EmailTemplateTest.php
+@@ -0,0 +1,57 @@
++<?php
++
++/**
++ * @file tests/classes/emailTemplate/EmailTemplateTest.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class EmailTemplateTest
++ *
++ * @brief Tests for the EmailTemplate class.
++ */
++
++namespace PKP\tests\classes\emailTemplate;
++
++use PHPUnit\Framework\Attributes\CoversClass;
++use PKP\emailTemplate\EmailTemplate;
++use PKP\tests\PKPTestCase;
++
++#[CoversClass(EmailTemplate::class)]
++class EmailTemplateTest extends PKPTestCase
++{
++    protected function setUp(): void
++    {
++        parent::setUp();
++        $this->mockRequest();
++    }
++
++    protected function getTemplate(string $key, array $body): EmailTemplate
++    {
++        $template = new EmailTemplate();
++        $template->setData('key', $key);
++        $template->setData('body', $body);
++        return $template;
++    }
++
++    public function testEnglishTextWhenNoLanguageHasOne()
++    {
++        $english = __('emails.submissionNeedsEditor.body', [], 'en');
++        self::assertStringContainsString('{$submissionTitle', $english);
++        self::assertSame($english, $this->getTemplate('SUBMISSION_NEEDS_EDITOR', ['it' => ''])->getLocalizedData('body'));
++        self::assertSame($english, $this->getTemplate('SUBMISSION_NEEDS_EDITOR', [])->getLocalizedData('body', 'it'));
++    }
++
++    public function testAnotherLanguageOfTheContextComesFirst()
++    {
++        $template = $this->getTemplate('SUBMISSION_NEEDS_EDITOR', ['it' => '', 'fr_CA' => 'Texte']);
++        self::assertSame('Texte', $template->getLocalizedData('body', 'it'));
++        self::assertSame(['it' => '', 'fr_CA' => 'Texte'], $template->getData('body'));
++    }
++
++    public function testCustomTemplateHasNoEnglishText()
++    {
++        self::assertEmpty($this->getTemplate('custom-template', ['it' => ''])->getLocalizedData('body'));
++    }
++}
