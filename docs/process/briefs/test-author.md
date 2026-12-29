@@ -9,7 +9,7 @@
 {{suite_path}}         the suite's path on disk (`git ls-files apps/{{app}}/playwright/tests | grep U<nn>`: a serial suite is under `tests/serial/`), or apps/{{app}}/playwright/tests/U<nn>-<feature>.spec.js for a new one
 {{page_objects}}       page object(s) to create or extend, with the path (in a revision, those the suite's `require` lines name), and who else reuses them; when two authors of one session extend one shared page object, name its owner here and have the other return its locator needs as proposed method names (parallel edits overwrote each other); when the owner's page object is not on disk yet, say whether the other waits for its first version or builds on local helpers and switches
 {{example_suites}}     one or two shipped suites in apps/{{app}}/playwright/tests/ to copy the shape from
-{{feature_facts}}      feature-specific facts step 8 needs that are not screen facts (a scenario that ends the session, a browser dialog a step raises), or "none"
+{{feature_facts}}      feature-specific facts step 8 needs that are not screen facts (a scenario that ends the session, a browser dialog a step raises; for bullets from an incidentals check, its records folder and scripts, copied from the footnote of the register entry they come from), or "none"
 {{situation}}          fresh: a new suite (RUNBOOK step 8); or revision: the suite exists (RUNBOOK "Revising a shipped feature"), naming the scenario numbers added and the scenarios whose bullets grew
 {{fleet_json}}         .reports/{{feature}}/fleet.json
 {{agent}}              PROBE_AGENT for any throwaway check, e.g. t{{app}}
