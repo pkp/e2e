@@ -775,7 +775,7 @@ class PublicCatalog extends BasePage {
 
     /**
      * Press the header's "Catalog" and wait for the catalog page. Below 992
-     * pixels the theme folds the menu behind "Open Menu" (its CSS, settled
+     * pixels the theme folds the menu behind "Menu" (its CSS, settled
      * at load), which is pressed first.
      */
     async pressHeaderCatalog() {

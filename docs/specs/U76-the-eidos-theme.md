@@ -842,7 +842,7 @@ Name" carries "* Required"; what each accepts and refuses is
     manual payment page ("Manual Fee Payment"), the ORCID pages, the
     LOCKSS and CLOCKSS pages, and the masthead's page when "Present a
     masthead based on user enrollments" is off. They open as a bare
-    page: an "Open Menu" button that does nothing when pressed, the
+    page: a "Menu" button that does nothing when pressed, the
     journal's logo at its full size where it has one, the menu as a
     column of links, the content and a large "Platform & workflow by OJS
     / PKP" image, with no header style or layout ⚠ [A5](#a5). Crossref's
@@ -2092,7 +2092,7 @@ Since: 2026-12-01 (new) · Basis: probe. <sup>f-a4</sup>
 A static page, "Information" for readers, authors or librarians, "About
 this Publishing System", the subscription pages, the manual payment
 page, the ORCID pages, the LOCKSS and CLOCKSS pages and the page for a
-masthead turned off open as a bare page: an "Open Menu" button that does
+masthead turned off open as a bare page: a "Menu" button that does
 nothing when pressed, the journal's logo at its full size where it has
 one, the menu as a column of links, the content and a large "Platform &
 workflow by OJS / PKP" image, with no header style and no layout. A

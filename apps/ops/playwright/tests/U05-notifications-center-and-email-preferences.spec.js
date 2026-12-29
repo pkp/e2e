@@ -509,7 +509,7 @@ test.describe('notifications center & email preferences', () => {
         expect(entries.some((entry) => entry.includes(NEEDS_EDITOR_TASK) || entry.includes(title))).toBe(false);
         await expect(header.wrapper).not.toContainText(title);
 
-        // The narrow window: below 992 px, "Open Menu" lists the name bare,
+        // The narrow window: below 992 px, "Menu" lists the name bare,
         // with "Dashboard", "View Profile" and "Logout" under it, and the
         // number follows "Dashboard": "Dashboard 1" (Rule 4b). The wide
         // read above is the control on the same page; the window is
@@ -1478,7 +1478,7 @@ test.describe('notifications center & email preferences', () => {
         const count = await expectBetweenReads(readSiteBell, readDashboardEntry, {label: 'the "Dashboard" entry carries the bell\'s number'});
         expect(count).toBeGreaterThan(0);
 
-        // Control, narrow: below 992 px, after "Open Menu" on the site's own
+        // Control, narrow: below 992 px, after "Menu" on the site's own
         // home page, the name is listed bare and the same entry displays
         // the number, "Dashboard {n}" with {n} the number the bell shows
         // (Rules 4b, 4d), read between two reads of the bell (parallel

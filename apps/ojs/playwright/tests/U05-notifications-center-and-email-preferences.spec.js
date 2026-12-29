@@ -456,7 +456,7 @@ test.describe('notifications center & email preferences', () => {
         await expect(header.wrapper).not.toContainText(NEEDS_EDITOR_TASK);
         await expect(header.wrapper).not.toContainText(title);
 
-        // The narrow window: below 992 px, "Open Menu" lists the name bare
+        // The narrow window: below 992 px, "Menu" lists the name bare
         // with "Dashboard 1", "View Profile" and "Logout" under it (Rule 4b);
         // then the window is widened back.
         const wide = await narrowWindow(managerPage);
@@ -1389,7 +1389,7 @@ test.describe('notifications center & email preferences', () => {
         expect(dashboardCount, `between the bell's ${range[0]} and ${range[1]}`).toBeGreaterThanOrEqual(range[0]);
         expect(dashboardCount, `between the bell's ${range[0]} and ${range[1]}`).toBeLessThanOrEqual(range[1]);
 
-        // The narrow window: below 992 px, after "Open Menu", the name is
+        // The narrow window: below 992 px, after "Menu", the name is
         // bare and the same entry displays the number the bell shows,
         // "Dashboard {n}" (Rules 4b, 4d); read between two reads of the bell
         // like the pair above, and the window widened back for each bell read.

@@ -70,7 +70,7 @@
  *   link to the Dashboard, pkp-lib#12654) with no `data-toggle` and its
  *   `span.task_count` hidden, the entries are
  *   `#navigationUser > li > ul a` with no `dropdown-menu` class, listed
- *   under the name once "Open Menu" is pressed, the "Dashboard" entry's
+ *   under the name once "Menu" is pressed, the "Dashboard" entry's
  *   `span.task_count` displayed (probed 2026-10-28, n1). The theme picks
  *   the shape at page load, so a test narrows the window before opening
  *   the page and widens it back before the next page.
@@ -649,12 +649,12 @@ exports.ReaderHeader = class ReaderHeader extends BasePage {
     }
 
     // ---------------------------------------------------------------------
-    // The narrow window (Rule 4b, 4d): below 992 px, "Open Menu"
+    // The narrow window (Rule 4b, 4d): below 992 px, "Menu"
     // ---------------------------------------------------------------------
 
-    /** The header's "Open Menu" button (shown below 992 px). */
+    /** The header's "Menu" button (shown below 992 px). */
     openMenuButton() {
-        return this.page.getByRole('button', {name: 'Open Menu', exact: true});
+        return this.page.getByRole('button', {name: 'Menu', exact: true});
     }
 
     /** The signed-in name at any width (a `button` toggle at desktop width, the served `a` below 992 px). */
@@ -679,7 +679,7 @@ exports.ReaderHeader = class ReaderHeader extends BasePage {
 
     /**
      * Open the page at `url` in a window already narrowed (`narrowWindow`)
-     * and press "Open Menu": the name and the entries under it show.
+     * and press "Menu": the name and the entries under it show.
      */
     async gotoNarrowAndOpenMenu(url) {
         await this.page.goto(url);
@@ -690,7 +690,7 @@ exports.ReaderHeader = class ReaderHeader extends BasePage {
     }
 
     /**
-     * The name is listed bare after "Open Menu" (Rules 4b, 4d): what the
+     * The name is listed bare after "Menu" (Rules 4b, 4d): what the
      * screen displays is the name alone, and any count the name carries in
      * the page's source is not displayed.
      */
@@ -710,7 +710,7 @@ exports.ReaderHeader = class ReaderHeader extends BasePage {
     }
 
     /**
-     * "Dashboard {count}" is displayed after "Open Menu" (Rule 4b): the
+     * "Dashboard {count}" is displayed after "Menu" (Rule 4b): the
      * entry's own count shown, reading `count`.
      */
     async expectNarrowDashboardCount(count) {

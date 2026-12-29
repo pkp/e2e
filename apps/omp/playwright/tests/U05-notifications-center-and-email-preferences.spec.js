@@ -480,7 +480,7 @@ test.describe('notifications center & email preferences', () => {
         expect(entries.some((entry) => entry.includes(NEEDS_EDITOR_TASK) || entry.includes(title))).toBe(false);
         await expect(header.wrapper).not.toContainText(title);
 
-        // The narrow window: below 992 px, "Open Menu" lists the name bare,
+        // The narrow window: below 992 px, "Menu" lists the name bare,
         // with "Dashboard", "View Profile" and "Logout" under it, and the
         // number after "Dashboard": "Dashboard 1" (Rule 4b). The name's own
         // count element is there but not displayed; the one after
@@ -1414,7 +1414,7 @@ test.describe('notifications center & email preferences', () => {
         const count = await expectBetweenReads(readSiteBell, readDashboardEntry, {label: 'the "Dashboard" entry carries the bell\'s number'});
         expect(count).toBeGreaterThan(0);
 
-        // With the window narrowed below 992 px and "Open Menu" pressed, the
+        // With the window narrowed below 992 px and "Menu" pressed, the
         // same entry displays it: "Dashboard {n}", {n} the number the bell
         // shows, read between two reads of the bell (Rules 4b, 4d; note s7).
         // The narrow window is a page of its own, so the bell is read at

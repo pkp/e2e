@@ -637,7 +637,7 @@ class PublicChrome extends BasePage {
         this.userTopLinks = page.locator('#navigationUser > li > :is(a, button)');
         this.searchLink = page.locator('.pkp_navigation_search_wrapper a');
         this.skipLinks = page.locator('.cmp_skip_to_content a');
-        this.openMenuButton = page.getByRole('button', {name: 'Open Menu', exact: true});
+        this.openMenuButton = page.getByRole('button', {name: 'Menu', exact: true});
         this.main = page.locator('.pkp_structure_main');
         this.heading = this.main.locator('h1').first();
         this.breadcrumbs = this.main.locator('nav.cmp_breadcrumbs');

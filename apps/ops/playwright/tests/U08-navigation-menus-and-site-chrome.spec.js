@@ -290,15 +290,25 @@ test.describe('navigation menus & site chrome', () => {
         await expect(chrome.primaryTopLinks.first()).toBeVisible();
         await expect(chrome.breadcrumbs).toHaveCount(0);
 
-        // A narrow window: "Open Menu" shows the menus; "About" is a link
+        // A narrow window: "Menu" shows the menus and says so; Escape inside
+        // them folds them and returns to "Menu"; Enter shows them. "About" is a link
         // with its list open under it; pressed, it opens "About the Server",
         // where "About" and "About the Server" are both marked as the current
         // page (Rules 15b, 15c, 16; A28).
         const wideWindow = visitor.viewportSize();
         await visitor.setViewportSize({width: 800, height: 900});
         await chrome.goto();
-        await visitor.getByRole('button', {name: 'Open Menu', exact: true}).click();
+        await expect(chrome.openMenuButton).toHaveAttribute('aria-expanded', 'false');
+        await chrome.openMenuButton.click();
+        await expect(chrome.openMenuButton).toHaveAttribute('aria-expanded', 'true');
         const narrowAbout = chrome.primaryMenu.getByRole('link', {name: 'About', exact: true});
+        await expect(narrowAbout).toBeVisible();
+        await chrome.tabTo(narrowAbout);
+        await visitor.keyboard.press('Escape'); // lint-ok: escape the folded menus are what it checks
+        await expect(chrome.primaryMenu).toBeHidden();
+        await expect(chrome.openMenuButton).toBeFocused();
+        await expect(chrome.openMenuButton).toHaveAttribute('aria-expanded', 'false');
+        await visitor.keyboard.press('Enter');
         await expect(narrowAbout).toBeVisible();
         await expect(chrome.submenu('primary', 'About')).toBeVisible();
         await narrowAbout.click();
@@ -323,7 +333,7 @@ test.describe('navigation menus & site chrome', () => {
         await expect.poll(async () => (await chrome.focused()).inFooter).toBe(true);
 
         // The skip link to the menu, in a narrow window, on "About the
-        // Server": Tab to "Open Menu", Enter: the menus show; Shift+Tab back
+        // Server": Tab to "Menu", Enter: the menus show; Shift+Tab back
         // to "Skip to main navigation menu", Enter, Tab: the focus is on
         // "Home" in the primary menu (Rules 15b, 22). The folded menu is
         // A33's and is not followed.
@@ -401,12 +411,12 @@ test.describe('navigation menus & site chrome', () => {
         expect(manager.url()).toBe(homeUrl);
         await pub.submenuLink('user', userTop('manager.maya'), /^\s*Dashboard\b/).click();
         await expect(manager).toHaveURL(/\/dashboard\/editorial/);
-        // In a narrow window the username is a link: after "Open Menu",
+        // In a narrow window the username is a link: after "Menu",
         // pressed, it opens the Dashboard (Rule 16; A28).
         const wideS2 = manager.viewportSize();
         await manager.setViewportSize({width: 800, height: 900});
         await pub.goto();
-        await manager.getByRole('button', {name: 'Open Menu', exact: true}).click();
+        await manager.getByRole('button', {name: 'Menu', exact: true}).click();
         await pub.userMenu.getByRole('link', {name: /^manager\.maya\b/}).click();
         await expect(manager).toHaveURL(/\/dashboard\/editorial/);
         await manager.setViewportSize(wideS2);

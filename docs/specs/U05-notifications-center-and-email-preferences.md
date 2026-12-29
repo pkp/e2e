@@ -624,7 +624,7 @@ footnote says how) and judge both mailboxes only once they have run.
      name in the header reads "{name} 1"; under the name are "Dashboard"
      and "View Profile" and no list of tasks: it is a count only (Rule 4).
    - **The narrow window**: narrow the browser window below 992 px and,
-     on the journal's home page, press "Open Menu": the Manager's name is
+     on the journal's home page, press "Menu": the Manager's name is
      listed bare, with "Dashboard", "View Profile" and "Logout" under it,
      and the number follows "Dashboard": "Dashboard 1" (Rule 4b). Widen
      the window back to 992 px or more.
@@ -957,7 +957,7 @@ footnote says how) and judge both mailboxes only once they have run.
      bell shows is written after "Dashboard" in the page's source, where
      the browser's page inspector finds it, but not displayed
      [A13](#a13) (Rule 4); with the window narrowed below 992 px and
-     "Open Menu" pressed, the same entry displays it, "Dashboard {n}" with
+     "Menu" pressed, the same entry displays it, "Dashboard {n}" with
      {n} the number the bell shows (Rules 4b, 4d).
 
 8. **Registration presets the email choice**
@@ -1220,7 +1220,7 @@ a user holding a role at the Journal Manager, Assistant, Reviewer or
 Author permission level (the Journal Manager, the Editor, the Production
 Editor, a Copyeditor, a Funding Coordinator, a Translator, a Reviewer, an
 Author) sees their number of unread tasks beside their name in the
-header, and in a narrow window after "Dashboard" in the "Open Menu" list
+header, and in a narrow window after "Dashboard" in the "Menu" list
 (Rule 4a); with French under "Forms" the number beside the name is gone
 for every role ([A15](#a15)). A Section Editor (Series Editor on a press,
 Moderator on a preprint server), or on a journal a Guest Editor or a
@@ -1433,7 +1433,7 @@ Administrator's name is bare, and in a window 992 px or wider the
 reads "Dashboard" alone: the number is in the page's source and never
 displayed. So at that width the Site Administrator has no visible unread
 count anywhere on the site's home page, while a journal's home page shows
-one beside the name. In a window narrower than 992 px, after "Open Menu",
+one beside the name. In a window narrower than 992 px, after "Menu",
 the entry reads "Dashboard 2", the number displayed: only a narrow window
 shows the Site Administrator the number there (Rule 4d).
 The bare name may be the fault in [A15](#a15) rather than a choice: the

@@ -368,8 +368,10 @@ to your issue archive.") and the warning of Rule 7b read as on a journal,
       or name the same way, and the application's logo while the site has
       neither.
     - 15b. **Narrow windows.** In a narrow browser window the menus fold
-      behind a button labelled "Open Menu", which shows and hides them.
-      The label reads "Open Menu" in every language ⚠ [A7](#a7).
+      behind a button named "Menu", which shows and hides them and is
+      announced by a screen reader as collapsed or expanded. Escape,
+      pressed on the button or inside the open menus, hides them and
+      puts the focus back on the button. <sup>q</sup>
     - 15c. **The current page.** In both menus, a link that leads to the
       page shown is marked as the current page for screen readers:
       "Home" on the journal's home page, at its address with or without
@@ -384,7 +386,7 @@ to your issue archive.") and the warning of Rule 7b read as on a journal,
     while the pointer stays on the item or the list. Pressed, it opens
     and stays open after the pointer leaves, until the visitor presses
     the item again, presses elsewhere or presses Escape. In a narrow
-    window ("Open Menu" shown, Rule 15b) every list is shown open and the
+    window ("Menu" shown, Rule 15b) every list is shown open and the
     item is a plain link, announced as a link, not a button: pressed, it
     opens its own page, "About" the "About the Journal" page and the
     username what "Dashboard" opens (Rule 19) [A28](#a28). On that
@@ -434,14 +436,14 @@ to your issue archive.") and the warning of Rule 7b read as on a journal,
       although the Dashboard is where they work ⚠ [A2](#a2).
     - 19b. **The count.** For the first group of 19a, the number of
       unread tasks follows only the username in a wide window, and only
-      "Dashboard" in a narrow window's "Open Menu" list, as
+      "Dashboard" in a narrow window's "Menu" list, as
       [Notifications center & email preferences](U05-notifications-center-and-email-preferences.md)
       (Rule 4) describes.
     - 19c. **On the site's pages.** Every user's "Dashboard", the Site
       Administrator's included, opens the Profile page, the same page as
       "View Profile". Whether that is a journal's Profile page or the
       site's own follows [User profile](U03-user-profile.md) Rule 3.
-      On the site's pages, in a narrow window's "Open Menu" list, the
+      On the site's pages, in a narrow window's "Menu" list, the
       Site Administrator's "Dashboard" reads "Dashboard" followed by
       their number of unread tasks ("Dashboard 2", "Dashboard 0" with none), as on a
       journal's pages (Rule 19b); no other user's "Dashboard" does. In
@@ -487,7 +489,7 @@ to your issue archive.") and the warning of Rule 7b read as on a journal,
 
     Following one moves the next Tab into that part of the page. In a
     window narrower than 992 px, "Skip to main navigation menu" does so
-    only while the menu is open ("Open Menu", Rule 15b)
+    only while the menu is open ("Menu", Rule 15b)
     ⚠ [A33](#a33). <sup>t</sup>
 23. **Breadcrumbs.** Most pages under the header open with a trail:
     "Home", then "/" and the page's name. "Home" leads to the journal's
@@ -868,8 +870,10 @@ are in the footnote. <sup>y</sup>
      no longer is (Rule 15c); press "Home" in the trail: the home page
      opens, with no trail (Rule 23).
    - **A narrow window**: in a window narrower than 992 px, open the home
-     page and press "Open Menu": "About" is a link, with its list shown
-     open under it; press "About": the "About the Journal" page opens,
+     page and press "Menu": "About" is a link, with its list shown
+     open under it; press Tab until the focus is on "About", then Escape:
+     the menus fold away and the focus is on "Menu"; press Enter: they
+     show again; press "About": the "About the Journal" page opens,
      and in the header both "About" and "About the Journal" are marked as
      the current page (Rules 15b, 15c, 16; [A28](#a28)).
    - **The skip links**: on "About the Journal", press Tab: "Skip to main
@@ -878,7 +882,7 @@ are in the footnote. <sup>y</sup>
      is in the footer (Rule 22).
    - **The skip link to the menu, in a narrow window**: in a window
      narrower than 992 px, open "About the Journal"; press Tab until the
-     focus is on "Open Menu" and press Enter: the menus show; press
+     focus is on "Menu" and press Enter: the menus show; press
      Shift+Tab until "Skip to main navigation menu" shows, press Enter on
      it, then Tab: the focus is on "Home" in the primary menu (Rules 15b,
      22). The menu is opened first because the link leads past a folded
@@ -910,7 +914,7 @@ are in the footnote. <sup>y</sup>
      username: a list opens with "Dashboard", "View Profile" and
      "Logout", and the page stays as it was (Rules 18, 19b). Press
      "Dashboard": the Dashboard opens (Rule 19a). In a window narrower
-     than 992 px, on the home page, press "Open Menu", then the username:
+     than 992 px, on the home page, press "Menu", then the username:
      the Dashboard opens (Rule 16; [A28](#a28)).
    - **The Journal Manager's editorial header**: on the Dashboard, before
      pressing anything, press Tab: "Skip to main content" and "Skip to
@@ -1404,7 +1408,6 @@ Left out of the scenarios above, by reason:
   - a Section Editor's "Dashboard" under the username on the public pages opens the Dashboard, with their task count (Rule 19a; the guard [A2](#a2)'s issue report proposes, shared with Notifications center & email preferences A3) [report 2026-10-03]
   - the eye notices of "Privacy Statement", "Contact" and "About" and the "About" type's description, on a journal, a press and a preprint server: each names the Settings place where the screens put it (Rules 7a–7b; the guard [A6](#a6) and [A13](#a13)'s issue report proposes) [report 2026-10-03]
   - a Site Administrator holding Reader alone in a journal opens "Editor Dashboard": the views and counts show, and no "Error" window opens on the editorial pages (Actors; the guard [A22](#a22)'s issue report proposes) [report 2026-10-03]
-  - the public header in a narrow window on French pages: the menu button's name is French, not "Open Menu" (the guard [A7](#a7)'s issue report proposes) [report 2026-10-03]
   - the item window's "Navigation Menu Type": choosing a type and then "Choose a type..." keeps the heading and returns the line under the list to its first text (the guard [A12](#a12)'s issue report proposes) [report 2026-10-03]
   - the "Navigation" table after an item is renamed or removed: each menu's "Navigation Menu Items" cell follows without a reload (the guard [A15](#a15)'s issue report proposes) [report 2026-10-03]
   - the menu window with no items at all: neither panel claims items are assigned or sends the manager to drag (the guard [A16](#a16)'s issue report proposes) [report 2026-10-03]
@@ -1440,7 +1443,6 @@ Left out of the scenarios above, by reason:
   - A2 (a Section Editor's "Dashboard" opening the Profile page; Rule 19a)
   - A5 (the "About" notice's condition never applied; item types table)
   - A6 (the "Privacy Statement" and "Contact" notices naming the wrong tab; item types table)
-  - A7 ("Open Menu" in English in every language; Rule 15b)
   - A8 (a menu arranged only with a mouse; Rule 5c)
   - A10 (a menu title in other letter case saved as a second menu; Fields)
   - A12 (the type's description kept after "Choose a type..."; Fields; scenario 5 marks it)
@@ -1452,7 +1454,7 @@ Left out of the scenarios above, by reason:
   - A21 (two journals of the same name hiding each other in the switcher; Rule 29)
   - A22 (the Site Administrator holding Reader alone: the manager's side menu and an "Error" window; Rule 30a)
   - A25 (the initials menu left open by the Escape key; Rule 28)
-  - A27 (the Site Administrator's "Dashboard" on the site's pages showing a task count in a narrow window's "Open Menu" list; Rule 19c)
+  - A27 (the Site Administrator's "Dashboard" on the site's pages showing a task count in a narrow window's "Menu" list; Rule 19c)
   - A30 (a working "URL" with an accented letter or a stray space refused with "A URL must be provided"; Fields)
   - A31 ("Skip to main navigation menu" doing nothing on a screen with no side menu; Rule 27c)
   - A32 (the journals switcher taking a Reader to the access-denied page; Rule 29a)
@@ -1493,7 +1495,6 @@ an entry notes otherwise; the team settles them on spec review.
 |----|------------------------------|------|--------|--------|
 | [A2](#a2) | A Section or Guest Editor's "Dashboard" on the journal's public pages opens the Profile page, with no task count | 🐞 | low | issues (claude), 2026-10-29 — re-verified |
 | [A6](#a6) | The "Privacy Statement" and "Contact" notices send the manager to the wrong Settings tab | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
-| [A7](#a7) | In a narrow window the public header's menu button is named "Open Menu" in every language | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A12](#a12) | In the menu item window, a chosen type's description replaces the "Navigation Menu Type" heading and stays after "Choose a type..." | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A13](#a13) | On a press and a preprint server the notices still say "About the Journal" and "Settings > Journal" | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A14](#a14) | "About", "Submissions" and other items with no site page show in the site's header and lead to Login or an error page | 🐞 | minor | — |
@@ -1533,7 +1534,7 @@ instead, although signing in put them on the Dashboard. On OJS a
 Subscription Manager who holds none of them is taken there too.
 They never see their number of unread tasks on the public pages either.
 It is missing beside their name in the header. In a narrow window or on a
-phone, the header collapses into an "Open Menu" list, and its "Dashboard"
+phone, the header collapses into a "Menu" list, and its "Dashboard"
 entry has no number either. The other roles see the number in both places
 ([Notifications center & email preferences](U05-notifications-center-and-email-preferences.md#a3)).
 A separate fault hides every role's number beside the name when a journal
@@ -1568,26 +1569,6 @@ Settings › Server › "Contact" on a preprint server). A manager following
 the notice looks in the wrong place first. The texts went wrong in
 several changes since 2017. Shared with [A13](#a13) in one report.
 Basis: probe, 2026-10-03. <sup>f-a6</sup>
-
-<a id="a7"></a>
-**A7 — In a narrow window the public header's menu button is named "Open Menu" in every language** · 🐞 · low.
-In a narrow browser window, as on a phone, the public header's menus
-fold behind a button drawn as three lines. That button's name, the
-words a screen reader speaks for it, is "Open Menu" in every interface
-language, French included. On the same French page the search link
-reads "Rechercher" and the skip links are in French too. So are the menu
-entries on the site's pages, and on a journal's where French is ticked
-under "Forms" as well as "UI" (Rule 12).
-
-The button still opens and closes the menus. A screen-reader user
-reading the site in another language hears one English button among
-translated controls, at the top of the page.
-
-It shows on the journal's, press's, server's and site's pages in the
-default theme and in any theme that keeps the default header, whenever the
-window is narrow enough to fold the menus.
-Basis: probe, 2026-12-24. <sup>f-a7</sup>
-Report: refresh owed — the drive of 2026-12-24 on `main` (OJS, OMP, OPS; signed out and as a Reader) saw the menu entries of a French page in English ("Home", "About", "Register", "Login") while French is ticked under "UI" alone, the seeded journal's state, and in French only with French under "Forms" too or on the site's pages; the report's Summary says "the menu entries are in French too" without that condition, and its Observed fits its dataset, which ticks French under "Forms"; the button and its Cause (`header.tpl`) are not touched, no class or method changed (2026-12-24)
 
 <a id="a8"></a>
 **A8 — Menus can only be arranged with a mouse** · ❓ · user-visible.
@@ -1803,7 +1784,7 @@ Report: paused — its reporter stopped on a safety classifier in the maintainer
 
 <a id="a27"></a>
 **A27 — On the site's pages the Site Administrator's "Dashboard" shows a task count but opens the Profile page** · ❓ · minor.
-On the site's home page, in a narrow window's "Open Menu" list, the
+On the site's home page, in a narrow window's "Menu" list, the
 Site Administrator's "Dashboard" reads "Dashboard" followed by their
 number of unread tasks ("Dashboard 2" with two unread, "Dashboard 0"
 with none), as on a journal's pages (Rule 19b); in a wide window the
@@ -1901,13 +1882,13 @@ Basis: probe, 2026-12-24. <sup>f-a32</sup>
 <a id="a33"></a>
 **A33 — In a narrow window, "Skip to main navigation menu" on the public pages leads past the folded menu** · 🐞 · minor.
 In a window narrower than 992 px the public header's menu is folded behind
-"Open Menu". A keyboard user who follows "Skip to main navigation menu"
+"Menu". A keyboard user who follows "Skip to main navigation menu"
 there and presses Tab lands beyond the menu: on the first link or box of
 the page's content ("Home" in the trail on "About the Journal"), or in the
 footer where the content has none, as on an empty press's home page. The
-link should lead to the menu, or to "Open Menu" while the menu is folded.
+link should lead to the menu, or to "Menu" while the menu is folded.
 
-Once "Open Menu" has been pressed, the same link leads into the menu, to
+Once "Menu" has been pressed, the same link leads into the menu, to
 "Home". The other skip links lead to their part of the page in a narrow
 window too.
 Basis: probe, 2026-12-29. <sup>f-a33</sup>
@@ -1985,6 +1966,9 @@ Basis: probe, 2026-10-03. <sup>f-ops4</sup>
 
 <a id="a4"></a>
 **A4 — Site Settings › "Navigation": "Add Menu" and a menu's "Edit" opened nothing** · ✅ · retired. Fixed upstream (`pkp/pkp-lib#13649` and `pkp/ui-library#1032`, for `pkp/pkp-lib#13648`; on `ore`, `pkp/pkp-lib#13777`, `pkp/ui-library#1054` and `pkp/ojs#6061`).
+
+<a id="a7"></a>
+**A7 — In a narrow window the public header's menu button is named "Open Menu" in every language** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14139, for `pkp/pkp-lib#12694`).
 
 <a id="a11"></a>
 **A11 — The item window refuses most saves without saying why** · ✅ · retired. Overturned: not a bug.
@@ -2752,8 +2736,14 @@ was hidden showed signed in as a plain link with no list. Announcements
 on: "Announcements" with "Search" under it, signed in and out.
 
 <a id="fn-q"></a>
-**q** — `header.tpl`: `pkp_site_nav_toggle` button with the literal
-`<span>Open Menu</span>` (A7); the logo branch `{if
+**q** — `header.tpl`: `pkp_site_nav_toggle` button named by
+`common.navigation.menu`, `aria-controls="siteNavMenu"`; the default
+theme's `main.js` `setNavMenuOpen()` sets `aria-expanded` and closes on
+Escape. Live-probed 2026-12-29 at the PR heads pkp-lib `834e03f250`, OJS
+`23e7cc8aa8`, OMP `9d0f4fea4a`, OPS `0f100ac02f`, before their merge
+(all three apps, 375 px, English and French, by mouse and keyboard; at
+1280 px Escape changes nothing): `shared/playwright/checks/sync/pkp-lib-14139/walk.js`.
+The logo branch `{if
 $displayPageHeaderLogo}` image link, `{elseif $displayPageHeaderTitle}`
 text link, else `templates/images/structure/logo.png` with alt
 `$applicationName`, each to `{url page="index"}`; `displayPageHeaderTitle`
@@ -3227,22 +3217,6 @@ Settings › Workflow › "Submission" holds "Disable Submissions", "Author
 Guidance", "Metadata", "Components", "Contributor Roles" and no privacy
 statement, and the side menu's "Settings" has no "Contact".
 Issue report: [docs/issues/U08-A6-A13-menu-notices-wrong-settings-places.md](../issues/U08-A6-A13-menu-notices-wrong-settings-places.md), filed as [pkp-e2e#637](https://github.com/pkp/e2e/issues/637).
-
-<a id="fn-f-a7"></a>
-**f-a7** — `header.tpl` `<button class="pkp_site_nav_toggle"><span>Open
-Menu</span></button>`: a literal, not a `{translate}`; it has been so since
-the template's current layout. Live-probed 2026-09-23 (all three apps):
-"Open Menu" on the French pages of the seeded journal and of two scratch
-journals, one given French on the Languages tab on screen; "Search",
-the skip links and the footer logo's text in French there; the site's
-French home page read "S'inscrire", "Se connecter".
-Live-probed 2026-12-24, two runs (all three apps; signed out and as a
-Reader): "Open Menu" on every French page; with French under "UI" alone,
-the seeded journal included, the entries read "Home", "Current",
-"Archives", "About", "Register", "Login" beside "Rechercher" and French
-skip links; with French under "Forms" too "Page d'accueil", "Numéro
-courant", "À propos", "S'inscrire", "Se connecter" (OJS's; Rule 12).
-Issue report: [docs/issues/U08-A7-open-menu-button-always-english.md](../issues/U08-A7-open-menu-button-always-english.md), filed as [pkp-e2e#642](https://github.com/pkp/e2e/issues/642).
 
 <a id="fn-f-a8"></a>
 **f-a8** — Note k. The legacy menu form it replaced
