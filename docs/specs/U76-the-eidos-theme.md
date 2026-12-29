@@ -149,12 +149,8 @@ Name" carries "* Required"; what each accepts and refuses is
 
 5. **The page frame.** Every page Eidos draws, apart from the panels of
    Rule 47 and the galley viewers of Rule 38, has a header, the page's
-   content and a footer. A row of skip links, shown when the keyboard
-   reaches them, comes first: "Skip to main content", "Skip to main
-   navigation menu", "Skip to login and user account menu" and "Skip to
-   site footer". On an article's page the first press of Tab lands on an
-   invisible stop with no name, and the skip links come with the second
-   ⚠ [A54](#a54). The browser's tab reads the page's title, " | " and
+   content and a footer, with skip links before them (Rule 5b). The
+   browser's tab reads the page's title, " | " and
    the journal's name. The home page's reads "{journal} | {journal}"
    when it is opened at the journal's own address, and the journal's
    name alone when it is reached through the header's logo or "Home"
@@ -169,6 +165,22 @@ Name" carries "* Required"; what each accepts and refuses is
      home page an apostrophe reads `&#039;` ⚠ [A67](#a67). An issue
      with no description gives none. The Default Theme gives the issue
      page and the home page no such description. <sup>w</sup>
+   - 5b. **The skip links.** Each press of Tab reaches the next one,
+     and a link is on screen when Tab reaches it: "Skip to main content",
+     "Skip to main navigation menu", "Skip to login and user account
+     menu" and "Skip to site footer". The search page, before a search is
+     made, has a fifth, "Skip to search form", which comes second; its
+     links after a search were not checked. Pressing Enter on a link
+     moves the next Tab into that part of the page. <sup>w</sup>
+     - In a window 1200 px wide or more the first press of Tab reaches
+       the first link, except on an article's page, where it lands on an
+       invisible stop with no name and the second press reaches the link
+       ⚠ [A54](#a54).
+     - In a narrower window "Skip to login and user account menu" is not
+       offered, and Enter on "Skip to main navigation menu" puts the
+       focus on the header's menu button (Rule 9) at once, with no
+       further Tab. A page opens with the focus already on that button,
+       past the skip links ⚠ [A89](#a89).
 6. **The header's layouts.** From 1200 px wide the header follows
    "Header" (in a narrower window, Rule 9): <sup>e</sup>
    - "Default": the logo, or the journal's name where no logo is set, at
@@ -1077,7 +1089,7 @@ account. The footnote holds the accounts, passwords and tooling recipe.
      them (Rules 6, 9). The first press of Tab shows the first of the
      skip links, which read "Skip to main content", "Skip to main
      navigation menu", "Skip to login and user account menu" and "Skip
-     to site footer" (Rule 5). Between the header and the footer
+     to site footer" (Rule 5b). Between the header and the footer
      the page shows "A journal of coastal studies." (the "About the
      Journal with Homepage Menu" block), then the "How to Submit" box,
      headed "Submissions", with "Read our author guidelines and learn how
@@ -1492,6 +1504,14 @@ account. The footnote holds the accounts, passwords and tooling recipe.
      title or keyword", "Advanced filters" with "Published After" and
      "Published Before", each a "Year", "Month" and "Day" list, and
      "Search" (Rule 39).
+   - **The search page, its skip links**: with the window 1280 px wide,
+     reload the search page and press Tab five times. Each press shows
+     the next skip link, in this order: "Skip to main content", "Skip to
+     search form", "Skip to main navigation menu", "Skip to login and
+     user account menu" and "Skip to site footer" (Rule 5b). Reload the
+     page, press Tab twice, to "Skip to search form", then Enter, then
+     Tab: the cursor is in the box "Search by author, title or keyword"
+     (Rules 5b, 39).
    - **The search page, results**: type "Coastal" in "Search by author,
      title or keyword" and press "Search": "2 Results" and "Showing 1-2
      articles matching the phrase Coastal." over the two articles, each
@@ -1902,6 +1922,8 @@ Left out of the scenarios above, by reason:
     bullet 29; Rule 35a)
   - A87 (the "Metrics" block of an article published after some of its
     downloads were made; Rule 32)
+  - A89 (a page opened in a narrow window with the focus on the menu
+    button, past the skip links; Rule 5b)
 - **No seed**:
   - a review's "Cite this peer review: {DOI}" line and a round's
     "Author Response" row on the "Peer Review" tab: no key seeds a
@@ -1998,6 +2020,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A84](#a84) | A long article address runs past the "How to Cite" window's edge | 🐞 | minor | — |
 | [A86](#a86) | The "Metrics" chart's months are unreadable while "Default Theme" is unticked | 🐞 | user-visible | — |
 | [A88](#a88) | Under Eidos, the preview of an unpublished article offers the form to add a comment, which the Default Theme leaves out | 🐞 | low | issues (claude), 2026-12-24 — re-verified |
+| [A89](#a89) | In a narrow window every page opens with the focus on the menu button, past the skip links | 🐞 | minor | — |
 | [A2](#a2) | The homepage image shows in the header of every page | ❓ | minor | — |
 | [A6](#a6) | Crossref's "Cited by" and other plugin additions to the Default Theme's pages do not show | ❓ | user-visible | — |
 | [A7](#a7) | The "Sidebar" blocks stand in the footer of every page | ❓ | minor | — |
@@ -2511,10 +2534,11 @@ Since: 2026-12-01 (new) · Basis: probe. <sup>f-a53</sup>
 
 <a id="a54"></a>
 **A54 — On an article's page the first Tab lands on an invisible stop** · 🐞 · minor.
-A keyboard user on an article's page presses Tab and lands on a stop
-that is neither visible nor named; the skip links ("Skip to main
-content" and the rest) come only with the second press. Every other page
-Eidos draws offers them on the first.
+In a window 1200 px wide or more, a keyboard user on an article's page
+presses Tab and lands on a stop that is neither visible nor named; the
+skip links ("Skip to main content" and the rest) come only with the
+second press. Every other page Eidos draws offers them on the first. In a
+narrower window no page does ([A89](#a89)).
 Since: 2026-12-01 (new) · Basis: probe. <sup>f-a54</sup>
 
 <a id="a55"></a>
@@ -2854,6 +2878,17 @@ editor or author previewing an article that is not published yet finds
 tab. The preview should not offer the form; under the Default Theme it
 does not.
 Since: 2026-12-01 (new) · Basis: probe, 2026-12-24. <sup>f-a88</sup>
+
+<a id="a89"></a>
+**A89 — In a narrow window every page opens with the focus on the menu button, past the skip links** · 🐞 · minor.
+In a window narrower than 1200 px, a page with Eidos's header opens with
+the keyboard's focus already on the header's menu button, though nobody
+pressed it. The first press of Tab goes to the first link of the page's
+content, or of the footer where the content has none. A keyboard user
+expects that press to show "Skip to main content", as it does in a wide
+window; here the skip links and the journal's logo or name are reached
+only by going back with Shift+Tab.
+Since: 2026-12-01 (new) · Basis: probe, 2026-12-29. <sup>f-a89</sup>
 
 ### Retired
 
@@ -3605,7 +3640,8 @@ the panel (scenarios 6 and 9). Articles are scratch submissions from
 named; issues come from `issues[]` with `published: true`, the last
 published one current. Images are the fixture `profile-image-400.png`.
 The mail catcher is Mailpit at `MAILPIT_URL`, scoped by recipient. "390
-px wide" is a 390 × 844 viewport; colours are read as the computed style
+px wide" is a 390 × 844 viewport, "1280 px wide" the suites' default
+one; colours are read as the computed style
 (#1A1A1A is `rgb(26, 26, 26)`). Per scenario: Scenario 1: the control
 reads `publicknowledge` signed out (seed facts: "Eidos" unticked there).
 Scenario 2: `issues` "Vol. 2 No. 1 (2024)" to "Vol. 2 No. 6 (2024)"
@@ -3860,7 +3896,23 @@ as `description`, and the layouts print
 description `<p>A one-line description of the issue.</p>`; the home
 page gives the "Journal Summary" the same way, and nothing on a journal
 with none; an issue with no description gives none; the Default Theme's
-issue page and home page carry no `<meta name="description">`.
+issue page and home page carry no `<meta name="description">`. The skip links (Rule 5b): the two
+`navigation.skip.nav` links point one at the narrow header's menu button
+(`#header-mobile-dropdown-button`, shown under 1200 px), one at
+`#skip-to-nav-desktop`; the account link shows from 1200 px only.
+`frontend/pages/search.blade` adds `plugins.themes.eidos.skip.searchForm`
+after the first link and, for a search with results, `…skip.searchResults`
+("Skip to search results") before that one (code, not driven).
+Live-probed 2026-12-29 (OJS, two runs or more; Rule 5b; the home page,
+"About the Journal", an article, an issue and the search page without
+words, at 1280, 1200, 1199 and 400 px): the links in the order given,
+each on screen when it had the focus (read at 1280 and 1200 px). Whether the others show beside it
+was not looked at; by the stylesheet they do (`.skip-links:focus-within`
+shows the whole box while any link in it has the focus). No
+target but the menu button takes the focus, which is on `<body>` after
+Enter, and the next Tab lands in the part named, on the search form in
+its box; after "Skip to main navigation menu" at 1199 and 400 px the
+focus is on the menu button.
 
 <a id="fn-x"></a>
 **x — screen readers.** `indexJournal.blade` uses a
@@ -4268,7 +4320,10 @@ home page reads the name alone at the journal's address.
 first focus stop is an empty, off-screen focus guard of the tabs'
 reka-ui component, then the four skip links; on the home page, "About
 the Journal", an announcement and an issue the first stop is "Skip to
-main content".
+main content". Live-probed 2026-12-29 (two runs or more), at 1280 and
+1200 px: the skip links from the second Tab on an article's page, from the
+first on the home page, "About the Journal", an issue and the search page;
+at 1199 and 400 px, note f-a89.
 
 <a id="fn-f-a55"></a>
 **f-a55** — Note g: `siteWidth` and the fonts are body classes
@@ -4578,6 +4633,19 @@ submission 12, in review, showed "Add a comment", the box and "Submit
 comment" under Eidos and no form under the Default Theme; article 17,
 published, showed the form.
 Issue report: [pkp-e2e#1304](https://github.com/pkp/e2e/issues/1304) ([docs/issues/U76-A88-eidos-preview-offers-comment-form.md](../issues/U76-A88-eidos-preview-offers-comment-form.md)).
+
+<a id="fn-f-a89"></a>
+**f-a89** — Eidos `src/js/mobile-menu.js`: `init()` calls `set()` with the
+menu closed, and `set()`'s closing branch ends in `$button.focus()`. Its
+early return does not apply on load, `data-open` being unset; from 1200 px
+the button is not displayed and cannot take the focus. Live-probed
+2026-12-29 (OJS, two runs or more, signed out): on the home page, "About
+the Journal", an article, an issue and the search page the focus as the
+page had loaded was on the menu button at 1199 and 400 px and on nothing
+at 1200 and 1280 px. The first Tab went to "How to Submit", the footer's
+"Privacy Policy", "View author roles and details", the issue's article and
+"back issues"; Shift+Tab went to the journal's name, then through the skip
+links from the last.
 
 ## Reference — entry points & surfaces
 

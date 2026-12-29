@@ -346,6 +346,30 @@ test.describe('the Eidos theme (serial)', () => {
         }
         await expect(form.getByRole('button', {name: 'Search', exact: true})).toBeVisible();
 
+        // The search page, its skip links, in the suite's 1280 px wide window:
+        // none on screen until Tab, then the next with each press (Rule 5b).
+        expect(visitor.viewportSize()?.width).toBe(1280);
+        await site.reload();
+        const SKIP_LINKS = [
+            'Skip to main content',
+            'Skip to search form',
+            'Skip to main navigation menu',
+            'Skip to login and user account menu',
+            'Skip to site footer',
+        ];
+        await expect(site.skipLinks).toHaveText(SKIP_LINKS);
+        await site.expectSkipLinksOffScreen();
+        for (const name of SKIP_LINKS) await site.tabToSkipLink(name);
+        // Enter on "Skip to search form", then Tab: the search box (Rules 5b, 39).
+        await site.reload();
+        await expect(box).not.toBeFocused();
+        for (const name of SKIP_LINKS.slice(0, 2)) await site.tabToSkipLink(name);
+        await visitor.keyboard.press('Enter');
+        await expect(visitor).toHaveURL(/#skip-to-search-form$/);
+        await expect(box).not.toBeFocused();
+        await visitor.keyboard.press('Tab');
+        await expect(box).toBeFocused();
+
         // The search page, results (Rules 23, 39).
         await box.fill('Coastal');
         await form.getByRole('button', {name: 'Search', exact: true}).click();

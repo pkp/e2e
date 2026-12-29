@@ -209,7 +209,10 @@ class EidosSite extends BasePage {
         this.searchLink = this.utilityMenu.getByRole('link', {name: 'Search', exact: true});
         this.primaryMenu = this.desktopHeader.locator('.header-desktop-nav-main');
         this.footer = page.locator('footer.footer');
+        // The skip links of a window 1200 px wide or more: the one offered
+        // only in a narrower window is left out.
         this.skipLinks = page.locator('nav.skip-links a.skip-link:not(.skip-link-mobile-only)');
+        this.focusedSkipLink = page.locator('nav.skip-links a.skip-link:focus');
         // The narrow header
         this.mobileHeader = page.locator('header.header-mobile');
         this.mobileName = this.mobileHeader.locator('.header-mobile-name');
@@ -240,6 +243,28 @@ class EidosSite extends BasePage {
     /** Reload the page shown. */
     async reload() {
         await this.page.reload();
+    }
+
+    // -- the skip links -----------------------------------------------------
+
+    /**
+     * No skip link is on screen: until one has the focus, their box is
+     * clipped to one pixel, which `toBeVisible()` still takes for visible,
+     * so what shows is read against the viewport.
+     */
+    async expectSkipLinksOffScreen() {
+        await this.stylesApplied();
+        await expect(this.focusedSkipLink).toHaveCount(0);
+        await expect(this.skipLinks.first()).toBeAttached();
+        for (const link of await this.skipLinks.all()) await expect(link).not.toBeInViewport({ratio: 0.5});
+    }
+
+    /** Press Tab: the skip link `name` has the focus and is on screen, whole. */
+    async tabToSkipLink(name) {
+        await this.page.keyboard.press('Tab');
+        await expect(this.focusedSkipLink).toHaveText(name, {timeout: T});
+        await this.stylesApplied();
+        await expect(this.focusedSkipLink).toBeInViewport({ratio: 1});
     }
 
     // -- the header ---------------------------------------------------------

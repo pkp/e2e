@@ -263,7 +263,7 @@ test.describe('the Eidos theme', () => {
         expect(leftOf(nameBox, utilityBox), 'the name at the left, the account row at the right').toBe(true);
         expect(menuBox.y, 'the primary menu under the name and account row').toBeGreaterThanOrEqual(nameBox.y + nameBox.height - 1);
 
-        // The skip links: the first Tab shows the first (Rule 5).
+        // The skip links: the first Tab shows the first (Rule 5b).
         await expect(home.skipLinks).toHaveText([
             'Skip to main content',
             'Skip to main navigation menu',
