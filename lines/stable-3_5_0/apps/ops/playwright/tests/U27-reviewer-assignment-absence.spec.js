@@ -1,28 +1,41 @@
 // @ts-check
 /**
- * @file playwright/tests/U27-reviewer-assignment-absence.spec.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/tests/U27-reviewer-assignment-absence.spec.js
  *
- * U27 — Reviewer assignment & management
- * (docs/specs/U27-reviewer-assignment-and-management.md): the OPS ABSENCE
- * test, spec scenario 15. OPS installs no review stage and no reviewer role
- * (spec footnote p, install facts) — no "Reviewers" panel exists on any
- * preprint workflow screen, Users & Roles offers no reviewer group and the
- * server's email templates hold no reviewer-flow template — so per RUNBOOK
- * multi-app rule 3 the whole feature costs this ONE absence test, with a
- * positive control per assertion (Production's own controls render; a
- * Moderator-role search returns users; the server's own templates list).
- * The spec's Coverage section is the record of everything else left out.
+ * Reviewer assignment & management — the OPS suite of stable-3_5_0, the
+ * ABSENCE test only, spec scenario 15. OPS installs no review stage and no
+ * reviewer role (spec footnote p, install facts): no "Reviewers" panel on
+ * any screen of a preprint's workflow, no reviewer group on Users & Roles
+ * and no reviewer-flow email template. The other scenarios carry badges
+ * that exclude a preprint server, so the whole feature costs this ONE test,
+ * with a positive control per absence.
+ * Spec: lines/stable-3_5_0/docs/specs/U27-reviewer-assignment-and-management.md
  *
  * Deliberately NOT covered: every register entry of the spec (they name
  * journal and press reviewer surfaces, which a preprint server does not
- * have).
+ * have). The spec's Coverage section is the record of the rest.
  *
  * Seeding: a scratch preprint server (throwaway manager/moderator/author) +
  * one submitted preprint via the scenario endpoints. `publicknowledge` and
  * the seeded roster are not touched.
  */
 const {test, expect} = require('../support/fixtures.js');
-const {UsersRolesPage} = require('../pages/UserInvitationPages.js');
+const {UsersRolesPage, SendInvitationWizard} = require('../pages/UserInvitationPages.js');
+const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
+
+/**
+ * The pages of the workflow's "Preprint" group, in the menu's order, each
+ * with a text its own content carries once loaded (the control per page).
+ */
+const PREPRINT_PAGES = [
+    ['Title & Abstract', 'Subtitle'],
+    ['Contributors', 'Add Contributor'],
+    ['Metadata', 'Keywords'],
+    ['References', 'Enter each reference on a new line'],
+    ['Galleys', 'Add galley'],
+    ['Permissions & Disclosure', 'Copyright Holder'],
+    ['Preprint entry', 'Date Posted'],
+];
 
 /** Single hyphenless alphanumeric token — tag conventions in patterns.md. */
 function makeTag(prefix) {
@@ -30,7 +43,7 @@ function makeTag(prefix) {
 }
 
 test.describe('reviewer-assignment & management (U27) — OPS absence', () => {
-    test('S15 {OPS}: no reviewer surfaces on a preprint server', async ({asUser, pkpApi}) => {
+    test('S15 {OPS}: no reviewer surfaces on a preprint server', async ({asUser, pkpApi, appContext}) => {
         const tag = makeTag('u27s15');
         const manager = `m${tag}`;
         const moderator = `mod${tag}`;
@@ -38,11 +51,13 @@ test.describe('reviewer-assignment & management (U27) — OPS absence', () => {
         const author = `a${tag}`;
 
         // Scratch preprint server with a throwaway Preprint Server Manager, a
-        // Moderator (the positive control for the role search) and an author;
+        // Moderator (the positive control for the role reads) and an author;
         // one seeded (submitted, unposted) preprint — on OPS it lands directly
-        // on the Production stage.
+        // on the Production stage. The section names its word limit: without
+        // one stored, "Title & Abstract" does not load.
         await pkpApi.createContext({
             tag,
+            sections: [{title: 'Preprints', abbrev: 'PRE', wordCount: 0}],
             users: [
                 {username: manager, roles: ['manager']},
                 {username: moderator, roles: ['sectionEditor'], givenName: moderatorName},
@@ -63,6 +78,7 @@ test.describe('reviewer-assignment & management (U27) — OPS absence', () => {
         );
 
         const workflow = page.locator('[data-cy="active-modal"]');
+        const workflowPage = new WorkflowPage(page, tag, {appContext, labels: {publicationGroup: 'Preprint'}});
         // Arrival: the workflow dialog opened on the Production stage (the
         // side-modal wrapper reports visibility:hidden — anchor on inner
         // content, patterns.md pitfall 5).
@@ -72,7 +88,7 @@ test.describe('reviewer-assignment & management (U27) — OPS absence', () => {
 
         // Positive control (the workflow screen demonstrably works): the
         // Production stage's own controls render — the posting and declining
-        // actions, and the stage's panel area with its Discussions panel.
+        // actions, the Discussions list (it loads last) and "Participants".
         const actionArea = workflow.locator('[data-cy="workflow-action-items"]');
         await expect(
             actionArea.getByRole('button', {name: 'Post the preprint'})
@@ -80,24 +96,36 @@ test.describe('reviewer-assignment & management (U27) — OPS absence', () => {
         await expect(
             actionArea.getByRole('button', {name: 'Decline Submission'})
         ).toBeVisible();
-        await expect(
-            workflow.locator('[data-cy="workflow-primary-items"] [data-cy="discussion-manager"]')
-        ).toBeVisible();
+        await expect(workflow.getByRole('heading', {name: 'Discussions', exact: true})).toBeVisible();
+        await expect(workflow.getByRole('heading', {name: 'Participants', exact: true})).toBeVisible();
 
         // …and no "Reviewers" panel or reviewer control anywhere in the
         // dialog (bounded by the controls just rendered): no panel heading,
         // no Add Reviewer entry, no reviewer row machinery.
-        await expect(workflow.getByText('Reviewers', {exact: true})).toHaveCount(0);
-        await expect(workflow.getByRole('button', {name: 'Add Reviewer'})).toHaveCount(0);
-        await expect(workflow.getByText('Reviewer status')).toHaveCount(0);
+        const expectNoReviewerSurface = async () => {
+            await expect(workflow.getByText('Reviewers', {exact: true})).toHaveCount(0);
+            await expect(workflow.getByRole('button', {name: 'Add Reviewer'})).toHaveCount(0);
+            await expect(workflow.getByText('Reviewer status')).toHaveCount(0);
+        };
+        await expectNoReviewerSurface();
+
+        // Production is the only stage, and each page of the "Preprint" group
+        // is opened in turn: its own content shows (the control), no reviewer
+        // surface beside it.
+        expect(await workflowPage.stageLabels()).toEqual(['Production']);
+        expect(await workflowPage.publicationPages()).toEqual(PREPRINT_PAGES.map(([label]) => label));
+        for (const [label, content] of PREPRINT_PAGES) {
+            await workflowPage.selectPage(label);
+            await expect(workflowPage.primaryColumn()).toContainText(content);
+            await expectNoReviewerSurface();
+        }
 
         // ── Surface 2: Users & Roles ────────────────────────────────────────
-        // Users tab. Positive control: searching the Current Users list for
-        // the throwaway Moderator returns them, holding the Moderator role —
-        // the users surface and its role rendering demonstrably work.
+        // Users tab. Positive control: the Current Users list, unfiltered,
+        // shows the throwaway Moderator holding the Moderator role — the
+        // users surface and its role rendering demonstrably work.
         const users = new UsersRolesPage(page, tag);
         await users.goto();
-        await users.searchUsers(moderatorName);
         const moderatorRow = users.userRow(moderatorName);
         await expect(moderatorRow).toBeVisible();
         await expect(moderatorRow).toContainText('Moderator');
@@ -107,7 +135,20 @@ test.describe('reviewer-assignment & management (U27) — OPS absence', () => {
             page.getByRole('row').filter({hasText: /Reviewer/})
         ).toHaveCount(0);
 
+        // "Invite to a role", the way a role is assigned: past the search
+        // step, "Select a new role" lists the server's groups (control: the
+        // Moderator and the Author among them) and no reviewer group.
+        const wizard = new SendInvitationWizard(page);
+        await users.inviteToRoleButton.click();
+        await expect(wizard.searchHeading).toBeVisible();
+        await wizard.searchInAnyLanguage(`new${tag}@mail.test`);
+        const roleOptions = page.getByLabel(/^Select a new role/).locator('option');
+        await expect(roleOptions.filter({hasText: /^\s*Moderator\s*$/})).toHaveCount(1);
+        await expect(roleOptions.filter({hasText: /^\s*Author\s*$/})).toHaveCount(1);
+        await expect(roleOptions.filter({hasText: /Review/i})).toHaveCount(0);
+
         // Roles tab: the server's role roster offers no reviewer group.
+        await users.goto();
         await page.getByRole('tab', {name: 'Roles', exact: true}).click();
         const roleRows = page.locator('#roleGridContainer tr.gridRow');
         // Positive control, taken the same way: the seeded default groups

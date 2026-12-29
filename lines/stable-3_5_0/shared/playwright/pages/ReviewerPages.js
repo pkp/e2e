@@ -685,6 +685,32 @@ exports.ReviewWizardPage = class ReviewWizardPage extends BasePage {
         await this.typeInto(this.commentsBody, text, options);
     }
 
+    /**
+     * "For author and editor" as several paragraphs, Enter between them; the
+     * box is read paragraph by paragraph, then flushed as `typeInto` does.
+     *
+     * @param {string[]} paragraphs
+     */
+    async typeCommentParagraphs(paragraphs) {
+        await this.typeComments(paragraphs[0]);
+        await this.commentsBody.click();
+        await this.page.keyboard.press('Control+End');
+        for (const paragraph of paragraphs.slice(1)) {
+            await this.page.keyboard.press('Enter');
+            await this.page.keyboard.type(paragraph);
+        }
+        await expect(this.commentsBody.locator('p')).toHaveText(paragraphs);
+        await this.page.evaluate(() => {
+            const mce = window.tinyMCE || window.tinymce;
+            for (const editor of mce.get()) {
+                if (editor.initialized) {
+                    editor.fire('change');
+                    editor.save();
+                }
+            }
+        });
+    }
+
     async typePrivateComments(text) {
         await this.typeInto(this.privateCommentsBody, text);
     }

@@ -158,7 +158,7 @@ without a question. A refused form stays open with what was typed:
 | Username | yes | Hint: "The username must contain only lowercase letters, numbers, and hyphens/underscores.". A duplicate is refused with the notice "The selected username is already in use by another user.", other characters with "The username can contain only lower-case alphanumeric characters, underscores, and hyphens, and must begin and end with an alphanumeric character.". "Suggest" fills a lowercase proposal from the given name's first letter and the family name: Petra Fresh gives "pfresh", a given name alone "petra". With neither it fills nothing and says nothing <sup>e</sup> |
 | Email | yes | Left empty: "This field is required."; malformed: "Please enter a valid email address.". A duplicate is refused with the notice "The selected email address is already in use by another user." <sup>e</sup> |
 | Reviewer role select | yes | Shown only when more than one reviewer group serves the stage. Otherwise the single group is used silently <sup>e</sup> |
-| "Appear on the masthead" checkbox | — | Shown ticked and disabled only while the masthead is based on enrollments and "Enable listing of reviewers on the masthead" is ticked; absent otherwise, as on a new journal or press (pkp/pkp-lib#13370, 2026-10-23). Informational only <sup>e</sup> |
+| "Appear on the masthead" checkbox | — | Shown ticked and disabled only while "Present a masthead based on user enrollments" and "Enable listing of reviewers on the masthead" (Settings › Website › "Appearance" › "Editorial Masthead") are both ticked; absent otherwise, as on a new journal or press. Informational only <sup>e</sup> |
 
 **Enroll Existing User mode** (link "Enroll Existing User"; the form is
 headed "Enroll an Existing User as Reviewer" and has the same "Back to
@@ -168,7 +168,7 @@ Search" link):
 |------------------|-----------|-------|
 | "Search By Name" (user autocomplete) | yes | Searches users already enrolled in the journal who hold no reviewer role of any kind. On a press, membership in either stage's reviewer group excludes the user on both stages. A name that matches no such user, a reviewer's name included, lists a single suggestion, "No Matches", which can be picked like a name. Picked, it fills the box with "No Matches", and "Add Reviewer" then fails ⚠ [A50](#a50). "Add Reviewer" with the box empty is refused on the spot: the generic "This field is required." shows under the box, above its "Search By Name" label. A name typed and left without picking a suggestion is cleared when the box loses focus, so it is refused the same way. Enter pressed on a name typed and not picked answers with the notice "An existing user must be entered.", and nobody is added. Picking a user clears the message and the submit succeeds ([A14](#a14), retired) <sup>e</sup> |
 | Reviewer role select | yes | Always shown. Even a single reviewer group renders as a one-option select, unlike Create New Reviewer, which then hides it <sup>e</sup> |
-| "Appear on the masthead" checkbox | — | As in Create New Reviewer: shown ticked and disabled only while reviewers are listed on the masthead, absent otherwise <sup>e</sup> |
+| "Appear on the masthead" checkbox | — | As in Create New Reviewer <sup>e</sup> |
 
 **Closing the enroll form.** With a name typed in "Search By Name", a user
 picked or a due date changed, "Close" first asks "The data on this form has
@@ -398,18 +398,19 @@ Response"; the window then closes with no notice. <sup>k</sup> <sup>v1</sup>
      included, carries a warning sign and "This reviewer has already been
      assigned to this review round." in place of "Select Reviewer", so they
      cannot be selected again. The entry is not dimmed.
-   - A user who can see the author's identity is locked. That means anyone
-     with any assignment on the submission, and every Journal Manager and
+   - A user who can see the author's identity is locked: anyone with any
+     assignment on the submission, and every Journal Manager, Editor and
      Site Administrator. The lock reads "This reviewer is locked because they
      have been assigned a role which allows them to view the author's
      identity. Anonymous peer review can not be guaranteed. Would you like to
      unlock this reviewer anyway?" with an "Unlock" link. Unlocking frees the
      Select button for that entry, until "Change" is pressed (Fields).
      <sup>c</sup>
-8. **Later rounds.** From Round 2 on, a reviewer whose review in the previous
-   round an editor has confirmed (the row there reads "Complete") stands at
-   the top of the list, flagged "This reviewer completed a review in the last
-   round.", and stays first through a search for somebody else. Their button
+8. **Later rounds.** From Round 2 on, a reviewer whose previous-round review
+   an editor has confirmed (the row there reads "Complete" or "Reviewer
+   Thanked") stands at the top of the list, flagged "This reviewer completed a
+   review in the last round.", and stays first through a search for somebody
+   else. Their button
    reads "Reassign" instead of "Select Reviewer", and their request is "Request
    to review a revised submission". A reviewer whose row there still reads
    "Review Submitted" stands in the list like anyone, with "Select Reviewer".
@@ -962,19 +963,19 @@ review forms* unless said otherwise. <sup>n</sup>
 
 ## Canonical scenarios
 
-Scenarios 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 16, 20 and 21 run on a scratch
-journal with throwaway accounts: an editor whose notices no other test
-reads (1, 5, 12), a Journal Manager who also holds the
-Reviewer role and a reviewer pool past thirty (2), a fresh address (3), a
-user to enroll (4), reviewers whose mailbox or task list is read (1, 6, 7,
-9, 11, 12), an active review form (9, 10, 21), a recommendation switched
-off (16), a review setup of the journal's own (20) and a
-competing-interests policy (21). Every other scenario, scenario 16 on a
-press and scenario 20's control, runs on the seeded journal with ready
-accounts and scratch submissions. Each email
-is read in the mailbox of the
-address it was sent to. The accounts, the passwords and the tooling recipe
-are in the footnote. <sup>s</sup>
+Scenarios 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 16, 20, 21 and 22 run on a
+scratch journal with throwaway accounts: an editor whose notices no other
+test reads (1, 5, 12), a Journal Manager who also holds the Reviewer role and
+a reviewer pool past thirty (2), a fresh address (3), a user to enroll (4),
+reviewers whose mailbox or task list is read (1, 6, 7, 9, 11, 12, 21), an
+active review form (6, 9, 10, 21), one-click reviewer access switched on (6,
+12), reviewers who write their review on their own screens (9, 10, 16, 21), a
+review setup of the journal's own (20), a competing-interests policy (21) and
+a Section Editor who also reviews (22). Every other scenario, and scenario
+20's control, runs on the seeded journal with ready accounts and scratch
+submissions. Each email is read in the mailbox of the address it was sent to.
+The accounts, the passwords and the tooling recipe are in the footnote.
+<sup>s</sup>
 
 1. **Invite a reviewer**
 
@@ -983,26 +984,33 @@ are in the footnote. <sup>s</sup>
 
    - **"Add Reviewer"**: press it: the window opens on "Locate a Reviewer"
      with no request form and no submit button below the list. Search the
-     first reviewer by name and press "Select Reviewer": the name and email
-     address show with a "Change" link, and the request form appears below
-     them with the prefilled request letter and the two due dates
-     ("Response Due Date", "Review Due Date"), preset from the journal's
-     review setup.
-   - **"Change"**: press it: the search shows again. Select the same
-     reviewer again.
-   - **"Close" with a reviewer picked**: press "Close" in the window's top
-     bar: the window closes at once, nothing asks, and no row is added.
-     Press "Add Reviewer" again and select the first reviewer.
+     first reviewer by name and press "Select Reviewer": "Selected Reviewer"
+     shows the name, without an email address, with a "Change" link, and the
+     request form appears below it with the prefilled request letter and the
+     two due dates ("Response Due Date", "Review Due Date"), preset from the
+     journal's review setup.
+   - **"Change"**: set "Review Due Date" a week after its preset date and
+     press "Change": the search shows again, and nothing asks. Select the
+     same reviewer again: "Review Due Date" is back at its preset date.
+   - **"Close" with a reviewer picked**: press "Close", the arrow at the
+     window's top left: the window closes at once, nothing asks, and no row
+     is added. Press "Add Reviewer" again and select the first reviewer.
    - **"Close" after a date change**: set "Review Due Date" a week after
      its preset date, by the calendar or by typing it as YYYY-MM-DD in the
      date box (this step does not check the calendar's screen-reader
-     exposure, which this second window on the page lacks ⚠ [A54](#a54)). Press the window's
-     top "Close": it asks "The data on this form has changed. Do you wish
+     exposure, which this second window on the page lacks ⚠ [A54](#a54)).
+     Press "Close": it asks "The data on this form has changed. Do you wish
      to continue without saving?". Press "Cancel": the window stays open
      with the changed date. Press "Close" again, then "OK": the window
      closes and the Reviewers panel shows no row for the reviewer, also
-     after a page reload. Press "Add Reviewer" again and select the first
-     reviewer.
+     after a page reload.
+   - **"Close" after a change to "Review Type" or the skip box**: press "Add
+     Reviewer", select the first reviewer, choose "Open" under "Review Type"
+     and press "Close": it asks the same question. Press "OK": the window
+     closes and no row is added. Press "Add Reviewer", select the first
+     reviewer again, tick "Do not send email to Reviewer." and press "Close":
+     it asks again. Press "OK": no row is added. Press "Add Reviewer" again
+     and select the first reviewer.
    - **The add**: press "Add Reviewer": the notice reads "{name} was
      assigned to review this submission and sent an email notification."
      and the row reads "Request Sent" (its "Response due:" line is missing
@@ -1014,11 +1022,11 @@ are in the footnote. <sup>s</sup>
      the row without any feedback and sends an email with a subject and no
      text ⚠ [A18](#a18).
    - **"Editorial Notes"**: open the row's "More Actions" menu: it lists,
-     in order, only "Review Details", "Edit", "Unassign Reviewer", "Email
+     in order, only "Review Details", "Email Reviewer", "Edit", "Unassign
      Reviewer", "History", "Login As", "Editorial Notes" and "Log Response".
-     Press "Editorial Notes": the window shows one text field under the guidance
-     "Record notes about this reviewer that you would like to make visible
-     to other administrators, managers and all editors. Notes will be
+     Press "Editorial Notes": the window shows one text field above the
+     guidance "Record notes about this reviewer that you would like to make
+     visible to other administrators, managers and all editors. Notes will be
      visible for future review assignments." ⚠ [A4](#a4).
    - **"Do not send email to Reviewer."**: add the second reviewer the same
      way with that box ticked: the notice reads "{name} was assigned to
@@ -1030,8 +1038,10 @@ are in the footnote. <sup>s</sup>
 2. **The list warns before anonymity breaks**
 
    Given: Journal Manager holding no Reviewer role, on a round with one
-   reviewer invited, on a journal with over thirty Reviewers, one also a
-   Journal Manager, the rest never assigned.
+   reviewer invited and one whose request was declined, on a journal with
+   over thirty Reviewers, one also a Journal Manager, the rest never
+   assigned, one of them with the affiliation of the submission's author,
+   "Harbour University".
 
    - **The opening list**: press "Add Reviewer": the submission's author is
      named in bold above the list, the "Filters" sidebar offers the five
@@ -1046,38 +1056,64 @@ are in the footnote. <sup>s</sup>
      again. Search one of the never-assigned reviewers by name: the entry
      shows the name, the completed count "0" and "Never assigned", with no
      "{N} active" badge.
+   - **The other ways to search**: replace the name in "Search" with that
+     reviewer's email address: their entry is listed. Replace it with
+     "harbour university", in small letters: the reviewer who shares the
+     author's affiliation is listed, badged "Same institution as author".
+     Press "Clear search phrase": the list shows 30 entries again.
    - **A locked entry**: in "Locate a Reviewer", search the manager-reviewer
      by name: the entry is locked with "This reviewer is locked because they
      have been assigned a role which allows them to view the author's
      identity. Anonymous peer review can not be guaranteed. Would you like
-     to unlock this reviewer anyway?" and no Select button. Press "Unlock":
-     the "Select Reviewer" button appears. Select them and press "Add
-     Reviewer": their row reads "Request Sent".
-   - **An already-assigned entry**: open "Add Reviewer" again and search
-     the first reviewer: the entry is dimmed with "This reviewer has already
-     been assigned to this review round." and cannot be selected.
+     to unlock this reviewer anyway?", with no completed count, no "Never
+     assigned" and no "Select Reviewer" button. Press "Unlock": the completed
+     count "0", "Never assigned" and the "Select Reviewer" button appear.
+     Select them, then press "Change" and search them again: the entry is
+     locked again. Press "Unlock", select them and press "Add Reviewer":
+     their row reads "Request Sent".
+   - **Entries already on the round**: open "Add Reviewer" again and search
+     the invited reviewer: the entry shows a warning sign and "This reviewer
+     has already been assigned to this review round.", with no completed
+     count and no "Select Reviewer" button. Search the reviewer who declined:
+     the entry shows the same notice and no "Select Reviewer" button.
    - **Control**: the signed-in manager owns no row: "More Actions" on the
-     first reviewer's row offers "Editorial Notes". <sup>s</sup>
+     invited reviewer's row offers "Editorial Notes". <sup>s</sup>
 
 3. **Create a brand-new reviewer**
 
    Given: Journal Manager, in the Add Reviewer window of a round, with a
    fresh email address.
 
-   - **"Create New Reviewer"**: choose it: the account fields appear above
-     the request form, with no "Appear on the masthead" box (reviewers are
-     not listed on a new journal).
-     Type "Petra" as the given name and the fresh address in Email, then
-     press "Suggest" beside Username: a lowercase username appears.
+   - **"Back to Search"**: choose "Create New Reviewer", type "Petra" as the
+     given name and press "Back to Search" at the top of the form: the list
+     shows again, and nothing asks. Choose "Create New Reviewer" again: the
+     given name is empty.
+   - **"Create New Reviewer"**: the account fields stand above the request
+     form, with no "Appear on the masthead" box (reviewers are not listed on
+     a new journal). Type "Petra" as the given name, "Fresh" as the family
+     name and the fresh address in Email, then press "Suggest" beside
+     Username: "pfresh" appears.
+   - **"Reviewing Interests"**: type "limnology" and press Enter: it stands
+     in the field as a tag.
+   - **What the form refuses**: empty the given name and press "Add
+     Reviewer": "This field is required." shows and the window stays open.
+     Type "Petra" back, replace the email with "petra.fresh" and press "Add
+     Reviewer": "Please enter a valid email address." shows. Restore the
+     fresh address, replace the username with "petra fresh", with a space,
+     and press "Add Reviewer": the notice "The username can contain only
+     lower-case alphanumeric characters, underscores, and hyphens, and must
+     begin and end with an alphanumeric character." appears.
    - **Duplicates refused**: replace the username with the Journal Manager's
-     own username and press "Add Reviewer": the toast "The selected username
+     own username and press "Add Reviewer": the notice "The selected username
      is already in use by another user." appears. Restore the suggested
      username, replace the email with the Journal Manager's own address and
-     press "Add Reviewer": the toast "The selected email address is already
+     press "Add Reviewer": the notice "The selected email address is already
      in use by another user." appears.
    - **The add**: restore the fresh address and press "Add Reviewer": the
      row reads "Request Sent", and the journal's users list shows the new
      account with the Reviewer role.
+   - **The search by interest**: press "Add Reviewer" again and type
+     "limnology" into "Search": Petra Fresh's entry is listed.
    - **The new account's mailbox**: holds the welcome email ("Registration
      as Reviewer…") with the username and a password, and the request
      email.
@@ -1093,10 +1129,10 @@ are in the footnote. <sup>s</sup>
 
    - **The enroll form's "Close"**: choose "Enroll Existing User", type the
      Author's name into "Search By Name" without picking a suggestion, and
-     press the window's top "Close": it asks "The data on this form has
-     changed. Do you wish to continue without saving?". Press "OK": the
-     window closes and no row is added. Press the panel's "Add Reviewer"
-     again.
+     press "Close", the arrow at the window's top left: it asks "The data on
+     this form has changed. Do you wish to continue without saving?". Press
+     "OK": the window closes and no row is added. Press the panel's "Add
+     Reviewer" again.
    - **"Enroll Existing User"**: choose it: the form is headed "Enroll an
      Existing User as Reviewer" with "Search By Name", a one-option
      reviewer role select, and no "Appear on the masthead" box. Press "Add
@@ -1105,8 +1141,14 @@ are in the footnote. <sup>s</sup>
    - **A name typed, not picked**: type the Author's name and click outside
      the box without picking a suggestion: the name is cleared. Press "Add
      Reviewer": "This field is required." shows under the box again.
+   - **Enter on a name not picked**: type the Author's name and press Enter
+     without picking a suggestion: the notice "An existing user must be
+     entered." appears and no row is added.
    - **The pick**: type the Author's name and pick them: the message
-     clears. Press "Add Reviewer": the row reads "Request Sent".
+     clears. Press "Close": it asks "The data on this form has changed. Do
+     you wish to continue without saving?". Press "Cancel": the window stays
+     open with the Author still in the box. Press "Add Reviewer": the row
+     reads "Request Sent".
    - **The users list**: the journal's users list shows the user now also
      holds the Reviewer role.
    - **Control**: typing the name of an existing reviewer into the same
@@ -1132,30 +1174,39 @@ are in the footnote. <sup>s</sup>
 6. **Edit an assignment, reviewer is told**
 
    Given: Editor, on a round with two review files and a "Request Sent"
-   row, whose Reviewer is ready to sign in.
+   row, on a journal with an active review form and one-click reviewer
+   access switched on, whose Reviewer is ready to sign in.
 
    - **"Edit", the dates**: open the row's "Edit": the "Edit Review" window
      shows the guidance "Review due date must be greater or equal to
      response due date.". Set "Review Due Date" before "Response Due Date",
-     save and look at once: the notice "There was an error adding the
+     press "OK" and look at once: the notice "There was an error adding the
      reviewer as review due date must be equal or greater than responde
      due date." refuses it at the top right [A45](#a45) and the window
      stays open. Set "Review Due Date" a week after the original date and
-     save.
-   - **The reviewer's side**: Reviewer: sign in: the header's Tasks panel
-     holds "Review pending." and "Review assignment updated." for the
-     submission, and the mailbox holds the change notice.
-   - **"Close" with a change**: Editor: open "Edit" again, set "Review Due
-     Date" two weeks after the original date and press the window's top
-     "Close": it asks "The data on this form has changed. Do you wish to
-     continue without saving?". Press "Cancel": the window stays open with
-     the new date in place. Press "Close" again, then "OK": the window
-     closes and the row is unchanged. Open "Edit" again: it shows the date
-     saved before. Press "Close" with nothing changed: the window closes at
-     once.
-   - **"Files To Be Reviewed"**: open "Edit" again and untick every file:
-     "No Files Selected" appears. Tick the first file back: the warning
-     disappears. Save.
+     press "OK": the window closes with no notice.
+   - **The reviewer's side**: Reviewer: before signing in, open the review
+     link in the change notice their mailbox holds: the site asks them to log
+     in. Sign in: the header's Tasks panel holds "Review pending." and
+     "Review assignment updated." for the submission.
+   - **"Close" with a changed date**: Editor: open "Edit" again, set "Review
+     Due Date" two weeks after the original date and press "Close", the arrow
+     at the window's top left: it asks "The data on this form has changed. Do
+     you wish to continue without saving?". Press "Cancel": the window stays
+     open with the new date in place. Press "Close" again, then "OK": the window closes and the row is
+     unchanged. Open "Edit" again: it shows the date saved before. Press
+     "Close" with nothing changed: the window closes at once.
+   - **"Close" with another review type or form**: open "Edit", choose "Open"
+     under "Review Type" and press "Close": it asks the same question. Press
+     "OK", then open "Edit" again: the review type is the old one. Choose the
+     journal's form under "Review Form" and press "Close": it asks again.
+     Press "OK", then open "Edit" again: "Review Form" reads "None / Free Form
+     Review".
+   - **"Close" with other files ticked**: untick every file and press
+     "Close": the window closes at once, nothing asks. Open "Edit" again:
+     the files are ticked as before.
+   - **"Files To Be Reviewed"**: untick every file: "No Files Selected"
+     appears. Tick the first file back: the warning disappears. Press "OK".
    - **The reviewer's files**: Reviewer: "Respond to request" opens step 1:
      "Review Files" lists the first file alone.
    - **Control**: the reviewer's mailbox holds no second change notice and
@@ -1171,15 +1222,18 @@ are in the footnote. <sup>s</sup>
    - **The overdue row**: reads "Overdue" in red with "Response due:
      {date}", and its button reads "Send Reminder".
    - **"Review Reminder"**: press "Send Reminder": the window shows the
-     reviewer's name and address, the template chooser preset to the
-     reminder template, the message, and the "Review Schedule" dates
+     reviewer's name and address, the message under "Email to be sent to
+     reviewer" with no choice of template, and the "Review Schedule" dates
      "Editor's Request", "Response Due Date" and "Review Due Date". Press
      "Send Reminder": the notice "Notification sent." appears and the
      reviewer's mailbox holds "A reminder to please complete your review".
-   - **"History"**: open the row's "History": the "History" modal lists
-     "Request Sent: {date and time}" and "Reviewer Reminded: {date and
-     time}". Check it before the reviewer responds, because their response
-     erases the "Reviewer Reminded" line ⚠ [A15](#a15).
+   - **"History"**: open the row's "History": the "History" window lists
+     "Notified" and "Reminder", each after its date and time. Check it before
+     the reviewer responds, because their response erases the "Reminder" line
+     ⚠ [A15](#a15).
+   - **"Review Details" on the reminded request**: open the row's "More
+     Actions" › "Review Details": the dated line reads "Reminded: {date and
+     time}". Press "Cancel": the row still reads "Overdue".
    - **The overdue review**: the accepted reviewer's row reads "Overdue" in
      red with "Review due: {date}", and its button reads "Send Reminder".
      Press it: this time the "Review Schedule" dates are "Editor's
@@ -1204,7 +1258,7 @@ are in the footnote. <sup>s</sup>
    - **Control**: the "Log Response" entry is gone from that row's menu
      afterwards.
 
-9. **Read, rate, mark complete, thank**
+9. **Read, rate, confirm, thank**
 
    Given: Editor, on a round of a journal with an active review form, where
    one Reviewer has submitted a review with both comment blocks and a second
@@ -1212,75 +1266,70 @@ are in the footnote. <sup>s</sup>
    are ready to sign in.
 
    - **"Read Review"**: the row reads "Review Submitted". Press "Read
-     Review": the "Review Details: {submission title}" window opens and
-     shows "Review Submitted: {date and time}" and the reviewer's comments
-     split into "For author and editor" / "For editor" ({OMP}: "For editor
-     only").
-   - **"Reviewer rating"**: once the window has settled [A21](#a21),
-     click a star under "Reviewer rating": the toast "Reviewer rating
-     saved" appears.
+     Review": the window "Review: {submission title}" opens. It shows the
+     reviewer's name, the guidance "Once this review has been read, press
+     "Confirm" to indicate that the review process may proceed. If the
+     reviewer has submitted their review elsewhere, you may upload the file
+     below and then press "Confirm" to proceed.", the line "Completed: {date
+     and time}" and the reviewer's comments split into "For author and
+     editor" / "For editor" ({OMP}: "For editor only").
    - **The row after the window closes**: press "Cancel": the row reads
-     "Review Viewed" [A32](#a32), also after a page reload. Press "Read
-     Review" again: the star is still selected.
+     "Review Viewed", also after a page reload.
    - **"Edit" after submission**: open the row's "Edit": the window offers
      no "Review Form" select.
    - **The unanswered row**: the second reviewer's row ("Request Sent") has
      no button where the first row shows "Read Review"; its "Edit" still
      offers the "Review Form" select.
-   - **Review Details on the unanswered request**: open the second
-     reviewer's "More Actions" › "Review Details": the dated line reads
-     "Request Sent: {date and time}", and "Mark as Complete" sits disabled
-     beside "This review is incomplete and cannot be marked as complete
-     yet.". Press "Cancel": the second reviewer's row still reads "Request
-     Sent".
-   - **"Mark as Complete"**: in "Read Review" press it and confirm "Mark
-     this review as complete?": the toast "The review has been marked as
-     complete." appears; in the still-open window "Mark as Complete" is
-     disabled and "Modify Review" stays available; the row turns
+   - **"Review Details" on the unanswered request**: open the second
+     reviewer's "More Actions" › "Review Details": the window "Review
+     Details: {submission title}" opens and its dated line reads "Notified:
+     {date and time}". Press "Cancel": the second reviewer's row still reads
+     "Request Sent".
+   - **"Reviewer rating" and "Confirm"**: press the first row's "Read
+     Review", choose four stars under "Reviewer rating" and press "Confirm":
+     the window closes with no question and no notice, and the row turns
      "Complete" and offers "Thank Reviewer" and "Revert Decision".
-   - **Review Details on "Complete"**: press "Cancel" in the window, then
-     open the row's "More Actions" › "Review Details": the dated line reads
-     "Review Completed: {date and time}". Press "Cancel": the submission's
-     activity log lists "…has confirmed a review…".
+   - **"Confirm" on a "Complete" row**: open the row's "More Actions" ›
+     "Review Details": the same review shows in the window "Review Details:
+     {submission title}", with the four stars still chosen. Press "Confirm":
+     the row still reads "Complete", and the submission's activity log lists
+     "Editor {editor} has confirmed a review for the round 1 review for
+     submission {number}.".
    - **The reviewer's side**: Reviewer: sign in: the Tasks panel holds no
      "Review pending." for the submission.
    - **"Thank Reviewer"**: Editor: press it, then "Thank Reviewer" in the
      window: the notice reads "Thank you email sent to reviewer.", the row
      reads "Reviewer Thanked", and the thank-you is in the reviewer's
-     mailbox. The row's "History" lists "Request Sent", "Request
-     Accepted", "Review Submitted", "Review Completed" and "Reviewer
-     Thanked", each followed by its date and time.
-   - **Review Details on "Reviewer Thanked"**: open the row's "More
-     Actions" › "Review Details": the dated line reads "Reviewer Thanked:
-     {date and time}". Note the date and time, then press "Cancel".
+     mailbox. The row's "History" lists "Assigned", "Notified", "Confirm",
+     "Completed" and "Acknowledged", each after its date and time.
+   - **"Confirm" on a "Reviewer Thanked" row**: open the row's "More
+     Actions" › "Review Details" and press "Confirm": the row still reads
+     "Reviewer Thanked".
    - **"Revert Decision"**: press it and confirm "Unconsider this Review":
      the row returns to "Review Viewed" with no notice. "Read Review" shows
-     the comments unchanged and the dated line "Review Submitted: {date
-     and time}", and the activity log lists "…as unconsidered.". The row's
-     "History" ends at "Review Submitted", with no "Review Completed" and
-     no "Reviewer Thanked" line.
-   - **Marked complete again**: press "Read Review", then "Mark as
-     Complete" and confirm: the row reads "Reviewer Thanked" at once and
-     offers "Revert Decision" alone, with no "Thank Reviewer". Press
-     "Cancel", then open the row's "More Actions" › "Review Details": the
-     dated line reads "Reviewer Thanked:" with the date and time noted
-     before the revert. The row's "History" lists that "Reviewer Thanked"
-     date again, followed by the new "Review Completed" one.
+     the comments unchanged. Press "Cancel": the activity log lists "…as
+     unconsidered.", and the row's "History" still lists "Acknowledged".
+   - **Confirmed again after the revert**: press "Read Review", then
+     "Confirm": the row reads "Reviewer Thanked" at once and offers "Revert
+     Decision" alone, with no "Thank Reviewer".
    - **The second reviewer's review**: Reviewer (the second): sign in: their
      request for the submission still offers "Respond to request". Accept
      the request and submit a review.
-   - **"Revert Decision" on "Complete"**: Editor: that row reads "Review
-     Submitted". Press its "Read Review", then "Mark as Complete" and
-     confirm: the row reads "Complete". Press "Revert Decision" and confirm
-     "Unconsider this Review": the row returns to "Review Submitted" with
-     no notice, and "Read Review" shows the comments unchanged.
+   - **"Revert Decision" on "Complete"**: Editor: press that row's "Read
+     Review" (its status is not checked here, because the Editor opened its
+     window before the review came
+     ⚠ [→ Submissions dashboard A29](U23-submissions-dashboard.md#a29)), then
+     "Confirm": the row reads "Complete". Press "Revert Decision" and confirm
+     "Unconsider this Review": the row reads "Review Submitted" with no
+     notice. "Read Review" shows the comments unchanged. Press "Cancel": the
+     row still reads "Review Submitted".
    - **"Close" in "Thank Reviewer"**: press that row's "Read Review", then
-     "Mark as Complete" and confirm: the row reads "Complete" and offers
-     "Thank Reviewer". Press "Thank Reviewer", type "Many thanks." at the
-     end of the message, tick "Do not send email to Reviewer." and press
-     "Close" at the top right: it asks "The data on this form has changed.
-     Do you wish to continue without saving?". Press "Cancel": the window
-     stays open with the changed message.
+     "Confirm": the row reads "Complete" and offers "Thank Reviewer". Press
+     "Thank Reviewer", type "Many thanks." at the end of the message, tick
+     "Do not send email to Reviewer." and press "Close", the arrow at the
+     window's top left: it asks "The data on this form has changed. Do you
+     wish to continue without saving?". Press "Cancel": the window stays open
+     with the changed message.
    - **Thank without email**: with "Do not send email to Reviewer." ticked,
      press "Thank Reviewer" in the window: the notice reads "Review marked
      as acknowledged. Email not sent." and the row reads "Reviewer
@@ -1290,92 +1339,97 @@ are in the footnote. <sup>s</sup>
 
 10. **Download the review**
 
-    Given: Editor, in the "Review Details" window of a submitted review
-    made without a review form, with both comment blocks and the file
-    "reviewer-report.pdf" the reviewer attached, on a round where a second
-    Reviewer submitted a review on a review form of two text questions:
-    "Strengths", required, ticked "Included in message to author" and
-    answered "A clear argument.", and "Concerns", not required, not ticked
-    and answered "Check the sample size.", and a third Reviewer's request
-    on the same form is unanswered.
+    Given: Editor, on a round of three Reviewers: one submitted a review
+    without a review form, with both comment blocks and the file
+    "reviewer-report.pdf"; a second submitted a review on a form of three
+    questions, "Strengths", required, with the description "What does the
+    work do well?", answered "A clear argument.", "Concerns", not ticked
+    "Included in message to author" and answered "Check the sample size.",
+    and "Overall quality", with the options "Good", "Fair" and "Poor", "Fair"
+    picked; the third's request on the same form is unanswered.
 
-    - **"Download Review Form"**: open it and fetch "Author-Only Sections
-      Displayed (PDF)" and "Editor Form Shows All Review Sections (PDF)":
-      both download.
-    - **The author-only file**: omits the editor-only remarks and shows the
-      reviewer anonymized.
+    - **"Download Review Form"**: press the first Reviewer's "Read Review",
+      open the menu and fetch "Author-Only Sections Displayed (PDF)" and
+      "Editor Form Shows All Review Sections (PDF)": both download.
+    - **The author-only file**: omits the editor-only remarks and calls the
+      reviewer "Reviewer: {letter}" in place of their name, the letter
+      standing for the row's place in the "Reviewers" panel: "A" for the first
+      row, "B" for the second, "C" for the third.
     - **"Reviewer Files"**: the group lists "reviewer-report.pdf". Press
-      its name: the file downloads. Open its row's "More Actions": it holds
-      one entry, "More Information".
-    - **The form review, no "*"**: press "Cancel", then the second
-      Reviewer's "Read Review" in the Reviewers panel: the window shows
-      "Strengths" followed by "A clear argument." and "Concerns" followed
-      by "Check the sample size.", with no "*" after either question,
-      though "Strengths" is required.
-    - **The review form's XML files**: in the same window open "Download
-      Review Form" and fetch
-      "Author-Only Sections Displayed (XML)" and "Editor Form Shows All
-      Review Sections (XML)": both download. The author-only file lists
-      "Strengths" with "A clear argument." and leaves out "Concerns"; the
-      full file lists both questions with their answers. The XML files are
-      fetched after the first review's PDFs, because on a fresh install both
-      XML entries fail until a review PDF is downloaded ⚠ [A49](#a49);
-      this review's PDF entries are not pressed, because on a review made
-      with a review form they fail [A55](#a55).
+      its name: the file downloads. Open its row's arrow: it offers "More
+      Information", "Edit" and "Delete".
+    - **The form review**: press "Cancel", then the second Reviewer's "Read
+      Review": the window shows "Strengths" with its description, "*" as its
+      required mark and "A clear argument.", "Concerns" with "Check the
+      sample size.", and "Overall quality" with "Good", "Fair" and "Poor",
+      "Fair" picked. The form's title is not shown, and there is no "Reviewer
+      Comments" heading.
+    - **The form review's files**: in the same window open "Download Review
+      Form" and fetch all four entries, "Author-Only Sections Displayed" and
+      "Editor Form Shows All Review Sections", each as PDF and as XML: all
+      four download. The author-only files list "Strengths" with "A clear
+      argument." and leave out "Concerns"; the full ones list both questions
+      with their answers. The XML files are fetched after a review's PDFs,
+      because on a fresh install both XML entries fail until a review PDF is
+      downloaded ⚠ [A49](#a49).
     - **The form request not yet answered**: press "Cancel", then open the
-      third Reviewer's "More Actions" › "Review Details": the window shows
-      the form's title, {OJS} the line "The questions this journal asks
-      reviewers to answer." (a press's line is not checked: it names a
-      journal [OMP6](#omp6)), and its two single-word questions
-      "Strengths" and "Concerns" with nothing under either, and no
-      "Reviewer Comments" heading.
+      third Reviewer's "More Actions" › "Review Details": the dated line
+      reads "Notified: {date and time}", with neither "Strengths" nor
+      "Concerns" and no "Reviewer Comments" heading.
     - **Control**: the first review's full PDF file carries both comment
-      blocks and the reviewer's name.
+      blocks and the reviewer's name. <sup>s</sup>
 
 11. **Unassign before, cancel after**
 
     Given: Editor, on a round with two reviewers: one invited and
-    unanswered, and one who accepted and is also listed on the stage's
-    Participants panel as a Funding Coordinator; the unanswered Reviewer is
-    ready to sign in.
+    unanswered, and one who accepted; the unanswered Reviewer is ready to
+    sign in.
 
     - **"Unassign Reviewer"**: on the unanswered row the menu entry reads
-      "Unassign Reviewer". Open it: the window shows the template chooser
-      above the notice and the "Do not send email to Reviewer." box. Press
-      "Unassign Reviewer": the notice reads "Reviewer removed." and the row
-      is gone.
-    - **The unassigned reviewer's side**: their mailbox holds the removal
-      notice ("…you have been removed from the reviewer assignment for
-      "{title}"…"), under the subject "Your review for "{title}" has been
-      cancelled" [A26](#a26) ({OMP}: its last words name the press).
-      Reviewer: sign in: the Tasks panel holds no "Review pending." for
-      the submission.
+      "Unassign Reviewer". Open it: the window shows the notice under "Email
+      to be sent to reviewer", with no choice of template, and the "Do not
+      send email to Reviewer." box. Press "Unassign Reviewer": the notice
+      reads "Reviewer removed." and the row is gone.
+    - **The unassigned reviewer's side**: their mailbox holds the email
+      "Request for Review Cancelled". Reviewer: sign in: the Tasks panel holds
+      no "Review pending." for the submission.
     - **"Cancel Reviewer"**: Editor: on the accepted row the same menu entry
-      reads "Cancel Reviewer". The window opens with its template chooser
-      above the notice. Press "Cancel Reviewer": the notice reads "Reviewer
-      cancelled.", the row stays as "Request
+      reads "Cancel Reviewer". Open it and press "Cancel Reviewer": the
+      notice reads "Reviewer cancelled.", the row stays as "Request
       Cancelled" (hover: "The editor cancelled this review request."), its
-      menu offers "Reinstate Reviewer" in place of "Review Details", "Edit"
-      and the cancel entry, and the reviewer's mailbox holds "Your review
-      for "{title}" has been cancelled".
-    - **Participants**: the stage's Participants panel still lists the
-      cancelled reviewer as a Funding Coordinator.
-    - **"Reinstate Reviewer"**: press it, then "Reinstate Reviewer" in the
-      window: the notice reads "Reviewer reinstated.", the row returns to
-      its dated state ("Request
-      Accepted" or "Overdue"), and the reviewer's mailbox holds the
-      reinstate notice ("Can you still review something for {journal}?").
+      menu offers "Reinstate Reviewer" and none of "Review Details", "Edit"
+      and "Cancel Reviewer", and the reviewer's mailbox holds the same email,
+      "Request for Review Cancelled".
+    - **The activity log**: lists "The round 1 review by {reviewer} for
+      submission {number} has been cleared." twice, once with each Reviewer's
+      name.
+    - **The cancelled reviewer in the search**: press "Add Reviewer" and
+      search the cancelled Reviewer by name: the entry shows "This reviewer
+      has already been assigned to this review round." and no "Select
+      Reviewer" button. Press "Close", the arrow at the window's top left.
+    - **"Reinstate Reviewer"**: press it in the cancelled row's menu, then
+      "Reinstate Reviewer" in the window: the notice reads "Reviewer
+      reinstated.", the row returns to its dated state ("Request Accepted" or
+      "Overdue"), the reviewer's mailbox holds the reinstate notice ("Can you
+      still review something for {journal}?"), and the activity log lists
+      "The round 1 review by {reviewer} for submission {number} has been
+      reinitiated.".
     - **Control**: the reinstated row's menu again offers "Review Details",
       "Edit" and "Cancel Reviewer", with no "Reinstate Reviewer" entry.
       <sup>s</sup>
 
 12. **Decline, then ask again**
 
-    Given: Editor, on a round whose Reviewer declined the request.
+    Given: Editor, on a round of a journal with one-click reviewer access
+    switched on, whose Reviewer declined the request.
 
     - **The declined row**: reads "Request Declined" (hover: "The reviewer
       declined this review request."), and its menu offers "Resend Review
       Request" and no "Log Response".
+    - **"Review Details" and "History" on the declined request**: open "Review
+      Details" from the menu: the dated line reads "Confirmed: {date and
+      time}". Press "Cancel": the row still reads "Request Declined". Its
+      "History" lists "Declined".
     - **"Resend Review Request"**: open it: the message, the "Do not send
       email to Reviewer." box and fresh "Response Due Date" and "Review Due
       Date" pickers, each preset from its own configured interval as at add
@@ -1390,8 +1444,11 @@ are in the footnote. <sup>s</sup>
       the review assignment was sent.", the row reads "Request Resent" (its
       "Response due:" line prints the review deadline ⚠ [A2](#a2)), and the
       reviewer's mailbox holds the reconsider request.
-    - **The activity log**: the submission's activity log lists "Resent the
-      request to review in round {n} to {reviewer} for submission
+    - **"History" after the resend**: lists "Notified" and no "Declined".
+    - **The email's review link**: Reviewer, signed out: open it: the site
+      asks them to log in.
+    - **The activity log**: Editor: the submission's activity log lists
+      "Resent the request to review in round {n} to {reviewer} for submission
       {number}.", with the round's number, the Reviewer's name and the
       submission's own number in those places.
     - **Control**: the resent row's menu again offers "Unassign Reviewer"
@@ -1421,16 +1478,15 @@ App-specific:
 
 14. **The recommendation runs through the table** {OJS}
 
-    Given: Editor, on a "Complete" row of a journal (the end of scenario
-    9's "Mark as Complete"), with a second Reviewer's submitted review
-    unread.
+    Given: Editor, on a round where one Reviewer's review was confirmed, its
+    row "Complete" (the first "Confirm" of scenario 9), with a second
+    Reviewer's submitted review unread.
 
-    - **The status cell**: shows the reviewer's recommendation under
-      "Complete".
-    - **"Review Details"**: the window displays it read-only, on its
-      "Recommendation:" line and again in the "Reviewer Recommendation"
-      group [A23](#a23). The Editor changes it through "Modify Review"
-      (scenario 16).
+    - **The status cell**: shows "Recommendation: {label}", the reviewer's
+      recommendation, under "Complete".
+    - **"Review Details"**: the window shows it on its "Recommendation:" line,
+      and the "Recommendation" select under "Set or adjust the reviewer
+      recommendation." is preset to it.
     - **The dashboard's "View unread recommendation"**: on the submissions
       dashboard list, click the second Reviewer's indicator in the
       submission's entry
@@ -1439,9 +1495,12 @@ App-specific:
       Details: {submission title}" window opens, the same window the
       Reviewers panel opens, with the second Reviewer's recommendation on
       its "Recommendation:" line.
+    - **The dashboard's "View recommendation"**: press "Cancel", reload the
+      dashboard and click the same indicator: its popover now offers "View
+      recommendation", which opens the same window.
     - **Control** {OMP}: a press's submitted review shows no recommendation
       in the Reviewers panel's "Review Details" or, once "Complete", its
-      status cell [OMP1](#omp1).
+      status cell [OMP1](#omp1). <sup>s</sup>
 
 15. **No reviewer surfaces on a preprint server** {OPS}
 
@@ -1456,62 +1515,56 @@ App-specific:
     - **Control**: the same workflow screen offers the Production stage's
       own controls, so the screen itself is working. <sup>p</sup>
 
-16. **The editor modifies a submitted review**
+16. **What the reviewer wrote stays; what an editor adds**
 
-    Given: Editor, in the "Review Details" window of a submitted review
-    with both comment blocks that nobody has modified ({OJS}: and a
-    Journal Manager of the journal ready to sign in).
+    Given: Editor, on a round with one submitted review, made without a
+    review form, with both comment blocks, the "For author and editor" one
+    several paragraphs long ({OJS}: and the recommendation "Accept
+    Submission"), whose Reviewer is ready to sign in.
 
-    - **"Modify Review"**: press it: the dialog "Modify this review?" reads
-      "You are about to modify the review submitted by {reviewer name}. All
-      modifications will be recorded in the activity log.". Confirm: the
-      "Modify Review" window opens stacked over the first, naming the
-      submission ({OJS}: with a "Submitted recommendation:" line).
-    - **The edit window's menu and dated line**: above the editable parts
-      the "Modify Review" window shows the "Download Review Form" menu and
-      the line "Review Submitted: {date and time}". Open the menu: it lists
-      four entries, "Author-Only Sections Displayed (PDF)", "Author-Only
-      Sections Displayed (XML)", "Editor Form Shows All Review Sections
-      (PDF)" and "Editor Form Shows All Review Sections (XML)". None is
-      pressed here; scenario 10 downloads them.
-    - **"Cancel"**: with nothing typed, press it: the "Modify Review"
-      window closes and the view window shows again. Press "Modify Review"
-      and confirm again.
-    - **"Save Changes" with nothing changed**: press "Save Changes" without
-      touching any field: the "Modify Review" window closes and the page
-      notice reads "Your changes have been saved.". The view window still
-      shows no "Last modified by" line under its title. Press "Modify
-      Review" and confirm again.
-    - **A recommendation switched off meanwhile** {OJS}: Journal Manager,
-      in a second browser: on Settings › Workflow › Review › "Reviewer
-      Recommendations", switch off a recommendation other than the
-      review's own with its "Activate" tick
-      ([→ reviewer recommendations](U29-review-setup-and-review-forms.md#recommendations)).
-      Editor: in the still-open "Modify Review" window the
-      "Recommendation" select still lists it. Choose it and press "Save
-      Changes": the save is refused. The page notice reads "The form was
-      not saved because 1 error(s) were encountered. Please correct these
-      errors and try again.", "The submitted reviewer recommendation ID is
-      not a valid for this Context." shows under "Recommendation", and the
-      window's summary reads "Please correct one error." (a screen reader
-      also reads out "Go to Recommendation: …" with the same reason). The
-      window stays open, nothing is saved, and "Save Changes" is disabled.
-    - **"Save Changes" with a change**: replace the "For author and
-      editor" comment with "Revised by the editor." ({OJS}: "Save Changes"
-      stays disabled. Then pick a different "Recommendation", not the one
-      switched off: "Save Changes" is enabled). Press "Save Changes": the
-      edit window closes, the page notice reads "Your changes have been
-      saved.", and the view window shows "Last modified by {name}" under
-      its title with the edited text ({OJS}: and the new recommendation; a
-      press has no recommendation field [OMP1](#omp1)).
-    - **The activity log**: lists "The following was modified in this
-      review: Comments." ({OJS}: and a second row, "…Reviewer
-      Recommendation.") attributed to the Editor, and no other "The
-      following was modified in this review" row: the save that changed
-      nothing added none. Open the Comments row's "Settings" arrow: "View
-      changes" is its one action.
-    - **Control**: the "For editor" ({OMP}: "For editor only") comment
-      offers no edit control in either window. <sup>s</sup>
+    - **The reviewer's comments**: press "Read Review": both comments stand
+      as text, with no box to type in and no button that changes them. Under
+      the long one press "Read More": the whole comment shows in place.
+    - **"Upload File"**: press it above "Reviewer Files", attach
+      "editor-notes.pdf" and complete the upload window's three steps, "1.
+      Upload File", "2. Review Details" and "3. Confirm": the list shows
+      "editor-notes.pdf".
+    - **"Close" with only a file added**: press "Close", the arrow at the
+      window's top left: the window closes at once, nothing asks. Press the
+      row's "Read Review" again: "editor-notes.pdf" is still listed.
+    - **The file's "Edit"**: open its row's arrow and press "Edit": the window
+      "Edit a file" offers the name alone. Replace it with "Editor scan.pdf"
+      and save: the list shows "Editor scan.pdf".
+    - **"Cancel" with a rating chosen**: choose two stars under "Reviewer
+      rating" ({OJS}: and "Decline Submission" under "Recommendation") and
+      press "Cancel": the window closes at once, nothing asks. The submission's
+      activity log has a new line for the upload and one for the rename. Press
+      "Read Review" again: "No rating" is chosen ({OJS}: and "Accept
+      Submission").
+    - **"Close", Escape and a click beside the window**: choose two stars and
+      press "Close": it asks "The data on this form has changed. Do you wish
+      to continue without saving?". Press "Cancel": the window stays open
+      with the two stars. Press Escape: it asks the same; press "Cancel".
+      Click beside the window: it asks the same. Press "OK": the window
+      closes. Press "Read Review" again: "No rating" is chosen.
+    - **"Confirm"**: choose four stars ({OJS}: and "Revisions Required" under
+      "Recommendation") and press "Confirm": the row reads "Complete" ({OJS}:
+      with "Recommendation: Revisions Required", and the activity log lists
+      "The recommendation for the round 1 review of submission {number} has
+      been set by the editor, {editor}, on behalf of the reviewer,
+      {reviewer}.").
+    - **The reviewer's own review**: Reviewer: sign in and open step 3 of the
+      submitted review: "Reviewer Files" lists "Editor scan.pdf" ({OJS}: and
+      the recommendation is "Revisions Required").
+    - **The file's "Delete"**: Editor: open the row's "More Actions" ›
+      "Review Details", open the arrow beside "Editor scan.pdf" and press
+      "Delete": it asks "Are you sure you wish to delete this item? This
+      action cannot be undone.". Press "OK": the file is gone from the list.
+      Press "Cancel": the activity log has a new line for the deletion.
+    - **Control**: "Review Details" opened once more shows the four stars
+      ({OJS}: and "Revisions Required") the Editor confirmed, beside the
+      reviewer's comments as they were submitted: the window saves what is the
+      editor's to add. <sup>s</sup>
 
 17. **The Author sees no Reviewers panel**
 
@@ -1557,8 +1610,8 @@ App-specific:
       cancelled Reviewer's row reading "Request Cancelled" (hover: "The
       editor cancelled this review request."), each with "More Actions".
       Open the declined row's "More Actions" menu: it offers "Resend Review
-      Request". Open the cancelled row's: it offers "Reinstate Reviewer" in
-      place of "Review Details", "Edit" and "Cancel Reviewer".
+      Request". Open the cancelled row's: it offers "Reinstate Reviewer" and
+      none of "Review Details", "Edit" and "Cancel Reviewer".
     - **Control**: Editor: on the first submission the Add Reviewer window
       offers both links and the row's menu offers "Editorial Notes", and
       the second submission's "Reviewers" panel lists the same "Request
@@ -1566,204 +1619,159 @@ App-specific:
 
 19. **A later round's request**
 
-    Given: Editor, on Round 2 of a submission whose only Round 1 reviewer's
-    review was marked complete, with a second Reviewer of the journal never
-    assigned.
+    Given: Editor, on Round 2 of a submission whose Round 1 had two
+    reviewers, one whose review was confirmed and one whose row still reads
+    "Review Submitted", with a third Reviewer of the journal never assigned.
 
     - **Round 2's panel**: lists no reviewer, while "Review Round 1" still
-      lists the completed reviewer's row alone.
-    - **"Add Reviewer" on Round 2**: press it: the Round 1 reviewer sits at
-      the top of the list, flagged "This reviewer completed a review in the
-      last round.", with the button "Reassign".
+      lists the two reviewers' rows, "Complete" and "Review Submitted".
+    - **"Add Reviewer" on Round 2**: press it: the reviewer whose review was
+      confirmed sits at the top of the list, flagged "This reviewer completed
+      a review in the last round.", with the button "Reassign".
     - **"Reassign"**: press it and, with the request letter prefilled, press
       "Add Reviewer": the row reads "Request Sent" on Round 2, and the
       reviewer's mailbox holds "Request to review a revised submission".
-    - **Control**: the second reviewer's entry carries no flag and its
+    - **The review nobody confirmed**: press "Add Reviewer" again and search
+      the other Round 1 reviewer by name: their entry carries no flag and its
+      button reads "Select Reviewer". Press it, then "Add Reviewer": the row
+      reads "Request Sent", and their mailbox holds the first request
+      ("Invitation to review" {OJS} / "Manuscript Review Request" {OMP}).
+    - **Control**: the third reviewer's entry carries no flag and its
       button reads "Select Reviewer". <sup>s</sup>
 
 20. **The journal's review setup presets the request**
 
     Given: Editor, on a round of a journal whose review setup allows one
-    week to respond and two to complete, defaults the review type to
-    "Open" and reviewer comments to publicly shown, with a Reviewer of the
-    journal not yet invited.
+    week to respond and two to complete and defaults the review type to
+    "Open", with a Reviewer of the journal not yet invited.
 
     - **The request form**: press "Add Reviewer", search the reviewer by
       name and press "Select Reviewer": "Response Due Date" is preset to
       the date one week from today and "Review Due Date" to the date two
       weeks from today (each a day later on a site whose time zone is west
-      of UTC ⚠ [A62](#a62)), "Open" is the selected "Review Type", and
-      "Publicly Show Reviewer Comments" is ticked.
+      of UTC ⚠ [A62](#a62)), and "Open" is the selected "Review Type".
     - **The add**: press "Add Reviewer": the row reads "Request Sent". Open
-      the row's "Edit": the "Edit Review" window shows "Open" selected and
-      "Publicly Show Reviewer Comments" ticked.
+      the row's "Edit": the "Edit Review" window shows "Open" selected.
     - **Control**: Editor, on the seeded journal: the Add Reviewer window,
-      with a reviewer selected, presets both dates four weeks from today,
-      selects "Anonymous Reviewer/Anonymous Author" and leaves "Publicly
-      Show Reviewer Comments" unticked. <sup>s</sup>
+      with a reviewer selected, presets both dates four weeks from today and
+      selects "Anonymous Reviewer/Anonymous Author". <sup>s</sup>
 
 21. **A journal that asks about competing interests**
 
     Given: Journal Manager, on a round of a journal whose "Competing
     Interests" policy is set and which has an active review form of two
-    text questions, "Strengths" and "Concerns", where one Reviewer
-    submitted a review answering "I do not have any competing interests",
-    a second and a third Reviewer's requests are unanswered, a fourth
-    Reviewer accepted the request answering "I do not have any competing
+    text questions, "Strengths" and "Concerns". The round has six Reviewers.
+    The first submitted a review answering "I do not have any competing
+    interests". The second's and the third's requests are unanswered. The
+    fourth accepted the request answering "I do not have any competing
     interests" on step 1 of their review, then typed "The methods need a
     second look." in "For author and editor" and "Check the second table."
     in "For editor" {OJS} / "For editor only" {OMP} on step 3 ({OJS}: and
-    picked a "Recommendation") and pressed "Save for Later", a fifth
-    Reviewer accepted the request choosing "I may have competing
-    interests" on step 1 with the statement "I advised the author's
-    doctoral thesis.", then on step 3 uploaded
-    "first-notes.pdf" and "second-notes.pdf" under "Reviewer Files" and
-    deleted "first-notes.pdf", typing nothing and pressing no "Save for
-    Later", and a sixth Reviewer, whose request carries that review form,
-    accepted it answering "I do not have any competing interests" on step
-    1, then typed "A clear argument." under "Strengths" and "Check the
-    sample size." under "Concerns" on step 3 and pressed "Save for Later".
+    picked "Resubmit for Review" under "Recommendation") and pressed "Save
+    for Later". The fifth accepted choosing "I may have competing interests"
+    on step 1 with the statement "I advised the author's doctoral thesis.",
+    then on step 3 uploaded "first-notes.pdf" and "second-notes.pdf" under
+    "Reviewer Files" and deleted "first-notes.pdf", typing nothing and
+    pressing no "Save for Later". The sixth, whose request carries the review
+    form, accepted answering "I do not have any competing interests", then
+    typed "A clear argument." under "Strengths" and "Check the sample size."
+    under "Concerns" on step 3 and pressed "Save for Later".
 
-    - **The submitted review**: its row reads "Review Submitted" with no
-      "Competing Interests" badge. Press "Read Review": a "Competing
-      Interests" group follows the summary block, its "Declaration"
-      reading "I do not have any competing interests".
-    - **"Modify Review", a declared interest**: press "Modify Review" and
-      confirm "Modify this review?": the "Modify Review" window's
-      "Competing Interests" group offers "Declaration" with "I do not have
-      any competing interests" ticked and "I may have competing interests
-      (Specify below)". Choose the second: a "Competing Interests" box
-      opens. Type "I co-authored a paper with the author." into it and
-      press "Save Changes": the view window's "Declaration" reads "I may
-      have competing interests", followed by "Competing Interests" and "I
-      co-authored a paper with the author.".
-    - **The row and the activity log**: press "Cancel": the row carries the
-      "Competing Interests" badge. The submission's activity log lists
-      "The following was modified in this review: Reviewer Competing
-      Interests." attributed to the Journal Manager.
-    - **A press's unanswered request** {OMP}: open the third Reviewer's
-      "More Actions" › "Review Details", press "Modify Review", confirm,
-      and press "Save Changes" with nothing entered: the "Modify Review"
-      window closes. Press "Cancel": the row, "Request Sent" before, reads
-      "Review Submitted" with "Read Review" and no "Competing Interests"
-      badge.
-    - **A journal's unanswered request, a recommendation alone** {OJS}:
-      open the third Reviewer's "More Actions" › "Review Details", press
-      "Modify Review" and confirm: the "Modify Review" window shows no
-      "Submitted recommendation:" line and the "Recommendation" select is
-      empty. Press "Save Changes": the save is refused, with "This field is
-      required." under the select and the summary "Please correct one
-      error." (a screen reader also reads out "Go to Recommendation: This
-      field is required."), and "Save Changes" stays disabled until a
-      recommendation is picked. Pick a "Recommendation" and, with nothing
-      else entered, press "Save
-      Changes": the "Modify Review" window closes. Press "Cancel": the row, "Request Sent" before, reads "Review
-      Submitted" with the recommendation picked and "Read Review". The
-      submission's activity log lists "The following was modified in this
-      review: Reviewer Recommendation." attributed to the Journal Manager,
-      and no "The following was modified in this review: Comments." row.
+    - **The submitted review**: the first Reviewer's row reads "Review
+      Submitted" with no "Competing Interests" badge. Press "Read Review":
+      the window shows no "Competing Interests" heading. Press "Cancel".
     - **A reviewer's saved draft**: open the fourth Reviewer's "More
-      Actions" › "Review Details": the dated line reads "Request Accepted:
-      {date and time}", "For author and editor" reads "The methods need a
-      second look.", "For editor" {OJS} / "For editor only" {OMP} reads
-      "Check the second table.", {OJS} the "Reviewer Recommendation" group
-      reads "Recommendation {the one picked}", the "Competing Interests" group's
-      "Declaration" reads "I do not have any competing interests", and
-      "Mark as Complete" sits disabled beside "This review is incomplete and
-      cannot be marked as complete yet.". Press "Modify Review" and confirm:
-      the "Modify Review" window opens with "The methods need a second
-      look." in "For author and editor", "I do not have any competing
-      interests" ticked and {OJS} that recommendation selected. Press "Save
-      Changes" with nothing changed: the view window reads "Review
-      Submitted: {date and time}" under "Last modified by {the Journal
-      Manager's name}". Press "Cancel": the row, "Request Accepted"
-      before, reads "Review Submitted" ({OJS}: with the recommendation)
-      with "Read Review".
+      Actions" › "Review Details": the dated line reads "Confirmed: {date and
+      time}", and neither "The methods need a second look." nor "Check the
+      second table." shows anywhere in the window. {OJS} The "Recommendation"
+      select reads "Resubmit for Review". Press "Cancel": the row still reads
+      "Request Accepted".
     - **A reviewer's saved draft on a review form**: open the sixth
       Reviewer's "More Actions" › "Review Details": the dated line reads
-      "Request Accepted: {date and time}", the form's title shows in place
-      of the comment blocks, with no "Reviewer Comments" heading, and
-      under it "Strengths" reads "A clear argument." and "Concerns" reads
-      "Check the sample size.". Press "Cancel".
-    - **The unanswered request**: open the second Reviewer's "More Actions"
-      › "Review Details": its "Competing Interests" group's "Declaration"
-      reads "-". Press "Cancel".
-    - **A reviewer's answers before "Save for Later"**: open the fifth
-      Reviewer's "More Actions" › "Review Details": the dated line reads
-      "Request Accepted: {date and time}", the "Competing Interests" group's
-      "Declaration" reads "I may have competing interests" followed by
-      "Competing Interests" and "I advised the author's doctoral thesis.",
-      and "Reviewer Files" lists "second-notes.pdf" alone, with no
+      "Confirmed: {date and time}", and neither question nor its answer
+      shows. Press "Cancel".
+    - **A declared interest and files before the submit**: the fifth
+      Reviewer's row reads "Request Accepted" with the "Competing Interests"
+      badge. Open its "Review Details": the dated line reads "Confirmed: {date
+      and time}", the statement "I advised the author's doctoral thesis." does
+      not show, and "Reviewer Files" lists "second-notes.pdf" alone, with no
       "first-notes.pdf".
-    - **An upload for the reviewer**: in the same window press "Modify
-      Review" and confirm "Modify this review?". In the "Modify Review"
-      window press "Upload" under "Reviewer Files", attach
-      "editor-notes.pdf" and complete the upload window's three steps,
-      "1. Upload File", "2. Review Details" and "3. Confirm":
-      "editor-notes.pdf" is listed in "Reviewer Files" at once. Press
-      "Cancel": the "Modify Review" window closes without asking, and the
-      view window lists "editor-notes.pdf" under "Reviewer Files". Press
-      "Cancel": the submission's activity log lists 'Revision
-      "editor-notes.pdf" was uploaded for file {N}.' attributed to the
-      Journal Manager.
-    - **The upload on the reviewer's step 3**: fifth Reviewer: sign in,
-      open the request with "Finish review" and go to step 3: "Reviewer
-      Files" lists "editor-notes.pdf" first, above "second-notes.pdf". Its
-      row's controls are not checked: the "Edit" and "Delete" it offers
+    - **An upload beside the reviewer's files**: in the same window press
+      "Upload File", attach "editor-notes.pdf" and complete the upload
+      window's three steps, "1. Upload File", "2. Review Details" and "3.
+      Confirm": "editor-notes.pdf" is listed too. Press "Cancel" and open
+      "Review Details" again: "editor-notes.pdf" is still listed. Press
+      "Cancel".
+    - **The reviewer's submit**: fifth Reviewer: sign in, open the request
+      with "Finish review" and go to step 3: "Reviewer Files" lists
+      "editor-notes.pdf" and "second-notes.pdf". The controls on the row of
+      "editor-notes.pdf" are not checked: the "Edit" and "Delete" it offers
       the reviewer refuse them
-      ⚠ [→ Reviewer's review A24](U28-reviewers-review.md#a24).
+      ⚠ [→ Reviewer's review A24](U28-reviewers-review.md#a24). Type "The
+      argument holds." in "For author and editor" ({OJS}: and pick "Accept
+      Submission" under "Recommendation") and submit the review.
+    - **The declared interest in the submitted review**: Journal Manager:
+      press the fifth Reviewer's "Read Review": the window shows "Competing
+      Interests" with "I advised the author's doctoral thesis.". Press
+      "Cancel".
+    - **The unanswered request**: open the second Reviewer's "More Actions" ›
+      "Review Details": the dated line reads "Notified: {date and time}"
+      ({OJS}: and "Recommendation" reads "Choose One"). {OMP} Press "Cancel":
+      the row still reads "Request Sent". {OJS} Press "Confirm" with nothing
+      added: the window closes with no question and no notice, and the row,
+      "Request Sent" before, reads "Complete".
+    - **A review that came by email**: open the third Reviewer's "More
+      Actions" › "Review Details". {OMP} Press "Confirm": the window stays
+      open and warns "No Files Uploaded" / "You have not uploaded any review
+      files.". Press "Upload File", attach "emailed-review.pdf" and complete
+      the three steps: the file is listed ({OMP}: and the warning still
+      shows). {OJS} Pick "Revisions Required" under "Recommendation". Press
+      "Confirm": the row, "Request Sent" before, reads "Complete" ({OJS}: with
+      "Recommendation: Revisions Required") and offers "Thank Reviewer" and
+      "Revert Decision". Its "More Actions" menu offers "Cancel Reviewer" and
+      no "Log Response", and its "History" lists "Confirm" and "Completed"
+      with the same date and time. {OJS} The activity log lists "The
+      recommendation for the round 1 review of submission {number} has been
+      set by the editor, {editor}, on behalf of the reviewer, {reviewer}.".
+    - **The third Reviewer's side**: Journal Manager: press the third
+      Reviewer's "Thank Reviewer", then "Thank Reviewer" in the window. Third
+      Reviewer: the mailbox has gained one email since the request, "Thank you
+      for your review": "Confirm" sent nothing. Sign in: the Tasks panel holds
+      no "Review pending." for the submission.
     - **The policy emptied**: Journal Manager: on Settings › Workflow ›
       Review, "Reviewer Guidance", empty "Competing Interests" and save it.
-      Back on the submission's review stage, the first Reviewer's row still
-      carries the "Competing Interests" badge, and its "Review Details"
-      still shows the "Competing Interests" group with the statement.
-    - **The answer still editable**: press "Modify Review" and confirm: the
-      "Competing Interests" group is still offered. Choose "I do not have
-      any competing interests" and press "Save Changes": the view window's
-      "Declaration" reads "I do not have any competing interests". Press
-      "Cancel": the row's "Competing Interests" badge is gone, and the
-      activity log lists one more "The following was modified in this
-      review: Reviewer Competing Interests." row.
-    - **Control**: the second Reviewer's "Review Details" now shows no
-      "Competing Interests" group: without a policy and without an answer
-      the group is absent. <sup>s</sup>
+      Back on the submission's review stage, the fifth Reviewer's row still
+      carries the "Competing Interests" badge, and its "Review Details" still
+      shows "Competing Interests" with the statement.
+    - **Control**: the first Reviewer's row carries no "Competing Interests"
+      badge and their "Review Details" shows no "Competing Interests" heading.
+      <sup>s</sup>
+
+22. **A Section Editor who also reviews the submission**
+
+    Given: Section Editor, holding a Reviewer role as well and assigned to a
+    submission whose round has two reviewers under "Anonymous
+    Reviewer/Anonymous Author": the Section Editor themself, who accepted, and
+    a second Reviewer, whose request is unanswered.
+
+    - **The panel**: the "Reviewers" panel lists two rows. The Section
+      Editor's own row shows their name; the "Reviewer" cell of the other row
+      is empty.
+    - **Their own row's menu**: open its "More Actions": it offers "Review
+      Details", "Email Reviewer", "Edit", "Cancel Reviewer" and "History", with
+      no "Login As" and no "Editorial Notes".
+    - **Control**: Journal Manager: the same panel shows both reviewers'
+      names, and the menu of the Section Editor's row offers "Editorial
+      Notes". <sup>s</sup>
 
 ## Coverage
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - the "Reviewers" panel for a Section Editor or Editor who also reviews the submission and is assigned to it: their own row with their name, the "Reviewer" cell of the other rows empty (Actors preamble), and that row without "Editorial Notes" and "Login As" (Actors row 8) [other 2026-12-29]
-  - "Log Response" refused to a Section Editor or an assistant-level participant, the row unchanged, and each "Download Review Form" entry refused to them with "You are not authorized to access the requested resource." (Actors rows 6, 7; Rules 15, 20) [other 2026-12-29]
-  - "Selected Reviewer" showing the name without an email address, and "Change" starting the window over: a changed date back at its default, an unlocked reviewer locked again (Fields, Rule 7) [other 2026-12-29]
-  - the Add Reviewer window left with "Close" after a changed "Review Type" or a ticked "Do not send email to Reviewer.", which asks (Fields) [other 2026-12-29]
-  - the added templates in the message chooser, by the way the reviewer is added, and a picked one sent under its own subject (Fields) [other 2026-12-29]
-  - "Create New Reviewer": "Back to Search", the refusals of an empty given name, a malformed username and a malformed email, and "Suggest" giving "pfresh" for Petra Fresh (Fields) [other 2026-12-29]
-  - "Enroll Existing User": Enter pressed on a name not picked answering "An existing user must be entered.", and "Close" after a picked user, which asks and on "Cancel" keeps the user (Fields) [other 2026-12-29]
-  - "Edit Review" left with "Close" after a changed "Review Type" or "Review Form", which asks, and after changed file ticks alone, which does not (Fields) [other 2026-12-29]
-  - the reviewer search by email address, affiliation and interest, and "Clear search phrase" (Rule 6) [other 2026-12-29]
-  - the entry of a reviewer already on the round, declined and cancelled requests included: not dimmed, no figures; and a locked one's figures coming with "Unlock" (Rules 5, 7) [other 2026-12-29]
-  - "Reassign" offered only for a review an editor has confirmed: a reviewer whose previous-round row reads "Review Submitted" gets "Select Reviewer" and the first request (Rule 8, Side effects) [other 2026-12-29]
-  - the one-click link of an earlier email ended by opening "Send Reminder", and the resend's email and the change notice giving the plain address (Rule 13, Settings) [other 2026-12-29]
-  - the dashboard popover's "View details" and "View recommendation" opening the same window (Rule 14a) [other 2026-12-29]
-  - the Read Review window's contents: the "Confirm" guidance, "Completed: {date and time}", "Read More" under a long comment, and a form's questions with their descriptions, required marks and all options, without the form's title (Rule 14a) [other 2026-12-29]
-  - "Reviewer Files" in the window: "Upload File", and the row's "Edit" and "Delete", each with its line in the activity log (Rule 14b) [other 2026-12-29]
-  - an editor's file on a submitted review showing in the reviewer's own "Reviewer Files" (Side effects) [other 2026-12-29]
-  - "Confirm": the row "Complete" with no question and no notice, and confirmed again on a "Complete" and on a "Reviewer Thanked" row, which keep their status; the log's "…has confirmed a review…" line there and not after the "Confirm" that completed the review (Rule 14b, Side effects) [other 2026-12-29]
-  - a rating or {OJS} recommendation dropped by "Cancel" unasked, and the question on "Close", Escape and a click beside the window (Rule 14b) [other 2026-12-29]
-  - {OJS} an editor's recommendation: saved by "Confirm", its line in the activity log, and the editor's choice on step 3 of the reviewer's own submitted review (Rule 14b, Side effects) [other 2026-12-29]
-  - the window on a request with no review: "Notified:", {OJS} the recommendation kept with "Save for Later", the files the reviewer uploaded, and the later submit reading "Review Viewed" at once (Rule 14c) [other 2026-12-29]
-  - "Confirm" on a request with no review: {OJS} with nothing added, {OMP} "No Files Uploaded" without a file, still there after the upload until "Confirm" is pressed again; the row "Complete", nothing sent to the reviewer, their task gone (Rule 14d, Side effects) [other 2026-12-29]
-  - "Confirm" on a request whose reviewer had kept a draft: the draft shown as the submitted review (Rule 14d) [other 2026-12-29]
-  - "Confirm" on a "Request Declined" row: the row unchanged, "Declined" and "Completed" in its "History" (Rule 14d) [other 2026-12-29]
-  - the reviewer's letter in the author-only files, "A" for the panel's first row, and a review form's questions left out there when not marked "Included in message to author" (Rule 15) [other 2026-12-29]
-  - the subject "Request for Review Cancelled" on the unassign and on the cancel notice alike, and the activity log's "has been cleared" line (Side effects) [other 2026-12-29]
-  - "History" in its own milestone words, after a re-sent request without its "Declined" line, and after an editor's "Confirm" on a request with no review (Rule 21) [other 2026-12-29]
-  - the activity log's "has been reinitiated" line after "Reinstate Reviewer" (Side effects) [other 2026-12-29]
-  - a created reviewer absent from the public "Editorial Masthead" until they have completed a review (Side effects) [other 2026-12-29]
 - **Rarely met**:
   - "Confirm" on a "Request Resent" row with no review, and the reviewer's side of it (Rule 14d): an editor records a review on a reviewer's behalf in a rare week
-  - the Review Details window on a reminded, an accepted or a declined request with no review: "Reminded:" or "Confirmed:" (Rule 14c): an editor opens the window to read a review, and on a request that has none only in a rare week
+  - an email template the journal added to "Review Request" or "Review Request Subsequent": listed in the chooser of "Add Reviewer", "Create New Reviewer" and "Enroll Existing User", filling the letter and sent under its own subject (Fields): few journals add a second request letter
+  - the reviewer role select of "Create New Reviewer" when more than one reviewer group serves the stage (Fields): a journal seldom makes a second reviewer role
   - "Send Review To ORCID" with "Send this review to the reviewer's ORCID?" for a reviewer with an authenticated iD (Rules 3, 23): met only on a journal with ORCID enabled and a reviewer who linked an iD
   - the review link as a placeholder in the letter of "Add Reviewer" and "Send Reminder", and a one-click link running out after the review weeks plus four (Settings): one-click access is off by default, and an editor with it on reads past the placeholder
   - "Editorial Notes" read-only in the reviewer search (Rules 5, 22): read there only after someone saved a note on that reviewer, a rare week
@@ -1771,13 +1779,16 @@ Left out of the scenarios above, by reason:
   - the ORCID iD link styles in the reviewer search (Rule 5): shown only for a reviewer who linked an iD
   - narrowing the reviewer search with a "Filters" slider, each filter from its own first value (Rule 6): a pool of a page or two is read whole, never narrowed
   - the "{N} active" badge on a reviewer with a review underway (Rule 5): read only when an editor weighs a busy reviewer against a free one, not on every add
+  - an author-only file of a form review none of whose questions is marked "Included in message to author" (Rule 15): a form is seldom made with every question kept from the author
+  - the family name refused in a language that has no given name (Fields, "Create New Reviewer"): met only on a journal with several form languages, by an editor who fills one name alone
 - **Nothing new to test**:
-  - the "Reviewing Interests" tag field of Create New Reviewer (Fields): filled only when an editor creates an account with interests to record
-  - the chooser's refill on a pick (Fields): needs an alternate template a journal seldom adds
   - the blank list sections omitted (Rule 5): seen only in an expanded entry
   - "Cancel" in the Add Reviewer window with a reviewer chosen and its "Review Due Date" changed, in the "Edit Review" window with a due date changed, and in the enroll form, closing without a question (Fields): a close control
+  - "Close" in the other windows with a message box, with "Do not send email to Reviewer." ticked or the Subject of "Email Reviewer" changed (Fields): the question scenario 9 reads in "Thank Reviewer"
+  - Escape in "Edit Review" (Fields): asks as "Close" does in scenario 6
   - the second ends of covered controls: an edit changing only the review type (Rule 12), the XML exports of a review made without a review form (Rule 15), a logged decline (Rule 20)
   - "Resend Review Request" accepting a review due date equal to the response due date (Rule 9): the same date rule scenario 5 presses in "Add Reviewer"
+  - a reviewer whose previous-round row reads "Reviewer Thanked", at the top of the "Add Reviewer" list with "Reassign" (Rule 8): the same entry scenario 19 reads for a "Complete" one
   - an emptied due date refused in "Add Reviewer" and "Resend Review Request" (Fields): the "This field is required." other boxes answer with
   - a site time zone east of UTC (Settings, Rule 9): the proposed due dates are today plus the weeks set, as at UTC, where scenario 20 runs
   - the press's Internal Review stage running scenarios 1–12 as External Review does (Purpose; scenario 13 covers what differs)
@@ -1832,12 +1843,16 @@ Left out of the scenarios above, by reason:
   - A82 (a logged answer dropped without a word when the reviewer answered first; Rule 20)
   - A83 (the rows of the table in no fixed order; Rule 1)
   - OMP2 (the press's opening list mixing both stages' reviewers on its first page, and past 30 leaving some of the stage's own on no page; Rule 5)
+  - *Reviewer's review* A9 (the one-click link of an earlier email ended once the editor opens "Send Reminder"; Rule 13)
+  - *Submissions dashboard* A29 (a later submit reading "Review Viewed" at once when the editor had opened the window before; Rule 14c)
+  - Rules 15 and 20 with Actors rows 6 and 7, which record their fault themselves, with no entry here ("Log Response" and "Download Review Form" offered to a Section Editor, a Guest Editor and an assistant-level participant, and refused)
+  - Rule 14d, which records its two faults itself, with no entry here ("Confirm" turning a draft kept with "Save for Later" into the review, and "Confirm" on a "Request Declined" row)
+  - Side effects "Confirming a review" and "Confirming a request with no review", which record their fault themselves, with no entry here (the "Confirm" that completes a review missing from the activity log)
+  - Side effects "Automatic reminders" and "Unassigning/cancelling", which record their slips themselves, with no entry here ("to" twice in the log line; {OJS} "reivew" and "We apologize any inconvenience" in the notice)
 - **No seed**:
   - the automatic reminder emails from the principal contact at the configured day-offsets, with their "Reminder" and log stamps (Rule 13, Side effects, Settings)
   - {OJS} a section's default "Review Form" preselected in the Add Reviewer window (Rule 10, Settings): the seed sets no default review form on a section
-  - the reviewer role select when more than one reviewer group serves the stage (Fields): the seed creates no second reviewer group
   - "Show All {N} Authors" over the reviewer search (Rule 6): the seed builds no submission with more than four contributors
-  - the "Same institution as author" badge (Rule 6): seeded accounts and contributors carry no affiliation
 - **Owned by another feature**:
   - a review manager who also reviews the submission without being assigned to it, kept off its stages (Actors preamble; *Workflow screen & stage access*, its finding A4)
   - a participant whose role does not cover the review stage, such as a Copyeditor, meeting "You don't currently have access to that stage of the workflow." (Actors row 2; *Workflow screen & stage access*, scenario 3)
@@ -1851,7 +1866,9 @@ Left out of the scenarios above, by reason:
   - adding a suggested reviewer, and the window opened from a suggestion (Side effects, Settings; *Reviewer suggestions*)
   - the one-click keyed link in request and reminder emails (Settings; *Reviewer's review*)
   - an unassigned or cancelled reviewer staying in the submission's discussions (Side effects; *Tasks & discussions*)
-  - the reviewer's own file listed under "Reviewer Files" in the Read Review window, before the submit and after it (Rules 14b, 14c; *Reviewer's review*, scenarios 6 and 7)
+  - a cancelled reviewer who also holds another role on the submission, and their place under "Participants" (Rule 17; *Stage participants*)
+  - "View details" in the popover of a dashboard indicator, opening the window of a request with no review (Rule 14a; *Submissions dashboard*, scenario 9)
+  - a created reviewer absent from the public "Editorial Masthead" until they have completed a review (Side effects; *Journal identity & about pages*, scenario 9)
   - the "Information Center" window a "Reviewer Files" row's "More Information" opens, and the two alerts and the "Loading" an assistant-level participant meets there (Rule 14b; *Submission files*, its findings A3 and A27)
   - new reviewers no longer asked about competing interests once the "Competing Interests" policy is emptied (Settings; *Reviewer's review*, scenario 13)
   - what the reviewer's own pages show and refuse once an editor has confirmed, cancelled or re-sent their request (Rules 14d, 17; *Reviewer's review*)
@@ -3119,10 +3136,17 @@ assigned "Never assigned", with no figure under "Days since last review
 assigned". Live-probed 2026-12-29 (Rules 5–8; K2): "Search" without Enter, by
 email address, affiliation and interest; each slider's first value; the
 entries of assigned and locked reviewers, whose rating and interests are left
-out by the code (`canSelect`), not looked at on screen; the assigned entry's
+out by the code (`canSelect`), not looked at on screen; an Editor who is also
+a reviewer, with no assignment on the submission, locked; the assigned entry's
 look beside the others'; "Reassign" for a reviewer whose Round 1 row read
-"Complete" and "Select Reviewer" for one still at "Review Submitted". A thanked
-reviewer counts as confirmed by the code, not driven.
+"Complete" and "Select Reviewer" for one still at "Review Submitted". Driven
+2026-12-29 (Rule 8; OJS, one run; seeded reviews, the thank-you sent from the
+row's "Thank Reviewer" window): in Round 2's "Add Reviewer" list the reviewer
+whose Round 1 row read "Reviewer Thanked" stood at the top beside the one at
+"Complete", both with the notice and "Reassign"; the one at "Review Submitted"
+stood below a never-assigned reviewer, with no notice and "Select Reviewer".
+The "Reviewer Thanked" case was not driven on OMP, whose list is built by the
+same code.
 
 <a id="fn-d"></a>
 **d** — Add form shell: `ReviewerForm` (defaults: review method from context
@@ -3586,168 +3610,139 @@ roster accounts sign in with the username doubled as the password:
 `assistant.rita` the Funding Coordinator, `author.alex` the Author, and
 `reviewer.julia`, `reviewer.paul`, `reviewer.amara` and `reviewer.adam` the
 Reviewers (OMP splits julia/paul as External and amara/adam as Internal
-Reviewers). Submissions are scratch, built through `POST
-scenarios/submission` (scenarios.md) with `decisions:
-['sendExternalReview']` (OMP: `['skipInternalReview']` with
-`reviewRounds[].stage: 'external'`) for a submission in Round 1 and
-`reviewRounds[].reviewers[]` for the reviewer state (`invited`, `accepted`,
-`declined`, `completed`); the seed carries no files, so review files are
-uploaded through the round's Files for Review panel first; a reviewer
-named in the seed leaves the Add Reviewer search, so a scenario that adds
-through the screen keeps a spare reviewer out of the seed. Scratch journals
-come from `POST scenarios/context` with throwaway `users[]` (role keys
-`manager`, `editor`, `author`, `externalReviewer`, `funding`); the mail catcher is
-Mailpit, read by the recipient's address and, for a roster reviewer,
-scoped by the scratch submission's title. Overdue rows are produced with a
-passed due date rather than waited for. Per scenario: 1: a scratch
-journal (OMP: press) with a throwaway `editor` (OMP: a throwaway
-`manager`), an `author` who submits, and two throwaway
-`externalReviewer` accounts, both kept out of the round's seed and added
-on screen; the add's notices are read by an account no other test signs in
-as, and the second reviewer's mailbox, which must hold no request, is that
-test's alone. The acting account manages the journal and the two reviewers
-hold roles in it alone, so their rows offer
-"Login As" ([→ who may impersonate whom](U01-login-and-sessions.md#who-may-impersonate),
-read on the seeded journal's Reviewers table in that spec's scenario 8), and
-no account on the test install holds an authenticated ORCID iD (note
-f-a1), so no row offers "Send Review To ORCID". 2: a scratch journal with a
-throwaway `manager`, an `author`, a user holding `['externalReviewer',
-'manager']`, a second `externalReviewer` seeded `invited`, and thirty more
-throwaway `externalReviewer` accounts never assigned, so the opening list
-pages and one of them is the entry read. 3: a scratch
-journal; the fresh address is a throwaway mailbox never used before. 4: a
-scratch journal with a throwaway `author` to enroll and an
-`externalReviewer` for the control. 5: a scratch journal (OMP: press)
-with a throwaway `editor` (OMP: a throwaway `manager`), an `author` who
-submits, and a throwaway `externalReviewer` kept out of the round's seed;
-the seed carries no files, so nothing is uploaded. The inverted-date
-refusal's notice is a form-error notice the app hands to whichever of the
-signed-in account's pages loads next, so on the seeded journal a parallel
-test signed in as the same roster editor can take it before the scenario
-looks. 6: a scratch
-journal with a throwaway `externalReviewer` seeded
-`invited`, two files uploaded to the round before the edit; the files are
-read on the reviewer's step 1, which lists them before any answer while
-"Restrict File Access" is off, the scratch journal's install default
-(seed-facts.md; *Reviewer's review*, its Rule 7). 7: a scratch
-journal with three throwaway reviewers, two seeded `invited` and one
-`accepted`; one invited reviewer is given a past response date through
-the Edit window (the screen's only route to backdating, finding A17), and
-the accepted one past response and review dates the same way. 8: a
-roster reviewer seeded `invited`. 9: a
-scratch journal with `reviewForms[]` holding one active form, a throwaway
-reviewer seeded `accepted` who submits the review on their own screen with
-both comment blocks, and a second throwaway reviewer seeded `invited`
-without a review form, whose request's Review Details is opened. 10: a
-scratch journal with `reviewForms[]` holding one active form of two
-`smalltextfield` elements, the first `required: true`, the second
-`included: false`, and two
-throwaway `externalReviewer` accounts seeded `accepted`, each submitting
-the review on their own screen: the first without a review form, filling
-both comment blocks (a review seeded `completed` with `comments` carries
-the "For author and editor" block only, and no seed key sets the
-editor-only one), the second with `reviewForm` naming the form, answering
-both questions (a review seeded `completed` on a form saves no answers,
-finding A56); the first attaches "reviewer-report.pdf" under "Reviewer
-Files" on step 3 before the submit (*Reviewer's review*'s upload), and a
-third throwaway `externalReviewer` is seeded `invited` with `reviewForm`
-naming the same form. 16: on a press, a roster reviewer seeded `completed` with
-`comments`; on a journal, a scratch journal, because the Journal Manager
-switches off one of its recommendations, a setting every test on
-`publicknowledge` shares: a throwaway `manager`, `editor`, `author` and
-`externalReviewer`, the reviewer seeded `accepted` and submitting the
-review on their own screen with both comment blocks and "Accept
-Submission", the default recommendation (a review seeded `completed`
-carries the "For author and editor" block only, as in 10), and the
-Journal Manager signed in in a second browser context beside the
-Editor's, after the Editor's workflow page has loaded. 11: a
-scratch journal with two throwaway reviewers, one seeded `invited`, the
-other holding `['externalReviewer', 'funding']`, seeded `accepted` and
-assigned to the stage through `participants[]` as `funding`. 12: a scratch journal
-(OMP: press) with a throwaway `manager`, an `author` who submits, and a
-throwaway `externalReviewer` seeded `declined`; the refusal's and the
-resend's notices are read by an account no other test signs in as (as in
-5), and the submission's number in the activity log's line is the seeded
-submission's id. 13: a monograph seeded `decisions:
-['sendInternalReview']` with `reviewRounds[].stage: 'internal'`; "Send to
-External Review" recorded on screen. 14: 9's end state, plus a second reviewer seeded `completed` (the
-unread review opened from the dashboard); the press control
-on a monograph with a `completed` reviewer. 15: any seeded preprint. 17:
-`author.alex` submits, `reviewer.julia` seeded `invited`. 18:
-`assistant.rita` assigned through `participants[]` as `funding`,
-`reviewer.julia` seeded `invited`, `reviewer.paul` kept out of the seed
-as the second Reviewer the Coordinator adds from the opening list; the
-second submission, `assistant.rita` assigned the same way, holds
-`reviewer.julia` seeded `declined` and `reviewer.paul` seeded `accepted`
-and then cancelled through `editor.diana`'s "Cancel Reviewer" on screen
-before the Coordinator signs in (no scenario key seeds a cancelled
-assignment, scenarios.md). 19: `reviewer.julia` seeded `completed`
-on Round 1, "Mark as Complete" pressed in her Review Details window and
-"Create New Review Round" recorded on screen (the wizard belongs to
-*Review stage & rounds*); `reviewer.paul` is the never-assigned control.
-20: a scratch journal created with the `review` passthrough
-(`numWeeksPerResponse: 1`, `numWeeksPerReview: 2`, `defaultReviewMode:
-'open'`, `defaultReviewPublicVisibility: true`; scenarios.md "Configuring
-a scratch context") and a throwaway `externalReviewer` kept out of the
-round's seed; the control is a scratch submission on `publicknowledge`
-with a spare roster reviewer, the seeded journal being at the install
-defaults (seed-facts.md: both deadlines 4 weeks, "Anonymous
-Reviewer/Anonymous Author", "Publicly Show Reviewer Comments" off).
-21: a scratch journal (OMP: press) created with the `review` passthrough
-setting `competingInterests` to a policy text, a throwaway
-`externalReviewer` seeded `completed` (which records the "I do not have
-any competing interests" answer, scenarios.md `reviewRounds[]`), a
-second and a third seeded `invited` (the third for the bullet of each app
-that submits a review for the reviewer), and a fourth seeded `invited`
-who signs in, accepts on step 1 with "I do not have any competing
-interests", types both comments on step 3, {OJS} picks a recommendation, and
-presses "Save for Later" (the wizard is *Reviewer's review*; no scenario
-key seeds a draft), and a fifth seeded `invited` who signs in, accepts on
-step 1 with "I may have competing interests" and the statement (no
-scenario key seeds a declared statement), uploads the two files on step 3
-and deletes the first, with no "Save for Later", and a sixth seeded
-`invited` with `reviewForm` naming the journal's one active form, from
-`reviewForms[]` with two `smalltextfield` elements as in 10, who signs
-in, accepts on step 1 with "I do not have any competing interests",
-answers both questions on step 3 and presses "Save for Later"; the editor's
-"editor-notes.pdf" is uploaded in "Modify Review" on screen; the policy is emptied on screen in "Reviewer
-Guidance" (the screen is *Review setup & review forms*).
-Claim check 2026-08-02: scenario 1 driven end-to-end as a Section
-Editor (previously covered by other roles); scenarios 8–14 re-driven as a
-Section Editor on OJS with OMP twins for 9, 13 and 14; scenario 15 stands
-on the earlier OPS probe of the same date. Upstream-sync probe 2026-08-29
-(modify-reviews rework; OJS scratch journal + OMP publicknowledge press,
-manager role): scenarios 9, 10 and 14 re-driven on the reworked Review
-Details windows, and scenario 16 driven end-to-end on both apps. Test run 2026-09-12 (OJS and OMP): scenario 2's own-row read was
-dropped, because the manager-reviewer opening the editorial dashboard met
-"You don't currently have access to that stage of the workflow." with no
-panel on both apps (the reviewing-manager finding of *Workflow screen &
-stage access*, its A4); scenario 9's "Thank without email" runs on the
-second reviewer after their own accept and submit (the OMP suite; the OJS
-suite leaves that bullet undriven, since its earlier shape on the reverted
-row met finding A27); scenario 11 reads the removal notice by recipient
-and title (OJS) or body (OMP), never by subject (finding A26). Test run
-2026-09-13 (OJS and OMP): scenario 2's never-assigned entry is read after
-"Reviews completed" is cleared on the OMP suite, while the OJS suite still
-searches with the slider enabled (finding A28, note f-a28); neither
-asserts the "{N} active" badge either way (note c). Claim check 2026-09-17
-(OJS and OMP, after pkp/pkp-lib#13338): scenario 16 re-driven as a scratch
-journal's Journal Manager on a review submitted through the reviewer's own
-screens with both comment blocks, a file and {OJS} "Revisions Required";
-every bullet held, "Cancel" with nothing typed asking nothing, and "View
-changes" sitting behind the log row's "Settings" arrow. Test run
-2026-11-12 (OJS and OMP): scenario 5 runs on the scratch journal (press)
-above rather than with `editor.diana` on `publicknowledge`, and every
-bullet held there. Test run 2026-11-23 (OJS and OMP): scenario 10 runs on
-the scratch journal (press) above, its first reviewer submitting through
-their own screens with both comment blocks, the second on the two-question
-form; the first review's window showed both blocks, both of its PDF files
-and both of the second review's XML files downloaded, and every bullet
-held on both apps. Test run 2026-11-27 (OJS): scenario 16 runs on the
-scratch journal above, its reviewer submitting through their own screens
-with both comment blocks and "Accept Submission"; the refused save, the
-saved edit and the "For editor" comment's missing edit control showed as
-the scenario reads, and every bullet held.
+Reviewers). Submissions are scratch, built through `POST scenarios/submission`
+(scenarios.md) with `decisions: ['sendExternalReview']` (OMP:
+`['skipInternalReview']` with `reviewRounds[].stage: 'external'`) for a
+submission in Round 1 and `reviewRounds[].reviewers[]` for the reviewer state
+(`invited`, `accepted`, `declined`, `completed`). Review files are uploaded
+through the round's Files for Review panel first, or seeded with
+`reviewRounds[].files[]`. A reviewer named in the seed cannot be selected in
+"Add Reviewer" again, so a scenario that adds through the screen keeps a spare
+reviewer out of the seed. Scratch journals come from `POST scenarios/context`
+with throwaway `users[]` (role keys `manager`, `editor`, `sectionEditor`,
+`author`, `externalReviewer`); the mail catcher is Mailpit, read by the
+recipient's address and, for a roster reviewer, scoped by the scratch
+submission's title. Overdue rows are produced with a passed due date rather
+than waited for. A review with the editor-only comment, a file, a declared
+interest, answers on a form or a draft is made on the reviewer's own screens,
+because no seed key builds one: `completed` with `comments` carries the "For
+author and editor" block alone.
+
+Per scenario:
+
+- 1: a scratch journal (OMP: press) with a throwaway `editor` (OMP: a
+  throwaway `manager`), an `author` who submits, and two throwaway
+  `externalReviewer` accounts, both kept out of the round's seed and added on
+  screen; the add's notices are read by an account no other test signs in as,
+  and the second reviewer's mailbox, which must hold no request, is that
+  test's alone. The acting account manages the journal and the two reviewers
+  hold roles in it alone, so their rows offer "Login As" ([→ who may
+  impersonate whom](U01-login-and-sessions.md#who-may-impersonate)), and no
+  account on the test install holds an authenticated ORCID iD (note f-a1), so
+  no row offers "Send Review To ORCID".
+- 2: a scratch journal with a throwaway `manager`, an `author` with
+  `affiliation: 'Harbour University'`, a user holding
+  `['externalReviewer', 'manager']`, one `externalReviewer` seeded `invited`
+  and one `declined`, and thirty more throwaway `externalReviewer` accounts
+  never assigned, one of them with the author's `affiliation`, so the opening
+  list pages.
+- 3: a scratch journal; the fresh address is a throwaway mailbox never used
+  before. The created account stays on the install, so "pfresh" is free only
+  once: a suite types a family name of its own and expects "p" and that name
+  in small letters, and an interest word of its own in place of "limnology".
+- 4: a scratch journal with a throwaway `author` to enroll and an
+  `externalReviewer` for the control.
+- 5: a scratch journal (OMP: press) with a throwaway `editor` (OMP: a
+  throwaway `manager`), an `author` who submits, and a throwaway
+  `externalReviewer` kept out of the round's seed; no file is seeded or
+  uploaded. The inverted-date refusal's notice is a form-error notice the app
+  hands to whichever of the signed-in account's pages loads next, so on the
+  seeded journal a parallel test signed in as the same roster editor can take
+  it before the scenario looks.
+- 6: a scratch journal with `review: {reviewerAccessKeysEnabled: true}`,
+  `reviewForms[]` holding one active form, and a throwaway `externalReviewer`
+  seeded `invited` without a form; the round's two files are seeded with
+  `reviewRounds[].files[]`, which gives both to the seeded reviewer as "Add
+  Reviewer" does. Files uploaded to the round after the request stand unticked
+  in the row's "Edit" window (test run 2026-12-29, OJS), so a suite that
+  uploads them there ticks both and saves before the "Close" bullets. The
+  files are read on the reviewer's step 1, which lists them before any answer
+  while "Restrict File Access" is off, the scratch journal's install default
+  (seed-facts.md; *Reviewer's review*, its Rule 7).
+- 7: a scratch journal with three throwaway reviewers, two seeded `invited`
+  and one `accepted`; one invited reviewer is given a past response date
+  through the Edit window (the screen's only route to backdating, finding
+  A17), and the accepted one past response and review dates the same way.
+- 8: a roster reviewer seeded `invited`. The acting account is `editor.diana`
+  or `manager.maya`, never a Section Editor, whom "Log Response" refuses (Rule
+  20).
+- 9: a scratch journal with `reviewForms[]` holding one active form, a
+  throwaway reviewer seeded `accepted` who submits the review on their own
+  screen with both comment blocks, and a second throwaway reviewer seeded
+  `invited` without a review form.
+- 10: a scratch journal with `reviewForms[]` holding one active form of three
+  `elements[]`: a `smalltextfield` with `required: true` and a `description`,
+  a `smalltextfield` with `included: false`, and a `radiobuttons` with
+  `options`. Two throwaway `externalReviewer` accounts are seeded `accepted`,
+  each submitting the review on their own screen: the first without a review
+  form, with both comment blocks and "reviewer-report.pdf" under "Reviewer
+  Files" on step 3, the second with `reviewForm` naming the form. A third is
+  seeded `invited` with the same `reviewForm`. The Editor holds the role
+  `editor` or `manager`, the two the downloads work for (Rule 15).
+- 11: a scratch journal with two throwaway reviewers, one seeded `invited`,
+  the other `accepted`.
+- 12: a scratch journal (OMP: press) with
+  `review: {reviewerAccessKeysEnabled: true}`, a throwaway `manager`, an
+  `author` who submits, and a throwaway `externalReviewer` seeded `declined`;
+  the refusal's and the resend's notices are read by an account no other test
+  signs in as (as in 5), and the submission's number in the activity log's
+  line is the seeded submission's id.
+- 13: a monograph seeded `decisions: ['sendInternalReview']` with
+  `reviewRounds[].stage: 'internal'`; "Send to External Review" recorded on
+  screen.
+- 14: two reviewers seeded `completed`, each with a `recommendation`;
+  "Confirm" is pressed for the first on screen. The press control runs on a
+  monograph with a `completed` reviewer.
+- 15: any seeded preprint.
+- 16: a scratch journal (OMP: press) with a throwaway `editor` (OMP:
+  `manager`), an `author` and an `externalReviewer` seeded `accepted`, who
+  submits the review on their own screen with both comment blocks, the first
+  of several paragraphs, and {OJS} "Accept Submission".
+- 17: `author.alex` submits, `reviewer.julia` seeded `invited`.
+- 18: `assistant.rita` assigned through `participants[]` as `funding`,
+  `reviewer.julia` seeded `invited`, `reviewer.paul` kept out of the seed as
+  the second Reviewer the Coordinator adds from the opening list; the second
+  submission, `assistant.rita` assigned the same way, holds `reviewer.julia`
+  seeded `declined` and `reviewer.paul` seeded `accepted` and then cancelled
+  through `editor.diana`'s "Cancel Reviewer" on screen before the Coordinator
+  signs in (no scenario key seeds a cancelled assignment, scenarios.md).
+- 19: two roster reviewers seeded `completed` on Round 1, the first with
+  `confirmed: true`, and "Create New Review Round" recorded on screen (the
+  wizard belongs to *Review stage & rounds*); a third roster reviewer is the
+  never-assigned control. On a press the External pool of the roster holds two
+  reviewers, so the control there needs a throwaway one or a scratch press.
+- 20: a scratch journal created with the `review` passthrough
+  (`numWeeksPerResponse: 1`, `numWeeksPerReview: 2`,
+  `defaultReviewMode: 'open'`; scenarios.md "Configuring a scratch context")
+  and a throwaway `externalReviewer` kept out of the round's seed; the control
+  is a scratch submission on `publicknowledge` with a spare roster reviewer,
+  the seeded journal being at the install defaults (seed-facts.md: both
+  deadlines 4 weeks, "Anonymous Reviewer/Anonymous Author").
+- 21: a scratch journal (OMP: press) created with the `review` passthrough
+  setting `competingInterests` to a policy text and `reviewForms[]` holding
+  one active form of two `smalltextfield` elements, and six throwaway
+  `externalReviewer` accounts. The first is seeded `completed`, which records
+  the "I do not have any competing interests" answer. The other five are
+  seeded `invited`, the sixth with `reviewForm` naming the form; the fourth,
+  the fifth and the sixth sign in, accept on step 1 and fill step 3 as the
+  scenario's given says (the wizard is *Reviewer's review*; no scenario key
+  seeds a draft or a declared statement). The policy is emptied on screen in
+  "Reviewer Guidance" (the screen is *Review setup & review forms*).
+- 22: a scratch journal with a throwaway `manager`, an `author`, a user
+  holding `['sectionEditor', 'externalReviewer']`, assigned through
+  `participants[]` as `sectionEditor` and seeded `accepted` in the round, and
+  a second `externalReviewer` seeded `invited`; the review type is the install
+  default.
 
 <a id="fn-a1"></a>
 **f-a1** — `useReviewerManagerConfig.js::getItemActions`: the guard reads

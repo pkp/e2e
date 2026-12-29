@@ -2,39 +2,34 @@
 /**
  * @file playwright/tests/U27-reviewer-assignment.spec.js
  *
- * U27 — Reviewer assignment & management, OMP suite (spec:
- * docs/specs/U27-reviewer-assignment-and-management.md). One test per
- * canonical scenario the spec runs on a press, in OMP vocabulary (press,
- * monograph, External Review per the glossary; the reviewer roster splits
- * julia/paul → External, amara/adam → Internal): common scenarios 1–12,
- * 16–20 and 21 run on External Review, plus the OMP-specific stage-split scenario
- * 13 and the {OMP} control of scenario 14 as an absence test (no
- * recommendation surfaces on a press — OMP1 ✅). Scenario 15 is OPS-only.
- * S21's scratch press gets its "Competing Interests" policy through the
- * same `review` passthrough, and the scenario's own step empties it on
- * screen, plus an active review form of two text questions
- * (`reviewForms[]`, as S10's) that only its sixth reviewer's request
- * carries; its fourth reviewer's "Save for Later" draft (both comment
- * boxes) is made in that reviewer's own wizard (no scenario key seeds a
- * draft), as are its sixth reviewer's draft of the form's two answers,
- * its fifth reviewer's declared interest and step-3 files (two uploaded,
- * one deleted); the editor's file is uploaded in "Modify Review". The editor-side read window is the Vue "Review Details" modal with its
- * "Modify Review" partner (pkp/pkp-lib#13156 — Rules 14a/14b). S20's
- * scratch press is created with the context's `review` passthrough (the
- * press's Settings › Workflow › Review, never driven on screen). S10's
- * scratch press carries an active review form (`reviewForms[]`) that its
- * second reviewer answers in their own wizard (the first attaches
- * "reviewer-report.pdf" on step 3, a third request on the form stays
- * unanswered); the PDFs are read with the
- * app's own pdf.js (`pdfText`), the form review's XML files only after
- * the first review's PDFs (A49), never that review's PDFs (A55).
+ * U27 — Reviewer assignment & management, OMP suite on `stable-3_5_0` (spec:
+ * lines/stable-3_5_0/docs/specs/U27-reviewer-assignment-and-management.md).
+ * One test per canonical scenario the spec runs on a press, in OMP
+ * vocabulary (press, monograph, External Review, Series Editor per the
+ * glossary; the reviewer roster splits julia/paul → External, amara/adam →
+ * Internal): scenarios 1–12 and 16–22 run on External Review, scenario 13
+ * is the press's own stage split, and scenario 14 is its {OMP} control as an
+ * absence test (no recommendation surfaces on a press, OMP1). Scenario 15 is
+ * OPS-only.
+ *
+ * The editor's window on one review ("Read Review", "Review Details") is
+ * the shared `ReadReviewWindow`. The Editor role is played by a throwaway
+ * Press Manager on a scratch press, `manager.maya` on the seeded one.
+ *
+ * What the seed cannot build is made on the reviewer's own screens: a
+ * review with the editor-only comment or a file (S9, S10, S16), the answers
+ * on a form (S10, S21), a "Save for Later" draft and a declared interest
+ * (S21). S20's and S21's review setup and S6's and S12's one-click access
+ * come from the context's `review` passthrough; the "Competing Interests"
+ * policy is emptied on screen, as S21 says. The downloads are read with the
+ * app's own pdf.js (`pdfText`), a review's XML files after its PDFs (A49).
  *
  * Not covered, by register ID (the spec's Coverage section is the record of
  * everything else left out; 🐞 findings are never asserted as contract):
- * A1, A2, A4, A7, A12, A13, A15, A16, A17, A18, A19, A21, A22, A23,
- * A26, A28, A29, A30, A31, A32, A36, A38, A39, A42, A43, A44,
- * A45, A46, A47, A48, A49, A50, A51, A52, A53, A54, A55, A56, A57, A58,
- * A61, OMP2, OMP6.
+ * A1, A2, A4, A7, A12, A13, A15, A16, A17, A18, A19, A28, A36, A42, A43,
+ * A44, A45, A46, A47, A49, A50, A51, A54, A56, A57, A58, A61, A62, A64, A65,
+ * A66, A67, A68, A69, A70, A71, A72, A73, A74, A75, A76, A77, A78, A79, A80,
+ * A81, A82, A83, OMP2.
  *
  * Seeding: scenario endpoints only. Tests that read a server-fed notice
  * ("{name} was assigned…", "Reviewer removed.") or a reviewer's mailbox or
@@ -42,15 +37,12 @@
  * toast queue races under parallel workers; Mailpit is shared across fleets
  * and never cleared, so every mail claim is scoped by a unique throwaway
  * recipient, or by roster recipient plus the seeded title's tag, and every
- * silence claim is bounded by a positive control). The Review Details
- * windows' toasts ("Reviewer rating saved", "The review has been marked as
- * complete.") are client-emitted by the acting page and safe on a shared
- * user. All tests run in the parallel `omp` project — nothing here mutates
- * shared singletons.
+ * silence claim is bounded by a positive control). All tests run in the
+ * parallel `omp` project: nothing here mutates shared singletons.
  */
 const {test, expect} = require('../support/fixtures.js');
 const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
-const {getEmail} = require('../../../../shared/playwright/data/users.js');
+const {getEmail, getPassword} = require('../../../../shared/playwright/data/users.js');
 const {
     decisionButton,
     openEditorial,
@@ -59,7 +51,6 @@ const {
     openTasksPanel,
     closeTopModal,
     uploadRoundReviewFile,
-    participantPanel,
     selectRound,
     createNewReviewRound,
     workflowModal,
@@ -81,7 +72,6 @@ const {
     noFilesWarning,
     filesToBeReviewedGrid,
     reviewTypeRadio,
-    publicVisibilityBox,
     openReminder,
     revertDecision,
     closeRowMenu,
@@ -96,6 +86,7 @@ const {
     enrollSearchBox,
     enrollAutocomplete,
     reviewFormSelect,
+    reviewFormSelected,
     templateChooser,
     skipEmailBox,
     reassignButton,
@@ -110,6 +101,7 @@ const {
     openEditReview,
     saveEditReview,
     setEditReviewFile,
+    editReviewFileBox,
     isoDate,
     daysFromNow,
     pickDate,
@@ -117,45 +109,22 @@ const {
     dateAltField,
     completeReview,
     awaitTinyMce,
-    openReadReview,
-    rateReview,
-    markReviewComplete,
-    openModifyReview,
     pastWindowCloseSlot,
     pressTopClose,
-    openRowReviewDetails,
-    openModifyReviewWindow,
-    saveModifyReview,
-    cancelReviewDetails,
-    downloadReviewExport,
     pdfText,
     submitFormReview,
     fillReviewFormAnswers,
-    competingInterestsGroup,
-    declarationRadio,
-    typeCompetingInterests,
     competingInterestsBadge,
     DATE_TIME,
-    historyMilestones,
-    datedLine,
+    historyLines,
     appendToMessage,
     clearCompetingInterestsPolicy,
-    reviewDetailsText,
+    openRemoveReviewer,
+    sendRemoveReviewer,
     cancelReviewer,
-    reviewFormAnswer,
-    reviewerFilesGroup,
-    reviewerFileLinks,
-    downloadReviewerFile,
-    openReviewerFileMenu,
-    closeReviewerFileMenu,
-    uploadModifyReviewFile,
-    cancelModifyReview,
     reviewerStepFileRows,
     deleteReviewerStepFile,
-    modifyReviewDownloadButton,
-    downloadMenuEntries,
     pageNotices,
-    saveModifyReviewAndRefetch,
 } = require('../pages/ReviewerAssignmentPages.js');
 const {EditorialDashboardPage} = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
@@ -164,6 +133,11 @@ const {
     ReviewerAssignmentsPage,
     ReviewWizardPage,
 } = require('../../../../shared/playwright/pages/ReviewerPages.js');
+const {
+    ReadReviewWindow,
+    REVIEW_FORM_DOWNLOADS,
+} = require('../../../../shared/playwright/pages/ReadReviewPages.js');
+const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {UsersAccessPage} = require('../pages/UserInvitationPages.js');
 const {waitForJQueryIdle} = require('../../../../shared/playwright/support/legacy.js');
 const fs = require('fs');
@@ -186,6 +160,36 @@ function noticeReading(sentence) {
     return new RegExp(`^\\s*${sentence.source}\\s*×\\s*Close\\s*$`);
 }
 const ANY_REFUSAL = /There was an error \w+ the reviewer as review due date must be equal or greater than respon\w* due date\./;
+
+/** The browser's question when a changed legacy window is left (Rule 5a). */
+const CHANGED_QUESTION = 'The data on this form has changed. Do you wish to continue without saving?';
+
+/** A dated line of the review window, whole: "{step}: {date and time}". */
+function dated(step) {
+    return new RegExp(`^\\s*${step}: ${DATE_TIME}\\s*$`);
+}
+
+/** The lines of an open "History" window with this step, after its date and time. */
+function historyLine(historyModal, step) {
+    return historyLines(historyModal).filter({
+        hasText: new RegExp(`^\\s*${DATE_TIME}\\s*${step}\\s*$`),
+    });
+}
+
+/** The review link of a reviewer email's HTML body. */
+function reviewLinkOf(html) {
+    const link = (html || '').match(/href=["']([^"']*\/reviewer\/submission[^"']*)["']/);
+    expect(link, 'the email carries a review link').not.toBeNull();
+    return link[1].replace(/&amp;/g, '&');
+}
+
+/** The upload window's three steps, as its tabs read. */
+const UPLOAD_STEPS = ['1. Upload File', '2. Review Details', '3. Confirm'];
+
+/** An in-memory file for the review window's "Upload File". */
+function pdfPayload(name) {
+    return {name, mimeType: 'application/pdf', buffer: Buffer.from(`%PDF-1.4\n% ${name}\n%%EOF\n`)};
+}
 
 /** Parallel-safe unique tag: single alphanumeric token, ≤32 chars. */
 function makeTag(testInfo, scenarioKey) {
@@ -210,14 +214,14 @@ async function seedExternal(ompApi, tag, reviewers = [], extra = {}) {
  * Seed a scratch press (unique throwaway mailboxes / unshared toast queues)
  * with a manager, an author, and the given extra users, plus a monograph in
  * External Review round 1. `context` and `submission` extend the two seed
- * requests (review forms, participants).
+ * requests (review forms, participants), `author` the author's entry.
  */
 async function seedScratchPress(
     ompApi,
     tag,
     extraUsers,
     reviewers = [],
-    {context = {}, submission = {}} = {}
+    {context = {}, submission = {}, author: authorExtra = {}} = {}
 ) {
     const manager = `mgr${tag}`;
     const author = `au${tag}`;
@@ -225,7 +229,7 @@ async function seedScratchPress(
         tag,
         users: [
             {username: manager, roles: ['manager'], givenName: `Mgr${tag}`, familyName: 'Manager'},
-            {username: author, roles: ['author'], givenName: `Au${tag}`, familyName: 'Author'},
+            {username: author, roles: ['author'], givenName: `Au${tag}`, familyName: 'Author', ...authorExtra},
             ...extraUsers,
         ],
         ...context,
@@ -239,15 +243,6 @@ async function seedScratchPress(
         ...submission,
     });
     return {manager, author, seeded};
-}
-
-/**
- * The "Edit Review" window's OK, resolving once it closes: the page
- * object's, which presses once the window has stopped moving (a date pick's
- * calendar or a file box's "No Files Selected" slide).
- */
-async function saveEditWindow(editModal) {
-    await saveEditReview(editModal);
 }
 
 /**
@@ -282,6 +277,7 @@ test.describe('Reviewer assignment & management (U27)', () => {
         // silence needs a unique mailbox.
         const first = `rva${tag}`;
         const second = `rvb${tag}`;
+        const firstName = `First${tag} Reviewer`;
         const firstEmail = `${tag}one@mail.test`;
         const secondEmail = `${tag}two@mail.test`;
         const {manager, seeded} = await seedScratchPress(ompApi, tag, [
@@ -291,6 +287,10 @@ test.describe('Reviewer assignment & management (U27)', () => {
 
         const page = await (await asUser(manager)).newPage();
         const modal = await openEditorial(page, tag, seeded.submissionId);
+        const addWindow = page.getByRole('dialog', {name: 'Add Reviewer', exact: true});
+        const panelAdd = reviewerPanel(modal).getByRole('button', {name: 'Add Reviewer', exact: true});
+        const presetDate = isoDate(daysFromNow(28));
+        const changedDate = isoDate(daysFromNow(35));
 
         // "Add Reviewer": the window opens on "Locate a Reviewer" with no
         // request form and no submit button below the list (the search
@@ -304,13 +304,19 @@ test.describe('Reviewer assignment & management (U27)', () => {
             addModal.locator('iframe[id^="personalMessage"]')
         ).toBeHidden();
 
-        // Select the first reviewer: name and email show with a "Change"
-        // link, and the request form appears with the prefilled letter and
-        // the two due dates, preset from the press's review setup (4/4
-        // weeks on every seeded context — Rule 9).
-        await searchReviewerList(page, addModal, `First${tag}`);
-        await selectReviewerAndAwaitForm(page, addModal, `First${tag} Reviewer`);
-        await expect(addModal.getByText(firstEmail)).toBeVisible();
+        // Select the first reviewer: "Selected Reviewer" shows the name
+        // alone, without an email address, with a "Change" link, and the
+        // request form appears with the prefilled letter and the two due
+        // dates, preset from the press's review setup (4/4 weeks on every
+        // seeded context — Rule 9).
+        const pickFirst = async () => {
+            await searchReviewerList(page, addModal, `First${tag}`);
+            await selectReviewerAndAwaitForm(page, addModal, firstName);
+        };
+        await pickFirst();
+        await expect(addModal.getByText('Selected Reviewer')).toBeVisible();
+        await expect(addModal.locator('#selectedReviewerName')).toHaveText(firstName);
+        await expect(addModal.getByText(firstEmail)).toHaveCount(0);
         const changeLink = addModal.getByText('Change', {exact: true});
         await expect(changeLink).toBeVisible();
         await expect(
@@ -319,80 +325,84 @@ test.describe('Reviewer assignment & management (U27)', () => {
                 .last()
                 .locator('body')
         ).toContainText('I believe that you would serve as an excellent reviewer');
-        await expect(dateAltField(addModal, 'responseDueDate')).toHaveValue(
-            isoDate(daysFromNow(28))
-        );
-        await expect(dateAltField(addModal, 'reviewDueDate')).toHaveValue(
-            isoDate(daysFromNow(28))
-        );
+        await expect(dateAltField(addModal, 'responseDueDate')).toHaveValue(presetDate);
+        await expect(dateAltField(addModal, 'reviewDueDate')).toHaveValue(presetDate);
 
-        // "Change": the search shows again; select the same reviewer again.
+        // "Change": "Review Due Date" a week after its preset date, then
+        // "Change": the search shows again, nothing asks; the same reviewer
+        // selected again, the date is back at its preset.
+        await typeDate(addModal, 'reviewDueDate', daysFromNow(35));
+        const asked = [];
+        const onDialog = (dialog) => {
+            asked.push(dialog.message());
+            dialog.dismiss().catch(() => {});
+        };
+        page.on('dialog', onDialog);
         await changeLink.click();
         await expect(addModal.getByRole('searchbox').first()).toBeVisible();
         await expect(
             addModal.getByRole('button', {name: 'Add Reviewer', exact: true})
         ).toBeHidden();
-        await searchReviewerList(page, addModal, `First${tag}`);
-        await selectReviewerAndAwaitForm(page, addModal, `First${tag} Reviewer`);
-
-        // "Close" with a reviewer picked: the window's top-bar "Close"
-        // closes it at once, with no question asked, and no row is added
-        // (the panel's own "Add Reviewer" is the positive control for the
-        // row read); then "Add Reviewer" again and the first reviewer
-        // selected.
-        const addWindow = page.getByRole('dialog', {name: 'Add Reviewer', exact: true});
-        await expect(addWindow).toBeVisible();
-        const asked = await pressTopClose(page, addModal, 'dismiss');
-        await expect(addWindow).toHaveCount(0, {timeout: 20_000});
+        page.off('dialog', onDialog);
         expect(asked).toEqual([]);
-        await expect(
-            reviewerPanel(modal).getByRole('button', {name: 'Add Reviewer', exact: true})
-        ).toBeVisible();
-        await expect(reviewerRow(modal, `First${tag} Reviewer`)).toHaveCount(0);
-        await pastWindowCloseSlot(page);
-        addModal = await openAddReviewer(page, modal);
-        await searchReviewerList(page, addModal, `First${tag}`);
-        await selectReviewerAndAwaitForm(page, addModal, `First${tag} Reviewer`);
+        await pickFirst();
+        await expect(dateAltField(addModal, 'reviewDueDate')).toHaveValue(presetDate);
 
-        // "Close" after a date change: "Review Due Date" set a week after
-        // its preset date, typed as YYYY-MM-DD (the step does not check
-        // the calendar's screen-reader exposure, which this second window
-        // lacks, register finding A54). The top "Close" asks the changed-form question;
-        // "Cancel" keeps the window with the changed date; "Close" again
-        // and "OK" close it, and the Reviewers panel shows no row for the
-        // reviewer, on the page and after a reload (the panel's own "Add
-        // Reviewer" is the positive control for both row reads). Then
-        // "Add Reviewer" again and the first reviewer selected.
-        const changedDate = isoDate(daysFromNow(35));
-        await typeDate(addModal, 'reviewDueDate', daysFromNow(35));
-        const changedQuestion = 'The data on this form has changed. Do you wish to continue without saving?';
-        const keptAsked = await pressTopClose(page, addModal, 'dismiss');
-        expect(keptAsked).toEqual([changedQuestion]);
+        // Every close below: the window goes, and the panel (its own "Add
+        // Reviewer" is the positive control) has no row for the reviewer.
+        const closedWithNoRow = async () => {
+            await expect(addWindow).toHaveCount(0, {timeout: 20_000});
+            await expect(panelAdd).toBeVisible();
+            await expect(reviewerRow(modal, firstName)).toHaveCount(0);
+            await pastWindowCloseSlot(page);
+        };
+        const addAgainAndPickFirst = async () => {
+            addModal = await openAddReviewer(page, modal);
+            await pickFirst();
+        };
+
+        // "Close" with a reviewer picked: closes at once, nothing asks.
         await expect(addWindow).toBeVisible();
-        await expect(addWindow.getByText(firstEmail)).toBeVisible();
-        await expect(addWindow.getByText('Change', {exact: true})).toBeVisible();
+        expect(await pressTopClose(page, addModal, 'dismiss')).toEqual([]);
+        await closedWithNoRow();
+        await addAgainAndPickFirst();
+
+        // "Close" after a date change: "Review Due Date" a week after its
+        // preset, typed as YYYY-MM-DD (the step does not check the
+        // calendar's screen-reader exposure, which this second window
+        // lacks, register finding A54). It asks; "Cancel" keeps the window
+        // with the changed date; "Close" again and "OK" close it, and no
+        // row shows, on the page and after a reload.
+        await typeDate(addModal, 'reviewDueDate', daysFromNow(35));
+        expect(await pressTopClose(page, addModal, 'dismiss')).toEqual([CHANGED_QUESTION]);
+        await expect(addWindow).toBeVisible();
+        await expect(addModal.locator('#selectedReviewerName')).toHaveText(firstName);
         await expect(dateAltField(addModal, 'reviewDueDate')).toHaveValue(changedDate);
         await expect(
             addModal.locator('input[name="reviewDueDate-removed"]')
         ).toHaveValue(changedDate);
-        const closedAsked = await pressTopClose(page, addModal, 'accept');
-        expect(closedAsked).toEqual([changedQuestion]);
-        await expect(addWindow).toHaveCount(0, {timeout: 20_000});
-        await expect(
-            reviewerPanel(modal).getByRole('button', {name: 'Add Reviewer', exact: true})
-        ).toBeVisible();
-        await expect(reviewerRow(modal, `First${tag} Reviewer`)).toHaveCount(0);
+        expect(await pressTopClose(page, addModal, 'accept')).toEqual([CHANGED_QUESTION]);
+        await closedWithNoRow();
         await page.reload();
         await expect(
             modal.getByRole('heading', {name: /^Workflow:/}).first()
         ).toBeVisible({timeout: 20_000});
-        await expect(
-            reviewerPanel(modal).getByRole('button', {name: 'Add Reviewer', exact: true})
-        ).toBeVisible({timeout: 20_000});
-        await expect(reviewerRow(modal, `First${tag} Reviewer`)).toHaveCount(0);
-        addModal = await openAddReviewer(page, modal);
-        await searchReviewerList(page, addModal, `First${tag}`);
-        await selectReviewerAndAwaitForm(page, addModal, `First${tag} Reviewer`);
+        await expect(panelAdd).toBeVisible({timeout: 20_000});
+        await expect(reviewerRow(modal, firstName)).toHaveCount(0);
+
+        // "Close" after a change to "Review Type": "Open" chosen, the same
+        // question; "OK" closes and no row is added. Then the same with
+        // "Do not send email to Reviewer." ticked.
+        await addAgainAndPickFirst();
+        await reviewTypeRadio(addModal, 'Open').check();
+        await expect(reviewTypeRadio(addModal, 'Open')).toBeChecked();
+        expect(await pressTopClose(page, addModal, 'accept')).toEqual([CHANGED_QUESTION]);
+        await closedWithNoRow();
+        await addAgainAndPickFirst();
+        await skipEmailBox(addModal).check();
+        expect(await pressTopClose(page, addModal, 'accept')).toEqual([CHANGED_QUESTION]);
+        await closedWithNoRow();
+        await addAgainAndPickFirst();
 
         // The add: the notice, the "Request Sent" row (its "Response due:"
         // line is register finding A7, unasserted), the request email
@@ -403,10 +413,10 @@ test.describe('Reviewer assignment & management (U27)', () => {
             .click();
         await expect(
             page.getByText(
-                `First${tag} Reviewer was assigned to review this submission and sent an email notification.`
+                `${firstName} was assigned to review this submission and sent an email notification.`
             )
         ).toBeVisible({timeout: 20_000});
-        const row = reviewerRow(modal, `First${tag} Reviewer`);
+        const row = reviewerRow(modal, firstName);
         await expect(row).toBeVisible({timeout: 20_000});
         await expect(row).toContainText('Request Sent');
         const request = await pkpMail.find({
@@ -418,27 +428,26 @@ test.describe('Reviewer assignment & management (U27)', () => {
         expect(
             `${requestBody.Text || ''} ${requestBody.HTML || ''}`.replace(/\s+/g, ' ')
         ).toContain('I believe that you would serve as an excellent reviewer');
+        await pastWindowCloseSlot(page);
         const log = await openActivityLog(page);
         await expect(
             activityLogRow(log, 'has been assigned to review submission')
-        ).toContainText(`First${tag} Reviewer`);
+        ).toContainText(firstName);
         await log.getByRole('button', {name: 'Close', exact: true}).click();
         await expect(log).toBeHidden({timeout: 20_000});
 
         // "Editorial Notes": the row's "More Actions" menu lists, in
-        // order, only "Review Details", "Edit", "Unassign Reviewer",
-        // "Email Reviewer", "History", "Login As", "Editorial Notes" and
-        // "Log Response" (the whole menu, read as one list). Pressing
-        // "Editorial Notes" opens one text field under the audience
-        // guidance.
+        // order, only these eight entries (the whole menu, read as one
+        // list). Pressing "Editorial Notes" opens one text field above the
+        // audience guidance.
         const modal2 = await openEditorial(page, tag, seeded.submissionId);
-        const row2 = reviewerRow(modal2, `First${tag} Reviewer`);
+        const row2 = reviewerRow(modal2, firstName);
         const orderMenu = await openRowMenu(page, row2);
         await expect(menuEntries(orderMenu)).toHaveText([
             'Review Details',
+            'Email Reviewer',
             'Edit',
             'Unassign Reviewer',
-            'Email Reviewer',
             'History',
             'Login As',
             'Editorial Notes',
@@ -446,13 +455,20 @@ test.describe('Reviewer assignment & management (U27)', () => {
         ]);
         await closeRowMenu(page, row2, orderMenu);
         const notes = await openEditorialNotes(page, row2);
-        await expect(
-            notes.getByText(
-                'Record notes about this reviewer that you would like to make visible to other administrators, managers and all editors. Notes will be visible for future review assignments.'
-            )
-        ).toBeVisible();
-        await expect(notes.locator('iframe[id^="gossip"]')).toHaveCount(1);
+        const guidance = notes.getByText(
+            'Record notes about this reviewer that you would like to make visible to other administrators, managers and all editors. Notes will be visible for future review assignments.'
+        );
+        await expect(guidance).toBeVisible();
+        const notesBox = notes.locator('iframe[id^="gossip"]');
+        await expect(notesBox).toHaveCount(1);
+        await expect(notesBox).toBeVisible();
+        await expect(async () => {
+            const box = await notesBox.boundingBox();
+            const text = await guidance.boundingBox();
+            expect(box.y).toBeLessThan(text.y);
+        }).toPass({timeout: 10_000});
         await closeLegacyWindow(page, notes);
+        await pastWindowCloseSlot(page);
 
         // "Do not send email to Reviewer.": the second reviewer's add reads
         // "was not sent an email notification." and the row "Request Sent".
@@ -474,6 +490,7 @@ test.describe('Reviewer assignment & management (U27)', () => {
 
         // Control: the second reviewer's mailbox holds no request email —
         // bounded by a later Email Reviewer message to the same mailbox.
+        await pastWindowCloseSlot(page);
         await emailReviewer(page, secondRow, {
             subject: `Control ctl${tag}`,
             body: `Control body ctl${tag}.`,
@@ -491,24 +508,33 @@ test.describe('Reviewer assignment & management (U27)', () => {
         // Manager, and no seeded user may gain a role (PRINCIPLES A7).
         const assigned = `rva${tag}`;
         const lockedMgr = `rvb${tag}`;
+        const decliner = `rvc${tag}`;
         // Thirty more never-assigned reviewers push the pool past the
-        // list's page of 30 (the opening list pages; one of them is the
-        // entry read).
+        // list's page of 30 (the opening list pages). The eighth is the
+        // entry read; the ninth shares the author's affiliation.
         const pool = Array.from({length: 30}, (_, i) => ({
             username: `rp${String(i).padStart(2, '0')}${tag}`,
             roles: ['externalReviewer'],
             givenName: `Pool${String(i).padStart(2, '0')}${tag}`,
             familyName: 'Reviewer',
+            ...(i === 8 ? {affiliation: 'Harbour University'} : {}),
         }));
+        const poolEmail = `${tag}pool@mail.test`;
+        pool[7].email = poolEmail;
         const {manager, seeded} = await seedScratchPress(
             ompApi,
             tag,
             [
                 {username: assigned, roles: ['externalReviewer'], givenName: `Assigned${tag}`, familyName: 'Reviewer'},
                 {username: lockedMgr, roles: ['manager', 'externalReviewer'], givenName: `Locked${tag}`, familyName: 'Reviewer'},
+                {username: decliner, roles: ['externalReviewer'], givenName: `Refused${tag}`, familyName: 'Reviewer'},
                 ...pool,
             ],
-            [{username: assigned, status: 'invited'}]
+            [
+                {username: assigned, status: 'invited'},
+                {username: decliner, status: 'declined'},
+            ],
+            {author: {affiliation: 'Harbour University'}}
         );
 
         const page = await (await asUser(manager)).newPage();
@@ -518,9 +544,7 @@ test.describe('Reviewer assignment & management (U27)', () => {
         // The opening list: the submission's author named in bold above
         // it; the "Filters" sidebar's five sliders, each disabled until its
         // enable button is pressed; 30 entries above the "View additional
-        // pages" bar; enabling "Reviews completed" enables that slider; a
-        // never-assigned reviewer's entry shows the name, "0 active" and
-        // "Never assigned".
+        // pages" bar.
         await expect(authorName(addModal, `Au${tag} Author`)).toBeVisible();
         const sidebar = await openFiltersSidebar(addModal);
         const sliderTitles = [
@@ -530,6 +554,7 @@ test.describe('Reviewer assignment & management (U27)', () => {
             'Active reviews currently assigned',
             'Average days to complete review',
         ];
+        await expect(sidebar.locator('.pkpFilter--slider')).toHaveCount(sliderTitles.length);
         for (const title of sliderTitles) {
             const slider = filterSlider(sidebar, title);
             await expect(slider).toBeVisible();
@@ -545,38 +570,72 @@ test.describe('Reviewer assignment & management (U27)', () => {
         }
         await expect(listEntries(addModal)).toHaveCount(30);
         await expect(paginationBar(addModal)).toBeVisible();
+
+        // Enabling "Reviews completed" enables that slider (the others stay
+        // disabled); the same button, now "Clear filter: …", disables it.
+        // The name searches below run with the filter cleared: what a
+        // search shows while it stays enabled is register finding A28.
         const completedSlider = filterSlider(sidebar, 'Reviews completed');
         await filterEnableButton(completedSlider, 'Reviews completed').click();
         await expect(filterSliderInput(completedSlider)).toBeEnabled();
-        // The other four stay disabled (the enabled one is the control).
         await expect(filterSliderInput(filterSlider(sidebar, 'Rated at least'))).toBeDisabled();
-        // The never-assigned entry is read with the filter cleared again:
-        // with "Reviews completed" enabled, a name search for a
-        // never-assigned reviewer answers "No items found." (finding
-        // T-omp-1 of 2026-09-13, .reports/U27/test-omp-findings-2026-09-13.md).
         await filterClearButton(completedSlider, 'Reviews completed').click();
         await expect(filterSliderInput(completedSlider)).toBeDisabled();
+
+        // A never-assigned reviewer's entry: the name, the completed count
+        // "0" and "Never assigned", no "{N} active" badge.
+        const completedCount = (entry) => entry.locator('.listPanel__item--reviewer__complete');
         await searchReviewerList(page, addModal, `Pool07${tag}`);
         const poolEntry = reviewerListEntry(addModal, `Pool07${tag} Reviewer`);
+        await expect(listEntries(addModal)).toHaveCount(1);
         await expect(poolEntry).toBeVisible();
+        await expect(completedCount(poolEntry)).toHaveText('0');
         await expect(poolEntry).toContainText('Never assigned');
-        // "0 active": NOT asserted — the entry carries no "{N} active"
-        // badge at all for a reviewer with no active review; its brief
-        // shows the completed count "0" beside "Never assigned" (finding
-        // T-omp-2 of 2026-09-13).
+        await expect(poolEntry.getByText(/\d+ active/)).toHaveCount(0);
 
-        // The manager-reviewer is locked with the author-identity warning
-        // and no Select button; Unlock frees it, and the add goes through.
-        await searchReviewerList(page, addModal, `Locked${tag}`);
+        // The other ways to search: that reviewer's email address, and the
+        // shared affiliation in small letters, whose entry is badged; the
+        // "Clear search phrase" button brings the 30 entries back.
+        await searchReviewerList(page, addModal, poolEmail);
+        await expect(listEntries(addModal)).toHaveCount(1);
+        await expect(poolEntry).toBeVisible();
+        await searchReviewerList(page, addModal, 'harbour university');
+        const sameEntry = reviewerListEntry(addModal, `Pool08${tag} Reviewer`);
+        await expect(listEntries(addModal)).toHaveCount(1);
+        await expect(sameEntry.getByText('Same institution as author')).toBeVisible();
+        await addModal.getByRole('button', {name: 'Clear search phrase'}).click();
+        await expect(listEntries(addModal)).toHaveCount(30);
+        await expect(addModal.getByRole('searchbox').first()).toHaveValue('');
+
+        // A locked entry: the author-identity warning, no count, no "Never
+        // assigned", no Select button; "Unlock" shows all three; after a
+        // select and "Change" the entry is locked again; unlocked once
+        // more, the add goes through.
         const lockedEntry = reviewerListEntry(addModal, `Locked${tag} Reviewer`);
-        await expect(
-            lockedEntry.getByText(
-                'This reviewer is locked because they have been assigned a role which allows them to view the author\'s identity. Anonymous peer review can not be guaranteed. Would you like to unlock this reviewer anyway?'
-            )
-        ).toBeVisible();
-        await expect(selectButton(lockedEntry)).toHaveCount(0);
-        await lockedEntry.getByText('Unlock', {exact: true}).click();
-        await expect(selectButton(lockedEntry)).toBeVisible();
+        const expectLocked = async () => {
+            await searchReviewerList(page, addModal, `Locked${tag}`);
+            await expect(
+                lockedEntry.getByText(
+                    'This reviewer is locked because they have been assigned a role which allows them to view the author\'s identity. Anonymous peer review can not be guaranteed. Would you like to unlock this reviewer anyway?'
+                )
+            ).toBeVisible();
+            await expect(completedCount(lockedEntry)).toHaveCount(0);
+            await expect(lockedEntry.getByText('Never assigned')).toHaveCount(0);
+            await expect(selectButton(lockedEntry)).toHaveCount(0);
+        };
+        const unlock = async () => {
+            await lockedEntry.getByText('Unlock', {exact: true}).click();
+            await expect(selectButton(lockedEntry)).toBeVisible();
+            await expect(completedCount(lockedEntry)).toHaveText('0');
+            await expect(lockedEntry.getByText('Never assigned')).toBeVisible();
+        };
+        await expectLocked();
+        await unlock();
+        await selectReviewerAndAwaitForm(page, addModal, `Locked${tag} Reviewer`);
+        await addModal.getByText('Change', {exact: true}).click();
+        await expect(addModal.getByRole('searchbox').first()).toBeVisible();
+        await expectLocked();
+        await unlock();
         await selectReviewerAndAwaitForm(page, addModal, `Locked${tag} Reviewer`);
         await addModal
             .getByRole('button', {name: 'Add Reviewer', exact: true})
@@ -584,99 +643,168 @@ test.describe('Reviewer assignment & management (U27)', () => {
         const lockedRow = reviewerRow(modal, `Locked${tag} Reviewer`);
         await expect(lockedRow).toBeVisible({timeout: 20_000});
         await expect(lockedRow).toContainText('Request Sent');
+        await pastWindowCloseSlot(page);
 
-        // A reviewer already on the round cannot be selected again.
+        // Entries already on the round, the invited and the declined: the
+        // notice under a warning sign, no count, no Select button.
         addModal = await openAddReviewer(page, modal);
-        await searchReviewerList(page, addModal, `Assigned${tag}`);
-        const assignedEntry = reviewerListEntry(addModal, `Assigned${tag} Reviewer`);
-        await expect(
-            assignedEntry.getByText(
-                'This reviewer has already been assigned to this review round.'
-            )
-        ).toBeVisible();
-        await expect(selectButton(assignedEntry)).toHaveCount(0);
+        for (const name of [`Assigned${tag}`, `Refused${tag}`]) {
+            await searchReviewerList(page, addModal, name);
+            const entry = reviewerListEntry(addModal, `${name} Reviewer`);
+            const notice = entry.locator('.listPanel__item--reviewer__notice');
+            await expect(notice).toHaveCount(1);
+            await expect(notice).toHaveText(
+                /^\s*This reviewer has already been assigned to this review round\.\s*$/
+            );
+            await expect(notice.locator('svg')).toBeVisible();
+            await expect(completedCount(entry)).toHaveCount(0);
+            await expect(selectButton(entry)).toHaveCount(0);
+        }
 
-        // Own row: NOT asserted — on a press the manager-reviewer opening
-        // the same submission's review stage meets "You don't currently
-        // have access to that stage of the workflow." and no panel at all
-        // (finding T-omp-1, .reports/U27/test-omp-findings.md). Control:
-        // the Press Manager's menu on the first reviewer's row offers
-        // "Editorial Notes", and on the manager-reviewer's row too.
+        // Control: the signed-in manager owns no row, and their menu on the
+        // invited reviewer's row offers "Editorial Notes".
         await closeTopModal(page);
         await expect(addModal.getByRole('searchbox')).toHaveCount(0);
         const modal2 = await openEditorial(page, tag, seeded.submissionId);
         const assignedRow = reviewerRow(modal2, `Assigned${tag} Reviewer`);
+        await expect(assignedRow).toBeVisible();
+        await expect(reviewerRow(modal2, `Mgr${tag} Manager`)).toHaveCount(0);
         const assignedMenu = await openRowMenu(page, assignedRow);
         await expect(menuEntry(assignedMenu, 'Editorial Notes')).toBeVisible();
-        await closeRowMenu(page, assignedRow, assignedMenu);
-        const lockedRow2 = reviewerRow(modal2, `Locked${tag} Reviewer`);
-        const lockedMenu = await openRowMenu(page, lockedRow2);
-        await expect(menuEntry(lockedMenu, 'Editorial Notes')).toBeVisible();
     });
 
     test('S3: create a brand-new reviewer', async ({ompApi, asUser, pkpMail, browser}, testInfo) => {
         const tag = makeTag(testInfo, 'u27s3');
         const email = `${tag}new@mail.test`;
-        // Scratch press: the duplicate refusals are server-fed toasts, and
-        // the Press Manager's own username and address are the duplicates.
+        // "Suggest" builds the first letter of the given name and the
+        // family name; usernames are unique across the site, so the family
+        // name and the interest carry the tag.
+        const family = `Fr${tag}`;
+        const suggestedUsername = `pfr${tag}`;
+        const reviewerName = `Petra ${family}`;
+        const interest = `limnology${tag}`;
+        // Scratch press: the refusals are server-fed toasts, and the Press
+        // Manager's own username and address are the duplicates.
         const {manager, seeded} = await seedScratchPress(ompApi, tag, []);
         const managerEmail = `${manager}@mail.test`;
 
         const page = await (await asUser(manager)).newPage();
         const modal = await openEditorial(page, tag, seeded.submissionId);
-        const addModal = await openAddReviewer(page, modal);
+        let addModal = await openAddReviewer(page, modal);
 
-        // "Create New Reviewer": the account fields appear above the
-        // request form; no "Appear on the masthead" box, as reviewers are
-        // not listed on a new press (pkp/pkp-lib#13370, 2026-10-23).
-        await addModal.getByText('Create New Reviewer', {exact: true}).click();
-        const givenName = addModal.locator('input[name^="givenName"]').first();
+        // "Back to Search": a given name typed, the list shows again and
+        // nothing asks; the form opened again, the name is empty.
+        const givenName = addModal.locator('input[name="givenName[en]"]');
+        const createNew = addModal.getByText('Create New Reviewer', {exact: true});
+        await createNew.click();
         await expect(givenName).toBeVisible({timeout: 20_000});
-        await expect(addModal.getByRole('checkbox', {name: 'Appear on the masthead'})).toHaveCount(0);
-        // Control: one reviewer group serves the stage, so the create form
-        // shows no reviewer role select (the username field beside it is
-        // the positive control).
+        await awaitRequestFormReady(page, addModal);
+        await givenName.fill('Petra');
+        const asked = [];
+        const onDialog = (dialog) => {
+            asked.push(dialog.message());
+            dialog.dismiss().catch(() => {});
+        };
+        page.on('dialog', onDialog);
+        await addModal.getByText('Back to Search', {exact: true}).click();
+        await expect(addModal.getByRole('searchbox').first()).toBeVisible({timeout: 20_000});
+        await expect(givenName).toBeHidden();
+        page.off('dialog', onDialog);
+        expect(asked).toEqual([]);
+        await createNew.click();
+        await expect(givenName).toBeVisible({timeout: 20_000});
+        await expect(givenName).toHaveValue('');
+
+        // "Create New Reviewer": the account fields stand above the request
+        // form; no "Appear on the masthead" box. Control: one reviewer
+        // group serves the stage, so there is no reviewer role select
+        // either (the username field beside them is the positive control).
         const username = addModal.locator('input[name="username"]');
         await expect(username).toBeVisible();
+        await expect(addModal.getByRole('checkbox', {name: 'Appear on the masthead'})).toHaveCount(0);
         await expect(addModal.locator('select[name="userGroupId"]')).toHaveCount(0);
-
-        await givenName.fill(`New${tag}`);
-        await addModal.locator('input[name^="familyName"]').first().fill('Reviewer');
+        await awaitRequestFormReady(page, addModal);
+        await expect(async () => {
+            const account = await username.boundingBox();
+            const letter = await addModal.locator('iframe[id^="personalMessage"]').boundingBox();
+            expect(account.y).toBeLessThan(letter.y);
+        }).toPass({timeout: 10_000});
+        await givenName.fill('Petra');
+        await addModal.locator('input[name="familyName[en]"]').fill(family);
         const emailInput = addModal.locator('input[name="email"]');
         await emailInput.fill(email);
-
-        // "Suggest" fills a lowercase username proposal from the given name.
         await addModal.getByText('Suggest', {exact: true}).click();
-        await expect(username).toHaveValue(/^[a-z0-9]+$/, {timeout: 10_000});
-        const suggestedUsername = await username.inputValue();
-        await awaitRequestFormReady(page, addModal);
+        await expect(username).toHaveValue(suggestedUsername, {timeout: 10_000});
+
+        // "Reviewing Interests": the word typed and Enter pressed, it
+        // stands in the field as a tag.
+        const interestBox = addModal.locator('ul.tagit li.tagit-new input');
+        await interestBox.click();
+        await interestBox.pressSequentially(interest, {delay: 20});
+        await interestBox.press('Enter');
+        await expect(addModal.locator('ul.tagit .tagit-label')).toHaveText([interest]);
+
+        // What the form refuses: an empty given name, an address that is
+        // none, a username with a space.
+        const submit = addModal.getByRole('button', {name: 'Add Reviewer', exact: true});
+        const required = addModal.getByText('This field is required.').filter({visible: true});
+        await expect(required).toHaveCount(0);
+        await givenName.fill('');
+        await submit.click();
+        await expect(required).toHaveCount(1, {timeout: 10_000});
+        await expect(submit).toBeVisible();
+        await givenName.fill('Petra');
+        await emailInput.fill('petra.fresh');
+        await submit.click();
+        await expect(
+            addModal.getByText('Please enter a valid email address.').filter({visible: true})
+        ).toHaveCount(1, {timeout: 10_000});
+        await emailInput.fill(email);
+        await username.fill('petra fresh');
+        await submit.click();
+        await expect(
+            pageNotices(page).filter({
+                hasText: 'The username can contain only lower-case alphanumeric characters, underscores, and hyphens, and must begin and end with an alphanumeric character.',
+            })
+        ).toBeVisible({timeout: 20_000});
 
         // Duplicates refused: the manager's own username, then their own
         // address, each with its toast.
         await username.fill(manager);
-        await addModal
-            .getByRole('button', {name: 'Add Reviewer', exact: true})
-            .click();
+        await submit.click();
         await expect(
-            page.getByText('The selected username is already in use by another user.')
+            pageNotices(page).filter({hasText: 'The selected username is already in use by another user.'})
         ).toBeVisible({timeout: 20_000});
         await username.fill(suggestedUsername);
         await emailInput.fill(managerEmail);
-        await addModal
-            .getByRole('button', {name: 'Add Reviewer', exact: true})
-            .click();
+        await submit.click();
         await expect(
-            page.getByText('The selected email address is already in use by another user.')
+            pageNotices(page).filter({hasText: 'The selected email address is already in use by another user.'})
         ).toBeVisible({timeout: 20_000});
 
-        // The add: the row reads "Request Sent".
+        // The add: the one row, "Request Sent".
         await emailInput.fill(email);
-        await addModal
-            .getByRole('button', {name: 'Add Reviewer', exact: true})
-            .click();
-        const row = reviewerRow(modal, `New${tag} Reviewer`);
+        await submit.click();
+        const row = reviewerRow(modal, reviewerName);
         await expect(row).toBeVisible({timeout: 20_000});
         await expect(row).toContainText('Request Sent');
+        await expect(row).toHaveCount(1);
+        await pastWindowCloseSlot(page);
+
+        // The search by interest lists them.
+        addModal = await openAddReviewer(page, modal);
+        await searchReviewerList(page, addModal, interest);
+        await expect(reviewerListEntry(addModal, reviewerName)).toBeVisible();
+        await expect(listEntries(addModal)).toHaveCount(1);
+
+        // The press's users list shows the new account with the Reviewer
+        // role.
+        const access = new UsersAccessPage(page, tag);
+        await access.goto();
+        await access.searchUsers(family);
+        const userRow = access.userRow(family);
+        await expect(userRow).toBeVisible();
+        await expect(userRow).toContainText('External Reviewer');
 
         // The new address's mailbox holds the registration email (username
         // and password) and the review request.
@@ -695,15 +823,6 @@ test.describe('Reviewer assignment & management (U27)', () => {
         expect(passwordMatch).not.toBeNull();
         const password = passwordMatch[1];
         expect((full.HTML || full.Text).includes(suggestedUsername)).toBe(true);
-
-        // The press's users list shows the new account with the Reviewer
-        // role.
-        const access = new UsersAccessPage(page, tag);
-        await access.goto();
-        await access.searchUsers(`New${tag}`);
-        const userRow = access.userRow(`New${tag}`);
-        await expect(userRow).toBeVisible();
-        await expect(userRow).toContainText('External Reviewer');
 
         // First sign-in with the generated password lands on Change Password.
         const anonCtx = await browser.newContext({
@@ -746,9 +865,7 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await awaitRequestFormReady(page, addModal);
         await enrollAutocomplete(page, addModal, `Enrolee${tag}`);
         const asked = await pressTopClose(page, addModal, 'accept');
-        expect(asked).toEqual([
-            'The data on this form has changed. Do you wish to continue without saving?',
-        ]);
+        expect(asked).toEqual([CHANGED_QUESTION]);
         await expect(addModal.getByRole('heading', {name: 'Locate a Reviewer'})).toBeHidden({timeout: 20_000});
         await expect(
             reviewerPanel(modal).getByRole('button', {name: 'Add Reviewer', exact: true})
@@ -758,8 +875,7 @@ test.describe('Reviewer assignment & management (U27)', () => {
         addModal = await openAddReviewer(page, modal);
 
         // "Enroll Existing User": the form's heading, "Search By Name" and the
-        // one-option reviewer role select; no masthead box while reviewers are
-        // not listed (pkp/pkp-lib#13370).
+        // one-option reviewer role select; no "Appear on the masthead" box.
         await addModal.getByText('Enroll Existing User', {exact: true}).click();
         await expect(
             addModal.getByText('Enroll an Existing User as Reviewer')
@@ -771,8 +887,8 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await roleSelect.selectOption({label: 'External Reviewer'});
         await expect(addModal.getByRole('checkbox', {name: 'Appear on the masthead'})).toHaveCount(0);
 
-        // Submitting with the field empty: "This field is required." above
-        // it (A14 retired: the message now belongs to an empty submit).
+        // Submitting with the field empty: "This field is required."
+        // under the box.
         await awaitRequestFormReady(page, addModal);
         await addModal
             .getByRole('button', {name: 'Add Reviewer', exact: true})
@@ -793,12 +909,33 @@ test.describe('Reviewer assignment & management (U27)', () => {
             .click();
         await expect(required).toBeVisible({timeout: 10_000});
 
+        // Enter on a name typed, not picked: the notice "An existing user
+        // must be entered." and no row; the window stays open.
+        await enrollAutocomplete(page, addModal, `Enrolee${tag}`);
+        await enrollSearchBox(addModal).press('Enter');
+        await expect(
+            pageNotices(page).filter({hasText: 'An existing user must be entered.'})
+        ).toBeVisible({timeout: 20_000});
+        await expect(roleSelect).toBeVisible();
+        await expect(reviewerRow(modal, `Enrolee${tag} Person`)).toHaveCount(0);
+
         // The pick: the autocomplete offers users of the press with no
-        // reviewer role; picking one clears the message and the add goes
-        // through.
+        // reviewer role. The message shows again on an empty press, so its
+        // clearing is the pick's; then "Close" asks, "Cancel" keeps the
+        // window with the Author still in the box, and the add goes through.
+        await enrollSearchBox(addModal).fill('');
+        await addModal
+            .getByRole('button', {name: 'Add Reviewer', exact: true})
+            .click();
+        await expect(required).toBeVisible({timeout: 10_000});
         const suggestions = await enrollAutocomplete(page, addModal, `Enrolee${tag}`);
         await suggestions.getByText(`Enrolee${tag} Person`).first().click();
         await expect(required).toBeHidden();
+        await expect(enrollSearchBox(addModal)).toHaveValue(new RegExp(`Enrolee${tag} Person`));
+        const pickedValue = await enrollSearchBox(addModal).inputValue();
+        expect(await pressTopClose(page, addModal, 'dismiss')).toEqual([CHANGED_QUESTION]);
+        await expect(roleSelect).toBeVisible();
+        await expect(enrollSearchBox(addModal)).toHaveValue(pickedValue);
         await addModal
             .getByRole('button', {name: 'Add Reviewer', exact: true})
             .click();
@@ -895,17 +1032,29 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await expect(row).toHaveCount(1);
     });
 
-    test('S6: edit an assignment, reviewer is told', async ({ompApi, asUser, pkpMail}, testInfo) => {
+    test('S6: edit an assignment, reviewer is told', async ({ompApi, asUser, pkpMail, browser}, testInfo) => {
         const tag = makeTag(testInfo, 'u27s6');
         const reviewer = `rev${tag}`;
         const reviewerEmail = `${tag}rev@mail.test`;
         const fileA = `rfa${tag}.txt`;
         const fileB = `rfb${tag}.txt`;
+        const formTitle = `Form ${tag}`;
         const {manager, seeded} = await seedScratchPress(
             ompApi,
             tag,
             [{username: reviewer, roles: ['externalReviewer'], givenName: `Rev${tag}`, familyName: 'Reviewer', email: reviewerEmail}],
-            [{username: reviewer, status: 'invited'}]
+            [{username: reviewer, status: 'invited'}],
+            {
+                context: {
+                    review: {reviewerAccessKeysEnabled: true},
+                    reviewForms: [
+                        {
+                            title: formTitle,
+                            elements: [{question: `Question ${tag}`, type: 'textarea'}],
+                        },
+                    ],
+                },
+            }
         );
 
         const page = await (await asUser(manager)).newPage();
@@ -943,11 +1092,27 @@ test.describe('Reviewer assignment & management (U27)', () => {
         for (const name of [fileA, fileB]) {
             await setEditReviewFile(editModal, name, true);
         }
-        await saveEditWindow(editModal);
+        // The save closes the window with no notice (the refusal's has gone
+        // by itself first, so a zero read means what it says).
+        await expect(pageNotices(page)).toHaveCount(0, {timeout: 30_000});
+        await saveEditReview(editModal);
+        await waitForJQueryIdle(page);
+        await expect(pageNotices(page)).toHaveCount(0);
 
-        // The reviewer's side: the Tasks panel holds "Review pending." and
-        // "Review assignment updated.", and the mailbox the change notice.
-        const revPage = await (await asUser(reviewer)).newPage();
+        // The reviewer's side: the change notice's review link, opened
+        // signed out, asks for the login although one-click access is on;
+        // signed in, the Tasks panel holds "Review pending." and "Review
+        // assignment updated.".
+        const change = await pkpMail.find({
+            to: reviewerEmail,
+            subject: 'Your review assignment has been changed',
+        });
+        const revContext = await browser.newContext({storageState: {cookies: [], origins: []}});
+        const revPage = await revContext.newPage();
+        const login = new LoginPage(revPage);
+        await revPage.goto(reviewLinkOf((await pkpMail.fullMessage(change.ID)).HTML));
+        await login.expectForm();
+        await login.signIn(reviewer, getPassword(reviewer));
         await revPage.goto(`/index.php/${tag}/en/dashboard/reviewAssignments`);
         let tasks = await openTasksPanel(revPage);
         await expect(tasks.getByText('Review pending.').first()).toBeVisible();
@@ -955,10 +1120,6 @@ test.describe('Reviewer assignment & management (U27)', () => {
             tasks.getByText('Review assignment updated.').first()
         ).toBeVisible();
         await closeTopModal(revPage);
-        await pkpMail.find({
-            to: reviewerEmail,
-            subject: 'Your review assignment has been changed',
-        });
 
         // "Close" with a change: "Review Due Date" two weeks past the
         // original date and the top "Close": it asks "The data on this form
@@ -966,10 +1127,8 @@ test.describe('Reviewer assignment & management (U27)', () => {
         // keeps the window with the new date; "Close" again and "OK" close
         // it with the row unchanged; "Edit" again shows the date saved
         // before; "Close" with nothing changed closes at once.
-        const changedQuestion = 'The data on this form has changed. Do you wish to continue without saving?';
         // A fresh landing first: a calendar opened from a second Edit window
-        // on the same page never takes the day click (S7, run 4 of
-        // 2026-09-13).
+        // on the same page never takes the day click.
         await openEditorial(page, tag, seeded.submissionId);
         await expect(row).toContainText('Request Sent');
         const rowBefore = (await row.innerText()).replace(/\s+/g, ' ').trim();
@@ -977,11 +1136,11 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await expect(dateAltField(editModal, 'reviewDueDate')).toHaveValue(isoDate(daysFromNow(35)));
         await pickDate(page, editModal, 'reviewDueDate', daysFromNow(42));
         let asked = await pressTopClose(page, editModal, 'dismiss');
-        expect(asked).toEqual([changedQuestion]);
+        expect(asked).toEqual([CHANGED_QUESTION]);
         await expect(editModal.getByText('Review Type')).toBeVisible();
         await expect(dateAltField(editModal, 'reviewDueDate')).toHaveValue(isoDate(daysFromNow(42)));
         asked = await pressTopClose(page, editModal, 'accept');
-        expect(asked).toEqual([changedQuestion]);
+        expect(asked).toEqual([CHANGED_QUESTION]);
         await expect(editModal.getByText('Review Type')).toBeHidden({timeout: 20_000});
         await expect(row).toHaveText(rowBefore, {useInnerText: true});
         await pastWindowCloseSlot(page);
@@ -992,11 +1151,41 @@ test.describe('Reviewer assignment & management (U27)', () => {
         expect(asked).toEqual([]);
         await pastWindowCloseSlot(page);
 
-        // "Files To Be Reviewed": untick every file: "No Files Selected"
-        // appears; tick the first back: it disappears. Save.
+        // "Close" with another review type or form: each asks the same
+        // question; "OK" leaves the old type and "None / Free Form Review".
         editModal = await openEditReview(page, row);
+        const typeBefore = await editModal.getByRole('radio', {checked: true}).first().getAttribute('value');
+        await expect(reviewTypeRadio(editModal, 'Open')).not.toBeChecked();
+        await reviewTypeRadio(editModal, 'Open').check();
+        expect(await pressTopClose(page, editModal, 'accept')).toEqual([CHANGED_QUESTION]);
+        await expect(editModal.getByText('Review Type')).toBeHidden({timeout: 20_000});
+        editModal = await openEditReview(page, row);
+        await expect(reviewTypeRadio(editModal, 'Open')).not.toBeChecked();
+        await expect(editModal.getByRole('radio', {checked: true}).first()).toHaveAttribute('value', typeBefore);
+        await reviewFormSelect(editModal).selectOption({label: formTitle});
+        expect(await pressTopClose(page, editModal, 'accept')).toEqual([CHANGED_QUESTION]);
+        await expect(editModal.getByText('Review Type')).toBeHidden({timeout: 20_000});
+        editModal = await openEditReview(page, row);
+        await expect(reviewFormSelected(editModal)).toHaveText('None / Free Form Review');
+
+        // "Close" with other files ticked: every file unticked, "Close"
+        // closes at once with nothing asked, and "Edit" again shows them
+        // ticked as before.
         const boxes = editModal.locator('input[name="selectedFiles[]"]');
         await expect(boxes).toHaveCount(2);
+        for (const name of [fileA, fileB]) {
+            await expect(editReviewFileBox(editModal, name)).toBeChecked();
+            await setEditReviewFile(editModal, name, false);
+        }
+        expect(await pressTopClose(page, editModal, 'dismiss')).toEqual([]);
+        await expect(editModal.getByText('Review Type')).toBeHidden({timeout: 20_000});
+        editModal = await openEditReview(page, row);
+        for (const name of [fileA, fileB]) {
+            await expect(editReviewFileBox(editModal, name)).toBeChecked();
+        }
+
+        // "Files To Be Reviewed": untick every file: "No Files Selected"
+        // appears; tick the first back: it disappears. Save.
         const noFiles = editModal.getByText('No Files Selected');
         await expect(noFiles).toBeHidden();
         for (const name of [fileA, fileB]) {
@@ -1005,7 +1194,7 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await expect(noFiles).toBeVisible();
         await setEditReviewFile(editModal, fileA, true);
         await expect(noFiles).toBeHidden();
-        await saveEditWindow(editModal);
+        await saveEditReview(editModal);
 
         // The reviewer's files: "Respond to request" on their list opens
         // step 1, whose "Review Files" lists the first file alone (the
@@ -1037,6 +1226,7 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await revPage.goto(`/index.php/${tag}/en/dashboard/reviewAssignments`);
         tasks = await openTasksPanel(revPage);
         await expect(tasks.getByText('Review assignment updated.')).toHaveCount(1);
+        await revContext.close();
     });
 
     test('S7: remind an overdue reviewer', async ({ompApi, asUser, pkpMail}, testInfo) => {
@@ -1071,12 +1261,12 @@ test.describe('Reviewer assignment & management (U27)', () => {
         // dates; whether they should warn is open finding A17).
         const editModal = await openEditReview(page, row);
         await pickDate(page, editModal, 'responseDueDate', daysFromNow(-1));
-        await saveEditWindow(editModal);
+        await saveEditReview(editModal);
         // The accepted reviewer: both dates backdated the same way (the
         // review date one day past, the response date before it, so the
         // window's own rule holds). A fresh landing first: the calendar
-        // opened from a second Edit window on the same page never took
-        // the day click (run 4, 2026-09-13).
+        // opened from a second Edit window on the same page never takes
+        // the day click.
         const reviewDuePast = daysFromNow(-1);
         modal = await openEditorial(page, tag, seeded.submissionId);
         const acceptedEdit = await openEditReview(
@@ -1085,7 +1275,7 @@ test.describe('Reviewer assignment & management (U27)', () => {
         );
         await pickDate(page, acceptedEdit, 'responseDueDate', daysFromNow(-2));
         await pickDate(page, acceptedEdit, 'reviewDueDate', reviewDuePast);
-        await saveEditWindow(acceptedEdit);
+        await saveEditReview(acceptedEdit);
 
         // The row reads "Overdue" in red with "Response due: {date}" and
         // its button is "Send Reminder"; control: the on-schedule row reads
@@ -1093,7 +1283,7 @@ test.describe('Reviewer assignment & management (U27)', () => {
         modal = await openEditorial(page, tag, seeded.submissionId);
         const overdueRow = reviewerRow(modal, `Late${tag} Reviewer`);
         await expect(statusTitle(overdueRow, 'Overdue')).toHaveClass(/text-negative/);
-        await expect(overdueRow).toContainText('Response due:');
+        await expect(overdueRow).toContainText(`Response due: ${isoDate(daysFromNow(-1))}`);
         const reminderButton = overdueRow.getByRole('button', {
             name: 'Send Reminder',
         });
@@ -1104,20 +1294,16 @@ test.describe('Reviewer assignment & management (U27)', () => {
             onTimeRow.getByRole('button', {name: 'Send Reminder'})
         ).toHaveCount(0);
 
-        // "Review Reminder": the reviewer's name and address, the chooser
-        // preset to the reminder template, the message, and the schedule
-        // (reviewer not yet responded: Editor's Request + both due dates).
-        await reminderButton.click();
-        const reminderModal = page.locator('[data-cy="active-modal"]').last();
-        await expect(reminderModal.getByText('Review Schedule')).toBeVisible({
-            timeout: 20_000,
-        });
+        // "Review Reminder": the reviewer's name and address, the message
+        // under "Email to be sent to reviewer" with no choice of template,
+        // and the schedule (reviewer not yet responded: Editor's Request +
+        // both due dates).
+        const reminderModal = await openReminder(page, overdueRow);
         await expect(reminderModal.locator('input[name="reviewerName"]')).toHaveValue(
             `Late${tag} Reviewer <${overdueEmail}>`
         );
-        const chooser = templateChooser(reminderModal);
-        await expect(chooser).toBeVisible();
-        await expect(chooser.locator('option:checked')).toHaveText(/Remind/i);
+        await expect(reminderModal.getByText('Email to be sent to reviewer')).toBeVisible();
+        await expect(templateChooser(reminderModal)).toHaveCount(0);
         await expect(reminderModal.getByText("Editor's Request")).toBeVisible();
         await expect(
             reminderModal.getByText('Response Due Date').first()
@@ -1125,7 +1311,6 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await expect(
             reminderModal.getByText('Review Due Date').first()
         ).toBeVisible();
-        await awaitTinyMce(page, 'message');
         await reminderModal
             .getByRole('button', {name: 'Send Reminder', exact: true})
             .click();
@@ -1140,11 +1325,21 @@ test.describe('Reviewer assignment & management (U27)', () => {
             subject: 'A reminder to please complete your review',
         });
 
-        // …and History lists the Reviewer Reminded milestone (read BEFORE
-        // any response — its survival past one is open finding A15).
+        // …and "History" lists "Notified" and "Reminder", each after its
+        // date and time (read BEFORE any response: its survival past one
+        // is open finding A15).
         const historyModal = await openHistory(page, overdueRow);
-        await expect(historyModal.getByText('Reviewer Reminded:').first()).toBeVisible();
+        await expect(historyLine(historyModal, 'Notified')).toHaveCount(1);
+        await expect(historyLine(historyModal, 'Reminder')).toHaveCount(1);
         await closeLegacyWindow(page, historyModal);
+
+        // "Review Details" on the reminded request: the dated line reads
+        // "Reminded: …"; "Cancel" leaves the row "Overdue".
+        const review = new ReadReviewWindow(page);
+        await review.openFromMenu(overdueRow);
+        await expect(review.datedLine('Reminded')).toHaveText(dated('Reminded'));
+        await review.cancel();
+        await expect(statusTitle(overdueRow, 'Overdue')).toBeVisible();
 
         // The overdue review: the accepted reviewer's row reads "Overdue"
         // in red with "Review due: {date}" (no "Response due:" line — the
@@ -1222,9 +1417,9 @@ test.describe('Reviewer assignment & management (U27)', () => {
             .getByRole('button', {name: 'Log Response', exact: true})
             .click();
 
-        // The row reads Request Accepted with the review deadline.
+        // The row reads "Request Accepted" with "Review due: {date}".
         await expect(row).toContainText('Request Accepted', {timeout: 20_000});
-        await expect(row).toContainText('Review due');
+        await expect(row).toContainText(/Review due: \d{4}-\d{2}-\d{2}/);
 
         // Control: the entry is gone from the menu afterwards (bounded by
         // the reopened menu's other entries).
@@ -1234,7 +1429,7 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await closeRowMenu(page, row, menu2);
     });
 
-    test('S9: read, rate, mark complete, thank', async ({ompApi, asUser, pkpMail}, testInfo) => {
+    test('S9: read, rate, confirm, thank', async ({ompApi, asUser, pkpMail}, testInfo) => {
         const tag = makeTag(testInfo, 'u27s9');
         const shared = `Shared remarks ${tag} for author and editor.`;
         const priv = `Editoronly remarks ${tag}.`;
@@ -1267,13 +1462,13 @@ test.describe('Reviewer assignment & management (U27)', () => {
                 },
             }
         );
+        const title = `Submission ${tag}`;
         const reviewerName = `Done${tag} Reviewer`;
+        const secondName = `Wait${tag} Reviewer`;
 
         // The reviewer's Tasks panel holds "Review pending." (the positive
-        // control for its later clearing; read before the review is
-        // submitted, since the panel reads "No Items" right after the
-        // reviewer's own submit — finding T-omp-4); then the reviewer
-        // submits both comment blocks on their own screen.
+        // control for its later clearing); then the reviewer submits both
+        // comment blocks on their own screen.
         const revPage = await (await asUser(reviewer)).newPage();
         await revPage.goto(`/index.php/${tag}/en/dashboard/reviewAssignments`);
         let tasks = await openTasksPanel(revPage);
@@ -1287,120 +1482,77 @@ test.describe('Reviewer assignment & management (U27)', () => {
         const page = await (await asUser(manager)).newPage();
         let modal = await openEditorial(page, tag, seeded.submissionId);
         let row = reviewerRow(modal, reviewerName);
-        await expect(row).toContainText('Review Submitted');
+        const review = new ReadReviewWindow(page);
 
-        // "Read Review": the "Review Details" window opens with "Review
-        // Submitted: {date and time}" and the comments split into the two
-        // audiences ({OMP}: "For editor only"). The workflow modal's DOM is
-        // unmounted while this window is open, so every row claim waits
-        // for the window to close first.
-        let readModal = await openReadReview(page, modal, reviewerName);
-        await expect(readModal.getByText(/Review Submitted:/)).toBeVisible();
-        await expect(
-            readModal.getByText('For author and editor').first()
-        ).toBeVisible();
-        await expect(readModal.getByText(shared)).toBeVisible();
-        await expect(
-            readModal.getByText('For editor only').first()
-        ).toBeVisible();
-        await expect(readModal.getByText(priv)).toBeVisible();
+        // "Read Review": the window "Review: {title}" with the reviewer's
+        // name, the guidance, the dated line and the comments split into
+        // the two audiences ({OMP}: "For editor only").
+        await expect(statusTitle(row, 'Review Submitted')).toBeVisible();
+        await review.openFromRow(row);
+        await review.expectTitle(`Review: ${title}`);
+        await expect(review.reviewerName()).toHaveText(reviewerName);
+        await expect(review.form()).toContainText(
+            'Once this review has been read, press "Confirm" to indicate that the review process may proceed. If the reviewer has submitted their review elsewhere, you may upload the file below and then press "Confirm" to proceed.'
+        );
+        await expect(review.datedLine('Completed')).toHaveText(dated('Completed'));
+        await expect(review.comment('For author and editor')).toContainText(shared);
+        await expect(review.comment('For author and editor')).not.toContainText(priv);
+        await expect(review.comment('For editor only')).toContainText(priv);
 
-        // A star click saves inline with its toast; rateReview re-checks
-        // the stars, since the window's "viewed" answer arriving after the
-        // save puts them back to "No rating" on screen (A21).
-        await rateReview(page, readModal, 5);
+        // The row after the window closes: "Cancel" leaves it "Review
+        // Viewed", also after a reload.
+        await review.cancel();
+        await expect(statusTitle(row, 'Review Viewed')).toBeVisible({timeout: 20_000});
+        await page.reload();
+        await expect(statusTitle(row, 'Review Viewed')).toBeVisible({timeout: 30_000});
 
-        // Merely opening the window marked the review viewed (Rule 14a):
-        // closed without confirming anything, the row reads "Review
-        // Viewed", and it stays so after a reload.
-        await readModal
-            .getByRole('button', {name: 'Cancel', exact: true})
-            .click();
-        await expect(readModal).toBeHidden({timeout: 20_000});
-        await expect(row).toContainText('Review Viewed', {timeout: 20_000});
-        modal = await openEditorial(page, tag, seeded.submissionId);
-        row = reviewerRow(modal, reviewerName);
-        await expect(row).toContainText('Review Viewed');
-
-        // Reopen: the star is still selected.
-        readModal = await openReadReview(page, modal, reviewerName);
-        await expect(
-            readModal.getByRole('radio', {name: '5 out of 5 stars'})
-        ).toBeChecked();
-        await readModal
-            .getByRole('button', {name: 'Cancel', exact: true})
-            .click();
-        await expect(readModal).toBeHidden({timeout: 20_000});
-
-        // "Edit" after submission offers no "Review Form" select; control:
-        // the unanswered second row's "Edit" still offers it, and that row
-        // has no "Actions" button.
+        // "Edit" after submission offers no "Review Form" select. The
+        // unanswered row: no button in its "Actions" cell (the fourth
+        // column; the name is the row header, so it is the third cell; the
+        // "Type" cell before it holds the review-type button), and its
+        // "Edit" still offers the select.
+        await pastWindowCloseSlot(page);
         let editModal = await openEditReview(page, row);
-        await expect(editModal.getByText('Review Type')).toBeVisible();
         await expect(reviewFormSelect(editModal)).toHaveCount(0);
         await closeLegacyWindow(page, editModal);
-        const secondRow = reviewerRow(modal, `Wait${tag} Reviewer`);
-        await expect(secondRow.getByRole('button', {name: 'More Actions'})).toBeVisible();
-        await expect(
-            secondRow.getByRole('button', {name: /Send Reminder|Read Review|Thank Reviewer|Revert Decision/})
-        ).toHaveCount(0);
-        // The "Actions" cell (fourth column; the name is the row header, so
-        // it is the third cell) holds no button at all; the "Type" cell
-        // before it holds the review-type button.
+        const secondRow = reviewerRow(modal, secondName);
+        await expect(row.getByRole('cell').nth(2).getByRole('button', {name: 'Read Review', exact: true})).toBeVisible();
+        await expect(secondRow).toContainText('Request Sent');
         await expect(secondRow.getByRole('cell').nth(1).getByRole('button')).toHaveCount(1);
         await expect(secondRow.getByRole('cell').nth(2).getByRole('button')).toHaveCount(0);
         editModal = await openEditReview(page, secondRow);
         await expect(reviewFormSelect(editModal)).toBeVisible();
-        await expect(reviewFormSelect(editModal).locator('option', {hasText: `Form ${tag}`})).toHaveCount(1);
         await closeLegacyWindow(page, editModal);
 
-        // Review Details on the unanswered request: the second reviewer's
-        // "More Actions" › "Review Details" reads "Request Sent: {date and
-        // time}" on its dated line, and "Mark as Complete" sits disabled
-        // beside "This review is incomplete and cannot be marked as
-        // complete yet." (the first reviewer's window, pressed below, is
-        // the enabled control); "Cancel" leaves the row "Request Sent".
-        await pastWindowCloseSlot(page);
-        readModal = await openRowReviewDetails(page, secondRow);
-        await datedLine(readModal, 'Request Sent');
-        await expect(
-            readModal.getByRole('button', {name: 'Mark as Complete', exact: true})
-        ).toBeDisabled();
-        await expect(
-            readModal.getByText('This review is incomplete and cannot be marked as complete yet.', {exact: true})
-        ).toBeVisible();
-        await cancelReviewDetails(readModal);
-        await expect(statusTitle(secondRow, 'Request Sent')).toBeVisible({timeout: 20_000});
-        await pastWindowCloseSlot(page);
+        // "Review Details" on the unanswered request: the dated line reads
+        // "Notified: …"; "Cancel" leaves the row "Request Sent".
+        await review.openFromMenu(secondRow);
+        await review.expectTitle(`Review Details: ${title}`);
+        await expect(review.datedLine('Notified')).toHaveText(dated('Notified'));
+        await review.cancel();
+        await expect(statusTitle(secondRow, 'Request Sent')).toBeVisible();
 
-        // "Mark as Complete" asks "Mark this review as complete?"; confirming
-        // shows the toast; in the still-open window the button is disabled
-        // and "Modify Review" stays available; the row turns "Complete" and
-        // offers "Thank Reviewer" and "Revert Decision".
-        readModal = await openReadReview(page, modal, reviewerName);
-        await markReviewComplete(page, readModal);
-        await expect(
-            readModal.getByRole('button', {name: 'Mark as Complete', exact: true})
-        ).toBeDisabled();
-        await expect(
-            readModal.getByRole('button', {name: 'Modify Review', exact: true})
-        ).toBeEnabled();
-        await readModal
-            .getByRole('button', {name: 'Cancel', exact: true})
-            .click();
-        await expect(readModal).toBeHidden({timeout: 20_000});
-        await expect(row).toContainText('Complete', {timeout: 20_000});
+        // "Reviewer rating" and "Confirm": four stars, "Confirm": the
+        // window closes with no question and no notice, and the row turns
+        // "Complete" with "Thank Reviewer" and "Revert Decision".
+        await review.openFromRow(row);
+        await review.rate(4);
+        await review.confirm();
+        await expect(statusTitle(row, 'Complete')).toBeVisible({timeout: 20_000});
         await expect(row.getByRole('button', {name: 'Thank Reviewer'})).toBeVisible();
         await expect(row.getByRole('button', {name: 'Revert Decision'})).toBeVisible();
+        await waitForJQueryIdle(page);
+        await expect(pageNotices(page)).toHaveCount(0);
 
-        // Review Details on "Complete": the row's "More Actions" › "Review
-        // Details" reads "Review Completed: {date and time}" on its dated
-        // line (no "Review Submitted:" line any more); "Cancel"; the
-        // activity log records the completion.
-        readModal = await openRowReviewDetails(page, row);
-        await datedLine(readModal, 'Review Completed');
-        await expect(readModal.getByText('Review Submitted:')).toHaveCount(0);
-        await cancelReviewDetails(readModal);
+        // "Confirm" on a "Complete" row, from the menu's "Review Details":
+        // the same review with its four stars; the row stays "Complete",
+        // and the activity log names the confirm.
+        await review.openFromMenu(row);
+        await review.expectTitle(`Review Details: ${title}`);
+        await expect(review.comment('For author and editor')).toContainText(shared);
+        await review.expectRating(4);
+        await review.confirm();
+        await expect(statusTitle(row, 'Complete')).toBeVisible({timeout: 20_000});
         let log = await openActivityLog(page);
         await expect(activityLogRow(log, 'has confirmed a review')).toContainText(
             `Editor Mgr${tag} Manager has confirmed a review for the round 1 review for submission ${seeded.submissionId}.`
@@ -1409,13 +1561,11 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await expect(log).toBeHidden({timeout: 20_000});
 
         // The reviewer's side: "Review pending." is gone from the Tasks
-        // panel (the table bounds the read).
+        // panel (the panel's own heading bounds the read).
         await revPage.goto(`/index.php/${tag}/en/dashboard/reviewAssignments`);
         tasks = await openTasksPanel(revPage);
         await expect(tasks.getByText('Review pending.')).toHaveCount(0);
         await closeTopModal(revPage);
-        modal = await openEditorial(page, tag, seeded.submissionId);
-        row = reviewerRow(modal, reviewerName);
 
         // "Thank Reviewer": the notice, the "Reviewer Thanked" row, the
         // thank-you in the mailbox, and History's five dated milestones.
@@ -1426,161 +1576,108 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await expect(page.getByText('Thank you email sent to reviewer.')).toBeVisible({
             timeout: 20_000,
         });
-        await expect(row).toContainText('Reviewer Thanked', {timeout: 20_000});
+        await expect(statusTitle(row, 'Reviewer Thanked')).toBeVisible({timeout: 20_000});
         await pkpMail.find({
             to: reviewerEmail,
             subject: 'Thank you for your review',
         });
         let historyModal = await openHistory(page, row);
-        let milestones = await historyMilestones(historyModal);
-        expect(milestones.map((m) => m.name)).toEqual(
-            expect.arrayContaining(['Request Sent', 'Request Accepted', 'Review Submitted', 'Review Completed', 'Reviewer Thanked'])
-        );
+        for (const name of ['Assigned', 'Notified', 'Confirm', 'Completed', 'Acknowledged']) {
+            await expect(historyLine(historyModal, name)).toHaveCount(1);
+        }
         await closeLegacyWindow(page, historyModal);
 
-        // Review Details on "Reviewer Thanked": the dated line reads
-        // "Reviewer Thanked: {date and time}"; the date is noted.
-        await pastWindowCloseSlot(page);
-        readModal = await openRowReviewDetails(page, row);
-        const firstThanked = await datedLine(readModal, 'Reviewer Thanked');
-        await cancelReviewDetails(readModal);
+        // "Confirm" on a "Reviewer Thanked" row changes nothing there.
+        await review.openFromMenu(row);
+        await review.confirm();
+        await expect(statusTitle(row, 'Reviewer Thanked')).toBeVisible({timeout: 20_000});
 
-        // "Revert Decision" asks "Unconsider this Review"; confirming returns
-        // the thanked row to "Review Viewed" with no notice (the thank toast
-        // has expired first, so a zero read after the row's change means
-        // what it says); "Read Review" shows the comments unchanged and the
-        // dated line "Review Submitted: {date and time}"; the revert is
-        // logged; History ends at "Review Submitted", with no "Review
-        // Completed" and no "Reviewer Thanked".
-        await expect(page.getByText('Thank you email sent to reviewer.')).toBeHidden({
-            timeout: 20_000,
-        });
-        await expect(toasts(page)).toHaveCount(0);
-        await row.getByRole('button', {name: 'Revert Decision'}).click();
-        const dialog = page
-            .getByRole('dialog')
-            .filter({hasText: 'Unconsider this Review'});
-        await expect(dialog).toBeVisible({timeout: 10_000});
-        await dialog.getByRole('button', {name: 'OK'}).click();
-        await expect(row).toContainText('Review Viewed', {timeout: 20_000});
-        await expect(toasts(page)).toHaveCount(0);
-        readModal = await openReadReview(page, modal, reviewerName);
-        await expect(readModal.getByText(shared)).toBeVisible();
-        await expect(readModal.getByText(priv)).toBeVisible();
-        await datedLine(readModal, 'Review Submitted');
-        await expect(readModal.getByText(/Review Completed:|Reviewer Thanked:/)).toHaveCount(0);
-        await cancelReviewDetails(readModal);
+        // "Revert Decision", confirmed in "Unconsider this Review", returns
+        // the thanked row to "Review Viewed" with no notice (the thank
+        // toast has expired first, so a zero read after the row's change
+        // means what it says); the comments are unchanged; the revert is
+        // logged, and History still lists "Acknowledged".
+        await expect(pageNotices(page)).toHaveCount(0, {timeout: 30_000});
+        await revertDecision(page, row);
+        await expect(statusTitle(row, 'Review Viewed')).toBeVisible({timeout: 20_000});
+        await waitForJQueryIdle(page);
+        await expect(pageNotices(page)).toHaveCount(0);
+        await review.openFromRow(row);
+        await expect(review.comment('For author and editor')).toContainText(shared);
+        await expect(review.comment('For editor only')).toContainText(priv);
+        await review.cancel();
         log = await openActivityLog(page);
         await expect(activityLogRow(log, 'as unconsidered')).toContainText(
             `Mgr${tag} Manager has marked the round 1 review for submission ${seeded.submissionId} as unconsidered.`
         );
         await log.getByRole('button', {name: 'Close', exact: true}).click();
         await expect(log).toBeHidden({timeout: 20_000});
-        modal = await openEditorial(page, tag, seeded.submissionId);
-        row = reviewerRow(modal, reviewerName);
         historyModal = await openHistory(page, row);
-        milestones = await historyMilestones(historyModal);
-        expect(milestones.length).toBeGreaterThan(0);
-        expect(milestones[milestones.length - 1].name).toBe('Review Submitted');
-        expect(milestones.map((m) => m.name)).not.toContain('Review Completed');
-        expect(milestones.map((m) => m.name)).not.toContain('Reviewer Thanked');
+        await expect(historyLine(historyModal, 'Acknowledged')).toHaveCount(1);
         await closeLegacyWindow(page, historyModal);
 
-        // Marked complete again: "Read Review", "Mark as Complete" and
-        // confirm: the row reads "Reviewer Thanked" at once and offers
-        // "Revert Decision" alone, no "Thank Reviewer"; its "Review
-        // Details" reads "Reviewer Thanked:" with the date noted before the
-        // revert; History lists that "Reviewer Thanked" date again,
-        // followed by the new "Review Completed" one.
-        await pastWindowCloseSlot(page);
-        readModal = await openReadReview(page, modal, reviewerName);
-        await markReviewComplete(page, readModal);
-        await cancelReviewDetails(readModal);
+        // Confirmed again after the revert: "Reviewer Thanked" at once,
+        // with "Revert Decision" alone.
+        await review.openFromRow(row);
+        await review.confirm();
         await expect(statusTitle(row, 'Reviewer Thanked')).toBeVisible({timeout: 20_000});
         await expect(row.getByRole('button', {name: 'Revert Decision'})).toBeVisible();
         await expect(row.getByRole('button', {name: 'Thank Reviewer'})).toHaveCount(0);
-        readModal = await openRowReviewDetails(page, row);
-        expect(await datedLine(readModal, 'Reviewer Thanked')).toBe(firstThanked);
-        await cancelReviewDetails(readModal);
-        historyModal = await openHistory(page, row);
-        milestones = await historyMilestones(historyModal);
-        const names = milestones.map((m) => m.name);
-        const thankedAt = names.indexOf('Reviewer Thanked');
-        expect(thankedAt).toBeGreaterThanOrEqual(0);
-        expect(milestones[thankedAt].date).toBe(firstThanked);
-        expect(names.indexOf('Review Completed')).toBeGreaterThan(thankedAt);
-        await closeLegacyWindow(page, historyModal);
 
         // The second reviewer's review: their list still offers "Respond to
-        // request" on the submission (the request untouched by the editor's
-        // Review Details read); they accept and submit.
+        // request" on the submission (the editor's "Review Details" left
+        // the request untouched); they accept and submit.
         const secondPage = await (await asUser(second)).newPage();
         const secondList = new ReviewerAssignmentsPage(secondPage, tag);
         await secondList.goto('actionRequired');
         await expect(
-            secondList.rowAction(secondList.row(`Submission ${tag}`), 'Respond to request')
+            secondList.rowAction(secondList.row(title), 'Respond to request')
         ).toBeVisible();
-        await completeReview(secondPage, tag, seeded.submissionId, {
-            comment: `Second remarks ${tag}.`,
-        });
-        modal = await openEditorial(page, tag, seeded.submissionId);
-        const secondName = `Wait${tag} Reviewer`;
         const secondRemarks = `Second remarks ${tag}.`;
+        await completeReview(secondPage, tag, seeded.submissionId, {comment: secondRemarks});
+
+        // "Revert Decision" on "Complete": the row's status before the read
+        // is not checked (the editor opened its window before the review
+        // came: Submissions dashboard A29). "Confirm": "Complete"; reverted:
+        // "Review Submitted" with no notice, and still so after "Read
+        // Review", which shows the comments unchanged, and "Cancel".
+        modal = await openEditorial(page, tag, seeded.submissionId);
         const doneRow = reviewerRow(modal, secondName);
-        await expect(doneRow).toContainText('Review Submitted');
-
-        // "Revert Decision" on "Complete": "Read Review", "Mark as
-        // Complete" and confirm: the row reads "Complete"; "Revert
-        // Decision" and confirm "Unconsider this Review": the row returns
-        // to "Review Submitted" with no notice (the complete toast has
-        // expired first, so a zero read after the row's change means what
-        // it says), and "Read Review" shows the comments unchanged.
-        readModal = await openReadReview(page, modal, secondName);
-        await markReviewComplete(page, readModal);
-        await cancelReviewDetails(readModal);
-        await expect(doneRow).toContainText('Complete', {timeout: 20_000});
-        await expect(doneRow.getByRole('button', {name: 'Revert Decision'})).toBeVisible();
-        await expect(page.getByText('The review has been marked as complete.')).toBeHidden({
-            timeout: 20_000,
-        });
-        await expect(toasts(page)).toHaveCount(0);
+        await review.openFromRow(doneRow);
+        await review.confirm();
+        await expect(statusTitle(doneRow, 'Complete')).toBeVisible({timeout: 20_000});
+        await expect(pageNotices(page)).toHaveCount(0, {timeout: 30_000});
         await revertDecision(page, doneRow);
-        await expect(doneRow).toContainText('Review Submitted', {timeout: 20_000});
-        await expect(toasts(page)).toHaveCount(0);
-        readModal = await openReadReview(page, modal, secondName);
-        await expect(readModal.getByText(secondRemarks)).toBeVisible();
-        await cancelReviewDetails(readModal);
+        await expect(statusTitle(doneRow, 'Review Submitted')).toBeVisible({timeout: 20_000});
+        await waitForJQueryIdle(page);
+        await expect(pageNotices(page)).toHaveCount(0);
+        await review.openFromRow(doneRow);
+        await expect(review.comment('For author and editor')).toContainText(secondRemarks);
+        await review.cancel();
+        await expect(statusTitle(doneRow, 'Review Submitted')).toBeVisible();
 
-        // "Close" in "Thank Reviewer": "Read Review", "Mark as Complete"
-        // and confirm: the row reads "Complete" and offers "Thank
-        // Reviewer"; in its window "Many thanks." typed at the end of the
-        // message and "Do not send email to Reviewer." ticked, the top
-        // "Close" asks "The data on this form has changed. Do you wish to
-        // continue without saving?"; "Cancel" keeps the window with the
-        // changed message.
-        readModal = await openReadReview(page, modal, secondName);
-        await markReviewComplete(page, readModal);
-        await cancelReviewDetails(readModal);
+        // "Close" in "Thank Reviewer": "Many thanks." typed at the end of
+        // the message and "Do not send email to Reviewer." ticked, the top
+        // "Close" asks; "Cancel" keeps the window with the changed message.
+        await review.openFromRow(doneRow);
+        await review.confirm();
         await expect(statusTitle(doneRow, 'Complete')).toBeVisible({timeout: 20_000});
         await expect(doneRow.getByRole('button', {name: 'Thank Reviewer'})).toBeVisible();
         thankModal = await openThankReviewer(page, doneRow);
         await appendToMessage(page, 'message', 'Many thanks.');
         await skipEmailBox(thankModal).check();
-        const asked = await pressTopClose(page, thankModal, 'dismiss');
-        expect(asked).toEqual([
-            'The data on this form has changed. Do you wish to continue without saving?',
-        ]);
+        expect(await pressTopClose(page, thankModal, 'dismiss')).toEqual([CHANGED_QUESTION]);
         await expect(
             thankModal.getByRole('button', {name: 'Thank Reviewer', exact: true})
         ).toBeVisible();
         await expect(
             page.frameLocator('iframe[id^="message"]').last().locator('body')
         ).toContainText('Many thanks.');
-        await expect(skipEmailBox(thankModal)).toBeChecked();
 
         // Thank without email: with the box ticked, "Thank Reviewer" in the
         // window: the notice "Review marked as acknowledged. Email not
         // sent." and the row "Reviewer Thanked".
+        await expect(skipEmailBox(thankModal)).toBeChecked();
         const thanked = page.waitForResponse((r) =>
             r.url().includes('thank-reviewer') && r.request().method() === 'POST'
         );
@@ -1591,11 +1688,11 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await expect(
             page.getByText('Review marked as acknowledged. Email not sent.')
         ).toBeVisible({timeout: 20_000});
-        await expect(doneRow).toContainText('Reviewer Thanked', {timeout: 20_000});
+        await expect(statusTitle(doneRow, 'Reviewer Thanked')).toBeVisible({timeout: 20_000});
 
         // Control: the second reviewer's mailbox holds no thank-you (the
         // thank request's own answer bounds the read), while the first
-        // reviewer's holds one (found above).
+        // reviewer's holds one.
         expect(
             await pkpMail.count({to: `${second}@mail.test`, subject: 'Thank you for your review'})
         ).toBe(0);
@@ -1608,17 +1705,15 @@ test.describe('Reviewer assignment & management (U27)', () => {
         const tag = makeTag(testInfo, 'u27s10');
         const shared = `Shared remarks ${tag} for author and editor.`;
         const priv = `Editoronly remarks ${tag}.`;
-        // Scratch press with an active review form of two text questions,
-        // "Strengths" required and included in the message to author and
-        // "Concerns" neither. The first reviewer submits without a form, both comment
-        // blocks, on their own screen; the second, whose request carries
-        // the form, answers both questions on theirs (a review seeded
-        // `completed` on a form saves no answers, A56). The first attaches
-        // "reviewer-report.pdf" under step 3's "Reviewer Files" before the
-        // submit; a third reviewer's request on the same form is seeded
-        // unanswered.
+        // Scratch press with an active review form of three questions. The
+        // first reviewer submits without a form, both comment blocks and
+        // "reviewer-report.pdf" under step 3's "Reviewer Files", on their
+        // own screen; the second, whose request carries the form, answers
+        // it on theirs (a review seeded `completed` on a form saves no
+        // answers, A56); a third request on the same form stays unanswered.
         const formTitle = `Form ${tag}`;
         const strengths = 'A clear argument.';
+        const strengthsHelp = 'What does the work do well?';
         const concerns = 'Check the sample size.';
         const reportFile = 'reviewer-report.pdf';
         const first = `rva${tag}`;
@@ -1643,8 +1738,9 @@ test.describe('Reviewer assignment & management (U27)', () => {
                         {
                             title: formTitle,
                             elements: [
-                                {question: 'Strengths', type: 'smalltextfield', required: true},
+                                {question: 'Strengths', description: strengthsHelp, type: 'smalltextfield', required: true},
                                 {question: 'Concerns', type: 'smalltextfield', included: false},
+                                {question: 'Overall quality', type: 'radiobuttons', options: ['Good', 'Fair', 'Poor']},
                             ],
                         },
                     ],
@@ -1662,119 +1758,114 @@ test.describe('Reviewer assignment & management (U27)', () => {
             files: [reportFile],
         });
         const secondPage = await (await asUser(second)).newPage();
-        await submitFormReview(secondPage, tag, seeded.submissionId, {
-            Strengths: strengths,
-            Concerns: concerns,
-        });
+        await submitFormReview(
+            secondPage,
+            tag,
+            seeded.submissionId,
+            {Strengths: strengths, Concerns: concerns},
+            ['Fair']
+        );
 
         const page = await (await asUser(manager)).newPage();
-        const modal = await openEditorial(page, tag, seeded.submissionId);
-        let readModal = await openReadReview(page, modal, firstName);
-
-        // "Download Review Form": both PDFs of the first review download
-        // through the browser.
-        const authorPdf = await downloadReviewExport(page, readModal, 'Author-Only Sections Displayed (PDF)');
-        expect(authorPdf.suggestedFilename()).toMatch(/\.pdf$/i);
-        expect(fs.statSync(await authorPdf.path()).size).toBeGreaterThan(0);
-        const editorPdf = await downloadReviewExport(page, readModal, 'Editor Form Shows All Review Sections (PDF)');
-        expect(editorPdf.suggestedFilename()).toMatch(/\.pdf$/i);
-        expect(fs.statSync(await editorPdf.path()).size).toBeGreaterThan(0);
-
-        // The author-only PDF omits the editor-only remarks and shows the
-        // reviewer anonymized; control: the full PDF carries both comment
-        // blocks and the reviewer's name. Compared with whitespace
-        // removed (pdf.js may split a line into several text items).
+        let modal = await openEditorial(page, tag, seeded.submissionId);
+        const review = new ReadReviewWindow(page);
+        const download = async (label, extension) => {
+            const file = await review.downloadReview(label);
+            expect(file.suggestedFilename()).toMatch(new RegExp(`\\.${extension}$`, 'i'));
+            const path = await file.path();
+            expect(fs.statSync(path).size).toBeGreaterThan(0);
+            return path;
+        };
+        // Compared with whitespace removed: pdf.js may split a line into
+        // several text items.
         const flat = (text) => text.replace(/\s+/g, '');
-        const authorText = flat(await pdfText(page, await authorPdf.path()));
-        const editorText = flat(await pdfText(page, await editorPdf.path()));
+        const pdf = async (path) => flat(await pdfText(page, path));
+
+        // "Download Review Form": both PDFs of the first review download.
+        await review.openFromRow(reviewerRow(modal, firstName));
+        const authorText = await pdf(await download(REVIEW_FORM_DOWNLOADS.authorPdf, 'pdf'));
+        const editorText = await pdf(await download(REVIEW_FORM_DOWNLOADS.editorPdf, 'pdf'));
+
+        // The author-only file omits the editor-only remarks and calls the
+        // reviewer by a letter in place of their name; control: the full
+        // file carries both comment blocks and the reviewer's name.
         expect(editorText).toContain(flat(shared));
         expect(editorText).toContain(flat(priv));
         expect(editorText).toContain(flat(firstName));
         expect(authorText).toContain(flat(shared));
         expect(authorText).not.toContain(flat(priv));
         expect(authorText).not.toContain(`Free${tag}`);
-        expect(authorText).toMatch(/Reviewer:[A-Z]/);
 
-        // "Reviewer Files": the group lists "reviewer-report.pdf" alone; its
-        // name downloads the file, and its row's "More Actions" holds one
-        // entry, "More Information".
-        await expect(reviewerFileLinks(readModal)).toHaveText([reportFile]);
-        const {download: report, path: reportPath} = await downloadReviewerFile(page, readModal, reportFile);
+        // "Reviewer Files": the group lists "reviewer-report.pdf"; its name
+        // downloads the file; its arrow offers three entries.
+        await review.expectFiles([reportFile]);
+        const report = await review.downloadFile(reportFile);
         expect(report.suggestedFilename()).toBe(reportFile);
-        expect(fs.statSync(reportPath).size).toBeGreaterThan(0);
-        await expect(readModal).toBeVisible();
-        const fileMenu = await openReviewerFileMenu(page, readModal, reportFile);
-        await expect(menuEntries(fileMenu.menu)).toHaveText(['More Information']);
-        await closeReviewerFileMenu(fileMenu);
-        // (Positive control for the form request's missing heading below:
-        // this review's window carries the "Reviewer Comments" group.)
-        await expect(readModal.getByRole('group', {name: 'Reviewer Comments', exact: true})).toBeVisible();
+        expect(fs.statSync(await report.path()).size).toBeGreaterThan(0);
+        await expect(review.form()).toBeVisible();
+        const fileEntries = await review.fileActions(reportFile);
+        await expect(fileEntries.getByRole('link')).toHaveText(['More Information', 'Edit', 'Delete']);
+        // (The positive control for the form reviews' missing heading.)
+        await expect(review.commentsHeading()).toBeVisible();
 
-        // The form review, no "*": "Cancel", then the second reviewer's
-        // "Read Review": the window shows "Strengths" followed by "A clear
-        // argument." and "Concerns" followed by "Check the sample size."
-        // (also the positive control for the unanswered request's empty
-        // answers below), and neither question carries a "*", though
-        // "Strengths" is required: the form's two question headings read
-        // exactly "Strengths" and "Concerns", and the form's group, read
-        // once the answers have loaded in it, holds no "*" at all.
-        await cancelReviewDetails(readModal);
-        await pastWindowCloseSlot(page);
-        readModal = await openReadReview(page, modal, secondName);
-        const answeredForm = readModal.getByRole('group', {name: formTitle, exact: true});
-        await expect(reviewFormAnswer(answeredForm, 'Strengths')).toHaveText(strengths);
-        await expect(reviewFormAnswer(answeredForm, 'Concerns')).toHaveText(concerns);
-        await expect(answeredForm).toContainText(
-            new RegExp(`\\bStrengths\\s*${strengths.replace('.', '\\.')}\\s*Concerns\\s*${concerns.replace('.', '\\.')}`),
-            {useInnerText: true}
-        );
-        await expect(answeredForm.getByRole('heading', {level: 2})).toHaveText(['Strengths', 'Concerns']);
-        await expect(answeredForm).toContainText(strengths);
-        await expect(answeredForm).not.toContainText('*');
+        // The letter is the row's place in the "Reviewers" panel, read on a
+        // fresh landing: the window's own opening can reorder the rows.
+        await review.cancel();
+        modal = await openEditorial(page, tag, seeded.submissionId);
+        await expect(reviewerRow(modal, firstName)).toBeVisible();
+        const rowTexts = await reviewerPanel(modal).getByRole('row').filter({hasText: `${tag} Reviewer`}).allInnerTexts();
+        expect(rowTexts).toHaveLength(3);
+        const place = rowTexts.findIndex((text) => text.includes(firstName));
+        expect(authorText).toMatch(new RegExp(`Reviewer:${'ABC'[place]}(?![a-z])`));
 
-        // The review form's XML files: in the same window both XML entries
-        // download (fetched after the first review's PDFs, A49; this
-        // review's PDF entries are never pressed, A55). The author-only
-        // file lists "Strengths" with its answer and leaves "Concerns" out;
-        // control: the full file lists both questions with their answers.
-        const authorXml = await downloadReviewExport(page, readModal, 'Author-Only Sections Displayed (XML)');
-        expect(authorXml.suggestedFilename()).toMatch(/\.xml$/i);
-        const authorXmlText = fs.readFileSync(await authorXml.path(), 'utf8');
-        const editorXml = await downloadReviewExport(page, readModal, 'Editor Form Shows All Review Sections (XML)');
-        expect(editorXml.suggestedFilename()).toMatch(/\.xml$/i);
-        const editorXmlText = fs.readFileSync(await editorXml.path(), 'utf8');
-        expect(editorXmlText).toContain('Strengths');
-        expect(editorXmlText).toContain(strengths);
-        expect(editorXmlText).toContain('Concerns');
-        expect(editorXmlText).toContain(concerns);
-        expect(authorXmlText).toContain('Strengths');
-        expect(authorXmlText).toContain(strengths);
-        expect(authorXmlText).not.toContain('Concerns');
-        expect(authorXmlText).not.toContain(concerns);
+        // The form review: the second reviewer's "Read Review" shows each
+        // question with its answer, "*" on the required one alone, no form
+        // title and no "Reviewer Comments" heading.
+        await review.openFromRow(reviewerRow(modal, secondName));
+        await expect(review.questionLabel('Strengths')).toHaveText(/^\s*Strengths\s*\*\s*$/);
+        await expect(review.questionDescription('Strengths')).toContainText(strengthsHelp);
+        await expect(review.answerBox('Strengths')).toHaveValue(strengths);
+        await expect(review.questionLabel('Concerns')).toHaveText(/^\s*Concerns\s*$/);
+        await expect(review.answerBox('Concerns')).toHaveValue(concerns);
+        await expect(review.questionLabel('Overall quality')).toBeVisible();
+        for (const option of ['Good', 'Fair', 'Poor']) {
+            const radio = review.form().getByRole('radio', {name: option, exact: true});
+            await expect(radio).toBeVisible();
+            await expect(radio).toBeChecked({checked: option === 'Fair'});
+        }
+        await expect(review.form().getByText(formTitle)).toHaveCount(0);
+        await expect(review.commentsHeading()).toHaveCount(0);
 
-        // The form request not yet answered: "Cancel", then the third
-        // reviewer's "More Actions" › "Review Details": the form's title,
-        // then its two single-word questions "Strengths" and "Concerns" with
-        // nothing under either (the second review's window above showed
-        // the answers the same way), and no "Reviewer Comments" heading
-        // (the first review's window above carried it). The press's line
-        // under the title is not read: it names a journal (OMP6).
-        await cancelReviewDetails(readModal);
-        await pastWindowCloseSlot(page);
-        readModal = await openRowReviewDetails(page, reviewerRow(modal, thirdName));
-        await expect(readModal).toContainText(
-            new RegExp(`${formTitle}[\\s\\S]*\\bStrengths\\b[\\s\\S]*\\bConcerns\\b[\\s\\S]*Reviewer Files`),
-            {useInnerText: true}
-        );
-        await expect(readModal.getByRole('heading', {name: 'Strengths', exact: true})).toBeVisible();
-        await expect(readModal.getByRole('heading', {name: 'Concerns', exact: true})).toBeVisible();
-        await expect(reviewFormAnswer(readModal, 'Strengths')).toHaveCount(1);
-        await expect(reviewFormAnswer(readModal, 'Strengths')).toHaveText('');
-        await expect(reviewFormAnswer(readModal, 'Concerns')).toHaveCount(1);
-        await expect(reviewFormAnswer(readModal, 'Concerns')).toHaveText('');
-        await expect(readModal.getByRole('group', {name: 'Reviewer Comments', exact: true})).toHaveCount(0);
-        await expect(readModal.getByRole('heading', {name: 'Reviewer Comments', exact: true})).toHaveCount(0);
-        await expect(readModal.getByText('Reviewer Comments', {exact: true})).toHaveCount(0);
+        // The form review's files: all four entries download, the PDFs
+        // before the XMLs (A49). The author-only files list "Strengths"
+        // with its answer and leave "Concerns" out; the full ones list
+        // both with their answers.
+        const authorFormPdf = await pdf(await download(REVIEW_FORM_DOWNLOADS.authorPdf, 'pdf'));
+        const editorFormPdf = await pdf(await download(REVIEW_FORM_DOWNLOADS.editorPdf, 'pdf'));
+        const authorFormXml = flat(fs.readFileSync(await download(REVIEW_FORM_DOWNLOADS.authorXml, 'xml'), 'utf8'));
+        const editorFormXml = flat(fs.readFileSync(await download(REVIEW_FORM_DOWNLOADS.editorXml, 'xml'), 'utf8'));
+        for (const full of [editorFormPdf, editorFormXml]) {
+            for (const text of ['Strengths', strengths, 'Concerns', concerns]) {
+                expect(full).toContain(flat(text));
+            }
+        }
+        for (const authorOnly of [authorFormPdf, authorFormXml]) {
+            expect(authorOnly).toContain('Strengths');
+            expect(authorOnly).toContain(flat(strengths));
+            expect(authorOnly).not.toContain('Concerns');
+            expect(authorOnly).not.toContain(flat(concerns));
+        }
+
+        // The form request not yet answered: the dated line reads
+        // "Notified: …", with neither question and no "Reviewer Comments".
+        await review.cancel();
+        await review.openFromMenu(reviewerRow(modal, thirdName));
+        await expect(review.reviewerName()).toHaveText(thirdName);
+        await expect(review.datedLine('Notified')).toHaveText(dated('Notified'));
+        await expect(review.form().getByText('Strengths')).toHaveCount(0);
+        await expect(review.form().getByText('Concerns')).toHaveCount(0);
+        await expect(review.commentsHeading()).toHaveCount(0);
+        await review.cancel();
     });
 
     test('S11: unassign before, cancel after', async ({ompApi, asUser, pkpMail}, testInfo) => {
@@ -1788,15 +1879,14 @@ test.describe('Reviewer assignment & management (U27)', () => {
             tag,
             [
                 {username: unanswered, roles: ['externalReviewer'], givenName: `Unrow${tag}`, familyName: 'Reviewer', email: unansweredEmail},
-                {username: accepted, roles: ['externalReviewer', 'funding'], givenName: `Canrow${tag}`, familyName: 'Reviewer', email: acceptedEmail},
+                {username: accepted, roles: ['externalReviewer'], givenName: `Canrow${tag}`, familyName: 'Reviewer', email: acceptedEmail},
             ],
             [
                 {username: unanswered, status: 'invited'},
                 {username: accepted, status: 'accepted'},
-            ],
-            {submission: {participants: [{username: accepted, role: 'funding'}]}}
+            ]
         );
-        const title = `Submission ${tag}`;
+        const canName = `Canrow${tag} Reviewer`;
 
         // The unanswered reviewer's Tasks panel holds "Review pending."
         // before the unassign (the positive control for its clearing).
@@ -1810,21 +1900,14 @@ test.describe('Reviewer assignment & management (U27)', () => {
         const modal = await openEditorial(page, tag, seeded.submissionId);
 
         // Before a response the entry reads "Unassign Reviewer"; the window
-        // shows the chooser above the notice and the skip box; removing
-        // deletes the row outright with "Reviewer removed.".
+        // shows the notice with no choice of template and the skip box;
+        // removing deletes the row outright with "Reviewer removed.".
         const unRow = reviewerRow(modal, `Unrow${tag} Reviewer`);
-        const unMenu = await openRowMenu(page, unRow);
-        await menuEntry(unMenu, 'Unassign Reviewer').click();
-        const unassignModal = page.locator('[data-cy="active-modal"]').last();
-        await expect(
-            unassignModal.getByText('Choose a predefined message to use')
-        ).toBeVisible({timeout: 20_000});
-        await expect(templateChooser(unassignModal)).toBeVisible();
-        await expect(skipEmailBox(unassignModal)).toBeVisible();
-        await awaitTinyMce(page, 'personalMessage');
-        await unassignModal
-            .getByRole('button', {name: 'Unassign Reviewer', exact: true})
-            .click();
+        const unassignForm = await openRemoveReviewer(page, unRow, 'Unassign Reviewer');
+        await expect(unassignForm.getByText('Email to be sent to reviewer')).toBeVisible();
+        await expect(templateChooser(unassignForm)).toHaveCount(0);
+        await expect(skipEmailBox(unassignForm)).toBeVisible();
+        await sendRemoveReviewer(page, unassignForm, 'Unassign Reviewer');
         await expect(page.getByText('Reviewer removed.')).toBeVisible({
             timeout: 20_000,
         });
@@ -1832,36 +1915,28 @@ test.describe('Reviewer assignment & management (U27)', () => {
             reviewerPanel(modal).getByText(`Unrow${tag} Reviewer`)
         ).toHaveCount(0);
 
-        // The unassigned reviewer's side: the removal notice (matched by
-        // its body — the subject it arrives under is the cancel notice's,
-        // finding T-omp-2, never asserted), and no "Review pending." in the
-        // Tasks panel any more.
+        // The unassigned reviewer's side: the email, and no "Review
+        // pending." in the Tasks panel any more.
         await pkpMail.find({
             to: unansweredEmail,
-            contains: 'removed from the reviewer assignment',
+            subject: 'Request for Review Cancelled',
         });
         await revPage.goto(`/index.php/${tag}/en/dashboard/reviewAssignments`);
         tasks = await openTasksPanel(revPage);
         await expect(tasks.getByText('Review pending.')).toHaveCount(0);
 
-        // After a response the same entry reads "Cancel Reviewer", with its
-        // own chooser; the row stays as "Request Cancelled" (tooltip: "The
-        // editor cancelled this review request."), its menu offers
-        // "Reinstate Reviewer" in place of "Review Details", "Edit" and the
-        // cancel entry, and the reviewer's mailbox holds the cancel notice.
-        const canRow = reviewerRow(modal, `Canrow${tag} Reviewer`);
+        // After a response the same entry reads "Cancel Reviewer"; the
+        // row stays as "Request Cancelled" (tooltip: "The editor cancelled
+        // this review request."), its menu offers "Reinstate Reviewer" in
+        // place of "Review Details", "Edit" and the cancel entry, and the
+        // reviewer's mailbox holds the same email.
+        const canRow = reviewerRow(modal, canName);
         const canMenu = await openRowMenu(page, canRow);
+        await expect(menuEntry(canMenu, 'Cancel Reviewer')).toBeVisible();
         await expect(menuEntry(canMenu, 'Unassign Reviewer')).toHaveCount(0);
-        await menuEntry(canMenu, 'Cancel Reviewer').click();
-        const cancelModal = page.locator('[data-cy="active-modal"]').last();
-        await expect(
-            cancelModal.getByText('Choose a predefined message to use')
-        ).toBeVisible({timeout: 20_000});
-        await expect(templateChooser(cancelModal)).toBeVisible();
-        await awaitTinyMce(page, 'personalMessage');
-        await cancelModal
-            .getByRole('button', {name: 'Cancel Reviewer', exact: true})
-            .click();
+        await closeRowMenu(page, canRow, canMenu);
+        const cancelForm = await openRemoveReviewer(page, canRow, 'Cancel Reviewer');
+        await sendRemoveReviewer(page, cancelForm, 'Cancel Reviewer');
         await expect(
             page.locator('.app__notifications .pkpNotification').filter({hasText: 'Reviewer cancelled.'})
         ).toBeVisible({timeout: 30_000});
@@ -1882,20 +1957,36 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await closeRowMenu(page, canRow, menu);
         await pkpMail.find({
             to: acceptedEmail,
-            subject: 'has been cancelled',
-            contains: title,
+            subject: 'Request for Review Cancelled',
         });
 
-        // Participants: the stage's Participants panel still lists the
-        // cancelled reviewer as a Funding coordinator.
-        const participants = participantPanel(modal);
-        await expect(participants.getByText(`Canrow${tag} Reviewer`)).toBeVisible();
-        await expect(
-            participants.locator('*', {hasText: `Canrow${tag} Reviewer`}).getByText(/Funding coordinator/i).first()
-        ).toBeVisible();
+        // The activity log: one "cleared" line for each reviewer.
+        const log = new ActivityLogWindow(page, new WorkflowPage(page, tag));
+        const eventsWith = async (text) =>
+            (await log.historyLines()).map((line) => line.event).filter((event) => event.includes(text)).sort();
+        await pastWindowCloseSlot(page);
+        await log.open();
+        await expect.poll(() => eventsWith('has been cleared')).toEqual(
+            [canName, `Unrow${tag} Reviewer`].map(
+                (name) => `The round 1 review by ${name} for submission ${seeded.submissionId} has been cleared.`
+            )
+        );
+        await log.close();
 
-        // Reinstate: the notice, the row back in its dated state, the
-        // reinstate notice in the mailbox.
+        // The cancelled reviewer in the search: the notice and no Select
+        // button; the top "Close".
+        const addModal = await openAddReviewer(page, modal);
+        await searchReviewerList(page, addModal, `Canrow${tag}`);
+        const canEntry = reviewerListEntry(addModal, canName);
+        await expect(
+            canEntry.getByText('This reviewer has already been assigned to this review round.')
+        ).toBeVisible();
+        await expect(selectButton(canEntry)).toHaveCount(0);
+        await pressTopClose(page, addModal, 'accept');
+        await expect(page.getByRole('dialog', {name: 'Add Reviewer', exact: true})).toHaveCount(0, {timeout: 20_000});
+
+        // "Reinstate Reviewer": the notice, the row back in its dated
+        // state, the reinstate notice in the mailbox, and the log's line.
         menu = await openRowMenu(page, canRow);
         await menuEntry(menu, 'Reinstate Reviewer').click();
         const reinstateModal = page.locator('[data-cy="active-modal"]').last();
@@ -1913,6 +2004,12 @@ test.describe('Reviewer assignment & management (U27)', () => {
             to: acceptedEmail,
             subject: 'Can you still review something for',
         });
+        await pastWindowCloseSlot(page);
+        await log.open();
+        await expect.poll(() => eventsWith('has been reinitiated')).toEqual([
+            `The round 1 review by ${canName} for submission ${seeded.submissionId} has been reinitiated.`,
+        ]);
+        await log.close();
 
         // Control: the reinstated row's menu again offers "Review Details",
         // "Edit" and "Cancel Reviewer", with no "Reinstate Reviewer".
@@ -1924,7 +2021,7 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await closeRowMenu(page, canRow, menu);
     });
 
-    test('S12: decline, then ask again', async ({ompApi, asUser, pkpMail}, testInfo) => {
+    test('S12: decline, then ask again', async ({ompApi, asUser, pkpMail, browser}, testInfo) => {
         const tag = makeTag(testInfo, 'u27s12');
         const declined = `rvd${tag}`;
         const declinedEmail = `${tag}dec@mail.test`;
@@ -1932,7 +2029,8 @@ test.describe('Reviewer assignment & management (U27)', () => {
             ompApi,
             tag,
             [{username: declined, roles: ['externalReviewer'], givenName: `Declined${tag}`, familyName: 'Reviewer', email: declinedEmail}],
-            [{username: declined, status: 'declined'}]
+            [{username: declined, status: 'declined'}],
+            {context: {review: {reviewerAccessKeysEnabled: true}}}
         );
 
         const page = await (await asUser(manager)).newPage();
@@ -1949,11 +2047,25 @@ test.describe('Reviewer assignment & management (U27)', () => {
         const menu = await openRowMenu(page, row);
         await expect(menuEntry(menu, 'Resend Review Request')).toBeVisible();
         await expect(menuEntry(menu, 'Log Response')).toHaveCount(0);
-        await menuEntry(menu, 'Resend Review Request').click();
+        await closeRowMenu(page, row, menu);
+
+        // "Review Details" and "History" on the declined request: the dated
+        // line reads "Confirmed: …", "Cancel" leaves the row as it was, and
+        // "History" lists "Declined".
+        const review = new ReadReviewWindow(page);
+        await review.openFromMenu(row);
+        await expect(review.datedLine('Confirmed')).toHaveText(dated('Confirmed'));
+        await review.cancel();
+        await expect(statusTitle(row, 'Request Declined')).toBeVisible();
+        let historyModal = await openHistory(page, row);
+        await expect(historyLine(historyModal, 'Declined')).toHaveCount(1);
+        await closeLegacyWindow(page, historyModal);
+        const resendMenu = await openRowMenu(page, row);
+        await menuEntry(resendMenu, 'Resend Review Request').click();
 
         // The Resend window: the message, the skip box, and fresh pickers
         // each preset from its own configured interval as at add time (4/4
-        // weeks on every seeded context — A9 retired).
+        // weeks on every seeded context).
         const resendModal = page.locator('[data-cy="active-modal"]').last();
         await awaitTinyMce(page, 'personalMessage');
         await expect(skipEmailBox(resendModal)).toBeVisible();
@@ -2014,15 +2126,29 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await expect(menuEntry(menu2, 'Log Response')).toBeVisible();
         await closeRowMenu(page, row, menu2);
 
-        // The reviewer's mailbox holds the reconsider request.
-        await pkpMail.find({
+        // "History" after the resend: "Notified" and no "Declined".
+        historyModal = await openHistory(page, row);
+        await expect(historyLine(historyModal, 'Notified')).toHaveCount(1);
+        await expect(historyLines(historyModal).filter({hasText: 'Declined'})).toHaveCount(0);
+        await closeLegacyWindow(page, historyModal);
+
+        // The reviewer's mailbox holds the reconsider request; its review
+        // link, opened signed out, asks for the login although one-click
+        // access is on.
+        const resent = await pkpMail.find({
             to: declinedEmail,
             subject: 'Requesting your review again',
         });
+        const outside = await browser.newContext({storageState: {cookies: [], origins: []}});
+        const outsidePage = await outside.newPage();
+        await outsidePage.goto(reviewLinkOf((await pkpMail.fullMessage(resent.ID)).HTML));
+        await new LoginPage(outsidePage).expectForm();
+        await outside.close();
 
         // The activity log: one resend line, naming the round, the reviewer
         // and the submission's own number (the whole Event cell is read).
         const log = new ActivityLogWindow(page, new WorkflowPage(page, tag));
+        await pastWindowCloseSlot(page);
         await log.open();
         await expect
             .poll(async () =>
@@ -2114,255 +2240,195 @@ test.describe('Reviewer assignment & management (U27)', () => {
 
     test('S14: absence — no recommendation surfaces on a press (scenario 14 {OMP} control)', async ({ompApi, asUser}, testInfo) => {
         const tag = makeTag(testInfo, 'u27s14');
-        const shared = `Shared remarks ${tag} for author and editor.`;
         const seeded = await seedExternal(ompApi, tag, [
-            {username: 'reviewer.julia', status: 'accepted'},
+            {username: 'reviewer.julia', status: 'completed'},
         ]);
-
-        const juliaPage = await (await asUser('reviewer.julia')).newPage();
-        await completeReview(juliaPage, PK, seeded.submissionId, {
-            comment: shared,
-        });
 
         const page = await (await asUser('manager.maya')).newPage();
         const modal = await openEditorial(page, PK, seeded.submissionId);
         const row = reviewerRow(modal, 'Julia Reviewer');
-        await expect(row).toContainText('Review Submitted');
+        await expect(statusTitle(row, 'Review Submitted')).toBeVisible();
 
-        // The "Review Details" window renders its comments and its rating
-        // group (positive controls on the same surface the absences are
-        // scoped to; openReadReview's load-settle bounds the reads)…
-        const readModal = await openReadReview(page, modal, 'Julia Reviewer');
-        await expect(readModal.getByText(shared)).toBeVisible();
-        await expect(
-            readModal
-                .getByText('Rate the quality of the review provided.')
-                .first()
-        ).toBeVisible();
-        await expect(
-            readModal.getByRole('radio', {name: 'No rating'})
-        ).toBeVisible();
+        // The panel's "Review Details" shows the review's dated line and
+        // its rating (the positive controls on the same loaded window), but
+        // no recommendation line, select or text (OMP1).
+        const review = new ReadReviewWindow(page);
+        await review.openFromMenu(row);
+        await expect(review.datedLine('Completed')).toHaveText(dated('Completed'));
+        await expect(review.star(0)).toBeVisible();
+        await expect(review.recommendationLine()).toHaveCount(0);
+        await expect(review.recommendationSelect()).toHaveCount(0);
+        await expect(review.form().locator('select').filter({visible: true})).toHaveCount(0);
+        await expect(review.form().getByText(/recommendation/i)).toHaveCount(0);
 
-        // …but no recommendation group, info line or select anywhere, and
-        // no completeness gate: "Mark as Complete" is enabled at once with
-        // no gate message beside it (OMP1 ✅ — the {OJS} gate does not
-        // exist on a press).
-        await expect(readModal.getByText(/recommendation/i)).toHaveCount(0);
-        await expect(readModal.getByRole('combobox')).toHaveCount(0);
-        await expect(
-            readModal.getByText(
-                'A recommendation is required before this review can be marked as complete.'
-            )
-        ).toHaveCount(0);
-        await expect(
-            readModal.getByRole('button', {name: 'Mark as Complete', exact: true})
-        ).toBeEnabled();
-
-        // The stacked "Modify Review" window: its comment editor and "Save
-        // Changes" render (positive controls), no recommendation select —
-        // or any select — anywhere ({OMP} marker of scenario 16 / OMP1 ✅).
-        const {editModal} = await openModifyReview(page, readModal, shared);
-        await expect(
-            editModal.getByRole('button', {name: 'Save Changes', exact: true})
-        ).toBeVisible();
-        await expect(editModal.getByText(/recommendation/i)).toHaveCount(0);
-        await expect(editModal.getByRole('combobox')).toHaveCount(0);
-        await editModal
-            .getByRole('button', {name: 'Cancel', exact: true})
-            .click();
-        await expect(editModal).toBeHidden({timeout: 20_000});
-
-        // Marked complete, the Complete row's status cell carries no
-        // recommendation line either (its status text and action button are
-        // the positive control; the row is only in the DOM again once the
-        // window is closed).
-        await markReviewComplete(page, readModal);
-        await readModal
-            .getByRole('button', {name: 'Cancel', exact: true})
-            .click();
-        await expect(readModal).toBeHidden({timeout: 20_000});
-        await expect(row).toContainText('Complete', {timeout: 20_000});
+        // Confirmed, the "Complete" row's status cell carries no
+        // recommendation line either (its status and its button are the
+        // positive control).
+        await review.confirm();
+        await expect(statusTitle(row, 'Complete')).toBeVisible({timeout: 20_000});
         await expect(
             row.getByRole('button', {name: 'Thank Reviewer'})
         ).toBeVisible();
         await expect(row.getByText(/recommendation/i)).toHaveCount(0);
     });
 
-    test('S16: the editor modifies a submitted review', async ({ompApi, asUser}, testInfo) => {
+    test('S16: what the reviewer wrote stays; what an editor adds', async ({ompApi, asUser}, testInfo) => {
         const tag = makeTag(testInfo, 'u27s16');
-        const shared = `Shared remarks ${tag} for author and editor.`;
+        const paragraphs = Array.from(
+            {length: 12},
+            (_, i) => `Paragraph ${i + 1} ${tag}: the argument of this chapter needs another look.`
+        );
         const priv = `Editoronly remarks ${tag}.`;
-        const edited = `Modified remarks ${tag} by the editor.`;
-        const SAVED = /Your changes have been saved\./;
-        const MODIFIED_ROW = 'The following was modified in this review';
-        const seeded = await seedExternal(ompApi, tag, [
-            {username: 'reviewer.julia', status: 'accepted'},
-        ]);
+        const uploaded = 'editor-notes.pdf';
+        const renamed = 'Editor scan.pdf';
+        const reviewer = `rev${tag}`;
+        const {manager, seeded} = await seedScratchPress(
+            ompApi,
+            tag,
+            [{username: reviewer, roles: ['externalReviewer'], givenName: `Rev${tag}`, familyName: 'Reviewer'}],
+            [{username: reviewer, status: 'accepted'}]
+        );
 
-        const juliaPage = await (await asUser('reviewer.julia')).newPage();
-        await completeReview(juliaPage, PK, seeded.submissionId, {
-            comment: shared,
-            privateComment: priv,
-        });
+        // The review, on the reviewer's own screens: both comment blocks,
+        // the first of several paragraphs.
+        const revPage = await (await asUser(reviewer)).newPage();
+        const wizard = new ReviewWizardPage(revPage, tag, {privateBoxLabel: 'For editor only'});
+        await wizard.goto(seeded.submissionId);
+        await wizard.expectStep(1);
+        await wizard.saveAndContinueButton.click();
+        await wizard.expectStep(2);
+        await wizard.continueToStep3();
+        await wizard.typeCommentParagraphs(paragraphs);
+        await wizard.typePrivateComments(priv);
+        await wizard.submitReview();
+        await wizard.expectCompleted();
 
-        const page = await (await asUser('manager.maya')).newPage();
-        const modal = await openEditorial(page, PK, seeded.submissionId);
-        const readModal = await openReadReview(page, modal, 'Julia Reviewer');
+        const page = await (await asUser(manager)).newPage();
+        const modal = await openEditorial(page, tag, seeded.submissionId);
+        const row = reviewerRow(modal, `Rev${tag} Reviewer`);
+        const review = new ReadReviewWindow(page);
+        const long = review.comment('For author and editor');
+        const short = review.comment('For editor only');
+        const commentsAsSubmitted = async () => {
+            await expect(long.locator('p')).toHaveText(paragraphs);
+            await expect(short).toContainText(priv);
+        };
 
-        // Control, view-window half: the settled view window renders both
-        // comments (positive control) with no rich-text editor at all —
-        // read before the edit window stacks over it (the view window's
-        // DOM is unmounted underneath the stacked window). The given: a
-        // review nobody has modified shows no "Last modified by" line.
-        await expect(readModal.getByText(shared)).toBeVisible();
-        await expect(readModal.getByText(priv)).toBeVisible();
+        // The reviewer's comments stand as text: no box to type in, and the
+        // window's buttons are the ones that change nothing the reviewer
+        // wrote ("Read More" folds the long one out, the rest are the
+        // download menu and "Confirm").
+        await review.openFromRow(row);
+        await commentsAsSubmitted();
+        await expect(review.form().locator('iframe, textarea:not([type="hidden"])').filter({visible: true})).toHaveCount(0);
+        await expect(review.form().getByRole('textbox')).toHaveCount(0);
+        await expect(review.form().getByRole('button')).toHaveText([/Download Review Form/, /Read More/, /Confirm/]);
+        // "Read More" under the long comment: the whole comment shows in
+        // place (its last paragraph, cut off before, is inside the block).
+        const lastShown = () =>
+            long.evaluate((block) => {
+                const last = [...block.querySelectorAll('p')].pop();
+                return last.getBoundingClientRect().bottom <= block.getBoundingClientRect().bottom + 1;
+            });
+        expect(await lastShown(), 'the long comment is folded').toBe(false);
+        await review.readMoreButton(long).click();
+        await expect(review.readMoreButton(long)).toBeHidden();
+        await expect.poll(lastShown, {message: 'the whole comment shows'}).toBe(true);
+
+        // "Upload File" above "Reviewer Files": three steps, and the list
+        // shows the file.
+        await review.expectFiles([]);
+        const steps = await review.uploadFile(pdfPayload(uploaded), uploaded);
+        expect(steps).toEqual(UPLOAD_STEPS);
+        await review.expectFiles([uploaded]);
+
+        // "Close" with only a file added: closes at once, nothing asks; the
+        // file is still listed.
+        expect(await review.leave('Close', {answer: 'accept'})).toBeNull();
+        // (The activity log's lines on the file's details so far, for the
+        // rename's one more; the upload's own second step writes one too.)
+        let log = await openActivityLog(page);
+        const detailLines = () => log.getByRole('row').filter({hasText: `The metadata for file "`});
+        await expect(activityLogRow(log, `Revision "${uploaded}" was uploaded for file`)).toBeVisible({timeout: 30_000});
+        const linesBefore = await detailLines().count();
+        await log.getByRole('button', {name: 'Close', exact: true}).click();
+        await expect(log).toBeHidden({timeout: 20_000});
+        await review.openFromRow(row);
+        await review.expectFiles([uploaded]);
+
+        // The file's "Edit": the window offers the name alone; replaced and
+        // saved, the list shows the new name.
+        const edit = await review.openFileEdit(uploaded);
         await expect(
-            readModal.locator('iframe.tox-edit-area__iframe')
-        ).toHaveCount(0);
-        await expect(readModal.getByText(/Last modified by/)).toHaveCount(0);
-
-        // "Modify Review" asks "Modify this review?" and stacks the "Modify
-        // Review" window over the view window, its one editor prefilled
-        // with the shared comment (openModifyReview's own load-settle).
-        const first = await openModifyReview(page, readModal, shared);
-
-        // The edit window's menu and dated line: above the editable parts
-        // ("Reviewer Comments") the window shows "Download Review Form" and
-        // "Review Submitted: {date and time}". The menu lists exactly the
-        // four export entries (none pressed; S10 downloads them) and closes
-        // on a second press of its button.
-        const menuButton = modifyReviewDownloadButton(first.editModal);
-        await expect(menuButton).toBeVisible();
-        await expect(first.editModal).toContainText(
-            new RegExp(`Review Submitted:\\s*${DATE_TIME}`)
-        );
-        const editText = await reviewDetailsText(first.editModal);
-        expect(editText.indexOf('Reviewer Comments')).toBeGreaterThan(0);
-        expect(editText.indexOf('Download Review Form')).toBeGreaterThanOrEqual(0);
-        expect(editText.indexOf('Download Review Form')).toBeLessThan(
-            editText.indexOf('Reviewer Comments')
-        );
-        expect(editText.indexOf('Review Submitted:')).toBeGreaterThanOrEqual(0);
-        expect(editText.indexOf('Review Submitted:')).toBeLessThan(
-            editText.indexOf('Reviewer Comments')
-        );
-        await menuButton.click();
-        await expect(downloadMenuEntries(page)).toHaveText([
-            'Author-Only Sections Displayed (PDF)',
-            'Author-Only Sections Displayed (XML)',
-            'Editor Form Shows All Review Sections (PDF)',
-            'Editor Form Shows All Review Sections (XML)',
-        ]);
-        await menuButton.click();
-        await expect(downloadMenuEntries(page)).toHaveCount(0);
-
-        // "Cancel": the "Modify Review" window closes and the view window
-        // shows again (its comments and its enabled "Modify Review" button
-        // are the read); then "Modify Review" is pressed and confirmed
-        // again.
-        await first.editModal
-            .getByRole('button', {name: 'Cancel', exact: true})
-            .click();
-        await expect(first.editModal).toBeHidden({timeout: 20_000});
-        await expect(readModal).toBeVisible();
-        await expect(readModal.getByText(shared)).toBeVisible();
-        await expect(
-            readModal.getByRole('button', {name: 'Modify Review', exact: true})
-        ).toBeEnabled();
-
-        // "Save Changes" with nothing changed: the window closes and the
-        // page notice reads "Your changes have been saved." (client-emitted
-        // by this page, safe on a shared user; read in the toast stack only,
-        // never the windows' own notice-styled lines). The view window,
-        // refetched after the save, still shows no "Last modified by" line
-        // (its comment is the settled read; the line's positive control is
-        // the changed save below, read the same way).
-        const unchanged = await openModifyReview(page, readModal, shared);
-        const unchangedSave = await saveModifyReviewAndRefetch(
-            page,
-            unchanged.editModal
-        );
-        expect(unchangedSave, 'the unchanged save\'s answer').toBe(200);
-        const firstNotice = pageNotices(page).filter({hasText: SAVED});
-        await expect(firstNotice).toHaveCount(1, {timeout: 10_000});
-        await expect(firstNotice).toHaveText(noticeReading(SAVED));
-        await expect(
-            readModal.getByRole('button', {name: 'Modify Review', exact: true})
-        ).toBeEnabled({timeout: 20_000});
-        await expect(readModal.getByText(shared)).toBeVisible();
-        await expect(readModal.getByText(/Last modified by/)).toHaveCount(0);
-        // The notice is gone before the next save, so the next one is that
-        // save's own.
-        await expect(firstNotice).toHaveCount(0, {timeout: 30_000});
-        const {editModal, commentBody} = await openModifyReview(
-            page,
-            readModal,
-            shared
-        );
-
-        // Control, edit-window half: the "For editor only" comment renders
-        // display-only beside the single rich-text editor (the shared
-        // comment's — the positive control).
-        await expect(editModal.getByText(priv)).toBeVisible();
-        await expect(
-            editModal.locator('iframe.tox-edit-area__iframe')
+            page
+                .getByRole('dialog', {name: 'Edit a file'})
+                .locator('input:not([type="hidden"]), select, textarea')
+                .filter({visible: true})
         ).toHaveCount(1);
-        // {OMP}: no recommendation field on a press (OMP1 ✅ — S14 owns the
-        // full absence sweep).
-        await expect(editModal.getByRole('combobox')).toHaveCount(0);
+        await expect(edit.nameBox()).toHaveValue(uploaded);
+        await review.saveFileName(edit, renamed);
+        await review.expectFiles([renamed]);
 
-        // "Save Changes" with a change: edit the shared comment and save —
-        // no further confirmation.
-        await commentBody.click();
-        await commentBody.fill(edited);
-        await expect(commentBody).toContainText(edited);
-        // Blur so TinyMCE syncs the field before submit (the group label
-        // renders as a plain element, not a heading).
-        await editModal
-            .getByText('Reviewer Comments', {exact: true})
-            .first()
-            .click();
-        const changedSave = await saveModifyReviewAndRefetch(page, editModal);
-        expect(changedSave, 'the changed save\'s answer').toBe(200);
+        // "Cancel" with a rating chosen: nothing asked; the activity log
+        // has a line for the upload and one for the rename; "Read Review"
+        // again: "No rating".
+        await review.rate(2);
+        await review.cancel();
+        log = await openActivityLog(page);
+        await expect(activityLogRow(log, `Revision "${uploaded}" was uploaded for file`)).toBeVisible({timeout: 30_000});
+        await expect(detailLines()).toHaveCount(linesBefore + 1);
+        await expect(detailLines().first()).toContainText(`was edited by ${manager}.`);
+        await expect(activityLogRow(log, 'was deleted')).toHaveCount(0);
+        await log.getByRole('button', {name: 'Close', exact: true}).click();
+        await expect(log).toBeHidden({timeout: 20_000});
+        await review.openFromRow(row);
+        await review.expectRating(0);
 
-        // The page notice reads "Your changes have been saved."; the view
-        // window refreshes: "Last modified by {name}" under its title, with
-        // the edited text.
-        const secondNotice = pageNotices(page).filter({hasText: SAVED});
-        await expect(secondNotice).toHaveCount(1, {timeout: 10_000});
-        await expect(secondNotice).toHaveText(noticeReading(SAVED));
-        await expect(
-            readModal.getByText('Last modified by Maya Manager')
-        ).toBeVisible({timeout: 20_000});
-        await expect(readModal.getByText(edited)).toBeVisible();
-        await expect(readModal.getByText(shared)).toHaveCount(0);
-        await readModal
-            .getByRole('button', {name: 'Cancel', exact: true})
-            .click();
-        await expect(readModal).toBeHidden({timeout: 20_000});
+        // "Close", Escape and a click beside the window, with two stars
+        // chosen: each asks; "Cancel" keeps the window and the stars, "OK"
+        // closes it and keeps nothing.
+        await review.rate(2);
+        expect(await review.leave('Close', {answer: 'dismiss'})).toBe(CHANGED_QUESTION);
+        await review.expectRating(2);
+        expect(await review.leave('Escape', {answer: 'dismiss'})).toBe(CHANGED_QUESTION);
+        await review.expectRating(2);
+        expect(await review.leave('beside', {answer: 'accept'})).toBe(CHANGED_QUESTION);
+        await review.openFromRow(row);
+        await review.expectRating(0);
 
-        // The activity log lists the modification attributed to the editor,
-        // and no other "The following was modified in this review" row (the
-        // unchanged save added none; the Comments row is the positive
-        // control, its grid loaded whole by one answer), with its "View
-        // changes" action.
-        const log = await openActivityLog(page);
-        const logRow = activityLogRow(
-            log,
-            'The following was modified in this review: Comments.'
+        // "Confirm" with four stars: the row reads "Complete".
+        await review.rate(4);
+        await review.confirm();
+        await expect(statusTitle(row, 'Complete')).toBeVisible({timeout: 20_000});
+
+        // The reviewer's own review: step 3 lists the editor's file.
+        await wizard.goto(seeded.submissionId, {step: 3});
+        await wizard.expectReviewerFilesSettled();
+        await expect(reviewerStepFileRows(wizard)).toHaveText([new RegExp(renamed.replace('.', '\\.'))]);
+
+        // The file's "Delete": the question, "OK", the file gone from the
+        // list; "Cancel", and the log's line.
+        await review.openFromMenu(row);
+        const question = await review.openFileDelete(renamed);
+        await expect(question.dialog()).toContainText(
+            'Are you sure you wish to delete this item? This action cannot be undone.'
         );
-        await expect(logRow).toBeVisible({timeout: 30_000});
-        await expect(logRow).toContainText('Maya Manager');
+        await review.confirmFileDelete(question, renamed);
+        await review.expectFiles([]);
+        await review.cancel();
+        log = await openActivityLog(page);
         await expect(
-            log.getByRole('row').filter({hasText: MODIFIED_ROW})
-        ).toHaveCount(1);
-        // The action sits in the row's hidden controls row (legacy grid);
-        // the row's expander reveals the "View changes" link — the only
-        // such link in this one-modification log.
-        await logRow.locator('a.show_extras').click();
-        await expect(
-            log.getByRole('link', {name: 'View changes'}).first()
-        ).toBeVisible();
+            activityLogRow(log, `A file "${renamed}" was deleted for submission ${seeded.submissionId} by`)
+        ).toBeVisible({timeout: 30_000});
+        await log.getByRole('button', {name: 'Close', exact: true}).click();
+        await expect(log).toBeHidden({timeout: 20_000});
+
+        // Control: "Review Details" once more shows the four stars beside
+        // the comments as they were submitted.
+        await review.openFromMenu(row);
+        await review.expectRating(4);
+        await commentsAsSubmitted();
+        await review.cancel();
     });
 
     test('S17: the Author sees no Reviewers panel', async ({ompApi, asUser}, testInfo) => {
@@ -2498,7 +2564,7 @@ test.describe('Reviewer assignment & management (U27)', () => {
         // her Dashboard ("Assigned to me", searched by its tag, the row's
         // "View"), the Reviewers panel lists the declined row as "Request
         // Declined" and the cancelled one as "Request Cancelled", each with
-        // its hover text and "More Actions" (pkp/pkp-lib#14027).
+        // its hover text and "More Actions".
         const dash = new EditorialDashboardPage(page, PK);
         const dashRow = await dash.rowInView('assigned-to-me', tag2);
         await dash.viewButton(dashRow).click();
@@ -2561,28 +2627,40 @@ test.describe('Reviewer assignment & management (U27)', () => {
 
     test('S19: a later round\'s request', async ({ompApi, asUser, pkpMail}, testInfo) => {
         const tag = makeTag(testInfo, 'u27s19');
-        const seeded = await seedExternal(ompApi, tag, [
-            {username: 'reviewer.julia', status: 'completed'},
-        ]);
+        // Scratch press: the seeded press's External pool holds two
+        // reviewers, and the scenario needs three. Round 1's two reviews
+        // are seeded, the first confirmed; the new round is recorded on
+        // screen (the wizard belongs to *Review stage & rounds*).
+        const confirmed = `rva${tag}`;
+        const submitted = `rvb${tag}`;
+        const fresh = `rvc${tag}`;
+        const confirmedEmail = `${tag}one@mail.test`;
+        const submittedEmail = `${tag}two@mail.test`;
+        const {manager, seeded} = await seedScratchPress(
+            ompApi,
+            tag,
+            [
+                {username: confirmed, roles: ['externalReviewer'], givenName: `Conf${tag}`, familyName: 'Reviewer', email: confirmedEmail},
+                {username: submitted, roles: ['externalReviewer'], givenName: `Subm${tag}`, familyName: 'Reviewer', email: submittedEmail},
+                {username: fresh, roles: ['externalReviewer'], givenName: `Never${tag}`, familyName: 'Reviewer'},
+            ],
+            [
+                {username: confirmed, status: 'completed', confirmed: true},
+                {username: submitted, status: 'completed'},
+            ]
+        );
+        const confirmedName = `Conf${tag} Reviewer`;
+        const submittedName = `Subm${tag} Reviewer`;
+        const freshName = `Never${tag} Reviewer`;
+        const FLAG = 'This reviewer completed a review in the last round.';
 
-        // Round 1's review is marked complete and a new round is recorded
-        // (the wizard belongs to *Review stage & rounds*).
-        const page = await (await asUser('manager.maya')).newPage();
-        let modal = await openEditorial(page, PK, seeded.submissionId);
-        const readModal = await openReadReview(page, modal, 'Julia Reviewer');
-        await markReviewComplete(page, readModal);
-        await readModal
-            .getByRole('button', {name: 'Cancel', exact: true})
-            .click();
-        await expect(readModal).toBeHidden({timeout: 20_000});
-        await expect(reviewerRow(modal, 'Julia Reviewer')).toContainText('Complete', {
-            timeout: 20_000,
-        });
+        const page = await (await asUser(manager)).newPage();
+        let modal = await openEditorial(page, tag, seeded.submissionId);
         await createNewReviewRound(page, modal);
 
         // Round 2's panel lists no reviewer, while Round 1 still lists the
-        // completed reviewer's row alone.
-        modal = await openEditorial(page, PK, seeded.submissionId);
+        // two, "Complete" and "Review Submitted".
+        modal = await openEditorial(page, tag, seeded.submissionId);
         await expect(
             modal.getByRole('heading', {name: 'Workflow: External Review (Round 2)'})
         ).toBeVisible();
@@ -2590,31 +2668,33 @@ test.describe('Reviewer assignment & management (U27)', () => {
             reviewerPanel(modal).getByRole('button', {name: 'Add Reviewer', exact: true})
         ).toBeVisible();
         await expect(reviewerPanel(modal).getByRole('button', {name: 'More Actions'})).toHaveCount(0);
-        await expect(reviewerPanel(modal).getByText('Julia Reviewer')).toHaveCount(0);
+        await expect(reviewerPanel(modal).getByText(`${tag} Reviewer`)).toHaveCount(0);
         await selectRound(modal, 1);
-        await expect(reviewerPanel(modal).getByRole('button', {name: 'More Actions'})).toHaveCount(1);
-        await expect(reviewerRow(modal, 'Julia Reviewer')).toContainText('Complete');
+        await expect(reviewerPanel(modal).getByRole('button', {name: 'More Actions'})).toHaveCount(2);
+        await expect(statusTitle(reviewerRow(modal, confirmedName), 'Complete')).toBeVisible();
+        await expect(statusTitle(reviewerRow(modal, submittedName), 'Review Submitted')).toBeVisible();
         await selectRound(modal, 2);
+        await expect(reviewerPanel(modal).getByRole('button', {name: 'More Actions'})).toHaveCount(0);
 
-        // "Add Reviewer" on Round 2: the Round 1 reviewer sits at the top,
-        // flagged, with the button "Reassign"; control: the never-assigned
-        // reviewer's entry carries no flag and its button reads "Select
-        // Reviewer".
-        const addModal = await openAddReviewer(page, modal);
-        const topEntry = addModal.locator('.listPanel__item').first();
-        await expect(topEntry).toContainText('Julia Reviewer');
-        await expect(
-            topEntry.getByText('This reviewer completed a review in the last round.')
-        ).toBeVisible();
+        // "Add Reviewer" on Round 2: the confirmed reviewer sits at the
+        // top, flagged, with the button "Reassign"; control: the
+        // never-assigned reviewer's entry carries no flag and its button
+        // reads "Select Reviewer".
+        let addModal = await openAddReviewer(page, modal);
+        const topEntry = listEntries(addModal).first();
+        await expect(topEntry).toContainText(confirmedName);
+        await expect(topEntry.getByText(FLAG)).toBeVisible();
         await expect(reassignButton(topEntry)).toBeVisible();
+        await expect(reassignButton(topEntry)).toContainText('Reassign');
         await expect(selectButton(topEntry)).toHaveCount(0);
-        const paulEntry = reviewerListEntry(addModal, 'Paul Reviewer');
-        await expect(
-            paulEntry.getByText('This reviewer completed a review in the last round.')
-        ).toHaveCount(0);
-        await expect(reassignButton(paulEntry)).toHaveCount(0);
-        await expect(selectButton(paulEntry)).toBeVisible();
-        await expect(selectButton(paulEntry)).toContainText('Select Reviewer');
+        const expectPlainEntry = async (name) => {
+            const entry = reviewerListEntry(addModal, name);
+            await expect(selectButton(entry)).toBeVisible();
+            await expect(selectButton(entry)).toContainText('Select Reviewer');
+            await expect(entry.getByText(FLAG)).toHaveCount(0);
+            await expect(reassignButton(entry)).toHaveCount(0);
+        };
+        await expectPlainEntry(freshName);
 
         // "Reassign": with the request letter prefilled, "Add Reviewer" puts
         // a "Request Sent" row on Round 2, and the reviewer's mailbox holds
@@ -2625,16 +2705,29 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await addModal
             .getByRole('button', {name: 'Add Reviewer', exact: true})
             .click();
-        const row = reviewerRow(modal, 'Julia Reviewer');
-        await expect(row).toBeVisible({timeout: 20_000});
-        await expect(row).toContainText('Request Sent');
+        await expect(statusTitle(reviewerRow(modal, confirmedName), 'Request Sent')).toBeVisible({timeout: 20_000});
         await expect(
             modal.getByRole('heading', {name: 'Workflow: External Review (Round 2)'})
         ).toBeVisible();
         await pkpMail.find({
-            to: getEmail('reviewer.julia'),
+            to: confirmedEmail,
             subject: 'Request to review a revised submission',
-            contains: tag,
+        });
+
+        // The review nobody confirmed: searched by name, that reviewer's
+        // entry carries no flag and reads "Select Reviewer"; added, the row
+        // reads "Request Sent" and the mailbox holds the first request.
+        addModal = await openAddReviewer(page, modal);
+        await searchReviewerList(page, addModal, `Subm${tag}`);
+        await expectPlainEntry(submittedName);
+        await selectReviewerAndAwaitForm(page, addModal, submittedName);
+        await addModal
+            .getByRole('button', {name: 'Add Reviewer', exact: true})
+            .click();
+        await expect(statusTitle(reviewerRow(modal, submittedName), 'Request Sent')).toBeVisible({timeout: 20_000});
+        await pkpMail.find({
+            to: submittedEmail,
+            subject: 'Manuscript Review Request',
         });
     });
 
@@ -2642,7 +2735,7 @@ test.describe('Reviewer assignment & management (U27)', () => {
         const tag = makeTag(testInfo, 'u27s20');
         // Scratch press created with its review setup through the context's
         // `review` passthrough (one week to respond, two to complete, "Open"
-        // as the default review type, reviewer comments publicly shown);
+        // as the default review type);
         // the reviewer is kept out of the round's seed so the screen adds
         // them.
         const reviewer = `rev${tag}`;
@@ -2657,7 +2750,6 @@ test.describe('Reviewer assignment & management (U27)', () => {
                         numWeeksPerResponse: 1,
                         numWeeksPerReview: 2,
                         defaultReviewMode: 'open',
-                        defaultReviewPublicVisibility: true,
                     },
                 },
             }
@@ -2670,8 +2762,7 @@ test.describe('Reviewer assignment & management (U27)', () => {
         // The request form: with the reviewer selected, "Response Due Date"
         // is one week from today and "Review Due Date" two (the hidden
         // ISO value the form submits, today computed on the UTC clock the
-        // servers run on), "Open" is the selected "Review Type", and
-        // "Publicly Show Reviewer Comments" is ticked.
+        // servers run on; A62), and "Open" is the selected "Review Type".
         const addModal = await openAddReviewer(page, modal);
         await searchReviewerList(page, addModal, `Open${tag}`);
         await selectReviewerAndAwaitForm(page, addModal, reviewerName);
@@ -2685,10 +2776,9 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await expect(
             reviewTypeRadio(addModal, 'Anonymous Reviewer/Anonymous Author')
         ).not.toBeChecked();
-        await expect(publicVisibilityBox(addModal)).toBeChecked();
 
         // The add: the row reads "Request Sent", and its "Edit" window
-        // shows "Open" selected and the box ticked.
+        // shows "Open" selected.
         await addModal
             .getByRole('button', {name: 'Add Reviewer', exact: true})
             .click();
@@ -2697,13 +2787,12 @@ test.describe('Reviewer assignment & management (U27)', () => {
         await expect(row).toContainText('Request Sent');
         const editModal = await openEditReview(page, row);
         await expect(reviewTypeRadio(editModal, 'Open')).toBeChecked();
-        await expect(publicVisibilityBox(editModal)).toBeChecked();
         await closeLegacyWindow(page, editModal);
 
         // Control: on the seeded press (install defaults — seed-facts.md),
         // the Add Reviewer window with a reviewer selected presets both
-        // dates four weeks from today, selects "Anonymous Reviewer/
-        // Anonymous Author" and leaves the box unticked.
+        // dates four weeks from today and selects "Anonymous Reviewer/
+        // Anonymous Author".
         const control = await seedExternal(ompApi, tag);
         const mayaPage = await (await asUser('manager.maya')).newPage();
         const controlModal = await openEditorial(mayaPage, PK, control.submissionId);
@@ -2720,30 +2809,26 @@ test.describe('Reviewer assignment & management (U27)', () => {
             reviewTypeRadio(controlAdd, 'Anonymous Reviewer/Anonymous Author')
         ).toBeChecked();
         await expect(reviewTypeRadio(controlAdd, 'Open')).not.toBeChecked();
-        await expect(publicVisibilityBox(controlAdd)).not.toBeChecked();
     });
 
-    test('S21: a press that asks about competing interests', async ({ompApi, asUser}, testInfo) => {
+    test('S21: a press that asks about competing interests', async ({ompApi, asUser, pkpMail}, testInfo) => {
         const tag = makeTag(testInfo, 'u27s21');
-        const statement = 'I co-authored a paper with the author.';
-        const modifiedRow = 'The following was modified in this review: Reviewer Competing Interests.';
+        const title = `Submission ${tag}`;
         // Scratch press whose "Competing Interests" policy is set through
-        // the context's `review` passthrough (Settings › Workflow › Review ›
-        // "Reviewer Guidance", never driven to set it): the first reviewer's
+        // the context's `review` passthrough: the first reviewer's
         // `completed` review records "I do not have any competing
         // interests" (scenarios.md `reviewRounds[]`); the second and third
-        // requests are unanswered; the fourth, fifth and sixth reviewers'
-        // requests are seeded unanswered and answered on screen below (no
-        // key seeds a draft or a declared statement). The press also has
-        // an active review form of two single-word questions, "Strengths"
-        // (required) and "Concerns" (`reviewForms[]`, as S10's), carried by
-        // the sixth request alone.
+        // requests are unanswered; the fourth, fifth and sixth are answered
+        // on the reviewers' own screens below (no key seeds a draft or a
+        // declared statement). The sixth request alone carries the press's
+        // active form of two questions.
         const answered = `rva${tag}`;
         const unanswered = `rvb${tag}`;
         const third = `rvc${tag}`;
         const drafter = `rvd${tag}`;
         const declarer = `rve${tag}`;
         const former = `rvf${tag}`;
+        const thirdEmail = `${tag}thr@mail.test`;
         const formTitle = `Form ${tag}`;
         const {manager, seeded} = await seedScratchPress(
             ompApi,
@@ -2751,7 +2836,7 @@ test.describe('Reviewer assignment & management (U27)', () => {
             [
                 {username: answered, roles: ['externalReviewer'], givenName: `Ans${tag}`, familyName: 'Reviewer'},
                 {username: unanswered, roles: ['externalReviewer'], givenName: `Una${tag}`, familyName: 'Reviewer'},
-                {username: third, roles: ['externalReviewer'], givenName: `Thr${tag}`, familyName: 'Reviewer'},
+                {username: third, roles: ['externalReviewer'], givenName: `Thr${tag}`, familyName: 'Reviewer', email: thirdEmail},
                 {username: drafter, roles: ['externalReviewer'], givenName: `Drf${tag}`, familyName: 'Reviewer'},
                 {username: declarer, roles: ['externalReviewer'], givenName: `Dec${tag}`, familyName: 'Reviewer'},
                 {username: former, roles: ['externalReviewer'], givenName: `Frm${tag}`, familyName: 'Reviewer'},
@@ -2771,7 +2856,7 @@ test.describe('Reviewer assignment & management (U27)', () => {
                         {
                             title: formTitle,
                             elements: [
-                                {question: 'Strengths', type: 'smalltextfield', required: true},
+                                {question: 'Strengths', type: 'smalltextfield'},
                                 {question: 'Concerns', type: 'smalltextfield'},
                             ],
                         },
@@ -2779,341 +2864,277 @@ test.describe('Reviewer assignment & management (U27)', () => {
                 },
             }
         );
-        const answeredName = `Ans${tag} Reviewer`;
-        const unansweredName = `Una${tag} Reviewer`;
-        const thirdName = `Thr${tag} Reviewer`;
-        const drafterName = `Drf${tag} Reviewer`;
-        const declarerName = `Dec${tag} Reviewer`;
-        const formerName = `Frm${tag} Reviewer`;
-        const managerName = `Mgr${tag} Manager`;
+        const nameOf = (key) => `${key}${tag} Reviewer`;
         const draft = 'The methods need a second look.';
         const draftPrivate = 'Check the second table.';
         const strengths = 'A clear argument.';
         const concerns = 'Check the sample size.';
-        const declaredStatement = "I advised the author's doctoral thesis.";
+        const statement = "I advised the author's doctoral thesis.";
         const firstNotes = 'first-notes.pdf';
         const secondNotes = 'second-notes.pdf';
         const editorNotes = 'editor-notes.pdf';
+        const emailed = 'emailed-review.pdf';
 
-        // The fourth reviewer, signed in, accepts the request answering "I
-        // do not have any competing interests" on step 1, types the draft
-        // into "For author and editor" and "Check the second table." into
-        // "For editor only" on step 3 and presses "Save for Later" (the
-        // Given, driven in the reviewer's own wizard).
-        const reviewerPage = await (await asUser(drafter)).newPage();
-        const wizard = new ReviewWizardPage(reviewerPage, tag, {privateBoxLabel: 'For editor only'});
-        await wizard.goto(seeded.submissionId);
-        await wizard.expectStep(1);
-        await wizard.noCompetingInterestsRadio.check();
-        await wizard.accept();
-        await wizard.continueToStep3();
-        await wizard.typeComments(draft);
-        await wizard.typePrivateComments(draftPrivate);
-        await wizard.saveForLater();
-
-        // The sixth reviewer, whose request carries the form, accepts
-        // answering "I do not have any competing interests" on step 1,
-        // types "A clear argument." under "Strengths" and "Check the sample
-        // size." under "Concerns" on step 3 and presses "Save for Later"
-        // (the Given).
-        const formerPage = await (await asUser(former)).newPage();
-        const formWizard = new ReviewWizardPage(formerPage, tag, {privateBoxLabel: 'For editor only'});
-        await formWizard.goto(seeded.submissionId);
-        await formWizard.expectStep(1);
-        await formWizard.noCompetingInterestsRadio.check();
-        await formWizard.accept();
-        await formWizard.continueToStep3();
-        await fillReviewFormAnswers(formWizard, {Strengths: strengths, Concerns: concerns});
-        await formWizard.saveForLater();
-
-        // The fifth reviewer, signed in, accepts choosing "I may have
-        // competing interests" with the statement on step 1, uploads
-        // "first-notes.pdf" and "second-notes.pdf" under step 3's
-        // "Reviewer Files" and deletes the first, typing nothing and
-        // pressing no "Save for Later" (the Given).
-        const declarerPage = await (await asUser(declarer)).newPage();
-        const declarerWizard = new ReviewWizardPage(declarerPage, tag, {privateBoxLabel: 'For editor only'});
-        await declarerWizard.goto(seeded.submissionId);
-        await declarerWizard.expectStep(1);
+        // The given, each on the reviewer's own screens. The fourth accepts
+        // with no competing interests, types both comments and presses
+        // "Save for Later".
+        const openWizard = async (username) => {
+            const reviewerPage = await (await asUser(username)).newPage();
+            const wizard = new ReviewWizardPage(reviewerPage, tag, {privateBoxLabel: 'For editor only'});
+            await wizard.goto(seeded.submissionId);
+            await wizard.expectStep(1);
+            return wizard;
+        };
+        const drafterWizard = await openWizard(drafter);
+        await drafterWizard.noCompetingInterestsRadio.check();
+        await drafterWizard.accept();
+        await drafterWizard.continueToStep3();
+        await drafterWizard.typeComments(draft);
+        await drafterWizard.typePrivateComments(draftPrivate);
+        await drafterWizard.saveForLater();
+        // The sixth, on the form: both answers, "Save for Later".
+        const formerWizard = await openWizard(former);
+        await formerWizard.noCompetingInterestsRadio.check();
+        await formerWizard.accept();
+        await formerWizard.continueToStep3();
+        await fillReviewFormAnswers(formerWizard, {Strengths: strengths, Concerns: concerns});
+        await formerWizard.saveForLater();
+        // The fifth declares an interest, uploads two files and deletes the
+        // first, typing nothing and pressing no "Save for Later".
+        const declarerWizard = await openWizard(declarer);
+        const declarerPage = declarerWizard.page;
         await declarerWizard.hasCompetingInterestsRadio.check();
         await expect(declarerWizard.competingInterestsBody).toBeVisible({timeout: 30_000});
-        await declarerWizard.typeInto(declarerWizard.competingInterestsBody, declaredStatement);
+        await declarerWizard.typeInto(declarerWizard.competingInterestsBody, statement);
         await declarerWizard.accept();
         await declarerWizard.continueToStep3();
         await declarerWizard.expectReviewerFilesSettled();
         await declarerWizard.uploadReviewerFile(firstNotes);
         await declarerWizard.uploadReviewerFile(secondNotes);
         await deleteReviewerStepFile(declarerPage, declarerWizard, firstNotes);
-        await expect(reviewerStepFileRows(declarerWizard)).toHaveText([new RegExp(secondNotes.replace('.', '\\.'))]);
+        await expect(reviewerStepFileRows(declarerWizard)).toHaveText([/second-notes\.pdf/]);
 
         const page = await (await asUser(manager)).newPage();
         let modal = await openEditorial(page, tag, seeded.submissionId);
+        const review = new ReadReviewWindow(page);
 
         // The submitted review: "Review Submitted" with no "Competing
         // Interests" badge (the status line is the positive control in the
-        // same cell); "Read Review": the "Competing Interests" group follows
-        // the summary block ("Review Submitted:" and its date) and comes
-        // before "Reviewer Comments", its "Declaration" reading "I do not
-        // have any competing interests".
-        let row = reviewerRow(modal, answeredName);
-        await expect(statusTitle(row, 'Review Submitted')).toBeVisible();
-        await expect(competingInterestsBadge(row)).toHaveCount(0);
-        let readModal = await openReadReview(page, modal, answeredName);
-        let group = competingInterestsGroup(readModal);
-        await expect(group.getByRole('heading', {name: 'Declaration'})).toBeVisible();
-        await expect(group).toContainText('I do not have any competing interests');
-        const order = await reviewDetailsText(readModal);
-        expect(order.indexOf('Review Submitted:')).toBeGreaterThanOrEqual(0);
-        expect(order.indexOf('Competing Interests')).toBeGreaterThan(order.indexOf('Review Submitted:'));
-        expect(order.indexOf('Reviewer Comments')).toBeGreaterThan(order.indexOf('Competing Interests'));
-
-        // "Modify Review", a declared interest: the window's group offers
-        // "Declaration" with "I do not have any competing interests" ticked
-        // and "I may have competing interests (Specify below)"; choosing the
-        // second opens a "Competing Interests" box; the statement saved,
-        // the view window's "Declaration" reads "I may have competing
-        // interests", then "Competing Interests" and the statement.
-        let editModal = await openModifyReviewWindow(page, readModal);
-        await expect(declarationRadio(editModal, 'I do not have any competing interests')).toBeChecked();
-        const mayHave = declarationRadio(editModal, 'I may have competing interests (Specify below)');
-        await expect(mayHave).not.toBeChecked();
-        await expect(competingInterestsGroup(editModal).locator('iframe.tox-edit-area__iframe')).toHaveCount(0);
-        await mayHave.check();
-        await typeCompetingInterests(page, editModal, statement);
-        await saveModifyReview(editModal);
-        group = competingInterestsGroup(readModal);
-        await expect(group).toContainText('I may have competing interests', {timeout: 20_000});
-        await expect(group).not.toContainText('I do not have any competing interests');
-        const declared = (await group.innerText()).replace(/\s+/g, ' ');
-        expect(declared.indexOf(statement)).toBeGreaterThan(declared.lastIndexOf('Competing Interests'));
-        expect(declared.indexOf('I may have competing interests')).toBeLessThan(declared.lastIndexOf('Competing Interests'));
-
-        // The row and the activity log: the row carries the badge; the log
-        // lists the modification attributed to the Press Manager.
-        await cancelReviewDetails(readModal);
-        await expect(competingInterestsBadge(row)).toBeVisible({timeout: 20_000});
-        let log = await openActivityLog(page);
-        await expect(activityLogRow(log, modifiedRow)).toContainText(managerName, {timeout: 30_000});
-        await log.getByRole('button', {name: 'Close', exact: true}).click();
-        await expect(log).toBeHidden({timeout: 20_000});
-
-        // {OMP} A press's unanswered request: "Save Changes" with nothing
-        // entered closes the window and submits the review for the
-        // reviewer (Rule 14d, since pkp/pkp-lib#13653): reopened, the row
-        // reads "Review Submitted" with "Read Review" and no badge. (A
-        // declaration-only save is register A52 ❓, parked.)
-        modal = await openEditorial(page, tag, seeded.submissionId);
-        let thirdRow = reviewerRow(modal, thirdName);
-        await expect(statusTitle(thirdRow, 'Request Sent')).toBeVisible();
-        readModal = await openRowReviewDetails(page, thirdRow);
-        editModal = await openModifyReviewWindow(page, readModal);
-        await saveModifyReview(editModal);
-        await cancelReviewDetails(readModal);
-        modal = await openEditorial(page, tag, seeded.submissionId);
-        thirdRow = reviewerRow(modal, thirdName);
-        await expect(statusTitle(thirdRow, 'Review Submitted')).toBeVisible({timeout: 20_000});
-        await expect(thirdRow.getByRole('button', {name: 'Read Review'})).toBeVisible();
-        await expect(competingInterestsBadge(thirdRow)).toHaveCount(0);
+        // same cell), and "Read Review" shows no such heading.
+        let answeredRow = reviewerRow(modal, nameOf('Ans'));
+        await expect(statusTitle(answeredRow, 'Review Submitted')).toBeVisible();
+        await expect(competingInterestsBadge(answeredRow)).toHaveCount(0);
+        await review.openFromRow(answeredRow);
+        await expect(review.datedLine('Completed')).toHaveText(dated('Completed'));
+        await expect(review.competingInterestsHeading()).toHaveCount(0);
+        await review.cancel();
 
         // A reviewer's saved draft: the fourth reviewer's "Review Details"
-        // (row "Request Accepted") shows the draft as the review: the dated
-        // line "Request Accepted: {date and time}", "For author and editor"
-        // reading the draft, "For editor only" reading "Check the second
-        // table.", the "Declaration" reading "I do not have any
-        // competing interests", and "Mark as Complete" disabled beside the
-        // incomplete line. "Modify Review" opens on the draft and the
-        // ticked answer; "Save Changes" with nothing changed submits it:
-        // the view window reads "Last modified by {the Press Manager}" over
-        // "Review Submitted: {date and time}", and the row, reopened,
-        // "Review Submitted" with "Read Review". (No activity-log row for
-        // that save: register ❓, unasserted.)
-        let draftRow = reviewerRow(modal, drafterName);
-        await expect(statusTitle(draftRow, 'Request Accepted')).toBeVisible({timeout: 20_000});
-        await expect(statusTitle(draftRow, 'Review Submitted')).toHaveCount(0);
-        readModal = await openRowReviewDetails(page, draftRow);
-        await datedLine(readModal, 'Request Accepted');
-        await expect(readModal.getByRole('heading', {name: 'Review Submitted:'})).toHaveCount(0);
-        const draftComments = readModal.getByRole('group', {name: 'Reviewer Comments', exact: true});
-        await expect(draftComments).toContainText(
-            /For author and editor\s*The methods need a second look\.\s*For editor only\s*Check the second table\./
-        );
-        group = competingInterestsGroup(readModal);
-        await expect(group).toHaveText(/Declaration\s*I do not have any competing interests\s*$/);
-        await expect(
-            readModal.getByRole('button', {name: 'Mark as Complete', exact: true})
-        ).toBeDisabled();
-        await expect(
-            readModal.getByText('This review is incomplete and cannot be marked as complete yet.', {exact: true})
-        ).toBeVisible();
-        const {editModal: draftEdit, commentBody: draftBody} = await openModifyReview(page, readModal, draft);
-        await expect(draftBody).toHaveText(draft);
-        await expect(
-            draftEdit.getByRole('group', {name: 'Reviewer Comments', exact: true})
-        ).toContainText('For author and editor');
-        await expect(declarationRadio(draftEdit, 'I do not have any competing interests')).toBeChecked();
-        await expect(declarationRadio(draftEdit, 'I may have competing interests (Specify below)')).not.toBeChecked();
-        await saveModifyReview(draftEdit);
-        await expect(readModal.getByText(`Last modified by ${managerName}`, {exact: true})).toBeVisible({timeout: 20_000});
-        await datedLine(readModal, 'Review Submitted');
-        const submittedView = await reviewDetailsText(readModal);
-        expect(submittedView.indexOf(`Last modified by ${managerName}`)).toBeGreaterThanOrEqual(0);
-        expect(submittedView.indexOf('Review Submitted:')).toBeGreaterThan(
-            submittedView.indexOf(`Last modified by ${managerName}`)
-        );
-        await expect(readModal.getByRole('heading', {name: 'Request Accepted:'})).toHaveCount(0);
-        await cancelReviewDetails(readModal);
-        modal = await openEditorial(page, tag, seeded.submissionId);
-        draftRow = reviewerRow(modal, drafterName);
-        await expect(statusTitle(draftRow, 'Review Submitted')).toBeVisible({timeout: 20_000});
-        await expect(draftRow.getByRole('button', {name: 'Read Review'})).toBeVisible();
-        await expect(statusTitle(draftRow, 'Request Accepted')).toHaveCount(0);
+        // reads "Confirmed: …" and shows neither draft comment; "Cancel"
+        // leaves the row "Request Accepted".
+        const draftRow = reviewerRow(modal, nameOf('Drf'));
+        await review.openFromMenu(draftRow);
+        await expect(review.reviewerName()).toHaveText(nameOf('Drf'));
+        await expect(review.datedLine('Confirmed')).toHaveText(dated('Confirmed'));
+        await expect(review.form().getByText(draft)).toHaveCount(0);
+        await expect(review.form().getByText(draftPrivate)).toHaveCount(0);
+        await review.cancel();
+        await expect(statusTitle(draftRow, 'Request Accepted')).toBeVisible();
 
-        // A reviewer's saved draft on a review form: the sixth reviewer's
-        // "Review Details" (row "Request Accepted") reads "Request
-        // Accepted: {date and time}", then the form's title in place of the
-        // comment blocks, with no "Reviewer Comments" heading (the fourth
-        // reviewer's window above carried the group and both comment
-        // blocks), and under it "Strengths" reading "A clear argument."
-        // and "Concerns" "Check the sample size.".
-        const formRow = reviewerRow(modal, formerName);
-        await expect(statusTitle(formRow, 'Request Accepted')).toBeVisible({timeout: 20_000});
-        readModal = await openRowReviewDetails(page, formRow);
-        await datedLine(readModal, 'Request Accepted');
-        await expect(readModal.getByRole('heading', {name: 'Review Submitted:'})).toHaveCount(0);
-        const formGroup = readModal.getByRole('group', {name: formTitle, exact: true});
-        await expect(formGroup).toBeVisible();
-        await expect(reviewFormAnswer(formGroup, 'Strengths')).toHaveText(strengths);
-        await expect(reviewFormAnswer(formGroup, 'Concerns')).toHaveText(concerns);
-        await expect(readModal).toContainText(
-            new RegExp(
-                `Request Accepted:[\\s\\S]*${formTitle}[\\s\\S]*\\bStrengths\\s*A clear argument\\.` +
-                    `\\s*Concerns\\s*Check the sample size\\.`
-            ),
-            {useInnerText: true}
-        );
-        await expect(readModal.getByRole('group', {name: 'Reviewer Comments', exact: true})).toHaveCount(0);
-        await expect(readModal.getByRole('heading', {name: 'Reviewer Comments', exact: true})).toHaveCount(0);
-        await expect(readModal.getByText('Reviewer Comments', {exact: true})).toHaveCount(0);
-        await expect(readModal.getByText('For author and editor', {exact: true})).toHaveCount(0);
-        await expect(readModal.getByText('For editor only', {exact: true})).toHaveCount(0);
-        await cancelReviewDetails(readModal);
-        await pastWindowCloseSlot(page);
+        // A saved draft on a review form: "Confirmed: …", neither question
+        // nor its answer.
+        await review.openFromMenu(reviewerRow(modal, nameOf('Frm')));
+        await expect(review.reviewerName()).toHaveText(nameOf('Frm'));
+        await expect(review.datedLine('Confirmed')).toHaveText(dated('Confirmed'));
+        await expect(review.form().getByText(/Strengths|Concerns/)).toHaveCount(0);
+        await expect(review.form().locator('[name^="reviewFormResponses"]')).toHaveCount(0);
+        await expect(review.form().getByText(strengths)).toHaveCount(0);
+        await expect(review.form().getByText(concerns)).toHaveCount(0);
+        await review.cancel();
 
-        // The unanswered request: the second reviewer's "Review Details"
-        // shows the group with "Declaration" reading "-".
-        let secondRow = reviewerRow(modal, unansweredName);
-        readModal = await openRowReviewDetails(page, secondRow);
-        group = competingInterestsGroup(readModal);
-        await expect(group.getByRole('heading', {name: 'Declaration'})).toBeVisible();
-        await expect(group).toHaveText(/Declaration\s*-\s*$/);
-        await cancelReviewDetails(readModal);
+        // A declared interest and files before the submit: the badge on the
+        // fifth reviewer's row; its window reads "Confirmed: …", shows no
+        // statement, and lists the kept file alone.
+        let declarerRow = reviewerRow(modal, nameOf('Dec'));
+        await expect(statusTitle(declarerRow, 'Request Accepted')).toBeVisible();
+        await expect(competingInterestsBadge(declarerRow)).toBeVisible();
+        await review.openFromMenu(declarerRow);
+        await expect(review.datedLine('Confirmed')).toHaveText(dated('Confirmed'));
+        await review.expectFiles([secondNotes]);
+        await expect(review.form().getByText(firstNotes)).toHaveCount(0);
+        await expect(review.form().getByText(statement)).toHaveCount(0);
 
-        // A reviewer's answers before "Save for Later": the fifth reviewer's
-        // "Review Details" reads "Request Accepted: {date and time}", the
-        // "Declaration" "I may have competing interests" followed by
-        // "Competing Interests" and the statement, and "Reviewer Files"
-        // lists "second-notes.pdf" alone, the deleted "first-notes.pdf"
-        // gone.
-        const declarerRow = reviewerRow(modal, declarerName);
-        await expect(statusTitle(declarerRow, 'Request Accepted')).toBeVisible({timeout: 20_000});
-        readModal = await openRowReviewDetails(page, declarerRow);
-        await datedLine(readModal, 'Request Accepted');
-        await expect(readModal.getByRole('heading', {name: 'Review Submitted:'})).toHaveCount(0);
-        group = competingInterestsGroup(readModal);
-        await expect(group).toHaveText(
-            /Declaration\s*I may have competing interests\s*Competing Interests\s*I advised the author's doctoral thesis\.\s*$/,
-            {useInnerText: true}
-        );
-        await expect(reviewerFileLinks(readModal)).toHaveText([secondNotes]);
-        await expect(reviewerFilesGroup(readModal).getByText(firstNotes)).toHaveCount(0);
+        // An upload beside the reviewer's files: listed at once, and still
+        // after "Cancel" and a second opening.
+        const steps = await review.uploadFile(pdfPayload(editorNotes), editorNotes);
+        expect(steps).toEqual(UPLOAD_STEPS);
+        await review.expectFiles([editorNotes, secondNotes]);
+        await review.cancel();
+        await review.openFromMenu(declarerRow);
+        await review.expectFiles([editorNotes, secondNotes]);
+        await review.cancel();
 
-        // An upload for the reviewer: "Modify Review", confirmed; "Upload"
-        // under "Reviewer Files" and the upload window's three steps:
-        // "editor-notes.pdf" is listed in the edit window at once. "Cancel"
-        // closes it without asking, and the view window lists the file;
-        // closed, the activity log lists 'Revision "editor-notes.pdf" was
-        // uploaded for file {N}.' attributed to the Press Manager.
-        editModal = await openModifyReviewWindow(page, readModal);
-        await expect(reviewerFileLinks(editModal)).toHaveText([secondNotes]);
-        const uploadTabs = await uploadModifyReviewFile(page, editModal, editorNotes);
-        expect(uploadTabs).toEqual(['1. Upload File', '2. Review Details', '3. Confirm']);
-        await expect(reviewerFileLinks(editModal)).toHaveText([editorNotes, secondNotes], {timeout: 20_000});
-        const askedOnCancel = await cancelModifyReview(page, editModal);
-        expect(askedOnCancel).toEqual([]);
-        await expect(readModal).toBeVisible();
-        await expect(reviewerFileLinks(readModal)).toContainText([editorNotes], {timeout: 20_000});
-        await cancelReviewDetails(readModal);
-        log = await openActivityLog(page);
-        const uploadRow = activityLogRow(log, `Revision "${editorNotes}" was uploaded for file`);
-        await expect(uploadRow).toContainText(
-            new RegExp(`Revision "${editorNotes.replace('.', '\\.')}" was uploaded for file \\d+\\.`),
-            {timeout: 30_000}
-        );
-        await expect(uploadRow).toContainText(managerName);
-        await log.getByRole('button', {name: 'Close', exact: true}).click();
-        await expect(log).toBeHidden({timeout: 20_000});
-
-        // The upload on the reviewer's step 3: the fifth reviewer opens the
-        // request with "Finish review" and goes to step 3: "Reviewer Files"
-        // lists "editor-notes.pdf" first, above "second-notes.pdf".
+        // The reviewer's submit: "Finish review" and step 3 list both files
+        // (the row's own controls there are Reviewer's review A24,
+        // unasserted); the comment typed, the review is submitted.
         const declarerList = new ReviewerAssignmentsPage(declarerPage, tag);
         await declarerList.goto('actionRequired');
-        await declarerList.openWizard(declarerList.row(`Submission ${tag}`), 'Finish review');
+        await declarerList.openWizard(declarerList.row(title), 'Finish review');
         await declarerWizard.expectStep(3);
-        await expect(declarerWizard.step3Form).toBeVisible({timeout: 30_000});
         await declarerWizard.expectReviewerFilesSettled();
-        await expect(reviewerStepFileRows(declarerWizard)).toHaveText([
-            new RegExp(editorNotes.replace('.', '\\.')),
-            new RegExp(secondNotes.replace('.', '\\.')),
-        ]);
+        await expect(reviewerStepFileRows(declarerWizard)).toHaveCount(2);
+        await expect(declarerWizard.reviewerFileRow(editorNotes)).toHaveCount(1);
+        await expect(declarerWizard.reviewerFileRow(secondNotes)).toHaveCount(1);
+        await declarerWizard.typeComments('The argument holds.');
+        await declarerWizard.submitReview();
+        await declarerWizard.expectCompleted();
+
+        // The declared interest in the submitted review.
+        modal = await openEditorial(page, tag, seeded.submissionId);
+        declarerRow = reviewerRow(modal, nameOf('Dec'));
+        await review.openFromRow(declarerRow);
+        await expect(review.competingInterestsHeading()).toBeVisible();
+        await expect(review.competingInterestsStatement()).toHaveText(statement);
+        await review.cancel();
+
+        // The unanswered request {OMP}: "Notified: …"; "Cancel" leaves the
+        // row "Request Sent".
+        const unansweredRow = reviewerRow(modal, nameOf('Una'));
+        await review.openFromMenu(unansweredRow);
+        await expect(review.datedLine('Notified')).toHaveText(dated('Notified'));
+        await review.cancel();
+        await expect(statusTitle(unansweredRow, 'Request Sent')).toBeVisible();
+
+        // A review that came by email: on the third request "Confirm" with
+        // nothing uploaded keeps the window with "No Files Uploaded"; the
+        // file uploaded is listed and the warning stays; "Confirm" then
+        // completes the row.
+        const thirdRow = reviewerRow(modal, nameOf('Thr'));
+        await expect(statusTitle(thirdRow, 'Request Sent')).toBeVisible();
+        const mailsBefore = await pkpMail.count({to: thirdEmail});
+        await review.openFromMenu(thirdRow);
+        await review.confirmRefused();
+        await expect(review.noFilesWarning()).toContainText('No Files Uploaded');
+        await expect(review.noFilesWarning()).toContainText('You have not uploaded any review files.');
+        await review.uploadFile(pdfPayload(emailed), emailed);
+        await review.expectFiles([emailed]);
+        await expect(review.noFilesWarning()).toBeVisible();
+        await review.confirm();
+        await expect(statusTitle(thirdRow, 'Complete')).toBeVisible({timeout: 20_000});
+        await expect(thirdRow.getByRole('button', {name: 'Thank Reviewer'})).toBeVisible();
+        await expect(thirdRow.getByRole('button', {name: 'Revert Decision'})).toBeVisible();
+        const thirdMenu = await openRowMenu(page, thirdRow);
+        await expect(menuEntry(thirdMenu, 'Cancel Reviewer')).toBeVisible();
+        await expect(menuEntry(thirdMenu, 'Log Response')).toHaveCount(0);
+        await closeRowMenu(page, thirdRow, thirdMenu);
+        const historyModal = await openHistory(page, thirdRow);
+        const dates = [];
+        for (const step of ['Confirm', 'Completed']) {
+            const line = historyLine(historyModal, step);
+            await expect(line).toHaveCount(1);
+            dates.push((await line.innerText()).match(new RegExp(DATE_TIME))[0]);
+        }
+        expect(dates[0], '"Confirm" and "Completed" at the same time').toBe(dates[1]);
+        await closeLegacyWindow(page, historyModal);
+
+        // The third reviewer's side: "Thank Reviewer" brings the mailbox's
+        // one new email, so "Confirm" sent nothing; the Tasks panel holds
+        // no "Review pending." (the second reviewer's, read the same way,
+        // still does: the positive control).
+        const thankModal = await openThankReviewer(page, thirdRow);
+        await thankModal
+            .getByRole('button', {name: 'Thank Reviewer', exact: true})
+            .click();
+        await expect(statusTitle(thirdRow, 'Reviewer Thanked')).toBeVisible({timeout: 20_000});
+        await pkpMail.find({to: thirdEmail, subject: 'Thank you for your review'});
+        expect(await pkpMail.count({to: thirdEmail})).toBe(mailsBefore + 1);
+        for (const [username, pending] of [[unanswered, 1], [third, 0]]) {
+            const tasksPage = await (await asUser(username)).newPage();
+            await tasksPage.goto(`/index.php/${tag}/en/dashboard/reviewAssignments`);
+            const tasks = await openTasksPanel(tasksPage);
+            await expect(tasks.getByText('Review pending.')).toHaveCount(pending);
+        }
 
         // The policy emptied on Settings › Workflow › Review › "Reviewer
-        // Guidance" (the scenario's own step, driven on screen): the first
-        // reviewer's row keeps its badge and its "Review Details" the group
-        // with the statement.
+        // Guidance": the fifth reviewer's row keeps its badge, and "Review
+        // Details" the heading with the statement.
         await clearCompetingInterestsPolicy(page, tag);
         modal = await openEditorial(page, tag, seeded.submissionId);
-        row = reviewerRow(modal, answeredName);
-        await expect(competingInterestsBadge(row)).toBeVisible();
-        // (The log's "…Reviewer Competing Interests." rows so far, counted
-        // for the later "one more" read; the log opens from the workflow
-        // header, which a stacked Review Details window covers.)
-        log = await openActivityLog(page);
-        await expect(activityLogRow(log, modifiedRow)).toBeVisible({timeout: 30_000});
-        const loggedBefore = await log.getByRole('row').filter({hasText: modifiedRow}).count();
-        await log.getByRole('button', {name: 'Close', exact: true}).click();
-        await expect(log).toBeHidden({timeout: 20_000});
-        readModal = await openReadReview(page, modal, answeredName);
-        group = competingInterestsGroup(readModal);
-        await expect(group).toContainText('I may have competing interests');
-        await expect(group).toContainText(statement);
+        declarerRow = reviewerRow(modal, nameOf('Dec'));
+        await expect(competingInterestsBadge(declarerRow)).toBeVisible();
+        await review.openFromMenu(declarerRow);
+        await expect(review.competingInterestsHeading()).toBeVisible();
+        await expect(review.competingInterestsStatement()).toHaveText(statement);
+        await review.cancel();
 
-        // The answer still editable: "Modify Review" still offers the group;
-        // "I do not have any competing interests" saved, the view window's
-        // "Declaration" reads it, the badge goes, and the log has one more
-        // "…Reviewer Competing Interests." row.
-        editModal = await openModifyReviewWindow(page, readModal);
-        await expect(competingInterestsGroup(editModal)).toBeVisible();
-        await declarationRadio(editModal, 'I do not have any competing interests').check();
-        await saveModifyReview(editModal);
-        group = competingInterestsGroup(readModal);
-        await expect(group).toContainText('I do not have any competing interests', {timeout: 20_000});
-        await expect(group).not.toContainText(statement);
-        await cancelReviewDetails(readModal);
-        await expect(statusTitle(row, 'Review Viewed').or(statusTitle(row, 'Review Submitted'))).toBeVisible({timeout: 20_000});
-        await expect(competingInterestsBadge(row)).toHaveCount(0);
-        log = await openActivityLog(page);
-        await expect(log.getByRole('row').filter({hasText: modifiedRow})).toHaveCount(loggedBefore + 1, {timeout: 30_000});
-        await log.getByRole('button', {name: 'Close', exact: true}).click();
-        await expect(log).toBeHidden({timeout: 20_000});
+        // Control: the first reviewer's row and "Review Details" carry
+        // neither (the settled status and dated line bound the reads).
+        answeredRow = reviewerRow(modal, nameOf('Ans'));
+        await expect(statusTitle(answeredRow, 'Review Viewed')).toBeVisible();
+        await expect(competingInterestsBadge(answeredRow)).toHaveCount(0);
+        await review.openFromMenu(answeredRow);
+        await expect(review.datedLine('Completed')).toHaveText(dated('Completed'));
+        await expect(review.competingInterestsHeading()).toHaveCount(0);
+        await review.cancel();
+    });
 
-        // Control: without a policy and without an answer the second
-        // reviewer's "Review Details" shows no "Competing Interests" group
-        // (its "Reviewer Comments" group is the positive control).
-        modal = await openEditorial(page, tag, seeded.submissionId);
-        secondRow = reviewerRow(modal, unansweredName);
-        readModal = await openRowReviewDetails(page, secondRow);
-        await expect(readModal.getByRole('group', {name: 'Reviewer Comments'})).toBeVisible();
-        await expect(competingInterestsGroup(readModal)).toHaveCount(0);
+    test('S22: a Series Editor who also reviews the submission', async ({ompApi, asUser}, testInfo) => {
+        const tag = makeTag(testInfo, 'u27s22');
+        // Scratch press: the Series Editor holds an External Reviewer role
+        // too, which no seeded user may gain (PRINCIPLES A7). The review
+        // type is the install default, "Anonymous Reviewer/Anonymous
+        // Author".
+        const both = `sed${tag}`;
+        const other = `rev${tag}`;
+        const ownName = `Seri${tag} Editor`;
+        const otherName = `Hidden${tag} Reviewer`;
+        const {manager, seeded} = await seedScratchPress(
+            ompApi,
+            tag,
+            [
+                {username: both, roles: ['sectionEditor', 'externalReviewer'], givenName: `Seri${tag}`, familyName: 'Editor'},
+                {username: other, roles: ['externalReviewer'], givenName: `Hidden${tag}`, familyName: 'Reviewer'},
+            ],
+            [
+                {username: both, status: 'accepted'},
+                {username: other, status: 'invited'},
+            ],
+            {submission: {participants: [{username: both, role: 'sectionEditor'}]}}
+        );
+
+        // The panel lists two rows: the Series Editor's own with their
+        // name, and one whose "Reviewer" cell is empty.
+        const page = await (await asUser(both)).newPage();
+        const modal = await openEditorial(page, tag, seeded.submissionId);
+        const rows = reviewerPanel(modal)
+            .getByRole('row')
+            .filter({has: page.getByRole('button', {name: 'More Actions'})});
+        await expect(rows).toHaveCount(2);
+        const ownRow = reviewerRow(modal, ownName);
+        await expect(statusTitle(ownRow, 'Request Accepted')).toBeVisible();
+        const otherRow = rows.filter({hasText: 'Request Sent'});
+        await expect(otherRow).toHaveCount(1);
+        await expect(otherRow.locator('th, td').first()).toHaveText(/^\s*$/);
+        await expect(reviewerPanel(modal).getByText(`Hidden${tag}`)).toHaveCount(0);
+
+        // Their own row's menu, whole: no "Login As" and no "Editorial
+        // Notes".
+        const ownMenu = await openRowMenu(page, ownRow);
+        await expect(menuEntries(ownMenu)).toHaveText([
+            'Review Details',
+            'Email Reviewer',
+            'Edit',
+            'Cancel Reviewer',
+            'History',
+        ]);
+
+        // Control: the Press Manager's panel shows both names, and the
+        // Series Editor's row offers "Editorial Notes".
+        const mgrPage = await (await asUser(manager)).newPage();
+        const mgrModal = await openEditorial(mgrPage, tag, seeded.submissionId);
+        await expect(reviewerRow(mgrModal, otherName)).toBeVisible();
+        const mgrRow = reviewerRow(mgrModal, ownName);
+        const mgrMenu = await openRowMenu(mgrPage, mgrRow);
+        await expect(menuEntry(mgrMenu, 'Editorial Notes')).toBeVisible();
     });
 });

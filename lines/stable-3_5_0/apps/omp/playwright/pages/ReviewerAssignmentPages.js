@@ -4,12 +4,12 @@
  *
  * App-local helpers for the OMP Reviewer assignment & management suite (U27).
  * The Reviewers panel is the Vue ReviewerManager ([data-cy="reviewer-manager"])
- * inside the workflow side modal; every window it opens is a legacy jQuery
- * modal stacked above it (topModal), except Log Response and — since the
- * pkp/pkp-lib#13156 rework — the "Review Details" / "Modify Review" pair,
- * which are Vue side modals anchored by their dialog role and title (their
- * [data-cy="active-modal"] wrapper computes visibility:hidden, so topModal's
- * visibility assertions would never pass against them).
+ * inside the workflow side modal; every window it opens but "Log Response" is
+ * a legacy jQuery form stacked above it (topModal). The editor's window on
+ * one review ("Read Review", "Review Details") is the shared
+ * `ReadReviewWindow` (`shared/playwright/pages/ReadReviewPages.js`).
+ * "Unassign Reviewer" and "Cancel Reviewer" are one form,
+ * `form#unassignReviewerForm`.
  *
  * Date entry is a calendar pick where the calendar is reachable: pickDate()
  * drives the jQuery UI datepicker the way a user does and verifies the
@@ -20,7 +20,10 @@
  */
 const {expect} = require('../support/fixtures.js');
 const {topModal} = require('./ReviewStagePages.js');
-const {waitForJQueryIdle, waitForLegacyFormSettled} = require('../../../../shared/playwright/support/legacy.js');
+const {
+    waitForJQueryIdle,
+    waitForLegacyFormSettled,
+} = require('../../../../shared/playwright/support/legacy.js');
 const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
 const {ReviewWizardPage} = require('../../../../shared/playwright/pages/ReviewerPages.js');
 const fs = require('fs');
@@ -35,8 +38,12 @@ function reviewerRow(modal, name) {
     return reviewerPanel(modal).getByRole('row').filter({hasText: name});
 }
 
-/** Open a row's "More Actions" menu (portals to the document root). */
+/**
+ * Open a row's "More Actions" menu (portals to the document root), past the
+ * close slot of a window closed just before.
+ */
 async function openRowMenu(page, row) {
+    await pastWindowCloseSlot(page);
     await row.getByRole('button', {name: 'More Actions'}).click();
     return page.getByRole('menu').last();
 }
@@ -47,6 +54,7 @@ async function openRowMenu(page, row) {
  * the "Locate a Reviewer" panel with its search box.
  */
 async function openAddReviewer(page, modal) {
+    await pastWindowCloseSlot(page);
     await reviewerPanel(modal)
         .getByRole('button', {name: 'Add Reviewer', exact: true})
         .click();
@@ -59,19 +67,29 @@ async function openAddReviewer(page, modal) {
 }
 
 /**
- * Run a name search in the Add Reviewer list. The Search component commits
- * on Enter only; the list's own filtered response bounds presence AND
- * absence assertions after this call (PRINCIPLES M4).
+ * Search the Add Reviewer list. It filters a moment after the last key
+ * goes up in the box (`fill()` raises none, so a key that types nothing
+ * follows it); the list's own filtered response bounds presence AND
+ * absence assertions after this call (PRINCIPLES M4). A box that already
+ * holds the phrase is emptied first, since an unchanged box asks nothing.
  */
 async function searchReviewerList(page, addModal, phrase) {
     const box = addModal.getByRole('searchbox').first();
-    const settled = page.waitForResponse(
-        (r) =>
-            r.url().includes('users/reviewers') &&
-            decodeURIComponent(r.url()).includes(`searchPhrase=${phrase}`)
-    );
+    const listedFor = (wanted) =>
+        page.waitForResponse(
+            (r) =>
+                r.url().includes('users/reviewers') &&
+                (new URL(r.url()).searchParams.get('searchPhrase') || '') === wanted
+        );
+    if ((await box.inputValue()) === phrase) {
+        const emptied = listedFor('');
+        await box.fill('');
+        await box.press('End');
+        await emptied;
+    }
+    const settled = listedFor(phrase);
     await box.fill(phrase);
-    await box.press('Enter');
+    await box.press('End');
     await settled;
 }
 
@@ -343,9 +361,9 @@ async function completeReview(
         // The box is editable before its editor has fetched its content
         // style sheets, whose arrival loads the empty start value over
         // what was typed: the read-back passes, the review is submitted
-        // without the comment, and "Review Details" shows "-" (patterns.md
-        // "UI realities", the TinyMCE entry; ci-triage "OMP U27 S9 and
-        // S16"). So type only once the editor reports `initialized`.
+        // without the comment, and the review window leaves the comment out
+        // (patterns.md "UI realities", the TinyMCE entry). So type only
+        // once the editor reports `initialized`.
         await waitForEditorReady(page, await editorIdOf(iframe));
         // Click in and blur after so TinyMCE syncs its backing textarea.
         await body.click();
@@ -381,171 +399,6 @@ async function awaitTinyMce(page, idPrefix) {
         .last()
         .locator('body');
     await expect(body).toContainText(/\w/, {timeout: 20_000});
-}
-
-/**
- * The Vue "Review Details" side window (Rule 14a). Anchored by its dialog
- * title — never by [data-cy="active-modal"] (the wrapper computes
- * visibility:hidden for this window).
- */
-function reviewDetailsModal(page) {
-    return page.getByRole('dialog', {name: /^Review Details:/});
-}
-
-/**
- * Open the row's Read Review window (the Vue "Review Details" side modal)
- * and wait for it to settle: the footer's "Modify Review" button sits
- * disabled until the assignment and review content finish loading — its
- * enabled state is the load-settled signal. A rating star clicked before
- * then can silently revert (register finding A21, never asserted), so every
- * caller rates only after this resolves. NOTE: the workflow modal's DOM is
- * unmounted while this window (or its stacked "Modify Review" partner) is
- * open — reviewer ROWS can only be asserted after the window closes.
- */
-async function openReadReview(page, modal, reviewerName) {
-    // "Modify Review" is enabled exactly when the window's two GETs
-    // (`reviewAssignments/{id}` and `…/{id}/review`) have both settled
-    // (ui-library ReviewDetailsModal.vue, `isLoadingReview`). A red here
-    // has never been reproduced (ci-triage "OMP U27 S9 and S16"), so the
-    // helper records those loads and a failed wait names them: pending,
-    // answered with a status, or failed.
-    const loads = new Map();
-    const isLoad = (request) =>
-        request.method() === 'GET' &&
-        /\/reviewAssignments\/\d+(\/review)?(\?|$)/.test(request.url());
-    const onRequest = (request) => {
-        if (isLoad(request)) loads.set(request, 'pending');
-    };
-    const onFinished = async (request) => {
-        if (!isLoad(request)) return;
-        const response = await request.response().catch(() => null);
-        loads.set(request, response ? String(response.status()) : 'no response');
-    };
-    const onFailed = (request) => {
-        if (isLoad(request)) loads.set(request, `failed (${request.failure()?.errorText})`);
-    };
-    page.on('request', onRequest);
-    page.on('requestfinished', onFinished);
-    page.on('requestfailed', onFailed);
-    try {
-        await reviewerRow(modal, reviewerName)
-            .getByRole('button', {name: 'Read Review'})
-            .click();
-        const readModal = reviewDetailsModal(page);
-        await expect(readModal).toBeVisible({timeout: 20_000});
-        await expect(
-            readModal.getByRole('button', {name: 'Modify Review', exact: true})
-        ).toBeEnabled({timeout: 20_000});
-        return readModal;
-    } catch (error) {
-        const seen = [...loads].map(
-            ([request, state]) => `GET ${new URL(request.url()).pathname}: ${state}`
-        );
-        error.message += `\nReview Details loads since "Read Review": ${seen.join('; ') || 'none'}`;
-        throw error;
-    } finally {
-        page.off('request', onRequest);
-        page.off('requestfinished', onFinished);
-        page.off('requestfailed', onFailed);
-    }
-}
-
-/**
- * Click a "Reviewer rating" star (1–5) in the settled Review Details window
- * and wait for the inline save. The app sends the PUT as a POST with
- * X-Http-Method-Override, so the bounding response is matched as POST; the
- * "Reviewer rating saved" toast is client-emitted (no shared server queue).
- */
-async function rateReview(page, readModal, stars) {
-    const radio = readModal.getByRole('radio', {name: `${stars} out of 5 stars`});
-    // The window marks the review viewed on opening (PUT `…/consider`,
-    // outside the loads "Modify Review" waits for), and its answer replaces
-    // the window's assignment, which resets the rating radios to the value
-    // it carries (ReviewDetailsRating.vue's watch). A press landing before
-    // that answer is handled flips back to "No rating" ("Clicking the
-    // checkbox did not change its state"; register A21, ci-triage "Review
-    // Details window's star-rating radio not registering the click under
-    // load"; .reports/flake-2026-09-29/u27s9/diagnosis.md H4). The app's
-    // own race, so: press and re-check the radio's state in a bounded
-    // retry, at most three presses.
-    await waitForJQueryIdle(page);
-    const saved = page.waitForResponse(
-        (r) =>
-            r.url().includes('/reviewAssignments/') &&
-            !r.url().includes('/consider') &&
-            r.request().method() === 'POST'
-    );
-    for (let attempt = 1; ; attempt++) {
-        try {
-            await radio.check({timeout: 10_000});
-            break;
-        } catch (error) {
-            if (attempt >= 3 || !/did not change its state/.test(String(error.message))) throw error;
-            await waitForJQueryIdle(page);
-        }
-    }
-    await expect(radio).toBeChecked();
-    await saved;
-    await expect(page.getByText('Reviewer rating saved').first()).toBeVisible({
-        timeout: 20_000,
-    });
-}
-
-/**
- * Press "Mark as Complete" in the Review Details window and confirm the
- * "Mark this review as complete?" dialog (Rule 14a). The window stays open
- * afterwards — callers close it with its "Cancel" button.
- */
-async function markReviewComplete(page, readModal) {
-    await readModal
-        .getByRole('button', {name: 'Mark as Complete', exact: true})
-        .click();
-    const dialog = page
-        .locator('[data-cy="dialog"]')
-        .filter({hasText: 'Mark this review as complete?'});
-    await expect(
-        dialog.getByText(
-            'You can still modify this review after marking it as complete.'
-        )
-    ).toBeVisible({timeout: 10_000});
-    await dialog
-        .getByRole('button', {name: 'Mark as Complete', exact: true})
-        .click();
-    await expect(
-        page.getByText('The review has been marked as complete.').first()
-    ).toBeVisible({timeout: 20_000});
-}
-
-/**
- * Press "Modify Review" in the settled Review Details window, confirm the
- * "Modify this review?" dialog, and resolve the stacked "Modify Review"
- * window once its comment editor holds `settledText` (the window's own
- * load-settle — its one TinyMCE arrives prefilled with the current shared
- * comment). Returns {editModal, commentBody}.
- */
-async function openModifyReview(page, readModal, settledText) {
-    await readModal
-        .getByRole('button', {name: 'Modify Review', exact: true})
-        .click();
-    const dialog = page
-        .locator('[data-cy="dialog"]')
-        .filter({hasText: 'Modify this review?'});
-    await expect(
-        dialog.getByText(/All modifications will be recorded in the activity log/)
-    ).toBeVisible({timeout: 10_000});
-    await dialog
-        .getByRole('button', {name: 'Modify Review', exact: true})
-        .click();
-    const editModal = page.getByRole('dialog', {name: /^Modify Review/});
-    await expect(editModal).toBeVisible({timeout: 20_000});
-    const commentFrame = editModal.locator('iframe.tox-edit-area__iframe').first();
-    const commentBody = commentFrame.contentFrame().locator('body');
-    await expect(commentBody).toContainText(settledText, {timeout: 20_000});
-    // Callers type into the box: its editor must be `initialized` first,
-    // or its late content style sheets put the old text back over theirs
-    // (shared/playwright/support/richtext.js).
-    await waitForEditorReady(page, await editorIdOf(commentFrame));
-    return {editModal, commentBody};
 }
 
 /** One entry of an open row menu, by its exact label. */
@@ -664,17 +517,13 @@ function reviewTypeRadio(scope, label) {
     return scope.getByRole('radio', {name: label, exact: true});
 }
 
-/** The "Publicly Show Reviewer Comments" box of an Add or Edit window. */
-function publicVisibilityBox(scope) {
-    return scope.locator('input[name="isReviewPubliclyVisible"]');
-}
-
 /**
  * Press the row's "Send Reminder" button and return the "Review Reminder"
  * window, settled on its "Review Schedule" group with the message loaded
  * (TinyMCE `message`). Callers press "Send Reminder" in the window.
  */
 async function openReminder(page, row) {
+    await pastWindowCloseSlot(page);
     await row.getByRole('button', {name: 'Send Reminder', exact: true}).click();
     const reminderModal = topModal(page);
     await expect(reminderModal.getByText('Review Schedule')).toBeVisible({
@@ -746,21 +595,6 @@ async function openEditorialNotes(page, row) {
 }
 
 /**
- * Open the row's "History" window and return it, settled on its first line
- * ("{date and time} Assigned"; an answered request has "Confirm" or
- * "Declined" under "Notified").
- */
-async function openHistory(page, row) {
-    const menu = await openRowMenu(page, row);
-    await menuEntry(menu, 'History').click();
-    const historyModal = topModal(page);
-    await expect(historyModal.locator('.pkp_review_history').getByText(/Assigned/).first()).toBeVisible({
-        timeout: 20_000,
-    });
-    return historyModal;
-}
-
-/**
  * Close a legacy (FBV) window through its header "Close" control (its
  * bottom "Cancel" is an `<a>` link and posts a cancel on some forms; the
  * header control only closes). `[data-cy="active-modal"]` marks the top
@@ -783,7 +617,8 @@ async function closeLegacyWindow(page, modal) {
  * table.
  */
 async function openActivityLog(page) {
-    // Bounded: a Review Details window left open covers the header, and the
+    await pastWindowCloseSlot(page);
+    // Bounded: a review window left open covers the header, and the
     // default wait would eat the whole test timeout.
     await page
         .getByRole('button', {name: 'Activity Log', exact: true})
@@ -842,26 +677,6 @@ async function cancelEditReview(page, editModal) {
     ).toBeVisible({timeout: 20_000});
 }
 
-/**
- * Close the "Review Details" window with its "Cancel" and wait for the
- * reviewer row (unmounted while the window is open) to be back with
- * `rowText`.
- */
-async function closeReadReview(page, modal, readModal, reviewerName, rowText) {
-    await readModal.getByRole('button', {name: 'Cancel', exact: true}).click();
-    await expect(readModal).toBeHidden({timeout: 20_000});
-    await expect(reviewerRow(modal, reviewerName)).toContainText(rowText, {timeout: 20_000});
-}
-
-/**
- * The "Review Details" window's text, whitespace-folded, for order reads
- * (a review-form answer follows its question; U29 S13).
- */
-async function reviewDetailsText(readModal) {
-    const text = await readModal.innerText();
-    return text.replace(/\s+/g, ' ').trim();
-}
-
 /** The "Choose a predefined message…" template chooser of a legacy window. */
 function templateChooser(scope) {
     return scope.locator('select[name="template"]');
@@ -885,6 +700,7 @@ function reassignButton(entry) {
  * its prefilled message (TinyMCE `message`).
  */
 async function openThankReviewer(page, row) {
+    await pastWindowCloseSlot(page);
     await row.getByRole('button', {name: 'Thank Reviewer'}).click();
     const thankModal = topModal(page);
     await expect(
@@ -951,43 +767,6 @@ async function sendReminder(page, row) {
 }
 
 /**
- * "Cancel Reviewer" from an answered row's More Actions (U27 Rule 12): the
- * window (form#unassignReviewerForm on this version, the message, the skip
- * box) is sent as it comes. Resolves once the row reads "Request
- * Cancelled".
- */
-async function cancelReviewer(page, row) {
-    const menu = await openRowMenu(page, row);
-    await menuEntry(menu, 'Cancel Reviewer').click();
-    const form = page.locator('form#unassignReviewerForm').last();
-    await expect(form).toBeVisible({timeout: 30_000});
-    await awaitTinyMce(page, 'personalMessage');
-    await waitForLegacyFormSettled(page, form);
-    await form.getByRole('button', {name: 'Cancel Reviewer', exact: true}).click();
-    await expect(form).toBeHidden({timeout: 30_000});
-    await expect(row).toContainText('Request Cancelled', {timeout: 20_000});
-    await pastWindowCloseSlot(page);
-}
-
-/**
- * "Unassign Reviewer" from an unanswered row's More Actions: the window
- * (form#unassignReviewerForm, the message, the skip box) is sent as it
- * comes. Resolves once the row is gone from the Reviewers panel.
- */
-async function unassignReviewer(page, row) {
-    const menu = await openRowMenu(page, row);
-    await menuEntry(menu, 'Unassign Reviewer').click();
-    const form = page.locator('form#unassignReviewerForm').last();
-    await expect(form).toBeVisible({timeout: 30_000});
-    await awaitTinyMce(page, 'personalMessage');
-    await waitForLegacyFormSettled(page, form);
-    await form.getByRole('button', {name: 'Unassign Reviewer', exact: true}).click();
-    await expect(form).toBeHidden({timeout: 30_000});
-    await expect(row).toHaveCount(0, {timeout: 30_000});
-    await pastWindowCloseSlot(page);
-}
-
-/**
  * "Resend Review Request" from a declined row's More Actions (U27 Rule
  * 13): the window is sent as it comes (fresh due dates preset, message in
  * TinyMCE `personalMessage`). Resolves once the row reads "Request Resent";
@@ -1026,167 +805,19 @@ async function pastWindowCloseSlot(page) {
  * @returns {Promise<string[]>} the questions asked, in order
  */
 async function pressTopClose(page, window, answer = 'dismiss') {
-    const asked = [];
-    const onDialog = (dialog) => {
-        asked.push(dialog.message());
-        (answer === 'accept' ? dialog.accept() : dialog.dismiss()).catch(() => {});
-    };
-    page.on('dialog', onDialog);
-    try {
-        await window.getByRole('button', {name: 'Close', exact: true}).first().click();
-        // A question raised by the press is reported before the click
-        // returns; the jQuery close (or the kept window) settles after it.
-        await waitForJQueryIdle(page);
-    } finally {
-        page.off('dialog', onDialog);
-    }
-    return asked;
-}
-
-/**
- * Open the row's "More Actions" › "Review Details" (the same Vue window as
- * "Read Review", Rule 14a) and return it settled on its enabled "Modify
- * Review" (openReadReview's signal).
- */
-async function openRowReviewDetails(page, row) {
-    const menu = await openRowMenu(page, row);
-    await menuEntry(menu, 'Review Details').click();
-    const readModal = reviewDetailsModal(page);
-    await expect(readModal).toBeVisible({timeout: 20_000});
-    await expect(
-        readModal.getByRole('button', {name: 'Modify Review', exact: true})
-    ).toBeEnabled({timeout: 20_000});
-    return readModal;
-}
-
-/**
- * Press "Modify Review" in a settled Review Details window, confirm "Modify
- * this review?", and return the stacked "Modify Review" window once its
- * "Save Changes" shows and every rich-text box it shows is initialized (a
- * request with no review has no comment to settle on, so openModifyReview's
- * text wait does not apply).
- */
-async function openModifyReviewWindow(page, readModal) {
-    await readModal
-        .getByRole('button', {name: 'Modify Review', exact: true})
-        .click();
-    const dialog = page
-        .locator('[data-cy="dialog"]')
-        .filter({hasText: 'Modify this review?'});
-    await dialog
-        .getByRole('button', {name: 'Modify Review', exact: true})
-        .click({timeout: 10_000});
-    const editModal = page.getByRole('dialog', {name: /^Modify Review/});
-    await expect(
-        editModal.getByRole('button', {name: 'Save Changes', exact: true})
-    ).toBeVisible({timeout: 20_000});
-    const frames = editModal.locator('iframe.tox-edit-area__iframe');
-    await expect(frames.first()).toBeVisible({timeout: 20_000});
-    for (const frame of await frames.all()) {
-        await waitForEditorReady(page, await editorIdOf(frame));
-    }
-    return editModal;
-}
-
-/**
- * Press "Save Changes" in the "Modify Review" window and resolve once the
- * window has closed (the view window refreshes under it).
- */
-async function saveModifyReview(editModal) {
-    await editModal.getByRole('button', {name: 'Save Changes', exact: true}).click();
-    await expect(editModal).toBeHidden({timeout: 20_000});
-}
-
-/**
- * Press "Save Changes" in the "Modify Review" window and resolve with the
- * save's status once the window has closed and the view window under it
- * has refetched the assignment it shows: the save is
- * POST …/reviewAssignments/{id}/review, the refetch
- * GET …/reviewAssignments/{id} (screen notes ccS13653), so a read of the
- * view window after this sees the stored state, not the one before.
- */
-async function saveModifyReviewAndRefetch(page, editModal) {
-    const saved = page.waitForResponse(
-        (r) => r.request().method() === 'POST' &&
-            /\/reviewAssignments\/\d+\/review(\?|$)/.test(r.url()),
-        {timeout: 30_000}
+    return answering(page, answer, () =>
+        window.getByRole('button', {name: 'Close', exact: true}).first().click()
     );
-    const refetched = page.waitForResponse(
-        (r) => r.request().method() === 'GET' &&
-            /\/reviewAssignments\/\d+(\?|$)/.test(r.url()),
-        {timeout: 30_000}
-    );
-    refetched.catch(() => {});
-    await editModal.getByRole('button', {name: 'Save Changes', exact: true}).click();
-    const answer = await saved;
-    await expect(editModal).toBeHidden({timeout: 20_000});
-    await refetched;
-    return answer.status();
 }
 
 /**
  * The page notices in the app's toast stack (`.app__notifications`), the
- * visible ones only (an expired notice lingers hidden). Never a window's
- * own notice-styled lines: the Review Details and "Modify Review" windows
- * carry `.pkpNotification` lines of their own ("Review Submitted: …"),
- * which a page-wide sweep takes for notices (screen notes ccI1221).
+ * visible ones only (an expired notice lingers hidden). Never a window's own
+ * notice-styled warning ("No Files Selected", "No Files Uploaded"), which
+ * carries the same class.
  */
 function pageNotices(page) {
     return page.locator('.app__notifications .pkpNotification:visible');
-}
-
-/**
- * A review window's "Download Review Form" menu button (the Review Details
- * window's, or the "Modify Review" window's own copy above its editable
- * parts); its entries are page-level menuitems (downloadMenuEntries),
- * closed by pressing the button again (screen notes ccI28).
- */
-function modifyReviewDownloadButton(scope) {
-    return scope.getByRole('button', {name: 'Download Review Form', exact: true});
-}
-
-/**
- * The entries of the open "Download Review Form" menu, in screen order
- * (page-level `menuitem`s; none render while the menu is closed). Read
- * through a locator assertion.
- */
-function downloadMenuEntries(page) {
-    return page.getByRole('menuitem');
-}
-
-/**
- * Close the "Review Details" window with its "Cancel" and resolve once it
- * has gone (the rows behind it are mounted again only then, pitfall 6).
- */
-async function cancelReviewDetails(readModal) {
-    await readModal.getByRole('button', {name: 'Cancel', exact: true}).click();
-    await expect(readModal).toBeHidden({timeout: 20_000});
-}
-
-/**
- * Press "Download Review Form" in a settled Review Details window and pick
- * `itemLabel` (one of the four export entries). Waits on the export's own
- * answer first (`GET …/reviews/{submission}/{review}/export-pdf|xml`) and
- * asserts it succeeded, so a refused export fails on its status instead of
- * costing the whole download timeout (screen notes ccI27); then resolves
- * with the browser's download.
- *
- * @returns {Promise<import('@playwright/test').Download>}
- */
-async function downloadReviewExport(page, readModal, itemLabel) {
-    await readModal.getByRole('button', {name: 'Download Review Form'}).click();
-    const item = page.getByRole('menuitem', {name: itemLabel, exact: true});
-    await expect(item).toBeVisible({timeout: 20_000});
-    const answered = page.waitForResponse(
-        (r) => /\/reviews\/\d+\/\d+\/export-(pdf|xml)/.test(r.url()) && r.request().method() === 'GET',
-        {timeout: 60_000}
-    );
-    const downloaded = page.waitForEvent('download', {timeout: 60_000});
-    downloaded.catch(() => {});
-    await item.click();
-    const answer = await answered;
-    expect(answer.status(), `"${itemLabel}": the export's answer`).toBe(200);
-    return downloaded;
 }
 
 /**
@@ -1241,9 +872,10 @@ async function fillReviewFormAnswers(wizard, answers) {
  * seeded `accepted` request opens on step 1 with "Save and continue"
  * (screen notes ccI27), step 2's "Continue to Step #3", then each text
  * question of `answers` ({question: answer}) is filled in its own section
- * of step 3's form, and "Submit Review" is confirmed.
+ * of step 3's form, each radio option of `options` picked, and "Submit
+ * Review" is confirmed.
  */
-async function submitFormReview(page, contextPath, submissionId, answers) {
+async function submitFormReview(page, contextPath, submissionId, answers, options = []) {
     const wizard = new ReviewWizardPage(page, contextPath, {privateBoxLabel: 'For editor only'});
     await wizard.goto(submissionId);
     await wizard.expectStep(1);
@@ -1251,36 +883,12 @@ async function submitFormReview(page, contextPath, submissionId, answers) {
     await wizard.expectStep(2);
     await wizard.continueToStep3();
     await fillReviewFormAnswers(wizard, answers);
+    for (const option of options) {
+        await wizard.formRadio(option).check();
+        await expect(wizard.formRadio(option)).toBeChecked();
+    }
     await wizard.submitReview();
     await wizard.expectCompleted();
-}
-
-/** The "Competing Interests" group of a Review Details or Modify Review window. */
-function competingInterestsGroup(scope) {
-    return scope.getByRole('group', {name: 'Competing Interests', exact: true});
-}
-
-/** A "Declaration" radio of the Modify Review window, by its exact label. */
-function declarationRadio(editModal, label) {
-    return competingInterestsGroup(editModal).getByRole('radio', {name: label, exact: true});
-}
-
-/**
- * Type a statement into the "Competing Interests" box the "I may have
- * competing interests (Specify below)" choice opens (a TinyMCE box inside
- * the group), once its editor is initialized, and blur it so the form
- * takes the text.
- */
-async function typeCompetingInterests(page, editModal, text) {
-    const frame = competingInterestsGroup(editModal).locator('iframe.tox-edit-area__iframe').first();
-    await expect(frame).toBeVisible({timeout: 20_000});
-    await waitForEditorReady(page, await editorIdOf(frame));
-    const body = frame.contentFrame().locator('body');
-    await body.click();
-    await body.fill(text);
-    await expect(body).toContainText(text);
-    // Blur so TinyMCE syncs its field (the group label, as scenario 16 does).
-    await editModal.getByText('Reviewer Comments', {exact: true}).first().click();
 }
 
 /** The row's "Competing Interests" badge (status cell, Rule 2). */
@@ -1290,27 +898,6 @@ function competingInterestsBadge(row) {
 
 /** A date and time as the review windows print it ("2026-11-12 04:27 AM"). */
 const DATE_TIME = '\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2} [AP]M';
-
-/**
- * The milestones of an open "History" window in screen order, each
- * `{name, date}` ("Request Sent: 2026-11-12 04:27 AM"). The window is read
- * whole once openHistory has settled it on "Request Sent:".
- */
-async function historyMilestones(historyModal) {
-    const text = await historyModal.innerText();
-    const re = new RegExp(`(Request Sent|Request Accepted|Request Declined|Review Submitted|Review Completed|Reviewer Thanked|Reviewer Reminded|Review Cancelled):\\s*(${DATE_TIME})`, 'g');
-    return [...text.matchAll(re)].map((m) => ({name: m[1], date: m[2]}));
-}
-
-/**
- * The date and time on a Review Details window's dated line `label`
- * ("Review Completed"), once the line reads so.
- */
-async function datedLine(readModal, label) {
-    const re = new RegExp(`${label}:\\s*(${DATE_TIME})`);
-    await expect(readModal).toContainText(re);
-    return (await readModal.innerText()).match(re)[1];
-}
 
 /**
  * Type `text` at the end of a legacy window's TinyMCE message (the
@@ -1348,160 +935,12 @@ async function clearCompetingInterestsPolicy(page, contextPath) {
     await settings.guidance.save();
 }
 
-// ---------------------------------------------------------------------
-// "Reviewer Files" (Rules 14a, 14b, 14c)
-// ---------------------------------------------------------------------
-
-/**
- * The "Reviewer Files" group of a Review Details or Modify Review window
- * (screen notes cci1218f): a header row, then per file its number, a
- * download link named by the file and a "More Actions" button; "No Items"
- * while there is none. The Modify Review window adds an "Upload" button.
- */
-function reviewerFilesGroup(scope) {
-    return scope.getByRole('group', {name: 'Reviewer Files', exact: true}).first();
-}
-
-/** The file-name links of a window's "Reviewer Files", in screen order (newest first). */
-function reviewerFileLinks(scope) {
-    return reviewerFilesGroup(scope).getByRole('link');
-}
-
-/** One file's row of a window's "Reviewer Files", by its exact name. */
-function reviewerFileRow(scope, fileName) {
-    return reviewerFilesGroup(scope)
-        .getByRole('row')
-        .filter({has: scope.page().getByRole('link', {name: fileName, exact: true})});
-}
-
-/**
- * Press a file's name in a window's "Reviewer Files" and resolve with the
- * download it starts. The link opens a second tab that downloads the file
- * (screen notes cci1218f), so the download is caught on either page and
- * the second tab closed once the file is saved.
- *
- * @returns {Promise<{download: import('@playwright/test').Download, path: string}>}
- */
-async function downloadReviewerFile(page, scope, fileName) {
-    const {closeTab} = require('../../../../shared/playwright/support/tabs.js');
-    const context = page.context();
-    const opened = [];
-    const onPage = (p) => opened.push(p);
-    context.on('page', onPage);
-    const onOpener = page.waitForEvent('download', {timeout: 30_000});
-    const inPopup = context
-        .waitForEvent('page', {timeout: 30_000})
-        .then((popup) => popup.waitForEvent('download', {timeout: 30_000}));
-    onOpener.catch(() => {});
-    inPopup.catch(() => {});
-    try {
-        await reviewerFilesGroup(scope).getByRole('link', {name: fileName, exact: true}).click();
-        const download = await Promise.any([onOpener, inPopup]);
-        const path = await download.path();
-        return {download, path};
-    } finally {
-        context.off('page', onPage);
-        for (const p of opened) {
-            await closeTab(p);
-        }
-    }
-}
-
-/**
- * Open a file row's "More Actions" menu in a window's "Reviewer Files" and
- * return `{menu, button}`; read the entries with `menuEntries(menu)`, and
- * shut it with `closeReviewerFileMenu` (its own button toggles it; Escape
- * would close the window under it too).
- */
-async function openReviewerFileMenu(page, scope, fileName) {
-    const button = reviewerFileRow(scope, fileName).getByRole('button', {name: 'More Actions'});
-    await button.click();
-    const menu = page.getByRole('menu').last();
-    await expect(menu.getByRole('menuitem').first()).toBeVisible({timeout: 20_000});
-    return {menu, button};
-}
-
-/** Shut a file row's menu opened by openReviewerFileMenu. */
-async function closeReviewerFileMenu({menu, button}) {
-    await button.click();
-    await expect(menu).toBeHidden({timeout: 20_000});
-}
-
-/**
- * "Upload" under the Modify Review window's "Reviewer Files": attach an
- * in-memory file and complete the upload window's three steps ("1. Upload
- * File", "2. Review Details", "3. Confirm"; no file-type list), resolving
- * once the window has gone. The caller reads the Modify Review window's
- * list. Returns the upload window's tab names, read on step 1.
- *
- * @returns {Promise<string[]>}
- */
-async function uploadModifyReviewFile(page, editModal, fileName) {
-    const {legacyTabLoaded} = require('../../../../shared/playwright/support/legacy.js');
-    await reviewerFilesGroup(editModal).getByRole('button', {name: 'Upload', exact: true}).click();
-    const wizard = page
-        .getByRole('dialog')
-        .filter({has: page.getByRole('tab', {name: '1. Upload File'})})
-        .last();
-    await expect(wizard.getByRole('tab', {name: '1. Upload File'})).toBeVisible({timeout: 30_000});
-    const tabs = (await wizard.getByRole('tab').allInnerTexts()).map((t) => t.trim());
-    await page.locator('input[type="file"]').last().setInputFiles({
-        name: fileName,
-        mimeType: 'text/plain',
-        buffer: Buffer.from(`Editor file ${fileName}`),
-    });
-    await expect(wizard.getByRole('button', {name: /Change File/})).toBeVisible({timeout: 30_000});
-    await wizard.getByRole('button', {name: 'Continue', exact: true}).click();
-    await legacyTabLoaded(wizard, '2. Review Details');
-    await wizard.getByRole('button', {name: 'Continue', exact: true}).click();
-    await legacyTabLoaded(wizard, '3. Confirm');
-    await wizard.getByRole('button', {name: 'Complete', exact: true}).click();
-    await expect(wizard).toBeHidden({timeout: 30_000});
-    return tabs;
-}
-
-/**
- * Press the Modify Review window's "Cancel" and resolve once it has gone,
- * with the browser questions the press raised (none expected: an empty
- * list with the window gone is "closes without asking"; an in-page
- * question would keep the window open and fail the wait).
- *
- * @returns {Promise<string[]>}
- */
-async function cancelModifyReview(page, editModal) {
-    const asked = [];
-    const onDialog = (dialog) => {
-        asked.push(dialog.message());
-        dialog.dismiss().catch(() => {});
-    };
-    page.on('dialog', onDialog);
-    try {
-        await editModal.getByRole('button', {name: 'Cancel', exact: true}).click();
-        await expect(editModal).toBeHidden({timeout: 20_000});
-    } finally {
-        page.off('dialog', onDialog);
-    }
-    return asked;
-}
-
 /**
  * The rows of the reviewer wizard's step-3 "Reviewer Files" grid, in
  * screen order (newest first); read through a locator assertion.
  */
 function reviewerStepFileRows(wizard) {
     return wizard.reviewerFilesGrid.locator('tbody tr.gridRow');
-}
-
-/**
- * The control names of one step-3 "Reviewer Files" row ("Edit",
- * "Delete"), revealed behind its "Settings" toggle.
- *
- * @returns {Promise<string[]>}
- */
-async function reviewerStepFileControls(wizard, fileName) {
-    const controls = await wizard.reviewerFileActions(wizard.reviewerFileRow(fileName).first());
-    await expect(controls.getByRole('link').first()).toBeVisible({timeout: 20_000});
-    return (await controls.getByRole('link').allInnerTexts()).map((t) => t.trim()).filter(Boolean);
 }
 
 /**
@@ -1521,59 +960,114 @@ async function deleteReviewerStepFile(page, wizard, fileName) {
 }
 
 /**
- * The answer line under a review-form question in a Review Details window:
- * the question is a level-2 heading, its answer the paragraph of the block
- * after it (ui-library FormDisplayItemBasic); read it with toHaveText.
+ * Run `act` with the browser's questions answered: 'accept' is "OK",
+ * 'dismiss' "Cancel". Resolves with the questions asked, in order.
+ *
+ * @returns {Promise<string[]>}
  */
-function reviewFormAnswer(readModal, question) {
-    return readModal
-        .getByRole('heading', {name: question, exact: true, level: 2})
-        .locator('xpath=following-sibling::div[1]/p');
+async function answering(page, answer, act) {
+    const asked = [];
+    const onDialog = (dialog) => {
+        asked.push(dialog.message());
+        (answer === 'accept' ? dialog.accept() : dialog.dismiss()).catch(() => {});
+    };
+    page.on('dialog', onDialog);
+    try {
+        await act();
+        await waitForJQueryIdle(page);
+    } finally {
+        page.off('dialog', onDialog);
+    }
+    return asked;
+}
+
+// ---------------------------------------------------------------------
+// "History"
+// ---------------------------------------------------------------------
+
+/** Open the row's "History" window and return it, its milestones shown. */
+async function openHistory(page, row) {
+    const menu = await openRowMenu(page, row);
+    await menuEntry(menu, 'History').click();
+    const historyModal = topModal(page);
+    await expect(historyLines(historyModal).first()).toBeVisible({timeout: 20_000});
+    return historyModal;
+}
+
+/** The lines of an open "History" window ("2026-12-29 03:56 AM Notified"). */
+function historyLines(historyModal) {
+    return historyModal.locator('.pkp_review_history > div');
+}
+
+// ---------------------------------------------------------------------
+// "Unassign Reviewer" and "Cancel Reviewer": one form, two titles
+// ---------------------------------------------------------------------
+
+/**
+ * Open the row's "Unassign Reviewer" or "Cancel Reviewer" (`entry`) and
+ * return the window's form, settled on its loaded message.
+ */
+async function openRemoveReviewer(page, row, entry) {
+    const menu = await openRowMenu(page, row);
+    await menuEntry(menu, entry).click();
+    const form = page.locator('form#unassignReviewerForm').last();
+    await expect(form.getByRole('button', {name: entry, exact: true})).toBeVisible({timeout: 30_000});
+    await awaitTinyMce(page, 'personalMessage');
+    await waitForLegacyFormSettled(page, form);
+    return form;
+}
+
+/** Send an open "Unassign Reviewer" or "Cancel Reviewer" window as it stands. */
+async function sendRemoveReviewer(page, form, entry) {
+    await form.getByRole('button', {name: entry, exact: true}).click();
+    await expect(form).toBeHidden({timeout: 30_000});
+    await pastWindowCloseSlot(page);
+}
+
+/**
+ * "Cancel Reviewer" from an answered row's More Actions (Rule 17), sent as
+ * it comes. Resolves once the row reads "Request Cancelled".
+ */
+async function cancelReviewer(page, row) {
+    const form = await openRemoveReviewer(page, row, 'Cancel Reviewer');
+    await sendRemoveReviewer(page, form, 'Cancel Reviewer');
+    await expect(row).toContainText('Request Cancelled', {timeout: 20_000});
+}
+
+/**
+ * "Unassign Reviewer" from an unanswered row's More Actions (Rule 17), sent
+ * as it comes. Resolves once the row is gone from the Reviewers panel.
+ */
+async function unassignReviewer(page, row) {
+    const form = await openRemoveReviewer(page, row, 'Unassign Reviewer');
+    await sendRemoveReviewer(page, form, 'Unassign Reviewer');
+    await expect(row).toHaveCount(0, {timeout: 30_000});
 }
 
 module.exports = {
-    reviewFormAnswer,
-    reviewerFilesGroup,
-    reviewerFileLinks,
-    reviewerFileRow,
-    downloadReviewerFile,
-    openReviewerFileMenu,
-    closeReviewerFileMenu,
-    uploadModifyReviewFile,
-    cancelModifyReview,
+    openHistory,
+    historyLines,
+    openRemoveReviewer,
+    sendRemoveReviewer,
+    cancelReviewer,
+    unassignReviewer,
     reviewerStepFileRows,
-    reviewerStepFileControls,
     deleteReviewerStepFile,
     reviewerPanel,
     pastWindowCloseSlot,
     pressTopClose,
-    openRowReviewDetails,
-    openModifyReviewWindow,
-    saveModifyReview,
-    saveModifyReviewAndRefetch,
     pageNotices,
-    modifyReviewDownloadButton,
-    downloadMenuEntries,
-    cancelReviewDetails,
-    downloadReviewExport,
     pdfText,
     submitFormReview,
     fillReviewFormAnswers,
-    competingInterestsGroup,
-    declarationRadio,
-    typeCompetingInterests,
     competingInterestsBadge,
     DATE_TIME,
-    historyMilestones,
-    datedLine,
     appendToMessage,
     clearCompetingInterestsPolicy,
     saveEditReview,
     moveDueDate,
     setReviewType,
     sendReminder,
-    cancelReviewer,
-    unassignReviewer,
     resendReviewRequest,
     reviewerRow,
     openRowMenu,
@@ -1593,7 +1087,6 @@ module.exports = {
     openFilesToBeReviewed,
     cancelAddReviewer,
     reviewTypeRadio,
-    publicVisibilityBox,
     openReminder,
     revertDecision,
     closeRowMenu,
@@ -1601,7 +1094,6 @@ module.exports = {
     statusTitle,
     toasts,
     openEditorialNotes,
-    openHistory,
     closeLegacyWindow,
     openActivityLog,
     activityLogRow,
@@ -1610,8 +1102,6 @@ module.exports = {
     reviewFormSelect,
     reviewFormSelected,
     cancelEditReview,
-    closeReadReview,
-    reviewDetailsText,
     templateChooser,
     skipEmailBox,
     reassignButton,
@@ -1635,9 +1125,4 @@ module.exports = {
     dateAltField,
     completeReview,
     awaitTinyMce,
-    reviewDetailsModal,
-    openReadReview,
-    rateReview,
-    markReviewComplete,
-    openModifyReview,
 };

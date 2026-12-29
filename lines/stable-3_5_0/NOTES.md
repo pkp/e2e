@@ -376,3 +376,14 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **"Review Discussions" on the reviewer's step 3** is an older table with the "Add discussion" link. On a press
   the seed's `tasks[].stage` is `review` for External Review and `internalReview` for Internal Review;
   `externalReview` is refused.
+- **"Confirm" in the "Read Review" window** acts on a request with no review too, without a question: a draft
+  kept with "Save for Later" becomes the review, and a declined request counts as completed. Open the window of
+  an unfinished request to read it, and leave by "Cancel" (U27's spec, Rule 14d).
+- **The "Read Review" window** (files, rating, "Confirm", its ways out, the four downloads) is
+  `ReadReviewWindow` in `shared/playwright/pages/ReadReviewPages.js`, for both apps.
+- **The reviewer list's "Search"** ("Locate a Reviewer") sends its request on key presses alone: after a
+  `fill()` press a key that types nothing ("End").
+- **A round's files and a seeded reviewer**: files uploaded after the request are not given to it; seed them
+  with `reviewRounds[].files[]`, and "Edit" shows them ticked.
+- **"Log Response" and "Download Review Form"** are refused to a Section Editor, Guest Editor or Funding
+  Coordinator who holds no Reviewer role: act as a manager or Editor (U27's spec, Rules 15, 20).

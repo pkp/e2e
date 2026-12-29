@@ -38,12 +38,13 @@
  * - signInAgain — a real login in a session-less context (the daily
  *   revised-version throttle re-arms on a sign-in).
  * - readReviewWindow / openReadReview / confirmReview — 3.5: the editor's
- *   "Read Review" window, the legacy form#readReviewForm titled "Review:
- *   {submission title}", confirmed with "Confirm". `main`'s Vue "Review
- *   Details" window (pkp/pkp-lib#13156) and its "Mark as Complete" are not
- *   on 3.5; the U27 helpers still reading it below (reviewDetailsModal,
- *   awaitReviewDetailsSettled, rateReview, the "Modify Review" ones) are
- *   main's, not adapted, and used by no 3.5 test.
+ *   "Read Review" window opened and confirmed on the way to something else.
+ *   What the window shows and saves is `ReadReviewWindow`
+ *   (`shared/playwright/pages/ReadReviewPages.js`). `main`'s "Modify
+ *   Review" and "Mark as Complete" are not on 3.5, and neither are their
+ *   helpers here.
+ * - cancelReviewer — 3.5: "Unassign Reviewer" and "Cancel Reviewer" are one
+ *   form, `form#unassignReviewerForm`.
  * - performReview — 3.5: step 3's recommendation list is the field
  *   `recommendation` (`reviewerRecommendationId` on `main`).
  *
@@ -53,8 +54,7 @@
  * WorkflowPage.selectStage and WorkflowPage.deleteDialog are added.
  *
  * Labels are the live locale strings (lib/pkp/locale/en/*.po); the DOM shapes
- * were confirmed against a live install (aria snapshots, 2026-07-31; the
- * Review Details modal re-probed 2026-08-29).
+ * were confirmed against a live install (aria snapshots, 2026-07-31).
  */
 const path = require('path');
 const {expect} = require('@playwright/test');
@@ -1079,18 +1079,6 @@ exports.legacyModal = function legacyModal(page, formId) {
 };
 
 /**
- * The Vue "Review Details" side modal (replaced the legacy readReviewForm
- * window, pkp/pkp-lib#13156). Anchored by the dialog's accessible name —
- * the [data-cy="active-modal"] wrapper computes visibility:hidden, so the
- * role+name anchor is the reliable one.
- *
- * @param {import('@playwright/test').Page} page
- */
-exports.reviewDetailsModal = function reviewDetailsModal(page) {
-    return page.getByRole('dialog', {name: /^Review Details:/});
-};
-
-/**
  * 3.5: the editor's "Read Review" window, the legacy `readReviewForm`
  * window titled "Review: {submission title}", or "Review Details: {title}"
  * when the dashboard's reviewer popover opens it (pkp-lib
@@ -1130,45 +1118,6 @@ exports.confirmReview = async function confirmReview(page, win) {
     // The legacy wrapper can linger hidden in the DOM: wait on its content.
     await expect(win.getByRole('button', {name: 'Confirm', exact: true})).toBeHidden({timeout: 30_000});
     await waitForJQueryIdle(page);
-};
-
-/**
- * The window's load-settled signal: "Modify Review" renders disabled until
- * the assignment and review content finish loading, then enables. Waiting
- * on it (never a timer) also walks around the early-rating-click race
- * (register A21 of the reviewer-assignment spec — never asserted).
- *
- * @param {import('@playwright/test').Locator} modal from reviewDetailsModal
- */
-exports.awaitReviewDetailsSettled = async function awaitReviewDetailsSettled(modal) {
-    await expect(modal.getByRole('button', {name: 'Modify Review', exact: true})).toBeEnabled({
-        timeout: 30_000,
-    });
-};
-
-/**
- * Click a "Reviewer rating" star and wait for the save toast ("Reviewer
- * rating saved"). Even after the settle signal, the window's mark-viewed
- * round trip (the consider PUT fired on open) replaces the rating component
- * and can revert a click landing just before the swap — the A21 race.
- * Outcome-keyed bounded re-click (the DecisionPage.record pattern): retry
- * until the radio holds, then wait for the toast; never a timer, and the
- * race itself is asserted neither way.
- *
- * @param {import('@playwright/test').Page} page
- * @param {import('@playwright/test').Locator} modal from reviewDetailsModal
- * @param {number} value 1–5 (0 = "No rating")
- */
-exports.rateReview = async function rateReview(page, modal, value) {
-    await exports.awaitReviewDetailsSettled(modal);
-    const star = modal.locator(`input[name="quality"][value="${value}"]`);
-    await expect(async () => {
-        await star.check({timeout: 2_000});
-        await expect(star).toBeChecked({timeout: 2_000});
-    }).toPass({intervals: [250, 500, 1_000], timeout: 30_000});
-    await expect(page.getByText('Reviewer rating saved').first()).toBeVisible({
-        timeout: 30_000,
-    });
 };
 
 /**
@@ -1267,6 +1216,28 @@ exports.searchReviewerList = async function searchReviewerList(page, modal, name
     const item = modal.locator('.listPanel--selectReviewer .listPanel__item').filter({hasText: name});
     await expect(item).toBeVisible({timeout: 30_000});
     return item;
+};
+
+/**
+ * Search the "Locate a Reviewer" list by a phrase its entries need not show
+ * (an email address, an affiliation, an interest) and return the entries
+ * listed once that search has answered.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} modal from openAddReviewerModal
+ * @param {string} phrase not the one already in the box
+ */
+exports.searchReviewerListBy = async function searchReviewerListBy(page, modal, phrase) {
+    const answered = page.waitForResponse(
+        (r) => new URL(r.url()).searchParams.get('searchPhrase') === phrase,
+        {timeout: 30_000}
+    );
+    // The box searches on key presses alone, a moment after the last one.
+    const search = modal.locator('.listPanel--selectReviewer input.pkpSearch__input');
+    await search.fill('');
+    await search.pressSequentially(phrase);
+    expect((await answered).ok(), `the search for "${phrase}" is answered`).toBeTruthy();
+    return modal.locator('.listPanel--selectReviewer .listPanel__item');
 };
 
 /**
@@ -1466,6 +1437,9 @@ exports.closeRowMenu = async function closeRowMenu(page, row) {
  * @param {string} name the menu entry
  */
 exports.clickRowAction = async function clickRowAction(page, row, name) {
+    // An entry pressed inside a just-closed window's slot opens nothing
+    // (patterns.md pitfall 4f).
+    await exports.pastSideModalCloseWindow(page);
     const menu = await exports.openRowMenu(page, row);
     await menu.getByRole('menuitem', {name, exact: true}).click();
 };
@@ -1540,8 +1514,8 @@ exports.saveEditReview = async function saveEditReview(page, modal) {
 /**
  * Cancel an answered assignment through the row's "More Actions" ›
  * "Cancel Reviewer" with the window's message as it opens: the press is
- * bounded by the grid's answer (3.5: …/reviewer-grid/update-unassign-reviewer,
- * from the form "Unassign Reviewer" shares) and the form going, never by the "Reviewer cancelled." toast, so it serves a
+ * bounded by the grid's answer (…/reviewer-grid/update-unassign-reviewer) and
+ * the form going, never by the "Reviewer cancelled." toast, so it serves a
  * roster editor on `publicknowledge` too (patterns.md parallel lesson 2).
  * Used to reach a cancelled assignment, which no scenario key seeds
  * (scenarios.md "Field shapes not built yet").
@@ -1676,8 +1650,7 @@ exports.closeSideWindow = async function closeSideWindow(dialog) {
 
 // ---------------------------------------------------------------------------
 // The "Locate a Reviewer" list's aids, the request form's presets, the
-// reminder window's schedule, the revert and the Modify Review window
-// (U27 revision, 2026-09-13)
+// reminder window's schedule and the revert (U27 revision, 2026-09-13)
 // ---------------------------------------------------------------------------
 
 /**
@@ -1757,15 +1730,6 @@ exports.reviewerListPagination = function reviewerListPagination(modal) {
  */
 exports.reviewTypeRadio = function reviewTypeRadio(scope, label) {
     return scope.getByRole('radio', {name: label, exact: true});
-};
-
-/**
- * The "Publicly Show Reviewer Comments" box of the same two windows.
- *
- * @param {import('@playwright/test').Locator} scope the window
- */
-exports.publicVisibilityCheckbox = function publicVisibilityCheckbox(scope) {
-    return scope.locator('input[name="isReviewPubliclyVisible"]');
 };
 
 /**
@@ -1849,75 +1813,6 @@ exports.revertReviewDecision = async function revertReviewDecision(page, row) {
 };
 
 /**
- * The "Modify Review" window stacked over the Review Details window.
- *
- * @param {import('@playwright/test').Page} page
- */
-exports.modifyReviewModal = function modifyReviewModal(page) {
-    return page.getByRole('dialog', {name: 'Modify Review'});
-};
-
-/**
- * Press the Review Details window's "Modify Review", confirm the "Modify
- * this review?" dialog and return the "Modify Review" window once open.
- * The dialog's text is the caller's assertion.
- *
- * @param {import('@playwright/test').Page} page
- * @param {import('@playwright/test').Locator} readModal from reviewDetailsModal (main's window; not on 3.5)
- */
-exports.openModifyReview = async function openModifyReview(page, readModal) {
-    await exports.awaitReviewDetailsSettled(readModal);
-    await readModal.getByRole('button', {name: 'Modify Review', exact: true}).click();
-    const confirm = page.locator('[data-cy="dialog"]').filter({hasText: 'Modify this review?'});
-    await expect(confirm).toBeVisible({timeout: 30_000});
-    await confirm.getByRole('button', {name: 'Modify Review', exact: true}).click();
-    const editModal = exports.modifyReviewModal(page);
-    await expect(editModal).toBeVisible({timeout: 30_000});
-    return editModal;
-};
-
-/**
- * Press the "Modify Review" window's "Cancel": the window closes and the
- * view window beneath shows again.
- *
- * @param {import('@playwright/test').Page} page
- * @param {import('@playwright/test').Locator} editModal from openModifyReview
- */
-exports.cancelModifyReview = async function cancelModifyReview(page, editModal) {
-    await editModal.getByRole('button', {name: 'Cancel', exact: true}).click();
-    await expect(editModal).toBeHidden({timeout: 30_000});
-    await expect(exports.reviewDetailsModal(page)).toBeVisible({timeout: 30_000});
-};
-
-/**
- * Open a review window's "Download Review Form" menu (the Review Details
- * window's or the "Modify Review" window's own, U27 S10 and S16) and
- * return its entries once shown. The menu is a DropdownActions whose
- * entries are page-level `menuitem`s; only one such menu is open at a time.
- *
- * @param {import('@playwright/test').Page} page
- * @param {import('@playwright/test').Locator} modal the Review Details or "Modify Review" window
- */
-exports.openReviewFormDownloads = async function openReviewFormDownloads(page, modal) {
-    await modal.getByRole('button', {name: 'Download Review Form', exact: true}).click();
-    const items = page.getByRole('menuitem');
-    await expect(items.first()).toBeVisible({timeout: 30_000});
-    return items;
-};
-
-/**
- * Close an open "Download Review Form" menu by pressing its button again
- * (never Escape, which also closes the window underneath).
- *
- * @param {import('@playwright/test').Page} page
- * @param {import('@playwright/test').Locator} modal the window whose menu is open
- */
-exports.closeReviewFormDownloads = async function closeReviewFormDownloads(page, modal) {
-    await modal.getByRole('button', {name: 'Download Review Form', exact: true}).click();
-    await expect(page.getByRole('menuitem')).toHaveCount(0, {timeout: 30_000});
-};
-
-/**
  * Press a side window's top "Close" and answer the browser question its
  * form may raise ("The data on this form has changed. Do you wish to
  * continue without saving?", FormHandler's confirm()). Returns the
@@ -1958,18 +1853,6 @@ exports.closeWindowAsking = async function closeWindowAsking(page, window, {answ
     }
     await waitForJQueryIdle(page);
     return asked[0] ?? null;
-};
-
-/**
- * The Review Details window's dated line (Rule 14a): the `h2` "{step}:"
- * with the date and time beside it, read whole ("Review Completed:
- * 2026-11-12 04:07 AM").
- *
- * @param {import('@playwright/test').Locator} modal from reviewDetailsModal
- * @param {string} step "Review Submitted", "Review Completed", "Reviewer Thanked", …
- */
-exports.datedLine = function datedLine(modal, step) {
-    return modal.getByRole('heading', {name: `${step}:`, exact: true}).locator('xpath=..');
 };
 
 /**
@@ -2039,159 +1922,10 @@ exports.historyLines = async function historyLines(historyModal) {
     return lines.map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
 };
 
-/**
- * The review's "Competing Interests" group in the Review Details or the
- * "Modify Review" window (shown while the journal has a policy or the
- * review carries an answer).
- *
- * @param {import('@playwright/test').Locator} modal the window
- */
-exports.competingInterestsGroup = function competingInterestsGroup(modal) {
-    return modal.getByRole('group', {name: 'Competing Interests'});
-};
-
-/**
- * In the "Modify Review" window: choose "I may have competing interests
- * (Specify below)" and write the statement into the "Competing Interests"
- * box it opens (a TinyMCE whose id carries "-competingInterests-").
- *
- * @param {import('@playwright/test').Page} page
- * @param {import('@playwright/test').Locator} editModal from openModifyReview
- * @param {string} statement
- */
-exports.declareCompetingInterests = async function declareCompetingInterests(page, editModal, statement) {
-    await exports
-        .competingInterestsGroup(editModal)
-        .getByRole('radio', {name: 'I may have competing interests (Specify below)', exact: true})
-        .check();
-    const editorId = await page.waitForFunction(
-        () => {
-            const mce = window.tinymce || window.tinyMCE;
-            const editor = (mce?.get() || []).find((e) => /-competingInterests-/.test(e.id));
-            return editor?.initialized ? editor.id : false;
-        },
-        null,
-        {timeout: 30_000}
-    );
-    await page.evaluate(
-        ([id, value]) => {
-            const editor = window.tinymce.get(id);
-            editor.setContent(value);
-            editor.fire('change');
-        },
-        [await editorId.jsonValue(), `<p>${statement}</p>`]
-    );
-};
-
-/**
- * The "Competing Interests" box of the "Modify Review" window (the TinyMCE
- * `reviewDetailsForm-competingInterests-control`): its frame's body.
- *
- * @param {import('@playwright/test').Locator} editModal from openModifyReview
- */
-exports.competingInterestsBody = function competingInterestsBody(editModal) {
-    return editModal.frameLocator('iframe[id^="reviewDetailsForm-competingInterests-control"]').locator('body');
-};
-
-/**
- * In the "Modify Review" window: choose "I may have competing interests
- * (Specify below)", type `text` into the "Competing Interests" box with the
- * keyboard, then give each of `formats` (`{word, button}`, `button` the
- * box's toolbar "Bold" or "Italic") its format: the word's first
- * occurrence selected from the box's start with the arrow keys and the
- * button pressed. The text is typed whole before any format because a
- * format pressed after a typed space sends the rest of the word to the
- * box's start (U40 register A25, the same rich-text field); a word
- * selected afterwards is formatted in place.
- *
- * @param {import('@playwright/test').Page} page
- * @param {import('@playwright/test').Locator} editModal from openModifyReview
- * @param {string} text
- * @param {{word: string, button: 'Bold' | 'Italic'}[]} formats
- */
-exports.typeCompetingInterests = async function typeCompetingInterests(page, editModal, text, formats) {
-    await exports
-        .competingInterestsGroup(editModal)
-        .getByRole('radio', {name: 'I may have competing interests (Specify below)', exact: true})
-        .check();
-    await page.waitForFunction(
-        () => {
-            const mce = window.tinymce || window.tinyMCE;
-            const editor = (mce?.get() || []).find((e) => /-competingInterests-/.test(e.id));
-            return Boolean(editor?.initialized);
-        },
-        null,
-        {timeout: 30_000}
-    );
-    const body = exports.competingInterestsBody(editModal);
-    const box = editModal
-        .locator('.tox-tinymce')
-        .filter({has: page.locator('iframe[id^="reviewDetailsForm-competingInterests-control"]')});
-    await body.click();
-    await page.keyboard.type(text);
-    await expect(body).toHaveText(text);
-    for (const {word, button} of formats) {
-        const at = text.indexOf(word);
-        if (at < 0) throw new Error(`typeCompetingInterests: "${word}" is not in "${text}"`);
-        await page.keyboard.press('Control+Home');
-        for (let i = 0; i < at; i++) await page.keyboard.press('ArrowRight');
-        for (let i = 0; i < word.length; i++) await page.keyboard.press('Shift+ArrowRight');
-        await box.getByRole('button', {name: button, exact: true}).click();
-        await expect(body.locator(button === 'Bold' ? 'strong' : 'em').filter({hasText: word})).toHaveCount(1);
-    }
-    await expect(body).toHaveText(text);
-};
-
-/**
- * The question "Save Changes" asks on a review marked complete whose
- * assignment has "Publicly Show Reviewer Comments" ticked (U27 Rule 14b).
- *
- * @param {import('@playwright/test').Page} page
- */
-exports.savePublicReviewDialog = function savePublicReviewDialog(page) {
-    return page.getByRole('dialog', {name: 'Save changes to this review?'});
-};
-
-/**
- * Press the "Modify Review" window's "Save Changes" and return once the
- * review's save has answered and the window has closed (no question is
- * asked before a review is marked complete). With `publiclyShown`, the
- * review is complete and publicly shown: the question "Save changes to
- * this review?" comes first, its sentence is read, and its own "Save
- * Changes" is pressed.
- *
- * @param {import('@playwright/test').Page} page
- * @param {import('@playwright/test').Locator} editModal from openModifyReview
- * @param {{publiclyShown?: boolean}} [options]
- */
-exports.saveModifyReview = async function saveModifyReview(page, editModal, {publiclyShown = false} = {}) {
-    let pressed = editModal;
-    if (publiclyShown) {
-        await editModal.getByRole('button', {name: 'Save Changes', exact: true}).click();
-        pressed = exports.savePublicReviewDialog(page);
-        await expect(pressed).toBeVisible({timeout: 30_000});
-        await expect(pressed).toContainText(
-            'This review is publicly visible. Saving your changes will update it immediately on the public article page. All modifications will be recorded in the activity log.'
-        );
-    }
-    const saved = page.waitForResponse(
-        (r) =>
-            /\/reviewAssignments\/\d+\/review$/.test(r.url().split('?')[0]) &&
-            r.request().method() === 'POST' &&
-            r.ok(),
-        {timeout: 30_000}
-    );
-    await pressed.getByRole('button', {name: 'Save Changes', exact: true}).click();
-    await saved;
-    await expect(pressed).toBeHidden({timeout: 30_000});
-    await expect(editModal).toBeHidden({timeout: 30_000});
-};
-
 // ---------------------------------------------------------------------------
 // The review setup's effects on the stage: the request windows' presets,
-// the round status's lines, the Reviewers row's status cell and the Review
-// Details window's recommendation and form-item reads (U29 revision,
-// 2026-09-15)
+// the round status's lines and the Reviewers row's status cell (U29
+// revision, 2026-09-15)
 // ---------------------------------------------------------------------------
 
 /**
@@ -2225,226 +1959,6 @@ exports.reviewFormSelect = function reviewFormSelect(scope) {
  */
 exports.statusCell = function statusCell(row) {
     return row.locator('td').first();
-};
-
-/**
- * The Review Details window's "Recommendation: {title}" line near its top
- * (an `h2` "Recommendation:" beside the title), rendered once the window
- * has settled.
- *
- * @param {import('@playwright/test').Locator} modal from reviewDetailsModal
- */
-exports.recommendationLine = function recommendationLine(modal) {
-    return modal.getByRole('heading', {name: 'Recommendation:', exact: true}).locator('xpath=..');
-};
-
-/**
- * The window's "Reviewer Recommendation" section (a journal only): the
- * group headed so, whose "Recommendation" value paragraph prints the
- * chosen entry's title, or "-" while that entry is deactivated.
- *
- * @param {import('@playwright/test').Locator} modal from reviewDetailsModal
- */
-exports.recommendationSection = function recommendationSection(modal) {
-    return modal.getByRole('group', {name: 'Reviewer Recommendation'});
-};
-
-/** The section's value paragraph (the title, or "-"). */
-exports.recommendationValue = function recommendationValue(modal) {
-    return exports.recommendationSection(modal).locator('p');
-};
-
-/**
- * A review form item's block in the window: the `h2` question with the
- * reviewer's answer beneath it (the editor reads every item, whatever its
- * "Included in message to author" box).
- *
- * @param {import('@playwright/test').Locator} modal from reviewDetailsModal
- * @param {string} question the item's text
- */
-exports.reviewItemBlock = function reviewItemBlock(modal, question) {
-    return modal.getByRole('heading', {name: question, exact: true}).locator('xpath=..');
-};
-
-// ---------------------------------------------------------------------------
-// The "Modify Review" window on a request whose review is not submitted:
-// the recommendation select, the comment box, the refusal and the view
-// window's attribution line (U27 revision, pkp/pkp-lib#13653, 2026-11-16)
-// ---------------------------------------------------------------------------
-
-/**
- * The "Modify Review" window's required "Recommendation" select (a
- * journal only), inside its "Reviewer Recommendation" group.
- *
- * @param {import('@playwright/test').Locator} editModal from openModifyReview
- */
-exports.modifyReviewRecommendation = function modifyReviewRecommendation(editModal) {
-    return exports.recommendationSection(editModal).getByRole('combobox');
-};
-
-/**
- * The body of the "Modify Review" window's "For author and editor" box (the
- * TinyMCE `reviewDetailsForm-comments-control`); reads its text once the
- * editor has put it in.
- *
- * @param {import('@playwright/test').Locator} editModal from openModifyReview
- */
-exports.modifyReviewCommentsBody = function modifyReviewCommentsBody(editModal) {
-    return editModal.frameLocator('iframe[id^="reviewDetailsForm-comments-control"]').locator('body');
-};
-
-/**
- * The window's "Reviewer Comments" group: "For author and editor" with the
- * shared comment, then "For editor" with the editor-only one ("-" when
- * empty).
- *
- * @param {import('@playwright/test').Locator} modal the Review Details window
- */
-exports.reviewerCommentsGroup = function reviewerCommentsGroup(modal) {
-    return modal.getByRole('group', {name: 'Reviewer Comments'});
-};
-
-/**
- * The form's refusal summary (FormErrors, `.pkpFormErrors`) as the "Modify
- * Review" window shows it after a refused "Save Changes", read whole:
- * "Please correct one error.", one "Go to {field}: {message}" button per
- * error (screen-reader list) and "Jump to next error".
- *
- * @param {import('@playwright/test').Locator} editModal from openModifyReview
- */
-exports.modifyReviewErrorSummary = function modifyReviewErrorSummary(editModal) {
-    return editModal.locator('.pkpFormErrors');
-};
-
-/**
- * The "Modify Review" window's "Save Changes" button.
- *
- * @param {import('@playwright/test').Locator} editModal from openModifyReview
- */
-exports.modifyReviewSaveButton = function modifyReviewSaveButton(editModal) {
-    return editModal.getByRole('button', {name: 'Save Changes', exact: true});
-};
-
-/**
- * Press the "Modify Review" window's "Save Changes" on a save the server
- * refuses (a recommendation the journal switched off after the workflow
- * page loaded, Rule 14b): returns the review save's answer (POST
- * …/reviewAssignments/{id}/review, a 422) once the window's refusal summary
- * shows. The window stays open; its texts are the caller's assertions.
- *
- * @param {import('@playwright/test').Page} page
- * @param {import('@playwright/test').Locator} editModal from openModifyReview
- * @returns {Promise<import('@playwright/test').Response>}
- */
-exports.saveModifyReviewRefused = async function saveModifyReviewRefused(page, editModal) {
-    const answered = page.waitForResponse(
-        (r) =>
-            /\/reviewAssignments\/\d+\/review$/.test(r.url().split('?')[0]) &&
-            r.request().method() === 'POST',
-        {timeout: 30_000}
-    );
-    await exports.modifyReviewSaveButton(editModal).click();
-    const response = await answered;
-    await expect(exports.modifyReviewErrorSummary(editModal)).toBeVisible({timeout: 30_000});
-    return response;
-};
-
-/**
- * The Review Details window's attribution paragraph under its heading
- * ("Last modified by {full name}"), shown once an editor saved "Modify
- * Review".
- *
- * @param {import('@playwright/test').Locator} modal from reviewDetailsModal
- */
-exports.lastModifiedLine = function lastModifiedLine(modal) {
-    return modal.getByText(/^Last modified by /);
-};
-
-// ---------------------------------------------------------------------------
-// "Reviewer Files" in the Review Details and "Modify Review" windows, and a
-// review form's block there (U27 revision 2026-12-18, claim check I1218)
-// ---------------------------------------------------------------------------
-
-/**
- * The window's "Reviewer Files" group: a table "Reviewer Files" with a
- * header row, then one row per file (its number, the name as a download
- * link, the date, "More Actions"), or a "No Items" row. The edit window
- * adds an "Upload" button; the view window has none.
- *
- * @param {import('@playwright/test').Locator} modal the Review Details or "Modify Review" window
- */
-exports.reviewerFilesGroup = function reviewerFilesGroup(modal) {
-    return modal.getByRole('group', {name: 'Reviewer Files'});
-};
-
-/**
- * The group's file rows (each carries the file name as its row header; the
- * header row and the "No Items" row have none). Read through a locator
- * assertion (`toHaveText`, `toHaveCount`).
- *
- * @param {import('@playwright/test').Locator} modal the window
- */
-exports.reviewerFilesRows = function reviewerFilesRows(modal) {
-    return exports.reviewerFilesGroup(modal).getByRole('row').filter({has: modal.page().getByRole('rowheader')});
-};
-
-/** One file's row in the group, by file name. */
-exports.reviewerFilesRow = function reviewerFilesRow(modal, name) {
-    return exports.reviewerFilesRows(modal).filter({has: modal.page().getByRole('rowheader', {name, exact: true})});
-};
-
-/** The file's name link (it downloads the file, through a second tab). */
-exports.reviewerFilesLink = function reviewerFilesLink(modal, name) {
-    return exports.reviewerFilesGroup(modal).getByRole('link', {name, exact: true});
-};
-
-/**
- * The file's number as the group's "No" cell prints it (the number the
- * activity log's 'Revision "{name}" was uploaded for file {N}.' names).
- *
- * @param {import('@playwright/test').Locator} modal the window
- * @param {string} name the file name
- * @returns {Promise<string>}
- */
-exports.reviewerFilesNumber = async function reviewerFilesNumber(modal, name) {
-    const cell = exports.reviewerFilesRow(modal, name).getByRole('cell').first();
-    await expect(cell).toHaveText(/^\s*\d+\s*$/, {timeout: 30_000});
-    return (await cell.innerText()).trim();
-};
-
-/**
- * In the "Modify Review" window: press "Upload" under "Reviewer Files",
- * attach the file and walk the upload window's three steps ("1. Upload
- * File", "2. Review Details", "3. Confirm"; no file-type list) to
- * "Complete". Returns the step tabs' names as the window showed them, once
- * the window is gone and the edit window lists the file.
- *
- * @param {import('@playwright/test').Page} page
- * @param {import('@playwright/test').Locator} editModal from openModifyReview
- * @param {string | {name: string, mimeType: string, buffer: Buffer}} file a fixture path or an `inMemoryFile()` payload
- * @returns {Promise<string[]>}
- */
-exports.uploadModifyReviewFile = async function uploadModifyReviewFile(page, editModal, file) {
-    await exports.reviewerFilesGroup(editModal).getByRole('button', {name: 'Upload', exact: true}).click();
-    const dialog = uploadWizardDialog(page);
-    const tabs = exports.uploadWizardSteps(dialog);
-    await expect(tabs.first()).toBeVisible({timeout: 30_000});
-    const names = (await tabs.allInnerTexts()).map((t) => t.trim());
-    await exports.uploadViaWizard(page, {file});
-    await expect(exports.reviewerFilesRow(editModal, fileName(file))).toBeVisible({timeout: 30_000});
-    return names;
-};
-
-/**
- * A review form's group in the Review Details window, named by the form's
- * title: the title, the form's description line, then each question (an
- * `h2`) with the answer beneath ("-" while unanswered).
- *
- * @param {import('@playwright/test').Locator} modal from reviewDetailsModal
- * @param {string} title the form's title
- */
-exports.reviewFormGroup = function reviewFormGroup(modal, title) {
-    return modal.getByRole('group', {name: title, exact: true});
 };
 
 module.exports.waitForJQueryIdle = waitForJQueryIdle;
