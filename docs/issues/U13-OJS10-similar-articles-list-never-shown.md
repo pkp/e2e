@@ -18,6 +18,9 @@ Update 2026-12-08: the fix now also takes in the COUNTER "Article
 Report 1" call of the same filter, which `pkp/pkp-lib#13793` names, and
 the Cause shows the filter's fault apart from the keywords'.
 
+Update 2026-12-29: "What goes with it" now says that the search behind
+the list is slow on a large journal, which shows once this is fixed.
+
 ## Summary
 
 With the "Recommend Similar Articles" plugin on (it is off on a new
@@ -300,6 +303,13 @@ only scheduled. With today's filter it returns none for either issue.
 
 **What goes with it**
 
+- The search behind the list is slow, which the fault hides today. On a
+  test journal of 4,800 articles, article pages took about 10 seconds to
+  open on `main` with this fix in, and 2.0 to 2.3 seconds with the fix of
+  [the search repeated in one page view](https://github.com/pkp/e2e/blob/main/docs/issues/pkp-lib-13557-similar-articles-search-repeated.md)
+  in as well. Land that one with this or before it; the rest is
+  [a report of its own](https://github.com/pkp/e2e/blob/main/docs/issues/pkp-lib-9897-recommend-similar-slow-article-pages.md)
+  ([pkp/e2e#1340](https://github.com/pkp/e2e/issues/1340)).
 - `pkp/pkp-lib#13793` also asks for a docblock or a clearer name for
   `filterByLatestPublished()`. Its docblock already says it keeps
   issueless and continuous publications; a rename is the team's call,
