@@ -68,7 +68,8 @@ async function profileState(page) {
     };
 }
 
-/** The Password tab: the three boxes typed, "Save" pressed, and the tab, its lines and the page notice right after. */
+/** The Password tab: the three boxes typed, "Save" pressed, and the tab, its lines and the page notice right after.
+ *  The boxes keep their maxlength of 32 (`longer-than-32` reads it): a caller with a longer password removes it first (users.md "Maxlength trap"). */
 async function trySave(page, profile, a, b, c) {
     await S.typePasswords(profile, a, b, c);
     const r = await S.savePassword(page, profile);

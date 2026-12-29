@@ -2353,9 +2353,10 @@ creator included when they are ticked (the window pre-ticks them). `type` is
 `participants`, the "Task owner" radio) and `dateDue` (`YYYY-MM-DD`), and
 `started` is the drop-down, `true` (the default) "Begin Task Upon Saving",
 `false` "Create Task (Do Not Start)"; a discussion refuses all three. `stage`
-is a stage word as for the context's `taskTemplates[]`, default the
-submission's current stage, and must be one the submission has reached (a
-later panel is not on screen yet). `message` is the first message (default
+is `submission`, `internalReview` (OMP only), `review` (External Review, not
+`external`), `copyediting` or `production`, default the submission's current
+stage, and must be one the submission has reached (a later panel is not on
+screen yet). `message` is the first message (default
 "Seeded message for {tag}.", a bare string posted as a paragraph). The
 window's JSON body goes through the tasks API's own rules and controller,
 acting as the creator, so the refusals are the window's (Rule 8: participants

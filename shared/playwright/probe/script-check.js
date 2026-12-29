@@ -30,8 +30,9 @@ const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * The names given in a phase switch that the script's code never mentions: as
- * a string, in a comma list, as a key or a function, or as what a template
- * (`s${n}`) can spell. A script that never reads the switch is left alone.
+ * a string, in a comma list, as a key or a function (`parts.name = …`
+ * included), or as what a template (`s${n}`) can spell. A script that never
+ * reads the switch is left alone.
  *
  * @param {string} scriptPath
  * @param {object} env
@@ -48,7 +49,7 @@ function unknownPhases(scriptPath, env = process.env) {
         .filter(([, before, after]) => before || after)
         .map(([, before, after]) => new RegExp(`^${escape(before)}.+${escape(after)}$`));
     const known = (phase) =>
-        new RegExp(`(?<![\\w-])${escape(phase)}(?=\\s*['"\`,|:({}])`).test(text) || templates.some((template) => template.test(phase));
+        new RegExp(`(?<![\\w-])${escape(phase)}(?=\\s*['"\`,|:({}])|\\.${escape(phase)}\\s*=(?!=)`).test(text) || templates.some((template) => template.test(phase));
     return SWITCHES.filter((name) => env[name] && new RegExp(`\\b${name}\\b`).test(text))
         .map((name) => {
             const asked = env[name].split(',').map((phase) => phase.trim()).filter((phase) => /^[\w-]+$/.test(phase));

@@ -984,7 +984,9 @@ it has a folder under `lines/`).
   of the fleet's database, files folder and config under one server,
   `{app, close}`, the returned `app` a bag for `launch()`, `sql()` and
   `cli()`. `config` is a list of `[section, key, value]`. Seeds go to the
-  fleet (`app.api` is the fleet's), so seed before the call. The checkout
+  fleet (`app.api` is the fleet's), so seed before the call; under a
+  `time_zone` west of UTC the seeded accounts hold no role yet
+  (harness.md "Dataset fleets" has the way round). The checkout
   is shared: `public/`, uploaded plugins and, on 3.5, `cache/*.css`.
 - `loc(page, description, locator)`: a row in `locators.md` (selector,
   match count, visibility) for the test author, appended when the process
@@ -1101,5 +1103,7 @@ defaults"), counted apart.
   and leave a file nothing can parse.
 - **A run longer than the Bash tool's 600 s cap** is started with the
   tool's own `run_in_background` and a 7200000 `timeout` (the default
-  is 30 minutes), never `nohup … &`. Outside the agent tool it runs
-  detached, its pid polled, never `pgrep -f "<script>"`.
+  is 30 minutes), never `nohup … &`; runs that follow each other are
+  chained in one such command. Outside the agent tool it runs
+  detached, its pid polled. Never wait on `pgrep -f "<script>"`: it also
+  matches another slot's run of a script with the same name.

@@ -61,6 +61,27 @@ const answers = (origin) => new Promise((resolve) => {
     request.on('error', () => resolve(false));
 });
 
+/**
+ * Drop the copy at the end of a run. PostgreSQL refuses while a worker of its
+ * own (autovacuum on the fresh copy) is connected, so a refusal is tried again;
+ * a copy that stays is named, never thrown: the script's own work is done.
+ * Synchronous, since the exit listener runs it.
+ */
+function dropCopy(db) {
+    for (let attempt = 1; attempt <= 4; attempt++) {
+        try {
+            execFileSync('dropdb', ['--if-exists', '--force', db], {stdio: 'pipe'});
+            return;
+        } catch (error) {
+            if (attempt === 4) {
+                console.error(`[probe] ownServer: the database ${db} is still there, drop it by hand: ${String(error.stderr || error.message).trim()}`);
+                return;
+            }
+            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500);
+        }
+    }
+}
+
 async function start(app, {config = []}, {token, outFile}) {
     if (app.line !== 'main' && !/^stable-|^ore$/.test(app.line)) {
         throw new Error(`probe: ownServer copies a PostgreSQL database; the line "${app.line}" has another`);
@@ -97,7 +118,7 @@ async function start(app, {config = []}, {token, outFile}) {
             }
             child = null;
         }
-        execFileSync('dropdb', ['--if-exists', '--force', db]);
+        dropCopy(db);
         for (const file of [configFile, cache, files]) {
             fs.rmSync(file, {force: true, recursive: true});
         }

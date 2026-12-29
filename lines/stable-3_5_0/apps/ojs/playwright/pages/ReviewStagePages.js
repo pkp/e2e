@@ -1153,7 +1153,9 @@ exports.pickDate = async function pickDate(page, scope, fieldPrefix, date) {
  * the reviewer-assignment spec). Real key presses, because the widget
  * copies the typed date into its hidden altField on keyup; Tab then closes
  * the calendar and leaves the box, which fires the form's change. Returns
- * once the altField carries the date.
+ * once the altField carries the date. 3.5: where two date boxes stand side by
+ * side ("Edit Review"), Tab from the first opens the second one's calendar
+ * and the wait below fails: use pickDate() there.
  *
  * @param {import('@playwright/test').Page} page
  * @param {import('@playwright/test').Locator} scope the form/modal holding the field

@@ -598,7 +598,7 @@ exports.ProfilePage = class ProfilePage extends BasePage {
     // Identity (Rules 4–5)
     // ---------------------------------------------------------------------
 
-    /** The username, shown as plain text. */
+    /** The username's block, its label "Username" included: `toContainText()`, never `toHaveText()`. */
     usernameText() {
         return this.form('identity').locator('#userNameInfo');
     }

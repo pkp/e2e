@@ -19,7 +19,8 @@ never writes a brief from scratch, and it never writes rules into one.
 
 1. Copy the template for the role. The HTML comment at its top lists every
    `{{slot}}` the file uses and what goes there. Fill every one; a brief
-   with an unfilled slot is not sent. Delete the comment from the rendered
+   with an unfilled slot is not sent. `ls` every
+   path a slot names before the brief goes out. Delete the comment from the rendered
    brief. A file a slot tells an agent to write is never named `report…`,
    `summary…`, `findings…` or `analysis…`: Claude Code refuses a
    subagent's Write of one.
