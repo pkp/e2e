@@ -287,7 +287,12 @@ itself enforces before submission is Rule 13.
      galley list (see *Galleys*, [→ ordering](U46-galleys.md#order)).
      <sup>[fn-ops11](#fn-ops11)</sup>
    - *Details*: title and abstract. The title arrives pre-filled from the
-     start form. Keywords, a plain language summary, a references box,
+     start form. In a section with an abstract word limit {OJS OPS}, "Word
+     Count: {n}/{limit}" shows under the abstract, with a warning mark
+     beside it once the abstract is over the limit. Under an abstract
+     saved earlier the count can stay at 0 until the text is changed
+     ⚠ [A42](#a42). <sup>[fn-a42](#fn-a42)</sup>
+     Keywords, a plain language summary, a references box,
      data citations, a data availability statement, a Funders list and a
      funding statement appear only when the journal's setup asks for
      them. The references box sits in a section of its own with no
@@ -1508,6 +1513,7 @@ Left out of the scenarios above, by reason:
   - scenario 11's automatic assignment on a journal, press or server other than the install's first, its configured editor assigned and emailed and no needs-an-editor alert (A8; the guard its issue report names) [report 2026-10-01]
   - the wizard's heading outline in order on a press's "Details" and a preprint server's "Upload Files", each list's heading one level below its section's {OMP} {OPS} (A31; the guard its issue report names) [report 2026-12-09]
   - an author's plain language summary over the section's word limit saved on "Details" and reported on "Review", with "Submit" disabled until it is shortened (A16; the guard its issue report names) [report 2026-10-01]
+  - scenario 12's fourteen-word abstract, typed on "Details" in the section with the 10-word limit: "Word Count: 14/10" with the warning mark beside it, before "Review" is reached {OJS OPS} (Rule 7, *Details*) [incidental 2026-12-29]
 - **Rarely met**:
   - a save on which the server itself fails: "Reconnecting" in the footer, the change resent and saved (Rule 9a)
   - a lost connection ("Reconnecting", the disabled "Save for Later" and "Submit", the retry, the "Unsaved Changes" dialog; Rule 9a): a dropped connection is an accident, not a state an author meets in an ordinary week of submitting
@@ -1560,6 +1566,7 @@ Left out of the scenarios above, by reason:
   - A39 ("Change Submission Settings" opened again after closing it without "Save"; Rule 11a)
   - A40 (the words of "Save for Later" in the page's level-1 heading; Rule 7a)
   - A41 ("Show all steps" under the current step's name at phone width; Rule 8a)
+  - A42 ("Word Count" at 0 under an abstract saved earlier, on a slow computer {OJS OPS}; Rule 7, *Details*)
   - OMP2 (a second copy address on a press)
   - OMP4 (a submission made as "Chapter Author" on a press, its refused saves and the hang; with it, a Production Editor with no other role submitting, and a Journal Manager submitting and staying a manager {OJS OMP})
   - OMP5 (the picked series missing from "Review"'s "For the Editors" panel; Rule 12)
@@ -1598,7 +1605,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-08-25; additions
-2026-08-26, 2026-09-07, 2026-09-28, 2026-09-30, 2026-10-01, 2026-10-05, 2026-10-19, 2026-10-21, 2026-11-13, 2026-11-23, 2026-11-27, 2026-12-09, 2026-12-22, 2026-12-23 and 2026-12-24), unreviewed unless an entry notes otherwise; the team settles
+2026-08-26, 2026-09-07, 2026-09-28, 2026-09-30, 2026-10-01, 2026-10-05, 2026-10-19, 2026-10-21, 2026-11-13, 2026-11-23, 2026-11-27, 2026-12-09, 2026-12-22, 2026-12-23, 2026-12-24 and 2026-12-29), unreviewed unless an entry notes otherwise; the team settles
 them on spec review. The summary is sorted 🐞 → ❓ → ✅ and the entries below
 are the source; badges, Impact and Basis:
 [Reading a spec](GLOSSARY.md#reading-a-spec).
@@ -1633,6 +1640,7 @@ are the source; badges, Impact and Basis:
 | [A38](#a38) | After signing in again in another tab, "Save" in "Change Submission Settings" gives the reason and then stays on "Saving" | 🐞 | minor | — |
 | [A40](#a40) | A screen reader reads the button "Save for Later" into the title of every wizard step | 🐞 | minor | — |
 | [A41](#a41) | On a phone, the wizard's "Show all steps" button is hidden under the current step's name | 🐞 | minor | — |
+| [A42](#a42) | On a slow computer, "Details" shows "Word Count: 0" under an abstract saved earlier until its text is changed | 🐞 | minor | — |
 | [OMP2](#omp2) | A press refuses the comma-separated "Notify Anyone" list its own help text asks for | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OMP4](#omp4) | On a press, a submission made as "Chapter Author" cannot be completed: its title, files and contributors are refused and the wizard hangs | 🐞 | medium · crash: script | issues (claude), 2026-12-28 — re-verified |
 | [OPS3](#ops3) | A preprint author cannot delete their own draft: the wizard's "Cancel" does nothing and My Submissions refuses it | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
@@ -2331,6 +2339,20 @@ A preprint server shows this on every load at phone width. A journal or
 press shows it only when an open wizard is narrowed, because a load there
 keeps the full row ([A10](#a10)).
 Basis: probe, 2026-12-24. <sup>[fn-a41](#fn-a41)</sup>
+
+<a id="a42"></a>
+**A42 — On a slow computer, "Details" shows "Word Count: 0" under an abstract saved earlier until its text is changed** · 🐞 · minor.
+An author opens a draft whose saved abstract has six words, in a section
+with a limit of five {OJS OPS}. "Details" should show "Word Count: 6/5"
+with the warning mark. On a slow computer it shows "Word Count: 0/5" with
+no mark, and stays so while the abstract is left alone. One more word
+typed corrects it to "7/5". An author who does not touch the abstract
+learns that it is too long only on "Review", which counts it right. On a
+computer of normal speed that was busy, the count was wrong on some
+openings and right on others. The same count on a journal's "Title &
+Abstract" page has stayed at 0 too
+([→ Publication metadata](U40-publication-metadata.md), Rule 5 there).
+Basis: probe, 2026-12-29. <sup>[fn-a42](#fn-a42)</sup>
 
 ### OMP
 
@@ -4403,6 +4425,27 @@ the browser tab read "Make a Submission: {step}".
 button's middle at 375px landed on the current step's label and the list
 stayed closed; the keyboard opened it. On OPS a load at 375 or 414px gives
 the same collapsed rail; on OJS and OMP it keeps the full one (note h).
+
+<a id="fn-a42"></a>
+**fn-a42** — Rule 7 (*Details*), A42. Live-probed 2026-12-29, two runs per
+app on OJS and OPS `main` (script
+`shared/playwright/checks/U17/I1229/i1229.js`, parts `counter` and `words`):
+a draft with a six-word abstract in a section with a word limit of 5, its
+author on "Details", the count read 3 s and 15 s after arriving. With the
+browser's processor slowed six times: "Word Count: 0/5" on every opening
+(three per run, 6 of 6 on each app). At full speed, in part `counter`:
+"6/5" on 6 of 6 openings on OJS and 3 of 6 on OPS, "0/5" on the other
+three. In part `words`, also at full speed, the count was 0 over a saved
+abstract on some openings (OJS run 1, OPS run 2); the test machine was
+busy. One word typed gave "7/5" every time. "Review" after a "0/5" on
+"Details" (OJS run 1) read "The abstract is too long. It should be 5
+words or less. It is currently 6 words long.", "Submit" disabled. By the code,
+`FieldRichTextarea.vue` counts once, 1 s after the form is mounted
+(`mounted()`, `setWordCount()`), from the editor's text, and again only
+when the value changes; an editor that has not loaded its text by then
+counts 0. The "Title & Abstract" page: *Publication metadata*, note d. A
+press passes no limit (note g). The plain language summary's count, the
+same component, was not driven.
 
 <a id="fn-omp1"></a>
 **fn-omp1** — OMP divergence points: `StartSubmission` (OMP) adds

@@ -197,7 +197,10 @@ descriptions as raw codes ⚠ [OPS3](#ops3). <sup>g</sup>
    abstract's requirement and word limit follow the submission's section
    ("Do not require abstracts", "Word Count"). A press applies neither
    [OMP2](#omp2). The counter "Word Count: {n}/{limit}" appears only when
-   the section sets a limit. An over-limit abstract is refused on Save.
+   the section sets a limit. On a slow computer it can stay at 0 under a
+   saved abstract until the text is changed, seen on this page on a
+   journal ⚠ [→ Submission wizard A42](U21-submission-wizard.md#a42).
+   An over-limit abstract is refused on Save.
    An empty required one is refused before the save is even sent (Fields
    & validation) [A7](#a7). The Plain Language Summary field follows Rule
    6's enablement. When the journal requires the summary, the Title &
@@ -2047,6 +2050,13 @@ is currently 40 words long."; an emptied abstract sent no request and
 showed "This field is required." (A7). On OMP: no counter, 40 words and
 an empty abstract both saved (OMP2). Plain Language Summary appears
 after Abstract once enabled, "* Required" at "Require".
+The counter at 0 (Rule 5): in test runs of 2026-11-27 on OJS, a submitted
+submission with a four-word abstract, in a section with a limit of 50,
+read "Word Count: 0/50" on "Title & Abstract" for 30 s, in 4 of 8 runs
+with the browser's processor slowed four times and in 3 of 5 with eight
+test browsers at once. The cause, read in the code, and the drive on the
+wizard: *Submission wizard*, note fn-a42. Not seen on OPS's page, which
+uses the same component.
 
 <a id="fn-e"></a>
 **e — Metadata page and term suggestions.** `PKPMetadataForm`: fields
