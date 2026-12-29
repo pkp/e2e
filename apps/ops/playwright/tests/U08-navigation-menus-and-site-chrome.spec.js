@@ -26,7 +26,7 @@
  *   not read.
  * - OPS1 ✅: S2 reads the manager's side menu without "Content", as the
  *   scenario states.
- * - A2, A5–A10, A14, A16, A21, A22, A25–A27, A29–A32, OJS1, OPS2, OPS4:
+ * - A2, A5–A10, A14, A16, A21, A22, A25–A27, A29–A33, OJS1, OPS2, OPS4:
  *   no scenario of this app asserts them (A14 and A27 are S8's, in the
  *   serial file).
  *
@@ -321,6 +321,30 @@ test.describe('navigation menus & site chrome', () => {
         await visitor.keyboard.press('Enter');
         await visitor.keyboard.press('Tab');
         await expect.poll(async () => (await chrome.focused()).inFooter).toBe(true);
+
+        // The skip link to the menu, in a narrow window, on "About the
+        // Server": Tab to "Open Menu", Enter: the menus show; Shift+Tab back
+        // to "Skip to main navigation menu", Enter, Tab: the focus is on
+        // "Home" in the primary menu (Rules 15b, 22). The folded menu is
+        // A33's and is not followed.
+        await visitor.setViewportSize({width: 800, height: 900});
+        await chrome.goto('/about');
+        await expect(chrome.heading).toHaveText(whole('About the Server'));
+        await expect(chrome.openMenuButton).toBeVisible();
+        await expect(chrome.primaryMenu).toBeHidden();
+        await expect(chrome.userMenu).toBeHidden();
+        await chrome.tabTo(chrome.openMenuButton);
+        await visitor.keyboard.press('Enter');
+        await expect(chrome.primaryMenu).toBeVisible();
+        await expect(chrome.userMenu).toBeVisible();
+        const skipToMenu = chrome.skipLinks.filter({hasText: whole('Skip to main navigation menu')});
+        await chrome.tabTo(skipToMenu, {back: true});
+        await expect(skipToMenu).toBeInViewport();
+        await visitor.keyboard.press('Enter');
+        await expect(skipToMenu).not.toBeFocused();
+        await visitor.keyboard.press('Tab');
+        await expect(chrome.topLink('primary', 'Home')).toBeFocused();
+        await visitor.setViewportSize(wideWindow);
 
         // The footer: the logo read as the application's sentence; pressed,
         // the page about the publishing software (Rule 20).

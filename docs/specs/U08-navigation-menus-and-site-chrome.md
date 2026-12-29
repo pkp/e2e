@@ -485,7 +485,10 @@ to your issue archive.") and the warning of Rule 7b read as on a journal,
       journal has a current issue;
     - "Skip to site footer".
 
-    Following one moves the next Tab into that part of the page.
+    Following one moves the next Tab into that part of the page. In a
+    window narrower than 992 px, "Skip to main navigation menu" does so
+    only while the menu is open ("Open Menu", Rule 15b)
+    ⚠ [A33](#a33). <sup>t</sup>
 23. **Breadcrumbs.** Most pages under the header open with a trail:
     "Home", then "/" and the page's name. "Home" leads to the journal's
     home page (the site's, on the site's pages); the last step is the
@@ -873,6 +876,13 @@ are in the footnote. <sup>y</sup>
      content" shows; press Tab again: "Skip to main navigation menu";
      again: "Skip to site footer"; press Enter on it, then Tab: the focus
      is in the footer (Rule 22).
+   - **The skip link to the menu, in a narrow window**: in a window
+     narrower than 992 px, open "About the Journal"; press Tab until the
+     focus is on "Open Menu" and press Enter: the menus show; press
+     Shift+Tab until "Skip to main navigation menu" shows, press Enter on
+     it, then Tab: the focus is on "Home" in the primary menu (Rules 15b,
+     22). The menu is opened first because the link leads past a folded
+     one [A33](#a33). Make the window wide again.
    - **The footer**: at the foot of the page sits the application's logo,
      which a screen reader reads as "More information about the
      publishing system, Platform and Workflow by OJS/PKP." ("…by OMP/PKP.";
@@ -1446,6 +1456,7 @@ Left out of the scenarios above, by reason:
   - A30 (a working "URL" with an accented letter or a stray space refused with "A URL must be provided"; Fields)
   - A31 ("Skip to main navigation menu" doing nothing on a screen with no side menu; Rule 27c)
   - A32 (the journals switcher taking a Reader to the access-denied page; Rule 29a)
+  - A33 ("Skip to main navigation menu" leading past the folded menu in a narrow window; Rule 22; scenario 1 marks it)
   - OJS1 (no eye on "Subscriptions" and "My Subscriptions" {OJS}; Rule 7a)
   - OPS2 ("Posting Mode" not kept, so "Archives" stays {OPS}; Settings bullet 2)
   - OPS4 ("No server in context!" on a settings address opened at the site's level {OPS}; Rule 26c)
@@ -1496,6 +1507,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A30](#a30) | A working "Remote URL" address with an accented letter, or a space before or after it, is refused with "A URL must be provided" | 🐞 | minor | — |
 | [A31](#a31) | "Skip to main navigation menu" is offered on editorial screens with no side menu, where it does nothing | 🐞 | minor | — |
 | [A32](#a32) | A Reader who chooses another journal in the journals switcher gets the access-denied page | 🐞 | user-visible | — |
+| [A33](#a33) | In a narrow window, "Skip to main navigation menu" on the public pages leads past the folded menu | 🐞 | minor | — |
 | [OJS1](#ojs1) | Menu window marks "Subscriptions" and "My Subscriptions" items with no eye, so their notices never show {OJS} | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OPS2](#ops2) | A preprint server's "Posting Mode" says "Saved" but keeps nothing, so the server goes on posting {OPS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [OPS4](#ops4) | {OPS} A server's settings address typed with the site's path refuses with "No server in context!", which says nothing a user understands | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
@@ -1885,6 +1897,20 @@ chosen journal's own Login page takes the same Reader to its home page.
 after signing in too
 ([My Submissions](U22-my-submissions.md#a7)).
 Basis: probe, 2026-12-24. <sup>f-a32</sup>
+
+<a id="a33"></a>
+**A33 — In a narrow window, "Skip to main navigation menu" on the public pages leads past the folded menu** · 🐞 · minor.
+In a window narrower than 992 px the public header's menu is folded behind
+"Open Menu". A keyboard user who follows "Skip to main navigation menu"
+there and presses Tab lands beyond the menu: on the first link or box of
+the page's content ("Home" in the trail on "About the Journal"), or in the
+footer where the content has none, as on an empty press's home page. The
+link should lead to the menu, or to "Open Menu" while the menu is folded.
+
+Once "Open Menu" has been pressed, the same link leads into the menu, to
+"Home". The other skip links lead to their part of the page in a narrow
+window too.
+Basis: probe, 2026-12-29. <sup>f-a33</sup>
 
 ### OJS
 
@@ -2841,7 +2867,11 @@ Live-probed 2026-09-23 (Rule 22; all three apps): the first Tab showed
 link after "Show the journal summary on the homepage." was ticked, the
 announcements link on a home page with two announcements, the current
 issue's on the seeded journal; after Enter on a link the next Tab landed
-in that part of the page.
+in that part of the page. Live-probed 2026-12-29 (Rule 22; all three
+apps, two runs or more, the home page and "About the Journal"): the same
+links in the same order at 1280, 992, 991 and 400 px, signed out, and at
+400 px on "About the Journal" as a Reader; where the next Tab lands in a
+narrow window, note f-a33.
 
 <a id="fn-u"></a>
 **u** — `breadcrumbs.tpl` ("Home" `common.homepageNavigationLabel`,
@@ -3454,6 +3484,19 @@ Manager landed on
 `user/authorizationDenied?message=user.authorization.roleBasedAccessDenied`;
 every other level, and a Reader who is Author in the second, on their
 landing page.
+
+<a id="fn-f-a33"></a>
+**f-a33** — The link's target `#siteNav` is an empty anchor inside the
+menu's wrapper, which the default theme does not display below 992 px
+until the toggle is pressed; the browser then starts the next Tab from the
+place the hidden anchor holds in the page. Live-probed 2026-12-29, two
+runs or more, all three apps, signed out, on the home page and "About the
+Journal": at 1280 and 992 px the Tab after the link landed on the menu's
+"Home"; at 991 and 400 px on the content's first link or box, on a press's
+empty home page on the footer's logo; as a Reader on "About the Journal"
+at 400 px the same. With "Open Menu" pressed at 400 px, by keyboard, the
+link led to the menu's "Home". pkp-e2e#1311, on where the focus is right
+after any skip link, names this case and leaves it out.
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — OJS `NavigationMenuService` gives `NMI_TYPE_SUBSCRIPTIONS`

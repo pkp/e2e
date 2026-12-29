@@ -17,7 +17,7 @@
  * contract, a ❓ is parked, not a gap; the spec's Coverage section is the
  * record of everything else left out):
  * - 🐞 A2, A6, A7, A12, A13, A15, A16, A18, A21, A22, A26, A29, A30, A31,
- *   A32.
+ *   A32, A33.
  * - ❓ A5, A8, A9, A10, A25.
  * - 🐞 A14, ❓ A27: the serial file's.
  * - OJS1, OPS1, OPS2, OPS4: another app's territory.
@@ -351,6 +351,30 @@ test.describe('navigation menus & site chrome', () => {
             .poll(() => visitor.evaluate(() => !!document.activeElement && !!document.activeElement.closest('.pkp_structure_footer_wrapper')))
             .toBe(true);
         await expect(chrome.footerBrandLink).toBeFocused();
+
+        // The skip link to the menu, in a narrow window, on "About the
+        // Press": Tab to "Open Menu", Enter: the menus show; Shift+Tab back
+        // to "Skip to main navigation menu", Enter, Tab: the focus is on
+        // "Home" in the primary menu (Rules 15b, 22). The folded menu is
+        // A33's and is not followed.
+        await visitor.setViewportSize({width: 800, height: 900});
+        await chrome.goto('/about');
+        await expect(chrome.heading).toHaveText(whole('About the Press'));
+        await expect(chrome.openMenuButton).toBeVisible();
+        await expect(chrome.primaryMenu).toBeHidden();
+        await expect(chrome.userMenu).toBeHidden();
+        await chrome.tabTo(chrome.openMenuButton);
+        await visitor.keyboard.press('Enter');
+        await expect(chrome.primaryMenu).toBeVisible();
+        await expect(chrome.userMenu).toBeVisible();
+        const skipToMenu = skip('Skip to main navigation menu');
+        await chrome.tabTo(skipToMenu, {back: true});
+        await expect(skipToMenu).toBeInViewport();
+        await visitor.keyboard.press('Enter');
+        await expect(skipToMenu).not.toBeFocused();
+        await visitor.keyboard.press('Tab');
+        await expect(chrome.topLink('primary', 'Home')).toBeFocused();
+        await visitor.setViewportSize(wideWindow);
 
         // The footer: the application's logo, read as the OMP sentence; it
         // opens the page about the publishing software (Rule 20).
