@@ -1,6 +1,6 @@
 ---
 name: reviewer-assignment-and-management
-status: draft
+status: verified
 ---
 
 # Reviewer assignment & management {OJS OMP}
