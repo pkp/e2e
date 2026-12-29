@@ -18,7 +18,8 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A1 🐞, A7 🐞, A9 🐞, A11 🐞, A14 🐞, OMP2 🐞: no test drives them.
+ * - A1 🐞, A7 🐞, A9 🐞, A11 🐞, A15 🐞, A16 🐞,
+ *   OMP2 🐞: no test drives them.
  * - A2 ❓, A3 ❓, A6 ❓, A8 ❓, OMP1 ❓: read only as the scenarios state
  *   them (S11, S4, S1, S10, S2).
  * - A10 ❓: S9 cancels no review.
@@ -29,7 +30,8 @@
  * other test seeds its own scratch press with throwaway accounts
  * (footnote y), through the passthroughs `sidebar`, `plugins`
  * (`citationstylelanguageplugin`, S14), `context.name`, `context.acronym`
- * and `context.country`, `roles.<key>.permitSettings` and the user keys
+ * and `context.country`, `roles.<key>.permitSettings`,
+ * `customRoles[]` (S11) and the user keys
  * `affiliation`, `orcid`/`orcidIsVerified`, `masthead`, `pastRoles[]`, and
  * the submission keys `published`, `submitted: false`,
  * `reviewRounds[].stage` and `reviewRounds[].reviewers[].dateCompleted`
@@ -351,6 +353,13 @@ test.describe('journal identity & about pages', () => {
         await expect(form.jumpToErrorButton).toBeVisible();
         await expect(form.saveButton).toBeDisabled();
         expect(requests).toEqual([]);
+
+        // "Jump to next error": at the foot of the tab, "Press Name" out of
+        // view, no button on the screen names a flagged box (the "Go to"
+        // ones above are a screen reader's); the press brings "Press Name",
+        // the first flagged box, into view (Fields).
+        await form.expectOnlyJumpOnScreen('masthead-name-control');
+        await form.jumpToNextError('masthead-name-control');
 
         // The boxes filled: "Save" stays grayed out until "Country" is chosen.
         await form.control('masthead-name-control').fill('Probe Journal of Identity');
@@ -858,6 +867,40 @@ test.describe('journal identity & about pages', () => {
         await about.goto('history');
         expect(await about.listNames('Series editor')).toEqual(['Ann Able']);
 
+        // The masthead choice of an ended role: Able's ended Series editor
+        // role, "User Removed From Role", set to "Does not appear on the
+        // masthead" (saved behind the same error window, dismissed): the
+        // history lists nobody, as before the role ended; set back to
+        // "Appear on the masthead": Able is listed again (Rule 16; Settings
+        // bullet 3).
+        const setEndedChoice = async (label, value) => {
+            await access.goto();
+            await access.userRowAction(email('ab'), 'Edit');
+            const row = wizard.currentRoleRow('Series editor');
+            await expect(row).toHaveCount(1, {timeout: T});
+            await expect(row).toContainText('User Removed From Role');
+            await wizard.mastheadSelect('Series editor').selectOption({label});
+            await expect(wizard.mastheadDialog).toBeVisible();
+            const answered = page.waitForResponse((r) => r.url().includes('/masthead/'));
+            await wizard.mastheadDialog.getByRole('button', {name: 'Confirm', exact: true}).click();
+            const response = await answered;
+            await expect(wizard.mastheadDialog).toBeHidden();
+            if (response.status() >= 400) {
+                await expect(wizard.errorDialog).toBeVisible();
+                await wizard.dismissErrorDialog();
+            }
+            await page.reload();
+            await expect(row).toHaveCount(1, {timeout: T});
+            await expect(wizard.mastheadSelect('Series editor')).toHaveValue(value);
+        };
+        await setEndedChoice('Does not appear on the masthead', 'false');
+        await about.goto('history');
+        expect(await about.bodyText()).toBe(HISTORY_EMPTY);
+        await setEndedChoice('Appear on the masthead', 'true');
+        await about.goto('history');
+        await expect(about.listHeadings()).toHaveText([whole('Series editor')]);
+        expect(await about.listNames('Series editor')).toEqual(['Ann Able']);
+
         // A later start date: Irwin invited as Dunn was, starting 30 days
         // from today, and accepting: not listed; Dunn, invited from today,
         // still is (Rule 14e).
@@ -970,8 +1013,8 @@ test.describe('journal identity & about pages', () => {
         const PEER = 'Peer Reviewers in Previous Year';
         const APPRECIATION = /The editors express their appreciation of the reviewers/;
 
-        // The box at its default: the page ends with "View Editorial
-        // History" and the rule; no heading and no sentence after them,
+        // The box at its default: the page ends with "View the full
+        // editorial history." and the rule; no heading and no sentence after them,
         // though Beta and Zeta reviewed last year (Rule 15; Settings bullet
         // 4c).
         await about.goto('masthead');
@@ -1082,14 +1125,16 @@ test.describe('journal identity & about pages', () => {
         await expect(settings.mainRegion.getByText(NOT_ACCEPTING)).toHaveCount(0);
     });
 
-    test('S11: an Editor whose role may not change the Settings', async ({asUser, ompApi}, testInfo) => {
+    test('S11: manager-level roles that may not change the Settings', async ({asUser, ompApi}, testInfo) => {
         test.slow();
         const tag = makeTag('s11', testInfo);
         await ompApi.createContext({
             tag,
             roles: {editor: {permitSettings: false}},
+            customRoles: [{key: 'deskManager', level: 'manager', name: 'Desk manager', abbrev: 'DM'}],
             users: [
                 account(tag, 'ed', 'Eli', 'Editor', ['editor']),
+                account(tag, 'dm', 'Dora', 'Desk', ['deskManager']),
                 account(tag, 'pe', 'Pia', 'Producer', ['productionEditor']),
             ],
         });
@@ -1113,6 +1158,25 @@ test.describe('journal identity & about pages', () => {
             await expect(editorAbout.editLink).toHaveCount(1);
             await expect(editorAbout.editLink).toBeVisible();
         }
+
+        // "Desk manager", a role created at the manager level and left as it
+        // was: no "Settings" group among the side menu's own, the
+        // access-denied page at the five addresses, the "Edit" link still on
+        // "About the Press" (Actors preamble, row 5; Settings bullet 1; A2 as
+        // the scenario states it).
+        const deskPage = await (await asUser(`${tag}dm`)).newPage();
+        const deskSettings = new SettingsPages(deskPage, tag);
+        await openLanding(deskPage, tag);
+        await expect(deskSettings.nav.locator('[role="button"][aria-controls]').first()).toBeVisible();
+        await expect(deskSettings.settingsGroupHeader).toHaveCount(0);
+        for (const s of SETTINGS) {
+            await deskSettings.gotoExpectingDenied(s.key);
+            await expect(deskSettings.topTabs).toHaveCount(0);
+        }
+        const deskAbout = new AboutPages(deskPage, tag);
+        await deskAbout.goto('about');
+        await expect(deskAbout.editLink).toHaveCount(1);
+        await expect(deskAbout.editLink).toBeVisible();
 
         // Control: the Production editor holds the "Settings" group and
         // opens the five pages (Actors row 1).

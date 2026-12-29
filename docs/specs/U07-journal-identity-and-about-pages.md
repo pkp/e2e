@@ -37,23 +37,25 @@ whose row on Settings › Users & Roles › Roles reads "Journal Manager"
 ("Press Manager" on a press, "Manager" on a preprint server) for its
 permission level: on a journal or press the Journal Manager, the Editor
 and the Production Editor; on a preprint server the Preprint Server
-Manager alone. A manager-level role
-opens the Settings pages only while its row has "Permit changes to
-Settings" ticked. Every default manager-level role has it ticked; the
-Journal Manager's row offers no "Edit", so it keeps it, while the Editor
-and Production Editor rows can lose it (Settings bullet 1). The Site
-Administrator holds a manager role in every journal of the test installs,
-so on those installs the administrator is a manager-level role like any
-other. Readers need no account. <sup>b</sup>
+Manager alone. A manager-level role opens the Settings pages only while its
+row has "Permit changes to Settings" ticked. Every default manager-level
+role has it ticked, and the Editor and Production Editor rows can lose it (Settings bullet 1). A role
+created at the manager level arrives with the box unticked: until a
+manager ticks it, its members have no "Settings" and get the
+access-denied page at every Settings address. For a user who holds several
+roles, one with the box ticked is enough. The Site Administrator is not
+held to that box (row 1); on the test installs they hold a manager role in
+every journal, press and server, so there they open every Settings page.
+Readers need no account. <sup>b</sup>
 
 | Action | Who may, and when |
 |--------|--------------------|
-| **Open the Settings pages** (side menu "Settings" › "Journal", "Website", "Workflow", "Distribution", "Users & Roles"; Rule 1) | • manager-level roles of that journal with "Permit changes to Settings"<br>• Site Administrator: on a journal, always, with or without a manager role there; on a press or preprint server only through a manager-level role held there: an administrator without one is offered "Settings" in the side menu and every Settings page answers the access-denied page ⚠ [A1](#a1)<br>• a manager-level role without "Permit changes to Settings": no "Settings" group in the side menu; a Settings address answers the access-denied page ("The current role does not have access to this operation."), the same page every other refused role gets<br>• Section Editor, Assistant, Author, Reviewer, Reader: no "Settings" group; a Settings address answers the same access-denied page<br>• signed out: a Settings address shows the Login page <sup>b</sup> <sup>td1</sup> |
+| **Open the Settings pages** (side menu "Settings" › "Journal", "Website", "Workflow", "Distribution", "Users & Roles"; Rule 1) | • manager-level roles of that journal with "Permit changes to Settings"<br>• Site Administrator: on a journal, always, with or without a manager role there; on a press or preprint server only through a manager-level role held there, with its "Permit changes to Settings" ticked or not; an administrator without one is offered "Settings" in the side menu and every Settings page answers the access-denied page ⚠ [A1](#a1)<br>• a manager-level role without "Permit changes to Settings": no "Settings" group in the side menu; a Settings address answers the access-denied page ("The current role does not have access to this operation."), the same page every other refused role gets<br>• Section Editor, Assistant, Author, Reviewer, Reader: no "Settings" group; a Settings address answers the same access-denied page<br>• signed out: a Settings address shows the Login page <sup>b</sup> <sup>td1</sup> |
 | **Edit and save the "Masthead" and "Contact" tabs** (Settings › Journal) | • whoever opens the Settings pages (row 1); nobody else <sup>td2</sup> <sup>b</sup> |
 | **Edit and save the "Information" {OJS OMP} and "Privacy Statement" tabs** (Settings › Website › Setup) | • whoever opens the Settings pages (row 1); nobody else <sup>b</sup> |
 | **Read the About pages** ("About the Journal", "Editorial Masthead", "Editorial History", "Contact", "Privacy Statement", the Information pages {OJS OMP}, the page about the publishing software) | • any visitor, signed in or not (Rule 12), except on a journal that requires sign-in to view the site or is not enabled, where a signed-out visitor gets the Login page (Rule 22) <sup>c</sup> |
 | **See and follow the "Edit" link** on "About the Journal", "Editorial History", "Contact", the Information pages and, while it is not based on enrollments, "Editorial Masthead" (Rule 21) | • users holding a manager-level role in that journal, signed in; the link opens the Settings tab that holds the text ⚠ [A2](#a2)<br>• nobody else sees it, a Site Administrator without a manager role in the journal included <sup>d</sup> <sup>td3</sup> |
-| **Be listed on the "Editorial Masthead"** (Rules 14, 15) | • nobody while the masthead is not based on enrollments (Rule 14f); otherwise:<br>• a user holding a role that the journal lists on the masthead, while the role has started and not ended, when the role is set to "Appear on the masthead" (Rule 14b)<br>• a reviewer who completed a review for the journal in the previous calendar year, under "Peer Reviewers in Previous Year" {OJS OMP}, with no choice of their own, while the journal lists its reviewers (Rule 15)<br>• a past member of a listed role, on "Editorial History" (Rule 16) <sup>e</sup> |
+| **Be listed on the "Editorial Masthead"** (Rules 14, 15) | • nobody while the masthead is not based on enrollments (Rule 14f); otherwise:<br>• a user holding a role that the journal lists on the masthead, while the role has started and not ended, when the role is set to "Appear on the masthead" (Rule 14b)<br>• a reviewer who completed a review for the journal in the previous calendar year, under "Peer Reviewers in Previous Year" {OJS OMP}, with no choice of their own, while the journal lists its reviewers (Rule 15)<br>• a past member of a listed role, on "Editorial History", while that ended role is set to "Appear on the masthead" (Rule 16) <sup>e</sup> |
 
 ## Fields & validation
 
@@ -61,16 +63,17 @@ Each tab below is one form with a "Save" button at its foot, and "Save"
 stores that tab's fields alone (Rule 5). A save the form itself refuses
 sends nothing: "This field is required." appears under each empty required
 box, and beside "Save" the footer reads "Please correct one error." (or
-"Please correct {n} errors.") with, under it, one link per flagged box
-("Go to Journal Initials: This field is required.", "Go to Country: This
-field is required.") and then a "Jump to next error" button. "Save" stays
-grayed out until every flagged box has been changed. <sup>f</sup>
+"Please correct {n} errors.") with a "Jump to next error" button, which
+brings the first flagged box into view. A screen reader also meets one
+button per flagged box ("Go to Journal Initials: This field is required.",
+"Go to Country: This field is required."), which the screen does not show.
+"Save" stays grayed out until every flagged box has been changed. <sup>f</sup>
 <sup>td4</sup>
 
 A value the journal's records refuse (an invalid email, ISSN or URL) is
 refused after the press: the message sits under the box, the footer shows
-the same count, "Go to" links and "Jump to next error", "Save" is grayed
-out until the flagged boxes change, and a notice at the top right reads
+the same count and "Jump to next error", "Save" is grayed out until the
+flagged boxes change, and a notice at the top right reads
 "The form was not saved because {n} error(s) were encountered. Please
 correct these errors and try again." for about five seconds. A successful
 save shows "Saved" beside the button, and the public pages show the change
@@ -109,14 +112,14 @@ to bottom: <sup>g</sup>
 |------------------|-----------|-------|
 | "Journal Title" (press "Press Name", preprint server "Server Title"), in the group "Journal Identity" ("Press Identity", "Preprint Server Identity") | yes, in the primary language | One line of plain text, per language. Shown to readers as the journal's name (Rule 7) <sup>g</sup> |
 | "Journal Initials" ("Press Initials", "Server Initials") | yes, in the primary language | A short box, per language. Where it shows: Rule 7 <sup>g</sup> |
-| "Journal Abbreviation" {OJS}; "Server Abbreviation" {OPS} | no | Plain text, per language. Shown to readers in one place: the "How to Cite" of an article (preprint), in the formats that abbreviate (ACS, AMA, IEEE and Vancouver on a journal, AMA on a preprint server), in place of the journal's name; with no abbreviation those formats print the "Journal Initials" ("Server Initials") (Rule 10). An article keeps the abbreviation or initials it was published with (Rule 7a). A press has no such field <sup>g</sup> <sup>aa</sup> |
+| "Journal Abbreviation" {OJS}; "Server Abbreviation" {OPS} | no | Plain text, per language. Shown to readers in two places: the "How to Cite" of an article (preprint), in the formats that abbreviate (ACS, AMA, IEEE and Vancouver on a journal, AMA on a preprint server), in place of the journal's name; and the RIS file under "Download Citation" there, beside the name. With no abbreviation, both carry the "Journal Initials" ("Server Initials") (Rule 10). An article keeps the abbreviation or initials it was published with (Rule 7a). A press has no such field <sup>g</sup> <sup>aa</sup> |
 | "Sponsoring organization" {OPS} | no | Plain text, saved and shown again on the tab and used nowhere else ⚠ [OPS2](#ops2) <sup>g</sup> |
 | "Press Publisher Name", "Geographical Location", "Publisher Code Type", "Publisher Code" {OMP}, in the group "Publisher Identity" under "These fields are required to publish valid ONIX metadata." | no | Three text boxes and one list of publisher-code types. "Publisher Code Type" is blank on a new press, but its list offers only the 41 code types ("ARK (35)" … "Proprietary (Discontinued)") and no empty choice, so once a type is saved it can be changed and not removed. Shown on no reader page (Rule 10) <sup>g</sup> |
-| "Country", in the group "Publishing Details" under "These details may be included in metadata provided to third-party archival bodies." | yes | A list of countries under "Select the country where this journal is located, or the country of the mailing address for the journal or publisher." Empty on a new journal, so the first save of the tab asks for it <sup>g</sup> |
-| "Publisher", "URL" {OJS} | no | Plain text. "URL" refuses anything but a full web address with "This is not a valid URL." <sup>g</sup> <sup>td4</sup> |
+| "Country", in the group "Publishing Details" under "These details may be included in metadata provided to third-party archival bodies." | yes | A list of countries under "Select the country where this journal is located, or the country of the mailing address for the journal or publisher." (on a press "… where this press is located, or the country of the mailing address for the press or publisher."; on a preprint server "… where this server is located, or the country of the mailing address for the server or publisher."). Empty on a new journal, so the first save of the tab asks for it <sup>g</sup> |
+| "Publisher", "URL" {OJS} | no | Plain text. "URL" refuses an address that opens with no "https://" or the like ("example.org", "www.example.org") with "This is not a valid URL."; "https://example" and "ftp://example.org" are saved <sup>g</sup> <sup>td4</sup> |
 | "Online ISSN", "Print ISSN" {OJS} | no | A short box each. A value must read four digits, a hyphen, three digits and a check digit (0–9 or X) that matches the first seven; anything else is refused with "This is not a valid ISSN." <sup>g</sup> <sup>td4</sup> |
 | "Editorial History", in the group "Editorial Masthead" | no | Formatted text per language under "Please provide the editorial history, including the full name, affiliation, and start and end dates of each editor.", with bold, italic, superscript, subscript, a link, a block quote, bulleted and numbered lists, an inserted image and a source-code view. Empty by default. Shown at the foot of the "Editorial History" page (Rule 16) <sup>g</sup> |
-| "Journal Summary" ("Press Summary", "Server Summary"), in the group "Description" | no | Formatted text per language under "Offer a brief description of your journal to provide insight into its content and purpose.", with bold, italic, superscript, subscript and a link only. Empty by default. Where it shows: Rule 8 <sup>g</sup> |
+| "Journal Summary" ("Press Summary", "Server Summary"), in the group "Description" | no | Formatted text per language under "Offer a brief description of your journal to provide insight into its content and purpose." (on a press "… of your press …", on a preprint server "… of your server …"), with bold, italic, superscript, subscript and a link only. Empty by default. Where it shows: Rule 8 <sup>g</sup> |
 | "About the Journal" ("About the Press", "About the Server") | no | A tall formatted-text box per language under "Include any information about your journal which may be of interest to readers, authors or reviewers. …" (on a press "… about your press …"; on a preprint server "Include any information about your server which may be of interest to readers or authors. …"), with the same controls as "Editorial History". Empty by default. It is the whole body of the "About the Journal" page (Rule 13) <sup>g</sup> |
 
 **The "Contact" tab** (Settings › Journal › "Contact"): <sup>h</sup>
@@ -163,11 +166,16 @@ data in this privacy policy.", not required. A new journal arrives with
 exclusively for the stated purposes of this journal and will not be made
 available for any other purpose or to any other party." (on a press "…
 entered in this press site … purposes of this press …", on a preprint
-server "… entered in this server site … purposes of this server …"). When
-French is a form language, a journal's or press's French box holds a
-French default text; a preprint server's holds the text
-"##default.contextSettings.privacyStatement##" instead ⚠ [OPS3](#ops3). What an
-empty statement changes: Rule 18 and Side effects. <sup>j</sup>
+server "… entered in this server site … purposes of this server …"). A
+journal or press created with French ticked under "Languages" on "Create
+Journal" ("Create Press") also arrives with a French default text; a
+preprint server so created ("Create Server") arrives with
+"##default.contextSettings.privacyStatement##" instead ⚠ [OPS3](#ops3).
+The tab shows the French box, with that text in it, only once French is
+ticked under "Forms" (Settings bullet 12). What adding French to an
+existing journal brings:
+[Languages & locales](U57-languages-and-locales.md) Rules 8a and 10a. What
+an empty statement changes: Rule 18 and Side effects. <sup>j</sup>
 
 ## Rules & state
 
@@ -184,10 +192,11 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
    the page's address, so reloading keeps a top tab and a link can open a
    tab directly (the "Edit" links of Rule 21 do). A side tab writes only
    its own name (Settings › Website › "Setup" › "Privacy Statement" gives
-   `#privacy`), and reloading that address opens the page's first tab
-   ("Appearance" › "Theme"), not the side tab ⚠ [A7](#a7). A link naming
-   both tabs (`#setup/privacy`) opens the side tab. <sup>k</sup>
-   <sup>td5</sup>
+   `#privacy`). A reload brings back a side tab of the page's first top tab
+   (Website › "Appearance", Workflow › "Submission"). For a side tab under
+   any other top tab it opens the page's first tab instead (on Website,
+   "Appearance" › "Theme") ⚠ [A7](#a7). A link naming both tabs
+   (`#setup/privacy`) opens the side tab. <sup>k</sup> <sup>td5</sup>
 2. **Which feature describes each tab.** This spec describes the
    "Masthead" and "Contact" tabs of Settings › Journal and the
    "Information" and "Privacy Statement" side tabs of Settings › Website ›
@@ -217,7 +226,9 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
    <sup>k</sup>
    - The "Announcements" and "Comments" pages open from their own
      side-menu entries, shown while announcements or public comments are
-     on, and do not ask for "Permit changes to Settings".
+     on, and do not ask for "Permit changes to Settings". On a press or
+     preprint server a Site Administrator without a manager-level role
+     there is offered "Announcements" and refused the page ([A1](#a1)).
    - The Journal Manager's and Site Administrator's side menus gain an
      "Institutions" entry once both "Enable institutional statistics"
      boxes are ticked: the site's (Administration › Site Settings ›
@@ -225,9 +236,9 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
      "Statistics", shown only while the site's is ticked), both unticked
      at install. Enabling payments {OJS} adds it too;
      [Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md)
-     Rule 30 names every role shown it. The page opens by its address
-     either way. Like the Settings pages, it refuses a manager-level role
-     without "Permit changes to Settings".
+     Rule 30 names every role shown it. With or without the entry, the
+     page opens by its address for whoever opens the Settings pages
+     (Actors row 1), and for nobody else.
 
    A user's "Edit" in the users list opens the invitation
    wizard described by [User invitations](U06-user-invitations.md). An
@@ -241,9 +252,9 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
      Distribution show above their tabs "This journal is not accepting
      submissions at this time. Visit the workflow settings to allow
      submissions." ("This press …", "This server …"); "Users & Roles"
-     does not. After submissions are allowed again and saved, the notice
-     stays on the open page until it is loaded again ⚠ [A8](#a8).
-     <sup>ab</sup>
+     does not. The notice follows the setting only when a page is loaded:
+     after "Disable Submissions" is ticked or unticked and saved, the open
+     page keeps what it showed ⚠ [A8](#a8). <sup>ab</sup>
    - 4b. **A newer release** (this notice cannot be seen on the test
      installs, which never reach the internet). On Settings › Journal, when
      the installation learns that a newer release exists, a notice reads
@@ -256,9 +267,10 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
    else; another tab's unsaved changes are neither saved nor lost by it.
    Changes typed and not saved stay in their boxes while the user moves
    between the tabs of the same page, top tabs and side tabs alike. They
-   are gone without a warning once the page is reloaded or left, for
-   example through the side menu: the boxes then show the stored values.
-   <sup>m</sup> <sup>td7</sup>
+   are gone without a warning once the page is reloaded, or left and opened
+   again through a link such as the side menu's: the boxes then show the
+   stored values. The browser's Back button can show the page again with
+   the typed text still in its box, not saved. <sup>m</sup> <sup>td7</sup>
 
 **Identity and contact**
 
@@ -280,9 +292,11 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
      save, a published article's (book's, preprint's) page shows the new
      name in its header and browser title, but its "How to Cite" and the
      citation details the page gives search engines keep the journal's
-     name, and the abbreviation or initials and ISSNs where they appear,
-     as they were on the day it was published. Articles published after
-     the save carry the new ones. <sup>aa</sup>
+     name, and the abbreviation or initials and ISSN where they appear,
+     as they were on the day it was published. Its RIS file keeps them too.
+     Articles published after the save carry the new ones. The one ISSN an
+     article's page gives search engines is the "Online ISSN", or the
+     "Print ISSN" when there is no online one {OJS}. <sup>aa</sup>
 8. **Summary and About.** The "Journal Summary" is the short description
    shown under the journal's name in the site's list of journals and, when
    the theme is set to show it, on the journal's home page (*Appearance &
@@ -301,8 +315,8 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
     abbreviation they feed the metadata the journal hands to indexes,
     registration agencies and exports, which the features that produce
     that metadata describe. The abbreviation, or the initials while it is
-    empty, shows on a reader page in one place, the article's "How to
-    Cite" (Masthead table; Rule 7a;
+    empty, reaches readers in two places, the article's "How to Cite" and
+    the RIS file under "Download Citation" (Masthead table; Rule 7a;
     [→ How to Cite](U13-article-landing-page-and-reading.md#how-to-cite)).
     A preprint server's "Sponsoring organization" feeds
     nothing [OPS2](#ops2). <sup>n</sup> <sup>aa</sup>
@@ -311,7 +325,9 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
     language buttons described under Fields (*Languages & locales*). A
     public page shows the text saved in the language the visitor is
     reading the site in, and the primary language's text when that
-    language's box is empty. <sup>o</sup> <sup>td9</sup>
+    language's box is empty. When that is empty too, it shows the text of
+    any other language that has one, even a language whose box the tab
+    does not show ⚠ [A15](#a15). <sup>o</sup> <sup>td9</sup>
 
 **The About pages**
 
@@ -320,8 +336,11 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
     "Submissions", "Editorial Masthead", "Privacy Statement" (only while a
     statement exists, Rule 18) and "Contact"; the page about the
     publishing software opens from the application's logo at the foot of
-    every public page; the Information pages open from the Information
-    block (Rule 19). Which menu items exist and when they show is
+    the public pages; the Information pages open from the Information block
+    (Rule 19). On a journal or preprint server the PDF reader page of an
+    article (preprint)
+    ([Article landing page & reading](U13-article-landing-page-and-reading.md))
+    has no such logo. Which menu items exist and when they show is
     *Navigation menus & site chrome*'s; the "Submissions" page is
     *Submission intake configuration*'s. Every page opens with the
     breadcrumb "Home" › {page name} and its name as heading, except
@@ -355,7 +374,10 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
       the invitation's review step and changed later on the member's
       "Edit" page (Settings bullet 3). A user with two listed roles appears
       under both. A role that ends leaves the masthead and moves the
-      member to "Editorial History" (Rule 16). <sup>td11</sup>
+      member to "Editorial History" (Rule 16). A member who changes their
+      family name keeps the old place in the list until someone's role or
+      masthead choice in the journal next changes ⚠ [A16](#a16).
+      <sup>td11</sup>
     - 14c. **Each entry.** The year the role started followed by a dash
       ("2026 –"), the member's name (their "Preferred Public Name" when
       they set one), an ORCID icon opening their ORCID iD's address in a new
@@ -386,13 +408,15 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
       Previous Year" when listed there (Rule 15). <sup>td12</sup>
     - 14f. **A masthead not based on enrollments.** With "Present a
       masthead based on user enrollments" unticked (Settings bullet 4a),
-      the page lists no roles, no peer reviewers, no "View Editorial
-      History" line and no rule. Under the heading come the "Edit" link
-      for managers (Rule 21) and the "Editorial History" text of Settings
+      the page lists no roles, no peer reviewers, no "View the full
+      editorial history." line and no rule. Under the heading come the
+      "Edit" link for managers (Rule 21) and the "Editorial History" text of Settings
       › Journal › "Masthead"; with that text empty, the heading (and, for
       managers, the link) stands alone. The "Editorial History" address
-      opens "Editorial Masthead" instead, for every visitor. Ticked again, both pages list as before,
-      in the saved role order. <sup>ad</sup>
+      opens "Editorial Masthead" instead, for every visitor. Ticked again,
+      both pages list as before, in the saved role order, but a member
+      invited meanwhile stays off the masthead until a manager changes
+      their masthead choice (Settings bullet 3). <sup>ad</sup>
 15. **"Peer Reviewers in Previous Year"** {OJS OMP}. While "Enable listing
     of reviewers on the masthead" is ticked (Settings bullet 4c; unticked
     on a new journal or press), under the rule come the
@@ -411,11 +435,14 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
 16. **"Editorial History".** While the masthead is based on enrollments
     (Rule 14f), the page is headed "Editorial History Page"
     ⚠ [A6](#a6) and opens with "This section lists past contributors.".
-    It lists, by role as on the masthead, every member whose listed role
-    has ended and was set to "Appear on the masthead": the years of each
-    period of service ("2019 – 2024", several periods separated by commas,
-    the latest first), the name, the ORCID icon when verified and the
-    affiliation. Below the lists come the "Edit" link for managers and the "Editorial
+    It lists, by role and family name as on the masthead (with the same
+    exception after a changed name, [A16](#a16)), every member whose listed
+    role has ended and is set to "Appear on the masthead", a choice a
+    manager can still change after the end (Settings bullet 3). Each entry
+    holds the years of each period of service ("2019 – 2024", several
+    periods separated by commas, the latest first), the name, the ORCID
+    icon when verified and the affiliation.
+    Below the lists come the "Edit" link for managers and the "Editorial
     History" text of the Masthead tab. With nobody ended and the text
     empty, the page shows its heading and sentence alone. <sup>t</sup>
     <sup>td14</sup>
@@ -429,8 +456,9 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
     shows the "Principal Contact" block alone. <sup>u</sup> <sup>td15</sup>
 18. **"Privacy Statement".** On a journal the page, headed "Privacy
     Statement", shows the journal's statement and no "Edit" link. With the
-    statement empty, the address answers "404 Not Found" and the header's
-    "Privacy Statement" item is gone. With "index" in place of the
+    statement empty in every language, the address answers "404 Not Found"
+    and the header's "Privacy Statement" item is gone; a text left in any
+    language keeps both ([A15](#a15)). With "index" in place of the
     journal's path, the same address shows the site's statement, set
     by the Site Administrator (*Site settings*); a fresh site has none, so
     that page answers "404 Not Found". <sup>j</sup> <sup>td16</sup>
@@ -440,13 +468,15 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
     - 19a. **The block.** Once a manager places the Information block in
       the sidebar (Settings bullet 6), every public page of the journal
       shows a block headed "Information" with the links "For Readers",
-      "For Authors" and "For Librarians", each only while its text on the
-      "Information" tab is not empty; with all three empty the block is
-      not shown at all.
+      "For Authors" and "For Librarians"; on a journal, the PDF reader page
+      of an article does not show it. Each link goes once its text on the "Information" tab is
+      empty in every language ([A15](#a15)); with all three texts so
+      emptied the block is not shown at all.
     - 19b. **The pages.** Each link opens a page headed "Information For
       Readers", "Information For Authors" or "Information For Librarians",
       with the "Edit" link for managers and the text. The address of a
-      page whose text is empty still opens it, with the heading alone.
+      page whose text is empty in every language still opens it, with the
+      heading alone.
     - 19c. **A preprint server** has none of this: no tab, no block, and
       the Information addresses answer "404 Not Found" [OPS1](#ops1).
 20. **The page about the publishing software.** Headed "About Open
@@ -487,10 +517,12 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
     Where signing in there leads depends on how the journal is closed:
     - "Users must be registered and log in to view the journal site."
       ticked (Settings bullet 7): back to the About page asked for.
-    - Not enabled by the Site Administrator (Settings bullet 8): not back
-      to that page; a Journal Manager lands on the Dashboard and a Reader
-      on the journal's home page
-      ⚠ [→ Hosted journals A8](U59-hosted-journals.md#a8). <sup>c</sup>
+    - Not enabled by the Site Administrator (Settings bullet 8), with or
+      without the box of Settings bullet 7 ticked: not back to that page. A
+      Journal Manager or Section Editor lands on the Dashboard, an Author
+      on "My Submissions" and a Reader on the journal's home page
+      ⚠ [→ Hosted journals A8](U59-hosted-journals.md#a8). Once signed in,
+      a Reader can open every About page. <sup>c</sup>
 
 ## Side effects
 
@@ -510,9 +542,9 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
   [Registration & account validation](U02-registration-and-account-validation.md)
   is sent from it; that spec describes what happens without one.
   <sup>x</sup>
-- **Privacy Statement emptied** (Rule 18): the consent box that links to
-  it leaves the Register page, the submission wizard and, on a journal or
-  press, the reviewer's first step, as the specs of
+- **Privacy Statement emptied in every language** (Rule 18): the consent
+  box that links to it leaves the Register page, the submission wizard and,
+  on a journal or press, the reviewer's first step, as the specs of
   [Registration & account validation](U02-registration-and-account-validation.md),
   [Submission wizard](U21-submission-wizard.md) and
   [Reviewer's review](U28-reviewers-review.md) describe. <sup>x</sup>
@@ -522,13 +554,16 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
 ## Settings that modify behavior
 
 1. **"Permit changes to Settings"** (Settings › Users & Roles › Roles, a
-   role's "Edit"; ticked on every default manager-level role; the Journal
-   Manager's row offers no "Edit"). Unticked on the Editor or Production
-   Editor role: that role loses the "Settings" group, gets the
-   access-denied page ("The current role does not have access to this
-   operation.") at every Settings address, and keeps the "Edit" links of
-   the About pages (Actors rows 1 and 5). *Roles configuration* owns the
-   form. <sup>b</sup>
+   role's "Edit"; ticked on every default manager-level role, unticked on a
+   role created at the manager level). Unticked: that role has no
+   "Settings" group, gets the access-denied page ("The current role does
+   not have access to this operation.") at every Settings address, and
+   keeps the "Edit" links of the About pages (Actors rows 1 and 5). The
+   Journal Manager's row offers no "Edit" while it leads the list, as it
+   does on a new journal
+   ([→ Roles configuration A1](U54-roles-configuration.md#a1)).
+   [Roles configuration](U54-roles-configuration.md) owns the form.
+   <sup>b</sup>
 2. **"Consider role in masthead list"** (the same role form; ticked by
    default on "Journal editor", "Section editor", "Reviewer" and "Editorial
    Board Member" on a journal, "Press editor", "Series editor", "External
@@ -546,16 +581,26 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
    invitation, shown to the member on the invitation's review step, and
    changed later on the user's "Edit" page; *User invitations*). "Appear":
    listed (Rule 14b) while the masthead is based on enrollments (Rule
-   14f). "Does not appear": left off the masthead and the history page.
-   While the masthead is not based on enrollments, the invitation, the
-   invitee's review step and the user's "Edit" page show no masthead
-   column, the invitation email says nothing about the masthead, and a
-   new role is sent as "Does not appear". A Reviewer row reads "Appear on
-   the masthead" only while "Enable listing of reviewers on the masthead"
-   is ticked, otherwise "Does not appear on the masthead", and its email
-   line follows the same setting. On a press or preprint server a change made on the
-   "Edit" page is saved behind an error window, which
+   14f). "Does not appear": left off the masthead and the history page. On
+   a press or preprint server a change made on the "Edit" page is saved
+   behind an error window, which
    [User invitations](U06-user-invitations.md#omp1) records. <sup>e</sup>
+   - **A role that has ended** ("User Removed From Role" on the "Edit"
+     page) keeps its choice, and a manager can still change it. "Does not
+     appear on the masthead" takes that period off "Editorial History" at
+     the next load, and "Appear on the masthead" brings it back.
+   - **While the masthead is not based on enrollments**, the invitation,
+     the invitee's review step and the user's "Edit" page show no masthead
+     column, the invitation email says nothing about the masthead, and a
+     new role is sent as "Does not appear". Once "Present a masthead based
+     on user enrollments" (bullet 4a) is ticked again and saved, that role
+     still reads "Does not appear on the masthead" on the "Edit" page,
+     until a manager changes it.
+   - **The Reviewer role's row** {OJS OMP}, in the invitation and on the
+     user's "Edit" page, reads "Appear on the masthead" only while "Enable
+     listing of reviewers on the masthead" (bullet 4c) is ticked,
+     otherwise "Does not appear on the masthead"; the masthead line of the
+     invitation email follows the same setting.
 4. **The "Editorial Masthead" tab** (Settings › Website › "Appearance" ›
    "Editorial Masthead"; [Appearance & theming](U10-appearance-and-theming.md)
    owns the tab). Three groups, top to bottom: <sup>r</sup> <sup>ad</sup>
@@ -588,7 +633,7 @@ empty statement changes: Rule 18 and Side effects. <sup>j</sup>
    list. <sup>v</sup>
 6. **"Sidebar"** {OJS OMP} (Settings › Website › "Appearance" › "Setup";
    default no block). With "Information Block" placed, the block of Rule
-   19a shows on every public page. *Appearance & theming* owns the list.
+   19a shows on the public pages that rule names. *Appearance & theming* owns the list.
    <sup>v</sup>
 7. **"Users must be registered and log in to view the journal site."**
    (Settings › Users & Roles › "Site Access Options"; default unticked).
@@ -766,9 +811,15 @@ and the tooling recipe are in the footnote. <sup>y</sup>
      "Save": "This field is required." appears under "Journal Title",
      "Journal Initials" ("Press Initials", "Server Initials") and
      "Country"; beside "Save" the footer reads "Please correct 3 errors."
-     with one "Go to" link per box, among them "Go to Journal Initials:
-     This field is required." and "Go to Country: This field is
-     required.", then a "Jump to next error" button; "Save" is grayed out
+     with a "Jump to next error" button; "Save" is grayed out (Fields).
+   - **"Jump to next error"**: at the foot of the tab, with "Journal
+     Title" scrolled out of view, the screen shows no button that names a
+     flagged box; press "Jump to next error": "Journal Title", the first
+     flagged box, comes into view (Fields).
+   - **What a screen reader meets**: with a screen reader on, the footer
+     also holds one button per flagged box, among them "Go to Journal
+     Initials: This field is required." (the box's own name on a press or
+     preprint server) and "Go to Country: This field is required."
      (Fields).
    - **The boxes filled**: type "Probe Journal of Identity" in "Journal
      Title" and "PJI" in "Journal Initials": "Save" stays grayed out;
@@ -779,12 +830,12 @@ and the tooling recipe are in the footnote. <sup>y</sup>
    - **A malformed ISSN and address** {OJS}: type "1234-5678" in "Online
      ISSN" and "example.org" in "URL" and press "Save": "This is not a
      valid ISSN." sits under "Online ISSN" and "This is not a valid URL."
-     under "URL", the footer reads "Please correct 2 errors." with its "Go
-     to" links and "Jump to next error", "Save" is grayed out, and a notice
-     at the top right reads "The form was not saved because 2 error(s)
-     were encountered. Please correct these errors and try again." for
-     about five seconds; replace the values with "0378-5955" and
-     "https://example.org" (Fields).
+     under "URL", the footer reads "Please correct 2 errors." with "Jump
+     to next error", "Save" is grayed out, and a notice at the top right
+     reads "The form was not saved because 2 error(s) were encountered.
+     Please correct these errors and try again." for about five seconds;
+     replace the values with "0378-5955" and "https://example.org"
+     (Fields).
    - **Saved**: press "Save": "Saved" shows beside the button (Fields).
    - **The public pages**: signed out, open "About the Journal": under the
      heading comes "Our journal publishes probe articles.", the header
@@ -980,6 +1031,13 @@ and the tooling recipe are in the footnote. <sup>y</sup>
      [User invitations](U06-user-invitations.md#omp1) records); signed out,
      Baker has left "Editorial Masthead" and is not on "Editorial History"
      (Rule 14e; Settings bullet 3).
+   - **The masthead choice of an ended role**: on Able's "Edit" set the
+     ended Section editor role, which reads "User Removed From Role", to
+     "Does not appear on the masthead" and confirm (behind the same error
+     window on a press or preprint server); signed out, "Editorial
+     History" no longer lists Able; set the role back to "Appear on the
+     masthead" the same way: signed out, "Editorial History" lists Able
+     under "Section editor" again (Rule 16; Settings bullet 3).
    - **A later start date**: invite Irwin as Dunn was, but starting 30
      days from today; Irwin: accept the invitation from the mailbox;
      signed out, "Editorial Masthead" does not list Irwin (Rule 14e).
@@ -1074,28 +1132,41 @@ and the tooling recipe are in the footnote. <sup>y</sup>
     - **Control**: before the box was ticked, Settings › Journal showed no
       such notice above its tabs (Rule 4a).
 
-11. **An Editor whose role may not change the Settings** {OJS OMP}
+11. **Manager-level roles that may not change the Settings**
 
-    Given: an Editor and a Production editor of a scratch journal, the
-    Editor role's "Permit changes to Settings" unticked and the Production
-    editor role's left ticked.
+    Given: a scratch journal with a member whose only role is "Desk
+    manager", a role created at the manager level whose "Permit changes to
+    Settings" was never ticked, and, on a journal or press, an Editor and
+    a Production editor, each with that role alone, the Editor role's
+    "Permit changes to Settings" unticked and the Production editor role's
+    left ticked; on a preprint server, a Preprint Server Manager.
 
-    - **The side menu**: Editor: sign in: the side menu has no "Settings"
-      group (Settings bullet 1).
-    - **The Settings addresses**: open the addresses of Settings ›
-      Journal, Website, Workflow, Distribution and Users & Roles, as a
+    - **The Editor's side menu** {OJS OMP}: Editor: sign in: the side menu
+      has no "Settings" group (Settings bullet 1).
+    - **The Settings addresses** {OJS OMP}: open the addresses of Settings
+      › Journal, Website, Workflow, Distribution and Users & Roles, as a
       Journal Manager's browser shows them: each
       shows the access-denied page ("The current role does not have access
       to this operation.") (Settings bullet 1).
-    - **The "Edit" links**: "About the Journal", "Editorial History" and
-      "Contact" each still carry an "Edit" link under the heading [A2]
-      (Actors row 5; Settings bullet 1).
-    - **Control**: Production editor: sign in: the side menu holds the
-      "Settings" group, and the same five addresses open their pages
-      (Actors row 1).
+    - **The "Edit" links** {OJS OMP}: "About the Journal" and "Contact"
+      each still carry an "Edit" link under the heading, and "Editorial
+      History" one below its list of past members (with nobody listed,
+      below its "This section lists past contributors." line) [A2] (Actors
+      row 5; Rules 16, 21; Settings bullet 1).
+    - **A role created at the manager level**: the "Desk manager" member:
+      sign in: the side menu has no "Settings" group; the addresses of
+      Settings › Journal ("Press", "Server"), Website, Workflow,
+      Distribution and Users & Roles each show the access-denied page
+      ("The current role does not have access to this operation.");
+      "About the Journal" still carries an "Edit" link under the
+      heading [A2] (Actors preamble, row 5; Settings bullet 1).
+    - **Control**: Production editor (on a preprint server the Preprint
+      Server Manager): sign in: the side menu holds the "Settings" group,
+      and the same five addresses open their pages (Actors row 1).
 
-    A preprint server's only manager-level role is the Preprint Server
-    Manager, whose row offers no "Edit".
+    A preprint server's only default manager-level role is the Preprint
+    Server Manager, whose row offers no "Edit", so the three bullets on
+    the Editor have no counterpart there.
 
 App-specific:
 
@@ -1170,8 +1241,8 @@ Common to every application:
     - **Ticked again**: Journal Manager: on Settings › Website ›
       "Appearance" › "Editorial Masthead" tick "Present a masthead based
       on user enrollments" and press "Save"; signed out, "Editorial
-      Masthead" lists Able under "Section editor" and the line "View
-      Editorial History" as before, and Cole is not listed; "Editorial
+      Masthead" lists Able under "Section editor" and the line "View the
+      full editorial history." as before, and Cole is not listed; "Editorial
       History" opens again, listing Dale under "Section editor" with
       "2019 – 2024", and "Founded in 2001." below the list (Rules 14f, 16;
       Settings bullet 3).
@@ -1203,13 +1274,20 @@ Common to every application:
       Formats" choose "AMA": in place of the journal's name the citation
       prints "OPJ", the initials of the day it was published, not "NPJ"
       (Rule 7a; the Masthead tab's "Journal Abbreviation" row).
+    - **Its RIS file** {OJS OPS}: press "More Citation Formats" again and,
+      under "Download Citation", "Endnote/Zotero/Mendeley (RIS)": the
+      downloaded file holds "Old Probe Journal" and "OPJ", and neither
+      "New Probe Journal" nor "NPJ" (its dates carry a stray "%"
+      ⚠ [→ Article landing page & reading A8](U13-article-landing-page-and-reading.md#a8),
+      so only the names are read) (Rules 7a, 10).
     - **An article published after the save**: Journal Manager: publish
       the second article as
       [Publish, schedule & versions](U49-publish-schedule-and-versions.md)
       scenario 1 does, on a journal with "Assign To Future Issue and
       Publish Immediately" (its Rule 5); signed out, its page's "How to
       Cite" names "New Probe Journal", and on a journal or preprint server
-      its "AMA" citation prints "NPJ" (Rule 7a).
+      its "AMA" citation prints "NPJ" and its RIS file, downloaded the same
+      way, holds "New Probe Journal" and "NPJ" (Rules 7a, 10).
     - **Control**: before the save, the first article's page showed "Old
       Probe Journal" in its header (Rule 7).
 
@@ -1221,11 +1299,18 @@ Left out of the scenarios above, by reason:
   - a Site Administrator with no manager role in a press and a preprint server opening each Settings page from the side menu, as on a journal {OMP OPS} (A1; the guard its issue report names) [report 2026-10-03]
   - a reload on a Settings side tab under a later top tab (Website › "Setup" › "Privacy Statement") keeping that side tab (A7; the guard its issue report names) [report 2026-10-03]
   - a new journal's and press's "Information For Readers" "Privacy Statement" link opening the "Privacy Statement" page {OJS OMP} (A9; the guard its issue report names) [report 2026-10-03]
-  - the site-level "About Open Monograph Press" page of a site with two presses opening "This site uses" {OMP} (OMP2; Rule 20; the guard its issue report names) [report 2026-10-03]
+  - the site-level "About Open Monograph Press" page of a site with two enabled presses opening "This site uses" {OMP} (OMP2; Rule 20; the guard its issue report names) [report 2026-10-03]
+- **Rarely met**:
+  - a user who holds two manager-level roles, one with "Permit changes to Settings" ticked and one without, opening the Settings pages (Actors preamble)
+  - a Site Administrator whose only manager-level role in a press or preprint server has the box unticked opening the Settings pages {OMP OPS} (Actors row 1)
 - **Nothing new to test**:
   - a second form language: its boxes behind the language button while the screens are in the primary language, kept open on a tab after leaving it and coming back, each tab with its own button, until the page is loaded again, and each public page in the visitor's language with the primary language's text where that box is empty (Fields; Rule 11; Settings bullet 12)
   - a second form language that is the language of the screens (a journal whose primary language is French opened in English, or an English one opened in French): its boxes open on arrival with its button selected, pressing the button hiding them, a reload opening them again, and the "Contact" tab arriving in its own starting state whatever was pressed on "Masthead": the language button of the item above, from the other language's side, a variant no scenario takes (Fields)
-  - unsaved changes kept while moving between the tabs of a page, and lost without a warning on reloading or leaving it (Rule 5)
+  - unsaved changes kept while moving between the tabs of a page, and lost without a warning on reloading it or opening it again through the side menu; what the browser's Back button brings back is the browser's doing (Rule 5)
+  - the help lines under "Country" and the summary, which name the press or the server (Fields)
+  - "ftp://example.org" and "https://example" saved in "URL" {OJS}: other values of the box whose refusal scenario 3 reads (Fields)
+  - the one ISSN an article's page gives search engines {OJS}: a line of the page's source, seen by no reader (Rule 7a)
+  - the PDF reader page without the application's logo {OJS OPS} and without the Information block {OJS}: a page with neither foot nor sidebar (Rules 12, 19a)
   - another order of the roles on Settings › Website › "Appearance" › "Editorial Masthead" (Rule 14a; Settings bullet 4b)
   - the abbreviation, the "Publishing Details", "Sponsoring organization" and "Publisher Identity" saved and shown again on the tab (Fields; Rule 10)
   - a renamed "Journal Initials" beside the journal's tasks for an account in two journals (Rule 7)
@@ -1235,18 +1320,20 @@ Left out of the scenarios above, by reason:
   - a Site Administrator working in a journal, a manager-level role there like the Journal Manager (Actors row 1)
   - "Information Block" disabled on the Plugins list: the block leaves the sidebar, as when every text is emptied in scenario 6 (Settings bullet 5)
 - **Register carries it**:
-  - A1 (a Site Administrator with no manager-level role in a press or preprint server refused every Settings page; Actors row 1)
+  - A1 (a Site Administrator with no manager-level role in a press or preprint server refused every Settings page, and "Announcements" while announcements are on; Actors row 1; Rule 3)
   - A2 (the "Edit" link shown to a manager-level role without "Permit changes to Settings"; Actors row 5; scenario 11 marks it)
   - A3 (the "Contact" tab refused until a technical support contact is entered; Fields; scenario 4 marks it)
   - A6 (the "Editorial History" page headed "Editorial History Page"; Rules 12, 16; scenario 1 marks it)
   - A7 (a Settings side tab lost on a reload; Rule 1)
-  - A8 (the not-accepting notice staying on the open page after submissions are allowed again; Rule 4a; scenario 10 marks it)
+  - A8 (the not-accepting notice on the open page not following a save of "Disable Submissions", ticked or unticked; Rule 4a; scenario 10 marks it)
   - A9 (the default "For Readers" text's "Privacy Statement" link opening the "Submissions" page; Fields)
   - A10 (a reviewer whose submitted review was cancelled still listed under "Peer Reviewers in Previous Year"; Rule 15)
   - A11 (Hosted Journals "Edit" refused on a journal whose "Country" was never set; Settings bullet 8)
+  - A15 (an emptied "Privacy Statement" or Information text leaving readers the French default; Rules 11, 18, 19; Side effects)
+  - A16 (a changed family name leaving the member in the old place on the masthead and the history page; Rules 14b, 16)
   - OMP1 (Settings › Press headed "Setup"; Rule 1; scenario 2 marks it)
   - OPS2 ("Sponsoring organization" used nowhere; Fields; Rule 10)
-  - OPS3 (a preprint server's French privacy default arriving as a raw text key; Fields)
+  - OPS3 (a preprint server's French "Privacy Statement" page showing a raw text key; Fields)
   - OPS4 (a preprint server's French masthead heading its Moderators with a raw text key, and a French server's role invitation email naming the role so; Rule 14a)
 - **No seed**:
   - a member invited with a later start date listed once that date comes (Rule 14e): no seed gives a role a start still to come, and the test installs cannot move the calendar; scenario 8 reads the member not listed after accepting
@@ -1280,12 +1367,14 @@ an entry notes otherwise; the team settles them on spec review.
 | [A9](#a9) | The default "For Readers" text's "Privacy Statement" link opens the Submissions page, not the Privacy Statement page {OJS OMP} | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A11](#a11) | Hosted Journals "Edit" refuses to save a journal whose "Country" was never set | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP2](#omp2) | On a site hosting several presses, the site's "About Open Monograph Press" page says "This press uses" {OMP} | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
-| [OPS3](#ops3) | A preprint server's French "Privacy Statement" default is the raw text "##default.contextSettings.privacyStatement##" {OPS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
+| [OPS3](#ops3) | A preprint server's French "Privacy Statement" page is the raw text "##default.contextSettings.privacyStatement##" {OPS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [OPS4](#ops4) | A preprint server's French "Editorial Masthead" heads the Moderators "##default.groups.name.sectionEditor##", and a French server's role invitation email names the role so {OPS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
+| [A15](#a15) | On a journal created with French beside English, an emptied "Privacy Statement" or Information text leaves readers the French default, which the manager cannot see | 🐞 | user-visible | — |
+| [A16](#a16) | A listed member who changes their family name stays in the old name's place on "Editorial Masthead" and "Editorial History" | 🐞 | minor | — |
 | [A2](#a2) | The "Edit" link of the About pages is shown to a manager-level role that cannot open the Settings pages | ❓ | minor | — |
 | [A3](#a3) | The "Contact" tab cannot be saved until a technical support contact is entered, and new journals have none | ❓ | minor | — |
 | [A6](#a6) | The "Editorial History" page is headed "Editorial History Page" | ❓ | minor | — |
-| [A8](#a8) | The not-accepting notice stays on the Settings page after submissions are allowed again | ❓ | minor | — |
+| [A8](#a8) | The not-accepting notice on an open Settings page does not follow a save of "Disable Submissions" | ❓ | minor | — |
 | [A10](#a10) | A reviewer whose submitted review was later cancelled stays on "Peer Reviewers in Previous Year" {OJS OMP} | ❓ | minor | — |
 | [OMP1](#omp1) | The press's Settings › Press page is headed "Setup", not "Press Settings" {OMP} | ❓ | minor | — |
 | [OPS2](#ops2) | A preprint server's "Sponsoring organization" is saved and used nowhere {OPS} | ❓ | latent | — |
@@ -1300,7 +1389,9 @@ not they hold a manager role there. On a press or a preprint server, an
 administrator who holds no manager role there still sees "Settings" in
 the side menu. But each of its five entries ("Press" or "Server",
 "Website", "Workflow", "Distribution", "Users & Roles") opens a page
-reading "The current role does not have access to this operation.".
+reading "The current role does not have access to this operation.". While
+announcements are on, the side menu's "Announcements" is offered and
+refused the same way.
 
 From the Administration pages the administrator can still change the
 press's name, contact, theme, languages, indexing, plugins and users.
@@ -1312,16 +1403,19 @@ give themselves the manager role.
 Since 2022 administrators were meant to act as managers in every journal,
 press and server without holding the role, and the side menu was opened
 to them accordingly. On the press and the server these pages were not.
-Since: 2022-05-09 · Basis: probe + code reading, 2026-10-03. <sup>f-a1</sup>
+Since: 2022-05-09 · Basis: probe + code reading, 2026-10-03; probe, 2026-12-29 ("Announcements"). <sup>f-a1</sup>
+Report: refresh owed — the drive of 2026-12-29 (OMP and OPS `main`, two runs) saw a sixth refused entry, "Announcements" while announcements are on, where the Summary counts five; and a manager-level role with "Permit changes to Settings" unticked opens the pages for the administrator too, where the report speaks of "the manager role"; steps, cause and fix stand (2026-12-29)
 
 <a id="a2"></a>
 **A2 — "Edit" offered to a role that cannot edit** · ❓ · minor.
 An Editor or Production Editor whose role has "Permit changes to
-Settings" unticked has no "Settings" in the side menu, yet sees "Edit" on
-"About the Journal", "Editorial History", "Contact" and the Information
-pages; the link leads to the access-denied page. Question: should the
+Settings" unticked, or a member of a role created at the manager level
+whose box nobody ticked, has no "Settings" in the side menu. They still
+see "Edit" on "About the Journal", "Editorial History", "Contact", the
+Information pages and, while it is not based on enrollments, "Editorial
+Masthead"; the link leads to the access-denied page. Question: should the
 "Edit" link follow the same rule as the Settings pages? Lean: yes, a link
-that always ends on an error page is a defect. Basis: probe. <sup>f-a2</sup>
+that always ends on an error page is a defect. Basis: probe, 2026-12-29. <sup>f-a2</sup>
 
 <a id="a3"></a>
 **A3 — The "Contact" tab demands a technical support contact** · ❓ · minor.
@@ -1363,13 +1457,14 @@ Website › "Appearance" › "Advanced", do come back.
 Since: 2023-10-02 (the move to Vue 3) · Basis: probe, 2026-10-04. <sup>f-a7</sup>
 
 <a id="a8"></a>
-**A8 — The not-accepting notice outlives the change** · ❓ · minor.
+**A8 — The not-accepting notice does not follow the save** · ❓ · minor.
 A manager who unticks "Disable Submissions" (Settings › Workflow ›
 "Submission") and saves sees "Saved", while "This journal is not
 accepting submissions at this time. Visit the workflow settings to allow
-submissions." stays above the tabs until the page is loaded again.
-Question: should the notice go with the save? Lean: yes; a notice that
-contradicts the saved setting misleads. Basis: probe. <sup>f-a8</sup>
+submissions." stays above the tabs until the page is loaded again. The
+other way round, a manager who ticks the box and saves sees no notice
+until then. Question: should the notice come and go with the save? Lean:
+yes; a page that contradicts the saved setting misleads. Basis: probe, 2026-12-29. <sup>f-a8</sup>
 
 <a id="a9"></a>
 **A9 — The default "For Readers" text's "Privacy Statement" link opens the Submissions page, not the Privacy Statement page** {OJS OMP} · 🐞 · low.
@@ -1409,6 +1504,35 @@ The Site Administrator cannot change anything there, for example untick
 picked. "Create Journal" refuses an empty "Country" the same way.
 *Hosted journals* owns the form ([A1](U59-hosted-journals.md#a1)). Basis: probe, 2026-10-02. <sup>f-a11</sup>
 
+<a id="a15"></a>
+**A15 — An emptied privacy statement or Information text leaves readers the French default** · 🐞 · user-visible.
+A journal created with English and French ticked under "Languages" on
+"Create Journal" ("Create Press", "Create Server"), English as its primary
+language, starts with English alone under "Forms". A manager who empties "Privacy Statement" and saves expects
+the page to go. The English page still opens, with the French default text
+under the heading "Privacy Statement" (on a preprint server
+"##default.contextSettings.privacyStatement##"), and the "About" menu item
+and the consent box on Register stay.
+
+On a journal or press, emptying "For Readers", "For Authors" and "For
+Librarians" leaves the Information block's three links, each opening the
+French text under its English heading.
+
+The manager cannot see the French texts until French is ticked under
+"Forms" (Settings bullet 12), and nothing on the tab says so. Once the
+French boxes are emptied too, the page, the menu item, the consent box and
+the block go.
+Basis: probe, 2026-12-29. <sup>f-a15</sup>
+
+<a id="a16"></a>
+**A16 — A changed family name does not move the member in the masthead's list** · 🐞 · minor.
+A listed member who changes their family name on their profile shows on
+"Editorial Masthead" under the new name at the next load, but stays where
+the old name stood in the list, which is ordered by family name (Rule
+14b). A past member does the same on "Editorial History". The order comes
+right only when someone's role or masthead choice in the journal next
+changes. Basis: probe, 2026-12-29. <sup>f-a16</sup>
+
 ### OMP
 
 <a id="omp1"></a>
@@ -1421,8 +1545,8 @@ press kept an older label. Basis: probe. <sup>f-omp1</sup>
 
 <a id="omp2"></a>
 **OMP2 — On a site hosting several presses, the site's "About Open Monograph Press" page says "This press uses"** · 🐞 · low.
-On a site that hosts several presses, the "About Open Monograph Press" page,
-reached from the PKP logo in the footer of the site's home page, opens "This
+On a site with two or more enabled presses, the "About Open Monograph
+Press" page, reached from the PKP logo in the footer of the site's home page, opens "This
 press uses Open Monograph Press {version}…" and then asks the visitor to
 contact "the site" about "its presses". A journal and a preprint server
 site open "This site uses …" there.
@@ -1431,9 +1555,11 @@ The page read "This site uses …" until 2022, and the fix is one English
 sentence. Other languages are left to their translators: fifteen also name
 the press, and French (Canada) is right.
 
-The site's home page, the list of presses, exists only when the site hosts
-two or more presses; with one, the site's address opens that press.
-Since: 2022-07-02 · Basis: probe, 2026-10-03. <sup>f-omp2</sup>
+The site's home page, the list of presses, shows only while two or more
+presses are enabled. With one enabled, however many the site hosts, the
+site's address opens that press.
+Since: 2022-07-02 · Basis: probe, 2026-10-03; probe, 2026-12-29 (the enabled presses). <sup>f-omp2</sup>
+Report: refresh owed — the Summary's "hosts several presses" and "hosts two or more presses; with one" should count enabled presses, as its Impact and Steps do: a site hosting over 200 with one enabled opened that press (OMP `main`, two runs); steps, cause and fix stand (2026-12-29)
 
 ### OPS
 
@@ -1456,14 +1582,16 @@ nowhere misleads. Since: 2019-06-04 · Basis: probe + commit. <sup>f-ops2</sup>
 
 <a id="ops3"></a>
 **OPS3 — The French privacy statement arrives as a raw text key** · 🐞 · medium.
-When French is ticked under "Forms" on Settings › Website › "Setup" ›
-"Languages", or the server is created with French forms, the "Privacy
-Statement" tab's French box holds
-"##default.contextSettings.privacyStatement##" where a journal and a
-press get a French statement. Left as it is, that text is the whole
-body of the server's French "Privacy Statement" page, headed
-"Déclaration de confidentialité".
-Basis: probe, 2026-10-01. <sup>f-ops3</sup>
+On a server created with French ticked beside English under "Languages" on
+"Create Server", the French "Privacy Statement" page, headed "Déclaration de confidentialité", reads
+"##default.contextSettings.privacyStatement##" and nothing else from the
+day the server is made, where a journal and a press show a French
+statement. The manager sees that text, in the tab's French box, only once
+French is ticked under "Forms" on Settings › Website › "Setup" ›
+"Languages". Emptying the English statement puts it on the English page
+too ([A15](#a15)).
+Basis: probe, 2026-12-29. <sup>f-ops3</sup>
+Report: refresh owed — the drive of 2026-12-29 (OPS `main`, two runs) read the code on the French page before French is ticked under "Forms", so the manager has no box to replace it in until then, and on the English page once the English statement is emptied (entry A15), where the Summary puts it on the French page alone and says a manager can replace each one on screen; its Cause (`PKPContextService::add()`, `PKPSchemaService::getDefault()`) is not touched (2026-12-29)
 
 <a id="ops4"></a>
 **OPS4 — A French preprint server names the Moderators by a raw text key** · 🐞 · medium.
@@ -1619,6 +1747,14 @@ Editor and Production editor (OJS, OMP) whose box was unticked on the
 Roles screen ("Your changes have been saved.") lost "Settings", got the
 same sentence at every Settings address, and kept the "Announcements" and
 "Comments" entries and the About pages' "Edit".
+Live-probed 2026-12-29 (Actors preamble; Settings bullet 1; Rule 3; all
+three apps, two runs): "Create New Role" at the manager level showed
+"Permit changes to Settings" unticked, and so did the saved role's "Edit".
+Its member got no "Settings", `user/authorizationDenied` at the five
+Settings addresses and at `management/settings/institutions`, and
+"Announcements" from its entry; the box ticked on screen, the role opened
+all five; a user holding one role of each kind opened all five. The manager
+role's row, the first of the list, had no "Edit" on the scratch contexts.
 
 <a id="fn-td1"></a>
 **td1** — Live-probed 2026-09-23 (Actors row 1; A1; all three apps): on
@@ -1629,6 +1765,16 @@ opened its page;
 on the press and the server the same five entries were offered and each,
 pressed or typed as an address, landed on the access-denied page with
 "The current role does not have access to this operation.".
+Live-probed 2026-12-29 (Actors row 1; Rule 3; A1; all three apps, two
+runs), as the Site Administrator. With a manager-level role whose box was
+unticked and no other manager-level role open there (their own manager role
+ended in the database, "Remove Role" being refused for a last role), the
+side menu had "Settings" and all five pages opened on every app; with a
+Section editor (Moderator) role alone, the five opened on a journal and
+were refused on a press and a server. With announcements on, that
+administrator was offered "Announcements", which opened on a journal and
+answered "The current role does not have access to this operation." on a
+press and a server.
 
 <a id="fn-td2"></a>
 **td2** — Live-probed 2026-09-23 (Actors rows 2–3; all three apps): the
@@ -1676,6 +1822,13 @@ not-enabled gate redirects to `login` with no `source`, so
 dashboard and a Reader to the journal's `index`; live-probed 2026-09-29
 on all three apps, two runs each, as Hosted journals' note f-a8 records,
 and not driven again for this spec.
+Live-probed 2026-12-29 (Rule 22; all three apps, two runs): on a context
+not enabled, signing in from the Login page an About address led to took
+the Journal Manager and the Section Editor (Series Editor, Moderator) to
+the Dashboard, the Author to "My Submissions" and the Reader to the
+context's home page; the Journal Manager and the Reader landed the same
+with "Users must be registered and log in to view the journal site." ticked
+too. The signed-in Reader opened every About page.
 
 <a id="fn-d"></a>
 **d** — `lib/pkp/templates/frontend/components/editLink.tpl` renders only
@@ -1710,6 +1863,13 @@ Information page; on OMP "Open a new page to edit this information"
 everywhere. An Editor and a Production editor without "Permit changes to
 Settings" (OJS, OMP) saw "Edit" on every one of those pages, and pressing
 it landed on "The current role does not have access to this operation.".
+Live-probed 2026-12-29 (A2; all three apps, two runs): a member of a role
+created at the manager level with the box unticked saw "Edit" on "About the
+Journal", "Editorial History", "Contact", the Information pages (OJS, OMP)
+and, with the enrollment box unticked, "Editorial Masthead"; pressed, each
+landed on "The current role does not have access to this operation.". A
+member of such a role with the box ticked got the tab; a Section Editor
+(Moderator) saw no link.
 
 <a id="fn-e"></a>
 **e** — Masthead membership. `AboutContextHandler::editorialMasthead()`
@@ -1762,6 +1922,18 @@ Live-probed 2026-10-26 (Settings bullet 2; all three apps, two runs): with
 role's "Edit" window had no "Consider role in masthead list" box; with it
 ticked, the box was there (as note f-a13 recorded at the box's
 retirement walk).
+Live-probed 2026-12-29 (Rule 16; Settings bullet 3; all three apps, two
+runs): the "Edit" page of a member whose Section editor role had ended read
+"User Removed From Role" with the masthead choice still open; "Does not
+appear on the masthead", confirmed, took the period off "Editorial History"
+at the next load and "Appear on the masthead" brought it back. On OJS each
+change emailed the member "Your journal masthead visibility has been
+updated"; on OMP and OPS each was saved behind the "Error" window above
+(the request answering 500), with no email.
+Live-probed 2026-12-29 (Settings bullet 3, the Reviewer role's row; OJS,
+OMP, two runs): the invitation's row held the fixed text of each end of
+"Enable listing of reviewers on the masthead", and the invitation email had
+the masthead sentence for a reviewer role only while it was ticked.
 
 <a id="fn-f"></a>
 **f** — Form mechanics (ui-library `components/Form/Form.vue`,
@@ -1851,6 +2023,16 @@ under the French box and "Go to Journal Title: This field is required."
 `FormComponent::getConfig()` sets `visibleLocales` to the interface
 locale, with the primary in front when it differs; `FormLocales.vue`
 draws a button for each non-primary locale and the primary as a span.
+Live-probed 2026-12-29 (Fields, first two paragraphs; the "URL" row; all
+three apps, two runs), which corrects "one link per flagged box": the
+"Go to {field}: {message}" entries are buttons in a list for screen readers
+alone (`FormErrors.vue`, `ul.-screenReader`), clipped to nothing on screen;
+"Jump to next error" shows. A click, Enter and the space bar on it each
+brought the first flagged box into view, with motion on and with motion
+reduced, as did Enter and the space bar on a "Go to" button. "URL" (OJS):
+"example.org" and "www.example.org" refused with "This is not a valid
+URL."; "ftp://example.org" (still there after a reload), "https://example"
+and "https://example.org/path" saved.
 
 <a id="fn-g"></a>
 **g** — `PKPMastheadForm` groups and fields: `identity`
@@ -1921,6 +2103,9 @@ about your server which may be of interest to readers or authors. This
 could include your open access policy, the focus and scope of the server,
 policies on moderation and screening, copyright notice, sponsorship
 disclosure, history of the server and a privacy statement."
+Live-probed 2026-12-29 (Masthead table, "Country" and the summary; all
+three apps, two runs): the two help lines name the journal, the press or
+the server, as the table quotes them.
 
 <a id="fn-aa"></a>
 **aa** — Live-probed 2026-09-23 (Masthead table; Rule 10; OJS, OPS): with
@@ -1959,6 +2144,15 @@ ACM, Chicago, Harvard, MLA and Turabian and its head
 (`citation_journal_title` and `DC.Source` on OJS, `citation_publisher` on
 OMP and OPS) kept the old name "SW1 M …"; an item published after the
 rename carried the new one.
+Live-probed 2026-12-29 (Rules 7a, 10; Masthead table; all three apps, two
+runs, the plugin on), which corrects "in one place" and the plural "ISSNs":
+the RIS file of an article and a preprint held the journal's name (`JF`)
+and the initials (`JA`) while no abbreviation was set; after an
+abbreviation was saved, an item published before the save kept the initials
+there and an item published after it held the abbreviation. A press's RIS
+file has the press's name (`PB`) and neither. With both ISSNs saved the
+article's head carried the online one alone (`citation_issn`,
+`DC.Source.ISSN`), with the print one alone that one.
 
 <a id="fn-h"></a>
 **h** — `PKPContactForm` groups: `principal` (`manager.setup.principalContact`
@@ -2101,6 +2295,11 @@ wrote its own id alone (`#information`, `#languages`, `#appearance-setup`,
 `#reviewSetup`, `#doisSetup`); `#setup/privacy` and `#setup/information`
 opened the side tab directly, and `workflow#review` opened "Review" (OJS,
 OMP). Headings "Journal Settings", "Setup" (OMP), "Server Settings".
+Live-probed 2026-12-29 (Rule 1; all three apps, two runs), a reload on a
+side tab: Website › "Appearance" › "Setup" and Workflow › "Submission" ›
+"Metadata" came back; Website › "Setup" › "Privacy Statement" opened
+"Appearance" › "Theme", and Workflow › "Review" › "Reviewer Guidance" (OJS,
+OMP) "Submission" › "Disable Submissions".
 
 <a id="fn-td6"></a>
 **td6** — Live-probed 2026-09-23 (Rule 3; all three apps): as the Journal
@@ -2130,6 +2329,10 @@ saved on Workflow › "Submission", the notice showed above the tabs of
 Journal, Website, Workflow and Distribution Settings and not on "Users &
 Roles"; after unticking and saving ("Saved") it stayed on the open page
 and was gone at the next load.
+Live-probed 2026-12-29 (Rule 4a; A8; all three apps, two runs): after the
+box was ticked and saved ("Saved") the open page showed no notice; loaded
+again, it and the other three pages showed it and "Users & Roles" did not.
+After the box was unticked and saved the notice stayed until a reload.
 
 <a id="fn-m"></a>
 **m** — Each tab is its own `pkp-form` component with its own fields;
@@ -2160,6 +2363,10 @@ the stored values back with no browser or page dialog. Text typed in
 no dialog either. Each load of Settings › Website answered the Plugin
 Gallery's server error recorded by
 [Plugins management](U62-plugins-management.md#a1).
+Live-probed 2026-12-29 (Rule 5; all three apps, two runs, Chromium): a
+title typed on "Masthead" and left through the side menu's "Website" was
+back in its box, not saved, after the browser's Back button; a reload and a
+return through a link showed the stored values, with no dialog.
 
 <a id="fn-n"></a>
 **n** — Where identity shows. `frontend/components/headerHead.tpl` appends
@@ -2238,6 +2445,10 @@ statement; the footer logo opened the software page from the journal and
 from the site's home; every About page carried the breadcrumb "Home /
 {page name}" and its name as heading, "Editorial History" headed
 "Editorial History Page".
+Live-probed 2026-12-29 (Rules 12, 19a; OJS, OPS, two runs): the PDF reader
+page of an article and a preprint had no application logo and no sidebar,
+so on a journal no Information block; the article's own page had both. Not
+driven on OMP.
 
 <a id="fn-q"></a>
 **q** — `about.tpl`: heading `about.aboutContext` ("About the Journal" /
@@ -2304,6 +2515,7 @@ under the name; a homepage and a profile picture saved on the profile
 showed nowhere, and the page held no image and no email link. The seeded
 journals list "Journal editor" and "Section editor" (OJS), "Press editor"
 and "Series editor" (OMP), "Moderator" and "Editorial Board Member" (OPS).
+Live-probed 2026-12-29 (Rules 14b, 16; A16): note f-a16.
 
 <a id="fn-td12"></a>
 **td12** — Live-probed 2026-09-23 (Rule 14e; all three apps, two
@@ -2374,6 +2586,11 @@ has them, read the same as the box unticked on both pages and on the tab;
 ticking and saving the box brought both lists back. Each load of
 Settings › Website answered the Plugin Gallery's server error of
 [Plugins management](U62-plugins-management.md#a1).
+Live-probed 2026-12-29 (Rule 14f; Settings bullet 3; all three apps, two
+runs): with the box unticked, a member was invited and accepted; ticked and
+saved again, both pages listed the earlier members in the saved role order
+and not the new one, whose "Edit" page read "Does not appear on the
+masthead"; set to "Appear on the masthead", the member was listed.
 
 <a id="fn-s"></a>
 **s** — `AboutContextHandler::editorialMasthead()`, only while the
@@ -2474,6 +2691,7 @@ level; emptied on the tab ("Saved"), `{journal}/about/privacy` answered
 answered "404 Not Found" on the fresh site and, once the Site
 Administrator saved a statement on Administration › Site Settings › "Site
 Setup" › "Information", showed it under "Privacy Statement".
+Live-probed 2026-12-29 (Rules 11, 18; A15): note f-a15.
 
 <a id="fn-v"></a>
 **v** — Information pages (OJS and OMP `pages/information/InformationHandler.php`):
@@ -2519,6 +2737,7 @@ removed the block, and `information/readers` still opened with the
 heading alone. On a preprint server Settings › Website › "Setup" had no
 "Information", and `information`, `information/readers`, `/authors` and
 `/librarians` answered "404 Not Found".
+Live-probed 2026-12-29 (Rules 19a, 19b; A15): note f-a15.
 
 <a id="fn-w"></a>
 **w** — `AboutSiteHandler::aboutThisPublishingSystem()` assigns the
@@ -2643,6 +2862,7 @@ reset requested for the author's address. 6 — a `manager` and `sidebar: ['info
 `editorialBoardMember`s (Ford, Grant, Hill), two `reader`s (Dunn, Irwin)
 and an `author`; the two invitations (Irwin's with a Start Date 30 days
 ahead, the probe of note td12), "Remove Role", the masthead choice,
+Able's ended role's masthead choice both ways,
 "Remove User", "Disable User", "Merge user" (Hill merged into Evans) and
 the role boxes are driven on screen (each invitation's email read in the
 mail catcher). A start still to come cannot be seeded (scenarios.md, the
@@ -2656,9 +2876,12 @@ reviewer with `decisions: ['sendExternalReview']` and
 `reviewRounds[].reviewers[]` at `status: 'completed'`, Zeta's and Beta's
 with a `dateCompleted` in the previous calendar year, Gamma's today; on
 OMP an `internalReviewer` Delta completing a round of `stage: internal`
-(`sendInternalReview`) with a `dateCompleted` last year. 11 (OJS, OMP) — an
-`editor`, a `productionEditor` and `roles: {editor: {permitSettings:
-false}}`. 12 — the seeded server, signed in as `manager.maya`. 13 — the
+(`sendInternalReview`) with a `dateCompleted` last year. 11 — `customRoles: [{key:
+'deskManager', level: 'manager', name: 'Desk manager', abbrev: 'DM'}]`
+(its "Permit changes to Settings" box unticked, as "Create New Role"
+leaves it, note b) and a user holding that role alone; on OJS and OMP also
+an `editor`, a `productionEditor` and `roles: {editor: {permitSettings:
+false}}`; on OPS a `manager` for the Control. 12 — the seeded server, signed in as `manager.maya`. 13 — the
 context with `acronym` and `country`, a `manager`, a `sectionEditor` Able,
 a `reader` Cole, and Dale with `roles: ['reader']` and `pastRoles`
 (`{role: 'sectionEditor', dateStart: '2019-01-01', dateEnd:
@@ -2674,7 +2897,9 @@ published issue), a second taken to Production as in 4; on OJS both
 issues seeded as `issues[]` entries, the published one with
 `published: true`, the other unpublished (the default); the rename and
 the second publish driven on screen; the citations read as note aa's probe of
-2026-10-26 read them.
+2026-10-26 read them, and the RIS files (OJS, OPS) as its probe of
+2026-12-29 did: the journal's name on the `JF` line, the initials on
+`JA`.
 
 <a id="fn-z"></a>
 **z** — Live-probed 2026-09-03 and 2026-09-04 (the profile spec's probes
@@ -2684,6 +2909,11 @@ and claim check, all three apps; Rule 14c): the masthead at
 University K2" under the section editor's name and a verified ORCID icon;
 no picture and no homepage were shown.
 Live-probed 2026-09-23 again (Rule 14c; all three apps): note td11.
+Live-probed 2026-12-29 (Rules 14c, 16; all three apps, two runs): a role
+whose start date was removed in the database, as no screen does, showed the
+name alone on the masthead, with no year and no dash, and "– 2023" on
+"Editorial History" once ended. The body leaves it out: every role a screen
+makes has a start date.
 
 <a id="fn-f-a1"></a>
 **f-a1** — pkp/pkp-lib#7392 "Administrators get all access" (OJS
@@ -2694,12 +2924,14 @@ theirs at `['access']`, which is still the case at the tips (note b). The
 side menu's `settings` group is built from `permitSettings`, which the
 administrator's group has, so the offer stays. Live-probed 2026-09-23
 (all three apps): note td1.
+Live-probed 2026-12-29 ("Announcements"; the unticked box): note td1.
 Issue report: [pkp-e2e#785](https://github.com/pkp/e2e/issues/785) ([docs/issues/U07-A1-admin-without-press-role-settings-refused.md](../issues/U07-A1-admin-without-press-role-settings-refused.md)).
 
 <a id="fn-f-a2"></a>
 **f-a2** — `editLink.tpl` tests `ROLE_ID_MANAGER` in `$userRoles` and not
 `permitSettings` (note d); the settings pages add `CanAccessSettingsPolicy`
 (note b). Live-probed 2026-09-23 (OJS, OMP): note td3.
+Live-probed 2026-12-29 (all three apps): note td3.
 
 <a id="fn-f-a3"></a>
 **f-a3** — `PKPContactForm` marks `supportName` and `supportEmail`
@@ -2727,6 +2959,8 @@ Issue report: [pkp-e2e#784](https://github.com/pkp/e2e/issues/784) ([docs/issues
 **f-a8** — Live-probed 2026-09-23 (OJS in two runs, OMP and OPS in one
 each): note ab. The notice is printed with the page, and a form's save
 updates nothing outside the form.
+Live-probed 2026-12-29 (both directions; all three apps, two runs): note
+ab.
 
 <a id="fn-f-a9"></a>
 **f-a9** — Live-probed 2026-09-23 (OJS, OMP): on the seeded journal and
@@ -2841,6 +3075,34 @@ role in OJS" (OMP, OPS likewise). The PR review's walk
 (`checks/sync/pkp-lib-13603/masthead-off.js`) and the kept check above
 were deleted with the report.
 
+<a id="fn-f-a15"></a>
+**f-a15** — Live-probed 2026-12-29 (all three apps, two runs; the
+Information texts on OJS and OMP), on a context made with "Create Journal"
+("Create Press", "Create Server") with English and French ticked and on a
+seeded one, forms in English alone: "Privacy Statement" and the three
+Information texts emptied in the only box shown ("Saved"); signed out, the
+English pages read the French defaults (OPS the raw text), and the menu
+item, the block's links and the consent box on Register stayed. French
+ticked under "Forms" showed the French boxes with their texts; emptied too,
+`about/privacy` answered "404 Not Found" and the item, the box and the block
+were gone. The consent boxes of the submission wizard and the reviewer's
+first step were not read in this state. `PKPContextService::add()` writes
+the default texts for the languages ticked on that form
+(`supportedLocales`; the seeded context was created with the same two), the
+forms show
+`supportedFormLocales`, and `LocalizedData::getBestLocalizedData()` falls
+back to the first language that has a value.
+
+<a id="fn-f-a16"></a>
+**f-a16** — Live-probed 2026-12-29 (all three apps, two runs): a listed
+Section editor's family name changed on the profile ("Alpha" to "Zeta")
+showed at the next load of "Editorial Masthead" in the old one's place, and
+a past member's ("Ended" to "Zulu") likewise on "Editorial History"; both
+stood in their own places after another member's masthead choice was
+changed. `getMastheadUserIdsByRoleIds()` caches the ordered ids for both
+pages (note r), and a profile save does not call `forgetEditorialCache()`;
+that a changed role clears the list too is read from the code.
+
 <a id="fn-f-omp1"></a>
 **f-omp1** — OMP `locale/en/locale.po` `manager.setup` "Setup" (OJS
 "Journal Settings", OPS "Server Settings"), used as the heading and
@@ -2851,6 +3113,12 @@ Press".
 
 <a id="fn-f-omp2"></a>
 **f-omp2** — Note w. Live-probed 2026-09-23: note td18.
+Live-probed 2026-12-29 (all three apps, two runs), on a private copy of the
+install: with one of more than 200 presses enabled the site's address
+opened that press, and the page at its typed address
+(`index/en/about/aboutThisPublishingSystem`) still said "This press uses
+…"; with two enabled the address opened the list. Journals and servers the
+same, their pages saying "This site uses …".
 Issue report: [pkp-e2e#788](https://github.com/pkp/e2e/issues/788) ([docs/issues/U07-OMP2-press-site-software-page-says-this-press.md](../issues/U07-OMP2-press-site-software-page-says-this-press.md)).
 
 <a id="fn-f-ops1"></a>
@@ -2887,6 +3155,11 @@ failed the page's script as
 [Languages & locales](U57-languages-and-locales.md#a5) records, and each
 load of Settings › Website answered the Plugin Gallery's server error of
 [Plugins management](U62-plugins-management.md#a1).
+Live-probed 2026-12-29 (OPS; OJS and OMP the control; two runs), on a
+server made on "Create Server" with English and French ticked and on a
+seeded one, French unticked under "Forms": `fr_CA/about/privacy` read the
+raw text from the start, and the tab had the English box alone; the raw
+text on the English page: note f-a15.
 Issue report: [pkp-e2e#360](https://github.com/pkp/e2e/issues/360) ([docs/issues/U57-A8-french-default-texts-stored-as-codes.md](../issues/U57-A8-french-default-texts-stored-as-codes.md)).
 
 <a id="fn-f-ops4"></a>

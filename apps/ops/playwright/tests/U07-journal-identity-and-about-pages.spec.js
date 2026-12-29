@@ -5,18 +5,18 @@
  * Journal identity & about pages — OPS suite, one test per canonical
  * scenario the spec runs on a preprint server, in the server's own words
  * ("About the Server", "Server Settings", "Server Title", "Moderator",
- * "This server …"): the common scenarios 1–5, 7, 8, 10, 13 and 14, and the
- * server's own scenario 12. Scenarios 6, 9 and 11 are badged {OJS OMP}: a
+ * "This server …"): the common scenarios 1–5, 7, 8, 10, 11, 13 and 14, and
+ * the server's own scenario 12. Scenarios 6 and 9 are badged {OJS OMP}: a
  * preprint server has no Information texts (scenario 12 reads their
- * absence), no reviews and no manager-level role but the Preprint Server
- * Manager. The bullets a common scenario badges {OJS} (scenario 3's ISSN
- * and address) have no surface here and are not run.
+ * absence) and no reviews. The bullets a common scenario badges {OJS} or
+ * {OJS OMP} (scenario 3's ISSN and address, scenario 11's Editor) have no
+ * surface here and are not run.
  * Spec: docs/specs/U07-journal-identity-and-about-pages.md
  *
  * Deliberately NOT covered (register IDs; the spec's Coverage section is
  * the record of everything else left out):
- * - A1 🐞, A7 🐞, OPS3 🐞
- * - A3 ❓, A6 ❓, A8 ❓ (each read only as its scenario states it), OPS2 ❓
+ * - A1 🐞, A7 🐞, A11 🐞, A15 🐞, A16 🐞, OPS3 🐞, OPS4 🐞
+ * - A2 ❓, A3 ❓, A6 ❓, A8 ❓ (each read only as its scenario states it), OPS2 ❓
  * - U06's OMP1 🐞 (S8's masthead choice: its error window is dismissed and
  *   the saved choice asserted)
  *
@@ -25,8 +25,9 @@
  * other test seeds its own scratch server with throwaway accounts
  * (footnote y), through the context keys `name`, `acronym`, `country` and
  * `plugins` (S13, S14) and the user keys `affiliation`, `orcid` /
- * `orcidIsVerified`, `masthead` and `pastRoles[]` (scenarios.md); S4 and
- * S14 seed their preprints through `POST scenarios/submission`. A scratch
+ * `orcidIsVerified`, `masthead` and `pastRoles[]`, with the context key
+ * `customRoles[]` for S11's "Desk manager" (scenarios.md); S4 and S14 seed
+ * their preprints through `POST scenarios/submission`. A scratch
  * server has no Country and no technical support contact (seed-facts): S3
  * picks a Country and S4 types the support contact as the scenarios' own
  * steps. Every screen change a scenario's step names (the tabs' saves, the
@@ -77,6 +78,7 @@ const DEFAULT_PRIVACY =
 const NOT_ACCEPTING =
     /This server is not accepting submissions at this time\. Visit the workflow settings to allow submissions\./;
 const MASTHEAD_BOX = 'Consider role in masthead list';
+const RIS = 'Endnote/Zotero/Mendeley (RIS)';
 const HISTORY_EMPTY = 'Editorial History Page This section lists past contributors.';
 const THIS_YEAR = new Date().getUTCFullYear();
 
@@ -366,6 +368,12 @@ test.describe('journal identity & about pages', () => {
         await expect(form.jumpToErrorButton).toBeVisible();
         await expect(form.saveButton).toBeDisabled();
         expect(requests).toEqual([]);
+
+        // "Jump to next error": at the foot of the tab, "Server Title" out of
+        // view, no "Go to" button shows on the screen; the press brings
+        // "Server Title", the first flagged box, into view (Fields).
+        await form.expectOnlyJumpOnScreen('masthead-name-control');
+        await form.jumpToNextError('masthead-name-control');
 
         // The boxes filled: "Save" stays grayed out until "Country" is chosen.
         await form.control('masthead-name-control').fill('Probe Journal of Identity');
@@ -786,6 +794,32 @@ test.describe('journal identity & about pages', () => {
         await about.goto('history');
         expect(await about.listNames(ROLE)).toEqual(['Ann Able']);
 
+        // The masthead choice of an ended role: Able's Moderator role, "User
+        // Removed From Role", set to "Does not appear on the masthead" and
+        // confirmed behind the same error window (U06's OMP1): the history
+        // lists nobody; set back the same way: Able under the Moderators
+        // again, which is also the empty page's control (Rule 16; Settings
+        // bullet 3).
+        const chooseForEndedRole = async (label, value) => {
+            await usersRoles.goto();
+            await usersRoles.openUserEdit(email('ab'));
+            await expect(wizard.stepHeading(/Enter details/)).toBeVisible({timeout: T});
+            const row = wizard.currentRoleRow(ROLE);
+            await expect(row).toContainText('User Removed From Role');
+            await wizard.chooseMasthead(row, label);
+            await wizard.confirmMastheadChange();
+            await page.reload();
+            await expect(wizard.stepHeading(/Enter details/)).toBeVisible({timeout: T});
+            await expect(wizard.mastheadSelect(row)).toHaveValue(value);
+        };
+        await chooseForEndedRole('Does not appear on the masthead', 'false');
+        await about.goto('history');
+        expect(await about.bodyText()).toBe(HISTORY_EMPTY);
+        await chooseForEndedRole('Appear on the masthead', 'true');
+        await about.goto('history');
+        await expect(about.listHeadings()).toHaveText([whole(ROLE)]);
+        expect(await about.listNames(ROLE)).toEqual(['Ann Able']);
+
         // A later start date: Irwin invited as Dunn was, starting 30 days
         // from today, and accepting: not listed (Rule 14e). The control is
         // Dunn, accepted the same way from today and listed.
@@ -909,6 +943,51 @@ test.describe('journal identity & about pages', () => {
         await settings.goto('journal');
         await expect(settings.heading).toHaveText(whole('Server Settings'));
         await expect(settings.mainRegion.getByText(NOT_ACCEPTING)).toHaveCount(0);
+    });
+
+    test('S11: manager-level roles that may not change the Settings', async ({asUser, opsApi}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s11', testInfo);
+        await opsApi.createContext({
+            tag,
+            customRoles: [{key: 'deskManager', level: 'manager', name: 'Desk manager', abbrev: 'DM'}],
+            users: [
+                account(tag, 'dm', 'Dora', 'Desk', ['deskManager']),
+                account(tag, 'mg', 'Mona', 'Manager', ['manager']),
+            ],
+        });
+
+        // The "Desk manager" member: a side menu with no "Settings" group;
+        // the access-denied page at the five addresses (Actors preamble;
+        // Settings bullet 1); "About the Server" still carries its "Edit"
+        // link (Actors row 5; A2 as the scenario states it).
+        const deskPage = await (await asUser(`${tag}dm`)).newPage();
+        const deskSettings = new SettingsPages(deskPage, tag);
+        await openLanding(deskPage, tag);
+        await expect(deskSettings.nav.locator('[role="button"][aria-controls]').first()).toBeVisible();
+        await expect(deskSettings.settingsGroupHeader).toHaveCount(0);
+        for (const s of SETTINGS) {
+            await deskSettings.gotoExpectingDenied(s.key);
+            await expect(deskSettings.topTabs).toHaveCount(0);
+        }
+        const deskAbout = new ServerAboutPages(deskPage, tag);
+        await deskAbout.goto('about');
+        await expect(deskAbout.editLink).toHaveCount(1);
+        await expect(deskAbout.editLink).toBeVisible();
+
+        // Control: the Preprint Server Manager's side menu holds the
+        // "Settings" group, and the same five addresses open their pages
+        // (Actors row 1).
+        const managerPage = await (await asUser(`${tag}mg`)).newPage();
+        const settings = new SettingsPages(managerPage, tag);
+        await openLanding(managerPage, tag);
+        await expect(settings.settingsGroupHeader).toHaveCount(1);
+        expect(await settings.settingsGroupItems()).toEqual(SETTINGS.map((s) => s.entry));
+        for (const s of SETTINGS) {
+            await settings.goto(s.key);
+            await expect(settings.heading).toHaveText(whole(s.heading));
+            await expect(settings.deniedMessage).toHaveCount(0);
+        }
     });
 
     test('S12: no Information texts and no peer reviewers on a preprint server', async ({browser, baseURL, asUser}) => {
@@ -1224,9 +1303,21 @@ test.describe('journal identity & about pages', () => {
         expect(firstAma).toMatch(/\bOPJ\b/);
         expect(firstAma).not.toMatch(/\bNPJ\b/);
 
+        // Its RIS file: the server's name and initials of its posting day,
+        // not the new ones; only the names are read, the dates being U13's
+        // A8 (Rules 7a, 10).
+        await landing.openFormats();
+        const firstRis = await landing.downloadCitation(RIS);
+        expect(firstRis.text).toContain('First Probe Preprint');
+        expect(firstRis.text).toContain('Old Probe Journal');
+        expect(firstRis.text).toMatch(/\bOPJ\b/);
+        expect(firstRis.text).not.toContain('New Probe Journal');
+        expect(firstRis.text).not.toMatch(/\bNPJ\b/);
+
         // A preprint posted after the save: the manager posts the second
-        // (U49 scenario 1); its "How to Cite" names "New Probe Journal" and
-        // its AMA citation prints "NPJ" (Rule 7a).
+        // (U49 scenario 1); its "How to Cite" names "New Probe Journal", its
+        // AMA citation prints "NPJ" and its RIS file holds both (Rules 7a,
+        // 10).
         await openWorkflow(page, tag, second.submissionId);
         await postPreprint(page);
         await landing.goto(second.submissionId);
@@ -1237,5 +1328,10 @@ test.describe('journal identity & about pages', () => {
         expect(secondAma).toContain('Second Probe Preprint');
         expect(secondAma).toMatch(/\bNPJ\b/);
         expect(secondAma).not.toMatch(/\bOPJ\b/);
+        await landing.openFormats();
+        const secondRis = await landing.downloadCitation(RIS);
+        expect(secondRis.text).toContain('Second Probe Preprint');
+        expect(secondRis.text).toContain('New Probe Journal');
+        expect(secondRis.text).toMatch(/\bNPJ\b/);
     });
 });

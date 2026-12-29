@@ -7,7 +7,7 @@
  * scenario 12 is OPS-only).
  * Spec: docs/specs/U07-journal-identity-and-about-pages.md
  *
- * Deliberately NOT covered (register IDs): A1, A7, A8, A9, A10, A11, A14
+ * Deliberately NOT covered (register IDs): A1, A7, A8, A9, A10, A11, A15, A16
  * (A2, A3 and A6 are read only as the scenarios state them; OMP1, OMP2,
  * OPS1, OPS2, OPS3 and OPS4 are a press's and a preprint server's).
  *
@@ -15,9 +15,9 @@
  * `publicknowledge` with roster accounts and change nothing there; every
  * other test seeds its own scratch journal with throwaway accounts
  * (footnote y), through the context keys `name`, `acronym`, `country`,
- * `sidebar`, `plugins`, `issues[]` and `roles.<key>.permitSettings`, the
- * user keys `affiliation`, `orcid`/`orcidIsVerified`, `masthead` and
- * `pastRoles[]`, and the submission keys `published`/`issue`, `submitted:
+ * `sidebar`, `plugins`, `issues[]`, `roles.<key>.permitSettings` and
+ * `customRoles[]`, the user keys `affiliation`,
+ * `orcid`/`orcidIsVerified`, `masthead` and `pastRoles[]`, and the submission keys `published`/`issue`, `submitted:
  * false` and `reviewRounds[].reviewers[].dateCompleted` (scenarios.md). A
  * scratch journal has no Country and no technical support contact
  * (seed-facts): S3 picks a Country and S4 types the support contact as
@@ -64,6 +64,7 @@ const DEFAULT_PRIVACY =
     'The names and email addresses entered in this journal site will be used exclusively for the stated purposes of this journal and will not be made available for any other purpose or to any other party.';
 const NOT_ACCEPTING =
     /This journal is not accepting submissions at this time\. Visit the workflow settings to allow submissions\./;
+const RIS = 'Endnote/Zotero/Mendeley (RIS)';
 const MASTHEAD_BOX = 'Consider role in masthead list';
 const THIS_YEAR = new Date().getUTCFullYear();
 const LAST_YEAR = THIS_YEAR - 1;
@@ -409,6 +410,12 @@ test.describe('journal identity & about pages', () => {
         await expect(form.jumpToErrorButton).toBeVisible();
         await expect(form.saveButton).toBeDisabled();
         expect(requests).toEqual([]);
+
+        // "Jump to next error": at the foot of the tab, "Journal Title" out
+        // of view, no button on the screen names a flagged box; the press
+        // brings "Journal Title", the first flagged box, into view (Fields).
+        await form.expectOnlyJumpOnScreen('masthead-name-control');
+        await form.jumpToNextError('masthead-name-control');
 
         // The boxes filled: "Save" stays grayed out until "Country" is chosen.
         await form.control('masthead-name-control').fill('Probe Journal of Identity');
@@ -925,6 +932,31 @@ test.describe('journal identity & about pages', () => {
         await about.goto('history');
         expect(await about.listNames(SE)).toEqual(['Ann Able']);
 
+        // The masthead choice of an ended role: Able's ended Section editor
+        // role set to "Does not appear on the masthead" takes Able off the
+        // history, and set back puts Able there again (Rule 16; Settings
+        // bullet 3).
+        const chooseForEnded = async (choice) => {
+            await usersRoles.goto();
+            await usersRoles.rowAction(usersRoles.userRow(email('ab')), /^Edit$/);
+            await expect(wizard.stepHeading(/Enter details/)).toBeVisible({timeout: T});
+            const endedRow = wizard.currentRoleRow(SE);
+            await expect(endedRow).toContainText('User Removed From Role');
+            await wizard.mastheadSelect(endedRow).selectOption({label: choice});
+            await expect(wizard.mastheadDialog).toBeVisible();
+            const answered = page.waitForResponse((r) => r.url().includes('/masthead/'));
+            await wizard.mastheadDialog.getByRole('button', {name: 'Confirm'}).click();
+            expect((await answered).status()).toBe(200);
+            await expect(wizard.mastheadDialog).toBeHidden();
+        };
+        await chooseForEnded('Does not appear on the masthead');
+        await about.goto('history');
+        expect(await about.bodyText()).toBe(HISTORY_EMPTY);
+        await chooseForEnded('Appear on the masthead');
+        await about.goto('history');
+        await expect(about.listHeadings()).toHaveText([whole(SE)]);
+        expect(await about.listNames(SE)).toEqual(['Ann Able']);
+
         // A later start date: Irwin invited as Dunn was, starting 30 days
         // from today, and accepting; the masthead does not list Irwin, while
         // Dunn, who started today, stays listed (Rule 14e).
@@ -1173,14 +1205,16 @@ test.describe('journal identity & about pages', () => {
         await expect(settings.mainRegion.getByText(NOT_ACCEPTING)).toHaveCount(0);
     });
 
-    test('S11: an Editor whose role may not change the Settings', async ({asUser, ojsApi}, testInfo) => {
+    test('S11: manager-level roles that may not change the Settings', async ({asUser, ojsApi}, testInfo) => {
         test.slow();
         const tag = makeTag('s11', testInfo);
         await ojsApi.createContext({
             tag,
             roles: {editor: {permitSettings: false}},
+            customRoles: [{key: 'deskManager', level: 'manager', name: 'Desk manager', abbrev: 'DM'}],
             users: [
                 account(tag, 'ed', 'Eli', 'Editor', ['editor']),
+                account(tag, 'dm', 'Dora', 'Desk', ['deskManager']),
                 account(tag, 'pe', 'Pia', 'Producer', ['productionEditor']),
             ],
         });
@@ -1203,6 +1237,25 @@ test.describe('journal identity & about pages', () => {
             await expect(editorAbout.editLink).toHaveCount(1);
             await expect(editorAbout.editLink).toBeVisible();
         }
+
+        // A role created at the manager level and left as it was: the "Desk
+        // manager" member has no "Settings" group and gets the access-denied
+        // page at the five addresses; "About the Journal" still carries the
+        // "Edit" link (Actors preamble, row 5; Settings bullet 1; A2 as the
+        // scenario states it).
+        const deskPage = await (await asUser(`${tag}dm`)).newPage();
+        const deskSettings = new SettingsPages(deskPage, tag);
+        await openLanding(deskPage, tag);
+        await expect(deskSettings.nav.locator('[role="button"][aria-controls]').first()).toBeVisible();
+        await expect(deskSettings.settingsGroupHeader).toHaveCount(0);
+        for (const s of SETTINGS) {
+            await deskSettings.gotoExpectingDenied(s.key);
+            await expect(deskSettings.topTabs).toHaveCount(0);
+        }
+        const deskAbout = new AboutPages(deskPage, tag);
+        await deskAbout.goto('about');
+        await expect(deskAbout.editLink).toHaveCount(1);
+        await expect(deskAbout.editLink).toBeVisible();
 
         // Control: the Production editor holds the "Settings" group and
         // opens the five pages (Actors row 1).
@@ -1246,8 +1299,8 @@ test.describe('journal identity & about pages', () => {
         const mastheadHeader = page.getByRole('columnheader', {name: 'Journal Masthead'});
         const startHeader = page.getByRole('columnheader', {name: 'Start Date'});
 
-        // Before: Able under "Section editor", then "View Editorial
-        // History"; its link opens the history page listing Dale under
+        // Before: Able under "Section editor", then "View the
+        // full editorial history."; its link opens the history page listing Dale under
         // "Section editor" with "2019 – 2024" (Rules 14, 16).
         await about.goto('masthead');
         await expect(about.listHeadings()).toHaveText([whole(SE)]);
@@ -1466,8 +1519,19 @@ test.describe('journal identity & about pages', () => {
         expect(firstAma).toContain('First Probe Article. OPJ.');
         expect(firstAma).not.toContain('NPJ');
 
+        // Its RIS file: the name and the initials of its day, neither of the
+        // new ones (Rules 7a, 10). Its dates are not read (U13 A8).
+        await landing.openFormats();
+        const firstRis = (await landing.downloadCitation(RIS)).text;
+        expect(firstRis).toContain('First Probe Article');
+        expect(firstRis).toContain('Old Probe Journal');
+        expect(firstRis).toMatch(/\bOPJ\b/);
+        expect(firstRis).not.toContain('New Probe Journal');
+        expect(firstRis).not.toContain('NPJ');
+
         // An article published after the save: its "How to Cite" names "New
-        // Probe Journal" and its "AMA" citation prints "NPJ" (Rule 7a).
+        // Probe Journal", its "AMA" citation prints "NPJ" and its RIS file
+        // holds both (Rules 7a, 10).
         await publishIntoFutureIssue(page, tag, second.submissionId, /Vol\. 9 No\. 9 \(2099\)/);
         await landing.goto(second.submissionId);
         await expect(landing.citation()).toContainText('New Probe Journal');
@@ -1476,5 +1540,10 @@ test.describe('journal identity & about pages', () => {
         const secondAma = await landing.chooseFormat('AMA');
         expect(secondAma).toContain('Second Probe Article. NPJ.');
         expect(secondAma).not.toContain('OPJ');
+        await landing.openFormats();
+        const secondRis = (await landing.downloadCitation(RIS)).text;
+        expect(secondRis).toContain('Second Probe Article');
+        expect(secondRis).toContain('New Probe Journal');
+        expect(secondRis).toMatch(/\bNPJ\b/);
     });
 });

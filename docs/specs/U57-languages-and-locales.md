@@ -1271,6 +1271,7 @@ press, nine on a preprint server (French (France) among them) and some
 twenty on a journal (the list under Cause).
 The same fault: [Journal identity & about pages](U07-journal-identity-and-about-pages.md#ops3), [OPS4](U07-journal-identity-and-about-pages.md#ops4); [Users management](U53-users-management.md#ops1); [Submission intake configuration](U58-submission-intake-configuration.md#a9).
 Basis: probe, 2026-10-04. <sup>[f-a8](#fn-a8)</sup>
+Report: refresh owed — with Journal identity & about pages' OPS3, in the same report (pkp-e2e#360): the drive of 2026-12-29 (OPS `main`, two runs) read the privacy code on the French page before French is ticked under "Forms", so the manager has no box to replace it in until then, and on the English page once the English statement is emptied, where the Summary says a manager can replace each one on screen; its Cause (`PKPContextService::add()`, `PKPSchemaService::getDefault()`) is not touched (2026-12-29)
 
 <a id="a10"></a>
 **A10 — The site's home once named a press in French** · ❓ · minor.
