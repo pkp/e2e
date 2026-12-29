@@ -1,57 +1,74 @@
-# When the mail server cannot be reached, a new registrant is told a confirmation email was sent and their account stays locked
+# When the confirmation email cannot be sent, a new registrant is told it was sent and their account stays locked
 
 - **Severity** medium
-- **Effort** large
+- **Effort** medium
 - **Kind** defect
 - **Affects**
   - main: OJS, OMP, OPS
   - 3.5: OJS, OMP, OPS
   - 3.4: OJS, OMP, OPS (code)
   - 3.3: OJS, OMP, OPS (code)
-- **Introduced** not traced; present since at least [b615d0e4ce](https://github.com/pkp/pkp-lib/commit/b615d0e4ce9c377280858b585d88b51725f57959) (2018-11-15)
+- **Introduced** not traced; present since at least [9322fad295](https://github.com/pkp/pkp-lib/commit/9322fad295cb502a013942cdf61f9ca3bd1e174d) (2016-08-13)
 - **Upstream** pkp/pkp-lib#4646 (open; asks for a way for managers to resend the validation email, which would give these accounts a way out, but would not change what the registrant is told)
 - **Tracked in** spec U02 [A6](https://github.com/pkp/e2e/blob/main/docs/specs/U02-registration-and-account-validation.md#a6)
-- **Checked** 2026-10-04, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Checked** 2026-12-29, each branch's tip (the commits in Evidence)
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
+
+Update 2026-12-29: the same happens when the mail server answers and
+refuses the login, the sender or the recipient, and on the site's own
+Register page. The Cause and the Proposed fix are new, and the fix was
+tried.
 
 ## Summary
 
-When email validation is required and the mail server does not answer,
-a visitor who registers is still shown "Registration awaiting
-verification" and "We've sent a confirmation email to you at …". No
-email goes out. The account is left disabled, and signing in is refused
-with the reason "We've sent a confirmation email to you at …".
+When email validation is required and the confirmation email cannot be
+sent, a visitor who registers is still shown "Registration awaiting
+verification" and "We've sent a confirmation email to you at …". The
+account is left disabled: signing in and "Forgot your password?" are
+refused with "We've sent a confirmation email to you at …" as the reason,
+and registering again is refused because the username and email are taken.
 
-The registrant has no way to get a new link. The failure is written only
-to the server log and to a notification for the new account, which its
-owner cannot see while the account is disabled.
+Nobody is told, and no screen sends the email again. A manager can enable
+the account under Users & Roles. An account registered on the site's own
+Register page without choosing a role is not listed there, and only the
+Site Administrator can enable it.
 
-Email validation is an install-wide setting (`require_validation` in
-`config.inc.php`), off by default, that an administrator turns on. Per
-the code, a wrong mail setting (server, port or credentials) fails every
-registration the same way, not only an outage.
+It happens whenever the mail server cannot be reached, refuses the login
+or refuses the message, for one address or for all. Email validation is
+an install-wide setting that is off by default.
 
 ## Impact
 
 - **Lost**: the registration. The person waits for an email that never
-  comes, and cannot register again with the same username or email.
-- **Who**: every visitor who registers while mail cannot be sent, on
-  installs with validation on. No editor or manager gets a message or a
-  notice.
-- **Way round**: a manager can use "Enable User" on the account under
-  Users & Roles, if the registrant writes to the journal. Otherwise the
-  scheduled task "Remove unvalidated expired users" removes the account.
-  It runs on the 1st of each month while validation is on, and deletes
-  accounts registered more than `[general] user_validation_period` days
-  earlier (28 by default; 0 turns it off) that were never validated and
-  never signed in. So the account goes at the first monthly run after 28
-  days, up to about two months later, which frees the username and email
-  (read in the code).
+  comes. The failure is written only to the server log.
+- **Who**: every visitor who registers while mail cannot be sent, and
+  anyone whose address the mail server refuses while the app is sending,
+  on installs with validation on (`require_validation` in
+  `config.inc.php`). An address that is accepted first and bounces later is
+  another matter: the app has sent its email then.
+- **Way round**: none for the registrant, who has to write to the journal
+  or the site. Then:
+  - an account with a role in the journal: a manager's "Enable User" under
+    Users & Roles;
+  - an account with no role: the Site Administrator only, under
+    Administration › "Hosted Journals" ("Hosted Presses", "Hosted
+    Servers") › the journal's "Settings wizard" › "Users", with "Include
+    users with no roles in this journal." ticked in the search, then
+    "Enable". A manager does not find the account, and inviting its
+    address to a role does not help: the last step of accepting ends in a
+    [server error](https://github.com/pkp/e2e/blob/main/docs/issues/pkp-lib-12765-disabled-elsewhere-invitee-accept-server-error.md)
+    and the account stays locked.
 
-Medium: registration fails and the page says it succeeded, but only
-while mail cannot be sent, and a manager can unlock each account on
-screen. A resend path that registrants could use themselves would lower
-this; outages that last for days would raise it.
+  If nobody asks, the account is deleted four weeks to about two months
+  after the registration, and the username and email are free again. That
+  is a scheduled task, on by default, which runs on the 1st of each month
+  and takes unconfirmed accounts older than `user_validation_period` (28
+  days by default). It tells nobody (read in the code).
+
+Medium: the page says an email was sent that was not, and leaves the
+visitor with an account they can neither use nor register again. But it
+needs a setting that is off by default, and a manager or the Site
+Administrator can enable the account on screen once somebody asks.
 
 ## Steps to reproduce
 
@@ -64,179 +81,257 @@ Preconditions:
   listens). `[general] sandbox = Off`, its default, since the sandbox
   sends nothing.
 
-Steps:
+On the Register page of `publicknowledge`:
 
-1. Open the Register page of `publicknowledge`,
-   `/index.php/publicknowledge/user/register`. Fill in Given Name "u02a",
-   Family Name "Smtp", Affiliation "Smtp", Country "Canada", Email
+1. Open `/index.php/publicknowledge/user/register`. Fill in Given Name
+   "u02a", Family Name "Smtp", Affiliation "Smtp", Country "Canada", Email
    `u02asmtp@mailinator.com`, Username `u02asmtp`, Password and Repeat
    password `u02asmtpu02asmtp`. Tick the privacy consent box and press
    "Register".
 2. Open the Login page of `publicknowledge` and sign in as `u02asmtp`.
+3. Press "Forgot your password?" there and send the email address. Then
+   fill in the Register page once more with the same details.
 
-**Expected** at step 1: a page that says the confirmation email could not
-be sent and what to do next, with no locked account left behind, or a
-way to get the email once mail works again.
+On the site's Register page:
+
+4. Open `/index.php/index/user/register`. Register "u02a Site", username
+   `u02asite`, the other fields after the same pattern, with no role
+   ticked.
+5. Open the site's Login page, `/index.php/index/login`, and sign in as
+   `u02asite`.
+
+**Expected** at steps 1 and 4: a page that says the confirmation email
+could not be sent and what to do next, with no locked account left
+behind, or a way to get the email once mail works again.
 
 **Observed** on OJS, OMP and OPS:
 
-- Step 1 shows "Registration awaiting verification": "We've sent a
+- Steps 1 and 4 show "Registration awaiting verification": "We've sent a
   confirmation email to you at u02asmtp@mailinator.com. Please follow the
   instructions in that email to activate your new account. If you do not
   see an email, please check to see if it was put in your spam folder."
-  The POST answers 200. The server log reads:
+  (step 4 with its own address). The POST answers 200. The server log
+  reads:
 
   ```
   Connection could not be established with host "127.0.0.1:1": stream_socket_client(): Unable to connect to 127.0.0.1:1 (Connection refused)
   ```
 
-- Step 2 is refused: "Your account has been disabled for the following
-  reason: We've sent a confirmation email to you at
-  u02asmtp@mailinator.com. Please follow the instructions in that email to
-  activate your new account. If you do not see an email, please check to
-  see if it was put in your spam folder."
+- Steps 2 and 5 are refused: "Your account has been disabled for the
+  following reason: We've sent a confirmation email to you at …", with the
+  rest of the same text.
+- Step 3: "Unable to complete password reset request because Your account
+  has been disabled for the following reason: We've sent a confirmation
+  email to you at …". The Register page answers "The selected username is
+  already in use by another user." and "The selected email address is
+  already in use by another user."
+
+With the mail server working, both registrations receive the email and
+its link activates the account. With the mail server unreachable and
+`require_validation = Off`, the visitor is registered and signed in.
 
 ## Cause
 
-`PKP\pages\user\RegistrationHandler::register()` calls
-`RegistrationForm::execute()`. That saves the new user with
-`disabled = true` and the `user.login.accountNotValidated` reason
-("We've sent a confirmation email…"). Only then does the handler fire
-`UserRegisteredContext`, whose listener `ValidateRegisteredEmail` stores
-the pending invitation and sends the email.
+`PKP\pages\user\RegistrationHandler::register()` never learns that the
+email failed, and by then it has already created the account.
 
-When the send throws `TransportException`, the handler catches it,
-creates an `email.compose.error` notification for the new user, writes
-the message as a warning, and falls through to the same "Registration
-awaiting verification" page as a successful send. The notification
-reaches only that user, and only after signing in, which the disabled
-account cannot do.
+It calls `RegistrationForm::execute()`, which saves the user with
+`disabled = true` and the `user.login.accountNotValidated` reason ("We've
+sent a confirmation email…"). Then it fires `UserRegisteredContext` or
+`UserRegisteredSite`. The listener `ValidateRegisteredEmail::manageEmail()`
+stores the pending invitation and calls `Mail::send()`, without looking at
+the result.
 
-No screen sends the activation link again, either to the registrant or
-from Users & Roles (`pkp/pkp-lib#4646`). The notification on failure
-came with `pkp/pkp-lib#2422` ("Notify user when email sending fails",
-b615d0e4ce, 2018), in `RegistrationForm::execute()`, which had already
-saved the user (3.3 still does it there). The move to mailables (commit 875de4a8f3, PR
-`pkp/pkp-lib#7221` for issue `pkp/pkp-lib#7141`, 2021) moved the send
-into the listener and put the `try`/`catch` in the handler, then catching
-`Swift_TransportException`, with the same notification.
+The failure is lost in `PKP\mail\Mailer`. `sendSymfonyMessage()` catches
+`TransportException`, writes it with `error_log()` and returns null, and
+`send()` does not return what its parent returns. The handler's own
+`catch (TransportException $e)`, which is meant to notify the user,
+therefore never runs: no notification is stored for the account. Even if
+that `catch` ran, the visitor would see the same "Registration awaiting
+verification" page, and the notification would show only after a sign-in
+that the locked account cannot make.
+
+The page has been shown without a check of the send since it was added
+(`pkp/pkp-lib#1528`, 2016). `pkp/pkp-lib#2422` (2018) added the
+notification. The `catch` in `Mailer` came in 2022 with commit
+[afcdf1dbd0](https://github.com/pkp/pkp-lib/commit/afcdf1dbd0a8b37fd9bdb0e9f4a33fc9950eda13),
+"Handle email sending failure, e.g. if sendmail isn't configured", so that
+such an install does not fail on every action that sends an email.
 
 Reach:
 
-- Journal-level and site-wide registration alike: `UserRegisteredContext`
-  and `UserRegisteredSite` are fired in the same `try`/`catch` (checked
-  in the code; on screen only at the journal level).
-- Any failure Symfony reports as a `TransportException` takes this path:
-  a connection that cannot be made, a failed login to the mail server, an
-  unexpected answer from it (`UnexpectedResponseException` extends it).
-  Only the first was walked.
-- The three apps share the handler unchanged (checked on screen).
-- A failure that is not a `TransportException` (a missing sender) is not
-  caught at all and ends on an empty page. That fault and its fix are in
-  a separate report,
+- A mail server that cannot be reached, that refuses the login, the
+  sender's address or the recipient's address, and a `sendmail` program
+  that is not there (on screen). `default = phpmailer` also logs the
+  failure and returns null (read in the code).
+- Nine other places wrap `Mail::send()` in a `catch (TransportException)`
+  that cannot run for the same reason, so the person who pressed the
+  button is not told there either (read in the code): `EditorAction`,
+  `ReviewerAction`, `PKPReviewerGridHandler::createMail()`,
+  `CreateReviewerForm`, `EmailReviewerForm`, `ReviewReminderForm`,
+  `ThankReviewerForm`, `UserDetailsForm` and
+  `PKPStageParticipantNotifyForm`. Five more catch every `Exception` around
+  a send, which misses a failed delivery in the same way: `UserEmailForm`,
+  `Invitation::invite()`, and in OJS `SubscriptionAction`,
+  `IndividualSubscriptionForm` and `InstitutionalSubscriptionForm`. The fix
+  below leaves them all as they are.
+- A journal without a technical support contact fails in another way, on
+  an empty page. That fault and its fix are in a separate report,
   [U02-A6-register-no-support-contact-empty-page](https://github.com/pkp/e2e/blob/main/docs/issues/U02-A6-register-no-support-contact-empty-page.md).
 
 ## Proposed fix
 
-Not tried: what should become of an account whose confirmation email
-failed is a product decision. The recommendation is to undo the
-registration and say so.
+Undo the registration when its email cannot be sent, and say so on the
+form. The change is in pkp-lib only
+([fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/register-mail-down-says-email-sent/fix.diff)):
 
-In the handler's `catch`, delete the account that was just created with
-`Repo::user()->delete($user)`. On `main` and 3.5 the pending invitation
-goes with it through `invitations.user_id`'s cascade. On 3.4 the
-listener's `access_keys` row cascades the same way. Then show the
-Register form again with the entered values and a form error such as
-"Your account could not be created because the confirmation email could
-not be sent. Please try again later."
+- `Mailer::send()` returns its parent's result: the sent message, or null
+  when nothing was sent. `ScheduledTaskHelper::_sendEmail()` already tests
+  `!is_null(Mail::send($mailable))`, which is never true today. It would
+  start to return true, which changes nothing: its caller,
+  `ScheduledTask::execute()`, does not look at the result.
+- `ValidateRegisteredEmail::manageEmail()` throws a `TransportException`
+  when that result is null, so the handler's `catch` runs.
+- With validation on, that `catch` deletes the new account and shows the
+  form again, with the entered values and an error. With validation off it
+  stays as it is, so an exception from a plugin's own listener does not
+  cost the visitor a working account:
 
-- The `createTrivialNotification()` call goes, since its user is
-  deleted. The `trigger_error()` warning stays for the server log.
-- The error goes on the email field (`$regForm->addError('email', …)`,
-  shown in the form's error list), with a new key in pkp-lib's
-  `locale/en/user.po`.
-- `Repo::user()->delete()` writes a `USER_DELETED` audit entry and calls
-  the `User::delete::before` and `User::delete` hooks. That matches the
-  `USER_CREATED` entry and `User::add` hook that `add()` has just written,
-  so plugins see both.
-- A database transaction around `execute()` and the send would leave no
-  audit entries, but it would roll back the row behind the back of the
-  `User::add` hook's listeners. The explicit delete keeps the two in
-  step.
+  ```php
+  } catch (TransportException $e) {
+      // Nobody can activate the account without the email, so undo the registration
+      if (Config::getVar('email', 'require_validation')) {
+          Repo::user()->delete($user);
+          $regForm->addError('email', __('user.register.form.validationEmailNotSent'));
+          return $regForm->display($request);
+      }
+      // … the notification, as now
+  }
+  ```
 
-This keeps the intent of `pkp/pkp-lib#2422`, which was to tell the user
-that the email failed.
+- `locale/en/user.po` gets the text: "Your account could not be created,
+  because the confirmation email could not be sent to this address. Please
+  check the address, or try again later."
+
+The diff was tried on `main` on OJS, OMP and OPS. Steps 1 and 4 then show
+the form again with that error and leave no account, and step 3's second
+registration gets the same answer instead of "already in use". A refused
+login, sender or recipient and a missing `sendmail` were tried with the fix
+on OPS only, and end the same way. These work as before with the fix in:
+registering with mail working, its email and link, on both Register pages;
+registering with validation off while mail is down; and another user's
+"Forgot your password?" while mail is down.
+
+The user is told that the email failed, as `pkp/pkp-lib#2422` wanted, and
+no other action starts to fail when mail is down, which is what commit
+afcdf1dbd0 was for.
 
 **Alternatives**
 
+- Let `Mailer` throw again. All these `catch` blocks would work, but every
+  other caller would end in a server error while mail is down, which
+  commit afcdf1dbd0 set out to avoid, and `phpmailer` would stay silent.
 - Keep the account and give it a way to get the link again: a "send the
   link again" action on the refused sign-in, or the manager action asked
-  for in `pkp/pkp-lib#4646`. Such accounts can be found by a null
-  `users.date_validated` and, on `main` and 3.5, a pending registration
-  invitation. What a resend must settle is an unvalidated account that a
-  manager has also disabled: activation enables any account whose
-  `date_validated` is null (`RegistrationAccessInvite::setUserValid()`),
-  so that would re-enable it.
-- Keep everything as it is and only change the page's wording to "Your
-  account was created, but the confirmation email could not be sent.
-  Please contact the journal." This is smallest, but the account stays
-  locked until a manager acts.
+  for in `pkp/pkp-lib#4646`. It must not re-enable an unvalidated account
+  that a manager has also disabled: activation enables any account whose
+  `date_validated` is null (`RegistrationAccessInvite::setUserValid()`).
+- Only change the page's wording to "Your account was created, but the
+  confirmation email could not be sent. Please contact the journal." It
+  needs the first two edits as well, and the account stays locked until a
+  manager acts.
 
 **What goes with it**
 
-- No data repair: accounts already locked go as Impact's way round says.
-- Backport: the same `catch` exists on 3.5 and 3.4. 3.3 does the same
-  inside `RegistrationForm::execute()`.
+- The pending invitation goes with the account through
+  `invitations.user_id`'s cascade.
+- `Repo::user()->delete()` calls the `User::delete::before` and
+  `User::delete` hooks, which match the `User::add` hook that `add()` has
+  just called, so plugins see both.
+- `UserRegisteredContext` and `UserRegisteredSite` have no counterpart: a
+  plugin's listener that ran before the email failed has acted on an
+  account that is then deleted.
+- A plugin that stops the validation email from a `MessageSending`
+  listener also makes the result null, so that registration is undone too.
+- No data repair: accounts that are already locked are enabled by a manager
+  or the Site Administrator, or deleted by the monthly task (Impact, "Way
+  round").
+- Backport: `git apply` takes the same diff on `stable-3_5_0`, on the
+  three apps; it was not walked there. 3.4 has the same three places (its
+  `access_keys` row cascades the same way). 3.3 saves the user and sends
+  the email inside `RegistrationForm::execute()`, so it needs a fix of its
+  own.
 - Guard: an e2e scenario in spec U02 (Rule 12) that registers with mail
-  failing (a configuration whose SMTP port refuses connections) and
-  expects no locked account.
+  failing and expects the error on the form and no account.
 
-Large: the fix cannot be written until the team decides between undoing
-the account and offering a resend. Either choice changes what an
-existing screen does, and the resend path is a feature of its own.
+Medium: four small edits in pkp-lib and a test, but the Register page
+behaves in a new way when mail fails, which the team may prefer to settle
+with a resend instead.
 
 ## Evidence
 
 - The script
-  [walk.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/register-no-support-contact-empty-page/walk.js)
-  with the argument `smtp` (helpers in `lib.js` beside it) takes steps 1–2
-  on OJS, OMP and OPS. It runs on an install freshly loaded from the
-  default dataset. A second PHP server serves the same install under a
-  copy of its `config.inc.php`. The copy keeps the dataset's
-  `default = smtp`, `smtp_server = 127.0.0.1` and `sandbox = Off`, and
-  changes `require_validation` to On, `smtp_port` to 1, `base_url` to the
-  server's own port and the session cookie's name. It reads the
-  page, the POST's status, the server log, the mailbox and the account's
-  `disabled` and `disabled_reason`:
-  `PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js all shared/playwright/checks/issues/register-no-support-contact-empty-page/walk.js smtp`
+  [walk.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/register-mail-down-says-email-sent/walk.js)
+  (helpers in `lib.js` beside it) takes steps 1–5 on OJS, OMP and OPS, on
+  `main` and 3.5, on an install freshly loaded from the default dataset. A
+  second PHP server serves that install under a copy of its
+  `config.inc.php` with the settings of the Preconditions, `base_url` on
+  the server's own port and a session cookie of its own. It reads the page,
+  the POST's status, the server log, the mailbox, and the account's
+  `disabled`, `disabled_reason`, notifications and invitations:
+  `PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js all shared/playwright/checks/issues/register-mail-down-says-email-sent/walk.js`
   (`PKP_E2E_LINE=stable-3_5_0` in front for 3.5).
-- Datasets: pkp/datasets 566bb1f (2026-10-03), `main` and
+- Its other modes, each an argument after the script's path, ran on the
+  same apps and versions. `refused`: a small mail server that answers 535
+  to the login, or 550 to the sender or the recipient (login and sender on
+  both Register pages, recipient on the journal's), and a `sendmail_path`
+  that does not exist (the journal's). `wayround`: `rvaca` and `admin`
+  search Users & Roles for both accounts, `rvaca` uses "Enable User" on
+  `u02asmtp`, and `u02asmtp` signs in. `norole`: two more accounts
+  registered on the site's Register page with mail down and no role; `admin`
+  enables the first through the "Settings wizard", which lists it only with
+  the box ticked, and it signs in; `rvaca` invites the second to the role
+  "Reader", and the invitation's last step ends in a server error, with no
+  new account and the old one still locked. `neighbour`: the two controls
+  after Observed, and "Forgot your password?" for `dbarnes` with mail down.
+- That the handler's `catch` never runs shows in the walk: no notification
+  is stored for the account, and the log line has no `PHP Warning` in
+  front, which the `catch`'s `trigger_error()` would write.
+- The fix was tried with
+  `node bin/try-fix.js apply shared/playwright/checks/issues/register-mail-down-says-email-sent/fix.diff ojs omp ops`,
+  then the steps (and `refused` on OPS) and `neighbour`, then `revert` and
+  `neighbour` again, which gave the same results with the fix in and out.
+  On 3.5 the diff was only checked to apply (`git apply --check`).
+- Datasets: pkp/datasets c8c71fe3 (2026-12-28), `main` and
   `stable-3_5_0`, on PostgreSQL. The fault does not depend on the
   database.
-- Branch tips. `main`: OJS ff004d0973 (pkp-lib 987776cd04), OMP
-  3b0ecf794c and OPS c8af945bb7 (pkp-lib 3dc90c81a6). 3.5: OJS
-  c1cee76b95 (pkp-lib 771474347e), OMP 9c5e24246c and OPS 38b61882d3
-  (pkp-lib cf3f984335). 3.4: pkp-lib 767353f4fe; OJS d68934d0d1, OMP
-  0aec65441, OPS acd8ae704b. 3.3: pkp-lib ac3fa73402; OJS ac77c9fb35, OMP
-  8e72fc883, OPS c5532e2161.
+- Branch tips. `main`: OJS 8d2302c8f6, OMP b02d83db0, OPS e3793c3433
+  (pkp-lib df3295ba5e). 3.5: OJS 1838d13871, OMP 079b6c4f8, OPS
+  807f78b9f5 (pkp-lib 8b5600c3fc). 3.4: OJS de05379a4d, OMP 6647ac79c, OPS
+  41b29a3db3 (pkp-lib 9291a7c93e). 3.3: OJS 6cf2a862e6, OMP a7c77286c, OPS
+  7d64ebd691 (pkp-lib 5dcf8d6e51).
 - Code reads. `main` and 3.5: `pages/user/RegistrationHandler.php::register()`,
   `classes/user/form/RegistrationForm.php::execute()`,
   `classes/observers/listeners/ValidateRegisteredEmail.php`,
+  `classes/mail/Mailer.php`, Laravel's `Mailer::send()`. `main` only:
+  `classes/mail/transport/PHPMailerTransport.php`,
   `classes/task/RemoveUnvalidatedExpiredUsers.php`,
   `classes/user/DAO.php::deleteUnvalidatedExpiredUsers()`,
-  `classes/scheduledTask/PKPScheduler.php` (monthly, on the 1st), and a
-  search of `pages/`, `controllers/` and `api/` for any resend of the
-  activation link (none). 3.4: pkp-lib `stable-3_4_0`
-  `pages/user/RegistrationHandler.php` (the same `catch`). 3.3: pkp-lib
-  `stable-3_3_0` `classes/user/form/RegistrationForm.inc.php::execute()`
+  `classes/scheduledTask/PKPScheduler.php` (monthly, on the 1st;
+  `task_runner` in `[schedule]` is on in the config template),
+  `ScheduledTask::execute()`, and a search of the three apps and pkp-lib
+  for `TransportException`, `email.compose.error` and every `catch` around
+  a `Mail::send()`. 3.4: the same
+  handler, listener and `Mailer` methods. 3.3: `classes/user/form/RegistrationForm.inc.php::execute()`
   (the user is inserted first; a failed `send()` only adds the
-  notification).
-- Introduced: the 3.3 lines that handle the failed send come from
-  b615d0e4ce (`pkp/pkp-lib#2422`, 2018-11-15). The user was saved before
-  the email in older code than that, and that history was not traced
-  further.
-- Not driven: 3.4 and 3.3 (read in the code); a site-wide registration
-  during the outage; a mail server that accepts the connection and then
-  refuses the login or the message (the same `catch` per the code,
-  unverified on screen); whether the `email.compose.error` notification is
-  shown once the account is enabled.
+  notification), `pages/user/RegistrationHandler.inc.php` (the same page
+  whatever the send did) and `classes/mail/Mail.inc.php::send()`.
+- Introduced: before 9322fad295 the handler sent the new user to the home
+  page without a word about the email. The account was locked the same way
+  then, and that history was not traced further.
+- Not driven: 3.4 and 3.3 (read in the code); `default = phpmailer`; a
+  mail server that accepts the connection and never answers; a site-wide
+  registration with a role ticked; the monthly cleanup, which can also stop
+  before it reaches the account
+  ([its own report](https://github.com/pkp/e2e/blob/main/docs/issues/pkp-lib-10143-unused-registrations-cleanup-stops-at-reviewer.md));
+  the other `catch` blocks under Reach.

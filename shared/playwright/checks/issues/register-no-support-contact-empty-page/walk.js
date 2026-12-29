@@ -18,12 +18,9 @@
 //              anyone registers: the email's sender stays that contact; a registration on the
 //              site-wide Register page: the sender stays the site's contact.
 //   enable     step 8 alone, on the state a cut-short walk left (no reset).
-//   smtp       (issue report docs/issues/U02-A6-register-mail-down-says-email-sent.md) the register's second half: on publicknowledge (support contact set), with the
-//              mail server unreachable (smtp_port at a dead port, at the fleet's port + 17):
-//              register u02asmtp, then sign in as u02asmtp.
 //
 // Reset first:  npm run fleet-prep -- --feature issues-u02a --dataset 1 --reset
-// Run (main):   PROBE_FEATURE=issues-u02a PROBE_AGENT=u02a node bin/probe.js all shared/playwright/checks/issues/register-no-support-contact-empty-page/walk.js [neighbour|smtp]
+// Run (main):   PROBE_FEATURE=issues-u02a PROBE_AGENT=u02a node bin/probe.js all shared/playwright/checks/issues/register-no-support-contact-empty-page/walk.js [neighbour|enable]
 // Run (3.5):    PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature issues-u02a-3_5 --dataset 1 --reset
 //               PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=issues-u02a-3_5 PROBE_AGENT=u02a node bin/probe.js all shared/playwright/checks/issues/register-no-support-contact-empty-page/walk.js
 // Facts: .reports/<feature>/u02a/a6-facts[-<run>]-<app>.json
@@ -46,8 +43,7 @@ forEachApp(async (app) => {
             fact(`${key} error`, L.flat(e.message, 400));
         }
     };
-    const smtp = MODE === 'smtp';
-    const server = await L.validationServer(app, {port: app.port + (smtp ? 17 : 18), smtpPort: smtp ? 1 : null, name: MODE});
+    const server = await L.validationServer(app, {port: app.port + 18, name: MODE});
     fact('server', {url: server.url, config: server.config});
     const vapp = {...app, baseURL: server.url, url: (p) => `${server.url}${p}`};
     // Each person starts in a fresh browser: after a disabled account's refusal the browser's
@@ -111,9 +107,6 @@ forEachApp(async (app) => {
             await signOut(page);
             await registerAt('n2', 'u02a', {givenName: 'u02a', familyName: 'Neighbour', username: 'u02anb'});
             await registerAt('n3', 'index', {givenName: 'u02a', familyName: 'Site', username: 'u02asite'});
-        } else if (MODE === 'smtp') {
-            await registerAt('s1', app.contextPath, {givenName: 'u02a', familyName: 'Smtp', username: 'u02asmtp'});
-            await step('s2 sign in as u02asmtp', () => L.tryLogin(page, app.contextPath, 'u02asmtp'));
         }
     } finally {
         record('a6-facts', facts);

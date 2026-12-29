@@ -1010,7 +1010,6 @@ the email, the visitor sees "Registration awaiting verification" and "We've sent
 email to you at …", no email goes out, and the account stays disabled
 with that reason, with no way to have the link sent again.
 Basis: probe, 2026-12-24. <sup>[f-a6](#fn-a6)</sup>
-Report: refresh owed — the 3.5 drive of 2026-12-24 widened the reach of the second cause: a mail server that answers and refuses the message (code 501 on the sender's address) ends on the same "Registration awaiting verification" page with the same locked account, on OJS, OMP and OPS, where `docs/issues/U02-A6-register-mail-down-says-email-sent.md` has it as not driven and its title and Summary speak only of a mail server that does not answer; its Cause (the `TransportException` catch in `RegistrationHandler::register()`) is not touched (2026-12-24)
 
 <a id="a7"></a>
 **A7 — Reader is granted even when closed to self-registration** · ❓ · latent.
@@ -1817,9 +1816,12 @@ stored template (subject "Validate Your Account"; body
 "Thank you," + signature). Then the handler renders `message.tpl` with title
 `user.login.registrationPendingValidation` ("Registration awaiting
 verification") and the `accountNotValidated` sentence; no sign-in. A
-`TransportException` on send is caught: a trivial error notification
-(`email.compose.error`) is created for the new user and the same pending
-page is shown (finding A6). **Chain check**: all three
+send that fails is hidden by the mailer: `Mailer::sendSymfonyMessage()`
+catches the `TransportException`, logs it with `error_log()` and returns
+null, and `Mailer::send()` returns nothing. The handler's own `catch`, which
+would create an error notification (`email.compose.error`), therefore never
+runs: no notification is stored and the same pending page is shown
+(corrected 2026-12-29; finding A6). **Chain check**: all three
 `registry/emailTemplates.xml` seed both keys; OPS's
 `classes/mail/Repository::map()` override lists both mailables. Sign-in
 before activation: `PKPUserProvider::retrieveByCredentials()` fetches with
@@ -2327,9 +2329,12 @@ context's `supportEmail` / `supportName`; with neither set, Symfony's
 `Mime\Message` throws `LogicException: An email must have a "From" or a
 "Sender" header.` inside `ValidateRegisteredEmail::manageEmail()`, which
 `RegistrationHandler::register()` does not catch (it catches only
-`Mailer\Exception\TransportException`, for which it creates
-`NOTIFICATION_TYPE_ERROR` (`email.compose.error`) for `$userId`,
-`trigger_error(E_USER_WARNING)`, and falls through to the pending page);
+`Mailer\Exception\TransportException`, and a failed send never reaches
+that `catch`: the mailer swallows the exception, note i, so the handler
+stores no notification and goes on to the pending page; seen 2026-12-29 on
+OJS, OMP and OPS, no notification row for the account and no `PHP Warning`
+in the log, kept script
+`shared/playwright/checks/issues/register-mail-down-says-email-sent/walk.js`);
 `RegistrationForm::execute()` has already saved the user with `disabled =
 true` and the `accountNotValidated` reason before the event fires. The
 seeder sets only `contactName` / `contactEmail` on the seeded context, and

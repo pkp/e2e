@@ -1,0 +1,73 @@
+--- a/lib/pkp/classes/mail/Mailer.php
++++ b/lib/pkp/classes/mail/Mailer.php
+@@ -125,7 +125,7 @@
+             error_log('Application is set to sandbox mode and will send any emails to the log');
+         }
+ 
+-        parent::send($view, $data, $callback);
++        return parent::send($view, $data, $callback);
+     }
+ 
+     /**
+--- a/lib/pkp/classes/observers/listeners/ValidateRegisteredEmail.php
++++ b/lib/pkp/classes/observers/listeners/ValidateRegisteredEmail.php
+@@ -26,6 +26,7 @@
+ use PKP\mail\mailables\ValidateEmailSite as SiteMailable;
+ use PKP\observers\events\UserRegisteredContext;
+ use PKP\observers\events\UserRegisteredSite;
++use Symfony\Component\Mailer\Exception\TransportException;
+ 
+ class ValidateRegisteredEmail
+ {
+@@ -64,6 +65,8 @@
+      * Sends mail depending on a source - context or site registration
+      *
+      * @param UserRegisteredContext|UserRegisteredSite $event
++     *
++     * @throws TransportException when the email could not be sent
+      */
+     protected function manageEmail($event): void
+     {
+@@ -97,7 +100,11 @@
+             ->subject($registerTemplate->getLocalizedData('subject'))
+             ->recipients([$event->recipient]);
+ 
+-        Mail::send($mailable);
++        // The mailer logs a failed delivery and returns null. Without this email the
++        // account cannot be activated, so the registration has to know about it.
++        if (is_null(Mail::send($mailable))) {
++            throw new TransportException('The validation email could not be sent.');
++        }
+     }
+ 
+     protected function emailValidationRequired(): bool
+--- a/lib/pkp/pages/user/RegistrationHandler.php
++++ b/lib/pkp/pages/user/RegistrationHandler.php
+@@ -88,6 +88,13 @@
+                 event(new UserRegisteredSite($user, $request->getSite()));
+             }
+         } catch (TransportException $e) {
++            // Nobody can activate the account without the email, so undo the registration
++            if (Config::getVar('email', 'require_validation')) {
++                Repo::user()->delete($user);
++                $regForm->addError('email', __('user.register.form.validationEmailNotSent'));
++                return $regForm->display($request);
++            }
++
+             $notificationMgr = new PKPNotificationManager();
+             $notificationMgr->createTrivialNotification(
+                 $userId,
+--- a/lib/pkp/locale/en/user.po
++++ b/lib/pkp/locale/en/user.po
+@@ -433,6 +433,11 @@
+ 
+ msgid "user.register.form.userGroupRequired"
+ msgstr "At least one role must be selected."
++
++msgid "user.register.form.validationEmailNotSent"
++msgstr ""
++"Your account could not be created, because the confirmation email could not "
++"be sent to this address. Please check the address, or try again later."
+ 
+ msgid "user.register.form.usernameExists"
+ msgstr "The selected username is already in use by another user."
