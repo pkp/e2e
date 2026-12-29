@@ -86,6 +86,8 @@ const TEXT = {
     cite: 'Cite',
     defaultStyle: 'IEEE',
     vancouver: 'Vancouver',
+    apa: 'APA',
+    unstructured: 'No structured data, so the citation style cannot format this reference.',
     cited: (n) => `Cited (${n})`,
     customCitationText: 'Custom citation text',
     citedReferences: 'Cited references',

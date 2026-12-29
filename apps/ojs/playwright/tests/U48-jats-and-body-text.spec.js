@@ -28,7 +28,9 @@
  * - A23 🐞: S6, S10 and S12 export one at a time, each export awaited.
  * - A3, A4, A5 ❓: parked (S6's given exports on a published version and
  *   S10's "JATS XML" reads an exported body, as the scenarios say). A6,
- *   A8–A10, A13, A15, A24–A26, A28: not on these scenarios' paths.
+ *   A8–A10, A13, A15, A24–A26: not on these scenarios' paths.
+ * - A28 🐞: S2 and S11 type nothing after a citation.
+ * - A30 🐞: S11 ticks "APA" beside "AMA", never "AMA" alone.
  *   OMP1: the press's, in that tree.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
@@ -88,6 +90,7 @@ const {
 } = require('../../../../shared/playwright/pages/JatsBodyTextPages.js');
 const {PublicationScreen} = require('../pages/PublicationMetadataPages.js');
 const {PublishScreen} = require('../pages/PublishSchedulePages.js');
+const {CitationStyleSettings} = require('../../../../shared/playwright/pages/ArticleLandingPages.js');
 const {ReferencesPage} = require('../../../../shared/playwright/pages/CitationsPages.js');
 const {BodyTextExport, ExportedGalleys, EXPORT_TEXT, watchImportBox, importBoxTexts} = require('../pages/BodyTextExportPages.js');
 
@@ -104,6 +107,8 @@ const FIXTURE_TITLE = 'A JATS fixture article';
 /** What article.docx (a heading, two paragraphs, a figure with its caption) imports as, and nothing else. */
 const IMPORTED_TEXT =
     /^K3 Imported Heading K3 imported paragraph before the figure\.[\s\S]*K3 figure caption[\s\S]*K3 imported paragraph after the figure\.$/;
+/** "Additional Citation Formats" S11 unticks: every one but "AMA" and "APA". */
+const OTHER_FORMATS = ['ABNT', 'ACM', 'ACS', 'Chicago', 'Harvard', 'IEEE', 'MLA', 'Turabian', 'Vancouver'];
 const NOTIFY_SUBJECT = 'Discussion (Submission)';
 const IMPORT_FAILED = 'Import failed';
 const UPLOADING_IMAGES = 'Uploading images…';
@@ -1201,15 +1206,18 @@ test.describe('JATS & Body Text', () => {
         // A scratch journal with the Citation Style Language plugin on, its
         // settings as they come: the styles beyond "IEEE" (Rule 17a).
         const {manager, author} = await seedJournal(ojsApi, tag, {plugins: {citationstylelanguageplugin: {enabled: true}}});
-        const submission = await ojsApi.createSubmission({
-            tag,
-            context: tag,
-            submitter: author,
-            title: `Citation style ${tag}`,
-            citationsRaw: [REF_ALPHA, REF_BETA],
-            decisions: PRODUCTION,
-        });
-        const {frame, body} = await pageAs(asUser, manager, tag);
+        const article = (title) =>
+            ojsApi.createSubmission({
+                tag,
+                context: tag,
+                submitter: author,
+                title: `${title} ${tag}`,
+                citationsRaw: [REF_ALPHA, REF_BETA],
+                decisions: PRODUCTION,
+            });
+        const submission = await article('Citation style');
+        const second = await article('Another citation style');
+        const {page, frame, body} = await pageAs(asUser, manager, tag);
         const styleOf = () => body.citationStyle().locator('option:checked');
         const citeOf = (ref) => body.citeButton(body.referenceItems().filter({hasText: ref}));
 
@@ -1260,12 +1268,68 @@ test.describe('JATS & Body Text', () => {
         await body.citationStyle().selectOption({label: TEXT.defaultStyle});
         await expect(body.citations()).toHaveText(['Beta and colleagues', '[2]']);
 
-        // Control: the custom text emptied: "[1]" again (Rule 17b).
+        // The custom text emptied: "[1]" again (Rule 17b); "Save": nothing
+        // unsaved (Rule 15).
         await body.citations().first().click();
         await expect(body.customCitationText()).toHaveValue('Beta and colleagues');
         await body.customCitationText().fill('');
         await body.citationSaveButton().click();
         await expect(body.citations()).toHaveText(['[1]', '[2]']);
+        await expect(body.unsavedBadge()).toBeVisible();
+        expect((await body.save()).ok()).toBe(true);
+        await expect(body.unsavedBadge()).toBeHidden();
+
+        // Only "AMA" and "APA" ticked under "Additional Citation Formats",
+        // every box ticked as it comes; "OK": the window closes and the
+        // notice shows (Rule 17a).
+        const settings = new CitationStyleSettings(page, tag);
+        await settings.openPlugins();
+        await settings.openSettings();
+        await expect(settings.additionalBoxes()).toHaveCount(OTHER_FORMATS.length + 2);
+        await expect(settings.checkedAdditionalBoxes()).toHaveCount(OTHER_FORMATS.length + 2);
+        for (const name of OTHER_FORMATS) {
+            await settings.additionalBox(name).uncheck();
+        }
+        await expect(settings.checkedAdditionalBoxes()).toHaveCount(2);
+        await expect(settings.additionalBox('AMA')).toBeChecked();
+        await expect(settings.additionalBox('APA')).toBeChecked();
+        const stored = await settings.noticeDuring('Your changes have been saved.', () => settings.save());
+        expect(stored.ok()).toBe(true);
+
+        // A Body Text never saved: "APA", the one style offered (Rule 17a).
+        await frame.gotoEditorial(second.submissionId);
+        await body.openFromMenu();
+        await expect.poll(() => body.editorText(), {timeout: 30_000}).toBe('');
+        await expect(body.citationStyle().locator('option')).toHaveText([TEXT.apa]);
+        await expect(styleOf()).toHaveText(TEXT.apa);
+        await expect(body.citationStyle()).toBeEnabled();
+
+        // A citation in "APA" of a reference without structured data: the
+        // start of its text and "n.d."; under "Cited (1)" the reference with
+        // its note, the other, without one, under "Not cited yet (1)"; "Save":
+        // nothing unsaved (Rules 15, 17, 17a).
+        await body.typeAtEnd('Another sentence.');
+        await citeOf(REF_ALPHA).click();
+        await expect(body.citations()).toHaveText(['(Alpha, A. (2020).…, n.d.)']);
+        await expect.poll(() => body.editorText()).toBe('Another sentence.(Alpha, A. (2020).…, n.d.)');
+        await expect(body.referenceGroupHeadings()).toHaveText([TEXT.cited(1), TEXT.notCited(1)]);
+        await expect(body.referenceItems()).toHaveCount(2);
+        await expect(body.referenceItems().first()).toContainText(REF_ALPHA);
+        await expect(body.referenceItems().first()).toContainText(TEXT.unstructured);
+        await expect(body.referenceItems().last()).toContainText(REF_BETA);
+        await expect(body.referenceItems().last()).not.toContainText(TEXT.unstructured);
+        await expect(body.unsavedBadge()).toBeVisible();
+        expect((await body.save()).ok()).toBe(true);
+        await expect(body.unsavedBadge()).toBeHidden();
+
+        // Control: the first article, saved in "IEEE": still "IEEE", greyed
+        // in the list beside "APA", which is not; "[1]" and "[2]" (Rule 17a).
+        await frame.gotoEditorial(submission.submissionId);
+        await body.openFromMenu();
+        await expect(body.citations()).toHaveText(['[1]', '[2]'], {timeout: 30_000});
+        await expect(styleOf()).toHaveText(TEXT.defaultStyle);
+        await expect(styleOf()).toBeDisabled();
+        await expect(body.citationStyle().getByRole('option', {name: TEXT.apa, exact: true})).toBeEnabled();
     });
 
     test('S12: the Body Text in two languages', async ({asUser, ojsApi}, testInfo) => {

@@ -84,7 +84,7 @@ sit on the heading's right, left to right: <sup>a</sup> <sup>f</sup>
 | "Document Edit" panel: "Save" | — | Always offered; reads "Saved" for a moment after a save (Rule 15) |
 | "Document Edit" panel: "Unsaved Changes" | — | A badge beside "Save". It shows while the editor holds changes not yet saved; "Save" hides it (Rules 14, 15) |
 | "Document Edit" panel: "Fullscreen" | — | Reads "Exit fullscreen" while the editor fills the window (Rule 18) |
-| "References" (a fold-out section) | — | "Citation style", a select of the styles the journal enables, reading "IEEE" until another style is saved (Rule 17a); "Drag references into the editor to place an in-text citation."; then the version's references in two groups, "Cited (n)" in the style's order and formatting and "Not cited yet (n)" as entered, each reference with "Cite" and a "DRAG" tag; "No references yet." when the version has none (Rule 17) |
+| "References" (a fold-out section) | — | "Citation style", a select of the styles the journal offers; it reads "IEEE" on a new journal (which style it starts on: Rule 17a; when it is empty: Rule 17d); "Drag references into the editor to place an in-text citation."; then the version's references in two groups, "Cited (n)" in the style's order and formatting and "Not cited yet (n)" as entered, each reference with "Cite" and a "DRAG" tag; "No references yet." when the version has none (Rule 17) |
 | "Selected Element" (a fold-out section) | — | For a selected citation, "Cited references" and the field "Custom citation text" with "Save" (Rule 17b); for another element, its details; "No element selected. Click or select an element in the editor." when nothing is (Rule 19) |
 | "Document Outline" (a fold-out section) | — | The text's headings (levels 1 to 3), each a button bearing the heading's text; "No headings yet." when there are none (Rule 19) |
 
@@ -282,9 +282,8 @@ Nothing on either page is required, and neither page has a form-level
     placed in the text; then pressing it, with the mouse or from the
     keyboard, inserts an in-text citation to that reference at the
     cursor. Dragging a reference into the text does the same where it is
-    dropped. When a paragraph ends in a citation and End or Ctrl+End has
-    put the cursor at its end, "Cite" inserts nothing and no message
-    shows ⚠ [A28](#a28). A citation shows what the style gives it, "[1]"
+    dropped. What is typed or cited right after a citation can be lost
+    (Rule 17c). A citation shows what the style gives it, "[1]"
     in IEEE, numbered in the order of first citation and renumbered on every
     change to the text, undo included. A reference without structured
     data is listed as it was entered, with "No structured data, so the
@@ -292,19 +291,27 @@ Nothing on either page is required, and neither page has a form-level
     in the text, or in the part selected with the mouse, are highlighted
     in the list. <sup>o</sup> <sup>d18</sup> <sup>d35</sup>
 17a. **"Citation style".** The select offers the styles the journal
-    enables in the Citation Style Language plugin, among those the editor
-    can format. With the plugin off, as on a new journal, it offers
-    "IEEE" alone. With the plugin on and its settings as they come, it
+    enables in the "Citation Style Language" plugin, among those the
+    editor can format. The journal enables a style by its box under
+    "Additional Citation Formats": Settings › Website › "Plugins" › the
+    plugin row's "Settings", which the row offers only while the plugin
+    is on
+    ([→ its window](U13-article-landing-page-and-reading.md#how-to-cite)).
+    With the plugin off, as on a new journal, the select offers "IEEE"
+    alone. With the plugin on and its settings as they come, it
     offers, under the plugin's names for them, "IEEE", "ABNT", "ACM",
-    "APA", "Chicago", "Harvard", "MLA" and "Vancouver". A Body Text never saved starts on "IEEE"
-    when the journal enables it, else on the plugin's first enabled
-    style. A saved style the journal no longer enables stays selected
-    and is listed greyed, under the plugin's name for it ("Vancouver"),
-    the plugin on or off. Choosing
-    one rewrites every citation and the "Cited" group at once: in "APA"
-    a citation of a structured reference reads the
+    "APA", "Chicago", "Harvard", "MLA" and "Vancouver". A Body Text never
+    saved starts on "IEEE" when the journal enables it, else on the first
+    style the select offers; when it offers none, see Rule 17d. A saved
+    style the journal no longer enables stays selected and is listed
+    greyed, under the plugin's name for it ("Vancouver"), the plugin on
+    or off. Choosing one rewrites every citation and the "Cited" group at
+    once: in "APA" a citation of a structured reference reads the
     author's family name and the year, "(Beta, 2021)", and the "Cited"
-    group is sorted by author; "Vancouver" numbers in
+    group is sorted by author; a citation of a reference without
+    structured data reads the start of its text and "n.d." (no date),
+    whatever year the text names: "(Alpha, A. (2020).…, n.d.)"
+    <sup>f-a30</sup>; "Vancouver" numbers in
     parentheses, "(1)". It shows
     "Unsaved Changes", and is saved with the text, one style for all its
     languages: a reload shows the saved style. <sup>d35</sup> <sup>d37</sup> <sup>d38</sup> <sup>d39</sup>
@@ -313,6 +320,31 @@ Nothing on either page is required, and neither page has a form-level
     Saving a text there makes the citation show exactly that text, kept
     through later edits and style changes; saving it empty gives the
     citation the style's text again. <sup>d35</sup>
+17c. **Writing on after a citation.** Four things go wrong beside a
+    citation, with no message, in Chromium, the browser engine of Chrome
+    and Edge ⚠ [A28](#a28):
+    - words typed right after "Cite" never appear in the text, at a
+      paragraph's end and in mid-sentence alike;
+    - Enter pressed after those lost words starts a paragraph that holds
+      a copy of the citation in place of what is typed in it;
+    - a click to the right of a citation that ends its line, then
+      typing, puts the typed words in the citation's place;
+    - "Cite" inserts nothing when the paragraph ends in a citation and
+      End or Ctrl+End has put the cursor at its end.
+
+    Enter pressed straight after "Cite" starts a paragraph that keeps
+    what is typed in it, and text typed after a click on a word is kept
+    too. In Firefox the words typed right after "Cite" stay; the click
+    and the "Cite" after End were not tried there. <sup>f-a28</sup>
+17d. **No style the editor can format.** The plugin also has "ACS", "AMA"
+    and "Turabian", which the editor cannot format and the select never
+    offers. With the plugin on and only these ticked, or no style at
+    all, "Citation style" is empty and greyed on a Body Text never saved,
+    and a citation shows the reference's number in the install's
+    database, such as "[93]" ⚠ [A30](#a30). That number can also be
+    "[1]", as in "IEEE"; the sign is then in the list: the cited
+    reference stays under "Not cited yet" and no "Cited" group shows.
+    <sup>f-a30</sup>
 18. **"Fullscreen".** It makes the editor and its panel fill the browser
     window and the button reads "Exit fullscreen"; that button or the
     Escape key restores the page. <sup>g</sup> <sup>d19</sup>
@@ -953,12 +985,14 @@ passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v
 11. **Citation style and custom citation text**
 
     Given: Journal Manager, on a scratch journal with the Citation Style
-    Language plugin on and its settings as they come, with a scratch
-    article in Production whose version lists the two references
-    "Alpha, A. (2020). First reference." and "Beta, B. (2021). Second
-    reference.", and whose Body Text was never saved.
+    Language plugin on and its settings as they come, with two scratch
+    articles in Production, each with a version that lists the two
+    references "Alpha, A. (2020). First reference." and "Beta, B. (2021).
+    Second reference." and a Body Text never saved. "References Metadata
+    Lookup" is off, as on a new journal, so both references are plain text
+    as entered, with no structured data.
 
-    - **Two citations**: open the article's workflow, then side menu
+    - **Two citations**: open the first article's workflow, then side menu
       "Publication" › the version › "Body Text". Click in the editor,
       type "First sentence.", press Ctrl+Home and press "Cite" beside
       "Beta, B. (2021). Second reference."; press Ctrl+End and press
@@ -981,9 +1015,32 @@ passwords, mail catcher's address and tooling recipe are in the footnote. <sup>v
     - **Back to "IEEE"**: open "References" and choose "IEEE" in
       "Citation style": the custom citation still reads "Beta and
       colleagues" and the other "[2]" (Rules 17a, 17b).
-    - **Control**: click "Beta and colleagues", empty "Custom citation
-      text" and press that section's "Save": the citation reads "[1]"
-      (Rule 17b). <sup>v</sup>
+    - **The custom text emptied**: click "Beta and colleagues", empty
+      "Custom citation text" and press that section's "Save": the citation
+      reads "[1]" (Rule 17b). Press "Save" at the top of the panel on the
+      right: "Unsaved Changes" goes (Rule 15).
+    - **Only "AMA" and "APA" ticked**: open Settings › Website ›
+      "Plugins" and press the "Citation Style Language" row's "Settings".
+      Under "Additional Citation Formats" untick every box but "AMA" and
+      "APA" and press "OK": the window closes and "Your changes have been
+      saved." shows
+      ([→ its window](U13-article-landing-page-and-reading.md#how-to-cite)).
+    - **A Body Text never saved**: open the second article's "Body Text"
+      the same way as the first's: "Citation style" reads "APA" and offers
+      no other style (Rule 17a).
+    - **A citation in "APA"**: click in the editor, type "Another
+      sentence." and press "Cite" beside "Alpha, A. (2020). First
+      reference.": the citation "(Alpha, A. (2020).…, n.d.)" appears after
+      the sentence: the reference has no structured data, so "APA" takes
+      the start of its text for the author and finds no date ("n.d."). The
+      list reads "Cited (1)" with that reference and "No structured data,
+      so the citation style cannot format this reference.", and "Not cited
+      yet (1)" with the other (Rules 17, 17a). Press "Save" at
+      the top of the panel: "Unsaved Changes" goes (Rule 15).
+    - **Control**: open the first article's "Body Text" again, saved in
+      "IEEE": "Citation style" still reads "IEEE", now greyed in the list,
+      and the citations still read "[1]" and "[2]" (Rule 17a).
+      <sup>v</sup>
 
 12. **The Body Text in two languages**
 
@@ -1067,12 +1124,25 @@ Left out of the scenarios above, by reason:
   - the guard for A15 (issue report `docs/issues/U48-A15-body-text-leaving-loses-text-unasked.md`): with unsaved text on "Body Text", choosing another side-menu entry asks "The data on this form has changed. Do you wish to continue without saving?", and "Cancel" keeps the text. [report 2026-10-02]
   - the guard for A23 (Rule 24b): two exports of one version sent at the
     same moment leave one galley, the later one a revision [upstream 2026-11-09]
+  - the guard for A28, once fixed (Rule 17c), in Chromium, in "IEEE",
+    each part from a Body Text never saved whose version lists two
+    references. "Start " typed, "Cite" beside the first, then typed
+    " typed straight on", Enter and "Second para": two paragraphs,
+    "Start [1] typed straight on" and "Second para", the same after
+    "Save" and a reload. "Start " typed, "Cite" beside the first, a click
+    to the right of "[1]", then " past the end" typed:
+    "Start [1] past the end". "First sentence." typed, "Cite" beside the
+    first, a click in the text, End, "Cite" beside the second:
+    "First sentence.[1][2]" [incidental 2026-12-29]
+  - the guard for A30, once fixed (Rule 17d): with the "Citation Style
+    Language" plugin on and "AMA" the only box ticked under "Additional
+    Citation Formats", on a Body Text never saved "Citation style" names
+    a style, "Cite" inserts a citation as that style writes it, and the
+    reference stands under "Cited (1)" [incidental 2026-12-29]
 - **Rarely met**:
   - "Pages" holding several ranges ("1-5, 8-10") or a number such as
     "e12", which leaves the XML with neither page numbers nor the article
     number (Rule 2b)
-  - a saved citation style the journal no longer enables, listed greyed
-    and still selected (Rule 17a)
 - **Nothing new to test**:
   - a second "Upload" on a version that already has a file, which
     becomes a revision of that one file, listed in its "History"
@@ -1128,10 +1198,14 @@ Left out of the scenarios above, by reason:
     Rule 24b)
   - A26 (a Body Text too large for the server failing on "Save";
     Rule 15)
-  - A28 ("Cite" inserting nothing after End in a paragraph that ends in
-    a citation; Rule 17; scenario 11 cites after plain text only)
+  - A28 (words typed right after a citation lost, the citation replaced
+    after a click beside it, and "Cite" inserting nothing after End;
+    Rule 17c; scenarios 2 and 11 type nothing after a citation)
   - A29 (a "Pages" range typed with an en dash leaving the generated XML
     without page numbers; Rule 2b)
+  - A30 ("Citation style" empty and a citation showing a database number
+    with the plugin on and no style ticked that the editor can format;
+    Rule 17d)
 - **No seed**:
   - an author-date style's citations ("(Beta, 2021)") and a formatted
     "Cited" group (Rule 17a): no seed gives a reference structured data
@@ -1193,8 +1267,9 @@ entry notes otherwise; the team settles them on spec review.
 | [A23](#a23) | Exports of one version's Body Text sent at the same moment each make a galley, so the version gets duplicate "HTML" or "PDF" galleys | 🐞 | low | — |
 | [A24](#a24) | The Body Text's HTML export stops with an error when run outside a web request; the PDF export works | 🐞 | low | — |
 | [A26](#a26) | A Body Text too large for the server fails on "Save" with "The POST data is too large.", and the text is not saved | 🐞 | medium · crash: server | issues (claude), 2026-11-13 — re-verified |
-| [A28](#a28) | On "Body Text", "Cite" pressed after End at the end of a paragraph that ends in a citation inserts nothing, and no message shows | 🐞 | minor | — |
+| [A28](#a28) | On "Body Text", words typed right after a citation are lost or replace it, and "Cite" there can insert nothing, with no message | 🐞 | user-visible | — |
 | [A29](#a29) | An article whose "Pages" range is typed with an en dash ("99–120") gets a JATS XML with no page numbers | 🐞 | user-visible | — |
+| [A30](#a30) | With the "Citation Style Language" plugin on and only "AMA", "ACS" or "Turabian" enabled, or no style, "Citation style" on "Body Text" is empty and a citation shows a database number | 🐞 | minor | — |
 | [A3](#a3) | A published version's Body Text stays editable | ❓ | minor | — |
 | [A4](#a4) | A new version starts with an empty Body Text, though its JATS file and media are copied | ❓ | user-visible | — |
 | [A5](#a5) | The saved Body Text reaches readers and the JATS XML only through "Export" | ❓ | user-visible | — |
@@ -1493,15 +1568,27 @@ server's limit elsewhere (*Custom pages & blocks* [A18](U09-custom-pages-and-blo
 Basis: probe, 2026-11-13. <sup>f-a26</sup>
 
 <a id="a28"></a>
-**A28 — "Cite" inserts nothing after End in a paragraph that ends in a citation** · 🐞 · minor.
-A paragraph on "Body Text" reads "First sentence.[1]". The person
-writing clicks in the text, presses End (or Ctrl+End) to put the cursor
-at the paragraph's end and presses "Cite" beside another reference,
-expecting "First sentence.[1][2]". The text stays "First sentence.[1]",
-the reference stays under "Not cited yet", and no message says the press
-failed. "Cite" pressed right after the first citation, without moving
-the cursor, inserts the second one.
-Basis: probe, 2026-12-08. <sup>f-a28</sup>
+**A28 — On "Body Text", words typed right after a citation are lost, and "Cite" there can insert nothing** · 🐞 · user-visible.
+A person writing on "Body Text" types "Start ", presses "Cite" and
+types on: " typed straight on". They expect "Start [1] typed straight
+on". In Chromium the text stays "Start [1]", and no message shows. The
+same happens in mid-sentence, and after End or the right arrow key.
+"Save" and a reload keep the text without the words. In Firefox the
+words stay. Three more things go wrong beside a citation in Chromium, as
+silently; the last two were not tried in Firefox:
+- Enter pressed after the lost words starts a paragraph that holds
+  another "[1]" in place of what is typed in it, and so does the next.
+- A click to the right of a citation that ends its line, then typing,
+  replaces the citation: "Start [1]" becomes "Start past the end".
+- End or Ctrl+End in a paragraph that ends in a citation, then "Cite"
+  beside another reference, inserts nothing: "First sentence.[1]" does
+  not become "First sentence.[1][2]", and the reference stays under "Not
+  cited yet". "Cite" pressed right after the first citation, without
+  moving the cursor, does insert the second.
+
+The way round is to write the whole sentence first, then put the cursor
+inside it and press "Cite".
+Basis: probe, 2026-12-08 and 2026-12-29. <sup>f-a28</sup>
 
 <a id="a29"></a>
 **A29 — An article whose "Pages" range is typed with an en dash ("99–120") gets a JATS XML with no page numbers** · 🐞 · user-visible.
@@ -1515,6 +1602,22 @@ numbers too, while the article's page gives search engines the pages 99
 and 120 from the same box. Two hyphens, "99--120", lose them as well; one
 hyphen is the way round.
 Basis: probe, 2026-12-22. <sup>f-a29</sup>
+
+<a id="a30"></a>
+**A30 — With only "AMA", "ACS" or "Turabian" enabled, "Citation style" is empty and a citation shows a database number** · 🐞 · minor.
+A Journal Manager leaves only "AMA", "ACS" or "Turabian" ticked under
+"Additional Citation Formats" in the settings of the "Citation Style
+Language" plugin, which is on, or all three, or no box at all. On a Body Text never saved, a
+person writing then expects "Citation style" to name a style and "Cite"
+to insert a citation in it. Instead the select is greyed and empty, and
+the citation reads a number such as "[93]", the reference's number in
+the install's database, which means nothing to a reader. The cited
+reference stays under "Not cited yet", with no "Cited" group. No message
+says why. "Save" keeps the number, and the "HTML" galley of "Export to
+HTML" and the "Preview: PDF" page show it too. A text saved in "APA"
+before keeps "APA", listed greyed, and its citations. With "APA" ticked
+as well as "AMA", a Body Text never saved starts on "APA".
+Basis: probe, 2026-12-29. <sup>f-a30</sup>
 
 ### Retired
 
@@ -1729,7 +1832,7 @@ d6, d20, d28).
 **d31** — Live-probed 2026-09-25 (Settings bullet 3; Actors), OJS, two runs: Roles › "Layout Editor" › "Edit" lists "Permit submission metadata edit." unticked under "Role Options"; the assignment's "Edit Assignment" window carries "Permissions" with "Allow this person to make changes to the publication, such as the title, abstract, metadata and other publication details. …". A Layout Editor whose assignment carried it got "Upload", "More Information", "Delete", "Download" and working saves; at the default, "More Information", "Download" and refusals. Ticking the role's box and pressing "OK" made a default Layout Editor's save succeed; unticking it again took the permission from the Layout Editor whose assignment had carried it.
 
 <a id="fn-v"></a>
-**v** — Scenario seeding. Every article is a scratch submission from `POST scenarios/submission`, brought to Production with `decisions: ['sendExternalReview', 'accept', 'sendToProduction']` unless said otherwise; the published ones add `published: true`. Scenarios 2, 3, 5, 6 and 10 run on `publicknowledge` as `manager.maya` (the Journal Manager), with `author.alex` as submitter; passwords as `docs/process/users.md` gives them. The mail catcher is Mailpit at `MAILPIT_URL` (default `http://127.0.0.1:8025`), scoped by recipient address. Scenarios 1, 4, 7, 8, 11 and 12 run on their own scratch journal from `POST scenarios/context`, with throwaway `users[]` (password: the username twice): `manager` and `author` (the submitter), and `reader` in scenario 8. Scenario 1: `title: 'JATS scenario article'`, an `abstract` holding a `<ul>` with "First point" and "Second point", `citationsRaw` the two reference lines, `galleys: [{label: 'HTML', file: 'article.html'}]`, `articleNumber: 'e42'` and no `pages`; the context has no `issues` key, so "Publication Settings" shows no "Issue Assignment" to fill in before its "Save"; the context with `enableArticleNumber: true` ("Enable article number metadata" on Settings › Workflow › Submission › "Metadata"); the abstract's sentence is stored as the rich-text box stores a typed "<" (note h), `<p>Write &lt;i&gt;species names&lt;/i&gt; in <em>italics</em></p>`; the upload is the fixture `article.xml` (a small JATS article titled "A JATS fixture article"); the third reference is typed on screen, as the scenario says. Scenario 2: `citationsRaw` the same two lines, `files: [{file: 'article.docx'}, {file: 'notes.docx'}]` (the `article.docx` fixture is `shared/playwright/checks/U48/K3/k3-figure.docx` under a plain name: the heading, the two paragraphs and a PNG figure with its caption, as the given quotes them; `notes.docx` is a plain text file under a Word file's name, as note d20 drove it); "Insert" › "Figure" takes the fixture `figure.png`. Scenario 3: the Production article with `participants: [{username: 'layouteditor.leo', role: 'layoutEditor'}]` (`canChangeMetadata` left to the role, unticked at the install default) and `jats: {file: 'article.xml'}`; the Review article with `decisions: ['sendExternalReview']`, `participants: [{username: 'assistant.rita', role: 'funding'}]` and `jats: {file: 'article.xml'}`. Scenario 4: `galleys: [{label: 'PDF', file: 'article.pdf'}]` and no `jats` key, the seed's publish giving the version "Version of Record" 1.0; the visitor is a browser with no session; the journal is a scratch one because "no toast" is read on a page of the manager's account, and a notice left for a shared account shows on any page of it. Scenario 5: `jats: {makePublic: true}`, unpublished; another Author `author.bea`, the Reader `reader.rosa`. Scenario 6: `jats: {file: 'article.xml', makePublic: true}`; the seed uploads as `admin`, so both lines read "by admin". No key makes a Body Text or an exported galley: before the scenario the test types "Text of the first version." on the published version's "Body Text" and presses "Export to HTML" there (Rule 24a; [A3](#a3)), as note d33 drove it. Scenario 7: the context with `plugins: {jatstemplateplugin: {enabled: false}}`, the article with `jats: {makePublic: true}`; the control runs on `publicknowledge` as `manager.maya`. Scenario 8: the context with `restrictArticleAccess: true`, the article with `jats: {makePublic: true}`; the control's article, with the same `jats` key, on `publicknowledge`. Scenario 9: OMP and OPS `publicknowledge` as `manager.maya` (the Press Manager, the Preprint Server Manager), the submission `published: true`, on OMP after `decisions: ['skipExternalReview', 'sendToProduction']`, on OPS with none. Scenario 10: two submissions brought to Production, neither with a `galleys` key; no key makes a Body Text, so the second article's figure is placed on screen before the scenario ("Insert" › "Figure", `figure.png`, then "Save"). Both pastes put HTML holding one `<img>` on the clipboard: the second article's figure's address, then `ftp://example.org/figure.png`. One export at a time, never two at once ([A23](#a23)). Scenario 11: the context with `plugins: {citationstylelanguageplugin: {enabled: true}}` and no other key of the plugin's, the article with `citationsRaw` the same two lines as scenario 1; note d35 drove the same controls with structured references, in APA. Scenario 12: the context with `context: {supportedSubmissionLocales: ['en', 'fr_CA']}` and the same `plugins` key, the article with no `locale`, `galleys` or `citationsRaw` key; notes d37 and d38 drove the languages, the question and the exports (French first there), the galleys read from the database and the files from disk (`<html lang="en">`, `<html lang="fr-CA">`). One export at a time here too.
+**v** — Scenario seeding. Every article is a scratch submission from `POST scenarios/submission`, brought to Production with `decisions: ['sendExternalReview', 'accept', 'sendToProduction']` unless said otherwise; the published ones add `published: true`. Scenarios 2, 3, 5, 6 and 10 run on `publicknowledge` as `manager.maya` (the Journal Manager), with `author.alex` as submitter; passwords as `docs/process/users.md` gives them. The mail catcher is Mailpit at `MAILPIT_URL` (default `http://127.0.0.1:8025`), scoped by recipient address. Scenarios 1, 4, 7, 8, 11 and 12 run on their own scratch journal from `POST scenarios/context`, with throwaway `users[]` (password: the username twice): `manager` and `author` (the submitter), and `reader` in scenario 8. Scenario 1: `title: 'JATS scenario article'`, an `abstract` holding a `<ul>` with "First point" and "Second point", `citationsRaw` the two reference lines, `galleys: [{label: 'HTML', file: 'article.html'}]`, `articleNumber: 'e42'` and no `pages`; the context has no `issues` key, so "Publication Settings" shows no "Issue Assignment" to fill in before its "Save"; the context with `enableArticleNumber: true` ("Enable article number metadata" on Settings › Workflow › Submission › "Metadata"); the abstract's sentence is stored as the rich-text box stores a typed "<" (note h), `<p>Write &lt;i&gt;species names&lt;/i&gt; in <em>italics</em></p>`; the upload is the fixture `article.xml` (a small JATS article titled "A JATS fixture article"); the third reference is typed on screen, as the scenario says. Scenario 2: `citationsRaw` the same two lines, `files: [{file: 'article.docx'}, {file: 'notes.docx'}]` (the `article.docx` fixture is `shared/playwright/checks/U48/K3/k3-figure.docx` under a plain name: the heading, the two paragraphs and a PNG figure with its caption, as the given quotes them; `notes.docx` is a plain text file under a Word file's name, as note d20 drove it); "Insert" › "Figure" takes the fixture `figure.png`. Scenario 3: the Production article with `participants: [{username: 'layouteditor.leo', role: 'layoutEditor'}]` (`canChangeMetadata` left to the role, unticked at the install default) and `jats: {file: 'article.xml'}`; the Review article with `decisions: ['sendExternalReview']`, `participants: [{username: 'assistant.rita', role: 'funding'}]` and `jats: {file: 'article.xml'}`. Scenario 4: `galleys: [{label: 'PDF', file: 'article.pdf'}]` and no `jats` key, the seed's publish giving the version "Version of Record" 1.0; the visitor is a browser with no session; the journal is a scratch one because "no toast" is read on a page of the manager's account, and a notice left for a shared account shows on any page of it. Scenario 5: `jats: {makePublic: true}`, unpublished; another Author `author.bea`, the Reader `reader.rosa`. Scenario 6: `jats: {file: 'article.xml', makePublic: true}`; the seed uploads as `admin`, so both lines read "by admin". No key makes a Body Text or an exported galley: before the scenario the test types "Text of the first version." on the published version's "Body Text" and presses "Export to HTML" there (Rule 24a; [A3](#a3)), as note d33 drove it. Scenario 7: the context with `plugins: {jatstemplateplugin: {enabled: false}}`, the article with `jats: {makePublic: true}`; the control runs on `publicknowledge` as `manager.maya`. Scenario 8: the context with `restrictArticleAccess: true`, the article with `jats: {makePublic: true}`; the control's article, with the same `jats` key, on `publicknowledge`. Scenario 9: OMP and OPS `publicknowledge` as `manager.maya` (the Press Manager, the Preprint Server Manager), the submission `published: true`, on OMP after `decisions: ['skipExternalReview', 'sendToProduction']`, on OPS with none. Scenario 10: two submissions brought to Production, neither with a `galleys` key; no key makes a Body Text, so the second article's figure is placed on screen before the scenario ("Insert" › "Figure", `figure.png`, then "Save"). Both pastes put HTML holding one `<img>` on the clipboard: the second article's figure's address, then `ftp://example.org/figure.png`. One export at a time, never two at once ([A23](#a23)). Scenario 11: the context with `plugins: {citationstylelanguageplugin: {enabled: true}}` and no other key of the plugin's, two articles, each with `citationsRaw` the same two lines as scenario 1 (no `citationsMetadataLookup` key: the lookup is off on a new context); the "Additional Citation Formats" boxes are unticked on screen, as the scenario says (no "Primary Citation Format" is chosen); note d35 drove the same controls with structured references, in APA, and note f-a30 the "AMA" and "APA" boxes and a saved style no longer ticked. Scenario 12: the context with `context: {supportedSubmissionLocales: ['en', 'fr_CA']}` and the same `plugins` key, the article with no `locale`, `galleys` or `citationsRaw` key; notes d37 and d38 drove the languages, the question and the exports (French first there), the galleys read from the database and the files from disk (`<html lang="en">`, `<html lang="fr-CA">`). One export at a time here too.
 
 <a id="fn-f-a1"></a>
 **f-a1** — Note c: the tick box's only guard is `loadingContentError == null`; `updateVisibility()` hits `PublicationWritePolicy`, which refuses a user whose assignment lacks `canChangeMetadata` (`api.submissions.403.userCantEdit`, answered 401); the box is not reset (note l). Probe: d2.
@@ -1812,10 +1915,13 @@ ci-triage "Open regressions". Issue report: [pkp-e2e#1165](https://github.com/pk
 **f-a26** — Rule 15. Live-probed 2026-11-11, OJS, two runs, `dbarnes` on submission 9: 901 paragraphs (about 9 MB) pasted with the clipboard, "Save": the page's `POST …/api/v1/submissions/9/publications/10/bodyText` (`X-Http-Method-Override: PUT`, multipart, 9,092,967 bytes, its `bodyText` part present) answered 500, the window read "Error" / "The POST data is too large." / "OK", the badge stayed, and the reload showed an empty editor. Server log: "PHP Warning: POST Content-Length of 9092967 bytes exceeds the limit of 8388608 bytes" and `Illuminate\Http\Exceptions\PostTooLargeException` "The POST data is too large." (PHP's `post_max_size`, 8M on the test installs). Probe: d33. Re-walked 2026-11-13 on OJS `main` `3c99722dc8` (lib/pkp `ad75b174f0`) on the default dataset, "Save" and "Export to HTML" both 500. Issue report: [pkp-e2e#373](https://github.com/pkp/e2e/issues/373) ([docs/issues/U09-A18-picture-over-request-limit-server-error.md](../issues/U09-A18-picture-over-request-limit-server-error.md)).
 
 <a id="fn-f-a28"></a>
-**f-a28** — Rule 17. Live-probed 2026-12-08, OJS `baf7bfcec1` (lib/pkp `33a47e07db`, ui-library `45fea10b`, `@sciflow/*` 0.1.1), `manager.maya` on scratch submissions in Production listing "Alpha, A. (2020). First reference." and "Beta, B. (2021). Second reference.", typed at 60 ms a key, two runs: "First sentence." and "Cite" on Beta gave "First sentence.[1]"; a click in the text and End (one run) or Ctrl+End (the other) left the DOM caret in the citation's `CITE` text node at offset 3; "Cite" on Alpha then left "First sentence.[1]", one citation "[1]", the groups "Cited (1)" and "Not cited yet (1)". Control: with the caret left where the first "Cite" put it (after the citation, in the paragraph) "Cite" on Alpha gave "First sentence.[1][2]" and "Cited (2)". No page error; the one console warning, "TextSelection endpoint not pointing into a node with inline content (doc)", shows on every opening (note f-a14). Mechanism: the SciFlow citation node is `content: 'inline*'` with an editable `contentDOM` (`@sciflow/schema-prosemirror`, the citation node view of `@sciflow/editor-core`), so ProseMirror maps the caret End leaves inside the citation; `runInsertCitation()` (`@sciflow/editor-core` `features/citation/command.js`) nests the new citation there with `replaceSelectionWith()`; ui-library `useCitationStyle.js`'s label correction, appended to the same transaction, stops descending at a citation and replaces the outer citation's whole content with its label, which deletes the nested one. Found diagnosing a flaky run of scenario 11, where the editor put a moved caret back and the first citation landed at the paragraph's end.
+**f-a28** — Rule 17c. Live-probed 2026-12-08, OJS `baf7bfcec1` (lib/pkp `33a47e07db`, ui-library `45fea10b`, `@sciflow/*` 0.1.1), `manager.maya` on scratch submissions in Production listing "Alpha, A. (2020). First reference." and "Beta, B. (2021). Second reference.", typed at 60 ms a key, two runs: "First sentence." and "Cite" on Beta gave "First sentence.[1]"; a click in the text and End (one run) or Ctrl+End (the other) left the DOM caret in the citation's `CITE` text node at offset 3; "Cite" on Alpha then left "First sentence.[1]", one citation "[1]", the groups "Cited (1)" and "Not cited yet (1)". Control: with the caret left where the first "Cite" put it (after the citation, in the paragraph) "Cite" on Alpha gave "First sentence.[1][2]" and "Cited (2)". No page error; the one console warning, "TextSelection endpoint not pointing into a node with inline content (doc)", shows on every opening (note f-a14). Mechanism: the SciFlow citation node is `content: 'inline*'` with an editable `contentDOM` (`@sciflow/schema-prosemirror`, the citation node view of `@sciflow/editor-core`), so ProseMirror maps the caret End leaves inside the citation; `runInsertCitation()` (`@sciflow/editor-core` `features/citation/command.js`) nests the new citation there with `replaceSelectionWith()`; ui-library `useCitationStyle.js`'s label correction, appended to the same transaction, stops descending at a citation and replaces the outer citation's whole content with its label, which deletes the nested one. Found diagnosing a flaky run of scenario 11, where the editor put a moved caret back and the first citation landed at the paragraph's end. Live-probed 2026-12-29 (Rule 17c; A28), OJS `8d2302c8f6` (lib/pkp `df3295ba5e`, ui-library `2d8999b9`), `shared/playwright/checks/U48/I1229/cite.js`, a scratch journal's Journal Manager, a fresh article per leg, Playwright's Chromium, 60 ms a key, three runs: "Start ", "Cite", " typed straight on" left "Start [1]"; "One  two." cited between its two spaces, then " mid", left "One [1] two."; the same after End, after ArrowRight, at 250 ms a key and with "Cite" pressed by Enter from the keyboard; "Save" and a reload kept "Start [1]". Words, Enter and more words, twice (two runs): three paragraphs "Start [1]", "[1]", "[1]", three citations. Enter straight after "Cite", then "Second paragraph": kept. A click on "Start" and "X": "SXtart [1]". A click at the right end of the line "Start [1]", then " past the end": "Start past the end", no citation, "Selected Element" open. Controls: "Start end." cited before "end.", a click at the line's right end and " More." read "Start [1]end. More."; the words typed with no "Cite" stayed. Firefox 153, two runs: the words stayed at the paragraph's end, in mid-sentence ("One [1] mid two.") and after Enter; the click beside the citation and "Cite" after End were not driven there. Mechanism of the lost words, by the code above and not traced further: typed text that lands inside the citation is put back to the label by the same correction. The click selects the citation as a whole (Rule 19: "Selected Element" opens for a selected element), so typing replaces it. First seen 2026-12-25, `shared/playwright/checks/sync/pkp-lib-13767/typing.js`.
 
 <a id="fn-f-a29"></a>
 **f-a29** — Rule 2b. Live-probed 2026-12-22, OJS, two runs (note d40): "99–120" saved on "Publication Settings", "Make available with publication" ticked, the article published on screen into an issue: the "JATS XML" page and the signed-out download held no `<fpage>`, `<lpage>` or `<page-count>`, the article page's head read `citation_firstpage` 99 and `citation_lastpage` 120; a second article with "99-120" had all three in both, and the same two tags. The dataset's article read the same on `main` and 3.5, 2026-12-21. Mechanism: jatsTemplate's `ArticleFront::createArticleMeta()` takes "-" alone between the two numbers, while `PKPPublication::getPageArray()`, which the article page's tags and the Crossref and DataCite exports read (the exports by the code, not driven), first turns "–" and "--" into "-". By the code the OAI-PMH JATS record, built by the same class, lacks them too. No pkp issue found (searched 2026-12-22).
+
+<a id="fn-f-a30"></a>
+**f-a30** — Rules 17a, 17d. Live-probed 2026-12-29, OJS `8d2302c8f6` (lib/pkp `df3295ba5e`, ui-library `2d8999b9`), `shared/playwright/checks/U48/I1229/cite.js`, two runs, a scratch journal with the plugin on, a never-saved article per set, two references seeded as text, no "Primary Citation Format" chosen; the boxes ticked on screen and read back. "AMA", "ACS", "Turabian" alone, the three together, and none: the select disabled with no option, "Not cited yet (2)" before and after "Cite", the citation "[1]" to "[9]" in one run and "[93]" to "[101]" in the other (the citation's `data-source` id), the same after "Save" (200) and a reload, on "Preview: PDF" and in the downloaded "HTML" galley ("HTML galley saved."); "Create PDF" was not pressed. A text saved in "APA" while the plugin's settings were as they come, opened with "AMA" alone ticked: "APA" selected and greyed, "Cited (1)", its citation "(Alpha, A. (2020).…, n.d.)". Control, "AMA" and "APA" ticked: "APA" alone offered and selected, the same citation, "Cited (1)", the cited reference with "No structured data, so the citation style cannot format this reference."; so Rule 17a's "n.d." reading of a reference without structured data (probe, 2026-12-29, both runs). Mechanism: `CITATION_STYLES` (ui-library `citationStyles.js`) leaves out ACS and AMA (superscript numbers) and Turabian (notes); `BodyTextEditor.vue` filters the journal's `citationStyles` by it and starts on the first one left, or on none, so `useCitationStyle.js` has no formatter and leaves each citation as the editor first wrote it. By the code the "Primary Citation Format" does not count: `Repository::getCitationStyles()` reads `getEnabledCitationStyles()`, the additional formats alone. First seen 2026-12-24, `shared/playwright/checks/sync/pkp-lib-13767/edges.js`.
 
 <a id="fn-d36"></a>
 **d36** — Settings bullet 1. At the PR heads pkp-lib `5ea4ca411c` (pkp/pkp-lib#13996), jatsTemplate `b65b2b0091` (pkp/jatsTemplate#130) and ojs `1dd29b48f3` (pkp/ojs#6207), before their merge, read and live-probed 2026-12-07 on the OJS dataset fleet with `shared/playwright/checks/sync/pkp-lib-13926/drive.sh` (a production-ready file added to article 1 and to article 2, in Review; "JATS Metadata Format" on): `ArticleFront::createArticleMeta()` builds the link with `ROUTE_API` and `params: ['stageId' => WORKFLOW_STAGE_ID_PRODUCTION]`, `…/api/v1/submissions/1/files/47/download?stageId=5`; `rvaca` (Journal manager), `dbarnes` (Journal editor), `admin` and `rsharif` (given the Subscription Manager role) get the file (200, `application/pdf`) by `Authorization: Bearer`, `rvaca` by `?apiToken=` too; signed out 401. `rsharif` gets 401 for article 2's production-ready file (`SubmissionPublishedPolicy`). Before (ojs `baf7bfcec1`, jatsTemplate `d6ff313256`) the link was `…/jatsTemplate/download/publicknowledge?submissionFileId=47&fileId=1&submissionId=1&stageId=5`, served by `JatsTemplateDownloadHandler` (Journal Manager and Subscription Manager roles, `Authorization: Bearer` only), with the same four users getting the file.
