@@ -348,18 +348,25 @@ and the reviewer forms to *Reviewer assignment & management*.
 
 ## Settings that modify behavior
 
-- **Minimum Confirmed Reviews Required** (the journal's review setup; see
-  *Review setup & review forms*). When set, the round status box shows
-  "Minimum number of confirmed reviews required: {N}." while reviews are
-  being gathered. While confirmed reviews remain below that minimum, this
-  line replaces the confirmed-review sentence ("All reviews are confirmed and
-  a decision is needed.") alone; the round's own sentence still appears
-  beneath it: "Awaiting responses from reviewers." while reviews are
-  underway, "New reviews have been submitted." once a review arrives. Once
-  the confirmed reviews reach the minimum, the box reads "Minimum number of
-  confirmed reviews required: {N}." with "Minimum required number of
-  reviews have been confirmed. A decision is needed." beneath it.
-  <sup>r</sup>
+- **Minimum Confirmed Reviews Required** (Settings › Workflow › "Review" ›
+  "Setup"). When it is above 0 and the submission is in review, the current
+  round's status box opens with the line "Minimum number of confirmed
+  reviews required: {N}." The round's own sentence (Rule 5) stands beneath
+  it, with two exceptions:
+  - While fewer reviews than that are confirmed, "All reviews are confirmed
+    and a decision is needed." is left out, and the first line stands
+    alone. "Awaiting responses from reviewers." still shows while reviews
+    are underway, and "New reviews have been submitted." once a review
+    arrives.
+  - Once that many are confirmed, "Minimum required number of reviews have
+    been confirmed. A decision is needed." takes the place of the sentences
+    about reviewers (the first five of Rule 5). It does not replace
+    "Revisions have been requested.", which stands beneath the first line
+    whether the minimum is met or not.
+
+  A past round's box has no such line (Rule 4). Which requests count as
+  confirmed is in [Review setup & review
+  forms](U29-review-setup-and-review-forms.md), Rule 8. <sup>r</sup>
 - **Reviewer suggestions enabled** (publication settings). On a submission
   whose author suggested reviewers, the editorial view of the round carries
   the panel "Reviewers Suggested by Author" (each suggestion's name,
@@ -806,6 +813,7 @@ Left out of the scenarios above, by reason:
   - the My Submissions row "Revision requested" with "Submit revisions" (Side effects; *My Submissions*, scenario 4)
   - round cancelled: the author and reviewer email steps (Side effects; *Editorial decision recording*)
   - the box once the confirmed reviews reach the minimum, "Minimum required number of reviews have been confirmed. A decision is needed." under the minimum line (Settings; *Review setup & review forms*, scenario 13)
+  - which requests count as confirmed, and the box after "Request Revisions" and on a past round while a minimum is set (Settings; *Review setup & review forms*)
   - the "Reviewers Suggested by Author" panel on a submission with suggestions, when suggestions are enabled (Settings; *Reviewer suggestions*, scenario 2)
   - the Reviewers panel's actions, the decision wizard, the participants and the file-manager mechanics (Cross-feature; *Reviewer assignment & management*, *Editorial decision recording*, *Stage participants*, *Submission files*)
   - the press's separate, earlier Internal Review stage [OMP1](#omp1) (Purpose; *Internal Review stage* {OMP})
@@ -1811,9 +1819,8 @@ second branch prints the minimum line above
 `dashboard.minimumReviewsConfirmedDecisionNeeded` "Minimum required number
 of reviews have been confirmed. A decision is needed." in place of any
 reviewer-derived sentence (waiting, awaiting, new reviews, overdue, all
-confirmed); only the all-confirmed case was driven. Claim check 2026-09-28
-(OJS and OMP, two runs, minimum 2, every state read on the same page and
-after a reload): one review accepted read the minimum line plus "Awaiting
+confirmed). Claim check 2026-09-28 (OJS and OMP, two runs, minimum 2,
+every state read on the same page and after a reload): one review accepted read the minimum line plus "Awaiting
 responses from reviewers."; one or two reviews submitted, and two
 submitted with one confirmed, the minimum line plus "New reviews have been
 submitted."; the only review confirmed, the minimum line alone; two seeded
@@ -1823,6 +1830,18 @@ A decision is needed.", on the editor's and the author's screen alike; a
 Section Editor assigned to the stage read the same box; the control
 journal or press at 0 read "New reviews have been submitted.", then "All
 reviews are confirmed and a decision is needed.", with no minimum line.
+Live-probed 2026-12-29 (this version, OJS and OMP, two runs or more,
+minimum 2, each box read after a reload): two reviews confirmed with a
+third accepted, and with a third submitted, read the minimum line plus
+"Minimum required number of reviews have been confirmed. A decision is
+needed."; after "Request Revisions" the box read the minimum line plus
+"Revisions have been requested." with two reviews confirmed and with one;
+Round 1 of a submission in Round 2 read "The submission has been advanced
+to the next round of review" under "Status", with no minimum line, its two
+reviews confirmed; one confirmed and one overdue read the minimum line plus
+"A review is overdue."; one confirmed and one declined, and both declined,
+the minimum line alone. A declined request that an editor then confirmed
+kept its row at "Request Declined" and the box as it was.
 
 <a id="fn-s"></a>
 **s** — Scenario seeding. The seeded journal or press is `publicknowledge`;

@@ -52,7 +52,7 @@ manager-level role like any other. Readers need no account. <sup>b</sup>
 
 | Action | Who may, and when |
 |--------|--------------------|
-| **Open the Settings pages** (side menu "Settings" › "Journal", "Website", "Workflow", "Distribution", "Users & Roles"; Rule 1) | • manager-level roles of that journal with "Permit changes to Settings"<br>• Site Administrator: on a journal, always, with or without a manager role there; on a press or preprint server only through a manager-level role held there, with its "Permit changes to Settings" ticked or not; an administrator without one is offered "Settings" in the side menu and every Settings page answers the access-denied page ⚠ [A1](#a1)<br>• a manager-level role without "Permit changes to Settings": no "Settings" group in the side menu; a Settings address answers the access-denied page ("The current role does not have access to this operation."), the same page every other refused role gets<br>• Section Editor, Assistant, Author, Reviewer, Reader: no "Settings" group; a Settings address answers the same access-denied page<br>• signed out: a Settings address shows the Login page <sup>b</sup> <sup>td1</sup> |
+| **Open the Settings pages** (side menu "Settings" › "Journal", "Website", "Workflow", "Distribution", "Users & Roles"; Rule 1) | • manager-level roles of that journal with "Permit changes to Settings"<br>• Site Administrator on a journal: always, with or without a manager role there; one who holds no role at all there has no side menu and opens the pages by typing their addresses, such as `{journal}/management/settings/website`<br>• Site Administrator on a press or preprint server: only through a manager-level role held there, with its "Permit changes to Settings" ticked or not. One whose roles there are all below the manager level is offered "Settings" in the side menu, and every Settings page answers the access-denied page ⚠ [A1](#a1). One who holds no role at all there has no side menu, and a Settings address answers the same page<br>• a manager-level role without "Permit changes to Settings": no "Settings" group in the side menu; a Settings address answers the access-denied page ("The current role does not have access to this operation."), the same page every other refused role gets<br>• Section Editor, Assistant, Author, Reviewer, Reader: no "Settings" group; a Settings address answers the same access-denied page<br>• signed out: a Settings address shows the Login page <sup>b</sup> <sup>td1</sup> |
 | **Edit and save the "Masthead" and "Contact" tabs** (Settings › Journal) | • whoever opens the Settings pages (row 1); nobody else <sup>td2</sup> <sup>b</sup> |
 | **Edit and save the "Information" {OJS OMP} and "Privacy Statement" tabs** (Settings › Website › Setup) | • whoever opens the Settings pages (row 1); nobody else <sup>b</sup> |
 | **Read the About pages** ("About the Journal", "Editorial Masthead", "Editorial History", "Contact", "Privacy Statement", the Information pages {OJS OMP}, the page about the publishing software) | • any visitor, signed in or not (Rule 12), except on a journal that requires sign-in to view the site or is not enabled, where a signed-out visitor gets the Login page (Rule 22) <sup>c</sup> |
@@ -182,8 +182,9 @@ changes: Rule 18 and Side effects. <sup>j</sup>
 **The Settings pages**
 
 1. **Reaching them.** The side menu of the editorial screens carries a
-   "Settings" group for whoever opens the Settings pages (Actors row 1),
-   with five entries: "Journal" ("Press", "Server"), "Website", "Workflow",
+   "Settings" group for whoever opens the Settings pages, except a Site
+   Administrator who holds no role in the journal (Actors row 1). It has
+   five entries: "Journal" ("Press", "Server"), "Website", "Workflow",
    "Distribution" and "Users & Roles". Each opens one page, headed
    "Journal Settings" ("Setup" on a press ⚠ [OMP1](#omp1), "Server
    Settings" on a preprint server), "Website Settings", "Workflow
@@ -225,9 +226,9 @@ changes: Rule 18 and Side effects. <sup>j</sup>
    [Institutions](U66-institutions.md). <sup>k</sup> <sup>v4</sup>
    - The "Announcements" page opens from its own side-menu entry, shown
      while announcements are on, and does not ask for "Permit changes to
-     Settings". On a press or preprint server a Site Administrator without
-     a manager-level role there is offered the entry and refused the page
-     ([A1](#a1)).
+     Settings". On a press or preprint server a Site Administrator whose
+     roles there are all below the manager level is offered the entry and
+     refused the page ([A1](#a1)).
    - The Journal Manager's and Site Administrator's side menus gain an
      "Institutions" entry once both "Enable institutional statistics"
      boxes are ticked: the site's (Administration › Site Settings ›
@@ -1364,6 +1365,7 @@ Left out of the scenarios above, by reason:
   - the newer-release notice on Settings › Journal (Rule 4b; Settings bullet 11): the test installs never reach the internet
   - the site's own "Privacy Statement" set (Rule 18; Settings bullet 10)
   - the site-wide privacy statement switch on (Rule 18; Settings bullet 9): no screen changes it
+  - a Site Administrator who holds no role at all in the journal, without a side menu, opening the Settings pages by address on a journal and refused them on a press or preprint server (Actors row 1): the test installs give the administrator a manager role in every journal, and the users list refuses to remove an account's last role
 - **Owned by another feature**:
   - where the abbreviation, the "Publishing Details" and "Publisher Identity" take effect: indexes, registration agencies and exports (Rule 10; the features that produce that metadata)
   - the "Journal Abbreviation", or the initials while it is empty, in the other "How to Cite" formats that abbreviate, ACS, IEEE and Vancouver {OJS} (Fields; [Article landing page & reading](U13-article-landing-page-and-reading.md#how-to-cite)); scenario 14 reads AMA
@@ -1385,7 +1387,7 @@ an entry notes otherwise; the team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|------------------------------|------|--------|--------|
-| [A1](#a1) | A Site Administrator without a manager role in a press or preprint server is offered "Settings" and refused every page of it | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
+| [A1](#a1) | A Site Administrator whose roles in a press or preprint server are all below the manager level is offered "Settings" and refused every page of it | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [A7](#a7) | Reloading or bookmarking a Settings or Site Settings side tab opens the page's first tab | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A9](#a9) | The default "For Readers" text's "Privacy Statement" link opens the Submissions page, not the Privacy Statement page {OJS OMP} | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A11](#a11) | Hosted Journals "Edit" refuses to save a journal whose "Country" was never set | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
@@ -1408,15 +1410,17 @@ an entry notes otherwise; the team settles them on spec review.
 ### All apps
 
 <a id="a1"></a>
-**A1 — A Site Administrator without a manager role in a press or preprint server is offered "Settings" and refused every page of it** · 🐞 · medium.
+**A1 — A Site Administrator whose roles in a press or preprint server are all below the manager level is offered "Settings" and refused every page of it** · 🐞 · medium.
 On a journal, a Site Administrator opens every Settings page whether or
 not they hold a manager role there. On a press or a preprint server, an
-administrator who holds no manager role there still sees "Settings" in
-the side menu. But each of its five entries ("Press" or "Server",
-"Website", "Workflow", "Distribution", "Users & Roles") opens a page
-reading "The current role does not have access to this operation.".
-While announcements are on, the side menu's "Announcements" is offered and
-refused the same way.
+administrator who holds another role there, but none at the manager
+level, still sees "Settings" in the side menu. But each of its five
+entries ("Press" or "Server", "Website", "Workflow", "Distribution",
+"Users & Roles") opens a page reading "The current role does not have
+access to this operation.". While announcements are on, the side menu's
+"Announcements" is offered and refused the same way. An administrator who
+holds no role at all there has no side menu, and a typed Settings address
+opens the same refusal.
 
 From the Administration pages the administrator can still change the
 press's name, contact, theme, languages, indexing, plugins and users.
@@ -1428,8 +1432,8 @@ give themselves the manager role.
 Since 2022 administrators were meant to act as managers in every journal,
 press and server without holding the role, and the side menu was opened
 to them accordingly. On the press and the server these pages were not.
-Since: 2022-05-09 · Basis: probe, 2026-12-25; code reading, 2026-10-03. <sup>f-a1</sup>
-Report: refresh owed — the 3.5 drive of 2026-12-25 adds a sixth entry, "Announcements", offered and refused the same way while announcements are on, and shows that any manager-level role held there opens the pages, its "Permit changes to Settings" ticked or not; the report's Summary names five entries and its Way round the manager role alone; its Cause (the role assignments of `SettingsHandler`) is not touched (2026-12-25)
+Since: 2022-05-09 · Basis: probe, 2026-12-29; code reading, 2026-10-03. <sup>f-a1</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-25 adds a sixth entry, "Announcements", offered and refused the same way while announcements are on, and shows that any manager-level role held there opens the pages, its "Permit changes to Settings" ticked or not; the report's Summary names five entries and its Way round the manager role alone; its Cause (the role assignments of `SettingsHandler`) is not touched; the 3.5 drive of 2026-12-29 adds that an administrator with no role at all in the press or server has no side menu, so is not offered "Settings" and is refused only at a typed address: the title, the Summary ("holds no manager role there still sees "Settings" in the side menu") and Impact's "Who", whose first case (a press another administrator created) is one with no role, say otherwise (2026-12-29)
 
 <a id="a2"></a>
 **A2 — "Edit" offered to a role that cannot edit** · ❓ · minor.
@@ -1904,7 +1908,8 @@ and adds `CanAccessSettingsPolicy`. The test installs enrol `admin` as a
 manager in every context (seed-facts, `ContextFactory`), and the last role
 of an account cannot be removed ("You cannot remove the role. At least one
 role must be assigned to the user."), so an administrator with no role at
-all in a journal is not reachable there.
+all in a journal is not reachable on screen there; the state made in the
+database: note td1.
 Live-probed 2026-09-23 (Actors preamble, rows 1–3; Settings bullet 1; all
 three apps): the Roles grid's permission level read "Journal Manager" for
 Journal manager, Journal editor and Production editor on a journal, "Press
@@ -1939,6 +1944,19 @@ opened its page;
 on the press and the server the same five entries were offered and each,
 pressed or typed as an address, landed on the access-denied page with
 "The current role does not have access to this operation.".
+Live-probed 2026-12-29 (Actors row 1; Rule 1; A1; all three apps, two runs
+or more each, Settings › Workflow standing for the five pages, which share
+one operation and gate, note b). `admin` with no role in a scratch context
+(every role ended, or none ever held; made in the database) had no side
+menu on any app: on the journal the typed `management/settings/workflow`
+opened "Workflow Settings" and saved two of its forms ("Saved"); on the
+press and the server it answered "The current role does not have access to
+this operation.". With Reader or a Section editor role (Series editor,
+Moderator) alone, "Settings" offered its five entries on every app, and
+"Workflow" opened on the journal and was refused on the press and the
+server. Code: `lib/pkp/templates/layouts/backend.tpl` (lib/pkp
+`8b5600c3fc`) prints the side menu only for a user with a role in the
+context.
 
 <a id="fn-td2"></a>
 **td2** — Live-probed 2026-09-23 (Actors rows 2–3; all three apps): the
@@ -3056,6 +3074,8 @@ each on OMP and OPS, and opened them on OJS; with announcements on, the
 "Announcements" entry likewise, and `management/settings/institutions` by
 address. With a manager-level role alone, its box ticked or not, they
 opened everywhere (note b).
+Live-probed 2026-12-29 (all three apps), `admin` with no role at all: note
+td1.
 Issue report: [pkp-e2e#785](https://github.com/pkp/e2e/issues/785) ([docs/issues/U07-A1-admin-without-press-role-settings-refused.md](../../../../docs/issues/U07-A1-admin-without-press-role-settings-refused.md)).
 
 <a id="fn-f-a2"></a>
