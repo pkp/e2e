@@ -856,24 +856,38 @@ async function closeTopModal(page) {
 /**
  * Open a Reviewers-panel row's "More Actions" › "Review Details" (the
  * entry an editor has before the review is submitted, where "Read Review"
- * is not offered yet) and resolve the "Review Details: {title}" window once
- * its "Reviewer Files" table shows (U28 S6). Anchored by the dialog's
- * title, never by [data-cy="active-modal"], whose wrapper computes
- * visibility:hidden for this window. While it is open the workflow
- * modal's rows are unmounted: read the window, then reopen the workflow.
+ * is not offered yet) and resolve its window, settled: the same legacy
+ * `readReviewForm` window as "Read Review", titled "Review Details:
+ * {submission title}" when it is opened from the menu (U28 S5 to S7).
  */
 async function openReviewDetailsFromMenu(page, row) {
     await row.getByRole('button', {name: 'More Actions'}).click();
     await page.getByRole('menuitem', {name: 'Review Details', exact: true}).click();
-    const window = page.getByRole('dialog', {name: /^Review Details:/});
-    await expect(window).toBeVisible({timeout: 20_000});
-    await expect(reviewDetailsFilesTable(window)).toBeVisible({timeout: 20_000});
+    const window = readReviewWindow(page);
+    await expect(window.getByRole('heading', {name: /^Review Details:/, level: 1})).toBeVisible({timeout: 30_000});
+    await expect(window.getByRole('button', {name: 'Confirm', exact: true})).toBeVisible({timeout: 30_000});
+    await waitForLegacyFormSettled(page, window);
     return window;
 }
 
-/** The "Reviewer Files" table of a "Review Details" window (U28 S6). */
-function reviewDetailsFilesTable(window) {
-    return window.getByRole('table', {name: 'Reviewer Files'});
+/**
+ * The file rows of the "Reviewer Files" list in a "Review Details" or
+ * "Read Review" window, in screen order (newest first); the list loads
+ * after the window's form, so read it through a locator assertion.
+ */
+function reviewDetailsFileRows(window) {
+    return window.locator('#readReviewAttachmentsGridContainer tbody tr.gridRow');
+}
+
+/**
+ * Leave a "Review Details" or "Read Review" window by its "Cancel" (a link
+ * at the form's foot), without confirming the review; resolves once the
+ * window has gone and its slot is free again (patterns.md pitfall 4f).
+ */
+async function cancelReadReview(page, window) {
+    await window.locator('form#readReviewForm').getByRole('link', {name: 'Cancel', exact: true}).click();
+    await expect(page.locator('form#readReviewForm')).toBeHidden({timeout: 30_000});
+    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 500)));
 }
 
 /**
@@ -1560,7 +1574,8 @@ module.exports = {
     recordRecommendation,
     closeTopModal,
     openReviewDetailsFromMenu,
-    reviewDetailsFilesTable,
+    reviewDetailsFileRows,
+    cancelReadReview,
     openReviewFilesDialog,
     showAllStageFiles,
     reviewFileCheckbox,

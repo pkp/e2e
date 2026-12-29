@@ -1514,9 +1514,8 @@ exports.uploadReviewFiles = async function uploadReviewFiles(page, workflow, fil
 exports.openEditReview = async function openEditReview(page, row) {
     await exports.clickRowAction(page, row, 'Edit');
     const modal = exports.legacyModal(page, 'editReviewForm');
-    await expect(modal.locator('input[name="isReviewPubliclyVisible"]')).toBeVisible({
-        timeout: 30_000,
-    });
+    // 3.5: the review types are the form's last own field (no "Public" box).
+    await expect(modal.locator('input[name="reviewMethod"]').first()).toBeVisible({timeout: 30_000});
     // Its "Files To Be Reviewed" grid lands above "OK" after the form.
     await waitForLegacyFormSettled(page, modal);
     return modal;
@@ -1541,8 +1540,8 @@ exports.saveEditReview = async function saveEditReview(page, modal) {
 /**
  * Cancel an answered assignment through the row's "More Actions" ›
  * "Cancel Reviewer" with the window's message as it opens: the press is
- * bounded by the grid's answer (…/reviewer-grid/update-cancel-review) and
- * the form going, never by the "Reviewer cancelled." toast, so it serves a
+ * bounded by the grid's answer (3.5: …/reviewer-grid/update-unassign-reviewer,
+ * from the form "Unassign Reviewer" shares) and the form going, never by the "Reviewer cancelled." toast, so it serves a
  * roster editor on `publicknowledge` too (patterns.md parallel lesson 2).
  * Used to reach a cancelled assignment, which no scenario key seeds
  * (scenarios.md "Field shapes not built yet").
@@ -1552,19 +1551,19 @@ exports.saveEditReview = async function saveEditReview(page, modal) {
  */
 exports.cancelReviewer = async function cancelReviewer(page, row) {
     await exports.clickRowAction(page, row, 'Cancel Reviewer');
-    const modal = exports.legacyModal(page, 'cancelReviewForm');
+    const modal = exports.legacyModal(page, 'unassignReviewerForm');
     await expect(modal.locator('.tox-tinymce')).toHaveCount(1, {timeout: 30_000});
     await waitForLegacyFormSettled(page, modal);
     const answered = page.waitForResponse(
-        (r) => r.url().includes('update-cancel-review') && r.request().method() === 'POST',
+        (r) => r.url().includes('update-unassign-reviewer') && r.request().method() === 'POST',
         {timeout: 30_000}
     );
     await modal
-        .locator('form#cancelReviewForm')
+        .locator('form#unassignReviewerForm')
         .getByRole('button', {name: 'Cancel Reviewer', exact: true})
         .click();
     expect((await answered).ok()).toBeTruthy();
-    await expect(modal.locator('form#cancelReviewForm')).toBeHidden({timeout: 30_000});
+    await expect(modal.locator('form#unassignReviewerForm')).toBeHidden({timeout: 30_000});
     await waitForJQueryIdle(page);
 };
 
@@ -1975,17 +1974,42 @@ exports.datedLine = function datedLine(modal, step) {
 
 /**
  * Open a row's "More Actions" › "Review Details" (the menu's way into the
- * window the "Read Review" button opens) and return the window settled.
+ * window the "Read Review" button opens; 3.5: the legacy window, headed
+ * "Review Details: {submission title}") and return the window settled.
  *
  * @param {import('@playwright/test').Page} page
  * @param {import('@playwright/test').Locator} row the reviewer's panel row
  */
 exports.openReviewDetailsFromMenu = async function openReviewDetailsFromMenu(page, row) {
     await exports.clickRowAction(page, row, 'Review Details');
-    const modal = exports.reviewDetailsModal(page);
-    await expect(modal).toBeVisible({timeout: 30_000});
-    await exports.awaitReviewDetailsSettled(modal);
-    return modal;
+    const win = exports.readReviewWindow(page);
+    await expect(win.getByRole('button', {name: 'Confirm', exact: true})).toBeVisible({timeout: 30_000});
+    await waitForLegacyFormSettled(page, win);
+    return win;
+};
+
+/**
+ * 3.5: the file rows of the editor's review window ("Reviewer Files"), the
+ * newest first.
+ *
+ * @param {import('@playwright/test').Locator} win from openReadReview or openReviewDetailsFromMenu
+ */
+exports.reviewWindowFiles = function reviewWindowFiles(win) {
+    return win.locator('#readReviewAttachmentsGridContainer tr.gridRow');
+};
+
+/**
+ * 3.5: close the editor's review window by its header "Close" (it saves
+ * nothing and asks nothing while its form is untouched).
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} win from openReadReview or openReviewDetailsFromMenu
+ */
+exports.closeReviewWindow = async function closeReviewWindow(page, win) {
+    await win.getByRole('button', {name: 'Close', exact: true}).first().click();
+    // The legacy wrapper can linger hidden in the DOM: wait on its content.
+    await expect(win.getByRole('button', {name: 'Confirm', exact: true})).toBeHidden({timeout: 30_000});
+    await waitForJQueryIdle(page);
 };
 
 /**

@@ -83,12 +83,12 @@ exports.ReviewerAssignmentsPage = class ReviewerAssignmentsPage extends BasePage
         this.reviewerGroup = this.sidebar.getByRole('region', {name: 'My Assignments as Reviewer'});
         this.editorGroup = this.sidebar.getByRole('region', {name: 'Editor Dashboard'});
         this.table = page.locator('main table');
-        this.searchBox = page.getByRole('textbox', {name: /Search submissions, ID/});
+        this.searchBox = page.getByRole('searchbox', {name: /Search submissions, ID/});
         this.filtersButton = page.locator('main').getByRole('button', {name: 'Filters', exact: true});
         this.startNewSubmissionLink = this.sidebar.getByRole('link', {name: 'Start A New Submission', exact: true});
     }
 
-    /** Every link of the sidebar, in DOM order (the group's own toggle, the six views, "Start A New Submission"). */
+    /** Every link of the sidebar, in DOM order (3.5: the group's own toggle and the six views, no "Start A New Submission"). */
     sidebarLinks() {
         return this.sidebar.getByRole('link');
     }
@@ -117,9 +117,45 @@ exports.ReviewerAssignmentsPage = class ReviewerAssignmentsPage extends BasePage
         await expect(dialog).toBeHidden({timeout: 30_000});
     }
 
-    /** Text shown above the table about an applied filter or search ("Filters:", "Search:"); none by default. */
-    appliedFiltersText() {
-        return this.page.locator('main').getByText(/^(Filters?|Search):/);
+    /**
+     * 3.5: the X of every filter named above the table ("Clear filter:
+     * Section: Reviews") and the "Clear Filters" beside them; none while no
+     * filter is applied (the block is not rendered then).
+     */
+    appliedFilterControls() {
+        return this.page.locator('main').getByRole('button', {name: /^Clear (filter: |Filters$)/});
+    }
+
+    /** 3.5: the X of one filter named above the table, by "{field}: {choice}" ("Section: Reviews"). */
+    filterRemoveButton(filter) {
+        return this.page.locator('main').getByRole('button', {name: `Clear filter: ${filter}`, exact: true});
+    }
+
+    /** 3.5: assert a filter is named above the table, with its own X and "Clear Filters" beside it. */
+    async expectFilterApplied(filter) {
+        const remove = this.filterRemoveButton(filter);
+        await expect(remove).toBeVisible({timeout: 30_000});
+        await expect(remove.locator('xpath=..')).toContainText(filter);
+        await expect(
+            this.page.locator('main').getByRole('button', {name: 'Clear Filters', exact: true})
+        ).toBeVisible();
+    }
+
+    /** Press "Apply Filters" in the open "Filters" window and wait for the list it asks for. */
+    async applyFilters(dialog) {
+        const listed = this.waitForList();
+        await dialog.getByRole('button', {name: 'Apply Filters', exact: true}).click();
+        await expect(dialog).toBeHidden({timeout: 30_000});
+        await listed;
+        await this.expectSettled();
+    }
+
+    /** Type a phrase into the search box and wait until the page's address holds it (it is sent on a pause). */
+    async search(phrase) {
+        await this.searchBox.click();
+        await this.searchBox.pressSequentially(phrase);
+        await this.page.waitForURL((url) => url.searchParams.get('searchPhrase') === phrase, {waitUntil: 'commit'});
+        await this.expectSettled();
     }
 
     /** The list's address for a view (a key of REVIEWER_VIEWS, or a raw id). */
@@ -245,10 +281,17 @@ exports.ReviewerAssignmentsPage = class ReviewerAssignmentsPage extends BasePage
 
     /** Assert which of the six views list (or do not list) a row's text. */
     async expectInViews(text, listedIn) {
+        await this.expectAllInViews({[text]: listedIn});
+    }
+
+    /** The same for several rows in one pass over the views: `{text: [view, …]}`. */
+    async expectAllInViews(rows) {
         for (const view of Object.keys(REVIEWER_VIEWS)) {
             await this.goto(view);
-            const count = listedIn.includes(view) ? 1 : 0;
-            await expect(this.row(text), `${REVIEWER_VIEW_NAMES[view]} lists "${text}"`).toHaveCount(count);
+            for (const [text, listedIn] of Object.entries(rows)) {
+                const count = listedIn.includes(view) ? 1 : 0;
+                await expect(this.row(text), `${REVIEWER_VIEW_NAMES[view]} lists "${text}"`).toHaveCount(count);
+            }
         }
     }
 };
@@ -311,7 +354,9 @@ exports.ReviewWizardPage = class ReviewWizardPage extends BasePage {
         // The grid keeps a hidden "No Files" body once rows exist: read the visible one.
         this.noReviewerFiles = this.reviewerFilesGrid.locator('tbody.empty');
         this.guidelinesLink = page.locator('a[id^="viewGuidelines-viewReviewGuidelines-button"]');
-        this.discussionsAddButton = page.locator('main').getByRole('button', {name: 'Add', exact: true});
+        // 3.5: "Review Discussions" is a legacy grid, its "Add discussion" a link.
+        this.discussionsGrid = page.locator('#queriesGrid');
+        this.addDiscussionLink = this.discussionsGrid.getByRole('link', {name: 'Add discussion', exact: true});
         this.step3Form = page.locator('#reviewStep3Form');
         this.formTextField = this.step3Form.locator('input[type="text"][name^="reviewFormResponses"]');
         this.formDropdown = this.step3Form.locator('select[name^="reviewFormResponses"]');
@@ -532,14 +577,22 @@ exports.ReviewWizardPage = class ReviewWizardPage extends BasePage {
 
     /**
      * Finish an OPEN decline window: append `appendText` to the prefilled
-     * message (or replace it when `replace` is given), press the window's
-     * button and wait for the navigation away from the wizard.
+     * message (or replace it when `replace` is given; an empty `replace`
+     * leaves the box empty), press the window's button and wait for the
+     * navigation away from the wizard. The box is emptied with the keyboard:
+     * a fill() bypasses the editor's model.
      */
     async confirmDecline({appendText = null, replace = null} = {}) {
         const dialog = this.declineDialog();
         const body = this.declineMessageBody();
         if (replace !== null) {
-            await body.fill(replace);
+            await body.click();
+            await this.page.keyboard.press('ControlOrMeta+a');
+            await this.page.keyboard.press('Delete');
+            await expect(body).toHaveText('');
+            if (replace) {
+                await body.pressSequentially(replace);
+            }
         }
         if (appendText) {
             await body.click();
@@ -586,9 +639,10 @@ exports.ReviewWizardPage = class ReviewWizardPage extends BasePage {
      * (text typed earlier is wiped), verifies the box holds the text, then
      * flushes the editors into their textareas: a submit right after fast
      * typing once posted the statement without its tail under eight
-     * workers (tojs note, 2026-09-12).
+     * workers (tojs note, 2026-09-12). With `replace` the text the box
+     * holds is selected first (Ctrl+A), so what is typed takes its place.
      */
-    async typeInto(body, text) {
+    async typeInto(body, text, {replace = false} = {}) {
         await this.page.waitForFunction(() => {
             const mce = window.tinyMCE || window.tinymce;
             const editors = mce ? mce.get() : [];
@@ -608,8 +662,13 @@ exports.ReviewWizardPage = class ReviewWizardPage extends BasePage {
                 await body.fill('');
             }
             await body.click();
+            if (replace) {
+                await this.page.keyboard.press('ControlOrMeta+a');
+            }
             await body.pressSequentially(text);
-            await expect(body).toContainText(text, {timeout: 3_000});
+            await (replace
+                ? expect(body).toHaveText(text, {timeout: 3_000})
+                : expect(body).toContainText(text, {timeout: 3_000}));
         }).toPass({intervals: [500, 1_000, 2_000], timeout: 30_000});
         await this.page.evaluate(() => {
             const mce = window.tinyMCE || window.tinymce;
@@ -622,8 +681,8 @@ exports.ReviewWizardPage = class ReviewWizardPage extends BasePage {
         });
     }
 
-    async typeComments(text) {
-        await this.typeInto(this.commentsBody, text);
+    async typeComments(text, options = {}) {
+        await this.typeInto(this.commentsBody, text, options);
     }
 
     async typePrivateComments(text) {
@@ -791,14 +850,38 @@ exports.ReviewWizardPage = class ReviewWizardPage extends BasePage {
         return wizard.locator('select[id^="genreId"]');
     }
 
-    /** Attach an in-memory text file in an OPEN upload wizard and finish its three steps. */
-    async finishReviewerUpload(wizard, fileName) {
+    /** Attach an in-memory text file on step 1 of an OPEN upload wizard and wait until it is up. */
+    async attachReviewerFile(wizard, fileName) {
         await this.page.locator('input[type="file"]').last().setInputFiles({
             name: fileName,
             mimeType: 'text/plain',
             buffer: Buffer.from(`Reviewer file ${fileName}`),
         });
         await expect(wizard.getByRole('button', {name: /Change File/})).toBeVisible({timeout: 30_000});
+    }
+
+    /**
+     * 3.5: leave an OPEN upload wizard still on "1. Upload File" with a file
+     * attached: `how` "Cancel" (the link at its foot; waits for the answer
+     * that takes the file back) or "Close" (the header button, which asks
+     * nothing and leaves the file on the review).
+     */
+    async leaveReviewerUpload(wizard, how) {
+        await expect(wizard.getByRole('tab', {name: '1. Upload File'})).toHaveAttribute('aria-selected', 'true');
+        if (how === 'Cancel') {
+            const answered = this.page.waitForResponse((r) => r.url().includes('cancel-file-upload'), {timeout: 30_000});
+            await wizard.getByRole('link', {name: 'Cancel', exact: true}).click();
+            await answered;
+        } else {
+            await wizard.getByRole('button', {name: 'Close', exact: true}).click();
+        }
+        await expect(wizard).toBeHidden({timeout: 30_000});
+        await pastLegacyModalCleanup(this.page);
+    }
+
+    /** Attach an in-memory text file in an OPEN upload wizard and finish its three steps. */
+    async finishReviewerUpload(wizard, fileName) {
+        await this.attachReviewerFile(wizard, fileName);
         await wizard.getByRole('button', {name: 'Continue', exact: true}).click();
         // A step's panel pushes the footer button down when it lands (legacyTabLoaded).
         await legacyTabLoaded(wizard, '2. Review Details');

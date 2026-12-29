@@ -48,7 +48,7 @@
 const fs = require('fs');
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
-const {waitForJQueryIdle, legacyTabLoaded, legacyLoadsSettled} = require('../support/legacy.js');
+const {waitForJQueryIdle, legacyTabLoaded, legacyLoadsSettled, pastLegacyModalCleanup} = require('../support/legacy.js');
 const {motionEnded} = require('../support/motion.js');
 
 /** The stage menu keys (WORKFLOW_STAGE_ID_*), for `WorkflowPage.gotoEditorial(id, {menuKey})`. */
@@ -761,8 +761,14 @@ exports.EditFileWindow = class EditFileWindow extends BasePage {
         return this.dialog().getByRole('button', {name: 'Save', exact: true});
     }
 
-    cancelButton() {
-        return this.dialog().getByRole('button', {name: 'Cancel', exact: true});
+    /** 3.5: "Cancel" is a link, not a button. */
+    cancelLink() {
+        return this.dialog().getByRole('link', {name: 'Cancel', exact: true});
+    }
+
+    /** The window's header "Close" (it asks FORM_CHANGED_QUESTION when a box was changed). */
+    closeButton() {
+        return this.dialog().getByRole('button', {name: 'Close', exact: true});
     }
 
     /** A field error under a box ("This field is required."). */
@@ -770,16 +776,26 @@ exports.EditFileWindow = class EditFileWindow extends BasePage {
         return this.dialog().getByText(text, {exact: true}).first();
     }
 
+    /**
+     * The window is gone and its teardown has run: until then the "Edit"
+     * link that opened it from a legacy list is disabled, and a press on it
+     * is lost without a sound (`pastLegacyModalCleanup`).
+     */
+    async expectClosed() {
+        await expect(this.dialog()).toHaveCount(0, {timeout: 30_000});
+        await pastLegacyModalCleanup(this.page);
+    }
+
     /** Press "Save" and wait for the window to close. */
     async save() {
         await this.saveButton().click();
-        await expect(this.dialog()).toHaveCount(0, {timeout: 30_000});
+        await this.expectClosed();
     }
 
     /** Press "Cancel" and wait for the window to close (Rule 10a). */
     async cancel() {
-        await this.cancelButton().click();
-        await expect(this.dialog()).toHaveCount(0, {timeout: 30_000});
+        await this.cancelLink().click();
+        await this.expectClosed();
     }
 
     /** The "Dependent Files" heading. */

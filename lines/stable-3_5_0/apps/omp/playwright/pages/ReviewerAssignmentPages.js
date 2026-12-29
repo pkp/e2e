@@ -745,12 +745,16 @@ async function openEditorialNotes(page, row) {
     return notesModal;
 }
 
-/** Open the row's "History" window and return it, settled on "Request Sent:". */
+/**
+ * Open the row's "History" window and return it, settled on its first line
+ * ("{date and time} Assigned"; an answered request has "Confirm" or
+ * "Declined" under "Notified").
+ */
 async function openHistory(page, row) {
     const menu = await openRowMenu(page, row);
     await menuEntry(menu, 'History').click();
     const historyModal = topModal(page);
-    await expect(historyModal.getByText('Request Sent:').first()).toBeVisible({
+    await expect(historyModal.locator('.pkp_review_history').getByText(/Assigned/).first()).toBeVisible({
         timeout: 20_000,
     });
     return historyModal;
@@ -948,18 +952,21 @@ async function sendReminder(page, row) {
 
 /**
  * "Cancel Reviewer" from an answered row's More Actions (U27 Rule 12): the
- * window (form#cancelReviewForm, a template chooser, the message, the
- * skip box) is sent as it comes. Resolves once the row reads "Request
+ * window (form#unassignReviewerForm on this version, the message, the skip
+ * box) is sent as it comes. Resolves once the row reads "Request
  * Cancelled".
  */
 async function cancelReviewer(page, row) {
     const menu = await openRowMenu(page, row);
     await menuEntry(menu, 'Cancel Reviewer').click();
-    const cancelModal = topModal(page);
-    await expect(cancelModal.getByText('Choose a predefined message to use')).toBeVisible({timeout: 20_000});
+    const form = page.locator('form#unassignReviewerForm').last();
+    await expect(form).toBeVisible({timeout: 30_000});
     await awaitTinyMce(page, 'personalMessage');
-    await cancelModal.getByRole('button', {name: 'Cancel Reviewer', exact: true}).click();
+    await waitForLegacyFormSettled(page, form);
+    await form.getByRole('button', {name: 'Cancel Reviewer', exact: true}).click();
+    await expect(form).toBeHidden({timeout: 30_000});
     await expect(row).toContainText('Request Cancelled', {timeout: 20_000});
+    await pastWindowCloseSlot(page);
 }
 
 /**

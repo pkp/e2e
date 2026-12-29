@@ -209,8 +209,8 @@ test.describe("reviewer's review (U28) — OPS absence", () => {
         // on a server of their own (header, Seeding).
         const homeTag = makeTag('u28s17h');
         const holders = [
-            {username: `r${homeTag}`, roles: ['homeReviewer']},
-            {username: `ar${homeTag}`, roles: ['author', 'homeReviewer']},
+            {username: `only${homeTag}`, roles: ['homeReviewer']},
+            {username: `both${homeTag}`, roles: ['author', 'homeReviewer']},
         ];
         await pkpApi.createContext({
             tag: homeTag,
@@ -243,7 +243,7 @@ test.describe("reviewer's review (U28) — OPS absence", () => {
             // opens, so the 404 was read signed in as the role's holder.
             const profile = new ProfilePage(page, homeTag);
             await profile.goto();
-            await expect(profile.usernameText()).toHaveText(username);
+            await expect(profile.usernameText()).toContainText(username);
             await context.close();
         }
     });

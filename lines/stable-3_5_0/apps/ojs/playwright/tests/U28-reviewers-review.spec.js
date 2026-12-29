@@ -1,43 +1,36 @@
 // @ts-check
 /**
- * @file playwright/tests/U28-reviewers-review.spec.js
+ * @file lines/stable-3_5_0/apps/ojs/playwright/tests/U28-reviewers-review.spec.js
  *
- * Reviewer's review — OJS suite, one test per canonical scenario the spec
- * runs on OJS (common scenarios 1–14 and 18, and OJS-specific 16; scenario
- * 15 is OMP's and 17 OPS's, in those trees).
- * Spec: docs/specs/U28-reviewers-review.md
+ * Reviewer's review — the OJS suite of stable-3_5_0, one test per canonical
+ * scenario the spec runs on OJS (common scenarios 1–14 and 18, and the
+ * journal's own 16; scenario 15 is OMP's and 17 OPS's), and two parked
+ * tests beside S13 for two low faults of step 1 only this version shows.
+ * Spec: lines/stable-3_5_0/docs/specs/U28-reviewers-review.md
  *
- * Deliberately NOT covered (register IDs from the spec's Findings register;
- * a 🐞 is never asserted as contract, a ❓ is parked, not a gap; the spec's
- * Coverage section is the record of everything else left out):
- * - A1 🐞, A2 🐞, A4 🐞, A5 🐞, A6 🐞, A7 🐞, A9 🐞, A10 🐞, A12 🐞, A14 🐞,
- *   A15 🐞, A17 🐞, A18 🐞, A19 🐞, A21 🐞, A22 🐞.
- * - A3 ❓, A11 ❓, A13 ❓, A20 ❓.
- * - Retired: A8, OMP2, OMP4. OMP1, OMP3, OMP5 and OPS1 are the other apps'.
+ * Deliberately NOT covered (register IDs; the spec's Coverage section is
+ * the record of everything else left out):
+ * - 🐞 A1, A2, A4, A5, A6, A7, A9, A10, A12, A14, A15, A17, A18, A21, A22,
+ *   A23, A24, A25, A26, A27, A28, A29, A30.
+ * - ❓ A3, A11, A13, A31, A32, A33.
  *
- * Seeding: scenario endpoints only. publicknowledge and the 18 seeded users
- * are read-only; scenarios 1–7, 11, 12, 14, 16 and 18 use scratch
- * submissions on the seeded journal with reviewer.julia / reviewer.paul,
- * author.alex and sectioneditor.ana (S4 also opens julia's file link as
- * assistant.rita, the assigned Funding coordinator, as admin, as the
- * author and as reader.rosa; S6 also has editor.diana assign
- * sectioneditor.ravi on screen and reads manager.maya's mailbox);
- * scenarios 8, 9, 10 and 13 seed a scratch journal through the `review` /
- * `reviewForms[]` / `metadata` passthrough keys
- * with throwaway users whose addresses carry app + test
- * (u28s10ojsw0…@mail.test). Mail is read by recipient plus the tag-bearing
- * submission title (PRINCIPLES A8); silence claims are bounded by the
- * response, row or mail that would carry the effect. A "sign in again" is
- * a NEW session at the journal's Login page in a fresh context — never a
- * sign-out, which would kill the cached session every parallel test of
- * that user shares. No hard-coded waits.
+ * Seeding: scenario endpoints only. publicknowledge and the seeded roster
+ * are read-only; scenarios 1–4, 6, 7, 11, 12, 14, 16 and 18 use scratch
+ * submissions on the seeded journal, scenarios 5, 8, 9, 10 and 13 a scratch
+ * journal with throwaway users whose addresses carry app + test
+ * (u28s10ojsw0…@mail.test). Two settings no scenario key reaches are
+ * changed on screen, as the spec's footnote s says: S9's "Date (Short)" and
+ * the settings S10 changes after the request went out. Mail is read by
+ * recipient plus the tag-bearing submission title (PRINCIPLES A8); silence
+ * claims are bounded by the response, row or mail that would carry the
+ * effect. A roster user is never signed out: that would kill the cached
+ * session every parallel test of that user shares (S5 signs its own
+ * throwaway reviewer out). No hard-coded waits.
  */
 const path = require('path');
 const {test, expect} = require('../support/fixtures.js');
-const {unordered} = require('../../../../shared/playwright/support/order.js');
 const {
     WorkflowPage,
-    DecisionPage,
     uploadViaWizard,
     uploadWizardDialog,
     legacyModal,
@@ -48,19 +41,22 @@ const {
     statusTitle,
     openEditReview,
     saveEditReview,
-    setEditReviewFile,
+    cancelReviewer,
     pickDate,
+    openSendReminder,
+    submitSendReminder,
     assignParticipant,
     reviewTypeRadio,
     openActivityLog,
     closeSideWindow,
-    openReviewDetails,
+    openReadReview,
     openReviewDetailsFromMenu,
-    awaitReviewDetailsSettled,
-    closeReviewDetails,
+    reviewWindowFiles,
+    closeReviewWindow,
+    openReviewHistory,
+    historyLines,
     createNewReviewRound,
     waitForJQueryIdle,
-    FIXTURE_PDF,
     FIXTURE_PDF_NAME,
 } = require('../pages/ReviewStagePages.js');
 const {
@@ -68,6 +64,9 @@ const {
     ReviewWizardPage,
     signInAtContext,
 } = require('../../../../shared/playwright/pages/ReviewerPages.js');
+const {ReviewSettingsPage} = require('../../../../shared/playwright/pages/ReviewSettingsPages.js');
+const {WebsiteSettings} = require('../../../../shared/playwright/pages/AppearancePages.js');
+const {UserMenu} = require('../pages/LoginSessionsPages.js');
 const {TasksPanel} = require('../../../../shared/playwright/pages/NotificationsPages.js');
 const {
     EditFileWindow,
@@ -87,13 +86,14 @@ const REVIEWER_MAIL = `${REVIEWER}@mail.test`;
 const SECOND_REVIEWER = 'reviewer.paul';
 const SECOND_REVIEWER_NAME = 'Paul Reviewer';
 const AUTHOR = 'author.alex';
+const AUTHOR_NAME = 'Alex Author';
 /** S4: the Funding coordinator assigned to the submission, the Reader, the Site Administrator. */
 const FUNDING = 'assistant.rita';
 const READER = 'reader.rosa';
 const SITE_ADMIN = 'admin';
 /** S6: the editors the seeded submission's stage holds when it comes in (the section's and the participant). */
 const STAGE_EDITORS = ['sectioneditor.ana', 'editor.diana', 'sectioneditor.omar'];
-/** S6: the Section Editor added to the stage with "Assign" afterwards. */
+/** S6: the Section Editor added to the stage with "Assign" afterwards (S4: the one not assigned). */
 const ADDED_EDITOR = 'sectioneditor.ravi';
 const ADDED_EDITOR_NAME = 'Ravi Section Editor';
 /** S6: the Journal Manager, on no Participants panel. */
@@ -103,16 +103,23 @@ const SECOND_FIXTURE_NAME = 'profile-image-400.png';
 const NO_GUIDELINES = 'This publisher has not set any reviewer guidelines.';
 const NOT_ASSIGNED = 'The current user is not assigned as a reviewer for the requested document.';
 const ACCESS_DENIED = 'The current role does not have access to this operation.';
+const NO_STAGE_ACCESS = "You don't currently have access to that stage of the workflow.";
+const DUE_DATES_TEXT =
+    'The editor asks that you either accept or decline the review before the Response Due Date and complete the review by the Review Due Date.';
+const REQUIRED = 'This field is required.';
+const SUBMIT_QUESTION = 'Are you sure you want to submit this review?';
 const THANK_YOU =
     'Thank you for completing the review of this submission. Your review has been submitted successfully. ' +
     'We appreciate your contribution to the quality of the work that we publish; the editor may contact you again for more information if needed.';
-const DISCUSSIONS = 'Review Tasks & Discussions';
+const DISCUSSIONS = 'Review Discussions';
 const RESPONSE_OVERDUE = 'Deadline for responding to this request has passed. Please accept or decline this request at the earliest.';
 const REVIEW_OVERDUE = 'Deadline for completing this review has passed. Please complete the review at the earliest.';
 /** Rule 18: the browser's own confirm() a guarded change raises on a tab press. */
 const LEAVE_QUESTION = 'The data on this form has changed. Do you wish to continue without saving?';
 const RECOMMENDATIONS = ['Accept Submission', 'Revisions Required', 'Resubmit for Review', 'Resubmit Elsewhere', 'Decline Submission', 'See Comments'];
 const DATE = /\d{4}-\d{2}-\d{2}/;
+/** The round's file the scenario API seeds (`reviewRounds[].files`): it is ticked for each reviewer seeded with it. */
+const ROUND_FILE = {file: FIXTURE_PDF_NAME};
 /** A legacy grid's date cell ("September 12, 2026"). */
 const GRID_DATE = /[A-Z][a-z]+ \d{1,2}, \d{4}/;
 
@@ -186,21 +193,6 @@ async function uploadRoundFiles(page, files) {
     await waitForJQueryIdle(page);
 }
 
-/**
- * Editor's side: grant round files to a reviewer through the row's "Edit"
- * window ("Files To Be Reviewed": a box per file; files added after the
- * assignment arrive unticked).
- */
-async function grantFilesToReviewer(page, workflow, reviewerText, fileNames) {
-    const row = workflow.panelRow('Reviewers', reviewerText);
-    await expect(row).toBeVisible({timeout: 30_000});
-    const editModal = await openEditReview(page, row);
-    for (const name of fileNames) {
-        await setEditReviewFile(page, editModal, name, true);
-    }
-    await saveEditReview(page, editModal);
-}
-
 /** Walk a seeded acceptance to step 3 ("Save and continue", "Continue to Step #3"). */
 async function walkToStep3(wizard) {
     await wizard.expectStep(1);
@@ -222,21 +214,6 @@ function linkMatching(html, pattern) {
     return null;
 }
 
-/** A reviewer row's "History" window, opened from its "More Actions" menu. */
-async function openHistory(page, row) {
-    await clickRowAction(page, row, 'History');
-    const modal = page.getByRole('dialog').filter({has: page.locator('.pkp_review_history')});
-    await expect(modal.getByRole('heading', {name: 'History'})).toBeVisible({timeout: 30_000});
-    return modal;
-}
-
-/** A review-history line ("{label}: {date}", the label in bold) of the row's History window. */
-function historyLine(historyModal, label) {
-    return historyModal
-        .locator('.pkp_review_history > div')
-        .filter({has: historyModal.page().locator('strong', {hasText: new RegExp(`^${label}:\\s*$`)})});
-}
-
 /** The submission's activity log holds a row with this text. */
 async function expectLogged(page, text) {
     const log = await openActivityLog(page);
@@ -246,10 +223,9 @@ async function expectLogged(page, text) {
 
 /**
  * A "Reviewer Files" row's "Edit": the window "Edit a file" holds only the
- * name box, "Cancel" and "Save" (no file box, no other field); type the new
- * name and press "Save" (the window closes), then wait for the row to show it.
+ * name box, "Cancel" and "Save" (no file box, no other field).
  */
-async function renameReviewerFile(page, wizard, fileName, newName) {
+async function openReviewerFileEdit(page, wizard, fileName) {
     const actions = await wizard.reviewerFileActions(wizard.reviewerFileRow(fileName));
     await actions.getByRole('link', {name: 'Edit', exact: true}).click();
     const editWindow = new EditFileWindow(page);
@@ -258,11 +234,33 @@ async function renameReviewerFile(page, wizard, fileName, newName) {
     await expect(dialog.getByRole('textbox')).toHaveCount(1);
     await expect(dialog.locator('input[type="file"]')).toHaveCount(0);
     await expect(dialog.locator('select, input[type="checkbox"], input[type="radio"]')).toHaveCount(0);
-    await expect(editWindow.cancelButton()).toBeVisible();
+    await expect(editWindow.cancelLink()).toBeVisible();
     await expect(editWindow.saveButton()).toBeVisible();
+    return editWindow;
+}
+
+/** Rename a "Reviewer Files" row through "Edit" and "Save": the window closes and the row shows the new name. */
+async function renameReviewerFile(page, wizard, fileName, newName) {
+    const editWindow = await openReviewerFileEdit(page, wizard, fileName);
     await editWindow.nameBox().fill(newName);
     await editWindow.save();
     await expect(wizard.reviewerFileRow(newName)).toBeVisible({timeout: 30_000});
+}
+
+/** The editor's review window is headed `heading` and its "Reviewer Files" lists `names`, the newest first. */
+async function expectReviewWindow(win, heading, names) {
+    await expect(win.getByRole('heading', {name: heading, exact: true})).toBeVisible();
+    await expect(win).toContainText('Reviewer Files');
+    await expect(reviewWindowFiles(win)).toHaveText(names.map((name) => new RegExp(name)), {timeout: 30_000});
+}
+
+/** Set a reviewer row's due date in its "Edit" window, as the Journal Manager on a fresh load of the workflow. */
+async function setDueDate(page, workflow, row, field, date) {
+    await page.reload();
+    await workflow.expectOpen();
+    const editModal = await openEditReview(page, row);
+    await pickDate(page, editModal, field, date);
+    await saveEditReview(page, editModal);
 }
 
 /** The reviewer's header "Tasks" rows reading "Review pending." for the title (the caller closes). */
@@ -270,6 +268,32 @@ async function openReviewPendingRows(page, title) {
     const tasks = new TasksPanel(page);
     await tasks.open();
     return {tasks, rows: tasks.row('Review pending.').filter({hasText: title})};
+}
+
+/** S13's parked tests: a journal with a competing-interests policy and a request open on step 1. */
+async function seedPolicyJournal({asUser, ojsApi}, tag) {
+    const manager = `mgr${tag}`;
+    const reviewer = `rev${tag}`;
+    const author = `au${tag}`;
+    await ojsApi.createContext({
+        tag,
+        review: {competingInterests: `Reviewers disclose every competing interest for ${tag}.`},
+        users: [
+            {username: manager, roles: ['manager']},
+            {username: author, roles: ['author']},
+            {username: reviewer, roles: ['externalReviewer'], givenName: 'Candid', familyName: `Reviewer${tag}`},
+        ],
+    });
+    const {submissionId} = await seedInReview(ojsApi, tag, {
+        context: tag,
+        submitter: author,
+        reviewers: [{username: reviewer, status: 'invited'}],
+    });
+    const page = await (await asUser(reviewer)).newPage();
+    const wizard = new ReviewWizardPage(page, tag);
+    await wizard.goto(submissionId);
+    await wizard.expectStep(1);
+    return {page, wizard, submissionId, manager, tag};
 }
 
 // Traces are kept for this file's failures (docs/tracking/ci-triage.md flake
@@ -296,10 +320,10 @@ test.describe('reviewer\'s review', () => {
             const list = new ReviewerAssignmentsPage(page, JOURNAL);
             await list.expectSettled();
             await expect(list.heading()).toHaveText(/^Action Required by me \(\d+\)\s*$/);
-            await expect(page).toHaveTitle(/^Submissions/);
+            await expect(page).toHaveTitle('Submissions | Journal of Public Knowledge');
 
             // The sidebar: the six views as count then name, in order, and
-            // nothing else but "Start A New Submission".
+            // nothing else (the seventh link is the group's own toggle).
             await expect(list.viewLinks()).toHaveText([
                 /^\s*\d+\s+Action Required by me\s*$/,
                 /^\s*\d+\s+All assignments\s*$/,
@@ -310,9 +334,9 @@ test.describe('reviewer\'s review', () => {
             ]);
             expect(await list.viewCount('actionRequired')).toBeGreaterThanOrEqual(1);
             expect(await list.viewCount('all')).toBeGreaterThanOrEqual(1);
-            await expect(list.startNewSubmissionLink).toBeVisible();
             await expect(list.sidebar.getByRole('region')).toHaveCount(1);
-            await expect(list.sidebarLinks()).toHaveCount(8);
+            await expect(list.sidebarLinks()).toHaveCount(7);
+            await expect(list.startNewSubmissionLink).toHaveCount(0);
 
             // The row: ID, title, the sentence with its date, one button, no
             // menu; the table has no bulk controls.
@@ -336,9 +360,31 @@ test.describe('reviewer\'s review', () => {
             }
             await expect(filters.getByRole('button', {name: 'Clear Filters', exact: true})).toBeVisible();
             await expect(filters.getByRole('button', {name: 'Apply Filters', exact: true})).toBeVisible();
-            await list.closeFilters(filters);
-            await expect(list.heading()).toBeVisible();
-            await expect(list.appliedFiltersText()).toHaveCount(0);
+            await expect(list.appliedFilterControls()).toHaveCount(0);
+
+            // A filter applied is named above the table with its X and "Clear
+            // Filters", on the next view and after a reload too, until its X
+            // is pressed (that the rows never follow it is A1, not judged).
+            const applied = 'Section: Reviews';
+            await filters.getByRole('checkbox', {name: 'Reviews', exact: true}).check();
+            await list.applyFilters(filters);
+            await list.expectFilterApplied(applied);
+            await list.selectView('all');
+            await list.expectFilterApplied(applied);
+            await page.reload();
+            await list.expectSettled();
+            await list.expectFilterApplied(applied);
+            await list.filterRemoveButton(applied).click();
+            await expect(list.appliedFilterControls()).toHaveCount(0);
+
+            // A phrase typed stays in the box over a reload and is gone on
+            // the next view.
+            await list.search('harvest');
+            await page.reload();
+            await list.expectSettled();
+            await expect(list.searchBox).toHaveValue('harvest');
+            await list.selectView('completed');
+            await expect(list.searchBox).toHaveValue('');
 
             // Control: a reviewer-only account has no "Editor Dashboard" group.
             await expect(list.reviewerGroup).toBeVisible();
@@ -382,21 +428,22 @@ test.describe('reviewer\'s review', () => {
         const details = await wizard.openSubmissionDetails();
         await expect(details).toContainText(title);
         await expect(details).toContainText(`Seeded abstract for ${tag}.`);
-        await expect(details).not.toContainText('Authors');
+        await expect(details).not.toContainText(AUTHOR_NAME);
         await details.getByRole('button', {name: 'Close', exact: true}).click();
         await expect(details).toBeHidden({timeout: 30_000});
 
         // "About Due Dates".
         const dueDates = await wizard.openAboutDueDates();
+        await expect(dueDates).toContainText(DUE_DATES_TEXT);
         await wizard.closeDialog(dueDates);
 
         // The privacy box's words link to the journal's privacy page;
         // accepting without the box is refused and the step stays.
         await expect(wizard.privacyStatementLink).toHaveAttribute('href', /\/about\/privacy/);
         await wizard.acceptButton.click();
-        await expect(page.locator('label.error').filter({hasText: 'This field is required.'})).toBeVisible({
-            timeout: 30_000,
-        });
+        const consent = wizard.privacyBox.locator('xpath=ancestor::*[contains(concat(" ", @class, " "), " section ")][1]');
+        await expect(consent.locator('label.error')).toHaveText(REQUIRED, {timeout: 30_000});
+        await expect(page.locator('#reviewStep1Form label.error')).toHaveCount(1);
         await wizard.expectStep(1);
         await expect(wizard.acceptButton).toBeVisible();
 
@@ -404,13 +451,14 @@ test.describe('reviewer\'s review', () => {
         await wizard.accept();
         await expect(page.getByText(NO_GUIDELINES)).toBeVisible();
 
-        // The wizard remembers step 2; step 1 now offers "Save and continue".
+        // The wizard remembers step 2; step 1 now offers "Save and continue" alone.
         await page.reload();
         await wizard.expectOpen(title);
         await wizard.expectStep(2);
         await wizard.selectStep(1);
         await expect(wizard.saveAndContinueButton).toBeVisible();
         await expect(wizard.acceptButton).toHaveCount(0);
+        await expect(wizard.declineLink).toHaveCount(0);
 
         // Control: with step 2 reached, ?step=2 opens it and ?step=3 falls back to it.
         await wizard.goto(submissionId, {step: 2});
@@ -436,12 +484,14 @@ test.describe('reviewer\'s review', () => {
         await workflow.gotoEditorial(submissionId);
         const editorRow = workflow.panelRow('Reviewers', REVIEWER_NAME);
         await expect(editorRow).toContainText('Request Accepted');
-        const history = await openHistory(editorPage, editorRow);
-        await expect(historyLine(history, 'Request Accepted')).toHaveText(DATE);
+        const history = await openReviewHistory(editorPage, editorRow);
+        await expect
+            .poll(() => historyLines(history))
+            .toContainEqual(expect.stringMatching(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2} [AP]M Confirm$/));
         await closeSideWindow(history);
         await expectLogged(
             editorPage,
-            `The round 1 review assigned to ${REVIEWER_NAME} for submission ${submissionId} has been accepted.`
+            `${REVIEWER_NAME} has accepted the round 1 review for submission ${submissionId}.`
         );
     });
 
@@ -449,17 +499,10 @@ test.describe('reviewer\'s review', () => {
         test.slow();
         test.setTimeout(240_000);
         const tag = makeTag('s3', testInfo);
-        const {submissionId} = await seedInReview(ojsApi, tag, {
-            reviewers: [{username: REVIEWER, status: 'invited'}],
+        const {submissionId, title} = await seedInReview(ojsApi, tag, {
+            rounds: [{reviewers: [{username: REVIEWER, status: 'invited'}], files: [ROUND_FILE]}],
         });
-        const reason = `Declining for ${tag}`;
-
-        // Editor: one file into the round, ticked for Julia.
-        const editorPage = await (await asUser(EDITOR)).newPage();
-        const workflow = new WorkflowPage(editorPage, JOURNAL);
-        await workflow.gotoEditorial(submissionId);
-        await uploadRoundFiles(editorPage, [FIXTURE_PDF]);
-        await grantFilesToReviewer(editorPage, workflow, REVIEWER_NAME, [FIXTURE_PDF_NAME]);
+        const reason = `No time this month ${tag}`;
 
         // Julia: the file's link on step 1 downloads for her (the control of
         // the refusal below).
@@ -505,12 +548,14 @@ test.describe('reviewer\'s review', () => {
 
         // The editor's side: the mail with the edited message, the row, the log.
         await pkpMail.find({to: EDITOR_MAIL, subject: 'Unable to Review', contains: reason});
+        const editorPage = await (await asUser(EDITOR)).newPage();
+        const workflow = new WorkflowPage(editorPage, JOURNAL);
         await workflow.gotoEditorial(submissionId);
         const editorRow = workflow.panelRow('Reviewers', REVIEWER_NAME);
         await expect(statusTitle(editorRow)).toHaveText('Request Declined');
         await expectLogged(
             editorPage,
-            `The round 1 review assigned to ${REVIEWER_NAME} for submission ${submissionId} has been declined.`
+            `${REVIEWER_NAME} has declined the round 1 review for submission ${submissionId}.`
         );
 
         // "Resend Review Request" reopens the request as unanswered.
@@ -532,6 +577,16 @@ test.describe('reviewer\'s review', () => {
         await expect(wizard.declineLink).toBeVisible();
         await expect(wizard.acceptButton).toBeVisible();
 
+        // The message emptied: a second "Unable to Review" goes out, its body
+        // the prefilled text (the first one is the newest until it arrives).
+        const declines = {to: EDITOR_MAIL, subject: 'Unable to Review', contains: title};
+        expect(await pkpMail.count(declines)).toBe(1);
+        await wizard.decline({replace: ''});
+        await expect.poll(() => pkpMail.count(declines), {timeout: 30_000}).toBe(2);
+        const emptied = await pkpMail.fullMessage((await pkpMail.find(declines)).ID);
+        expect(emptied.Text.replace(/\s+/g, ' ')).toContain('I am afraid that at this time I am unable to review the submission,');
+        expect(emptied.Text).not.toContain('No time this month');
+
         // Control: the submission is in none of the second reviewer's views.
         const paulList = new ReviewerAssignmentsPage(paulPage, JOURNAL);
         await paulList.expectInViews(tag, []);
@@ -541,21 +596,21 @@ test.describe('reviewer\'s review', () => {
         test.slow();
         const tag = makeTag('s4', testInfo);
         const {submissionId} = await seedInReview(ojsApi, tag, {
-            reviewers: [{username: REVIEWER, status: 'accepted'}],
+            rounds: [{reviewers: [{username: REVIEWER, status: 'accepted'}], files: [ROUND_FILE]}],
             participants: [
                 {username: EDITOR, role: 'sectionEditor'},
                 {username: FUNDING, role: 'funding'},
             ],
         });
 
-        // Editor: two files into the round, one of them ticked for Julia.
+        // The round's first file is ticked for Julia; the editor adds a
+        // second one, which stays unticked for her.
         const editorPage = await (await asUser(EDITOR)).newPage();
         const workflow = new WorkflowPage(editorPage, JOURNAL);
         await workflow.gotoEditorial(submissionId);
-        await uploadRoundFiles(editorPage, [FIXTURE_PDF, SECOND_FIXTURE]);
+        await uploadRoundFiles(editorPage, [SECOND_FIXTURE]);
         await expect(workflow.panelRow('Files for Review', FIXTURE_PDF_NAME)).toBeVisible();
         await expect(workflow.panelRow('Files for Review', SECOND_FIXTURE_NAME)).toBeVisible();
-        await grantFilesToReviewer(editorPage, workflow, REVIEWER_NAME, [FIXTURE_PDF_NAME]);
 
         // Reviewer: the ticked file is on step 1 (name, date, component) and downloads.
         const page = await (await asUser(REVIEWER)).newPage();
@@ -566,6 +621,7 @@ test.describe('reviewer\'s review', () => {
         const fileRow = wizard.reviewFilesGrid(1).getByRole('row').filter({hasText: FIXTURE_PDF_NAME});
         await expect(fileRow).toContainText(GRID_DATE);
         await expect(fileRow).toContainText('Article Text');
+        await expect(wizard.reviewFilesGrid(1).locator('tr.gridRow')).toHaveCount(1);
         await expect(wizard.reviewFilesGrid(1)).not.toContainText(SECOND_FIXTURE_NAME);
         const fileHref = await wizard.reviewFileLink(1, FIXTURE_PDF_NAME).getAttribute('href');
         const download = await wizard.downloadReviewFile(1, FIXTURE_PDF_NAME);
@@ -601,10 +657,16 @@ test.describe('reviewer\'s review', () => {
             await expectFileAddressRefused(other, fileHref, ACCESS_DENIED);
             await other.close();
         }
+
+        // The Section Editor not assigned to the submission: no file, and a
+        // sentence of its own.
+        const outsider = await (await asUser(ADDED_EDITOR)).newPage();
+        await expectFileAddressRefused(outsider, fileHref, NO_STAGE_ACCESS);
     });
 
-    test('S5: save a review for later', async ({asUser, browser, baseURL, ojsApi, pkpMail}, testInfo) => {
+    test('S5: save a review for later', async ({asUser, ojsApi, pkpMail}, testInfo) => {
         test.slow();
+        test.setTimeout(240_000);
         // A scratch journal: the save's "Your changes have been saved." is a
         // server-fed toast, which a parallel test signed in as the same
         // roster reviewer can drain (patterns.md parallel lesson 2).
@@ -627,10 +689,13 @@ test.describe('reviewer\'s review', () => {
             participants: [{username: editor, role: 'sectionEditor'}],
             reviewers: [{username: reviewer, status: 'accepted'}],
         });
-        const publicText = `Public review text ${tag}`;
-        const privateText = `Private review text ${tag}`;
+        const publicText = 'Sound method, thin data.';
+        const privateText = 'Check the second table.';
 
+        // The Login page object counts the page's requests for endSession()
+        // below, so it is built before the page's first address.
         const page = await (await asUser(reviewer)).newPage();
+        const login = new LoginPage(page);
         const wizard = new ReviewWizardPage(page, tag);
         await wizard.goto(submissionId);
         await walkToStep3(wizard);
@@ -659,7 +724,7 @@ test.describe('reviewer\'s review', () => {
         await wizard.chooseRecommendation('Revisions Required');
 
         // "Cancel" on the confirmation leaves step 3 as it was.
-        await wizard.pressSubmitReview();
+        await expect(await wizard.pressSubmitReview()).toContainText(SUBMIT_QUESTION);
         await wizard.answerSubmitConfirm('Cancel');
         await wizard.expectStep(3);
         await expect(wizard.commentsBody).toContainText(publicText);
@@ -672,37 +737,56 @@ test.describe('reviewer\'s review', () => {
         await saved;
         await wizard.expectStep(3);
 
-        // A new session: the row still says "Finish review" and the wizard
-        // opens on step 3 with both texts and the choice restored.
-        const context = await anonymousContext(browser, baseURL);
-        const page2 = await context.newPage();
-        try {
-            await signInAtContext(page2, tag, reviewer, getPassword(reviewer));
-            const list = new ReviewerAssignmentsPage(page2, tag);
-            await list.goto('actionRequired');
-            const row = list.row(tag);
-            await expect(row).toContainText(/Please complete this review by \d{4}-\d{2}-\d{2}/);
-            await expect(list.rowAction(row, 'Finish review')).toBeVisible();
-            const wizard2 = new ReviewWizardPage(page2, tag);
-            await wizard2.goto(submissionId);
-            await wizard2.expectStep(3);
-            await expect(wizard2.commentsBody).toContainText(publicText);
-            await expect(wizard2.privateCommentsBody).toContainText(privateText);
-            await expect(wizard2.recommendationSelect.locator('option:checked')).toHaveText('Revisions Required');
-        } finally {
-            await context.close();
-        }
-
-        // Control: the save mailed the editor nothing and left the row's
-        // status alone (the row's Review Details window does show the draft
-        // at once, Rule 13; this scenario does not read it). The save's own
-        // response bounds the mail read (any mail would have left during
-        // that request), and the editor's row still reads "Request Accepted".
-        expect(await pkpMail.count({to: `${editor}@mail.test`, subject: 'Review complete'})).toBe(0);
+        // The editor's "Review Details" window meanwhile: neither text, and
+        // its "Recommendation" list set to the saved choice.
         const editorPage = await (await asUser(editor)).newPage();
         const workflow = new WorkflowPage(editorPage, tag);
         await workflow.gotoEditorial(submissionId);
-        await expect(workflow.panelRow('Reviewers', reviewerName)).toContainText('Request Accepted');
+        const editorRow = workflow.panelRow('Reviewers', reviewerName);
+        const draft = await openReviewDetailsFromMenu(editorPage, editorRow);
+        await expect(draft.locator('select[name="recommendation"] option:checked')).toHaveText('Revisions Required');
+        await expect(draft).toContainText('Reviewer Files');
+        await expect(draft).not.toContainText(publicText);
+        await expect(draft).not.toContainText(privateText);
+        await closeReviewWindow(editorPage, draft);
+
+        // Signed out, and in again on the journal's Login page with "Keep me
+        // logged in" left ticked: the row still says "Finish review" and the
+        // wizard opens on step 3 with both texts and the choice restored.
+        const list = new ReviewerAssignmentsPage(page, tag);
+        await list.goto('actionRequired');
+        await new UserMenu(page).logout();
+        await page.goto(login.contextUrl(tag, '/login'));
+        await expect(login.rememberMeCheckbox).toBeChecked();
+        await login.signIn(reviewer, getPassword(reviewer));
+        await list.goto('actionRequired');
+        const row = list.row(tag);
+        await expect(row).toContainText(/Please complete this review by \d{4}-\d{2}-\d{2}/);
+        await list.openWizard(row, 'Finish review');
+        await wizard.expectStep(3);
+        await expect(wizard.commentsBody).toHaveText(publicText);
+        await expect(wizard.privateCommentsBody).toHaveText(privateText);
+        await expect(recommendation).toHaveText('Revisions Required');
+
+        // The session ended while the review is open: its cookie gone, the
+        // "Keep me logged in" one kept; the text typed next is saved all the
+        // same and is there after a reload.
+        const ended = await login.endSession();
+        expect(ended.session, 'the session cookie removed').not.toBeNull();
+        expect(ended.remember, 'the "Keep me logged in" cookie kept').not.toBeNull();
+        const changedText = 'Sound method, short title.';
+        await wizard.typeComments(changedText, {replace: true});
+        await wizard.saveForLater();
+        await page.reload();
+        await wizard.expectStep(3);
+        await expect(wizard.commentsBody).toHaveText(changedText);
+
+        // Control: neither save mailed the editor (each save's own answer
+        // bounds the read: any mail would have left during that request),
+        // and the editor's row still reads "Request Accepted".
+        expect(await pkpMail.count({to: `${editor}@mail.test`, subject: 'Review complete'})).toBe(0);
+        await workflow.gotoEditorial(submissionId);
+        await expect(statusTitle(editorRow)).toHaveText('Request Accepted');
     });
 
     test('S6: submit a free-form review', {tag: '@smoke'}, async ({asUser, ojsApi, pkpMail}, testInfo) => {
@@ -742,7 +826,7 @@ test.describe('reviewer\'s review', () => {
         await walkToStep3(wizard);
         await wizard.expectReviewFilesSettled(3);
         await wizard.expectReviewerFilesSettled();
-        await expect(wizard.discussionsAddButton).toBeVisible();
+        await expect(wizard.addDiscussionLink).toBeVisible({timeout: 30_000});
         await wizard.expectOrder(3, [
             'Review Files',
             'Enter (or paste) your review of this submission into the form below.',
@@ -752,7 +836,8 @@ test.describe('reviewer\'s review', () => {
             'Reviewer Files',
             'No Files',
             DISCUSSIONS,
-            'Add',
+            'Add discussion',
+            'No Items',
             'Recommendation',
             'Go Back',
             'Save for Later',
@@ -764,7 +849,7 @@ test.describe('reviewer\'s review', () => {
         // the second upload's wizard asks nothing about which listed file it
         // revises (no revision list on "1. Upload File", where the editor's
         // wizard asks it, nor a file-type list; read with its tabs and file
-        // box on screen) and lists a second row beside the first, which stays.
+        // box on screen) and lists a row above the first, which stays.
         const firstFile = `review-notes-${tag}.txt`;
         const secondFile = `review-table-${tag}.txt`;
         const renamed = 'Annotated manuscript';
@@ -779,10 +864,8 @@ test.describe('reviewer\'s review', () => {
         await expect(secondUpload.locator('select[id^="revisedFileId"]')).toHaveCount(0);
         await expect(wizard.uploadGenreSelect(secondUpload)).toHaveCount(0);
         await wizard.finishReviewerUpload(secondUpload, secondFile);
-        const fileRows = wizard.reviewerFilesGrid.locator('tbody tr.gridRow');
-        await expect(fileRows).toHaveCount(2);
-        await expect(wizard.reviewerFileRow(firstFile)).toBeVisible();
-        await expect(wizard.reviewerFileRow(secondFile)).toBeVisible();
+        const fileRows = wizard.reviewerFileRows();
+        await expect(fileRows).toHaveText([new RegExp(secondFile), new RegExp(firstFile)]);
 
         // On the first file's row, "Edit" renames it: the row shows the new
         // name at once and again after a reload.
@@ -793,29 +876,51 @@ test.describe('reviewer\'s review', () => {
         await wizard.expectStep(3);
         await wizard.expectReviewerFilesSettled();
         await expect(wizard.reviewerFileRow(renamed)).toBeVisible({timeout: 30_000});
-        await expect(wizard.reviewerFileRow(secondFile)).toBeVisible();
-        await expect(fileRows).toHaveCount(2);
+        await expect(fileRows).toHaveText([new RegExp(secondFile), new RegExp(renamed)]);
+
+        // "Edit" left without a save: "Cancel" asks nothing, "Close" asks the
+        // browser's question ("OK" leaves), an emptied name is refused under
+        // the box; the row keeps its name each time.
+        const draftName = 'Draft name';
+        const asked = recordBrowserDialogs(page);
+        const cancelled = await openReviewerFileEdit(page, wizard, renamed);
+        await cancelled.nameBox().fill(draftName);
+        await cancelled.cancel();
+        expect(asked.messages, '"Cancel" asks nothing').toEqual([]);
+        await expect(fileRows).toHaveText([new RegExp(secondFile), new RegExp(renamed)]);
+        const closed = await openReviewerFileEdit(page, wizard, renamed);
+        await closed.nameBox().fill(draftName);
+        await closed.closeButton().click();
+        await expect.poll(() => asked.messages).toEqual([LEAVE_QUESTION]);
+        await closed.expectClosed();
+        await expect(fileRows).toHaveText([new RegExp(secondFile), new RegExp(renamed)]);
+        const emptied = await openReviewerFileEdit(page, wizard, renamed);
+        await emptied.nameBox().fill('');
+        await emptied.saveButton().click();
+        await expect(emptied.fieldError(REQUIRED)).toBeVisible({timeout: 30_000});
+        await emptied.cancel();
+        await expect(fileRows).toHaveText([new RegExp(secondFile), new RegExp(renamed)]);
+        asked.stop();
 
         // The editor's "Review Details" before the submit: the first Section
-        // Editor's menu of the Reviewer's row, "Review Details": its
-        // "Reviewer Files" lists both files (the first by its new name).
+        // Editor's menu of the Reviewer's row, "Review Details": the window
+        // is headed so and its "Reviewer Files" lists both files (the first
+        // by its new name).
         const editorPage = await (await asUser(EDITOR)).newPage();
         const workflow = new WorkflowPage(editorPage, JOURNAL);
         await workflow.gotoEditorial(submissionId);
         const rowBefore = workflow.panelRow('Reviewers', REVIEWER_NAME);
         await expect(statusTitle(rowBefore)).toHaveText('Request Accepted', {timeout: 30_000});
         const detailsBefore = await openReviewDetailsFromMenu(editorPage, rowBefore);
-        const filesBefore = detailsBefore.getByRole('table', {name: 'Reviewer Files'});
-        await expect(filesBefore.getByRole('rowheader', {name: renamed, exact: true})).toBeVisible({timeout: 30_000});
-        await expect(filesBefore.getByRole('rowheader', {name: secondFile, exact: true})).toBeVisible();
-        await expect(filesBefore.getByRole('rowheader')).toHaveCount(2);
-        await closeReviewDetails(editorPage, detailsBefore);
+        await expectReviewWindow(detailsBefore, `Review Details: ${title}`, [secondFile, renamed]);
+        await closeReviewWindow(editorPage, detailsBefore);
 
         // The submit.
         await wizard.typeComments(`Sound method, thin data. ${tag}`);
         await wizard.typePrivateComments(`Check the second table. ${tag}`);
         await wizard.chooseRecommendation('Revisions Required');
-        await wizard.submitReview();
+        await expect(await wizard.pressSubmitReview()).toContainText(SUBMIT_QUESTION);
+        await wizard.answerSubmitConfirm('OK');
         await wizard.expectCompleted();
 
         // Step 4: the heading, the thank-you text and the discussions panel
@@ -824,7 +929,7 @@ test.describe('reviewer\'s review', () => {
         await expect(panel.getByRole('heading', {name: 'Review Submitted'})).toBeVisible();
         await expect(panel.getByRole('paragraph').first()).toHaveText(THANK_YOU);
         await expect(panel.getByText(DISCUSSIONS)).toBeVisible({timeout: 30_000});
-        await expect(panel.getByRole('button', {name: 'Add', exact: true})).toBeVisible();
+        await expect(panel.getByRole('link', {name: 'Add discussion', exact: true})).toBeVisible();
 
         // All four tabs open; step 3's buttons are disabled (read on a typed
         // ?step=3 load, screen notes pC).
@@ -870,22 +975,20 @@ test.describe('reviewer\'s review', () => {
         await expect(editorTasks.dialog()).not.toContainText(tag);
         await editorTasks.close();
 
-        // The editor's row and the activity log.
+        // The editor's row, "Review Viewed" since the window was opened
+        // before the submit, and the activity log.
         await workflow.gotoEditorial(submissionId);
         const reviewerRow = workflow.panelRow('Reviewers', REVIEWER_NAME);
-        await expect(reviewerRow).toContainText('Review Submitted');
-        // Its "Read Review" opens "Review Details", listing both files under
-        // "Reviewer Files" (the first by its new name).
-        const details = await openReviewDetails(editorPage, reviewerRow);
-        await awaitReviewDetailsSettled(details);
-        const detailsFiles = details.getByRole('table', {name: 'Reviewer Files'});
-        await expect(detailsFiles.getByRole('rowheader', {name: renamed, exact: true})).toBeVisible({timeout: 30_000});
-        await expect(detailsFiles.getByRole('rowheader', {name: secondFile, exact: true})).toBeVisible();
-        await expect(detailsFiles.getByRole('rowheader')).toHaveCount(2);
-        await closeReviewDetails(editorPage, details);
+        await expect(statusTitle(reviewerRow)).toHaveText('Review Viewed', {timeout: 30_000});
+        await expect(reviewerRow).toContainText(/Recommendation:\s*Revisions Required/);
+        // Its "Read Review" window lists both files under "Reviewer Files"
+        // (the first by its new name).
+        const details = await openReadReview(editorPage, reviewerRow);
+        await expectReviewWindow(details, `Review: ${title}`, [secondFile, renamed]);
+        await closeReviewWindow(editorPage, details);
         await expectLogged(
             editorPage,
-            `The round 1 review assigned to ${REVIEWER_NAME} for submission ${submissionId} has been completed.`
+            `${REVIEWER_NAME} has completed the review for the round 1 review for submission ${submissionId}.`
         );
 
         // A review submitted in French: the second Reviewer saves step 3 in
@@ -957,10 +1060,11 @@ test.describe('reviewer\'s review', () => {
             reviewers: [{username: REVIEWER, status: 'accepted'}],
         });
         const secondTag = makeTag('s7b', testInfo);
-        const {submissionId: secondId} = await seedInReview(ojsApi, secondTag, {
+        const {submissionId: secondId, title: secondTitle} = await seedInReview(ojsApi, secondTag, {
             reviewers: [{username: REVIEWER, status: 'accepted'}],
         });
         const fileName = `reviewer-${secondTag}.txt`;
+        const halfWayFile = `halfway-${secondTag}.txt`;
 
         const page = await (await asUser(REVIEWER)).newPage();
         const wizard = new ReviewWizardPage(page, JOURNAL);
@@ -975,12 +1079,24 @@ test.describe('reviewer\'s review', () => {
         await expect(wizard.recommendationError).toHaveText('This field is required.', {timeout: 30_000});
         await wizard.expectStep(3);
 
-        // On the same page, a recommendation, and the empty review goes
-        // through (Rule 13, scenario 7; A7 is only the journal's sentence).
+        // On the same page, a recommendation: the mark stays beside it, and
+        // the empty review goes through (A7 is only the journal's sentence).
         await wizard.chooseRecommendation('Decline Submission');
-        await wizard.submitReview();
+        await wizard.pressSubmitReview();
+        await expect(wizard.recommendationSelect.locator('option:checked')).toHaveText('Decline Submission');
+        await expect(wizard.recommendationError).toHaveText(REQUIRED);
+        await expect(wizard.recommendationError).toBeVisible();
+        await wizard.answerSubmitConfirm('OK');
         await wizard.expectCompleted();
         await pkpMail.find({to: EDITOR_MAIL, subject: 'Review complete', contains: tag});
+
+        // The editor's row on the first submission.
+        const editorPage = await (await asUser(EDITOR)).newPage();
+        const workflow = new WorkflowPage(editorPage, JOURNAL);
+        await workflow.gotoEditorial(submissionId);
+        const firstRow = workflow.panelRow('Reviewers', REVIEWER_NAME);
+        await expect(statusTitle(firstRow)).toHaveText('Review Submitted', {timeout: 30_000});
+        await expect(firstRow).toContainText(/Recommendation:\s*Decline Submission/);
 
         // "Upload File" on the second request: the three-step wizard with no
         // file-type question; the file lists with "Edit" and "Delete" in place
@@ -1002,24 +1118,47 @@ test.describe('reviewer\'s review', () => {
         await expect(actions.getByRole('link', {name: 'Edit', exact: true})).toBeVisible();
         await expect(actions.getByRole('link', {name: 'Delete', exact: true})).toBeVisible();
 
-        // A file alone: the submit goes through the same way.
+        // The upload left half-way, a second file attached on "1. Upload
+        // File": "Cancel" takes it back (read after a reload); "Close" asks
+        // nothing and the list on screen still shows the first file alone.
+        const asked = recordBrowserDialogs(page);
+        const cancelledUpload = await wizard.openReviewerUploadWizard();
+        await wizard.attachReviewerFile(cancelledUpload, halfWayFile);
+        await wizard.leaveReviewerUpload(cancelledUpload, 'Cancel');
+        await wizard.goto(secondId, {step: 3});
+        await wizard.expectStep(3);
+        await wizard.expectReviewerFilesSettled();
+        await expect(wizard.reviewerFileRows()).toHaveText([new RegExp(fileName)]);
+        const closedUpload = await wizard.openReviewerUploadWizard();
+        await wizard.attachReviewerFile(closedUpload, halfWayFile);
+        await wizard.leaveReviewerUpload(closedUpload, 'Close');
+        expect(asked.messages, 'neither way out asks').toEqual([]);
+        asked.stop();
+        await expect(wizard.reviewerFileRows()).toHaveText([new RegExp(fileName)]);
+
+        // The file is there all the same: in the editor's "Review Details",
+        // and on the reviewer's list after a reload, above the first.
+        await workflow.gotoEditorial(secondId);
+        const editorRow = workflow.panelRow('Reviewers', REVIEWER_NAME);
+        const meanwhile = await openReviewDetailsFromMenu(editorPage, editorRow);
+        await expectReviewWindow(meanwhile, `Review Details: ${secondTitle}`, [halfWayFile, fileName]);
+        await closeReviewWindow(editorPage, meanwhile);
+        await page.reload();
+        await wizard.expectStep(3);
+        await wizard.expectReviewerFilesSettled();
+        await expect(wizard.reviewerFileRows()).toHaveText([new RegExp(halfWayFile), new RegExp(fileName)]);
+
+        // Files and no text: the submit goes through the same way.
         await wizard.chooseRecommendation('Decline Submission');
         await wizard.submitReview();
         await wizard.expectCompleted();
         await pkpMail.find({to: EDITOR_MAIL, subject: 'Review complete', contains: secondTag});
 
-        // The editor's "Review Details" lists the uploaded file under
-        // "Reviewer Files".
-        const editorPage = await (await asUser(EDITOR)).newPage();
-        const workflow = new WorkflowPage(editorPage, JOURNAL);
+        // The editor's "Read Review" lists both files under "Reviewer Files".
         await workflow.gotoEditorial(secondId);
-        const editorRow = workflow.panelRow('Reviewers', REVIEWER_NAME);
-        await expect(editorRow).toContainText('Review Submitted');
-        const details = await openReviewDetails(editorPage, editorRow);
-        await awaitReviewDetailsSettled(details);
-        await expect(details).toContainText('Reviewer Files');
-        await expect(details).toContainText(fileName, {timeout: 30_000});
-        await closeReviewDetails(editorPage, details);
+        const details = await openReadReview(editorPage, editorRow);
+        await expectReviewWindow(details, `Review: ${secondTitle}`, [halfWayFile, fileName]);
+        await closeReviewWindow(editorPage, details);
 
         // Control: the editor's own "Upload Review File" wizard asks for the
         // file type, unlike the reviewer's.
@@ -1165,6 +1304,28 @@ test.describe('reviewer\'s review', () => {
         await wizard.chooseRecommendation('Accept Submission');
         await wizard.submitReview();
         await wizard.expectCompleted();
+
+        // The form after the submit: the text box shows its answer and takes
+        // no typing; the other three show theirs and are disabled.
+        await wizard.selectStep(3);
+        await expect(wizard.formTextField).toHaveValue(changed);
+        await expect(wizard.formTextField).not.toBeEditable();
+        await wizard.formTextField.click();
+        await page.keyboard.type('x');
+        await expect(wizard.formTextField).toHaveValue(changed);
+        await expect(wizard.formRadio('Yes')).toBeChecked();
+        await expect(wizard.formCheckbox('Figures')).toBeChecked();
+        await expect(wizard.formCheckbox('Tables')).not.toBeChecked();
+        await expect(wizard.formDropdown.locator('option:checked')).toHaveText('Biology');
+        for (const control of [
+            wizard.formRadio('Yes'),
+            wizard.formRadio('No'),
+            wizard.formCheckbox('Figures'),
+            wizard.formCheckbox('Tables'),
+            wizard.formDropdown,
+        ]) {
+            await expect(control).toBeDisabled();
+        }
     });
 
     test('S9: restricted file access', async ({asUser, ojsApi}, testInfo) => {
@@ -1173,6 +1334,7 @@ test.describe('reviewer\'s review', () => {
         const manager = `mgr${tag}`;
         const reviewer = `rev${tag}`;
         const anonReviewer = `anon${tag}`;
+        const outsideEditor = `ed${tag}`;
         const author = `au${tag}`;
         const authorFamily = `Author${tag}`;
         const AGENCY = 'Agency Alpha';
@@ -1182,6 +1344,7 @@ test.describe('reviewer\'s review', () => {
             metadata: {agencies: 'request'},
             users: [
                 {username: manager, roles: ['manager']},
+                {username: outsideEditor, roles: ['editor']},
                 {username: author, roles: ['author'], givenName: 'Open', familyName: authorFamily},
                 {username: reviewer, roles: ['externalReviewer'], givenName: 'Restricted', familyName: `Reviewer${tag}`},
                 {username: anonReviewer, roles: ['externalReviewer'], givenName: 'Hidden', familyName: `Reviewer${tag}`},
@@ -1190,22 +1353,28 @@ test.describe('reviewer\'s review', () => {
         const {submissionId, title} = await seedInReview(ojsApi, tag, {
             context: tag,
             submitter: author,
-            reviewers: [
-                {username: reviewer, status: 'invited'},
-                {username: anonReviewer, status: 'invited'},
-            ],
+            rounds: [{
+                reviewers: [
+                    {username: reviewer, status: 'invited'},
+                    {username: anonReviewer, status: 'invited'},
+                ],
+                files: [ROUND_FILE],
+            }],
             extra: {supportingAgencies: [AGENCY]},
         });
 
-        // Manager: one file into the round, ticked for the first reviewer;
-        // the second reviewer's review type set to "Anonymous
-        // Reviewer/Anonymous Author" in the row's "Edit" window (the review
-        // method is no seed key, footnote s).
+        // Manager: "Date (Short)" set to day.month.year on Settings › Website
+        // › Setup › "Date & Time", and the second reviewer's review type set
+        // to "Anonymous Reviewer/Anonymous Author" in the row's "Edit" window
+        // (neither is a seed key, footnote s).
         const managerPage = await (await asUser(manager)).newPage();
+        const website = new WebsiteSettings(managerPage, tag);
+        await website.goto();
+        const dates = await website.open('dateTime');
+        await dates.group('dateFormatShort').locator('input[value="d.m.Y"]').check();
+        await dates.save();
         const workflow = new WorkflowPage(managerPage, tag);
         await workflow.gotoEditorial(submissionId);
-        await uploadRoundFiles(managerPage, [FIXTURE_PDF]);
-        await grantFilesToReviewer(managerPage, workflow, 'Restricted', [FIXTURE_PDF_NAME]);
         const anonRow = workflow.panelRow('Reviewers', 'Hidden');
         await expect(anonRow).toBeVisible({timeout: 30_000});
         const editModal = await openEditReview(managerPage, anonRow);
@@ -1227,7 +1396,6 @@ test.describe('reviewer\'s review', () => {
         const details = await wizard.openSubmissionDetails();
         await expect(details).toContainText(title);
         await expect(details).toContainText(`Seeded abstract for ${tag}.`);
-        await expect(details).toContainText('Authors');
         await expect(details).toContainText(authorFamily);
         await expect(details).toContainText(AGENCY);
         await details.getByRole('button', {name: 'Close', exact: true}).click();
@@ -1238,26 +1406,43 @@ test.describe('reviewer\'s review', () => {
         await wizard.continueToStep3();
         await wizard.expectReviewFilesSettled(3);
         await expect(wizard.reviewFileLink(3, FIXTURE_PDF_NAME)).toBeVisible();
+        const fileHref = await wizard.reviewFileLink(3, FIXTURE_PDF_NAME).getAttribute('href');
         const download = await wizard.downloadReviewFile(3, FIXTURE_PDF_NAME);
         expect(download.suggestedFilename()).toMatch(/\.pdf$/);
 
-        // "Filters" on a bare journal offers "Days since last activity" alone.
+        // An Editor of the journal, not assigned to the submission: the
+        // address of the same link downloads the file.
+        const outsidePage = await (await asUser(outsideEditor)).newPage();
+        const got = await downloadByAddress(outsidePage, fileHref);
+        expect(got.suggestedFilename()).toMatch(/\.pdf$/);
+
+        // "Filters" on a bare journal offers "Issues" and "Days since last
+        // activity", and no "Section" or "Categories".
         const list = new ReviewerAssignmentsPage(page, tag);
         await list.goto('actionRequired');
         const filters = await list.openFilters();
         await expect(filters).toContainText('Days since last activity');
+        await expect(filters).toContainText('Issues');
         await expect(filters.getByRole('button', {name: 'Clear Filters', exact: true})).toBeVisible();
         await expect(filters.getByRole('button', {name: 'Apply Filters', exact: true})).toBeVisible();
-        for (const text of ['Section', 'Issues', 'Categories']) {
+        for (const text of ['Section', 'Categories']) {
             await expect(filters).not.toContainText(text);
         }
         await list.closeFilters(filters);
+
+        // The second Reviewer's list row writes the date in the journal's own
+        // format, day.month.year.
+        const anonPage = await (await asUser(anonReviewer)).newPage();
+        const anonList = new ReviewerAssignmentsPage(anonPage, tag);
+        await anonList.goto('actionRequired');
+        await expect(anonList.row(tag)).toContainText(
+            /Please accept or decline this request by \d{2}\.\d{2}\.\d{4}(?!\d)/
+        );
 
         // The same window on an anonymous review: the second Reviewer's step
         // 1 reads "Anonymous Reviewer/Anonymous Author"; the window shows the
         // title and the abstract (the settled read's positive control) and
         // neither the authors nor the agency.
-        const anonPage = await (await asUser(anonReviewer)).newPage();
         const anonWizard = new ReviewWizardPage(anonPage, tag);
         await anonWizard.goto(submissionId);
         await anonWizard.expectStep(1);
@@ -1265,7 +1450,6 @@ test.describe('reviewer\'s review', () => {
         const anonDetails = await anonWizard.openSubmissionDetails();
         await expect(anonDetails).toContainText(title);
         await expect(anonDetails).toContainText(`Seeded abstract for ${tag}.`);
-        await expect(anonDetails).not.toContainText('Authors');
         await expect(anonDetails).not.toContainText(authorFamily);
         await expect(anonDetails).not.toContainText(AGENCY);
         await anonDetails.getByRole('button', {name: 'Close', exact: true}).click();
@@ -1294,7 +1478,11 @@ test.describe('reviewer\'s review', () => {
                 {username: reviewer, roles: ['externalReviewer'], givenName: 'Oneclick', familyName: `Reviewer${tag}`},
             ],
         });
-        const {submissionId} = await seedInReview(ojsApi, tag, {context: tag, submitter: author});
+        const {submissionId} = await seedInReview(ojsApi, tag, {
+            context: tag,
+            submitter: author,
+            rounds: [{reviewers: [], files: [ROUND_FILE]}],
+        });
 
         // The request email comes only from the editor's "Add Reviewer" window.
         const managerPage = await (await asUser(manager)).newPage();
@@ -1315,6 +1503,8 @@ test.describe('reviewer\'s review', () => {
         const second = await anonymousContext(browser, baseURL);
         const third = await anonymousContext(browser, baseURL);
         const fourth = await anonymousContext(browser, baseURL);
+        const switchedOff = await anonymousContext(browser, baseURL);
+        const switchedOn = await anonymousContext(browser, baseURL);
         try {
             // Signed out, the link signs the reviewer in and lands on step 1.
             const page1 = await first.newPage();
@@ -1338,27 +1528,63 @@ test.describe('reviewer\'s review', () => {
             await wizard1.expectOpen();
             await wizard1.expectStep(1);
 
+            // The setting switched off, and on again: signed out, the link
+            // shows a bare "404 Not Found" in between, then the wizard again.
+            const settingsPage = await (await asUser(manager)).newPage();
+            const settings = new ReviewSettingsPage(settingsPage, tag);
+            const oneClickBox = settings.setup.checkbox('Include a secure link in the email invitation to reviewers.');
+            await settings.goto('Setup');
+            await expect(oneClickBox).toBeChecked();
+            await oneClickBox.uncheck();
+            await settings.setup.save();
+            const offPage = await switchedOff.newPage();
+            const refused = await offPage.goto(link);
+            expect(refused?.status()).toBe(404);
+            await expect(offPage.locator('body')).toHaveText(/^\s*404 Not Found\s*$/);
+            await settings.reloadAndOpen('Setup');
+            await expect(oneClickBox).not.toBeChecked();
+            await oneClickBox.check();
+            await settings.setup.save();
+            const onPage = await switchedOn.newPage();
+            await onPage.goto(link);
+            await onPage.waitForURL(/\/reviewer\/submission/, {waitUntil: 'commit'});
+            const onWizard = new ReviewWizardPage(onPage, tag);
+            await onWizard.expectOpen();
+            await onWizard.expectStep(1);
+
+            // Other settings changed after the request: "Restrict File Access"
+            // reaches it (step 1's "Review Files" list goes), "Default Review
+            // Mode" does not (its "Review Type" stays).
+            await wizard1.goto(submissionId);
+            await wizard1.expectReviewFilesSettled(1);
+            await expect(wizard1.reviewFileLink(1, FIXTURE_PDF_NAME)).toBeVisible();
+            expect(await wizard1.step1Value('Review Type')).toBe('Anonymous Reviewer/Anonymous Author');
+            await settings.reloadAndOpen('Setup');
+            await settings.setup
+                .checkbox('Reviewers will not be given access to the submission file until they have agreed to review it.')
+                .check();
+            await settings.setup.modeRadio('Open').check();
+            await settings.setup.save();
+            await page1.reload();
+            await wizard1.expectStep(1);
+            await expect(page1.locator('#reviewStep1Form')).toContainText('Review Schedule');
+            await expect(wizard1.reviewFilesGrid(1)).toHaveCount(0);
+            expect(await wizard1.step1Value('Review Type')).toBe('Anonymous Reviewer/Anonymous Author');
+
             // Response due today: the manager sets the response date to today
             // in the row's "Edit" window, the review date left on its later
             // day; the list row still asks for an answer by today's date.
             const row = workflow.panelRow('Reviewers', 'Oneclick');
-            const todayModal = await openEditReview(managerPage, row);
             const today = daysFromNow(0);
-            await pickDate(managerPage, todayModal, 'responseDueDate', today);
-            await saveEditReview(managerPage, todayModal);
+            await setDueDate(managerPage, workflow, row, 'responseDueDate', today);
             const list = new ReviewerAssignmentsPage(page1, tag);
             await list.goto('actionRequired');
             await expect(list.row(tag)).toContainText(`Please accept or decline this request by ${isoDate(today)}`);
             await expect(list.row(tag)).not.toContainText(RESPONSE_OVERDUE);
             await expect(list.rowAction(list.row(tag), 'Respond to request')).toBeVisible();
 
-            // Response overdue: the manager sets the response date to
-            // yesterday's date the same way; the list row reads so.
-            await managerPage.reload();
-            await workflow.expectOpen();
-            const editModal = await openEditReview(managerPage, row);
-            await pickDate(managerPage, editModal, 'responseDueDate', daysFromNow(-1));
-            await saveEditReview(managerPage, editModal);
+            // Response overdue: the response date set to yesterday's the same way.
+            await setDueDate(managerPage, workflow, row, 'responseDueDate', daysFromNow(-1));
             await list.goto('actionRequired');
             await expect(list.row(tag)).toContainText(RESPONSE_OVERDUE);
             await expect(list.rowAction(list.row(tag), 'Respond to request')).toBeVisible();
@@ -1367,15 +1593,9 @@ test.describe('reviewer\'s review', () => {
             // carries a link of its own, which lands on the wizard signed out.
             await managerPage.reload();
             await workflow.expectOpen();
-            await row.getByRole('button', {name: 'Send Reminder', exact: true}).click();
-            const reminderModal = legacyModal(managerPage, 'sendReminderForm');
+            const reminderModal = await openSendReminder(managerPage, row);
             await expect(reminderModal.locator('.tox-tinymce')).toHaveCount(1, {timeout: 30_000});
-            await reminderModal
-                .locator('form#sendReminderForm')
-                .getByRole('button', {name: 'Send Reminder', exact: true})
-                .click();
-            await expect(reminderModal.locator('form#sendReminderForm')).toBeHidden({timeout: 30_000});
-            await waitForJQueryIdle(managerPage);
+            await submitSendReminder(managerPage, reminderModal);
             const reminder = await pkpMail.find({
                 to: `${reviewer}@mail.test`,
                 subject: 'A reminder to please complete your review',
@@ -1390,17 +1610,20 @@ test.describe('reviewer\'s review', () => {
             await wizard3.expectOpen();
             await wizard3.expectStep(1);
 
+            // The request email's link, in that same browser, no longer lands
+            // on the wizard (the page it shows instead is A9, not judged).
+            await page3.goto(link);
+            await expect(page3).not.toHaveURL(/\/reviewer\/submission/);
+            await expect(page3.getByRole('heading', {name: /^Review: /, level: 1})).toHaveCount(0);
+            await wizard3.goto(submissionId);
+
             // The acceptance goes to the principal contact, nobody being
             // assigned to the submission.
             await wizard3.accept();
             await pkpMail.find({to: contactEmail, subject: 'Review accepted'});
 
             // Review overdue: the review date moved into the past the same way.
-            await managerPage.reload();
-            await workflow.expectOpen();
-            const editModal2 = await openEditReview(managerPage, row);
-            await pickDate(managerPage, editModal2, 'reviewDueDate', daysFromNow(-1));
-            await saveEditReview(managerPage, editModal2);
+            await setDueDate(managerPage, workflow, row, 'reviewDueDate', daysFromNow(-1));
             await list.goto('actionRequired');
             await expect(list.row(tag)).toContainText(REVIEW_OVERDUE);
             await expect(list.rowAction(list.row(tag), 'Finish review')).toBeVisible();
@@ -1420,7 +1643,7 @@ test.describe('reviewer\'s review', () => {
             await page4.goto(reminderLink);
             await expect(page4.getByText('Invitation Unavailable')).toBeVisible({timeout: 30_000});
         } finally {
-            await Promise.all([first.close(), second.close(), third.close(), fourth.close()]);
+            await Promise.all([first, second, third, fourth, switchedOff, switchedOn].map((context) => context.close()));
         }
 
         // Control: on the seeded journal (the setting off) the request's link
@@ -1454,13 +1677,11 @@ test.describe('reviewer\'s review', () => {
         test.slow();
         test.setTimeout(240_000);
         const tag = makeTag('s11', testInfo);
-        const roundOneText = `Round one text ${tag}`;
-        // Round 1 submitted with "Revisions Required"; round 2 asks Julia again.
+        const roundOneText = `Sound method, thin data. ${tag}`;
+        const fileName = `reviewer-${tag}.txt`;
         const {submissionId, title} = await seedInReview(ojsApi, tag, {
-            rounds: [
-                {reviewers: [{username: REVIEWER, status: 'completed', recommendation: 'pendingRevisions', comments: roundOneText}]},
-                {reviewers: [{username: REVIEWER, status: 'invited'}]},
-            ],
+            reviewers: [{username: REVIEWER, status: 'accepted'}],
+            extra: {keywords: ['alpha', 'beta']},
         });
         // Round 1 accepted but never finished; round 2 asks Julia again.
         const unfinishedTag = makeTag('s11b', testInfo);
@@ -1477,9 +1698,32 @@ test.describe('reviewer\'s review', () => {
             rounds: [{reviewers: [{username: SECOND_REVIEWER, status: 'invited'}]}, {reviewers: []}],
         });
 
-        // "Previous Reviews" and the submitted round's window.
+        // Julia submits round 1 with "Revisions Required", one file and
+        // nothing in "For editor"; the editor opens round 2 and asks her again.
         const page = await (await asUser(REVIEWER)).newPage();
         const wizard = new ReviewWizardPage(page, JOURNAL);
+        await wizard.goto(submissionId);
+        await walkToStep3(wizard);
+        await wizard.typeComments(roundOneText);
+        await wizard.expectReviewerFilesSettled();
+        await wizard.uploadReviewerFile(fileName);
+        await wizard.chooseRecommendation('Revisions Required');
+        await wizard.submitReview();
+        await wizard.expectCompleted();
+        const editorPage = await (await asUser(EDITOR)).newPage();
+        const workflow = new WorkflowPage(editorPage, JOURNAL);
+        await workflow.gotoEditorial(submissionId);
+        await createNewReviewRound(editorPage, workflow, 2);
+        await addReviewer(editorPage, REVIEWER_NAME);
+
+        // The list: one row, for round 2, and none under "Completed".
+        const list = new ReviewerAssignmentsPage(page, JOURNAL);
+        await list.expectInViews(tag, ['actionRequired', 'all']);
+        await list.goto('actionRequired');
+        await expect(list.row(tag)).toContainText(/Please accept or decline this request by \d{4}-\d{2}-\d{2}/);
+        await expect(list.rowAction(list.row(tag), 'Respond to request')).toBeVisible();
+
+        // "Previous Reviews" and the submitted round's window.
         await wizard.goto(submissionId);
         await expect(wizard.previousReviewLine(1)).toHaveText(/Round 1 Review Submitted on \d{4}-\d{2}-\d{2}/);
         const history = await wizard.openRoundHistory(1);
@@ -1492,9 +1736,14 @@ test.describe('reviewer\'s review', () => {
             'For editors and authors',
             'Comment 1:',
             roundOneText,
+            'Attachments',
+            fileName,
             'Article Metadata',
             'Abstract',
             `Seeded abstract for ${tag}.`,
+            'Keywords',
+            'alpha',
+            'beta',
             'Type',
             'Articles',
             'General Information',
@@ -1506,6 +1755,7 @@ test.describe('reviewer\'s review', () => {
         ]) {
             await expect(history).toContainText(text);
         }
+        await expect(history).not.toContainText('For editors only');
         await wizard.closeRoundHistory(history);
 
         // Control: no line names round 2, the round the wizard is open on.
@@ -1532,8 +1782,6 @@ test.describe('reviewer\'s review', () => {
         const paulWizard = new ReviewWizardPage(paulPage, JOURNAL);
         await paulWizard.goto(declinedId);
         await paulWizard.decline({appendText: reason});
-        const editorPage = await (await asUser(EDITOR)).newPage();
-        const workflow = new WorkflowPage(editorPage, JOURNAL);
         await workflow.gotoEditorial(declinedId);
         await workflow.selectRound(2);
         await addReviewer(editorPage, SECOND_REVIEWER_NAME);
@@ -1552,12 +1800,26 @@ test.describe('reviewer\'s review', () => {
         }
         await paulWizard.closeRoundHistory(declined);
         await expect(paulWizard.previousReviewLine(2)).toHaveCount(0);
+
+        // Round 2 declined after round 1 was submitted: the row reads so,
+        // under "Declined" alone, and the wizard is closed to the reviewer,
+        // the round-1 review with it.
+        await wizard.goto(submissionId);
+        await wizard.expectStep(1);
+        await wizard.decline();
+        await list.expectInViews(tag, ['declined']);
+        await list.goto('declined');
+        await expect(list.row(tag)).toContainText(/Request declined on \d{4}-\d{2}-\d{2}/);
+        await expect(list.rowActions(list.row(tag))).toHaveCount(0);
+        await page.goto(wizard.url(submissionId));
+        await expect(page.getByText(NOT_ASSIGNED)).toBeVisible({timeout: 30_000});
+        await expect(page.getByText('Previous Reviews')).toHaveCount(0);
     });
 
     test('S12: a submitted review can no longer be saved', async ({asUser, ojsApi}, testInfo) => {
         test.slow();
         const tag = makeTag('s12', testInfo);
-        const {submissionId} = await seedInReview(ojsApi, tag, {
+        const {submissionId, title} = await seedInReview(ojsApi, tag, {
             reviewers: [{username: REVIEWER, status: 'accepted'}],
         });
         const controlTag = makeTag('s12b', testInfo);
@@ -1627,19 +1889,16 @@ test.describe('reviewer\'s review', () => {
         await expect(wizard.reviewerFileRow(renamed)).toBeVisible({timeout: 30_000});
         await expect(wizard.reviewerFileRow(fileName)).toHaveCount(0);
 
-        // The editor's "Review Details": the Section Editor's "Read Review"
-        // lists the file under "Reviewer Files" as the new name.
+        // The Section Editor's "Read Review" window lists the file under
+        // "Reviewer Files" as the new name.
         const editorPage = await (await asUser(EDITOR)).newPage();
         const workflow = new WorkflowPage(editorPage, JOURNAL);
         await workflow.gotoEditorial(submissionId);
         const editorRow = workflow.panelRow('Reviewers', REVIEWER_NAME);
         await expect(editorRow).toContainText('Review Submitted', {timeout: 30_000});
-        const details = await openReviewDetails(editorPage, editorRow);
-        await awaitReviewDetailsSettled(details);
-        const detailsFiles = details.getByRole('table', {name: 'Reviewer Files'});
-        await expect(detailsFiles.getByRole('rowheader', {name: renamed, exact: true})).toBeVisible({timeout: 30_000});
-        await expect(detailsFiles.getByRole('rowheader')).toHaveCount(1);
-        await closeReviewDetails(editorPage, details);
+        const details = await openReadReview(editorPage, editorRow);
+        await expectReviewWindow(details, `Review: ${title}`, [renamed]);
+        await closeReviewWindow(editorPage, details);
 
         // Control: the same reviewer's accepted, unsubmitted second request offers all of them.
         await wizard.goto(controlId);
@@ -1668,7 +1927,7 @@ test.describe('reviewer\'s review', () => {
         const author = `au${tag}`;
         const policy = `Reviewers disclose every competing interest for ${tag}.`;
         const guidelines = `Review guidelines text for ${tag}.`;
-        const statement = `I once co-authored with the author ${tag}`;
+        const statement = 'I co-authored with the author in 2020.';
         await ojsApi.createContext({
             tag,
             review: {competingInterests: policy, reviewGuidelines: guidelines},
@@ -1759,6 +2018,44 @@ test.describe('reviewer\'s review', () => {
         await expect(controlWizard.guidelinesLink).toHaveCount(0);
     });
 
+    // Parked: a low fault of Rule 8 that only this version shows (mended on
+    // `main` alone, so nothing on 3.5 is waited for). The statement typed on
+    // step 1 is lost with "Decline Review Request": the declined row carries
+    // no badge. A reviewer who declines because of a conflict expects the
+    // editor to be told of it, which is what this asserts.
+    test.fixme('S13: a statement typed before a decline reaches the editor', async ({asUser, ojsApi}, testInfo) => {
+        test.slow();
+        const {page, wizard, submissionId, manager, tag} = await seedPolicyJournal({asUser, ojsApi}, makeTag('s13d', testInfo));
+        await wizard.hasCompetingInterestsRadio.check();
+        await expect(wizard.competingInterestsFrame).toBeVisible({timeout: 30_000});
+        await wizard.typeInto(wizard.competingInterestsBody, 'I co-authored with the author in 2020.');
+        await wizard.decline();
+        await expect(page).not.toHaveURL(/\/reviewer\//);
+        const managerPage = await (await asUser(manager)).newPage();
+        const workflow = new WorkflowPage(managerPage, tag);
+        await workflow.gotoEditorial(submissionId);
+        const row = workflow.panelRow('Reviewers', 'Candid');
+        await expect(statusTitle(row)).toHaveText('Request Declined', {timeout: 30_000});
+        await expect(row).toContainText('Competing Interests');
+    });
+
+    // Parked: the other low fault of Rule 8 that only this version shows
+    // (mended on `main` alone). "I may have competing interests" with the box
+    // left empty is not kept, since the form stores the statement alone: step
+    // 1 opened again shows "I do not have any competing interests" chosen. A
+    // reviewer expects the choice they made to stand.
+    test.fixme('S13: the choice of competing interests is kept without a statement', async ({asUser, ojsApi}, testInfo) => {
+        test.slow();
+        const {wizard, submissionId} = await seedPolicyJournal({asUser, ojsApi}, makeTag('s13e', testInfo));
+        await wizard.hasCompetingInterestsRadio.check();
+        await expect(wizard.competingInterestsFrame).toBeVisible({timeout: 30_000});
+        await wizard.accept();
+        await wizard.goto(submissionId, {step: 1});
+        await wizard.expectStep(1);
+        await expect(wizard.hasCompetingInterestsRadio).toBeChecked();
+        await expect(wizard.noCompetingInterestsRadio).not.toBeChecked();
+    });
+
     test('S14: left behind when the submission moves on', async ({asUser, ojsApi}, testInfo) => {
         test.slow();
         test.setTimeout(240_000);
@@ -1769,11 +2066,24 @@ test.describe('reviewer\'s review', () => {
             decisions: ['sendExternalReview', 'accept'],
             reviewers: [{username: REVIEWER, status: 'accepted'}],
         });
-        // A submitted review on a published submission.
+        // A submitted review on a second submission in Copyediting (the
+        // control), one on a third, published submission, and a declined
+        // request on a fourth, in Copyediting.
+        const controlTag = makeTag('s14b', testInfo);
+        await seedInReview(ojsApi, controlTag, {
+            decisions: ['sendExternalReview', 'accept'],
+            reviewers: [{username: REVIEWER, status: 'completed'}],
+        });
         const publishedTag = makeTag('s14c', testInfo);
-        const {submissionId: publishedId} = await seedInReview(ojsApi, publishedTag, {
+        await seedInReview(ojsApi, publishedTag, {
+            decisions: ['sendExternalReview', 'accept', 'sendToProduction'],
             reviewers: [{username: REVIEWER, status: 'completed'}],
             published: true,
+        });
+        const declinedTag = makeTag('s14d', testInfo);
+        await seedInReview(ojsApi, declinedTag, {
+            decisions: ['sendExternalReview', 'accept'],
+            reviewers: [{username: REVIEWER, status: 'declined'}],
         });
 
         const page = await (await asUser(REVIEWER)).newPage();
@@ -1801,7 +2111,6 @@ test.describe('reviewer\'s review', () => {
         const doneRow = list.row(tag);
         await expect(doneRow).toContainText(/Review submitted on \d{4}-\d{2}-\d{2}/);
         await expect(list.rowAction(doneRow, 'View')).toBeVisible();
-        await list.expectInViews(tag, ['all', 'completed']);
 
         // "Published": the submitted review on the published submission sits
         // there alone, with "View".
@@ -1809,32 +2118,27 @@ test.describe('reviewer\'s review', () => {
         const publishedRow = list.row(publishedTag);
         await expect(publishedRow).toContainText(/Review submitted on \d{4}-\d{2}-\d{2}/);
         await expect(list.rowAction(publishedRow, 'View')).toBeVisible();
-        await list.expectInViews(publishedTag, ['published']);
-        expect(publishedId).toBeGreaterThan(0);
 
-        // Control: a review submitted BEFORE the submission moved on sits
-        // under "Completed" with "View" once the editor accepts.
-        const controlTag = makeTag('s14b', testInfo);
-        const {submissionId: controlId} = await seedInReview(ojsApi, controlTag, {
-            reviewers: [{username: REVIEWER, status: 'accepted'}],
-        });
-        await wizard.goto(controlId);
-        await walkToStep3(wizard);
-        await wizard.chooseRecommendation('Accept Submission');
-        await wizard.submitReview();
-        await wizard.expectCompleted();
-        const editorPage = await (await asUser(EDITOR)).newPage();
-        const workflow = new WorkflowPage(editorPage, JOURNAL);
-        await workflow.gotoEditorial(controlId);
-        await workflow.decisionButton('Accept Submission').click();
-        const decision = new DecisionPage(editorPage);
-        await decision.expectOpen('Accept Submission');
-        await decision.completeAll();
-        await workflow.expectPageTitle('Copyediting');
+        // The request declined before the submission moved on: no button,
+        // under "Declined" and "Archived".
+        await list.goto('declined');
+        const declinedRow = list.row(declinedTag);
+        await expect(declinedRow).toContainText(/Request declined on \d{4}-\d{2}-\d{2}/);
+        await expect(list.rowActions(declinedRow)).toHaveCount(0);
+
+        // Control: the review submitted before the submission moved on.
         await list.goto('completed');
         const controlRow = list.row(controlTag);
         await expect(controlRow).toContainText(/Review submitted on \d{4}-\d{2}-\d{2}/);
         await expect(list.rowAction(controlRow, 'View')).toBeVisible();
+
+        // Where each of the four sits, in one pass over the views.
+        await list.expectAllInViews({
+            [tag]: ['all', 'completed'],
+            [controlTag]: ['all', 'completed'],
+            [publishedTag]: ['published'],
+            [declinedTag]: ['declined', 'archived'],
+        });
     });
 
     test('S16: the recommendation reaches the editor', async ({asUser, ojsApi, pkpMail}, testInfo) => {
@@ -1845,16 +2149,13 @@ test.describe('reviewer\'s review', () => {
             reviewers: [{username: REVIEWER, status: 'accepted'}],
         });
 
-        // "Recommendation": preset to "Choose One"; after it the six
-        // defaults, in no fixed order (the options' query has none).
+        // "Recommendation": preset to "Choose One"; after it the six, in order.
         const page = await (await asUser(REVIEWER)).newPage();
         const wizard = new ReviewWizardPage(page, JOURNAL);
         await wizard.goto(submissionId);
         await walkToStep3(wizard);
         await expect(wizard.recommendationSelect.locator('option:checked')).toHaveText('Choose One');
-        const options = await wizard.recommendationOptions();
-        expect(options[0]).toBe('Choose One');
-        expect(unordered(options.slice(1))).toEqual(unordered(RECOMMENDATIONS));
+        expect(await wizard.recommendationOptions()).toEqual(['Choose One', ...RECOMMENDATIONS]);
         await wizard.typeComments(`Please add a control group. ${tag}`);
         await wizard.chooseRecommendation('Revisions Required');
         await wizard.submitReview();
@@ -1865,8 +2166,8 @@ test.describe('reviewer\'s review', () => {
         const workflow = new WorkflowPage(editorPage, JOURNAL);
         await workflow.gotoEditorial(submissionId);
         const row = workflow.panelRow('Reviewers', REVIEWER_NAME);
-        await expect(row).toContainText('Review Submitted');
-        await expect(row).toContainText('Revisions Required');
+        await expect(statusTitle(row)).toHaveText('Review Submitted', {timeout: 30_000});
+        await expect(row).toContainText(/Recommendation:\s*Revisions Required/);
 
         // Control: the "Review complete: …" email names the choice.
         const mail = await pkpMail.find({to: EDITOR_MAIL, subject: 'Review complete', contains: tag});
@@ -1918,15 +2219,7 @@ test.describe('reviewer\'s review', () => {
         await workflow.gotoEditorial(submissionId);
         const row = workflow.panelRow('Reviewers', REVIEWER_NAME);
         await expect(row).toContainText('Request Accepted');
-        await clickRowAction(editorPage, row, 'Cancel Reviewer');
-        const cancelModal = legacyModal(editorPage, 'cancelReviewForm');
-        await expect(cancelModal.locator('.tox-tinymce')).toHaveCount(1, {timeout: 30_000});
-        await cancelModal
-            .locator('form#cancelReviewForm')
-            .getByRole('button', {name: 'Cancel Reviewer', exact: true})
-            .click();
-        await expect(cancelModal.locator('form#cancelReviewForm')).toBeHidden({timeout: 30_000});
-        await waitForJQueryIdle(editorPage);
+        await cancelReviewer(editorPage, row);
         await editorPage.reload();
         await workflow.expectOpen();
         await expect(statusTitle(row)).toHaveText('Request Cancelled');
