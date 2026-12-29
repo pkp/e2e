@@ -1,0 +1,65 @@
+--- a/plugins/importexport/csv/CSVImportExportPlugin.php
++++ b/plugins/importexport/csv/CSVImportExportPlugin.php
+@@ -21,14 +21,14 @@
+ use APP\publicationFormat\PublicationFormatDAO;
+ use APP\submission\Submission;
+ use APP\template\TemplateManager;
++use PKP\author\contributorRole\ContributorRole;
++use PKP\author\contributorRole\ContributorRoleIdentifier;
++use PKP\author\contributorRole\ContributorType;
+ use PKP\db\DAORegistry;
+ use PKP\file\FileManager;
+ use PKP\plugins\ImportExportPlugin;
+-use PKP\security\Role;
+ use PKP\submission\GenreDAO;
+-use PKP\submission\PKPSubmission;
+ use PKP\submissionFile\SubmissionFile;
+-use PKP\userGroup\UserGroup;
+ 
+ class CSVImportExportPlugin extends ImportExportPlugin
+ {
+@@ -163,12 +163,11 @@
+                 continue;
+             }
+ 
+-            $authorGroup = UserGroup::withContextIds([$press->getId()])
+-                ->withRoleIds([Role::ROLE_ID_AUTHOR])
+-                ->isDefault(true)
+-                ->get()
++            $authorRole = ContributorRole::query()
++                ->withContextId($press->getId())
++                ->withIdentifier(ContributorRoleIdentifier::AUTHOR->getName())
+                 ->first();
+-            if (!$authorGroup) {
++            if (!$authorRole) {
+                 echo __('plugins.importexport.csv.noAuthorGroup', ['press' => $pressPath]) . "\n";
+                 continue;
+             }
+@@ -183,7 +182,6 @@
+             $publicationId = $publication->getId();
+ 
+             $submission->stampLastActivity();
+-            $submission->setData('status', PKPSubmission::STATUS_PUBLISHED);
+             $submission->setData('workType', $isEditedVolume == 1 ? Submission::WORK_TYPE_EDITED_VOLUME : Submission::WORK_TYPE_AUTHORED_WORK);
+             $publication->setData('copyrightNotice', $press->getLocalizedSetting('copyrightNotice'), $locale);
+             $submission->setData('locale', $locale);
+@@ -217,7 +215,8 @@
+                 $author = Repo::author()->newDataObject();
+                 $author->setData('publicationId', $publicationId);
+                 $author->setSubmissionId($submissionId);
+-                $author->setUserGroupId($authorGroup->id);
++                $author->setData('contributorType', ContributorType::PERSON->getName());
++                $author->setContributorRoles([$authorRole]);
+                 $author->setGivenName($givenName, $locale);
+                 $author->setFamilyName($familyName, $locale);
+                 $author->setEmail($emailAddress);
+@@ -286,6 +285,9 @@
+ 
+             Repo::submissionFile()->add($submissionFile);
+ 
++            // Publish the version now that its format and file are in place; this publishes the submission too.
++            Repo::publication()->publish(Repo::publication()->get($publicationId));
++
+             echo __('plugins.importexport.csv.import.submission', ['title' => $title]) . "\n";
+         }
+         $file = null;
