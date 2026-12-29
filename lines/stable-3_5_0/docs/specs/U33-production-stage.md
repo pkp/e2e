@@ -522,13 +522,15 @@ the forms they open belong to the features Purpose names. <sup>q</sup>
 
 ## Canonical scenarios
 
-Scenarios 3, 4 and 9 run on a scratch journal with throwaway accounts,
-since each reads a mailbox; every other scenario runs on the seeded journal
+Scenarios 3 and 4 run on a scratch journal with throwaway accounts, since
+each reads a mailbox; scenarios 1, 2 and 5 to 7 run on the seeded journal
 with ready accounts and scratch submissions. A preprint server runs
-scenarios 8 and 9 alone, the first of them doubling as its absence scenario
-for the journal's file list and notices; the accounts, their passwords, the
-mail catcher's address and the tooling recipe are in the footnote.
-<sup>s</sup>
+scenarios 8 and 9 alone, each on a scratch preprint server with throwaway
+accounts, whose section has an abstract word limit
+([→ where the screen lands](U24-workflow-screen-and-stage-access.md#initial-selection));
+scenario 8 doubles as its absence scenario for the journal's file list and
+notices. The accounts, their passwords, the mail catcher's address and the
+tooling recipe are in the footnote. <sup>s</sup>
 
 1. **Open a submission at Production** {OJS OMP}
 
@@ -537,24 +539,25 @@ mail catcher's address and the tooling recipe are in the footnote.
    stage and no galley on its newest version, and on the same submission
    an unassigned Journal Manager and a Section Editor whose participation
    is limited to recommendations; and a second submission of the same
-   journal, published, the Editor assigned to it and no galley on its
-   published version.
+   journal, published from Production, the Editor assigned to it and no
+   galley on its published version.
 
    - **The Production stage**: open the submission's workflow at its
      "Production" entry: the stage bubble under the title reads
-     "Production"; the main column shows, top to bottom, the notice box,
-     the "Production Ready Files" list described under its heading as
-     "These are the files that will be sent for publication", and the
-     "Production Tasks & Discussions" panel; the "Participants" panel
-     stands in the right-hand column (Rules 1, 2).
+     "Production"; the main column shows, top to bottom, the line "Current
+     Submission Language: English", the notice box, the "Production Ready
+     Files" list described under its heading as "These are the files that
+     will be sent for publication", and the "Production Discussions" panel;
+     the "Participants" panel stands in the right-hand column (Rules 1, 2).
    - **The notice box**: on a journal it reads "Assign a user to create
      galleys using the Assign link in the Participants list." under the
      heading "Notification" (Rule 3a); on a press it reads "Awaiting
      approval." with "The monograph will not be listed in the catalog
      until it has been published. To add this book to the catalog, click
      on the Publication tab." [OMP1](#omp1) (Rule 3d).
-   - **The decision buttons**: at the top of the screen, "Schedule For
-     Publication", highlighted, then "Move To Copyediting" (Rule 1).
+   - **The decision buttons**: at the top of the right-hand column, above
+     "Participants", "Schedule For Publication", highlighted, then "Back To
+     Copyediting" (Rule 1).
    - **"Schedule For Publication"**: press it: the newest version's "Title
      & Abstract" page opens under the workflow's "Publication" group;
      select "Production" in the workflow menu again: the entry is as
@@ -565,17 +568,20 @@ mail catcher's address and the tooling recipe are in the footnote.
      notice box, on a press the same "Awaiting approval." box
      [OMP1](#omp1) (Rules 3a, 3d; Actors rows 1–2).
    - **The recommending Section Editor**: opens the same submission at
-     "Production": the three panels, "Upload" above "Production Ready
-     Files", "Schedule For Publication" at the top and "Assign" on the
-     "Participants" panel; no "Move To Copyediting" and no recommendation
-     control [A1](#a1) (Actors row 6).
+     "Production": the three panels under the notice box the Editor reads,
+     "Upload" above "Production Ready Files", "Schedule For Publication" at
+     the top of the right-hand column and "Assign" on the "Participants"
+     panel; no "Back To Copyediting" and no recommendation control
+     [A1](#a1) (Actors rows 2, 5).
    - **The published submission**: Editor: open its "Production" entry: the
      status box "Submission published." stands above the file list and the
-     discussions panel; "Schedule For Publication" is the only button
-     [A5](#a5), no "Move To Copyediting"; between the status box and the list
-     a journal shows the notice "Assign a user to create galleys using the
-     Assign link in the Participants list." [OJS2](#ojs2), a press its
-     "Catalog Management" box (Rule 8).
+     discussions panel, and "Schedule For Publication" is still offered
+     [A5](#a5). On a journal it is the only button, with no "Back To
+     Copyediting", and between the status box and the list stands the
+     notice "Assign a user to create galleys using the Assign link in the
+     Participants list." [OJS2](#ojs2) (Rule 8a). On a press the
+     "Catalog Management" box stands there, and the "Back To Copyediting"
+     beside the first button is left alone in this scenario (Rule 8b).
    - **Control**: on the active submission no status box sits above
      "Production Ready Files": the notice box takes that slot while the
      submission is active here and unpublished (Rule 2).
@@ -588,61 +594,67 @@ mail catcher's address and the tooling recipe are in the footnote.
 
    - **The "Production" entry before the decision**: select "Production"
      in the workflow menu: the box "The Production stage has not yet been
-     initiated.", with "Schedule For Publication" highlighted above it
-     [A4](#a4) (Rule 6).
+     initiated.", with neither "Schedule For Publication" nor "Back To
+     Copyediting" and no "Production Ready Files" list; on a press no
+     "Awaiting approval." box either (Rules 3d, 6, 7b).
    - **"Send To Production"**: select "Copyediting" and press "Send To
-     Production"; on the wizard's "Select Files" page tick the copyedited
-     file and record the decision: the stage bubble reads "Production",
-     and the "Production" entry lists the file in "Production Ready Files"
-     as a new row of its own, with its "No", "File Name", "Date uploaded"
-     and "Type" (Rules 2, 4).
+     Production"; on the wizard's "Select Files" page have the copyedited
+     file ticked and record the decision: the stage bubble reads
+     "Production", and the "Production" entry lists the file in "Production
+     Ready Files" as a new row of its own, with its "No", "File Name",
+     "Date uploaded" and "Type" (Rules 2, 4).
    - **The notice**: on a journal the notice box above the list reads
      "Assign a user to create galleys using the Assign link in the
      Participants list." under the heading "Notification" (Rules 2, 3a;
-     Side effects); on a press the box reads "Awaiting approval.", as it
-     did before the decision [OMP1](#omp1) (Rule 3d).
+     Side effects); on a press the box now reads "Awaiting approval."
+     [OMP1](#omp1) (Rule 3d).
+   - **The buttons**: "Schedule For Publication" and "Back To Copyediting"
+     are offered now (Rules 1, 6).
    - **The "Copyediting" entry after the decision**: select it in the
      workflow menu: on a journal no notice box stands above "Draft Files"
-     any more (Side effects).
+     (Side effects).
    - **Control**: after the decision no status box stands above
      "Production Ready Files", where before it the entry showed "The
-     Production stage has not yet been initiated." (Rules 2, 6).
+     Production stage has not yet been initiated." (Rules 2, 7b).
 
 3. **Assign a Layout Editor with "Ready for Production"** {OJS OMP}
 
-   Given: Editor, on a scratch journal, assigned to a submission at
-   Production with no discussion on the stage and no file in "Production
-   Ready Files", with two Layout Editors of the journal not yet assigned
-   to it.
+   Given: Editor, on a scratch journal that has initials, assigned to a
+   submission at Production with one author, no discussion on the stage and
+   no file in "Production Ready Files", with two Layout Editors of the
+   journal not yet assigned to it.
 
-   - **"Assign" with the message box empty**: on the "Participants" panel
+   - **"Assign" with the message left empty**: on the "Participants" panel
      press "Assign", choose the first Layout Editor, choose nothing in
-     "Choose a predefined message", leave the message box empty and
-     complete the form: on a journal the notice box still reads "Assign a
-     user to create galleys using the Assign link in the Participants
-     list." [OJS1](#ojs1) (Rule 3b); on a press it reads "Awaiting
-     approval." throughout this scenario [OMP1](#omp1) (Rule 3d).
+     "Choose a predefined message to use, or fill out the form below.",
+     leave the message empty and complete the form: on a journal the notice
+     box still reads "Assign a user to create galleys using the Assign link
+     in the Participants list." [OJS1](#ojs1) (Rule 3b); on a press it
+     reads "Awaiting approval." throughout this scenario [OMP1](#omp1)
+     (Rule 3d).
    - **"Assign" with "Ready for Production"**: press "Assign" again, choose
-     the second Layout Editor, choose "Ready for Production" in "Choose a
-     predefined message" and complete the form: on the same page the
-     notice box on a journal reads "Awaiting Galleys.", and the "Production
-     Tasks & Discussions" panel lists a discussion (Rules 3b, 3c; Side
-     effects).
-   - **The second Layout Editor's mailbox**: holds the email "Ready for
-     Production" from the assigning editor, ending with "Reply to this
-     comment at #{id} {authors' family names}", whose link opens the
-     submission's workflow, and an unsubscribe link (Side effects).
-   - **The second Layout Editor's Tasks panel**: sign in as that
-     Layout Editor and open
+     the second Layout Editor, choose "Ready for Production" in the same
+     drop-down and complete the form: on a journal the notice box reads
+     "Awaiting Galleys." on the same page (Rules 3b, 3c); load the page
+     again: the "Production Discussions" panel lists a discussion named
+     "Submission {id} is ready for production at {the journal's initials}"
+     (Side effects).
+   - **The second Layout Editor's mailbox**: holds an email with that
+     subject from the assigning editor, ending with "Reply to this comment
+     at #{id} {the author's family name}" and a link to unsubscribe from the
+     journal's emails; signed in as that Layout Editor, press the "#{id} …"
+     link: the submission's workflow opens (Side effects).
+   - **The second Layout Editor's Tasks panel**: as that Layout Editor open
      the header's Tasks panel: two rows, "{editor} started a discussion:
-     Ready for Production: …" and "You have been asked to review layouts
-     for "{title}"."; press the panel's "Delete" on the task: the task row
-     is gone and the discussion row stays [A2](#a2) (Side effects).
-   - **The second Layout Editor's stage**: open the submission at "Production":
-     "Production Ready Files", "Production Tasks & Discussions" and
-     "Participants", with "Upload" above the list and "Schedule For
-     Publication" at the top; no "Move To Copyediting", and on a journal
-     no notice box (Actors rows 1–3, 5–6; Rule 3).
+     Submission {id} is ready for production at {the journal's initials}:
+     …" and "You have been asked to review layouts for "{title}"."; press
+     the panel's "Delete" on the task: the task row is gone and the
+     discussion row stays [A2](#a2) (Side effects).
+   - **The second Layout Editor's stage**: open the submission at
+     "Production": "Production Ready Files", "Production Discussions" and
+     "Participants", with "Upload" above the list and "Schedule For Publication" at the top
+     of the right-hand column; no "Back To Copyediting", and on a journal
+     no notice box (Actors rows 1–5; Rule 3).
    - **"Upload"**: press "Upload" above "Production Ready Files": the
      wizard "Upload a Production Ready File" opens with the steps "1.
      Upload File", "2. Review Details" and "3. Confirm"; attach a file, go
@@ -653,38 +665,50 @@ mail catcher's address and the tooling recipe are in the footnote.
    - **The Editor's screen after the upload**: Editor: open the submission
      at "Production" again: on a journal the notice box still reads
      "Awaiting Galleys." (Rule 4).
-   - **Control**: the first Layout Editor, assigned with the message box
-     left empty, receives no email and has no row in the Tasks panel
-     (Side effects).
+   - **The discussion deleted** {OJS}: on "Production Discussions" open the
+     arrow before the discussion's name, press "Delete" and answer "OK": the
+     notice box still reads "Awaiting Galleys."; press "Production" in the
+     workflow menu: it reads "Assign a user to create galleys using the
+     Assign link in the Participants list." (Rules 3b, 3c).
+   - **A discussion added** {OJS}: press "Add discussion", tick the Author
+     under "Participants", type "Galley question" in "Subject" and "Is
+     Figure 2 final?" in "Message" and press "OK": the notice box still
+     reads "Assign a user to create galleys using the Assign link in the
+     Participants list."; press "Production" in the workflow menu: it reads
+     "Awaiting Galleys." (Rules 3b, 3c).
+   - **Control**: the first Layout Editor, assigned with the message left
+     empty, receives no email and has no row in the Tasks panel (Side
+     effects).
 
-4. **"Move To Copyediting"** {OJS OMP}
+4. **"Back To Copyediting"** {OJS OMP}
 
    Given: Editor, on a scratch journal, assigned to a submission at
    Production that arrived through "Send To Production" with one
    copyedited file ticked, so that "Production Ready Files" holds that
-   file, its Author holding an account on the journal.
+   file, its Author holding an account on the journal and listed under
+   "Participants".
 
-   - **The wizard**: press "Move To Copyediting": the wizard opens with the
-     "Notify Authors" page alone; record the decision: it closes on "Moved
-     to Copyediting" with "The submission, {title}, was moved to the
-     copyediting stage. The author has been notified, unless you chose to
-     skip that email." (Rule 7).
+   - **The wizard**: press "Back To Copyediting": the wizard opens with the
+     "Notify Authors" page alone; record the decision: it closes on "Sent
+     Back to Copyediting" with "The submission, {title}, was sent back to
+     the copyediting stage. The author has been notified, unless you chose
+     to skip that email." (Rule 7).
    - **Where it lands**: the stage bubble reads "Copyediting", and the
      "Copyediting" entry shows "Draft Files" and "Copyedited Files" with
-     the files they held before the move, "Send To Production" and "Move
-     to Review" offered again, and no notice box above "Draft Files"
-     [A3](#a3) (Rule 7a).
+     the files they held before, with "Send To Production" and "Cancel
+     Copyediting" offered again (Rule 7a).
    - **The "Production" entry**: select it in the workflow menu: the box
-     "The Production stage has not yet been initiated." with "Schedule For
-     Publication" highlighted above it [A4](#a4) and the "Participants"
-     panel with its "Assign" beside it, and nothing else: no "Production
-     Ready Files" list and no "Production Tasks & Discussions" panel (Rule
-     7b).
+     "The Production stage has not yet been initiated." and, in the
+     right-hand column, the "Participants" panel with its "Assign"; no
+     "Production Ready Files" list, no "Production Discussions" panel, no
+     "Schedule For Publication" and no "Back To Copyediting"; on a press no
+     "Awaiting approval." box either (Rules 3d, 6, 7b).
    - **The Author's mailbox**: holds the email "Your submission has been
-     moved to copyediting" (Side effects).
+     sent back to copyediting" (Side effects).
    - **Control**: before the decision the "Production" entry listed the
-     file in "Production Ready Files", showed the "Production Tasks &
-     Discussions" panel under it and offered both buttons (Rules 1, 4).
+     file in "Production Ready Files", showed the "Production Discussions"
+     panel under it and offered both buttons, on a press under the
+     "Awaiting approval." box (Rules 1, 3d, 4).
 
 5. **The author's view** {OJS OMP}
 
@@ -692,13 +716,14 @@ mail catcher's address and the tooling recipe are in the footnote.
    Production.
 
    - **The Production stage**: open the submission's workflow at its
-     "Production" entry: the "Production Tasks & Discussions" panel and
-     nothing else: no "Production Ready Files" list, no "Participants"
-     panel and no button; on a journal no notice box, on a press the
-     "Awaiting approval." box above the panel [OMP1](#omp1) (Rule 12).
+     "Production" entry: the line "Current Submission Language: English",
+     the "Production Discussions" panel and nothing else: no "Production
+     Ready Files" list, no "Participants" panel and no button; on a journal
+     no notice box, on a press the "Awaiting approval." box above the panel
+     [OMP1](#omp1) (Rule 12).
    - **Control**: an Editor opening the same submission at "Production"
      sees "Production Ready Files", the "Participants" panel, "Schedule
-     For Publication" and "Move To Copyediting" (Rule 1).
+     For Publication" and "Back To Copyediting" (Rule 1).
 
    On a preprint server the author's view is scenario 9's.
 
@@ -712,8 +737,7 @@ App-specific:
 
    - **The submission with a galley**: open its "Production" entry: no
      notice box above "Production Ready Files"; the list, the "Production
-     Tasks & Discussions" panel and both buttons show as usual (Rules 1,
-     3c).
+     Discussions" panel and both buttons show as usual (Rules 1, 3c).
    - **Control**: the second submission's "Production" entry shows "Assign
      a user to create galleys using the Assign link in the Participants
      list." under the heading "Notification" above the list (Rule 3a).
@@ -726,7 +750,7 @@ App-specific:
    Given: Press Editor, assigned to a monograph at Production with a
    Layout Editor assigned to it, on the same press a Press Manager who is
    not assigned and the monograph's Author, and a second monograph of the
-   same Author that is published.
+   same Author that is published from Production.
 
    - **The Press Editor's entry**: open the monograph at "Production":
      above "Production Ready Files" the box "Awaiting approval." with "The
@@ -738,8 +762,8 @@ App-specific:
    - **The Layout Editor**: opens the same monograph at "Production": the
      same box (Rule 3d; Actors row 2).
    - **The Author**: Author: open the monograph from My Submissions at its
-     "Production" entry: the same box above the "Production Tasks &
-     Discussions" panel [OMP1](#omp1) (Rule 12).
+     "Production" entry: the same box above the "Production Discussions"
+     panel [OMP1](#omp1) (Rule 12).
    - **The published monograph**: Press Editor: open its "Production"
      entry: under the status box "Submission published." the box reads
      "Catalog Management" with "The monograph has been approved. Please
@@ -752,29 +776,32 @@ App-specific:
 
 8. **{OPS} Open a preprint on a preprint server**
 
-   Given: Preprint Server Manager, on the dashboard, with a submitted
-   preprint to which a Moderator whose participation is limited to
-   recommendations is assigned, and a second preprint that has been
-   posted.
+   Given: Preprint Server Manager, on the dashboard of a scratch preprint
+   server, with a submitted preprint to which a Moderator whose
+   participation is limited to recommendations is assigned, and a second
+   preprint that has been posted.
 
    - **The workflow menu**: open the preprint's workflow: the menu lists
      "Production" alone, and the stage bubble under the title reads
      "Production" (Rule 2).
-   - **The Production stage**: the main column shows the "Production Tasks
-     & Discussions" panel, with the "Participants" panel in the right-hand
-     column; no "Production Ready Files" list and no notice box
-     [OPS1](#ops1); at the top "Post the preprint", highlighted, then
-     "Decline Submission" (Rules 1, 3e).
+   - **The Production stage**: under the line "Current Submission Language:
+     English" the main column shows the panel headed "Discussions", with
+     the "Participants" panel in the right-hand column; no "Production
+     Ready Files" list and no notice box [OPS1](#ops1); above
+     "Participants", "Post the preprint", highlighted, then "Decline
+     Submission" (Rules 1, 3e).
    - **"Post the preprint"**: press it: the newest version's "Title &
      Abstract" page opens under the "Preprint" group; select "Production"
      again: the entry is as before, with both buttons (Rule 6).
    - **The recommending Moderator**: Moderator: open the preprint at
      "Production": the two panels and "Post the preprint" alone; no
      "Decline Submission" and no recommendation control [A1](#a1) (Actors
-     row 7).
+     row 6).
    - **The posted preprint**: Preprint Server Manager: open its
      "Production" entry: the status box "Submission published." above the
-     discussions and "Participants" panels, and no button at all (Rule 8).
+     "Discussions" panel, the "Participants" panel beside it, and "Post the
+     preprint" alone [A5](#a5): neither "Decline Submission" nor "Revert
+     Decline" (Rule 8c).
    - **Control**: "Production" in the menu, the two panels, "Post the
      preprint" and "Decline Submission" are present on the queued
      preprint, so each screen that shows an absence is working
@@ -784,14 +811,15 @@ App-specific:
 
    Given: Preprint Server Manager, on a scratch preprint server, with a
    submitted preprint whose Author holds an account on the server and to
-   which a Moderator is assigned, and a second preprint of the same Author
-   that stands declined.
+   which a Moderator is assigned, and beside them a second Preprint Server
+   Manager, assigned only as Moderator; and a second preprint of the same
+   Author that stands declined.
 
    - **The Author's view**: Author: open the preprint from My Submissions:
      the side menu has no "Workflow" group; the view opens on the newest
      version's "Title & Abstract" page, and the last page of the
-     "Preprint" group, "Production Tasks & Discussions", shows the panel
-     with its "Add" button (Rule 12).
+     "Preprint" group, "Discussions", shows the panel with its "Add
+     discussion" link (Rule 12).
    - **"Decline Submission"**: Preprint Server Manager: open the preprint's
      "Production" entry and press "Decline Submission": the wizard opens
      with the "Notify Authors" page alone; record the decision: it closes
@@ -812,17 +840,22 @@ App-specific:
      "Declined", with "Status: Unposted" on "Title & Abstract" and no word
      of the decision (Rule 12).
    - **The Moderator on the declined preprint**: Moderator: open the
-     preprint at "Production": "Post the preprint" and "Revert Decline";
-     no "Delete" (Rule 11; Actors rows 8–9).
-   - **"Revert Decline"**: Preprint Server Manager: press "Revert Decline":
-     the wizard opens with the "Notify Authors" page alone; record the
-     decision: it closes on "Submission Reactivated" with "The submission,
-     {title}, is now active in the submission stage. The author has been
-     notified, unless you chose to skip that email." [OPS2](#ops2); the
-     bubble reads "Production", the preprint has left the "Declined" view,
-     and the buttons are "Post the preprint" and "Decline Submission"
-     again (Rule 10); the Author's mailbox holds the email "We have
-     reversed the decision to decline your submission" (Side effects).
+     preprint by the address it has on the Preprint Server Manager's
+     screen, since a Moderator has no "Declined" view, and select
+     "Production": "Post the preprint" and "Revert Decline"; no "Delete"
+     (Rules 9, 11; Actors rows 7–8).
+   - **The Preprint Server Manager assigned only as Moderator**: opens the
+     declined preprint at "Production": "Post the preprint" and "Revert
+     Decline"; no "Delete" (Rule 11; Actors rows 7–8).
+   - **"Revert Decline"**: the first Preprint Server Manager: press "Revert
+     Decline": the wizard opens with the "Notify Authors" page alone;
+     record the decision: it closes on "Submission Reactivated" with a text
+     that names the preprint; which stage that text names is not judged
+     here ⚠ [OPS2](#ops2); the bubble reads "Production", the preprint has
+     left the "Declined" view, and the buttons are "Post the preprint" and
+     "Decline Submission" again (Rule 10); the Author's mailbox holds the
+     email "We have reversed the decision to decline your submission" (Side
+     effects).
    - **"Delete" on the second, declined preprint**: open it at
      "Production": "Delete" stands beside "Revert Decline"; press it and
      confirm the dialog that opens: the preprint no longer lists under the
@@ -836,20 +869,19 @@ App-specific:
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - the "Production" entry before the stage begins, and after "Back To Copyediting": the box "The Production stage has not yet been initiated." and no "Schedule For Publication" (Rules 6, 7b; A4, retired) [report 2026-12-29]
-  - {OJS} the notice box keeping its text after a discussion is added or deleted in the panel, and changed once "Production" is pressed again in the workflow's menu (Rule 3c) [other 2026-12-29]
-  - {OMP} no "Awaiting approval." box on the "Production" entry of a monograph sent back to Copyediting (Rule 3d) [other 2026-12-29]
-  - {OPS} "Revert Decline" and no "Delete" on a declined preprint for a Preprint Server Manager assigned to it only as Moderator (Actors row 8; Rule 11) [other 2026-12-29]
 - **Rarely met**:
   - a second "Send To Production" bringing the earlier production ready files back beside the newly ticked ones (Rule 7b): sending a submission to production twice is not an ordinary week's action; scenario 4 stops at the hidden "Production" entry
+  - "Schedule For Publication" pressed after an older version was chosen under "All Versions", landing on that version's "Title & Abstract" (Rule 6): an editor seldom goes back to an older version and then takes the shortcut
   - "Stage Assignment" changed on the Roles screen, Production ticked for Copyeditor and unticked again, or unticked for a role that holds no other stage, whose members are then refused the whole workflow (Settings bullet 1): a manager changes a role's stages rarely, not in an ordinary week
   - "Back To Copyediting", "Decline Submission" or "Revert Decline" on a submission with no Author under "Participants": a wizard with no page and no email (Rules 7, 9, 10): an Author is taken off a submission only in a rare week
   - {OJS} a "—" row left by an unsaved discussion turning the notice to "Awaiting Galleys." (Rule 3b): an editor rarely leaves "Add discussion" by "Cancel" on this stage, and whether the row stays varies from one time to the next
   - a Journal Manager assigned to a submission in that role: not listed under "Participants" and, on a journal, no notice (Actors preamble, row 2): the "Assign" form does not offer the role
 - **Nothing new to test**:
   - an assigned Designer, Indexer or Proofreader (Actors rows 1, 3): the panels, "Upload" and the buttons scenario 3 reads as the Layout Editor
-  - Site Administrator, Production editor or Guest Editor opening the stage (Actors preamble, row 1): the panels, notice and buttons scenario 1 reads as the Editor
+  - Site Administrator, Production editor, Guest Editor or a deciding Section Editor opening the stage (Actors preamble, row 1): the panels, notice and buttons scenario 1 reads as the Editor
+  - an Editor or a Production editor who is not assigned (Actors rows 1, 2): the panels and buttons, with no notice on a journal, that scenario 1 reads as the Journal Manager
+  - Translator, Volume editor or Chapter Author on their own submission (Actors preamble, row 1): the author view scenario 5 reads as the Author
+  - the buttons of a submission unpublished again (Rule 8): the ones scenarios 1 and 8 read on an active submission
   - the notice on a submission accepted without review then sent to production (Rule 2): the same "Assign a user to create galleys…" box scenario 2 reads
   - "Index Requested" on a press (Side effects): the email and the two Tasks rows scenario 3 reads for "Ready for Production"
   - the Site Administrator's "Delete" on a declined preprint (Rule 11; Actors row 8): the button scenario 9 presses as the Preprint Server Manager
@@ -861,17 +893,21 @@ Left out of the scenarios above, by reason:
   - OMP2 (the press's notice still "Catalog Management" after "Unpublish"; Rule 3d)
   - OJS2 (a scheduled or published article with no galley still showing the galley notice; Rule 3c; scenario 1 marks the published half)
   - OJS1 (a discussion opened from the panel with no Layout Editor assigned flipping the notice to "Awaiting Galleys."; Rule 3b; scenario 3 marks the assignment half)
+  - OPS2 (the closing text of "Revert Decline" naming a Submission stage, and its template speaking of a review; Rule 10; scenario 9 marks it)
   - OPS3 ("Post the preprint" still offered while the preprint stands declined; Rule 6; scenario 9 marks it)
   - OJS3 (no notice for an editor assigned at Production with no message; Rule 3a)
   - OJS4 (a removed Editor still reading the notice; Rule 3a)
   - A6 (a Translator's "Ready for Production" task and email link leading to a refusal; Side effects)
-  - A5 (the same button on a submission already scheduled or published; Rule 6; scenario 1 marks the published half)
-  - A3 (no "Assign a copyeditor…" or "Awaiting Copyedits." notice after the return; Rule 7a; scenario 4 marks it)
+  - A5 ("Schedule For Publication" on a submission already scheduled, published or posted; Rule 6; scenarios 1 and 8 mark the published and the posted one)
+  - A3 (no "Assign a copyeditor…" or "Awaiting Copyedits." notice after the return; Rule 7a; scenario 4's submission holds a copyedited file, so no notice is due there)
   - A2 (the layout task outliving "Galleys Complete"; Side effects; scenario 3 marks it)
 - **Owned by another feature**:
   - a Copyeditor, Marketing and sales coordinator or Funding coordinator assigned here: "You don't currently have access to that stage of the workflow." (Actors preamble; *Workflow screen & stage access*, scenario 3)
   - an Editorial Board Member assigned to a preprint: the "Error" dialog (Actors preamble; *Workflow screen & stage access*)
   - a Journal Manager or Editor who is only the submission's Author: the "Error" dialog, the refused decisions and the publishing button that does nothing (Actors preamble, rows 1, 3 to 7; *Workflow screen & stage access*, its Rule 20)
+  - a press's "Back To Copyediting" on a published monograph, offered and refused at its last step (Rule 8b; Actors row 5; *Workflow screen & stage access*, its Rule 18e, which records the fault)
+  - a scheduled submission sent back to Copyediting and still "Scheduled" (Rule 7a; *Workflow screen & stage access*, scenario 19)
+  - the status box gone after "Unpublish", and the "Production" entry of a submission published while still in Copyediting (Rule 8; *Workflow screen & stage access*, scenario 8)
   - a declined preprint in none of a Moderator's views (Rule 9; *Submissions dashboard*, scenario 11)
   - the greyed boxes of the Roles list, and the "Edit" form that does not take a role's last stage away (Settings bullet 1; *Roles configuration*)
   - a production ready file's "Edit", "More Information" and "Delete" windows (Rule 4; *Submission files*)
@@ -1203,7 +1239,7 @@ as the history of the claim.
 **q** — Pointers and scope prose. The passages carrying this mark name features that describe their own screens and claim no screen of their own.
 
 <a id="fn-s"></a>
-**s** — Seeding for the scenarios: the seeded journal `publicknowledge` and roster accounts (passwords = username doubled), scratch submissions through `POST scenarios/submission` with submitter `author.alex`. A submission at Production: `decisions: ['sendExternalReview', 'accept', 'sendToProduction']` with one `reviewRounds` entry (a completed `reviewer.julia`; on the press add `series: 'monographs'`); on a scratch journal the same decisions with no `reviewRounds` entry, since its reviewers are throwaway. The `sendToProduction` decision computes the journal's notice rows for the editors assigned at that moment (note d), so an assigned editor in `participants` reads "Assign a user to create galleys…" on landing (confirmed 2026-09-19 on the `accept` and the `skipExternalReview` path alike, unlike the Copyediting notice). `editor.diana` is auto-assigned on both apps (sections ART and REV; series `monographs`) and `manager.maya` is the unassigned manager. Seeded submissions carry no files: a production ready file is uploaded through "Upload", and a submission that must arrive with a file gets one copyedited file uploaded on its Copyediting entry through "Copyedited Files" › "Upload/Select Files" › "Upload File" before "Send To Production" is recorded on screen. The notice box is read by its level-3 heading: "Notification" on the journal, "Awaiting approval." or "Catalog Management" on the press. A published submission: `published: true` (an OJS issue from the seed, `{volume: 1, number: 2, year: 2014}`); such an article carries no galley, so its assigned editor reads the galley notice on it (OJS2), on the press the seed writes the "Catalog Management" notice the screen's "Publish" writes, and on the preprint server it is the posted state. The roster holds no recommend-only assignment: the flag is set on screen through the Participants row's "Edit" › "Edit Assignment" before the read; a user seeded in `participants[]` is not offered by that submission's "Assign" form, so a scenario that assigns through the form leaves the user out of `participants[]`. Mail reads are scoped by recipient in Mailpit at `http://127.0.0.1:8025`, so an email scenario runs on a scratch context from `POST scenarios/context` with throwaway `users[]`. Never decide on a shared roster submission. Per scenario: 1 a Production seed with `sectioneditor.omar` in `participants` (`sectioneditor.ravi` on the press, whose series is not the monograph's, so the seed's row is his only assignment), flagged recommend-only on screen, and a second seed `published: true`, read as `editor.diana`, `manager.maya` and the flagged Section Editor; 2 a `['sendExternalReview', 'accept']` seed, `editor.diana` uploading one copyedited file first; 3 a scratch journal with throwaway `roles: ['editor']`, `['layoutEditor']` (two accounts) and `['author']`, the submission seeded with the throwaway author as `submitter` and the throwaway editor in `participants` (nobody is auto-assigned on a scratch journal, and the journal's notice shows only to an assigned editor), both Layout Editors assigned on screen, the no-mail control bounded by the second Layout Editor's email arriving; 4 a scratch journal with `['editor']` and `['author']`, the submission seeded at Copyediting the same way, one copyedited file uploaded and "Send To Production" recorded on screen before the test presses "Move To Copyediting"; 5 a Production seed read as `author.alex`, the control as `editor.diana`; 6 a Production seed whose newest version carries one galley, `galleys: [{label: 'PDF', file: <a fixture under apps/ojs/playwright/fixtures/files/>}]`, a key the scenario API does not offer yet (scenarios.md "Field shapes not built yet"; the harness step builds it before the suite runs), beside a second Production seed with none, both read as `editor.diana`; 7 a Production seed with `series: 'monographs'` and `layouteditor.leo` in `participants`, read as `editor.diana`, `manager.maya`, `layouteditor.leo` and `author.alex`, and a second seed `published: true`; 8 a submitted preprint on the preprint server's `publicknowledge` with `sectioneditor.ana` in `participants` (`role: 'sectionEditor'` seeds a Moderator; there is no `recommendOnly` key), flagged on screen, read as `manager.maya` and `sectioneditor.ana`, and a second seed `published: true`; 9 a scratch preprint server with throwaway `roles: ['manager']`, `['sectionEditor']` and `['author']`, one submitted preprint with the throwaway author as `submitter` and the throwaway Moderator in `participants`, and a second with `decisions: ['decline']` for the "Delete" bullet. The recipe is the tooling's: no screen shows it.
+**s** — Seeding for the scenarios: the seeded journal `publicknowledge` and roster accounts (passwords = username doubled), scratch submissions through `POST scenarios/submission` with submitter `author.alex`. A submission at Production: `decisions: ['sendExternalReview', 'accept', 'sendToProduction']` with one `reviewRounds` entry (a completed `reviewer.julia`); on a scratch journal the same decisions with an entry that holds no reviewer; on the press `['skipInternalReview', 'accept', 'sendToProduction']` with no such entry and, on the seeded press, `series: 'monographs'`. At Copyediting: the same without `sendToProduction`. The `sendToProduction` decision computes the journal's notice rows for the editors assigned at that moment (note d), so an assigned editor in `participants` reads "Assign a user to create galleys…" on landing. `editor.diana` is auto-assigned on both apps (sections ART and REV; series `monographs`) and `manager.maya` is the unassigned manager. No key fills "Copyedited Files": a submission that must arrive with a file gets one copyedited file uploaded on its Copyediting entry through "Copyedited Files" › "Upload/Select Files" › "Upload File" before "Send To Production" is recorded on screen. The notice box is read by its level-3 heading: "Notification" on the journal, "Awaiting approval." or "Catalog Management" on the press. Published from Production: the Production decisions and `published: true` (on OJS with `issue: {volume: 1, number: 2, year: 2014}`); such an article carries no galley, so its assigned editor reads the galley notice on it (OJS2), and on the press the seed writes the "Catalog Management" notice the screen's "Publish" writes; on the preprint server `published: true` alone is the posted state. A participant limited to recommendations is seeded with `recommendOnly: true` in `participants[]`, which reaches an assignment the submit made too. A user seeded in `participants[]` is not offered by that submission's "Assign" form, so a scenario that assigns through the form leaves the user out of it. Mail reads are scoped by recipient in Mailpit at `http://127.0.0.1:8025`, so an email scenario runs on a scratch context from `POST scenarios/context` with throwaway `users[]`. The seeded preprint server's section stores no abstract word limit, so "Title & Abstract" opens there under an "Error" window (note v6): scenarios 8 and 9 run on scratch servers created with `sections: [{title: 'Preprints', abbrev: 'PRE', wordCount: 0}]`. Never decide on a shared roster submission. Per scenario: 1 a Production seed with `editor.diana` and, `recommendOnly: true`, `sectioneditor.omar` in `participants`, and a second one published from Production, read as `editor.diana`, `manager.maya` and `sectioneditor.omar`; 2 a Copyediting seed, `editor.diana` uploading one copyedited file first; 3 a scratch journal with `context.acronym` (the initials in the email's subject; a scratch journal has none otherwise) and throwaway `roles: ['editor']`, `['layoutEditor']` (two accounts) and `['author']`, the submission seeded with the throwaway author as `submitter` and the throwaway editor in `participants` (nobody is auto-assigned on a scratch journal without section editors, and the journal's notice shows only to an assigned editor), both Layout Editors assigned on screen, the no-mail control bounded by the second Layout Editor's email arriving; the discussion is deleted as the Editor, since "Delete" on a discussion is offered to manager-level people only (*Discussions*); 4 a scratch journal with `['editor']` and `['author']`, the submission seeded at Copyediting the same way, one copyedited file uploaded and "Send To Production" recorded on screen before the test presses "Back To Copyediting"; 5 a Production seed read as `author.alex`, the control as `editor.diana`; 6 a Production seed with `galleys: [{label: 'PDF', file: 'article.pdf'}]` beside a second one with none, both read as `editor.diana`; 7 a Production seed with `layouteditor.leo` in `participants`, read as `editor.diana`, `manager.maya`, `layouteditor.leo` and `author.alex`, and a second one published from Production; 8 a scratch preprint server with throwaway `roles: ['manager']`, `['sectionEditor']` and `['author']`, a submitted preprint with the throwaway Moderator in `participants` (`role: 'sectionEditor'`, `recommendOnly: true`), and a second one `published: true`; 9 a scratch preprint server with the same three roles and one more account `roles: ['manager', 'sectionEditor']`, one submitted preprint with the throwaway author as `submitter` and, in `participants` as `role: 'sectionEditor'`, the Moderator and that second manager, and a second preprint with `decisions: ['decline']` for the "Delete" bullet. The recipe is the tooling's: no screen shows it.
 
 <a id="fn-t1"></a>
 **t1** — Live-probed 2026-09-19 (Rules 3a–3c, OJS1; OJS): the assigned Section Editor reads "Notification" / "Assign a user to create galleys using the Assign link in the Participants list." on a submission just sent to production; after "Assign" with "Ready for Production" the box already reads "Awaiting Galleys." on the same page once the "Assign Participant" window closes, and on the next landing; a Layout Editor assigned with the message box empty leaves "Assign a user…" standing, on the same page and relanded; a discussion added from the panel's "Add" (the author as its other participant, no Layout Editor assigned) leaves the old text on the same page and reads "Awaiting Galleys." on the next landing; a galley added on the "Galleys" page ("Add galley" › "Create New Galley" › "Upload a File Ready for Publication") removes the box on the next landing, for the manager too; the galley deleted brings "Awaiting Galleys." back on the next landing. The unassigned manager reads nothing in any state. The press read "Awaiting approval." and the preprint server nothing throughout. Live-probed 2026-12-29 on this version: note v3.
