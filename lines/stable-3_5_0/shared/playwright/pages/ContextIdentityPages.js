@@ -528,6 +528,23 @@ class SettingsForm extends BasePage {
     }
 
     /**
+     * At the foot of the form with the control scrolled out of view: the
+     * error summary shows "Jump to next error" on the screen and none of its
+     * "Go to …" buttons, which only a screen reader meets (a 1px clip, so
+     * they count as visible and are read by their share on the screen).
+     */
+    async expectOnlyJumpOnScreen(idOrPrefix) {
+        await this.stylesApplied();
+        await this.jumpToErrorButton.scrollIntoViewIfNeeded();
+        await expect(this.control(idOrPrefix)).not.toBeInViewport();
+        await expect(this.jumpToErrorButton).toBeInViewport({ratio: 1});
+        await expect(this.goToButtons()).not.toHaveCount(0);
+        for (const button of await this.goToButtons().all()) {
+            await expect(button).not.toBeInViewport({ratio: 0.1});
+        }
+    }
+
+    /**
      * The footer after a refused save: the count's sentence ("Please correct
      * 3 errors."), "Jump to next error" on screen, "Save" grayed out, and one
      * "Go to {box}: {reason}" button per flagged box for a screen reader, none

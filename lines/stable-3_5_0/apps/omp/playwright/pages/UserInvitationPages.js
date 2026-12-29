@@ -213,6 +213,90 @@ class SendInvitationWizard {
         /** The read-only details block's first heading ("Email address", or "Email" where a fresh install resolves the twice-defined key `user.email` from user.po). */
         this.detailsEmailHeading = page.getByRole('heading', {name: /^Email( address)?$/});
         this.saveAndContinueButton = this.footerButton('Save And Continue');
+        /** "Search User" pressed with the box empty (Fields). */
+        this.emptySearchError = page.getByText('Provide at least one search criteria.');
+        /** What "Enter details" says of a phrase the search did not match to a user of this press (Fields). */
+        this.notFoundMessage = page.getByText('The user does not have a role in this press');
+        /** The inline error under "Enter details"'s Email address box. */
+        this.emailError = page
+            .locator('.pkpFormField')
+            .filter({has: this.emailField})
+            .locator('.pkpFieldError__message');
+        /** Rule 15's question behind the footer's "Cancel", from "Enter details" on. */
+        this.cancelInviteDialog = page.getByRole('dialog', {name: 'Cancel Invitation'});
+    }
+
+    /** The current step's heading ("STEP n - <name>"). */
+    stepHeading(name) {
+        return this.page.getByRole('heading', {name: new RegExp(`STEP \\d+ - ${name}`)});
+    }
+
+    /**
+     * Collect every user search the page sends from now on
+     * (`users?searchPhrase=…`). Returns the live array of their URLs.
+     */
+    trackSearchRequests() {
+        const urls = [];
+        this.page.on('request', (r) => {
+            if (/[?&]searchPhrase=/.test(r.url())) urls.push(r.url());
+        });
+        return urls;
+    }
+
+    /**
+     * Press the footer's "Cancel" on a member's Edit page and refuse the
+     * browser's own question (Rule 15). Returns what the browser asked, as
+     * `<type>: <message>` lines. The press returns once the question is
+     * answered, a `confirm()` holding the page until then.
+     */
+    async cancelAndRefuse() {
+        const asked = [];
+        const refuse = async (d) => {
+            asked.push(`${d.type()}: ${d.message()}`);
+            await d.dismiss();
+        };
+        this.page.on('dialog', refuse);
+        await this.footerButton('Cancel').click();
+        this.page.off('dialog', refuse);
+        return asked;
+    }
+
+    /**
+     * The rows of the roles the member holds or held (no role select in
+     * them), a reviewer role's row with its fixed masthead text included,
+     * which `currentRoleRow()` leaves out. With a name, that role's row.
+     */
+    heldRoleRows(roleName = null) {
+        const rows = this.rolesTable
+            .locator('tbody tr')
+            .filter({hasNot: this.page.locator('select[name="userGroupId"]')});
+        return roleName === null ? rows : rows.filter({hasText: roleName});
+    }
+
+    /**
+     * "Remove Role" on a held role's row, confirmed with "Remove Role"; the
+     * question is asserted, the removal's answer and the modal store's close
+     * window waited out.
+     */
+    async removeHeldRole(roleName) {
+        await this.heldRoleRows(roleName).getByRole('button', {name: 'Remove Role'}).click();
+        await expect(this.removeRoleDialog).toContainText(
+            'Are you sure you want to remove this role? The user will lose access and permissions associated with it.',
+        );
+        const answered = this.page.waitForResponse((r) => /\/users\/\d+\/endRole\//.test(r.url()));
+        await this.removeRoleConfirmButton.click();
+        expect((await answered).ok()).toBe(true);
+        await expect(this.removeRoleDialog).toBeHidden();
+        await this.pastModalCloseWindow();
+    }
+
+    /** A held role's row once ended: End Date today, "User Removed From Role" in place of its button (Rule 13). */
+    async expectRoleEnded(roleName) {
+        const row = this.heldRoleRows(roleName);
+        await expect(row).toHaveCount(1);
+        await expect(row).toContainText('User Removed From Role');
+        await expect(row.getByRole('button', {name: 'Remove Role'})).toHaveCount(0);
+        await expect(this.endDateCell(row)).toHaveText(today());
     }
 
     /**

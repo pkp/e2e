@@ -297,6 +297,35 @@ exports.ReviewerAssignmentsPage = class ReviewerAssignmentsPage extends BasePage
 };
 
 /**
+ * Wait until a step of the review wizard stands still: every part it loads
+ * itself is in. "Review Files" (steps 1 and 3), "Reviewer Files" and step
+ * 3's discussions (a Vue panel with requests of its own, none of them
+ * jQuery's) are fetched once the step is on screen, and each answer pushes
+ * the step's buttons down (81 px on step 1, over 900 px in all on step 3).
+ * An answer landing between a press's button-down and button-up loses the
+ * click without a sound: no request, and the wizard stays on the step (3.5
+ * U37 S11 and S12 on CI; .reports/flake-1229/accept35/diagnosis.md).
+ *
+ * The step's form (or panel) must be on the page already: the parts of a
+ * step still to come are not waited for.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} step its form or its tab panel
+ */
+async function reviewStepSettled(page, step) {
+    await waitForLegacyFormSettled(page, step);
+    const discussions = step.locator('[id^="discussionManager-"]');
+    if (await discussions.count()) {
+        // The panel shows once the submission is read; its empty groups then
+        // say "Loading", in the page's language, until the rows are in.
+        await expect(discussions.locator('tbody')).toBeVisible({timeout: 30_000});
+        const loading = await page.evaluate(() => /** @type {any} */ (window).pkp.localeKeys['common.loading']);
+        await expect(discussions.locator('tbody')).not.toContainText(loading, {timeout: 30_000});
+    }
+}
+exports.reviewStepSettled = reviewStepSettled;
+
+/**
  * The review wizard (`{context}/reviewer/submission/{submissionId}`): four
  * steps, the "Previous Reviews" box and the round-history window.
  */
@@ -401,13 +430,7 @@ exports.ReviewWizardPage = class ReviewWizardPage extends BasePage {
      * is live once its validator is attached, which marks it `novalidate`.
      * (ci-triage flake watch, U28 S10; .reports/flake-2026-09-29/u28s10.)
      *
-     * Then its own parts: "Review Files" (steps 1 and 3), "Reviewer Files"
-     * and the discussions are fetched once the step is on screen, and each
-     * answer pushes the step's buttons down (81 px on step 1, some 580 px
-     * in all on step 3). An answer landing between a press's button-down
-     * and button-up loses the click without a sound: no request, the wizard
-     * stays on the step (U37 S11 and S12 on CI;
-     * .reports/flake-1229/accept35/diagnosis.md).
+     * Then the step's own parts arrive (`reviewStepSettled`).
      */
     async expectStep(step) {
         const tab = this.tab(step);
@@ -416,7 +439,7 @@ exports.ReviewWizardPage = class ReviewWizardPage extends BasePage {
         const panel = this.page.locator(`[id="${await tab.getAttribute('aria-controls')}"]`);
         await expect(panel).not.toHaveAttribute('aria-busy', 'true', {timeout: 30_000});
         await expect(panel.locator('form.pkp_form:not([novalidate])')).toHaveCount(0, {timeout: 30_000});
-        await waitForLegacyFormSettled(this.page, panel);
+        await reviewStepSettled(this.page, panel);
     }
 
     async expectTabDisabled(step) {

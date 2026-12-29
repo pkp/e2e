@@ -64,6 +64,7 @@ const {SuggestedReviewersPanel, SUGGESTED_PANEL_HEADING} =
     require('../../../../shared/playwright/pages/ReviewerSuggestionPages.js');
 const {FileList} = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
+const {reviewStepSettled} = require('../../../../shared/playwright/pages/ReviewerPages.js');
 const {getPassword} = require('../../../../shared/playwright/data/users.js');
 const {workflowAddress} = require('../../../../shared/playwright/support/workflow-address.js');
 const {waitForJQueryIdle, waitForLegacyFormSettled, legacyTabLoaded} = require('../support/legacy.js');
@@ -873,9 +874,8 @@ exports.acceptReviewRequest = async function acceptReviewRequest(page, contextPa
     if (await privacy.count()) {
         await privacy.check();
     }
-    // "Review Files" arrives after the step and pushes the button down: a
-    // press across that is lost (ReviewWizardPage.expectStep).
-    await waitForLegacyFormSettled(page, page.locator('#reviewStep1Form'));
+    // A press before "Review Files" is in can be lost (reviewStepSettled).
+    await reviewStepSettled(page, page.locator('#reviewStep1Form'));
     await acceptButton.click();
     await expect(
         page.getByRole('button', {name: 'Continue to Step #3'}).filter({visible: true})
@@ -1011,9 +1011,8 @@ exports.performReview = async function performReview(page, contextPath, submissi
         if (await privacy.count()) {
             await privacy.check();
         }
-        // "Review Files" arrives after the step and pushes the button down: a
-        // press across that is lost (ReviewWizardPage.expectStep).
-        await waitForLegacyFormSettled(page, page.locator('#reviewStep1Form'));
+        // A press before "Review Files" is in can be lost (reviewStepSettled).
+        await reviewStepSettled(page, page.locator('#reviewStep1Form'));
         await stepOneButton.first().click();
     }
     // Step 2 (guidelines), when offered; then step 3.
@@ -1057,8 +1056,8 @@ exports.performReview = async function performReview(page, contextPath, submissi
     // 3.5: the recommendation list is the field `recommendation` (`main`
     // names it `reviewerRecommendationId`).
     await page.locator('select[name="recommendation"]').filter({visible: true}).selectOption({label: recommendation});
-    // The step's file lists and discussions push the button down as they arrive.
-    await waitForLegacyFormSettled(page, page.locator('#reviewStep3Form'));
+    // So can one before step 3's lists and discussions are in.
+    await reviewStepSettled(page, page.locator('#reviewStep3Form'));
     await submitButton.click();
     // Legacy confirmation dialog
     await page.getByRole('button', {name: 'OK', exact: true}).click();

@@ -25,7 +25,7 @@ const {
     waitForLegacyFormSettled,
 } = require('../../../../shared/playwright/support/legacy.js');
 const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
-const {ReviewWizardPage} = require('../../../../shared/playwright/pages/ReviewerPages.js');
+const {ReviewWizardPage, reviewStepSettled} = require('../../../../shared/playwright/pages/ReviewerPages.js');
 const fs = require('fs');
 
 /** The Reviewers panel of a workflow modal. */
@@ -329,9 +329,8 @@ async function completeReview(
     await expect(acceptButton.or(saveContinue).first()).toBeVisible({
         timeout: 20_000,
     });
-    // "Review Files" arrives after the step and pushes the button down: a
-    // press across that is lost (ReviewWizardPage.expectStep).
-    await waitForLegacyFormSettled(page, page.locator('#reviewStep1Form'));
+    // A press before "Review Files" is in can be lost (reviewStepSettled).
+    await reviewStepSettled(page, page.locator('#reviewStep1Form'));
     if (await acceptButton.count()) {
         const consent = page.locator(
             'input[type="checkbox"][name="privacyConsent"]'
@@ -375,8 +374,8 @@ async function completeReview(
         await fillRichText('iframe[id^="commentsPrivate-"]', privateComment);
     }
     await page.getByRole('heading', {name: /^Review:/}).first().click();
-    // The step's file lists and discussions push the button down as they arrive.
-    await waitForLegacyFormSettled(page, page.locator('#reviewStep3Form'));
+    // So can one before step 3's lists and discussions are in.
+    await reviewStepSettled(page, page.locator('#reviewStep3Form'));
     await page.getByRole('button', {name: 'Submit Review'}).click();
     await expect(
         page.getByText('Are you sure you want to submit this review?')

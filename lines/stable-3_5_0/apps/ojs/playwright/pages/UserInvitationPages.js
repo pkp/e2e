@@ -42,6 +42,18 @@ exports.UsersRolesPage = class UsersRolesPage extends BasePage {
         await expect(this.pageHeading).toBeVisible();
     }
 
+    /** "Invite to a role": the wizard opens on "Search User". */
+    async openInvite() {
+        await this.inviteButton.click();
+        await expect(this.page.getByRole('heading', {name: /STEP 1 - Search User/})).toBeVisible();
+    }
+
+    /** Users & Roles is the page on screen (reached by a button, not by `goto()`). */
+    async expectOpen() {
+        await expect(this.page).toHaveURL(new RegExp(`/${this.contextPath}/management/settings/access(?:[?#]|$)`));
+        await expect(this.pageHeading).toBeVisible();
+    }
+
     /** The h3 label above the Invitations table, e.g. "Invitations (1)". */
     invitationsHeading(count) {
         return this.page.getByRole('heading', {name: `Invitations (${count})`});
@@ -170,6 +182,14 @@ exports.SendInvitationWizard = class SendInvitationWizard extends BasePage {
         // Actors row 2: the page a typed wizard address answers a role that
         // does not open Users & Roles with.
         this.accessDenied = page.getByText('The current role does not have access to this operation.', {exact: true});
+        // "Search User" pressed with the box empty (Fields).
+        this.emptySearchError = page.getByText('Provide at least one search criteria.');
+        // Rule 15: "Cancel" and "Back" beside the forward button, and the
+        // question "Cancel" asks on the create wizard's "Enter details".
+        this.cancelButton = page.locator('main').getByRole('button', {name: 'Cancel', exact: true});
+        this.backButton = page.locator('main').getByRole('button', {name: 'Back', exact: true});
+        this.cancelDialog = page.getByRole('dialog', {name: 'Cancel Invitation'});
+        this.cancelInviteButton = this.cancelDialog.getByRole('button', {name: 'Cancel Invite', exact: true});
     }
 
     /**

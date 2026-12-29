@@ -145,16 +145,26 @@ async function noticesGone(page) {
 }
 
 /**
- * `expectNotice`, then read that the notice stands at the top right of the
- * viewport (right half, top third).
+ * `expectNotice`, and read that the notice stands at the top right of the
+ * viewport (right half, top third). The place is read as soon as the notice
+ * shows and has stopped moving, not after `action`: on a busy machine a save's
+ * own waits can outlast the five seconds a notice stands.
  *
  * @param {import('@playwright/test').Page} page
  * @param {string|RegExp} text
  * @param {() => Promise<any>} action
  */
 async function expectNoticeTopRight(page, text, action) {
-    const result = await expectNotice(page, text, action);
-    const box = await notices(page, text, {fresh: true}).first().boundingBox();
+    await markNotices(page);
+    const notice = notices(page, text, {fresh: true}).first();
+    const placed = (async () => {
+        await expect(notice).toBeVisible({timeout: T});
+        await motionEnded(notice);
+        return notice.boundingBox();
+    })();
+    placed.catch(() => {});
+    const result = await action();
+    const box = await placed;
     const viewport = page.viewportSize();
     expect(
         !!(box && viewport && box.x + box.width > viewport.width / 2 && box.y < viewport.height / 3),
@@ -678,7 +688,8 @@ class SectionWindow extends BasePage {
      * Press the back arrow at the window's top ("Close"), answering any
      * question it asks: see `leave`.
      *
-     * @param {'accept'|'dismiss'} [answer]
+     * @param {() => Promise<any>} press
+     * @param {'accept'|'dismiss'} answer
      * @returns {Promise<string[]>}
      */
     async closeByX(answer = 'accept') {
@@ -739,6 +750,42 @@ class SectionWindow extends BasePage {
             this.page.off('dialog', onDialog);
         }
         return asked;
+    }
+
+    /**
+     * Press the back arrow; returns the questions asked (`leaveBy`).
+     *
+     * @param {'accept'|'dismiss'} [answer]
+     * @returns {Promise<string[]>}
+     */
+    async closeByArrow(answer = 'accept') {
+        return this.leaveBy(() => this.closeButton().click(), answer);
+    }
+
+    /**
+     * Press the Escape key, the focus where the last action left it (a tick
+     * box just ticked keeps it); returns the questions asked (`leaveBy`).
+     *
+     * @param {'accept'|'dismiss'} [answer]
+     * @returns {Promise<string[]>}
+     */
+    async closeByEscape(answer = 'accept') {
+        return this.leaveBy(() => this.page.keyboard.press('Escape'), answer); // lint-ok: escape a way out of the window (U17 Fields)
+    }
+
+    /**
+     * Press on the shaded page beside the window, halfway between the
+     * viewport's left edge and the window, once the window has stopped
+     * sliding; returns the questions asked (`leaveBy`).
+     *
+     * @param {'accept'|'dismiss'} [answer]
+     * @returns {Promise<string[]>}
+     */
+    async closeByShade(answer = 'accept') {
+        await motionEnded(this.root());
+        const box = await this.root().boundingBox();
+        if (!box || box.x < 20) throw new Error(`closeByShade: no shaded page left of the window (x ${box && box.x})`);
+        return this.leaveBy(() => this.page.mouse.click(box.x / 2, box.y + box.height / 2), answer);
     }
 }
 

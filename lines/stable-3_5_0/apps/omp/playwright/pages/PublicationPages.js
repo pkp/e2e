@@ -10,7 +10,8 @@
  * published (U69 S6, S7), and the "Metadata" page's Keywords box typed
  * without Enter to read its suggestion list (U40 S2), and a future "Date
  * Published" saved on "Catalog Entry" and then published, which schedules
- * the monograph (U22 S3). The frame itself (header, menu, status box, the return
+ * the monograph (U22 S3), and a version's "Series" list saved on its "Catalog
+ * Entry" page (U17 S8). The frame itself (header, menu, status box, the return
  * and delete dialogs) is the shared `WorkflowPage`. A term field of any
  * form (the "Metadata" page's Subjects or Keywords, the wizard's "For the
  * Editors" Subjects) is driven through `termControl()` and the helpers
@@ -87,14 +88,17 @@ async function saveLicenseFields(page, {licenseUrl, chapterLicenseUrl} = {}) {
 
 /**
  * The side menu's "Create New Version" on an open workflow, confirmed as
- * it arrives (U49 Rule 11); resolves with the new publication's id once
- * the version call has answered and the window has closed. Added for U73
- * S9 (U72 S10 carries its own copy).
+ * it arrives (U49 Rule 11), or with its "Revision Significance" chosen
+ * first when `significance` is given ("Major Revision", "Minor
+ * Revision"); resolves with the new publication's id once the version call
+ * has answered and the window has closed. Added for U73 S9 (U72 S10
+ * carries its own copy); `significance` for U19 S3.
  *
  * @param {import('@playwright/test').Page} page
+ * @param {{significance?: string}} [options]
  * @returns {Promise<number>}
  */
-async function createNewVersion(page) {
+async function createNewVersion(page, {significance} = {}) {
     const frame = new WorkflowPage(page, null);
     const item = await frame.revealPublicationEntry('Create New Version');
     await frame.expectVersionLoaded();
@@ -102,6 +106,7 @@ async function createNewVersion(page) {
     const dialog = page.getByRole('dialog', {name: 'Create New Version'});
     await expect(dialog).toBeVisible({timeout: 30_000});
     await expect(dialog.getByLabel('Publication Stage')).toBeVisible({timeout: 30_000});
+    if (significance) await dialog.getByLabel('Revision Significance').selectOption({label: significance});
     const created = page.waitForResponse(
         (r) => /\/publications\/\d+\/version/.test(r.url()) && r.request().method() === 'POST' && r.ok(),
         {timeout: 30_000}
@@ -413,6 +418,39 @@ async function saveCatalogEntryDatePublished(page, value) {
 }
 
 /**
+ * On an open workflow, open the "Catalog Entry" page under the version node
+ * `versionLabel`, choose `to` in its "Series" list and press the form's
+ * "Save", bounded by the publication's write answering OK and the footer's
+ * "Saved"; the list still reads `to` then. The list must first read `from`:
+ * the page's heading is the same for every version, the list's choice is
+ * what tells the version's own form has loaded. Resolves with the write's
+ * response, whose address names the version saved. Added for U17 S8.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} versionLabel e.g. "Version of Record 1.1"
+ * @param {{from: string, to: string}} series
+ * @returns {Promise<import('@playwright/test').Response>}
+ */
+async function saveCatalogEntrySeries(page, versionLabel, {from, to}) {
+    const frame = new WorkflowPage(page, null);
+    await frame.selectVersionPage(versionLabel, 'Catalog Entry');
+    const list = frame.primaryColumn().getByRole('combobox', {name: 'Series', exact: true});
+    await expect(list.locator('option:checked')).toHaveText(from, {timeout: 30_000});
+    await list.selectOption({label: to});
+    const form = list.locator('xpath=ancestor::form[1]');
+    const saved = page.waitForResponse(
+        (r) => /\/submissions\/\d+\/publications\/\d+$/.test(new URL(r.url()).pathname) && r.request().method() === 'POST',
+        {timeout: 30_000}
+    );
+    await form.getByRole('button', {name: 'Save', exact: true}).click();
+    const response = await saved;
+    expect(response.ok(), `the Catalog Entry save answered ${response.status()}`).toBe(true);
+    await expect(form.locator('.pkpFormPage__status', {hasText: 'Saved'})).toBeVisible({timeout: 30_000});
+    await expect(list.locator('option:checked')).toHaveText(to);
+    return response;
+}
+
+/**
  * Publish the shown version after a future "Date Published" was saved: the
  * header's "Publish", its "Schedule For Publication" window and that
  * window's "Publish", bounded by the publish call and the "Unschedule"
@@ -435,7 +473,7 @@ async function scheduleShownVersion(page) {
 
 module.exports = {
     UNPUBLISH_QUESTION, unpublishFromWorkflow, saveLicenseFields, createNewVersion, retitleVersion,
-    publishShownVersion, saveCatalogEntryDatePublished, scheduleShownVersion, keywordsField,
+    publishShownVersion, saveCatalogEntryDatePublished, saveCatalogEntrySeries, scheduleShownVersion, keywordsField,
     typeKeywordForSuggestions, clearKeywordBox, termControl, typeTerm, clearTerm, enterTerm,
     pickTerm, removeTermButton, removeTerm, expectTermChips, openTermTooltip, closeTermTooltip,
 };
