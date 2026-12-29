@@ -1,0 +1,11 @@
+--- a/classes/migration/upgrade/v3_4_0/I7014_DoiMigration.php
++++ b/classes/migration/upgrade/v3_4_0/I7014_DoiMigration.php
+@@ -383,7 +383,7 @@
+                 $status = Doi::STATUS_ERROR;
+                 $registrationAgency = null;
+                 if (in_array($item['datacite::status'], ['found', 'registered', 'markedRegistered'])) {
+-                    if ($item['datacite::status'] === 'regisetered') {
++                    if ($item['datacite::status'] === 'registered') {
+                         $registrationAgency = 'DataciteExportPlugin';
+                     }
+                     $status = Doi::STATUS_REGISTERED;
