@@ -1,0 +1,208 @@
+--- a/lib/pkp/classes/cliTool/traits/ConvertLogFile.php
++++ b/lib/pkp/classes/cliTool/traits/ConvertLogFile.php
+@@ -86,8 +86,11 @@
+      * Convert log file into the new format.
+      *
+      * The old log file will be renamed: '_old' is added at the end of the file name.
++     *
++     * @return bool False if the file contains no entries that can be converted: it is empty, or all its
++     *  entries were skipped. The file keeps its entries then, but a .gz file is left decompressed.
+      */
+-    public function convert(string $fileName): void
++    public function convert(string $fileName): bool
+     {
+         $filePath = $this->getLogFileDir() . '/' . $fileName;
+ 
+@@ -130,7 +133,7 @@
+         }
+ 
+         $lineNumber = 0;
+-        $isSuccessful = false;
++        $hasConvertedEntries = false;
+         while (!feof($fhandle)) {
+             $newEntry = [];
+             $lineNumber++;
+@@ -233,45 +236,48 @@
+             // write to a new file
+             $newLogEntry = json_encode($newEntry) . PHP_EOL;
+             fwrite($fnewHandle, $newLogEntry);
+-            $isSuccessful = true;
++            $hasConvertedEntries = true;
+         }
+         fclose($fhandle);
+         fclose($fnewHandle);
+ 
+ 
+-        if ($isSuccessful) {
+-            $renameToOldFilePath = $this->getLogFileDir() . '/' . $pathParts['filename'] . '_old.log';
+-            if (!rename($filePath, $renameToOldFilePath)) {
+-                fwrite(STDERR, "Error: Could not rename the file {$filePath} to {$renameToOldFilePath}." . PHP_EOL);
+-                exit(4);
+-            } else {
+-                if (!$this->isApacheAccessLogFile() && !Application::isUnderMaintenance()) {
+-                    // This is not important information for the apache log file conversion --
+-                    // the file is in a temporary folder that will be removed.
+-                    echo "The original file is renamed to {$renameToOldFilePath}.\n";
+-                }
++        if (!$hasConvertedEntries) {
++            unlink($newFilePath);
++            fwrite(STDERR, "File {$filePath} contains no entries that can be converted." . PHP_EOL);
++            return false;
++        }
++
++        $renameToOldFilePath = $this->getLogFileDir() . '/' . $pathParts['filename'] . '_old.log';
++        if (!rename($filePath, $renameToOldFilePath)) {
++            fwrite(STDERR, "Error: Could not rename the file {$filePath} to {$renameToOldFilePath}." . PHP_EOL);
++            exit(4);
++        } else {
++            if (!$this->isApacheAccessLogFile() && !Application::isUnderMaintenance()) {
++                // This is not important information for the apache log file conversion --
++                // the file is in a temporary folder that will be removed.
++                echo "The original file is renamed to {$renameToOldFilePath}.\n";
+             }
+-            if (!rename($newFilePath, $filePath)) {
+-                fwrite(STDERR, "Error: Could not rename the new file {$newFilePath} to {$filePath}." . PHP_EOL);
+-                exit(5);
+-            } else {
+-                if (!Application::isUnderMaintenance()) {
+-                    echo "File {$filePath} is converted.";
+-                }
++        }
++        if (!rename($newFilePath, $filePath)) {
++            fwrite(STDERR, "Error: Could not rename the new file {$newFilePath} to {$filePath}." . PHP_EOL);
++            exit(5);
++        } else {
++            if (!Application::isUnderMaintenance()) {
++                echo "File {$filePath} is converted.";
+             }
+-            if ($extension == 'gz') {
+-                try {
+-                    $renameToOldFilePath = $fileMgr->gzCompressFile($renameToOldFilePath);
+-                    $filePath = $fileMgr->gzCompressFile($filePath);
+-                } catch (Exception $e) {
+-                    fwrite(STDERR, $e->getMessage() . PHP_EOL);
+-                    exit(6);
+-                }
++        }
++        if ($extension == 'gz') {
++            try {
++                $renameToOldFilePath = $fileMgr->gzCompressFile($renameToOldFilePath);
++                $filePath = $fileMgr->gzCompressFile($filePath);
++            } catch (Exception $e) {
++                fwrite(STDERR, $e->getMessage() . PHP_EOL);
++                exit(6);
+             }
+-        } else {
+-            fwrite(STDERR, "Error: File {$filePath} could not be successfully converted." . PHP_EOL);
+-            exit(7);
+         }
++
++        return true;
+     }
+ 
+     /**
+--- a/lib/pkp/classes/migration/upgrade/v3_4_0/I8508_ConvertCurrentLogFile.php
++++ b/lib/pkp/classes/migration/upgrade/v3_4_0/I8508_ConvertCurrentLogFile.php
+@@ -20,6 +20,7 @@
+ use PKP\file\FileManager;
+ use PKP\install\DowngradeNotSupportedException;
+ use PKP\migration\Migration;
++use PKP\task\FileLoader;
+ use PKP\task\UpdateIPGeoDB;
+ 
+ class I8508_ConvertCurrentLogFile extends Migration
+@@ -48,26 +49,13 @@
+ 
+         $todayFileName = 'usage_events_' . date('Ymd') . '.log';
+         if (file_exists($convertCurrentUsageStatsLogFile->getLogFileDir() . '/' . $todayFileName)) {
+-            $convertCurrentUsageStatsLogFile->convert($todayFileName);
+-            $oldFilePath = $convertCurrentUsageStatsLogFile->getLogFileDir() . '/usage_events_' . date('Ymd') . '_old.log';
+-            $oldFileRemoved = $fileManager->deleteByPath($oldFilePath);
+-            if ($oldFileRemoved) {
+-                $this->_installer->log("The old usage stats log file {$oldFilePath} was successfully deleted.");
+-            } else {
+-                $this->_installer->log("The old usage stats log file {$oldFilePath} could not be deleted.");
+-            }
++            $this->convertLogFile($convertCurrentUsageStatsLogFile, $fileManager, $todayFileName);
+         }
+ 
+         $yesterdayFileName = 'usage_events_' . date('Ymd', strtotime('-1 days')) . '.log';
+         if (file_exists($convertCurrentUsageStatsLogFile->getLogFileDir() . '/' . $yesterdayFileName)) {
+-            $convertCurrentUsageStatsLogFile->convert($yesterdayFileName);
+-            $counterR5StartDate = date('Y-m-d', strtotime('-1 days'));
+-            $oldFilePath = $convertCurrentUsageStatsLogFile->getLogFileDir() . '/usage_events_' . date('Ymd', strtotime('-1 days')) . '_old.log';
+-            $oldFileRemoved = $fileManager->deleteByPath($oldFilePath);
+-            if ($oldFileRemoved) {
+-                $this->_installer->log("The old usage stats log file {$oldFilePath} was successfully deleted.");
+-            } else {
+-                $this->_installer->log("The old usage stats log file {$oldFilePath} could not be deleted.");
++            if ($this->convertLogFile($convertCurrentUsageStatsLogFile, $fileManager, $yesterdayFileName)) {
++                $counterR5StartDate = date('Y-m-d', strtotime('-1 days'));
+             }
+         }
+ 
+@@ -75,6 +63,37 @@
+     }
+ 
+     /**
++     * Convert a log file, and take the old file out of the folder: the new version could not process it.
++     * If no entry could be converted, the old file is kept in the archive folder, unless it is empty.
++     *
++     * @return bool Whether the file was converted
++     */
++    protected function convertLogFile(ConvertCurrentUsageStatsLogFile $converter, FileManager $fileManager, string $fileName): bool
++    {
++        $filePath = $converter->getLogFileDir() . '/' . $fileName;
++        $oldFileName = pathinfo($fileName, PATHINFO_FILENAME) . '_old.log';
++
++        $isConverted = $converter->convert($fileName);
++        $oldFilePath = $isConverted ? $converter->getLogFileDir() . '/' . $oldFileName : $filePath;
++
++        if (!$isConverted && filesize($filePath)) {
++            $archiveFilePath = StatisticsHelper::getUsageStatsDirPath() . '/' . FileLoader::FILE_LOADER_PATH_ARCHIVE . '/' . $oldFileName;
++            if (!$fileManager->copyFile($filePath, $archiveFilePath)) {
++                $this->_installer->log("The old usage stats log file {$filePath} could not be copied to {$archiveFilePath}.");
++                return false;
++            }
++            $this->_installer->log("The old usage stats log file {$filePath} was copied to {$archiveFilePath}.");
++        }
++
++        if ($fileManager->deleteByPath($oldFilePath)) {
++            $this->_installer->log("The old usage stats log file {$oldFilePath} was successfully deleted.");
++        } else {
++            $this->_installer->log("The old usage stats log file {$oldFilePath} could not be deleted.");
++        }
++        return $isConverted;
++    }
++
++    /**
+      * Reverse the downgrades
+      *
+      * @throws DowngradeNotSupportedException
+--- a/lib/pkp/tools/convertApacheAccessLogFile.php
++++ b/lib/pkp/tools/convertApacheAccessLogFile.php
+@@ -207,7 +207,10 @@
+         $dailyFiles = $this->splitFileByDay($filteredFilePath);
+         $fileMgr = new FileManager();
+         foreach ($dailyFiles as $dailyFile) {
+-            $this->convert($dailyFile);
++            // A day without entries to convert does not stop the other days.
++            if (!$this->convert($dailyFile)) {
++                continue;
++            }
+             $this->archive($dailyFile);
+             if (pathinfo($filePath, PATHINFO_EXTENSION) == 'gz') {
+                 $archiveFilePath = StatisticsHelper::getUsageStatsDirPath() . '/' . FileLoader::FILE_LOADER_PATH_ARCHIVE . '/' . $dailyFile;
+--- a/lib/pkp/tools/convertUsageStatsLogFile.php
++++ b/lib/pkp/tools/convertUsageStatsLogFile.php
+@@ -106,7 +106,9 @@
+      */
+     public function execute(): void
+     {
+-        $this->convert($this->fileName);
++        if (!$this->convert($this->fileName)) {
++            exit(7);
++        }
+     }
+ }
+ 

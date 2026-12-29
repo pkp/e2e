@@ -1,0 +1,33 @@
+--- a/lib/pkp/classes/cliTool/traits/ConvertLogFile.php
++++ b/lib/pkp/classes/cliTool/traits/ConvertLogFile.php
+@@ -330,10 +330,13 @@
+         // remove it so we can retrieve path, page, operation and args.
+         $url = Core::removeBaseUrl($url);
+         if ($url) {
+-            $contextPaths = $this->getContextPaths($url, !$this->isPathInfoDisabled());
+-            $page = $this->getPage($url, !$this->isPathInfoDisabled());
+-            $operation = $this->getOp($url, !$this->isPathInfoDisabled());
+-            $args = $this->getArgs($url, !$this->isPathInfoDisabled());
++            // The usage stats log files contain canonical URLs. These only have query parameters if they were
++            // logged by a release < 3.4 with disable_path_info on: ?journal=path&page=article&op=view&path[]=1
++            $isPathInfo = !$this->isPathInfoDisabled() && ($this->isApacheAccessLogFile() || !str_contains($url, '?'));
++            $contextPaths = $this->getContextPaths($url, $isPathInfo);
++            $page = $this->getPage($url, $isPathInfo);
++            $operation = $this->getOp($url, $isPathInfo);
++            $args = $this->getArgs($url, $isPathInfo);
+         } else {
+             // Could not remove the base URL, can't go on.
+             fwrite(STDERR, "The line number {$lineNumber} contains an url that the system can't remove the base URL from." . PHP_EOL);
+@@ -469,7 +472,11 @@
+             // Retrieve context from url query string
+             foreach ($contextList as $key => $contextName) {
+                 parse_str((string) parse_url($urlInfo, PHP_URL_QUERY), $userVarsFromUrl);
+-                $contextPaths[$key] = $userVarsFromUrl[$contextName] ?? null;
++                // OPS releases < 3.4 used the parameter name 'journal'. A context with its own base URL has no
++                // parameter, Core::removeBaseUrl() adds its path: /path?page=article&op=view&path[]=1
++                $contextPaths[$key] = $userVarsFromUrl[$contextName]
++                    ?? $userVarsFromUrl['journal']
++                    ?? trim((string) parse_url($urlInfo, PHP_URL_PATH), '/');
+             }
+         }
+ 
