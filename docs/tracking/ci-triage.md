@@ -584,6 +584,8 @@ trips.
   Again 2026-12-14, the same: OJS U03 S2 in the PR review run of
   pkp/pkp-lib#13902 [49342670133](https://github.com/pkp-e2e-bot/e2e/actions/runs/49342670133)
   (ojs 2/3, green on the retry; the PR changes the comments store only).
+  Again 2026-12-29, the same, on 3.5: OPS U03 S2 in the nightly
+  [52441819783](https://github.com/pkp/e2e/actions/runs/52441819783) (ops 2/3, green on the retry).
 - **A `php -S` worker segfault** (once, OJS run 33106002377, 2026-08-27,
   in-flight request most likely `GET /api/v1/_submissions/viewsCount`).
   The cascade it used to cause is fixed by the server restart loop
@@ -1253,7 +1255,8 @@ trips.
   green on the retry, in the configurations runs [51910172600](https://github.com/pkp/e2e/actions/runs/51910172600)
   (2026-12-26: OJS U04 S11 and S12, serial, `DELETE FROM journal_settings`, and U18 S8 outside a serial file,
   ojs 1/3, `UPDATE journals SET seq`) and [52198014190](https://github.com/pkp/e2e/actions/runs/52198014190)
-  (2026-12-28: OJS U04 S11, serial, ojs 3/3, `DELETE FROM journal_settings`). The run's "Database log" step holds both sides of each
+  (2026-12-28: OJS U04 S11, serial, ojs 3/3, `DELETE FROM journal_settings`) and [52421429916](https://github.com/pkp/e2e/actions/runs/52421429916)
+  (2026-12-29: OMP U04 S11, serial, omp 1/3). The run's "Database log" step holds both sides of each
   deadlock. **Watch condition**: a red on both tries, or a sighting on
   the usual configuration.
 
@@ -1813,7 +1816,8 @@ trips.
   51266409590, PHP 8.2 PostgreSQL) and S4 (the same run, PHP 8.2 MariaDB); 2026-12-24, S3 (pkp/ojs hook run 51641618646) and S5 (e2e 51567937108); 2026-12-25,
   S4 (configurations run 51743232566, PHP 8.2 MariaDB); 2026-12-26, S5 (51910172600, PHP 8.2 MariaDB); 2026-12-27,
   S4 twice (52069145970, PHP 8.2 and 8.3 MySQL); 2026-12-28, S6 twice (52198014190, PHP 8.2 MySQL, and nightly
-  52216980456), then S6 and S8 in one job (52401279947, the PR review of pkp/pkp-lib#11154); 2026-12-29, S6 (52458243570), then S4 and S6 in one job (52463053160). A U76 S13 red with
+  52216980456), then S6 and S8 in one job (52401279947, the PR review of pkp/pkp-lib#11154); 2026-12-29, S6 (52458243570), then S4 and S6 in one job (52463053160), and in the configurations run 52421429916
+  S4 twice (PHP 8.2 MariaDB, PHP 8.3 MySQL), S5 (PHP 8.2 PostgreSQL) and S6 (PHP 8.2 MySQL). A U76 S13 red with
   `1213 Deadlock` in its seed is "A serial file's seeding deadlocks on MySQL and MariaDB", not this.
   **Watch condition**: a U76 first-attempt red whose worker log has none of these messages, or any red at
   both tries.
