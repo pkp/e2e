@@ -1,0 +1,33 @@
+--- a/plugins/importexport/pubmed/PubMedExportPlugin.php
++++ b/plugins/importexport/pubmed/PubMedExportPlugin.php
+@@ -20,6 +20,7 @@
+ use APP\journal\JournalDAO;
+ use APP\notification\NotificationManager;
+ use APP\plugins\importexport\pubmed\filter\ArticlePubMedXmlFilter;
++use APP\submission\Submission;
+ use APP\template\TemplateManager;
+ use DOMDocument;
+ use Exception;
+@@ -95,7 +96,8 @@
+                     [
+                         'apiUrl' => $apiUrl,
+                         'count' => 100,
+-                        'getParams' => new \stdClass(),
++                        // PubMed requires a publication date, so only offer published articles
++                        'getParams' => ['status' => [Submission::STATUS_PUBLISHED]],
+                         'lazyLoad' => true,
+                     ]
+                 );
+@@ -222,7 +224,11 @@
+             $sections = Repo::section()->getByIssueId($issueId);
+             $submissionsInSections = Repo::submission()->getInSections($issueId, $context->getId());
+             foreach ($sections as $section) {
+-                $input = array_merge($input, $submissionsInSections[$section->getId()]['articles']);
++                // An unpublished issue also holds articles that are only scheduled
++                $input = array_merge($input, array_filter(
++                    $submissionsInSections[$section->getId()]['articles'] ?? [],
++                    fn (Submission $submission) => $submission->getData('status') === Submission::STATUS_PUBLISHED
++                ));
+             }
+         }
+ 
