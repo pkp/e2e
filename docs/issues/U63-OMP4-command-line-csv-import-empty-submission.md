@@ -194,9 +194,9 @@ press the site lacks is still skipped with `Unknown Press:
   "Done" stage when a version is published (`ApplyDoneWorkflowStage`,
   on `PublicationPublished`), and "Published" lists that stage only. So
   even with the fix, the monograph is not counted in "Published" on
-  `main`. The same change should decide this, for example by
-  publishing the version through `Repo::publication()->publish()`
-  instead of setting the status. Not tried.
+  `main`. That is a fault of its own, with a fix that was tried
+  together with this one:
+  [pkp-e2e#1331](https://github.com/pkp/e2e/issues/1331).
 - The empty submission comes from the plugin writing a row in several
   saves. Wrapping each row in a database transaction would make any
   later failure leave nothing behind. Not tried.

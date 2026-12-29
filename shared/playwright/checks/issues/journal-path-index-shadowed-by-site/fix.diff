@@ -1,0 +1,28 @@
+--- a/lib/pkp/classes/services/PKPContextService.php
++++ b/lib/pkp/classes/services/PKPContextService.php
+@@ -328,6 +328,13 @@
+             }
+         });
+ 
++        // Ensure that a urlPath is not the one the router reserves for the site
++        $validator->after(function ($validator) use ($props) {
++            if (($props['urlPath'] ?? null) === Application::SITE_CONTEXT_PATH && !$validator->errors()->get('urlPath')) {
++                $validator->errors()->add('urlPath', __('admin.contexts.form.pathReserved'));
++            }
++        });
++
+         // Ensure that the primary locale is one of the supported locales
+         $validator->after(function ($validator) use ($action, $props, $allowedLocales) {
+             if (isset($props['primaryLocale']) && !$validator->errors()->get('primaryLocale')) {
+--- a/lib/pkp/locale/en/admin.po
++++ b/lib/pkp/locale/en/admin.po
+@@ -61,6 +61,9 @@
+ "Are you sure you want to permanently delete {$contextName} and all of its "
+ "contents?"
+ 
++msgid "admin.contexts.form.pathReserved"
++msgstr "This path is reserved for the site. Please choose another path."
++
+ msgid "admin.currentVersion"
+ msgstr "Current version"
+ 
