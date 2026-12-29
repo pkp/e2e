@@ -235,11 +235,21 @@ Accept wizard (new invitee):
     to activate it; pressing it rejects the missing role fields with inline
     errors.
 
-    A member's last active role cannot be removed. Pressing its Remove Role
-    opens no confirmation: a "Remove Role" dialog answers "You cannot remove
-    the role. At least one role must be assigned to the user." with a single
-    "Close" button, and the role keeps its Remove Role button and masthead
-    select. <sup>c</sup> <sup>i</sup>
+    A member always keeps a role. When the role removed is their only one,
+    the confirmation goes on "As this is their only role, they will be
+    assigned the default Reader role instead."; once confirmed, the role ends
+    and a Reader row joins the table, held from today and set to "Does not
+    appear on the masthead". The email names the removed role and says
+    nothing of the new one. A role that starts later, or whose end date is
+    still to come, counts as held: beside one, the confirmation lacks that
+    sentence and no Reader is given.
+
+    Three last roles cannot be removed: a Reader role, one's own, and one
+    that has not started yet. Pressing its Remove Role opens no confirmation:
+    a "Remove Role" dialog answers "You cannot remove the role. At least one
+    role must be assigned to the user." with a single "Close" button, and the
+    role keeps its Remove Role button and masthead select.
+    <sup>c</sup> <sup>i</sup>
 13a. **The search path to an existing member.** "Invite to a role", with
     the member found on "Search User", lists their current roles on "Enter
     details" above the new-role row, each with "Remove Role" and a masthead
@@ -251,14 +261,17 @@ Accept wizard (new invitee):
     sent invitation's email lists that role under "Already assigned roles"
     with the new choice. "Cancel" on the confirmation puts the select back
     and changes nothing. "Remove Role" on a held role acts at once as well,
-    also when the invitation is never sent, with the confirmation, the email
-    and the refusal of the last role of Rule 13; a new-role row already
-    filled below stays. <sup>c</sup>
-13b. **Two managers on one member's Edit page.** The refusal of Rule 13
-    counts the roles the open page shows. If another manager has removed the
-    member's other role since the page was opened, the last one is removed
-    with the ordinary confirmation. The users list then shows the member with
-    no role, and a new one can still be proposed to them. "Remove Role"
+    also when the invitation is never sent, with the confirmation, the
+    email, the Reader role given for an only role and the refusals of Rule
+    13; a new-role row already filled below stays. <sup>c</sup>
+13b. **Two managers on one member's Edit page.** The confirmation goes by
+    the roles the open page shows, the removal by the roles the member holds
+    at that moment. If another manager has removed the member's other role
+    since the page was opened, "Remove Role" on the last one opens the
+    ordinary confirmation, without the sentence on the Reader role.
+    Confirmed, the role ends and the member is given Reader, as in Rule 13;
+    where the last one is itself a Reader role, an "Error" window shows Rule
+    13's refusal sentence, and the role stays. "Remove Role"
     pressed on the role the other manager has already removed shows "Error:
     The requested resource was not found." and sends no second email.
     <sup>c</sup>
@@ -957,10 +970,17 @@ the footnote. <sup>s</sup>
      the member's mailbox holds "You have been removed from a role" (Rule 13,
      Side effects).
    - **Remove Role on the Author row, now the last active role**: press it:
-     no confirmation opens; a "Remove Role" dialog answers "You cannot remove
-     the role. At least one role must be assigned to the user." with a
-     single "Close" button. Press "Close": the row keeps its Remove Role
-     button and masthead select (Rule 13).
+     the confirmation goes on "As this is their only role, they will be
+     assigned the default Reader role instead." Confirm with "Remove Role":
+     the row ends like the ones above, the member's mailbox holds "You have
+     been removed from a role" for Author, and a second Reader row stands
+     beside the ended one, with today as its Start Date, no End Date and
+     "Does not appear on the masthead" (Rule 13).
+   - **Remove Role on that new Reader row**: press it: no confirmation opens;
+     a "Remove Role" dialog answers "You cannot remove the role. At least one
+     role must be assigned to the user." with a single "Close" button. Press
+     "Close": the row keeps its Remove Role button and masthead select
+     (Rule 13).
    - **"Save And Continue" on the details step**: stays inactive until a new
      role row is added.
    - **An empty role row**: add a role row and leave it empty: "Save And
@@ -1281,8 +1301,8 @@ Left out of the scenarios above, by reason:
     masthead select changed on the Edit page, and their last role refused
     (Rule 14): scenario 3 presses each control once, on the other path, and
     scenario 8 reads the refusal
-  - the refusal of the last role on the search path (Rule 13a): the same
-    dialog as scenario 8's on the Edit page
+  - an only role removed, and a last Reader role refused, on the search path
+    (Rule 13a): the same dialogs as scenario 8's on the Edit page
   - a reviewer role the member holds, on the search path, with its fixed
     text and its "Remove Role" (Rule 13a): the same row as scenario 8's on
     the Edit page
@@ -1843,8 +1863,18 @@ with a user id — search step omitted (`SendInvitationStep::getSteps()` skips i
 when a user or invitation is given), submit disabled until changes
 (`isSubmitting` init in `UserInvitationPageStore.js`). Immediate actions from
 `UserInvitationUserGroupsTable.vue`: `PUT users/{id}/endRole/{roleId}`
-(“Remove Role”, blocked for the last active role —
+(“Remove Role”; an only role is asked about with
+`user.removeRole.lastRoleMessage`, or refused with
 `user.removeRole.roleRemainMessage`), `PUT users/{id}/masthead/{userUserGroupId}`.
+Since pkp/pkp-lib#12934 (pkp-lib#14142, ui-library#1115) `endRole()` gives
+the journal's default Reader group (`assignFallbackRole()`, masthead off) when
+no other role is held or still to start (`withActiveAndActiveInFuture()`),
+and answers 400 on a last Reader role and on one's own last role; the table
+counts the same way (`numberOfActiveRoles`). Driven 2026-12-29 at the PR
+heads `13f71d6816` and `df41bcc9b7`, before their merge, on the three apps:
+the question, "Cancel", the two rows, the email, the refusals, the roles that
+start or end later, the outdated page, a disabled member. What follows on the
+last role's refusal is from before that change.
 Live-confirmed 2026-07-31 (edit-user probe): Edit on a member's row opened
 the wizard with no search step — a two-step rail against the create flow's
 three — showing read-only identity fields and the roles table with its

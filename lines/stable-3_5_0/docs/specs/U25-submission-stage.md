@@ -1184,7 +1184,7 @@ is `decisions: [SEND, 'decline']` with a round. 5: `decisions:
 'sectionEditor']`, `['sectionEditor']` and `['author']`; three submissions
 with `initialDecline`, the Section Editor in the first's `participants[]`,
 the two-role account in the third's as `sectionEditor`. That account needs
-its second role: a member's last role cannot be removed. It must be a
+its second role: an only role, ended, is replaced by Reader. It must be a
 throwaway, and its role is ended last. The mailbox read is the scratch
 Author's address in the mail catcher, Mailpit at `http://127.0.0.1:8025`; to
 have an email to count from, the first submission may be declined on screen

@@ -1329,12 +1329,28 @@ test.describe('User invitations (U6)', () => {
         await expect(wizard.endDateCell(wizard.currentRoleRow('Author'))).toHaveText('---');
         await fetchNotice(pkpMail, {to: recipient, subject: REMOVAL_SUBJECT, contains: 'the role of Reader'});
 
-        // Remove Role on the Author row, now the last active role: no
-        // confirmation opens; a "Remove Role" dialog answers the refusal with
-        // a single "Close" button. After "Close" the row keeps its Remove Role
-        // button and masthead select (the Reader removal just above is the
-        // positive control for a confirmation that does open).
+        // Remove Role on the Author row, now the last active role: the
+        // question goes on "As this is their only role, …"; confirmed, the
+        // row ends like the others, and a second Reader row joins the ended
+        // one: held from today, off the masthead (Rule 13; the removals above,
+        // whose question lacks the sentence, are the control).
         await wizard.pressRemoveRole('Author');
+        await wizard.expectLastRoleQuestion();
+        await wizard.confirmRemoveRole('Author');
+        await fetchNotice(pkpMail, {to: recipient, subject: REMOVAL_SUBJECT, contains: 'the role of Author'});
+        await expect(wizard.currentRoleRow('Reader')).toHaveCount(2);
+        await expect(wizard.endedRow('Reader')).toHaveCount(1);
+        const heldReaderRow = wizard.activeRow('Reader');
+        await expect(heldReaderRow).toHaveCount(1);
+        await expect(heldReaderRow.locator('td, th').nth(1)).toHaveText(today());
+        await expect(wizard.endDateCell(heldReaderRow)).toHaveText('---');
+        await expect(wizard.mastheadSelect(heldReaderRow)).toHaveValue('false');
+
+        // Remove Role on that Reader row, the last role again: no question
+        // opens; a "Remove Role" dialog answers the refusal with a single
+        // "Close" button. After "Close" the row keeps its Remove Role button
+        // and masthead select (Rule 13).
+        await wizard.pressRemoveRole('Reader');
         await expect(wizard.removeRoleDialog).toContainText(
             'You cannot remove the role. At least one role must be assigned to the user.',
         );
@@ -1343,10 +1359,8 @@ test.describe('User invitations (U6)', () => {
         await expect(wizard.removeRoleCloseButton).toBeVisible();
         await wizard.removeRoleCloseButton.click();
         await expect(wizard.removeRoleDialog).toBeHidden();
-        await expect(wizard.currentRoleRow('Author')).toHaveCount(1);
-        await expect(wizard.removeRoleButton('Author')).toBeVisible();
-        await expect(wizard.mastheadSelect('Author')).toHaveValue(other);
-        await expect(wizard.currentRoleRow('Author')).not.toContainText('User Removed From Role');
+        await expect(heldReaderRow).toHaveCount(1);
+        await expect(wizard.mastheadSelect(heldReaderRow)).toHaveValue('false');
 
         // "Save And Continue" on the details step stays inactive until a new
         // role row is added.
@@ -1381,7 +1395,8 @@ test.describe('User invitations (U6)', () => {
         await access.searchUsers(`Inv${tag}`);
         const rowBefore = access.userRow(`Inv${tag}`);
         await expect(rowBefore).toBeVisible();
-        await expect(rowBefore).toContainText('Author');
+        await expect(rowBefore).toContainText('Reader');
+        await expect(rowBefore).not.toContainText('Author');
         await expect(rowBefore).not.toContainText('Copyeditor');
 
         // The member accepts (scenario 3's flow) — only then the role lands.

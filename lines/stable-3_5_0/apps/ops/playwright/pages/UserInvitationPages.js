@@ -43,6 +43,11 @@ const shownUnder = (page, heading) =>
 /** Wait out the modal store's close window (patterns.md pitfall 4) before a dialog is opened again. */
 const pastModalCloseWindow = (page) => page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 500)));
 
+/** What "Remove Role" asks on a member's last role (Rule 13). */
+const LAST_ROLE_QUESTION =
+    'Are you sure you want to remove this role? The user will lose access and permissions associated with it. ' +
+    'As this is their only role, they will be assigned the default Reader role instead.';
+
 exports.UsersRolesPage = class UsersRolesPage extends BasePage {
     /**
      * @param {import('@playwright/test').Page} page
@@ -604,6 +609,12 @@ exports.SendInvitationWizard = class SendInvitationWizard extends BasePage {
     async pressRemoveRole(row) {
         await this.removeRoleButton(row).click();
         await expect(this.removeRoleDialog).toBeVisible();
+    }
+
+    /** The open confirmation is the one a last role gets: it goes on with the default Reader role (Rule 13). */
+    async expectLastRoleQuestion() {
+        await expect(this.removeRoleDialog).toContainText(LAST_ROLE_QUESTION);
+        await expect(this.removeRoleDialog.getByRole('button')).toHaveText(['Remove Role', 'Cancel']);
     }
 
     /**

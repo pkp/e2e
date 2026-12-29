@@ -1245,12 +1245,29 @@ test.describe('user invitations', () => {
         await expect(wizard.removeRoleButton(authorRow)).toBeVisible();
         await pkpMail.find({to: memberEmail, subject: ROLE_ENDED_SUBJECT, contains: 'the role of Reader'});
 
-        // Remove Role on the Author row, now the last active role: no
-        // confirmation opens; a "Remove Role" dialog answers "You cannot
-        // remove the role. …" with a single "Close" button; after "Close" the
-        // row keeps its Remove Role button and masthead select (Rule 13; the
-        // Reader removal above is the control).
+        // Remove Role on the Author row, now the last active role: the
+        // question goes on "As this is their only role, …"; confirmed, the
+        // row ends like the others, and a second Reader row joins the ended
+        // one: held from today, off the masthead (Rule 13; the removals above,
+        // whose question lacks the sentence, are the control).
         await wizard.openRemoveRole(authorRow);
+        await wizard.expectLastRoleQuestion();
+        await wizard.confirmRemoveRole();
+        await wizard.expectRoleEnded(authorRow, 'Author', today());
+        await pkpMail.find({to: memberEmail, subject: ROLE_ENDED_SUBJECT, contains: 'the role of Author'});
+        await expect(readerRow).toHaveCount(2);
+        await wizard.expectRoleEnded(wizard.endedRow(readerRow), 'Reader', today());
+        const heldReaderRow = wizard.heldRow(readerRow);
+        await expect(heldReaderRow).toHaveCount(1);
+        await expect(heldReaderRow.getByRole('cell').nth(1)).toHaveText(today());
+        await expect(heldReaderRow.getByRole('cell').nth(2)).toHaveText('---');
+        await expect(wizard.mastheadSelect(heldReaderRow)).toHaveValue('false');
+
+        // Remove Role on that Reader row, the last role again: no question
+        // opens; a "Remove Role" dialog answers "You cannot remove the role.
+        // …" with a single "Close" button; after "Close" the row keeps its
+        // Remove Role button and masthead select (Rule 13).
+        await wizard.openRemoveRole(heldReaderRow);
         await expect(wizard.removeRoleDialog).toContainText(
             'You cannot remove the role. At least one role must be assigned to the user.'
         );
@@ -1258,8 +1275,8 @@ test.describe('user invitations', () => {
         await expect(wizard.removeRoleDialog.getByRole('button')).toHaveText(['Close']);
         await wizard.removeRoleDialog.getByRole('button', {name: 'Close'}).click();
         await expect(wizard.removeRoleDialog).toBeHidden();
-        await expect(wizard.removeRoleButton(authorRow)).toBeVisible();
-        await expect(wizard.mastheadSelect(authorRow)).toHaveValue('false');
+        await expect(wizard.removeRoleButton(heldReaderRow)).toBeVisible();
+        await expect(wizard.mastheadSelect(heldReaderRow)).toHaveValue('false');
 
         // "Save And Continue" on the details step stays inactive until a new
         // role row is added; an empty row activates it, and pressing it
@@ -1297,14 +1314,16 @@ test.describe('user invitations', () => {
 
         await usersRoles.goto();
         await expect(usersRoles.invitationsHeading(0)).toBeVisible();
-        await usersRoles.expectRoleDates(memberEmail, {Author: today(), [ROLE]: today()});
+        await usersRoles.expectRoleDates(memberEmail, {Reader: today(), [ROLE]: today()});
 
         // Control: the removals and the masthead change took effect at once,
         // read back on the reopened wizard (Rule 13).
         await usersRoles.editUser(memberEmail);
         await expect(wizard.removeRoleButton(wizard.currentRoleRow(ROLE))).toBeVisible();
         await expect(wizard.mastheadSelect(authorRow)).toHaveValue('false');
-        await wizard.expectRoleEnded(readerRow, 'Reader', today());
+        await wizard.expectRoleEnded(authorRow, 'Author', today());
+        await wizard.expectRoleEnded(wizard.endedRow(readerRow), 'Reader', today());
+        await expect(wizard.heldRow(readerRow)).toHaveCount(1);
         await wizard.expectRoleEnded(reviewerRow, 'Reviewer', today());
     });
 
