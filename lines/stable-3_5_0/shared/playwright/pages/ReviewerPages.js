@@ -450,6 +450,18 @@ exports.ReviewWizardPage = class ReviewWizardPage extends BasePage {
         await expect(this.tab(step)).not.toHaveAttribute('aria-disabled', 'true');
     }
 
+    /**
+     * Press the foot button of step 1 or 2 of an accepted request, whatever
+     * the interface language names it ("Save and continue", "Continue to
+     * Step #3"): the step's last submit, after its file list's hidden
+     * "Search". The next step is open and still on return.
+     */
+    async continueFrom(step) {
+        await this.expectStep(step);
+        await this.page.locator(`#reviewStep${step}Form`).locator('button.submitFormButton').last().click();
+        await this.expectStep(step + 1);
+    }
+
     /** Select a reached step's tab (a step beyond the reached one is disabled). */
     async selectStep(step) {
         await this.tab(step).click();

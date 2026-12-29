@@ -1912,7 +1912,7 @@ exports.openReviewHistory = async function openReviewHistory(page, row) {
 };
 
 /**
- * The History window's lines in screen order, each "{milestone}: {date}"
+ * The History window's lines in screen order, each "{date} {milestone}"
  * with its whitespace folded.
  *
  * @param {import('@playwright/test').Locator} historyModal from openReviewHistory

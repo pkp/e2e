@@ -5,8 +5,8 @@
  * Settings › Workflow › "Review" (spec
  * docs/specs/U29-review-setup-and-review-forms.md): the page with its
  * side tabs, the "Setup" and "Reviewer Guidance" forms, the "Review Forms"
- * list with its row actions and the form window's three tabs, and the
- * "Reviewer Recommendations" table with its window. The screen is the same
+ * list with its row actions and the form window's three tabs. The
+ * recommendations have no side tab (Rule 17). The screen is the same
  * pkp-lib page on a journal and a press, so it lives here; the strings a
  * press words differently (the library tab, a second guideline box) are
  * passed in by the suite or read through a parameter, never hard-coded
@@ -14,9 +14,8 @@
  *
  * DOM facts (screen notes `.reports/U29/screen-notes.md`, confirmed live
  * 2026-09-06 on OJS):
- * - the side tabs write `#reviewSetup`, `#reviewerGuidance`, `#reviewForms`,
- *   `#reviewerRecommendations` into the address and those ids are the tab
- *   panels; a reload lands on "Submission" › "Disable Submissions" whatever
+ * - the side tabs write `#reviewSetup`, `#reviewerGuidance` and
+ *   `#reviewForms` into the address and those ids are the tab panels; a reload lands on "Submission" › "Disable Submissions" whatever
  *   tab was open (register A4), so "reopen" runs the tab chain again;
  * - "Setup" and "Reviewer Guidance" are ui-library forms: a refused box's
  *   reason is `.pkpFieldError` inside its `.pkpFormField__control`, the
@@ -24,10 +23,15 @@
  *   ("Saving" then "Saved", gone after about five seconds), the page notice
  *   `.pkpNotification`; the reminder sliders are PrimeVue sliders whose
  *   handle is `role=slider` named by its label, driven by keyboard, with
- *   the value text (`aria-valuetext`, and the div above the number box
- *   beside the track since pkp/ui-library#998);
+ *   the value text (`aria-valuetext`, and the `.w-48` box beside the
+ *   track in the slider's own `div.max-w-lg`);
  * - the guidance boxes are TinyMCE iframes `iframe[id^="reviewerGuidance-
- *   <setting>-control"]`; the anonymizing sentence's link words are a
+ *   <setting>-control-<locale>"]`; with two form languages the switch
+ *   `.pkpFormLocales` holds the other language as a button and the main one
+ *   as a span, every box has its twin in the page, shown by the switch, and
+ *   a globe `.multilingualProgress` at its foot whose tooltip counts the
+ *   languages filled (its text is always there for a screen reader); the
+ *   anonymizing sentence's link words are a
  *   `button` inside the option label and its window has "Close" only;
  * - "Review Forms" is a legacy jQuery grid: a row's controls sit in the
  *   following `tr.row_controls` after one `a.show_extras` click; "Active"
@@ -39,12 +43,10 @@
  *   listbuilder that adds a row on mousedown of `.pkp_linkaction_addItem`
  *   (`input[name^="newRowId[possibleResponse]"]`), the preview
  *   `form#previewReviewForm`;
- * - "Reviewer Recommendations" is the Vue table
- *   `[data-cy="reviewer-recommendation-manager"]` (title in the row's `th`,
- *   tick `input[type=checkbox]`, menu button "More Actions" with menu items
- *   "Edit" / "Delete"); its side modal has `input[name^="title-"]`,
- *   `select[name="type"]`, `select[name="status"]` and "Save"; the tick and
- *   "Delete" open Vue dialogs with "Yes" / "No".
+ * - with two form languages a legacy box carries its twin in a
+ *   `.localization_popover`, shown while the caret is in either
+ *   (`input[name="title[fr_CA]"]`, `iframe[id^="question-fr_CA"]`, a
+ *   "Response Options" row's `newRowId[possibleResponse][fr_CA]`).
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
@@ -57,7 +59,6 @@ const SIDE_TABS = {
     Setup: 'reviewSetup',
     'Reviewer Guidance': 'reviewerGuidance',
     'Review Forms': 'reviewForms',
-    'Reviewer Recommendations': 'reviewerRecommendations',
 };
 exports.REVIEW_SIDE_TABS = SIDE_TABS;
 
@@ -79,6 +80,13 @@ exports.ITEM_DELETE_CONFIRM = ITEM_DELETE_CONFIRM;
 /** The browser's own question when a changed legacy form or item window is left unsaved (Rules 13, 14). */
 const UNSAVED_QUESTION = 'The data on this form has changed. Do you wish to continue without saving?';
 exports.UNSAVED_QUESTION = UNSAVED_QUESTION;
+
+/** The lower box starts under the upper one's foot (a form language's twin in an older window). */
+exports.standsUnder = async function standsUnder(upper, lower) {
+    await motionEnded(lower);
+    const [a, b] = await Promise.all([upper.boundingBox(), lower.boundingBox()]);
+    return !!a && !!b && b.y >= a.y + a.height - 1;
+};
 
 /** Select-all on the platform's key (TinyMCE ignores the other modifier). */
 const SELECT_ALL = process.platform === 'darwin' ? 'Meta+A' : 'Control+A';
@@ -116,7 +124,6 @@ exports.ReviewSettingsPage = class ReviewSettingsPage extends BasePage {
         this.setup = new SetupForm(page);
         this.guidance = new ReviewerGuidanceForm(page);
         this.forms = new ReviewFormsList(page);
-        this.recommendations = new ReviewerRecommendationsTable(page);
     }
 
     /** The Workflow Settings address, optionally with a tab hash. */
@@ -238,19 +245,22 @@ class SetupForm extends VueSettingsForm {
         return this.form.getByRole('checkbox', {name: label});
     }
 
-    /** The "Publicly Show Reviewer Comments" box, by its sentence. */
-    get publicCommentsBox() {
-        return this.checkbox('Make reviewer comments publicly visible with published content');
+    /** Every tick box's sentence, in screen order (no one offers to show reviewer comments, Rule 4). */
+    checkboxes() {
+        return this.form.getByRole('checkbox');
     }
 
     /** A reminder slider's handle by its label. */
     slider(label) {
-        return this.form.getByRole('slider', {name: label});
+        return this.form.getByRole('slider', {name: label, exact: true});
     }
 
-    /** The value text above a slider's number box ("No reminder set", "3 days before due date"). */
+    /** The box beside a slider with its value ("No reminder set", "3 days before due date"). */
     sliderReadout(label) {
-        return this.slider(label).locator('xpath=ancestor::div[contains(@class,"flex")][1]/div[last()]');
+        return this.form
+            .locator('div.max-w-lg')
+            .filter({has: this.page.getByRole('slider', {name: label, exact: true})})
+            .locator('.w-48');
     }
 
     /** Set a slider by keyboard: focus, Home, then one ArrowRight per day. */
@@ -281,14 +291,90 @@ class ReviewerGuidanceForm extends VueSettingsForm {
      * (`reviewGuidelines`, `competingInterests`, a press's
      * `internalReviewGuidelines`).
      */
-    richBody(setting) {
-        return this.richFrame(setting).contentFrame().locator('body');
+    richBody(setting, locale = null) {
+        return this.richFrame(setting, locale).contentFrame().locator('body');
     }
 
-    /** A rich-text box's TinyMCE iframe (`{editor id}_ifr`) by its setting name. */
-    richFrame(setting) {
-        // The first editor is the primary language's: a bilingual journal shows one per language.
-        return this.page.locator(`iframe[id^="reviewerGuidance-${setting}-control"]`).first();
+    /**
+     * A rich-text box's TinyMCE iframe (`{editor id}_ifr`) by its setting
+     * name: the primary language's (the first in the page), or the named
+     * form language's twin (`fr_CA`).
+     */
+    richFrame(setting, locale = null) {
+        const control = `reviewerGuidance-${setting}-control${locale ? `-${locale}` : ''}`;
+        return this.page.locator(`iframe[id^="${control}"]`).first();
+    }
+
+    // --- Two form languages (Rule 16a) ---------------------------------------
+
+    /** The languages at the form's top, the main one among them (nothing with one form language). */
+    languages() {
+        return this.form.locator('.pkpFormLocales .pkpFormLocales__locale');
+    }
+
+    /** The switch of another form language, by its name ("French"). */
+    languageSwitch(name) {
+        return this.form.locator('.pkpFormLocales').getByRole('button', {name, exact: true});
+    }
+
+    /** Press the switch: the twins of `locale` open (`shown`) or hide. Reads its state first, so the press never closes what is open. */
+    async showLanguage(name, locale, shown = true) {
+        const button = this.languageSwitch(name);
+        const active = /pkpFormLocales__locale--isActive/;
+        const isShown = active.test((await button.getAttribute('class')) || '');
+        if (isShown !== shown) {
+            await button.click();
+        }
+        await (shown ? expect(button).toHaveClass(active) : expect(button).not.toHaveClass(active));
+        const twins = this.twinBoxes(locale);
+        await (shown
+            ? expect(twins.first()).toBeVisible({timeout: 30_000})
+            : expect(twins).toHaveCount(0, {timeout: 30_000}));
+    }
+
+    /** Every rich-text box in view, one iframe each, whatever its language. */
+    richBoxes() {
+        return this.form.locator('iframe[id^="reviewerGuidance-"]').filter({visible: true});
+    }
+
+    /** The boxes in view of one form language (`fr_CA`). */
+    twinBoxes(locale) {
+        return this.form.locator(`iframe[id*="-control-${locale}"]`).filter({visible: true});
+    }
+
+    /** A box's whole field (heading, editor, foot) in one language. */
+    richField(setting, locale = null) {
+        const control = `reviewerGuidance-${setting}-control${locale ? `-${locale}` : ''}`;
+        // The main language's stands first.
+        return this.form.locator('.pkpFormGroup__locale').filter({has: this.page.locator(`iframe[id^="${control}"]`)}).first();
+    }
+
+    /** The heading over a box; a twin's reads the language's name for the eye. */
+    richHeading(setting, locale = null) {
+        return this.richField(setting, locale).locator('.pkpFormField__heading');
+    }
+
+    /** The globe at a box's foot. */
+    globe(setting, locale = null) {
+        return this.richField(setting, locale).locator('.multilingualProgress');
+    }
+
+    /** Point at the globe: its tooltip reads `text` ("1/2 languages completed"); the pointer then leaves it. */
+    async expectLanguagesCompleted(setting, text) {
+        await expect(this.globe(setting).locator('.-screenReader')).toHaveText(text, {timeout: 30_000});
+        await this.globe(setting).locator('button').hover();
+        const tip = this.page.locator('.v-popper__popper--shown').filter({hasText: text});
+        await expect(tip).toBeVisible({timeout: 30_000});
+        await this.page.mouse.move(5, 5);
+        await expect(tip).toBeHidden({timeout: 30_000});
+    }
+
+    /** Where a twin stands: true when it is right of its main box and level with it. */
+    async twinIsRightOf(setting, locale) {
+        await this.stylesApplied();
+        await motionEnded(this.richFrame(setting, locale));
+        const [main, twin] = await Promise.all([this.richFrame(setting).boundingBox(), this.richFrame(setting, locale).boundingBox()]);
+        return !!main && !!twin && twin.x >= main.x + main.width;
     }
 
     /**
@@ -300,11 +386,20 @@ class ReviewerGuidanceForm extends VueSettingsForm {
      * binds the form only after, so "Save" posted the box unchanged (U29
      * S4's reviewer saw no guidance, `.reports/flake-1208/u29s4/diagnosis.md`).
      */
-    async typeInto(setting, text) {
-        const frame = this.richFrame(setting);
+    async typeInto(setting, text, {locale = null} = {}) {
+        const frame = this.richFrame(setting, locale);
         await expect(frame).toBeVisible({timeout: 30_000});
         await waitForEditorReady(this.page, await editorIdOf(frame));
-        await typeRichText(this.page, this.richBody(setting), text);
+        await typeRichText(this.page, this.richBody(setting, locale), text);
+        await expect(this.richBody(setting, locale)).toHaveText(text);
+    }
+
+    /** A box holds this text (its editor started, so the saved value is in). */
+    async expectText(setting, text, {locale = null} = {}) {
+        const frame = this.richFrame(setting, locale);
+        await expect(frame).toBeVisible({timeout: 30_000});
+        await waitForEditorReady(this.page, await editorIdOf(frame));
+        await expect(this.richBody(setting, locale)).toHaveText(text, {timeout: 30_000});
     }
 
     /** The instructions window the link words open. */
@@ -313,6 +408,33 @@ class ReviewerGuidanceForm extends VueSettingsForm {
     }
 }
 exports.ReviewerGuidanceForm = ReviewerGuidanceForm;
+
+const ANONYMIZE_TITLE = 'How to ensure all files are anonymized';
+exports.ANONYMIZE_TITLE = ANONYMIZE_TITLE;
+
+/** The instructions' opening words, whichever window shows them. */
+const ANONYMIZE_TEXT = 'To ensure the integrity of anonymous peer-review';
+exports.ANONYMIZE_TEXT = ANONYMIZE_TEXT;
+
+/**
+ * Press an open upload window's "How to ensure all files are anonymized"
+ * link (Rule 11): the instructions open over it, with "OK" and "Cancel";
+ * "OK" closes them and the upload window is still there.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {import('./SubmissionFilesPages.js').UploadWizard} wizard open on step 1; its
+ *   `ensuringLink()` is the link, whose absence is read once `expectOpen()` has returned
+ */
+exports.readAnonymizingInstructions = async function readAnonymizingInstructions(page, wizard) {
+    await wizard.ensuringLink().click();
+    const win = page.getByRole('dialog', {name: ANONYMIZE_TITLE, exact: true});
+    await expect(win).toContainText(ANONYMIZE_TEXT, {timeout: 30_000});
+    await expect(win.getByRole('button', {name: 'Cancel', exact: true})).toBeVisible();
+    await win.getByRole('button', {name: 'OK', exact: true}).click();
+    await expect(win).toHaveCount(0, {timeout: 30_000});
+    await pastLegacyModalCleanup(page);
+    await expect(wizard.dialog()).toBeVisible();
+};
 
 /**
  * The "Review Forms" side tab: the list, its row actions and the windows.
@@ -492,6 +614,7 @@ class ReviewFormsList extends BasePage {
         const window = this.formWindow();
         await window.getByRole('button', {name: /^Close/}).first().click();
         await expect(window).toBeHidden({timeout: 30_000});
+        await pastLegacyModalCleanup(this.page);
     }
 
     /** "Create Review Form": open the window and wait for its "Title" box. */
@@ -519,6 +642,19 @@ class ReviewFormsList extends BasePage {
         await expect(this.formFields).toBeHidden({timeout: 30_000});
         await waitForJQueryIdle(this.page);
         await expect(this.row(title).first()).toBeVisible({timeout: 30_000});
+    }
+
+    /** The form window's "Title" box in another form language (`fr_CA`); in view while the caret is in either. */
+    titleTwin(locale) {
+        return this.formFields.locator(`input[name="title[${locale}]"]`);
+    }
+
+    /** Press the form window's "Cancel" (a link beside "Save") and wait for the window to go. */
+    async cancelForm() {
+        await this.formFields.getByRole('link', {name: 'Cancel', exact: true}).click();
+        await expect(this.formFields).toBeHidden({timeout: 30_000});
+        await waitForJQueryIdle(this.page);
+        await pastLegacyModalCleanup(this.page);
     }
 
     /** "Create Review Form": open the window, type the title, save; the row appears. */
@@ -595,6 +731,51 @@ class ReviewFormsList extends BasePage {
      */
     responseOptionRemove(text) {
         return this.responseOptionRow(text).locator('.pkp_linkaction_delete').first();
+    }
+
+    /** "Add Item" under "Response Options": the new row, open and empty, is left for the caller to type in. */
+    async startResponseOption({locale = 'en'} = {}) {
+        await this.itemAddOptionLink.dispatchEvent('mousedown');
+        await expect(this.openOptionBox(locale)).toHaveValue('', {timeout: 30_000});
+    }
+
+    /** The boxes of a "Response Options" row being typed in, by form language (`en`, `fr_CA`). */
+    openOptionBox(locale) {
+        return this.itemForm.locator(`input[name="newRowId[possibleResponse][${locale}]"]`).filter({visible: true});
+    }
+
+    /** Press a fixed row's text: the row opens for typing, its main language's box holding the text. */
+    async openResponseOption(text, {locale = 'en'} = {}) {
+        await this.responseOptionRow(text).locator('.gridCellDisplay').first().click();
+        await expect(this.openOptionBox(locale)).toHaveValue(text, {timeout: 30_000});
+    }
+
+    /** Press a fixed row's text, type another in its place and fix it with Enter. */
+    async retypeResponseOption(text, replacement, {locale = 'en'} = {}) {
+        await this.openResponseOption(text, {locale});
+        await this.openOptionBox(locale).fill(replacement);
+        await this.openOptionBox(locale).press('Enter');
+        await waitForJQueryIdle(this.page);
+        await expect(this.responseOptionRow(replacement)).toBeVisible({timeout: 30_000});
+    }
+
+    /** The item window's "Item" box in one form language (its iframe). */
+    itemQuestionFrame(locale) {
+        return this.itemForm.locator(`iframe[id^="question-${locale}"]`);
+    }
+
+    /** The twin's language name above it ("French"). */
+    itemQuestionTwinLabel(locale) {
+        return this.itemForm.locator(`label.locale_textarea[for^="question-${locale}"]`);
+    }
+
+    /** Replace the "Item" box's text in one form language, its editor started. */
+    async typeItemQuestion(text, locale) {
+        const frame = this.itemQuestionFrame(locale);
+        await expect(frame).toBeVisible({timeout: 30_000});
+        await waitForEditorReady(this.page, await editorIdOf(frame));
+        await typeRichText(this.page, frame.contentFrame().locator('body'), text);
+        await expect(frame.contentFrame().locator('body')).toHaveText(text);
     }
 
     /**
@@ -753,130 +934,3 @@ class ReviewFormsList extends BasePage {
     }
 }
 exports.ReviewFormsList = ReviewFormsList;
-
-/**
- * The "Reviewer Recommendations" side tab (a journal only): the table and
- * its window.
- */
-class ReviewerRecommendationsTable extends BasePage {
-    constructor(page) {
-        super(page);
-        this.root = page.locator('[data-cy="reviewer-recommendation-manager"]');
-        this.addButton = this.root.getByRole('button', {name: 'Add Recommendation'});
-        this.window = page.getByRole('dialog').filter({has: page.locator('input[name^="title-"]')}).last();
-        this.titleInput = this.window.locator('input[name^="title-"]').first();
-        this.typeSelect = this.window.locator('select[name="type"]');
-        this.statusSelect = this.window.locator('select[name="status"]');
-        this.saveButton = this.window.getByRole('button', {name: 'Save', exact: true});
-        // The refused save's foot: "Please correct 2 errors." and "Jump to next error".
-        this.errorSummary = this.window.locator('.pkpFormErrors');
-        this.jumpToErrorButton = this.window.getByRole('button', {name: 'Jump to next error'});
-    }
-
-    /** The red reason under one of the window's boxes (`title` or `type`; empty while none). */
-    fieldError(field) {
-        const control = field === 'type' ? this.typeSelect : this.titleInput;
-        return control
-            .locator('xpath=ancestor::div[contains(concat(" ", normalize-space(@class), " "), " pkpFormField__control ")][1]')
-            .locator('.pkpFieldError');
-    }
-
-    /** "Add Recommendation": open the window and wait for its boxes. */
-    async openAdd() {
-        await this.addButton.click();
-        await expect(this.titleInput).toBeVisible({timeout: 30_000});
-    }
-
-    /** Fill the open window and save; it closes and the row appears. */
-    async saveOpenWindow({title, type, status = null}) {
-        await this.titleInput.fill(title);
-        await this.typeSelect.selectOption({label: type});
-        if (status) {
-            await this.statusSelect.selectOption({label: status});
-        }
-        await expect(this.saveButton).toBeEnabled({timeout: 30_000});
-        await this.saveButton.click();
-        await expect(this.titleInput).toBeHidden({timeout: 30_000});
-        await expect(this.row(title)).toBeVisible({timeout: 30_000});
-    }
-
-    rows() {
-        return this.root.locator('tbody tr');
-    }
-
-    /** A row by its exact title. */
-    row(title) {
-        return this.rows().filter({has: this.page.locator('th').getByText(title, {exact: true})});
-    }
-
-    /** The titles in the table's order. */
-    async titles() {
-        await expect(this.rows().first()).toBeVisible({timeout: 30_000});
-        const texts = await this.rows().locator('th').allInnerTexts();
-        return texts.map((s) => s.trim());
-    }
-
-    /** A row's "Activate" tick. */
-    tick(row) {
-        return row.locator('input[type="checkbox"]');
-    }
-
-    /** A row's "More Actions" button (absent on an entry in use). */
-    menuButton(row) {
-        return row.getByRole('button', {name: 'More Actions'});
-    }
-
-    /** Open a row's menu and return the page-wide menu items. */
-    async openMenu(row) {
-        await this.menuButton(row).click();
-        const items = this.page.getByRole('menuitem');
-        await expect(items.first()).toBeVisible({timeout: 30_000});
-        return items;
-    }
-
-    /** A Vue confirm dialog by its text ("Are you sure you want to deactivate …"). */
-    confirmDialog(text) {
-        return this.page.getByRole('dialog').filter({hasText: text}).last();
-    }
-
-    /** Answer an open confirm dialog ("Yes" / "No") and wait for it to go. */
-    async answerConfirm(text, button = 'Yes') {
-        const dialog = this.confirmDialog(text);
-        await expect(dialog).toBeVisible({timeout: 30_000});
-        await dialog.getByRole('button', {name: button, exact: true}).click();
-        await expect(dialog).toBeHidden({timeout: 30_000});
-    }
-
-    /**
-     * Untick a row's "Activate" and answer "Yes" to "Are you sure you want
-     * to deactivate the recommendation {title}…": returns once the status
-     * save (…/reviewers/recommendations/{id}/status, a PUT the ui-library's
-     * useFetch sends as POST with X-Http-Method-Override) has answered and
-     * the table has re-read the row unticked, so another session's screen
-     * meets the switch-off from then on.
-     *
-     * @param {string} title the row's exact title
-     */
-    async deactivate(title) {
-        const tick = this.tick(this.row(title));
-        await expect(tick).toBeChecked({timeout: 30_000});
-        const saved = this.page.waitForResponse(
-            (r) =>
-                /\/reviewers\/recommendations\/\d+\/status$/.test(r.url().split('?')[0]) &&
-                ['PUT', 'POST'].includes(r.request().method()),
-            {timeout: 30_000}
-        );
-        await tick.click();
-        await this.answerConfirm(`Are you sure you want to deactivate the recommendation ${title}`, 'Yes');
-        const response = await saved;
-        expect(response.ok(), `status save answered ${response.status()}`).toBe(true);
-        await expect(tick).not.toBeChecked({timeout: 30_000});
-    }
-
-    /** "Add Recommendation": fill the window and save; the row appears. */
-    async add({title, type, status = null}) {
-        await this.openAdd();
-        await this.saveOpenWindow({title, type, status});
-    }
-}
-exports.ReviewerRecommendationsTable = ReviewerRecommendationsTable;
