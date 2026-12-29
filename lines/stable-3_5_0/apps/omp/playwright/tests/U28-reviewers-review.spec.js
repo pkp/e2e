@@ -1625,6 +1625,7 @@ test.describe("Reviewer's review (U28)", () => {
         // buttons enabled, and its step 3 offers "Upload File", a file
         // uploaded there offering "Edit" and "Delete".
         await wizard.goto(open.submissionId);
+        await wizard.expectStep(1);
         await expect(wizard.saveAndContinueButton).toBeEnabled();
         await wizard.saveAndContinueButton.click();
         await wizard.expectStep(2);
@@ -1732,6 +1733,7 @@ test.describe("Reviewer's review (U28)", () => {
         const juliaPage = await (await asUser(JULIA)).newPage();
         const {wizard: juliaWizard} = reviewerScreens(juliaPage, PK);
         await juliaWizard.goto(control.submissionId);
+        await juliaWizard.expectStep(1);
         await expect(juliaPage.getByText('Review Type', {exact: true})).toBeVisible();
         await expect(juliaPage.getByText('Competing Interests')).toHaveCount(0);
         await expect(juliaWizard.noCompetingInterestsRadio).toHaveCount(0);
@@ -1845,6 +1847,7 @@ test.describe("Reviewer's review (U28)", () => {
         const page = await (await asUser(internalReviewer)).newPage();
         const {wizard} = reviewerScreens(page, tag);
         await wizard.goto(internal.submissionId);
+        await wizard.expectStep(1);
         await wizard.saveAndContinueButton.click();
         await wizard.expectStep(2);
         await expect(page.getByText(internalGuidance)).toBeVisible();
@@ -1879,6 +1882,7 @@ test.describe("Reviewer's review (U28)", () => {
         const externalPage = await (await asUser(externalReviewer)).newPage();
         const {wizard: externalWizard} = reviewerScreens(externalPage, tag);
         await externalWizard.goto(external.submissionId);
+        await externalWizard.expectStep(1);
         await externalWizard.saveAndContinueButton.click();
         await externalWizard.expectStep(2);
         await expect(externalPage.getByText(externalGuidance)).toBeVisible();

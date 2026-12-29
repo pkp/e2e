@@ -1,34 +1,35 @@
 // @ts-check
 /**
- * @file playwright/tests/U28-reviewers-review.spec.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/tests/U28-reviewers-review.spec.js
  *
- * U28 — Reviewer's review (docs/specs/U28-reviewers-review.md): the OPS
- * ABSENCE test, spec scenario 17. OPS installs no reviewer role and no
- * review stage (spec footnote p, install facts): no installed role gets a
- * "My Assignments as Reviewer" sidebar group, the reviewer's list address
- * shows the access-denied page, and the review wizard has no page on a
- * preprint server (a bare "404 Not Found"). Per RUNBOOK multi-app rule 3
- * the whole feature costs this ONE absence test, with a positive control
- * per assertion (PRINCIPLES M4): the same role's own dashboard, reached the
- * same way (a typed address), renders with its sidebar and list.
+ * Reviewer's review — the OPS ABSENCE test, spec scenario 17.
+ * Spec: lines/stable-3_5_0/docs/specs/U28-reviewers-review.md
  *
- * Deliberately NOT covered (register IDs from the spec's Findings register;
- * a 🐞 is never asserted as contract, a ❓ is parked, not a gap; the spec's
- * Coverage section is the record of the rest):
- * - OPS1 🐞 (scenario 17's "A home-made reviewer role" bullet: the
- *   Reviewer-level role is created and saved below, but no user is given
- *   it and its list page is never opened).
- * - A1 🐞, A2 🐞, A4 🐞, A5 🐞, A6 🐞, A7 🐞, A9 🐞, A10 🐞, A12 🐞,
- *   OMP3 🐞, A3 ❓, A11 ❓, A13 ❓, OMP1 ✅, A8 ✅, OMP4 ✅, OMP2 ✅
- *   (journal and press reviewer surfaces that do not exist on a preprint
- *   server; nothing to assert or park here).
+ * OPS installs no reviewer role and no review stage (spec footnote p): no
+ * installed role gets a "My Assignments as Reviewer" sidebar group, the
+ * reviewer's list address shows the access-denied page, and the review
+ * wizard has no page on a preprint server (a bare "404 Not Found"), for a
+ * holder of a home-made "Reviewer"-level role too. Per RUNBOOK multi-app
+ * rule 3 the whole feature costs this ONE absence test, with a positive
+ * control per assertion (PRINCIPLES M4): the same account's own page,
+ * reached the same way (a typed address), renders.
  *
- * Seeding: a scratch preprint server (throwaway Preprint Server Manager,
- * Moderator and Author) + one submitted preprint via the scenario endpoints
- * (the seeded `publicknowledge` server holds no submissions, and is not
- * touched; nor is the seeded roster).
+ * Deliberately NOT covered (register IDs; the spec's Coverage section is the
+ * record of the rest): OPS1 (S17's home-made role: the page its holder lands
+ * on after signing in, and that page's sidebar, are left unread).
+ * A1, A2, A3, A4, A5, A6, A7, A9, A10, A11, A12, A13, A14, A15, A17, A18,
+ * A21, A22, A23, A24, A25, A26, A27, A28, A29, A30, A31, A32, A33, OMP1,
+ * OMP3, OMP6 are about journal and press screens a preprint server lacks.
+ *
+ * Seeding: two scratch preprint servers, each with one submitted preprint:
+ * one with a throwaway Preprint Server Manager, Moderator and Author, one
+ * whose home-made role would otherwise sit among the first one's installed
+ * roles. `publicknowledge` and the seeded roster are not touched.
  */
 const {test, expect} = require('../support/fixtures.js');
+const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
+const {ProfilePage} = require('../../../../shared/playwright/pages/ProfilePage.js');
+const {getPassword} = require('../../../../shared/playwright/data/users.js');
 const {UsersRolesPage} = require('../pages/UserInvitationPages.js');
 const {waitForJQueryIdle} = require('../support/legacy.js');
 
@@ -42,6 +43,19 @@ const DENIED_PATH = /user\/authorizationDenied/;
 const DENIED_TEXT = 'The current role does not have access to this operation.';
 
 /**
+ * The wizard's address for a real preprint, typed: a bare "404 Not Found"
+ * page with no server header (or navigation) around it, and no redirect.
+ */
+async function expectNoWizardPage(page, serverPath, submissionId) {
+    const response = await page.goto(`/index.php/${serverPath}/reviewer/submission/${submissionId}`);
+    expect(response && response.status()).toBe(404);
+    expect(page.url()).toContain(`/reviewer/submission/${submissionId}`);
+    await expect(page.getByRole('heading', {level: 1, name: '404 Not Found'})).toBeVisible();
+    await expect(page.locator('header, [role="banner"]')).toHaveCount(0);
+    await expect(page.locator('nav, [role="navigation"]')).toHaveCount(0);
+}
+
+/**
  * The two typed reviewer addresses for one signed-in account, bounded by a
  * positive control taken the same way (a typed address of the account's
  * own dashboard, asserted by the caller to have rendered with landmarks).
@@ -53,18 +67,16 @@ async function expectNoReviewerPages(page, serverPath, submissionId) {
     await page.waitForURL(DENIED_PATH, {waitUntil: 'commit'});
     await expect(page.getByText(DENIED_TEXT)).toBeVisible();
 
-    // The wizard's address for a real preprint: a bare "404 Not Found" page
-    // with no server header (or navigation) around it — no redirect.
-    const response = await page.goto(`/index.php/${serverPath}/reviewer/submission/${submissionId}`);
-    expect(response && response.status()).toBe(404);
-    expect(page.url()).toContain(`/reviewer/submission/${submissionId}`);
-    await expect(page.getByRole('heading', {level: 1, name: '404 Not Found'})).toBeVisible();
-    await expect(page.locator('header, [role="banner"]')).toHaveCount(0);
-    await expect(page.locator('nav, [role="navigation"]')).toHaveCount(0);
+    await expectNoWizardPage(page, serverPath, submissionId);
 }
 
 test.describe("reviewer's review (U28) — OPS absence", () => {
-    test('S17 {OPS}: no reviewer surfaces on a preprint server', async ({asUser, pkpApi}) => {
+    test('S17 {OPS}: no reviewer surfaces on a preprint server', async ({
+        asUser,
+        browser,
+        baseURL,
+        pkpApi,
+    }) => {
         const tag = makeTag('u28s17');
         const manager = `m${tag}`;
         const moderator = `mod${tag}`;
@@ -174,10 +186,7 @@ test.describe("reviewer's review (U28) — OPS absence", () => {
         await expect(production).toBeEnabled();
         // …and choosing "Reviewer" hides the whole "Stage Assignment" list,
         // its "Production" box with it (bounded by the same block having
-        // just shown). The stage count stays unasserted: between 2026-09-08
-        // and 2026-09-12 (pkp/pkp-lib#13109, then #13312) the list carried a
-        // second stage, "Done", enabled under "Reviewer" (T-ops-1, folded
-        // into the spec's scenario 17 footnote).
+        // just shown).
         await users.choosePermissionLevel('Reviewer');
         await expect(stageAssignment).toBeHidden();
         await expect(stageAssignment.getByText('Stage Assignment', {exact: true})).toBeHidden();
@@ -194,5 +203,48 @@ test.describe("reviewer's review (U28) — OPS absence", () => {
         await expect(savedRow).toBeVisible();
         await expect(savedRow).toContainText('Reviewer');
         await expect(roleRows.filter({hasText: 'Moderator'})).toBeVisible();
+
+        // ── A home-made reviewer role ───────────────────────────────────────
+        // Two holders of such a role, one of it alone and one beside Author,
+        // on a server of their own (header, Seeding).
+        const homeTag = makeTag('u28s17h');
+        const holders = [
+            {username: `r${homeTag}`, roles: ['homeReviewer']},
+            {username: `ar${homeTag}`, roles: ['author', 'homeReviewer']},
+        ];
+        await pkpApi.createContext({
+            tag: homeTag,
+            customRoles: [
+                {key: 'homeReviewer', level: 'reviewer', name: 'Scratch Reviewer', abbrev: 'SR'},
+            ],
+            users: holders,
+        });
+        const preprint = await pkpApi.createSubmission({
+            tag: homeTag,
+            context: homeTag,
+            submitter: holders[1].username,
+            title: `U28 s17 ${homeTag}`,
+        });
+        for (const {username} of holders) {
+            // Signed in by hand on the server's own Login page, in a browser
+            // of its own. The page the sign-in lands on is OPS1's: it is
+            // left at once and nothing on it is read.
+            const context = await browser.newContext({
+                baseURL,
+                storageState: {cookies: [], origins: []},
+            });
+            const page = await context.newPage();
+            const login = new LoginPage(page);
+            await login.gotoContext(homeTag);
+            await login.signIn(username, getPassword(username));
+            await expectNoWizardPage(page, homeTag, preprint.submissionId);
+            // Positive control, taken the same way (a typed address of the
+            // same server, in the same session): the account's own profile
+            // opens, so the 404 was read signed in as the role's holder.
+            const profile = new ProfilePage(page, homeTag);
+            await profile.goto();
+            await expect(profile.usernameText()).toHaveText(username);
+            await context.close();
+        }
     });
 });

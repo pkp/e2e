@@ -1643,6 +1643,7 @@ test.describe('reviewer\'s review', () => {
 
         // Control: the same reviewer's accepted, unsubmitted second request offers all of them.
         await wizard.goto(controlId);
+        await wizard.expectStep(1);
         await expect(wizard.saveAndContinueButton).toBeEnabled();
         await wizard.saveAndContinueButton.click();
         await wizard.expectStep(2);

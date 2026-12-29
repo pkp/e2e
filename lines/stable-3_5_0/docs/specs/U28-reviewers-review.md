@@ -668,11 +668,11 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
    - **Landing**: sign in on the journal's Login page: the landing page is
      the view "Action Required by me" under "My Assignments as Reviewer",
      headed "Action Required by me ({count})", and the browser tab reads
-     "Submissions".
+     "Submissions | {journal name}".
    - **The sidebar**: the "My Assignments as Reviewer" group lists its six
      views each as its count then its name ("1 Action Required by me"), the
-     count including the request, and holds nothing else but "Start A New
-     Submission".
+     count including the request; the sidebar holds nothing else, and has no
+     "Start A New Submission".
    - **The row**: shows the submission's ID and title, "Please accept or
      decline this request by {date}" (the date written year-month-day) and
      the button "Respond to request"; the row has no menu and the table no
@@ -684,6 +684,17 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
      {OJS} / "Categories" and "Days since last activity" {OMP}, with "Clear
      Filters" and "Apply Filters"; with nothing applied, nothing about
      filters shows above the table.
+   - **A filter applied**: in that window tick "Reviews" under "Section"
+     {OJS} / "Social Sciences" under "Categories" {OMP} and press "Apply
+     Filters": the filter is named above the table ({OJS}: "Section:
+     Reviews") with an X of its own and "Clear Filters" beside it. Choose
+     the view "All assignments", then reload the page: the filter is still
+     named there both times. Press its X: nothing about filters shows above
+     the table. That the rows never follow the filter is not judged here
+     ⚠ [A1](#a1).
+   - **A phrase typed**: type "harvest" into the search box "Search
+     submissions, ID, authors, keywords, etc." and reload the page: the box
+     still reads "harvest". Choose the view "Completed": the box is empty.
    - **Control**: the same account's sidebar holds no "Editor Dashboard"
      group.
 
@@ -710,21 +721,24 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
      opens, reading "This publisher has not set any reviewer guidelines.".
      Reload the page: it opens on step 2, and step 1 now offers "Save and
      continue" alone.
-   - **The list**: the row reads "Please complete this review by {date}
-     00:00:00." (the clock time ⚠ [A5](#a5)) with "Finish review".
+   - **The list**: the row reads "Please complete this review by {date}"
+     with "Finish review"; the clock time printed after the date is not
+     judged here ⚠ [A5](#a5).
    - **The editor's side**: the Section Editor's mailbox holds "Review
      accepted: …", sent under the reviewer's name with the reviewer's
      address as reply-to. Section Editor: the Reviewers panel row reads
-     "Request Accepted", its History holds "Request Accepted: {date and
-     time}", and the submission's activity log records the acceptance.
+     "Request Accepted", its History holds a line with the date and time
+     followed by "Confirm", and the submission's activity log reads
+     "{reviewer} has accepted the round 1 review for submission {id}.".
    - **Control**: with step 2 reached, the wizard address with `?step=2`
      appended opens step 2, and with `?step=3` falls back to it.
 
 3. **Decline a review request**
 
    Given: Reviewer, with an unanswered request on a round where the editor
-   ticked one file for them, and a second Reviewer of the journal with no
-   assignment on the submission.
+   ticked one file for them, on a submission with an assigned Section
+   Editor, and a second Reviewer of the journal with no assignment on the
+   submission.
 
    - **A reviewer with no assignment**: the second Reviewer types the
      wizard address: the page reads "The current user is not assigned as a
@@ -748,13 +762,19 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
    - **The editor's side**: the assigned Section Editor's mailbox holds
      "Unable to Review" with the edited message as its body. Section
      Editor: the row reads "Request Declined" and the submission's activity
-     log records the decline.
+     log reads "{reviewer} has declined the round 1 review for submission
+     {id}.".
    - **"Resend Review Request"**: Section Editor: press it on the row and
      send ([→ resend](U27-reviewer-assignment-and-management.md#unassign)).
      Reviewer: the row has left "Declined" and reads "Please accept or
      decline this request by {date}" under "Action Required by me" with
      "Respond to request"; step 1 again offers "Decline Review Request" and
      "Accept Review, Continue to Step #2".
+   - **The message emptied**: Reviewer: press "Decline Review Request"
+     again, delete all the text in the window's box and press its "Decline
+     Review Request": the Section Editor's mailbox holds a second "Unable to
+     Review", its body the prefilled text, "I am afraid that at this time I
+     am unable to review the submission, …".
    - **Control**: the submission is in none of the second Reviewer's six
      views: the list holds their own assignments alone.
 
@@ -763,8 +783,8 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
    Given: Reviewer, with an accepted request on a round where the editor
    ticked one file for them and left a second file unticked, on a
    submission with an assigned Section Editor and an assigned Funding
-   coordinator; the submission's Author, a Reader and the Site
-   Administrator.
+   coordinator; the submission's Author, a Reader, the Site Administrator
+   and a second Section Editor, not assigned to the submission.
 
    - **Step 1**: the "Review Files" list shows the ticked file, one row
      with its name as a download link, its date and its component; press
@@ -781,6 +801,10 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
      have access to this operation."; that it shows as one line of
      machine text on a page with no header or menu, not as the
      access-denied page, is not judged here ⚠ [A6](#a6).
+   - **The Section Editor not assigned**: the second Section Editor opens
+     the same download link: no file downloads, and the page shows "You
+     don't currently have access to that stage of the workflow."; its form
+     is not judged here either ⚠ [A6](#a6).
    - **Control**: the second file of the round, which the editor did not
      tick, is in neither list.
 
@@ -803,10 +827,20 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
      as it was, both texts still in their boxes.
    - **"Save for Later"**: press it: "Your changes have been saved."
      appears and the step stays.
-   - **Signed in again**: sign out and in again: the list row still reads
-     "Please complete this review by {date} 00:00:00." with "Finish
-     review"; the wizard opens on step 3 with both texts ({OJS}: and the
-     choice) restored.
+   - **The editor's window meanwhile**: Section Editor: choose "Review
+     Details" in the menu of the Reviewer's row: the window shows neither
+     text; {OJS} its "Recommendation" list is set to "Revisions Required".
+   - **Signed in again**: Reviewer: sign out, and in again on the journal's
+     Login page with "Keep me logged in" left ticked: the list row still
+     reads "Please complete this review by {date}" (what follows the date
+     ⚠ [A5](#a5)) with "Finish review"; the wizard opens on step 3 with both
+     texts ({OJS}: and the choice) restored.
+   - **The session ended while the review is open**: with step 3 still open,
+     end the browser's session: delete its session cookie, not the "Keep me
+     logged in" one. <sup>s</sup> Type "Sound method, short title." into
+     "For author and editor" in place of its text and press "Save for
+     Later": "Your changes have been saved." appears, and after a reload the
+     box holds "Sound method, short title.".
    - **Control**: the Section Editor's mailbox holds no "Review complete:
      …" and the Reviewers panel row still reads "Request Accepted".
 
@@ -821,32 +855,41 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
    - **Step 3**: shows, in order, the "Review Files" list, "Review" with
      the boxes "For author and editor" and "For editor" {OJS} / "For editor
      only" {OMP}, "Upload" with "Reviewer Files" reading "No Files", the
-     "Review Tasks & Discussions" panel with its "Add" button, {OJS} the
-     "Recommendation" list, and last the link "Go Back" and the buttons
-     "Save for Later" and "Submit Review".
+     "Review Discussions" list reading "No Items" with its "Add
+     discussion", {OJS} the "Recommendation" list, and last the link "Go
+     Back" and the buttons "Save for Later" and "Submit Review".
    - **Two files, then "Edit"**: press "Upload File" under "Upload",
      attach a file and finish: it lists under "Reviewer Files" in place
      of "No Files". Press "Upload File" again: the wizard's tabs
      "1. Upload File", "2. Review Details" and "3. Confirm" ask nothing
      about which listed file the upload revises; attach a second file and
-     finish: it lists as a second row beside the first, which stays. On the first row press "Edit": the
-     window "Edit a file" holds only the name box "Name the file (e.g.,
-     Manuscript; Table 1)", "Cancel" and "Save"; type "Annotated
-     manuscript" into the box and press "Save": the row shows "Annotated
-     manuscript" at once, and again after a reload of the page.
-   - **The editor's "Review Details" before the submit**: first Section
-     Editor: on the Reviewers panel open the menu of the Reviewer's row
-     and choose "Review Details": the window's "Reviewer Files" lists both
-     files.
+     finish: it lists above the first, which stays. On the first file's row
+     press "Edit": the window "Edit a file" holds only the name box "Name
+     the file (e.g., Manuscript; Table 1)", "Cancel" and "Save"; type
+     "Annotated manuscript" into the box in place of the name and press
+     "Save": the row shows "Annotated manuscript" at once, and again after a
+     reload of the page.
+   - **"Edit" left without a save**: on the same row press "Edit", type
+     "Draft name" into the box in place of the name and press "Cancel":
+     nothing asks, and the row still shows "Annotated manuscript". Press
+     "Edit", type "Draft name" the same way and press "Close": the browser
+     asks "The data on this form has changed. Do you wish to continue
+     without saving?"; press "OK": the row still shows "Annotated
+     manuscript". Press "Edit", empty the box and press "Save": "This field
+     is required." shows; press "Cancel".
+   - **The editor's window before the submit**: first Section Editor: on
+     the Reviewers panel open the menu of the Reviewer's row and choose
+     "Review Details": the window is headed "Review Details: {submission
+     title}" and its "Reviewer Files" lists both files; close it.
    - **The submit**: Reviewer: type "Sound method, thin data." into "For
-     author and editor" and "Check the second table." into the other box, {OJS}
-     choose "Revisions Required", press "Submit Review" and "OK" on "Are
+     author and editor" and "Check the second table." into the other box,
+     {OJS} choose "Revisions Required", press "Submit Review" and "OK" on "Are
      you sure you want to submit this review?": "4. Completion" opens
      reading "Review Submitted" and "Thank you for completing the review of
      this submission. Your review has been submitted successfully. We
      appreciate your contribution to the quality of the work that we
      publish; the editor may contact you again for more information if
-     needed.", with the "Review Tasks & Discussions" panel under them.
+     needed.", with the "Review Discussions" list under them.
    - **The tabs**: all four are now open; on step 3 "Submit Review" and
      "Save for Later" are disabled.
    - **The list**: the row reads "Review submitted on {date}" with "View",
@@ -857,12 +900,13 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
    - **The editor's side**: the mailbox of each editor assigned to the
      stage holds "Review complete: …" with the recommendation in its
      subject ({OMP}: "Review complete: {reviewer} reviewed #{id} …", no
-     recommendation); the first Section
-     Editor's header "Tasks" panel gains no entry; the Reviewers panel row
-     reads "Review Submitted", its "Read Review" opens "Review Details", listing both
-     files under "Reviewer Files", and the submission's activity log
-     records "The round 1 review assigned to {reviewer} for submission
-     {id} has been completed.".
+     recommendation); the first Section Editor's header "Tasks" panel gains
+     no entry; the Reviewers panel row reads "Review Viewed", since the
+     window was opened before the submit, {OJS} with "Recommendation:
+     Revisions Required" under it; its "Read Review" opens a window headed
+     "Review: {submission title}", listing both files under "Reviewer
+     Files"; and the submission's activity log reads "{reviewer} has
+     completed the review for the round 1 review for submission {id}.".
    - **The editor added with "Assign"**: the second Section Editor's
      mailbox holds the same "Review complete: …" as the editors assigned
      when the submission came in.
@@ -889,24 +933,37 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
    - **"Submit Review" on an empty step**: press it: "Are you sure you want
      to submit this review?" appears at once, with no field marked. Press
      "OK": {OJS} the step stays and "This field is required." shows under
-     "Recommendation"; choose "Decline Submission", then press "Submit
-     Review" and "OK" again. {OMP} nothing intervenes. Either
-     way "4. Completion" opens and the Section Editor's mailbox holds
-     "Review complete: …" for a review with nothing in it. {OJS} The
-     sentence under "Recommendation" says a review or file must be
-     entered all the same ⚠ [A7](#a7).
-   - **"Upload File"**: on the second request's step 3 press "Upload File"
-     under "Upload": the "Upload File" wizard opens with the tabs
-     "1. Upload File", "2. Review Details" and "3. Confirm"; attach a file
-     and finish: it lists under "Reviewer Files" with "Edit" and "Delete"
-     in place of "No Files".
-   - **A file alone**: with the boxes still empty ({OJS}: and "Decline
+     "Recommendation"; choose "Decline Submission": the mark stays beside
+     it; press "Submit Review": the same question appears; press "OK".
+     {OMP} nothing intervenes. Either way "4. Completion" opens and the
+     Section Editor's mailbox holds "Review complete: …" for a review with
+     nothing in it. {OJS} That the sentence under "Recommendation" says a
+     review or file must be entered all the same is not judged here
+     ⚠ [A7](#a7).
+   - **The editor's row**: Section Editor: on the first submission's
+     Reviewers panel the row reads "Review Submitted" ({OJS}: with
+     "Recommendation: Decline Submission" under it).
+   - **"Upload File"**: Reviewer: on the second request's step 3 press
+     "Upload File" under "Upload": the "Upload File" wizard opens with the
+     tabs "1. Upload File", "2. Review Details" and "3. Confirm"; attach a
+     file and finish: it lists under "Reviewer Files" with "Edit" and
+     "Delete" in place of "No Files".
+   - **The upload left half-way**: press "Upload File", attach a second
+     file and, still on "1. Upload File", press "Cancel": after a reload the
+     list holds the first file alone. Press "Upload File", attach the second
+     file again and, still on "1. Upload File", press the window's "Close":
+     nothing asks, and the list still shows the first file alone.
+   - **The file is there all the same**: Section Editor: on the second
+     submission choose "Review Details" in the menu of the Reviewer's row:
+     "Reviewer Files" lists both files; close the window. Reviewer: reload
+     the page: "Reviewer Files" lists both, the second above the first.
+   - **Files and no text**: with the boxes still empty ({OJS}: and "Decline
      Submission" chosen), press "Submit Review" and "OK": "4. Completion"
      opens the same way.
-   - **The editor's "Reviewer Files"**: Section Editor: the second
-     submission's row opens the "Review Details" window, whose "Reviewer
-     Files" lists the uploaded file
-     ([→ Review Details](U27-reviewer-assignment-and-management.md#read-review)).
+   - **The editor's "Read Review"**: Section Editor: on the second
+     submission press it on the Reviewer's row: the window headed "Review:
+     {submission title}" lists both files under "Reviewer Files"
+     ([→ Read Review](U27-reviewer-assignment-and-management.md#read-review)).
    - **Control**: the "Upload File" wizard asks no file-type question,
      unlike the submission's own file upload.
 
@@ -926,8 +983,8 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
      confirmation: the step stays and the box "Please fill in required
      fields." / "Some required fields are not filled in. Please complete
      them before submitting your review." appears under the buttons
-     ({OMP}: the first line is the raw key ⚠ [OMP3](#omp3)); nothing is
-     submitted.
+     ({OMP}: the wording of the box's first line is not judged here
+     ⚠ [OMP3](#omp3)); nothing is submitted.
    - **The unanswered radio group**: the page stays scrolled at the
      buttons; scroll up to the radio group: "This field is required."
      shows under it.
@@ -943,17 +1000,23 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
      figures are unlabeled.".
    - **The submit**: choose "Yes" in the radio group ({OJS}: with "Accept
      Submission" chosen), press "Submit Review" and "OK": step 4 opens.
+   - **The form after the submit**: open "3. Download & Review": the text
+     box shows "Three figures are unlabeled." and refuses typing; the radio
+     group, the checkbox group and the drop-down show the submitted answers
+     and are greyed out.
    - **Control**: neither "For author and editor" nor "For editor" {OJS} /
      "For editor only" {OMP} is on the step.
 
 9. **Restricted file access**
 
-   Given: Reviewer, on a scratch journal with "Restrict File Access" on and
-   "Default Review Mode" "Open", with one section, no issues and no
-   categories, holding an unanswered request with one ticked file on a
-   submission that records the supporting agency "Agency Alpha" {OJS},
+   Given: Reviewer, on a scratch journal with "Restrict File Access" on,
+   "Default Review Mode" "Open" and "Date (Short)" (Settings › Website ›
+   Setup › "Date & Time") set to day.month.year, with one section, no issues
+   and no categories, holding an unanswered request with one ticked file on
+   a submission that records the supporting agency "Agency Alpha" {OJS},
    where a second Reviewer holds an unanswered "Anonymous
-   Reviewer/Anonymous Author" request.
+   Reviewer/Anonymous Author" request; an Editor of the journal, not
+   assigned to the submission.
 
    - **Step 1**: shows no "Review Files" list. "Review Type" reads "Open".
    - **"View All Submission Details" on an "Open" review**: press it: the
@@ -962,13 +1025,20 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
    - **After accepting**: tick the privacy box, press "Accept Review,
      Continue to Step #2", then "Continue to Step #3": step 3 lists the
      file under "Review Files" and its name downloads it.
-   - **"Filters" on a bare journal**: on "My Assignments as Reviewer" press
-     "Filters": the window offers "Days since last activity" alone, with
+   - **An Editor not assigned**: Editor: open the address of the file's
+     download link, copied from the Reviewer's step 3: the file downloads.
+   - **"Filters" on a bare journal**: Reviewer: on "My Assignments as
+     Reviewer" press "Filters": the window offers "Issues" and "Days since
+     last activity" {OJS} / "Days since last activity" alone {OMP}, with
      "Clear Filters" and "Apply Filters".
-   - **The same window on an anonymous review**: second Reviewer: step 1's
-     "Review Type" reads "Anonymous Reviewer/Anonymous Author"; press "View
-     All Submission Details": the window shows the title and the abstract,
-     and neither the authors nor {OJS} "Agency Alpha"; close it.
+   - **The date in the journal's own format**: second Reviewer: the list row
+     reads "Please accept or decline this request by {date}" with the date
+     written day.month.year, as in 26.01.2027.
+   - **"View All Submission Details" on an anonymous review**: second
+     Reviewer: step 1's "Review Type" reads "Anonymous Reviewer/Anonymous
+     Author"; press "View All Submission Details": the window shows the
+     title and the abstract, and neither the authors nor {OJS} "Agency
+     Alpha"; close it.
    - **Control**: on the seeded journal (the setting off) an unanswered
      request's step 1 shows "Review Files" (scenario 3), and the window of
      its "Anonymous Reviewer/Anonymous Author" request names no authors
@@ -979,13 +1049,26 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
     Given: Reviewer, on a scratch journal with "One-click Reviewer Access"
     on, holding the request email ("Invitation to review" {OJS} /
     "Manuscript Review Request" {OMP}) with its review link, for a
-    submission nobody is assigned to; a Journal Manager of the journal.
+    submission with one ticked file that nobody is assigned to; a Journal
+    Manager of the journal.
 
     - **The link, signed out**: open it in a signed-out browser: the wizard
       opens on "1. Request" with the reviewer signed in. Open the same link
       in a second signed-out browser: the wizard again. Open it once more
       in the first browser, still signed in as the reviewer: the wizard
       again.
+    - **The setting switched off, and on again**: Journal Manager: on
+      Settings › Workflow › Review untick "One-click Reviewer Access" and
+      save. Open the link in a signed-out browser: a bare "404 Not Found"
+      page. Journal Manager: tick the box again and save. Open the link in a
+      signed-out browser: the wizard again, on "1. Request".
+    - **Other settings changed after the request**: Reviewer: step 1 shows
+      the "Review Files" list and "Review Type" "Anonymous
+      Reviewer/Anonymous Author". Journal Manager: on the same settings
+      screen tick "Restrict File Access", set "Default Review Mode" to
+      "Open" and save. Reviewer: reload the page: the "Review Files" list is
+      gone, and "Review Type" still reads "Anonymous Reviewer/Anonymous
+      Author".
     - **Response due today**: Journal Manager: in the row's "Edit" window
       set "Response Due Date" to today's date, leaving "Review Due Date" on
       its later date
@@ -1001,8 +1084,8 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
       ([→ reminders](U27-reviewer-assignment-and-management.md#reminders)).
       Reviewer: the reminder email carries its own link; opened in a
       signed-out browser it lands on the wizard; the request email's link,
-      opened in that same browser, now shows a bare "404 Not Found" page
-      ⚠ [A9](#a9).
+      opened in that same browser, no longer does. The page it shows instead
+      is not judged here ⚠ [A9](#a9).
     - **The acceptance**: tick the privacy box and press "Accept Review,
       Continue to Step #2": the journal's principal contact's mailbox holds
       "Review accepted: …", nobody being assigned to the submission.
@@ -1021,27 +1104,36 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
 
 11. **Read an earlier round's review**
 
-    Given: Reviewer, assigned on round 2 of two submissions, having
-    submitted their round-1 review of the first and accepted but never
-    finished their round-1 request on the second, and a second Reviewer
-    assigned on round 2 of a third submission whose round-1 request they
+    Given: Reviewer, asked again on round 2 of two submissions, having
+    submitted a round-1 review of the first, whose keywords are "alpha" and
+    "beta", with "Sound method, thin data." in "For author and editor",
+    nothing in the other box and one reviewer file, and accepted but never
+    finished their round-1 request on the second; and a second Reviewer
+    asked again on round 2 of a third submission whose round-1 request they
     declined with the typed reason "No time this month".
 
+    - **The list**: the first submission has one row, for round 2: "Please
+      accept or decline this request by {date}" with "Respond to request",
+      under "Action Required by me" and "All assignments"; "Completed" does
+      not list the submission, though its round-1 review was submitted.
     - **"Previous Reviews"**: the first submission's wizard opens with
       "Previous Reviews" above the tabs, reading "Round 1 Review Submitted
       on {date}" with "Read Round 1 Review".
     - **"Read Round 1 Review"**: press it: the window "Round 1 Review
       submitted by you for" shows the title under it. Its left column
       shows {OJS} "Recommendation" with the choice, then "Reviewer
-      Comments" with the round-1 text under "For editors and authors" as
-      "Comment 1: ". Its right column shows "Article Metadata" with
-      "Abstract" and, {OJS}, "Type" reading the section's name ({OMP}: no
-      "Type", the monograph being in no series), and "General Information"
-      with "Editor's Request", "Response Due Date", "Review Accepted On",
-      "Review Due Date" and "Review Submitted On".
-    - **An unfinished round**: on the second submission the line reads
-      "Round 1 Review Submitted on " with no date ⚠ [A2](#a2), and its
-      window reads "The review was not completed." alone, with "General
+      Comments" with "Comment 1: " and "Sound method, thin data." under "For
+      editors and authors", and no "For editors only"; then "Attachments"
+      with the reviewer file. Its right column shows "Article Metadata" with
+      "Abstract", "Keywords" with "alpha" and "beta" and, {OJS}, "Type"
+      reading the section's name ({OMP}: no "Type", the monograph being in
+      no series), and "General Information" with "Editor's Request",
+      "Response Due Date", "Review Accepted On", "Review Due Date" and
+      "Review Submitted On".
+    - **An unfinished round**: on the second submission "Previous Reviews"
+      has a line for round 1 with "Read Round 1 Review"; that the line reads
+      "Submitted on" with no date is not judged here ⚠ [A2](#a2). Its window
+      reads "The review was not completed." alone, with "General
       Information" lacking "Review Submitted On".
     - **A declined round**: on the third submission the second Reviewer's
       line reads "Round 1 Review Submitted on {date}", the decline's date;
@@ -1049,7 +1141,16 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
       with "Unable to Review" on one line and "No time this month" under
       it, and "General Information" with "Editor's Request" and "Response
       Due Date" only.
-    - **Control**: no line names round 2, the round each wizard is open on.
+    - **Round 2 declined after round 1 was submitted**: Reviewer: on the
+      first submission's step 1 press "Decline Review Request", then the
+      window's "Decline Review Request". Open "My Assignments as Reviewer":
+      the row reads "Request declined on {date}" with no button, under
+      "Declined" alone. Type the
+      wizard address: the page reads "The current user is not assigned as a
+      reviewer for the requested document.", with no way left to the round-1
+      review.
+    - **Control**: on the second and the third submission no line names
+      round 2, the round the wizard is open on.
 
 12. **A submitted review can no longer be saved**
 
@@ -1071,15 +1172,15 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
       type "Final remarks" into the box and press "Save": the window
       closes and the row shows "Final remarks". Reload the page and open
       "3. Download & Review": the row still shows "Final remarks".
-    - **The editor's "Review Details"**: Section Editor: on the
-      Reviewers panel the Reviewer's "Read Review" opens the "Review
-      Details" window, whose "Reviewer Files" lists the file as "Final
+    - **The editor's "Read Review"**: Section Editor: on the Reviewers
+      panel press it on the Reviewer's row: the window is headed "Review:
+      {submission title}" and its "Reviewer Files" lists the file as "Final
       remarks"
-      ([→ Review Details](U27-reviewer-assignment-and-management.md#read-review)).
-    - **Control**: the second request has
-      "Save and continue", "Continue to Step #3", "Save for Later" and
-      "Submit Review" enabled, and its step 3 offers "Upload File", a file
-      uploaded there offering "Edit" and "Delete".
+      ([→ Read Review](U27-reviewer-assignment-and-management.md#read-review)).
+    - **Control**: the second request has "Save and continue", "Continue to
+      Step #3", "Save for Later" and "Submit Review" enabled, and its step 3
+      offers "Upload File", a file uploaded there offering "Edit" and
+      "Delete".
 
 13. **Declare competing interests**
 
@@ -1111,8 +1212,9 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
 
     Given: Reviewer, with an accepted request whose wizard was never opened
     past step 1 on a submission the editor has since sent to Copyediting,
-    a submitted review on a second submission in Copyediting, and a
-    submitted review on a third, published submission.
+    a submitted review on a second submission in Copyediting, a submitted
+    review on a third, published submission, and a request they declined on
+    a fourth, in Copyediting.
 
     - **"Archived"**: the first submission's row reads "Incomplete" with no
       button, under "Archived" only.
@@ -1127,6 +1229,9 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
     - **"Published"**: the third submission's row reads "Review submitted
       on {date}" with "View", under "Published" and under neither
       "Completed" nor "All assignments".
+    - **A declined request**: the fourth submission's row reads "Request
+      declined on {date}" with no button, under both "Declined" and
+      "Archived", and under no other view.
     - **Control**: the second submission's row reads "Review submitted on
       {date}" with "View", under "Completed".
 
@@ -1137,7 +1242,9 @@ App-specific:
     Given: Internal Reviewer, with a request on a monograph in Internal
     Review on a scratch press with both guideline texts set and an editor
     assigned to the stage; an External Reviewer with a request on a second
-    monograph of the press, in External Review.
+    monograph of the press, in External Review; and a third Reviewer who
+    holds both roles, with a submitted internal review on a third monograph
+    and an unanswered request on it in External Review.
 
     - **Step 2**: shows the press's "Internal Review Guidelines" text.
     - **Step 3**: has no "Recommendation" list [OMP1](#omp1); its "Review
@@ -1150,6 +1257,14 @@ App-specific:
       its subject, and its body has no "Recommendation:" line.
     - **External Review**: External Reviewer: step 2 shows the "External
       Review Guidelines" text.
+    - **A Reviewer asked on both stages**: third Reviewer: the list has one
+      row for the third monograph, "Please accept or decline this request by
+      {date}", under "Action Required by me"; "Completed" does not list it.
+      Press "Respond to request": no "Previous Reviews" box shows. Tick the
+      privacy box and press "Accept Review, Continue to Step #2": step 2
+      shows the "External Review Guidelines" text. Press "Continue to Step
+      #3": "For author and editor" and "For editor only" are empty, without
+      the text of the internal review.
     - **Control**: on a journal, step 3 carries the "Recommendation" list
       and the email's subject names the choice (scenario 6).
 
@@ -1159,12 +1274,13 @@ App-specific:
     an assigned Section Editor.
 
     - **"Recommendation"**: the list is preset to "Choose One" and, after
-      it, offers "Accept Submission", "Revisions Required", "Resubmit for
-      Review", "Resubmit Elsewhere", "Decline Submission" and "See
-      Comments", in no fixed order. Choose "Revisions Required", type "Please add a control
-      group." into "For author and editor", press "Submit Review" and "OK".
+      it, offers, in this order, "Accept Submission", "Revisions Required",
+      "Resubmit for Review", "Resubmit Elsewhere", "Decline Submission" and
+      "See Comments". Choose "Revisions Required", type "Please add a
+      control group." into "For author and editor", press "Submit Review" and
+      "OK".
     - **The editor's row**: Section Editor: the Reviewers panel row shows
-      "Review Submitted" with "Revisions Required" under it.
+      "Review Submitted" with "Recommendation: Revisions Required" under it.
     - **A later round**: Section Editor: open round 2 and ask the Reviewer
       again (the editor's side is *Reviewer assignment & management*).
       Reviewer: the "Read Round 1 Review" window shows "Revisions Required"
@@ -1191,13 +1307,10 @@ App-specific:
       level: the whole "Stage Assignment" list is hidden, its "Production"
       box with it, and the role still saves.
     - **A home-made reviewer role**: a user holding such a role, alone or
-      beside Author, signs in on the server's login page and lands on the
-      list's page: the sidebar shows a "My Assignments as Reviewer" heading
-      with no entries, the page is headed "undefined (0)", its
-      table reads "No Items" over "Showing 0 to 0 of 0", and an "Error"
-      window reads "The current role does not have access to this
-      operation." with "OK". The wizard's address still shows the bare
-      "404 Not Found" page ⚠ [OPS1](#ops1).
+      beside Author, signs in on the server's own Login page and types the
+      wizard's address: the bare "404 Not Found" page. The page they land on
+      after signing in, and its sidebar, are not judged here
+      ⚠ [OPS1](#ops1).
     - **Control**: Preprint Server Manager: the "Editor Dashboard" group's
       list holds the preprint. <sup>p</sup>
 
@@ -1221,45 +1334,25 @@ App-specific:
       address reads "The current user is not assigned as a reviewer for
       the requested document.".
     - **Control**: the second submission's row still reads "Please complete
-      this review by {date} 00:00:00." with "Finish review", and its wizard
-      address opens the wizard.
+      this review by {date}" (what follows the date ⚠ [A5](#a5)) with
+      "Finish review", and its wizard address opens the wizard.
 
 ## Coverage
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - the browser tab "Submissions | {journal name}" on the reviewer's list (Rule 1) [other 2026-12-29]
-  - one row per submission: a review submitted in round 1 without a row once the reviewer is asked again in round 2, {OMP} and a submitted internal review once they are asked on External Review (Rule 2) [other 2026-12-29]
-  - a request declined by the reviewer and then cancelled by the editor, still under "Declined" (Rule 2) [other 2026-12-29]
-  - a declined request on a submission moved on to Copyediting, under "Declined" and "Archived", reading "Request declined on {date}" in both (Rules 2, 3) [other 2026-12-29]
-  - the unanswered request's date in the journal's own "Date (Short)" format (Rule 3) [other 2026-12-29]
-  - "Filters" on a journal with one section, no issues and no categories: {OJS} "Issues" and "Days since last activity", {OMP} "Days since last activity" alone; and "Categories" as a box to type in with more than seven of them (Rule 4) [other 2026-12-29]
-  - an applied filter kept on the next view and after a reload, a search phrase kept after a reload and dropped on the next view, and a tick left without "Apply Filters" gone (Rule 4) [other 2026-12-29]
-  - {OMP} a reviewer asked on both review stages, whose internal review can no longer be reached (Rule 6) [other 2026-12-29]
-  - the decline window's box emptied: the assigned editor's "Unable to Review" email with the prefilled text (Fields, Side effects "Declining") [other 2026-12-29]
-  - "Reviewer Files" from the newest upload to the oldest (Fields step 3) [other 2026-12-29]
-  - the upload window closed on step 1 with a file attached: the file kept, at once in the editor's list and in the reviewer's after a reload; "Cancel" removing it (Fields step 3) [other 2026-12-29]
-  - "Edit a file" left with a changed name by "Close", which asks, and by "Cancel", which does not; "Save" with the name emptied refused (Fields step 3) [other 2026-12-29]
-  - {OJS} the mark "This field is required." beside a value chosen after a refused submit, and the next "Submit Review" going through (Fields step 3) [other 2026-12-29]
-  - a submitted review on a review form: its text boxes refusing typing, its other questions greyed out (Rule 13) [other 2026-12-29]
-  - the earlier round's review out of reach once the later request is declined or cancelled (Actors "Read an earlier round's review", Rule 14) [other 2026-12-29]
-  - an earlier round whose accepted request the editor cancelled, listed without a date, and one removed with "Unassign Reviewer", not listed (Rule 14) [other 2026-12-29]
-  - the "Read Round {N} Review" window with a text in one box only, its other heading absent, and with "Keywords" set (Rule 14) [other 2026-12-29]
-  - "Attachments" in the "Read Round {N} Review" window, for an earlier round whose review carried a reviewer file (Rule 14) [other 2026-12-29]
-  - a file link opened by an Editor not assigned to the submission: the file downloads (Actors "Download the files for review", Rule 15) [other 2026-12-29]
-  - "One-click Reviewer Access" switched off after a request was mailed, its link on a bare "404 Not Found", and switched on again, the link working (Rule 16) [other 2026-12-29]
-  - a late review on a published submission, leaving "Archived" for "Published" (Rule 17) [other 2026-12-29]
-  - {OJS} the "Review accepted: …", "Unable to Review" and "Review complete: …" emails to an assigned Guest Editor (Side effects) [other 2026-12-29]
-  - the row reading "Review Viewed" when an editor opened "Review Details" before the submit (Side effects) [other 2026-12-29]
-  - the editor's window headed "Review Details: {title}" from the row's menu and "Review: {title}" from "Read Review" (Side effects "Uploading a reviewer file") [other 2026-12-29]
-  - a settings change reaching a request already sent, its "Review Type" and due dates staying (Settings) [other 2026-12-29]
-  - "Save for Later" after the session ended, saved with "Keep me logged in" ticked at sign-in, not saved with it unticked (Cross-feature interactions) [other 2026-12-29]
-  - the choice "I may have competing interests" kept with an empty statement (Rule 8): waits for a fix, since this version drops the choice [other 2026-12-29]
 - **Rarely met**:
+  - "Save for Later" and "Submit Review" on a review left open until the session has ended, for a reviewer who unticked "Keep me logged in" at sign-in: nothing stored (Cross-feature interactions): the Login page shows the box ticked, and scenario 5 walks the ticked end
+  - a late review on a published submission, its row leaving "Archived" for "Published" (Rule 17): the row has no button by then, so the reviewer has to come back by an old email or a typed address
+  - a request the reviewer declined and the editor then cancelled, still under "Declined" (Rule 2): a declined request seldom needs a cancel
+  - an earlier round whose accepted request the editor cancelled, listed like an unfinished one, and a round whose request was removed with "Unassign Reviewer", not listed (Rule 14): a reviewer taken off one round is seldom asked again on the next
   - the "Read Round {N} Review" window of a round declined with an empty message, showing the "Decline Review Request" window's prefilled text in place of a typed reason (Rule 14)
   - one request accepted and one declined while the second of three assigned editors has a disabled account: "Review accepted: …" and "Unable to Review" in the mailboxes of the two enabled editors, nothing in the disabled one's (Side effects "Accepting", "Declining"): an account is seldom disabled while its holder is still an assigned editor
 - **Nothing new to test**:
+  - {OJS} the "Review accepted: …", "Unable to Review" and "Review complete: …" emails to an assigned Guest Editor (Side effects): the same three the assigned Section Editor gets in scenarios 2, 3 and 6
+  - the earlier round's review out of reach after the editor cancels the later request (Rule 14): the same refusal scenario 11 reads after the reviewer declines it
+  - a competing-interests policy set, and a privacy statement emptied, after a request was sent (Settings): both reach step 1 as "Restrict File Access" does in scenario 10
+  - the two due dates of a request already sent staying when the journal's weeks change (Settings): they stay as its "Review Type" does in scenario 10
   - a competing-interests statement typed before "Decline Review Request", lost with the answer, the declined row without a badge (Rule 8)
   - "OK" on the review form's leave question, which opens the tab and drops the change (Rule 18)
   - a changed review-form answer left through the address bar, which asks the browser's own leave-page question (Rule 18)
@@ -1267,7 +1360,7 @@ Left out of the scenarios above, by reason:
   - an empty Privacy Statement: step 1 without the consent box, one tick fewer (Fields, Settings)
   - {OMP} the recommendation "Aucun-e" in a press's French "Évaluation terminée: …" email, a wording variant of scenario 6's French email that changes once the press's wording is translated (Side effects "Submitting")
 - **Register carries it**:
-  - A1 (the search box, "Sort" and the pager leaving the rows as they were; Rules 3–4)
+  - A1 (the search box, "Sort", "Filters" and the pager leaving the rows as they were; Rules 3–4)
   - A2 (the dateless "Round {N} Review Submitted on" line of an unfinished round; Rule 14)
   - A3 (the decline landing on the journal's public home page; Rule 10)
   - A4 (a saved text emptied and saved again keeping its old content on record; Rule 13)
@@ -1302,14 +1395,16 @@ Left out of the scenarios above, by reason:
 - **No seed**:
   - {OMP} a press submission's supporting agencies in the "View All Submission Details" window of an "Open" review (Rule 7)
 - **Owned by another feature**:
-  - what else Settings › Users & Roles › Roles and its "Create New Role" window list as stages beside "Production" (scenario 17; *Roles configuration*)
   - the "Review Discussions" list's mechanics on steps 3 and 4, a reviewer's own reply deleted and never edited among them (Actors row 7, Rules 12–13; *Tasks & discussions*)
-  - the upload wizard's own mechanics behind step 3's "Upload File": "Change File", "Cancel", "Add Another File" and a row's "Delete" question (Fields step 3; *Submission files*)
+  - the upload wizard's own mechanics behind step 3's "Upload File": "Change File", "Add Another File" and a row's "Delete" question (Fields step 3; *Submission files*)
   - the landing precedence between this list, the editorial Dashboard and My Submissions (Rule 1; *My Submissions*)
   - the reader-side header's "Dashboard" item landing on the list (Rule 5; *Navigation menus & site chrome*)
   - the review-complete email's opt-out and the editors' other notices of a submitted review (Side effects; *Notifications center & email preferences*)
   - the round status box moving on after a submit (Side effects; *Review stage & rounds*)
-  - what the editor's "Review Details" window shows, and its "Download Review Form" files hold, after "Save for Later" and before the submit (Rule 13; *Reviewer assignment & management*, scenario 21)
+  - what the files of the editor's "Download Review Form" menu hold after "Save for Later" and before the submit (Rule 13; *Reviewer assignment & management*)
+  - {OMP} step 3's "Review Discussions" list showing an Internal Reviewer the External Review's discussions (Rule 12; *Tasks & discussions*, whose scenario 12 reads the list of step 4)
+  - "Categories" as a box to type in, on a journal with more than seven of them (Rule 4; *Categories*, scenario 4)
+  - a tick left in the "Filters" window without "Apply Filters", gone when the window is opened again (Rule 4; *Submissions dashboard (editorial)*, scenario 5)
   - a drop-down question left blank reading as its first option (Fields step 3; *Reviewer assignment & management*)
   - a re-sent request never reading as overdue (Rule 3; *Reviewer assignment & management*)
   - "Search" on the "Review Files" list (Rule 7; *Submission files*)
@@ -2921,102 +3016,121 @@ lines and step 3's discussions list (footnote h) the only divergence.
 Reviewer, `reviewer.paul` as the second Reviewer, `reviewer.amara` (OMP
 Internal Reviewer), `sectioneditor.ana` as the assigned Section Editor,
 `author.alex` as the Author and submitter; passwords per
-`docs/process/users.md`. A submission in review with a request: `POST
-scenarios/submission` with `submitted: true`, `decisions:
-['sendExternalReview']` (OMP internal: `sendInternalReview` with
-`reviewRounds[].stage: 'internal'`), `reviewRounds: [{reviewers:
-[{username, status: 'invited' | 'accepted' | 'completed'}]}]` and, on the
-seeded journal, `participants: [{username: 'sectioneditor.ana', role:
-'sectionEditor'}]`, so the response and review-complete emails have a
-recipient; with no participant they go to the principal contact, which
-scenario 10 relies on. An assignment seeded `accepted` opens its wizard on
-"1. Request" with "Save and continue"; a test reaches step 2 by pressing
-it. Review files are grant-based (patterns.md): seeded submissions carry
-no files, so the test uploads one to the round and ticks it in the
-editor's Add Reviewer or Edit window, or the builder grants it. Scratch
-journals come from `POST scenarios/context` with throwaway `users[]`
-(`manager`, `author`, `externalReviewer`; OMP `internalReviewer`,
-`sectionEditor`) and the `review` keys and `reviewForms[]` of footnote o;
-a scratch journal has one section (OMP: no series), no issues and no
-categories. Mail is read in Mailpit at the fleet's port by the recipient's
-address and, for a roster reviewer, scoped by the scratch submission's
-title. An overdue row is produced by moving the due date into the past
-through the editor's row "Edit" window (the screen's only route to a past
-date), never by waiting, and a response due today the same way (the
-assignment's due dates are not seed keys). Per scenario: 1 and 2: julia seeded `invited`. 3:
-julia `invited` on a round with one uploaded file ticked for her; paul
-holds no assignment there; the resend is the row's "Resend Review
-Request". 4: julia `accepted`, two files uploaded to the round, one
-ticked; `participants` holding `sectioneditor.ana` and `assistant.rita`
-(the Funding coordinator, `role: 'funding'`), `author.alex` the
-submitter, `reader.rosa` the Reader and `admin` the Site Administrator,
-each opening the address of julia's step-1 link in a browser signed in
-as themselves. 5, 6 and 16: julia `accepted`; on 6, `reviewer.paul` `accepted`
-beside her, `sectioneditor.ravi` (OMP: as Series Editor) assigned on screen
-by `editor.diana` through the Participants panel's "Assign" after the
-seed, since a seeded participant is not everything "Assign" leaves, and
+`docs/process/users.md`. A submission in review with a request:
+`POST scenarios/submission` with `submitted: true`,
+`decisions: ['sendExternalReview']` (OMP internal: `sendInternalReview` with
+`reviewRounds[].stage: 'internal'`),
+`reviewRounds: [{reviewers: [{username, status: 'invited' | 'accepted' | 'completed'}]}]`
+and, on the seeded journal,
+`participants: [{username: 'sectioneditor.ana', role: 'sectionEditor'}]`, so
+the response and review-complete emails have a recipient; with no
+participant they go to the principal contact, which scenario 10 relies on.
+An assignment seeded `accepted` opens its wizard on "1. Request" with "Save
+and continue"; a test reaches step 2 by pressing it. Review files are
+grant-based (patterns.md): seeded submissions carry no files, so the test
+uploads one to the round and ticks it in the editor's Add Reviewer or Edit
+window, or the builder grants it. Scratch journals come from
+`POST scenarios/context` with throwaway `users[]` (`manager`, `author`,
+`externalReviewer`; OMP `internalReviewer`, `sectionEditor`) and the
+`review` keys and `reviewForms[]` of footnote o; a scratch journal has one
+section (OMP: no series), no issues and no categories. Mail is read in
+Mailpit at the fleet's port by the recipient's address and, for a roster
+reviewer, scoped by the scratch submission's title. An overdue row is
+produced by moving the due date into the past through the editor's row
+"Edit" window (the screen's only route to a past date), never by waiting,
+and a response due today the same way (the assignment's due dates are not
+seed keys). Per scenario: 1 and 2: julia seeded `invited`; on 1 "Social
+Sciences" is one of the press's seeded categories. 3: julia `invited` on a
+round with one uploaded file ticked for her; paul holds no assignment there;
+the resend is the row's "Resend Review Request", and both declines are made
+on screen. 4: julia `accepted`, two files uploaded to the round, one ticked;
+`participants` holding `sectioneditor.ana` and `assistant.rita` (the Funding
+coordinator, `role: 'funding'`), `author.alex` the submitter, `reader.rosa`
+the Reader and `admin` the Site Administrator, each opening the address of
+julia's step-1 link in a browser signed in as themselves; the Section Editor
+not assigned is `sectioneditor.ravi`, whose own section is "Reviews" (OMP:
+his series is another than the monograph's, which has none). 5, 6 and 16:
+julia `accepted`; on 5 the session's end stands in for the idle limit: the
+session cookie is deleted and the "Keep me logged in" cookie kept
+(`LoginPage.endSession()`), after a sign-in on the Login page in a browser
+of its own; on 6, `reviewer.paul` `accepted` beside her,
+`sectioneditor.ravi` (OMP: as Series Editor) assigned on screen by
+`editor.diana` through the Participants panel's "Assign" after the seed,
+since a seeded participant is not everything "Assign" leaves, and
 `manager.maya` the Journal Manager on no Participants panel; paul saves in
-English and submits from the wizard opened at `{journal}/fr_CA/reviewer/submission/{id}`
-(the French interface; the email follows the request's language,
-footnote n); julia's two reviewer files are uploaded and the first
-renamed on screen, and `sectioneditor.ana` opens the row menu's "Review
-Details" before julia submits; 16's round 2 is "Create New Review
-Round" recorded on screen and julia added again through "Add Reviewer".
-7: two submissions, julia `accepted` on both. 8: a scratch journal with
-`reviewForms[]` holding one active form of four `elements[]`, a
-`radiobuttons` question (`required: true`, `options: ['Yes', 'No']`), a
-`textfield`, a `checkboxes` question (`options: ['Figures', 'Tables']`)
-and a `dropdownbox` (`options: ['Biology', 'Physics']`); the throwaway
-reviewer seeded `accepted` with `reviewForm: "<title>"`. 9: a scratch
-journal with `review: {restrictReviewerFileAccess: true,
-defaultReviewMode: 'open'}` and `metadata: {agencies: 'request'}`, a
-throwaway `manager` and two throwaway `externalReviewer`s seeded
-`invited`, the first with one uploaded file ticked (a submission seeded
-after the mode is set carries "Open"); on OJS the submission carries
+English and submits from the wizard opened at
+`{journal}/fr_CA/reviewer/submission/{id}` (the French interface; the email
+follows the request's language, footnote n); julia's two reviewer files are
+uploaded and the first renamed on screen, and `sectioneditor.ana` opens the
+row menu's "Review Details" before julia submits, which is what turns the
+row "Review Viewed" (note td10); 16's round 2 is "Create New Review Round"
+recorded on screen and julia added again through "Add Reviewer". 7: two
+submissions, julia `accepted` on both; the editor's window is opened before
+the submit on the second alone. 8: a scratch journal with `reviewForms[]`
+holding one active form of four `elements[]`, a `radiobuttons` question
+(`required: true`, `options: ['Yes', 'No']`), a `textfield`, a `checkboxes`
+question (`options: ['Figures', 'Tables']`) and a `dropdownbox`
+(`options: ['Biology', 'Physics']`); the throwaway reviewer seeded
+`accepted` with `reviewForm: "<title>"`. 9: a scratch journal with
+`review: {restrictReviewerFileAccess: true, defaultReviewMode: 'open'}` and
+`metadata: {agencies: 'request'}`, a throwaway `manager`, a throwaway
+`editor` left out of `participants[]` and two throwaway `externalReviewer`s
+seeded `invited`, the first with one uploaded file ticked (a submission
+seeded after the mode is set carries "Open"); on OJS the submission carries
 `supportingAgencies: ['Agency Alpha']` (OMP answers 400 on the key); the
 second reviewer's review type is set to "Anonymous Reviewer/Anonymous
-Author" in the manager's row "Edit" window, the review method being no
-seed key. 10: a scratch journal with `review:
-{reviewerAccessKeysEnabled: true}`, `context.contactEmail` a throwaway
-address (the principal contact's mailbox), a throwaway `manager` and
-`externalReviewer`, and no `participants[]`; the reviewer is added through
-the manager's "Add Reviewer" window, because an assignment seeded through
-the API sends no request email and so carries no one-click link; the
-request link is opened before any further email reaches that reviewer,
-since the reminder kills it (finding A9), and every later open uses the
-reminder's link; the control is a seeded-journal request added the same
-way for julia. 11: three submissions: julia `accepted` on round 1 of the
-first and submitting on screen; julia `accepted` on round 1 of the second,
-never finishing; paul `invited` on round 1 of the third, declining on
-screen with the typed reason (an API-seeded decline stores the email
-template with its placeholders unresolved, so the decline is made on
-screen); on each, "Create New Review Round" is recorded on screen and the
-reviewer added again through "Add Reviewer" (its "Reassign" entry). 12:
-two submissions, julia `accepted` on both, `sectioneditor.ana` the
-participant of the first; on the first she uploads a reviewer file and
-submits on screen, then renames it through the row's "Edit". 13: a scratch journal with `review:
-{competingInterests: "<policy text>", reviewGuidelines: "<guidelines
-text>"}` and a throwaway `manager`, `author` and `externalReviewer`
-seeded `invited`. 14: three submissions: julia `accepted` on the first,
-moved on with `decisions: ['sendExternalReview', 'accept']` (the API's
-promote-from-review decision is `accept`; `acceptFromReview` is refused);
-julia `accepted` on the second, submitting on screen before the editor
-records "Accept Submission" on screen; julia `completed` on the third,
-seeded `published: true`. 15: a scratch press with `review:
-{internalReviewGuidelines, reviewGuidelines}`, a throwaway
-`internalReviewer` seeded `invited` on a monograph with `decisions:
-['sendInternalReview']` and `reviewRounds[].stage: 'internal'`, a
-throwaway `externalReviewer` seeded `invited` on a second monograph in
-External Review, and a throwaway `sectionEditor` in `participants[]` on
-both as the assigned editor. 17: the seeded server with one seeded
-preprint; the variant's role is made on a scratch server in Settings ›
-Users & Roles › Roles › "Create New Role" ("Reviewer" level, no stage) and
-the throwaway user is invited from Users › More Actions › "Edit" › "Invite
-user to take a role"; the "Accept And Continue to OPS" press on the
-emailed link shows no confirmation, and the role is held on the next
-sign-in. 18: two submissions, julia `accepted` on both, `author.alex` the
-submitter and `sectioneditor.ana` the participant of the first; the cancel
-is the row's "Cancel Reviewer".
+Author" in the manager's row "Edit" window, the review method being no seed
+key; "Date (Short)" has no seed key either, so the manager chooses the
+day.month.year entry (`d.m.Y`) on the settings screen first. 10: a scratch
+journal with `review: {reviewerAccessKeysEnabled: true}`,
+`context.contactEmail` a throwaway address (the principal contact's
+mailbox), a throwaway `manager` and `externalReviewer`, and no
+`participants[]`; the reviewer is added through the manager's "Add Reviewer"
+window, because an assignment seeded through the API sends no request email
+and so carries no one-click link; the round's file comes from
+`reviewRounds[].files[]`, and "Add Reviewer" ticks it; the settings are
+changed by the manager on Settings › Workflow › Review; the request link is
+opened before any further email reaches that reviewer, since the reminder
+kills it (finding A9), and every later open uses the reminder's link; the
+control is a seeded-journal request added the same way for julia. 11: three
+submissions: julia `accepted` on round 1 of the first (seeded with
+`keywords: ['alpha', 'beta']`), uploading one reviewer file and submitting
+on screen; julia `accepted` on round 1 of the second, never finishing; paul
+`invited` on round 1 of the third, declining on screen with the typed reason
+(an API-seeded decline stores the email template with its placeholders
+unresolved, so the decline is made on screen); on each, "Create New Review
+Round" is recorded on screen and the reviewer added again through "Add
+Reviewer" (its "Reassign" entry). 12: two submissions, julia `accepted` on
+both, `sectioneditor.ana` the participant of the first; on the first she
+uploads a reviewer file and submits on screen, then renames it through the
+row's "Edit". 13: a scratch journal with
+`review: {competingInterests: "<policy text>", reviewGuidelines: "<guidelines text>"}`
+and a throwaway `manager`, `author` and `externalReviewer` seeded `invited`.
+14: four submissions: julia `accepted` on the first, moved on with
+`decisions: ['sendExternalReview', 'accept']` (the API's promote-from-review
+decision is `accept`; `acceptFromReview` is refused); julia `accepted` on
+the second, submitting on screen before the editor records "Accept
+Submission" on screen; julia `completed` on the third, seeded
+`published: true`; julia `declined` on a fourth, with the first's
+`decisions`. 15: a scratch press with
+`review: {internalReviewGuidelines, reviewGuidelines}`, a throwaway
+`internalReviewer` seeded `invited` on a monograph with
+`decisions: ['sendInternalReview']` and `reviewRounds[].stage: 'internal'`,
+a throwaway `externalReviewer` seeded `invited` on a second monograph in
+External Review, and a throwaway `sectionEditor` in `participants[]` on both
+as the assigned editor; the third monograph has
+`decisions: ['sendInternalReview', 'sendExternalReview']` and one throwaway
+account with the roles `internalReviewer` and `externalReviewer`, seeded
+`completed` (`comments` the internal text) on the internal round and
+`invited` on the external one. 17: the seeded server with one seeded
+preprint; the variant's role is made on a scratch server in Settings › Users
+& Roles › Roles › "Create New Role" ("Reviewer" level, no stage) and the
+throwaway user is invited from Users › More Actions › "Edit" › "Invite user
+to take a role"; the "Accept And Continue to OPS" press on the emailed link
+shows no confirmation, and the role is held on the next sign-in. 18: two
+submissions, julia `accepted` on both, `author.alex` the submitter and
+`sectioneditor.ana` the participant of the first; the cancel is the row's
+"Cancel Reviewer".
 
 <a id="fn-td1"></a>
 **td1** — Live-probed 2026-12-29 (Rule 1): a Reviewer with no other role, or
