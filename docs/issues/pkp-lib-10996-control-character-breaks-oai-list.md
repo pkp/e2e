@@ -10,7 +10,7 @@
   - 3.3: OJS, OMP, OPS (code)
 - **Introduced** `pkp/pkp-lib#3890` for `pkp/pkp-lib#3889` · [99681fab47](https://github.com/pkp/pkp-lib/commit/99681fab47cd0912406505cb077485ea7dc81af1) · 2018-07-09 · Alec Smecher (asmecher)
 - **Upstream** pkp/pkp-lib#10996 (open), this report's origin
-- **Tracked in** [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), row `#10996`
+- **Tracked in** spec U19 [A31](https://github.com/pkp/e2e/blob/main/docs/specs/U19-oai-pmh.md#a31); [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), row `#10996`
 - **Checked** 2026-12-28, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-6
 

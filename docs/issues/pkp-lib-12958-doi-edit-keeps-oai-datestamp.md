@@ -10,7 +10,7 @@
   - 3.3: none (code; no DOIs page, a DOI is saved with the publication)
 - **Introduced** `pkp/pkp-lib#7350` for `pkp/pkp-lib#7014` · [75f5c71339](https://github.com/pkp/pkp-lib/commit/75f5c713391f663bef74c309242ff38d40e10c74) · 2021-06-08 · Erik Hanson (ewhanson)
 - **Upstream** pkp/pkp-lib#12958 (open), this report's origin, which gives no steps; no pull request refers to it
-- **Tracked in** [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), row `#12958`, for its DOI case; the contributor case of the same issue is tracked in [pkp-lib-13074-contributor-edit-keeps-last-modified](https://github.com/pkp/e2e/blob/main/docs/issues/pkp-lib-13074-contributor-edit-keeps-last-modified.md)
+- **Tracked in** spec U19 [A29](https://github.com/pkp/e2e/blob/main/docs/specs/U19-oai-pmh.md#a29); [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), row `#12958`, for its DOI case; the contributor case of the same issue is tracked in [pkp-lib-13074-contributor-edit-keeps-last-modified](https://github.com/pkp/e2e/blob/main/docs/issues/pkp-lib-13074-contributor-edit-keeps-last-modified.md)
 - **Checked** 2026-12-11, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
 

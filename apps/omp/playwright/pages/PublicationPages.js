@@ -88,14 +88,17 @@ async function saveLicenseFields(page, {licenseUrl, chapterLicenseUrl} = {}) {
 
 /**
  * The side menu's "Create New Version" on an open workflow, confirmed as
- * it arrives (U49 Rule 11); resolves with the new publication's id once
- * the version call has answered and the window has closed. Added for U73
- * S9 (U72 S10 carries its own copy).
+ * it arrives (U49 Rule 11), or with its "Revision Significance" chosen
+ * first when `significance` is given ("Major Revision", "Minor
+ * Revision"); resolves with the new publication's id once the version call
+ * has answered and the window has closed. Added for U73 S9 (U72 S10
+ * carries its own copy); `significance` for U19 S3.
  *
  * @param {import('@playwright/test').Page} page
+ * @param {{significance?: string}} [options]
  * @returns {Promise<number>}
  */
-async function createNewVersion(page) {
+async function createNewVersion(page, {significance} = {}) {
     const frame = new WorkflowPage(page, null);
     const item = await frame.revealPublicationEntry('Create New Version');
     await frame.expectVersionLoaded();
@@ -103,6 +106,7 @@ async function createNewVersion(page) {
     const dialog = page.getByRole('dialog', {name: 'Create New Version'});
     await expect(dialog).toBeVisible({timeout: 30_000});
     await expect(dialog.getByLabel('Publication Stage')).toBeVisible({timeout: 30_000});
+    if (significance) await dialog.getByLabel('Revision Significance').selectOption({label: significance});
     const created = page.waitForResponse(
         (r) => /\/publications\/\d+\/version/.test(r.url()) && r.request().method() === 'POST' && r.ok(),
         {timeout: 30_000}

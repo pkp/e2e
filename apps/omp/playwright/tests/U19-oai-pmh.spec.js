@@ -41,7 +41,7 @@
  * "Tidal Patterns" in it (`series`). S6 passes `restrictSiteAccess` and seeds the press's `country`
  * and `acronym`, so the Hosted Presses "Edit" window saves without a
  * Country picked on screen; the emptied abstract and its publish (S1), the
- * unpublish and second publish (S3), S5's two unpublishes and the Hosted Presses window (S6) are
+ * unpublish, second publish and new version (S3), S5's two unpublishes and the Hosted Presses window (S6) are
  * the screens'.
  *
  * Reading: the visitor is the fixture `page` (no user: signed out). The OAI
@@ -71,7 +71,7 @@ const {
     HostedContextEditWindow,
     siteContactEmail,
 } = require('../../../../shared/playwright/pages/OaiPages.js');
-const {unpublishFromWorkflow} = require('../pages/PublicationPages.js');
+const {unpublishFromWorkflow, createNewVersion} = require('../pages/PublicationPages.js');
 
 const M = O.messages;
 const KIND = 'publicationFormat';
@@ -617,9 +617,39 @@ test.describe('OAI-PMH', () => {
         const again = await oai.listAll('ListRecords');
         expect(liveTitles(again)).toEqual(['Tidal Patterns', 'Coral Reefs']);
         expect(identifierOfTitle(again, 'Tidal Patterns')).toBe(tidalId);
+        expectLiveRecord(await site.getRecord(coralId), coralId, 'Coral Reefs', 'Control, published again');
+
+        // A new version of the book {OMP}: "Version of Record 2.0" made and
+        // published; the visitor reloads the press's ListRecords: the noted
+        // identifier shows as a deleted record, "Tidal Patterns" is listed
+        // under a new one (Rule 4a).
+        await view.open(tag, 'verb=ListRecords&metadataPrefix=oai_dc');
+        await expect(dcHeadingIn(view.record(tidalId))).toBeVisible();
+        await expect(page.getByText(O.deleted, {exact: true})).toHaveCount(0);
+        await createNewVersion(manager, {significance: 'Major Revision'});
+        await expect(manager.getByRole('link', {name: 'Version of Record 2.0', exact: true})).toBeVisible({timeout: 30_000});
+        await publishShown(manager);
+        await page.reload();
+        await view.expectLoaded();
+        await expect(view.requestType()).toHaveText('Request was of type ListRecords.');
+        const versioned = await oai.listAll('ListRecords');
+        const newId = identifierOfTitle(versioned, 'Tidal Patterns');
+        expect(newId, 'a new identifier').not.toBe(tidalId);
+        expect(sorted(liveTitles(versioned))).toEqual(['Coral Reefs', 'Tidal Patterns']);
+        expect(versioned.headers.filter((h) => h.deleted).map((h) => h.identifier)).toEqual([tidalId]);
+        expect(sorted(await view.recordIdentifiers())).toEqual(sorted([tidalId, coralId, newId]));
+        const replacedBlock = view.record(tidalId);
+        expect(await view.identifierIn(replacedBlock)).toBe(tidalId);
+        await expect(deletedNote(replacedBlock)).toBeVisible();
+        await expect(dcHeadingIn(replacedBlock)).toHaveCount(0);
+        const newBlock = view.record(newId);
+        expect(await view.identifierIn(newBlock)).toBe(newId);
+        expect(await view.valueList('Title', newBlock)).toEqual(['Tidal Patterns']);
+        await expect(dcHeadingIn(newBlock)).toBeVisible();
+        await expect(deletedNote(newBlock)).toHaveCount(0);
 
         // Control: "Coral Reefs" throughout (Rule 3).
-        expectLiveRecord(await site.getRecord(coralId), coralId, 'Coral Reefs', 'Control, published again');
+        expectLiveRecord(await site.getRecord(coralId), coralId, 'Coral Reefs', 'Control, new version published');
     });
 
     test('S4: Refused requests', async ({ompApi, page, baseURL}, testInfo) => {

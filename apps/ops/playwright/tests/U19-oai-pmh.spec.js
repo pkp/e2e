@@ -60,8 +60,8 @@
  * answers are read raw through OaiPages' OaiRepository, a fresh request
  * context per read (no session, no language cookie, redirects followed),
  * and the browser view ("OAI 2.0 Request Results") is opened in the
- * visitor's page where a scenario reads the page itself (S1, the refusals
- * of S4, Odd Notes' ListSets and ListRecords in S5, the Login pages of S6). A server's unfiltered list is walked
+ * visitor's page where a scenario reads the page itself (S1, S3's deleted
+ * record, the refusals of S4, Odd Notes' ListSets and ListRecords in S5, the Login pages of S6). A server's unfiltered list is walked
  * through every part ("Resume"). The site-wide address lists every context
  * on the install: its reads are GetRecord and `set`-filtered lists of the
  * scenario's own servers. Every absence is read on a settled answer (a
@@ -251,6 +251,25 @@ async function unpostOnScreen(page, tag, submissionId) {
     await expect(statusReadout(page)).toContainText('Posted', {timeout: 30_000});
     await unpostPreprint(page);
     await expect(statusReadout(page)).toContainText('Unposted', {timeout: 30_000});
+}
+
+/**
+ * The browser view shows `identifier` as a deleted record: "This record has
+ * been deleted." under its header, no "Dublin Core Metadata (oai_dc)".
+ */
+async function expectShownDeleted(view, identifier) {
+    const block = view.record(identifier);
+    expect(await view.identifierIn(block)).toBe(identifier);
+    await expect(block.getByText(O.deleted, {exact: true})).toBeVisible();
+    await expect(block.getByRole('heading', {name: O.dcHeading, exact: true})).toHaveCount(0);
+}
+
+/** The browser view shows `identifier` live: its Dublin Core block, no "This record has been deleted.". */
+async function expectShownLive(view, identifier) {
+    const block = view.record(identifier);
+    expect(await view.identifierIn(block)).toBe(identifier);
+    await expect(block.getByRole('heading', {name: O.dcHeading, exact: true})).toBeVisible();
+    await expect(block.getByText(O.deleted, {exact: true})).toHaveCount(0);
 }
 
 test.describe('OAI-PMH', () => {
@@ -478,7 +497,7 @@ test.describe('OAI-PMH', () => {
         expectLiveRecord(await hillOai.getRecord(mountainId), mountainId, 'Mountain Air', 'Hill Notes, Mountain Air');
     });
 
-    test('S3: Records follow publishing', async ({asUser, opsApi, baseURL}, testInfo) => {
+    test('S3: Records follow publishing', async ({asUser, opsApi, page, baseURL}, testInfo) => {
         test.slow();
         test.setTimeout(240_000);
         const tag = makeTag(3, testInfo);
@@ -487,6 +506,7 @@ test.describe('OAI-PMH', () => {
         await seedPreprint(opsApi, tag, 'Coral Reefs', {published: true});
         const oai = new OaiRepository(String(baseURL), tag);
         const site = new OaiRepository(String(baseURL), SITE_PATH);
+        const view = new OaiView(page);
         const manager = await actorPage(asUser, `${tag}mg`);
         const today = utcDate();
 
@@ -505,6 +525,9 @@ test.describe('OAI-PMH', () => {
         const gone = expectDeletedRecord(await site.getRecord(tidalId), tidalId, 'site-wide GetRecord, unposted');
         expect(gone.datestamp).toMatch(new RegExp(`^${today}T`));
         expect(gone.setSpecs).toEqual(tidalSets);
+        const tidalRequest = `verb=GetRecord&metadataPrefix=oai_dc&identifier=${encodeURIComponent(tidalId)}`;
+        await view.open(SITE_PATH, tidalRequest);
+        await expectShownDeleted(view, tidalId);
         expectLiveRecord(await site.getRecord(coralId), coralId, 'Coral Reefs', 'Control, unposted');
 
         // The server's own address: "Coral Reefs" listed, "Tidal Patterns"
@@ -515,6 +538,10 @@ test.describe('OAI-PMH', () => {
         const listedGone = expectDeletedRecord(after, tidalId, 'the server\'s ListRecords, unposted');
         expect(listedGone.setSpecs).toEqual(tidalSets);
         expect(after.records.filter((r) => r.header && r.header.identifier === tidalId && !r.header.deleted)).toEqual([]);
+        await view.open(tag, 'verb=ListRecords&metadataPrefix=oai_dc');
+        expect(sorted(await view.recordIdentifiers())).toEqual(sorted([tidalId, coralId]));
+        await expectShownDeleted(view, tidalId);
+        await expectShownLive(view, coralId);
         // ListIdentifiers lists both identifiers, "Tidal Patterns" deleted
         // (a set: the order of a live and a deleted record is not claimed).
         const identifiers = await oai.listAll('ListIdentifiers');
@@ -526,6 +553,8 @@ test.describe('OAI-PMH', () => {
         // (Rules 4b, 15); "Coral Reefs" beside it is live.
         const ownGone = expectDeletedRecord(await oai.getRecord(tidalId), tidalId, 'the server\'s GetRecord, unposted');
         expect(ownGone.setSpecs).toEqual(tidalSets);
+        await view.open(tag, tidalRequest);
+        await expectShownDeleted(view, tidalId);
         expect(recordOf(await oai.getRecord(tidalId), tidalId)?.dc ?? null).toBeNull();
         expectLiveRecord(await oai.getRecord(coralId), coralId, 'Coral Reefs', 'the server\'s GetRecord of Coral Reefs, unposted');
 
@@ -551,6 +580,8 @@ test.describe('OAI-PMH', () => {
         // identifier, not deleted; the server lists both (Rule 4).
         await postPreprint(manager);
         expectLiveRecord(await site.getRecord(tidalId), tidalId, 'Tidal Patterns', 'site-wide GetRecord, posted again');
+        await view.open(SITE_PATH, tidalRequest);
+        await expectShownLive(view, tidalId);
         const again = await oai.listAll('ListRecords');
         expect(liveTitles(again)).toEqual(['Tidal Patterns', 'Coral Reefs']);
         expect(identifierOfTitle(again, 'Tidal Patterns')).toBe(tidalId);
