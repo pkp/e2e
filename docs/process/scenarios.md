@@ -3339,9 +3339,10 @@ Facts a suite meets:
 ## `POST scenarios/task`
 
 One run of a routine ("scheduled") task. The client is `pkpApi.runTask(spec)`.
-`task` names it: `'updateIPGeoDB'` (the default, the next paragraphs) or
-`'statisticsReport'` (the monthly editorial statistics email, below); any
-other value is a 400.
+`task` names it: `'updateIPGeoDB'` (the default, the next paragraphs),
+`'statisticsReport'` (the monthly editorial statistics email, below) or, on
+`stable-3_5_0` only, `'reviewReminder'` (the daily reminders to reviewers, at
+the end of this section); any other value is a 400.
 
 `updateIPGeoDB`: a run that ends in error, with its log file and its report
 email. The task is lib/pkp's `PKP\task\UpdateIPGeoDB`, "Update DB-IP city lite
@@ -3443,3 +3444,56 @@ Facts a suite meets:
 - A serial test's `runJobs()` drain running at the same moment can reserve one
   of the run's jobs first; the request then waits for that job to finish (at
   most 120 s), and the side effects are the same.
+
+`reviewReminder`, **on `stable-3_5_0` only** (OJS, OMP; `main`'s copy refuses
+it until a test of `main` needs it): lib/pkp's `PKP\task\ReviewReminder`,
+"Review Reminder", which the scheduler runs once a day and no screen starts,
+for ONE context, with the jobs it queues run, so its emails reach Mailpit and
+its rows exist when the request answers.
+
+- `context` (required): the context's path. Any other key (`result` included)
+  is a 400, as is an unknown path. OPS, which has no review stage and does not
+  schedule the task, answers 400 to every call.
+
+It is scoped as `statisticsReport` is: the task's own run goes over every open
+review request of the install, unchanged, with the jobs it dispatches
+captured; the named context's (`PKP\jobs\email\ReviewReminder`, one per
+reminder) are then queued for real and each is run by the app's queue worker,
+reserved by id, inside the request. The other contexts' jobs are dropped: none
+of their reviewers is emailed and none of their requests is marked. A failed
+job fails the request (500) and leaves no job on the queue. The response is
+`{task, name, context, contextId, reminded, jobs, processId, logFile}`:
+`reminded` has one `{reviewer, submissionId, template}` per email, in the order
+sent (the database's, so a test does not rely on it): the username, the
+submission, and `REVIEW_RESPONSE_OVERDUE_AUTO` for a request yet to be
+answered or `REVIEW_REMIND_AUTO` for an accepted one.
+
+What a run leaves, equal to the command line's
+(`php lib/pkp/tools/scheduler.php test --name='PKP\task\ReviewReminder'`, then
+`php lib/pkp/tools/jobs.php work --stop-when-empty=1`) on the same requests:
+
+- One email per reminder, from the context's principal contact: "Will you be
+  able to review this for us?" (OMP "Manuscript Review Request") or "A reminder
+  to please complete your review". With `reviewerAccessKeysEnabled` its review
+  link is personal and opens step 1 signed out. The links name the server the
+  request went to.
+- The request's "Reminder" date (the reviewer row's "History"), and two rows in
+  the submission's "Activity Log": "An automatic reminder email was sent to to
+  {reviewer} regarding their review assignment", with no person as its author,
+  and "An email has been sent: {subject}". No notification.
+
+Facts a suite meets:
+
+- A seeded request is due `numWeeksPerResponse` and `numWeeksPerReview` weeks
+  from today, so a "Before Due Date" slider at least that long reminds it on
+  the first run: 1 week in both and 14 days
+  (`numDaysBeforeReviewResponseReminderDue`,
+  `numDaysBeforeReviewSubmitReminderDue`). A second run the same day reminds
+  nobody (`reminded: []`, `jobs` 0). The "After Due Date" reminders need days
+  to pass, which no key can do.
+- Not reminded: a declined request, one of an earlier round, and every request
+  of a context whose four sliders are at 0. Reminded: a request on a submission
+  whose revisions were requested, and on OMP one in the internal review stage.
+- The run is scoped to its context and waits for no drain, so it may run in a
+  parallel test, and two contexts' runs at once stay apart. It reads every open
+  request of the install: 1 to 2 s on a fleet of 300 contexts.

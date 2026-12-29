@@ -25,9 +25,10 @@
  * - POST scenarios/job         — a queued or failed test job (JobScenarioBuilder)
  * - POST scenarios/task        — a routine task run (TaskRunScenarioBuilder):
  *                                UpdateIPGeoDB ending in error, its report
- *                                email sent for real (U61), or the monthly
- *                                StatisticsReport for one context, its jobs
- *                                run and its emails sent for real (U65)
+ *                                email sent for real (U61), or, for one
+ *                                context, its jobs run and its emails sent
+ *                                for real, the monthly StatisticsReport
+ *                                (U65) or the daily ReviewReminder (U29)
  * - GET  jobs                  — the queue's size a runJobs() drain waits on
  *
  * Every mutating request but scenarios/job and scenarios/task runs under
@@ -225,7 +226,8 @@ abstract class PKPTestController extends PKPBaseController
 
     /**
      * A routine task run (U61 UpdateIPGeoDB ending in error, U65 the
-     * monthly StatisticsReport for one context): its emails are the state,
+     * monthly StatisticsReport and U29 the daily ReviewReminder, each for
+     * one context): its emails are the state,
      * so they are sent for real, and the jobs it queues are inserted only
      * outside a transaction, so none is used.
      */

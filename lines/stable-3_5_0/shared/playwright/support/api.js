@@ -124,9 +124,12 @@ class PkpApi {
      * `task: 'statisticsReport'`, the monthly editorial statistics email
      * for one context with its jobs run, @returns {task, name, context,
      * contextId, dateStart, dateEnd, notified, mailed, jobs, processId,
-     * logFile}.
+     * logFile}; or `task: 'reviewReminder'`, the daily automatic reminders
+     * to the reviewers of one context with its jobs run, @returns {task,
+     * name, context, contextId, reminded: [{reviewer, submissionId,
+     * template}], jobs, processId, logFile}.
      *
-     * @param {{result: 'error'} | {task: 'statisticsReport', context: string}} spec
+     * @param {{result: 'error'} | {task: 'statisticsReport'|'reviewReminder', context: string}} spec
      */
     async runTask(spec) {
         return this._post(`${API_BASE}/scenarios/task`, spec);
