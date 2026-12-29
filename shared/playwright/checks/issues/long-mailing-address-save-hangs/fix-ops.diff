@@ -1,0 +1,64 @@
+--- a/lib/pkp/classes/migration/install/CommonMigration.php
++++ b/lib/pkp/classes/migration/install/CommonMigration.php
+@@ -77,7 +77,7 @@
+             $table->string('email', 255);
+             $table->string('url', 2047)->nullable();
+             $table->string('phone', 32)->nullable();
+-            $table->string('mailing_address', 255)->nullable();
++            $table->text('mailing_address')->nullable();
+             $table->string('billing_address', 255)->nullable();
+             $table->string('country', 90)->nullable();
+             $table->string('locales', 255)->default('[]');
+--- /dev/null
++++ b/lib/pkp/classes/migration/upgrade/v3_6_0/I9988_UserMailingAddressTextType.php
+@@ -0,0 +1,40 @@
++<?php
++
++/**
++ * @file classes/migration/upgrade/v3_6_0/I9988_UserMailingAddressTextType.php
++ *
++ * Copyright (c) 2026 Simon Fraser University
++ * Copyright (c) 2026 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class I9988_UserMailingAddressTextType
++ *
++ * @brief Migration that changes the column type of `users.mailing_address` to text, because the address is entered as rich text without a length limit.
++ */
++
++namespace PKP\migration\upgrade\v3_6_0;
++
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++use PKP\migration\Migration;
++
++class I9988_UserMailingAddressTextType extends Migration
++{
++    /**
++     * @inheritDoc
++     */
++    public function up(): void
++    {
++        Schema::table('users', function (Blueprint $table) {
++            $table->text('mailing_address')->nullable()->change();
++        });
++    }
++
++    /**
++     * @inheritDoc
++     */
++    public function down(): void
++    {
++        throw new \PKP\install\DowngradeNotSupportedException();
++    }
++}
+--- a/dbscripts/xml/upgrade.xml
++++ b/dbscripts/xml/upgrade.xml
+@@ -229,6 +229,7 @@
+ 		<migration class="PKP\migration\upgrade\v3_6_0\I13109_PermitPublishedMetadataEdit" />
+ 		<migration class="PKP\migration\upgrade\v3_6_0\I13213_TaskTemplateForeignConstraint"/>
+ 		<migration class="PKP\migration\upgrade\v3_6_0\I12813_UpdateAuthorResponseAndSubmissionCommentTextType"/>
++		<migration class="PKP\migration\upgrade\v3_6_0\I9988_UserMailingAddressTextType"/>
+ 		<migration class="PKP\migration\upgrade\v3_6_0\I12994_CompetingInterestsDeclared" />
+         <migration class="APP\migration\upgrade\v3_4_0\I11759_RemoveDuplicateFilters"/>
+ 		<migration class="APP\migration\upgrade\v3_6_0\I7527_IdentityMetadata" />
