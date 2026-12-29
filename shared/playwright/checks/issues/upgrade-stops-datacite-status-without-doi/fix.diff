@@ -1,0 +1,34 @@
+--- a/classes/migration/upgrade/v3_4_0/I7014_DoiMigration.php
++++ b/classes/migration/upgrade/v3_4_0/I7014_DoiMigration.php
+@@ -208,6 +208,7 @@
+         $issueData = DB::table('issues', 'i')
+             ->leftJoin('issue_settings as iss', 'i.issue_id', '=', 'iss.issue_id')
+             ->whereIn('iss.setting_name', ['crossref::registeredDoi', 'crossref::status', 'crossref::batchId', 'crossref::failedMsg'])
++            ->whereNotNull('i.doi_id')
+             ->select(['i.issue_id', 'i.doi_id', 'iss.setting_name', 'iss.setting_value'])
+             ->get()
+             ->reduce(function ($carry, $item) {
+@@ -361,6 +362,7 @@
+         $issueData = DB::table('issues', 'i')
+             ->leftJoin('issue_settings as iss', 'i.issue_id', '=', 'iss.issue_id')
+             ->whereIn('iss.setting_name', ['datacite::registeredDoi', 'datacite::status'])
++            ->whereNotNull('i.doi_id')
+             ->select(['i.issue_id', 'i.doi_id', 'iss.setting_name', 'iss.setting_value'])
+             ->get()
+             ->reduce(function ($carry, $item) {
+@@ -426,6 +428,7 @@
+             ->leftJoin('submission_settings as ss', 's.submission_id', '=', 'ss.submission_id')
+             ->leftJoin('publications as p', 's.current_publication_id', '=', 'p.publication_id')
+             ->whereIn('ss.setting_name', ['datacite::registeredDoi', 'datacite::status'])
++            ->whereNotNull('p.doi_id')
+             ->select(['p.publication_id', 'p.doi_id', 'ss.setting_name', 'ss.setting_value'])
+             ->get()
+             ->reduce(function ($carry, $item) {
+@@ -490,6 +493,7 @@
+         $galleyData = DB::table('publication_galleys', 'pg')
+             ->leftJoin('publication_galley_settings as pgs', 'pg.galley_id', '=', 'pgs.galley_id')
+             ->whereIn('pgs.setting_name', ['datacite::registeredDoi', 'datacite::status'])
++            ->whereNotNull('pg.doi_id')
+             ->select(['pg.galley_id', 'pg.doi_id', 'pgs.setting_name', 'pgs.setting_value'])
+             ->get()
+             ->reduce(function ($carry, $item) {
