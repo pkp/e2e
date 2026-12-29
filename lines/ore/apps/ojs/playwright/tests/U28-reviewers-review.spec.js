@@ -1325,6 +1325,7 @@ test.describe('reviewer\'s review', () => {
 
         // Control: the same reviewer's other, still-open assignment offers all of them.
         await wizard.goto(controlId);
+        await wizard.expectStep(1);
         await expect(wizard.saveAndContinueButton).toBeEnabled();
         await wizard.saveAndContinueButton.click();
         await wizard.expectStep(2);

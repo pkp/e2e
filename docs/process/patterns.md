@@ -675,6 +675,16 @@ no cleanup fixture.
   press loses its click and the wizard stays on the step; and no other
   tab is pressed before, since that aborts the load and leaves the first
   panel empty for good.
+  The panel's answer is not the end of it: a part the panel loads itself
+  (`load_url_in_div`: a file list) is asked for only once the panel is
+  applied, reads `.pkp_loading` until its answer, and then pushes the
+  buttons under it down; a press whose button-down and button-up stand on
+  either side of that loses its click. So a page object that returns such
+  a step, or presses one of its buttons, then waits for
+  `waitForLegacyFormSettled(page, panel)`. That helper sees jQuery's loads
+  only, and a scope not on the page passes at once: call it with the panel
+  shown, and wait for a Vue part (the reviewer's discussions on step 3) by
+  its own rows, as `reviewStepSettled()` in `ReviewerPages.js` does.
 - **Server-rendered TinyMCE values never reach the backing textarea.** No
   helper reads them. Read the editor directly:
   `page.evaluate((id) => window.tinymce?.get(id)?.getContent(), fieldId)`,

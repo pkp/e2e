@@ -124,10 +124,15 @@ The rows below use four terms. <sup>b</sup>
      Review's list to an Internal Review reviewer too, so the discussions
      they are in on Internal Review are not there. One they add there with
      their own box ticked is refused with "A selected participant is not
-     assigned to this stage."; with it unticked, the discussion is saved on
-     External Review, and is not in their list. Once their review is
-     submitted, the page shows the Internal Review's list, and "Add
-     discussion" works. <sup>a</sup> <sup>td42</sup>
+     assigned to this stage.". With it unticked, the discussion is saved
+     only when two other people are ticked, two being the least (Rule 8a);
+     on a book with a single editor it is refused too. A discussion saved
+     this way stands on External Review: the ticked editors get its email,
+     and find it in that stage's list once the book is sent to External
+     Review. The reviewer, not being ticked, does not have it in their
+     list. Once their review is submitted, the page shows the Internal
+     Review's list, and "Add discussion" works. <sup>a</sup>
+     <sup>td42</sup>
 <a id="states"></a>
 2. **Open or closed.** A discussion is open until its row's "Closed" box
    is ticked, and only that box says which. A closed row stays where it
@@ -1818,7 +1823,7 @@ two runs agree.
 **td41** — Live-probed 2026-12-22 on OJS and OMP (Settings bullet 2): "Default Review Mode" opens on the quoted default; changed on screen, new requests open on the chosen type and earlier ones keep theirs. The Author is offered to the reviewer in the two types named and offered the "Open" one alone.
 
 <a id="fn-td42"></a>
-**td42** — Live-probed 2026-12-22 on OMP (Rule 1a): with two discussions waiting on Internal Review, that stage's reviewer reads "No Items" at step 3; their own with the Series Editor is refused with the quoted sentence, and saved on External Review once their own box is unticked. After "Submit Review" the page lists both, and one added there is saved. The External Review's reviewer finds theirs at step 3.
+**td42** — Live-probed 2026-12-22 on OMP (Rule 1a): with two discussions waiting on Internal Review, that stage's reviewer reads "No Items" at step 3; their own with the Series Editor is refused with the quoted sentence. After "Submit Review" the page lists both, and one added there is saved. The External Review's reviewer finds theirs at step 3. Walked again 2026-12-29 on OMP with the reviewer's own box unticked (`docs/issues/U37-omp-internal-reviewer-sees-external-discussions-stable-3_5_0.md`): saved on External Review with two editors ticked, who get the email and find it there once the book is sent to External Review; refused on a book with a single editor. This corrects the first walk's reading that unticking their own box is enough.
 
 <a id="fn-a12"></a>
 **f-a12** — `QueriesAccessHelper::getCanEdit()`, checked by `editQuery()` and again by `updateQuery()`, so a window opened within the hour and saved after it is refused too.
