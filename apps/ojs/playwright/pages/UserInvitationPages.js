@@ -18,6 +18,11 @@
 const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
 
+/** What "Remove Role" asks on a member's last role (Rule 13). */
+const LAST_ROLE_QUESTION =
+    'Are you sure you want to remove this role? The user will lose access and permissions associated with it. ' +
+    'As this is their only role, they will be assigned the default Reader role instead.';
+
 exports.UsersRolesPage = class UsersRolesPage extends BasePage {
     /**
      * @param {import('@playwright/test').Page} page
@@ -273,6 +278,34 @@ exports.SendInvitationWizard = class SendInvitationWizard extends BasePage {
         await expect(this.removeRoleDialog).toContainText(
             'Are you sure you want to remove this role? The user will lose access and permissions associated with it.'
         );
+        const roleEnded = this.page.waitForResponse((r) => r.url().includes('/endRole/'));
+        await this.removeRoleDialog.getByRole('button', {name: 'Remove Role'}).click();
+        expect((await roleEnded).status()).toBe(200);
+        await expect(this.removeRoleDialog).toBeHidden();
+    }
+
+    /** The ended one among a role's rows ("User Removed From Role"; Rule 13). */
+    endedRow(rows) {
+        return rows.filter({hasText: 'User Removed From Role'});
+    }
+
+    /** The held one among a role's rows (its "Remove Role" button is there). */
+    heldRow(rows) {
+        return rows.filter({has: this.page.getByRole('button', {name: 'Remove Role'})});
+    }
+
+    /**
+     * "Remove Role" on a member's last role: its question goes on with the
+     * default Reader role they get instead; confirmed, the server has ended
+     * the role and the window is gone (Rule 13).
+     *
+     * @param {import('@playwright/test').Locator} row a current-role row
+     */
+    async removeLastRole(row) {
+        await this.removeRoleButton(row).click();
+        await expect(this.removeRoleDialog).toBeVisible();
+        await expect(this.removeRoleDialog).toContainText(LAST_ROLE_QUESTION);
+        await expect(this.removeRoleDialog.getByRole('button')).toHaveText(['Remove Role', 'Cancel']);
         const roleEnded = this.page.waitForResponse((r) => r.url().includes('/endRole/'));
         await this.removeRoleDialog.getByRole('button', {name: 'Remove Role'}).click();
         expect((await roleEnded).status()).toBe(200);

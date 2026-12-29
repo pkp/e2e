@@ -2137,7 +2137,7 @@ on the profile, Author on My Submissions, Reviewer on the review
 assignments, Journal Manager and assistants on the editorial dashboard;
 seen 2026-09-04 (a reviewer's-review probe): the item carries a count for
 an editor. Every new context enrols its creator, the Site Administrator
-on the test installs, as its manager, and a user's last role cannot be
+on the test installs, as its manager, and one's own last role cannot be
 removed, so an administrator with no role at all in a journal cannot be
 made on screen; the branch was driven with the administrator's manager
 role ended and Reader left (Rule 19a).

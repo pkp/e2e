@@ -228,12 +228,24 @@ Accept wizard (new invitee):
     row is enough to activate it; pressing it rejects the missing role fields
     with inline errors.
 
-    A member's last active role cannot be removed. Pressing its Remove Role
-    opens no confirmation: a "Remove Role" dialog answers "You cannot remove
-    the role. At least one role must be assigned to the user." with a single
-    "Close" button, and the role keeps its Remove Role button and masthead
-    select. ⚠ [A39](#a39) A page opened before another manager removed the
-    member's other role does not refuse. <sup>c</sup> <sup>i</sup>
+    A member always keeps a role. When the role removed is their only one,
+    the confirmation goes on "As this is their only role, they will be
+    assigned the default Reader role instead."; once confirmed, the role ends
+    and a Reader row joins the table, held from today and set to "Does not
+    appear on the masthead". The email names the removed role and says
+    nothing of the new one. A role that starts later, or whose end date is
+    still to come, counts as held: beside one, the confirmation lacks that
+    sentence and no Reader is given.
+
+    Three last roles cannot be removed: a Reader role, one's own, and one
+    that has not started yet. Pressing its Remove Role opens no confirmation:
+    a "Remove Role" dialog answers "You cannot remove the role. At least one
+    role must be assigned to the user." with a single "Close" button, and the
+    role keeps its Remove Role button and masthead select. On a page opened
+    before another manager removed the member's other role, the ordinary
+    confirmation opens on a Reader role that is by now the last; confirming
+    it shows an "Error" window with the same sentence, and the role stays.
+    <sup>c</sup> <sup>i</sup>
 13a. **The search path to an existing member.** "Invite to a role", with the
     member found on "Search User", lists their current roles on "Enter
     details" above the new-role row, each with "Remove Role" and a masthead
@@ -246,8 +258,9 @@ Accept wizard (new invitee):
     assigned roles" with the new choice. "Cancel" on the confirmation puts
     the select back and changes nothing. "Remove Role" on a held role acts
     at once as well, also when the invitation is never sent, with the
-    confirmation, the email and the refusal of the last role of Rule 13; a
-    new-role row already filled in below stays. <sup>c</sup>
+    confirmation, the email, the Reader role given for an only role and the
+    refusals of Rule 13; a new-role row already filled in below stays.
+    <sup>c</sup>
 13b. **Removing one's own role.** A manager can press "Remove Role" on their
     own row. The confirmation does not say that the role is their own. With a
     second manager-level role left {OJS OMP} the wizard goes on as for any
@@ -886,10 +899,17 @@ addresses and the tooling recipe are in the footnote. <sup>s</sup>
      its End Date set to today and "User Removed From Role" in place of its
      button (Rule 13).
    - **Remove Role on the Author row, now the last active role**: press it:
-     no confirmation opens; a "Remove Role" dialog answers "You cannot remove
-     the role. At least one role must be assigned to the user." with a
-     single "Close" button. Press "Close": the row keeps its Remove Role
-     button and masthead select (Rule 13).
+     the confirmation goes on "As this is their only role, they will be
+     assigned the default Reader role instead." Confirm with "Remove Role":
+     the row ends like the ones above, the member's mailbox holds "You have
+     been removed from a role" for Author, and a second Reader row stands
+     beside the ended one, with today as its Start Date, no End Date and
+     "Does not appear on the masthead" (Rule 13).
+   - **Remove Role on that new Reader row**: press it: no confirmation opens;
+     a "Remove Role" dialog answers "You cannot remove the role. At least one
+     role must be assigned to the user." with a single "Close" button. Press
+     "Close": the row keeps its Remove Role button and masthead select
+     (Rule 13).
    - **"Save And Continue" on the details step**: stays inactive until a new
      role row is added.
    - **An empty role row**: add a role row and leave it empty: "Save And
@@ -1085,6 +1105,11 @@ Left out of the scenarios above, by reason:
     "Enter details" and "Save and continue", the names typed there are still in
     their boxes and reach the review step and the account (Rule 17a),
     once fixed [incidental 2026-11-03]
+  - a last role on two managers' pages (Rule 13): with Author and Reader
+    held, the first manager removes Author, the second, on a page opened
+    before, removes Reader: "Error", and the member still holds Reader; and
+    a manager's "Remove Role" on their own only role, refused
+    [pkp/pkp-lib#12934, 2026-12-29]
 - **Rarely met**:
   - a past start date taking effect as the acceptance day, read on the
     member's Current Users row and Edit page (Rule 8): a manager rarely
@@ -1140,8 +1165,8 @@ Left out of the scenarios above, by reason:
     lines of the user's Profile
   - a Username of more than 32 characters (Fields): refused under the field
     as scenario 2's taken one is
-  - the refusal of the last role on the search path (Rule 13a): the same
-    dialog as scenario 8's on the Edit page
+  - an only role removed, and a last Reader role refused, on the search path
+    (Rule 13a): the same dialogs as scenario 8's on the Edit page
   - "Login" and "Register" pressed on "Invitation Unavailable", signed in or
     out (Rule 4a): the sign-in and registration pages of other features
   - the browser's own Back in either wizard, and a reload of "Enter details"
@@ -1196,8 +1221,7 @@ Left out of the scenarios above, by reason:
   - A26 (a Reader led to the access-denied page; Rules 9, 17)
   - A27, A28, A38 (the Invitations table's order, and its empty Name and
     Email; Rule 11; for A38 also the email's "From", Side effects)
-  - A29, A39 (a manager's own only manager-level role removed; a member's
-    last role removed from an outdated page; Rules 13, 13b)
+  - A29 (a manager's own only manager-level role removed; Rule 13b)
   - A30, A31 (the "Cancel Invitation" window's missing sentence; the row
     actions on an outdated table; Rule 16)
   - A32 (the language of the names in the removal email; Side effects)
@@ -1290,7 +1314,6 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A36](#a36) | The consent's "Privacy Statement" link leaves the accept wizard in the same tab; coming back empties the password and the consent | ❓ | minor | — |
 | [A37](#a37) | An address typed in another letter case gets a second live invitation | ❓ | minor | — |
 | [A38](#a38) | A person named only in another language is missing from the Invitations table's Name and from the email's "From" | ❓ | minor | — |
-| [A39](#a39) | From an Edit page opened before another manager removed a role, a member's last role can be removed | ❓ | minor | — |
 | [A40](#a40) | "Back" from the compose step of "Invite to a role" loses an edited subject | ❓ | minor | — |
 
 ### All apps
@@ -1777,19 +1800,6 @@ Question: should both fall back to the one name there is, as the greeting
 does? Lean: yes.
 Basis: probe, 2026-12-29. <sup>[f-a38](#fn-a38)</sup>
 
-<a id="a39"></a>
-**A39 — From an Edit page opened before another manager removed a role, a member's last role can be removed** · ❓ · minor.
-The refusal of the last role (Rule 13) counts the roles the open page shows.
-If another manager has removed the member's other role since, "Remove Role"
-on the last one opens the ordinary confirmation and removes it. The users
-list then shows the member with no role, and a new one can still be proposed
-to them. "Remove Role" on the role the other manager has already removed
-shows an "Error" window, "The requested resource was not found.", and sends
-no second email.
-Question: should the removal itself refuse the last role, whatever the page
-shows? Lean: yes; the rule is the same for both managers.
-Basis: probe, 2026-12-29. <sup>[f-a39](#fn-a39)</sup>
-
 <a id="a40"></a>
 **A40 — "Back" from the compose step of "Invite to a role" loses an edited subject** · ❓ · minor.
 A manager edits the subject, presses "Back" to "Enter details" and comes
@@ -1853,6 +1863,9 @@ Basis: probe, issue report walk, 2026-10-02. <sup>[f-ops1](#fn-ops1)</sup>
 
 <a id="a16"></a>
 **A16 — Which day a past start date becomes is not settled** · ✅ · retired. Overturned: not a bug.
+
+<a id="a39"></a>
+**A39 — From an Edit page opened before another manager removed a role, a member's last role can be removed** · ✅ · retired. Fixed upstream (pkp/pkp-lib#12934).
 
 ---
 
@@ -1959,8 +1972,18 @@ with a user id — search step omitted (`SendInvitationStep::getSteps()` skips i
 when a user or invitation is given), submit disabled until changes
 (`isSubmitting` init in `UserInvitationPageStore.js`). Immediate actions from
 `UserInvitationUserGroupsTable.vue`: `PUT users/{id}/endRole/{roleId}`
-(“Remove Role”, blocked for the last active role —
+(“Remove Role”; an only role is asked about with
+`user.removeRole.lastRoleMessage`, or refused with
 `user.removeRole.roleRemainMessage`), `PUT users/{id}/masthead/{userUserGroupId}`.
+Since pkp/pkp-lib#12934 (pkp-lib#14141, ui-library#1114) `endRole()` gives
+the journal's default Reader group (`assignFallbackRole()`, masthead off) when
+no other role is held or still to start (`withActiveAndActiveInFuture()`),
+and answers 400 on a last Reader role and on one's own last role; the table
+counts the same way (`numberOfActiveRoles`). Driven 2026-12-29 at the PR
+heads `97aa0c2f88` and `d54a73ceaa`, before their merge, on the three apps:
+the question, "Cancel", the two rows, the email, the refusals, the roles that
+start or end later, the outdated page, a disabled member. What follows on the
+last role's refusal is from before that change.
 Live-confirmed 2026-07-31 (edit-user probe): Edit on a member's row opened
 the wizard with no search step — a two-step rail against the create flow's
 three — showing read-only identity fields and the roles table with its
@@ -3200,12 +3223,6 @@ empty Name, the email opening with the French name. A manager named in
 French alone, sending from English screens: the "From" line had the address
 and no name, the text "invited by Mona Manager"; from French screens the
 "From" line had the name.
-
-<a id="fn-a39"></a>
-**f-a39** — Claim check 2026-12-29, a member with Author and Reader on two
-open Edit pages, Reader removed on the first: on the second "Remove Role" on
-Reader answered 404, and on Author opened the ordinary confirmation and
-answered 200, both rows then reading "User Removed From Role".
 
 <a id="fn-a40"></a>
 **f-a40** — Claim check 2026-12-29: after "Back" and forward the Subject read

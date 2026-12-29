@@ -11,7 +11,7 @@
  * Deliberately NOT covered (register IDs; the spec's Coverage section is the
  * record of the rest): A2, A3, A4, A7, A8, A9, A11, A12, A13, A14, A15,
  * A17, A18, A19, A20, A21, A22, A23, A24, A25, A26, A27, A28, A29, A30,
- * A31, A32, A33, A34, A35, A36, A37, A38, A39, A40, OMP1.
+ * A31, A32, A33, A34, A35, A36, A37, A38, A40, OMP1.
  * OPS1 is S9's subject, asserted as an absence with a positive control.
  *
  * Every test but S9 seeds its own scratch preprint server (S6 and S12 two;
@@ -1111,12 +1111,27 @@ test.describe('user invitations', () => {
         await expect(wizard.removeRoleButton(authorRow)).toBeVisible();
         await pkpMail.find({to: memberEmail, subject: ROLE_ENDED_SUBJECT});
 
-        // Remove Role on the Author row, now the last active role: no
-        // confirmation opens; a "Remove Role" dialog answers "You cannot
-        // remove the role. …" with a single "Close" button; after "Close"
-        // the row keeps its Remove Role button and masthead select (Rule 13;
-        // the Reader removal above is the control).
-        await wizard.removeRoleButton(authorRow).click();
+        // Remove Role on the Author row, now the last active role: the
+        // question goes on "As this is their only role, …"; confirmed, the
+        // row ends like the Reader row, and a second Reader row joins the
+        // ended one: held from today, off the masthead (Rule 13; the removal
+        // above, whose question lacks the sentence, is the control).
+        await wizard.removeLastRole(authorRow);
+        await wizard.expectRoleEnded(authorRow, today());
+        await pkpMail.find({to: memberEmail, subject: ROLE_ENDED_SUBJECT, contains: 'Author'});
+        await expect(readerRow).toHaveCount(2);
+        const heldReaderRow = wizard.heldRow(readerRow);
+        await wizard.expectRoleEnded(wizard.endedRow(readerRow), today());
+        await expect(heldReaderRow).toHaveCount(1);
+        await expect(heldReaderRow.getByRole('cell').nth(1)).toHaveText(today());
+        await expect(heldReaderRow.getByRole('cell').nth(2)).toHaveText('---');
+        await expect(wizard.mastheadSelect(heldReaderRow)).toHaveValue('false');
+
+        // Remove Role on that Reader row, the last role again: no question
+        // opens; a "Remove Role" dialog answers "You cannot remove the role.
+        // …" with a single "Close" button; after "Close" the row keeps its
+        // Remove Role button and masthead select (Rule 13).
+        await wizard.removeRoleButton(heldReaderRow).click();
         await expect(wizard.removeRoleDialog).toBeVisible();
         await expect(wizard.removeRoleDialog).toContainText(
             'You cannot remove the role. At least one role must be assigned to the user.'
@@ -1125,9 +1140,9 @@ test.describe('user invitations', () => {
         await expect(wizard.removeRoleDialog.getByRole('button')).toHaveText(['Close']);
         await wizard.removeRoleDialog.getByRole('button', {name: 'Close'}).click();
         await expect(wizard.removeRoleDialog).toBeHidden();
-        await expect(wizard.removeRoleButton(authorRow)).toBeVisible();
-        await expect(wizard.mastheadSelect(authorRow)).toHaveValue('false');
-        await expect(authorRow).not.toContainText('User Removed From Role');
+        await expect(wizard.removeRoleButton(heldReaderRow)).toBeVisible();
+        await expect(wizard.mastheadSelect(heldReaderRow)).toHaveValue('false');
+        await expect(heldReaderRow).not.toContainText('User Removed From Role');
 
         // "Save And Continue" on the details step stays inactive until a new
         // role row is added; an empty row activates it, and pressing it
@@ -1156,7 +1171,8 @@ test.describe('user invitations', () => {
         await expect(users.invitationsCountHeading(1)).toBeVisible();
         const memberRow = users.userRow(memberEmail);
         await expect(memberRow).toBeVisible();
-        await expect(memberRow).toContainText('Author');
+        await expect(memberRow).toContainText('Reader');
+        await expect(memberRow).not.toContainText('Author');
         await expect(memberRow).not.toContainText(ROLE);
 
         // The member accepts (scenario 3's flow) — only then the role lands.
@@ -1175,8 +1191,9 @@ test.describe('user invitations', () => {
         await expect(wizard.stepHeading(/Enter details/)).toBeVisible();
         await expect(wizard.removeRoleButton(wizard.currentRoleRow(ROLE))).toBeVisible();
         await expect(wizard.mastheadSelect(wizard.currentRoleRow('Author'))).toHaveValue('false');
-        await expect(wizard.removeRoleButton(wizard.currentRoleRow('Reader'))).toHaveCount(0);
-        await expect(wizard.currentRoleRow('Reader')).toContainText('User Removed From Role');
+        await wizard.expectRoleEnded(wizard.currentRoleRow('Author'), today());
+        await expect(wizard.endedRow(readerRow)).toHaveCount(1);
+        await expect(wizard.heldRow(readerRow)).toHaveCount(1);
     });
 
     test('S9 {OPS}: the invitation template is missing from the Emails screen', async ({asUser}) => {

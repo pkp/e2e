@@ -8,7 +8,7 @@
  *
  * Deliberately NOT covered (register IDs): A2, A3, A4, A7, A8, A9, A11, A12,
  * A13, A14, A15, A17, A18, A19, A20, A21, A22, A23, A24, A25, A26, A27, A28,
- * A29, A30, A31, A32, A33, A34, A35, A36, A37, A38, A39, A40 (OMP1 and OPS1
+ * A29, A30, A31, A32, A33, A34, A35, A36, A37, A38, A40 (OMP1 and OPS1
  * are not a journal's).
  *
  * Every test seeds its own scratch journal (publicknowledge and the seeded
@@ -1080,12 +1080,28 @@ test.describe('user invitations', () => {
         await wizard.expectRoleEnded(reviewerRow, today());
         await expect(wizard.removeRoleButton(authorRow)).toBeVisible();
 
-        // Remove Role on the Author row, now the last active role: no
-        // confirmation opens; a "Remove Role" dialog answers "You cannot
-        // remove the role. …" with a single "Close" button; after "Close" the
-        // row keeps its Remove Role button and masthead select (Rule 13; the
-        // Reader removal above is the control).
-        await wizard.removeRoleButton(authorRow).click();
+        // Remove Role on the Author row, now the last active role: the
+        // question goes on "As this is their only role, …"; confirmed, the
+        // row ends like the others, and a second Reader row joins the ended
+        // one: held from today, off the masthead (Rule 13; the removals above,
+        // whose question lacks the sentence, are the control).
+        await expect(readerRow).toHaveCount(1);
+        await wizard.removeLastRole(authorRow);
+        await wizard.expectRoleEnded(authorRow, today());
+        await pkpMail.find({to: memberEmail, subject: ROLE_ENDED_SUBJECT, contains: 'Author'});
+        await expect(readerRow).toHaveCount(2);
+        const heldReaderRow = wizard.heldRow(readerRow);
+        await wizard.expectRoleEnded(wizard.endedRow(readerRow), today());
+        await expect(heldReaderRow).toHaveCount(1);
+        await expect(heldReaderRow.getByRole('cell').nth(1)).toHaveText(today());
+        await expect(heldReaderRow.getByRole('cell').nth(2)).toHaveText('---');
+        await expect(wizard.mastheadSelect(heldReaderRow)).toHaveValue('false');
+
+        // Remove Role on that Reader row, the last role again: no question
+        // opens; a "Remove Role" dialog answers "You cannot remove the role.
+        // …" with a single "Close" button; after "Close" the row keeps its
+        // Remove Role button and masthead select (Rule 13).
+        await wizard.removeRoleButton(heldReaderRow).click();
         await expect(wizard.removeRoleDialog).toBeVisible();
         await expect(wizard.removeRoleDialog).toContainText(
             'You cannot remove the role. At least one role must be assigned to the user.'
@@ -1094,8 +1110,8 @@ test.describe('user invitations', () => {
         await expect(wizard.removeRoleDialog.getByRole('button')).toHaveText(['Close']);
         await wizard.removeRoleDialog.getByRole('button', {name: 'Close'}).click();
         await expect(wizard.removeRoleDialog).toBeHidden();
-        await expect(wizard.removeRoleButton(authorRow)).toBeVisible();
-        await expect(wizard.mastheadSelect(authorRow)).toHaveValue('false');
+        await expect(wizard.removeRoleButton(heldReaderRow)).toBeVisible();
+        await expect(wizard.mastheadSelect(heldReaderRow)).toHaveValue('false');
 
         // "Save And Continue" on the details step stays inactive until a new
         // role row is added; an empty row activates it, and pressing it
@@ -1141,7 +1157,9 @@ test.describe('user invitations', () => {
         await expect(wizard.stepHeading(/STEP 1 - Enter details/)).toBeVisible();
         await expect(wizard.removeRoleButton(wizard.currentRoleRow(ROLE))).toBeVisible();
         await expect(wizard.mastheadSelect(wizard.currentRoleRow('Author'))).toHaveValue('false');
-        await expect(wizard.removeRoleButton(wizard.currentRoleRow('Reader'))).toHaveCount(0);
+        await wizard.expectRoleEnded(wizard.currentRoleRow('Author'), today());
+        await expect(wizard.endedRow(readerRow)).toHaveCount(1);
+        await expect(wizard.heldRow(readerRow)).toHaveCount(1);
     });
 
     test('S10: the ORCID step shows only to a recipient without a verified iD', async ({page, asUser, ojsApi, pkpMail}, testInfo) => {
