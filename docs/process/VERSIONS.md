@@ -197,12 +197,14 @@ the feature instead ("build out 3.5: U40").
 The VM starts one every day at 01:00, 04:00, 07:00, 10:00, 16:00, 19:00
 and 22:00 Prague time, scheduled through claude-threads (none at midday,
 when the upstream session runs). A session the schedule started goes on
-only while **at most one other build-out runs**, so that two run at once
-at most (the maintainer, 2026-12-22). Before anything else it runs
-`node bin/slot.js claims` and counts the claims whose key ends in
-`-<branch>`; with two or more it says which features are being built and
-in which slots, changes nothing and stops. A blocked slot's claim counts
-too.
+only while **at most two other build-outs run**, so that three run at
+once at most (the maintainer, 2026-12-29; two until then). Before
+anything else it runs `node bin/slot.js claims` and counts the claims
+whose key ends in `-<branch>`; with three or more it says which features
+are being built and in which slots, changes nothing and stops. A blocked
+slot's claim counts too. The number also stands in the prompt of each of
+the schedule's routines (the VM's `~/.config/claude-threads/routines.yaml`):
+change both together.
 
 ### Which row a session takes
 
