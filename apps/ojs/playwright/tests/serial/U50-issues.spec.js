@@ -205,6 +205,31 @@ async function openPublicationSettings(page) {
 }
 
 /**
+ * Publish the version shown with every choice left as "Review Publishing
+ * Details" arrives: "Assign To Current/Back Issue" and `issueName` chosen,
+ * "Confirm", then "Publish" in the window that names `version`. Local:
+ * `PublicationScreen.publish()` picks the stage and significance itself,
+ * which would rename a version that already has them.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {any} screen a PublishScreen on the version's publication page
+ * @param {string} issueName
+ * @param {string} version
+ */
+async function publishAsOffered(page, screen, issueName, version) {
+    const panel = await screen.openPublishPanelExpectingIssueFields();
+    await screen.awaitAssignmentPreselected(panel);
+    await expect(panel.getByRole('radio', {name: 'Assign To Current/Back Issue'})).toBeChecked();
+    await expect(panel.locator('select[name="issueId"] option:checked')).toHaveText(issueName);
+    await screen.panelConfirmButton(panel).click();
+    const confirm = screen.confirmationDialog('Are you sure you want to publish this?');
+    await expect(confirm).toContainText(`"${version}"`, {timeout: 30_000});
+    await screen.confirmPublish(confirm, 'Publish');
+    await expect(screen.rightControls().getByRole('button', {name: 'Unpublish', exact: true})).toBeVisible({timeout: 30_000});
+    await screen.expectStatus('Published');
+}
+
+/**
  * Press "Save" on the open Publication Settings page: the publication's
  * save must answer 200 (a refusal fails here with its answer), then the
  * form's "Saved" note.
@@ -433,8 +458,8 @@ test.describe('issues (serial)', () => {
             issues: [{...current, published: true}, future],
         });
         // The three published articles in the order named (footnote s0).
-        await article(ojsApi, tag, 'a', author, 'Tidal Patterns', current, {section: 'ART'});
-        await article(ojsApi, tag, 'b', author, 'Coastal Winds', current, {section: 'ART'});
+        const tidal = await article(ojsApi, tag, 'a', author, 'Tidal Patterns', current, {section: 'ART'});
+        const coastal = await article(ojsApi, tag, 'b', author, 'Coastal Winds', current, {section: 'ART'});
         const review = await article(ojsApi, tag, 'c', author, 'A Review of Tides', current, {section: 'REV'});
         const [storm, , control] = await Promise.all([
             article(ojsApi, tag, 'd', author, 'Storm Surges', future, {section: 'ART'}),
@@ -581,8 +606,46 @@ test.describe('issues (serial)', () => {
         win = await issues.openManagement('Back Issues', name);
         await expect.poll(() => win.tocOutline()).toEqual(reordered);
 
-        // "Submission": the article's workflow (Rule 11).
+        // The lower "Articles" article (`upper`, dragged under the other
+        // before "Done") unpublished and published again into the issue its
+        // window arrives on: the tab and the issue's page keep the order
+        // "Done" saved. An article that lost its place would come first in
+        // its section (Rules 10c, 11).
         const frame = new WorkflowPage(page, tag);
+        const publish = new PublishScreen(page, tag);
+        const moved = {'Tidal Patterns': tidal, 'Coastal Winds': coastal}[upper];
+        const keptOnPage = ['A Review of Tides', '# Articles', lower, upper];
+        await (await win.articleLink(upper, 'Submission')).click();
+        await frame.expectOpen(moved.submissionId);
+        await frame.expectVersionLoaded();
+        await publish.openVersionEntry('Version of Record 1.0', 'Title & Abstract');
+        await publish.unpublish();
+        await publishAsOffered(page, publish, name, 'Version of Record 1.0');
+        await issues.goto('Back Issues');
+        win = await issues.openManagement('Back Issues', name);
+        await expect.poll(() => win.tocOutline()).toEqual(reordered);
+        await visitor.reload();
+        await expect.poll(() => reader.tocOutline()).toEqual(keptOnPage);
+
+        // A new version of the same article, made after "Done" and
+        // published into the same issue: the order stays (Rule 10c).
+        await (await win.articleLink(upper, 'Submission')).click();
+        await frame.expectOpen(moved.submissionId);
+        await frame.expectVersionLoaded();
+        await expect(publish.versionMenuItem('Version of Record 1.0')).toBeVisible();
+        await expect(publish.versionMenuItem('Version of Record 1.1')).toHaveCount(0);
+        await publish.createNewVersionUntouched();
+        await expect(publish.versionMenuItem('Version of Record 1.1')).toBeVisible({timeout: 30_000});
+        await frame.expectVersionLoaded();
+        await publish.openVersionEntry('Version of Record 1.1', 'Title & Abstract');
+        await publishAsOffered(page, publish, name, 'Version of Record 1.1');
+        await issues.goto('Back Issues');
+        win = await issues.openManagement('Back Issues', name);
+        await expect.poll(() => win.tocOutline()).toEqual(reordered);
+        await visitor.reload();
+        await expect.poll(() => reader.tocOutline()).toEqual(keptOnPage);
+
+        // "Submission": the article's workflow (Rule 11).
         await (await win.articleLink('A Review of Tides', 'Submission')).click();
         await frame.expectOpen(review.submissionId);
         const workflowUrl = page.url();
@@ -610,7 +673,6 @@ test.describe('issues (serial)', () => {
         await frame.expectOpen(review.submissionId);
         await frame.gotoEditorial(review.submissionId, {menuKey: `publication_${review.publicationId}_titleAbstract`});
         await frame.expectPublicationStatus('Unscheduled');
-        const publish = new PublishScreen(page, tag);
         const panel = await publish.openPublishPanelExpectingIssueFields();
         await publish.awaitAssignmentPreselected(panel);
         await expect(panel.getByRole('radio', {name: 'Assign To Current/Back Issue'})).toBeChecked();

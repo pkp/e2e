@@ -270,8 +270,9 @@ page reads "View {issue name}" ⚠ [A7](#a7). <sup>v</sup>
     pressing another tab of the window or the window's "Close", or
     opening another address, the tab next shows the list as it was,
     out of "Order". Until "Done" is pressed once on an issue, a
-    section's articles come in no fixed order, and the tab or the
-    page, loaded again later, can show another ⚠ [A22](#a22).
+    section's articles come in no fixed order: the tab or the page,
+    loaded again later, can show another, and the two can differ from
+    each other ⚠ [A22](#a22).
     <sup>m</sup> <sup>td7</sup> <sup>td18</sup>
 10a. **Sections in "Order".** A section's heading drags the whole
     section, its articles with it, above or below another section.
@@ -299,6 +300,14 @@ page reads "View {issue name}" ⚠ [A7](#a7). <sup>v</sup>
     among that section's articles, and a section left with no article
     leaves both. <sup>m</sup> <sup>td7</sup> <sup>td18</sup>
     <sup>f-a10</sup>
+10c. **Publishing after "Done".** An article keeps the place "Done" gave
+    it when a new version of it, made after "Done", is published into
+    the same issue, and when it is unpublished in its workflow and
+    published again into the same issue. A newer version that was
+    already waiting unpublished when "Done" was pressed is different:
+    published into the same issue, it puts the article at the top of
+    its section, on the tab and on the issue's page ⚠ [A29](#a29).
+    <sup>f-a29</sup>
 11. **"Submission".** Opens the article's workflow. <sup>m</sup>
 12. **"Remove".** Asks "Are you sure you wish to remove this article from
     the issue? The article will be available for scheduling in another
@@ -888,6 +897,29 @@ catcher's address, background-jobs command and tooling recipe. <sup>s0</sup>
      (2026)"'s "Edit" still lists "Articles" above "Reviews". Back on
      "Back Issues", "Vol. 1 No. 1 (2026)"'s "Edit" lists "Reviews" above
      "Articles" (Rule 10a).
+   - **The lower article unpublished, then published again**: on the same
+     tab, the arrow of the lower of the two "Articles" rows ›
+     "Submission" opens the article's workflow (Rule 11). On its "Version
+     of Record 1.0" › "Title & Abstract" press "Unpublish", then
+     "Unpublish" in the question. Press "Schedule For Publication":
+     "Review Publishing Details" opens with "Assign To Current/Back
+     Issue" and "Vol. 1 No. 1 (2026)" chosen; press "Confirm", then
+     "Publish" in the window that follows (see [Publish, schedule &
+     versions](U49-publish-schedule-and-versions.md), its Rules 4, 9 and
+     10). Back on "Issues" › "Back Issues", "Vol. 1 No. 1 (2026)"'s
+     "Edit" lists the two "Articles" articles in the order "Done" saved,
+     and the visitor, reloading the issue's page, sees them in the same
+     order (Rule 10c).
+   - **A new version of the lower article**: open the same article's
+     workflow again and press "Create New Version" in its side menu; in
+     the window that opens press "Confirm" with nothing changed: the
+     menu gains "Version of Record 1.1". On its "Title & Abstract" press
+     "Publish", then "Confirm" with "Assign To Current/Back Issue" and
+     "Vol. 1 No. 1 (2026)" chosen as they arrive, then "Publish" (see
+     [Publish, schedule & versions](U49-publish-schedule-and-versions.md),
+     its Rules 3b and 11). The issue's "Table of Contents" tab, opened
+     again, and the visitor's reloaded issue page still list the two
+     articles in the order "Done" saved (Rule 10c).
    - **"Submission"**: "A Review of Tides"'s arrow › "Submission": the
      article's workflow opens; note its address and go back to "Issues"
      (Rule 11).
@@ -1248,6 +1280,12 @@ Left out of the scenarios above, by reason:
   - the guard for A28, once fixed (Rule 5): the same issue opened from
     its name on "Issues", the window titled "Issue Management:" and the
     name as the list reads it [incidental 2026-12-09]
+  - the guard for A29, once fixed (Rule 10c): a published issue whose
+    section holds the articles "One", "Two" and "Three", the order
+    "Three", "One", "Two" saved with "Done" while "Two" has a newer,
+    unpublished version; that version published into the same issue, the
+    tab and the issue's page still read "Three", "One", "Two"
+    [incidental 2026-12-29]
 - **Nothing new to test**:
   - a cover saved for the journal's primary language, shown on the
     issue's page in another interface language while "Issue Data"
@@ -1295,7 +1333,8 @@ Left out of the scenarios above, by reason:
   - A21 (an issue's saved section order changing after the journal's
     sections are reordered; Rules 10a, 23)
   - A22 (a section's never-ordered articles changing order between
-    loads; Rule 10; scenario 3 passes it)
+    loads, and the tab and the issue's page disagreeing; Rule 10;
+    scenario 3 passes it)
   - A24 (an issue's DOI or URN holding "&" or "'" whose link opens
     another address; Fields, the issue's page; Rule 28; Side effects,
     the issue email)
@@ -1308,6 +1347,8 @@ Left out of the scenarios above, by reason:
     angle brackets; Fields, the issue's page)
   - A28 (the "Issue Management" window's title showing an "&", "<" or
     ">" of the name as its code; Rule 5)
+  - A29 (a version waiting unpublished at "Done" taking its article to
+    the top of the section when published; Rule 10c)
 - **No seed**:
   - "Delayed Open Access" set to a number of months, and the "Access
     status" and "Open access date" "Publish Issue" then sets (Settings
@@ -1339,7 +1380,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-09-25; A17, A18 2026-09-28;
-A19, A20 2026-10-05; A21, A22 2026-10-08; A24, A25 2026-12-02; A26 2026-12-04; A27, A28 2026-12-09), unreviewed unless an entry notes otherwise; the team
+A19, A20 2026-10-05; A21, A22 2026-10-08; A24, A25 2026-12-02; A26 2026-12-04; A27, A28 2026-12-09; A29 2026-12-29), unreviewed unless an entry notes otherwise; the team
 settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
@@ -1365,10 +1406,11 @@ settles them on spec review.
 | [A26](#a26) | The "Just published" email leaves out the issue's "DOI:" line when "Publish Issue" itself gave the issue its DOI | 🐞 | minor | — |
 | [A27](#a27) | The browser tab of an issue's page leaves out any part of the issue's name written in angle brackets | 🐞 | minor | — |
 | [A28](#a28) | The "Issue Management" window's title shows an "&", "<" or ">" of the issue's name as `&amp;`, `&lt;` or `&gt;` | 🐞 | minor | — |
+| [A29](#a29) | An article whose newer version was waiting unpublished at "Done" jumps to the top of its section when that version is published | 🐞 | user-visible | — |
 | [A3](#a3) | "Delete" takes an issue's published articles offline behind a generic confirmation | ❓ | user-visible | — |
 | [A7](#a7) | On "Archives", a cover with no alternate text is a link with no name | ❓ | minor | — |
 | [A15](#a15) | On a journal that does not publish online, "Publish Issue" still offers its email, ticked, and sends nothing | ❓ | user-visible | — |
-| [A22](#a22) | Until the first "Done" in an issue's "Order", a section's articles can change order between loads, on the published issue's page too | ❓ | user-visible | — |
+| [A22](#a22) | Until the first "Done" in an issue's "Order", a section's articles can change order between loads, on the published issue's page too, and the tab and the page can disagree | ❓ | user-visible | — |
 
 ### All apps
 
@@ -1622,16 +1664,21 @@ Basis: probe, 2026-10-15. <sup>f-a21</sup>
 **A22 — A section's never-ordered articles can change order between loads** · ❓ · user-visible.
 Until "Done" is pressed once in an issue's "Order" (Rule 10), a
 section's articles keep no fixed order. The "Table of Contents" tab
-and the issue's page, a published issue's included, agree at each
-load. Loaded again after "Done" was pressed in another issue's
-"Order" and the journal's "Sections" list was reordered (Rule 10a),
-with nothing saved on the issue itself, both showed another order.
-What triggers the change is not known. One "Done", even one that
-saves the list as it stood, fixes the order. Question: should an
-issue list a section's articles in one fixed order, such as the
-order they were scheduled in, before anyone orders them? Lean: yes;
-a published table of contents should not reshuffle for readers.
-Basis: probe, 2026-10-08. <sup>f-a22</sup>
+and the issue's page, a published issue's included, can each show
+another order when loaded again later. Read one after the other, the
+two can also differ. The order often changes after "Unpublish", then
+"Publish", on one of the issue's articles. It can also change with
+nothing saved on the issue itself, as seen after "Done" in another
+issue's "Order". What triggers the change is not known. One "Done",
+even one that saves the list as it stood, fixes the order of the
+articles the section then holds. An article moved into the section
+later has no set place in it (Rule 10b), and [A29](#a29) is the other
+exception. Question: should an issue list a section's articles in one
+fixed order, such as the order they were scheduled in, before anyone
+orders them? Lean: yes; a published table of contents should not
+reshuffle for readers.
+Basis: probe, 2026-10-08 and 2026-12-29. <sup>f-a22</sup>
+Report: refresh owed — the fold of 2026-12-29 widened the reach: on a never-ordered issue the order changed with nothing published or saved on that issue, and the tab and the issue's page, read one after the other, gave different orders (each in two runs of five on PostgreSQL, other work going on in the same database). The report's Summary and Steps tie the change to a publish, its Observed and Impact give the tab the page's order, and its Evidence says loads with no work on the articles between them gave one order; the two lists are those of `IssueHandler` and `Repo::submission()->getInSections()`. The separate fault under "Not covered" ("Done" numbering only the current version, `TocGridHandler::setDataElementInCategorySequence()`) is A29 here now (2026-12-29)
 
 <a id="a23"></a>
 **A23 — Ordering "Back Issues" drops the current issue to the bottom on PostgreSQL; a new issue lands in a different place on each database** · 🐞 · medium.
@@ -1723,6 +1770,18 @@ window titled `Issue Management: Vol. 1 No. 1 (2025): Tides &amp; &lt;Reefs&gt;`
 and one named `Ebb < Flow` reads `Ebb &lt; Flow` there. A screen reader
 announces the window by the same text.
 Basis: probe, 2026-12-09. <sup>f-a28</sup>
+
+<a id="a29"></a>
+**A29 — An article whose newer version was waiting unpublished at "Done" jumps to the top of its section when that version is published** · 🐞 · user-visible.
+A Journal Manager puts an issue's articles in order with "Order" and
+"Done" while one of them has a newer version not yet published. They
+expect the article to keep its place when that version is published
+into the same issue later. Instead it moves to the top of its section,
+on the "Table of Contents" tab and on the issue's page readers see:
+articles saved in the order "Three", "One", "Two" read "Two", "Three",
+"One" once the newer version of "Two" is published. No message says so. "Done" gives a place only to the version
+the tab lists, not to the one waiting.
+Basis: probe, 2026-12-29. <sup>f-a29</sup>
 
 ### Retired
 
@@ -1838,7 +1897,7 @@ claim still read only in the code says so where it is made.
 **sc** — OJS `templates/controllers/grid/settings/sections/form/sectionForm.tpl` `hideTitle` (`manager.sections.hideTocTitle` "Omit the title of this section from issues' table of contents."); read by `setupIssueTemplate()` and `Repo::submission()->getInSections()` (reader side only; the editors' `TocGridCategoryRow::getCategoryLabel()` prints the title regardless).
 
 <a id="fn-s0"></a>
-**s0** — Scenario seeding. Scenario 7 runs on `publicknowledge` with `manager.maya` (the Journal Manager), `sectioneditor.ana`, `copyeditor.carla`, `author.alex` and `reader.rosa`, passwords as `docs/process/users.md` gives them; its issues are the seeded "Vol. 1 No. 2 (2014)" (published, current) and "Vol. 2 No. 1 (2015)" (unpublished), which it only reads; the controls of scenarios 9 and 11 read the same journal. Scenario 11 runs on OMP and OPS `publicknowledge` as `manager.maya` (the Press Manager, the Preprint Server Manager). Every other scenario runs on its own scratch journal from `POST scenarios/context`, with throwaway `users[]` (password: the username twice): `manager` in each, plus `author` and `reader` in scenario 1, `sectionEditor`, `subscriptionManager`, `reader`, `author` and `externalReviewer` in scenario 9, `reader` in scenario 10. Issues come from `issues[]` (`{volume, number, year}`, `published: true` for a published one, `datePublished` where a date is named, `galleys: [{label: 'PDF', file: 'article.pdf'}]` in scenario 10); the last published entry is the current issue, so scenario 5 lists 2024, 2026, then 2025. Articles are scratch submissions from `POST scenarios/submission` with `title`, `published: true` and `issue` (`{volume, number, year}`); into an unpublished issue that gives a scheduled article; `section` names the section by its abbrev. Scenario 1: the article's submitter is `author`. Scenario 2: "Vol. 1 No. 2 (2026)" carries `description` `<p><b>Spring tides</b> and <i>neap tides</i>: see <a href="https://example.org/" target="_blank" rel="noopener">the tide tables</a><br/>Updated yearly</p>` (stored as given, since it starts with `<`; scenarios.md "`issues[]`"), and its bullet is the first "Save" on that issue. Scenario 3: `sections: [{abbrev: 'ART', title: 'Articles'}, {abbrev: 'REV', title: 'Reviews', hideTitle: true}]` (the journal's order, "Articles" first), the three published articles seeded in the order named, and "Storm Surges" (`ART`) and "A Review of Storms" (`REV`) scheduled into "Vol. 1 No. 2 (2026)"; every drag is a mouse drag, the row pressed, moved in steps and released on its target (note td18), and "Storm Surges"'s "Section" is changed on screen. Scenario 8: `publishingMode: 'subscription'`; scenario 9: `publishingMode: 'none'`. Scenario 10: `restrictArticleAccess: true` and `plugins: {pdfjsviewerplugin: {enabled: false}}`. Uploads are the fixtures `profile-image-400.png` (the cover), `article.pdf`, `replacement.pdf` and `notes.md`, and `cover.svg`, a small SVG image not yet among the fixtures. "Run the site's background jobs" is `runJobs()` (`shared/playwright/support/jobs.js`), so the tests that read the issue email belong in the serial project; the mail catcher is Mailpit at `MAILPIT_URL` (default `http://127.0.0.1:8025`), scoped by recipient address. The site's home page is `index.php/index` (seed facts: every enabled journal on one page). The visitor is a browser with no session.
+**s0** — Scenario seeding. Scenario 7 runs on `publicknowledge` with `manager.maya` (the Journal Manager), `sectioneditor.ana`, `copyeditor.carla`, `author.alex` and `reader.rosa`, passwords as `docs/process/users.md` gives them; its issues are the seeded "Vol. 1 No. 2 (2014)" (published, current) and "Vol. 2 No. 1 (2015)" (unpublished), which it only reads; the controls of scenarios 9 and 11 read the same journal. Scenario 11 runs on OMP and OPS `publicknowledge` as `manager.maya` (the Press Manager, the Preprint Server Manager). Every other scenario runs on its own scratch journal from `POST scenarios/context`, with throwaway `users[]` (password: the username twice): `manager` in each, plus `author` and `reader` in scenario 1, `sectionEditor`, `subscriptionManager`, `reader`, `author` and `externalReviewer` in scenario 9, `reader` in scenario 10. Issues come from `issues[]` (`{volume, number, year}`, `published: true` for a published one, `datePublished` where a date is named, `galleys: [{label: 'PDF', file: 'article.pdf'}]` in scenario 10); the last published entry is the current issue, so scenario 5 lists 2024, 2026, then 2025. Articles are scratch submissions from `POST scenarios/submission` with `title`, `published: true` and `issue` (`{volume, number, year}`); into an unpublished issue that gives a scheduled article; `section` names the section by its abbrev. Scenario 1: the article's submitter is `author`. Scenario 2: "Vol. 1 No. 2 (2026)" carries `description` `<p><b>Spring tides</b> and <i>neap tides</i>: see <a href="https://example.org/" target="_blank" rel="noopener">the tide tables</a><br/>Updated yearly</p>` (stored as given, since it starts with `<`; scenarios.md "`issues[]`"), and its bullet is the first "Save" on that issue. Scenario 3: `sections: [{abbrev: 'ART', title: 'Articles'}, {abbrev: 'REV', title: 'Reviews', hideTitle: true}]` (the journal's order, "Articles" first), the three published articles seeded in the order named, and "Storm Surges" (`ART`) and "A Review of Storms" (`REV`) scheduled into "Vol. 1 No. 2 (2026)"; every drag is a mouse drag, the row pressed, moved in steps and released on its target (note td18), and "Storm Surges"'s "Section" is changed on screen. The article published again and given version 1.1 is the lower of the two "Articles" rows for both, because an article that lost its saved place would move to the top; both are done on screen (no seed key makes a second version) and before "Remove", as their emails (the author's "Publication Published" and the new-version one) go out at the press and the scenario's mail check counts from "Remove". Scenario 8: `publishingMode: 'subscription'`; scenario 9: `publishingMode: 'none'`. Scenario 10: `restrictArticleAccess: true` and `plugins: {pdfjsviewerplugin: {enabled: false}}`. Uploads are the fixtures `profile-image-400.png` (the cover), `article.pdf`, `replacement.pdf` and `notes.md`, and `cover.svg`, a small SVG image not yet among the fixtures. "Run the site's background jobs" is `runJobs()` (`shared/playwright/support/jobs.js`), so the tests that read the issue email belong in the serial project; the mail catcher is Mailpit at `MAILPIT_URL` (default `http://127.0.0.1:8025`), scoped by recipient address. The site's home page is `index.php/index` (seed facts: every enabled journal on one page). The visitor is a browser with no session.
 
 <a id="fn-td1"></a>
 **td1** — Live-probed 2026-09-25 (the absence paragraph), as Journal Manager and signed out: the OMP side menu reads "Content › Catalog" and the OPS menu has no "Content" group; neither has "Issues" (OJS: "Content › Issues"). The press's header has no "Current" and no "Archives"; the server's has "Archives" only, opening its preprints. On OMP and OPS, `issue/archive`, `issue/current`, `issue/view/1` and `manageIssues` answer the "404 Not Found" page.
@@ -1988,7 +2047,7 @@ Issue report: [pkp-e2e#996](https://github.com/pkp/e2e/issues/996) ([docs/issues
 Issue report: [pkp-e2e#995](https://github.com/pkp/e2e/issues/995) ([docs/issues/U50-A21-issue-section-order-changes-with-journal.md](../issues/U50-A21-issue-section-order-changes-with-journal.md)).
 
 <a id="fn-f-a22"></a>
-**f-a22** — Live-probed 2026-10-08 (Rule 10; A22), the drive of td18, OJS `main` on PostgreSQL; not driven on MySQL. A never-ordered issue's "Articles" section read differently at two reads between which only other issues' orders and the journal's "Sections" list were saved: "Vol. 1 No. 4 (2026)" in one run (second, first, third article as seeded, then first, third, second), "Vol. 1 No. 1 (2026)" in the other (first, second, third, then second, third, first), and "Vol. 1 No. 3 (2026)" in both. The tab and the issue's page agreed at each read. After one "Done" on the issue (with a section dragged, or after a drag that left the list as it stood) every later load of the tab and the page gave the same order. Never-ordered articles share `seq` 0 and `ORDERBY_SEQUENCE` has no tie-breaker (note m); what decides the order among them was not established. The current-issue web feeds show the same looseness ([Web feeds](U18-web-feeds.md), its Rule 5).
+**f-a22** — Live-probed 2026-10-08 (Rule 10; A22), the drive of td18, OJS `main` on PostgreSQL; not driven on MySQL. A never-ordered issue's "Articles" section read differently at two reads between which only other issues' orders and the journal's "Sections" list were saved: "Vol. 1 No. 4 (2026)" in one run (second, first, third article as seeded, then first, third, second), "Vol. 1 No. 1 (2026)" in the other (first, second, third, then second, third, first), and "Vol. 1 No. 3 (2026)" in both. The tab and the issue's page agreed at each read. After one "Done" on the issue (with a section dragged, or after a drag that left the list as it stood) every later load of the tab and the page gave the same order. Never-ordered articles share `seq` 0 and `ORDERBY_SEQUENCE` has no tie-breaker (note m); what decides the order among them was not established. Live-probed 2026-12-29 (Rule 10; A22), OJS `8d2302c8f6` (lib/pkp `df3295ba5e`) on PostgreSQL, `shared/playwright/checks/U50/I1229/order.js`, five runs, each on a scratch journal of its own, three articles an issue, the issue's page loaded five times at each read (always one order), then the tab once, other work going on in the same database: "Vol. 1", with nothing saved on it, changed after "Done" in "Vol. 2" in two runs (from 1, 2, 3 to 2, 3, 1 on the page with the tab still 1, 2, 3; from 1, 2, 3 to 3, 1, 2 on both) and stayed in three. The page and the tab differed in those same two runs, in the second on "Vol. 3" after a new version was published (2, 3, 1 against 1, 2, 3; then 2, 1, 3 against 3, 1, 2). "Unpublish", then "Publish", of article 2 of "Vol. 3" was followed by another order in four runs of five; as the order also moves without it, that is no proof of cause. The current-issue web feeds show the same looseness ([Web feeds](U18-web-feeds.md), its Rule 5).
 Issue report: [pkp-e2e#1313](https://github.com/pkp/e2e/issues/1313) ([docs/issues/pkp-lib-12136-issue-articles-change-order-between-loads.md](../issues/pkp-lib-12136-issue-articles-change-order-between-loads.md)), the team's pkp/pkp-lib#12136.
 
 <a id="fn-f-a23"></a>
@@ -2011,6 +2070,9 @@ Issue report: [pkp-e2e#1136](https://github.com/pkp/e2e/issues/1136) ([docs/issu
 
 <a id="fn-f-a28"></a>
 **f-a28** — `controllers/grid/issues/IssueGridCellProvider.php` (the name's link) and `IssueGridRow.php` (the row's "Edit") pass `htmlspecialchars($issue->getIssueIdentification())` into `editor.issues.editIssue` ("Issue Management: {$issueIdentification}") as the `AjaxModal`'s title, and the window escapes its title again when it draws it, so the name is escaped twice. The `htmlspecialchars()` came with pkp/pkp-lib#9283 (ojs `c3c9799acd`, 2023-09-07, "Correctly escape special characters in issue title", in 3.5.0-0 onward); the window escaping its title as well came later, which commit not traced. The list's link, escaped once, reads as typed. Live-probed 2026-12-09 (Rule 5; Rule 2; A28), OJS `main` `a57f39a5c9`, two runs, as the scratch journal's Journal Manager: from the name on "Future Issues" the window's heading and its accessible label (the dialog's `aria-labelledby` text) read `Issue Management: Vol. 1 No. 1 (2025): Tides &amp; &lt;Reefs&gt;` and `… Ebb &lt; Flow`, the list's link `Tides & <Reefs>` and `Ebb < Flow`; the same from "Back Issues" › the row's arrow › "Edit" after publishing; names without those characters read in the title as in the list. `stable-3_5_0` (`de74352074`) carries the same two calls, not driven.
+
+<a id="fn-f-a29"></a>
+**f-a29** — Rule 10c. Live-probed 2026-12-29, the drive of f-a22's second part, five runs, the same in each (the entry's "One", "Two" and "Three" are articles 1, 2 and 3). "Vol. 4": a new version of article 2 made and left unpublished, article 3 dragged to the top and "Done" (3, 1, 2 in two runs, 3, 2, 1 in three), then the new version published into the same issue: 2, 3, 1 on the tab and the issue's page. Control, "Vol. 5": the same drag and "Done" (3, 1, 2 in four runs, 3, 2, 1 in one), then a new version of article 2 made and published, then article 1 "Unpublish" and "Publish": the saved order at each read, on the tab and the page. In the database "Done" wrote `publications.seq` 1, 2, 3 on the published versions, the waiting version kept 0 and so sorts first, and a version made after "Done" copied its article's number. Code: `TocGridHandler::setDataElementInCategorySequence()` edits `getCurrentPublication()` alone; `stable-3_5_0` reads the same there, not driven. By the code an article added to a section after "Done" has 0 too and comes first (pkp/pkp-lib#8998), not driven. The issue report of f-a22 names this as a separate fault its fix leaves; first seen 2026-12-25, its `walk.js` with `MODE=draft`.
 
 ## Reference — entry points & surfaces
 
