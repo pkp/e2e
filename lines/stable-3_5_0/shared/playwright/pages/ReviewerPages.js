@@ -27,7 +27,7 @@
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {LoginPage} = require('./LoginPage.js');
-const {pastLegacyModalCleanup, legacyTabLoaded} = require('../support/legacy.js');
+const {pastLegacyModalCleanup, legacyTabLoaded, waitForLegacyFormSettled} = require('../support/legacy.js');
 
 /** The six sidebar views, by their `currentViewId` (Rule 2's order). */
 const REVIEWER_VIEWS = {
@@ -355,6 +355,14 @@ exports.ReviewWizardPage = class ReviewWizardPage extends BasePage {
      * answer is lost with it (the next step never opens). The panel's form
      * is live once its validator is attached, which marks it `novalidate`.
      * (ci-triage flake watch, U28 S10; .reports/flake-2026-09-29/u28s10.)
+     *
+     * Then its own parts: "Review Files" (steps 1 and 3), "Reviewer Files"
+     * and the discussions are fetched once the step is on screen, and each
+     * answer pushes the step's buttons down (81 px on step 1, some 580 px
+     * in all on step 3). An answer landing between a press's button-down
+     * and button-up loses the click without a sound: no request, the wizard
+     * stays on the step (U37 S11 and S12 on CI;
+     * .reports/flake-1229/accept35/diagnosis.md).
      */
     async expectStep(step) {
         const tab = this.tab(step);
@@ -363,6 +371,7 @@ exports.ReviewWizardPage = class ReviewWizardPage extends BasePage {
         const panel = this.page.locator(`[id="${await tab.getAttribute('aria-controls')}"]`);
         await expect(panel).not.toHaveAttribute('aria-busy', 'true', {timeout: 30_000});
         await expect(panel.locator('form.pkp_form:not([novalidate])')).toHaveCount(0, {timeout: 30_000});
+        await waitForLegacyFormSettled(this.page, panel);
     }
 
     async expectTabDisabled(step) {

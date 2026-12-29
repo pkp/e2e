@@ -57,7 +57,10 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **A preprint server's section with no abstract word limit stored** (the
   seeded server's, and a new server's own one) makes the workflow's "Title
   & Abstract" answer 500. A context seeded with `sections[]` is past it:
-  an entry without `wordCount` stores 0.
+  an entry without `wordCount` stores 0. Its "Error" window opens a moment
+  after the panel's header is drawn and hides the panel from every role
+  read, so an Author's panel there is opened with `openPanelSettled()` of
+  the OPS `MySubmissionsPage.js`, never by the bare "View".
 - **A new press** stores its author roles as Author, Volume editor,
   Chapter Author, Translator.
 - **Tasks & discussions** is another screen on 3.5 (U37).

@@ -703,8 +703,14 @@ exports.ArticleLandingPage = class ArticleLandingPage extends BasePage {
         return this.formatsList().locator('div.label + ul.citation_formats_styles a');
     }
 
-    /** Press "More Citation Formats" until the list is open. */
+    /**
+     * Press "More Citation Formats": the list opens. The button is drawn with
+     * the page and does nothing until the plugin's script has set it up, on
+     * DOMContentLoaded, so a page reached by a press ("Preview") and not by
+     * `goto()` is waited for first, or the press is lost without a sound.
+     */
     async openFormats() {
+        await this.page.waitForLoadState('load');
         await this.formatsButton().click();
         await expect(this.formatsButton()).toHaveAttribute('aria-expanded', 'true');
         await expect(this.formatsList()).toBeVisible();

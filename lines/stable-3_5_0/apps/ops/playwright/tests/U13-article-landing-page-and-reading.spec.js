@@ -63,7 +63,7 @@ const {
 } = require('../pages/PublicationPages.js');
 const {ContributorsScreen} = require('../pages/ContributorPages.js');
 const {StatsPage, utcDay, dayLabel} = require('../../../../shared/playwright/pages/UsageStatsPages.js');
-const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmissionsPage.js');
+const {MySubmissionsPage} = require('../pages/MySubmissionsPage.js');
 
 const SERVER = 'publicknowledge';
 const AUTHOR = 'author.alex';
@@ -648,14 +648,19 @@ test.describe('article landing page and reading', () => {
         // The Author: no "Preview" in the workflow "View" opens (the two
         // above, read the same way, had it), and the same preview at the
         // typed address; "View submission" is left alone (A5; Actors row 2;
-        // Rule 4). The row is told by its ID cell.
+        // Rule 4). The row is told by its ID cell. The Author's panel lands on
+        // "Title & Abstract", which the seeded server's section, with no
+        // abstract word limit stored, answers with an "Error" window over the
+        // panel: `openPanelSettled()` waits for that answer and presses "OK",
+        // or the reads below find no panel behind the window.
         const {page: authorPage, workflow: authorFrame} = await workflowAs(asUser, appContext, AUTHOR, SERVER);
         const mySubmissions = new MySubmissionsPage(authorPage, SERVER);
         await mySubmissions.goto();
         await mySubmissions.searchFor(String(id));
         const row = mySubmissions.row('Tidal Draft').filter({has: authorPage.getByRole('cell', {name: String(id), exact: true})});
         await expect(row).toHaveCount(1, {timeout: 30_000});
-        await authorFrame.openFromRow(row, id);
+        await mySubmissions.openPanelSettled(() => mySubmissions.viewButton(row).click());
+        await authorFrame.expectOpen(id);
         await authorFrame.expectVersionLoaded();
         await expect(authorFrame.headerButton('Library')).toBeVisible({timeout: 30_000});
         await expect(authorFrame.headerButton('Preview')).toHaveCount(0);

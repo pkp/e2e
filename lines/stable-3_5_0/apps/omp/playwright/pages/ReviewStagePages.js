@@ -315,6 +315,9 @@ async function completeReviewAsReviewer(page, contextPath, submissionId, comment
     await expect(acceptButton.or(saveContinue).or(step3).first()).toBeVisible({
         timeout: 20_000,
     });
+    // "Review Files" arrives after the step and pushes the button down: a
+    // press across that is lost (ReviewWizardPage.expectStep).
+    await waitForLegacyFormSettled(page, page.locator('#reviewStep1Form'));
     if (await acceptButton.count()) {
         // A privacy-consent checkbox may gate the accept button.
         const consent = page.locator('input[type="checkbox"][name="privacyConsent"]').filter({visible: true});
@@ -340,6 +343,8 @@ async function completeReviewAsReviewer(page, contextPath, submissionId, comment
     await commentsBody.fill(comment);
     await expect(commentsBody).toContainText(comment);
     await page.getByRole('heading', {name: /^Review:/}).first().click();
+    // The step's file lists and discussions push the button down as they arrive.
+    await waitForLegacyFormSettled(page, page.locator('#reviewStep3Form'));
     await page.getByRole('button', {name: 'Submit Review'}).click();
     await expect(
         page.getByText('Are you sure you want to submit this review?')
@@ -388,6 +393,9 @@ async function completeFormReviewAsReviewer(page, contextPath, submissionId, ans
     await expect(acceptButton.or(saveContinue).first()).toBeVisible({
         timeout: 20_000,
     });
+    // "Review Files" arrives after the step and pushes the button down: a
+    // press across that is lost (ReviewWizardPage.expectStep).
+    await waitForLegacyFormSettled(page, page.locator('#reviewStep1Form'));
     if (await acceptButton.count()) {
         const consent = page.locator('input[type="checkbox"][name="privacyConsent"]');
         if (await consent.count()) {
@@ -408,6 +416,8 @@ async function completeFormReviewAsReviewer(page, contextPath, submissionId, ans
         await expect(box).toHaveValue(answer);
     }
     await page.getByRole('heading', {name: /^Review:/}).first().click();
+    // The step's file lists and discussions push the button down as they arrive.
+    await waitForLegacyFormSettled(page, page.locator('#reviewStep3Form'));
     await page.getByRole('button', {name: 'Submit Review'}).click();
     await expect(
         page.getByText('Are you sure you want to submit this review?')
@@ -528,6 +538,9 @@ async function acceptReviewRequest(page, contextPath, submissionId) {
     if (await privacy.count()) {
         await privacy.check();
     }
+    // "Review Files" arrives after the step and pushes the button down: a
+    // press across that is lost (ReviewWizardPage.expectStep).
+    await waitForLegacyFormSettled(page, page.locator('#reviewStep1Form'));
     await acceptButton.click();
     await expect(
         page.getByRole('button', {name: 'Continue to Step #3'}).filter({visible: true})
