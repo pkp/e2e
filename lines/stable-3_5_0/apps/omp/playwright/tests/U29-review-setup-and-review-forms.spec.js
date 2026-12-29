@@ -2,43 +2,47 @@
 /**
  * @file playwright/tests/U29-review-setup-and-review-forms.spec.js
  *
- * Review setup & review forms — OMP suite, one test per canonical
- * scenario the spec runs on a press (S1–S8, S12 and S13 common; S9 and
- * S10 are the journal's, the "Reviewer Recommendations" tab being
- * journal-only; S11 is the preprint server's), in the press's own
- * context: Press Manager, monograph, External Review (the monograph is
- * seeded there through `skipInternalReview`), the two guideline boxes,
- * the three side tabs (S5 reads the press's tab list, with no "Reviewer
- * Recommendations" tab, OMP1) and a wizard step 3 with no
- * "Recommendation" list.
+ * Review setup & review forms — OMP suite of `stable-3_5_0`, one test per
+ * canonical scenario the spec runs on a press (S1–S8 and S12–S17; S9 and
+ * S10 are the journal's fixed recommendation list, S11 the preprint
+ * server's), in the press's own context: Press Manager, monograph, External
+ * Review (the monograph is seeded there through `skipInternalReview`), the
+ * two guideline boxes and a wizard step 3 with no "Recommendation" list.
  * Spec: docs/specs/U29-review-setup-and-review-forms.md
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A1 🐞, A2 ❓, A3 ❓, A4 ❓, A5 🐞, A8 ❓, A9 🐞, A10 ❓, A16 🐞, A17 🐞, A19 🐞,
- *   A20 ❓, A21 🐞, A22 🐞, OMP3 🐞.
- * - A6, A7, A11, A12, A14, A15: all on a journal's "Reviewer
- *   Recommendations", which a press does not have.
- * - OMP4 ✅ retired.
+ * - A1 🐞, A2 ❓, A3 ❓, A4 ❓, A5 🐞, A8 ❓, A9 🐞, A16 🐞, A17 🐞, A19 🐞,
+ *   A20 ❓, A21 🐞, A22 🐞, A23 🐞, A24 🐞, A25 🐞, A26 🐞, A27 ❓, A28 🐞,
+ *   A29 ❓, A30 🐞, A31 🐞, A32 🐞, OMP3 🐞.
  *
- * Seeding: scenario endpoints only. S1–S8 and S13 run on their own scratch
+ * Seeding: scenario endpoints only. All but S12 run on their own scratch
  * press (`POST scenarios/context`, install defaults unless a `review` /
- * `reviewForms[]` passthrough key names the configured end) with throwaway
+ * `reviewForms[]` / `context` key names the configured end) with throwaway
  * users whose addresses carry app + test (revu29s1ompw0…@mail.test) and
- * one seeded monograph in External Review round 1; S12 runs read-only on
- * the seeded press with the ready accounts. publicknowledge and the 18
- * seeded users are never changed (A1, A7). The reviewer side runs in its
- * own authenticated context (`asUser`), never a sign-out. Every absence is
- * a settled read paired with a positive control taken the same way (the
- * same window's other control, the same tab strip's other tabs); S1's
- * mailbox silence is bounded by a request email the test itself sends to
- * a spare reviewer (A8). No hard-coded waits (A5).
+ * their own seeded monographs; S12 and the controls of S16 and S17 read the
+ * seeded press with the ready accounts and save nothing there.
+ * publicknowledge and the 18 seeded users are never changed (A1, A7). The
+ * reviewer side runs in its own authenticated context (`asUser`), never a
+ * sign-out. Every absence is a settled read paired with a positive control
+ * taken the same way (the same window's other control, the same tab strip's
+ * other tabs); S1's mailbox silence is bounded by a request email the test
+ * itself sends to a spare reviewer (A8). No hard-coded waits (A5).
  */
 const {test, expect} = require('../support/fixtures.js');
 const {
     STATUS,
+    REVISIONS_OPTIONS,
+    DecisionWorkflow,
     openEditorial,
+    openAuthorView,
+    primaryRegion,
+    requestRevisionsChoice,
+    revisionsOption,
+    selectRound,
+    walkDecisionWizard,
+    expectRoundStatusLines,
     minimumLine,
     expectRoundStatusOpensWith,
     roundStatusBox,
@@ -53,13 +57,13 @@ const {
     openEditReview,
     cancelEditReview,
     reviewTypeRadio,
-    publicVisibilityBox,
     reviewFormSelect,
     reviewFormSelected,
-    openReadReview,
-    markReviewComplete,
-    closeReadReview,
-    reviewDetailsText,
+    saveEditReview,
+    pastWindowCloseSlot,
+    openHistory,
+    historyLines,
+    closeLegacyWindow,
     dateAltField,
     isoDate,
     daysFromNow,
@@ -71,8 +75,17 @@ const {
     LIBRARY_TAB,
     GUIDELINE_BOXES,
 } = require('../pages/ReviewSettingsPages.js');
+const {
+    ANONYMIZE_TITLE,
+    ANONYMIZE_TEXT,
+    readAnonymizingInstructions,
+} = require('../../../../shared/playwright/pages/ReviewSettingsPages.js');
+const {ReadReviewWindow} = require('../../../../shared/playwright/pages/ReadReviewPages.js');
+const {DiscussionList} = require('../../../../shared/playwright/pages/TasksDiscussionsPages.js');
 const {ReviewWizardPage} = require('../../../../shared/playwright/pages/ReviewerPages.js');
-const {recordBrowserDialogs} = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
+const {ActivityLogWindow} = require('../../../../shared/playwright/pages/ActivityLogPages.js');
+const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
+const {recordBrowserDialogs, UploadWizard} = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
 const {waitForJQueryIdle, pastLegacyModalCleanup} = require('../../../../shared/playwright/support/legacy.js');
 
 const PK = 'publicknowledge';
@@ -85,7 +98,9 @@ const DELETE_FORM = 'Are you sure you wish to delete this review form?';
 const RADIO_TYPE = 'Radio buttons (you can only choose one)';
 const TEXTAREA_TYPE = 'Extended text box';
 const TEXTFIELD_TYPE = 'Single line text box';
-const PUBLIC_BOX = 'Make reviewer comments publicly visible with published content';
+/** Any wording of a box that would show reviews to the press's readers. */
+const PUBLIC_WORDS = /public/i;
+const ACCESS_BOX = 'Reviewers will have access to the submission file only after agreeing to review it.';
 const REMINDER_SLIDERS = [
     'Review Request Response - Before Due Date',
     'Review Request Response - After Due Date',
@@ -98,6 +113,13 @@ const FIELD_REQUIRED = 'This field is required.';
 const DELETE_ITEM_QUESTION = 'Confirm delete of a published form item...';
 const UNSAVED_QUESTION = 'The data on this form has changed. Do you wish to continue without saving?';
 const SAVED = 'Your changes have been saved.';
+const MINIMUM_NOT_MET =
+    'The minimum number of confirmed reviews has not been met. Do you still want to proceed with this editorial decision?';
+/** The two automatic reminders' subjects on a press (OMP2). */
+const REQUEST_REMINDER = 'Manuscript Review Request';
+const REVIEW_REMINDER = 'A reminder to please complete your review';
+/** English, the main language, and French as form and interface languages. */
+const TWO_LANGUAGES = {supportedLocales: ['en', 'fr_CA'], supportedFormLocales: ['en', 'fr_CA']};
 
 /** Unique per-run tag: single alphanumeric token, app + scenario + worker. */
 function makeTag(scenario, testInfo) {
@@ -116,7 +138,7 @@ function emailOf(username) {
  * (the one Add Reviewer's list still offers), and one monograph in
  * External Review round 1. Returns the names the screens show.
  */
-async function seedPress(ompApi, tag, {review, reviewForms, reviewers = [], spare = false} = {}) {
+async function seedPress(ompApi, tag, {review, reviewForms, context, reviewers = [], spare = false} = {}) {
     const manager = `mgr${tag}`;
     const author = `au${tag}`;
     const given = ['Probe', 'Second', 'Third'];
@@ -137,6 +159,7 @@ async function seedPress(ompApi, tag, {review, reviewForms, reviewers = [], spar
             ...(spareUser ? [{username: spareUser.username, roles: ['externalReviewer'], givenName: 'Spare', familyName: `Reviewer${tag}`}] : []),
         ],
     };
+    if (context) spec.context = context;
     if (review) spec.review = review;
     if (reviewForms) spec.reviewForms = reviewForms;
     await ompApi.createContext(spec);
@@ -157,6 +180,34 @@ async function seedPress(ompApi, tag, {review, reviewForms, reviewers = [], spar
         reviewers: seeded.map(({username, name, email}) => ({username, name, email})),
         spare: spareUser,
         submissionId,
+    };
+}
+
+/**
+ * Another monograph of the press in External Review: `rounds` lists each
+ * round's reviewers (`{username, status, …}`), `decisions` follows the way
+ * into the first round.
+ */
+async function seedMonograph(ompApi, tag, {submitter, title, decisions = [], rounds = []}) {
+    const {submissionId} = await ompApi.createSubmission({
+        tag,
+        context: tag,
+        submitter,
+        title,
+        decisions: ['skipInternalReview', ...decisions],
+        ...(rounds.length ? {reviewRounds: rounds.map((reviewers) => ({stage: 'external', reviewers}))} : {}),
+    });
+    return submissionId;
+}
+
+/** An External Reviewer for `seedPress`' press, seeded through `users[]`. */
+function externalReviewer(tag, key, givenName) {
+    const username = `${key}${tag}`;
+    return {
+        username,
+        email: emailOf(username),
+        name: `${givenName} Reviewer${tag}`,
+        user: {username, roles: ['externalReviewer'], givenName, familyName: `Reviewer${tag}`},
     };
 }
 
@@ -213,7 +264,6 @@ async function walkToStep3(wizard, submissionId) {
     await wizard.expectStep(3);
 }
 
-/** A review-form question's own section on step 3 (sections nest; the last match is the question's). */
 /**
  * The Workflow Settings top tab "Submission" (`#submission-button`). Local:
  * the shared page object is another author's this session; proposed for it
@@ -223,8 +273,32 @@ function submissionTopTab(page) {
     return page.locator('#submission-button');
 }
 
+/** A review-form question's own section on step 3 (sections nest; the last match is the question's). */
 function formSection(wizard, question) {
     return wizard.step3Form.locator('.section').filter({hasText: question}).last();
+}
+
+/** A review request's address with the interface language in it. */
+function wizardAddress(tag, locale, submissionId) {
+    return `/index.php/${tag}/${locale}/reviewer/submission/${submissionId}`;
+}
+
+/** The form at the foot of a wizard step, pressed on by its submit button (whatever the interface language). */
+function stepSubmit(page, step) {
+    return page.locator(`#reviewStep${step}Form`).locator('button[type="submit"]').last();
+}
+
+/** A signed-out page (an explicit empty state, patterns.md parallel lesson 8). */
+async function signedOutPage(browser, baseURL) {
+    const context = await browser.newContext({baseURL, storageState: {cookies: [], origins: []}});
+    return context.newPage();
+}
+
+/** The one-click link of a reminder email: the first address on `invitation/accept`, entities decoded. */
+function oneClickLink(html) {
+    const match = html.match(/href=["']([^"']*invitation\/accept[^"']*)["']/);
+    expect(match, 'the email carries a sign-in-free review link').not.toBeNull();
+    return match[1].replace(/&amp;/g, '&');
 }
 
 /**
@@ -298,7 +372,12 @@ test.describe('review setup & review forms', () => {
 
         // Control: the install defaults are on screen before the save.
         await expect(setup.modeRadio('Anonymous Reviewer/Anonymous Author')).toBeChecked();
-        await expect(setup.checkbox(PUBLIC_BOX)).not.toBeChecked();
+        // No box offers to show reviewer comments to the press's readers
+        // (control: the form's other boxes are listed by the same read).
+        await expect(setup.checkbox(ACCESS_BOX)).toBeVisible();
+        await expect(setup.form.getByRole('checkbox')).toHaveCount(3);
+        await expect(setup.checkbox(PUBLIC_WORDS)).toHaveCount(0);
+        await expect(setup.form).not.toContainText(PUBLIC_WORDS);
         await expect(setup.field('Default Response Deadline')).toHaveValue('4');
         await expect(setup.field('Default Completion Deadline')).toHaveValue('4');
         await expect(setup.field('Minimum Confirmed Reviews Required')).toHaveValue('0');
@@ -308,7 +387,6 @@ test.describe('review setup & review forms', () => {
 
         // The edits, then "Save": "Saved" beside the button.
         await setup.modeRadio('Open').check();
-        await setup.checkbox(PUBLIC_BOX).check();
         await setup.field('Default Response Deadline').fill('2');
         await setup.field('Minimum Confirmed Reviews Required').fill('1');
         await setup.setSliderByKeyboard('Review Request Response - Before Due Date', 3);
@@ -318,7 +396,6 @@ test.describe('review setup & review forms', () => {
         // Reload and open "Review" › "Setup" again: every value shows as saved.
         await settings.reloadAndOpen('Setup');
         await expect(setup.modeRadio('Open')).toBeChecked();
-        await expect(setup.checkbox(PUBLIC_BOX)).toBeChecked();
         await expect(setup.field('Default Response Deadline')).toHaveValue('2');
         await expect(setup.field('Minimum Confirmed Reviews Required')).toHaveValue('1');
         await expect(setup.slider('Review Request Response - Before Due Date')).toHaveAttribute('aria-valuetext', '3 days before due date');
@@ -329,23 +406,25 @@ test.describe('review setup & review forms', () => {
         await expectRoundStatusOpensWith(workflow, 1, minimumLine(1));
 
         // The earlier request's "Edit" window keeps what it was made with:
-        // the anonymous type, the box unticked, the response date four
-        // weeks from today. Closed without saving.
+        // the anonymous type, the response date four weeks from today.
+        // Closed without saving.
         const editModal = await openEditReview(page, reviewerRow(workflow, reviewer.name));
         await expect(reviewTypeRadio(editModal, 'Anonymous Reviewer/Anonymous Author')).toBeChecked();
         await expect(reviewTypeRadio(editModal, 'Open')).not.toBeChecked();
-        await expect(publicVisibilityBox(editModal)).not.toBeChecked();
         await expect(dateAltField(editModal, 'responseDueDate')).toHaveValue(isoDate(daysFromNow(28)));
         await cancelEditReview(page, editModal);
 
-        // Add Reviewer: "Open" preselected, the box ticked, the response
-        // due date two weeks out (control: the completion deadline left at
-        // its default of four weeks). Sent to the spare reviewer, whose
-        // request email bounds the mailbox read below.
+        // Add Reviewer: "Open" preselected, the response due date two
+        // weeks out (control: the completion deadline left at its default
+        // of four weeks), no box about readers seeing the comments (control:
+        // the window's own "Review Type" radios). Sent to the spare
+        // reviewer, whose request email bounds the mailbox read below.
         const addModal = await openAddReviewer(page, workflow);
         await selectReviewerAndAwaitForm(page, addModal, spare.name);
         await expect(reviewTypeRadio(addModal, 'Open')).toBeChecked();
-        await expect(publicVisibilityBox(addModal)).toBeChecked();
+        await expect(reviewMethodRadios(addModal)).toHaveCount(3);
+        await expect(addModal.getByRole('checkbox', {name: PUBLIC_WORDS})).toHaveCount(0);
+        await expect(addModal.locator('#regularReviewerForm')).not.toContainText(/publicly/i);
         await expect(dateAltField(addModal, 'responseDueDate')).toHaveValue(isoDate(daysFromNow(14)));
         await expect(dateAltField(addModal, 'reviewDueDate')).toHaveValue(isoDate(daysFromNow(28)));
         await addModal.getByRole('button', {name: 'Add Reviewer', exact: true}).click();
@@ -377,11 +456,28 @@ test.describe('review setup & review forms', () => {
         // Control: no "Saved" appeared beside the button.
         await expect(setup.savedStatus).toHaveCount(0);
 
+        // "Save" after the refusal: a change to a box that was not refused
+        // leaves "Save" greyed out and the reason in place (control: the
+        // change to the refused box, read the same way, gives "Save" back).
+        // Another bad value is refused again at the next press.
+        await setup.modeRadio('Open').check();
+        await expect(setup.modeRadio('Open')).toBeChecked();
+        await expect(setup.fieldError('Default Completion Deadline')).toContainText('This is not a valid integer.');
+        await expect(setup.saveButton).toBeDisabled();
+        await setup.field('Default Completion Deadline').fill('2.5');
+        await expect(setup.fieldError('Default Completion Deadline')).toHaveCount(0);
+        await expect(setup.saveButton).toBeEnabled();
+        await setup.saveButton.click();
+        await expect(setup.fieldError('Default Completion Deadline')).toContainText('This is not a valid integer.', {timeout: 30_000});
+        await expect(setup.saveButton).toBeDisabled();
+        await expect(setup.savedStatus).toHaveCount(0);
+
         // Nothing was saved, not even the mode that passed.
         await settings.reloadAndOpen('Setup');
         await expect(setup.field('Default Completion Deadline')).toHaveValue('4');
         await expect(setup.modeRadio('Anonymous Reviewer/Anonymous Author')).toBeChecked();
         await expect(setup.modeRadio('Anonymous Reviewer/Disclosed Author')).not.toBeChecked();
+        await expect(setup.modeRadio('Open')).not.toBeChecked();
 
         // A negative number is refused with the other message.
         await setup.field('Default Completion Deadline').fill('-1');
@@ -442,7 +538,32 @@ test.describe('review setup & review forms', () => {
         await expect(setup.field('Default Response Deadline')).toHaveValue('4');
         expect(prompts).toEqual([]);
 
+        // "Reviewer Guidance", left by the sidebar: text typed and not
+        // saved survives "Submission" and back with no warning, then goes
+        // with the page when "Distribution" is pressed, again unasked (a
+        // question would be recorded, and its dismissal keep the page).
+        const guidance = settings.guidance;
+        const typed = 'Judge the method first.';
+        await settings.openSideTab('Reviewer Guidance');
+        await guidance.typeExternal(typed);
+        await expect(guidance.externalBody).toHaveText(typed);
+        await submissionTab.click();
+        await expect(submissionTab).toHaveAttribute('aria-selected', 'true', {timeout: 30_000});
+        await expect(guidance.saveButton).toBeHidden();
+        await expect(page.locator('[role="dialog"]:visible')).toHaveCount(0);
+        await settings.openReviewTab();
+        await expect(settings.sideTab('Reviewer Guidance')).toHaveAttribute('aria-selected', 'true');
+        await expect(guidance.saveButton).toBeVisible({timeout: 30_000});
+        await expect(guidance.externalBody).toHaveText(typed);
+        await expect(page.locator('[role="dialog"]:visible')).toHaveCount(0);
+        await settings.leaveBySidebar('Distribution');
+        expect(prompts).toEqual([]);
+        await settings.goto('Reviewer Guidance');
+        await guidance.expectEmpty('reviewGuidelines');
+        expect(prompts).toEqual([]);
+
         // Control: a saved value does survive the reload.
+        await settings.openSideTab('Setup');
         await setup.field('Default Response Deadline').fill('2');
         await setup.save();
         await settings.reloadAndOpen('Setup');
@@ -493,28 +614,33 @@ test.describe('review setup & review forms', () => {
         await expect(step2).not.toContainText('This publisher has not set any reviewer guidelines.');
     });
 
-    test('S5: the guidelines box per app', async ({asUser, ompApi}, testInfo) => {
+    test('S5: the guidelines box per app, and the anonymizing link', async ({asUser, ompApi}, testInfo) => {
         test.slow();
+        test.setTimeout(240_000);
         const tag = makeTag('s5', testInfo);
-        const {manager} = await seedPress(ompApi, tag);
+        // The Reviewer's accepted request is on the press's one monograph;
+        // the Author's own monograph has had revisions requested.
+        const {manager, author, reviewers: [reviewer], submissionId} = await seedPress(ompApi, tag, {
+            reviewers: [{status: 'accepted'}],
+        });
+        const revisedId = await seedMonograph(ompApi, tag, {
+            submitter: author,
+            title: `Revised ${tag}`,
+            decisions: ['requestRevisions'],
+        });
         const page = await (await asUser(manager)).newPage();
         const settings = new PressReviewSettingsPage(page, tag);
         const guidance = settings.guidance;
         await settings.goto();
 
-        // The side tabs: a press lists "Setup", "Reviewer Guidance" and
-        // "Review Forms" only; no "Reviewer Recommendations" tab, panel or
-        // table (OMP1; the three tabs are the control, and "Review" sits
-        // between "Submission" and "Press Library" in the top strip, OMP2).
+        // The side tabs: "Setup", "Reviewer Guidance" and "Review Forms",
+        // and "Review" sits between "Submission" and "Press Library" in the
+        // top strip (OMP2).
         const topTabs = await settings.topTabNames();
         expect(topTabs.slice(0, 3)).toEqual(['Submission', 'Review', LIBRARY_TAB]);
         await settings.openReviewTab();
-        expect(await settings.sideTabNames()).toEqual(PRESS_SIDE_TABS);
         await expect(settings.sideTab('Review Forms')).toBeVisible();
-        await expect(settings.sideTab('Reviewer Recommendations')).toHaveCount(0);
-        await expect(settings.sidePanel('Reviewer Recommendations')).toHaveCount(0);
-        await expect(settings.reviewPanel).not.toContainText('Reviewer Recommendations');
-        await expect(page.locator('[data-cy="reviewer-recommendation-manager"]')).toHaveCount(0);
+        expect(await settings.sideTabNames()).toEqual(PRESS_SIDE_TABS);
 
         // A press has two guideline boxes, internal above external, and no
         // bare "Review Guidelines" box (OMP2); both are rich-text boxes.
@@ -529,24 +655,70 @@ test.describe('review setup & review forms', () => {
         await expect(guidance.externalBody).toBeVisible();
 
         // The words in the sentence open the instructions; "Close" closes
-        // them, and there is no "OK" (control: "Close" is there). Pressing
-        // the words left the box unticked.
+        // them. Control: pressing the words left the box unticked.
         await expect(guidance.anonymizeBox).not.toBeChecked();
         await guidance.anonymizeWords.click();
         const window = guidance.instructionsWindow();
         await expect(window).toBeVisible({timeout: 30_000});
-        await expect(window.getByRole('heading', {name: 'How to ensure all files are anonymized'})).toBeVisible();
+        await expect(window.getByRole('heading', {name: ANONYMIZE_TITLE})).toBeVisible();
+        await expect(window).toContainText(ANONYMIZE_TEXT);
         await expect(window.getByRole('button', {name: 'Close', exact: true})).toBeVisible();
         await expect(window.getByRole('button', {name: 'OK', exact: true})).toHaveCount(0);
         await window.getByRole('button', {name: 'Close', exact: true}).click();
         await expect(window).toBeHidden({timeout: 30_000});
         await expect(guidance.anonymizeBox).not.toBeChecked();
 
+        // Control: before the tick, the Author's "Upload Review File" window
+        // has no such link (read once step 1 stands loaded; the same window
+        // after the tick has it).
+        const authorPage = await (await asUser(author)).newPage();
+        const authorView = new DecisionWorkflow(authorPage, tag);
+        const authorWizard = new UploadWizard(authorPage, 'Upload Review File');
+        const openAuthorUpload = async () => {
+            await openAuthorView(authorPage, tag, revisedId);
+            await authorView.panel('Revisions Uploaded').getByRole('button', {name: 'Upload', exact: true}).click();
+            await authorWizard.expectOpen();
+        };
+        await openAuthorUpload();
+        await expect(authorWizard.componentSelect()).toBeVisible();
+        await expect(authorWizard.ensuringLink()).toHaveCount(0);
+        await authorWizard.cancel({uploaded: false});
+
         // Tick the anonymizing box, save, reload: it stays ticked.
         await guidance.anonymizeBox.check();
         await guidance.save();
         await settings.reloadAndOpen('Reviewer Guidance');
         await expect(guidance.anonymizeBox).toBeChecked();
+
+        // The Author's "Upload Review File": the link opens the same
+        // instructions, here with "OK" and "Cancel"; "OK" closes them.
+        await openAuthorUpload();
+        await readAnonymizingInstructions(authorPage, authorWizard);
+        await authorWizard.cancel({uploaded: false});
+
+        // The Reviewer's "Upload File" on step 3 shows the same link.
+        const reviewerPage = await (await asUser(reviewer.username)).newPage();
+        const wizard = pressWizard(reviewerPage, tag);
+        await walkToStep3(wizard, submissionId);
+        await wizard.openReviewerUploadWizard();
+        const reviewerUpload = new UploadWizard(reviewerPage, 'Upload File');
+        await reviewerUpload.expectOpen();
+        await expect(reviewerUpload.ensuringLink()).toBeVisible();
+        await reviewerUpload.cancel({uploaded: false});
+
+        // "Upload a Discussion File", from "Add discussion" on the second
+        // monograph's review stage, shows it too; both windows are left
+        // without saving.
+        await openEditorial(page, tag, submissionId);
+        const discussions = new DiscussionList(page, tag, {heading: 'Review Discussions'});
+        await discussions.expectOpen();
+        const discussion = await discussions.openAdd();
+        await discussion.files.openUpload();
+        const discussionUpload = new UploadWizard(page, 'Upload a Discussion File');
+        await expect(discussionUpload.ensuringLink()).toBeVisible();
+        await discussionUpload.cancel({uploaded: false});
+        await pastWindowCloseSlot(page);
+        await discussion.cancel();
     });
 
     test('S6: build a review form and offer it', {tag: '@smoke'}, async ({asUser, ompApi}, testInfo) => {
@@ -567,15 +739,43 @@ test.describe('review setup & review forms', () => {
         await expect(forms.noItems).toBeVisible();
 
         // A refused form: "Save" with "Title" empty leaves the window open
-        // with the reason under the box (control: the same window saves
-        // once the title is typed, below).
+        // with the reason under the box (control: the same press saves once
+        // a title is typed, below).
         await forms.openCreateForm();
         await forms.pressFormSave();
         await expect(forms.titleRefusal()).toHaveText(FIELD_REQUIRED, {timeout: 30_000});
         await expect(forms.titleInput).toBeVisible();
         await expect(forms.row(title)).toHaveCount(0);
 
+        // "Create Review Form" left unsaved (Rule 13d): after the refusal
+        // "Cancel" closes the window. With "Draft form" typed, "Close" and
+        // Escape (pressed from the window's heading) each ask the browser's
+        // question, answered to go on, and "Cancel" asks nothing (settled:
+        // a question is raised by the press, before the window goes); the
+        // list reads "No Items" throughout and nothing was posted.
+        await forms.cancelFormWindow();
+        const createAsked = recordBrowserDialogs(page);
+        const createSaves = countSaves(page, (url) => url.includes('/update-review-form'));
+        const leaveDraft = async (leave, asks) => {
+            const before = createAsked.messages.length;
+            await forms.openCreateForm();
+            await forms.titleInput.fill('Draft form');
+            await leave();
+            await waitForJQueryIdle(page);
+            expect(createAsked.messages.slice(before)).toEqual(asks);
+            await expect(forms.formFields).toBeHidden();
+            await expect(forms.noItems).toBeVisible();
+            await expect(forms.rows()).toHaveCount(0);
+        };
+        await leaveDraft(() => forms.closeWindow(), [UNSAVED_QUESTION]);
+        await leaveDraft(() => forms.escapeFormWindow(), [UNSAVED_QUESTION]);
+        await leaveDraft(() => forms.cancelFormWindow(), []);
+        expect(createAsked.types).toEqual(['confirm', 'confirm']);
+        expect(createSaves.count).toBe(0);
+        createAsked.stop();
+
         // The form: the window closes, the notice, the row with 0 / 0 and no tick.
+        await forms.openCreateForm();
         await forms.titleInput.fill(title);
         await forms.saveFormWindow();
         await expect(forms.formFields).toBeHidden({timeout: 30_000});
@@ -655,6 +855,28 @@ test.describe('review setup & review forms', () => {
         await forms.openItemEdit(forms.itemRow(question));
         await expect(forms.itemWindowHeading()).toHaveText('Edit', {timeout: 30_000});
         await expect(forms.responseOptionLabels()).toHaveText(['Yes', 'No'], {timeout: 30_000});
+
+        // An added option, a retyped one or a box, then "Close" (Rule 14a):
+        // each change is asked about once, answered to go on, and the item
+        // reopens as it was saved.
+        const closeAsked = async () => {
+            const before = savedOptionAsked.messages.length;
+            await forms.closeItemWindow();
+            expect(savedOptionAsked.messages.slice(before)).toEqual([UNSAVED_QUESTION]);
+            await pastLegacyModalCleanup(page);
+            await forms.openItemEdit(forms.itemRow(question));
+            await expect(forms.itemWindowHeading()).toHaveText('Edit', {timeout: 30_000});
+            await expect(forms.responseOptionLabels()).toHaveText(['Yes', 'No'], {timeout: 30_000});
+            await expect(forms.itemRequiredBox).toBeChecked();
+        };
+        await forms.addResponseOption('Maybe');
+        await expect(forms.responseOptionLabels()).toHaveText(['Yes', 'No', 'Maybe']);
+        await closeAsked();
+        await forms.retypeResponseOption('No', 'Never');
+        await expect(forms.responseOptionLabels()).toHaveText(['Yes', 'Never']);
+        await closeAsked();
+        await forms.itemRequiredBox.uncheck();
+        await closeAsked();
         savedOptionAsked.stop();
 
         // A removed option (Fields "Review Forms"; Rule 14), in the same
@@ -782,7 +1004,7 @@ test.describe('review setup & review forms', () => {
         await forms.openWindowTab('Review Form');
         await expect(forms.titleInput).toHaveValue(title, {timeout: 30_000});
 
-        // "Cancel" and Escape on the form (Rules 13, 13a). A changed
+        // "Cancel" and Escape on the form (Rules 13, 13a, 13c). A changed
         // "Title" left by "Cancel": the window closes with no question
         // (settled: a question is raised by the press itself, before the
         // window goes; the Escape below, read the same way, is the
@@ -816,7 +1038,7 @@ test.describe('review setup & review forms', () => {
         await forms.openWindowTab('Review Form');
         await expect(forms.titleInput).toHaveValue(title, {timeout: 30_000});
 
-        // Escape in the "Title" box (Rule 13a): with the cursor in the box,
+        // Escape in the "Title" box (Rule 13c): with the cursor in the box,
         // the title unchanged and then changed to "Method check, draft",
         // Escape asks nothing and the window stays open. Settled: the
         // window's Escape handler runs on the key's release, asking (a
@@ -852,9 +1074,19 @@ test.describe('review setup & review forms', () => {
         await pastLegacyModalCleanup(page);
         await expect(forms.formWindow()).toBeVisible();
         await expect(forms.titleInput).toHaveValue(`${title}, draft`);
+        // The "Preview Form" tab asks the same; declined, "Review Form"
+        // stays the open tab with the changed title.
+        asked.answerNext('dismiss');
+        await forms.windowTab('Preview Form').click();
+        await expect.poll(() => asked.messages.slice(askedBeforeDecline), {timeout: 30_000}).toEqual([UNSAVED_QUESTION, UNSAVED_QUESTION]);
+        await waitForJQueryIdle(page);
+        await expect(forms.windowTab('Review Form')).toHaveAttribute('aria-selected', 'true');
+        await expect(forms.windowTab('Preview Form')).toHaveAttribute('aria-selected', 'false');
+        await expect(forms.titleInput).toBeVisible();
+        await expect(forms.titleInput).toHaveValue(`${title}, draft`);
         await forms.cancelFormWindow();
         await waitForJQueryIdle(page);
-        expect(asked.messages.slice(askedBeforeDecline)).toEqual([UNSAVED_QUESTION]);
+        expect(asked.messages.slice(askedBeforeDecline)).toEqual([UNSAVED_QUESTION, UNSAVED_QUESTION]);
         await expect(forms.row(title)).toHaveCount(1);
         await expect(forms.row(`${title}, draft`)).toHaveCount(0);
         expect(formSaves.count).toBe(0);
@@ -890,7 +1122,23 @@ test.describe('review setup & review forms', () => {
         await expect(forms.previewForm).not.toContainText(scratch);
         await forms.closeWindow();
 
-        // Leaving the page (Rule 13a): "Edit" once, "Review Form", "Title"
+        // Reloading the page (Rule 13e): "Title" changed and left (the
+        // window's heading pressed), the page reloaded with the window
+        // open: the browser's own leave-page question, accepted; the list
+        // still reads "Method check" and nothing was posted.
+        await forms.openFormEdit(title);
+        await forms.openWindowTab('Review Form');
+        await expect(forms.titleInput).toHaveValue(title, {timeout: 30_000});
+        await forms.titleInput.fill(`${title}, draft`);
+        await forms.windowHeading().click();
+        const askedBeforeReload = asked.messages.length;
+        await settings.reloadAndOpen('Review Forms');
+        expect(asked.types.slice(askedBeforeReload)).toEqual(['beforeunload']);
+        await expect(forms.row(title)).toHaveCount(1, {timeout: 30_000});
+        await expect(forms.row(`${title}, draft`)).toHaveCount(0);
+        expect(formSaves.count).toBe(1);
+
+        // Leaving the page (Rule 13e): "Edit" once, "Review Form", "Title"
         // changed to "Method check, draft" and left (the form notices a
         // change on blur), then the address of Settings › Website typed
         // with the window open: the browser's own leave-page question (a
@@ -944,19 +1192,19 @@ test.describe('review setup & review forms', () => {
         const tag = makeTag('s7', testInfo);
         const title = 'Method check';
         const items = ['Is the method sound?', 'Other remarks'];
-        // The Reviewer's open request carries the form; a second Reviewer's
-        // free-form review is already submitted (`completed`, no form: on a
-        // press it takes no recommendation); a spare reviewer for the Add
-        // Reviewer control at the end.
+        // The Reviewer's open request carries the form, and so does a second
+        // Reviewer's submitted review (a seeded one refuses a form with a
+        // required item, so none is); a spare reviewer for the Add Reviewer
+        // control at the end.
         const {manager, reviewers: [carrier, completed], spare, submissionId} = await seedPress(ompApi, tag, {
             reviewForms: [{
                 title,
                 elements: [
-                    {question: items[0], type: 'radiobuttons', required: true, options: ['Yes', 'No']},
+                    {question: items[0], type: 'radiobuttons', options: ['Yes', 'No']},
                     {question: items[1], type: 'textarea'},
                 ],
             }],
-            reviewers: [{status: 'accepted', reviewForm: title}, {status: 'completed'}],
+            reviewers: [{status: 'accepted', reviewForm: title}, {status: 'completed', reviewForm: title}],
             spare: true,
         });
         const page = await (await asUser(manager)).newPage();
@@ -964,9 +1212,9 @@ test.describe('review setup & review forms', () => {
         const forms = settings.forms;
         await settings.goto('Review Forms');
 
-        // In Review 1; "Copy" and "Preview" only.
+        // In Review 1, Completed 1; "Copy" and "Preview" only.
         const row = forms.row(title).first();
-        expect(await forms.rowCounts(row)).toEqual({inReview: 1, completed: 0});
+        expect(await forms.rowCounts(row)).toEqual({inReview: 1, completed: 1});
         await expect(forms.activeBox(row)).toBeChecked();
         let controls = await forms.rowControls(row);
         await expect(forms.control(controls, 'Copy')).toBeVisible();
@@ -974,13 +1222,22 @@ test.describe('review setup & review forms', () => {
         await expect(forms.control(controls, 'Edit')).toHaveCount(0);
         await expect(forms.control(controls, 'Delete')).toHaveCount(0);
 
-        // "Preview": the window headed "Preview" on "Preview Form", the other two greyed.
+        // "Preview": the window headed "Preview" on "Preview Form", the other two greyed:
+        // pressing them leaves "Preview Form" the open tab.
         await forms.control(controls, 'Preview').click();
         await expect(forms.windowHeading()).toHaveText('Preview', {timeout: 30_000});
         await expect(forms.windowTab('Preview Form')).toHaveAttribute('aria-selected', 'true', {timeout: 30_000});
         await expect(forms.windowTab('Review Form')).toHaveAttribute('aria-disabled', 'true');
         await expect(forms.windowTab('Form Items')).toHaveAttribute('aria-disabled', 'true');
-        await expect(forms.previewForm).toContainText(`${items[0]}*`);
+        await expect(forms.previewForm).toContainText(items[0]);
+        for (const name of ['Review Form', 'Form Items']) {
+            await forms.pressGreyedWindowTab(name);
+            await waitForJQueryIdle(page);
+            await expect(forms.windowTab(name)).toHaveAttribute('aria-selected', 'false');
+            await expect(forms.windowTab('Preview Form')).toHaveAttribute('aria-selected', 'true');
+        }
+        await expect(forms.previewForm).toBeVisible();
+        await expect(forms.previewForm).toContainText(items[1]);
         await forms.closeWindow();
 
         // "Copy" › "OK": a second, unticked row at the bottom with "Edit" and
@@ -1028,6 +1285,15 @@ test.describe('review setup & review forms', () => {
         await forms.activeBox(forms.row(title).first()).click();
         await forms.answerConfirm(DEACTIVATE_FORM, 'OK');
         await expect(forms.savedNotice()).toBeVisible({timeout: 30_000});
+        await expect(forms.activeBox(forms.row(title).first())).not.toBeChecked();
+
+        // The completed request after the deactivation: "OK" in its "Edit"
+        // window leaves the form on the review, still "Completed" 1.
+        workflow = await openEditorial(page, tag, submissionId);
+        editModal = await openEditReview(page, reviewerRow(workflow, completed.name));
+        await saveEditReview(editModal);
+        await settings.goto('Review Forms');
+        expect(await forms.rowCounts(forms.row(title).first())).toEqual({inReview: 1, completed: 1});
         await expect(forms.activeBox(forms.row(title).first())).not.toBeChecked();
 
         // The Reviewer's step 3 still shows "Method check" with its items
@@ -1193,34 +1459,478 @@ test.describe('review setup & review forms', () => {
         expect(await forms.rowCounts(forms.row(title).first())).toEqual({inReview: 0, completed: 1});
 
         // The round status opens with the minimum line; control: with the
-        // review submitted and not yet marked complete, the line under it
-        // does not read the "confirmed" sentence.
-        let workflow = await openEditorial(page, tag, submissionId);
+        // review submitted and not yet confirmed, the line under it does
+        // not read the "confirmed" sentence.
+        const workflow = await openEditorial(page, tag, submissionId);
         await expectRoundStatusOpensWith(workflow, 1, MINIMUM);
         await expect.poll(async () => (await roundStatusLines(workflow, 1)).length, {timeout: 15_000}).toBeGreaterThan(1);
         await expect(roundStatusBox(workflow, 1).getByText(STATUS.minimumConfirmed, {exact: true})).toHaveCount(0);
 
         // "Read Review": the row reads "Review Submitted"; the window shows
         // both items with their answers, the unticked one included.
-        await expect(reviewerRow(workflow, reviewer.name)).toContainText('Review Submitted');
-        let readModal = await openReadReview(page, workflow, reviewer.name);
-        await expect(readModal.getByText(items[0]).first()).toBeVisible();
-        await expect(readModal.getByText(items[1]).first()).toBeVisible();
-        await expect(readModal.getByText(remark).first()).toBeVisible();
-        const details = await reviewDetailsText(readModal);
-        const firstAt = details.indexOf(items[0]);
-        const secondAt = details.indexOf(items[1]);
-        expect(firstAt).toBeGreaterThanOrEqual(0);
-        expect(details.indexOf('Yes', firstAt)).toBeGreaterThan(firstAt);
-        expect(details.indexOf('Yes', firstAt)).toBeLessThan(secondAt);
-        expect(details.indexOf(remark, secondAt)).toBeGreaterThan(secondAt);
+        const row = reviewerRow(workflow, reviewer.name);
+        await expect(row).toContainText('Review Submitted');
+        const review = await new ReadReviewWindow(page).openFromRow(row);
+        await expect(review.question(items[0]).getByRole('radio', {name: 'Yes', exact: true})).toBeChecked();
+        await expect(review.question(items[0]).getByRole('radio', {name: 'No', exact: true})).not.toBeChecked();
+        await expect(review.answerBox(items[1])).toHaveValue(remark);
 
-        // "Mark as Complete" and its confirmation: the round status keeps
-        // its first line and the round's own line reads the "confirmed"
-        // sentence.
-        await markReviewComplete(page, readModal);
-        await closeReadReview(page, workflow, readModal, reviewer.name, 'Complete');
+        // "Confirm": the row reads "Complete"; the round status keeps its
+        // first line, with the "confirmed" sentence as the line under it.
+        await review.confirm();
+        await expect(row).toContainText('Complete', {timeout: 30_000});
+        await expect(row).not.toContainText('Review Submitted');
+        await expectRoundStatusLines(workflow, 1, [MINIMUM, STATUS.minimumConfirmed]);
+    });
+
+    test('S14: deciding below the minimum of confirmed reviews', async ({asUser, ompApi}, testInfo) => {
+        test.slow();
+        test.setTimeout(300_000);
+        const tag = makeTag('s14', testInfo);
+        const MINIMUM = minimumLine(2);
+        const {manager, author, reviewers: [first, second], submissionId} = await seedPress(ompApi, tag, {
+            review: {numReviewsPerSubmission: 2},
+            reviewers: [{status: 'completed'}, {status: 'declined'}],
+        });
+        // A second monograph in its second round, whose two reviews there
+        // are submitted and confirmed.
+        const confirmed = {status: 'completed', confirmed: true};
+        const laterId = await seedMonograph(ompApi, tag, {
+            submitter: author,
+            title: `Second round ${tag}`,
+            rounds: [
+                [{username: first.username, status: 'completed'}],
+                [{username: first.username, ...confirmed}, {username: second.username, ...confirmed}],
+            ],
+        });
+        const page = await (await asUser(manager)).newPage();
+        const desk = new DecisionWorkflow(page, tag);
+        const question = desk.minimumReviewsDialog();
+
+        // The first review confirmed: the minimum line with a second line
+        // under it; after "Read Review" › "Confirm" the row reads
+        // "Complete" and the minimum line stands alone.
+        let workflow = await openEditorial(page, tag, submissionId);
+        await expectRoundStatusOpensWith(workflow, 1, MINIMUM);
+        await expect.poll(async () => (await roundStatusLines(workflow, 1)).length, {timeout: 15_000}).toBe(2);
+        const firstRow = reviewerRow(workflow, first.name);
+        const review = await new ReadReviewWindow(page).openFromRow(firstRow);
+        await review.confirm();
+        await expect(firstRow).toContainText('Complete', {timeout: 30_000});
+        await expectRoundStatusLines(workflow, 1, [MINIMUM]);
+
+        // The question, left: three decisions open the same window;
+        // "Cancel" stays on the submission, the round status as before.
+        for (const label of ['Request Revisions', 'Accept Submission', 'Create New Review Round']) {
+            await pastWindowCloseSlot(page);
+            await desk.pressExpectingMinimumDialog(label);
+            await expect(question).toContainText(MINIMUM_NOT_MET);
+            await desk.answerMinimumDialog('Cancel');
+            await desk.expectPageTitle('External Review (Round 1)');
+            await expect(requestRevisionsChoice(page)).toHaveCount(0);
+            await expectRoundStatusLines(workflow, 1, [MINIMUM]);
+        }
+
+        // "Decline Submission" opens its own page at once, without the
+        // window (bounded by that page's heading; the three presses above
+        // are the control). Left unrecorded.
+        await pastWindowCloseSlot(page);
+        await desk.frame.actionButton('Decline Submission').click();
+        await expect(page.getByRole('heading', {level: 1, name: /Decline Submission/})).toBeVisible({timeout: 30_000});
+        await expect(page).toHaveURL(/\/decision\/record\//);
+        await expect(question).toHaveCount(0);
         workflow = await openEditorial(page, tag, submissionId);
-        await expectRoundStatusOpensWith(workflow, 1, MINIMUM, STATUS.minimumConfirmed);
+        await expectRoundStatusLines(workflow, 1, [MINIMUM]);
+
+        // The declined request confirmed (on a press once a file is under
+        // "Reviewer Files"): the row keeps reading "Request Declined" and
+        // the minimum line still stands alone.
+        const declinedRow = reviewerRow(workflow, second.name);
+        await expect(declinedRow).toContainText('Request Declined');
+        const details = await new ReadReviewWindow(page).openFromMenu(declinedRow);
+        const fileName = `review-${tag}.txt`;
+        await details.uploadFile({name: fileName, mimeType: 'text/plain', buffer: Buffer.from('A late note.')}, fileName);
+        await details.confirm();
+        workflow = await openEditorial(page, tag, submissionId);
+        await expect(reviewerRow(workflow, second.name)).toContainText('Request Declined');
+        await expectRoundStatusLines(workflow, 1, [MINIMUM]);
+
+        // The question, passed: "Yes, Continue" opens the choice "Require
+        // New Review Round"; the first option kept and the decision
+        // recorded, the round status reads the minimum line and "Revisions
+        // have been requested.".
+        await desk.pressExpectingMinimumDialog('Request Revisions');
+        await desk.answerMinimumDialog('Yes, Continue');
+        const choice = requestRevisionsChoice(page);
+        await expect(revisionsOption(choice, REVISIONS_OPTIONS.sameRound)).toBeChecked({timeout: 30_000});
+        await expect(revisionsOption(choice, REVISIONS_OPTIONS.newRound)).not.toBeChecked();
+        await choice.getByRole('button', {name: 'Next', exact: true}).click();
+        await expect(page.getByRole('heading', {level: 1, name: /Request Revisions/})).toBeVisible({timeout: 30_000});
+        await walkDecisionWizard(page);
+        workflow = await openEditorial(page, tag, submissionId);
+        await expectRoundStatusLines(workflow, 1, [MINIMUM, STATUS.revisionsRequested]);
+
+        // Control: on the second monograph's round 2 the minimum is met
+        // (its box opens with the minimum line), and "Request Revisions"
+        // opens the choice at once, without the question.
+        workflow = await openEditorial(page, tag, laterId);
+        await desk.expectPageTitle('External Review (Round 2)');
+        await expectRoundStatusLines(workflow, 2, [MINIMUM, STATUS.minimumConfirmed]);
+        await desk.frame.actionButton('Request Revisions').click();
+        await expect(choice.getByText('Require New Review Round')).toBeVisible({timeout: 30_000});
+        await expect(revisionsOption(choice, REVISIONS_OPTIONS.sameRound)).toBeVisible();
+        await expect(question).toHaveCount(0);
+
+        // An earlier round: "Review Round 1" reads that the submission has
+        // moved on, with no minimum line (round 2's, just read, is the
+        // control).
+        workflow = await openEditorial(page, tag, laterId);
+        await desk.expectPageTitle('External Review (Round 2)');
+        await selectRound(workflow, 1);
+        await expect(primaryRegion(workflow).getByText(STATUS.advancedToNextRound)).toBeVisible({timeout: 30_000});
+        await expect(primaryRegion(workflow).getByText(/Minimum number of confirmed reviews required/)).toHaveCount(0);
+    });
+
+    test('S15: automatic reminders before a due date', async ({asUser, ompApi, pkpMail, browser, baseURL}, testInfo) => {
+        test.slow();
+        test.setTimeout(300_000);
+        const tag = makeTag('s15', testInfo);
+        const silentTag = makeTag('s15b', testInfo);
+        const press = {manager: `mgr${tag}`, author: `au${tag}`};
+        const contact = {contactName: `Contact ${tag}`, contactEmail: `contact${tag}@mail.test`};
+        const weeks = {numWeeksPerResponse: 1, numWeeksPerReview: 1};
+        const [unanswered, accepted, declined, revising, earlier] = [
+            ['ra', 'Ada'], ['rb', 'Ben'], ['rc', 'Cleo'], ['rd', 'Dan'], ['re', 'Eve'],
+        ].map(([key, given]) => externalReviewer(tag, key, given));
+        await ompApi.createContext({
+            tag,
+            context: contact,
+            review: {
+                ...weeks,
+                reviewerAccessKeysEnabled: true,
+                numDaysBeforeReviewResponseReminderDue: 14,
+                numDaysBeforeReviewSubmitReminderDue: 14,
+            },
+            users: [
+                {username: press.manager, roles: ['manager']},
+                {username: press.author, roles: ['author']},
+                ...[unanswered, accepted, declined, revising, earlier].map((r) => r.user),
+            ],
+        });
+        const submissionId = await seedMonograph(ompApi, tag, {
+            submitter: press.author,
+            title: `Monograph ${tag}`,
+            rounds: [[
+                {username: unanswered.username, status: 'invited'},
+                {username: accepted.username, status: 'accepted'},
+                {username: declined.username, status: 'declined'},
+            ]],
+        });
+        await seedMonograph(ompApi, tag, {
+            submitter: press.author,
+            title: `Revising ${tag}`,
+            decisions: ['requestRevisions'],
+            rounds: [[{username: revising.username, status: 'invited'}]],
+        });
+        await seedMonograph(ompApi, tag, {
+            submitter: press.author,
+            title: `Second round ${tag}`,
+            rounds: [[{username: earlier.username, status: 'invited'}], []],
+        });
+        // The second press: the same deadlines, all four sliders at "No
+        // reminder set", one unanswered request.
+        const silent = externalReviewer(silentTag, 'rf', 'Fay');
+        await ompApi.createContext({
+            tag: silentTag,
+            review: weeks,
+            users: [{username: `au${silentTag}`, roles: ['author']}, silent.user],
+        });
+        await seedMonograph(ompApi, silentTag, {
+            submitter: `au${silentTag}`,
+            title: `Monograph ${silentTag}`,
+            rounds: [[{username: silent.username, status: 'invited'}]],
+        });
+
+        // The daily task, for the test's own two presses only; its emails
+        // have been sent when the call answers.
+        const runBoth = async () => {
+            await ompApi.runTask({task: 'reviewReminder', context: tag});
+            await ompApi.runTask({task: 'reviewReminder', context: silentTag});
+        };
+        await runBoth();
+
+        // The unanswered request: one reminder, from the press's principal
+        // contact; its link opens the request with no sign-in.
+        const reminder = await pkpMail.find({to: unanswered.email, subject: REQUEST_REMINDER});
+        expect(reminder.Subject).toBe(REQUEST_REMINDER);
+        expect(reminder.From).toMatchObject({Address: contact.contactEmail, Name: contact.contactName});
+        const outside = await signedOutPage(browser, baseURL);
+        await outside.goto(oneClickLink((await pkpMail.fullMessage(reminder.ID)).HTML));
+        const wizard = pressWizard(outside, tag);
+        await wizard.expectOpen(`Monograph ${tag}`);
+        await wizard.expectStep(1);
+        await expect(wizard.acceptButton).toBeVisible();
+
+        // The accepted request's reminder, and after "Request Revisions"
+        // the fourth Reviewer's, the same email as the first's.
+        const due = await pkpMail.find({to: accepted.email, subject: REVIEW_REMINDER});
+        expect(due.Subject).toBe(REVIEW_REMINDER);
+        const afterRevisions = await pkpMail.find({to: revising.email, subject: REQUEST_REMINDER});
+        expect(afterRevisions.Subject).toBe(REQUEST_REMINDER);
+
+        // The editor's screens: the "Activity Log" has the line for the
+        // first and the second Reviewer and not for the third (read off the
+        // same loaded list); the first's "History" lists "Reminder".
+        const page = await (await asUser(press.manager)).newPage();
+        const workflow = await openEditorial(page, tag, submissionId);
+        const history = await openHistory(page, reviewerRow(workflow, unanswered.name));
+        await expect(historyLines(history).filter({hasText: /Reminder\s*$/})).toHaveCount(1);
+        await closeLegacyWindow(page, history);
+        const log = new ActivityLogWindow(page, new WorkflowPage(page, tag));
+        await pastWindowCloseSlot(page);
+        await log.open();
+        await expect
+            .poll(async () => (await log.historyLines()).map((line) => line.event).filter((event) => event.includes('automatic reminder')).sort(), {timeout: 30_000})
+            .toEqual([unanswered, accepted].map((r) => `An automatic reminder email was sent to to ${r.name} regarding their review assignment`).sort());
+
+        // A second run: no further email for the three reminded ones.
+        // Control: after both runs the third (declined), the fifth (an
+        // earlier round) and the sixth (every slider at "No reminder set")
+        // have none (the reminded ones' single email, counted the same way
+        // after the same runs, is the control; the run's emails are sent
+        // when it answers).
+        await runBoth();
+        for (const reviewer of [unanswered, accepted, revising]) {
+            expect(await pkpMail.count({to: reviewer.email}), `${reviewer.name} has one email`).toBe(1);
+        }
+        for (const reviewer of [declined, earlier, silent]) {
+            expect(await pkpMail.count({to: reviewer.email}), `${reviewer.name} has no email`).toBe(0);
+        }
+    });
+
+    test('S16: guidance in two languages', async ({asUser, ompApi}, testInfo) => {
+        test.slow();
+        test.setTimeout(300_000);
+        const tag = makeTag('s16', testInfo);
+        const EXTERNAL = GUIDELINE_BOXES.external.setting;
+        const english = 'Judge the method first.';
+        const french = "Évaluez d'abord la méthode.";
+        const policy = 'Declare any funding link.';
+        const {manager, reviewers: [reviewer], submissionId} = await seedPress(ompApi, tag, {
+            context: TWO_LANGUAGES,
+            reviewers: [{status: 'accepted'}],
+        });
+        const page = await (await asUser(manager)).newPage();
+        const settings = new PressReviewSettingsPage(page, tag);
+        const guidance = settings.guidance;
+        await settings.goto('Reviewer Guidance');
+
+        // The switch: "French" beside "English" at the top, each of the
+        // three boxes once; the globe reads "0/2 languages completed".
+        // "French" opens a second box headed "French" to the right of each;
+        // pressed again, they are hidden.
+        await expect(guidance.languages()).toHaveCount(2);
+        await expect(guidance.languages().filter({hasText: 'English'})).toHaveCount(1);
+        await expect(guidance.languageSwitch('French')).toBeVisible();
+        await expect(guidance.richBoxes()).toHaveCount(3);
+        await expect(guidance.twinBoxes('fr_CA')).toHaveCount(0);
+        await guidance.expectLanguagesCompleted(EXTERNAL, '0/2 languages completed');
+        await guidance.showLanguage('French', 'fr_CA');
+        await expect(guidance.richBoxes()).toHaveCount(6);
+        await expect(guidance.twinBoxes('fr_CA')).toHaveCount(3);
+        for (const setting of [GUIDELINE_BOXES.internal.setting, EXTERNAL, 'competingInterests']) {
+            await expect(guidance.richHeading(setting, 'fr_CA')).toContainText('French');
+            expect(await guidance.twinIsRightOf(setting, 'fr_CA'), `${setting}: the French box is to the right`).toBe(true);
+        }
+        await guidance.showLanguage('French', 'fr_CA', false);
+        await expect(guidance.richBoxes()).toHaveCount(3);
+
+        // One language each: the French guidelines, the English policy.
+        await guidance.showLanguage('French', 'fr_CA');
+        await guidance.typeInto(EXTERNAL, french, {locale: 'fr_CA'});
+        await guidance.typeInto('competingInterests', policy);
+        await guidance.save();
+        await guidance.expectLanguagesCompleted(EXTERNAL, '1/2 languages completed');
+        await guidance.expectLanguagesCompleted('competingInterests', '1/2 languages completed');
+
+        // The Reviewer's screens in French: step 1's link opens the
+        // policy in the main language, step 2 shows the French guidelines.
+        const reviewerPage = await (await asUser(reviewer.username)).newPage();
+        const wizard = pressWizard(reviewerPage, tag);
+        const step2 = reviewerPage.locator('#reviewStep2Form');
+        await reviewerPage.goto(wizardAddress(tag, 'fr_CA', submissionId));
+        await wizard.expectStep(1);
+        await expect(reviewerPage.locator('html')).toHaveAttribute('lang', /^fr/);
+        await reviewerPage.locator('#reviewStep1Form a[id*="ompetingInterest"]').click();
+        const policyWindow = reviewerPage.getByRole('dialog').filter({hasText: policy});
+        await expect(policyWindow).toBeVisible({timeout: 30_000});
+        await wizard.closeDialog(policyWindow);
+        await stepSubmit(reviewerPage, 1).click();
+        await wizard.expectStep(2);
+        await expect(step2).toContainText(french);
+
+        // In English, step 2 shows the French text, the only one filled.
+        await reviewerPage.goto(wizardAddress(tag, 'en', submissionId));
+        await wizard.expectStep(2);
+        await expect(step2).toContainText('Reviewer Guidelines');
+        await expect(step2).toContainText(french);
+
+        // Both languages: the English text added and saved; reloaded, the
+        // two boxes hold the two texts and the globe reads "2/2 …".
+        await guidance.typeInto(EXTERNAL, english);
+        await guidance.save();
+        await settings.reloadAndOpen('Reviewer Guidance');
+        await guidance.showLanguage('French', 'fr_CA');
+        await guidance.expectText(EXTERNAL, english);
+        await guidance.expectText(EXTERNAL, french, {locale: 'fr_CA'});
+        await guidance.expectLanguagesCompleted(EXTERNAL, '2/2 languages completed');
+
+        // The Reviewer's step 2 reads each language's own text.
+        await reviewerPage.goto(wizardAddress(tag, 'en', submissionId));
+        await wizard.expectStep(2);
+        await expect(step2).toContainText(english);
+        await expect(step2).not.toContainText(french);
+        await reviewerPage.goto(wizardAddress(tag, 'fr_CA', submissionId));
+        await wizard.expectStep(2);
+        await expect(step2).toContainText(french);
+        await expect(step2).not.toContainText(english);
+
+        // Control: on the seeded press, with one form language, no
+        // "French" at the top and every box once.
+        const seededPage = await (await asUser('manager.maya')).newPage();
+        const seeded = new PressReviewSettingsPage(seededPage, PK);
+        await seeded.goto('Reviewer Guidance');
+        await expect(seeded.guidance.richBoxes()).toHaveCount(3);
+        await expect(seeded.guidance.languageSwitch('French')).toHaveCount(0);
+        await expect(seeded.guidance.languages()).toHaveCount(0);
+        await expect(seeded.guidance.twinBoxes('fr_CA')).toHaveCount(0);
+    });
+
+    test('S17: a review form in two languages', async ({asUser, ompApi}, testInfo) => {
+        test.slow();
+        test.setTimeout(300_000);
+        const tag = makeTag('s17', testInfo);
+        const title = 'Method check';
+        const {manager, reviewers: [reviewer], submissionId} = await seedPress(ompApi, tag, {
+            context: TWO_LANGUAGES,
+            reviewForms: [{
+                title: {en: title, fr_CA: 'Grille de méthode'},
+                elements: [
+                    {
+                        question: {en: 'Is the method sound?', fr_CA: 'La méthode est-elle solide ?'},
+                        type: 'radiobuttons',
+                        options: {en: ['Yes', 'No'], fr_CA: ['Oui', 'Non']},
+                    },
+                    {question: {en: 'Other remarks'}, type: 'textarea'},
+                ],
+            }],
+            reviewers: [{status: 'accepted', reviewForm: title}],
+        });
+        const page = await (await asUser(manager)).newPage();
+        const settings = new PressReviewSettingsPage(page, tag);
+        const forms = settings.forms;
+        await settings.goto('Review Forms');
+        await recordNotices(page);
+
+        // The French box: with the caret in "Title" a second box opens
+        // under it with a grey "French" inside; both texts are saved.
+        const titleFrench = forms.titleTwin('fr_CA');
+        await forms.openCreateForm();
+        await forms.titleInput.click();
+        await expect(titleFrench).toBeVisible({timeout: 30_000});
+        await expect(titleFrench).toHaveAttribute('placeholder', 'French');
+        await expect(titleFrench).toHaveValue('');
+        await forms.titleInput.fill('Style check');
+        await titleFrench.fill('Grille de style');
+        const formAt = await pageNow(page);
+        expect(await forms.saveAndCloseFormWindow()).toBe(200);
+        await expect.poll(async () => (await noticesShownSince(page, formAt)).texts, {timeout: 30_000}).toContain(SAVED);
+        await expect(forms.row('Style check')).toHaveCount(1, {timeout: 30_000});
+
+        // A new "Response Options" row: "Item" has its French box while the
+        // caret is in it; the row "Add Item" adds has the one box, and its
+        // French box opens once the row is fixed and its text pressed.
+        await forms.openFormEdit('Style check');
+        await forms.openWindowTab('Form Items');
+        await forms.openCreateItem();
+        await forms.awaitItemWindowReady();
+        await forms.itemQuestionFrame('en').contentFrame().locator('body').click();
+        await expect(forms.itemQuestionFrame('fr_CA')).toBeVisible({timeout: 30_000});
+        await expect(forms.itemQuestionTwinLabel('fr_CA')).toHaveText(/French/);
+        await forms.typeItemQuestion('Is the style clear?', 'en');
+        await forms.typeItemQuestion('Le style est-il clair ?', 'fr_CA');
+        await forms.itemWindowHeading().click();
+        await forms.itemTypeSelect.selectOption({label: RADIO_TYPE});
+        await forms.itemAddOptionLink.click();
+        await expect(forms.openOptionBox('en')).toHaveCount(1, {timeout: 30_000});
+        await waitForJQueryIdle(page);
+        await forms.openOptionBox('en').click();
+        await forms.openOptionBox('en').fill('Clear');
+        await expect(forms.openOptionBox('fr_CA')).toHaveCount(0);
+        await forms.openOptionBox('en').press('Enter');
+        await waitForJQueryIdle(page);
+        await forms.openResponseOption('Clear');
+        await expect(forms.openOptionBox('fr_CA')).toBeVisible({timeout: 30_000});
+        await forms.openOptionBox('fr_CA').fill('Clair');
+        await forms.openOptionBox('fr_CA').press('Enter');
+        await waitForJQueryIdle(page);
+        await expect(forms.responseOptionLabels()).toHaveText(['Clear']);
+        const itemAt = await pageNow(page);
+        await forms.saveOpenItem();
+        await expect.poll(async () => (await noticesShownSince(page, itemAt)).texts, {timeout: 30_000}).toContain(SAVED);
+        await expect(forms.itemRow('Is the style clear?')).toHaveCount(1);
+        await forms.closeWindow();
+
+        // The Reviewer's screens in French: title, question and options in
+        // French, the item with no French text in the main language.
+        const reviewerPage = await (await asUser(reviewer.username)).newPage();
+        const wizard = pressWizard(reviewerPage, tag);
+        const step3 = wizard.step3Form;
+        const expectForm = async ({shown, options, absent}) => {
+            for (const text of shown) {
+                await expect(step3).toContainText(text);
+            }
+            await expect(step3.getByRole('radio')).toHaveCount(options.length);
+            for (const option of options) {
+                await expect(wizard.formRadio(option)).toBeVisible();
+            }
+            await expect(formSection(wizard, 'Other remarks').locator('textarea')).toBeVisible();
+            for (const text of absent) {
+                await expect(step3).not.toContainText(text);
+            }
+        };
+        await reviewerPage.goto(wizardAddress(tag, 'fr_CA', submissionId));
+        await wizard.expectStep(1);
+        await stepSubmit(reviewerPage, 1).click();
+        await wizard.expectStep(2);
+        await stepSubmit(reviewerPage, 2).click();
+        await wizard.expectStep(3);
+        await expectForm({
+            shown: ['Grille de méthode', 'La méthode est-elle solide ?', 'Other remarks'],
+            options: ['Oui', 'Non'],
+            absent: [title, 'Is the method sound?'],
+        });
+
+        // In English, the main language's texts.
+        await reviewerPage.goto(wizardAddress(tag, 'en', submissionId));
+        await wizard.expectStep(3);
+        await expectForm({
+            shown: [title, 'Is the method sound?', 'Other remarks'],
+            options: ['Yes', 'No'],
+            absent: ['Grille de méthode', 'La méthode est-elle solide ?'],
+        });
+
+        // Control: on the seeded press, with one form language, the caret
+        // in "Title" opens no second box (read after the time the box above
+        // took to open, bounded by the caret being in the box); "Cancel".
+        const seededPage = await (await asUser('manager.maya')).newPage();
+        const seeded = new PressReviewSettingsPage(seededPage, PK);
+        await seeded.goto('Review Forms');
+        await seeded.forms.openCreateForm();
+        await seeded.forms.titleInput.click();
+        await expect(seeded.forms.titleInput).toBeFocused();
+        await expect(seeded.forms.formFields.locator('input[name^="title["]')).toHaveCount(1);
+        await expect(seeded.forms.titleTwin('fr_CA')).toHaveCount(0);
+        await seeded.forms.cancelFormWindow();
     });
 });

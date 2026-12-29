@@ -387,3 +387,19 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   with `reviewRounds[].files[]`, and "Edit" shows them ticked.
 - **"Log Response" and "Download Review Form"** are refused to a Section Editor, Guest Editor or Funding
   Coordinator who holds no Reviewer role: act as a manager or Editor (U27's spec, Rules 15, 20).
+- **Settings › Workflow › "Review"** has "Setup", "Reviewer Guidance" and "Review Forms" alone: no box about
+  showing reviewers' comments publicly there, in "Add Reviewer" or in "Edit", and no "Reviewer Recommendations"
+  tab. `ReviewSettingsPages.js` is 3.5's own since U29's build, without `main`'s methods for the two.
+- **The daily review reminders** run for one context with the scenario task `reviewReminder` (`runTask()`), which
+  answers once the emails are sent; a request is reminded once, so a second call the same day sends nothing.
+- **A reminder slider** is set with the arrow keys: a second or third mouse drag may not move its handle (U29's
+  spec, A24).
+- **Below a journal's minimum of confirmed reviews**, "Request Revisions", "Accept Submission" and "Create New
+  Review Round" first open "Proceed Without Minimum Confirmed Reviews?" (U29's spec, Rule 8d).
+- **"Reviewer Guidance" with two form languages** keeps the second language's boxes in the page, hidden, and opens
+  them beside the first at the "French" button; count boxes with a visible filter.
+- **A "Response Options" row** has its French box only while the row is open: press its text first. A removed row
+  fades for half a second, and "Save" before that keeps it (U29's spec, A23).
+- **A review form with a required question** cannot be seeded on a reviewer with `status: 'completed'`.
+- **After the script error of U29's A21** a page never comes to rest for the kit's `idle()` and `screen()`: read it
+  with plain polls and take the snapshot last.

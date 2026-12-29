@@ -5,8 +5,7 @@
  * The press's Settings › Workflow › "Review" screen: the shared page object
  * (`shared/playwright/pages/ReviewSettingsPages.js`) with the press-only
  * parts on top (spec docs/specs/U29-review-setup-and-review-forms.md,
- * register OMP1 and OMP2). A press has three side tabs (no "Reviewer
- * Recommendations"), its library tab reads "Press Library", and "Reviewer
+ * register OMP2). Its library tab reads "Press Library", and "Reviewer
  * Guidance" carries two guideline boxes, "Internal Review Guidelines"
  * (setting `internalReviewGuidelines`, read by Internal Reviewers) above
  * "External Review Guidelines" (setting `reviewGuidelines`, the journal's
@@ -74,6 +73,11 @@ class PressReviewerGuidanceForm extends shared.ReviewerGuidanceForm {
     /** The "External Review Guidelines" box's editable body. */
     get externalBody() {
         return this.richBody(GUIDELINE_BOXES.external.setting);
+    }
+
+    /** A guidance box is empty, its editor started (so a saved text would be in). */
+    async expectEmpty(setting) {
+        await this.expectText(setting, '');
     }
 
     async typeInternal(text) {
@@ -322,6 +326,21 @@ class PressReviewSettingsPage extends shared.ReviewSettingsPage {
         await this.sideNav().getByRole('link', {name: 'Workflow', exact: true}).click();
         await this.page.waitForURL(/\/management\/settings\/workflow/, {waitUntil: 'commit'});
         await expect(this.heading).toBeVisible({timeout: 30_000});
+    }
+
+    /**
+     * From a Settings page, press another entry of the sidebar's open
+     * "Settings" group ("Distribution") and wait for its page. A question
+     * the browser asks on the way is the caller's to answer.
+     */
+    async leaveBySidebar(name) {
+        const link = this.sideNav().getByRole('link', {name, exact: true});
+        await expect(this.settingsGroup()).toBeVisible();
+        if (!(await link.isVisible())) {
+            await this.settingsGroup().click();
+        }
+        await link.click();
+        await expect(this.page.getByRole('heading', {name: `${name} Settings`, exact: true})).toBeVisible({timeout: 30_000});
     }
 
     /** The access-denied page's sentence. */
