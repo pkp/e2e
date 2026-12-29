@@ -19,6 +19,7 @@
 const {expect} = require('../support/fixtures.js');
 const {WorkflowPage: WorkflowFrame} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {waitForJQueryIdle, legacyTabLoaded} = require('../../../../shared/playwright/support/legacy.js');
+const {reviewStepSettled} = require('../../../../shared/playwright/pages/ReviewerPages.js');
 const {workflowAddress} = require('../../../../shared/playwright/support/workflow-address.js');
 const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
 
@@ -295,6 +296,8 @@ async function completeReviewAsReviewer(page, contextPath, submissionId, comment
     await expect(acceptButton.or(saveContinue).first()).toBeVisible({
         timeout: 20_000,
     });
+    // A press before "Review Files" is in can be lost (reviewStepSettled).
+    await reviewStepSettled(page, page.locator('#reviewStep1Form'));
     if (await acceptButton.count()) {
         // A privacy-consent checkbox may gate the accept button.
         const consent = page.locator('input[type="checkbox"][name="privacyConsent"]');
@@ -320,6 +323,8 @@ async function completeReviewAsReviewer(page, contextPath, submissionId, comment
     await commentsBody.fill(comment);
     await expect(commentsBody).toContainText(comment);
     await page.getByRole('heading', {name: /^Review:/}).first().click();
+    // So can one before step 3's lists and discussions are in.
+    await reviewStepSettled(page, page.locator('#reviewStep3Form'));
     await page.getByRole('button', {name: 'Submit Review'}).click();
     await expect(
         page.getByText('Are you sure you want to submit this review?')
@@ -368,6 +373,8 @@ async function completeFormReviewAsReviewer(page, contextPath, submissionId, ans
     await expect(acceptButton.or(saveContinue).first()).toBeVisible({
         timeout: 20_000,
     });
+    // A press before "Review Files" is in can be lost (reviewStepSettled).
+    await reviewStepSettled(page, page.locator('#reviewStep1Form'));
     if (await acceptButton.count()) {
         const consent = page.locator('input[type="checkbox"][name="privacyConsent"]');
         if (await consent.count()) {
@@ -388,6 +395,8 @@ async function completeFormReviewAsReviewer(page, contextPath, submissionId, ans
         await expect(box).toHaveValue(answer);
     }
     await page.getByRole('heading', {name: /^Review:/}).first().click();
+    // So can one before step 3's lists and discussions are in.
+    await reviewStepSettled(page, page.locator('#reviewStep3Form'));
     await page.getByRole('button', {name: 'Submit Review'}).click();
     await expect(
         page.getByText('Are you sure you want to submit this review?')

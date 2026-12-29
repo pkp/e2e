@@ -206,6 +206,7 @@ function pressWizard(page, tag) {
  */
 async function walkToStep3(wizard, submissionId) {
     await wizard.goto(submissionId);
+    await wizard.expectStep(1);
     await wizard.saveAndContinueButton.click();
     await wizard.expectStep(2);
     await wizard.continueToStep3Button.click();

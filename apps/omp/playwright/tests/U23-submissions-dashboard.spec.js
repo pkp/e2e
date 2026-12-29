@@ -53,6 +53,7 @@ const {
     reviewDetailsModal, markReviewComplete, saveEditReview, daysFromNow, isoDate,
 } = require('../pages/ReviewerAssignmentPages.js');
 const {waitForLegacyFormSettled} = require('../../../../shared/playwright/support/legacy.js');
+const {reviewStepSettled} = require('../../../../shared/playwright/pages/ReviewerPages.js');
 const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
 
 const PK = 'publicknowledge';
@@ -127,6 +128,8 @@ async function acceptReviewRequest(page, contextPath, submissionId) {
     if (await consent.count()) {
         await consent.check();
     }
+    // A press before "Review Files" is in can be lost (reviewStepSettled).
+    await reviewStepSettled(page, page.locator('#reviewStep1Form'));
     await acceptButton.click();
     await expect(
         page.getByRole('button', {name: 'Continue to Step #3'}).filter({visible: true})
@@ -157,6 +160,8 @@ async function submitAcceptedReview(page, contextPath, submissionId, comment) {
     await commentsBody.fill(comment);
     await expect(commentsBody).toContainText(comment);
     await page.getByRole('heading', {name: /^Review:/}).first().click();
+    // A press before step 3's lists and discussions are in can be lost.
+    await reviewStepSettled(page, page.locator('#reviewStep3Form'));
     await page.getByRole('button', {name: 'Submit Review'}).click();
     await expect(page.getByText('Are you sure you want to submit this review?')).toBeVisible({
         timeout: 30_000,
