@@ -657,6 +657,23 @@ async function fillRichText(page, controlId, text) {
     await expect(body).toContainText(text);
 }
 
+/**
+ * The "Word Count: {n}/{limit}" line under a wizard TinyMCE box, by its
+ * control id; shown where the section sets a word limit. Read it only
+ * after typing: before that it can stand at 0 (U21 A42).
+ */
+function wordCount(page, controlId) {
+    return page
+        .locator('.pkpFormField')
+        .filter({has: page.locator(`#${controlId}_ifr`)})
+        .locator('.pkpFormField--richTextarea__wordLimit');
+}
+
+/** The warning mark (an icon with no name) beside a word count over its limit. */
+function wordCountMark(page, controlId) {
+    return wordCount(page, controlId).locator('svg');
+}
+
 /** The rendered text of a wizard TinyMCE box. */
 function richTextBody(page, controlId) {
     return page.frameLocator(`#${controlId}_ifr`).locator('body');
@@ -958,6 +975,8 @@ module.exports = {
     confirmationHeading,
     copyrightCheckbox,
     fillRichText,
+    wordCount,
+    wordCountMark,
     richTextBody,
     wizardField,
     wizardFieldLabel,

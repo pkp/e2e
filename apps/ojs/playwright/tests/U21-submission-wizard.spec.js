@@ -9,7 +9,8 @@
  *
  * Deliberately NOT covered (register IDs; OMP* and OPS* are the press's
  * and the server's): A1, A2, A3, A4, A6, A7, A8, A9, A10, A12, A14,
- * A15, A16, A17, A18, A19, A21, A22, A23, A24, A25, A26, A27, A28.
+ * A15, A16, A17, A18, A19, A21, A22, A23, A24, A25, A26, A27, A28,
+ * A42.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only (journal-level state runs on scratch journals with throwaway
@@ -1776,7 +1777,9 @@ test.describe('submission wizard', () => {
         await authorSubmissions.findRowByTag(`${tag}w`);
         await authorSubmissions.expectNoRowFor(closedToken);
 
-        // Word limit: on the Alpha draft, a 14-word abstract makes Review's
+        // Word limit: on the Alpha draft, a 14-word abstract typed on
+        // Details shows "Word Count: 14/10" with the warning mark (Rule 7;
+        // never read before the typing, register A42) and makes Review's
         // Details panel report the abstract as too long; Submit is disabled
         // (Rule 13).
         const authorWizard = new SubmissionWizardPage(authorPage, journal.path);
@@ -1785,6 +1788,8 @@ test.describe('submission wizard', () => {
         await authorWizard.uploadFile();
         await authorWizard.continueTo('Details');
         await authorWizard.fillRichText('titleAbstract-abstract-control-en', LONG_ABSTRACT);
+        await expect(authorWizard.wordCount('titleAbstract-abstract-control-en')).toHaveText('Word Count: 14/10');
+        await expect(authorWizard.wordCountMark('titleAbstract-abstract-control-en')).toBeVisible();
         await authorWizard.continueTo('Contributors');
         await authorWizard.continueTo('For the Editors');
         await authorWizard.continueToReview(limited.submissionId);

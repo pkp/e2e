@@ -764,6 +764,23 @@ exports.SubmissionWizardPage = class SubmissionWizardPage extends BasePage {
         await fillTinyMce(this.page, controlId, text);
     }
 
+    /**
+     * The "Word Count: {n}/{limit}" line under a rich-text box of a wizard
+     * form, by its control id; shown where the section sets a word limit.
+     * Read it only after typing: before that it can stand at 0 (U21 A42).
+     */
+    wordCount(controlId) {
+        return this.page
+            .locator('.pkpFormField')
+            .filter({has: this.page.locator(`#${controlId}_ifr`)})
+            .locator('.pkpFormField--richTextarea__wordLimit');
+    }
+
+    /** The warning mark (an icon with no name) beside a word count over its limit. */
+    wordCountMark(controlId) {
+        return this.wordCount(controlId).locator('svg');
+    }
+
     /** Press Submit, confirm the dialog, land on "Submission complete". */
     async submitAndConfirm() {
         const dialog = this.page

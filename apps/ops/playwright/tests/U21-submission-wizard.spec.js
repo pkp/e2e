@@ -16,7 +16,7 @@
  *
  * Not covered (register IDs; PRINCIPLES M3): OPS2, OPS3, OPS4, OPS5, OPS6,
  * OPS7, OPS8, OPS9, OPS10, OPS11, OPS12, A1, A2, A4, A6, A7, A8, A18, A24,
- * A39.
+ * A39, A42.
  *
  * Seeding: scenario endpoints only. Drafts (`submitted: false`) on the
  * read-only `publicknowledge` server for author-only flows; scratch servers
@@ -93,6 +93,8 @@ const {
     confirmationHeading,
     copyrightCheckbox,
     fillRichText,
+    wordCount,
+    wordCountMark,
     richTextBody,
     wizardField,
     wizardFieldLabel,
@@ -1895,7 +1897,9 @@ test.describe('Submission wizard (U21)', () => {
             managerPage.getByRole('radio', {name: 'Doomed', exact: true})
         ).toHaveCount(0);
 
-        // Word limit: on the Alpha draft, a 14-word abstract makes Review's
+        // Word limit: on the Alpha draft, a 14-word abstract typed on
+        // Details shows "Word Count: 14/10" with the warning mark (Rule 7;
+        // never read before the typing, register A42) and makes Review's
         // Details panel report the abstract as too long; Submit is disabled
         // (Rule 13).
         await authorPage.goto(wizardUrl(server.path, limited.submissionId));
@@ -1903,6 +1907,8 @@ test.describe('Submission wizard (U21)', () => {
         await addGalleyFile(authorPage);
         await continueTo(authorPage, STEPS.details);
         await fillRichText(authorPage, CONTROLS.abstract, LONG_ABSTRACT);
+        await expect(wordCount(authorPage, CONTROLS.abstract)).toHaveText('Word Count: 14/10');
+        await expect(wordCountMark(authorPage, CONTROLS.abstract)).toBeVisible();
         await continueTo(authorPage, STEPS.contributors);
         await continueTo(authorPage, STEPS.readers);
         await setRelationStatus(authorPage);
