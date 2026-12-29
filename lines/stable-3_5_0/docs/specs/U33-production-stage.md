@@ -247,8 +247,8 @@ the forms they open belong to the features Purpose names. <sup>q</sup>
      "Draft Files" and "Copyedited Files" with the files they held before,
      with "Send To Production" and "Cancel Copyediting" offered again. The
      return raises no "Assign a copyeditor…" or "Awaiting Copyedits."
-     notice ⚠ [A3](#a3). A submission that was scheduled goes back too and
-     stays "Scheduled"
+     notice ⚠ [A3](#a3). A scheduled submission goes back too, its
+     bubble still reading "Scheduled"
      ([→ a scheduled submission](U24-workflow-screen-and-stage-access.md#done)).
      <sup>v7</sup>
 
@@ -588,9 +588,8 @@ tooling recipe are in the footnote. <sup>s</sup>
 
 2. **Arrive through "Send To Production"** {OJS OMP}
 
-   Given: Editor, on a submission at Copyediting accepted from review,
-   whose "Copyedited Files" list holds one file and whose "Draft Files"
-   list is empty.
+   Given: Editor, assigned to a submission at Copyediting accepted from
+   review, with one file in "Copyedited Files" and none in "Draft Files".
 
    - **The "Production" entry before the decision**: select "Production"
      in the workflow menu: the box "The Production stage has not yet been
@@ -1282,7 +1281,7 @@ The "—" rows: with one, two and three of them listed the box still read "Assig
 **v6** — Live-probed 2026-12-29 on this version (Rule 6, Actors row 4; OJS, OMP, OPS): pressed as every role of the editorial view, the button opened "Title & Abstract" ("Publication: Title & Abstract"; "Preprint: …") and "Production" was as before, with no line in the Activity Log. The landing offered "Schedule For Publication" (OJS), "Publish" (OMP) or "Post" (OPS) to the administrator, the manager and the Editor; to the Section Editor or Moderator, the recommend-only editor and the Layout Editor none of these, though "Save" and "All Versions" stood there (not pressed: *Publish, schedule & versions*). It showed Version 2 on opening, Version 1 after that was chosen under "All Versions", and Version 2 again after a reload. The button was absent in Submission, Review and Copyediting and after a return. On a preprint server whose section has no abstract word limit stored the landing opens under an "Error" window with a technical message and "OK", its form's request answering 500: that is *[Sections](U17-sections.md)*, "Word Count" (its note td20). Code: note k.
 
 <a id="fn-v7"></a>
-**v7** — Live-probed 2026-12-29 on this version (Rules 7, 7a, 9 and 10; OJS and OMP, the decisions of Rules 9 and 10 on OPS): one page, "Notify Authors", and the closing window as quoted; the bubble "Copyediting", both lists with the same files, "Send To Production" and "Cancel Copyediting" offered, no notice box; a scheduled submission still "Scheduled" after the return. With the Author taken off by "Remove", each of the three decisions opened with no page, only "Cancel" and "Record Decision"; no email arrived, the Activity Log had no email line, and the closing text was the same. Code: note g.
+**v7** — Live-probed 2026-12-29 on this version (Rules 7, 7a, 9 and 10; OJS and OMP, the decisions of Rules 9 and 10 on OPS): one page, "Notify Authors", and the closing window as quoted; the bubble "Copyediting", both lists with the same files, "Send To Production" and "Cancel Copyediting" offered, no notice box; a scheduled submission's bubble still "Scheduled" after the return. With the Author taken off by "Remove", each of the three decisions opened with no page, only "Cancel" and "Record Decision"; no email arrived, the Activity Log had no email line, and the closing text was the same. Code: note g.
 
 <a id="fn-v8"></a>
 **v8** — Live-probed 2026-12-29 on this version (Rule 7b; OJS and OMP): after the return, and on submissions never sent to production, the language line, the box "The Production stage has not yet been initiated." and "Participants" alone, with "Assign" for the manager, the Editor and the Section Editor and not for the Layout Editor; after the next "Send To Production" the earlier row with its number and the newly ticked files as new rows. Code: notes a and g.
