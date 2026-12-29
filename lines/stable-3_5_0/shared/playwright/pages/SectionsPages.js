@@ -54,6 +54,7 @@ const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {waitForJQueryIdle, waitForLegacyFormSettled, legacyAnswerApplied} = require('../support/legacy.js');
 const {pressShade} = require('./CustomContentPages.js');
+const {motionEnded} = require('../support/motion.js');
 
 const T = 30_000;
 
@@ -688,8 +689,7 @@ class SectionWindow extends BasePage {
      * Press the back arrow at the window's top ("Close"), answering any
      * question it asks: see `leave`.
      *
-     * @param {() => Promise<any>} press
-     * @param {'accept'|'dismiss'} answer
+     * @param {'accept'|'dismiss'} [answer]
      * @returns {Promise<string[]>}
      */
     async closeByX(answer = 'accept') {
@@ -750,42 +750,6 @@ class SectionWindow extends BasePage {
             this.page.off('dialog', onDialog);
         }
         return asked;
-    }
-
-    /**
-     * Press the back arrow; returns the questions asked (`leaveBy`).
-     *
-     * @param {'accept'|'dismiss'} [answer]
-     * @returns {Promise<string[]>}
-     */
-    async closeByArrow(answer = 'accept') {
-        return this.leaveBy(() => this.closeButton().click(), answer);
-    }
-
-    /**
-     * Press the Escape key, the focus where the last action left it (a tick
-     * box just ticked keeps it); returns the questions asked (`leaveBy`).
-     *
-     * @param {'accept'|'dismiss'} [answer]
-     * @returns {Promise<string[]>}
-     */
-    async closeByEscape(answer = 'accept') {
-        return this.leaveBy(() => this.page.keyboard.press('Escape'), answer); // lint-ok: escape a way out of the window (U17 Fields)
-    }
-
-    /**
-     * Press on the shaded page beside the window, halfway between the
-     * viewport's left edge and the window, once the window has stopped
-     * sliding; returns the questions asked (`leaveBy`).
-     *
-     * @param {'accept'|'dismiss'} [answer]
-     * @returns {Promise<string[]>}
-     */
-    async closeByShade(answer = 'accept') {
-        await motionEnded(this.root());
-        const box = await this.root().boundingBox();
-        if (!box || box.x < 20) throw new Error(`closeByShade: no shaded page left of the window (x ${box && box.x})`);
-        return this.leaveBy(() => this.page.mouse.click(box.x / 2, box.y + box.height / 2), answer);
     }
 }
 
