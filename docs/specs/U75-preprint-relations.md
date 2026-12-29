@@ -109,10 +109,12 @@ answer (Rule 7), in French a code [A12](#a12). <sup>g</sup>
    elsewhere." is ticked; ticking another choice hides it. Hiding does
    not clear it: saving another status keeps the DOI, and the box shows
    it again, after a reload too, as soon as "This preprint has been
-   published elsewhere." is ticked again ⚠ [A3](#a3). The preprint page,
-   the Review step and the "Post the preprint" window read the DOI only
-   with "This preprint has been published elsewhere." (Rules 7 to 9).
-   The Crossref record, which no screen shows, reads it whatever the status (Rule 10).
+   published elsewhere." is ticked again ⚠ [A3](#a3). In "Relations",
+   a hidden value that is not a full web address stops the save instead
+   (Rule 5b). The preprint page, the Review step and the "Post the
+   preprint" window read the DOI only with "This preprint has been
+   published elsewhere." (Rules 7 to 9). The Crossref record, which no
+   screen shows, reads it whatever the status (Rule 10).
    <sup>f</sup> <sup>td6</sup>
 
 ### The "Relations" control
@@ -138,7 +140,12 @@ answer (Rule 7), in French a code [A12](#a12). <sup>g</sup>
      is not a valid URL." and "Jump to next error"; the notice "The form
      was not saved because 1 error(s) were encountered. Please correct
      these errors and try again."; "Save" stays disabled until the box
-     is changed. Nothing is written. <sup>d</sup> <sup>td3</sup>
+     is changed or another choice is ticked. Nothing is written.
+     <sup>d</sup> <sup>td3</sup>
+
+     Another choice ticked then hides the box and its message, but its
+     "Save" is refused as well ⚠ [A13](#a13). With the box emptied first,
+     the other choice is saved. <sup>f-a13</sup>
    - 5c. **Someone the gate refuses** (Actors, "Save a relation"). The
      notice "An unexpected error has occurred. Please reload the page
      and try again.", which does not say why ⚠ [A2](#a2); the panel
@@ -442,6 +449,14 @@ footnote. <sup>s0</sup>
      were encountered. Please correct these errors and try again.", and
      "Save" is disabled ⚠ [A4](#a4). Reload the page and press
      "Relations": the box is empty (Fields; Rule 5b).
+   - **Another answer after the refusal**: type 10.1234/abcd in the box
+     and press "Save": "This is not a valid URL." shows under the box
+     again ⚠ [A4](#a4). Without reloading, empty the box first, because
+     an address left in it stops the next save too ⚠ [A13](#a13). Tick
+     "This preprint has not been published elsewhere." and press "Save":
+     "Saved", and neither "This is not a valid URL." nor "Please correct
+     one error." is left in the panel. Tick "This preprint has been
+     published elsewhere." again: the box shows, empty (Rules 3, 5a, 5b).
    - **Another web address**: type http://example.org/x in the box and
      press "Save": "Saved". "Post": the line reads "This preprint has
      been published.", the word "published" a link to
@@ -568,6 +583,8 @@ Left out of the scenarios above, by reason:
   - A11 (the Review step's "Edit" on the "Relation status" panel; Rule 7)
   - A12 (the question's heading and answers in French, on the wizard, on
     "Review" and in "Relations"; Fields)
+  - A13 (another choice saved in "Relations" while the hidden box holds a
+    DOI written on its own; Rule 5b; scenario 4 empties the box first)
 - **No seed**:
   - "Registration Agency" at "Crossref": the deposited record carrying
     the relation (Settings bullet 2; Rule 10): no deposit or export
@@ -588,8 +605,8 @@ Left out of the scenarios above, by reason:
 
 ## Findings register
 
-Verdicts are the author's judgment (claude, 2026-09-27; addition
-2026-12-24), unreviewed unless an entry notes otherwise; the team settles them on spec review.
+Verdicts are the author's judgment (claude, 2026-09-27; additions
+2026-12-24 and 2026-12-29), unreviewed unless an entry notes otherwise; the team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
@@ -602,6 +619,7 @@ Verdicts are the author's judgment (claude, 2026-09-27; addition
 | [A10](#a10) | After a reload, the wizard's "For Readers" shows the saved relation unticked, and answering again erases the DOI | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [A11](#a11) | The Review step's "Edit" on the "Relation status" panel does nothing | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A12](#a12) | In French, a preprint's required "Relation status" question is headed "submitted for publication", and its answers show as codes | 🐞 | minor | — |
+| [A13](#a13) | After a DOI written on its own, "Relations" refuses every other answer too, for an error in a box it no longer shows | 🐞 | minor | — |
 | [A4](#a4) | "DOI of the published preprint" refuses a DOI written on its own | ❓ | minor | — |
 | [A5](#a5) | The wizard asks whether the preprint was "submitted for publication elsewhere" but offers no answer for it | ❓ | minor | — |
 | [A6](#a6) | Crossref receives the full web address marked as a DOI | ❓ | invisible | — |
@@ -784,6 +802,27 @@ The codes are what any text without a French translation shows
 is a translation of another text. In English the question reads as it
 should.
 Basis: probe, 2026-12-24. <sup>f-a12</sup>
+
+<a id="a13"></a>
+**A13 — After a DOI written on its own, "Relations" refuses every other answer too, for an error in a box it no longer shows** · 🐞 · minor.
+In "Relations" someone ticks "This preprint has been published
+elsewhere.", types "10.1234/abcd" in the DOI box and presses "Save", which
+is refused (Rule 5b). They then tick "This preprint has not been published
+elsewhere." or "This preprint's relations have not been entered.": the box
+and its message go, and "Save" can be pressed. The answer should be saved,
+since it takes no DOI. Instead the hidden DOI is sent with it, the save is
+refused again and nothing is written. The panel now reads "Please correct
+one error." with no box and no message to correct, "Save" is grayed out,
+and "Jump to next error" does nothing. Closing the panel and opening it
+again changes nothing.
+
+The same happens when the DOI was typed and never saved, and to everyone
+who may save a relation. Nothing on screen suggests the ways out: tick
+"This preprint has been published elsewhere." again, empty the box, then
+tick the other answer and press "Save"; or reload the page and answer
+again. A DOI typed as a full web address does not stop the other answer
+from being saved.
+Basis: probe, 2026-12-29. <sup>f-a13</sup>
 
 ---
 
@@ -1327,6 +1366,23 @@ screens in English read as Fields and Rule 7 give them. In ops
 publication", marked fuzzy; `publication.relation.none`,
 `publication.relation.published` and `publication.relation.vorDoi` have an
 empty translation, and `publication.relation.unknown` is not in the file.
+
+<a id="fn-f-a13"></a>
+**f-a13** — Rules 3 and 5b, A13. Live-probed 2026-12-29, two runs on OPS
+`main` (`e3793c3433`), a scratch server, submitted preprints not yet posted
+(kept script `shared/playwright/checks/U75/I1229/i1229.js`): as the Preprint
+Server Manager, the assigned Moderator, the Author and the Site
+Administrator, "10.1234/ik4" refused (400), then "not published elsewhere"
+refused with `relationStatus=1&vorDoi=10.1234/ik4` (400 "This is not a valid
+URL."), the same notice as the first time. As the manager also with "not
+entered" as the second answer, and with the DOI typed and never sent.
+Emptied, the box let the other answer through (200, `vorDoi` empty), and so
+did a reload. A full address typed in its place let it through too and was
+stored with the new status, as A3 says. Cause: `Form.vue` `submitValues()`
+sends every field of the form, a hidden one included, and the error comes
+back for `vorDoi`, which the panel does not render then. The list of "Go to
+{field}: …" buttons, which only a screen reader reads (`FormErrors.vue`), still
+names the box.
 
 ## Reference — entry points & surfaces
 

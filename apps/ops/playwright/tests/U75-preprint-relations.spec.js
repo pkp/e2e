@@ -18,6 +18,8 @@
  *   unexpected-error notice are not asserted.
  * - A4 ❓: S4 types a DOI on its own and reads the refusal the scenario
  *   states; which values should be accepted is not asserted beyond it.
+ * - A13 🐞: S4 empties the box before it saves another answer; the save
+ *   refused with the address left in the hidden box is not asserted.
  * - A9 🐞: no test reads the Review step's line for a question never
  *   answered.
  * - A1, A3, A5, A6, A7, A8, A10, A11: no scenario step here (S5 reaches
@@ -507,6 +509,28 @@ test.describe('preprint relations', () => {
         await frame.expectPageHeading('Title & Abstract');
         await relations.open();
         await relations.expectTicked(TEXT.published);
+        await expect(relations.doiBox()).toHaveValue('');
+
+        // Another answer after the refusal: refused again; without a reload,
+        // the box emptied and "not published elsewhere" saved: "Saved", no
+        // error left in the panel (both read there before, the same way);
+        // "published elsewhere" again: the box, empty (Rules 3, 5a, 5b).
+        const invalidUrlTexts = relations.panel().getByText(TEXT.invalidUrl);
+        const oneErrorTexts = relations.panel().getByText(TEXT.oneError);
+        await relations.typeDoi(BARE_DOI);
+        const refused = await relations.pressSave();
+        expect(refused.ok(), `the refused save answers ${refused.status()}`).toBe(false);
+        await expect(relations.doiError()).toHaveText(TEXT.invalidUrl);
+        await expect(invalidUrlTexts).not.toHaveCount(0);
+        await expect(oneErrorTexts).toHaveCount(1);
+        await relations.typeDoi('');
+        await relations.choose(TEXT.none);
+        await relations.save();
+        await relations.expectTicked(TEXT.none);
+        await expect(invalidUrlTexts).toHaveCount(0);
+        await expect(oneErrorTexts).toHaveCount(0);
+        await relations.choose(TEXT.published);
+        await expect(relations.doiBox()).toBeVisible();
         await expect(relations.doiBox()).toHaveValue('');
 
         // Another web address: "Post" reads "…has been published.", the word
