@@ -17,6 +17,14 @@
  *   File" nor "Save" is pressed on that box's tab afterwards.
  * - A16 🐞: S3's BMP "Logo" refusal reads the form's foot alone, never what
  *   the box shows under it.
+ * - A31 🐞: S3 loads the page again after the saved removal of "Logo" and
+ *   never presses "Restore Original" before that.
+ * - A32 🐞: no test installs a theme built on "Default Theme" or unticks
+ *   "Default Theme".
+ * - A33 🐞: "Journal Summary" is ticked only on a journal with a summary typed.
+ * - A34, A35 🐞: S7 never presses a combined group's ready choice after a
+ *   change, nor reads it after a typed pattern.
+ * - A36 🐞: no test saves a "Custom" pattern for French.
  * - A8, A9, OJS5, OJS6 🐞: no test reaches those states (no "3:05PM"
  *   time, no empty "Custom", never all three organization boxes
  *   unticked, no heading levels read).
@@ -723,6 +731,16 @@ test.describe('appearance & theming', () => {
         await expect(home.logo).toHaveCount(0);
         const gone = await visitor.goto(logoSrc);
         expect(gone && gone.status()).toBe(404);
+
+        // The settings page loaded again: the "Logo" box is empty and shows
+        // "Upload File" (the settled control), with no "Restore Original"
+        // (Fields, the upload boxes).
+        await settings.reload();
+        setup = await settings.open('appearance-setup');
+        await logo.expectUploadOffered(true);
+        await expect(logo.button('Upload File')).toBeVisible();
+        await expect(logo.preview).toHaveCount(0);
+        await expect(logo.restoreButton).toHaveCount(0);
     });
 
     test('S4: the sidebar: blocks placed, ordered, switched off and removed', async ({asUser, ojsApi, visitor}, testInfo) => {

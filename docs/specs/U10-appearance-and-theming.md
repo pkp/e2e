@@ -75,11 +75,16 @@ keyboard's focus, Enter on it opens the file chooser, and the chosen
 picture takes the old one's place. On a box that opened with a saved
 file, removing or replacing that file adds "Restore Original", which
 brings back the saved file and its alternate text; a box that opened
-empty has no "Restore Original". A picture that replaces a saved one
-arrives with an empty "Alternate text" box; saved as it is, the new
-picture has no description. A file of a type the box does not take is
-refused in the box ("You can't upload files of this type.") and nothing
-is sent; after a refusal made with "Upload File", that button and the
+empty has no "Restore Original". After "Remove" and "Save",
+"Restore Original" stays on the box until the page is loaded again.
+Pressed before that reload, it brings back a "Logo", "Homepage Image" or
+"Favicon" whose file is gone: "Save" shows "Saved", but the public pages
+cannot show the picture ⚠ [A31](#a31).
+A picture that replaces a saved one arrives with an empty "Alternate
+text" box; saved as it is, the new picture has no description.
+A file of a type the box does not take is refused in the box ("You
+can't upload files of this type.") and nothing is sent; after a refusal
+made with "Upload File", that button and the
 tab's "Save" stay disabled ⚠ [A7](#a7). The refused file's empty frame
 holds a "Remove file" link that shows only under the pointer; pressing
 it brings "Upload File" back, but "Save" stays disabled ⚠ [A15](#a15).
@@ -271,15 +276,24 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
 
 4b. **Saving while the theme is unticked.** While the theme the journal
     uses is unticked under Settings › Website › "Plugins", the "Theme"
-    list under Settings › Website › "Appearance" › "Theme" is empty
+    list under Settings › Website › "Appearance" › "Theme" has nothing
+    chosen and offers only the other ticked themes, none on PKP's
+    default installation
     ([Plugins management](U62-plugins-management.md#a8)). Pressing
-    "Save" there fails: the request answers 500 and the page shows "An
-    unexpected error has occurred. Please reload the page and try
-    again." ⚠ [A26](#a26). On a site hosting two or more
+    "Save" on the empty list fails: the request answers 500 and the page
+    shows "An unexpected error has occurred. Please reload the page and
+    try again." ⚠ [A26](#a26). On a site hosting two or more
     journals ([Site settings](U60-site-settings.md), Rule 2), the site's
     Administration › "Site Settings" › "Appearance" › "Theme" does the
     same while "Default Theme" is unticked on the site's Plugins list.
     <sup>k</sup>
+
+4c. **A theme built on "Default Theme".** A theme that takes its styles
+    and fields from "Default Theme" needs it ticked too. While a
+    journal uses such a theme and "Default Theme" is unticked under
+    Settings › Website › "Plugins", the journal's public pages show
+    without any styling, and neither "Plugins" nor "Theme" says why ⚠ [A32](#a32). <sup>k</sup>
+
 5. **"Typography".** After "Save", the text and the headings of the
    public pages use the chosen fonts: a single name sets both; a pair
    ("Noto Serif/Noto Sans") sets the headings to the first and the text
@@ -336,7 +350,9 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
    "Masthead" ([Journal identity & about pages](U07-journal-identity-and-about-pages.md),
    Rule 8), and the skip link to it
    ([Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md),
-   Rule 22). Where the section sits: Rule 12. <sup>m</sup> <sup>td12</sup>
+   Rule 22). With no summary typed, the heading stands alone and the skip
+   link leads to it ⚠ [A33](#a33). Where the section sits: Rule 12.
+   <sup>m</sup> <sup>td12</sup>
 8. **"Header Background Image".** Ticked while a "Homepage Image" is set,
    the picture fills the background of the header on every public page
    of the journal, and the home page no longer shows it in its body
@@ -609,15 +625,39 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
       chapters' pages, and its date in the catalog's and the Search
       page's lists; the book's "Versions" list uses "Date (Short)".
     - "Date & Time (Short)": the date and time of a submission file's
-      notes and a library file's "Date uploaded".
+      notes, a library file's "Date uploaded" and a discussion's
+      messages; on a journal {OJS}, also a reader comment's date on an
+      article's page under "Default Theme", and on the Comments page
+      once the comment is opened
+      ([Reader comments & moderation](U14-reader-comments-and-moderation.md)).
+    - "Date & Time" {OJS}: under the "Eidos" theme, the text shown on
+      resting the mouse on a reader comment's date ("December 29, 2026 -
+      07:36 AM"); the date itself reads as time passed
+      ([The Eidos theme](U76-the-eidos-theme.md), Rule 37). No other
+      page was found that prints it, on any app.
 32. **The two combined choices follow the others.** On the tab, choosing
     another "Date", "Date (Short)" or "Time" rewrites the ready choice of
     "Date & Time" or "Date & Time (Short)" to the new combination, and a
     combined group that was on its ready choice moves with it. Choosing
     the first "Date (Short)" back brings the combined choice back too,
-    and "Save" stores the two in step. A combined group on "Custom"
-    stays there; only its ready choice's label follows. <sup>j</sup>
-    <sup>td34</sup>
+    and "Save" stores the two in step (one exception: Rule 32a). A
+    combined group on "Custom" stays there; only its ready choice's label
+    follows. <sup>j</sup> <sup>td34</sup>
+
+32a. **A ready choice pressed after a change.** With a combined group on
+    "Custom", choose another date or time and then the group's ready
+    choice in the same visit. The choice reads the new combination and
+    "Save" shows "Saved", but what is stored is the ready choice as it
+    read before the change: the dates print that way, and after a reload
+    the group stands on "Custom" with that pattern in its box
+    ⚠ [A34](#a34). <sup>j</sup>
+
+32b. **The ready choice after a typed pattern.** After a pattern is typed
+    under "Custom" for "Date", "Date (Short)" or "Time", the ready choice
+    of the combined group reads as bare codes ("jS M Y h:i A") until the
+    page is loaded again or a listed date or time is chosen
+    ⚠ [A35](#a35). <sup>j</sup>
+
 33. **"Custom".** Choosing "Custom" and typing a pattern in its box
     ("d/m/Y") saves that pattern, and the dates print in it. A "Custom"
     left with an empty box saves no format, and the dates print in the
@@ -630,6 +670,12 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
     screens. With "jS M Y H:i" saved under "Date & Time (Short)", a
     library file's "Date uploaded" reads "5th Oct 2026 04:38", but a
     discussion message "5 Oct 2026 04:38" ⚠ [A18](#a18). <sup>j</sup>
+
+33b. **A "Custom" pattern with words, in French.** With "jS M Y" saved
+    for French under "Date (Short)", a French visitor reads an
+    announcement's date in English, "1st Nov 2026", where the "Versions"
+    list on the article's page reads "1er nov. 2026" ⚠ [A36](#a36). None of the ready "Date
+    (Short)" choices holds a word. <sup>j</sup>
 
 **The Settings Wizard**
 
@@ -697,7 +743,7 @@ that change them.
 1. **"Theme"** (Settings › Website › "Appearance" › "Theme"; "Default
    Theme", the only one the list offers on a stock install). Another
    theme, once installed and ticked as a plugin ("Eidos" on a journal
-   {OJS}): Rule 4. <sup>k</sup>
+   {OJS}): Rules 4, 4c. <sup>k</sup>
 2. **"Typography"** (the same tab; "Noto Sans: …"). Another choice: Rule 5.
    <sup>e</sup>
 3. **"Colour"** (the same tab; "#1E6292"). Another colour: Rules 6, 6a.
@@ -758,7 +804,7 @@ that change them.
     <sup>v</sup>
 22. **"Date", "Date (Short)", "Time", "Date & Time", "Date & Time
     (Short)"** (Settings › Website › "Setup" › "Date & Time"; the choices
-    marked in Fields). Another choice: Rules 31–33. <sup>j</sup>
+    marked in Fields). Another choice: Rules 31–33b. <sup>j</sup>
 23. **The block plugins** (Settings › Website › "Plugins" › "Installed
     Plugins"; enabled on a new journal: the blocks Rule 23 lists;
     disabled: ""Developed By" Block", ""Make a Submission" Block"
@@ -1042,7 +1088,10 @@ passwords and the tooling recipe are in the footnote. <sup>sc</sup>
    - **"Logo" removed**: press "Remove" under "Logo": "Restore Original"
      shows; press "Save". The visitor reloads the home page: the header
      shows the journal's name again (Rule 20); the logo's address noted
-     before no longer opens the picture (Side effects).
+     before no longer opens the picture (Side effects). Reload the
+     settings page and open "Setup": the "Logo" box is empty and shows
+     "Upload File", with no "Restore Original" (Fields, the upload
+     boxes).
    - **Control**: before the first "Save", the uploaded "logo.png" had
      not reached the visitor's header: an upload counts only once the tab
      is saved (Fields, the upload boxes).
@@ -1342,6 +1391,8 @@ Left out of the scenarios above, by reason:
   - a French upload box's drop area reading the French text (A12; the guard its issue report names) [report 2026-10-03]
   - a journal's home page with "Latest Publications" showing each article title as a heading one level below the list's heading {OJS} (OJS6; the guard its issue report names) [report 2026-10-03]
   - a press category holding more books than "Items per page" showing page links, its page 2 listing the next book {OMP} (OMP2; the guard its issue report names) [report 2026-10-03]
+- **Rarely met**:
+  - another "Date & Time (Short)" or "Date & Time" read on a reader comment's date, under "Default Theme" and under "Eidos" {OJS} (Rule 31)
 - **Nothing new to test**:
   - a role newly considered for the masthead on a preprint server, before and after the tab's first save {OPS} (Rule 28; Settings bullet 24)
   - the Editor and the Production Editor on the same tabs: the same fields and saves as the Journal Manager in scenarios 1 to 10 (Actors row 1)
@@ -1374,6 +1425,12 @@ Left out of the scenarios above, by reason:
   - A28 (a colour stored as two or five digits through the REST API, the header left without a background; Rule 6b)
   - A29 (a theme save through the REST API with the colour sent as a list, failing with a server error; Rule 6b)
   - A30 (a two- or five-digit colour under a theme that works other shades out of it, the public pages possibly unstyled; Rule 6b)
+  - A31 ("Restore Original" pressed after a removed logo, homepage image or favicon was saved, the picture's file gone; Fields, the upload boxes)
+  - A32 (a theme built on "Default Theme" in use while "Default Theme" is unticked, the public pages unstyled; Rule 4c)
+  - A33 ("Journal Summary" ticked with no summary typed, the heading alone on the home page; Rule 7)
+  - A34 (a combined group's ready choice pressed after a date or time change, the old combination stored; Rule 32a)
+  - A35 (the ready combined choices written as codes after a typed pattern; Rule 32b)
+  - A36 (a French "Custom" pattern with words, an announcement's date in English; Rule 33b)
   - OJS2 (a first issue created on a journal that never saved "Theme", the home page switching by itself {OJS}; Rule 10)
   - OJS3 (a published issue's articles absent from "Latest Publications", the list ordered by submission {OJS}; Rule 13)
   - OJS4 (the Settings Wizard showing another organization for a journal with no issue {OJS}; Rule 34; scenario 2 marks it)
@@ -1402,7 +1459,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-09-24; A10–A12
-2026-09-28; A13, A14 2026-09-29; A15–A20 2026-10-05; A21 2026-10-14; A22 2026-10-21; A23–A26 2026-10-23; OMP3 2026-11-04; A27 2026-12-08; A28–A30 2026-12-09), unreviewed unless an entry notes
+2026-09-28; A13, A14 2026-09-29; A15–A20 2026-10-05; A21 2026-10-14; A22 2026-10-21; A23–A26 2026-10-23; OMP3 2026-11-04; A27 2026-12-08; A28–A30 2026-12-09; A31–A36 2026-12-29), unreviewed unless an entry notes
 otherwise; the team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
@@ -1428,6 +1485,12 @@ otherwise; the team settles them on spec review.
 | [A27](#a27) | A light "Colour" stored as three digits leaves the header's text white on every public page | 🐞 | minor | — |
 | [A28](#a28) | A "Colour" stored as two or five digits leaves every public page's header without a background, its name and menu unseen | 🐞 | low | issues (claude), 2026-12-22 — re-verified |
 | [A29](#a29) | A theme save that sends the colour as anything but text fails with a server error | 🐞 | low · crash: server | issues (claude), 2026-12-22 — re-verified |
+| [A31](#a31) | "Restore Original" pressed after a removal was saved brings back a logo, homepage image or favicon whose file is gone | 🐞 | user-visible | — |
+| [A32](#a32) | Unticking "Default Theme" leaves every public page unstyled under a theme built on it, and no screen says why | 🐞 | user-visible | — |
+| [A33](#a33) | "Journal Summary" ticked with no summary typed puts a bare "About the Journal" heading on the home page | 🐞 | minor | — |
+| [A34](#a34) | The ready "Date & Time (Short)" choice, picked after a date change, shows the new date and "Saved", but the old format is stored | 🐞 | user-visible | — |
+| [A35](#a35) | After a pattern is typed under "Custom", the ready "Date & Time" choices show format codes instead of a date | 🐞 | minor | — |
+| [A36](#a36) | A French visitor reads an announcement's date in English when the French "Date (Short)" is a pattern with words | 🐞 | minor | — |
 | [OJS5](#ojs5) | Unticking every "Journal Content Organization" box says "Saved", but the home page keeps the current issue | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [OJS6](#ojs6) | On a journal's home page, each "Latest Publications" title is a heading at the section's own level | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OMP2](#omp2) | A press's category page shows only its first page of books, with no way to the rest | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
@@ -1762,8 +1825,10 @@ the public pages. Up to 3.4 every page that used the journal's pattern
 was drawn by the server, so the ending showed everywhere. It went
 missing on the workflow lists in 3.5 and on discussions too on `main`.
 In other languages the browser prints no ending either, while the server
-prints that language's own ("1er" on the 1st in French, "5." in German).
-Basis: probe, 2026-10-19. <sup>f-a18</sup>
+prints that language's own ("1er" on the 1st in French, "5." in German),
+except on announcements, whose dates print in English ([A36](#a36)).
+Basis: probe, 2026-12-29. <sup>f-a18</sup>
+Report: refresh owed — the Summary's "the server prints that language's own" does not hold for announcements: with `jS M Y` saved for French, their dates read "1st Nov 2026" on the home page, the Announcements page and the announcement's page (OJS, OMP, OPS); the Cause (`phpToLuxonFormat()`) is not touched (2026-12-29)
 
 <a id="a19"></a>
 **A19 — In French (Canada), the same time reads "a.m." on a discussion's messages and "AM" on a library file** · ❓ · minor.
@@ -1866,9 +1931,10 @@ repeated tries are needed to settle it. Basis: probe, 2026-10-23.
 A Journal Manager unticks the theme the journal uses ("Default Theme"
 on PKP's default installation) under Settings › Website › "Plugins",
 then opens Settings › Website › "Appearance" › "Theme": the "Theme"
-list is empty. Pressing "Save" there fails: the request answers 500
-and the page shows "An unexpected error has occurred. Please reload the
-page and try again.", with no "Saved" and nothing saying the theme is
+list has nothing chosen and offers only the other ticked themes, none on
+PKP's default installation. Pressing "Save" on the empty list fails: the
+request answers 500 and the page shows "An unexpected error has
+occurred. Please reload the page and try again.", with no "Saved" and nothing saying the theme is
 switched off. The stored theme stays `default`.
 The Site Administrator gets the same on Administration › "Site
 Settings" › "Appearance" › "Theme" after unticking "Default Theme" on
@@ -1877,8 +1943,11 @@ once a site hosts two or more journals, so a single-journal site never
 meets this half.
 Ticking the theme again ends it. When another theme plugin is enabled,
 the list offers it, and choosing it and pressing "Save" switches the
-journal (or the site) to it.
-Basis: probe, 2026-10-27. <sup>f-a26</sup>
+journal (or the site) to it. On a journal, a theme built on "Default
+Theme" then shows unstyled until "Default Theme" is ticked again
+([A32](#a32)).
+Basis: probe, 2026-12-29. <sup>f-a26</sup>
+Report: refresh owed — the Summary's last paragraph and the Impact's "Way round" offer another enabled theme as the way on; on a journal, one built on "Default Theme" is saved but leaves the public pages unstyled while "Default Theme" is unticked (OJS, OMP, OPS), and the Summary's "the "Theme" list is empty" holds only while no other theme is ticked; no class or method the report names is touched (2026-12-29)
 
 <a id="a27"></a>
 **A27 — A light "Colour" stored as three digits leaves the header's text white on every public page** · 🐞 · minor.
@@ -1932,6 +2001,90 @@ such a theme? Lean: yes, a defect, the same stored code as A28 with a
 wider reach; settled by a theme built on "Default Theme" that lightens
 the header's colour, "#12" stored, then any public page opened.
 Basis: code, 2026-12-09. <sup>f-a30</sup>
+
+<a id="a31"></a>
+**A31 — "Restore Original" pressed after a removal was saved brings back a logo, homepage image or favicon whose file is gone** · 🐞 · user-visible.
+A manager presses "Remove" under "Logo", "Homepage Image" or "Favicon"
+and "Save", which deletes the picture's file. "Restore Original", still
+on the box, then brings back the preview and the alternate text, and
+"Save" shows "Saved". But the file does not come back, and nothing says
+so. Visitors get a broken picture in the header in place of the
+journal's name, or no journal icon in the browser's tab. A lost homepage
+image is a broken picture on a journal's home page; on a press's and a
+preprint server's nothing shows in its place. Once the page is loaded
+again, the box shows a broken preview. Expected: the picture back whole,
+or no "Restore Original" once the removal is saved. The thumbnail does
+come back, because its file is never deleted ([A20](#a20)). Way round:
+press "Remove" and "Save", then upload the picture again.
+Basis: probe, 2026-12-29. <sup>f-a31</sup>
+
+<a id="a32"></a>
+**A32 — Unticking "Default Theme" leaves every public page unstyled under a theme built on it, and no screen says why** · 🐞 · user-visible.
+A Journal Manager whose journal uses an installed theme built on
+"Default Theme" (Rule 4c) unticks "Default Theme" on the Plugins list,
+since it is not the theme in use. The "Disable" window asks only "Are
+you sure you want to disable this plugin?", and every public page then
+loses its styling. "Appearance" › "Theme" still shows the installed
+theme chosen, but the fields it takes from "Default Theme"
+("Typography", "Colour" and the rest) are gone; "Save" there shows
+"Saved" and the pages stay unstyled. Choosing such a theme while
+"Default Theme" is already unticked ends the same way. Expected: the
+"Disable" window or the "Theme" tab says that the theme needs "Default
+Theme". Ticking "Default Theme" again brings the styling back at once.
+PKP's default installation has no such theme: "Eidos" {OJS} is not built
+on "Default Theme" and keeps its styling without it. Unticking the theme
+in use itself is another case
+([Plugins management](U62-plugins-management.md#a8)).
+Basis: probe, 2026-12-29. <sup>f-a32</sup>
+
+<a id="a33"></a>
+**A33 — "Journal Summary" ticked with no summary typed puts a bare "About the Journal" heading on the home page** · 🐞 · minor.
+A manager ticks "Show the journal summary on the homepage." while
+"Journal Summary" on Settings › Journal › "Masthead" is empty. Visitors
+see the heading "About the Journal" ("About the Press", "About the
+Server") on the home page with nothing under it. The same happens when a
+summary is emptied later. Expected: no section until there is a summary
+to show. The "Theme" tab says nothing about the missing text.
+Basis: probe, 2026-12-29. <sup>f-a33</sup>
+
+<a id="a34"></a>
+**A34 — The ready "Date & Time (Short)" choice, picked after a date change, shows the new date and "Saved", but the old format is stored** · 🐞 · user-visible.
+With "Date & Time (Short)" on "Custom", a manager chooses "24.09.2026"
+under "Date (Short)" and then the group's ready choice, in the same
+visit. The choice reads "24.09.2026 03:05 PM" and "Save" shows "Saved",
+so the dates should print that way. Instead the ready choice is stored
+as it read before the change: a library file's "Date uploaded" and a
+discussion's messages read "2026-09-24 03:05 PM", and after a reload the
+group stands on "Custom" with "Y-m-d h:i A" in its box, not the pattern
+typed there before. The same happens after another
+"Time", with "Date" and "Date & Time", in the French groups, and when
+the date is changed before "Custom" is chosen. It does not when the
+ready choice is pressed first and the date changed after. Way round:
+load the page again, choose the ready choice and save.
+Basis: probe, 2026-12-29. <sup>f-a34</sup>
+
+<a id="a35"></a>
+**A35 — After a pattern is typed under "Custom", the ready "Date & Time" choices show format codes instead of a date** · 🐞 · minor.
+Every ready choice should show today's date and time. After a manager
+types "jS M Y" under "Custom" for "Date (Short)", the ready choice of
+"Date & Time (Short)" reads "jS M Y h:i A", also after "Save" and
+"Saved". A pattern under "Date" does the same to "Date & Time"; one
+under "Time" does it to both, the date included ("Y-m-d H\hi"). Loading
+the page again, or choosing a listed date or time, brings the date back.
+What is stored is right: the group moves with the typed pattern.
+Basis: probe, 2026-12-29. <sup>f-a35</sup>
+
+<a id="a36"></a>
+**A36 — A French visitor reads an announcement's date in English when the French "Date (Short)" is a pattern with words** · 🐞 · minor.
+With a "Custom" pattern that writes the day or month in words saved for
+French under "Date (Short)", an announcement's date should read in
+French, as the dates in the "Versions" list of an article's page do. On
+the French home page, the Announcements page and the announcement's own
+page it reads in English: "1st Nov 2026" for "jS M Y", "Sunday 1
+November 2026" for "l j F Y". The "Versions" list gives the same day as
+"1er nov. 2026" and "dimanche 1 novembre 2026". A manager signed in
+reads the same English dates on the two Announcements pages.
+Basis: probe, 2026-12-29. <sup>f-a36</sup>
 
 ### OJS
 
@@ -2254,7 +2407,8 @@ pattern with `PKPTemplateManager::smartyDateFormat`, Carbon's
 visitor's month names in its English order (A13, note f-a13).
 Live-probed 2026-10-05 (Fields, "Time"; Rules 3c, 33a; all three apps,
 two runs): the French labels read "04:40", "04:40 a.m.", "4:40a.m." at
-that time; the `S` and meridiem readings are in notes f-a18 and f-a19.
+that time; the `S` and meridiem readings are in notes f-a18 and f-a19. Rules 32a,
+32b and 33b are notes f-a34, f-a35 and f-a36.
 
 <a id="fn-k"></a>
 **k — the theme list.** `PKPThemeForm` fills the `themePluginPath`
@@ -2291,7 +2445,8 @@ lacks answered 400 `{"themePluginPath":["The theme you selected is not
 installed or enabled."]}` and stored nothing in the context's or the
 site's `themePluginPath`; the public home page was unaffected. The
 `GET` side of both routes is notes f-a23 and f-a24; their save while
-the theme in use is unticked (Rule 4b) is note f-a26.
+the theme in use is unticked (Rule 4b) is note f-a26. Rule 4c is note
+f-a32.
 Code read and checked 2026-12-02 (Rule 4; Settings bullet 1): since
 pkp/pkp-lib#13242 (merged 2026-12-01), OJS `main` `1ecda99591` (lib/pkp
 `371581be02`) also ships `plugins/themes/eidos`, whose `version.xml`
@@ -2549,7 +2704,18 @@ and the library file forms print `datetimeFormatShort`;
 name the date-and-time formats too, but none of the screens driven on 2026-09-24
 printed "Date & Time" (the long one), and a review's history was not
 reached. The Announcements spec live-probed "Date (Short)" on
-announcement dates (2026-09-17).
+announcement dates (2026-09-17). Live-probed 2026-12-29 (Rule 31; OJS,
+OMP and OPS `main`, two runs each): with `Y/m/d H:i` saved under "Date &
+Time" and other patterns in the other groups, no text on the home page,
+an item's page, Announcements and an announcement, search, an issue and
+the archive (OJS), the catalog (OMP), the preprints (OPS), a library
+file, a discussion, the dashboard, a published item's workflow, Users &
+Roles, article statistics, the Announcements settings or the Comments
+page carried it. Under Eidos (OJS, two runs) the hover text of a reader
+comment's date went from "December 29, 2026 - 07:36 AM" to "2026/12/29
+07:36" (`PkpComment.vue`, `formatLongDateTime`); under the Default Theme
+the comment read "2026-12-29 07:34 AM", and the opened comment on the
+Comments page printed "Date & Time (Short)" too.
 
 <a id="fn-x"></a>
 **x — the wizard's organization.** `DefaultThemePlugin::init()` computes
@@ -2904,7 +3070,8 @@ two runs: "Custom" under "Date & Time (Short)" with `jS M Y H:i` saved
 (sent and stored as typed; the box read it after a reload); a library
 file's "Date uploaded" read "5th Oct 2026 04:38" and a discussion
 message "Message from {username} 5 Oct 2026 04:38". Control, the
-default `Y-m-d h:i A`: both read "2026-10-05 04:38 AM".
+default `Y-m-d h:i A`: both read "2026-10-05 04:38 AM". The
+announcements' dates in French (2026-12-29): note f-a36.
 Issue report: [pkp-e2e#1022](https://github.com/pkp/e2e/issues/1022) ([docs/issues/U10-A18-ordinal-ending-dropped-on-discussion-messages.md](../issues/U10-A18-ordinal-ending-dropped-on-discussion-messages.md)).
 
 <a id="fn-f-a19"></a>
@@ -2930,8 +3097,9 @@ apps, two runs: thumbnail and "Logo" uploaded and saved
 `/public/presses/<id>/pressThumbnail_en.png`, OPS
 `/public/contexts/<id>/serverThumbnail_en.png`, and
 `pageHeaderLogoImage_en.png`, each answering 200 `image/png` signed
-out); "Remove" on both and "Save" (200, "Saved"): both boxes empty with
-"Restore Original" on the same page and after a reload, both settings
+out); "Remove" on both and "Save" (200, "Saved"): both boxes empty, with
+"Restore Original" on the same page and without it after a reload
+(re-probed 2026-12-29, all three apps, two runs), both settings
 cleared in the database; the logo's address then answered 404 and its
 file was gone, while the thumbnail's still answered 200 `image/png`
 (in a freshly launched browser too) and its file stayed on disk. The
@@ -3099,7 +3267,10 @@ style sheets, the context's `themePluginPath` named the scratch theme,
 and the server log was empty. The three apps' runs overlapped in time.
 What would settle it: several fresh reads of the
 home page after the save, on OMP or OPS `main` alone, comparing the
-first read after the save with later ones.
+first read after the save with later ones. Live-probed 2026-12-29 (OJS,
+OMP and OPS `main`, two runs each): such a theme's own line showed on the
+first visitor read after the "Save" every time, too few tries to settle
+it.
 
 <a id="fn-f-a26"></a>
 **f-a26** — `PKPContextController::editTheme()` (`PUT
@@ -3133,6 +3304,11 @@ after a reload, which showed the empty list again. Ticked again (notice
 "Saved"; the context's home page and the site's sign-in page, unstyled
 while it was unticked (no style sheet, "Times New Roman"), loaded the
 theme's four style sheets again.
+Live-probed 2026-12-29 (all three apps, two runs; the context's tab
+only): with `defaultthemeplugin` unticked and a scratch theme built on
+it ticked, the select offered the scratch theme with none chosen; chosen,
+"Save" answered 200 with "Saved" and stored it, and the public pages
+stayed unstyled (note f-a32).
 Issue report: [pkp-e2e#1074](https://github.com/pkp/e2e/issues/1074) ([docs/issues/U10-A26-theme-save-server-error-theme-switched-off.md](../issues/U10-A26-theme-save-server-error-theme-switched-off.md)).
 
 <a id="fn-f-a27"></a>
@@ -3191,6 +3367,96 @@ pages load no theme sheet. The Default Theme uses `@bg-base` plainly
 (note f-a28), and Eidos uses CSS variables; no theme on the test
 installs passes the colour to a LESS colour function such as
 `lighten()`, so it was not driven (code read 2026-12-09).
+
+<a id="fn-f-a31"></a>
+**f-a31** — ui-library `FieldUpload.vue` sets `initialValue` once, in
+`mounted()`, and never after a save, so "Restore Original" sends the
+removed file's stored value back; `PKPContextService::_saveFileParam()`
+deletes the file on `null` and returns a value without a
+`temporaryFileId` as it is, with no check that the file exists.
+Live-probed 2026-12-29 (OJS, OMP and OPS `main`, two runs each), as the
+manager, on "Favicon", "Logo", "Homepage Image" and, as the control, the
+thumbnail, each box opened with a saved picture. "Remove" and "Save"
+(200, "Saved"): the setting cleared, the first three files' addresses 404,
+the thumbnail's 200. "Restore Original" and "Save" on the same page (200,
+"Saved"): the setting stored again under the old file name, the three
+addresses still 404. The home page, "About" and the manager's Dashboard
+linked the missing icon (`favicon_en.png`); the header of the home page
+and "About" held a broken picture with its alternate text; the home page
+asked for the homepage image and got 404, a press's and a preprint
+server's picture having an empty description (A1). The tab loaded again,
+as the manager and as the Site Administrator: a broken preview beside
+"Remove" and the old alternate text. "Remove", "Save", the tab loaded
+again: "Upload File" alone; the picture uploaded anew and saved: 200
+again. The site's "Logo" has the same code shape (`PKPSiteService`; code
+read, not driven).
+
+<a id="fn-f-a32"></a>
+**f-a32** — `ThemePlugin::setParent()` returns without a word when the
+parent theme is not among the loaded ones. Live-probed 2026-12-29 (OJS,
+OMP and OPS `main`, two runs each), with a scratch theme of the
+campaign's own, a child of `defaultthemeplugin` with a home page and one
+field of its own, uploaded by the Site Administrator and ticked and
+chosen by the manager. Both ticked: the home page, "About" and "Login"
+styled, the "Theme" tab with the default theme's fields and the scratch
+theme's own. "Default Theme" unticked (notice "The plugin "Default Theme"
+has been disabled."): the three pages answered 200 with no style sheet
+("Times New Roman"), signed out, and so did the home page as the manager;
+the theme's own home page still showed. The tab listed the scratch theme
+alone, chosen, with "Theme" and its own field; "Save" answered 200,
+"Saved", with no change. "Default Theme" ticked again: styled with no
+further save. "Default Theme" unticked first, the scratch theme then
+chosen and saved: unstyled alike. Control (OJS): "Eidos" chosen, the
+pages kept their style sheets with "Default Theme" unticked.
+
+<a id="fn-f-a33"></a>
+**f-a33** — OJS `indexJournal.tpl`, OMP `index.tpl` and OPS
+`indexServer.tpl` test the theme's option alone, not whether there is a
+text. Live-probed 2026-12-29 (OJS, OMP and OPS `main`): ticked with
+nothing typed, four runs each, the heading and the skip link "Skip to
+about the journal" ("…press", "…server"), signed out and as the manager,
+with nothing under the heading; a summary typed, heading and text;
+emptied again, the bare heading (both two runs each); the box unticked,
+neither heading nor skip link.
+
+<a id="fn-f-a34"></a>
+**f-a34** — ui-library `DateTimeForm.vue`: `updateFields()` rewrites the
+ready option's label and never its value, so a press on it sends the old
+combination. Live-probed 2026-12-29 (Rule 32a; OJS, OMP and OPS `main`,
+two runs each), dates set to 1 November 2026: "Date & Time (Short)" on
+"Custom", "29.12.2026" chosen, then the ready choice, which read
+"29.12.2026 07:34 AM"; "Save" (200, "Saved") sent
+`datetimeFormatShort[en]=Y-m-d h:i A` with `dateFormatShort[en]=d.m.Y`.
+"Date uploaded" read "2026-11-01 03:05 PM", a discussion's message
+"2026-12-29 07:34 AM"; reloaded, "Custom" was marked with `Y-m-d h:i A`.
+The ready choice chosen again and saved: "01.11.2026 03:05 PM". The same
+with a "Custom" saved on an earlier visit, another "Time", "Date" with
+"Date & Time" (read as stored: no page driven prints it), the French
+groups, and the date changed before "Custom" was chosen. Controls: a
+group that never left its ready choice, and one put back on it before
+the date was changed, stored the new combination.
+
+<a id="fn-f-a35"></a>
+**f-a35** — `DateTimeForm.vue`, `fieldChanged()`: a custom value has no
+label, so both halves of the combined label fall back to their patterns.
+Live-probed 2026-12-29 (Rule 32b; OJS, OMP and OPS `main`, two runs
+each): "jS M Y" under "Date (Short)" gave "jS M Y h:i A"; "l j F Y"
+under "Date" gave "l j F Y - h:i A"; `H\hi` under "Time" gave
+`Y-m-d H\hi` and `F j, Y - H\hi`; the same after "Save" (200, "Saved"),
+with the moved pattern stored. Reloaded: "29 Dec 2026 07:14 AM" (no
+ending for `S`: A18), "Tuesday 29 December 2026 - 07:14 AM", "2026-12-29
+07h36". A listed date or time chosen again brought the date back at once.
+
+<a id="fn-f-a36"></a>
+**f-a36** — lib/pkp `announcement_full.tpl`, `announcement_summary.tpl`
+and `announcements_list.tpl` print the date with `->format()`, the other
+pages with `translatedFormat`. Live-probed 2026-12-29 (Rule 33b; OJS, OMP
+and OPS `main`, two runs each), signed out, dates set to 1 November 2026
+and the pattern saved for French: the readings in A36, on the French home
+page, Announcements page and announcement; the item's page in French
+beside them, and an issue's date (OJS, "Publié: 29 déc. 2026") and the
+preprints list (OPS, "Diffusé-e 1er nov. 2026") in French too. Control,
+the default pattern: "2026-11-01".
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — `journalContentOrganization` is added by OJS's

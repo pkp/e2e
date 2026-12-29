@@ -21,6 +21,14 @@
  *   the box shows under it.
  * - A7, A8, A9 🐞: no test refuses a file through "Upload File", picks
  *   the "3:05PM" time or saves an empty "Custom".
+ * - A31 🐞: S3 loads the page again after the saved removal of "Logo" and
+ *   never presses "Restore Original" before that.
+ * - A32 🐞: no test installs a theme built on "Default Theme" or unticks
+ *   "Default Theme".
+ * - A33 🐞: "Press Summary" is ticked only on a press with a summary typed.
+ * - A34, A35 🐞: S7 never presses a combined group's ready choice after a
+ *   change, nor reads it after a typed pattern.
+ * - A36 🐞: no test saves a "Custom" pattern for French.
  * - OMP2 🐞: no category page is read.
  * - A2 ❓: every logo is saved with its "Alternate text".
  * - A14 ❓: S5 compares the masthead's headings with the list's order as
@@ -721,6 +729,17 @@ test.describe('appearance & theming', () => {
         await expect(home.logo).toHaveCount(0);
         const gone = await visitor.goto(logoAddress);
         expect(gone && gone.status()).toBe(404);
+
+        // The settings page loaded again: the "Logo" box is empty and shows
+        // "Upload File" (the settled control), with no "Restore Original"
+        // (Fields, the upload boxes).
+        await website.reload();
+        setup = await website.open('appearance-setup');
+        logo = setup.logo();
+        await logo.expectUploadOffered(true);
+        await expect(logo.button('Upload File')).toBeVisible();
+        await expect(logo.preview).toHaveCount(0);
+        await expect(logo.restoreButton).toHaveCount(0);
     });
 
     test('S4: the sidebar: blocks placed, ordered, switched off and removed', async ({asUser, ompApi, visitor}, testInfo) => {
