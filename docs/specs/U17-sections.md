@@ -89,16 +89,36 @@ window stays open with "Save" greyed out and a spinner, no message
 shows, and after a reload the table still has no row for the section
 ⚠ [A12](#a12). <sup>i</sup> <sup>td2</sup>
 
-With something changed in the window, its "×" asks "The data on this form
-has changed. Do you wish to continue without saving?", and "OK" closes it
-with nothing saved. After a "Save" refused with the notice at the top
-right for an abbreviation of spaces only (on a press, a series' "Title"
-of spaces only), "×" closes the window at once, without that question,
-and the change is lost: after a reload the window shows the old value.
-After a "Save" refused with "This field is required." under a box, "×"
-still asks. The window's "Cancel" closes it
-at once and drops the change without asking. Leaving the page asks the
-browser's own question about leaving. <sup>td2</sup> <sup>td18</sup>
+**Leaving the window without "Save".** "Cancel" closes it at once and
+drops any change without asking. The back arrow at the window's top left,
+the Escape key and a press on the shaded page beside the window close an
+unchanged window without a question. After a change they may ask "The data
+on this form has changed. Do you wish to continue without saving?", and
+"OK" then closes the window with nothing saved. Whether they ask depends
+on the change: <sup>td2</sup> <sup>td18</sup> <sup>td19</sup>
+
+- **A tick box changed, or a plain box such as "Section title" changed and
+  then left.** All three ask, and leaving the page asks the browser's own
+  question about leaving.
+- **A plain box changed, with the cursor still in it.** The back arrow
+  asks. Escape and a press on the shaded page close the window at once and
+  the change is lost; the browser's question about leaving then comes at
+  the next move to another page, though no window is open
+  ⚠ [→ Custom pages & blocks A21](U09-custom-pages-and-blocks.md#a21).
+- **Only "Section Policy" (a series' "Description") changed.** Nothing
+  asks: the back arrow, a press on the shaded page, leaving the page and,
+  once the cursor has left the box, Escape all lose the text
+  ⚠ [→ Custom pages & blocks A19](U09-custom-pages-and-blocks.md#a19).
+  With the cursor still in the box, Escape does nothing.
+- **Only a new "Cover Image" picked** {OMP}. The back arrow closes the
+  window without asking, and the picture is not saved
+  [→ Custom pages & blocks A19](U09-custom-pages-and-blocks.md#a19).
+- **After a "Save" refused with the notice at the top right** for an
+  abbreviation of spaces only (on a press, a series' "Title" of spaces
+  only). The back arrow closes the window at once, without the question,
+  and the change is lost: after a reload the window shows the old value.
+- **After a "Save" refused with "This field is required." under a box.**
+  The back arrow still asks.
 
 The window's fields, in screen order: <sup>i</sup>
 
@@ -109,7 +129,7 @@ The window's fields, in screen order: <sup>i</sup>
 | "Section URL Path. Use hyphens (-) instead of spaces." {OPS} | Yes | Empty: "This field is required." Any text of any length is saved as typed: nothing checks its length, its characters or that another section already uses it ⚠ [OPS3](#ops3). Effect: Rule 16. <sup>i</sup> <sup>td14</sup> |
 | "Section archive Description" {OPS} | No | Formatted text, per language as the title. Effect: Rule 16. <sup>i</sup> <sup>td1</sup> |
 | "Section Policy" | No | Formatted text, per language as the title. Effect: Settings bullet 3. <sup>i</sup> <sup>td1</sup> |
-| "Word Count", with the help "Limit abstract word counts for this section (0 for no limit)" | No | A number of words. The box takes up to 80 characters and saves any text: what is not a whole number is saved as 0, no limit, without a message, and a negative number is saved as typed ⚠ [A2](#a2). The box is empty (no limit) on a new section and on a new journal's first section; a "Save" with it empty stores 0, and it reads 0 from then on. Effect: Settings bullet 4. <sup>i</sup> <sup>td3</sup> |
+| "Word Count", with the help "Limit abstract word counts for this section (0 for no limit)" | No | A number of words. The box takes up to 80 characters and saves any text without a message ⚠ [A2](#a2): text that starts with a number is cut to that number ("5,000" and "5.7" are saved as 5, "12 words" as 12), other text is saved as 0, no limit, and a negative number as typed. The box is empty (no limit) on a new section and on a new journal's first section; a "Save" with it empty stores 0, and it reads 0 from then on. Effect: Settings bullet 4. <sup>i</sup> <sup>td3</sup> <sup>td19</sup> |
 | "Review Form" {OJS} | No | A list whose first entry is "None / Free Form Review", followed by the journal's active review forms; the field is absent while the journal has no active review form. A form made inactive (the "Active" box of its row on Settings › Workflow › "Review" › "Review Forms") leaves the list. The "Edit" window of a section that had that form chosen then shows "None / Free Form Review" chosen, and the section's next "Save", even with nothing changed, drops its form: the form does not come back when it is made active again ⚠ [A11](#a11). Effect: Settings bullet 6. <sup>j</sup> |
 | "Section Options": tick boxes "Mark this section as inactive and do not allow new submissions to be made to it.", "Will not be peer-reviewed" {OJS}, "Do not require abstracts", "Will not be included in the indexing of the journal" ("…of the server" {OPS}), "Items can only be submitted by Editors and Section Editors." ("Items can only be submitted by Managers and Moderators." {OPS}), "Omit the title of this section from issues' table of contents." {OJS}, "Omit author names for section items from issues' table of contents." {OJS} | No | All unticked on a new section and on a new journal's first section. Ticking the inactive box on the journal's last active section is refused (Rule 6). Effects: Settings bullets 1, 2, 5, 7–10. <sup>i</sup> <sup>k</sup> |
 | "Identify items published in this section as a(n)" ("Identify items posted in this section as a(n)" {OPS}), with the help "(For example, "Peer-reviewed Article", "Non-refereed Book Review", "Invited Commentary", etc.)" ("(For example etc.)" ⚠ [OPS2](#ops2)) | No | Per language as the title. Effect: Settings bullet 11. <sup>i</sup> |
@@ -122,7 +142,7 @@ a journal. Fields in screen order: <sup>m</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| "Cover Image" | No | An uploader. Once saved with an image, the window shows the image with a "Delete" link, which asks, under the heading "Confirm", "Are you sure you wish to delete this item? This action cannot be undone." and on "OK" removes it at once. When the cover the window still shows, or the series itself, was deleted in another tab meanwhile, "OK" pops a browser message showing a raw code and the "Confirm" window stays open ⚠ [OMP11](#omp11). The uploader offers JPG, PNG and SVG files; with an SVG uploaded, "Save" keeps nothing and shows no message ⚠ [OMP3](#omp3). A PNG damaged inside its picture data (a sound PNG with the last byte of its picture data's checksum changed, and its start, which gives the file's type and size, left intact) uploads like any picture, and "Save" then never answers: the window stays open with "Save" greyed out, the series' other changes are saved, and a cover the series already had turns into a broken picture ⚠ [OMP10](#omp10). The broken picture's "Delete" removes the cover, though its message says it failed [OMP11](#omp11). <sup>m</sup> <sup>td5</sup> |
+| "Cover Image" | No | An uploader for a JPG or PNG picture. What it does with other files, and how a saved cover is removed: "A series' cover" below the table. <sup>m</sup> <sup>td5</sup> |
 | "Prefix", with the help "Examples: A, The" | No | Per language. Shown before the title wherever the series is named. <sup>m</sup> |
 | "Title" | Yes | Per language; the press's primary language required. Empty: "This field is required."; spaces only: a notice with a raw code [A6](#a6). <sup>m</sup> <sup>td2</sup> |
 | "Subtitle" | No | Per language, at most 255 characters. <sup>m</sup> |
@@ -133,6 +153,36 @@ a journal. Fields in screen order: <sup>m</sup>
 | "Editorial Assignments", with "Select the editorial users who should be assigned automatically to all new submissions to this series." | No | As on a journal. By default a press offers the Press editor, Series editor and Funding coordinator roles; the Press manager's role has no stage ticked and is not offered. Effect: Rule 8. <sup>l</sup> <sup>td4</sup> |
 | "Categories" | No | One tick box per category of the press, a sub-category named by its line of parents ("Social Sciences > Anthropology"). The boxes stand in the alphabetical order of each category's own name, so a sub-category can come before its parent ("Social Sciences > Anthropology" before "Applied Science" and "Social Sciences"). Absent while the press has no category. Effect: the table's "Categories" column only ⚠ [OMP4](#omp4). <sup>m</sup> <sup>td1</sup> |
 | "Path", with "The series's URL will be: {address}" | Yes | At most 32 characters. Letters, digits, ".", "/", "_" and "-" are accepted; anything else is refused with "The series path must consist of only letters and numbers." ⚠ [OMP2](#omp2); an empty box gets "This field is required." under it; a path another series of the press has: "The series path already exists. Please enter a unique path." A path holding "/" is saved as typed, but the series then has no page of its own (Rule 10c). The help's address always ends in the word "Path", never in the path typed or saved ⚠ [OMP8](#omp8). <sup>m</sup> <sup>td6</sup> <sup>td17</sup> |
+
+**A series' cover** {OMP}, the window's "Cover Image": <sup>m</sup>
+<sup>td5</sup> <sup>td19</sup>
+
+- **A saved cover.** The window shows the image with a "Delete" link,
+  which asks, under the heading "Confirm", "Are you sure you wish to delete
+  this item? This action cannot be undone." and on "OK" removes it at once.
+  When the cover the window still shows, or the series itself, was deleted
+  in another tab meanwhile, "OK" pops a browser message showing a raw code
+  and the "Confirm" window stays open ⚠ [OMP11](#omp11).
+- **A file that is no JPG or PNG picture.** The uploader offers JPG, PNG
+  and SVG files. With an SVG uploaded, or a text file whose name ends in
+  ".png" ("notes.png", for example), "Save" keeps nothing and shows no
+  message ⚠ [OMP3](#omp3). A GIF is refused in
+  the box with "File extension error."; "Save" then saves the window's
+  other changes, and a series without a cover stays without one. When a
+  sound picture was picked before the GIF, "Save" stores that picture,
+  though the box no longer shows it ⚠ [OMP12](#omp12).
+- **A damaged PNG.** A PNG damaged inside its picture data (a sound PNG
+  with the last byte of its picture data's checksum changed, and its start,
+  which gives the file's type and size, left intact) uploads like any
+  picture, and "Save" then never answers: the window stays open with "Save"
+  greyed out, the series' other changes are saved, and a cover the series
+  already had turns into a broken picture ⚠ [OMP10](#omp10). In "Add
+  Series" the series is made all the same, without a cover, and the table
+  lists it only after a reload. The broken picture's "Delete" removes the
+  cover, though its message says it failed [OMP11](#omp11).
+- **From the keyboard.** Tab never stops on "Upload File", so a cover
+  cannot be picked without a mouse
+  ⚠ [→ Import & export A6](U63-import-export.md#a6).
 
 ## Rules & state
 
@@ -170,12 +220,15 @@ a journal. Fields in screen order: <sup>m</sup>
      back as they were.
    - 4b. While ordering, "Create Section" ("Add Series" on a press) and
      "Order" do nothing, and a row's "Inactive" box still asks its question
-     (Rule 5). Leaving for another tab (for example "Masthead") and coming
-     back shows the table still ordering, with the dragged order and no
-     question; a reload drops an order not kept with "Done".
-   - 4c. The order is the journal's section order everywhere a list of
-     sections appears: the start form's "Section" list
-     ([Submission wizard](U21-submission-wizard.md#section-closed)), the
+     (Rule 5). "OK" saves the box and puts the rows back in the order last
+     kept, with the table still ordering ⚠ [A13](#a13); "Cancel" keeps the
+     dragged order, which "Done" then saves. Leaving for another tab (for
+     example "Masthead") and coming back shows the table still ordering,
+     with the dragged order and no question; a reload drops an order not
+     kept with "Done". <sup>td8</sup> <sup>td19</sup>
+   - 4c. Every list of sections follows the order, those of a journal's
+     and a press's statistics apart (Rule 4d): the start form's "Section"
+     list ([Submission wizard](U21-submission-wizard.md#section-closed)), the
      dashboard's "Section" filter {OJS OPS}
      ([Submissions dashboard](U23-submissions-dashboard.md#filters)), the
      "Section" list of "Publication Settings"
@@ -188,6 +241,12 @@ a journal. Fields in screen order: <sup>m</sup>
      catalog page and of those under "Series" in the "Browse" block
      ([Catalog browse](U68-catalog-browse.md), its Rules 6 and 12, which
      say when each list shows).
+   - 4d. The "Filters" of Statistics › "Articles" ("Monographs" on a
+     press) and of Statistics › "Editorial Activity" list a journal's
+     sections and a press's series in the order they were made, whatever
+     order the manager keeps ⚠ [A14](#a14). A preprint server's "Filters",
+     on Statistics › "Preprints" and › "Editorial Activity", follow the
+     kept order. <sup>td19</sup>
 <a id="inactive"></a>
 5. **Active and inactive.** A section is active or inactive. Pressing the
    "Inactive" box of an active row asks "Are you sure you wish to
@@ -213,9 +272,12 @@ a journal. Fields in screen order: <sup>m</sup>
    of the submission wizard ([Submission wizard](U21-submission-wizard.md),
    Settings bullet "Sections") and shown as "{series} (Inactive)" in the
    "Series" list of a book's "Catalog Entry" page
-   ([Catalog management](U70-catalog-management.md)). For readers it
-   leaves the "Browse" block and stays among the catalog page's "Series:"
-   links ⚠ [→ Catalog browse A5](U68-catalog-browse.md#a5).
+   ([Catalog management](U70-catalog-management.md)). A draft already in
+   it stops as in 5a, on a page headed "Section Closed" that reads
+   "{press} is not accepting submissions to the {series} series.". For
+   readers it leaves the "Browse" block and stays among the catalog page's
+   "Series:" links ⚠ [→ Catalog browse A5](U68-catalog-browse.md#a5).
+   <sup>td19</sup>
 <a id="last-active"></a>
 6. **At least one active section.** A journal and a preprint server keep
    at least one active section. Each way of closing the last active one is
@@ -251,7 +313,11 @@ a journal. Fields in screen order: <sup>m</sup>
      Assign To An Issue" is chosen
      ([Publish, schedule & versions](U49-publish-schedule-and-versions.md)).
      A preprint server and a press save the new section or series at once.
-     <sup>td10</sup>
+     An article with several versions is moved in each of them: a new
+     version moved to another section leaves the older one behind, and
+     "Delete" is still refused. A published older version is moved with
+     "Save" as it stands, without unpublishing it. <sup>td10</sup>
+     <sup>td19</sup>
 <a id="editorial-assignments"></a>
 8. **Editorial Assignments.** The users ticked under "Editorial
    Assignments" are shown in the row's "Editors" column and are meant to
@@ -259,11 +325,27 @@ a journal. Fields in screen order: <sup>m</sup>
    the role their box names. The assignment, the email it sends and the
    limit to the install's oldest journal are the
    [Submission wizard](U21-submission-wizard.md)'s (its Side effects, A8)
-   and [Stage participants](U35-stage-participants.md#auto-email)'. A user
-   who no longer holds the role keeps no box for it, but the table's
-   "Editors" column still names them until the section's window is saved
-   again. That "Save" drops the assignment, and the column then reads the
-   others, or "None". <sup>l</sup> <sup>td4</sup>
+   and [Stage participants](U35-stage-participants.md#auto-email)'.
+   <sup>l</sup> <sup>td4</sup>
+   - 8a. **Who is emailed.** On a journal and a press those ticked in an
+     editor role (Journal editor or Section editor, for example) are
+     emailed; one ticked only as Funding coordinator is assigned without
+     an email. On a preprint server nobody ticked is emailed
+     ⚠ [→ Submission wizard OPS10](U21-submission-wizard.md#ops10).
+     <sup>td19</sup>
+   - 8b. **A role that has ended.** A user who no longer holds the role
+     keeps no box for it, but the table's "Editors" column still names
+     them until the section's window is saved again. They get no new
+     submission from the moment the role ends: one arriving before that
+     "Save" goes to the others ticked. The "Save" drops the assignment,
+     and the column then reads the others, or "None". <sup>td4</sup>
+     <sup>td19</sup>
+   - 8c. **A disabled account.** While a ticked user's account is disabled
+     ("Disable" on Users & Roles › "Users"), they have no box in the
+     window and no place under "Editors". Once the account is enabled
+     again both are back, the box ticked, unless the window was saved
+     meanwhile, for any change: the box then comes back unticked, and
+     nothing says so ⚠ [A15](#a15). <sup>td19</sup>
 <a id="settings-effects"></a>
 9. **What the other fields change.** The section window's other fields
    take effect on other features' screens; the catalogue of what each
@@ -303,8 +385,11 @@ a journal. Fields in screen order: <sup>m</sup>
 11. **Where a section's policy shows.** A section's "Section Policy" is
     shown under the "Section" choice of "Make a Submission" once the
     section is picked (the [Submission wizard](U21-submission-wizard.md)'s
-    start form) and on the "Submissions" page (Rule 12). A press has no
-    series policy. <sup>e</sup>
+    start form) and on the "Submissions" page (Rule 12). With only one
+    section open to the reader, the form has no "Section" choice and no
+    step of the wizard shows that section's policy: it stands on the
+    "Submissions" page only ⚠ [A16](#a16). A press has no series policy.
+    <sup>e</sup> <sup>td19</sup>
 <a id="about-submissions"></a>
 12. **The "Submissions" page's section policies** {OJS OPS}. About ›
     "Submissions" (the rest of the page is
@@ -368,6 +453,9 @@ a journal. Fields in screen order: <sup>m</sup>
       (Rules 23, 24 there). A page past the last one, opened by typing its
       address, shows its heading ("Archives - Page 4"), the archive header,
       no preprints and page links such as "Previous 7-6 of 5" ⚠ [OPS5](#ops5).
+      With "x" or "0" typed as the page number the first page opens, and its
+      "Next" opens the first page once more; with "-1" the first page opens
+      without page links ⚠ [OPS5](#ops5).
     - 14c. A server with nothing posted shows nothing under the archive
       header: no sentence says that nothing has been posted ⚠ [OPS1](#ops1).
     - 14d. The list runs over as many pages as "Items per page" needs
@@ -399,8 +487,9 @@ a journal. Fields in screen order: <sup>m</sup>
       manager adds by hand ⚠ [OPS4](#ops4).
     - 16c. An address whose path no section has answers "404 Not Found".
       When two sections share a path, the one higher in the section order
-      owns the page; a section whose path holds a space or a slash has no
-      page that opens [OPS3](#ops3).
+      owns the page. A section whose path holds "/" or "?" has no page that
+      opens [OPS3](#ops3); one with a space or an accented letter in its
+      path has one. <sup>td14</sup> <sup>td19</sup>
 <a id="sections-interface"></a>
 17. **The programming interface** {OJS}. A journal answers the list of
     its sections, and any one section, as data at an address of the
@@ -410,8 +499,10 @@ a journal. Fields in screen order: <sup>m</sup>
     - 17a. The list holds every section of the journal, inactive and
       editor-only ones included and marked as such, in the section order,
       with the journal's total count. It gives 30 sections at a time
-      unless the program asks for another number, and never more than 100;
-      the program reaches the rest by asking to skip the ones it has.
+      unless the program asks for another number, and at most 100 for any
+      larger number; the program reaches the rest by asking to skip the
+      ones it has. A negative number gives the whole list, and 0 or a word
+      an empty list with the total. <sup>g</sup> <sup>td19</sup>
     - 17b. The list fails with a server error on two filters it
       advertises, a search phrase and a type ⚠ [A4](#a4).
     - 17c. One section is asked for by its number. A number the journal
@@ -436,10 +527,11 @@ a journal. Fields in screen order: <sup>m</sup>
   submission is touched, since only an empty section can be deleted
   (Rule 7). <sup>p</sup>
 - **On a submission arriving in a section with "Editorial Assignments".**
-  The ticked users are assigned and emailed on the install's oldest
-  journal only: the [Submission wizard](U21-submission-wizard.md)'s side
-  effect and [Stage participants](U35-stage-participants.md#auto-email)'
-  email. <sup>c</sup>
+  On the install's oldest journal only, the ticked users are assigned,
+  and those Rule 8a names are emailed: the
+  [Submission wizard](U21-submission-wizard.md)'s side effect and
+  [Stage participants](U35-stage-participants.md#auto-email)' email.
+  <sup>c</sup> <sup>td19</sup>
 
 ## Settings that modify behavior
 
@@ -469,8 +561,9 @@ on Settings › Journal › "Sections", a row's "Edit" (Settings › Press ›
    <sup>d</sup> <sup>e</sup>
 3. **"Section Policy"** {OJS OPS}. Empty on a new section; "Section default
    policy" on a new journal's first section. Filled: shown under the start
-   form's "Section" choice and on the "Submissions" page (Rule 11); empty:
-   neither place shows a block for the section. <sup>e</sup>
+   form's "Section" choice, when the form has one, and on the "Submissions"
+   page (Rule 11); empty: neither place shows a block for the section.
+   <sup>e</sup>
 4. **"Word Count"** {OJS OPS}. Empty (no limit) by default, and 0 (no
    limit) once the section is saved with it empty; 500 on the seeded
    journal's "Articles". A positive number caps the abstract and the plain
@@ -478,8 +571,10 @@ on Settings › Journal › "Sections", a row's "Edit" (Settings › Press ›
    ([→ what must be complete to submit](U21-submission-wizard.md#submit-gates))
    and on the publication's "Title & Abstract" page, which counts "Word
    Count: {n}/{limit}"
-   ([Publication metadata](U40-publication-metadata.md), Rule 5 there); a
-   negative number [A2](#a2). <sup>k</sup>
+   ([Publication metadata](U40-publication-metadata.md), Rule 5 there).
+   The wizard's "Details" step counts the abstract the same way ("Word
+   Count: 8/5"), and "Review" refuses one over the limit. A negative
+   number: [A2](#a2). <sup>k</sup> <sup>td19</sup>
 5. **"Do not require abstracts"** {OJS OPS}. Default unticked (the
    abstract is required). Ticked: a submission in the section may be
    submitted and published without an abstract (Submission wizard, Rule 13
@@ -546,7 +641,8 @@ on Settings › Journal › "Sections", a row's "Edit" (Settings › Press ›
     <sup>m</sup> <sup>td5</sup>
 16. **The section order** (the "Order" mode of the table). New sections
     go last {OJS OPS}; a press gives a new series no fixed place (Rule 2a,
-    [OMP6](#omp6)). The order of every section list (Rule 4). <sup>o</sup>
+    [OMP6](#omp6)). The order of every section list but those of a
+    journal's and a press's statistics (Rules 4c, 4d). <sup>o</sup>
     <sup>td8</sup>
 17. **"Items per page"** (Settings › Website › the "Setup" tab › the
     "Lists" side tab; 25 on a new server) {OPS}. How many preprints the
@@ -665,18 +761,29 @@ are in the footnote. <sup>s</sup>
      3, 8).
    - **The new name on the reader's page**: the visitor reloads About ›
      "Submissions": the block is headed "Book Reviews" (Rule 3).
-   - **"×" after a refused "Save"**: Journal Manager: on the "Book
-     Reviews" row press the arrow at its start, then "Edit", delete "REV"
-     from "Abbreviation", leaving it empty, and press "Save": "This field
-     is required." shows under it. Press the window's "×": it asks "The data on this form has
-     changed. Do you wish to continue without saving?"; press "OK": the
-     window closes. Press "Edit" on "Book Reviews" again: "Abbreviation"
-     reads "REV". Type one space in its place and press "Save": the
-     notice "An abbreviated title is required for the section (English)"
-     shows at the top right. Press "×": the window closes at once, with
-     no question. Reload the page and press "Edit" on "Book Reviews":
-     "Abbreviation" reads "REV"; press "Cancel" (Fields, the section
-     window; Rule 3).
+   - **The back arrow after a refused "Save"**: Journal Manager: on the
+     "Book Reviews" row press the arrow at its start, then "Edit", delete
+     "REV" from "Abbreviation", leaving it empty, and press "Save": "This
+     field is required." shows under it. Press the back arrow at the
+     window's top left: it asks "The data on this form has changed. Do you
+     wish to continue without saving?"; press "OK": the window closes.
+     Press "Edit" on "Book Reviews" again: "Abbreviation" reads "REV". Type
+     one space in its place and press "Save": the notice "An abbreviated
+     title is required for the section (English)" shows at the top right.
+     Press the back arrow: the window closes at once, with no question.
+     Reload the page and press "Edit" on "Book Reviews": "Abbreviation"
+     reads "REV"; press "Cancel" (Fields, the section window; Rule 3).
+   - **A tick box the only change**: press "Edit" on "Book Reviews" again,
+     tick "Mark this section as inactive and do not allow new submissions
+     to be made to it." and press the back arrow: it asks "The data on
+     this form has changed. Do you wish to continue without saving?"; press
+     "OK": the window closes. Press "Edit" again: the box is unticked. Tick
+     it and press the Escape key: the same question shows; press "OK": the
+     window closes. Press "Edit" once more, tick the box and press on the
+     shaded page beside the window: the same question shows; press "OK":
+     the window closes. Reload the page: the "Inactive" box of the "Book
+     Reviews" row is unticked (Fields, "Leaving the window without
+     "Save""; Rule 5).
    - **"Review Form"** {OJS}: on the "Articles" row press the arrow at its
      start, then "Edit": "Review Form" lists "None / Free Form Review"
      (chosen) and "Structured Review". Choose "Structured Review" and
@@ -715,6 +822,18 @@ are in the footnote. <sup>s</sup>
      "Abbreviation" ("letters" also in "Section URL Path. Use hyphens (-)
      instead of spaces." on a preprint server) and press "Save": "Letters"
      is the last row, below "Reviews" (Rule 2).
+   - **"Cancel" on an "Inactive" question while ordering**: press "Order",
+     drag "Letters" above "Essays" and press the "Inactive" box of the
+     "Articles" row: a window headed "Confirm" asks "Are you sure you wish
+     to deactivate this section?". Press "Cancel": the rows stay as
+     dragged, "Letters", "Essays", "Articles", "Reviews". Press "Done" and
+     reload the page: the table reads "Letters", "Essays", "Articles",
+     "Reviews", and the "Inactive" box of "Articles" is unticked (Rules
+     4b, 5).
+   - **The statistics "Filters"** {OPS}: open Statistics › "Preprints" and
+     press "Filters": the sections stand in the order "Letters", "Essays",
+     "Articles", "Reviews". Open Statistics › "Editorial Activity" and
+     press "Filters": the same four stand in the same order (Rule 4d).
    - **Control**: right after "Cancel ordering", the Author's "Section"
      choice listed "Articles", "Reviews", "Essays" (Rules 4a, 4c).
      <sup>s</sup>
@@ -784,10 +903,14 @@ are in the footnote. <sup>s</sup>
 4. **Delete a section** {OJS OPS}
 
    Given: Journal Manager, on a scratch journal with the sections
-   "Articles", "Reviews" and "Essays", the Section Editor Sam Section (the
-   Moderator on a preprint server) ticked under the "Editorial
-   Assignments" of "Essays", the submitted article "Tidal Patterns" in
-   "Reviews", in no issue, and, on a journal, one published issue.
+   "Articles", "Reviews", "Essays" and "Notes", the Section Editor Sam
+   Section (the Moderator on a preprint server) ticked under the
+   "Editorial Assignments" of "Essays", the submitted article "Tidal
+   Patterns" in "Reviews", in no issue, on a journal one published issue,
+   and the article "Ocean Currents", published in "Notes" (on a journal in
+   that issue), to which "Create New Version" has added an unpublished
+   "Version of Record 1.1" ("Author's Original 1.1" on a preprint server),
+   also in "Notes".
 
    - **The delete window**: open Settings › Journal › "Sections"
      (Settings › Server › "Sections" on a preprint server), press the
@@ -808,6 +931,21 @@ are in the footnote. <sup>s</sup>
    - **The emptied section**: back on the tab, press "Delete" on the
      "Reviews" row, then "OK": the row is gone, and no notice shows (Rule
      7; Side effects).
+   - **An article's newer version moved out**: open "Ocean Currents" in its
+     workflow and, under "Version of Record 1.1" ("Author's Original 1.1")
+     in the side menu, its "Publication Settings" page ("Preprint entry" on
+     a preprint server), choose "Articles" in the "Section" list and press
+     "Save": it saves. Back on the tab, press "Delete" on the "Notes" row,
+     then "OK": the row stays, with the same notice as for "Reviews" above
+     (Rules 7a, 7c).
+   - **Its published version moved out too**: open the same page under
+     "Version of Record 1.0" ("Author's Original 1.0"), choose "Articles"
+     in the "Section" list and press "Save", without unpublishing the
+     version: it saves, and the page still reads "Status: Published"
+     ("Status: Posted" on a preprint server). Back on the tab, press
+     "Delete" on the "Notes" row, then "OK": the row is gone (Rules 7, 7c;
+     [Publish, schedule &
+     versions](U49-publish-schedule-and-versions.md), its Rule 1).
    - **Its editors go with it**: the "Essays" row reads "Sam Section"
      under "Editors"; press its "Delete", then "OK": the row is gone. Press
      "Create Section", type "Essays" in "Section title" and "ESS" in
@@ -821,9 +959,10 @@ are in the footnote. <sup>s</sup>
      all submissions to this journal." ("…to this server.") shows at the
      top right (Rules 6c, 7b).
    - **Control**: reload the page: the tab lists "Articles", with its
-     "Inactive" box ticked, and "Essays", and no "Reviews" (Rules 1, 7).
-     A press deletes its series in scenario 7, the last one included
-     [OMP1](#omp1). <sup>s</sup>
+     "Inactive" box ticked, and "Essays", and neither "Reviews" nor
+     "Notes" (Rules 1, 7). A press deletes its series in scenario 7, the
+     last one included [OMP1](#omp1), and one that holds a book in
+     scenario 8. <sup>s</sup>
 
 5. **The "Submissions" page's section policies** {OJS OPS}
 
@@ -962,13 +1101,25 @@ are in the footnote. <sup>s</sup>
      or Register to make a submission."; the Author opens it: it reads
      "Make a new submission or view your pending submissions." (Rules
      12c, 13c).
-   - **"×" after a refused "Save"**: Press Manager: on "The Monographs"
-     row press the arrow at its start, then "Edit", replace "Monographs"
-     in "Title" with one space and press "Save": a notice shows at the top right
-     [A6](#a6), and the window stays open. Press the window's "×": it
-     closes at once, with no question. Reload the page and press "Edit"
-     on "The Monographs": "Title" reads "Monographs"; press "Cancel"
-     (Fields, the section window).
+   - **The back arrow after a refused "Save"**: Press Manager: on "The
+     Monographs" row press the arrow at its start, then "Edit", replace
+     "Monographs" in "Title" with one space and press "Save": a notice
+     shows at the top right [A6](#a6), and the window stays open. Press the
+     back arrow at the window's top left: it closes at once, with no
+     question. Reload the page and press "Edit" on "The Monographs":
+     "Title" reads "Monographs"; press "Cancel" (Fields, the section
+     window).
+   - **A tick box the only change**: press "Edit" on "The Monographs"
+     again, tick "Mark this series as inactive and do not allow new
+     submissions to be made to it." and press the back arrow: it asks "The
+     data on this form has changed. Do you wish to continue without
+     saving?"; press "OK": the window closes. Press "Edit" again: the box
+     is unticked. Tick it and press the Escape key: the same question
+     shows; press "OK": the window closes. Press "Edit" once more, tick the
+     box and press on the shaded page beside the window: the same question
+     shows; press "OK": the window closes. Reload the page: the "Inactive"
+     box of "The Monographs" is unticked (Fields, "Leaving the window
+     without "Save""; Rule 5).
    - **A path in use**: press "Add Series", type "Textbooks" in "Title"
      and "monographs" in "Path" and press "Save": "The series path already
      exists. Please enter a unique path."; change "Path" to "textbooks" and
@@ -977,6 +1128,12 @@ are in the footnote. <sup>s</sup>
    - **"Order"**: press "Order", drag the lower row above the other and
      press "Done": the two rows have changed places; reload the page: the
      order holds (Rule 4a).
+   - **"Cancel" on an "Inactive" question while ordering**: press "Order",
+     drag the lower row above the other and press the "Inactive" box of the
+     row that is now the lower one: a window headed "Confirm" asks "Are you
+     sure you wish to deactivate this series?". Press "Cancel": the rows
+     stay as dragged. Press "Done" and reload the page: the rows stand as
+     dragged, and both "Inactive" boxes are unticked (Rules 4b, 5).
    - **Every series inactive**: press the "Inactive" box of "The
      Monographs": a window headed "Confirm" asks "Are you sure you wish to
      deactivate this series?"; press "OK": the box is
@@ -996,6 +1153,35 @@ are in the footnote. <sup>s</sup>
    - **Control**: the second "Inactive" box and the last "Delete" were
      taken with no refusal, where a journal keeps its last active section
      (Rule 6; [OMP1](#omp1)). <sup>s</sup>
+
+8. **Delete a press's series that holds a book** {OMP}
+
+   Given: Press Manager, on a scratch press with the series "Handbooks" and
+   "Textbooks" and the book "Tidal Patterns", published in "Textbooks", to
+   which "Create New Version" has added an unpublished "Version of Record
+   1.1", also in "Textbooks".
+
+   - **A series holding a book**: open Settings › Press › "Series", press
+     the arrow at the start of the "Textbooks" row, then "Delete": a window
+     headed "Delete" asks "Are you sure you wish to delete this item? This
+     action cannot be undone.". Press "OK": the row stays, and the notice
+     reads "Before this series can be deleted, you must move associated
+     submissions with this series to other series." (Rules 7, 7a).
+   - **The newer version moved out**: open "Tidal Patterns" in its workflow
+     and, under "Version of Record 1.1" in the side menu, its "Catalog
+     Entry" page, choose "Handbooks" in the "Series" list and press "Save":
+     it saves. Back on the tab, press "Delete" on the "Textbooks" row, then
+     "OK": the row stays, with the same notice (Rules 7a, 7c).
+   - **The published version moved out too**: open the same page under
+     "Version of Record 1.0", choose "Handbooks" in the "Series" list and
+     press "Save", without unpublishing the version: it saves, and the page
+     still reads "Status: Published". Back on the tab, press "Delete" on
+     the "Textbooks" row, then "OK": the row is gone (Rules 7, 7c;
+     [Publish, schedule &
+     versions](U49-publish-schedule-and-versions.md), its Rule 1).
+   - **Control**: reload the page: the tab lists "Handbooks" and no
+     "Textbooks" (Rules 1, 7). A journal and a preprint server meet the
+     same refusals in scenario 4. <sup>s</sup>
 
 ## Coverage
 
@@ -1051,17 +1237,34 @@ Left out of the scenarios above, by reason:
     of 25, as walked), paged with "Next" to the end: each preprint on
     exactly one page (Rule 14d, [OPS7](#ops7)): the guard the issue
     report proposes [incidental 2026-10-05]
+  - a new submission in a section whose ticks are one Funding coordinator
+    {OJS OMP}, then in one with an editor whose role has ended and a second
+    editor: the coordinator listed under Participants with no email, and
+    the second editor alone assigned (Rules 8a, 8b); waits for a journal
+    the suites may change that is the install's oldest, the only one where
+    anybody is assigned ([Submission wizard A8](U21-submission-wizard.md#a8)) [incidental 2026-12-29]
+  - the guard for A13, once fixed (Rule 4b): while ordering, a row dragged,
+    then "OK" on its "Inactive" question: the box is ticked, the dragged
+    order stays, and "Done" keeps it after a reload [incidental 2026-12-29]
+  - {OJS OMP} the guard for A14, once fixed (Rule 4d): after "Order" and
+    "Done", the "Filters" of Statistics › "Articles" ("Monographs") and ›
+    "Editorial Activity" listing the sections (series) in the kept order
+    [incidental 2026-12-29]
+  - {OMP} the guard for OMP12, once fixed (Fields, "A series' cover"): a
+    PNG picked as "Cover Image" of a series without a cover, then a GIF,
+    "Save": the reopened window shows no cover [incidental 2026-12-29]
 - **Rarely met**:
   - {OJS} "Omit author names for section items from issues' table of
     contents." ticked, the issue's table of contents without the section's
     author lines (Settings bullet 10): a manager sets it once when the
     section is configured, not in an ordinary week
   - a ticked editor whose role has ended, still named under "Editors" until
-    the section's next "Save" (Rule 8): a manager ends an editor's role
+    the section's next "Save" (Rule 8b): a manager ends an editor's role
     rarely, not in an ordinary week
-  - {OMP} a series' "Cover Image" saved, shown in the window and deleted
-    (Fields, "Cover Image"): set once when the series is created, not in
-    an ordinary week
+  - {OMP} a series' "Cover Image" saved, shown in the window and deleted,
+    and a GIF refused there with "File extension error." (Fields, "A
+    series' cover"): set once when the series is created, not in an
+    ordinary week
   - {OJS OPS} another language made the journal's primary one while a
     section's title and abbreviation are in the old language only: its
     "Edit" window opening on the new language's empty "Section title" and
@@ -1080,9 +1283,10 @@ Left out of the scenarios above, by reason:
   - while ordering, "Create Section" and "Order" doing nothing, and the
     dragged order surviving a tab switch but not a reload (Rule 4b)
   - {OJS} the sections read through the programming interface, by a
-    Journal Manager and by the roles it refuses, a page at a time, and
-    its refusals of a section the journal does not have (Actors row 6;
-    Rules 17a, 17c): the apps' own screens never call it
+    Journal Manager and by the roles it refuses, a page at a time or, for
+    a negative number, whole, and its refusals of a section the journal
+    does not have (Actors row 6; Rules 17a, 17c): the apps' own screens
+    never call it
   - the Editor, the Production Editor and the Site Administrator on the
     same tab (Actors row 1): scenario 1's Journal Manager meets the same
     screen
@@ -1105,12 +1309,20 @@ Left out of the scenarios above, by reason:
     roles; Rule 12d)
   - A8 ("Disable Submissions" ticked, the notice for everyone and the
     section links kept; Rules 12d, 13b)
-  - A2 (a negative "Word Count" saved, and text saved as 0; Fields, "Word
-    Count"; Settings bullet 4)
+  - A2 (a negative "Word Count" saved, and text cut to the number it starts
+    with or saved as 0; Fields, "Word Count"; Settings bullet 4)
   - A11 (a section saved while its default review form is inactive
     losing the default; Fields, "Review Form"; Settings bullet 6)
   - A12 (a section's or series' "Save" after it was deleted in another
     tab, never answering; Fields, the section window)
+  - A13 ("OK" on an "Inactive" question while ordering, the dragged order
+    lost; Rule 4b)
+  - A14 (the sections of a journal's and a press's statistics "Filters" in
+    the order they were made; Rule 4d)
+  - A15 (a section saved while a ticked person's account is disabled, the
+    tick gone; Rule 8c)
+  - A16 (the policy of the one open section missing from "Make a
+    Submission"; Rule 11)
   - A3 ("Will not be included in the indexing of the journal" ticked,
     with no effect; Settings bullet 8)
   - A4, A10 and A5 (the programming interface's two failing filters, its
@@ -1119,12 +1331,15 @@ Left out of the scenarios above, by reason:
     17b–17d)
   - OMP6 (a new series' place in the table; Rule 2a)
   - OMP2 (the series path message; Fields, "Path"; scenario 7 passes it)
-  - OMP3 (an SVG cover dropped without a message; Fields, "Cover Image")
+  - OMP3 (an SVG, or a text file whose name ends in ".png", dropped as a
+    cover without a message; Fields, "A series' cover")
   - OMP10 (a damaged PNG as a series' cover, "Save" never answering;
-    Fields, "Cover Image")
+    Fields, "A series' cover")
   - OMP11 (a series cover's "Delete" on a cover or series already gone,
     or on OMP10's broken picture, answering with a raw code; Fields,
-    "Cover Image")
+    "A series' cover")
+  - OMP12 (a cover picked before a refused file, saved though the box shows
+    none; Fields, "A series' cover")
   - OMP8 (the path help ending in "Path"; Fields, "Path")
   - OMP4 (a series' "Categories" boxes feeding only the table's column;
     Fields, "Categories")
@@ -1132,9 +1347,10 @@ Left out of the scenarios above, by reason:
     and ISSNs, its books newest first whatever "Order of monographs" says;
     Rule 10b; Settings bullet 15)
   - OPS1 ("Archives" with nothing posted; Rule 14c)
-  - OPS5 (an "Archives" page past the last one; Rule 14b)
-  - OPS3 (two sections sharing a path, and a path with a space or a slash;
-    Rule 16c)
+  - OPS5 (an "Archives" page past the last one, or typed as "x", "0" or
+    "-1"; Rule 14b)
+  - OPS3 (two sections sharing a path, a path with "/" or "?" and one with
+    a space or an accented letter; Rule 16c)
   - OPS4 (no link leading to a section's page; Rule 16b)
   - OPS2 (the "(For example etc.)" help, and the box changing nothing on
     a preprint server; Fields, "Identify items posted in this section as
@@ -1155,15 +1371,23 @@ Left out of the scenarios above, by reason:
   - an inactive or editor-only section refused at "Make a Submission", and
     a draft in it stopping at "Section Closed" (Actors row 3; Rule 5a;
     Settings bullet 2; *[Submission wizard](U21-submission-wizard.md)*,
-    scenario 12)
+    scenario 12, and scenario 18 for a press's series)
+  - the section window left with only "Section Policy" (a series'
+    "Description" or "Cover Image") changed, or with the cursor still in
+    the changed box, closing without a question (Fields, "Leaving the
+    window without "Save""; *[Custom pages &
+    blocks](U09-custom-pages-and-blocks.md)*, its A19 and A21)
+  - {OMP} "Upload File" in the series window out of the keyboard's reach
+    (Fields, "A series' cover"; *[Import &
+    export](U63-import-export.md)*, its A6)
   - a section's policy under the start form's "Section" choice (Rule 11;
     Settings bullet 3; *[Submission wizard](U21-submission-wizard.md)*,
     scenario 12)
   - the start form with only one section open, which shows no "Section"
     choice (Rule 12b; *[Submission wizard](U21-submission-wizard.md)*,
     scenario 5)
-  - "Word Count" capping the abstract at submission and on "Title &
-    Abstract" (Settings bullet 4; *[Submission
+  - "Word Count" capping the abstract at submission, counted on the
+    wizard's "Details", and on "Title & Abstract" (Settings bullet 4; *[Submission
     wizard](U21-submission-wizard.md)*, scenario 12; *[Publication
     metadata](U40-publication-metadata.md)*, scenario 2)
   - "Do not require abstracts" ticked, a submission without an abstract
@@ -1211,8 +1435,9 @@ Left out of the scenarios above, by reason:
 
 ## Findings register
 
-Verdicts are the author's judgment (claude, 2026-09-25), unreviewed unless
-an entry notes otherwise; the team settles them on spec review.
+Verdicts are the author's judgment (claude, 2026-09-25; A13 to A16 and
+OMP12 2026-12-29), unreviewed unless an entry notes otherwise; the team
+settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
@@ -1223,23 +1448,28 @@ an entry notes otherwise; the team settles them on spec review.
 | [A10](#a10) | The sections interface fails with a server error on a section asked for by a word, and on the site's address | 🐞 | low · crash: server | issues (claude), 2026-10-02 — re-verified |
 | [A11](#a11) | Saving a journal section while its review form is inactive silently clears the section's review form | 🐞 | medium | issues (claude), 2026-10-13 — re-verified |
 | [A12](#a12) | Saving a section's or series' window after it was deleted in another tab hangs without a message | 🐞 | low · crash: server | issues (claude), 2026-11-03 — re-verified |
+| [A13](#a13) | "OK" on an "Inactive" question while ordering throws away the dragged order | 🐞 | minor | — |
+| [A14](#a14) | The "Filters" of a journal's and a press's statistics ignore the section order | 🐞 | minor | — |
 | [OMP2](#omp2) | The series path message says "only letters and numbers" while ".", "/", "_" and "-" are accepted | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP3](#omp3) | A series "Save" with an SVG cover chosen saves nothing, not even the other changes, and shows no message | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [OMP8](#omp8) | The help under a series' "Path" shows an address ending in the word "Path", never the series' own | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP9](#omp9) | A press's series pages show no series name, description or ISSN, and ignore the series' book order | 🐞 | high | issues (claude), 2026-12-07 — re-verified |
 | [OMP10](#omp10) | A damaged PNG as a series' cover leaves "Save" hanging, with half of it saved | 🐞 | medium · crash: server | issues (claude), 2026-11-03 — re-verified |
 | [OMP11](#omp11) | A press manager deleting a series cover that is already gone gets a browser message with a raw code | 🐞 | low | issues (claude), 2026-11-03 — re-verified |
+| [OMP12](#omp12) | A series' cover picked before a refused file is saved, though the window shows none | 🐞 | minor | — |
 | [OPS1](#ops1) | A preprint server with nothing posted shows a blank "Archives" page, with no message | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OPS2](#ops2) | Preprint server sections: the "Identify items posted in this section as a(n)" box has no examples and no effect | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OPS5](#ops5) | A typed "Archives" page number past the last page opens an empty page instead of "404 Not Found" | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OPS7](#ops7) | Paging through "Archives" shows some preprints posted on the same day on several pages and others on none | 🐞 | medium | — |
-| [A2](#a2) | A negative "Word Count" is saved and then refuses every abstract in the section, at submission and on "Title & Abstract" | ❓ | user-visible | — |
+| [A2](#a2) | A negative "Word Count" is saved and then refuses every abstract that has text at submission, and every "Save" on "Title & Abstract" | ❓ | user-visible | — |
 | [A3](#a3) | "Will not be included in the indexing of the journal" changes nothing anywhere | ❓ | minor | — |
 | [A4](#a4) | The sections interface fails with a server error on its search-phrase and type filters | ❓ | latent · crash: server | — |
 | [A5](#a5) | A press and a preprint server have no sections interface | ❓ | latent | — |
+| [A15](#a15) | Saving a section while a ticked person's account is disabled removes that person's tick | ❓ | minor | — |
+| [A16](#a16) | With one section open, "Make a Submission" never shows its policy | ❓ | minor | — |
 | [OMP4](#omp4) | A series' "Categories" boxes feed only the list's column | ❓ | minor | — |
 | [OMP6](#omp6) | A new series has no fixed place in the press's list of series | ❓ | minor | — |
-| [OPS3](#ops3) | A section's URL path is not checked: a shared path shows only one section's page, a path with a space or slash no page | ❓ | minor | — |
+| [OPS3](#ops3) | A section's URL path is not checked: a shared path shows only one section's page, a path with "/" or "?" no page | ❓ | minor | — |
 | [OPS4](#ops4) | No page of a preprint server links to a section's page | ❓ | minor | — |
 | [OMP1](#omp1) | Series are optional and described for readers; no intake settings, no active-series minimum | ✅ | — | — |
 
@@ -1259,22 +1489,27 @@ page has no such sentence.
 Basis: probe, 2026-10-02. <sup>f-a1</sup>
 
 <a id="a2"></a>
-**A2 — A negative "Word Count" refuses every abstract** · ❓ · user-visible.
+**A2 — A negative "Word Count" refuses every abstract that has text at submission, and every "Save" on "Title & Abstract"** · ❓ · user-visible.
 A manager types -5 in a section's "Word Count" and presses "Save"; the
 window accepts it. From then on every abstract in the section is too long.
 At submission the Review step reports "The abstract is too long. It should
-be -5 words or less. It is currently {n} words long." for any abstract,
-and "Submit" stays disabled, so the section cannot take a submission. On
-the publication's "Title & Abstract" page the section's submissions read
-"Word Count: {n}/-5" and every "Save" is refused. Where the plain language
-summary is offered, even an empty one is refused ("The plain language
-summary is too long. It should be -5 words or less. It is currently 0
-words long."), so no title or abstract in the section can be corrected.
+be -5 words or less. It is currently {n} words long." for any abstract with
+a word in it, and "Submit" stays disabled, so a section that asks for an
+abstract cannot take a submission. With "Do not require abstracts" ticked,
+the section still takes one that has no abstract. On the publication's
+"Title & Abstract" page the section's submissions read "Word Count:
+{n}/-5" and every "Save" is refused, with no abstract too ("…It is
+currently 0 words long."). Where the plain language summary is offered,
+even an empty one is refused ("The plain language summary is too long. It
+should be -5 words or less. It is currently 0 words long."), so no title or
+abstract in the section can be corrected.
+Text is taken as silently: a manager who types "5,000" sets a limit of
+five words, and no message says so.
 Question: should "Word Count" refuse a negative number (and text) the way
 it invites a number? Lean: 🐞, refuse anything but a whole number from 0
 up, since the help promises "0 for no limit" and a negative limit has no
 meaning.
-Basis: probe, 2026-09-25. <sup>f-a2</sup>
+Basis: probe, 2026-09-25 and 2026-12-29. <sup>f-a2</sup>
 
 <a id="a3"></a>
 **A3 — "Will not be included in the indexing" changes nothing** · ❓ · minor.
@@ -1401,11 +1636,61 @@ A Journal Manager has a section's "Edit" window open in one tab and
 deletes the same section from the table in another ("Delete", "OK": the
 row goes). "Save" in the first window then fails on the server, which
 answers 500 with an empty body: the window stays open with "Save" greyed
-out and a spinner, no message or notice shows, and only "Cancel" closes
-it. The section is not recreated: after a reload the table has no row
-for it. The manager should read that the section no longer exists. A
-press's series window fails the same way.
-Basis: probe, 2026-11-03. <sup>f-a12</sup>
+out and a spinner, and no message or notice shows. "Cancel", the back
+arrow at the window's top left or Escape closes it, none with a question.
+The section is not recreated: after a reload the table has no row for it.
+The manager should read that the section no longer exists. A press's
+series window fails the same way.
+Basis: probe, 2026-11-03 and 2026-12-29. <sup>f-a12</sup>
+Report: refresh owed — the drive of 2026-12-29 on `main` (OJS, OMP, OPS, two runs) closed the hanging window with the back arrow and with Escape too, without a question, where the report's Summary says that only "Cancel" closes it and its Way round names "Cancel" alone; its Cause (`SectionForm::execute()`, `SeriesForm::readInputData()`) is not touched, no class or method changed (2026-12-29)
+
+<a id="a13"></a>
+**A13 — "OK" on an "Inactive" question while ordering throws away the dragged order** · 🐞 · minor.
+A manager presses "Order", drags a row to a new place, presses a row's
+"Inactive" box and answers "OK". The box is saved ("Your changes have been
+saved."), but the rows jump back to the order last kept, with the table
+still ordering. A manager who then presses "Done" expects the new order;
+the old one is kept, and no message says so. The rows have to be dragged
+again. It is the same for the dragged row's own box and for another row's,
+and on a press's "Series" table.
+Basis: probe, 2026-12-29. <sup>f-a13</sup>
+
+<a id="a14"></a>
+**A14 — The statistics' "Filters" ignore the section order** · 🐞 · minor.
+A manager of a journal or a press puts the sections (series) in a new
+order with "Order" and "Done", and the other lists follow it (Rule 4c).
+The "Filters" of Statistics › "Articles" ("Monographs") and of Statistics ›
+"Editorial Activity" go on listing them in the order they were made. A
+preprint server's "Filters" follow the kept order on both pages.
+Basis: probe, 2026-12-29. <sup>f-a14</sup>
+
+<a id="a15"></a>
+**A15 — Saving a section while a ticked person's account is disabled removes that person's tick** · ❓ · minor.
+A person ticked under a section's (series') "Editorial Assignments" has no
+box in the window, and no place under "Editors", while their account is
+disabled. A manager who presses "Save" there, for any other change, removes
+the tick, and nothing says so. Once the account is enabled again the box
+is back, unticked, and the person is no longer among those to be assigned
+to new submissions. If nobody pressed "Save" meanwhile, the tick is kept.
+Question: should the tick outlast the time the account is disabled? Lean:
+yes; the manager cannot see that they are removing it.
+Basis: probe, 2026-12-29. <sup>f-a15</sup>
+
+<a id="a16"></a>
+**A16 — With one section open, the start form never shows its policy** · ❓ · minor.
+On a journal or a preprint server with several open sections, "Make a
+Submission" shows a section's policy once the section is picked. With only
+one open to the author, the form has no "Section" choice, and the policy
+the manager wrote for authors to read before submitting is neither on it
+nor on any step of the wizard. It stands only on the "Submissions" page,
+which the author may never open. A new journal starts this way, its one
+section's "Section default policy" on that page alone. A Section Editor
+(Moderator) or a manager who starts a submission there sees no policy
+either.
+Question: should the form show the policy of the one open section? Lean:
+🐞, show it; the author has the same rules to read whether or not there is
+a choice.
+Basis: probe, 2026-12-29. <sup>f-a16</sup>
 
 ### OMP
 
@@ -1442,8 +1727,10 @@ other change made in the same window (the title, the description) is
 refused with the cover, and is lost when the manager closes the window.
 A cover the series already had stays as it was. A PNG or JPG cover saves
 normally, so a manager who converts the picture gets round it, but the
-window never says that SVG is not accepted.
-Basis: probe, 2026-10-02. <sup>f-omp3</sup>
+window never says that SVG is not accepted. A text file
+whose name ends in ".png", such as "notes.png", uploads and is dropped the
+same way.
+Basis: probe, 2026-10-02 and 2026-12-29. <sup>f-omp3</sup>
 
 <a id="omp4"></a>
 **OMP4 — A series' categories go nowhere** · ❓ · minor.
@@ -1514,11 +1801,15 @@ cannot be restored from the app: saving a sound picture gives the series
 a cover again, and a press that no longer has the original file has lost
 that cover. The broken picture's "Delete" does clear it, though its
 message says it failed ([OMP11](#omp11)): after a reload the window
-offers only "Upload File" and the series' page shows no picture. The
-manager should get either the cover or a message that the picture
-cannot be read, with nothing half saved. A category's "Cover Image"
+offers only "Upload File" and the series' page shows no picture.
+In "Add Series" the series is made, without a cover, and shows in the
+table only after a reload. A manager who tries again reads "The series
+path already exists. Please enter a unique path.". The manager should get
+either the cover or a message that the picture cannot be read, with
+nothing half saved. A category's "Cover Image"
 fails from the same cause (*[Categories](U16-categories.md#a24)* A24).
-Basis: probe, 2026-10-13; probe, 2026-11-03 (the "Delete", a PNG cut short). <sup>f-omp10</sup>
+Basis: probe, 2026-10-13; probe, 2026-11-03 (the "Delete", a PNG cut short); probe, 2026-12-29 ("Add Series"). <sup>f-omp10</sup>
+Report: refresh owed — the drive of 2026-12-29 (OMP `main`, two runs) adds the "Add Series" window, which the report's Summary, Impact and Steps leave out: the series is made without a cover although "Save" never answers, the table shows it only after a reload, and a second try with the same path is refused as taken; it rests on `SeriesForm::execute()`, which stores the series before it builds the thumbnail; no class or method changed (2026-12-29)
 
 <a id="omp11"></a>
 **OMP11 — A press manager deleting a series cover that is already gone gets a browser message with a raw code** · 🐞 · low.
@@ -1528,9 +1819,10 @@ cover has meanwhile been deleted in another tab. Pressing the cover's
 "##manager.categories.form.removeCoverImageFileNotFound##", where a
 sentence should say the cover is already gone. The "Confirm" window
 stays open, "OK" and "Cancel" still pressable and a spinner beside
-"Cancel", until "Cancel" closes it, and the series window keeps the
-picture and its "Delete". Opened again after a reload, it shows no cover
-and only "Upload File". The same happens in two more cases:
+"Cancel", until "Cancel" or Escape closes it, and the series window stays
+open behind it with the picture and its "Delete". Opened again after a
+reload, it shows no cover and only "Upload File". The same happens in two
+more cases:
 
 - the series itself deleted from the table in another tab: the message
   reads "##manager.categories.form.removeCoverImageOnDifferentContextNowAllowed##";
@@ -1545,7 +1837,17 @@ reads sentences, the series one naming a category, and French (Canada)
 shows the same codes for a series' cover and for a category's on
 journals, presses and preprint servers. On `main` a category's cover is
 removed in its own window, without these messages.
-Basis: probe, 2026-11-03. <sup>f-omp11</sup>
+Basis: probe, 2026-11-03 and 2026-12-29. <sup>f-omp11</sup>
+Report: refresh owed — the drive of 2026-12-29 (OMP `main`, two runs) closed the "Confirm" window with Escape too, the series window staying open behind it, where the report's Summary and Way round name "Cancel" and a reload alone; its Cause (`SeriesGridHandler::deleteImage()`) is not touched, no class or method changed (2026-12-29)
+
+<a id="omp12"></a>
+**OMP12 — A series' cover picked before a refused file is saved, though the window shows none** · 🐞 · minor.
+A press manager picks a sound picture as a series' "Cover Image" and then
+a GIF. The box reads "File extension error." and offers "Upload File"
+again, with no picture named, so "Save" should store no new cover. Instead
+it answers "Your changes have been saved." and the first picture becomes
+the cover, replacing the one the series had.
+Basis: probe, 2026-12-29. <sup>f-omp12</sup>
 
 ### OPS
 
@@ -1570,21 +1872,27 @@ gives to harvesters (OAI-PMH) list every preprint as a preprint,
 whatever the box holds. The manager is not told. The report recommends
 removing the box from the server's section window, since nothing on a
 preprint server uses a section's item type. Values already saved stay in
-the database and in the REST API, so nothing saved is lost.
-Basis: probe, 2026-10-02. <sup>f-ops2</sup>
+the database, so nothing saved is lost.
+Basis: probe, 2026-10-02 and 2026-12-29. <sup>f-ops2</sup>
+Report: refresh owed — the drive of 2026-12-29 (OPS `main`, two runs) found no REST API address of a preprint server that gives a section's saved words: the sections address answers "The requested URL was not recognized." ([A5](#a5)), and no answer the manager's screens get holds them; the report's Summary ("in the database and in the REST API"), its Reach ("`GET /sections` … returns the stored `identifyType`") and its Proposed fix ("stored values and the REST API stay as they are") say otherwise; the Cause and the fix are not touched, no class or method changed (`SectionController` is mounted by OJS alone) (2026-12-29)
 
 <a id="ops3"></a>
 **OPS3 — Section paths are not checked** · ❓ · minor.
 A manager gives a second section the path "preprints", which the first
-section already has, or a path with a space or a slash such as "a b/c";
-"Save" accepts both. The two sections sharing "preprints" then share one
-address, which shows whichever of them stands first in the section order,
-so the other's page cannot be reached. A section whose path holds a space
-or a slash has no reachable page: its address answers "404 Not Found". A
-press refuses both on its series (Fields).
+section already has, or a path with a slash or a question mark, such as
+"a/b" or "why?"; "Save" accepts them all. The two sections sharing
+"preprints" then share one address, which shows whichever of them stands
+first in the section order, so the other's page cannot be reached. A
+section whose path holds "/" or "?" has no page that opens: its address
+answers "404 Not Found", also with the character written as its code
+("%2F", "%3F"). A path with a space, an accented letter or "&" ("a b",
+"été", "q&a") is accepted too, and its page opens. On its series a press
+refuses a path another series has and all of these characters but the
+slash (Fields, "Path").
 Question: should the server check its section paths as a press checks
-its series paths? Lean: 🐞, apply the press's two checks.
-Basis: probe, 2026-09-25. <sup>f-ops3</sup>
+its series paths? Lean: 🐞, apply the press's two checks, and refuse "/"
+as well, which the press lets through.
+Basis: probe, 2026-09-25 and 2026-12-29. <sup>f-ops3</sup>
 
 <a id="ops4"></a>
 **OPS4 — Nothing links to a section's page** · ❓ · minor.
@@ -1608,8 +1916,12 @@ its address keeps an empty page in its index. A section's page past its
 last one, and OJS's issue archive, answer 404; the fix gives the archive
 the same answer. The address is one that no link on the server shows:
 typed, bookmarked, or left behind when the server's list got shorter or
-"Items per page" grew.
-Basis: probe, 2026-10-02. <sup>f-ops5</sup>
+"Items per page" grew. The page number is the last part of the address
+("…/preprints/index/2" for the second page). With "x" or "0" typed there,
+the first page opens, and its "Next" opens the first page once more; with
+"-1" the first page opens with no page links at all.
+Basis: probe, 2026-10-02 and 2026-12-29. <sup>f-ops5</sup>
+Report: refresh owed — the drive of 2026-12-29 (OPS `main`, two runs) walked the pages "x", "0" and "-1", which the report has from the code only (its Reach, and "Not driven" in its Evidence): "x" and "0" are as it says, but "-1" shows no page links, where it has a "Next" to page 1 or 0; its Cause (`PreprintsHandler::index()`) is not touched, no class or method changed (2026-12-29)
 
 <a id="ops7"></a>
 **OPS7 — Paging through "Archives" repeats some same-day preprints and skips others** · 🐞 · medium.
@@ -1699,6 +2011,22 @@ Live-probed 2026-12-22 (Rule 17c; A9 retired), OJS `main` (ojs `dee1cf2291`, lib
 <a id="fn-td18"></a>
 **td18** — Live-probed 2026-12-18 (Fields "Abbreviation"; the section window's "×"), `main` (ojs `4c408499cf`, ops `514edca65c`, omp `c0cae0ae9`, lib/pkp `1053851c56`), two runs per app, OJS and OPS on scratch journals and servers as their manager, OMP's series window as the control. The row's other clauses held as note td2 records: the box `abbrev[en]` (`maxlength="80"`) kept 80 of 81 characters typed; on a journal with English and French forms an empty French box saved and an empty English one was refused under it; a second section given "ART" saved. A section with no abbreviation, made by deleting its `abbrev` rows from `section_settings`: the table listed it as before; "Edit" showed its title and an empty "Abbreviation"; "Save", pressed twice with nothing changed, sent no request and showed "This field is required." under the box (`label.error` for the box's id), no notice; "BAR" typed then saved with "Your changes have been saved." and read again after a reload; its "Inactive" box asked "Are you sure you wish to deactivate this section?" and "OK" saved it, and back. While it had none its harvesting set was "{journal}:section-{id}", after "BAR" "{journal}:BAR" (U19 Rule 7e). French's "Primary locale" pressed on Settings › Website › "Setup" › "Languages" ("Locale settings saved.", no question): "Articles", saved with English texts alone, opened on `title[fr_CA]` and `abbrev[fr_CA]` (placeholder "French", empty), the English boxes hidden until a box was focused; "Save" unchanged sent nothing and showed "This field is required." under both French boxes; the French abbreviation alone was still refused under the French title; both typed saved. PKP's `stable-3_4_0` and `stable-3_3_0` datasets of OJS and OPS (two runs each), upgraded to 3.6.0.0 by `tools/upgrade.php`: every section ("Articles" ART and "Reviews" REV; "Preprints" PRE) kept its English abbreviation beside an empty French row, its window opened with it, and "Save" unchanged saved; no migration under `classes/migration` or `lib/pkp/classes/migration` touches a section's abbreviation. "×" after a refused "Save": with one space in "Abbreviation" (one request, answered `status: false`, the notice "An abbreviated title is required for the section (English)"), "×" closed the window with no browser `confirm()`, and the stored and reloaded value was the old "QZVK"; with the box emptied ("This field is required." under it, nothing sent), "×" raised the confirm "The data on this form has changed. Do you wish to continue without saving?". OMP: after a series "Title" of one space ("##manager.setup.form.series.nameRequired## (English)"), "×" closed the window with no confirm. Kept script: `shared/playwright/checks/U17/I1218/i1218.js` (`PART=a,b,c`) and `ds.js` (the datasets).
 
+<a id="fn-td19"></a>
+**td19** — Live-probed 2026-12-29, `main` (ojs `8d2302c8f6`, omp `b02d83db0`, ops `e3793c3433`, lib/pkp `df3295ba5e`), two runs per app, on scratch contexts as their manager unless a line says otherwise:
+- Fields, leaving the window (OJS, OMP, OPS; the "Edit" window of a saved row, reopened after each try, the old value there each time). The window's close control is the back arrow at its top left, accessible name "Close"; notes td2 and td18 write it "×". The formatted box alone changed ("Section Policy", OMP "Description"): no `confirm()` and no `beforeunload` for the arrow, the shaded page or another address, the cursor in the box or out of it; Escape closed the window only with the cursor out of it. "Section title" ("Title") alone changed, the cursor out of it, or a tick box: `confirm()` for the arrow, Escape and the shaded page, `beforeunload` for another address. The cursor still in "Section title": `confirm()` for the arrow alone; after Escape or the shaded page one `beforeunload` at the next address. Undetermined: whether the browser asks when a person leaves the page with the cursor still in the changed box. The script sent the page to another address and no question came (every run), but a person who presses the address bar or a browser button may move the cursor out first, which would make it ask; one F5 with the cursor in the box settles it. An unchanged window closed on Escape with no question. OMP, a sound PNG alone picked, then the arrow: no question, the cover as before (Escape and leaving the page not driven for a picture).
+- Fields "Word Count" (OJS, OPS), typed, saved with "Your changes have been saved." and read again: "5,000" and "5.7" gave 5, "12 words" 12, " 7" 7, "1e3" 1000, "many" 0, "-5" -5, an empty box 0. Settings bullet 4: at a limit of 5, eight words typed on "Details" read "Word Count: 8/5", and "Review" answered "The abstract is too long. It should be 5 words or less. It is currently 8 words long."; at 0 "Details" showed no count.
+- Fields, the series' cover (OMP): a GIF alone, "Save": the subtitle typed with it stored, no cover. The Tab key pressed 45 times from the back arrow, more than twice round the window: the back arrow (named "Close" to a screen reader), the cover's "Delete", "Prefix"; never "Upload File" (`tabindex="-1"`).
+- Fields, "Leaving the window without "Save"" (the three apps), the tick box: the second one in the window, "Will not be peer-reviewed" (OPS "Do not require abstracts", OMP "Don't allow authors to submit directly to this series."), not the inactive one; the window learns of any tick box by the same `change` event.
+- Rule 4b: note f-a13. Rule 4d: note f-a14; the dashboard's "Section" filter (OJS, OPS) followed each kept order.
+- Rule 5 (the three apps): a draft in a section or series made inactive opened "Section Closed" for its author, a Section Editor (Series Editor, Moderator) and the manager; on a press the page read "{press} is not accepting submissions to the {series} series." under that same heading; the draft opened again once the row was active.
+- Rule 7c (the three apps): an item published in "Iota", a new version made and moved to "Main" ("Publication Settings", "Catalog Entry", "Preprint entry"): "Delete" on "Iota" still answered Rule 7a's notice; the published version moved with "Save", its status still published, and "Delete" then removed the row.
+- Rule 8, on a copy of the seeded journal, press and server, the install's first context, where the automatic assignment works: as seeded, the ticked editors were participants of a new submission and, on OJS and OMP, each had "You have been assigned as an editor on a submission to {journal}"; on OPS the two Moderators were participants with no email. A Funding coordinator alone ticked (OJS, OMP): a participant, no email. Two ticked, one's role ended on Users & Roles and the section not saved: "Editors" named both, the window had a box for the other alone, and a new submission went to the other alone; after "Save" the column read the other. The disabled account: note f-a15.
+- Rule 16c (OPS), sections made on screen at each path and a preprint posted in it, signed out: "a b" (also typed "a%20b"), "c d e", "été" and "q&a" opened their page with the preprint; "a/b", "a%2Fb", "a b/c", "why?" and "why%3F" answered 404 "404 Not Found".
+- Rule 17a (OJS), 102 sections, `count` typed in the address: none gave 30, 100 and 101 gave 100, -1 and -7 gave 102, 0 and "many" an empty list, `itemsMax` 102 each time; `offset=100` gave the last two. `SectionController::getMany()` passes `min((int) $val, MAX_COUNT)` to `limit()`, so a negative number passes and sets no limit.
+- A6: the raw code stood on the French (Canada) screens too, "##manager.setup.form.section.nameRequired## (anglais)" (OMP "…series.nameRequired##").
+
+Kept script: `shared/playwright/checks/U17/I1229/i1229.js` (`PART=exits,words,cover,order,stats,disabled,single,closed,versions,paths,api,copy`).
+
 <a id="fn-td3"></a>
 **td3** — Live-probed 2026-09-25 (Fields "Word Count"; Settings bullet 4; A2), OJS and OPS: the box arrived empty on a new section, on a new journal's or server's first section and on a section made by the test tooling, and read "0" after a save with it empty; "abc" saved with no message and reopened as "0"; "-5" saved and reopened as "-5" after a reload. With a limit of 5, a six-word abstract reached "Review" with "The abstract is too long. It should be 5 words or less. It is currently 6 words long." and "Submit" disabled, five words passed; "Title & Abstract" counted "Word Count: 6/5" under the abstract and the plain language summary and refused "Save". With -5, a three-word abstract reached "Review" with "…It should be -5 words or less. It is currently 3 words long." and "Submit" disabled; "Title & Abstract" read "Word Count: 3/-5" and "Word Count: 0/-5" and "Save" answered "The form was not saved because 2 error(s) were encountered…" with both fields' errors, the empty summary's reading "…It is currently 0 words long.". A section with no limit showed no counter.
 
@@ -1776,14 +2104,18 @@ journal's sections, series and sub-editor assignments
 (`docs/process/seed-facts.md`, "Generated from the seed") are never
 touched. A journal's or server's sections come from `sections[]`
 (`abbrev`, `title`, `policy`; OPS also `path`), the first entry renaming
-the default section. No key sets "Inactive", the editor-only box,
-"Section archive Description" or "Review Form", so the scenarios set them
-on screen; the one "Editorial Assignments" tick a given holds is the
-user's `sections` (sub-editor assignments by abbreviation). A scratch
-press has no series and gets them on screen through "Add Series" (the
-context scenario answers 400 on `series[]`). Articles come from `POST
-scenarios/submission` by the `author`, with `section` (abbreviation),
-`submitted: true` and no `issue`. Scenario 1: no `sections[]` (the
+the default section. "Inactive", the editor-only box, "Section archive
+Description" and "Review Form" are set on screen, as steps of the
+scenarios; the last two have no key. The one "Editorial Assignments" tick
+a given holds is the user's `sections` (sub-editor assignments by abbreviation). A scratch
+press has no series unless `series[]` names them: scenario 7 makes its
+series on screen through "Add Series", scenario 8 starts from
+`series[]`. Articles come from
+`POST scenarios/submission` by the `author`, with `section` (abbreviation),
+`submitted: true` and no `issue` unless a scenario below says otherwise.
+No key makes a second version: the test presses "Create New Version" in
+the published item's side menu and "Confirm" with nothing changed, and the
+new version keeps the section (series). Scenario 1: no `sections[]` (the
 journal keeps "Articles", "ART", "Section default policy"; the server
 "Preprints", path "preprints"); a `sectionEditor` "Sam Section"
 (Moderator on OPS); on OJS an `editor` "Eve Editor", a `productionEditor`
@@ -1795,12 +2127,16 @@ journal keeps "Articles", "ART", "Section default policy"; the server
 with their policies, "Tidal Patterns" in `REV`; on OJS an
 `externalReviewer` "Rex Reviewer", the same `reviewForms[]` as scenario 1
 and "Ocean Currents" in `ART` taken to Review by `decisions:
-['sendExternalReview']`. Scenario 4: `ART`, `REV`
-and `ESS`, a `sectionEditor` "Sam Section" with `sections: ['ESS']`,
+['sendExternalReview']`. Scenario 4: `ART`, `REV`, `ESS`
+and `NOTE` "Notes" (OPS paths `articles`, `reviews`, `essays`, `notes`), a
+`sectionEditor` "Sam Section" with `sections: ['ESS']`,
 "Tidal Patterns" in `REV`; on OJS `issues: [{volume: 1, number: 1, year:
 2026, published: true}]`, without which "Publication Settings" holds no
 issue choice and its "Save" asks for none (the issue refusal of Rule 7c
-needs an issue to exist; Categories Rule 16c, Publish, schedule & versions Rule 15). Scenario 5: `ART` and `REV` with their policies
+needs an issue to exist; Categories Rule 16c, Publish, schedule & versions
+Rule 15); "Ocean Currents" in `NOTE` with `published: true` (OJS also
+`issue: {volume: 1, number: 1, year: 2026}`), then its second version.
+Scenario 5: `ART` and `REV` with their policies
 and `NOTE` "Notes" with none. Scenario 6 {OPS}: `PRE` "Preprints" (path
 `preprints`) and `REV` "Reviews" (path `reviews`); `categories:
 [{path: 'applied-science', title: 'Applied Science', children: [{path:
@@ -1813,16 +2149,20 @@ Study", "Epsilon Study", "Zeta Study") seeded the same way on the same
 three dates; page n of a section's page is `preprints/section/{path}/{n}`
 (note q). Scenario 7 {OMP}: no series and no
 `categories[]`; the visitor and the `author` read About › "Submissions"
-while "The Monographs" is the press's only series. The mail catcher is
+while "The Monographs" is the press's only series. Scenario 8 {OMP}:
+`series[]` with `{path: 'handbooks', title: 'Handbooks'}` and
+`{path: 'textbooks', title: 'Textbooks'}`, and "Tidal Patterns" with `series: 'textbooks'` and
+`published: true`, then its second version. The mail catcher is
 not read: nothing is emailed (Side effects). Live-probed 2026-09-25:
-each state the scenarios start from was reached on a scratch context.
+each state the scenarios start from was reached on a scratch context; the
+published item with a newer version, 2026-12-29 (note td19).
 
 <a id="fn-f-a1"></a>
 **f-a1** — The link is `url page="submission" sectionId={id}` (fn e). No part of the start page reads a `sectionId` parameter: `PKPSubmissionHandler` builds `StartSubmission` from the sections alone and OJS/OPS `StartSubmission` sets the radio's `value` to `''`. Live-probed 2026-09-25 (OJS and OPS, two runs): note td11.
 Issue report: [pkp-e2e#478](https://github.com/pkp/e2e/issues/478) ([docs/issues/U17-A1-section-link-chooses-no-section.md](../issues/U17-A1-section-link-chooses-no-section.md)).
 
 <a id="fn-f-a2"></a>
-**f-a2** — `SectionForm::execute()` saves `(int) wordCount`; `Submission\Repository::validateSubmit()` checks `if ($section->getAbstractWordCount())` (true for a negative number) and `HasWordCountValidation::validateWordCount()` compares `$wordCount > $wordLimit` per locale, so any non-empty abstract fails, with `publication.abstract.wordCountLong`; the publication form applies the same limit to the abstract and the plain language summary. Live-probed 2026-09-25 (OJS and OPS): note td3.
+**f-a2** — `SectionForm::execute()` saves `(int) wordCount`; `Submission\Repository::validateSubmit()` checks `if ($section->getAbstractWordCount())` (true for a negative number) and `HasWordCountValidation::validateWordCount()` compares `$wordCount > $wordLimit` per locale, so any non-empty abstract fails, with `publication.abstract.wordCountLong`; the publication form applies the same limit to the abstract and the plain language summary. Live-probed 2026-09-25 (OJS and OPS): note td3. Driven again 2026-12-29, `main`, two runs (the tips in note td19; kept script `shared/playwright/checks/U17/I1229/i1229.js`, `PART=words`): OJS and OPS. With -5 and an abstract asked for, three words gave the refusal of note td3 and no abstract "This field is required.", "Submit" disabled both times. With -5 and "Do not require abstracts" ticked, three words gave the same refusal, and a draft with none reached "Submission complete"; its "Title & Abstract" read "Word Count: 0/-5" and "Save" answered 400, "The abstract is too long. It should be -5 words or less. It is currently 0 words long.".
 
 <a id="fn-f-a3"></a>
 **f-a3** — fn k: `meta_indexed` has no reader outside the native import/export filters, and OPS's native export writes none. Live-probed 2026-09-25 (OJS, OPS): note td16.
@@ -1855,8 +2195,20 @@ Issue report for the word as id, joined to the API-wide unknown-route fault: [pk
 Issue report: [pkp-e2e#951](https://github.com/pkp/e2e/issues/951) ([docs/issues/U17-A11-section-save-drops-inactive-review-form.md](../issues/U17-A11-section-save-drops-inactive-review-form.md)).
 
 <a id="fn-f-a12"></a>
-**f-a12** — fn i and m: OJS and OPS `SectionForm::execute()` call `setTitle()` on the section `Repo::section()->get()` returns, null once the section is deleted; OMP `SeriesForm::readInputData()` calls `getPath()` on it first, through the lookup omp `4be4badc4` "pkp/pkp-lib#7128 Convert the SectionService to the new Repository/DAO/Map pattern" (2023-01-27) left unchecked. Live-probed 2026-11-03 (Fields, the section window), `main` (omp `828150a8f`, ojs `e7ce037799`, ops `53749f7d2f`, lib/pkp `1ae711024a`), the default dataset as `rvaca` (Journal manager, Press manager, Preprint Server manager), two runs per app, on a section (OJS: title and abbreviation; OPS: also a path) or a series with a PNG cover that each run created: its "Edit" window open in one tab, its row deleted from the table in another ("Delete", "OK", answered `{"status":true,…}`, the row gone). "Save" in the first tab posted `{journal}/$$$call$$$/grid/settings/sections/section-grid/update-section?sectionId={id}` (OJS, OPS) or `{press}/$$$call$$$/grid/settings/series/series-grid/update-series?seriesId={id}` (OMP), which answered 500 with an empty body; `button.submitFormButton` stayed disabled with the spinner beside "Cancel", no text under any box, no notice, no browser dialog. The server logged `PHP Fatal error: Uncaught Error: Call to a member function setTitle() on null in …/SectionForm.php` (OJS, OPS) and `Call to a member function getPath() on null in …/SeriesForm.php` (OMP). "Cancel" closed the window; after a reload the table had no row for it, and no section or series of that title or path was stored. Kept script: `shared/playwright/checks/U17/I03C/i03c.js` (`PART=gonesection`, `PART=gone`).
+**f-a12** — fn i and m: OJS and OPS `SectionForm::execute()` call `setTitle()` on the section `Repo::section()->get()` returns, null once the section is deleted; OMP `SeriesForm::readInputData()` calls `getPath()` on it first, through the lookup omp `4be4badc4` "pkp/pkp-lib#7128 Convert the SectionService to the new Repository/DAO/Map pattern" (2023-01-27) left unchecked. Live-probed 2026-11-03 (Fields, the section window), `main` (omp `828150a8f`, ojs `e7ce037799`, ops `53749f7d2f`, lib/pkp `1ae711024a`), the default dataset as `rvaca` (Journal manager, Press manager, Preprint Server manager), two runs per app, on a section (OJS: title and abbreviation; OPS: also a path) or a series with a PNG cover that each run created: its "Edit" window open in one tab, its row deleted from the table in another ("Delete", "OK", answered `{"status":true,…}`, the row gone). "Save" in the first tab posted `{journal}/$$$call$$$/grid/settings/sections/section-grid/update-section?sectionId={id}` (OJS, OPS) or `{press}/$$$call$$$/grid/settings/series/series-grid/update-series?seriesId={id}` (OMP), which answered 500 with an empty body; `button.submitFormButton` stayed disabled with the spinner beside "Cancel", no text under any box, no notice, no browser dialog. The server logged `PHP Fatal error: Uncaught Error: Call to a member function setTitle() on null in …/SectionForm.php` (OJS, OPS) and `Call to a member function getPath() on null in …/SeriesForm.php` (OMP). "Cancel" closed the window; after a reload the table had no row for it, and no section or series of that title or path was stored. Kept script: `shared/playwright/checks/U17/I03C/i03c.js` (`PART=gonesection`, `PART=gone`). Driven again 2026-12-29, `main`, two runs (the tips in note td19; kept script `shared/playwright/checks/U17/I1229/i1229.js`, `PART=gone`): OJS, OMP, OPS: the same 500 with the window left hanging, then the back arrow, Escape and "Cancel", each on a window of its own: every one closed it with no question.
 Issue report: [pkp-e2e#1081](https://github.com/pkp/e2e/issues/1081) ([docs/issues/U17-A12-section-window-save-after-delete-hangs.md](../issues/U17-A12-section-window-save-after-delete-hangs.md)).
+
+<a id="fn-f-a13"></a>
+**f-a13** — Live-probed 2026-12-29 (Rule 4b), OJS, OMP and OPS `main`, two runs each (note td19, `PART=order`), three sections (series), an order kept first. "Order", the last row dragged to the top, then the "Inactive" box of the dragged row, and in a second try of another row: "OK" ticked it with "Your changes have been saved.", the rows stood in the kept order at once, still with drag handles and "Done"; "Done" answered 200 with no notice, and a reload showed the kept order. The control, "Cancel" on the question: the dragged rows stayed, and "Done" kept them after a reload. `SectionGridHandler::deactivateSection()` (OMP `SeriesGridHandler`) answers a data-changed event, on which the table is drawn again from the stored order (code read, not traced).
+
+<a id="fn-f-a14"></a>
+**f-a14** — Live-probed 2026-12-29 (Rule 4d), two runs each (note td19, `PART=stats`), three kept orders of three sections (series) in turn, then one more, "Aardvark", made last: on OJS and OMP the "Filters" of both statistics pages read the four in the order they were made each time, "Aardvark" last, though on the press it stood first in the table (so the list is not alphabetical either); on OPS both pages followed the table. By the code, OJS `StatsHandler::addSectionFilters()` hands the page `Repo::section()->getSectionList()` and OMP's its own list as they come, keyed by the section's number, where OPS's `SubmissionsListPanel::getSectionFilters()` drops the keys with `array_values()`; a browser reads a list keyed by numbers in the order of the numbers (read, not traced).
+
+<a id="fn-f-a15"></a>
+**f-a15** — Live-probed 2026-12-29 (Rule 8c), OJS, OMP and OPS `main`, two runs each (note td19, `PART=disabled`): two sections (series), "Kept" and "Saved", each with the same two Section Editors (Series Editors, Moderators) ticked. One account disabled on Users & Roles: both rows and both windows named the other alone. "Saved" saved for another change ("Your changes have been saved."), the account enabled: "Kept" named both, both boxes ticked; "Saved" named the other alone, the box back and unticked. `PKPSectionForm::fetch()` and the "Editors" column list enabled accounts only (`PKP\user\Collector`'s default status, `SubEditorsDAO`), and `PKPSectionForm::execute()` deletes the section's rows and stores the boxes posted.
+
+<a id="fn-f-a16"></a>
+**f-a16** — Live-probed 2026-12-29 (Rule 11; Settings bullet 3), OJS and OPS `main`, two runs each (note td19, `PART=single`): with one section active and one inactive, the start form of an Author, a Reader, a Section Editor (Moderator) and the manager had no "Section" choice and no policy; the same for an Author and the manager on a new context with "Section default policy"; the "Submissions" page showed the policy to each. A draft begun that way showed it on no step of the wizard. The control: with one section open and one editor-only, the Author's form had no choice and no policy, the Section Editor's and the manager's offered both, and picking one showed its policy. `StartSubmission::__construct()` (OJS, OPS) adds a hidden `sectionId` when it gets one section, and the choice with the policies only otherwise.
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — fn h, k, m, n, p: OMP's form, grid handler and `ContextService`; OMP's `submissions.tpl` override (fn e). Live-probed 2026-09-25: notes td9, td10, td11, td12.
@@ -1866,7 +2218,7 @@ Issue report: [pkp-e2e#1081](https://github.com/pkp/e2e/issues/1081) ([docs/issu
 Issue report: [pkp-e2e#483](https://github.com/pkp/e2e/issues/483) ([docs/issues/U17-OMP2-path-message-only-letters-and-numbers.md](../issues/U17-OMP2-path-message-only-letters-and-numbers.md)).
 
 <a id="fn-f-omp3"></a>
-**f-omp3** — fn m: the picker allows SVG, `validate()` refuses it with `form.invalidImage`, and the save's answer (`{"status":false,"content":""}`) carries no message for the window to show. Live-probed 2026-09-25: note td5.
+**f-omp3** — fn m: the picker allows SVG, `validate()` refuses it with `form.invalidImage`, and the save's answer (`{"status":false,"content":""}`) carries no message for the window to show. Live-probed 2026-09-25: note td5. Driven again 2026-12-29, `main`, two runs (the tips in note td19; kept script `shared/playwright/checks/U17/I1229/i1229.js`, `PART=cover`): OMP: a text file named "not-an-image.png" uploaded, "Save" answered 200, the window stayed open with no notice, and the reopened window showed neither a cover nor the subtitle typed with it; the SVG the same.
 Issue report: [pkp-e2e#484](https://github.com/pkp/e2e/issues/484) ([docs/issues/U17-OMP3-series-svg-cover-dropped-silently.md](../issues/U17-OMP3-series-svg-cover-dropped-silently.md)).
 
 <a id="fn-f-omp4"></a>
@@ -1883,30 +2235,33 @@ Issue report: [pkp-e2e#487](https://github.com/pkp/e2e/issues/487) ([docs/issues
 **f-omp9** — OMP `classes/section/DAO.php` `getByPath()` builds the series from `$row->section_id`, a column the series table does not have (its key is `series_id`), so the page gets a series with no data; the probe server logged `PHP Warning: Undefined property: stdClass::$section_id in …/classes/section/DAO.php on line 71` on each such page. The line came with omp `4c2b5d77b` "pkp/pkp-lib#13003 Port batch loading to OMP" (2026-08-26), which changed `fromRow($row)` to `fromRow($row, [$row->section_id], (object) [])`. The cover survives because `image` is a column of the `series` table (`primaryTableColumns`); the title, prefix, subtitle, description, ISSNs and `sortOption` are rows of `series_settings` and are lost, and with no sort option `CatalogHandler::series()` falls back to `ORDERBY_DATE_PUBLISHED` descending. Live-probed 2026-09-25 on the seeded press (read only) and on scratch presses, four chunks: an empty `h1` and last trail step, no description or ISSN; "1 Titles" and the book for a series holding a published book, "0 Titles" and "No titles have been published yet." for one without (the seeded "Monographs" and "Textbooks" as much as a new series). With every field of a series set (note td5): the cover showed, 100×100, from `catalog/thumbnail?type=series&id={id}` (200, image/png), its text alternative a single space and its `.cover` wrapper a `div` carrying an `href` rather than a link; the tab title read "| {press name}" ("| Public Knowledge Press" on the seeded press); each of the six orders saved and reopened as saved, and after each the page listed the books by publication date, newest first; the same page for visitor, Reader and Press Manager. The series window's unique-path check (`SeriesForm`, through `Repo::section()->getByPath()`) goes through the same line: test run 2026-09-25 (Fields "Path"; scenario 7, "A path in use"), seen in two runs, a "Save" with "monographs" in "Path" while another series had it showed "The series path already exists. Please enter a unique path." and logged the same warning on its `update-series` request, which answered 200; the saves with a path no series had logged nothing. A "Save" of a series with its own unchanged path logged it too (two processes, 2026-09-25), so any save whose path finds a series logs it. The screen's refusal is right, so the warning makes no entry of its own. Issue report: [pkp-e2e#1156](https://github.com/pkp/e2e/issues/1156) ([docs/issues/2026-09-25-omp-series-page-blank.md](../issues/2026-09-25-omp-series-page-blank.md)).
 
 <a id="fn-f-omp10"></a>
-**f-omp10** — fn m: OMP `SeriesForm::validate()` accepts the file on `getimagesize()`, which reads only the picture's header; `SeriesForm::execute()` then stores the series' other fields (`Repo::section()->edit()`), deletes the old cover's two files (`ContextFileManager::deleteByPath()`), and fails where it builds the thumbnail: `imagecreatefrompng()` returns false on the damaged data and `imagecopyresampled()` throws, before the new files are written and before `setImage()`, so the stored cover record still names the deleted files. Live-probed 2026-10-09 (Fields "Cover Image"), OMP `main` (omp `57a9235110`, lib/pkp `27938abd4c`; the default dataset, as `rvaca`, three runs) and `stable-3_5_0` (omp `ddc6abf5a9`; scratch presses, as the press's manager, two runs), the same in all five, on series each run added itself, with a 2×3 PNG of 73 bytes whose IDAT checksum has its last byte flipped. "Upload File" took it (200, the box reading the file's name with "Change File"). On a series with no cover, with "Subtitle" typed in the same save: `POST {press}/$$$call$$$/grid/settings/series/series-grid/update-series?seriesId={id}` answered 500 with an empty body; the window stayed open with `button.submitFormButton` disabled and `.pkp_spinner.is_visible` beside "Cancel", no text under any box, no notice, no browser dialog; "Cancel" closed it with no question; after a reload "Edit" showed the subtitle and no cover. On a series whose sound PNG cover had been saved first (the control: the window closed, the reopened one showed the picture under "Current Image" with "Delete"): the same 500 and the same stuck window; after a reload "Edit" showed the new subtitle and a picture of no width under "Current Image", `catalog/thumbnail?type=series&id={id}` answering 200 with an empty body of type text/html where it had answered a 97-byte image/png, and the series' public page showed the same broken cover. A "Save" of that series with a subtitle and no file then answered 200 with "Your changes have been saved."; a sound PNG uploaded and saved brought the cover back (image/png, 97 bytes; four runs). The server logged at each damaged save `imagecreatefrompng(): gd-png: fatal libpng error: IDAT: CRC error`, `imagecreatefrompng(): "…" is not a valid PNG file`, then `PHP Fatal error: Uncaught TypeError: imagecopyresampled(): Argument #2 ($src_image) must be of type GdImage, false given` in `SeriesForm.php`. The test installs' PHP runs with `zend.assertions = -1`, so the `assert($image)` between the two calls is not compiled; where assertions run, the save fails one step earlier (a 3.5 install on 2026-10-02 answered the same 500 and logged `Uncaught AssertionError: assert($image)`). Driven again 2026-11-03, OMP `main` (omp `828150a8f`, lib/pkp `1ae711024a`; the default dataset, as `rvaca`, two runs), on a series saved first with a sound PNG: the same 500 and log lines, the same stuck window, the subtitle stored and the same broken picture; "Delete" on that picture is note f-omp11. Not driven: the "Add Series" window; a damaged JPG or GIF (the uploader offers JPG, PNG and SVG): a 3×2 JPEG and GIF cut short, and a JPEG with bytes overwritten near its end, each passed `getimagesize()` and failed `imagecreatefromjpeg()` / `imagecreatefromgif()` and `imagecreatefromstring()` with PHP 8.3's GD, checked outside the app (2026-10-13, the issue report's walk), and `execute()` decodes them the same way, so they would fail at the same point (code read). Kept scripts: `shared/playwright/checks/U17/I09/i09.js` (row L18), `shared/playwright/checks/U17/I03C/i03c.js` (`PART=broken`).
+**f-omp10** — fn m: OMP `SeriesForm::validate()` accepts the file on `getimagesize()`, which reads only the picture's header; `SeriesForm::execute()` then stores the series' other fields (`Repo::section()->edit()`), deletes the old cover's two files (`ContextFileManager::deleteByPath()`), and fails where it builds the thumbnail: `imagecreatefrompng()` returns false on the damaged data and `imagecopyresampled()` throws, before the new files are written and before `setImage()`, so the stored cover record still names the deleted files. Live-probed 2026-10-09 (Fields "Cover Image"), OMP `main` (omp `57a9235110`, lib/pkp `27938abd4c`; the default dataset, as `rvaca`, three runs) and `stable-3_5_0` (omp `ddc6abf5a9`; scratch presses, as the press's manager, two runs), the same in all five, on series each run added itself, with a 2×3 PNG of 73 bytes whose IDAT checksum has its last byte flipped. "Upload File" took it (200, the box reading the file's name with "Change File"). On a series with no cover, with "Subtitle" typed in the same save: `POST {press}/$$$call$$$/grid/settings/series/series-grid/update-series?seriesId={id}` answered 500 with an empty body; the window stayed open with `button.submitFormButton` disabled and `.pkp_spinner.is_visible` beside "Cancel", no text under any box, no notice, no browser dialog; "Cancel" closed it with no question; after a reload "Edit" showed the subtitle and no cover. On a series whose sound PNG cover had been saved first (the control: the window closed, the reopened one showed the picture under "Current Image" with "Delete"): the same 500 and the same stuck window; after a reload "Edit" showed the new subtitle and a picture of no width under "Current Image", `catalog/thumbnail?type=series&id={id}` answering 200 with an empty body of type text/html where it had answered a 97-byte image/png, and the series' public page showed the same broken cover. A "Save" of that series with a subtitle and no file then answered 200 with "Your changes have been saved."; a sound PNG uploaded and saved brought the cover back (image/png, 97 bytes; four runs). The server logged at each damaged save `imagecreatefrompng(): gd-png: fatal libpng error: IDAT: CRC error`, `imagecreatefrompng(): "…" is not a valid PNG file`, then `PHP Fatal error: Uncaught TypeError: imagecopyresampled(): Argument #2 ($src_image) must be of type GdImage, false given` in `SeriesForm.php`. The test installs' PHP runs with `zend.assertions = -1`, so the `assert($image)` between the two calls is not compiled; where assertions run, the save fails one step earlier (a 3.5 install on 2026-10-02 answered the same 500 and logged `Uncaught AssertionError: assert($image)`). Driven again 2026-11-03, OMP `main` (omp `828150a8f`, lib/pkp `1ae711024a`; the default dataset, as `rvaca`, two runs), on a series saved first with a sound PNG: the same 500 and log lines, the same stuck window, the subtitle stored and the same broken picture; "Delete" on that picture is note f-omp11. Not driven then: the "Add Series" window (driven 2026-12-29, below). Not driven: a damaged JPG or GIF (the uploader offers JPG, PNG and SVG): a 3×2 JPEG and GIF cut short, and a JPEG with bytes overwritten near its end, each passed `getimagesize()` and failed `imagecreatefromjpeg()` / `imagecreatefromgif()` and `imagecreatefromstring()` with PHP 8.3's GD, checked outside the app (2026-10-13, the issue report's walk), and `execute()` decodes them the same way, so they would fail at the same point (code read). Kept scripts: `shared/playwright/checks/U17/I09/i09.js` (row L18), `shared/playwright/checks/U17/I03C/i03c.js` (`PART=broken`). Driven again 2026-12-29, `main`, two runs (the tips in note td19; kept script `shared/playwright/checks/U17/I1229/i1229.js`, `PART=cover`): OMP, "Add Series" with the damaged PNG: `…/update-series?seriesId=` answered 500, the window stayed open with "Save" greyed out and the spinner; after "Cancel" the table had no new row; the same title and path again gave the notice "The series path already exists. Please enter a unique path."; after a reload the row was there, its window with no cover.
 Issue report: [pkp-e2e#952](https://github.com/pkp/e2e/issues/952) ([docs/issues/U17-OMP10-series-damaged-cover-save-hangs.md](../issues/U17-OMP10-series-damaged-cover-save-hangs.md)).
 
 <a id="fn-f-omp11"></a>
-**f-omp11** — fn m: the cover's "Delete" posts to OMP `SeriesGridHandler::deleteImage()`. It answers `JSONMessage(false, __('manager.categories.form.removeCoverImageOnDifferentContextNowAllowed'))` when the series no longer exists or belongs to another press (the second case needs a request built by hand with another press's series and was read, not driven), and `…removeCoverImageFileNotFound` when the series has no cover, a check omp `fd4ea260c` "pkp/pkp-lib#13631 fix handling of series cover image deletions (#2528)" (2026-10-29) added. It gives the same refusal when `ContextFileManager::deleteByPath()` returns false for either file (since omp `7901cde3d`, pkp/pkp-lib#6002, 2025-10-31); that check runs after `setImage([])` and `Repo::section()->edit()`, so the record is already cleared when it refuses, and on OMP10's broken picture the failed save had already deleted the files (note f-omp10). The legacy `Handler.handleJson()` shows a refused answer's `content` with `alert()`. Neither key is in pkp-lib `main`'s `locale/en/manager.po` or `locale/fr_CA/manager.po`. `stable-3_5_0`'s define them through pkp-lib `189a812293` and `20a70e8ee1` (pkp/pkp-lib#6002, `stable-3_5_0` only; corrected 2026-11-03 from the OMP11 report's trace), which `main` does not contain: "The cover image and thumbnail files could not be found. They may have already been deleted. Try reloading the page." and, a category's text on a series' window, "The category does not exist or belongs to a different context. Please ensure you are working with the correct context and try again." (code read; 3.5 not driven). Translation merges from `stable-3_5_0` brought both keys into 19 of `main`'s languages (ar, bg, cs, da, de, el, eu, fr, hy, ky, mk, nb_NO, pt, pt_BR, ru, sl, sr_Latn, tr, uk; `git grep` of lib/pkp's `locale/`, none commented out), so a user in one of those reads a sentence there (code read). Live-probed 2026-11-03 (Fields "Cover Image"), OMP `main` (omp `828150a8f`, lib/pkp `1ae711024a`), the default dataset as `rvaca` (Press manager), two runs, on series each run added with a 2×3 PNG cover. Control: with the series' "Edit" open in two tabs, "Delete" and "Cancel" in tab A kept the picture; "Delete" and "OK" answered `{"status":true,…"events":[{"name":"fileDeleted"}]}`, the picture and the link went at once, the window stayed open, and the stored `image` read `[]`. The cover gone: tab B, still showing the picture, "Delete", "OK" posted `{press}/$$$call$$$/grid/settings/series/series-grid/delete-image?seriesId={id}`, answered 200 `{"status":false,"content":"##manager.categories.form.removeCoverImageFileNotFound##",…}`, and the browser alert read that code; the "Confirm" window stayed open, "OK" and "Cancel" enabled, a spinner beside "Cancel", until "Cancel"; the window kept "Current Image" and "Delete"; after "Cancel" and a reload "Edit" showed only the uploader, and the series' page no picture. The series gone (deleted from the table in tab A): the same in tab B with `…removeCoverImageOnDifferentContextNowAllowed`, and after a reload no row. The broken picture (note f-omp10, the damaged PNG saved over a sound cover, the picture of no width, the thumbnail address answering an empty `text/html`): "Delete", "OK" gave the alert `##manager.categories.form.removeCoverImageFileNotFound##` and the same open "Confirm" window, the window kept the broken picture, the stored `image` read `[]`, and after a reload "Edit" showed only the uploader and the series' page no picture. Kept script: `shared/playwright/checks/U17/I03C/i03c.js` (`PART=stale`, `PART=gone`, `PART=broken`).
+**f-omp11** — fn m: the cover's "Delete" posts to OMP `SeriesGridHandler::deleteImage()`. It answers `JSONMessage(false, __('manager.categories.form.removeCoverImageOnDifferentContextNowAllowed'))` when the series no longer exists or belongs to another press (the second case needs a request built by hand with another press's series and was read, not driven), and `…removeCoverImageFileNotFound` when the series has no cover, a check omp `fd4ea260c` "pkp/pkp-lib#13631 fix handling of series cover image deletions (#2528)" (2026-10-29) added. It gives the same refusal when `ContextFileManager::deleteByPath()` returns false for either file (since omp `7901cde3d`, pkp/pkp-lib#6002, 2025-10-31); that check runs after `setImage([])` and `Repo::section()->edit()`, so the record is already cleared when it refuses, and on OMP10's broken picture the failed save had already deleted the files (note f-omp10). The legacy `Handler.handleJson()` shows a refused answer's `content` with `alert()`. Neither key is in pkp-lib `main`'s `locale/en/manager.po` or `locale/fr_CA/manager.po`. `stable-3_5_0`'s define them through pkp-lib `189a812293` and `20a70e8ee1` (pkp/pkp-lib#6002, `stable-3_5_0` only; corrected 2026-11-03 from the OMP11 report's trace), which `main` does not contain: "The cover image and thumbnail files could not be found. They may have already been deleted. Try reloading the page." and, a category's text on a series' window, "The category does not exist or belongs to a different context. Please ensure you are working with the correct context and try again." (code read; 3.5 not driven). Translation merges from `stable-3_5_0` brought both keys into 19 of `main`'s languages (ar, bg, cs, da, de, el, eu, fr, hy, ky, mk, nb_NO, pt, pt_BR, ru, sl, sr_Latn, tr, uk; `git grep` of lib/pkp's `locale/`, none commented out), so a user in one of those reads a sentence there (code read). Live-probed 2026-11-03 (Fields "Cover Image"), OMP `main` (omp `828150a8f`, lib/pkp `1ae711024a`), the default dataset as `rvaca` (Press manager), two runs, on series each run added with a 2×3 PNG cover. Control: with the series' "Edit" open in two tabs, "Delete" and "Cancel" in tab A kept the picture; "Delete" and "OK" answered `{"status":true,…"events":[{"name":"fileDeleted"}]}`, the picture and the link went at once, the window stayed open, and the stored `image` read `[]`. The cover gone: tab B, still showing the picture, "Delete", "OK" posted `{press}/$$$call$$$/grid/settings/series/series-grid/delete-image?seriesId={id}`, answered 200 `{"status":false,"content":"##manager.categories.form.removeCoverImageFileNotFound##",…}`, and the browser alert read that code; the "Confirm" window stayed open, "OK" and "Cancel" enabled, a spinner beside "Cancel", until "Cancel"; the window kept "Current Image" and "Delete"; after "Cancel" and a reload "Edit" showed only the uploader, and the series' page no picture. The series gone (deleted from the table in tab A): the same in tab B with `…removeCoverImageOnDifferentContextNowAllowed`, and after a reload no row. The broken picture (note f-omp10, the damaged PNG saved over a sound cover, the picture of no width, the thumbnail address answering an empty `text/html`): "Delete", "OK" gave the alert `##manager.categories.form.removeCoverImageFileNotFound##` and the same open "Confirm" window, the window kept the broken picture, the stored `image` read `[]`, and after a reload "Edit" showed only the uploader and the series' page no picture. Kept script: `shared/playwright/checks/U17/I03C/i03c.js` (`PART=stale`, `PART=gone`, `PART=broken`). Driven again 2026-12-29, `main`, two runs (the tips in note td19; kept script `shared/playwright/checks/U17/I1229/i1229.js`, `PART=cover`): OMP, the cover gone: the same browser message, the "Confirm" window left open with "OK" and "Cancel"; Escape closed it alone, the series window behind it still showing the picture and "Delete", with no question.
 Upstream: `pkp/pkp-lib#13635` (open, no PR) reports the same raw codes on `main` in English (found by the issue report, 2026-11-03).
 Issue report: [pkp-e2e#1082](https://github.com/pkp/e2e/issues/1082) ([docs/issues/U17-OMP11-series-cover-delete-raw-code.md](../issues/U17-OMP11-series-cover-delete-raw-code.md)).
+
+<a id="fn-f-omp12"></a>
+**f-omp12** — Live-probed 2026-12-29 (Fields, "A series' cover"), OMP `main`, two runs (note td19, `PART=cover`), on a series without a cover and on one with: a sound 2-pixel-wide PNG uploaded (the box read its name and "Change File"), then a GIF given to the same box: nothing sent, the box read "File extension error." and "Upload File"; "Save" answered 200 with "Your changes have been saved.", and the reopened window and the series' page showed the PNG as the cover on both. The control, the GIF alone: no cover. `FileUploadFormHandler.handleUploadResponse()` puts the uploaded file's number in the form's hidden `temporaryFileId`, and `UploaderHandler.handleError()` shows the message and leaves that number (code read). On 3.5 the category window has the same fault (its *Categories* A34).
 
 <a id="fn-f-ops1"></a>
 **f-ops1** — fn f. Live-probed 2026-09-25 on a scratch server, three runs: note td13. The seeded server is not empty once other suites have posted to it.
 Issue report: [pkp-e2e#488](https://github.com/pkp/e2e/issues/488) ([docs/issues/U17-OPS1-archives-empty-server-says-nothing.md](../issues/U17-OPS1-archives-empty-server-says-nothing.md)). The team's copy is `pkp/pkp-lib#13775` (2026-11-10).
 
 <a id="fn-f-ops2"></a>
-**f-ops2** — OPS `locale/en/manager.po` `manager.sections.identifyTypeExamples` "(For example etc.)". Live-probed 2026-09-25, with OJS's window as the control. OPS `Dc11SchemaPreprintAdapter::extractMetadataFromDataObject()` writes the fixed types `info:eu-repo/semantics/preprint` and `info:eu-repo/semantics/draft` and reads nothing from the section; nothing else in OPS or its lib/pkp reads `identifyType` (ops `512707bc6d`, 2019, took the section's value out of the record and left the box). Walked 2026-10-02 on OPS and OJS `main` and `stable-3_5_0`, default test dataset (Settings bullet 11): "Working Paper" typed in the box of "Preprints" saved ("Your changes have been saved.") and showed again on reopening, and all 17 records of `{server}/oai?verb=ListRecords&metadataPrefix=oai_dc` kept only those two `dc:type` values; the same on OJS's "Articles" added `<dc:type>Working Paper</dc:type>` to its records. Kept script: `shared/playwright/checks/issues/section-type-box-no-examples-no-effect/walk.js`.
+**f-ops2** — OPS `locale/en/manager.po` `manager.sections.identifyTypeExamples` "(For example etc.)". Live-probed 2026-09-25, with OJS's window as the control. OPS `Dc11SchemaPreprintAdapter::extractMetadataFromDataObject()` writes the fixed types `info:eu-repo/semantics/preprint` and `info:eu-repo/semantics/draft` and reads nothing from the section; nothing else in OPS or its lib/pkp reads `identifyType` (ops `512707bc6d`, 2019, took the section's value out of the record and left the box). Walked 2026-10-02 on OPS and OJS `main` and `stable-3_5_0`, default test dataset (Settings bullet 11): "Working Paper" typed in the box of "Preprints" saved ("Your changes have been saved.") and showed again on reopening, and all 17 records of `{server}/oai?verb=ListRecords&metadataPrefix=oai_dc` kept only those two `dc:type` values; the same on OJS's "Articles" added `<dc:type>Working Paper</dc:type>` to its records. Kept script: `shared/playwright/checks/issues/section-type-box-no-examples-no-effect/walk.js`. Driven again 2026-12-29, `main`, two runs (the tips in note td19; kept script `shared/playwright/checks/U17/I1229/i1229.js`, `PART=type`): OPS: "Zymurgy Digest" typed in the box saved and reopened; `api/v1/sections` and `/sections/{id}` answered 404 "The requested URL was not recognized.", and the words were in no `api/v1` answer the manager's dashboard, workflow and statistics screens got, nor in `submissions/{id}` and `submissions/{id}/publications/{id}` typed as addresses.
 Issue report: [pkp-e2e#489](https://github.com/pkp/e2e/issues/489) ([docs/issues/U17-OPS2-section-type-box-no-examples-no-effect.md](../issues/U17-OPS2-section-type-box-no-examples-no-effect.md)).
 
 <a id="fn-f-ops3"></a>
-**f-ops3** — fn i and q. Live-probed 2026-09-25 (four drives, both orders): note td14.
+**f-ops3** — fn i and q. Live-probed 2026-09-25 (four drives, both orders): note td14. Live-probed 2026-12-29, two runs: note td19, Rule 16c. The first drive's "a b/c" failed for its slash, not its space.
 
 <a id="fn-f-ops4"></a>
 **f-ops4** — fn q. Live-probed 2026-09-25: note td14.
 
 <a id="fn-f-ops5"></a>
-**f-ops5** — fn f: `PreprintsHandler::index()` has no past-the-end check, where `SectionsHandler::section()` answers 404 (fn q). Live-probed 2026-09-25, four runs: note td13; on an empty server page 2 read "Previous 26-25 of 0", and page "x" showed page 1 whose "Next" led to page 1 again.
+**f-ops5** — fn f: `PreprintsHandler::index()` has no past-the-end check, where `SectionsHandler::section()` answers 404 (fn q). Live-probed 2026-09-25, four runs: note td13; on an empty server page 2 read "Previous 26-25 of 0", and page "x" showed page 1 whose "Next" led to page 1 again. Driven again 2026-12-29, `main`, two runs (the tips in note td19; kept script `shared/playwright/checks/U17/I1229/i1229.js`, `PART=archive`): OPS, five preprints at 2 per page: `preprints/index/x` and `/0` showed the first page ("1-2 of 5", "Next"), whose "Next" led to `preprints/index/1`, the first page again; `/-1` showed the first page's preprints with no page links; page 4 "Archives - Page 4" with "Previous 7-6 of 5".
 Issue report: [pkp-e2e#490](https://github.com/pkp/e2e/issues/490) ([docs/issues/U17-OPS5-archives-page-past-last-not-404.md](../issues/U17-OPS5-archives-page-past-last-not-404.md)).
 
 <a id="fn-f-ops6"></a>

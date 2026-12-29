@@ -2,9 +2,10 @@
 /**
  * @file playwright/tests/U17-sections.spec.js
  *
- * Sections — OMP suite: one test for the one canonical scenario a press
- * runs, S7 {OMP} (a press's series), in the press's own words: the Press
- * Manager, Settings › Press › "Series", "Add Series", the series window.
+ * Sections — OMP suite: one test for each of the two canonical scenarios a
+ * press runs, S7 {OMP} (a press's series) and S8 {OMP} (a series that holds
+ * a book, deleted), in the press's own words: the Press Manager, Settings ›
+ * Press › "Series", "Add Series", the series window.
  * S1–S5 are {OJS OPS} and S6 {OPS}: a press has no section, and its series
  * are S7's (Rule 1; OMP1), so they cost the press no test.
  * Spec: docs/specs/U17-sections.md
@@ -21,15 +22,19 @@
  * - OMP4 ❓: the press has no category, so the window has no "Categories".
  * - A6 🐞: S7 reads that a title of spaces only is refused with a notice,
  *   never the notice's words.
- * - A1, A2, A3, A4, A5, A7, A8, A10, OPS1–OPS6: the journal's and the preprint
- *   server's, in those trees.
+ * - A13 🐞: S7 presses only "Cancel" on the question asked while ordering.
+ * - A12 🐞, A14 🐞, A15 ❓, OMP10 🐞, OMP11 🐞, OMP12 🐞: no test deletes a
+ *   series under an open window, opens the statistics, disables an account
+ *   or uploads a cover.
+ * - A1–A5, A7, A8, A10, A11, A16, OPS1–OPS5, OPS7: the journal's and the
+ *   preprint server's, in those trees.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are only read. S7 runs on its own scratch press (`u17s7omw…`) with a
  * throwaway Press Manager "Mona Manager" (`…mg`) and Author "Ada Author"
  * (`…au`), the username twice as password, and no series and no category,
- * as footnote s says (the context scenario takes no `series[]`; the series
- * are made on screen through "Add Series", as the scenario does). The
+ * as footnote s says (its series are made on screen through "Add Series",
+ * as the scenario does; S8's are seeded through `series[]`). The
  * signed-out visitor is a second browser context with an empty storage
  * state (patterns.md, parallel lesson 8); the Manager and the Author get
  * their own `asUser` contexts. Every absence is read settled and paired
@@ -44,8 +49,14 @@
  * windows, the notices, About › "Submissions"); the series window's "ISSN"
  * group is read through the local `issnGroup` helper below (revision
  * 2026-11-12: the ISSN paragraph and the reactivated series, the guards of
- * the retired OMP7 and OMP5). Revision 2026-12-18: "×" after a refused
- * "Save", through the window's `closeByX`.
+ * the retired OMP7 and OMP5). Revision 2026-12-18: the back arrow after a
+ * refused "Save", through the window's `closeByArrow`. Revision 2026-12-29:
+ * S7's tick box as the only change (`closeByArrow`, `closeByEscape`,
+ * `closeByShade`) and its "Cancel" while ordering; S8, on a scratch press
+ * (`u17s8omw…`) seeded with its two series and the published book, the
+ * second version made on screen (no key makes one), through
+ * `createNewVersion` and `saveCatalogEntrySeries` of PublicationPages.js and
+ * the shared WorkflowPage.
  */
 const {test: base, expect} = require('../support/fixtures.js');
 const {
@@ -58,6 +69,8 @@ const {
     noticesGone,
     pastCloseWindow,
 } = require('../../../../shared/playwright/pages/SectionsPages.js');
+const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
+const {createNewVersion, saveCatalogEntrySeries} = require('../pages/PublicationPages.js');
 
 const REQUIRED = 'This field is required.';
 const SAVED = 'Your changes have been saved.';
@@ -71,6 +84,7 @@ const ACTIVATE_QUESTION = 'Are you sure you wish to activate this series?';
 const ISSN_SENTENCE = 'is an eight-digit number which identifies periodical publications including electronic serials';
 const CHANGED_QUESTION = 'The data on this form has changed. Do you wish to continue without saving?';
 const DELETE_QUESTION = 'Are you sure you wish to delete this item? This action cannot be undone.';
+const IN_USE = 'Before this series can be deleted, you must move associated submissions with this series to other series.';
 const LAST_ACTIVE = /At least one section must be active/;
 const INACTIVE_BOX = 'Mark this series as inactive and do not allow new submissions to be made to it.';
 const RESTRICTED_BOX = "Don't allow authors to submit directly to this series.";
@@ -120,7 +134,7 @@ function user(username, givenName, familyName, roles) {
  * A page of an actor's own signed-in browser context. A browser question
  * on leaving a page is accepted (a later `goto` is the scenario's own step);
  * any other is dismissed unless a page object listens for it too
- * (`SectionWindow.closeByX` answers its own question).
+ * (the ways out of `SectionWindow` answer their own question).
  */
 async function actorPage(asUser, username) {
     const page = await (await asUser(username)).newPage();
@@ -260,13 +274,14 @@ test.describe('Sections', () => {
         await expect(authorPolicies.blocks()).toHaveCount(0);
         await expect(authorPolicies.root()).not.toContainText('Monographs');
 
-        // "×" after a refused "Save": one space as "Title", "Save": a notice
-        // at the top right (its words are A6's, so any text), the window
-        // stays; "×" closes it with no question (the window's going bounds
-        // it). After a reload "Title" reads "Monographs"; there a change
-        // typed and "×" pressed asks the question (the control, taken the
-        // same way, answered "Cancel" so the window stays), and "Cancel"
-        // closes it (Fields, the section window).
+        // The back arrow after a refused "Save": one space as "Title",
+        // "Save": a notice at the top right (its words are A6's, so any
+        // text), the window stays; the back arrow closes it with no question
+        // (the window's going bounds it). After a reload "Title" reads
+        // "Monographs"; there a change typed and the back arrow pressed asks
+        // the question (the control, taken the same way, answered "Cancel"
+        // so the window stays), and "Cancel" closes it (Fields, the section
+        // window).
         win = await tab.openEdit('The Monographs');
         await expect(win.box('title[en]')).toHaveValue('Monographs');
         await win.type('title[en]', ' ');
@@ -274,16 +289,38 @@ test.describe('Sections', () => {
         expect(spaceRefused.status()).toBe(200);
         await expect(win.form()).toBeVisible();
         await expect(win.heading()).toHaveText('Edit');
-        expect(await win.closeByX('accept'), '"×" after the refusal by a notice asks nothing').toEqual([]);
+        expect(await win.closeByArrow('accept'), 'the back arrow after the refusal by a notice asks nothing').toEqual([]);
         await tab.reload();
         win = await tab.openEdit('The Monographs');
         await expect(win.box('title[en]')).toHaveValue('Monographs');
         await win.type('title[en]', 'Monographs Two');
-        expect(await win.closeByX('dismiss'), '"×" after a change asks (control)').toEqual([CHANGED_QUESTION]);
+        expect(await win.closeByArrow('dismiss'), 'the back arrow after a change asks (control)').toEqual([CHANGED_QUESTION]);
         await expect(win.form()).toBeVisible();
         await win.cancel();
         await pastCloseWindow(page);
         await expect(tab.titleCells()).toHaveText(['The Monographs']);
+
+        // A tick box the only change: "Mark this series as inactive…" ticked,
+        // the back arrow, Escape and a press on the shaded page beside the
+        // window each ask the question once, and "OK" closes the window; each
+        // reopened window reads the box unticked, and after a reload the
+        // row's "Inactive" box is unticked (Fields, "Leaving the window
+        // without "Save""; Rule 5).
+        for (const [way, leave] of /** @type {[string, 'closeByArrow'|'closeByEscape'|'closeByShade'][]} */ ([
+            ['the back arrow', 'closeByArrow'],
+            ['Escape', 'closeByEscape'],
+            ['the shaded page', 'closeByShade'],
+        ])) {
+            win = await tab.openEdit('The Monographs');
+            await expect(win.heading()).toHaveText('Edit');
+            await expect(win.checkbox(INACTIVE_BOX)).not.toBeChecked();
+            await win.checkbox(INACTIVE_BOX).check();
+            expect(await win[leave]('accept'), `${way} after a box ticked asks`).toEqual([CHANGED_QUESTION]);
+            await pastCloseWindow(page);
+        }
+        await tab.reload();
+        await expect(tab.titleCells()).toHaveText(['The Monographs']);
+        await expect(tab.inactiveBox('The Monographs')).not.toBeChecked();
 
         // A path in use: "monographs" refused with the notice, the window
         // stays; "textbooks" saved: two rows, "Textbooks" among them (its
@@ -313,10 +350,31 @@ test.describe('Sections', () => {
         await tab.reload();
         await expect(tab.titleCells()).toHaveText([lower, upper]);
 
+        // "Cancel" on an "Inactive" question while ordering: the lower row
+        // dragged above the other, the "Inactive" box of the row now the
+        // lower one: "Confirm" asks; "Cancel": the rows stay as dragged and
+        // the mode stays on; "Done" and a reload keep them, both boxes
+        // unticked (Rules 4b, 5).
+        await tab.startOrdering();
+        await tab.drag(upper, lower);
+        await expect(tab.titleCells()).toHaveText([upper, lower]);
+        let confirm = await tab.pressInactive(lower);
+        await expect(confirm.question()).toHaveText(DEACTIVATE_QUESTION);
+        await confirm.answer('Cancel');
+        await pastCloseWindow(page);
+        await expect(tab.titleCells()).toHaveText([upper, lower]);
+        await expect(tab.doneLink()).toBeVisible();
+        const reordered = await tab.done();
+        expect(reordered.status()).toBe(200);
+        await tab.reload();
+        await expect(tab.titleCells()).toHaveText([upper, lower]);
+        await expect(tab.inactiveBox('The Monographs')).not.toBeChecked();
+        await expect(tab.inactiveBox('Textbooks')).not.toBeChecked();
+
         // Every series inactive: "Confirm" asks, "OK" ticks the box
         // with the notice; "Textbooks", the last active one, too (Rules 5,
         // 6).
-        let confirm = await tab.pressInactive('The Monographs');
+        confirm = await tab.pressInactive('The Monographs');
         await expect(confirm.question()).toHaveText(DEACTIVATE_QUESTION);
         await expect(confirm.button('OK')).toBeVisible();
         await expect(confirm.button('Cancel')).toBeVisible();
@@ -377,5 +435,92 @@ test.describe('Sections', () => {
         await tab.reload();
         await expect(tab.rows()).toHaveCount(0);
         await expect(tab.noItems()).toHaveText('No Items');
+    });
+
+    test('S8: Delete a press\'s series that holds a book', async ({asUser, ompApi}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s8', testInfo);
+        const manager = `${tag}mg`;
+        const author = `${tag}au`;
+        await ompApi.createContext({
+            tag,
+            series: [{path: 'handbooks', title: 'Handbooks'}, {path: 'textbooks', title: 'Textbooks'}],
+            users: [user(manager, 'Mona', 'Manager', ['manager']), user(author, 'Ada', 'Author', ['author'])],
+        });
+        const {submissionId, publicationId} = await ompApi.createSubmission({
+            tag,
+            context: tag,
+            submitter: author,
+            title: 'Tidal Patterns',
+            submitted: true,
+            decisions: ['skipExternalReview', 'sendToProduction'],
+            series: 'textbooks',
+            published: true,
+        });
+
+        // Given: "Create New Version" on the published book adds the
+        // unpublished "Version of Record 1.1", on screen (no key makes one).
+        const page = await actorPage(asUser, manager);
+        const workflow = new WorkflowPage(page, tag);
+        await workflow.gotoEditorial(submissionId);
+        const newPublicationId = await createNewVersion(page);
+        const tab = new SectionsTab(page, tag, {tab: 'Series', addLabel: 'Add Series'});
+
+        /**
+         * "Delete" on the "Textbooks" row, then "OK": refused with the
+         * notice, and both rows stay, at once and after a reload. The two
+         * rows' order is OMP6's, so each is read by its title.
+         */
+        const deleteRefused = async () => {
+            const del = await tab.openDelete('Textbooks');
+            await expect(del.question()).toHaveText(DELETE_QUESTION);
+            const answered = await expectNotice(page, IN_USE, () => tab.confirm(del));
+            expect(answered.status()).toBe(200);
+            await expect(notices(page, undefined, {fresh: true})).toHaveCount(1);
+            for (const again of [false, true]) {
+                if (again) await tab.reload();
+                await expect(tab.rows()).toHaveCount(2);
+                await expect(tab.row('Textbooks')).toHaveCount(1);
+                await expect(tab.row('Handbooks')).toHaveCount(1);
+            }
+        };
+
+        // A series holding a book: both versions in "Textbooks" (Rules 7, 7a).
+        await tab.goto();
+        await deleteRefused();
+
+        // The newer version moved out: "Handbooks" saved on the "Catalog
+        // Entry" page of "Version of Record 1.1"; the published version still
+        // holds "Textbooks", so "Delete" is refused the same way (Rules 7a, 7c).
+        await workflow.gotoEditorial(submissionId);
+        let moved = await saveCatalogEntrySeries(page, 'Version of Record 1.1', {from: 'Textbooks', to: 'Handbooks'});
+        expect(new URL(moved.url()).pathname, 'the newer version saved').toMatch(new RegExp(`/publications/${newPublicationId}$`));
+        await tab.goto();
+        await deleteRefused();
+
+        // The published version moved out too, without unpublishing it: the
+        // page reads "Status: Published" before and after the "Save" (Rule 7c).
+        await workflow.gotoEditorial(submissionId);
+        await workflow.selectVersionPage('Version of Record 1.0', 'Catalog Entry');
+        await workflow.expectPublicationStatus('Published');
+        moved = await saveCatalogEntrySeries(page, 'Version of Record 1.0', {from: 'Textbooks', to: 'Handbooks'});
+        expect(new URL(moved.url()).pathname, 'the published version saved').toMatch(new RegExp(`/publications/${publicationId}$`));
+        await workflow.expectPublicationStatus('Published');
+
+        // No version in it: "Delete", "OK": the row goes, with no notice (the
+        // two refusals' notices, read the same way, are the control) (Rules
+        // 7, 7c).
+        await tab.goto();
+        const del = await tab.openDelete('Textbooks');
+        await expect(del.question()).toHaveText(DELETE_QUESTION);
+        await markNotices(page);
+        const deleted = await tab.confirm(del);
+        expect(deleted.status()).toBe(200);
+        await expect(tab.titleCells()).toHaveText(['Handbooks']);
+        await expect(notices(page, undefined, {fresh: true})).toHaveCount(0);
+
+        // Control: a reload lists "Handbooks" and no "Textbooks" (Rules 1, 7).
+        await tab.reload();
+        await expect(tab.titleCells()).toHaveText(['Handbooks']);
     });
 });

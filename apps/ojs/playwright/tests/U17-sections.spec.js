@@ -4,8 +4,8 @@
  *
  * Sections — OJS suite, one test per canonical scenario the spec runs on a
  * journal: S1–S5 (common to OJS and OPS; S1 carries the {OJS} "Review
- * Form" bullet). S6 is the preprint server's (OPS suite), S7 the press's
- * (OMP suite).
+ * Form" bullet). S6 is the preprint server's (OPS suite), S7 and S8 the
+ * press's (OMP suite).
  * Spec: docs/specs/U17-sections.md
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register;
@@ -18,10 +18,18 @@
  * - A8 🐞: no test ticks "Disable Submissions".
  * - A11 🐞: S3 never opens the "Articles" window while its review form is
  *   inactive.
- * - A2, A3 ❓: no test saves a "Word Count" or ticks the indexing box.
+ * - A12 🐞: no test saves a window whose section is gone.
+ * - A13 🐞: S2 answers the "Inactive" question while ordering with
+ *   "Cancel", never "OK".
+ * - A14 🐞: no test reads the statistics' "Filters".
+ * - U09 A19, A21 🐞: S1 leaves the window after a tick box changed, never
+ *   with "Section Policy" the only change or the cursor still in a box.
+ * - A2, A3, A15, A16 ❓: no test saves a "Word Count", ticks the indexing
+ *   box, disables a ticked person's account or reads the start form's
+ *   policy.
  * - A4 ❓, A5 ❓, A10 🐞: the sections programming interface, which no
  *   screen calls; a kept check drives it (checks/U17/K7).
- * - OMP1–OMP9, OPS1–OPS6: the press's and the preprint server's, in those
+ * - OMP1–OMP12, OPS1–OPS7: the press's and the preprint server's, in those
  *   trees.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
@@ -34,8 +42,10 @@
  * Patterns" at Review (`decisions`); S3 and S4 "Tidal Patterns" submitted
  * in "Reviews" and in no issue; S3 also Rex Reviewer, the same review form
  * and "Ocean Currents" in "Articles" at Review; S4 "Sam Section" ticked under "Essays"
- * (`users[].sections`) and one published issue (`issues[]`: without it
- * "Publication Settings" holds no issue choice, footnote s). "Inactive",
+ * (`users[].sections`), one published issue (`issues[]`: without it
+ * "Publication Settings" holds no issue choice, footnote s) and "Ocean
+ * Currents" published in "Notes" in that issue, its second version made on
+ * screen with "Create New Version" (no key makes one). "Inactive",
  * the editor-only box and "Review Form" have no key and are set on
  * screen, as the scenarios do. The visitor is a browser context with an
  * empty storage state (patterns.md, parallel lesson 8); every signed-in
@@ -87,6 +97,9 @@ const DEACTIVATE_FORM = 'Are you sure you wish to deactivate this review form? I
 const ACTIVATE_FORM = "Are you sure you wish to activate this review form? Once it's assigned to a review you will no longer be able to deactivate it.";
 const EVE_BOX = 'Assign Eve Editor as Journal editor';
 const SAM_BOX = 'Assign Sam Section as Section editor';
+const ISSUE = {volume: 1, number: 1, year: 2026};
+const VERSION_1 = 'Version of Record 1.0';
+const VERSION_2 = 'Version of Record 1.1';
 const CHANGED_QUESTION = 'The data on this form has changed. Do you wish to continue without saving?';
 
 /** A visitor's page: a second browser context with no session at all (parallel lesson 8). */
@@ -144,7 +157,7 @@ async function seedArticle(ojsApi, tag, author, abbrev, extra = {}) {
  * A page of an actor's own signed-in browser context. A browser question
  * on leaving a page is accepted (a later `goto` is the scenario's own step);
  * any other is dismissed unless a page object listens for it too
- * (`SectionWindow.closeByX` answers its own question).
+ * (`SectionWindow.leaveBy` answers its own question).
  */
 async function actorPage(asUser, username) {
     const page = await (await asUser(username)).newPage();
@@ -172,9 +185,27 @@ function sectionList(page) {
     return page.getByRole('group', {name: 'Placement'}).getByRole('combobox', {name: 'Section'});
 }
 
+/**
+ * One version's "Publication Settings" page: its "Section" list, reading
+ * `from`, changed to `to` and saved. "Save" pressed before the page's issue
+ * list is in does nothing at all, so the issue the article is in is read as
+ * chosen first.
+ */
+async function moveVersion(pub, submissionId, versionLabel, from, to) {
+    await pub.gotoWorkflow(submissionId);
+    await pub.openVersionEntry(versionLabel, 'Publication Settings');
+    await expect(pub.page.getByRole('combobox', {name: /^Issue\b/}).locator('option:checked')).toHaveText('Vol. 1 No. 1 (2026)', {timeout: 30_000});
+    const list = sectionList(pub.page);
+    await expect(list.locator('option:checked')).toHaveText(from);
+    await list.selectOption({label: to});
+    await pub.save();
+    await expect(list.locator('option:checked')).toHaveText(to);
+}
+
 test.describe('Sections', () => {
     test('S1: Create and edit a section', async ({asUser, ojsApi, visitor}, testInfo) => {
         test.slow();
+        test.setTimeout(240_000);
         const tag = makeTag('s1', testInfo);
         const {manager, author} = await seedJournal(ojsApi, tag, {
             extra: [
@@ -280,18 +311,18 @@ test.describe('Sections', () => {
         await policies.goto();
         await expect(policies.blockHeadings()).toHaveText(['Articles', 'Book Reviews']);
 
-        // "×" after a refused "Save": "Abbreviation" emptied, "Save" posts
-        // nothing and the message shows under the box; "×" asks the
-        // question, "OK" closes the window and "REV" stays. One space
-        // typed: the notice at the top right; "×" closes the window with no
-        // question (the question above, taken the same way, is the
-        // control; the window's going bounds it); after a reload "REV"
-        // stays (Fields, the section window; Rule 3).
+        // The back arrow after a refused "Save": "Abbreviation" emptied,
+        // "Save" posts nothing and the message shows under the box; the
+        // arrow asks the question, "OK" closes the window and "REV" stays.
+        // One space typed: the notice at the top right; the arrow closes
+        // the window with no question (the question above, taken the same
+        // way, is the control; the window's going bounds it); after a
+        // reload "REV" stays (Fields, the section window; Rule 3).
         win = await tab.openEdit('Book Reviews');
         await win.type('abbrev[en]', '');
         expect(await win.saveRefusedInPlace(win.fieldError('abbrev[en]')), 'nothing posted').toBe(0);
         await expect(win.fieldError('abbrev[en]')).toHaveText(REQUIRED);
-        expect(await win.closeByX('accept'), '"×" after the refusal under the box asks').toEqual([CHANGED_QUESTION]);
+        expect(await win.closeByArrow('accept'), 'the back arrow after the refusal under the box asks').toEqual([CHANGED_QUESTION]);
         await pastCloseWindow(page);
         win = await tab.openEdit('Book Reviews');
         await expect(win.box('abbrev[en]')).toHaveValue('REV');
@@ -299,12 +330,33 @@ test.describe('Sections', () => {
         const spaceRefused = await expectNoticeTopRight(page, ABBREV_SPACES, () => win.save());
         expect(spaceRefused.status()).toBe(200);
         await expect(win.heading()).toHaveText('Edit');
-        expect(await win.closeByX('accept'), '"×" after the refusal by a notice asks nothing').toEqual([]);
+        expect(await win.closeByArrow('accept'), 'the back arrow after the refusal by a notice asks nothing').toEqual([]);
         await tab.reload();
         win = await tab.openEdit('Book Reviews');
         await expect(win.box('abbrev[en]')).toHaveValue('REV');
         await win.cancel();
         await pastCloseWindow(page);
+
+        // A tick box the only change: the back arrow, Escape and a press on
+        // the shaded page each ask the question, and "OK" closes the window
+        // with nothing kept: the box is unticked in the reopened window
+        // and, after a reload, in the table (Fields, "Leaving the window
+        // without "Save""; Rule 5).
+        win = await tab.openEdit('Book Reviews');
+        await win.checkbox(INACTIVE_BOX).check();
+        expect(await win.closeByArrow('accept'), 'the back arrow after a tick asks').toEqual([CHANGED_QUESTION]);
+        await pastCloseWindow(page);
+        win = await tab.openEdit('Book Reviews');
+        await expect(win.checkbox(INACTIVE_BOX)).not.toBeChecked();
+        await win.checkbox(INACTIVE_BOX).check();
+        expect(await win.closeByEscape('accept'), 'Escape after a tick asks').toEqual([CHANGED_QUESTION]);
+        await pastCloseWindow(page);
+        win = await tab.openEdit('Book Reviews');
+        await expect(win.checkbox(INACTIVE_BOX)).not.toBeChecked();
+        await win.checkbox(INACTIVE_BOX).check();
+        expect(await win.closeByShade('accept'), 'a press on the shaded page after a tick asks').toEqual([CHANGED_QUESTION]);
+        await tab.reload();
+        await expect(tab.inactiveBox('Book Reviews')).not.toBeChecked();
 
         // "Review Form" {OJS}: the list, "None / Free Form Review" chosen;
         // "Structured Review" chosen and saved (Fields, "Review Form").
@@ -394,6 +446,23 @@ test.describe('Sections', () => {
         await win.type('abbrev[en]', 'LET');
         await expectNoticeTopRight(page, SAVED, () => win.saveAndClose());
         await expect(tab.titleCells()).toHaveText(['Essays', 'Articles', 'Reviews', 'Letters']);
+
+        // "Cancel" on an "Inactive" question while ordering: the rows stay
+        // as dragged (read once the question has gone), "Done" keeps them
+        // over a reload, and "Articles" stays unticked (Rules 4b, 5).
+        await pastCloseWindow(page);
+        const dragged = ['Letters', 'Essays', 'Articles', 'Reviews'];
+        await tab.startOrdering();
+        await tab.drag('Letters', 'Essays');
+        await expect(tab.titleCells()).toHaveText(dragged);
+        const confirm = await tab.pressInactive('Articles');
+        await expect(confirm.question()).toHaveText(DEACTIVATE_QUESTION);
+        await confirm.answer('Cancel');
+        await expect(tab.titleCells()).toHaveText(dragged);
+        expect((await tab.done()).status()).toBe(200);
+        await tab.reload();
+        await expect(tab.titleCells()).toHaveText(dragged);
+        await expect(tab.inactiveBox('Articles')).not.toBeChecked();
     });
 
     test('S3: Deactivate and reactivate a section', async ({asUser, ojsApi, visitor}, testInfo) => {
@@ -527,19 +596,28 @@ test.describe('Sections', () => {
 
     test('S4: Delete a section', async ({asUser, ojsApi}, testInfo) => {
         test.slow();
+        test.setTimeout(240_000);
         const tag = makeTag('s4', testInfo);
         const {manager, author} = await seedJournal(ojsApi, tag, {
             sections: [
                 section('ART', 'Articles', 'Policy for articles.'),
                 section('REV', 'Reviews', 'Policy for reviews.'),
                 section('ESS', 'Essays', 'Policy for essays.'),
+                section('NOTE', 'Notes'),
             ],
             extra: [user(`${tag}se`, 'Sam', 'Section', ['sectionEditor'], {sections: ['ESS']})],
-            issues: [{volume: 1, number: 1, year: 2026, published: true}],
+            issues: [{...ISSUE, published: true}],
         });
         const submissionId = await seedArticle(ojsApi, tag, author, 'REV');
+        const oceanId = await seedArticle(ojsApi, tag, author, 'NOTE', {title: 'Ocean Currents', published: true, issue: ISSUE});
         const page = await actorPage(asUser, manager);
         const tab = new SectionsTab(page, tag);
+        const pub = new PublicationScreen(page, tag);
+
+        // Given: "Create New Version" has added an unpublished "Version of
+        // Record 1.1" to "Ocean Currents".
+        await pub.gotoWorkflow(oceanId);
+        await pub.createNewVersion({expectLabel: VERSION_2});
 
         // The delete window (Rule 7).
         await tab.goto();
@@ -550,11 +628,10 @@ test.describe('Sections', () => {
 
         // A section holding an article: the row stays, the notice (Rule 7a).
         await expectNoticeTopRight(page, IN_USE, () => tab.confirm(del));
-        await expect(tab.titleCells()).toHaveText(['Articles', 'Reviews', 'Essays']);
+        await expect(tab.titleCells()).toHaveText(['Articles', 'Reviews', 'Essays', 'Notes']);
 
         // Moving the article out: "Articles" chosen, "Save" refused for the
         // issue; "Don't Assign To An Issue", saved (Rule 7c).
-        const pub = new PublicationScreen(page, tag);
         await pub.gotoWorkflow(submissionId);
         // The page's issue part loads after its heading (the assignment
         // options, then the published issues); a "Save" pressed before the
@@ -586,8 +663,27 @@ test.describe('Sections', () => {
         await markNotices(page);
         const deleted = await tab.confirm(del);
         expect(deleted.status()).toBe(200);
-        await expect(tab.titleCells()).toHaveText(['Articles', 'Essays']);
+        await expect(tab.titleCells()).toHaveText(['Articles', 'Essays', 'Notes']);
         await expect(notices(page, undefined, {fresh: true})).toHaveCount(0);
+
+        // An article's newer version moved out: "Version of Record 1.1"
+        // saved in "Articles"; "Notes" still holds version 1.0, so its
+        // "Delete" is refused with the same notice (Rules 7a, 7c).
+        await moveVersion(pub, oceanId, VERSION_2, 'Notes', 'Articles');
+        await tab.goto();
+        del = await tab.openDelete('Notes');
+        await expectNoticeTopRight(page, IN_USE, () => tab.confirm(del));
+        await expect(tab.titleCells()).toHaveText(['Articles', 'Essays', 'Notes']);
+
+        // Its published version moved out too, without unpublishing it: the
+        // save is taken, the page still reads "Status: Published", and
+        // "Notes" goes (Rules 7, 7c; U49 Rule 1).
+        await moveVersion(pub, oceanId, VERSION_1, 'Notes', 'Articles');
+        await pub.expectStatus('Published');
+        await tab.goto();
+        del = await tab.openDelete('Notes');
+        await tab.confirm(del);
+        await expect(tab.titleCells()).toHaveText(['Articles', 'Essays']);
 
         // Its editors go with it: "Essays" reads "Sam Section"; deleted and
         // created again, it reads "None" (Rule 2; Side effects).
@@ -611,8 +707,8 @@ test.describe('Sections', () => {
         await expectNoticeTopRight(page, LAST_ACTIVE, () => tab.confirm(del));
         await expect(tab.titleCells()).toHaveText(['Articles', 'Essays']);
 
-        // Control: after a reload, "Articles" ticked, "Essays", no
-        // "Reviews" (Rules 1, 7).
+        // Control: after a reload, "Articles" ticked, "Essays", neither
+        // "Reviews" nor "Notes" (Rules 1, 7).
         await tab.reload();
         await expect(tab.titleCells()).toHaveText(['Articles', 'Essays']);
         await expect(tab.inactiveBox('Articles')).toBeChecked();
