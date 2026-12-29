@@ -10,7 +10,8 @@
  *
  * Deliberately NOT covered (register IDs; the spec's Coverage section is the
  * record of the rest): A2, A3, A4, A7, A8, A9, A11, A12, A13, A14, A15,
- * A16, A17, A18, A19, A20, OMP1.
+ * A17, A18, A19, A20, A21, A22, A23, A24, A25, A26, A27, A28, A29, A30,
+ * A31, A32, A33, A34, A35, A36, A37, A38, A39, A40, OMP1.
  * OPS1 is S9's subject, asserted as an absence with a positive control.
  *
  * Every test but S9 seeds its own scratch preprint server (S6 and S12 two;
@@ -36,6 +37,8 @@ const ROLE = 'Moderator'; // the offered role on OPS (fn-s)
 const MASTHEAD_SHOW = 'Appear on the masthead';
 const MASTHEAD_HIDE = 'Does not appear on the masthead';
 const ORCID_ID = 'https://sandbox.orcid.org/0000-0002-1825-0097'; // fn-s, the sandbox example
+const UNVERIFIED_ORCID = '0000-0001-5109-3700'; // fn-s, typed on "Search User" without the web address
+const UNVERIFIED_ORCID_ID = `https://sandbox.orcid.org/${UNVERIFIED_ORCID}`;
 const ROLE_ENDED_SUBJECT = 'You have been removed from a role';
 
 /** A literal string as a RegExp source. */
@@ -76,10 +79,11 @@ async function seedServer(pkpApi, tag, extraUsers = [], contextKeys = {}) {
  * Drive the send wizard from Users & Roles as the (already signed-in) manager
  * page through the "Invitation Sent" dialog. `existing: true` expects the
  * searched address to resolve to an account (details shown read-only);
- * otherwise the newcomer form is used. Returns the "Enter details" step's
+ * otherwise the newcomer form is used. `onDetails(wizard)` runs on "Enter
+ * details" once the role row is filled, before "Save And Continue". Returns the "Enter details" step's
  * text and the compose step's body as shown at send time.
  */
-async function sendInvitation(managerPage, path, {search, role = ROLE, subject, givenName, existing = false}) {
+async function sendInvitation(managerPage, path, {search, role = ROLE, subject, givenName, existing = false, onDetails}) {
     const users = new UsersRolesPage(managerPage, path);
     await users.goto();
     await users.inviteToRoleButton.click();
@@ -99,6 +103,9 @@ async function sendInvitation(managerPage, path, {search, role = ROLE, subject, 
     // The new role row's masthead select starts blank (Fields).
     await expect(wizard.newRoleMastheadSelect(0)).toHaveValue('');
     await wizard.fillNewRoleRow(0, {role, dateStart: today(), masthead: MASTHEAD_SHOW});
+    if (onDetails) {
+        await onDetails(wizard);
+    }
     await wizard.saveAndContinueButton.click();
     await wizard.setSubject(subject);
     const body = await wizard.readBody();
@@ -159,12 +166,109 @@ test.describe('user invitations', () => {
         const {path, manager} = await seedServer(pkpApi, tag, [{username: moderator, roles: ['sectionEditor']}]);
 
         const managerPage = await (await asUser(manager)).newPage();
+        const users = new UsersRolesPage(managerPage, path);
+        const sendWizard = new SendInvitationWizard(managerPage);
+
+        // The searches the page sends and the browser's own questions,
+        // counted to bound "the step stays" and "no question is asked".
+        const userSearches = [];
+        managerPage.on('request', (r) => {
+            if (r.url().includes('/api/v1/users?') && r.url().includes('searchPhrase=')) {
+                userSearches.push(r.url());
+            }
+        });
+        const questions = [];
+        const onQuestion = (dialog) => {
+            questions.push(dialog.message());
+            dialog.accept().catch(() => {});
+        };
+        managerPage.on('dialog', onQuestion);
+
+        // "Search User" pressed with the box empty: refused, the step stays
+        // (Fields).
+        await users.goto();
+        await users.inviteToRoleButton.click();
+        await sendWizard.expectSearchStep();
+        await sendWizard.searchUserButton.click();
+        await expect(sendWizard.emptySearchError).toBeVisible();
+        await expect(sendWizard.searchInput).toBeVisible();
+        await expect(sendWizard.stepHeading(/Enter details/)).toHaveCount(0);
+
+        // Enter in the search box: the step stays, the address still in the
+        // box (Fields). "Cancel" there: no question, Users & Roles opens
+        // (Rule 15). No search was sent up to then; the button's presses
+        // below, each sending one, are the control.
+        await sendWizard.searchInput.fill(recipient);
+        await sendWizard.searchInput.press('Enter');
+        await expect(sendWizard.stepHeading(/Search User/)).toBeVisible();
+        await expect(sendWizard.stepHeading(/Enter details/)).toHaveCount(0);
+        await expect(sendWizard.searchInput).toHaveValue(recipient);
+        await sendWizard.cancelButton.click();
+        await managerPage.waitForURL(/\/management\/settings\/access/, {waitUntil: 'commit'});
+        await expect(users.invitationsCountHeading(0)).toBeVisible();
+        expect(questions).toEqual([]);
+        expect(userSearches).toHaveLength(0);
+
+        // A person's name: "Enter details" opens on a miss with the Email
+        // address empty (Fields); "Back": "Search User", its box empty
+        // (Rule 15).
+        await users.inviteToRoleButton.click();
+        await sendWizard.expectSearchStep();
+        await sendWizard.searchAndContinue('Nova Quill');
+        await expect(sendWizard.stepHeading(/Enter details/)).toBeVisible();
+        await expect(sendWizard.userNotFoundMessage).toBeVisible();
+        await expect(sendWizard.emailField).toHaveValue('');
+        expect(userSearches).toHaveLength(1);
+        await sendWizard.backButton.click();
+        await expect(sendWizard.stepHeading(/Search User/)).toBeVisible();
+        await expect(sendWizard.searchInput).toHaveValue('');
+
+        // "Cancel" on "Enter details" with nothing typed: the "Cancel
+        // Invitation" question; "Cancel Invite" opens Users & Roles
+        // (Rule 15; the control for "no question" above).
+        await sendWizard.searchAndContinue(recipient);
+        await expect(sendWizard.userNotFoundMessage).toBeVisible();
+        await expect(sendWizard.emailField).toHaveValue(recipient);
+        await sendWizard.cancelButton.click();
+        await expect(sendWizard.cancelInvitationDialog).toBeVisible();
+        await expect(sendWizard.cancelInvitationDialog).toContainText(
+            'Are you sure you want to cancel this invitation?'
+        );
+        await sendWizard.cancelInvitationDialog.getByRole('button', {name: 'Cancel Invite', exact: true}).click();
+        await managerPage.waitForURL(/\/management\/settings\/access/, {waitUntil: 'commit'});
+        await expect(users.invitationsCountHeading(0)).toBeVisible();
+        expect(questions).toEqual([]);
+        managerPage.off('dialog', onQuestion);
+
+        // The Email address emptied, then malformed: each refused under the
+        // field, the step stays; the searched address typed again opens the
+        // compose step (Fields; the walk goes on there, the control).
+        const refuseEmails = async (wizard) => {
+            const refusals = [
+                ['', 'This field is required when user id is not present.'],
+                ['notanemail', 'This is not a valid email address.'],
+            ];
+            for (const [value, error] of refusals) {
+                await wizard.emailField.fill(value);
+                await wizard.saveAndContinueButton.click();
+                await expect(wizard.stepError(error)).toBeVisible();
+                await expect(wizard.stepHeading(/Enter details/)).toBeVisible();
+                await expect(wizard.subjectInput).toHaveCount(0);
+            }
+            await wizard.emailField.fill(recipient);
+        };
+
         // "Search User" → "Enter details" with the address already in Email;
         // the new role row's masthead select starts blank (both asserted in
         // sendInvitation). The Reviewer half of the "Enter details" bullet
         // has no OPS run: a preprint server's role select offers no
         // reviewer role (users.md; findings T-ops-1).
-        const first = await sendInvitation(managerPage, path, {search: recipient, givenName: 'Nova', subject});
+        const first = await sendInvitation(managerPage, path, {
+            search: recipient,
+            givenName: 'Nova',
+            subject,
+            onDetails: refuseEmails,
+        });
 
         // The "Invitation Sent" dialog: its sentence names the address
         // searched and the app, and promises nothing more (Rule 15).
@@ -174,7 +278,6 @@ test.describe('user invitations', () => {
 
         // "View All Users": the browser returns to Users & Roles, where the
         // Invitations table shows the row as "Invited {date}" (Rule 15).
-        const users = new UsersRolesPage(managerPage, path);
         await first.wizard.pressViewAllUsers();
         await expect(users.invitationsCountHeading(1)).toBeVisible();
         const row = users.invitationRow(recipient);
@@ -328,7 +431,8 @@ test.describe('user invitations', () => {
         // The wizard's "Back" on "Enter details", nothing typed there
         // (f-a18): "Create OPS account" with the username, the password and
         // the consent as they were left (Rule 17a). "Save and continue":
-        // "Enter details" again; Country Canada, "Save and continue".
+        // "Enter details" again; Country of affiliation Canada, "Save and
+        // continue".
         await wizard.backButton.click();
         await expect(wizard.createAccountHeading).toBeVisible();
         await expect(wizard.enterDetailsHeading).toHaveCount(0);
@@ -356,8 +460,8 @@ test.describe('user invitations', () => {
         // the chosen username in its box (the settled read's control), the
         // Password box empty and the consent unticked (Rule 17a). Retyped
         // and ticked, "Save and continue": "Enter details" holding what that
-        // step last saved, Given Name Nova and Country Canada (Rule 17a);
-        // "Save and continue": the review step again.
+        // step last saved, Given Name Nova and Country of affiliation Canada
+        // (Rule 17a); "Save and continue": the review step again.
         await page.reload();
         await expect(wizard.createAccountHeading).toBeVisible();
         await expect(wizard.reviewHeading).toHaveCount(0);
@@ -400,11 +504,11 @@ test.describe('user invitations', () => {
         const disabled = `dis${tag}`;
         const disabledEmail = `${disabled}@mail.test`;
         const subject = `Invitation${tag}`;
-        // The member's Author role is seeded "Appear on the masthead" (the
-        // `masthead` key omitted); the second Author's account is disabled.
+        // The member's roles are seeded "Appear on the masthead" (the
+        // `masthead` key omitted); the second user's account is disabled.
         const {path, manager} = await seedServer(pkpApi, tag, [
-            {username: member, roles: ['author']},
-            {username: disabled, roles: ['author'], disabled: true},
+            {username: member, roles: ['author', 'reader']},
+            {username: disabled, roles: ['author', 'reader'], disabled: true},
         ]);
 
         const managerPage = await (await asUser(manager)).newPage();
@@ -414,9 +518,9 @@ test.describe('user invitations', () => {
         // The disabled user on "Search User": "The user is currently
         // disabled." with the instructions to enable them first; no role row
         // can be added ("Add Another Role" and "Save And Continue" shown but
-        // inactive, no new-role row); the Author role they hold is listed
-        // with an active masthead select and an active "Remove Role", left
-        // unpressed (Rule 14).
+        // inactive, no new-role row); the Author and Reader roles they hold
+        // are listed, each with an active masthead select and an active
+        // "Remove Role", left unpressed (Rule 14).
         await users.goto();
         await users.inviteToRoleButton.click();
         await sendWizard.expectSearchStep();
@@ -428,14 +532,18 @@ test.describe('user invitations', () => {
         await expect(sendWizard.saveAndContinueButton).toBeVisible();
         await expect(sendWizard.saveAndContinueButton).toBeDisabled();
         const disabledAuthorRow = sendWizard.currentRoleRow('Author');
-        await expect(sendWizard.mastheadSelect(disabledAuthorRow)).toBeEnabled();
-        await expect(sendWizard.removeRoleButton(disabledAuthorRow)).toBeEnabled();
+        const disabledReaderRow = sendWizard.currentRoleRow('Reader');
+        for (const row of [disabledAuthorRow, disabledReaderRow]) {
+            await expect(sendWizard.mastheadSelect(row)).toBeEnabled();
+            await expect(sendWizard.removeRoleButton(row)).toBeEnabled();
+        }
         await expect(sendWizard.newRoleRows).toHaveCount(0);
 
         // Edit on the disabled user's row, Users & Roles reached by typing
         // its address: the same warning above their details and current
-        // roles, the same two inactive buttons, the Author row again with an
-        // active masthead select and "Remove Role", left unpressed (Rule 14).
+        // roles, the same two inactive buttons, the Author and Reader rows
+        // again each with an active masthead select and "Remove Role"
+        // (Rule 14).
         await users.goto();
         await users.openUserEdit(disabledEmail);
         await expect(sendWizard.stepHeading(/Enter details/)).toBeVisible();
@@ -445,9 +553,30 @@ test.describe('user invitations', () => {
         await expect(managerPage.getByText(disabledEmail)).toBeVisible();
         await expect(sendWizard.addAnotherRoleButton).toBeDisabled();
         await expect(sendWizard.saveAndContinueButton).toBeDisabled();
-        await expect(sendWizard.mastheadSelect(disabledAuthorRow)).toBeEnabled();
-        await expect(sendWizard.removeRoleButton(disabledAuthorRow)).toBeEnabled();
+        for (const row of [disabledAuthorRow, disabledReaderRow]) {
+            await expect(sendWizard.mastheadSelect(row)).toBeEnabled();
+            await expect(sendWizard.removeRoleButton(row)).toBeEnabled();
+        }
         await expect(sendWizard.newRoleRows).toHaveCount(0);
+
+        // "Remove Role" on the disabled user's Reader row, confirmed: the row
+        // ends at once, End Date today, "User Removed From Role" in place of
+        // its button (Rules 13, 14; the Author row's button and blank End
+        // Date are the control). Its email is register A9, not read.
+        await sendWizard.removeRole(disabledReaderRow);
+        await sendWizard.expectRoleEnded(disabledReaderRow, today());
+        await expect(disabledAuthorRow.getByRole('cell').nth(2)).toHaveText('---');
+        await expect(sendWizard.removeRoleButton(disabledAuthorRow)).toBeVisible();
+
+        // The member's address in capitals on "Search User": a miss
+        // (Fields); the exact address found next is the control.
+        await users.goto();
+        await users.inviteToRoleButton.click();
+        await sendWizard.expectSearchStep();
+        await sendWizard.searchAndContinue(memberEmail.toUpperCase());
+        await expect(sendWizard.stepHeading(/Enter details/)).toBeVisible();
+        await expect(sendWizard.userNotFoundMessage).toBeVisible();
+        await expect(sendWizard.userFoundMessage).toHaveCount(0);
 
         // "Search User" for the enabled member: the wizard confirms the user
         // exists and shows their details read-only, without the disabled
@@ -464,15 +593,18 @@ test.describe('user invitations', () => {
         await expect(sendWizard.emailField).toHaveCount(0);
         await expect(sendWizard.disabledUserHeading).toHaveCount(0);
 
-        // The held Author row on "Enter details": listed above the new-role
-        // row, with a masthead select (on "Appear on the masthead") and
-        // "Remove Role" (Rule 13a).
+        // The held Author and Reader rows on "Enter details": listed above the
+        // new-role row, each with a masthead select (on "Appear on the
+        // masthead") and "Remove Role" (Rule 13a).
         const authorRow = sendWizard.currentRoleRow('Author');
+        const readerRow = sendWizard.currentRoleRow('Reader');
         await expect(sendWizard.newRoleRows).toHaveCount(1);
-        await sendWizard.expectAbove(authorRow, sendWizard.newRoleRows.first());
-        await expect(sendWizard.mastheadSelect(authorRow)).toHaveValue('true');
-        await expect(sendWizard.mastheadChoice(authorRow)).toHaveText(MASTHEAD_SHOW);
-        await expect(sendWizard.removeRoleButton(authorRow)).toBeVisible();
+        for (const row of [authorRow, readerRow]) {
+            await sendWizard.expectAbove(row, sendWizard.newRoleRows.first());
+            await expect(sendWizard.mastheadSelect(row)).toHaveValue('true');
+            await expect(sendWizard.mastheadChoice(row)).toHaveText(MASTHEAD_SHOW);
+            await expect(sendWizard.removeRoleButton(row)).toBeVisible();
+        }
 
         // The page's own masthead saves, counted to bound "nothing changed".
         const mastheadSaves = [];
@@ -500,10 +632,21 @@ test.describe('user invitations', () => {
         expect(mastheadSaves).toHaveLength(1);
         await expect(sendWizard.mastheadSelect(authorRow)).toHaveValue('false');
 
+        // "Remove Role" on the held Reader row: the confirmation asks "Are you
+        // sure you want to remove this role? …"; confirmed, the row ends at
+        // once (the Author row keeps its button, the control) and the
+        // member's mailbox holds "You have been removed from a role"
+        // (Rules 13, 13a, Side effects).
+        await sendWizard.removeRole(readerRow);
+        await sendWizard.expectRoleEnded(readerRow, today());
+        await expect(sendWizard.removeRoleButton(authorRow)).toBeVisible();
+        await pkpMail.find({to: memberEmail, subject: ROLE_ENDED_SUBJECT});
+
         // Leaving without sending, by typing the Users & Roles address: no
         // question is asked and the Invitations table gains no row (Rule 15);
         // Edit on the member's row shows "Does not appear on the masthead" on
-        // the Author row: the change stays though nothing was sent (Rule 13a).
+        // the Author row and "User Removed From Role" on the Reader row: both
+        // changes stay though nothing was sent (Rule 13a).
         const leaveDialogs = [];
         const onDialog = (dialog) => {
             leaveDialogs.push(dialog.type());
@@ -520,6 +663,7 @@ test.describe('user invitations', () => {
         await expect(sendWizard.stepHeading(/Enter details/)).toBeVisible();
         await expect(sendWizard.mastheadSelect(authorRow)).toHaveValue('false');
         await expect(sendWizard.mastheadChoice(authorRow)).toHaveText(MASTHEAD_HIDE);
+        await sendWizard.expectRoleEnded(readerRow, today());
 
         // "Enter details" and the compose step: back on Users & Roles, the
         // same search, one new role row, sent.
@@ -571,10 +715,13 @@ test.describe('user invitations', () => {
     });
 
     test('S4: recipient declines', async ({page, asUser, pkpApi, pkpMail}, testInfo) => {
+        test.slow();
         const tag = makeTag('s4', testInfo);
         const recipient = `rcpt${tag}@mail.test`;
+        const author = `ex${tag}`;
+        const authorEmail = `${author}@mail.test`;
         const subject = `Invitation${tag}`;
-        const {path, manager} = await seedServer(pkpApi, tag);
+        const {path, manager} = await seedServer(pkpApi, tag, [{username: author, roles: ['author']}]);
 
         const managerPage = await (await asUser(manager)).newPage();
         await sendInvitation(managerPage, path, {search: recipient, givenName: 'Nova', subject});
@@ -605,7 +752,46 @@ test.describe('user invitations', () => {
         await expect(users.usersTable.getByRole('row').filter({hasText: `${manager}@mail.test`})).toBeVisible();
         await expect(users.usersTable).not.toContainText(recipient);
 
-        // Control: both emailed links now show "Invitation Unavailable" (Rule 4).
+        // The Author's invitation, found by username on "Search User": the
+        // wizard confirms the user exists, their details read-only (Fields).
+        await sendInvitation(managerPage, path, {
+            search: author,
+            existing: true,
+            subject,
+            onDetails: async (wizard) => {
+                await expect(managerPage.getByText(authorEmail)).toBeVisible();
+                await expect(wizard.emailAddressHeading).toBeVisible();
+                await expect(wizard.emailField).toHaveCount(0);
+                await expect(managerPage.getByLabel(/^Given Name/)).toHaveCount(0);
+            },
+        });
+        const authorLinks = await invitationLinks(pkpMail, {to: authorEmail, contains: subject});
+        await users.goto();
+        await expect(users.invitationRow(authorEmail)).toBeVisible();
+
+        // The Author declines, signed in in a browser of their own: My
+        // Submissions opens, not the sign-in page (Rule 10)…
+        const authorPage = await (await asUser(author)).newPage();
+        const authorDecline = new DeclineInvitationPage(authorPage);
+        await authorPage.goto(authorLinks.declineUrl);
+        await expect(authorDecline.heading).toBeVisible();
+        await authorDecline.confirmButton.click();
+        await new MySubmissionsPage(authorPage, path).expectLanded();
+        await expect(new LoginPage(authorPage).form).toHaveCount(0);
+
+        // …and on the manager's Users & Roles the row is gone, Edit on the
+        // Author's row showing Author alone in the roles table (Rule 10).
+        await users.goto();
+        await expect(users.invitationsCountHeading(0)).toBeVisible();
+        await expect(users.invitationRow(authorEmail)).toHaveCount(0);
+        await users.openUserEdit(authorEmail);
+        const sendWizard = new SendInvitationWizard(managerPage);
+        await expect(sendWizard.stepHeading(/Enter details/)).toBeVisible();
+        await expect(sendWizard.removeRoleButton(sendWizard.currentRoleRow('Author'))).toBeVisible();
+        await expect(sendWizard.removeRoleButton(managerPage.locator('main'))).toHaveCount(1);
+        await expect(sendWizard.currentRoleRow(ROLE)).toHaveCount(0);
+
+        // Control: both of the first recipient's emailed links now show "Invitation Unavailable" (Rule 4).
         const unavailable = new InvitationUnavailablePage(page);
         await page.goto(links.acceptUrl);
         await unavailable.expectShown();
@@ -666,15 +852,36 @@ test.describe('user invitations', () => {
         const secondMarker = `${tag}second`;
         const {path, manager} = await seedServer(pkpApi, tag);
         // A second scratch server the same Preprint Server Manager manages:
-        // a second scenario request naming the existing account (fn-s).
+        // a second scenario request naming the existing account, with a user
+        // whose only role is there (fn-s).
         const otherPath = `${tag}b`;
-        await pkpApi.createContext({tag: otherPath, users: [{username: manager, roles: ['manager']}]});
+        const otherAuthor = `oth${tag}`;
+        await pkpApi.createContext({
+            tag: otherPath,
+            users: [
+                {username: manager, roles: ['manager']},
+                {username: otherAuthor, roles: ['author']},
+            ],
+        });
 
         const managerPage = await (await asUser(manager)).newPage();
         await sendInvitation(managerPage, path, {search: recipient, givenName: 'Nova', subject: firstMarker});
         const first = await invitationLinks(pkpMail, {to: recipient, contains: firstMarker});
 
         const users = new UsersRolesPage(managerPage, path);
+        const wizard = new SendInvitationWizard(managerPage);
+
+        // The second server's user on the first server's "Search User": a
+        // miss, though the account exists (Fields). Left by typing the
+        // address of Users & Roles.
+        await users.goto();
+        await users.inviteToRoleButton.click();
+        await wizard.expectSearchStep();
+        await wizard.searchAndContinue(`${otherAuthor}@mail.test`);
+        await expect(wizard.stepHeading(/Enter details/)).toBeVisible();
+        await expect(wizard.userNotFoundMessage).toBeVisible();
+        await expect(wizard.userFoundMessage).toHaveCount(0);
+
         await users.goto();
         await users.openInvitationAction(recipient, 'Edit');
 
@@ -687,7 +894,6 @@ test.describe('user invitations', () => {
 
         // The wizard reopens prefilled, without the search step, the
         // browser's address ending in the invitation's number.
-        const wizard = new SendInvitationWizard(managerPage);
         const id = await wizard.invitationIdFromAddress();
         await expect(wizard.stepHeading(/Enter details/)).toBeVisible();
         await expect(wizard.stepPill('Enter details')).toBeVisible();
@@ -752,21 +958,40 @@ test.describe('user invitations', () => {
         const member = `ex${tag}`;
         const memberEmail = `${member}@mail.test`;
         const bystander = `by${tag}`;
+        const newcomer = `rcpt${tag}@mail.test`;
         const subject = `Invitation${tag}`;
         const {path, manager} = await seedServer(pkpApi, tag, [
             {username: member, roles: ['author']},
-            {username: bystander, roles: ['reader']},
+            {username: bystander, roles: ['author']},
         ]);
+
+        // A newcomer's invitation, as in scenario 1: its mailbox holds the
+        // accept link.
+        const managerPage = await (await asUser(manager)).newPage();
+        await sendInvitation(managerPage, path, {search: newcomer, givenName: 'Nova', subject});
+        const newcomerLinks = await invitationLinks(pkpMail, {to: newcomer, contains: subject});
+
+        // The newcomer's link in the bystander's browser: refused, "Logout"
+        // the one button (Rule 6).
+        const bystanderPage = await (await asUser(bystander)).newPage();
+        const wizard = new AcceptInvitationWizard(bystanderPage);
+        await wizard.open(newcomerLinks.acceptUrl);
+        await expect(wizard.refusalDialog).toBeVisible();
+        await expect(wizard.refusalDialog.getByRole('button')).toHaveText(['Logout']);
+
+        // Escape: the refusal closes and the bystander's My Submissions
+        // opens, the bystander still signed in (Rule 6).
+        await wizard.refusalDialog.press('Escape');
+        await new MySubmissionsPage(bystanderPage, path).expectLanded();
+        await expect(wizard.refusalDialog).toHaveCount(0);
+        await expect(new LoginPage(bystanderPage).form).toHaveCount(0);
 
         // The member's invitation, as in scenario 3: their mailbox holds the
         // accept link.
-        const managerPage = await (await asUser(manager)).newPage();
         await sendInvitation(managerPage, path, {search: memberEmail, existing: true, subject});
         const links = await invitationLinks(pkpMail, {to: memberEmail, contains: subject});
 
         // A signed-in user who is not the invitee opens the accept link: refused.
-        const bystanderPage = await (await asUser(bystander)).newPage();
-        const wizard = new AcceptInvitationWizard(bystanderPage);
         await wizard.open(links.acceptUrl);
         await expect(wizard.refusalDialog).toBeVisible();
         await expect(wizard.refusalDialog).toContainText('Invitation not accepted');
@@ -819,6 +1044,25 @@ test.describe('user invitations', () => {
         await expect(wizard.removeRoleButton(readerRow)).toBeVisible();
         await expect(wizard.mastheadSelect(authorRow)).toHaveValue('true');
         await expect(wizard.mastheadSelect(readerRow)).toHaveValue('true');
+
+        // "Cancel" with nothing changed: the browser's own question; refused,
+        // the page stays as it was (Rule 15). The bullets below go on from
+        // this same page, which bounds "stays".
+        const questions = [];
+        managerPage.once('dialog', (dialog) => {
+            questions.push(`${dialog.type()}: ${dialog.message()}`);
+            dialog.dismiss().catch(() => {});
+        });
+        await wizard.cancelButton.click();
+        await expect
+            .poll(() => questions)
+            .toEqual(['confirm: The data on this form has changed. Do you wish to continue without saving?']);
+        await expect(managerPage).toHaveURL(/\/management\/settings\/user\/\d+/);
+        await expect(wizard.stepHeading(/Enter details/)).toBeVisible();
+        for (const row of [authorRow, readerRow]) {
+            await expect(wizard.removeRoleButton(row)).toBeVisible();
+            await expect(wizard.mastheadSelect(row)).toHaveValue('true');
+        }
 
         // The masthead control on the Author row: pick the other value; the
         // confirmation says the member will be notified; confirm. On a
@@ -973,11 +1217,16 @@ test.describe('user invitations', () => {
         const recipient = `rcpt${tag}@mail.test`;
         const member = `ex${tag}`;
         const memberEmail = `${member}@mail.test`;
+        const unverified = `un${tag}`;
+        const unverifiedEmail = `${unverified}@mail.test`;
         const subject = `Invitation${tag}`;
         const {path, manager} = await seedServer(
             pkpApi,
             tag,
-            [{username: member, roles: ['author'], orcid: ORCID_ID, orcidIsVerified: true}],
+            [
+                {username: member, roles: ['author'], orcid: ORCID_ID, orcidIsVerified: true},
+                {username: unverified, roles: ['author'], orcid: UNVERIFIED_ORCID_ID, orcidIsVerified: false},
+            ],
             {orcid: {}}
         );
 
@@ -1039,6 +1288,35 @@ test.describe('user invitations', () => {
         await wizard.skipOrcid();
         await expect(wizard.createAccountHeading).toBeVisible();
         await expect(wizard.saveAndContinueButton).toBeVisible();
+
+        // The unverified user's invitation, found by the iD typed without its
+        // web address (Fields): the wizard confirms the user exists, their
+        // own address shown; sent as in scenario 3.
+        await sendInvitation(managerPage, path, {
+            search: UNVERIFIED_ORCID,
+            existing: true,
+            subject,
+            onDetails: async () => {
+                await expect(managerPage.getByText(unverifiedEmail)).toBeVisible();
+            },
+        });
+        const unverifiedLinks = await invitationLinks(pkpMail, {to: unverifiedEmail, contains: subject});
+
+        // That accept link, signed out: the wizard opens on "Verify ORCID iD"
+        // (Rule 5); "Skip ORCID verification": the review step, showing the
+        // iD itself under "User Details", not the "Not verified" advice
+        // (Fields, accept wizard; the iD is the absence's control).
+        await page.goto(unverifiedLinks.acceptUrl);
+        await expect(wizard.orcidStepHeading).toBeVisible();
+        await expect(wizard.verifyOrcidButton).toBeVisible();
+        await wizard.skipOrcid();
+        await expect(wizard.reviewHeading).toBeVisible();
+        await expect(wizard.userDetailsHeading).toBeVisible();
+        await expect(page.locator('main')).toContainText(
+            new RegExp(`User Details\\s*ORCID iD\\s*${escapeRegExp(UNVERIFIED_ORCID_ID)}`)
+        );
+        await expect(page.getByText(UNVERIFIED_ORCID_ID, {exact: true})).toBeVisible();
+        await expect(wizard.orcidNotVerifiedText).toHaveCount(0);
 
         // The verified user's invitation, as in scenario 3.
         await sendInvitation(managerPage, path, {search: memberEmail, existing: true, subject});
@@ -1219,10 +1497,9 @@ test.describe('user invitations', () => {
         await expect(wizard.emailField).toHaveValue(firstRecipient);
         await wizard.nameBox('Given Name').fill('Eva');
         await wizard.nameBox('Family Name').fill('Anglais');
-        // The English boxes. The bullet's "the button "English" opens its
-        // boxes" is not run: on this server the boxes in the language of
-        // the manager's screens arrive open and "English" closes them
-        // (findings T-ops-1); they are filled as they arrive.
+        // The English boxes stand open from the start, English being the
+        // site's primary language (Fields); they are filled as they arrive,
+        // "English" unpressed.
         await wizard.nameBox('Given Name in English').fill('Eve');
         await wizard.nameBox('Family Name in English').fill('English');
         await addRoleAndSend();

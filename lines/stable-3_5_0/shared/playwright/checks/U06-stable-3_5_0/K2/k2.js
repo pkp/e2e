@@ -79,6 +79,12 @@ async function sent(page, fn) {
     try { await fn(); await sleep(500); await idle(page); } finally { page.off('response', on); }
     return calls;
 }
+/** The window left open after the answer (`main`'s "Error" on a press or preprint server), read, then closed. */
+async function closeError(page) {
+    const d = await dialogOf(page);
+    if (d) { await page.getByRole('dialog').last().getByRole('button').last().click(); await sleep(600); }
+    return d;
+}
 /** Choose the other value in a held row's select; answer the confirmation; read the row. */
 async function flip(page, role, label, answer, name, n = 0) {
     const o = {before: await cells(page, role, n)};
@@ -92,7 +98,7 @@ async function flip(page, role, label, answer, name, n = 0) {
         await d.waitFor({state: 'hidden', timeout: T});
     });
     if (name) await snap(page, `${name}-after`);
-    o.dialogAfter = await dialogOf(page);
+    o.dialogAfter = await closeError(page);
     o.after = await cells(page, role, n);
     return o;
 }
@@ -109,7 +115,7 @@ async function remove(page, role, answer, name, n = 0) {
         await d.waitFor({state: 'hidden', timeout: T});
     });
     if (name) await snap(page, `${name}-after`);
-    o.dialogAfter = await dialogOf(page);
+    o.dialogAfter = await closeError(page);
     o.after = await cells(page, role, n);
     return o;
 }
@@ -569,6 +575,7 @@ const PARTS = {
                         o[`${name}Dialog`] = await dialogOf(p);
                         await d.getByRole('button').filter({hasNotText: /^\s*(Close|Fermer)\s*$/}).first().click();
                         await sleep(1500);
+                        o[`${name}After`] = await closeError(p);
                     });
                     o[`${name}Calls`] = calls;
                 };

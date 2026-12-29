@@ -34,7 +34,8 @@ const {forEachApp, launch, signIn, signOut, record, loc, note, idle, tag, sql, s
 const L = require('./lib.js');
 const {T, flat, rel, sleep, today, invTable, usersTable, rowsOf, newRow, snap, access, wiz, dialogOf, open, press, search, fillRow, toCompose, invite, send, mailOf, shown, land, rowMenu, editInvitation, phpSince} = L;
 
-const LINE = path.resolve(__dirname, '../../../../..');
+// The page objects of the version driven: without PKP_E2E_LINE this script drives `main` (shared/playwright/checks/U06/I1229/).
+const LINE = path.resolve(__dirname, /^stable/.test(process.env.PKP_E2E_LINE || '') ? '../../../../..' : '../../../../../../..');
 const ROLE = {ojs: 'Copyeditor', omp: 'Copyeditor', ops: 'Moderator'};
 const ROLE2 = {ojs: 'Proofreader', omp: 'Proofreader', ops: 'Editorial Board Member'};
 const ORCID_ID = 'https://sandbox.orcid.org/0000-0002-1694-233X';
@@ -148,6 +149,8 @@ const PARTS = {
                 const w = await wiz(p);
                 F.emailBox[k] = {step: w.step, errors: w.errors, boxes: w.boxes, notices: s.notices, summary: flat((s.text.main.match(/\d+ errors? detected[^\n]*/) || [''])[0])};
                 if (['memberAddress', 'otherAccountAddress'].includes(k) && /STEP 3/.test(w.step)) {
+                    // the stored subject arrives after the step: typed over earlier, the marker is lost
+                    await p.waitForFunction(() => document.querySelector('input[name="subject"]')?.value, null, {timeout: T});
                     F.emailBox[k].sent = await invite(p, `Box${t}${k}`);
                     await access(p, t);
                     F.emailBox[k].rows = (await rowsOf(invTable(p))).filter((r) => r.toLowerCase().includes(v));

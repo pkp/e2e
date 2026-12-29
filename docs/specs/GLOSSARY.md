@@ -224,7 +224,9 @@ touched.
   one-click links, used registration-validation links.
 - **Masthead** — the journal's public listing of team members per role; each
   invited role row carries "Appear on the masthead" / "Does not appear";
-  reviewers always appear.
+  a reviewer role {OJS OMP} has no choice of its own: it follows the
+  journal's "Enable listing of reviewers on the masthead", unticked on a
+  new journal.
 - **Disabled account** — refused at sign-in ("Your account has been
   disabled…", optionally with a recorded reason); a disabled user also
   cannot be invited to a role.

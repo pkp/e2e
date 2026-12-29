@@ -37,6 +37,18 @@ exports.UsersRolesPage = class UsersRolesPage extends BasePage {
         await expect(this.pageHeading).toBeVisible();
     }
 
+    /** "Invite to a role": the wizard opens on "Search User". */
+    async openInvite() {
+        await this.inviteButton.click();
+        await expect(this.page.getByRole('heading', {name: /STEP 1 - Search User/})).toBeVisible();
+    }
+
+    /** Users & Roles is the page on screen (reached by a button, not by `goto()`). */
+    async expectOpen() {
+        await expect(this.page).toHaveURL(new RegExp(`/${this.contextPath}/management/settings/access(?:[?#]|$)`));
+        await expect(this.pageHeading).toBeVisible();
+    }
+
     /** The h3 label above the Invitations table, e.g. "Invitations (1)". */
     invitationsHeading(count) {
         return this.page.getByRole('heading', {name: `Invitations (${count})`});
@@ -118,6 +130,14 @@ exports.SendInvitationWizard = class SendInvitationWizard extends BasePage {
         // Actors row 2: the page a typed wizard address answers a role that
         // does not open Users & Roles with.
         this.accessDenied = page.getByText('The current role does not have access to this operation.', {exact: true});
+        // "Search User" pressed with the box empty (Fields).
+        this.emptySearchError = page.getByText('Provide at least one search criteria.');
+        // Rule 15: "Cancel" and "Back" beside the forward button, and the
+        // question "Cancel" asks on the create wizard's "Enter details".
+        this.cancelButton = page.locator('main').getByRole('button', {name: 'Cancel', exact: true});
+        this.backButton = page.locator('main').getByRole('button', {name: 'Back', exact: true});
+        this.cancelDialog = page.getByRole('dialog', {name: 'Cancel Invitation'});
+        this.cancelInviteButton = this.cancelDialog.getByRole('button', {name: 'Cancel Invite', exact: true});
     }
 
     /**
@@ -239,6 +259,43 @@ exports.SendInvitationWizard = class SendInvitationWizard extends BasePage {
     /** The "Remove Role" button of a current-role row. */
     removeRoleButton(row) {
         return row.getByRole('button', {name: 'Remove Role'});
+    }
+
+    /**
+     * "Remove Role" on a held row, its question read and confirmed; returns
+     * once the server has ended the role and the window is gone (Rule 13).
+     *
+     * @param {import('@playwright/test').Locator} row a current-role row
+     */
+    async removeRole(row) {
+        await this.removeRoleButton(row).click();
+        await expect(this.removeRoleDialog).toBeVisible();
+        await expect(this.removeRoleDialog).toContainText(
+            'Are you sure you want to remove this role? The user will lose access and permissions associated with it.'
+        );
+        const roleEnded = this.page.waitForResponse((r) => r.url().includes('/endRole/'));
+        await this.removeRoleDialog.getByRole('button', {name: 'Remove Role'}).click();
+        expect((await roleEnded).status()).toBe(200);
+        await expect(this.removeRoleDialog).toBeHidden();
+    }
+
+    /**
+     * An ended role's row: still there, its End Date `date` and "User Removed
+     * From Role" in place of its button (Rule 13).
+     *
+     * @param {import('@playwright/test').Locator} row a current-role row
+     * @param {string} date YYYY-MM-DD
+     */
+    async expectRoleEnded(row, date) {
+        await expect(row).toHaveCount(1);
+        await expect(row.getByRole('cell').nth(2)).toHaveText(date);
+        await expect(row.getByRole('cell').last()).toHaveText('User Removed From Role');
+        await expect(this.removeRoleButton(row)).toHaveCount(0);
+    }
+
+    /** An inline field error by its text. */
+    fieldError(text) {
+        return this.page.getByText(text);
     }
 
     /**
@@ -405,6 +462,16 @@ exports.AcceptInvitationWizard = class AcceptInvitationWizard extends BasePage {
         this.goBackButton = this.cancelDialog.getByRole('button', {name: 'Go Back'});
         // The closing dialog's way out (Rules 8, 9).
         this.viewAllSubmissionsButton = this.acceptedDialog.getByRole('button', {name: 'View All Submissions'});
+    }
+
+    /**
+     * Rule 6's refusal, for a link opened where somebody else is signed in
+     * ("Invitation not accepted. You're logged in as a different user.").
+     */
+    get refusalDialog() {
+        return this.page.getByRole('dialog', {
+            name: "Invitation not accepted. You're logged in as a different user.",
+        });
     }
 
     stepHeading(name) {

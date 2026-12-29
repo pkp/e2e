@@ -285,6 +285,51 @@ exports.SendInvitationWizard = class SendInvitationWizard extends BasePage {
         this.sentDialogMessage = this.sentDialog.getByRole('paragraph');
         // The page a role the wizard bars lands on (Actors row 2).
         this.accessDeniedText = page.getByText('The current role does not have access to this operation.');
+        // "Search User" pressed with the box empty (Fields).
+        this.emptySearchError = page.getByText('Provide at least one search criteria.', {exact: true});
+        // The step row's own "Back" and "Cancel" (Rule 15), and the question
+        // "Cancel" asks from "Enter details" on.
+        this.backButton = page.locator('main').getByRole('button', {name: 'Back', exact: true});
+        this.cancelButton = page.locator('main').getByRole('button', {name: 'Cancel', exact: true});
+        this.cancelInvitationDialog = page.getByRole('dialog', {name: 'Cancel Invitation'});
+    }
+
+    /** An inline error or message of the step by its whole text. */
+    stepError(text) {
+        return this.page.locator('main').getByText(text, {exact: true});
+    }
+
+    /**
+     * Press "Remove Role" on a current-role row and confirm with "Remove
+     * Role" (Rules 13, 13a, 14); resolves once the role is ended and the
+     * confirmation gone.
+     *
+     * @param {import('@playwright/test').Locator} row a `currentRoleRow()`
+     */
+    async removeRole(row) {
+        await this.removeRoleButton(row).click();
+        await expect(this.removeRoleDialog).toBeVisible();
+        await expect(this.removeRoleDialog).toContainText(
+            'Are you sure you want to remove this role? The user will lose access and permissions associated with it.'
+        );
+        const ended = this.page.waitForResponse((r) => r.url().includes('/endRole/'));
+        await this.removeRoleDialog.getByRole('button', {name: 'Remove Role'}).click();
+        expect((await ended).status()).toBe(200);
+        await expect(this.removeRoleDialog).toBeHidden();
+    }
+
+    /**
+     * A current-role row that has ended: its End Date and "User Removed From
+     * Role" in place of its button (Rule 13).
+     *
+     * @param {import('@playwright/test').Locator} row a `currentRoleRow()`
+     * @param {string} endDate YYYY-MM-DD
+     */
+    async expectRoleEnded(row, endDate) {
+        await expect(row).toHaveCount(1);
+        await expect(row.getByRole('cell').nth(2)).toHaveText(endDate);
+        await expect(row).toContainText('User Removed From Role');
+        await expect(this.removeRoleButton(row)).toHaveCount(0);
     }
 
     /**

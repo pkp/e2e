@@ -36,8 +36,10 @@ const {forEachApp, launch, signIn, signOut, record, idle, tag, sql, cli, drainJo
 const L = require('../K1/lib.js');
 const {T, flat, rel, sleep, today, invTable, usersTable, rowsOf, newRow, snap, access, wiz, dialogOf, open, press, search, fillRow, toCompose, invite, land, rowMenu, editInvitation} = L;
 
-const LINE = path.resolve(__dirname, '../../../../..');
-const ROOT = path.resolve(LINE, '../..');
+const HERE = path.resolve(__dirname, '../../../../..');
+const ROOT = path.resolve(HERE, '../..');
+// The page objects of the version driven: without PKP_E2E_LINE this script drives `main` (shared/playwright/checks/U06/I1229/).
+const LINE = /^stable/.test(process.env.PKP_E2E_LINE || '') ? HERE : ROOT;
 const page_ = (f) => require(path.join(LINE, 'shared/playwright/pages', f));
 const issue = (f) => require(path.join(ROOT, 'shared/playwright/checks/issues', f, 'lib.js'));
 const ACR = {ojs: 'OJS', omp: 'OMP', ops: 'OPS'};
@@ -350,7 +352,7 @@ const PARTS = {
             o.declineAfter = await land(v, m.decline, 'others-email-decline-after');
         });
         await S.step('validation', async () => {
-            const R = require(path.join(LINE, 'shared/playwright/checks/U02-stable-3_5_0/K2/lib.js'));
+            const R = require(path.join(HERE, 'shared/playwright/checks/U02-stable-3_5_0/K2/lib.js'));
             const o = F.validation = {}, VO = app.variant('validation'), since = new Date();
             const who = {username: `reg${t}`, password: `reg${t}reg${t}`.slice(0, 32), email: `reg${t}@mail.test`, given: 'Reg', family: 'Istered'};
             const w = await S.page('registrant');
@@ -560,7 +562,9 @@ const PARTS = {
             const o = F.stored = {};
             for (const n of [INVITATION, 'User Role Ended Notification', 'User Role Masthead Visibility Update Notification']) {
                 await m.goto();
-                const w = await m.openEmail(n);
+                // main's OMP lists the masthead email, but "Edit" fails: no stored template (U06 OMP1)
+                const w = await m.openEmail(n).catch((e) => ({failed: flat(e.message, 200)}));
+                if (w.failed) { o[n] = {failed: w.failed}; await snap(p, 'emails-window-failed'); continue; }
                 const s = await snap(p, `emails-window-${n.replace(/\W+/g, '-')}`);
                 o[n] = {kind: w.kind, text: flat(s.text.dialog, 500), rows: w.kind === 'several' ? await m.templateRowsRead(w.window) : null};
                 await m.closeWindow(w.window).catch(() => {});

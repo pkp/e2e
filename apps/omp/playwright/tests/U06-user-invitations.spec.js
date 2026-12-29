@@ -11,7 +11,8 @@
  *
  * Not covered, by register ID (the spec's Coverage section is the record
  * of everything else left out): A2, A3, A4, A7, A8, A9, A11, A12, A13,
- * A14, A15, A16, A17, A18, A19, A20, OMP1.
+ * A14, A15, A17, A18, A19, A20, A21, A22, A23, A24, A25, A26, A27, A28,
+ * A29, A30, A31, A32, A33, A34, A35, A36, A37, A38, A39, A40, OMP1.
  *
  * All mutating state lives in per-test scratch presses seeded through the
  * scenario endpoints; `publicknowledge` and the seeded roster are untouched.
@@ -30,6 +31,8 @@ const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 
 /** Scenario 10's seeded, verified sandbox iD (fn-s). */
 const VERIFIED_ORCID = 'https://sandbox.orcid.org/0000-0002-1825-0097';
+/** Scenario 10's second seeded iD, stored without a verification (fn-s). */
+const UNVERIFIED_ORCID = 'https://sandbox.orcid.org/0000-0001-5109-3700';
 
 /** Parallel-safe unique tag: single alphanumeric token, ≤32 chars. */
 function makeTag(testInfo, scenarioKey) {
@@ -78,16 +81,17 @@ async function sendNewUserInvitation(mgrPage, {contextPath, email, givenName, ro
 }
 
 /**
- * Drive the send wizard for an EXISTING press member found by exact email.
+ * Drive the send wizard for an EXISTING press member found by exact email,
+ * or by `search` (a username, an ORCID iD) where one is given.
  * Never touches the current-role masthead selects (OMP1 boundary).
  */
-async function sendExistingUserInvitation(mgrPage, {contextPath, email, role, masthead, subject}) {
+async function sendExistingUserInvitation(mgrPage, {contextPath, email, search = email, role, masthead, subject}) {
     const access = new UsersAccessPage(mgrPage, contextPath);
     const wizard = new SendInvitationWizard(mgrPage);
     await access.goto();
     await access.inviteButton.click();
     await expect(wizard.searchField).toBeVisible();
-    await wizard.searchFor(email);
+    await wizard.searchFor(search);
     await expect(
         mgrPage.getByText('The user already exists in the press'),
     ).toBeVisible();
@@ -136,21 +140,81 @@ test.describe('User invitations (U6)', () => {
         );
 
         const mgrPage = await (await asUser(manager)).newPage();
+        const browserQuestions = [];
+        mgrPage.on('dialog', (d) => {
+            browserQuestions.push(d.type());
+            d.accept().catch(() => {});
+        });
         const access = new UsersAccessPage(mgrPage, path);
         const wizard = new SendInvitationWizard(mgrPage);
+        const searches = wizard.trackSearchRequests();
 
-        // "Search User": an address no account uses; the wizard answers that
-        // the user has no role here and moves to "Enter details", the
-        // address already in its Email field.
+        // "Invite to a role": the wizard opens on "Search User". The button
+        // pressed with the box empty: "Provide at least one search criteria.",
+        // and the step stays (Fields).
         await access.goto();
         await access.inviteButton.click();
         await expect(wizard.searchField).toBeVisible();
         // The wizard's own address, typed by the other accounts below.
         await expect(mgrPage).toHaveURL(new RegExp(`/${path}/(en/)?invitation/create/userRoleAssignment$`));
+        await expect(wizard.stepHeading('Search User')).toBeVisible();
+        await expect(wizard.emptySearchError).toHaveCount(0);
+        await wizard.searchFor('');
+        await expect(wizard.emptySearchError).toBeVisible();
+        await expect(wizard.stepHeading('Search User')).toBeVisible();
+        await expect(wizard.stepHeading('Enter details')).toHaveCount(0);
+
+        // Enter in the search box, an address no account uses typed in it: the
+        // step stays (Fields).
+        await wizard.searchField.fill(recipient);
+        await wizard.searchField.press('Enter');
+        await expect(wizard.stepHeading('Search User')).toBeVisible();
+        await expect(wizard.searchField).toHaveValue(recipient);
+
+        // "Cancel" with the address still in the box: no question, Users &
+        // Roles opens (Rule 15). Neither the empty press nor Enter sent a
+        // search (the button's own search just below is the control).
+        await wizard.footerButton('Cancel').click();
+        await expect(access.inviteButton).toBeVisible();
+        await expect(mgrPage).toHaveURL(/\/management\/settings\/access/);
+        expect(browserQuestions).toEqual([]);
+        expect(searches).toEqual([]);
+
+        // A person's name: "Enter details" opens with "The user does not have
+        // a role in this press" and an empty Email address (Fields); "Back":
+        // "Search User" with its box empty (Rule 15).
+        await access.inviteButton.click();
+        await expect(wizard.searchField).toBeVisible();
+        await wizard.searchFor('Nova Quill');
+        await expect(wizard.stepHeading('Enter details')).toBeVisible();
+        await expect(wizard.notFoundMessage).toBeVisible();
+        await expect(wizard.emailField).toHaveValue('');
+        expect(searches).toHaveLength(1);
+        await wizard.footerButton('Back').click();
+        await expect(wizard.stepHeading('Search User')).toBeVisible();
+        await expect(wizard.searchField).toHaveValue('');
+
+        // "Search User": an address no account uses; the wizard answers that
+        // the user has no role here and moves to "Enter details", the
+        // address already in its Email field.
         await wizard.searchFor(recipient);
         await expect(
             mgrPage.getByText('The user does not have a role in this press'),
         ).toBeVisible();
+        await expect(wizard.emailField).toHaveValue(recipient);
+
+        // "Cancel" on "Enter details", nothing typed there: the "Cancel
+        // Invitation" dialog asks; "Cancel Invite": Users & Roles opens (Rule
+        // 15). The same address is searched again.
+        await wizard.footerButton('Cancel').click();
+        await expect(wizard.cancelInviteDialog).toContainText('Are you sure you want to cancel this invitation?');
+        await wizard.cancelInviteDialog.getByRole('button', {name: 'Cancel Invite', exact: true}).click();
+        await expect(access.inviteButton).toBeVisible();
+        await expect(mgrPage).toHaveURL(/\/management\/settings\/access/);
+        await access.inviteButton.click();
+        await expect(wizard.searchField).toBeVisible();
+        await wizard.searchFor(recipient);
+        await expect(wizard.notFoundMessage).toBeVisible();
         await expect(wizard.emailField).toHaveValue(recipient);
 
         // "Enter details": Given Name Nova; the role row's masthead select
@@ -170,7 +234,23 @@ test.describe('User invitations (U6)', () => {
         await expect(roleRow).toContainText('Does not appear on the masthead');
         await wizard.fillRow(roleRow, {role: 'Author'});
         await expect(wizard.rowMastheadSelect(roleRow)).toHaveValue('true');
+
+        // The Email address emptied, then malformed: each refused under the
+        // field, and the step stays (Fields); the searched address typed again
+        // opens the compose step.
+        for (const [typed, refusal] of [
+            ['', 'This field is required when user id is not present.'],
+            ['notanemail', 'This is not a valid email address.'],
+        ]) {
+            await wizard.emailField.fill(typed);
+            await wizard.saveAndContinue();
+            await expect(wizard.emailError).toHaveText(refusal);
+            await expect(wizard.stepHeading('Enter details')).toBeVisible();
+            await expect(wizard.subjectField).toHaveCount(0);
+        }
+        await wizard.emailField.fill(recipient);
         await wizard.saveAndContinue();
+        await expect(wizard.subjectField).toBeVisible();
 
         // The compose step: the subject marker; "Invite user to the role"
         // shows "Invitation Sent".
@@ -370,7 +450,8 @@ test.describe('User invitations (U6)', () => {
         await expect(wizard.usernameField).toHaveValue(username);
         await expect(wizard.passwordField).toHaveValue(password);
         await expect(wizard.privacyCheckbox).toBeChecked();
-        // "Save and continue": "Enter details" again; Country Canada, onwards.
+        // "Save and continue": "Enter details" again; Country of
+        // affiliation Canada, onwards.
         await wizard.footerButton('Save and continue').click();
         await expect(wizard.stepHeading('Enter details')).toBeVisible();
         await wizard.chooseCountryAndContinue('Canada');
@@ -387,7 +468,8 @@ test.describe('User invitations (U6)', () => {
         // chosen username in its box (the positive control), the Password box
         // empty and the consent unticked (Rule 17a). Retyped and continued,
         // "Enter details" holds what that step last saved, Given Name Nova
-        // and Country Canada; "Save and continue" reaches the review again.
+        // and Country of affiliation Canada; "Save and continue" reaches the
+        // review again.
         await page.reload();
         await expect(wizard.stepHeading('Create OMP account')).toBeVisible();
         await expect(wizard.stepHeading('Review & create account')).toHaveCount(0);
@@ -435,14 +517,14 @@ test.describe('User invitations (U6)', () => {
         const {path, manager} = await seedPress(ompApi, tag, [
             {
                 username: invitee,
-                roles: ['author'],
+                roles: ['author', 'reader'],
                 email: recipient,
                 givenName: `Inv${tag}`,
                 familyName: 'Existing',
             },
             {
                 username: `dis${tag}`,
-                roles: ['author'],
+                roles: ['author', 'reader'],
                 email: disabledEmail,
                 givenName: `Dis${tag}`,
                 familyName: 'Disabled',
@@ -463,9 +545,9 @@ test.describe('User invitations (U6)', () => {
 
         // The disabled user on "Search User": the warning with its
         // instructions, no role row, "Add Another Role" and "Save And
-        // Continue" shown but inactive; the Author role they hold listed with
-        // an active masthead select and an active "Remove Role", left
-        // unpressed (Rule 14). The enabled user's search below is the
+        // Continue" shown but inactive; the Author and Reader roles they hold
+        // listed, each with an active masthead select and an active "Remove
+        // Role", left unpressed (Rule 14). The enabled user's search below is the
         // positive control for the row and the two buttons.
         await access.goto();
         await access.inviteButton.click();
@@ -477,15 +559,17 @@ test.describe('User invitations (U6)', () => {
         await expect(wizard.addRoleButton).toBeDisabled();
         await expect(wizard.saveAndContinueButton).toBeVisible();
         await expect(wizard.saveAndContinueButton).toBeDisabled();
-        await expect(wizard.currentRoleRow('Author')).toHaveCount(1);
-        await expect(wizard.mastheadSelect('Author')).toBeEnabled();
-        await expect(wizard.currentRoleRow('Author').getByRole('button', {name: 'Remove Role'})).toBeEnabled();
+        for (const role of ['Author', 'Reader']) {
+            await expect(wizard.currentRoleRow(role)).toHaveCount(1);
+            await expect(wizard.mastheadSelect(role)).toBeEnabled();
+            await expect(wizard.currentRoleRow(role).getByRole('button', {name: 'Remove Role'})).toBeEnabled();
+        }
         await expect(wizard.newRoleRows()).toHaveCount(0);
 
         // Edit on the disabled user's row (Users & Roles reached by typing its
         // address): the same warning above their details and current roles,
-        // the two buttons inactive, the Author row's controls active, left
-        // unpressed (Rule 14).
+        // the two buttons inactive, the Author and Reader rows' controls
+        // active (Rule 14).
         await access.goto();
         await access.openUserEdit(`Dis${tag}`);
         await expect(wizard.disabledWarning).toBeVisible();
@@ -495,9 +579,29 @@ test.describe('User invitations (U6)', () => {
         await expect(mgrPage.getByText(disabledEmail)).toBeVisible();
         await expect(wizard.addRoleButton).toBeDisabled();
         await expect(wizard.saveAndContinueButton).toBeDisabled();
-        await expect(wizard.mastheadSelect('Author')).toBeEnabled();
-        await expect(wizard.currentRoleRow('Author').getByRole('button', {name: 'Remove Role'})).toBeEnabled();
+        for (const role of ['Author', 'Reader']) {
+            await expect(wizard.mastheadSelect(role)).toBeEnabled();
+            await expect(wizard.currentRoleRow(role).getByRole('button', {name: 'Remove Role'})).toBeEnabled();
+        }
         await expect(wizard.newRoleRows()).toHaveCount(0);
+
+        // "Remove Role" on the disabled user's Reader row, confirmed: the row
+        // ends at once, the Author row beside it as it was (Rules 13, 14). The
+        // removal email's text is register finding A9, left unread.
+        await wizard.removeHeldRole('Reader');
+        await wizard.expectRoleEnded('Reader');
+        await expect(wizard.endDateCell(wizard.currentRoleRow('Author'))).toHaveText('---');
+
+        // The enabled user's address all in capitals: "Enter details" opens
+        // with "The user does not have a role in this press" (Fields; the
+        // address as stored, searched next, is the control).
+        await access.goto();
+        await access.inviteButton.click();
+        await expect(wizard.searchField).toBeVisible();
+        await wizard.searchFor(recipient.toUpperCase());
+        await expect(wizard.stepHeading('Enter details')).toBeVisible();
+        await expect(wizard.notFoundMessage).toBeVisible();
+        await expect(mgrPage.getByText('The user already exists in the press')).toHaveCount(0);
 
         // "Search User" with the enabled user's exact address: the wizard
         // confirms the user exists and shows their details read-only, with an
@@ -516,12 +620,15 @@ test.describe('User invitations (U6)', () => {
         await expect(wizard.saveAndContinueButton).toBeEnabled();
         await expect(wizard.disabledWarning).toHaveCount(0);
 
-        // The held Author row on "Enter details": listed above the new-role
-        // row with a masthead select and "Remove Role" (Rule 13a).
-        await expect(wizard.currentRoleRow('Author')).toHaveCount(1);
-        await expect(wizard.mastheadSelect('Author')).toHaveValue('true');
-        await expect(wizard.currentRoleRow('Author').getByRole('button', {name: 'Remove Role'})).toBeVisible();
-        await expect.poll(() => wizard.precedes(wizard.currentRoleRow('Author'), wizard.newRoleRows())).toBe(true);
+        // The held Author and Reader rows on "Enter details": listed above the
+        // new-role row, each with a masthead select and "Remove Role" (Rule
+        // 13a).
+        for (const role of ['Author', 'Reader']) {
+            await expect(wizard.currentRoleRow(role)).toHaveCount(1);
+            await expect(wizard.mastheadSelect(role)).toHaveValue('true');
+            await expect(wizard.currentRoleRow(role).getByRole('button', {name: 'Remove Role'})).toBeVisible();
+            await expect.poll(() => wizard.precedes(wizard.currentRoleRow(role), wizard.newRoleRows())).toBe(true);
+        }
 
         // "Cancel" on the masthead confirmation: the select is back on "Appear
         // on the masthead" and nothing is sent (the masthead request count,
@@ -540,9 +647,19 @@ test.describe('User invitations (U6)', () => {
         await expect(wizard.mastheadSelect('Author')).toHaveValue('false');
         await expect(mgrPage.getByRole('heading', {name: /Enter details/})).toBeVisible();
 
+        // "Remove Role" on the held Reader row, confirmed: the row ends at
+        // once, the wizard still open, and the user's mailbox holds "You have
+        // been removed from a role" (Rules 13, 13a).
+        await wizard.removeHeldRole('Reader');
+        await wizard.expectRoleEnded('Reader');
+        await expect(wizard.stepHeading('Enter details')).toBeVisible();
+        const removal = await pkpMail.find({to: recipient, contains: 'You have been removed from a role'});
+        expect((await pkpMail.fullMessage(removal.ID)).Subject).toBe('You have been removed from a role');
+
         // Leaving without sending: typing the Users & Roles address asks no
         // question and adds no invitation row; Edit on the user's row shows
-        // "Does not appear on the masthead" on the Author row (Rules 13a, 15).
+        // "Does not appear on the masthead" on the Author row and "User
+        // Removed From Role" on the Reader row (Rules 13a, 15).
         await access.goto();
         expect(browserQuestions).toEqual([]);
         await access.expectInvitationCount(0);
@@ -550,6 +667,7 @@ test.describe('User invitations (U6)', () => {
         await access.openUserEdit(`Inv${tag}`);
         await expect(wizard.currentRoleRow('Author')).toHaveCount(1);
         await expect(wizard.mastheadSelect('Author')).toHaveValue('false');
+        await wizard.expectRoleEnded('Reader');
         expect(mastheadRequests).toHaveLength(1);
 
         // "Enter details" and the compose step: the invitation to a further
@@ -613,7 +731,11 @@ test.describe('User invitations (U6)', () => {
         const tag = makeTag(testInfo, 'u6s4');
         const recipient = `rcpt${tag}@mail.test`;
         const marker = `Invitation${tag}`;
-        const {path, manager} = await seedPress(ompApi, tag);
+        const author = `ex${tag}`;
+        const authorEmail = `${author}@mail.test`;
+        const {path, manager} = await seedPress(ompApi, tag, [
+            {username: author, roles: ['author'], email: authorEmail, givenName: `Ex${tag}`, familyName: 'Existing'},
+        ]);
 
         const mgrPage = await (await asUser(manager)).newPage();
         const {access} = await sendNewUserInvitation(mgrPage, {
@@ -648,14 +770,6 @@ test.describe('User invitations (U6)', () => {
             .click();
         await page.waitForURL(/\/login/);
 
-        // Control: both emailed links now show "Invitation Unavailable".
-        for (const url of [acceptUrl, declineUrl]) {
-            await page.goto(url);
-            await expect(
-                page.getByRole('heading', {name: 'Invitation Unavailable'}),
-            ).toBeVisible();
-        }
-
         // No role was granted (no account was created) and the pending row is
         // gone; the absence read is bounded by the user list's own filtered
         // response (searchUsers waits for it).
@@ -666,6 +780,50 @@ test.describe('User invitations (U6)', () => {
         await expect(access.userRow(recipient)).toHaveCount(0);
         await access.searchUsers(`Mgr${tag}`);
         await expect(access.userRow(`Mgr${tag}`)).toHaveCount(1);
+
+        // The Author's invitation, found by username on "Search User": the
+        // wizard confirms the user exists and shows their details read-only
+        // (Fields); one new role row, sent.
+        await sendExistingUserInvitation(mgrPage, {
+            contextPath: path,
+            email: authorEmail,
+            search: author,
+            role: 'Copyeditor',
+            subject: `${marker}author`,
+        });
+        const authorMail = await fetchInvitationEmail(pkpMail, {to: authorEmail, marker: `${marker}author`});
+        await access.goto();
+        await access.expectInvitationCount(1);
+        await expect(access.invitationRow(authorEmail)).toContainText(access.invitedOn());
+
+        // The Author declines, signed in in a browser of their own: My
+        // Submissions opens, not the sign-in page (Rule 10).
+        const authorPage = await (await asUser(author)).newPage();
+        await authorPage.goto(authorMail.declineUrl);
+        await expect(authorPage.getByRole('heading', {name: 'Decline Invitation'})).toBeVisible();
+        await authorPage.getByRole('button', {name: 'Confirm Decline Invitation'}).click();
+        await authorPage.waitForURL(/\/dashboard\/mySubmissions/, {waitUntil: 'commit'});
+        await expect(authorPage.getByRole('heading', {level: 1})).toContainText('Active submissions');
+
+        // The manager's Users & Roles: the invitation's row, there before the
+        // decline, is gone, and Edit on the Author's row shows Author alone in
+        // the roles table.
+        await access.goto();
+        await access.expectInvitationCount(0);
+        await expect(access.invitationRow(authorEmail)).toHaveCount(0);
+        await access.openUserEdit(`Ex${tag}`);
+        const mgrWizard = new SendInvitationWizard(mgrPage);
+        await expect(mgrWizard.heldRoleRows('Author')).toHaveCount(1);
+        await expect(mgrWizard.heldRoleRows()).toHaveCount(1);
+
+        // Control: both links of the first recipient's email now show
+        // "Invitation Unavailable" (Rule 4).
+        for (const url of [acceptUrl, declineUrl]) {
+            await page.goto(url);
+            await expect(
+                page.getByRole('heading', {name: 'Invitation Unavailable'}),
+            ).toBeVisible();
+        }
     });
 
     test('S5: manager cancels a pending invitation', async ({ompApi, asUser, pkpMail, page}, testInfo) => {
@@ -732,7 +890,15 @@ test.describe('User invitations (U6)', () => {
         // A second scratch press the same Press Manager also manages: a second
         // scenario request naming the existing account (fn-s).
         const otherPath = `${tag}b`;
-        await ompApi.createContext({tag: otherPath, users: [{username: manager, roles: ['manager']}]});
+        // Its own Author has no role in the first press.
+        const otherAuthorEmail = `oth${tag}@mail.test`;
+        await ompApi.createContext({
+            tag: otherPath,
+            users: [
+                {username: manager, roles: ['manager']},
+                {username: `oth${tag}`, roles: ['author'], email: otherAuthorEmail, givenName: `Oth${tag}`, familyName: 'Elsewhere'},
+            ],
+        });
 
         const mgrPage = await (await asUser(manager)).newPage();
         const {access} = await sendNewUserInvitation(mgrPage, {
@@ -743,6 +909,18 @@ test.describe('User invitations (U6)', () => {
             subject: `Invitation${tag}first`,
         });
         const first = await fetchInvitationEmail(pkpMail, {to: recipient, marker: `${tag}first`});
+
+        // The second press's user on the first press's "Search User": "Enter
+        // details" opens with "The user does not have a role in this press"
+        // (Fields).
+        const wizard = new SendInvitationWizard(mgrPage);
+        await access.goto();
+        await access.inviteButton.click();
+        await expect(wizard.searchField).toBeVisible();
+        await wizard.searchFor(otherAuthorEmail);
+        await expect(wizard.stepHeading('Enter details')).toBeVisible();
+        await expect(wizard.notFoundMessage).toBeVisible();
+        await expect(mgrPage.getByText('The user already exists in the press')).toHaveCount(0);
 
         // Row menu → Edit; a dialog warns the invitation will be replaced.
         await access.goto();
@@ -757,7 +935,6 @@ test.describe('User invitations (U6)', () => {
 
         // The wizard reopens prefilled, without the search step, the browser's
         // address ending in the invitation's number.
-        const wizard = new SendInvitationWizard(mgrPage);
         await expect(mgrPage.getByRole('textbox', {name: /^Email/})).toHaveValue(recipient);
         await expect(
             mgrPage.getByRole('button', {name: 'Search User'}),
@@ -826,7 +1003,9 @@ test.describe('User invitations (U6)', () => {
         const tag = makeTag(testInfo, 'u6s7');
         const recipient = `rcpt${tag}@mail.test`;
         const marker = `Invitation${tag}`;
+        const newcomer = `rcpt${tag}n@mail.test`;
         const invitee = `usr${tag}`;
+        const bystander = `bys${tag}`;
         const {path, manager} = await seedPress(ompApi, tag, [
             {
                 username: invitee,
@@ -835,36 +1014,62 @@ test.describe('User invitations (U6)', () => {
                 givenName: `Inv${tag}`,
                 familyName: 'Existing',
             },
+            {username: bystander, roles: ['author'], givenName: `Bys${tag}`, familyName: 'Stander'},
         ]);
 
+        // A newcomer's invitation, as in scenario 1.
         const mgrPage = await (await asUser(manager)).newPage();
+        await sendNewUserInvitation(mgrPage, {
+            contextPath: path,
+            email: newcomer,
+            givenName: 'Nova',
+            role: 'Author',
+            subject: `${marker}n`,
+        });
+        const newcomerMail = await fetchInvitationEmail(pkpMail, {to: newcomer, marker: `${marker}n`});
+
+        // The newcomer's accept link in the bystander's browser: the page
+        // refuses, its one button "Logout" (Rule 6).
+        const bystanderPage = await (await asUser(bystander)).newPage();
+        const wizard = new AcceptInvitationWizard(bystanderPage);
+        await bystanderPage.goto(newcomerMail.acceptUrl);
+        await expect(wizard.refusedDialog).toBeVisible();
+        await expect(wizard.refusedDialog.getByRole('button')).toHaveCount(1);
+        await expect(wizard.refusedDialog.getByRole('button', {name: 'Logout'})).toBeVisible();
+
+        // Escape: the refusal closes and the bystander's My Submissions opens,
+        // the bystander still signed in (Rule 6).
+        await wizard.refusedDialog.press('Escape');
+        await bystanderPage.waitForURL(/\/dashboard\/mySubmissions/, {waitUntil: 'commit'});
+        await expect(bystanderPage.getByRole('heading', {level: 1})).toContainText('Active submissions');
+        await expect(wizard.refusedDialog).toHaveCount(0);
+
+        // The member's invitation to a further role, as in scenario 3.
         await sendExistingUserInvitation(mgrPage, {
             contextPath: path,
             email: recipient,
             role: 'External Reviewer',
             masthead: null,
-            subject: marker,
+            subject: `${marker}m`,
         });
-        const {acceptUrl} = await fetchInvitationEmail(pkpMail, {to: recipient, marker});
+        const {acceptUrl} = await fetchInvitationEmail(pkpMail, {to: recipient, marker: `${marker}m`});
 
-        // The signed-in manager (the bystander, not the invitee) opens the
-        // accept link.
-        await mgrPage.goto(acceptUrl);
+        // The bystander, not the invitee, opens the accept link.
+        await bystanderPage.goto(acceptUrl);
         await expect(
-            mgrPage.getByText(
+            bystanderPage.getByText(
                 "Invitation not accepted. You're logged in as a different user.",
             ),
         ).toBeVisible();
 
         // Control: "Logout" genuinely ends the session...
-        await mgrPage.getByRole('button', {name: 'Logout'}).click();
-        await mgrPage.waitForURL(/\/login/);
-        await mgrPage.goto(`/index.php/${path}/management/settings/access`);
-        await expect(mgrPage).toHaveURL(/\/login/);
+        await bystanderPage.getByRole('button', {name: 'Logout'}).click();
+        await bystanderPage.waitForURL(/\/login/);
+        await bystanderPage.goto(`/index.php/${path}/dashboard/mySubmissions`);
+        await expect(bystanderPage).toHaveURL(/\/login/);
 
         // ...and reopening the link starts the real flow (Rule 6).
-        const wizard = new AcceptInvitationWizard(mgrPage);
-        await mgrPage.goto(acceptUrl);
+        await bystanderPage.goto(acceptUrl);
         await expect(wizard.stepHeading('Review & create account')).toBeVisible();
         await expect(wizard.acceptButton).toBeVisible();
     });
@@ -877,7 +1082,7 @@ test.describe('User invitations (U6)', () => {
         const {path, manager} = await seedPress(ompApi, tag, [
             {
                 username: member,
-                roles: ['author', 'reader'],
+                roles: ['author', 'reader', 'externalReviewer'],
                 email: recipient,
                 givenName: `Inv${tag}`,
                 familyName: 'Member',
@@ -893,7 +1098,11 @@ test.describe('User invitations (U6)', () => {
         // Role and masthead controls.
         await access.goto();
         await access.searchUsers(`Inv${tag}`);
+        // The page reads the member's roles again once open; "Cancel" below
+        // comes after that answer.
+        const rolesReread = mgrPage.waitForResponse((r) => /\/api\/v1\/users\/\d+$/.test(new URL(r.url()).pathname));
         await access.userRowAction(`Inv${tag}`, 'Edit');
+        await (await rolesReread).finished();
         await expect(
             mgrPage.getByRole('button', {name: 'Search User'}),
         ).toHaveCount(0);
@@ -903,6 +1112,20 @@ test.describe('User invitations (U6)', () => {
                 wizard.currentRoleRow(role).getByRole('button', {name: 'Remove Role'}),
             ).toBeVisible();
             await expect(wizard.mastheadSelect(role)).toBeVisible();
+        }
+
+        // "Cancel" with nothing changed: the browser asks its own question;
+        // refused, the page stays as it was (Rule 15).
+        const editAddress = mgrPage.url();
+        const asked = await wizard.cancelAndRefuse();
+        expect(asked).toEqual([
+            'confirm: The data on this form has changed. Do you wish to continue without saving?',
+        ]);
+        await expect(mgrPage).toHaveURL(editAddress);
+        await expect(wizard.heldRoleRows()).toHaveCount(3);
+        await expect(wizard.newRoleRows()).toHaveCount(0);
+        for (const role of ['Author', 'Reader']) {
+            await expect(wizard.mastheadSelect(role)).toHaveValue('true');
         }
 
         // The masthead control on the Author row: pick the other value; the
@@ -941,6 +1164,17 @@ test.describe('User invitations (U6)', () => {
         const removalFull = await pkpMail.fullMessage(removal.ID);
         expect(removalFull.Subject).toBe('You have been removed from a role');
         expect(removalFull.Text).toContain('Reader');
+
+        // The External Reviewer row: the fixed text where the other rows have
+        // a masthead select (the Author row's is the control); its Remove
+        // Role, confirmed, ends the row like any other (Rule 13).
+        const reviewerRow = wizard.heldRoleRows('External Reviewer');
+        await expect(reviewerRow).toHaveCount(1);
+        await expect(reviewerRow).toContainText('Does not appear on the masthead');
+        await expect(reviewerRow.locator('select')).toHaveCount(0);
+        await expect(wizard.heldRoleRows('Author').locator('select')).toHaveCount(1);
+        await wizard.removeHeldRole('External Reviewer');
+        await wizard.expectRoleEnded('External Reviewer');
 
         // Remove Role on the Author row, now the last active role: no
         // confirmation opens; a "Remove Role" dialog answers the refusal with
@@ -1019,6 +1253,7 @@ test.describe('User invitations (U6)', () => {
         const newcomer = `rcpt${tag}@mail.test`;
         const verifiedEmail = `rcpt${tag}v@mail.test`;
         const verifiedUser = `usr${tag}`;
+        const unverifiedEmail = `rcpt${tag}u@mail.test`;
         const {path, manager} = await seedPress(
             ompApi,
             tag,
@@ -1031,6 +1266,15 @@ test.describe('User invitations (U6)', () => {
                     familyName: 'Verified',
                     orcid: VERIFIED_ORCID,
                     orcidIsVerified: true,
+                },
+                {
+                    username: `unv${tag}`,
+                    roles: ['author'],
+                    email: unverifiedEmail,
+                    givenName: `Unv${tag}`,
+                    familyName: 'Unverified',
+                    orcid: UNVERIFIED_ORCID,
+                    orcidIsVerified: false,
                 },
             ],
             {orcid: {}},
@@ -1101,6 +1345,32 @@ test.describe('User invitations (U6)', () => {
         await wizard.skipOrcid();
         await expect(wizard.stepHeading('Create OMP account')).toBeVisible();
         await expect(wizard.footerButton('Save and continue')).toBeVisible();
+
+        // The unverified user's invitation, found by the ORCID iD typed without
+        // the web address in front of it: the wizard confirms the user exists
+        // (Fields); one new role row, sent.
+        await sendExistingUserInvitation(mgrPage, {
+            contextPath: path,
+            email: unverifiedEmail,
+            search: UNVERIFIED_ORCID.replace(/^.*orcid\.org\//, ''),
+            role: 'External Reviewer',
+            masthead: null,
+            subject: `Invitation${tag}u`,
+        });
+        const unverifiedMail = await fetchInvitationEmail(pkpMail, {to: unverifiedEmail, marker: `Invitation${tag}u`});
+
+        // The unverified user's accept link, signed out: "Verify ORCID iD"
+        // first (Rule 5); skipped, the review step opens and shows the iD
+        // itself under "User Details", not the "Not verified" advice (Fields,
+        // accept wizard).
+        await page.goto(unverifiedMail.acceptUrl);
+        await expect(wizard.stepHeading('Verify ORCID iD')).toBeVisible();
+        await expect(wizard.verifyOrcidButton).toBeVisible();
+        await wizard.skipOrcid();
+        await expect(wizard.stepHeading('Review & create account')).toBeVisible();
+        await expect(wizard.acceptButton).toBeVisible();
+        await expect(wizard.underUserDetails(UNVERIFIED_ORCID)).toBeVisible();
+        await expect(page.getByText(/Not verified\./)).toHaveCount(0);
 
         // The verified user's invitation to a further role, as in scenario 3.
         await sendExistingUserInvitation(mgrPage, {
