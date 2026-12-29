@@ -596,16 +596,22 @@ The rows below use four terms. <sup>b</sup>
   Production, the first discussion saved on the stage, whoever its
   participants are, moves the notice of the submission's assigned Editor,
   Production editor, Section Editor and Guest Editor {OJS}; nobody else has
-  the box. It changes when the page is loaded again.
-  <sup>q</sup> <sup>td38</sup>
+  the box. The page where the discussion was saved or deleted keeps the
+  old text; the new one shows when the page is loaded again and, on a
+  journal's Production, also on coming back to "Production" from another
+  entry of the workflow menu. <sup>q</sup> <sup>td38</sup>
   - On Copyediting it moves from "Assign a copyeditor using the Assign link
     in the Participants list." to "Awaiting Copyedits.". A submission that
     skipped review has no box until its first discussion.
   - On a journal's Production it moves from "Assign a user to create galleys
     using the Assign link in the Participants list." to "Awaiting Galleys.".
-  - Deleting the stage's last discussion moves it back to the "Assign a …"
-    text, on a submission that skipped review too. While a "—" row (Rule 9)
-    is in the list, it stays at the "Awaiting …" one.
+  - Deleting the stage's last saved discussion moves it back to the "Assign
+    a …" text, on a submission that skipped review too. With a "—" row
+    (Rule 9) still in the list, it stays at the "Awaiting …" one.
+  - On a journal's Production with no saved discussion, a "—" row leaves the
+    "Assign a …" text standing when it appears, but the box can later turn
+    to "Awaiting Galleys." all the same ([→ Production stage, Rule
+    3b](U33-production-stage.md#notices)). <sup>td38</sup>
   - A press's Production box keeps "Awaiting approval."; a preprint server
     has no notice box ([→ Copyediting
     notices](U32-copyediting-stage.md#notices), [→ Production
@@ -1448,7 +1454,8 @@ Left out of the scenarios above, by reason:
   - step 3 of an Internal Review reviewer's form, with the External Review's list {OMP} (Rule 1a; *Reviewer's review*); scenario 12 reads the list the submitted review shows
   - the comments-box discussion (Rule 21; *Submission wizard*, scenario 2) and the recommendation discussion (Rule 21; *Editorial decision recording*, scenario 5)
   - the person's "Discussion added." and "Discussion activity." boxes (Settings bullet 3; Side effects; *Notifications center*, scenarios 3 and 4 for the boxes, scenario 5 for a discussion's email)
-  - the stage's notice box: who has it, its change on the next load, and a submission that skipped review {OJS OMP} (Side effects; *Copyediting stage*, scenario 3, and *Production stage*, scenario 3)
+  - the stage's notice box: who has it, when it changes, and a submission that skipped review {OJS OMP} (Side effects; *Copyediting stage*, scenario 3, and *Production stage*, scenario 3)
+  - the stage's notice box with a "—" row in the list {OJS OMP} (Side effects; *Copyediting stage* and *Production stage*, whose "Left out" lists name it)
   - the Activity Log's email and file lines (Side effects; *Submission activity log & notes*)
 
 ## Findings register
@@ -1811,7 +1818,7 @@ two runs agree.
 **td37** — Live-probed 2026-12-22 (Settings bullet 3; Side effects, "Who is not told"): defaults as written for every level; four people changed one box each and a fifth none, then the manager opened a discussion with the five and replied: each box governed its own kind of message, as written.
 
 <a id="fn-td38"></a>
-**td38** — Live-probed 2026-12-22 (Side effects, "The stage's notice box"), each state on a fresh load: OJS and OMP Copyediting and OJS Production, on a submission accepted after review. The box, headed "Notification", stands for the assigned Editor, Production editor, Section Editor (a recommend-only one too) and Guest Editor (OJS), and for nobody else. A discussion of the Author alone and "Notify" both move it; closing one, or deleting one of two, does not. The page that saved or deleted keeps the old text. A submission sent on with review skipped: no box on Copyediting, then "Awaiting Copyedits.", then, the discussion deleted, "Assign a copyeditor …". With a "—" row left, deleting the last discussion changes nothing until the row is deleted. OPS: no box at any level.
+**td38** — Live-probed 2026-12-22 (Side effects, "The stage's notice box"), each state on a fresh load: OJS and OMP Copyediting and OJS Production, on a submission accepted after review. The box, headed "Notification", stands for the assigned Editor, Production editor, Section Editor (a recommend-only one too) and Guest Editor (OJS), and for nobody else. A discussion of the Author alone and "Notify" both move it; closing one, or deleting one of two, does not. The page that saved or deleted keeps the old text. A submission sent on with review skipped: no box on Copyediting, then "Awaiting Copyedits.", then, the discussion deleted, "Assign a copyeditor …". With a "—" row left, deleting the last discussion changes nothing until the row is deleted. OPS: no box at any level. Live-probed 2026-12-29 (OJS Production; Copyediting not driven for either point): after a discussion was saved or deleted, "Title & Abstract" and then "Production" pressed in the menu, without a reload, showed the new text; with one, two and three "—" rows and no saved discussion the box still read "Assign a user…", and in both runs it read "Awaiting Galleys." on the landing after a later reload. Test run 2026-12-29 (OJS Production): the same through "Copyediting" and then "Production", while "Production" pressed with that entry open changed nothing.
 
 <a id="fn-td39"></a>
 **td39** — Live-probed 2026-12-22 (Side effects, "The submission's logs"): two recipients, two email lines, their "User" cell empty; a reply none. An uploaded file two lines, a picked one one, in a first message and in a reply. An edit that added a person left its email's line, one of the subject alone none. A file uploaded in "Add discussion" that was then cancelled keeps its two lines.
