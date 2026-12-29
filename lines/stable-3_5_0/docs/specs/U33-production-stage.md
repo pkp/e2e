@@ -42,12 +42,15 @@ Who may **open** the Production stage at all is the shared workflow gate,
 [→ stage access](U24-workflow-screen-and-stage-access.md#stage-access): a
 Journal Manager, Editor or Production editor (the manager-level roles)
 reaches it on every submission, assigned or not, and one who is assigned
-to the submission in some other role counts as that role; every other role
-reaches it only on submissions they are assigned to, and only when their
-role's stage set includes Production. By default that set includes
-Production for
-Editor, Production editor, Section Editor, Guest Editor, Designer, Indexer,
-Layout Editor, Proofreader, Author and Translator, and on a press for
+to the submission in some other role counts as that role. The exception is
+a Journal Manager or Editor who is only the submission's Author: by the
+dashboard address they still get the editorial view, with most of it
+refused ([→ a manager who is the Author](U24-workflow-screen-and-stage-access.md#author-manager)),
+and from My Submissions the ordinary author view. Every other role
+reaches the stage only on submissions they are assigned to, and only when
+their role's stage set includes Production. By default that set includes
+Production for Editor, Production editor, Section Editor, Guest Editor,
+Designer, Indexer, Layout Editor, Proofreader, Author and Translator, and on a press for
 Volume editor and Chapter Author too; an assigned Copyeditor, Marketing and
 sales coordinator or Funding coordinator opens the workflow and finds the
 "Production" entry showing "You don't currently have access to that stage
@@ -61,23 +64,24 @@ me".
 Translator, Volume editor and Chapter Author are author-level roles: the
 editorial dashboard refuses them and they open the stage from My
 Submissions, in the author view (Rule 12). "Assigned editors" below means
-Journal Managers, Editors, Production editors and
-Section and Guest Editors listed on this stage's Participants panel;
-"deciding editors" and "recommending editors" are the
+Editors, Production editors and Section and Guest Editors listed on this
+stage's Participants panel; a Journal Manager assigned to a submission in
+that role is not listed there (a Preprint Server Manager is). "Deciding
+editors" and "recommending editors" are the
 [glossary's](GLOSSARY.md#roles-and-access). The rows record what each role
 is offered **on** the screen once it is open. <sup>a</sup> <sup>b</sup>
 <sup>v1</sup>
 
 | Action | Who may, and when |
 |--------|--------------------|
-| **See the stage's panels** ("Production Ready Files", "Production Discussions", "Participants"; Rule 1) | • Site Administrator (holding a journal role); Journal Manager; Editor; Production editor: every submission<br>• Assigned Section Editor, Guest Editor, Designer, Indexer, Layout Editor, Proofreader: their assigned submissions<br>• Author, and Translator, Volume editor and Chapter Author alike: their own submission, in the author view, which shows "Production Discussions" without the other two panels, on a press with the notice box above it (Rule 12)<br>• On a preprint server: Preprint Server Manager on every preprint and the assigned Moderator, the discussions panel headed "Discussions" and no file list [OPS1](#ops1); the Author has no stage screen at all and finds the discussions under the "Preprint" group (Rule 12) <sup>a</sup> <sup>m</sup> <sup>v1</sup> |
-| **See the notice box** ("Assign a user to create galleys using the Assign link in the Participants list." / "Awaiting Galleys." on a journal; "Awaiting approval." on a press; Rule 3) | • On a journal: assigned editors, while the notice's condition holds. A Section Editor whose participation is limited to recommendations reads it like a deciding editor ⚠ [A1](#a1)<br>• On a journal, a Journal Manager, Editor or Production editor who is not assigned to the submission: no notice, although the panels show<br>• On a press: every role that opens the entry, the Author included [OMP1](#omp1)<br>• Designer, Indexer, Layout Editor, Proofreader: never on a journal<br>• On a preprint server: nobody [OPS1](#ops1) <sup>d</sup> <sup>f</sup> <sup>t1</sup> |
-| **Add to and manage "Production Ready Files"** ("Upload" above the list; "Edit", "More Information" and "Delete" in a row's menu; "Download All Files" under the list; Rule 4) | • Site Administrator; Journal Manager; Editor; Production editor: every submission<br>• Assigned Section Editor, Guest Editor, Designer, Indexer, Layout Editor, Proofreader: their assigned submissions<br>• Author: never; the list is not shown in the author view (Rule 12) <sup>e</sup> <sup>v5</sup> |
+| **See the stage's panels** ("Production Ready Files", "Production Discussions", "Participants"; Rule 1) | • Site Administrator (holding a journal role); Journal Manager; Editor; Production editor: every submission<br>• A Journal Manager or Editor who is only the submission's Author: by the dashboard address, the panels without "Assign", on a journal or press under the dialog "Error / You are not allowed to access these files. / OK" ([→ a manager who is the Author](U24-workflow-screen-and-stage-access.md#author-manager))<br>• Assigned Section Editor, Guest Editor, Designer, Indexer, Layout Editor, Proofreader: their assigned submissions<br>• Author, and Translator, Volume editor and Chapter Author alike: their own submission, in the author view, which shows "Production Discussions" without the other two panels, on a press with the notice box above it (Rule 12)<br>• On a preprint server: Preprint Server Manager on every preprint and the assigned Moderator, the discussions panel headed "Discussions" and no file list [OPS1](#ops1); the Author has no stage screen at all and finds the discussions under the "Preprint" group (Rule 12) <sup>a</sup> <sup>m</sup> <sup>v1</sup> |
+| **See the notice box** ("Assign a user to create galleys using the Assign link in the Participants list." / "Awaiting Galleys." on a journal; "Awaiting approval." on a press; Rule 3) | • On a journal: assigned editors, while the notice's condition holds (Rules 3a to 3c). A Section Editor whose participation is limited to recommendations reads it like a deciding editor ⚠ [A1](#a1)<br>• On a journal, a Journal Manager, assigned or not, and an Editor or Production editor who is not assigned: no notice, although the panels show (Rule 3a has the one exception, an Editor taken off the submission)<br>• On a press: every role that opens the entry, the Author included [OMP1](#omp1)<br>• Designer, Indexer, Layout Editor, Proofreader: never on a journal<br>• On a preprint server: nobody [OPS1](#ops1) <sup>d</sup> <sup>f</sup> <sup>t1</sup> <sup>v3</sup> |
+| **Add to and manage "Production Ready Files"** ("Upload" above the list; "Edit", "More Information" and "Delete" in a row's menu; "Download All Files" under the list; Rule 4) | • Site Administrator; Journal Manager; Editor; Production editor: every submission<br>• Assigned Section Editor, Guest Editor, Designer, Indexer, Layout Editor, Proofreader: their assigned submissions<br>• A Journal Manager or Editor who is only the submission's Author: no "Upload" ([→ a manager who is the Author](U24-workflow-screen-and-stage-access.md#author-manager))<br>• Author: never; the list is not shown in the author view (Rule 12) <sup>e</sup> <sup>v5</sup> |
 | **Press "Schedule For Publication"** ("Post the preprint" on a preprint server; Rule 6) | • Every role the editorial view admits, while Production is the submission's active stage, whether or not they may publish: it is a shortcut to the publication pages, not a decision; on a preprint server a Moderator, deciding or limited to recommendations, lands on a "Title & Abstract" page that offers no "Post" ([→ publishing is managers-only on screen](U49-publish-schedule-and-versions.md#a2))<br>• A manager who is only the submission's Author sees the button and it does nothing ([→ a manager who is the Author](U24-workflow-screen-and-stage-access.md#author-manager))<br>• Author: never (Rule 12) <sup>k</sup> <sup>v6</sup> |
-| **Record "Back To Copyediting"** {OJS OMP} (Rule 7) | • [Deciding editors](GLOSSARY.md#roles-and-access), while Production is the active stage and, on a journal, the submission is not published. A press still offers the button on a published monograph, where recording is refused (Rule 8)<br>• Recommending editors: no decision button and no recommendation control on this stage; "Upload", "Schedule For Publication" and "Assign" are offered like a deciding editor's [A1](#a1)<br>• Designer, Indexer, Layout Editor, Proofreader; Author: never <sup>c</sup> <sup>v4</sup> <sup>v2</sup> <sup>v9</sup> |
-| **Record "Decline Submission"** {OPS} (Rule 9) | • Preprint Server Manager, and an assigned Moderator whose participation is not limited to recommendations, while the preprint is queued at Production<br>• A Moderator whose participation is limited to recommendations: the preprint opens with "Post the preprint" alone, no decision button and no recommendation control [A1](#a1) <sup>h</sup> <sup>t9</sup> |
-| **Record "Revert Decline"** {OPS} (Rule 10) | • The same deciding roles, while the preprint stands declined <sup>h</sup> |
-| **"Delete"** {OPS} (Rule 11) | • Preprint Server Manager (assigned or not) and Site Administrator: only while the preprint stands declined; a Moderator never sees the button <sup>i</sup> <sup>t8</sup> |
+| **Record "Back To Copyediting"** {OJS OMP} (Rule 7) | • [Deciding editors](GLOSSARY.md#roles-and-access), while Production is the active stage and, on a journal, the submission is not published. A press still offers the button on a published monograph, where recording is refused (Rule 8)<br>• Recommending editors: no decision button and no recommendation control on this stage; "Upload", "Schedule For Publication" and "Assign" are offered like a deciding editor's [A1](#a1)<br>• A Journal Manager or Editor who is only the submission's Author: offered, and refused with "You do not have permission to record this decision on this submission." ([→ a manager who is the Author](U24-workflow-screen-and-stage-access.md#author-manager))<br>• Designer, Indexer, Layout Editor, Proofreader; Author: never <sup>c</sup> <sup>v4</sup> <sup>v2</sup> <sup>v9</sup> |
+| **Record "Decline Submission"** {OPS} (Rule 9) | • Preprint Server Manager, and an assigned Moderator whose participation is not limited to recommendations, while the preprint is queued at Production<br>• A Moderator whose participation is limited to recommendations: the preprint opens with "Post the preprint" alone, no decision button and no recommendation control [A1](#a1)<br>• A Preprint Server Manager who is only the preprint's Author: offered, and refused with "You do not have permission to record this decision on this submission." ([→ a manager who is the Author](U24-workflow-screen-and-stage-access.md#author-manager)) <sup>h</sup> <sup>t9</sup> |
+| **Record "Revert Decline"** {OPS} (Rule 10) | • The same deciding roles, while the preprint stands declined<br>• A Preprint Server Manager who is only the preprint's Author: offered, and refused as in the row above <sup>h</sup> <sup>t7</sup> |
+| **"Delete"** {OPS} (Rule 11) | • Preprint Server Manager, not assigned or assigned in that role, and Site Administrator (holding that role on the server): only while the preprint stands declined<br>• Moderator; a Preprint Server Manager assigned only as Moderator, or who is only the preprint's Author: never <sup>i</sup> <sup>t8</sup> |
 | **Assign a participant** ("Assign" on the Participants panel) | • Owned by *Stage participants*. On this stage the "Assign Participant" form offers the roles whose stage set includes Production, never Journal Manager on a journal or press, although that role reaches every stage; a preprint server's form lists its managers too. Its drop-down "Choose a predefined message to use, or fill out the form below." opens blank and lists, on a journal, "Discussion (Production)", "Assign Editor", "Galleys Complete" and "Ready for Production"; on a press "Discussion (Production)", "Assign Editor", "Index Completed", "Index Requested", "Galleys Complete" and "Ready for Production"; on a preprint server "Discussion (Production)" and "Editor Assigned". "Ready for Production" and "Index Requested" are what raise the assignee's task (Side effects) <sup>j</sup> <sup>v10</sup> |
 | **Open or answer a discussion** ("Production Discussions"; "Discussions" on a preprint server) | • Owned by *[Discussions](U37-tasks-and-discussions.md)*. The panel is shown to every role that opens the stage, the Author included (Rules 1, 12) <sup>a</sup> |
 
@@ -104,8 +108,8 @@ the forms they open belong to the features Purpose names. <sup>q</sup>
    and no file list, only the panel headed "Discussions" and "Participants"
    [OPS1](#ops1); its buttons are "Post the preprint", highlighted,
    then "Decline Submission" while the preprint is queued, or "Revert
-   Decline" and, for a manager, "Delete" while it stands declined (Rules
-   9–11). The header's "Preview" button while the submission sits here is
+   Decline" and, for the roles Actors names, "Delete" while it stands
+   declined (Rules 9–11). The header's "Preview" button while the submission sits here is
    [→ the header buttons](U24-workflow-screen-and-stage-access.md#stage-label).
    <sup>a</sup> <sup>m</sup> <sup>v2</sup>
 <a id="arrival"></a>
@@ -129,8 +133,15 @@ the forms they open belong to the features Purpose names. <sup>q</sup>
    - 3a. **{OJS} "Assign a user to create galleys using the Assign link in
      the Participants list."** for an assigned editor (Actors), while no
      discussion exists on this stage and the newest version has no galley.
-     The notice is the editor's own: a Journal Manager who is not assigned
-     to the submission sees the panels with no notice.
+     The notice is the editor's own: a Journal Manager, assigned or not,
+     and an Editor or Production editor who is not assigned see the panels
+     with no notice.
+
+     An editor assigned at Production with the message left empty reads no
+     notice until the next discussion is saved; then they read "Awaiting
+     Galleys." like the others ⚠ [OJS3](#ojs3). An Editor taken off the
+     submission with "Remove" on the "Participants" panel goes on reading
+     the notice they had ⚠ [OJS4](#ojs4). <sup>v3</sup>
    - 3b. **{OJS} "Awaiting Galleys."** once a discussion exists on this
      stage (the "Assign" form's message opens one, whichever predefined
      message was chosen) and the newest version still has no galley. The
@@ -139,22 +150,35 @@ the forms they open belong to the features Purpose names. <sup>q</sup>
      discussion opened with no Layout Editor assigned flips it to 3b
      ⚠ [OJS1](#ojs1). Deleting the stage's last discussion brings 3a back.
      <sup>v3</sup>
+
+     A row named "—", left by a discussion that was never saved
+     ([→ the unsaved row](U37-tasks-and-discussions.md#unsaved-row)),
+     changes nothing when it appears: the box still reads "Assign a user to
+     create galleys…". It counts as a discussion the next time the box is
+     updated, for one when another discussion is deleted, and the box then
+     reads "Awaiting Galleys." with no saved discussion on the stage.
+     <sup>v3</sup>
    - 3c. **{OJS} No notice** once the newest version has at least one
-     galley (galleys are added on the publication's "Galleys" page, *Galleys*),
-     or once the submission has left the stage (Rule 7). Deleting the last
-     galley brings the notice back. Publishing clears nothing: a published
-     article whose version has no galley keeps telling its assigned editor
-     to assign a user to create galleys, after "Unpublish" too
-     ⚠ [OJS2](#ojs2). After a discussion is added or deleted in the panel,
-     or a galley is added or removed, the box changes when the workflow is
-     next opened; the "Assign" form's message changes it on the same page.
-     <sup>t1</sup> <sup>v3</sup>
+     galley, with or without a file (galleys are added on the publication's
+     "Galleys" page, *Galleys*), or once the submission has left the stage
+     (Rule 7). Deleting the last galley brings the notice back. Scheduling
+     and publishing clear nothing: a scheduled or published article whose
+     version has no galley keeps telling its assigned editors to assign a
+     user to create galleys, after "Unschedule" or "Unpublish" too
+     ⚠ [OJS2](#ojs2). <sup>t1</sup> <sup>v3</sup>
+
+     After a discussion is added or deleted in the panel, the box keeps its
+     text on that page and changes the next time the "Production" entry is
+     opened, from the workflow's own menu too. A galley is added or deleted
+     on the "Galleys" page, so its change is there on the way back. The
+     "Assign" form's message changes the box on the same page. <sup>v3</sup>
    - 3d. **{OMP} "Awaiting approval."** with the paragraph "The monograph
      will not be listed in the catalog until it has been published. To add
      this book to the catalog, click on the Publication tab.", shown to
-     every role (Actors) from the monograph's arrival at Production until
-     it is first scheduled or published, never before (Rules 7b, 12); from
-     then on the box reads "Catalog Management" with "The monograph has been
+     every role (Actors) while the monograph stands at Production and has
+     not yet been scheduled or published, never before it arrives nor after
+     it is sent back (Rules 7b, 12). Once it is first scheduled or published
+     the box reads "Catalog Management" with "The monograph has been
      approved. Please visit Marketing and Publication to manage its catalog
      details, using the links just above.", and it stays so after "Unschedule"
      or "Unpublish", although the monograph is neither scheduled nor published
@@ -192,8 +216,8 @@ the forms they open belong to the features Purpose names. <sup>q</sup>
 6. **The "Schedule For Publication" button.** It records no decision. It
    opens the "Title & Abstract" page under the workflow's
    "Publication" group ("Preprint" on a preprint server), where the real
-   publish control is offered to the roles that may publish and nothing is
-   offered to the others. The page shows the newest version, or the version
+   publish control is offered to the roles that may publish and to no one
+   else. The page shows the newest version, or the version
    last chosen under "All Versions" since the workflow was opened. The
    button reads "Post the preprint" on a preprint server. It is shown to
    every role in the editorial view while Production is the submission's
@@ -214,13 +238,17 @@ the forms they open belong to the features Purpose names. <sup>q</sup>
    submission's authors that can be skipped. Recording the decision closes
    the wizard on "Sent Back to Copyediting" with "The submission, {title},
    was sent back to the copyediting stage. The author has been notified,
-   unless you chose to skip that email." <sup>g</sup> <sup>v7</sup>
+   unless you chose to skip that email." When nobody stands under
+   "Participants" as Author, the wizard has no page: "Cancel" and "Record
+   Decision" stand at once, no email is sent, and the closing text is the
+   same. <sup>g</sup> <sup>v7</sup>
    - 7a. **Where it lands.** The submission goes back to the Copyediting
      stage: the bubble reads "Copyediting", and the Copyediting entry shows
      "Draft Files" and "Copyedited Files" with the files they held before,
-     with "Send To Production" and "Cancel Copyediting" offered again. No
-     "Assign a copyeditor…" notice is raised by the return ⚠ [A3](#a3). A
-     submission that was scheduled goes back too and stays "Scheduled"
+     with "Send To Production" and "Cancel Copyediting" offered again. The
+     return raises no "Assign a copyeditor…" or "Awaiting Copyedits."
+     notice ⚠ [A3](#a3). A submission that was scheduled goes back too and
+     stays "Scheduled"
      ([→ a scheduled submission](U24-workflow-screen-and-stage-access.md#done)).
      <sup>v7</sup>
 
@@ -241,8 +269,9 @@ the forms they open belong to the features Purpose names. <sup>q</sup>
    Its "Production" entry shows the status box "Submission published." above
    the stage's panels, and the buttons are:
    - 8a. **{OJS}** "Schedule For Publication" alone [A5](#a5); no "Back To
-     Copyediting". Between the status box and the file list stands the
-     galley notice while the version has no galley [OJS2](#ojs2).
+     Copyediting". Between the status box and the file list the assigned
+     editors (Rule 3a) read the galley notice while the version has no
+     galley [OJS2](#ojs2).
    - 8b. **{OMP}** "Schedule For Publication" [A5](#a5) and, for a deciding
      editor, "Back To Copyediting". Recording that decision is refused at
      its last step with an "Error" dialog: "You can not record a decision or
@@ -259,30 +288,35 @@ the forms they open belong to the features Purpose names. <sup>q</sup>
    <sup>c</sup> <sup>v9</sup>
 <a id="decline"></a>
 9. **"Decline Submission"** {OPS}. Pressing it opens the decision wizard
-   with the "Notify Authors" page alone. Recording the decision closes it
+   with the "Notify Authors" page alone (no page at all without an Author
+   under "Participants", as in Rule 7). Recording the decision closes it
    on "Submission Declined" with "The submission, {title}, has been declined
    and sent to the archives. All notifications have been sent, except any
    you chose to skip." The preprint stays on Production: the bubble reads
-   "Declined", the preprint lists under the dashboard's "Declined" view
-   (*[Submissions dashboard](U23-submissions-dashboard.md)*), and the
-   buttons flip to "Revert Decline" and, for a manager, "Delete" (Rules
-   10–11), with "Post the preprint" still beside them [OPS3](#ops3). A
-   declined preprint's workflow opens on its "Title & Abstract" page, not
-   on the stage that holds the buttons
+   "Declined", and the buttons flip to "Revert Decline" and, for the roles
+   Actors names, "Delete" (Rules 10–11), with "Post the preprint" still
+   beside them [OPS3](#ops3). The preprint lists under the "Declined" view
+   of a Preprint Server Manager's dashboard; a Moderator has no such view
+   and finds the preprint in none of theirs (*[Submissions
+   dashboard](U23-submissions-dashboard.md#a1)*, its A1). A declined
+   preprint's workflow opens on its "Title & Abstract" page, not on the
+   stage that holds the buttons
    ([→ where the screen lands](U24-workflow-screen-and-stage-access.md#initial-selection)),
    so the reader selects "Production" to reach them. <sup>h</sup> <sup>t7</sup>
+   <sup>v7</sup>
 <a id="revert-decline"></a>
 10. **"Revert Decline"** {OPS}. Pressing it opens the wizard with the
-    "Notify Authors" page alone. Recording the decision closes it on
-    "Submission Reactivated" with "The submission, {title}, is now active in
-    the submission stage. The author has been notified, unless you chose to
-    skip that email.", although a preprint server has no Submission stage
-    ⚠ [OPS2](#ops2). The bubble reads "Production" again, the preprint
-    leaves the "Declined" view, and the buttons of Rule 1 return. <sup>h</sup>
+    "Notify Authors" page alone (no page at all without an Author, as in
+    Rule 7). Recording the decision closes it on "Submission Reactivated"
+    with "The submission, {title}, is now active in the submission stage.
+    The author has been notified, unless you chose to skip that email.",
+    although a preprint server has no Submission stage ⚠ [OPS2](#ops2).
+    The bubble reads "Production" again, the preprint leaves the "Declined"
+    view, and the buttons of Rule 1 return. <sup>h</sup> <sup>t7</sup>
 <a id="delete"></a>
-11. **"Delete"** {OPS}. While the preprint stands declined, a Preprint
-    Server Manager or Site Administrator also sees a "Delete" button
-    (Actors). The dialog and what confirming does are
+11. **"Delete"** {OPS}. While the preprint stands declined, a "Delete"
+    button stands beside "Revert Decline" for the roles Actors names. The
+    dialog and what confirming does are
     [→ the Delete dialog](U24-workflow-screen-and-stage-access.md#delete-dialog).
     <sup>i</sup> <sup>t8</sup>
 <a id="author-view"></a>
@@ -342,9 +376,10 @@ the forms they open belong to the features Purpose names. <sup>q</sup>
 - **On assigning a participant with the "Ready for Production" message.**
   The assignee receives an email from the assigning editor with the subject
   "Submission {id} is ready for production at {the journal's initials}",
-  ending with "Reply to this comment at #{id} {authors' family names}",
-  whose link opens the submission's workflow, and a link to unsubscribe from
-  the journal's emails; and two rows in the header's Tasks panel: "{editor}
+  ending with "Reply to this comment at #{id} {the first author's family
+  name}", followed by "et al." when there are more authors, whose link opens
+  the submission's workflow, and a link to unsubscribe from the journal's
+  emails; and two rows in the header's Tasks panel: "{editor}
   started a discussion: {the email's subject}: …" and the task "You have
   been asked to review layouts for "{title}"." The task is not cleared by
   any later action: a "Galleys Complete" message sent from the Participants
@@ -356,6 +391,11 @@ the forms they open belong to the features Purpose names. <sup>q</sup>
   loaded again
   ([→ discussions that other screens open](U37-tasks-and-discussions.md#other-sources)).
   <sup>j</sup> <sup>v13</sup>
+  - A Translator assigned this way cannot use the task: pressing it opens
+    the page "The current role does not have access to this operation."
+    instead of the stage ⚠ [A6](#a6), and so does the email's link
+    (*[Notifications center](U05-notifications-center-and-email-preferences.md#a16)*,
+    its A16). <sup>v13</sup>
   - On a press "Index Requested" works the same way: the email "Request
     Index" and the task "You have been asked to create an index for
     "{title}".", with "Index Completed" (the email "Index Galleys
@@ -368,8 +408,8 @@ the forms they open belong to the features Purpose names. <sup>q</sup>
   <sup>q</sup>
 - **On a discussion opened or deleted in the panel, or a galley added or
   removed** {OJS}: the assigned editors' notice box changes to match when
-  the workflow is next opened; the "Assign" form's message changes it on the
-  same page (Rule 3c). <sup>d</sup> <sup>v3</sup>
+  the "Production" entry is next opened; the "Assign" form's message changes
+  it on the same page (Rule 3c). <sup>d</sup> <sup>v3</sup>
 - **On scheduling or publishing a monograph** {OMP}: the notice box flips
   from "Awaiting approval." to "Catalog Management" (Rule 3d).
   Unscheduling or unpublishing does not flip it back [OMP2](#omp2).
@@ -386,21 +426,34 @@ the forms they open belong to the features Purpose names. <sup>q</sup>
   "Production" column, which saves at once with the message "{role} role
   assigned to Production stage." or "{role} role unassigned from Production
   stage."). The boxes of the manager-level roles are greyed in the list and
-  cannot be changed, since those roles reach every stage. The install
-  default gives Production to Editor,
-  Production editor, Section Editor, Guest Editor, Designer, Indexer,
-  Layout Editor, Proofreader, Author and Translator, and on a press to
-  Volume editor and Chapter Author too; Copyeditor, Marketing and sales
-  coordinator, Funding coordinator, Reviewer (a press's Internal Reviewer
-  and External Reviewer), Reader, Editorial Board Member and a journal's
-  Subscription Manager have it unticked. On a preprint server Preprint
-  Server Manager, Moderator and Author hold it and Reader and Editorial
-  Board Member do not. With Production ticked, an assigned member of the
-  role reaches the stage's panels (Actors) and the role is offered in this
-  stage's "Assign" form; unticked, an assigned member reads "You don't
+  cannot be changed, and their "Edit" form has no "Stage Assignment": Editor
+  and Production editor (on a preprint server Preprint Server Manager) stand
+  ticked, Journal Manager and Press Manager unticked, although they reach
+  every stage. The "Production" box of Reader and the reviewer roles is
+  greyed and unticked. The form does not take a role's last stage away: it
+  says "Your changes have been saved." and the box is ticked again; the
+  click in the list does (*[Copyediting
+  stage](U32-copyediting-stage.md#a10)*, its A10). <sup>b</sup>
+  <sup>v15</sup>
+
+  The install default gives Production to Editor, Production editor,
+  Section Editor, Guest Editor, Designer, Indexer, Layout Editor,
+  Proofreader, Author and Translator, and on a press to Volume editor and
+  Chapter Author too; Copyeditor, Marketing and sales coordinator, Funding
+  coordinator, Reviewer (a press's Internal Reviewer and External Reviewer),
+  Reader, Editorial Board Member and a journal's Subscription Manager have
+  it unticked. On a preprint server Preprint Server Manager, Moderator and
+  Author hold it and Reader and Editorial Board Member do not. <sup>b</sup>
+
+  With Production ticked, an assigned member of the role reaches the stage's
+  panels (Actors) and the role is offered in this stage's "Assign" form.
+  Unticked, the role is not offered, and an assigned member reads "You don't
   currently have access to that stage of the workflow." here
-  ([→ stage gate](U24-workflow-screen-and-stage-access.md#stage-gate)) and
-  the role is not offered. <sup>b</sup> <sup>v15</sup>
+  ([→ stage gate](U24-workflow-screen-and-stage-access.md#stage-gate)) while
+  the role holds another stage. When it holds none, as always on a preprint
+  server, the whole workflow is refused with the dialog "Error / The current
+  role does not have access to this operation. / OK". <sup>b</sup>
+  <sup>v15</sup>
 
   The form and the list are *Roles configuration*'s. <sup>q</sup>
 - **The email templates** "Submission Sent Back to Copyediting" (a journal or
@@ -783,39 +836,54 @@ App-specific:
 
 Left out of the scenarios above, by reason:
 
+- **Planned**:
+  - the "Production" entry before the stage begins, and after "Back To Copyediting": the box "The Production stage has not yet been initiated." and no "Schedule For Publication" (Rules 6, 7b; A4, retired) [report 2026-12-29]
+  - {OJS} the notice box keeping its text after a discussion is added or deleted in the panel, and changed once "Production" is pressed again in the workflow's menu (Rule 3c) [other 2026-12-29]
+  - {OMP} no "Awaiting approval." box on the "Production" entry of a monograph sent back to Copyediting (Rule 3d) [other 2026-12-29]
+  - {OPS} "Revert Decline" and no "Delete" on a declined preprint for a Preprint Server Manager assigned to it only as Moderator (Actors row 8; Rule 11) [other 2026-12-29]
 - **Rarely met**:
   - a second "Send To Production" bringing the earlier production ready files back beside the newly ticked ones (Rule 7b): sending a submission to production twice is not an ordinary week's action; scenario 4 stops at the hidden "Production" entry
-  - "Stage Assignment" changed on the Roles screen, Production ticked for Copyeditor and unticked again (Settings bullet 1): a manager changes a role's stages rarely, not in an ordinary week
+  - "Stage Assignment" changed on the Roles screen, Production ticked for Copyeditor and unticked again, or unticked for a role that holds no other stage, whose members are then refused the whole workflow (Settings bullet 1): a manager changes a role's stages rarely, not in an ordinary week
+  - "Back To Copyediting", "Decline Submission" or "Revert Decline" on a submission with no Author under "Participants": a wizard with no page and no email (Rules 7, 9, 10): an Author is taken off a submission only in a rare week
+  - {OJS} a "—" row left by an unsaved discussion turning the notice to "Awaiting Galleys." (Rule 3b): an editor rarely leaves "Add discussion" by "Cancel" on this stage, and whether the row stays varies from one time to the next
+  - a Journal Manager assigned to a submission in that role: not listed under "Participants" and, on a journal, no notice (Actors preamble, row 2): the "Assign" form does not offer the role
 - **Nothing new to test**:
   - an assigned Designer, Indexer or Proofreader (Actors rows 1, 3): the panels, "Upload" and the buttons scenario 3 reads as the Layout Editor
   - Site Administrator, Production editor or Guest Editor opening the stage (Actors preamble, row 1): the panels, notice and buttons scenario 1 reads as the Editor
   - the notice on a submission accepted without review then sent to production (Rule 2): the same "Assign a user to create galleys…" box scenario 2 reads
   - "Index Requested" on a press (Side effects): the email and the two Tasks rows scenario 3 reads for "Ready for Production"
-  - the Site Administrator's "Delete" on a declined preprint (Rule 11; Actors row 9): the button scenario 9 presses as the Preprint Server Manager
+  - the Site Administrator's "Delete" on a declined preprint (Rule 11; Actors row 8): the button scenario 9 presses as the Preprint Server Manager
   - a preprint server's single-stage workflow (Settings bullet 4): the workflow menu scenario 8 reads
+  - {OJS} a galley with no file, or one that only names a remote address (Rule 3c): the screen without a notice scenario 6 reads for a galley with a file
+  - an Editor or a Production editor limited to recommendations (A1): the screen scenario 1 reads as the recommending Section Editor
+  - the "et al." of the "Ready for Production" email on a submission with two authors or more (Side effects): a wording variant of the line scenario 3 reads
 - **Register carries it**:
   - OMP2 (the press's notice still "Catalog Management" after "Unpublish"; Rule 3d)
-  - OJS2 (a published article with no galley still showing the galley notice; Rule 3c; scenario 1 marks it)
+  - OJS2 (a scheduled or published article with no galley still showing the galley notice; Rule 3c; scenario 1 marks the published half)
   - OJS1 (a discussion opened from the panel with no Layout Editor assigned flipping the notice to "Awaiting Galleys."; Rule 3b; scenario 3 marks the assignment half)
   - OPS3 ("Post the preprint" still offered while the preprint stands declined; Rule 6; scenario 9 marks it)
-  - A4 ("Schedule For Publication" on the "Production" entry before the stage begins; Rule 6; scenarios 2 and 4 mark it)
+  - OJS3 (no notice for an editor assigned at Production with no message; Rule 3a)
+  - OJS4 (a removed Editor still reading the notice; Rule 3a)
+  - A6 (a Translator's "Ready for Production" task and email link leading to a refusal; Side effects)
   - A5 (the same button on a submission already scheduled or published; Rule 6; scenario 1 marks the published half)
-  - A3 (no "Assign a copyeditor…" notice after the return; Rule 7a; scenario 4 marks it)
+  - A3 (no "Assign a copyeditor…" or "Awaiting Copyedits." notice after the return; Rule 7a; scenario 4 marks it)
   - A2 (the layout task outliving "Galleys Complete"; Side effects; scenario 3 marks it)
 - **Owned by another feature**:
   - a Copyeditor, Marketing and sales coordinator or Funding coordinator assigned here: "You don't currently have access to that stage of the workflow." (Actors preamble; *Workflow screen & stage access*, scenario 3)
   - an Editorial Board Member assigned to a preprint: the "Error" dialog (Actors preamble; *Workflow screen & stage access*)
-  - "Send to Text Editor" for a journal's manager-level role (Actors row 4; *Submission files*)
-  - a production ready file's "Update File Details", "More Information" and "Delete" windows (Rule 4; *Submission files*)
-  - the publish control on "Title & Abstract", its absence for a Moderator, and publishing on screen, whose flip to "Catalog Management" scenario 7 reads on a published monograph (Actors row 5; Rule 3d; Side effects; *Publish, schedule & versions*)
+  - a Journal Manager or Editor who is only the submission's Author: the "Error" dialog, the refused decisions and the publishing button that does nothing (Actors preamble, rows 1, 3 to 7; *Workflow screen & stage access*, its Rule 20)
+  - a declined preprint in none of a Moderator's views (Rule 9; *Submissions dashboard*, scenario 11)
+  - the greyed boxes of the Roles list, and the "Edit" form that does not take a role's last stage away (Settings bullet 1; *Roles configuration*)
+  - a production ready file's "Edit", "More Information" and "Delete" windows (Rule 4; *Submission files*)
+  - the publish control on "Title & Abstract", its absence for a Moderator, and publishing on screen, whose flip to "Catalog Management" scenario 7 reads on a published monograph (Actors row 4; Rules 3d, 6; Side effects; *Publish, schedule & versions*)
   - deleting a galley on the "Galleys" page, the step that brings the notice back (Rule 3c; *Galleys*)
   - a declined preprint's workflow landing on "Title & Abstract" (Rule 9; *Workflow screen & stage access*)
   - the "Delete" dialog's text and buttons, and what confirming removes (Rule 11; *Workflow screen & stage access*)
   - the author's "The Production stage has not yet been initiated." before the stage is reached (Rule 12; *Workflow screen & stage access*, scenario 3)
   - "Notify Authors" skipped: no email (Rules 7, 9, 10; Side effects; *Editorial decision recording*)
   - the Activity Log lines of the three decisions (Side effects; *Submission activity log & notes*)
-  - the "Assign" form's roles and predefined messages, the Journal Manager absent (Actors row 10; *Stage participants*)
-  - an edited email template prefilling "Notify Authors" and an edited task template prefilling the "Assign" message (Settings bullets 2–3; *Emails management*, *Tasks & discussions*)
+  - the "Assign" form's roles and predefined messages, the Journal Manager absent (Actors row 9; *Stage participants*)
+  - an edited email template prefilling "Notify Authors" and an edited predefined message prefilling the "Assign" form's "Message" (Settings bullets 2–3; *Emails management*, *Discussions*)
 
 ## Findings register
 
@@ -824,14 +892,17 @@ entry notes otherwise; the team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
+| [A6](#a6) | A Translator assigned with "Ready for Production" is refused by the task "You have been asked to review layouts" | 🐞 | user-visible | — |
+| [A3](#a3) | "Back To Copyediting" brings back no "Assign a copyeditor…" or "Awaiting Copyedits." notice on the Copyediting stage | 🐞 | low | — |
 | [OPS2](#ops2) | "Revert Decline" on a preprint says it is active "in the submission stage", and its email speaks of a review the preprint never had | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [OMP2](#omp2) | On a press, an unpublished book's Production stage still says the monograph has been approved | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
+| [OJS4](#ojs4) | An Editor removed from a submission keeps reading its galley notice, which no longer changes | 🐞 | minor | — |
 | [A1](#a1) | A recommend-only editor is offered "Upload", "Schedule For Publication" and "Assign" on Production, and no decision or recommendation | ❓ | minor | — |
 | [A2](#a2) | The "You have been asked to review layouts" task is never cleared, not by "Galleys Complete" | ❓ | minor | — |
-| [A3](#a3) | "Back To Copyediting" raises no "Assign a copyeditor…" notice on the Copyediting stage it returns to | ❓ | minor | — |
 | [A5](#a5) | "Schedule For Publication" ("Post the preprint") stays offered on a submission already scheduled, published or posted | ❓ | minor | — |
 | [OJS1](#ojs1) | The "Assign a user to create galleys" notice flips on a discussion, not on the assignment | ❓ | minor | — |
-| [OJS2](#ojs2) | A published article with no galley still tells its editor to assign a user to create galleys | ❓ | minor | — |
+| [OJS2](#ojs2) | A scheduled or published article with no galley still tells its editors to assign a user to create galleys | ❓ | minor | — |
+| [OJS3](#ojs3) | An editor assigned at Production with no message reads no "Assign a user to create galleys" notice | ❓ | minor | — |
 | [OPS3](#ops3) | "Post the preprint" stays offered on a declined preprint | ❓ | minor | — |
 | [OMP1](#omp1) | A press heads every Production view with "Awaiting approval." until the monograph is published, the author's included | ✅ | — | — |
 | [OPS1](#ops1) | A preprint server's Production stage has no "Production Ready Files" list and no notice box | ✅ | — | — |
@@ -845,16 +916,17 @@ An editor whose participation is limited to recommendations gets dedicated
 assigned beside them. On Production they get the panels, "Upload" above the
 file list, "Schedule For Publication" and "Assign", exactly like a deciding
 editor, and no "Back To Copyediting" and no recommendation control, with or
-without a deciding editor beside them. On a preprint server a Moderator
-limited to recommendations likewise opens the preprint to the panels and
-"Post the preprint" alone, with no "Decline Submission" and no
+without a deciding editor beside them. An Editor or a Production editor
+limited this way gets the same screen as a Section Editor. On a preprint
+server a Moderator limited to recommendations likewise opens the preprint to
+the panels and "Post the preprint" alone, with no "Decline Submission" and no
 recommendation control. The Copyediting stage treats them the same way
 (*[Copyediting stage](U32-copyediting-stage.md)*, its A5).
 Question: is that intended, or should a recommendation be possible here as
 on review? Lean: intended; there is no decision to recommend at this stage
-short of the move back, and a deciding editor is always assigned above
-them.
-Basis: probe. <sup>[f-a1](#fn-a1)</sup>
+short of the move back, and a Journal Manager can record that without being
+assigned.
+Basis: probe, 2026-12-29. <sup>[f-a1](#fn-a1)</sup>
 
 <a id="a2"></a>
 **A2 — The layout task outlives the galleys** · ❓ · minor.
@@ -870,20 +942,22 @@ The Copyeditor's "Request Copyedit" task behaves the same way
 Question: should "Galleys Complete" and "Index Completed", or the first
 galley, clear the task? Lean: clear it on the "…Complete" message, which
 is what the message is for.
-Basis: probe. <sup>[f-a2](#fn-a2)</sup>
+Basis: probe, 2026-12-29. <sup>[f-a2](#fn-a2)</sup>
 
 <a id="a3"></a>
-**A3 — No copyediting notice after "Back To Copyediting"** · ❓ · minor.
-An editor who moves a submission back to Copyediting expects the notice
-they read there before ("Assign a copyeditor using the Assign link in the
-Participants list." or "Awaiting Copyedits.") to be back, since the
-submission is at Copyediting again with the same files. The return raises
-none: the notices are recomputed on "Accept Submission" and "Send To
-Production" and not on this decision, so the Copyediting entry shows its
-lists with no notice until something else on that stage recomputes them.
-Question: should the return recompute the Copyediting notices? Lean: a
-defect, minor; the same silence on the skip-review path is that spec's A6.
-Basis: probe. <sup>[f-a3](#fn-a3)</sup>
+**A3 — No copyediting notice after "Back To Copyediting"** · 🐞 · low.
+An assigned editor who sends a submission back to Copyediting expects the
+notice they read there before ("Assign a copyeditor using the Assign link in
+the Participants list." or "Awaiting Copyedits.") to be back, since the
+submission is at Copyediting again with the same files. The return brings
+back neither. The Copyediting entry shows its lists with no notice until
+somebody is assigned there with a message; an assignment with the message
+left empty brings none back. A submission with a file in "Copyedited Files"
+loses nothing: it had no notice before "Send To Production" either.
+The same fault is [Copyediting stage, its
+A6](U32-copyediting-stage.md#a6), which covers the other ways in that raise
+no notice.
+Basis: probe, 2026-12-29. <sup>[f-a3](#fn-a3)</sup>
 
 <a id="a5"></a>
 **A5 — "Schedule For Publication" stays when the submission is already scheduled or published** · ❓ · minor.
@@ -891,7 +965,7 @@ An editor who opens the "Production" entry of a scheduled submission still
 finds "Schedule For Publication" ("Post the preprint" on a preprint
 server). Pressing it opens "Title & Abstract", which reads "Status:
 Scheduled" and offers a manager "Unschedule", and a Section Editor or
-Moderator no control at all. A submission published from Production is the
+Moderator no publish control. A submission published from Production is the
 same: the button leads to "Status: Published" with "Unpublish" and "Create
 New Version" for a manager, on a preprint server to "Status: Posted" with
 "Unpost" and "Create New Version". The shortcut records nothing, so the
@@ -899,7 +973,19 @@ cost is a button that names a step already taken.
 Question: should the shortcut be hidden while the newest version is
 scheduled, published or posted? Lean: hide it; there is nothing left to
 schedule.
-Basis: probe. <sup>[f-a5](#fn-a5)</sup>
+Basis: probe, 2026-12-29. <sup>[f-a5](#fn-a5)</sup>
+
+<a id="a6"></a>
+**A6 — A Translator's "Ready for Production" task leads to a refusal** · 🐞 · user-visible.
+The "Assign" form offers "Ready for Production" for a Translator as for a
+Layout Editor. The task it puts into the Translator's Tasks panel, "You have
+been asked to review layouts for "{title}".", opens the page "The current
+role does not have access to this operation." when pressed. The row beside
+it, "{editor} started a discussion: …", opens the stage in My Submissions
+for the same person. Expected: the task opens the stage there too. The
+email's "#{id} …" link is refused in the same way (*[Notifications
+center](U05-notifications-center-and-email-preferences.md#a16)*, its A16).
+Basis: probe, 2026-12-29. <sup>[f-a6](#fn-a6)</sup>
 
 <a id="ojs1"></a>
 **OJS1 — The galley notice reads the discussions, not the participants** · ❓ · minor.
@@ -909,26 +995,55 @@ then on. The "Assign" form's message opens such a discussion, whichever
 predefined message is chosen, so the ordinary assignment flips the notice
 as expected. But an editor who assigns a Layout Editor with the message
 left empty keeps reading "Assign a user…", and any discussion opened on
-this stage, with no Layout Editor assigned, reads "Awaiting Galleys.". The
+this stage, with no Layout Editor assigned, reads "Awaiting Galleys."; a
+row left by a discussion nobody saved can do the same (Rule 3b). The
 Copyediting notice has the same rule (*[Copyediting
 stage](U32-copyediting-stage.md)*, its A3).
 Question: should the notice read the Participants panel rather than the
 discussions? Lean: yes; the notice names the Participants list as its
 condition.
-Basis: probe. <sup>[f-ojs1](#fn-ojs1)</sup>
+Basis: probe, 2026-12-29. <sup>[f-ojs1](#fn-ojs1)</sup>
 
 <a id="ojs2"></a>
-**OJS2 — The galley notice outlives publishing** · ❓ · minor.
-An assigned editor who opens the "Production" entry of a published article
-whose version has no galley still reads "Assign a user to create galleys
-using the Assign link in the Participants list." between the status box
-"Submission published." and the file list, and reads it again after
-"Unpublish". By the notice's own rule (Rule 3a) that is right, since no
-galley exists; to a reader of a published article it is a stale
-instruction.
-Question: should the galley notices stop once the article is published?
-Lean: yes; the stage is over.
-Basis: probe. <sup>[f-ojs2](#fn-ojs2)</sup>
+**OJS2 — The galley notice outlives scheduling and publishing** · ❓ · minor.
+An assigned editor who opens the "Production" entry of a scheduled or
+published article whose version has no galley still reads "Assign a user to
+create galleys using the Assign link in the Participants list.", on a
+published one between the status box "Submission published." and the file
+list, and reads it again after "Unschedule" or "Unpublish". By the notice's
+own rule (Rule 3a) that is right, since no galley exists; to a reader of a
+published article it is a stale instruction.
+Question: should the galley notices stop once the article is scheduled or
+published? Lean: yes; the stage is over.
+Basis: probe, 2026-12-29. <sup>[f-ojs2](#fn-ojs2)</sup>
+
+<a id="ojs3"></a>
+**OJS3 — No notice for an editor assigned at Production with no message** · ❓ · minor.
+An Editor or Section Editor assigned to a submission that already stands at
+Production, through "Assign" with the message left empty, opens the stage to
+the panels and no notice, while the editor assigned earlier reads "Assign a
+user to create galleys using the Assign link in the Participants list." on
+the same submission. Another assignment with an empty message does not bring
+it. Once a discussion is saved they read "Awaiting Galleys." like the
+others; an editor assigned with a message reads that at once. The
+Copyediting notice does the same (*[Copyediting
+stage](U32-copyediting-stage.md#a11)*, its A11).
+Question: should an editor assigned with no message read what the other
+assigned editors read? Lean: yes; the notice describes the submission, not
+how the editor was assigned.
+Basis: probe, 2026-12-29. <sup>[f-ojs3](#fn-ojs3)</sup>
+
+<a id="ojs4"></a>
+**OJS4 — An Editor removed from a submission keeps its galley notice** · 🐞 · minor.
+An Editor taken off the submission with "Remove" on the "Participants" panel
+can still open it, as any Editor can, and goes on reading the notice they
+had. It follows nothing any more: "Awaiting Galleys." stays for them after
+the last discussion is deleted, when the assigned Section Editor is back at
+"Assign a user to create galleys…". Expected: no notice, as for an Editor
+who is not assigned. A removed Section Editor cannot open the stage at all.
+The Copyediting notice does the same (*[Copyediting
+stage](U32-copyediting-stage.md#a15)*, its A15).
+Basis: probe, 2026-12-29. <sup>[f-ojs4](#fn-ojs4)</sup>
 
 ### OMP
 
@@ -938,12 +1053,12 @@ A journal's Production entry carries per-editor galley notices ("Assign a user
 to create galleys…", "Awaiting Galleys."). A press carries none of them:
 instead every role that opens the entry, the Author included, reads "Awaiting
 approval." with "The monograph will not be listed in the catalog until it has
-been published…" from the monograph's arrival at Production until scheduled or
-published, and "Catalog Management" with "The monograph has been approved…"
-after. Intended: the press's notice family is about the catalog, not the
+been published…" while the monograph stands at Production, until it is
+scheduled or published, and "Catalog Management" with "The monograph has been
+approved…" after. Intended: the press's notice family is about the catalog, not the
 galleys, and its publication formats belong to *Publication formats & proof
 terms* {OMP}.
-Basis: probe. <sup>[f-omp1](#fn-omp1)</sup>
+Basis: probe, 2026-12-29. <sup>[f-omp1](#fn-omp1)</sup>
 
 <a id="omp2"></a>
 **OMP2 — On a press, an unpublished book's Production stage still says the monograph has been approved** · 🐞 · low.
@@ -960,7 +1075,7 @@ book that was only scheduled leaves the same notice, also once its date is
 emptied. The fix is one condition in one shared class; the fault has been
 there since 3.2.
 The same fault is [Catalog management, its A6](U70-catalog-management.md#a6).
-Basis: probe, 2026-10-03. <sup>[f-omp2](#fn-omp2)</sup>
+Basis: probe, 2026-12-29. <sup>[f-omp2](#fn-omp2)</sup>
 
 ### OPS
 
@@ -972,7 +1087,7 @@ a "Production Ready Files" list or a notice box: the preprint's files are
 its galleys, managed on the "Galleys" page of the "Preprint" group, and the
 journal's galley notices are not shown to its editors. Intended: the
 application ships that way.
-Basis: probe. <sup>[f-ops1](#fn-ops1)</sup>
+Basis: probe, 2026-12-29. <sup>[f-ops1](#fn-ops1)</sup>
 
 <a id="ops2"></a>
 **OPS2 — "Revert Decline" on a preprint says it is active "in the submission stage", and its email speaks of a review the preprint never had** · 🐞 · low.
@@ -997,7 +1112,7 @@ submission before deciding whether to decline or post the submission."
 Nothing is lost, since the decline is reverted as intended. Only the
 staff's screens mislead. The template's name is stored when a server is
 installed, so existing servers keep the old name unless it is repaired.
-Basis: probe, 2026-10-04. <sup>[f-ops2](#fn-ops2)</sup>
+Basis: probe, 2026-12-29. <sup>[f-ops2](#fn-ops2)</sup>
 
 <a id="ops3"></a>
 **OPS3 — "Post the preprint" is offered on a declined preprint** · ❓ · minor.
@@ -1005,13 +1120,16 @@ A Preprint Server Manager who declines a preprint expects the top of the
 Production entry to offer "Revert Decline" and "Delete" alone. "Post the
 preprint" stays beside them, since the button follows the stage and not the
 preprint's status, and pressing it lands on the "Title & Abstract" page where
-"Post" is still offered to the manager. A Moderator who presses it,
+"Post" is still offered to the manager. Pressing that opens "Post the
+preprint" with "The following requirements must be met before this can be
+posted." and "A declined submission can not be posted.", and no button to
+post, so the shortcut leads nowhere. A Moderator who presses the shortcut,
 deciding or limited to recommendations, lands on that page with no "Post"
 at all (*[Publish, schedule & versions](U49-publish-schedule-and-versions.md#a2)*,
 its A2).
 Question: should the shortcut be hidden while the preprint stands
 declined? Lean: yes; a declined preprint is not meant to be posted.
-Basis: probe. <sup>[f-ops3](#fn-ops3)</sup>
+Basis: probe, 2026-12-29. <sup>[f-ops3](#fn-ops3)</sup>
 
 ### Retired
 
@@ -1030,55 +1148,56 @@ Code in these notes is read on `stable-3_5_0` on 2026-12-29: OJS
 `1838d13871` and OMP `079b6c4f89` (both lib/ui-library `0f33b2fca9`), OPS
 `807f78b9f5` (lib/ui-library `71c96fb7a6`), all three with lib/pkp
 `8b5600c3fc`; `src` is identical in the two ui-library commits. Paths
-without an app are the same file in the three. The notes v1 to v17 and f-a5
-open with a question still to drive on this version. Unless a note names
-this version, the older probes it dates were driven on the apps'
-development line; they stay as the history of the claim.
+without an app are the same file in the three. A probe dated 2026-12-29 was
+driven on this version, every fact in two runs, each on journals, presses
+and preprint servers made for it. Unless a note names this version, the
+older probes it dates were driven on the apps' development line; they stay
+as the history of the claim.
 
 <a id="fn-a"></a>
-**a** — The stage's panels: `lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOJS.js`, `WorkflowConfig[WORKFLOW_STAGE_ID_PRODUCTION]`: `getPrimaryItems` pushes `WorkflowNotificationDisplay`, `FileManager` namespace `PRODUCTION_READY_FILES` and `DiscussionManager`, in that order; `getSecondaryItems` pushes `ParticipantManager`; `getActionItems` adds two buttons with `addItemIf()`: `editor.submission.schedulePublication` (`isPrimary`, `navigateToMenu` to `publication_titleAbstract`) while `getActiveStage(submission).id === WORKFLOW_STAGE_ID_PRODUCTION`, and `editor.submission.decision.backToCopyediting` (`isWarnable`) while `isDecisionAvailable(submission, DECISION_BACK_FROM_PRODUCTION)`. The common items come first on every stage: `WorkflowChangeSubmissionLanguage` as a read-out, then `WorkflowSubmissionStatus` (*Workflow screen & stage access*, Rules 14 and 15). `WorkflowPage.vue` renders the action items at the top of the right-hand column, above the secondary items. `workflowConfigEditorialOMP.js` defines no `WORKFLOW_STAGE_ID_PRODUCTION` key, so the press shows the journal's roster; `workflowConfigEditorialOPS.js` redefines `getPrimaryItems` (`WorkflowNotificationDisplay`, `DiscussionManager`; no `FileManager`) and `getActionItems` (note h) and leaves `getSecondaryItems` to the journal's definition, so the preprint server keeps the "Participants" panel. Titles from `managers/FileManager/useFileManagerConfig.js` `PRODUCTION_READY_FILES`: `editor.submission.production.productionReadyFiles` "Production Ready Files", `fileManager.productionReadyFilesDescription` "These are the files that will be sent for publication". `DiscussionManager.vue` loads the legacy grid `lib/pkp/controllers/grid/queries/QueriesGridHandler.php`; its heading is `submission.queries.production`, "Production Discussions" on a journal or press and "Discussions" in OPS's own locale, and its add link is `grid.action.addQuery` "Add discussion" (*Discussions*). `WorkflowActionChangeDecision.vue` ("Change decision") is imported and registered in `WorkflowPageOPS.vue` and mounted by no config in any app: a dead candidate, recorded in `docs/tracking/UNASSIGNED.md`. Live-probed 2026-09-19 (the Actors preamble): an assigned Copyeditor, Marketing and sales coordinator or Funding coordinator got the in-stage box "You don't currently have access to that stage of the workflow."; an assigned Editorial Board Member on a preprint server got the "Error" dialog over the dashboard list, whose "Assigned to me (1)" still listed the preprint; the discussions panel showed for every admitted role, the author included.
+**a** — The stage's panels: `lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigEditorialOJS.js`, `WorkflowConfig[WORKFLOW_STAGE_ID_PRODUCTION]`: `getPrimaryItems` pushes `WorkflowNotificationDisplay`, `FileManager` namespace `PRODUCTION_READY_FILES` and `DiscussionManager`, in that order; `getSecondaryItems` pushes `ParticipantManager`; `getActionItems` adds two buttons with `addItemIf()`: `editor.submission.schedulePublication` (`isPrimary`, `navigateToMenu` to `publication_titleAbstract`) while `getActiveStage(submission).id === WORKFLOW_STAGE_ID_PRODUCTION`, and `editor.submission.decision.backToCopyediting` (`isWarnable`) while `isDecisionAvailable(submission, DECISION_BACK_FROM_PRODUCTION)`. The common items come first on every stage: `WorkflowChangeSubmissionLanguage` as a read-out, then `WorkflowSubmissionStatus` (*Workflow screen & stage access*, Rules 14 and 15). `WorkflowPage.vue` renders the action items at the top of the right-hand column, above the secondary items. `workflowConfigEditorialOMP.js` defines no `WORKFLOW_STAGE_ID_PRODUCTION` key, so the press shows the journal's roster; `workflowConfigEditorialOPS.js` redefines `getPrimaryItems` (`WorkflowNotificationDisplay`, `DiscussionManager`; no `FileManager`) and `getActionItems` (note h) and leaves `getSecondaryItems` to the journal's definition, so the preprint server keeps the "Participants" panel. Titles from `managers/FileManager/useFileManagerConfig.js` `PRODUCTION_READY_FILES`: `editor.submission.production.productionReadyFiles` "Production Ready Files", `fileManager.productionReadyFilesDescription` "These are the files that will be sent for publication". `DiscussionManager.vue` loads the legacy grid `lib/pkp/controllers/grid/queries/QueriesGridHandler.php`; its heading is `submission.queries.production`, "Production Discussions" on a journal or press and "Discussions" in OPS's own locale, and its add link is `grid.action.addQuery` "Add discussion" (*Discussions*). `WorkflowActionChangeDecision.vue` ("Change decision") is imported and registered in `WorkflowPageOPS.vue` and mounted by no config in any app: a dead candidate, recorded in `docs/tracking/UNASSIGNED.md`. Live-probed 2026-09-19 (the Actors preamble): an assigned Copyeditor, Marketing and sales coordinator or Funding coordinator got the in-stage box "You don't currently have access to that stage of the workflow."; an assigned Editorial Board Member on a preprint server got the "Error" dialog over the dashboard list, whose "Assigned to me (1)" still listed the preprint; the discussions panel showed for every admitted role, the author included. Live-probed 2026-12-29 on this version: notes v1, v2 and v11.
 
 <a id="fn-b"></a>
-**b** — Stage sets: `registry/userGroups.xml`. OJS: manager (no `stages`), editor `1,3,4,5`, productionEditor `4,5`, sectionEditor and guestEditor `1,3,4,5`, designer / indexer / layoutEditor / proofreader `5`, author and translator `1,3,4,5`, copyeditor and marketing `4`, funding `1,3`, externalReviewer `3`, reader / subscriptionManager / editorialBoardMember none. OMP: the same with `2` added to editor, sectionEditor, funding, author and translator, no guestEditor, plus volumeEditor `1,2,3,4,5`, chapterAuthor `4,5`, internalReviewer `2`. OPS: manager, sectionEditor and author `5`, reader and editorialBoardMember none. Stage 5 is `WORKFLOW_STAGE_ID_PRODUCTION`. `productionEditor` is `ROLE_ID_MANAGER`; `translator`, `volumeEditor` and `chapterAuthor` are `ROLE_ID_AUTHOR`. A manager-level person assigned to the submission in no role gets every stage from `lib/pkp/classes/submission/maps/Schema.php` (`currentUserAssignedRoles`), which is why an unassigned Production editor reaches every submission (*Workflow screen & stage access*, note v8, driven on this version). The Roles form (`lib/pkp/controllers/grid/settings/roles/form/UserGroupForm.php`) heads the boxes "Stage Assignment"; the list greys a box through `UserGroupGridCellProvider` and `RoleDAO::getForbiddenStages()`, which names every stage for `ROLE_ID_MANAGER`. No passthrough key sets a role's stages (scenarios.md), so the other end is reached on the screen only. Live-probed 2026-09-19 (Settings bullet 1, all three apps, as the manager): the defaults above; a click on a box in the list saves at once with "Copyeditor role assigned to Production stage." / "Copyeditor role unassigned from Production stage."; with the Copyeditor's Production box ticked, the assigned Copyeditor reached the panels and "Copyeditor" was offered by "Assign"; unticked again, both reverted.
+**b** — Stage sets: `registry/userGroups.xml`. OJS: manager (no `stages`), editor `1,3,4,5`, productionEditor `4,5`, sectionEditor and guestEditor `1,3,4,5`, designer / indexer / layoutEditor / proofreader `5`, author and translator `1,3,4,5`, copyeditor and marketing `4`, funding `1,3`, externalReviewer `3`, reader / subscriptionManager / editorialBoardMember none. OMP: the same with `2` added to editor, sectionEditor, funding, author and translator, no guestEditor, plus volumeEditor `1,2,3,4,5`, chapterAuthor `4,5`, internalReviewer `2`. OPS: manager, sectionEditor and author `5`, reader and editorialBoardMember none. Stage 5 is `WORKFLOW_STAGE_ID_PRODUCTION`. `productionEditor` is `ROLE_ID_MANAGER`; `translator`, `volumeEditor` and `chapterAuthor` are `ROLE_ID_AUTHOR`. A manager-level person assigned to the submission in no role gets every stage from `lib/pkp/classes/submission/maps/Schema.php` (`currentUserAssignedRoles`), which is why an unassigned Production editor reaches every submission (*Workflow screen & stage access*, note v8, driven on this version). The Roles form (`lib/pkp/controllers/grid/settings/roles/form/UserGroupForm.php`) heads the boxes "Stage Assignment"; the list greys a box through `UserGroupGridCellProvider` and `RoleDAO::getForbiddenStages()`, which names every stage for `ROLE_ID_MANAGER`. No passthrough key sets a role's stages (scenarios.md), so the other end is reached on the screen only. Live-probed 2026-09-19 (Settings bullet 1, all three apps, as the manager): the defaults above; a click on a box in the list saves at once with "Copyeditor role assigned to Production stage." / "Copyeditor role unassigned from Production stage."; with the Copyeditor's Production box ticked, the assigned Copyeditor reached the panels and "Copyeditor" was offered by "Assign"; unticked again, both reverted. Live-probed 2026-12-29 on this version: notes v1 and v15.
 
 <a id="fn-c"></a>
-**c** — Decision roster: `classes/submission/maps/Schema.php::getAvailableEditorialDecisions()`, `case WORKFLOW_STAGE_ID_PRODUCTION`: OJS adds `BackFromProduction` only while the status is not `STATUS_PUBLISHED`; OMP adds it always, the published monograph included. The roster is empty off the active stage (`$isActiveStage`), for assistants and for a recommend-only editor (`checkDecisionPermissions()` in lib/pkp's `Schema.php` grants `canMakeDecision` to them only when `getDecisionTypesMadeByRecommendingUsers($stageId)` is non-empty, and OJS and OMP list a type for `WORKFLOW_STAGE_ID_SUBMISSION` alone), which is A1. `isDecisionAvailable()` in `composables/useSubmission.js` matches `submission.availableEditorialDecisions`. The refusal on a published monograph is *Workflow screen & stage access*'s Rule 18e, driven on this version. No decision moves a published submission to another stage. Live-probed 2026-09-19: the decision button offered to the manager, the Editor and the assigned Section Editor, Guest Editor and Production editor at Production, to no assistant and no recommend-only editor, and never on the preprint server.
+**c** — Decision roster: `classes/submission/maps/Schema.php::getAvailableEditorialDecisions()`, `case WORKFLOW_STAGE_ID_PRODUCTION`: OJS adds `BackFromProduction` only while the status is not `STATUS_PUBLISHED`; OMP adds it always, the published monograph included. The roster is empty off the active stage (`$isActiveStage`), for assistants and for a recommend-only editor (`checkDecisionPermissions()` in lib/pkp's `Schema.php` grants `canMakeDecision` to them only when `getDecisionTypesMadeByRecommendingUsers($stageId)` is non-empty, and OJS and OMP list a type for `WORKFLOW_STAGE_ID_SUBMISSION` alone), which is A1. `isDecisionAvailable()` in `composables/useSubmission.js` matches `submission.availableEditorialDecisions`. The refusal on a published monograph is *Workflow screen & stage access*'s Rule 18e, driven on this version. No decision moves a published submission to another stage. Live-probed 2026-09-19: the decision button offered to the manager, the Editor and the assigned Section Editor, Guest Editor and Production editor at Production, to no assistant and no recommend-only editor, and never on the preprint server. Live-probed 2026-12-29 on this version: notes v4 and v9.
 
 <a id="fn-d"></a>
-**d** — The journal's notice box is `WorkflowNotificationDisplay.vue`, which asks `notification/fetchNotification` for `NOTIFICATION_TYPE_ASSIGN_PRODUCTIONUSER` and `NOTIFICATION_TYPE_AWAITING_REPRESENTATIONS` on OJS, for `NOTIFICATION_TYPE_VISIT_CATALOG` and `NOTIFICATION_TYPE_FORMAT_NEEDS_APPROVED_SUBMISSION` on OMP, and has no request on OPS (Rule 3e); it asks again when a panel of the page reports a change (`useDataChanged`). Texts: OJS's `locale/en/locale.po` `notification.type.assignProductionUser` and `notification.type.awaitingRepresentations`; the heading is the default title "Notification". Rows are created and deleted by `lib/pkp/classes/notification/managerDelegate/PKPEditingProductionStatusNotificationManager::updateNotification()`, for each `StageAssignment` of the submission's current stage with role `ROLE_ID_MANAGER` or `ROLE_ID_SUB_EDITOR` (an unassigned manager has no row): at Production, with any representation of the latest publication both types are deleted; otherwise, with a `PKP\query\Query` at that stage AWAITING is created and ASSIGN deleted, and with none ASSIGN is created and AWAITING deleted; the same call at Production deletes the copyediting pair. It runs on the decisions `ACCEPT` and `SEND_TO_PRODUCTION` (`lib/pkp/classes/decision/Repository.php::getSubmissionNotificationTypes()`; `BACK_FROM_PRODUCTION` is not listed, A3); on a participant removed (`StageParticipantGridHandler::deleteParticipant()`); on the "Assign" and "Notify" messages (`PKPStageParticipantNotifyForm::sendMessage()`); on a discussion saved or deleted (`QueriesGridHandler::updateQuery()`, `deleteQuery()`); and on a galley added or deleted (`ojs/controllers/grid/articleGalleys/ArticleGalleyGridHandler.php`, which `GalleyManager` loads). It never reads the publication's status, so a published article with no galley and no discussion keeps the ASSIGN row (OJS2). Live-probed 2026-09-19 (Rule 3, Actors row 2; OJS, with OMP and OPS as controls): a framed box with the level-3 heading "Notification" and one paragraph above "Production Ready Files" for the assigned Section Editor, Guest Editor and Production editor; none for the unassigned manager or editor, the assistants or the author; the states of notes t1 and t2.
+**d** — The journal's notice box is `WorkflowNotificationDisplay.vue`, which asks `notification/fetchNotification` for `NOTIFICATION_TYPE_ASSIGN_PRODUCTIONUSER` and `NOTIFICATION_TYPE_AWAITING_REPRESENTATIONS` on OJS, for `NOTIFICATION_TYPE_VISIT_CATALOG` and `NOTIFICATION_TYPE_FORMAT_NEEDS_APPROVED_SUBMISSION` on OMP, and has no request on OPS (Rule 3e); it asks again when a panel of the page reports a change (`useDataChanged`). Texts: OJS's `locale/en/locale.po` `notification.type.assignProductionUser` and `notification.type.awaitingRepresentations`; the heading is the default title "Notification". Rows are created and deleted by `lib/pkp/classes/notification/managerDelegate/PKPEditingProductionStatusNotificationManager::updateNotification()`, for each `StageAssignment` of the submission's current stage with role `ROLE_ID_MANAGER` or `ROLE_ID_SUB_EDITOR` (an unassigned manager has no row): at Production, with any representation of the latest publication both types are deleted; otherwise, with a `PKP\query\Query` at that stage AWAITING is created and ASSIGN deleted, and with none ASSIGN is created and AWAITING deleted; the same call at Production deletes the copyediting pair. It runs on the decisions `ACCEPT` and `SEND_TO_PRODUCTION` (`lib/pkp/classes/decision/Repository.php::getSubmissionNotificationTypes()`; `BACK_FROM_PRODUCTION` is not listed, A3); on a participant removed (`StageParticipantGridHandler::deleteParticipant()`); on the "Assign" and "Notify" messages (`PKPStageParticipantNotifyForm::sendMessage()`); on a discussion saved or deleted (`QueriesGridHandler::updateQuery()`, `deleteQuery()`); and on a galley added or deleted (`ojs/controllers/grid/articleGalleys/ArticleGalleyGridHandler.php`, which `GalleyManager` loads). An assignment saved without a message writes no row (`StageParticipantGridHandler::saveParticipant()` does not make the call, OJS3), and a person no longer assigned is in no loop, so their row stays (OJS4). A Journal Manager's group has no stage 5 (note b), so one assigned in that role has no row either. It never reads the publication's status, so a published article with no galley and no discussion keeps the ASSIGN row (OJS2). Live-probed 2026-09-19 (Rule 3, Actors row 2; OJS, with OMP and OPS as controls): a framed box with the level-3 heading "Notification" and one paragraph above "Production Ready Files" for the assigned Section Editor, Guest Editor and Production editor; none for the unassigned manager or editor, the assistants or the author; the states of notes t1 and t2. Live-probed 2026-12-29 on this version: notes v3 and v9.
 
 <a id="fn-e"></a>
-**e** — "Production Ready Files": `useFileManagerConfig.js` `PRODUCTION_READY_FILES`, `fileStage` `SUBMISSION_FILE_PRODUCTION_READY`, actions for `ROLE_ID_SUB_EDITOR` / `MANAGER` / `SITE_ADMIN` / `ASSISTANT`: `FILE_LIST`, `FILE_UPLOAD`, `FILE_EDIT`, `FILE_DELETE`, `FILE_SEE_NOTES`, `FILE_DOWNLOAD_ALL`; no `ROLE_ID_AUTHOR` entry, and the author configs never mount the namespace (note l). Columns: `common.numero` "No", `common.fileName` "File Name", `common.dateUploaded` "Date uploaded", `common.type` "Type", a screen-reader-only `common.moreActions` "More Actions"; row menu: `grid.action.edit` "Edit", `grid.action.moreInformation` "More Information", `grid.action.delete` "Delete". Top button `common.upload` "Upload" opens the legacy `FileUploadWizardHandler` with the title `submission.upload.productionReady` "Upload a Production Ready File"; the namespace has no `FILE_SELECT_UPLOAD`, so no "Upload/Select Files" window. Bottom button `submission.files.downloadAll` "Download All Files", shown while the list has files. The legacy `lib/pkp/controllers/grid/files/productionReady/ProductionReadyFilesGridHandler.php` is referenced by no template, config or page: a dead candidate (`docs/tracking/UNASSIGNED.md`). `lib/pkp/controllers/grid/files/proof/ManageProofFilesGridHandler.php` is mounted only from `manageProofFiles.tpl`, which only OMP's `PublicationFormatGridHandler.php` opens: unreachable on a journal or preprint server, recorded there too. Live-probed 2026-09-19 (Rule 4, Actors row 3; OJS and OMP): the header cells; the "Delete" dialog's text and buttons, "Cancel" keeping the row and "OK" removing it; the file name's link downloading the file; the wizard's three steps and "Complete", the file listed at once; "Download All Files" absent on the empty list ("No Items") and otherwise downloading one zip, offered with "Upload" to the Layout Editor and Proofreader and not to the author.
+**e** — "Production Ready Files": `useFileManagerConfig.js` `PRODUCTION_READY_FILES`, `fileStage` `SUBMISSION_FILE_PRODUCTION_READY`, actions for `ROLE_ID_SUB_EDITOR` / `MANAGER` / `SITE_ADMIN` / `ASSISTANT`: `FILE_LIST`, `FILE_UPLOAD`, `FILE_EDIT`, `FILE_DELETE`, `FILE_SEE_NOTES`, `FILE_DOWNLOAD_ALL`; no `ROLE_ID_AUTHOR` entry, and the author configs never mount the namespace (note l). Columns: `common.numero` "No", `common.fileName` "File Name", `common.dateUploaded` "Date uploaded", `common.type` "Type", a screen-reader-only `common.moreActions` "More Actions"; row menu: `grid.action.edit` "Edit", `grid.action.moreInformation` "More Information", `grid.action.delete` "Delete". Top button `common.upload` "Upload" opens the legacy `FileUploadWizardHandler` with the title `submission.upload.productionReady` "Upload a Production Ready File"; the namespace has no `FILE_SELECT_UPLOAD`, so no "Upload/Select Files" window. Bottom button `submission.files.downloadAll` "Download All Files", shown while the list has files. The legacy `lib/pkp/controllers/grid/files/productionReady/ProductionReadyFilesGridHandler.php` is referenced by no template, config or page: a dead candidate (`docs/tracking/UNASSIGNED.md`). `lib/pkp/controllers/grid/files/proof/ManageProofFilesGridHandler.php` is mounted only from `manageProofFiles.tpl`, which only OMP's `PublicationFormatGridHandler.php` opens: unreachable on a journal or preprint server, recorded there too. Live-probed 2026-09-19 (Rule 4, Actors row 3; OJS and OMP): the header cells; the "Delete" dialog's text and buttons, "Cancel" keeping the row and "OK" removing it; the file name's link downloading the file; the wizard's three steps and "Complete", the file listed at once; "Download All Files" absent on the empty list ("No Items") and otherwise downloading one zip, offered with "Upload" to the Layout Editor and Proofreader and not to the author. Live-probed 2026-12-29 on this version: note v5.
 
 <a id="fn-f"></a>
-**f** — The press's notice: rows are created and deleted by `lib/pkp/classes/notification/managerDelegate/PKPApproveSubmissionNotificationManager::updateNotification()` with no user id, so every reader gets them: with the current publication's `datePublished` empty the `FORMAT_NEEDS_APPROVED_SUBMISSION` row exists and `VISIT_CATALOG` is deleted, with a date the other way round. It runs on the submission's submit (`lib/pkp/api/v1/submissions/PKPSubmissionController.php::submit()`) and on publish and unpublish (`omp/classes/publication/Repository.php`). Unpublishing sets the status and keeps the date, so the run on unpublish finds a date and leaves "Catalog Management" (OMP2). Texts from `omp/locale/en/locale.po` through `omp/classes/notification/managerDelegate/ApproveSubmissionNotificationManager.php`: `notification.type.approveSubmissionTitle` "Awaiting approval." with `notification.type.formatNeedsApprovedSubmission`; `notification.type.visitCatalogTitle` "Catalog Management" with `notification.type.visitCatalog`. `workflowConfigAuthorOMP.js` mounts the box on the author's Production entry (note l). Driven on this version 2026-12-24 (*Publish, schedule & versions*, note w): "Awaiting approval." until the monograph is published or scheduled, then "Catalog Management", which stays after "Unschedule", after "Unpublish" and after the date is emptied; a date saved on "Catalog Entry" changes nothing by itself; a monograph in Copyediting shows neither. Live-probed 2026-09-19 (Rule 3d, OMP1; OMP): the "Awaiting approval." box for the assigned Series editor, the unassigned Press Manager, the assigned Layout Editor and Indexer and the author.
+**f** — The press's notice: rows are created and deleted by `lib/pkp/classes/notification/managerDelegate/PKPApproveSubmissionNotificationManager::updateNotification()` with no user id, so every reader gets them: with the current publication's `datePublished` empty the `FORMAT_NEEDS_APPROVED_SUBMISSION` row exists and `VISIT_CATALOG` is deleted, with a date the other way round. It runs on the submission's submit (`lib/pkp/api/v1/submissions/PKPSubmissionController.php::submit()`) and on publish and unpublish (`omp/classes/publication/Repository.php`). Unpublishing sets the status and keeps the date, so the run on unpublish finds a date and leaves "Catalog Management" (OMP2). Texts from `omp/locale/en/locale.po` through `omp/classes/notification/managerDelegate/ApproveSubmissionNotificationManager.php`: `notification.type.approveSubmissionTitle` "Awaiting approval." with `notification.type.formatNeedsApprovedSubmission`; `notification.type.visitCatalogTitle` "Catalog Management" with `notification.type.visitCatalog`. `workflowConfigAuthorOMP.js` mounts the box on the author's Production entry (note l). Driven on this version 2026-12-24 (*Publish, schedule & versions*, note w): "Awaiting approval." until the monograph is published or scheduled, then "Catalog Management", which stays after "Unschedule", after "Unpublish" and after the date is emptied; a date saved on "Catalog Entry" changes nothing by itself; a monograph in Copyediting shows neither. Live-probed 2026-09-19 (Rule 3d, OMP1; OMP): the "Awaiting approval." box for the assigned Series editor, the unassigned Press Manager, the assigned Layout Editor and Indexer and the author. Live-probed 2026-12-29 on this version: note t3.
 
 <a id="fn-g"></a>
-**g** — `lib/pkp/classes/decision/types/BackFromProduction.php`: `getStageId()` `WORKFLOW_STAGE_ID_PRODUCTION`, `getNewStageId()` `WORKFLOW_STAGE_ID_EDITING`, `getNewStatus()` null; label `editor.submission.decision.backToCopyediting` "Back To Copyediting" (lib/pkp's `locale/en/submission.po`, no app override); `getSteps()` adds the `Email` step "Notify Authors" (mailable `DecisionBackFromProductionNotifyAuthor`) only when the submission has author participants, and no file step; completed label "Sent Back to Copyediting" with "The submission, {$title}, was sent back to the copyediting stage. The author has been notified, unless you chose to skip that email."; log "{$editorName} sent this submission back to the copyediting stage.". No decision deletes files; the "Production" entry stops at the box "The Production stage has not yet been initiated." while the stage is ahead of the active one, and `SendToProduction`'s `PromoteFiles` step copies the newly ticked files into `SUBMISSION_FILE_PRODUCTION_READY` beside the earlier ones. Copyediting's own decisions are `SendToProduction` and `BackFromCopyediting`, whose label is "Cancel Copyediting". Scenario keys: `decisions: [..., 'sendToProduction']` and `'backFromProduction'`. Live-probed 2026-09-19 (Rule 2 and the shape of Rules 7 to 7b; OJS and OMP): a wizard of one step with "Skip this email", "Cancel" and "Record Decision"; the Copyediting entry's two lists as before and no notice box; a second "Send To Production" with a newly uploaded copyedited file listing that file and the earlier one as two rows.
+**g** — `lib/pkp/classes/decision/types/BackFromProduction.php`: `getStageId()` `WORKFLOW_STAGE_ID_PRODUCTION`, `getNewStageId()` `WORKFLOW_STAGE_ID_EDITING`, `getNewStatus()` null; label `editor.submission.decision.backToCopyediting` "Back To Copyediting" (lib/pkp's `locale/en/submission.po`, no app override); `getSteps()` adds the `Email` step "Notify Authors" (mailable `DecisionBackFromProductionNotifyAuthor`) only when the submission has author participants, and no file step; completed label "Sent Back to Copyediting" with "The submission, {$title}, was sent back to the copyediting stage. The author has been notified, unless you chose to skip that email."; log "{$editorName} sent this submission back to the copyediting stage.". No decision deletes files; the "Production" entry stops at the box "The Production stage has not yet been initiated." while the stage is ahead of the active one, and `SendToProduction`'s `PromoteFiles` step copies the newly ticked files into `SUBMISSION_FILE_PRODUCTION_READY` beside the earlier ones. Copyediting's own decisions are `SendToProduction` and `BackFromCopyediting`, whose label is "Cancel Copyediting". Scenario keys: `decisions: [..., 'sendToProduction']` and `'backFromProduction'`. Live-probed 2026-09-19 (Rule 2 and the shape of Rules 7 to 7b; OJS and OMP): a wizard of one step with "Skip this email", "Cancel" and "Record Decision"; the Copyediting entry's two lists as before and no notice box; a second "Send To Production" with a newly uploaded copyedited file listing that file and the earlier one as two rows. Live-probed 2026-12-29 on this version: notes v7, v8 and v12, and note t2 for the arrival.
 
 <a id="fn-h"></a>
-**h** — OPS: `ops/classes/core/Application.php::getApplicationStages()` returns `[WORKFLOW_STAGE_ID_PRODUCTION]`; `ops/classes/submission/maps/Schema.php::getAvailableEditorialDecisions()` returns nothing outside Production, and at Production `RevertDecline` for `STATUS_DECLINED`, `Decline` for `STATUS_QUEUED`, nothing for a posted preprint. `ops/classes/decision/types/Decline.php` extends lib/pkp's `InitialDecline` with the stage changed (status `STATUS_DECLINED`, no stage change; label "Decline Submission", completed "Submission Declined" with "The submission, {$title}, has been declined and sent to the archives. All notifications have been sent, except any you chose to skip.", log "{$editorName} declined this submission.", email subject "Your submission has been declined"); `RevertDecline.php` extends `RevertInitialDecline` the same way (status `STATUS_QUEUED`; label "Revert Decline", completed "Submission Reactivated" with `editor.submission.decision.revertInitialDecline.completed.description` "The submission, {$title}, is now active in the submission stage. …" (OPS2), log "{$editorName} reversed the decision to decline this submission.", email subject "We have reversed the decision to decline your submission"). Both add the "Notify Authors" step only. Buttons: `workflowConfigEditorialOPS.js` `[WORKFLOW_STAGE_ID_PRODUCTION].getActionItems` adds `editor.submission.schedulePublication` (OPS's text "Post the preprint", `isPrimary`, while Production is the active stage, OPS3), `editor.submission.decision.decline` (`isWarnable`), `editor.submission.decision.revertDecline` (`isSecondary`) and `common.delete` (note i). For a recommend-only Moderator `checkDecisionPermissions()` grants no decision, so the roster is empty (A1). Scenario keys: `decisions: ['decline']` and `['decline', 'revertDecline']`. Live-probed 2026-09-19 (Rules 9–11, Actors rows 6–8, the preprint-server side effects; OPS, with OJS and OMP as controls that never show the three buttons): the texts quoted, verbatim; the bubble "Declined", the "Declined (1)" view listing the preprint; the buttons "Post the preprint", "Revert Decline", "Delete" for the unassigned manager and the administrator and the first two for the assigned Moderator; the workflow opening on "Title & Abstract"; after the revert the bubble "Production", "Declined (0)" and the queued buttons; the emails and log lines, a skipped email adding neither an email nor its log line; the recommend-only Moderator's entry with the two panels and "Post the preprint" alone.
+**h** — OPS: `ops/classes/core/Application.php::getApplicationStages()` returns `[WORKFLOW_STAGE_ID_PRODUCTION]`; `ops/classes/submission/maps/Schema.php::getAvailableEditorialDecisions()` returns nothing outside Production, and at Production `RevertDecline` for `STATUS_DECLINED`, `Decline` for `STATUS_QUEUED`, nothing for a posted preprint. `ops/classes/decision/types/Decline.php` extends lib/pkp's `InitialDecline` with the stage changed (status `STATUS_DECLINED`, no stage change; label "Decline Submission", completed "Submission Declined" with "The submission, {$title}, has been declined and sent to the archives. All notifications have been sent, except any you chose to skip.", log "{$editorName} declined this submission.", email subject "Your submission has been declined"); `RevertDecline.php` extends `RevertInitialDecline` the same way (status `STATUS_QUEUED`; label "Revert Decline", completed "Submission Reactivated" with `editor.submission.decision.revertInitialDecline.completed.description` "The submission, {$title}, is now active in the submission stage. …" (OPS2), log "{$editorName} reversed the decision to decline this submission.", email subject "We have reversed the decision to decline your submission"). Both add the "Notify Authors" step only. Buttons: `workflowConfigEditorialOPS.js` `[WORKFLOW_STAGE_ID_PRODUCTION].getActionItems` adds `editor.submission.schedulePublication` (OPS's text "Post the preprint", `isPrimary`, while Production is the active stage, OPS3), `editor.submission.decision.decline` (`isWarnable`), `editor.submission.decision.revertDecline` (`isSecondary`) and `common.delete` (note i). For a recommend-only Moderator `checkDecisionPermissions()` grants no decision, so the roster is empty (A1). Scenario keys: `decisions: ['decline']` and `['decline', 'revertDecline']`. Live-probed 2026-09-19 (Rules 9–11, Actors rows 6–8, the preprint-server side effects; OPS, with OJS and OMP as controls that never show the three buttons): the texts quoted, verbatim; the bubble "Declined", the "Declined (1)" view listing the preprint; the buttons "Post the preprint", "Revert Decline", "Delete" for the unassigned manager and the administrator and the first two for the assigned Moderator; the workflow opening on "Title & Abstract"; after the revert the bubble "Production", "Declined (0)" and the queued buttons; the emails and log lines, a skipped email adding neither an email nor its log line; the recommend-only Moderator's entry with the two panels and "Post the preprint" alone. Live-probed 2026-12-29 on this version: note t7.
 
 <a id="fn-i"></a>
-**i** — The "Delete" button: `workflowConfigEditorialOPS.js` adds `common.delete` "Delete" (`isWarnable`, `WORKFLOW_DELETE_SUBMISSION`) while `isDecisionAvailable(…DECISION_REVERT_INITIAL_DECLINE)` and `hasCurrentUserAtLeastOneAssignedRoleInAnyStage(submission, [ROLE_ID_MANAGER, ROLE_ID_SITE_ADMIN])`, which counts a manager assigned in no role (note b). `useWorkflowActions.js::workflowDeleteSubmission()` opens the dialog and sends `DELETE _submissions/{id}`; `lib/pkp/api/v1/_submissions/PKPBackendSubmissionsController.php::delete()` asks `Repo::submission()->canCurrentUserDelete()`. The dialog and the aftermath are *Workflow screen & stage access*'s Rule 19. Live-probed 2026-09-19 (Rule 11, Actors row 8; OPS): "Delete" offered on a declined preprint to the unassigned Preprint Server Manager and the Site Administrator, never to the assigned Moderator and never while the preprint is queued; "Cancel" leaving the entry unchanged; "Confirm" landing on the dashboard with the panel closed, "Declined (0)", the author's inbox unchanged.
+**i** — The "Delete" button: `workflowConfigEditorialOPS.js` adds `common.delete` "Delete" (`isWarnable`, `WORKFLOW_DELETE_SUBMISSION`) while `isDecisionAvailable(…DECISION_REVERT_INITIAL_DECLINE)` and `hasCurrentUserAtLeastOneAssignedRoleInAnyStage(submission, [ROLE_ID_MANAGER, ROLE_ID_SITE_ADMIN])`, which counts a manager assigned in no role (note b). `useWorkflowActions.js::workflowDeleteSubmission()` opens the dialog and sends `DELETE _submissions/{id}`; `lib/pkp/api/v1/_submissions/PKPBackendSubmissionsController.php::delete()` asks `Repo::submission()->canCurrentUserDelete()`. The dialog and the aftermath are *Workflow screen & stage access*'s Rule 19. Live-probed 2026-09-19 (Rule 11, Actors row 8; OPS): "Delete" offered on a declined preprint to the unassigned Preprint Server Manager and the Site Administrator, never to the assigned Moderator and never while the preprint is queued; "Cancel" leaving the entry unchanged; "Confirm" landing on the dashboard with the panel closed, "Declined (0)", the author's inbox unchanged. Live-probed 2026-12-29 on this version: note t8.
 
 <a id="fn-j"></a>
-**j** — The "Assign" form and its messages: the "Participants" panel opens the legacy `lib/pkp/controllers/grid/users/stageParticipant/StageParticipantGridHandler.php` ops `addParticipant` and `viewNotify` (form title "Assign Participant", `templates/controllers/grid/users/stageParticipant/addParticipantForm.tpl`; the drop-down's label "Choose a predefined message to use, or fill out the form below."). `form/PKPStageParticipantNotifyForm.php::sendMessage()` creates a `PKP\query\Query` with the sender and the recipient as participants, a `NOTIFICATION_TYPE_NEW_QUERY` task row for the recipient, and mails the message with `subject($template->getLocalizedData('subject'))`. For `LAYOUT_REQUEST` it also adds the task `NOTIFICATION_TYPE_LAYOUT_ASSIGNMENT` ("You have been asked to review layouts for "{$title}"."), for `INDEX_REQUEST` `NOTIFICATION_TYPE_INDEX_ASSIGNMENT` ("You have been asked to create an index for "{$title}"."); `LAYOUT_COMPLETE` and `INDEX_COMPLETE` only log (A2). The task branch for `EDITOR_ASSIGN` is never reached from this stage, whose template is `EDITOR_ASSIGN_PRODUCTION`. The drop-down lists the email templates `DISCUSSION_NOTIFICATION_PRODUCTION` and those with `alternateTo` it in `registry/emailTemplates.xml`, ordered by their key: OJS `EDITOR_ASSIGN_PRODUCTION` "Assign Editor", `LAYOUT_COMPLETE` "Galleys Complete", `LAYOUT_REQUEST` "Ready for Production"; OMP the same with `INDEX_COMPLETE` "Index Completed" and `INDEX_REQUEST` "Index Requested" before the two layout ones; OPS `EDITOR_ASSIGN_PRODUCTION` alone, named "Editor Assigned". The order was driven on this version by *Discussions* (its note td15). Subjects: `emails.layoutRequest.subject` "Submission {$submissionId} is ready for production at {$contextAcronym}", `emails.layoutComplete.subject` "Galleys Complete", `emails.indexRequest.subject` "Request Index", `emails.indexComplete.subject` "Index Galleys Complete", `emails.discussion.subject` "A message regarding {$contextName}". The role list is the stage's groups without the reviewers. Live-probed 2026-09-19 (Actors row 9, the assignment side effects, A2): the managers' group absent on the journal and press and offered on the preprint server; the layout task still there after "Galleys Complete", after a galley was added and, on the press, after publishing; the panel's "Delete" removing it with no confirmation and leaving the discussion row; a Layout Editor assigned with the message left empty receiving no mail and no Tasks row.
+**j** — The "Assign" form and its messages: the "Participants" panel opens the legacy `lib/pkp/controllers/grid/users/stageParticipant/StageParticipantGridHandler.php` ops `addParticipant` and `viewNotify` (form title "Assign Participant", `templates/controllers/grid/users/stageParticipant/addParticipantForm.tpl`; the drop-down's label "Choose a predefined message to use, or fill out the form below."). `form/PKPStageParticipantNotifyForm.php::sendMessage()` creates a `PKP\query\Query` with the sender and the recipient as participants, a `NOTIFICATION_TYPE_NEW_QUERY` task row for the recipient, and mails the message with `subject($template->getLocalizedData('subject'))`. For `LAYOUT_REQUEST` it also adds the task `NOTIFICATION_TYPE_LAYOUT_ASSIGNMENT` ("You have been asked to review layouts for "{$title}"."), for `INDEX_REQUEST` `NOTIFICATION_TYPE_INDEX_ASSIGNMENT` ("You have been asked to create an index for "{$title}"."); `LAYOUT_COMPLETE` and `INDEX_COMPLETE` only log (A2). The task branch for `EDITOR_ASSIGN` is never reached from this stage, whose template is `EDITOR_ASSIGN_PRODUCTION`. The drop-down lists the email templates `DISCUSSION_NOTIFICATION_PRODUCTION` and those with `alternateTo` it in `registry/emailTemplates.xml`, ordered by their key: OJS `EDITOR_ASSIGN_PRODUCTION` "Assign Editor", `LAYOUT_COMPLETE` "Galleys Complete", `LAYOUT_REQUEST` "Ready for Production"; OMP the same with `INDEX_COMPLETE` "Index Completed" and `INDEX_REQUEST` "Index Requested" before the two layout ones; OPS `EDITOR_ASSIGN_PRODUCTION` alone, named "Editor Assigned". The order was driven on this version by *Discussions* (its note td15). Subjects: `emails.layoutRequest.subject` "Submission {$submissionId} is ready for production at {$contextAcronym}", `emails.layoutComplete.subject` "Galleys Complete", `emails.indexRequest.subject` "Request Index", `emails.indexComplete.subject` "Index Galleys Complete", `emails.discussion.subject` "A message regarding {$contextName}". The role list is the stage's groups without the reviewers. Live-probed 2026-09-19 (Actors row 9, the assignment side effects, A2): the managers' group absent on the journal and press and offered on the preprint server; the layout task still there after "Galleys Complete", after a galley was added and, on the press, after publishing; the panel's "Delete" removing it with no confirmation and leaving the discussion row; a Layout Editor assigned with the message left empty receiving no mail and no Tasks row. Live-probed 2026-12-29 on this version: notes v10, v13 and v14.
 
 <a id="fn-k"></a>
-**k** — The shortcut: `workflowConfigEditorialOJS.js` and `workflowConfigEditorialOPS.js` add `editor.submission.schedulePublication` ("Schedule For Publication"; OPS "Post the preprint") while `getActiveStage(submission).id === WORKFLOW_STAGE_ID_PRODUCTION`, with no test of the submission's or the version's status (A5, OPS3). Its `navigateToMenu` target `publication_titleAbstract` names no version: it changes the page and leaves the selected version, which `useWorkflowDataSubmissionPublication.js` sets to the newest when the panel opens and "All Versions" changes. The publish controls on the landing page, and their absence for the roles that may not publish, are *Publish, schedule & versions*'s and *Workflow screen & stage access*'s (Rule 17). That the button stands only while Production is active, for every reader of the editorial view, was driven on this version by *Workflow screen & stage access* (Rules 16, 18a); that it does nothing for a manager who is only the Author, by its Rule 20c. Live-probed 2026-09-19 (Rule 6, Actors row 4; all three apps): pressed by the manager, the assigned Layout Editor, the Designer, the recommend-only Section Editor and the Editor it landed on "Title & Abstract" under "Publication" ("Preprint" on OPS); the manager's landing offered "Schedule For Publication" (OJS), "Publish" (OMP) or "Post" (OPS), the others' no publish control; nothing is logged by the press.
+**k** — The shortcut: `workflowConfigEditorialOJS.js` and `workflowConfigEditorialOPS.js` add `editor.submission.schedulePublication` ("Schedule For Publication"; OPS "Post the preprint") while `getActiveStage(submission).id === WORKFLOW_STAGE_ID_PRODUCTION`, with no test of the submission's or the version's status (A5, OPS3). Its `navigateToMenu` target `publication_titleAbstract` names no version: it changes the page and leaves the selected version, which `useWorkflowDataSubmissionPublication.js` sets to the newest when the panel opens and "All Versions" changes. The publish controls on the landing page, and their absence for the roles that may not publish, are *Publish, schedule & versions*'s and *Workflow screen & stage access*'s (Rule 17). That the button stands only while Production is active, for every reader of the editorial view, was driven on this version by *Workflow screen & stage access* (Rules 16, 18a); that it does nothing for a manager who is only the Author, by its Rule 20c. Live-probed 2026-09-19 (Rule 6, Actors row 4; all three apps): pressed by the manager, the assigned Layout Editor, the Designer, the recommend-only Section Editor and the Editor it landed on "Title & Abstract" under "Publication" ("Preprint" on OPS); the manager's landing offered "Schedule For Publication" (OJS), "Publish" (OMP) or "Post" (OPS), the others' no publish control; nothing is logged by the press. Live-probed 2026-12-29 on this version: notes v6 and v9.
 
 <a id="fn-l"></a>
-**l** — The author view: `workflowConfigAuthorOJS.js` defines `[WORKFLOW_STAGE_ID_PRODUCTION].getPrimaryItems` as `DiscussionManager` alone, with no secondary or action items; `workflowConfigAuthorOMP.js` redefines it as `WorkflowNotificationDisplay` then `DiscussionManager`; `workflowConfigAuthorOPS.js` defines an empty `WorkflowConfig` and a `PublicationConfig.discussions` entry mounting `DiscussionManager` for Production, listed for the author as the last page of the "Preprint" group (`useWorkflowNavigationConfigOPS.js::getPublicationItemsAuthor()`, label `submission.queries.production` "Discussions"), after "Galleys". The common items (note a) put the language line first and stop at the status box while the stage is not reached. Live-probed 2026-09-19 (Rule 12, Actors row 1; all three apps, from My Submissions): the discussions panel and nothing else of the stage's on the journal; on the press the "Awaiting approval." box above it; before the submission reaches Production the box "The Production stage has not yet been initiated."; Translator, Volume editor and Chapter Author refused by the editorial dashboard ("The current role does not have access to this operation.") and opening the same author view from My Submissions; on the preprint server the "Preprint" group alone, landing on "Title & Abstract"; after "Decline Submission" the preprint gone from "Active submissions" and opened by its address to the same pages under the bubble "Declined" with "Status: Unposted" and no decline text.
+**l** — The author view: `workflowConfigAuthorOJS.js` defines `[WORKFLOW_STAGE_ID_PRODUCTION].getPrimaryItems` as `DiscussionManager` alone, with no secondary or action items; `workflowConfigAuthorOMP.js` redefines it as `WorkflowNotificationDisplay` then `DiscussionManager`; `workflowConfigAuthorOPS.js` defines an empty `WorkflowConfig` and a `PublicationConfig.discussions` entry mounting `DiscussionManager` for Production, listed for the author as the last page of the "Preprint" group (`useWorkflowNavigationConfigOPS.js::getPublicationItemsAuthor()`, label `submission.queries.production` "Discussions"), after "Galleys". The common items (note a) put the language line first and stop at the status box while the stage is not reached. Live-probed 2026-09-19 (Rule 12, Actors row 1; all three apps, from My Submissions): the discussions panel and nothing else of the stage's on the journal; on the press the "Awaiting approval." box above it; before the submission reaches Production the box "The Production stage has not yet been initiated."; Translator, Volume editor and Chapter Author refused by the editorial dashboard ("The current role does not have access to this operation.") and opening the same author view from My Submissions; on the preprint server the "Preprint" group alone, landing on "Title & Abstract"; after "Decline Submission" the preprint gone from "Active submissions" and opened by its address to the same pages under the bubble "Declined" with "Status: Unposted" and no decline text. Live-probed 2026-12-29 on this version: note v11.
 
 <a id="fn-m"></a>
-**m** — OPS's Production entry: note a's OPS `getPrimaryItems` (no `FileManager`), and `WorkflowNotificationDisplay.vue` having no request on OPS (note d), so the component renders nothing; the preprint's files are the "Galleys" page's (*Galleys*). Live-probed 2026-09-19 (Rule 1, Rule 3e, OPS1; OPS): the manager's and the assigned Moderator's entry with one table, the discussions, the "Participants" panel and no notice heading; the "Preprint" group's "Galleys" page offering "Add galley".
+**m** — OPS's Production entry: note a's OPS `getPrimaryItems` (no `FileManager`), and `WorkflowNotificationDisplay.vue` having no request on OPS (note d), so the component renders nothing; the preprint's files are the "Galleys" page's (*Galleys*). Live-probed 2026-09-19 (Rule 1, Rule 3e, OPS1; OPS): the manager's and the assigned Moderator's entry with one table, the discussions, the "Participants" panel and no notice heading; the "Preprint" group's "Galleys" page offering "Add galley". Live-probed 2026-12-29 on this version (OPS), as the manager, the Moderator, the recommend-only Moderator and the administrator, on a queued, a declined and a posted preprint: one table, "Discussions", "Participants", no file list and no notice box; the Author had no notice box either.
 
 <a id="fn-o"></a>
-**o** — Log lines: the decision types' `getLog()` texts quoted in notes g and h, written by `lib/pkp/classes/decision/Repository.php::add()`, plus "An email has been sent: {subject}" when the email is not skipped (the log is *Submission activity log & notes*'). Live-probed 2026-09-19 (the decision side effects; OJS, OMP, OPS): the author's mail from the deciding editor and the two log rows; with "Skip this email" the decision's row under the manager's name and no email row, the author's inbox unchanged; on the preprint server "Your submission has been declined" and "{editor} declined this submission.", "We have reversed the decision to decline your submission" and "{editor} reversed the decision to decline this submission.", each with its "An email has been sent" row unless skipped.
+**o** — Log lines: the decision types' `getLog()` texts quoted in notes g and h, written by `lib/pkp/classes/decision/Repository.php::add()`, plus "An email has been sent: {subject}" when the email is not skipped (the log is *Submission activity log & notes*'). Live-probed 2026-09-19 (the decision side effects; OJS, OMP, OPS): the author's mail from the deciding editor and the two log rows; with "Skip this email" the decision's row under the manager's name and no email row, the author's inbox unchanged; on the preprint server "Your submission has been declined" and "{editor} declined this submission.", "We have reversed the decision to decline your submission" and "{editor} reversed the decision to decline this submission.", each with its "An email has been sent" row unless skipped. Live-probed 2026-12-29 on this version: note v12 for "Back To Copyediting", note t7 for the preprint server's decisions.
 
 <a id="fn-p"></a>
-**p** — Template names on "Manage Emails": `mailable.decision.backToCopyediting.notifyAuthor.name` "Submission Sent Back to Copyediting" (`EDITOR_DECISION_BACK_FROM_PRODUCTION`, subject `emails.editorDecisionBackFromProduction.subject` "Your submission has been sent back to copyediting"); on OPS `mailable.decision.initialDecline.notifyAuthor.name` "Submission Declined" and `mailable.decision.revertInitialDecline.notifyAuthor.name` "Reinstate Submission Declined Without Review". The predefined messages are note j's email templates; a discussion's name is the subject the form sends (*Discussions*, Rule 21 and its settings, driven on this version). No passthrough key edits a template (scenarios.md). Live-probed 2026-09-19 (Settings bullet 2; all three apps, as the manager): the preprint server's list with "Submission Declined" ("This email notifies the author that their preprint has been declined and will not be posted.") and "Reinstate Submission Declined Without Review" ("This email notifies the author that a previous decision to decline their submission without review is being reverted."), with the subjects the body quotes; a subject edited there was what "Notify Authors" prefilled.
+**p** — Template names on "Manage Emails": `mailable.decision.backToCopyediting.notifyAuthor.name` "Submission Sent Back to Copyediting" (`EDITOR_DECISION_BACK_FROM_PRODUCTION`, subject `emails.editorDecisionBackFromProduction.subject` "Your submission has been sent back to copyediting"); on OPS `mailable.decision.initialDecline.notifyAuthor.name` "Submission Declined" and `mailable.decision.revertInitialDecline.notifyAuthor.name` "Reinstate Submission Declined Without Review". The predefined messages are note j's email templates; a discussion's name is the subject the form sends (*Discussions*, Rule 21 and its settings, driven on this version). No passthrough key edits a template (scenarios.md). Live-probed 2026-09-19 (Settings bullet 2; all three apps, as the manager): the preprint server's list with "Submission Declined" ("This email notifies the author that their preprint has been declined and will not be posted.") and "Reinstate Submission Declined Without Review" ("This email notifies the author that a previous decision to decline their submission without review is being reverted."), with the subjects the body quotes; a subject edited there was what "Notify Authors" prefilled. Live-probed 2026-12-29 on this version: notes v16 and v17.
 
 <a id="fn-q"></a>
 **q** — Pointers and scope prose. The passages carrying this mark name features that describe their own screens and claim no screen of their own.
@@ -1087,111 +1206,122 @@ development line; they stay as the history of the claim.
 **s** — Seeding for the scenarios: the seeded journal `publicknowledge` and roster accounts (passwords = username doubled), scratch submissions through `POST scenarios/submission` with submitter `author.alex`. A submission at Production: `decisions: ['sendExternalReview', 'accept', 'sendToProduction']` with one `reviewRounds` entry (a completed `reviewer.julia`; on the press add `series: 'monographs'`); on a scratch journal the same decisions with no `reviewRounds` entry, since its reviewers are throwaway. The `sendToProduction` decision computes the journal's notice rows for the editors assigned at that moment (note d), so an assigned editor in `participants` reads "Assign a user to create galleys…" on landing (confirmed 2026-09-19 on the `accept` and the `skipExternalReview` path alike, unlike the Copyediting notice). `editor.diana` is auto-assigned on both apps (sections ART and REV; series `monographs`) and `manager.maya` is the unassigned manager. Seeded submissions carry no files: a production ready file is uploaded through "Upload", and a submission that must arrive with a file gets one copyedited file uploaded on its Copyediting entry through "Copyedited Files" › "Upload/Select Files" › "Upload File" before "Send To Production" is recorded on screen. The notice box is read by its level-3 heading: "Notification" on the journal, "Awaiting approval." or "Catalog Management" on the press. A published submission: `published: true` (an OJS issue from the seed, `{volume: 1, number: 2, year: 2014}`); such an article carries no galley, so its assigned editor reads the galley notice on it (OJS2), on the press the seed writes the "Catalog Management" notice the screen's "Publish" writes, and on the preprint server it is the posted state. The roster holds no recommend-only assignment: the flag is set on screen through the Participants row's "Edit" › "Edit Assignment" before the read; a user seeded in `participants[]` is not offered by that submission's "Assign" form, so a scenario that assigns through the form leaves the user out of `participants[]`. Mail reads are scoped by recipient in Mailpit at `http://127.0.0.1:8025`, so an email scenario runs on a scratch context from `POST scenarios/context` with throwaway `users[]`. Never decide on a shared roster submission. Per scenario: 1 a Production seed with `sectioneditor.omar` in `participants` (`sectioneditor.ravi` on the press, whose series is not the monograph's, so the seed's row is his only assignment), flagged recommend-only on screen, and a second seed `published: true`, read as `editor.diana`, `manager.maya` and the flagged Section Editor; 2 a `['sendExternalReview', 'accept']` seed, `editor.diana` uploading one copyedited file first; 3 a scratch journal with throwaway `roles: ['editor']`, `['layoutEditor']` (two accounts) and `['author']`, the submission seeded with the throwaway author as `submitter` and the throwaway editor in `participants` (nobody is auto-assigned on a scratch journal, and the journal's notice shows only to an assigned editor), both Layout Editors assigned on screen, the no-mail control bounded by the second Layout Editor's email arriving; 4 a scratch journal with `['editor']` and `['author']`, the submission seeded at Copyediting the same way, one copyedited file uploaded and "Send To Production" recorded on screen before the test presses "Move To Copyediting"; 5 a Production seed read as `author.alex`, the control as `editor.diana`; 6 a Production seed whose newest version carries one galley, `galleys: [{label: 'PDF', file: <a fixture under apps/ojs/playwright/fixtures/files/>}]`, a key the scenario API does not offer yet (scenarios.md "Field shapes not built yet"; the harness step builds it before the suite runs), beside a second Production seed with none, both read as `editor.diana`; 7 a Production seed with `series: 'monographs'` and `layouteditor.leo` in `participants`, read as `editor.diana`, `manager.maya`, `layouteditor.leo` and `author.alex`, and a second seed `published: true`; 8 a submitted preprint on the preprint server's `publicknowledge` with `sectioneditor.ana` in `participants` (`role: 'sectionEditor'` seeds a Moderator; there is no `recommendOnly` key), flagged on screen, read as `manager.maya` and `sectioneditor.ana`, and a second seed `published: true`; 9 a scratch preprint server with throwaway `roles: ['manager']`, `['sectionEditor']` and `['author']`, one submitted preprint with the throwaway author as `submitter` and the throwaway Moderator in `participants`, and a second with `decisions: ['decline']` for the "Delete" bullet. The recipe is the tooling's: no screen shows it.
 
 <a id="fn-t1"></a>
-**t1** — Live-probed 2026-09-19 (Rules 3a–3c, OJS1; OJS): the assigned Section Editor reads "Notification" / "Assign a user to create galleys using the Assign link in the Participants list." on a submission just sent to production; after "Assign" with "Ready for Production" the box already reads "Awaiting Galleys." on the same page once the "Assign Participant" window closes, and on the next landing; a Layout Editor assigned with the message box empty leaves "Assign a user…" standing, on the same page and relanded; a discussion added from the panel's "Add" (the author as its other participant, no Layout Editor assigned) leaves the old text on the same page and reads "Awaiting Galleys." on the next landing; a galley added on the "Galleys" page ("Add galley" › "Create New Galley" › "Upload a File Ready for Publication") removes the box on the next landing, for the manager too; the galley deleted brings "Awaiting Galleys." back on the next landing. The unassigned manager reads nothing in any state. The press read "Awaiting approval." and the preprint server nothing throughout.
+**t1** — Live-probed 2026-09-19 (Rules 3a–3c, OJS1; OJS): the assigned Section Editor reads "Notification" / "Assign a user to create galleys using the Assign link in the Participants list." on a submission just sent to production; after "Assign" with "Ready for Production" the box already reads "Awaiting Galleys." on the same page once the "Assign Participant" window closes, and on the next landing; a Layout Editor assigned with the message box empty leaves "Assign a user…" standing, on the same page and relanded; a discussion added from the panel's "Add" (the author as its other participant, no Layout Editor assigned) leaves the old text on the same page and reads "Awaiting Galleys." on the next landing; a galley added on the "Galleys" page ("Add galley" › "Create New Galley" › "Upload a File Ready for Publication") removes the box on the next landing, for the manager too; the galley deleted brings "Awaiting Galleys." back on the next landing. The unassigned manager reads nothing in any state. The press read "Awaiting approval." and the preprint server nothing throughout. Live-probed 2026-12-29 on this version: note v3.
 
 <a id="fn-t2"></a>
-**t2** — Live-probed 2026-09-19 (Rule 2; OJS): "Send To Production" recorded on screen on a submission accepted from review and on one accepted without review, and seeded on the same two paths: the assigned Section Editor read "Assign a user to create galleys…" on all four.
+**t2** — Live-probed 2026-09-19 (Rule 2; OJS): "Send To Production" recorded on screen on a submission accepted from review and on one accepted without review, and seeded on the same two paths: the assigned Section Editor read "Assign a user to create galleys…" on all four. Live-probed 2026-12-29 on this version (Rule 2; OJS and OMP): three copyedited files, two ticked on "Select Files": those two listed, each as a new row with its own number; the bubble "Production" and no status box; on the journal "Assign a user…" there, and "Assign a copyeditor…", read before the decision, gone from "Copyediting". A preprint just submitted on the wizard stood at "Production", the menu listing that alone.
 
 <a id="fn-t3"></a>
-**t3** — Live-probed 2026-09-19 (Rule 3d; OMP): the states of note f, read as the assigned Series editor, the unassigned Press Manager, the assigned Layout Editor and Indexer and the Author; published on screen through "Schedule For Publication" › "Title & Abstract" › "Publish". The states after publishing, scheduling, "Unschedule" and "Unpublish" were driven on this version (note f).
+**t3** — Live-probed 2026-09-19 (Rule 3d; OMP): the states of note f, read as the assigned Series editor, the unassigned Press Manager, the assigned Layout Editor and Indexer and the Author; published on screen through "Schedule For Publication" › "Title & Abstract" › "Publish". The states after publishing, scheduling, "Unschedule" and "Unpublish" were driven on this version (note f). Live-probed 2026-12-29 on this version (Rule 3d, OMP1, OMP2; OMP): "Awaiting approval." for the administrator, the manager, the Editor, the Production and Series editor, the four assistants, the Author, the Volume editor, the Chapter Author and the Translator; neither text in Submission or Copyediting, nor after "Back To Copyediting", when the entry read "The Production stage has not yet been initiated." alone; "Catalog Management" from the first scheduling or publishing, after "Unschedule" and "Unpublish" too.
 
 <a id="fn-t4"></a>
-**t4** — Live-probed 2026-09-19 (Rule 4; OJS and OMP): the findings of note e; the notice unchanged before and after two uploads and two deletions, on the same page and relanded.
+**t4** — Live-probed 2026-09-19 (Rule 4; OJS and OMP): the findings of note e; the notice unchanged before and after two uploads and two deletions, on the same page and relanded. Live-probed 2026-12-29 on this version: note v5.
 
 <a id="fn-t7"></a>
-**t7** — Live-probed 2026-09-19 (Rule 9; OPS): the decline of note h; the assigned Moderator's entry offering "Post the preprint" and "Decline Submission" while queued and "Post the preprint" and "Revert Decline" while declined.
+**t7** — Live-probed 2026-09-19 (Rule 9; OPS): the decline of note h; the assigned Moderator's entry offering "Post the preprint" and "Decline Submission" while queued and "Post the preprint" and "Revert Decline" while declined. Live-probed 2026-12-29 on this version (Rules 9 and 10, Actors rows 6 and 7, the decisions' side effects; OPS): both decisions recorded by the Moderator and by the unassigned manager, the texts verbatim; the bubble "Declined", the preprint under "Declined" for the manager and the administrator, and for the Moderator no such view, the preprint gone from "Assigned to me" and the view's typed address landing there; "Revert Decline" and "Post the preprint" for the Moderator, "Delete" too for the manager and the administrator, "Post the preprint" alone for the recommend-only Moderator; the workflow landing on "Title & Abstract"; after the revert the bubble "Production" and the queued buttons. One email to the authors for each decision, and with "Skip this email" neither the email nor its log line. With no Author among the participants: note v7.
 
 <a id="fn-t8"></a>
-**t8** — Live-probed 2026-09-19 (Rule 11, Actors row 8; OPS): the offers, the dialog and the aftermath of note i, on two servers.
+**t8** — Live-probed 2026-09-19 (Rule 11, Actors row 8; OPS): the offers, the dialog and the aftermath of note i, on two servers. Live-probed 2026-12-29 on this version (Rule 11, Actors row 8; OPS): "Delete" for the unassigned manager, a manager assigned as Preprint Server Manager and the administrator, who held that role on the server; none for a manager assigned only as Moderator or who was only the Author, none for the Moderator, and none on a queued or posted preprint. "Cancel" and Escape kept the entry; "Confirm" removed the preprint and its records and emailed nobody.
 
 <a id="fn-t9"></a>
-**t9** — Live-probed 2026-09-19 (Actors row 6, A1; OPS, two servers): the recommend-only Moderator of note h opened the preprint to the panels and "Post the preprint" alone, with no error dialog.
+**t9** — Live-probed 2026-09-19 (Actors row 6, A1; OPS, two servers): the recommend-only Moderator of note h opened the preprint to the panels and "Post the preprint" alone, with no error dialog. Live-probed 2026-12-29 on this version: note v4.
 
 <a id="fn-v1"></a>
-**v1** — to drive: as each of these, open the "Production" entry of a submission at Production from the editorial dashboard, on a journal and a press: a Production editor not assigned to it; a Production editor assigned to it; a Journal Manager assigned to it only as its Copyeditor; an assigned Copyeditor. Record the headings, the buttons and any no-access box: does the unassigned Production editor get the Journal Manager's screen, and do the manager assigned as Copyeditor and the Copyeditor get "You don't currently have access to that stage of the workflow." and none of the panels? On a preprint server, as the assigned Editorial Board Member: the "Error" dialog and the list behind it. As Translator (a press: Volume editor and Chapter Author too): refused by the editorial dashboard, and which panels from My Submissions? Code: notes a and b.
+**v1** — Live-probed 2026-12-29 on this version (Actors preamble, row 1; OJS, OMP, OPS): the unassigned Journal Manager, Editor and Production editor got the panels and both buttons; a Journal Manager and an Editor assigned only as Copyeditor, and an assigned Copyeditor, Marketing and sales coordinator and Funding coordinator, read "You don't currently have access to that stage of the workflow." and no panel; an unassigned Section Editor or assistant got the "Error" dialog "The current role does not have access to this operation.". The assigned Editorial Board Member on the preprint server got that dialog, with "Assigned to me (1)" behind it. Translator, Volume editor, Chapter Author and Author were refused by the editorial dashboard and got the author view from My Submissions. A Journal Manager and an Editor who were only the Author got, by the dashboard address, "Error / You are not allowed to access these files. / OK" over the panels, no "Upload" and no "Assign", and "Back To Copyediting" ending on the refusal the body quotes; a Preprint Server Manager in the same place got no such dialog, and "Decline Submission" and "Revert Decline" ended on that refusal. A Production editor who is only the Author was not driven. A Journal Manager and a Press Manager assigned in that role were not on the "Participants" panel, a Preprint Server Manager was; that assignment was a seeded one, since "Assign" does not offer the role on a journal or press. Code: notes a and b.
 
 <a id="fn-v2"></a>
-**v2** — to drive: as the assigned Section Editor and as the unassigned manager, open the "Production" entry on a journal, a press and a preprint server. Record the order from the top of the main column (is "Current Submission Language: {language}" the first line, then the notice box, "Production Ready Files" with its description, "Production Discussions"?), the heading of the discussions panel on a preprint server ("Discussions"?), and where the buttons stand (at the top of the right-hand column, above "Participants"?), their labels ("Schedule For Publication", "Back To Copyediting"; "Post the preprint", "Decline Submission") and which one is highlighted. Is "Preview" in the header? Code: note a.
+**v2** — Live-probed 2026-12-29 on this version (Rule 1; OJS, OMP, OPS), as the assigned Section Editor (Moderator) and the unassigned manager: from the top "Current Submission Language: {language}", the notice box where there is one, "Production Ready Files" with its description, "Production Discussions"; at the top of the right-hand column "Schedule For Publication", highlighted, "Back To Copyediting", then "Participants". The preprint server: "Discussions" and "Participants" alone, with "Post the preprint" highlighted and "Decline Submission". "Preview" stood in the header for the editorial roles and not for the Author. Code: note a.
 
 <a id="fn-v3"></a>
-**v3** — to drive: on a journal, as an editor assigned to a submission at Production with no galley, record the notice box on the same page and again after opening the workflow anew, after each of: a Layout Editor assigned with the message left empty; one assigned with "Ready for Production"; on another submission, a discussion added with "Add discussion" and no Layout Editor assigned, then that discussion deleted; a galley added on the "Galleys" page, then deleted. Which of them change the box at once and which only when the workflow is next opened? Also: does an editor assigned at Production with the message left empty read a notice at all? Code: note d; *Discussions*, note td38, saw the panel's half on this version.
+**v3** — Live-probed 2026-12-29 on this version (Rules 3 to 3c, Actors row 2, OJS1, OJS3, OJS4; OJS): "Assign a user to create galleys…" for the assigned Section Editor, Guest Editor, Editor and Production editor, and nothing for the unassigned administrator, manager, Editor and Production editor, for an assigned Journal Manager or for an assistant. A Layout Editor assigned with an empty message left it; each predefined message and own words turned it to "Awaiting Galleys.", "Ready for Production" on the same page. A discussion of the Author alone, saved in the panel, left the old text on that page and turned it once "Production" was pressed again in the menu; one of two deleted kept "Awaiting Galleys."; the last one deleted brought "Assign a user…" back in the same delayed way. A galley added on "Galleys" removed the box and its deletion brought it back, seen on return to "Production"; a galley whose upload window was closed after "Create New Galley", so with no file, and one naming a remote address removed it too. With version 1 published with a galley and version 2's galley deleted, the box stood. A second Section Editor and an Editor assigned with an empty message read nothing, also after another empty assignment, and "Awaiting Galleys." after the next discussion; an Editor assigned with a message read that at once. An Editor removed with "Remove" went on reading "Awaiting Galleys." after the last discussion was deleted, when the assigned Section Editor read "Assign a user…" again.
+The "—" rows: with one, two and three of them listed the box still read "Assign a user…"; in both runs it turned to "Awaiting Galleys." with no saved discussion on the landing after a reload whose own new row had not stayed. That the removal of that row is what updated the box is read in the code, not on the screen: `QueriesGridHandler::deleteQuery()` calls `updateNotification()`, which finds the rows still there. *Discussions* saw the same after the last saved discussion was deleted beside a "—" row (its note td38). Code: note d.
 
 <a id="fn-v4"></a>
-**v4** — to drive: on a journal and a press, tick "This participant is only allowed to recommend an editorial decision…" for the assigned Section Editor, then open "Production" as that person, with and without a deciding editor beside them. Are "Upload", "Schedule For Publication" and "Assign" there, with no "Back To Copyediting" and no "Recommend…" control, and does a journal show them the notice box? On a preprint server the same for the Moderator: "Post the preprint" alone? Code: note c.
+**v4** — Live-probed 2026-12-29 on this version (Actors rows 2, 5 and 6, A1; OJS, OMP, OPS): a Section Editor limited to recommendations, beside a deciding editor and alone, and an Editor and a Production editor limited the same way, got the panels, "Upload" (a file uploaded), "Schedule For Publication" and "Assign", no "Back To Copyediting" and no "Recommend…" control, and on the journal the notice box; the Moderator the panels and "Post the preprint" alone. Code: note c.
 
 <a id="fn-v5"></a>
-**v5** — to drive: as the Section Editor and as the Layout Editor, on a journal and a press, open the menu of a row in "Production Ready Files", for a Word file, a Markdown file and a PDF. Is it "Edit", "More Information" and "Delete", in this order and nothing else, for each file and for the Journal Manager too? Code: note e.
+**v5** — Live-probed 2026-12-29 on this version (Rule 4, Actors row 3; OJS and OMP): the row menu was "Edit", "More Information", "Delete", in this order and nothing else, for a Word, a Markdown and a PDF file, as the administrator, the Journal or Press Manager, the Editor, the Production, Section and Guest Editor, the Designer, Indexer, Layout Editor and Proofreader; the wizard, the download by the file's name, the zip and the "Delete" dialog as the body has them; the notice the same before and after uploads and deletions. Code: note e.
 
 <a id="fn-v6"></a>
-**v6** — to drive: in each app, as the manager, the assigned Section Editor (Moderator) and the assigned Layout Editor, press "Schedule For Publication" ("Post the preprint") on "Production": which page opens, under which version, with which status line and publishing buttons? Then select "Production" again: is everything as before? With two versions, choose Version 1 under "All Versions" on "Title & Abstract", select "Production" and press the button: does the page show Version 1, and Version 2 after the workflow is opened anew? On a submission in Copyediting, and on one sent back from Production: is the button absent from "Production"? Code: note k.
+**v6** — Live-probed 2026-12-29 on this version (Rule 6, Actors row 4; OJS, OMP, OPS): pressed as every role of the editorial view, the button opened "Title & Abstract" ("Publication: Title & Abstract"; "Preprint: …") and "Production" was as before, with no line in the Activity Log. The landing offered "Schedule For Publication" (OJS), "Publish" (OMP) or "Post" (OPS) to the administrator, the manager and the Editor; to the Section Editor or Moderator, the recommend-only editor and the Layout Editor none of these, though "Save" and "All Versions" stood there (not pressed: *Publish, schedule & versions*). It showed Version 2 on opening, Version 1 after that was chosen under "All Versions", and Version 2 again after a reload. The button was absent in Submission, Review and Copyediting and after a return. On a preprint server whose section has no abstract word limit stored the landing opens under an "Error" window with a technical message and "OK", its form's request answering 500: that is *[Sections](U17-sections.md)*, "Word Count" (its note td20). Code: note k.
 
 <a id="fn-v7"></a>
-**v7** — to drive: on a journal and a press, as the assigned Section Editor, press "Back To Copyediting" and record it. The wizard's heading and its pages (is "Notify Authors" the only one?), the closing window's title and text, then the bubble, the two file lists, the buttons ("Send To Production" and "Cancel Copyediting"?) and any notice box on "Copyediting". Repeat on a scheduled submission: does it stay "Scheduled"? Code: note g.
+**v7** — Live-probed 2026-12-29 on this version (Rules 7, 7a, 9 and 10; OJS and OMP, the decisions of Rules 9 and 10 on OPS): one page, "Notify Authors", and the closing window as quoted; the bubble "Copyediting", both lists with the same files, "Send To Production" and "Cancel Copyediting" offered, no notice box; a scheduled submission still "Scheduled" after the return. With the Author taken off by "Remove", each of the three decisions opened with no page, only "Cancel" and "Record Decision"; no email arrived, the Activity Log had no email line, and the closing text was the same. Code: note g.
 
 <a id="fn-v8"></a>
-**v8** — to drive: after v7, and on a submission in Copyediting never sent to production, open "Production" as the Section Editor, the manager and the Layout Editor. Is it the language line, the box "The Production stage has not yet been initiated." and "Participants" alone, with no button, no file list and no discussions panel, and who gets "Assign"? Then "Send To Production" with one newly uploaded copyedited file: are the earlier files back beside the new row? Code: notes a and g.
+**v8** — Live-probed 2026-12-29 on this version (Rule 7b; OJS and OMP): after the return, and on submissions never sent to production, the language line, the box "The Production stage has not yet been initiated." and "Participants" alone, with "Assign" for the manager, the Editor and the Section Editor and not for the Layout Editor; after the next "Send To Production" the earlier row with its number and the newly ticked files as new rows. Code: notes a and g.
 
 <a id="fn-v9"></a>
-**v9** — to drive: publish a submission from Production in each app and open "Production" as the manager, the assigned Section Editor (Moderator) and the Layout Editor. Record the box above the panels, what stands between it and the file list, and the buttons: a journal "Schedule For Publication" alone; a press that and "Back To Copyediting", and what recording it ends on; a preprint server "Post the preprint" alone? Then "Unpublish" ("Unpost") and read the buttons again. Then a journal article and a monograph published while in Copyediting: does "Production" read "The Production stage has not yet been initiated." with no button? Code: notes c and k.
+**v9** — Live-probed 2026-12-29 on this version (Rules 8 to 8c, OJS2; OJS, OMP, OPS), as the manager, the Editor, the Section Editor (Moderator), the recommend-only editor and the Layout Editor: "Submission published." above the panels; the journal "Schedule For Publication" alone; the press both buttons for the deciding editors, the decision refused with the "Error" dialog the body quotes and the monograph unchanged; the preprint server "Post the preprint" alone. On a published article with no galley the assigned editors read "Assign a user to create galleys…" under the status box, and the unassigned manager and the Layout Editor had the file list directly under it. "Unpublish" and "Unpost" brought the buttons back. Published while in Copyediting: "The Production stage has not yet been initiated." and no button. Code: notes c and k.
 
 <a id="fn-v10"></a>
-**v10** — to drive: in each app, press "Assign" on "Production" as the manager. The window's title, the roles its role filter lists, the label over the drop-down of messages and its entries in order, the first one blank. Is the preprint server's second entry "Editor Assigned", and are its managers among the roles? Code: note j.
+**v10** — Live-probed 2026-12-29 on this version (Actors row 9; OJS, OMP, OPS): the title "Assign Participant", the drop-down's label, its blank first entry and the messages in the order the body gives; the roles without Journal or Press Manager, and with Preprint Server Manager on the preprint server, whose second message is "Editor Assigned". Code: note j.
 
 <a id="fn-v11"></a>
-**v11** — to drive: as the Author, from My Submissions, open "Production" on a journal and a press, at Production and before it is reached: is it the language line and "Production Discussions" (on a press the notice box between them), and before that the line and "The Production stage has not yet been initiated." alone? On a preprint server: the entries of the side menu in order, the last one's name ("Discussions"?), its panel's add control ("Add discussion"?), and the same pages after "Decline Submission". Code: note l.
+**v11** — Live-probed 2026-12-29 on this version (Rule 12; OJS, OMP, OPS), as the Author from My Submissions: the language line and "Production Discussions", on the press the "Awaiting approval." box between them; in Submission, Review and Copyediting the line and "The Production stage has not yet been initiated." alone. The preprint server's menu "Title & Abstract", "Contributors", "Metadata", "References", "Galleys", "Discussions", the last with "Add discussion"; after "Decline Submission" the same pages by the address, under "Declined" and "Status: Unposted", the preprint gone from "Active submissions", and no Tasks row. Code: note l.
 
 <a id="fn-v12"></a>
-**v12** — to drive: after "Back To Copyediting", once with the email sent and once with "Skip this email": the author's mail (subject "Your submission has been sent back to copyediting"?) and the new Activity Log lines, with the name they carry. Code: notes g, o and p.
+**v12** — Live-probed 2026-12-29 on this version (Side effects, "Back To Copyediting"; OJS and OMP): the email from the deciding editor to the Author with the subject quoted, none to the other editors, and both log lines under the editor's name; with "Skip this email" the first line alone, under the manager's name, and no email. Code: notes g, o and p.
 
 <a id="fn-v13"></a>
-**v13** — to drive: on a journal, as the assigned editor, assign one Layout Editor with "Ready for Production" and a second with the message left empty. For the first: the email's sender, subject ("Submission {id} is ready for production at {initials}"?) and last lines, with where their links lead; the rows of their Tasks panel, word for word; the name of the new row in "Production Discussions", and whether it is listed before the page is loaded again. For the second: no email and no Tasks row? Then send "Galleys Complete" back with "Notify", add a galley and publish: is the layout task still in the Tasks panel, and does its "Delete" remove it? Code: note j.
+**v13** — Live-probed 2026-12-29 on this version (Side effects, "Ready for Production"; A2, A6; OJS and OMP): the email from the assigning editor, "Submission {id} is ready for production at {initials}", ending "Reply to this comment at #{id} Author" with one author and "#{id} Author et al." with two and with three (the further authors added in the database), then "or unsubscribe"; for a Layout Editor and an Indexer the "#{id} …" link opened the workflow at "Production". Two Tasks rows as quoted; the discussion not listed on the page the message was sent from and listed under the email's subject when the workflow was opened again. "Galleys Complete" was emailed and logged; the layout task was still there after it, after a galley and after publishing, and "Delete" removed it with no question, the discussion row staying. A Layout Editor assigned with the message empty had no email and no row. As a Translator the task and the email's link both ended on "The current role does not have access to this operation.", and the "{editor} started a discussion" row opened the stage in My Submissions. Code: note j.
 
 <a id="fn-v14"></a>
-**v14** — to drive: on a press, assign an Indexer with "Index Requested": the email's subject ("Request Index"?) and the Tasks rows; then have the Indexer send "Index Completed" with "Notify": the subject ("Index Galleys Complete"?), and is the index task still there? Code: note j.
+**v14** — Live-probed 2026-12-29 on this version (Side effects, "Index Requested"; A2; OMP): the email "Request Index" and the index task; "Index Completed" sent with "Notify" arrived as "Index Galleys Complete", and the index task was still there. Code: note j.
 
 <a id="fn-v15"></a>
-**v15** — to drive: in each app, as the manager, on Settings › Users & Roles › Roles, read the "Production" column. Are the boxes of the Journal Manager, the Editor and the Production editor greyed, which of them are ticked, and what does "Edit" on the Journal Manager's row show under "Stage Assignment"? Which roles have the box ticked by default? Tick the Copyeditor's box in the list: the message, the assigned Copyeditor's "Production" entry, and "Copyeditor" in the "Assign" form; untick it again. Code: note b.
+**v15** — Live-probed 2026-12-29 on this version (Settings bullet 1; OJS, OMP, OPS): the defaults the body lists, on made and seeded contexts alike. Greyed in the "Production" column: Journal and Press Manager, unticked; Editor and Production editor, and on the preprint server Preprint Server Manager, ticked; Reader and the reviewer roles, unticked. The "Edit" forms of Journal and Press Manager, Editor, Production editor and Preprint Server Manager had no "Stage Assignment"; Reader's and a reviewer role's were not opened. Copyeditor (OPS: Editorial Board Member) ticked in the list and in the form: the message, the panels and the role in "Assign"; unticked, both reverted. Layout Editor (OJS, OMP), Moderator and Editorial Board Member (OPS) unticked in the list, Production being their only stage: the "Error" dialog and no workflow, and access again once ticked; unticked in the form: "Your changes have been saved.", the box ticked again and the access unchanged. Code: note b.
 
 <a id="fn-v16"></a>
-**v16** — to drive: on a journal and a press, as the manager, open Settings › Workflow › "Emails" › "Add and edit templates": is "Submission Sent Back to Copyediting" listed, and with which subject? Change the subject, then press "Back To Copyediting": is the changed one prefilled on "Notify Authors"? Code: note p.
+**v16** — Live-probed 2026-12-29 on this version (Settings bullet 2; OJS, OMP, OPS): "Submission Sent Back to Copyediting" listed on the journal and press, the two decline emails on the preprint server, with the subjects the body quotes; an edited subject and body prefilled "Notify Authors", and on the preprint server the author received them as edited. Code: note p.
 
 <a id="fn-v17"></a>
-**v17** — to drive: on the same page open "Discussion (Production)": are the predefined messages of Actors row 9 listed there? Change the subject and the body of "Ready for Production" and choose it in the "Assign" form: is the body prefilled in "Message", and is the subject that of the assignee's email and the name of the discussion? Code: notes j and p.
+**v17** — Live-probed 2026-12-29 on this version (Settings bullet 3; OJS, OMP, OPS): the predefined messages of Actors row 9 listed under "Discussion (Production)"; an edited body prefilled "Message", and the edited subject was the email's subject and the discussion's name. Code: notes j and p.
 
 <a id="fn-a1"></a>
-**f-a1** — Note c: `checkDecisionPermissions()` grants no decision to a recommend-only user on this stage; the review stages' recommendation controls are absent from `[WORKFLOW_STAGE_ID_PRODUCTION]`; the "Upload", "Schedule For Publication" and "Assign" offers are notes e, k and j. Live-probed 2026-09-19: the panels, the three offers and no decision button on OJS and OMP, beside a deciding editor and alone, the OJS entry also carrying the "Assign a user to create galleys…" notice; on OPS the panels and "Post the preprint" alone. This version's drive is note v4.
+**f-a1** — Note c: `checkDecisionPermissions()` grants no decision to a recommend-only user on this stage; the review stages' recommendation controls are absent from `[WORKFLOW_STAGE_ID_PRODUCTION]`; the "Upload", "Schedule For Publication" and "Assign" offers are notes e, k and j. Live-probed 2026-09-19: the panels, the three offers and no decision button on OJS and OMP, beside a deciding editor and alone, the OJS entry also carrying the "Assign a user to create galleys…" notice; on OPS the panels and "Post the preprint" alone. Live-probed 2026-12-29 on this version: note v4; the Lean's Journal Manager is the unassigned one of note v1.
 
 <a id="fn-a2"></a>
-**f-a2** — `PKPStageParticipantNotifyForm.php` creates `NOTIFICATION_TYPE_LAYOUT_ASSIGNMENT` on `LAYOUT_REQUEST` and `NOTIFICATION_TYPE_INDEX_ASSIGNMENT` on `INDEX_REQUEST`; its `LAYOUT_COMPLETE` and `INDEX_COMPLETE` branches only log, although the comment above the switch reads "remove the INDEX_ and LAYOUT_ tasks if a user has sent the appropriate _COMPLETE email"; no code path deletes the rows. Live-probed 2026-09-19: the task survived "Galleys Complete", a galley and publishing on both apps, the index task the same on the press; only the panel's "Delete" removed it. This version's drive is notes v13 and v14.
+**f-a2** — `PKPStageParticipantNotifyForm.php` creates `NOTIFICATION_TYPE_LAYOUT_ASSIGNMENT` on `LAYOUT_REQUEST` and `NOTIFICATION_TYPE_INDEX_ASSIGNMENT` on `INDEX_REQUEST`; its `LAYOUT_COMPLETE` and `INDEX_COMPLETE` branches only log, although the comment above the switch reads "remove the INDEX_ and LAYOUT_ tasks if a user has sent the appropriate _COMPLETE email"; no code path deletes the rows. Live-probed 2026-09-19: the task survived "Galleys Complete", a galley and publishing on both apps, the index task the same on the press; only the panel's "Delete" removed it. Live-probed 2026-12-29 on this version: notes v13 and v14.
 
 <a id="fn-a3"></a>
-**f-a3** — `lib/pkp/classes/decision/Repository.php::getSubmissionNotificationTypes()` returns the notice pairs for `Decision::ACCEPT` and `Decision::SEND_TO_PRODUCTION` only; `Decision::BACK_FROM_PRODUCTION` falls through to an empty list, so nothing recomputes the notices until something else on that stage does (note d). Live-probed 2026-09-19: after the return the Copyediting entry showed no "Notification" box to the assigned Section Editor or the manager, on the skip-review path and on a submission that had read "Assign a copyeditor…" before "Send To Production". This version's drive is note v7.
+**f-a3** — `lib/pkp/classes/decision/Repository.php::getSubmissionNotificationTypes()` returns the notice pairs for `Decision::ACCEPT` and `Decision::SEND_TO_PRODUCTION` only; `Decision::BACK_FROM_PRODUCTION` falls through to an empty list, so nothing recomputes the notices until something else on that stage does (note d). Live-probed 2026-09-19: after the return the Copyediting entry showed no "Notification" box to the assigned Section Editor or the manager, on the skip-review path and on a submission that had read "Assign a copyeditor…" before "Send To Production". Live-probed 2026-12-29 on this version (OJS and OMP), on submissions with no copyedited file: the assigned Section Editor and Editor read "Assign a copyeditor…", or "Awaiting Copyedits." once a Copyeditor had been assigned with "Request Copyedit", before "Send To Production", and nothing after the return; an assignment there with the message empty brought nothing, and a Copyeditor assigned with "Request Copyedit" brought "Awaiting Copyedits." at once. With a file in "Copyedited Files" no notice stood before or after. A discussion added or a participant removed after a return was not driven.
+Issue report: [pkp-e2e#560](https://github.com/pkp/e2e/issues/560) ([docs/issues/U71-OMP10-copyediting-no-assign-copyeditor-notice.md](../../../../docs/issues/U71-OMP10-copyediting-no-assign-copyeditor-notice.md)), shared with [Copyediting stage A6](U32-copyediting-stage.md#a6).
 
 <a id="fn-a5"></a>
-**f-a5** — to drive: open "Production" on a scheduled submission, a published one and a posted preprint, as the manager and as the assigned Section Editor (Moderator), and press "Schedule For Publication" ("Post the preprint"): the "Status:" line of the page that opens and the buttons on its right ("Unschedule"; "Unpublish" and "Create New Version"; "Unpost" and "Create New Version"; none for the Section Editor)? Code: note k; the button tests the active stage only, and publishing, posting and scheduling do not change the stage. Live-probed 2026-12-24 (scheduled, all three apps; published, OJS and OMP): the button offered, the landing "Status: Scheduled" with "Unschedule" or "Status: Published" with "Unpublish" for the manager, neither for the editor.
+**f-a5** — Note k: the button tests the active stage only, and publishing, posting and scheduling do not change the stage. Live-probed 2026-12-24 (scheduled, all three apps; published, OJS and OMP): the button offered, the landing "Status: Scheduled" with "Unschedule" or "Status: Published" with "Unpublish" for the manager, neither for the editor. Live-probed 2026-12-29 on this version (all three apps): scheduled, "Status: Scheduled" with "Unschedule" for the manager and the Editor; published, "Status: Published" with "Unpublish" and "Create New Version"; posted, "Status: Posted" with "Unpost" and "Create New Version"; for the Section Editor or Moderator none of these.
+
+<a id="fn-a6"></a>
+**f-a6** — `PKPNotificationManager::getNotificationUrl()` sends `NOTIFICATION_TYPE_LAYOUT_ASSIGNMENT` to `dashboard/editorial` with `workflowSubmissionId`, whoever the recipient is; `NOTIFICATION_TYPE_INDEX_ASSIGNMENT` and `NOTIFICATION_TYPE_COPYEDIT_ASSIGNMENT` share the branch. A Translator is `ROLE_ID_AUTHOR` (note b), which that page refuses. Live-probed 2026-12-29 on this version (OJS and OMP): note v13. Volume editor, Chapter Author and the index task were not driven for such a role.
 
 <a id="fn-ojs1"></a>
-**f-ojs1** — `PKPEditingProductionStatusNotificationManager::updateNotification()`, the `WORKFLOW_STAGE_ID_PRODUCTION` branch (note d): the "production user assigned" test is whether a `PKP\query\Query` exists for the submission at that stage; no stage-assignment or user-group check enters it. Live-probed 2026-09-19 (note t1): the empty-message assignment kept "Assign a user…", the discussion alone read "Awaiting Galleys.". On this version *Discussions* saw the first discussion saved move the box, whoever its participants (its note td38).
+**f-ojs1** — `PKPEditingProductionStatusNotificationManager::updateNotification()`, the `WORKFLOW_STAGE_ID_PRODUCTION` branch (note d): the "production user assigned" test is whether a `PKP\query\Query` exists for the submission at that stage; no stage-assignment or user-group check enters it. Live-probed 2026-09-19 (note t1): the empty-message assignment kept "Assign a user…", the discussion alone read "Awaiting Galleys.". On this version *Discussions* saw the first discussion saved move the box, whoever its participants (its note td38). Live-probed 2026-12-29 on this version: note v3.
 
 <a id="fn-ojs2"></a>
-**f-ojs2** — Note d: `updateNotification()` tests the latest publication's representations and the stage's discussions and never the publication's status, and the "Production" entry of a published submission mounts the same box. Live-probed 2026-09-19 on OJS, two seeded published articles (`published: true` seeds no galley): the assigned Section Editor read "Notification" / "Assign a user to create galleys using the Assign link in the Participants list." between "Submission published." and the file list, and again after "Unpublish" on screen; the unassigned manager read none. Publishing a galley-less article on screen, rather than by seed, was not driven. This version's drive is note v9.
+**f-ojs2** — Note d: `updateNotification()` tests the latest publication's representations and the stage's discussions and never the publication's status, and the "Production" entry of a published submission mounts the same box. Live-probed 2026-09-19 on OJS, two seeded published articles (`published: true` seeds no galley): the assigned Section Editor read "Notification" / "Assign a user to create galleys using the Assign link in the Participants list." between "Submission published." and the file list, and again after "Unpublish" on screen; the unassigned manager read none. Live-probed 2026-12-29 on this version (OJS), on a seeded article and on one scheduled and published on screen: the assigned Section Editor read the notice while it was scheduled, after "Unschedule", while it was published and after "Unpublish"; note v9 for the other roles.
+
+<a id="fn-ojs3"></a>
+**f-ojs3** — Note d: the "Assign" form updates the notices only through its message (`PKPStageParticipantNotifyForm::sendMessage()`); an assignment saved without one writes no row for the new editor. Live-probed 2026-12-29 on this version (OJS), a second Section Editor and an Editor: note v3. A Production editor and a Guest Editor were not driven.
+
+<a id="fn-ojs4"></a>
+**f-ojs4** — Note d: `StageParticipantGridHandler::deleteParticipant()` deletes the assignment first and then calls `updateNotification()`, which walks the assignments left, so the removed person's row is never deleted. Live-probed 2026-12-29 on this version (OJS): note v3. Whether a galley clears it was not driven.
 
 <a id="fn-omp1"></a>
-**f-omp1** — Note f: the press's box asks for the approve-submission pair, the journal's for the editing-production pair, and `PKPApproveSubmissionNotificationManager` writes its rows with no user id. Live-probed 2026-09-19 (note t3): every role's view on the unpublished monograph, the author's included; "Catalog Management" after publishing on screen and on a seed-published monograph.
+**f-omp1** — Note f: the press's box asks for the approve-submission pair, the journal's for the editing-production pair, and `PKPApproveSubmissionNotificationManager` writes its rows with no user id. Live-probed 2026-09-19 (note t3): every role's view on the unpublished monograph, the author's included; "Catalog Management" after publishing on screen and on a seed-published monograph. Live-probed 2026-12-29 on this version: note t3.
 
 <a id="fn-omp2"></a>
-**f-omp2** — Note f: `PKPApproveSubmissionNotificationManager::updateNotification()` decides by the current publication's `datePublished`, and `lib/pkp/classes/publication/Repository.php::unpublish()` sets the status and leaves the date, so the call on unpublish keeps `NOTIFICATION_TYPE_VISIT_CATALOG`. Driven on this version 2026-12-24 (*Publish, schedule & versions*, note w): "Catalog Management" after "Unpublish", after "Unschedule" and after the date was emptied; seen on it 2026-12-23 too, in passing, during the drive of *Workflow screen & stage access*. Live-probed 2026-09-19 on OMP, two monographs: after "Unpublish" the assigned Series editor, the unassigned Press Manager and the author read "Catalog Management" with the bubble back at "Production".
+**f-omp2** — Note f: `PKPApproveSubmissionNotificationManager::updateNotification()` decides by the current publication's `datePublished`, and `lib/pkp/classes/publication/Repository.php::unpublish()` sets the status and leaves the date, so the call on unpublish keeps `NOTIFICATION_TYPE_VISIT_CATALOG`. Driven on this version 2026-12-24 (*Publish, schedule & versions*, note w): "Catalog Management" after "Unpublish", after "Unschedule" and after the date was emptied; seen on it 2026-12-23 too, in passing, during the drive of *Workflow screen & stage access*. Live-probed 2026-09-19 on OMP, two monographs: after "Unpublish" the assigned Series editor, the unassigned Press Manager and the author read "Catalog Management" with the bubble back at "Production". Live-probed 2026-12-29 on this version: note t3; publishing again made the text right.
 Issue report: [pkp-e2e#744](https://github.com/pkp/e2e/issues/744) ([docs/issues/U70-A6-unpublished-book-notice-still-approved.md](../../../../docs/issues/U70-A6-unpublished-book-notice-still-approved.md)), shared with [Catalog management A6](U70-catalog-management.md#a6).
 
 <a id="fn-ops1"></a>
-**f-ops1** — Notes a, d and m: `workflowConfigEditorialOPS.js` mounts no `FileManager` at Production and `WorkflowNotificationDisplay.vue` has no request on OPS; `PublicationConfig.galleys` mounts `GalleyManager`. Live-probed 2026-09-19 (note m): the entry with one table, the discussions, "Participants" and no notice heading, for the manager and the assigned Moderator; the "Galleys" page under "Preprint" offering "Add galley"; the journal and press entries with "Production Ready Files" beside the discussions as the control. This version's drive is note v2.
+**f-ops1** — Notes a, d and m: `workflowConfigEditorialOPS.js` mounts no `FileManager` at Production and `WorkflowNotificationDisplay.vue` has no request on OPS; `PublicationConfig.galleys` mounts `GalleyManager`. Live-probed 2026-09-19 (note m): the entry with one table, the discussions, "Participants" and no notice heading, for the manager and the assigned Moderator; the "Galleys" page under "Preprint" offering "Add galley"; the journal and press entries with "Production Ready Files" beside the discussions as the control. Live-probed 2026-12-29 on this version: notes v2 and m.
 
 <a id="fn-ops2"></a>
-**f-ops2** — `ops/classes/decision/types/RevertDecline.php` inherits `RevertInitialDecline::getCompletedMessage()`, which reads `editor.submission.decision.revertInitialDecline.completed.description` ("…is now active in the submission stage…", lib/pkp's `submission.po`, no OPS override), and the mailable's name key `mailable.decision.revertInitialDecline.notifyAuthor.name` ("Reinstate Submission Declined Without Review", lib/pkp's `manager.po`, no OPS override; OPS overrides the decline mailable's name to "Submission Declined" and its description, but not this one). Live-probed 2026-09-19: the closing text verbatim; Settings › Workflow › Emails listing "Reinstate Submission Declined Without Review" with the description "This email notifies the author that a previous decision to decline their submission without review is being reverted." and "Submission Declined" with "This email notifies the author that their preprint has been declined and will not be posted.". The texts are the same on this version.
+**f-ops2** — `ops/classes/decision/types/RevertDecline.php` inherits `RevertInitialDecline::getCompletedMessage()`, which reads `editor.submission.decision.revertInitialDecline.completed.description` ("…is now active in the submission stage…", lib/pkp's `submission.po`, no OPS override), and the mailable's name key `mailable.decision.revertInitialDecline.notifyAuthor.name` ("Reinstate Submission Declined Without Review", lib/pkp's `manager.po`, no OPS override; OPS overrides the decline mailable's name to "Submission Declined" and its description, but not this one). Live-probed 2026-09-19: the closing text verbatim; Settings › Workflow › Emails listing "Reinstate Submission Declined Without Review" with the description "This email notifies the author that a previous decision to decline their submission without review is being reverted." and "Submission Declined" with "This email notifies the author that their preprint has been declined and will not be posted.". Live-probed 2026-12-29 on this version (OPS): the closing text recorded by the Moderator and by the manager, the template's name and the "undergo further review" request on "Notify Authors", the name and description on Settings › Workflow › "Emails", and the email the author received, all as the entry has them.
 Issue report: [pkp-e2e#916](https://github.com/pkp/e2e/issues/916) ([docs/issues/U33-OPS2-preprint-revert-decline-names-submission-stage.md](../../../../docs/issues/U33-OPS2-preprint-revert-decline-names-submission-stage.md)).
 
 <a id="fn-ops3"></a>
-**f-ops3** — Note h: the OPS `getActionItems` guards the shortcut with `getActiveStage(submission).id === WORKFLOW_STAGE_ID_PRODUCTION` only, and `Decline` sets `STATUS_DECLINED` without a stage change. Live-probed 2026-09-19: on a declined preprint the manager's entry offered "Post the preprint" beside "Revert Decline" and "Delete", and pressing it landed on "Preprint: Title & Abstract" with "Status: Unposted" and "Post"; nothing posted. The Moderator's landing on the same page, deciding or recommend-only, offered no "Post" (*Publish, schedule & versions*, its A2).
+**f-ops3** — Note h: the OPS `getActionItems` guards the shortcut with `getActiveStage(submission).id === WORKFLOW_STAGE_ID_PRODUCTION` only, and `Decline` sets `STATUS_DECLINED` without a stage change. Live-probed 2026-09-19: on a declined preprint the manager's entry offered "Post the preprint" beside "Revert Decline" and "Delete", and pressing it landed on "Preprint: Title & Abstract" with "Status: Unposted" and "Post"; nothing posted. The Moderator's landing on the same page, deciding or recommend-only, offered no "Post" (*Publish, schedule & versions*, its A2). Live-probed 2026-12-29 on this version (OPS): the same as the manager and the administrator; "Post" there opened "Post the preprint" with the two sentences the entry quotes and no button to post, and the preprint stayed declined. A manager assigned only as Moderator landed without "Post", as the Moderator did, deciding or recommend-only.
 
 ## Reference — entry points & surfaces
 
@@ -1227,5 +1357,5 @@ Issue report: [pkp-e2e#916](https://github.com/pkp/e2e/issues/916) ([docs/issues
 - `lib/pkp/controllers/grid/files/productionReady/ProductionReadyFilesGridHandler.php` (GRID-022, unmounted) · `lib/pkp/controllers/grid/files/proof/ManageProofFilesGridHandler.php` · `templates/controllers/grid/files/proof/manageProofFiles.tpl` · `omp/controllers/grid/catalogEntry/PublicationFormatGridHandler.php` (GRID-023) · `ojs/controllers/grid/articleGalleys/ArticleGalleyGridHandler.php` · `ops/controllers/grid/preprintGalleys/PreprintGalleyGridHandler.php` — the galley-side notice recompute
 - `lib/pkp/api/v1/_submissions/PKPBackendSubmissionsController.php::delete()` · `lib/pkp/classes/submission/Repository.php::canCurrentUserDelete()` · `lib/pkp/api/v1/submissions/PKPSubmissionController.php::submit()` · `omp/classes/publication/Repository.php` (the press notice's triggers)
 - `registry/userGroups.xml` (OJS, OMP, OPS) — stage sets and permission levels · `ops/classes/core/Application.php::getApplicationStages()`
-- Locale: `lib/pkp/locale/en/{editor,submission,notification,emails,manager,common}.po`; `ojs/locale/en/locale.po` (`notification.type.assignProductionUser`, `awaitingRepresentations`); `omp/locale/en/locale.po` (the approval and catalog notices); `ops/locale/en/editor.po` (`editor.submission.schedulePublication` "Post the preprint"); the apps' own `emails.po` and `manager.po` (the predefined messages' subjects and names)
+- Locale: `lib/pkp/locale/en/{editor,submission,emails,manager,common}.po`; `ojs/locale/en/locale.po` (`notification.type.assignProductionUser`, `awaitingRepresentations`); `omp/locale/en/locale.po` (the approval and catalog notices); `ops/locale/en/editor.po` (`editor.submission.schedulePublication` "Post the preprint"); the apps' own `emails.po` and `manager.po` (the predefined messages' subjects and names)
 - App divergence points checked: OMP's editorial config adds no production entry (the journal's roster), its author config adds the notice, and it offers "Back To Copyediting" on a published monograph; OPS's editorial config replaces the primary items and the buttons and inherits the Participants panel; OPS's author config has no stage entry and mounts the discussions under the "Preprint" group; OPS's two decision types subclass lib/pkp's initial-decline pair with the stage changed and inherit their wording (OPS2)
