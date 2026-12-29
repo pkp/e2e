@@ -32,14 +32,20 @@ on the "Roles" tab reads "Journal Manager", "Press Manager" on a press,
 Manager, the Editor and the Production Editor; on a preprint server the
 Preprint Server Manager) while their role has "Permit changes to
 Settings" ticked, and the Site Administrator. Below, "a manager" is any
-of them. Every other role gets the access-denied page there. A Site
-Administrator who holds no manager-level role in the journal reaches the
-page only by typing its address, and the page opens under an "Error"
-dialog, "The current role does not have access to this operation.";
-[Users management](U53-users-management.md) gives the address, which
-differs on a press and a preprint server. The two tabs offer every
-manager the same controls; only the last row of the table depends on
-which manager-level role is signed in. <sup>a</sup>
+of them. Every other role gets the access-denied page there.
+
+A Site Administrator needs no manager-level role on a journal. On a press
+or a preprint server, one who holds none there is offered "Users & Roles"
+in the side menu but gets the access-denied page
+([Journal identity & about pages](U07-journal-identity-and-about-pages.md#a1));
+the page opens for them only at a shorter address, which
+[Users management](U53-users-management.md) gives. For an administrator
+whose only role there is Reader, on any of the three, the page opens
+under an "Error" dialog, "The current role does not have access to this
+operation.".
+
+The two tabs offer every manager the same controls; only the last row of
+the table depends on which manager-level role is signed in. <sup>a</sup>
 
 | Action | Who may, and when |
 |--------|--------------------|
@@ -874,7 +880,7 @@ Left out of the scenarios above, by reason:
   - OPS2 (the "Reviewer" level on a preprint server: in the window and
     the filter, its greyed box, its Register page box; Rules 3a, 7, 22)
 - **No seed**:
-  - a Site Administrator with no manager-level role in the journal,
+  - a Site Administrator whose only role in the journal is Reader,
     reaching the page by its address under the "Error" dialog (Actors
     paragraph; ending the administrator's manager role is a screen
     action no key makes)
@@ -1123,11 +1129,15 @@ cannot: the role is the first row of the list, which has no "Edit"
 ([A1](#a1)). Where another role is listed above it (Rule 2), its row has
 "Edit", and a Journal Manager's "OK" there with nothing changed takes the
 Settings pages from every Journal Manager who has no other role with
-Settings access; as installed, a preprint server then has only the Site
-Administrator left with them. The Site Administrator can tick the box
-again. Mending A1 alone would open this window everywhere.
-Basis: probe, 2026-12-24. <sup>f-a11</sup>
-Report: refresh owed — the drive of 2026-12-24 on `main` (OJS, OMP, OPS) walked what the report's Reach reads in the code: with the manager role stored after another one (a change of stored order in the database, on scratch contexts; no screen was seen to do it in this drive, though Rule 2 records created roles listed first), its row has "Edit", "Permit changes to Settings" is ticked and greyed for a manager with no second Settings role, and "OK" with nothing changed shows "Your changes have been saved." and the alert "Access denied." and takes the Settings pages from every Journal Manager; an Editor, and a manager who is also an Editor, keep them (OJS, OMP), and on OPS nobody but the Site Administrator does; so "Who" and "Way round" ("a Journal Manager ticks" the box again) need the case where only the Site Administrator (or, on OJS and OMP, an Editor) can, and the report should say that fixing A1 alone opens it; `UserGroupForm::execute()`, `initData()` and `UserGroupFormHandler.updatePermitSettings()` are unchanged (2026-12-24)
+Settings access. The Site Administrator, or on a journal or press an
+Editor, can tick the box again and press "OK", which gives the pages
+back; a preprint server as installed has only the Site Administrator to
+do it. On a press or a preprint server the administrator needs a
+manager-level role there, the unticked one included, to open the list from
+the side menu (Actors paragraph). Mending A1 alone would open this window
+everywhere.
+Basis: probe, 2026-12-29. <sup>f-a11</sup>
+Report: refresh owed — the drives of 2026-12-24 and 2026-12-29 (OJS, OMP, OPS) opened the installed manager role's own window, where "OK" with nothing changed takes the Settings pages from every Journal Manager with no second Settings role; the report's "Who" (on a preprint server a created role "is the only case, since the installed manager role's window cannot be opened") and Reach ("It cannot be opened today") are wrong for `stable-3_5_0`, where that row has "Edit" on every new journal, press and preprint server, and on `main` hold only while the role is the list's first row (another role was put first there by a change of stored order in the database; Rule 2 records created roles listed first); "Way round" ("a Journal Manager ticks" the box again) needs this case, where a Site Administrator (on OMP and OPS one with a manager-level role there, or the side menu's "Users & Roles" refuses them), or on a journal or press an Editor, does it, and on a preprint server as installed only the Site Administrator can; the preprint server Steps can use the installed manager role's own row on 3.5, with no created role (walked on scratch servers, not on the default dataset); the report should say that fixing A1 alone opens the window on `main`; severity question: the report calls the state only the Site Administrator can restore "high", and a preprint server on 3.5 is in it as installed, so does medium still stand?; `UserGroupForm::execute()`, `initData()` and `UserGroupFormHandler.updatePermitSettings()` are unchanged (2026-12-29)
 
 <a id="a12"></a>
 **A12 — "Stage Assignment" hidden, or shown with every box greyed** · ❓ · minor.
@@ -1304,7 +1314,14 @@ ended. `admin` holding only Reader, its manager role ended: on OJS
 `{journal}/management/settings/access` opened under the "Error" dialog; on
 OMP and OPS that address answered the access-denied page and
 `{journal}/management/access` opened the page the same way (the Users
-management spec's Actors row 1).
+management spec's Actors row 1). Live-probed 2026-12-29 (Actors
+paragraph; all three apps, two runs): `admin` with a Section editor
+(Series editor, Moderator) role alone was offered "Users & Roles" in the
+side menu; pressed, or typed as `management/settings/access`, it opened on
+OJS and answered the access-denied page on OMP and OPS, whose
+`SettingsHandler` gives `ROLE_ID_SITE_ADMIN` the `access` operation and
+not `settings`; with a manager-level role, its box ticked or not, it
+opened.
 
 <a id="fn-b"></a>
 **b** — `UserGroupGridHandler::initialize()`: title
@@ -1931,7 +1948,14 @@ Editor. After the manager's "OK" a second Journal Manager lost the
 "Settings" group and got the access-denied page at Settings › Users &
 Roles; the Editor and the manager who is also an Editor still opened it
 (OJS, OMP). `admin` then saw the box unticked and open, and ticking it
-brought the group back.
+brought the group back. Live-probed 2026-12-29, two runs, all three apps,
+the row moved the same way: the same outcome; the Editor (OJS, OMP) also
+found the box unticked and open, ticked it and pressed "OK" ("Your changes
+have been saved."), and the Journal Manager then opened Settings › Users &
+Roles and › Website again; after a second "OK" by the manager, `admin`
+found the box unticked and open too (`admin` held the manager role in
+those contexts). On a journal made on "Create Journal"
+the manager role's row had no arrow.
 Issue report: [pkp-e2e#434](https://github.com/pkp/e2e/issues/434) ([docs/issues/U54-A11-own-role-ok-removes-settings-access.md](../issues/U54-A11-own-role-ok-removes-settings-access.md)).
 
 <a id="fn-f-a12"></a>

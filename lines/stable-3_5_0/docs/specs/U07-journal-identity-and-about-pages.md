@@ -1541,10 +1541,14 @@ notice reads "Your changes have been saved.", the browser shows the alert
 other role that opens the Settings pages loses "Settings" and gets the
 access-denied page at every Settings address. "Cancel" changes nothing.
 
-The managers cannot undo it. A Site Administrator who is a manager there
-still opens the pages and can tick the box again, which gives them back.
-*Roles configuration* owns the window. Basis: probe, 2026-12-25. <sup>f-a15</sup>
-Report: refresh owed — the 3.5 drive of 2026-12-25 opened the installed manager role's window on every new journal, press and preprint server, and "OK" there takes the Settings pages from every Journal Manager; the report's Summary and Impact name the Editor's and created roles alone, and say that on a preprint server the installed manager role's window cannot be opened; its Cause (the grayed box is not sent and `UserGroupForm::execute()` stores what is sent) is not touched (2026-12-25)
+The managers who lost the pages cannot undo it. The Site Administrator, or
+on a journal or press an Editor, can tick the box again and press "OK",
+which gives the pages back; a preprint server as installed has only the
+Site Administrator to do it. On a press or a preprint server the
+administrator needs a manager-level role there, the unticked one included,
+to open the list from the side menu (Actors row 1).
+*Roles configuration* owns the window. Basis: probe, 2026-12-29. <sup>f-a15</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-25 opened the installed manager role's window on every new journal, press and preprint server, and "OK" there takes the Settings pages from every Journal Manager; the report's Summary and Impact name the Editor's and created roles alone, and say that on a preprint server the installed manager role's window cannot be opened; its Cause (the grayed box is not sent and `UserGroupForm::execute()` stores what is sent) is not touched; the drive of 2026-12-29 adds that "Way round" ("a Journal Manager ticks" the box again) is wrong for this window, where the Site Administrator (on OMP and OPS one with a manager-level role there), or on a journal or press an Editor, does it (2026-12-29)
 
 <a id="a16"></a>
 **A16 — "Jump to next error" does not reach the field with the Enter key** · 🐞 · minor.
@@ -3139,9 +3143,16 @@ managers: "Edit" on the manager role's row, nothing changed, "OK": "Your
 changes have been saved.", the alert "Access denied.", and both managers
 without "Settings" and refused at the five addresses; "Cancel" left the
 setting as it was; `admin`, a manager there, opened the pages, saw the box
-unticked and free, ticked it, and both managers had the pages back. That a
-manager with another role that opens the pages keeps them follows from note
-v4.
+unticked and free, ticked it, and both managers had the pages back.
+Live-probed 2026-12-29, two runs, all three apps
+(`shared/playwright/checks/U54/I1229/i1229.js`, with
+`PKP_E2E_LINE=stable-3_5_0`): the same after "OK"; on OJS and OMP an Editor
+and a manager who is also an Editor still opened Settings › Users & Roles
+and › Website, and the Editor found the box unticked and free, ticked it
+and pressed "OK" ("Your changes have been saved."), after which the
+manager opened both pages again; after a second "OK" by the manager,
+`admin`, who held the manager role there, gave them back the same way, on
+OPS too.
 Issue report: [pkp-e2e#434](https://github.com/pkp/e2e/issues/434) ([docs/issues/U54-A11-own-role-ok-removes-settings-access.md](../../../../docs/issues/U54-A11-own-role-ok-removes-settings-access.md)).
 
 <a id="fn-f-a16"></a>
