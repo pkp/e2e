@@ -4,7 +4,8 @@
 // Walks (PART picks some, comma separated; each has members of its own, so parts can run in any order):
 //   core     last role removed: the question, Cancel, confirm, both rows, the users list, the masthead
 //            choice, the email; then "Remove Role" on that Reader role; two roles removed one by one
-//   self     the manager's own only role, on the screen and through the API
+//   self     the manager's own only role, on the screen and through the API; then with a role that starts
+//            later beside it (round 3)
 //   pending  the issue's own story: an invitation to Reader is waiting, the last role is removed, then
 //            the member accepts (and the same with an invitation to Reader and Author together)
 //   newrow   a Reader row filled in but not sent when the last role is removed; then Save And Continue
@@ -12,6 +13,7 @@
 //            end date still to come (dates set in the database; an accepted invitation makes the first two)
 //   reader   "Remove Role" on Reader while the other role starts later, then while the other role has an end
 //            date still to come; a last Reader role ended through the API (round 2)
+//   second   two roles ended through the API within one clock second, tried on four members (round 3)
 //   stale    a page opened before another manager removed the member's other role
 //   disabled a disabled member's last role
 //
@@ -20,7 +22,7 @@
 //       shared/playwright/checks/sync/pkp-lib-14141/last-role.js
 const {forEachApp, launch, signIn, record, shot, idle, tag, sql: query, apiAs} = require('../../../probe');
 
-const parts = (process.env.PART || 'core,self,pending,newrow,dates,reader,stale,disabled').split(',');
+const parts = (process.env.PART || 'core,self,pending,newrow,dates,reader,second,stale,disabled').split(',');
 const flat = (s, n = 1500) => (s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -34,6 +36,7 @@ forEachApp(async (app) => {
         users: [
             {username: u('mgr'), roles: ['manager']},
             {username: u('mgr2'), roles: ['manager']},
+            {username: u('mgr3'), roles: ['manager', 'author']},
             {username: u('one'), roles: ['sectionEditor']},
             {username: u('two'), roles: ['sectionEditor', 'author']},
             {username: u('pend'), roles: ['author']},
@@ -44,6 +47,8 @@ forEachApp(async (app) => {
             {username: u('rlater'), roles: ['reader', 'sectionEditor']},
             {username: u('rends'), roles: ['reader', 'sectionEditor']},
             {username: u('ronly'), roles: ['reader']},
+            ...[1, 2, 3, 4].map((n) => ({username: u(`sec${n}`), roles: ['sectionEditor', 'author']})),
+            {username: u('ended'), roles: ['reader', 'author']},
             {username: u('stale'), roles: ['author', 'reader']},
             {username: u('dis'), roles: ['author']},
         ],
@@ -174,6 +179,17 @@ forEachApp(async (app) => {
             const r = await apiAs(page, 'PUT', `users/${id('mgr')}/endRole/${group(16, 'mgr')}`);
             f.api = {status: r.status(), body: flat(await r.text(), 300)};
             f.roles = roles('mgr');
+            sql(`update user_user_groups set date_start='2030-01-01' where user_id=${id('mgr3')} and user_group_id=${group(65536, 'mgr3')}`);
+            const own = await launch(app);
+            try {
+                own.page.setDefaultTimeout(15_000);
+                await signIn(own.page, u('mgr3'));
+                await open(own.page, 'mgr3');
+                f.besideLater = await press(own.page);
+                f.besideLaterRoles = roles('mgr3');
+            } finally {
+                await own.close();
+            }
             return f;
         },
         async pending() {
@@ -239,6 +255,25 @@ forEachApp(async (app) => {
             const r = await apiAs(page, 'PUT', `users/${id('ronly')}/endRole/${group(1048576, 'ronly')}`);
             f.api = {status: r.status(), body: flat(await r.text(), 300)};
             f.onlyRoles = roles('ronly');
+            // The other role has ended: Reader is the last one again.
+            sql(`update user_user_groups set date_end='2026-01-01', date_start='2025-01-01' where user_id=${id('ended')} and user_group_id=${group(65536, 'ended')}`);
+            const e = await apiAs(page, 'PUT', `users/${id('ended')}/endRole/${group(1048576, 'ended')}`);
+            f.endedApi = {status: e.status(), body: flat(await e.text(), 300)};
+            f.endedRoles = roles('ended');
+            return f;
+        },
+        async second() {
+            const f = {};
+            await open(page, 'sec1');
+            for (const n of ['sec1', 'sec2', 'sec3', 'sec4']) {
+                const [a, b] = [group(17, n), group(65536, n)];
+                // Start just after a second has turned, so both calls fit in it.
+                await page.waitForTimeout(1000 - (Date.now() % 1000) + 20);
+                const first = await apiAs(page, 'PUT', `users/${id(n)}/endRole/${a}`);
+                const second = await apiAs(page, 'PUT', `users/${id(n)}/endRole/${b}`);
+                const ends = sql(`select count(distinct date_end) from user_user_groups where user_id=${id(n)} and date_end is not null`);
+                f[n] = {statuses: [first.status(), second.status()], sameSecond: Number(ends) === 1, roles: roles(n)};
+            }
             return f;
         },
         async stale() {
