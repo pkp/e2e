@@ -4,9 +4,9 @@
  *
  * Editorial decision recording — OMP suite, one test per canonical scenario
  * the spec runs on a press, in the press's own words (Press Manager, Press
- * Editor, Series editor, monograph, "Send to External Review"): the eight
- * common scenarios (1–8, {OJS OMP}) and scenario 11 ({OMP} the press's
- * internal review decisions); scenario 9 is {OPS} and 10 {OJS}. The wizard
+ * Editor, Series editor, monograph, "Send to External Review"): the nine
+ * common scenarios (1–8, {OJS OMP}, and 12, {OJS OMP OPS}) and scenario 11
+ * ({OMP} the press's internal review decisions); scenario 9 is {OPS} and 10 {OJS}. The wizard
  * is one lib/pkp page on the three apps; the press's markers inside the
  * common scenarios (the Submission stage's "Send to External Review", the
  * author's task "Revisions to consider in External Review.", no "Request
@@ -22,6 +22,12 @@
  *   Press Editor, whose search works.
  * - A13 🐞 (the "Move to Done", "Return to Workflow" and "Return to Done"
  *   addresses' blank page): nothing types those addresses.
+ * - A14 🐞 (the contributor's copy calls every assigned Author "the
+ *   submitting author"): S12 assigns several and reads the copy's opening,
+ *   not the sentence that calls them so.
+ * - A16 🐞 (a mail error on a decision that is recorded, once the only
+ *   assigned Author's account is disabled with the page open): S12 leaves
+ *   one of two assigned Authors enabled.
  * - OJS1 🐞, OPS2 🐞, OPS3 🐞, OPS1 ✅: other apps' territory.
  * - A1 ❓ ("New Review Round" heading), A2 ❓ (the wizard with no page), A11 ❓
  *   (a past round's number): nothing opens those wizards.
@@ -56,7 +62,7 @@
  * auto-assigns `editor.diana`); a monograph on an external round is
  * `['skipInternalReview']`, the press's Submission-stage "Send to External
  * Review", and one on an internal round `['sendInternalReview']` with
- * `reviewRounds: [{stage: 'internal', …}]`. S3, S5, S6, S7 and S8 run on
+ * `reviewRounds: [{stage: 'internal', …}]`. S3, S5, S6, S7, S8 and S12 run on
  * scratch presses with throwaway accounts because each reads a mailbox (A8:
  * every read scoped by a throwaway address, every silence bounded by a
  * message that did arrive) or needs a setting at its non-default end
@@ -78,6 +84,7 @@ const path = require('path');
 const {test, expect} = require('../support/fixtures.js');
 const {TasksPanel, DISCUSSION_TASK} = require('../../../../shared/playwright/pages/NotificationsPages.js');
 const {ReviewWizardPage} = require('../../../../shared/playwright/pages/ReviewerPages.js');
+const {UsersListPage, DisableUserWindow} = require('../../../../shared/playwright/pages/UsersManagementPages.js');
 const {ContributorsScreen} = require('../pages/ContributorPages.js');
 const {DecisionWorkflow, roundTitle} = require('../pages/ReviewStagePages.js');
 const {LISTS, selectStage, fileList, fileRows} = require('../pages/CopyeditingStagePages.js');
@@ -249,6 +256,20 @@ async function addContributor(page, {given, family, email}) {
     await contributors.openFromWorkflow();
     // "Country" is required on the form (U41), so it is filled with the rest.
     await contributors.addContributor({given, family, email, country: 'Canada', roles: ['Author']});
+}
+
+/** Whitespace-collapsed text. */
+const flat = (text) => (text || '').replace(/\s+/g, ' ').trim();
+
+/**
+ * What the opening of a decision letter's copy names: "The following email
+ * was sent to {authors} from {press} regarding "{title}"." (Side
+ * effects), the authors sorted, since their order varies. Null for the
+ * letter itself.
+ */
+function copyOpening(text) {
+    const match = flat(text).match(/^The following email was sent to (.+?) from (.+?) regarding "(.+?)"\./);
+    return match && {authors: match[1].split(', ').sort(), context: match[2], title: match[3]};
 }
 
 test.describe('editorial decision recording (U34)', () => {
@@ -1759,5 +1780,172 @@ test.describe('editorial decision recording (U34)', () => {
         await expect(frame.actionButton('Request Revisions')).toBeVisible();
         await expect(wizard.heading()).toHaveCount(0);
         expect(new URL(page.url()).pathname).not.toContain('/decision/record/');
+    });
+
+    test("S12: who gets the decline letter and who the copy, with a co-author's account disabled", async ({asUser, ompApi, appContext, pkpMail}, testInfo) => {
+        test.slow();
+        test.setTimeout(300_000);
+        const tag = makeTag('s12', testInfo);
+        const manager = `${tag}mg`;
+        const ada = `${tag}ada`;
+        const ben = `${tag}ben`;
+        const cleo = `${tag}cleo`;
+        const eve = `${tag}eve`;
+        const fay = `${tag}fay`;
+        const cleoSecondEmail = `${tag}second@mail.test`;
+        const contextName = `Press ${tag}`;
+        const firstTitle = `First monograph ${tag}`;
+        const secondTitle = `Second monograph ${tag}`;
+        const FIRST_SUBJECT = 'First decline';
+        const SECOND_SUBJECT = 'Second decline';
+        // Given: a scratch press with "Notify All Authors" at its
+        // default, and two submissions at the Submission stage, both
+        // submitted by Ada Alpha (on each Contributors list under their
+        // account's address). The first has three more assigned Authors: Ben
+        // Beta, listed, account disabled; Fay Phi, not listed, account
+        // disabled; Cleo Gamma, enabled, listed under a second address. The
+        // second has Eve Epsilon, enabled, listed under their account's
+        // address.
+        await ompApi.createContext({
+            tag,
+            context: {name: contextName},
+            users: [
+                user(manager, 'Mira', 'Manager', ['manager']),
+                user(ada, 'Ada', 'Alpha', ['author']),
+                {...user(ben, 'Ben', 'Beta', ['author']), disabled: true},
+                user(cleo, 'Cleo', 'Gamma', ['author']),
+                user(eve, 'Eve', 'Epsilon', ['author']),
+                {...user(fay, 'Fay', 'Phi', ['author']), disabled: true},
+            ],
+        });
+        const first = await seedMonograph(ompApi, `${tag}f`, {
+            context: tag,
+            submitter: ada,
+            title: firstTitle,
+            participants: [
+                {username: ben, role: 'author'},
+                {username: cleo, role: 'author'},
+                {username: fay, role: 'author'},
+            ],
+            contributors: [
+                {givenName: 'Ben', familyName: 'Beta', email: mailOf(ben)},
+                {givenName: 'Cleo', familyName: 'Gamma', email: cleoSecondEmail},
+            ],
+        });
+        const second = await seedMonograph(ompApi, `${tag}s`, {
+            context: tag,
+            submitter: ada,
+            title: secondTitle,
+            participants: [{username: eve, role: 'author'}],
+            contributors: [{givenName: 'Eve', familyName: 'Epsilon', email: mailOf(eve)}],
+        });
+
+        const {page, workflow, frame, wizard, composer} = await workflowAs(asUser, appContext, manager, tag);
+        const openDecline = async (submissionId) => {
+            await workflow.gotoEditorial(submissionId);
+            await workflow.expectPageTitle('Submission');
+            await frame.actionButton('Decline Submission').click();
+            await wizard.expectTitle('Decline Submission');
+            await wizard.awaitComposerLoaded();
+            await expect(composer.subjectInput()).toHaveValue(SUBJECT.declined, {timeout: 30_000});
+        };
+
+        // ── "To" with two accounts disabled ──────────────────────────────
+        // "Decline Submission" on the first submission: "To" holds Ada Alpha
+        // and Cleo Gamma, in either order, and nobody else, so neither Ben
+        // Beta nor Fay Phi (Rule 4).
+        await openDecline(first.submissionId);
+        await composer.expectRecipients(['Ada Alpha', 'Cleo Gamma']);
+
+        // ── "Record Decision" ────────────────────────────────────────────
+        // "First decline" typed over the prefilled subject; the window
+        // "Submission Declined" (Rule 11).
+        await composer.subjectInput().fill(FIRST_SUBJECT);
+        await wizard.recordDecision('Submission Declined');
+
+        // ── The letter ───────────────────────────────────────────────────
+        // Ada Alpha's mailbox and that of Cleo Gamma's account address each
+        // hold "First decline", the letter itself: addressed to the two of
+        // them, opening with the greeting and not with the copy's sentence
+        // (Side effects).
+        for (const username of [ada, cleo]) {
+            const letter = await pkpMail.find({to: mailOf(username), subject: FIRST_SUBJECT});
+            const full = await pkpMail.fullMessage(letter.ID);
+            expect(full.To.map((to) => to.Address).sort()).toEqual([mailOf(ada), mailOf(cleo)].sort());
+            expect(flat(full.Text)).toMatch(/^Dear /);
+            expect(copyOpening(full.Text)).toBeNull();
+        }
+
+        // ── The copy ─────────────────────────────────────────────────────
+        // Ben Beta's mailbox and that of Cleo Gamma's second address each
+        // hold "First decline" as a copy, whose opening names Ada Alpha and
+        // Cleo Gamma and nobody else (Side effects; Settings bullet 1). The
+        // next sentence, which calls both the submitting author, is A14 🐞,
+        // not asserted.
+        for (const address of [mailOf(ben), cleoSecondEmail]) {
+            const copy = await pkpMail.find({to: address, subject: FIRST_SUBJECT});
+            const full = await pkpMail.fullMessage(copy.ID);
+            expect(copyOpening(full.Text)).toEqual({
+                authors: ['Ada Alpha', 'Cleo Gamma'],
+                context: contextName,
+                title: firstTitle,
+            });
+            expect(await pkpMail.count({to: address})).toBe(1);
+        }
+        expect(await pkpMail.count({to: mailOf(cleo)})).toBe(1);
+
+        // ── An account disabled while the page is open ───────────────────
+        // "Decline Submission" on the second submission: "To" holds Ada
+        // Alpha and Eve Epsilon; "Second decline" typed and the page left
+        // open. In a second tab, Settings › Users & Roles, "Disable User" on
+        // Eve Epsilon's row and "OK": the row shows the disabled mark. Back
+        // in the first tab "To" still holds both; "Record Decision": the
+        // window "Submission Declined" (Rules 4, 11).
+        await openDecline(second.submissionId);
+        await composer.expectRecipients(['Ada Alpha', 'Eve Epsilon']);
+        await composer.subjectInput().fill(SECOND_SUBJECT);
+
+        const usersTab = await page.context().newPage();
+        const users = new UsersListPage(usersTab, tag);
+        await users.goto();
+        const eveRow = users.row(mailOf(eve));
+        await expect(users.disabledIcon(eveRow)).toHaveCount(0);
+        await users.chooseAction(eveRow, 'Disable User');
+        const disable = new DisableUserWindow(usersTab, 'Disable Eve Epsilon');
+        await disable.expectForm();
+        await disable.ok();
+        await expect(users.disabledIcon(eveRow)).toHaveCount(1, {timeout: 30_000});
+
+        await page.bringToFront();
+        await composer.expectRecipients(['Ada Alpha', 'Eve Epsilon']);
+        await expect(composer.subjectInput()).toHaveValue(SECOND_SUBJECT);
+        await wizard.recordDecision('Submission Declined');
+
+        // ── The mailboxes after the second decline ───────────────────────
+        // Ada Alpha's holds "Second decline", the letter itself, addressed
+        // to Ada alone; Eve Epsilon's holds it once, as the copy, whose
+        // opening names Ada Alpha alone (Rule 4; Side effects).
+        const secondLetter = await pkpMail.find({to: mailOf(ada), subject: SECOND_SUBJECT});
+        const secondLetterFull = await pkpMail.fullMessage(secondLetter.ID);
+        expect(secondLetterFull.To.map((to) => to.Address)).toEqual([mailOf(ada)]);
+        expect(flat(secondLetterFull.Text)).toMatch(/^Dear /);
+        expect(copyOpening(secondLetterFull.Text)).toBeNull();
+        const secondCopy = await pkpMail.find({to: mailOf(eve), subject: SECOND_SUBJECT});
+        const secondCopyFull = await pkpMail.fullMessage(secondCopy.ID);
+        expect(copyOpening(secondCopyFull.Text)).toEqual({
+            authors: ['Ada Alpha'],
+            context: contextName,
+            title: secondTitle,
+        });
+        expect(await pkpMail.count({to: mailOf(eve)})).toBe(1);
+
+        // ── Control ──────────────────────────────────────────────────────
+        // Both declines' last emails, the copies, have arrived (read above):
+        // Fay Phi's mailbox holds nothing, and Ada Alpha's each letter once
+        // and no other message, so no copy (Side effects).
+        await pkpMail.expectNone({to: mailOf(fay), afterControl: {to: cleoSecondEmail, subject: FIRST_SUBJECT}});
+        expect(await pkpMail.count({to: mailOf(ada), subject: FIRST_SUBJECT})).toBe(1);
+        expect(await pkpMail.count({to: mailOf(ada), subject: SECOND_SUBJECT})).toBe(1);
+        expect(await pkpMail.count({to: mailOf(ada)})).toBe(2);
     });
 });

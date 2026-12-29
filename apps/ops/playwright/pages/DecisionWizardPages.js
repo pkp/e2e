@@ -12,6 +12,7 @@
  * Surfaces:
  * - the "Email Templates" list above the letter (Rule 7): the decision's
  *   template as a button with its name and a snippet;
+ * - the "To" chips, whose order varies (Rule 4);
  * - the letter itself: the visible TinyMCE editor read and driven directly
  *   (patterns.md "Server-rendered TinyMCE values never reach the backing
  *   textarea"; the page keeps a hidden sibling composer per email step, so
@@ -83,6 +84,27 @@ exports.ComposerPage = class ComposerPage {
     async expectTemplates(names) {
         await expect(this.templatesHeading()).toHaveText('Email Templates', {timeout: 30_000});
         await expect.poll(() => this.templateNames(), {timeout: 30_000}).toEqual(names);
+    }
+
+    // ---------------------------------------------------------------------
+    // "To" (Rule 4)
+    // ---------------------------------------------------------------------
+
+    /** The recipient chips of the visible composer. */
+    recipientChips() {
+        return this.page.locator('.composer__recipients:visible .pkpAutosuggest__selection');
+    }
+
+    /** The chips' names, in order. */
+    async recipientNames() {
+        const names = await this.recipientChips().allInnerTexts();
+        return names.map((s) => s.replace(/\s*Remove .*$/s, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+    }
+
+    /** The "To" list holds exactly these people, in any order (the spec claims no order). Auto-waited. */
+    async expectRecipients(names) {
+        const sorted = (xs) => [...xs].sort();
+        await expect.poll(async () => sorted(await this.recipientNames()), {timeout: 30_000}).toEqual(sorted(names));
     }
 
     // ---------------------------------------------------------------------

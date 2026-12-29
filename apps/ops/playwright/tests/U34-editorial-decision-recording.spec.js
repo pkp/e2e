@@ -3,7 +3,8 @@
  * @file playwright/tests/U34-editorial-decision-recording.spec.js
  *
  * Editorial decision recording — OPS suite, one test per scenario the spec
- * runs on a preprint server: scenario 9 ("Decline and revert a preprint"),
+ * runs on a preprint server: the common scenario 12 (who gets the decline
+ * letter and who the copy) and scenario 9 ("Decline and revert a preprint"),
  * which doubles as the absence scenario for the wizard's review pages
  * (register OPS1: no "Notify Reviewers", "Notify Editors" or "Select
  * Files" page, no "Submission Files" or "Review Files" source in "Attach
@@ -20,15 +21,17 @@
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap): OPS2 🐞,
- * OPS3 🐞, A6 🐞, A9 🐞, A13 🐞, A14 🐞, OJS1 🐞, A1 ❓, A2 ❓, A4 ❓, A5 ❓, A7 ❓, A8 ❓,
- * A10 ❓, A11 ❓, A12 ❓, and *Production stage*'s OPS2 🐞. OPS1 ✅ is what S9
+ * OPS3 🐞, A6 🐞, A9 🐞, A13 🐞, A14 🐞 (S12 reads the copy's opening, not
+ * the sentence that calls several Authors "the submitting author"), A16 🐞
+ * (S12 leaves one of two assigned Authors enabled), OJS1 🐞, A1 ❓, A2 ❓,
+ * A4 ❓, A5 ❓, A7 ❓, A8 ❓, A10 ❓, A11 ❓, A12 ❓, and *Production stage*'s OPS2 🐞. OPS1 ✅ is what S9
  * asserts. The spec's Coverage section records everything else left out.
  *
  * Seeding: scenario endpoints only; `publicknowledge` and the seeded
- * roster are read-only (A1, A7). S9 runs on a scratch preprint server with
- * throwaway accounts, since it reads a mailbox (A8: every read scoped by
- * the throwaway Author's address, every silence bounded by a message that
- * did arrive) and flags a Moderator as recommend-only on screen through
+ * roster are read-only (A1, A7). S9 and S12 each run on a scratch preprint
+ * server with throwaway accounts, since they read mailboxes (A8: every read
+ * scoped by a throwaway address, every silence bounded by a message that
+ * did arrive). S9 flags a Moderator as recommend-only on screen through
  * the Participants row's "Edit Assignment" window (there is no
  * `recommendOnly` seed key; scenarios.md "Decision behaviour worth
  * knowing"). Tags are unique per run (M5); waits are web-first (A5).
@@ -36,6 +39,7 @@
  */
 const path = require('node:path');
 const {test, expect} = require('../support/fixtures.js');
+const {UsersListPage, DisableUserWindow} = require('../../../../shared/playwright/pages/UsersManagementPages.js');
 const {DecisionPage} = require('../pages/DecisionPage.js');
 const {ComposerPage} = require('../pages/DecisionWizardPages.js');
 const {ProductionStagePage} = require('../pages/ProductionStagePages.js');
@@ -96,6 +100,20 @@ async function productionAs(asUser, appContext, username, contextPath) {
     const page = await (await asUser(username)).newPage();
     const stage = new ProductionStagePage(page, contextPath, {appContext});
     return {page, stage, workflow: stage.frame};
+}
+
+/** Whitespace-collapsed text. */
+const flat = (text) => (text || '').replace(/\s+/g, ' ').trim();
+
+/**
+ * What the opening of a decision letter's copy names: "The following email
+ * was sent to {authors} from {server} regarding "{title}"." (Side
+ * effects), the authors sorted, since their order varies. Null for the
+ * letter itself.
+ */
+function copyOpening(text) {
+    const match = flat(text).match(/^The following email was sent to (.+?) from (.+?) regarding "(.+?)"\./);
+    return match && {authors: match[1].split(', ').sort(), context: match[2], title: match[3]};
 }
 
 test.describe('editorial decision recording (U34) — OPS', () => {
@@ -369,5 +387,176 @@ test.describe('editorial decision recording (U34) — OPS', () => {
             DecisionPage.recordUrl(tag, seeded.submissionId, DECISION_DECLINE),
             NO_ROLE_ACCESS
         );
+    });
+
+    test("S12: who gets the decline letter and who the copy, with a co-author's account disabled", async ({asUser, opsApi, appContext, pkpMail}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s12', testInfo);
+        const manager = `${tag}mg`;
+        const ada = `${tag}ada`;
+        const ben = `${tag}ben`;
+        const cleo = `${tag}cleo`;
+        const eve = `${tag}eve`;
+        const fay = `${tag}fay`;
+        const mailOf = (username) => `${username}@mail.test`;
+        const cleoSecondEmail = `${tag}second@mail.test`;
+        const contextName = `Preprint server ${tag}`;
+        const firstTitle = `First preprint ${tag}`;
+        const secondTitle = `Second preprint ${tag}`;
+        const FIRST_SUBJECT = 'First decline';
+        const SECOND_SUBJECT = 'Second decline';
+        // Given: a scratch preprint server with "Notify All Authors" at its
+        // default, and two submissions in Production, both
+        // submitted by Ada Alpha (on each Contributors list under their
+        // account's address). The first has three more assigned Authors: Ben
+        // Beta, listed, account disabled; Fay Phi, not listed, account
+        // disabled; Cleo Gamma, enabled, listed under a second address. The
+        // second has Eve Epsilon, enabled, listed under their account's
+        // address.
+        await opsApi.createContext({
+            tag,
+            context: {name: contextName},
+            users: [
+                user(manager, 'Mira', 'Manager', ['manager']),
+                user(ada, 'Ada', 'Alpha', ['author']),
+                {...user(ben, 'Ben', 'Beta', ['author']), disabled: true},
+                user(cleo, 'Cleo', 'Gamma', ['author']),
+                user(eve, 'Eve', 'Epsilon', ['author']),
+                {...user(fay, 'Fay', 'Phi', ['author']), disabled: true},
+            ],
+        });
+        const first = await opsApi.createSubmission({
+            tag: `${tag}f`,
+            context: tag,
+            submitter: ada,
+            title: firstTitle,
+            participants: [
+                {username: ben, role: 'author'},
+                {username: cleo, role: 'author'},
+                {username: fay, role: 'author'},
+            ],
+            contributors: [
+                {givenName: 'Ben', familyName: 'Beta', email: mailOf(ben)},
+                {givenName: 'Cleo', familyName: 'Gamma', email: cleoSecondEmail},
+            ],
+        });
+        const second = await opsApi.createSubmission({
+            tag: `${tag}s`,
+            context: tag,
+            submitter: ada,
+            title: secondTitle,
+            participants: [{username: eve, role: 'author'}],
+            contributors: [{givenName: 'Eve', familyName: 'Epsilon', email: mailOf(eve)}],
+        });
+
+        const {page, stage, workflow} = await productionAs(asUser, appContext, manager, tag);
+        const wizard = new DecisionPage(page);
+        const composer = new ComposerPage(page);
+        const openDecline = async (submissionId) => {
+            await stage.gotoProduction(submissionId);
+            await workflow.expectStage('Production');
+            await stage.decisionButton('Decline Submission').click();
+            await wizard.expectTitleAlone('Decline Submission');
+            await wizard.awaitComposerLoaded();
+            await expect(composer.subjectInput()).toHaveValue(DECLINE_SUBJECT, {timeout: 30_000});
+        };
+
+        // ── "To" with two accounts disabled ──────────────────────────────
+        // "Decline Submission" on the first submission: "To" holds Ada Alpha
+        // and Cleo Gamma, in either order, and nobody else, so neither Ben
+        // Beta nor Fay Phi (Rule 4).
+        await openDecline(first.submissionId);
+        await composer.expectRecipients(['Ada Alpha', 'Cleo Gamma']);
+
+        // ── "Record Decision" ────────────────────────────────────────────
+        // "First decline" typed over the prefilled subject; the window
+        // "Submission Declined" (Rule 11).
+        await composer.subjectInput().fill(FIRST_SUBJECT);
+        await wizard.recordDecision('Submission Declined');
+
+        // ── The letter ───────────────────────────────────────────────────
+        // Ada Alpha's mailbox and that of Cleo Gamma's account address each
+        // hold "First decline", the letter itself: addressed to the two of
+        // them, opening with the greeting and not with the copy's sentence
+        // (Side effects).
+        for (const username of [ada, cleo]) {
+            const letter = await pkpMail.find({to: mailOf(username), subject: FIRST_SUBJECT});
+            const full = await pkpMail.fullMessage(letter.ID);
+            expect(full.To.map((to) => to.Address).sort()).toEqual([mailOf(ada), mailOf(cleo)].sort());
+            expect(flat(full.Text)).toMatch(/^Dear /);
+            expect(copyOpening(full.Text)).toBeNull();
+        }
+
+        // ── The copy ─────────────────────────────────────────────────────
+        // Ben Beta's mailbox and that of Cleo Gamma's second address each
+        // hold "First decline" as a copy, whose opening names Ada Alpha and
+        // Cleo Gamma and nobody else (Side effects; Settings bullet 1). The
+        // next sentence, which calls both the submitting author, is A14 🐞,
+        // not asserted.
+        for (const address of [mailOf(ben), cleoSecondEmail]) {
+            const copy = await pkpMail.find({to: address, subject: FIRST_SUBJECT});
+            const full = await pkpMail.fullMessage(copy.ID);
+            expect(copyOpening(full.Text)).toEqual({
+                authors: ['Ada Alpha', 'Cleo Gamma'],
+                context: contextName,
+                title: firstTitle,
+            });
+            expect(await pkpMail.count({to: address})).toBe(1);
+        }
+        expect(await pkpMail.count({to: mailOf(cleo)})).toBe(1);
+
+        // ── An account disabled while the page is open ───────────────────
+        // "Decline Submission" on the second submission: "To" holds Ada
+        // Alpha and Eve Epsilon; "Second decline" typed and the page left
+        // open. In a second tab, Settings › Users & Roles, "Disable User" on
+        // Eve Epsilon's row and "OK": the row shows the disabled mark. Back
+        // in the first tab "To" still holds both; "Record Decision": the
+        // window "Submission Declined" (Rules 4, 11).
+        await openDecline(second.submissionId);
+        await composer.expectRecipients(['Ada Alpha', 'Eve Epsilon']);
+        await composer.subjectInput().fill(SECOND_SUBJECT);
+
+        const usersTab = await page.context().newPage();
+        const users = new UsersListPage(usersTab, tag);
+        await users.goto();
+        const eveRow = users.row(mailOf(eve));
+        await expect(users.disabledIcon(eveRow)).toHaveCount(0);
+        await users.chooseAction(eveRow, 'Disable User');
+        const disable = new DisableUserWindow(usersTab, 'Disable Eve Epsilon');
+        await disable.expectForm();
+        await disable.ok();
+        await expect(users.disabledIcon(eveRow)).toHaveCount(1, {timeout: 30_000});
+
+        await page.bringToFront();
+        await composer.expectRecipients(['Ada Alpha', 'Eve Epsilon']);
+        await expect(composer.subjectInput()).toHaveValue(SECOND_SUBJECT);
+        await wizard.recordDecision('Submission Declined');
+
+        // ── The mailboxes after the second decline ───────────────────────
+        // Ada Alpha's holds "Second decline", the letter itself, addressed
+        // to Ada alone; Eve Epsilon's holds it once, as the copy, whose
+        // opening names Ada Alpha alone (Rule 4; Side effects).
+        const secondLetter = await pkpMail.find({to: mailOf(ada), subject: SECOND_SUBJECT});
+        const secondLetterFull = await pkpMail.fullMessage(secondLetter.ID);
+        expect(secondLetterFull.To.map((to) => to.Address)).toEqual([mailOf(ada)]);
+        expect(flat(secondLetterFull.Text)).toMatch(/^Dear /);
+        expect(copyOpening(secondLetterFull.Text)).toBeNull();
+        const secondCopy = await pkpMail.find({to: mailOf(eve), subject: SECOND_SUBJECT});
+        const secondCopyFull = await pkpMail.fullMessage(secondCopy.ID);
+        expect(copyOpening(secondCopyFull.Text)).toEqual({
+            authors: ['Ada Alpha'],
+            context: contextName,
+            title: secondTitle,
+        });
+        expect(await pkpMail.count({to: mailOf(eve)})).toBe(1);
+
+        // ── Control ──────────────────────────────────────────────────────
+        // Both declines' last emails, the copies, have arrived (read above):
+        // Fay Phi's mailbox holds nothing, and Ada Alpha's each letter once
+        // and no other message, so no copy (Side effects).
+        await pkpMail.expectNone({to: mailOf(fay), afterControl: {to: cleoSecondEmail, subject: FIRST_SUBJECT}});
+        expect(await pkpMail.count({to: mailOf(ada), subject: FIRST_SUBJECT})).toBe(1);
+        expect(await pkpMail.count({to: mailOf(ada), subject: SECOND_SUBJECT})).toBe(1);
+        expect(await pkpMail.count({to: mailOf(ada)})).toBe(2);
     });
 });
