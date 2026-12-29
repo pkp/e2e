@@ -167,19 +167,24 @@ function acquire(label = process.argv.slice(1).join(' '), {app = null} = {}) {
         const ahead = others.filter((o) => o.state === 'queued' && o.since < me.since).length;
         return `running ${running.join('; ') || 'none'}; ${ahead} more ${app} run(s) queued ahead of this one`;
     };
+    // Same-app runs go in the order they asked: only the first in the queue tries.
+    const sameAppAhead = () => app && liveOwners(slot).some((o) => o.app === app && o.state === 'queued'
+        && (o.since < me.since || (o.since === me.since && o.pid < me.pid)));
     process.env.PKP_E2E_LOCK_OWNER = String(process.pid);
 
     // First report after 3 s: an uncontended acquire takes about a second.
     let lastReport = Date.now() - WAIT_REPORT_MS + 3000;
     for (;;) {
         const h = machineHolder();
-        if (h && h.slot === slot && alive(slotHolder(slot)) && !earlierWaiter(slot, me.since) && !sameAppBusy()) {
+        if (h && h.slot === slot && alive(slotHolder(slot)) && !earlierWaiter(slot, me.since) && !sameAppBusy() && !sameAppAhead()) {
             // Active BEFORE the second look: a holder letting go withdraws
             // first and then counts active runs, so either it sees us, or we
-            // see it gone and queue again.
+            // see it gone and queue again. The same for a run of the same app
+            // that turned active since our first look: one of the two sees
+            // the other and goes back to the queue.
             writeJsonAtomic(ownerFile, {...me, state: 'active'});
             const again = machineHolder();
-            if (again && again.pid === h.pid && alive(slotHolder(slot))) return;
+            if (again && again.pid === h.pid && alive(slotHolder(slot)) && !sameAppBusy()) return;
             writeJsonAtomic(ownerFile, me);
         }
         if (!slotHolder(slot)) spawnHolder(slot);
