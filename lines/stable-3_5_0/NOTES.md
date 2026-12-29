@@ -365,3 +365,14 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   4, A4).
 - **An assigned Funding Coordinator** gets an "Error" dialog on "Submission" while "Reviewer Suggestion at
   Submission" is on (U25's spec, Rule 1e): press its "OK" first.
+- **The editor's review window** is one older form with two names: "Review: {submission title}" from the
+  "Read Review" button, "Review Details: {submission title}" from the row's menu (U28's suites, S5 to S7).
+- **"Add Reviewer" on a later round** offers a reviewer of the round before as "Select Reviewer" until that
+  round's review is confirmed or the reviewer thanked, and as "Reassign" only after it.
+- **The labels of the reviewer's past-round window** end in a colon ("Type:", "Abstract:"), so a check that an
+  exact "Type" is absent passes whatever the window shows.
+- **An "Edit" link in an older file list** stays disabled for some 300 ms after its window has closed, and a press
+  before that is lost: `EditFileWindow` in `SubmissionFilesPages.js` waits it out.
+- **"Review Discussions" on the reviewer's step 3** is an older table with the "Add discussion" link. On a press
+  the seed's `tasks[].stage` is `review` for External Review and `internalReview` for Internal Review;
+  `externalReview` is refused.
