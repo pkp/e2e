@@ -1,0 +1,12 @@
+--- a/lib/pkp/classes/decision/Repository.php
++++ b/lib/pkp/classes/decision/Repository.php
+@@ -266,6 +266,9 @@
+             'dateLogged' => Core::getCurrentDate()
+         ]);
+         Repo::eventLog()->add($eventLog);
++        // The log entry stamped a copy of its own; without this, the decision's update of the
++        // submission writes the earlier date back
++        $submission->stampLastActivity();
+ 
+         // Allow the decision type to perform additional actions
+         $decisionType->runAdditionalActions($decision, $submission, $editor, $context, $actions);
