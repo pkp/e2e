@@ -10,6 +10,8 @@
 //   newrow   a Reader row filled in but not sent when the last role is removed; then Save And Continue
 //   dates    the other role starts later, then that later role is the only one left; the other role has an
 //            end date still to come (dates set in the database; an accepted invitation makes the first two)
+//   reader   "Remove Role" on Reader while the other role starts later, then while the other role has an end
+//            date still to come; a last Reader role ended through the API (round 2)
 //   stale    a page opened before another manager removed the member's other role
 //   disabled a disabled member's last role
 //
@@ -18,7 +20,7 @@
 //       shared/playwright/checks/sync/pkp-lib-14141/last-role.js
 const {forEachApp, launch, signIn, record, shot, idle, tag, sql: query, apiAs} = require('../../../probe');
 
-const parts = (process.env.PART || 'core,self,pending,newrow,dates,stale,disabled').split(',');
+const parts = (process.env.PART || 'core,self,pending,newrow,dates,reader,stale,disabled').split(',');
 const flat = (s, n = 1500) => (s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -39,6 +41,9 @@ forEachApp(async (app) => {
             {username: u('row'), roles: ['author']},
             {username: u('later'), roles: ['author', 'sectionEditor']},
             {username: u('ends'), roles: ['author', 'sectionEditor']},
+            {username: u('rlater'), roles: ['reader', 'sectionEditor']},
+            {username: u('rends'), roles: ['reader', 'sectionEditor']},
+            {username: u('ronly'), roles: ['reader']},
             {username: u('stale'), roles: ['author', 'reader']},
             {username: u('dis'), roles: ['author']},
         ],
@@ -215,6 +220,25 @@ forEachApp(async (app) => {
             await open(page, 'ends');
             f.ends = await press(page);
             f.endsRoles = roles('ends');
+            return f;
+        },
+        async reader() {
+            const f = {};
+            const readerNth = async () => (await table(page)).findIndex((r) => /^Reader/.test(r)) - 1;
+            sql(`update user_user_groups set date_start='2030-01-01' where user_id=${id('rlater')} and user_group_id=${group(17, 'rlater')}`);
+            await open(page, 'rlater');
+            f.laterTable = await table(page);
+            f.later = await press(page, await readerNth());
+            await shot(page, 'reader-later');
+            f.laterRoles = roles('rlater');
+            sql(`update user_user_groups set date_end='2030-01-01' where user_id=${id('rends')} and user_group_id=${group(17, 'rends')}`);
+            await open(page, 'rends');
+            f.endsTable = await table(page);
+            f.ends = await press(page, await readerNth());
+            f.endsRoles = roles('rends');
+            const r = await apiAs(page, 'PUT', `users/${id('ronly')}/endRole/${group(1048576, 'ronly')}`);
+            f.api = {status: r.status(), body: flat(await r.text(), 300)};
+            f.onlyRoles = roles('ronly');
             return f;
         },
         async stale() {

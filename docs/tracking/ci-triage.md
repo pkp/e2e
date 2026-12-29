@@ -790,6 +790,16 @@ trips.
   or failed one. **Watch condition**: an S9 red at "Modify Review"; read
   the recorded loads, `error-context.md` and the worker's server log.
 
+- **OMP U27 S21 "a press that asks about competing interests"** (first
+  sighting 2026-12-29, the PR review of pkp/pkp-lib#12934,
+  [52576447433](https://github.com/pkp-e2e-bot/e2e/actions/runs/52576447433),
+  omp 1/3, green on the retry). `openRowReviewDetails()` (the spec's line
+  2933) waited 60 s for "Review Details" in the draft reviewer's "More
+  Actions" menu. Not diagnosed: the artifact's page snapshot is the
+  reviewer's page, not the manager's. **Watch condition**: a second
+  sighting; read the manager's page in the trace, whether the menu was open
+  and which entries it held.
+
 - **OJS and OMP U34 S2 "the composer": the template search's "Searching"
   never seen**. Sighted 2026-09-27 (OJS, VM) and in
   [51214084660](https://github.com/pkp/e2e/actions/runs/51214084660) (OMP).

@@ -1,48 +1,17 @@
 --- a/lib/ui-library/src/pages/userInvitation/UserInvitationUserGroupsTable.vue
 +++ b/lib/ui-library/src/pages/userInvitation/UserInvitationUserGroupsTable.vue
-@@ -292,16 +292,27 @@
-  * @param index Number
-  */
- function removeUserGroup(userGroup, index) {
--	const isLastRole = numberOfActiveRoles.value <= 1;
-+	const now = new Date();
-+	// As the server counts them: a role that starts or ends later is still held
-+	const isLastRole = !store.invitationPayload.currentUserGroups.some(
-+		(group) =>
-+			group.id !== userGroup.id &&
-+			(!group.dateEnd || new Date(group.dateEnd) > now),
-+	);
-+	const isUpcomingRole =
-+		!!userGroup.dateStart && new Date(userGroup.dateStart) > now;
- 
- 	const isOwnRole = store.invitationPayload.userId === getCurrentUserId();
- 
- 	if (
- 		isLastRole &&
--		(isOwnRole || readerUserGroupIds.value.includes(userGroup.id))
-+		(isOwnRole ||
-+			isUpcomingRole ||
-+			readerUserGroupIds.value.includes(userGroup.id))
- 	) {
- 		// The last role falls back to Reader, so a last Reader role can't be removed.
- 		// Users can't remove their own last role, to not lock themselves out.
-+		// A role that has not started can't be ended.
- 		openDialog({
- 			name: 'oneRoleRemain',
- 			title: t('invitation.role.removeRole.button'),
-@@ -385,15 +396,6 @@
+@@ -389,11 +389,12 @@
  }
  
  /**
 - * count number of active roles
-- */
--const numberOfActiveRoles = computed(() => {
--	return store.invitationPayload.currentUserGroups.filter(
++ * count number of active roles; a role that ends later is still held, as on the server
+  */
+ const numberOfActiveRoles = computed(() => {
+ 	return store.invitationPayload.currentUserGroups.filter(
 -		(userGroup) => userGroup.dateEnd === null,
--	).length;
--});
--
--/**
-  * remove user roles
-  * @param userId Number
-  * @param roleId Number
++		(userGroup) =>
++			!userGroup.dateEnd || new Date(userGroup.dateEnd) > new Date(),
+ 	).length;
+ });
+ 
