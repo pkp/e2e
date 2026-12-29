@@ -2068,10 +2068,14 @@ straight to "Import". Without a mouse the file picker cannot be opened,
 and dropping a file needs a mouse too. So an author cannot upload a
 revision, and an editor cannot upload a production-ready file or a
 galley's file. On a preprint server, a moderator cannot add a galley's
-file. Imports cannot be started either. New submissions are not
+file. Imports cannot be started either. In a press's series window, on a
+series that has a cover, Tab goes from the back arrow at the window's top
+left to the cover's "Delete" and on to "Prefix", never to the "Cover
+Image" box's "Upload File" (*[Sections](U17-sections.md)*, Fields). New submissions are not
 affected: the submission form's "Add File" can be reached and works from
 the keyboard.
-Basis: probe, 2026-10-01. <sup>f-a6</sup>
+Basis: probe, 2026-10-01; probe, 2026-12-29 (the series window). <sup>f-a6</sup>
+Report: refresh owed — the drive of 2026-12-29 (OMP `main`, two runs) saw Tab pass over "Upload File" in a press's series window, which the report's Cause lists from the code (`seriesForm.tpl`); the Cause, the button's `tabindex="-1"` in `fileUploadContainer.tpl`, is not touched, no class or method changed (2026-12-29)
 
 <a id="a7"></a>
 **A7 — Going back to a Native XML "Import Results" tab imports the file again, duplicating every item** · 🐞 · high.
@@ -4175,7 +4179,11 @@ Issue report: pkp-e2e#264, closed at the merge (the report and its walk deleted;
 <a id="fn-f-a6"></a>
 **f-a6** — Live-probed 2026-09-27, three apps (note e): the "Upload
 File" button carries `tabindex="-1"`, and Tab from the tab strip lands
-first on "Import".
+first on "Import". Live-probed 2026-12-29 (OMP `main`, two runs), the
+"Edit" window of a series with a cover: 45 presses of Tab from the back arrow
+(named "Close" to a screen reader), more than twice round the window, never stopped on "Upload File"
+(`tabindex="-1"`). Kept script:
+`shared/playwright/checks/U17/I1229/i1229.js` (`PART=cover`).
 Issue report: [pkp-e2e#265](https://github.com/pkp/e2e/issues/265) ([docs/issues/U63-A6-upload-file-out-of-keyboard-reach.md](../issues/U63-A6-upload-file-out-of-keyboard-reach.md)).
 
 <a id="fn-f-a7"></a>

@@ -289,8 +289,11 @@ itself enforces before submission is Rule 13.
    - *Details*: title and abstract. The title arrives pre-filled from the
      start form. In a section with an abstract word limit {OJS OPS}, "Word
      Count: {n}/{limit}" shows under the abstract, with a warning mark
-     beside it once the abstract is over the limit. Under an abstract
-     saved earlier the count can stay at 0 until the text is changed
+     beside it once the abstract is over the limit. A draft opened with
+     an abstract already saved shows that abstract's own count, "Word
+     Count: 6/5" for six words under a limit of five. On a slow
+     computer, and at times on a busy one, it shows "Word Count: 0/5"
+     instead, without the mark, until the text is changed
      ⚠ [A42](#a42). <sup>[fn-a42](#fn-a42)</sup>
      Keywords, a plain language summary, a references box,
      data citations, a data availability statement, a Funders list and a
@@ -1513,7 +1516,7 @@ Left out of the scenarios above, by reason:
   - scenario 11's automatic assignment on a journal, press or server other than the install's first, its configured editor assigned and emailed and no needs-an-editor alert (A8; the guard its issue report names) [report 2026-10-01]
   - the wizard's heading outline in order on a press's "Details" and a preprint server's "Upload Files", each list's heading one level below its section's {OMP} {OPS} (A31; the guard its issue report names) [report 2026-12-09]
   - an author's plain language summary over the section's word limit saved on "Details" and reported on "Review", with "Submit" disabled until it is shortened (A16; the guard its issue report names) [report 2026-10-01]
-  - scenario 12's fourteen-word abstract, typed on "Details" in the section with the 10-word limit: "Word Count: 14/10" with the warning mark beside it, before "Review" is reached {OJS OPS} (Rule 7, *Details*) [incidental 2026-12-29]
+  - in scenario 12's word-limit bullet, the count read on "Details" only after the author has typed the fourteen-word abstract, never on the step as it opens (A42): it changes to "Word Count: 14/10" with the warning mark beside it {OJS OPS} (Rule 7, *Details*) [incidental 2026-12-29]
 - **Rarely met**:
   - a save on which the server itself fails: "Reconnecting" in the footer, the change resent and saved (Rule 9a)
   - a lost connection ("Reconnecting", the disabled "Save for Later" and "Submit", the retry, the "Unsaved Changes" dialog; Rule 9a): a dropped connection is an accident, not a state an author meets in an ordinary week of submitting

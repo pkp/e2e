@@ -1244,9 +1244,10 @@ The Profile page loses "Signature", "Mailing Address" and "Bio
 Statement" the same way, when the user presses another tab or reloads.
 So do the side windows built on the older form framework (drawn by the
 server, not the newer Vue forms), when they are closed or a tab of
-theirs is pressed. In every case the question is skipped only when a
-text box with formatting buttons is the one thing changed, and one
-shared script decides that for all of them. Among the windows:
+theirs is pressed. In each of these cases the one thing changed is a
+text box with formatting buttons, or in a press's series window a newly
+picked "Cover Image", and one shared script fails to count that as a
+change. Among the windows:
 
 - a static page's (journals and presses) and a custom block's "Content"
   (two plugins that are off until a manager turns them on);
@@ -1254,14 +1255,20 @@ shared script decides that for all of them. Among the windows:
   Reviewer", "Unassign Reviewer", "Send Reminder", "Resend Request",
   "Cancel Reviewer", "Reinstate";
 - a journal issue's "Description" on "Issue Data";
+- a section's "Section Policy" on a journal or a preprint server, and a
+  series' "Description" and "Cover Image" on a press
+  (*[Sections](U17-sections.md)*, Fields);
 - on 3.5, a discussion's first message ("Add discussion") and a reply
   to it ("Add Message").
 
 A side window is also closed by a click on the page beside it, and by
 Escape when the cursor is outside the box, so a stray click or key loses
-its text too. The lost text cannot be brought back; the only way round
-is to press "Save for Later", "Save" or send before leaving.
-Basis: probe, 2026-12-15. <sup>f-a19</sup>
+its text too. Both also lose a change in a plain box while the cursor is
+still in it, for another reason ([A21](#a21)). The lost text cannot be
+brought back; the only way round is to press "Save for Later", "Save" or
+send before leaving.
+Basis: probe, 2026-12-15; probe, 2026-12-29 (the section and series windows). <sup>f-a19</sup>
+Report: refresh owed — the drive of 2026-12-29 (OJS, OMP, OPS `main`, two runs) adds the section window ("Section Policy"; the report's Cause has OJS's from the code only) and a press's series window ("Description"), left without a question by the back arrow, a press beside the window, Escape with the cursor out of the box and another address; and a newly picked "Cover Image" there, so the Summary's "only when a text box with formatting buttons is the one thing changed" is too narrow: `FileUploadFormHandler.handleUploadResponse()` sets a hidden box and sends no change; the Cause (`FormHandler`) is not touched, no class or method changed (2026-12-29)
 
 <a id="a21"></a>
 **A21 — A press beside the block window, or Escape, right after typing its name closes it without asking, and the name is lost** · 🐞 · low.
@@ -1273,9 +1280,11 @@ Pressed in the same state, the window's close control first asks "The
 data on this form has changed. Do you wish to continue without
 saving?", and so does the press beside the window once the caret has
 left the box. A stray click or key right after typing loses the name. The same
-fault closes every window of the older forms (*Submission intake
-configuration*, [A15](U58-submission-intake-configuration.md#a15)).
-Basis: probe, 2026-11-16. <sup>f-a21</sup>
+fault closes every window of the older forms, a section's and a press's
+series' among them (*Submission intake configuration*,
+[A15](U58-submission-intake-configuration.md#a15)).
+Basis: probe, 2026-11-16; probe, 2026-12-29 (the section and series windows). <sup>f-a21</sup>
+Report: refresh owed — with *Submission intake configuration*'s A15, in the same report (pkp-e2e#1056): the section and series windows as a place; no class or method changed (2026-12-29)
 
 ### Retired
 
@@ -2372,7 +2381,17 @@ Block" and on "Edit": the window closed at once, the text gone. In the
 same runs "Block Name" typed instead raised the question each time
 (note td17). The static page window's "Content"-only change, then
 another address, was seen again the same day (OJS, OMP): no question,
-the list empty afterwards.
+the list empty afterwards. Live-probed 2026-12-29 (OJS, OMP, OPS on
+`main`, two runs each, on scratch contexts as their manager): the "Edit"
+window of a section with "Section Policy" alone changed and of a series
+with "Description" alone changed gave no question on the back arrow, on
+the shaded page, on Escape with the caret out of the box and on another
+address, and reopened with the old text; with the caret in the box Escape
+left the window open. A PNG picked as a series' "Cover Image" (OMP), then
+the back arrow: no question, the old cover kept;
+`FileUploadFormHandler.handleUploadResponse()` sets the hidden
+`temporaryFileId` without a `change` event. Kept script:
+`shared/playwright/checks/U17/I1229/i1229.js` (`PART=exits,cover`).
 Issue report: [pkp-e2e#375](https://github.com/pkp/e2e/issues/375) ([docs/issues/U09-A19-static-page-content-change-lost-on-close.md](../issues/U09-A19-static-page-content-change-lost-on-close.md)).
 
 <a id="fn-f-a21"></a>
@@ -2401,7 +2420,10 @@ in the box, then Escape: no question, the block window closed, the
 "Custom Block Manager" window open on "No custom blocks have been
 created."; "u09n16c close" typed the same way, then the window's back
 arrow: the question. Not driven: "Edit" of a saved block, and the
-static page window's "Path" and "Title".
+static page window's "Path" and "Title". The section window (OJS, OPS)
+and the series window (OMP) did the same on 2026-12-29 with the caret
+still in "Section title" ("Title"), on Escape and on the shaded page
+(two runs; *Sections* note td19).
 Issue report: [pkp-e2e#1056](https://github.com/pkp/e2e/issues/1056) ([docs/issues/U58-A15-component-window-outside-press-loses-name.md](../issues/U58-A15-component-window-outside-press-loses-name.md)).
 
 ## Reference — entry points & surfaces

@@ -1221,13 +1221,15 @@ The same happens in every window drawn by the server's older forms,
 whenever the box being typed in is the only change: among them "Create
 New Role" and a role's "Edit" on Users & Roles › "Roles", "Edit User"
 and "Disable" on "Users", a component's "Edit", the file windows of
-Settings › Workflow › "Library", and the custom block window ("Add
-Block" in Settings › Website › "Plugins" › "Custom Block Manager"),
-in all three apps; and the review forms and their items, which a
+Settings › Workflow › "Library", the custom block window ("Add
+Block" in Settings › Website › "Plugins" › "Custom Block Manager"), and
+a section's "Edit" on Settings › Journal › "Sections" (a series' on a
+press), in all three apps; and the review forms and their items, which a
 preprint server does not have. All of them close through the older
 forms' one shared closing step (`FormHandler.containerCloseHandler()`),
 so one change there fixes every window, for the click and for Escape.
-Basis: probe, 2026-11-16. <sup>f-a15</sup>
+Basis: probe, 2026-11-16; probe, 2026-12-29 (the section and series windows). <sup>f-a15</sup>
+Report: refresh owed — the drive of 2026-12-29 (OJS, OMP, OPS `main`, two runs) adds a place the report's list of windows does not name, the "Edit" window of a section and of a press's series: Escape and a press beside it, the cursor still in "Section title" ("Title"), close it without the question, and the next page change raises the browser's; its Cause (`FormHandler.containerCloseHandler()`) is not touched, no class or method changed (2026-12-29)
 
 ### OJS
 
@@ -2055,7 +2057,12 @@ the close with nothing left to clear it: no question at the press, one
 `beforeunload` at the next page load. Code read 2026-10-07 at lib/pkp
 `f8285b0b8f` and ui-library `7503fab4`; the order of the two events was
 read, not traced in the browser, and the same read says the press asks
-once the box has been left.
+once the box has been left. Live-probed 2026-12-29 (OJS, OMP, OPS on
+`main`, two runs each), the "Edit" window of a section and of a series:
+with the cursor still in "Section title" ("Title"), Escape and a press on
+the shaded page closed it with no question, and the next address raised
+one `beforeunload`; with the cursor out of the box both asked. Kept
+script: `shared/playwright/checks/U17/I1229/i1229.js` (`PART=exits`).
 Issue report: [pkp-e2e#1056](https://github.com/pkp/e2e/issues/1056) ([docs/issues/U58-A15-component-window-outside-press-loses-name.md](../issues/U58-A15-component-window-outside-press-loses-name.md)).
 
 <a id="fn-f-ojs1"></a>
