@@ -14,10 +14,12 @@
  *   frame, `WorkflowPage.headerButton`) and the "Activity Log & Notes"
  *   window it opens: the "History" and "Notes" tabs; a History line's
  *   Date / User / Event cells, its arrow and the strip under it ("Download",
- *   "View Email", "View changes"); the notes with their writer, date, text
- *   and "Delete", the "Add Note" box and button, the "Confirm" dialog of a
- *   note's "Delete"; closing by "Close" or Escape.
+ *   "View Email"); the notes with their writer, date, text, "Read More" and
+ *   "Delete", the "Add Note" box (typed with the keyboard) and button, the
+ *   "Confirm" dialog of a note's "Delete"; closing by "Close" or Escape,
+ *   and the Escape the window ignores.
  * - ViewEmailWindow — the "View Email" window an email line's strip opens.
+ * - linesGained — what "History" gained and lost between two reads.
  *
  * Browser dialogs (the window's "The data on this form has changed…" and
  * the page-leave question) are the caller's: register
@@ -32,7 +34,9 @@
  * (screen-reader text "Settings") inside its Date cell, and pressing it
  * inserts the strip as the NEXT `tr` (patterns.md pitfall 10: never press
  * an arrow twice); each note is `.pkp_notes_list .note` with `.user`,
- * `.date`, `.message` and a `button[id^=deleteNote-]`.
+ * `.date`, `.message` and a `button[id^=deleteNote-]`; a note's text sits in
+ * a `.pkp_controllers_revealMore` that carries the class `isHidden` while it
+ * is cut short, its "Read More" in the page, hidden, on a short note too.
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
@@ -74,6 +78,41 @@ const TAB_FETCH = {
 function flat(text) {
     return (text || '').replace(/\s+/g, ' ').trim();
 }
+
+/**
+ * Wait out the modal store's 450 ms close slot (patterns.md pitfall 4f) with
+ * a page timer longer than the app's.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function pastCloseSlot(page) {
+    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 500)));
+}
+
+/**
+ * What "History" gained and lost between two `historyLines()` reads, as
+ * `{user, event}` pairs in the order of the read they come from. Lines are
+ * counted, not placed: those of one second have no fixed order (Rule 2).
+ *
+ * @param {Array<{user: string, event: string}>} before
+ * @param {Array<{user: string, event: string}>} after
+ */
+exports.linesGained = function linesGained(before, after) {
+    const beyond = (list, other) => {
+        const left = other.map(({user, event}) => JSON.stringify([user, event]));
+        return list
+            .map(({user, event}) => ({user, event}))
+            .filter(({user, event}) => {
+                const at = left.indexOf(JSON.stringify([user, event]));
+                if (at < 0) {
+                    return true;
+                }
+                left.splice(at, 1);
+                return false;
+            });
+    };
+    return {gained: beyond(after, before), lost: beyond(before, after)};
+};
 
 exports.ActivityLogWindow = class ActivityLogWindow extends BasePage {
     /**
@@ -122,10 +161,37 @@ exports.ActivityLogWindow = class ActivityLogWindow extends BasePage {
         await this.expectHistoryLoaded();
     }
 
-    /** Press the window's "Close" and wait for it to go (nothing typed, or the question answered "OK"). */
+    /**
+     * Press the window's "Close" and wait for it to go (nothing typed, or
+     * the question answered "OK"), the close slot included, so that the next
+     * opener opens its window.
+     */
     async close() {
         await this.closeButton().click();
         await this.expectClosed();
+        await pastCloseSlot(this.page);
+    }
+
+    /** Press the window's title, which takes the focus off a tab or the box (Rule 1c). */
+    async pressTitle() {
+        await this.heading().click();
+    }
+
+    /** Press Escape; what comes of it (Rule 1c) is the caller's to read. */
+    async pressEscape() {
+        // lint-ok: escape Rule 1c claims the key itself; no menu is open
+        await this.page.keyboard.press('Escape');
+    }
+
+    /**
+     * Press Escape where it does nothing (Rule 1c: a tab was the last thing
+     * pressed, or the cursor is in the box): once a page timer longer than
+     * the app's closing has run, the window is still there.
+     */
+    async expectEscapeIgnored() {
+        await this.pressEscape();
+        await pastCloseSlot(this.page);
+        await expect(this.heading()).toBeVisible();
     }
 
     /** The window is gone. */
@@ -301,6 +367,12 @@ exports.ActivityLogWindow = class ActivityLogWindow extends BasePage {
         return this.notes().filter({has: this.page.locator('.message').filter({hasText: text})});
     }
 
+    /** A note whose whole text is `text` (one that is part of another note's). */
+    noteExactly(text) {
+        const whole = new RegExp(`^\\s*${escapeRegExp(text)}\\s*(Read More)?\\s*$`);
+        return this.notes().filter({has: this.page.locator('.message').filter({hasText: whole})});
+    }
+
     /** A note's writer. */
     noteUser(note) {
         return note.locator('.user');
@@ -321,6 +393,31 @@ exports.ActivityLogWindow = class ActivityLogWindow extends BasePage {
         return note.getByRole('button', {name: 'Delete', exact: true});
     }
 
+    /** A note's "Read More" (Rule 10b): in the page, hidden, on a short note. */
+    readMoreButton(note) {
+        return note.getByRole('button', {name: 'Read More', exact: true});
+    }
+
+    /** Whether a note's text is taller than the room it is given. */
+    async noteOverflows(note) {
+        return note
+            .locator('.pkp_controllers_revealMore')
+            .evaluate((el) => el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY !== 'visible');
+    }
+
+    /** The note shows whole, with no "Read More" under it (Rule 10b). */
+    async expectNoteWhole(note) {
+        await expect(note).toBeVisible({timeout: 30_000});
+        await expect(this.readMoreButton(note)).toHaveCount(0);
+        await expect.poll(() => this.noteOverflows(note), {message: 'the note is cut short'}).toBe(false);
+    }
+
+    /** The note shows cut short, with "Read More" under it (Rule 10b). */
+    async expectNoteCut(note) {
+        await expect(this.readMoreButton(note)).toBeVisible({timeout: 30_000});
+        await expect.poll(() => this.noteOverflows(note), {message: 'the note is cut short'}).toBe(true);
+    }
+
     /** "There are no notes to display." */
     noNotes() {
         return this.panel('Notes').getByText(exports.NOTES_TEXT.none, {exact: true});
@@ -333,9 +430,20 @@ exports.ActivityLogWindow = class ActivityLogWindow extends BasePage {
         await waitForJQueryIdle(this.page);
     }
 
+    /**
+     * Type into the box with the keyboard, the cursor left in it. Never
+     * `fill()`: it raises the "change" event a person raises only by leaving
+     * the box, and the questions about text not added hang on it (Rule 10d).
+     */
+    async typeNote(text) {
+        await this.noteBox().click();
+        await this.noteBox().pressSequentially(text);
+        await expect(this.noteBox()).toHaveValue(text);
+    }
+
     /** Type a note and press "Add Note"; resolves with the save's answer once the list has redrawn. */
     async addNote(text) {
-        await this.noteBox().fill(text);
+        await this.typeNote(text);
         const saved = this.page.waitForResponse((r) => r.url().includes('save-note'), {timeout: 30_000});
         await this.addNoteButton().click();
         const response = await saved;
@@ -366,7 +474,7 @@ exports.ActivityLogWindow = class ActivityLogWindow extends BasePage {
     async cancelDelete() {
         await this.deleteDialog().getByRole('button', {name: 'Cancel', exact: true}).click();
         await expect(this.deleteDialog()).toHaveCount(0, {timeout: 30_000});
-        await this.page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 500)));
+        await pastCloseSlot(this.page);
     }
 
     /** "OK" in the "Confirm" dialog; resolves with the delete's answer. */
@@ -376,6 +484,7 @@ exports.ActivityLogWindow = class ActivityLogWindow extends BasePage {
         const response = await answered;
         await expect(this.deleteDialog()).toHaveCount(0, {timeout: 30_000});
         await waitForJQueryIdle(this.page);
+        await pastCloseSlot(this.page);
         return response;
     }
 };
@@ -419,5 +528,6 @@ exports.ViewEmailWindow = class ViewEmailWindow extends BasePage {
     async close() {
         await this.dialog().getByRole('button', {name: 'Close', exact: true}).first().click();
         await expect(this.dialog()).toHaveCount(0, {timeout: 30_000});
+        await pastCloseSlot(this.page);
     }
 };

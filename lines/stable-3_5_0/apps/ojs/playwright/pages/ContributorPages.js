@@ -40,7 +40,7 @@
  * Revised 2026-11-24: a field's "* Required" mark (requiredMark).
  * Revised 2026-12-20: fillPerson's `preferred` (U15 S5). Revised
  * 2026-12-28: pickRole, this version's one role per contributor, and
- * addContributor (U18 S2).
+ * addContributor (U18 S2). Revised 2026-12-30: deleteContributor (U38 S2).
  */
 const {expect} = require('@playwright/test');
 const {pastSideModalCloseWindow} = require('../../../../shared/playwright/pages/EmailsPages.js');
@@ -314,6 +314,20 @@ exports.ContributorsPanel = class ContributorsPanel {
         return this.page
             .getByRole('dialog')
             .filter({hasText: 'Are you sure you want to remove'});
+    }
+
+    /**
+     * Press a row's "Delete" and confirm "Delete Contributor"; returns once
+     * the row is gone and the closed dialog's slot is past (patterns.md
+     * pitfall 4f).
+     */
+    async deleteContributor(rowText) {
+        await this.row(rowText).getByRole('button', {name: 'Delete', exact: true}).click();
+        const dialog = this.deleteDialog().last();
+        await expect(dialog).toBeVisible({timeout: 30_000});
+        await dialog.getByRole('button', {name: 'Delete Contributor', exact: true}).click();
+        await expect(this.row(rowText)).toHaveCount(0, {timeout: 30_000});
+        await pastSideModalCloseWindow(this.page);
     }
 
     /**
