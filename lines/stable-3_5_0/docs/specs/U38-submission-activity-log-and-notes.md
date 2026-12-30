@@ -1,6 +1,6 @@
 ---
 name: submission-activity-log-and-notes
-status: draft
+status: verified
 ---
 
 # Submission activity log & notes
