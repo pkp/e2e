@@ -17,7 +17,7 @@
  *   OPS1), read for the absences: the "Production Ready Files" list with its
  *   "Upload", and the galley and press notices;
  * - a participant's row on "Participants" with its "Only allowed to recommend
- *   an editorial decision" mark, and its "Edit Assignment" window;
+ *   an editorial decision" mark;
  * - for *Editorial decision recording* (U34) and *Submission files* (U36),
  *   whose suites use this file too: the discussions panel and its "Add
  *   discussion", the "Notifications" list, a letter's text and the
@@ -31,7 +31,6 @@
 const {expect} = require('@playwright/test');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {DiscussionList} = require('../../../../shared/playwright/pages/TasksDiscussionsPages.js');
-const {waitForJQueryIdle, waitForLegacyFormSettled} = require('../support/legacy.js');
 
 /** The preprint server's Production-stage `workflowMenuKey`. */
 const PRODUCTION_MENU_KEY = 'workflow_5';
@@ -121,7 +120,6 @@ exports.ProductionStagePage = class ProductionStagePage {
      * The "Notifications" list a journal's Author reads the decision
      * letters on (U34 Side effects), found by its heading at any level: an
      * absence read on a preprint server, whose Author pages list no letter.
-     * `main`'s body: no 3.5 suite has run it yet.
      */
     notificationsHeading() {
         return this.frame.dialog().getByRole('heading', {name: 'Notifications', exact: true});
@@ -129,7 +127,7 @@ exports.ProductionStagePage = class ProductionStagePage {
 
     /**
      * Any text in the panel carrying a letter's subject (an absence read
-     * here). `main`'s body: no 3.5 suite has run it yet.
+     * here).
      */
     letterText(subject) {
         return this.frame.dialog().getByText(subject);
@@ -179,8 +177,7 @@ exports.ProductionStagePage = class ProductionStagePage {
     /**
      * The "Recommendation" box a journal's review round shows a recommending
      * editor (an absence read here: a preprint server records no
-     * recommendations), found by its heading at any level. `main`'s body: no
-     * 3.5 suite has run it yet.
+     * recommendations), found by its heading at any level.
      */
     recommendationBox() {
         return this.frame.dialog().getByRole('heading', {name: /^Recommendation$/i});
@@ -206,31 +203,5 @@ exports.ProductionStagePage = class ProductionStagePage {
     /** The row's mark of an assignment limited to recommendations. */
     recommendOnlyMark(name) {
         return this.participantRow(name).getByText(RECOMMEND_ONLY_MARK);
-    }
-
-    /**
-     * Participants row › "More Actions" › "Edit" › tick "This participant is
-     * only allowed to recommend an editorial decision…" › "OK": the
-     * assignment becomes a recommending one. "Edit Assignment" is an older
-     * window whose form comes after it, so the wait is on the box, never on a
-     * button. Bounded by the window closing and the row's mark appearing. A
-     * test that only needs the state seeds it (`participants[].recommendOnly`).
-     */
-    async setRecommendOnly(name) {
-        const row = this.participantRow(name);
-        await expect(row).toBeVisible({timeout: 30_000});
-        await row.getByRole('button', {name: `${name} More Actions`}).click();
-        await this.page.getByRole('menuitem', {name: 'Edit', exact: true}).click();
-        const form = this.page
-            .getByRole('dialog')
-            .filter({has: this.page.locator('input[name="recommendOnly"]')});
-        const box = form.locator('input[name="recommendOnly"]');
-        await expect(box).toBeVisible({timeout: 30_000});
-        await waitForLegacyFormSettled(this.page, form);
-        await box.check();
-        await form.getByRole('button', {name: 'OK', exact: true}).click();
-        await expect(form).toBeHidden({timeout: 30_000});
-        await waitForJQueryIdle(this.page);
-        await expect(this.recommendOnlyMark(name)).toBeVisible({timeout: 30_000});
     }
 };

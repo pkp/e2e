@@ -437,3 +437,20 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   box: check such a seed in the database, not on the panel. A preprint server lists its manager.
 - **A limited (recommend-only) editor** is seeded with `participants[].recommendOnly`; no "Edit Assignment" window is needed.
 - **A seeded galley's file on a preprint server** is `preprint.pdf`; `article.pdf` answers 400 there.
+- **On the decision page, "Find Template" and the "Search" of "Insert Content"** search as keys are typed, with no Enter:
+  type with `pressSequentially()`, since `fill()` finds nothing (`ComposerPage.searchTemplates()`, `searchInsert()`;
+  U34's spec, Rules 5, 7). "Find Template" is refused to a Section Editor, a Guest Editor and a Moderator.
+- **A decision with one page** ("Decline Submission" on Submission or with no submitted review, every decision of a
+  preprint server) draws no list of steps, and its heading may be the decision's name alone; the list stays in the page,
+  one or two pixels high, so `toBeVisible()` passes on it (`DecisionWizardPage.expectNoRail()`).
+- **After "Record Decision"** the closing window has one link, "View Submission Summary", which opens the stage the
+  submission now stands in; a decision page opened by a typed address ends on "View Submission" and "View All
+  Submissions" instead (U34's spec, Rule 11).
+- **A decision on a published submission** opens its page; "Record Decision" is what refuses it, in an "Error" window (U34's
+  spec, Rule 10). A submission's "Accept Submission" copies each ticked file, with a "Revision … was uploaded" line in the
+  Activity Log for each, beside the one an upload on screen leaves.
+- **The "Request Revisions" window** opens again with the option chosen before, until the page is reloaded: tick the option
+  each time (U34's spec, Rule 14).
+- **A full-page picture taken with the caret in a decision's letter** swallows the next press of "Continue": press the page's
+  heading first.
+- **The dashboard shows 30 rows a page**: a scratch context with more submissions needs its search box to find one.

@@ -31,6 +31,7 @@
  */
 const {expect} = require('../support/fixtures.js');
 const {WorkflowPage: WorkflowFrame} = require('../../../../shared/playwright/pages/WorkflowPage.js');
+const {DiscussionList} = require('../../../../shared/playwright/pages/TasksDiscussionsPages.js');
 const {waitForJQueryIdle, waitForLegacyFormSettled, legacyTabLoaded} = require('../../../../shared/playwright/support/legacy.js');
 const {reviewStepSettled} = require('../../../../shared/playwright/pages/ReviewerPages.js');
 const {workflowAddress} = require('../../../../shared/playwright/support/workflow-address.js');
@@ -1233,12 +1234,12 @@ function roundTitle(round = 1, stage = 'External Review') {
  * the side menu, the action region, the Activity Log, the access-denied
  * page) plus the round's decision buttons, the "Request Revisions" choice
  * window (Rule 14; an external round only), the minimum-reviews dialog
- * (Rule 15), the Reviewers panel's "Read Review" › "Mark as Complete", the
+ * (Rule 15), the Reviewers panel's "Read Review" › "Confirm", the
  * "Recommendation" box and "Change decision" (Rule 13), the Participants
- * row's recommend-only flag, the discussions rows and a discussion's
- * window, the author's "Notifications" list and "Read Review" window, the
- * header's "Library" › "Add a file", and the "Submission Files" and
- * "Revisions Uploaded" uploads (footnote s1's givens built on screen).
+ * row's recommend-only flag, the "Review Discussions" list, the author's
+ * "Notifications" list and "Read Review" window, the header's "Library" ›
+ * "Add a file", and the "Submission Files" and "Revisions Uploaded" uploads
+ * (footnote s1's givens built on screen).
  */
 class DecisionWorkflow {
     /**
@@ -1409,29 +1410,9 @@ class DecisionWorkflow {
         await waitForJQueryIdle(this.page);
     }
 
-    /** The rows of "Review Tasks & Discussions" carrying `text`. */
-    discussionRow(text) {
-        return this.panel('Review Tasks & Discussions').getByRole('row').filter({hasText: text});
-    }
-
-    /** A discussion's window, a dialog titled with its subject. */
-    discussionWindow(subject) {
-        return this.page.getByRole('dialog', {name: subject, exact: true});
-    }
-
-    /** Open a discussion row's first control: its window, settled on its "Participants" heading. */
-    async openDiscussion(row, subject) {
-        await row.locator('a, button').first().click();
-        const win = this.discussionWindow(subject);
-        await expect(win).toBeVisible({timeout: 30_000});
-        await expect(win.getByRole('heading', {name: 'Participants', exact: true})).toBeVisible({timeout: 30_000});
-        return win;
-    }
-
-    /** Close a discussion window through its "Close". */
-    async closeDiscussion(win) {
-        await win.getByRole('button', {name: 'Close', exact: true}).first().click();
-        await expect(win).toBeHidden({timeout: 30_000});
+    /** The round's "Review Discussions" list. */
+    discussions() {
+        return new DiscussionList(this.page, this.contextPath, {heading: 'Review Discussions'});
     }
 
     /** The author's "Notifications" heading on their review stage (U26 Rule 16). */
