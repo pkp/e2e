@@ -14,10 +14,11 @@ and they need a place for remarks meant for each other only. The button
 **"Activity Log"** in the workflow screen's header opens a window titled
 "Activity Log & Notes" with two tabs. **"History"** is the submission's
 permanent record: one line per event (a decision, an assignment, a file
-uploaded, an email sent), each with its date and the person who acted,
-and for an email the full text as it was sent. **"Notes"** holds short
-internal notes the editors write on the submission; the Author, the
-reviewers and the assistant roles never see them. <sup>a</sup>
+uploaded, most emails sent; Rules 3, 7), each with its date and the
+person who acted, and for an email the full text as it was sent.
+**"Notes"** holds short internal notes the editors write on the
+submission; the Author, the reviewers and the assistant roles never see
+them. <sup>a</sup>
 
 This spec owns the window, how its lines read, the email and file
 lines, and the notes. Every other line is written by an action on
@@ -44,17 +45,21 @@ its Actors row "Activity Log"). In the rows below, the **editorial
 readers** are the people it is offered to: the manager-level roles (a
 Journal Manager, and on a journal or a press {OJS OMP} an Editor and a
 Production editor), and an assigned Section Editor or an assigned Guest
-Editor {OJS} (a press has no Guest Editor). Each is a reader while the
-header offers them the button. Nothing inside
-the window depends on the stage the submission is in. <sup>b</sup>
+Editor {OJS} (a press has no Guest Editor). A Journal Manager or an
+Editor who is on the submission in another role alone, as its Author or
+as an assistant, counts as that role and is not offered the button. Each
+is a reader while the header offers them the button. Nothing inside the
+window depends on the stage the submission is in. <sup>b</sup>
 
 A Site Administrator is an editorial reader through a manager or
-editor role in the journal, not as Site Administrator alone.
-<sup>c</sup> <sup>v1</sup>
+editor role in the journal, not as Site Administrator alone. With the
+Journal Manager role, or on a journal or a press {OJS OMP} the Editor
+role, they read every submission's log; with Section Editor alone, the
+log of the submissions they are assigned to. <sup>c</sup> <sup>v1</sup>
 
 | Action | Who may, and when |
 |--------|--------------------|
-| **Open "Activity Log & Notes"** (the header's "Activity Log"; Rule 1) | • The editorial readers<br>• Assistant roles (Copyeditor, Layout Editor, Proofreader, Funding Coordinator and the others), Author, Reviewer, Reader: never; their header has no "Activity Log"<br>• A Site Administrator whose journal roles are all assistant roles: never; assigned to the submission they are an assistant like any other, and for a submission they are not assigned to the header has no "Activity Log" and nothing stands under it ([→ Workflow screen & stage access' A8](U24-workflow-screen-and-stage-access.md#a8))<br>• A Site Administrator whose only journal role is Reader: never; the submission does not open for them (an "Error" window reading "The current role does not have access to this operation." over an empty workflow screen with no header buttons) <sup>b</sup> <sup>c</sup> <sup>v1</sup> |
+| **Open "Activity Log & Notes"** (the header's "Activity Log"; Rule 1) | • The editorial readers<br>• Assistant roles (Copyeditor, Layout Editor, Proofreader, Funding Coordinator and the others), Author, Reviewer, Reader: never; their header has no "Activity Log"<br>• A Site Administrator whose journal roles are Section Editor or assistant roles only: on a submission they are assigned to, they are what that role is, so a Section Editor is a reader and an assistant is not; on any other the header has no "Activity Log" and nothing stands under it ([→ Workflow screen & stage access' A8](U24-workflow-screen-and-stage-access.md#a8))<br>• A Site Administrator whose only journal role is Reader: never; the submission does not open for them (an "Error" window reading "The current role does not have access to this operation." over an empty workflow screen with no header buttons) <sup>b</sup> <sup>c</sup> <sup>v1</sup> |
 | **Read "History"**, with its "Download" and "View Email" (Rules 2–9) | • Every editorial reader. One who is also an author of the submission reads it with the reviewers of anonymous reviews hidden (Rule 9) <sup>c</sup> |
 | **Add a note** ("Notes"; Rule 10a) | • Everyone the window opens for <sup>d</sup> |
 | **Delete a note** ("Notes"; Rule 10c) | • Every editorial reader, on any note, whoever wrote it <sup>d</sup> |
@@ -75,14 +80,20 @@ editor role in the journal, not as Site Administrator alone.
 <a id="window"></a>
 1. **The window.** "Activity Log" opens a window titled "Activity Log &
    Notes" over the workflow screen, with the tabs "History" and "Notes",
-   in that order. It opens on "History". Closing it ("Close", or the
-   Escape key) returns to the workflow screen as it was; text typed in
-   "Add Note" is Rule 10d. <sup>a</sup> <sup>b</sup>
+   in that order. It opens on "History". Closing it ("Close", a click
+   beside the window, or the Escape key; Rule 1c) returns to the workflow
+   screen as it was; text typed in "Add Note" is Rule 10d. <sup>a</sup>
+   <sup>b</sup>
    - 1a. **Loading.** Each tab shows a loading indicator until its
      contents arrive, then the table or the list. <sup>td1</sup>
    - 1b. **Each switch reloads the tab.** A note just posted shows as a
      "Posted new note." line when "History" is opened again from the
      tab, without closing the window. <sup>td2</sup>
+   - 1c. **Escape and Back.** Escape does nothing while a tab was the
+     last thing pressed or the cursor is in the "Add Note" box; after a
+     press on the window's title or beside the notes it closes the window
+     again. The browser's "Back" does not close the window alone: it
+     leaves the submission's page. <sup>td13</sup>
 
 <a id="history"></a>
 2. **"History".** A table with the columns "Date", "User" and "Event",
@@ -96,8 +107,9 @@ editor role in the journal, not as Site Administrator alone.
 
 <a id="what-is-logged"></a>
 3. **What the log records.** Every line is written by an action taken
-   elsewhere, at the moment it is taken; nothing in the window adds a
-   line except a note (Rule 10a). Which spec quotes the wording of each
+   elsewhere, at the moment it is taken, or by the automatic review
+   reminders {OJS OMP} (Rule 4c); nothing in the window adds a line
+   except a note (Rule 10a). Which spec quotes the wording of each
    family of lines: <sup>g</sup>
 
    | Lines about | For example | Wording stated in |
@@ -115,7 +127,9 @@ editor role in the journal, not as Site Administrator alone.
 
    Closing, reopening, leaving and deleting a discussion write no line;
    the emails of its first message and its attached files do
-   (Rules 6, 7). <sup>g</sup> <sup>v2</sup>
+   (Rules 6, 7). Adding, editing, reordering and deleting a contributor
+   write no line either; "Set Primary Contact" writes "Submission
+   metadata updated". <sup>g</sup> <sup>v2</sup>
 
 <a id="user-column"></a>
 4. **The "User" column.** <sup>h</sup> <sup>i</sup>
@@ -152,6 +166,12 @@ editor role in the journal, not as Site Administrator alone.
        sends by itself, when a Reviewer submits a review, yet its line
        names the editor who received it under "User" ⚠ [A5](#a5).
        <sup>i</sup>
+     - After "Log Response" {OJS OMP}, with which a Journal Manager
+       records a reviewer's answer for them (Rule 20 of
+       [Reviewer assignment & management](U27-reviewer-assignment-and-management.md)),
+       the email's line names the Reviewer, as if they had answered
+       themselves; the event line of the same act names the manager who
+       pressed it. <sup>i</sup> <sup>v5</sup>
 
 <a id="row-actions"></a>
 5. **Row actions.** A line with an action starts with an arrow at its
@@ -174,7 +194,10 @@ editor role in the journal, not as Site Administrator alone.
      Details" step included: "The metadata for file "{file name}" was
      edited by {username}.", with the name before the save. An upload
      through the wizard so adds two lines, both under the name the file
-     was uploaded with;
+     was uploaded with; for a revision, the details line names the new
+     file. The same line comes from "OK" in "Upload/Select Files"
+     {OJS OMP} when it changes the tick of a file already in the list;
+     with the ticks unchanged "OK" adds nothing;
    - a deletion: "A file "{file name}" was deleted for submission
      {number} by {username}.", with the name the file had when it was
      deleted.
@@ -194,53 +217,85 @@ editor role in the journal, not as Site Administrator alone.
      it is revised again; its name in the file list downloads it. A
      line whose file has since been deleted keeps its text and loses its
      arrow; so does a discussion's file line once the discussion is
-     deleted. <sup>j</sup> <sup>td6</sup> <sup>v7</sup>
+     deleted. The file's copies on other lists {OJS OMP} are deleted with
+     it ([→ Submission files' A13](U36-submission-files.md#a13)): their
+     lines lose the arrow as well, and only the file itself gets a
+     deletion line. <sup>j</sup> <sup>td6</sup> <sup>v7</sup>
    - 6b. **A revision's two lines.** Uploading a revision of a file adds
      the revision line to this log as well as to the file's own
      "History", where the file has one, each with its own "Download".
      <sup>k</sup> <sup>td7</sup> <sup>v7</sup>
-   - 6c. **A cancelled revision keeps its lines.** A revision uploaded
-     in the upload wizard and then cancelled with "Cancel", at any step,
-     leaves the file list as before
+   - 6c. **A cancelled upload keeps its lines** ⚠ [A6](#a6). "Cancel" in
+     the upload wizard, at any step, leaves the file list as before
      ([→ Submission files](U36-submission-files.md#cancel-restore)), but
-     this log and the file's own "History" keep the lines it wrote, under
-     the person who cancelled ⚠ [A6](#a6): "A file revision "{file name}"
-     was uploaded…" with the name of the file that was put back, and,
-     from the putting back, a second one with the name of the cancelled
-     file. When step 2 had been saved, "The metadata for file "{cancelled
-     file's name}" was edited by {username}." stands between them. The
-     first line's "Download" fetches the file that was put back; the
-     second's leaves the workflow for a page reading "404 Not Found". A
-     galley's "Change File" {OJS OPS} cancelled: the same. <sup>j</sup>
-     <sup>v8</sup>
+     this log, and for a revision the file's own "History" too, keep the
+     lines the upload wrote, under the person who cancelled: <sup>j</sup> <sup>v8</sup>
+     - **A revision**: "A file revision "{file name}" was uploaded…" with
+       the name of the file that was put back, and, from the putting
+       back, a second one with the name of the cancelled file, or the
+       name typed for it on step 2. When step 2 had been saved, "The
+       metadata for file "{cancelled file's own name}" was edited by
+       {username}." stands between them. "Download" on the line of the
+       file that was put back fetches that file; on the cancelled file's
+       line it leaves the workflow for a page reading "404 Not Found". A
+       galley's "Change File" {OJS OPS} cancelled: the same.
+     - **A revision with a second file picked** by "Change File" on step 1
+       {OJS OMP}: three revision lines, naming the file put back, the
+       first pick and the second pick. "Download" on the first pick's
+       line fetches that file, though it was never kept; the "404 Not
+       Found" page is behind the second pick's.
+     - **A new file** {OJS OMP}: its new-file line, without an arrow, and
+       the details line when step 2 had been saved. The list never shows
+       the file, and no line says that it was cancelled.
 
 <a id="email-lines"></a>
-7. **Email lines.** Each email the workflow sends about the submission
-   adds the line "An email has been sent: {subject}". An email sent to
-   each recipient separately (a discussion's first message, for one) adds
-   one line per recipient. The emails of a reply in a discussion add no
-   line. <sup>v5</sup> "View Email" opens a window titled "View Email" holding
-   "From: "{name}" <{address}>", "To: "{name}" <{address}>", "CC:
-   {address}" and "BCC: {address}" (only when the email had them,
-   addresses only), "Subject: …", and under them the body as it was
-   sent, without the footer the journal adds to the recipient's copy.
-   Attached files are not listed. <sup>i</sup> <sup>td8</sup>
+7. **Email lines.** Most emails the workflow sends about the submission
+   add the line "An email has been sent: {subject}"; Rule 7b lists those
+   that add none. An email sent to each recipient separately (a
+   discussion's first message, for one) adds one line per recipient; one
+   email sent to several people together (a decision to two Authors) adds
+   one line. The emails of a reply in a discussion add no line.
+   <sup>v5</sup> "View Email" opens a window titled "View Email" holding
+   "From: "{name}" <{address}>", "To: "{name}" <{address}>" (everyone the
+   email went to, separated by commas), "CC: {address}" and "BCC:
+   {address}" (only when the email had them, addresses only), "Subject:
+   …", and under them the body as it was sent, without the footer the
+   journal adds to the recipient's copy. Attached files are not listed.
+   A subject longer than about 250 characters is cut, ending in "...",
+   on the line and in "View Email"; the recipient's copy has it whole.
+   <sup>i</sup> <sup>td8</sup>
    - 7a. **With the mail server unreachable** the line is added all the
      same, with its "View Email", although no email left
      ([→ Stage participants' A22](U35-stage-participants.md#a22)).
      <sup>i</sup> <sup>v9</sup>
+   - 7b. **Emails that add no line** ⚠ [A13](#a13): <sup>i</sup>
+     - the copy of a decision's email that goes to the submission's other
+       contributors (the line's "To:" lists the Author alone);
+     - "A new version was created for "{title}"";
+     - "Resume your submission to {journal}", sent by the wizard's "Save
+       for Later";
+     - {OJS OMP} "Editor Recommendation", sent when an editor who may only
+       recommend does so;
+     - {OJS} "Payment Request Notification";
+     - {OPS} "Preprint Posted Acknowledgement" and "New Version Posted
+       Acknowledgement".
 
 8. **Language.** Each event line is worded in the interface language of
    the person reading it, not of the person who acted; an email's
    subject stays as it was sent. <sup>l</sup> <sup>td9</sup>
-   - 8a. **File lines in another language.** Read in French (Canada),
-     the file lines written while the person acting worked in English
-     print an empty file name: "La révision « » a été
-     téléversée pour le fichier 12." and "Les métadonnées du fichier « »
-     ont été modifiées par {username}.", where an English reader of the
-     same lines reads "Revision "article.pdf" was uploaded for file 12."
-     and "The metadata for file "article.pdf" was edited by {username}."
-     ⚠ [A7](#a7). <sup>l</sup> <sup>v10</sup>
+   - 8a. **File lines in another language.** A file line shows the
+     file's name only to a reader whose interface language is the
+     submission's own, whatever language the person acting worked in.
+     Read in French (Canada), the lines of a submission in English read
+     "La révision « » a été téléversée pour le fichier 12." and "Les
+     métadonnées du fichier « » ont été modifiées par {username}.", where
+     an English reader of the same lines reads "Revision "article.pdf"
+     was uploaded for file 12." and "The metadata for file "article.pdf"
+     was edited by {username}."; a French submission's lines have empty
+     names for an English reader ⚠ [A7](#a7). On a press {OMP} the created
+     and removed lines of a publication format named in one language only
+     (Rule 11) have an empty name the same way for a reader in the other.
+     <sup>l</sup> <sup>v10</sup>
 
 <a id="author-editor"></a>
 9. **An editorial reader who is also an author** {OJS OMP}. When the
@@ -250,79 +305,109 @@ editor role in the journal, not as Site Administrator alone.
    - a reviewer's acceptance and decline lines read "Anonymous Reviewer"
      under "User", and reviewer names inside event texts read
      "Anonymous Reviewer";
-   - a file a reviewer uploaded has its line read "Anonymous Reviewer",
-     with no file name and no "Download";
+   - a file a reviewer uploaded has two lines, "Revision "" was uploaded
+     for file {n}." and "The metadata for file "" was edited by Anonymous
+     Reviewer.", both with "Anonymous Reviewer" under "User", no file name
+     and no "Download";
    - the line of an editor's "Revert Decision" ("{editor} has marked the
      round {n} review for submission {number} as unconsidered.") reads
      "Anonymous Reviewer" under "User", whatever the review type.
 
    An "Open" review's other lines read as for any editorial reader,
-   except its assignment line ("{reviewer} has been assigned to review
-   submission {number} for review round {n}."), which reads "Anonymous
-   Reviewer" whatever the review type ⚠ [A8](#a8). A preprint server
-   has no reviews. <sup>m</sup>
+   except two, which hide the reviewer whatever the review type ⚠
+   [A8](#a8): the assignment line, "Anonymous Reviewer has been assigned to
+   review submission {number} for review round {n}.", and, for a reviewer
+   unassigned before they answered, "The round {n} review by Anonymous
+   Reviewer for submission {number} has been cleared.". A reviewer who had
+   accepted and was then cancelled is named in that second line. A
+   preprint server has no reviews. <sup>m</sup>
 
 <a id="notes"></a>
-10. **"Notes".** The tab lists the submission's notes, oldest first,
-    each with its writer's full name, its date and time in the journal's
-    "Date & Time (Short)" format (Settings bullet 2), its text and, for
-    the people Actors row 4 names, a "Delete" button. A submission with
-    no note reads "There are no notes to display.". Under the list sits
-    the "Add Note" box and button. These are the submission's notes only:
-    a file's notes and a discussion's messages are not listed here.
+10. **"Notes".** The tab lists the submission's notes, each with its
+    writer's full name, its date and time in the journal's "Date & Time
+    (Short)" format (Settings bullet 2), its text and, for the people
+    Actors row 4 names, a "Delete" button. They are listed as they were
+    posted, oldest first, most of the time; a new note can show above
+    older ones ⚠ [A14](#a14). A submission with no note reads "There are
+    no notes to display.". Under the list sits the "Add Note" box and
+    button. These are the submission's notes only: a file's notes and a
+    discussion's messages are not listed here.
     A note posted while someone acts as another person through "Login
     As" is listed under the name of the person acted as; its "History"
     line reads the person signed in under "User" (Rule 4b). <sup>d</sup>
     <sup>v4</sup>
     - 10a. **Adding.** "Add Note" saves the text as a new note: the
-      message "Note posted." appears, the note joins the bottom of the
-      list, the box empties, and "History" gains "Posted new note."
-      under the writer's name. With the box empty, "Add Note" posts a
+      message "Note posted." appears, the note shows in the list, the
+      box empties, and "History" gains "Posted new note." under the
+      writer's name. With the box empty, "Add Note" posts a
       note with no text all the same ⚠ [A2](#a2). Line breaks typed in
       the box are not kept, so the text shows in one run. Tags are
-      applied rather than shown: "<b>bold</b>" shows the word bold in
-      bold type. <sup>d</sup> <sup>td11</sup>
+      applied rather than shown: "&lt;b&gt;bold&lt;/b&gt;" shows the word
+      bold in bold type. Text in angle brackets that is no known tag is
+      left out: "Ask &lt;name&gt; about the figures" shows "Ask about the
+      figures". A lone "&lt;", as in "p&lt;0.05", shows as typed. <sup>d</sup>
+      <sup>td11</sup>
     - 10b. **A tall note.** A note taller than about eight lines on
-      screen (some 1,500 characters and more) shows cut short with a
-      "Read More" button under it; pressing it shows the whole note and
-      the button goes. A note typed on many short lines shows as one run
+      screen (about 1,200 characters in a browser window 1280 pixels
+      wide, more in a wider one) shows cut short with a "Read More"
+      button under it; pressing it shows the whole note and the button
+      goes. A note typed on many short lines shows as one run
       (Rule 10a) and gets no button; nor does a short note. <sup>n</sup>
       <sup>td12</sup>
     - 10c. **Deleting.** "Delete" opens a dialog titled "Confirm" asking
       "Are you sure you wish to delete this note?" with "OK" and
       "Cancel". "OK" removes the note with the message "Note deleted.";
       "Cancel" keeps it. The "Posted new note." line stays on "History",
-      and the deletion adds no line. <sup>d</sup>
+      and the deletion adds no line. When another editor has just
+      deleted the same note, "OK" shows no message and the note stays in
+      the list until the tab is opened again ⚠ [A15](#a15).
+      <sup>d</sup>
     - 10d. **Text not added.** With text typed in the box and not added:
       <sup>td13</sup>
       - Switching to "History" asks "The data on this form has changed.
         Do you wish to continue without saving?". "Cancel" keeps "Notes"
         and the text; "OK" opens "History", and the box is empty on the
         way back. This holds with notes or without.
-      - After "OK" on that switch, on a submission with no note, pressing
-        "Close" on "History" asks the same question again, although the
+      - After "OK" on that switch, on a submission with no note, closing
+        the window on "History", with "Close", a click beside it or
+        Escape (Rule 1c), asks the same question again, although the
         switch already discarded the text ⚠ [A10](#a10). "Cancel" keeps
         the window on "History"; "OK" closes it, and the next page reload
-        asks nothing. Opening "Notes" again before "Close" ends this: the
+        asks nothing. Opening "Notes" again before closing ends this: the
         window then closes without asking.
-      - Closing the window ("Close", or Escape while the cursor is not
-        in the box) asks the same question while the submission has no
-        note: "Cancel" keeps the window and the text, "OK" closes it and
-        the text is gone. Once the submission has a note, closing drops
-        the text at once, without asking ⚠ [A3](#a3). After such a
-        close, the next page change or reload asks the browser's "Leave
-        site?" although nothing is typed ⚠ [A9](#a9).
-      - Escape pressed while typing in the box does nothing.
-      - Going to another page asks the browser's own "Leave site?":
-        staying keeps the window and the text, leaving drops the text.
-        This holds with notes or without.
+      - Closing the window from "Notes" while the submission has no note:
+        "Close", or Escape where it works (Rule 1c), asks the same
+        question; "Cancel" keeps the window and the text, "OK" closes it
+        and the text is gone. A click beside the window asks only once
+        the cursor has left the box; with the cursor still in it the
+        window closes and the text is gone, without a question ⚠
+        [A3](#a3).
+      - Closing the window from "Notes" once the submission has a note
+        drops the text at once, without asking [A3](#a3).
+      - After a close that dropped the text without asking, every page
+        change or reload asks the browser's "Leave site?", although
+        nothing is typed, until one is answered "Leave"; opening and
+        closing the window in between does not end it ⚠ [A9](#a9).
+      - Deleting a note drops the typed text as well: "Confirm" asks
+        about the note alone, and after "OK" the box is empty [A3](#a3).
+      - Once the cursor has left the box, going to another page or
+        reloading asks the browser's own "Leave site?": staying keeps the
+        window and the text, leaving drops the text, with notes or
+        without. With the cursor still in the box, F5, the browser's
+        "Back" and closing the tab ask nothing and the text is lost
+        [A3](#a3).
 
 11. **Publication formats** {OMP}. Creating, deleting, approving and
     making available a publication format each add a line naming the
     format: "The publication format "{name}" is made available.", "…is
     no longer available.", "…is approved for publication.", "…is no
-    longer published.", "…was created." and "…was removed.".
+    longer published.", "…was created." and "…was removed.". Deleting a
+    format also adds a deletion line for each of its files (Rule 6).
     <sup>o</sup> <sup>v13</sup>
+    - 11a. **A format's files.** Setting a file's terms, approving its
+      proof and revoking the approval each add only "The metadata for file
+      "{file name}" was edited by {username}." ⚠ [OMP2](#omp2).
+      <sup>o</sup>
 
 ## Side effects
 
@@ -341,7 +426,10 @@ editor role in the journal, not as Site Administrator alone.
   "History" prints each day in the chosen form (Rule 2). <sup>e</sup>
 - **"Date & Time (Short)"** (the same tab; install default "2026-09-23
   11:55 AM"). Each note prints its date and time in the chosen form
-  (Rule 10). <sup>d</sup>
+  (Rule 10). Left at its default it follows "Date (Short)": with
+  30.12.2026 chosen there, notes read "30.12.2026 06:30 AM". Once it has
+  a form of its own, "Date (Short)" no longer touches the notes.
+  <sup>d</sup>
 
 ## Cross-feature interactions
 
@@ -564,50 +652,72 @@ footnote. <sup>s0</sup>
 
 Left out of the scenarios above, by reason:
 
+- **Planned**:
+  - a Journal Manager who is on the submission only as its Author, or only as an assistant, and {OJS OMP} an Editor the same way: no "Activity Log" in the header (Actors paragraph 1, row 1) [other 2026-12-30]
+  - a Site Administrator left with Section Editor alone: a reader on a submission assigned to them, no "Activity Log" on any other (Actors paragraph 2, row 1) [other 2026-12-30]
+  - Escape doing nothing right after "History" or "Notes" was pressed, and closing the window after a press on its title (Rule 1c) [other 2026-12-30]
+  - the browser's "Back" with the window open, leaving the submission's page (Rule 1c) [other 2026-12-30]
+  - {OJS OMP} the automatic review reminder's two lines, written with nobody acting (Rules 3, 4c) [other 2026-12-30]
+  - a contributor added, edited, reordered and deleted with no line, and "Set Primary Contact" with one (Rule 3) [other 2026-12-30]
+  - {OJS OMP} "Log Response": the email's line under the Reviewer's name, the event line under the manager's (Rule 4c) [other 2026-12-30]
+  - {OJS OMP} "OK" in "Upload/Select Files" with a listed file's tick changed, one details line, and with the ticks unchanged, none (Rule 6) [other 2026-12-30]
+  - {OJS OMP} a file deleted whose copy is on another list: both files' lines without "Download", one deletion line (Rule 6a) [other 2026-12-30]
+  - an email with a subject longer than 250 characters, cut on the line and in "View Email" and whole in the recipient's copy (Rule 7) [other 2026-12-30]
+  - one decision email to two Authors: one line, both names on the "To:" of "View Email" (Rule 7) [other 2026-12-30]
+  - {OJS OMP} a reviewer's uploaded file read by the author-editor: two lines, "Anonymous Reviewer", no file name, no "Download" (Rule 9) [other 2026-12-30]
+  - a note with words in angle brackets, which are left out, and one with a lone "&lt;", which shows (Rule 10a) [other 2026-12-30]
+  - "Read More" at one window width: a note of 1,100 characters whole and one of 1,200 cut, at 1280 pixels, and the button pressed (Rule 10b) [other 2026-12-30]
+  - {OMP} a publication format deleted with a file in it: the file's own deletion line beside "…was removed." (Rule 11) [other 2026-12-30]
+  - "Date (Short)" changed alone: the date on "History" and on every note, and the notes left as they were once "Date & Time (Short)" has a form of its own (Settings bullets 1, 2) [other 2026-12-30]
 - **Nothing new to test**:
-  - a revision cancelled with "Cancel", leaving no line of it, metadata line included, on either "History" (Rule 6c)
-  - a preprint server's file lines, from a galley's file, and its "Change File" cancelled (Rules 6, 6c)
-  - a "History" open in a second window over a cancelled revision: the revision line stays until reopened, and its "Download" leads to a page reading "404 Not Found" (Rule 6c)
-  - the author-editor's review-change line, with no "View changes", and the "Revert Decision" line reading "Anonymous Reviewer" under "User" (Rule 9)
+  - a preprint server's file lines, from a galley's file (Rule 6)
+  - the author-editor's "Revert Decision" line reading "Anonymous Reviewer" under "User" (Rule 9)
   - text typed in "Add Note" and not added, then a switch to "History": the question, "Cancel" and "OK" (Rule 10d)
-  - leaving the page with text typed: the browser's "Leave site?" (Rule 10d)
-  - a tall note's "Read More" (Rule 10b)
+  - leaving the page with text typed and the cursor out of the box: the browser's "Leave site?" (Rule 10d)
   - a note typed on several lines, and one with tags typed (Rule 10a)
   - a discussion's file line losing its arrow once the discussion is deleted (Rule 6a)
   - event lines in the reader's interface language, email subjects as sent (Rule 8)
   - a publication format approved, its approval withdrawn, made available and made unavailable {OMP}: four more wordings of the line scenario 3 reads for a format created and deleted (Rule 11)
-  - "Date (Short)" at another format (Settings bullet 1; Rule 2)
-  - "Date & Time (Short)" at another format (Settings bullet 2; Rule 10)
   - a preprint server's Author, with no "Notifications" list, and the decline email listed on the editors' "History" only (Purpose)
   - the Editor and the Production editor {OJS OMP}, and the Guest Editor {OJS} (Actors row 1): the Journal Manager's and the Section Editor's offer, which scenario 1 reads
 - **Register carries it**:
+  - A1 (nothing under "User" for "Notify", "Assign" and a discussion's emails; Rule 4c)
   - A2 (an empty note; Rule 10a)
-- **No seed**:
-  - a Site Administrator whose journal roles are all assistant roles: "Notes" alone, no "Delete" (Actors rows 1, 2, 4, 5; A4)
-  - a reviewer's file line read by the author-editor: "Anonymous Reviewer", no file name, no "Download" (Rule 9)
+  - A3, A9, A10 (a typed note dropped without a question, and the needless questions; Rule 10d)
+  - A5 (the "Review complete" line; Rule 4c)
+  - A6 (a cancelled upload's lines, a galley's "Change File" included; Rule 6c)
+  - A7 (empty names in another language; Rule 8a)
+  - A8, its "cleared" line (Rule 9): scenario 4 reads the assignment line
+  - A13 (the emails that add no line; Rule 7b)
+  - A14 (the order of the notes; Rule 10)
+  - A15 (a note deleted twice; Rule 10c)
+  - OMP2 (a proof's approval logged as a details edit; Rule 11a)
 - **Owned by another feature**:
   - no "Activity Log" in the header of the assistant roles, the Author, the Reviewer and the Reader (Actors row 1; *Workflow screen & stage access*, scenarios 4, 7 and 12)
-  - a Site Administrator whose only journal role is Reader, refused the submission (Actors row 1; *Workflow screen & stage access*)
-  - "View changes" on a review-change line (Rule 5; *Reviewer assignment & management*, scenario 16)
+  - a Site Administrator whose only journal role is Reader, refused the submission, and one left with assistant roles, whose unassigned submission opens with nothing under the header (Actors row 1; *Workflow screen & stage access*)
   - a file's own "More Information" window, "Earlier Revision Notes" and "Show events from prior versions" (Cross-feature interactions; *Submission files*, scenarios 3 and 6)
   - the Author's "Notifications" list {OJS OMP} (Purpose; *Review stage & rounds*, scenario 12)
 
 ## Findings register
 
-Verdicts are the author's judgment (claude, 2026-09-24), unreviewed
+Verdicts are the author's judgment (claude, 2026-12-30), unreviewed
 unless an entry notes otherwise; the team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
 | [A1](#a1) | The Activity Log shows no sender for the emails an editor sends with "Notify", "Assign" or a discussion | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A2](#a2) | "Add Note" with an empty box posts a note with no text, on a file's "Notes" and in "Activity Log & Notes" | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A3](#a3) | Once the submission has a note, closing the window drops a note typed and not added, without asking | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
+| [A3](#a3) | Closing the window, reloading or deleting a note can drop a note typed and not added, without asking | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A5](#a5) | The Activity Log names the editor who received a "Review complete" email as its sender | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
-| [A6](#a6) | A cancelled revision leaves lines on the Activity Log, one of them with a "Download" that leads to "404 Not Found" | 🐞 | minor | — |
+| [A6](#a6) | A cancelled upload leaves lines on the Activity Log, and after a revision one of them has a "Download" that leads to "404 Not Found" | 🐞 | minor | — |
 | [A7](#a7) | Activity Log file lines show an empty file name when read in a language other than the submission's | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
-| [A9](#a9) | After closing drops a typed note, the next page change asks "Leave site?" with nothing typed | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
-| [A10](#a10) | After a switch to "History" discarded a typed note, "Close" asks again whether to continue without saving | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
-| [A8](#a8) | An "Open" review's assignment line reads "Anonymous Reviewer" for an editor who is also the author | ❓ | minor | — |
+| [A9](#a9) | After closing drops a typed note, every page change asks "Leave site?" with nothing typed, until one is answered "Leave" | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
+| [A10](#a10) | After a switch to "History" discarded a typed note, closing the window asks again whether to continue without saving | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
+| [A14](#a14) | A new note can show at the top or in the middle of "Notes" instead of last | 🐞 | minor | — |
+| [A15](#a15) | "Delete" on a note another editor has just deleted shows nothing, and the note stays listed | 🐞 | minor · crash: server | — |
+| [A8](#a8) | Two lines of an "Open" review read "Anonymous Reviewer" for an editor who is also the author | ❓ | minor | — |
+| [A13](#a13) | Some emails about a submission leave no line on the Activity Log | ❓ | user-visible | — |
+| [OMP2](#omp2) | A press's log does not say that a format file's proof was approved or its approval revoked | ❓ | minor | — |
 
 ### All apps
 
@@ -648,15 +758,24 @@ galley has no "More Information", so the fault is met in "Activity Log
 Basis: probe, 2026-10-02. <sup>[f-a2](#fn-a2)</sup>
 
 <a id="a3"></a>
-**A3 — Closing the window drops a note not yet added, once the submission has a note** · 🐞 · low.
-With text typed in "Add Note" and not added, closing the window ("Close",
-Escape or a click beside it) asks
-whether to continue without saving while the submission has no note.
-Once it has one, closing drops the text at once, with no question. The
-question is expected in both cases, as on the tab switch. A file's
-"More Information" window never asks on closing, with notes or without
+**A3 — Closing the window, reloading or deleting a note can drop a typed note without asking** · 🐞 · low.
+With text typed in "Add Note" and not added, closing the window with
+"Close" asks whether to continue without saving while the submission has
+no note. Once it has one, the window closes at once and the text is gone,
+with no question, however it is closed.
+
+The text also goes without a question, with notes or without, when the
+cursor is still in the box and the editor clicks beside the window,
+presses F5 or the browser's "Back", or closes the browser's tab. And
+deleting a listed note empties the box: "Confirm" asks about the note
+alone.
+
+The question is expected in every one of these cases, as on the tab
+switch. A file's "More Information" window never asks on closing, with
+notes or without
 ([→ Submission files' A18](U36-submission-files.md#a18)).
-Basis: probe, 2026-10-04. <sup>[f-a3](#fn-a3)</sup>
+Basis: probe, 2026-12-30. <sup>[f-a3](#fn-a3)</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-30 found more ways the text goes unasked than the report has: a click beside the window while the cursor is still in the box, with no note on the submission either (`FormHandler` sets `formChangesTracked` when a field raises `change`, which the box does only once the cursor leaves it); F5, "Back" and closing the tab with the cursor in the box, for the same reason; and "Delete" › "OK" on a listed note. It also saw Escape do nothing right after a tab was pressed, where the report's Reach has "Close", Escape and a click beside the window as one path (`SideModal.vue`, `handleClose()`) (2026-12-30)
 
 <a id="a5"></a>
 **A5 — The Activity Log names the editor who received a "Review complete" email as its sender** · 🐞 · low.
@@ -668,22 +787,30 @@ who received it, as if that editor had sent it.
 
 "User" should be empty there, as it is for the journal's other automatic
 emails (the submission acknowledgement, the automatic review reminder).
-"Review complete" is the only email the log records under someone who
-did not send it.
-Basis: probe, 2026-10-04. <sup>[f-a5](#fn-a5)</sup>
+Basis: probe, 2026-12-30. <sup>[f-a5](#fn-a5)</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-30 contradicts the Summary's last sentence, "the only email the log records under someone who did not send it": after a manager's "Log Response" the email's line names the Reviewer, who sent nothing (`ReviewerAction::confirmReview()` passes the reviewer to `logMailable()`); the Reach's "Only this one passes a user who is not the email's sender" needs the same second look (2026-12-30)
 
 <a id="a6"></a>
-**A6 — A cancelled revision leaves lines behind, and a broken "Download"** · 🐞 · minor.
-An editor uploads a revision in the upload wizard and presses "Cancel",
-at any step. The file list shows the file as before, but "Activity Log" ›
-"History" has gained two revision lines under the editor, one naming the
-file that was put back and one naming the cancelled file, and a metadata
-line when step 2 had been saved. "Download" on the line naming the
-cancelled file leaves the workflow for a page reading "404 Not Found". A
-cancelled revision is expected to leave no line. The file's own "History"
-keeps the same lines. <sup>v8</sup> When "Cancel" does nothing, the uploaded file stays
+**A6 — A cancelled upload leaves lines behind, and a broken "Download"** · 🐞 · minor.
+An editor or an author uploads a revision in the upload wizard and
+presses "Cancel", at any step. The file list shows the file as before,
+but "Activity Log" › "History" has gained two revision lines under the
+person who cancelled, one naming the file that was put back and one
+naming the cancelled file, and a details line when step 2 had been saved.
+"Download" on the line naming the cancelled file leaves the workflow for
+a page reading "404 Not Found". The file's own "History" keeps the same
+lines. <sup>v8</sup>
+
+When a second file was picked with "Change File" on step 1 before
+"Cancel" there are three revision lines, and "Download" on the first
+pick's still fetches that file, which was never kept. Cancelling a new
+file's upload leaves its "Revision "{file name}" was uploaded for file
+{number}." line, for a file the list never shows.
+
+A cancelled upload is expected to leave no line. When "Cancel" does
+nothing, the uploaded file stays
 ([→ Submission files' A1](U36-submission-files.md#a1)).
-Basis: commit. <sup>[f-a6](#fn-a6)</sup>
+Basis: probe, 2026-12-30. <sup>[f-a6](#fn-a6)</sup>
 
 <a id="a7"></a>
 **A7 — Activity Log file lines show an empty file name when read in a language other than the submission's** · 🐞 · low.
@@ -697,41 +824,91 @@ A file's name is stored in the submission's language, the one chosen
 when it was submitted, whoever uploads the file and in whatever
 interface language they work. Switching to the submission's language
 therefore always brings the names back. The fault needs a journal,
-press or server that offers a second interface language.
-Basis: probe, 2026-10-04. <sup>[f-a7](#fn-a7)</sup>
+press or server that offers a second interface language. On a press the
+created and removed lines of a publication format named in one language
+only have an empty name the same way.
+Basis: probe, 2026-12-30. <sup>[f-a7](#fn-a7)</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-30 saw the same empty name on a press's "The publication format "{name}" was created." and "…was removed." lines, for a format just made and named in English only, read in French; the report's Reach names those lines only for logs upgraded from 3.3 (`EventLogEntry::getTranslatedMessage()` reads the format's name like the file's) (2026-12-30)
 
 <a id="a8"></a>
-**A8 — An "Open" review's assignment line hides the reviewer from an editor who is also the author** · ❓ · minor.
+**A8 — Two lines of an "Open" review hide the reviewer from an editor who is also the author** · ❓ · minor.
 For an editorial reader who is also an author of the submission, an
 "Open" review's acceptance, decline and file lines name the reviewer,
 but its assignment line reads "Anonymous Reviewer has been assigned to
-review submission {number} for review round {n}.".
-Question: should the assignment line of an "Open" review name the
-reviewer for this reader, as its other lines do? Lean: yes, a minor
-defect; the log hides a name the review type discloses.
-Basis: probe. <sup>[f-a8](#fn-a8)</sup>
+review submission {number} for review round {n}.". So does the line of a
+reviewer unassigned before they answered: "The round {n} review by
+Anonymous Reviewer for submission {number} has been cleared.". For a
+reviewer who had accepted, that line gives the name.
+Question: should both lines of an "Open" review name the reviewer for
+this reader, as its other lines do? Lean: yes, a minor defect; the log
+hides a name the review type discloses.
+Basis: probe, 2026-12-30. <sup>[f-a8](#fn-a8)</sup>
 
 <a id="a9"></a>
 **A9 — A stray "Leave site?" after a note was dropped** · 🐞 · low.
-After "Close" dropped typed text without asking (A3), the next page
-change or reload asks the browser's "Leave site?" although nothing is
-typed on screen; answering "Leave" loses nothing. After a close that asked and was answered "OK",
-leaving asks nothing. A file's window does the same
+After closing the window dropped typed text without asking (A3), every
+page change or reload asks the browser's "Leave site?" although nothing
+is typed on screen, until one is answered "Leave"; answering "Leave"
+loses nothing. Opening and closing the window in between does not end
+it. After a close that asked and was answered "OK", leaving asks nothing.
+A file's window does the same
 ([→ Submission files' A18](U36-submission-files.md#a18)).
-Basis: probe, 2026-10-04. <sup>[f-a9](#fn-a9)</sup>
+Basis: probe, 2026-12-30. <sup>[f-a9](#fn-a9)</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-30 contradicts the Impact's "each comes once: answered, it does not return": answered with staying on the page, "Leave site?" comes back on every reload or page change until one is answered "Leave" (the form's entry stays in `SiteHandler`'s list, `pageUnloadHandler_()`) (2026-12-30)
 
 <a id="a10"></a>
-**A10 — "Close" asks about a note the tab switch already discarded** · 🐞 · low.
+**A10 — Closing the window asks about a note the tab switch already discarded** · 🐞 · low.
 On a submission with no note, with text typed in "Add Note", a switch to
 "History" asks whether to continue without saving, and "OK" discards the
-text. Pressing "Close" on "History" then asks the same question again,
-though nothing typed is left to lose. The question is expected only
-while typed text would be lost; once "Notes" is opened again, "Close"
-rightly asks nothing. A user asked twice cannot tell whether the text
-was kept.
-Basis: probe, 2026-10-04. <sup>[f-a10](#fn-a10)</sup>
+text. Closing the window on "History", with "Close", a click beside it or
+Escape, then asks the same question again, though nothing typed is left
+to lose. The question is expected only while typed text would be lost;
+once "Notes" is opened again, closing rightly asks nothing. A user asked
+twice cannot tell whether the text was kept.
+Basis: probe, 2026-12-30. <sup>[f-a10](#fn-a10)</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-30 saw the repeated question on a click beside the window and on Escape (pressed after the window's title) too; the Summary and step 6 name "Close" alone, though the cause it gives (`formChangesTracked` left set by `TabHandler.tabsBeforeActivate()`) covers all three (2026-12-30)
+
+<a id="a13"></a>
+**A13 — Some emails about a submission leave no line on the Activity Log** · ❓ · user-visible.
+An editor reads the log to learn what was sent, and most emails are
+there. The emails Rule 7b lists went out and left no line: among them the
+copy of a decision's email to the other contributors, the notice of a new
+version, an editor's recommendation {OJS OMP} and the acknowledgement of
+a posted preprint {OPS}. Nothing on "History" says that its emails are
+not all of them.
+Question: should the log list these emails too? Lean: yes; a reader takes
+an email that is not listed for one that was not sent.
+Basis: probe, 2026-12-30. <sup>[f-a13](#fn-a13)</sup>
+
+<a id="a14"></a>
+**A14 — A new note can show above older ones** · 🐞 · minor.
+An editor who posts a note expects it last in the list. It can show first
+or among the older notes instead, most often once notes have been
+deleted, and it stays there each time the window is opened. Only the
+dates then tell the order.
+Basis: probe, 2026-12-30. <sup>[f-a14](#fn-a14)</sup>
+
+<a id="a15"></a>
+**A15 — Deleting a note another editor has just deleted fails without a word** · 🐞 · minor · crash: server.
+With "Notes" open in two editors' browsers, one deletes a note, and the
+other then presses "Delete" and "OK" on the same note. The app fails
+behind the screen: no message appears, and the note stays in the list
+until the tab is opened again. The editor expects the note to go, or a
+word that it is already gone.
+Basis: probe, 2026-12-30. <sup>[f-a15](#fn-a15)</sup>
 
 ### OMP
+
+<a id="omp2"></a>
+**OMP2 — The log does not say that a format file's proof was approved** · ❓ · minor.
+On a press, setting the terms of a publication format's file, approving
+its proof and revoking the approval each add the same line, "The metadata
+for file "{file name}" was edited by {username}.". An editor who reads
+the log cannot tell when the proof was approved, or that it was.
+Question: should the log say that a proof was approved or its approval
+revoked? Lean: yes; the approval of the format itself has a line of its
+own.
+Basis: probe, 2026-12-30. <sup>[f-omp2](#fn-omp2)</sup>
 
 ### Retired
 
@@ -759,11 +936,14 @@ Code in these notes is read on `stable-3_5_0` on 2026-12-30: OJS
 handlers, the event-log grid or their templates
 (`controllers/informationCenter/`, `controllers/grid/eventLog/`,
 `templates/controllers/informationCenter/` exist in lib/pkp only), so the
-window is one shared code path (RUNBOOK rule 8). The notes v1 to v13 open
-with a question still to drive on this version. Unless a note names this
-version, the older probes it dates were driven on the apps' development
-line; they stay as the history of the claim, and where one read a screen
-this version words differently, the body follows this version's code.
+window is one shared code path (RUNBOOK rule 8). A read dated 2026-12-30
+was driven on this version, on those commits, on PostgreSQL, twice or
+more in each app named, on scratch contexts, by the scripts the notes
+call K1 to K4: `K1/k1.js`, `K2/k2.js`, `K3/k3.js` and `K4/k4.js` under
+`lines/stable-3_5_0/shared/playwright/checks/U38-stable-3_5_0/`. The
+older probes were driven on the apps' development line; they stay as the
+history of the claim, and where the two differ the body follows the read
+of 2026-12-30.
 
 <a id="fn-a"></a>
 **a** — The header action `WORKFLOW_VIEW_ACTIVITY_LOG` (label
@@ -794,6 +974,13 @@ Center: article.pdf") held its own records. The Author's
 encourage you to submit revisions". OPS: after "Decline Submission" the
 editors' "History" read "An email has been sent: Your submission has
 been declined", and none of the Author's side-menu entries listed it.
+Live-probed 2026-12-30 (Purpose; Rule 1; K1 `window`, `roles`,
+`neigh`), all three apps: the same, "Close" and Escape from the window
+just opened returning to the same address and page. The decision email's
+body in "View Email" matched the recipient's copy word for word. The
+Author's "Notifications" list (OJS, OMP) was absent before the first
+email and named "Request Revisions"' email after it; none of the seven
+pages of an OPS Author named the decline email.
 
 <a id="fn-b"></a>
 **b** — Page side: `useWorkflowPermissions.js` sets
@@ -815,6 +1002,14 @@ Editor (OJS); an unassigned Section Editor got a workflow screen with no
 header buttons. A preprint server ships no Editor or Production editor
 role, so its manager is its one manager-level reader. The window read the
 same on a submission at its first stage and on one further on.
+Live-probed 2026-12-30 (Actors; K1 `roles`, `own`), all three apps: the
+same readers, and an assigned Section Editor who may only recommend; an
+unassigned Section Editor or Guest Editor got the "Error" window. A
+Journal Manager (three apps) or an Editor (OJS, OMP) who was the
+submission's Author, or its assistant, and nothing else on it had no
+"Activity Log"; the same person with no assignment had it. On OJS and OMP
+such an Author's submission also opened with "Error" / "You are not
+allowed to access these files.".
 
 <a id="fn-c"></a>
 **c** — The header gate is note b's. `currentUserAssignedRoles` comes from
@@ -831,8 +1026,8 @@ still assigns `removeHistoryTab` for a user without `ROLE_ID_MANAGER` and
 `ROLE_ID_SUB_EDITOR` in the submission's context, and the History grid
 (`SubmissionEventLogGridHandler`) admits manager, site admin and
 sub-editor behind `SubmissionAccessPolicy` and
-`UserAccessibleWorkflowStageRequiredPolicy`; no screen reaches the window
-in that state. The test tooling enrols the installer's administrator as a
+`UserAccessibleWorkflowStageRequiredPolicy`; nothing on the screens opens
+the window in that state. The test tooling enrols the installer's administrator as a
 manager of every context it creates (seed-facts "Users"). The state is
 reached by seeding the administrator with a second role in `users[]`,
 then ending the manager role on the administrator's Users & Roles "Edit"
@@ -843,6 +1038,7 @@ apps: with Reader as the remaining role the workflow address showed
 "Error" / "The current role does not have access to this operation." /
 "OK" over an empty screen with no header buttons. Control: the same
 administrator as manager read both tabs.
+Live-probed 2026-12-30 (K1 `admin`): note v1.
 
 <a id="fn-d"></a>
 **d** — Notes: `SubmissionInformationCenterHandler::viewNotes()` /
@@ -851,7 +1047,8 @@ administrator as manager read both tabs.
 "Add Note" over a `textarea`, submit text `informationCenter.addNote`;
 checks `FormValidatorPost` and `FormValidatorCSRF` only, none on the
 text). `notesList.tpl` lists `Note::withAssoc(ASSOC_TYPE_SUBMISSION,
-submissionId)->get()` with no `withSort()` (insertion order), or
+submissionId)->get()` with no sort, though `Note::scopeWithSort()`
+exists (A14), or
 `informationCenter.noNotes` "There are no notes to display.". `note.tpl`:
 the writer's `getFullName()`, `dateCreated|date_format:$datetimeFormatShort`,
 the text through `revealMore.tpl` with `strip_unsafe_html` (no
@@ -891,7 +1088,18 @@ posted under "Login As" was listed under the account acted as ("Sean
 Section"); the empty box posted a note 0 px high; a deletion left the
 number of "History" lines unchanged. One read of 32 notes posted within
 two minutes listed a later note first, on OJS and on OMP; twelve later
-reads on all three apps did not repeat it (the list query has no sort).
+reads on all three apps did not repeat it.
+Live-probed 2026-12-30 (Actors rows 2–4; Fields; Rule 10; Side effects;
+Settings; K1 `roles`, `dates`, K3 `notes`, `point`), all three apps: the
+same but for the order of the notes (f-a14); a text of 69,999 characters
+was posted and kept; a posted note emailed nobody, raised no Tasks row and
+showed nowhere for the Author; `Ask <name> about the figures` showed "Ask
+about the figures", `p<0.05 and n>3` as typed (`strip_unsafe_html`). Date
+settings: with "Date (Short)" saved as "d.m.Y" and nothing else changed,
+notes read "30.12.2026 06:30 AM"; with a custom "Date & Time (Short)"
+saved, a further change of "Date (Short)" changed "History" alone
+(`PKPDateTimeForm` builds the default option of `datetimeFormatShort`
+from the short date and the time format).
 
 <a id="fn-e"></a>
 **e** — `SubmissionEventLogGridHandler::initialize()`: columns `date`
@@ -912,6 +1120,9 @@ the columns in that order, newest first, 40 lines (OJS, OMP) and 38
 out of time order (the seeded file lines above "Article submitted");
 "Date" at the default "2026-09-23", and "23.09.2026" after "Date
 (Short)" was saved as "d.m.Y".
+Live-probed 2026-12-30 (Rule 2; Settings; K1 `window`, `draft`,
+`dates`), all three apps: the same; 40 lines on one page; four reads of
+one submission gave the lines of one second in differing orders.
 
 <a id="fn-f"></a>
 **f** — `EventLogGridRow::initialize()`: `DownloadFileLinkAction`
@@ -926,6 +1137,8 @@ Live-probed 2026-09-24 (Rule 5; Side effects), all three apps: the arrow
 sits in the line's "Date" cell (a screen reader reads the cell as
 "Settings 2026-09-23"); opening the window, "Download" and "View Email"
 added no line and sent no email, and no Tasks count changed.
+Live-probed 2026-12-30 (Rule 5; Side effects; K2 `disc`, `review`,
+`publish`, `quiet`): note v3.
 
 <a id="fn-g"></a>
 **g** — The lines are written by `Repo::eventLog()->add()` in the
@@ -951,6 +1164,12 @@ OMP), "The submission was posted." (OPS, seeded and on-screen "Post");
 "Create New Version" "A new version was created." plus "Submission
 metadata updated"; a discussion closed wrote no line here, while the
 discussion's file and emails did.
+Live-probed 2026-12-30 (Rule 3; K2, all its parts), all three apps, the
+review lines on OJS and OMP and the format line on OMP: the wordings as
+quoted; "Assign" without a message added the assignment line alone; a
+contributor added, edited, moved and deleted added none, and "Set Primary
+Contact" and a saved "Title & Abstract" one "Submission metadata updated"
+each.
 
 <a id="fn-h"></a>
 **h** — `EventLogGridCellProvider` (`user` column):
@@ -968,6 +1187,8 @@ stage-participants spec's A14). Driven on this version by two other specs:
 the login spec's td4 (2026-12-24, the administrator alone under "User")
 and the decision spec's v13 (2026-12-29/30, OJS and OMP: the decision
 line's text names the Section Editor, its "User" the administrator).
+Live-probed 2026-12-30 (Rules 4a, 4b; K2 `people`, K3 `loginas`):
+note v4.
 
 <a id="fn-i"></a>
 **i** — Email lines: `EventLogGridCellProvider` prints
@@ -988,7 +1209,7 @@ editor, the recipient, as the sender (A5). Callers that pass none:
 an edit that adds a person), `PKPStageParticipantNotifyForm`
 (Notify/Assign messages). `QueryNotesGridHandler` sends a reply's emails
 and never calls `logMailable()` (the discussions spec's td39, driven on
-this version). `Mailer::sendSymfonyMessage()` catches the transport's
+this version); nor do the senders of the emails in Rule 7b (f-a13). `Mailer::sendSymfonyMessage()` catches the transport's
 exception and only writes it to the server log, so `logMailable()` runs
 after a failed send too (Rule 7a). "View Email":
 `SubmissionEventLogGridHandler::_formatEmail()`: `email.from` "From",
@@ -1021,6 +1242,16 @@ accepted" and "Review complete" (the editor it went to, A5); an empty
 "A new submission needs an editor to be assigned" and "You have been
 assigned as an editor on a submission to {journal}" lines (OPS sends
 none of the last).
+Live-probed 2026-12-30 (Rules 4c, 7; K2 `disc`, `people`, `decide`,
+`mail`, `review`, `logged`, `auto`), all three apps, the review emails on
+OJS and OMP: notes v5 and v9. After a Journal Manager's "Log Response",
+accepted and declined, the "User" of the email's line and its "From:"
+were the Reviewer, and the "User" of the event line the manager
+(`ReviewerAction::confirmReview()` logs the email under
+`getSenderUser()`). A subject of 302 characters was cut on the line and in
+"View Email" and whole in the recipient's copy. A decline to two Authors,
+and "Revised Version Uploaded" to two editors, gave one line each, the
+"To:" listing both.
 
 <a id="fn-j"></a>
 **j** — `submissionFile\Repository::add()` logs
@@ -1059,6 +1290,19 @@ copy through "Upload/Select Files", one line naming the copy's number ("…
 for file 11."); a deletion. After the deletion the upload line lost its
 arrow, as did a discussion's file line once the discussion was deleted
 (all three apps).
+Live-probed 2026-12-30 (Rules 6, 6a, 6c; K4 `wording`, `download`,
+`cancel`, `cancel2`, `copy`, `tick`, `other`), OJS and OMP on "Submission
+Files", OJS and OPS on a galley: notes v6, v7, v8 and v12. "OK" in
+"Upload/Select Files" saves each changed tick as an edit of the file
+(`ManageSubmissionFilesForm::execute()`, `viewable`), hence its details
+line; ticking a listed file added one, "OK" with the ticks as they were
+none. In a new discussion, "Select Files" opened after the upload and
+closed with "OK", with nothing touched, gave the uploaded file a second
+"The metadata for file…" line (all three apps). An HTML file's dependent
+file had the new-file line and the details line at its upload, and a
+deletion line of its own when the HTML file was deleted (OJS, OMP).
+Deleting a file with a copy on another list took the arrow from both
+files' lines and added one deletion line (OJS, OMP).
 
 <a id="fn-k"></a>
 **k** — `submissionFile\Repository::edit()` writes the revision's entry
@@ -1066,24 +1310,31 @@ twice, on the file and on the submission (since `36a9b59083`, 2026-09-07,
 for pkp/pkp-lib#12347; before it the submission's was missing), both with
 the data of note j. The same entries are what "Cancel" reads to find the
 file to put back (`PKPManageFileApiHandler::findMatchedLogEntry()`; the
-submission-files spec's A1). A preprint server's galley has no "More
-Information", so its revisions are read on this log alone.
+submission-files spec's A1). A galley, on a journal as on a preprint
+server, has no "More Information" (its menu is "Edit", "Change File" and
+"Delete"), so its revisions are read on this log alone. Live-probed
+2026-12-30 (Rule 6b; K4 `download`, `galley`): note v7.
 
 <a id="fn-l"></a>
 **l** — `EventLogEntry::getTranslatedMessage(null, …)` translates the
 stored message key at display time in `Locale::getLocale()`, the
 reader's current interface locale, unless the entry is stored
-`isTranslated`; email subjects are stored text. A file line's file name is stored as a per-language
-value under the language the person acting worked in, and
-`getTranslatedMessage()` reads such parameters with `getData($key,
-$locale)` in the reader's language, so a reader in another language gets
-no name (A7). Live-probed 2026-09-24 (Rule 8), all three apps, a French
+`isTranslated`; email subjects are stored text. A file line's file name is
+stored as a per-language value under the submission's language, not the
+one the person acting worked in, and `getTranslatedMessage()` reads such
+parameters with `getData($key, $locale)` in the reader's language, so a
+reader in another language gets no name (A7). Live-probed 2026-09-24 (Rule 8), all three apps, a French
 (Canada) reader: "Journal d'événements" / "Historique et notes", the
 columns "Date", "Utilisateur-trice", "Événement", event lines in French
 ("Nouvelle note enregistrée."), email subjects as sent ("Un courriel a
 été envoyé : Review accepted: …"); an English reader of the same lines
 read them in English, the note the manager posted while working in
 French included.
+Live-probed 2026-12-30 (Rule 8; K1 `lang`): note v10. On an OPS log read
+in French, the line of an assigned Moderator named the role
+"##default.groups.name.sectionEditor##", the missing French name
+[Journal identity & about pages' OPS4](U07-journal-identity-and-about-pages.md#ops4)
+records.
 
 <a id="fn-m"></a>
 **m** — `SubmissionEventLogGridHandler::authorize()` sets
@@ -1116,6 +1367,7 @@ the assignment lines still read "Anonymous Reviewer has been assigned to
 review submission {number} for review round 1." (A8). The reviewer's
 file needs the reviewer's own upload on screen; no scenario key seeds
 it.
+Live-probed 2026-12-30 (Rule 9; K1 `anon`): note v11.
 
 <a id="fn-n"></a>
 **n** — `revealMore.tpl` (`common.readMore` "Read More") with
@@ -1126,6 +1378,11 @@ three apps: a note of 30 short lines showed as one run 48 px high with
 no "Read More"; a paragraph of about 4,000 characters was cut at 192 px
 with "Read More", and pressing it showed the whole note (672 px) and
 removed the button; a one-line note had none.
+Live-probed 2026-12-30 (Rule 10b; K3 `notes`), all three apps: at 1280
+pixels a note of 1,100 characters showed whole and one of 1,200 was cut;
+at 1920 pixels 1,500 whole and 1,800 cut; at 800 pixels 700 already cut.
+The cut was at 192 px each time; thirty short lines stood 48 px high with
+no button.
 
 <a id="fn-o"></a>
 **o** — OMP `locale/en/submission.po`: the six
@@ -1139,6 +1396,10 @@ has no caller. Live-probed 2026-09-24 (Rule 11), OMP scratch press, the
 Press Editor on one format "K2 Format": approved, made available, made
 unavailable, approval withdrawn; each line read as Rule 11 quotes it,
 under the editor's name.
+Live-probed 2026-12-30 (Rules 11, 11a; K4 `formats`, `other`): note v13,
+f-omp2. Deleting a format with a file in it added the file's deletion
+line beside "The publication format "{name}" was removed."
+(`PublicationFormatService::deleteFormat()` deletes each of its files).
 
 <a id="fn-p"></a>
 **p** — An editorial statement of which spec quotes which family of
@@ -1152,12 +1413,15 @@ about 50–190 ms, then "Loading" with a spinner until the rows arrived
 (140–560 ms on first open); a switch to "Notes" showed a spinner for
 about 40–80 ms, and back on "History" "Loading" again. The 30-second
 blank an earlier probe saw on 2026-09-04 did not recur.
+Live-probed 2026-12-30 (K1 `window`), all three apps: "Loading" with a
+spinner on each opening of "History", a spinner on "Notes".
 
 <a id="fn-td2"></a>
 **td2** — Live-probed 2026-09-24 (Rule 1b), all three apps: after the
 note "Checked the figures." on "Notes", pressing "History" fetched the
 tab again and its top line was "Posted new note." under the writer.
 Code: `TabHandler.js` sets `ajaxSettings.cache = false` on every tab load.
+Live-probed 2026-12-30 (K1 `window`), all three apps: the same.
 
 <a id="fn-td3"></a>
 **td3** — Live-probed 2026-09-24 (Rule 2), all three apps: no
@@ -1167,42 +1431,53 @@ draft begun with "Begin Submission" (title only) two "Submission
 metadata updated" lines when the manager opened it; the seeded draft
 submitted through the wizard by its Author then listed 10 (OJS, OMP) or
 9 (OPS). The empty table's "No Items" (note e) was reached on none.
+Live-probed 2026-12-30 (K1 `draft`), all three apps: a submission just
+begun listed exactly two "Submission metadata updated" lines.
 
 <a id="fn-td4"></a>
 **td4** — Live-probed 2026-09-24 (Rule 4c): every sender read is in
 note i; the "Review complete" line in f-a5.
+Live-probed 2026-12-30: note v5.
 
 <a id="fn-td5"></a>
 **td5** — Live-probed 2026-09-24 (Rule 6): the copy's line (OJS, OMP)
 and a discussion file's line (all three apps) as note j reports; the
 discussion file's line under the message's writer, with "Download".
+Live-probed 2026-12-30: note v12.
 
 <a id="fn-td6"></a>
 **td6** — Live-probed 2026-09-24 (Rule 6a): a deleted file's upload
 line (OJS, OMP; OPS a galley's file) and a deleted discussion's file line
 (all three apps) kept their text and lost their arrow.
+Live-probed 2026-12-30: note v7.
 
 <a id="fn-td7"></a>
 **td7** — Live-probed 2026-09-24 (Rule 6b), OJS and OMP: "Download" on a
 file's first upload line fetched the original PDF as "article.pdf"; the
 revision line was on this log and on the file's own "History", each with
 "Download".
+Live-probed 2026-12-30: note v7.
 
 <a id="fn-td8"></a>
 **td8** — Live-probed 2026-09-24 (Rule 7), all three apps: the window
 titled "View Email", its lines as note i reports.
+Live-probed 2026-12-30: note v5.
 
 <a id="fn-td9"></a>
 **td9** — Live-probed 2026-09-24 (Rule 8): note l.
+Live-probed 2026-12-30: note v10.
 
 <a id="fn-td10"></a>
 **td10** — Live-probed 2026-09-24 (Rule 9): note m.
+Live-probed 2026-12-30: note v11.
 
 <a id="fn-td11"></a>
 **td11** — Live-probed 2026-09-24 (Rule 10a): note d.
+Live-probed 2026-12-30: note d.
 
 <a id="fn-td12"></a>
 **td12** — Live-probed 2026-09-24 (Rule 10b): note n.
+Live-probed 2026-12-30: note n.
 
 <a id="fn-td13"></a>
 **td13** — Live-probed 2026-09-24 (Rules 1, 10d), all three apps, on
@@ -1221,134 +1496,171 @@ runs each, on a submission with no note: the switch asked once, "OK"
 opened "History" and the box was empty back on "Notes", and "Close" from
 there asked nothing; "Close" pressed on "History" straight after the
 switch asked again: f-a10.
+Live-probed 2026-12-30 (Rules 1c, 10d; K1 `window`, K3 `leave`), all
+three apps, typing with the keyboard. Escape closed the window just
+opened, and after a press on the title, a line of "History", the space
+beside the notes or the "Add Note" button; after a press on either tab, or
+in the box, it did nothing: the tabs and the box keep the key press to
+themselves (`SideModalBody.vue`, `handleOutsideEvent()`). "Back" with the
+window open and nothing typed left the submission's page. The answers of
+"Close", the click beside the window, the reload and the page change are
+in f-a3, f-a9 and f-a10. "Leave site?": with the cursor out of the box it
+was asked on a reload, another address and "Back"; with the cursor in the
+box a reload, "Back" and closing the tab asked nothing. Those were called
+from the script; which of a person's own ways leave the cursor in the box
+was read on a bare page with the same `change` listener, in a headed
+Chromium only (`K3/browser-bar/run.js`): F5, Ctrl+R, the "Back" button,
+Alt+Left, Ctrl+W and the tab's cross asked nothing, the address bar and
+the "Reload" button asked.
 
 <a id="fn-v1"></a>
-**v1** — to drive: seed the Site Administrator in a scratch context with
-Copyeditor as well (OPS: Editorial Board Member), end their manager role on
-Users & Roles, sign in again, and open two submissions from the editorial
-dashboard: one they are assigned to as Copyeditor, one they are not.
-Record on each the header's buttons and what stands under it; expected: no
-"Activity Log" on either. Repeat with Reader as the only role left: the
-"Error" window's text and the header. Control: the same administrator
-with the manager role reads "History" and "Notes" with "Delete". All
-three apps. Code: note c.
+**v1** — Live-probed 2026-12-30 (Actors paragraph 2 and row 1; K1
+`admin`), all three apps: the administrator's manager role ended on Users
+& Roles. Left with Copyeditor (OPS: Editorial Board Member): on a
+submission assigned to them the ordinary workflow without "Activity Log";
+on another, a header without it and nothing under it. Left with Section
+Editor: a reader on the assigned submission; on another, the same empty
+screen, the page's script stopping with "TypeError: object is not
+iterable" (the workflow spec's A8; note c). Left with Editor (OJS, OMP): a
+reader of every submission. Left with Reader: the "Error" window over a
+screen with no header buttons, before and after "OK". Control: the same
+administrator as manager read "History" and "Notes" with "Delete".
 
 <a id="fn-v2"></a>
-**v2** — to drive: Journal Manager: open a discussion's window, press
-everything it offers, and record whether any "History" exists there;
-expected none. Add a discussion with one recipient and an uploaded file,
-then reply to it, close it, reopen it, have the recipient leave it, and
-delete it, opening "Activity Log" after each act: which lines each adds. Then
-open "More Information" on a file (OJS, OMP) and record that its "History"
-and "Notes" hold that file's own lines only; on OPS record whether a
-galley's row offers "More Information". Code: notes a, g.
+**v2** — Live-probed 2026-12-30 (Purpose; Rule 3; Cross-feature
+interactions; K1 `neigh`, K2 `disc`, K3 `file`), all three apps: a
+discussion's window offered "Edit", the attached file, "Add Message",
+"Leave Discussion" and "Close", with no tab and no "History". Its first
+message to two people with a file added two email lines and the file's two
+lines; its subject edited, closed, reopened, left and deleted added none.
+A recipient is not offered "Leave Discussion", so the manager who started
+it left it. A person added with "Edit" brought one more email line. On
+OJS and OMP "Information Center: article.pdf" held that file's own lines
+and notes only; a galley's row on OPS offered "Edit", "Change File" and
+"Delete", no "More Information".
 
 <a id="fn-v3"></a>
-**v3** — to drive: Journal Manager, on a submission with a submitted
-review (OJS, OMP): open the review with "Read Review", change what the
-window lets an editor change (OJS: the recommendation) and press
-"Confirm"; then open "Activity Log" and record every line the act added
-and whether it starts with an arrow. Read the whole table and record which
-kinds of line start with an arrow and what each strip holds; expected
-"Download" on upload and revision lines, "View Email" on email lines,
-nothing else. All three apps for the arrows. Code: notes f, g.
+**v3** — Live-probed 2026-12-30 (Rules 3, 5; K2 `review`, `disc`,
+`publish`). OJS: "Confirm" in "Read Review" with the recommendation
+changed added the line Rule 3 quotes, with no arrow; with nothing changed,
+none. OMP: "Confirm" with the rating changed, none. All three apps: every
+arrow of whole tables was pressed; "Download" stood on the "Revision "…"
+was uploaded…" and "A file revision…" lines, "View Email" on the email
+lines, and no other line had an arrow. The arrow is in the "Date" cell,
+read as "Settings"; a second press closes the strip.
 
 <a id="fn-v4"></a>
-**v4** — to drive: Site Administrator, "Login As" on an assigned Section
-Editor: post a note; save a file's details with "Edit" (OPS: upload a
-galley's file); record a decision with its email to the Author; {OMP}
-create a publication format as an impersonated Press Editor or Series
-Editor, whoever is offered it. Read "Notes" and "History" and record, for
-each line, the name under "User" and the name in the text, and whether
-"(acting as" appears anywhere. Control: the same acts by the Section
-Editor signed in as themselves. All three apps. Code: note h.
+**v4** — Live-probed 2026-12-30 (Rules 4a, 4b, 10; K3 `loginas`), all
+three apps: the Site Administrator and a Journal Manager each used "Login
+As" on the assigned Section Editor. "User" named the person signed in on
+"Posted new note.", the upload, revision, details and deletion lines,
+"Submission metadata updated", "Notification sent to users." and the
+decision's line; the texts named the person acted as. "User" named the
+person acted as on the decision's email and, OMP, on all six publication
+format lines (as a Series Editor and as a Production Editor). Acting as a
+Reviewer (OJS, OMP): the acceptance line named the person signed in, the
+"Review accepted" email the Reviewer. "acting as" stood nowhere on
+"History" or "Notes". Control: the same acts by the Section Editor signed
+in as themselves.
 
 <a id="fn-v5"></a>
-**v5** — to drive: Journal Manager: add a discussion with two recipients,
-then reply to it as one of them, and open "Activity Log" after each:
-number of new "An email has been sent" lines and their "User"; expected
-two, then none, with the reply's emails in Mailpit all the same. Send a
-"Notify" and an "Assign" message: their "User". OJS and OMP: with a review
-request past its reminder day, run the scenario task `reviewReminder` and
-record the two lines it adds, word for word, and their "User". Read too
-the "User" of a decision's email, a review request, a "Send Reminder", a
-"Thank Reviewer", the reviewer's answer, "Review complete" and "Revised
-Version Uploaded". Code: note i.
+**v5** — Live-probed 2026-12-30 (Rules 4c, 7; A1; K2 `disc`, `people`,
+`decide`, `review`, `logged`, `auto`, `wizard`), all three apps, the
+review emails on OJS and OMP. A discussion's first message to two people
+added two email lines with an empty "User"; a reply none, while both other
+people received it. "Notify" and "Assign" messages, by a Journal Manager
+and by a Section Editor: an empty "User", their "From:" the sender. Empty
+too: the acknowledgement, "A new submission needs an editor to be
+assigned", the editor assigned at submission (OJS, OMP; OPS sent no such
+email). The scenario task `reviewReminder` added the email line and "An
+automatic reminder email was sent to to {reviewer} regarding their review
+assignment", both with an empty "User"; a second run added nothing. Named:
+the decision's email, the review request, changed dates, reminder, "Email
+Reviewer", cancel, reinstate, thanks, the Reviewer's own answers and
+"Revised Version Uploaded". "Log Response" is note i's, "Review complete"
+f-a5's.
 
 <a id="fn-v6"></a>
-**v6** — to drive: Journal Manager, on "Submission Files" (OPS: a galley's
-file): upload "article.pdf" through the wizard, changing its name to
-"First name" on "2. Review Details"; rename it to "Second name" with
-"Edit"; revise it with "notes.md", completing the wizard; delete it. Open
-"Activity Log" after each act and copy the new lines word for word;
-expected the name before each change ("article.pdf" twice, "First name",
-"Second name" on the revision line). Code: note j.
+**v6** — Live-probed 2026-12-30 (Rule 6; K4 `wording` on OJS and OMP,
+`galley` on OJS and OPS): "article.pdf" uploaded and named "First name" on
+step 2 gave two lines, both "article.pdf"; renamed "Second name" with
+"Edit", a details line "First name"; saved again unchanged, one more,
+"Second name"; revised with "notes.md", "A file revision "Second name" was
+uploaded…" and a details line "notes.md"; a deletion, the name the file
+had by then.
 
 <a id="fn-v7"></a>
-**v7** — to drive: Journal Manager: upload "article.pdf", revise it with
-"notes.md", then with a third file of another type, and press "Download"
-on the upload line and on both revision lines, in "Activity Log" and
-(OJS, OMP) in the file's own "History": the name and the content of what
-each fetches. Expected: the first file, the first file again, "notes.md";
-the third file on no line. Then delete the file: which lines keep an
-arrow. OPS on a galley's "Change File", in "Activity Log" alone. Code:
-notes j, k.
+**v7** — Live-probed 2026-12-30 (Rules 6a, 6b; K4 `download` on OJS and
+OMP, `galley` on OJS and OPS), what each "Download" fetched compared byte
+for byte with the uploaded files: with a file revised twice, the new-file
+line and the first revision line fetched the first file, the second
+revision line "notes.md"; the third file was on no line, and its name in
+the list fetched it. The revision line stood in the file's own "History"
+too, with the same "Download". After the deletion every line kept its text
+and lost its arrow, as did a deleted discussion's file line (three
+apps).
 
 <a id="fn-v8"></a>
-**v8** — to drive: Journal Manager: on a file "article.pdf" they uploaded
-themselves, start a revision with "notes.md" and press "Cancel" at step 1;
-again, cancelling at step 2; again, cancelling at step 3 after "Continue"
-on step 2. After each, record the file list, the lines gained in "Activity
-Log" and in the file's own "History" word for word and in order, and where
-"Download" on each leads (the file fetched, or the page's text and address);
-expected a page reading "404 Not Found" for the line naming "notes.md".
-The same for a galley's "Change File" (OJS, OPS). Control: a completed
-revision adds one revision line, whose "Download" works. Code: note j.
+**v8** — Live-probed 2026-12-30 (Rule 6c; K4 `cancel`, `cancel2`,
+`galley`), OJS and OMP on the file lists, OJS and OPS on a galley's
+"Change File": cancelled at step 1, at step 2, and at step 3 with step 2
+saved by a manager, and once each by a Section Editor and the Author. The
+list showed the
+file as before, after a reload too; both logs kept the lines Rule 6c
+gives. The cancelled file's "Download" opened a page reading "404 Not
+Found" alone. With a name typed on step 2 the last revision line gave the
+typed name and the details line the file's own. With "notes.md" and then
+"figure.png" picked on step 1 (OJS, OMP; not driven on a galley), three
+revision lines, and "notes.md" still downloaded. A new file's upload
+cancelled (OJS, OMP) left its new-file line with no arrow, and the details
+line at step 3. Control: a completed revision added one revision line,
+whose "Download" worked, and the details line.
 
 <a id="fn-v9"></a>
-**v9** — to drive: with the mail server unreachable: record a decision with
-its email, send a review request, answer one as its Reviewer (OJS, OMP),
-and add a discussion with a recipient. For each record what the screen
-says, whether "Activity Log" gains "An email has been sent: …", and
-whether its "View Email" opens the letter; nothing should reach Mailpit.
-Control: the same with the mail server back. All three apps. Code:
-note i.
+**v9** — Live-probed 2026-12-30 (Rule 7a; K2 `down`), with the mail
+server not answering: a decision, a discussion and "Notify" on all three
+apps, a review request and the Reviewer's acceptance on OJS and OMP. Each
+added its line; "View Email" opened the letter ("Notify"'s was not
+pressed); no email arrived, and the screens said what they say on success.
+Control with the server back: the same lines, one email each.
 
 <a id="fn-v10"></a>
-**v10** — to drive: on a context with French (Canada) as a second interface
-language, Journal Manager: with the interface in French, open "Activity
-Log" ("Journal d'événements") on a submission in English holding an
-upload, a details save, a revision, a deletion and a participant's
-assignment; {OMP} also a publication format created and deleted. Copy the
-lines word for word and record which names are empty; expected the file
-names and perhaps the format's, the participant's name shown. Control: the
-same lines with the interface in English. All three apps. Code: note l.
+**v10** — Live-probed 2026-12-30 (Rule 8; A7; K1 `lang`), all three apps,
+one submission in English and one in French (Canada), files uploaded by
+people working in either language. The English submission's upload,
+details, revision and deletion lines had an empty name for the French
+reader and the name for the English one, whoever had uploaded; the French
+submission's the other way round. The participant's name showed. OMP: the
+created and removed lines of a format named in English only had an empty
+name in French. Email subjects stayed as sent.
 
 <a id="fn-v11"></a>
-**v11** — to drive: OJS and OMP, a person holding Author and Section Editor
-who submitted and is assigned as Section Editor, on a context whose review
-type is "Anonymous Reviewer/Anonymous Author" and on one whose type is
-"Open": with a reviewer who accepted and uploaded a file with the review,
-another who declined, and a submitted review put back with "Revert
-Decision", copy each of these lines, its "User" and whether it has an
-arrow. Control: the same lines as the Journal Manager reads them. Code:
-note m.
+**v11** — Live-probed 2026-12-30 (Rule 9; A8; K1 `anon`), OJS and OMP, a
+context for each of the three review types, a Section Editor who submitted
+and is assigned (and, once, an Editor), against the Journal Manager's read
+of the same lines. The two "Anonymous Reviewer/…" types read alike, as
+Rule 9 gives them, a reviewer's file with both its lines. "Open": the
+assignment lines and the "cleared" line of a reviewer unassigned before
+answering read "Anonymous Reviewer"; the "cleared" line of one who had
+accepted, "reinitiated" and "Resent the request" named the reviewer.
+"Revert Decision" read "Anonymous Reviewer" under "User" in all three. A
+Section Editor who is not the author read what the manager read.
 
 <a id="fn-v12"></a>
-**v12** — to drive: Journal Manager: copy a file with "Upload/Select
-Files" (OJS, OMP); record "Send for Review" with two files ticked on
-"Select Files" (OJS, OMP); press "Create New Version" on a version with a
-galley's file (OMP: a publication format's); add a discussion with one
-file uploaded in its window and one picked with "Select Files". After each
-copy the lines gained: expected one "Revision … was uploaded for file {n}."
-per copied file with no metadata line, and two lines for the file uploaded
-in the discussion. All three apps. Code: note j.
+**v12** — Live-probed 2026-12-30 (Rule 6; K4 `copy`, `tick`): one
+new-file line per copied file and no details line, for "Upload/Select
+Files" (OJS, OMP), for the "Select Files" page of "Send for Review" (OJS)
+and of "Send to Internal Review" and "Send to External Review" (OMP) with
+two of three files ticked, for "Create New Version" with a galley's (OJS,
+OPS) or a format's file (OMP), and for a file picked alone in a discussion
+(OJS, OMP). A file uploaded in the discussion and sent had two lines (all
+three apps); the third that "Select Files" can add is in note j.
 
 <a id="fn-v13"></a>
-**v13** — to drive: OMP, Press Manager: create a publication format, approve
-it, make it available, make it unavailable, withdraw the approval, delete
-it. Copy the six lines from "Activity Log" with their "User"; expected the
-six wordings of Rule 11 with the format's name in each. Code: note o.
+**v13** — Live-probed 2026-12-30 (Rule 11; K4 `formats`), OMP, a Press
+Manager and a Series Editor: a format created, approved, made available,
+made unavailable, its approval withdrawn, deleted. The six wordings of
+Rule 11, the format's name in each, the person who acted under "User".
 
 <a id="fn-s0"></a>
 **s0** — Accounts: `docs/process/users.md` (the seeded roster; `admin`/`admin`, every other account its username twice; throwaway accounts likewise). Where each scenario runs: 1–3 and 5 on the seeded journal, press or preprint server `publicknowledge` (5 on the journal and the press only), each on scratch submissions from `POST scenarios/submission` with submitter `author.alex`; 4 on two scratch contexts from `POST scenarios/context`. On `publicknowledge` the Journal Manager is `manager.maya`, the Section Editor `sectioneditor.ana` (a Moderator on the preprint server), assigned automatically through the submission's section (`ART`, the press's series `monographs`, `PRE`), the Site Administrator `admin`, the Author `author.alex`. No seed key writes a submission's note or its "Login As", so every note and every step in a scenario's body is driven on screen. Recipes: 1 — no decisions; the Site Administrator's "Login As" is the Section Editor's Participants row's "Login As" (note h), left again through "Logout as {username}"; 2 — no decisions (OJS and OMP on the Submission stage, OPS on Production), the decline recorded on screen, since a seeded decision acts as `admin` (scenarios.md); 3 — `files: [{file: 'article.pdf'}]` (the submitter's file, uploaded through the wizard's "Files" panel before the submit), the revision with the fixture `notes.md`; on the press the publication format is added and deleted on screen as `manager.maya`, since a seeded one (`publicationFormats[]`) is built by `admin` (scenarios.md); OPS refuses `files`; 4 — a scratch context at the install's "Default Review Mode" ("Anonymous Reviewer/Anonymous Author", seed-facts) with a throwaway user holding `author` and `sectionEditor` and two throwaway `externalReviewer`s, the submission seeded with that user as `submitter` and in `participants[]` as `sectionEditor`, `decisions: ['sendExternalReview']` and `reviewRounds: [{reviewers: [{username: <the first>, status: 'accepted'}, {username: <the second>, status: 'declined'}]}]`; the "Open" part the same on a second scratch context created with `review: {defaultReviewMode: 'open'}`; the control's Journal Manager is `admin`, whom the tooling enrols as a manager of every context it creates (seed-facts "Users"). The reviewer's own file (Rule 9) is the reviewer's step-3 upload on screen; no seed key writes it. Live-probed 2026-09-24, OJS and OMP: the author-and-editor recipe reaches Rule 9's state. 5 — the Section Editor is `sectioneditor.ana`; the submission assigned to them is in `ART` (the press's series `monographs`), the other in `REV` (the press's series `textbooks`), whose automatic assignment is `sectioneditor.ravi`, not `sectioneditor.ana`, seeded with `decisions: ['sendExternalReview']` and `reviewRounds: [{reviewers: [{username: 'reviewer.julia', status: 'completed'}]}]`; the change is the Journal Manager's "Modify Review" on that review, its "For author and editor" comment replaced and saved on screen (*Reviewer assignment & management*, scenario 16), since no seed key writes a review change; the copied address is the request "View changes" sends when pressed, read in the browser's network panel as A11's issue report did (pkp-e2e#925, step 2; f-a11), `…/view-review-change?submissionId={n}&logEntryId={n}` (note td14); the change's number is its `logEntryId`, and only its `submissionId` is replaced.
@@ -1363,6 +1675,8 @@ line. Live-probed 2026-09-24
 again (all three apps): the discussion's, "Notify"'s and "Assign"'s lines had
 an empty "User" while their "View Email" read "From:" the editor who sent
 them; the decision's email line named the editor.
+Live-probed 2026-12-30: note v5; no other email a person sends from a
+window had an empty "User".
 Issue report: [pkp-e2e#893](https://github.com/pkp/e2e/issues/893) ([docs/issues/U38-A1-sent-email-lines-name-no-sender.md](../../../../docs/issues/U38-A1-sent-email-lines-name-no-sender.md)).
 
 <a id="fn-a2"></a>
@@ -1371,6 +1685,8 @@ Issue report: [pkp-e2e#893](https://github.com/pkp/e2e/issues/893) ([docs/issues
 OMP) posted an empty note ("Note posted.", a note 0 px high, "Posted new
 note." on "History"); the file window's form did the same on 2026-09-23
 (the submission-files spec's f-a10).
+Live-probed 2026-12-30 (K3 `notes`, `file`): the same, on the
+submission's window (all three apps) and a file's (OJS, OMP).
 Issue report: [pkp-e2e#521](https://github.com/pkp/e2e/issues/521) ([docs/issues/U36-A10-add-note-empty-box-posts-empty-note.md](../../../../docs/issues/U36-A10-add-note-empty-box-posts-empty-note.md)).
 
 <a id="fn-a3"></a>
@@ -1383,6 +1699,16 @@ does, and in a file's window the History search form
 (`eventLogFilterForm`), so that window never asks. Live-probed
 2026-09-24, all three apps: note td13; the file window did not ask on
 "Close", with notes or without, and asked on the tab switch.
+Live-probed 2026-12-30 (K3 `leave`, `notes`, `file`), all three apps:
+"Close" asked with no note and was silent with one, the window's first
+note just added included. A click beside the window: with no note, silent
+while the cursor was in the box, asked once it had left it; with a note,
+silent either way. The form counts as changed only when the box is left
+(`FormHandler.js` binds `formChange` to `change`). A reload, "Back" and
+the tab's closing with the cursor in the box: td13. "Delete" › "OK" with
+text typed: "Confirm" was the only question, the box was empty after it,
+and the next reload asked "Leave site?". A file's window (OJS, OMP) never
+asked on closing.
 Issue report: [pkp-e2e#892](https://github.com/pkp/e2e/issues/892) ([docs/issues/U38-A3-A9-A10-activity-log-close-drops-typed-note.md](../../../../docs/issues/U38-A3-A9-A10-activity-log-close-drops-typed-note.md)), with A9 and A10.
 
 <a id="fn-a5"></a>
@@ -1392,6 +1718,9 @@ per notified editor. Live-probed 2026-09-24, OJS and OMP: after a
 Reviewer's "Submit Review" the line named "Eddie Editor" under "User";
 its "View Email" read "From:" "Site Admin" (the journal's contact) and
 "To:" that editor.
+Live-probed 2026-12-30 (K2 `review`), OJS and OMP: two assigned editors,
+two lines, each under the editor who received it, "From:" the journal's
+contact.
 Issue report: [pkp-e2e#894](https://github.com/pkp/e2e/issues/894) ([docs/issues/U38-A5-review-complete-line-names-recipient.md](../../../../docs/issues/U38-A5-review-complete-line-names-recipient.md)).
 
 <a id="fn-a6"></a>
@@ -1402,13 +1731,19 @@ revision, and the row's "Download" is offered all the same. Live-probed
 2026-09-24 on the apps' development line, OJS and OMP ("Submission Files",
 Journal Manager): the list showed the file as before the cancelled
 revision, and "History" had gained the two lines. pkp/pkp-lib#13288, which
-ends this on that line, is not on `stable-3_5_0`. To confirm on screen:
-note v8.
+ends this on that line, is not on `stable-3_5_0`. Live-probed 2026-12-30:
+note v8. The renamed file's "Cancel" that does nothing (OJS, OMP): the
+second "Cancel" closed the window, the list showed "notes.md" and the log
+gained the one revision line.
 
 <a id="fn-a7"></a>
 **f-a7** — Note l. Live-probed 2026-09-24, all three apps: the file lines
 of the scratch submissions, written in English, read « » in French
 (Canada) where the English reader read "article.pdf".
+Live-probed 2026-12-30: note v10. A publication format's name is stored
+per language too (`PublicationFormatService::deleteFormat()` hands the
+format's `name` with all its languages to the log) and read like the
+file's.
 Issue report: [pkp-e2e#896](https://github.com/pkp/e2e/issues/896) ([docs/issues/U38-A7-file-lines-empty-name-other-language.md](../../../../docs/issues/U38-A7-file-lines-empty-name-other-language.md)).
 
 <a id="fn-a8"></a>
@@ -1416,6 +1751,8 @@ Issue report: [pkp-e2e#896](https://github.com/pkp/e2e/issues/896) ([docs/issues
 scratch journal: the three assignment lines read "Anonymous Reviewer has
 been assigned …" for the author-editor and named the reviewer for the
 Journal Manager.
+Live-probed 2026-12-30: note v11 (`UnassignReviewerForm` writes the
+"cleared" line).
 
 <a id="fn-a9"></a>
 **f-a9** — Live-probed 2026-09-24, all three apps: after "Close" dropped
@@ -1423,6 +1760,10 @@ the typed text on a submission with notes, the next page change raised
 the browser's page-leave question (a `beforeunload`); after a close that
 asked and was answered "OK" (no note), leaving raised none. A file's
 window, whose close never asks (f-a3), did the same.
+Live-probed 2026-12-30 (K3 `leave`), all three apps: on a submission with
+a note, after the silent close, a reload asked, was answered by staying,
+and the next one asked again, the window opened and closed in between or
+not; after "Leave" none did.
 Issue report: [pkp-e2e#892](https://github.com/pkp/e2e/issues/892) ([docs/issues/U38-A3-A9-A10-activity-log-close-drops-typed-note.md](../../../../docs/issues/U38-A3-A9-A10-activity-log-close-drops-typed-note.md)), with A3 and A10.
 
 <a id="fn-a10"></a>
@@ -1440,7 +1781,51 @@ Do you wish to continue without saving?", "Cancel" kept the window on
 raised no page-leave question, and "Notes" read "There are no notes to
 display." before and after. Control: the same switch, then "Notes"
 opened again before "Close": no question.
+Live-probed 2026-12-30 (K3 `leave`), all three apps: after "OK" on the
+switch, "Close", a click beside the window and Escape (the title pressed
+first) each asked; a reload there asked nothing; with a note on the
+submission nothing asked.
 Issue report: [pkp-e2e#892](https://github.com/pkp/e2e/issues/892) ([docs/issues/U38-A3-A9-A10-activity-log-close-drops-typed-note.md](../../../../docs/issues/U38-A3-A9-A10-activity-log-close-drops-typed-note.md)), with A3 and A9.
+
+<a id="fn-a13"></a>
+**f-a13** — Live-probed 2026-12-30 (K2 `mail`, `publish`, `wizard`), each
+email read in the mail catcher beside the log: the copy of a decline to
+the submission's other contributor, "A new version was created for …"
+(to the Author and the assigned editor) and "Resume your submission to …"
+on all three apps; "Editor Recommendation" on OJS and OMP; "Payment
+Request Notification" on OJS; "Preprint Posted Acknowledgement" and "New
+Version Posted Acknowledgement" on OPS. None added a line. Code: only a
+sender that calls `Repo::emailLogEntry()->logMailable()` leaves one (note
+i), and those of `DecisionNotifyOtherAuthors`, `PublicationVersionNotify`,
+`SubmissionSavedForLater`, `RecommendationNotifyEditors`,
+`PaymentRequest` (OJS), `PostedAcknowledgement` and
+`PostedNewVersionAcknowledgement` (OPS) do not.
+
+<a id="fn-a14"></a>
+**f-a14** — Live-probed 2026-12-30 (K3 `notes`, `order`), all three apps,
+on PostgreSQL; MySQL and MariaDB were not driven. With notes only posted,
+the list was out of order in at least one run on each app and in order in
+the others. After ten of twenty notes were deleted and the database cleaned
+(`vacuum notes`, run by the script; PostgreSQL does it by itself in time),
+the next notes stood first on every app. The order stayed the same over
+four reopenings and was the rows' order in the database. Cause:
+`InformationCenterHandler::_listNotes()` and `NewNoteForm::fetch()` read
+the notes with no sort (note d).
+
+<a id="fn-a15"></a>
+**f-a15** — Live-probed 2026-12-30 (K3 `notes`), all three apps, the
+Journal Manager in two browsers: the second "OK" sent a POST to
+`…/information-center/submission-information-center/delete-note`, answered
+500; `InformationCenterHandler::deleteNote()` finds no note and throws
+"Invalid note!".
+
+<a id="fn-omp2"></a>
+**f-omp2** — Live-probed 2026-12-30 (K4 `other`), OMP: the terms, the
+approval and the revoked approval of a format's file added one details
+line each. Code: `ApprovedProofForm::execute()` (the terms) and
+`PublicationFormatGridHandler::setProofFileCompletion()` (the approval)
+save through `submissionFile\Repository::edit()`, which logs every save as
+`submission.event.fileEdited` (note j).
 
 ## Reference — entry points & surfaces
 
