@@ -1,0 +1,30 @@
+--- a/lib/pkp/classes/components/forms/context/PKPThemeForm.php
++++ b/lib/pkp/classes/components/forms/context/PKPThemeForm.php
+@@ -59,7 +59,13 @@
+ 
+         $themes = $themeOptions = [];
+         /** @var ThemePlugin[] */
+-        $plugins = PluginRegistry::loadCategory('themes', true);
++        $plugins = PluginRegistry::loadCategory('themes', true, $contextId);
++        // The settings wizard edits a context from the site's address, where the
++        // site's own themes are already loaded: leave out those the context lacks.
++        $isRequestContext = Application::get()->getRequest()->getContext()?->getId() === $contextId;
++        if (!$isRequestContext) {
++            $plugins = array_filter($plugins, fn (ThemePlugin $plugin) => $plugin->getEnabled($contextId));
++        }
+         foreach ($plugins as $plugin) {
+             $themes[] = [
+                 'value' => $plugin->getDirName(),
+@@ -74,6 +80,12 @@
+             'value' => $activeTheme,
+         ]));
+ 
++        // Themes build their options from the request's context, so the options of
++        // another context can not be offered here without risk to its stored values
++        if (!$isRequestContext) {
++            return;
++        }
++
+         // Add theme options for each theme
+         foreach ($plugins as $plugin) {
+             // Re-run the init functions for each theme so that any theme options
