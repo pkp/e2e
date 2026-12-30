@@ -3,7 +3,8 @@
 The `/api/v1/_test/*` endpoints build realistic application state in one POST.
 This file has two parts. "The core" is what every test author reads: how the
 endpoints work, what a seed leaves behind, how to configure a scratch context,
-the keys that do not exist yet, and how to assert on email through Mailpit.
+the keys that do not exist yet, how to read a Crossref file on 3.5, and how to
+assert on email through Mailpit.
 "Key reference" documents every key the endpoints accept, one heading per key:
 look a key up by its heading or grep its backticked name, and read only the
 keys your scenarios use. Builders follow PRINCIPLES A2 and A3.
@@ -301,6 +302,34 @@ a key built later is deleted from this list.
   "Submit Review" completes (silent otherwise; OMP has no list). The press's
   Production notice "Awaiting approval." is a level-3 heading of its own, not
   under a "Notification" heading.
+
+## Reading a Crossref file (`stable-3_5_0`)
+
+**On `stable-3_5_0` only** (OJS, OPS). The test installs cannot fetch the
+agency's format, so "Export DOIs" on the DOIs page ends in its "Error" window
+there and downloads nothing. A test that reads what the file holds takes its
+text from
+`doiFile({contextPath, submissionIds})`
+(`lines/stable-3_5_0/shared/playwright/support/doi-file.js`), which runs the
+button's own export code on the install with the format check off:
+
+- `submissionIds` is one id or a list; the file holds the works in that order,
+  as the button does in the order they were ticked.
+- The addresses in the file name the server the calling test drives, as its
+  `baseURL` does; `baseURL` and `appRoot` are options, for a caller outside a
+  suite run.
+- It only reads: no status, job, deposit or stored file changes (the button
+  itself stores a temporary file). So any project may call it, the parallel
+  ones too.
+- It throws, with the reason, on a context that does not exist, has no agency,
+  has another agency than Crossref or has Crossref not fully configured, and
+  on a work that is not a published one of that context, one among several
+  included. A press has no agency, so it throws there.
+- `<doi_batch_id>` ends in the time and `<timestamp>` is the time, so two
+  calls differ in those two; nothing else does.
+- With the check off, a file Crossref's format would refuse (a family name
+  over 60 characters) comes back like any other: the helper never shows that
+  an export would succeed.
 
 ## Mailpit
 
