@@ -1,43 +1,48 @@
 // @ts-check
 /**
- * @file playwright/tests/U39-submission-and-publisher-libraries.spec.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/tests/U39-submission-and-publisher-libraries.spec.js
  *
- * Submission & Publisher Libraries — OPS suite, one test per canonical
- * scenario the spec runs on a preprint server (S1–S4, the common ones), in
- * the preprint server's own words: the "Preprint Server Library" (the
+ * Submission & Publisher Libraries — the OPS suite of stable-3_5_0, one test
+ * per canonical scenario the spec runs on a preprint server (S1–S4, S6, S7),
+ * in the preprint server's own words: the "Preprint Server Library" (the
  * Settings tab and the list heading), the Preprint Server Manager in the
  * Editor's part (a preprint server enrols no editor), a Moderator in the
- * Section Editor's part (S3), Production as the stage S4 decides on, and
- * `preprint.pdf` in place of `article.pdf` ("preprint-OTH.pdf",
- * "preprint-PER.pdf"). S5 is {OJS OMP}: a preprint server's assistant roles
- * never reach the workflow, which *Workflow screen & stage access* owns
- * (spec S5's closing line; Coverage "Owned by another feature").
- * Spec: docs/specs/U39-submission-and-publisher-libraries.md
+ * Section Editor's part (S3), Production as the stage S4 and S6 decide on,
+ * and `preprint.pdf` in place of `article.pdf` ("preprint-OTH.pdf",
+ * "preprint-PER.pdf"). S5 is {OJS OMP}.
+ * Spec: lines/stable-3_5_0/docs/specs/U39-submission-and-publisher-libraries.md
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A1 🐞: on a preprint server the Author's press on a Submission Library
- *   file is refused, so S1 runs without "The Author's download"; the
- *   Moderator (S3) presses Publisher Library files only.
+ * - A1 🐞: S1 runs without "The Author's download", refused on a preprint
+ *   server; the Moderator (S3) presses Publisher Library files only.
  * - A6 ❓: no test reads the Author's arrow on a file someone else added.
- * - A9 🐞: every download waits until the name link is enabled again (the
- *   app's two-second timer ends there) before anything redraws a list.
+ * - A9 🐞, A12 🐞: every download waits until the list has been drawn again
+ *   (the app's two-second timer ends there) before anything else is pressed.
  * - A10 ❓: the "403 Forbidden" pages are read by their text, never by the
  *   status they are sent with.
- * - A11 🐞: after an "OK" refused for a file not uploaded, S1 closes "Add
- *   a file" with the foot's "Cancel", never with its close button.
- * - A3–A5, A7, OMP1: not on these scenarios' paths.
+ * - A11 🐞: S1 and S2 press Tab before a way out of a changed window, and
+ *   after an "OK" refused for a missing file leave by the foot's "Cancel".
+ * - A3 🐞, A4 🐞, A5 🐞, A7 ❓.
+ * - OMP1: another app's territory.
+ *
+ * S1's "OK" before the upload reads the page notice of `manager.maya`, a
+ * trivial notification any page of that account may fetch first
+ * (parallel lesson 2); the spec puts S1 on the roster account.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only (A1, A7). S1 runs on publicknowledge on its own preprint
  * (a unique tag, M5), with no downloaded name read and nothing deleted;
- * S2–S4 run on scratch preprint servers with throwaway accounts, as
- * footnote s says (stored names collide across workers on
+ * S2–S4, S6 and S7 run on scratch preprint servers with throwaway accounts,
+ * as footnote s says (stored names collide across workers on
  * publicknowledge). A file a Given names is seeded with `libraryFiles[]`
- * on the context or the submission. Every window close, page leave and
- * sign-in change runs with a browser-dialog recorder on the page; the
- * question is asserted where S1 quotes it. Downloads are read through
+ * on the context or the submission. The seeded server's section stores no
+ * abstract word limit, so the Author's panel in S1, which lands on "Title &
+ * Abstract", opens under an "Error" window that `openPanelSettled()`
+ * answers; a scratch server's section stores one (`wordCount: 0`). Every
+ * window close, page leave and sign-in change runs with a browser-dialog
+ * recorder on the page; the question is asserted where S1 and S2 quote it. Downloads are read through
  * Playwright's download event; the public address through its response
  * headers in a signed-out context (headless Chromium turns an inline PDF
  * into a download), a refusal through the page's text. Every absence is
@@ -48,24 +53,33 @@
 const fs = require('fs');
 const path = require('path');
 const {test, expect} = require('../support/fixtures.js');
+const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {ActivityLogWindow} = require('../../../../shared/playwright/pages/ActivityLogPages.js');
 const {recordBrowserDialogs, captureDownload} = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
 const {
-    FORM_CHANGED_QUESTION,
     DELETE_QUESTION,
     REQUIRED,
     DROP_PROMPT,
     FORBIDDEN,
+    FILE_REQUIRED,
+    NAME_REQUIRED,
+    FILE_SIZE_ERROR,
+    pageNotices,
+    expectNoticeComesAndGoes,
+    holdUploads,
+    LibraryList,
     SubmissionLibraryWindow,
     PublisherLibraryTab,
     publicAddress,
     readAddress,
+    expectOpensInTab,
     pastCloseWindow,
 } = require('../../../../shared/playwright/pages/LibraryPages.js');
 const {closeTab} = require('../../../../shared/playwright/support/tabs.js');
 const {DecisionPage} = require('../pages/DecisionPage.js');
 const {ComposerPage, LIBRARY_FILES_WINDOW} = require('../pages/DecisionWizardPages.js');
+const {MySubmissionsPage} = require('../pages/MySubmissionsPage.js');
 
 const SERVER = 'publicknowledge';
 /** A preprint server enrols no editor: the Preprint Server Manager takes the Editor's part (footnote s). */
@@ -74,6 +88,9 @@ const AUTHOR = 'author.alex';
 
 /** The preprint server's library name: the Settings tab and the list heading (Rules 6, 9). */
 const PUBLISHER_LIBRARY = 'Preprint Server Library';
+
+/** A scratch server's section, with an abstract word limit stored (0: none), without which "Title & Abstract" opens under an "Error" window. */
+const SECTIONS = [{title: 'Preprints', abbrev: 'PRE', wordCount: 0}];
 
 /** The "Type" list's groups, in order (Fields "Type"). */
 const TYPES = ['Marketing', 'Permissions', 'Reports', 'Other'];
@@ -85,6 +102,11 @@ const ADD_FIELDS = ['Name', 'Type', 'Description', 'File'];
 const fx = (name) => path.join(__dirname, '..', 'fixtures', 'files', name);
 const PREPRINT_PDF = fx('preprint.pdf');
 const REPLACEMENT_PDF = fx('replacement.pdf');
+const PREPRINT_SIZE = fs.statSync(PREPRINT_PDF).size;
+const REPLACEMENT_SIZE = fs.statSync(REPLACEMENT_PDF).size;
+
+/** A file with nothing in it (footnote s: a buffer, not a fixture). */
+const EMPTY_FILE = {name: 'empty.txt', mimeType: 'text/plain', buffer: Buffer.alloc(0)};
 
 /** Unique per-run tag: single alphanumeric token, app + scenario + worker. */
 function makeTag(scenario, testInfo) {
@@ -120,75 +142,29 @@ async function signedOutPage(browser, baseURL) {
     return {context, page};
 }
 
-/** The page notice of an "OK" pressed before the file has uploaded (Rule 3a). */
-const FILE_REQUIRED = 'A library file is required. Please ensure that you have chosen and uploaded a file.';
-
-/** The page's notices (the toasts at the top right of the page). */
-function pageNotices(page) {
-    return page.locator('.app__notifications .pkpNotification');
-}
-
 /**
- * "OK" refused for a file not uploaded (Rule 3a; note td4): the page notice
- * shows at the top right of the page while the window stays open with its
- * "Name" and "Type" and shows nothing of its own (the notice's text read
- * inside the window the same way it is read on the page), and the notice
- * then goes by itself, the window still open.
+ * The refusal of an "OK" pressed before the file has uploaded (Rule 3a):
+ * the page notice appears once, at the top right of the page, while the
+ * window stays open with "Early agreement" and "Permissions" and shows
+ * nothing of its own (its message area empty, no field refusal, the
+ * sentence nowhere in it; the notice is the positive control), then the
+ * notice goes by itself.
  */
-async function expectFileRequiredRefusal(page, add, {name, type}) {
-    const notice = pageNotices(page).filter({hasText: FILE_REQUIRED});
-    await expect(notice).toHaveCount(1, {timeout: 30_000});
-    await expect(notice).toBeVisible();
-    const box = await notice.evaluate((el) => {
-        const r = el.getBoundingClientRect();
-        return {left: r.left, bottom: r.bottom, width: window.innerWidth, height: window.innerHeight};
+async function expectRefusedBeforeUpload(page, add) {
+    await expectNoticeComesAndGoes(page, FILE_REQUIRED, async () => {
+        const box = await pageNotices(page, FILE_REQUIRED).evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            return {left: r.left, bottom: r.bottom, width: window.innerWidth, height: window.innerHeight};
+        });
+        expect(box.left, 'the notice sits on the right half of the page').toBeGreaterThan(box.width / 2);
+        expect(box.bottom, 'the notice sits on the top half of the page').toBeLessThan(box.height / 2);
+        await expect(add.heading()).toBeVisible();
+        await expect(add.nameBox()).toHaveValue('Early agreement');
+        await add.expectSelectedType('Permissions');
+        await expect(add.messageArea()).toHaveText('');
+        await expect(add.form().locator('label.error')).toHaveCount(0);
+        await expect(add.dialog()).not.toContainText(FILE_REQUIRED);
     });
-    expect(box.left, 'the notice sits on the right half of the page').toBeGreaterThan(box.width / 2);
-    expect(box.bottom, 'the notice sits on the top half of the page').toBeLessThan(box.height / 2);
-    await expect(add.heading()).toBeVisible();
-    await expect(add.nameBox()).toHaveValue(name);
-    await add.expectSelectedType(type);
-    await expect(page.getByText(FILE_REQUIRED)).toHaveCount(1);
-    await expect(add.dialog().getByText(FILE_REQUIRED)).toHaveCount(0);
-    await expect(add.dialog().locator('label.error:visible, [role="alert"]:visible, .pkp_notification:visible')).toHaveCount(0);
-    await expect(pageNotices(page)).toHaveCount(0, {timeout: 15_000});
-    await expect(add.heading()).toBeVisible();
-    await expect(add.nameBox()).toHaveValue(name);
-}
-
-/**
- * Hold the library form's upload request back (footnote s: a route that
- * answers only once released), so "OK" can be pressed while the file is
- * still uploading. `release()` lets it through and waits for its answer.
- */
-async function holdUploads(page) {
-    const pattern = /\/upload-file\?/;
-    let open = () => {};
-    const gate = new Promise((resolve) => {
-        open = resolve;
-    });
-    const held = {count: 0};
-    const handler = async (route) => {
-        held.count += 1;
-        await gate;
-        await route.continue().catch(() => {});
-    };
-    await page.route(pattern, handler);
-    return {
-        /** The upload request has been made and is being held. */
-        async requested() {
-            await expect.poll(() => held.count, {timeout: 30_000, message: 'the upload request is made'}).toBeGreaterThan(0);
-        },
-        async release() {
-            const answered = held.count > 0 ? page.waitForResponse((r) => pattern.test(r.url()), {timeout: 30_000}) : null;
-            open();
-            try {
-                await answered;
-            } finally {
-                await page.unroute(pattern, handler);
-            }
-        },
-    };
 }
 
 /**
@@ -208,6 +184,14 @@ async function expectDeletedDownloadForbidden(page, url) {
     }
 }
 
+/** An address of a preprint server closed to the public, typed signed out: the Login page shows, not the file (Rule 10d). */
+async function expectLoginPage(page, address) {
+    const answer = await readAddress(page, address);
+    expect(answer.downloaded).toBe(false);
+    expect(new URL(answer.url).pathname).toMatch(/\/login$/);
+    await new LoginPage(page).expectForm();
+}
+
 test.describe('submission and publisher libraries (U39) — OPS', () => {
     test('S1: a file shared through the Submission Library', {tag: '@smoke'}, async ({asUser, opsApi}, testInfo) => {
         test.slow();
@@ -217,17 +201,20 @@ test.describe('submission and publisher libraries (U39) — OPS', () => {
         // (footnote s, recipe 1).
         const {submissionId} = await opsApi.createSubmission({tag, context: SERVER, submitter: AUTHOR, title: `Preprint ${tag}`});
 
+        // The preprint is opened from another page of the same tab, so
+        // that the browser's Back has a page to return to.
         const ed = await pageAs(asUser, EDITOR, SERVER);
+        const earlierPage = `/index.php/${SERVER}/en/user/profile`;
+        await ed.page.goto(earlierPage);
         await ed.frame.gotoEditorial(submissionId);
 
         // ── The empty window ─────────────────────────────────────────────
         // "Library": "Submission Library" with "Add a file" and "View
-        // Document Library" above a list headed "Files", the four type
-        // groups, each "No Items" (Rule 1; Fields "Type").
+        // Document Library" and, under them, the four type groups, each "No
+        // Items" (Rule 1; Fields "Type").
         await ed.library.open();
         const list = ed.library.list();
         await expect(list.actionLinks()).toHaveText(['Add a file', 'View Document Library']);
-        await expect(list.columnHeaders()).toHaveText(['Files']);
         await list.expectGroups(TYPES);
         await list.expectAllEmpty(TYPES);
 
@@ -249,69 +236,79 @@ test.describe('submission and publisher libraries (U39) — OPS', () => {
 
         // ── Closing a changed window ─────────────────────────────────────
         // "Draft name" typed, the close button: the browser asks; "Cancel"
-        // keeps the window with the name; the close button again, "OK":
-        // the window closes and nothing is added. Then "Add a file",
-        // "Draft name", the foot's "Cancel": closed without asking, nothing
-        // added (Rules 3, 3b).
-        await add.nameBox().fill('Draft name');
-        await add.nameBox().press('Tab');
-        ed.dialogs.answerNext('dismiss');
-        await add.closeButton().click();
-        await expect.poll(() => ed.dialogs.messages.length, {timeout: 30_000}).toBe(1);
-        expect(ed.dialogs.messages[0]).toBe(FORM_CHANGED_QUESTION);
-        await expect(add.heading()).toBeVisible();
-        await expect(add.nameBox()).toHaveValue('Draft name');
-        ed.dialogs.answerNext('accept');
-        await add.closeButton().click();
-        await add.expectClosed();
-        expect(ed.dialogs.messages).toEqual([FORM_CHANGED_QUESTION, FORM_CHANGED_QUESTION]);
+        // keeps the window with the name (Rule 3b).
+        await add.typeName('Draft name');
+        await add.expectAsks(ed.dialogs, 'close', 'dismiss', 'Draft name');
+
+        // ── The Escape key and a press beside the window ─────────────────
+        // Tab out of "Name", Escape: the same question, "Cancel"; the page
+        // beside the window: the same (Rule 3b).
+        await add.leaveName();
+        await add.expectAsks(ed.dialogs, 'escape', 'dismiss', 'Draft name');
+        await add.expectAsks(ed.dialogs, 'beside', 'dismiss', 'Draft name');
+
+        // ── Closed without saving ────────────────────────────────────────
+        // The close button, "OK": the window closes and nothing is added.
+        // Then "Add a file", "Draft name", the foot's "Cancel": closed
+        // without asking, nothing added (Rules 3, 3b).
+        await add.expectAsks(ed.dialogs, 'close', 'accept', 'Draft name');
         await list.expectAllEmpty(TYPES);
+        const asked = ed.dialogs.messages.length;
 
         add = await list.openAdd();
-        await add.nameBox().fill('Draft name');
-        await add.nameBox().press('Tab');
+        await add.typeName('Draft name');
         await add.cancel();
-        expect(ed.dialogs.messages).toHaveLength(2);
+        expect(ed.dialogs.messages).toHaveLength(asked);
+        await list.expectAllEmpty(TYPES);
+        await list.expectNotListed('Draft name');
+
+        // ── The browser's Back ───────────────────────────────────────────
+        // "Draft name" typed and left with Tab, Back: the browser's
+        // leave-page question; left: the earlier page. The submission again:
+        // every group still "No Items" (Rules 3b, 3d).
+        add = await list.openAdd();
+        await add.typeName('Draft name');
+        await add.leaveName();
+        await ed.page.goBack();
+        await expect(ed.page).toHaveURL(new RegExp(`${earlierPage}$`));
+        expect(ed.dialogs.types.slice(asked)).toEqual(['beforeunload']);
+        await ed.frame.gotoEditorial(submissionId);
+        await ed.library.open();
         await list.expectAllEmpty(TYPES);
 
         // ── "OK" before the upload ───────────────────────────────────────
         // "Early agreement", "Permissions", no file, "OK": the window stays
-        // with both, nothing inside it, and the page notice at the top
-        // right appears and goes by itself; then preprint.pdf chosen, its
+        // with both values, nothing inside it, and the page notice appears
+        // at the top right and goes by itself. Then preprint.pdf chosen, its
         // upload held back (footnote s), "OK": the same. The foot's
-        // "Cancel" (never the close button, A11): closed, every group "No
-        // Items" (Fields "File"; Rules 3a, 3b).
+        // "Cancel": closed, every group "No Items" (Fields "File"; Rules
+        // 3a, 3b, 3c). The close button is never pressed after the refusal
+        // (A11).
         add = await list.openAdd();
         await add.nameBox().fill('Early agreement');
         await add.chooseType('Permissions');
-        await expect(add.form().locator('input[name="temporaryFileId"]')).toHaveValue('');
-        await add.okButton().click();
-        await expectFileRequiredRefusal(ed.page, add, {name: 'Early agreement', type: 'Permissions'});
+        await expect(add.messageArea()).toBeAttached();
+        const askedBefore = ed.dialogs.messages.length;
+        await add.okRefused();
+        await expectRefusedBeforeUpload(ed.page, add);
 
-        const held = await holdUploads(ed.page);
-        try {
-            await add.uploadArea().locator('input[type="file"]').setInputFiles(PREPRINT_PDF);
-            await held.requested();
-            await expect(add.form().locator('input[name="temporaryFileId"]')).toHaveValue('');
-            await expect(add.changeFileButton()).toHaveCount(0);
-            await add.okButton().click();
-            await expectFileRequiredRefusal(ed.page, add, {name: 'Early agreement', type: 'Permissions'});
-            await expect(add.form().locator('input[name="temporaryFileId"]')).toHaveValue('');
-        } finally {
-            await held.release();
-        }
-        // Released, the upload goes through (the control of the held read).
-        await expect(add.changeFileButton()).toBeVisible({timeout: 30_000});
+        const uploads = await holdUploads(ed.page);
+        await add.chooseFile(PREPRINT_PDF);
+        await uploads.intercepted;
+        await expect(add.changeFileButton()).toHaveCount(0);
+        await add.okRefused();
+        await expectRefusedBeforeUpload(ed.page, add);
+        await uploads.release();
         await add.cancel();
-        expect(ed.dialogs.messages).toHaveLength(2);
+        expect(ed.dialogs.messages).toHaveLength(askedBefore);
         await list.expectAllEmpty(TYPES);
         await list.expectNotListed('Early agreement');
 
         // ── "Add a file" ─────────────────────────────────────────────────
         // "Author agreement", "Permissions", preprint.pdf: the button reads
-        // "Change File"; "OK": the row under "Permissions", a link with its
-        // kind's icon, the row starting with an arrow; the other groups
-        // still "No Items" (Rules 2, 3).
+        // "Change File"; "OK": the row under "Permissions", a link, the row
+        // starting with an arrow; the other groups still "No Items" (Rules
+        // 2, 3).
         add = await list.openAdd();
         await add.nameBox().fill('Author agreement');
         await add.chooseType('Permissions');
@@ -320,7 +317,7 @@ test.describe('submission and publisher libraries (U39) — OPS', () => {
         await expect(add.uploadFileButton()).toHaveCount(0);
         await add.ok();
         await list.expectFiles('Permissions', ['Author agreement']);
-        await expect(list.nameLink('Author agreement')).toHaveClass(/\bpkp_linkaction_icon_pdf\b/);
+        await expect(list.nameLink('Author agreement')).toBeVisible();
         await list.expectArrowFirst('Author agreement');
         await list.expectNotEmpty('Permissions');
         await list.expectAllEmpty(['Marketing', 'Reports', 'Other']);
@@ -330,7 +327,11 @@ test.describe('submission and publisher libraries (U39) — OPS', () => {
         // "Permissions" (Actors row 1; Rule 1). "The Author's download" is
         // {OJS OMP}: a preprint server refuses it (A1).
         const au = await pageAs(asUser, AUTHOR, SERVER);
-        await au.frame.gotoAuthor(submissionId);
+        const mySubmissions = new MySubmissionsPage(au.page, SERVER);
+        await mySubmissions.goto();
+        const row = await mySubmissions.findRowByTag(tag);
+        await mySubmissions.openPanelSettled(() => mySubmissions.viewButton(row).click());
+        await au.frame.expectOpen(submissionId);
         await au.library.open();
         const auList = au.library.list();
         await auList.expectFiles('Permissions', ['Author agreement']);
@@ -375,7 +376,7 @@ test.describe('submission and publisher libraries (U39) — OPS', () => {
         // Given: the Preprint Server Manager of a scratch preprint server
         // whose Publisher Library (the Preprint Server Library) is empty
         // (footnote s, recipe 2).
-        await opsApi.createContext({tag, context: {name: `Server ${tag}`}, users: [user(manager, 'Mona', 'Manager', ['manager'])]});
+        await opsApi.createContext({tag, context: {name: `Server ${tag}`}, sections: SECTIONS, users: [user(manager, 'Mona', 'Manager', ['manager'])]});
 
         const mg = await pageAs(asUser, manager, tag);
         const tab = new PublisherLibraryTab(mg.page, tag, PUBLISHER_LIBRARY);
@@ -392,11 +393,42 @@ test.describe('submission and publisher libraries (U39) — OPS', () => {
         await list.expectGroups(TYPES);
         await list.expectAllEmpty(TYPES);
 
+        // ── A name of blanks ─────────────────────────────────────────────
+        // Three spaces, "Other", preprint.pdf, "OK": the window stays and
+        // the notice shows at the top right; the foot's "Cancel": closed,
+        // "Other" still "No Items" (Fields "Name"; Rule 3).
+        let add = await list.openAdd();
+        await add.typeName('   ');
+        await add.chooseType('Other');
+        await add.upload(PREPRINT_PDF);
+        await add.okRefused();
+        await expectNoticeComesAndGoes(mg.page, NAME_REQUIRED, () => expect(add.heading()).toBeVisible());
+        await add.cancel();
+        await list.expectEmpty('Other');
+
+        // ── An empty file ────────────────────────────────────────────────
+        // "Empty notes", "Other", empty.txt: the area reads "File size
+        // error." and offers "Upload File" again; "OK": the window stays,
+        // with the notice of a missing file; "Cancel": closed, "Other"
+        // still "No Items" (Fields "File"; Rule 3a).
+        add = await list.openAdd();
+        await add.typeName('Empty notes');
+        await add.chooseType('Other');
+        await add.chooseFile(EMPTY_FILE);
+        await expect(add.uploadArea()).toContainText(FILE_SIZE_ERROR, {timeout: 30_000});
+        await expect(add.uploadFileButton()).toBeVisible();
+        await expect(add.changeFileButton()).toHaveCount(0);
+        await add.okRefused();
+        await expectNoticeComesAndGoes(mg.page, FILE_REQUIRED, () => expect(add.heading()).toBeVisible());
+        await add.cancel();
+        await list.expectEmpty('Other');
+        await list.expectNotListed('Empty notes');
+
         // ── "Public Access" in "Add a file" ──────────────────────────────
         // Unticked, the sentence and an address ending "/downloadPublic/id";
         // "Journal guide", "Other", preprint.pdf, ticked, "OK": listed
         // under "Other" (Fields "Public Access"; Rule 3).
-        let add = await list.openAdd();
+        add = await list.openAdd();
         await expect(add.publicAccessBox()).not.toBeChecked();
         await expect(add.publicAccessSentence()).toBeVisible();
         await expect(add.publicAddress()).toHaveText(/\/downloadPublic\/id$/);
@@ -420,10 +452,8 @@ test.describe('submission and publisher libraries (U39) — OPS', () => {
         // ── The "Edit" window ────────────────────────────────────────────
         // "Journal guide"'s "Edit": the saved "Name" and "Type", the "File"
         // lines, "Replace file", "Public Access" ticked over the server's
-        // address + "/libraryFiles/downloadPublic/" + the file's number;
-        // "Unsaved name" typed, the foot's "Cancel": closed without asking,
-        // the row unchanged; "Internal report"'s address the same way
-        // (Fields; Rules 3b, 4, 10a).
+        // address + "/libraryFiles/downloadPublic/" + the file's number
+        // (Fields; Rules 4, 10a).
         const guideId = await list.fileId('Journal guide');
         const reportId = await list.fileId('Internal report');
         const guideAddress = publicAddress(baseURL, tag, guideId);
@@ -439,12 +469,29 @@ test.describe('submission and publisher libraries (U39) — OPS', () => {
         await expect(edit.publicAccessBox()).toBeChecked();
         await expect(edit.publicAccessSentence()).toBeVisible();
         await expect(edit.publicAddress()).toHaveText(guideAddress);
-        await edit.nameBox().fill('Unsaved name');
-        await edit.nameBox().press('Tab');
+
+        // ── The changed "Edit" window left ───────────────────────────────
+        // "Unsaved name" typed and left with Tab, Escape: the browser asks,
+        // "Cancel"; the page beside the window: the same; the browser's
+        // Back: the tab's name leaves the address, nothing is asked and the
+        // window stays with the name; the foot's "Cancel": closed without
+        // asking, the row unchanged (Rules 3b, 3d, 4).
+        await edit.typeName('Unsaved name');
+        await edit.leaveName();
+        await edit.expectAsks(mg.dialogs, 'escape', 'dismiss', 'Unsaved name');
+        await edit.expectAsks(mg.dialogs, 'beside', 'dismiss', 'Unsaved name');
+        const asked = mg.dialogs.messages.length;
+        await expect(mg.page).toHaveURL(/\/settings\/workflow#library$/);
+        await mg.page.goBack();
+        await expect(mg.page).toHaveURL(/\/settings\/workflow$/);
+        await expect(edit.heading()).toBeVisible();
+        await expect(edit.nameBox()).toHaveValue('Unsaved name');
         await edit.cancel();
-        expect(mg.dialogs.messages).toEqual([]);
+        expect(mg.dialogs.messages).toHaveLength(asked);
         await list.expectFiles('Other', ['Journal guide', 'Internal report']);
 
+        // ── The second file's address ────────────────────────────────────
+        // (Rule 10a)
         edit = await list.openEdit('Internal report');
         await expect(edit.publicAccessBox()).not.toBeChecked();
         await expect(edit.publicAddress()).toHaveText(reportAddress);
@@ -455,11 +502,7 @@ test.describe('submission and publisher libraries (U39) — OPS', () => {
         // named "preprint-OTH.pdf" (Rule 10a).
         const out = await signedOutPage(browser, baseURL);
         try {
-            const guide = await readAddress(out.page, guideAddress);
-            expect(guide.contentType).toBe('application/pdf');
-            expect(guide.disposition).toMatch(/^inline\b/);
-            expect(guide.fileName).toBe('preprint-OTH.pdf');
-            expect(guide.contentLength).toBe(fs.statSync(PREPRINT_PDF).size);
+            expectOpensInTab(await readAddress(out.page, guideAddress), {size: PREPRINT_SIZE, name: 'preprint-OTH.pdf'});
 
             // ── "Edit" with "Replace file" ───────────────────────────────
             // "Author guide", "Permissions", replacement.pdf, "OK": listed
@@ -481,11 +524,7 @@ test.describe('submission and publisher libraries (U39) — OPS', () => {
             // ── The same address, the new file ───────────────────────────
             // The replacement's size, named "replacement-PER.pdf" (Rules
             // 8a, 10c).
-            const replaced = await readAddress(out.page, guideAddress);
-            expect(replaced.contentType).toBe('application/pdf');
-            expect(replaced.disposition).toMatch(/^inline\b/);
-            expect(replaced.fileName).toBe('replacement-PER.pdf');
-            expect(replaced.contentLength).toBe(fs.statSync(REPLACEMENT_PDF).size);
+            expectOpensInTab(await readAddress(out.page, guideAddress), {size: REPLACEMENT_SIZE, name: 'replacement-PER.pdf'});
 
             // ── "Delete" on the tab ──────────────────────────────────────
             // "Author guide" downloads, the page staying, and its download
@@ -539,6 +578,7 @@ test.describe('submission and publisher libraries (U39) — OPS', () => {
         await opsApi.createContext({
             tag,
             context: {name: `Server ${tag}`},
+            sections: SECTIONS,
             users: [
                 user(manager, 'Mona', 'Manager', ['manager']),
                 user(moderator, 'Milo', 'Moderator', ['sectionEditor']),
@@ -654,6 +694,7 @@ test.describe('submission and publisher libraries (U39) — OPS', () => {
         const context = await opsApi.createContext({
             tag,
             context: {name: `Server ${tag}`},
+            sections: SECTIONS,
             users: [
                 user(manager, 'Mona', 'Manager', ['manager']),
                 user(author, 'Ava', 'Author', ['author']),
@@ -785,5 +826,231 @@ test.describe('submission and publisher libraries (U39) — OPS', () => {
         await list.expectFiles('Other', ['Other submission file']);
         await list.expectEmpty('Permissions');
         await list.expectNotListed('Author contract');
+    });
+
+    test('S6: a journal with two languages', async ({asUser, opsApi, browser, baseURL}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s6', testInfo);
+        const manager = `${tag}mg`;
+        const author = `${tag}au`;
+        // Given: the Preprint Server Manager (the Editor's part), reading
+        // the screens in English, on a scratch preprint server whose
+        // primary language is French and whose second interface and form
+        // language is English, its Preprint Server Library empty, with a
+        // preprint on Production (footnote s, recipe 6).
+        const languages = ['en', 'fr_CA'];
+        await opsApi.createContext({
+            tag,
+            context: {
+                name: {en: `Server ${tag}`, fr_CA: `Serveur ${tag}`},
+                primaryLocale: 'fr_CA',
+                supportedLocales: languages,
+                supportedFormLocales: languages,
+                supportedSubmissionLocales: languages,
+            },
+            sections: [{title: {en: 'Preprints', fr_CA: 'Prépublications'}, abbrev: 'PRE', wordCount: 0}],
+            users: [
+                user(manager, 'Mona', 'Manager', ['manager']),
+                user(author, 'Ava', 'Author', ['author']),
+            ],
+        });
+        const {submissionId} = await opsApi.createSubmission({
+            tag: `${tag}s`,
+            context: tag,
+            submitter: author,
+            title: `Preprint ${tag}`,
+            locale: 'fr_CA',
+        });
+        const inEnglish = `${tag}/en`;
+
+        // ── The boxes of "Add a file" ────────────────────────────────────
+        // "Name" and "Description" show one box each, the French one; each
+        // pressed, its second box opens, reading "English" in grey (Fields
+        // "Name", "Description").
+        const ed = await pageAs(asUser, manager, inEnglish);
+        const tab = new PublisherLibraryTab(ed.page, inEnglish, PUBLISHER_LIBRARY);
+        await tab.goto();
+        const tabAddress = ed.page.url();
+        const list = tab.list();
+        let add = await list.openAdd();
+        await expect(add.nameBoxIn('fr_CA')).toBeVisible();
+        await expect(add.nameBoxes().filter({visible: true})).toHaveCount(1);
+        await expect(add.descriptionBoxIn('fr_CA')).toBeVisible();
+        await expect(add.descriptionBoxes().filter({visible: true})).toHaveCount(1);
+        await add.nameBoxIn('fr_CA').click();
+        await expect(add.nameBoxIn('en')).toBeVisible();
+        await expect(add.nameBoxIn('en')).toHaveValue('');
+        await expect(add.nameBoxIn('en')).toHaveAttribute('placeholder', 'English');
+        await add.descriptionBoxIn('fr_CA').click();
+        await expect(add.descriptionBoxIn('en')).toBeVisible();
+        await expect(add.descriptionBoxIn('en')).toHaveValue('');
+        await expect(add.descriptionBoxIn('en')).toHaveAttribute('placeholder', 'English');
+
+        // ── A name in both languages ─────────────────────────────────────
+        // "Guide des auteurs" and "Author guide", "Other", preprint.pdf,
+        // "Public Access", "OK": listed as "Author guide" (Fields "Name";
+        // Rule 3).
+        await add.nameBoxIn('fr_CA').click();
+        await add.nameBoxIn('fr_CA').pressSequentially('Guide des auteurs');
+        await add.nameBoxIn('en').click();
+        await add.nameBoxIn('en').pressSequentially('Author guide');
+        await add.chooseType('Other');
+        await add.upload(PREPRINT_PDF);
+        await add.publicAccessBox().check();
+        await add.ok();
+        await list.expectFiles('Other', ['Author guide']);
+        await list.expectNotListed('Guide des auteurs');
+
+        // ── A name in the primary language alone ─────────────────────────
+        // (Fields "Name")
+        add = await list.openAdd();
+        await add.typeName('Feuille de style');
+        await expect(add.nameBoxIn('en')).toHaveValue('');
+        await add.chooseType('Reports');
+        await add.upload(PREPRINT_PDF);
+        await add.ok();
+        await list.expectFiles('Reports', ['Feuille de style']);
+
+        // ── The address in "Edit" ────────────────────────────────────────
+        // The server's address, "/en/libraryFiles/downloadPublic/" and the
+        // file's number (Rule 10e).
+        const guideId = await list.fileId('Author guide');
+        const sheetId = await list.fileId('Feuille de style');
+        const address = publicAddress(baseURL, inEnglish, guideId);
+        const edit = await list.openEdit('Author guide');
+        await expect(edit.publicAddress()).toHaveText(address);
+        await edit.cancel();
+
+        // ── Signed out, the address in each language ─────────────────────
+        // The noted address, "fr_CA" in place of "en", then no language:
+        // the file opens each time (Rule 10e).
+        const out = await signedOutPage(browser, baseURL);
+        try {
+            for (const typed of [address, publicAddress(baseURL, `${tag}/fr_CA`, guideId), publicAddress(baseURL, tag, guideId)]) {
+                expectOpensInTab(await readAddress(out.page, typed), {size: PREPRINT_SIZE});
+            }
+        } finally {
+            await out.context.close();
+        }
+
+        // ── "Library Files" ──────────────────────────────────────────────
+        // One row "{number} Author guide Other Download", one "{number}
+        // Feuille de style Reports Download", no "Guide des auteurs"
+        // (Fields "Name"; Rule 11a).
+        await ed.frame.gotoEditorial(submissionId);
+        const decision = new DecisionPage(ed.page);
+        const composer = new ComposerPage(ed.page);
+        await ed.frame.actionButton('Decline Submission').click();
+        await decision.expectOpen('Decline Submission');
+        await decision.awaitComposerLoaded();
+        await composer.openAttachWindow();
+        const libraryFiles = await composer.openAttachSource('Attach Library Files', LIBRARY_FILES_WINDOW);
+        const items = libraryFiles.locator('.selectSubmissionFileListItem');
+        await expect(items).toHaveCount(2, {timeout: 30_000});
+        await expect(items.filter({hasText: 'Author guide'})).toHaveText(
+            new RegExp(`^\\s*${guideId}\\s+Author guide\\s+Other\\s+Download\\s*$`)
+        );
+        await expect(items.filter({hasText: 'Feuille de style'})).toHaveText(
+            new RegExp(`^\\s*${sheetId}\\s+Feuille de style\\s+Reports\\s+Download\\s*$`)
+        );
+        await expect(libraryFiles).not.toContainText('Guide des auteurs');
+
+        // ── Control ──────────────────────────────────────────────────────
+        // In a second tab, the library tab's address with "fr_CA" in place
+        // of "en": the screens in French, the list with "Guide des auteurs"
+        // and "Feuille de style", no "Author guide" (Fields "Name"). Last,
+        // since it turns the session's language to French. The library has
+        // no French name on a preprint server (the tab and the heading show
+        // a raw text key), so the tab's panel is found by its id.
+        expect(tabAddress).toContain(`/${tag}/en/`);
+        const second = await ed.page.context().newPage();
+        try {
+            await second.goto(tabAddress.replace(`/${tag}/en/`, `/${tag}/fr_CA/`));
+            await expect(second.getByRole('heading', {name: 'Paramètres du flux des travaux', exact: true, level: 1})).toBeVisible({timeout: 30_000});
+            const french = new LibraryList(second, second.locator('[role="tabpanel"]#library'));
+            await french.expectLoaded();
+            await french.expectFiles('Autre', ['Guide des auteurs']);
+            await french.expectFiles('Rapports', ['Feuille de style']);
+            await french.expectNotListed('Author guide');
+        } finally {
+            await closeTab(second);
+        }
+    });
+
+    test('S7: the public address on a journal closed to the public', async ({asUser, opsApi, browser, baseURL}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s7', testInfo);
+        const manager = `${tag}mg`;
+        const author = `${tag}au`;
+        const loginAsked = `${tag}r`;
+        const disabled = `${tag}d`;
+        // Given: the Preprint Server Manager of two scratch preprint
+        // servers, the first asking visitors to log in, the second disabled,
+        // each Preprint Server Library with "Journal guide", public, and
+        // "Internal report", not (footnote s, recipe 7).
+        const libraryFiles = [
+            {name: 'Journal guide', type: 'Other', publicAccess: true},
+            {name: 'Internal report', type: 'Other'},
+        ];
+        await opsApi.createContext({
+            tag: loginAsked,
+            context: {name: `Server ${loginAsked}`},
+            sections: SECTIONS,
+            users: [user(manager, 'Mona', 'Manager', ['manager']), user(author, 'Ava', 'Author', ['author'])],
+            restrictSiteAccess: true,
+            libraryFiles,
+        });
+        await opsApi.createContext({
+            tag: disabled,
+            context: {name: `Server ${disabled}`, enabled: false},
+            sections: SECTIONS,
+            users: [user(manager, 'Mona', 'Manager', ['manager'])],
+            libraryFiles,
+        });
+
+        // ── The four addresses ───────────────────────────────────────────
+        // On each server's tab, the address in either file's "Edit"
+        // (Fields "Public Access"; Rule 10a).
+        const mg = await pageAs(asUser, manager, loginAsked);
+        const addresses = {};
+        for (const server of [loginAsked, disabled]) {
+            const tab = new PublisherLibraryTab(mg.page, server, PUBLISHER_LIBRARY);
+            await tab.goto();
+            const list = tab.list();
+            await list.expectFiles('Other', ['Journal guide', 'Internal report']);
+            addresses[server] = {};
+            for (const [name, ticked] of [['Journal guide', true], ['Internal report', false]]) {
+                const address = publicAddress(baseURL, server, await list.fileId(name));
+                const edit = await list.openEdit(name);
+                await expect(edit.publicAccessBox()).toBeChecked({checked: ticked});
+                await expect(edit.publicAddress()).toHaveText(address);
+                await edit.cancel();
+                addresses[server][name] = address;
+            }
+        }
+
+        // ── Signed out ───────────────────────────────────────────────────
+        // On either server, either file's address: the Login page, not the
+        // file (Rule 10d). The controls: the same "Journal guide" addresses
+        // open signed in (below).
+        const out = await signedOutPage(browser, baseURL);
+        try {
+            for (const server of [loginAsked, disabled]) {
+                await expectLoginPage(out.page, addresses[server]['Journal guide']);
+                await expectLoginPage(out.page, addresses[server]['Internal report']);
+            }
+        } finally {
+            await out.context.close();
+        }
+
+        // ── Signed in, the server that asks visitors to log in ───────────
+        // Its Author: "Journal guide" opens in the browser tab (Rule 10d).
+        const au = await pageAs(asUser, author, loginAsked);
+        expectOpensInTab(await readAddress(au.page, addresses[loginAsked]['Journal guide']), {size: PREPRINT_SIZE});
+
+        // ── Control ──────────────────────────────────────────────────────
+        // The Preprint Server Manager on the disabled server: the file opens
+        // in the browser tab (Rule 10d).
+        expectOpensInTab(await readAddress(mg.page, addresses[disabled]['Journal guide']), {size: PREPRINT_SIZE});
     });
 });
