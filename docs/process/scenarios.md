@@ -2175,6 +2175,8 @@ has since dropped as expired, a state a deposit produces, has no key.
 
 ### `contributors[]`
 
+On `stable-3_5_0` the key answers 400: add contributors on the form.
+
 `contributors[]` (the three apps): people with no account on the version's
 Contributors list, each
 `{givenName, familyName?, email, country?, competingInterests?, orcid?, orcidIsVerified?}`,

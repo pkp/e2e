@@ -31,23 +31,28 @@ contributors list is editable by exactly the people who may edit the
 submission's publication metadata at that moment. That gate, and the locks
 it applies once a version is published, belong to *Publication metadata*
 ([→ edit gate](U40-publication-metadata.md#edit-gate)). A published
-version's Contributors page shows the same warning banner as the other
-publication pages, and it stays editable for the editorial roles the gate
-admits. When the viewer may not edit, the list is read-only. The rows and
-the "Preview" button remain. Every other control is absent entirely:
-"Order", "Add Contributor" and all row actions (Rule 9). During
-submission, the wizard's Contributors step is the submitting author's own
-draft, and it is always editable there. <sup>a</sup> <sup>b</sup>
+version's Contributors page shows the same line above the list as the
+other publication pages. For everyone but the submission's Author, those
+who may not edit included, it reads "Warning: This version has been
+published. Editing it may impact the published content."; for the Author,
+"This version has been published and can not be edited." ("This version
+has been posted and can not be edited." on a preprint server). A scheduled
+version shows neither line, and its Author cannot edit it either. When the
+viewer may not edit, the list is read-only. The rows and the "Preview"
+button remain. Every other control is absent entirely: "Order", "Add
+Contributor" and all row actions (Rule 9). On an unfinished draft the
+wizard's Contributors step is always editable, for the author and for the
+others who may open it (the table below). <sup>a</sup> <sup>b</sup>
 <sup>v1</sup>
 
 | Action | Who may — and when |
 |--------|--------------------|
-| **See the Contributors list (workflow)** | • any role whose workflow view includes the Publication area: Journal Manager, Editor, Site Administrator, and assigned Section Editors, Guest Editors, Assistants and the submission's Author. The "Contributors" entry is always present, and no setting removes it. Which roles reach the workflow screen at all is the workflow screen's own rule ([→ stage access](U24-workflow-screen-and-stage-access.md#stage-access)); whether the Publication area shows is [→ the Publication tabs](U24-workflow-screen-and-stage-access.md#publication-tabs). <sup>a</sup> |
-| **Add / edit / delete / reorder contributors, set the primary contact** | • Journal Manager, Editor, Production Editor and Site Administrator: always<br>• a Section Editor, Guest Editor or Assistant: while their assignment to the submission has the "Permissions" box ([Stage participants](U35-stage-participants.md#boxes)), on a published version too. At the install defaults a Section Editor's has it; a Guest Editor's and an Assistant's have not<br>• the submitting author on a preprint server: until the preprint is posted, since an Author's assignment there has the box by default [OPS1](#ops1)<br>• the submitting author on a journal or press: not at the defaults; the list is read-only for them<br>• everyone else sees the read-only list (Rule 9). The gate itself: [→ edit gate](U40-publication-metadata.md#edit-gate). <sup>b</sup> <sup>v1</sup> |
-| **Edit contributors while submitting (wizard)** | • the submitting author. The wizard's Contributors step is always present and always editable. The step's place in the flow and its submit gates belong to the *[Submission wizard](U21-submission-wizard.md)*. <sup>i</sup> |
+| **See the Contributors list (workflow)** | • Journal Manager, Editor, Production Editor, Site Administrator, assigned Section Editors, Guest Editors and Assistants, and the submission's Author: while the Publication area shows for them ([→ the Publication tabs](U24-workflow-screen-and-stage-access.md#publication-tabs)). An assigned Copyeditor, for one, has it at Copyediting, and not at Submission or in Production. Whoever has the Publication area has the "Contributors" entry (Rule 2). Which roles reach the workflow screen at all is the workflow screen's own rule ([→ stage access](U24-workflow-screen-and-stage-access.md#stage-access)). <sup>a</sup> <sup>v1</sup> |
+| **Add / edit / delete / reorder contributors, set the primary contact** | • Journal Manager, Editor, Production Editor and Site Administrator: always, unless they are on the submission in another role ([→ stage access](U24-workflow-screen-and-stage-access.md#stage-access)). As its Copyeditor the list is read-only until the "Permissions" box of that assignment is ticked, as only its Author it is the Author's list, and as its reviewer there is no Publication area<br>• a Section Editor, Guest Editor or Assistant: while their assignment to the submission has the "Permissions" box ([Stage participants](U35-stage-participants.md#boxes)), on a published version too. At the install defaults a Section Editor's has it; a Guest Editor's and an Assistant's have not<br>• the submitting author on a preprint server: until the preprint is posted, since an Author's assignment there has the box by default [OPS1](#ops1)<br>• the submitting author on a journal or press: not at the defaults; the list is read-only for them until someone ticks the "Permissions" box on their assignment<br>• publishing takes the right from the Author in every application: it unticks that box, and after "Unpublish" ("Unpost" on a preprint server) the list stays read-only until someone ticks it again. While any version is published or scheduled, a tick changes nothing for the Author (*[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*, its Rule 8a)<br>• everyone else sees the read-only list (Rule 9). The gate itself: [→ edit gate](U40-publication-metadata.md#edit-gate). <sup>b</sup> <sup>v1</sup> |
+| **Edit contributors while submitting (wizard)** | • the submitting author<br>• a Journal Manager, Editor or Site Administrator who opens the author's unfinished draft, in the wizard or in the workflow<br>• a Section Editor or another Author who opens the draft's wizard gets the access-denied page.<br>The Contributors step is always present, and always editable for whoever may open it. The step's place in the flow and its submit gates belong to the *[Submission wizard](U21-submission-wizard.md)*. <sup>i</sup> <sup>v1</sup> |
 | **Manage the journal's contributor roles** | • whoever may open Settings › Users & Roles › "Roles": Journal Manager, Editor, Production Editor and Site Administrator (Rule 12). The screen and its access belong to *[Roles configuration](U54-roles-configuration.md)*.<br>• an assigned Section Editor who opens that screen gets the access-denied page. <sup>e</sup> <sup>v9</sup> |
 | **See contributors on reader pages** | • any reader, on a published item's landing page and in the listing pages' author lines (Rules 14–15). <sup>h</sup> |
-| **Require competing-interest statements** | • Journal Manager, Editor, and a Site Administrator working in the journal, on the workflow settings' Metadata screen (Settings that modify behavior). <sup>j</sup> |
+| **Require competing-interest statements** | • Journal Manager, Editor, Production Editor, and a Site Administrator working in the journal, on the workflow settings' Metadata screen (Settings that modify behavior). <sup>j</sup> |
 
 ## Fields & validation
 
@@ -61,48 +66,54 @@ never leaves the form. **"This field is required."** appears in red under
 the field. The form's foot shows **"Please correct one error."**, or
 **"Please correct {n} errors."** when there are several, with a **"Jump to
 next error"** link until every error is fixed: an "Add Contributor" saved
-with nothing filled flags three fields, Given Name, Email and Country. The
-foot also holds a list of the errors that a screen reader reads and the
-screen does not show, naming each as "Go to {Field}: {message}" ("Go to
-Given Name: This field is required."). After a refused save, Save stays
-disabled until no flagged field carries its error; editing a flagged field
-clears that field's message alone. The server can also refuse a save the
-form itself let through. The same foot then counts the server's reasons,
-its screen-reader list names them the same way, and the page shows "The
-form was not saved because {n} error(s) were encountered. Please correct
-these errors and try again." <sup>c</sup> <sup>v2</sup>
+with nothing filled flags three fields, Given Name, Email and Country.
+Pressed with the Enter key, "Jump to next error" does not go to the error
+⚠ [A37](#a37). The foot also holds a list of the errors that a screen
+reader reads and the screen does not show, naming each as "Go to {Field}:
+{message}" ("Go to Given Name: This field is required."). After a refused
+save, Save stays disabled until no flagged field carries its error;
+editing a flagged field clears that field's message alone. The server can
+also refuse a save the form itself let through, such as a Given Name of
+spaces alone or an Email that is not an address. The same foot then counts
+the server's reasons, its screen-reader list names them the same way, and
+the page shows "The form was not saved because {n} error(s) were
+encountered. Please correct these errors and try again." <sup>c</sup>
+<sup>v2</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | **Given Name** | Yes | Text, multilingual. <sup>v2</sup> |
 | **Family Name** | No | Text, multilingual. |
 | **Preferred Public Name** | No | Text, multilingual. Guidance: "Please provide the full name as the author should be identified on the published work. Example: Dr. Alan P. Mwandenga". Once saved, it replaces the given and family names on the contributor's row (Rule 3), in the Delete confirmation (Rule 5), in the names assistive technology reads for the ordering arrows (Rule 6), in Preview's "Publication Lists" and "Full" formats (Rule 7) and in the reader pages' credits and author lines (Rules 14–15): a contributor saved as Given Name "Quilla", Family Name "Brandt" and Preferred Public Name "Dr. Ilse Moravec" is listed as "Dr. Ilse Moravec", and the Delete confirmation asks "Are you sure you want to remove Dr. Ilse Moravec as a contributor? …". Preview's "Abbreviated" does not use it ("Brandt et al.", Rule 7). Each language's name counts for that language alone: a page, the workflow's included, shows the Preferred Public Name saved in the language the page is read in, and never one saved in another language, not even the submission's. Without one in that language, the page shows the given and family names saved in it, or the submission language's when it has no given name either. So for Quilla Brandt, whose given and family names and "Dr. Ilse Moravec" are saved in English alone, the English pages read "Dr. Ilse Moravec" and the French ones "Quilla Brandt"; with "Dr. Ilse Moravec" saved in French alone, it is the other way round. On the Contributors page read in a language that has a Preferred Public Name, the given and family names then show only in the "Edit" window. Emptying a language's box and saving brings the given and family names back in that language. <sup>a</sup> <sup>h</sup> <sup>v3</sup> |
-| **Email** | Yes | Text; must be an email address. The label reads "Email" on some installs and "Email address" on others ⚠ [A19](#a19). <sup>c</sup> <sup>v2</sup> |
+| **Email** | Yes | Text; must be an email address. An address longer than 90 characters is not refused: the save fails instead ⚠ [A38](#a38). The label reads "Email" on some installs and "Email address" on others ⚠ [A19](#a19). <sup>c</sup> <sup>v2</sup> |
 | **Country** | Yes | Drop-down of countries. The submitting author's auto-created contributor can arrive with no country. Every later edit of that contributor is then refused until one is chosen ⚠ [A16](#a16). <sup>c</sup> <sup>v2</sup> |
-| **Homepage URL** | No | Must be a web address. |
+| **Homepage URL** | No | Must be a full address: "https://", "http://" and "ftp://" addresses save; "www.example.org" and "example" are refused with "This is not a valid URL." <sup>v2</sup> |
 | **ORCID iD** | No | Present only while the journal has ORCID enabled. The field's states, its "Request verification" flow and iD removal are owned by *[ORCID integration](U04-orcid-integration.md)*. |
 | **Competing Interests** | Yes, when shown | Rich text, multilingual. Present only when the journal requires competing-interest statements (Settings that modify behavior). Guidance: "Please disclose any competing interests this author may have with the research subject." Saving it empty is stopped as a missing required field (the refusal described above this table). <sup>j</sup> |
 | **Bio Statement (e.g., department and rank)** | No | Rich text, multilingual. |
-| **Affiliations** | No | The contributor's institution list, any number of entries. Guidance: 'Enter the full name of the institution below, avoiding any acronyms. Select the name from the dropdown and click "Add" to include the affiliation in your profile (e.g. "Simon Fraser University")'. Typing under "Type the institution name in {language}" queries the public ROR registry as you type, from four characters on, straight from your own browser. Each suggestion shows the institution's name, country, the ROR mark and a link to its registry record. You can also pick your typed text itself, offered first as a bare label, to record a hand-typed institution. "Add" appears only once a suggestion is picked. There is no Add button before that, and text typed but never picked is silently dropped when the form is saved ⚠ [A8](#a8). "Add" puts the institution at the end of the list. The list keeps the order of adding and has no control to change it; the reader's page prints the entries in that order too. While a picked entry sits under "Selected", the search box is disabled: add or remove the entry before typing a new query. A registry-backed entry's identity is fixed. Its row links to the registry record, its name comes from the registry, and its only action is "Remove institution". A typed entry carries one name box, "Type the institution name in {language}", per language ticked under "Metadata" on the journal's "Languages" tab. A screen reader announces those boxes wrongly ⚠ [A10](#a10). It also shows a completeness status: "{count} of {total} languages completed" while incomplete, "All translations available" once every language is filled. The total counts those same languages, whatever languages the submission itself holds: a fresh entry reads "1 of 2 languages completed" on a journal with two, and "All translations available" on a journal with English alone. A typed entry offers both "Edit institution name" and "Remove institution"; the two actions sit behind the row's expander button, named "Click to edit or delete". A save without the submission language's name is refused with "Please provide affiliation name in the submission primary locale." under the field and "Please correct one error." at the form's foot. The foot's error list, which only a screen reader reads, names that refusal "Go to Affiliations: [object Object]" ⚠ [A7](#a7). A refused "Edit" saves nothing. A refused "Add Contributor" has already added the contributor, without the institution, so the corrected save adds the same contributor a second time ⚠ [A24](#a24). A program's edit that leaves the list out keeps every entry (Rule 4a). A typed entry's name saved in a language that is later unticked under "Metadata" (Settings that modify behavior) loses its box. On a submission with no other text in that language, "Save" in that contributor's "Edit" is then refused, even with nothing changed, and no field shows a reason ⚠ [A28](#a28). Removing asks "Are you sure?" with "The affiliation {name} will be deleted." (Yes/No). When a registry search fails, an "ROR API Error" dialog explains why, in one of three messages: "Too many requests have been sent to the ROR API. Please wait a moment before continuing to search.", "The ROR API service is currently unavailable. Please refresh the page or try again later." or "The ROR API service in this installation is deprecated. Please contact your system administrator." Each is dismissed with "OK". The text just searched is then left picked under "Selected" as a typed entry, and the search box stays disabled until that entry's "Remove {text}" is pressed. Registry suggestions do not come back after the dialog. They stay off until the Edit panel is closed and reopened, whatever the dialog's own advice says ⚠ [A11](#a11). Hand-typed entry keeps working throughout. <sup>d</sup> <sup>v4</sup> |
-| **Contributor's role** | Yes, when shown | One radio button per Author-level role of the journal (Rule 11), so a contributor holds exactly one role. The first role is already chosen on "Add Contributor", so the field is never empty. When the journal has a single Author-level role, as a new preprint server does, the field is absent and every contributor gets that role. <sup>c</sup> <sup>v5</sup> |
+| **Affiliations** | No | The contributor's institution list, any number of entries. Guidance: 'Enter the full name of the institution below, avoiding any acronyms. Select the name from the dropdown and click "Add" to include the affiliation in your profile (e.g. "Simon Fraser University")'. The search box stands under the words "Type the institution name in {language}", but a screen reader announces it without a name ⚠ [A42](#a42). From the first letter the box offers your typed text itself, as a bare label, to record a hand-typed institution. From the fourth letter it adds, below that, suggestions from the public ROR registry, queried as you type, straight from your own browser. Each suggestion shows the institution's name, country, the ROR mark and a link to its registry record.<br>**Picking and adding.** A picked entry shows inside the search box as its name with a cross, named "Remove {text}", and the box takes no typing until the entry is added or removed. "Add" appears only once an entry is picked. Typed text also becomes a picked entry as soon as you leave the box, by Tab or by a click elsewhere, even with suggestions open. An entry picked but not added is dropped when the form is saved, with no message ⚠ [A8](#a8). With two or more metadata languages, "Save" pressed while the cursor is still in the box does nothing the first time ⚠ [A39](#a39). "Add" puts the institution at the end of the list, which has no control to change the order. A later save of the contributor, or a new version, can change the order by itself, on the reader's page too ⚠ [A40](#a40).<br>**A registry-backed entry.** Its identity is fixed. Its row links to the registry record, its name comes from the registry, and its only action is "Remove institution".<br>**A typed entry.** It carries one name box, "Type the institution name in {language}", per language ticked under "Metadata" on the journal's "Languages" tab, and per unticked language that the submission is written in or already holds text in. A screen reader announces those boxes wrongly ⚠ [A10](#a10). It also shows a completeness status: "{count} of {total} languages completed" while incomplete, "All translations available" once every language is filled. The total counts the same languages as the boxes: on a submission with English text alone, a fresh entry reads "1 of 2 languages completed" where the journal takes English and French, and "All translations available" where it takes English alone. The row offers both "Edit institution name" and "Remove institution", behind its expander button, named "Click to edit or delete". While the name boxes are open that button is gone ⚠ [A41](#a41).<br>**A missing name.** A save without the submission language's name is refused with "Please provide affiliation name in the submission primary locale." under the field and "Please correct one error." at the form's foot. The foot's error list, which only a screen reader reads, names that refusal "Go to Affiliations: [object Object]" ⚠ [A7](#a7). A refused "Edit" saves nothing. A refused "Add Contributor" has already added the contributor, without the institution, so the corrected save adds the same contributor a second time ⚠ [A24](#a24). A program's edit that leaves the list out keeps every entry (Rule 4a).<br>**A language no longer taken.** On a submission with no other text in a language that is later unticked under "Metadata" (Settings that modify behavior), a typed entry's name in it loses its box. "Save" in that contributor's "Edit" is then refused, even with nothing changed, and no field shows a reason ⚠ [A28](#a28).<br>**Removing.** "Remove institution" asks "Are you sure?" with "The affiliation {name} will be deleted." (Yes/No).<br>**A failed registry search.** Three failures open an "ROR API Error" dialog, each with its own message: "Too many requests have been sent to the ROR API. Please wait a moment before continuing to search.", "The ROR API service is currently unavailable. Please refresh the page or try again later." or "The ROR API service in this installation is deprecated. Please contact your system administrator." Any other failure, no connection among them, shows a dialog titled "Error": "An unexpected error has occurred. Please reload the page and try again." Each is dismissed with "OK". The text just searched is then left picked in the box as a typed entry, and the box takes no typing until that entry's "Remove {text}" is pressed. Registry suggestions do not come back after the dialog. They stay off until the Edit panel is closed and reopened, whatever the dialog's own advice says ⚠ [A11](#a11). Hand-typed entry keeps working throughout. <sup>d</sup> <sup>v4</sup> |
+| **Contributor's role** | Yes, when shown | One radio button per Author-level role of the journal (Rule 11), so a contributor holds exactly one role. The first role is already chosen on "Add Contributor", so the field is never empty. Which role stands first can change after a manager saves a role's window ⚠ [A43](#a43). When the journal has a single Author-level role, as a new preprint server does, the field is absent and every contributor gets that role. <sup>c</sup> <sup>v5</sup> |
 | **Publication Lists** | No | One checkbox, ticked by default: "Include this contributor when identifying authors in lists of publications." (Rule 8, and its limits in practice, ⚠ [A3](#a3)). |
-| **Volume Editor** {OMP} | No | One checkbox, last in the form: "Identify this contributor as the editor of this volume." It is there only on an Edited Volume, and only in the submission wizard; the workflow's form does not offer it, and a save there keeps what the wizard stored. The Author's own entry, whose box has never been ticked, cannot be saved in the wizard until it is ([Submission wizard](U21-submission-wizard.md#edited-volume-contributor)). What the tick does on the book's page is Rule 14. <sup>c</sup> <sup>v6</sup> |
+| **Volume Editor** {OMP} | No | One checkbox, last in the form: "Identify this contributor as the editor of this volume." It is there only on an Edited Volume, and only in the submission wizard. After submission it is nowhere: the workflow's form does not offer it, to the Press Manager or on a new version either, and a save there keeps what the wizard stored. So the box has to be ticked before submitting. An Edited Volume submitted without a tick credits every contributor (Rule 14), and a contributor added in the workflow can never be credited as a volume editor. The Author's own entry, whose box has never been ticked, cannot be saved in the wizard until it is ([Submission wizard](U21-submission-wizard.md#edited-volume-contributor)). What the tick does on the book's page is Rule 14. <sup>c</sup> <sup>v6</sup> |
+| **CRediT Roles** {OJS OPS} | No | Fourteen checkboxes, last in the form: "Please select the contributor's roles according to the NISO CRediT list." Present only while the "CRediT Plugin" is ticked, which it is not on a new journal (Settings that modify behavior). <sup>q</sup> |
 
 ## Rules & state
 
 1. **One list per publication version.** Each version carries its own
    copy of the contributors list. Creating a new version copies every
    contributor onto the new version, including order, role, affiliations
-   and the primary-contact choice. The copy can then be edited
-   independently. Creating versions belongs to
+   and the primary-contact choice. Only the order of one contributor's own
+   institutions can change on the way ([A40](#a40)). The copy can then be
+   edited independently. Creating versions belongs to
    *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*. <sup>g</sup>
    <sup>v7</sup>
 2. **Where it lives.** The workflow screen's Publication area is titled
    "Preprint" on a preprint server. It carries a **"Contributors"** entry,
-   second in the list right after "Title & Abstract". The entry is there
-   for every role, and no setting removes it. It opens the contributors
-   list: the heading "Contributors", with **"Order"**, **"Preview"** and
-   **"Add Contributor"** above the rows. <sup>a</sup>
+   second in the list right after "Title & Abstract". Whoever sees the
+   Publication area has the entry, and no setting removes it. It opens the
+   contributors list: the heading "Contributors", with **"Order"**,
+   **"Preview"** and **"Add Contributor"** above the rows. <sup>a</sup>
+   <sup>v1</sup>
 3. **The row.** Each contributor's row shows their Preferred Public Name
    or their given and family names (Fields "Preferred Public Name" says
    which), and one badge naming their contributor role ("Author",
@@ -116,27 +127,37 @@ these errors and try again." <sup>c</sup> <sup>v2</sup>
 4. **Add and edit.** "Add Contributor" opens the side panel described in
    Fields & validation. "Edit" opens the same panel prefilled. Saving
    closes the panel, updates the row in place, and refreshes the preview
-   formats (Rule 7). "Close" at the panel's top, or the Escape key, shuts
-   the panel at once, with no question and no notice, and saves nothing:
-   after a reload the list shows the contributors as they were before
-   the panel opened. The one exception: when "Add Contributor" is refused
-   for an institution entered by hand with no name in the submission's
-   language, the new contributor is already saved ([A24](#a24)).
-   <sup>c</sup> <sup>v4</sup>
+   formats (Rule 7). <sup>c</sup> <sup>v2</sup>
+
+   "Close" at the panel's top shuts the panel at once, with no question
+   and no notice, and saves nothing: after a reload the list shows the
+   contributors as they were before the panel opened. A click on the
+   darkened page beside the panel, a reload and the browser's Back lose
+   what was typed the same way. So does the Escape key, with two
+   exceptions. With the cursor in "Bio Statement" or another rich-text box
+   it does nothing. With text typed in the institution search box the
+   first press empties the box and the second shuts the panel. When "Add
+   Contributor" was refused for an institution entered by hand with no
+   name in the submission's language, the new contributor is already saved
+   ([A24](#a24)). <sup>c</sup> <sup>v2</sup> <sup>v4</sup>
 
    "Save" on a contributor whom someone else has removed since the panel
    opened saves nothing: the notice "The requested resource was not
    found." shows, and the panel stays open with what was typed. After
    "Close" the list still shows that contributor until the page is
-   reloaded. <sup>c</sup> <sup>v8</sup>
+   reloaded. Meanwhile that row's own buttons, and "Save Order", fail with
+   an "Error" window ⚠ [A45](#a45). When two people have the same
+   contributor's "Edit" open, the later "Save" puts back what the other
+   changed ⚠ [A44](#a44). <sup>c</sup> <sup>v8</sup>
 
 4a. **Saving through the programming interface.** A program can also
    read and edit a contributor through the install's programming
    interface, with the API key (*[User profile](U03-user-profile.md)*)
    of an account that may edit the list (Actors); the requests are in
-   the footnote. The form's "Save" sends the same edit,
-   always with every field it shows and every affiliation, so no screen
-   sends the edits below. <sup>o</sup> <sup>v10</sup>
+   the footnote. The form's "Save" sends the same edit, always with every
+   field it shows and the whole list of affiliations, empty when none is
+   left; no screen sends the other edits below. <sup>o</sup>
+   <sup>v10</sup>
    - **Fields left out.** An edit changes what it sends and keeps what
      it leaves out: one sending only a new given name keeps the family
      name, email, country, role and every affiliation. Affiliations sent
@@ -144,14 +165,17 @@ these errors and try again." <sup>c</sup> <sup>v2</sup>
      Where the journal requires competing-interest statements, an edit
      that leaves the statement out is refused with "A competing interest
      statement is required.", and nothing changes.
-   - **An email sent empty.** The edit is refused with "This field is
-     required." for the email, and nothing changes.
+   - **An email sent empty.** The edit is refused for the email with "This
+     is not a valid string.", "This is not a valid email address." and
+     "This field is required.", and nothing changes.
    - **A role that is not Author-level.** An edit naming another of the
      journal's roles, such as "Copyeditor", or a role that does not exist
      is refused with "Missing or invalid user group!", and nothing
      changes.
    - **The record sent back as read.** A contributor read and sent back
-     unchanged is not saved, and nothing changes ⚠ [A32](#a32). Sent
+     unchanged is refused, and nothing changes ⚠ [A32](#a32). The one
+     exception, on a journal and a preprint server, is a contributor
+     without an ORCID iD whose verification has been requested. Sent
      without the fields that entry names, the record saves and loses
      nothing.
 5. **Delete.** "Delete" opens a confirmation titled "Delete Contributor":
@@ -163,7 +187,10 @@ these errors and try again." <sup>c</sup> <sup>v2</sup>
    the unchanged "Order", "Preview" and "Add Contributor" buttons, and
    Preview's three formats simply show nothing. Deleting the primary
    contact leaves the publication with no primary contact at all, without
-   any warning or replacement ⚠ [A2](#a2). <sup>f</sup>
+   any warning or replacement ⚠ [A2](#a2). A contributor added after that
+   does not become the primary contact either, even as the only one on the
+   list, until someone presses "Set Primary Contact". <sup>f</sup>
+   <sup>v8</sup>
 6. **Ordering.** "Order" puts the list in ordering mode. "Preview" and
    "Add Contributor" give way to a **"Cancel"** button, "Order" itself is
    relabeled **"Save Order"**, and each row shows up/down arrows in
@@ -179,8 +206,10 @@ these errors and try again." <sup>c</sup> <sup>v2</sup>
    later additions still join at the end. Pressing "Save" in a
    contributor's "Edit" window, even with nothing changed, leaves that
    contributor in its place: in the list, after a reload, and on the
-   published item's page.
-   <sup>f</sup> <sup>v7</sup>
+   published item's page. Two things go wrong here. Rows moved and then
+   left without "Save Order" or "Cancel" can stay on screen in the moved
+   order, as if it were saved ⚠ [A46](#a46). On a long list "Save Order"
+   stores only part of the order ⚠ [A47](#a47). <sup>f</sup> <sup>v7</sup>
 7. **Preview: the three display formats.** "Preview" opens "List of
    Contributors" ("Contributors to this publication will be identified in
    the following formats."). It is a two-column table (Format / Display)
@@ -209,12 +238,13 @@ these errors and try again." <sup>c</sup> <sup>v2</sup>
    contributor is meant to keep them out of the author lines on listing
    pages, while the landing page still credits them. In practice the tick
    governs the Preview's "Publication Lists" format everywhere, but among
-   the reader-facing listings only a press's catalog and search results
-   honor it. A journal's and a preprint server's listings show the
-   unticked contributor anyway ([A3](#a3)). "Abbreviated" ignores the tick
-   either way. It is built from the first contributor of the full list,
-   even one unticked from publication lists, so the two formats can
-   disagree about who leads the author line. <sup>a</sup> <sup>h</sup>
+   the reader-facing listings only a press's honor it: its catalog, home
+   page, new releases, series, category and search results. A journal's
+   and a preprint server's listings show the unticked contributor anyway
+   ([A3](#a3)). "Abbreviated" ignores the tick either way. It is built
+   from the first contributor of the full list, even one unticked from
+   publication lists, so the two formats can disagree about who leads the
+   author line. <sup>a</sup> <sup>h</sup>
 9. **Read-only presentation.** Some viewers may not edit the publication
    (Actors & permissions). On a journal or press the submission's own
    Author is such a viewer, and on a preprint server the Author is one
@@ -230,11 +260,12 @@ these errors and try again." <sup>c</sup> <sup>v2</sup>
     version's primary contact. "Set Primary Contact" moves the badge
     immediately, with no confirmation. The submitting author's own
     contributor record arrives as the primary contact, holding the role
-    the author submitted in. It is created on submission; see
-    *[Submission wizard](U21-submission-wizard.md)*. Readers never see the
-    choice: no reader page marks any author as a contact. A publication
-    can be left with no primary contact ([A2](#a2)). <sup>b</sup>
-    <sup>g</sup>
+    the author submitted in. It is created at "Begin Submission"; a
+    submission begun in an editorial role starts with no contributor and
+    no primary contact (*[Submission wizard](U21-submission-wizard.md)*,
+    its Rule 5). Readers never see the choice: no reader page marks any
+    author as a contact. A publication can be left with no primary contact
+    ([A2](#a2)). <sup>b</sup> <sup>g</sup>
 11. **Contributor roles are the journal's Author-level roles.** The
     contributor form offers every role of the journal whose "Permission
     level" is "Author" on Settings › Users & Roles › "Roles". A new
@@ -259,13 +290,22 @@ these errors and try again." <sup>c</sup> <sup>v2</sup>
     screen, its window and its rules belong to
     *[Roles configuration](U54-roles-configuration.md)*. <sup>e</sup>
     <sup>v9</sup>
-13. **Removing a role that contributors hold.** The "Roles" tab refuses
-    to remove a role the journal started with ("The role {name} is a
-    default one and can't be removed.") and one that a user holds. It
-    does not look at contributors: an Author-level role the journal added
-    itself, held by contributors but by no user, is removed with "{name}
-    role removed.", and those contributors go with it, from every version
-    and from published items' pages, with no warning. <sup>e</sup>
+13. **Removing a role that contributors hold.** The "Roles" tab refuses to
+    remove a role that a user holds, a default one too ("Can't remove
+    {name} role. Currently {n} user(s) is/are assigned to it."), and a
+    role the journal started with that no user holds ("The role {name} is
+    a default one and can't be removed."). It does not look at
+    contributors. An Author-level role the journal added itself, held by
+    contributors but by no user, is removed after a question that names
+    users only: "You are about to remove this role from this context. This
+    operation will also delete related settings and all the users
+    assignments to this role. Do you want to continue?" After "OK" the
+    notice reads "{name} role removed.", and every contributor who held
+    the role is deleted with it, from every version and from published
+    items' pages and listings. An item whose only contributor held the
+    role is left with an empty list, no primary contact, and an "Authors"
+    section with no name on its published page. To keep the contributors,
+    give each of them another role in their "Edit" first. <sup>e</sup>
     <sup>v11</sup>
 14. **What readers see on the landing page.** A published item's landing
     page is the article page on a journal, the catalog's book page on a
@@ -273,47 +313,53 @@ these errors and try again." <sup>c</sup> <sup>v2</sup>
     contributor in list order: name (Fields "Preferred Public Name" says
     which), affiliation names and ORCID iD. A journal's article page also
     prints the contributor's role (in the reader's language, Rule 15a)
-    while the role's "Show role title in contributor list" is ticked
-    (Rule 11); a book page and a preprint page print no role. A
-    contributor's several affiliations are joined by commas, each printed
-    with a space before it ("First Univ , Second Univ") ⚠ [A27](#a27). A
+    while the role's "Show role title in contributor list" is ticked (Rule
+    11); a book page and a preprint page print no role. A contributor's
+    several affiliations are joined by commas, each printed with a space
+    before it ("First Univ , Second Univ") ⚠ [A27](#a27). A
     registry-backed affiliation's ROR mark links to its registry record,
     but assistive technology cannot name that link ⚠ [A9](#a9). The ORCID
-    iD shows a verified or unauthenticated icon; see
-    *[ORCID integration](U04-orcid-integration.md)*. Contributors with a
-    Bio Statement get an **"Author Biographies"** section ("Author
-    Biography" for one). Above each statement it shows "{name}, {affiliations}", or the name with no
-    comma for a contributor without an affiliation. On a press, a book
-    with five or more contributors compacts the credits to a single
-    flowed line joined by semicolons, each entry "{name}, {affiliations}"
-    or the name alone for a contributor without one, with no ROR marks or
-    ORCID icons [OMP1](#omp1). An Edited Volume's book page credits, in
-    place of the contributor list, the contributors whose "Volume Editor"
-    box is ticked (Fields), each name suffixed "(ed)"; holding the role
+    iD shows a verified or unauthenticated icon; see *[ORCID
+    integration](U04-orcid-integration.md)*. On a journal and a preprint
+    server the "CRediT Plugin" can add each contributor's CRediT roles
+    (Settings that modify behavior). Contributors with a Bio Statement get
+    an **"Author Biographies"** section ("Author Biography" for one).
+    Above each statement it shows "{name}, {affiliations}", or the name
+    with no comma for a contributor without an affiliation. On a
+    preprint's page every biography after the first falls out of that
+    section ⚠ [OPS3](#ops3). On a press, a book with five or more
+    contributors compacts the credits to a single flowed line joined by
+    semicolons, each entry "{name}, {affiliations}" or the name alone for
+    a contributor without one, with no ROR marks or ORCID icons
+    [OMP1](#omp1). An Edited Volume's book page credits, in place of the
+    contributor list, the contributors whose "Volume Editor" box is ticked
+    (Fields), each name suffixed "(ed)"; with five or more ticked, only
+    those with an affiliation carry it [OMP1](#omp1). Holding the role
     "Volume editor" does not count. With no box ticked, the page credits
-    every contributor as a monograph's does [OMP2](#omp2).
-    <sup>h</sup> <sup>v12</sup> <sup>v13</sup>
+    every contributor as a monograph's does [OMP2](#omp2). <sup>h</sup>
+    <sup>v12</sup> <sup>v13</sup>
 
 14a. **A press's book page in French (Canada).** {OMP} OMP's French
-    (Canada) translation lacks two of the texts Rule 14 describes, so
-    each shows as a raw code
-    ([Languages & locales](U57-languages-and-locales.md), its Rule 21a).
-    An Edited Volume's book page reads "##submission.editorName##" where
-    the volume editor's name and "(ed)" belong, so it does not say who
-    edited the volume; the catalog's line for the volume still names
-    that person. A book with five or more contributors has
-    "##submission.authorListSeparator##" between the names in place of
-    the semicolon. The wizard's "Volume Editor" field and its box read as
-    raw codes the same way. <sup>f-omp1</sup> <sup>f-omp2</sup>
-    <sup>v13</sup>
+    (Canada) translation lacks two of the texts Rule 14 describes, so each
+    shows as a raw code ([Languages &
+    locales](U57-languages-and-locales.md), its Rule 21a). An Edited
+    Volume's book page reads "##submission.editorName##" where the volume
+    editor's name and "(ed)" belong, so it does not say who edited the
+    volume; with five or more ticked, only the editors with an affiliation
+    lose their names to the code. The catalog's line for the volume still
+    names them all. A book with five or more contributors has
+    "##submission.authorListSeparator##" between the names in place of the
+    semicolon. The wizard's "Volume Editor" field and its box read as raw
+    codes the same way. <sup>f-omp1</sup> <sup>f-omp2</sup> <sup>v13</sup>
 
 15. **What readers see in listings.** Issue tables of contents, search
-    results, the archive and other listing pages show each item's author
-    line in the "Full" format of Rule 7: names with their roles in
-    parentheses, neighbors who share a role grouped. Whether a listing
-    omits unticked contributors is Rule 8's exception ([A3](#a3)).
-    Whether a section hides author lines entirely is the section
-    configuration's rule, not this feature's. <sup>h</sup> <sup>v12</sup>
+    results, a press's catalog, a preprint server's archive and other
+    listing pages show each item's author line in the "Full" format of
+    Rule 7: names with their roles in parentheses, neighbors who share a
+    role grouped. Whether a listing omits unticked contributors is Rule
+    8's exception ([A3](#a3)). Whether a section hides author lines
+    entirely is the section configuration's rule, not this feature's.
+    <sup>h</sup> <sup>v12</sup>
 15a. **Role names in the reader's language.** On a journal's article page
     and in the listings' author lines (an issue's table of contents, a
     press's catalog, a preprint server's archive), the contributor role
@@ -336,21 +382,32 @@ these errors and try again." <sup>c</sup> <sup>v2</sup>
     Pressing "Add" on an institution the copy lacks has the journal's
     server fetch its record into the copy. When the server cannot reach
     the registry, "Add" raises an error dialog and the entry is added
-    anyway. The affiliation then saves,
-    and publishes, with no name until the copy gains the institution; a
-    server without outside internet access never gets it ⚠ [A5](#a5).
-    In a submission language the registry has no name for, the entry
-    shows the registry's own display name. That holds for a language
-    with no two-letter code too (Central Kurdish, Kabyle, Dari), so a
-    contributor holding a registry-backed affiliation saves from "Edit"
-    unchanged whatever languages the journal takes.
+    anyway ⚠ [A5](#a5). Picked in "Edit", it is saved with its registry
+    link and no name. Picked in "Add Contributor", it is saved with the
+    name the suggestion showed, and the published page prints it, until
+    the next "Save" in that contributor's "Edit", even with nothing
+    changed, removes the name. The name returns once the copy gains the
+    institution; a server without outside internet access never gets it.
+    An institution just added shows the registry's own display name, and
+    its name in the submission's language once the contributor is saved
+    and reopened: on an English submission "Université de Montréal" turns
+    into "University of Montreal". In a submission language the registry
+    has no name for, the entry keeps the registry's own display name. That
+    holds for a language with no two-letter code too (Central Kurdish,
+    Kabyle, Dari), so a contributor holding a registry-backed affiliation
+    saves from "Edit" unchanged whatever languages the journal takes.
     <sup>d</sup> <sup>k</sup> <sup>[p](#fn-p)</sup>
 17. **Reviewers and anonymity.** Where the review type keeps the authors'
     identity from the reviewer ("Anonymous Reviewer/Anonymous Author"),
-    the contributor list is withheld from the data sent to the
-    reviewer's browser. That safeguard is visible only by
-    inspecting that data. What a reviewer's screens show of authorship
-    belongs to the review features
+    nothing the reviewer's browser receives names a contributor. The
+    window "View All Submission Details" shows the difference: under
+    "Anonymous Reviewer/Disclosed Author" and "Open" the authors stand
+    under the title with their roles, and under "Anonymous
+    Reviewer/Anonymous Author" that line is missing (*[Reviewer's
+    review](U28-reviewers-review.md#step-1)*). An editor who also reviews
+    the submission as "Anonymous Reviewer/Anonymous Author" finds the
+    workflow's own "Contributors" list empty ⚠ [A48](#a48). What a
+    reviewer's screens show of authorship belongs to the review features
     (*[Review stage & rounds](U26-review-stage-and-rounds.md)*).
     <sup>l</sup> <sup>v14</sup>
 
@@ -367,7 +424,7 @@ these errors and try again." <sup>c</sup> <sup>v2</sup>
   verification from the form sends that contributor the verification
   email. That email is owned by *[ORCID integration](U04-orcid-integration.md)*.
 - Adding a registry-backed affiliation the install's registry copy lacks stores that institution's record in the copy, which no screen shows;
-  the record, as read from the code, carries its names in all registry languages (Rule 16).
+  the record, on no screen either, carries its names in all registry languages (Rule 16). <sup>k</sup>
 - Contributor data travels outward with the publication's metadata: DOI
   registration, metadata exports and the search-engine tags of the
   item's page draw on the list. What each carries belongs to its own
@@ -376,7 +433,8 @@ these errors and try again." <sup>c</sup> <sup>v2</sup>
   *[Search-engine metadata & analytics](U20-search-engine-metadata-and-analytics.md)*).
   The Native XML Plugin's file does not carry the Preferred Public Name,
   so an item exported and imported again names its contributors by their
-  given and family names. <sup>h</sup> <sup>v15</sup>
+  given and family names, and every contributor's "Publication Lists" is
+  ticked again ⚠ [A49](#a49). <sup>h</sup> <sup>v15</sup>
 - Changing the submission language copies contributor names, and typed
   affiliation names, into the new language. The change-language flow
   belongs to *[Publication metadata](U40-publication-metadata.md)*.
@@ -407,10 +465,20 @@ these errors and try again." <sup>c</sup> <sup>v2</sup>
   in it.** A language ticked under "Metadata" in the same "Submission
   Languages" table can be unticked there later
   ([Languages & locales](U57-languages-and-locales.md#submission-languages)).
-  A hand-entered institution already named in that language then shows
-  name boxes for the remaining languages only, and on a submission with
-  no other text in that language its contributor can no longer be saved
-  from "Edit" (Fields "Affiliations"; [A28](#a28)). <sup>f-a28</sup>
+  On a submission with no other text in that language, a hand-entered
+  institution named in it then shows boxes for the remaining languages
+  only, and its contributor can no longer be saved from "Edit" (Fields
+  "Affiliations"; [A28](#a28)). A submission that is written in the
+  language, or whose title or a contributor's name holds it, keeps the
+  box and saves. <sup>f-a28</sup>
+- **The "CRediT Plugin"** {OJS OPS}. Settings › Website › "Plugins" lists
+  it under "Generic Plugins", unticked on a new journal. Ticked, it adds
+  "CRediT Roles" to the contributor form (Fields), in the workflow and in
+  the wizard. The landing page prints the ticked roles under the
+  contributor's name, in the reader's language, only once the plugin's own
+  "Settings" has "Show CRediT roles by author names on article landing
+  pages." ticked. Unticking the plugin removes the field and keeps the
+  contributors' ticks for when it is ticked again. <sup>q</sup>
 - **ORCID enablement** decides whether the form carries the ORCID iD
   field. The setting belongs to *[ORCID integration](U04-orcid-integration.md)*.
 - Nothing gates the rest. The Contributors entry, the affiliations field
@@ -457,12 +525,14 @@ these errors and try again." <sup>c</sup> <sup>v2</sup>
   affiliation field, not this feature's institution records. The two meet
   only when a new submission copies the submitting author's profile into
   their contributor record. The profile's affiliation arrives as a typed
-  institution name, never as a registry record, and a submission started
-  in a language the profile has no affiliation for receives the profile's
-  default-language text under that language. A name missing in the
+  institution name, never as a registry record. Names and affiliation are
+  copied in every language the profile has them in. A submission in a
+  language the profile has no affiliation for also receives the profile's
+  text of its other language under that one. A name missing in the
   submission's language is filled the same way, but for the given name
-  alone: an author whose account is named in English only arrives in a
-  French submission's list as the given name without the family name. The
+  alone: an author named in English only arrives in a French submission
+  with the given name alone under French, so the row reads "Quilla" with
+  the screens in French and "Quilla Brandt" with them in English. The
   profile's ORCID iD is copied too, and an unverified one shows
   "(unauthenticated)" in the contributor's "Edit". <sup>d</sup>
   <sup>v16</sup>
@@ -1068,91 +1138,148 @@ Common to every application:
 
 Left out of the scenarios above, by reason:
 
+- **Planned**:
+  - {OJS OMP} "Contributors" there for an assigned Copyeditor at
+    Copyediting and not at Submission (Rule 2; Actors row 1)
+    [other 2026-12-30]
+  - a Journal Manager assigned as the submission's Copyeditor {OJS OMP},
+    or only its Author, who has that role's list (Actors row 2)
+    [other 2026-12-30]
+  - the Author's list still read-only after "Unpublish" ("Unpost"), and
+    editable again once "Permissions" is ticked (Actors row 2)
+    [other 2026-12-30]
+  - a Journal Manager with every control on the Contributors step of an
+    Author's unfinished draft, and a Section Editor refused there
+    (Actors row 3) [other 2026-12-30]
+  - a Given Name of spaces alone refused by the server, with the page
+    notice (Fields) [other 2026-12-30]
+  - a "Homepage URL" without its "https://" refused, and one with
+    "http://" saved (Fields) [other 2026-12-30]
+  - the institution box offering the typed text from the first letter,
+    and text left in it by Tab standing as a picked entry (Fields
+    "Affiliations") [other 2026-12-30]
+  - a typed institution's name box and total for a language unticked
+    under "Metadata" in which the submission has its title, the
+    contributor saving (Fields "Affiliations"; Settings)
+    [other 2026-12-30]
+  - a registry search that fails in another way, such as no connection,
+    with the plain "Error" window (Fields "Affiliations")
+    [other 2026-12-30]
+  - {OJS OPS} the "CRediT Plugin": the field once it is ticked, the
+    landing page's roles once its own setting is, and the ticks kept
+    while it is off (Fields "CRediT Roles"; Settings; Rule 14)
+    [other 2026-12-30]
+  - the Escape key doing nothing from "Bio Statement" and only emptying
+    a filled institution search box at the first press; a click beside
+    the panel, a reload and the browser's Back shutting it with no
+    question (Rule 4) [other 2026-12-30]
+  - the last institution removed in "Edit" and gone after "Save" (Rule
+    4a) [other 2026-12-30]
+  - {OJS OPS} a contributor whose verification has been requested, sent
+    back by a program as read and saved (Rule 4a) [other 2026-12-30]
+  - {OMP} the unticked contributor left out of the home page, new
+    releases, a series and a category (Rule 8) [other 2026-12-30]
+  - a submission begun in an editorial role starting with no contributor
+    (Rule 10) [other 2026-12-30]
+  - the two refusals of "Remove" on the "Roles" tab, a default role that
+    a user holds among them (Rule 13) [other 2026-12-30]
+  - {OMP} five ticked volume editors, those without an affiliation
+    printed without "(ed)" (Rule 14; OMP1) [other 2026-12-30]
+  - {OJS OMP} "View All Submission Details" with the authors under
+    "Anonymous Reviewer/Disclosed Author" and without them under
+    "Anonymous Reviewer/Anonymous Author" (Rule 17) [other 2026-12-30]
+  - an Author whose profile has a name and an affiliation in English
+    alone beginning a French submission (Cross-feature interactions)
+    [other 2026-12-30]
+  - {OMP} an Edited Volume's "Volume Editor" out of reach after
+    submission (Fields "Volume Editor"): a fault of this version, which
+    the table records itself, with no entry here; waits for the fix of
+    [pkp-e2e#1214](https://github.com/pkp/e2e/issues/1214)
+    [other 2026-12-30]
+  - a contributor role removed and its contributors deleted with it
+    (Rule 13): a fault of this version, which the rule records itself,
+    with no entry here; waits for its fix [other 2026-12-30]
 - **Nothing new to test**:
   - a fresh hand-entered institution's status on a journal with English
     alone under "Metadata", "All translations available" (Fields
     "Affiliations"): a wording variant of the status scenario 4 reads,
     "1 of 2 languages completed"
-  - the Editor and a Site Administrator working in the journal, on the
-    "Contributor Roles" screen and the competing-interests checkbox
-    (Actors rows 4 and 6): the same offer as the Journal Manager's,
-    which scenarios 5 and 8 drive
-  - the search box disabled while a picked entry sits under "Selected"
-    (Fields): the pick-then-"Add" flow scenario 4 runs
+  - the Editor, the Production Editor and a Site Administrator working
+    in the journal, on the "Roles" tab and the competing-interests
+    checkbox (Actors rows 4 and 6): the same offer as the Journal
+    Manager's, which scenarios 5 and 8 drive
+  - the search box disabled while an entry is picked (Fields): the
+    pick-then-"Add" flow scenario 4 runs
   - a contributor added after a saved order still joining at the end
     (Rule 6): scenario 2's read of a new contributor joining last
-  - "Abbreviated" built from a given name, an Organization Name or
-    "Anonymous" (Rule 7): the family-name form scenario 2 reads
+  - "Abbreviated" built from a given name (Rule 7): the family-name form
+    scenario 2 reads
   - "Author Biographies" in the plural with two statements (Rule 14):
     the singular heading scenario 6 reads
   - the Contributors entry, the affiliations field and the registry
     lookup with no setting to remove them (Settings): every scenario's
     given
-  - a CRediT role's degree on a French landing page in French (Rule 14):
-    a wording variant of the degree scenario 6 reads in English; the
-    degree words exist only in English, so there is no French text to
-    read
   - a press's book page in French (Canada), its volume editor and its
     line of five or more names (Rule 14a): the layouts scenarios 10 and
     6 read in English; the translation lacks both texts, so there is no
     French text to read
-  - a program's edit that names no type on an organization or an
-    anonymous contributor (Rule 4a "The contributor type left out"):
-    the same keeping of the contributor's type that scenario 12's "The
-    type left out" reads for a person
 - **Register carries it**:
-  - A4 (a typed ROR ID surviving the type switch; Fields)
+  - A2 (a contributor added to an emptied list without the "Primary
+    Contact" badge; Rule 5)
+  - A3 (the unticked contributor on a journal's home and category pages,
+    and on a preprint server's home, section and category pages; Rule 8)
+  - A5 (the name kept by a pick in "Add Contributor" until the next
+    "Save" in "Edit"; Rule 16)
   - A7 (the screen-reader error list's "Go to Affiliations: [object
     Object]"; Fields; scenario 4 marks it)
-  - A8 (institution text typed but never picked dropped on save;
-    Fields)
-  - A9 (the landing page's ROR link without an accessible name;
-    Rule 14)
+  - A8 (institution text typed or picked but never added dropped on
+    save; Fields)
+  - A9 (the landing page's ROR link without an accessible name; Rule 14)
   - A10 (the typed affiliation's name boxes announced wrongly; Fields)
-  - A11 (registry suggestions staying off after the "ROR API Error"
-    dialog; Fields)
-  - A13 (a Role Name saved with another language's box empty; Fields)
-  - A14 (a one-role journal, every preprint server upgraded from 3.5
-    among them: no roles choice and every save failing; Fields; Rule 11;
-    Settings)
+  - A11 (registry suggestions staying off after a failed search; Fields)
   - A16 (the auto-created contributor without a Country, every edit
     refused until one is chosen; Fields)
   - A19 (the email field labeled "Email" or "Email address" by the
     install; Fields)
-  - A21 (a new journal's contributor roles arriving named in the
-    primary language only; Rule 11)
-  - A22 (a role name closed without saving shown on the row and in the
-    reopened "Edit Role", and stored by the role's next "Save"; Rule 12)
   - A24 (a refused "Add Contributor" still adding the contributor, and
     the corrected save adding a second one; Fields; scenario 4 names it)
-  - A25 (a later CRediT row's labels tied to the first row's drop-downs;
-    Fields)
-  - A26 (a contributor's affiliations printed in another order than
-    "Edit" lists them, so no test reads their order; Rule 14; Fields)
   - A27 (several affiliations printed with a space before each comma;
     Rule 14)
   - A28 (a contributor's "Edit" refused, with no reason shown, once a
-    language an institution is named in is unticked under "Metadata";
-    Fields; Settings)
-  - A29 (a contributor saved through the programming interface with an
-    unknown degree failing and keeping part of the change; Fields)
+    language an institution is named in is unticked under "Metadata", in
+    the workflow and in the wizard; Fields; Settings)
   - A32 (a contributor sent back by a program as it was read refused,
-    on `main` with a server error; Rule 4a)
-  - A33 (a program's edit on `main` naming a contributor type the
-    install does not have failing and deleting the affiliations; Rule 4a)
-  - A34 (after a refused save, another contributor type keeping "This
-    field is required." under Email and Country, Save disabled until
-    each is typed into; Fields)
-  - A36 (on MySQL and MariaDB, "Save" in "Add Contributor" during a Native XML
-    import longer than about 50 seconds failing and leaving the
-    contributor without a role; Rule 4)
+    over an empty field or the ORCID iD; Rule 4a)
+  - A37 ("Jump to next error" pressed with the Enter key; Fields)
+  - A38 (an email address longer than 90 characters; Fields)
+  - A39 (the first "Save" with the cursor in the institution box doing
+    nothing; Fields)
+  - A40 (a contributor's institutions changing order, so no test reads
+    the order of two; Fields; Rule 1)
+  - A41 (no row menu while an institution's name boxes are open; Fields)
+  - A42 (the institution search box without a name for a screen reader;
+    Fields)
+  - A43 (another role chosen at the start after a role's window is
+    saved, so a test picks the role by name; Fields)
+  - A44 (the later of two open "Edit" windows putting back the other's
+    changes; Rule 4)
+  - A45 (the buttons of a row whose contributor someone else has just
+    deleted, and "Save Order" over it; Rule 4)
+  - A46 (an order left unsaved staying on screen; Rule 6)
+  - A47 ("Save Order" on a long list; Rule 6)
+  - {OJS OMP} A48 (the empty list of an editor who reviews the
+    submission anonymously; Rule 17)
+  - A49 ("Publication Lists" ticked again by the Native XML Plugin; Side
+    effects)
+  - {OPS} OPS3 (the second author biography outside its section; Rule
+    14)
 - **No seed**:
-  - a journal or press upgraded from 3.5 offering its roles' French
-    names ("Auteur-e", "Traducteur-trice", on a press also "Auteur du
-    chapitre" and "Rédacteur/Rédactrice en chef du volume") (Rule 11):
-    the harness builds no context upgraded from 3.5
   - the install storing a picked institution's registry record, and the
     monthly self-update (Rule 16; Side effects)
+  - the name of an institution just added, first the registry's own
+    display name and then the one in the submission's language (Rule
+    16): the test installs' server cannot reach the registry and their
+    copy lacks scenario 4's institution
   - a registry-backed affiliation's ROR mark linking to its record on
     the landing page (Rule 14), which A9's guard needs: the test
     installs' server cannot reach the registry and their copy lacks
@@ -1172,18 +1299,18 @@ Left out of the scenarios above, by reason:
   - the ORCID verification email (Side effects; *ORCID integration*)
   - a section hiding author lines (Rule 15; *Sections*)
   - contributor data travelling outward: DOI registration, exports and
-    the item page's search-engine tags, an Anonymous contributor's
-    "Anonymous" among them (Side effects; Rule 3; *Identifiers*,
-    *Import & export*, *Search-engine metadata & analytics*)
+    the item page's search-engine tags, and the Preferred Public Name
+    lost by a Native XML export (Side effects; *Identifiers*, *Import &
+    export*, *Search-engine metadata & analytics*)
   - changing the submission language copying names and typed
     affiliation names (Side effects; *Publication metadata*, its
     scenario 6)
   - the wizard shell and the auto-created submitting author's record
     (Cross-feature interactions; *Submission wizard*)
-  - the edit gate and the published-version banners (Cross-feature
-    interactions; *Publication metadata*, its scenarios 3, 4 and 12)
-  - the Funder field's reuse of the registry lookup (Cross-feature
-    interactions; *Funding*)
+  - the edit gate and the published-version banners, the Author's own
+    sentence and a scheduled version without one among them (Actors;
+    Cross-feature interactions; *Publication metadata*, its scenarios 3,
+    4 and 12)
   - a new submission copying the submitting author's profile affiliation
     into their contributor record as a typed institution name
     (Cross-feature interactions; *Submission wizard*)
@@ -1199,20 +1326,34 @@ badges, Impact and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 |----|------------------------------|------|--------|--------|
 | [A1](#a1) | Contributor rows never show affiliations, though the list reserves a line for them | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [A3](#a3) | Journal and preprint server listings still name contributors unticked from "Publication Lists" | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
-| [A5](#a5) | A registry pick the server cannot cache raises an error dialog, then saves and publishes with no name until the install's registry copy gains it | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
+| [A5](#a5) | A registry pick the server cannot fetch raises an error dialog, then ends up saved and published with no name until the install's registry copy gains it | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [A24](#a24) | A refused "Add Contributor" still saves the contributor, so correcting it lists the person twice | 🐞 | medium | issues (claude), 2026-10-13 — re-verified |
 | [A28](#a28) | Once a journal stops taking a language for metadata, a contributor whose institution is named in it cannot be saved, and the form shows no reason | 🐞 | medium | issues (claude), 2026-10-13 — re-verified |
 | [A7](#a7) | A refused affiliation reads "Go to Affiliations: [object Object]" to screen-reader users of the contributor form | 🐞 | low | issues (claude), 2026-10-08 — re-verified |
 | [A9](#a9) | On an article, book or preprint page, screen readers announce the ROR logo beside an affiliation as an unnamed link | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A10](#a10) | The typed affiliation's per-language name boxes are announced wrongly by a screen reader | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A27](#a27) | A contributor's affiliations on an article, book or preprint page read "First Univ , Second Univ" | 🐞 | low | issues (claude), 2026-10-13 — re-verified |
-| [A32](#a32) | A program that sends back a contributor exactly as it read it is refused over an empty field it never set | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
+| [A32](#a32) | A program that sends back a contributor exactly as it read it is refused over an empty field it never set, or over the ORCID iD | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
+| [A40](#a40) | A contributor's institutions change order by themselves on a later "Save" or a new version, on the published page too | 🐞 | user-visible | — |
+| [A43](#a43) | After a manager saves a role's window, "Add Contributor" can open with a role other than "Author" chosen | 🐞 | user-visible | — |
+| [A46](#a46) | An order of contributors that was never saved stays on screen and looks saved | 🐞 | user-visible | — |
+| [A47](#a47) | "Save Order" on a long contributors list stores only part of the order | 🐞 | user-visible · crash: server | — |
+| [A48](#a48) | An editor who also reviews the submission anonymously sees an empty Contributors list, and a contributor they add does not appear | 🐞 | user-visible | — |
+| [A37](#a37) | "Jump to next error" pressed with the Enter key does not go to the error | 🐞 | minor | — |
+| [A38](#a38) | An email address longer than 90 characters makes "Save" fail with an unexpected error instead of being refused | 🐞 | minor · crash: server | — |
+| [A39](#a39) | With two metadata languages, "Save" pressed with the cursor still in the institution box does nothing the first time | 🐞 | minor | — |
+| [A42](#a42) | The institution search box has no name for a screen reader | 🐞 | minor | — |
+| [A45](#a45) | When someone else has just deleted a contributor, that row's buttons fail, and "Save Order" stores only part of the order | 🐞 | minor · crash: server | — |
+| [A49](#a49) | An item exported and imported with the Native XML Plugin has every contributor ticked for "Publication Lists" again | 🐞 | minor | — |
+| [OPS3](#ops3) | On a preprint's page, every author biography after the first falls out of the "Author Biographies" section | 🐞 | minor | — |
 | [A2](#a2) | Deleting the primary contact silently leaves the publication with none | ❓ | user-visible | — |
-| [A16](#a16) | The auto-created contributor can arrive without a Country — every later edit is then refused until one is supplied | ❓ | user-visible | — |
+| [A16](#a16) | The auto-created contributor can arrive without a Country, and every later edit is then refused until one is supplied | ❓ | user-visible | — |
 | [A6](#a6) | The read-only list hides the "Primary Contact" badge, so viewers without edit rights cannot see who it is | ❓ | minor | — |
-| [A8](#a8) | Institution text typed but never picked is silently dropped on save | ❓ | minor | — |
-| [A11](#a11) | After a registry-error dialog the institution search stays dead until the Edit panel is reopened | ❓ | minor | — |
+| [A8](#a8) | An institution typed or picked but never added is silently dropped on save | ❓ | minor | — |
+| [A11](#a11) | After any failed registry search the institution search stays dead until the Edit panel is reopened | ❓ | minor | — |
 | [A19](#a19) | The contributor form's email field is labeled "Email" on one install and "Email address" on another, and the error summary's "Go to …:" link follows the label | ❓ | minor | — |
+| [A41](#a41) | While an institution's name boxes are open its row has no menu, and only a mouse press on the status text brings it back | ❓ | minor | — |
+| [A44](#a44) | Two people with the same contributor's "Edit" open: the later "Save" puts back the other's changes without a word | ❓ | minor | — |
 | [OMP1](#omp1) | A book with five or more contributors compacts to bare name-and-affiliation lines | ✅ | user-visible | — |
 | [OMP2](#omp2) | An Edited Volume's book page credits its ticked volume editors instead of the contributor list | ✅ | user-visible | — |
 | [OPS1](#ops1) | The submitting author edits their own unposted preprint's contributors | ✅ | user-visible | — |
@@ -1230,21 +1371,22 @@ badge, and the primary contact with "Primary Contact", but never with
 the affiliation. An editor or author checking the contributors must
 open each "Edit" window to see an affiliation.
 The affiliations are stored and reach the reader pages.
-Basis: code reading + probe, 2026-11-23. <sup>f-a1</sup>
+Basis: code reading + probe, 2026-12-30. <sup>f-a1</sup>
 
 <a id="a2"></a>
 **A2 — Deleting the primary contact leaves none** · ❓ · user-visible.
 Deleting the contributor who is the primary contact removes the badge
 from the list entirely. No other contributor inherits it, and no warning
 or prompt appears. The publication simply has no primary contact until
-someone notices and sets one. The publish flow does not catch it either:
-the confirmation window ("All publication requirements have been met.",
-on a preprint server "All requirements have been met.") passes with no
-mention of the missing contact.
+someone notices and sets one, and a contributor added to an emptied list
+does not become it either. The publish flow does not catch it: the
+confirmation window ("All publication requirements have been met.", on a
+preprint server "All requirements have been met.") passes with no mention
+of the missing contact, and the item is published without one.
 Question: should deletion be blocked, warn, or hand the badge to another
 contributor? Lean: at least a warning. The deletion is offered without
 any hint that the contact point is being lost.
-Basis: code reading + probe. <sup>f-a2</sup> <sup>v8</sup>
+Basis: code reading + probe, 2026-12-30. <sup>f-a2</sup> <sup>v8</sup>
 
 <a id="a3"></a>
 **A3 — Journal and preprint server listings still name contributors unticked from "Publication Lists"** · 🐞 · medium.
@@ -1252,37 +1394,48 @@ An editor who unticks "Include this contributor when identifying authors
 in lists of publications." on a contributor expects that contributor to
 be left out of the author line wherever the item is listed. The
 contributor list's "Preview" shows the contributor left out of its
-"Publication Lists" row. On a journal and a preprint server, though, the
-issue's table of contents, the preprint archive and the search results
-still name the contributor. Only a press's catalog and search results
-leave them out.
+"Publication Lists" row. On a journal and a preprint server, though, every
+listing still names the contributor: a journal's issue table of contents,
+home page, category pages and search results; a preprint server's archive,
+home page, section and category pages and search results. Only a press
+leaves them out, in every listing it has.
 
 The box saves, the Preview agrees with it, and only the public lists
 ignore it. The item's own page credits every contributor whatever the
 box says, as intended.
-Basis: code reading + probe, 2026-10-03. <sup>f-a3</sup>
+Basis: code reading + probe, 2026-12-30. <sup>f-a3</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-30 (OJS, OMP, OPS) saw on screen the listings the report's Reach has as "code": a journal's home and category pages, a preprint server's home, section and category pages, all naming the contributor; and a press leaving them out of its home page, new releases, series and category pages too, where the report's Summary says "Only a press's catalog and search results leave them out"; its Cause (`PKPPublication::getAuthorString()`, `article_summary.tpl`, `preprint_summary.tpl`, `monograph_summary.tpl`) is not touched (2026-12-30)
 
 <a id="a5"></a>
-**A5 — A registry pick the server cannot cache errors, then saves — and publishes — nameless** · 🐞 · medium.
+**A5 — A registry pick the server cannot fetch errors, then saves — and publishes — nameless** · 🐞 · medium.
 When the journal's server cannot reach the registry, the user's own
-browser search still works. The picked suggestion still becomes the
-selected entry, with its registry link and ROR mark. Pressing "Add" then
-raises a generic "Error" dialog: "An unexpected error has occurred.
-Please reload the page and try again." Yet the entry is added anyway,
-and "Save" stores it with its ROR ID and no name. Reopening the form
-shows the entry flagged in red "The primary language English is
-required". That message misleads twice: the missing name never blocks
-any later save, and a registry-backed row offers no name box, only
-"Remove institution". On the published page the reader sees a bare,
-unlabeled ROR-logo link where the institution name should be. The name
-is missing, not destroyed: it is read from the install's own copy of
-the registry, and shows on every screen once that copy gains the
+browser search still works, and a picked suggestion becomes an entry with
+its registry link and ROR mark. Pressing "Add" then raises a generic
+"Error" dialog: "An unexpected error has occurred. Please reload the page
+and try again." Yet the entry is added anyway, and "Save" goes through.
+
+Picked in "Edit", the institution is stored with its ROR ID and no name.
+Picked in "Add Contributor", it keeps the name the suggestion showed, on
+the published page too, until the next "Save" in that contributor's
+"Edit", even with nothing changed, removes it.
+
+A nameless entry is flagged in red in the form: "The primary language
+English is required". That message misleads twice: the missing name never
+blocks any later save, and a registry-backed row offers no name box, only
+"Remove institution". Removing it asks "The affiliation will be deleted.",
+without saying which. On the published page the reader sees a bare,
+unlabeled ROR-logo link where the institution name should be.
+
+The name is missing, not destroyed: it is read from the install's own copy
+of the registry, and shows on every screen once that copy gains the
 institution. On a server without outside internet access the copy stays
-empty, so every pick ends this way for good; on a connected server only
-an institution missing from the copy is hit, while the registry cannot
-be reached or answers "too many requests". The way round is to remove
-the entry and add the name as typed text, with no ROR link.
-Basis: probe, 2026-12-01 (issue report refresh walk). <sup>f-a5</sup>
+empty, so every pick ends this way for good. On a connected server only an
+institution missing from the copy is hit, while the registry cannot be
+reached or answers "too many requests", or once the user has made more
+than twenty such lookups within a minute. The way round is to remove the
+entry and add the name as typed text, with no ROR link.
+Basis: probe, 2026-12-30. <sup>f-a5</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-30 (OJS, OMP, OPS) saw that an institution picked in "Add Contributor" is stored and published with the name the suggestion showed, and loses it at the next "Save" in that contributor's "Edit"; the report's title, Summary and Cause have every such pick stored nameless at once, which holds for "Edit" (`Affiliation\Repository::saveAffiliations()`, `setName(null)`), while `PKPSubmissionController::addContributor()` stores each entry with `Repo::affiliation()->add()`; the removal question of a nameless entry names no institution; and the limit of twenty lookups a minute, "read in the code" there, was met on screen (2026-12-30)
 
 <a id="a6"></a>
 **A6 — Read-only viewers cannot see who the primary contact is** · ❓ · minor.
@@ -1295,7 +1448,7 @@ Question: should the badge stay in the read-only view, since it is
 information rather than an action? Lean: yes. It states a fact about the
 publication, and hiding it reads as a side effect of stripping the action
 buttons rather than a choice.
-Basis: probe. <sup>f-a6</sup>
+Basis: probe, 2026-12-30. <sup>f-a6</sup>
 
 <a id="a7"></a>
 **A7 — A refused affiliation reads "Go to Affiliations: [object Object]" to screen-reader users of the contributor form** · 🐞 · low.
@@ -1314,18 +1467,19 @@ only has to be emptied. The list says the same when the institution
 holds a name in a language the journal has since stopped taking for
 submission metadata. That save is refused with no reason shown to
 anyone ([A28](#a28)), so "[object Object]" is all a screen reader is told.
-Basis: probe, 2026-10-08. <sup>f-a7</sup>
+Basis: probe, 2026-12-30. <sup>f-a7</sup>
 
 <a id="a8"></a>
-**A8 — Institution text typed but never picked is dropped without a word** · ❓ · minor.
-Typing an institution into the Affiliations search box and saving the
-form without picking a suggestion saves the contributor with no
-affiliation. The typed text vanishes with no message. A user who missed
-that "Add" only appears after a pick can believe they recorded an
-affiliation they did not.
-Question: should the save warn about text left in the search box, or
-keep it? Lean: warn. The pick-then-Add flow is easy to miss.
-Basis: probe. <sup>f-a8</sup>
+**A8 — An institution typed or picked but never added is dropped without a word** · ❓ · minor.
+Typing an institution into the Affiliations search box, or picking a
+suggestion, and saving the form without pressing "Add" saves the
+contributor without that institution. It vanishes with no message. Leaving
+the box turns typed text into a picked entry, shown as its name with a
+cross, so it can look recorded already. A user who missed "Add" can
+believe they recorded an affiliation they did not.
+Question: should the save warn about an entry left in the search box, or
+add it? Lean: warn. The "Add" step is easy to miss.
+Basis: probe, 2026-12-30. <sup>f-a8</sup>
 
 <a id="a9"></a>
 **A9 — On an article, book or preprint page, screen readers announce the ROR logo beside an affiliation as an unnamed link** · 🐞 · low.
@@ -1345,7 +1499,7 @@ The link is in the three apps' own page templates, which the default
 theme uses. On a press, it shows only on books with fewer than five
 contributors. With five or more, the book page lists names and
 affiliation names only, with no logos.
-Basis: probe, 2026-10-03. <sup>f-a9</sup>
+Basis: probe, 2026-10-03 and 2026-12-30. <sup>f-a9</sup>
 
 <a id="a10"></a>
 **A10 — The typed affiliation's name boxes are announced wrongly** · 🐞 · low.
@@ -1356,53 +1510,51 @@ label at all. A click on the second label puts the cursor in the first
 box, for a sighted mouse user too. The names save correctly. It shows
 wherever a contributor is edited, in the workflow and the submission
 wizard, once two or more metadata languages give the entry a box each.
-Basis: probe, 2026-10-03. <sup>f-a10</sup>
+Basis: probe, 2026-12-30. <sup>f-a10</sup>
 
 <a id="a11"></a>
-**A11 — A registry error kills the institution search for the rest of the panel** · ❓ · minor.
-After any "ROR API Error" dialog, dismissing it does not bring the search
-back. New queries fire no registry lookup and offer only the typed text
-itself, until the Edit panel is closed and reopened. The rate-limited
-dialog's own advice, "Please wait a moment before continuing to search.",
-cannot work in place. Only the unavailable dialog's page-refresh advice
-does. The text just searched is left pre-picked as a typed entry, so
-hand-typed entry keeps working.
+**A11 — A failed registry search kills the institution search for the rest of the panel** · ❓ · minor.
+After any failed registry search, with an "ROR API Error" dialog or the
+plain "Error" one, dismissing the dialog does not bring the search back.
+New queries fire no registry lookup and offer only the typed text itself,
+until the Edit panel is closed and reopened. The rate-limited dialog's own
+advice, "Please wait a moment before continuing to search.", cannot work
+in place. Only the advice to reload the page does. The text just searched
+is left picked as a typed entry, so hand-typed entry keeps working.
 Question: should dismissing the dialog, or a short wait, re-enable the
 registry search, as the dialogs' wording implies? Lean: yes. Two of the
-three messages advise retrying, and no retry is possible without
-reopening the panel.
-Basis: probe. <sup>f-a11</sup>
+three "ROR API Error" messages advise retrying, and no retry is possible
+without reopening the panel.
+Basis: probe, 2026-12-30. <sup>f-a11</sup>
 
 <a id="a16"></a>
 **A16 — The auto-created contributor can lack a Country, then every edit demands one** · ❓ · user-visible.
 The submitting author's auto-created contributor copies the country from
-their user profile. An account created by an administrator ("Add User")
-never asks for a country, so the contributor can arrive without one.
+their user profile, and some accounts have none. Accepting an invitation
+and self-registration both require a country. The installation's own
+administrator, invited as Author, is asked for none, and the Users XML
+Plugin {OJS OMP} accepts a person whose entry in the file has none.
 Country is required on the contributor form, so any later edit of that
-contributor, such as changing the role or adding an affiliation, is refused
-until the editor supplies a Country the author never entered.
-Question: should the form accept an edit that leaves an already-missing
-Country empty, or should the administrator's account form require a
-country as self-registration does? Lean: real friction, leaning bug. The
-form's assumption is broken only by the administrator-created account
-path.
-Basis: probe + code reading. <sup>f-a16</sup>
+contributor, such as changing the role or adding an affiliation, is
+refused until a Country is picked, in the wizard and in the workflow.
+Question: should the form accept a Country that was already missing, or
+should accepting an invitation and the import ask for one? Lean: real
+friction, leaning bug. The editor who meets the refusal has to supply a
+fact the author never entered.
+Basis: probe + code reading, 2026-12-30. <sup>f-a16</sup>
 
 <a id="a19"></a>
 **A19 — The email field's label differs between installs** · ❓ · minor.
-The contributor form's email field is labeled "Email" on one install and
-"Email address" on another, with no setting behind the difference. The
-refused form's error summary follows suit: "Go to Email: This is not a
-valid email address." on the one, "Go to Email address: This is not a
-valid email address." on the other. "Email" was seen on one press
-install only; every other install read, a journal, a press and a
-preprint server among them, shows "Email address". The form is shared,
-so a journal and a preprint server are expected to split the same way.
-This spec names the field "Email", the reading both labels contain.
-Question: which label should the form carry, "Email" or "Email address"?
-Lean: a wording call either way; the defect is that the install, not the
-product, decides.
-Since: 2023-02-16 (3 years 10 months) · Basis: test run + code reading. <sup>f-a19</sup> <sup>v2</sup>
+A journal, a press and a preprint server each show the contributor form's
+email field under either of two labels: the same release reads "Email" on
+one server and "Email address" on another, with no setting behind the
+difference. The refused form's error list follows suit: "Go to Email: This
+is not a valid email address." on the one, "Go to Email address: This is
+not a valid email address." on the other. This spec names the field
+"Email", the reading both labels contain. Question: which label should the
+form carry, "Email" or "Email address"? Lean: a wording call either way;
+the defect is that the server, not the product, decides.
+Since: 2023-02-16 (3 years 10 months) · Basis: probe + code reading, 2026-12-30. <sup>f-a19</sup> <sup>v2</sup>
 
 <a id="a24"></a>
 **A24 — A refused "Add Contributor" still saves the contributor, so correcting it lists the person twice** · 🐞 · medium.
@@ -1421,10 +1573,11 @@ list without the institution.
 
 The refusal needs a deliberate edit. A typed institution always fills
 the submission's language first, whatever the interface language, and
-"Add" stays disabled until it does. The name in that language must then
-be cleared under "Edit institution name", for example to keep only a
+"Add" appears only once an entry is picked. The name in that language must
+then be cleared under "Edit institution name", for example to keep only a
 translation.
-Basis: probe, 2026-10-13. <sup>f-a24</sup>
+Basis: probe, 2026-12-30. <sup>f-a24</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-30 (OJS, OMP, OPS) corrects one sentence of the Summary: "Add" is not there at all until an entry is picked, where the report has it "disabled"; the reach, the Steps and the Cause (`PKPSubmissionController::addContributor()`) stand (2026-12-30)
 
 <a id="a27"></a>
 **A27 — A contributor's affiliations on an article, book or preprint page read "First Univ , Second Univ"** · 🐞 · low.
@@ -1437,7 +1590,7 @@ Every affiliation is shown; only the punctuation of the public byline is
 wrong, on every item where a contributor has more than one affiliation.
 Nothing outside the page carries the space: the citation tags and the
 exports list each affiliation on its own.
-Basis: probe, 2026-10-13. <sup>f-a27</sup>
+Basis: probe, 2026-12-30. <sup>f-a27</sup>
 
 <a id="a28"></a>
 **A28 — Once a journal stops taking a language for metadata, a contributor whose institution is named in it cannot be saved, and the form shows no reason** · 🐞 · medium.
@@ -1455,12 +1608,15 @@ appears under any field, and "Save" stays disabled.
 The server refuses the institution's name in the unticked language,
 which the window no longer shows, so there is nothing on the form to
 correct. No change to that contributor can be saved while the
-institution holds that name.
+institution holds that name. The author of an unfinished draft is stopped
+the same way in the submission wizard. Two ways get past it, and nothing
+on screen points to either: remove the institution and add it again by its
+name, or have a manager tick "Metadata" for the language again.
 
 It happens only on a submission with no other text in the unticked
 language. When the submission's title or a contributor's name is written
 in that language, the form keeps offering it and the save goes through.
-Basis: probe + code reading, 2026-10-13. <sup>f-a28</sup>
+Basis: probe + code reading, 2026-12-30. <sup>f-a28</sup>
 
 <a id="a32"></a>
 **A32 — A program that sends back a contributor exactly as it read it is refused over an empty field it never set** · 🐞 · low.
@@ -1470,11 +1626,172 @@ expects it saved. The edit is refused with "This field must be true or
 false.": the read gives the field that says whether ORCID verification was
 requested as empty for every contributor whose ORCID iD was never
 requested, and the edit does not take an empty value there. On a press the
-volume-editor field is empty and refused the same way.
+volume-editor field is refused the same way while it is empty, as it is
+for every contributor not saved in an Edited Volume's wizard.
+
+With an ORCID iD stored, even unchanged, the edit is also refused for the
+iD: "Assigning an author's ORCiD ID via the Edit/Add Author endpoints is
+not permitted. To request that an author update their ORCID iD, please use
+the "orcid/requestAuthorVerification/{authorId}" endpoint."
 
 The refusal names the field, and nothing is changed. Sent without the
-empty fields, the record saves and nothing is lost.
-Basis: probe, 2026-10-21. <sup>f-a32</sup>
+empty fields and without the iD, the record saves, the iD is kept and
+nothing is lost. A contributor without an iD whose verification has been
+requested saves as read on a journal and a preprint server.
+Basis: probe, 2026-12-30. <sup>f-a32</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-30 (OJS, OMP, OPS) widened the refusal: a contributor with an ORCID iD is refused for `orcid` as well, even unchanged and with the empty fields left out, so the report's Way round ("leave out of the record the fields whose value is `null`") and its Proposed fix (accept `null` for the flags) are not enough for that contributor; the iD has to be left out too, and is then kept (2026-12-30)
+
+<a id="a37"></a>
+**A37 — "Jump to next error" pressed with the Enter key does not go to the error** · 🐞 · minor.
+On a refused contributor form a click on "Jump to next error", or the
+space bar, brings the refused field into view. Pressed with the Enter key,
+it leaves the form where it is, so a person who works with the keyboard
+has to look for the field themselves. The screen reader's "Go to {Field}:
+…" buttons behave the same.
+
+The form is a shared one, so the other panels that use it are expected to
+do the same.
+Basis: probe + code reading, 2026-12-30. <sup>f-a37</sup>
+
+<a id="a38"></a>
+**A38 — An email address longer than 90 characters makes "Save" fail instead of being refused** · 🐞 · minor · crash: server.
+In "Add Contributor", a well-formed email address of 94 characters should
+be saved, or refused with a message under Email. Instead the save fails on
+the server with "An unexpected error has occurred. Please reload the page
+and try again." Nothing is saved, no field is marked, and the panel stays
+open. The message does not say that the address is the reason.
+Basis: probe, 2026-12-30. <sup>f-a38</sup>
+
+<a id="a39"></a>
+**A39 — With two metadata languages, "Save" pressed with the cursor still in the institution box does nothing the first time** · 🐞 · minor.
+A user types an institution's name under "Affiliations" and, with the
+cursor still in the box, presses "Save" in "Edit" or "Add Contributor".
+The text turns into a picked entry and the form stays open, saying
+nothing: the name box for the other language appears and pushes "Save"
+down from under the pointer. A second press saves, without the
+institution, since it was never added ([A8](#a8)).
+
+On a journal with one metadata language no box appears, and the first
+press saves, again without the institution.
+Basis: probe, 2026-12-30. <sup>f-a39</sup>
+
+<a id="a40"></a>
+**A40 — A contributor's institutions change order by themselves** · 🐞 · user-visible.
+The first save keeps a contributor's institutions in the order they were
+added. A later "Save" in that contributor's "Edit", even with nothing
+changed, can put them in another order, and "Create New Version" can too.
+"Edit" and the published page then show the new order. Nobody is told, and
+the form has no control to put it back. Every institution is kept.
+
+It does not happen on every save.
+Basis: probe + code reading, 2026-12-30. <sup>f-a40</sup>
+
+<a id="a41"></a>
+**A41 — While an institution's name boxes are open its row has no menu** · ❓ · minor.
+"Edit institution name" opens the name boxes of a hand-entered institution
+and takes away the row's "Click to edit or delete" button, and "Remove
+institution" with it. Pressing the status text beside the name, "1 of 2
+languages completed", closes the boxes and brings the button back. Nothing
+marks that text as a control, and the keyboard cannot reach it.
+Question: should the row keep its menu, or the status text become a
+visible control? Lean: a defect; the text should be a button.
+Basis: probe, 2026-12-30. <sup>f-a41</sup>
+
+<a id="a42"></a>
+**A42 — The institution search box has no name for a screen reader** · 🐞 · minor.
+The words "Type the institution name in {language}" stand above the
+Affiliations search box, but they are not tied to it. A screen reader
+announces the box as a combo box with no name, so its user is not told
+what to type there.
+Basis: probe, 2026-12-30. <sup>f-a42</sup>
+
+<a id="a43"></a>
+**A43 — After a manager saves a role's window, "Add Contributor" can open with another role chosen** · 🐞 · user-visible.
+"Add Contributor" opens with the first of the journal's Author-level roles
+chosen, which is "Author" on a new journal. After a manager presses "OK"
+in the "Author" role's window on Settings › Users & Roles › "Roles", that
+role can move to the end of the choices. "Add Contributor" then opens with
+another one chosen: "Translator" on a journal, "Volume editor" on a press,
+the role the manager had added on a preprint server. A contributor added
+without a look at the field is credited with the wrong role.
+
+It does not happen on every save. *[Submission
+wizard](U21-submission-wizard.md#a23)* A23 has the same cause.
+Basis: probe + code reading, 2026-12-30. <sup>f-a43</sup>
+
+<a id="a44"></a>
+**A44 — Two people with the same contributor's "Edit" open: the later "Save" puts back the other's changes** · ❓ · minor.
+The later "Save" sends every field as its own window held it when it
+opened. One person changes the family name and adds a Homepage URL; the
+other, whose window was already open, then changes the given name. The old
+family name is back and the address is gone, and neither person gets a
+notice.
+Question: should the later save warn that the contributor has changed
+since the window opened? Lean: yes, a warning is owed; the first person's
+work is lost unseen.
+Basis: probe, 2026-12-30. <sup>f-a44</sup>
+
+<a id="a45"></a>
+**A45 — When someone else has just deleted a contributor, that row's buttons fail, and "Save Order" stores only part of the order** · 🐞 · minor · crash: server.
+A list that is open while someone else deletes one of its contributors
+keeps that row until a reload. "Delete" and "Edit" on it open an "Error"
+window: "The requested resource was not found."
+
+"Set Primary Contact" on that row, and "Save Order", fail on the server
+and open an "Error" window too. After the failed "Save Order" the list
+shows the order just made, but only the rows above the deleted one were
+stored, so a reload shows neither the old order nor the new one.
+Basis: probe, 2026-12-30. <sup>f-a45</sup>
+
+<a id="a46"></a>
+**A46 — An order that was never saved stays on screen and looks saved** · 🐞 · user-visible.
+In ordering mode, with a row moved, choosing another entry of the
+workflow's menu asks nothing. Back on "Contributors", the rows stand in
+the moved order under the normal buttons, as after "Save Order", while
+"Preview" shows the stored order. A reload drops the moves. In the
+submission wizard "Continue" does the same, and "Review" lists the
+contributors in the order that was not saved.
+
+"Close", the Escape key, a reload and the browser's Back in ordering mode
+drop the moves with no question.
+Basis: probe, 2026-12-30. <sup>f-a46</sup>
+
+<a id="a47"></a>
+**A47 — "Save Order" on a long contributors list stores only part of the order** · 🐞 · user-visible · crash: server.
+On a list of 70 contributors, "Save Order" stores the moves made near the
+top and loses those made near the end. No message shows, and the list
+jumps back to the old order there.
+
+On a list of 45 contributors with two affiliations each, a press does the
+same. A journal and a preprint server fail on the server instead: an
+"Error" window opens, the list keeps showing the order just made, and a
+reload shows that only the moves near the top were stored. A list of 45
+contributors without affiliations is stored in full.
+Basis: probe + code reading, 2026-12-30. <sup>f-a47</sup>
+
+<a id="a48"></a>
+**A48 — An editor who also reviews the submission anonymously sees an empty Contributors list** · 🐞 · user-visible.
+An assigned Section Editor who also has a review of the submission of the
+type "Anonymous Reviewer/Anonymous Author" opens the workflow's
+"Contributors" and reads "No items found." under "Order", "Preview" and
+"Add Contributor". The three "Preview" formats are empty, and the
+workflow's header names no contributor. "Add Contributor" saves with no
+message, and the list still reads "No items found.", after a reload too,
+so the editor can add the same person again and again. A Journal Manager
+sees the earlier contributors and the new one.
+
+With a review of either other type the same editor sees and edits the full
+list. *[Stage participants](U35-stage-participants.md#a11)* A11 says how
+an editor comes to be such a reviewer.
+Basis: probe, 2026-12-30. <sup>f-a48</sup>
+
+<a id="a49"></a>
+**A49 — The Native XML Plugin ticks "Publication Lists" again on every contributor** · 🐞 · minor.
+A contributor unticked under "Publication Lists" before the item is
+exported with the Native XML Plugin is ticked on the imported item, and
+its "Preview" names them under "Publication Lists" again. Neither the
+export nor the import says so.
+Basis: probe + code reading, 2026-12-30. <sup>f-a49</sup>
 
 <a id="omp1"></a>
 **OMP1 — Five or more contributors compact the book page's credits** · ✅ · user-visible.
@@ -1487,22 +1804,22 @@ A contributor with an affiliation reads "{name}, {affiliations}" (several
 joined by ", ", with no space before the comma), one without reads as
 the name alone. The same line serves a chapter page's authors and an
 edited volume's volume editors when they number five or more; a volume
-editor's entry carries the "(ed)" suffix only when it has an
-affiliation, "{name} (ed), {affiliations}", and is the bare name
-otherwise (code read).
-Basis: code reading + probe. <sup>f-omp1</sup> <sup>v13</sup>
+editor's entry carries the "(ed)" suffix only when it has an affiliation,
+"{name} (ed), {affiliations}", and is the bare name otherwise.
+Basis: code reading + probe, 2026-12-30. <sup>f-omp1</sup> <sup>v13</sup>
 
 <a id="omp2"></a>
 **OMP2 — An Edited Volume credits volume editors** · ✅ · user-visible.
 On a press, an Edited Volume's book page shows the volume's editors where
 a monograph shows its contributor list: the contributors whose "Volume
 Editor" box is ticked in the submission wizard (Fields), whatever their
-contributor role. Each name is suffixed "(ed)" (in French (Canada), a raw
-code replaces the name, Rule 14a). With no box ticked, the page lists every
+contributor role. Each name is suffixed "(ed)", with the exception OMP1
+gives for five or more (in French (Canada), a raw code replaces the name,
+Rule 14a). With no box ticked, the page lists every
 contributor. The catalog's listing line keeps the full contributor list,
 and chapter pages carry their own author lines. The swap is the catalog's
 presentation choice.
-Basis: code reading + probe. <sup>f-omp2</sup> <sup>v6</sup>
+Basis: code reading + probe, 2026-12-30. <sup>f-omp2</sup> <sup>v6</sup>
 
 ### OPS
 
@@ -1512,8 +1829,18 @@ On a preprint server the author's workflow Contributors list is fully
 editable on their not-yet-posted preprint. On a journal or press the
 author's workflow list is read-only. This matches the preprint model, in
 which authors prepare their own preprint for posting. Once the preprint is
-posted, the author's list is read-only too.
-Basis: probe + code reading. <sup>f-ops1</sup> <sup>v1</sup>
+posted, the author's list is read-only too, and it stays so after "Unpost"
+until someone ticks the author's "Permissions" box again.
+Basis: probe + code reading, 2026-12-30. <sup>f-ops1</sup> <sup>v1</sup>
+
+<a id="ops3"></a>
+**OPS3 — On a preprint's page, every author biography after the first falls out of the "Author Biographies" section** · 🐞 · minor.
+When two or more contributors of a posted preprint have a Bio Statement,
+the first biography stands under the heading "Author Biographies" with the
+name in bold. The next one is a bulleted item outside the page's text
+column, its name in plain type. All the text is there. A journal's article
+page and a press's book page lay every biography out alike.
+Basis: probe + code reading, 2026-12-30. <sup>f-ops3</sup>
 
 ### Retired
 
@@ -1533,7 +1860,7 @@ Basis: probe + code reading. <sup>f-ops1</sup> <sup>v1</sup>
 **A15 — A new contributor can land at the top of the list, varying between loads** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13821).
 
 <a id="a17"></a>
-**A17 — The affiliation completeness total may follow the publication's languages** · ✅ · retired. Not reproduced.
+**A17 — The affiliation completeness total may follow the publication's languages** · ✅ · retired. Overturned: not a bug.
 
 <a id="a18"></a>
 **A18 — Anonymous's required markers on Email and Country do not bind** · ✅ · retired. Not on this version.
@@ -1589,10 +1916,19 @@ Code in these notes is read on `stable-3_5_0` on 2026-12-30: OJS
 `1838d13871` and OMP `079b6c4f89` (both lib/ui-library `0f33b2fca9`), OPS
 `807f78b9f5` (lib/ui-library `71c96fb7a6`), all three with lib/pkp
 `8b5600c3fc`; the `src` trees of the two ui-library commits are identical.
-Paths without an app are the same file in the three. The notes v1 to v16
-open with a question still to drive on this version. Unless a note names
-this version, the older probes it dates were driven on the apps'
-development line; they stay as the history of the claim.
+Paths without an app are the same file in the three. A probe dated
+2026-12-30 was driven on this version at these commits, on PHP 8.3 and
+PostgreSQL, every fact in two runs per app, on journals, presses and
+preprint servers made for it; the kept checks are under
+`lines/stable-3_5_0/shared/playwright/checks/U41-stable-3_5_0/`:
+`K1/k1.js` (access, the primary contact, the auto-created contributor, the
+reviewer's data), `K2/k2.js` (the form, the names, the ways out, a
+program's edits), `K3/k3.js` (affiliations and the registry), `K4/k4.js`
+(order, "Preview", deletion, versions, side effects) and `K5/k5.js`
+(roles, the reader pages, a press's books). Notes v1 to v16 hold what they
+found, by subject. Unless a note names this version, the older probes it
+dates were driven on the apps' development line; they stay as the history
+of the claim.
 
 <a id="fn-a"></a>
 **a — the panel and its mount.** UI: `ContributorsListPanel.vue`
@@ -1625,8 +1961,8 @@ the same `userGroupId` the names are joined with
 `common.commaListSeparator`; when it changes, the closed group gets
 " ({role name})" if that user group's `showTitle` is on, then
 `common.semicolonListSeparator`; the last group gets its role the same
-way. The panel's header, nav position, buttons and formats' titles were
-live-confirmed 2026-08-28 on all three apps, on the development line.
+way. Live-probed 2026-12-30: the entry's place, the header, the buttons and the
+rows are v1 and v8, the three formats v8.
 The Preferred Public Name, live-probed 2026-12-20 (Fields "Preferred
 Public Name"; Rules 3, 5, 6, 7) on `stable-3_5_0` (OJS `e674e90135`, OMP
 `1cd9cfbb7e`, OPS `174984c98e`, lib/pkp `9d0bd86381`), two runs each;
@@ -1651,43 +1987,30 @@ reload. The submitter's own list (read-only on OJS and OMP, editable
 on OPS) showed the same names. "Close" on an "Edit" with a name typed
 and not saved shut the panel with no dialog or notice, the row
 unchanged and the box empty on reopening (Rule 4).
-Which language's name shows, live-probed 2026-12-22 (Fields "Preferred
-Public Name"; Rules 3, 5, 6, 7, 14, 15): OJS `dee1cf2291` (lib/pkp
-`5e06408cbf`), OMP `23029face` and OPS `17927c3c95` (lib/pkp
-`9c2fa5dd11`), the development line, two runs each on scratch contexts with English
-and French (`fr_CA`) as interface, form and submission languages; kept
-script `shared/playwright/checks/U41/I1222/i1222.js`. On an English
-item, read in English and in French: Quilla Brandt (names in English,
-"Dr. Ilse Moravec" in English) "Dr. Ilse Moravec" and "Quilla Brandt";
-Tomas Varga (French names "Thomas Vargas", "Prof. Tomas Xavier" in
-English) "Prof. Tomas Xavier" and "Thomas Vargas"; Nadia Okoro (names in
-English, "Mme Nadine Okoro-Lys" in French) "Nadia Okoro" and "Mme Nadine
-Okoro-Lys"; Lior Halden (both saved) "Dr. Lior Hale" and "Docteur Lior
-Halde". On a French item, Basile Fournier (names in French, "Dr Basile
-Roy" in French) "Basile Fournier" and "Dr Basile Roy". The Contributors
-rows, "Publication Lists" and "Full" read so for the manager, the
-assigned Section Editor, the assigned Copyeditor (OJS, OMP) and the
-submitter, and so did the manager's Delete confirmation and arrows;
-"Abbreviated" read "Brandt et al." in both languages. Tomas's English
-box emptied and saved, the row and the English landing page read "Tomas
-Varga". Mechanism: `Identity::getFullName()` reads
+Which language's name shows is v3.
+Mechanism: `Identity::getFullName()` reads
 `getPreferredPublicName()` for the current locale alone, then the given
 name of that locale, then both names of `getDefaultLocale()` (the
 submission's locale) when that given name is empty.
 
 <a id="fn-b"></a>
-**b — the edit gate, read-only rendering, API roles.** `canEditPublication`
-comes from the same permission as the sibling publication features
-([→ edit gate](U40-publication-metadata.md#edit-gate)):
-`Repo::submission()->canEditPublication()` is true for a manager or
-administrator who may reach unassigned submissions; with any version
-published or scheduled it is false for a user whose only assignments to
-the submission are in an Author role; otherwise it is true when one of
-the user's assignments has `canChangeMetadata`, the "Permissions" box. The
-box starts from the role's `permitMetadataEdit` (`registry/userGroups.xml`):
-on in OJS and OMP for the manager, the editor, the production editor and
-the section editor, in OPS for the manager, the moderator and the Author;
-off for the Guest Editor, every assistant role and the OJS and OMP Author.
+**b — the edit gate, read-only rendering, API roles.** The panel's
+`canEditPublication` comes from the same permission as the sibling
+publication features ([→ edit
+gate](U40-publication-metadata.md#edit-gate)): `useWorkflowPermissions.js`
+takes the submission's `canCurrentUserChangeMetadata` and turns it off for
+someone in an Author role at the active stage while any version is
+published or scheduled. `PKP\submission\maps\Schema::canChangeMetadata()`
+is true when one of the user's own assignments has `canChangeMetadata`,
+the "Permissions" box; a manager or administrator has it without the box
+only while they hold no assignment on the submission, so a manager
+assigned as Copyeditor follows that assignment's box. The server's own
+check for the writes, `Repo::submission()->canEditPublication()`, is true
+for every manager-level account. The box starts from the role's
+`permitMetadataEdit` (`registry/userGroups.xml`): on in OJS and OMP for
+the manager, the editor, the production editor and the section editor, in
+OPS for the manager, the moderator and the Author; off for the Guest
+Editor, every assistant role and the OJS and OMP Author.
 In the panel, `canEditPublication: false` hides "Order", "Add Contributor"
 and the whole `#item-actions` slot (Set Primary Contact, badge, Edit,
 Delete); nothing is rendered disabled, and "Preview" is not gated. API
@@ -1698,18 +2021,7 @@ allow Manager, Sub-editor, Assistant, Author behind
 what the edit reads and takes is fn o. Primary contact: the panel PUTs
 `{primaryContactId}` to the publication itself, not to a contributor
 endpoint.
-Older reads, on the development line: 2026-08-28, an OJS and an OMP
-author's workflow list read-only as described, an Assistant's controls
-appearing with the metadata-edit grant, "Preview" in every read-only view,
-and a published version's list editable under the banner "Warning: This
-version has been published. Editing it may impact the published content.";
-2026-11-20 (kept script `shared/playwright/checks/U41/SW20/sw20.js`, part
-`access`), the Journal Manager, the Editor, the assigned Section Editor
-and the Site Administrator with every control on a submitted and on a
-published item, and the submitter (OJS, OMP), an assigned Guest Editor
-(OJS) and an assigned Copyeditor on the published item (OJS, OMP) with the
-rows, their role badges and "Preview" alone, with no "Primary Contact"
-badge.
+Live-probed 2026-12-30: v1.
 
 <a id="fn-c"></a>
 **c — the contributor form.** `PKP\components\forms\publication\ContributorForm`
@@ -1739,22 +2051,20 @@ languages (`setLocalesForSubmission`), so a "Forms" language outside
 "Metadata" adds no box. A missing required field is caught in the browser
 (`Form.vue` `validateRequired()`), with no request sent; the footer
 disables Save while the form holds any error (`FormFooter.vue`). A refusal
-by the server (400) goes to the same foot with the page notice. The shared
-form's behavior, live-probed on the development line: the empty save, the
-message cleared by typing while Save stays disabled, the re-enable
-(2026-08-28, 2026-09-16); a bad Email and Homepage URL answered 400 with
-"This is not a valid email address." and "This is not a valid URL."
-under both fields, "Please correct 2 errors." and the notice (2026-11-20,
-2026-11-24); the foot's "Go to {Field}: {message}" buttons in the
-accessibility tree, none drawn on screen (2026-11-20, kept script
-`shared/playwright/checks/U41/SW20/sw20.js`, part `form`); "Close" and the
-Escape key shutting the panel with no dialog and no notice (2026-10-07).
+by the server (400) goes to the same foot with the page notice; a value of
+spaces alone passes the browser's check and is refused there. The form's
+fields, messages and ways out, live-probed 2026-12-30, are v2; the CRediT
+Plugin's added field is note q. "Volume Editor" missing after submission
+is reported as [pkp-e2e#1214](https://github.com/pkp/e2e/issues/1214)
+([docs/issues/pkp-lib-13316-volume-editor-box-missing-after-submission.md](../../../../docs/issues/pkp-lib-13316-volume-editor-box-missing-after-submission.md)),
+seen on this version 2026-12-30 (v6).
 A contributor removed elsewhere (Rule 4), seen on `stable-3_5_0` on
 2026-12-24 in *ORCID integration*'s build (kept script
 `lines/stable-3_5_0/shared/playwright/checks/U04-stable-3_5_0/K3/k3.js`):
 "Save" answered "The requested resource was not found." and the form
-stayed; a form closed with unsaved changes asked nothing. The list after
-"Close" and after a reload was read on the development line, 2026-12-28.
+stayed; a form closed with unsaved changes asked nothing. On 2026-12-30
+the row was still in the list after "Close" and gone after a reload, in
+the workflow and in the wizard (v8).
 
 <a id="fn-d"></a>
 **d — affiliations.** Model `PKP\affiliation\*` + `author_affiliations`
@@ -1766,40 +2076,35 @@ multilingual `name` —
 set; validation strings `author.affiliationRorAndNameEmpty` ("Please
 provide a ROR affiliation or at least one affiliation name.") and
 `author.affiliationNamePrimaryLocaleMissing`. The first is an API-side
-guard with no observed screen path (live-probed 2026-08-28: every
-empty-name path from the form — primary box cleared, all boxes
-cleared — returns the primary-locale message instead, since the Add
-button never exists without a pick and both pick types carry a name).
+guard with no observed screen path: every empty-name path from the form
+returns the primary-locale message instead, since "Add" is never there
+without a pick and both kinds of pick carry a name.
 No count limit exists anywhere (schema, validation, UI). UI `FieldAffiliations.vue` +
 `FieldAffiliationsRorAutoSuggest.vue`: browser queries
 `https://api.ror.org/v2/organizations` directly (fires from 4 typed
 characters, 400 ms debounce); suggestion rows show `ror_display` name,
 country, ROR icon and a registry link ("Open link in a new tab.");
-`allowCustom: true` offers the typed text as the manual path (primary
-locale name only, then per-locale boxes:
+`allowCustom: true` offers the typed text as the manual path, from the
+first letter on (primary locale name only, then per-locale boxes:
 `user.affiliations.typeTranslationNameInLanguageLabel`,
 `translationsSomeAvailable` "{$count} of {$total} languages completed";
-the complete state has its own string, "All translations available" —
-live-probed 2026-08-28, as was the Add button appearing only after a
-pick).
+the complete state has its own string, "All translations available").
 Row actions: `user.affiliations.translationEditActionLabel` ("Edit
-institution name" — absent on ROR-backed rows) /
-`translationDeleteActionLabel` ("Remove institution") — both behind the
-typed row's expander button, accessible name "Click to edit or delete"
-(live-probed 2026-08-28); the search input is disabled while a picked
-entry sits in "Selected" (same probe). Delete modal
+institution name", absent on ROR-backed rows) /
+`translationDeleteActionLabel` ("Remove institution"), both behind the
+typed row's expander button, accessible name "Click to edit or delete".
+The word "Selected" beside a picked entry is there for screen readers
+only. Delete modal
 `user.affiliations.deleteModal.title/message`. Registry-error modals:
-`user.affiliations.error.rorApi*` — probed 2026-08-28 (OJS) with
-SIMULATED registry answers (the browser's own registry queries were
-answered 429 / 500 / 410 by the test harness; the screen's requests
-were untouched): each renders once per errored search as a modal
-"ROR API Error" with a single "OK" — 429 "Too many requests have been
-sent to the ROR API. Please wait a moment before continuing to
-search.", 5xx "The ROR API service is currently unavailable. Please
-refresh the page or try again later.", 410 "The ROR API service in
-this installation is deprecated. Please contact your system
-administrator." After any of them the typed text becomes a pre-picked
-typed entry and the query watcher stays blocked for the panel's life —
+`user.affiliations.error.rorApi*`, one per errored search, titled "ROR API
+Error" with a single "OK": 429 "Too many requests have been sent to the
+ROR API. Please wait a moment before continuing to search.", 5xx "The ROR
+API service is currently unavailable. Please refresh the page or try again
+later.", 410 "The ROR API service in this installation is deprecated.
+Please contact your system administrator."; any other failure opens the
+general "Error" window. After any of them the typed text becomes a
+pre-picked typed entry and the query watcher stays blocked for the panel's
+life —
 `hasError` is cleared only by a successful fetch, which nothing
 in-panel can trigger (A11); a reopened panel searches normally. A registry pick POSTs
 to the install's own `rors/` API — `PKPRorController::addOrEdit()`
@@ -1811,39 +2116,23 @@ Display: `Affiliation::getAffiliationName()` prefers the cached registry
 record's names, falling back to the stored manual name. User-profile
 bridge: `Repository::migrateUserAffiliation()` copies the profile's
 plain-text `affiliation` per locale into the contributor's `name` and
-never sets `ror` (pkp/pkp-lib#13274, `5840f7d737`), and fills the submission locale from
-the user's default-locale value when the profile has none there. `Repo::author()->newAuthorFromUser()` copies the
+never sets `ror` (pkp/pkp-lib#13274, `5840f7d737`), and fills the submission
+locale from whichever language the profile has (`getLocalizedData()`)
+when it has none there. `Repo::author()->newAuthorFromUser()` copies the
 given name, family name and biography in the languages the submission
 takes, and with no given name in the submission's language puts the
 default language's given name there, not the family name; country, email,
 URL and the ORCID iD, verified or not, are copied as they are. A language change inside the wizard asks for the
 copied name in the new language like any typed institution, by design:
 [Submission wizard](U21-submission-wizard.md) A13. The profile/masthead field itself is `user.json`'s plain multilingual
-`affiliation` string, separate machinery. The list's order, live-probed
-2026-10-07 (OJS, OMP and OPS, two runs each): a second institution,
-picked from the registry or entered by hand, joined at the end of the
-form's list, the save sent the two in that order, and the table offers
-no ordering control. On this version each contributor's affiliations are
-loaded on their own, and the published pages of OMP and OPS printed them
-in the order added on 2026-11-23.
-Drift sweep, live-probed 2026-11-20 (Fields "Affiliations"; OJS, OMP
-and OPS on the development line, two runs each, scratch contexts; kept script
-`shared/playwright/checks/U41/SW20/sw20.js`, parts `affil` and `rorerr`).
-The browser's own registry queries answered 429, 503 and 410 by the
-script raised the three "ROR API Error" dialogs with the three messages
-as quoted in fn d's 2026-08-28 probe, each with "OK"; after "OK" the
-searched text sat under "Selected" with "Remove {text}" and the search
-box disabled; once it was removed, a new query sent no registry request,
-at once or after a 4-second wait, and offered the typed text alone; a
-reopened panel sent one and showed the suggestion again (A11). The
-completeness total: on a journal with English and French (Canada) as
-metadata languages, a fresh typed entry read "1 of 2 languages
-completed" on a submission titled in English alone and on one titled in
-both; on a journal with English alone it read "All translations
-available"; on PKP's default test dataset with Central Kurdish added to
-the metadata languages, "University of Bologna 1 of 3 languages
-completed". The 2026-08-28 observation of two totals on one journal
-(A17, retired) was not reproduced.
+`affiliation` string, separate machinery. The list's order:
+`PKP\affiliation\Collector::getQueryBuilder()` sets none, so the rows come
+as the database holds them, which a later save can change (A40, f-a40).
+The boxes and the total follow `$submission->getPublicationLanguages()`,
+the languages ticked under "Metadata" together with those the submission
+is written in or holds text in; a total that differs between two
+submissions of one journal (A17, retired) is that rule at work. The field,
+live-probed 2026-12-30, is v4; the profile's copy is v16.
 
 <a id="fn-e"></a>
 **e — contributor roles.** A contributor's role is a user group:
@@ -1866,7 +2155,10 @@ role window is `UserGroupForm` with `userGroupForm.tpl`:
 and a default group (`grid.userGroup.cantRemoveDefaultUserGroup`), else
 deletes the group (`grid.userGroup.removed`). It does not look at
 `authors`, whose foreign key `user_group_id` is declared
-`onDelete('cascade')` (`SubmissionsMigration.php`, the `authors` table).
+`onDelete('cascade')` (`SubmissionsMigration.php`, the `authors` table). Live-probed 2026-12-30:
+the French names in the role windows, the box ticked on every default role
+and unticked in "Create New Role" are v9; both refusals and a removal with
+contributors left are v11.
 
 <a id="fn-f"></a>
 **f — delete, order, silence.** Delete dialog: title + confirm
@@ -1887,12 +2179,7 @@ Silence: no mail, notification or event-log call in `classes/author/` or
 `classes/affiliation/`; the publication's own save logs
 `submission.event.general.metadataUpdated` ("Submission metadata
 updated"), which is what "Set Primary Contact" writes (fn b).
-Live-probed on the development line: the Delete dialog, the emptied list,
-the arrows' names, cancel and the primary contact's move (2026-08-28, OJS);
-add, edit, delete and reorder each leaving the log and the mailbox
-untouched, and "Set Primary Contact" adding one history row (same date);
-ordering mode's rows with the two arrows alone (2026-11-20, kept script
-`shared/playwright/checks/U41/SW20/sw20.js`, part `order`).
+Live-probed 2026-12-30: v7 (order) and v8 (deletion, silence).
 
 <a id="fn-g"></a>
 **g — versioning.** `PKP\publication\Repository::version()` clones every
@@ -1900,9 +2187,7 @@ author onto the new publication (id nulled, `publicationId` re-keyed;
 affiliations, `userGroupId` and `seq` kept) and re-points
 `primaryContactId` at the clone of the old primary contact. OMP's override
 also re-links chapter authors (*Chapters & work type*); OJS's and OPS's
-touch no author code. On the development line, 2026-08-28 (OJS), the new
-version's copy was edited independently and the "Primary Contact" badge
-rode onto the clone.
+touch no author code. Live-probed 2026-12-30: v7.
 
 <a id="fn-h"></a>
 **h — reader surfaces.** OJS `templates/frontend/objects/article_details.tpl`
@@ -1927,12 +2212,9 @@ A3's listings, seen on `stable-3_5_0` on 2026-12-24 in *Search*'s build
 (kept script
 `lines/stable-3_5_0/shared/playwright/checks/U15-stable-3_5_0/K1/k1.js`):
 an unticked contributor is named in the search results of a journal and a
-preprint server, not of a press. Older reads, on the development line: the
-landing credits in list order, the biographies heading singular and plural
-with no comma without an affiliation, nothing marking the primary contact
-(2026-08-28); names by the reader's language on the landing pages, the
-line above each biography, a chapter page, the listings and the search
-results (2026-12-22, fn a's contributors and runs).
+preprint server, not of a press. Live-probed 2026-12-30: the pages and
+listings are v12, a press's books v13, the names by the reader's language
+v3, the Native XML Plugin v15.
 
 <a id="fn-i"></a>
 **i — the wizard mount.** `PKPSubmissionHandler::getSteps()` pushes the
@@ -1941,12 +2223,12 @@ Contributors step unconditionally (`SECTION_TYPE_CONTRIBUTORS`;
 true` hard-coded — always editable inside the wizard. Review step
 `review-contributors.tpl`: per-author name + "Primary Contact" badge +
 one role badge; empty-list warning `submission.wizard.noContributors` ("No
-contributors have been added for this submission."). Live-confirmed on
-the development line 2026-08-28 (OJS + OPS): the step is fully editable, the submitting
-author can delete themselves down to an empty list, and the Review step
-then shows the warning verbatim. OMP's handler
-builds its own panel, with the form that has "Volume Editor" (fn c); OJS
-and OPS have no override. Step order, gates and the auto-created contributor: U21's
+contributors have been added for this submission."). Live-probed
+2026-12-30 (v1, v8, v16): every control for the draft's author, and for a
+manager, Editor or administrator who opens the draft; the list emptied by
+its author, and "Review" with the warning. OMP's handler builds its own
+panel, with the form that has "Volume Editor" (fn c); OJS and OPS have no
+override. Step order, gates and the auto-created contributor: U21's
 territory (its Rule 5 and probes).
 
 <a id="fn-j"></a>
@@ -1963,15 +2245,15 @@ apps (no app touches the field). Author-side enforcement:
 (`author.competingInterests.required` — API-side; from the form the
 client-side required check refuses first, see fn c). Form field:
 required multilingual `FieldRichTextarea` (`author.competingInterests`
-+ `.description`, one copy for the three apps). Live-probed 2026-08-28 (OJS + OMP scratch contexts):
-setting placement, field position and required marker as described; a
-saved statement survived the setting's untick/re-tick round trip, the
-field simply vanishing while the setting was off.
-Live-probed 2026-11-20 (Actors row 6; OJS, OMP and OPS on the development line, two
-runs each, a scratch context; kept script `shared/playwright/checks/U41/SW20/sw20.js`, part `ci`): the Site Administrator
-reached the checkbox on Settings › Workflow › Metadata, and the Editor
-(OJS, OMP) the same Settings › Workflow page; the setting's on, off and
-on-again ends as described.
++ `.description`, one copy for the three apps). Live-probed 2026-12-30 on
+this version (Actors row 6; Settings; OJS, OMP, OPS; `K1/k1.js`, part
+`gates`; `K2/k2.js`, part `ci`): the checkbox there and saving for the
+Journal Manager, Editor, Production Editor and Site Administrator (on OPS
+the manager and the administrator), the access-denied page for a Section
+Editor (Moderator), a Copyeditor and an Author; the setting off by
+default; on, the required field in "Add Contributor" and "Edit", workflow
+and wizard; off, the field gone and the statements kept, through an edit
+saved meanwhile too; on again, the statements back in both languages.
 
 <a id="fn-k"></a>
 **k — the registry cache.** Table `rors` + `ror_settings`
@@ -1985,17 +2267,22 @@ at install/upgrade; failures land in the scheduled-task log
 or context setting gates any of it; no app subclasses any ROR class
 (empty chains). The install's `rors/` API (Manager, Sub-editor,
 Assistant, Author; POST-only in practice — the two GET routes have no
-caller in any app's UI).
+caller in any app's UI). Live-probed 2026-12-30 on this version (Side
+effects; Rule 16; OJS, OMP, OPS on a server that reaches the registry;
+`K3/k3.js`, part `connected`), the record read in the database beside the
+screens: nothing stored for the institution before "Add", its record after
+it, University of Padua with its six names (ca, de, en, fr, it, sl) and
+Université de Montréal with its two. Acronyms and aliases are not stored.
 
 <a id="fn-l"></a>
 **l — anonymized review.** `AnonymizeData::submissionsToAnonymizeByAuthor()`
 lists the submissions the reviewer has an assignment on whose method does
 not show the authors; `PKP\publication\maps\Schema::mapByProperties()`
 then empties `authors` and the three author strings, `getContributors`
-answers an empty list and `getContributor` refuses. Read on the
-development line, 2026-08-28 (OJS): the author-anonymous reviewer's
-browser traffic carried an empty contributor list and empty author
-strings, and an open assignment (control) the full list.
+answers an empty list and `getContributor` refuses. No review page asks
+for the contributor list, in any review type; the names come in the answer
+of the "View All Submission Details" window alone. Live-probed 2026-12-30:
+v14.
 
 <a id="fn-m"></a>
 **m — the legacy contributor grid (unreachable).** The older grid
@@ -2026,8 +2313,10 @@ property that is sent (`email`, `givenName`, `userGroupId`,
 `publicationId`: "This field is required.") and lets a missing one pass;
 with `requireAuthorCompetingInterests` on it refuses any edit without the
 statement in the submission's language
-(`author.competingInterests.required`); a request carrying `affiliations`
-has the list replaced by the one sent, and one without the key leaves it
+(`author.competingInterests.required`); it refuses any `orcid` that is
+sent other than an empty one (`api.orcid.403.cannotUpdateAuthorOrcid`,
+quoted in Rule 4a); a request carrying `affiliations` has the list
+replaced by the one sent, and one without the key leaves it
 (`array_key_exists('affiliations', $params)`, pkp/pkp-lib#13877,
 `ca850b44be`, 2026-11-25). The record read has `userGroupId` and
 `userGroupName`, `orcidVerificationRequested: null` for a contributor whose
@@ -2043,7 +2332,8 @@ the affiliation; the record as read is f-a32 (kept script
 `a6ed3df00a`; OJS `851416bc2d`, OMP `50b83d1e67`, OPS `bd0ef09fd6`; kept
 script `shared/playwright/checks/U41/H29/h29.js`): the form's "Save" kept
 the rest, and "Close" asked nothing. An edit without the affiliations
-removed them on this version until #13877; not driven since.
+removed them on this version until #13877; on 2026-12-30 it kept them. The
+refusals and the kept fields, live-probed 2026-12-30, are v10.
 
 <a id="fn-p"></a>
 **p — registry names in a language with no two-letter code (Rule 16).**
@@ -2063,7 +2353,27 @@ answers `200` and closes the panel, the registry entry kept with no names
 of its own; at the PR head `7df8c6abac` on 2026-11-06 and again after its
 merge on 2026-11-10. Before the fix (`40990d1523`) "Save" was refused with
 `400` and the panel stayed open. Kept walk
-`shared/playwright/checks/sync/pkp-lib-12520/walk.js`.
+`shared/playwright/checks/sync/pkp-lib-12520/walk.js`. Live-probed
+2026-12-30 on this version (Rule 16; OJS, OMP, OPS; `K3/k3.js`, part
+`nolang`): on a submission in Central Kurdish, in Kabyle and in Dari, the
+first save and an unchanged second one went through.
+
+<a id="fn-q"></a>
+**q — the CRediT Plugin.** `plugins/generic/credit/CreditPlugin.php`,
+shipped with OJS and OPS, not with OMP: `addCreditRoles()` adds the
+`creditRoles` field to the contributor form (`Form::config::before`); with
+the plugin's own setting `showCreditRoles` on, `submissionDisplayFilter()`
+writes the ticked roles into the landing page. Live-probed 2026-12-30 on
+this version (Fields "CRediT Roles"; Settings; Rule 14; OJS, OPS;
+`K2/k2.js`, parts `credit`, `gates`): "CRediT Plugin" on Settings ›
+Website › "Plugins", unticked on a new journal and preprint server;
+ticked, the 14 checkboxes last in the form, none required, in the workflow
+and the wizard; the landing page without them until "Show CRediT roles by
+author names on article landing pages." was ticked, then
+"Conceptualization" and "Software" under the name, in French
+"Conceptualisation" and "Logiciel(s)"; the plugin unticked, the field gone
+and the ticks kept, through an edit saved meanwhile too, and back when it
+was ticked again. A press's "Plugins" lists none (part `gates`).
 
 <a id="fn-s1"></a>
 **s1 — scenario 1 seeding.** One scratch submission (any stage before
@@ -2326,13 +2636,12 @@ subtitle to `localize(item.affiliation)` and
 `affiliation` prop), and the ui-library `localize()` of a missing value
 returns the empty string. Verified schema + map + helper on this version.
 Walked on `stable-3_5_0` for the issue report, 2026-11-23, OJS
-`7f23f05a93`, OMP `272333e34` and OPS `5a7aec98df`: the workflow list and
-the wizard's "Review" step both without the affiliation. On the
-development line, 2026-08-28: the empty reserved line sits in the
-DOM on OJS, OMP and OPS, workflow list and wizard Review list alike; a
-contributor whose Edit panel held a saved affiliation (one migrated
-from the submitter's profile) still showed no affiliation text on
-either surface.
+`7f23f05a93`, OMP `272333e34` and OPS `5a7aec98df`: the workflow list and the wizard's
+"Review" step both without the affiliation. Live-probed 2026-12-30 on this
+version (A1; Rule 3; OJS, OMP, OPS; `K4/k4.js`, parts `order`, `wizard`):
+the line there and empty on every row of the workflow's and the wizard's
+list, with typed and with registry affiliations stored; "Review" with name
+and badges alone.
 Issue report: [pkp-e2e#756](https://github.com/pkp/e2e/issues/756) ([docs/issues/U41-A1-contributor-rows-no-affiliation.md](../../../../docs/issues/U41-A1-contributor-rows-no-affiliation.md)).
 
 <a id="fn-f-a2"></a>
@@ -2340,11 +2649,15 @@ Issue report: [pkp-e2e#756](https://github.com/pkp/e2e/issues/756) ([docs/issues
 `publications.primary_contact_id = null` where it referenced the deleted
 author, before deleting; no repository or UI code path reassigns or
 warns, and `Repo::publication()->validatePublish()` checks no contact.
-Live-probed on the development line, 2026-08-28 (OJS): after deleting the
-primary contact no row carried the badge, no warning appeared, the stored
-value was empty, and the confirmation window read "All publication
-requirements have been met."; 2026-11-20 on OPS, "Post the preprint" read
-"All requirements have been met." with no mention of the contact.
+Live-probed 2026-12-30 on this version (A2; Rules 5, 10; OJS, OMP, OPS;
+`K1/k1.js`, part `primary`; `K4/k4.js`, part `remove`): the question names
+the person, not that they are the primary contact; afterwards no row has
+the badge, on the page or after a reload, with no notice; the publishing
+window reads "All publication requirements have been met." (OJS, OMP) or
+"All requirements have been met." (OPS) and the item is published with
+none. In the wizard "Review" says nothing of it and "Submit" goes through.
+A contributor added to an emptied list has "Set Primary Contact" and no
+badge, on the page and after a reload.
 
 <a id="fn-f-a3"></a>
 **f-a3 — A3 evidence.** `includeInBrowse` filtering exists in exactly
@@ -2355,148 +2668,143 @@ OJS `article_summary.tpl` and OPS `preprint_summary.tpl` call
 it without the filter; landing pages loop the full author set;
 `authorsStringIncludeInBrowse` has no `.tpl` consumer anywhere.
 Walked on `stable-3_5_0` for the issue report, 2026-10-03 (OJS
-`c1cee76b95`), and the search results on 2026-12-24 (fn h). On the
-development line, 2026-08-28, cross-app: the unticked contributor showed in
-OJS's issue TOC and search and OPS's archive and search, was dropped
-from OMP's catalog listing, and was credited on every landing page
-(see fn h).
+`c1cee76b95`), and the search results on 2026-12-24 (fn h). Live-probed
+2026-12-30 on this version (A3; Rule 8; OJS, OMP, OPS; `K4/k4.js`, part
+`tick`): the unticked contributor named in a journal's current issue, home
+page, category and search, and in a preprint server's archive, home page,
+section, category and search; left out of a press's catalog, home page,
+new releases, series, category and search; credited on every landing page,
+with nobody ticked too.
 Issue report: [pkp-e2e#753](https://github.com/pkp/e2e/issues/753) ([docs/issues/U41-A3-publication-lists-tick-ignored.md](../../../../docs/issues/U41-A3-publication-lists-tick-ignored.md)). The team's copy for OPS is `pkp/pkp-lib#13775` (2026-11-10).
 
 <a id="fn-f-a5"></a>
 **f-a5 — A5 evidence.** Mechanism chain: the pick POSTs to the local
 registry cache; `PKPRorController::addOrEdit()` re-fetches from
 `api.ror.org` server-side when the record is not yet cached and answers
-404 on failure; `saveAffiliations()` nulls the manual name whenever a
-ROR is set; display resolves via the cached record
-(`Affiliation::getAffiliationName()`), so no cache row → no name. 
-Live-probed 2026-08-28 end-to-end on OJS and OPS (egress-blocked
-installs; strings byte-identical): pick → selected chip with registry
-URL and ROR mark → "Add" → the install's cache POST fails → "Error"
-dialog, entry added regardless, saved with an empty
-name and the registry id kept; the reopened row showed the red "The
-primary language English is required" with only "Remove institution",
-a later save with the nameless row present succeeded, and the
-published article/preprint page rendered the affiliation as an
-icon-only registry link. Walked 2026-10-03 for the issue report on
-`main` and `stable-3_5_0`, OJS, OMP and OPS (kept script
-`shared/playwright/checks/issues/registry-pick-saves-nameless/walk.js`,
-on PKP's default test dataset with the two picked organizations taken
-out of the install's registry copy and the server's outside access
-cut): the same error dialog, nameless save and red message. Code read
-the same day (Rule 16): the name comes only from the install's copy
-(`rors` / `ror_settings`), which the scheduled task fills at install and
-monthly (fn k), so a connected install shows the name once the copy
-gains the institution; on a server that never reaches the registry the
-copy stays empty.
+404 on failure; `saveAffiliations()`, which the edit runs, nulls the
+manual name whenever a ROR is set, while
+`PKPSubmissionController::addContributor()` stores each entry with
+`Repo::affiliation()->add()`, name and all; display resolves through the
+cached record (`Affiliation::getAffiliationName()`), so no cached record
+and no stored name show nothing. The name comes only from the install's
+copy (`rors` / `ror_settings`), which the scheduled task fills at install
+and monthly (fn k). Walked 2026-10-03 for the issue report on
+`stable-3_5_0`, OJS, OMP and OPS (kept script
+`shared/playwright/checks/issues/registry-pick-saves-nameless/walk.js`).
+Live-probed 2026-12-30 on this version (A5; Rule 16; OJS, OMP, OPS;
+`K3/k3.js`, parts `registry`, `limit`, on servers without outside access):
+picked in "Edit", the "Error" dialog, the entry added, saved with its
+registry address and no name, the red "The primary language English is
+required", only "Remove institution", later saves going through, the bare
+ROR mark on the published page in both languages. Picked in "Add
+Contributor", the name kept in "Edit" and on the published page, and gone
+after the next "Save" in "Edit" with nothing changed. The copy given the
+record, every name back. "Remove institution" on a nameless entry: "The
+affiliation will be deleted.". Removed and typed by hand: saved with its
+name. The limit: twenty picks answered 404 and the 21st within the minute
+429, "Too many ROR lookup requests. Please wait a moment and try again.",
+of which the dialog shows nothing. That the limit holds on a server that
+does reach the registry is read in `PKPRorController::addOrEdit()` (20 a
+minute per user, 40 in five minutes for all), and so is the registry
+itself refusing the server, which ends the same way.
 Issue report: [pkp-e2e#754](https://github.com/pkp/e2e/issues/754) ([docs/issues/U41-A5-registry-pick-saves-nameless.md](../../../../docs/issues/U41-A5-registry-pick-saves-nameless.md)).
 
 <a id="fn-f-a6"></a>
 **f-a6 — A6 evidence.** The badge and "Set Primary Contact" render in
 the same per-row actions area (`ContributorsListPanel.vue` `#item-actions`
 slot) that read-only viewing removes wholesale (fn b). Live-probed
-2026-08-28: an OJS and an OMP author's read-only workflow list showed
-names and role badges only — no "Primary Contact" badge on any row.
+2026-12-30 on this version (A6; Rule 9; OJS, OMP, OPS; `K1/k1.js`, parts
+`access`, `boxes`): no "Primary Contact" on any row for the Author, Guest
+Editor, Copyeditor, Funding Coordinator, a Section Editor (Moderator) with
+"Permissions" unticked and a manager assigned as Copyeditor, while the
+manager's list of the same item has it; "Preview" does not say it either.
 
 <a id="fn-f-a7"></a>
-**f-a7 — A7 evidence.** Live-probed 2026-08-28 (OJS scratch journal;
-shared form): the 400 refusal "Please provide affiliation name in the
-submission primary locale." rendered correctly inline under the field
-while the foot's error-summary item printed the literal "Go to
-Affiliations: [object Object]" — sibling fields print their message
-text (e.g. "Go to Country: This field is required."). Walked
-2026-10-03 for the issue report on `main` and `stable-3_5_0`, OJS, OMP
-and OPS (kept script
-`shared/playwright/checks/issues/affiliation-error-list-object-object/walk.js`,
-PKP's default test dataset): the error list is not drawn on screen; the
-accessibility tree held, under the visible "Please correct one error.",
-one button "Go to Affiliations: [object Object]", beside "Jump to next
-error", while the field showed the message. The second way to the same
-button, an institution named in a language since unticked under
-"Metadata" (walked 2026-10-08), is f-a28.
+**f-a7 — A7 evidence.** Walked 2026-10-03 for the issue report on
+`stable-3_5_0`, OJS, OMP and OPS (kept script
+`shared/playwright/checks/issues/affiliation-error-list-object-object/walk.js`).
+Live-probed 2026-12-30 on this version (A7; Fields "Affiliations"; OJS,
+OMP, OPS; `K3/k3.js`, parts `refused`, `wizard`), in "Edit" and "Add
+Contributor", with one and two languages, in the workflow and the wizard:
+the accessibility tree held "Go to Affiliations: [object Object]" under
+the visible "Please correct one error.", the list not drawn, and the field
+showed its message; an empty Given Name read "Go to Given Name: This field
+is required.". The second way to the same button, an institution named in
+a language since unticked under "Metadata", is f-a28.
 Issue report: [pkp-e2e#759](https://github.com/pkp/e2e/issues/759) ([docs/issues/U41-A7-affiliation-error-list-object-object.md](../../../../docs/issues/U41-A7-affiliation-error-list-object-object.md)).
 
 <a id="fn-f-a8"></a>
-**f-a8 — A8 evidence.** Live-probed 2026-08-28 (OJS; shared field):
-with an institution name typed in the search box and nothing picked,
-the contributor save returned 200 and both the response and a reload
-showed an empty affiliations list — no message anywhere.
+**f-a8 — A8 evidence.** Live-probed 2026-12-30 on this version (A8; Fields
+"Affiliations"; OJS, OMP, OPS; `K3/k3.js`, part `leave`): text typed and
+left by Tab or by a click elsewhere, registry suggestions open or not,
+stood as a picked entry with its cross and "Add" beside it; "Save" without
+"Add", in "Edit" and in "Add Contributor", saved the contributor without
+the institution and without a message, the same for a suggestion picked by
+hand.
 
 <a id="fn-f-a9"></a>
-**f-a9 — A9 evidence.** Live-probed 2026-08-28 (OJS + OPS landing
-pages, registry-backed affiliation): the ROR mark is an `<a>` holding
-only the logo image, with no text, title or ARIA name — an accessibility
-scan reads the link out as nothing. Walked 2026-10-03 for the issue
-report on `main` and `stable-3_5_0`, OJS, OMP and OPS (kept script
-`shared/playwright/checks/issues/ror-logo-link-unnamed/walk.js`, PKP's
-default test dataset, whose copy of the registry holds the picked
-organizations, so they saved with their names): on a new version, the
-affiliation "University of Ljubljana" picked from the registry and
-published; on the article page, OMP's book page (a three-contributor
-book) and the preprint page, its logo link had an empty accessible name. OMP's book page
-with five or more contributors prints names only, with no link (OMP1).
+**f-a9 — A9 evidence.** The ROR mark is an `<a>` holding only the logo
+image, with no text, title or ARIA name. Walked 2026-10-03 for the issue
+report on `stable-3_5_0`, OJS, OMP and OPS (kept script
+`shared/playwright/checks/issues/ror-logo-link-unnamed/walk.js`).
+Live-probed 2026-12-30 on this version (A9; Rule 14; OJS, OMP, OPS;
+`K5/k5.js`, parts `reader`, `books`): on the article, book and preprint
+page the mark is in the accessibility tree as a link with an image and no
+name; a book page with five contributors has none. The mark alone, for an
+entry saved without a name, is f-a5's.
 Issue report: [pkp-e2e#763](https://github.com/pkp/e2e/issues/763) ([docs/issues/U41-A9-ror-logo-link-unnamed.md](../../../../docs/issues/U41-A9-ror-logo-link-unnamed.md)).
 
 <a id="fn-f-a10"></a>
-**f-a10 — A10 evidence.** Live-probed 2026-08-28 (OJS; shared
-ui-library field): in the typed-entry editor the EN box's accessible
-name concatenates both languages' labels ("Type the institution name
-in English Type the institution name in French (Canada)") and the FR
-box has no accessible name. Walked on `stable-3_5_0` for the
-issue report, 2026-10-03 (OJS `c1cee76b95`, OMP `9c5e24246c`): the same.
+**f-a10 — A10 evidence.** Walked on `stable-3_5_0` for the issue report,
+2026-10-03 (OJS `c1cee76b95`, OMP `9c5e24246c`). Live-probed 2026-12-30 on
+this version (A10; Fields "Affiliations"; OJS, OMP, OPS; `K3/k3.js`, parts
+`typed`, `wizard`): the English box is named "Type the institution name in
+English Type the institution name in French (Canada)", the French box has
+no name, and a click on either label puts the cursor in the English box;
+with one language the box is named rightly.
 Issue report: [pkp-e2e#755](https://github.com/pkp/e2e/issues/755) ([docs/issues/U41-A10-name-boxes-labels-run-together.md](../../../../docs/issues/U41-A10-name-boxes-labels-run-together.md)).
 
 <a id="fn-f-a11"></a>
-**f-a11 — A11 evidence.** Probed 2026-08-28 (OJS) with SIMULATED
-registry answers (fn d — route-fulfilled 429/500/410 on the browser's
-own registry queries): after each dialog's "OK" the typed text sat as
-a selected typed-entry chip with the search input disabled; removing
-the chip re-enabled typing, but a fresh query with the registry healthy
-again fired zero registry requests and offered only the literal typed
-text, for all three statuses; a freshly reopened Edit panel searched
-normally. Mechanism: `FieldAffiliationsRorAutoSuggest.vue`'s `hasError`
-blocks the query watcher and only a successful fetch clears it — the
-dialog's "OK" merely closes.
+**f-a11 — A11 evidence.** `FieldAffiliationsRorAutoSuggest.vue`'s
+`hasError` blocks the query watcher and only a successful fetch clears it;
+the dialog's "OK" merely closes. Live-probed 2026-12-30 on this version
+(A11; Fields "Affiliations"; OJS, OMP, OPS; `K3/k3.js`, part `rorerr`),
+the browser's own registry queries answered by the script: 429, 500, 503
+and 410 gave the three "ROR API Error" messages, 400, 404 and no
+connection the plain "Error" window. After each, the text sat picked; once
+it was removed a new query sent no registry request, at once and after
+five seconds, and offered the typed text alone; a reopened panel searched
+again.
 
 <a id="fn-f-a16"></a>
 **f-a16 — A16 evidence.** `Repository::newAuthorFromUser()` copies the
-profile's country verbatim; self-registration requires a country
-(`RegistrationForm`), but the administrator's Add User form
-(`UserDetailsForm`) has no country requirement (code-checked
-2026-08-28) — an admin-created author account yields a countryless
-contributor, and the submission wizard never forces the author to open
-their own record, so the gap survives into the workflow. Live-observed
-2026-08-28 (OMP + OPS, plus OJS scenario walks on seeded data): editing
-such a contributor was refused with the Country requirement until a
-country was picked. The campaign's seeded test accounts carry no
-country, so test installs hit this on every seeded submission — the
-observed frequency is fixture-inflated, but the administrator-created
-path is real product surface.
+profile's country as it is. This version has no "Add User":
+`UserDetailsForm.php`, which asks for no country, is still in the tree and
+nothing opens it. Live-probed 2026-12-30 on this version (A16; Fields
+"Country"; OJS, OMP, OPS; `K2/k2.js`, part `country`): a new person's
+"Accept" step has "Country of affiliation" required, and so has
+self-registration; both kinds of author got a contributor whose unchanged
+"Edit" saved. The installation's administrator, invited as Author and
+asked for none, and a person imported with the Users XML Plugin (OJS, OMP;
+OPS has no such plugin) from a file without a country got one whose
+unchanged "Edit" was refused under Country until one was picked. A
+submission's seeded submitter has no country either, so test installs meet
+it on every seeded submission.
 
 <a id="fn-f-a19"></a>
-**f-a19 — A19 evidence.** Seen 2026-09-16 on two OMP installs at the
-same tip. CI's fresh box (pkp-e2e `main` run 35080349964, job "omp /
-e2e (omp)"): scenario 1's test, then asserting the literal "Email
-address", went red twice at the "Go to Email address:" read; the run's
-aria snapshot shows the textbox "Email * Required" and the summary's
-"Go to Email: This is not a valid email address." (`.reports/U41/
-ci-omp-artifacts/…/error-context.md`, lines 57–60 and 372–378). The
-VM's green runs of the same tip (`.reports/U41/test-omp-green.log`,
-`final-run-omp.log`) passed that literal assertion, so its form read
-"Email address" and "Go to Email address: …". Mechanism: pkp-lib
-defines the locale key `user.email` twice — `locale/en/common.po` line
-1972 "Email address" and `locale/en/user.po` line 165 "Email" on this
-version — and `classes/components/forms/publication/ContributorForm.php`
-labels the field `__('user.email')`, so whichever file the install
-loads last supplies the string. The duplicate dates from the .po merge
-of 2023-02-16 (pkp-lib `4ad3d52ba2`, pkp/pkp-lib#8598). Not read on
-OJS or OPS. The test now reads the label as `/Email( address)?/`
-(`.reports/U41/test-omp-fix-green.log`).
-Drift sweep, live-probed 2026-11-20 (OJS, OMP and OPS on the development line, two
-runs each, scratch contexts and PKP's default test dataset; kept script `shared/playwright/checks/U41/SW20/sw20.js`,
-part `form`): the field read "Email address * Required" everywhere, and
-"Go to Email address: …" in the error list; the "Email" label was not
-met. Settled by the same form read on an install that shows "Email",
-as CI's fresh box did.
+**f-a19 — A19 evidence.** pkp-lib defines the locale key `user.email`
+twice, `locale/en/common.po` line 1972 "Email address" and
+`locale/en/user.po` line 165 "Email", and `ContributorForm.php` labels the
+field `__('user.email')`: the file read last supplies the text, and the
+files are read in the order the server's disk lists them. The duplicate
+dates from the .po merge of 2023-02-16 (pkp-lib `4ad3d52ba2`,
+pkp/pkp-lib#8598). Live-probed 2026-12-30 on this version (A19; Fields
+"Email"; OJS, OMP, OPS; `K2/k2.js`, part `label`): the same release served
+twice, with the English language files listed in one order and in the
+other, read "Email address" and "Go to Email address: …" where `common.po`
+came last, and "Email" and "Go to Email: …" where `user.po` did. First
+seen 2026-09-16 on two OMP installs at one commit, on the development
+line.
 
 <a id="fn-f-a24"></a>
 **f-a24 — A24 evidence.** Live-probed 2026-10-07 (Fields "Affiliations";
@@ -2536,24 +2844,31 @@ in any run. Mechanism (this version's code):
 an error, with no transaction around the two; `editContributor()`
 validates the affiliations before `Repo::author()->edit()`. Walked
 on `stable-3_5_0` for the issue report, 2026-10-13, OJS `5fc74d6213`, OMP
-`486cbf9eb0` and OPS `399c4ebca3`: the same two rows.
+`486cbf9eb0` and OPS `399c4ebca3`: the same two rows. Live-probed
+2026-12-30 on this version (A24; Rule 4; OJS, OMP, OPS; `K3/k3.js`, parts
+`refused`, `wizard`, `typed`, `french`): the same, with one and two
+languages, on the page and after a reload; in the wizard the refusal and
+"Close"; "Add" not there until an entry is picked; a French interface on
+an English submission still asking for the English name first.
 Issue report: [pkp-e2e#954](https://github.com/pkp/e2e/issues/954) ([docs/issues/U41-A24-refused-add-contributor-saved-twice.md](../../../../docs/issues/U41-A24-refused-add-contributor-saved-twice.md)).
 
 <a id="fn-f-a27"></a>
 **f-a27 — A27 evidence.** Walked on `stable-3_5_0` for the issue report,
 2026-10-13, OJS `5fc74d6213`, OMP `486cbf9eb0` and OPS `399c4ebca3`: the
 article, book and preprint pages printed the space before the comma.
-Mechanism: the affiliations loop in OJS `article_details.tpl`, OPS
-`preprint_details.tpl` and OMP `components/authors.tpl` prints
-`common.commaListSeparator` (", ") on a template line of its own between
-the entries, outside any `{strip}`, so the line break before it shows as a
-space.
+Live-probed 2026-12-30 on this version (A27; Rule 14; OJS, OMP, OPS;
+`K5/k5.js`, part `reader`): "Alpha Univ , Beta Univ , Gamma Univ", after a
+ROR mark too. Mechanism: the affiliations loop in OJS
+`article_details.tpl`, OPS `preprint_details.tpl` and OMP
+`components/authors.tpl` prints `common.commaListSeparator` (", ") on a
+template line of its own between the entries, outside any `{strip}`, so
+the line break before it shows as a space.
 Issue report: [pkp-e2e#957](https://github.com/pkp/e2e/issues/957) ([docs/issues/U41-A27-affiliations-space-before-comma.md](../../../../docs/issues/U41-A27-affiliations-space-before-comma.md)). The team's copy for OPS is `pkp/pkp-lib#13775` (2026-11-10).
 
 <a id="fn-f-a28"></a>
 **f-a28 — A28 evidence.** Live-probed 2026-10-08 (Fields
 "Affiliations"; Settings that modify behavior), the walk of A7's issue
-report (its second Steps), on `main` and `stable-3_5_0`, OJS, OMP and OPS, as
+report (its second Steps), on `stable-3_5_0`, OJS, OMP and OPS, as
 `dbarnes` on PKP's default test dataset, each on a fresh load (kept
 script
 `shared/playwright/checks/issues/affiliation-error-list-object-object/walk.js`,
@@ -2583,14 +2898,15 @@ institution without a ROR (`getAffiliationName(null, $locales)` returns
 only
 `$submission->getPublicationLanguages($context->getSupportedSubmissionMetadataLocales())`,
 the journal's metadata languages and those the publications' and
-authors' own fields hold, not those of affiliation names. So by the
-code a submission holding a title or a contributor's name in the
-unticked language keeps it allowed and saves: not walked. Not walked
-either: any way round (removing the institution and adding it again,
-ticking the language again), the submission wizard's step, a second
-"Save", and whether "Save" is disabled after the refusal. A7's report
-names this refusal as a fault of its own that its fix does not cover
-(counted there it would rate medium); no issue report covers it yet.
+authors' own fields hold, not those of affiliation names. Live-probed
+2026-12-30 on this version (A28; Fields "Affiliations"; Settings; OJS,
+OMP, OPS; `K3/k3.js`, part `untick`): the refusal as above, "Save"
+disabled after it, in the workflow and, for the author of a draft, in the
+wizard. Past it: the institution removed and added again by its name;
+"Metadata" ticked again. Saved with no refusal: a submission with its
+title in French, one with that contributor's given name in French, an
+institution named in English alone, and a registry entry. A7's report
+names this refusal as a fault of its own that its fix does not cover.
 Issue report: [pkp-e2e#953](https://github.com/pkp/e2e/issues/953) ([docs/issues/U41-A28-affiliation-dropped-language-save-refused.md](../../../../docs/issues/U41-A28-affiliation-dropped-language-save-refused.md)).
 
 <a id="fn-f-a32"></a>
@@ -2601,6 +2917,14 @@ once, `{"orcidVerificationRequested":["This field must be true or
 false."]}` on OJS and OPS and also `"isVolumeEditor":["This field must be
 true or false."]` on OMP; without those keys, 200 and nothing lost.
 Mechanism: `author.json` types both as booleans without `nullable`.
+Live-probed 2026-12-30 on this version (A32; Rule 4a; OJS, OMP, OPS;
+`K2/k2.js`, part `api`), with an API key: the same, unchanged and with one
+field changed; with an iD stored, refused for `orcid` with the message
+quoted, the iD unchanged and the empty fields left out included; without
+the iD and the empty fields, saved and the iD kept. Once verification had
+been requested the record as read saved on OJS and OPS, and on OMP was
+refused for `isVolumeEditor`; a contributor saved in an Edited Volume's
+wizard, ticked or not, was not refused for that field.
 Issue report: [pkp-e2e#1045](https://github.com/pkp/e2e/issues/1045) ([docs/issues/U41-A32-api-contributor-read-empty-flags-refused.md](../../../../docs/issues/U41-A32-api-contributor-read-empty-flags-refused.md)).
 
 <a id="fn-f-omp1"></a>
@@ -2618,12 +2942,10 @@ of Alberta; Gale Parchoma, Athabasca University; Stuart Palmer, University
 of Alberta", and a sixth contributor added without an affiliation "Ana
 u41a Person", no comma.
 In French (Rule 14a): `submission.authorListSeparator`,
-`submission.editorName`, `author.volumeEditor` and
-`author.isVolumeEditor` have an empty `msgstr` in OMP's
-`locale/fr_CA/submission.po`. On the development line, 2026-12-22 (kept
-script `shared/playwright/checks/U41/I1222/i1222.js`), a five-contributor
-book at `fr_CA` read "Quilla Brandt, Harbour
-Institute##submission.authorListSeparator## Tomas Varga…".
+`submission.editorName`, `author.volumeEditor` and `author.isVolumeEditor`
+have an empty `msgstr` in OMP's `locale/fr_CA/submission.po`. Live-probed
+2026-12-30 on this version (OMP1; Rules 14, 14a; OMP; `K5/k5.js`, parts
+`books`, `edited`): v13.
 
 <a id="fn-f-omp2"></a>
 **f-omp2 — OMP2 evidence.** OMP `CatalogBookHandler::book()` fills
@@ -2631,67 +2953,194 @@ Institute##submission.authorListSeparator## Tomas Varga…".
 work type is an edited volume; `authors.tpl` swaps them in when there is at
 least one, with `submission.editorName` ("{$editorName} (ed)") as the
 label, and prints no role name. It reads no user group. Chapter pages pass
-`$chapterAuthors`. By the code, five or more volume editors in French
-(Canada) lose only the names of those with an affiliation (OMP1). On the
-development line, where the role decides, an Edited Volume's book page at
-`fr_CA` read "##submission.editorName##" (2026-12-22, f-omp1's script).
+`$chapterAuthors`. Live-probed 2026-12-30 on this version (OMP2; Rules 14,
+14a; OMP; `K5/k5.js`, part `edited`): v6 and v13.
 
 <a id="fn-f-ops1"></a>
 **f-ops1 — OPS1 evidence.** The panel's `canEdit` is
 `permissions.canEditPublication` in both workflow configs on every app;
 OPS's `registry/userGroups.xml` gives the Author `permitMetadataEdit`, so
-the author's assignment has the box, and `canEditPublication()` turns
-false for them once a version is posted (fn b). Seen on the development
-line, 2026-08-28: the author's list with the full controls on an unposted
-preprint, the OJS and OMP author lists read-only.
+the author's assignment has the box; the screen's gate turns off for them
+while a version is posted, and posting unticks the box (fn b). Live-probed 2026-12-30 on
+this version (OPS1; Actors row 2; OJS, OMP, OPS): v1.
+
+<a id="fn-f-a37"></a>
+**f-a37 — A37 evidence.** Live-probed 2026-12-30 on this version (A37;
+Fields; OJS, OMP, OPS; `K2/k2.js`, part `form`, step `jump-by-key`): from
+the bottom of a refused form a click or the space bar on "Jump to next
+error" brought the field into view, a normal press of Enter did not, and
+Enter held for about a second did; the "Go to {Field}: …" buttons the
+same. The focus stayed on the button each time. Mechanism: `Form.vue`'s
+`showField()` scrolls with `$scrollTo`, whose abort events include
+`keyup`, so the scroll Enter starts stops when the key comes up.
+
+<a id="fn-f-a38"></a>
+**f-a38 — A38 evidence.** Live-probed 2026-12-30 on this version (A38;
+Fields "Email"; OJS, OMP, OPS; `K2/k2.js`, part `form`, step `odd`):
+`POST …/publications/{id}/contributors` answered 500 for an address of 94
+characters. The column, `authors.email`, holds 90. Seen on PostgreSQL;
+"Edit" was not tried.
+
+<a id="fn-f-a39"></a>
+**f-a39 — A39 evidence.** Live-probed 2026-12-30 on this version (A39;
+Fields "Affiliations"; OJS, OMP, OPS; `K3/k3.js`, part `leave`): with
+English and French under "Metadata" the first press sent no request, in
+"Edit" and in "Add Contributor", and "Save" stood 45 pixels lower; the
+second saved without the institution. With one metadata language, driven
+in "Edit", the first press saved.
+
+<a id="fn-f-a40"></a>
+**f-a40 — A40 evidence.** Live-probed 2026-12-30 on this version (A40;
+Fields "Affiliations"; Rules 1, 14; OJS, OMP, OPS; `K3/k3.js`, part
+`order`; `K4/k4.js`, parts `affs`, `version`). Four institutions saved
+unchanged sixteen times: the order changed 13 times in each run on OMP,
+once in each on OPS, and once in one run of two on OJS. Three
+institutions: changed at the 4th and 12th save in one run on OJS and at
+the 12th in the other, and on OMP in one run; "Create New Version" changed
+it on OMP in one run ("Alpha, Beta, Gamma" became "Gamma, Alpha, Beta").
+"Edit" and the published page agreed on every read. Seen on PostgreSQL;
+MySQL and MariaDB were not driven. Mechanism:
+`PKP\affiliation\Collector::getQueryBuilder()` sets no order, so the rows
+come as the database holds them, which a save rewrites.
+
+<a id="fn-f-a41"></a>
+**f-a41 — A41 evidence.** Live-probed 2026-12-30 on this version (A41;
+Fields "Affiliations"; OJS, OMP, OPS; `K3/k3.js`, part `typed`): "Edit
+institution name" opened the boxes and took "Click to edit or delete" off
+the row; a mouse press on "1 of 2 languages completed" closed them and
+brought it back, and a second opened them again. The status text takes no
+keyboard focus and has no role of a control.
+
+<a id="fn-f-a42"></a>
+**f-a42 — A42 evidence.** Live-probed 2026-12-30 on this version (A42;
+Fields "Affiliations"; OJS, OMP, OPS; `K3/k3.js`, part `typed`): the
+accessibility tree holds the search box as a combo box with an empty name,
+with one metadata language and with two.
+
+<a id="fn-f-a43"></a>
+**f-a43 — A43 evidence.** Live-probed 2026-12-30 on this version (A43;
+Fields "Contributor's role"; Rule 11; OJS, OMP, OPS; `K5/k5.js`, part
+`titles`): after two saves of the "Author" role's window the first choice
+was another role in one of the two counted runs on each app: "Translator"
+on OJS, "Volume editor" on OMP, the added role on OPS. Seen on PostgreSQL
+alone. Mechanism: `ContributorForm` lists
+`UserGroup::withRoleIds([Role::ROLE_ID_AUTHOR])` with no order and takes
+the first as its value, so a row the database has moved changes both.
+
+<a id="fn-f-a44"></a>
+**f-a44 — A44 evidence.** Live-probed 2026-12-30 on this version (A44;
+Rule 4; OJS, OMP, OPS; `K2/k2.js`, part `ways`, step `changed-meanwhile`):
+with the manager's "Edit" open, the administrator changed the family name
+and added a Homepage URL; the manager then changed the given name and
+saved. The old family name was back, the address was gone, and neither
+screen said so. The form's "Save" sends every field it shows (fn o).
+
+<a id="fn-f-a45"></a>
+**f-a45 — A45 evidence.** Live-probed 2026-12-30 on this version (A45;
+Rules 5, 6; OJS, OMP, OPS; `K4/k4.js`, part `remove`), the contributor
+deleted in a second browser: "Delete Contributor" and "Edit" answered 404;
+"Set Primary Contact" was `PUT …/publications/{id}`, 500, and "Save Order"
+`PUT …/contributors/saveOrder`, 500. Mechanism:
+`PKPSubmissionController::saveContributorsOrder()` does not check that
+each contributor still exists, and
+`PKP\author\Repository::setAuthorsOrder()` stores them one at a time, so
+those before the missing one are kept.
+
+<a id="fn-f-a46"></a>
+**f-a46 — A46 evidence.** Live-probed 2026-12-30 on this version (A46;
+Rule 6; OJS, OMP, OPS; `K4/k4.js`, parts `order`, `wizard`): in the
+workflow by another entry of the menu and back, in the wizard by
+"Continue"; the moved rows stood under "Order", "Preview" and "Add
+Contributor", "Preview" had the stored order, and "Order" then "Save
+Order" with nothing moved stored the moved one. A reload gave the stored
+order. Mechanism: the arrows write into the page's shared copy of the
+publication at once, before "Save Order".
+
+<a id="fn-f-a47"></a>
+**f-a47 — A47 evidence.** Live-probed 2026-12-30 on this version (A47;
+Rule 6; OJS, OMP, OPS; `K4/k4.js`, part `many`), on items imported with
+the Native XML Plugin: 3 and 45 contributors without affiliations stored
+in full; 70 answered 200 with the moves near the end lost; 45 with two
+affiliations each the same on OMP, and on OJS and OPS
+`PUT …/contributors/saveOrder` answered 500. Mechanism: "Save Order" sends
+every contributor's whole record, 17 values each on OJS and OPS and 18 on
+OMP, 27 and 28 with two affiliations, and PHP reads the first 1000 of a
+request (`max_input_vars`). By that count the limit is near 58
+contributors (OMP 55), or 37 (OMP 35) with two affiliations each, and
+higher where the server sets the value higher.
+
+<a id="fn-f-a48"></a>
+**f-a48 — A48 evidence.** Live-probed 2026-12-30 on this version (A48;
+Rule 17; OJS, OMP; `K1/k1.js`, part `review`): an assigned Section Editor
+holding each review type in turn. Mechanism:
+`AnonymizeData::submissionsToAnonymizeByAuthor()` goes by the review
+assignment and does not look at an editorial one (fn l). The public report
+[pkp/pkp-lib#14067](https://github.com/pkp/pkp-lib/issues/14067) describes
+the same cause for the galleys.
+
+<a id="fn-f-a49"></a>
+**f-a49 — A49 evidence.** Live-probed 2026-12-30 on this version (A49;
+Side effects; OJS, OMP, OPS; `K4/k4.js`, part `xml`): the second
+contributor unticked, the item exported and the file imported: the box
+ticked in the imported item's "Edit", and "Publication Lists" in its
+"Preview" naming them. Mechanism: `PKPAuthorNativeXmlFilter` writes
+`include_in_browse` only when it is true, and `pkp-native.xsd` gives a
+missing one the default "true".
+
+<a id="fn-f-ops3"></a>
+**f-ops3 — OPS3 evidence.** Live-probed 2026-12-30 on this version (OPS3;
+Rule 14; OPS; `K5/k5.js`, part `reader`), beside the article and book
+pages, which lay both biographies out alike. Mechanism:
+`preprint_details.tpl` line 254 closes `</section>` where the list item
+should close (`32df4a3df65`).
 
 <a id="fn-v1"></a>
-**v1** — to drive: on each app, open a submission's "Contributors" as the Journal Manager, the Editor, the Production Editor, the assigned Section Editor (Moderator), an assigned Guest Editor (journal), an assigned Copyeditor (journal, press) and the submitting Author, before publication and after it. Which of "Order", "Preview", "Add Contributor", "Set Primary Contact", "Edit", "Delete" and the "Primary Contact" badge does each see? Then tick the "Permissions" box on the Guest Editor's, the Copyeditor's and the Author's assignment in turn and read again, unpublished and published: does the Author with the box lose the controls at publication while the others keep them? Untick a Section Editor's box: read-only? Does the published version's page show the warning banner above the list? Code: note b.
+**v1** — Live-probed 2026-12-30 on this version (Actors; Rules 2, 9; OPS1; OJS, OMP, OPS; `K1/k1.js`, parts `access`, `boxes`, `start`): "Contributors" second in the Publication area, right after "Title & Abstract", for every account that has the area. Every control, unpublished and published: the manager and administrator, the Editor and Production Editor (OJS, OMP), and the Section Editor (Moderator) at the defaults. Rows, role badges and "Preview" alone: a Section Editor with "Permissions" unticked, and at the defaults a Guest Editor (OJS), Copyeditor and Funding Coordinator (OJS, OMP) and the Author (OJS, OMP; on OPS once posted). Ticking the box gave the Guest Editor, the Copyeditor and the unpublished item's Author every control; add, edit, primary contact, order and delete each saved. Publishing unticked the Author's box and no other; after "Unpublish" ("Unpost") the list stayed read-only until it was ticked again, and a tick while a version was published or scheduled changed nothing for the Author. A manager assigned as Copyeditor was read-only until the box was ticked, one who is only the Author had the Author's list, and one asked to review had no Publication area. A Copyeditor and a Production Editor assigned as such had no Publication area at Submission. The lines above a published version's list as quoted, none on a scheduled one. An unfinished draft's list opened for the manager, Editor and administrator, in the wizard and the workflow; a Section Editor and another Author were refused both. Code: note b.
 
 <a id="fn-v2"></a>
-**v2** — to drive: on each app, as the Journal Manager in the workflow and as the Author in the wizard, press "Add Contributor": record the fields in order, each one's "* Required" mark and that there is no choice of a contributor type. Press Save empty: "This field is required." under Given Name, the email field and Country alone, and "Please correct 3 errors."? Is the email field "Email" or "Email address", in the form and in the foot's "Go to …" list? Type a Given Name: does its message alone go, Save still disabled? Fill all three with a bad email and a bad Homepage URL: refused under both fields, with the page notice? On a journal with French ticked under "Forms" and not under "Metadata": is there no French box, and does the save go through? Code: note c.
+**v2** — Live-probed 2026-12-30 on this version (Fields; Rules 4, 9; Settings; A19; OJS, OMP, OPS; `K2/k2.js`, parts `form`, `levels`, `langs`, `forms`, `ways`): the fields in the table's order in "Add Contributor" and "Edit", workflow and wizard, "* Required" on Given Name, Email and Country alone, no choice of a contributor type. An empty save: the message under those three, "Please correct 3 errors.", "Save" disabled, no request; a Given Name typed cleared its message alone. A bad email and a bad Homepage URL refused by the server under both fields with the page notice; so were a Given Name of spaces, "www.example.org" and "example", while "https://", "http://" and "ftp://" addresses saved. 249 countries, none chosen at first. The form the same at every level that has it. With two languages the submission's name alone saved and the other's alone was refused. French ticked under "Forms" alone: no French box, and add and edit saved. "Close", a click beside the panel, a reload and the browser's Back asked nothing and saved nothing; the Escape key the same, but not from "Bio Statement". Code: note c.
 
 <a id="fn-v3"></a>
-**v3** — to drive: on each app with English and French for the interface and for submissions, give one contributor a Preferred Public Name in English alone and another one in French alone, then read in both languages: the Contributors row, the Delete question, the arrows' names under "Order", the three "Preview" formats, the landing page and a listing. Does each page use only its own language's Preferred Public Name, and "Abbreviated" never? The one-language half was driven on this version on 2026-12-20. Code: note a.
+**v3** — Live-probed 2026-12-30 on this version (Fields "Preferred Public Name"; Rules 3, 5, 6, 7, 14, 15; OJS, OMP, OPS; `K2/k2.js`, part `names`), read in English and in French: Quilla Brandt with "Dr. Ilse Moravec" in English alone read "Dr. Ilse Moravec" and "Quilla Brandt", and the other way round with it in French alone; Tomas Varga, "Thomas Vargas" in French, "Prof. Tomas Xavier" in English, read "Prof. Tomas Xavier" and "Thomas Vargas"; a name for each language read each; a French submission's Basile Fournier, "Dr Basile Roy" in French, read "Basile Fournier" and "Dr Basile Roy". The same on the row, in the Delete question, on the arrows, in "Publication Lists" and "Full", on the landing page and in the listings, and for the assigned Section Editor, the Copyeditor and the Author; "Abbreviated" read "Brandt et al." in both. Emptied, the box brought "Tomas Varga" back. A French given name with no French family name showed alone. Code: note a.
 
 <a id="fn-v4"></a>
-**v4** — to drive: on each app, in a contributor's "Edit" on a journal with one metadata language and on one with two: type three letters and then a fourth under "Affiliations" (when does the list open?), pick the typed text, press "Add", and read the row's status, its menu, its name boxes and where a second institution lands. Empty the submission language's name and press Save in "Edit" and in "Add Contributor": the message, the foot, the "Go to Affiliations: …" text, and after a reload is the refused new contributor in the list? Save with text typed and not picked: is it dropped? With the registry answering "too many requests", "unavailable" and "gone": the three dialogs, and does the search stay off until the panel is reopened? "Close" and Escape with something typed: nothing asked, nothing saved? Code: note d.
+**v4** — Live-probed 2026-12-30 on this version (Fields "Affiliations"; Rules 4, 16; Side effects; OJS, OMP, OPS; `K3/k3.js`, parts `typed`, `kept`, `leave`, `roles`, `french`, `connected`, `lang`): the list from the first letter with the typed text alone, one registry query and suggestions from the fourth; "Add" once an entry is picked; the box taking no typing while one is; the statuses, the row's menu and the removal question as quoted; 44 entries in one form. With French unticked under "Metadata" a fresh entry had one box and "All translations available" on an English submission, and two boxes and "1 of 2 languages completed" on one titled in French too and on a French one. "Close" with something typed or added: nothing asked, sent or saved; the first Escape in the search box emptied it, the second closed the panel. Right after "Add" a registry entry showed "Northfield University" on a French submission and "Université de Montréal" on an English one; saved and reopened, "Université de Northfield" and "University of Montreal". After "Change Submission Language" to French, an institution named in English alone had that name in both boxes and the save went through. The refusals are f-a7 and f-a24, the failed searches f-a11. Code: note d.
 
 <a id="fn-v5"></a>
-**v5** — to drive: on a new journal, press and preprint server, open "Add Contributor" and read "Contributor's role": are the choices radio buttons, "Author" and "Translator" on the journal, "Author", "Volume editor", "Chapter Author" and "Translator" on the press, and which is chosen at the start? On the preprint server is the field absent, and does a new contributor save with the "Author" badge? Add a second Author-level role on the preprint server's "Roles" tab: does the field appear? Code: notes c and e.
+**v5** — Live-probed 2026-12-30 on this version (Fields "Contributor's role"; Rule 11; Settings; OJS, OMP, OPS; `K2/k2.js`, part `role`; `K5/k5.js`, parts `roles`, `made`): radio buttons with "Author" chosen, "Author" and "Translator" on a journal, "Author", "Volume editor", "Chapter Author" and "Translator" on a press; no field on a preprint server, where the contributor saved with the "Author" badge; a second Author-level role brought the field there and its removal took it away. The same on a journal, press and server made on the "Create" form. The radios are the Author-level rows of the "Roles" tab. Code: notes c and e.
 
 <a id="fn-v6"></a>
-**v6** — to drive: on a press, on an Edited Volume and on a Monograph, open "Add Contributor" and "Edit" in the wizard and in the workflow: where is "Volume Editor" with its box shown? As the Author, tick it on one contributor in the wizard and submit; as the Press Manager, save that contributor in the workflow with a new Family Name, publish, and read the book page: is the contributor still "{name} (ed)"? On a second Edited Volume leave the box unticked and give a contributor the role "Volume editor": does the book page list every contributor, with no "(ed)"? Is there any screen after submission where the box can be set? Code: notes c and f-omp2.
+**v6** — Live-probed 2026-12-30 on this version (Fields "Volume Editor"; Rule 14; OMP2; OMP; `K5/k5.js`, part `edited`): the box last in the wizard's "Add Contributor" and "Edit" on an Edited Volume, in neither on a Monograph, and in no form of the workflow, for the Press Manager and on a new version either; the wizard's address after submission read "Submission complete". The Author's own entry, saved with the box never ticked, was refused with "This field must be true or false."; ticked, and unticked after that, it saved. A new Family Name saved in the workflow kept the tick, and the book page read "Vera Volumina (ed)". With no box ticked and one contributor in the role "Volume editor", the page listed everybody and no "(ed)". Code: notes c and f-omp2.
 
 <a id="fn-v7"></a>
-**v7** — to drive: on each app, on a submission whose order was never saved, add two contributors, save an unchanged "Edit" of the first one and reload: is the order the order of adding, in the list, "Preview" and the published page, and the same after three reloads? Save an order, add a third: last? Then publish, press "Create New Version" and answer "Yes": does the new version list the same people in the saved order, with role, affiliations and the "Primary Contact" badge, and does an edit there leave the older version (chosen in "All Versions") as it was? Code: notes f and g.
+**v7** — Live-probed 2026-12-30 on this version (Rules 1, 6; OJS, OMP, OPS; `K4/k4.js`, parts `order`, `version`): never saved, the order is that of adding, in the list, "Preview" and the published page, over three reloads, and an unchanged "Edit" moves nobody; an addition joins last before and after a saved order. "Save Order" gave no notice, and the new order stood after a reload, in the three formats and in every listing. "Create New Version" on both kinds of item: the same people in the same order with role, Preferred Public Name, "Publication Lists" tick and "Primary Contact"; edits on either version left the other alone, the older one opened in "All Versions". The order of one contributor's affiliations is f-a40. Code: notes f and g.
 
 <a id="fn-v8"></a>
-**v8** — to drive: on each app, with three contributors in the order Author, Translator, Author and then Author, Author, Translator (a preprint server: a second Author-level role added first), read each row's badge and "Preview"'s three formats: "A (Author); B (Translator); C (Author)" and "A, C (Author); B (Translator)"? Untick "Show role title in contributor list" on one role: do the brackets go from "Full" while the row's badge stays? Press "Set Primary Contact": one new "Submission metadata updated" in the Activity Log, no email, and none for add, edit, delete and "Save Order"? Delete the primary contact and open the publishing window ("Schedule For Publication", "Publish", "Post"): any mention of the missing contact? Last, with a contributor's "Edit" open, delete that contributor in a second browser and press Save: the notice, the open panel, and the row until a reload? Code: notes a, c and f.
+**v8** — Live-probed 2026-12-30 on this version (Rules 3 to 7; Side effects; OJS, OMP, OPS; `K4/k4.js`, parts `order`, `remove`, `silence`, `wizard`; `K2/k2.js`, part `ways`): "Quilla Brandt (Author); Tomas Varga (Translator); Nadia Okoro (Author)" and "Quilla Brandt, Nadia Okoro (Author); Tomas Varga (Translator)"; "Show role title in contributor list" unticked took the brackets off "Full" and left the badge. Add, edit, "Save Order" and delete, on an unpublished and a published item, wrote no history line and sent no email or notification; "Set Primary Contact" wrote one "Submission metadata updated". The verification email left on "Yes", before the form's "Save". "Cancel" and Escape on the Delete question sent nothing. The last contributor deleted: "No items found." under the three buttons, and the wizard's "Review" with its warning. The publishing window named neither a missing contact nor an empty list. "Save" on a contributor deleted meanwhile: "The requested resource was not found.", the panel open, the row there until a reload. Code: notes a, c and f.
 
 <a id="fn-v9"></a>
-**v9** — to drive: on each app with French installed on the site, open Settings › Users & Roles › "Roles" as a manager and as an assigned Section Editor (access denied?). Read the French name and the "Show role title in contributor list" box of each Author-level role on a new journal. Press "Create New Role", choose "Author" as the level: is that box unticked? Save it with an English name alone, give it to a contributor and publish: what do the article page and the listing print in English and in French, with the box unticked and then ticked? Rename the role: do the row's badge, the form and the reader pages change at once? Do the French pages read "Auteur-e" for the default role? Code: note e.
+**v9** — Live-probed 2026-12-30 on this version (Actors row 4; Rules 11, 12, 14, 15a; OJS, OMP, OPS; `K5/k5.js`, parts `roles`, `titles`, `primary`; `K1/k1.js`, part `gates`): the "Roles" tab opened for the manager, Editor, Production Editor and administrator, and gave an assigned Section Editor, a Copyeditor and an Author the access-denied page. "Auteur-e" and "Traducteur-trice" in the French boxes of a new journal, "Show role title in contributor list" ticked on each, unticked in "Create New Role". A role named in English alone read in English on the French pages, one named in French alone in French on the English pages; a rename showed at once on the row, the form, "Preview" and the reader pages. The brackets and the article page's role came and went with the box. Code: note e.
 
 <a id="fn-v10"></a>
-**v10** — to drive: on each app, with an unpublished submission's contributor who has an email, a country and one typed institution, send these edits as the manager (note o has the request) and read the contributor's "Edit" after a reload each time: a new given name alone (is everything else kept, the institution included?); an empty list of affiliations; the email empty; the role set to the Copyeditor's number and to a number no role has; the record exactly as read, then without its empty fields. With "Competing Interests" required, a new given name alone: refused, and with what message? Code: note o.
+**v10** — Live-probed 2026-12-30 on this version (Rule 4a; OJS, OMP, OPS; `K2/k2.js`, parts `api`, `ci`), with an API key, as the manager, the Section Editor (Moderator) and on OPS the Author: a given name alone kept everything else, both institutions included; an empty list removed them all; the email empty refused with the three messages; the Copyeditor's (Moderator's) number, a Reader's, an unknown one and 0 refused with "Missing or invalid user group!"; with competing interests required, a given name alone refused though a statement was stored. The form's "Save" with the last institution removed sent the empty list. The record as read is f-a32. Code: note o.
 
 <a id="fn-v11"></a>
-**v11** — to drive: on each app, on a scratch journal, create a role with "Author" as its level, give it to a contributor of an unpublished submission and to one of a published item, and to no user. On the "Roles" tab press "Remove" on it: what does the question say, does the notice read "{name} role removed.", and are both contributors still in their "Contributors" lists and on the published page? Record what is left when one of them was the only contributor, or the primary contact. Control: the same with a user holding the role, and on "Translator". Code: note e.
+**v11** — Live-probed 2026-12-30 on this version (Rule 13; OJS, OMP, OPS; `K5/k5.js`, parts `remove`, `made`): a role a user holds and a default role were refused with the two messages quoted, "Author" held by a user with the first. A role held by contributors alone: the question quoted in Rule 13, then "{name} role removed.", and its contributors were gone from both versions of the published item, the unpublished one, the landing page, the listings and the database. The item whose only contributor held it kept an empty list, no primary contact and an "Authors" section with no name; one added afterwards did not become the primary contact. Part `remove` replays the loss. Code: note e.
 
 <a id="fn-v12"></a>
-**v12** — to drive: on each app, signed out, open a published item whose contributors have different roles, one with two affiliations, one with none, one with a Bio Statement and one unticked under "Publication Lists": is the role printed on the article page, and on neither the book page nor the preprint page? Are the two affiliations in the order of the "Edit" window, with the space before the comma? What stands above the biography? Then read the issue's table of contents, the archive or the catalog, and the search results: names of one role grouped, the role in brackets, and is the unticked contributor there? Code: note h.
+**v12** — Live-probed 2026-12-30 on this version (Rules 8, 14, 15; OJS, OMP, OPS; `K5/k5.js`, parts `reader`, `titles`; `K4/k4.js`, part `tick`), signed out: every contributor in list order, the unticked one included, with the role on the article page only; affiliations in the order of "Edit"; "Author Biographies" for two and "Author Biography" for one, "Tomas Varga, First Univ, Second Univ" and a bare name above the statements. Listings group neighbors of one role; a journal's "Archives" page lists issues with no author line, a preprint server's its preprints with theirs. The unticked contributor in listings is f-a3. Code: note h.
 
 <a id="fn-v13"></a>
-**v13** — to drive: on a press, signed out, read a published book with four and one with five contributors, some with affiliations: the one line joined by "; ", with no role, ROR mark or ORCID icon? In French (Canada), read that page, an Edited Volume with a ticked volume editor, its line in the catalog, and "Add Contributor" in the wizard: which texts show as raw codes? Code: notes f-omp1 and f-omp2.
+**v13** — Live-probed 2026-12-30 on this version (Rules 14, 14a; OMP1, OMP2; OMP; `K5/k5.js`, parts `books`, `edited`): four contributors in blocks with their marks; the fifth turned them into "Quilla Brandt, Alpha Univ, Beta Univ; Tomas Varga, Quayside Harbour Institute; Nadia Okoro; …" with none, and its deletion turned them back; the same on a chapter's page. Five ticked volume editors: "Quilla Brandt; Una Edits (ed), One Univ; Dov Edits; Tia Edits (ed), Three Univ, Four Univ; Kai Edits". In French (Canada): "##submission.authorListSeparator##" between names from the fifth, "##submission.editorName##" for each volume editor, with five or more only for those with an affiliation; the catalog line named the person; "##author.volumeEditor##" and "##author.isVolumeEditor##" in the wizard. Code: notes f-omp1 and f-omp2.
 
 <a id="fn-v14"></a>
-**v14** — to drive: on a journal and a press, assign a reviewer to a submission three times over, "Anonymous Reviewer/Anonymous Author", "Anonymous Reviewer/Disclosed Author" and "Open", accept each, and read what the review pages' requests carry in the browser's network view: is the contributor list empty for the first alone, or for the second too, and full for "Open"? Do the pages name an author in any of them? Code: note l.
+**v14** — Live-probed 2026-12-30 on this version (Rule 17; A48; OJS, OMP; `K1/k1.js`, part `review`), every answer to the reviewer's browser read on the dashboard and all steps, for an accepted and a completed review: under "Anonymous Reviewer/Anonymous Author" none named an author; under "Anonymous Reviewer/Disclosed Author" and "Open" the "View All Submission Details" window's alone, "Quilla Brandt (Author); Tomas Varga (Translator)" between title and abstract, without institutions or addresses. Code: note l.
 
 <a id="fn-v15"></a>
-**v15** — to drive: on each app, give a published item's contributor a Preferred Public Name, export the item with Tools › Import/Export › "Native XML Plugin", import the file, and read the imported item's "Contributors" row and "Edit": is the Preferred Public Name there? Code: note h.
+**v15** — Live-probed 2026-12-30 on this version (Side effects; A49; OJS, OMP, OPS; `K4/k4.js`, part `xml`): the exported file held no Preferred Public Name; the imported item's row and landing page read "Quilla Brandt", the box in "Edit" was empty, and order, roles, affiliations and the primary contact had come over. The landing page's citation tags and, on OJS and OPS, the OAI record named the contributors in list order. Code: note h.
 
 <a id="fn-v16"></a>
-**v16** — to drive: on each app with English and French for submissions, start a French submission as an author whose profile has a name and an affiliation in English only, and an English one: what do the Contributors row and "Edit" show in each language: is the family name missing on the French one, and is the affiliation a typed entry with the English text under French? With ORCID on and an unverified iD on the profile, does "Edit" show it with "(unauthenticated)"? The ORCID half was seen on this version on 2026-12-24 (`lines/stable-3_5_0/shared/playwright/checks/U03-stable-3_5_0/K1/k1.js`, part `contrib`), and the given name alone in OAI records (`lines/stable-3_5_0/shared/playwright/checks/U19-stable-3_5_0/K4/k4.js`). Code: note d.
+**v16** — Live-probed 2026-12-30 on this version (Rule 10; Cross-feature "User profiles and the masthead"; OJS, OMP, OPS; `K1/k1.js`, parts `start`, `profile`): the submitter's row, with "Primary Contact" and the role picked under "Submit As", in the draft just begun; an empty list for a submission begun in an editorial role. A profile affiliation in one language arrived in that language and in the submission's, as a typed entry; an author named in English only arrived in a French submission as "Quilla" on the French screens and "Quilla Brandt" on the English ones; no affiliation and no family name arrived empty. A profile changed after the draft was begun left the draft alone. An unverified iD showed with "(unauthenticated)", a verified one without. Code: note d.
 
 ## Reference — entry points & surfaces
 

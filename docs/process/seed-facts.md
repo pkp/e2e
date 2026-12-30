@@ -647,12 +647,15 @@ validation-variant server (harness.md) covers the config-file settings.
   access-denied page on Settings until a manager ticks the box.
 - {OJS OMP} The Journal manager / Press manager role has no workflow stage, so
   it is never offered in the Participants "Assign" form or under a section's
-  or series' "Editorial Assignments", and its Roles row has no "Edit"; on OPS
+  or series' "Editorial Assignments", and its Roles row has no "Edit" (on
+  `stable-3_5_0` it has "Edit" and "Remove"); on OPS
   "Preprint Server manager" is offered at Production.
 - A new context's contributor roles (and `publicknowledge`'s) are named in the
   primary language only: with French under "Forms" the "Edit Role" window's
   French box is empty ("1/2 languages completed"), without it there is none,
-  so a French page reads "Author". Three apps.
+  so a French page reads "Author". Three apps. On `stable-3_5_0`, where the
+  contributor roles are the Author-level roles of Users & Roles, they are named
+  in every installed language ("Auteur-e").
 - A Site Administrator can be left without a manager role in a scratch
   context: seed `admin` in `users[]` with one more role, end the manager role
   on the admin's own Users & Roles › Edit page ("Remove Role"), and sign in
@@ -747,11 +750,14 @@ validation-variant server (harness.md) covers the config-file settings.
   (its Contributors page reads "No items found."), so its "How to Cite" opens
   with the title.
 - On `stable-3_5_0` a submission seeded through `POST scenarios/submission`
-  stores its contributor with no user group (`authors.user_group_id` empty;
-  the wizard always stores one); publishing it with a verified ORCID iD under
-  the member API then answers 500 in the ORCID work builder (`getUserGroup` on
-  null) and queues no deposit. A script that publishes such a seed on 3.5 sets
-  the contributor's group first. OJS and OPS.
+  stores its contributor with the role "Author". OJS, OMP and OPS.
+- A submission seeded with `submitter: 'admin'` where the Site Administrator
+  holds no author role has no contributor. OJS, OMP and OPS, seen on
+  `stable-3_5_0`.
+- The installation's `admin` has no Country, so a contributor made from that
+  account has none either.
+- {OJS OPS} On `stable-3_5_0` "CRediT Plugin" stands under Settings › Website ›
+  "Plugins" › "Generic Plugins", unticked; OMP has no such plugin.
 - {OPS} A preprint seeded through `POST scenarios/submission`, a draft started
   on screen, and one submitted through the wizard with "Relation status" left
   unanswered hold no relation status at all: the workflow's "Relations" shows
