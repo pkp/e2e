@@ -37,7 +37,7 @@ each red test as `U<nn> S<n>`, and Apps names the apps.
 
 | ID | Signature (what the run shows) | Apps | Configurations | Issue and reproduction | First seen / last confirmed |
 |----|--------------------------------|------|----------------|-------------------------|-----------------------------|
-| C-U50-1 | U50 S5 (Vol. 4 first in "Back Issues"): an issue published after the order was saved goes to the top | OJS | PHP 8.2 MySQL 8.0, PHP 8.2 MariaDB 10.11, PHP 8.3 MySQL 8.0 | [pkp-e2e#1097](https://github.com/pkp/e2e/issues/1097) (U50 A23); `shared/playwright/checks/issues/back-issues-new-issue-on-top-mysql/walk.js` | 2026-11-12 / 2026-11-13 (run 43340246182; `mysql` and `mariadb` lines) |
+| C-U50-1 | U50 S5 (Vol. 4 first in "Back Issues"): an issue published after the order was saved goes to the top | OJS | PHP 8.2 MySQL 8.0, PHP 8.2 MariaDB 10.11, PHP 8.3 MySQL 8.0 | [pkp-e2e#1097](https://github.com/pkp/e2e/issues/1097) (U50 A23); `shared/playwright/checks/issues/back-issues-new-issue-on-top-mysql/walk.js` | 2026-11-12 / 2026-12-30 (run 52649274071; walked on the `mysql` and `mariadb` lines 2026-11-13) |
 
 ## Open regressions — confirmed upstream regressions awaiting a fix
 
@@ -104,6 +104,7 @@ trips.
 - **OJS `ore` U31 S2 "Add Reviewer" still open** (OJS `ore`, once: pkp/ojs PR run [52372246479](https://github.com/pkp/ojs/actions/runs/52372246479), 2026-12-28, ojs 1/3, green on the retry). `ReviewerRequestWindow.all(page)` still counted one window 10 s after the request (its page object, line 601). Not diagnosed. **Watch condition**: a second sighting.
 - **OMP U70 S5 the Catalog Entry form's "The form was not saved because 1 error(s)…" notice not seen** (OMP, once: push run [52520920015](https://github.com/pkp/e2e/actions/runs/52520920015), 2026-12-29, omp 3/3, green on the retry). `entry.notices().getByText(FORM_REFUSED)` found nothing in 10 s (the test's line 762); a notice leaves after five seconds, so a slow read can miss it. Not diagnosed. **Watch condition**: a second sighting.
 - **OPS U10 S2 the visitor's header still in the colour saved before** (OPS, once: a test author's local run on the VM, 2026-12-30, one of 11, the machine heavily loaded). After "#000080" was saved over "#FFFF00", `home.goto()` still showed the yellow header (the suite's line 459; the OJS and OMP suites have the same read). Possible cause, not shown: the browser's stored style sheet (U10 A10), which a slow run keeps for longer. **Watch condition**: a second sighting; then see in the trace whether the visitor's `css?name=stylesheet` came from the browser or from the server.
+- **OJS U26 S12 a deadlock when the editor marks a review complete** (OJS, once: configurations run [52649274071](https://github.com/pkp/e2e/actions/runs/52649274071), 2026-12-30, PHP 8.2 MariaDB, ojs 1/3, green on the retry). `markReviewComplete()` (`ReviewStagePages.js:1075`, from the spec's line 1294) found no "The review has been marked as complete.": the second `POST …/reviewAssignments/13/consider` answered 500 and the page showed an "Error" window with `1213 Deadlock … delete from notifications where assoc_type = 517 and assoc_id = 13 and user_id = 7 and type = 16777227`. A `POST …/_test/scenarios/submission` was running on another worker at that moment (00:56:22.8 to 00:56:23.5, the request at 00:56:23.3), so the likely other side is that build's one transaction, as in "OMP U41 S6's contributor list 'Order' button not found" below; not shown, because the job was green and kept no "Database log" (it does since the same day). **Watch condition**: a second 1213 on `notifications`; then read both sides in "Database log" and say whether the build or a person's request holds the lock.
 - **OPS U22 S5 the user menu read as a link on the server's home page** (OPS). Red at both tries in push run [51425225575](https://github.com/pkp/e2e/actions/runs/51425225575) (2026-12-23), green in every run before it. **Diagnosed and fixed 2026-12-24** (housekeeping): a race in the test's own flow. Since pkp/ops `314c239770` (2026-11-12) the default theme's script swaps the user menu's link for a button once it runs, and `MySubmissionsPage.expectServerHome()` waited for the link, so the test passed only when it read the page before the script. It reads the button now: 6 of 6 green. No other page object on `main` reads the menu as a link. **Watch condition**: any new sighting.
 
 - **OJS U28 S8 the unanswered radio group's "This field is required." out of view** (OJS). `toBeInViewport()` on the group's mark timed out at "viewport ratio 0". Flaky in push runs [50627253431](https://github.com/pkp/e2e/actions/runs/50627253431), [50630522194](https://github.com/pkp/e2e/actions/runs/50630522194), [50741763124](https://github.com/pkp/e2e/actions/runs/50741763124); red at both tries in [50745766623](https://github.com/pkp/e2e/actions/runs/50745766623) and [50789635543](https://github.com/pkp-e2e-bot/e2e/actions/runs/50789635543) (2026-12-20 and 21). **Diagnosed and fixed 2026-12-22** (housekeeping, `.reports/flake-1222/u28s8/`): 300 ms after "OK" the legacy confirmation's teardown puts the focus back on "Submit Review", which undid the test's scroll up to the group. `ReviewWizardPage.answerSubmitConfirm()` waits the teardown out, for every caller (U28 on OJS and OMP, OJS U05): 12 of 12 red under the lever before, 0 of 12 after. The `ore` copy of the page object is unchanged, its S8 not holding the step. **Watch condition**: any new sighting.
@@ -1271,8 +1272,10 @@ trips.
   (2026-12-26: OJS U04 S11 and S12, serial, `DELETE FROM journal_settings`, and U18 S8 outside a serial file,
   ojs 1/3, `UPDATE journals SET seq`) and [52198014190](https://github.com/pkp/e2e/actions/runs/52198014190)
   (2026-12-28: OJS U04 S11, serial, ojs 3/3, `DELETE FROM journal_settings`) and [52421429916](https://github.com/pkp/e2e/actions/runs/52421429916)
-  (2026-12-29: OMP U04 S11, serial, omp 1/3). The run's "Database log" step holds both sides of each
-  deadlock. **Watch condition**: a red on both tries, or a sighting on
+  (2026-12-29: OMP U04 S11, serial, omp 1/3) and [52649274071](https://github.com/pkp/e2e/actions/runs/52649274071)
+  (2026-12-30: OJS U04 S8 and S12, ojs 2/3, and OMP U04 S12, omp 1/3, all serial, `DELETE FROM journal_settings` and
+  `press_settings`; OJS U15 S7, serial, ojs 1/3, `UPDATE journals SET seq`). The run's "Database log" step holds both
+  sides of each deadlock, in green jobs too since 2026-12-30. **Watch condition**: a red on both tries, or a sighting on
   the usual configuration.
 
 - **U12 S6's site "Settings" side tab not selected after "must be enabled"** (OJS and OPS, solo).
@@ -1835,7 +1838,7 @@ trips.
   S4 twice (PHP 8.2 MariaDB, PHP 8.3 MySQL), S5 (PHP 8.2 PostgreSQL) and S6 (PHP 8.2 MySQL), and S4
   (52588037850, the PR review of pkp/pkp-lib#12934), S13 (52594783594) and S4 and S13 (52595583889, the same
   review); then S6 and S4 (pkp/ojs hook runs 52372219683 and 52387749538, 2026-12-28), S4 (52626919473, 2026-12-29) and
-  S4 (52656405303, 2026-12-30), all green on the retry. A U76 S13 red with
+  S4 (52656405303, and the configurations run 52649274071, PHP 8.2 MariaDB, 2026-12-30), all green on the retry. A U76 S13 red with
   `1213 Deadlock` in its seed is "A serial file's seeding deadlocks on MySQL and MariaDB", not this.
   **Watch condition**: a U76 first-attempt red whose worker log has none of these messages, or any red at
   both tries.
