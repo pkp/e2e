@@ -26,7 +26,8 @@ const USAGE = `usage: npm run hk -- <subcommand>
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -45,7 +46,16 @@ const [cmd, ...args] = process.argv.slice(2);
 const gh = (...a) => execFileSync('gh', a, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
 const ghJson = (...a) => JSON.parse(gh(...a));
 // One JSON value per line, as `gh api --paginate --jq` prints a list.
-const ghLines = (...a) => gh(...a).split('\n').filter(Boolean).map((l) => JSON.parse(l));
+const jsonLines = (text) => text.split('\n').filter(Boolean).map((l) => JSON.parse(l));
+const ghLines = (...a) => jsonLines(gh(...a));
+// The same reads for a command that makes hundreds of them, eight at a time.
+const ghAsync = async (...a) => (await promisify(execFile)('gh', a, { encoding: 'utf8', maxBuffer: 1 << 28 })).stdout;
+async function eachOf(list, work, jobs = 8) {
+    const out = new Array(list.length);
+    let next = 0;
+    await Promise.all(Array.from({ length: jobs }, async () => { while (next < list.length) { const i = next++; out[i] = await work(list[i]); } }));
+    return out;
+}
 
 // --- The reports -----------------------------------------------------------
 
@@ -273,34 +283,35 @@ function cmdCopies() {
 
 // --- resolved --------------------------------------------------------------
 
-function cmdResolved() {
+async function cmdResolved() {
     const out = { walk: [], open: [], maintainer: [] };
-    for (const r of reports()) {
-        // The copy is the reference the words "the team's copy" follow.
-        // A report written from a pkp-lib issue names that issue the same way, as "this report's origin".
-        const [tag] = sameBug(r.upstream);
-        if (!tag) continue;
+    // The copy is the reference the words "the team's copy" follow.
+    // A report written from a pkp-lib issue names that issue the same way, as "this report's origin".
+    const copied = reports().map((r) => ({ r, tag: sameBug(r.upstream)[0] })).filter((c) => c.tag);
+    const found = await eachOf(copied, async ({ r, tag }) => {
         const [repo, n] = tag.split('#');
-        const copy = ghJson('api', `repos/${repo}/issues/${n}`, '--jq', '{state, reason: .state_reason, merged: .pull_request.merged_at, pr: (.pull_request != null)}');
+        const copy = JSON.parse(await ghAsync('api', `repos/${repo}/issues/${n}`, '--jq', '{state, reason: .state_reason, merged: .pull_request.merged_at, pr: (.pull_request != null)}'));
         // The PRs that reference the copy: those whose text names it, and those
         // that carry a pkp commit naming it (a fix often cites the issue only there).
-        const events = ghLines('api', `repos/${repo}/issues/${n}/timeline`, '--paginate', '--jq',
+        const events = jsonLines(await ghAsync('api', `repos/${repo}/issues/${n}/timeline`, '--paginate', '--jq',
             '.[] | if .event == "cross-referenced" and .source.issue.pull_request'
             + ' then {url: .source.issue.html_url, state: .source.issue.state, merged: .source.issue.pull_request.merged_at}'
-            + ' elif .event == "referenced" and .commit_url then {commit: .commit_url} else empty end');
+            + ' elif .event == "referenced" and .commit_url then {commit: .commit_url} else empty end'));
         const commits = [...new Set(events.map((e) => (e.commit || '').match(/repos\/(pkp\/[\w.-]+\/commits\/[0-9a-f]+)$/)?.[1]).filter(Boolean))];
-        const prs = events.filter((e) => e.url).concat(commits.flatMap((c) => ghLines('api', `repos/${c}/pulls`, '--jq',
-            '.[] | {url: .html_url, state, merged: .merged_at}')));
+        const prs = events.filter((e) => e.url);
+        for (const c of commits) prs.push(...jsonLines(await ghAsync('api', `repos/${c}/pulls`, '--jq', '.[] | {url: .html_url, state, merged: .merged_at}')));
         const name = (p) => p.url.replace(/^https:\/\/github\.com\/(.+)\/pull\/(\d+)$/, '$1#$2');
         const merged = [...new Set(prs.filter((p) => p.merged).map(name))];
         const open = [...new Set(prs.filter((p) => p.state === 'open').map(name))];
         const prText = `merged PRs: ${merged.join(', ') || 'none'}; open PRs: ${open.join(', ') || 'none'}`;
         const line = (what) => `${r.file}: ${repo}#${n} ${what}; ${prText}`;
-        if (copy.state === 'open') out.open.push(line('open'));
-        else if (copy.pr ? copy.merged && !open.length : copy.reason === 'completed' && merged.length && !open.length) {
-            out.walk.push(line(copy.pr ? 'a merged PR' : 'closed as completed'));
-        } else out.maintainer.push(line(copy.pr ? 'a closed PR' : `closed as ${(copy.reason || 'unknown').replace('_', ' ')}`));
-    }
+        if (copy.state === 'open') return ['open', line('open')];
+        if (copy.pr ? copy.merged && !open.length : copy.reason === 'completed' && merged.length && !open.length) {
+            return ['walk', line(copy.pr ? 'a merged PR' : 'closed as completed')];
+        }
+        return ['maintainer', line(copy.pr ? 'a closed PR' : `closed as ${(copy.reason || 'unknown').replace('_', ' ')}`)];
+    });
+    for (const [group, text] of found) out[group].push(text);
     const section = (title, lines) => (lines.length ? `${title}\n${lines.map((l) => `  ${l}`).join('\n')}\n` : '');
     process.stdout.write(section('Ready to check on main, walk and retire', out.walk)
         + section('To the maintainer, change nothing', out.maintainer)
@@ -601,4 +612,4 @@ function cmdBrief() {
 
 const commands = { issues: cmdIssues, copies: cmdCopies, resolved: cmdResolved, related: cmdRelated, file: cmdFile, rulings: cmdRulings, reviews: cmdReviews, swept: cmdSwept, brief: cmdBrief };
 if (!commands[cmd]) { console.error(USAGE); process.exit(cmd ? 1 : 0); }
-try { commands[cmd](); } catch (e) { console.error(String(e.stderr || '').trim() || e.message); process.exit(1); }
+try { await commands[cmd](); } catch (e) { console.error(String(e.stderr || '').trim() || e.message); process.exit(1); }

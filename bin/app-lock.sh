@@ -105,5 +105,10 @@ trap 'ended=143; killtree "$cmd"' TERM INT HUP
 wait "$cmd" && rc=0 || rc=$?
 while kill -0 "$cmd" 2>/dev/null; do wait "$cmd" && rc=0 || rc=$?; done
 [ -z "$ended" ] || rc=$ended
+# A trial whose revert did not run (a trap started from another folder) would leave every fleet on patched code.
+if [ "$mode" = exclusive ] && ! (cd "$root" && node bin/try-fix.js status ${apps//,/ }) >&2; then
+  echo "[applock] a fix is still applied to $apps: revert it now, from $root, under the exclusive lock" >&2
+  [ "$rc" -ne 0 ] || rc=1
+fi
 for h in "${held[@]}"; do rm -f "$h"; done
 exit $rc

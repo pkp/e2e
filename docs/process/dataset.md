@@ -19,7 +19,9 @@ what the team's installs hold (harness.md "Dataset fleets").
   it; the tables below say which pkp/datasets commit they were read from.
 - Sign in by username: every user's password is the username twice
   (`dbarnes` / `dbarnesdbarnes`); the site administrator is `admin` /
-  `admin`. Pick the user by role from the tables below: `dbarnes` is the
+  `admin`. Editors, managers and assistants, and the reviewers of the
+  editorial staff, have names and affiliations in English and French;
+  authors, invited reviewers and `admin` in English only. Pick the user by role from the tables below: `dbarnes` is the
   editor (a manager-level group, so every submission is open to him;
   assigned to all of OJS's, a few of OMP's, none of OPS's), `rvaca` the
   manager, `dbuskins`, `sberardo`, `minoue` section editors (series

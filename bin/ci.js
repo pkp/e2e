@@ -129,11 +129,19 @@ function homeCommit(ref) {
 
 /** Push a commit to the runner as ci/<sha>, with the runner's login. */
 function pushToRunner(sha) {
-    execFileSync('git', [
+    const push = () => execFileSync('git', [
         '-c', 'credential.https://github.com.helper=',
         '-c', 'credential.https://github.com.helper=!gh auth git-credential',
         'push', '-q', '--force', `https://github.com/${RUNNER_REPO}.git`, `${sha}:refs/heads/ci/${sha}`,
     ], {cwd: REPO_ROOT, env: ghEnv(RUNNER_REPO), stdio: ['ignore', 'inherit', 'inherit']});
+    try {
+        push();
+    } catch {
+        // Two dispatches of one commit in the same second: the other push took the ref ("cannot lock ref").
+        // The branch stands by now, so this push has nothing to do; any other failure fails again.
+        sleep(3000);
+        push();
+    }
 }
 
 /** Delete a ci/<sha> branch of the runner; one already gone is no error. */

@@ -822,9 +822,11 @@ npm run fleet-prep -- --feature sync --apps ojs [--reset]   # instead, on a cold
 PROBE_FEATURE=U03 PROBE_AGENT=g1 node bin/probe.js all my-probe.js   # or ojs|omp|ops; ONLY=ojs,omp narrows
 ```
 
-`all` drives the apps one after another; a phase with long timed waits
-runs as three processes at once instead (`… probe.js ojs`, `omp`, `ops`),
-which keep apart: each app has its own servers and record files.
+`all` drives the apps one after another. Independent runs (one per app;
+parts of a script, `PART=`, that each seed their own context) go side by
+side through `bin/par.sh <jobs file>`, which keeps one cap on runs, memory
+and load for every agent of the slot. The apps keep apart: each has its
+own servers and record files.
 
 A measure of layout (a zoom, a narrow window, a header that wraps) needs
 people with an ordinary first and last name: a seeded user's name is its
@@ -975,7 +977,8 @@ it has a folder under `lines/`).
 - `shot(page, name)`: a full-page PNG, named the same way. A full-page
   capture closes open menus and popups (TinyMCE's), restarts a canvas
   chart's animation and draws the scrolled-out part as if in the window:
-  `{viewport: true}` takes the window alone.
+  `{viewport: true}` takes the window alone. Taken with the caret in a
+  formatted text box it swallows the next press: press elsewhere first.
 - `outFile(name)`: names a file the script writes itself (a state file,
   an export) the same way. `PROBE_RUN=r1` puts the run in all three names
   (`<name>-r1-<app>`), so two runs at once keep apart.
