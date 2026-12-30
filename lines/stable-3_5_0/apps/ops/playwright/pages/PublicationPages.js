@@ -1,71 +1,39 @@
 // @ts-check
 /**
- * @file playwright/pages/PublicationPages.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/pages/PublicationPages.js
  *
- * OPS-local Page Object and flow helpers for the Publication metadata
- * feature (spec: docs/specs/U40-publication-metadata.md). App-local by
- * design (PRINCIPLES M1) — nothing here touches the shared POMs.
+ * OPS page objects and helpers for the pages of the workflow's "Preprint"
+ * group and for posting (specs: lines/stable-3_5_0/docs/specs/
+ * U40-publication-metadata.md and U49-publish-schedule-and-versions.md).
+ * Some fifteen suites call this file.
  *
- * Surfaces:
- * - PublicationScreen — the workflow's Publication-area pages, reached
- *   through the OPS workflow nav group labeled "Preprint" (spec Rule 1):
- *   "Title & Abstract", "Metadata", "Data", "Permissions & Disclosure",
- *   each headed "Preprint: {entry}". Carries the form-field addressing
- *   (FieldBase compileId: `{formId}-{name}-control[-{locale}]`, TinyMCE
- *   iframes at `{controlId}_ifr`), the Save flow bounded by the
- *   publications API + the "Saved" status (patterns.md locator pitfall on the "Saved" status), the
- *   locked-field "Override" affordance (Rule 11), and the "Current
- *   Submission Language" readout with its "Change" panel (Rule 13).
- * - postPreprint / unpostPreprint — the Production stage screen's "Post"
- *   (legacy "Post the preprint" modal wrapping the OPS PublishForm) and
- *   "Unpost" (confirm dialog "Are you sure you don't want this to be
- *   posted?").
- * - openPublicationPage / statusReadout / createNewVersion /
- *   openEditAssignment — a Publication page by address (workflowMenuKey),
- *   the header's "Status:" readout, the "Create New Version" button's
- *   question and a participant's "Edit Assignment" window (Rule 2's
- *   "Allow this person to make changes to the publication…" box); added
- *   2026-09-09 for scenario 3's new-version and after-unpost legs.
- * - Added 2026-09-15 (the coverage revision): the form's refusal readouts
- *   (`fieldError`, `errorSummary`, `goToErrorButton`), the Abstract's word
- *   counter (`wordLimit`, `wordLimitErrorMark`), the published-version
- *   warning (`publishedWarning`), `setEditAssignmentPermission` (Rule 2's
- *   box saved through "OK"), `watchPublicationSaves` (a request watcher for
- *   "nothing is sent" claims), `metadataUpdatedLogCount` (the Activity
- *   Log's "Submission metadata updated" lines), `addDiscussion` (the
- *   discussions panel's form, the mail the suite causes as its Mailpit
- *   positive control; `sendMailControl` opens it on a scratch server of
- *   its own, 2026-09-26), `licenseBlock` (the landing page's "License" block)
- *   and `expectPrecedes` (a DOM-order read for "in that order" claims).
- * - The preprint page's date line and "Versions" list (`preprintDateLine`,
- *   `preprintVersionsList`), its version head and outdated-version notice
- *   (`expectVersionHead`, `outdatedNotice`), for U49.
- * - Added 2026-11-12 (U40's revision): the "Metadata" page's Keywords
- *   suggestion list (`keywordsField`, `typeKeywordForSuggestions`,
- *   `clearKeywordBox`; Rule 7b), each read bounded by the list's own
- *   `api/v1/vocabs` fetch.
- * - Added 2026-11-17 (U22's revision): `saveDatePosted` ("Date Posted"
- *   on "Preprint entry", saved) and `postPreprint`'s `after` option, for
- *   the author list's scheduling leg.
- * - Added 2026-12-02 (U49's revision): `pressPreview`, the publishing
- *   controls' "Preview" pressed and the version address it opens.
- * - 2026-12-24 (U49 on this version): the "Post the preprint" window in two
- *   steps (`openPostWindow`, `confirmPost`), the red dialogs of "Unpost"
- *   and "Unschedule" (`unpostPreprint`, `unschedulePreprint`), the "Create
- *   New Version" question (`openNewVersionDialog`, `createNewVersion`),
- *   "Relations" answered (`saveRelation`) and `PublicationScreen`'s refused
- *   save (`saveRefused`) and box labels (`expectFieldLabels`).
- *
- * Labels are the live locale strings (ops + lib/pkp locale/en/*.po at the
- * pinned commits); DOM shapes from lib/ui-library WorkflowPublicationForm /
- * FieldBase / FieldText / FieldRichTextarea, confirmed against the running
- * OPS fleet while this suite was built (2026-08-28).
+ * - `PreprintScreen` (U40): the shared `WorkflowPage` with the three
+ *   publication forms and the language panel the apps share
+ *   (`PublicationMetadataPages.js`), and what a preprint server adds around
+ *   them: posting and taking back, the two banners of a posted version, the
+ *   pages with or without the language readout, the Activity Log's lines
+ *   counted.
+ * - `PreprintPage` (U40): the preprint's public page as far as the abstract,
+ *   the "License" block (which holds the copyright line too) and the data
+ *   availability statement go.
+ * - `PublicationScreen`: the same forms by form id and field name, for the
+ *   suites that fill one box and save it; its refused save (`saveRefused`)
+ *   and box labels (`expectFieldLabels`).
+ * - Posting: `openPostWindow`, `confirmPost`, `postPreprint`,
+ *   `unpostPreprint`, `unschedulePreprint`, `saveDatePosted`,
+ *   `openNewVersionDialog`, `createNewVersion`, `pressPreview`,
+ *   `saveRelation`, `statusReadout`.
+ * - `openWorkflow`, `openPublicationPage`, `setEditAssignmentPermission`,
+ *   `saveSettingsPanel`, `keywordsField`, and the public page's date line,
+ *   "Versions" list, version head and outdated-version notice.
  */
 const {expect} = require('@playwright/test');
 const {waitForJQueryIdle} = require('../support/legacy.js');
+const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
+const {withPublicationForms} = require('../../../../shared/playwright/pages/PublicationMetadataPages.js');
+const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {workflowAddress} = require('../../../../shared/playwright/support/workflow-address.js');
 const {waitForEditorReady} = require('../../../../shared/playwright/support/richtext.js');
-const {termSuggestionsApplied} = require('../../../../shared/playwright/support/term-suggestions.js');
 
 /**
  * Open a submission's workflow panel straight by URL (editorial or author
@@ -103,7 +71,7 @@ exports.PublicationScreen = class PublicationScreen {
      * Open a Publication page from an open workflow panel and wait for its
      * "Preprint: {entry}" heading. The "Preprint" group is expanded by
      * default — clicking it would COLLAPSE it, so it is only clicked when
-     * the entry is hidden (same guard as FundingPages).
+     * the entry is hidden.
      *
      * @param {string} name nav entry ("Title & Abstract", "Metadata", …)
      */
@@ -117,17 +85,6 @@ exports.PublicationScreen = class PublicationScreen {
         await entry.click();
         await expect(
             this.page.getByRole('heading', {name: `Preprint: ${name}`})
-        ).toBeVisible({timeout: 30_000});
-    }
-
-    /** Open the workflow's Production stage screen (OPS's one stage,
-     * editorial view only — the author view has none). Arrival is judged on
-     * the stage's Participants panel (the OPS workflow panel carries no
-     * "Workflow:" heading — apps/ops MySubmissionsPage note). */
-    async openProductionStage() {
-        await this.navLink('Production').click();
-        await expect(
-            this.page.locator('[data-cy="participant-manager"]')
         ).toBeVisible({timeout: 30_000});
     }
 
@@ -181,49 +138,12 @@ exports.PublicationScreen = class PublicationScreen {
         );
     }
 
-    /** Read a rich-text field's stored HTML through the TinyMCE API
-     * (server-rendered values never reach the backing textarea —
-     * patterns.md). */
-    async readRichText(formId, name, locale = null) {
-        const id = this.controlId(formId, name, locale);
-        // Under load the editor can answer this read before its serializer
-        // exists and getContent() throws a TypeError from inside TinyMCE
-        // (ci-triage "A rich-text read thrown inside the editor under
-        // load", U40 S2, three sightings): wait for the editor's
-        // initialized flag and retry the read, bounded. A missing editor
-        // still reads as undefined, as before.
-        let lastError;
-        for (let attempt = 0; attempt < 20; attempt++) {
-            try {
-                return await this.page.evaluate((fieldId) => {
-                    // @ts-ignore tinymce is the page's global
-                    const editor = window.tinymce?.get(fieldId);
-                    if (!editor) return undefined;
-                    if (!editor.initialized) throw new Error('editor not initialized');
-                    return editor.getContent();
-                }, id);
-            } catch (error) {
-                lastError = error;
-                await this.page.waitForTimeout(500);
-            }
-        }
-        throw lastError;
-    }
-
     /** The field wrapper element around a control (label, description,
      * Override button live here). */
     fieldWrapper(formId, name, locale = null) {
         return this.page
             .locator('.pkpFormField')
             .filter({has: this.page.locator(`#${this.controlId(formId, name, locale)}`)});
-    }
-
-    /** A locked field's "Override" button (Rule 11). */
-    overrideButton(formId, name, locale = null) {
-        return this.fieldWrapper(formId, name, locale).getByRole('button', {
-            name: 'Override',
-            exact: true,
-        });
     }
 
     /** The open page's Save button (one form per page — Rule 1). */
@@ -293,54 +213,6 @@ exports.PublicationScreen = class PublicationScreen {
      * errors."), rendered under the form after a refused save. */
     errorSummary() {
         return this.page.getByText(/Please correct (one|\d+) errors?\./);
-    }
-
-    /** The summary's "Go to {Field}: {message}" button for one field. */
-    goToErrorButton(fieldLabel) {
-        return this.page.getByRole('button', {name: new RegExp(`^Go to ${fieldLabel}`)});
-    }
-
-    /** The rich-text field's "Word Count: {n}/{limit}" readout (present
-     * only when the section sets a limit — Rule 5). */
-    wordLimit(formId, name, locale = null) {
-        return this.fieldWrapper(formId, name, locale).locator(
-            '.pkpFormField--richTextarea__wordLimit'
-        );
-    }
-
-    /** The counter's error mark, an inline icon rendered only while the
-     * count is over the limit (FieldRichTextarea `icon="Error"`). */
-    wordLimitErrorMark(formId, name, locale = null) {
-        return this.wordLimit(formId, name, locale).locator('svg');
-    }
-
-    /** The editorial banner on a published version's pages (Rule 8; the
-     * "Warning:" prefix is a sibling element, so the sentence is matched). */
-    publishedWarning() {
-        return this.page.getByText(
-            'This version has been published. Editing it may impact the published content.'
-        );
-    }
-
-    /** The "Current Submission Language: {language}" readout (Rule 13a).
-     * The label and the language name are sibling spans — return their
-     * wrapping element so text assertions see both. */
-    languageReadout() {
-        return this.page
-            .getByText('Current Submission Language:')
-            .locator('xpath=..');
-    }
-
-    /** The readout's "Change" button. */
-    changeLanguageButton() {
-        return this.page.getByRole('button', {name: 'Change', exact: true});
-    }
-
-    /** The "Change Submission Language For" side panel (Rule 13b). */
-    changeLanguagePanel() {
-        return this.page
-            .locator('[data-cy="active-modal"]')
-            .filter({has: this.page.getByText('Change Submission Language For')});
     }
 };
 
@@ -692,8 +564,6 @@ async function openEditAssignment(page, displayName) {
     return modal;
 }
 
-exports.openEditAssignment = openEditAssignment;
-
 /**
  * Set a participant's "Allow this person to make changes to the
  * publication…" box (Rule 2) through the open stage screen's "Edit
@@ -721,181 +591,9 @@ async function setEditAssignmentPermission(page, displayName, allowed) {
 exports.setEditAssignmentPermission = setEditAssignmentPermission;
 
 /**
- * Watch the page for publication saves (the tunneled PUT: a POST to
- * `…/publications/{id}`), for "nothing is sent" claims: a refusal made in
- * the browser adds no entry, and the next accepted save adds one — the
- * positive control of the same watcher. `stop()` detaches the listener.
- *
- * @param {import('@playwright/test').Page} page
- * @returns {{seen: string[], stop: () => void}}
- */
-function watchPublicationSaves(page) {
-    const seen = [];
-    const listener = (request) => {
-        if (request.method() === 'POST' && /\/publications\/\d+/.test(request.url())) {
-            seen.push(request.url());
-        }
-    };
-    page.on('request', listener);
-    return {seen, stop: () => page.off('request', listener)};
-}
-
-exports.watchPublicationSaves = watchPublicationSaves;
-
-/**
- * Open the workflow header's "Activity Log", count its "Submission
- * metadata updated" lines and close it again (Rule 4 / Side effects: one
- * line per accepted save, none for a refusal). The grid is read once its
- * rows have landed (a seeded submission always carries its submit lines).
- *
- * @param {import('@playwright/test').Page} page
- * @returns {Promise<number>}
- */
-async function metadataUpdatedLogCount(page) {
-    await page.getByRole('button', {name: 'Activity Log', exact: true}).click();
-    const logModal = page.locator('[data-cy="active-modal"]').last();
-    await expect(logModal.getByText('Activity Log & Notes')).toBeVisible({timeout: 30_000});
-    await waitForJQueryIdle(page);
-    await expect(logModal.locator('tr.gridRow').first()).toBeVisible({timeout: 30_000});
-    const count = await logModal.getByText('Submission metadata updated').count();
-    await logModal.getByRole('button', {name: 'Close'}).first().click();
-    // The workflow panel is itself an active-modal, so the log's closing
-    // is judged on its own title leaving.
-    await expect(page.getByText('Activity Log & Notes')).toHaveCount(0, {timeout: 30_000});
-    return count;
-}
-
-exports.metadataUpdatedLogCount = metadataUpdatedLogCount;
-
-/**
- * Open the workflow header's "Activity Log", read its row count and its
- * "Submission metadata updated" count, and close it again: the "no new
- * entry" reads of U41 (a contributor add, edit or delete writes nothing;
- * "Set Primary Contact" writes one "Submission metadata updated" line, the
- * positive control). Same opener as `metadataUpdatedLogCount`; added
- * 2026-09-16.
- *
- * @param {import('@playwright/test').Page} page
- * @returns {Promise<{rows: number, metadataUpdated: number}>}
- */
-async function activityLogCounts(page) {
-    await page.getByRole('button', {name: 'Activity Log', exact: true}).click();
-    const logModal = page.locator('[data-cy="active-modal"]').last();
-    await expect(logModal.getByText('Activity Log & Notes')).toBeVisible({timeout: 30_000});
-    await waitForJQueryIdle(page);
-    await expect(logModal.locator('tr.gridRow').first()).toBeVisible({timeout: 30_000});
-    const rows = await logModal.locator('tr.gridRow').count();
-    const metadataUpdated = await logModal.getByText('Submission metadata updated').count();
-    await logModal.getByRole('button', {name: 'Close'}).first().click();
-    await expect(page.getByText('Activity Log & Notes')).toHaveCount(0, {timeout: 30_000});
-    return {rows, metadataUpdated};
-}
-
-exports.activityLogCounts = activityLogCounts;
-
-/**
- * Add a discussion from the open stage screen's "Production Tasks &
- * Discussions" panel: a "Name", the listed participants' boxes (the
- * creator's own box arrives ticked; the form refuses a save with fewer
- * than two, "At least two participants are required for a discussion.",
- * so at least one other is named; every other participant is left as it
- * is), a message, "Save" (`POST …/submissions/{id}/tasks`). Each ticked
- * participant, the creator included, receives the discussion email, which
- * is the mail this suite causes as the positive control of its Mailpit
- * absence reads (PRINCIPLES A8; U05's form, verified there).
- *
- * @param {import('@playwright/test').Page} page
- * @param {{name: string, message: string, participants: string[]}} options
- *   `participants`: usernames whose boxes are ticked besides the creator's
- */
-async function addDiscussion(page, {name, message, participants}) {
-    const panel = page.locator('[data-cy="discussion-manager"]').first();
-    await expect(
-        panel.getByRole('heading', {name: 'Production Tasks & Discussions'})
-    ).toBeVisible({timeout: 30_000});
-    await panel.getByRole('button', {name: 'Add', exact: true}).click();
-    const modal = page
-        .locator('[data-cy="active-modal"]')
-        .filter({has: page.locator('input[name="title"]')});
-    await modal.locator('input[name="title"]').fill(name);
-    for (const username of participants) {
-        const box = modal.getByRole('checkbox', {name: new RegExp(username)});
-        await expect(box).toBeVisible({timeout: 30_000});
-        await box.check();
-    }
-    const body = modal.frameLocator('iframe').first().locator('body');
-    await body.click();
-    await body.fill(message);
-    const saved = page.waitForResponse(
-        (r) => r.request().method() === 'POST' && /\/submissions\/\d+\/tasks$/.test(r.url()),
-        {timeout: 30_000}
-    );
-    await modal.getByRole('button', {name: 'Save', exact: true}).click();
-    const response = await saved;
-    expect(response.ok(), `discussion save answered ${response.status()}`).toBe(true);
-    await expect(modal).toHaveCount(0, {timeout: 30_000});
-}
-
-exports.addDiscussion = addDiscussion;
-
-/**
- * The mailbox's positive control (PRINCIPLES A8) on state no other test
- * reads: a scratch server of its own (`{tag}mc`) with a throwaway Preprint
- * Server Manager and a spare Author; the manager opens a discussion on the
- * spare's preprint with the spare's box ticked (`addDiscussion`), whose
- * copy reaches the spare. Returns the `afterControl` for
- * `pkpMail.expectNone`. The roster stays out of it on purpose: a
- * discussion leaves every ticked participant, its creator included, an
- * unread Tasks item (lib/pkp `EditorialTaskController` NEW_QUERY), and
- * *Navigation menus & site chrome* S2 reads `manager.maya`'s Tasks number
- * on the seeded server (flake-s26 fixAD).
- *
- * @param {{asUser: (username: string) => Promise<import('@playwright/test').BrowserContext>, api: any, tag: string}} options
- *   `api`: the suite's `opsApi`; `tag`: the test's own seed tag
- * @returns {Promise<{to: string, subject: string}>}
- */
-async function sendMailControl({asUser, api, tag}) {
-    const control = `${tag}mc`;
-    const manager = `${control}mg`;
-    const spare = `${control}x`;
-    await api.createContext({
-        tag: control,
-        users: [
-            {username: manager, givenName: 'Mona', familyName: 'Manager', email: `${manager}@mail.test`, roles: ['manager']},
-            {username: spare, givenName: 'Xena', familyName: 'Spare', email: `${spare}@mail.test`, roles: ['author']},
-        ],
-    });
-    const {submissionId} = await api.createSubmission({tag: control, context: control, submitter: spare, title: `Preprint ${control}`});
-    const page = await (await asUser(manager)).newPage();
-    const discussion = `Control ${tag}`;
-    await openWorkflow(page, control, submissionId);
-    await new exports.PublicationScreen(page).openProductionStage();
-    await addDiscussion(page, {name: discussion, message: `Control message ${tag}.`, participants: [spare]});
-    await page.close();
-    return {to: `${spare}@mail.test`, subject: discussion};
-}
-
-exports.sendMailControl = sendMailControl;
-
-/**
- * The landing page's "License" block (`.item.copyright`, Rule 15): the
- * "License" heading, then with a Creative Commons address the
- * "Copyright (c) {year} {holder}" line and the badge, with any other
- * address a link labelled with the statement (or "License"), and the
- * server's License Terms last.
- *
- * @param {import('@playwright/test').Page} page
- */
-function licenseBlock(page) {
-    return page.locator('.item.copyright');
-}
-
-exports.licenseBlock = licenseBlock;
-
-/**
  * Assert `first` comes before `second` in document order (an "after
  * Abstract" field, a "Data Availability Statement" block above the
- * "Funding Statement" one). Both locators must resolve to one element.
+ * "License" one). Both locators must resolve to one element.
  *
  * @param {import('@playwright/test').Locator} first
  * @param {import('@playwright/test').Locator} second
@@ -975,53 +673,179 @@ function keywordsField(page) {
 
 exports.keywordsField = keywordsField;
 
-/**
- * Type a term into the open "Metadata" page's Keywords box without pressing
- * Enter, resolved once the suggestion list's own fetch for that term
- * (`GET api/v1/vocabs?…&term=<term>`) has answered (Rule 7b; the list is
- * fetched a quarter of a second after typing stops) and the page has
- * applied the answer to the list (`termSuggestionsApplied`, a further
- * quarter of a second; a box emptied before that gets the answer back as
- * a list under the empty box, flake diagnosis 2026-11-27 u40s2, which
- * `clearKeywordBox()` relies on). Returns the list's
- * options (the typed text first, then the suggestions) and the names the
- * fetch answered.
- *
- * @param {import('@playwright/test').Page} page
- * @param {string} term
- * @returns {Promise<{options: import('@playwright/test').Locator, answered: string[]}>}
- */
-async function typeKeywordForSuggestions(page, term) {
-    const field = keywordsField(page);
-    const box = field.getByRole('combobox', {name: 'Keywords'});
-    const fetched = page.waitForResponse(
-        (r) => {
-            const url = new URL(r.url());
-            return url.pathname.endsWith('/vocabs') && url.searchParams.get('term') === term;
-        },
-        {timeout: 30_000}
-    );
-    await box.click();
-    await box.fill(term);
-    const response = await fetched;
-    expect(response.ok(), `the suggestion fetch answered ${response.status()}`).toBe(true);
-    const answered = (await response.json()).map((entry) => entry.name);
-    await termSuggestionsApplied(page);
-    return {options: field.getByRole('option'), answered};
-}
+/** The banner over a posted version: the editor's (Rule 8) and the Author's (Rule 9). */
+const POSTED_WARNING = 'Warning: This version has been published. Editing it may impact the published content.';
+const POSTED_LOCK = 'This version has been posted and can not be edited.';
 
-exports.typeKeywordForSuggestions = typeKeywordForSuggestions;
+/** A preprint's workflow panel with its publication forms, posting and versions. */
+exports.PreprintScreen = class PreprintScreen extends withPublicationForms(WorkflowPage) {
+    /**
+     * @param {import('@playwright/test').Page} page
+     * @param {string} contextPath
+     */
+    constructor(page, contextPath) {
+        super(page, contextPath, {labels: {publicationGroup: 'Preprint'}});
+    }
 
-/**
- * Empty the open "Metadata" page's Keywords box (no chip added), resolved
- * once its suggestion list has closed.
- *
- * @param {import('@playwright/test').Page} page
- */
-async function clearKeywordBox(page) {
-    const field = keywordsField(page);
-    await field.getByRole('combobox', {name: 'Keywords'}).fill('');
-    await expect(field.getByRole('option')).toHaveCount(0, {timeout: 30_000});
-}
+    /** "Post", its window, the window's "Post": the head then reads "Status: Posted". */
+    async post() {
+        await postPreprint(this.page);
+        await this.expectPublicationStatus('Posted');
+    }
 
-exports.clearKeywordBox = clearKeywordBox;
+    /** "Unpost" and its dialog; the caller reads the status, which depends on the number of versions. */
+    async unpost() {
+        await unpostPreprint(this.page);
+    }
+
+    /** "Post", and its window closed again without posting. */
+    async openAndClosePostWindow() {
+        await openPostWindow(this.page);
+        await this.closePublishWindow();
+    }
+
+    /** "Create New Version", answered "No". */
+    async declineNewVersion() {
+        const dialog = await openNewVersionDialog(this.page);
+        await dialog.getByRole('button', {name: 'No', exact: true}).click();
+        await expect(dialog).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /** "Create New Version", "Yes": the panel shows version `number`, unposted, on "Title & Abstract". */
+    async addVersion(number) {
+        await createNewVersion(this.page);
+        await this.expectPageHeading('Title & Abstract');
+        await this.expectVersion(number);
+        await this.expectVersionLoaded();
+        await this.expectPublicationStatus('Unpublished');
+    }
+
+    /** The editor's banner on a posted version's page. */
+    postedWarning() {
+        return this.dialog().getByText(POSTED_WARNING, {exact: true});
+    }
+
+    /** The Author's banner on a posted version's page. */
+    postedLock() {
+        return this.dialog().getByText(POSTED_LOCK, {exact: true});
+    }
+
+    /**
+     * "Title", "Subtitle" or "Abstract" holds exactly this, read again when
+     * the form was replaced under the read: "Unpost" draws it anew, and
+     * between the old editor and the new one there is none to ask.
+     */
+    async expectHolds(field, content, locale = 'en') {
+        await expect(() => super.expectHolds(field, content, locale)).toPass({timeout: 30_000});
+    }
+
+    /** Open every page of the "Preprint" group in turn and run `read` on it, given the page's label. */
+    async onEveryPublicationPage(read) {
+        const labels = await this.publicationPages();
+        expect(labels, 'the pages of "Preprint"').toEqual(expect.arrayContaining(['Title & Abstract', 'Metadata']));
+        for (const label of labels) {
+            await this.selectPage(label);
+            await this.expectVersionLoaded();
+            await read(label);
+        }
+        return labels;
+    }
+
+    /** No page of "Preprint" shows the language readout or "Change"; its heading and version are the control. */
+    async expectNoLanguageOnPublicationPages() {
+        await this.onEveryPublicationPage(async (label) => {
+            await expect(this.languageReadout(), `the readout on "${label}"`).toHaveCount(0);
+            await expect(
+                this.dialog().getByRole('button', {name: 'Change', exact: true}),
+                `"Change" on "${label}"`
+            ).toHaveCount(0);
+        });
+    }
+
+    /** Every page of "Preprint" shows the readout with "Change" (Rule 13a). */
+    async expectLanguageOnPublicationPages(language) {
+        await this.onEveryPublicationPage(() => this.expectLanguage(language, {change: true}));
+    }
+
+    /** The one stage screen, "Production", shows the readout without "Change" (Rule 13a). */
+    async expectLanguageOnStage(language) {
+        expect(await this.stageLabels(), 'the stage entries').toEqual(['Production']);
+        await this.selectStage('Production');
+        await this.expectLanguage(language, {change: false});
+    }
+
+    /**
+     * Open the preprint afresh and its Activity Log, and count the lines
+     * that carry every one of `texts`. The older window it opens leaves the
+     * panel hidden from role queries, so open the panel again afterwards.
+     *
+     * @param {number} submissionId
+     * @param {...string} texts
+     */
+    async countLogLines(submissionId, ...texts) {
+        await this.gotoEditorial(submissionId);
+        await this.openActivityLog();
+        let rows = this.activityLogDialog().getByRole('row');
+        await expect(rows.nth(1)).toBeVisible({timeout: 30_000});
+        for (const text of texts) {
+            rows = rows.filter({hasText: text});
+        }
+        return rows.count();
+    }
+};
+
+/** A preprint's public page under the default theme (Rule 15). */
+exports.PreprintPage = class PreprintPage extends BasePage {
+    /**
+     * @param {import('@playwright/test').Page} page
+     * @param {string} contextPath with a language segment where the server has several languages ("{path}/en")
+     */
+    constructor(page, contextPath) {
+        super(page);
+        this.contextPath = contextPath;
+    }
+
+    /** Open the preprint's page, or one version's by its publication id, and see exactly this title. */
+    async open(submissionId, title, {version = null} = {}) {
+        const tail = version === null ? '' : `/version/${version}`;
+        const url = this.contextUrl(this.contextPath, `/preprint/view/${submissionId}${tail}`);
+        const response = await this.page.goto(url);
+        expect(response?.status(), url).toBe(200);
+        await expect(this.page.getByRole('heading', {level: 1, name: title, exact: true})).toBeVisible();
+    }
+
+    abstract() {
+        return this.page.locator('.item.abstract');
+    }
+
+    /** The "License" block: its heading, the copyright line and badge or the link, the terms. */
+    license() {
+        return this.page.locator('.item.copyright');
+    }
+
+    /** The block's text is exactly these parts, in this order. */
+    async expectLicenseReads(...parts) {
+        const pattern = parts.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*');
+        await expect(this.license()).toHaveText(new RegExp(`^\\s*${pattern}\\s*$`));
+    }
+
+    /** The Creative Commons badge in the block. */
+    badge() {
+        return this.license().locator('img');
+    }
+
+    /** The block's link to an address that is no known Creative Commons license. */
+    licenseLink() {
+        return this.license().locator('a.copyright');
+    }
+
+    /** The "Data Availability Statement" block. */
+    statement() {
+        return this.page.locator('.item.dataAvailability');
+    }
+
+    /** The heading "Data Availability Statement", wherever it stands. */
+    statementHeading() {
+        return this.page.getByRole('heading', {name: 'Data Availability Statement', exact: true});
+    }
+};
