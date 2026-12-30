@@ -272,7 +272,9 @@ until their specs exist. Do not force-claim the defects themselves.
    autoloader entries remain — and OPS lacks the app-side form class the
    handler instantiates, so invoking it there would fatal. Code-verified
    2026-08-28 (spec-author sweep of templates/pages/plugins in all three
-   checkouts). Resolves: maintainer confirmation as dead code (removal
+   checkouts). On `stable-3_5_0` too no screen reaches it (code-verified
+   2026-12-30, ojs 1838d13871, omp 079b6c4f89, ops 807f78b9f5; the 3.5
+   spec's note m). Resolves: maintainer confirmation as dead code (removal
    candidate).
 10. **AFFW-243 dead-code candidate** — attached to **U33** (claimed; the
     production-stage spec's Reference table documents the waiver). The
