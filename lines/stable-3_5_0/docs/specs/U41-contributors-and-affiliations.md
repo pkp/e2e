@@ -1,6 +1,6 @@
 ---
 name: contributors-and-affiliations
-status: draft
+status: verified
 ---
 
 # Contributors & affiliations
@@ -1000,8 +1000,8 @@ address.
      the rows and "Edit" and "Delete" on the row, editable as always
      there (Actors row 3; Cross-feature interactions).
    - **A Journal Manager on the draft**: copy the draft's address from the
-     Author's browser and open it as the Journal Manager: the
-     Contributors step has the same controls (Actors row 3).
+     Author's browser, open it as the Journal Manager and go to the
+     Contributors step: it has the same controls (Actors row 3).
    - **A Section Editor on the draft**: open the same address as the
      Section Editor: the access-denied page shows (Actors row 3).
    - **An assigned Guest Editor, on a journal**: signed in as the Guest
@@ -1189,24 +1189,26 @@ Common to every application:
       Contributors step: the row reads "Quilla Brandt" (Cross-feature
       interactions).
     - **The same row in French screens**: open the same address with
-      "fr_CA" in place of "en" after the journal's path: the row reads
-      "Quilla" (Cross-feature interactions).
-    - **The copied institution**: back in English, open the row's "Edit":
-      "Quayside Harbour Institute" is listed under "Affiliations" with
-      "All translations available", and "Edit institution name" opens a
-      box for French and one for English, both reading "Quayside Harbour
+      "fr_CA" in place of "en" after the journal's path and go to the
+      Contributors step, the third: the row reads "Quilla" (Cross-feature
+      interactions).
+    - **The copied institution**: open the address with "en" again, go to
+      the Contributors step and open the row's "Edit": "Quayside
+      Harbour Institute" is listed under "Affiliations" with "All
+      translations available", and "Edit institution name" opens a box
+      for French and one for English, both reading "Quayside Harbour
       Institute"; press "Close" (Cross-feature interactions; Fields
       "Affiliations").
     - **French unticked under "Metadata"**: as the Journal Manager, on
       Settings › Website › "Setup" › "Languages", untick French under
-      "Metadata" in "Submission Languages"; open the Author's draft at
-      its Contributors step and open the row's "Edit": pick "Canada" as
-      Country if that box is empty (⚠ [A16](#a16)), type "Fresh
-      Institute" under "Affiliations", pick the typed text and press
-      "Add": it reads "1 of 2 languages completed", and "Edit institution
-      name" opens a box for French, the language the submission is
-      written in, and one for English; press Save: the panel closes
-      (Fields "Affiliations"; Actors row 3).
+      "Metadata" in "Submission Languages"; open the Author's draft in
+      the submission wizard, go to its Contributors step and open the
+      row's "Edit": pick "Canada" as Country if that box is empty
+      (⚠ [A16](#a16)), type "Fresh Institute" under "Affiliations", pick
+      the typed text and press "Add": it reads "1 of 2 languages
+      completed", and "Edit institution name" opens a box for French, the
+      language the submission is written in, and one for English; press
+      Save: the panel closes (Fields "Affiliations"; Actors row 3).
     - **Control**: in the workflow of the submission in English, open its
       contributor's "Edit", type "Fresh Institute" under "Affiliations",
       pick it and press "Add": it reads "All translations available", and
@@ -2592,14 +2594,18 @@ contributor is added through the panel by the Journal Manager (ready
 account), who is also the control and opens the draft. The draft is a
 second submission of the same Author with `submitted: false`
 (scenarios.md: a wizard-resumable draft); its address is the wizard's,
-`…/submission?id={id}#contributors`. The Section Editor is a ready account
-with no assignment to it. On the seeded preprint server the first
-submission has `published: false` (the OPS1 test; note b) and a third is
-`published: true`. The other legs run on a scratch context from `POST
-scenarios/context` at the install defaults, with throwaway accounts: a
-manager, an author as `submitter`, a `guestEditor` on OJS (users.md: a
-press installs none), a `copyeditor` on OJS and OMP, one account with the
-roles manager and copyeditor, and one with manager and author; one
+`…/submission?id={id}#contributors` once the Contributors step is open.
+Opened at that address by the Journal Manager, the wizard showed
+"Details", and "Continue" pressed twice led to the Contributors step
+(test run, 2026-12-30, OJS, OMP, OPS; *Submission wizard*, Rule 6a and
+A24). The Section Editor is a ready account with no assignment to it. On
+the seeded preprint server the first submission has `published: false`
+(the OPS1 test; note b) and a third is `published: true`. The other legs
+run on a scratch context from `POST scenarios/context` at the install
+defaults, with throwaway accounts: a manager, an author as `submitter`, a
+`guestEditor` on OJS (users.md: a press installs none), a `copyeditor` on
+OJS and OMP, one account with the roles manager and copyeditor, and one
+with manager and author; one
 submission seeded `published: true` with no decision, so it is published
 from Copyediting, where the Copyeditor has the Publication area, and the
 first three in `participants[]` (`role: 'guestEditor'`, `role:
@@ -2692,6 +2698,10 @@ scenarios/context` with `supportedLocales`, `supportedFormLocales` and
 screen, since the copy of the profile is what the scenario reads. The
 manager's and the Author's reads in English use `/en/` addresses, the one
 French read `/fr_CA/`, after which the session is put back to English.
+The draft is never saved for later, so its address opens on "Details"
+each time, with "#contributors" at its end too (test run, 2026-12-30: that
+ending read on OMP; note s9), and each read goes on to the Contributors
+step.
 The suites answer the browser's registry search with an empty list, as in
 s4. Before "Save" the cursor is out of the institution box (A39). Kept
 walks: `K1/k1.js`, part `start`; `K3/k3.js`, part `kept`. All three apps.
