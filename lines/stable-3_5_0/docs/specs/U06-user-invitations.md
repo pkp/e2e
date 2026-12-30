@@ -100,7 +100,9 @@ Accept wizard (new invitee):
    personal accept and decline links; the account-validation email carries
    one link. A link whose invitation is still pending opens its flow (for
    role invitations, Rules 5–7; other invitation kinds land in their own
-   features' flows, see *Cross-feature interactions*). A correct link whose
+   features' flows, see *Cross-feature interactions*). A role
+   invitation's accept link does not open its flow while the invitee's
+   account is disabled (Rule 14a). A correct link whose
    invitation was already answered (accepted or declined), cancelled, or
    expired shows the "Invitation Unavailable" page. It reads "This invitation is no longer
    available. It may have already been accepted, declined, or expired…" and
@@ -284,6 +286,24 @@ Accept wizard (new invitee):
     design: a manager can still end a disabled user's roles. Pressed on either
     path, both act at once as in Rule 13, with the email to the disabled
     user, whose wording does not allow for a disabled account ⚠ [A9](#a9).
+    <sup>i</sup>
+14a. **A disabled account the search does not find.** Another journal's user,
+    disabled there, is not found by "Search User". When the manager goes on to
+    invite the address, in any letter case, "Save And Continue" on "Enter
+    details" stays on the step, with "1 error detected! Please correct the
+    error below before proceeding." above the form and, under "Email address",
+    "This person cannot be invited because their account on this site is not
+    active. Please contact the site administrator." No invitation is made.
+    Someone who registered on a site that asks new users to confirm their
+    address, and has not done so yet, is refused in the same words.
+
+    When the account is disabled after the invitation was sent, the emailed
+    accept link shows a page headed "Invitation Unavailable" that reads "Your
+    account has been disabled. Please contact the administrator for more
+    information.", without the "Login" and "Register" buttons of Rule 4a. The
+    invitation keeps waiting under Invitations, with its name and address. The
+    decline link still declines it (Rule 10). Once the account is enabled
+    again, the same accept link opens the wizard and the role can be accepted.
     <sup>i</sup>
 15. Wizard navigation (send side). "Back" returns one step. Returning to
     the search step empties the search box, but the names and the role
@@ -1253,6 +1273,13 @@ App-specific:
 
 Left out of the scenarios above, by reason:
 
+- **Planned**:
+  - an invitee whose account another journal's manager disabled (Rule 14a): a
+    new invitation refused on "Enter details" with its message, and an earlier
+    invitation's accept link showing "Invitation Unavailable" with the
+    disabled-account sentence while the row under Invitations keeps its name
+    and address; the given needs a second journal that holds the account's
+    role [upstream 2026-12-30]
 - **Rarely met**:
   - the accept wizard's "Enter details" for a newcomer the manager named
     only in a second form language: the name in that language's boxes,
@@ -2143,6 +2170,14 @@ Settings › Website › "Appearance" › "Editorial Masthead": a new journal ha
 reviewers on the masthead" unticked (OPS has no such box); with the first
 unticked and saved the roles table had no masthead column, for a newcomer and
 for a member.
+Rule 14a: `InvitationController::add()` refuses a disabled account's address
+(`userInvitation.user.notActive`),
+`UserRoleAssignmentInviteRedirectController::acceptHandle()` shows the page,
+and `EmailMustNotExistRule` counts disabled accounts, so an accept request
+sent straight to the API answers 422. Driven 2026-12-30 on OJS, OMP and OPS
+`stable-3_5_0` at the PR head `e58a8fe527` (pkp/pkp-lib#14147, for pkp/pkp-lib#12765), before its
+merge: `shared/playwright/checks/sync/pkp-lib-14148/walk.js` and `table.js`;
+the unconfirmed registration on OJS, `notactivated.js`.
 
 <a id="fn-j"></a>
 **j** — Mailable `PKP\mail\mailables\UserRoleAssignmentInvitationNotify`
