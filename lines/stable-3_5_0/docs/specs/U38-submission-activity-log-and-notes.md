@@ -670,7 +670,7 @@ tooling recipe are in the footnote. <sup>s0</sup>
      recording the one Reviewer's acceptance and the other's decline
      read "Anonymous Reviewer" under "User"; the assignment lines read
      "Anonymous Reviewer has been assigned to review submission {number}
-     for review round 1."; no line names either Reviewer (Rule 9).
+     for review round 1."; these lines name neither Reviewer (Rule 9).
    - **The file's lines**: the same table lists "Revision "" was uploaded
      for file {the file's number}." and "The metadata for file "" was
      edited by Anonymous Reviewer.", both with "Anonymous Reviewer" under
