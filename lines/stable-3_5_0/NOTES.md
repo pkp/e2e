@@ -517,10 +517,12 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **"DOIs" › "Bulk Actions" › "Export DOIs"** answers 400 on a test install (it fetches a schema): `checks/U42-stable-3_5_0/K2/doi-xml.php`
   prints the registration XML.
 - **The workflow's "Metadata" page** closes the second language's column at
-  "Save": press the language again before reading it. Never press "Save"
-  twice on one opened page after a term was added twice or, on a press, a
-  Thema category was picked: the list is empty by then and the second save
-  deletes it (U40's spec, Rules 7a and 7c). Open the page again first.
+  "Save", but keeps it when reached from "Title & Abstract" in the side
+  menu: open the page by its address. Never press "Save" twice on one opened
+  page after a term was added twice, a Thema category was picked (OMP) or a
+  list was filled in the second language alone: the list is empty by then and
+  the second save deletes it (U40's spec, Rules 3, 7a and 7c). Open the page
+  again first.
 - **A formatted one-line box** (Title, Subtitle): after a pick in its
   "Formatting" menu the next click in the same box only closes the menu.
   Click another box first.
