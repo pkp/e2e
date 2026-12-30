@@ -506,3 +506,13 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **"CRediT Plugin"** (a journal, a preprint server) is off at the start; switched on, it adds "CRediT Roles" at the end of the contributor form.
 - **Removing an Author-level role** on Users & Roles deletes the contributors who hold it (U41's spec, Rule 13).
 - **"Notify" sends its email** with the subject "A message regarding {journal name}", whatever predefined message was chosen.
+- **The workflow's "References" page** is one box and "Save" (U42's spec): `ReferencesPage` in `CitationsPages.js`, 3.5's own, whose
+  `chooseVersion()` waits for the old box to leave, the one sign between two versions with the same list.
+- **The wizard's save leaves up to half a second after** "Continue", the step rail or "Save for Later", so a read of "Review" right after the
+  press still shows the old text; the References box and the title, keywords and abstract leave as two saves.
+- **The wizard's forms never show their foot**: "Please correct one error." and "Jump to next error" are in the page and hidden, on "Details" too.
+- **A press's "Details" step** has a second section, "Chapters", with a table of its own: a read that a step holds "no list" counts it.
+- **The dashboard's view names** in an address: `initial-review` is "All in submission stage", which lists a manager's drafts; an unknown name opens
+  "Assigned to me" without a word.
+- **"DOIs" › "Bulk Actions" › "Export DOIs"** answers 400 on a test install (it fetches a schema): `checks/U42-stable-3_5_0/K2/doi-xml.php`
+  prints the registration XML.

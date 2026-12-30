@@ -1,6 +1,6 @@
 ---
 name: citations-and-references
-status: draft
+status: verified
 ---
 
 # Citations & references
