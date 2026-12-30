@@ -493,3 +493,16 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   A9, A12). Neither its heading "Files" nor a file's icon shows on screen, though the page holds both.
 - **A context closed to visitors** (`restrictSiteAccess: true`, or `context: {enabled: false}`) sends a signed-out person to Login
   from a library file's public address too (U39's spec, Rule 10d).
+- **A contributor's institutions have no fixed order** after a second save, in "Edit" and on the published page: compare them as a set (U41's
+  spec, A40). The email box reads "Email" or "Email address", by the order in which the server's disk lists two files (A19).
+- **"Add Contributor" can open with a role other than "Author" chosen** once a role's window was saved: choose the role by name (U41's spec,
+  A43). A preprint server with its one install role has no "Contributor's role" field.
+- **The institution box on the contributor form** picks the typed text as the cursor leaves it, and the form grows: leave the box before
+  pressing "Save" (U41's spec, A39). A registry pick's "Add" raises an "Error" dialog unless its record was seeded with the site key `rors`.
+- **Contributors past the submitter's own** are added on the form; a long list is quickest made by repeating `<author>` in a Native XML export
+  and importing it (U41's kept `K4/k4.js`, part `many`).
+- **An Assistant (a Copyeditor) has no "Publication" group** while the submission stands at a stage that is not theirs: seed it at Copyediting.
+- **An editor who holds an "Anonymous Reviewer/Anonymous Author" review of the submission** sees empty Contributors and galley lists (U41's spec, A48).
+- **"CRediT Plugin"** (a journal, a preprint server) is off at the start; switched on, it adds "CRediT Roles" at the end of the contributor form.
+- **Removing an Author-level role** on Users & Roles deletes the contributors who hold it (U41's spec, Rule 13).
+- **"Notify" sends its email** with the subject "A message regarding {journal name}", whatever predefined message was chosen.
