@@ -405,8 +405,8 @@ levels and a comma two roles of one level. <sup>d</sup>
     journal or press, its category) assigns automatically (*[Submission wizard](U21-submission-wizard.md)*).
     <sup>l</sup> <sup>td12</sup> <sup>v9</sup>
     - 12a. Every editor then assigned to the submission in an editor role
-      that works on the Submission stage gets one email, once per person
-      even when they hold two such roles. A Production editor or a Funding
+      that works on the Submission stage gets one email, even when they
+      hold two such roles. A Production editor or a Funding
       coordinator on the submission gets none, and neither does a Funding
       coordinator assigned automatically. A Production editor is not
       assigned automatically as installed: the role does not work on the
@@ -420,17 +420,18 @@ levels and a comma two roles of one level. <sup>d</sup>
       link to the submission, its title, authors and abstract, and asks
       the editor to send it for review or decline it ⚠ [OJS1](#ojs1).
       <sup>l</sup> <sup>td12</sup>
-    - 12c. An Editor who submits in that role ("Submit As" › "Journal
-      editor", on a press "Press editor", on the wizard's start page; an
-      Editor with no other role is not asked) gets this email about their
-      own submission. "Submit As" does not offer a Journal Manager or a
-      Production editor their role, and "Section editor" ("Series editor")
-      is offered but refused ([→ A14](U21-submission-wizard.md#a14)).
+    - 12c. An Editor who submits as "Journal editor" ("Press editor") gets
+      this email about their own submission. "Submit As" on the wizard's
+      start page asks for the role unless they have no other. It offers
+      neither a Journal Manager nor a Production editor their role. It
+      offers "Section editor" ("Series editor"), which "Begin Submission"
+      refuses: "You are not allowed to submit in this user role."
+      ([Submission wizard A14](U21-submission-wizard.md#a14)).
       <sup>td12</sup> <sup>v9</sup>
-    - 12d. A person who opted out of it on their Notifications tab
+    - 12d. A person who opted out on their Notifications tab
       (Settings) gets none. Unticking "Enable these types of
       notifications." on the same row does not stop it
-      ([→ A20](U05-notifications-center-and-email-preferences.md#a20)).
+      ([Notifications center A20](U05-notifications-center-and-email-preferences.md#a20)).
       <sup>l</sup> <sup>td12</sup> <sup>v9</sup>
     - 12e. An automatic assignment carries its role's recommend-only
       setting and metadata default (Rule 4): an editor assigned in a role
@@ -1874,7 +1875,7 @@ history of the claim.
 **v8** — Live-probed 2026-12-30 on this version (Rule 11a; OPS4; OJS, OMP, OPS; `K4/k4.js`, part `place`): on the preprint server 42 presses of "Notify" in each run, as manager and as Moderator, in a row, after "Edit", "Assign" and "Remove", and on a freshly loaded page: the notice in the "Notification" box on all but one and three of them, those at the top right with no box, every one within a row of presses on one page; no press without a notice, all 84 emails arrived; the box gone after "OK" on "Edit", "Assign" or "Remove" and after a reload. On a journal and a press every press at the top right, twelve a run. Code: note f-ops4.
 
 <a id="fn-v9"></a>
-**v9** — Live-probed 2026-12-30 on this version (Rules 12 to 12d; Settings; OJS, OMP, OPS; `K5/k5.js`, parts `ticks`, `auto`, `prefs`, `submitas`, `mailable`, `stage`, `fresh`): on two contexts of each install and one made on the "Create" form, editors on the draft, those ticked under the section and one ticked under a category (OJS, OMP) assigned or kept, and each emailed once by the journal's contact, a person with two rows once; none for a Production editor or Funding coordinator on the draft or a Funding coordinator ticked; a preprint server emailing nobody, its category window showing the heading and no box. The Production editor role was offered under "Editorial Assignments", and its person assigned and emailed, only once the role held the Submission stage. An Editor who submitted as "Journal editor" ("Press editor") got the email and, with the managers, "A new submission needs an editor to be assigned"; as "Author" not the first. "Enable these types of notifications." unticked: still emailed; "Do not send me an email…" ticked: not. One log line per person emailed, "User" empty. Code: note l.
+**v9** — Live-probed 2026-12-30 on this version (Rules 12 to 12d; Settings; OJS, OMP, OPS; `K5/k5.js`, parts `ticks`, `auto`, `prefs`, `submitas`, `mailable`, `stage`, `fresh`): on two contexts of each install and one made on the "Create" form, editors on the draft, those ticked under the section and one ticked under a category (OJS, OMP) assigned or kept, and each emailed once by the journal's contact, a person with two rows once; none for a Production editor or Funding coordinator on the draft or a Funding coordinator ticked; a preprint server emailing nobody, its category window showing the heading and no box. The Production editor role was offered under "Editorial Assignments", and its person assigned and emailed, only once the role held the Submission stage. An Editor who submitted as "Journal editor" ("Press editor") got the email and, with the managers, "A new submission needs an editor to be assigned"; as "Author" not the first. A Section Editor who is also an Author, picking "Section editor" ("Series editor"), was refused at "Begin Submission" with "You are not allowed to submit in this user role." under "Submit As" (OJS, OMP). "Enable these types of notifications." unticked: still emailed; "Do not send me an email…" ticked: not. One log line per person emailed, "User" empty. Code: note l.
 
 <a id="fn-v10"></a>
 **v10** — Live-probed 2026-12-30 on this version (Rule 12e; Settings bullets 2, 3; OJS, OMP, OPS; `K5/k5.js`, part `limited`; `K1/k1.js`, part `options`): with the recommend-only box ticked on the Section Editor (Moderator) and Editor roles and "Permit submission metadata edit." unticked on the first, the next submission's automatic rows read "Only allowed to recommend an editorial decision", "Assignment privileges" ticked and "Permissions" unticked under "Edit"; with the roles as installed neither. Assignments made before kept no limit, while their "Permissions" followed the role. Code: note l.
