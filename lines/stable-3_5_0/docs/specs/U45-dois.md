@@ -1255,18 +1255,18 @@ throwaway accounts, scenario 13 also with the Site Administrator.
      Digital Object Identifiers (DOIs) to be assigned to work published
      in this journal." ("…to work published by this press."; a preprint
      server's reads otherwise [OPS1](#ops1)); "Items with DOIs" lists
-     "Articles", "Issues", "Article galleys, such as a published PDF" and
-     "Peer Review" (press: "Monographs", "Chapters", "Publication
-     Formats", "Files"; preprint server: "Preprints", "Preprint galleys,
-     such as a published PDF"), the first ticked and the others not; "DOI
-     Prefix" is empty; "Automatic DOI Assignment" shows "Upon reaching
-     the copyediting stage" ("Upon reaching the production stage" on a
-     preprint server) and offers, in this order, "Immediately, when an
-     item is created (only with the default DOI suffix)", that one,
-     "Upon publication" and "Never";
+     "Articles", "Issues" and "Article galleys, such as a published PDF"
+     (press: "Monographs", "Chapters", "Publication Formats", "Files";
+     preprint server: "Preprints", "Preprint galleys, such as a published
+     PDF"), the first ticked and the others not; "DOI Prefix" is empty;
+     "Automatic DOI Assignment" shows "Upon reaching the copyediting
+     stage" ("Upon reaching the production stage" on a preprint server)
+     and offers that one, "Upon publication" and "Never", and no other;
      "DOI Format" has "Default - Automatically generates a unique
-     eight-character suffix" selected; "DOI Versioning" has its "No"
-     radio selected ("Yes" on a preprint server) (Fields).
+     eight-character suffix" selected. On a preprint server "DOI
+     Versioning" has "Yes, assign a unique DOI to every version of a
+     preprint." selected; a journal's and a press's tab has no "DOI
+     Versioning" (Fields).
    - **No prefix**: choose "Upon publication" in "Automatic DOI
      Assignment" and press "Save": "A DOI prefix is required" shows under
      "DOI Prefix" and nothing is saved (Rule 3; [A1](#a1)).
@@ -1277,11 +1277,6 @@ throwaway accounts, scenario 13 also with the Site Administrator.
    - **Saved**: replace it with "10.1234" and press "Save": "Saved"
      shows beside the button; reload: "DOI Prefix" holds "10.1234" and
      "Automatic DOI Assignment" "Upon publication" (Fields; Rule 3).
-   - **A kind no box offers** {OJS}: the journal settings request that
-     "Save" sends, sent again with author responses (`authorResponse`)
-     added to "Items with DOIs", answers "The selected
-     enabledDoiTypes.1 is invalid."; reload: "Articles" alone is ticked
-     (Fields).
    - **The DOIs page**: open the side menu's "DOIs": the prefix warning
      is gone, and "Bulk Actions" offers "Assign DOIs" (Rules 2, 25).
    - **The Editor without Settings** (journal, press): sign in as the
@@ -1308,51 +1303,56 @@ throwaway accounts, scenario 13 also with the Site Administrator.
      "Preprint DOIs"), its header carries "Search" and "Bulk Actions" and
      no "Deposit All", and a "Filters" column stands beside it (Fields,
      the DOIs page; Rule 14).
-   - **Which works are listed**: the list holds "Axolotl limb memory",
-     "Tardigrade desiccation" and "Coral spawning" (Rule 15).
+   - **Which works are listed**: a journal's and a press's list holds
+     "Axolotl limb memory" and "Tardigrade desiccation" and not "Coral
+     spawning", which stands at the Submission stage; a preprint server's
+     holds all three (Rule 15).
    - **A published work's row**: "Axolotl limb memory"'s row shows a tick
      box, "{contributors} — Axolotl limb memory" as a link that opens the
      article's public page in a new tab, the submission's number and the
-     badge "Unregistered". Expand it: the version's name over a table
-     "Type", "DOIs", "Status", "Actions", with one row, "Article"
-     ("Monograph", "Preprint"), holding a DOI that begins "10.1234/" and
-     reading "Unregistered", and "Edit" (Fields, an item's row and
-     expanded view; Rules 16, 17, 31).
+     badge "Unregistered". Expand it: a table "Type", "DOIs" with one
+     row, "Article" ("Monograph", "Preprint"), whose box holds a DOI that
+     begins "10.1234/", and "Edit" (Fields, an item's row and expanded
+     view; Rules 16, 17, 31).
    - **An unpublished work's row**: "Tardigrade desiccation" reads
-     "Unpublished"; expanded, its "Article" row is empty and reads "Needs
-     DOI" (Rules 16, 17, 31).
+     "Unpublished"; expanded, the box of its "Article" row is empty
+     (Rules 16, 17).
    - **Search**: type "Axolotl" in "Search": the list does not change;
      press Enter: only "Axolotl limb memory" is listed, and a "Clear
-     search phrase" button shows. Press it: the box empties and the other
-     works are back. Type "Anning" and press Enter: "Tardigrade
-     desiccation" and "Coral spawning" are listed, and "Axolotl limb
-     memory" is not. Clear it, type the DOI its "Article" ("Monograph",
-     "Preprint") row shows and press Enter: only "Axolotl limb memory"
-     is listed (Fields, "Search"; Rule 21).
+     search phrase" button shows. Press it: the box empties and
+     "Tardigrade desiccation" is back. Type "Anning" and press Enter:
+     "Tardigrade desiccation" is listed (on a preprint server with "Coral
+     spawning"), and "Axolotl limb memory" is not. Clear it, type the DOI
+     its "Article" ("Monograph", "Preprint") row shows and press Enter:
+     only "Axolotl limb memory" is listed (Fields, "Search"; Rule 21).
    - **"Status" filters**: press "Needs DOI": "Axolotl limb memory" leaves
      the list and the filter is marked chosen; press "DOI Assigned": it
      takes the place of "Needs DOI", and only "Axolotl limb memory" is
-     listed; press "Clear filter: DOI Assigned": every work is back
-     (Rule 22).
+     listed; press "Clear filter: DOI Assigned": "Tardigrade desiccation"
+     is back beside it (Rule 22).
    - **"Registration" filters**: press "Unregistered": only "Axolotl limb
-     memory" is listed; press "Unregistered" again: the other works are
-     back (Rule 22).
+     memory" is listed; press "Unregistered" again: "Tardigrade
+     desiccation" is back (Rule 22).
    - **"Publication Status"** (press, preprint server): press
      "Unpublished": "Axolotl limb memory" leaves the list; press it again
      and press "Published" ("Posted"): only "Axolotl limb memory" is
-     listed; press it again: all three are back (Fields, "Filters").
-   - **"Workflow"** (journal, press): the "Filters" column has the group
-     "Workflow" with "In Copyediting, Production, Published or with
-     DOIs"; press it: "Axolotl limb memory" and "Tardigrade desiccation"
-     are listed and "Coral spawning" is not, and "Clear filter: In
-     Copyediting, Production, Published or with DOIs" shows; press the
-     filter again: all three are back (Fields, "Filters"; Rule 22).
+     listed; press it again: "Tardigrade desiccation" is back (Fields,
+     "Filters").
    - **The "Issues" box** {OJS}: type "2025" in "Issues": it suggests
      "Vol. 1 No. 1 (2025)"; choose it: only "Axolotl limb memory" is
      listed (Fields, "Filters").
-   - **Control**: "Coral spawning", at the Submission stage, reads
-     "Unpublished"; expanded, its "Article" row is empty and reads
-     "Needs DOI" (Rules 15, 16, 31). <sup>sc</sup>
+   - **"Unregistered" beside "Publication Status"** (press, preprint
+     server): tick "Tardigrade desiccation" and run "Bulk Actions" ›
+     "Assign DOIs", so that an unpublished work has a DOI too. Press
+     "Published" ("Posted"), then "Unregistered": "Published" is no
+     longer marked chosen, and only "Axolotl limb memory" is listed.
+     Press "Unpublished": "Unregistered" stays chosen beside it, and only
+     "Tardigrade desiccation" is listed (Rules 22, 25).
+   - **Control**: with the page reloaded and no filter chosen, "Axolotl
+     limb memory" and "Tardigrade desiccation" are listed again, and
+     "Coral spawning" still is not on a journal and a press; a preprint
+     server lists it with the badge "Unpublished" and an empty box
+     (Rules 15, 16, 17). <sup>sc</sup>
 
 4. **DOIs made at the move to Copyediting**
 
@@ -1363,9 +1363,8 @@ throwaway accounts, scenario 13 also with the Site Administrator.
    book carries two chapters, "Tides" with its "Chapter Page" ticked and
    "Harbours" without, and a publication format "PDF" with a file; on a
    preprint server "Tardigrade desiccation" is an Author's unfinished
-   draft instead; on a journal and a press also "Moss regrowth" at
-   Copyediting with its DOI, and "Coral spawning", declined at the
-   Submission stage without a DOI.
+   draft instead; on a journal and a press also "Coral spawning",
+   declined at the Submission stage without a DOI.
 
    - **The decision**: open "Tardigrade desiccation"'s workflow and
      record "Accept and Skip Review"
@@ -1377,7 +1376,7 @@ throwaway accounts, scenario 13 also with the Site Administrator.
      with the badge "Unpublished"; expanded, its "Article" row
      ("Monograph", "Preprint") holds "10.1234/" followed by eight
      characters, lower-case letters and digits, the last two of them
-     digits, and reads "Unregistered" (Rules 5, 6a, 15, 16, 32).
+     digits (Rules 5, 6a, 15, 16).
    - **A press's file** {OMP}: the book's expanded view also has a row
      "PDF / {file name}" holding a DOI of the same shape, different from
      the monograph's (Rules 4, 5, 6a, 17).
@@ -1387,11 +1386,10 @@ throwaway accounts, scenario 13 also with the Site Administrator.
    - **A press's chapters and format** {OMP}: the book's expanded view
      lists, in this order, "Monograph", "Tides", "Harbours", "Format /
      PDF" and "PDF / {file name}". "Tides" and "Format / PDF" each hold a
-     DOI of the same shape and read "Unregistered". "Harbours" is greyed,
-     has no DOI and reads "Needs DOI" [OMP3](#omp3), and under the table
-     the view reads "Chapters without a landing page cannot have a
-     DOI.". Press "Edit": "Harbours"' box cannot be typed in; press
-     "Save": the editing closes (Rules 18, 45, 47, 48).
+     DOI of the same shape. "Harbours" is greyed and its box is empty,
+     and under the table the view reads "Chapters without a landing page
+     cannot have a DOI.". Press "Edit": "Harbours"' box cannot be typed
+     in; press "Save": the editing closes (Rules 18, 45, 47, 48).
    - **A page ticked and a format added after the move** {OMP}: tick
      "Harbours"' "Chapter Page" in its "Edit Chapter" window on the
      book's "Chapters" page
@@ -1399,27 +1397,17 @@ throwaway accounts, scenario 13 also with the Site Administrator.
      add a publication format named "EPUB" on the book's "Publication
      Formats" page
      ([Publication formats & proof terms](U73-publication-formats-proof-terms.md)).
-     On "DOIs" "Harbours" is no longer greyed, the note is gone, and
-     "Harbours" and "Format / EPUB" have no DOI and read "Needs DOI".
-     Publish the book from Copyediting
+     On "DOIs" "Harbours" is no longer greyed, the note is gone, and the
+     boxes of "Harbours" and "Format / EPUB" are empty. Publish the book
+     from Copyediting
      ([Publish, schedule & versions](U49-publish-schedule-and-versions.md)):
      both now hold a DOI (Rules 47, 48).
-   - **Sent back to Review, then declined** (journal, press): on "Moss
-     regrowth"'s workflow record "Move to Review"
-     ([Editorial decision recording](U34-editorial-decision-recording.md)):
-     on "DOIs" the filter "In Copyediting, Production, Published or with
-     DOIs" lists it, its "Article" row ("Monograph") holding its DOI.
-     Press the filter again to lift it, and on the workflow record
-     "Decline Submission": the list still holds it with the same DOI, and
-     the filter still lists it (Rules 15, 22).
-   - **Declined without a DOI** (journal, press): neither the list nor
-     the filter "In Copyediting, Production, Published or with DOIs"
-     holds "Coral spawning" (Rules 15, 22).
+   - **Declined without a DOI** (journal, press): the list does not hold
+     "Coral spawning" (Rule 15).
    - **Control**: before the decision (on a preprint server, before the
      final "Submit"), "DOI Assigned" did not list "Tardigrade
-     desiccation"; on a journal and a press the list without a filter
-     held it, its "Article" row ("Monograph") empty and reading "Needs
-     DOI" (Rules 5, 15, 22). <sup>sc</sup>
+     desiccation"; on a journal and a press the list without a filter did
+     not hold it either (Rules 5, 15, 22). <sup>sc</sup>
 
 5. **DOIs made at publication, a galley's included**
 
@@ -1433,18 +1421,20 @@ throwaway accounts, scenario 13 also with the Site Administrator.
    carrying two chapters, "Tides" with its "Chapter Page" ticked and
    "Harbours" without, and two publication formats with a file each,
    "PDF" approved and available to readers and "EPUB" available but not
-   approved, and on a journal a published issue Vol. 1 No. 1 (2025).
+   approved, on a journal a published issue Vol. 1 No. 1 (2025), and on a
+   press and a preprint server also "Coral spawning", unpublished in
+   Production (on a press with a publication format "PDF").
 
-   - **Before publishing**: open "DOIs": both works read "Unpublished";
-     expanded, "Axolotl limb memory"'s "Article" row is empty and reads
-     "Needs DOI" (Rules 5, 17, 31).
+   - **Before publishing**: open "DOIs": the works read "Unpublished";
+     expanded, the box of "Axolotl limb memory"'s "Article" row is empty
+     (Rules 5, 16, 17).
    - **Published**: publish "Axolotl limb memory", on a journal into
-     Vol. 1 No. 1 (2025), on a preprint server with "Post the preprint"
+     Vol. 1 No. 1 (2025), on a preprint server with "Post"
      ([Publish, schedule & versions](U49-publish-schedule-and-versions.md)).
    - **The made DOIs**: back on "DOIs", its badge reads "Unregistered";
      expanded, the "Article" row and a "PDF" row (journal, preprint
      server) each hold "10.1234/" followed by eight characters, the two
-     different, both "Unregistered" (Rules 5, 6a, 17, 31).
+     different (Rules 5, 6a, 17, 31).
    - **The reader's page**: signed out, open the published article's
      page: it shows "DOI:" with "https://doi.org/{the "Article" row's
      DOI}" as a link (Rule 43; Actors row 4).
@@ -1452,17 +1442,26 @@ throwaway accounts, scenario 13 also with the Site Administrator.
      gained "Submission metadata updated" under the name of the Journal
      Manager, who published it; on a press it is the only such line, the
      chapters' and formats' DOIs adding none (Side effects).
-   - **A galley's DOI by hand** {OJS}: expand "Axolotl limb memory",
-     press "Edit", empty the "PDF" row's box and press "Save": the row
-     reads "Needs DOI". Press "Edit", type "10.1234/e2e-g1" in the same
-     box and press "Save": "DOI(s) successfully updated", and the row
-     holds "10.1234/e2e-g1". Neither save adds a line to the Activity Log
-     (Rule 18; Side effects).
+   - **Published for a future date** (press, preprint server): on "Coral
+     spawning"'s "Catalog Entry" ("Preprint entry") page type
+     "2030-01-01" in "Date Published" ("Date Posted") and press "Save",
+     then publish it: its page reads "Status: Scheduled"
+     ([Publish, schedule & versions](U49-publish-schedule-and-versions.md)).
+     On "DOIs" its "Monograph" ("Preprint") row, and on a press its
+     "Format / PDF" row, hold a DOI at once (Rules 5, 48).
+   - **A galley's DOI by hand** (journal, preprint server): expand
+     "Axolotl limb memory", press "Edit", empty the "PDF" row's box and
+     press "Save": "DOI(s) successfully updated", and the box is empty.
+     Press "Edit", type "10.1234/e2e-g1" in the same box and press
+     "Save": the row holds "10.1234/e2e-g1". Change it the same way to
+     "10.1234/e2e-g3", empty it again, then tick the work and run "Assign
+     DOIs": the row holds a made DOI, "10.1234/" followed by eight
+     characters. None of these adds a "Submission metadata updated" to
+     the Activity Log (Rules 18, 25; Side effects).
    - **A press's chapters and formats** {OMP}: the book's expanded view
      has "Tides", "Harbours", "Format / PDF" and "Format / EPUB" rows.
      "Tides" and both format rows each hold "10.1234/" followed by eight
-     characters and read "Unregistered"; "Harbours" is greyed and has no
-     DOI (Rules 47, 48, 53).
+     characters; "Harbours" is greyed and has no DOI (Rules 47, 48, 53).
    - **The book's page** {OMP}: signed out, open "Axolotl limb memory"'s
      page. In its table of contents "Tides" shows a DOI line with the
      DOI of its row on "DOIs". "PDF"'s details show "DOI:" with
@@ -1481,8 +1480,17 @@ throwaway accounts, scenario 13 also with the Site Administrator.
      page ([Chapters & work type](U72-chapters-work-type.md)) and save
      it. Reload "DOIs": "Harbours" is no longer greyed and still has no
      DOI, and "Needs DOI" now lists "Axolotl limb memory" (Rules 48, 51).
-     Run "Assign DOIs" on the book again: "Harbours" holds a DOI, and
-     the Activity Log gains no line (Rule 48; Side effects).
+     Signed out, "Harbours" has no DOI line in the book's table of
+     contents, where "Tides" keeps its own, and its own page has no
+     "DOI:" line (Rule 54). Run "Assign DOIs" on the book again:
+     "Harbours" holds a DOI, and the Activity Log gains no line (Rule 48;
+     Side effects).
+   - **A chapter added after the publish** {OMP}: on the "Chapters" page
+     press "Add Chapter", type "Shoals" as its title, tick "Chapter Page"
+     and save it: on "DOIs" its box is empty. Unpublish the book and
+     publish it again
+     ([Publish, schedule & versions](U49-publish-schedule-and-versions.md)):
+     "Shoals" holds a DOI (Rule 48).
    - **Search by the second kind's DOI**: on "DOIs" type the DOI the
      "PDF" row holds (on a press "Tides"' DOI, then "Format / PDF"'s)
      into "Search" and press Enter: only "Axolotl limb memory" is
@@ -1493,28 +1501,39 @@ throwaway accounts, scenario 13 also with the Site Administrator.
      "Publication Formats") and save. Search the same DOI again: "No
      items found." Search the "Article" ("Monograph", "Preprint") row's
      DOI: "Axolotl limb memory" is listed (Rule 21).
-   - **Control**: "Tardigrade desiccation", not published, still reads
-     "Needs DOI" in its "Article" row (Rule 5). <sup>sc</sup>
+   - **Control**: "Tardigrade desiccation", not published, still has an
+     empty "Article" row (Rule 5). <sup>sc</sup>
 
 6. **"Never", then "Assign DOIs"; DOIs switched off**
 
    Given: a Journal Manager, on a scratch journal with the prefix
-   "10.1234" and "Automatic DOI Assignment" "Never", holding "Axolotl limb
-   memory" and "Tardigrade desiccation", both published.
+   "10.1234" and "Automatic DOI Assignment" "Never" (a preprint server
+   with "DOI Versioning" "No"), holding "Axolotl limb memory",
+   "Tardigrade desiccation" and "Coral spawning", all published.
 
-   - **Published without a DOI**: open "DOIs": both read "Needs DOI";
-     signed out, "Axolotl limb memory"'s page shows no "DOI:" line
-     (Rules 5, 43).
+   - **Published without a DOI**: open "DOIs": all three read "Needs
+     DOI"; signed out, "Axolotl limb memory"'s page shows no "DOI:" line
+     (Rules 5, 31, 43).
    - **"Assign DOIs"**: tick "Axolotl limb memory" and open "Bulk
      Actions": it reads "Take action on 1 selected item(s)."; choose
      "Assign DOIs": a window titled "Assign DOIs" asks about "1 item(s)",
      with the buttons "Assign DOIs" and "Cancel"; press "Assign DOIs":
      "Items successfully assigned new DOIs" shows, the list reloads with
-     nothing ticked, and the work's "Article" row holds "10.1234/"
-     followed by eight characters, "Unregistered" (Rules 6a, 24, 25).
-   - **One already carrying a DOI**: tick both works and run "Assign
-     DOIs" again: "Axolotl limb memory" keeps the same DOI and "Tardigrade
-     desiccation" gets one of its own (Rule 25).
+     nothing ticked, the work's badge reads "Unregistered" and its
+     "Article" row holds "10.1234/" followed by eight characters
+     (Rules 6a, 24, 25, 31).
+   - **One already carrying a DOI**: tick "Axolotl limb memory" and
+     "Tardigrade desiccation" and run "Assign DOIs" again: "Axolotl limb
+     memory" keeps the same DOI and "Tardigrade desiccation" gets one of
+     its own (Rule 25).
+   - **Two published versions without a DOI**: on "Coral spawning"'s
+     workflow press "Create New Version" and publish version 2
+     ([Publish, schedule & versions](U49-publish-schedule-and-versions.md)):
+     on "DOIs" it still reads "Needs DOI". Run "Assign DOIs" on it: its
+     "Article" row holds a DOI. Signed out, the work's page shows "DOI:"
+     with that DOI; version 1's page shows the same on a journal and a
+     press, and has no "DOI:" line on a preprint server (Rules 5, 11,
+     43).
    - **The Activity Log**: "Axolotl limb memory"'s Activity Log has
      gained "Submission metadata updated" under the Journal Manager's
      name, and no email about the DOIs has reached the mail catcher (Side
@@ -1522,27 +1541,29 @@ throwaway accounts, scenario 13 also with the Site Administrator.
    - **The reader's page**: "Axolotl limb memory"'s page now shows "DOI:"
      with "https://doi.org/{its DOI}" (Rules 10, 43).
    - **DOIs switched off**: on Settings › Distribution › "DOIs" untick
-     "DOIs" and press "Save": the side menu no longer carries "DOIs", and
-     the DOIs page's address answers the access-denied page with "You
-     cannot call this operation without DOIs enabled."; "Axolotl limb
-     memory"'s page still shows its "DOI:" line (Rules 1, 43; Actors
-     row 2).
+     "DOIs" and press "Save": the DOIs page's address answers the
+     access-denied page with "You cannot call this operation without DOIs
+     enabled."; open Settings › Distribution again: the side menu no
+     longer carries "DOIs". "Axolotl limb memory"'s page still shows its
+     "DOI:" line (Rules 1, 43; Actors row 2).
    - **Every kind unticked**: tick "DOIs" again, untick every box under
-     "Items with DOIs" and press "Save": the side menu has no "DOIs", and
-     the address answers the same message (Rule 1; Settings bullet 2).
+     "Items with DOIs", press "Save" and reload: the side menu has no
+     "DOIs", and the address answers the same message (Rule 1; Settings
+     bullet 2).
    - **Control**: before "DOIs" was unticked, the side menu carried
      "DOIs" and the page opened (Rule 1). <sup>sc</sup>
 
 7. **Type, change and clear a DOI by hand**
 
    Given: a Journal Manager, on a scratch journal with the prefix
-   "10.1234", "Automatic DOI Assignment" "Never" and "DOI Format" "None",
-   holding "Axolotl limb memory" and "Tardigrade desiccation", both
-   published without a DOI; on a press "Chapters" and "Publication
-   Formats" are ticked too and "Axolotl limb memory" carries the chapter
-   "Tides", its "Chapter Page" ticked, and a publication format "PDF";
-   on a journal "Article galleys, such as a published PDF" is ticked
-   too and "Axolotl limb memory" carries a galley "PDF" without a DOI.
+   "10.1234", "Automatic DOI Assignment" "Never" and "DOI Format" "None"
+   (a preprint server with "DOI Versioning" "Yes", as installed), holding
+   "Axolotl limb memory" and "Tardigrade desiccation", both published
+   without a DOI; on a press "Chapters" and "Publication Formats" are
+   ticked too and "Axolotl limb memory" carries the chapter "Tides", its
+   "Chapter Page" ticked, and a publication format "PDF"; on a journal
+   "Article galleys, such as a published PDF" is ticked too and "Axolotl
+   limb memory" carries a galley "PDF" without a DOI.
 
    - **The "None" format**: on Settings › Distribution › "DOIs" "DOI
      Format" has "None - Suffixes must be entered manually on the DOI
@@ -1551,9 +1572,9 @@ throwaway accounts, scenario 13 also with the Site Administrator.
    - **A typed DOI**: expand "Axolotl limb memory": the "Article" row's
      DOI box is greyed; press "Edit": the box can be typed in and "Edit"
      reads "Save". Type "10.1234/e2e-a1" and press "Save": "DOI(s)
-     successfully updated" shows at the top right, and the row holds
-     "10.1234/e2e-a1" and reads "Unregistered" (Fields, a DOI box;
-     Rules 18, 32).
+     successfully updated" shows at the top right, the row holds
+     "10.1234/e2e-a1" and the work's badge reads "Unregistered" (Fields,
+     a DOI box; Rules 18, 31, 32).
    - **The other side**: the work's page shows "DOI:" with
      "https://doi.org/10.1234/e2e-a1", and its Activity Log gained
      "Submission metadata updated" (Rules 10, 43; Side effects).
@@ -1561,8 +1582,8 @@ throwaway accounts, scenario 13 also with the Site Administrator.
      type "abc" and press "Save": "Some DOI(s) could not be updated"
      shows and the box is empty again [A3](#a3); do the same with
      "10.1234/a b", then with "10.1234/e2e-a1", the DOI "Axolotl limb
-     memory" carries: each is refused the same way; the row still
-     reads "Needs DOI" (Fields, a DOI box; Rules 9, 18).
+     memory" carries: each is refused the same way; the work still
+     reads "Needs DOI" (Fields, a DOI box; Rules 9, 18, 31).
    - **Changed**: on "Axolotl limb memory" press "Edit", replace the DOI
      with "10.1234/e2e-a2" and press "Save": "DOI(s) successfully
      updated"; the work's page now shows "https://doi.org/10.1234/e2e-a2"
@@ -1572,39 +1593,47 @@ throwaway accounts, scenario 13 also with the Site Administrator.
    - **A chapter's and a format's DOI** {OMP}: on "Axolotl limb memory"
      press "Edit", type "10.1234/e2e-c1" in the "Tides" row and
      "10.1234/e2e-f1" in the "Format / PDF" row and press "Save": "DOI(s)
-     successfully updated", and both rows hold their DOIs and read
-     "Unregistered" (Rules 18, 32, 45). Press "Edit", replace "Tides"'
-     DOI with "10.1234/e2e-c2", empty the "Format / PDF" box and press
-     "Save": "Tides" holds "10.1234/e2e-c2" and "Format / PDF" reads
-     "Needs DOI" (Rule 18). Press "Needs DOI": the list holds "Axolotl
-     limb memory", its own and chapter DOIs set; press it again to
-     lift it (Rule 51). The book's Activity Log gains no line from
-     these saves (Side effects).
+     successfully updated", and both rows hold their DOIs (Rules 18, 45).
+     Press "Edit", replace "Tides"' DOI with "10.1234/e2e-c2", empty the
+     "Format / PDF" box and press "Save": "Tides" holds "10.1234/e2e-c2"
+     and the "Format / PDF" box is empty (Rule 18). Press "Needs DOI":
+     the list holds "Axolotl limb memory", its own and chapter DOIs set;
+     press it again to lift it (Rule 51). The book's Activity Log gains
+     no line from these saves (Side effects).
    - **Cleared**: press "Edit", empty "Axolotl limb memory"'s "Article"
-     box and press "Save": the row reads "Needs DOI"; the work's own
-     "DOI:" line goes, a chapter's stays (Rules 10, 18, 43, 54).
-   - **Only a galley's DOI left** {OJS}: "Axolotl limb memory"'s badge
-     reads "Needs DOI". Press "Edit", type "10.1234/e2e-g2" in the "PDF"
-     row's box and press "Save": the badge reads "Unregistered", while
-     the "Article" row stays empty and reads "Needs DOI" (Rules 18, 31).
-   - **Control**: on "Tardigrade desiccation" press "Edit", then "Save"
-     with nothing changed: the editing closes (Rule 18). <sup>sc</sup>
+     box and press "Save": the badge reads "Needs DOI" ("Unregistered" on
+     a press, where "Tides" still has its DOI); the work's own "DOI:"
+     line goes, a chapter's stays (Rules 10, 18, 31, 43, 54). A preprint
+     server's Activity Log gains another "Submission metadata updated"; a
+     journal's and a press's gain none (Side effects).
+   - **Only a galley's DOI left** {OJS}: press "Edit" on "Axolotl limb
+     memory", type "10.1234/e2e-g2" in the "PDF" row's box and press
+     "Save": the badge reads "Unregistered", while the "Article" row
+     stays empty (Rules 18, 31).
+   - **A work with nothing of the ticked kind**: on "Setup" leave one box
+     ticked under "Items with DOIs" ("Article galleys, such as a
+     published PDF"; on a press "Chapters"; on a preprint server "Preprint
+     galleys, such as a published PDF") and press "Save": on "DOIs"
+     "Tardigrade desiccation", which has no galley and no chapter, is
+     listed; expanded, its table reads "No Items" over "Edit" (Rule 17).
+   - **Control**: before that, with "Tardigrade desiccation" expanded,
+     "Edit" and then "Save" with nothing changed closed the editing, its
+     "Article" row there and empty (Rules 17, 18). <sup>sc</sup>
 
 8. **A custom suffix pattern**
 
-   Given: a Journal Manager, on a scratch journal whose "Journal Initials"
-   are "J&K q", with the prefix "10.1234" and "Automatic DOI Assignment"
-   "Never", holding "Axolotl limb memory", published; on a journal also a
-   published issue Vol. 1 No. 1 (2025), "Tardigrade desiccation"
-   published in it, and "Coral spawning" in Production, assigned to no
-   issue.
+   Given: a Journal Manager, on a scratch journal whose "Journal initials"
+   ("Press Initials", "Server initials") are "J&K q", with the prefix
+   "10.1234" and "Automatic DOI Assignment" "Never", holding "Axolotl limb
+   memory", published; on a journal also a published issue Vol. 1 No. 1
+   (2025), "Tardigrade desiccation" published in it, and "Coral spawning"
+   in Production, assigned to no issue.
 
    - **The pattern group**: open Settings › Distribution › "DOIs" and
      choose "Custom pattern - (not recommended)": the group "Custom DOI
      Suffix Pattern" appears, its help opening "Enter a custom suffix
      pattern for each publication type.", with the boxes "Submissions",
-     "Article Galleys" and "Issues" and, under "Peer Review", the words
-     "Custom pattern not supported" (press: "Submissions", "Chapters",
+     "Article Galleys" and "Issues" (press: "Submissions", "Chapters",
      "Publication Formats", "Files"; preprint server: "Submissions",
      "Preprint Galleys") (Fields).
    - **The help's warning**: the same help ends "Beware that custom
@@ -1629,28 +1658,20 @@ throwaway accounts, scenario 13 also with the Site Administrator.
      be assigned to an issue before a DOI can be generated.", and
      "Tardigrade desiccation" gets "10.1234/jkq.v1i1.{its number}"
      (Rules 6c, 25).
-   - **"Immediately…" refused with a pattern**: on Settings ›
-     Distribution › "DOIs" choose "Immediately, when an item is created
-     (only with the default DOI suffix)" in "Automatic DOI Assignment"
-     and press "Save": "Immediate DOI assignment is only possible with
-     the default DOI suffix. Please choose the default suffix or a
-     different time for automatic DOI assignment." shows under the list
-     and "Save" is greyed out. Choose "Default - Automatically generates
-     a unique eight-character suffix": "Save" stays greyed. Choose
-     "Never", then "Immediately…" again, and press "Save": "Saved"
-     (Fields).
    - **Control**: before "Custom pattern" was chosen, the tab showed no
      "Custom DOI Suffix Pattern" group (Fields). <sup>sc</sup>
 
 9. **Mark statuses by hand; "Needs Sync" after unpublishing**
 
    Given: a Journal Manager, on a scratch journal with the prefix
-   "10.1234", holding "Axolotl limb memory", published with its DOI
-   ("Unregistered"), and "Tardigrade desiccation" in Production,
-   unpublished; on a press "Chapters" and "Publication Formats" are
-   ticked too and "Axolotl limb memory" carries the chapter "Tides", its
-   "Chapter Page" ticked, and a publication format "PDF", both with
-   their DOIs.
+   "10.1234" and "Automatic DOI Assignment" as installed ("Upon reaching
+   the copyediting stage", "…production stage"), holding "Axolotl limb
+   memory", published with its DOI ("Unregistered"), and "Tardigrade
+   desiccation" in Production, unpublished; on a press "Chapters" and
+   "Publication Formats" are ticked too and "Files" is not, "Axolotl limb
+   memory" carries the chapter "Tides", its "Chapter Page" ticked, and a
+   publication format "PDF" with a file, both with their DOIs, and
+   "Tardigrade desiccation" a publication format "PDF" with a file.
 
    - **"Mark DOIs Registered" refused**: tick both, choose "Bulk Actions"
      › "Mark DOIs Registered" and press the window's "Mark DOIs
@@ -1660,16 +1681,17 @@ throwaway accounts, scenario 13 also with the Site Administrator.
      memory" still reads "Unregistered" (Rule 26).
    - **Marked registered**: tick "Axolotl limb memory" alone and run
      "Mark DOIs Registered": "Items successfully marked registered"; its
-     badge and its "Article" row read "Registered", and its "Edit" is
-     greyed out (Rules 19, 26).
+     badge reads "Registered", and its "Edit" is greyed out (Rules 19,
+     26, 31).
    - **Unpublished**: unpublish it
      ([Publish, schedule & versions](U49-publish-schedule-and-versions.md),
-     Rule 9): on "DOIs" its badge reads "Unpublished" and its "Article"
-     row "Needs Sync", and "Edit" can be pressed again (Rules 16, 19, 32).
-   - **Published again**: publish it again: the row still reads "Needs
-     Sync" (Rule 32).
+     Rule 9): on "DOIs" its badge reads "Unpublished", the filter "Needs
+     Sync" lists it (press the filter again to lift it), and "Edit" can
+     be pressed again (Rules 16, 19, 22, 32).
+   - **Published again**: publish it again: its badge reads "Needs Sync"
+     (Rules 31, 32).
    - **"Mark DOIs Unregistered"**: tick it and run "Mark DOIs
-     Unregistered": "Items successfully marked unregistered"; the row
+     Unregistered": "Items successfully marked unregistered"; its badge
      reads "Unregistered" (Rule 27).
    - **"Mark DOIs Needs Sync" refused**: tick it and choose "Mark DOIs
      Needs Sync": the window reads "You are about to mark DOI metadata
@@ -1680,127 +1702,130 @@ throwaway accounts, scenario 13 also with the Site Administrator.
      marked needs sync because they have not yet been registered or
      submitted." (Rule 28).
    - **Marked "Needs Sync"**: run "Mark DOIs Registered" on it, then
-     "Mark DOIs Needs Sync": "Items successfully marked needs sync"; the
-     row reads "Needs Sync" (Rule 28).
-   - **A press's chapter and format rows** {OMP}: after each step above,
-     the book's "Tides" and "Format / PDF" rows read what its "Monograph"
-     row reads: "Registered" after the first "Mark DOIs Registered",
-     "Needs Sync" after the unpublish and after the publish again,
-     "Unregistered" after "Mark DOIs Unregistered", and "Needs Sync" at
-     the end (Rule 52).
-   - **A newer version** {OMP}: run "Mark DOIs Registered" on "Axolotl
-     limb memory" again, then on its workflow press "Create New Version"
+     "Mark DOIs Needs Sync": "Items successfully marked needs sync"; its
+     badge reads "Needs Sync" (Rule 28).
+   - **A press's chapter and format** {OMP}: no row shows a status, so
+     read the book's badge with one kind ticked alone. Do it four times:
+     once the badge has read "Registered" after "Mark DOIs Registered",
+     "Needs Sync" after the second publish, "Unregistered" after "Mark
+     DOIs Unregistered" and "Needs Sync" after "Mark DOIs Needs Sync".
+     Each time tick "Chapters" alone under "Items with DOIs" on "Setup"
+     and press "Save": "DOIs" lists both books, "Axolotl limb memory"'s
+     expanded view has the "Tides" row alone, and its badge reads the
+     same status. Do the same with "Publication Formats" alone, where the
+     row is "Format / PDF". Then tick the three kinds again and save
+     before the next step (Rules 31, 46, 52).
+   - **A newer version** (journal, press): run "Mark DOIs Registered" on
+     "Axolotl limb memory" again, then on its workflow press "Create New
+     Version"
      ([Publish, schedule & versions](U49-publish-schedule-and-versions.md),
-     Rule 11; "DOI Versioning" is "No", as on every new press): on "DOIs" the
-     book's "Monograph", "Tides" and "Format / PDF" rows still read
-     "Registered". Publish the new version: all three read "Needs Sync"
-     (Rules 32, 52).
+     Rule 11): on "DOIs" its badge still reads "Registered". Publish the
+     new version: it reads "Needs Sync", on a press also with "Chapters"
+     alone and with "Publication Formats" alone (Rules 17, 32, 52).
+   - **A file whose kind was not ticked** {OMP}: on "Setup" tick "Files"
+     beside the other kinds and press "Save": "Tardigrade desiccation",
+     moved to Copyediting and Production before that, and "Axolotl limb
+     memory", published too, each have a "PDF / {file name}" row whose
+     box is empty, while their "Format / PDF" rows hold DOIs (Rules 4, 5,
+     17, 48).
    - **Control**: "Tardigrade desiccation" read "Unpublished" throughout
      (Rule 16). <sup>sc</sup>
 
-10. **One DOI for every version ("DOI Versioning" "No")**
+10. **One DOI for every version**
 
     Given: a Journal Manager, on a scratch journal with the prefix
-    "10.1234" and "DOI Versioning" "No" (a preprint server set to "No"),
-    holding "Axolotl limb memory", published with its DOI; on a press
-    "Chapters" and "Publication Formats" are ticked too and the book
-    carries the chapter "Tides", its "Chapter Page" ticked, and a
-    publication format "PDF", both with their DOIs.
+    "10.1234" (a preprint server with "DOI Versioning" "No"), holding
+    "Axolotl limb memory", published with its DOI; on a press "Chapters",
+    "Publication Formats" and "Files" are ticked too and the book carries
+    the chapter "Tides", its "Chapter Page" ticked, and a publication
+    format "PDF" with a file, each with its DOI.
 
     - **A new version**: on the work's workflow press "Create New
       Version"
       ([Publish, schedule & versions](U49-publish-schedule-and-versions.md),
       Rule 11): on "DOIs" the work's expanded view still shows the
-      published version and its DOI (Rule 17).
-    - **The new version published**: publish the new version: the
-      article's page shows the same "DOI:" line as before (Rules 11, 43).
+      published version's DOI, with no "There are … versions." line and
+      no "View all" (Rules 17, 20).
+    - **"Assign DOIs" while version 2 waits** {OMP}: in version 2 add a
+      chapter "Shoals" with its "Chapter Page" ticked
+      ([Chapters & work type](U72-chapters-work-type.md)) and a
+      publication format "EPUB" with a file
+      ([Publication formats & proof terms](U73-publication-formats-proof-terms.md)).
+      On "Setup" choose "Never" in "Automatic DOI Assignment" and press
+      "Save", so that the publish makes no DOI. On "DOIs" tick the book
+      and run "Assign DOIs", then publish version 2: its "Shoals" and
+      "Format / EPUB" rows are empty, and its "EPUB / {file name}" row
+      holds a DOI (Rules 5, 48).
+    - **The new version published**: publish the new version (on a press
+      it is by now): the article's page shows the same "DOI:" line as
+      before (Rules 11, 43).
     - **Changed for every version**: on "DOIs" press "Edit", replace the
       DOI with "10.1234/e2e-v1" and press "Save": the article's page and
-      the older version's page both show "https://doi.org/10.1234/e2e-v1"
-      (Rules 11, 43).
+      the older version's page both show "https://doi.org/10.1234/e2e-v1".
+      A preprint server's Activity Log gains no "Submission metadata
+      updated" from the save (Rules 11, 43; Side effects).
     - **A press's chapter and format** {OMP}: the expanded view, now
       showing the new version, holds in its "Tides" and "Format / PDF"
       rows the same DOIs as before the new version (Rule 50). Press
       "Edit", replace "Tides"' DOI with "10.1234/e2e-c3" and press
       "Save": the table of contents on the book's page and on the older
-      version's page both show "10.1234/e2e-c3" in "Tides"' DOI line
-      (Rules 50, 54).
+      version's page both show "10.1234/e2e-c3" in "Tides"' DOI line, and
+      "Shoals" has none (Rules 50, 54).
+    - **Cleared for every version**: press "Edit", empty the "Article"
+      box and press "Save": neither the article's page nor the older
+      version's shows the work's "DOI:" line. A preprint server's
+      Activity Log gains no "Submission metadata updated" (Rules 10, 11,
+      18; Side effects).
     - **Control**: before the change, the older version's page showed
       the first DOI (Rules 11, 43). <sup>sc</sup>
 
-11. **A DOI per major version ("DOI Versioning" "Yes")**
+11. **A DOI per version ("DOI Versioning" "Yes")** {OPS}
 
-    Given: a Journal Manager, on a scratch journal with the prefix
-    "10.1234", "Automatic DOI Assignment" as installed ("Upon reaching
-    the copyediting stage", "…production stage") and "DOI Versioning"
-    "Yes" (a preprint server's default), holding "Axolotl limb memory",
-    published with its DOI as version 1.0, which puts it at Done;
-    on a press "Chapters", "Publication Formats" and "Files" are ticked
-    too and the book carries the chapter "Tides", its "Chapter Page"
-    ticked, and a publication format "PDF" with a file, each with its
-    DOI; on a preprint server "Preprint galleys, such as a published
-    PDF" is ticked too and the preprint carries a galley "PDF" with its
-    DOI.
+    Given: a Preprint Server Manager, on a scratch preprint server with
+    the prefix "10.1234", "Automatic DOI Assignment" "Upon reaching the
+    production stage" and "DOI Versioning" "Yes", both as installed, and
+    "Preprint galleys, such as a published PDF" ticked beside "Preprints",
+    holding "Axolotl limb memory", posted with a galley "PDF", both with
+    their DOIs. A journal and a press have no such choice: scenario 10 is
+    theirs.
 
-    - **A major version**: on the work's workflow press "Create New
-      Version" and choose "Major Revision"
+    - **A new version**: on the preprint's workflow press "Create New
+      Version"
       ([Publish, schedule & versions](U49-publish-schedule-and-versions.md),
       Rule 11): on "DOIs" the expanded view reads "There are 2 versions."
       with a "View all" button; press it: a side window "DOIs for all
-      versions" holds a block headed "{version} ({date published})" for
-      1.0, with its DOI, and one headed "{version} Unpublished" for the
-      new version, 2.0, whose "Article" row already holds a DOI of its
-      own, different from 1.0's (Rules 5, 12, 20).
-    - **Marked registered before its publication**: close the window,
-      tick the work and run "Mark DOIs Registered": "Items successfully
-      marked registered"; in "View all" 1.0's "Article" row reads
-      "Registered" and 2.0's keeps "Unregistered"; on a press every row
-      of each block does the same (Rules 26, 52).
-    - **The major version published**: close the window and publish
-      2.0: in "View all" its "Article" row keeps the DOI it got at its
-      creation, still "Unregistered"; the article's page shows it, and
-      1.0's page keeps 1.0's DOI (Rules 12, 26, 43).
-    - **A press's file row** {OMP}: at the step "Marked registered
-      before its publication" 2.0's "PDF / {file name}" row kept
-      "Unregistered" while 1.0's read "Registered"; after "The major
-      version published" it still reads "Unregistered" (Rules 26, 52).
-    - **Unmarked, every version** {OMP}: 1.0's block, after the
-      publish, is not read [A17](#a17); close the window, tick the
-      book and run "Mark DOIs Unregistered": "Items successfully marked
-      unregistered"; in "View all" every row of 1.0's block and of 2.0's
-      reads "Unregistered" (Rules 27, 52).
-    - **Marks on two published major versions**: close the window, tick
-      the work and run "Mark DOIs Registered": "Items successfully
-      marked registered", and in "View all" every row of 1.0's block and
-      of 2.0's reads "Registered". Run "Mark DOIs Needs Sync" on it:
-      "Items successfully marked needs sync", and every row of both
-      blocks reads "Needs Sync". Run "Mark DOIs Unregistered": "Items
-      successfully marked unregistered", and every row of both blocks
-      reads "Unregistered" (Rules 20, 26–28, 52).
-    - **A minor version**: press "Create New Version" and choose "Minor
-      Revision": the expanded view still reads "There are 2 versions.";
-      "View all" holds 1.0's block and the new minor version's, 2.1,
-      "Unpublished", whose "Article" row holds 2.0's DOI (Rules 12, 20).
-    - **One "Edit" for the window**: press "Edit" at the foot of the
-      window, replace the DOI in 2.1's block with "10.1234/e2e-v2" and
-      press "Save": 2.0's page shows "https://doi.org/10.1234/e2e-v2", and
-      1.0's page keeps its own DOI (Rules 12, 20, 43).
-    - **A press's chapter and format** {OMP}: at the steps "A major
-      version" and "The major version published", note that 2.0's block
-      in "View all" held "Tides" and "Format / PDF" rows with DOIs of
-      their own, different from those rows in 1.0's block, and the same
-      ones both times; now 2.1's block holds the DOIs 2.0's block
-      showed. Press "Edit" at the foot of the window, replace "Tides"'
-      DOI in 2.1's block with "10.1234/e2e-c4" and press "Save": the
-      table of contents on 2.0's page shows "10.1234/e2e-c4" in "Tides"'
-      DOI line, and on 1.0's page "Tides" keeps 1.0's DOI (Rules 50, 54).
-    - **A minor version's galley** {OPS}: at the step "The major version
-      published" note the DOI in the "PDF" row of 2.0's block; at "A
-      minor version" 2.1's block held that DOI in its "PDF" row. Post 2.1
-      ("Post the preprint",
-      [Publish, schedule & versions](U49-publish-schedule-and-versions.md)):
-      in "View all" 2.1's "PDF" row still holds it (Rules 12, 20).
-    - **Control**: before the major version, the expanded view had no
+      versions" holds a block headed "Version 1 ({date published})", with
+      version 1's DOIs, and one headed "Version 2 Unpublished", whose
+      "Preprint" and "PDF" boxes are empty (Rules 12, 20).
+    - **A DOI typed for version 2**: press "Edit" at the foot of the
+      window, type "10.1234/e2e-v2" in the "Preprint" box of version 2's
+      block and press "Save": the box holds it, and version 1's block
+      keeps its DOIs (Rules 12, 20).
+    - **Marked registered before its posting**: close the window, tick
+      the preprint and run "Mark DOIs Registered": "Items successfully
+      marked registered"; its badge reads "Registered", and in "View all"
+      the "Edit" at the foot is greyed out (Rules 19, 20, 26).
+    - **Version 2 posted**: close the window and post version 2: the
+      preprint's badge reads "Needs Sync", since version 2's DOI had been
+      marked too; its "Preprint" row holds "10.1234/e2e-v2" and its "PDF"
+      row a DOI of its own, different from version 1's. The preprint's
+      page shows "https://doi.org/10.1234/e2e-v2", and version 1's page
+      keeps version 1's DOI (Rules 5, 12, 26, 32, 43).
+    - **Changed for one version**: press "Edit" in the preprint's
+      expanded view, replace "10.1234/e2e-v2" with "10.1234/e2e-v3" and
+      press "Save": the preprint's page shows
+      "https://doi.org/10.1234/e2e-v3", and version 1's page keeps its
+      own DOI (Rules 12, 43).
+    - **Marks on two posted versions**: run "Mark DOIs Unregistered" on
+      the preprint: its badge reads "Unregistered". Run "Mark DOIs
+      Registered": it reads "Registered" (Rules 26, 27).
+    - **Version 2 unposted**: press "Unpost" on version 2 and confirm:
+      the expanded view shows version 1's DOIs again, and the badge, now
+      version 1's status, reads "Registered" too. In "View all" version
+      2's block is headed "Version 2 ({date published})", no longer
+      "Version 2 Unpublished" as before it was posted (Rules 17, 20, 26,
+      31).
+    - **Control**: before "Create New Version", the expanded view had no
       "There are … versions." line and no "View all" (Rule 20).
       <sup>sc</sup>
 
@@ -1824,16 +1849,18 @@ throwaway accounts, scenario 13 also with the Site Administrator.
       management*): the "Registration" tab now shows "Registration
       Agency" with "None" chosen, its list offering "None" and "Crossref"
       (Fields; Rule 34).
-    - **Crossref chosen**: choose "Crossref": the block "Crossref
-      Settings" shows at once, before any save, with "Depositor name" and
-      "Depositor email", and "Enable automatic depositing" shows unticked.
-      Type "Public Knowledge Project" in "Depositor name" and
-      "doi@mail.test" in "Depositor email" and press "Save": "Saved"
-      (Fields; Rule 35).
-    - **The "Setup" tab**: "Items with DOIs" now lists only "Articles",
-      "Issues" and "Peer Review" (a preprint server "Preprints"), with
-      "Articles" ("Preprints") ticked; the galley box is gone [A6](#a6)
-      (Rule 35).
+    - **Crossref without a depositor**: choose "Crossref": the block
+      "Crossref Settings" shows at once, before any save, with "Depositor
+      name" and "Depositor email", and "Enable automatic depositing" shows
+      unticked. Press "Save" with both boxes empty: "This field is
+      required." shows under each. Reload: "Registration Agency" still
+      shows "None" (Fields; Rule 35).
+    - **Crossref chosen**: choose "Crossref" again, type "Public Knowledge
+      Project" in "Depositor name" and "doi@mail.test" in "Depositor
+      email" and press "Save": "Saved" (Fields; Rule 35).
+    - **The "Setup" tab**: "Items with DOIs" now lists only "Articles"
+      and "Issues" (a preprint server "Preprints"), with "Articles"
+      ("Preprints") ticked; the galley box is gone [A6](#a6) (Rule 35).
     - **The DOIs page**: "Axolotl limb memory"'s expanded view no longer
       has the "PDF" row, and the list header carries "Deposit All"
       (Rules 4, 36).
@@ -1855,7 +1882,8 @@ throwaway accounts, scenario 13 also with the Site Administrator.
     Given: a Journal Manager and the Site Administrator, on a scratch
     journal with the prefix "10.1234" and Crossref chosen and configured
     (its depositor fields saved; on a journal its "Publisher" and "Online
-    ISSN" saved), holding three published works carrying DOIs, "Axolotl
+    ISSN" saved), on an install that cannot reach Crossref, as the test
+    installs cannot, holding three published works carrying DOIs, "Axolotl
     limb memory", "Tardigrade desiccation" and "Coral spawning", all
     "Unregistered", and "Moss regrowth" in Production, unpublished.
 
@@ -1884,18 +1912,17 @@ throwaway accounts, scenario 13 also with the Site Administrator.
       deposit these records?"; press "Deposit DOIs": the same "Error"
       window; "OK" closes it, nothing is marked, and "Axolotl limb memory"
       still reads "Unregistered" (Rule 29).
-    - **"Export DOIs"**: tick "Axolotl limb memory" alone and choose
-      "Export DOIs": the window asks "You are about to export DOI
-      metadata records for 1 item(s) for Crossref. Are you sure you want
-      to export these records?"; press "Export DOIs": the window closes,
-      "Items successfully exported" shows, no "Error" window opens, and
-      the browser downloads one file (no "Peer Review" kind is ticked),
-      `crossrefplugin-{date}-{time}-articles-{n}.xml`
-      (`…-preprints-{n}.xml` on a preprint server), {n} a number (Rule 29).
+    - **"Export DOIs" without a connection**: tick "Axolotl limb memory"
+      alone and choose "Export DOIs": the window asks "You are about to
+      export DOI metadata records for 1 item(s) for Crossref. Are you sure
+      you want to export these records?"; press "Export DOIs": the install
+      cannot fetch Crossref's format to check the file, so an "Error"
+      window reads "An XML validation error occurred and the XML could not
+      be exported."; "OK" closes it, and nothing downloads (Rule 29).
     - **"Deposit DOIs"**: tick "Axolotl limb memory" alone and run
       "Deposit DOIs": "Items successfully submitted for deposit"; its
-      badge and its "Article" row read "Submitted" at once, and its
-      "Edit" is greyed out [A4](#a4) (Rules 19, 29, 32).
+      badge reads "Submitted" at once, and its "Edit" is greyed out
+      [A4](#a4) (Rules 19, 29, 31, 32).
     - **"Deposit All"**: press "Deposit All": the window "Deposit all
       DOIs" reads "You are about to schedule all outstanding DOI metadata
       records to be deposited with Crossref. Only published items with a
@@ -1909,17 +1936,14 @@ throwaway accounts, scenario 13 also with the Site Administrator.
       the site's background jobs, which the test installs never run by
       themselves (the footnote says how) (Rule 33).
     - **"Error" after the run**: as the Journal Manager reload "DOIs":
-      "Axolotl limb memory" and "Coral spawning" read "Error", and each
-      one's "Article" ("Preprint") row reads "Error" with a "View Error"
-      link (Rules 17, 31, 33). Expand "Axolotl limb memory": its Crossref
-      box reads "The metadata for this item has not been submitted to
-      Crossref.", with "Deposit DOI(s)" and "View Error" (Rule 30). Press
-      the row's "View Error": the window "Registration Error Message"
-      reads "The deposit to Crossref failed. The details below explain
-      the cause of the error:" over "cURL error 7: Failed to connect to
-      api.crossref.org port 443 …". Close it and press the box's "View
-      Error": the same window (Rule 33). On a preprint server too
-      (Rule 33a).
+      "Axolotl limb memory" and "Coral spawning" read "Error" (Rules 31,
+      33). Expand "Axolotl limb memory": its Crossref box reads "The
+      metadata for this item has not been submitted to Crossref.", with
+      "Deposit DOI(s)" and "View Error" (Rule 30). Press "View Error": the
+      window "Registration Error Message" reads "The following error was
+      returned by Crossref and contains details about the cause of the
+      error:" over "cURL error 7: Failed to connect to api.crossref.org
+      port 443 …" (Rules 33, 33a).
     - **"Has Error"**: press "Has Error": "Axolotl limb memory" and "Coral
       spawning" are listed, and "Tardigrade desiccation" and "Moss
       regrowth" are not; press "Has Error" again to lift it (Rules 22,
@@ -1947,67 +1971,51 @@ throwaway accounts, scenario 13 also with the Site Administrator.
     - **Not configured**: on "DOIs" the header has no "Deposit All",
       "Bulk Actions" offers neither "Export DOIs" nor "Deposit DOIs", and
       the work's expanded view has no agency box (Rule 36).
-    - **The publish warnings**: on the work's workflow press "Schedule
-      For Publication" and go on to its confirmation window
+    - **Nothing of it in the publish window**: on the work's workflow
+      press "Schedule For Publication", choose "Vol. 1 No. 1 (2025)" and
+      go on to the confirmation window
       ([Publish, schedule & versions](U49-publish-schedule-and-versions.md),
-      Rule 4): under "The following issues were found, but will not
-      prevent publishing" it lists "Journal publisher must be provided
-      before submissions can be deposited with Crossref.", "Either an
-      online ISSN or print ISSN must be provided before submissions can be
-      deposited with Crossref." [OJS3](#ojs3) and 'The submission "Axolotl
-      limb memory" is not associated with a DOI and cannot be deposited
-      with Crossref.'. Close it without publishing (Rule 39).
+      Rule 4): it names neither Crossref nor a missing publisher, ISSN or
+      DOI. Confirm it: the article is published, and on "DOIs" it reads
+      "Needs DOI" (Rules 5, 31, 39).
     - **"Publisher" and an ISSN saved**: on Settings › Journal ›
       "Masthead" type "Public Knowledge Project" in "Publisher" and
       "1234-5679" in "Online ISSN" and press "Save": the Crossref block
       opens without the notice, and "DOIs" offers "Deposit All", "Export
       DOIs" and "Deposit DOIs" (Rules 36, 37; Settings bullet 13).
-    - **With a DOI**: run "Assign DOIs" on the work and go on to the
-      confirmation window again: the line 'The submission "Axolotl limb
-      memory" is not associated with a DOI…' is gone; publish it into
-      Vol. 1 No. 1 (2025): the work reads "Unregistered" on "DOIs"
-      (Rules 16, 31, 39).
+    - **With a DOI**: run "Assign DOIs" on the work: it reads
+      "Unregistered", and its expanded view ends with the box naming
+      "Crossref", with "Deposit DOI(s)" (Rules 25, 30, 31).
     - **Control**: before "Publisher" and "Online ISSN" were saved, the
       DOIs page offered no "Deposit All" (Rule 36). <sup>sc</sup>
 
-15. **Crossmark and "Update Policy DOI"** {OJS}
+15. **No Crossmark on a journal** {OJS}
 
     Given: a Journal Manager, on a scratch journal with the prefix
-    "10.1234", "DOI Versioning" "No" and Crossref chosen with its
-    depositor fields saved, holding "Axolotl limb memory", published with
-    its DOI.
+    "10.1234" and Crossref chosen and configured (its depositor fields,
+    "Publisher" and "Online ISSN" saved), holding "Axolotl limb memory",
+    published with its DOI.
 
-    - **As it arrives**: on the "Registration" tab the Crossref block has
-      "Crossmark" unticked, reading "Enable participation in Crossmark to
-      allow readers to check the publication status of articles. Learn
-      more.", and no "Update Policy DOI" (Fields; Rule 38).
-    - **Versioning "Yes"**: on "Setup" choose "Yes, assign a unique DOI
-      to every version of an article." and press "Save": the Crossref
-      block now shows "Update Policy DOI", starred, with "Crossmark"
-      unticked. Choose "No, all versions of an article should have the
-      same DOI." and press "Save": the box is hidden again (Rule 38).
-    - **Crossmark ticked**: tick "Crossmark": "Update Policy DOI" shows,
-      starred. Type "policy" and press "Save": "This is not formatted
-      correctly." shows under the box; replace it with "10.1234/policy"
-      and press "Save": "Saved" (Fields; Rule 38).
-    - **The article's page**: signed out, open "Axolotl limb memory": its
-      side column ends with the Crossmark button, the Crossmark logo with
-      the alt text "Crossmark" (Rule 42).
-    - **"None" saved**: choose "None" as the Registration Agency and
-      press "Save": the article's page still shows the button (Rule 42).
-    - **The plugin disabled**: on Settings › Website › "Plugins" untick
-      "Crossref Manager Plugin" and confirm: the article's page no longer
-      shows the button (Rule 42).
-    - **Control**: before "Crossmark" was saved ticked, the article's page
-      had no Crossmark button (Rule 42). <sup>sc</sup>
+    - **The "Registration" tab**: the block "Crossref Settings" holds
+      "Depositor name", "Depositor email", "Username", "Password" and
+      "Testing", and neither a "Crossmark" box nor "Update Policy DOI"
+      (Fields; Rule 38).
+    - **The "Setup" tab**: it has no "DOI Versioning" (Fields).
+    - **The article's page**: signed out, open "Axolotl limb memory": the
+      page shows no Crossmark button and no "Cited by" (Rule 42).
+    - **Control**: in the same block "Depositor name" holds the saved
+      name, and the same article's page shows its "DOI:" line with
+      "https://doi.org/{its DOI}" (Rules 42, 43). <sup>sc</sup>
 
 16. **DataCite** {OJS}
 
     Given: a Journal Manager, on a scratch journal with the prefix
     "10.1234" and "Articles" ticked, the "DataCite Manager Plugin" enabled
-    and no agency chosen, holding "Axolotl limb memory", published with
+    and no agency chosen, on an install that cannot reach DataCite, as the
+    test installs cannot, holding "Axolotl limb memory", published with
     its DOI, and "Tardigrade desiccation", published with its DOI and a
-    galley "PDF".
+    galley "PDF"; and a second scratch journal of the same manager, with
+    the plugin enabled and no prefix.
 
     - **DataCite chosen**: on the "Registration" tab choose "DataCite" in
       "Registration Agency": the block "DataCite Settings" opens with
@@ -2020,8 +2028,7 @@ throwaway accounts, scenario 13 also with the Site Administrator.
       for DOI registration." [A5](#a5); type "10.5072" in "Test DOI
       Prefix" and press "Save": "Saved" (Fields).
     - **The "Setup" tab**: "Items with DOIs" lists "Articles", "Issues"
-      and "Article galleys, such as a published PDF", and no "Peer Review"
-      (Rule 35).
+      and "Article galleys, such as a published PDF" (Rule 35).
     - **The DOIs page**: the header carries "Deposit All", "Bulk Actions"
       offers "Export DOIs" and "Deposit DOIs", and "Axolotl limb memory"'s
       expanded view ends with a box naming "DataCite" and reading "The
@@ -2030,127 +2037,86 @@ throwaway accounts, scenario 13 also with the Site Administrator.
     - **"Deposit DOI(s)"**: press it: the window "Deposit DOIs" asks "You
       are about to send DOI metadata records for 1 item(s) to DataCite.
       Are you sure you want to deposit these records?"; press "Deposit
-      DOIs": "Items successfully submitted for deposit", and the row reads
-      "Submitted" (Rules 29, 30).
+      DOIs": "Items successfully submitted for deposit", and the work's
+      badge reads "Submitted" (Rules 29, 30, 31).
     - **The background deposit run**: run the site's background jobs,
       which the test installs never run by themselves (the footnote says
-      how), and reload "DOIs": "Axolotl limb memory"'s "Article" row reads
-      "Error" with a "View Error" link, and its DataCite box reads "The
-      metadata for this item has not been submitted to DataCite.", with
-      "Deposit DOI(s)" and "View Error" (Rules 17, 30, 33a). Press the
-      row's "View Error": the window "Registration Error Message" opens
-      with "The deposit to DataCite failed. The details below explain the
-      cause of the error:" over "cURL error 7: Failed to connect to
-      mds.test.datacite.org port 443 …" (the journal deposits with
-      "Testing" ticked). Close it and press the box's "View Error": the
-      same window (Rule 33).
+      how), and reload "DOIs": "Axolotl limb memory" reads "Error", and
+      its DataCite box reads "The metadata for this item has not been
+      submitted to DataCite.", with "Deposit DOI(s)" and "View Error"
+      (Rules 30, 31, 33a). Press "View Error": the window "Registration
+      Error Message" reads "The following error was returned by DataCite
+      and contains details about the cause of the error:" over "cURL error
+      7: Failed to connect to mds.test.datacite.org port 443 …" (the
+      journal deposits with "Testing" ticked) (Rule 33).
     - **An article registered before galley DOIs**: tick "Tardigrade
       desiccation" and run "Mark DOIs Registered": "Items successfully
-      marked registered", and its "Article" row reads "Registered"
-      (Rule 26). On "Setup" tick "Article galleys, such as a published
-      PDF" and press "Save"; on "DOIs" tick "Tardigrade desiccation" and
-      run "Assign DOIs": its "PDF" row holds a DOI beginning "10.1234/",
-      reading "Unregistered" (Rules 4, 25).
-    - **"Deposit All" takes the galley's DOI**: press "Deposit All" and
-      press "Deposit all DOIs": "Items successfully submitted for
-      deposit"; "Tardigrade desiccation"'s "PDF" row reads "Submitted"
-      and its "Article" row keeps "Registered" (Rule 29a).
-    - **Galleys without "Articles"**: on "Setup" untick "Articles" and
-      press "Save"; on "DOIs" tick "Tardigrade desiccation" and run "Mark
-      DOIs Unregistered": its "PDF" row reads "Unregistered". Press
-      "Deposit All" and "Deposit all DOIs": the "PDF" row reads
-      "Submitted" (Rules 27, 29a).
-    - **Control**: opened before "DataCite" is chosen, "DOIs" has no
-      "Deposit All" (Rule 36). <sup>sc</sup>
+      marked registered", and its badge reads "Registered" (Rule 26). On
+      "Setup" tick "Article galleys, such as a published PDF" and press
+      "Save"; on "DOIs" tick "Tardigrade desiccation" and run "Assign
+      DOIs": its "PDF" row holds a DOI beginning "10.1234/", and the badge
+      still reads "Registered" (Rules 4, 25, 31).
+    - **Under two filters**: press "Registered": "Tardigrade desiccation"
+      is listed; press it again to lift it. Press "Unregistered":
+      "Tardigrade desiccation" is listed there too, for its galley's DOI;
+      press it again to lift it (Rule 22).
+    - **"Deposit All" takes an article's and its galley's DOI**: run "Mark
+      DOIs Unregistered" on "Tardigrade desiccation", then press "Deposit
+      All" and "Deposit all DOIs": "Items successfully submitted for
+      deposit", and its badge reads "Submitted". On "Setup" untick
+      "Articles" and press "Save", so that the badge gives the galley's
+      status: it reads "Submitted" too (Rules 27, 29a, 31).
+    - **A journal without a prefix**: on the second journal's
+      "Registration" tab choose "DataCite" and press "Save": "Saved". On
+      its DOIs page the header has no "Deposit All", and "Bulk Actions"
+      offers neither "Export DOIs" nor "Deposit DOIs". Type "10.1234" in
+      "DOI Prefix" on "Setup" and press "Save": the DOIs page offers all
+      three (Rule 36).
+    - **Control**: opened before "DataCite" is chosen, the first journal's
+      "DOIs" has no "Deposit All" (Rule 36). <sup>sc</sup>
 
-17. **Peer-review DOIs** {OJS}
+17. **Reviews carry no DOI** {OJS}
 
     Given: a Journal Manager, on a scratch journal with the prefix
-    "10.1234", "Articles" and "Peer Review" ticked, the other DOI
-    settings at the install defaults, and "Publicly Show Reviewer
-    Comments" ticked as the default on Settings › Workflow › Review,
-    holding a published issue Vol. 1 No. 1 (2025), and "Axolotl limb
-    memory" and "Tardigrade desiccation" in Review, each with one review
-    the reviewer has submitted.
+    "10.1234", every box under "Items with DOIs" ticked and the other DOI
+    settings at the install defaults, holding a published issue Vol. 1
+    No. 1 (2025) and "Axolotl limb memory" in Review, with one review the
+    reviewer has submitted.
 
-    - **Accept with the reviewers notified**: on "Axolotl limb memory"
-      record "Accept Submission", sending its "Notify Reviewers" email
-      ([Editorial decision recording](U34-editorial-decision-recording.md)):
-      the reviewer's row reads "Reviewer Thanked". On "DOIs" the work's
-      expanded view has an "Article" row and, under the current version, a
-      "Peer Review {number}" row, each with a DOI of its own beginning
-      "10.1234/" and reading "Unregistered" (Rules 7, 7a).
-    - **Accept without the email**: on "Tardigrade desiccation" record
-      "Accept Submission" and skip its "Notify Reviewers" email: the
-      work's expanded view has the "Article" row only (Rule 7).
-    - **"Mark as Complete"**: open that review's "Read Review" and press
-      "Mark as Complete"
-      ([Reviewer assignment & management](U27-reviewer-assignment-and-management.md)):
-      the expanded view now has a "Peer Review {number}" row, empty and
-      reading "Needs DOI", since the work moved into Copyediting before
-      the review counted as read (Rules 7, 7a). <sup>q47</sup>
-    - **"Assign DOIs"**: tick "Tardigrade desiccation", choose "Bulk
-      Actions" › "Assign DOIs" and confirm: the "Peer Review {number}"
-      row holds a DOI of its own beginning "10.1234/", reading
-      "Unregistered" (Rules 7a, 25).
-    - **"Public Visibility" unticked**: on the work's "Review Round 1",
-      choose "Edit" in the reviewer row's "More Actions" menu, untick
-      "Publicly Show Reviewer Comments" and press "OK":
-      the work's expanded view has the "Article" row only, its DOI
-      unchanged (Rule 7b).
-    - **Shown publicly again**: in the same "Edit" window tick "Publicly
-      Show Reviewer Comments" again and press "OK": the "Peer Review
-      {number}" row is back, empty and reading "Needs DOI" (Rules 7a, 7b;
-      [OJS7](#ojs7)).
-    - **Published**: publish "Tardigrade desiccation" from Copyediting
-      into Vol. 1 No. 1
+    - **The "Setup" tab**: "Items with DOIs" lists "Articles", "Issues"
+      and "Article galleys, such as a published PDF", all ticked, and no
+      box for reviews (Fields; Rule 7).
+    - **The review read, the article accepted**: on the work's "Review
+      Round 1" press the review's "Read Review" and, in its window,
+      "Confirm"
+      ([Reviewer assignment & management](U27-reviewer-assignment-and-management.md)),
+      then record "Accept Submission"
+      ([Editorial decision recording](U34-editorial-decision-recording.md)).
+      On "DOIs" the work's expanded view has the "Article" row alone,
+      holding a DOI that begins "10.1234/", and no row for the review
+      (Rules 5, 7, 17).
+    - **Published**: publish it into Vol. 1 No. 1 (2025)
       ([Publish, schedule & versions](U49-publish-schedule-and-versions.md)):
-      its "Peer Review {number}" row holds a DOI beginning "10.1234/",
-      "Unregistered" (Rules 5, 7a).
-    - **"Revert Decision" on a "Complete" review**: on "Tardigrade
-      desiccation"'s "Review Round 1", where the reviewer row reads
-      "Complete", press its "Revert Decision" and confirm
-      "Unconsider this Review"
-      ([Reviewer assignment & management](U27-reviewer-assignment-and-management.md)):
-      on "DOIs" the work's expanded view has the "Article" row only
-      (Rule 7b).
-    - **"Revert Decision" on "Reviewer Thanked"**: do the same on
-      "Axolotl limb memory"'s reviewer row, which reads "Reviewer
-      Thanked": on "DOIs" the work's expanded view has the "Article" row
-      only (Rule 7b).
-    - **"Immediately…"**: on Settings › Distribution › "DOIs" choose
-      "Immediately, when an item is created (only with the default DOI
-      suffix)" in "Automatic DOI Assignment" and press "Save": "Saved".
-      On "Axolotl limb memory"'s "Review Round 1" open the review's "Read
-      Review" and press "Mark as Complete": the work's expanded view has
-      its "Peer Review {number}" row again at once, holding a DOI
-      beginning "10.1234/" and reading "Unregistered" (Rules 5a, 7).
-      Untick "Publicly Show Reviewer Comments" in the reviewer row's
-      "Edit" window and press "OK": the row leaves the expanded view.
-      Tick the box again the same way: the row is back at once, holding
-      a different DOI beginning "10.1234/" and reading "Unregistered"
-      (Rules 5a, 7b; [OJS7](#ojs7)).
-    - **"Mark as Complete" under "Immediately…"**: on "Tardigrade
-      desiccation" open the review's "Read Review" and press "Mark as
-      Complete": the work's expanded view has a "Peer Review {number}"
-      row at once, holding a DOI beginning "10.1234/" and reading
-      "Unregistered" (Rules 5a, 7).
-    - **Control**: before either decision, the DOIs page listed both
-      works, "Unpublished", each expanded view holding the "Article" row
-      only, empty and reading "Needs DOI" (Rules 7, 15). <sup>sc</sup>
+      the expanded view still has the "Article" row alone (Rule 7).
+    - **"Assign DOIs"**: tick it and run "Assign DOIs": "Items
+      successfully assigned new DOIs", and the view is unchanged (Rules 7,
+      25).
+    - **Control**: before "Accept Submission" the list did not hold the
+      work; after it the "Article" row holds its DOI (Rules 5, 15).
+      <sup>sc</sup>
 
 18. **Issue DOIs, and an article scheduled under "Upon publication"** {OJS}
 
     Given: a Journal Manager, on a scratch journal with the prefix
-    "10.1234", "Articles" and "Issues" ticked and "Automatic DOI
-    Assignment" "Upon publication", holding an unpublished issue Vol. 1
-    No. 2 (2026) and "Axolotl limb memory" in Production, assigned to no
-    issue.
+    "10.1234", "Articles", "Issues" and "Article galleys, such as a
+    published PDF" ticked and "Automatic DOI Assignment" "Upon
+    publication", holding an unpublished issue Vol. 1 No. 2 (2026) and
+    "Axolotl limb memory" in Production, assigned to no issue.
 
     - **The "Issues" tab**: open "DOIs": it has the tabs "Articles" and
       "Issues"; "Issues", headed "Issues" with the list "Issue DOIs",
       lists "Vol. 1 No. 2 (2026)" with the badge "Unpublished"; expanded,
-      it has one row, "Issue", without a DOI (Rules 14, 15, 16, 17).
+      it has one row, "Issue", its box empty (Rules 14, 15, 16, 17).
     - **"Assign DOIs" with no issue ticked**: with nothing ticked, open
       "Bulk Actions" and choose "Assign DOIs": a window titled "Assign
       DOIs" asks about "0 item(s)"; press its "Assign DOIs": an "Error"
@@ -2160,25 +2126,41 @@ throwaway accounts, scenario 13 also with the Site Administrator.
     - **Scheduled into the issue**: schedule "Axolotl limb memory" into
       Vol. 1 No. 2 (2026) without publishing it
       ([Publish, schedule & versions](U49-publish-schedule-and-versions.md)):
-      on "Articles" its "Article" row now holds a DOI, "Unregistered"
-      (Rule 5).
+      on "Articles" its "Article" row now holds a DOI (Rule 5).
     - **"Publish Issue"**: publish the issue
       ([→ publishing an issue](U50-issues.md#publish-issue)): on "Issues"
-      its "Issue" row holds "10.1234/" followed by eight characters,
-      "Unregistered"; on "Articles" the article keeps the DOI it had
-      (Rules 6a, 8).
+      its badge reads "Unregistered" and its "Issue" row holds "10.1234/"
+      followed by eight characters; on "Articles" the article keeps the
+      DOI it had (Rules 6a, 8, 31).
     - **The issue's page**: signed out, the issue's page shows "DOI:" with
       "https://doi.org/{the issue's DOI}" (Rule 43).
-    - **"Immediately…": an issue at its creation**: on Settings ›
-      Distribution › "DOIs" choose "Immediately, when an item is created
-      (only with the default DOI suffix)" in "Automatic DOI Assignment"
-      and press "Save": "Saved". On the side menu's "Issues", under
+    - **An issue at its creation**: on the side menu's "Issues", under
       "Future Issues", press "Create Issue", type 1 in "Volume", 3 in
-      "Number" and 2026 in "Year", untick "Title" and press "Save"
+      "Number" and 2027 in "Year", untick "Title" and press "Save"
       ([Issues](U50-issues.md)): on "DOIs" the "Issues" tab lists "Vol. 1
-      No. 3 (2026)" with the badge "Unpublished"; expanded, its "Issue"
-      row holds "10.1234/" followed by eight characters, "Unregistered"
-      (Rules 5a, 6a, 8, 16).
+      No. 3 (2027)" with the badge "Unpublished"; expanded, its "Issue"
+      row is empty (Rules 5, 15, 16).
+    - **Search on the "Issues" tab**: type "2026" in "Search" and press
+      Enter: only "Vol. 1 No. 2 (2026)" is listed. Search "Vol. 1 No. 2",
+      then "10.1234/": the same each time. Search "Vol": "No items
+      found." Press "Clear search phrase": both issues are back
+      (Rule 21).
+    - **A galley of a new version, scheduled**: on "Axolotl limb memory"
+      press "Create New Version", add a galley "PDF" to version 2
+      ([Galleys](U46-galleys.md)), put version 2 in Vol. 1 No. 3 (2027)
+      with "Change Issue" on its "Issue" page, then press "Publish" and
+      confirm: version 2 reads "Status: Scheduled"
+      ([Publish, schedule & versions](U49-publish-schedule-and-versions.md)),
+      and the work's expanded view still shows version 1, the "Article"
+      row alone. Publish Vol. 1 No. 3 (2027): the view now has a "PDF" row
+      holding a DOI, beside the "Article" row with the DOI it had (Rules
+      5, 11, 17).
+    - **"Unpublish Issue"**: tick "Vol. 1 No. 2 (2026)" on the "Issues" tab
+      and run "Mark DOIs Registered": "Items successfully marked
+      registered", and its badge reads "Registered". On the side menu's
+      "Issues" run "Unpublish Issue" on it ([Issues](U50-issues.md)): its
+      badge reads "Unpublished". Publish it again: the badge reads "Needs
+      Sync" (Rules 16, 26, 32).
     - **Control**: before "Publish Issue", the issue's "Issue" row had no
       DOI (Rule 8). <sup>sc</sup>
 
@@ -2199,39 +2181,24 @@ throwaway accounts, scenario 13 also with the Site Administrator.
       nor "Deposit DOIs"; the book's expanded view ends without an agency
       box (Purpose; Rules 24, 36).
     - **Control**: run "Mark DOIs Registered" on the book: "Items
-      successfully marked registered", and its row reads "Registered"
-      (Rule 26). <sup>sc</sup>
+      successfully marked registered", and its badge reads "Registered"
+      (Rules 26, 31). <sup>sc</sup>
 
-20. **DOIs made when an item is created ("Immediately…")**
+20. **No DOI for what is added, until the publish**
 
-    Given: a Journal Manager and an Author, on a scratch journal with
-    the prefix "10.1234", "Automatic DOI Assignment" "Immediately, when
-    an item is created (only with the default DOI suffix)" and the
-    galley box ticked ("Article galleys, such as a published PDF",
-    "Preprint galleys, such as a published PDF"; a press ticks
-    "Chapters", "Publication Formats" and "Files" instead), holding the
-    Author's unfinished draft "Coral spawning" (on a preprint server
-    with a galley "PDF"; on a press with the chapter "Tides", its
-    "Chapter Page" ticked),
-    and "Axolotl limb memory" in Production (on a press with the chapter
-    "Harbours", its "Chapter Page" unticked).
+    Given: a Journal Manager, on a scratch journal with the prefix
+    "10.1234", "Automatic DOI Assignment" as installed ("Upon reaching
+    the copyediting stage", "…production stage") and the galley box
+    ticked ("Article galleys, such as a published PDF", "Preprint
+    galleys, such as a published PDF"; a press ticks "Chapters",
+    "Publication Formats" and "Files" instead), holding "Axolotl limb
+    memory", unpublished in Production, with its DOI and without a galley
+    (on a journal assigned to the published issue Vol. 1 No. 1 (2025); on
+    a press with the chapter "Harbours", its "Chapter Page" unticked).
 
-    - **The final "Submit"**: as the Author, open "Coral spawning" and
-      finish it with the wizard's final "Submit"
-      ([Submission wizard](U21-submission-wizard.md)) (Rule 5a).
-    - **The submitted work's DOIs**: as the Journal Manager open "DOIs":
-      "Coral spawning" is listed with the badge "Unpublished"; expanded,
-      its "Article" row ("Monograph", "Preprint") holds "10.1234/"
-      followed by eight characters and reads "Unregistered"; on a
-      preprint server its "PDF" row holds a DOI of the same shape,
-      different from the preprint's (Rules 5a, 6a, 16, 17).
-    - **A press's chapter** {OMP}: the book's "Tides" row holds a DOI
-      of the same shape, different from the monograph's, and reads
-      "Unregistered" (Rules 5a, 45).
     - **A galley added** (journal, preprint server): on "Axolotl limb
       memory" add a galley "PDF" ([Galleys](U46-galleys.md)): on "DOIs"
-      its expanded view has a "PDF" row holding "10.1234/" followed by
-      eight characters, "Unregistered", at once (Rule 5a).
+      its expanded view has a "PDF" row, its box empty (Rules 5, 17).
     - **A chapter's page and a format added** {OMP}: on "Axolotl limb
       memory" tick "Harbours"' "Chapter Page" in its "Edit Chapter"
       window on the book's "Chapters" page
@@ -2240,252 +2207,165 @@ throwaway accounts, scenario 13 also with the Site Administrator.
       "Publication Formats" page and give it a file
       ([Publication formats & proof terms](U73-publication-formats-proof-terms.md)):
       on "DOIs" the "Harbours", "Format / EPUB" and "EPUB / {file name}"
-      rows each hold a DOI of the same shape, "Unregistered", with no
-      publish and no "Assign DOIs" (Rules 5a, 48).
-    - **Control**: before the final "Submit", "DOI Assigned" did not
-      list "Coral spawning" (Rules 5a, 22). <sup>sc</sup>
-
-21. **A declined submission's DOIs ("Immediately…")**
-
-    Given: a Journal Manager, on a scratch journal with the prefix
-    "10.1234" and "Automatic DOI Assignment" "Immediately, when an item
-    is created (only with the default DOI suffix)", holding "Axolotl limb
-    memory", submitted after that choice was saved and not published
-    (on a journal and a press at the Submission stage); on a journal and
-    a press also "Tardigrade desiccation" at Review, a version of it
-    published as "Published Manuscript Under Review" 1.0 with its DOI.
-
-    - **Before the decline**: open "DOIs": "Axolotl limb memory" is
-      listed, its "Article" row ("Monograph", "Preprint") holding a DOI
-      that reads "Unregistered" (Rules 5a, 15).
-    - **"Decline Submission"**: on its workflow record "Decline
-      Submission"
-      ([Editorial decision recording](U34-editorial-decision-recording.md)):
-      on a journal and a press "DOIs" no longer lists it; on a preprint
-      server it is still listed, its "Preprint" row empty and reading
-      "Needs DOI" (Rules 5b, 15).
-    - **"Revert Decline"**: record "Revert Decline": "DOIs" lists it,
-      its "Article" row holding "10.1234/" followed by eight characters,
-      "Unregistered". Press "Needs DOI": it is not listed; press "Needs
-      DOI" again to lift it (Rules 5b, 6a, 22).
-    - **A published "Published Manuscript Under Review"** (journal,
-      press): on a journal, signed out, "Tardigrade desiccation"'s page
-      shows "DOI:" with "https://doi.org/{its DOI}" (a press shows no
-      page for the book, Rule 5b). On its review round record
-      "Decline Submission": on "DOIs" it is still listed, its "Article"
-      row ("Monograph") holding the same DOI, and on a journal its page
-      still shows the same "DOI:" line (Rules 5b, 15, 43).
-    - **Control**: before the decline, "DOI Assigned" listed "Axolotl
-      limb memory" (Rules 5a, 22). <sup>sc</sup>
-
-22. **Deposits under "DOI Versioning" "Yes"** {OJS OPS}
-
-    Given: a Journal Manager, on a scratch journal with the prefix
-    "10.1234", "Automatic DOI Assignment" as installed ("Upon reaching
-    the copyediting stage", "…production stage"), "DOI Versioning" "Yes"
-    (a preprint server's default), Crossref chosen and configured
-    (its depositor fields saved; on a journal its "Publisher" and
-    "Online ISSN" saved) and "Français (Canada)" a submission language
-    beside English, holding four works, each published as version 1.0 with its
-    DOI, "Unregistered": "Axolotl limb memory", "Tardigrade desiccation"
-    and "Coral spawning", each submitted with a one-line abstract, and
-    "Rotifer dormancy and revival"; "Tardigrade desiccation" saved with
-    "desiccation" in italics and the subtitle "rocks & sand"; "Rotifer
-    dormancy and revival" stored with "dormancy" as emphasis `<em>` and
-    "revival" as strong `<strong>` in its title and saved with the
-    subtitle "a life on hold" wholly in italics, its French abstract
-    only an empty paragraph and its English abstract, as typed in the
-    "Abstract" box, the paragraph "Rotifers dry out slowly and keep
-    their DNA whole." with "slowly" in italics and "DNA" in bold, a line
-    break and "They need 103 times less O2, dormant for years." with
-    the "3" in superscript, the "2" in subscript and "dormant"
-    underlined, then a bulleted list of "drying", which holds a numbered
-    list of "in hours", and "rehydration", then a numbered list of
-    "first stage", then the paragraph "abc" with "a" in italics, "b" in
-    bold italics and "c" in bold.
-
-    - **A major version not yet published**: on "Axolotl limb memory"'s
-      workflow press "Create New Version" and choose "Major Revision"
+      rows are there, their boxes empty (Rules 5, 17, 45).
+    - **Published**: publish the work
       ([Publish, schedule & versions](U49-publish-schedule-and-versions.md)):
-      on "DOIs" its "View all" window holds 1.0's block and 2.0's,
-      "Unpublished", each "Article" ("Preprint") row with a DOI of its
-      own reading "Unregistered" (Rules 5, 12, 20).
-    - **"Deposit DOIs" with the new version unpublished**: close the
-      window, tick "Axolotl limb memory" and run "Deposit DOIs": "Items
-      successfully submitted for deposit"; in "View all" 1.0's row reads
-      "Submitted" and 2.0's keeps "Unregistered" (Rule 29).
-    - **Two published major versions**: on "Tardigrade desiccation"
-      press "Create New Version", choose "Major Revision" and publish
-      2.0 (on a preprint server "Post the preprint"): in its "View all"
-      2.0's block holds a DOI of its own, "Unregistered" (Rules 12, 32).
-    - **A published minor version**: on "Coral spawning" press "Create
-      New Version", choose "Minor Revision" and publish 1.1: its
-      expanded view has no "There are … versions." line and no "View
-      all" (Rule 20).
-    - **"Deposit All" after the publications**: publish "Axolotl limb
-      memory"'s 2.0, then press "Deposit All" and "Deposit all DOIs":
-      "Items successfully submitted for deposit". In "Axolotl limb
-      memory"'s "View all" 2.0's row reads "Submitted"; in "Tardigrade
-      desiccation"'s both blocks read "Submitted"; "Coral spawning"'s
-      "Article" ("Preprint") row, the DOI 1.0 and 1.1 share, reads
-      "Submitted" (Rule 29a).
-    - **What the Crossref file holds**: tick "Tardigrade desiccation"
-      alone and run "Export DOIs": "Items successfully exported", and the
-      downloaded file holds two records, one with 1.0's DOI and one with
-      2.0's ("View all" shows both), on a journal 1.0's first, on a
-      preprint server 2.0's first; each record reads
-      `<title>Tardigrade <i>desiccation</i></title>` and
-      `<subtitle>rocks &amp; sand</subtitle>`, and the file holds no
-      `&amp;amp;` and no `&lt;i&gt;` (Rule 29b). On a journal, tick
-      "Coral spawning" alone and run "Export DOIs": its file holds one
-      record, with the DOI 1.0 and 1.1 share and the address of 1.1's
-      page, not 1.0's (Rules 29b, 33b).
-    - **The abstract in the Crossref file**: in "Tardigrade
-      desiccation"'s file each record holds one
-      `<jats:abstract xml:lang="en">`, and in it one `<jats:p>` reading
-      the work's abstract as submitted (Rule 29b).
-    - **An abstract's lists and formatting in the Crossref file**: tick
-      "Rotifer dormancy and revival" alone and run "Export DOIs": "Items
-      successfully exported", and the downloaded file's record holds one
-      `<jats:abstract xml:lang="en">`, in it, in this order,
-      `<jats:p>Rotifers dry out <jats:italic>slowly</jats:italic> and keep their <jats:bold>DNA</jats:bold> whole.</jats:p>`,
-      then, the line break starting a new paragraph,
-      `<jats:p>They need 10<jats:sup>3</jats:sup> times less O<jats:sub>2</jats:sub>, <jats:underline>dormant</jats:underline> for years.</jats:p>`,
-      then a `<jats:p>` holding a `<jats:list list-type="bullet">`
-      whose first `<jats:list-item>` holds `<jats:p>drying</jats:p>`
-      followed by a `<jats:list list-type="order">` with the one item
-      `<jats:p>in hours</jats:p>`, and whose second holds
-      `<jats:p>rehydration</jats:p>`, then a `<jats:p>` holding a
-      `<jats:list list-type="order">` with the one item
-      `<jats:p>first stage</jats:p>` (Rule 29b).
-    - **A second language's abstract with no text**: the same record
-      holds no `<jats:abstract xml:lang="fr-CA">` (Rule 29b).
-    - **A title stored with emphasis and strong**: the same record reads
-      `<title>Rotifer <em>dormancy</em> and <strong>revival</strong></title>`,
-      the two kept under their own names, not written as `<i>` and
-      `<b>` (Rule 29b).
-    - **A paragraph and a subtitle made only of formatted words**: in
-      the same record the English abstract ends, after the numbered
-      list, with
-      `<jats:p><jats:italic>a<jats:bold>b</jats:bold></jats:italic><jats:bold>c</jats:bold></jats:p>`
-      on one line, its text the one word "abc", and the subtitle reads
-      `<subtitle><i>a life on hold</i></subtitle>` on one line
-      (Rule 29b).
-    - **Control**: right after its publication, before "Deposit All",
-      "Axolotl limb memory"'s 2.0 row still read "Unregistered"
-      (Rule 26). <sup>sc</sup>
+      each row that was empty holds "10.1234/" followed by eight
+      characters, and the "Article" row ("Monograph", "Preprint") the DOI
+      it had (Rules 5, 6a, 48).
+    - **The Activity Log**: the publish adds "The submission was
+      published." ("…posted.") and no "Submission metadata updated"; on a
+      press it also adds "The metadata for file "{file}" was edited by
+      {username}." with the Press Manager's username (Side effects).
+    - **Control**: before the galley or the format was added, the
+      "Article" row ("Monograph", "Preprint") already held its DOI, made
+      at the stage move (Rule 5). <sup>sc</sup>
 
-23. **Peer-review DOIs after publication, with Crossref** {OJS}
+21. **A declined submission's DOI**
 
     Given: a Journal Manager, on a scratch journal with the prefix
-    "10.1234", "Articles" and "Peer Review" ticked, "Automatic DOI
-    Assignment" as installed ("Upon reaching the copyediting stage"),
-    Crossref chosen and configured (its depositor fields, "Publisher"
-    and "Online ISSN" saved), "Publicly Show Reviewer Comments" ticked
-    as the default on Settings › Workflow › Review and a "Competing
-    Interests" policy saved there under "Reviewer Guidance", holding
-    "Axolotl limb memory" and "Tardigrade desiccation", each published
-    as a version of record with its DOI ("Unregistered") and one review
-    whose "Review Type" is "Open", which the reviewer has submitted and
-    no editor has marked complete.
+    "10.1234" and "Automatic DOI Assignment" as installed ("Upon reaching
+    the copyediting stage", "…production stage"), holding "Axolotl limb
+    memory" and "Tardigrade desiccation", both with their DOIs, on a
+    journal and a press at Copyediting after a review round, on a
+    preprint server submitted and not posted.
 
-    - **Reviews not yet read**: open "DOIs" and expand both works: each
-      has the "Article" row alone, reading "Unregistered" (Rule 7).
+    - **Before**: open "DOIs": both works are listed, their "Article"
+      rows ("Monograph", "Preprint") each holding a DOI (Rules 5, 15).
+    - **"Cancel Copyediting"** (journal, press): on "Axolotl limb
+      memory"'s workflow record "Cancel Copyediting"
+      ([Editorial decision recording](U34-editorial-decision-recording.md)):
+      the submission is back at Review, and "DOIs" no longer lists it
+      (Rule 15).
+    - **"Decline Submission"**: record "Decline Submission" on it: a
+      journal's and a press's "DOIs" still does not list it; a preprint
+      server's still does, with the badge "Unpublished" and the same DOI
+      (Rules 5, 15).
+    - **"Revert Decline"**: record "Revert Decline": a journal's and a
+      press's "DOIs" still does not list it, now at Review; a preprint
+      server's shows the same DOI (Rules 5, 15).
+    - **"Accept Submission"** (journal, press): record "Accept
+      Submission": "DOIs" lists it again, its "Article" row
+      ("Monograph") holding the DOI it had before "Cancel Copyediting"
+      (Rules 5, 15).
+    - **Control**: "Tardigrade desiccation", which nobody declined, was
+      listed with the same DOI throughout (Rule 15). <sup>sc</sup>
+
+22. **Deposits of a work with two versions, and what a Crossref file holds** {OJS OPS}
+
+    Given: a Journal Manager, on a scratch journal with the prefix
+    "10.1234", Crossref chosen and configured (its depositor fields
+    saved; on a journal its "Publisher" and "Online ISSN" saved), on a
+    journal "Articles" and "Issues" ticked, on a preprint server "DOI
+    Versioning" "Yes", as installed, and "Français (Canada)" a submission
+    language beside English, holding three English works, each published
+    with its DOI, on a journal in Vol. 1 No. 1 (2025), which has a DOI
+    too: "Axolotl limb memory"; "Tardigrade desiccation", its English
+    title with "desiccation" in italics, the English subtitle "rocks &
+    sand", the French title "Dessiccation des tardigrades" and no French
+    subtitle; and "Rotifer dormancy and revival", stored with "dormancy"
+    as emphasis `<em>` and "revival" as strong `<strong>` in its title,
+    with the subtitle "a life on hold" wholly in italics, the French
+    abstract "Les rotifères sèchent lentement." and an English abstract
+    of the paragraph "Rotifers dry out slowly and keep their DNA whole."
+    with "slowly" in italics and "DNA" in bold, the paragraph "They need
+    103 times less O2, dormant for years." with the "3" in superscript and
+    the "2" in subscript, and a bulleted list of "drying" and
+    "rehydration". The three file steps need an install that reaches
+    crossref.org; the test installs do not, and read the same files
+    another way (the footnote says how).
+
+    - **A version not yet published**: on "Axolotl limb memory"'s
+      workflow press "Create New Version"
+      ([Publish, schedule & versions](U49-publish-schedule-and-versions.md)):
+      on "DOIs" its expanded view shows version 1's DOI; on a preprint
+      server "View all" holds version 1's block with that DOI and
+      "Version 2 Unpublished" with an empty box (Rules 12, 17, 20).
+    - **"Deposit DOIs" while version 2 waits**: tick "Axolotl limb
+      memory" and run "Deposit DOIs": "Items successfully submitted for
+      deposit", and its badge reads "Submitted" (Rules 29, 31).
+    - **Version 2 published after the deposit**: publish "Axolotl limb
+      memory"'s version 2: on a journal, where both versions share the
+      DOI, its badge reads "Needs Sync"; on a preprint server, where
+      version 2 gets a DOI of its own, "Unregistered" (Rules 5, 11, 12,
+      32).
+    - **Two published versions**: on "Tardigrade desiccation" (its row
+      prints the title's italics as codes [A24](#a24); go by its number)
+      press "Create New Version" and publish version 2: on a journal its
+      "Article" row keeps the DOI it had, on a preprint server the
+      "Preprint" row holds another; its badge reads "Unregistered"
+      (Rules 11, 12, 31).
+    - **"Deposit All"**: press "Deposit All" and "Deposit all DOIs":
+      "Items successfully submitted for deposit", and all three works read
+      "Submitted" (Rule 29a).
+    - **A file's records and titles**: tick "Tardigrade desiccation" alone
+      and run "Export DOIs". A journal's file holds one record for the
+      article, with its DOI and the address of the article's page, no
+      version in it, and both `<title>Tardigrade <i>desiccation</i></title>`
+      and `<title>Dessiccation des tardigrades</title>`, each with
+      `<subtitle>rocks &amp; sand</subtitle>`. A preprint server's holds
+      two records, version 2's DOI first and version 1's second ("View
+      all" shows both), each with the address of its version's page and
+      the English title and subtitle alone. Neither file holds
+      `&amp;amp;` or `&lt;i&gt;` (Rules 29b, 33b).
+    - **The article's issue in the file** {OJS}: note the DOI of Vol. 1
+      No. 1 (2025) on the "Issues" tab, untick "Issues" on "Setup" and
+      press "Save", then export "Tardigrade desiccation" again: the file
+      still gives the issue's volume 1, number 1, online publication date,
+      DOI and address (Rule 29b).
+    - **An abstract and a formatted title in the file**: tick "Rotifer
+      dormancy and revival" alone (its row prints codes too; go by its
+      number) and run "Export DOIs". The record holds
+      one `<jats:abstract>` marked `xml:lang="en"` and one marked
+      `xml:lang="fr-CA"`, each with a single `<jats:p>`. The English one
+      holds both paragraphs, "whole." and "They" kept apart, then "drying"
+      and "rehydration", all as plain text; the French one "Les rotifères
+      sèchent lentement." The record also holds
+      `<title>Rotifer <em>dormancy</em> and <strong>revival</strong></title>`
+      and `<subtitle><i>a life on hold</i></subtitle>` (Rule 29b).
+    - **An earlier posted version left alone** {OPS}: once the files are
+      read, press "Unpost" on "Tardigrade desiccation"'s version 2 and
+      confirm: the expanded view shows version 1's DOI again, and the
+      badge, now version 1's status, reads "Unregistered": "Deposit All"
+      had taken version 2's DOI alone (Rules 17, 29a, 31).
+    - **Control**: once its version 2 was published, and before "Deposit
+      All", "Axolotl limb memory" no longer read "Submitted" (Rules 31,
+      32). <sup>sc</sup>
+
+23. **A reviewed article with Crossref: no review deposited** {OJS}
+
+    Given: a Journal Manager, on a scratch journal with the prefix
+    "10.1234", "Articles" ticked and Crossref chosen and configured (its
+    depositor fields, "Publisher" and "Online ISSN" saved), holding
+    "Axolotl limb memory" and "Tardigrade desiccation", each published
+    with its DOI ("Unregistered") after one review, which the reviewer
+    has submitted. The file step needs an install that reaches
+    crossref.org; the test installs do not, and read the same file
+    another way (the footnote says how).
+
+    - **No row for a review**: open "DOIs" and expand both works: each has
+      the "Article" row alone, and each badge reads "Unregistered"
+      (Rules 7, 31).
     - **An article registered by hand**: tick "Tardigrade desiccation"
       and run "Mark DOIs Registered": "Items successfully marked
-      registered", and its "Article" row reads "Registered" (Rule 26).
-    - **"Deposit All" before the reviews are read**: press "Deposit All"
-      and "Deposit all DOIs": "Items successfully submitted for
-      deposit"; "Axolotl limb memory"'s "Article" row reads "Submitted",
-      "Tardigrade desiccation"'s keeps "Registered", and neither work has
-      a "Peer Review {number}" row (Rules 7, 29a).
-    - **"Mark as Complete" after publication**: on each work's "Review
-      Round 1" open the review's "Read Review" and press "Mark as
-      Complete"
-      ([Reviewer assignment & management](U27-reviewer-assignment-and-management.md)):
-      each work's expanded view now has a "Peer Review {number}" row,
-      empty and reading "Needs DOI" (Rules 7, 7a).
-    - **"Assign DOIs"**: tick both works and run "Assign DOIs": "Items
-      successfully assigned new DOIs"; each "Peer Review {number}" row
-      holds a DOI beginning "10.1234/", reading "Unregistered", and each
-      "Article" row keeps its DOI and status (Rules 7a, 25).
-    - **A review's DOI marked with its work**: tick "Axolotl limb memory"
-      alone and run "Mark DOIs Registered": its "Article" and "Peer
-      Review {number}" rows read "Registered" (Rule 26).
-    - **"Deposit All" takes a review's DOI**: press "Deposit All" and
-      "Deposit all DOIs": "Tardigrade desiccation"'s "Peer Review
-      {number}" row reads "Submitted" and its "Article" row keeps
-      "Registered"; "Axolotl limb memory"'s two rows keep "Registered"
-      (Rule 29a).
-    - **A registered review taken out of public view**: on "Axolotl limb
-      memory"'s "Review Round 1" choose "Edit" in the reviewer row's
-      "More Actions" menu, untick "Publicly Show Reviewer Comments" and
-      press "OK": its expanded view has the "Article" row alone, reading
-      "Registered" (Rule 7b). Tick the work and run "Deposit DOIs":
-      "Items successfully submitted for deposit", and the "Article" row
-      reads "Submitted" (Rule 29). Tick "Publicly Show Reviewer Comments"
-      again in the same window: the "Peer Review {number}" row is back
-      with the DOI it had, reading "Registered" (Rules 7b, 29).
-    - **A "Needs Sync" review taken out of public view**: tick
-      "Tardigrade desiccation" and run "Mark DOIs Needs Sync": "Items
-      successfully marked needs sync", and its "Article" and "Peer Review
-      {number}" rows read "Needs Sync" (Rule 28). Untick its review's
-      "Publicly Show Reviewer Comments" the same way: the review's row
-      leaves. Press "Deposit All" and "Deposit all DOIs": its "Article"
-      row reads "Submitted" (Rule 29a). Tick the box again: the review's
-      row is back, reading "Needs Sync" (Rules 7b, 29a).
-    - **A competing-interests statement in the reviews file**: on
-      "Axolotl limb memory"'s "Review Round 1" choose "Review Details" in
-      the reviewer row's "More Actions" menu, press "Modify Review" and
-      "Modify Review" again in the "Modify this review?" dialog; under
-      "Declaration" choose "I may have competing interests (Specify
-      below)", type "I am not aware of any." in the "Competing
-      Interests" box with "not" in bold and "aware" in italics, press
-      "Save Changes", and "Save Changes" again in the "Save changes to
-      this review?" dialog
-      ([Reviewer assignment & management](U27-reviewer-assignment-and-management.md),
-      Rule 14b). On "DOIs" tick "Axolotl limb memory" alone and run
-      "Export DOIs": "Items successfully exported", and two files
-      download; the second, the reviews file, holds
-      `<competing_interest_statement>I am <strong>not</strong> <em>aware</em> of any.</competing_interest_statement>`
-      on one line (Rules 29, 29b).
-    - **Control**: before "Mark as Complete", neither work's expanded
-      view had a "Peer Review {number}" row, after "Deposit All" too
-      (Rule 7). <sup>sc</sup>
+      registered", and its badge reads "Registered" (Rule 26).
+    - **"Deposit All"**: press "Deposit All" and "Deposit all DOIs":
+      "Items successfully submitted for deposit"; "Axolotl limb memory"
+      reads "Submitted" and "Tardigrade desiccation" keeps "Registered",
+      and each still has the "Article" row alone (Rules 7, 29a).
+    - **The Crossref file**: tick "Axolotl limb memory" alone and run
+      "Export DOIs": the file holds one record, the article's, and
+      nothing of its review (Rules 7, 29b).
+    - **Control**: that record holds the DOI the "Article" row shows
+      (Rule 29b). <sup>sc</sup>
 
 ## Coverage
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - a journal's article given a second version with a new galley, version 2 scheduled into a future issue: the galley's row empty until "Publish Issue" gives it a DOI {OJS} (Rule 5) [other 2026-12-30]
-  - a version published ("Post") with a future date under "Upon publication": its DOIs there at once while the status reads "Scheduled" {OMP OPS} (Rules 5, 48) [other 2026-12-30]
-  - a press with "Files" unticked and the other kinds ticked: the file without a DOI after the move to Copyediting and after the publish {OMP} (Rule 5) [other 2026-12-30]
-  - a completed review on a journal with every kind ticked: no box for reviews on "Setup", and no row for the review in the article's expanded view {OJS} (Rule 7) [other 2026-12-30]
-  - two published versions without a DOI, then "Assign DOIs": one DOI, the current version's, which either version's page shows on a journal and a press, and only version 2's on a preprint server under "No" (Rule 11) [other 2026-12-30]
-  - the galleys alone ticked and a work without one, on a press "Chapters" alone and a book without chapters: the work listed, its expanded view reading "No Items" over "Edit" (Rule 17) [other 2026-12-30]
-  - under "Yes", a version posted and then unposted: its heading in "DOIs for all versions" keeping its date, beside "Version {number} Unpublished" for one never posted {OPS} (Rule 20) [other 2026-12-30]
-  - the "Issues" tab's search by the year, the full name and the start of the DOI finding the issue, and "Vol" finding nothing {OJS} (Rule 21) [other 2026-12-30]
-  - a "Registered" work whose galley got its DOI later: under both "Registered" and "Unregistered" (Rule 22) [other 2026-12-30]
-  - "Unregistered" lifting a "Publication Status" filter chosen before it, and "Unpublished" chosen after it staying on beside it {OMP OPS} (Rule 22) [other 2026-12-30]
-  - an empty "Depositor name" and "Depositor email" refused with "This field is required.", and after a reload the "Registration Agency" list still on "None" {OJS OPS} (Rule 35) [other 2026-12-30]
-  - a Crossref file's title and subtitle: once per language of the title on a journal, a language without a subtitle taking the main language's, and in the preprint's language alone on a preprint server {OJS OPS} (Rule 29b) [other 2026-12-30]
-  - an article's Crossref file carrying its issue's volume, number, date, DOI and address, with "Issues" unticked too {OJS} (Rule 29b) [other 2026-12-30]
-  - a "Registered" issue turned "Needs Sync" by "Unpublish Issue", and still so when published again {OJS} (Rule 32) [other 2026-12-30]
-  - DataCite chosen on a journal with no "DOI Prefix": no "Export DOIs", "Deposit DOIs" or "Deposit All" until the prefix is saved {OJS} (Rule 36) [other 2026-12-30]
-  - a DOI holding "&" on a work's page, and on a press's chapter and format lines: the text as stored and the link opening the DOI as made (Rule 43a) [other 2026-12-30]
-  - a chapter added with its page to a published book: no DOI until the book is unpublished and published again {OMP} (Rule 48) [other 2026-12-30]
-  - "Assign DOIs" on a book whose version 2 is unpublished: nothing for the chapter and format only version 2 has, and a DOI for its file {OMP} (Rule 48) [other 2026-12-30]
-  - with "Files" ticked, a publish that gives a file its DOI: the file's own Activity Log line, also when the book already has its DOI {OMP} (Side effects) [other 2026-12-30]
-  - a galley given its DOI alone at a publish, assigned, typed, changed or cleared: no "Submission metadata updated" {OJS OPS} (Side effects; the retired [A23](#a23)) [other 2026-12-30]
-  - a preprint's own DOI changed and cleared: one "Submission metadata updated" each under "Yes", none under "No" {OPS} (Side effects) [other 2026-12-30]
-  - a chapter that has its page and no DOI: no DOI line in the book's table of contents nor on its own page, whatever another version's has {OMP} (Rule 54) [other 2026-12-30]
-  - the words on either side of a line break in an abstract kept apart in a Crossref file {OJS OPS} (Rule 29b): a fault of this version, which the rule records itself, with no entry here; waits for its fix [other 2026-12-30]
-  - one agency's block on the "Registration" tab after a second pick, and DataCite saved after Crossref was picked first {OJS OPS} (Rule 35): a fault of this version, which the rule records itself, with no entry here; waits for its fix [other 2026-12-30]
 - **Rarely met**:
   - a Site Administrator whose role in the journal was ended, on its DOIs page: the "Error" window over an empty list (Actors row 2)
-  - a press with "Chapters" or "Publication Formats" ticked and "Monographs" not: the same books listed, each with only those kinds' rows, the badge read from the first row {OMP} (Rule 46)
-  - a preprint server switched from "DOI Versioning" "Yes" to "No" with versions 1 and 2 posted on DOIs of their own: "Deposit All" turning version 2's DOI "Submitted" and leaving version 1's "Unregistered", as "View all" shows once "Yes" is saved again {OPS} (Rule 29a)
+  - a preprint server switched from "DOI Versioning" "Yes" to "No" with versions 1 and 2 posted on DOIs of their own: "Deposit All" turning version 2's DOI "Submitted" and leaving version 1's as it was {OPS} (Rule 29a)
 - **Nothing new to test**:
   - the Site Administrator on the DOIs page: the Journal Manager's page of scenarios 1 and 3 (Actors row 2)
   - another manager-level press role or the Site Administrator on a book's chapter and format rows: the Press Manager's rows of scenarios 4, 5 and 7 (Actors rows 2–3)
@@ -2508,7 +2388,7 @@ Left out of the scenarios above, by reason:
 - **Register carries it**:
   - A2 (a made DOI under "None" reading the prefix and a bare "/", a press's chapters and formats included; Rules 6b, 49)
   - A9 (a pattern symbol with nothing to fill it, such as "%c" in a press's "Publication Formats" box, or "%f" on a journal and a preprint server, and the initials and "%v" that vanish instead; Rules 6c, 49)
-  - A32 (a pattern box saving "&", "<", '"', "'" and spaces, the DOIs made with them, and how the "DOI:" line shows them; Fields, "Custom DOI Suffix Pattern"; Rules 6c, 43a)
+  - A32 (a pattern box saving "&", "<", '"', "'" and spaces, the DOIs made with them, and the text and link of a DOI holding "&" on a work's page and on a press's chapter and format lines; Fields, "Custom DOI Suffix Pattern"; Rules 6c, 43a)
   - A7 (a typed DOI outside the journal's prefix, or of a loose form such as "10a1234/abc" or "10.1234/"; Fields, a DOI box; Rule 18)
   - A10 ("Assign DOIs" while a newer version is unpublished, a press's chapters, formats and files included; Rules 11, 50)
   - OPS5 (a preprint server listing unfinished drafts; Rule 15)
@@ -2521,7 +2401,7 @@ Left out of the scenarios above, by reason:
   - OJS1 ("Never" not stopping an issue's DOI at "Publish Issue"; Rule 8)
   - A15 ("Deposit DOIs" on a published work with no DOI, and on a DataCite journal its line under "Failed Jobs"; Rules 29, 33)
   - OJS5 ("Deposit All" on a DataCite journal marking a galley's DOI "Submitted" and never sending it unless the article's goes out with it, "Deposit DOIs" the same with "Articles" ticked and no article DOI, and "Export DOIs" not refusing that article; Rules 29, 29a, 41)
-  - A24 (a formatted title's or subtitle's codes in a row's name; Rule 16)
+  - A24 (a formatted title's or subtitle's codes in a row's name; Rule 16; scenario 22 passes it)
   - OPS6 (a DOI listed once per posted version that shares it in a preprint server's Crossref file; Rule 29b)
   - OJS4 ("Deposit DOIs" on the "Issues" tab leaving the issues' status; Rules 29, 32)
   - OJS16 (a DataCite journal's export with no usable tar program leaving the DOIs page for an error text; Rule 29; Settings bullet 16)
@@ -2543,10 +2423,13 @@ Left out of the scenarios above, by reason:
   - OPS9 (every version's table named by the first version's heading; Rule 20)
   - OPS10 (a preprint without a DOI left out of the export; Rule 29)
   - A29 (an install upgraded from 3.3 keeping an old leftover prefix, an upgrade no test runs; Fields, "DOI Prefix")
+  - {OJS OPS} the words on either side of a line break in an abstract, joined in a Crossref file (Rule 29b): a fault of this version, which the rule records itself, with no entry here; scenario 22's abstract is typed without one
+  - {OJS OPS} an agency's block drawn again under the others at each further pick on the "Registration" tab, and DataCite refused after Crossref was picked first (Rule 35): a fault of this version, which the rule records itself, with no entry here; scenario 12 reloads before its second pick, and scenario 16 picks DataCite alone
 - **No seed**:
-  - a DataCite journal's "Export DOIs" download, one `.xml` or a `.tar.gz`, and its "Items successfully exported": the test installs cannot reach DataCite's site (Rule 29; Side effects)
+  - the "Export DOIs" download, Crossref's one file, DataCite's `.xml` or `.tar.gz`, with its name and "Items successfully exported": the test installs reach neither agency's site {OJS OPS} (Rule 29; Side effects)
   - a deposit the agency itself answers with an error, the agency's message or refused login in the "Registration Error Message" window, and the "Error" without "View Error" after an answer that counts a failure (Rule 33)
   - a deposit the agency accepted: the panel's "Registered" through the agency, and Crossref's "View Record" with its link printed as code (Rules 30, 32)
+  - Crossref's answer setting the status of a DOI typed for a version not yet posted {OPS} (Rule 29a)
   - the journal's daily deposit, whose DOIs read "Unregistered" until the background jobs run: the test installs run no scheduled task {OJS} (Rule 41)
   - a deposit run at the end of a page load, the install default: the test installs run their background jobs with the job tool alone (Rule 33a; Settings bullet 15)
 - **Owned by another feature**:
@@ -4070,11 +3953,6 @@ Live-probed 2026-12-30 on this version (`K1/k1.js`, part
 in an issue without a volume ("%j.v%vi%i.%a" in "No. 3 (2027)" gave
 `10.1234/jpk.vi3.206`).
 
-<a id="fn-q47"></a>
-**q47** — The scenario step that names this note is about a review's DOI,
-which this version does not have (Rule 7; `DoiSetupSettingsForm.php` and
-`ojs/classes/doi/Repository.php` know no such kind).
-
 <a id="fn-i"></a>
 **i** — `ojs/classes/controllers/grid/issues/IssueGridHandler.php`
 `publishIssue()`: on the confirmed first publish
@@ -4720,135 +4598,104 @@ typed, logged nothing.
 Live-probed 2026-12-30 on this version: holds (v20).
 
 <a id="fn-sc"></a>
-**sc** — Scenario seeding. Scenario 1 reads `publicknowledge` as
-installed (DOIs on, the first kind ticked, no prefix, every agency
-plugin off: seed-facts), signed in as `manager.maya` (Journal Manager),
-`editor.diana` (Editor; OJS and OMP, OPS enrols no editor),
-`sectioneditor.ana` (Section Editor, Series Editor, Moderator),
-`author.alex` and `reader.rosa` (`docs/process/users.md`; passwords the
-username twice); no test changes a setting there. Every other scenario
-seeds its own scratch journal, press or preprint server through `POST
-scenarios/context` with throwaway `users[]` (password: the username
-twice): `manager` as the Journal Manager everywhere, `editor` with
+**sc** — Scenario seeding. **Accounts.** Scenario 1 reads
+`publicknowledge` as installed (DOIs on, the first kind ticked, no
+prefix, every agency plugin off: seed-facts), signed in as
+`manager.maya` (Journal Manager), `editor.diana` (Editor; OJS and OMP,
+OPS enrols no editor), `sectioneditor.ana` (Section Editor, Series
+Editor, Moderator), `author.alex` and `reader.rosa`
+(`docs/process/users.md`; passwords the username twice); no test changes
+a setting there. Every other scenario seeds its own scratch journal,
+press or preprint server through `POST scenarios/context` with throwaway
+`users[]` (password: the username twice): `manager` as the Journal
+Manager everywhere, `editor` with
 `roles: {editor: {permitSettings: false}}` in scenario 2 (OJS, OMP),
 `author` submitters named "Ada Lovelace" and "Mary Anning"
 (`givenName`, `familyName`) in scenario 3, an `author` for scenario 4's
-draft on OPS and scenario 20's draft, and an `externalReviewer` in
-scenarios 17 and 23. The DOI
-settings are the context keys of scenarios.md: `doiPrefix: '10.1234'`
-everywhere but scenario 2; `doiCreationTime` `publication` (scenarios
-3, 5, 18) or `never` (6, 7, 8, 14); "Immediately, when an item is
-created" has no key yet (scenarios.md, "Field shapes not built yet"),
-so scenarios 20 and 21 choose it on the "Setup" tab before their works
-are seeded, and 17 and 18 choose it on screen as one of their steps;
-`doiSuffixType: 'none'` (7); `enabledDoiTypes` with `representation`
-(5, 12, 20; OJS 7; OPS 11; on OMP also 4, 7, 9, 10, 11), `chapter`
-(OMP: 4, 5, 7, 9, 10, 11, 20), `file` (OMP: 4, 11, 20), `peerReview`
-(17, 23) or `issue` (18); scenario 16 ticks the galley kind on screen;
-`doiVersioning` `false` on OPS in scenario 10 and `true` in 11 and 22;
-scenario 22's `context.supportedLocales` and
-`context.supportedSubmissionLocales` `['en', 'fr_CA']`;
-`context.acronym: 'J&K q'` in scenario 8. Scenarios 11, 15 and 22 put a
-journal on "DOI Versioning" "Yes". On an
-OJS checkout older than `pkp/ojs#5947` (ojs `2815f33e65`, merged
-2026-10-16) that makes every OJS OAI request of the install fail while
-it lasts ([OAI-PMH, A22](U19-oai-pmh.md#a22), retired), and most open
-pkp/ojs PRs, whose checks run this suite at their own heads, predate
-that fix (99 of 100 on 2026-10-19). So the OJS tests of scenarios 11,
-15 and 22 run in the `ojs-serial` project, after the parallel suite, and
-each sets "No" back on screen before it ends. The agency: `plugins: {crossrefplugin |
-dataciteplugin: {enabled: true, settings: {depositorName,
-depositorEmail}}}` with `registrationAgency` (scenarios 13, 14, 15,
-22, 23), the DataCite plugin enabled alone in scenario 16, none in 12
-and 19; `publisherInstitution` and `onlineIssn` in scenarios 12, 13, 22
-and 23 (OJS).
-Works through `POST scenarios/submission`: `decisions[]` for the
-Copyediting, Production and Review stages (scenario 4's "Moss
-regrowth" `sendExternalReview` then `accept`, its DOI made by that move;
-its "Coral spawning" `initialDecline`), `published: true`, scenario
-22's "Tardigrade desiccation" with `title` `Tardigrade <i>desiccation</i>`
-and `subtitle` `rocks &amp; sand` (what the "Title" and "Subtitle" boxes
-store, note q51), scenario 22's "Rotifer dormancy and revival" with
-`title` `Rotifer <em>dormancy</em> and <strong>revival</strong>`,
-`subtitle` `<i>a life on hold</i>` and
-`abstract` the locale map `{en: …, fr_CA: '<p>&nbsp;</p>'}`, its `en`
-the HTML the "Abstract" box stores for the text the scenario names
-(note q57): one `<p>` with `<i>`, `<b>`, a `<br>`, then the
-superscript, subscript and underline tags, followed by
-`<ul><li>drying<ol><li>in hours</li></ol></li><li>rehydration</li></ul><ol><li>first stage</li></ol>`,
-each of these paragraphs and list items with plain text at its ends,
-then `<p><em>a<strong>b</strong></em><strong>c</strong></p>`, what the
-box stored when the walk of note q58
-(`checks/sync/pkp-lib-14052/walk.js`) typed "abc" through its
-toolbar; that last paragraph and the subtitle, wholly in formatting,
-are the guard of the retired A33, read from the file's text as written,
-whitespace included; every other
-work's `abstract` left to the tooling's default,
-`Seeded abstract for {tag}.` stored without tags (scenario 22's one-line
-abstract, one `<jats:p>` in the file, note q57),
-`galleys[]` "PDF" (`article.pdf`, `preprint.pdf`), OMP's
-`publicationFormats[]` "PDF" (with `file` in scenarios 4, 5 and 11)
-and in scenario 5 "EPUB" with `file` and `approved: false`, OMP's
-`chapters[]` "Tides" with `page: true` (4, 5, 7, 9, 10, 11, 20) and
-"Harbours" without (4, 5, 20), `submitted: false` for scenario 4's
-draft on OPS and scenario 20's draft in every app, `issue` into
-`issues[]` entries (published or not), and in scenarios 17 and 23
-`reviewRounds[].reviewers[]` `completed` with the context's
-`review.defaultReviewPublicVisibility` (23's works `published: true`
-besides, and its context's `review` also with `defaultReviewMode:
-'open'` and `competingInterests`, a policy text, so each review is
-"Open" and its completed review records "I do not have any competing
-interests"). No key writes a declared statement (scenarios.md,
-`reviewRounds[]`), so scenario 23's is typed on screen in "Modify
-Review", its bold and italic words from the box's toolbar. The scenario tooling refuses `publicationFormats` with
-`submitted: false` (400, "The \"Publication Formats\" page is on the
-workflow, which a draft does not have"), so scenario 20's draft on a
-press has the chapter alone. No key makes a second version or sets a
-version's stage, so scenarios 9–11 and 22 press "Create New Version" on
-screen, and scenario 21's "Published Manuscript Under Review" is chosen
-on screen before the decline: on a journal in the publish panel's
-"Publication Stage"; on a press, whose "Publish" window ("Schedule For
-Publication") names no stage and reads "The stage version that will be
-assigned to the publication is \"Version of Record 1.0\"", in "Create
-New Version"'s "Publication Stage" ("Author's Original (AO)",
-"Published Manuscript Under Review (PMUR)", "Version of Record (VoR)",
-empty as it arrives) with "Major Revision", and that new version is
-published (seen 2026-11-12). Scenario 4's "Move to
-Review", the declines and "Revert Decline" of scenario 21, and the
-publishes, "Mark as Complete" and "Revert Decision" of scenarios 17 and
-23 are recorded on screen.
-The Activity Log and the mail catcher are read after each action; on a
-journal a publish through "Review Publishing Details" › "Confirm" adds
-one more "Submission metadata updated" whatever the DOI setting
-(seed-facts), so scenario 5 counts the line on a press only. A press's
-formats can change order after any save (seed-facts), so the row order
-is read in scenario 4 only, before "EPUB" is added. "Harbours"'
-"Chapter Page" (scenarios 4, 5) and scenario 4's "EPUB" are set on
-screen.
-Scenarios 13 and 16 run the site's background jobs once, after their
-deposits, with `runJobs()` (`shared/playwright/support/jobs.js`, which
-runs `php lib/pkp/tools/jobs.php run` and waits for the queue to empty;
-the serial project only), and read "Error" after it (Rule 33, note
-q53), each with its message (Rule 33a, note f-a31); every other
-deposit in the scenarios is read before any run, "Submitted". Scenario 13's Site Administrator is the installer's
-`admin` (`docs/process/users.md`); "Failed Jobs" lists every job of the
-fleet, other tests' included. Scenario 13's "Export DOIs" of "Axolotl limb
-memory" alone answers 200 (`api/v1/dois/submissions/export`), and the
-download's name ends in the scratch journal's ID, not a fixed number
-(`…-articles-2.xml` seen 2026-12-14; note q56). Scenario 22's files are
-read from the download: the `journal_article` (`posted_content`)
-records' `<doi>`, `<title>`, `<subtitle>`, `<jats:abstract>` and `<resource>`, a version's
-page `…/article/view/{id}/version/{publication id}`
-(`…/preprint/view/…`), 1.1's the version page of the publication
-"Create New Version" made (notes q51, q52); scenario 23's reviews
-file, the second download, is read for its `<competing_interest_statement>`
-(note q57). Scenarios 1–11 run on all three apps,
-12 and 13 on OJS and OPS, 14–18 on OJS, 19 on OMP, 20 and 21 on all three, 22 on OJS and OPS and
-23 on OJS. In the scenarios {its number} is the number
-the item's row shows, the submission's. Live-probed 2026-09-26: these
-keys seeded every scratch journal, press and preprint server of the
-check on all three apps; the chapter and format keys are the U72 and
-U45 harness passes' (scenarios.md, 2026-09-28 and 2026-09-29).
+draft on OPS, and an `externalReviewer` in scenarios 17 and 23.
+Scenario 13's Site Administrator is the installer's `admin`. On OPS the
+context names `sections: [{title: 'Preprints', abbrev: 'PRE'}]`.
+
+**Settings** are the context keys of scenarios.md. `doiPrefix: '10.1234'`
+everywhere but scenario 2 and scenario 16's second journal;
+`doiCreationTime` `publication` (3, 5, 18) or `never` (6, 7, 8, 14);
+`doiSuffixType: 'none'` (7); `doiVersioning: false` on OPS alone, in 6
+and 10; `context.acronym: 'J&K q'` (8); in 22
+`context.supportedLocales` and `context.supportedSubmissionLocales`
+`['en', 'fr_CA']`. `enabledDoiTypes` adds to the first kind: on OJS
+`representation` (5, 7, 12, 17, 18, 20) and `issue` (17, 18, 22); on OPS
+`representation` (5, 11, 12, 20); on OMP `chapter` and `representation`
+(4, 5, 7, 9, 10, 20) and `file` (4, 10, 20). This version answers 400 to
+`doiCreationTime: 'immediate'`, to `peerReview` in `enabledDoiTypes`, to
+`review.defaultReviewPublicVisibility`, to Crossref's `crossmark`, to
+`representation` beside a Crossref `registrationAgency`, and to
+`doiCreationTime` or `enabledDoiTypes` without `doiPrefix`; it accepts
+`doiVersioning` on a journal and a press, where no screen shows it, so no
+scenario sets it there. The agency:
+`plugins: {crossrefplugin: {enabled: true, settings: {depositorName, depositorEmail}}}`
+with `registrationAgency` (13, 14, 15, 22, 23); `dataciteplugin` enabled alone
+on both journals of 16; none in 12 and 19. `publisherInstitution` and
+`onlineIssn` in 12, 13, 15, 22 and 23 (OJS).
+
+**Works** through `POST scenarios/submission`: `decisions[]` for the
+Copyediting, Production and Review stages (scenario 21's two works
+`sendExternalReview` then `accept` on OJS and OMP, so that "Cancel
+Copyediting" leads back to Review; scenario 4's "Coral spawning"
+`initialDecline`), `published: true`, `submitted: false` for scenario 4's
+draft on OPS, `issue` into the context's `issues[]` (published or not),
+`galleys[]` "PDF" (`article.pdf`; on OPS `preprint.pdf`), OMP's
+`publicationFormats[]` "PDF" (scenario 5 also "EPUB" with
+`approved: false`) with `file` where the scenario gives one, OMP's
+`chapters[]` "Tides" with `page: true` and "Harbours" without, and in 17
+and 23 `reviewRounds[].reviewers[]` `completed` (23's works
+`published: true` besides). An issue seeded `published: true` while
+"Issues" is ticked has its DOI at once (17, 22). Scenario 22's
+"Tardigrade desiccation" has the locale maps `title`
+`{en: 'Tardigrade <i>desiccation</i>', fr_CA: 'Dessiccation des tardigrades'}`
+and `subtitle` `{en: 'rocks &amp; sand'}`, what the boxes store; its
+"Rotifer dormancy and revival" has `title`
+`Rotifer <em>dormancy</em> and <strong>revival</strong>`, `subtitle`
+`<i>a life on hold</i>` and an `abstract` locale map whose `en` is the
+HTML the "Abstract" box stores, a line break between one paragraph or
+list item and the next (`</p>\n<p>`): written on one line, the file
+joins the words on either side. A typed DOI carries the run's tag after
+the text the scenario names, since a DOI is unique on the install
+(Rule 9).
+
+**Done on screen**, no key making it: every second version and every
+publish, post, unpublish and unpost a scenario names, scenario 5's
+future date, the decisions of 4, 17 and 21, scenario 17's "Confirm", the
+issue acts of 18, the chapters, formats and galleys added in 5, 10, 18
+and 20.
+
+**Reading.** An item's status is its badge; no row shows one (Rule 31).
+The side menu's "DOIs" entry is read after a page load (Rule 1). A
+press's rows are read by their names, since its formats can change order
+after a save (seed-facts). The Activity Log and the mail catcher are read
+after each action; on a journal the "Save" of the window "Select an issue
+to schedule for publication" adds a "Submission metadata updated" of its
+own ([Publish, schedule & versions](U49-publish-schedule-and-versions.md)),
+so scenario 5 counts the line on a press only, and scenario 20's article
+has its issue from the seed. "Failed Jobs" lists every job of the fleet,
+other tests' included.
+
+**Agencies.** The test installs reach neither agency. Scenarios 13 and 16
+run the site's background jobs once, after their deposits, with
+`runJobs()` (`shared/playwright/support/jobs.js`; the serial project
+only), and read "Error" after it (Rule 33, note q53); every other deposit
+is read before any run, "Submitted". "Export DOIs" answers with the
+"Error" window there (note q56), so the files of 22 and 23 are not
+downloaded: the test builds each from the install, with the format check
+off, through the export code the button runs, as
+`shared/playwright/checks/U42-stable-3_5_0/K2/doi-xml.php` does for one
+work, and reads its `journal_article` (`posted_content`) records'
+`<doi>`, `<resource>`, `<title>`, `<subtitle>` and `<jats:abstract>`, and
+the `journal_issue` of a journal's.
+
+**Where each runs**: 1 to 10, 20 and 21 on all three apps; 11 on OPS; 12,
+13 and 22 on OJS and OPS; 14 to 18 and 23 on OJS; 19 on OMP. In the
+scenarios {its number} is the number the item's row shows, the
+submission's.
 
 <a id="fn-f-a1"></a>
 **f-a1** — Live-probed 2026-09-23 (U08 claim check K4): the refusal after
