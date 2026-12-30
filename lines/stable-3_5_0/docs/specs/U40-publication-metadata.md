@@ -1,0 +1,3316 @@
+---
+name: publication-metadata
+status: draft
+---
+
+# Publication metadata {OJS OMP OPS}
+
+> Conventions (markers, badges, footnotes): [Reading a spec](GLOSSARY.md#reading-a-spec).
+
+## Purpose
+
+Every submission carries a *publication*, the face readers eventually see.
+This feature is where its descriptive metadata is kept: the title and
+abstract, the journal's chosen metadata items (keywords, subjects,
+disciplines, supporting agencies, coverage, rights, source, type, data
+availability statement, publisher ID), the submission's language, and the
+copyright and license that will travel with it. Authors give a first
+version of most of this while submitting. From then on the editorial team
+maintains it on the workflow screen's publication pages, per version,
+until publication. The feature also decides who may still touch it
+afterwards: editors are warned, authors are locked out. It owns the
+journal's default license settings, the tool that re-stamps every
+submission with those defaults, and what readers see of the license and
+the data availability statement on the published item's page. A press's
+readers see the same blocks on the catalog's book page, and a preprint
+server's readers on the preprint's page.
+
+## Actors & permissions
+
+Three terms recur below. **Manager-level roles** are Journal Manager and
+Editor, and on a journal or press the Production editor. **Editorial
+roles** are these, Section Editor, Guest Editor and the assistant roles
+(Copyeditor, Layout Editor, Proofreader and the like). The Site
+Administrator counts as a Journal Manager while holding that role in the
+journal, as every journal enrols the administrator who creates it. **May
+edit the publication** is one gate (Rule 2) shared by every page in this
+feature and by the neighbouring publication features (contributors,
+citations, galleys). A manager-level role always may on a submission it is
+not assigned to. Everyone else may while an assignment of theirs on the
+submission carries the metadata-edit permission, and an Author only while
+no version of the submission is published or scheduled (Rule 9). Which
+roles reach the workflow screen and its stages at all is the workflow
+screen's own rule
+([→ stage access](U24-workflow-screen-and-stage-access.md#stage-access)) and
+is not restated here. <sup>a</sup> <sup>b</sup> <sup>td1</sup>
+
+| Action | Who may — and when |
+|--------|--------------------|
+| **See the Title & Abstract and Metadata pages** | • Journal Manager, Editor, Production editor, Site Administrator: on any submission; one assigned to it in another role sees what that role sees<br>• Section Editor, Guest Editor, assistant roles: while assigned to the submission and their role covers its current stage. An assistant whose role does not cover that stage finds no "Publication" group in the side menu (Rule 1)<br>• the submission's Author: on their own submission, in the author view <sup>a</sup> <sup>td1</sup> |
+| **See the Permissions & Disclosure page** | • the editorial roles above, when their role covers the Production stage as well as the current one (managers always). The page is absent from the author view in every app (Rule 1) <sup>a</sup> <sup>td1</sup> |
+| **Save changes on any of these pages** | • Journal Manager, Editor, Production editor: on any submission they are not assigned to, and on one they are assigned to in a manager-level role; published versions included (Rule 8). One assigned only in another role is judged by that assignment's permission: a Journal Manager assigned only as Layout Editor finds Save greyed out (Rule 10) <sup>td2</sup><br>• Site Administrator: as a Journal Manager. One whose manager role in the journal was ended opens at most the submissions they are assigned to, as the role left to them ([→ Workflow screen A8](U24-workflow-screen-and-stage-access.md#a8)) <sup>td3</sup><br>• Section Editor, Guest Editor, assistant roles: while their participant assignment carries the metadata-edit permission (Rule 2)<br>• Author: while their assignment carries the permission AND no version of the submission is published or scheduled (Rule 9). A journal or press does not grant the permission by default; a preprint server does [OPS1](#ops1) <sup>b</sup> <sup>td13</sup> |
+| **Change the submission language** | • whoever may publish the submission (Journal Manager, Editor, Production editor, Site Administrator) and any editorial role assigned with the metadata-edit permission (by default an Editor, a Section Editor, a preprint server's Moderator), while the submission has exactly one version and is not published (Rule 13). A Guest Editor, an assistant and a Journal Manager assigned as Layout Editor, none holding the permission, read the language with no "Change" button beside it. An assistant whose assignment carries the permission gets the button, and Confirm fails ⚠ [A19](#a19). The Author is never offered it, in any app <sup>i</sup> <sup>td4</sup> |
+| **Set the journal's default copyright and license** | • Journal Manager (and a Site Administrator working in the journal): Settings › Distribution › License <sup>m</sup> |
+| **Reset every submission's permissions to the defaults** | • Journal Manager, Site Administrator: Tools › Permissions (Rule 14) <sup>k</sup> |
+| **Read the license and data availability blocks** | • any reader: on a published item's landing page (Rule 15) <sup>l</sup> |
+
+## Fields & validation
+
+All fields are per version. Where a field is marked *multilingual*, it is
+kept separately per submission language. A form opens in the submission's
+language. A language bar at the top of the form offers each other language
+as a button. Pressing one shows that language's column ("{Field} in
+{language}") beside the submission language's column on every multilingual
+field. Only the submission language's copy is ever required (Rule 3). The
+one-line editors (Title, Subtitle) keep Bold, Italic, Underline, Superscript
+and Subscript behind a "Formatting" menu that appears once the field has
+focus. The Abstract and Data Availability Statement editors show a toolbar
+of Bold, Italic, Superscript, Subscript and a link button, with no
+underline and no list buttons <sup>td5</sup>. A save that fails shows
+"Please correct one error."
+(or "… {n} errors.") under the form, with a "Go to {Field}: {message}" button
+for each failing field and a "Jump to next error" button, and marks the
+failing field. A save the server refuses additionally shows the toast "The
+form was not saved because 1 error(s) were encountered. Please correct these
+errors and try again." <sup>c</sup> <sup>d</sup>
+
+**Title & Abstract page**. The four fields below, and no others.
+<sup>d</sup> <sup>td6</sup>
+
+| Field (UI label) | Required? | Rules |
+|------------------|-----------|-------|
+| **Prefix** | No | Short text, multilingual. Guidance reads "Examples: A, The". Shown before the title wherever the full title is displayed. |
+| **Title** | Yes | One-line rich text, multilingual. Required in the submission language once the submission has been submitted. Saving it empty is refused with "This field is required." |
+| **Subtitle** | No | One-line rich text, multilingual. |
+| **Abstract** | Journal/preprint server: yes unless the submission's section is set to "Do not require abstracts" [OMP2](#omp2) | Rich text, multilingual. When the section sets an abstract word count, the field shows "Word Count: {n}/{limit}". Over the limit, in any language, the counter gains a red error mark and Save is refused with "The abstract is too long. It should be {limit} words or less. It is currently {n} words long." <sup>td7</sup> An empty required abstract is refused with "This field is required." [A7](#a7). A press has no per-section abstract policy: the field is optional with no limit [OMP2](#omp2). |
+
+**Metadata page**. Only the items the journal has enabled appear, in the
+settings screen's order. With none enabled the page reads "No metadata
+fields are currently enabled." Every item carries a hover tooltip with the
+item's help text.
+<sup>e</sup> <sup>td8</sup>
+
+| Field (UI label) | Required? | Rules |
+|------------------|-----------|-------|
+| **Keywords**, **Subjects**, **Disciplines**, **Supporting Agencies** | No | Term lists, multilingual. Type a term and press Enter (or pick a suggestion) to add it as a chip with its own "Remove {term}" button. Suggestions are terms already on a published version in this journal for that item and language (Rule 7b). On a press with "Thema Subjects" on, Subjects also suggests Thema subject categories (Rule 7c). Any typed term is accepted, except in that Subjects field at "Only allow Thema subject categories." (Rule 7d). <sup>n</sup> |
+| **Coverage**, **Rights**, **Source**, **Type** | No | Plain text, multilingual. |
+| **Data Availability Statement** | No | Rich text, multilingual, after Type. Its help text reads "A short statement describing whether or not the author(s) have made their research data available and, if so, where readers may access it." Shown to readers (Rule 15). <sup>f</sup> <sup>td8</sup> |
+| **Publisher ID** | No | Plain text, single value, last on the page. Present when the journal enables publisher IDs for publications (see *Identifiers*). <sup>td8</sup> |
+
+**Permissions & Disclosure page**. Each field arrives locked with the value
+the journal will apply automatically, and an **"Override"** link that unlocks
+it for a per-item value (Rule 11). With the interface in French, a
+preprint server shows the Copyright Holder and Copyright Year
+descriptions as raw codes ⚠ [OPS3](#ops3). <sup>g</sup>
+
+| Field (UI label) | Required? | Rules |
+|------------------|-----------|-------|
+| **Copyright Holder** | No | Text, multilingual. Description: "Copyright will be assigned automatically to {holder} when this is published." ("… posted." on a preprint server), naming the journal's default holder (Rule 12). |
+| **Copyright Year** | No | A year (whole number). The description names the basis: the article's publication date, or, on a journal set to issue-based copyright, the issue's publication date. |
+| **License URL** | No | Must be a web address. Anything else is refused with "This is not a valid URL." Description: "The license will be set automatically to {license name} when this is published." ("… posted." on a preprint server). The name is the license's name for a Creative Commons choice, or the raw address for an "Other license URL". The description and the Override lock are present only when the journal has a default license. Otherwise the field is plain-editable with no description. Once the field holds a license, it is unlocked while the description still names the journal's default: after an editor's override and Save, on the same page and after a reload ⚠ [A20](#a20), and on a preprint whose author chose a license while submitting ⚠ [OPS2](#ops2). |
+| **Default Chapter License URL** {OMP} | No | On an Edited Volume only: the license chapters inherit unless a chapter sets its own [OMP4](#omp4). With no license on the press or the volume it is plain-editable with no description. Once the press has a default license or the volume's own License URL is saved, it arrives locked with "Override" and the sentence "The license will be set automatically to {license name} when this is published.", naming the volume's own License URL if one is saved, else the press's license (the license's name for a Creative Commons address, else the address itself). A change to the volume's License URL (set, changed or emptied) shows in this field only after the page is reloaded; until then the field keeps its lock and sentence as they were. After an override the sentence stays beside the saved address, as License URL's does [A20](#a20). <sup>f-omp4</sup> |
+
+## Rules & state
+
+1. **Where the pages live.** The side menu's "Publication" group
+   ("Preprint" on a preprint server) lists the pages this feature owns
+   straight under its heading, in this order: **"Title & Abstract"**
+   (first), **"Metadata"** and **"Permissions & Disclosure"**, which
+   appears only for editorial roles with access to the Production stage
+   ([→ the Publication tabs](U24-workflow-screen-and-stage-access.md#publication-tabs)).
+   Each opens a page headed
+   "Publication: {page}" ("Preprint: {page}" on a preprint server)
+   carrying one form with a **Save** button. The neighbouring pages
+   (Contributors, References, Galleys/Publication Formats, JATS XML,
+   Issue/Catalog Entry/Preprint entry…) belong to their own features.
+   The author view shows the same pages minus Permissions & Disclosure.
+   On a preprint server the author view has no stage screens at all, only
+   the Preprint pages and "Discussions".
+   An assistant assigned to the submission whose role does not cover its
+   current stage finds no "Publication" group in the menu, and reads "You
+   don't currently have access to that stage of the workflow." on the
+   stages their role does not cover. <sup>a</sup> <sup>td1</sup>
+   <a id="edit-gate"></a>
+2. **May edit the publication: the one gate.** A person may save changes
+   to a submission's metadata when one of these holds:
+   - they hold a manager-level role (Journal Manager, Editor, on a
+     journal or press Production editor) and are not assigned to the
+     submission;
+   - they are the Site Administrator and hold such a role in the journal,
+     which an administrator does unless the role was ended; <sup>td3</sup>
+   - they are a participant on the submission and one of their
+     assignments carries the metadata-edit permission. An assignment in a
+     manager-level role always carries it. Any other new assignment starts
+     from the role's setting "Permit submission metadata edit." (Settings ›
+     Users & Roles › Roles): on by default for Section Editor
+     (Moderator), and off for Guest Editor, the assistant roles and, on a
+     journal or press, for Author. The person adding a participant can
+     tick or untick "Allow this person to make changes to the
+     publication, such as the title, abstract, metadata and other
+     publication details…" for that assignment (see
+     *[Stage participants](U35-stage-participants.md)*).
+
+   A manager-level person assigned to the submission only in another role
+   counts as a participant: without the permission on that assignment,
+   Save is greyed out for them. <sup>td2</sup>
+
+   For the submission's Author one more condition applies: no version of
+   the submission is published or scheduled (Rule 9).
+
+   The gate is judged for the whole submission, not per version. An
+   editorial role who may edit one version may edit them all, published
+   ones included (Rule 8). An Author loses every version at once, a later
+   unpublished one included. <sup>b</sup> <sup>td13</sup> The same goes
+   for an Editor or Section Editor who is also the submission's Author:
+   once a version is published or scheduled, Save is greyed out for them
+   on every version, in the editorial view as well. <sup>td14</sup>
+3. **Per version, per language.** Each publication version carries its
+   own copy of every field on these pages. "All Versions", at the head of
+   each page, chooses which one the pages show and save. Creating
+   and choosing versions belongs to *Publish, schedule & versions*. Forms
+   open in the submission language, which is the only language ever
+   required. On a journal with several submission-metadata languages,
+   each form carries one language bar: the submission language as a
+   label, every other language as a button. Pressing a button shows that
+   language's column ("{Field} in {language}", never marked required)
+   beside the submission language's column on every multilingual field.
+   Each submission-language heading then counts "{n}/{m} languages
+   completed". A value typed in the other language saves with the form.
+   The form reopens on the submission language alone. <sup>c</sup>
+4. **Saving.** Pressing **Save** writes the whole form. "Saving" and then
+   "Saved" appear beside the button, and the values are the ones a reload
+   shows. A failing save keeps the page open with the error summary
+   (Fields & validation) and the offending fields marked. The "Saving"
+   note clears without "Saved", and nothing is written. Every successful
+   save adds the activity-log line "Submission metadata updated" (Side
+   effects). <sup>c</sup>
+
+   On an install whose database is MySQL or MariaDB, a Save on "Title &
+   Abstract" pressed while a Native XML import runs waits for the import
+   when it fills in a field for the first time on the newest submission of
+   the install. Once that wait passes 50 seconds, the database's default
+   limit on waiting, the save fails: the notice "An unexpected error has
+   occurred. Please reload the page and try again." shows, with no error
+   summary, and nothing is written ⚠ [A27](#a27). <sup>f-a27</sup>
+5. **Title & Abstract.** The title is required in the submission language
+   for any submitted submission. On a journal or preprint server, the
+   abstract's requirement and word limit follow the submission's section
+   ("Do not require abstracts", "Word Count"). A press applies neither
+   [OMP2](#omp2). The counter "Word Count: {n}/{limit}" appears only when
+   the section sets a limit. On a slow computer it can stay at 0 under a
+   saved abstract until the text is changed. <sup>td9</sup>
+   An over-limit abstract is refused on Save. An abstract with a "<" in
+   its text ("P<0.05") is counted in full by the counter, while the words
+   after the "<" do not count towards the refusal, so one over the limit
+   can be saved. <sup>td10</sup>
+   An empty required abstract is refused before the save is even sent
+   (Fields & validation) [A7](#a7). <sup>d</sup>
+
+   {OPS} On a preprint server, "Title & Abstract" cannot be used for a
+   preprint in a section that has no word limit stored. The page opens
+   under an "Error" window and holds no form behind it, for the Preprint
+   Server Manager, the Moderator and the Author alike; the Author, whose
+   view opens on this page, meets it every time they open their preprint.
+   A new server's own first section is such a section, and so is one
+   edited on a 3.3 server with its "Word Count" left empty before the
+   upgrade. Opening the section's "Edit" window (Settings › Server ›
+   Sections) and pressing "Save", with nothing changed, stores 0, no
+   limit, and the page works for every preprint of that section. A
+   section made on that screen has its limit stored from the start.
+   <sup>td11</sup>
+6. **The Metadata page mirrors the journal's metadata setup.** Each item
+   on Settings › Workflow › Submission › "Metadata" has an "Enable {item} metadata"
+   switch. The Metadata page shows exactly the enabled items (Fields &
+   validation), in the settings screen's order. The ask/require choice
+   under each switch concerns the submission wizard only (see
+   *[Submission wizard](U21-submission-wizard.md)*). {OMP} A press's
+   "Thema Subjects", under Subjects on the same screen, adds no field to
+   the page; it changes what Subjects suggests and accepts, on this page
+   and in the wizard alike (Rules 7c, 7d). Switching an item
+   off hides its field but keeps the stored values. Switching it back on
+   shows them again. With nothing enabled the page reads "No metadata
+   fields are currently enabled." and has no Save button. <sup>e</sup> <sup>n</sup>
+   <sup>td8</sup>
+7. **Term lists (keywords, subjects, disciplines, supporting agencies).**
+   - **7a — adding and removing terms.** Type a term and press Enter,
+     or click a suggestion: the term becomes a chip. The chip's ×
+     removes it. A term nobody has used before is accepted as typed,
+     except in a press's Subjects limited to Thema categories (7d). A
+     term that is already a chip on the field is still among its
+     suggestions; adding it again shows a second identical chip until
+     Save, and the reopened page shows the term once. The chips stay on
+     the page as they were when Save has gone through. <sup>e</sup>
+     <sup>n</sup> <sup>td12</sup>
+   - **7b — suggestions.** Typing in the field shows suggestions: terms
+     already recorded for the same item and language on a published
+     version in this journal, and in a press's Subjects with "Thema
+     Subjects" on, Thema categories as well (7c). The first entry of the
+     list is the typed text itself, in every app, so a suggestion is an
+     entry below it; a press's Subjects at "Only allow Thema subject
+     categories." is the one exception (7d). A suggestion identical to
+     the typed text is not listed again: a term typed in full shows
+     once, as the typed text, whether or not it is offered. A term on a
+     submission that is not
+     published (still in the workflow, declined, or unpublished again)
+     is not offered ⚠ [OJS2](#ojs2), and neither is another journal's
+     term. The Author is offered the same list in the submission wizard:
+     for Keywords on its "Details" step, for the other term lists on
+     "For the Editors" ("For Readers" on a preprint server). The list is
+     fetched as you type, so a term is offered on
+     other submissions as soon as the version carrying it is published,
+     without reloading the page. Emptying the field closes the list
+     ⚠ [A23](#a23). <sup>e</sup> <sup>n</sup>
+   - **7c — Thema categories** {OMP}. Thema is a subject
+     classification for books: each category has a code ("FJH") and a
+     heading ("Historical adventure fiction"). With the press's "Thema
+     Subjects" on (Settings), at either of its choices, Subjects
+     changes: <sup>n</sup>
+     - its help text reads "Select the Thema subject categories that
+       best describe the subject and scope of the book. The first
+       category listed is treated as the main subject. Do not assign a
+       category together with one of its parent categories."; <sup>n</sup>
+     - the list adds, after the press's own published terms, up to 30
+       categories whose code or heading contains the typed text, upper
+       or lower case ("FJH" and "fjh" list "Historical adventure
+       fiction", then two categories whose codes end in FJH). Each
+       category entry shows its heading, its code and the word "thema".
+       Headings follow the column's language: the French column lists
+       "Fictions et romans d’aventures historiques" for FJH; <sup>n</sup>
+     - clicking a category makes a chip of its heading, and Save keeps
+       its code with it. A category whose heading is typed in full is
+       not listed ⚠ [OMP6](#omp6); <sup>n</sup>
+     - Save on "Metadata" is refused, with the toast of Fields &
+       validation, when a category sits beside one of its broader
+       parents ("Adventure / action fiction" beside "Historical
+       adventure fiction"). Subjects then shows "Do not assign a Thema
+       category together with one of its broader parent categories (FJ
+       and FJH). Keep only the more specific category.", and nothing is
+       saved. <sup>n</sup>
+
+     At "Allow free-text …" the typed text stays the first entry, so
+     Enter keeps it as free text, a typed code included ("FJM" and Enter
+     make a chip "FJM" saved with no code); a category is added by
+     clicking it. Turned off again, "Thema Subjects" leaves the press's
+     published categories offered as published terms, with code and
+     "thema"; a click keeps the code (third bullet). <sup>n</sup>
+   - **7d — Only Thema categories** {OMP}. At "Only allow Thema subject
+     categories.": <sup>n</sup>
+     - the help text adds "Only Thema subject categories can be
+       selected. Free-text subjects are not allowed."; <sup>n</sup>
+     - the list holds categories only: no typed-text entry, and none of
+       the press's published free-text terms ("tidal" lists only
+       "Coastal wetlands / tidal flats / mudflats"); <sup>n</sup>
+     - Enter adds the list's first category, not the typed text
+       ("adventure" adds "Performing arts genres: Action, adventure,
+       crime and thrillers"; "FJM" adds "War, combat and military
+       adventure fiction"). Text no category matches opens no list:
+       Enter adds nothing and empties the box, and nothing on the page
+       says why beyond the help text; <sup>n</sup>
+     - a free-text chip saved earlier, while free text was allowed,
+       shows with no mark until Save, which is refused as in 7c with
+       "This press only accepts subjects from the Thema subject
+       classification. Remove these free-text subjects or replace them
+       with Thema subject categories: {term}." under Subjects. Removing
+       the chip lets Save through. <sup>n</sup>
+
+     In the wizard's "For the Editors" step the field lists and adds as
+     on the Metadata page, but "Continue" refuses neither a category
+     beside its parent nor a free-text chip. The "Review" step then
+     shows the refusal's sentence above Subjects, with "There are one
+     or more problems that need to be fixed before you can submit.
+     Please review the information below and make the requested
+     changes.", and Submit stays disabled until the offending chip is
+     removed ([→ submit gates](U21-submission-wizard.md#submit-gates)).
+     <sup>n</sup>
+8. **A published version warns editors, and stays editable.** On every
+   Publication page of a published version, an editorial role sees the
+   banner "Warning: This version has been published. Editing it may
+   impact the published content." The forms stay editable for whoever
+   may edit the publication (Rule 2), and a save changes what readers
+   see at once. <sup>j</sup>
+9. **A published or scheduled version locks the Author out.** While any
+   version of the submission is published or scheduled, every version is
+   read-only for the Author (Rule 10), one that an editor has created
+   since included. A published version shows the Author the banner "This
+   version has been published and can not be edited." ("This version has
+   been posted and can not be edited." on a preprint server, which shows
+   a raw code in its place when the interface is in French
+   [OPS3](#ops3)). <sup>td31</sup> A scheduled version and an unpublished one show no
+   banner, just the disabled Save. <sup>j</sup> <sup>td13</sup>
+
+   Publishing also unticks the Author's assignment permission (Rule 2),
+   and so does scheduling. After "Unpublish" ("Unpost") or "Unschedule"
+   the Author's pages therefore stay read-only, with nothing saying why,
+   until the Journal Manager or an Editor ticks the permission again
+   ⚠ [A4](#a4). On a journal or press this takes something away only
+   where somebody had ticked the box; on a preprint server it is ticked
+   to begin with ([→ Publish, schedule & versions, Rule
+   8a](U49-publish-schedule-and-versions.md)). <sup>j</sup> <sup>td15</sup>
+10. **Read-only presentation.** A viewer who may not edit the publication
+    gets the same pages with the Save button present but disabled. The
+    fields still look editable ⚠ [A8](#a8). Nothing they type is saved.
+    Opening another Publication page or address drops an unsaved edit
+    without any prompt, on an editable page too. So does choosing another
+    version in "All Versions", closing the workflow panel, reloading the
+    page, publishing, and "Create New Version". <sup>c</sup>
+    <sup>td16</sup>
+11. **Permissions & Disclosure: defaults and overrides.** Copyright
+    Holder and Copyright Year arrive locked, each with a description
+    naming the value the journal will apply and an **"Override"** link.
+    License URL is locked the same way only when the journal has a
+    default license. "Override" unlocks the field for a per-item value,
+    which Save keeps. Once a field holds a value, it opens unlocked on
+    later visits. Clearing it and saving returns it to "automatic"
+    (Rule 12). <sup>g</sup>
+12. **Publishing fills the empty permission fields from the defaults.**
+    When a version is published (not merely scheduled), any of the three
+    fields still empty is filled once; a scheduled version is filled when
+    it goes live. Copyright Holder comes from
+    Settings › Distribution › License: with "Author", the contributors'
+    names as one string, with their contributor role in parentheses,
+    "Alice Probe (Author)" ⚠ [A11](#a11); with "Journal", or
+    no choice saved yet, the journal's name; with "Custom copyright
+    statement", the custom text, even when it is empty ⚠ [A12](#a12).
+    Contributors who follow each other in the same role share one label,
+    commas between their names, and a semicolon stands where the role
+    changes: "Alice Probe, Ben Probe (Author); Cleo Probe (Translator)". A
+    role whose "Show role title in contributor list" box is unticked
+    (Settings › Users & Roles › Roles; ticked at install) gets no
+    label. <sup>td17</sup>
+    With "Author" the name is stored in the journal's
+    primary language only. On an item submitted in another language the
+    item's page still names the holder, but the copyright line in the
+    page's metadata for search engines ("DC.Rights") and in the item's
+    MARC21 record leaves it out
+    ([→ Search-engine
+    metadata](U20-search-engine-metadata-and-analytics.md)). <sup>td18</sup>
+    Copyright Year comes from the item's publication date. On a journal
+    set to "Use the issue's publication date" it comes from its issue's
+    date instead (the year of publishing when the issue carries no
+    date). <sup>td19</sup>
+    License URL comes from the journal's default license, and is left
+    empty when the journal has none. The same holder string is what the
+    locked Copyright Holder's description announces before publishing
+    (Fields & validation). A field already holding a value is never
+    overwritten, so an override entered before publishing is what readers
+    see (Rule 15). The publish step itself belongs to *Publish, schedule &
+    versions*. <sup>h</sup>
+13. **Change Submission Language.**
+    - **13a — the readout and the button.** Every stage screen shows
+      "Current Submission Language: {language}" and nothing after it.
+      For editorial roles, every Publication page shows the same readout.
+      While the submission has exactly one version and is not published,
+      a **"Change"** button follows it, offered to those the Actors table
+      names. Once a second version exists or the item is
+      published, the button AND the readout leave the Publication pages
+      together, while the stage screens keep the readout ⚠ [A6](#a6).
+      Both are back once the only version is unpublished. <sup>td20</sup>
+      A scheduled item ("Status: Scheduled") keeps both, and a change is
+      accepted ⚠ [A5](#a5). <sup>td21</sup>
+      The Author's pages never show the button, and their Publication
+      pages show no readout (their stage screens do). On a preprint
+      server the Author has no stage screen and sees no readout anywhere.
+      <sup>i</sup>
+    - **13b — the panel.** Change opens the side panel "Change Submission
+      Language For", subtitled with the item's title. It holds the
+      required radio list **Submission Language** (the journal's
+      submission languages plus the current one, described "This is the
+      primary submission language. Changing this will have effects on
+      the submission and the metadata entered") and the buttons
+      **Cancel** / **Confirm**. With the current language selected there
+      is nothing else. Picking a different language reveals, in bold,
+      "Before changing the submission language, ensure you have filled
+      out the following metadata fields to maintain system integrity.
+      Also, note that contributor information and file names will be
+      copied from previously entered information." This is followed by
+      **Title** (required; "Enter submission title here in {language}. You
+      can format your title as needed") and, where the section requires
+      abstracts, **Abstract**. The Abstract is marked required and
+      enforced ("This field is required.") although its description reads
+      "Including the abstract in {language} is recommended. This helps
+      ensure that the content is accessible" ⚠ [A14](#a14). A press asks
+      for the title only. Each box is pre-filled with any text already
+      stored in the chosen language, and Confirm refuses an empty
+      required box. Both are dependable only once the freshly opened
+      panel has finished its background loading ⚠ [A15](#a15), and a
+      typed title is kept only once the Title box has loaded: clicked
+      into, it shows a "Formatting" button ⚠ [A22](#a22). <sup>i</sup>
+    - **13c — Confirm and Cancel.** **Confirm** stores the title (and
+      abstract) in the new language and makes it the submission language.
+      It copies each file's name and each contributor's names and
+      affiliation names into the new language where it had none. It then
+      reloads the workflow screen on Title & Abstract, now open in the
+      new language, with the old language's copy behind the language bar
+      (Rule 3). **Cancel** closes the panel and changes nothing. A change
+      the journal refuses (the item gained a second version or was
+      published meanwhile) shows the toast
+      "You can not change language of this submission because it already
+      has more than one publication version or a published publication."
+      and leaves the panel open with its values. A Confirm from an
+      assistant whose assignment carries the metadata-edit permission
+      (Actors) fails instead: the toast "An unexpected error
+      has occurred. Please reload the page and try again." appears, the
+      panel stays open with its values, and the language is unchanged
+      [A19](#a19). <sup>i</sup> <sup>td4</sup>
+14. **Reset permissions (Tools › Permissions).** The Tools page's
+    "Permissions" tab shows "Reset Article Permissions" ("Reset Monograph
+    Permissions" on a press, "Reset Preprint Permissions" on a preprint
+    server) with a caution paragraph and a button of the same name. The
+    button opens the browser's own OK/Cancel box asking "Are you sure you
+    wish to reset permissions data for all articles? This action can not
+    be undone." ("… for all preprints? …" on a preprint server; the
+    press's wording is older and milder ⚠ [OMP3](#omp3)). Cancel sends
+    nothing, but leaves the button greyed until the page is reloaded
+    ⚠ [A13](#a13). OK overwrites Copyright Year, Copyright Holder and
+    License URL on every version of every submission in the journal with
+    the defaults of Rule 12 as computed now. It then shows "Article
+    permissions were successfully reset." ("Monograph permissions were
+    successfully reset." on a press, "Preprint permissions were
+    successfully reset." on a preprint server).
+    Per-item overrides are lost, and there is no undo. The tool reaches
+    unpublished and declined submissions too ⚠ [A3](#a3). On a journal
+    set to the article's publication date, and on a preprint server,
+    such an item receives the year 1970 ⚠ [A2](#a2), unless it already
+    carries a publication date, whose year it then gets. On a journal set
+    to the issue's publication date it receives the current year (a
+    published item its issue's year). A press gives the current year.
+    <sup>k</sup> <sup>td22</sup>
+
+    A holder that has no text in one of the journal's languages leaves
+    that language as it was: "Author", which is written in the journal's
+    primary language only, and a "Custom copyright statement" typed in
+    some of the languages. The item's page in the other language then
+    goes on naming the old holder after the reset. <sup>td23</sup>
+15. **What readers see.** On a published item's landing page:
+    - a **"License"** block appears when the item has a License URL or
+      the journal has License Terms. With a Creative Commons license (one
+      of the six 4.0 licenses the License setting offers, or the same six
+      in version 3.0) it shows "Copyright (c) {year} {holder}" (when a
+      holder is set) and the Creative Commons badge with its sentence
+      "This work is licensed under a Creative Commons … License." The
+      badge is loaded from Creative Commons' website at every view and
+      shows as a broken image where that website cannot be reached
+      ⚠ [A24](#a24). With any other License URL, another Creative Commons
+      license included, it shows a link to that address labelled with the
+      copyright statement (or "License" when no holder is set). The journal's License Terms
+      text follows in either case. With terms but no License URL, the
+      block is the heading and the terms alone. On a press the copyright
+      statement is a separate line above the block, shown whenever year
+      and holder are set even with no license, and the block itself
+      carries only the badge or link (always labelled "License") and the
+      terms [OMP1](#omp1). With terms but no License URL, the press's
+      block shows a "License" link that leads nowhere ⚠ [OMP5](#omp5);
+    - a **"Data Availability Statement"** block appears when that field
+      is filled, and not otherwise, above the License block.
+      <sup>td24</sup>
+
+    The display of keywords and abstract on the
+    same page belongs to *Article landing page & reading* (press:
+    *Catalog book page*). <sup>l</sup>
+16. **The data availability statement.** With "Enable data availability
+    statement metadata" ticked (Settings), the **Data Availability
+    Statement** field sits on the "Metadata" page, with the items of Rule
+    6; it has no page of its own in the side menu. Disabling it removes
+    the field but keeps the stored text, which readers continue to see
+    (Rule 15). <sup>f</sup> <sup>td25</sup>
+
+## Side effects
+
+- Every successful save on any of these pages, and each version the reset
+  tool touches, adds one activity-log line "Submission metadata updated",
+  attributed to the saving user. When Login As is active, the line names
+  the person signed in, and nothing on it tells whose account they were
+  acting as ([Submission activity log &
+  notes](U38-submission-activity-log-and-notes.md), its Rule 4b). No email
+  or notification is sent. <sup>c</sup> <sup>td26</sup>
+- Publishing a version fills its empty permission fields (Rule 12). The
+  fill is part of the publish action and shows up on the Permissions &
+  Disclosure page afterwards. <sup>h</sup>
+- Publishing or scheduling a version unticks the Author's metadata-edit
+  permission (Rule 9). <sup>j</sup> <sup>td15</sup>
+- Changing the submission language additionally rewrites the submission's
+  language, and writes the copied contributor names, file names and
+  affiliation names into the new language (Rule 13). <sup>i</sup>
+- Reset permissions shows the success toast to the person who ran it and
+  nothing to anyone else. <sup>k</sup>
+- Publication metadata travels outward with the item (DOI registration,
+  export, the published page) through the features that own those
+  surfaces. This feature only edits it.
+
+## Settings that modify behavior
+
+- **Settings › Workflow › Submission › "Metadata"**: one section per item. This feature's
+  items are Keywords, Subjects, Disciplines, Supporting Agencies,
+  Coverage, Rights, Source, Type and Data Availability Statement. The
+  screen also carries other features' sections (Competing Interests,
+  References, Categories). The "Enable {item} metadata" box makes the
+  field appear on the Metadata page (Rules 6, 16). The radio under it
+  ("Do not request… / Ask the author… / Require the author…") governs the
+  wizard only. The same screen also holds "Publisher ID" in every app:
+  one box per kind of object, "Enable for Publications" ("Enable for
+  Monographs" on a press, "Enable for Preprints" on a preprint server)
+  being the one that produces the Publisher ID field. How the tab itself
+  handles its boxes, their choices and unsaved changes is
+  [Submission intake configuration](U58-submission-intake-configuration.md)'s
+  (its Rules 2 and 10): an item unticked and ticked again starts at "Do
+  not request …", whatever was saved. <sup>m</sup> <sup>td27</sup>
+- **"Thema Subjects"** {OMP} (Settings › Workflow › Submission ›
+  "Metadata", under a ticked "Enable subject metadata"; unticked on a new
+  press): ticked, it offers "Allow free-text subjects alongside Thema
+  subject categories." (selected at a fresh tick) and "Only allow Thema
+  subject categories.". Either choice adds Thema categories to Subjects
+  (Rule 7c); the second also refuses free text (Rule 7d), on the
+  Metadata page and in the wizard alike. The option's own behavior on
+  the tab is
+  [Submission intake configuration](U58-submission-intake-configuration.md)'s
+  (its Rules 10a and 11a). <sup>n</sup>
+- **Settings › Distribution › License**: "Copyright Holder" (Author /
+  Journal / Custom copyright statement, with the "Copyright statement"
+  text for the last, accepted even when left empty [A12](#a12)),
+  "License" (the six Creative Commons 4.0 licenses or "Other license URL"
+  with an address, in a box a screen reader announces without a name
+  ⚠ [A26](#a26)), "License Terms" (rich text shown to readers, Rule 15,
+  in which Bold or Italic pressed after a typed space sends all but the
+  first letter of the next word to the start of the box ⚠ [A25](#a25)),
+  and, journal only, the "Copyright Year" basis ("Use the issue's
+  publication date", the default / "Use the article's publication date").
+  A fresh journal has no holder chosen (Rule 12 then names the journal)
+  and shows "Other license URL" selected with an empty address, which
+  means "no default license". These feed Rules 11, 12 and 14. A change
+  left unsaved on the tab is gone without a question once another page
+  is opened from the side menu, as on every Settings page
+  ([Journal identity & about pages](U07-journal-identity-and-about-pages.md),
+  its Rule 5). <sup>m</sup>
+- **Sections › Word Count / "Do not require abstracts"** (journal,
+  preprint server): the abstract policy of Rule 5. On a preprint server a
+  section whose "Word Count" was never saved stops the page from opening
+  (Rule 5).
+- **Roles › "Permit submission metadata edit."** per role, and the
+  per-participant "Allow this person to make changes to the
+  publication…" checkbox: the assignment side of Rule 2. Changing the
+  role's box rewrites the permission on every existing assignment in that
+  role ([Stage participants](U35-stage-participants.md), its Settings).
+- **Roles › "Show role title in contributor list"** per role: whether an
+  automatic "Author" copyright holder names the role (Rule 12).
+  <sup>td17</sup>
+- **Submission languages** (Settings › Website › Languages): more than
+  one submission-metadata language adds the per-field language switch
+  (Rule 3) and the choices in Change Submission Language (Rule 13).
+
+## Cross-feature interactions
+
+- *[Submission wizard](U21-submission-wizard.md)*: the wizard owns its
+  steps, which fields it asks for and which block submitting. This spec
+  owns the fields' meaning, the journal settings that enable them, and
+  every edit after the wizard. The wizard's Details step is a slice of the
+  Title & Abstract page (no prefix or subtitle) plus keywords. Its "For
+  the Editors" step ("For Readers" on a preprint server) is the Metadata
+  page's other asked and required items, the data availability statement
+  among them. On a preprint server its License
+  section sets the License URL of Rule 11 before posting.
+  <sup>td28</sup>
+- *[Workflow screen & stage access](U24-workflow-screen-and-stage-access.md#stage-access)*:
+  owns which roles reach the workflow screen, its stages and the Publication
+  area ([→ the Publication tabs](U24-workflow-screen-and-stage-access.md#publication-tabs)).
+  This spec's Actors rows start from that access.
+- [Stage participants](U35-stage-participants.md): owns the participant
+  assignment and its "Allow this person to make changes to the publication…"
+  checkbox that Rule 2 reads and Rule 9 unticks.
+- *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*:
+  owns publishing, scheduling, unpublishing and versions. A journal's
+  article is always published in an issue: one put in an issue not yet
+  published is scheduled, and goes live with it. A book or a preprint is
+  scheduled by a future "Date Published" or "Date Posted". This spec owns
+  the edit locks those states impose (Rules 8–9), the permission-field
+  fill that publishing performs (Rule 12) and the language-change
+  restriction (Rule 13).
+- [Issues](U50-issues.md): owns issues and their publication date, which
+  Rule 12 reads on a journal set to the issue's date.
+- [Contributors & affiliations](U41-contributors-and-affiliations.md),
+  [Citations & references](U42-citations-and-references.md),
+  [Galleys](U46-galleys.md), [Catalog management](U70-catalog-management.md):
+  sibling Publication-area pages that reuse the edit gate of Rule 2
+  ([→ edit gate](#edit-gate)) and the published-version banners of Rules 8–9.
+- *Identifiers*: on a journal or press with an identifier plugin on, the
+  "Publication" group lists an "Identifiers" page for that plugin's
+  identifiers. The publisher ID is not on it but on this feature's
+  Metadata page, and DOIs are managed on the dashboard's "DOIs" page.
+  <sup>td29</sup>
+- [ONIX metadata export](U74-onix-metadata-export.md) {OMP}: owns the
+  press's ONIX export, which carries the Thema categories a book's
+  Subjects hold, whether "Thema Subjects" is on or not (Rule 7c).
+- [Import & export](U63-import-export.md): owns the Tools page and its tab bar.
+  The Permissions tab's content is Rule 14. Its Native XML import can hold
+  up a Save while it runs (Rule 4).
+- [Article landing page & reading](U13-article-landing-page-and-reading.md)
+  (press counterpart *Catalog book page*): owns the landing page. The License
+  and Data Availability Statement blocks on it are described
+  here (Rule 15) as this feature's reader surface.
+
+## Canonical scenarios
+
+Scenarios 1, 3, 4, 11 and 12 run on the seeded journal with ready accounts
+and scratch submissions; scenarios 2, 5–10 and 13 run on a scratch journal
+with throwaway accounts. Each scenario's accounts, seeding and the mail
+catcher's address are in its footnote.
+
+1. **Edit the title and abstract**
+
+   Given: Journal Manager, on the seeded journal, with a submitted,
+   unpublished scratch submission.
+
+   - **"Title & Abstract"**: open the submission's workflow, then the
+     Publication area, then "Title & Abstract": the page is headed
+     "Publication: Title & Abstract" and shows Prefix (with "Examples: A,
+     The"), Title, Subtitle and Abstract, filled with what the author
+     entered (Rule 1; Fields).
+   - **The save**: type "The" as Prefix and "A field note" as Subtitle,
+     make one word of the Title italic (click into the Title, open
+     "Formatting", pick Italic), replace the Abstract with "Revised
+     abstract." and press Save: "Saved" appears beside the button
+     (Rule 4).
+   - **An empty Title**: clear the Title and press Save again: the summary
+     "Please correct one error. Go to Title: This field is required. Jump
+     to next error" appears with "This field is required." under Title,
+     and nothing is saved (Rule 5; Fields).
+   - **An empty Abstract**: restore the title, clear the Abstract and press
+     Save: on a journal or preprint server "This field is required."
+     appears under Abstract before the save is even sent; on a press the
+     footer reads "Saved", the press applying no abstract requirement
+     [OMP2](#omp2) (Rule 5; Fields).
+   - **After a reload**: restore the abstract, press Save and reload the
+     page: prefix, subtitle, italic title and abstract are as saved
+     (Rule 4).
+   - **The dashboard and the log**: the submission's title in the dashboard
+     list reads with the new prefix, and the Activity Log shows a new
+     "Submission metadata updated" line (Fields; Side effects).
+   - **The mailbox**: no email has arrived for the submission's Author
+     from the save (Side effects).
+   - **Control**: the refused saves wrote nothing: the Activity Log gained
+     one "Submission metadata updated" line per "Saved" and none for a
+     refusal (Rule 4; Side effects). <sup>s1</sup>
+
+2. **The Metadata page follows the journal's setup**
+
+   Given: Journal Manager, on a scratch journal with a scratch submission;
+   on a journal or preprint server the submission's section sets a "Word
+   Count" of 50, and a second scratch submission sits in a section set to
+   "Do not require abstracts"; the journal also holds two more
+   submissions, a published one with the keyword "tidal mixing" and an
+   unpublished one with the keyword "tidal pools", and a second scratch
+   journal holds a published submission with the keyword "tidal bores".
+
+   - **Nothing enabled**: on Settings › Workflow › Submission › "Metadata" untick every
+     "Enable … metadata" box and save: the submission's "Metadata" page
+     now reads "No metadata fields are currently enabled." with no Save
+     button (Rule 6).
+   - **Two items enabled**: enable Keywords and Coverage: the page shows
+     exactly Keywords and Coverage (Rule 6).
+   - **Keywords**: type "ocean acidification" in Keywords and press Enter:
+     a chip appears with a "Remove ocean acidification" button; press it
+     and the chip goes; add it again, then "benthic flux", a term nobody
+     has used before: both become chips; Save and reload: both chips are
+     there (Rule 7; Fields).
+   - **Keyword suggestions**: type "tidal" in Keywords without pressing
+     Enter: the list under the field opens with "tidal" and offers
+     "tidal mixing" below it, the published submission's term, and
+     neither "tidal pools" (the unpublished submission's term) nor "tidal
+     bores" (the other journal's); clear the field and type "tidal
+     mixing" in full: the list holds "tidal mixing" once, as the typed
+     text; clear the field (Rule 7b).
+   - **Coverage off and on**: type "Pacific, 2020s" in Coverage and Save;
+     disable Coverage on the settings screen, then re-enable it: the value
+     is back (Rule 6).
+   - **Plain Language Summary**: on the settings screen tick "Enable plain
+     language summary metadata", choose "Ask the author to provide a plain
+     language summary during submission." under it and save: the
+     submission's "Title & Abstract" shows "Plain Language Summary" after
+     Abstract (Rule 5; Fields; Settings).
+   - **Publisher ID**: on the same screen tick the box under "Publisher
+     ID" that enables it for publications ("Enable for Publications" on a
+     journal, "Enable for Monographs" on a press, "Enable for Preprints"
+     on a preprint server) and, on a journal, "Enable article number
+     metadata" under "Article Number", and save: the "Metadata" page also
+     shows "Publisher ID" and, on a journal, "Article Number" (Fields;
+     Settings).
+   - **Over the word limit** (journal, preprint server): on the first
+     submission's "Title & Abstract" the Abstract shows "Word Count:
+     {n}/50"; replace it with the word "over" 51 times: the counter
+     gains a red error mark; press Save: the save is refused with "The
+     abstract is too long. It should be 50 words or less. It is currently
+     51 words long." and nothing is saved (Rule 5; Fields).
+   - **No abstract required** (journal, preprint server): on the second
+     submission's "Title & Abstract" clear the Abstract and press Save:
+     "Saved" (Rule 5; Fields).
+   - **A required summary**: on the settings screen choose "Require the
+     author…" under "Enable plain language summary metadata" and save. On
+     the first submission, its summary still empty, press Save on
+     "Metadata", then on "Permissions & Disclosure": "Saved" each time.
+     On "Title & Abstract" type "A summary for every reader." as Plain
+     Language Summary and press Save: "Saved"; press Save on "Metadata"
+     and on "Permissions & Disclosure" again: "Saved" each time. Back on
+     "Title & Abstract" clear the summary and press Save: the save is
+     refused with "This field is required." under Plain Language Summary;
+     reload: the summary reads "A summary for every reader." (Rules 4, 5;
+     Fields; Settings; [A1](#a1)).
+   - **Control**: before the untick the "Metadata" page showed "Keywords",
+     enabled on a fresh journal, with a Save button (Rule 6).
+     <sup>s2</sup>
+
+3. **The Author before and after publication**
+
+   Given: Author and Journal Manager, on the seeded journal, with the
+   Author's own submitted scratch submission; on a journal, a second
+   submitted scratch submission of the same Author and a scratch future
+   issue.
+
+   - **The author view**: Author: open your own submission's Publication
+     area: it lists "Title & Abstract" and "Metadata" and no "Permissions &
+     Disclosure", in every app (Rule 1; Actors row 2); open "Title &
+     Abstract": on a journal or press the fields are shown but Save is
+     disabled, and nothing typed persists on reload; on a preprint server
+     Save is offered and a save shows "Saved" beside the button
+     [OPS1](#ops1) (Rules 9, 10).
+   - **An unsaved edit**: type "The" as Prefix, open "Metadata" and come
+     back to "Title & Abstract": no prompt appeared and Prefix is empty
+     (Rule 10).
+   - **Publishing**: Journal Manager: publish the submission, on a journal
+     without an issue; its header reads "Status: Published" (Rule 9).
+   - **The published version**: Author: the published version's Title &
+     Abstract shows "This version has been published and can not be
+     edited." ("… has been posted and can not be edited." on the preprint
+     server) and Save is disabled, on the preprint server too (Rule 9).
+   - **The permission**: Journal Manager: on a stage screen's Participants
+     panel open the Author's "Edit Assignment"; on a journal or press tick
+     "Allow this person to make changes to the publication…" and OK (on a
+     preprint server it is already ticked) (Rule 2). Author: the published
+     version is still read-only, with its banner (Rule 9).
+   - **A new version**: Journal Manager: on the Publication area press
+     "Create New Version" and confirm. Author: the new version's Title &
+     Abstract shows no banner and Save is offered; type "The" as Prefix,
+     open "Metadata" and come back: Prefix is empty, the edit dropped on
+     an editable page too (Rules 9, 10).
+   - **The Author's save on the new version**: type "The" as Prefix and
+     press Save: the form footer reads "Saved" and after a reload Prefix
+     reads "The", whether the other version is published or only
+     scheduled (Rule 9).
+   - **The other version's own copy**: switch to the published version:
+     its Title & Abstract still shows the banner and its Prefix is empty
+     (Rules 3, 9).
+   - **After an unpublish**: Journal Manager: unpublish. Author: "The"
+     typed as Prefix on the other version now saves as well and is there
+     after a reload (Rule 9).
+   - **A scheduled article** (journal only): Journal Manager: on the
+     second submission tick the permission the same way, then schedule it
+     to the future issue: save "Assign To Future Issue and Schedule Only"
+     on the Publication area's "Publication Settings" page first, then
+     pick it again in the "Schedule For Publication" panel; its header
+     reads "Status: Scheduled". Author: its Title & Abstract is read-only,
+     with no banner at all (Rule 9).
+   - **The scheduled article's permission fields** (journal only): Journal
+     Manager: its "Permissions & Disclosure" shows Copyright Holder and
+     Copyright Year still locked with their descriptions and License URL
+     still empty, the seeded journal having no default license:
+     scheduling fills nothing (Rule 12).
+   - **A new version beside the scheduled one** (journal only): Journal
+     Manager: on the scheduled article's Publication area press "Create
+     New Version" and confirm. Author: a save on
+     the new version shows "Saved", while the scheduled version stays
+     read-only (Rule 9).
+   - **Control**: before the unpublish, the Journal Manager's Title &
+     Abstract on the published version stays editable, with the banner
+     "Warning: This version has been published. Editing it may impact the
+     published content." (Rule 8). <sup>s3</sup>
+
+4. **Editing a published version**
+
+   Given: Journal Manager, on the seeded journal, with a published scratch
+   submission.
+
+   - **The banner**: every Publication page shows "Warning: This version
+     has been published. Editing it may impact the published content."
+     (Rule 8).
+   - **The save**: replace the Abstract on Title & Abstract with "Abstract
+     after publication." and press Save: "Saved" (Rules 4, 8).
+   - **The reader's page**: open the item's landing page as a reader: the
+     new abstract is shown (Rule 8).
+   - **Control**: before the save the landing page showed the abstract as
+     submitted (Rule 8). <sup>s4</sup>
+
+5. **Copyright and license: defaults, override, publish**
+
+   Given: Journal Manager, on a scratch journal whose Settings ›
+   Distribution › License holds Copyright Holder "Author", the "CC
+   Attribution 4.0" license and a License Terms paragraph, with an
+   unpublished scratch submission; a second scratch journal with no
+   default license and no terms, with a published scratch submission.
+
+   - **The locked fields**: open the submission's "Permissions &
+     Disclosure": Copyright Holder is locked with "Copyright will be
+     assigned automatically to {contributor name} (Author) when this is
+     published." (the role label is part of the string, [A11](#a11)) and
+     an "Override" link; Copyright Year is locked with its basis sentence;
+     License URL is locked with "The license will be set automatically to
+     CC Attribution 4.0 when this is published." (Rule 11; Fields).
+   - **The override**: press Override under Copyright Holder, type
+     "Example Society", Save: "Saved" (Rule 11).
+   - **A refused License URL**: press Override under License URL, type
+     "licence" and press Save: "This is not a valid URL." appears under
+     License URL with the summary "Please correct one error. Go to License
+     URL: This is not a valid URL. Jump to next error", and nothing is
+     saved; reload: License URL is locked again with its sentence (Rule 4;
+     Fields).
+   - **Publishing**: publish the item; reopen the page: Copyright Holder
+     "Example Society" (unlocked), Copyright Year the current year,
+     License URL the CC Attribution 4.0 address, all editable (Rule 12).
+   - **The reader's page**: open the landing page: the "License" block
+     shows "Copyright (c) {year} Example Society", the Creative Commons
+     badge with "This work is licensed under a Creative Commons
+     Attribution 4.0 International License." and the License Terms
+     paragraph; on a press the copyright line is a separate line above the
+     block [OMP1](#omp1) (Rule 15).
+   - **No statement blocks**: the same page shows no "Data Availability
+     Statement" and no "Funding Statement" heading, both fields being
+     empty (Rule 15).
+   - **Another License URL**: on "Permissions & Disclosure" replace License
+     URL with "https://example.org/license" and press Save: the landing
+     page's "License" block now shows a link to that address labelled with
+     the copyright statement in place of the badge, the terms below it; on
+     a press the link is labelled "License" [OMP1](#omp1) (Rule 15).
+   - **The override cleared**: clear Copyright Holder and press Save:
+     "Saved"; reload: Copyright Holder is locked again with its sentence
+     and "Override" (Rule 11); the landing page's link now reads "License"
+     and no "Copyright (c)" line shows (Rule 15).
+   - **Terms without a license**: clear License URL and press Save: the
+     landing page's "License" block is the heading and the License Terms
+     paragraph alone; on a press a "License" link that leads nowhere sits
+     above the terms [OMP5](#omp5) (Rule 15).
+   - **The journal without a default license**: on the second journal, the
+     published item's "Permissions & Disclosure" reads Copyright Holder
+     the journal's name, unlocked, no holder having been chosen (Rule 12),
+     and License URL empty and plain-editable, with no description and no
+     "Override" (Rule 11; Fields).
+   - **Control**: that item's landing page has no "License" block, the
+     journal having no default license and no terms (Rule 15).
+     <sup>s5</sup>
+
+6. **Change the submission language**
+
+   Given: Journal Manager, on a scratch journal with two submission
+   languages and one unpublished, single-version scratch submission in
+   the first language, its section requiring abstracts on a journal or
+   preprint server; the submission's Author; for the controls, a
+   published submission and one with two versions; on a journal, an
+   article whose only version was published as "Author's Original",
+   assigned to no issue, and one published as "Version of Record" with
+   "Assign To Future Issue and Publish Immediately".
+
+   - **The readout and the button**: any Publication page reads "Current
+     Submission Language: {first language}" with a "Change" button; every
+     stage screen shows the readout without it (Rule 13a).
+   - **Cancel**: press Change: the panel "Change Submission Language For"
+     names the item and offers both languages under Submission Language;
+     Cancel closes it with nothing changed (Rules 13b, 13c).
+   - **The panel's boxes**: press Change again and pick the second
+     language: the warning about metadata and copied names appears with a
+     Title box (required) in the second language and, in a section that
+     requires abstracts, an Abstract box; a press asks for the title only
+     (Rule 13b).
+   - **A refused Confirm** (journal, preprint server): type "Second-language
+     title" as Title, leave the Abstract empty, Confirm: "This field is
+     required." appears under Abstract and nothing is sent ([A14](#a14))
+     (Rule 13b).
+   - **Confirm**: type "Second-language abstract." as Abstract (on a press,
+     the title alone) and Confirm: the screen reloads on Title & Abstract,
+     open in the second language with the new title; the readout names
+     the second language; the first language's title is still there in
+     the column the form's language bar reveals (Rules 3, 13c).
+   - **The copied names**: the contributor's "Edit" form shows the given
+     and family names and the affiliation in the second language, copied
+     from the first (Rule 13c; Side effects).
+   - **Without the button**: on the published item, and on the item with
+     two versions, there is neither readout nor "Change" on any
+     Publication page, while the stage screens keep the readout
+     ([A6](#a6)) (Rule 13a).
+   - **Published to a future issue at once** (journal only): the article
+     published as "Version of Record" with "Assign To Future Issue and
+     Publish Immediately" reads "Status: Published" and shows neither the
+     readout nor "Change" on any Publication page (Rule 13a).
+   - **An article published as Author's Original** (journal only): the
+     article whose only version was published as "Author's Original"
+     still shows "Change" beside "Status: Published", and confirming a
+     change there ends in the toast "You can not change language of this
+     submission…" with the panel still open ([OJS1](#ojs1)) (Rules 13a,
+     13c).
+   - **Control**: the Author's Publication pages show no readout and never
+     the button, while their stage screens show the readout; on a preprint
+     server the Author sees no readout anywhere (Rule 13a).
+     <sup>s6</sup>
+
+7. **Reset every item's permissions**
+
+   Given: Journal Manager, on a scratch journal with one published item
+   whose Copyright Holder was overridden to "Example Society", one
+   unpublished and one declined submission, on a journal or preprint
+   server the license "CC Attribution 4.0" and, on a journal, Copyright
+   Year "Use the article's publication date"; the unpublished
+   submission's Author.
+
+   - **The confirm box**: open Tools › Permissions and press "Reset Article
+     Permissions": the browser's own confirm box reads "Are you sure you
+     wish to reset permissions data for all articles? This action can not
+     be undone." ("… for all preprints? …" on a preprint server; the
+     press's sentence is structurally different [OMP3](#omp3)) (Rule 14).
+   - **Cancel**: nothing changes, and the button stays greyed
+     ([A13](#a13)) (Rule 14).
+   - **OK**: reload, press again, OK: the toast "Article permissions were
+     successfully reset." appears (Rule 14).
+   - **The published item**: its Permissions & Disclosure now shows the
+     journal's name instead of "Example Society", and the landing page
+     reads "Copyright (c) {year} {journal name}" (Rule 14).
+   - **Every other submission**: the unpublished and the declined
+     submission's pages also carry filled-in values, unlocked, and each
+     item's Activity Log gains one "Submission metadata updated" line
+     attributed to you ([A3](#a3)) (Rule 14; Side effects).
+   - **The year**: on a journal and on a preprint server, their
+     Copyright Year reads 1970 ([A2](#a2)); on a press it reads the
+     current year (Rule 14).
+   - **Nobody else is told**: no email has arrived from the reset, and the
+     Author's Tasks panel lists nothing about it (Side effects).
+   - **Control**: before OK the published item's Permissions & Disclosure
+     read "Example Society" and the unpublished submission's Copyright
+     Holder and Copyright Year were locked and empty (Rules 11, 12).
+     <sup>s7</sup>
+
+8. **Statements reach the reader**
+
+   Given: Journal Manager, on a scratch journal with a scratch submission.
+
+   - **The settings**: on Settings › Workflow › Submission › "Metadata" enable "Data
+     Availability Statement" and "Funding Statement": the submission's
+     Publication area gains a "Data" entry (Rules 6, 16; Settings).
+   - **The statements**: on "Data" type "Data are held by the authors." as
+     Data Availability Statement and Save; "Metadata" carries no Funding
+     Statement field; on "Funding", below the funders list, type "Funded
+     by the Example Society." as Funding Statement and Save (Rule 16;
+     Fields).
+   - **The reader's page**: publish: the landing page shows a "Data
+     Availability Statement" block and a "Funding Statement" block with
+     the texts, in that order (Rule 15).
+   - **The statement disabled**: disable the data availability statement
+     in Settings: the "Data" entry disappears from the workflow (data
+     citations off), and the published page still shows the statement
+     (Rules 15, 16).
+   - **Funders off**: untick "Enable funder metadata" in Settings: the
+     "Funding" entry stays and carries the Funding Statement field alone,
+     with no funders list (Rule 16).
+   - **Control**: with both fields empty, scenario 5's published page
+     showed neither heading (Rule 15). <sup>s8</sup>
+
+App-specific:
+
+9. **Copyright year from the issue** {OJS}
+
+   Given: Journal Manager, on a scratch journal with the "CC Attribution
+   4.0" license and Copyright Year set to "Use the issue's publication
+   date", a back issue published last year, a future issue with no
+   publication date yet, and three unpublished scratch submissions.
+
+   - **The dated issue**: assign the first submission to the back issue
+     and publish it: Permissions & Disclosure shows Copyright Year = the
+     issue's year, not this year; the landing page's "Copyright (c)" line
+     agrees (Rules 12, 15).
+   - **The issue without a date**: publish the second submission into the
+     future issue: its Copyright Year reads the current year, the year of
+     publishing (Rule 12).
+   - **The reset on the issue basis**: open Tools › Permissions, press
+     "Reset Article Permissions" and OK: the first article's Copyright
+     Year still reads the issue's year, and the third, unpublished
+     submission's reads the current year (Rule 14).
+   - **Control**: before the publish, the first submission's Copyright
+     Year was locked with the description naming the issue's publication
+     date as its basis (Fields). <sup>s9</sup>
+
+10. **A chapter license for an edited volume** {OMP}
+
+    Given: Press Manager, on a scratch press whose default license is "CC
+    Attribution 4.0", with an Edited Volume and a Monograph submission,
+    and a second scratch press, with no default license, holding an
+    Edited Volume.
+
+    - **The Edited Volume**: on its "Permissions & Disclosure" a fourth
+      field, "Default Chapter License URL", appears locked with an Override
+      link describing the license it inherits [OMP4](#omp4) (Fields).
+    - **The override**: press Override, type
+      "https://example.org/chapter-license", Save, reload: the address is
+      kept (Rule 11).
+    - **A press with no license**: on the second press's Edited Volume,
+      "Permissions & Disclosure" shows "Default Chapter License URL"
+      plain-editable, with no description and no "Override"; type
+      "https://example.org/volume-license" in License URL and press Save:
+      "Saved", and "Default Chapter License URL" stays plain-editable with
+      no sentence; reload: it is locked with "Override" and "The license
+      will be set automatically to https://example.org/volume-license when
+      this is published." (Fields).
+    - **Control**: on the Monograph the field is absent [OMP4](#omp4)
+      (Fields). <sup>s10</sup>
+
+11. **The license the author chose is already there** {OPS}
+
+    Given: Author, then Preprint Server Manager, on the seeded preprint
+    server.
+
+    - **The wizard**: Author: submit a preprint choosing "CC
+      Attribution-ShareAlike 4.0" in the wizard's License section
+      (Cross-feature interactions).
+    - **"Permissions & Disclosure"**: Preprint Server Manager: open its
+      "Permissions & Disclosure": License URL holds the chosen address,
+      unlocked (no Override link), while the sentence beneath still names
+      the server's default license ([OPS2](#ops2)) (Fields).
+    - **The reader's page**: post the preprint: the landing page's
+      "License" block shows the chosen license's badge and sentence
+      (Rule 15).
+    - **Control**: scenario 5's submission, seeded without a wizard choice,
+      arrives with License URL locked under the same sentence (Rule 11).
+      <sup>s11</sup>
+
+12. **An assistant saves only with the permission**
+
+    Given: Journal Manager and a Copyeditor (on a preprint server, a
+    Section Editor), on the seeded journal, with an unpublished,
+    single-version scratch submission at the stage the participant is
+    assigned to.
+
+    - **The assignment's box**: Journal Manager: on a stage screen's
+      Participants panel open the participant's "Edit Assignment": "Allow
+      this person to make changes to the publication…" arrives unticked
+      for the Copyeditor; on a preprint server it arrives ticked for the
+      Section Editor: untick it and press OK (Rule 2).
+    - **The pages without the permission**: Copyeditor: open the
+      submission's "Title & Abstract": Save is present but disabled and
+      the fields still look editable ([A8](#a8)); type "The" as Prefix and
+      reload: Prefix is empty (Rule 10; Actors row 3). The page reads
+      "Current Submission Language: {language}" with no "Change" after it
+      (Actors row 4; Rule 13a).
+    - **The permission granted**: Journal Manager: open the "Edit
+      Assignment" again, tick the box and press OK (Rule 2).
+    - **The pages with the permission**: Copyeditor: reload "Title &
+      Abstract": Save is offered; type "The" as Prefix and press Save:
+      "Saved" appears beside the button and after a reload Prefix reads
+      "The" (Rule 4; Actors row 3); "Change" now follows the readout
+      (Actors row 4; Rule 13a).
+    - **Control**: the Journal Manager, who holds no assignment on the
+      submission, saves on the same page with "Saved" and sees "Change"
+      beside the readout throughout (Rule 2; Actors rows 3, 4).
+      <sup>s12</sup>
+
+13. **Thema subject categories in Subjects** {OMP}
+
+    Given: Press Manager and Author, on a scratch press with English and
+    French as submission languages, Keywords and Subjects asked for, and
+    "Thema Subjects" ticked at "Allow free-text subjects alongside Thema
+    subject categories.", holding a published book with the subject
+    "tidal mixing", a submitted, unpublished book with no subjects, and
+    the Author's draft, otherwise ready to submit, whose "For the
+    Editors" Subjects holds the chip "coastal ecology", typed while free
+    text was allowed.
+
+    - **The help text**: Press Manager: open the unpublished book's
+      "Metadata" page and hover Subjects' tooltip: it reads "Select the
+      Thema subject categories that best describe the subject and scope
+      of the book.
+      The first category listed is treated as the main subject. Do not
+      assign a category together with one of its parent categories."
+      (Rule 7c; Fields).
+    - **Categories after the press's terms**: type "tidal" in Subjects
+      without pressing Enter: the list opens with "tidal", then "tidal
+      mixing", the published book's term, then the category "Coastal
+      wetlands / tidal flats / mudflats"; clear the field (Rules 7b, 7c).
+    - **Categories by code, any case**: type "FJH": the list's first
+      entry is "FJH", the typed text, and below it "Historical adventure
+      fiction" with its code "FJH" and the word "thema", then two
+      categories whose codes end in FJH; clear the field and type "fjh":
+      the same three categories; clear the field (Rule 7c).
+    - **The French column**: press the French button in the language
+      bar and type "FJH" in the French column's Subjects: the list offers
+      "Fictions et romans d’aventures historiques"; clear the field
+      (Rules 3, 7c).
+    - **A category clicked, a code entered**: in the English Subjects type
+      "FJH" and click "Historical adventure fiction": a chip "Historical
+      adventure fiction" appears; type "FJM" and press Enter: a chip
+      "FJM" appears, the typed text kept as free text; press Save:
+      "Saved"; reload: both chips are there (Rules 4, 7c).
+    - **A category beside its parent**: type "adventure", click
+      "Adventure / action fiction" in the list and press Save: the toast
+      "The form was not saved because 1 error(s) were encountered. Please
+      correct these errors and try again." appears and Subjects shows "Do
+      not assign a Thema category together with one of its broader parent
+      categories (FJ and FJH). Keep only the more specific category.";
+      reload: Subjects holds "Historical adventure fiction" and "FJM"
+      alone, nothing having been saved (Rules 4, 7c; Fields).
+    - **Only Thema categories**: on Settings › Workflow › Submission ›
+      "Metadata", under "Thema Subjects", choose "Only allow Thema
+      subject categories." and save (Settings). Reopen the book's
+      "Metadata" page: Subjects' tooltip ends with the added sentence
+      "Only Thema subject categories can be selected. Free-text subjects
+      are not allowed.", and the "FJM" chip shows with no mark (Rule 7d).
+    - **The list at "Only …"**: type "tidal": the list holds only
+      "Coastal wetlands / tidal flats / mudflats", with neither "tidal"
+      nor "tidal mixing"; clear the field. Type "FJM" and press Enter: a
+      chip "War, combat and military adventure fiction" appears, where
+      the same Enter made "FJM" a chip before. Type "Nothing like a code":
+      no list opens; press Enter: no chip is added, the box empties and
+      nothing on the page but the tooltip says why (Rule 7d).
+    - **A free-text chip saved earlier**: press Save: the toast "The form
+      was not saved …" appears again and Subjects shows "This press only accepts
+      subjects from the Thema subject classification. Remove these
+      free-text subjects or replace them with Thema subject categories:
+      FJM.", naming "FJM" and not "Historical adventure fiction", saved
+      from the list with its code; press "Remove FJM" and Save: "Saved";
+      reload: Subjects holds "Historical adventure fiction" and "War,
+      combat and military adventure fiction" (Rules 4, 7c, 7d).
+    - **The Author's wizard**: Author: open the draft's wizard: it opens
+      on its first step, "Upload Files", the only step the step rail lets
+      you press ([Submission wizard](U21-submission-wizard.md), Rules 6a
+      and 8); press "Continue" through "Details" and "Contributors" to
+      "For the Editors": Subjects holds "coastal ecology" with no mark; type
+      "tidal" and press Enter: a chip "Coastal wetlands / tidal flats /
+      mudflats" appears; press "Continue": "Review" opens, nothing
+      refused (Rule 7d).
+    - **"Review"**: the step shows "There are one or more problems that
+      need to be fixed before you can submit. Please review the
+      information below and make the requested changes." and, above
+      Subjects, "This press only accepts subjects from the Thema subject
+      classification. Remove these free-text subjects or replace them
+      with Thema subject categories: coastal ecology."; "Submit" is
+      disabled. Open "For the Editors" again from the step rail, press
+      "Remove coastal ecology" and "Continue": "Review" shows neither
+      sentence and "Submit" is enabled (Rule 7d).
+    - **Control**: Press Manager: on the book's "Metadata" page, at "Only
+      …", type "FJM" in Keywords: the list holds "FJM" alone, the typed
+      text, and no category; clear the field (Rule 7b). <sup>s13</sup>
+
+## Coverage
+
+Left out of the scenarios above, by reason:
+
+- **Rarely met**:
+  - {OMP} a press that turned "Thema Subjects" off again, its published
+    categories still offered and picked with their codes (Rule 7c)
+- **Nothing new to test**:
+  - a term added twice showing two chips until Save and one on the
+    reopened page (Rule 7a)
+  - a Section Editor or Guest Editor opening the pages while assigned to
+    the current stage (Actors row 1): the pages scenario 12's Copyeditor
+    opens and scenario 1's Journal Manager saves on
+  - the "(acting as {user})" suffix on the log line under Login As (Side
+    effects): scenario 1's line, with the real user named
+  - Copyright Holder "Journal" chosen on Settings › Distribution › License
+    (Rule 12): the journal's name scenario 5 reads with no holder chosen
+- **Register carries it**:
+  - A5 (a merely scheduled article still offering "Change" and
+    accepting the change; Rule 13a)
+  - A12 ("Custom copyright statement" accepted with an empty statement;
+    Rule 12; Settings)
+  - A15 (the freshly opened panel acting before its loading settles;
+    Rule 13b)
+  - A17 (the Author's Contributors page offering editing on a new version
+    of a published item; Rule 9)
+  - A18 (a Site Administrator whose manager role was ended finding the
+    pages read-only; Actors row 3; Rule 2)
+  - A19 (that administrator's "Change" offered and its Confirm failing;
+    Actors row 4; Rule 13c)
+  - A20 (the license sentence beside an editor's override, License URL
+    and Default Chapter License URL; Fields)
+  - A22 (a title typed into the language panel's Title box before the
+    box has finished loading, lost on a slow link; Rule 13b)
+  - A23 (a term field emptied before its suggestions show, the list
+    opening again under it; Rule 7b)
+  - A24 (the Creative Commons badge loaded from Creative Commons'
+    website, broken where that website cannot be reached; Rule 15)
+  - A25 (Bold or Italic pressed after a typed space in a rich-text box,
+    "License Terms", "Abstract" or a review's competing-interests
+    statement among them, the rest of the word landing at the start of
+    the box; Settings)
+  - A26 (the "Other license URL" address box without a name for a screen
+    reader; Settings)
+  - A27 (on MySQL and MariaDB, a first title in a second language saved on
+    the newest submission during a Native XML import, waiting or failing;
+    Rule 4)
+  - OMP5 (the press's "License" link that leads nowhere with terms and no
+    license; Rule 15; scenario 5 marks it)
+  - OMP6 (a Thema category's heading typed in full, not listed: kept as
+    free text or not reachable; Rule 7c)
+  - OPS3 (a preprint server in French: the Author's "posted" banner and
+    the Copyright Holder and Copyright Year descriptions as raw codes;
+    Rule 9; Fields)
+- **Owned by another feature**:
+  - an assistant assigned to another stage seeing "Publication" with no
+    pages beneath it (Actors row 1; Rule 1; *Workflow screen & stage
+    access*, scenario 3)
+  - the preprint server's author view with the Preprint pages and
+    "Production Tasks & Discussions" only (Rule 1; *Workflow screen &
+    stage access*, scenarios 7 and 10)
+  - a file's name in the new language after a language change (Rule 13c;
+    Side effects; *Submission files*)
+  - the data-citations part of the Data page (Rule 16; *Citations &
+    references*)
+  - the ask/require radio's effect on the wizard (Rule 6; Settings;
+    *Submission wizard*)
+  - the Metadata tab's own boxes, choices and unsaved changes, an item
+    unticked and ticked again included (Settings; *Submission intake
+    configuration*, scenarios 3 and 5)
+  - a change left unsaved on the License tab, gone without a question
+    once another page is opened from the side menu (Settings; *Journal
+    identity & about pages*, its Rule 5)
+  - the sections' "Do not require abstracts" and "Word Count" settings
+    screen (Settings; *Sections*)
+  - the Roles' "Permit submission metadata edit." setting and the
+    participant checkbox's own screens (Rule 2; Settings; *Roles
+    configuration*, *Stage participants*)
+  - the wizard's Details, "For the Editors" and License steps
+    (Cross-feature interactions; *Submission wizard*)
+  - publishing, scheduling, unpublishing and versions (Cross-feature
+    interactions; *Publish, schedule & versions*)
+  - metadata travelling outward with DOI registration and export (Side
+    effects; *Identifiers*, *Import & export*)
+
+## Findings register
+
+Verdicts are the author's judgment (claude, 2026-08-28; A16, A17 and the
+retirement of A4 2026-09-09; the retirement of A16 2026-09-14; A10 settled 2026-09-18; OJS2 and the retirement of A10 2026-09-21; A18–A20 2026-09-28; OPS3 and the correction of A15's press face 2026-09-30; A22 and the rewriting of OJS1 and A5 2026-10-07; A23 2026-11-27; A24 2026-11-30; OMP6 2026-12-08; A25 and A26 2026-12-09; A25 widened to every rich-text box tried 2026-12-20; A27 2026-12-22; every entry read against the code of `stable-3_5_0`, A4 brought back, A17, A18 and OJS1 retired 2026-12-30), unreviewed unless an entry notes otherwise;
+the team settles them on spec review. The summary
+is sorted 🐞 → ❓ → ✅ and the entries below are the source; badges, Impact
+and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
+
+| ID | Finding (one line, symptom) | Bug? | Impact | Review |
+|----|------------------------------|------|--------|--------|
+| [A2](#a2) | Reset Permissions stamps Copyright Year 1970 on every unpublished article or preprint, and publishing keeps it | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
+| [A15](#a15) | Change Submission Language: a language picked while the panel loads saves the old title as the new one | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
+| [A13](#a13) | After Cancel in the "Reset Article Permissions" confirm box, the button stays greyed until the page is reloaded | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
+| [A19](#a19) | Assistants allowed to edit the publication's metadata get a language "Change" that fails | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
+| [A22](#a22) | Change Submission Language: on a slow link, a title typed the moment the Title box appears is wiped | 🐞 | low | issues (claude), 2026-10-19 — re-verified |
+| [OMP5](#omp5) | Book page: with press License Terms and no book license, a "License" link reloads the page | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
+| [OPS3](#ops3) | In French a preprint server shows the Author's "posted" banner and the Copyright Holder and Copyright Year descriptions as raw codes | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
+| [A23](#a23) | Keywords: text erased before suggestions appear opens a list, and leaving the field adds a keyword nobody chose | 🐞 | medium | issues (claude), 2026-12-02 — re-verified |
+| [OMP6](#omp6) | Subjects on a press with Thema: a category's heading typed in full is not listed, so it is kept as free text or cannot be added | 🐞 | minor | — |
+| [A25](#a25) | A rich-text box (License Terms, Abstract, Page Footer …): Bold or Italic pressed after a typed space puts the word's first letter at the caret and the rest at the start of the box | 🐞 | user-visible | — |
+| [A27](#a27) | On MySQL and MariaDB, "Save" on "Title & Abstract" waits or fails during a Native XML import when it fills in a field for the first time on the newest submission | 🐞 | medium · crash: server | issues (claude), 2026-12-23 — re-verified |
+| [A4](#a4) | The Author's edit permission is gone for good after publishing or scheduling: "Unpublish" does not bring it back | 🐞 | user-visible | — |
+| [A3](#a3) | Reset permissions rewrites every submission, unpublished and declined included, and logs one "metadata updated" line per version | ❓ | user-visible | — |
+| [A5](#a5) | A scheduled item keeps "Change", and a language change on it is accepted | ❓ | minor | claim check (claude), 2026-10-07 — seen live |
+| [A6](#a6) | The "Current Submission Language" readout leaves the Publication pages once a second version exists or the item is published | ❓ | minor | — |
+| [A8](#a8) | Read-only pages keep their fields typeable with Save unavailable | ❓ | minor | — |
+| [A11](#a11) | The automatic copyright holder carries the contributor's role: "Copyright (c) 2026 Alice Probe (Author)" on the reader's page | ❓ | minor | — |
+| [A12](#a12) | "Custom copyright statement" saves with an empty statement; items then publish with no holder | ❓ | minor | — |
+| [A14](#a14) | The language panel's Abstract is required but described as "recommended" | ❓ | minor | — |
+| [A20](#a20) | After an override, License URL (and a press's Default Chapter License URL) keeps the sentence naming the default beside the saved address | ❓ | minor | — |
+| [A24](#a24) | The Creative Commons badge on the reader's page is loaded from a third-party website at every view, and shows broken where that website cannot be reached | ❓ | minor | — |
+| [A26](#a26) | The address box of "Other license URL" has no name for a screen reader | ❓ | minor | — |
+| [OJS2](#ojs2) | Whether a scheduled article's terms are offered as suggestions: Rule 7b names no scheduled source | ❓ | minor | — |
+| [OMP3](#omp3) | The press's reset-permissions wording is the older text | ❓ | minor | — |
+| [OPS2](#ops2) | A wizard-chosen license shows beside a sentence promising the server's default | ❓ | minor | — |
+| [OMP1](#omp1) | The book page prints the copyright line outside the License block | ✅ | minor | — |
+| [OMP2](#omp2) | A press applies no abstract requirement or word limit | ✅ | minor | — |
+| [OMP4](#omp4) | Edited volumes carry a Default Chapter License URL | ✅ | user-visible | — |
+| [OPS1](#ops1) | The submitting author edits their own preprint until it is posted | ✅ | user-visible | — |
+
+### All apps
+
+<a id="a2"></a>
+**A2 — Reset Permissions stamps Copyright Year 1970 on every unpublished article or preprint, and publishing keeps it** · 🐞 · medium.
+A manager runs Tools › Permissions › reset to apply a changed license or
+copyright holder to the items already in the journal or server. On a
+journal set to "Use the article's publication date", and on a preprint
+server, the reset gives every unpublished item (in review, in production
+or declined) the Copyright Year 1970. A press, and a journal on "Use the
+issue's publication date", give such items the current year.
+Publishing keeps a year that is already filled in, so these items go out
+with "Copyright (c) 1970" in their public records unless an editor types
+the right year by hand. Installs that ran the reset since 3.2.0 hold
+1970 on the items it stamped then, and repairing them takes an editor
+correcting each item, or the upgrade step proposed below.
+Since: live-probed 2026-08-28 · Basis: probe, 2026-10-03. <sup>f-a2</sup>
+
+<a id="a3"></a>
+**A3 — Reset permissions reaches every submission** · ❓ · user-visible.
+The tool's caution speaks of "every published article", but it rewrites
+Copyright Year, Copyright Holder and License URL on every version of
+every submission in the journal, unpublished and declined included. It
+leaves those fields filled and unlocked where they were empty and locked,
+and adds one "Submission metadata updated" activity-log line per version,
+attributed to the manager who pressed the button.
+Question: is the intended scope published items only? Lean: the text
+describes the intent and the tool overshoots. But the stamped defaults
+on unpublished items are what publishing would have applied anyway (A2
+aside), so the visible harm is the log noise and the lost "automatic"
+state.
+Since: live-probed 2026-08-28 · Basis: probe. <sup>f-a3</sup>
+
+<a id="a4"></a>
+**A4 — The Author's edit permission is gone for good after publishing** · 🐞 · user-visible.
+Publishing or scheduling switches off the Author's "Allow this person to
+make changes to the publication…" permission on every one of their
+assignments. "Unpublish" ("Unpost") or "Unschedule" lifts the
+published-state lock but not that switch. The Author's pages stay
+read-only, with no banner and no notice, until the Journal Manager or an
+Editor opens the Author's "Edit Assignment" on the Participants panel and
+ticks the permission again, which restores saving at once. On a preprint
+server, where authors edit their own preprint by default, every author
+loses editing after a post and an unpost. On a journal or press it hits
+an Author whose permission somebody had ticked. The lock is meant to
+follow the published state; the permanent switch-off repeats it with an
+effect nothing on screen explains.
+Since: live-probed 2026-08-28 · Basis: probe. <sup>f-a4</sup> <sup>td15</sup>
+
+<a id="a5"></a>
+**A5 — A scheduled item can still change language** · ❓ · minor.
+An article scheduled in an issue not yet published keeps its "Change"
+button beside "Current Submission Language" and "Status: Scheduled", and
+confirming the change is accepted: the screen reloads in the new
+language, still scheduled. A book or preprint scheduled by a future date
+does the same. Elsewhere, "scheduled" is treated like "published" (the
+Author's lock, Rule 9) and the refusal text speaks of published items.
+Question: should scheduling close the language change as publishing
+does? Lean: yes. A scheduled item is already frozen for its issue or
+date.
+Re-checked: claim check (claude), 2026-10-07 — the state reached live;
+the change is accepted.
+Basis: probe, 2026-10-07. <sup>f-a5</sup> <sup>td21</sup>
+
+<a id="a6"></a>
+**A6 — The language readout vanishes with the second version** · ❓ · minor.
+The "Current Submission Language: {language}" line on the Publication
+pages is shown together with its "Change" button. Once a second version
+exists (or the item is published), both go from every Publication page,
+while the stage screens keep the readout. Both come back when the only
+version is unpublished.
+Question: should the readout stay without the button? Lean: yes. The
+information is still true, and the stage screens show it.
+Since: live-probed 2026-08-28 · Basis: probe. <sup>f-a6</sup>
+
+<a id="a8"></a>
+**A8 — Read-only pages look editable** · ❓ · minor.
+A viewer who may not edit (an Author on a journal, an assistant without
+the permission) gets fields they can type into and a Save button that
+does nothing. Nothing tells them the page is read-only until a reload
+shows their edits gone.
+Question: should the fields be disabled, or a notice shown? Lean: a minor
+UX defect. The banner of Rule 9 covers only the published case.
+Since: live-probed 2026-08-28 · Basis: probe. <sup>f-a8</sup>
+
+<a id="a11"></a>
+**A11 — The automatic copyright holder names the contributor's role** · ❓ · minor.
+With Copyright Holder set to "Author", the holder the journal fills in
+at publishing is the contributors' names with their contributor role in
+parentheses, "Alice Probe (Author)", one label for contributors in a row
+who share a role (Rule 12). That is the line readers
+get: "Copyright (c) 2026 Alice Probe (Author)". The locked field's
+description announces the same string beforehand, and the reset tool
+writes it too. Identical on a journal, a press and a preprint server.
+Question: is the role label meant to be part of the copyright line?
+Lean: no. A copyright line names people, not their roles. The string
+used here is the byline string that carries roles.
+Since: live-probed 2026-08-28 · Basis: probe. <sup>f-a11</sup> <sup>td17</sup>
+
+<a id="a12"></a>
+**A12 — An empty custom copyright statement is accepted** · ❓ · minor.
+Settings › Distribution › License saves "Custom copyright statement"
+with the "Copyright statement" box empty. Permissions & Disclosure then
+reads "Copyright will be assigned automatically to  when this is
+published.", naming nothing. Publishing leaves Copyright Holder empty,
+so the reader's page shows no copyright line and labels a
+non-Creative-Commons license link just "License".
+Question: should the statement be required once that option is chosen?
+Lean: yes. The option has no meaning without a text.
+Since: live-probed 2026-08-28 · Basis: probe. <sup>f-a12</sup>
+
+<a id="a13"></a>
+**A13 — After Cancel in the "Reset Article Permissions" confirm box, the button stays greyed until the page is reloaded** · 🐞 · low.
+Pressing "Reset Article Permissions" and answering Cancel in the
+browser's confirm box sends no request to reset the permissions and
+changes nothing. But the button stays disabled, so a second attempt
+needs a page reload. Same on a press ("Reset Monograph Permissions") and
+a preprint server ("Reset Preprint Permissions").
+Since: live-probed 2026-08-28 · Basis: probe, 2026-10-03. <sup>f-a13</sup>
+
+<a id="a14"></a>
+**A14 — The language panel's Abstract is required but described as recommended** · ❓ · minor.
+In "Change Submission Language For", on a section that requires
+abstracts, the Abstract box is marked required and Confirm is refused
+without it ("This field is required."). Yet its description reads
+"Including the abstract in {language} is recommended. This helps ensure
+that the content is accessible". Journal and preprint server; a press
+shows no Abstract box.
+Question: which of the two is intended? Lean: required is right, because
+it is the section's own policy. The description is the defect.
+Since: live-probed 2026-08-28 · Basis: probe. <sup>f-a14</sup>
+
+<a id="a15"></a>
+**A15 — Change Submission Language: a language picked while the panel loads saves the old title as the new one** · 🐞 · medium.
+An editor opens "Change Submission Language For" and picks the new
+language before the panel has finished loading. The Title (and Abstract)
+boxes then hold the current language's text under labels that still
+name the current language, instead of what the submission holds in the
+new language.
+Confirm saves that text as the new language's title and abstract and
+changes the submission language. A title and abstract already stored in
+the new language are overwritten. The current language's own title and
+abstract are kept.
+It needs a pick before the panel's loading ends, which is signalled by
+the submission's title appearing under the panel heading. That moment
+comes a fraction of a second after the choices appear, longer on a slow
+link or a slow server.
+Since: live-observed 2026-08-28 · Basis: probe, 2026-10-03; test run (the press, 2026-09-30). <sup>f-a15</sup>
+
+<a id="a19"></a>
+**A19 — Assistants allowed to edit the publication's metadata get a language "Change" that fails** · 🐞 · low.
+A Copyeditor (or another assistant) whose assignment allows changes to
+the publication's metadata sees "Change" beside "Current Submission
+Language" on the Publication pages of a submission they are assigned to
+in its current stage. They can open the panel, pick another
+language and type the title and abstract, but "Confirm" only shows "An
+unexpected error has occurred. Please reload the page and try again."
+and the language stays as it was.
+An editor or manager can make the change instead. It
+needs the "Permissions" box ticked on the assistant's assignment, which
+is off by default.
+Basis: probe, 2026-10-03. <sup>f-a19</sup> <sup>td4</sup>
+
+<a id="a20"></a>
+**A20 — The license sentence names the default beside an override** · ❓ · minor.
+On Permissions & Disclosure, after "Override" on License URL and another
+license saved, the field shows the saved address, unlocked, also after a
+reload. Yet the sentence beneath still reads "The license will be set
+automatically to {the journal's default license} when this is
+published." ("… posted." on a preprint server), in every app. On a
+press's Edited Volume, "Default Chapter License URL" keeps its sentence
+beside its own overriding address in the same way. The sentence is
+wrong, not the value. A preprint whose author chose a license in the
+submission wizard shows the same (OPS2).
+Question: should the sentence follow the stored value, or disappear
+once the field holds one? Lean: disappear, as for OPS2. It describes an
+automatic fill that will not happen.
+Basis: probe. <sup>f-a20</sup>
+
+<a id="a22"></a>
+**A22 — Change Submission Language: on a slow link, a title typed the moment the Title box appears is wiped** · 🐞 · low.
+In "Change Submission Language For", the Title box (and on a journal or
+preprint server the Abstract box) appears only once the new language is
+picked, and then takes a moment to load. An editor who starts typing the
+title within half a second of the box appearing sees the first letters
+in the box. The box then turns pale and takes no more keys, and once it
+has loaded it is empty. Confirm is then refused with "This field is
+required." under Title, and nothing is stored. It needs a link on which
+the box takes more than half a second to load, such as a mobile link
+with half a second of delay, and typing that starts within that half
+second. Keys typed later are not shown at all while the box is pale. On
+an ordinary link the box has loaded before the first key.
+Basis: probe, 2026-10-19. <sup>f-a22</sup>
+
+<a id="a23"></a>
+**A23 — Keywords: text erased before suggestions appear opens a list, and leaving the field adds a keyword nobody chose** · 🐞 · medium.
+An editor or author types into Keywords (or another term list) and
+erases the text before its suggestions appear. A moment later a
+suggestion list opens under the empty field anyway, its first entry
+highlighted. Text erased within a quarter second brings every keyword
+on the journal's, press's or server's published items; text erased
+while its suggestions load brings the suggestions for the erased text.
+
+Leaving the field then adds the highlighted keyword as a chip that
+nobody chose: Tab, a click elsewhere on the page and Enter all do it.
+Save stores it, on a published version too. The chip's × removes it
+before Save.
+
+It needs published items that carry keywords. Text erased after its
+suggestions have shown closes the list, as it should. The fix is a few
+lines in one shared ui-library component.
+Basis: probe, 2026-12-02. <sup>f-a23</sup>
+
+<a id="a24"></a>
+**A24 — The license badge is loaded from a third-party website** · ❓ · minor.
+On a published item whose "License" block shows the Creative Commons
+badge (Rule 15), the badge is an image the reader's browser fetches
+from Creative Commons' website, which passes the request on to a
+second website, each time the page is viewed. On a reachable network
+the badge shows. A reader whose browser cannot reach outside websites
+sees the browser's broken-image icon with the text "Creative Commons
+License" in the badge's place; the sentence and its link still show.
+Question: should the apps carry the badge images themselves instead of
+loading them from Creative Commons? Lean: yes. The page contacts a third
+party at every view, and an offline or filtered install shows a broken
+image.
+Basis: probe, 2026-11-30. <sup>f-a24</sup>
+
+<a id="a25"></a>
+**A25 — A rich-text box: Bold or Italic pressed after a typed space sends the rest of the word to the start of the box** · 🐞 · user-visible.
+A manager types into a rich-text box (a text box with its own toolbar
+of "Bold", "Italic" and other buttons), "License Terms" on Settings ›
+Distribution › License for one, ends with a space, presses "Bold" or
+"Italic" in the box's toolbar (or Ctrl+B) and types a word. The word
+should appear, formatted, where the caret was. Only its first letter
+does: the caret then jumps to the start of the box, and the rest of the
+word lands there unformatted. "Existing text. " followed by Bold and
+"word" reads "ordExisting text. **w**". Pressing Bold again after the
+word does not end the bold: "I am ", Bold, "not", Bold, " ", Italic,
+"aware", Italic, " of any." reads "**ot *aware* of any.I** am **n**".
+Save keeps the text as it stands, and readers see it under "License"
+on a published item's page (Rule 15). Without a space at the end of the
+text before the press (a space typed in the middle of the text does not
+count), or in an empty box, the word lands formatted where it is typed,
+and typing fast or slowly makes no difference. Every other box of this
+kind that was tried does the same: "Page Footer" (Settings › Website ›
+Appearance › Setup), "Abstract" on the "Title & Abstract" page, and, on a
+journal or press, "Competing Interests" under Settings › Workflow ›
+Review › "Reviewer Guidance". The formatted-text boxes of *Announcements*
+show the same family of fault
+([its A25](U12-announcements.md#a25)).
+Basis: probe, 2026-12-09; re-checked 2026-12-20. <sup>f-a25</sup> <sup>td30</sup>
+
+<a id="a26"></a>
+**A26 — The "Other license URL" address box has no name** · ❓ · minor.
+On Settings › Distribution › License, the box for the address beside
+the "Other license URL" choice has no name of its own: a screen reader
+announces it as a bare text box, so a manager who cannot see the page
+is not told that it takes the license's address. The choice before it
+is announced as "Other license URL".
+Question: should the box carry a name, such as the choice's own?
+Lean: yes, a minor accessibility defect: every box needs a name, and
+the words are already on the screen.
+Basis: probe, 2026-12-09. <sup>f-a26</sup>
+
+<a id="a27"></a>
+**A27 — On MySQL and MariaDB, "Save" on "Title & Abstract" waits or fails during a Native XML import when it fills in a field for the first time on the newest submission** · 🐞 · medium · crash: server.
+On a journal, press or preprint server whose database is MySQL or
+MariaDB, someone else's Native XML import is running. An editor types a
+first title in a second language on the submission made last before the
+import and presses "Save". It should be saved at once; it is saved only when the
+import ends. If the import goes on for another 50 seconds, the server
+fails: "An unexpected error has occurred. Please reload the page and try
+again." The page keeps the text, but nothing is stored, and after a reload
+the box is empty.
+Changing the title, or adding a subtitle to an older submission, saves at
+once. A first "Subtitle" in the submission's own language on the newest
+submission waits on some installs and not on others. On the newest
+submission a first keyword ("Metadata") and, on a journal, a first
+category ("Issue") are held up like the title. In the
+submission wizard a first abstract is held up the same way, but the wizard sends it again by itself and nothing is lost
+([→ Submission wizard, Rule 9a](U21-submission-wizard.md#autosave)).
+The same fault holds up "Begin Submission"
+([→ Submission wizard A32](U21-submission-wizard.md#a32),
+[A33](U21-submission-wizard.md#a33)): until an import ends, the database
+holds back what others store for the first time on the newest submission.
+Basis: probe, 2026-12-22; issue report walk, 2026-12-23 (the three apps on both databases). <sup>f-a27</sup>
+
+### OJS
+
+<a id="ojs2"></a>
+**OJS2 — A scheduled article's terms** · ❓ · minor.
+Whether a scheduled article's terms are offered — Rule 7b names
+published, in-workflow, declined and unpublished-again sources but not
+an article scheduled for a future issue.
+Question: are a scheduled article's terms offered as suggestions before
+its issue is published? Lean: not offered until the issue is published.
+Basis: code. <sup>f-ojs2</sup>
+
+### OMP
+
+<a id="omp1"></a>
+**OMP1 — Copyright line outside the License block** · ✅ · minor.
+The catalog's book page prints "Copyright (c) {year} {holder}" as its
+own line whenever both are set. The "License" block below carries only
+the badge (or link) and the press's License Terms. A journal and a
+preprint server put the copyright line inside the block and show it
+only with a license. Different page, same data: a presentation choice
+of the press templates.
+Basis: code. <sup>f-omp1</sup>
+
+<a id="omp2"></a>
+**OMP2 — No abstract policy on a press** · ✅ · minor.
+The press's Title & Abstract page never requires the abstract and shows
+no word counter. A press has no per-section abstract settings to apply.
+Basis: code. <sup>f-omp2</sup>
+
+<a id="omp3"></a>
+**OMP3 — Older reset-permissions wording** · ❓ · minor.
+The press's Permissions tab describes the tool as attaching permissions
+"permanently" to published content and confirms with "Are you sure you
+wish to reset permissions data already attached to monographs?". It
+lacks the journal's and preprint server's warning that the action cannot
+be undone and may re-license work. The tool does the same thing on all
+three.
+Question: align the press text with the others? Lean: yes. The caution
+is the point of the paragraph.
+Basis: code. <sup>f-omp3</sup>
+
+<a id="omp4"></a>
+**OMP4 — Default Chapter License URL for edited volumes** · ✅ · user-visible.
+On an Edited Volume, the Permissions & Disclosure page adds "Default
+Chapter License URL", locked with an Override link and a sentence naming
+the license it inherits (Fields & validation). A Monograph has no such
+field. Chapters are a press-only
+object.
+Since: live-probed 2026-08-28 · Basis: probe. <sup>f-omp4</sup>
+
+<a id="omp5"></a>
+**OMP5 — Book page: with press License Terms and no book license, a "License" link reloads the page** · 🐞 · low.
+When a press has set License Terms (Settings › Distribution ›
+"License") and a book has no License URL of its own, the book page's
+"License" block shows a link labelled "License" above the terms.
+Clicking it reloads the book page. A journal and a preprint server show
+the heading and the terms alone in that case.
+A reader meets it on the page of every book without its own License
+URL, once the press has terms.
+Since: live-probed 2026-08-28 · Basis: probe, 2026-10-03. <sup>f-omp5</sup>
+
+<a id="omp6"></a>
+**OMP6 — A Thema category's heading typed in full is not listed** · 🐞 · minor.
+On a press with "Thema Subjects" on, an editor or author who types a
+category's whole heading into Subjects does not find that category in
+the list, while its code or a part of its heading lists it (Rule 7c).
+At "Allow free-text …" Enter then keeps the words as free text with no
+code: "History" typed and entered makes a chip "History", the category
+"History" (code NH) picked by its code makes a second, both are saved,
+and the reopened page shows two identical chips, only one of them the
+category. At "Only allow Thema subject categories." the category cannot be added
+by its heading: "Historical adventure fiction" typed lists nothing and
+Enter adds nothing; "History" typed lists 29 other categories and Enter
+adds "History of art". The rule that drops a suggestion equal to the
+typed text (Rule 7b) was made for free-text terms; for a category it
+drops the code the user meant to pick.
+Since: 2026-12-07 (pkp/pkp-lib#9906) · Basis: probe, 2026-12-08. <sup>f-omp6</sup>
+
+### OPS
+
+<a id="ops1"></a>
+**OPS1 — The submitting author edits their own preprint** · ✅ · user-visible.
+On a preprint server the Author role grants the metadata-edit permission
+by default, so the author's Title & Abstract and Metadata pages
+save like an editor's until the preprint is posted or scheduled. On a journal or
+press the Author role does not grant it, and the author's pages are
+read-only from submission onward. This matches the preprint model:
+authors prepare their own preprint for posting.
+Since: live-probed 2026-08-28 · Basis: probe. <sup>f-ops1</sup>
+
+<a id="ops2"></a>
+**OPS2 — The license sentence names the server default beside the author's choice** · ❓ · minor.
+On a preprint whose author picked a license in the submission wizard,
+Permissions & Disclosure shows License URL filled with that choice and
+unlocked (no Override). Yet the sentence beneath still reads "The
+license will be set automatically to {server default} when this is
+posted." Posting keeps the author's choice. The sentence is wrong, not
+the value.
+The same sentence stays beside an editor's override in every app (A20).
+Question: should the sentence follow the stored value, or disappear once
+the field is filled? Lean: disappear. It describes the automatic fill,
+which will not happen.
+Since: live-probed 2026-08-28 · Basis: probe. <sup>f-ops2</sup>
+
+<a id="ops3"></a>
+**OPS3 — In French the "posted" banner and two copyright descriptions are raw codes** · 🐞 · low.
+With the interface in French (Canada), a preprint server shows raw codes
+where French words belong:
+- on every Preprint page of a posted version, the Author's banner reads
+  "##publication.editDisabled##" (English "This version has been posted
+  and can not be edited.");
+- on Permissions & Disclosure, before and after posting, the description
+  under "Titulaire du droit d'auteur" (Copyright Holder) reads
+  "##submission.copyrightHolder.description##" and the one under "Année
+  du copyright" (Copyright Year) reads
+  "##publication.copyrightYearBasis.submissionDescription##" (English
+  "Copyright will be assigned automatically to {holder} when this is
+  posted." and "The copyright year will be set automatically based on
+  the posted date.").
+
+A French-speaking Author is not told why the pages are locked, and an
+editor is not told which holder and year posting will fill in.
+Expected: French words, as a journal and a press show on the same
+screens (the Author's banner "Cette version a été publiée et ne peut
+pas être modifiée.", both descriptions in French), and as the editors'
+banner of Rule 8 reads in all three apps ("Attention: cette version a
+été publiée. Tout modification pourrait se répercuter sur le contenu
+publié."). The Preprint menu entries, page headings and status line
+around these codes are
+[Workflow screen & stage access](U24-workflow-screen-and-stage-access.md#a11)'s
+finding, and why a missing French text shows as a code at all is
+[Languages & locales](U57-languages-and-locales.md), its Rule 21a.
+Basis: probe, 2026-10-03. <sup>f-ops3</sup> <sup>td31</sup>
+
+### Retired
+
+<a id="a7"></a>
+**A7 — The abstract limit and requirement are enforced** · ✅ · retired. Overturned: not a bug.
+
+<a id="a9"></a>
+**A9 — The wizard does ask for the plain language summary** · ✅ · retired. Not on this version.
+
+<a id="a16"></a>
+**A16 — The Author's Save on a new version of a published item is offered and refused** · ✅ · retired. Not on this version.
+
+<a id="a17"></a>
+**A17 — The Author's Contributors page offers editing on a new version of a published item** · ✅ · retired. Not on this version.
+
+<a id="a18"></a>
+**A18 — A Site Administrator without a manager role cannot save** · ✅ · retired. Not on this version.
+
+<a id="a1"></a>
+**A1 — Requiring a plain language summary blocked every other save** · ✅ · retired. Not on this version.
+
+<a id="ojs1"></a>
+**OJS1 — Editors are offered a language "Change" on an article published as Author's Original, and every change is refused** · ✅ · retired. Not on this version.
+
+<a id="a10"></a>
+**A10 — Term suggestions did not follow the rule on the press and the preprint server** · ✅ · retired. Fixed upstream (pkp/pkp-lib#12163).
+
+<a id="a21"></a>
+**A21 — Withdrawn from this register** · ✅ · retired. Kept outside this repo.
+
+---
+
+<a id="footnotes"></a>
+## Footnotes — mechanism & evidence
+
+Code in these notes is read on `stable-3_5_0` on 2026-12-30: OJS
+`1838d13871` and OMP `079b6c4f89` (both lib/ui-library `0f33b2fca9`), OPS
+`807f78b9f5` (lib/ui-library `71c96fb7a6`), all three with lib/pkp
+`8b5600c3fc`; `src` is identical in the two ui-library commits. Paths
+without an app are the same file in the three. Unless a note names this
+version, the probes it dates were driven on the apps' development line;
+they stay as the history of the claim. A note that opens "to drive" is a
+claim read in this version's code and not yet driven on it.
+
+<a id="fn-a"></a>
+**a — the pages and their navigation.** The side menu's entries are
+pushed by the workflow navigation builders
+(`useWorkflowNavigationConfigOJS.js` / `…OMP.js` / `…OPS.js`, editorial
+and author variants): `titleAbstract` (`publication.titleAbstract`,
+"Title & Abstract"), `metadata` (`article.metadata` /
+`submission.metadata` [OMP override] / `submission.informationCenter.metadata`
+[OPS] — all render "Metadata") and `license`
+(`publication.publicationLicense`, "Permissions & Disclosure"), pushed
+only in the editorial builders inside the
+`permissions.canAccessProduction` block — the author builders never push
+it, in any app. No builder has an entry for the data availability
+statement. The entries stand straight under the group's heading, one
+group per submission, no version named. The pages mount
+`WorkflowPublicationForm` via
+`PublicationConfig.{titleAbstract,metadata,license}` in
+`workflowConfigEditorialOJS.js` / `workflowConfigAuthorOJS.js`; OMP and
+OPS inherit those blocks through the config deep-merge
+(`useWorkflowConfigOMP.js` / `useWorkflowConfigOPS.js`). The editorial
+group is listed on `canAccessPublication` (`useWorkflowPermissions.js`:
+an editorial role among the active stage's `currentUserAssignedRoles`);
+`canAccessProduction` asks the same of the Production stage as well.
+Rosters and headings driven on this version by
+[Workflow screen & stage access](U24-workflow-screen-and-stage-access.md),
+its Rules 9 and 10. The OPS author view has no "Workflow" group; its menu
+ends with "Discussions" (`submission.queries.production` in OPS's own
+locale). Live-probed 2026-08-28 (scratch journal, press and server,
+manager and author accounts): headings "Publication: Title & Abstract" /
+"Publication: Metadata" / "Publication: Permissions & Disclosure" (OPS
+"Preprint: …"); no "Permissions & Disclosure" for the Author on any app;
+a Copyeditor assigned on a Submission-stage item read "You don't currently
+have access to that stage of the workflow." on the other stage screens,
+and reached the pages on a Copyediting-stage item (OJS, OMP).
+
+<a id="fn-b"></a>
+**b — the edit gate.** Client: `useWorkflowPermissions.js` —
+`canEditPublication = submission.canCurrentUserChangeMetadata`, then
+forced to false when the active stage's `currentUserAssignedRoles` holds
+the Author role and any of the submission's publications is
+`STATUS_PUBLISHED` or `STATUS_SCHEDULED`, whichever version is shown. The
+property is the submission's, from
+`submission/maps/Schema.php::canChangeMetadata()`: true when one of the
+user's stage assignments has `canChangeMetadata`; without any assignment,
+true for the Site Administrator and Journal Manager role levels; an
+assigned user without the flag gets false, whatever their other roles.
+Server (`PKPSubmissionController::editPublication()`): the site admin
+role passes outright; otherwise
+`Repo::submission()->canEditPublication($submissionId, $userId)` — true
+for any user holding a manager-level role in the context
+(`_canUserAccessUnassignedSubmissions()`, roles in
+`UserGroup\Repository::NOT_CHANGE_METADATA_EDIT_PERMISSION_ROLES` =
+`[ROLE_ID_MANAGER]`; OJS "Editor" and "Production editor" are
+manager-level groups), else false when any publication of the submission
+is published or scheduled and the user has no assignment outside the
+Author role, else true iff some assignment has `canChangeMetadata`. The
+screen is therefore stricter than the server for a manager assigned in
+another role. Assignment default: `stageAssignment\Repository::build()`
+copies the group's `permitMetadataEdit`; `registry/userGroups.xml` sets it
+true for manager, editor, productionEditor and sectionEditor on OJS/OMP,
+for manager, sectionEditor AND author on OPS; the others have no attribute
+(false). `AddParticipantForm` (`addParticipantForm.tpl` checkbox
+`canChangeMetadata`, label `stageParticipants.canChangeMetadata`) sets it
+per assignment and forces true for `ROLE_ID_MANAGER` groups. Role setting
+label `settings.roles.permitMetadataEdit` ("Permit submission metadata
+edit."); the box, its defaults and what changing the role does were driven
+on this version by [Stage participants](U35-stage-participants.md), its
+Rule 4b and Settings.
+Live-probed 2026-08-28 on all three apps: the "Permissions" box labelled
+"Allow this person to make changes to the publication, such as the title,
+abstract, metadata and other publication details. You may wish to
+revoke this privilege if the submission has received a final check and
+is ready for publication.", unticked by default for a Copyeditor (OJS,
+OMP); with it unticked the Copyeditor's (OPS: Moderator's) Title &
+Abstract had Save disabled and nothing typed persisted, with it ticked
+Save worked and persisted. A Section Editor on the default assignment
+saved on all three apps. Roles settings › Author › "Permit submission
+metadata edit.": unticked on the journal and press, ticked on the
+preprint server. An unassigned manager, and `admin` holding the manager
+role, saved on all three.
+
+<a id="fn-c"></a>
+**c — loading, saving, logging.** `WorkflowPublicationForm.vue` fetches
+`submissions/{id}/publications/{pubId}/_components/{formName}`, sets
+`form.canSubmit = props.canEdit` (→ `FormPage.vue` disables the submit
+button when `!canSubmit`; fields are not disabled — A8), and shows
+`noFieldsMessage` when the form has no fields. Route roles for
+`_components/{metadata,titleAbstract,changeLanguageMetadata}`:
+MANAGER, SUB_EDITOR, ASSISTANT, AUTHOR; for `identifier` and
+`permissionDisclosure`: MANAGER, SUB_EDITOR, ASSISTANT (no author) —
+`PKPSubmissionController::getGroupRoutes()`, OMP re-registers
+`permissionDisclosure` with the same roles. Save: `PUT
+submissions/{id}/publications/{pubId}` → `editPublication()`: policy
++ gate (fn-b), `Repo::publication()->validate()` (400 with per-field
+errors), `Repo::publication()->edit()`, which writes the event-log entry
+`SUBMISSION_LOG_METADATA_UPDATE` with message
+`submission.event.general.metadataUpdated` ("Submission metadata
+updated"), `userId` = the real signed-in user (`Validation::loggedInAs()`)
+when Login As is active; the row names that user alone, as
+[Submission activity log & notes](U38-submission-activity-log-and-notes.md)
+drove it on this version (its Rule 4b). No mailable, no notification in `edit()`; `event(new
+MetadataChanged($submission))` is fired but no listener exists. Form strings: `common.saving`/`form.saved`,
+`form.errorOne`/`form.errorMany`, `validator.required`. Localized
+loading: `getLocalizedForm()` puts the submission locale first and makes
+it the only visible locale; the `locales` list is the context's
+submission-metadata locales plus the publication's own languages.
+Live-probed 2026-08-28 on all three apps (manager): a successful save
+shows "Saving" then "Saved" in the form footer; clearing the Title and
+pressing Save sent no request and showed "Please correct one error. Go
+to Title: This field is required. Jump to next error" with "This field
+is required." under Title; a server-refused save (an invalid License
+URL override) showed the field message, the footer summary and the
+toast "The form was not saved because 1 error(s) were encountered.
+Please correct these errors and try again.", with "Saving" clearing and
+no "Saved". Two-language journal (`en` + `fr_CA`): the form opened with
+the English column only; the `.pkpFormLocales` bar showed a "French
+(Canada)" button and an "English" primary label; pressing the button
+showed both columns, French headings "Title in French (Canada)" etc.
+with no required marker, English headings "1/2 languages completed" /
+"0/2 languages completed"; a French title saved and the form reopened
+on English. Same bar on the Metadata page ("Keywords in French
+(Canada)"). Live-probed 2026-09-09 (Rule 10; all three apps): leaving a
+Publication page with an unsaved edit, by opening "Metadata" or by another address, opened no
+browser dialog and no app prompt, in the editable and the read-only
+state alike (a dialog listener armed before each switch; the typed text
+gone on return). Live-probed 2026-09-28 (Rule 10 on Permissions &
+Disclosure; all three apps, scratch manager): Copyright Holder
+overridden, "Unsaved Holder I28" typed, the side menu's "Title &
+Abstract" opened: no browser dialog, no app prompt; back on Permissions
+& Disclosure the field was locked and empty with "Override" again.
+
+<a id="fn-d"></a>
+**d — Title & Abstract.** `PKP\components\forms\publication\TitleAbstractForm`:
+`prefix` (`FieldText`, `common.prefix`, description
+`common.prefixAndTitle.tip`), `title` (`FieldRichText`, required),
+`subtitle` (`FieldRichText`), `abstract` (`FieldRichTextarea`, `isRequired`
++ `wordLimit` from the constructor), and nothing else. Constructor
+callers: `SubmissionController::getPublicationTitleAbstractForm()` of OJS
+and OPS passes the section's `wordCount`, cast to an integer on OJS and
+as stored on OPS (note td11), and `!abstractsNotRequired`; OMP does
+not override it, so the base defaults (limit 0, not required) apply
+(OMP2). `FieldRichText.vue` valid elements `b,i,u,sup,sub` (one-line);
+`FieldRichTextarea.vue` shows `publication.wordCount` ("Word Count:
+{$count}/{$limit}") with an error icon when over. The abstract sets no
+toolbar of its own and keeps the component's default, `FieldRichTextarea.php`
+`bold italic superscript subscript | link`. Server-side:
+`Repo::publication()->validate()` requires `title[primaryLocale]` when
+`submissionProgress` is empty (falling back to the stored title); the OJS
+and OPS overrides refuse an empty required abstract
+(`author.submit.form.abstractRequired`) and, per language, one over the
+section's limit (`publication.wordCountLong`, "The abstract is too
+long. …").
+Live-probed 2026-08-28 on all three apps (manager): field labels Prefix
+("Examples: A, The"), Title (required), Subtitle, Abstract (required on
+OJS/OPS, plain on OMP); the Title/Subtitle toolbar is hidden until the
+editor has focus and consists of one "Formatting" drop-down opening
+Bold, Italic, Underline, Superscript, Subscript; the Abstract's visible
+toolbar is Bold, Italic, Superscript, Subscript, "Insert/edit link". On a
+section with word count 20 (OJS, OPS) a 40-word abstract showed "Word
+Count: 40/20" with a red inline icon and Save was refused by the server
+(400) with "The abstract is too long. It should be 20 words or less. It
+is currently 40 words long."; an emptied abstract sent no request and
+showed "This field is required." (A7). On OMP: no counter, 40 words and
+an empty abstract both saved (OMP2).
+
+<a id="fn-e"></a>
+**e — Metadata page and term suggestions.** `PKPMetadataForm`: fields
+added only when `enabled()` — `keywords`/`subjects`/`disciplines`/
+`supportingAgencies` (`FieldControlledVocab`, symbolic
+`CONTROLLED_VOCAB_SUBMISSION_{KEYWORD,SUBJECT,DISCIPLINE,AGENCY}`;
+context key `agencies` for the last), `coverage`/`rights`/`source`/`type`
+(`FieldText` with tooltips), `dataAvailability` (`FieldRichTextarea`, note
+f), `pub-id::publisher-id` (when `enablePublisherId` contains
+`publication`), in that order. `noFieldsMessage` literal in the workflow
+config: "No metadata fields are currently enabled.". Suggestions:
+`FieldControlledVocab.vue` GETs `vocabs?vocab=…&submissionId=…&term=…&locale=…`
+(`PKPVocabController::getMany()`, roles MANAGER/SITE_ADMIN/SUB_EDITOR/
+ASSISTANT/AUTHOR): since pkp/pkp-lib#12163 (lib/pkp `a607062f75`)
+entries of that vocabulary on published versions in the context
+(`withContextIdAndPublishedPublications()`), in the requested locale,
+filtered by the typed term (a partial, case-insensitive match; the
+controller caps the list at 200, read not driven; a press's Thema
+categories add at most 30, fn-n); `allowCustom: true` (`false` in a
+press's Subjects at Thema `require`, fn-n).
+`FieldControlledVocab.setSuggestions()` drops every answer whose name
+equals the typed text (`this.inputValue !== suggestion.value.name`),
+so a term typed in full is listed once (test run 2026-11-12, fn-s2),
+a Thema category included (OMP6).
+Every typing sends a fresh request about a quarter of a second after
+the typing stops, so nothing is cached between reads.
+Live-probed 2026-08-28 on all three apps (manager, scratch context):
+with every item disabled the page showed "No metadata fields are
+currently enabled." with no form and no Save; with everything enabled
+the labels ran Keywords, Subjects, Disciplines, Supporting Agencies,
+Coverage, Rights, Source, Type, then Publisher ID; every item
+carries a hover tooltip with its help text (Coverage: "Coverage will
+typically indicate a work's spatial location (a place name or geographic
+coordinates), temporal period (a period label, date, or date range) or
+jurisdiction (such as a named administrative entity)."; Publisher ID:
+"The publisher ID may be used to record the ID from an
+external database. For example, items exported for deposit to PubMed
+may include the publisher ID. This should not be used for DOIs.");
+Coverage disabled → hidden, re-enabled → "Pacific Ocean, 2020" back. A
+typed keyword became a chip with a "Remove ocean acidification" button;
+an unknown term was accepted; both persisted after Save and reload.
+Live-probed 2026-09-18 (Rules 7a, 7b; the Fields row), a scratch
+journal's manager typing a shared stem on a queued submission, OJS at
+lib/pkp `14473fe784`: offered were the terms of two published
+submissions of the journal; not offered were the terms of a queued and
+of a declined submission, the term of a published submission of a
+second scratch journal (offered there, to that journal's manager), a
+French (Canada) term while typing in the English field (offered in the
+French field only, which offered no English one), and any keyword while
+typing in Subjects. A queued submission's term was not offered until
+that submission was published, then offered at the next typing with the
+reading window not reloaded; a second term saved on an already
+published version was offered at the next typing; after "Unpublish" on
+one source its term was no longer offered. An Author typing the stem in
+the wizard's "Details" Keywords got the same list as the manager.
+Mid-word and upper-case typing matched. On all three apps: a click on
+an option added the chip; a term already a chip on the field was still
+offered, picking it or typing it again with Enter showed a second
+identical chip, Save answered "Saved" and the reopened page showed the
+term once.
+
+<a id="fn-f"></a>
+**f — the data availability statement.** `PKPMetadataForm`: one
+`FieldRichTextarea` `dataAvailability` (label
+`submission.dataAvailability`, "Data Availability Statement"; tooltip
+`manager.setup.metadata.dataAvailability.description`), after `type`,
+added when the context's `dataAvailability` setting is truthy, never
+required. No toolbar of its own, so the component's default (note d).
+Reader templates render the stored statement without consulting the
+setting (fn-l). Live-probed 2026-08-28 on all three apps: the
+statement persisted, and stayed on the item's page after the setting was
+unticked.
+
+<a id="fn-g"></a>
+**g — Permissions & Disclosure.** `PKPPublicationLicenseForm`:
+`copyrightHolder` (`FieldText`, multilingual, description
+`submission.copyrightHolder.description` with the context-derived
+holder: author string / `copyrightHolderOther` / context name),
+`copyrightYear` (description `publication.copyrightYearBasis.issueDescription`
+when the context's `copyrightYearBasis` is `issue`, else
+`…submissionDescription`), `licenseUrl` (description
+`submission.license.description` naming the CC option label or the raw
+URL). Each has `optIntoEdit` = "no stored value" (licenseUrl: also
+"context has a default"), `optIntoEditLabel` `common.override`;
+`FieldText.vue` renders the input disabled with the "Override" button
+until pressed. OMP `PublicationLicenseForm` extends it and adds
+`chapterLicenseUrl` (`publication.chapterDefaultLicenseURL`) when the
+submission's `workType` is `WORK_TYPE_EDITED_VOLUME` (OMP4); OPS uses the
+base form. Schema: `licenseUrl` validation `url`, `copyrightYear`
+integer (`lib/pkp/schemas/publication.json`). OPS's
+`LicenseUrlForm` (radio list of CC licenses + "Other license URL") is the
+wizard's License section (`SubmissionHandler::getEditorsStep()`), owned
+by *Submission wizard*; it writes the same `licenseUrl`. Live-probed
+2026-08-28 on all three apps (scratch manager, holder "Author", CC
+Attribution 4.0, terms set): the three inputs arrived disabled and empty
+with an "Override" button each; descriptions verbatim — "Copyright will
+be assigned automatically to Alice Probe (Author) when this is
+published." (OPS "… posted."), year sentence OJS at issue basis "The
+copyright year will be set automatically when this is published in an
+issue.", OMP "The copyright year will be set automatically based on the
+publication date.", OPS "… based on the posted date.", license "The
+license will be set automatically to CC Attribution 4.0 when this is
+published." (OPS "… posted."; with "Other license URL"
+`https://example.org/license` the raw address, rendered as a link).
+Override → "Example Society" → Save → reload: value kept, input
+enabled, no Override; cleared and saved → disabled, empty, Override
+back. `not a url` in License URL: refused with "This is not a valid
+URL." under the field, the footer summary and the toast of fn-c. On the
+control context (no holder chosen, no license, no terms): holder
+sentence named the context's name; License URL enabled with no
+description and no Override. OPS wizard-created preprint (license "CC
+Attribution-ShareAlike 4.0" chosen): License URL filled and enabled, no
+Override, description still "The license will be set automatically to
+CC Attribution 4.0 when this is posted." (OPS2; the description is a
+fixed sentence). Live-probed 2026-09-28 (Fields "License URL" and
+"Default Chapter License URL", A20; OJS, OMP and OPS, scratch manager,
+three runs, identical): before any context license the field was
+editable with no description and no Override (OMP's chapter field the
+same); after "Author" and "CC Attribution 4.0" were saved on Settings ›
+Distribution › License (`PUT contexts/{id}` 200) the fields arrived
+locked with "Override", the holder sentence naming "Ava Author (Author)"
+and the license sentence "CC Attribution 4.0" (OPS "… posted."). License
+URL overridden, `https://creativecommons.org/licenses/by-nc/4.0` typed,
+Save (`PUT publications/{id}` 200, "Saved"): on the same page and after
+a reload the value kept, the input enabled, no Override, and the
+sentence still "The license will be set automatically to CC Attribution
+4.0 when this is published." (OPS "… posted.") — the sentence stays
+beside an editor's override in every app, not only beside the OPS
+wizard's choice.
+
+<a id="fn-h"></a>
+**h — publish-time fill.** `PKP\publication\Repository::publish()`:
+after `setStatusOnPublish()`, when the new status is `STATUS_PUBLISHED`
+(not scheduled) and the field is empty, sets `copyrightHolder`,
+`copyrightYear`, `licenseUrl` from
+`Submission::_getContextLicenseFieldValue()`. Per app: holder —
+`copyrightHolderType` author → `[$context->getPrimaryLocale() => $publication->getAuthorString($authorUserGroups)]`,
+context/null → context name, other → `copyrightHolderOther`; license →
+context `licenseUrl`; year — OJS: `date('Y')` then, per
+`copyrightYearBasis`, `submission` → year of `datePublished`, `issue` →
+the issue's `datePublished` year when the publication has an issue with
+a date (else stays the current year); OMP: year of `datePublished` when
+set; OPS: year of `datePublished` unconditionally (A2 when null).
+`getAuthorString()`: f-a11. A scheduled article is filled when its issue is
+published, which runs the same `publish()`. Live-probed 2026-08-28 on
+all three apps (scratch manager; OJS "Schedule For Publication", OMP
+"Publish", OPS "Post"): with the holder
+overridden to "Example Society", the reopened page showed Copyright
+Holder "Example Society", Copyright Year "2026", License URL
+`https://creativecommons.org/licenses/by/4.0`, all enabled without
+Override; without an override the holder became "Alice Probe (Author)";
+on the control context (no license) the holder became the context's
+name, the year 2026 and License URL stayed empty and editable; with an
+empty custom statement the holder published as empty (A12). OJS issue
+basis: an article published into a back issue dated 2025-06-15 got
+"2025" (landing "Copyright (c) 2025 Alice Probe (Author)"). OJS
+scheduled ("Status: Scheduled"): all three fields still empty, disabled,
+with Override; the article page answered 404. The OPS "Post" flow is two-tiered: the Production stage
+action reads "Post the preprint" and navigates to the publication
+screen, whose "Post" control opens the legacy modal (title "Post the
+preprint", confirmation "All requirements have been met. Are you sure
+you want to post this?", submit "Post"); after posting the control is
+"Unpost", asking "Are you sure you don't want this to be posted?".
+
+<a id="fn-i"></a>
+**i — Change Submission Language.** Readout component
+`WorkflowChangeSubmissionLanguage.vue`: `submission.list.changeSubmissionLanguage.currentLanguage`
+("Current Submission Language:") + `submission.metadataLocales[submission.locale]`
++ link `…buttonLabel` ("Change") `v-if="canChangeSubmissionLanguage"`.
+Mounted: on every stage screen's primary items with
+`canChangeSubmissionLanguage: false` (editorial AND author OJS configs,
+inherited by OMP/OPS); on the Publication pages via
+`PublicationConfig.common.getPrimaryControlsLeft` in the EDITORIAL
+config only, guarded `submission.status !== STATUS_PUBLISHED &&
+submission.publications.length < 2` (OJS block inherited by OMP; OPS
+re-states it in `workflowConfigEditorialOPS.js` with the relation
+dropdown) with `canChangeSubmissionLanguage` from
+`useWorkflowPermissions.js` (= `canPublish || canEditPublication`). The
+author configs' `getPrimaryControlsLeft` (OJS, and OPS's override) push
+only the version control — no readout on the author's Publication pages.
+Modal `WorkflowChangeSubmissionLanguageModal.vue` (title
+`…changeSubmissionLanguage.title`, description = the publication's full
+title) + `workflowChangeSubmissionLanguageModalStore.js`: fetches
+`_components/changeLanguageMetadata` (`ChangeSubmissionLanguageMetadataForm`:
+radio `locale` labelled `submission.submit.submissionLocale` with
+`…languageDescription`; group `metadata` shown when a different locale is
+picked, holding `FieldHTML` `…metadataDescription` and the
+`TitleAbstractForm` fields that are `isRequired` — title always,
+abstract when the section requires it — de-multilingualized to the
+chosen locale, description `…metadataDescription.{title,abstract}`; buttons
+`common.confirm`/`common.cancel`), repopulates the boxes from the
+publication's stored values on locale change (`setCustom`), PUTs to
+`…/changeLocale`, `window.location.reload()` on success. Server
+`PKPSubmissionController::changeLocale()` (roles MANAGER/SUB_EDITOR,
+the route group it shares with decisions and versions; publication-write
+policy): refuses with
+`api.submission.403.cantChangeSubmissionLanguage` when no locale, more
+than one publication, or the publication's status is `STATUS_PUBLISHED`
+— `STATUS_SCHEDULED` passes (A5); merges multilingual props, runs
+`editPublication()`, then `copyMultilingualData()` (submission-file
+`name`; author `givenName`/`familyName`/`preferredPublicName`;
+affiliation `name` — copied from the old locale only
+where the new locale is empty), then `edit()` on the submission
+(`locale` validated against the context's supported submission locales).
+Live-probed 2026-08-28 on all three apps (two-language scratch
+contexts, `en` + `fr_CA`; manager, section editor / series editor /
+moderator, copyeditor, author): stage screens showed "Current
+Submission Language: English" with nothing after it (OJS four stages,
+OMP five plus "Marketing", OPS Production); every Publication entry
+showed the readout plus "Change" for the manager and the section editor;
+an assistant assigned to the CURRENT
+stage with the permission off (OJS, 2026-08-28) reached the pages
+read-only — Save present but disabled (Rule 10) — and had the readout
+with "Change" in place once an editor ticked her assignment's
+permission (the permission-off readout state was not separately
+captured; the `canPublish || canEditPublication` guard hides the link,
+not the pages);
+the Author saw the readout on stage screens only (OJS/OMP) and, on OPS,
+no stage screen and no readout on any page. Panel: pre-title line with
+the submission id, h1 "Change Submission Language For", subtitle the
+title, radio group "Submission Language *" ("Required") with the
+description quoted in Rule 13b, options "English" (checked) / "French
+(Canada)", buttons "Cancel" / "Confirm"; Cancel closed it, no request.
+Picking French: the bold warning quoted in 13b, "Title *" with "Enter
+submission title here in French (Canada). You can format your title as
+needed" (TinyMCE box, no toolbar), "Abstract *" with "Including the
+abstract in French (Canada) is recommended. This helps ensure that the
+content is accessible" — shown on OJS and OPS abstract-requiring
+sections, absent on their "Do not require abstracts" sections and on
+OMP; the Title box opened pre-filled with a French title stored earlier
+through Title & Abstract; Confirm with an empty Abstract sent nothing
+and showed "This field is required." / "Please correct one error." /
+"Go to Abstract: This field is required." (A14). Confirm: `PUT
+…/changeLocale` 200, reload on Title & Abstract (`workflowMenuKey`
+kept), readout "Current Submission Language: French (Canada) Change",
+Title & Abstract open in French with the language bar offering
+"English" and "2/2 languages completed", the English title intact
+behind it; the contributor's Edit form showed `givenName`/`familyName`
+in `fr_CA` filled ("Ada" / "Author") where an untouched submission's
+were empty; the file's name is genuinely copied, not merely displayed —
+the "Update File Details" form's per-locale name inputs held
+`name-fr_CA=""` at upload and the uploaded file's name in `fr_CA` with
+"2/2 languages completed" after the change (OJS, journal manager,
+2026-08-28); an affiliation saved in English only counted "1 of 2
+languages completed" before the change and "All translations
+available" after it (same drive). Controls: the
+published item (b) and the two-version item (c) showed no readout on
+any Publication page and the readout without button on every stage
+screen. Refusal: an item published from a second tab, then Confirm in
+the first — `PUT …/changeLocale` 403 `{"error":"You can not change
+language of this submission because it already has more than one
+publication version or a published publication."}`, shown as a top-right
+toast with "Close", panel open, no reload — identical on OJS, OMP, OPS.
+Who gets the button, on this version:
+[Workflow screen & stage access](U24-workflow-screen-and-stage-access.md),
+its Rule 17.
+
+<a id="fn-j"></a>
+**j — the published-state banners and the Author's lock.**
+`PublicationConfig.common.getPrimaryItems`: editorial config pushes
+`WorkflowPublicationEditWarning` (`publication.editorEditWarning`) when
+`selectedPublication.status === STATUS_PUBLISHED`; author config pushes
+`WorkflowPublicationEditDisabled` (`publication.editDisabled`) under the
+same guard. Neither OMP nor OPS overrides `common.getPrimaryItems` in
+either variant, so both banners are inherited in all three apps. The lock
+itself is note b's, over all the submission's publications.
+`PKPSubmissionController::publishPublication()` sets
+`canChangeMetadata = 0` on every Author-role stage assignment of the
+submission after `Repo::publication()->publish()`, whether that published
+or scheduled; `unpublishPublication()` has no assignment code. An issue's
+own "Publish Issue" does not pass through it. Driven on this version by
+[Publish, schedule & versions](U49-publish-schedule-and-versions.md), its
+Rule 8a.
+Live-probed 2026-08-28: after publishing through the screens, the
+manager saw "Warning: This version has been published. Editing it may
+impact the published content." on Title & Abstract, Metadata and
+Permissions & Disclosure, identical on OJS, OMP and OPS, Save enabled,
+and an abstract edit visible on the public page at once; the Author on the
+same item saw Save disabled and the banner "This version has been
+published and can not be edited." (OJS, OMP) / "This version has been
+posted and can not be edited." (OPS). OJS scheduled item (header "Status:
+Scheduled"): the Author's page had Save disabled and no banner line at
+all.
+
+<a id="fn-k"></a>
+**k — reset permissions.** `PKPToolsHandler` (roles MANAGER, SITE_ADMIN;
+ops `tools`, `permissions`, `resetPermissions`; dispatched by each app's
+`pages/management/index.php`): `permissions()` renders
+`management/tools/permissions.tpl` — heading and button
+`manager.setup.resetPermissions`, paragraph `…description`, form
+`#resetPermissionsForm` with `AjaxFormHandler` `confirmText`
+`…resetPermissions.confirm`; `resetPermissions()` checks CSRF, calls
+`Repo::submission()->resetPermissions($contextId)` — every submission in
+the context, every publication: `Repo::publication()->edit()` with
+`copyrightYear`/`copyrightHolder`/`licenseUrl` from
+`_getContextLicenseFieldValue(null, …)` (fn-h; called WITHOUT the
+publication argument, so the year comes from the submission's current
+publication) — then a trivial success notification
+`…resetPermissions.success`. Tab bar `management/tools/index.tpl`:
+`navigation.tools.importExport` ("Import/Export"),
+`settings.libraryFiles.category.permissions` ("Permissions"). Strings per
+app: OJS "Reset Article Permissions" / "Article permissions were
+successfully reset." / confirm and description as quoted in Rule 14;
+OPS "Reset Preprint Permissions", confirm "Are you sure you wish to
+reset permissions data for all preprints? This action can not be
+undone."; OMP "Reset Monograph Permissions", confirm "Are you sure you
+wish to reset permissions data already attached to monographs?",
+description the older "Copyright statement and license information will
+be permanently attached to published content…" text (OMP3). Live-probed
+2026-08-28 on all three apps (scratch manager, `/management/tools`,
+tabs "Import/Export" / "Permissions"): headings and buttons "Reset
+Article Permissions" / "Reset Monograph Permissions" / "Reset Preprint
+Permissions"; OJS description "Remove the copyright statement and
+license information for every published article, reverting them to the
+journal's current default settings. This will permanently remove all
+prior copyright and licensing information attached to articles. In some
+cases, you may not be legally permitted to re-license work that has
+been published under a different license. Please take caution when
+using this tool and consult legal expertise if you are unsure what
+rights you hold over the articles published in your journal." (OPS the
+same with preprint/posted/server wording); OMP "Copyright statement and
+license information will be permanently attached to published content,
+ensuring that this data will not change in the case of a press changing
+policies for new submissions. To reset stored permissions information
+already attached to published content, use the button below."; the
+button opened a native `confirm()` (dialog type "confirm", no in-page
+dialog) with the three texts quoted in Rule 14 / OMP3; Cancel sent no
+request and left the button disabled (A13); OK → `POST
+…/management/resetPermissions` 200, toast "Article permissions were
+successfully reset." / "Monograph permissions were successfully reset."
+/ "Preprint permissions were successfully reset."; outcomes per item
+in f-a2 / f-a3.
+
+<a id="fn-l"></a>
+**l — reader blocks.** OJS `templates/frontend/objects/article_details.tpl`
+and OPS `preprint_details.tpl` (forked copies, byte-similar): block
+`.item.copyright` headed `submission.license` ("License") when
+`$currentContext->getLocalizedData('licenseTerms') || $publication->getData('licenseUrl')`;
+inside, with a `licenseUrl`: if `$ccLicenseBadge` (assigned by
+`ArticleHandler` / `PreprintHandler` from
+`Application::getCCLicenseBadge($licenseUrl)`, which matches the CC
+4.0/3.0 URL patterns to the `submission.license.cc.*.footer` badge
+markup) → optional `submission.copyrightStatement` ("Copyright (c)
+{$copyrightYear} {$copyrightHolder}") paragraph + badge; else an
+`<a href=licenseUrl>` labelled with the copyright statement or "License";
+then the context's `licenseTerms`. OMP `monograph_full.tpl`: a separate
+`.item.copyright` line when `copyrightYear && copyrightHolder`, then
+`.item.license` headed "License" under the same `licenseTerms || licenseUrl`
+guard holding badge-or-link (link text always "License") + terms
+(OMP1; `CatalogBookHandler` computes the badge from the chapter's
+license on a chapter request). Statement: all three templates render
+`dataAvailability` under `submission.dataAvailability`, guarded by
+the value only. Live-probed 2026-08-28 as an anonymous reader on all
+three apps: with CC BY and terms, OJS/OPS `.item.copyright` = heading
+"License", "Copyright (c) 2026 Example Society", the badge, "This work
+is licensed under a Creative Commons Attribution 4.0 International
+License.", the terms; OMP a separate `.item.copyright` "Copyright (c)
+2026 Example Society" between "Versions" and the `.item.license` block
+(heading, badge, sentence, terms). No license and no terms: OJS/OPS no
+block and no copyright line; OMP the copyright line alone. Terms only:
+OJS/OPS heading + terms; OMP heading + `<a href=""> License </a>` +
+terms (OMP5). "Other license URL": OJS/OPS `<a href=… class="copyright">
+Copyright (c) 2026 Alice Probe (Author) </a>`, OMP the copyright line
+plus a link labelled "License"; with the holder empty (A12) OJS/OPS link
+labelled "License". Statement: `.item.dataAvailability` "Data
+Availability Statement / {text}" on all three, above the License
+block; it survived disabling the setting.
+
+<a id="fn-m"></a>
+**m — settings.** `PKPMetadataSettingsForm` (`FieldMetadataSetting` per
+item, options `…enable` / `…noRequest` / `…request` / `…require`; value
+stored in the context as `0|enable|request|require` — schema
+`context.json`); OJS `MetadataSettingsForm` adds `enablePublisherId`
+(checkboxes for publications, galleys, issues, issue galleys), as do OMP
+and OPS (OMP:
+publications, chapters, publication formats, files; OPS: publications,
+galleys). `PKPLicenseForm` (Distribution › License tab, `distribution.tpl`
+tab id `license`, label `submission.license`): `copyrightHolderType`
+(radio `user.role.author` / `context.context` [“Journal”/“Press”/…] /
+`submission.copyrightHolder.other` "Custom copyright statement"),
+`copyrightHolderOther` (`submission.copyrightOther` "Copyright
+statement", shown for "other"), `licenseUrl` (radio: the six
+`Application::getCCLicenseOptions()` 4.0 licenses + "Other license URL"
+input), `licenseTerms` (rich text). OJS `LicenseForm` adds
+`copyrightYearBasis` (label `submission.copyrightYear`, options
+`manager.distribution.copyrightYearBasis.issue` "Use the issue's
+publication date" / `…submission` "Use the article's publication date");
+OMP and OPS `LicenseForm` are empty subclasses (chain check clean). The
+OJS/OMP Distribution tab set comes from `lib/pkp/templates/management/distribution.tpl`,
+OPS overrides the file with the same License tab. Live-probed
+2026-08-28 on all three apps (scratch manager, Settings › Distribution ›
+"License" tab): "Copyright Holder" radios "Author" / "Journal" ("Press"
+/ "Server") / "Custom copyright statement" (the last reveals the
+statement box; an empty box saved — A12), none selected on a fresh
+context; "License" radios "CC Attribution-NonCommercial-NoDerivatives
+4.0", "CC Attribution-NonCommercial 4.0", "CC
+Attribution-NonCommercial-ShareAlike 4.0", "CC Attribution-NoDerivatives
+4.0", "CC Attribution 4.0", "CC Attribution-ShareAlike 4.0", "Other
+license URL" + box — a fresh context shows "Other license URL" selected
+with an empty box; OJS only "Copyright Year" — "Choose how a default
+copyright date is selected for an article. This default can be
+overridden on a case-by-case basis. If you "publish as you go", don't
+use the issue's publication date." with "Use the issue's publication
+date" (selected on a fresh journal) / "Use the article's publication
+date", absent on OMP and OPS; "License Terms" rich text with "Enter
+public licensing terms you would like to display alongside published
+work."; Save.
+Live-probed 2026-09-28 (Settings bullet 1; OJS, OMP and OPS, scratch
+manager, Keywords seeded off and Subjects at "Ask", three runs,
+identical), matching *Submission intake configuration* Rules 2 and 10:
+a first tick of "Enable keyword metadata" selected "Do not request
+keywords from the author during submission."; an unticked item showed
+no choices; unticking and re-ticking "Enable keyword metadata" (saved
+at "Require…") and "Enable subject metadata" (at "Ask…") selected "Do
+not request …" for both before any Save, and Save (`PUT contexts/{id}`
+200) stored that, the reload reading it. An unsaved choice and two
+unsaved "Publisher ID" boxes survived a switch to the side tab "Disable
+Submissions" and back, with no question, and were dropped with no
+browser or app question when the page was left by the side menu's
+"Website", by a typed address (Settings › Distribution) or by a reload.
+The "Publisher ID" boxes read "Enable for Publications", "Enable for
+Galleys", "Enable for Issues", "Enable for Issue Galleys" (OJS);
+"Enable for Monographs", "Enable for Chapters", "Enable for Publication
+Formats", "Enable for Files" (OMP); "Enable for Preprints", "Enable for
+Galleys" (OPS). Live-probed 2026-12-09 (Settings bullet 3; OJS `main` `a57f39a5c9`, OMP
+`fd3bb1bfe`, OPS `309f8eef78`, two runs each, a scratch context's
+manager): the License tab as quoted above, "License Terms" with the
+toolbar "Bold", "Italic", "Superscript", "Subscript", "Insert/edit
+link", "Blockquote", "Bullet list" and "Numbered list". " unsaved"
+typed at the end of a saved "License Terms" and the side menu's
+"Website" pressed: Settings › Website opened with no browser or app
+question, and the License tab, opened again, held the saved text.
+
+<a id="fn-n"></a>
+**n — Thema subject categories (OMP).** pkp/pkp-lib#9906, merged
+2026-12-07, on this version by pkp-lib#13301 (`8f0d518133`),
+ui-library#1029 (`94d8dc8199`) and omp#2456 (`a8787f4f6`); OJS and OPS
+only move their submodules. The press setting is the context's `thema` (`0` / `enable` /
+`require`, OMP `MetadataSettingsForm`). `APP\codelist\Thema::configureSubjectsField()` gives the
+subjects field the guidance (`manager.setup.metadata.subjects.thema.tooltip`,
+plus `…freeTextNotAllowed` at `require`) as its tooltip in OMP
+`MetadataForm` and as its description in `ForTheEditors`, and sets
+`allowCustom = !Thema::isRequired()`. OMP `VocabController::getMany()`
+(subjects only, while `Thema::isEnabled()`) keeps the published
+entries (at `require` only those with a valid Thema code) and appends
+`Thema::search($term, $locale)` (code or heading, case-insensitive,
+limit 30) minus codes already listed; entries carry `identifier` and
+`source: 'thema'`. Refusals: `Thema::getSubjectsErrorsByLocale()` from
+OMP `publication\Repository::validate()` once the submission is
+submitted, and from `submission\Repository::validateSubmit()` in the
+wizard, whose autosaves are not checked.
+Live-probed 2026-12-08 on scratch presses (Press Manager and Author),
+both choices and off, twice (Rules 6, 7a–7d; the Fields row; Settings):
+"FJH"/"fjh" listed FJH, VFJH, YFJH; "History" 30 categories; the French
+column "Fictions et romans d’aventures historiques" for FJH; at
+"Allow …" "tidal" listed "tidal", "tidal mixing", then RGBP1; a click
+on "Historical adventure fiction" saved `FJH | thema`; "FJM" + Enter
+made a chip "FJM" stored with no code. FJ beside FJH: toast and the
+field sentence, nothing stored. At "Only …": "FJH" listed the three
+categories with no typed-text entry; "tidal" only RGBP1; "Nothing like
+a code" no list, Enter left the chips as they were and the box empty,
+no notice; "adventure" + Enter added ATMB's heading and "FJM" + Enter
+FJM's. A free-text chip saved at "Allow …" showed unmarked; Save was
+refused with the sentence naming it, and passed once it was removed.
+Wizard (Thema at "Only …", Subjects asked): "For the Editors" listed
+and added the same, "Continue" kept a free-text chip; "Review" showed
+the problems line and the sentence above Subjects, Submit disabled;
+with the chip removed Submit completed. The same at "Allow …" with FJ
+beside FJH. Thema off: "hist" listed "History | NH | thema" from a
+published book and the pick stored `NH | thema`. OJS, OPS and the
+press with Thema off: "FJH", "1KBC", "Nothing like a code" listed only
+the typed text, the help text read "Subjects will be keywords, key
+phrases or classification codes that describe a topic of the
+submission." (Fields row). The Author's term lists: Keywords on
+"Details", Subjects on "For the Editors" (OJS, OMP) and "For Readers"
+(OPS, input `forTheEditors-subjects-control-en`), the list the same as
+the manager's. No page error, no response of 500.
+
+<a id="fn-s1"></a>
+**s1 — scenario 1 seeding.** One scratch submission past the wizard (any
+stage before publication) in the seeded journal; Journal Manager
+account. The dashboard list renders `fullTitle` (prefix + title), so the
+prefix check reads there or on the workflow header. Mail is read in
+the mail catcher (Mailpit, `http://127.0.0.1:8025`), scoped by the
+submitter's throwaway address; the absence read after "Saved" needs a
+positive control the same way (scenarios.md "Mailpit").
+
+<a id="fn-s2"></a>
+**s2 — scenario 2 seeding.** Scratch journal (the metadata settings are
+mutated) with one scratch submission. The summary bullet enables
+Plain Language Summary at "Ask". The word-limit and no-abstract
+bullets (OJS, OPS) seed the journal's `sections[]` with `wordCount: 50`
+on the first section and `abstractsNotRequired: true` on a second, with
+one scratch submission in each; the Publisher ID box for publications is
+`enablePublisherId` (OJS "Enable for Publications", OMP "Enable for
+Monographs", OPS "Enable for Preprints"; each suite's S2 ticked its
+app's box and ran green 2026-09-15, the OJS screen read that day
+showing "Enable for Publications" and no "Enable for Articles").
+The suggestion bullet's three sources are seeded through the
+submission scenario's `keywords` display value (scenarios.md "The
+version's display values"; OMP takes it too): one submission
+`published: true` with "tidal mixing" and one `submitted: true` only
+with "tidal pools" in the scenario's journal, and one `published: true`
+with "tidal bores" in a second scratch journal; the list is fetched a
+quarter of a second after typing stops (fn-e), so each read waits for
+it. Test run 2026-11-12, all three apps (the stem asserted in the OJS
+and OPS suites, probed on OMP): "tidal mixing" typed in full listed once, as
+the typed text, though the list's lookup answered
+`[{"name":"tidal mixing"}]`; "tidal pools" and "tidal bores" listed once each, the
+lookup answering `[]`; the stem "tidal" listed "tidal" then "tidal
+mixing". The bullet therefore types the stem: a whole term's read
+cannot tell offered from not offered (Rule 7b; fn-e). The
+required-summary bullet sets the summary to `require` on the
+screen and runs last, after the word-limit and no-abstract bullets,
+whose Title & Abstract saves an empty required summary would refuse.
+
+<a id="fn-s3"></a>
+**s3 — scenario 3 seeding.** A roster Author's own submitted submission
+(the Author must be the submitter — the stage assignment is theirs);
+Journal Manager to publish/unpublish. On OJS a journal with no issues
+publishes without one: the "Schedule For Publication" › Review
+Publishing Details panel then carries no Issue Assignment group and the
+confirm window reads "…This will be published immediately without any
+issue association…" (live-probed 2026-09-09, scratch journal); with a
+scratch future issue, "Assign To Future Issue and Publish Immediately"
+publishes at once as continuous publication. The scheduled leg needs a
+second submission of the same Author and a scratch future issue: reach
+the scheduled state by saving "Assign To Future Issue and Schedule Only"
+on Publication Settings FIRST, then re-picking it in the "Schedule For
+Publication" panel (opened without that saved choice the panel can
+publish instead — *Publish, schedule & versions*). The permission tick
+is the Author's "Edit Assignment" on any stage screen's Participants
+panel, Rule 2's plain tick (live-probed 2026-09-09, all three apps: the
+box's state survives the publish and the unpublish; on the preprint
+server it is ticked from the start). Until 2026-09-08 the same tick was
+the repair after an unpublish (the retired A4; live-probed 2026-08-28:
+unticked after the unpublish, Save restored the moment it was ticked).
+
+<a id="fn-s4"></a>
+**s4 — scenario 4 seeding.** One published scratch submission; the
+landing page is the article page (OJS), the catalog book page (OMP), the
+preprint page (OPS).
+
+<a id="fn-s5"></a>
+**s5 — scenario 5 seeding.** Scratch journal whose License settings are
+set as stated, plus a second scratch journal with no default license and
+empty License Terms for the absence control, its one scratch submission
+published for the holder and License URL reads. The contributor-names
+string in the holder description is `Publication::getAuthorString()`
+(names joined with commas/"and", each with its role names in
+parentheses — A11). Live-probed 2026-08-28 end to end on all three
+apps (fn-g, fn-h, fn-l).
+
+<a id="fn-s6"></a>
+**s6 — scenario 6 seeding.** Scratch journal with two submission
+languages (Settings › Website › Languages, both as submission AND
+submission-metadata languages); one single-version unpublished scratch
+submission; for the controls, one published submission and one with a
+second version (Publish, schedule & versions' "Create New Version").
+For the abstract leg the submission's section must require abstracts
+(a section with "Do not require abstracts" shows the Title box only, as
+does any press). The Author of the control is the submission's
+throwaway submitter. Live-probed 2026-08-28 on all three apps (fn-i). The
+OJS-only leg: an article published with the "Publication Stage"
+"Author's Original" and "Don't Assign To An Issue" in the "Schedule For
+Publication" panel (live 2026-10-07, f-ojs1; until then the leg was an
+article published into an unpublished future issue, which no longer
+keeps the button); a seeded published item with no issue is the hiding
+control. A5's scheduled case (OJS-only; a preprint server has no
+scheduling): reach "Status: Scheduled" by saving "Assign To Future
+Issue and Schedule Only" on the Publication Settings page first, then
+re-picking it in the "Schedule For Publication" panel — opened without
+that saved choice the panel published the article instead (*Publish,
+schedule & versions*, 2026-08-28); reached that way 2026-10-07, the
+change was accepted (f-a5). The future-issue leg (OJS-only): an article
+published with "Publication Stage" "Version of Record" and "Assign To
+Future Issue and Publish Immediately" into a scratch future issue,
+which publishes at once as continuous publication (fn-s3); seen
+2026-10-07 with neither readout nor button on its Publication pages
+(f-ojs1).
+
+<a id="fn-s7"></a>
+**s7 — scenario 7 seeding.** Scratch journal (every submission in it is
+rewritten); one published item with the scenario-5 override, one
+unpublished submission and one declined one (OJS/OMP "Decline
+Submission" at the Submission stage; OPS "Decline"). The 1970 leg needs
+the journal at "Use the article's publication date" (OJS) or any
+preprint server; a press keeps the current year (fn-h). Live-probed
+2026-08-28 on all three apps (fn-k, f-a2, f-a3); the declined item
+behaved exactly like the unpublished one on each app. The absence read
+after the reset: the unpublished submission's throwaway submitter, in
+the mail catcher (Mailpit, `http://127.0.0.1:8025`, scoped by that
+address, with a positive control; scenarios.md "Mailpit") and in the
+header's Tasks panel after signing in, opened on My Submissions, with a
+positive control (a discussion that does reach the Author, or another
+participant's panel). The license is set on Settings › Distribution ›
+License (OJS and OPS); the press keeps none, its copyright line showing
+without one (OMP1).
+
+<a id="fn-s8"></a>
+**s8 — scenario 8 seeding.** Scratch journal; the "Data" entry's
+disappearance needs data citations disabled too (the entry also serves
+them). The published page keeps rendering the stored statement (fn-f).
+
+<a id="fn-s9"></a>
+**s9 — scenario 9 seeding.** OJS scratch journal at `copyrightYearBasis`
+= issue, a published back issue dated last year and a future issue
+seeded `published: false` (no date); three scratch submissions, the
+second published into the future issue with "Assign To Future Issue and
+Publish Immediately" (continuous publication, the issue still undated),
+the third left unpublished for the reset; the fallback (issue
+without a date → current year) is fn-h. Seeding caveat (live 2026-08-28):
+"Publish Issue" replaced a Date Published entered before publishing
+with today's date, so an article published into it got the current
+year — set the issue's date AFTER publishing it (Back Issues › Edit ›
+"Issue Data" › Date Published; the issue page then reads "Published:
+2025-06-15") and publish the article with "Assign To Current/Back
+Issue" — the article then showed Copyright Year "2025" and the landing
+line "Copyright (c) 2025 Alice Probe (Author)". The date overwrite is
+the Issues feature's matter.
+
+<a id="fn-s10"></a>
+**s10 — scenario 10 seeding.** OMP scratch press with one Edited Volume
+and one Monograph submission (work type is chosen in the wizard's start
+form), its "CC Attribution 4.0" saved on Settings › Distribution ›
+License; a second OMP scratch press left at the install default ("Other
+license URL" with an empty address, no default license) with one Edited
+Volume and its own throwaway manager. Live-probed
+2026-08-28 and 2026-09-29, the unlicensed press with the volume's
+`https://example.org/volume-license` (f-omp4).
+
+<a id="fn-s11"></a>
+**s11 — scenario 11 seeding.** OPS roster Author; the wizard's License
+section is the OPS `LicenseUrlForm` (fn-g). The Permissions & Disclosure
+page is editorial-only, so the check runs as the Preprint Server Manager.
+Live-probed 2026-08-28: the wizard's "For Readers" step carried the
+"License" section (six CC radios + "Other license URL"); "CC
+Attribution-ShareAlike 4.0" chosen; after "Post" the preprint page
+showed "Copyright (c) 2026 Alice Probe (Author)", the CC BY-SA badge and
+"This work is licensed under a Creative Commons Attribution-ShareAlike
+4.0 International License." (f-ops2 for the description).
+
+<a id="fn-s12"></a>
+**s12 — scenario 12 seeding.** Seeded journal with ready accounts:
+`manager.maya` and `copyeditor.carla` (OJS, OMP; the Copyeditor's stage
+is Copyediting, so the scratch submission is walked there with
+`decisions: ['accept']` and seeded `participants: [{username:
+'copyeditor.carla', role: 'copyeditor'}]`, whose row carries the role's
+default, no permission); on OPS `sectioneditor.ana` as `{role:
+'sectionEditor'}` (the seeded server enrols no Copyeditor and has the
+Production stage only; the Moderator's default assignment carries the
+permission, hence the untick first). The assignment is changed on the
+scratch submission only, so the roster stays untouched and the scenario
+runs on the seeded journal like scenario 3. Live-probed 2026-08-28 on
+all three apps (fn-b: with the box unticked the Copyeditor's, on OPS the
+Moderator's, Title & Abstract had Save disabled and nothing typed
+persisted, with it ticked Save worked and persisted; fn-i: the readout
+with "Change" once the permission was ticked; the permission-off readout
+state was not separately captured).
+
+<a id="fn-s13"></a>
+**s13 — scenario 13 seeding.** OMP scratch press (its Metadata tab is
+mutated) with its throwaway Press Manager and a throwaway Author,
+`supportedLocales` and `supportedSubmissionLocales` `['en', 'fr_CA']`
+(the language bar's button reads "French (Canada)"), and `metadata:
+{subjects: 'request', thema: 'enable'}`, Keywords left at the fresh
+press's `request` (scenarios.md `metadata`). Three submissions through
+the submission scenario: one `published: true` with `subjects: ['tidal
+mixing']`, one `submitted: true` with no subjects, and the Author's
+`submitted: false` draft with its files. The draft's chip cannot be
+seeded (term keys need `submitted: true`, seed-facts): the Author types
+"coastal ecology" and Enter on the wizard's "For the Editors" and
+presses "Continue" while the press is at `enable`, before the Press
+Manager's bullets. That "Continue" does not record the step reached
+(only "Save for Later" writes `submissionProgress`), so the wizard
+opened again by its address starts on "Upload Files" with the later
+steps plain text in the rail (ui-library `SubmissionWizardPage.vue`
+`created()` and its `currentStepIndex` watcher; test run 2026-12-08:
+the rail held "1 Upload Files" as its only button). The switch to "Only allow …" is the tab's own save
+(or its `PUT contexts/{id}` with `thema=require`, scenarios.md, the
+submission scenario's OMP passage); the tab itself is *Submission
+intake configuration*'s. Each list read waits for the lookup a quarter
+of a second after typing stops (fn-e). No step types a category's
+heading in full (OMP6). Live-probed 2026-12-08 on scratch presses,
+both choices (fn-n: the lists, the chips, both refusals, the wizard's
+"Continue" and "Review").
+
+<a id="fn-f-a2"></a>
+**f-a2 — A2 evidence.** `Repo::submission()->resetPermissions()` calls
+`_getContextLicenseFieldValue(null, PERMISSIONS_FIELD_COPYRIGHT_YEAR)`
+with no publication → the submission's current publication. OJS
+(`copyrightYearBasis === 'submission'`): `date('Y', strtotime(null))`
+→ `strtotime(null)` is `false` → epoch → "1970". OPS: same expression
+under `if ($publication)`. OMP guards with `if ($publication->getData('datePublished'))`
+and keeps `date('Y')`. Code-read 2026-08-28. Live-probed 2026-08-28
+(scratch manager; OJS switched to "Use the article's publication date"
+first): after the reset the unpublished item and the declined item each
+showed Copyright Year "1970" on OJS and OPS, "2026" on OMP, with holder
+"Alice Probe (Author)" and the CC BY address, all fields enabled without
+Override. OJS reset again at "Use the issue's publication date": the
+unpublished item and the scheduled item "2026", the article published
+in the 2025 issue "2025".
+Issue report: [pkp-e2e#807](https://github.com/pkp/e2e/issues/807) ([docs/issues/U40-A2-reset-permissions-copyright-year-1970.md](../../../../docs/issues/U40-A2-reset-permissions-copyright-year-1970.md)).
+
+<a id="fn-f-a3"></a>
+**f-a3 — A3 evidence.** `resetPermissions()` iterates
+`Repo::submission()->getCollector()->filterByContextIds([$contextId])->getMany()`
+— no status filter — and every entry of `$submission->getData('publications')`,
+each through `Repo::publication()->edit()` (fn-c's log line per call).
+Description string `manager.setup.resetPermissions.description`
+("…for every published article…"). Code-read 2026-08-28. Live-probed
+2026-08-28 on all three apps: the published item lost its "Example
+Society" override (holder back to "Alice Probe (Author)", landing line
+following); the unpublished and the declined item were rewritten as in
+f-a2; the unpublished item's Activity Log gained one new first row
+"2026-08-28 {manager's name} Submission metadata updated" (one version,
+one line) above the author's own earlier "Submission metadata updated"
+rows.
+
+<a id="fn-f-a4"></a>
+**f-a4 — A4 evidence.** fn-j: `publishPublication()` zeroes
+`canChangeMetadata` on Author-role assignments; `unpublishPublication()`
+contains no assignment code; `canEditPublication()` then denies the
+author (no published version, but no `canChangeMetadata` assignment
+either) and `Schema::canChangeMetadata()` returns false for an assigned
+user without the flag. Code read on this version 2026-12-30. Live-probed
+2026-08-28 on all three apps: after "Unpublish" ("Unpost" on OPS) the
+Author's Title & Abstract had Save disabled and no banner (the OPS author
+had saved before the post); the manager's "Edit Assignment" for that
+Author showed the "Permissions" box unticked; ticking it and pressing OK
+made the Author's Save enabled and a title edit persisted. The change that
+ended it, pkp/pkp-lib#13109, is not on this version.
+
+<a id="fn-f-a5"></a>
+**f-a5 — A5 evidence.** Client guard `submission.status !==
+STATUS_PUBLISHED` (a scheduled OJS submission carries
+`STATUS_SCHEDULED`); server `changeLocale()` refuses only
+`$publication->getData('status') === PKPPublication::STATUS_PUBLISHED`.
+The same two conditions stand in OMP and OPS, where a future date
+schedules (code read on this version 2026-12-30). Live-probed 2026-10-07,
+two runs (OJS, scratch journal with English and French (Canada), Journal
+Manager), on an article scheduled in an unpublished issue: the header read
+"Status: Scheduled" with "Current Submission Language: English" and
+"Change"; Change › French (Canada) › Title and Abstract › Confirm → `PUT
+…/changeLocale` 200, the screen reloaded reading "Current Submission
+Language: French (Canada) Change" and "Status: Scheduled"; stored
+publication status 5 (`STATUS_SCHEDULED`), locale `fr_CA`, `title.fr_CA`
+the typed title.
+
+<a id="fn-f-a6"></a>
+**f-a6 — A6 evidence.** fn-i: the readout and the link are one component
+pushed under one guard (`publications.length < 2 && status !==
+STATUS_PUBLISHED`) in `getPrimaryControlsLeft`; the stage screens push
+it unconditionally with the link off. Code-read 2026-08-28. Live-probed
+2026-08-28 on all three apps (fn-i): the seeded published item and the
+item given a second version through "Create New Version" showed no
+readout on any Publication page (OJS 11/11, OMP 10/10, OPS 9/9) and
+"Current Submission Language: English" without a button on every stage
+screen.
+
+<a id="fn-f-a8"></a>
+**f-a8 — A8 evidence.** fn-c: `canSubmit=false` disables the submit
+button in `FormPage.vue`; no `isDisabled` reaches the fields. Code-read
+2026-08-28. Live-probed 2026-08-28 (Author on the journal and press;
+Copyeditor without the permission on OJS/OMP; Moderator on OPS): the
+only read-only signal was the present-but-disabled "Save"; the Prefix
+input and the Title editor accepted typing; no notice or banner text
+anywhere on the page; a forced click sent nothing; a reload showed the
+stored title.
+
+<a id="fn-f-a11"></a>
+**f-a11 — A11 evidence.** `PKPPublication::getAuthorString($userGroups)`
+walks the contributors in order: `common.commaListSeparator` between two
+of the same role, the role's localized name in parentheses and
+`common.semicolonListSeparator` where the role changes, and the last
+role's name at the end, each only when the role's `showTitle` is on
+(`settings.roles.showTitles` "Show role title in contributor list", set
+true for every role at install);
+`Submission::_getContextLicenseFieldValue()` (holder type
+`author`) and the `copyrightHolder` description of
+`PKPPublicationLicenseForm` both use it. Live-probed 2026-08-28 on all
+three apps (one contributor "Alice Probe", role Author): description
+"Copyright will be assigned automatically to Alice Probe (Author) when
+this is published." before publishing; `copyrightHolder` "Alice Probe
+(Author)" after publishing without an override and after the reset
+tool; reader line "Copyright (c) 2026 Alice Probe (Author)" on the
+article page, the book page's copyright line and the preprint page.
+
+<a id="fn-f-a12"></a>
+**f-a12 — A12 evidence.** `PKPLicenseForm` has no required rule on
+`copyrightHolderOther` for `copyrightHolderType = other`;
+`_getContextLicenseFieldValue()` then returns the empty
+`copyrightHolderOther`. Live-probed 2026-08-28 on all three apps: the
+settings save answered 200 with `copyrightHolderType: "other"`,
+`copyrightHolderOther: {en: ""}`; a fresh item's page read "Copyright
+will be assigned automatically to  when this is published." (two
+spaces); publishing wrote `copyrightHolder: {en: ""}`; with an "Other
+license URL" the article/preprint page's link read "License" and the
+book page showed no copyright line.
+
+<a id="fn-f-a13"></a>
+**f-a13 — A13 evidence.** `permissions.tpl` binds the form through
+`AjaxFormHandler` with `confirmText`; the submit button is disabled on
+click and only re-enabled by the form's response, which a dismissed
+`confirm()` never produces. Live-probed 2026-08-28 on all three apps:
+after Cancel (dialog dismissed) no request went to `resetPermissions`,
+no toast appeared, the item's Permissions & Disclosure was unchanged,
+and the button was still greyed two seconds later; a reload restored it.
+Issue report: [pkp-e2e#808](https://github.com/pkp/e2e/issues/808) ([docs/issues/U40-A13-reset-permissions-button-greyed-after-cancel.md](../../../../docs/issues/U40-A13-reset-permissions-button-greyed-after-cancel.md)).
+
+<a id="fn-f-a14"></a>
+**f-a14 — A14 evidence.** `ChangeSubmissionLanguageMetadataForm` takes
+the `TitleAbstractForm` fields that are `isRequired` — the abstract when
+the section requires abstracts — and sets their descriptions to
+`…metadataDescription.title` / `…metadataDescription.abstract`
+("Including the abstract in {$language} is recommended. …"). Live-probed
+2026-08-28 (OJS "Articles" section and the OPS "Preprints" section, both
+requiring abstracts): "Abstract *" with "Required" and that description;
+Confirm with it empty was refused in the browser with "This field is
+required." and no request; "Do not require abstracts" sections (OJS,
+OPS) and OMP showed no Abstract box.
+
+<a id="fn-f-a15"></a>
+**f-a15 — A15 evidence.** Mechanism: the modal store
+(`workflowChangeSubmissionLanguageModalStore.js`) repopulates the
+metadata boxes (`setCustom`) only once its publication fetch fills
+`publicationProps`; until that, the `changeLanguageMetadata` form fetch
+and the TinyMCE editors' init settle, the panel renders and accepts input
+against stale or empty state. Observed live 2026-08-28 (pinned apps)
+while building the suites — Journal/Press/Preprint Server Manager, a
+Publication page › "Change": OJS — the boxes revealed by picking the new
+language kept the OLD language's guidance and prefill, permanently for
+that opening. OMP — Confirm pressed on a freshly (re)opened panel, the
+Title box looking empty, was accepted and the submission language
+changed (reproduced ~3 of 5 attempts under test timing); the box was
+not empty (test run 2026-09-30 below). OPS — the new
+language's boxes opened nondeterministically empty or holding the
+CURRENT language's text, and confirming the pre-filled state stored the
+old language's text as the new language's title. Settled-state control:
+with the panel left to finish loading, the same OMP Confirm was refused
+with "This field is required." / "Please correct one error.", and
+prefill matched the stored values on all three apps (fn-i) — Rule 13b's
+settled-state claims stand and the suites assert them. The suites' timing
+workarounds are the campaign ledger's record
+(`docs/tracking/app-changes.md`, row 6; app code unchanged).
+Test run 2026-09-30 (OMP, Press Manager, Publication › Title & Abstract
+› "Change" opened a second time, "French (Canada)" picked at once; CI
+run 36529998661 and local runs with the publication fetch and the
+editor's style sheets held back): the form fetch
+(`_components/changeLanguageMetadata`) answers first and the
+publication fetch (`GET submissions/{id}/publications/{pid}`, which
+also renders the subtitle) later; a pick before it lands finds
+`publicationProps` empty, so `setCustom` sets nothing and the Title
+keeps the form's initial value, the current language's title
+(`ChangeSubmissionLanguageMetadataForm`). In 5 of 5 unheld runs the
+pick came 50–110 ms before the publication fetch landed, and the Title
+held the English title in 4 of them. Keys typed into the Title before
+its TinyMCE editor is initialized are lost too, a separate cause
+(A22, f-a22). The accepted Confirm's `changeLocale`
+request carried `locale=fr_CA&title=Submission …` (the English title),
+the publication read afterwards held it as `title.fr_CA`, and the page
+behind read "Current Submission Language: French (Canada)". With the
+panel settled (subtitle shown, editor initialized), the same pick left
+the Title empty and Confirm was refused with "This field is required."
+(5 of 5, the same fetches held back). Title & Abstract's "0/2 languages
+completed" on Title after the accepted Confirm showed while the
+publication held a title in both languages, so that counter is not a
+sign of an empty title.
+Issue report: [pkp-e2e#810](https://github.com/pkp/e2e/issues/810) ([docs/issues/U40-A15-language-panel-early-pick-keeps-old-title.md](../../../../docs/issues/U40-A15-language-panel-early-pick-keeps-old-title.md)).
+
+<a id="fn-f-a19"></a>
+**f-a19 — A19 evidence.** The readout's "Change" follows
+`canPublish || canEditPublication` (fn-i); the route
+`PUT submissions/{id}/publications/{id}/changeLocale` admits
+`ROLE_ID_MANAGER` and `ROLE_ID_SUB_EDITOR` only (fn-i), so the request
+is refused before any rule of Rule 13c is read. The issue report's walk
+drove a permitted Copyeditor's Confirm on this version on OJS and OMP; OPS
+is read in the code.
+Issue report: [pkp-e2e#814](https://github.com/pkp/e2e/issues/814) ([docs/issues/U40-A19-change-language-offered-then-refused.md](../../../../docs/issues/U40-A19-change-language-offered-then-refused.md)).
+
+<a id="fn-f-a20"></a>
+**f-a20 — A20 evidence.** fn-g: `PKPPublicationLicenseForm` builds the
+`licenseUrl` description from the context's `licenseUrl` whatever the
+publication stores (f-ops2); OMP's `chapterLicenseUrl` description
+reads the publication's own `licenseUrl`, else the context's, when the
+form is built, hence the change only after a reload (f-omp4).
+Live-probed 2026-09-28 on OJS, OMP and OPS (fn-g, f-omp4; three runs,
+identical).
+
+<a id="fn-f-a22"></a>
+**f-a22 — A22 evidence.** The Title's TinyMCE editor, mounted by the
+pick, loads its content style sheets before it is initialized; keys
+pressed before that reach the plain box under it and are dropped when
+the editor takes over. Live 2026-10-07 on OJS, OMP and OPS `main`, two
+runs each (scratch context with English and French (Canada), Journal,
+Press or Preprint Server Manager, Publication › Title & Abstract ›
+"Change"): with the network throttled to 8 kbit/s down from the press
+of "Change", "French (Canada)" picked only once the subtitle showed the
+title, and the title typed at once with the keyboard while the editor
+was not yet initialized (at the start and the end of the typing), the
+typed text showed in the box, then the box held nothing once the
+editor had started; Confirm sent no request and the panel showed "This
+field is required." under Title and "Please correct one error."; the
+stored titles stayed English only. Unthrottled, typing that started
+before the editor was initialized kept the text every time (OJS three
+runs, OPS two, OMP one), and with the editor started first the typed
+title was sent as the new language's title and stored. A pick before
+the panel's loading ends loses the keys the same way, the box then
+holding the English title (A15). First seen in a test run 2026-09-30
+(OMP, the publication fetch and the editor's style sheets held back):
+keys pressed before the editor was initialized were lost. Kept script
+`shared/playwright/checks/U40/I07/i07.js` (`PHASES=type`).
+Issue report: [pkp-e2e#1023](https://github.com/pkp/e2e/issues/1023) ([docs/issues/U40-A22-language-panel-title-typed-early-lost.md](../../../../docs/issues/U40-A22-language-panel-title-typed-early-lost.md)).
+
+<a id="fn-f-a23"></a>
+**f-a23 — A23 evidence.** lib/ui-library `FieldControlledVocab.vue`
+(fn-e; the same file in OJS, OMP and OPS): `getSuggestions()` on an empty field sets
+`suggestions = []` and returns, cancelling neither the debounced
+`loadSuggestions()` (250 ms; it reads `this.inputValue` when it runs,
+so a lookup due after the erase asks `vocabs?term=` with nothing
+typed, and the answer is every entry of that vocabulary in the
+context) nor the debounced `setSuggestions()` (250 ms after the
+answer; its filter `!this.inputValue || …` passes every entry when the
+field is empty). The combobox stays open after the emptying input
+(headlessui `onInput`), so the list shows as soon as `suggestions` is
+not empty, and nothing empties it again until the next typing. The
+fix the issue report proposes, tried on `main` in OJS, OMP and OPS, is
+an empty-field check at the top of both debounced calls: when the
+field is empty by the time they run, `loadSuggestions()` sends no
+lookup and `setSuggestions()` empties the list and returns, its
+filter losing the `!this.inputValue ||` pass. Cancelling the pending
+calls with `.clear()` cannot work: Vue 3 binds each method, so
+`.clear()` is not reachable on it, and one debounced function serves
+every term field on the page. Live-probed 2026-11-27 on OJS `main` (a scratch
+journal with two published submissions carrying the keywords "tidal
+mixing" and "benthic flux", the Journal Manager on a third
+submission's Metadata page, the page loaded afresh for each run):
+"tidal mixing" filled in at once and the field emptied the moment its
+answer arrived left one option, "tidal mixing", under the empty field
+(3/3); emptied 600 ms after the answer, the list closed (3/3); "t" and
+Backspace at once sent one lookup with an empty term and opened the
+list with "benthic flux" and "tidal mixing", the first one
+highlighted, in either order across runs (3/3); "tidal" typed key by
+key, then Ctrl+A and Delete as its answer arrived, left "tidal mixing"
+(3/3); "t", Backspace, then Enter added a "tidal mixing" chip (2/2).
+No server error and no script error in any run. OMP and OPS, and
+Subjects, Disciplines and Supporting Agencies, rest on the shared
+component (not driven); 3.4 and 3.3 carry the same debounced filter
+with its empty-field pass (read, not driven). First seen as OJS
+scenario 2 failing on CI three times with one option left under the
+field after its first "clear the field"; the suites now wait for the
+list to take the answer before they empty the field.
+Issue report: [pkp-e2e#1138](https://github.com/pkp/e2e/issues/1138) ([docs/issues/U40-A23-term-field-emptied-reopens-suggestions.md](../../../../docs/issues/U40-A23-term-field-emptied-reopens-suggestions.md)).
+
+<a id="fn-f-a24"></a>
+**f-a24 — A24 evidence.** The badge markup is the locale string
+`PKPApplication::getCCLicenseBadge()` picks for the License URL (fn-l):
+the twelve `submission.license.cc.{by,by-sa,by-nd,by-nc,by-nc-sa,by-nc-nd}{4,3}.footer`
+strings of lib/pkp `locale/en/submission.po` (six 4.0, six 3.0), each
+an `<a rel="license">` around
+`<img alt="Creative Commons License" src="//i.creativecommons.org/l/<license>/<version>/88x31.png">`
+followed by the sentence, a protocol-relative address that takes the
+page's own scheme. The apps' own `locale/en/` adds none. Live-probed 2026-11-30 on OJS, OMP and OPS `main`, two runs
+each (a scratch context, Distribution › License saved before each
+publish, the landing page read signed out and as a signed-in Reader):
+CC BY 4.0 sent `GET http://i.creativecommons.org/l/by/4.0/88x31.png`,
+answered 301 to `https://licensebuttons.net/l/by/4.0/88x31.png`, 200;
+CC BY-NC-ND 3.0 the same under `/l/by-nc-nd/3.0/`. With outside hosts
+refused by the script (`net::ERR_INTERNET_DISCONNECTED`, a console
+error naming the address) the `img` had natural width 0 and showed the
+broken-image icon with "Creative Commons License" as the link's text
+(177×20 on OJS and OPS, 196×20 on OMP); the sentence and its link
+stayed. First sighted on a plugin-sandbox drive whose guard refused
+the host.
+
+<a id="fn-f-a25"></a>
+**f-a25 — A25 evidence.** Live-probed 2026-12-09 on OJS `main`
+`a57f39a5c9`, OMP `fd3bb1bfe`, OPS `309f8eef78` (lib/pkp `ec9b4fe8c2`,
+ui-library `33d2f897`), two runs each, a scratch context's manager,
+keys typed 60 ms apart (one leg 250 ms): "Existing text. " typed into
+"License Terms" (stored with a no-break space at the end), then the
+toolbar's "Bold", "Italic" or Ctrl+B, then "word". After "w" the box
+read "Existing text. w" with the caret at the start; "o", "r", "d"
+went in before "Existing"; the box ended as
+`<p>ordExisting text. <strong>w</strong></p>` (`<em>` for Italic).
+The same runs: "Existing text." typed without the space, or put in
+whole by the editor, then Bold and "word", gave
+`<p>Existing text.<strong>word</strong></p>`; "Existing text. " then
+"word" with no press gave "Existing text. word"; an empty box with
+Bold or Italic and "Hello" gave `<p><strong>Hello</strong></p>`, which
+Save (`PUT contexts/{id}`, 200) kept on the page and after a reload.
+"Page Footer" (Settings › Website › Appearance › Setup) gave the same
+`<p>ordExisting text. <strong>w</strong></p>` on all three apps, two
+runs each. No page error; the one server error, on Settings › Website,
+is the Plugin Gallery list of fn-m. A lead from the code, not traced:
+`FieldRichTextarea.vue` binds TinyMCE 7 through `@tinymce/tinymce-vue`
+6 with `v-model`, and the editor's `setContent()` from the model value
+puts the caret at the start, which fits a value handed back that no
+longer matches the editor's own content (the no-break space and the
+empty character the format press leaves at the caret). Kept check
+`shared/playwright/checks/U40/I1/i1.js`. Re-probed 2026-12-20 on OJS
+`main` `01cb9bcfc1`, OMP `085e01ca76`, OPS `58e50592eb` (lib/pkp
+`9c2fa5dd11`, ui-library `f8f56a67`; the page's editor now reports
+TinyMCE 8.12.0, so the TinyMCE 7 of the lead above is dated, and the
+fault is unchanged), two runs each, a scratch context's manager, keys
+150 ms apart: "Existing text. " with Bold, Italic or Ctrl+B and "word"
+gave `<p>ordExisting text. <strong>w</strong></p>` (`<em>` for Italic)
+in "License Terms", "Page Footer", Reviewer Guidance "Competing
+Interests" (journal, press; `reviewerGuidance-competingInterests-control-en`),
+"Abstract" (all three; `titleAbstract-abstract-control-en`) and "Modify
+Review" › "Competing Interests" (journal, press;
+`reviewDetailsForm-competingInterests-control`); "I am" with no space,
+then Bold and "not", gave `I am<strong>not</strong>`; an empty box with
+Bold and "Hello" gave `<p><strong>Hello</strong></p>`; 0 ms and 600 ms
+between keys gave the same as 150 ms. Typed key by key, the space at
+the end of the box is held as `&nbsp;`, the first key after the press
+lands formatted with the caret then at offset 0, and the second Bold
+press after the jump leaves the rest inside `<strong>`. The in-order
+statement ("I am ", Bold, "not", Bold, " ", Italic, "aware", Italic,
+" of any.") was saved as
+`<p><strong>ot <em>aware</em> of any.I</strong> am <strong>n</strong></p>`
+by License Terms' Save (`PUT contexts/{id}`, 200; shown so under
+"License" on the published item's page, OJS `/article/view/{id}`, OMP
+`/catalog/book/{id}`, OPS `/preprint/view/{id}`), by Abstract's Save
+(`PUT publications/{id}`, 200; kept after a reload and in
+`publication_settings`) and by "Modify Review" › "Save Changes"
+(`POST reviewAssignments/{id}/review`, 200; stored in
+`review_assignments.competing_interests`, shown as "Competing
+Interests: ot aware of any.I am n" in "Review Details" on the same page
+and after a reload). No page error and no response of 400 or more.
+Kept check `shared/playwright/checks/U40/I1220/i1220.js`.
+
+<a id="fn-f-a26"></a>
+**f-a26 — A26 evidence.** Live-probed 2026-12-09 (the runs of fn-f-a25,
+OJS, OMP and OPS, two each): the License tab's accessibility tree read
+`radio "Other license URL" [checked]` followed by a bare `textbox`.
+Code: `FieldRadioInput.vue` puts an `isInput` option's radio, its label
+text and its text box inside one `<label>`, which names only the first
+control in it, the radio; the box carries only `aria-describedby`.
+`PKPLicenseForm` builds "License" (`licenseUrl`) as such a field, its
+"Other license URL" option `isInput: true`. Other forms with an
+`isInput` option were not driven.
+
+<a id="fn-f-a27"></a>
+**f-a27 — A27 evidence.** On this version read in the code, on the three
+apps (the issue report's "Affects"), not driven. Live-probed 2026-12-22 (Rule 4), two runs of
+each case, OJS `main` `dee1cf2291` (lib/pkp `5e06408cbf`) on the `mariadb`
+line (MariaDB 10.11, `innodb_lock_wait_timeout` 50), scratch journals,
+kept script `shared/playwright/checks/U21/I1222/i1222.js`, "Save" pressed
+about 1 s after another user's "Import" in the same journal. A first
+"Subtitle" on the newest submission: 200 after 23.9 and 24.1 s during
+imports of 25.0 and 25.2 s; during imports of 73.6 and 80.3 s
+`PUT …/publications/{id}` answered 500 after 50.1 s, with the notice, the
+text still in the box, and the box empty after a reload. With no import,
+0.2 s. The title changed on the newest submission: 0.1 to 0.2 s in short
+and long imports. On an older submission, title or first "Subtitle": 0.2 s.
+The waiting statement was the `INSERT` into `publication_settings`, in the
+gap before the import's first rows; a stored value that only changes needs
+no `INSERT`. Mechanism, and the other branches: the submission wizard
+spec's note fn-a32 (the `DELETE` in `EntityUpdate::updateSettings()`, held
+by the import's one transaction; a reading of the code). By the code, any
+publication setting stored for the first time waits; of this feature's
+pages only "Title & Abstract" was driven. The report's walk, 2026-12-23: a
+first French title answered 500 after 50 s on OJS, OMP and OPS with
+MariaDB and with MySQL; a first English "Subtitle" answered 500 on OJS with
+MariaDB and was saved at once on OJS with MySQL and on OMP with MariaDB
+(which index the import's `DELETE` uses decides it). A first keyword and a
+first category answered 500 after 50 s on OJS with MySQL, and before the
+report's whole fix on OJS with MariaDB.
+Issue report: [pkp-e2e#1293](https://github.com/pkp/e2e/issues/1293) ([docs/issues/U21-A32-A33-begin-submission-fails-during-native-import.md](../../../../docs/issues/U21-A32-A33-begin-submission-fails-during-native-import.md)).
+
+<a id="fn-f-ojs2"></a>
+**f-ojs2 — OJS2 evidence.** Lean: not offered. The suggestions lookup
+(`PKPVocabController::getMany()`, footnote e) keeps only publications
+whose status is published
+(`ControlledVocab::scopeWithContextIdAndPublishedPublications()`,
+`where('status', PKPSubmission::STATUS_PUBLISHED)`, lib/pkp
+`8b5600c3fc`), and a scheduled article's version carries the scheduled
+status until its issue is published (OJS `Repository::setStatusOnPublish()` sets
+`STATUS_SCHEDULED` for an issue not yet published); not driven (code
+read on this version, 2026-12-30).
+
+<a id="fn-f-omp1"></a>
+**f-omp1 — OMP1 evidence.** fn-l template comparison (OMP
+`monograph_full.tpl` vs OJS `article_details.tpl` / OPS
+`preprint_details.tpl`). Code-read 2026-08-28. Live-probed 2026-08-28
+(fn-l): the book page's separate "Copyright (c) 2026 Example Society"
+row between "Versions" and "License", and the copyright line shown even
+with no license and no terms, where the article and preprint pages
+showed nothing.
+
+<a id="fn-f-omp2"></a>
+**f-omp2 — OMP2 evidence.** fn-d: OMP's `SubmissionController` does not
+override `getPublicationTitleAbstractForm()`; `TitleAbstractForm`
+defaults `$abstractWordLimit = 0`, `$isAbstractRequired = false`.
+Code-read 2026-08-28.
+
+<a id="fn-f-omp3"></a>
+**f-omp3 — OMP3 evidence.** fn-k string comparison (`omp/locale/en/manager.po`
+vs `ojs/locale/en/manager.po` / `ops/locale/en/manager.po`). Code-read
+2026-08-28. Live-probed 2026-08-28: the press's description and confirm
+text as quoted in fn-k; the tool's effect identical to the journal's
+and the server's (f-a2, f-a3).
+
+<a id="fn-f-omp4"></a>
+**f-omp4 — OMP4 evidence.** fn-g: `APP\components\forms\publication\PublicationLicenseForm`
+(OMP) adds `chapterLicenseUrl` for `Submission::WORK_TYPE_EDITED_VOLUME`;
+schema `omp/schemas/publication.json` `chapterLicenseUrl` (`url`).
+Code-read 2026-08-28. Live-probed 2026-08-28 (scratch press manager):
+the Monograph's page had no such input; the Edited Volume's showed
+"Default Chapter License URL", disabled, empty, with "Override" and
+"The license will be set automatically to CC Attribution 4.0 when this
+is published."; an override to the CC BY-SA address survived Save and
+reload (enabled, no Override); after the volume's own License URL was
+overridden to CC BY-NC the chapter field's sentence read "The license
+will be set automatically to CC Attribution-NonCommercial 4.0 when this
+is published." Live-probed 2026-09-28 (Fields "Default Chapter License
+URL", A20; scratch press, Edited Volume seeded, "Author" and "CC
+Attribution 4.0" saved on Settings › Distribution › License, three
+runs, identical): before the press license the field was editable with
+no description and no Override; after it, locked with "Override" and
+"The license will be set automatically to CC Attribution 4.0 when this
+is published."; "Override" unlocked it with the sentence unchanged;
+`https://example.org/chapter-license` typed and saved (`PUT
+publications/{id}` 200, "Saved"): on the same page and after a reload
+the value kept, the input enabled, no Override, the sentence still
+naming CC Attribution 4.0. With the volume's own License URL then saved
+as CC BY-NC, the chapter sentence still named "CC Attribution 4.0" on
+the same page and read "… CC Attribution-NonCommercial 4.0 when this is
+published." only after a reload, beside the stored chapter address.
+Live-probed 2026-09-29 (Fields "Default Chapter License URL"; scratch
+press with no license, Edited Volume, manager, two runs, identical;
+`shared/playwright/checks/U40/I29/i29.js`): the volume's License URL
+saved as CC BY-NC 4.0 (`PUT publications/{id}` 200, "Saved") left the
+chapter field editable with no description on the same page; after a
+reload it was disabled with "Override" and "The license will be set
+automatically to CC Attribution-NonCommercial 4.0 when this is
+published."; with `https://example.org/volume-license` saved instead,
+the same page still named CC Attribution-NonCommercial 4.0 and after a
+reload "… to https://example.org/volume-license when this is
+published."; with the press's "CC Attribution 4.0" then saved (`PUT
+contexts/{id}` 200) and the volume back on CC BY-NC, it kept naming
+the volume's license; with the volume's License URL emptied it named
+"CC Attribution 4.0" after a reload, the same page still naming the
+volume's. No response of 400 or more, no page error.
+
+<a id="fn-f-omp5"></a>
+**f-omp5 — OMP5 evidence.** `monograph_full.tpl` prints
+`<a href="{$publication->getData('licenseUrl')}">{translate key="submission.license"}</a>`
+whenever there is no CC badge, without checking that `licenseUrl` is
+set; the OJS/OPS templates print the link only inside the `licenseUrl`
+branch (fn-l). Live-probed 2026-08-28 (control press, License Terms
+"Terms-only paragraph omp." and no license): block `<h2 class="label">
+License </h2> <a href=""> License </a> <p>Terms-only paragraph omp.</p>`;
+the journal and the server rendered heading + paragraph only.
+Issue report: [pkp-e2e#798](https://github.com/pkp/e2e/issues/798) ([docs/issues/U40-OMP5-book-page-license-link-no-address.md](../../../../docs/issues/U40-OMP5-book-page-license-link-no-address.md)). The team's copy is `pkp/pkp-lib#13774` (2026-11-10).
+
+<a id="fn-f-omp6"></a>
+**f-omp6 — OMP6 evidence.** OMP `VocabController::getMany()` answers the
+category whose heading equals the typed text (fn-n), and
+`FieldControlledVocab.setSuggestions()` drops it
+(`this.inputValue !== suggestion.value.name`, fn-e); at `require`
+`allowCustom: false` leaves no typed-text entry in its place. Since
+pkp/pkp-lib#9906 (merged 2026-12-07; omp `a8787f4f6`, ui-library
+`94d8dc8199`). Live-probed 2026-12-08, twice, scratch press: at
+"Allow …" "History" typed: the lookup answered 30 with NH "History"
+first, the list showed "History" (typed) and 29 categories; Enter made
+a chip "History"; "NH" typed and its "History" entry clicked made a
+second;
+Save, reload: two "History" chips, rows `en:History` and
+`en:History | NH | thema`. At "Only …" "Historical adventure fiction":
+the lookup answered FJH alone, no list, Enter added nothing; "History":
+29 categories, Enter added "History of art" (AGA).
+
+<a id="fn-f-ops1"></a>
+**f-ops1 — OPS1 evidence.** fn-b: `ops/registry/userGroups.xml` author
+group `permitMetadataEdit="true"`; OJS/OMP author groups carry no such
+attribute. Live-probed
+2026-08-28 (fn-b, fn-j): the preprint author's Title & Abstract saved
+before the post and was locked after it; the journal and press authors
+were read-only from the start.
+
+<a id="fn-f-ops2"></a>
+**f-ops2 — OPS2 evidence.** `PKPPublicationLicenseForm` sets the
+`licenseUrl` description from the CONTEXT's `licenseUrl` regardless of
+the publication's stored value, and `optIntoEdit` only decides the
+lock. Live-probed 2026-08-28 (scratch server; preprint created through
+the wizard with "CC Attribution-ShareAlike 4.0" on the "For Readers"
+step, where the server default "CC Attribution 4.0" arrived
+pre-selected — the wizard's matter): before posting, "Preprint:
+Permissions & Disclosure" showed License URL
+`https://creativecommons.org/licenses/by-sa/4.0`, enabled, no Override,
+description "The license will be set automatically to CC Attribution
+4.0 when this is posted."; posting kept the BY-SA address (badge and
+sentence on the preprint page).
+
+<a id="fn-f-ops3"></a>
+**f-ops3 — OPS3 evidence.** OPS's own `locale/fr_CA/submission.po`
+carries `publication.editDisabled`,
+`submission.copyrightHolder.description` and
+`publication.copyrightYearBasis.submissionDescription` with an empty
+`msgstr`, overriding the French texts a journal and a press read, and
+the client prints the key in place of the text (U57 Rule 21a). Live-probed
+2026-09-30 (Rules 8, 9; Fields "Permissions & Disclosure"; OJS, OMP,
+OPS, two runs; scratch contexts with UI languages English and French
+(Canada); the context's manager and the Author; a submission in
+production, and the same content posted): the Author's "Titre et
+résumé", and "Références" pages of the posted preprint under the
+`##publication.editDisabled##` banner, where English reads "This
+version has been posted and can not be edited." and a journal and a
+press "Cette version a été publiée et ne peut pas être modifiée.";
+"Autorisations et divulgation" before and after posting with the two
+description codes (English control "Copyright will be assigned
+automatically to {context} when this is posted." and "The copyright
+year will be set automatically based on the posted date."), no code on
+the same page of a journal or a press; the editors' banner "Attention:
+cette version a été publiée. Tout modification pourrait se répercuter
+sur le contenu publié." on all three apps. In French, leaving the page
+with an unsaved License URL asked nothing and the change was gone on
+return and after reload, on all three apps (Rule 10). No request
+failed and no script error was logged.
+Issue report: [pkp-e2e#548](https://github.com/pkp/e2e/issues/548) ([docs/issues/U49-A10-ops-french-date-posted-raw-key.md](../../../../docs/issues/U49-A10-ops-french-date-posted-raw-key.md)), shared with U49 A10 and U24 A11: the same empty texts in OPS's French file.
+
+<a id="fn-td1"></a>
+**td1** — to drive: as the Journal Manager (OJS, OMP, OPS), an assigned Section Editor (Moderator), an assistant assigned while their role covers the current stage and one whose role does not (OJS, OMP: a Copyeditor on a submission in Submission), and the Author, open one submission's workflow: record the side menu's "Publication" ("Preprint") group, present or absent, its pages in order and the heading each opens under; that no page is named "Data" or "Funding"; which of them see "Permissions & Disclosure"; the end of the OPS author's menu. Code: note a.
+
+<a id="fn-td2"></a>
+**td2** — to drive: as a Journal Manager assigned to a submission only as Layout Editor, then with the "Permissions" box ticked on that assignment, as an Editor assigned as Editor, and as an unassigned Production editor (OJS, OMP; on OPS a Preprint Server Manager assigned only as Moderator with "Permissions" unticked), open "Title & Abstract" and "Metadata" in a stage the assignment covers, change a field and press "Save": record Save enabled or greyed out and what a reload shows, on an unpublished and a published version. Code: note b.
+
+<a id="fn-td3"></a>
+**td3** — to drive: end the Site Administrator's manager role in a journal, press and server (Users & Roles › Edit, "Remove Role"), leaving an assistant role (OPS: Editorial Board Member); sign in again and type the address of a submission they are not assigned to, then of one they are assigned to as Copyeditor in Copyediting (OJS, OMP): record whether "Title & Abstract" and "Metadata" are reached, and Save enabled or greyed out. Code: note b; the workflow screen's A8.
+
+<a id="fn-td4"></a>
+**td4** — to drive: on a two-language context, a one-version unpublished submission, "Title & Abstract" opened by the Journal Manager, Editor, Production editor, Section Editor (Moderator), Guest Editor, a Copyeditor in Copyediting without and with "Permissions" ticked, a manager assigned as Layout Editor in Production, and the Author: record for each the line "Current Submission Language" and "Change". As the permitted Copyeditor (on OPS an Editorial Board Member whose role was given Production): "Change", the other language, title and abstract, "Confirm": record the notice, whether the panel stays with its values, and the language after a reload. Code: note i, f-a19.
+
+<a id="fn-td5"></a>
+**td5** — to drive: as the Journal Manager (all three apps), click into Abstract on "Title & Abstract" and into Data Availability Statement on "Metadata": record the toolbar's buttons in order, and that neither offers a list or an underline button. Code: notes d, f.
+
+<a id="fn-td6"></a>
+**td6** — to drive: as the Journal Manager (all three apps), open "Title & Abstract" and Settings › Workflow › Submission › "Metadata": record the page's fields, and that neither screen offers a plain language summary. Code: note d.
+
+<a id="fn-td7"></a>
+**td7** — to drive: on OJS and OPS, in a section with "Word Count" 10 and a second submission language, type 12 words into the English Abstract and "Save", then a short English abstract with 12 words in the other language and "Save": record the counter and its mark at each column, the refusal's words and where it shows; then exactly 10 words: saved. Code: note d (`publication.wordCountLong`).
+
+<a id="fn-td8"></a>
+**td8** — to drive: as the Journal Manager (all three apps), enable every item on Settings › Workflow › Submission › "Metadata" and open the submission's "Metadata" page: record the fields in order (expected Keywords, Subjects, Disciplines, Supporting Agencies, Coverage, Rights, Source, Type, Data Availability Statement, Publisher ID, and no Article Number or Funding Statement), each tooltip's text, and whether the statement carries a description under its label; type a statement, "Save", reload. With every item off: the sentence and no Save. Code: notes e, f.
+
+<a id="fn-td9"></a>
+**td9** — to drive: on OJS and OPS, in a section with a word limit, with the browser's processor slowed four and eight times, open "Title & Abstract" of a submission whose abstract has six words, several times: record the counter 30 seconds after the page shows, and again after one more word is typed. Seen on the development line in test runs of 2026-11-27 (OJS, "Word Count: 0/50" in 4 of 8 runs). Code: `FieldRichTextarea.vue` counts once, a second after it is mounted, and gives 0 while its editor is not there.
+
+<a id="fn-td10"></a>
+**td10** — to drive: on OJS and OPS, in a section with "Word Count" 10, type into Abstract an over-limit text with "P<0.05" as its third word and "Save"; then the same with the "<" near the end, so that the words before it alone pass the limit; then the same as "P < 0.05": record the counter, saved or refused, the number the refusal names, and the text after a reload. Seen on OPS 2026-12-29 on a stored abstract: 252 at the counter, 147 in the refusal (`shared/playwright/checks/sync/pkp-lib-13227/title-abstract.js`, `MODE=upgraded`). Code: `PKPString::getWordCount()` takes `strip_tags()` of the text before counting; whether a "<" typed on the page is stored as `&lt;`, and so counted, is the question.
+
+<a id="fn-td11"></a>
+**td11** — to drive: on a preprint server made for the check, with its own first section untouched, open "Title & Abstract" as the Preprint Server Manager, the assigned Moderator and the Author: record the "Error" window, what stands behind it, and where each lands on opening the preprint; as the manager, open that section's "Edit" and press "Save" unchanged, then open the page again as all three; then a preprint in a section made with "Create Section" and "Word Count" left empty. Walked on this version 2026-12-29 for the issue report ([pkp-e2e#1341](https://github.com/pkp/e2e/issues/1341), [docs/issues/2026-08-26-pkp-lib-13227-stable-3_5_0.md](../../../../docs/issues/2026-08-26-pkp-lib-13227-stable-3_5_0.md)). Code: OPS `api/v1/submissions/SubmissionController.php::getPublicationTitleAbstractForm()` passes `$section->getData('wordCount')` uncast into `TitleAbstractForm`'s `int` parameter; a missing setting is null, so the request answers 500.
+
+<a id="fn-td12"></a>
+**td12** — to drive: as the Journal Manager on "Metadata", add a new keyword by Enter and a suggested one by a click, press "Save" and, without a reload, record the chips; add one more and save again; then reload and record them. Do the same with the second language's column open, and on OMP with a Thema category in Subjects. Code: `FieldControlledVocab.vue`'s `value` watcher fetches the suggestions again when the value changes from outside and keeps only chips found among them; a value equal to the last one is skipped.
+
+<a id="fn-td13"></a>
+**td13** — to drive: with "Permissions" ticked on the Author's assignment (ticked already on OPS), as the Author save "Title & Abstract" on an unpublished single version; as the manager publish it on screen, tick the Author's "Permissions" again, and press "Create New Version"; as the Author open version 1 and version 2 from "All Versions", on "Title & Abstract", "Metadata" and "Contributors": record Save (or the Contributors page's buttons), the banner, and whether typed text survives a reload. Code: note b. "Publish" on screen, not a seed: the seed leaves the box as it was.
+
+<a id="fn-td14"></a>
+**td14** — to drive: a user who is the submission's Author and also assigned to it as Editor, and a second one also assigned as Section Editor (OPS: Preprint Server Manager, Moderator), opens it from the editorial dashboard and from My Submissions, before and after the manager publishes it: record Save on "Title & Abstract" in each view and what a reload shows. Code: note b (the client's Author clause looks at the active stage's roles and does not ask for others).
+
+<a id="fn-td15"></a>
+**td15** — to drive: with "Permissions" ticked on the Author's assignment, as the manager publish on screen and record the box in the Author's "Edit Assignment"; "Unpublish" ("Unpost"), then as the Author open "Title & Abstract": Save, banner or notice; tick the box as the Journal Manager and as an Editor and record the Author's Save. The same after scheduling (OJS an issue not yet published; OMP a future "Date Published", OPS a future "Date Posted") and "Unschedule". A Section Editor's "OK" on that window saves nothing (Stage participants A1). Code: note j.
+
+<a id="fn-td16"></a>
+**td16** — to drive: as the Journal Manager, on a submission with two versions, type into Title and, without saving, each time afresh: choose the other version in "All Versions", press the panel's close button, reload, open "Metadata", publish, press "Create New Version" and "Yes": record any question asked and the title found on return. Seen on this version in the workflow screen's and the publishing checks (`lines/stable-3_5_0/shared/playwright/checks/U24-stable-3_5_0/K4/k4.js`; `lines/stable-3_5_0/shared/playwright/checks/U24-stable-3_5_0/K3/k3.js`, `PHASES=leave`). Code: note c.
+
+<a id="fn-td17"></a>
+**td17** — to drive: with Settings › Distribution › License "Copyright Holder" at "Author", a submission with contributors Alice and Ben as Author and Cleo as Translator, in that order: record the sentence under Copyright Holder, publish, and record the stored holder and the item page's line. Again with "Show role title in contributor list" unticked on Author (Settings › Users & Roles › Roles), and with the order Alice, Cleo, Ben. All three apps (OPS with the author-level roles it has). Record the box's state on a fresh context. Code: f-a11.
+
+<a id="fn-td18"></a>
+**td18** — to drive: on a context whose primary language is English, "Copyright Holder" at "Author", publish an item submitted in French: record Copyright Holder on "Permissions & Disclosure" in both language columns, the copyright line on the item's page in English and French, and the "DC.Rights" lines in the page's source; the MARC21 record in OAI-PMH (OJS, OPS). Control: "Copyright Holder" at "Journal". Seen on this version in the search-engine metadata checks (`lines/stable-3_5_0/shared/playwright/checks/U20-stable-3_5_0/K3/k3.js`). Code: note h.
+
+<a id="fn-td19"></a>
+**td19** — to drive: OJS, "Copyright Year" at "Use the issue's publication date": publish one article in a published issue dated 2025, one scheduled in an unpublished issue whose issue is then published, and one in a published issue whose "Date Published" was emptied in "Edit" › "Issue Data", if the window lets it: record Copyright Year on "Permissions & Disclosure" after each. Code: note h.
+
+<a id="fn-td20"></a>
+**td20** — to drive: as the Journal Manager (all three apps), one submission with one version: record the line "Current Submission Language" and "Change" on "Title & Abstract" and on a stage screen while unpublished, published, unpublished again, and after "Create New Version" on a published one. Code: note i.
+
+<a id="fn-td21"></a>
+**td21** — to drive: on a two-language context, schedule an article (an issue not yet published), a book (a future "Date Published") and a preprint (a future "Date Posted"); as the manager press "Change" on "Title & Abstract", pick the other language, fill the boxes, "Confirm": record the status before and after, any notice, and the language after a reload. Code: f-a5.
+
+<a id="fn-td22"></a>
+**td22** — to drive: Tools › Permissions › "Reset Article Permissions" on a context holding an in-review item, a declined one, a published one, one published and unpublished again, and a scheduled one (OJS at each "Copyright Year" basis): record Copyright Year on each item's "Permissions & Disclosure" afterwards. Code: f-a2.
+
+<a id="fn-td23"></a>
+**td23** — to drive: on a context with English (primary) and French, "Copyright Holder" at "Journal" with the journal's name filled in both, publish an item; set "Author", run the reset: record Copyright Holder in both columns and the item page's copyright line in both languages; then the same with "Custom copyright statement" typed in English only. Walked on this version for the issue report ([docs/issues/pkp-lib-10475-reset-permissions-keeps-other-language-holder.md](../../../../docs/issues/pkp-lib-10475-reset-permissions-keeps-other-language-holder.md)). Code: note k, f-a11.
+
+<a id="fn-td24"></a>
+**td24** — to drive: signed out, open a published article, book and preprint with a data availability statement and a license, and one with neither: record the "Data Availability Statement" heading and text, its place against "License", and that no funding statement block shows. Code: note l.
+
+<a id="fn-td25"></a>
+**td25** — to drive: tick "Enable data availability statement metadata", save, type and save a statement on the submission's "Metadata" page, publish; untick the setting: record the field gone from "Metadata", the side menu's pages before and after, the block on the item's page, and the text back in the field once the setting is ticked again. Code: note f.
+
+<a id="fn-td26"></a>
+**td26** — to drive: as the Site Administrator, "Login As" a Journal Manager and save "Title & Abstract": record the new row of the Activity Log, its "User" and its text. The log's own checks drove such rows on this version (Submission activity log & notes, Rule 4b). Code: note c.
+
+<a id="fn-td27"></a>
+**td27** — to drive: as the manager (all three apps), open Settings › Workflow › Submission › "Metadata": record the headings in order, the "Publisher ID" boxes' labels, and that no Plain Language Summary, Funding Statement, Funders, Data Citations or Article Number stands there; tick each "Publisher ID" box alone and record whether "Metadata" of a submission shows the field. Code: `PKPMetadataSettingsForm.php`, each app's `MetadataSettingsForm.php`.
+
+<a id="fn-td28"></a>
+**td28** — to drive: with every metadata item at "Ask the author…", as the Author open the wizard: record the fields of "Details" and of "For the Editors" ("For Readers" on OPS), the data availability statement's place, and that no plain language summary is asked. Code: the wizard's own spec, its Rule 13 and notes.
+
+<a id="fn-td29"></a>
+**td29** — to drive: OJS and OMP with the URN plugin on and an identifier pattern set: open "Identifiers" in the "Publication" group: record its fields, and that Publisher ID is on "Metadata" and not there. Code: `PKPPublicationIdentifiersForm.php` adds the plugins' fields only.
+
+<a id="fn-td30"></a>
+**td30** — to drive: as the manager (all three apps), in "License Terms", Abstract, "Page Footer" and, on OJS and OMP, "Competing Interests" under Reviewer Guidance: type "Existing text. " with the ending space, press "Bold", type "word"; again without the ending space; again in a box opened with saved text in it; again in an empty box: record the text in the box each time and after Save. *Announcements* A25 records a press before typing in any box that holds text; record whether the space matters here. Code: f-a25.
+
+<a id="fn-td31"></a>
+**td31** — to drive: OPS with the interface in French (Canada): the Author's "Titre et résumé", "Métadonnées" and "Références" pages of a posted preprint, and the manager's "Permissions & Disclosure" page before and after posting: record the banner and the two descriptions; the same on OJS and OMP as the control. Code: f-ops3.
+
+## Reference — entry points & surfaces
+
+| Entry | Path | Atom |
+|-------|------|------|
+| "Title & Abstract" page | workflow screen → Publication → Title & Abstract | AFFW-395 |
+| "Metadata" page (+ empty message) | workflow screen → Publication → Metadata | AFFW-397 · AFFW-430 |
+| Data availability statement | workflow screen → Publication → Metadata; it has no page of its own | AFFW-400 (the page: absent) |
+| "Permissions & Disclosure" page | workflow screen → Publication → Permissions & Disclosure (editorial roles) | AFFW-421 |
+| Published-version banner (editorial) | any Publication page of a published version | AFFW-379 |
+| Published-version banner (author) | any Publication page of a published version, author view | AFFW-380 |
+| "Current Submission Language" readout | every stage screen (link suppressed) | AFFW-281 |
+| "Change" button → Change Submission Language panel | Publication pages (editorial) → Change | AFFW-285 · AFFW-381 · AFFW-382 · AFFW-457 · AFFW-458 · AFFW-459 · VUE-085 |
+| Settings › Distribution › License form | Settings → Distribution → License | AFFM-090 |
+| Tools › Permissions › Reset permissions | Tools → Permissions → "Reset Article Permissions" | AFFM-163 (tab bar AFFM-161 and page ops ROUTE-018 belong to *Import & export*) |
+| License block on the landing page | published item's page | AFFR-065 (the data-availability block rides AFFR-063) |
+| Term suggestions API | `vocabs?vocab=…&locale=…&submissionId=…` | API-049 |
+| Publication forms API | `submissions/{id}/publications/{id}/_components/{titleAbstract,metadata,permissionDisclosure,changeLanguageMetadata}` + `PUT …/publications/{id}` + `PUT …/changeLocale` (the omnibus controller is *[Workflow screen & stage access](U24-workflow-screen-and-stage-access.md)*'s) | API-061 (OMP's `permissionDisclosure` re-registration; its `catalogEntry` component is *Catalog management*'s) |
+| Publication record shape | — | SET-019 (shared), SET-032 (OJS), SET-037 (OMP), SET-043 (OPS) |
+| Vocabulary browser modal | no such window: the term fields offer their list only | VUE-090 (waived: absent) |
+| "View All Submission Details" window | the reviewer's page, step 1 (*[Reviewer's review](U28-reviewers-review.md)*, its Rule 7, which owns it) | AFFW-711 (delegated to that spec) |
+
+## Reference — code anchors
+
+- `lib/pkp/api/v1/submissions/PKPSubmissionController.php` —
+  `editPublication()`, `changeLocale()`, `copyMultilingualData()`,
+  `getPublication{TitleAbstract,Metadata,License}Form()`,
+  `getChangeLanguageMetadata()`, `publishPublication()` (clears the
+  Author's flag, A4); OJS/OPS
+  `api/v1/submissions/SubmissionController.php`
+  (title/abstract section policy), OMP's (`permissionDisclosure`).
+- `lib/pkp/classes/components/forms/publication/{TitleAbstractForm,PKPMetadataForm,PKPPublicationLicenseForm}.php`,
+  OMP `classes/components/forms/publication/PublicationLicenseForm.php`,
+  `lib/pkp/classes/components/forms/submission/ChangeSubmissionLanguageMetadataForm.php`.
+- `lib/pkp/classes/publication/Repository.php` (`validate()`, `edit()`,
+  `publish()`), `lib/pkp/classes/submission/Repository.php`
+  (`canEditPublication()`, `resetPermissions()`), each app's
+  `classes/submission/Submission.php` (`_getContextLicenseFieldValue()`),
+  `lib/pkp/classes/submission/maps/Schema.php`
+  (`canChangeMetadata()`, behind the submission's
+  `canCurrentUserChangeMetadata`).
+- `lib/pkp/schemas/publication.json` + app overlays; `lib/pkp/schemas/context.json`
+  (metadata and license settings).
+- `lib/ui-library/src/pages/workflow/composables/useWorkflowPermissions.js`,
+  `useWorkflowConfig/workflowConfig{Editorial,Author}{OJS,OMP,OPS}.js`,
+  `useWorkflowNavigationConfig/*.js`;
+  `components/publication/{WorkflowPublicationForm,WorkflowPublicationEditWarning,WorkflowPublicationEditDisabled,WorkflowChangeSubmissionLanguage}.vue`;
+  `modals/WorkflowChangeSubmissionLanguageModal.vue` + store;
+  `components/Form/fields/{FieldControlledVocab,FieldText,FieldRichText,FieldRichTextarea}.vue`.
+- `lib/pkp/api/v1/vocabs/PKPVocabController.php` — term suggestions.
+- `lib/pkp/pages/management/PKPToolsHandler.php` +
+  `lib/pkp/templates/management/tools/{index,permissions}.tpl`.
+- `lib/pkp/classes/components/forms/context/{PKPLicenseForm,PKPMetadataSettingsForm}.php`
+  + each app's `LicenseForm.php` / `MetadataSettingsForm.php`.
+- `templates/frontend/objects/article_details.tpl` (OJS) /
+  `monograph_full.tpl` (OMP) / `preprint_details.tpl` (OPS) — reader
+  blocks (forked copies); `PKPApplication::getCCLicenseBadge()`.
