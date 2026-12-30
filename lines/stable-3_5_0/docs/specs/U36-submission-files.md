@@ -1,6 +1,6 @@
 ---
 name: submission-files
-status: draft
+status: verified
 ---
 
 # Submission files
@@ -102,8 +102,8 @@ record what each role is offered once the list is on screen. <sup>b</sup>
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | "Name the file (e.g., Manuscript; Table 1)" | Yes | Up to 255 characters. Arrives holding the uploaded file's own name, extension included. One box per language the journal accepts for submissions. With several, only the box of the submission's own language is in view, holding the name; the other languages' boxes show under it while a box of the field has the focus, each marked with its language. A journal with one such language shows one box (Settings bullet 5). Emptied, the save is refused: "This field is required." at the box, and the window stays open. A name of spaces alone is refused with nothing said: the box shows the old name again and the window stays open. "You must enter a file name for this file (English)" appears only later, after the wizard's "Cancel" or on the next page that loads ([→ Custom pages & blocks' A11](U09-custom-pages-and-blocks.md#a11)). <sup>d11</sup> <sup>v2</sup> |
-| "Description", "Creator (or owner) of file", "Publisher", "Source", "Subject", "Contributor or sponsoring agency", "Date", "Language" | No | Shown only when the file's component has "Supplementary Content" metadata (Settings bullet 1). Each takes one text per language, like the name, except "Date", which opens a calendar, and "Language". For a file saved with no date, "Edit a file" shows today's in "Date" ⚠ [A33](#a33). With two submission languages, the other language's "Description" box lies over the fields under it while "Description" has the focus, so a click on "Creator (or owner) of file" to "Language" lands in that box until "Description" is left. <sup>t</sup> <sup>v2</sup> |
-| "Caption", "Credit", "Copyright Owner", "Permission Terms" | No | Shown only when the file's component has "Artwork" metadata (Settings bullet 1). One text each, not per language. <sup>t</sup> <sup>v2</sup> |
+| "Description", "Creator (or owner) of file", "Publisher", "Source", "Subject", "Contributor or sponsoring agency", "Date", "Language" | No | Shown only when the file's component has "Supplementary Content" metadata (Settings bullet 1). Each takes one text per language, like the name, except "Date", which opens a calendar, and "Language". For a file saved with no date, "Edit a file" shows today's in "Date" ⚠ [A33](#a33). With two submission languages, the other language's "Description" box lies over the fields under it while "Description" has the focus, so a click on "Creator (or owner) of file" to "Language" lands in that box until "Description" is left. With one submission language a screen reader finds no name on "Description" to "Contributor or sponsoring agency" ⚠ [A36](#a36). <sup>t</sup> <sup>v2</sup> |
+| "Caption", "Credit", "Copyright Owner", "Permission Terms" | No | Shown only when the file's component has "Artwork" metadata (Settings bullet 1). One text each, not per language. A screen reader finds no name on any of the four [A36](#a36). <sup>t</sup> <sup>v2</sup> |
 | "Dependent Files" | — | A list shown under the fields for an HTML or XML file (Rule 11). <sup>u</sup> |
 
 **"More Information" › "Notes"** (Rule 14). <sup>v</sup>
@@ -1410,6 +1410,7 @@ Left out of the scenarios above, by reason:
   - A33 (today's date shown for a file saved with no date; Fields)
   - A34 (the "Edit {file name}" panel's own order of components; Fields)
   - A35 (the round's status and the Author's task after a cancelled revision or a rename; Side effects)
+  - A36 (the supplementary and artwork fields unnamed for a screen reader; Fields)
   - OJS1 ("Cancel" on a journal's new galley failing on the server; Rule 7a)
   - OPS2 (the Author's alerts and "Loading" on an HTML galley somebody else uploaded; Actors row 9)
   - the rows a cancelled revision leaves in "History" and in the Activity Log, a second pick's among them, and the "Download" that opens "404 Not Found" (Rules 9, 9b; Side effects): A6 of *Submission activity log & notes*; scenario 3 marks it
@@ -1462,6 +1463,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A31](#a31) | A file whose name has a space is saved with a plus sign in its place: "Figure renamed.pdf" as "Figure+renamed.pdf" | 🐞 | user-visible | — |
 | [A32](#a32) | On a site whose time zone is not UTC, the older file lists show a file's date one day off for part of the day | 🐞 | user-visible | — |
 | [A33](#a33) | "Edit a file" shows today's date for a file saved with no date | 🐞 | minor | — |
+| [A36](#a36) | The supplementary and artwork fields of a file have no name for a screen reader | 🐞 | minor | — |
 | [OJS1](#ojs1) | A journal editor's "Cancel" on a new galley's upload fails, and the galley goes out with a missing file | 🐞 | high · crash: server | — |
 | [OPS2](#ops2) | A preprint's Author gets two alerts and a "Dependent Files" stuck on "Loading" on an HTML galley somebody else uploaded | 🐞 | minor | — |
 | [A6](#a6) | Every file row's menu button is named "More Actions" alone, so a screen reader cannot tell the rows apart | ❓ | minor | — |
@@ -2085,6 +2087,24 @@ status does go back
 Question: should the status and the task change only for a file that
 arrives and stays? Lean: yes.
 Basis: probe, 2026-12-30. <sup>[f-a35](#fn-a35)</sup>
+
+<a id="a36"></a>
+**A36 — The supplementary and artwork fields of a file have no name for a screen reader** · 🐞 · minor.
+In the upload wizard's "2. Review Details", and in "Edit a file" {OJS OMP},
+a screen reader should name each box by the words shown with it. For these
+boxes it finds no name, because the words are not tied to the box:
+- "Description", "Creator (or owner) of file", "Publisher", "Source",
+  "Subject" and "Contributor or sponsoring agency", where submissions are
+  taken in one language. With two languages {OJS OMP} these six have their
+  names;
+- "Caption", "Credit", "Copyright Owner" and "Permission Terms".
+
+A screen reader user who moves through the boxes with Tab cannot tell one
+from another. "Date" and "Language" have their names, and so has "Name the
+file (e.g., Manuscript; Table 1)" with one submission language; with two
+{OJS OMP} its box is named by its language alone, "English" for example.
+The two drop-downs of step 1 have no name either ([A9](#a9)).
+Basis: test run and probe, 2026-12-30. <sup>[f-a36](#fn-a36)</sup>
 
 ### OJS
 
@@ -3207,9 +3227,9 @@ submissions from `POST scenarios/submission` with submitter `author.alex`
 (on the press `series: 'monographs'`, so the series' editors are assigned
 automatically as on the journal's section ART); 5, 6, 10, 13 and the second submission of 8
 on scratch contexts from `POST scenarios/context`; 11 on the seeded preprint
-server. The Journal Manager is `manager.maya`, the Editor `editor.diana`, the Section Editor
-`sectioneditor.ana` (assigned automatically), the Copyeditor
-`copyeditor.carla`, the Reviewer `reviewer.julia`, the Author `author.alex`.
+server. On the seeded contexts the Journal Manager is `manager.maya`, the Editor
+`editor.diana`, the Section Editor `sectioneditor.ana` (assigned
+automatically), the Reviewer `reviewer.julia`, the Author `author.alex`.
 Recipes: 1 — `files: [{file: 'article.pdf'}, {file: 'article.docx'}]`, read as `manager.maya` then
 `sectioneditor.ana`; the seeded files are numbered in the order given, so the
 Word file stands first. 2 — `files: [{file: 'article.pdf'}]`, as `manager.maya`. 3 —
@@ -3217,12 +3237,15 @@ Word file stands first. 2 — `files: [{file: 'article.pdf'}]`, as `manager.maya
 submitter's, so nobody renamed them; the rows "Cancel" leaves are counted, never
 read, since their number is a fault's. 4 — `files: [{file: 'article.pdf'},
 {file: 'notes.md', genre: 'Research Instrument'}, {file: 'article.docx'}]`
-(`'Prospectus'` on the press) beside a seed with no `files`. 5 — `files: [{file: 'article.html'},
-{file: 'article.pdf'}]`; the Activity Log is the workflow header's "Activity
-Log" window. 6 — `decisions: ['skipExternalReview']`, `files: [{file:
-'article.pdf', note: 'Check figure 2.'}]` (the note's writer reads "admin
-admin"), `participants: [{username: 'copyeditor.carla', role:
-'copyeditor'}]`; "Draft Files" starts empty since seeded submissions carry no
+(`'Prospectus'` on the press) beside a seed with no `files`. 5 — a scratch journal or press with throwaway
+`manager` and `author` users, the author as submitter,
+`files: [{file: 'article.html'}, {file: 'article.pdf'}]`; the Activity Log is the workflow header's "Activity
+Log" window. 6 — a scratch journal or press with throwaway `manager`, `author`
+and `copyeditor` users, the author as submitter,
+`decisions: ['skipExternalReview']`,
+`files: [{file: 'article.pdf', note: 'Check figure 2.'}]` (the note's writer reads
+"admin admin"), `participants: [{username, role: 'copyeditor'}]` with the throwaway
+copyeditor; "Draft Files" starts empty since seeded submissions carry no
 Copyediting files. 7 — `decisions: ['sendExternalReview']`, `participants:
 [{username: 'sectioneditor.ravi', role: 'sectionEditor'}]`, `files: [{file:
 'article.pdf'}, {file: 'notes.md', uploader: 'sectioneditor.ravi'}]`, and a
@@ -3330,7 +3353,11 @@ the refusal's text and then "undefined" (A27), before "Loading". Seen on this
 version again 2026-12-29 (note d2).
 Live-probed 2026-12-30 (OJS, OMP): the seven assistant roles, on every list of
 theirs (note e). OPS's one role of that level, "Editorial Board Member", belongs
-to no stage.
+to no stage. Test run 2026-12-30 (scenario 6; OJS, OMP): the refused `fetch-grid`,
+answered 200, also left "PHP Warning: foreach() argument must be of type
+array|object, null given" in the server's log, from
+`SubmissionEventLogGridHandler::authorize()`, which walks the reader's stages
+after the refusal has left them unset; the screen shows nothing of it.
 Issue report: [pkp-e2e#531](https://github.com/pkp/e2e/issues/531) ([docs/issues/U36-A3-assistant-file-history-keeps-loading.md](../../../../docs/issues/U36-A3-assistant-file-history-keeps-loading.md)).
 
 <a id="fn-a4"></a>
@@ -3754,6 +3781,29 @@ links and the upload wizard followed the tab.
 **f-a35** — Notes y and v17: `cancelFileUpload()` recomputes nothing on the round, and
 `saveMetadata()` deletes the authors' pending-revisions notifications whoever
 saves. Live-probed 2026-12-30 (OJS, OMP): note v17.
+
+<a id="fn-a36"></a>
+**f-a36** — Note t. `subLabel.tpl` points a multilingual field's label at the id
+"{field}-{language}-{number}", while `textInput.tpl` and `textarea.tpl` give the
+box that id only where the form has several languages, and "{field}-{number}"
+where it has one; "Date" and "Language" are not multilingual. The artwork fields'
+labels come from `formSection.tpl` with no `for`, since
+`submissionFileMetadataForm.tpl` names no field for them, so by the code the
+number of languages changes nothing there (read with one). With two languages the
+name's label points at the element around the box, the first id
+`FormBuilderVocabulary::smartyFBVFormSection()` finds, and the box is left with
+its placeholder, the language. The templates serve other older forms as well; only
+these windows were read. Test run 2026-12-30 (OJS, scenarios 1, 4 and 10): a
+search by name found no box "Description" in step 2 or in "Edit a file", and the
+accessibility snapshots held six unnamed text boxes, each followed by its words,
+beside the named "Name the file (e.g., Manuscript; Table 1)", "Date" and
+"Language". Live-probed 2026-12-30, accessibility snapshots, two runs or more
+each: the same six in step 2 (OJS, OMP; OPS on a new galley's file) and in "Edit a
+file" (OJS, OMP); the four artwork boxes unnamed in step 2 (an "Image" as a
+dependent file on OJS, OMP and OPS; "Table", "Figure", "Photo" and "Illustration"
+on OMP) and in "Edit a file" (OJS, OMP); with English and French as submission
+languages the six named and the name box "English", or "French (Canada)" on a
+French submission (OJS, OMP). A screen reader was not run.
 
 <a id="fn-ojs1"></a>
 **f-ojs1** — `PKPManageFileApiHandler::cancelFileUpload()` deletes the stored file and then its

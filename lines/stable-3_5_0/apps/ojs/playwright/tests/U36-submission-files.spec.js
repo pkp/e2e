@@ -30,7 +30,7 @@
  *   how many rows the two cancelled revisions left is not asserted.
  * - A10 of U17: S13 asserts that the API's download address gives no file,
  *   never its status or its words.
- * - A1, A4–A6, A8–A10, A13–A22, A24, A26, A28, A30, A31, A33–A35, OJS1: not
+ * - A1, A4–A6, A8–A10, A13–A22, A24, A26, A28, A30, A31, A33–A36, OJS1: not
  *   on these scenarios' paths. OPS1, OPS2: another app's territory.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster

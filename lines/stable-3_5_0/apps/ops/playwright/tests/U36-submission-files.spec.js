@@ -11,7 +11,7 @@
  * Spec: lines/stable-3_5_0/docs/specs/U36-submission-files.md
  *
  * Deliberately NOT covered (register IDs; the spec's Coverage section is the
- * record of everything else left out): A1–A22, A24–A35, OJS1, OPS2. S11
+ * record of everything else left out): A1–A22, A24–A36, OJS1, OPS2. S11
  * passes A5 (what "Current file" names on "Change File") and reads it
  * neither way.
  *
