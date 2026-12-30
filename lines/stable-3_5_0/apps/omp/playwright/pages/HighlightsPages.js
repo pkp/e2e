@@ -456,6 +456,32 @@ exports.HighlightPanel = class HighlightPanel {
             });
     }
 
+    /**
+     * Wait until `locator` is on the screen (`true`) or not (`false`: not in
+     * the page, not drawn, or kept for a screen reader only). The form keeps
+     * the summary's "Go to …" buttons, and the drop box while a picture
+     * shows, in a one-pixel `-screenReader` box, which Playwright's own
+     * visibility takes for visible.
+     */
+    async expectOnScreen(locator, onScreen) {
+        await expect
+            .poll(
+                () =>
+                    locator.evaluateAll((elements) =>
+                        elements.some((element) => {
+                            if (!element.checkVisibility({visibilityProperty: true})) {
+                                return false;
+                            }
+                            const hiding = element.closest('.-screenReader');
+                            const box = (hiding ?? element).getBoundingClientRect();
+                            return box.width > 1 && box.height > 1;
+                        })
+                    ),
+                {message: `${locator} on the screen`, timeout: T}
+            )
+            .toBe(onScreen);
+    }
+
     /** The footer's "Save". */
     saveButton() {
         return this.dialog().getByRole('button', {name: 'Save', exact: true});
@@ -535,7 +561,12 @@ exports.HighlightPanel = class HighlightPanel {
         return this.page.locator('input[type=file]').last();
     }
 
-    /** Drop a file the box accepts: bounded by the temporary-file upload answering. */
+    /**
+     * Drop a file the box accepts: bounded by the temporary-file upload
+     * answering and the preview showing.
+     *
+     * @param {string | {name: string, mimeType: string, buffer: Buffer}} filePath a file's path, or a file made in the test
+     */
     async uploadImage(filePath) {
         const uploaded = this.page.waitForResponse(
             (r) => /temporaryFiles/.test(r.url()) && r.request().method() === 'POST',
@@ -555,6 +586,11 @@ exports.HighlightPanel = class HighlightPanel {
 
     /** The drop box's "Drop files here to upload". */
     dropBox() {
+        return this.imageField().getByRole('button', {name: 'Drop files here to upload', exact: true});
+    }
+
+    /** The same button, by the name `main`'s tests use. */
+    dropPrompt() {
         return this.imageField().getByRole('button', {name: 'Drop files here to upload', exact: true});
     }
 
@@ -589,6 +625,11 @@ exports.HighlightPanel = class HighlightPanel {
         await expect
             .poll(async () => letters((await this.pictureError().textContent()) || ''), {timeout: T})
             .toBe(letters(text));
+    }
+
+    /** A file listed in the drop box, by its name. */
+    listedFile(name) {
+        return this.imageField().locator('.dz-preview').filter({hasText: name});
     }
 
     /** The preview picture. */
@@ -636,6 +677,27 @@ exports.HighlightPanel = class HighlightPanel {
     async saveRefused(summaryText) {
         await this.saveButton().click();
         await expect(this.errorSummary()).toContainText(summaryText, {timeout: T});
+        await expect(this.dialog()).toBeVisible();
+    }
+
+    /**
+     * Press "Save" with a picture the app refuses only then: bounded by the
+     * highlights API answering, `message` shows under "Image" and the panel
+     * stays open. The message is compared with whitespace left out, because
+     * the panel prints it one letter to a line (A11).
+     */
+    async saveRefusedPicture(message) {
+        const answered = this.page.waitForResponse(
+            (r) => /\/api\/v1\/highlights(\/\d+)?$/.test(r.url()) && r.request().method() === 'POST',
+            {timeout: T}
+        );
+        await this.saveButton().click();
+        await answered;
+        const error = this.fieldError(this.imageField());
+        await expect
+            .poll(async () => (await error.allTextContents()).map((text) => text.replace(/\s+/g, '')), {timeout: T})
+            .toContain(message.replace(/\s+/g, ''));
+        await this.expectOnScreen(error, true);
         await expect(this.dialog()).toBeVisible();
     }
 
