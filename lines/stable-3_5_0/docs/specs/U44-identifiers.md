@@ -1,6 +1,6 @@
 ---
 name: identifiers
-status: draft
+status: verified
 ---
 
 # Identifiers (publisher IDs & URN)
@@ -1391,9 +1391,10 @@ Left out of the scenarios above, by reason:
 - **Owned by another feature**:
   - the author view never listing "Identifiers" (Actors row 3;
     *Workflow screen & stage access*, scenario 7)
-  - a Layout Editor's empty "Publication" group while the submission is
-    at the Submission stage (Actors row 4; *Workflow screen & stage
-    access*, its A2)
+  - no "Publication" group in a Layout Editor's side menu until the
+    submission is in Production (Actors row 4; *Workflow screen & stage
+    access*, [→ the Publication tabs](U24-workflow-screen-and-stage-access.md#publication-tabs),
+    scenario 12)
   - the Author typing the Publisher ID on the Metadata page (Actors
     row 5; *Publication metadata*'s edit gate, scenario 3)
   - a journal's Author offered no "Edit" on a galley (Actors row 6;
