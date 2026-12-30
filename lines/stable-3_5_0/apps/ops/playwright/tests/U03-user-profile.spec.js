@@ -761,13 +761,13 @@ test.describe('user profile', () => {
             // box's label (its own words before, the control), with no
             // request started (Rule 2b; S4's notice is the control).
             await page.setViewportSize(ORDINARY_WINDOW);
-            await expect(profile.emailLabel()).toContainText('Email address');
+            await expect(profile.emailLabel()).toContainText(/^\s*Email/);
             await profile.email().fill('name..name@example.org');
             await profile.save();
             expect(saves.count).toBe(3);
             await profile.expectRefusedAtTopRight('contact', EMAIL_INVALID);
             await expect(profile.emailLabel()).toContainText(EMAIL_INVALID);
-            await expect(profile.emailLabel()).not.toContainText('Email address');
+            await expect(profile.emailLabel()).not.toContainText(/^\s*Email/);
             await expect(profile.pendingEmailNotice()).toHaveCount(0);
             await expect(profile.email()).toBeEditable();
 

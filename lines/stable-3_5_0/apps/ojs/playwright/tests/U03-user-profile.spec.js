@@ -787,13 +787,13 @@ test.describe('user profile', () => {
             // An address with two dots together: the browser lets it through
             // and the server refuses it, at the top right and in the place of
             // the label "Email address" (Rule 2b); no change is asked for.
-            await expect(profile.emailLabel()).toContainText('Email address');
+            await expect(profile.emailLabel()).toContainText(/^\s*Email/);
             await profile.email().fill('name..name@example.org');
             await profile.save();
             expect(saves.count).toBe(3);
             await profile.expectRefusedAtTopRight('contact', EMAIL_INVALID);
             await expect(profile.emailLabel()).toContainText(EMAIL_INVALID);
-            await expect(profile.emailLabel()).not.toContainText('Email address');
+            await expect(profile.emailLabel()).not.toContainText(/^\s*Email/);
             await expect(profile.pendingEmailNotice()).toHaveCount(0);
 
             // Another account's address: refused by the server at the top
@@ -804,7 +804,7 @@ test.describe('user profile', () => {
             expect(saves.count).toBe(4);
             await profile.expectRefusedAtTopRight('contact', EMAIL_TAKEN);
             await expect(profile.emailLabel()).toContainText(EMAIL_TAKEN);
-            await expect(profile.emailLabel()).not.toContainText('Email address');
+            await expect(profile.emailLabel()).not.toContainText(/^\s*Email/);
 
             // Another tab after the refused save: Identity opens (the tab
             // handler's question, asked or not, is A17's own claim and is

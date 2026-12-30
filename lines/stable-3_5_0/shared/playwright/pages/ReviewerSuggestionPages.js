@@ -269,8 +269,9 @@ exports.ReviewerSuggestionWindow = class ReviewerSuggestionWindow {
         return this.dialog().getByRole('textbox', {name: /^Family Name/}).first();
     }
 
+    /** "Email address", or "Email" where the install resolves the twice-defined key `user.email` from user.po (U41 A19). */
     email() {
-        return this.dialog().getByRole('textbox', {name: /^Email address/}).first();
+        return this.dialog().getByRole('textbox', {name: /^Email/}).first();
     }
 
     orcid() {

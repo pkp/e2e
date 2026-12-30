@@ -396,7 +396,7 @@ test.describe('reviewer-suggestions', () => {
         await addWindow.saveButton().click();
         await expect(addWindow.errorSummary()).toHaveText(/Please correct 4 errors\./);
         await expect(addWindow.jumpToNextErrorButton()).toBeVisible();
-        for (const label of ['Given Name', 'Email address', 'Affiliation', 'Reasons for suggesting reviewer']) {
+        for (const label of ['Given Name', 'Email', 'Affiliation', 'Reasons for suggesting reviewer']) {
             await expect(addWindow.fieldError(label), label).toHaveText(REQUIRED);
         }
         await expect(addWindow.fieldErrors()).toHaveCount(4);
@@ -441,7 +441,7 @@ test.describe('reviewer-suggestions', () => {
             await expect(addSol.fieldError(label), label).toHaveText(REQUIRED);
         }
         await expect(addSol.fieldErrors()).toHaveCount(3);
-        await expect(addSol.fieldError('Email address')).toHaveCount(0);
+        await expect(addSol.fieldError('Email')).toHaveCount(0);
         await addSol.fill({
             givenName: sol.givenName,
             familyName: sol.familyName,
@@ -451,16 +451,16 @@ test.describe('reviewer-suggestions', () => {
         await expect(addSol.fieldErrors()).toHaveCount(0);
         await addSol.saveButton().click();
         await expect(addSol.pageNotice(NOT_SAVED)).toBeVisible();
-        await expect(addSol.fieldError('Email address')).toHaveText('This is not a valid email address.');
+        await expect(addSol.fieldError('Email')).toHaveText('This is not a valid email address.');
         await expect(addSol.fieldErrors()).toHaveCount(1);
         await expect(addSol.errorSummary()).toHaveText(/Please correct one error\./);
 
         // Kay's address in the same window: the message clears, "Save" is
         // refused, the panel keeps two.
         await addSol.email().fill(kay.email);
-        await expect(addSol.fieldError('Email address')).toHaveCount(0);
+        await expect(addSol.fieldError('Email')).toHaveCount(0);
         await addSol.saveButton().click();
-        await expect(addSol.fieldError('Email address')).toHaveText('The email has already been taken.');
+        await expect(addSol.fieldError('Email')).toHaveText('The email has already been taken.');
         await expect(step.entries()).toHaveCount(2);
 
         // The author's own address: accepted, a third entry.

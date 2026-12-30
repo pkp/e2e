@@ -364,7 +364,7 @@ test.describe('reviewer-suggestions', () => {
         await addWindow.saveButton().click();
         await expect(addWindow.errorSummary()).toHaveText(/Please correct 4 errors\./);
         await expect(addWindow.jumpToNextErrorButton()).toBeVisible();
-        for (const label of ['Given Name', 'Email address', 'Affiliation', 'Reasons for suggesting reviewer']) {
+        for (const label of ['Given Name', 'Email', 'Affiliation', 'Reasons for suggesting reviewer']) {
             await expect(addWindow.fieldError(label), label).toHaveText(REQUIRED);
         }
         await expect(addWindow.fieldErrors().filter({hasText: REQUIRED})).toHaveCount(4);
@@ -415,7 +415,7 @@ test.describe('reviewer-suggestions', () => {
             await expect(sol.fieldError(label), label).toHaveText(REQUIRED);
         }
         await expect(sol.fieldErrors()).toHaveCount(3);
-        await expect(sol.fieldError('Email address')).toHaveCount(0);
+        await expect(sol.fieldError('Email')).toHaveCount(0);
         await sol.fill({
             givenName: 'Sol',
             familyName: 'Self',
@@ -428,7 +428,7 @@ test.describe('reviewer-suggestions', () => {
                 'The form was not saved because 1 error(s) were encountered. Please correct these errors and try again.'
             )
         ).toBeVisible();
-        await expect(sol.fieldError('Email address')).toHaveText('This is not a valid email address.');
+        await expect(sol.fieldError('Email')).toHaveText('This is not a valid email address.');
         await expect(sol.errorSummary()).toHaveText(/Please correct one error\./);
 
         // Kay's address in the same window: the message clears, "Save" is
@@ -436,7 +436,7 @@ test.describe('reviewer-suggestions', () => {
         await sol.email().fill(kayEmail);
         await expect(sol.fieldErrors()).toHaveCount(0);
         await sol.saveButton().click();
-        await expect(sol.fieldError('Email address')).toHaveText('The email has already been taken.');
+        await expect(sol.fieldError('Email')).toHaveText('The email has already been taken.');
         await expect(sol.saveButton()).toBeDisabled();
         await expect(step.entries()).toHaveCount(2);
 

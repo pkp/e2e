@@ -541,3 +541,5 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   (`openWindow()`, `openTab()` in `shared/playwright/checks/U44-stable-3_5_0/K1/lib.js`).
 - **A press's masthead "Save"** sends nothing while its "Country" is empty, as it is on a seeded press: choose one first.
 - **A chapter's own page** is at `/catalog/book/{id}/chapter/{n}`; another ending shows the book page with no error.
+- **The label "Email address"** reads "Email" on some installs: `lib/pkp` defines `user.email` twice and the order of the locale
+  files on the disk picks one (`main`'s U41 A19). Match `/^Email/`, never the whole label; CI's machines show either.

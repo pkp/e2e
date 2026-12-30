@@ -774,13 +774,13 @@ test.describe('user profile', () => {
             // refused at the top right and where the label "Email address"
             // stood (Rule 2b), with no pending-change notice (S4 reads the
             // same notice after an accepted address).
-            await expect(profile.emailLabel()).toContainText('Email address');
+            await expect(profile.emailLabel()).toContainText(/^\s*Email/);
             await profile.email().fill('name..name@example.org');
             await profile.save();
             expect(saves.count).toBe(3);
             await profile.expectRefusedAtTopRight('contact', EMAIL_INVALID);
             await expect(profile.emailLabel()).toContainText(EMAIL_INVALID);
-            await expect(profile.emailLabel()).not.toContainText('Email address');
+            await expect(profile.emailLabel()).not.toContainText(/^\s*Email/);
             await expect(profile.pendingEmailNotice()).toHaveCount(0);
 
             // Another account's address: refused by the server at the top
