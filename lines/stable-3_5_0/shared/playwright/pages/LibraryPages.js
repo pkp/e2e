@@ -13,9 +13,9 @@
  * Surfaces:
  * - LibraryList — one legacy library grid (both libraries render the same
  *   grid shape): the heading, "Add a file" / "View Document Library" above
- *   it, the "Files" column, one group per type with its "No Items" line,
- *   a file row's name link (a download on the same page), its arrow and the
- *   strip under it with "Edit" and "Delete".
+ *   it, one group per type with its "No Items" line, a file row's name link
+ *   (a download on the same page), its arrow and the strip under it with
+ *   "Edit" and "Delete".
  * - SubmissionLibraryWindow — the workflow header's "Library" and the
  *   "Submission Library" window it opens (the header is the shared
  *   `WorkflowPage.js` frame's).
@@ -26,22 +26,23 @@
  * - LibraryFileWindow — "Add a file" and "Edit": the fields, the upload
  *   area ("Upload File" / "Change File", "Replace file" in "Edit"), the
  *   "File" lines, "Public Access" with its address, "OK" / "Cancel" and the
- *   window's close button.
+ *   window's other ways out (its close button, Escape, a press beside it).
  * - DeleteDialog — a row's "Delete" dialog.
  * - readAddress — a typed address read the way headless Chromium lets a test
  *   read it: an inline PDF turns into a download there, so the response's
- *   headers are the record of "opens in the browser tab" and its name.
+ *   headers are the record of "opens in the browser tab" and its name
+ *   (`expectOpensInTab`).
  *
  * DOM facts (lib/pkp grid templates, `LibraryFileForm`, `FormHandler.js`,
  * `PostAndRedirectRequest.js`; confirmed live 2026-09-24, tojs probe and
- * `.reports/U39/screen-notes.md` ccK1–ccK3):
+ * `.reports/U39/screen-notes.md` ccK1–ccK3; on 3.5 2026-12-30):
  * - a grid root is `div.pkp_controllers_grid`; its `.header` carries the
  *   list's `h4` (none on the Submission Library) and the `ul.actions`
  *   links; each type is a `tbody.category_grid_body` whose first row holds
  *   the type's `span.label`, followed by its placeholder
  *   `tbody.category_placeholder` ("No Items", hidden while the group has
  *   rows); a file row is `tr.gridRow` with the name link
- *   `a.pkp_linkaction_downloadFile` (class `pkp_linkaction_icon_<kind>`)
+ *   `a.pkp_linkaction_downloadFile`
  *   and, where the reader may change it, `a.show_extras` (screen-reader
  *   text "Settings") first; the strip is the next `tr.row_controls`;
  * - pressing a name posts, then points the page at the download and
@@ -57,11 +58,20 @@
  *   "Upload File" or "Change File"), `input[name=temporaryFileId]` filled
  *   once the upload is done, `input[name=publicAccess]` and the address in
  *   a `blockquote`; jQuery-validate refusals are `label.error` inside the
- *   field's `fieldset`.
+ *   field's `fieldset`;
+ * - "Add a file" and "Edit" opened from "View Document Library" are the
+ *   fourth window of the stack, and the element around that window carries
+ *   `aria-hidden="true"`: a plain role locator finds nothing in it, and an
+ *   absence read by role passes whatever it shows. `LibraryFileWindow`
+ *   therefore finds itself and its parts by CSS, visible ones only;
+ * - the "Files" column heading and the class naming a file's kind are in
+ *   the markup and drawn nowhere, so nothing here reads them.
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {waitForJQueryIdle, legacyAnswerApplied} = require('../support/legacy.js');
+const {motionEnded} = require('../support/motion.js');
+const {tabAddressWritten} = require('../support/vue-tabs.js');
 const {captureDownload, FORM_CHANGED_QUESTION, DELETE_QUESTION} = require('./SubmissionFilesPages.js');
 
 /** The question the browser asks when a changed window is closed (Rule 3b). */
@@ -90,6 +100,14 @@ exports.FORBIDDEN = FORBIDDEN;
 const FILE_REQUIRED = 'A library file is required. Please ensure that you have chosen and uploaded a file.';
 exports.FILE_REQUIRED = FILE_REQUIRED;
 
+/** The page notice of an "OK" pressed with a "Name" of blanks, in a context whose primary language is English (Fields "Name"). */
+const NAME_REQUIRED = 'A name is required for this library file. (English)';
+exports.NAME_REQUIRED = NAME_REQUIRED;
+
+/** What the upload area reads for a file with nothing in it (Fields "File"). */
+const FILE_SIZE_ERROR = 'File size error.';
+exports.FILE_SIZE_ERROR = FILE_SIZE_ERROR;
+
 /**
  * The page notices shown at the top right reading `text` (patterns.md
  * locator pitfall 14c: `.app__notifications .pkpNotification`, outside
@@ -99,8 +117,25 @@ exports.FILE_REQUIRED = FILE_REQUIRED;
  * @param {import('@playwright/test').Page} page
  * @param {string} text
  */
-exports.pageNotices = function pageNotices(page, text) {
+function pageNotices(page, text) {
     return page.locator('[role="status"].app__notifications .pkpNotification').filter({hasText: text, visible: true});
+}
+exports.pageNotices = pageNotices;
+
+/**
+ * The page notice reading `text` shows, once, after a refused "OK";
+ * `whileShown` reads the rest of the screen meanwhile; then the notice goes
+ * by itself, so the next "OK" is read against an empty corner.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} text
+ * @param {() => Promise<unknown>} [whileShown]
+ */
+exports.expectNoticeComesAndGoes = async function expectNoticeComesAndGoes(page, text, whileShown) {
+    const notice = pageNotices(page, text);
+    await expect(notice).toHaveCount(1, {timeout: 15_000});
+    await whileShown?.();
+    await expect(notice).toHaveCount(0, {timeout: 15_000});
 };
 
 const UPLOAD_REQUEST = /upload-?file/i;
@@ -189,7 +224,10 @@ async function pastCloseWindow(page) {
 }
 exports.pastCloseWindow = pastCloseWindow;
 
-/** The public address of a Publisher Library file (Rule 10a). */
+/**
+ * The public address of a Publisher Library file (Rule 10a; `contextPath`
+ * with a language segment, `{path}/en`, for Rule 10e's).
+ */
 exports.publicAddress = function publicAddress(baseURL, contextPath, fileId) {
     return `${baseURL}/index.php/${contextPath}/libraryFiles/downloadPublic/${fileId}`;
 };
@@ -202,9 +240,10 @@ function dispositionFileName(disposition) {
 exports.dispositionFileName = dispositionFileName;
 
 /**
- * Type `url` into `page` and read the answer: its status, type and
- * `Content-Disposition` (with the file name it names), and whether the
- * browser turned it into a download. Headless Chromium turns an inline PDF
+ * Type `url` into `page` and read the answer it ends on, past any redirect
+ * (to the Login page, to the address with its language): its address,
+ * status, type and `Content-Disposition` (with the file name it names), and
+ * whether the browser turned it into a download. Headless Chromium turns an inline PDF
  * into a download (`page.goto` then throws "Download is starting"), so a
  * file that "opens in the browser tab" is read from its response headers,
  * and a page (a "403 Forbidden") from the page itself, which the caller
@@ -214,7 +253,17 @@ exports.dispositionFileName = dispositionFileName;
  * @param {string} url an absolute address
  */
 exports.readAddress = async function readAddress(page, url) {
-    const responded = page.waitForResponse((r) => r.url() === url && r.request().isNavigationRequest(), {timeout: 30_000});
+    const typed = (/** @type {import('@playwright/test').Request} */ request) => {
+        let first = request;
+        for (let from = first.redirectedFrom(); from; from = first.redirectedFrom()) {
+            first = from;
+        }
+        return first.url();
+    };
+    const responded = page.waitForResponse(
+        (r) => r.request().isNavigationRequest() && !(r.status() >= 300 && r.status() < 400) && typed(r.request()) === url,
+        {timeout: 30_000}
+    );
     let downloaded = false;
     try {
         await page.goto(url);
@@ -227,6 +276,7 @@ exports.readAddress = async function readAddress(page, url) {
     const response = await responded;
     const headers = await response.allHeaders();
     return {
+        url: response.url(),
         status: response.status(),
         contentType: headers['content-type'] || '',
         contentLength: headers['content-length'] ? Number(headers['content-length']) : null,
@@ -234,6 +284,23 @@ exports.readAddress = async function readAddress(page, url) {
         fileName: dispositionFileName(headers['content-disposition']),
         downloaded,
     };
+};
+
+/**
+ * What `readAddress()` read is a PDF that opens in the browser tab rather
+ * than downloading: sent `inline`, as a PDF, whole; with `name`, the name it
+ * is saved under (Rule 10a).
+ *
+ * @param {Awaited<ReturnType<typeof exports.readAddress>>} answer
+ * @param {{size: number, name?: string}} file the served file's size in bytes, its saved name
+ */
+exports.expectOpensInTab = function expectOpensInTab(answer, {size, name}) {
+    expect(answer.contentType).toBe('application/pdf');
+    expect(answer.disposition).toMatch(/^inline\b/);
+    expect(answer.contentLength).toBe(size);
+    if (name) {
+        expect(answer.fileName).toBe(name);
+    }
 };
 
 // ---------------------------------------------------------------------------
@@ -275,14 +342,9 @@ exports.LibraryList = class LibraryList extends BasePage {
         return this.root().locator(':scope > .header').getByRole('link', {name: DOCUMENT_LIBRARY, exact: true});
     }
 
-    /** The column headers ("Files"). */
-    columnHeaders() {
-        return this.root().getByRole('columnheader');
-    }
-
-    /** The list has loaded: its column header shows. */
+    /** The list has loaded: its first group shows. */
     async expectLoaded() {
-        await expect(this.columnHeaders().first()).toBeVisible({timeout: 30_000});
+        await expect(this.groupLabels().first()).toBeVisible({timeout: 30_000});
         await waitForJQueryIdle(this.page);
     }
 
@@ -629,10 +691,15 @@ exports.PublisherLibraryTab = class PublisherLibraryTab extends BasePage {
         return new exports.LibraryList(this.page, this.panel());
     }
 
-    /** Select the tab: its list loads, headed with the tab's label. */
+    /**
+     * Select the tab: its list loads, headed with the tab's label, and the
+     * page's address ends in the tab's name (`#library`), an entry of its
+     * own for the browser's Back (Rule 3d).
+     */
     async select() {
         await this.tab().click();
         await expect(this.tab()).toHaveAttribute('aria-selected', 'true', {timeout: 30_000});
+        await tabAddressWritten(this.page, 'library');
         await this.list().expectLoaded();
         await expect(this.list().heading()).toHaveText(this.label, {timeout: 30_000});
     }
@@ -658,13 +725,20 @@ exports.LibraryFileWindow = class LibraryFileWindow extends BasePage {
         this.title = title;
     }
 
+    /** Every open window of this title (by CSS: see the DOM facts above). */
+    dialogs() {
+        return this.page
+            .locator('[role="dialog"]')
+            .filter({has: this.page.locator('h1', {hasText: exact(this.title)}), visible: true});
+    }
+
     /** The window (the last of its title: a stacked window's). */
     dialog() {
-        return this.page.getByRole('dialog', {name: this.title, exact: true}).last();
+        return this.dialogs().last();
     }
 
     heading() {
-        return this.dialog().getByRole('heading', {name: this.title, exact: true, level: 1});
+        return this.dialog().locator('h1', {hasText: exact(this.title)});
     }
 
     /** The library file form. */
@@ -702,7 +776,30 @@ exports.LibraryFileWindow = class LibraryFileWindow extends BasePage {
 
     /** "Name" in the primary language. */
     nameBox() {
-        return this.form().locator('input[name^="libraryFileName"]').first();
+        return this.nameBoxes().first();
+    }
+
+    /** Every box of "Name", the primary language's first; the others open while the field has the focus. */
+    nameBoxes() {
+        return this.form().locator('input[name^="libraryFileName"]');
+    }
+
+    /** "Name" in one form language, by its code. */
+    nameBoxIn(locale) {
+        return this.form().locator(`input[name="libraryFileName[${locale}]"]`);
+    }
+
+    /** Type into "Name" in place of what it holds; the caret stays in the box. */
+    async typeName(text) {
+        await this.nameBox().selectText();
+        await this.nameBox().pressSequentially(text);
+        await expect(this.nameBox()).toHaveValue(text);
+    }
+
+    /** Press the Tab key to leave "Name": only then does typed text count as a change (register A11). */
+    async leaveName() {
+        await this.nameBox().press('Tab');
+        await expect(this.nameBox()).not.toBeFocused();
     }
 
     /** "Type". */
@@ -730,7 +827,17 @@ exports.LibraryFileWindow = class LibraryFileWindow extends BasePage {
 
     /** "Description" in the primary language. */
     descriptionBox() {
-        return this.form().locator('textarea[name^="description"]').first();
+        return this.descriptionBoxes().first();
+    }
+
+    /** Every box of "Description" (as `nameBoxes()`). */
+    descriptionBoxes() {
+        return this.form().locator('textarea[name^="description"]');
+    }
+
+    /** "Description" in one form language, by its code. */
+    descriptionBoxIn(locale) {
+        return this.form().locator(`textarea[name="description[${locale}]"]`);
     }
 
     /** The upload area ("File" in "Add a file", "Replace file" in "Edit"). */
@@ -738,12 +845,14 @@ exports.LibraryFileWindow = class LibraryFileWindow extends BasePage {
         return this.form().locator('.pkp_controller_fileUpload').first();
     }
 
+    /** The area's one button while it reads "Upload File" (it holds both words and shows one). */
     uploadFileButton() {
-        return this.uploadArea().getByRole('button', {name: 'Upload File', exact: true});
+        return this.uploadArea().locator('button').getByText('Upload File', {exact: true}).filter({visible: true});
     }
 
+    /** The same button once it reads "Change File". */
     changeFileButton() {
-        return this.uploadArea().getByRole('button', {name: 'Change File', exact: true});
+        return this.uploadArea().locator('button').getByText('Change File', {exact: true}).filter({visible: true});
     }
 
     /**
@@ -762,29 +871,30 @@ exports.LibraryFileWindow = class LibraryFileWindow extends BasePage {
      * Choose a file in the upload area without waiting for its upload (an
      * upload `holdUploads()` keeps back stays "still uploading").
      *
-     * @param {string} file the file's path
+     * @param {string | {name: string, mimeType: string, buffer: Buffer}} file the file's path, or a file made here
      */
     async chooseFile(file) {
         await this.uploadArea().locator('input[type="file"]').setInputFiles(file);
     }
 
+    /** A row of "Edit"'s "File" section, by its label. */
+    fileRow(label) {
+        return this.form().locator('tr').filter({has: this.page.locator('td', {hasText: exact(label)}), visible: true});
+    }
+
     /** "Edit"'s "File" line value ("File Name", "File Size", "Date uploaded"). */
     fileLine(label) {
-        return this.form()
-            .getByRole('row')
-            .filter({has: this.page.getByRole('cell', {name: label, exact: true})})
-            .getByRole('cell')
-            .nth(1);
+        return this.fileRow(label).locator('td').nth(1);
     }
 
     /** "Edit"'s "Replace file" row (its upload area is `uploadArea()`). */
     replaceFileRow() {
-        return this.form().getByRole('row').filter({has: this.page.getByRole('cell', {name: 'Replace file', exact: true})});
+        return this.fileRow('Replace file');
     }
 
     /** "Public Access" (Publisher Library only). */
     publicAccessBox() {
-        return this.dialog().getByRole('checkbox', {name: 'Public Access', exact: true});
+        return this.form().locator('input[type="checkbox"][name="publicAccess"]');
     }
 
     /** The sentence over the address. */
@@ -798,12 +908,12 @@ exports.LibraryFileWindow = class LibraryFileWindow extends BasePage {
     }
 
     okButton() {
-        return this.form().getByRole('button', {name: 'OK', exact: true});
+        return this.form().locator('button.submitFormButton', {hasText: exact('OK')});
     }
 
     /** The "Cancel" at the foot (a link). */
     cancelLink() {
-        return this.form().getByRole('link', {name: 'Cancel', exact: true});
+        return this.form().locator('a.cancelButton', {hasText: exact('Cancel')});
     }
 
     /** The window's own message area at the top of the form (`#libraryFileUploadNotification`). */
@@ -813,12 +923,59 @@ exports.LibraryFileWindow = class LibraryFileWindow extends BasePage {
 
     /** The window's close button. */
     closeButton() {
-        return this.dialog().getByRole('button', {name: 'Close', exact: true}).first();
+        return this.dialog().locator('button', {hasText: exact('Close')}).first();
+    }
+
+    /** Press Escape where the caret is (never page-wide, patterns.md locator pitfall 3b). */
+    async pressEscape() {
+        await this.dialog().locator(':focus').press('Escape');
+    }
+
+    /** Press the page beside the window: the shaded part left of it. */
+    async pressBeside() {
+        await motionEnded(this.dialog());
+        const box = await this.dialog().boundingBox();
+        if (!box || box.x < 40) {
+            throw new Error(`pressBeside: no room beside the window (${JSON.stringify(box)})`);
+        }
+        await this.page.mouse.click(20, box.y + box.height / 2);
+    }
+
+    /**
+     * A way out of a changed window that asks (Rule 3b): the browser's own
+     * dialog comes up, once, with its question, and is answered. "Cancel"
+     * (`dismiss`) keeps the window open with `name` still in "Name"; "OK"
+     * (`accept`) closes it.
+     *
+     * @param {ReturnType<typeof import('./SubmissionFilesPages.js').recordBrowserDialogs>} dialogs the page's recorder
+     * @param {'close' | 'escape' | 'beside'} way
+     * @param {'dismiss' | 'accept'} answer
+     * @param {string} name what "Name" holds
+     */
+    async expectAsks(dialogs, way, answer, name) {
+        const before = dialogs.messages.length;
+        dialogs.answerNext(answer);
+        if (way === 'close') {
+            await this.closeButton().click();
+        } else if (way === 'escape') {
+            await this.pressEscape();
+        } else {
+            await this.pressBeside();
+        }
+        await expect.poll(() => dialogs.messages.length, {timeout: 30_000, message: `the browser asks (${way})`}).toBe(before + 1);
+        if (answer === 'accept') {
+            await this.expectClosed();
+        } else {
+            await expect(this.heading()).toBeVisible();
+            await expect(this.nameBox()).toHaveValue(name);
+        }
+        expect(dialogs.messages.slice(before)).toEqual([FORM_CHANGED_QUESTION]);
+        expect(dialogs.types.slice(before)).toEqual(['confirm']);
     }
 
     /** No window of this title is open. */
     async expectClosed() {
-        await expect(this.page.getByRole('dialog', {name: this.title, exact: true})).toHaveCount(0, {timeout: 30_000});
+        await expect(this.dialogs()).toHaveCount(0, {timeout: 30_000});
         await markClosed(this.page);
         await waitForJQueryIdle(this.page);
     }
