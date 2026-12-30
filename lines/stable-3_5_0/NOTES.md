@@ -469,3 +469,10 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   everywhere (U35's spec, Settings).
 - **A manager's own submission** has no "View" on the editorial dashboard; the editorial view opens by its address,
   `dashboard/editorial?workflowSubmissionId={id}`.
+- **A file line on the Activity Log** for a revision, a rename or a details save gives the name the file had before the change, and a
+  revision line's "Download" fetches the version that was replaced (U38's spec, Rules 6, 6a).
+- **"Login As" leaves no trace under "User"** on the Activity Log: an event line names the person signed in alone, with no
+  "(acting as …)"; an email line names the person acted as (U38's spec, Rule 4b).
+- **The submission's "Notes"** keep no fixed order: find a note by its text. A typed note counts as changed only once the cursor has left
+  the box, so type with the keyboard and press the heading before testing a question (U38's spec, Rules 10, 10d).
+- **`WorkflowPage` on a preprint server** needs `publicationGroup: 'Preprint'`; without it every publication step waits for "Publication: …".
