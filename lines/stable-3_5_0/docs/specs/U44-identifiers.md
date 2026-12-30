@@ -197,30 +197,32 @@ never has it, so it can be given neither identifier. <sup>e</sup> <sup>f</sup> <
    listed at all is the workflow screen's rule
    ([→ the Publication tabs](U24-workflow-screen-and-stage-access.md#publication-tabs)).
    <sup>b</sup> <sup>c</sup> <sup>t1</sup>
-8. **How a URN is made.** A URN is the prefix followed by a suffix, and
-   with "Check Number" ticked one more digit. The suffix comes from the
-   "URN Suffix" choice: <sup>b</sup>
-   - **Default patterns**: on a journal the journal's initials in lower
-     case, then ".v{volume}i{number}" of the article's issue, then
+8. **How a URN is made.** A URN is the prefix, a suffix and, with
+   "Check Number" ticked, one more digit. The "URN Suffix" choice gives
+   the suffix: <sup>b</sup>
+   - **Default patterns**: a journal's initials in lower case, then
+     ".v{volume}i{number}" of the article's issue, then
      ".{article number}", the submission's number atop its workflow page
      (not the version's), and for a galley ".g{galley number}", the last
      number in its "Downloads" link's address on the article's page (an
      issue alone ends after the issue part); on a press
      "{press initials}.{monograph number}", then ".c{chapter number}" for
      a chapter, ".{format number}" for a publication format and
-     ".{file number}" for a file, although the settings window announces
-     the format number before the file's ⚠ [OMP6](#omp6).
-   - **Own patterns**: the typed pattern, with the placeholders the
-     settings window lists: "%j" journal initials, "%v" volume, "%i"
-     issue number, "%Y" year, "%a" the article ID, "%g" the galley ID,
-     "%f" the file ID, "%p" page number, and "%x" "Custom Identifier",
-     which takes the item's publisher ID (a saved "%j.%x" gives
-     "…jpk.pid77"). The article's own URN fills neither "%g" nor "%f", a
-     monograph's neither "%c", "%f" nor "%s", and a placeholder typed
-     twice is filled once ⚠ [A18](#a18). A press's list differs and is
-     shown there; the example under it, "press%ppub%r", holds "%r", which
-     is not in the list, and a pattern typed from the example leaves "%r"
-     in the URN ⚠ [OMP8](#omp8).
+     ".{file number}" for a file, though the settings window announces
+     the format's before it ⚠ [OMP6](#omp6). The install gives these
+     numbers; the link address of the window's "Identifiers" tab
+     shows a chapter's after "chapterId=", a format's after
+     "representationId=". <sup>g</sup>
+   - **Own patterns**: the typed pattern, with the settings window's
+     placeholders: "%j" journal initials, "%v" volume, "%i" issue number,
+     "%Y" year, "%a" the article ID, "%g" the galley ID, "%f" the file
+     ID, "%p" page number, and "%x" "Custom Identifier", the item's
+     publisher ID (a saved "%j.%x" gives "…jpk.pid77"). The article's own
+     URN fills neither "%g" nor "%f", a monograph's neither "%c", "%f"
+     nor "%s", and a placeholder typed twice is filled once
+     ⚠ [A18](#a18). A press's list differs; the example under it,
+     "press%ppub%r", holds "%r", which the list lacks and a URN made from
+     it keeps ⚠ [OMP8](#omp8).
    - **Individual suffix**: typed item by item (Rules 10, 12).
 9. **The article's URN, pattern shape.** On the "Identifiers" page the
    URN box is greyed. While it is empty and every piece the pattern
@@ -398,15 +400,15 @@ never has it, so it can be given neither identifier. <sup>e</sup> <sup>f</sup> <
       "Item": a "Publication" row while "Articles" is ticked, and one row
       per galley ("Galley: {label}"), "Unassigned" with a warning sign
       where there is none.
-    - **A press**: the table also where a journal shows the one line
+    - **A press**: the table even where a journal has one line
       ⚠ [OMP4](#omp4): a "Publication" row while "Monographs" is ticked
       and, for each other ticked kind, one row per chapter ("Chapter:
-      {title}"), format ("Publication Format: {name}") and
-      production-ready file ("Files: {file name}"). The file rows are
-      those of every version ⚠ [OMP12](#omp12).
-    - **Nothing to list**: no table and no URN text, as on a press with
-      only "Publication Formats" ticked and no format, or a journal with
-      only "Galleys" ticked and no galley.
+      {title}"), format ("Publication Format: {name}") and file under a
+      format ("Files: {file name}"), one "Awaiting Approval" included.
+      File rows come from every version ⚠ [OMP12](#omp12).
+    - **Nothing to list**: no table or URN text, as on a press with only
+      "Publication Formats" ticked and no format, or a journal with only
+      "Galleys" and no galley.
 17a. **The issue is asked for before the URN is reported** {OJS}. On a
     version with no issue the publish button first opens "Select an issue
     to schedule for publication"
@@ -1947,10 +1949,10 @@ Basis: probe, 2026-12-30. <sup>f-omp11</sup>
 
 <a id="omp12"></a>
 **OMP12 — On a book's second version the publish window lists the first version's files again** · 🐞 · minor.
-An editor publishing a second version with two production-ready files
-reads four "Files: article.pdf" rows in the window's "URN" and "Item"
-table, and nothing tells the two versions' files apart. Chapters and
-formats are listed once.
+An editor publishing a second version with two files under its formats
+reads four "Files: article.pdf" rows in the window's table, and nothing
+tells the two versions' files apart. Chapters and formats are listed
+once.
 Basis: probe, 2026-12-30. <sup>f-omp12</sup>
 
 <a id="omp13"></a>
@@ -2168,9 +2170,9 @@ Live-probed 2026-12-30 (Actors rows 3–4; Fields, the "Identifiers" page;
 Rules 7, 9–11, 17, 19; K2 `def`, `own`, `cus`; K4 `art`, `table`; K5
 `ids`), OJS and OMP, OPS as control: as on 2026-09-24. A press's table read
 one "Publication" row with "Monographs" alone ticked, no such row without
-it, and one row per chapter, format (a remote one too) and production-ready
-file; with only "Publication Formats" ticked and no format there was no
-table (note q16).
+it, and one row per chapter, format (a remote one too) and file under a
+format, the files all "Awaiting Approval"; with only "Publication Formats"
+ticked and no format there was no table (note q16).
 
 <a id="fn-d"></a>
 **d** — The article's Publisher ID: `PKPMetadataForm` adds `FieldText
@@ -2337,7 +2339,10 @@ Proof", which stored `AssignPublicIdentifiersForm`'s URN with the box
 ticked. The Press Manager, Press Editor, Production Editor, a Site
 Administrator and an assigned Series Editor and Layout Editor got "Format
 Approval"; the Author's row offered no approval. "Approve Proof" was
-driven as the Press Manager.
+driven as the Press Manager. The "Identifiers" tab's link address held the
+number the URN in the tab ended in (Rule 8; K3 `def`, K4 `book`):
+`chapterId=71` beside `…pkp.455.c71`, `representationId=136` beside
+`…pkp.455.136`.
 
 <a id="fn-h"></a>
 **h** — Reader blocks: `ojs/templates/frontend/objects/article_details.tpl`
@@ -3296,7 +3301,7 @@ first, and the same step on a galley, an issue, a format and a file, saved.
 **f-omp12** — `URNPubIdPlugin::addPublishFormNotice()` collects the proof
 files by submission (`filterBySubmissionIds()`), not by version.
 Live-probed 2026-12-30 (Rule 17; K4 `table`), OMP: a second version with
-two production-ready files, four "Files: article.pdf" rows.
+two files under its formats, four "Files: article.pdf" rows.
 
 <a id="fn-f-omp13"></a>
 **f-omp13** — lib/pkp `classes/submissionFile/DAO.php` `deleteAllPubIds()`
