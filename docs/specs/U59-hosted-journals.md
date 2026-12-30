@@ -312,12 +312,13 @@ language too, where the journal's own primary language is expected
     ([Site settings](U60-site-settings.md#journal-redirect), Rule 8).
     <sup>n</sup>
 
-    The "none" end is read from the code, since the test installs
-    always keep the seeded journal enabled publicly: with none, the
-    list's place reads "There are no journals available." ("There are no
-    presses available.", "There are no servers available."), and the
-    Site Administrator who opens the site's address lands on Hosted
-    Journals instead. <sup>o</sup>
+    With none enabled publicly, a visitor who opens the site's address
+    gets the site's home page, and the Site Administrator lands on Hosted
+    Journals instead. In the list's place the home page then reads "There
+    are no journals available." ("There are no presses available.",
+    "There are no servers available."); these words are read from the
+    code, since the test installs always keep the seeded journal enabled
+    publicly. <sup>o</sup>
 20. **The list.** Below "About the Site" and the announcements
     ([Site settings](U60-site-settings.md), Rule 13), the heading
     "Journals" ("Presses", "Servers") tops one entry per journal enabled
@@ -389,7 +390,7 @@ describe, and the ones below change what this spec's screens do.
    the seeded journal alone on a freshly reset test install, more once
    scratch journals exist). Two or more: the site's home page shows the
    list (Rule 20). Exactly one: the site's address opens that journal
-   (Rule 19). None: Rule 19's "none" end, read from the code.
+   (Rule 19). None: Rule 19's "none" end.
 5. **"Journal redirect"** (Administration › Site Settings › "Site
    Setup" › "Settings"; blank). A journal chosen: the site's address
    opens it and the list cannot be reached (Rule 19).
@@ -1083,7 +1084,9 @@ way.
 Every settings and workflow form that shows "Please correct {n}
 errors." beside its "Save" has the same fault, so editors and journal
 managers meet it too. The button has gone to the first error since it
-was added in 2019.
+was added in 2019. On `main` it does not reach the first field either
+when that is a highlight's "Title"
+([Highlights A13](U11-highlights.md#a13)).
 Basis: probe, 2026-10-02. <sup>f-a6</sup>
 
 <a id="a7"></a>
@@ -1830,7 +1833,12 @@ returned.
 `getTargetContext()` sets `$hasNoContexts` and `IndexHandler::index()`
 redirects a site administrator to `admin/contexts`; the empty list's text
 is `site.noJournals` / `site.noPresses` / `site.noServers`. Reaching it
-needs the seeded journal disabled, which the checks never do.
+needs the seeded journal disabled, which the checks never do on the shared
+installs. Driven 2026-12-30 on a private copy of each app's install, every
+journal hidden in the database: the visitor got the site's home page with
+the highlights' carousel, the Site Administrator "Hosted Journals"; the
+list's words were not noted (kept script
+`shared/playwright/checks/U11/I1230/i1230.js`, `PART=site`).
 
 <a id="fn-td13"></a>
 **td13** — Live-probed 2026-09-27 (Rule 20; Settings bullets 2, 6),

@@ -415,8 +415,51 @@ const HighlightPanel = class HighlightPanel {
     }
 
     /**
+     * The refused file's entry while it is on the screen. While the field
+     * shows a picture, the drop box, the names in it and "Upload File" stay
+     * in the page in a screen-reader-only part 1px wide, where
+     * `toBeVisible()` still passes; this and the two below match nothing
+     * then.
+     */
+    refusedFileOnScreen() {
+        return this.imageField().locator('.dz-preview.dz-error:not(.-screenReader *)');
+    }
+
+    /** The drop box ("Drop files here to upload") while it is on the screen. */
+    dropBoxOnScreen() {
+        return this.imageField().locator('.dropzone:not(.-screenReader *)');
+    }
+
+    /** "Upload File" while it is on the screen. */
+    uploadButtonOnScreen() {
+        return this.imageField()
+            .locator('button:not(.-screenReader *)')
+            .filter({hasText: /^\s*Upload File\s*$/});
+    }
+
+    /**
+     * The message a picture refused at "Save" gets, under the preview (the
+     * same message is also in the screen-reader-only part).
+     */
+    pictureError() {
+        return this.imageField().locator('.pkpFieldError:not(.-screenReader *)');
+    }
+
+    /**
+     * The message under the picture reads `message`, whitespace ignored, so
+     * the read says nothing on how the lines break (A11).
+     */
+    async expectPictureError(message) {
+        const bare = (text) => text.replace(/\s+/g, '');
+        await expect(this.pictureError()).toBeVisible({timeout: T});
+        await expect.poll(async () => bare(await this.pictureError().innerText()), {timeout: T}).toBe(bare(message));
+    }
+
+    /**
      * Drop an image into the box, bounded by its temporary-file upload
      * answering OK, and wait for the preview.
+     *
+     * @param {string | {name: string, mimeType: string, buffer: Buffer}} filePath a file's path, or a file made in the test
      */
     async uploadImage(filePath) {
         const uploaded = this.page.waitForResponse(
@@ -432,7 +475,7 @@ const HighlightPanel = class HighlightPanel {
         return this.dialog.getByRole('button', {name: 'Save', exact: true});
     }
 
-    /** The error summary under the fields, above "Save" (`.pkpFormErrors`). */
+    /** The error summary at the foot of the panel, left of "Save" (`.pkpFormErrors`). */
     errorSummary() {
         return this.dialog.locator('.pkpFormErrors');
     }
@@ -466,6 +509,20 @@ const HighlightPanel = class HighlightPanel {
         await expect(this.errorSummary()).toContainText(summary, {timeout: T});
         await expect(this.dialog).toBeVisible();
         await expect(this.saveButton()).toBeDisabled();
+    }
+
+    /**
+     * Press Save on a highlight the server refuses: bounded by the
+     * highlights API's refusal; the panel stays open.
+     */
+    async saveRefusedByServer() {
+        const answered = this.page.waitForResponse(
+            (r) => /\/api\/v1\/highlights(\/\d+)?$/.test(r.url()) && r.request().method() === 'POST',
+            {timeout: T}
+        );
+        await this.saveButton().click();
+        expect((await answered).status(), 'the save is refused').toBe(400);
+        await expect(this.dialog).toBeVisible();
     }
 
     /** The panel's close control (the button whose screen-reader text is "Close"). */

@@ -9,10 +9,16 @@
  * Spec: docs/specs/U11-highlights.md
  *
  * Deliberately NOT covered (register IDs; a 🐞 is never asserted as the
- * contract, a ❓ is parked): A1 🐞, A3 🐞, A4 🐞, A5 🐞 (3.5 only; on `main`
- * S4 saves, edits and deletes a site highlight, the site's "Save Order" is
- * not driven), A10 🐞, A11 🐞, A12 🐞, A2 ❓, A6 ❓, A8 ❓, A9 ❓. The spec's
- * Coverage section records everything else left out.
+ * contract, a ❓ is parked): A1 🐞, A3 🐞, A4 🐞 (S1 closes an edit with
+ * "URL" and "Alternate text" changed, which are dropped; the unsaved
+ * "Title", "Description" and "Button Label" that stay are not driven),
+ * A5 🐞 (3.5 only; on `main` S4 saves, edits and deletes a site highlight,
+ * the site's "Save Order" is not driven), A10 🐞, A11 🐞 (S1 meets the
+ * refused picture on "Add Highlight", where nothing is lost, and reads its
+ * message with whitespace left out; the edit that loses the old picture,
+ * and the saves that fail after it, are not driven), A12 🐞, A13 🐞, OMP1 🐞,
+ * A2 ❓, A6 ❓, A8 ❓, A9 ❓, A14 ❓. The spec's Coverage section records
+ * everything else left out.
  *
  * Seeding: scenario endpoints only. Every scenario runs on its own
  * scratch press with throwaway accounts whose addresses carry app + test
@@ -30,19 +36,23 @@
  * changes, while the serial ones that do (U59, U60) run after this
  * project (footnote s4). Signed-out reads run in a second browser
  * context with an empty storage state (patterns.md parallel lesson 8).
- * The suite asserts the slide's `<img>` and its alternate text, not
- * the rendered picture (which loads on the test installs since the
- * 2026-11-06 drift sweep, footnote g). Every absence is a settled read paired with a
- * positive control taken the same way: the empty home page's missing
- * carousel against the carousel once a highlight exists, the refused
- * text file's silence against the PNG's upload request, the empty Tasks
- * panel against the panel once a seeded submission raises a task, the
- * mailbox silence bounded by a discussion email the test itself sends
- * to a throwaway author (A8, `pkpMail.expectNone`), the access-denied
- * page for the roles below the manager level against the manager's own
- * tab at the same address. Waits are event-based (highlights API
- * responses, the temporary-file upload, web-first assertions) — no
- * hard-coded sleeps. Everything runs in the parallel `omp` project.
+ * The suite asserts the slide's `<img>` and its alternate text; S1 tells
+ * the first picture from its replacement by their widths, 400 and 300
+ * pixels. No fixture is a JPEG, so the replacement is drawn in the browser,
+ * and "photo.jpg" is the PNG's bytes under that name (footnote s1). Every
+ * absence is a settled read paired with a positive control taken the same
+ * way: the empty home page's missing carousel against the carousel once a
+ * highlight exists, the refused text file's silence against the PNG's
+ * upload request, the listed "notes.txt" and the drop box off the screen
+ * against both on it, the unsaved edit's silent close against the panel
+ * read as the page's one window before it, the empty Tasks panel against
+ * the panel once a seeded submission raises a task, the mailbox silence
+ * bounded by a discussion email the test itself sends to a throwaway
+ * author (A8, `pkpMail.expectNone`), the access-denied page for the roles
+ * below the manager level against the manager's own tab at the same
+ * address. Waits are event-based (highlights API responses, the
+ * temporary-file upload, web-first assertions) — no hard-coded sleeps.
+ * Everything runs in the parallel `omp` project.
  */
 const path = require('node:path');
 const fs = require('node:fs/promises');
@@ -50,6 +60,7 @@ const {test: base, expect} = require('../support/fixtures.js');
 const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
 const {HighlightsTab, SiteHighlightsTab, HomeCarousel, websiteSettingsUrl} = require('../pages/HighlightsPages.js');
 const {TasksPanel} = require('../../../../shared/playwright/pages/NotificationsPages.js');
+const {drawnJpeg} = require('../../../../shared/playwright/support/pictures.js');
 
 const PK = 'publicknowledge';
 const PK_PREFIX = '/en';
@@ -58,6 +69,7 @@ const ACCESS_DENIED = 'The current role does not have access to this operation.'
 const REQUIRED = 'This field is required.';
 const REQUIRED_IN_ENGLISH = 'You must complete this field in English.';
 const REFUSED_TYPE = "You can't upload files of this type.";
+const REFUSED_PICTURE = 'There was an error uploading this image.';
 const PREVIEW_TEXT = 'Preview of the currently selected image.';
 const NOT_SAVED_3 =
     'The form was not saved because 3 error(s) were encountered. Please correct these errors and try again.';
@@ -76,6 +88,11 @@ const CONFERENCE = {
     buttonLabel: 'Register',
 };
 const CONFERENCE_ALT = 'Conference hall';
+const DESK_ALT = 'Registration desk';
+/** The widths, in pixels, of the PNG fixture and of the JPEG drawn to replace it. */
+const PNG_WIDTH = 400;
+const JPEG_WIDTH = 300;
+const OPEN_DAY = {title: 'Open day', url: 'https://example.org/open-day', buttonLabel: 'Visit'};
 const BOOKS = {title: 'New book series', url: 'https://example.org/books', buttonLabel: 'Browse'};
 
 /** A visitor's page: a second browser context with no session at all (parallel lesson 8). */
@@ -190,9 +207,11 @@ test.describe('Highlights (U11)', () => {
         await expect(home.block()).toHaveCount(0);
 
         // An empty save: the five fields, none marked required; "Save" with
-        // nothing filled is refused in place with the three "Go to …"
-        // buttons, "Jump to next error", the message under each of the
-        // three fields, and "Save" grayed out (Fields). The page notice: at
+        // nothing filled is refused in place with the message under each of
+        // the three fields, "Please correct 3 errors." and "Jump to next
+        // error" at the panel's foot, left of "Save", and "Save" grayed out;
+        // the three "Go to …" buttons are a screen reader's, off the screen
+        // ("Jump to next error" is the control; Fields). The page notice: at
         // that same "Save" the page's notice reads "The form was not saved
         // because 3 error(s) …" and goes again after a few seconds (the
         // panel's refusal, still on, is the control that it is the notice
@@ -207,10 +226,12 @@ test.describe('Highlights (U11)', () => {
         await panel.saveRefused('Please correct 3 errors.');
         await expect(panel.pageNotice(NOT_SAVED_3)).toBeVisible();
         const summary = panel.errorSummary();
-        await expect(summary.getByRole('button', {name: `Go to Title: ${REQUIRED}`, exact: true})).toBeVisible();
-        await expect(summary.getByRole('button', {name: `Go to URL: ${REQUIRED}`, exact: true})).toBeVisible();
-        await expect(summary.getByRole('button', {name: `Go to Button Label: ${REQUIRED}`, exact: true})).toBeVisible();
-        await expect(summary.getByRole('button', {name: 'Jump to next error', exact: true})).toBeVisible();
+        await panel.expectOnScreen(summary.getByRole('button', {name: 'Jump to next error', exact: true}), true);
+        for (const field of ['Title', 'URL', 'Button Label']) {
+            const goTo = summary.getByRole('button', {name: `Go to ${field}: ${REQUIRED}`, exact: true});
+            await expect(goTo).toHaveCount(1);
+            await panel.expectOnScreen(goTo, false);
+        }
         await expect(panel.fieldError(panel.titleField())).toHaveText(REQUIRED);
         await expect(panel.fieldError(panel.urlField())).toHaveText(REQUIRED);
         await expect(panel.fieldError(panel.buttonLabelField())).toHaveText(REQUIRED);
@@ -249,9 +270,10 @@ test.describe('Highlights (U11)', () => {
 
         // The second highlight, with a picture: a text file is refused in
         // the box and nothing is sent (the refusal is the settled read;
-        // the PNG's upload request is the control); the PNG shows a
-        // preview (its description is "Preview of the currently selected
-        // image.") and an "Alternate text" box (Fields; Rules 4, 5, 10).
+        // the PNG's upload request is the control); the PNG's preview (its
+        // description is "Preview of the currently selected image.") and an
+        // "Alternate text" box take the place of the box and "notes.txt"
+        // (Fields; Rules 4, 5, 10).
         const notes = testInfo.outputPath('notes.txt');
         await fs.writeFile(notes, `Notes for ${tag}\n`);
         let uploads = 0;
@@ -267,24 +289,32 @@ test.describe('Highlights (U11)', () => {
         expect(uploads).toBe(0);
         // The refused file is listed in the box with "Remove file", and the
         // panel counts the refusal as a form error: "Please correct one
-        // error." with its "Go to Image: …" button and "Jump to next
-        // error" above "Save", "Save" and "Upload File" grayed out.
-        await expect(panel.imageField().getByText('notes.txt')).toBeVisible();
-        await expect(panel.imageField().getByText('Remove file').first()).toBeVisible();
+        // error." and "Jump to next error" left of "Save" (the "Go to
+        // Image: …" button is a screen reader's), "Save" and "Upload File"
+        // grayed out.
+        const removeNotes = panel.listedFile('notes.txt').getByRole('link', {name: 'Remove file', exact: true});
+        await panel.expectOnScreen(panel.listedFile('notes.txt'), true);
+        await panel.expectOnScreen(removeNotes, true);
         await expect(panel.errorSummary()).toContainText('Please correct one error.');
-        await expect(panel.errorSummary().getByRole('button', {name: `Go to Image: ${REFUSED_TYPE}`, exact: true})).toBeVisible();
-        await expect(panel.errorSummary().getByRole('button', {name: 'Jump to next error', exact: true})).toBeVisible();
+        await panel.expectOnScreen(panel.errorSummary().getByRole('button', {name: 'Jump to next error', exact: true}), true);
+        const goToImage = panel.errorSummary().getByRole('button', {name: `Go to Image: ${REFUSED_TYPE}`, exact: true});
+        await expect(goToImage).toHaveCount(1);
+        await panel.expectOnScreen(goToImage, false);
         await expect(panel.saveButton()).toBeDisabled();
-        await expect(panel.imageField().getByRole('button', {name: 'Upload File', exact: true})).toBeDisabled();
+        await expect(panel.uploadFileButton()).toBeDisabled();
+        await panel.expectOnScreen(panel.uploadFileButton(), true);
         await panel.uploadImage(PNG);
         expect(uploads).toBe(1);
-        // The picture clears both messages; the refused name stays listed.
+        // The picture clears both messages, and its preview stands in place
+        // of the box and the refused name.
         await expect(panel.errorSummary()).toHaveCount(0);
         await expect(panel.fieldError(panel.imageField())).toHaveCount(0);
         await expect(panel.preview()).toHaveAttribute('alt', PREVIEW_TEXT);
-        await expect(panel.altTextInput()).toBeVisible();
-        await expect(panel.imageField().getByText('notes.txt')).toBeVisible();
-        await expect(panel.imageField().getByText('Remove file').first()).toBeVisible();
+        await panel.expectOnScreen(panel.preview(), true);
+        await panel.expectOnScreen(panel.altTextInput(), true);
+        await panel.expectOnScreen(panel.listedFile('notes.txt'), false);
+        await panel.expectOnScreen(removeNotes, false);
+        await panel.expectOnScreen(panel.uploadFileButton(), false);
         await panel.altTextInput().fill(CONFERENCE_ALT);
         await panel.save();
         await expect(tab.titles()).toHaveText([CFP.title, CONFERENCE.title]);
@@ -298,18 +328,76 @@ test.describe('Highlights (U11)', () => {
         await expect(home.image(slide)).toHaveCount(1);
         await expect(home.image(slide)).toHaveAttribute('alt', CONFERENCE_ALT);
         await expect(home.image(home.slide(CFP.title))).toHaveCount(0);
+        await home.goNext(CONFERENCE.title);
+        await expect(home.image(slide)).toHaveJSProperty('naturalWidth', PNG_WIDTH);
+
+        // An edit closed without "Save": "URL" and "Alternate text" changed,
+        // then the close control: the panel goes with no warning, neither a
+        // window of the app's (the panel, read the same way just before, is
+        // the control) nor one of the browser's; reopened, both boxes read
+        // the saved values (Rule 6a).
+        panel = await tab.openEdit(CONFERENCE.title);
+        await expect(panel.urlInput()).toHaveValue(CONFERENCE.url);
+        await expect(panel.altTextInput()).toHaveValue(CONFERENCE_ALT);
+        await panel.urlInput().fill('https://example.org/other');
+        await panel.altTextInput().fill('Another hall');
+        await expect(panel.urlInput()).toHaveValue('https://example.org/other');
+        await expect(panel.altTextInput()).toHaveValue('Another hall');
+        await expect(page.getByRole('dialog')).toHaveCount(1);
+        const warnings = [];
+        const onWarning = (dialog) => {
+            warnings.push(dialog.message());
+            return dialog.accept();
+        };
+        page.on('dialog', onWarning);
+        await panel.close();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        page.off('dialog', onWarning);
+        expect(warnings).toEqual([]);
+        panel = await tab.openEdit(CONFERENCE.title);
+        await expect(panel.urlInput()).toHaveValue(CONFERENCE.url);
+        await expect(panel.altTextInput()).toHaveValue(CONFERENCE_ALT);
+
+        // The picture replaced: while the picture shows, the drop box and
+        // "Upload File" are off the screen; "Remove" takes the picture and
+        // its "Alternate text" box away and brings them back; a JPEG shows
+        // its preview; with its own alternate text typed and "Save", the
+        // second slide shows the new picture and that text (Rules 6, 10,
+        // 10a; what the box holds before the typing is A9's).
+        const jpeg = await drawnJpeg(page, {name: 'registration.jpg', width: JPEG_WIDTH});
+        await panel.expectOnScreen(panel.preview(), true);
+        await panel.expectOnScreen(panel.dropPrompt(), false);
+        await panel.expectOnScreen(panel.uploadFileButton(), false);
+        await panel.removeImageButton().click();
+        await expect(panel.preview()).toHaveCount(0);
+        await expect(panel.altTextInput()).toHaveCount(0);
+        await panel.expectOnScreen(panel.dropPrompt(), true);
+        await panel.expectOnScreen(panel.uploadFileButton(), true);
+        await panel.uploadImage(jpeg);
+        await expect(panel.preview()).toHaveJSProperty('naturalWidth', JPEG_WIDTH);
+        await panel.expectOnScreen(panel.preview(), true);
+        await panel.altTextInput().fill(DESK_ALT);
+        await panel.save();
+        await expect(tab.titles()).toHaveText([CFP.title, CONFERENCE.title]);
+        await home.goto(tag);
+        await expect(home.titles()).toHaveText([CFP.title, CONFERENCE.title]);
+        await home.goNext(CONFERENCE.title);
+        slide = home.activeSlide();
+        await expect(home.image(slide)).toHaveCount(1);
+        await expect(home.image(slide)).toHaveAttribute('alt', DESK_ALT);
+        await expect(home.image(slide)).toHaveJSProperty('naturalWidth', JPEG_WIDTH);
 
         // Edit: the panel opens filled, the picture previewed; "Remove"
         // clears it, "Restore Original" brings it back, "Remove" again,
         // a new title, "Save": the row reads the new title in place and
-        // the slide is text-only (Fields; Rules 6, 10).
+        // the slide is text-only (Fields; Rules 6, 10a).
         panel = await tab.openEdit(CONFERENCE.title);
         expect(await panel.readRich('title')).toBe(CONFERENCE.title);
         expect(await panel.readRich('description')).toBe(CONFERENCE.description);
         await expect(panel.urlInput()).toHaveValue(CONFERENCE.url);
         await expect(panel.buttonLabelInput()).toHaveValue(CONFERENCE.buttonLabel);
         await expect(panel.preview()).toHaveCount(1);
-        await expect(panel.altTextInput()).toHaveValue(CONFERENCE_ALT);
+        await expect(panel.altTextInput()).toHaveValue(DESK_ALT);
         await panel.removeImageButton().click();
         await expect(panel.preview()).toHaveCount(0);
         await panel.restoreImageButton().click();
@@ -344,6 +432,29 @@ test.describe('Highlights (U11)', () => {
         await expect(home.prev()).toBeHidden();
         await expect(home.next()).toBeHidden();
         await expect(home.pagination()).toBeHidden();
+
+        // A picture refused at "Save": the PNG's bytes named "photo.jpg"
+        // keep the "Add Highlight" panel open with the message under
+        // "Image", and nothing has been added: signed out, "Call for papers"
+        // is still alone; "Remove" and "Save" in the same panel add the
+        // highlight once, last and without a picture (Rules 4, 5, 10b).
+        const photo = testInfo.outputPath('photo.jpg');
+        await fs.copyFile(PNG, photo);
+        panel = await tab.openAdd();
+        await panel.fill(OPEN_DAY);
+        await panel.uploadImage(photo);
+        await panel.saveRefusedPicture(REFUSED_PICTURE);
+        await home.goto(tag);
+        await expect(home.titles()).toHaveText([CFP.title]);
+        await panel.removeImageButton().click();
+        await expect(panel.preview()).toHaveCount(0);
+        await panel.save();
+        await expect(tab.titles()).toHaveText([CFP.title, OPEN_DAY.title]);
+        await home.goto(tag);
+        await expect(home.titles()).toHaveText([CFP.title, OPEN_DAY.title]);
+        slide = home.slide(OPEN_DAY.title);
+        await expect(home.button(slide)).toHaveText(OPEN_DAY.buttonLabel);
+        await expect(home.image(slide)).toHaveCount(0);
 
         // Nothing else happens: the header's Tasks panel holds no task
         // after the saves and deletes (control: a seeded submission
@@ -528,9 +639,9 @@ test.describe('Highlights (U11)', () => {
         await expect(visitor).toHaveURL(CFP.url);
         await visitor.unroute('https://example.org/**');
 
-        // The second slide: "Next slide" shows the picture with its
-        // description, the headline, the text and "Register"; the second
-        // dot is the one on (Rules 4, 10).
+        // The second slide: back on the press's home page, "Next slide"
+        // shows the picture with its description, the headline, the text and
+        // "Register"; the second dot is the one on (Rules 4, 10).
         await home.goto(tag);
         await home.goNext(CONFERENCE.title);
         slide = home.activeSlide();

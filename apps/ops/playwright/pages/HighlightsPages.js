@@ -19,7 +19,8 @@
  *   one-line TinyMCE "Title", the TinyMCE "Description", the "URL" and
  *   "Button Label" boxes (one per form language), the "Image" dropzone with
  *   its preview, "Alternate text", "Remove" and "Restore Original", the
- *   language buttons at the top, the error summary and "Save".
+ *   language buttons at the top, and the foot with the error summary,
+ *   "Jump to next error" and "Save".
  * - SiteHighlightsTab — Administration › Site Settings › Site Setup ›
  *   Highlights: the same list panel on the site's own list (Rules 12, 13).
  * - pageNotice(page, text) — a page notice at the top right (the refused
@@ -392,6 +393,57 @@ const HighlightPanel = class HighlightPanel {
         return this.imageField().locator('input.pkpFormField--uploadImage__altTextInput');
     }
 
+    /** "Upload File" under the drop box. */
+    uploadFileButton() {
+        return this.imageField().getByRole('button', {name: 'Upload File', exact: true});
+    }
+
+    /**
+     * The part of the "Image" field that holds the drop box, the refused
+     * file's name and "Upload File". While a picture shows it stays in the
+     * page for a screen reader alone (`.-screenReader`, clipped to a pixel),
+     * which Playwright still counts as visible.
+     */
+    dropBoxArea() {
+        return this.imageField()
+            .locator('.pkpFormField--upload__control > div')
+            .filter({has: this.page.locator('.pkpFormField--upload__addFile')});
+    }
+
+    /**
+     * The empty drop box and "Upload File" are on screen, and no picture is.
+     * (With a refused file listed, the box shows its name in place of "Drop
+     * files here to upload".)
+     */
+    async expectDropBoxShown() {
+        await expect(this.preview()).toHaveCount(0);
+        await expect(this.altTextInput()).toHaveCount(0);
+        await expect(this.dropBoxArea()).not.toHaveClass(/-screenReader/);
+        await expect(this.dropBoxArea().getByText('Drop files here to upload', {exact: true})).toBeVisible();
+        await expect(this.uploadFileButton()).toBeVisible();
+    }
+
+    /** A picture and its "Alternate text" box stand in place of the drop box (Fields "Image"). */
+    async expectPictureInPlaceOfDropBox() {
+        await expect(this.preview()).toBeVisible();
+        await expect(this.altTextInput()).toBeVisible();
+        await expect(this.dropBoxArea()).toHaveClass(/-screenReader/);
+    }
+
+    /**
+     * The message under a picture the server refused at "Save" (Rule 10b).
+     * It is printed one letter to a line (A11), so the letters are compared
+     * without the spaces between them. The field carries a second copy
+     * beside the drop box, for a screen reader.
+     */
+    async expectPictureRefused(message) {
+        const shown = this.imageField().locator('.pkpFormField--upload__control > .pkpFieldError');
+        await expect(shown).toBeVisible({timeout: T});
+        await expect
+            .poll(async () => ((await shown.textContent()) || '').replace(/\s+/g, ''), {timeout: T})
+            .toBe(message.replace(/\s+/g, ''));
+    }
+
     removeButton() {
         return this.imageField().getByRole('button', {name: 'Remove', exact: true});
     }
@@ -409,9 +461,13 @@ const HighlightPanel = class HighlightPanel {
         return this.fieldError(this.imageField());
     }
 
-    /** The refused file's entry in the box (its name and a "Remove file" link). */
+    /**
+     * The refused file's entry in the box as the screen shows it (its name
+     * and a "Remove file" link). Once a picture stands in place of the box
+     * the entry is kept for a screen reader alone, and this finds none.
+     */
     refusedFile() {
-        return this.imageField().locator('.dz-preview.dz-error');
+        return this.imageField().locator('.dz-preview.dz-error:not(.-screenReader *)');
     }
 
     /**
@@ -432,14 +488,23 @@ const HighlightPanel = class HighlightPanel {
         return this.dialog.getByRole('button', {name: 'Save', exact: true});
     }
 
-    /** The error summary under the fields, above "Save" (`.pkpFormErrors`). */
+    /** The error summary beside "Save" at the foot of the panel (`.pkpFormErrors`). */
     errorSummary() {
-        return this.dialog.locator('.pkpFormErrors');
+        return this.dialog.locator('.pkpFormPage__footer .pkpFormErrors');
     }
 
-    /** A "Go to {field}: {message}" button of the summary. */
+    /**
+     * A "Go to {field}: {message}" button of the summary, which the screen
+     * does not show: it sits in the summary's screen-reader list
+     * (`ul.-screenReader`, clipped to a pixel).
+     */
     errorLink(text) {
-        return this.errorSummary().getByRole('button', {name: text, exact: true});
+        return this.errorSummary().locator('ul.-screenReader').getByRole('button', {name: text, exact: true});
+    }
+
+    /** "Jump to next error", drawn beside "Save". */
+    jumpButton() {
+        return this.errorSummary().getByRole('button', {name: 'Jump to next error', exact: true});
     }
 
     /**

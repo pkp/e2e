@@ -24,18 +24,21 @@ it is deleted. <sup>a</sup>
 ## Actors & permissions
 
 A highlight belongs either to one journal or to the site (Rule 1). The
-journal's list is managed on the journal's Website settings, which every
-role at the manager level reaches (Journal Manager, Editor and Production
-Editor: the roles whose Roles row reads "Journal Manager" for its
-permission level; a preprint server installs no Editor or Production
-Editor group, so there its manager alone); the site's list is managed on
-the Site Settings, which only the Site Administrator reaches, and only
-while the site hosts two or more journals (Rule 12). No role below the manager level has any highlights
-screen. Readers need no account. <sup>b</sup>
+journal's list is managed on the journal's Website settings. A role
+reaches them when it is at the manager level and permits changes to
+settings, as Journal Manager, Editor and Production Editor do on a new
+journal (a new preprint server has its manager alone). Both are read on
+Settings › Users & Roles › Roles: a role at the manager level has "Journal
+Manager" in the "Permission level" column ("Press Manager" on a press,
+"Manager" on a preprint server), and its "Edit" window has the box "Permit
+changes to Settings". The site's list is managed on the Site Settings,
+which only the Site Administrator reaches, and only while the site hosts
+two or more journals (Rule 12). No other role has any highlights screen.
+Readers need no account. <sup>b</sup> <sup>r</sup>
 
 | Action | Who may, and when |
 |--------|--------------------|
-| **See the journal's Highlights tab; add, edit, delete and reorder its highlights** | • Journal Manager, Editor and Production Editor of that journal, any time (on a preprint server its manager alone)<br>• Site Administrator working in the journal (the same tab, the same panel)<br>• Section Editor, Assistant, Author, Reviewer, Reader: no Website settings at all; the settings address answers the access-denied page <sup>b</sup> |
+| **See the journal's Highlights tab; add, edit, delete and reorder its highlights** | • Journal Manager, Editor and Production Editor of that journal (on a preprint server its manager alone), while the role permits changes to settings<br>• Site Administrator working in the journal (the same tab, the same panel)<br>• a manager-level role that does not permit changes to settings: no "Settings" in its menu; the settings address answers the access-denied page<br>• Section Editor, Assistant, Author, Reviewer, Reader, and Subscription Manager {OJS}: the same refusal <sup>b</sup> |
 | **See the site's Highlights tab; add, edit, delete and reorder the site's highlights** | • Site Administrator, on the Site Settings, only while the site hosts two or more journals (Rule 12): the tab, "Order" and "Add Highlight" are offered (on 3.5 no highlight can be saved or ordered there [A5](#a5))<br>• Journal Manager: never; the Site Settings are the administrator's alone <sup>b</sup> <sup>c</sup> |
 | **See the carousel** | • any visitor, signed in or not, on the journal's home page (its own highlights) while at least one highlight exists there, and on the site's home page while at least one site highlight exists (none can on 3.5 [A5](#a5)) (Rules 2, 3 and 13) <sup>j</sup> |
 | **Follow a slide's button** | • any visitor; the button opens the address typed into "URL", exactly as typed (Rule 4) ⚠ [A2](#a2) <sup>e</sup> |
@@ -43,22 +46,27 @@ screen. Readers need no account. <sup>b</sup>
 ## Fields & validation
 
 The "Add Highlight" and "Edit Highlight" side panels carry the same five
-fields and one "Save" button; no field is marked required on the panel. A
-save that fails validation is refused in place: the panel stays open,
-"Please correct one error." (or "Please correct {n} errors.") appears under
-the fields, above "Save", with a "Go to {field}: {message}" button per
-fault and a "Jump to next error" button, the message sits under the field,
-and "Save" is grayed out until every flagged box is changed. A notice on
-the page also reads "The form was not saved because {n} error(s) were
-encountered. Please correct these errors and try again." for a few
-seconds. "Title", "Description" and "Button Label" are entered per
-language when the form has more than one: a language button at the top
-of the panel shows the second language's boxes, labelled "{Field} in
-{language}" (Rule 11). With two form languages each of these boxes, in
-either language, carries a globe icon at its start (inside the left edge
-of "Button Label"); pointing at it shows "{n}/2 languages completed", and
-a screen reader hears the same, n being how many of the two languages are
-filled. <sup>d</sup> <sup>e</sup>
+fields and one "Save" button; no field is marked required on the panel.
+
+A save that fails validation is refused in place: the panel stays open and
+the message sits under each flagged field. At the foot of the panel,
+beside "Save", stand "Please correct one error." (or "Please correct {n}
+errors.") and a "Jump to next error" button, which scrolls the panel to
+the first flagged box but stops short of an empty "Title"
+⚠ [A13](#a13). A screen reader also meets one "Go to {field}: {message}"
+button per fault, which the screen does not show. "Save" is grayed out
+until every flagged box is changed. A notice on the page also reads "The
+form was not saved because {n} error(s) were encountered. Please correct
+these errors and try again." for a few seconds. <sup>d</sup> <sup>e</sup>
+
+"Title", "Description" and "Button Label" are entered per language when the
+form has more than one: a language button at the top of the panel shows the
+second language's boxes, labelled "{Field} in {language}" (Rule 11). With
+two form languages each of these boxes, in either language, carries a globe
+icon: at the left edge of "Title" and "Button Label", and under the text at
+the left on "Description". Pointing at it shows "{n}/2 languages
+completed", and a screen reader hears the same, n being how many of the two
+languages are filled. <sup>d</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
@@ -66,7 +74,7 @@ filled. <sup>d</sup> <sup>e</sup>
 | "Description" | no | Formatted text with bold, italic, superscript, subscript and a link control. Shown under the headline on the slide; an empty description leaves the slide with headline and button only <sup>d</sup> <sup>n</sup> |
 | "URL" | yes | Plain text under the hint "The full URL, including https://, for the button in the highlight." Any non-empty text is accepted and becomes the button's address as typed: nothing checks that it is a web address ⚠ [A2](#a2). Empty: "This field is required." <sup>e</sup> |
 | "Button Label" | yes, in the primary language | Short plain text under the hint "The label, such as Read More, for the button in the highlight."; the text on the slide's button. Empty: "This field is required." (the primary-language wording as for "Title") <sup>d</sup> <sup>e</sup> |
-| "Image" | no | An upload box ("Upload File"; "Drop files here to upload") that takes image files only. Any other file is refused and nothing is sent. Its name is listed in the box with a "Remove file" link and "You can't upload files of this type." under it, and the panel counts the refusal as a form error: "Please correct one error." with the button "Go to Image: You can't upload files of this type." and "Jump to next error" appear above "Save", and "Save" and "Upload File" are grayed out. A picture dropped in the box next uploads and clears both messages, while the refused name stays listed under the preview with its "Remove file" link. A file over the server's upload limit is likewise refused in the box, with "File is too big ({size}MiB). Max filesize: {limit}MiB.", and nothing is sent. A chosen image shows a preview (a screen reader hears it as "Preview of the currently selected image."; nothing is printed) and an "Alternate text" box under the guidance "Describe this image for visitors viewing the site in a text-only browser or with assistive devices. Example: "Our editor speaking at the PKP conference.""; "Remove" clears the image, "Restore Original" brings back the image the highlight had when the panel opened. Saved with the highlight; shown on the slide with the alternate text as the picture's description (Rule 10) <sup>g</sup> |
+| "Image" | no | An upload box ("Upload File"; "Drop files here to upload") that takes image files only. Any other file is refused and nothing is sent. Its name is listed in the box with a "Remove file" link and "You can't upload files of this type." under it, and the panel counts the refusal as a form error: "Please correct one error." and "Jump to next error" appear beside "Save", and "Save" and "Upload File" are grayed out. A picture dropped in the box next uploads and clears both messages; the screen then shows the picture in place of the box and the refused name. A file over the server's upload limit is likewise refused in the box, with "File is too big ({size}MiB). Max filesize: {limit}MiB.", and nothing is sent. A chosen image shows a preview (a screen reader hears it as "Preview of the currently selected image."; nothing is printed) and an "Alternate text" box under the guidance "Describe this image for visitors viewing the site in a text-only browser or with assistive devices. Example: "Our editor speaking at the PKP conference.""; "Remove" clears the image, "Restore Original" brings back the image the highlight had when the panel opened (Rule 10a). Some pictures are refused only at "Save" (Rule 10b). Saved with the highlight; shown on the slide with the alternate text as the picture's description (Rule 10) <sup>g</sup> |
 
 ## Rules & state
 
@@ -77,15 +85,24 @@ filled. <sup>d</sup> <sup>e</sup>
    site's own (on 3.5 they hold nothing, because no site highlight can be
    saved [A5](#a5)). <sup>a</sup> <sup>j</sup>
 2. **Where the carousel shows.** On the home page the carousel is the first
-   block under the header; below it come the homepage image, on a journal
-   the category list, the "About the Journal" / "About the Press" text and
-   the announcements, and on a preprint server the announcements, the
-   preprint list and the "About the Server" text (each of those blocks
-   shows only when its own setting is on). The site's home page has the
-   same place for the site's carousel, above the site's about text, the
-   announcements and the list of journals (seen on `main` 2026-11-05; on
-   3.5 no site highlight can be saved [A5](#a5)). No other page shows
-   highlights. <sup>j</sup>
+   block under the header. Below it come, in this order:
+   - on a journal, the homepage image, the category list, "About the
+     Journal", "Announcements", "Latest Publications" and "Current Issue";
+   - on a press, the homepage image, "About the Press", "Featured", "New
+     Releases" and "Announcements";
+   - on a preprint server, the homepage image, "Announcements", the
+     preprint search box, "Latest preprints" and "About the Server";
+   - last, on all three, the "Additional Content" text.
+
+   A preprint server's search box and "Latest preprints" always show; each
+   other block shows only while its own condition holds
+   ([Appearance & theming](U10-appearance-and-theming.md)). On a journal the
+   category list, "Latest Publications" and "Current Issue" each follow a
+   box under "Journal Content Organization" on Settings › Website ›
+   Appearance › Theme. The homepage image leaves this place for the header
+   while "Show the homepage image as the header background." is ticked on
+   that same tab. No other page shows highlights but the site's home page,
+   which shows the site's own (Rule 13). <sup>j</sup>
 3. **No highlights, no carousel.** While the list is empty the home page
    carries no carousel, no heading and no empty frame: the next block moves
    up. The list itself reads "No items found." <sup>j</sup>
@@ -108,16 +125,19 @@ filled. <sup>d</sup> <sup>e</sup>
 6. **Editing.** "Edit" on a row opens the "Edit Highlight" panel with the
    row's values filled in, the current image previewed. "Save" closes the
    panel and the row shows the new title in place; the slide changes on the
-   next load of the home page. Closing the panel without "Save", with its
-   close control, with Escape in "URL" or "Button Label" (in "Title" and
-   "Description" Escape does nothing) or with a click outside the panel,
-   shows no warning and saves nothing then, but the row shows the unsaved
-   title, "Edit" reopens the panel with it, and the next "Save", even one
-   changing another box, stores it; only a reload before editing again
-   puts the saved title back ⚠ [A4](#a4). Escape and the click
-   outside close "Add Highlight" with nothing saved, and leaving the page
-   closes either panel with no warning and nothing saved. <sup>a</sup>
-   <sup>d</sup>
+   next load of the home page. <sup>a</sup> <sup>d</sup>
+
+6a. **Closing a panel without "Save".** Either panel closes with its close
+   control, with Escape in "URL" or "Button Label" (in "Title" and
+   "Description" Escape does nothing) or with a click outside the panel.
+   No warning shows and nothing is saved then; leaving the page does the
+   same. After "Edit Highlight" is closed this way, a changed "URL" or
+   "Alternate text" is dropped. "Title", "Description" and "Button Label",
+   in each language, keep the unsaved text: the row shows the unsaved
+   title, "Edit" reopens the panel with all of it, and the next "Save",
+   even one changing another box, stores it. Only a reload before editing
+   again puts the saved text back ⚠ [A4](#a4). <sup>a</sup> <sup>d</sup>
+
 7. **Ordering position of a new highlight.** A new highlight always goes
    last, whatever ordering was saved before. <sup>i</sup>
 8. **Deleting.** "Delete" on a row opens the "Delete Highlight" dialog:
@@ -135,7 +155,9 @@ filled. <sup>d</sup> <sup>e</sup>
    nothing. "Save Order" saves the order shown and leaves ordering mode;
    the home page follows the saved order. On a list of more than 100
    highlights the list then shows only its first 100 rows until a reload
-   ⚠ [A12](#a12). <sup>i</sup>
+   ⚠ [A12](#a12). While the list holds a highlight whose replacement
+   picture was refused (Rule 10b), "Save Order" fails and saves only a part
+   of the moves ([A11](#a11)). <sup>i</sup>
 
 9a. **Leaving ordering mode without saving.** "Cancel" leaves ordering
    mode without saving ⚠ [A1](#a1): the rows stay where the arrows put
@@ -150,16 +172,30 @@ filled. <sup>d</sup> <sup>e</sup>
 
 10. **The image.** A saved image is kept as a file of the journal's (or the
     site's) public files, one per highlight, and shown on the slide with
-    the "Alternate text" as its description. On an edit, "Remove" then
-    "Save" deletes the file and leaves the slide text-only; uploading a new
-    image and saving puts the new picture in the old one's place, and
-    empties the "Alternate text" box on the way ⚠ [A9](#a9). A new
-    picture the app refuses at "Save" (a picture whose file name's
-    extension does not match the kind of picture it holds, such as a PNG
-    named "photo.jpg") should leave the old picture in place; instead the
-    old picture is deleted and the slide is left without one ⚠
-    [A11](#a11). A highlight's image is deleted with the highlight.
-    <sup>g</sup>
+    the "Alternate text" as its description. It is deleted with the
+    highlight. <sup>g</sup>
+
+10a. **Removing or replacing the image.** While the panel shows a picture,
+    the "Image" box offers "Remove" and no way to upload another. "Remove"
+    clears the picture together with its "Alternate text" box and brings
+    back the drop box and "Upload File"; on "Edit Highlight" "Restore
+    Original" then brings back the saved picture and its alternate text.
+    "Remove" then "Save" deletes the file and leaves the slide text-only.
+    "Remove", a new upload and "Save" put the new picture in the old one's
+    place; the new picture arrives with an empty "Alternate text" box
+    ⚠ [A9](#a9). <sup>g</sup>
+
+10b. **A picture refused at "Save".** PNG, JPEG, GIF and WebP pictures are
+    saved. The app refuses a picture of a type it does not store, such as a
+    BMP or an SVG, and one whose file name's extension does not match the
+    kind of picture it holds, such as a PNG named "photo.jpg": the panel
+    stays open with "There was an error uploading this image." under
+    "Image", printed one letter to a line. On "Add Highlight" nothing has
+    been added, and "Remove" and "Save" in the same panel add the highlight
+    once, without a picture. On "Edit Highlight" the old picture should
+    stay; instead it is deleted and the slide is left empty
+    ⚠ [A11](#a11). <sup>g</sup>
+
 11. **Languages.** The panel's text fields are entered in each language
     ticked under "Forms" on the journal's Languages settings; the site's
     panel offers every language the site has. Only the primary language is
@@ -172,8 +208,8 @@ filled. <sup>d</sup> <sup>e</sup>
     <sup>d</sup> <sup>l</sup>
 12. **The site's tab exists only on a multi-journal site.** The Site
     Settings show their "Highlights" tab (under "Site Setup") only while
-    the site hosts two or more journals; a site with exactly one journal
-    has no site-level highlights screen. The same rule hides the site's
+    the site hosts two or more journals, public or not; a site with exactly
+    one journal has no site-level highlights screen. The same rule hides the site's
     "Appearance", "Announcements" and "Plugins" tabs and the Site Setup
     side tabs "Settings", "Information" and "Navigation": a
     one-journal site shows only "Site Setup" with "Security", "Languages",
@@ -181,11 +217,15 @@ filled. <sup>d</sup> <sup>e</sup>
     <sup>c</sup>
 13. **The site's home page.** The site's highlights show on the site's
     own home page, the page that lists the hosted journals, as a carousel
-    above the list (on 3.5 none can be saved [A5](#a5)). That page opens
-    only on a site with two
-    or more journals and no "Journal redirect" set (Settings that modify
-    behavior); with one journal, the site address goes straight to that
-    journal's home and the site's home page is never shown. <sup>k</sup>
+    first under the header, above the site's about text, the announcements
+    and the list of journals (on 3.5 none can be saved [A5](#a5)). The
+    site's address opens that page while no "Journal redirect" is set
+    (Settings that modify behavior), except on a site where exactly one
+    journal is public ("Enable this journal to appear publicly on the
+    site" is ticked for it alone). There the address goes straight to that
+    journal's home, for visitors and the Site Administrator alike, however
+    many journals the site hosts, and the site's highlights show nowhere
+    ⚠ [A14](#a14). <sup>k</sup> <sup>r</sup>
 14. **Live at once, for everyone.** A highlight is public from the moment
     it is saved: there is no draft state, no publish step, no date range
     and no per-role visibility. <sup>a</sup> <sup>m</sup>
@@ -205,11 +245,16 @@ filled. <sup>d</sup> <sup>e</sup>
     highlights; OJS and OPS had none. The upgrade to 3.5 or later turns
     each spotlight it keeps (Rule 16a) into one of the press's highlights,
     in the spotlights' order. Each carries the spotlight's title and
-    description in every language the spotlight had them, "Read More" as
-    "Button Label" in every form language ("En lire davantage" in
-    French), and as "URL" the full address of a catalog page in English,
-    whatever language the visitor reads in. It has no picture when the
-    series or book it opens has none. <sup>q</sup>
+    description in every language the spotlight had them, and "Read More"
+    as "Button Label" in every form language ("En lire davantage" in
+    French). Its "URL" is the full address of a catalog page. On a press
+    that has English among two or more interface languages, that is the
+    page in English, whatever language the visitor reads in and whatever
+    the press's primary language; on a press with one interface language
+    the address names no language. Its picture is that of the series or the
+    book it opens: a series' image comes with an empty "Alternate text", a
+    book's cover with the cover's own. It has no picture when that series
+    or book has none. <sup>q</sup>
 
 16a. **Which spotlights the upgrade keeps** {OMP}. A book's spotlight
     should become a highlight that opens that book's page, and a series'
@@ -231,9 +276,9 @@ filled. <sup>d</sup> <sup>e</sup>
   editing, reordering or deleting a highlight. <sup>m</sup>
 - Nothing is written to any log by those actions (server files no screen shows; the footnote names them). <sup>m</sup>
 - The image is stored as a file in the journal's (or the site's) public
-  files directory, overwritten under the same name by a new upload, and
-  deleted when it is removed or the highlight is deleted (Rule 10).
-  <sup>g</sup>
+  files directory. A new upload replaces it, under the same name when the
+  new picture is of the same kind, and it is deleted when it is removed or
+  the highlight is deleted (Rules 10, 10a). <sup>g</sup>
 - Deleting a journal deletes its highlights and their images with it
   (*Hosted journals* owns the deletion). <sup>m</sup>
 
@@ -250,8 +295,8 @@ placement choice. Three settings owned elsewhere change what is seen: <sup>a</su
   on a preprint server; Site Settings › Site Setup › Settings; default
   blank, shown only on a multi-journal site). With a journal chosen, the
   site address opens that journal's home instead of the site's home page,
-  the page the site's highlights belong to (Rule 13); with the blank
-  choice saved again the site address opens the site's home page. *Site
+  the page the site's highlights belong to; with the blank choice saved
+  again the site address opens the site's home page as Rule 13 says. *Site
   settings* owns it. <sup>k</sup>
 - **"Forms"** column (Website settings › Setup › Languages; default: the
   primary language only). Each language ticked adds that language to the
@@ -294,12 +339,13 @@ address are in its footnote.
    - **An empty save**: press "Add Highlight": the "Add Highlight" panel
      opens with "Title", "Description", "URL", "Button Label" and "Image",
      none marked required; press "Save" with nothing filled: the panel
-     stays open, "Please correct 3 errors." appears under the fields above
-     "Save", with the buttons "Go to Title: This field is required.", "Go
-     to URL: This field is required." and "Go to Button Label: This field
-     is required." and a "Jump to next error" button, "This field is
-     required." sits under each of the three fields, and "Save" is grayed
-     out (Fields).
+     stays open, "This field is required." sits under "Title", "URL" and
+     "Button Label", "Please correct 3 errors." and a "Jump to next error"
+     button appear beside "Save" at the foot of the panel, and "Save" is
+     grayed out; a screen reader also meets the buttons "Go to Title: This
+     field is required.", "Go to URL: This field is required." and "Go to
+     Button Label: This field is required.", which the screen does not
+     show (Fields).
    - **The page notice**: at that same "Save", a notice on the page reads
      "The form was not saved because 3 error(s) were encountered. Please
      correct these errors and try again." for a few seconds (Fields).
@@ -318,19 +364,33 @@ address are in its footnote.
      "Register" in "Button Label"; drop a text file (notes.txt) in
      "Image": "notes.txt" is listed in the box with "Remove file" and
      "You can't upload files of this type." under it, "Please correct one
-     error." with "Go to Image: You can't upload files of this type." and
-     "Jump to next error" appear above "Save", "Save" and "Upload File"
-     are grayed out, and nothing is sent; drop a PNG picture instead:
-     "Please correct one error." and the message under the box are gone,
-     a preview appears ("Preview of the currently selected image." is its
-     description for a screen reader) with an "Alternate text" box, and
-     "notes.txt" is still listed under it; type "Conference hall" in
-     "Alternate text" and press "Save": "Annual conference" is the last
-     row; signed out, the
-     home page now has two slides, "Call for papers" first and "Annual
-     conference" last, with the "Previous slide" and "Next slide" arrows
-     and one dot per slide, and the second slide shows the picture with
-     "Conference hall" as its description (Fields; Rules 4, 5, 10).
+     error." and "Jump to next error" appear beside "Save" (a screen
+     reader also meets "Go to Image: You can't upload files of this
+     type."), "Save" and "Upload File" are grayed out, and nothing is
+     sent; drop a PNG picture instead: "Please correct one error." and the
+     message under the box are gone, and a preview of the picture ("Preview
+     of the currently selected image." is its description for a screen
+     reader) with an "Alternate text" box stands in place of the box and
+     "notes.txt"; type "Conference hall" in "Alternate text" and press
+     "Save": "Annual conference" is the last row; signed out, the home page
+     now has two slides, "Call for papers" first and "Annual conference"
+     last, with the "Previous slide" and "Next slide" arrows and one dot
+     per slide, and the second slide shows the picture with "Conference
+     hall" as its description (Fields; Rules 4, 5, 10).
+   - **An edit closed without "Save"**: press "Edit" on "Annual
+     conference", change "URL" to "https://example.org/other" and
+     "Alternate text" to "Another hall", and close the panel with its
+     close control: it closes with no warning; press "Edit" on the row
+     again: "URL" reads "https://example.org/conference" and "Alternate
+     text" reads "Conference hall" (Rule 6a).
+   - **The picture replaced**: in the panel just reopened press "Remove":
+     the picture and its "Alternate text" box are gone, and the drop box
+     and "Upload File" are back; drop a JPEG picture that looks different
+     from the first: its preview shows; type "Registration desk" in
+     "Alternate text" (the old text does not come back with a new picture
+     ⚠ [A9](#a9)) and press "Save": the panel closes; signed out, the home
+     page's second slide shows the new picture with "Registration desk" as
+     its description (Rules 6, 10, 10a).
    - **Edit**: press "Edit" on "Annual conference": the "Edit Highlight"
      panel opens with the row's values filled in and the picture
      previewed; press "Remove": the picture is cleared; press "Restore
@@ -338,7 +398,7 @@ address are in its footnote.
      change "Title" to "Annual conference 2027" and press "Save": the
      panel closes and the row reads "Annual conference 2027" in place;
      signed out, the home page's second slide reads "Annual conference
-     2027" and is text-only, with no picture (Fields; Rules 6, 10).
+     2027" and is text-only, with no picture (Fields; Rules 6, 10a).
    - **Delete**: press "Delete" on "Annual conference 2027": the "Delete
      Highlight" dialog asks "Are you sure you want to delete Annual
      conference 2027? This action can not be undone." with "Yes" and
@@ -346,6 +406,16 @@ address are in its footnote.
      press "Delete" again, then "Yes": the row is gone and, signed out,
      the home page shows "Call for papers" alone again, without arrows or
      a dot (Rules 4, 8).
+   - **A picture refused at "Save"**: press "Add Highlight", type "Open
+     day" in "Title", "https://example.org/open-day" in "URL" and "Visit"
+     in "Button Label", drop a PNG picture named "photo.jpg" in "Image"
+     and press "Save": the panel stays open with "There was an error
+     uploading this image." under "Image" (printed one letter to a line
+     ⚠ [A11](#a11)) and, signed out, the home page still shows "Call for
+     papers" alone; in the same panel press "Remove", then "Save": the
+     panel closes and the list has two rows, "Call for papers" and "Open
+     day"; signed out, the home page's second and last slide reads "Open
+     day" and is text-only, with no picture (Rules 4, 5, 10b).
    - **Nothing else happens**: no email arrived in the mail catcher from
      these saves and deletes, and the header's Tasks panel holds no task
      (Side effects).
@@ -397,10 +467,11 @@ address are in its footnote.
    - **The button**: press "Read more": the browser goes to
      "https://example.org/cfp", the address exactly as typed (Actors row
      4; Rule 4).
-   - **The second slide**: press "Next slide": the slide shows the
-     picture with "Conference hall" as its description, the headline
-     "Annual conference", "Programme and registration." and a "Register"
-     button; the second dot now shows which slide is on (Rules 4, 10).
+   - **The second slide**: back on the journal's home page press "Next
+     slide": the slide shows the picture with "Conference hall" as its
+     description, the headline "Annual conference", "Programme and
+     registration." and a "Register" button; the second dot now shows
+     which slide is on (Rules 4, 10).
    - **The last slide**: press "Next slide" again: "New book series"
      shows its headline and its "Browse" button only, no description;
      "Next slide" is now disabled and "Previous slide" is not (Fields
@@ -482,14 +553,16 @@ Left out of the scenarios above, by reason:
     `docs/issues/U11-A3-highlights-list-title-html-codes.md`): once
     fixed, a title with one word made bold through "Formatting" and one
     holding "&", the list row showing the bold word and a plain "&" [report 2026-10-04]
-  - the guard for A4 (Rule 6; issue report
+  - the guard for A4 (Rule 6a; issue report
     `docs/issues/U66-A2-unsaved-name-kept-after-closing-edit-panel.md`):
-    once fixed, a changed title closed without "Save", then "Edit" and a
-    "Save" of another box, the saved title kept on the row [report 2026-09-30]
-  - the guard for A11 (Rule 10; the regression report proposes it): once
+    once fixed, a changed title, description and button label closed
+    without "Save", then "Edit" and a "Save" of another box, the saved
+    texts kept on the row and the slide [report 2026-09-30]
+  - the guard for A11 (Rule 10b; the regression report proposes it): once
     fixed, a highlight's picture replaced by a PNG named "photo.jpg" and
     "Save" refused, the old picture still in the reopened panel and on
-    the home page's slide [upstream 2026-10-19]
+    the home page's slide, and a "Save Order" on that list saved
+    [upstream 2026-10-19]
   - the guard for A5 (Actors rows 2 and 3; Rules 12, 13; issue report
     `docs/issues/U11-A5-site-highlights-cannot-be-saved.md`; fixed on
     `main`): the Site Administrator adds and orders a site
@@ -497,21 +570,27 @@ Left out of the scenarios above, by reason:
     the site's carousel with its button [other 2026-11-05]
   - the guard for OMP1 (Rules 16, 16a) {OMP}: once fixed, a press
     upgraded from OMP 3.4 with a book's and a series' spotlight has two
-    highlights, each with the spotlight's title, "Read More" and a button
-    opening the same book or series; waits for the fix [incidental 2026-12-18]
+    highlights, each with the spotlight's title, "Read More", a button
+    opening the same book or series and that book's or series' picture;
+    waits for the fix [incidental 2026-12-18]
 - **Nothing new to test**:
   - a file over the server's upload limit refused in the "Image" box
     (Fields): the same box's refusal scenario 1 meets with a text file,
     with a file larger than the limit
+  - a GIF or WebP picture saved and shown (Rule 10b): the same as scenario
+    1's PNG
   - Escape on a plain box or a click outside the panel closing "Add
     Highlight", and leaving the page closing either panel, with nothing
-    saved (Rule 6)
+    saved (Rule 6a)
   - ordering mode kept across a side-tab switch and dropped by a reload
     (Rule 9a)
   - a bold word in "Title" shown bold on the slide and in the "Delete
     Highlight" sentence (Fields "Title"; Rule 8)
   - Editor and Production Editor on the Highlights tab {OJS OMP} (Actors
     row 1): the same tab and panel scenario 1's Journal Manager uses
+  - Assistant, Reviewer and Subscription Manager {OJS} at the Website
+    settings' address (Actors row 1): the same refusal as scenario 1's
+    Section Editor
   - the Site Administrator working in the journal (Actors row 1): the
     same tab and panel
   - nothing written to any log (Side effects): the app's log is a file on
@@ -523,18 +602,21 @@ Left out of the scenarios above, by reason:
   - A2 ("URL" accepting text that is not a web address; Fields)
   - A3 (a formatted title's tags printed in its row; Fields "Title")
   - A4 ("Edit Highlight" closed without "Save", by its close control,
-    Escape or a click outside, leaving the unsaved title on the row for
-    the next "Save" to store; Rule 6)
+    Escape or a click outside, keeping the unsaved "Title", "Description"
+    and "Button Label" for the next "Save" to store; Rule 6a)
   - A6 (a dot pressed under the carousel; Rule 4)
   - A8 ("Save Order" refused, on an empty list or after a listed
     highlight was deleted in another tab; Rule 9a)
-  - A9 (the image replaced on an edit emptying "Alternate text"; Rule 10)
+  - A9 (the image replaced on an edit emptying "Alternate text"; Rule 10a)
   - A10 (a highlight read back through the programming interface from
     the address listed with it; Rule 15)
   - A11 (a replacement picture the app refuses at "Save", which deletes
-    the old one; Rule 10)
+    the old one and spoils the later saves; Rules 9, 10b)
   - A12 (past 100 highlights, an add or a "Save Order" leaving the list
     at its first 100 rows until a reload; Rule 5)
+  - A13 ("Jump to next error" stopping short of an empty "Title"; Fields)
+  - A14 (a site highlight saved while exactly one journal is public, and
+    shown nowhere; Rule 13)
   - OMP1 (a press upgraded from OMP 3.4 losing its book and series
     spotlights or getting them as highlights of the wrong series or
     book; Rule 16a)
@@ -545,6 +627,9 @@ Left out of the scenarios above, by reason:
   - a theme other than the default (Settings "Theme"): a stock install
     offers "Default Theme" alone
 - **Owned by another feature**:
+  - a manager-level role that does not permit changes to settings, refused
+    at the Website settings' address (Actors row 1; *Journal identity &
+    About pages*, scenario 11)
   - the Journal Manager having no Site Settings (Actors row 2; *Site
     settings*)
   - "Journal redirect" set, the site's home page never opening (Settings;
@@ -563,16 +648,18 @@ an entry notes otherwise; the team settles them on spec review.
 |----|------------------------------|------|--------|--------|
 | [A1](#a1) | Highlights list: "Cancel" in ordering mode keeps the moved rows, and the next "Save Order" saves them | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A3](#a3) | The Highlights settings list shows a title's bold word as `<b>…</b>` and "&" as `&amp;` | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
-| [A4](#a4) | "Edit Highlight" closed without "Save" leaves the unsaved title on the row, and the next "Save" stores it | 🐞 | medium | issues (claude), 2026-11-09 — re-verified |
+| [A4](#a4) | "Edit Highlight" closed without "Save" keeps the unsaved title, description and button label, and the next "Save" stores them | 🐞 | medium | issues (claude), 2026-11-09 — re-verified |
 | [A5](#a5) | The site administrator cannot add site highlights: "Save" leaves the panel open and "Save Order" shows an error | 🐞 | medium · crash: server | issues (claude), 2026-10-04 — re-verified |
 | [A10](#a10) | Through the programming interface, a highlight cannot be read back from the address listed with it: a journal's points at the site, where every read fails | 🐞 | low · crash: server | issues (claude), 2026-11-09 — re-verified |
-| [A11](#a11) | A manager's refused replacement picture deletes a highlight's old picture and leaves its home page slide empty | 🐞 | medium | issues (claude), 2026-12-07 — re-verified |
+| [A11](#a11) | A manager's refused replacement picture deletes a highlight's old picture and leaves its home page slide empty | 🐞 | medium · crash: server | issues (claude), 2026-12-07 — re-verified |
 | [A12](#a12) | Highlights list shows only its first 100 rows after adding a highlight or saving the order | 🐞 | low | issues (claude), 2026-11-09 — re-verified |
 | [OMP1](#omp1) | A press upgraded from OMP 3.4 loses its book and series spotlights, or gets them as highlights of the wrong series or book | 🐞 | user-visible | — |
+| [A13](#a13) | "Jump to next error" does not bring an empty highlight "Title" into view | 🐞 | minor | — |
 | [A2](#a2) | "URL" accepts any text although its hint asks for a full web address, so a slide's button can point nowhere | ❓ | user-visible | — |
 | [A6](#a6) | The carousel's dots do nothing when pressed and have no name for a screen reader | ❓ | minor | — |
 | [A8](#a8) | A refused "Save Order" (an empty list, or a listed highlight deleted in another tab) shows the generic "An unexpected error has occurred…" dialog | ❓ | minor | — |
 | [A9](#a9) | Replacing a highlight's image on an edit empties "Alternate text", and the highlight saves without one unless it is typed again | ❓ | minor | — |
+| [A14](#a14) | A site highlight saves with no word that nobody will see it, while exactly one journal is public | ❓ | minor | — |
 
 ### All apps
 
@@ -589,6 +676,7 @@ and "Save Order" saves it to the home page, even when nothing was moved
 that time. The same happens after a "Save Order" the server refuses: the
 moved rows stay on the list as if they had been saved.
 Basis: probe, 2026-10-04. <sup>f-a1</sup>
+Report: refresh owed — its header names OJS 3.4 as affected where `[features] highlights` is on; the 3.4 code read on 2026-12-30 creates the highlights tables in no install or upgrade step (none of its `dbscripts` names `HighlightsMigration` or `I9262_Highlights`), so only a site whose tables someone made by hand could show it (2026-12-30)
 
 <a id="a2"></a>
 **A2 — "URL" accepts any text** · ❓ · user-visible.
@@ -616,17 +704,25 @@ arrow's name ("Increase position of <b>Special</b> issue").
 It shows for every title with formatting or with "&", "<" or ">", in a
 journal's, press's or server's Highlights list.
 Basis: probe, 2026-10-04. <sup>f-a3</sup>
+Report: refresh owed — its header names OJS 3.4 as affected with the `highlights` switch on; the 3.4 code read on 2026-12-30 creates the highlights tables in no install or upgrade step (none of its `dbscripts` names `HighlightsMigration` or `I9262_Highlights`), so only a site whose tables someone made by hand could show it (2026-12-30)
 
 <a id="a4"></a>
-**A4 — "Edit Highlight" closed without "Save" leaves the unsaved title on the row, and the next "Save" stores it** · 🐞 · medium.
-A manager who changes the title in "Edit Highlight" and closes the panel
+**A4 — "Edit Highlight" closed without "Save" keeps the unsaved title, description and button label, and the next "Save" stores them** · 🐞 · medium.
+A manager who changes a text in "Edit Highlight" and closes the panel
 without "Save" (its close control, Escape or a click outside the panel)
-expects the change dropped. Instead the row shows the unsaved title,
-"Edit" reopens the panel with it, and the next "Save" of the highlight,
-made to change another box, stores it as the highlight's title. Only a reload before editing again puts the saved
-title back. The same as [Announcements A11](U12-announcements.md#a11)
+expects the change dropped, as a changed "URL" or "Alternate text" is.
+Instead "Title", "Description" and "Button Label", in each form language,
+keep the unsaved text. The row shows the unsaved title, "Edit" reopens the
+panel with all of it, and the next "Save" of the highlight, made to change
+another box, stores it and puts it on the home page. Only a reload before
+editing again puts the saved text back.
+The same happens to a title emptied in the panel: "Save" is refused, and
+once the panel is closed the row shows the title in the other form
+language until a reload.
+The same as [Announcements A11](U12-announcements.md#a11)
 and [Institutions A2](U66-institutions.md#a2).
-Basis: probe, 2026-09-30; 2026-11-06; 2026-11-09. <sup>f-a4</sup>
+Basis: probe, 2026-09-30; 2026-11-06; 2026-11-09; 2026-12-30. <sup>f-a4</sup>
+Report: refresh owed — the drive of 2026-12-30 (OJS, OMP, OPS `main`, two runs each) widens the Highlights part: every box entered per language ("Title", "Description", "Button Label", the second language's boxes too) keeps the unsaved text and is stored by the next "Save", where the report names "Title" alone; an emptied "Title" refused at "Save" leaves the row on the other language's title once the panel is closed; and its header names Highlights on 3.4 where `[features] highlights` is on, while the 3.4 code read on 2026-12-30 creates the highlights tables in no install or upgrade step (none of its `dbscripts` names `HighlightsMigration` or `I9262_Highlights`) (2026-12-30)
 
 <a id="a5"></a>
 **A5 — The site administrator cannot add site highlights: "Save" leaves the panel open and "Save Order" shows an error** · 🐞 · medium · crash: server.
@@ -646,7 +742,8 @@ it in `lib/pkp`, the site highlight saves and orders, and the carousel
 shows, in OJS, OMP and OPS (walked 2026-10-20). Since then all three
 apps' pointers carry it, and `main` is fixed in each; 3.5 still fails
 in all three, with no port of the fix (walked 2026-11-05).
-Basis: probe, 2026-10-04; 2026-10-20; 2026-11-05. <sup>f-a5</sup>
+Basis: probe, 2026-10-04; 2026-10-20; 2026-11-05; 2026-12-30. <sup>f-a5</sup>
+Report: refresh owed — its Impact "Who", Severity paragraph, "Site highlights already stored" bullet and "Not verified" line say that an OJS site upgraded from 3.4 with `[features] highlights` on keeps its site highlights; the 3.4 code read on 2026-12-30 creates the highlights tables in no install or upgrade step (none of its `dbscripts` names `HighlightsMigration` or `I9262_Highlights`), so only a site whose tables someone made by hand could hold any, which also takes the ground from "It would be high if …" (2026-12-30)
 
 <a id="a6"></a>
 **A6 — The carousel's dots are not buttons** · ❓ · minor.
@@ -673,13 +770,14 @@ highlight no longer exists. Basis: probe, 2026-09-16; 2026-11-06. <sup>f-a8</sup
 
 <a id="a9"></a>
 **A9 — Replacing the image empties "Alternate text"** · ❓ · minor.
-A manager who uploads a new picture over an existing one in "Edit
-Highlight" expects the "Alternate text" to stay until changed. Instead the
-box empties with the new preview, and unless the text is typed again the
-highlight saves without an alternate text. Question: should the alternate
-text survive a replaced picture? Lean: keep it; the emptied box is easy to
-miss, and a picture without a description fails visitors on assistive
-devices. Basis: probe. <sup>f-a9</sup>
+A manager who replaces the picture in "Edit Highlight" expects the
+"Alternate text" to stay until changed. Instead "Remove", which has to
+come before a new upload (Rule 10a), takes the "Alternate text" box away
+with the old picture, and the new picture brings an empty one. Unless the
+text is typed again the highlight saves without an alternate text.
+Question: should the alternate text survive a replaced picture? Lean: keep
+it; the emptied box is easy to miss, and a picture without a description
+fails visitors on assistive devices. Basis: probe, 2026-12-30. <sup>f-a9</sup>
 
 <a id="a10"></a>
 **A10 — Through the programming interface, a highlight cannot be read back from the address listed with it** · 🐞 · low · crash: server.
@@ -696,30 +794,39 @@ who is not signed in is refused at both addresses. A site highlight read
 on its own at the site's address fails with a server error for the Site
 Administrator too.
 Since: 2023-10-12 · Basis: probe, 2026-10-15; 2026-11-06; 2026-11-09. <sup>f-a10</sup>
+Report: refresh owed — its header names 3.4 as affected (highlights on OJS only, behind `[features] highlights`); the 3.4 code read on 2026-12-30 creates the highlights tables in no install or upgrade step (none of its `dbscripts` names `HighlightsMigration` or `I9262_Highlights`), so on 3.4 the highlight half needs tables someone made by hand; the other records it covers stand (2026-12-30)
 
 <a id="a11"></a>
-**A11 — A manager's refused replacement picture deletes a highlight's old picture and leaves its home page slide empty** · 🐞 · medium.
+**A11 — A manager's refused replacement picture deletes a highlight's old picture and leaves its home page slide empty** · 🐞 · medium · crash: server.
 A manager replaces a highlight's picture in "Edit Highlight" with a
 picture the app refuses at "Save": one whose file name's extension does
 not match the kind of picture it holds (a PNG named `photo.jpg`), or a
-picture of a type the app does not store, such as a BMP. The panel
-stays open with "There was an error uploading this image.", printed
+picture of a type the app does not store, such as a BMP or an SVG. The
+panel stays open with "There was an error uploading this image.", printed
 one letter to a line, but the old picture is already deleted.
 Reopened without a reload, the panel still shows the old picture. After
-a reload the "Image" box is empty, and on the home page that
-highlight's slide is an empty grey band in place of its picture,
-headline, text and button. Nothing tells the manager that the old
-picture is gone; uploading a picture the app accepts puts the slide
-right.
+a reload the "Image" box shows no picture, only an empty "Alternate text"
+box with "Remove" and "Restore Original", and on the home page that
+highlight's slide is an empty grey band in place of its picture, headline,
+text and button. Nothing tells the manager that the old picture is gone.
+Later saves go wrong too. A "Save" of that highlight that leaves "Image"
+alone keeps the panel open with the same image error, although the other
+change is stored. "Save Order" on its list makes the application fail on
+the server: an "Error" window opens, and only the moves above that
+highlight are saved; the rows stay as moved until a reload. The site's own
+list (Site Settings › "Site Setup" › "Highlights") does the same.
+"Remove" and "Save" on that highlight end all of this, with a text-only
+slide; "Remove" and a picture the app accepts put the slide right.
 A file that is not a picture, such as a PDF, does not reach it: the
 "Image" box refuses it before "Save", and the old picture stays.
+On "Add Highlight" the message is printed one letter to a line too, but
+nothing is lost there.
 Before this change the app stored such pictures in place of the old
-one.
-The change of 2026-10-16 meant
-to refuse files that are not pictures before they are stored, not to
-delete a stored one: regression, not choice. That is `main`, and 3.5
-since 2026-10-14.
-Since: 2026-10-16 (pkp/pkp-lib#13512; on 3.5 2026-10-14) · Basis: probe, 2026-12-07. <sup>f-a11</sup>
+one. The change of 2026-10-16 meant to refuse files that are not pictures
+before they are stored, not to delete a stored one: regression, not
+choice. That is `main`, and 3.5 since 2026-10-14.
+Since: 2026-10-16 (pkp/pkp-lib#13512; on 3.5 2026-10-14) · Basis: probe, 2026-12-07; 2026-12-30. <sup>f-a11</sup>
+Report: refresh owed — the drive of 2026-12-30 (OJS, OMP, OPS `main`, two runs each) adds two consequences: while the highlight keeps the refused `temporaryFileId`, every later `Repository::edit()` of it runs `handleImageUpload()` again, so a "Save" of another box is refused with the image error though the change is stored, and `HighlightsController::order()`, which has no `catch`, answers 500 after saving the rows above it; the site's own list, code only in the report, does the same; an SVG and a BMP were driven on the three apps (the report: a BMP on OJS); step 6's box shows no "Upload File", which is there for a screen reader only until "Remove" is pressed; the message is printed one letter to a line on "Add Highlight" too (`HighlightsController::add()`), where the report calls the add clean; and, noted 2026-12-25, its Reach says a publication's cover is checked before anything is written, which is untrue when one "Save" carries two languages (*Publish, schedule & versions* A24) (2026-12-30)
 
 <a id="a12"></a>
 **A12 — Highlights list shows only its first 100 rows after adding a highlight or saving the order** · 🐞 · low.
@@ -732,11 +839,37 @@ the new one last, and the home page's carousel shows the new highlight
 at once. "Save Order" on a list of more than 100 drops it to its first
 100 rows the same way, though the order of every highlight is saved.
 Editing or deleting a highlight leaves the list whole. The cut comes
-from the server: after these two saves the list is fetched again from an
-API that answers at most 100 highlights, and the page replaces its rows
-with that answer.
-Basis: probe, 2026-11-06; 2026-11-09. <sup>f-a12</sup>
-Report: refresh owed — its "Not affected" says a publication's cover is checked before anything is written, which is untrue when one "Save" carries two languages (*Publish, schedule & versions* A24) (2026-12-25)
+from the server: after an add the list is fetched again, and "Save Order"
+brings its own answer. Both hold at most 100 highlights, and the page
+replaces its rows with them.
+Basis: probe, 2026-11-06; 2026-11-09; 2026-12-30. <sup>f-a12</sup>
+Report: refresh owed — its Summary says the list is fetched again after both saves, while "Save Order" fetches nothing and is cut by its own answer (`HighlightsController::order()`); and its header names OJS 3.4 as affected where `[features] highlights` is on, while the 3.4 code read on 2026-12-30 creates the highlights tables in no install or upgrade step (none of its `dbscripts` names `HighlightsMigration` or `I9262_Highlights`) (2026-12-30)
+
+<a id="a13"></a>
+**A13 — "Jump to next error" does not bring an empty highlight "Title" into view** · 🐞 · minor.
+A manager presses "Save" in the "Add Highlight" panel with "Title" empty,
+then "Jump to next error" beside "Save" at the foot of the panel, and
+expects the first flagged box, "Title", to come into view. Instead the
+panel moves up a little and stops with "Title" still out of sight above
+it; pressing again moves nothing. A click, the Enter key and the space bar
+do the same, and so does a screen reader's "Go to Title: …" button. When
+"URL" is the first flagged box, the button brings it into view. That the
+button never goes on to a second flagged box is a fault of every form
+([Hosted journals A6](U59-hosted-journals.md#a6)).
+Since: 2026-09-15 · Basis: probe, 2026-12-30. <sup>f-a13</sup>
+
+<a id="a14"></a>
+**A14 — A site highlight saves with no word that nobody will see it, while exactly one journal is public** · ❓ · minor.
+On a site that hosts several journals of which exactly one is public, the
+site's address opens that journal's home (Rule 13), so the site's home
+page and its carousel are never shown. Site Settings › "Site Setup" ›
+"Highlights" still offers "Add Highlight" there: "Save" closes the panel
+and lists the highlight, and nothing says that no visitor will see it.
+Once a second journal is public, the site's home page is back with that
+highlight in its carousel. Question: should the site's "Highlights" tab
+say that the site's home page is not shown? Lean: yes; opening the only
+public journal is reasonable, a "Save" with no effect and no word is not.
+Basis: probe, 2026-12-30. <sup>f-a14</sup>
 
 ### OMP
 
@@ -748,10 +881,12 @@ book's spotlight is dropped unless a series happens to share the book's
 number, and then becomes a highlight whose "Read More" button opens that
 series; a series' spotlight is dropped unless a published book happens
 to share the series' number, and then opens that book (Rule 16a).
+The picture follows the page: a book's spotlight shows that series' image,
+and a series' spotlight that book's cover.
 Nothing on the press's screens says spotlights were dropped; only the
 upgrade's output names them. Series numbers are small, so on an older
 press a series' spotlight most often lands on one of its first books.
-Since: 2023-10-11 · Basis: probe, 2026-12-18. <sup>f-omp1</sup>
+Since: 2023-10-11 · Basis: probe, 2026-12-18; 2026-12-30. <sup>f-omp1</sup>
 
 ### Retired
 
@@ -801,6 +936,9 @@ Live-probed 2026-11-06 (Rule 5), OJS, OMP and OPS `main`, twice each: a
 scratch journal's tab opened with 31 highlights lists 31 rows and with
 101 lists 101, with no pager, and the home page shows every slide (note
 f-a12).
+Live-probed 2026-12-30 (note r) (Rules 5, 6, 6a): the three ways out of
+"Edit Highlight" and "Add Highlight", and leaving the page for another
+address with no question.
 
 <a id="fn-b"></a>
 **b — who reaches the panels.** The Website settings page is guarded by
@@ -826,6 +964,13 @@ reviewer and reader get the access-denied page at
 `management/settings/website` and their navigation has no "Settings"; the
 journal manager gets the same page at the site's settings address and at
 `/index/en/admin`.
+Live-probed 2026-12-30 (note r) (Actors row 1), on a scratch context: journal
+manager, journal editor and production editor (OJS, OMP; the manager alone
+on OPS) and the administrator each added, edited, ordered and deleted. A
+role created at the manager level with "Permit changes to Settings"
+unticked had no "Settings" in its menu and got the access-denied page at
+`management/settings/website`, as did section editor, assistant, author,
+reviewer, reader and OJS's subscription manager.
 
 <a id="fn-c"></a>
 **c — the site tab's availability.** `AdminHandler::siteSettingsAvailability()`
@@ -847,6 +992,8 @@ the same four; after the first scratch context the tabs "Appearance",
 "Navigation", "Highlights" (between "Navigation" and "Bulk Emails") and
 "ORCID" were there. The no-journal end (`getCount()` 0) is code only: a
 fleet always has `publicknowledge`.
+Live-probed 2026-12-30 (note r) (Rule 12): with every context but one not
+public the site's tabs, "Highlights" among them, stayed as they were.
 
 <a id="fn-d"></a>
 **d — the panel's form.** `PKP\components\forms\highlight\HighlightForm`:
@@ -873,9 +1020,9 @@ the response (`formSuccess`); a successful add re-fetches the list
 (`this.get()`) and the new item lands last by sequence (note i). Code read
 2026-09-16. Live-probed 2026-09-16 (Fields), OJS, OMP and OPS: no field
 carries a required mark (`required: false` on all five); the empty save
-keeps the panel open with "Please correct 3 errors." under the fields,
-above "Save", one "Go to {field}: This field is required." button per
-fault, a "Jump to next error" button and "Save" disabled; the journal's
+keeps the panel open with "Please correct 3 errors.", one "Go to {field}:
+This field is required." button per fault, a "Jump to next error" button
+and "Save" disabled; the journal's
 panel is single-language until French is ticked under "Forms", then
 "Title", "Description" and "Button Label" gain a "Title in French" (and so
 on) box hidden behind a "French" button at the top of the panel, with
@@ -893,12 +1040,18 @@ Highlight", English and French, carried `form.multilingualProgress`
 "Title" and "Button Label" filled read "1/2 languages completed" for
 those two and "0/2" for "Description". Test run 2026-11-12 (Fields), OJS:
 the count is not a printed line; it is a `.-screenReader` span inside an
-`aria-hidden` globe icon button at the box's start (20×24 at the left of
-"Title" and "Description", 40×40 over the left edge of "Button Label"),
+`aria-hidden` globe icon button,
 and hovering the icon shows the tooltip "0/2 languages completed" on all
 six boxes; filling "Button Label" turned it to "1/2 languages completed".
 OMP and OPS read the same count text on the six boxes (the shared
 `pkp-lib` form component).
+Live-probed 2026-12-30 (note r) (Fields; Rule 11): after a refused save the
+foot of the panel is one line, the count, "Jump to next error" and "Save"
+from left to right; the "Go to {field}: …" buttons are `-screenReader`
+elements, 1 px wide. The globe icon stands at the left edge of "Title" and
+"Button Label" and under the text at the left on "Description"; the count
+read 0, 1 and 2 of 2 on all six boxes as they were filled. The page notice
+was gone after nine seconds.
 
 <a id="fn-e"></a>
 **e — validation and the unchecked URL.** `Repository::validate()` runs
@@ -957,8 +1110,8 @@ request is sent; the file lands as `public/journals/{id}/highlights/{highlightId
 slide's `<img>` carries the typed `alt` and no width or height
 attributes (the template sets none); "Remove" › "Save" deletes the file and the slide is text-only;
 a new upload over a PNG keeps the same file name with a new
-`dateUploaded`, so whether the old file is deleted first is code only
-(`edit()` deletes it when a new `temporaryFileId` arrives); the new
+`dateUploaded` (`edit()` deletes the old file when a new
+`temporaryFileId` arrives); the new
 preview shows with an empty "Alternate text" box and the saved record's
 `altText` is empty (A9); "Delete" › "Yes" removes the file. The refusal
 as a form error: `FieldUpload.vue` `onError()` pushes Dropzone's message
@@ -973,12 +1126,12 @@ OMP and OPS, on a scratch context's "Add Highlight" panel with the four text
 fields filled: after `notes.txt` the box lists "notes.txt" with "Remove
 file" and "You can't upload files of this type." under it, "Upload File"
 is disabled, "Please correct one error.", the button "Go to Image: You
-can't upload files of this type." and "Jump to next error" sit above a
+can't upload files of this type." and "Jump to next error" stand beside a
 disabled "Save", and no temporary-file request was sent; after the PNG
 (OJS) the preview `<img>` (its `alt` "Preview of the currently selected
 image."; no printed caption), the "Alternate text" box and "Remove" show,
-"notes.txt" with "Remove file" is still listed under them beside the
-PNG's own entry, the summary and the field message are gone and "Save"
+"notes.txt" with "Remove file" is still in the page beside the PNG's own
+entry (out of sight, see below), the summary and the field message are gone and "Save"
 is enabled. On OMP the suite's scenario 1 asserts that whole shape, before
 and after the PNG, and was green on its first run the same day.
 Live-probed 2026-11-06 (Rule 10; the "Image" row), OJS, OMP and OPS
@@ -989,6 +1142,17 @@ files directory being relative on the test installs since 2026-09-24
 (seed-facts); a 101 MiB file is refused with "File is too big (101MiB).
 Max filesize: 2MiB."; a new PNG over a stored one keeps the file name
 with a new modification time.
+Live-probed 2026-12-30 (note r) (the "Image" row; Rules 10, 10a, 10b; Side
+effects): with a picture chosen, the drop box, "Upload File" and the list
+with "notes.txt" are in the page 1 px wide, for a screen reader only.
+"Remove" took the preview and "Alternate text" away and brought the drop
+box and "Upload File" back; "Restore Original" brought both back; a JPEG
+dropped after "Remove" came with an empty "Alternate text". A JPEG saved
+over `{id}.png` left `{id}.jpg` alone in the folder, a WebP and a GIF the
+same under their own extensions, each shown on the slide. "photo.jpg" (a
+PNG), a BMP and an SVG were refused at "Save" (note f-a11); on "Add
+Highlight" the refusal added no row, and "Remove" and "Save" then added
+one, with no file.
 
 <a id="fn-h"></a>
 **h — deleting.** `HighlightsListPanel.vue` `openDeleteModal()`: dialog
@@ -1029,6 +1193,9 @@ page and a reload show the saved order (A1); a side-tab switch and back
 keeps "Save Order", "Cancel" and the moved rows; a reload or another
 address drops them with no browser prompt; a fourth highlight added after
 a saved order lands last in the list and on the home page.
+Live-probed 2026-12-30 (note r) (Rule 9): "Save Order" on a list that holds a
+highlight with a refused picture is in note f-a11, on a list past 100 in
+note f-a12.
 
 <a id="fn-j"></a>
 **j — the carousel.** `lib/pkp/templates/frontend/components/highlights.tpl`:
@@ -1042,7 +1209,7 @@ the `<img>` when `getImage()`; `h3.swiper-slide-title` =
 `{if $highlights->count()}` (no block at all when empty) at the top of
 `ojs/templates/frontend/pages/indexJournal.tpl` (after the
 `Templates::Index::journal` hook, before the homepage image, categories,
-description, current issue, announcements), `omp/templates/frontend/pages/index.tpl`
+description, announcements, latest articles, current issue), `omp/templates/frontend/pages/index.tpl`
 and `ops/templates/frontend/pages/indexServer.tpl` (same position), and of
 each app's `indexSite.tpl` (before `.about_site`, the announcements and the
 journals list). `PKPIndexHandler::getHighlights()` filters by the current
@@ -1078,10 +1245,24 @@ each: with a site highlight saved, the site's home page shows the
 `.highlights` block first, above the journals list (`highlights`, then
 `journals` / `presses` / `servers`); after the last site highlight is
 deleted the page has no `.highlights` block.
+Live-probed 2026-12-30 (note r) (Rule 2), signed out, on scratch contexts with
+every block on and with none: the carousel came first on each. Below it,
+in order: OJS `homepage_image`, `categoryHeader`, `homepage_about`,
+`cmp_announcements`, `latest_articles` ("Latest Publications"),
+`current_issue`, `additional_content`; OMP the image, `homepage_about`,
+"Featured", "New Releases", `cmp_announcements`, `additional_content`; OPS
+the image, `cmp_announcements`, `archiveHeader` (the search box),
+`homepage_latest_preprints`, `homepage_about`, `additional_content`. With
+no setting touched and one published work, OMP showed the carousel alone,
+OJS "Latest Publications" under it (no issue existed), OPS the search box
+and "Latest preprints". With the image as the header's background
+it was not among the blocks. Of 19 or 20 addresses per app the home page
+and its `/index` address alone carried a carousel.
 
 <a id="fn-k"></a>
-**k — the site's home page.** `PKPHandler::getTargetContext()`: with one
-context the site path redirects to it; with two or more it consults the
+**k — the site's home page.** `PKPHandler::getTargetContext()` counts the
+enabled contexts (`getAll(true)`): with exactly one the site path opens it;
+with two or more it consults the
 site's redirect (`getSiteRedirectContext()`, the "Journal redirect"
 setting, `admin.settings.redirect`, on the site's Settings form) and shows
 the site index only when none is set; each app's `IndexHandler::index()`
@@ -1099,6 +1280,7 @@ filled (empty on a fresh test install; "Test site" was typed on the three
 fleets). Live-probed 2026-11-06 (Rule 13), OJS, OMP and OPS `main`,
 twice each: with the redirect blank and a site highlight saved, the site
 address opens the site index with its carousel above the list (note j).
+Live-probed 2026-12-30 (note r) (Rule 13): note f-a14.
 
 <a id="fn-l"></a>
 **l — language fallback.** `Highlight::getLocalizedTitle()` and friends
@@ -1182,8 +1364,7 @@ read, `url` built by the dispatcher as the press's
 `description`, per locale) and adds `urlText` `common.readMore` in each
 of the press's `supportedFormLocales`. A series' `image` or a book's
 `coverImage` (the primary locale's first) is copied into the public
-files' `highlights/` folder as the picture when there is one (code only:
-the probe's series and books had none). The step then drops
+files' `highlights/` folder as the picture when there is one. The step then drops
 `spotlight_settings` and `spotlights` and deletes the press setting
 `displayInSpotlight`. OJS and OPS 3.4 have no `classes/spotlight/`, so
 their upgrade has nothing to convert. Code read 2026-12-18, OMP `main`
@@ -1213,7 +1394,24 @@ and Save, "Title" and "Button Label" "2/2 languages completed",
 "En lire davantage". Signed out, the press's home page showed the two
 slides with "Read More" buttons opening the Psychology series page and
 the book "Bomb Canada and Other Unkind Remarks in the American Media"
-(both answered 200). Kept check `shared/playwright/checks/U11/I1218/i1218.js`.
+(both answered 200). Live-probed 2026-12-30 (note r; Rule 16; OMP1), OMP
+`main`, four upgrades of the same dataset with the same four spotlights,
+series 5 with an image and book 5 with a cover that has an alternate text:
+the same two kept. "Book 5 spotlight" showed the series' image with an
+empty alternate text, "Series 5 spotlight" the book's cover with the
+cover's own. In two of the upgrades the press had English alone as
+interface language: the "URL" was `…/publicknowledge/catalog/series/psy`
+and `…/catalog/book/5`, each answering 200. In the other two its primary
+language was French, with English beside it: `…/publicknowledge/en/catalog/…`.
+Kept check `shared/playwright/checks/U11/I1218/i1218.js`.
+
+<a id="fn-r"></a>
+**r — the drive of 2026-12-30.** OJS `8d2302c8f6`, OMP `b02d83db0`, OPS
+`e3793c3433`, lib/pkp `df3295ba5e`, ui-library `2d8999b9`, all `main`; each
+step twice per app, on scratch contexts with English and French under
+"Forms" unless a note says otherwise. What needs a site highlight or hidden
+contexts ran on a copy of each app's install. Kept check
+`shared/playwright/checks/U11/I1230/i1230.js`.
 
 <a id="fn-s1"></a>
 **s1 — scenario 1 seeding.** `POST scenarios/context` with `users[]`
@@ -1223,7 +1421,10 @@ highlight seed key, so every highlight in every scenario is added through
 the panel (the kept claim-check scripts under
 `shared/playwright/checks/U11/` drive the panel and the home page on the
 three apps). The picture is `apps/ojs/playwright/fixtures/files/profile-image-400.png`,
-the refused file any `.txt` (the suites write `notes.txt`). The suites
+the refused file any `.txt` (the suites write `notes.txt`). The
+replacement picture is a real JPEG named `.jpg` (the kept check's
+`I1230/panel.js` draws one in the browser; the fixtures hold none);
+"photo.jpg" is the PNG's own bytes under that name (note f-a11). The suites
 assert the slide's `<img>` with its alternate text and the stored file
 under the public files directory. Signed-out reads run in a second browser
 context. Mail is read in the mail catcher (Mailpit, `http://127.0.0.1:8025`);
@@ -1323,6 +1524,14 @@ click outside each leave the unsaved title on the row, and the next
 "Save" stores it; on `main` the site's Highlights tab (A5 fixed there)
 shows the same; on 3.5 its "Save" still fails (A5). The fix (the
 report's Proposed fix) tried again on `main`, all three apps.
+Live-probed 2026-12-30 (note r): "Title", "Title in French", "Description",
+"Button Label", "URL" and "Alternate text" changed and the panel closed:
+the row and the reopened panel held the unsaved title, French title,
+description and button label, and the saved "URL" and "Alternate text"; a
+"Save" that changed "URL" alone stored the four texts and the slide showed
+them. "Title" emptied and saved: 400 "You must complete this field in
+English."; once the panel was closed the row showed the French title, until
+a reload.
 Issue report: [pkp-e2e#4](https://github.com/pkp/e2e/issues/4) ([docs/issues/U66-A2-unsaved-name-kept-after-closing-edit-panel.md](../issues/U66-A2-unsaved-name-kept-after-closing-edit-panel.md)).
 
 <a id="fn-f-a5"></a>
@@ -1340,6 +1549,12 @@ Re-walked 2026-11-05 at each line's tip on fresh datasets: `main`
 (OJS `1e12158722`, OMP `828150a8fe`, OPS `0acd73102d`, every
 `lib/pkp` containing `58c2998847`) shows the Expected in all three;
 `stable-3_5_0` (pkp-lib `40990d1523`) still answers 500 in all three.
+Live-probed 2026-12-30 (note r): on `main` three site highlights added,
+ordered and shown on the site's home page in all three apps. OJS 3.4
+(`e6d9c737b2`; OMP `3a0c0b191` and OPS `7fd94024c1` read the same) ships
+`HighlightsMigration` and `I9262_Highlights` in lib/pkp, but no file of its
+`dbscripts` names either, so nothing creates the highlights tables there
+(code).
 Issue report: [pkp-e2e#899](https://github.com/pkp/e2e/issues/899) ([docs/issues/U11-A5-site-highlights-cannot-be-saved.md](../issues/U11-A5-site-highlights-cannot-be-saved.md)). The team's copy is `pkp/pkp-lib#14096` (2026-12-21).
 
 <a id="fn-f-a6"></a>
@@ -1370,7 +1585,9 @@ two" stayed listed until a reload.
 **f-a9 — A9 evidence.** Live-probed 2026-09-16, OJS, OMP and OPS: "Edit"
 on a highlight with an image and an alternate text, a new PNG dropped in
 the box: the new preview shows with "Remove" and "Restore Original" and an
-empty "Alternate text" box; after "Save" the stored `altText` is empty. `FieldUploadImage.vue`
+empty "Alternate text" box; after "Save" the stored `altText` is empty.
+The same 2026-12-30 (note r), where "Remove" had to come first and took the
+filled box away. `FieldUploadImage.vue`
 watches its value and sets the box to the new value's `altText` whenever
 the value changes; a fresh upload's value has none, so the box empties.
 
@@ -1441,9 +1658,8 @@ with no file. `Highlight::getImageUrl()` builds the address from the
 missing `uploadName` and `dateUploaded`, hence `…/highlights/?`. The
 issue's intention: settings uploads "should be checked for type"
 ("Expected Result: The file should be rejected."). An add with a refused
-picture is clean: `HighlightsController::add()` still deletes the new
-highlight in its `catch` (code). The site's highlights share the code,
-but none can be saved (A5). Live-probed 2026-10-19 on PKP's default
+picture loses nothing: `HighlightsController::add()` still deletes the new
+highlight in its `catch`. The site's highlights share the code. Live-probed 2026-10-19 on PKP's default
 dataset (pkp/datasets `eaf024c`, PostgreSQL), freshly loaded, as
 `rvaca`, OJS, OMP and OPS `main` (lib/pkp `042726ebf6`) and
 `stable-3_5_0` (`092ec34b0f`): a highlight added with `photo.png`
@@ -1480,6 +1696,17 @@ after a reload no preview, an empty "Alternate text" box, "Remove",
 headline and button pushed out of the slide's box; each view logs the
 deprecation line above; a real PNG saved afterwards puts the slide
 right. Tracked in ci-triage "Open regressions".
+Live-probed 2026-12-30 (note r): "photo.jpg", a BMP and an SVG each gave the
+400, with the old file gone. While the stored image is `{"temporaryFileId":
+N}`, every `Repository::edit()` of that highlight runs
+`handleImageUpload()` again. "URL" alone changed and saved: 400 with the
+image error, the new "URL" there after a reload. `PUT …/highlights/order`
+answered 500 (`HighlightsController::order()` edits the rows one by one and
+has no `catch`) and an "Error" dialog opened; after a reload a move above
+that highlight was kept, on the home page too, and a move below it was
+not. "Remove" and "Save" on it: 200, and "Save Order" then answered 200. The
+site's own list on the three apps: the same 400 and 500. On "Add
+Highlight" the message stood one letter to a line as well.
 Issue report: [pkp-e2e#1166](https://github.com/pkp/e2e/issues/1166) ([docs/issues/2026-10-19-pkp-lib-13512.md](../issues/2026-10-19-pkp-lib-13512.md)).
 
 <a id="fn-f-a12"></a>
@@ -1505,7 +1732,42 @@ answering 100 items with `itemsMax` 100; "Save Order" on 102 drops the
 list to 100 too, the order of all 102 saved; Edit and Delete fetch
 nothing (code). The fix (the cap dropped in `getMany()` and `order()`)
 tried on `main`.
+Live-probed 2026-12-30 (note r), 100 highlights added through the interface,
+two more through the panel: 100 rows after each add (one list request,
+100 items) and after "Save Order", which sent the order request alone and
+took its rows from that answer (`order()` reads the list with the same
+cap); "Edit" and "Delete" left the list whole; the home page showed 102
+slides.
 Issue report: [pkp-e2e#1088](https://github.com/pkp/e2e/issues/1088) ([docs/issues/U11-A12-highlights-list-drops-past-100.md](../issues/U11-A12-highlights-list-drops-past-100.md)).
+
+<a id="fn-f-a13"></a>
+**f-a13 — A13 evidence.** Live-probed 2026-12-30 (note r), windows of
+1280 × 900 and 1920 × 1080, with motion on and reduced: after the empty
+save and the panel scrolled to its foot, "Jump to next error" by mouse,
+Enter and the space bar moved the panel up 181 px and left the top of
+"Title" 580 px (in the smaller window) or 400 px above the panel's visible
+top; the "Go to Title: …" button did the same, and a second press left it
+there; with "Title" filled the button brought "URL" into view. Cause
+(code): `Form.vue` `showField()` takes the first element whose id contains
+`highlight-title`, the rich-text box's hidden `<textarea>`
+(`display: none`, every coordinate 0), and `useScrollTo()` counts from
+there. ui-library `393dd289` (2026-09-15) replaced the older scrolling; it
+is on `main` alone, and `stable-3_5_0`, driven 2026-12-25, brings "Title"
+into view by mouse and space bar. Other forms with this kind of box (a new
+submission's "Title", "Title & Abstract") share the code and were not
+driven.
+
+<a id="fn-f-a14"></a>
+**f-a14 — A14 evidence.** Live-probed 2026-12-30 (note r), on a copy of each
+app's install with several contexts and three site highlights, the contexts
+hidden in its database (`enabled`), not by the box on the screen. With
+`publicknowledge` alone public the site's address opened its home, signed
+out and as the administrator, with no carousel of the site's; the site's
+"Highlights" tab was there, and "Save" in "Add Highlight" answered 200 and
+listed the row. With the others public again the site's home page showed
+the carousel with the new highlight last. With no context public a
+signed-out visitor got the site's home page with its carousel and the
+administrator "Hosted Journals". Code: note k.
 
 <a id="fn-f-omp1"></a>
 **f-omp1 — OMP1 evidence.** OMP `I9262_Highlights::up()` tests
@@ -1523,7 +1785,8 @@ Live-probed 2026-12-18 as note q tells, OMP `main` `c0cae0ae9` and
 `stable-3_5_0` `1cd9cfbb7`, twice each: book spotlight 21 (no series 14)
 and series spotlight 22 (book 2 unpublished) dropped with the two log
 lines; book spotlight 23 kept as a highlight opening series 5's page,
-series spotlight 24 kept as one opening book 5's page.
+series spotlight 24 kept as one opening book 5's page. The pictures: note
+q, 2026-12-30.
 
 ## Reference — entry points & surfaces
 
@@ -1558,7 +1821,8 @@ series spotlight 24 kept as one opening book 5's page.
   the site's tab.
 - `lib/ui-library/src/components/ListPanel/highlights/HighlightsListPanel.vue`,
   `HighlightsEditModal.vue`; `components/Orderer/Orderer.vue`;
-  `components/Form/fields/FieldUploadImage.vue`, `FieldRichText.vue`.
+  `components/Form/fields/FieldUploadImage.vue`, `FieldRichText.vue`;
+  `components/Form/Form.vue` (`showField()`), `composables/useScrollTo.js`.
 - `lib/pkp/pages/index/PKPIndexHandler.php` (`getHighlights()`),
   `<app>/pages/index/IndexHandler.php`;
   `lib/pkp/templates/frontend/components/highlights.tpl`;
