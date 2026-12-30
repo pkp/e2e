@@ -4111,7 +4111,7 @@ out, on the default dataset: with an `old-supp-id` stored for each "PDF",
 `/17/209` answered "404 Not Found" and `/1/210`, article 1 having a URL
 Path, was forwarded to `/mwandenga-signalling-theory/210`, which answered
 500 (`PKP\submission\Repository::get()`, a string given for its `int`).
-Issue report: [docs/issues/pkp-lib-8004-old-supplementary-file-links-not-found.md](../issues/pkp-lib-8004-old-supplementary-file-links-not-found.md).
+Issue report: [pkp-e2e#1346](https://github.com/pkp/e2e/issues/1346) ([docs/issues/pkp-lib-8004-old-supplementary-file-links-not-found.md](../issues/pkp-lib-8004-old-supplementary-file-links-not-found.md)).
 
 <a id="fn-f-ojs17"></a>
 **f-ojs17** — The default theme's `styles/objects/article_summary.less`

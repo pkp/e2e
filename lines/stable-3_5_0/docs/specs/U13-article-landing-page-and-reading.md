@@ -3707,7 +3707,7 @@ current-version galley's file with `Repo::submissionFile()->get()`, whose
 2026-12-09, OJS at `de74352074`. With a URL Path the handler passes the path
 itself to `Repo::submission()->get()`, which takes a number only, and fails
 there whatever galleys the article has.
-Issue report: [docs/issues/pkp-lib-8004-old-supplementary-file-links-not-found.md](../../../../docs/issues/pkp-lib-8004-old-supplementary-file-links-not-found.md).
+Issue report: [pkp-e2e#1346](https://github.com/pkp/e2e/issues/1346) ([docs/issues/pkp-lib-8004-old-supplementary-file-links-not-found.md](../../../../docs/issues/pkp-lib-8004-old-supplementary-file-links-not-found.md)).
 
 <a id="fn-f-ojs17"></a>
 **f-ojs17** — The default theme's `styles/objects/article_summary.less`
