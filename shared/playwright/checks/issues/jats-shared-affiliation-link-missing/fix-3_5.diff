@@ -1,0 +1,60 @@
+--- a/plugins/generic/jatsTemplate/classes/ArticleFront.php
++++ b/plugins/generic/jatsTemplate/classes/ArticleFront.php
+@@ -405,11 +405,13 @@
+                 $affiliationToken = array_search($affiliationName, $affiliations);
+                 if ($affiliationName && !$affiliationToken) {
+                     $affiliationToken = 'aff-' . (count($affiliations) + 1);
+-                    $authorTokenList[] = $affiliationToken;
+                     $affiliations[$affiliationToken] = $affiliationName;
+                     $institutions[$affiliationToken]['name'] = $affiliationName;
+                     $institutions[$affiliationToken]['id'] = $authorAffiliation->getRor();
+                 }
++                if ($affiliationToken && !in_array($affiliationToken, $authorTokenList)) {
++                    $authorTokenList[] = $affiliationToken;
++                }
+             }
+ 
+             $contribElement = $contribGroupElement->appendChild($this->createElement('contrib'));
+--- a/plugins/generic/jatsTemplate/tests/functional/ArticleFrontTest.php
++++ b/plugins/generic/jatsTemplate/tests/functional/ArticleFrontTest.php
+@@ -326,4 +326,40 @@
+             $articleFrontElement->saveXML($xml['contribGroupElement'])
+         );
+     }
++
++    /**
++     * Test that a contributor is linked once to each affiliation, one shared with an earlier contributor included.
++     */
++    public function testContributorLinksToEachAffiliationOnce()
++    {
++        $OAIRecord = $this->createOAIRecordMockObject();
++        $record = & $OAIRecord;
++        $submission = & $record->getData('article'); /** @var Submission $submission */
++        $publication = $submission->getCurrentPublication();
++        $firstAuthor = $publication->getData('authors')->first(); /** @var Author $firstAuthor */
++        $sharedAffiliation = $firstAuthor->getAffiliations()[0];
++        $ownAffiliation = new Affiliation();
++        $ownAffiliation->setName('second-affiliation', 'en');
++        $ownAffiliation->setAuthorId(2);
++        $secondAuthor = clone $firstAuthor;
++        $secondAuthor->setId(2);
++        $secondAuthor->setAffiliations([$sharedAffiliation, $ownAffiliation, $sharedAffiliation]);
++        $publication->setData('authors', collect([$firstAuthor, $secondAuthor]));
++
++        $this->createRequestMockInstance();
++
++        $articleFrontElement = new ArticleFront();
++        $xml = $articleFrontElement->createArticleContribGroup($submission, $publication);
++
++        self::assertSame(['aff-1', 'aff-2'], array_keys($xml['institutions']));
++        $links = [];
++        foreach ($xml['contribGroupElement']->getElementsByTagName('contrib') as $index => $contrib) {
++            foreach ($contrib->getElementsByTagName('xref') as $xref) {
++                if ($xref->getAttribute('ref-type') === 'aff') {
++                    $links[$index][] = $xref->getAttribute('rid');
++                }
++            }
++        }
++        self::assertSame([['aff-1'], ['aff-1', 'aff-2']], $links);
++    }
+ }
