@@ -124,6 +124,8 @@ the page (Rule 8). <sup>q27</sup> <sup>td6</sup>
 8. **The wizard's References box.** While the journal asks for or requires
    references, the "Details" step shows the References box
    ([Fields & validation](#fields)) after the title, keywords and abstract.
+   On a press the book's "Chapters" list follows it
+   ([Chapters & work type](U72-chapters-work-type.md)).
    The box holds the whole list as text, and each save of the step stores
    it as "Save" does on the workflow page (Rule 4). <sup>b</sup>
    <sup>td7</sup>
@@ -292,8 +294,9 @@ edit." and each participant's assignment, described by
 ## Canonical scenarios
 
 Scenarios 1–3 run on the seeded journal with ready accounts and scratch
-submissions; scenarios 4–9 run on scratch journals with throwaway
-accounts. The accounts, passwords and tooling recipe are in the footnote.
+submissions, save that on a preprint server scenario 1 runs on a scratch
+server with throwaway accounts; scenarios 4–9 run on scratch journals with
+throwaway accounts. The accounts, passwords and tooling recipe are in the footnote.
 <sup>s</sup>
 
 1. **Maintain the reference list**
@@ -594,7 +597,8 @@ accounts. The accounts, passwords and tooling recipe are in the footnote.
 
    - **The "Details" step**: open the unfinished submission: its "Details"
      step holds the title, the keywords, the abstract and the References
-     box, and no list for datasets (Rules 6, 8).
+     box (on a press, the "Chapters" list after it), and no list for
+     datasets (Rules 6, 8).
    - **A dataset typed as a reference**: type "Alpha study 2020" and
      "Ocean temperature records 2024 https://doi.org/10.1234/data" on two
      lines in the References box and press "Continue" on each step until
@@ -1101,7 +1105,7 @@ root's).
 **td6** — Live-probed 2026-12-30 (Fields, last paragraph), with the caret in the box and out of it: after "Title & Abstract", a stage's entry, the other version under "All Versions", "Close", a typed address, a reload and the browser's Back, the typed line was gone, with no question, notice or save. "Publish" pressed with the line still in the box: the window ("All publication requirements have been met…") said nothing of it, and the box and the stored list lacked it afterwards. Left out of the wizard by the browser's Back, its Forward showed the unsaved text again, the browser's own copy of the page, though a fresh open showed the stored list. Seen before on this version: note q27.
 
 <a id="fn-td7"></a>
-**td7** — Live-probed 2026-12-30 (Rule 8, first two points; Actors row 3), as the Author at the install defaults: "Details" listed Title, Keywords, Abstract, References, the box with its help text and no required mark; its foot had "Cancel", "Save for Later" and "Continue", no "Back". References typed and left by "Continue", by the step rail and by "Save for Later" were each saved at once (by the rail the new line was on "Review" about half a second later), "Submit" › "Submit" completed with them, and the Journal Manager's "References" page showed every line. A line typed and left by a typed address, a reload, the journal's name in the header or the side menu's "Active submissions" was gone on return, nothing asked or saved. Timer: a line typed 30 seconds after opening was saved 61 to 63 seconds after opening; "Quiet line typed slowly 2020", begun once that minute was over, was sent 1.1 to 1.7 seconds in and stored as "Quie" or "Qui" while the box kept the whole line (*Submission wizard*, its A18). Who else: a Journal Manager (from "Complete submission" on the draft's row), the Site Administrator and a Section Editor (Series Editor, Moderator) assigned to the draft opened the wizard, typed a line and had it saved; an unassigned Section Editor, another Author and a Reader got the access-denied page; an Editor and a Production Editor are *Submission wizard*'s reading. An Author whose role may not change the publication (OJS, OMP) typed and saved on a draft. With the setting off and at "Do not request…" there was no box on "Details" and no "References" on "Review". Code: note b.
+**td7** — Live-probed 2026-12-30 (Rule 8, first two points; Actors row 3), as the Author at the install defaults: "Details" listed Title, Keywords, Abstract, References, the box with its help text and no required mark; its foot had "Cancel", "Save for Later" and "Continue", no "Back". Test run 2026-12-30: on OMP the section "Chapters" stood under the References box, with "Add Chapter" and a list with the columns "Name", "Email" and "Role" reading "No Items", the step's only list. References typed and left by "Continue", by the step rail and by "Save for Later" were each saved at once (by the rail the new line was on "Review" about half a second later), "Submit" › "Submit" completed with them, and the Journal Manager's "References" page showed every line. A line typed and left by a typed address, a reload, the journal's name in the header or the side menu's "Active submissions" was gone on return, nothing asked or saved. Timer: a line typed 30 seconds after opening was saved 61 to 63 seconds after opening; "Quiet line typed slowly 2020", begun once that minute was over, was sent 1.1 to 1.7 seconds in and stored as "Quie" or "Qui" while the box kept the whole line (*Submission wizard*, its A18). Who else: a Journal Manager (from "Complete submission" on the draft's row), the Site Administrator and a Section Editor (Series Editor, Moderator) assigned to the draft opened the wizard, typed a line and had it saved; an unassigned Section Editor, another Author and a Reader got the access-denied page; an Editor and a Production Editor are *Submission wizard*'s reading. An Author whose role may not change the publication (OJS, OMP) typed and saved on a draft. With the setting off and at "Do not request…" there was no box on "Details" and no "References" on "Review". Code: note b.
 
 <a id="fn-td8"></a>
 **td8** — Live-probed 2026-12-30 (Rule 8, "On "Review""): with the box empty "Review" read "None provided"; with untidy text it listed the tidied lines, a repeat kept and HTML tags as typed. Back on "Details" by the rail or "Back" the box still held the text as typed, spaces and empty lines included, and after a reload the tidied list. Code: note b.
@@ -1145,7 +1149,11 @@ seeded journal (`publicknowledge`) keeps the install default (fn c):
 references asked for. Accounts and passwords: `docs/process/users.md`;
 scratch journals come from `POST scenarios/context`. Scenarios 1 to 3:
 `manager.maya`, `author.alex` and, in scenario 2, `sectioneditor.ana` on the
-seeded journal; scenarios 4 to 9: throwaway accounts on scratch journals,
+seeded journal. On a preprint server scenario 1 takes a scratch server,
+seeded with `sections[]`, and throwaway accounts instead: the seeded server's section stores no abstract
+word limit, so its "Title & Abstract" page, which the scenario opens, answers
+with an "Error" window (a fault of *Publication metadata*'s page). Scenarios
+4 to 9: throwaway accounts on scratch journals,
 in scenario 4 also one with the role `editor` and one with `productionEditor`
 (a journal and a press alone have the two). A scratch submission's
 `citationsRaw` (a string, or a list of lines) seeds its references through the
