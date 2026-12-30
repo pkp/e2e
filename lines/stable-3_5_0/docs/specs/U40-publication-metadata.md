@@ -1,6 +1,6 @@
 ---
 name: publication-metadata
-status: draft
+status: verified
 ---
 
 # Publication metadata {OJS OMP OPS}
