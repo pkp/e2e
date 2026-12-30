@@ -138,9 +138,13 @@ Reach:
   form. Their "Edit" windows do too, so a format or chapter that holds
   no English name (one imported through Native XML, for example)
   cannot be saved from "Edit" either (both checked in the code).
-- No other form is affected (checked in the code). Every other legacy
-  form that requires a multilingual box uses the press's (or the
-  site's) primary language, which is the same as `$primaryLocale`. On
+- No other form that requires a book's or a submission's language is
+  affected (checked in the code). Three forms on a user's name (Profile
+  › "Identity", "Edit User" and "Create New Reviewer") have a wrong
+  required language for another cause, the forms themselves, reported in
+  [pkp-e2e#1350](https://github.com/pkp/e2e/issues/1350); its fix holds
+  the same lines of `Form` and `textInput.tpl` as this one. Every other legacy form that requires a multilingual box uses the
+  press's primary language, which is the same as `$primaryLocale`. On
   3.5 the file name form requires the submission's language, and
   `FileUploadWizardHandler::editMetadata()` sets `$primaryLocale` to
   match. On `main` that form is the Vue `FileMetadataForm` and draws no
