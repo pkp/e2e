@@ -1856,7 +1856,7 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [OJS9](#ojs9) | Readers opening an XML galley in the Lens reader see its TeX formulas as blanks | 🐞 | medium · crash: script | claim check (claude), 2026-12-26 — re-verified |
 | [OJS14](#ojs14) | A saved link to an older version's galley opens the current version, unannounced, once that galley gets a URL Path | 🐞 | medium | claim check (claude), 2026-12-26 — re-verified |
 | [OJS15](#ojs15) | With "eLife Lens Article Viewer" on, an issue's XML galley never opens in the Lens reader | 🐞 | low · crash: server | claim check (claude), 2026-12-26 — re-verified |
-| [OJS16](#ojs16) | The old supplementary-file address crashes on an article with a URL Path, a remote galley or a file-less one | 🐞 | low · crash: server | — |
+| [OJS16](#ojs16) | The old supplementary-file address crashes on an article with a URL Path, a remote galley or a file-less one | 🐞 | medium · crash: server | issues (claude), 2026-12-30 — re-verified |
 | [OJS17](#ojs17) | In Hebrew or Arabic, an issue's table of contents prints page numbers on the wrong side, over covers | 🐞 | low | claim check (claude), 2026-12-27 — re-verified |
 | [OJS18](#ojs18) | On Hebrew and Arabic pages, an article's page range in an issue's table of contents reads backwards ("71-98") | 🐞 | low | claim check (claude), 2026-12-27 — re-verified |
 | [OJS19](#ojs19) | An older version's XML galley opens in the Lens reader with nothing saying the version is outdated | 🐞 | low | — |
@@ -2253,7 +2253,7 @@ Read from the code's history, the Lens reader showed an issue's XML galley from 
 Basis: probe, 2026-12-26. <sup>[f-ojs15](#fn-f-ojs15)</sup>
 
 <a id="ojs16"></a>
-**OJS16 — The old supplementary-file address crashes on an article with a URL Path, a remote galley or a file-less one** · 🐞 · low · crash: server.
+**OJS16 — The old supplementary-file address crashes on an article with a URL Path, a remote galley or a file-less one** · 🐞 · medium · crash: server.
 A reader who follows a link to a supplementary file from a journal's
 OJS 2 days, the journal's address followed by
 "article/downloadSuppFile/" and the article's number, expects the file,
@@ -2269,7 +2269,7 @@ empty page:
 It happens signed out, as a Reader and as the Journal Manager on a
 published article. No screen links the address: it is met through an old
 link or bookmark, or typed.
-Basis: probe, 2026-12-26. <sup>[f-ojs16](#fn-f-ojs16)</sup>
+Basis: probe, 2026-12-30. <sup>[f-ojs16](#fn-f-ojs16)</sup>
 
 <a id="ojs17"></a>
 **OJS17 — In Hebrew or Arabic, an issue's table of contents prints page numbers on the wrong side, over covers** · 🐞 · low.
@@ -3707,6 +3707,7 @@ current-version galley's file with `Repo::submissionFile()->get()`, whose
 2026-12-09, OJS at `de74352074`. With a URL Path the handler passes the path
 itself to `Repo::submission()->get()`, which takes a number only, and fails
 there whatever galleys the article has.
+Issue report: [docs/issues/pkp-lib-8004-old-supplementary-file-links-not-found.md](../../../../docs/issues/pkp-lib-8004-old-supplementary-file-links-not-found.md).
 
 <a id="fn-f-ojs17"></a>
 **f-ojs17** — The default theme's `styles/objects/article_summary.less`

@@ -1577,6 +1577,10 @@ Left out of the scenarios above, by reason:
     presses "Delete Data Caches": a test install has counted downloads
     only as seeded with the article, before its page is first opened
     (Rule 17c)
+  - an old supplementary-file link from OJS 2 forwarded to the file's
+    download {OJS}, on an article with and without a URL Path: guards the
+    fix of [OJS16](#ojs16), and needs a stored `old-supp-id`, which no
+    screen writes (Rule 13d)
 - **Owned by another feature**:
   - a visitor opening a galley on a journal with subscriptions (Actors
     row 3; *Subscriptions & open access control*)
@@ -1638,7 +1642,7 @@ Verdicts are the author's judgment (claude, 2026-09-24; additions
 | [OJS12](#ojs12) | A review marked "Publicly Show Reviewer Comments" never shows on the published article's page | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [OJS14](#ojs14) | A saved link to an older version's galley opens the current version, unannounced, once that galley gets a URL Path | 🐞 | medium | issues (claude), 2026-10-23 — re-verified |
 | [OJS15](#ojs15) | With "eLife Lens Article Viewer" on, an issue's XML galley never opens in the Lens reader | 🐞 | low · crash: server | issues (claude), 2026-10-07 — re-verified |
-| [OJS16](#ojs16) | The old supplementary-file address crashes on an article with a remote or file-less galley | 🐞 | minor · crash: server | — |
+| [OJS16](#ojs16) | The old supplementary-file address crashes on an article with a URL Path, a remote galley or a file-less one | 🐞 | medium · crash: server | issues (claude), 2026-12-30 — re-verified |
 | [OJS17](#ojs17) | In Hebrew or Arabic, an issue's table of contents prints page numbers on the wrong side, over covers | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
 | [OJS18](#ojs18) | On Hebrew and Arabic pages, an article's page range in an issue's table of contents reads backwards ("71-98") | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
 | [OPS1](#ops1) | Previewing a new version adds "This is an outdated version published on {the preview day or its saved date}." | 🐞 | low | issues (claude), 2026-10-06 — re-verified |
@@ -2184,19 +2188,24 @@ fix below (walked).
 Basis: probe, 2026-10-07. <sup>[f-ojs15](#fn-f-ojs15)</sup>
 
 <a id="ojs16"></a>
-**OJS16 — The old supplementary-file address crashes on an article with a remote or file-less galley** · 🐞 · minor · crash: server.
+**OJS16 — The old supplementary-file address crashes on an article with a URL Path, a remote galley or a file-less one** · 🐞 · medium · crash: server.
 A reader who follows a link to a supplementary file from a journal's
 OJS 2 days, the journal's address followed by
-"article/downloadSuppFile/" and the article's number, expects the file,
-or at least the "404 Not Found" page that address gives everywhere else
-(Rule 13d). When nothing follows the article's number and the article
-has a file and also a galley with no file of its own (a remote galley,
-or one saved without an upload), the app fails on the server and the
-browser shows an empty page. It happens signed out, as a Reader and as
-the Journal Manager on a published article, and as the Journal Manager
-on one not yet published. No screen links the address: it is met
-through an old link or bookmark, or typed.
-Basis: probe, 2026-12-09. <sup>[f-ojs16](#fn-f-ojs16)</sup>
+"article/downloadSuppFile/", the article's number and the file's,
+expects the file, or at least the "404 Not Found" page that address
+gives everywhere else (Rule 13d). Instead the app fails on the server and
+the browser shows an empty page:
+- on an article that has a URL Path, whatever galleys the article has;
+- on an article that has a file and also a galley with no file of its own
+  (a remote galley, or one saved without an upload), when nothing follows
+  the article's number.
+
+It happens signed out, as a Reader and as the Journal Manager on a
+published article, and in the second case also as the Journal Manager on
+one not yet published. No screen links the address: it is met through an
+old link or bookmark, or typed. The report covers both this and the links
+that answer "404 Not Found" on a journal upgraded from OJS 2.
+Basis: probe, 2026-12-30. <sup>[f-ojs16](#fn-f-ojs16)</sup>
 
 <a id="ojs17"></a>
 **OJS17 — In Hebrew or Arabic, an issue's table of contents prints page numbers on the wrong side, over covers** · 🐞 · low.
@@ -4097,7 +4106,12 @@ and `…/article/downloadSuppFile/{n}` and OMP's
 answered "404 Not Found". First seen on `stable-3_5_0` (`de74352074`)
 the same day, on an article with a galley saved without an upload,
 while walking pkp/pkp-lib#13660, a DataCite fault with the same
-unguarded call.
+unguarded call. Live-probed 2026-12-30, OJS `main` (`8d2302c8f6`), signed
+out, on the default dataset: with an `old-supp-id` stored for each "PDF",
+`/17/209` answered "404 Not Found" and `/1/210`, article 1 having a URL
+Path, was forwarded to `/mwandenga-signalling-theory/210`, which answered
+500 (`PKP\submission\Repository::get()`, a string given for its `int`).
+Issue report: [docs/issues/pkp-lib-8004-old-supplementary-file-links-not-found.md](../issues/pkp-lib-8004-old-supplementary-file-links-not-found.md).
 
 <a id="fn-f-ojs17"></a>
 **f-ojs17** — The default theme's `styles/objects/article_summary.less`

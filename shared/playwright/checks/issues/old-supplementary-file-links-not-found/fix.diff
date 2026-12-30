@@ -1,0 +1,54 @@
+--- a/pages/article/ArticleHandler.php
++++ b/pages/article/ArticleHandler.php
+@@ -483,12 +483,8 @@
+      */
+     public function downloadSuppFile($args, $request)
+     {
+-        $articleId = $args[0] ?? 0;
+-        $article = Repo::submission()->get($articleId);
+-        if (!$article) {
+-            throw new \Symfony\Component\HttpKernel\Exception\NotFoundHttpException();
+-        }
+-        $suppId = $args[1] ?? 0;
++        $article = $this->article;
++        $suppId = (int) ($args[1] ?? 0);
+ 
+         $submissionFiles = Repo::submissionFile()
+             ->getCollector()
+@@ -496,16 +492,19 @@
+             ->getMany();
+ 
+         foreach ($submissionFiles as $submissionFile) {
+-            if ($submissionFile->getData('old-supp-id') == $suppId) {
++            if ($submissionFile->getData('old-supp-id') === $suppId) {
+                 $articleGalleys = Repo::galley()->getCollector()
+                     ->filterByPublicationIds([$article->getData('currentPublicationId')])
+                     ->getMany();
+ 
+                 foreach ($articleGalleys as $articleGalley) {
+-                    $galleyFile = Repo::submissionFile()->get($articleGalley->getData('submissionFileId'));
+-                    if ($galleyFile && $galleyFile->getData('submissionFileId') == $submissionFile->getId()) {
++                    // Compare the stored files: each version has its own submission file for the same stored file
++                    $galleyFile = $articleGalley->getData('submissionFileId')
++                        ? Repo::submissionFile()->get($articleGalley->getData('submissionFileId'))
++                        : null;
++                    if ($galleyFile && $galleyFile->getData('fileId') === $submissionFile->getData('fileId')) {
+                         header('HTTP/1.1 301 Moved Permanently');
+-                        $request->redirect(null, null, 'download', [$articleId, $articleGalley->getId(), $submissionFile->getId()]);
++                        $request->redirect(null, null, 'download', [$article->getBestId(), $articleGalley->getBestGalleyId(), $galleyFile->getId()]);
+                     }
+                 }
+             }
+--- /dev/null
++++ b/schemas/submissionFile.json
+@@ -0,0 +1,10 @@
++{
++	"title": "Submission File",
++	"description": "A submission file including associated metadata.",
++	"properties": {
++		"old-supp-id": {
++			"type": "integer",
++			"description": "The ID this file had as a supplementary file in OJS 2. Used to redirect requests for OJS 2 URLs. Must not be `readOnly`: the stored value of such a property is deleted when the file is next saved."
++		}
++	}
++}
