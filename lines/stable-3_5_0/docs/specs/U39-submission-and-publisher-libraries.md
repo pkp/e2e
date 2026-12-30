@@ -369,7 +369,7 @@ added again. The same refusals apply. <sup>j</sup>
 ## Canonical scenarios
 
 Scenario 1 runs on the seeded journal with ready accounts; scenarios 2
-to 5 run on scratch journals with throwaway accounts. The accounts and
+to 7 run on scratch journals with throwaway accounts. The accounts and
 passwords, the mail catcher's address and the tooling recipe are in the
 footnote. <sup>s</sup>
 
@@ -380,44 +380,54 @@ footnote. <sup>s</sup>
 
    - **The empty window**: open the submission and press "Library" in the
      header: a window titled "Submission Library" opens, with the buttons
-     "Add a file" and "View Document Library" above a list whose column
-     is headed "Files"; the list holds the groups "Marketing",
-     "Permissions", "Reports" and "Other" (on a press "Contracts" comes
-     first [OMP1](#omp1)), each reading "No Items" (Rule 1; Fields
-     "Type").
+     "Add a file" and "View Document Library" and, under them, the groups
+     "Marketing", "Permissions", "Reports" and "Other" (on a press
+     "Contracts" comes first [OMP1](#omp1)), each reading "No Items"
+     (Rule 1; Fields "Type").
    - **"Add a file" refused**: press "Add a file": a window titled "Add a
      file" opens with "Name", "Type" reading "Choose One", "Description",
      and under "File" an area reading "Drag and drop a file here to begin
      upload" with an "Upload File" button; press "OK" with every field
      left as it is: "OK" is refused, with "This field is required." under
      "Name" and "This field is required." for "Type" (Fields).
-   - **Closing a changed window**: type "Draft name" in "Name" and press
-     the window's close button: the browser asks "The data on this form
-     has changed. Do you wish to continue without saving?"; press
-     "Cancel": the window stays open with "Draft name" in "Name"; press
-     the close button again, then "OK": the window closes and every group
-     still reads "No Items"; press "Add a file", type "Draft name" in
-     "Name" and press "Cancel" at the foot of the window: it closes
-     without asking, and nothing is added (Rules 3, 3b).
+   - **Closing a changed window**: in the same window, type "Draft name"
+     in "Name" and press the window's close button: the browser asks "The
+     data on this form has changed. Do you wish to continue without
+     saving?"; press "Cancel": the window stays open with "Draft name" in
+     "Name" (Rule 3b).
+   - **The Escape key and a press beside the window**: press the Tab key
+     to leave "Name", then Escape: the browser asks the same question;
+     press "Cancel": the window stays open with "Draft name" in "Name";
+     press the page beside the window: the same question; press "Cancel":
+     the window stays open as before (Rule 3b).
+   - **Closed without saving**: press the close button again, then "OK":
+     the window closes and every group still reads "No Items"; press "Add
+     a file", type "Draft name" in "Name" and press "Cancel" at the foot
+     of the window: it closes without asking, and nothing is added
+     (Rules 3, 3b).
+   - **The browser's Back**: press "Add a file", type "Draft name" in
+     "Name", press the Tab key to leave the box, then press the browser's
+     Back button: the browser's leave-page question comes up; choose to
+     leave; open the submission again and press "Library": every group
+     still reads "No Items" (Rules 3b, 3d).
    - **"OK" before the upload**: press "Add a file", type "Early
      agreement" in "Name", choose "Permissions" in "Type" and press "OK"
      with no file chosen: the window stays open with "Early agreement" in
      "Name" and "Permissions" in "Type", nothing shows inside the window,
      and the notice "A library file is required. Please ensure that you
      have chosen and uploaded a file." appears at the top right of the
-     page about a second after the press and goes by itself about five
-     seconds after it. Once the notice has gone, choose "article.pdf"
-     under "File" and press "OK" before its upload has finished
-     <sup>s</sup>: the window stays open with the same "Name" and "Type",
+     page right after the press and goes by itself about five seconds
+     later. Once the notice has gone, choose "article.pdf" under "File"
+     and press "OK" before its upload has finished <sup>s</sup>: the window stays open with the same "Name" and "Type",
      and the same notice appears and goes. Press "Cancel" at the foot of
      the window, not its close button, which after this refusal closes
      without asking [A11](#a11): the window closes, and every group still
-     reads "No Items" (Fields "File"; Rules 3a, 3b).
+     reads "No Items" (Fields "File"; Rules 3a, 3b, 3c).
    - **"Add a file"**: press "Add a file", type "Author agreement" in
      "Name", choose "Permissions" in "Type" and upload "article.pdf" under
      "File": the button then reads "Change File"; press "OK": the window
      closes, and "Author agreement" is listed under "Permissions" as a
-     link with an icon for its kind, the row starting with an arrow;
+     link, the row starting with an arrow;
      "Permissions" no longer reads "No Items", and the other groups still
      do (Rules 2, 3).
    - **The Author's list**: Author: open the submission from "My
@@ -443,14 +453,28 @@ footnote. <sup>s</sup>
 
 2. **The Publisher Library on the Settings tab**
 
-   Given: Journal Manager, on a scratch journal whose Publisher Library
-   is empty.
+   Given: Journal Manager, on a scratch journal, open to the public and
+   with English as its one language, whose Publisher Library is empty.
 
    - **The tab**: open Settings › Workflow: the page "Workflow Settings"
      opens; select its tab "Publisher Library" ("Press Library" on a
      press, "Preprint Server Library" on a preprint server): it holds a
      list headed with the same name, "Add a file" above it and no "View
      Document Library", each group reading "No Items" (Rules 1, 9).
+   - **A name of blanks**: press "Add a file", type three spaces in
+     "Name", choose "Other" in "Type", upload "article.pdf" and press
+     "OK": it is refused with the notice "A name is required for this
+     library file. (English)" at the top right of the page; press "Cancel"
+     at the foot of the window: it closes, and "Other" still reads "No
+     Items" (Fields "Name"; Rule 3).
+   - **An empty file**: press "Add a file", type "Empty notes" in "Name",
+     choose "Other" in "Type" and, under "File", choose "empty.txt", a
+     file with nothing in it: the area reads "File size error." and offers
+     "Upload File" again; press "OK": the window stays open, and the
+     notice "A library file is required. Please ensure that you have
+     chosen and uploaded a file." appears at the top right of the page;
+     press "Cancel" at the foot: the window closes, and "Other" still
+     reads "No Items" (Fields "File"; Rule 3a).
    - **"Public Access" in "Add a file"**: press "Add a file": the window
      carries "Public Access", unticked, and under it "This library file
      can be accessible for download, if "Public Access" is enabled, at:"
@@ -463,19 +487,29 @@ footnote. <sup>s</sup>
      leave "Public Access" unticked and press "OK": "Internal report" is
      listed under "Other" too (Rule 3).
    - **The downloaded names**: press "Journal guide": the file downloads
-     as "article-OTH.pdf" and the page stays where it was; press
-     "Internal report": it downloads as "article-OTH-1.pdf" (Rule 8a).
-   - **The "Edit" window**: press the arrow at the start of "Journal
-     guide", then "Edit": a window titled "Edit" shows "Journal guide" in
+     as "article-OTH.pdf" and the page stays where it was; at least three
+     seconds later, since a second name pressed sooner makes the page's
+     script fail [A9](#a9), press "Internal report": it downloads as
+     "article-OTH-1.pdf" (Rule 8a).
+   - **The "Edit" window**: at least three seconds after that download
+     [A12](#a12), press the arrow at the start of "Journal guide", then
+     "Edit": a window titled "Edit" shows "Journal guide" in
      "Name", "Other" in "Type", the "File" lines "File Name" reading
      "article.pdf", "File Size" and "Date uploaded", a "Replace file"
      upload area, and "Public Access" ticked above an address made of the
      journal's address, "/libraryFiles/downloadPublic/" and the file's
-     number; note the address; type "Unsaved name" in "Name" and press
-     "Cancel" at the foot: the window closes without asking, and the row
-     still reads "Journal guide"; open "Internal report"'s "Edit", note
-     its address the same way and press "Cancel" (Fields; Rules 3b, 4,
-     10a).
+     number; note the address (Fields; Rules 4, 10a).
+   - **The changed "Edit" window left**: type "Unsaved name" in "Name",
+     press the Tab key to leave the box, then Escape: the browser asks
+     "The data on this form has changed. Do you wish to continue without
+     saving?"; press "Cancel": the window stays open with "Unsaved name"
+     in "Name"; press the page beside the window: the same question; press
+     "Cancel"; press the browser's Back button: the window stays open with
+     "Unsaved name" in "Name"; press "Cancel" at the foot: the window
+     closes without asking, and the row still reads "Journal guide"
+     (Rules 3b, 3d, 4).
+   - **The second file's address**: open "Internal report"'s "Edit", note
+     its address the same way and press "Cancel" (Rule 10a).
    - **Signed out, the public address**: sign out and open "Journal
      guide"'s address: the file opens in the browser tab rather than
      downloading; saved, it is named "article-OTH.pdf" (Rule 10a).
@@ -491,11 +525,12 @@ footnote. <sup>s</sup>
      "replacement-PER.pdf" (Rules 8a, 10c).
    - **"Delete" on the tab**: Journal Manager: press "Author guide": the
      file downloads, and the page stays where it was; copy the address it
-     downloaded from out of the browser's downloads. Press the arrow of
-     "Author guide", then "Delete", then "OK": the row is gone and
-     "Permissions" reads "No Items" again; signed out, the address noted
-     for "Journal guide" shows a page reading "403 Forbidden"
-     (Rules 5, 8a, 10b).
+     downloaded from out of the browser's downloads. At least three
+     seconds after the download, since a strip opened sooner closes by
+     itself [A12](#a12), press the arrow of "Author guide", then "Delete",
+     then "OK": the row is gone and "Permissions" reads "No Items" again;
+     signed out, the address noted for "Journal guide" shows a page
+     reading "403 Forbidden" (Rules 5, 8a, 10b).
    - **The deleted file's download address**: Journal Manager: open the
      address "Author guide" downloaded from: a bare page reading "403
      Forbidden" (Rule 5).
@@ -558,10 +593,11 @@ footnote. <sup>s</sup>
      (Rule 1a).
    - **The "Delete" dialog**: press "Old contract": the file downloads,
      and the page stays where it was; copy the address it downloaded from
-     out of the browser's downloads. Press the arrow of "Old contract",
-     then "Delete": a dialog titled "Delete" reads "Are you sure you wish
-     to delete this item? This action cannot be undone." with "OK" and
-     "Cancel"; press "Cancel": the row stays; press "Delete" again, then
+     out of the browser's downloads. At least three seconds after the
+     download, since a strip opened sooner closes by itself [A12](#a12),
+     press the arrow of "Old contract", then "Delete": a dialog titled
+     "Delete" reads "Are you sure you wish to delete this item? This
+     action cannot be undone." with "OK" and "Cancel"; press "Cancel": the row stays; press "Delete" again, then
      "OK": the row is gone, and "Reports" reads "No Items" (Rules 5, 8a).
    - **The deleted file's download address**: in a second browser tab,
      open the address "Old contract" downloaded from: a bare page reading
@@ -592,10 +628,10 @@ footnote. <sup>s</sup>
 
 5. **An assistant on a stage it may not open** {OJS OMP}
 
-   Given: Copyeditor, assigned to a submission on the Production stage
-   whose Submission Library holds "Editor contract" under "Permissions",
-   on a scratch journal whose Publisher Library holds "Journal guide"
-   under "Other".
+   Given: Copyeditor, assigned together with a Translator to an Author's
+   submission on the Production stage whose Submission Library holds
+   "Editor contract" under "Permissions", on a scratch journal whose
+   Publisher Library holds "Journal guide" under "Other".
 
    - **The stage without its panels**: open the submission and select
      "Production" in the side menu: "You don't currently have access to
@@ -611,6 +647,14 @@ footnote. <sup>s</sup>
      "Library": "Copyedit note" is listed under "Other"; press it: the
      file downloads, and the page stays where it was (Actors row 3;
      Rule 8a).
+   - **The Translator's window**: Translator: open the submission from "My
+     Submissions" and press "Library": the window lists "Editor contract"
+     under "Permissions" and "Copyedit note" under "Other"; press "Add a
+     file", type "Translation report" in "Name", choose "Reports" in
+     "Type", upload "article.pdf" and press "OK": "Translation report" is
+     listed under "Reports"; press "Editor contract": the file downloads,
+     and the page stays where it was (Actors intro, rows 1 to 3; Rules 3,
+     8a).
    - **A Copyeditor given the Submission stage**: the same state on a
      second scratch journal whose Copyeditor role has "Submission" ticked
      under "Stage Assignment": Copyeditor: press "Library", then "Editor
@@ -621,27 +665,90 @@ footnote. <sup>s</sup>
      "Other", with no "Add a file" above it and no arrow on the row
      (Rule 6).
 
-   A preprint server's assistant roles do not reach the workflow
+   As installed, a preprint server's one assistant role does not reach the
+   workflow, and a preprint server has no Translator
    ([→ a preprint server's workflow](U24-workflow-screen-and-stage-access.md#ops1)).
+
+6. **A journal with two languages**
+
+   Given: Editor (on a preprint server, the Preprint Server Manager),
+   reading the screens in English, on a scratch journal, open to the
+   public, whose primary language is French and whose second interface and
+   form language is English, with an empty Publisher Library and a
+   submission awaiting a decision on its first stage (on a preprint server,
+   Production).
+
+   - **The boxes of "Add a file"**: open Settings › Workflow › "Publisher
+     Library" ("Press Library" on a press, "Preprint Server Library" on a
+     preprint server) and press "Add a file": "Name" and "Description"
+     show one box each, the French one; press the box of "Name": a second
+     box opens with it, reading "English" in grey; press the box of
+     "Description": its second box opens the same way, reading "English"
+     in grey (Fields "Name", "Description").
+   - **A name in both languages**: type "Guide des auteurs" in the French
+     box of "Name" and "Author guide" in its English box, choose "Other" in
+     "Type", upload "article.pdf", tick "Public Access" and press "OK":
+     "Author guide" is listed under "Other", and "Guide des auteurs" is not
+     listed (Fields "Name"; Rule 3).
+   - **A name in the primary language alone**: press "Add a file", type
+     "Feuille de style" in the French box of "Name", leave its English box
+     empty, choose "Reports" in "Type", upload "article.pdf" and press
+     "OK": "Feuille de style" is listed under "Reports" (Fields "Name").
+   - **The address in "Edit"**: press the arrow of "Author guide", then
+     "Edit": the address under "Public Access" is the journal's address
+     followed by "/en/libraryFiles/downloadPublic/" and the file's number;
+     note it and press "Cancel" (Rule 10e).
+   - **Signed out, the address in each language**: sign out and open the
+     noted address: the file opens in the browser tab; open it again with
+     "fr_CA", the code for French, in place of "en", then with "/en" left
+     out: the file opens each time (Rule 10e).
+   - **"Library Files"**: Editor: open the submission, press "Decline
+     Submission" and, on its email page, press "Attach Files", then
+     "Attach Library Files": one row reads "{its number} Author guide Other
+     Download" and one "{its number} Feuille de style Reports Download";
+     "Guide des auteurs" is not listed (Fields "Name"; Rule 11a).
+   - **Control**: in a second browser tab, open the address of the
+     "Publisher Library" tab with "fr_CA" in place of "en": the screens are
+     in French, and the list holds "Guide des auteurs" and "Feuille de
+     style", and no "Author guide" (Fields "Name").
+
+7. **The public address on a journal closed to the public**
+
+   Given: Journal Manager of two scratch journals, the first with "Users
+   must be registered and log in to view the journal site." ("… the press
+   site.", "… the server site.") ticked, the second disabled, each with a
+   Publisher Library that holds "Journal guide", its "Public Access"
+   ticked, and "Internal report", its "Public Access" unticked.
+
+   - **The four addresses**: on each journal, open Settings › Workflow ›
+     "Publisher Library" ("Press Library" on a press, "Preprint Server
+     Library" on a preprint server), open "Journal guide"'s "Edit", note
+     the address under "Public Access" and press "Cancel"; do the same for
+     "Internal report" (Fields "Public Access"; Rule 10a).
+   - **Signed out, the journal that asks visitors to log in**: sign out and
+     open its "Journal guide" address: the Login page shows, not the file;
+     open its "Internal report" address: the Login page too (Rule 10d).
+   - **Signed out, the disabled journal**: open its "Journal guide" address,
+     then its "Internal report" address: the Login page each time
+     (Rule 10d).
+   - **Signed in, the journal that asks visitors to log in**: Author of that
+     journal: sign in and open its "Journal guide" address: the file opens
+     in the browser tab (Rule 10d).
+   - **Control**: Journal Manager: sign in on the disabled journal and open
+     its "Journal guide" address: the file opens in the browser tab
+     (Rule 10d).
 
 ## Coverage
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - an assigned Translator {OJS OMP}, and a press's Volume editor or Chapter Author, opening the "Submission Library" window from My Submissions and changing a file there (Actors intro, row 2) [other 2026-12-30]
-  - a journal with a second form language: the other language's "Name" and "Description" boxes reading its name in grey while empty, and every list, "Library Files" included, showing the name in the screens' language or else the primary language's (Fields "Name", "Description") [other 2026-12-30]
-  - a "Name" of blanks only refused with the notice "A name is required for this library file. (English)" (Fields "Name") [other 2026-12-30]
-  - an empty file refused with "File size error.", "Upload File" offered again and "OK" then refused (Fields "File") [other 2026-12-30]
-  - the question kept after an "OK" refused with "This field is required.", and asked by the Escape key and a press beside "Add a file" and "Edit" (Rule 3b) [other 2026-12-30]
-  - the browser's Back with a changed window open: asking on a submission, leaving the window open with its text on the Publisher Library tab (Rule 3d) [other 2026-12-30]
-  - a ticked and an unticked file's public address on a journal closed to the public: Login signed out, the ticked file signed in (Rule 10d) [other 2026-12-30]
-  - the "Edit" window's address with two interface languages, opened with either language and with none (Rule 10e) [other 2026-12-30]
-  - "Permit changes to Settings" on the installed manager-level role free for a person whose only way into Settings is a role created at the manager level, and greyed on their own role (Settings bullet 2) [other 2026-12-30]
-  - the "strict" row under Administration › "System Information" (Settings bullet 3) [other 2026-12-30]
+- **Rarely met**:
+  - the "strict" row under Administration › "System Information" (Settings bullet 3): only a change to the configuration file moves it, and a Site Administrator seldom looks it up
 - **Nothing new to test**:
   - a recommending editor's "Notify Editors" page {OJS OMP}: its "Library Files", and the attached file's copy listed in the discussion the recommendation opens (Actors row 8; Rule 11c)
   - an assigned Section Editor, or Guest Editor {OJS}, in the "Submission Library" window: the Editor's offer, which scenario 1 reads (Actors rows 1–4)
+  - a press's Volume editor or Chapter Author assigned to a submission, in the "Submission Library" window (Actors intro, rows 1, 2): the way in from My Submissions and the offer scenario 5 reads as the Translator
+  - an assigned Editorial Board Member whose role has a stage ticked (Actors intro): the assistant's offer scenario 5 reads as the Copyeditor
   - a file changed in "Edit" keeping or changing its place in "Library Files" (Rule 11b): no set order, so no place to read
 - **Register carries it**:
   - A1 (a Submission Library file's name pressed by an assigned Copyeditor or other role A1 names, and on a preprint server by the Moderator or the Author: "403 Forbidden", which "Download" under "Library Files" opens in a new browser tab; Actors row 3; Rules 8b, 11)
@@ -655,12 +762,13 @@ Left out of the scenarios above, by reason:
   - A12 (a row's strip opened within two seconds of a download, closed by the list drawn again; Rule 8a)
   - *Submission files* [A26](U36-submission-files.md#a26) (the Tab key passing over "Upload File"; Fields "File")
 - **No seed**:
-  - an edit or a delete sent through a submission's window for another submission's file, refused (Rule 7)
-  - strict mode on: "Delete" in the Submission Library fails (Settings bullet 3; A5)
+  - an edit or a delete sent through a submission's window for another submission's file, refused (Rule 7): no screen sends one, and a test sends only what a screen does
+  - strict mode on: "Delete" in the Submission Library fails (Rule 5a; Settings bullet 3; A5): the configuration file is shared by every test
 - **Owned by another feature**:
   - a preprint server's Editorial Board Member, refused the workflow and so the "Library" (Actors intro; *Workflow screen & stage access*, scenario 11)
   - the Reviewer and the Reader, who do not reach the workflow screen (Actors row 1; *Workflow screen & stage access*, scenario 11)
-  - a discussion's "Attached Files" without library files, and who has "Select Files" there (Rule 11d; *Discussions*, scenario 1)
+  - a discussion's "Attached Files" without library files, and who has "Select Files" there (Rule 11d; *Discussions*, scenarios 1, 7 and 11)
+  - "Permit changes to Settings" greyed on the one role that gives its holder the Settings pages, and free on any other manager-level role, a preprint server's installed one included (Settings bullet 2; *Roles configuration*)
 
 ## Findings register
 
@@ -956,7 +1064,7 @@ note says otherwise. The scripts are kept as `k1.js` to `k3.js` in
 **q** — `lib/pkp/js/controllers/form/FormHandler.js`: a changed field sets `formChangesTracked`, and `containerCloseHandler()` then asks `confirm()` with `form.dataHasChanged` "The data on this form has changed. Do you wish to continue without saving?"; "Cancel" at the foot unregisters the form first. A submit that passes the browser's own checks clears `formChangesTracked` before the server answers, so after the refused "OK" with no file (Rule 3a) the close button no longer asks (A11); a refusal by the browser's checks ("This field is required.") never reaches that point. Live-probed 2026-09-24 (Rule 3b; all three apps, both libraries): a fresh "Add a file" and an "Edit" with a change asked on "Close", "OK" closing the window with no row added; after "OK" with no file uploaded, "Close" asked nothing and no row was added (twice per app; again 2026-10-07, both libraries, twice per app, after the refusal's notice had shown); "Cancel" asked nothing; leaving the page with "Add a file" filled in raised the browser's leave-page question. Live-probed 2026-12-30 (Rules 3b–3d; all three apps, both windows of both libraries): note f-a11's drive. Back was pressed after arriving from another screen.
 
 <a id="fn-s"></a>
-**s** — Accounts: `docs/process/users.md` (the seeded roster; `admin`/`admin`, every other account its username twice; throwaway accounts likewise). Where each scenario runs: 1 on the seeded journal, press or preprint server `publicknowledge`, on a scratch submission from `POST scenarios/submission` with submitter `author.alex` (section ART; series `monographs` on the press; section PRE on the preprint server); 2 to 5 on scratch contexts from `POST scenarios/context`, each with its own throwaway `users[]` and its submissions submitted by its throwaway `author`. A Publisher Library change on `publicknowledge` would reach every other suite's "Library Files" list, and a scenario that reads a downloaded name or deletes a file seeds a scratch context, since stored names collide across workers on `publicknowledge` (scenarios.md). On `publicknowledge` the Editor is `editor.diana` (OJS, OMP; a preprint server enrols no editor, so the Preprint Server Manager `manager.maya` takes the Editor's part there) and the Author `author.alex`. A library file named in a given is seeded through `libraryFiles[]` on the context (Publisher Library) or the submission (Submission Library), `{name, type}` with the fixture default; everything else in a scenario's body is done on screen. Uploads from the browser: `article.pdf` is the OJS and OMP fixture; OPS has `preprint.pdf`, so its suite uploads and seeds that and reads every name with "preprint" in place of "article" ("preprint-OTH.pdf", "preprint-PER.pdf"). `replacement.pdf` (scenario 2) is each app's own fixture, a one-page PDF distinct from `article.pdf` and `preprint.pdf`. After any download, a test waits until the list it pressed in has been drawn again at the end of the app's two-second timer (the list replaced, its request done and the file's name link enabled again) before it reads or presses anything in that list (A9, A12). Scenario 1's "OK" before the upload: the test holds the browser's upload request back (a route that answers only after the second notice has gone, as note td4's drive held it six seconds), reads the notice while it shows and the window's own message area empty, and reads the groups after "Cancel". Scenarios 2 and 4, the deleted file's download address: the address is the download's own URL (`download.url()`: `FileApiHandler` `downloadLibraryFile` with `libraryFileId`, and `submissionId` in the Submission Library; note d), opened after the delete in a second page of the same signed-in browser context. Recipes: 1 — no decisions, no `libraryFiles`; the Control's "History" is *Submission activity log & notes*' window. 2 — a context with a throwaway `manager`; nothing else. 3 — a context with throwaway `manager`, `editor` (OJS, OMP), `sectionEditor` and `author`, and `libraryFiles: [{name: 'Journal guide', type: 'Other'}]`; the submission with the Section Editor in `participants[]` as `sectionEditor` (a Moderator on OPS). 4 — a context with throwaway `manager`, `editor` (OJS, OMP) and `author`, and `libraryFiles: [{name: 'Journal guide', type: 'Other'}]`; the decided submission with no decisions (OJS and OMP on the Submission stage, OPS on Production) and `libraryFiles: [{name: 'Author contract', type: 'Permissions'}, {name: 'Old contract', type: 'Reports'}]`, the second submission with `libraryFiles: [{name: 'Other submission file', type: 'Other'}]`; "Author contract" is the context's only Permissions file, so its stored name is `article-PER.pdf` (the response's `fileName`); the decline is recorded on screen and the Author's email read in the mail catcher, Mailpit at `http://127.0.0.1:8025` (scenarios.md). 5 {OJS OMP} — a context with throwaway `manager`, `editor`, `copyeditor` and `author`, and `libraryFiles: [{name: 'Journal guide', type: 'Other'}]`; the submission with `decisions: ['sendExternalReview', 'accept', 'sendToProduction']`, the Copyeditor in `participants[]` as `copyeditor`, and `libraryFiles: [{name: 'Editor contract', type: 'Permissions'}]`; the second context the same plus `roles: {copyeditor: {stages: {submission: true}}}` (the Copyeditor's "Stage Assignment" box "Submission" ticked, saved as the role's "Edit" window saves it; note d). Live-probed 2026-09-24: both `libraryFiles[]` keys seeded scratch journals and submissions on all three apps. Test run 2026-09-24: every suite green on its first run, OJS and OMP scenarios 1–5, OPS 1–4.
+**s** — Accounts: `docs/process/users.md` (the seeded roster; `admin`/`admin`, every other account its username twice; throwaway accounts likewise). Where each scenario runs: 1 on the seeded journal, press or preprint server `publicknowledge`, on a scratch submission from `POST scenarios/submission` with submitter `author.alex` (section ART; series `monographs` on the press; section PRE on the preprint server); 2 to 7 on scratch contexts from `POST scenarios/context`, each with its own throwaway `users[]` and its submissions submitted by its throwaway `author`. A Publisher Library change on `publicknowledge` would reach every other suite's "Library Files" list, and a scenario that reads a downloaded name or deletes a file seeds a scratch context, since stored names collide across workers on `publicknowledge` (scenarios.md). On `publicknowledge` the Editor is `editor.diana` (OJS, OMP; a preprint server enrols no editor, so the Preprint Server Manager `manager.maya` takes the Editor's part there) and the Author `author.alex`. A library file named in a given is seeded through `libraryFiles[]` on the context (Publisher Library) or the submission (Submission Library), `{name, type}` with the fixture default; everything else in a scenario's body is done on screen. Uploads from the browser: `article.pdf` is the OJS and OMP fixture; OPS has `preprint.pdf`, so its suite uploads and seeds that and reads every name with "preprint" in place of "article" ("preprint-OTH.pdf", "preprint-PER.pdf"). `replacement.pdf` (scenario 2) is each app's own fixture, a one-page PDF distinct from `article.pdf` and `preprint.pdf`. `empty.txt` (scenario 2) is a file of no bytes, given to the file input as a buffer. After any download, a test waits until the list it pressed in has been drawn again at the end of the app's two-second timer (the list replaced, its request done and the file's name link enabled again) before it reads or presses anything in that list (A9, A12). Scenario 1's "OK" before the upload: the test holds the browser's upload request back (a route that answers only after the second notice has gone, as note td4's drive held it six seconds), reads the notice while it shows and the window's own message area empty, and reads the groups after "Cancel". Scenarios 1 and 2, the ways out: a text box counts as changed only once it has been left (A11), so the test presses Tab after typing; for scenario 1's Back the submission is opened from another page of the same browser tab, and for scenario 2's the tab "Publisher Library" is chosen by a press on the "Workflow Settings" page, so that Back has an entry to return to. Scenario 2's two notices are both the manager's own: each is read, and gone, before the next "OK". Scenarios 2 and 4, the deleted file's download address: the address is the download's own URL (`download.url()`: `FileApiHandler` `downloadLibraryFile` with `libraryFileId`, and `submissionId` in the Submission Library; note d), opened after the delete in a second page of the same signed-in browser context. Recipes: 1 — no decisions, no `libraryFiles`; the Control's "History" is *Submission activity log & notes*' window. 2 — a context with a throwaway `manager`; nothing else. 3 — a context with throwaway `manager`, `editor` (OJS, OMP), `sectionEditor` and `author`, and `libraryFiles: [{name: 'Journal guide', type: 'Other'}]`; the submission with the Section Editor in `participants[]` as `sectionEditor` (a Moderator on OPS). 4 — a context with throwaway `manager`, `editor` (OJS, OMP) and `author`, and `libraryFiles: [{name: 'Journal guide', type: 'Other'}]`; the decided submission with no decisions (OJS and OMP on the Submission stage, OPS on Production) and `libraryFiles: [{name: 'Author contract', type: 'Permissions'}, {name: 'Old contract', type: 'Reports'}]`, the second submission with `libraryFiles: [{name: 'Other submission file', type: 'Other'}]`; "Author contract" is the context's only Permissions file, so its stored name is `article-PER.pdf` (the response's `fileName`); the decline is recorded on screen and the Author's email read in the mail catcher, Mailpit at `http://127.0.0.1:8025` (scenarios.md). 5 {OJS OMP} — a context with throwaway `manager`, `editor`, `copyeditor` and `author`, and `libraryFiles: [{name: 'Journal guide', type: 'Other'}]`; the submission with `decisions: ['sendExternalReview', 'accept', 'sendToProduction']`, the Copyeditor in `participants[]` as `copyeditor`, a throwaway Translator (`users[]` role `translator`) as `translator`, and `libraryFiles: [{name: 'Editor contract', type: 'Permissions'}]`; the second context the same plus `roles: {copyeditor: {stages: {submission: true}}}` (the Copyeditor's "Stage Assignment" box "Submission" ticked, saved as the role's "Edit" window saves it; note d). 6 — a context with `context: {name: {en, fr_CA}, primaryLocale: 'fr_CA', supportedLocales: ['en', 'fr_CA'], supportedFormLocales: ['en', 'fr_CA'], supportedSubmissionLocales: ['en', 'fr_CA']}` and throwaway `manager`, `editor` (OJS, OMP) and `author`, on OPS with `sections: [{title: {en, fr_CA}, abbrev: 'PRE'}]`; the submission with `locale: 'fr_CA'` and no decisions; no `libraryFiles`; the screens are read in English by opening addresses that carry `/en/`. 7 — two contexts, the first with `restrictSiteAccess: true`, the second with `context: {enabled: false}`, each with `libraryFiles: [{name: 'Journal guide', type: 'Other', publicAccess: true}, {name: 'Internal report', type: 'Other'}]`; a throwaway `manager` in both (named again in the second call's `users[]`, which adds the role) and a throwaway `author` in the first; no submission. The states of 6 and 7 were seeded with these keys in the drives of notes i and g, 2026-12-30. Live-probed 2026-09-24: both `libraryFiles[]` keys seeded scratch journals and submissions on all three apps. Test run 2026-09-24: every suite green on its first run, OJS and OMP scenarios 1–5, OPS 1–4.
 
 <a id="fn-td1"></a>
 **td1** — Live-probed 2026-09-24 (Rule 1b; OJS, OMP): an assigned Layout Editor on a submission at Copyediting, and an assigned Copyeditor on "Production" and on a submission in review, saw "You don't currently have access to that stage of the workflow." in place of the panels with "Preview" and "Library" in the header; the window was titled "Submission Library" and carried "Add a file" and "View Document Library", and "Layout note" added as "Other" listed. On a preprint server the case does not arise: it has one stage, and an assistant without it does not open the workflow. Live-probed 2026-12-30 (Rule 1b; OJS, OMP): the same, and the same box and working window for an assigned Production editor on a submission in review.
