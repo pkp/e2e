@@ -9,10 +9,17 @@
   - 3.4: OJS, OMP, OPS (code)
   - 3.3: OJS, OMP, OPS (code)
 - **Introduced** `pkp/pkp-lib#4992` for `pkp/pkp-lib#4684` · [3e642aa456](https://github.com/pkp/pkp-lib/commit/3e642aa456841ba8132546ddee3d6bdacdd2800d) · 2019-07-16 · Nate Wright (NateWr)
-- **Upstream** none found (2026-10-03)
+- **Upstream** pkp/pkp-lib#14139 (open), a pull request for pkp/pkp-lib#12694 (the button's missing state) that also renames this button, not yet in main
 - **Tracked in** spec U08 [A7](https://github.com/pkp/e2e/blob/main/docs/specs/U08-navigation-menus-and-site-chrome.md#a7)
 - **Checked** 2026-10-03, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-5
+
+Update 2026-12-30: `pkp/pkp-lib#14139` (open) also renames this button,
+to "Menu", from a new string that it brings in 61 of pkp-lib's 71
+languages. That name is now the recommended one, in place of "Site
+Navigation". The one-line fix below stands if that pull request is not
+merged. The Proposed fix is edited to match; the fault itself was not
+checked again.
 
 ## Summary
 
@@ -142,8 +149,17 @@ Reach:
 
 ## Proposed fix
 
-Name the button with the key the header already uses for the menus it
-opens. This is a proposal:
+Take the name in `pkp/pkp-lib#14139`: "Menu", from a new string,
+`common.navigation.menu`. This is a proposal. The pull request brings
+the string in every language that has a `common.po`, 61 of 71, French
+("Menu") included, and it gives the button its missing state as well.
+It was tried on `main` for
+[the report on that state](https://github.com/pkp/e2e/blob/main/docs/issues/pkp-lib-12694-menu-button-state-not-announced.md):
+the button reads "Menu" on the French and the English home page of all
+three apps.
+
+If that pull request is not merged, name the button with the key the
+header already uses for the menus it opens:
 [fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/open-menu-button-always-english/fix.diff),
 one line in pkp-lib that covers the three apps.
 
@@ -169,26 +185,28 @@ one "Site Navigation". The button still opens the menus in both
 languages, stays hidden in a wide window, and its text stays out of
 sight; with the fix out, both languages read "Open Menu" again.
 
-The fix has a cost in the 17 of pkp-lib's 71 languages that have no
-translation of `common.navigation.site` (10 of them have no
+This one-line fix has a cost in the 17 of pkp-lib's 71 languages that
+have no translation of `common.navigation.site` (10 of them have no
 `common.po` at all): there the button's name turns from "Open Menu"
-into the raw key `##common.navigation.site##`. It is still the better
-choice. In each of those 17 languages the header already reads that
-same raw key as the label of the menus beside the button, and raw keys
-for the skip links too (checked in their `common.po` files), so the button
-joins a header that is untranslated there anyway, and one translation
-fixes both. A new key instead (first alternative) would put a raw key
-on the button in every language but the ones it ships with.
+into the raw key `##common.navigation.site##`. In each of those 17
+languages the header already reads that same raw key as the label of the
+menus beside the button, and raw keys for the skip links too (checked in
+their `common.po` files), so the button joins a header that is
+untranslated there anyway, and one translation fixes both.
+
+The pull request's string has the same cost, but only in the 10
+languages without a `common.po`.
 
 **Alternatives**
 
 - A new key that keeps the English "Open Menu" (such as
-  `common.navigation.openMenu`): also tried, with a French string
-  added, and the French button read "Ouvrir le menu". But pkp-lib's
-  `Locale::translate()` does not fall back to English, so every
-  language without the new string, nearly all of them at first, would
-  name the button `##common.navigation.openMenu##` until translators
-  add it.
+  `common.navigation.openMenu`) and ships in a language or two: also
+  tried, with a French string added, and the French button read "Ouvrir
+  le menu". But pkp-lib's `Locale::translate()` does not fall back to
+  English, so every language without the new string, nearly all of them
+  at first, would name the button `##common.navigation.openMenu##` until
+  translators add it. "Open Menu" is also wrong while the menus are
+  open.
 - An `aria-label` on the button instead of the hidden span: it changes
   how the name is attached, not which string it is, and the span is
   what the stylesheet already hides behind the icon.
@@ -197,16 +215,20 @@ on the button in every language but the ones it ships with.
 
 - `pkp/pkp-lib#12694` (open) asks for the same button to report
   whether the menus are open (`aria-expanded`), a separate fault in the
-  default theme's `js/main.js` of each app. The name proposed here is
-  the one that fix needs.
-- Backport: the diff applies as it stands to `stable-3_5_0`,
+  default theme's `js/main.js` of each app. `pkp/pkp-lib#14139` and its
+  app pull requests fix both. It changes the same template line as the
+  one-line fix, so only one of the two goes in.
+- Backport: the one-line diff applies as it stands to `stable-3_5_0`,
   `stable-3_4_0` and `stable-3_3_0`, where the line reads the same (dry
-  run), and the key exists there with its French string.
+  run), and the key exists there with its French string. The pull
+  request's string has to be added to each branch's own locale files,
+  and every language left without it there shows the raw key.
 - Guard: a Planned item in spec U08 (Rule 15b) that reads the button's
   name on a French page in a narrow window.
 
-Small: one line in one shared template, using a key that is already
-translated, tried on all three apps, with no stored data involved.
+Small: either way the name is one line in one shared template, with its
+translations already written, tried on all three apps, and no stored
+data is involved.
 
 ## Evidence
 
@@ -253,3 +275,5 @@ translated, tried on all three apps, with no stored data involved.
   `pkp/ojs#5887` (open, for `pkp/pkp-lib#12654`) changes the menus'
   dropdown toggles, not this button; `pkp/pkp-lib#4922` (closed
   without merging) is an earlier PR for the mobile menu.
+  `pkp/pkp-lib#14139`, opened later, was read on 2026-12-30 at
+  834e03f250.

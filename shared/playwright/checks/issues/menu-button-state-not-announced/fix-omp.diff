@@ -1,0 +1,84 @@
+--- a/lib/pkp/locale/en/common.po
++++ b/lib/pkp/locale/en/common.po
+@@ -108,6 +108,9 @@ msgstr "Start Date"
+ msgid "common.yetToBegin"
+ msgstr "Yet to begin"
+ 
++msgid "common.navigation.menu"
++msgstr "Menu"
++
+ msgid "common.navigation.sidebar"
+ msgstr "Sidebar"
+ 
+--- a/lib/pkp/locale/fr_CA/common.po
++++ b/lib/pkp/locale/fr_CA/common.po
+@@ -85,6 +85,9 @@ msgstr "Voir l'annonce"
+ msgid "common.allDownloads"
+ msgstr "Tous les téléchargements"
+ 
++msgid "common.navigation.menu"
++msgstr "Menu"
++
+ msgid "common.navigation.sidebar"
+ msgstr "Barre de navigation"
+ 
+--- a/lib/pkp/templates/frontend/components/header.tpl
++++ b/lib/pkp/templates/frontend/components/header.tpl
+@@ -34,8 +34,8 @@
+ 			<div class="pkp_head_wrapper">
+ 
+ 				<div class="pkp_site_name_wrapper">
+-					<button class="pkp_site_nav_toggle">
+-						<span>Open Menu</span>
++					<button type="button" class="pkp_site_nav_toggle" aria-controls="siteNavMenu">
++						<span>{translate key="common.navigation.menu"}</span>
+ 					</button>
+ 					{if !$requestedPage || $requestedPage === 'index'}
+ 						<h1 class="pkp_screen_reader">
+@@ -68,7 +68,7 @@
+ 					{load_menu name="primary" id="navigationPrimary" ulClass="pkp_navigation_primary"}
+ 				{/capture}
+ 
+-				<nav class="pkp_site_nav_menu" aria-label="{translate|escape key="common.navigation.site"}">
++				<nav id="siteNavMenu" class="pkp_site_nav_menu" aria-label="{translate|escape key="common.navigation.site"}">
+ 					<a id="siteNav"></a>
+ 					<div class="pkp_navigation_primary_row">
+ 						<div class="pkp_navigation_primary_wrapper">
+--- a/plugins/themes/default/js/main.js
++++ b/plugins/themes/default/js/main.js
+@@ -85,9 +85,32 @@
+ 	}
+ 
+ 	// Toggle nav menu on small screens
+-	$('.pkp_site_nav_toggle').click(function(e) {
+-		$('.pkp_site_nav_menu').toggleClass('pkp_site_nav_menu--isOpen');
+-		$('.pkp_site_nav_toggle').toggleClass('pkp_site_nav_toggle--transform');
++	var $navToggle = $('.pkp_site_nav_toggle');
++	var $navMenu = $('.pkp_site_nav_menu');
++
++	function isNavMenuOpen() {
++		return $navMenu.hasClass('pkp_site_nav_menu--isOpen');
++	}
++
++	function setNavMenuOpen(isOpen) {
++		$navMenu.toggleClass('pkp_site_nav_menu--isOpen', isOpen);
++		$navToggle
++			.toggleClass('pkp_site_nav_toggle--transform', isOpen)
++			.attr('aria-expanded', isOpen);
++	}
++
++	setNavMenuOpen(false);
++
++	$navToggle.click(function() {
++		setNavMenuOpen(!isNavMenuOpen());
++	});
++
++	$navToggle.add($navMenu).on('keydown', function(e) {
++		// The toggle is hidden on large screens, where the menu is always shown
++		if (e.key === 'Escape' && isNavMenuOpen() && $navToggle.is(':visible')) {
++			setNavMenuOpen(false);
++			$navToggle.trigger('focus');
++		}
+ 	});
+ 
+ 	// Modify the Chart.js display options used by UsageStats plugin
