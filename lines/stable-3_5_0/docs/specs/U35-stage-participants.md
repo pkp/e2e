@@ -696,6 +696,11 @@ catcher and the tooling recipe are in the footnote. <sup>s</sup>
    - **The two boxes**: choose the first Section Editor: "Assignment
      privileges" appears unticked and "Permissions" appears ticked (Rules
      4a, 4b).
+   - **Another person, same role**: tick "Assignment privileges", untick
+     "Permissions" and choose the second Section Editor: "Assignment
+     privileges" stays ticked and "Permissions" unticked; choose the first
+     Section Editor again, untick "Assignment privileges" and tick
+     "Permissions" (Rule 4d).
    - **The predefined message**: "Choose a predefined message to use, or
      fill out the form below." opens on a blank entry followed by
      "Discussion (Submission)" and "Assign Editor"; choose "Assign Editor":
@@ -712,16 +717,20 @@ catcher and the tooling recipe are in the footnote. <sup>s</sup>
      Internal Review stage has not yet been initiated." and no
      "Participants" panel {OMP} (Rules 1, 2).
    - **The Section Editor's mailbox**: holds an email from the Editor with
-     the subject "Assign Editor", its body the letter with the Section
-     Editor's name where "NAME" stood, and the discussion footer with its
-     unsubscribe link [A15](#a15) (Side effects).
-   - **The discussion**: the Submission stage's discussions panel ("Desk
-     Review Tasks & Discussions") lists a discussion "Assign Editor";
-     open it: its participants are the Section Editor and the
-     Editor, and its first entry is the message (Side effects).
+     the subject "You have been assigned as an editor on a submission to
+     {journal name}", its body the letter with the Section Editor's name
+     where "NAME" stood, and the discussion footer with its unsubscribe
+     link [A15](#a15) (Rule 5, the subjects; Side effects).
+   - **The discussion**: select "Submission" in the workflow menu, without
+     loading the page again: the stage's discussions list ("Pre-Review
+     Discussions") shows a discussion "You have been assigned as an editor
+     on a submission to {journal name}"; open it: its participants are the
+     Section Editor and the Editor, and its first entry is the message (Side
+     effects).
    - **The Section Editor's Tasks panel**: Section Editor: sign in and open
-     the header's Tasks panel: it lists "{sender} started a discussion:
-     Assign Editor: {message}" [A6](#a6) (Side effects).
+     the header's Tasks panel: it lists "{sender} started a discussion: You
+     have been assigned as an editor on a submission to {journal name}:
+     {message}" [A6](#a6) (Side effects).
    - **The Journal Manager's Tasks panel and dashboard**: Journal Manager:
      sign in and open the header's Tasks panel: it no longer lists "A new
      article has been submitted to which an editor needs to be assigned.";
@@ -730,8 +739,9 @@ catcher and the tooling recipe are in the footnote. <sup>s</sup>
    - **The Activity Log**: Editor: press "Activity Log" in the workflow's
      header: the log holds "{name} ({username}) was assigned to this
      submission as a Section editor." [A14](#a14), "Notification sent to
-     users." under the Editor's name, and "An email has been sent: Assign
-     Editor" with a "View Email" link (Side effects).
+     users." under the Editor's name, and "An email has been sent: You have
+     been assigned as an editor on a submission to {journal name}" with a
+     "View Email" link (Side effects).
    - **"Assign" again**: press "Assign", choose "Section editor" and press
      "Search": the list shows the second Section Editor and not the first
      (Rule 2).
@@ -741,9 +751,13 @@ catcher and the tooling recipe are in the footnote. <sup>s</sup>
      data on this form has changed. Do you wish to continue without
      saving?"; press the box's "Cancel": the window stays; press "<" again
      and the box's "OK": the window closes; press "Assign" and reload the
-     page: the
-     browser's leave-page box appears; after each, the panel lists one
-     Section editor row only (Rule 6c).
+     page: the browser's leave-page box appears; confirm the reload; after
+     each, the panel lists one Section editor row only (Rule 6c).
+   - **Escape**: press "Assign", click into "Message" and press Escape:
+     nothing happens and the window stays; press the window's title and
+     then Escape: a box asks "The data on this form has changed. Do you wish
+     to continue without saving?"; press the box's "OK": the window closes,
+     and the panel lists one Section editor row only (Rule 6c).
    - **Control**: before "OK", the Journal Manager's Tasks panel listed "A
      new article has been submitted to which an editor needs to be
      assigned." and the "Needs editor" view listed the submission (Side
@@ -753,9 +767,12 @@ catcher and the tooling recipe are in the footnote. <sup>s</sup>
 
 2. **A Section Editor assigns a Copyeditor with "Request Copyedit"** {OJS OMP}
 
-   Given: Section Editor, on a scratch journal, assigned to a submission at
-   Copyediting, the journal holding twenty-one Copyeditors, none of them
-   assigned to it.
+   Given: Section Editor with no "Signature" saved in their profile, on a
+   scratch journal with its initials set, assigned to a submission at
+   Copyediting (on a press, one that has been through Internal Review and
+   External Review), the journal holding twenty-one Copyeditors, none of
+   them assigned to it, the first of whom alone has the affiliation "Harbour
+   University".
 
    - **The role list at Copyediting**: on the Copyediting entry's
      "Participants" panel press "Assign": the role list offers "Journal
@@ -772,6 +789,10 @@ catcher and the tooling recipe are in the footnote. <sup>s</sup>
      show, with "20 of 21 items" and a "Load more" link under the list;
      scroll to the list's end: no further row loads; press "Load more": the
      list shows all twenty-one Copyeditors (Rule 3; Fields).
+   - **"Search User By Name"**: type the first Copyeditor's username and
+     press "Search": the list shows that person alone; it does the same for
+     their email address typed instead, and for "harbour university", their
+     affiliation in small letters (Fields).
    - **The box**: choose the first Copyeditor: "Permissions" appears
      unticked, and "Assignment privileges" does not appear (Rules 4a, 4b).
    - **"Request Copyedit"**: the predefined messages are "Discussion
@@ -783,15 +804,24 @@ catcher and the tooling recipe are in the footnote. <sup>s</sup>
      Fields "Message").
    - **The Production entry**: select "Production" in the workflow menu:
      its "Participants" panel lists no Copyeditor row (Rule 2).
-   - **The Copyeditor's mailbox**: holds an email "Request Copyedit" from
-     the Section Editor, its body the letter with the Copyeditor's name
-     where "NAME" stood (Side effects).
+   - **The review stages' messages** {OMP}: select "Internal Review" in the
+     workflow menu and press "Assign": the predefined messages are
+     "Discussion (Review)" and "Assign Editor"; press "Cancel", select
+     "External Review" and press "Assign": they are the same two; press
+     "Cancel" (Rules 5a, 5c).
+   - **The Copyeditor's mailbox**: holds an email from the Section Editor
+     with the subject "Submission {number} is ready to be copyedited for
+     {journal initials}", its body the letter with the Copyeditor's name
+     where "NAME" stood, ending with the Section Editor's full name above
+     the discussion footer (Rule 5, the subjects; Fields "Message"; Side
+     effects).
    - **The Copyeditor's screen**: Copyeditor: sign in and open the
      submission at "Copyediting": the "Participants" panel has no "Assign",
      and each row's "More Actions" menu offers "Notify" and nothing else;
-     the header's Tasks panel lists "{sender} started a discussion: Request
-     Copyedit: {message}" (Actors rows "Assign", "Edit", "Remove", "Notify";
-     Side effects).
+     the header's Tasks panel lists "{sender} started a discussion:
+     Submission {number} is ready to be copyedited for {journal initials}:
+     {message}" (Actors rows "Assign", "Edit", "Remove", "Notify"; Side
+     effects).
    - **Control**: the Section Editor's panel shows "Assign" at its heading
      and "Edit" and "Remove" in the Copyeditor's row menu, which the
      Copyeditor's panel never offers (Actors rows "Assign", "Edit",
@@ -819,6 +849,14 @@ catcher and the tooling recipe are in the footnote. <sup>s</sup>
    - **"Edit" again**: open the same row's "Edit": "Assignment privileges"
      is ticked and "Permissions" unticked; press "Cancel": the window
      closes (Rules 8, 8f).
+   - **Escape and a reload with a box changed**: open the same row's "Edit",
+     untick "Assignment privileges" and press Escape: a box asks "The data
+     on this form has changed. Do you wish to continue without saving?";
+     press the box's "Cancel": the window stays; press Escape again and the
+     box's "OK": the window closes and the workflow stays open; open the
+     row's "Edit" again, untick "Assignment privileges" and reload the page:
+     the browser's leave-page box appears; confirm the reload: the row still
+     reads "Only allowed to recommend an editorial decision" (Rule 8f).
    - **Another stage** {OJS OMP}: select "Production" in the workflow menu:
      the Section Editor's row there also reads "Only allowed to recommend an
      editorial decision" (Rule 2).
@@ -832,46 +870,73 @@ catcher and the tooling recipe are in the footnote. <sup>s</sup>
 4. **What an assigned editor may change on the panel**
 
    Given: two Section Editors, an Editor (a Preprint Server Manager on a
-   preprint server), a Production editor {OJS OMP} and a Journal Manager of
-   a scratch journal, with a submission to which the first Section Editor
-   is assigned as a deciding editor, the second Section Editor and the
-   Editor are assigned limited to recommendations, and its Author is
-   assigned, the Production editor and the Journal Manager being assigned
-   to nothing.
+   preprint server), a Production editor {OJS OMP} and three Journal
+   Managers of a scratch journal, with two submissions. On the first, which
+   is on Review (External Review on a press, Production on a preprint
+   server), the first Section Editor is assigned as a deciding editor, the
+   second Section Editor and the Editor are assigned limited to
+   recommendations, its Author is assigned and, on a journal or press, the
+   second Journal Manager is assigned as its Copyeditor and the third is
+   reviewing it. The second, on the Submission stage (Production on a
+   preprint server), was submitted by the second Journal Manager as its
+   Author, and the first Section Editor is assigned to it. The Production
+   editor and the first Journal Manager are assigned to nothing.
 
    - **The deciding Section Editor**: First Section Editor: sign in and open
-     the submission: "Assign" sits at the panel's heading; the menu of their
-     own row offers "Notify" and "Remove" and no "Edit"; the Editor's row
-     offers no "Edit"; the second Section Editor's row offers "Edit", which
-     opens "Edit Assignment" with "Assignment privileges" ticked and
+     the first submission: "Assign" sits at the panel's heading; the menu of
+     their own row offers "Notify" and "Remove" and no "Edit"; the Editor's
+     row offers no "Edit"; the second Section Editor's row offers "Edit",
+     which opens "Edit Assignment" with "Assignment privileges" ticked and
      "Permissions" ticked; press "Cancel": the window closes without a
      question (Actors rows "Assign", "Edit", "Remove"; Rules 8a, 8b, 8f).
    - **The recommending Section Editor**: Second Section Editor: sign in and
-     open the submission: "Assign" sits at the heading; the deciding Section
-     Editor's row offers no "Edit"; the Author's row offers "Edit", which
-     opens "Edit Assignment" with "Permissions" and no "Assignment
+     open the first submission: "Assign" sits at the heading; the deciding
+     Section Editor's row offers no "Edit"; the Author's row offers "Edit",
+     which opens "Edit Assignment" with "Permissions" and no "Assignment
      privileges"; press "Cancel" (Actors rows "Assign", "Edit"; Rule 8b).
-   - **The recommending Editor**: Editor: sign in and open the submission:
-     the deciding Section Editor's row offers "Edit", which opens "Edit
-     Assignment" with "Permissions" and no "Assignment privileges"; press
-     "Cancel" (Actors row "Set the recommend-only limit"; Rule 8a).
+   - **The recommending Editor**: Editor: sign in and open the first
+     submission: the deciding Section Editor's row offers "Edit", which
+     opens "Edit Assignment" with "Permissions" and no "Assignment
+     privileges"; press "Cancel" (Actors row "Set the recommend-only limit";
+     Rule 8a).
    - **The Production editor not assigned** {OJS OMP}: Production editor:
-     sign in and open the submission: its "Participants" panel carries
+     sign in and open the first submission: its "Participants" panel carries
      "Assign" at the heading and "Edit" in every row's menu, the Editor's
-     included; select "Review", "Copyediting" and "Production" in the
-     workflow menu: each entry shows the same panel with "Assign" (Actors
-     rows "See the Participants panel", "Assign", "Edit").
-   - **Control**: Journal Manager, not assigned: open the submission: the
-     menus of the deciding Section Editor's row and of the Editor's row
-     offer "Edit", the two rows on which the deciding Section Editor had
-     none (Actors row "Edit").
+     included; select "Submission", "Copyediting" and "Production" in the
+     workflow menu: each entry shows the panel with "Assign" (Actors rows
+     "See the Participants panel", "Assign", "Edit").
+   - **A Journal Manager who is its Copyeditor** {OJS OMP}: Second Journal
+     Manager: sign in, open the first submission and select "Submission",
+     "Production" and "Copyediting" in the workflow menu: only "Copyediting"
+     shows a "Participants" panel; it has no "Assign", and the deciding
+     Section Editor's row offers "Notify" and "Login As" and nothing else
+     (Actors rows "See the Participants panel", "Assign", "Edit", "Remove").
+   - **A Journal Manager who is its Author**: Second Journal Manager: open
+     the second submission from the editorial dashboard: the "Participants"
+     panel shows with no "Assign", and the Section Editor's row offers
+     "Notify" and "Login As" and nothing else (Actors rows "See the
+     Participants panel", "Assign", "Edit", "Remove").
+   - **A Journal Manager who is reviewing it** {OJS OMP}: Third Journal
+     Manager: sign in, open the first submission from the editorial
+     dashboard and select "Submission", "Copyediting" and "Production" in
+     the workflow menu: neither the stage it opened on nor any of these
+     shows a "Participants" panel (Actors row "See the Participants panel").
+   - **Control**: first Journal Manager, not assigned: open the first
+     submission: the panel has "Assign", and the menus of the deciding
+     Section Editor's row and of the Editor's row offer "Edit", the two rows
+     on which the deciding Section Editor had none; open the second
+     submission: the panel has "Assign", and the Section Editor's row offers
+     "Edit" and "Remove" (Actors rows "Assign", "Edit", "Remove").
 
 5. **Remove a participant**
 
    Given: Journal Manager, on a scratch journal, on the Submission stage
-   (Production on a preprint server) of a submission whose only editor is
-   a Section Editor who shares a discussion of that stage with the Journal
-   Manager and who, on a journal or press, is also assigned as Copyeditor.
+   (Production on a preprint server) of a submission whose only editor is a
+   Section Editor who, on a journal or press, is also assigned as
+   Copyeditor; and a second submission, on Review (External Review on a
+   press, Production on a preprint server), to which an Editor (a second
+   Preprint Server Manager on a preprint server) is assigned and, on a
+   journal or press, a second Section Editor limited to recommendations.
 
    - **The dialog**: in the Section Editor's row press "More Actions" and
      choose "Remove", shown in red: a dialog titled "Remove Participant"
@@ -883,16 +948,27 @@ catcher and the tooling recipe are in the footnote. <sup>s</sup>
      "Production" in the workflow menu: no entry lists a Section editor row
      for the person, and "Copyediting" still lists their Copyeditor row
      (Rules 2, 10).
-   - **The discussion**: open it on the stage's discussions panel: the
-     Section Editor is no longer among its participants (Rule 10).
    - **The Activity Log**: press "Activity Log" in the workflow's header:
-     the log holds "{name} ({username}) was removed from this submission as
-     a Section editor." (Side effects).
+     the log holds a line with the name in quotation marks, "{name}"
+     ({username}) is removed as a Section editor. (Side effects).
    - **The dashboard** {OJS OMP}: the "Needs editor" view lists the
      submission again, with its "Assign Editor" button (Side effects).
-   - **Control**: before "OK", the "Needs editor" view did not list the
-     submission and the discussion named the Section Editor among its
-     participants (Side effects; Rule 10).
+   - **An Editor's own row**: Editor (the second Preprint Server Manager on a
+     preprint server): sign in, open the second submission, choose "Remove"
+     in their own row and press "OK": the row is gone, no "Error" window
+     opens, and the submission stays open with "Assign" at the panel's
+     heading; load the page again: it opens the same way (Rule 10).
+   - **Only a recommending editor left** {OJS OMP}: Journal Manager: the
+     "Needs editor" view does not list the second submission, whose only
+     editor is now the second Section Editor, limited to recommendations
+     (Side effects).
+   - **The last editor removed on Review** {OJS OMP}: open the second
+     submission, choose "Remove" in the second Section Editor's row and
+     press "OK": the "Needs editor" view lists the submission, without an
+     "Assign Editor" button (Side effects).
+   - **Control**: before "OK", the first submission's panel listed the
+     Section editor row and, on a journal or press, the "Needs editor" view
+     did not list that submission (Rule 1; Side effects).
 
 6. **Notify a participant**
 
@@ -900,12 +976,11 @@ catcher and the tooling recipe are in the footnote. <sup>s</sup>
    (Production on a preprint server) of a submission with two Section
    Editors assigned, the second of whom has unticked "Enable these types of
    notifications." on the "Discussion added." row of their Notifications
-   tab, the journal also holding a third Section Editor assigned to
-   nothing and, on that stage, two discussion templates added under
-   Settings › Workflow › "Tasks and Discussions": "Reference check",
-   reading "Please check the citations.", and "Author query", limited to
-   the Author role, which neither the Journal Manager nor the Section
-   Editors hold, and reading "Please answer the author's query.".
+   tab, the journal also holding a third Section Editor assigned to nothing
+   and a message added under the stage's "Discussion (Submission)" email on
+   "Manage Emails" (Settings › Workflow › "Emails" › "Add and edit
+   templates"), its name "Reference check", its subject "Citations to check"
+   and its text "Please check the citations.".
 
    - **The "Notify" window**: in the first Section Editor's row press "More
      Actions" and choose "Notify": a side panel titled "Notify" shows the
@@ -916,87 +991,94 @@ catcher and the tooling recipe are in the footnote. <sup>s</sup>
    - **"Message" empty**: press "Notify": the window stays open, a warning
      at the top right of the page reads "Please ensure that you have filled
      out the message field and included someone other than yourself in the
-     discussion.", and the stage's discussions panel gains no discussion
+     discussion.", and the stage's discussions list ("Pre-Review
+     Discussions"; "Discussions" on a preprint server) gains no discussion
      (Fields "Notify").
    - **A predefined message**: choose "Discussion (Submission)"
      ("Discussion (Production)" on a preprint server, here and in every
-     step below): "Message" reads "Please enter your message." [A20](#a20); replace it with "Please check the
-     reference list." and press "Notify": the window closes and a notice
-     at the top right of the page reads "Notification sent to users.";
-     on a preprint server the notice shows instead in a box headed
+     step below): "Message" reads "Please enter your message." [A20](#a20);
+     replace it with "Please check the reference list." and press "Notify":
+     the window closes and a notice at the top right of the page reads
+     "Notification sent to users."; on a preprint server the notice nearly
+     always shows instead, here and in every step below, in a box headed
      "Notification" at the top of the Production entry [OPS4](#ops4)
      (Rules 5a, 11a; Side effects).
    - **The first Section Editor's mailbox**: holds an email from the
-     Journal Manager with the subject "Discussion (Submission)", its body
-     "Please check the reference list." followed by the discussion footer
-     and its unsubscribe link (Side effects).
-   - **The discussion**: the stage's discussions panel lists "Discussion
-     (Submission)"; open it: its participants are the first Section Editor
-     and the Journal Manager, and its first entry is "Please check the
-     reference list." (Side effects).
-   - **The discussion's creator**: back on the stage's discussions panel,
-     the panel lists "Discussion (Submission)" as created by the Journal
-     Manager, the sender (Side effects).
+     Journal Manager with the subject "A message regarding {journal name}",
+     its body "Please check the reference list." followed by the discussion
+     footer and its unsubscribe link (Rule 5, the subjects; Side effects).
+   - **The discussion**: press "Contributors" in the workflow menu and then
+     "Submission" ("Production" on a preprint server), without loading the
+     page again, here and before every later look at the list: the stage's
+     discussions list shows "A message regarding {journal name}"; open it:
+     its participants are the first Section Editor and the Journal Manager,
+     and its first entry is "Please check the reference list." (Side
+     effects).
+   - **The discussion's creator**: back on the stage's discussions list, the
+     discussion's row shows the username of the Journal Manager, the sender,
+     under "From" (Side effects).
    - **The first Section Editor's Tasks panel**: First Section Editor: sign
      in and open the header's Tasks panel: it lists "{sender} started a
-     discussion: Discussion (Submission): Please check the reference list."
-     (Side effects).
+     discussion: A message regarding {journal name}: Please check the
+     reference list." (Side effects).
    - **The Activity Log**: Journal Manager: press "Activity Log" in the
      workflow's header: the log holds "Notification sent to users." under
-     the Journal Manager's name and "An email has been sent: Discussion
-     (Submission)" with a "View Email" link (Side effects).
+     the Journal Manager's name and "An email has been sent: A message
+     regarding {journal name}" with a "View Email" link (Side effects).
    - **"Notify" to the second Section Editor**: send the same message
      through the second Section Editor's row: the window closes with
-     "Notification sent to users." and the discussions panel lists a
-     second "Discussion (Submission)" (Side effects).
+     "Notification sent to users." and the discussions list shows a second
+     "A message regarding {journal name}" (Side effects).
    - **The second Section Editor's mailbox and Tasks panel**: the mailbox
-     holds no email "Discussion (Submission)"; Second Section Editor: sign
-     in and open the header's Tasks panel: it lists no row for the
-     discussion (Side effects).
-   - **The close control**: Journal Manager: sign in and open the
-     submission's Submission stage (Production on a preprint server); in
-     the first Section Editor's row choose "Notify", type "Draft
-     note." in "Message", leaving the list "Choose a predefined message…"
-     untouched, and press the window's close control ("<"): the window
-     closes at once, without a question; choose "Notify" in the same row
-     again, choose "Discussion (Submission)" and press "<": a box asks "The
-     data on this form has changed. Do you wish to continue without
-     saving?"; press the box's "Cancel": the window stays, "Message" still
-     reading "Please enter your message."; press "<" again and the box's
-     "OK": the window closes; the stage's discussions panel gains no
-     discussion and the first Section Editor's mailbox holds no new email
-     (Rules 8f, 11c).
-   - **Escape and a reload**: choose "Notify" in the first Section
-     Editor's row, choose "Discussion (Submission)" and press Escape: the
-     same box asks "The data on this form has changed. Do you wish to
-     continue without saving?"; press its "OK": the "Notify" window closes
-     and the workflow stays open; choose "Notify" in that row again, choose
-     "Discussion (Submission)" and reload the page: the browser's
-     leave-page box appears; confirm the reload: the stage's discussions
-     panel gains no discussion and the first Section Editor's mailbox holds
-     no new email (Rule 11d).
+     holds no email "A message regarding {journal name}"; Second Section
+     Editor: sign in and open the header's Tasks panel: it lists no row for
+     the discussion (Side effects).
+   - **The close control**: Journal Manager: open the submission's
+     Submission stage (Production on a preprint server); in the first
+     Section Editor's row choose "Notify", type "Draft note." in "Message",
+     leaving the list "Choose a predefined message…" untouched, and press
+     the window's close control ("<"): the window closes at once, without a
+     question; choose "Notify" in the same row again, choose "Discussion
+     (Submission)" and press "<": a box asks "The data on this form has
+     changed. Do you wish to continue without saving?"; press the box's
+     "Cancel": the window stays, "Message" still reading "Please enter your
+     message."; press "<" again and the box's "OK": the window closes; the
+     stage's discussions list gains no discussion and the first Section
+     Editor's mailbox holds no new email (Rule 11c).
+   - **Escape and a reload, a predefined message chosen**: choose "Notify"
+     in the first Section Editor's row, choose "Discussion (Submission)" and
+     press Escape: the same box asks "The data on this form has changed. Do
+     you wish to continue without saving?"; press its "OK": the "Notify"
+     window closes and the workflow stays open; choose "Notify" in that row
+     again, choose "Discussion (Submission)" and reload the page: the
+     browser's leave-page box appears; confirm the reload: the stage's
+     discussions list gains no discussion and the first Section Editor's
+     mailbox holds no new email (Rule 11d).
+   - **Escape and a reload, only a typed message**: choose "Notify" in the
+     first Section Editor's row, type "Draft note." in "Message" and press
+     Escape with the caret still in the box: nothing happens, the window
+     stays and "Message" still reads "Draft note."; reload the page: it loads
+     again at once, with no leave-page box; the stage's discussions list
+     gains no discussion and the first Section Editor's mailbox holds no new
+     email (Rule 11d).
    - **Back to the blank entry**: choose "Notify" in the first Section
      Editor's row and choose "Discussion (Submission)": "Message" reads
      "Please enter your message."; choose the list's blank entry again:
-     "Message" empties; type "Please confirm the funding statement." and
-     press "Notify": the window closes with "Notification sent to users.";
-     the first Section Editor's mailbox holds a second email from the
-     Journal Manager with the subject "Discussion (Submission)", its body
-     "Please confirm the funding statement."; the stage's discussions panel
-     lists a third "Discussion (Submission)" (Rule 11b; Side effects).
-   - **Templates added in Settings**: choose "Notify" in the first Section
-     Editor's row: the list "Choose a predefined message…" offers
-     "Reference check" and "Author query"; choose "Reference check":
-     "Message" reads "Please check the citations."; press "Notify": the
-     window closes with "Notification sent to users."; choose "Notify" in
-     that row again and choose "Author query": "Message" reads "Please
-     answer the author's query."; press "Notify": the window closes with
-     "Notification sent to users."; the first Section Editor's mailbox
-     holds an email from the Journal Manager with the subject "Reference
-     check", its body "Please check the citations.", and one with the
-     subject "Author query", its body "Please answer the author's query.";
-     the stage's discussions panel lists a discussion "Reference check"
-     and one "Author query" (Rule 5a; Settings bullet 4; Side effects).
+     "Message" still reads "Please enter your message."; replace it with
+     "Please confirm the funding statement." and press "Notify": the window
+     closes with "Notification sent to users."; the first Section Editor's
+     mailbox holds a second email from the Journal Manager with the subject
+     "A message regarding {journal name}", its body "Please confirm the
+     funding statement."; the stage's discussions list shows a third "A
+     message regarding {journal name}" (Rule 11b; Side effects).
+   - **The message added on "Manage Emails"**: choose "Notify" in the first
+     Section Editor's row: the list "Choose a predefined message…" offers
+     "Reference check"; choose it: "Message" reads "Please check the
+     citations."; press "Notify": the window closes with "Notification sent
+     to users."; the first Section Editor's mailbox holds an email from the
+     Journal Manager with the subject "Citations to check", its body "Please
+     check the citations."; the stage's discussions list shows a discussion
+     "Citations to check" (Rules 5a, 5b; Settings bullet 4; Side effects).
    - **"Assign" cancelled, then a reload**: press "Assign", choose
      "Section editor" ("Series editor" on a press, "Moderator" on a
      preprint server, here and in the next bullet), press "Search", choose
@@ -1011,10 +1093,28 @@ catcher and the tooling recipe are in the footnote. <sup>s</sup>
      window closes, a notice at the top right of the page reads "User added
      as a stage participant.", and the panel lists the third Section
      Editor's row; the third Section Editor's mailbox holds an email from
-     the Journal Manager with the subject "Discussion (Submission)", its
-     body "Please take over the reference checks."; the stage's discussions
-     panel lists a fourth "Discussion (Submission)" (Rules 5b, 6a; Side
-     effects).
+     the Journal Manager with the subject "A message regarding {journal
+     name}", its body "Please take over the reference checks."; the stage's
+     discussions list shows a fourth "A message regarding {journal name}"
+     (Rules 5b, 6a; Side effects).
+   - **A message of only spaces**: choose "Notify" in the first Section
+     Editor's row, type three spaces in "Message" and press "Notify": the
+     window closes with "Notification sent to users."; the first Section
+     Editor's mailbox holds a third email "A message regarding {journal
+     name}", with no message text in it; the stage's discussions list shows
+     a fifth "A message regarding {journal name}", whose first entry is
+     blank (Rules 5b, 11e).
+   - **"Notify" on one's own row**: First Section Editor: open the
+     submission's Submission stage (Production on a preprint server) and
+     choose "Notify" in their own row: the window reads "Begin a discussion
+     between yourself and {own name}.", and the list "Choose a predefined
+     message…" offers "Reference check", as it did to the Journal Manager;
+     type "Compare the two reference lists." in "Message" and press "Notify":
+     the window closes with "Notification sent to users."; their mailbox
+     holds an email from themselves with the subject "A message regarding
+     {journal name}", its body "Compare the two reference lists."; the
+     discussion that opens with that message has the first Section Editor as
+     its only participant (Rules 5a, 11f).
    - **Control**: the first Section Editor's email, sent the same way,
      reached their mailbox, so the second one's empty mailbox is not a slow
      delivery (Side effects).
@@ -1023,9 +1123,12 @@ catcher and the tooling recipe are in the footnote. <sup>s</sup>
 
    Given: Journal Manager, on a scratch journal whose roles keep their
    install options, on the Submission stage (Production on a preprint
-   server) of two submissions that each have a Section Editor assigned,
-   and a third Section Editor and an Editor (a second Preprint Server
-   Manager on a preprint server) assigned to neither.
+   server) of two submissions that each have a Section Editor assigned, the
+   second one's also holding the Reader role; a third Section Editor and an
+   Editor (a second Preprint Server Manager on a preprint server) assigned
+   to neither; a fourth Section Editor ticked under "Editorial Assignments"
+   of the journal's second section, "Reviews"; and an Author with an
+   unsubmitted draft in "Reviews".
 
    - **An assignment before the change**: on the first submission open the
      Section Editor's "Edit": "Assignment privileges" is unticked and
@@ -1044,11 +1147,24 @@ catcher and the tooling recipe are in the footnote. <sup>s</sup>
      "Assignment privileges" appears ticked and "Permissions" appears
      unticked; press "OK": the new row reads "Only allowed to recommend an
      editorial decision" (Rules 4a, 4b, 6a).
-   - **Control**: press "Assign" again and, with "Journal editor"
-     preselected ("Preprint Server manager" on a preprint server), choose
-     the Editor (on a preprint server, the second Preprint Server Manager):
-     "Assignment privileges" appears unticked, that role being left as it
-     was, and no "Permissions" box shows (Rules 4a, 4b).
+   - **An automatic assignment**: Author: sign in, finish the draft in the
+     submission wizard and press "Submit"; Journal Manager: open that
+     submission: the panel lists the fourth Section Editor's row, reading
+     "Only allowed to recommend an editorial decision"; open the row's
+     "Edit": "Assignment privileges" is ticked and "Permissions" unticked;
+     press "Cancel" (Rule 12e).
+   - **One of two roles ended**: under Settings › Users & Roles open the
+     "Edit" page of the second submission's Section Editor, press "Remove
+     Role" beside "Section editor" and confirm with "Remove Role"; open the
+     second submission: the panel still lists their row, its menu offering
+     "Edit", "Notify", "Login As" and "Remove"; that Section Editor: sign in
+     and open the address of the second submission's workflow: the submission
+     does not open (Rule 13a).
+   - **Control**: on the first submission press "Assign" again and, with
+     "Journal editor" preselected ("Preprint Server manager" on a preprint
+     server), choose the Editor (on a preprint server, the second Preprint
+     Server Manager): "Assignment privileges" appears unticked, that role
+     being left as it was, and no "Permissions" box shows (Rules 4a, 4b).
 
 8. **The automatic "Editor Assigned (Auto)" email** {OJS OMP}
 
@@ -1101,17 +1217,19 @@ App-specific:
    - **"Moderator"**: choose "Moderator", press "Search" and choose the
      Moderator: "Assignment privileges" appears unticked and "Permissions"
      ticked (Rules 4a, 4b).
-   - **The predefined message**: the list opens on a blank entry followed
-     by "Discussion (Production)" and "Assign Editor"; choose "Discussion
-     (Production)": "Message" reads "Please enter your message."; replace
-     it with "Please moderate this preprint." and press "OK": the notice
-     "User added as a stage participant." shows at the top right of the
-     page, and the panel lists the Moderator's row with "Moderator" under
-     the name (Rules 5a, 6a).
+   - **The predefined message**: the list opens on a blank entry followed by
+     "Discussion (Production)" and "Editor Assigned"; choose "Editor
+     Assigned": "Message" fills with the letter, the recipient's name shown
+     as a tag reading "NAME"; choose "Discussion (Production)": "Message"
+     reads "Please enter your message." in its place; replace it with
+     "Please moderate this preprint." and press "OK": the notice "User added
+     as a stage participant." shows at the top right of the page, and the
+     panel lists the Moderator's row with "Moderator" under the name (Rules
+     5a, 5d, 6a; Fields "Message").
    - **The Moderator's mailbox**: holds an email from the Preprint Server
-     Manager with the subject "Discussion (Production)", its body "Please
-     moderate this preprint." followed by the discussion footer and its
-     unsubscribe link (Side effects).
+     Manager with the subject "A message regarding {server name}", its body
+     "Please moderate this preprint." followed by the discussion footer and
+     its unsubscribe link (Rule 5, the subjects; Side effects).
    - **The Activity Log**: press "Activity Log" in the workflow's header:
      the log holds "{name} ({username}) was assigned to this submission as
      a Moderator." (Side effects).
@@ -1127,26 +1245,9 @@ App-specific:
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - {OJS OMP} a Journal Manager who is on the submission as its Copyeditor: the panel on Copyediting only, no "Assign", and "Notify" and "Login As" alone in the row menus; as its reviewer, no panel (Actors rows 1–3) [other 2026-12-30]
-  - a Journal Manager who is on the submission only as its Author: the panel in the editorial view without "Assign", "Edit" and "Remove" (Actors rows 1–3) [other 2026-12-30]
-  - "Search User By Name" finding a person by username, email address and affiliation (Fields "Assign Participant") [other 2026-12-30]
-  - a letter ending with the sender's full name when they have saved no "Signature" (Fields "Assign Participant", "Message") [other 2026-12-30]
-  - both boxes staying as set when another person of the same role is chosen (Rule 4d) [other 2026-12-30]
-  - a message of only spaces sent as a blank email and a blank discussion entry (Rules 5b, 11e) [other 2026-12-30]
-  - {OMP} "Assign Editor" offered on Internal Review, as on External Review (Rule 5c; OMP1, retired) [report 2026-12-30]
-  - {OPS} "Editor Assigned" filling "Message" with its letter (Rule 5d; OPS2, retired) [report 2026-12-30]
-  - Escape on "Assign Participant": the question asked, and nothing while the caret is in "Message" (Rule 6c) [other 2026-12-30]
-  - Escape and a reload on "Edit Assignment" after a box was changed (Rule 8f) [other 2026-12-30]
-  - a Journal Manager removing their own row and keeping the submission open (Rule 10) [other 2026-12-30]
-  - Escape on "Notify" with the caret in "Message", and a reload with only a typed message (Rule 11d) [other 2026-12-30]
-  - "Notify" on one's own row: the email and the discussion to oneself (Rule 11f) [other 2026-12-30]
-  - an automatic assignment in a role set to recommend only (Rule 12e; A13, retired) [report 2026-12-30]
-  - the row kept when only one of a person's two roles ends (Rule 13a) [other 2026-12-30]
-  - the message's discussion listed when the stage is opened again from the workflow menu, with no reload (Side effects "On a message sent") [other 2026-12-30]
-  - {OJS OMP} a submission left with only a recommending editor not back in "Needs editor", and one that loses its last editor on Review listed there without "Assign Editor" (Side effects "On Remove") [other 2026-12-30]
 - **Nothing new to test**:
-  - "Cancel" on "Edit Assignment" after a box was changed, and its close control asking first (Rule 8f): scenario 3 cancels only an unchanged window
+  - "Cancel" on "Edit Assignment" after a box was changed, and its close control asking first (Rule 8f): scenario 3 reads the same question with Escape
+  - a Production editor assigned as Section Editor, and an Editor who is on the submission only as its Copyeditor or its Author (Actors rows 1–3): the panels scenario 4 reads for the deciding Section Editor and the second Journal Manager
   - what "Assignments" counts and leaves out (Fields "Assign Participant"): a number beside a name, on the list of people scenario 1 reads
   - pressing a person's name in the list of people, which chooses nobody (Fields "Assign Participant"): the scenarios choose with the button
   - "Permissions" starting unticked for a Translator and, on a press, a Volume editor and a Chapter Author (Rule 4b): the unticked box scenario 2 reads for the Copyeditor
@@ -1190,6 +1291,8 @@ Left out of the scenarios above, by reason:
   - the editors a section receives automatically, a Funding coordinator among them (Settings bullet 6; *Submission wizard*, scenario 11)
   - {OPS} a category's window offering nobody to assign (Rule 12; Settings bullet 6; *Categories*)
   - "Submit As" refusing "Section editor" (Rule 12c; *Submission wizard*)
+  - "Remove Role" refusing a person's only role (Rule 13a; *User invitations*, scenario 8)
+  - a removed person's place in the stage's discussions (Rule 10; *Tasks & discussions*)
 
 ## Findings register
 
@@ -1708,7 +1811,7 @@ history of the claim.
 **r** — Live-probed 2026-09-22 (Purpose; journal and press): the dashboard's "Needs editor" view listing a submission with no editor; its row's "Assign Editor" opening "Assign Participant" with the Submission stage's roles, search and predefined messages, as the panel's "Assign" does; assigning a Section Editor there taking the submission out of the view. A preprint server's dashboard has no "Needs editor" view. The button is `pages/dashboard/dashboardPageStore.js::participantAssign()` (note o). Live-probed 2026-12-30 on this version (Purpose; journal and press, the preprint server as control; `K1/k1.js`): held.
 
 <a id="fn-s"></a>
-**s** — Where each scenario runs: scenario 3 on the seeded journal/press/server `publicknowledge` with roster accounts (passwords the username doubled); scenarios 1, 2 and 4–9 on a scratch context from `POST scenarios/context` whose `users[]` are throwaway accounts (password the username twice, address `<username>@mail.test`), every mailbox read in the mail catcher scoped by that address. Scratch submissions come from `POST scenarios/submission` with a throwaway `author` as submitter (`author.alex` in scenario 3). `participants[]` of `{username, role, recommendOnly?, canChangeMetadata?}` writes the row "Assign" writes, without its email or log line, each box defaulting to the role's option; a user seeded there is not offered by that submission's "Assign", so a person a scenario assigns on screen is seeded in the context only. The automatic assignment happens in every context, for the people its section or category names; a scratch context's sections name nobody unless the seed says so, so a scratch submission has no editor unless seeded. Recipes: 1 — `editor`, `manager`, two `sectionEditor`s and the author; a submitted seed with no participants, which carries the needs-an-editor task and the "Needs editor" state the wizard's submit leaves. 2 — a `sectionEditor` seeded as participant on a seed at Copyediting (`sendExternalReview`, `accept`) and twenty-one `copyeditor` users. 3 — a submitted seed on `publicknowledge` (on the press in the `monographs` series), which arrives with its section's editors assigned automatically: `sectioneditor.ana` is edited, `sectioneditor.omar` (`sectioneditor.ravi` on the server) is the control, `manager.maya` signs in. 4 — participants: a `sectionEditor`, a second `sectionEditor` and an `editor` (`manager` on the server) with `recommendOnly: true`, the author; a `productionEditor` in the context only (journal, press). 5 — one user with the roles `sectionEditor` and `copyeditor` (the first alone on the server), seeded as participant in both; the discussion is opened before the scenario through that row's "Notify" with "Discussion (Submission)" ("Discussion (Production)"). 6 — two `sectionEditor` participants and a third `sectionEditor` in the context only; the two added messages have no seed key on this version (the context key `taskTemplates[]` writes a model this version does not have): "Reference check" is added on screen, on "Manage Emails" under the stage's "Discussion (…)" with "Add Template", and "Author query", limited to a role, cannot be made; the second participant signs in and unticks the box on Profile › Notifications before the scenario (no seed key sets it). 7 — two submitted seeds, each with a `sectionEditor` participant, a third `sectionEditor` and an `editor` (a second `manager` on the server) in the context; the Role Options are changed on screen, since the context key `roles` saves them before any assignment exists. 8 — a `submitted: false` draft with the participants of the given (the person holding both roles seeded twice, once per role), the opt-out ticked on Profile › Notifications by that Section Editor before the submit, and the second `editor` holding `author` too; the wizard's submit needs a file with a genre (seed-facts). 9 — two `manager`s, a `sectionEditor` (Moderator) and two `author`s on a scratch server; a submitted seed with no participants. Live-probed 2026-09-22 (all three apps): seeded `participants[]` rows listed on the panel and missing from that submission's "Assign" list; a seeded `recommendOnly` row reading "Only allowed to recommend an editorial decision".
+**s** — Where each scenario runs: scenario 3 on the seeded journal/press/server `publicknowledge` with roster accounts (passwords the username doubled); scenarios 1, 2 and 4–9 on a scratch context from `POST scenarios/context` whose `users[]` are throwaway accounts (password the username twice, address `<username>@mail.test`), every mailbox read in the mail catcher scoped by that address. Scratch submissions come from `POST scenarios/submission` with a throwaway `author` as submitter (`author.alex` in scenario 3). `participants[]` of `{username, role, recommendOnly?, canChangeMetadata?}` writes the row "Assign" writes, without its email or log line, each box defaulting to the role's option; a user seeded there is not offered by that submission's "Assign", so a person a scenario assigns on screen is seeded in the context only. The automatic assignment happens in every context, for the people its section or category names; a scratch context's sections name nobody unless the seed says so, so a scratch submission has no editor unless seeded. No given is set on screen: the boxes of a Notifications tab are the account's `notifications` key. Recipes: 1 — `editor`, `manager`, two `sectionEditor`s and the author; a submitted seed with no participants, which carries the needs-an-editor task and the "Needs editor" state the wizard's submit leaves. 2 — `context.acronym` for the journal initials; a `sectionEditor` (a seeded account has no signature) as participant on a seed at Copyediting (`sendExternalReview`, `accept`; on a press `sendInternalReview`, `sendExternalReview`, `accept`, with one `internal` and one `external` round) and twenty-one `copyeditor` users, the first with `affiliation: 'Harbour University'`. 3 — a submitted seed on `publicknowledge` (on the press in the `monographs` series), which arrives with its section's editors assigned automatically: `sectioneditor.ana` is edited, `sectioneditor.omar` (`sectioneditor.ravi` on the server) is the control, `manager.maya` signs in. 4 — first submission: at Review (`sendExternalReview`; on a press `skipInternalReview`; a plain submitted seed on the server), participants a `sectionEditor`, a second `sectionEditor` and an `editor` (`manager` on the server) with `recommendOnly: true`, and on a journal or press the second Journal Manager as `copyeditor`, the third as the round's reviewer (`reviewRounds[].reviewers[]`); second submission: a submitted seed whose `submitter` is the second Journal Manager, with the first `sectionEditor` as participant. The second Journal Manager has the roles `manager`, `author` and, on a journal or press, `copyeditor`, the third `manager` and `externalReviewer`; a `productionEditor` (journal, press) and the first `manager` in the context only. 5 — one user with the roles `sectionEditor` and `copyeditor` (the first alone on the server), seeded as participant in both on a submitted seed; a second seed at Review (as in 4) with an `editor` (a second `manager` on the server) and, on a journal or press, a `sectionEditor` with `recommendOnly: true`. 6 — two `sectionEditor` participants, the second with `notifications: {notificationNewQuery: {enabled: false}}`, and a third `sectionEditor` in the context only; "Reference check" is the context key `emailTemplates[]`, with `alternateTo` `DISCUSSION_NOTIFICATION_SUBMISSION` (`DISCUSSION_NOTIFICATION_PRODUCTION` on the server). 7 — two submitted seeds, each with a `sectionEditor` participant, the second one's also holding `reader`; a third `sectionEditor` and an `editor` (a second `manager` on the server) in the context; `sections[]` (`series[]` on a press) with a second entry "Reviews", named in the fourth `sectionEditor`'s `sections` (`series`); a `submitted: false` draft in it by the `author`, with a file for the wizard (`files[]`; `galleys[]` on the server); the Role Options are changed on screen, since the context key `roles` saves them before any assignment exists. 8 — a `submitted: false` draft with the participants of the given (the person holding both roles seeded twice, once per role), the opt-out seeded as that Section Editor's `notifications: {notificationSubmissionSubmitted: {email: false}}`, and the second `editor` holding `author` too; the wizard's submit needs a file with a genre (seed-facts). 9 — two `manager`s, a `sectionEditor` (Moderator) and two `author`s on a scratch server; a submitted seed with no participants. Live-probed 2026-09-22 (all three apps): seeded `participants[]` rows listed on the panel and missing from that submission's "Assign" list; a seeded `recommendOnly` row reading "Only allowed to recommend an editorial decision".
 
 <a id="fn-td1"></a>
 **td1** — Live-probed 2026-09-22 (Rules 6a, 8d; all three apps, as Journal Manager on a scratch submission): "User added as a stage participant." after "Assign" and "The stage assignment has been changed." after "Edit", each a notice at the top right of the page about half a second after "OK", with no further action; the panel listing the new row, and the edited row's new third line, at once. Code: note k. Live-probed 2026-12-30 on this version (OJS, OMP, OPS): both notices again, "User added…" 0.3 to 1.1 seconds after "OK", "The stage assignment…" mostly within 2 seconds.
