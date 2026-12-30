@@ -2,10 +2,10 @@
 /**
  * @file lines/stable-3_5_0/apps/omp/playwright/pages/ContributorPages.js
  *
- * The "Publication: Contributors" screen of a press on stable-3_5_0, as the
- * ORCID integration suite drives it
- * (spec: lines/stable-3_5_0/docs/specs/U04-orcid-integration.md; the list's
- * own mechanics are Contributors & affiliations').
+ * The "Publication: Contributors" screen of a press on stable-3_5_0 and the
+ * submission wizard's Contributors step, which draws the same list and form
+ * (spec: lines/stable-3_5_0/docs/specs/U41-contributors-and-affiliations.md;
+ * also driven by U04, U15, U34 and U38).
  *
  * - ContributorsScreen: the rows with their role and "Primary Contact"
  *   badges, the Order / Preview / Add Contributor header buttons, the "Add
@@ -13,7 +13,7 @@
  *   of Contributors" preview, the "Delete Contributor" confirmation and the
  *   form's Affiliations table.
  * - stubRegistryRecords: the Affiliations field's browser-side registry
- *   query (api.ror.org) answered with given records.
+ *   query (api.ror.org) answered with given records, or failing.
  *
  * This version's form has no contributor type and no CRediT table;
  * "Contributor's role" is a radio group whose first choice, "Author", is
@@ -28,21 +28,40 @@
  */
 const {expect} = require('@playwright/test');
 const {waitForEditorReady, editorIdOf} = require('../../../../shared/playwright/support/richtext.js');
+const {motionEnded} = require('../../../../shared/playwright/support/motion.js');
+
+/**
+ * Outlast the 450 ms in which the page still counts a closing window as
+ * open (patterns.md pitfall 4f), with a page timer longer than the app's:
+ * the next opener then opens its window, and a panel still there was not
+ * closing.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function pastCloseSlot(page) {
+    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 500)));
+}
 
 /**
  * Answer the Affiliations field's browser-side registry query
  * (api.ror.org) with the given records, `{ror, name, country}`, those
  * whose name's first word the query carries, in the registry's v2 shape
- * the field reads (name, country, the record link). The server-side fetch
- * "Add" makes is not stubbed: on a test install it fails (spec A5).
+ * the field reads (name, country, the record link). A record known by
+ * several names gives them itself, in that shape, as `names`. With no
+ * record every search comes back empty, so the public registry is never
+ * asked. The server-side fetch "Add" makes is not stubbed: on a test
+ * install it fails for a record the install's copy lacks (spec A5).
  *
  * @param {import('@playwright/test').Page} page
- * @param {{ror: string, name: string, country: string}[]} records
+ * @param {{ror: string, name: string, country: string, names?: object[]}[]} records
  */
 exports.stubRegistryRecords = async function stubRegistryRecords(page, records) {
-    /** @type {number | null} an HTTP status the registry answers with instead, while set */
+    /** @type {number | 'unreachable' | null} what a search gets instead of an answer, while set */
     let failure = null;
     await page.route('https://api.ror.org/**', (route) => {
+        if (failure === 'unreachable') {
+            return route.abort('failed');
+        }
         if (failure !== null) {
             return route.fulfill({
                 status: failure,
@@ -56,7 +75,7 @@ exports.stubRegistryRecords = async function stubRegistryRecords(page, records) 
             .filter((record) => query.includes(record.name.toLowerCase().split(' ')[0]))
             .map((record) => ({
                 id: record.ror,
-                names: [{lang: 'en', types: ['ror_display', 'label'], value: record.name}],
+                names: record.names || [{lang: 'en', types: ['ror_display', 'label'], value: record.name}],
                 status: 'active',
                 locations: [{geonames_details: {country_name: record.country}}],
             }));
@@ -70,10 +89,11 @@ exports.stubRegistryRecords = async function stubRegistryRecords(page, records) 
     return {
         /**
          * Make the registry fail every later search with `status` (429 too
-         * many requests, 503 unavailable, 410 deprecated: spec fn s4), or
-         * answer with the records again with `null`.
+         * many requests, 503 unavailable, 410 deprecated: spec fn s4), have
+         * no connection at all with `'unreachable'`, or answer with the
+         * records again with `null`.
          *
-         * @param {number | null} status
+         * @param {number | 'unreachable' | null} status
          */
         failWith(status) {
             failure = status;
@@ -248,6 +268,7 @@ exports.ContributorsScreen = class ContributorsScreen {
     async closePreview(dialog) {
         await dialog.getByRole('button', {name: 'Close'}).click();
         await expect(dialog).toHaveCount(0, {timeout: 30_000});
+        await pastCloseSlot(this.page);
     }
 
     async openAdd() {
@@ -408,6 +429,7 @@ exports.ContributorsScreen = class ContributorsScreen {
     async closePanel(dialog) {
         await dialog.getByRole('button', {name: 'Close', exact: true}).first().click();
         await expect(dialog).toHaveCount(0, {timeout: 30_000});
+        await pastCloseSlot(this.page);
     }
 
     /**
@@ -526,6 +548,44 @@ exports.ContributorsScreen = class ContributorsScreen {
         }
     }
 
+    /** The form's "Email" box. */
+    emailBox(dialog) {
+        return dialog.locator('input[name="email"]');
+    }
+
+    /** The form's "Homepage URL" box. */
+    homepageBox(dialog) {
+        return dialog.locator('input[name="url"]');
+    }
+
+    /** The form's "Preferred Public Name" box (English). */
+    preferredNameBox(dialog) {
+        return dialog.locator('input[name="preferredPublicName-en"]');
+    }
+
+    /** The country chosen under "Country". */
+    chosenCountry(dialog) {
+        return this.field(dialog, /^Country/).locator('select option:checked');
+    }
+
+    /** The roles offered under "Contributor's role", in order: the labels of its radio buttons. */
+    roleChoices(dialog) {
+        return this.field(dialog, /^Contributor's role/).locator('label').filter({has: this.page.locator('input[type="radio"]')});
+    }
+
+    /** A role's radio button under "Contributor's role". */
+    roleRadio(dialog, roleName) {
+        return dialog.getByRole('radio', {name: roleName, exact: true});
+    }
+
+    /** An Edited Volume's "Identify this contributor as the editor of this volume." box (the wizard's form alone has it). */
+    volumeEditorBox(dialog) {
+        return dialog.getByRole('checkbox', {
+            name: 'Identify this contributor as the editor of this volume.',
+            exact: true,
+        });
+    }
+
     /** Choose under "Contributor's role" (one of a radio group) by the exact role name. */
     async pickRole(dialog, roleName) {
         await dialog.getByRole('radio', {name: roleName, exact: true}).check();
@@ -552,6 +612,7 @@ exports.ContributorsScreen = class ContributorsScreen {
             throw new Error(`The contributor save answered ${response.status()}: ${body.slice(0, 600)}`);
         }
         await expect(dialog).toHaveCount(0, {timeout: 30_000});
+        await pastCloseSlot(this.page);
     }
 
     /**
@@ -592,6 +653,28 @@ exports.ContributorsScreen = class ContributorsScreen {
         // lint-ok: escape Rule 4 claims the key; the contributor panel is the top layer and shuts on it
         await this.page.keyboard.press('Escape');
         await expect(dialog).toHaveCount(0, {timeout: 30_000});
+        await pastCloseSlot(this.page);
+    }
+
+    /**
+     * Press Escape where it leaves the panel open (with the cursor in a
+     * rich-text box, or in an institution search box that holds text): once
+     * the time a closing takes has passed, the panel is still there.
+     */
+    async escapeLeavesOpen(dialog) {
+        // lint-ok: escape Rule 4 claims the key; no menu is open, the cursor is in a box of the panel
+        await this.page.keyboard.press('Escape');
+        await pastCloseSlot(this.page);
+        await expect(dialog).toBeVisible();
+    }
+
+    /** Shut an open panel with a click on the darkened page at its left. */
+    async clickBesidePanel(dialog) {
+        await motionEnded(dialog);
+        const viewport = this.page.viewportSize();
+        await this.page.mouse.click(8, viewport ? Math.round(viewport.height / 2) : 400);
+        await expect(dialog).toHaveCount(0, {timeout: 30_000});
+        await pastCloseSlot(this.page);
     }
 
     // ---- Affiliations (inside an open Add/Edit panel) ----
@@ -617,15 +700,16 @@ exports.ContributorsScreen = class ContributorsScreen {
 
     /**
      * Put `text` into the search box in one step, as a paste does, and
-     * wait for the browser's registry query it sends (whatever the answer).
+     * wait for the browser's registry query it sends (whatever the answer;
+     * `unreachable`: the query fails, with no answer at all).
      */
-    async pasteInstitution(dialog, text) {
+    async pasteInstitution(dialog, text, {unreachable = false} = {}) {
         const box = this.affiliationSearchBox(dialog);
         await expect(box).toBeEnabled({timeout: 30_000});
-        const queried = this.page.waitForResponse(
-            (r) => r.url().startsWith('https://api.ror.org/'),
-            {timeout: 30_000}
-        );
+        const isQuery = (r) => r.url().startsWith('https://api.ror.org/');
+        const queried = unreachable
+            ? this.page.waitForEvent('requestfailed', {predicate: isQuery, timeout: 30_000})
+            : this.page.waitForResponse(isQuery, {timeout: 30_000});
         await box.fill(text);
         return queried;
     }
@@ -633,6 +717,30 @@ exports.ContributorsScreen = class ContributorsScreen {
     /** The "ROR API Error" window a failed registry search raises. */
     registryErrorDialog() {
         return this.page.getByRole('dialog', {name: 'ROR API Error'});
+    }
+
+    /** The "Error" window a registry search with no connection raises. */
+    errorDialog() {
+        return this.page.getByRole('dialog', {name: 'Error', exact: true});
+    }
+
+    /** The suggestions under the search box, in order. */
+    suggestions(dialog) {
+        return this.affiliationsField(dialog).locator('li.autosuggest__results-item');
+    }
+
+    /** The "Are you sure?" window "Remove institution" opens. */
+    removeInstitutionDialog() {
+        return this.page.getByRole('dialog').filter({hasText: 'will be deleted.'});
+    }
+
+    /** "Remove institution" on an entry, answered "Yes"; the entry goes from the form. */
+    async removeInstitution(dialog, name) {
+        await this.openAffiliationRowAction(dialog, name, 'Remove institution');
+        const confirm = this.removeInstitutionDialog();
+        await confirm.getByRole('button', {name: 'Yes', exact: true}).click();
+        await expect(confirm).toHaveCount(0, {timeout: 30_000});
+        await expect(this.affiliationRow(dialog, name)).toHaveCount(0, {timeout: 30_000});
     }
 
     /** The "Remove {text}" button of the entry picked under "Selected". */
@@ -687,8 +795,8 @@ exports.ContributorsScreen = class ContributorsScreen {
 
     /**
      * Open an affiliation row's expander ("Click to edit or delete"), by
-     * the typed name or a row locator, and return its menu items, for a read of what it offers; the caller picks one
-     * or presses Escape.
+     * the typed name or a row locator, and return its menu items, for a
+     * read of what it offers; the caller picks one or closes the menu.
      */
     async openAffiliationRowMenu(dialog, name) {
         const row = typeof name === 'string' ? this.affiliationRow(dialog, name) : name;
