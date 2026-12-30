@@ -1,9 +1,10 @@
 // @ts-check
 /**
- * @file shared/playwright/pages/IdentifiersPages.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/IdentifiersPages.js
  *
  * Page objects for the Identifiers feature (publisher IDs & URN; spec:
- * docs/specs/U44-identifiers.md), shared by the OJS, OMP and OPS suites.
+ * lines/stable-3_5_0/docs/specs/U44-identifiers.md), shared by the OJS,
+ * OMP and OPS suites of stable-3_5_0.
  * App-neutral: every per-app string (the settings window's opening line,
  * the kinds of item, the context word of the duplicate refusal, the
  * default patterns) is passed in by the suite; the strings below are the
@@ -18,25 +19,28 @@
  *   plugin row) and
  *   the plugin's settings window (`#urnSettingsForm`: kinds, prefix,
  *   suffix choice, "Check Number", "Namespace", "Resolver URL", the
- *   browser's and the server's refusals, "Save", "Reassign URNs").
+ *   browser's and the server's refusals, "Save", "Cancel", the header
+ *   "Close", "Reassign URNs").
  * - IdentifiersPage — the workflow's Publication › "Identifiers" page (a
  *   Vue form: the "URN" field with "Assign", "Clear", "Add Check Number",
- *   the page's "Save"), plus the Metadata page's "Publisher ID" box.
+ *   the page's "Save"), plus the Metadata page and its "Publisher ID" box.
  * - LegacyIdentifiersWindow — a legacy tabbed window with an
  *   "Identifiers" tab (a galley's "Upload a File Ready for Publication",
  *   an issue's "Issue Management: …", a press's chapter / format / file
  *   windows): the tab's "Publisher ID" box, the "URN" area (preview,
  *   suffix boxes, the assign box, "Clear"), the issue's "Clear Issue
  *   Objects URNs" block, "Save" (accepted: the window closes; refused:
- *   the tab re-renders with "Errors occurred processing this form") and
- *   the "Delete" question of "Clear".
+ *   the tab re-renders with "Errors occurred processing this form"),
+ *   "Cancel", a switch to another tab, and the "Delete" question of
+ *   "Clear".
  * - GalleysPage — the workflow's Publication › "Galleys" page: a galley
- *   row's menu › "Edit" (journal, preprint server); on a preprint server
+ *   row's menu › "Edit" and "Add galley" (journal, preprint server); on a preprint server
  *   also the author's view, the menu's items and a posted preprint's
  *   "View" ("View Galley", its tabs read-only).
  * - IssuesPage / PublishIssueWindow — Issues (`/manageIssues`, journal
  *   only): a row's control links ("Edit", "Publish Issue") and the
- *   "Publish Issue" window's URN step and email box.
+ *   "Publish Issue" window's URN step and email box; IssueGalleys, the
+ *   issue window's "Issue Galleys" list and its form's "Publisher ID".
  * - The reader side: the URN link of an article's and an issue's page,
  *   and the publish confirmation window's URN note and table (Rule 17).
  *
@@ -46,8 +50,12 @@
  * navigates or reloads. The in-page questions ("Delete", "Disable") are
  * legacy windows, answered here.
  *
- * DOM shapes (U44 claim check, `.reports/U44/screen-notes.md`, ccK1–ccK4,
- * 2026-09-24): the tab's form is `#publicIdentifiersForm`, its URN area
+ * A publication page is opened by its menu key, `publication_{page}`, with
+ * no publication id: this version's address names no version, and the page
+ * shows the newest.
+ *
+ * DOM shapes (this version's claim check, 2026-12-30, the kept scripts under
+ * shared/playwright/checks/U44-stable-3_5_0/): the tab's form is `#publicIdentifiersForm`, its URN area
  * `[id^="pubIdURNFormArea"]` (a group named "URN"), the issue's objects
  * block `[id^="pubIdURNIssueobjectsFormArea"]`, the assign box
  * `input[name="assignURN"]`; a tab's "Save" posts `…/update-identifiers`
@@ -58,7 +66,7 @@
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
-const {waitForJQueryIdle} = require('../support/legacy.js');
+const {waitForJQueryIdle, waitForLegacyFormSettled, legacyAnswerApplied} = require('../support/legacy.js');
 
 /** The strings the three apps share (lib/pkp, the URN plugin's locale). */
 const TEXT = {
@@ -82,6 +90,7 @@ const TEXT = {
     issueObjectsIntro:
         'Use the following option to clear URNs of all objects (articles and galleys) currently scheduled for this issue.',
     reassignQuestion: 'Are you sure you wish to delete all existing URNs?',
+    formChanged: 'The data on this form has changed. Do you wish to continue without saving?',
     mustBegin: (prefix) => `The URN must begin with ${prefix}.`,
     noIssue: 'You can not generate a URN until this publication has been assigned to an issue.',
     required: 'This field is required.',
@@ -94,6 +103,7 @@ const TEXT = {
     urnWillBe: (urn) => `The URN for this publication will be ${urn}.`,
     publishIssueQuestion: 'Are you sure you want to publish the new issue?',
     assignIssueUrn: (urn) => `Assign the URN ${urn} to this issue`,
+    issueUrnAssigned: (urn) => `The URN ${urn} has been assigned.`,
     unassigned: 'Unassigned',
 };
 exports.IDENTIFIERS_TEXT = TEXT;
@@ -341,7 +351,8 @@ exports.UrnPluginSettings = class UrnPluginSettings extends BasePage {
         await expect(this.settingsLink()).toBeVisible({timeout: 30_000});
         await this.settingsLink().click();
         await expect(this.prefixBox()).toBeVisible({timeout: 30_000});
-        await waitForJQueryIdle(this.page);
+        await waitForLegacyFormSettled(this.page, this.window());
+        await legacyAnswerApplied(this.page, 'urnSettingsForm');
     }
 
     // --- the settings window -----------------------------------------------
@@ -451,7 +462,7 @@ exports.UrnPluginSettings = class UrnPluginSettings extends BasePage {
         );
         await this.form().getByRole('button', {name: 'Save', exact: true}).click();
         await answered;
-        await waitForJQueryIdle(this.page);
+        await legacyAnswerApplied(this.page, 'urnSettingsForm');
         await expect(this.formErrors()).toBeVisible({timeout: 30_000});
     }
 
@@ -464,7 +475,25 @@ exports.UrnPluginSettings = class UrnPluginSettings extends BasePage {
         await this.form().getByRole('button', {name: 'Save', exact: true}).click();
         await answered;
         await expect(this.form()).toHaveCount(0, {timeout: 30_000});
-        await expect(this.page.getByText(TEXT.settingsSaved).first()).toBeVisible({timeout: 30_000});
+        await expect(pageNotices(this.page)).toContainText(TEXT.settingsSaved, {timeout: 30_000});
+        await waitForJQueryIdle(this.page);
+        await pastCloseWindow(this.page);
+    }
+
+    /** Press the window's "Cancel": it closes and drops what was changed. */
+    async cancel() {
+        await this.form().getByRole('link', {name: 'Cancel', exact: true}).click();
+        await this.expectClosed();
+    }
+
+    /** Press the window's header "Close" (a change raises the caller's confirm, whose answer decides). */
+    async pressClose() {
+        await this.window().getByRole('button', {name: 'Close', exact: true}).first().click();
+    }
+
+    /** The window is gone, its slot free for the next one. */
+    async expectClosed() {
+        await expect(this.form()).toHaveCount(0, {timeout: 30_000});
         await waitForJQueryIdle(this.page);
         await pastCloseWindow(this.page);
     }
@@ -493,13 +522,25 @@ exports.IdentifiersPage = class IdentifiersPage extends BasePage {
     }
 
     /**
-     * Open a version's "Identifiers" page by address (the menu key
-     * `publication_{publicationId}_identifiers`) and wait for its heading
+     * Open the "Identifiers" page by its address and wait for its heading
      * and the "URN" field. Also the way to "reload" the page.
      */
-    async open(submissionId, publicationId) {
-        await this.frame.gotoEditorial(submissionId, {menuKey: `publication_${publicationId}_identifiers`});
+    async open(submissionId) {
+        await this.frame.gotoEditorial(submissionId, {menuKey: 'publication_identifiers'});
         await this.expectLoaded();
+    }
+
+    /**
+     * Open the "Metadata" page by its address; settled on its "Keywords"
+     * box, the page's own control, so an absent "Publisher ID" is read on a
+     * drawn form.
+     */
+    async openMetadata(submissionId) {
+        await this.frame.gotoEditorial(submissionId, {menuKey: 'publication_metadata'});
+        await this.frame.expectPageHeading('Metadata');
+        await expect(this.frame.primaryColumn().locator('#metadata-keywords-control-en')).toBeVisible({
+            timeout: 30_000,
+        });
     }
 
     /** The page is on screen: its heading and the "URN" field. */
@@ -598,11 +639,33 @@ class LegacyIdentifiersWindow extends BasePage {
         return (await this.dialog.getByRole('tab').allInnerTexts()).map((t) => t.trim());
     }
 
+    /**
+     * The tab being shown holds its answer. A press on another tab before
+     * that cuts the first one's load off, and the header "Close" then asks
+     * about changes nobody made.
+     */
+    async currentTabLoaded() {
+        const current = this.dialog.locator('[role="tab"][aria-selected="true"]');
+        await expect(current).toHaveCount(1, {timeout: 30_000});
+        await expect(current).not.toHaveClass(/\bui-tabs-loading\b/, {timeout: 30_000});
+        const panel = this.dialog.locator(`[id="${await current.getAttribute('aria-controls')}"]`);
+        await expect(panel).not.toHaveAttribute('aria-busy', 'true', {timeout: 30_000});
+        await expect(panel).not.toBeEmpty({timeout: 30_000});
+        await waitForLegacyFormSettled(this.page, this.dialog);
+    }
+
     /** Press the "Identifiers" tab and wait for its form (loaded by AJAX). */
     async openIdentifiersTab() {
+        await this.currentTabLoaded();
         await this.tab('Identifiers').click();
         await expect(this.form()).toBeVisible({timeout: 30_000});
-        await waitForJQueryIdle(this.page);
+        await legacyAnswerApplied(this.page, 'publicIdentifiersForm');
+        await this.currentTabLoaded();
+    }
+
+    /** The tab `name` is the one shown. */
+    async expectOnTab(name) {
+        await expect(this.tab(name)).toHaveAttribute('aria-selected', 'true');
     }
 
     /** The tab's form. */
@@ -661,10 +724,35 @@ class LegacyIdentifiersWindow extends BasePage {
             {timeout: 30_000}
         );
         await this.form().getByRole('button', {name: 'Save', exact: true}).click();
-        await answered;
+        expect((await answered).ok(), 'the tab\'s save').toBe(true);
+        await this.expectClosed();
+    }
+
+    /**
+     * `save()` on a tab whose window closes with no notice: read once the
+     * page has fetched its notices after the save (`pageNotices()` is what
+     * a notice is read by elsewhere, `saveAccepted()` among them).
+     */
+    async saveWithNoNotice() {
+        const fetched = this.page.waitForResponse((r) => /\/notification\/fetchNotification/.test(r.url()), {
+            timeout: 30_000,
+        });
+        await this.save();
+        expect((await fetched).ok(), 'the notices are fetched').toBe(true);
+        await expect(pageNotices(this.page)).toHaveText('');
+    }
+
+    /** The window is gone, its slot free for the next one. */
+    async expectClosed() {
         await expect(this.dialog).toHaveCount(0, {timeout: 30_000});
         await waitForJQueryIdle(this.page);
         await pastCloseWindow(this.page);
+    }
+
+    /** Press the tab's "Cancel": the window closes. */
+    async cancel() {
+        await this.form().getByRole('link', {name: 'Cancel', exact: true}).click();
+        await this.expectClosed();
     }
 
     /** Press "Save" on a tab that refuses: the tab re-renders with the error box; the window stays. */
@@ -675,7 +763,7 @@ class LegacyIdentifiersWindow extends BasePage {
         );
         await this.form().getByRole('button', {name: 'Save', exact: true}).click();
         await answered;
-        await waitForJQueryIdle(this.page);
+        await legacyAnswerApplied(this.page, 'publicIdentifiersForm');
         await expect(this.form()).toContainText(TEXT.formErrors, {timeout: 30_000});
         await expect(this.dialog).toBeVisible();
     }
@@ -683,9 +771,7 @@ class LegacyIdentifiersWindow extends BasePage {
     /** Close the window with its header "Close" (a typed change raises the caller's confirm). */
     async close() {
         await this.dialog.getByRole('button', {name: 'Close', exact: true}).first().click();
-        await expect(this.dialog).toHaveCount(0, {timeout: 30_000});
-        await waitForJQueryIdle(this.page);
-        await pastCloseWindow(this.page);
+        await this.expectClosed();
     }
 
     /**
@@ -725,9 +811,9 @@ exports.GalleysPage = class GalleysPage extends BasePage {
         this.frame = frame;
     }
 
-    /** Open a version's "Galleys" page by address. */
-    async open(submissionId, publicationId) {
-        await this.frame.gotoEditorial(submissionId, {menuKey: `publication_${publicationId}_galleys`});
+    /** Open the "Galleys" page by its address. */
+    async open(submissionId) {
+        await this.frame.gotoEditorial(submissionId, {menuKey: 'publication_galleys'});
         await this.frame.expectPageHeading('Galleys');
     }
 
@@ -752,8 +838,20 @@ exports.GalleysPage = class GalleysPage extends BasePage {
         await this.page.getByRole('menuitem', {name: 'Edit', exact: true}).click();
         const win = new LegacyIdentifiersWindow(this.page, this.window());
         await expect(win.tab('Edit Metadata')).toBeVisible({timeout: 30_000});
-        await waitForJQueryIdle(this.page);
+        await win.currentTabLoaded();
         return win;
+    }
+
+    /**
+     * Press "Add galley" and return the window it opens, its form drawn:
+     * a dialog with the "Galley Label" box.
+     */
+    async openAdd() {
+        await this.frame.dialog().getByRole('button', {name: 'Add galley', exact: true}).click();
+        const dialog = this.page.getByRole('dialog').filter({has: this.page.locator('form#articleGalleyForm, form#preprintGalleyForm')}).last();
+        await expect(dialog.locator('input[name="label"]')).toBeVisible({timeout: 30_000});
+        await waitForLegacyFormSettled(this.page, dialog);
+        return new LegacyIdentifiersWindow(this.page, dialog);
     }
 
     /** The row menu's "Edit", then "Identifiers". */
@@ -764,11 +862,11 @@ exports.GalleysPage = class GalleysPage extends BasePage {
     }
 
     /**
-     * Open a version's "Galleys" page in the author's view (My Submissions)
-     * by address.
+     * Open the "Galleys" page in the author's view (My Submissions) by its
+     * address.
      */
-    async openAuthor(submissionId, publicationId) {
-        await this.frame.gotoAuthor(submissionId, {menuKey: `publication_${publicationId}_galleys`});
+    async openAuthor(submissionId) {
+        await this.frame.gotoAuthor(submissionId, {menuKey: 'publication_galleys'});
         await this.frame.expectPageHeading('Galleys');
     }
 
@@ -800,7 +898,7 @@ exports.GalleysPage = class GalleysPage extends BasePage {
         await this.page.getByRole('menuitem', {name: item, exact: true}).click();
         const win = new LegacyIdentifiersWindow(this.page, item === 'View' ? this.viewWindow() : this.window());
         await expect(win.tab('Edit Metadata')).toBeVisible({timeout: 30_000});
-        await waitForJQueryIdle(this.page);
+        await win.currentTabLoaded();
         return win;
     }
 };
@@ -861,8 +959,18 @@ exports.IssuesPage = class IssuesPage extends BasePage {
         await this.rowAction(identification, 'Edit');
         const win = new LegacyIdentifiersWindow(this.page, this.editWindow(identification));
         await expect(win.tab('Table of Contents')).toBeVisible({timeout: 30_000});
-        await waitForJQueryIdle(this.page);
+        await win.currentTabLoaded();
         return win;
+    }
+
+    /** Open the issue's "Edit" window, then "Issue Galleys". */
+    async openIssueGalleys(identification) {
+        const win = await this.openEdit(identification);
+        const galleys = new IssueGalleys(this.page, win);
+        await win.tab('Issue Galleys').click();
+        await expect(galleys.list()).toBeVisible({timeout: 30_000});
+        await win.currentTabLoaded();
+        return galleys;
     }
 
     /** Open the issue's "Edit" window, then "Identifiers". */
@@ -881,6 +989,96 @@ exports.IssuesPage = class IssuesPage extends BasePage {
         return win;
     }
 };
+
+/** The issue window's "Issue Galleys" tab: its list and a galley's form. */
+class IssueGalleys extends BasePage {
+    /**
+     * @param {import('@playwright/test').Page} page
+     * @param {LegacyIdentifiersWindow} win the issue's window
+     */
+    constructor(page, win) {
+        super(page);
+        this.win = win;
+    }
+
+    /** The list, by its "Galley Label" column. */
+    list() {
+        return this.win.dialog
+            .getByRole('table')
+            .filter({has: this.page.getByRole('columnheader', {name: 'Galley Label', exact: true})});
+    }
+
+    /** A galley's row by its label. */
+    row(label) {
+        return this.list().locator('tr.gridRow').filter({hasText: label});
+    }
+
+    /** A row's cell under "Publisher ID", found by the column's place in the head. */
+    async publisherIdCell(label) {
+        const heads = (await this.list().getByRole('columnheader').allInnerTexts()).map((t) => t.trim());
+        const at = heads.indexOf('Publisher ID');
+        expect(at, `"Publisher ID" among the columns ${heads.join(', ')}`).toBeGreaterThanOrEqual(0);
+        return this.row(label).locator('td').nth(at);
+    }
+
+    /** The form of a new or an existing issue galley. */
+    form() {
+        return this.page.locator('form#issueGalleyForm');
+    }
+
+    publisherIdBox() {
+        return this.form().locator('input[name="publicGalleyId"]');
+    }
+
+    /** A row's arrow, then "Edit": the galley's form. */
+    async openEditForm(label) {
+        const row = this.row(label);
+        await row.locator('a.show_extras').click();
+        const edit = row.locator('xpath=following-sibling::tr[1]').getByRole('link', {name: 'Edit', exact: true});
+        await expect(edit).toBeVisible({timeout: 30_000});
+        await edit.click();
+        await expect(this.publisherIdBox()).toBeVisible({timeout: 30_000});
+        await waitForLegacyFormSettled(this.page, this.form());
+        await legacyAnswerApplied(this.page, 'issueGalleyForm');
+    }
+
+    /** Press the form's "Save"; resolves once the answer is in. */
+    async pressSave() {
+        const answered = this.page.waitForResponse(
+            (r) => /issue-galley-grid\/update/.test(r.url()) && r.request().method() === 'POST',
+            {timeout: 30_000}
+        );
+        await this.form().getByRole('button', {name: 'Save', exact: true}).click();
+        expect((await answered).ok(), 'the issue galley\'s save answered').toBe(true);
+        await waitForJQueryIdle(this.page);
+    }
+
+    /** "Save" goes through: the form closes and the list is drawn again. */
+    async save() {
+        await this.pressSave();
+        await this.expectFormClosed();
+    }
+
+    /** "Save" is refused: the form stays, with the reason as a notice at the top right. */
+    async saveRefused(reason) {
+        await this.pressSave();
+        await expect(pageNotices(this.page)).toContainText(reason, {timeout: 30_000});
+        await expect(this.form()).toBeVisible();
+    }
+
+    /** Press the form's "Cancel": the form closes, the issue's window stays. */
+    async cancelForm() {
+        await this.form().getByRole('link', {name: 'Cancel', exact: true}).click();
+        await this.expectFormClosed();
+    }
+
+    async expectFormClosed() {
+        await expect(this.form()).toHaveCount(0, {timeout: 30_000});
+        await waitForJQueryIdle(this.page);
+        await pastCloseWindow(this.page);
+    }
+}
+exports.IssueGalleys = IssueGalleys;
 
 class PublishIssueWindow extends BasePage {
     dialog() {
@@ -919,6 +1117,12 @@ exports.PublishIssueWindow = PublishIssueWindow;
 // -------------------------------------------------------------------------
 // Reader pages and the publish confirmation window
 // -------------------------------------------------------------------------
+
+/** Where the back office's passing notices show, at the top right. */
+function pageNotices(page) {
+    return page.locator('.app__notifications');
+}
+exports.pageNotices = pageNotices;
 
 /** A reader page's URN links (an `a` whose address carries "urn:"). */
 exports.readerUrnLinks = function readerUrnLinks(page) {
