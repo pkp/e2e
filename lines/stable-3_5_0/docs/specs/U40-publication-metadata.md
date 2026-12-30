@@ -196,8 +196,12 @@ raw codes ⚠ [OPS3](#ops3). <sup>g</sup>
    column, carries a globe icon that says "{n}/{m} languages completed"
    when the pointer rests on it. A value typed in the other language
    saves with the form. After "Save" the column stays open on "Title &
-   Abstract" and closes on "Metadata". Opened again, the form shows the
-   submission language alone. <sup>c</sup>
+   Abstract" and closes on "Metadata", when the page was opened from a
+   stage screen, by its address or by a reload. Opened from the other of
+   the two in the side menu, each does the opposite: "Metadata" keeps
+   the column open and "Title & Abstract" closes it ⚠ [A40](#a40).
+   Opened again, the form shows the submission language alone.
+   <sup>c</sup>
 4. **Saving.** Pressing **Save** writes the whole form. "Saving" and
    then "Saved" appear beside the button, and the values are the ones a
    reload shows. A failing save keeps the page open with the error
@@ -268,16 +272,21 @@ raw codes ⚠ [OPS3](#ops3). <sup>g</sup>
      already a chip on the field is still among its suggestions; adding
      it again shows a second identical chip until Save, and the reopened
      page shows the term once. The chips stay on the page when Save has
-     gone through, except after a term was added twice, or a Thema
-     category was picked (7c). Then "Saved" appears and the terms are
-     stored, but a moment later the whole list is empty on the page, the
-     terms that were there before included. Reloading the page brings
-     them back. A second Save instead stores the empty list and deletes
-     them all, on a published item too. With two submission languages
-     the submission language's terms stay on the page, and it is the
-     other language's terms of that list that go, even when its column
-     was never opened. Nothing on the page says so. <sup>e</sup>
-     <sup>n</sup> <sup>td12</sup>
+     gone through, except in three cases:
+     - a term was added twice;
+     - a Thema category was picked (7c);
+     - the list holds terms in the other language and none in the
+       submission language, whether they were typed just now or were
+       there when the page was opened.
+
+     Then "Saved" appears and the terms are stored, but a moment later
+     the whole list is empty on the page, the terms that were there
+     before included. Reloading the page brings them back. A second Save
+     instead stores the empty list and deletes them all, on a published
+     item too. With two submission languages the submission language's
+     terms stay on the page, and it is the other language's terms of that
+     list that go, even when its column was never opened. Nothing on the
+     page says so. <sup>e</sup> <sup>n</sup> <sup>td12</sup>
    - **7b — suggestions.** Typing in the field shows suggestions: terms
      already recorded for the same item and language on a published
      version in this journal, and in a press's Subjects with "Thema
@@ -491,9 +500,12 @@ raw codes ⚠ [OPS3](#ops3). <sup>g</sup>
       reads "Including the abstract in {language} is recommended. This
       helps ensure that the content is accessible" ⚠ [A14](#a14). A
       section's "Word Count" applies here too: the box counts ("Word
-      Count: 9/5"), and Confirm refuses a longer abstract with "The
-      abstract is too long. It should be 5 words or less. It is
-      currently 9 words long." A press asks for the title only. Each box
+      Count: 9/5"), and Confirm refuses a longer abstract. The reason,
+      "The abstract is too long. It should be 5 words or less. It is
+      currently 9 words long.", does not show under Abstract or anywhere
+      else on the panel: only the "Go to Abstract: …" button, there for
+      the keyboard and screen readers (Fields & validation), carries it
+      ⚠ [A41](#a41). A press asks for the title only. Each box
       is pre-filled with any text already stored in the chosen language,
       and Confirm refuses an empty required box. Both are dependable
       only once the freshly opened panel has finished its background
@@ -870,10 +882,12 @@ are in its footnote.
    - **No abstract required** {OJS OPS}: on the second submission's "Title
      & Abstract" clear the Abstract and press Save: "Saved" (Rule 5;
      Fields).
-   - **Control**: before the first untick the settings screen had Keywords
-     alone ticked, at "Ask the author…", and on a press Type as well, at
-     "Do not request…" (Settings), and the "Metadata" page showed
-     "Keywords" with a Save button (Rule 6). <sup>s2</sup>
+   - **Control**: before the first untick the settings screen had, of
+     this feature's items, Keywords alone ticked, at "Ask the author…",
+     and on a press Type as well, at "Do not request…" (Settings);
+     "Enable references metadata", another feature's box, was ticked too.
+     The "Metadata" page showed "Keywords" with a Save button (Rule 6).
+     <sup>s2</sup>
 
 3. **The Author before and after publication**
 
@@ -1072,8 +1086,11 @@ are in its footnote.
      ([A14](#a14)) (Rule 13b).
    - **A long Abstract refused** {OJS OPS}: type "One two three four five
      six seven eight nine" as Abstract: the box counts "Word Count: 9/5";
-     press Confirm: it is refused with "The abstract is too long. It
-     should be 5 words or less. It is currently 9 words long." (Rule 13b).
+     press Confirm: it is refused, with "Please correct one error." at
+     the foot of the panel. The reason, "The abstract is too long. It
+     should be 5 words or less. It is currently 9 words long.", stands
+     in the "Go to Abstract: …" button beside it, which only the keyboard
+     and screen readers reach (⚠ [A41](#a41)) (Rule 13b).
    - **Confirm**: replace the Abstract with "Second-language abstract." (on
      a press type the title alone, waiting for "Formatting" as above) and
      press Confirm: the screen reloads on "Title & Abstract", now in French
@@ -1439,11 +1456,13 @@ App-specific:
     - **A French title**: open the column again, type "Un carnet de
       terrain" as its Title and press Save: "Saved", and the column stays
       open; reload and open it: the French Title is there (Rules 3, 4).
-    - **"Metadata"**: open it: it shows English alone; press "French
-      (Canada)", type "marées" in the French Keywords and press Enter, type
-      "Données chez les auteurs." as the French Data Availability
-      Statement and press Save: "Saved", and the column closes; reload and
-      open it again: both are there (Rules 3, 7a).
+    - **"Metadata"**: open it and reload the page, without which the
+      column would stay open after "Save" (⚠ [A40](#a40)): it shows
+      English alone; press "French (Canada)", type "marées" in the French
+      Keywords and press Enter, type "Données chez les auteurs." as the
+      French Data Availability Statement and press Save: "Saved", and the
+      column closes; reload and open the column again: both are there
+      (Rules 3, 7a).
     - **Not a submission language**: press "Change" beside "Current
       Submission Language: English": the panel lists English alone; press
       Confirm: the page reloads and the readout still names English (Rule
@@ -1546,6 +1565,10 @@ Left out of the scenarios above, by reason:
     URL"; Settings)
   - A39 (a national Creative Commons 3.0 license shown as the general
     one; Rule 15a)
+  - A40 (the second language's column staying open or closing at "Save"
+    by the page opened before; Rule 3; scenario 14 marks it)
+  - A41 (the language panel's refusal of a long abstract showing no
+    reason; Rule 13b; scenario 6 marks it)
   - OMP5 (the press's "License" link that leads nowhere with terms and no
     license; Rule 15; scenario 5 marks it)
   - OMP6 (a Thema category's heading typed in full, not listed: kept as
@@ -1604,7 +1627,7 @@ settled 2026-09-18; OJS2 and the retirement of A10 2026-09-21; A18–A20
 and the rewriting of OJS1 and A5 2026-10-07; A23 2026-11-27; A24
 2026-11-30; OMP6 2026-12-08; A25 and A26 2026-12-09; A25 widened to
 every rich-text box tried 2026-12-20; A27 2026-12-22; every entry but
-A27 driven on `stable-3_5_0`, A4 brought back, A28–A39 and OMP7
+A27 driven on `stable-3_5_0`, A4 brought back, A28–A41 and OMP7
 added, A17, A18, OJS1 and OJS2 retired 2026-12-30), unreviewed unless an
 entry notes otherwise; the team settles them on spec review. The summary
 is sorted 🐞 → ❓ → ✅ and the entries below are the source; badges, Impact
@@ -1632,6 +1655,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A34](#a34) | Change Submission Language: a contributor's stored family name in the new language is overwritten | 🐞 | minor | — |
 | [A35](#a35) | An item published or reset by someone working in French names the author's role in French on its English page | 🐞 | minor | — |
 | [A38](#a38) | License setting: going through the choices with the Tab key switches to "Other license URL" with an empty address, and Save removes the default license | 🐞 | user-visible | — |
+| [A41](#a41) | Change Submission Language: a refusal for an over-long abstract does not show its reason | 🐞 | minor | — |
 | [A3](#a3) | Reset permissions rewrites every submission, unpublished, declined and not yet submitted ones included, and logs one "metadata updated" line per version | ❓ | user-visible | — |
 | [A5](#a5) | A scheduled item keeps "Change", and a language change on it is accepted | ❓ | minor | claim check (claude), 2026-12-30 — seen live |
 | [A6](#a6) | The "Current Submission Language" readout leaves the Publication pages once a second version exists or the item is published | ❓ | minor | — |
@@ -1646,6 +1670,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A36](#a36) | A copyright holder typed only in the second language counts as filled, and publishing leaves the primary language empty | ❓ | minor | — |
 | [A37](#a37) | The reset works out one holder and one year per submission and writes them on all its versions | ❓ | minor | — |
 | [A39](#a39) | A national Creative Commons 3.0 license is shown to readers as the general one | ❓ | minor | — |
+| [A40](#a40) | Whether the second language's column closes after "Save" depends on which page was opened before | ❓ | minor | — |
 | [OMP7](#omp7) | The reset changes a volume's license and leaves its chapters' licenses as they were | ❓ | minor | — |
 | [OMP3](#omp3) | The press's reset-permissions wording is the older text | ❓ | minor | — |
 | [OPS2](#ops2) | A wizard-chosen license shows beside a sentence promising the server's default | ❓ | minor | — |
@@ -2090,6 +2115,35 @@ Question: should a national version keep its own address and name? Lean:
 yes. The page names a license the item does not carry.
 Basis: probe, 2026-12-30. <sup>f-a39</sup>
 
+<a id="a40"></a>
+**A40 — Whether the second language's column closes after "Save" depends on the page opened before** · ❓ · minor.
+An editor opens "Metadata" from a stage screen, opens the French column,
+types a keyword and presses "Save": the column closes. Coming to
+"Metadata" from "Title & Abstract" in the side menu, the same "Save"
+leaves it open. "Title & Abstract" is the other way round: its column
+stays open, and closes when the editor came from "Metadata". What was
+typed is saved either way.
+Question: should the column stay open after "Save" on both pages,
+whatever was opened before? Lean: yes, a minor defect. A column that
+closes hides what was just typed, and nothing on the page explains the
+difference.
+Basis: test run, 2026-12-30. <sup>f-a40</sup>
+
+<a id="a41"></a>
+**A41 — Change Submission Language: a refusal for an over-long abstract does not show its reason** · 🐞 · minor.
+In a section with a "Word Count" of 5, an editor picks another language
+in the panel "Change Submission Language For", types an abstract of nine
+words and presses "Confirm". "The abstract is too long. It should be 5
+words or less. It is currently 9 words long." should appear under
+Abstract, as "This field is required." does there when the box is empty.
+Nothing appears under it. The toast "The form was not saved because 1
+error(s) were encountered. …" and "Please correct one error." say only
+that something is wrong; the counter's "Word Count: 9/5" is the one hint.
+The reason is in the "Go to Abstract: …" button alone, which the page
+does not show. Journal and preprint server; a press asks for no abstract
+here.
+Basis: test run, 2026-12-30. <sup>f-a41</sup>
+
 ### OMP
 
 <a id="omp1"></a>
@@ -2429,7 +2483,8 @@ unticked under "Metadata", a submission holding a French title kept
 "French (Canada)" in its bar and its neighbour without one had no bar.
 The globe icon is in every multilingual box of both columns from the
 moment the form opens. The column stayed open after Save on "Title &
-Abstract" and closed on "Metadata", its text saved. After a refused save
+Abstract" and closed on "Metadata", its text saved, each page opened from
+a stage screen; from the other page: f-a40. After a refused save
 the "Go to …" buttons measure 1 × 1 pixel; "Save" is greyed until the
 field changes. With two errors "Jump to next error" goes to Title every
 time, and pressed with the Enter key it stops short of the field
@@ -2764,7 +2819,8 @@ pages show no readout. With one submission language "Change" was offered
 and the panel listed that one alone; Confirm with the current language
 kept reloaded the page and changed nothing. In a section with a limit of
 5 a nine-word abstract read "Word Count: 9/5" and Confirm was refused
-(OJS, OPS). "Close" and Escape left the panel without a question; with
+(OJS, OPS; where the reason stands: f-a41). "Close" and Escape left the
+panel without a question; with
 the caret in Title or Abstract, Escape did not. "Change" pressed on
 "Metadata" came back to "Metadata". The Activity Log gained "Submission
 metadata updated" and one "The metadata for file "…" was edited by …"
@@ -3055,7 +3111,8 @@ the same way (scenarios.md "Mailpit").
 <a id="fn-s2"></a>
 **s2 — scenario 2 seeding.** Scratch journal (the metadata settings are
 mutated) with one scratch submission, created without the `metadata` key so
-the control reads a fresh context's ticks (td27). The word-limit and
+the control reads a fresh context's ticks (td27), "Enable references
+metadata" among them in all three apps. The word-limit and
 no-abstract bullets (OJS, OPS) seed the journal's `sections[]` with
 `wordCount: 50` on the first section and `abstractsNotRequired: true` on a
 second, with one scratch submission in each; the Publisher ID box for
@@ -3230,7 +3287,7 @@ the License tab has English boxes alone; license and terms set on screen (no
 key); on OJS a published issue. Two submissions seeded in English alone, on
 OPS in a `sections[]` entry (s1). The French page is the item's address with
 `/fr_CA/` in it. The box ticks save by themselves; the workflow page is
-opened afresh after each.
+opened afresh after each, and "Metadata" by its address (f-a40).
 
 <a id="fn-f-a2"></a>
 **f-a2 — A2 evidence.** `Repo::submission()->resetPermissions()` calls
@@ -3778,6 +3835,31 @@ the French deed of BY 4.0 and BY 4.0 with "http://" and "www." showed BY
 line. The page's own "DC.Rights" (OJS, OMP) names the item's address.
 Code: `PKPApplication::getCCLicenseBadge()` (note l).
 
+<a id="fn-f-a40"></a>
+**f-a40 — A40 evidence.** Test run 2026-12-30 (scenario 14), OJS:
+"Metadata" opened from "Title & Abstract" in the side menu still showed
+both French boxes after "Saved"; opened by its address, none, on all
+three apps. Live-probed the same day (`K3/route.js`), all three apps,
+`en` + `fr_CA`: "Metadata" from a stage screen closed the column, from
+"Title & Abstract" kept it, on a published item too; "Title & Abstract"
+from a stage screen kept it, from "Metadata" closed it. The French
+keyword typed was stored each time. Code: `WorkflowPublicationForm.vue` picks once,
+when it is first drawn, whether a save fetches the form again
+(`customFns[props.formName]`, for `metadata` alone), and the fetched form
+opens in the submission language; going from one form page to the next
+keeps the component and its first choice.
+
+<a id="fn-f-a41"></a>
+**f-a41 — A41 evidence.** Test run 2026-12-30 (scenario 6), OJS and OPS:
+the panel stayed open with "Please correct one error.", no message came
+under Abstract within 30 seconds (OJS), and the sentence was read in the
+"Go to Abstract: …" button. Live-probed the same day (K4 `panel`), OJS
+and OPS: `PUT …/changeLocale` answered 400 with the sentence under
+`abstract.fr_CA`, and the toast showed. Code: the panel's boxes hold one
+language, so `FieldBase.vue` hands the field the whole answer, keyed by
+language, and `FieldRichTextarea.vue` shows a message only for a list;
+`FormErrors.vue` takes the first language's.
+
 <a id="fn-f-omp1"></a>
 **f-omp1 — OMP1 evidence.** fn-l template comparison (OMP
 `monograph_full.tpl` vs OJS `article_details.tpl` / OPS
@@ -4073,9 +4155,20 @@ watcher takes a dropped duplicate, or a category whose keys come back in
 another order, for a change; it fetches the suggestions with an empty
 term and keeps those that are the same objects as the value's, which
 none are. The fetch is one debounced call shared by every term field, so
-only the last field and language to ask is emptied. The fix, ui-library
-`7611b0b8` (2026-09-01, pkp/pkp-lib#324), is on `main` alone, so the
-register has no entry.
+only the last field and language to ask is emptied.
+Terms in the second language alone (live-probed 2026-12-30,
+`K3/route.js`, all three apps, Keywords, unpublished items): "marées"
+saved in French with no English keyword was stored and gone from the page
+four seconds later; on the reopened page it showed, a "Save" with nothing
+typed emptied the list again, and the next "Save" deleted it. With an
+English keyword beside it both stood after two saves. The empty English
+list is sent as an empty text and comes back from "Save" as an empty
+list, which the same watcher takes for a change. Subjects, Disciplines
+and Supporting Agencies share the field (code).
+The fix, ui-library `7611b0b8` (2026-09-01, pkp/pkp-lib#324), is on
+`main` alone, so the register has no entry; that it covers the second
+language's terms is read in its code, where the watcher sets the list
+from the saved value.
 
 <a id="fn-td13"></a>
 **td13** — Live-probed 2026-12-30 (Rules 2, 9; K4 `lock`, K1 `own`), all
