@@ -134,7 +134,7 @@ forEachApp(async (app) => {
         await idle(mgrB);
         facts.tableAfter = await mgrB.getByRole('table', {name: /^Invitations \(/}).innerText().then((t) => flat(t, 900)).catch((e) => String(e).slice(0, 200));
         await shot(mgrB, '21-table');
-        const id = sql(app, `select invitation_id from invitations where user_id = (select user_id from users where username = '${second.username}') order by invitation_id desc limit 1`).trim();
+        const id = sql(app, `select invitation_id from invitations where lower(email) = lower('${second.email}') or user_id = (select user_id from users where username = '${second.username}') order by invitation_id desc limit 1`).trim();
         const er = await mgrB.goto(app.url(`/index.php/${ctx.path}/en/invitation/edit/${id}`));
         await idle(mgrB).catch(() => {});
         facts.edit = {status: er.status(), text: await mainText(mgrB)};
