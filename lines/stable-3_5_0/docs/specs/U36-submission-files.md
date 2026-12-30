@@ -1,6 +1,6 @@
 ---
 name: submission-files
-status: verified
+status: draft
 ---
 
 # Submission files
@@ -18,10 +18,10 @@ them, reads their history and notes, removes them and downloads them. It
 owns the machinery every file list uses: the lists on the workflow stages
 with their "More Actions" menu, the three-step **upload wizard** (the window
 that opens on "Upload", with the steps "1. Upload File", "2. Review
-Details" and "3. Confirm"), the "Update File Details" window (titled
-"Edit a file") and the "More Information" window (titled "Information
-Center: {file name}"), the delete dialog and the downloads, plus the
-"Files" panel of the submission wizard's "Upload Files" step. <sup>a</sup>
+Details" and "3. Confirm"), the "Edit" window (titled "Edit a file") and
+the "More Information" window (titled "Information Center: {file name}"),
+the delete dialog and the downloads, plus the "Files" panel of the
+submission wizard's "Upload Files" step. <sup>a</sup> <sup>v1</sup>
 
 Which lists a stage shows, and the stage's own rules about them, belong to
 the stage's feature:
@@ -42,10 +42,11 @@ configuration*). <sup>a</sup> <sup>q</sup>
 
 A preprint server lists no files on its workflow: its single Production
 stage shows discussions and participants only, and its submission wizard's
-first step manages galleys. On a preprint server this feature's machinery
-appears only through the galleys: a galley's "Change File" opens the
-upload wizard and its "More Information" the window of Rule 13
-[OPS1](#ops1). <sup>a</sup> <sup>l</sup>
+"Upload Files" step manages galleys. On a preprint server this feature's
+machinery appears only through the galleys: a galley's "Change File" opens
+the upload wizard, and the "Dependent Files" list of an HTML galley opens
+the wizard and the window of Rule 13 [OPS1](#ops1). <sup>a</sup>
+<sup>l</sup> <sup>v5</sup> <sup>v4</sup>
 
 ## Actors & permissions
 
@@ -72,15 +73,14 @@ record what each role is offered once the list is on screen. <sup>b</sup>
 | Action | Who may, and when |
 |--------|--------------------|
 | **See a workflow file list** (Rule 1) | • The stage's team, on every list of the stage<br>• Author: "Submission Files", "Revisions Uploaded" and "Copyedited Files" of their own submission, in the author view of each stage (the stage specs above)<br>• On a preprint server: nobody; there are no workflow lists [OPS1](#ops1) <sup>b</sup> |
-| **Add a file to a list** ("Upload" or "Upload/Select Files" above it; Rules 2, 5, 15) | • The stage's team: "Upload" on "Submission Files", "Revisions Uploaded" and "Production Ready Files"; "Upload/Select Files" on "Files for Review", "Draft Files" and "Copyedited Files"<br>• Author: "Upload" on "Revisions Uploaded" and the "Upload revisions" button beside the round, while the round asks for revisions ([→ Revisions Uploaded](U26-review-stage-and-rounds.md#revisions)). "Upload revisions" shows only then; "Upload" shows on every round, and its window refuses the upload until the round has a "Request Revisions", "Resubmit for Review" or "Accept Submission" decision ⚠ [A7](#a7)<br>• Author, after "Accept Submission": "Upload" opens the upload window and the file is listed under "Revisions Uploaded", while the status beside the round reads "The submission is currently in the Copyediting stage." and no "Upload revisions" shows<br>• Author: never on "Submission Files" once the submission is submitted: before that, the submission wizard's "Files" panel is their upload (Actors row 9) <sup>c</sup> |
-| **"Update File Details"** (a row's "More Actions" menu; Rule 10) | • The stage's team, on every list<br>• Author: on "Submission Files" and "Revisions Uploaded", for files they uploaded themselves. The entry is offered on every row of those lists, and on a file somebody else uploaded the window refuses them ⚠ [A2](#a2)<br>• Author: never on "Copyedited Files" <sup>d</sup> <sup>d1</sup> |
+| **Add a file to a list** ("Upload" or "Upload/Select Files" above it; Rules 2, 5, 15) | • The stage's team: "Upload" on "Submission Files", "Revisions Uploaded" and "Production Ready Files"; "Upload/Select Files" on "Files for Review", "Draft Files" and "Copyedited Files"<br>• Author: "Upload" on "Revisions Uploaded" and the "Upload revisions" button beside the round, while the round asks for revisions ([→ Revisions Uploaded](U26-review-stage-and-rounds.md#revisions)). "Upload revisions" shows only then; "Upload" shows on every round, and its window refuses the upload until the round has a "Request Revisions", "Resubmit for Review" or "Accept Submission" decision ⚠ [A7](#a7)<br>• Author, after "Accept Submission": "Upload" opens the upload window and the file is listed under "Revisions Uploaded", while the status beside the round reads "The submission is currently in the Copyediting stage." and no "Upload revisions" shows<br>• Author: never on "Submission Files" once the submission is submitted: before that, the submission wizard's "Files" panel is their upload (Actors row 8) <sup>c</sup> |
+| **"Edit"** (a row's "More Actions" menu; Rule 10) | • The stage's team, on every list<br>• Author: on "Submission Files" and "Revisions Uploaded", for files they uploaded themselves. The entry is offered on every row of those lists, and on a file somebody else uploaded the window refuses them ⚠ [A2](#a2)<br>• Author: never on "Copyedited Files" <sup>d</sup> <sup>d1</sup> <sup>v1</sup> |
 | **"More Information"** (row menu; Rules 13–14) | • The stage's team, on every list. For the assistant roles the window opens with two browser alerts, "The current role does not have access to this operation." and then one reading only "undefined" ⚠ [A27](#a27), and its "History" tab never loads: it keeps showing "Loading" ⚠ [A3](#a3)<br>• Adding a note: everybody the window opens for<br>• Deleting a note: a Journal Manager, Editor, Production editor, Section Editor or Guest Editor {OJS}, any note, whoever wrote it; never an assistant role, not even on their own note<br>• Author: never; the menu has no such entry for them <sup>e</sup> <sup>d2</sup> |
 | **"Delete"** (row menu; Rule 4) | • The stage's team, on every list<br>• Author: on "Revisions Uploaded" only <sup>g</sup> |
 | **"Download All Files"** (under a list; Rule 3) | • The stage's team: under "Submission Files" and "Production Ready Files"<br>• Author: under "Submission Files"<br>• Every role, only while the list holds at least one file; the other lists never offer it <sup>h</sup> <sup>d1</sup> |
 | **Download a file** (its name in a list; Rule 3) | • Everyone the list shows the file to<br>• A reviewer: the files their review gives them (*[Reviewer's review](U28-reviewers-review.md#step-1)*), under a neutral name in an "Anonymous Reviewer/Anonymous Author" review, under the file's own name in an "Anonymous Reviewer/Disclosed Author" or "Open" one (Rule 3) <sup>i</sup> |
-| **"Send to Text Editor"** {OJS} (row menu, on a Word file only, Rule 2) | • Site Administrator; Journal Manager, Editor and Production editor (the manager-level roles), on every list<br>• Section Editor, Guest Editor, the assistant roles, Author: never<br>• On a press: nobody; no row offers it, for any role. The window it opens, "Send File to Text Editor", is *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*' Rule 16; what the send does is *JATS & Body Text*'s <sup>j</sup> <sup>d10</sup> |
 | **The submission wizard's "Files" panel** {OJS OMP} (add, choose the component, change it, remove; Rules 17–18) | • Whoever may open the draft's wizard (*[Submission wizard](U21-submission-wizard.md)*, its Actors), until the submission is submitted <sup>k</sup> |
-| **A galley's file** {OJS OPS} ("Change File" and "More Information" on the publication's "Galleys" page) | • Who is offered them is *Galleys*'. "Change File" opens this spec's upload wizard for that one file (Rule 9a), "More Information" this spec's window (Rule 13)<br>• A press's publication formats belong to *Publication formats & proof terms* {OMP} <sup>l</sup> |
+| **A galley's file** {OJS OPS} ("Change File" on the publication's "Galleys" page) | • Who is offered it is *Galleys*'. "Change File" opens this spec's upload wizard for that one file (Rule 9a)<br>• A galley's menu offers no "More Information": the file's history and notes have no window there <sup>v4</sup><br>• A press's publication formats belong to *Publication formats & proof terms* {OMP} <sup>l</sup> |
 
 ## Fields & validation
 
@@ -93,14 +93,13 @@ record what each role is offered once the list is on screen. <sup>b</sup>
 | The upload box | Yes | Hidden until a component or a file to revise is chosen; a screen reader reads it all the same ⚠ [A9](#a9). A button "Upload File" and the text "Drag and drop a file here to begin upload"; once a file is uploaded, its name and "Change File" (Rule 5a). Tab never stops on "Upload File" or the box, so without a mouse no file can be chosen ⚠ [A26](#a26). <sup>o</sup> |
 | "How to ensure all files are anonymized" | — | A link, shown only with the journal's anonymizing setting on, and only on the Submission and review stages (Settings bullet 2). <sup>o</sup> |
 
-**"2. Review Details" and the "Update File Details" window** (Rules 10–12). <sup>t</sup>
+**"2. Review Details" and the "Edit a file" window** (Rules 10–12). <sup>t</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| "Name the file (e.g., Manuscript; Table 1)" | Yes | Arrives holding the uploaded file's own name, extension included. One box per language the journal accepts for submissions, shown one at a time behind language tabs ("English", "French (Canada)"); the form opens on the submission's own language, whose box holds the name. A journal with one such language shows one box and no tabs (Settings bullet 5). Emptied, the save is refused: "This field is required." under the box, and the window stays open. <sup>d11</sup> |
-| "Summary of Changes (Amendment Notice)" | No | Shown only for a file in "Revisions Uploaded", with the hint "Describe the key changes made in this version - for example, corrected figures, updated data, or revised methodology. The editor will review this before it appears publicly." One text, not per language (Rule 12). <sup>t</sup> |
-| "Description", "Creator (or owner) of file", "Publisher", "Source", "Subject", "Contributor or sponsoring agency", "Date", "Language" | No | Shown only when the file's component has "Supplementary Content" metadata (Settings bullet 1). <sup>t</sup> |
-| "Caption", "Credit", "Copyright Owner", "Permission Terms" | No | Shown only when the file's component has "Artwork" metadata (Settings bullet 1). <sup>t</sup> |
+| "Name the file (e.g., Manuscript; Table 1)" | Yes | Up to 255 characters. Arrives holding the uploaded file's own name, extension included. One box per language the journal accepts for submissions. With several, only the box of the submission's own language is in view, holding the name; the other languages' boxes show under it while a box of the field has the focus, each marked with its language. A journal with one such language shows one box (Settings bullet 5). Emptied, the save is refused: "This field is required." at the box, and the window stays open. <sup>d11</sup> <sup>v2</sup> |
+| "Description", "Creator (or owner) of file", "Publisher", "Source", "Subject", "Contributor or sponsoring agency", "Date", "Language" | No | Shown only when the file's component has "Supplementary Content" metadata (Settings bullet 1). Each takes one text per language, like the name, except "Date", which opens a calendar, and "Language". <sup>t</sup> <sup>v2</sup> |
+| "Caption", "Credit", "Copyright Owner", "Permission Terms" | No | Shown only when the file's component has "Artwork" metadata (Settings bullet 1). One text each, not per language. <sup>t</sup> <sup>v2</sup> |
 | "Dependent Files" | — | A list shown under the fields for an HTML or XML file (Rule 11). <sup>u</sup> |
 
 **"More Information" › "Notes"** (Rule 14). <sup>v</sup>
@@ -121,21 +120,19 @@ record what each role is offered once the list is on screen. <sup>b</sup>
 1. **A workflow file list** {OJS OMP}. Each list is a table under its
    heading and a one-line description (the stage specs name them). Its
    columns read "No" (the file's number, with an icon for its kind of
-   document), "File Name", "Date uploaded" and "Type" (the component, and
-   "Amendment Notice" beside it on a revision that carries a summary, Rule
-   12), then a "More Actions" button on each row that has anything to
-   offer. An empty list reads "No Items". The same file number follows a
-   file through its revisions (Rule 8); a copy of a file on another list
-   has a number of its own (Rule 15). <sup>m</sup>
+   document), "File Name", "Date uploaded" and "Type" (the component), then
+   a "More Actions" button on each row that has anything to offer. An empty
+   list reads "No Items". The same file number follows a file through its
+   revisions (Rule 8); a copy of a file on another list has a number of its
+   own (Rule 15). <sup>m</sup>
 <a id="row-menu"></a>
 2. **What a list offers.** Above the list sits "Upload" (Rules 5–7) or
    "Upload/Select Files" (Rule 15), depending on the list (Actors row 2).
    A row's "More Actions" menu offers, in this order, the entries the
-   reader may use: "Send to Text Editor" (only on a journal, and there
-   only on a Word file, one whose name ends in ".docx"; Actors), "Update
-   File Details", "More Information" and "Delete". The
-   menu button reads "More Actions" on every row, with no file name in
-   it ⚠ [A6](#a6). <sup>m</sup> <sup>j</sup>
+   reader may use: "Edit", "More Information" and "Delete", the same for
+   every kind of file, a Word file included. The menu button reads "More
+   Actions" on every row, with no file name in it ⚠ [A6](#a6).
+   <sup>m</sup> <sup>j</sup> <sup>v1</sup>
 <a id="download"></a>
 3. **Downloading.** A file's name in a list is a link that downloads the
    file (in a new browser tab), under the name the list shows, except
@@ -178,6 +175,8 @@ record what each role is offered once the list is on screen. <sup>b</sup>
      window: "Upload Copyedited File";
    - a galley's "Change File": "Upload a File Ready for Publication";
    - a "Dependent Files" list: "Upload a Dependent File" (Rule 11);
+   - a discussion's "Attached Files" list: "Upload a Discussion File"
+     (*[Discussions](U37-tasks-and-discussions.md)*, its Rule 14);
    - a reviewer's own file (*[Reviewer's
      review](U28-reviewers-review.md#step-3)*): "Upload File". Here step
      1 shows the upload box at once, with no component or file list, so
@@ -212,17 +211,21 @@ record what each role is offered once the list is on screen. <sup>b</sup>
    step 1 the browser first asks "The data on this form has changed. Do
    you wish to continue without saving?": "OK" closes the window with
    the file kept, "Cancel" keeps the window open. Steps 2 and 3 ask
-   nothing. A galley's "Change File" asks nothing either (Rule 9a), and
-   neither does a reviewer's own "Upload File" (Rule 5) on step 1: the
-   file is kept, but the reviewer's "Reviewer Files" list shows it only
-   once the page is reloaded. <sup>p</sup>
+   nothing; but after a "Close" on step 2 with another name typed, the
+   browser's own leave-page question comes up at the next reload of the
+   page, although the window is gone. <sup>v7</sup> A galley's "Change
+   File" asks nothing either (Rule 9a), and neither does a reviewer's own
+   "Upload File" (Rule 5) on step 1: the file is kept, but the reviewer's
+   "Reviewer Files" list shows it only once the page is reloaded.
+   <sup>p</sup>
 <a id="wizard-cancel"></a>
 7. **"Cancel" undoes the upload.** Pressing the wizard's "Cancel" link
    after a file has been uploaded, before "Complete", removes that file:
    a new file is gone from the list, and a revision gives back the file it
-   replaced (Rule 9). "Cancel" asks nothing at any step. After a "Change
-   File" swap on a new file (Rule 5a) {OJS OMP}, "Cancel" removes only
-   the second file: the first stays listed, with no message [A14](#a14).
+   replaced, except after the renames Rule 9 names ⚠ [A1](#a1). "Cancel"
+   asks nothing at any step. After a "Change File" swap on a new file
+   (Rule 5a) {OJS OMP}, "Cancel" removes only the second file: the first
+   stays listed, with no message [A14](#a14).
    <sup>p</sup> <sup>s</sup>
 
    What that means for an author's revision request is [→ Revisions Uploaded](U26-review-stage-and-rounds.md#revisions)'s. <sup>aa</sup>
@@ -231,53 +234,71 @@ record what each role is offered once the list is on screen. <sup>b</sup>
    revision…" list makes the upload replace it: after "Complete" the list
    shows one row with the same file number, the new file's name, and the
    component of the file it replaced; there is no second row. The earlier
-   version is not lost: the file's "More Information" › "History" lists
-   each upload, and each upload row offers, behind its arrow, a
-   "Download" that fetches that version (Rule 13b). <sup>r</sup>
+   version is not lost: the file's "More Information" › "History" gains a
+   row for the revision, and that row's "Download", behind its arrow,
+   fetches the version that was replaced (Rule 13b). <sup>r</sup>
+   <sup>v8</sup>
 <a id="cancel-restore"></a>
 9. **Cancelling a revision restores the file it replaced.** When the
    upload in step 1 was a revision, "Cancel", at any step, closes the
-   window and puts back the previous file under the name it had when the
-   wizard opened: a rename through "Update File Details" since its last
-   upload, by anyone, is kept. The file's "History"
-   (Rule 13a) keeps no line of the cancelled upload. Closing the window
-   with its header "Close" instead keeps the new file (Rule 6), and the
-   earlier version stays in "History" as a "Download" (Rule 8).
-   <sup>s</sup> <sup>d5</sup>
+   window and puts back the previous file under its name. It does so for
+   the person who uploaded that file, whatever its name, and for anybody
+   else while the file still has the name it was uploaded under. Cancelled
+   by anybody else after a rename (through "Edit", or on step 2 of its own
+   upload), "Cancel" does nothing: the window stays open with no message, a
+   second "Cancel" closes it, and the cancelled upload stays as the file
+   [A1](#a1). Closing the window with its header "Close" instead keeps the
+   new file (Rule 6), and the earlier version stays in "History" as a
+   "Download" (Rule 8). <sup>s</sup> <sup>d5</sup> <sup>v9</sup>
+
+   The file's "History" (Rule 13a) keeps the lines of a cancelled
+   revision: one for the upload, and one for putting the previous file
+   back, "A file revision "{cancelled file's name}" was uploaded…". The
+   "Download" of that second line leads to a file that no longer exists,
+   and opens an error page. <sup>v9</sup>
    - 9a. **A galley's "Change File"** {OJS OPS} is always a revision of
      the galley's current file. Step 1 shows the heading "Current file"
      and the upload box, and no component or file list. Nothing stands
      under "Current file" until a file is uploaded; then it names the
      new file ⚠ [A5](#a5). "Cancel" puts the galley's previous file
-     back, and "History" in the galley's "More Information" keeps no
-     line of the cancelled upload. Closing the window with its header "Close" instead asks
+     back on the terms of this rule. On a preprint server in two languages
+     it does so only for the person who uploaded that file, renamed or not
+     [A1](#a1). Closing the window with its header "Close" instead asks
      nothing, and the galley serves the new file from then on
-     ⚠ [A16](#a16). <sup>d4</sup>
+     ⚠ [A16](#a16). <sup>d4</sup> <sup>v10</sup>
    - 9b. **A second pick, then "Cancel".** A revision uploaded on step
      1 can be swapped there for another file with the upload box's
      "Change File" (Rule 5a). "Cancel" after such a swap, here or in a
      galley's "Change File" {OJS OPS}, puts back the file as it was
-     before the wizard opened, not the file picked first ⚠ [A23](#a23).
-     <sup>s</sup>
+     before the wizard opened, not the file picked first, on the terms of
+     this rule. The file picked first stays in the file's "History", with
+     a "Download" that fetches it. <sup>s</sup> <sup>v11</sup>
    - 9c. **One file revised in two windows.** When the same person has
-     the upload wizard open on the same file in two browser windows,
-     each with a revision uploaded, "Cancel" in each window closes it,
-     and once both are cancelled the file is as it was before either
-     opened ⚠ [A24](#a24). <sup>s</sup>
+     the upload wizard open on the same file in two browser windows, each
+     with a revision uploaded, and cancels first the window that uploaded
+     last, each "Cancel" closes its window and the file ends as it was
+     before either opened. Cancelled in the other order, the first
+     "Cancel" closes its window and puts the file back; the second does
+     nothing, its window staying open with no message until "Cancel" is
+     pressed again, and the file stays as it was before either opened
+     ⚠ [A24](#a24). <sup>s</sup> <sup>v11</sup>
 <a id="file-details"></a>
-10. **"Update File Details".** The row menu's "Update File Details" opens
-    a window titled "Edit a file" with the fields of step 2 (Fields) and
-    "Save" and "Cancel". "Save" stores the changes and closes the window;
-    the list shows the new name at once. It changes the file's details
-    only: the file itself is replaced by revising it (Rule 8), and the
-    component is chosen once, at upload. <sup>t</sup>
+10. **"Edit".** The row menu's "Edit" opens a window titled "Edit a file"
+    with the fields of step 2 (Fields) and "Save" and "Cancel". "Save"
+    stores the changes and closes the window; the list shows the new name
+    at once. It changes the file's details only: the file itself is
+    replaced by revising it (Rule 8), and the component is chosen once, at
+    upload. <sup>t</sup> <sup>v2</sup>
     - 10a. **Leaving without "Save".** "Cancel" closes the window at once
       without asking, even with the name changed, and keeps nothing: the
-      list shows the old name, after a reload too, and "Update File
-      Details" reopens the window on it. The window's header "Close", a
-      click on the shaded page beside the window and reloading the page
-      with the window open also keep nothing, and nothing asks either
-      ⚠ [A30](#a30). <sup>d11</sup>
+      list shows the old name, after a reload too, and "Edit" reopens the
+      window on it. With a name changed and its box left, the window's
+      header "Close" and a click on the shaded page beside the window ask
+      "The data on this form has changed. Do you wish to continue without
+      saving?": "Cancel" keeps the window open with the typed name, "OK"
+      closes it and keeps nothing. Reloading the page with the window open
+      raises the browser's own leave-page question. <sup>d11</sup>
+      <sup>v12</sup>
     - 10b. **Editing through the REST API.** A program can also edit a
       file's details, signed in as an Editor with a back-office page's
       CSRF token:
@@ -287,21 +308,15 @@ record what each role is offered once the list is on screen. <sup>b</sup>
       item, a galley for one) is ignored without a message: the edit
       succeeds, the file stays where it was and the rest is saved. The
       file's "History" and the submission's Activity Log gain the line an
-      "Update File Details" save adds (Rule 13a). An edit asking for
-      nothing else, or nothing at all, also succeeds and adds that line.
-      No screen sends such a request. <sup>d23</sup>
-    - 10c. **Downloading through the REST API.** A program holding an
-      API token (sent as `Authorization: Bearer` or as `apiToken`)
-      downloads a file's current revision with
-      `GET {journal}/api/v1/submissions/{id}/files/{fileId}/download?stageId=…`,
-      on the terms of the file's own details: those who may open the
-      file in that stage get it, the `stageId` of the file's stage
-      required; anyone else, and a request without the `stageId`, gets
-      401 "The current role does not have access to this operation.".
-      A Subscription Manager {OJS} gets the production-ready files of a
-      published submission, with or without a `stageId`, and nothing
-      else. The JATS record's file links use it (*JATS & Body Text*
-      Settings bullet 1). <sup>d24</sup>
+      "Edit" save adds (Rule 13a). An edit asking for nothing else, or
+      nothing at all, also succeeds and adds that line. No screen sends
+      such a request. <sup>d23</sup> <sup>v13</sup>
+    - 10c. **No download through the REST API.** The API gives a program
+      a file's details, not the file: the address
+      `{journal}/api/v1/submissions/{id}/files/{fileId}/download` does not
+      exist and answers 404, for every role. A file is downloaded on
+      screen, by its name in a list (Rule 3), signed in as somebody the
+      list shows it to. <sup>d24</sup> <sup>v14</sup>
 <a id="dependent-files"></a>
 11. **Dependent files.** An HTML or XML file carries its own "Dependent
     Files" list (images, style sheets, media the page needs), shown under
@@ -315,41 +330,44 @@ record what each role is offered once the list is on screen. <sup>b</sup>
     (Rule 4). On a galley whose version is published, the list keeps only
     each file's "More Information". <sup>u</sup> <sup>d13</sup>
 <a id="amendment-notice"></a>
-12. **The amendment notice.** A file uploaded to "Revisions Uploaded"
-    offers the "Summary of Changes (Amendment Notice)" box in step 2 and in
-    "Edit a file". A saved summary shows as the badge "Amendment Notice"
-    in the file's "Type" cell, and is what the publication's "Insert
-    Content" offers ([→ Publish, schedule &
-    versions](U49-publish-schedule-and-versions.md), its Rule 14).
-    <sup>t</sup> <sup>m</sup>
+12. **No summary of changes.** A file uploaded to "Revisions Uploaded"
+    has the same details as any other: neither step 2 nor "Edit a file"
+    asks what changed in the new version, and the list shows its component
+    alone under "Type". <sup>t</sup> <sup>v3</sup>
 <a id="more-information"></a>
 13. **"More Information".** The row menu's "More Information" opens a
-    window titled "Information Center: {file name}" ("Information Center:
-    {galley label}" for a galley on a preprint server, such as
-    "Information Center: PDF") with two tabs, "History" and "Notes", and
-    opens on "History". <sup>v</sup> <sup>d16</sup>
+    window titled "Information Center: {file name}" with two tabs,
+    "History" and "Notes", and opens on "History". On a preprint server
+    only a row of an HTML galley's "Dependent Files" list opens it (Rule
+    11). <sup>v</sup> <sup>d16</sup> <sup>v4</sup>
     - 13a. **"History".** A table with the columns "Date", "User" and
       "Event", newest first. Its rows: <sup>v</sup> <sup>d3</sup>
-      - the file's upload ("A file "{file name}" was uploaded for
-        submission {number} by {username}.") and each revision ("A file
-        revision "{file name}" was uploaded for submission {number} by
-        {username}."), each with a second row "The metadata for file
-        "{file name}" was edited by {username}." from the upload's
-        "Review Details" step;
-      - each "Update File Details" save (the same "The metadata for
-        file…" row);
+      <sup>v8</sup>
+      - the file's upload: "A file "{file name}" was uploaded for
+        submission {number} by {username}.";
+      - each revision: "A file revision "{file name}" was uploaded for
+        submission {number} by {username}.", where the name is the one of
+        the file that was replaced, not of the new one;
+      - after each of these, a row from the upload's "Review Details"
+        step: "The metadata for file "{file name}" was edited by
+        {username}.", under the name the file was uploaded with;
+      - each "Edit" save: the same "The metadata for file…" row, under
+        the name the file had before the save;
       - each note ("Posted new note."), kept after the note is deleted.
 
       A copy made through "Upload/Select Files" starts with one upload
       row, naming whoever made the copy. <sup>v</sup> <sup>d3</sup>
     - 13b. **Downloads and the prior-versions box.** An upload or
       revision row starts with an arrow (a screen reader calls it
-      "Settings"); pressing it shows "Download", which fetches the
-      version the row records. After two such downloads, closing the
-      window can make the page's script fail, with nothing on screen
-      ⚠ [A17](#a17). For the stage's team the tab has a "Search" button
-      that opens the box "Show events from prior versions"; ticking it
-      reloads the tab with the same rows, and the box is hidden behind
+      "Settings"); pressing it shows "Download". The upload row's fetches
+      the file first uploaded; a revision row's fetches the version that
+      revision replaced, under the name the row gives. The file as it
+      stands now is on no row once it has been revised: its name in the
+      list downloads it (Rule 3). <sup>v8</sup> After two such downloads,
+      closing the window can make the page's script fail, with nothing on
+      screen ⚠ [A17](#a17). For the stage's team the tab has a "Search"
+      button that opens the box "Show events from prior versions"; ticking
+      it reloads the tab with the same rows, and the box is hidden behind
       "Search" again, still ticked ⚠ [A4](#a4). <sup>v</sup> <sup>d3</sup>
 <a id="notes"></a>
 14. **"Notes".** The tab lists the file's notes, each with its writer's
@@ -375,9 +393,8 @@ record what each role is offered once the list is on screen. <sup>b</sup>
     "Copyedited Files", "Upload/Select Files" opens a window listing the
     stage's files under the stage's name, each with a tick box; ticking
     "Show files from all accessible workflow stages." above them adds the
-    other stages the reader may open, each under its name (for a Section
-    Editor also an empty "Done" after "Production"). An "Upload File"
-    link ("Upload Review File" in the "Files for Review" window) opens the
+    other stages the reader may open, each under its name, "Production"
+    the last. <sup>v6</sup> An "Upload File" link ("Upload Review File" in the "Files for Review" window) opens the
     upload wizard, and "OK" and "Cancel" close the window. Ticking a file
     that sits on another list and pressing "OK" copies it onto this list
     as a new row with a number of its own; the original stays where it
@@ -392,15 +409,17 @@ record what each role is offered once the list is on screen. <sup>b</sup>
     <sup>w</sup>
 16. **Older file lists.** These are the file lists inside other windows
     and on the reviewer's pages: the "Dependent Files" list, the
-    reviewer's "Review Files" and "Reviewer Files" lists, and "Files To Be
-    Reviewed" in the editor's "Add Reviewer" window and in the window a
-    reviewer row's "Edit" opens. A row shows the file's number, its name
-    (a download link), a date and the file's component; a file under
-    "Reviewer Files" has no component. No heading stands over these on
-    screen. Each list has a "Search" control. On "Dependent Files" and
-    "Files To Be Reviewed" it narrows the list to files whose name
-    contains the typed text; on the reviewer's "Review Files" it keeps
-    every file ⚠ [A20](#a20). <sup>x</sup> <sup>d13</sup>
+    reviewer's "Review Files" and "Reviewer Files" lists, "Reviewer Files"
+    in the editor's window of a submitted review, "Files To Be Reviewed" in
+    the editor's "Add Reviewer" window and in the window a reviewer row's
+    "Edit" opens, and "Attached Files" in a discussion's window. A row
+    shows the file's number, its name (a download link), a date and the
+    file's component; a file under "Reviewer Files" has no component. No
+    column heading stands over these on screen. Each list has a "Search"
+    control. On "Dependent Files" and "Files To Be Reviewed" it narrows the
+    list to files whose name contains the typed text; on the reviewer's
+    "Review Files" it keeps every file ⚠ [A20](#a20). <sup>x</sup>
+    <sup>d13</sup> <sup>v15</sup>
     - 16a. **The date** is the day the file was last changed. The
       workflow's lists show the day it was uploaded ("Date uploaded",
       Rule 1), so one file can carry two different dates. <sup>x</sup>
@@ -473,38 +492,42 @@ record what each role is offered once the list is on screen. <sup>b</sup>
       in another browser tab, or when the Author has signed out in
       another tab. After "Yes" the "Remove" window then stays open, a
       spinner turns beside "No" and never stops, and nothing says that
-      the file was not removed or why ⚠ [A28](#a28). Each further "Yes"
-      is refused the same way; "No" closes the window and leaves the row
-      on the panel. A component link pressed on a file already removed in
+      the file was not removed or why ⚠ [A28](#a28). "Yes" and "No" stay
+      greyed out; the Escape key closes the window and leaves the row on
+      the panel. A component link pressed on a file already removed in
       another tab shows its spinner briefly, then the row asks "What kind
       of file is this?" again, with no message [A28](#a28). Where the
       file was removed in another tab, a reload shows the panel without
-      it. <sup>d22</sup>
+      it. <sup>d22</sup> <sup>v16</sup>
 
 ## Side effects
 
 - **An upload, a revision, an edit, a note.** Each adds its rows to the
   file's "History" (Rule 13a). The submission's Activity Log also gains a
   line naming the file for each upload, revision, edit and delete, and
-  none for a note; a revision cancelled with "Cancel" leaves no line in
-  either (Rule 9). A new file's upload reads there "Revision "{file
-  name}" was uploaded for file {number}." ⚠ [A22](#a22). That log is
-  *Submission activity log & notes*'. <sup>y</sup> <sup>d20</sup>
+  none for a note; a revision's line and an edit's give the name the file
+  had before, as in "History" (Rule 13a). A revision cancelled with
+  "Cancel" leaves its two lines in both (Rule 9). A new file's upload reads
+  there "Revision "{file name}" was uploaded for file {number}."
+  ⚠ [A22](#a22). That log is *Submission activity log & notes*'.
+  <sup>y</sup> <sup>d20</sup> <sup>v8</sup> <sup>v9</sup>
 - **A deleted file.** "Removed file." appears; the file's dependent files
   and every copy made from it are deleted with it (Rule 4, [A13](#a13)).
   What a deleted copyedited file does to the Copyediting notice box is
   [→ the Copyediting notices](U32-copyediting-stage.md#notices)'.
   <sup>g</sup> <sup>y</sup>
-- **An author's revision.** An Author's upload to "Revisions Uploaded",
-  a new file or a new version of a file already listed there (Rule 8),
-  sends the assigned editors the "Revised Version Uploaded" email, moves
-  the round's status and clears the author's "Revision required." task
-  ("Revisions to consider in External Review." on a press), all as
+- **An author's revision.** An Author's upload of a new file to
+  "Revisions Uploaded" sends the assigned editors the "Revised Version
+  Uploaded" email, moves the round's status and clears the author's
+  "Revision required." task ("Revisions to consider in External Review."
+  on a press), all as
   [→ Revisions Uploaded](U26-review-stage-and-rounds.md#revisions)
-  describes. <sup>y</sup>
+  describes. A new version of a file already listed there (Rule 8) sends no
+  email and leaves the round's status as it was; the author's task goes
+  once "2. Review Details" is saved. <sup>y</sup> <sup>v17</sup>
 - **A note.** "Note posted." and "Note deleted." appear on screen (Rule
   14); nobody is emailed and no task is raised. <sup>v</sup>
-- **Nothing else is emailed**: no upload but the Author's revision, no
+- **Nothing else is emailed**: no upload but the Author's new file, no
   edit, delete, note or download sends an email. <sup>y</sup>
 
 ## Settings that modify behavior
@@ -565,9 +588,9 @@ record what each role is offered once the list is on screen. <sup>b</sup>
   "Upload the preprint you would like to share…"). <sup>z</sup>
 - **The journal's submission languages** (Settings › Website › Setup ›
   "Languages"). With one language, "Name
-  the file" is one box; with several, one box per language behind
-  language tabs, opening on the submission's own language (Fields).
-  <sup>t</sup> <sup>d11</sup>
+  the file" is one box; with several, one box per language, only the
+  submission's own language in view until a box has the focus (Fields).
+  <sup>t</sup> <sup>d11</sup> <sup>v2</sup>
 - **The largest file an upload accepts** is the server's upload limit, a
   server setting with no screen (Rule 17b). <sup>z</sup>
 - **The site's time zone** ("Site time zone", the "time_zone" line in the
@@ -602,24 +625,21 @@ record what each role is offered once the list is on screen. <sup>b</sup>
   "Library Files" only. <sup>q</sup>
 - **[Reviewer assignment & management](U27-reviewer-assignment-and-management.md#read-review)**:
   the files a reviewer is given, and the reviewer's own files the editor
-  sees in the review's window, with an empty "Type" (Rule 5). **[Reviewer's
+  sees in the review's window, with no component (Rules 5, 16). **[Reviewer's
   review](U28-reviewers-review.md#step-3)**: the reviewer's own uploads,
   through this spec's wizard. <sup>q</sup>
-- **[Publish, schedule & versions](U49-publish-schedule-and-versions.md)**:
-  the "Send File to Text Editor" window (its Rule 16) and "Insert
-  Content", which offers the amendment notices (Rule 12). **JATS & Body
-  Text**: what a file sent to the text editor becomes. <sup>q</sup>
-- **Galleys** {OJS OPS}: the "Galleys" page, whose "Change File" and
-  "More Information" open this spec's wizard and window (Actors row 10).
-  <sup>q</sup>
+- **[Galleys](U46-galleys.md)** {OJS OPS}: the "Galleys" page, whose
+  "Change File" opens this spec's wizard and whose "Edit" window holds an
+  HTML galley's "Dependent Files" list (Actors row 9; Rule 11).
+  <sup>q</sup> <sup>v4</sup>
 - **Submission intake configuration**: the "Components" list and the
   "Upload Files" guidance (Settings). <sup>q</sup>
 - **[Review setup & review forms](U29-review-setup-and-review-forms.md)**:
   the anonymizing link's setting (Settings bullet 2). <sup>q</sup>
 - **Submission activity log & notes**: the Activity Log lines of Side
-  effects. **Tasks & discussions**: files attached to discussion messages,
-  which are that feature's. **Submission & Publisher Libraries**: the
-  library files, which are not submission files. <sup>q</sup>
+  effects. **[Discussions](U37-tasks-and-discussions.md)**: files attached
+  to discussion messages, which are that feature's. **Submission &
+  Publisher Libraries**: the library files, which are not submission files. <sup>q</sup>
 
 ## Canonical scenarios
 
@@ -1215,12 +1235,13 @@ Left out of the scenarios above, by reason:
 
 ## Findings register
 
-Verdicts are the author's judgment (claude, 2026-09-23), unreviewed unless
+Verdicts are the author's judgment (claude, 2026-12-30), unreviewed unless
 an entry notes otherwise; the team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
-| [A2](#a2) | An author is offered "Update File Details" on a file somebody else uploaded, and the window only refuses them | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
+| [A1](#a1) | Upload wizard: "Cancel" on a revision of a renamed file does nothing, and the upload replaces the file | 🐞 | medium | — |
+| [A2](#a2) | An author is offered "Edit" on a file somebody else uploaded, and the window only refuses them | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A3](#a3) | A Copyeditor, Layout Editor or Proofreader opening a file's "More Information" gets two alerts and a "History" tab stuck on "Loading" | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A4](#a4) | A file's "History" tab: ticking "Show events from prior versions" reloads the same rows | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A5](#a5) | A galley's "Change File" shows the heading "Current file" with no file name under it | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
@@ -1234,14 +1255,12 @@ an entry notes otherwise; the team settles them on spec review.
 | [A19](#a19) | In "Upload/Select Files", another stage's files refuse "More Information", "Edit", "Delete" and their download | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A20](#a20) | Reviewer's "Review Files" list: "Search" keeps every file listed, whatever text is typed | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A21](#a21) | A file at the upload limit passes the size check, uploads, then fails on the server instead of being refused | 🐞 | medium · crash: server | issues (claude), 2026-10-02 — re-verified |
-| [A23](#a23) | Upload wizard: picking a second revision on step 1, then "Cancel", leaves the first pick as the file | 🐞 | medium | issues (claude), 2026-12-08 — re-verified |
-| [A24](#a24) | One file revised in two windows: one "Cancel" does nothing, and a cancelled upload stays as the file | 🐞 | medium | issues (claude), 2026-12-08 — re-verified |
+| [A24](#a24) | One file revised in two windows: one of the two "Cancel"s does nothing, and its window stays open with no message | 🐞 | low | — |
 | [A25](#a25) | "Cancel upload" in the submission wizard, pressed once the file has been sent, keeps the file | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A26](#a26) | "Upload File" in the upload wizard cannot be reached with the keyboard, so no file can be chosen without a mouse | 🐞 | high | — |
 | [A27](#a27) | A refused "History" tab in a file's "More Information" shows a second alert that reads only "undefined" | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A28](#a28) | Submission wizard: a file "Remove" the server refuses leaves the window spinning with no message | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A29](#a29) | Submission wizard: screen readers are told "Uploading 100% complete" after an upload is cancelled | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
-| [A30](#a30) | Closing "Edit a file" without "Save" drops a changed file name without asking | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A31](#a31) | A file whose name has a space is saved with a plus sign in its place: "Figure renamed.pdf" as "Figure+renamed.pdf" | 🐞 | user-visible | — |
 | [A32](#a32) | On a site whose time zone is not UTC, the older file lists show a file's date one day off for part of the day | 🐞 | user-visible | — |
 | [A6](#a6) | Every file row's menu button is named "More Actions" alone, so a screen reader cannot tell the rows apart | ❓ | minor | — |
@@ -1255,14 +1274,33 @@ an entry notes otherwise; the team settles them on spec review.
 
 ### All apps
 
+<a id="a1"></a>
+**A1 — Upload wizard: "Cancel" on a revision of a renamed file does nothing, and the upload replaces the file** · 🐞 · medium.
+An editor renames an author's file, uploads a revision of it in the
+upload wizard, then presses "Cancel", expecting the file as it was. The
+window stays open with no message. A second "Cancel" closes it, and the
+file is now the cancelled upload: the list shows the upload's file name,
+and everyone who opens the file from then on gets the cancelled upload.
+Nothing says that the original was not put back.
+
+It happens when the person cancelling is not the file's uploader and the
+file's name was changed after its upload, by anyone. It holds for every
+list whose files the wizard revises and for a galley's "Change File". On
+a preprint server in two languages a galley needs no rename: "Change
+File" then "Cancel" by an editor fails on a galley its author uploaded.
+
+The person who uploaded the file is not affected: their "Cancel" puts it
+back, renamed or not.
+Basis: probe, 2026-12-09. <sup>[f-a1](#fn-a1)</sup>
+
 <a id="a2"></a>
-**A2 — An author is offered "Update File Details" on a file somebody else uploaded, and the window only refuses them** · 🐞 · low.
+**A2 — An author is offered "Edit" on a file somebody else uploaded, and the window only refuses them** · 🐞 · low.
 On "Submission Files" (Submission stage) and "Revisions Uploaded"
-(Review stage) an author's "More Actions" menu offers "Update File
-Details" on every file. On a file they uploaded themselves the "Edit a
-file" window opens and saves. On a file somebody else uploaded, an
-editor for example, the window shows only "The current role does not
-have access to this operation." and "Close".
+(Review stage) an author's "More Actions" menu offers "Edit" on every
+file. On a file they uploaded themselves the "Edit a file" window opens
+and saves. On a file somebody else uploaded, an editor for example, the
+window shows only "The current role does not have access to this
+operation." and "Close".
 
 "Delete" on "Revisions Uploaded" is the same fault and the proposed fix
 covers it: it is offered on every file, and on somebody else's file the
@@ -1275,8 +1313,8 @@ preprint server has no such lists.
 While a round asks for revisions the refusal on somebody else's
 "Revisions Uploaded" file has a cause of its own, with its own issue
 report: the code has a rule that would let the author change every
-revision file of such a round, and a typo has kept it from applying
-since 3.4; whether authors should have that right is the team's open
+revision file of such a round, and a typo keeps it from applying;
+whether authors should have that right is the team's open
 question.
 Basis: probe, 2026-10-02. <sup>[f-a2](#fn-a2)</sup>
 
@@ -1310,13 +1348,12 @@ only.
 
 The box used to add the events of the files this one was copied from
 in earlier stages, which is what "prior versions" means here. It has
-done nothing since the submission files refactor of 2020, so in every
-release from 3.3 on.
+done nothing since the submission files refactor of 2020.
 
 The fault shows on every file that is a copy of an earlier one, and
 that is how a file reaches review, copyediting and production. A
-preprint server shows the box too on `main`, but copies no files, so
-there is nothing for the box to bring.
+preprint server copies no files, so there is nothing for the box to
+bring.
 
 After the reload the box is hidden behind "Search" again, still ticked,
 so nothing on the tab shows that it is ticked. The filter lists of the
@@ -1337,8 +1374,7 @@ upload box directly below the heading. "Current file" now seems to name
 the new file, and the file being replaced is named nowhere in the
 window.
 
-In 3.4 and 3.3 the same window has a list of the galley's files to
-revise, which names the current file. A press has no galleys, and
+A press has no galleys, and
 "Change File" on a publication format's file does not show the heading.
 The fix is a few lines in pkp-lib.
 Basis: probe, 2026-10-02. <sup>[f-a5](#fn-a5)</sup>
@@ -1415,9 +1451,9 @@ The empty note stays in the list until an editor deletes it. The
 "History" line stays whatever happens.
 
 Only the editorial team sees either: neither window opens for an author
-or a reviewer, and adding a note sends no email. On a preprint server
-before `main`, a galley has no "More Information", so only "Activity Log
-& Notes" shows the fault there.
+or a reviewer, and adding a note sends no email. On a preprint server a
+galley has no "More Information", so the fault is met in "Activity Log &
+Notes".
 Basis: probe, 2026-10-02. <sup>[f-a10](#fn-a10)</sup>
 
 <a id="a11"></a>
@@ -1487,7 +1523,7 @@ someone deletes it there. On "Submission Files" that is in front of the
 editors; an author's leftover on "Revisions Uploaded" is among the
 revised files the editors read. A reviewer's leftover on step 3's
 "Reviewer Files" is listed among the reviewer's files in the editor's
-"Read Review" window.
+window of that review.
 
 Only a new file is affected. When the upload revises an existing file,
 no second row appears. On a preprint server the wizard uploads a new
@@ -1513,7 +1549,7 @@ On a journal or preprint server, a galley's "Change File" stores the new
 file as soon as it is uploaded. Closing the window then with its header
 "Close", before "Continue" or "Complete", leaves the galley serving the
 new file: nothing asks and nothing says so. "Cancel" at the same point
-puts the previous file back, and the file lists' wizard at least asks on
+puts the previous file back (Rule 9a), and the file lists' wizard at least asks on
 step 1 (Rule 6).
 Question: should a galley's "Change File" closed before "Complete" keep
 the old file, or ask? Lean: ask; a galley is what readers download.
@@ -1521,13 +1557,11 @@ Basis: probe. <sup>[f-a16](#fn-a16)</sup>
 
 <a id="a17"></a>
 **A17 — The page's script failed after two "History" downloads** · ❓ · minor · crash: script.
-Seen once on a journal and once on a preprint server: after two
-"Download" links in a file's "History" (a revision's, then the
+After two "Download" links in a file's "History" (a revision's, then the
 upload's) and closing the window, the page's own script failed about a
 second later. Nothing showed on screen. One download followed by
 "Close" did not repeat it.
-Question: is this a defect to fix? Lean: yes, minor; repeating the two
-downloads and "Close" on a press would settle it.
+Question: is this a defect to fix? Lean: yes, minor.
 Basis: probe. <sup>[f-a17](#fn-a17)</sup>
 
 <a id="a18"></a>
@@ -1587,8 +1621,7 @@ no larger than its per-file limit, a file within a few hundred bytes of
 the limit, up to exactly the limit (every file between the two when the
 request limit is lower), passes that check, uploads to 100% and is then
 refused: the limit the check uses ignores the request limit and the
-bytes the request adds, and on `main` and 3.5 the refusal is a server
-error, "The POST data is too large.", in its row. Nothing is stored. It
+bytes the request adds, and the refusal is a server error, "The POST data is too large.", in its row. Nothing is stored. It
 should be refused at once like a larger file, or stored. The website
 settings' "Logo" box fails the same way.
 Basis: probe, 2026-10-02. <sup>[f-a21](#fn-a21)</sup>
@@ -1603,45 +1636,23 @@ Question: should the log word a first upload as an upload? Lean: yes;
 the file's "History" already does.
 Basis: probe. <sup>[f-a22](#fn-a22)</sup>
 
-<a id="a23"></a>
-**A23 — Upload wizard: picking a second revision on step 1, then "Cancel", leaves the first pick as the file** · 🐞 · medium.
-Revising a file in the upload wizard, a person uploads a file on step 1,
-swaps it there for another with "Change File", then presses "Cancel".
-They expect the file as it was before the wizard opened. The window
-closes, but the file is now the first pick, under its name and with the
-person who cancelled as its uploader; nothing says the original was not
-put back.
-
-This holds for a revision on any file list and for every galley's
-"Change File", a published version's galley included: its readers
-download the first pick from then on. The original stays in the file's
-"History", where an editor can download it and upload it again.
-
-Only revisions meet this. A new file swapped on step 1 and cancelled
-keeps its first pick too, but through an older fault of its own. A
-revision's "Cancel" put the original back until the September 2026
-change that let it also put back a name the file was given after its
-last upload.
-Since: 2026-09-27 · Basis: probe, 2026-12-08. <sup>[f-a23](#fn-a23)</sup>
-
 <a id="a24"></a>
-**A24 — One file revised in two windows: one "Cancel" does nothing, and a cancelled upload stays as the file** · 🐞 · medium.
+**A24 — One file revised in two windows: one of the two "Cancel"s does nothing, and its window stays open with no message** · 🐞 · low.
 The same person opens the upload wizard on the same file in two browser
 windows. Window A uploads a revision; window B then uploads another
-revision of the same file. They expect each "Cancel" to close its
-window and, once both are cancelled, the file to be as it was before
-either opened.
+revision of the same file. They expect each "Cancel" to close its window
+and, once both are cancelled, the file to be as it was before either
+opened.
 
-Instead, window A's "Cancel" does nothing and shows no message, and
-window A stays open, in whichever order the two are cancelled. Either
-way the file ends up as window A's cancelled upload, under that
-person's name, and nothing says so. On a published galley that is the
-file readers download.
+With window B cancelled first, that is what happens. With window A
+cancelled first, window A closes and the file is back; window B's
+"Cancel" then does nothing and shows no message, and window B stays open.
+Pressed again, "Cancel" closes it. The file stays as it was before either
+window opened, so nothing is lost.
 
-When window B is cancelled first, this worked until the September 2026
-change that moved what "Cancel" restores from the browser to the
-server.
-Since: 2026-09-27 · Basis: probe, 2026-12-08. <sup>[f-a24](#fn-a24)</sup>
+Where [A1](#a1) applies, a file renamed since somebody else uploaded it,
+neither window's "Cancel" puts the file back.
+Basis: probe, 2026-12-08. <sup>[f-a24](#fn-a24)</sup>
 
 <a id="a25"></a>
 **A25 — "Cancel upload" in the submission wizard, pressed once the file has been sent, keeps the file** · 🐞 · low.
@@ -1693,9 +1704,8 @@ and then "Yes" on a file the server refuses to remove: one already
 removed in another tab of the same browser, or any file once the author
 has been signed out. The "Remove" window stays open with a spinner
 beside "No" that never stops, and the file stays listed. Nothing says
-that the file was not removed, or why. Only "No" closes the window; on
-3.5, where "Yes" and "No" stay greyed out, only the keyboard's Escape
-does.
+that the file was not removed, or why. "Yes" and "No" stay greyed out,
+so only the keyboard's Escape closes the window.
 
 Choosing the file's type under "What kind of file is this?" on such a
 row ("Article Text", or "Book Manuscript" on a press) fails the same
@@ -1716,22 +1726,6 @@ The text then stays until the page is reloaded. It is still there
 after the author removes the files, and the panel is empty again. A
 screen reader user who cancels an upload is told that it completed.
 Basis: probe, 2026-10-15. <sup>[f-a29](#fn-a29)</sup>
-
-<a id="a30"></a>
-**A30 — Closing "Edit a file" without "Save" drops a changed file name without asking** {OJS OMP} · 🐞 · low.
-An editor chooses "Update File Details" in a file's menu on a workflow
-file list. The window "Edit a file" opens, and the editor changes the
-file's name. The editor then leaves without pressing "Save", by
-pressing the window's "Close", clicking the shaded page beside the
-window, or reloading the page. In 3.5 each of these first asked "The
-data on this form has changed. Do you wish to continue without
-saving?", or for a reload, the browser's leave-page question. Now
-nothing asks. The window closes at once, the typed name goes with it,
-and the list keeps the old name.
-
-On a press, the "Edit a file" window that opens with "Edit" on a
-publication format's file does the same.
-Since: 2026-05-28 · Basis: probe, 2026-10-15. <sup>[f-a30](#fn-a30)</sup>
 
 <a id="a31"></a>
 **A31 — A file whose name has a space is saved with a plus sign in its place** · 🐞 · user-visible.
@@ -1788,20 +1782,34 @@ Since: 2024-09-06 (about two years) · Basis: probe, 2026-12-23. <sup>[f-a32](#f
 A journal or press shows its submission files on each stage in the lists
 this spec describes. A preprint server's workflow is the single Production
 stage, which shows discussions and participants only, and its submission
-wizard's first step manages the galleys readers download. Its files are
+wizard's "Upload Files" step manages the galleys readers download. Its files are
 the galleys' files, reached through the "Galleys" page. Intended: the
 single-stage workflow has no copyediting or review files to list.
 Basis: probe. <sup>[f-ops1](#fn-ops1)</sup>
 
 ### Retired
 
-<a id="a1"></a>
-**A1 — "Cancel" after a revision does not restore a file that was renamed** · ✅ · retired. Fixed upstream.
+<a id="a23"></a>
+**A23 — Upload wizard: picking a second revision, then "Cancel", leaves the first pick as the file** · ✅ · retired. Not on this version.
+
+<a id="a30"></a>
+**A30 — Closing "Edit a file" without "Save" drops a changed file name without asking** · ✅ · retired. Not on this version.
 
 ---
 
 <a id="footnotes"></a>
 ## Footnotes — mechanism & evidence
+
+Code in these notes is read on `stable-3_5_0` on 2026-12-30: OJS
+`1838d13871` and OMP `079b6c4f89` (both lib/ui-library `0f33b2fca9`), OPS
+`807f78b9f5` (lib/ui-library `71c96fb7a6`), all three with lib/pkp
+`8b5600c3fc`; the file lists, the galley list and the uploader are identical
+in the two ui-library commits. Paths without an app are the same file in the
+three. The notes v1 to v17 open with a question still to drive on this
+version. Unless a note names this version, the older probes it dates were
+driven on the apps' development line; they stay as the history of the claim,
+and where one read a screen this version words differently ("Update File
+Details" for "Edit"), the body follows this version's code.
 
 <a id="fn-a"></a>
 **a** — Mechanism home. The workflow lists are the Vue file manager
@@ -1809,8 +1817,7 @@ Basis: probe. <sup>[f-ops1](#fn-ops1)</sup>
 list, configured by namespace in `useFileManagerConfig.js`
 `FileManagerConfigurations`: `SUBMISSION_FILES`, `EDITOR_REVIEW_FILES`,
 `WORKFLOW_REVIEW_REVISIONS`, `FINAL_DRAFT_FILES`, `COPYEDITED_FILES`,
-`PRODUCTION_READY_FILES`, `REVIEWER_ATTACHMENT_FILES` and the `*_SELECT`
-variants); the stages mount them in
+`PRODUCTION_READY_FILES`); the stages mount them in
 `pages/workflow/composables/useWorkflowConfig/workflowConfig{Editorial,Author}{OJS,OMP}.js`
 (OMP deep-merges the OJS configs, `useWorkflowConfigOMP.js`, and adds the
 Internal Review lists). The upload wizard is legacy:
@@ -1823,19 +1830,19 @@ from Vue (`useFileManagerActions.js`). OPS: `workflowConfigEditorialOPS.js`
 and `workflowConfigAuthorOPS.js` mount no `FileManager` (Production stage:
 `WorkflowNotificationDisplay` and `DiscussionManager` only), and
 `APP\pages\submission\SubmissionHandler::getFilesStep()` (ops) swaps the
-wizard's files step for the galleys template. Code read 2026-09-23 at ojs
-`38781720df`, lib/pkp `f8bacd765`, ui-library `5d138aa9`.
+wizard's files step for the galleys template.
 Live-probed 2026-09-23 (Purpose; all three apps): every stage's lists as the
 stage specs name them; the wizard's steps "1. Upload File", "2. Review
 Details", "3. Confirm"; a draft's "Upload Files" step with its "Files" panel;
 the row windows titled "Edit a file" and "Information Center: article.pdf";
 the component label "Article Component" (OJS), "Submission Component" (OMP),
 "Preprint Component" (OPS's galley wizard). OPS: a manager's and a Moderator's
-workflow heads "Workflow: Production" with "Production Tasks & Discussions"
-and "Participants" only, typed addresses of the other stages land on
-Production, the wizard's first step "Upload Files" holds a galley list
-("Name", "Language", "Add File"), and a galley's menu reads "Edit, Change
-File, More Information, Delete".
+workflow showed Production alone, with its discussions panel and
+"Participants", and typed addresses of the other stages landed on Production
+(on this version the panels are "Discussions" and "Participants":
+*[Production stage](U33-production-stage.md#ops1)*, driven 2026-12-29); the
+wizard's "Upload Files" step held a galley list ("Name", "Language", "Add
+File").
 
 <a id="fn-b"></a>
 **b** — Each list's actions are filtered by
@@ -1857,8 +1864,7 @@ sets: *Roles configuration*; access: the workflow-screen spec.
 Live-probed 2026-09-23 (Actors preamble, rows 1 and 8; OJS and OMP): the Site
 Administrator holding a journal role, the Journal Manager, the unassigned
 Editor and the unassigned Production editor had every list on every submission
-(the Production editor with "Upload", "Download All Files" and "Send to Text
-Editor"); assigned, the Production editor had Copyediting and Production only,
+(the Production editor with "Upload" and "Download All Files"); assigned, the Production editor had Copyediting and Production only,
 the other stages reading "You don't currently have access to that stage of the
 workflow." (the Roles grid puts the Production editor at manager level with
 the stages Copyediting and Production). OMP's Roles list has no Guest editor.
@@ -1911,16 +1917,14 @@ Live-probed 2026-09-23: notes d1 and f-a2.
 **d1** — Live-probed 2026-09-23 (Actors rows 3 and 6; OJS and OMP): on the
 Author's submitted submission whose "Submission Files" held their own
 "article.pdf" and the Section Editor's "notes.md", the Author's menus offered
-"Update File Details" on both rows and nothing else, and "Download All Files"
+"Update File Details" ("Edit" on this version, note j) on both rows and nothing else, and "Download All Files"
 stood under the list, its zip holding both files. On their own row "Edit a
 file" showed "Name the file (e.g., Manuscript; Table 1)" holding
 "article.pdf"; saved as "Manuscript", the list read "Manuscript" (after a
 fresh landing too). On the Section Editor's row the same window showed only
 "The current role does not have access to this operation." and "Close" (A2).
 On "Revisions Uploaded" the Author's own rows offered "Update File Details"
-and "Delete"; on "Copyedited Files" their row had no menu button. The Journal
-Manager's menus on the same rows: "Update File Details", "More Information",
-"Delete", with "Send to Text Editor" first on "notes.md".
+and "Delete"; on "Copyedited Files" their row had no menu button.
 
 <a id="fn-e"></a>
 **e** — `FILE_SEE_NOTES` → `fileSeeNotes()` opens
@@ -1946,12 +1950,14 @@ Manager and the Section Editor saw "Delete" on it. The Author's menus had no
 **d2** — Live-probed 2026-09-23 (Actors row 4; OJS and OMP): as a Copyeditor
 on "Draft Files", "More Information" opened "Information Center: article.pdf"
 on "History", which kept showing "Loading" (A3); the issue reports' walks of
-2026-10-02 (OJS and OMP, `main` and 3.5) recorded two browser alerts before
-it, "The current role does not have access to this operation." and then
+2026-10-02 (OJS and OMP, this version among them) recorded two browser alerts
+before it, "The current role does not have access to this operation." and then
 "undefined" (A27); in "Notes",
 "Checked" and "Add Note" gave "Note posted." and a note with no "Delete". The
 Journal Manager on the same file: the "Date User Event" table, and a "Delete"
-on the Copyeditor's note.
+on the Copyeditor's note. Seen on this version 2026-12-29 by *Copyediting
+stage*'s note td8: the Copyeditor's two alerts, "History" on "Loading", "Notes"
+working, and "History" filled for the Editor.
 
 <a id="fn-g"></a>
 **g** — `FILE_DELETE` → `fileDelete()`: a Vue dialog `common.delete` /
@@ -2026,47 +2032,18 @@ downloaded one zip in place, "349--submission-files.zip", holding
 "Manuscript.pdf" and "notes.md" (A12).
 
 <a id="fn-j"></a>
-**j** — `getItemActions()`: `FILE_SEND_TO_EDITOR` first, then `FILE_EDIT`
-(`grid.action.updateFile`), `FILE_SEE_NOTES` (`grid.action.moreInformation`),
-`FILE_DELETE` (`grid.action.delete`, warnable). Send to Text Editor is
-granted to `ROLE_ID_SITE_ADMIN` and `ROLE_ID_MANAGER` on every workflow
-namespace and offered only when the name's last extension, in lower
-case, is in `PANDOC_IMPORT_EXTENSIONS`. At the PR head `85384f34ca`
-(ui-library#979), before its merge, 2026-09-28, that list is
-`documentImportFormats.js` `IMPORT_EXTENSIONS` (in `documentImportUtils.js` before the head `2ab08b9e74`), the keys of
-`IMPORT_READERS`, which holds `docx` alone ("Scoped to DOCX for now",
-the other formats commented out); on `main` before the PR it was
-`docx`, `odt`, `rtf`, `tex`, `latex`, `md`, `markdown`. Driven at that
-head (Rule 2; Actors row 8), OJS and OMP, the
-Journal Manager or Press Manager: "notes.md" on "Submission Files"
-offered "Update File Details", "More Information" and "Delete"; a Word
-file offered "Send to Text Editor", "Update File Details", "More
-Information" and "Delete" (on OJS's "Production Ready Files", on OMP's
-"Submission Files"). The PR's author (@jarda.kotesovec, 2026-09-28, in
-the review thread) ruled it intended for now: "scope is focused
-intentionally to docx - with others possibly coming later". It opens `WorkflowVersionDialogBody` in `sendToTextEditor` mode
-titled `fileManager.sendFileToTextEditor`. The menu button's label is
-`common.moreActions` (`FileManagerCellMoreActions.vue`), with no file name.
-Live-probed 2026-09-23 (Rule 2; OJS and OMP): the entries in that order, and
-every row's button named "More Actions", for every role (d10). At the PR
-head `e28a1de30d` (ui-library#979), before its merge, 2026-10-12,
-`getManagerConfig()` drops `FILE_SEND_TO_EDITOR` from every list's
-available actions unless `useApp().isOJS()` (`pkp.context.app ===
-'ojs2'`), so a press offers it on no row, for any role (the action
-imports into the journal's Body Text, which a press does not install);
-the PR's author ruled (@jarda.kotesovec, 2026-10-12, in the review
-thread) that a press should not have it at all.
-
-<a id="fn-d10"></a>
-**d10** — Live-probed 2026-09-23 (Actors row 8; OJS and OMP): "Send to Text
-Editor" first on "notes.md" and absent on "article.pdf" for the Site
-Administrator, the Journal Manager, the Editor and the Production editor,
-assigned or not, on "Submission Files", "Draft Files" and "Production Ready
-Files"; never offered to the Section Editor, Guest Editor, Funding
-coordinator, Copyeditor, Layout Editor, Proofreader or Author. Since
-pkp/ui-library#979 a Word file takes the place of "notes.md", and at its
-head `e28a1de30d`, before its merge, 2026-10-12, OMP offers it on no row
-(note j).
+**j** — `useFileManagerConfig.js` `getItemActions()`: `FILE_EDIT`
+(`grid.action.edit`, "Edit"), `FILE_SEE_NOTES` (`grid.action.moreInformation`,
+"More Information"), `FILE_DELETE` (`grid.action.delete`, "Delete", warnable),
+in that order, each when the role may use it on the list (note b); the file's
+kind is not read. The menu button's label is `common.moreActions`
+(`FileManagerCellMoreActions.vue`), with no file name. Seen on this version
+2026-12-29: "Edit", "More Information", "Delete", the same for a Word file
+and a PDF, on "Draft Files" and "Copyedited Files" (*Copyediting stage*, note
+td8) and on "Production Ready Files" (*Production stage*, its Rule 4), for the
+manager-level roles, the Section and Guest Editors and the assistants.
+Live-probed 2026-09-23 (Rule 2; OJS and OMP): every row's button named "More
+Actions", for every role.
 
 <a id="fn-k"></a>
 **k** — `PKPSubmissionHandler::getSubmissionFilesListPanel()`: title
@@ -2114,7 +2091,7 @@ JSON response from server." (A21). OPS: the "Upload Files" step holds a galley
 table with "Add File" and "No Items", no panel.
 
 <a id="fn-d22"></a>
-**d22** — Live-probed 2026-10-09 (Rules 17a, 17c, 18b; OJS and OMP `main`,
+**d22** — Live-probed 2026-10-09 (Rules 17a, 17c, 18b; OJS and OMP,
 scratch journals and presses, each one's own throwaway Author on a draft; two
 runs per app, the refused "Remove" and component link four; the fleets' upload
 limit 2 MiB). Kept check `shared/playwright/checks/U36/I09/i09.js`.
@@ -2178,21 +2155,20 @@ file still carried its question. OPS: "…Preprint Text file." on a draft with
 no galley.
 
 <a id="fn-l"></a>
-**l** — `GalleyManager/useGalleyManagerConfig.js` `getItemActions()`:
-"Change File" (`submission.changeFile`) and "More Information" (only when the
-galley has a file) for the editorial roles; on OPS an Author allowed to edit
-the publication gets "Change File" and no "More Information".
-`useGalleyManagerActions.galleyChangeFile()` opens the wizard with
-`fileStage` proof, the galley as association, and, when the galley has a
-file, `revisedFileId` plus `revisionOnly`; `galleyMoreInfo()` opens
-`FileInformationCenterHandler` at the Production stage. The "Galleys" page
-itself is *Galleys*'.
-Live-probed 2026-09-23 (Actors row 10; OJS and OPS): the galley menu "Edit,
-Change File, More Information, Delete" for the manager and the Section Editor
-or Moderator, on a PDF and an HTML galley; "Change File" opened "Upload a File
-Ready for Publication" with the three steps; "More Information" opened
-"Information Center: PDF" ("…: HTML") on "History". OMP: the publication menu
-lists "Publication Formats" and no "Galleys".
+**l** — `managers/GalleyManager/useGalleyManagerConfig.js` `getItemActions()`:
+"Edit" (`common.edit`) or, for an Author who may not edit the publication on a
+preprint server, "View" (`common.view`); "Change File"
+(`submission.changeFile`) unless the galley is a remote address; "Delete". The
+editorial roles have all three; on OPS an Author allowed to edit the
+publication has them too; on OJS an Author has the list alone. There is no
+"More Information" action. `useGalleyManagerActions.galleyChangeFile()` opens
+the wizard with `fileStage` proof, the galley as association, and, when the
+galley has a file, `revisedFileId` plus `revisionOnly`. The "Galleys" page
+itself is *Galleys*'. Live-probed 2026-09-23 (Actors, the galley's row; OJS
+and OPS): "Change File" opened "Upload a File Ready for Publication" with the
+three steps, on a PDF and an HTML galley, for the manager and the Section
+Editor or Moderator. OMP: the publication menu lists "Publication Formats" and
+no "Galleys".
 
 <a id="fn-m"></a>
 **m** — `useFileManagerConfig.getColumns()`: `common.numero` ("No",
@@ -2200,17 +2176,14 @@ lists "Publication Formats" and no "Galleys".
 `common.fileName` ("File Name"), `common.dateUploaded` ("Date uploaded",
 `formatShortDate(file.createdAt)`, so a revision keeps the first upload's
 date), `common.type` ("Type", `FileManagerCellType.vue`: the genre badge,
-primary unless dependent or supplementary, and
-`submission.files.amendmentNotice` on a review-revision file with
-`summaryOfChanges`), and the menu column. Empty body text `grid.noItems`
-(`TableBody.vue`). The list heading and description come from each
-namespace's `titleKey` / `descriptionKey`.
-Live-probed 2026-09-23 (Rules 1, 12; OJS and OMP): the column headers "No",
-"File Name", "Date uploaded", "Type"; "No" a number with an icon; "Amendment
-Notice" beside the component of a revision saved with a summary; no button on
-a row with nothing to offer (the Author's "Copyedited Files"); "No Items" on
-an empty list; a revision kept the file's number (68 on OJS, 53 on OMP),
-copies got numbers of their own.
+primary unless dependent or supplementary, and nothing else), and the menu
+column. Empty body text `grid.noItems` (`TableBody.vue`). The list heading and
+description come from each namespace's `titleKey` / `descriptionKey`.
+Live-probed 2026-09-23 (Rule 1; OJS and OMP): the column headers "No", "File
+Name", "Date uploaded", "Type"; "No" a number with an icon; no button on a row
+with nothing to offer (the Author's "Copyedited Files"); "No Items" on an
+empty list; a revision kept the file's number (68 on OJS, 53 on OMP), copies
+got numbers of their own.
 
 <a id="fn-n"></a>
 **n** — Titles: `wizardTitleKey` per namespace (`submission.submit.uploadSubmissionFile`,
@@ -2319,14 +2292,20 @@ name "close-step2.pdf" although another name had been typed; closed at step 3,
 the name saved at step 2. "Cancel" at steps 1, 2 and 3 removed a new file and
 asked nothing. After "Change File" and "Complete" the list held
 "change-first.pdf" beside the second file (A14). Test run 2026-10-15 (Rules
-6, 7, 9a; OJS and OMP "Submission Files" and OPS's galley "Change File",
-`main` and `stable-3_5_0`, two runs each): on step 2 with the name changed,
-the header "Close" and "Cancel" asked nothing on either line; "Close" kept
-the file under its uploaded name and the galley served it, "Cancel" removed
-the new file and gave the galley back its previous one. On 3.5 step 2 is
-still the legacy form: after its "Close" the next reload raised the
-browser's leave-page question although the window was gone, as in A18;
-`main` raised none. Live-probed 2026-11-27 (Rules 6, 7; OJS and OMP `main`,
+6, 7, 9a; this version, OJS and OMP "Submission Files" and OPS's galley
+"Change File", two runs each; ojs `ca763c91cd`, omp `a70bbb9c4d`, ops
+`44aec6e131`, lib/pkp `4045d9241e`): on step 2 with the name changed, the
+header "Close" and "Cancel" asked nothing; "Close" kept the file under its
+uploaded name and the galley served it, "Cancel" removed the new file and gave
+the galley back its previous one. After the "Close" the next reload raised the
+browser's leave-page question although the window was gone, as in A18: step 2
+is the legacy form, whose changed-data tracking outlives the window. Seen on
+this version 2026-12-29: on "Draft Files", "Copyedited Files" and "Upload a
+Production Ready File" the header "Close" and a reload keep the file, "Cancel"
+removes it, and "Close" asks at step 1 only (*Copyediting stage*, kept script
+`shared/playwright/checks/U32-stable-3_5_0/K3/k3.js`, and *Production stage*,
+`shared/playwright/checks/U33-stable-3_5_0/K2/k2.js`, both under
+`lines/stable-3_5_0/`). Live-probed 2026-11-27 (Rules 6, 7; OJS and OMP,
 two runs): the reviewer's "Upload File" on step 3, one file uploaded, closed
 with the header "Close" at step 1 with no browser question; "Reviewer Files"
 showed no new row until a reload, which listed the file; the same after a
@@ -2356,34 +2335,38 @@ an empty "Type".
 `revisedFileId` calls `Repo::submissionFile()->edit()` with the new
 `fileId`, `name` = the uploaded file's name in the submission locale, and
 `uploaderUserId`; the submission file keeps its id and genre. Revisions:
-`Repository::getRevisions()` (table `submission_file_revisions`). The
-History tab's upload rows carry `DownloadFileLinkAction` with that entry's
-`fileId` (`EventLogGridRow::initialize()`), so each version stays
-downloadable.
-Live-probed 2026-09-23 (Rule 8; OJS and OMP): after "Complete" one row, "89
-article-rev.pdf … Article Text" (OMP "83 … Book Manuscript"); "History" listed
-the revision and the original upload, each "Download" behind its row's arrow
-fetching that version (OJS fileId 166 "article-rev.pdf" and 84 "article.pdf").
+`Repository::getRevisions()` (table `submission_file_revisions`).
+`Repository::edit()` logs `submission.event.revisionUploaded` with
+`getSubmissionFileLogData()` of the submission file as it was before the
+edit, so the line holds the replaced version's name and `fileId`; the History
+tab's upload and revision rows carry `DownloadFileLinkAction` with that
+`fileId` (`EventLogGridRow::initialize()`). `add()` logs the upload with the
+file added. Live-probed 2026-09-23 (Rule 8; OJS and OMP): after "Complete" one
+row, "89 article-rev.pdf … Article Text" (OMP "83 … Book Manuscript"). Seen on
+this version 2026-12-09 (note f-a1): "A file revision "lr13x renamed.pdf" was
+uploaded for submission 4 by dbarnes", the name of the file replaced.
 
 <a id="fn-s"></a>
-**s** — Since pkp/pkp-lib#13288 (issue #13286, merge `f38c4a4a10`,
-2026-09-27): `FileUploadWizardHandler::uploadFile()` keeps the replaced
-file's `fileId`, `name` and `uploaderUserId` in the session under
-`revisionUploadOriginalFile.<submissionFileId>`, one key per submission
-file, which every revision upload writes anew.
-`PKPManageFileApiHandler::cancelFileUpload()` accepts only the file the
-submission file currently points at and newest among its revisions,
-restores the revision just below it (`$revisions->get(1)`) with the stored
-name and uploader through `edit(…, log: false)`, deletes every log entry
-carrying the cancelled `fileId` (`deleteRevisionLogEntries()`), then the
-uploaded file, and removes the key; with no key, or for another file, it
-answers `status:false` and changes nothing. The `originalFile` the wizard
-still posts (note p) is no longer read. Before the change it restored the
-posted `originalFile` once `findMatchedLogEntry()` (removed) found a log
-entry with the original uploader's username, name and file id, which a
-rename since the last upload defeated (A1, f-a1). The one key per file and
-the restore to the revision just below are what A23 and A24 run into.
-Live-probed 2026-09-27 (Rules 7, 9): note d5.
+**s** — `FileUploadWizardHandler.js` keeps the submission file as it was
+before the first upload of the window and posts it as `originalFile` with
+"Cancel" (note p); a second pick does not overwrite it.
+`PKPManageFileApiHandler::cancelFileUpload()` checks that the cancelled
+`fileId` and the original one are both among the file's revisions, then calls
+`findMatchedLogEntry()`: an event-log entry of this file whose `username` is
+the original uploader's, whose `filename` equals the original name language by
+language (empty ones count) and whose `fileId` is the original's. Found, it
+restores that `fileId`, name and uploader through `Repository::edit()`, which
+logs a second revision line under the cancelled file's name and `fileId`
+(note r), then deletes the cancelled stored file. Not found, or with one of
+the two files no longer a revision, it answers `status:false` with no text and
+changes nothing; the page shows nothing, keeps the window open and forgets the
+upload, so the next "Cancel" closes the window without a request.
+Because `edit()` logs under the acting user with the name before the save, the
+person who revises their own upload always leaves a matching line, and nobody
+else's does once the name differs from the logged one (A1). In two windows
+(Rule 9c): window A holds the file as it was, window B holds A's upload as
+its original; B cancelled first puts A's upload back and A then the first
+file; A cancelled first deletes A's upload, which B's request names (A24).
 
 <a id="fn-aa"></a>
 **aa** — A pointer only: this spec makes no screen claim of its own about an
@@ -2391,22 +2374,16 @@ author's revision request; the review-stage spec states it with its own
 evidence.
 
 <a id="fn-d5"></a>
-**d5** — Live-probed 2026-09-27 (Rule 9; OJS and OMP; the Journal
-Manager, an Editor, and a Section Editor, on the press a Series editor, as
-revisers): "article.pdf" revised and cancelled at steps 1, 2 and 3, with
-the file not renamed, renamed by the reviser, renamed by another editor
-and revised by the one who renamed it, renamed by a manager and revised by
-the Section Editor, and a revision of an already-replaced file
-("rev-c8.pdf" back): the previous file back under its previous name and
-number every time, at once and after a reload, `cancel-file-upload`
-answering `status:true`, and no line added to the file's "History" or to
-the Activity Log. Choosing the file to revise showed its component,
-greyed. The header "Close" after a revision (the browser's question at
-step 1, then "OK") left "rev-c9.pdf" under the original number, and
-"History" offered the earlier "article.pdf" as a "Download". On
-2026-09-23, before the fix, a rename by anyone since the last upload made
-`cancel-file-upload` answer `status:false`, the window staying open with
-no message (A1).
+**d5** — Walked on this version 2026-12-09 for the issue report of note f-a1
+(Rule 9; OJS `de74352074`, OMP `f9910f58e`, OPS `d32fe2c0b1`, lib/pkp
+`ce61febf00`): a revision of another person's file cancelled with no rename
+put the previous file back (OJS and OMP file lists, an OJS galley); after a
+rename the window stayed open, a second "Cancel" closed it and the list read
+the cancelled upload. Live-probed 2026-09-27 (Rule 9; OJS and OMP): choosing
+the file to revise showed its component, greyed; the header "Close" after a
+revision (the browser's question at step 1, then "OK") left "rev-c9.pdf" under
+the original number, and "History" offered the earlier "article.pdf" as a
+"Download".
 
 <a id="fn-d4"></a>
 **d4** — Live-probed 2026-09-23 (Rule 9a; OJS and OPS): a galley's "Change
@@ -2417,71 +2394,61 @@ and after an earlier completed "Change File". Once a file was chosen the line
 read "replacement.pdf" with "Change File" (A5). Closed with the header "Close"
 after the upload, with no question, the Preview's galley download served
 "replacement.pdf"; "Cancel" at the same point served "article.pdf"
-("preprint.pdf") again (A16). Live-probed 2026-09-27 (Rule 9a; OJS and
-OPS; the manager and the Section Editor or Moderator): the same step 1
-and the same two outcomes; the cancelled upload (`status:true`) left no
-line in the galley's "History" or the Activity Log, while the one closed
-with "Close" left "A file revision "replacement.pdf" was uploaded…" in
-both.
+("preprint.pdf") again (A16). Test run 2026-10-15 on this version (note p):
+the galley kept the new file after "Close" on step 2 and had its previous one
+back after "Cancel". Walked on this version 2026-12-09 (note f-a1): on a
+preprint server in English and French an editor's "Cancel" on the author's
+galley answered `status:false`.
 
 <a id="fn-t"></a>
-**t** — `SubmissionFilesMetadataForm` (name required,
-`submission.submit.fileNameRequired` "You must enter a file name for this
-file"; locales = the submission's publication languages within the
-context's submission metadata locales) mounts the Vue `FileMetadataForm`
-(`useFileMetadataForm.js`): `name` multilingual required
-(`submission.form.name`); `summaryOfChanges` rich text only for
-`SUBMISSION_FILE_REVIEW_REVISION` / `SUBMISSION_FILE_INTERNAL_REVIEW_REVISION`
-(`submission.form.summaryOfChanges`, `.description`); a supplementary group
-when the genre's category is `GENRE_CATEGORY_SUPPLEMENTARY` (description,
-creator, publisher, source, subject, sponsor, date, language); an artwork
-group for `GENRE_CATEGORY_ARTWORK` (caption, credit, copyright owner,
-permission terms). In the wizard the form has no buttons and the wizard's
-Continue submits it (`wizardAdvanceRequested` bridge); in "Edit a file"
-`showButtons` gives "Save" and "Cancel". Save posts
-`ManageFileApiHandler` `saveMetadata`; a validation failure re-renders the
-legacy form server-side and triggers `notifyUser`. `saveMetadata` also
-deletes the authors' pending-revisions notifications when the file belongs
-to a review round. The genre is not a field of this form.
-The probes contradict the locales clause for a one-language submission: an
-English-only submission on an English and French journal showed both language
-tabs. Both "Submissions" and "Metadata" were ticked for both languages, so
-which of the two columns decides was not separated. Live-probed 2026-09-23
-(Fields "2. Review Details"; Rules 5b, 10, 12; OJS, OMP, OPS's galley wizard):
-the name arriving as "article.pdf"; emptied, "This field is required." under
-the box and "Please correct one error. Go to Name the file (e.g., Manuscript;
-Table 1): This field is required. Jump to next error", the window open and
-nothing sent; the summary box only on "Revisions Uploaded" files, its hint
-verbatim, one box across the language tabs; the supplementary fields for
-"Research Instrument" / "Prospectus", the artwork fields for "Image" and OMP's
-"Figure"; "Edit a file" with the same fields and "Cancel" / "Save", the new
-name in the list at once; "Amendment Notice" beside the component; "Insert
-Content" listing both summaries under "Review (Round 1) • 2026-09-23 •
-notes.md" (OMP "External Review (Round 1) • …").
+**t** — `SubmissionFilesMetadataForm` and its template
+`templates/controllers/wizard/fileUpload/form/submissionFileMetadataForm.tpl`,
+a legacy form under `$.pkp.controllers.form.AjaxFormHandler`: `name`
+(`submission.form.name`, multilingual, required, `maxlength` 255); with a
+genre of `GENRE_CATEGORY_SUPPLEMENTARY` `description`, `creator`,
+`publisher`, `source`, `subject`, `sponsor` (multilingual), `dateCreated` (a
+datepicker) and `language`; with `GENRE_CATEGORY_ARTWORK` four plain text
+areas (caption, credit, copyright owner, permission terms), not multilingual;
+the dependent files grid (note u); "Save" and "Cancel" (`fbvFormButtons`,
+`common.save`) only with `showButtons`, which `editMetadataTab()` sets and the
+wizard does not. No field for a summary of changes. The form's languages are
+the context's submission metadata locales, the submission's publication
+languages and the file's own, and its default locale the submission's; the
+server requires the name in that locale (`submission.submit.fileNameRequired`),
+the page's own check answers first with `validator.required` "This field is
+required.". Save posts `ManageFileApiHandler` `saveMetadata`, which also
+deletes the authors' pending-revisions notifications when the file belongs to
+a review round. The genre is not a field of this form.
+Live-probed 2026-09-23 (Fields "2. Review Details"; Rules 5b, 10; OJS, OMP,
+OPS's galley wizard): the name arriving as "article.pdf"; emptied, "This field
+is required." and the window open; the supplementary fields for "Research
+Instrument" / "Prospectus", the artwork fields for "Image" and OMP's "Figure";
+"Edit a file" with the same fields and "Cancel" / "Save", the new name in the
+list at once.
 
 <a id="fn-d11"></a>
-**d11** — Live-probed 2026-09-23 (Fields; Rule 10; Settings bullet 5; OJS,
-OMP, OPS's galley wizard): step 2 for "Article Text" showed the name box
-alone, for "Research Instrument" also the eight supplementary fields; "Update
-File Details" opened "Edit a file" with the same fields; the emptied name was
-refused with "This field is required." and the window stayed open. On an
-English and French journal the form showed the tabs "English" and "French
-(Canada)", one box at a time, opening on the submission's own language with
-"article.pdf" in its box (a French submission opened on "French (Canada)"); a
-one-language journal showed one box and no tabs. Test run 2026-09-29 (Rule 10a;
-OJS and OMP, two runs each, as the Journal / Press Manager on a "Submission
-Files" file): with the name changed and the box left, the header "Close"
-closed "Edit a file" at once, with no browser question and nothing sent (A30); the
-list read "article.pdf" at once and after a reload, and "Update File Details"
-reopened on "article.pdf". "Cancel" with a changed name likewise raised no
-question and kept the old name (f-a18). A preprint server's workflow shows no
-file list and no "Update File Details".
+**d11** — Live-probed 2026-09-23 (Fields; Rule 10; OJS, OMP, OPS's galley
+wizard): step 2 for "Article Text" showed the name box alone, for "Research
+Instrument" also the eight supplementary fields; the row's edit entry opened
+"Edit a file" with the same fields; the emptied name was refused with "This
+field is required." and the window stayed open; a one-language journal showed
+one box. Test run 2026-10-15 on this version (Rule 10a; PKP's default test
+dataset, two runs each, as `dbarnes` on OJS submission 4's and OMP submission
+3's "Submission Files" and, on OMP, on the file of an "EPUB" format; ojs
+`ca763c91cd`, omp `a70bbb9c4d`, lib/pkp `4045d9241e`): with the name changed
+and the box left, the header "Close" and a press on the backdrop raised "The
+data on this form has changed. Do you wish to continue without saving?"
+("Cancel" kept the window with the typed name, "OK" closed it, nothing
+stored), a reload the browser's `beforeunload` question, and "Cancel" nothing.
+Kept check `shared/playwright/checks/U36/H15/h15.js` (`PHASE=edit`,
+`PHASE=formats`). The question on "Close" seen again on "Production Ready
+Files" 2026-12-29 (*Production stage*, its Rule 4). A preprint server's
+workflow shows no file list and no "Edit".
 
 <a id="fn-d23"></a>
 **d23** — `PKPSubmissionFileController::edit()` unsets `submissionId`,
 `fileId`, `uploaderUserId`, `id`, `fileStage`, `assocType` and `assocId` from
-the request's params before `Repository::edit()` (pkp-lib `d43737309c`,
-pkp/pkp-lib#13581). `schemas/submissionFile.json` marks none of `fileStage`,
+the request's params before `Repository::edit()`. `schemas/submissionFile.json` marks none of `fileStage`,
 `assocType`, `assocId` `readOnly` or `writeDisabledInApi` (`id` is
 `readOnly`), so `tools/buildSwagger.php` lists them under
 `SubmissionFileEditable`, the PUT body in the API reference ("All params are
@@ -2489,7 +2456,7 @@ optional…"); whether the schema should mark them is the team's call. The
 params come from `$illuminateRequest->input()`, which merges the query
 string, so the required `stageId` keeps them non-empty and the
 `api.submissionsFiles.400.noParams` refusal never answers. Live-probed
-2026-10-23 (Rule 10b; OJS, OMP and OPS `main`, two runs each, the dataset's
+2026-10-23 (Rule 10b; OJS, OMP and OPS on the development line, two runs each, the dataset's
 editor with the page's CSRF token, a different file each run; OJS and OMP a
 "Submission Files" file, OPS a galley's file): `PUT
 …/api/v1/submissions/{id}/files/{fileId}?stageId=…` with `{"fileStage":
@@ -2504,7 +2471,11 @@ by {username}.") rows, one on the file and one on the submission, under the
 editor's name.
 
 <a id="fn-d24"></a>
-**d24** — Rule 10c. At the PR heads pkp-lib `5ea4ca411c` (pkp/pkp-lib#13996) and ojs `1dd29b48f3` (pkp/ojs#6207), before their merge: `PKPSubmissionFileController` routes `GET {submissionFileId}/download` to `download()`, which streams the file through `PKPFileService::download()` (`Content-Disposition: attachment`), for Manager, Site admin, Sub editor, Assistant, Author and Subscription Manager, behind `SubmissionAccessPolicy` and `SubmissionFileAccessPolicy` in read mode (the stage policies read `stageId`); the Subscription Manager's branch in both is `SubmissionPublishedPolicy` (a published publication) and, for the file, `SubmissionFileStageRequiredPolicy` on `SUBMISSION_FILE_PRODUCTION_READY`, read mode only. No other route or handler gives the Subscription Manager role to a request that runs `SubmissionAccessPolicy`. Live-probed 2026-12-07 on the OJS dataset fleet with `shared/playwright/checks/sync/pkp-lib-13926/drive.sh`: `dbarnes`, `dbuskins` and `rvaca` get article 1's submission file with `stageId=1` (200, `application/pdf`), `dbarnes` 401 `user.authorization.roleBasedAccessDenied` without it; `rsharif` (Subscription Manager) gets article 1's production-ready file with any `stageId` or none, and 401 for article 2's (in Review), for article 1's submission and galley files, the file's metadata, the list, `PUT`, `DELETE` (the file unchanged), the submission and its publication; signed out 401; a missing submission 404.
+**d24** — `PKPSubmissionFileController::getGroupRoutes()` registers the list,
+one file, add, edit, delete and copy, and nothing that streams a file; the
+file's `url` in the answers is the workflow's own `FileApiHandler`
+`downloadFile` address, which needs a signed-in session. The controller's role
+lists name no `ROLE_ID_SUBSCRIPTION_MANAGER`. Not driven on this version: v14.
 
 <a id="fn-u"></a>
 **u** — `Repository::supportsDependentFiles()`: mimetype `text/html`,
@@ -2557,7 +2528,8 @@ Notes: `notes.tpl` / `notesList.tpl` / `note.tpl` (`informationCenter.noNotes`,
 `sourceSubmissionFileId` (set by `Repository::copy()`). `NewNoteForm` has no
 check on the note text (d14).
 The wizard's step-2 save runs `edit()`, which logs
-`submission.event.fileEdited`, hence the second row per upload. The rows'
+`submission.event.fileEdited`, hence the second row per upload; the name in
+every row `edit()` writes is the one before that save (note r). The rows'
 download links sit behind `EventLogGridRow`'s extras arrow (accessible name
 "Settings"), and the filter form is collapsed behind "Search". Live-probed
 2026-09-23 (Rules 13–14; all three apps): notes d3, d14, d16, d18; the empty
@@ -2566,16 +2538,15 @@ entries.
 
 <a id="fn-d3"></a>
 **d3** — Live-probed 2026-09-23 (Rule 13; all three apps): "Date", "User"
-("Mira Manager") and "Event", newest first; each message verbatim, a fresh
-upload giving an upload row and a "The metadata for file…" row, a "Change
-File" on OPS the same pair; a deleted note kept its "Posted new note." row; a
-copy made through "Upload/Select Files" started with one upload row by the
-copier. Each upload and revision row showed "Download" only once its arrow was
-pressed, and each download fetched the version the row records (fileId 186
-"article.pdf", 187 "notes.md"). The box sat behind "Search" for the Journal
-Manager, the Section Editor and the OPS manager and Moderator; ticked and
-searched, the same rows came back and the box folded away behind "Search"
-(A4; still ticked, as the walks of 2026-10-02 read it, note f-a4).
+("Mira Manager") and "Event", newest first; each message's words, a fresh
+upload giving an upload row and a "The metadata for file…" row; a deleted note
+kept its "Posted new note." row; a copy made through "Upload/Select Files"
+started with one upload row by the copier. Each upload and revision row showed
+"Download" only once its arrow was pressed. Which name and which version a
+revision's row carries is this version's code (note r) and v8. The box sat
+behind "Search" for the Journal Manager and the Section Editor; ticked and
+searched, the same rows came back and the box folded away behind "Search" (A4;
+still ticked, as the walks of 2026-10-02 read it, note f-a4).
 
 <a id="fn-d14"></a>
 **d14** — Live-probed 2026-09-23 (Rule 14; all three apps): a file with no
@@ -2588,18 +2559,14 @@ deleted.". Notes list oldest first.
 
 <a id="fn-d16"></a>
 **d16** — Live-probed 2026-09-23 (Rule 13; all three apps): the title
-"Information Center: article.pdf", following a rename or a revision; on a
-preprint server "Information Center: PDF" for a galley whose file is
-"preprint.pdf"; the tabs "History" then "Notes", with "History" selected on
-landing.
+"Information Center: article.pdf", following a rename or a revision; the tabs
+"History" then "Notes", with "History" selected on landing.
 
 <a id="fn-d18"></a>
-**d18** — Live-probed 2026-09-23 (Rule 14; OJS and OMP, OPS for a file not
-copied): on a "Draft Files" copy the closed "Earlier Revision Notes" opened
+**d18** — Live-probed 2026-09-23 (Rule 14; OJS and OMP): on a "Draft Files" copy the closed "Earlier Revision Notes" opened
 the source's note ("admin admin 2026-09-23 11:49 AM · From submission") with
 no "Delete", the copy's own list reading "There are no notes to display."; on
-a file not copied (the original, a fresh upload, a production file, an OPS
-galley) it opened "There are no notes to display."; no "Delete" on past notes
+a file not copied (the original, a fresh upload, a production file) it opened "There are no notes to display."; no "Delete" on past notes
 for the Journal Manager, the Section Editor or the Copyeditor.
 
 <a id="fn-w"></a>
@@ -2624,8 +2591,7 @@ three windows listing the stage's files under its name with tick boxes (a
 round's files arriving ticked); the all-stages box adding OJS "Submission,
 Review, Copyediting, Production" (OMP "Submission, Internal Review, External
 Review, Copyediting, Production") for the Journal Manager, nothing for the
-Copyeditor, and an empty "Done" after "Production" for the Section Editor; the
-link "Upload File" in the Copyediting windows and "Upload Review File" in
+Copyeditor (which stages the Section Editor gets: v6); the link "Upload File" in the Copyediting windows and "Upload Review File" in
 "Files for Review"; "OK" copying "Submission Files" 172 to "Draft Files" 184
 with 172 kept (OMP 126 to 137); "Cancel" copying nothing; on the own stage
 "More Information" and "Edit" working.
@@ -2636,9 +2602,13 @@ with 172 kept (OMP 126 to 137); "Cancel" copying nothing; on the own stage
 `common.search`), collapsible (`GridHandler::isFilterFormCollapsible()`
 true); `SubmissionFilesGridDataProvider` keeps rows whose name contains the
 text. Live grids of this kind: the dependent files grid (this spec), the
-reviewer's files (`ReviewerReviewFilesGridHandler`, the reviewer's-review
-spec), `LimitReviewFilesGridHandler` in the reviewer's "Edit" window (the
-reviewer-management spec).
+reviewer's files (`ReviewerReviewFilesGridHandler`,
+`ReviewerReviewAttachmentsGridHandler`, the reviewer's-review spec),
+`EditorReviewAttachmentsGridHandler` in the editor's window of a review
+(`readReview.tpl`) and `LimitReviewFilesGridHandler` in the reviewer's "Edit"
+window (the reviewer-management spec), and `QueryNoteFilesGridHandler` in a
+discussion's forms (`queryForm.tpl`, `queryNoteForm.tpl`; *Discussions*, its
+Rule 14, driven on this version 2026-12-29).
 Live-probed 2026-09-23 (Rule 16; OJS and OMP): the "Dependent Files" list
 (note d13) and the "Files To Be Reviewed" list of the editor's reviewer "Edit"
 and "Add Reviewer" windows narrowed on "notes" and gave "No Files" on "zzzz";
@@ -2661,31 +2631,17 @@ search of "Reviewer Files" was not driven.
 `submission.event.fileRevised` ("Revision "{$filename}" was uploaded for
 file {$submissionFileId}.", event type revision upload) even for a new
 file (d20); `edit()` logs `submission.event.revisionUploaded` or
-`submission.event.fileEdited` on both; `delete()` logs
-`submission.event.fileDeleted` on both. `add()` on a review revision, and
-`edit()` when it replaces the file of one (`fileId` changed, the edit
-logged), run the same step, `handleRevisionUploaded()`: it updates the
-round status and the authors' pending-revisions notifications and, when
-the uploader is an assigned author, calls
-`notifyEditorsRevisionsUploaded()` (the review-stage spec's email). No other
-mailable is sent from these paths. The wizard's "Cancel" after such a
-replacement (`PKPManageFileApiHandler::cancelFileUpload()`) restores the
-previous file with its own earlier `updatedAt` (kept in the wizard's
-session stash by `FileUploadWizardHandler::uploadFile()`), then recomputes
-the round status and the authors' notifications
-(`Repository::refreshReviewRoundRevisionState()`); it sends nothing and
-withdraws nothing already sent.
-Driven 2026-12-09 at the PR head `f93ea3d640` of pkp/pkp-lib#14005, before
-its merge (Side effects, "An author's revision"; OJS and OMP, scratch
-journals and presses; kept scripts
-`shared/playwright/checks/sync/pkp-lib-14005/ac.js` and `cancel.js`): after
-a second "Request Revisions" on the round, the Author's new version of the
-file already under "Revisions Uploaded" sent the assigned Editor one
-"Revised Version Uploaded" email and turned the stored round status to
-revisions submitted. In a second run, "Cancel" pressed after such a new
-version was attached put the earlier file back with its earlier change
-date and the round back to revisions requested, the one email standing. At the base `fdc4d352a9` the same new
-version sent no email and left the stored round status unchanged.
+`submission.event.fileEdited` on both, with the file's data as it was before
+the edit (note r); `delete()` logs `submission.event.fileDeleted` on both.
+`add()` on a review revision updates the round status and the authors'
+pending-revisions notifications and, when the uploader is an assigned author,
+calls `notifyEditorsRevisionsUploaded()` (the review-stage spec's email).
+`edit()` does none of this, so a new version of a listed file (Rule 8) moves
+no status and sends no email; the wizard's step 2 then runs `saveMetadata()`,
+which updates the notifications and, for a file in a review round, deletes the
+authors' `NOTIFICATION_TYPE_EDITOR_DECISION_PENDING_REVISIONS` rows (v17). No
+other mailable is sent from these paths. `cancelFileUpload()` recomputes
+nothing on the round.
 Live-probed 2026-09-23 (Side effects; all three apps): note d20 for the log
 lines. The Author's upload to "Revisions Uploaded" sent the assigned Section
 Editor one "Revised Version Uploaded" email, none to the unassigned Journal
@@ -2700,10 +2656,11 @@ File"; notes changed nobody's Tasks count.
 **d20** — Live-probed 2026-09-23 (Side effects; all three apps): in the
 "Activity Log & Notes" window, an upload logged "Revision "article.pdf" was
 uploaded for file 182." (A22) plus a "The metadata for file "article.pdf" was
-edited by …" line; a revision "A file revision "notes.md" was uploaded for
-submission 387 by …"; a rename "The metadata for file "Renamed manuscript" was
-edited by …"; a delete "A file "notes.md" was deleted for submission 387 by
-…"; a note nothing.
+edited by …" line; a revision "A file revision "…" was uploaded for
+submission 387 by …"; a rename "The metadata for file "…" was edited by …"; a
+delete "A file "notes.md" was deleted for submission 387 by …"; a note
+nothing. The names a revision's and a rename's lines carry on this version:
+note r and v8.
 
 <a id="fn-z"></a>
 **z** — Defaults: `registry/genres.xml` per app (installed by
@@ -2824,35 +2781,28 @@ Live-probed 2026-09-23: the claim check seeded its submissions through these
 keys on all three apps, OPS refusing `files[]`.
 
 <a id="fn-a1"></a>
-**f-a1** — pkp/pkp-lib#13286 (tracking issue; introduced by pkp-lib
-`74a8d58571`, pkp/pkp-lib#12352 for issue #12347, merged 2026-09-04:
-`Repository::edit()` now logs the edit under the new file, so
-`findMatchedLogEntry()` finds no entry with the original uploader's username
-plus the pre-revision name and file id). Working at `4ddab4b9cf`, broken at
-`74a8d58571` (upstream-sync 2026-09-07; the kept check
-`shared/playwright/checks/sync/pkp-lib-12352/cancel-restore.js`). Last re-run
-2026-09-22 at ojs `38781720df` / pkp-lib `f8bacd7658` on a reset database:
-after "Cancel" the file list read fileId 2 `article-rev.pdf`,
-`cancel-file-upload` answered `status:false`. The stable-3_5_0 line's backport logs under the original
-file and restores (read 2026-09-21). Upstream's #13286 also records the
-renamer revising (the check's MODE=other) failing on 3.4 and 3.5. Live-probed
-2026-09-23 on OJS and OMP: a rename by anyone since the last upload, the
-uploader's included, defeated the restore, and the window stayed open with no
-message. Fixed by pkp/pkp-lib#13288 (merge `f38c4a4a10`, 2026-09-27; note s),
-in ojs `72b85f4ba0` / lib/pkp `26ae6431b5`, omp `3cd59e9443` and ops
-`e2111e3aae` / lib/pkp `17a1f01fed`. Live-probed 2026-09-27 on OJS and OMP
-(note d5): every renamed-file case restored the previous file; the kept check
-restored it on both, in both of its modes. Retired 2026-09-27. The same change
-brought A23 and A24.
+**f-a1** — Note s: `findMatchedLogEntry()` asks one log entry for the
+original uploader's username, the stored name and the file id, while an entry
+names whoever acted and the name before the save. A galley of PKP's 3.5 test
+data stores its name with an empty French one, which no entry of its author's
+holds. Walked on this version 2026-12-09 (OJS `de74352074`, OMP `f9910f58e`,
+OPS `d32fe2c0b1`, lib/pkp `ce61febf00`): `dbarnes` renaming, revising and
+cancelling on OJS submission 4 and OMP submission 3, and "Change File" ›
+"Cancel" on OPS preprint 1's "PDF"; `cancel-file-upload` answered
+`{"status":false,"content":"","elementId":"0","events":[]}`. Upstream issue
+pkp/pkp-lib#13286, open for this version.
+Issue report: [pkp-e2e#1222](https://github.com/pkp/e2e/issues/1222) ([docs/issues/pkp-lib-13286-revision-upload-cancel-keeps-new-file.md](../../../../docs/issues/pkp-lib-13286-revision-upload-cancel-keeps-new-file.md)).
 
 <a id="fn-a2"></a>
 **f-a2** — Note d. Live-probed 2026-09-23 (d1; OJS and OMP): on "Submission
-Files" and on "Revisions Uploaded" the Author's "Update File Details" on a
-file an editor uploaded opened "Edit a file" with the one line "The current
+Files" and on "Revisions Uploaded" the Author's "Update File Details" (this
+version's "Edit") on a file an editor uploaded opened "Edit a file" with the one line "The current
 role does not have access to this operation." and the header "Close". On a
 round with revisions requested the manager's file in "Revisions Uploaded" was
 refused the same way, so `SubmissionFileRequestedRevisionRequiredPolicy` does
-not open another's file to the Author.
+not open another's file to the Author. Walked on this version 2026-10-02
+(OJS `091fb65453`, OMP
+`9c5e24246`, lib/pkp `cf3f984335`), with the entry named "Edit".
 Issue report: [pkp-e2e#528](https://github.com/pkp/e2e/issues/528) ([docs/issues/U36-A2-author-update-file-details-offered-then-refused.md](../../../../docs/issues/U36-A2-author-update-file-details-offered-then-refused.md)). The refusal while revisions are requested: [pkp-e2e#527](https://github.com/pkp/e2e/issues/527) ([docs/issues/U36-A2-author-refused-on-editors-revision-file.md](../../../../docs/issues/U36-A2-author-refused-on-editors-revision-file.md)).
 
 <a id="fn-a3"></a>
@@ -2861,9 +2811,11 @@ Issue report: [pkp-e2e#528](https://github.com/pkp/e2e/issues/528) ([docs/issues
 OJS and OMP; Copyeditor, Layout Editor, Proofreader): "Loading" after 10 s;
 the History grid's `fetch-grid` answered `status:false` "The current role does
 not have access to this operation.", which the tab never shows. Their notes
-posted with "Note posted.". Live-probed 2026-10-02 (OJS and OMP, `main` and 3.5;
+posted with "Note posted.". Live-probed 2026-10-02 (OJS and OMP, this version
+included, OJS `091fb65453`, OMP `9c5e24246`, lib/pkp `cf3f984335`;
 the Copyeditor on "Copyedited Files"): at each opening two browser alerts,
-the refusal's text and then "undefined" (A27), before "Loading".
+the refusal's text and then "undefined" (A27), before "Loading". Seen on this
+version again 2026-12-29 (note d2).
 Issue report: [pkp-e2e#531](https://github.com/pkp/e2e/issues/531) ([docs/issues/U36-A3-assistant-file-history-keeps-loading.md](../../../../docs/issues/U36-A3-assistant-file-history-keeps-loading.md)).
 
 <a id="fn-a4"></a>
@@ -2872,7 +2824,7 @@ Manager, Section Editor, Moderator): the filter form hidden until "Search";
 the POST to `submission-file-event-log-grid/fetch-grid` carried `allEvents=on`
 and returned the same rows (eight on an OJS file; on a copy the same three,
 none of its source's), and the form came back collapsed. Live-probed 2026-10-02
-(OJS and OMP, `main` and 3.5; `dbarnes` on a "Files for Review" copy): the
+(OJS and OMP, this version included, commits in note f-a2; `dbarnes` on a "Files for Review" copy): the
 tick alone sent the reload, `allEvents=on`, answered `status: true` with the
 same single row, and after it the box was hidden behind "Search", still
 ticked. `eventLogGridFilter.tpl`'s form lacks the `filter` class the grid's
@@ -2903,7 +2855,7 @@ round awaiting reviewers ("Awaiting responses from reviewers.") the Author had
 "Upload" above "Revisions Uploaded" and no "Upload revisions"; "Upload" opened
 "Upload Review File" with "You are not allowed to add and edit these files."
 and "Close" alone, and the list stayed "No Items". Seen again from the review
-stage's side the same day. Probed again 2026-11-13 on OJS and OMP `main`
+stage's side the same day. Probed again 2026-11-13 on OJS and OMP
 (scratch journal and press, two runs each, claim check K13a of *Review stage
 & rounds*): the refusal on a round with no reviewer and on one whose reviewer
 had completed with no decision (`start-wizard?fileStage=15…` answered 200 with
@@ -2948,7 +2900,10 @@ Live-probed 2026-09-23 (OJS and OMP): deleting the "Submission Files"
 originals 128 and 129 emptied their "Draft Files" copies 131 and 132 ("Draft
 Files" reading "No Items"); on OMP deleting 58 removed its copy 68; the
 Activity Log had deletion lines for the originals only. *Copyediting stage*'s
-A8 saw it from "Copyedited Files" to "Draft Files".
+A8 saw it from "Copyedited Files" to "Draft Files", on this version too,
+2026-12-29, for every copy of a deleted file
+(`lines/stable-3_5_0/shared/playwright/checks/U32-stable-3_5_0/K3/k3.js`,
+part `delete`).
 
 <a id="fn-a14"></a>
 **f-a14** — Note p. Live-probed 2026-09-23 (OJS three runs, OMP one): after
@@ -2956,7 +2911,7 @@ A8 saw it from "Copyedited Files" to "Draft Files".
 `status:false` "The current user is not authorized to access the specified
 submission file." (HTTP 200); after "Complete" the list held "change-first.pdf
 … Research Instrument" beside the renamed second file.
-Live-probed 2026-11-27 (OJS and OMP `main`, two runs): the same refused
+Live-probed 2026-11-27 (OJS and OMP, two runs): the same refused
 `delete-file` (`status:false`, no `submissionFileId` sent, no notice, no
 dialog) for the Journal Manager, the assigned Section Editor (Series Editor
 on OMP) and the assigned Funding coordinator on "Submission Files", the
@@ -2969,8 +2924,10 @@ reviewer's "Close": after a reload, Rule 6); after "Cancel"
 (`cancel-file-upload` answering `status:true`) the first was listed alone.
 The reviewer's leftovers showed in "Reviewer Files" with an empty
 "Component", the row offering "Edit" and "Delete" before the review was
-submitted, and, once it was, among the files of the editor's "Read Review"
-window under "Reviewer Files" with an empty "Type".
+submitted, and, once it was, among the files of the editor's window of the
+review under "Reviewer Files". Seen on this version 2026-12-29 in the
+reviewer's upload window: "Change File" leaves the first file in the list
+(`lines/stable-3_5_0/shared/playwright/checks/U28-stable-3_5_0/K4/k4.js`).
 Issue report: [pkp-e2e#524](https://github.com/pkp/e2e/issues/524) ([docs/issues/U36-A14-change-file-keeps-first-upload.md](../../../../docs/issues/U36-A14-change-file-keeps-first-upload.md)).
 
 <a id="fn-a15"></a>
@@ -3010,14 +2967,17 @@ read "There are no notes to display.". "Edit a file" with a changed name and
 s; "Edit" showed the refusal; `delete-file?…&stageId=4` answered
 `status:false` "The current role does not have access to this operation.", the
 dialog still spinning after 13 s and "notes.md" still in "Submission Files"
-(twice per app).
+(twice per app). Walked on this version 2026-10-02 (commits in note f-a2): the
+same, "OK" and "Cancel" of the "Delete" question staying greyed out, the
+Escape key closing it; seen again 2026-12-29 (*Copyediting stage*, its Rule 5).
 Issue report: [pkp-e2e#526](https://github.com/pkp/e2e/issues/526) ([docs/issues/U36-A19-select-files-other-stage-row-actions-refused.md](../../../../docs/issues/U36-A19-select-files-other-stage-row-actions-refused.md)).
 
 <a id="fn-a20"></a>
 **f-a20** — Note x. Live-probed 2026-09-23 (OJS and OMP): the reviewer's grid
 sent `search=notes` and `search=zzzz` and answered both rows each time; the
 same searches in the editor's reviewer "Edit" window answered one row and
-none.
+none. Seen on this version 2026-10-02 (commits in note f-a2) and 2026-12-29
+(`lines/stable-3_5_0/shared/playwright/checks/U28-stable-3_5_0/K2/k2.js`).
 Issue report: [pkp-e2e#529](https://github.com/pkp/e2e/issues/529) ([docs/issues/U36-A20-reviewer-review-files-search-keeps-every-file.md](../../../../docs/issues/U36-A20-reviewer-review-files-search-keeps-every-file.md)).
 
 <a id="fn-a21"></a>
@@ -3037,54 +2997,18 @@ a fresh upload 182 logged "Revision "article.pdf" was uploaded for file 182.";
 every production upload the same; OPS's seeded galley file "Revision
 "preprint.pdf" was uploaded for file 6.".
 
-<a id="fn-a23"></a>
-**f-a23** — Introduced by pkp/pkp-lib#13288 (issue #13286, merge
-`f38c4a4a10`, 2026-09-27; note s): the second upload writes the session
-key anew with the first pick as "the original", and the cancel restores the
-revision just below the cancelled one, the first pick, ignoring the
-`originalFile` the wizard posts (fileId 1, "article.pdf"). The first pick
-is still a revision because the wizard's own request to delete it is
-refused (A14: the page script posts `id=`, not `submissionFileId=`), which
-was harmless before. Live-probed 2026-09-27 at ojs `72b85f4ba0`, omp
-`3cd59e9443`, ops `e2111e3aae`: as an Editor on "Submission Files" (OJS,
-OMP), "article.pdf" revised with "rev-one.pdf", then "rev-two.pdf" picked on
-step 1, then "Cancel" (`status:true`): the files API read fileId 2
-"rev-one.pdf" uploaded by the Editor instead of fileId 1 "article.pdf" by
-the Author, and Activity Log & Notes kept "A file revision "rev-one.pdf" was
-uploaded for submission 1 by …" with a "Download" answering 200; OPS's "PDF"
-galley read "rev-a.pdf" instead of "preprint.pdf". Live-probed 2026-09-27
-on a journal's galley "Change File" (OJS, `MODE=s1g`): before, fileId 7
-"article.pdf"; after "rev-a.pdf", then "rev-b.pdf", then "Cancel"
-(`status:true`), fileId 8 "rev-a.pdf", the first pick. Held on a freshly
-reset OJS the same day; with
-lib/pkp at `1ad4a14bb2`, before the change, on a reset database, the same
-steps restored fileId 1 "article.pdf". Kept check
-`shared/playwright/checks/sync/pkp-lib-13288/cancel-picks.js` (`MODE=s1`,
-`MODE=s1g` for a galley). Issue report: [pkp-e2e#1161](https://github.com/pkp/e2e/issues/1161) ([docs/issues/2026-09-27-pkp-lib-13288.md](../../../../docs/issues/2026-09-27-pkp-lib-13288.md)).
-
 <a id="fn-a24"></a>
-**f-a24** — Introduced by pkp/pkp-lib#13288 (issue #13286, merge
-`f38c4a4a10`, 2026-09-27; note s): the second window's upload writes the one
-session key per file with the first window's upload as "the original".
-Cancelled first, the first window's cancel is refused because its upload is
-no longer the file's current one; cancelled second, it finds no key (the
-second window's cancel removed it). Either way it answers
-`{"status":false,"content":""}` and the page shows nothing. Live-probed
-2026-09-27 (OJS and OMP, one run each; the Journal Manager): window A
-uploaded "rev-A.pdf", window B then "rev-B.pdf"; "Cancel" in A answered
-`status:false` and A stayed open; a second press closed it without a
-request, the list reading "rev-B.pdf"; "Cancel" in B (`status:true`)
-closed B and the list read "rev-A.pdf", with its revision line and
-"Download" in the Activity Log and the file's "History". The reverse order
-on OJS (an Editor; "rev-a.pdf" then "rev-b.pdf"; B cancelled first,
-`status:true`, the list reading "rev-a.pdf"; then A, `status:false`, the
-window staying open) held on a freshly reset OJS the same day and left
-"rev-a.pdf" with its "A file revision "rev-a.pdf" was uploaded …" line and
-"Download". With lib/pkp at `1ad4a14bb2`, before the change, on a reset
-database, both cancels answered `status:true` and restored "article.pdf".
-Not driven on a galley or on a preprint server. Kept check
-`shared/playwright/checks/sync/pkp-lib-13288/cancel-picks.js` (`MODE=s2`).
-Issue report: [pkp-e2e#1162](https://github.com/pkp/e2e/issues/1162) ([docs/issues/2026-09-27-pkp-lib-13288-two-windows-cancel-fails.md](../../../../docs/issues/2026-09-27-pkp-lib-13288-two-windows-cancel-fails.md)).
+**f-a24** — Note s: window B's request names window A's upload as its
+original, and once A's "Cancel" has deleted that file the `in_array()` check
+on the file's revisions refuses B's. Walked on this version 2026-12-08 (OJS
+`2a8ff45160`, OMP `a8787f4f6`, OPS `92278a87ad`, lib/pkp `c9944f479a`), OJS
+and OMP "Submission Files": B cancelled first, both windows closed and the
+list read the original; A cancelled first, A closed with the original back and
+B's answered `status:false`. On OPS both were refused on a galley its author
+uploaded, for A1's reason. Which file a second pick then "Cancel" leaves was
+walked the same day (Rule 9b): the original, on the OJS and OMP lists and an
+OJS galley.
+Issue report: [pkp-e2e#1162](https://github.com/pkp/e2e/issues/1162) ([docs/issues/2026-09-27-pkp-lib-13288-two-windows-cancel-fails.md](../../../../docs/issues/2026-09-27-pkp-lib-13288-two-windows-cancel-fails.md)), whose "Affects" gives this version its own cause.
 
 <a id="fn-a25"></a>
 **f-a25** — Note k. The row's "Cancel upload" (`FileUploader.vue`
@@ -3118,23 +3042,23 @@ Issue report: [pkp-e2e#530](https://github.com/pkp/e2e/issues/530) ([docs/issues
 `tabindex="-1"` (since 2016), and plupload from 2.3.4 on (pkp-lib took
 2.3.6 in 2018, first in 3.2) gives its hidden file input `tabindex="-1"`
 too, so nothing of the box is in the tab order. Live-probed 2026-10-01 on
-`main` (OJS and OMP: "Upload" above "Production Ready Files", component
+the development line (OJS and OMP: "Upload" above "Production Ready Files", component
 chosen; OPS: a new galley's "Upload a File Ready for Publication"; OJS:
 the Author's "Upload revisions"): Tab from the component list went to
 "Cancel", then the window's help link; Shift+Tab from "Cancel" back to
 the component list, "1. Upload File" and "Close"; both elements read
 `tabindex="-1"`. Control: on a new submission's "Upload Files" step the
-12th Tab reached "Add File" and Enter opened one picker. 3.5's workflow
-windows were read in the code only. Fix tried on `main`, all three apps:
-without the button's `tabindex`, Tab stopped on "Upload File" and Enter
-opened one picker.
+12th Tab reached "Add File" and Enter opened one picker. This version's
+template and uploader are the same; its import page, which has the same box,
+was walked 2026-10-01 with the same result on all three apps, its workflow
+windows were read in the code only.
 Issue report: [pkp-e2e#265](https://github.com/pkp/e2e/issues/265) ([docs/issues/U63-A6-upload-file-out-of-keyboard-reach.md](../../../../docs/issues/U63-A6-upload-file-out-of-keyboard-reach.md)).
 
 <a id="fn-a27"></a>
 **f-a27** — Notes e and w. `UrlInDivHandler.handleLoadedContent_`:
 `handleJson()` alerts a refused answer's text and returns `false`, and the
 caller then alerts `false.content`, which is `undefined`, leaving the
-"Loading" placeholder. Live-probed 2026-10-02 (OJS and OMP, `main` and 3.5):
+"Loading" placeholder. Live-probed 2026-10-02 (OJS and OMP, this version included):
 the Copyeditor's "More Information" on "Copyedited Files" (A3's walk), and
 the editor's "More Information" on another stage's file in "Upload/Select
 Files" (A19's walk), each time the refusal's alert and then "undefined".
@@ -3150,11 +3074,14 @@ this.ajaxErrorCallback` to their request, and neither component includes the
 row has none), so a refused request has no handler: `remove()` closes its
 window only in `success`, and `setGenre()` clears its spinner in `complete`.
 The edit panel (`SubmissionFilesEditModal.vue`) is a form and shows its own
-notice. Live-probed 2026-10-09 (OJS and OMP `main`, four runs each): note
+notice. Live-probed 2026-10-09 (OJS and OMP, four runs each): note
 d22; the refusals answered 401 (the file removed in another tab) and 403 (the
-session ended), with no response of 500 or more and no page error. 3.5 was not
-driven. The fix proposed for A25 adds the mixin to the panel and not to the
-row; whether the "Remove" window then closes was not tried.
+session ended), with no response of 500 or more and no page error. Walked on
+this version 2026-10-15 (OJS `ca763c91cd`, OMP `a70bbb9c4d`, lib/pkp
+`4045d9241e`): after the first "Yes" both buttons stay greyed out and only
+Escape closes the window; the type choice after an ended session gave the same
+silent result, and the one on a file removed in another tab was not walked
+(v16).
 Issue report: [pkp-e2e#1004](https://github.com/pkp/e2e/issues/1004) ([docs/issues/U36-A28-wizard-refused-file-remove-hangs.md](../../../../docs/issues/U36-A28-wizard-refused-file-remove-hangs.md)).
 
 <a id="fn-a29"></a>
@@ -3164,41 +3091,18 @@ Issue report: [pkp-e2e#1004](https://github.com/pkp/e2e/issues/1004) ([docs/issu
 clears it when an upload ends, is cancelled or is refused. Dropzone's
 `updateTotalUploadProgress()` reports 100 when no file is uploading, and it
 runs when a row is removed too, which is what the status then reads.
-Live-probed 2026-10-09 (OJS and OMP `main`, two runs each): note d22.
+Live-probed 2026-10-09 (OJS and OMP, two runs each): note d22.
 A screen reader was not run: the texts are the status element's, which is
-what a reader is given. 3.5 was not driven.
+what a reader is given. Walked on this version 2026-10-15 (commits in note
+f-a28), OJS and OMP, with the same result.
 Issue report: [pkp-e2e#1005](https://github.com/pkp/e2e/issues/1005) ([docs/issues/U36-A29-wizard-upload-status-reads-complete.md](../../../../docs/issues/U36-A29-wizard-upload-status-reads-complete.md)).
-
-<a id="fn-a30"></a>
-**f-a30** — Notes t and d11. pkp/pkp-lib#12584 (lib/pkp `de26641811`,
-2026-05-28, with ui-library `881503b4`) moved "Edit a file" and step 2 from
-the legacy `SubmissionFilesMetadataForm` template, whose changed-data
-tracking raised the question, to the Vue `FileMetadataForm`, which tracks no
-change; the issue says nothing of the question. Test run 2026-10-15 (Rule
-10a; `main` and `stable-3_5_0`, PKP's default test dataset, two runs each,
-as `dbarnes` on OJS submission 4's and OMP submission 3's "Submission Files"
-and, on OMP, on the file of an "EPUB" format the check added to book 4): on
-`main`, with the name changed, the header "Close", a press on the backdrop
-and a reload with the window open raised no question; the list read the old
-name at once and after a reload, the database kept it, and the window
-reopened on it; "Cancel" the same, and so with nothing changed. On 3.5
-"Close" and the backdrop raised "The data on this form has changed. Do you
-wish to continue without saving?" ("Cancel" kept the window with the typed
-name, "OK" closed it, nothing stored), the reload the browser's
-`beforeunload` question, and "Cancel" nothing. In the format file's "Edit"
-window ("Edit a file", one tab "Edit Metadata"; "Close" alone driven) the
-changed name and "Close" behaved as in the list's window on each line; the format's own "Edit" window (tabs "Edit", "Metadata") asked on
-both lines. OPS preprint 1's workflow showed no "Submission Files". Kept
-check `shared/playwright/checks/U36/H15/h15.js` (`PHASE=edit`,
-`PHASE=formats`).
-Issue report: [pkp-e2e#1003](https://github.com/pkp/e2e/issues/1003) ([docs/issues/U36-A30-edit-a-file-close-drops-name-unasked.md](../../../../docs/issues/U36-A30-edit-a-file-close-drops-name-unasked.md)).
 
 <a id="fn-a31"></a>
 **f-a31** — `PKPFileService::download()` puts `urlencode($filename)`, which
 writes a space as "+", in both `filename=` and `filename*=UTF-8''` of the
 `Content-Disposition` header; every other character is written in a form the
 browser reads back (a real plus as `%2B`). Live-probed 2026-12-23 (Rules 3,
-17; `main`, two runs per app; ojs `feb8569a37`, omp `c21790095`, ops
+17; the development line, two runs per app; ojs `feb8569a37`, omp `c21790095`, ops
 `4fca3df436`, lib/pkp `9329705245`; scratch contexts): the names the browser
 saved in the places the entry lists, "Plainfigure.pdf" under its own name as
 the control. The zip of "Download All Files" held "Été 1+2 (a) & b.pdf",
@@ -3208,7 +3112,8 @@ Author" review the neutral name, which has no space, came unchanged. The
 reader's download is the "Download" of the PDF view page (the published file's
 name was set in the database). An "Anonymous Reviewer/Disclosed Author" review
 was not driven with such a name. Kept check
-`shared/playwright/checks/U36/I2-1223/check.js` (`PART=space`).
+`shared/playwright/checks/U36/I2-1223/check.js` (`PART=space`). This
+version's `download()` is the same.
 
 <a id="fn-a32"></a>
 **f-a32** — `FileDateGridColumn::getTemplateVarsFromRow()` turns the file's
@@ -3217,7 +3122,7 @@ was not driven with such a name. Kept check
 `22c03902e1`, 2024-09-06) put that in place of `date()`. The due dates of
 "Add Reviewer" pass through UTC in the same way
 (`PKPTemplateManager::smartyDateFormat()`, same commit). Live-probed
-2026-12-23 (Rule 16b; Settings; `main` at the commits of note f-a31, two runs
+2026-12-23 (Rule 16b; Settings; at the commits of note f-a31, two runs
 per app and zone, each on a server of its own with `[general] time_zone` set):
 files whose change was set in the database to 10 December 2026 at 00:30,
 09:00, 12:30, 16:30, 17:30 and 23:30 of the site's day (OJS and OMP). On UTC
@@ -3229,16 +3134,67 @@ Auckland, with the same result. A file uploaded during the run, on the evening
 of 22 December in Vancouver, read "December 23, 2026". "Files for Review" read
 the right day in every zone (OJS and OMP). Kept check
 `shared/playwright/checks/U36/I2-1223/check.js` (`PART=zone`; `ZONES=near` for
-São Paulo).
+São Paulo). This version's column is the same.
 
 <a id="fn-ops1"></a>
 **f-ops1** — Note a (the OPS workflow and wizard configs). Live-probed
 2026-09-23 (OPS): the manager's and the Moderator's workflow shows Production
 only, with discussions and participants; the typed stage addresses land there;
-no "Upload/Select Files" anywhere; the wizard's first step holds the galley
-list; the Roles grid has the one stage column "Production". The
+no "Upload/Select Files" anywhere; the wizard's "Upload Files" step holds the
+galley list; the Roles grid has the one stage column "Production". The
 production-stage spec's OPS1 records the missing "Production Ready Files" list
-live.
+live, on this version.
+
+<a id="fn-v1"></a>
+**v1** — to drive: on a journal and a press, open the "More Actions" menu of a Word file, a Markdown file and a PDF on each list a role sees, as the Journal Manager, the assigned Section Editor, a Copyeditor and the Author ("Submission Files", "Revisions Uploaded"). Is it "Edit", "More Information", "Delete" in this order for the team, "Edit" alone for the Author on "Submission Files" and "Edit", "Delete" on "Revisions Uploaded", the same for each kind of file? Does "Edit" open a window titled "Edit a file"? Code: note j.
+
+<a id="fn-v2"></a>
+**v2** — to drive: on a journal with one submission language and on one with English and French, as the Journal Manager, upload "article.pdf" and open step 2, then "Edit a file": with two languages, is only the submission's own language's name box in view, does the French one appear once the first has the focus and how is it marked, and which box opens first on a French submission? Empty the name and press "Continue" ("Save"): "This field is required." and the window open? With the French box left empty: is the save taken? Then a "Research Instrument" ("Prospectus") file: which of the eight fields have a second language's box, and does "Date" open a calendar? An "Image" file through "Upload a Dependent File": the four artwork fields, one box each? Code: note t.
+
+<a id="fn-v3"></a>
+**v3** — to drive: on a journal and a press, as the Author on a round with revisions requested, upload a file to "Revisions Uploaded": which fields does step 2 show, and does "Edit" on the row show any more? As the editor, what does the row's "Type" cell show beside the component? Code: notes m and t.
+
+<a id="fn-v4"></a>
+**v4** — to drive: on a journal and a preprint server, open a galley's menu as the manager, the Section Editor (Moderator) and, on the preprint server, the Author with and without the right to edit. Record the entries in order: is there no "More Information"? Then open an HTML galley's "Edit" window: does a file under "Dependent Files" offer "More Information", and is the window it opens titled "Information Center: {file name}" with "History" and "Notes"? Is there any other way to that window on a preprint server? Code: note l.
+
+<a id="fn-v5"></a>
+**v5** — to drive: on each app, start a submission as the Author and record the wizard's steps in order. Which one is "Upload Files", and on a preprint server does it hold the galley list and no "Files" panel? Code: note a; *Submission wizard* has the order.
+
+<a id="fn-v6"></a>
+**v6** — to drive: on a journal and a press, press "Upload/Select Files" above "Draft Files" as the Journal Manager, the assigned Section Editor and the assigned Copyeditor, and tick "Show files from all accessible workflow stages.". Record the stage headings in order for each: is "Production" the last, with nothing after it? Repeat with the "Files for Review" window. Code: note w.
+
+<a id="fn-v7"></a>
+**v7** — to drive: as the Journal Manager, "Upload" on "Submission Files", choose a file, go to step 2, type another name, leave the box and press the header "Close": no question, the file listed under its uploaded name? Reload the page: does the browser's leave-page question come up? Do the same with nothing typed on step 2, and with "Close" on step 3: any question at the next reload? Code: note p.
+
+<a id="fn-v8"></a>
+**v8** — to drive: as the Journal Manager on a journal, a press and, for the Activity Log, a preprint server's galley: upload "first.pdf" and complete the wizard; rename it to "Second name" through "Edit"; upload "third.pdf" as its revision and complete. After each step record every row of "History", newest first, and the lines of the Activity Log. Does the revision's row name "Second name" and its "Download" fetch the content of "first.pdf"? Does the rename's row name "first.pdf"? Does the row from the revision's step 2 name "third.pdf"? Is the content of "third.pdf" on no row's "Download"? Revise once more: does the new row fetch "third.pdf"? Code: note r.
+
+<a id="fn-v9"></a>
+**v9** — to drive: on a journal and a press, revise a file and press "Cancel" at steps 1, 2 and 3, as (a) its uploader, not renamed; (b) its uploader, after renaming it through "Edit"; (c) an editor, on the Author's file, not renamed; (d) an editor, after a rename by the editor, by the Author and by a second editor; (e) an editor, on a file its uploader renamed on step 2 of the upload; (f) an editor, on a file whose current version is somebody else's revision closed with "Close" at step 1. For each: does the window close, what does the list show after a reload, and what does "History" hold? On a journal with two submission languages repeat (c) on a file uploaded through the wizard: is it refused although nobody renamed it? In (c), press "Download" on the line the restore added: which page opens? Code: note s.
+
+<a id="fn-v10"></a>
+**v10** — to drive: on a journal and on a preprint server, one with one language and one with English and French, "Change File" on a galley the Author uploaded, choose a file, then "Cancel", as the manager and as the person who uploaded the galley's file. Does the window close, and which file does the galley serve afterwards? Then "Close" instead of "Cancel" at step 1: any question, and which file is served? Code: note s.
+
+<a id="fn-v11"></a>
+**v11** — to drive: on a journal and a press list, and on a journal's galley: revise "article.pdf" with "one.pdf", swap it on step 1 for "two.pdf", "Cancel": the file back as "article.pdf"? Which rows does "History" (the Activity Log for the galley) hold, and does the "Download" of the row that names "one.pdf" fetch it? Then the same file in two windows, A uploading first, B second: cancel B then A, and on a fresh file A then B. After each press: does the window close, and what does the list show? A second "Cancel" in the window that stayed open? Code: note s.
+
+<a id="fn-v12"></a>
+**v12** — to drive: on "Submission Files", as the Journal Manager and as the Author on their own file, "Edit", change the name and leave the box, then in turn: "Cancel"; the header "Close" answered "Cancel" and "OK"; a click on the shaded page beside the window; a reload. Which of them ask, in which words, and what does the list show afterwards? With nothing changed, and with the name typed and the cursor still in the box: does "Close" ask? Code: note t.
+
+<a id="fn-v13"></a>
+**v13** — to drive: signed in as an Editor, replay from a workflow page a `PUT` to `…/api/v1/submissions/{id}/files/{fileId}?stageId=1` with a new name and `fileStage` 10, then with `assocType` and `assocId`, then with an empty body, on a journal, a press and a preprint server's galley file (stage 5). Is each answered 200, does the file stay on its list, is the name saved, and which line does "History" (the Activity Log) gain, naming the old name or the new? Code: note d23.
+
+<a id="fn-v14"></a>
+**v14** — to drive: with an Editor's API token, request `GET …/api/v1/submissions/{id}/files/{fileId}/download?stageId=1` on each app, and the same address signed in on the browser as that Editor. What does each answer (status and text)? Then `GET …/files/{fileId}?stageId=1`: what does the answer's `url` hold, and does that address give the file to a request that carries the token alone? Code: note d24.
+
+<a id="fn-v15"></a>
+**v15** — to drive: type part of a file's name, then "zzzz", in "Search" of "Reviewer Files" (the reviewer's step 3 and the editor's window of the submitted review) and of a discussion's "Attached Files", with two files listed. Does each narrow the list, and does each row show number, name, date and component? Code: note x.
+
+<a id="fn-v16"></a>
+**v16** — to drive: open one draft's "Upload Files" step in two tabs as the Author, with two files; remove both in tab B. In tab A, "Remove" › "Yes" on the first: do "Yes" and "No" stay greyed out, does the spinner stop, does Escape close the window? A component link on the second: is the choice lost with no message? Code: note f-a28.
+
+<a id="fn-v17"></a>
+**v17** — to drive: on a journal and a press, record "Request Revisions" on a round, upload a new file as the Author; then record "Request Revisions" again and, as the Author, upload a new version of the file already listed. After that second upload, at step 1 and again after step 2's "Continue": is there a "Revised Version Uploaded" email, does the text beside the round change, and is the "Revision required." ("Revisions to consider in External Review.") task still in the Author's Tasks? Then "Cancel" on such an upload: does the round read as before? Code: note y.
 
 ## Reference — entry points & surfaces
 
@@ -3247,30 +3203,29 @@ live.
 | Workflow file lists ("Submission Files", "Files for Review", "Revisions Uploaded", "Draft Files", "Copyedited Files", "Production Ready Files") | `{journal}/dashboard/editorial?workflowSubmissionId={id}` › a stage | VUE-038 · AFFW-474 · AFFW-476 · AFFW-478 |
 | "Upload/Select Files" button and window | above "Files for Review", "Draft Files", "Copyedited Files" | AFFW-475 · AFFW-609 · AFFW-610 · AFFW-611 · AFFW-614 · GRID-031 |
 | Per-row select box (a decision's file pickers, the composer's "Attach Files") | owned by *Editorial decision recording* | AFFW-477 · AFFW-145 |
-| Row menu: "Update File Details", "More Information", "Delete" and its dialog | a list row's "More Actions" | AFFW-480 · AFFW-481 · AFFW-482 · AFFW-483 |
-| Row menu: "Send to Text Editor" | a list row, Word file | AFFW-479 (rider; mechanism *JATS & Body Text*) |
-| "Edit a file" window (Vue form in a legacy modal) | row › "Update File Details" | AFFW-484 · VUE-053 · GRID-002 |
+| Row menu: "Edit", "More Information", "Delete" and its dialog | a list row's "More Actions" | AFFW-480 · AFFW-481 · AFFW-482 · AFFW-483 |
+| "Edit a file" window (legacy form in a legacy modal) | row › "Edit" | AFFW-484 · GRID-002 |
 | Upload wizard: tabs, buttons, step 1 form, revise and component selects, anonymizing link, upload widget, "Review Details", dependent files, "Add Another File" | "Upload" on a list; "Upload File" in a window; a galley's "Change File" | AFFW-586 · AFFW-587 · AFFW-588 · AFFW-589 · AFFW-590 · AFFW-591 · AFFW-592 · AFFW-593 · AFFW-595 · AFFW-596 · AFFW-485 · AFFW-597 · AFFW-598 · GRID-066 |
 | Revision-only wizard with no file to revise ("There are no files for you to revise at this time.") | only the pending-revisions notice's own upload link, which no current screen was found to render (UNASSIGNED) | AFFW-594 |
 | Dependent files list | step 2 / "Edit a file" of an HTML or XML file | GRID-016 · GRID-017 |
 | Older file lists' search | dependent files list; the reviewer's lists | AFFW-613 · GRID-035 · GRID-018 |
-| "More Information" window (History, Notes) | row › "More Information"; a galley's row | AFFW-481 (window: legacy information center) |
+| "More Information" window (History, Notes) | row › "More Information"; a row of an older file list | AFFW-481 (window: legacy information center) |
 | Downloads (one file, all files) | a file's name; "Download All Files" | GRID-001 |
 | Submission wizard "Files" panel | `{journal}/submission?id={id}` › "Upload Files" | AFFW-133 · AFFW-134 · AFFW-135 · AFFW-136 · AFFW-137 · AFFW-138 · AFFW-139 · AFFW-140 · AFFW-141 · AFFW-142 · AFFW-143 · AFFW-144 · VUE-100 |
-| Submission files API (the lists, the panel, the download by API token) | `{journal}/api/v1/submissions/{id}/files` | API-043 |
+| Submission files API (the lists, the panel) | `{journal}/api/v1/submissions/{id}/files` | API-043 |
 | Temporary-file upload (other features' upload boxes: the composer, discussions, settings images) | `{journal}/api/v1/temporaryFiles` | API-045 (waived: no submission-file surface of this feature uses it) |
 | "Edit Metadata" tab of a proof file | no screen on a journal or preprint server; OMP publication formats only (UNASSIGNED) | AFFW-599 |
 | "Select proof files" window | OMP publication formats only (UNASSIGNED, the production-stage entry) | AFFW-612 |
-| Submission file record (name, component, summary of changes, supplementary and artwork metadata) | the forms above | SET-026 |
+| Submission file record (name, component, supplementary and artwork metadata) | the forms above | SET-026 |
 
 ## Reference — code anchors
 
-- Vue file manager: `lib/ui-library/src/managers/FileManager/` (`FileManager.vue`, `fileManagerStore.js`, `useFileManagerConfig.js`, `useFileManagerActions.js`, `FileManagerCell*.vue`, `FileManagerActionButton.vue`, `modals/FileMetadataForm.vue`, `modals/useFileMetadataForm.js`); mounts in `lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfig{Editorial,Author}{OJS,OMP,OPS}.js`; `components/FileAttacher/FileAttacherWorkflowStage.vue` (the `*_SELECT` namespaces); `managers/ReviewerManager/useReviewDetailsForm.js` (`REVIEWER_ATTACHMENT_FILES`, read-only).
+- Vue file manager: `lib/ui-library/src/managers/FileManager/` (`FileManager.vue`, `fileManagerStore.js`, `useFileManagerConfig.js`, `useFileManagerActions.js`, `FileManagerCell*.vue`, `FileManagerActionButton.vue`); mounts in `lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfig{Editorial,Author}{OJS,OMP,OPS}.js`.
 - Submission wizard panel: `lib/ui-library/src/components/ListPanel/submissionFiles/` (`SubmissionFilesListPanel.vue`, `SubmissionFilesListItem.vue`, `SubmissionFilesEditModal.vue`, `SelectSubmissionFileListItem.vue`), `components/FileUploader/FileUploader.vue`; `lib/pkp/pages/submission/PKPSubmissionHandler.php` (`getFilesStep()`, `getSubmissionFilesListPanel()`), `lib/pkp/classes/components/forms/submission/PKPSubmissionFileForm.php`, `lib/pkp/templates/submission/review-files.tpl`; OPS `pages/submission/SubmissionHandler.php::getFilesStep()`.
-- Upload wizard: `lib/pkp/controllers/wizard/fileUpload/FileUploadWizardHandler.php` (`uploadFile`, `getOriginalFileSessionKey`), `form/PKPSubmissionFilesUploadBaseForm.php`, `form/SubmissionFilesUploadForm.php`, `form/SubmissionFilesMetadataForm.php`; templates `lib/pkp/templates/controllers/wizard/fileUpload/{fileUploadWizard,form/fileUploadForm,form/submissionFileMetadataForm,form/fileSubmissionComplete}.tpl`, `controllers/fileUploadContainer.tpl`; JS `lib/pkp/js/controllers/wizard/{WizardHandler,fileUpload/FileUploadWizardHandler,fileUpload/form/FileUploadFormHandler}.js`, `js/controllers/UploaderHandler.js`.
-- File operations: `lib/pkp/controllers/api/file/PKPManageFileApiHandler.php` (`deleteFile`, `cancelFileUpload`, `editMetadata`, `editMetadataTab`, `saveMetadata`) and each app's `controllers/api/file/ManageFileApiHandler.php` (OJS, OPS: identifiers ops only; OMP: also `editMetadata` for proof files and `getUpdateNotifications()` adding internal revisions); `lib/pkp/controllers/api/file/FileApiHandler.php`; link actions under `lib/pkp/controllers/api/file/linkAction/`.
+- Upload wizard: `lib/pkp/controllers/wizard/fileUpload/FileUploadWizardHandler.php` (`uploadFile`), `form/PKPSubmissionFilesUploadBaseForm.php`, `form/SubmissionFilesUploadForm.php`, `form/SubmissionFilesMetadataForm.php`; templates `lib/pkp/templates/controllers/wizard/fileUpload/{fileUploadWizard,form/fileUploadForm,form/submissionFileMetadataForm,form/fileSubmissionComplete}.tpl`, `controllers/fileUploadContainer.tpl`; JS `lib/pkp/js/controllers/wizard/{WizardHandler,fileUpload/FileUploadWizardHandler,fileUpload/form/FileUploadFormHandler}.js`, `js/controllers/UploaderHandler.js`.
+- File operations: `lib/pkp/controllers/api/file/PKPManageFileApiHandler.php` (`deleteFile`, `cancelFileUpload`, `findMatchedLogEntry`, `editMetadata`, `editMetadataTab`, `saveMetadata`) and each app's `controllers/api/file/ManageFileApiHandler.php` (OJS, OPS: identifiers ops only; OMP: also `editMetadata` for proof files and `getUpdateNotifications()` adding internal revisions); `lib/pkp/controllers/api/file/FileApiHandler.php`; link actions under `lib/pkp/controllers/api/file/linkAction/`.
 - More Information: `lib/pkp/controllers/informationCenter/{InformationCenterHandler,FileInformationCenterHandler}.php`, `form/{NewNoteForm,NewFileNoteForm}.php`; `lib/pkp/controllers/grid/eventLog/{SubmissionEventLogGridHandler,SubmissionFileEventLogGridHandler,EventLogGridRow,EventLogGridCellProvider}.php`; templates `lib/pkp/templates/controllers/informationCenter/*.tpl`, `controllers/grid/eventLog/eventLogGridFilter.tpl`.
-- Legacy grids: `lib/pkp/controllers/grid/files/` (`SubmissionFilesGridHandler`, `SelectableSubmissionFileListCategoryGridHandler`, `SubmissionFilesGridRow`, `FileNameGridColumn`, `dependent/`, `fileList/`, `review/ManageReviewFilesGridHandler`, `final/ManageFinalDraftFilesGridHandler`, `copyedit/ManageCopyeditFilesGridHandler`, `form/ManageSubmissionFilesForm`), `lib/pkp/templates/controllers/grid/files/*.tpl`.
-- Model, access and API: `lib/pkp/classes/submissionFile/Repository.php` (`add`, `edit`, `copy`, `delete`, `deleteRevisionLogEntries`, `getAssignedFileStages`, `supportsDependentFiles`, `getRevisions`), `lib/pkp/classes/security/authorization/SubmissionFileAccessPolicy.php`, `internal/SubmissionFileStageAccessPolicy.php`, `internal/SubmissionPublishedPolicy.php`, `lib/pkp/api/v1/submissions/PKPSubmissionFileController.php` (`download()`), `lib/pkp/api/v1/temporaryFiles/PKPTemporaryFilesController.php`, `lib/pkp/schemas/submissionFile.json` (OMP overlay `schemas/submissionFile.json`, `chapterId`).
+- Legacy grids: `lib/pkp/controllers/grid/files/` (`SubmissionFilesGridHandler`, `SelectableSubmissionFileListCategoryGridHandler`, `SubmissionFilesGridRow`, `FileNameGridColumn`, `dependent/`, `attachment/`, `query/`, `fileList/`, `review/ManageReviewFilesGridHandler`, `final/ManageFinalDraftFilesGridHandler`, `copyedit/ManageCopyeditFilesGridHandler`, `form/ManageSubmissionFilesForm`), `lib/pkp/templates/controllers/grid/files/*.tpl`.
+- Model, access and API: `lib/pkp/classes/submissionFile/Repository.php` (`add`, `edit`, `copy`, `delete`, `getSubmissionFileLogData`, `getAssignedFileStages`, `supportsDependentFiles`, `getRevisions`), `lib/pkp/classes/security/authorization/SubmissionFileAccessPolicy.php`, `internal/SubmissionFileStageAccessPolicy.php`, `lib/pkp/api/v1/submissions/PKPSubmissionFileController.php`, `lib/pkp/api/v1/temporaryFiles/PKPTemporaryFilesController.php`, `lib/pkp/schemas/submissionFile.json` (OMP overlay `schemas/submissionFile.json`, `chapterId`).
 - Components: `registry/genres.xml` per app, `lib/pkp/classes/submission/GenreDAO.php`, `lib/pkp/controllers/grid/settings/genre/`.
 - Galleys' entries: `lib/ui-library/src/managers/GalleyManager/useGalleyManager{Config,Actions}.js`.
