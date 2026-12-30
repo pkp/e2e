@@ -1,0 +1,15 @@
+--- a/plugins/generic/customBlockManager/controllers/grid/form/CustomBlockForm.php
++++ b/plugins/generic/customBlockManager/controllers/grid/form/CustomBlockForm.php
+@@ -103,6 +103,12 @@
+             $blocks = $this->customBlockManagerPlugin->getSetting($contextId, 'blocks') ?? [];
+ 
+             $blockName = preg_replace('[^a-z0-9\-\_.]', '', Str::of($this->getData('blockTitle')[$locale])->lower()->kebab());
++            // The block's settings are stored under this name in plugin_settings, beside those of
++            // the installed plugins. Those are named after their class, and a class name cannot
++            // hold a hyphen, so a hyphen keeps the two apart.
++            if (!str_contains($blockName, '-')) {
++                $blockName = 'block-' . $blockName;
++            }
+             if (in_array($blockName, $blocks)) {
+                 $blockName = uniqid($blockName);
+             }
