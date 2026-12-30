@@ -1131,11 +1131,11 @@ files and the tooling recipe are in the footnote. <sup>s0</sup>
      is needed."; Author: reload the page: the task is gone from the Tasks
      panel (Rule 8; Side effects).
    - **The Author's new file, and the one email**: the second submission's
-     Author: on the review round press "Upload" above "Revisions Uploaded",
-     choose "Article Text" ("Book Manuscript"), attach "notes.md" and press
-     "Continue", "Continue", then "Complete": the Section Editor's mailbox
-     holds one "Revised Version Uploaded" email, this file's; the Section
-     Editor's own upload and new version sent none (Side effects).
+     Section Editor: after their own upload and new version, their mailbox
+     holds no "Revised Version Uploaded" email; Author: on the review round
+     press "Upload" above "Revisions Uploaded", choose "Article Text" ("Book
+     Manuscript"), attach "notes.md" and press "Continue", "Continue", then
+     "Complete": that mailbox now holds one (Side effects).
    - **Control**: the Section Editor's press on "article.pdf" in "Files
      for Review" downloads it as "article.pdf" (Rule 3).
 
@@ -1889,9 +1889,9 @@ other person's unfinished revision. Once both have cancelled, the file is
 as it was before; if only the second person cancels, their upload stays as
 the file.
 
-Where [A1](#a1) applies, a file renamed since somebody else uploaded it,
-neither window's "Cancel" puts the original back, in either order: window
-B's closes and removes its own upload, window A's does nothing, and the
+On a file renamed since somebody else uploaded it ([A1](#a1)), one
+person's two "Cancel"s never put the original back, in either order:
+window B's closes and removes its upload, window A's does nothing, and the
 file stays as window A's upload.
 Basis: probe, 2026-12-30. <sup>[f-a24](#fn-a24)</sup>
 Report: refresh owed — the 3.5 drive of 2026-12-30 (OJS, OMP) adds two cases to the report's 3.5 part: with two people, the second uploader's "Cancel" is refused in both orders, and their upload stays as the file when they alone cancel; and on a file renamed since somebody else uploaded it window B's "Cancel" does close and removes its own upload, the file ending as window A's; both rest on `PKPManageFileApiHandler::cancelFileUpload()` and its `findMatchedLogEntry()` (2026-12-30)
@@ -3239,8 +3239,8 @@ throwaway author as submitter, the throwaway reviewer on the round and
 `participants: [{username, role: 'sectionEditor'}]`, since a scratch journal assigns
 no editor by itself; "Request Revisions" is recorded on screen after the
 Section Editor's upload, so that the file is older than the request, and the
-mail catcher is read by the throwaway Section Editor's address once the Author's
-upload has brought its email; the reviewer's
+mail catcher is read by the throwaway Section Editor's address before the Author's
+upload (none) and after it (one); the reviewer's
 download name on the seeded journal starts with the acronym "JPK" ("PKP" on
 the press); the reviewer picked in 8's "Add Reviewer" is `reviewer.paul`, and
 "Cancel" leaves the round as seeded; the fleets run at UTC, where the dates
