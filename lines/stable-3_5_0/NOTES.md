@@ -487,3 +487,9 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **Seed keys**: a press refuses `resubmitInternal` as a seeded decision (400).
 - **With one form language** the multilingual boxes of an older form ("Description" to "Contributor or sponsoring agency" of a
   file) have no accessible name: find them by the words drawn with them (`field()` in `SubmissionFilesPages.js`).
+- **"Add a file" and "Edit" opened from "View Document Library"** (the submission's "Library") sit inside an element marked
+  `aria-hidden="true"`, so role locators find nothing in them: `LibraryFileWindow` in `LibraryPages.js` finds them by CSS.
+- **A library list** is drawn again two seconds after a download from it: wait that out before the next press there (U39's spec,
+  A9, A12). Neither its heading "Files" nor a file's icon shows on screen, though the page holds both.
+- **A context closed to visitors** (`restrictSiteAccess: true`, or `context: {enabled: false}`) sends a signed-out person to Login
+  from a library file's public address too (U39's spec, Rule 10d).
