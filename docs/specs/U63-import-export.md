@@ -2280,8 +2280,9 @@ Report: none — risk accepted (the ruling below); pkp-e2e#1141 closed with it (
 A manager who pages through the Native XML Plugin's export list expects
 to meet each submission once. Where submissions share a submission
 date, some show on two pages and others on none, and nothing says so.
-The editorial dashboard's lists and a preprint server's public
-"Archives" list do the same.
+The editorial dashboard's lists, a preprint server's public "Archives"
+list and the "Latest Publications" list on a journal's home page do the
+same.
 
 "Share a date" means the same stored value. A Native XML import stores
 the day of each submission date with no time (midnight), so imported
@@ -2291,7 +2292,8 @@ so preprints posted on the same day tie.
 
 A manager who exports one page at a time gets files that leave some
 submissions out.
-Basis: probe, 2026-10-04. <sup>f-a24</sup>
+Basis: probe, 2026-10-04; "Latest Publications", probe, 2026-12-30. <sup>f-a24</sup>
+Report: refresh owed — the drive of 2026-12-30 on `main` (OJS, two journals) adds a public list the report does not name: a journal's home page, "Latest Publications", paged, repeats some articles of one submission date and leaves others out; a journal's and a preprint server's category page did not show it with thirteen items of one day (2026-12-30)
 
 <a id="a25"></a>
 **A25 — Native XML import: a file over the upload limit is refused with "File size error." and no limit named** · 🐞 · low.
@@ -4423,7 +4425,13 @@ tie. Walked 2026-10-01 on PostgreSQL, OJS, OMP and OPS main (the default
 test dataset as `dbarnes`, exported and imported again until the list
 had four pages; "Select All" on pages 1, 2 and 3): pages 1–3 held 300
 lines on each app, 300 different submissions on OJS, 289 on OMP and
-286 on OPS; the order of page 2's lines differed between runs. MySQL not checked. The PubMed
+286 on OPS; the order of page 2's lines differed between runs. MySQL not checked. A journal's
+home page, driven 2026-12-30 on OJS `main`: thirteen articles of one
+submission date (set in the database on two scratch journals), at 2 and
+3 a page: one stood on two or three pages of "Latest Publications" and
+one or two on none; at 4 to 6 a page none did. The category pages of a
+journal and a preprint server listed thirteen items of one day once each
+(kept script `shared/playwright/checks/U10/I1230/i1230.js`). The PubMed
 and ONIX 3.0 export lists use the same list (code read, not walked).
 Kept script:
 `shared/playwright/checks/issues/export-list-selection-stops-at-page/many.js`.

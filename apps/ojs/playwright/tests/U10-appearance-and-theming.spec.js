@@ -13,10 +13,12 @@
  *   never by the name a screen reader hears.
  * - A4 🐞: S4 leaves "Setup" unsaved while the placed block's plugin is off.
  * - A5 🐞: S1 never opens the removed style sheet's address.
- * - A7 🐞: every refused file is dropped on its box, and neither "Upload
- *   File" nor "Save" is pressed on that box's tab afterwards.
+ * - A7 🐞: every refused file, of a wrong type or too large, is dropped on
+ *   its box, and neither "Upload File" nor "Save" is pressed on that
+ *   box's tab until the page is loaded again.
  * - A16 🐞: S3's BMP "Logo" refusal reads the form's foot alone, never what
  *   the box shows under it.
+ * - A30 🐞: every colour is typed in the colour box, under "Default Theme".
  * - A31 🐞: S3 loads the page again after the saved removal of "Logo" and
  *   never presses "Restore Original" before that.
  * - A32 🐞: no test installs a theme built on "Default Theme" or unticks
@@ -32,6 +34,7 @@
  * - A2, OJS7 ❓: S3 always types an "Alternate text".
  * - A14 ❓: S5 compares the masthead's headings with the list's order as
  *   read, never a fixed order between roles of one level.
+ * - A37 ❓: S7 reads no discussions list.
  * - OJS2 ❓: no issue is created on a journal that never saved "Theme".
  * - OJS3 ❓: S6 and S9 never read the order of "Latest Publications".
  * - OJS4 ❓: S2 never reads the journal's organization after the wizard's
@@ -52,10 +55,12 @@
  * changed on screen, as the scenarios do; S5's "Editorial Masthead" boxes
  * are the scenario's own steps. Pictures (the BMP "Logo" included), the
  * style sheet and the favicon are made in the test and uploaded on
- * screen. The "Date & Time" labels follow the browser's clock, pinned to the
- * spec's example (24 September 2026, 3:05 in the afternoon) on the
- * manager's page; the
- * public dates are the server's today. Signed-out reads run in a browser
+ * screen; S2's "big.png" is sized 1 MiB over the limit the page gives its
+ * upload box (the server's `upload_max_filesize`). The "Date & Time" labels
+ * follow the browser's clock, pinned to the spec's example (24 September
+ * 2026, 3:05 in the afternoon) on the manager's page; the public dates are
+ * the server's today, and Statistics is read on a page of its own whose
+ * clock is not pinned. Signed-out reads run in a browser
  * context with an empty storage state (patterns.md, parallel lesson 8);
  * each actor gets its own `asUser` context. Everything runs in the
  * parallel `ojs` project.
@@ -69,8 +74,11 @@ const {
     WebsiteSettings,
     SettingsWizard,
     PublicLook,
+    StatisticsDays,
     EditorialLook,
     disablePlugin,
+    lastThirtyDays,
+    dayMonthYear,
 } = require('../../../../shared/playwright/pages/AppearancePages.js');
 const {setPublishingMode} = require('../pages/SearchPages.js');
 const {nextServerSecond} = require('../../../../shared/playwright/support/order.js');
@@ -104,6 +112,7 @@ const REVIEWERS_NOTE =
     'Reviewers who completed a review in the previous calendar year will be credited in a standardized format to maintain uniformity and ensure easy discoverability in this section.';
 const REQUIRED = 'This field is required.';
 const AT_LEAST_ONE = 'This must be at least 1.';
+const RED = 'rgb(255, 0, 0)';
 const NOT_INTEGER = 'This is not a valid integer.';
 /** The browser clock of the "Date & Time" scenarios: the spec's example moment. */
 const EXAMPLE_MOMENT = new Date('2026-09-24T15:05:00');
@@ -453,6 +462,23 @@ test.describe('appearance & theming', () => {
         await home.reload();
         expect((await home.headerLook()).background).toBe('rgb(0, 0, 128)');
 
+        // A code without its "#": the header turns red (Rule 6).
+        await theme.typeColour('FF0000');
+        await theme.save();
+        await home.reload();
+        expect((await home.headerLook()).background).toBe(RED);
+
+        // The box emptied: "Saved", the box stays empty and the header stays
+        // red; reloaded, the box reads "#FF0000" (Rules 1, 6).
+        await theme.typeColour('');
+        await theme.save();
+        await expect(theme.colourBox).toHaveValue('');
+        await home.reload();
+        expect((await home.headerLook()).background).toBe(RED);
+        await settings.reload();
+        await expect(theme.colourBox).toBeVisible();
+        await expect(theme.colourBox).toHaveValue('#FF0000');
+
         // A file the favicon box does not take: refused in the box, nothing
         // sent; reloaded, "Favicon" is empty (Fields, "Advanced"; Rule 2).
         const uploads = countUploads(page);
@@ -460,6 +486,19 @@ test.describe('appearance & theming', () => {
         let favicon = advanced.favicon('en');
         expect(await favicon.dropRefused(PHOTO_JPG)).toBe(0);
         await expect(favicon.refusal).toHaveText(whole(WRONG_TYPE));
+        expect(uploads).toHaveLength(0);
+        await settings.reload();
+        advanced = await settings.open('advanced');
+        favicon = advanced.favicon('en');
+        await expect(favicon.uploadButton).toBeVisible();
+        await expect(favicon.preview).toHaveCount(0);
+
+        // A picture 1 MiB larger than the server takes (3 MiB where it takes
+        // 2 MiB): refused in the box with both sizes, nothing sent; reloaded,
+        // "Favicon" is empty (Fields, "A file refused in the box"; Rule 2).
+        const refused = await favicon.dropTooBig(png('big.png', 64, 64, 9));
+        expect(refused.sent).toBe(0);
+        await expect(favicon.refusalReading(refused.message)).toBeVisible();
         expect(uploads).toHaveLength(0);
         await settings.reload();
         advanced = await settings.open('advanced');
@@ -1162,6 +1201,22 @@ test.describe('appearance & theming', () => {
         await english.goto();
         await expect(visitor.locator('html')).toHaveAttribute('lang', /^en/);
         await expect(english.announcementDate).toHaveText(whole(`${d}/${m}/${y}`));
+
+        // The days on Statistics, on a page whose clock is not pinned: the
+        // chart opens with "Daily" chosen, its days in the saved "Date", the
+        // first one 31 days ago, the last one yesterday; the range above it
+        // keeps year-month-day (Rule 31).
+        const statistics = new StatisticsDays(await actorPage(asUser, manager), tag);
+        const range = lastThirtyDays();
+        await statistics.goto();
+        await expect(statistics.chartButton('Daily')).toHaveAttribute('aria-pressed', 'true');
+        await expect(statistics.chartButton('Monthly')).toHaveAttribute('aria-pressed', 'false');
+        await expect(statistics.range).toHaveText(`${range[0]} — ${range[30]}`);
+        await expect.poll(() => statistics.days()).toEqual(range.map(dayMonthYear));
+        await expect.poll(async () => (await statistics.daysWritten())[0]).toBe(dayMonthYear(range[0]));
+        const written = await statistics.daysWritten();
+        expect(written.length).toBeGreaterThan(1);
+        expect(range.map(dayMonthYear)).toEqual(expect.arrayContaining(written));
     });
 
     test('S8: a journal in two languages', async ({asUser, ojsApi, visitor}, testInfo) => {

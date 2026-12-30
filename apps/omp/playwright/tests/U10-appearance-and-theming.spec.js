@@ -19,8 +19,10 @@
  * - A5 🐞: S1 never opens the removed style sheet's address.
  * - A16 🐞: S3's BMP "Logo" refusal reads the form's foot alone, never what
  *   the box shows under it.
- * - A7, A8, A9 🐞: no test refuses a file through "Upload File", picks
- *   the "3:05PM" time or saves an empty "Custom".
+ * - A7 🐞: S2 loads the page again after each refused "Favicon" and never
+ *   reads the box or the tab's "Save" locked before that.
+ * - A8, A9 🐞: no test picks the "3:05PM" time or saves an empty "Custom".
+ * - A30 🐞: no test stores a colour of two or five digits.
  * - A31 🐞: S3 loads the page again after the saved removal of "Logo" and
  *   never presses "Restore Original" before that.
  * - A32 🐞: no test installs a theme built on "Default Theme" or unticks
@@ -33,6 +35,7 @@
  * - A2 ❓: every logo is saved with its "Alternate text".
  * - A14 ❓: S5 compares the masthead's headings with the list's order as
  *   read, never a fixed order between roles of one level.
+ * - A37 ❓: S7 reads no discussions list.
  *
  * Seeding: scenario endpoints only (footnote sc). Every scenario runs on its
  * own scratch press with a throwaway Press Manager (`u10s<n>omw…mg`), because
@@ -59,7 +62,11 @@
  * against the same read once they are saved. The "Date & Time" labels
  * follow the browser's clock, so S7 pins the manager's clock at today 15:05
  * and computes the expected strings from today (the server's day on this
- * machine). Everything runs in the parallel `omp` project.
+ * machine); the days on Statistics are the server's own (UTC), so S7 reads
+ * them on a page with the real clock and counts them from the real day.
+ * S2's "big.png" is dropped at 1 MiB over the limit the page gives its
+ * upload box (the server's `upload_max_filesize`).
+ * Everything runs in the parallel `omp` project.
  */
 const zlib = require('zlib');
 const {test: base, expect} = require('../support/fixtures.js');
@@ -68,7 +75,10 @@ const {
     SettingsWizard,
     PublicLook,
     EditorialLook,
+    StatisticsDays,
     disablePlugin,
+    lastThirtyDays,
+    dayMonthYear,
     WRONG_TYPE,
 } = require('../../../../shared/playwright/pages/AppearancePages.js');
 const {RolesTab} = require('../../../../shared/playwright/pages/ContextIdentityPages.js');
@@ -257,6 +267,7 @@ const FILES = {
         buffer: Buffer.from('/*\n * red-headings.css\n * U10 S1: a comment block first\n */\n:root {\n  --u10-accent: #ff0000;\n}\nh1, h2, h3, h4, h5, h6 { color: red; }\n'),
     },
     picture: {name: 'picture.png', mimeType: 'image/png', buffer: png(40, 30, [40, 160, 40])},
+    big: {name: 'big.png', mimeType: 'image/png', buffer: png(40, 30, [40, 40, 160])}, // padded over the server's limit at the drop (S2)
     icon: {name: 'icon.png', mimeType: 'image/png', buffer: png(32, 32, [0, 120, 0])},
     photo: {name: 'photo.jpg', mimeType: 'image/jpeg', buffer: JPEG},
     logo: {name: 'logo.png', mimeType: 'image/png', buffer: png(1600, 160, [200, 30, 30])},
@@ -456,6 +467,26 @@ test.describe('appearance & theming', () => {
         await home.reload();
         expect((await home.headerLook()).background).toBe('rgb(0, 0, 128)');
 
+        // A code without its "#", over "red": "Saved", and the header is
+        // red (Rule 6).
+        await theme.typeColour('FF0000');
+        await theme.save();
+        await home.reload();
+        expect((await home.headerLook()).background).toBe(RED);
+
+        // The box emptied: "Saved", the box stays empty and the header stays
+        // red; the page loaded again opens on "Theme" and the box reads the
+        // colour saved before (Rules 1, 6).
+        await theme.typeColour('');
+        await expect(theme.colourBox).toHaveValue('');
+        await theme.save();
+        await expect(theme.colourBox).toHaveValue('');
+        await home.reload();
+        expect((await home.headerLook()).background).toBe(RED);
+        await website.goto();
+        await expect(website.sideTab('theme')).toHaveAttribute('aria-selected', 'true');
+        await expect(theme.colourBox).toHaveValue(/^#FF0000$/i);
+
         // A file the favicon box does not take: refused in the box, nothing
         // sent; reloaded, "Favicon" is empty (Fields, "Advanced"; Rule 2).
         let advanced = await website.open('advanced');
@@ -466,6 +497,17 @@ test.describe('appearance & theming', () => {
         await favicon.expectUploadOffered(true);
         await expect(favicon.thumbnail).toHaveCount(0);
         await expect(favicon.refusal).toHaveCount(0);
+
+        // A picture larger than the server takes: refused in the box with
+        // both sizes, nothing sent; reloaded, "Favicon" is empty (Fields, "A
+        // file refused in the box"; Rule 2). Control for both refusals: the
+        // accepted "icon.png" below sends its upload.
+        const tooLarge = await favicon.dropTooBig(FILES.big);
+        expect(tooLarge.sent).toBe(0);
+        advanced = await openTab(website, 'advanced');
+        await favicon.expectUploadOffered(true);
+        await expect(favicon.thumbnail).toHaveCount(0);
+        await expect(favicon.refusalReading(tooLarge.message)).toHaveCount(0);
 
         // "Favicon": chosen and saved, the icon of the visitor's tab and of
         // the Press Manager's Dashboard (Rule 27); control: none before.
@@ -505,7 +547,7 @@ test.describe('appearance & theming', () => {
         await expect(appearance.colourBox).toHaveValue(/^#1B5E20$/i);
         await admin.reload();
         appearance = await wizard.openAppearance();
-        await expect(appearance.colourBox).toHaveValue(/^#000080$/i);
+        await expect(appearance.colourBox).toHaveValue(/^#FF0000$/i);
         expect(dialogs).toEqual([]);
 
         // Saved in the wizard: the visitor's header is dark green; the Press
@@ -1133,6 +1175,19 @@ test.describe('appearance & theming', () => {
         await english.goto();
         await expect(lang).toHaveAttribute('lang', /^en/);
         await expect(english.announcementDate).toHaveText(day.shortSlash);
+
+        // The days on Statistics › "Monographs", "Date" still saved as "24
+        // September 2026": the chart opens with "Daily" chosen and its days,
+        // from 31 days ago to yesterday, are in that pattern; the range above
+        // it keeps year-month-day (Rule 31; U64 Rules 7, 10).
+        const statistics = new StatisticsDays(await actorPage(asUser, manager), tag);
+        const range = lastThirtyDays();
+        await statistics.goto();
+        await expect(statistics.heading).toHaveText('Monographs');
+        await expect(statistics.chartButton('Daily')).toHaveAttribute('aria-pressed', 'true');
+        await expect(statistics.range).toHaveText(`${range[0]} — ${range[30]}`);
+        await expect.poll(() => statistics.days(), {timeout: T}).toEqual(range.map(dayMonthYear));
+        await expect.poll(async () => (await statistics.daysWritten())[0], {timeout: T}).toBe(dayMonthYear(range[0]));
     });
 
     test('S8: a press in two languages', async ({asUser, ompApi, visitor}, testInfo) => {

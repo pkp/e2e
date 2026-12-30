@@ -342,8 +342,8 @@ row's "Edit" (headed "Edit"), with "Save" and "Cancel" at its foot:
       ({name} being the block's name, "our-partners"), and at the top
       right "The form was not saved because 1 error(s) were encountered.
       Please correct these errors and try again."; nothing on the tab is
-      saved. The save goes through once the "Sidebar" list is changed,
-      which drops the block's place. <sup>h</sup> <sup>td25</sup>
+      saved. The save goes through once the "Sidebar" list is changed
+      there, which drops the block's place. <sup>h</sup> <sup>td25</sup>
 26. **An empty "Block Name".** "Save" with the "Block Name" box of the
     journal's primary language empty is refused under the box with "This
     field is required.", even with another language's box filled.
@@ -1275,8 +1275,10 @@ as before. Instead every save on Settings › Website › "Appearance" ›
 "Setup" (a new "Page Footer", say) is refused under "Sidebar" with "The
 our-partners block can not be found. Please make sure the plugin is
 installed and enabled.", although "Sidebar" no longer lists that block,
-and nothing on the tab is saved. The save goes through once the
-"Sidebar" list is changed (a box ticked or unticked, or a block moved);
+and nothing on the tab is saved. On a page left open since before the
+plugin was unticked, the block is still listed and "Save" is refused
+whether or not the list is changed. After a reload the save goes through
+once the "Sidebar" list is changed (a box ticked or unticked, or a block moved);
 that save also takes the block out of the stored sidebar without a
 word, so when the plugin is ticked again the block comes back unticked
 and stays out of the sidebar until the manager ticks it again. The same
@@ -1285,7 +1287,7 @@ holds for any block plugin turned off
 a placed custom block brings the same refusal with the plugin on
 ([A2](#a2)).
 Basis: probe, 2026-10-01; 2026-12-30. <sup>f-a15</sup>
-Report: refresh owed — the drive of 2026-12-30 on `main` (two runs per app) found a second way in, with the plugin on: `CustomBlockGridHandler::deleteCustomBlock()` leaves a deleted block's name in the stored "Sidebar" list, and every save of "Appearance" › "Setup" is refused with the same sentence, on the site's own tab too ([A2](#a2)); by its text the Proposed fix's filter in the two forms would cover it, not tried; no class or method changed (2026-12-30)
+Report: refresh owed — the drive of 2026-12-30 on `main` (two runs per app) found a second way in, with the plugin on: `CustomBlockGridHandler::deleteCustomBlock()` leaves a deleted block's name in the stored "Sidebar" list, and every save of "Appearance" › "Setup" is refused with the same sentence, on the site's own tab too ([A2](#a2)); by its text the Proposed fix's filter in the two forms would cover it, not tried; and a page left open since before the plugin was unticked refuses "Save" even with the list changed, until it is reloaded (*Appearance & theming* A4, the same report); no class or method changed (2026-12-30)
 
 <a id="a17"></a>
 **A17 — A dropped or pasted picture the site refuses stays in the text, embedded, and is saved** · 🐞 · low.

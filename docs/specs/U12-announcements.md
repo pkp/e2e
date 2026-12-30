@@ -350,7 +350,9 @@ discards the changes. <sup>g</sup>
     announcement's page, "…only on homepage and announcement page." on
     those and the home page, "…on all journal pages." everywhere. On a
     fresh journal, with no choice saved, the box appears on the home page
-    alone, while the hidden feed links a browser's feed reader looks for
+    alone, and only when it is opened at the journal's plain address: the
+    journal's name and "Home" lead to an address ending in "/index",
+    where the box is missing. The hidden feed links a browser's feed reader looks for
     sit on every page ⚠ [A16](#a16). A press and a preprint server install no
     announcement feed plugin. <sup>g</sup>
 19. **The programming interface.** The Announcements panel searches,
@@ -1310,12 +1312,15 @@ Basis: probe, 2026-10-03. <sup>f-a15</sup>
 <a id="a16"></a>
 **A16 — The browser's feed links do not follow the box until a choice is saved** {OJS} · ❓ · minor.
 On a journal where no "Display feed links…" choice has been saved, the
-sidebar box shows on the home page alone, but the hidden feed links a
+sidebar box shows on the home page alone, and there only at the
+journal's plain address, not at the one ending in "/index" that the
+journal's name and "Home" lead to; but the hidden feed links a
 browser's feed reader looks for (its "subscribe" button) sit on every
 page, About included; once a choice is saved the two agree.
 Question: should the browser links follow the box in the default state
 too? Lean: yes; a visitor's feed reader offers a subscription on pages
-that show no box. Basis: probe. <sup>f-a16</sup>
+that show no box. And should the box show at "/index" too? Lean: yes; it
+is the same page. Basis: probe. <sup>f-a16</sup>
 
 <a id="a17"></a>
 **A17 — A French-only short description printed on the English page** · ❓ · minor.
@@ -2534,7 +2539,10 @@ rel="alternate">` headers per `displayPage` (note g); with no setting saved
 they are added to every page. Live-probed 2026-09-17 (A16), OJS: `/about`
 carried the three announcement-feed discovery links and no box; after "…only
 on announcement page." was saved the home page carried neither and the
-Announcements page both.
+Announcements page both. Driven 2026-12-30, OJS, two runs: with no
+choice saved the box shows at the journal's plain address and not at
+"/index"; "…only on homepage and announcement page." shows it at both
+(kept script `shared/playwright/checks/U10/I1230/i1230.js`).
 
 <a id="fn-f-a17"></a>
 **f-a17 — A17 evidence.** First seen in the OJS suite's run of 2026-09-17

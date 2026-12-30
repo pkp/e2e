@@ -23,8 +23,9 @@
  *   labels in order, "Typography", "Colour", the boxes and choices.
  * - UploadBox — one upload box ("Logo", the thumbnail, "Homepage Image",
  *   the style sheet, "Favicon"): "Upload File" (the browser's file chooser),
- *   a dropped file, the preview, "Alternate text" and its guidance,
- *   "Remove", "Restore Original", the stored file's link, the refusal.
+ *   a dropped file (one of a wrong type, one larger than the server
+ *   takes), the preview, "Alternate text" and its guidance, "Remove",
+ *   "Restore Original", the stored file's link, the refusal.
  * - AppearanceSetupForm — "Appearance" › "Setup": the three picture boxes,
  *   "Page Footer", the "Sidebar" list.
  * - OrderableList — an orderable options list ("Sidebar", "Editorial
@@ -42,6 +43,9 @@
  *   search box and "Latest preprints" (getters added by the OPS suite).
  * - EditorialLook — an editorial screen's header colour, font, favicon and
  *   headings (the controls of Rules 4, 26, 27).
+ * - StatisticsDays — Statistics › "Articles" ("Monographs", "Preprints"),
+ *   U64's StatsPage with the days written under its chart;
+ *   lastThirtyDays() and dayMonthYear() give the days to compare with.
  * - disablePlugin() — Settings › Website › "Plugins": untick a plugin and
  *   confirm (U09's PluginsTab covers the rest of that tab).
  *
@@ -55,12 +59,18 @@ const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {SettingsForm} = require('./ContextIdentityPages.js');
 const {PublicChrome, whole} = require('./NavigationChromePages.js');
+const {StatsPage, utcDay} = require('./UsageStatsPages.js');
 const {waitForJQueryIdle} = require('../support/legacy.js');
 
 const T = 30_000;
 
 /** The refusal an upload box shows for a file of a type it does not take. */
 const WRONG_TYPE = "You can't upload files of this type.";
+
+/** The refusal an upload box shows for a file larger than the server takes, both sizes in whole MiB. */
+function tooBig(size, limit) {
+    return `File is too big (${size}MiB). Max filesize: ${limit}MiB.`;
+}
 
 /** Text with runs of white space collapsed. */
 function flat(text) {
@@ -234,12 +244,17 @@ class UploadBox extends BasePage {
         // the emptied box; the one a sighted user sees is outside the box's
         // screen-reader-only part.
         this.restoreButton = this.control.locator('button:not(.-screenReader button)').filter({hasText: /^\s*Restore Original\s*$/});
-        this.refusal = this.field.getByText(WRONG_TYPE, {exact: true});
+        this.refusal = this.refusalReading(WRONG_TYPE);
         // Dropzone's file previews in the box whose upload the page has
         // handled: dropzone marks one `dz-complete` right after its
         // `success` (or `error`) handlers ran, in the same task, and the
         // box's `success` is what puts the uploaded file into the form.
         this.handledUploads = this.dropzone.locator('.dz-preview.dz-complete');
+    }
+
+    /** The box's refusal by its words. */
+    refusalReading(message) {
+        return this.field.getByText(message, {exact: true});
     }
 
     /**
@@ -287,19 +302,23 @@ class UploadBox extends BasePage {
      * notes ccK3: a synthetic drop behaves like a real one).
      *
      * @param {{name: string, mimeType: string, buffer: Buffer}} file
+     * @param {{size?: number}} [options] `size`: the dropped file's size in
+     *   bytes, the file's own bytes followed by zeros (added in the page)
      */
-    async drop(file) {
+    async drop(file, {size = 0} = {}) {
         await expect(this.dropzone).toBeAttached({timeout: T});
         await this.dropzone.evaluate(
             (el, f) => {
-                const bytes = Uint8Array.from(atob(f.b64), (c) => c.charCodeAt(0));
+                const own = Uint8Array.from(atob(f.b64), (c) => c.charCodeAt(0));
+                const bytes = new Uint8Array(Math.max(own.length, f.size));
+                bytes.set(own);
                 const dt = new DataTransfer();
                 dt.items.add(new File([bytes], f.name, {type: f.mimeType}));
                 for (const type of ['dragenter', 'dragover', 'drop']) {
                     el.dispatchEvent(new DragEvent(type, {bubbles: true, cancelable: true, dataTransfer: dt}));
                 }
             },
-            {b64: file.buffer.toString('base64'), name: file.name, mimeType: file.mimeType}
+            {b64: file.buffer.toString('base64'), name: file.name, mimeType: file.mimeType, size}
         );
     }
 
@@ -309,20 +328,51 @@ class UploadBox extends BasePage {
      * sent" read).
      *
      * @param {{name: string, mimeType: string, buffer: Buffer}} file
+     * @param {{message?: string, size?: number}} [options] the refusal's
+     *   words, and the size to drop the file at (`drop()`)
      */
-    async dropRefused(file) {
+    async dropRefused(file, {message = WRONG_TYPE, size = 0} = {}) {
         const sent = [];
         const onRequest = (r) => {
             if (/\/temporaryFiles/.test(r.url())) sent.push(r.url());
         };
         this.page.on('request', onRequest);
         try {
-            await this.drop(file);
-            await expect(this.refusal).toBeVisible({timeout: T});
+            await this.drop(file, {size});
+            await expect(this.refusalReading(message)).toBeVisible({timeout: T});
         } finally {
             this.page.off('request', onRequest);
         }
         return sent.length;
+    }
+
+    /**
+     * The largest file the box takes, in whole MiB: the server's PHP
+     * `upload_max_filesize`, as the page handed it to the box.
+     */
+    async sizeLimit() {
+        await expect(this.dropzone).toBeAttached({timeout: T});
+        const limit = await this.dropzone.evaluate((el) => {
+            const holder = [el, ...el.querySelectorAll('*')].find((n) => n.dropzone) || el.closest('.dropzone');
+            return holder && holder.dropzone ? holder.dropzone.options.maxFilesize : null;
+        });
+        if (!Number.isInteger(limit) || limit < 1) throw new Error(`The upload box states no size limit (read: ${limit})`);
+        return limit;
+    }
+
+    /**
+     * Drop a picture 1 MiB larger than the server takes ("big.png", 3 MiB
+     * where the limit is 2 MiB): the picture given, padded with zeros.
+     * Waits for the box's refusal with both sizes and returns its words and
+     * how many uploads left the page meanwhile.
+     *
+     * @param {{name: string, mimeType: string, buffer: Buffer}} file
+     */
+    async dropTooBig(file) {
+        const limit = await this.sizeLimit();
+        const message = tooBig(limit + 1, limit);
+        const sent = await this.dropRefused(file, {message, size: (limit + 1) * 1024 * 1024});
+        return {sent, message};
     }
 
     /**
@@ -1124,6 +1174,73 @@ class PublicLook extends PublicChrome {
     }
 }
 
+/**
+ * The days Statistics opens on ("Last 30 days"), `YYYY-MM-DD`: from 31 days
+ * ago to yesterday by the server's real date (UTC), never a page's pinned
+ * clock.
+ */
+function lastThirtyDays() {
+    return Array.from({length: 31}, (_, i) => utcDay(31 - i));
+}
+
+/** A `YYYY-MM-DD` day in the "Date" choice "24 September 2026". */
+function dayMonthYear(iso) {
+    return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
+}
+
+/**
+ * Keep, on every canvas, the words of its last drawing in the order they
+ * were drawn: the chart writes its days with `fillText` and clears the whole
+ * canvas before each drawing.
+ */
+const KEEP_CANVAS_WORDS = () => {
+    const proto = CanvasRenderingContext2D.prototype;
+    const {fillText, clearRect} = proto;
+    proto.clearRect = function (x, y, w, h) {
+        if (x === 0 && y === 0 && w >= this.canvas.width && h >= this.canvas.height) this.canvas.drawnWords = [];
+        return clearRect.call(this, x, y, w, h);
+    };
+    proto.fillText = function (text, ...rest) {
+        (this.canvas.drawnWords = this.canvas.drawnWords || []).push(String(text));
+        return fillText.call(this, text, ...rest);
+    };
+};
+
+class StatisticsDays extends StatsPage {
+    /**
+     * Statistics › "Articles" ("Monographs", "Preprints") with the days
+     * under its chart. Open it on a page whose clock is not pinned: the
+     * range is the server's (`lastThirtyDays()`).
+     *
+     * @param {import('@playwright/test').Page} page
+     * @param {string} contextPath
+     */
+    constructor(page, contextPath) {
+        super(page, contextPath, 'articles');
+        this.canvas = page.locator('.pkpStats__graph canvas');
+    }
+
+    /** Type the page's address (the chart's words kept from its first drawing on). */
+    async goto() {
+        await this.page.addInitScript(KEEP_CANVAS_WORDS);
+        await super.goto();
+    }
+
+    /**
+     * The days written under the chart, left to right: the chart writes
+     * about every seventh one, starting with the first. (The chart's other
+     * words are the figures at its left.)
+     */
+    async daysWritten() {
+        return this.canvas.evaluate((c) => (c.drawnWords || []).filter((w) => /\p{L}/u.test(w)));
+    }
+
+    /** Every day of the chart, left to right, from its copy for screen readers. */
+    async days() {
+        return (await this.timeline()).map(([label]) => label);
+    }
+}
+
 class EditorialLook extends BasePage {
     /** The editorial screen's look: the top bar's colour, the text's font, the favicons, the headings' colours. */
     async read() {
@@ -1155,8 +1272,12 @@ module.exports = {
     WebsiteSettings,
     SettingsWizard,
     PublicLook,
+    StatisticsDays,
     EditorialLook,
     disablePlugin,
+    lastThirtyDays,
+    dayMonthYear,
+    tooBig,
     WRONG_TYPE,
     flat,
 };

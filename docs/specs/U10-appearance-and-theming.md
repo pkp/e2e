@@ -33,9 +33,13 @@ the Settings pages". On a press or a preprint server the Site
 Administrator opens them only through a manager-level role held there,
 and without one gets the access-denied page
 ([Journal identity & about pages](U07-journal-identity-and-about-pages.md#a1));
-on a journal, an administrator with no role there gets Settings ›
-Website under an "Error" window reading "The current role does not have
-access to this operation." ([Reader comments & moderation](U14-reader-comments-and-moderation.md#a9)).
+on a journal, an administrator whose only role there is Reader gets
+Settings › Website under an "Error" window reading "The current role does
+not have access to this operation." at every load; "OK" closes it, and
+the tabs behind it work
+([Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md#a22)).
+An administrator with no role at all in the journal gets the page without
+that window.
 A Site Administrator with no role in the journal still changes its theme
 from the Settings Wizard (Rule 34). Visitors need no account. <sup>a</sup>
 
@@ -81,25 +85,34 @@ Pressed before that reload, it brings back a "Logo", "Homepage Image" or
 "Favicon" whose file is gone: "Save" shows "Saved", but the public pages
 cannot show the picture ⚠ [A31](#a31).
 A picture that replaces a saved one arrives with an empty "Alternate
-text" box; saved as it is, the new picture has no description.
-A file of a type the box does not take is refused in the box ("You
-can't upload files of this type.") and nothing is sent; after a refusal
-made with "Upload File", that button and the
-tab's "Save" stay disabled ⚠ [A7](#a7). The refused file's empty frame
-holds a "Remove file" link that shows only under the pointer; pressing
-it brings "Upload File" back, but "Save" stays disabled ⚠ [A15](#a15).
-A picture the server refuses gets no message under its box
-⚠ [A16](#a16). One that is sent and then fails on the server (A16
-names the server and the size) leaves a red warning sign under the
-box. One of a type the box takes but the server does not (a BMP, for
-one) is sent, but the tab's "Save" is refused: "Saved" does not show,
-nothing (neither a warning sign nor text) appears under the box, and
-the form's foot reads "Please correct one error." with "Jump to next
-error". The box shows the refused picture until the page is
-reloaded; then it shows what was saved before (the earlier logo, or
-nothing), which the public pages kept throughout. A ".css" file is
-saved as the style sheet whatever it holds, an empty one too
-(Rule 26). An upload counts only once the tab is saved. <sup>d</sup> <sup>td3</sup>
+text" box; saved as it is, the new picture has no description. An
+upload counts only once the tab is saved. <sup>d</sup> <sup>td3</sup>
+
+**A file refused in the box.** An upload box refuses a file of a type it
+does not take ("You can't upload files of this type.") and a file larger
+than the server takes ("File is too big (3MiB). Max filesize: 2MiB.").
+Nothing is sent, and after either refusal, whether the file was chosen
+or dropped, the box's "Upload File" and the tab's "Save" stay disabled
+⚠ [A7](#a7). The refused file's empty frame holds a "Remove file" link
+that shows only under the pointer. Pressing it brings "Upload File" back.
+On the style sheet's box "Save" comes back too; on a picture's box it
+stays disabled ⚠ [A15](#a15). A ".css" file is saved as the style sheet
+whatever it holds, an empty one too (Rule 26). <sup>d</sup> <sup>td3</sup>
+
+**A picture the server refuses.** It gets no message under its box
+⚠ [A16](#a16). One that is sent and then fails on the server (one chosen
+after signing out in another tab, for one) leaves a red warning sign
+under the box. One of a type the box takes but the server does not (a
+BMP "Logo", for one) is sent, but the tab's "Save" is refused: "Saved"
+does not show, a notice reads "The form was not saved because 1 error(s)
+were encountered. Please correct these errors and try again.", and
+"Save" is then disabled. Nothing (neither a warning sign nor text)
+appears under the box, and the form's foot reads "Please correct one
+error." with "Jump to next error". The box shows the refused picture
+until the page is reloaded; then it shows what was saved before (the
+earlier logo, or nothing), which the public pages kept throughout.
+"Favicon" refuses a BMP in the box; there it is a JPEG whose name ends
+in ".png" that is sent and refused at "Save". <sup>d</sup> <sup>td3</sup>
 
 **"Theme"** (Settings › Website › "Appearance" › "Theme"; the page opens
 on this tab). On a journal the fields follow "Theme" in the order below; a
@@ -112,7 +125,7 @@ options", in that order. <sup>e</sup>
 |------------------|-----------|-------|
 | "Theme" | — | A list of the installed themes that are ticked on the Plugins list, under "New themes may be installed from the Plugins tab at the top of this page."; a stock install offers "Default Theme" alone (Rule 4) <sup>k</sup> |
 | "Typography" | no | Seven choices under "Choose a font combination that suits this journal." ("…this press.", "…this server."): "Noto Sans: A digital-native font designed by Google for extensive language support." (chosen on a new journal), "Noto Serif: A serif variant of Google's digital-native font.", "Noto Serif/Noto Sans: A complementary pairing with serif headings and sans-serif body text.", "Noto Sans/Noto Serif: A complementary pairing with sans-serif headings and serif body text.", "Lato: A popular modern sans-serif font.", "Lora: A wide-set serif font good for reading online.", "Lora/Open Sans: A complimentary pairing with serif headings and sans-serif body text." (Rule 5) <sup>e</sup> |
-| "Colour" | no | A colour picker with a box for the colour's code, under "Choose a colour for the header."; "#1E6292" on a new journal (Rule 6) <sup>e</sup> |
+| "Colour" | no | A colour picker with a box for the colour's code, under "Choose a colour for the header."; "#1E6292" on a new journal. The box is marked "HEX"; an arrow button beside it changes it to three boxes, "R", "G" and "B", then to "H", "S" and "L", then back, and a value typed in those sets the colour too (Rule 6) <sup>e</sup> |
 | "Journal Summary" ("Press Summary", "Server Summary") | no | One box, "Show the journal summary on the homepage." ("…the press summary…", "…the server summary…"), unticked on a new journal (Rule 7) <sup>e</sup> |
 | "Journal Content Organization" {OJS} | no | Three boxes under "Choose how your journal's content will be organized on the homepage.": "Include the current issue's table of contents", "Include recent most published articles" and "Include a listing of categories"; which are ticked on a journal that never saved the tab: Rule 10 [OJS1](#ojs1) <sup>e</sup> |
 | "Header Background Image" | no | One box, "Show the homepage image as the header background.", under "When a homepage image has been uploaded, display it in the background of the header instead of it's usual position on the homepage."; unticked on a new journal (Rule 8) <sup>e</sup> |
@@ -256,9 +269,8 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
    feature of their own, *The Eidos theme*. Further themes are
    installed and enabled as plugins
    ([Plugins management](U62-plugins-management.md)). A newly chosen
-   theme with its own home page shows it; a press and a preprint server
-   each kept the usual page in one try of two ⚠ [A25](#a25). Rules
-   5 to 10 describe the default theme's fields. <sup>k</sup> <sup>td10</sup>
+   theme with its own home page shows it at once. Rules 5 to 10 describe
+   the default theme's fields. <sup>k</sup> <sup>td10</sup>
 
 4a. **A theme that is switched off.** The journal's theme can be
     unticked or deleted on the Plugins list
@@ -300,14 +312,18 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
    to the second. The journal's name in the header, shown while no logo
    is set, takes the headings' font. <sup>l</sup> <sup>td11</sup>
 6. **"Colour".** After "Save", the header of every public page (the band
-   holding the logo or the journal's name and the primary menu) takes the
-   chosen colour on its next load; a browser that opened the journal's
-   pages before may show it late (Rule 6a). With a light colour chosen
-   in the box the header's text turns dark so it stays readable. A code
-   the colour box cannot read as a colour ("red", "#12345", or a
-   three-digit code such as "#fff") stays in the box but changes
-   nothing: "Save" shows "Saved" and keeps the colour chosen before.
-   A colour stored without the box: Rule 6b. <sup>l</sup> <sup>td11</sup>
+   holding the logo or the journal's name and the primary menu) takes
+   the chosen colour on its next load; a browser that opened the
+   journal's pages before may show it late (Rule 6a). With a light
+   colour chosen in the box the header's text turns dark so it stays
+   readable. A code typed without its "#" is taken ("FF0000" as
+   "#FF0000"). A code the colour box cannot read as a colour ("red",
+   "#12345", or a three-digit code such as "#fff") stays in the box but
+   changes nothing: "Save" shows "Saved" and keeps the colour chosen
+   before. An emptied box changes nothing either: "Save" shows "Saved",
+   the box stays empty until the page is loaded again, and it then shows
+   the colour chosen before. A colour stored without the box: Rule 6b.
+   <sup>l</sup> <sup>td11</sup>
 
 6a. **A browser that opened the journal before.** After a "Colour" save,
     a browser that never opened the journal's pages shows the new colour
@@ -331,16 +347,23 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
      the journal before the other journal's save still shows the old
      one on a reload at that moment. <sup>l</sup>
 
-6b. **A colour stored without the box.** A program can store the
-    header's colour through the REST API, without the colour box, and so
-    store codes the box never sends (Rule 6). What each does: <sup>l</sup>
+6b. **A colour stored without the box.** A program signed in as the
+    journal's Journal Manager can store the header's colour through the
+    REST API, and so store codes the colour box never sends (Rule 6):
+    `PUT /index.php/{journal path}/api/v1/contexts/{id}/theme` ({id} is 1
+    on the seeded journal), with the theme in use in `themePluginPath`
+    ("default" for "Default Theme") and the colour in `baseColour`. The
+    two go as JSON, from the manager's signed-in browser session; the
+    request to copy is in footnote [l](#fn-l). What each code does:
+    <sup>l</sup>
    - A light colour as three digits ("#fff", "#ff0") colours the header
      but leaves its text white ⚠ [A27](#a27). <sup>l</sup>
    - Two or five digits ("#12", "#12345") leave the header with no
      background, its white name and menu links unseen on the white page
-     ⚠ [A28](#a28); under another theme, one that works other shades
-     out of the header's colour, the public pages may lose their
-     styling altogether ⚠ [A30](#a30). <sup>l</sup>
+     ⚠ [A28](#a28). Under a theme that works other shades out of the
+     header's colour (none that PKP ships does; it takes one made for
+     the purpose), the public pages lose their styling altogether
+     ⚠ [A30](#a30). <sup>l</sup>
    - A colour sent as anything but text (a list, for one) fails with a
      server error and stores nothing ⚠ [A29](#a29). <sup>l</sup>
 
@@ -409,14 +432,16 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
     no issue, or assigned to an issue not yet published), the most
     recently submitted first, each shown as its article summary
     ([Article landing page & reading](U13-article-landing-page-and-reading.md))
-    ⚠ [OJS3](#ojs3); to a screen
-    reader each title is a heading of the section's own level
-    ⚠ [OJS6](#ojs6). Under the list "{from} - {to} of {total} items"
-    ("1 - 2 of 2 items"), and, with more
-    articles than "Items per page", page links: "<<" and "<" when not on
-    the first page, the page numbers (Rule 30), then ">" and ">>" when not
-    on the last. With no such article the section is absent. <sup>n</sup>
-    <sup>td17</sup>
+    ⚠ [OJS3](#ojs3); to a screen reader each title is a heading of the
+    section's own level ⚠ [OJS6](#ojs6). Under the list "{from} - {to}
+    of {total} items" ("1 - 2 of 2 items"), and, with more articles than
+    "Items per page", page links: "<<" and "<" when not on the first
+    page, the page numbers (Rule 30), then ">" and ">>" when not on the
+    last. Articles that share one stored submission date, as those
+    imported from a file can, come in no fixed order among themselves,
+    so paging can show one twice and leave another out
+    ([Import & export](U63-import-export.md#a24)). With no such article
+    the section is absent. <sup>n</sup> <sup>td17</sup>
 14. **"Current Issue"** {OJS}. Under this heading, the current issue's
     name ("Vol. 1 No. 2 (2014)"), its table of contents ([Issues](U50-issues.md)), and
     the link "View All Issues" to the archive. It shows while the journal
@@ -506,12 +531,14 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
     Block` ⚠ [A17](#a17). <sup>s</sup> <sup>td26</sup>
 24. **Placing.** After "Save", every ticked block shows, in the list's
     order, in the sidebar beside the content of every public page of the
-    journal; an unticked block shows nowhere. A block with nothing to
-    show adds nothing (the "Language Toggle Block" on a journal with one
-    interface language). With no block ticked the public pages have no
-    sidebar; the content keeps its width and stands in the middle of the
-    page. What each block holds belongs to the block's own feature:
-    <sup>s</sup> <sup>td26</sup>
+    journal; an unticked block shows nowhere. On which pages the
+    announcement feed's block {OJS} shows is that plugin's own choice
+    ([Announcements](U12-announcements.md), Rule 18). A block with
+    nothing to show adds nothing (the "Language Toggle Block" on a
+    journal with one interface language). With no block ticked the
+    public pages have no sidebar; the content keeps its width and stands
+    in the middle of the page. What each block holds belongs to the
+    block's own feature: <sup>s</sup> <sup>td26</sup>
 
     | Block | Described in |
     |---|---|
@@ -524,8 +551,9 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
     | "Subscription Block" {OJS} | [Subscriptions & open access control](U51-subscriptions.md) |
     | "Browse Block" (enabled on a new press) | [Catalog browse](U68-catalog-browse.md) |
 
-25. **A placed block whose plugin is disabled.** It leaves the sidebar and
-    the "Sidebar" list at once, and keeps its place: enabled again, it is
+25. **A placed block whose plugin is disabled.** It leaves the public
+    sidebar at once, and the "Sidebar" list the next time Settings ›
+    Website is loaded. It keeps its place: enabled again, it is
     back in its place, unless "Setup" was saved in between with a changed
     "Sidebar" list, which drops the place and brings it back unticked.
     Meanwhile, "Save" on "Setup" with the "Sidebar" list untouched is
@@ -538,23 +566,24 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
 **Style sheet and favicon**
 
 26. **The style sheet.** After "Save", the uploaded file is loaded on
-    every public page of the journal after the theme's own styles, so its
-    rules win over the theme's where they are as specific. A rule for
-    every heading turns red the home page's headings and, on an item's
-    page, its title and the heading "Abstract" ("Synopsis" on a book's
-    page); the headings "Published" ("Posted" on a preprint's page) and
-    "Versions" there keep the theme's grey. The
-    editorial screens do not load it. On a press the public pages load
-    the same file a second time, after every other style sheet, at an
-    address that stays the same when another file is saved
-    ⚠ [OMP3](#omp3). "Remove" and "Save" take it off the pages (on a
-    press, both loads), but the file itself stays where it was: the
-    "styleSheet.css" link "Advanced" showed before the removal still
-    opens it ⚠ [A5](#a5). <sup>t</sup>
-    <sup>td28</sup>
-27. **"Favicon".** Set, it is the icon in the browser's tab on every public
-    page and every editorial screen of the journal. Without one, the tab
-    shows the browser's own default icon. <sup>t</sup> <sup>td29</sup>
+    every public page of the journal after the theme's own styles, so
+    its rules win over the theme's where they are as specific. A rule
+    for every heading turns red the home page's headings and, on an
+    item's page, its title and the heading "Abstract" ("Synopsis" on a
+    book's page); the headings beside the item, "Published" ("Posted" on
+    a preprint's page), "Versions" and, on a journal {OJS}, "Section",
+    keep the theme's grey. The editorial screens do not load it. On a
+    press the public pages load the same file a second time, after every
+    other style sheet, at an address that stays the same when another
+    file is saved ⚠ [OMP3](#omp3). "Remove" and "Save" take it off the
+    pages (on a press, both loads), but the file itself stays where it
+    was: the "styleSheet.css" link "Advanced" showed before the removal
+    still opens it ⚠ [A5](#a5). <sup>t</sup> <sup>td28</sup>
+27. **"Favicon".** Set, it is the icon in the browser's tab on every
+    public page and every editorial screen of the journal. Without one,
+    the tab shows the application's own icon where the application is
+    installed at the root of its web address. <sup>t</sup>
+    <sup>td29</sup>
 
 **The masthead order**
 
@@ -562,21 +591,24 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
     enrollments" is ticked, the list holds every role of the journal
     whose "Consider role in masthead list" is ticked (Settings › Users &
     Roles › "Roles"; [Roles configuration](U54-roles-configuration.md)),
-    the Reviewer role excepted:
-    on a new journal "Journal editor", "Section editor" and "Editorial
-    Board Member" ("Press editor", "Series editor" and "Editorial Board
-    Member" on a press; "Moderator" and "Editorial Board Member" on a
-    preprint server). Until the tab is first saved, the list follows the
-    roles' permission levels, a newly ticked role included; roles of the
-    same level, such as a journal's "Copyeditor" and "Editorial Board
-    Member", stand in no fixed order among themselves ⚠ [A14](#a14).
-    Once the tab has been saved, a role ticked later joins at the end.
-    After "Save", the list's order is the order of the role headings on
-    the public "Editorial Masthead" and "Editorial History" pages
+    the Reviewer role excepted ("Internal Reviewer" and "External
+    Reviewer" on a press): on a new journal "Journal editor", "Section
+    editor" and "Editorial Board Member" ("Press editor", "Series
+    editor" and "Editorial Board Member" on a press; "Moderator" and
+    "Editorial Board Member" on a preprint server). Until the tab is
+    first saved, the list follows the roles' permission levels, a newly
+    ticked role included; roles of the same level, such as a journal's
+    "Copyeditor" and "Editorial Board Member", stand in no fixed order
+    among themselves ⚠ [A14](#a14). Once the tab has been saved, a role
+    ticked later joins at the end. A role of the saved list that is
+    unticked on "Roles" and ticked again keeps its place, unless
+    "Editorial Masthead" was saved in between: then it joins at the end
+    too. After "Save", the list's order is the order of the role
+    headings on the public "Editorial Masthead" and "Editorial History"
+    pages
     ([Journal identity & about pages](U07-journal-identity-and-about-pages.md),
     Rule 14a). The arrows' names for a screen reader: [A3](#a3). The
-    list in the French interface: Rule 36.
-    <sup>u</sup> <sup>td30</sup>
+    list in the French interface: Rule 36. <sup>u</sup> <sup>td30</sup>
 
 28a. **The list with the box unticked.** With "Present a masthead based
     on user enrollments" unticked, the list is not on the tab and neither
@@ -605,11 +637,16 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
     <sup>v</sup> <sup>td31</sup>
 30. **"Page links".** The most page numbers a list shows at once, on the
     lists that number their pages: the home page's "Latest Publications"
-    {OJS}, the Search page's results, a category's page on a journal
-    and a preprint server, and Settings › Users & Roles › "Roles". The
-    current page's number sits in the middle of them when there are pages
-    on both sides. The listing pages with "Previous" and "Next" do not
-    use it. <sup>v</sup> <sup>td32</sup>
+    {OJS}, the Search page's results, a category's page on a journal and
+    a preprint server, and Settings › Users & Roles › "Roles". Away from
+    the first and last pages, the current page's number sits in the
+    middle of an odd number of links (with 3, page 7 of 13 shows
+    "6 7 8"); with an even number, one more stands before it than after
+    it (with 4, page 7 shows "5 6 7 8"). The first pages show the first
+    links, as many as the number allows (with 3, pages 1 and 2 show
+    "1 2 3"; with 4, pages 1 to 3 show "1 2 3 4"). The last pages show
+    fewer links (with 4, page 13 shows "11 12 13"). The listing pages with
+    "Previous" and "Next" do not use it. <sup>v</sup> <sup>td32</sup>
 
 **Dates and times**
 
@@ -620,21 +657,41 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
       "Versions" list, an issue's date {OJS}, the date of each
       announcement ([Announcements](U12-announcements.md)), the dates in
       a preprint's summary {OPS}, and an article's date in the Search
-      page's results {OJS}.
+      page's results {OJS}. On the editorial screens: the date beside a
+      version's name in the menu of a submission's workflow ("Unassigned
+      version (30.12.2026)") and the "Start Date" of a role on Settings ›
+      Users & Roles › "Users"
+      ([Users management](U53-users-management.md)); on a journal and a
+      press {OJS OMP} also the workflow's file lists and a file's
+      "History", the reviewers' "Response due" and "Review due" dates, and
+      the dates in a submission's row on the Dashboard: on a review's
+      mark there ("Review Request declined on 01.11.2026") and in the
+      small window the mark opens ("The review was due on 01.11.2026.").
+    - "Date" on every app: the days under the chart on Statistics ›
+      "Articles" ("Monographs", "Preprints") while "Daily" is chosen
+      ("29 November 2026"); the date range above the chart keeps
+      year-month-day.
     - "Date" {OMP}: a book's "Published" date on its page and on its
       chapters' pages, and its date in the catalog's and the Search
       page's lists; the book's "Versions" list uses "Date (Short)".
     - "Date & Time (Short)": the date and time of a submission file's
       notes, a library file's "Date uploaded" and a discussion's
-      messages; on a journal {OJS}, also a reader comment's date on an
-      article's page under "Default Theme", and on the Comments page
-      once the comment is opened
+      messages; on a journal and a press {OJS OMP}, also the dates in a
+      reviewer's "History" window ("Request Sent: …") and in the window
+      of a completed review ("Review Submitted: …"); on a journal {OJS},
+      also the emails in the "Notifications" list of an author's
+      workflow, a reader comment's date on an article's page under
+      "Default Theme", and that date on the Comments page once the
+      comment is opened
       ([Reader comments & moderation](U14-reader-comments-and-moderation.md)).
     - "Date & Time" {OJS}: under the "Eidos" theme, the text shown on
       resting the mouse on a reader comment's date ("December 29, 2026 -
       07:36 AM"); the date itself reads as time passed
       ([The Eidos theme](U76-the-eidos-theme.md), Rule 37). No other
       page was found that prints it, on any app.
+    - No saved format: the "Activity" column of a discussions list
+      ([Tasks & discussions](U37-tasks-and-discussions.md#activity)),
+      whose dates always read like "2026-12-30" ⚠ [A37](#a37).
 32. **The two combined choices follow the others.** On the tab, choosing
     another "Date", "Date (Short)" or "Time" rewrites the ready choice of
     "Date & Time" or "Date & Time (Short)" to the new combination, and a
@@ -656,14 +713,16 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
     under "Custom" for "Date", "Date (Short)" or "Time", the ready choice
     of the combined group reads as bare codes ("jS M Y h:i A") until the
     page is loaded again or a listed date or time is chosen
-    ⚠ [A35](#a35). <sup>j</sup>
+    ⚠ [A35](#a35). Loaded again, it reads as today's date and time,
+    without the ordinal ending "S" stands for (Rule 33a). <sup>j</sup>
 
 33. **"Custom".** Choosing "Custom" and typing a pattern in its box
     ("d/m/Y") saves that pattern, and the dates print in it. A "Custom"
     left with an empty box saves no format, and the dates print in the
     installation's default for that group (Settings bullet 27). Under
     "Date (Short)" that save also leaves the editorial dates showing the
-    time without the date ⚠ [A9](#a9). <sup>j</sup> <sup>td35</sup>
+    time without the date, and under "Time" the date without the time
+    ⚠ [A9](#a9). <sup>j</sup> <sup>td35</sup>
 
 33a. **"S" in a "Custom" pattern.** A pattern holding "S", the English
     ordinal ending ("th" in "5th"), loses that ending on some editorial
@@ -704,8 +763,9 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
     Image") and "Advanced" (the style sheet, "Favicon") reads the English
     "Drop files here to upload", beside the French button "Téléverser un
     fichier" ⚠ [A12](#a12). A file the box refuses gets the English "You
-    can't upload files of this type.", and the "Remove file" link on the
-    refused file's frame is English too. <sup>td38</sup>
+    can't upload files of this type." or "File is too big (3MiB). Max
+    filesize: 2MiB.", and the "Remove file" link on the refused file's
+    frame is English too. <sup>td38</sup>
 
 36. **French: "Entête".** In the French interface the side tab
     "Editorial Masthead" reads "Entête", and the order list's description
@@ -728,11 +788,12 @@ September 2026 at 3:05 in the afternoon. <sup>j</sup> <sup>td7</sup>
   open to anyone at their address. "Remove" and "Save" delete a "Logo",
   "Homepage Image" or "Favicon" file. They keep the style sheet's file
   ([A5](#a5)) and the thumbnail's ⚠ [A20](#a20), which still open at
-  their old address. A new "Logo", thumbnail or "Homepage Image" saved
-  in place of one already there takes the old file's place at the same
-  address when both have the same file type (a PNG for a PNG). One of
-  another file type (a JPEG for a PNG) gets an address of its own, and
-  the old file stays, still opening at its old address ⚠ [A22](#a22).
+  their old address. A new "Logo", thumbnail, "Homepage Image" or
+  "Favicon" saved in place of one already there takes the old file's
+  place at the same address when both have the same file type (a PNG for
+  a PNG). One of another file type (a JPEG for a PNG) gets an address of
+  its own, and the old file stays, still opening at its old address
+  ⚠ [A22](#a22).
   <sup>d</sup>
 
 ## Settings that modify behavior
@@ -795,9 +856,15 @@ that change them.
 18. **"Additional Content"** (the same tab; empty). Set: Rule 19.
     <sup>m</sup>
 19. **"Cover Image Max Width", "Cover Image Max Height"** {OMP} (the same
-    tab; 106 and 100). Other sizes: every book's cover thumbnail is
-    remade at the new size when the tab is saved
-    ([Catalog management](U70-catalog-management.md)). <sup>h</sup>
+    tab; 106 and 100). Other sizes: every book's cover thumbnail
+    and every series' picture are remade at the new size when the tab is
+    saved, never larger than the picture uploaded
+    ([Catalog management](U70-catalog-management.md)). A published
+    book's thumbnail shows in the catalog, on its series' and category's
+    pages and on the book's own page; the series' picture shows on the
+    series' page. The thumbnail of a book not yet published is remade
+    too, as its file on the server shows (footnote [td4](#fn-td4)).
+    <sup>h</sup> <sup>td4</sup>
 20. **"Items per page"** (Settings › Website › "Setup" › "Lists"; 25).
     Another number: Rule 29. <sup>v</sup>
 21. **"Page links"** (the same tab; 10). Another number: Rule 30.
@@ -956,9 +1023,10 @@ passwords and the tooling recipe are in the footnote. <sup>sc</sup>
 2. **The fonts, the header's colour and the favicon, from the journal and from the Settings Wizard**
 
    Given: Journal Manager and the Site Administrator (their accounts in
-   footnote [sc](#fn-sc)), on a scratch journal, a visitor, signed out,
-   in a second browser, and two files: "icon.png", a PNG picture, and
-   "photo.jpg", a JPEG picture.
+   footnote [sc](#fn-sc)), on a scratch journal of an install whose
+   server takes files of up to 2 MiB, a visitor, signed out, in a second
+   browser, and three files: "icon.png", a small PNG picture,
+   "photo.jpg", a JPEG picture, and "big.png", a PNG picture of 3 MiB.
 
    - **Kept across side tabs**: on Settings › Website › "Appearance" ›
      "Theme" choose "Lora/Open Sans: A complimentary pairing with serif
@@ -966,9 +1034,13 @@ passwords and the tooling recipe are in the footnote. <sup>sc</sup>
      side tab "Setup" and come back to "Theme": the choice is still marked
      (Rule 2).
    - **"Typography"**: press "Save": "Saved". The visitor reloads the
-     home page: the journal's name in the header is in Lora and the text
-     in Open Sans; on a preprint server the heading "Latest preprints" is
-     in Lora too. The visitor opens "About the Journal" from the header's
+     home page (by hand, here and at every later reload of the visitor's
+     in this scenario: close every window of the visitor's and open the
+     page in a new private window, since a browser that already has the
+     journal's pages may keep the old colour for a while, Rule 6a): the
+     journal's name in the header is in Lora and the text in Open Sans;
+     on a preprint server the heading "Latest preprints" is in Lora too.
+     The visitor opens "About the Journal" from the header's
      "About" menu: its heading "About the Journal" is in Lora and the text
      in Open Sans (Rule 5).
    - **"Colour", light**: type "#FFFF00" in the colour box under
@@ -984,10 +1056,23 @@ passwords and the tooling recipe are in the footnote. <sup>sc</sup>
    - **A code the box cannot read**: type "red" in the colour box and
      press "Save": "Saved" shows, and the visitor's reloaded header stays
      navy blue (Rule 6).
+   - **A code without its "#"**: type "FF0000" over "red" in the colour
+     box and press "Save": "Saved" shows, and the visitor's reloaded
+     header is red (Rule 6).
+   - **The box emptied**: empty the colour box and press "Save": "Saved"
+     shows, the box stays empty, and the visitor's reloaded header stays
+     red. Reload the settings page, which opens on "Theme" again: the
+     colour box reads "#FF0000" (Rules 1, 6).
    - **A file the favicon box does not take**: open "Advanced" and drop
      "photo.jpg" on "Favicon": "You can't upload files of this type."
      shows in the box and nothing is sent. Reload the page and open
      "Advanced" again: "Favicon" is empty (Fields, "Advanced"; Rule 2).
+   - **A picture too large for the server**: drop "big.png" on the empty
+     "Favicon" box: "File is too big (3MiB). Max filesize: 2MiB." shows
+     in the box and nothing is sent. Reload the page, since the refused
+     file locks the box and the tab's "Save" [A7](#a7), and open
+     "Advanced" again: "Favicon" is empty (Fields, "A file refused in
+     the box"; Rule 2).
    - **"Favicon"**: press "Upload File" under "Favicon", choose
      "icon.png" and press "Save". The visitor reloads the home page: the
      browser tab's icon is "icon.png"; the Journal Manager's browser tab
@@ -1284,6 +1369,12 @@ passwords and the tooling recipe are in the footnote. <sup>sc</sup>
    - **"Custom"**: under "Date (Short)" choose "Custom", type "d/m/Y" in
      its box and press "Save". The visitor reloads the home page: the
      announcement's date reads "24/09/2026" (Rule 33).
+   - **The days on Statistics**: "Date" is still saved as "24 September
+     2026". Open Statistics › "Articles" ("Monographs", "Preprints"): the
+     chart opens with "Daily" chosen, and the first day written under it,
+     31 days ago, reads "24 August 2026"; the date range above the chart
+     reads "2026-08-24 — 2026-09-23" (Rule 31;
+     [Statistics — usage](U64-usage-statistics.md), Rules 7 and 10).
    - **Control**: before the first "Save", the visitor's home page gave
      the announcement's date as "2026-09-24" (Fields, "Date & Time";
      Rule 31).
@@ -1393,8 +1484,10 @@ Left out of the scenarios above, by reason:
   - a press category holding more books than "Items per page" showing page links, its page 2 listing the next book {OMP} (OMP2; the guard its issue report names) [report 2026-10-03]
 - **Rarely met**:
   - another "Date & Time (Short)" or "Date & Time" read on a reader comment's date, under "Default Theme" and under "Eidos" {OJS} (Rule 31)
+  - a role of the saved masthead list unticked on "Roles" and ticked again, its place kept (Rule 28)
 - **Nothing new to test**:
   - a role newly considered for the masthead on a preprint server, before and after the tab's first save {OPS} (Rule 28; Settings bullet 24)
+  - "Internal Reviewer" ticked for the masthead on a press {OMP}: kept off the list as "External Reviewer", ticked from the start, is in scenario 5 (Rule 28)
   - the Editor and the Production Editor on the same tabs: the same fields and saves as the Journal Manager in scenarios 1 to 10 (Actors row 1)
 - **Register carries it**:
   - A1 (a press's and a preprint server's homepage image without its description; Rule 18; scenario 3 marks it)
@@ -1402,14 +1495,14 @@ Left out of the scenarios above, by reason:
   - A3 (the ordering arrows' names for a screen reader; Rules 23, 28; scenario 4 marks it)
   - A4 ("Setup" refusing a save while a placed block's plugin is disabled; Rule 25; scenario 4 marks it)
   - A5 (the removed style sheet's file still opening at its address; Rule 26; scenario 1 marks it)
-  - A7 (a file refused through "Upload File" locking the box and the tab's "Save"; Fields, the upload boxes)
+  - A7 (a refused file, of a wrong type or too large, locking the box and the tab's "Save"; Fields, "A file refused in the box"; scenario 2 marks it)
   - A8 (the "3:05PM" time choice printed in lower case; Fields, "Date & Time")
-  - A9 (an empty "Custom" under "Date (Short)" leaving the editorial dates without the date; Rule 33)
+  - A9 (an empty "Custom" under "Date (Short)" leaving the editorial dates without the date, one under "Time" without the time; Rule 33)
   - A10 (a browser that opened the journal before keeping the old header colour after a "Colour" save; Rule 6a)
   - A11 (the French "Entête" description naming a journal on a press and a preprint server; Rule 36)
   - A12 (the French upload boxes' drop area, refusal and "Remove file" in English; Rule 35)
   - A13 (the default French date in the English word order {OMP}; Rules 3a, 3b; scenarios 7 and 8 mark it)
-  - A14 (roles of the same level changing places on "Editorial Masthead" before its first save; Rule 28)
+  - A14 (roles of the same level in no set order on "Editorial Masthead" before its first save; Rule 28)
   - A15 (the refused file's hidden "Remove file" leaving "Save" disabled; Fields, the upload boxes)
   - A16 (a "Logo" the server fails on, the box left with a warning sign and no message; Fields, the upload boxes; scenario 3 marks it)
   - A17 (a "Sidebar" block whose label holds a double quote or "&", its arrows' names carrying HTML code; Rule 23)
@@ -1419,18 +1512,18 @@ Left out of the scenarios above, by reason:
   - A22 (a logo, thumbnail or homepage image replaced by one of another file type, the old file still opening at its address; Side effects)
   - A23 (a journal's theme switched off, a programming-interface read of it refused with its placeholder unfilled; Rule 4a)
   - A24 (the site's "Default Theme" switched off, a programming-interface read of the site's theme failing with a server error; Rule 4a)
-  - A25 (a chosen theme's home page shown once in two tries on a press or preprint server; Rule 4)
   - A26 (the theme in use unticked, "Save" under "Theme" failing with a server error, on a journal and on the site; Rule 4b)
   - A27 (a light colour stored as a three-digit code through the REST API, the header's text left white; Rule 6b)
   - A28 (a colour stored as two or five digits through the REST API, the header left without a background; Rule 6b)
   - A29 (a theme save through the REST API with the colour sent as a list, failing with a server error; Rule 6b)
-  - A30 (a two- or five-digit colour under a theme that works other shades out of it, the public pages possibly unstyled; Rule 6b)
+  - A30 (a two- or five-digit colour under a theme that works other shades out of it, the public pages unstyled; Rule 6b)
   - A31 ("Restore Original" pressed after a removed logo, homepage image or favicon was saved, the picture's file gone; Fields, the upload boxes)
   - A32 (a theme built on "Default Theme" in use while "Default Theme" is unticked, the public pages unstyled; Rule 4c)
   - A33 ("Journal Summary" ticked with no summary typed, the heading alone on the home page; Rule 7)
   - A34 (a combined group's ready choice pressed after a date or time change, the old combination stored; Rule 32a)
   - A35 (the ready combined choices written as codes after a typed pattern; Rule 32b)
   - A36 (a French "Custom" pattern with words, an announcement's date in English; Rule 33b)
+  - A37 (the "Activity" dates of a discussions list keeping year-month-day whatever is saved; Rule 31)
   - OJS2 (a first issue created on a journal that never saved "Theme", the home page switching by itself {OJS}; Rule 10)
   - OJS3 (a published issue's articles absent from "Latest Publications", the list ordered by submission {OJS}; Rule 13)
   - OJS4 (the Settings Wizard showing another organization for a journal with no issue {OJS}; Rule 34; scenario 2 marks it)
@@ -1440,11 +1533,11 @@ Left out of the scenarios above, by reason:
   - OMP2 (a press's category page longer than "Items per page" {OMP}; Rule 29)
   - OMP3 (a press's public pages loading its style sheet a second time, at an address that stays the same when another sheet is saved {OMP}; Rule 26)
 - **No seed**:
-  - another theme on a press and a preprint server: a test install has "Default Theme" alone {OMP OPS} (Rule 4; Settings bullet 1)
+  - another theme on a press and a preprint server, one with its own home page included: a test install has "Default Theme" alone {OMP OPS} (Rule 4; Settings bullet 1)
   - the installation's default formats changed: only its configuration file sets them (Settings bullet 27)
 - **Owned by another feature**:
   - the Section Editor, the Assistant, the Author, the Reviewer and the Reader kept out of the Settings pages (Actors preamble; [Journal identity & about pages](U07-journal-identity-and-about-pages.md) scenario 2)
-  - a Site Administrator with no role in the journal on Settings › Website: the access-denied page on a press and a preprint server, the "Error" window on a journal (Actors preamble; [Journal identity & about pages](U07-journal-identity-and-about-pages.md#a1), [Reader comments & moderation](U14-reader-comments-and-moderation.md#a9))
+  - a Site Administrator without a manager-level role on Settings › Website: the access-denied page on a press and a preprint server, the "Error" window for one with the Reader role alone on a journal (Actors preamble; [Journal identity & about pages](U07-journal-identity-and-about-pages.md#a1), [Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md#a22))
   - a signed-out visitor on a journal that requires visitors to sign in, or that is not enabled, getting the Login page (Actors row 3; [Journal identity & about pages](U07-journal-identity-and-about-pages.md), Rule 22)
   - a change left unsaved, gone without a question once the page is left (Rule 2; [Journal identity & about pages](U07-journal-identity-and-about-pages.md), Rule 5)
   - "Usage statistics display options" on a chart: the "Downloads" section of an article's, a book's and a preprint's page (Rule 9; Settings bullet 7; [Article landing page & reading](U13-article-landing-page-and-reading.md) scenario 7, [Monograph landing page](U69-monograph-landing-page.md) scenario 2)
@@ -1459,14 +1552,14 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-09-24; A10–A12
-2026-09-28; A13, A14 2026-09-29; A15–A20 2026-10-05; A21 2026-10-14; A22 2026-10-21; A23–A26 2026-10-23; OMP3 2026-11-04; A27 2026-12-08; A28–A30 2026-12-09; A31–A36 2026-12-29), unreviewed unless an entry notes
+2026-09-28; A13, A14 2026-09-29; A15–A20 2026-10-05; A21 2026-10-14; A22 2026-10-21; A23–A26 2026-10-23; OMP3 2026-11-04; A27 2026-12-08; A28–A30 2026-12-09; A31–A36 2026-12-29; A37 2026-12-30), unreviewed unless an entry notes
 otherwise; the team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
 | [A1](#a1) | A press's and a preprint server's homepage image never carries the "Alternate text" the manager typed | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [A3](#a3) | Screen readers misname the masthead's up arrows and every Sidebar box; clicking a role's name moves it | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
-| [A4](#a4) | "Setup" refuses every save while a placed block's plugin is disabled, though "Sidebar" no longer shows the block | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
+| [A4](#a4) | "Setup" refuses to save over a placed block whose plugin is off | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A5](#a5) | A removed journal or site style sheet stops loading but stays online at its old address | 🐞 | low | issues (claude), 2026-10-06 — re-verified |
 | [A7](#a7) | After a settings upload box refuses a file, its "Upload File" and the tab's "Save" stay disabled | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [A8](#a8) | The "3:05PM" time choice prints most times as "3:05pm", some as "3:05PM" | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
@@ -1485,6 +1578,7 @@ otherwise; the team settles them on spec review.
 | [A27](#a27) | A light "Colour" stored as three digits leaves the header's text white on every public page | 🐞 | minor | — |
 | [A28](#a28) | A "Colour" stored as two or five digits leaves every public page's header without a background, its name and menu unseen | 🐞 | low | issues (claude), 2026-12-22 — re-verified |
 | [A29](#a29) | A theme save that sends the colour as anything but text fails with a server error | 🐞 | low · crash: server | issues (claude), 2026-12-22 — re-verified |
+| [A30](#a30) | Under a theme that works other shades out of the header's colour, a colour stored as two or five digits leaves the public pages unstyled | 🐞 | latent · crash: server | — |
 | [A31](#a31) | "Restore Original" pressed after a removal was saved brings back a logo, homepage image or favicon whose file is gone | 🐞 | user-visible | — |
 | [A32](#a32) | Unticking "Default Theme" leaves every public page unstyled under a theme built on it, and no screen says why | 🐞 | user-visible | — |
 | [A33](#a33) | "Journal Summary" ticked with no summary typed puts a bare "About the Journal" heading on the home page | 🐞 | minor | — |
@@ -1497,10 +1591,9 @@ otherwise; the team settles them on spec review.
 | [A2](#a2) | A logo saved without alternate text leaves the header's home link without a name | ❓ | minor | — |
 | [A10](#a10) | A saved "Colour" does not reach a browser that has already opened the journal | ❓ | user-visible | — |
 | [A13](#a13) | Until a French "Date" is saved, a press's French pages write a book's date in the English order ("mars 5, 2024") | ❓ | minor | — |
-| [A14](#a14) | Before "Editorial Masthead" is first saved, roles of the same level change places between openings of the tab | ❓ | minor | — |
+| [A14](#a14) | Before "Editorial Masthead" is first saved, roles of the same level stand in one order on some journals and presses, in another on others | ❓ | minor | — |
 | [A19](#a19) | In French (Canada), the same time reads "a.m." on a discussion's messages and "AM" on a library file | ❓ | minor | — |
-| [A25](#a25) | On a press and a preprint server, a newly chosen theme's own home page did not show in one of two tries | ❓ | user-visible | — |
-| [A30](#a30) | Under a theme that works other shades out of the header's colour, a colour stored as two or five digits may leave the public pages unstyled | ❓ | latent | — |
+| [A37](#a37) | A discussions list's "Activity" dates ignore the journal's date formats | ❓ | minor | — |
 | [OJS2](#ojs2) | A journal's home page switches from its recent articles to an empty current-issue section when the first issue is created | ❓ | user-visible | — |
 | [OJS3](#ojs3) | "Include recent most published articles" lists only articles outside a published issue, by submission date | ❓ | minor | — |
 | [OJS4](#ojs4) | The Settings Wizard shows the current issue's table of contents ticked for a journal with no issue, and a save there stores it | ❓ | minor | — |
@@ -1547,30 +1640,35 @@ box is announced as "{block} Increase position of {block} Decrease
 position of {block}" instead of the block's name alone.
 
 For sighted managers, parts of each row pass their clicks to the wrong
-control. A click on a role's name in the "Editorial Masthead" list moves
-that role up one place. A click on a block's drag handle, without
-dragging, ticks or unticks the block's box.
+control. A click on a role's name in the "Editorial Masthead" list, or on
+its drag handle without dragging, moves that role up one place. A click
+on a block's drag handle, without dragging, ticks or unticks the block's
+box.
 
 The masthead list shows while "Present a masthead based on user
 enrollments" is ticked, as it is on a new journal, press or preprint
 server, and the site-wide "Sidebar" list has the same fault. Basis:
-probe, 2026-10-03. <sup>f-a3</sup>
+probe, 2026-12-30. <sup>f-a3</sup>
+Report: refresh owed — driven 2026-12-30 (OJS, OMP, OPS): a click on a masthead row's drag handle, without dragging, moves the role up one place as a click on its name does; the report's Summary names the role's name alone and its Observed has the handle as read in the code; no class or method the report names is touched (2026-12-30)
 
 <a id="a4"></a>
 **A4 — "Setup" refuses to save over a placed block whose plugin is off** · 🐞 · medium.
 A manager who turns off a block's plugin while the block is placed in
-the sidebar (a block plugin such as "Language Toggle Block"), then
-saves any change on "Setup" (a new "Page Footer", say), is refused
-under "Sidebar" with "The {name} block can not be found. Please make
-sure the plugin is installed and enabled.", although "Sidebar" no
-longer shows the block, and nothing on the tab is saved. {name} is the
-block's internal name ("languagetoggleblockplugin"). The save goes
-through once the "Sidebar" list is changed (a box ticked or unticked,
-or a block moved); that save also takes the block out of the stored
-sidebar without a word, so when the plugin is turned on again the
+the sidebar (a block plugin such as "Language Toggle Block"), then saves
+any change on "Setup" (a new "Page Footer", say), is refused under
+"Sidebar" with "The {name} block can not be found. Please make sure the
+plugin is installed and enabled.", and nothing on the tab is saved.
+{name} is the block's internal name ("languagetoggleblockplugin"). On a
+page left open since before the plugin was turned off, "Sidebar" still
+lists the block, and "Save" is refused whether or not the list is
+changed. Once the page is loaded again the block is off the list, and
+the save goes through as soon as the list is changed (a box ticked or
+unticked, or a block moved). That save also takes the block out of the
+stored sidebar without a word, so when the plugin is turned on again the
 block comes back unticked. The same holds for a custom block
-([Custom pages & blocks](U09-custom-pages-and-blocks.md#a15)).
-Basis: probe, 2026-10-01. <sup>f-a4</sup>
+([Custom pages & blocks](U09-custom-pages-and-blocks.md#a15)). Basis:
+probe, 2026-12-30. <sup>f-a4</sup>
+Report: refresh owed — driven 2026-12-30 (OJS, OMP, OPS): the report's Summary ("although "Sidebar" no longer lists that block") holds only once Settings › Website is loaded again; a page left open still lists the block and refuses "Save" even after the list is changed, so the Way round needs the page loaded again first; no class or method the report names is touched (2026-12-30)
 
 <a id="a5"></a>
 **A5 — A removed journal or site style sheet stops loading but stays online at its old address** · 🐞 · low.
@@ -1594,20 +1692,25 @@ are deleted as they should be. Basis: probe, 2026-10-06. <sup>f-a5</sup>
 
 <a id="a7"></a>
 **A7 — After a settings upload box refuses a file, its "Upload File" and the tab's "Save" stay disabled** · 🐞 · medium.
-A manager who picks a ".pdf" for "Logo" with "Upload File" sees "You
-can't upload files of this type." in the box and expects to pick another
-file. Instead the box keeps an empty frame with no visible "Remove". Its
-"Upload File" is disabled, and so is the tab's "Save", and the form's
-foot reads:
+A manager who gives "Logo" a ".pdf", picked with "Upload File" or
+dropped on the box, sees "You can't upload files of this type." and
+expects to pick another file. Instead the box keeps an empty frame with
+no visible "Remove". Its "Upload File" is disabled, and so is the tab's
+"Save". The form's foot shows "Please correct one error." and "Jump to
+next error"; between the two, only a screen reader gets "Go to Logo: You
+can't upload files of this type."
 
-"Please correct one error. Go to Logo: You can't upload files of this
-type. Jump to next error"
+A picture larger than the server takes ("File is too big (3MiB). Max
+filesize: 2MiB.") locks the box the same way.
 
-Only a file of the right type dragged onto the box turns both back on. A
-manager who never drags a file has to reload the page, losing every
-other unsaved change on the tab. "Favicon" and the style sheet behave
-the same, as does every upload box of the settings and publication forms
-when it refuses a file. Basis: probe, 2026-10-03. <sup>f-a7</sup>
+Only a file the box takes, dragged onto it, turns both back on; on the
+style sheet's box the refused file's hidden "Remove file" does so too
+([A15](#a15)). A manager who finds neither has to reload the page, losing
+every other unsaved change on the tab. "Favicon" and the style sheet
+behave the same, as does every upload box of the settings and
+publication forms when it refuses a file. Basis: probe, 2026-12-30.
+<sup>f-a7</sup>
+Report: refresh owed — driven 2026-12-30 (OJS, OMP, OPS): a picture over the size limit locks the box too ("File is too big (3MiB). Max filesize: 2MiB."), on a publication's "Cover Image" as well; a refused file that was dropped does the same as one picked; and on the style sheet's box "Remove file" gives "Save" back; the Summary, Impact, Reach and Way round have none of the three; no class or method the report names is touched (2026-12-30); the report (Summary and steps) quotes the form's foot as one visible text, where the screen shows "Please correct one error." and "Jump to next error" and only a screen reader gets the "Go to Logo: …" sentence (ui-library `FormErrors.vue`; read in the code)
 
 <a id="a8"></a>
 **A8 — The "3:05PM" time choice prints most times as "3:05pm", some as "3:05PM"** · 🐞 · low.
@@ -1638,8 +1741,14 @@ touched, to the time alone.
 From then on every editorial timestamp that uses "Date & Time (Short)"
 shows no date: a discussion message reads "11:58 AM" instead of
 "2026-10-02 11:58 AM". Nothing on the page says so, and choosing another
-"Date (Short)" does not bring the date back. Basis: probe, 2026-10-03.
+"Date (Short)" does not bring the date back.
+
+An empty "Custom" under "Time" does it the other way round: a library
+file's "Date uploaded" and a discussion's messages show the date without
+the time ("2026-11-01"), and after a reload "Date & Time (Short)" stands
+on "Custom" with "Y-m-d" in its box. Basis: probe, 2026-12-30.
 <sup>f-a9</sup>
+Report: refresh owed — driven 2026-12-30 (OJS, OMP, OPS): an empty "Custom" under "Time" takes the time off the same editorial dates; the title, Summary, Impact and Steps cover "Date (Short)" alone; no class or method the report names is touched (2026-12-30)
 
 <a id="a10"></a>
 **A10 — A saved "Colour" does not reach a browser that has already opened the journal** · ❓ · user-visible.
@@ -1686,17 +1795,20 @@ A manager working in French expects the upload boxes in French, as their
 button "Téléverser un fichier" is. The drop area of every upload box on
 "Setup" and "Advanced" reads "Drop files here to upload" in English.
 
-A file the box refuses gets the English message "You can't upload files
-of this type.", and the "Remove file" link on the refused file's frame
-is English too.
+A file the box refuses gets an English message, "You can't upload files
+of this type." or, for one that is too large, "File is too big (3MiB).
+Max filesize: 2MiB.", and the "Remove file" link on the refused file's
+frame is English too.
 
 The same holds for every interface language other than English, and for
 every upload box built on the same component: the pictures of
 announcements, categories, highlights, the site's appearance settings,
-an article's or preprint's cover image and a book's cover. The
-submission wizard's file upload shows the same English drop text while a
-file is dragged over it, and the same English refusals. Basis: probe,
-2026-10-03. <sup>f-a12</sup>
+an article's or preprint's cover image and a book's cover. On a journal
+and a press the submission wizard's file upload shows the same English
+drop text while a file is dragged over it, and the same English
+refusals; a preprint server's wizard has no such upload. Basis: probe,
+2026-12-30. <sup>f-a12</sup>
+Report: refresh owed — driven 2026-12-30 (OJS, OMP, OPS): the refusal of a file that is too large is a third English text ("File is too big (3MiB). Max filesize: 2MiB."), and a preprint server's submission wizard has no drop area on "Upload Files", so the Summary's wizard sentence and the Impact's "authors in the submission wizard" are a journal's and a press's; no class or method the report names is touched (2026-12-30)
 
 <a id="a13"></a>
 **A13 — The default French date keeps the English word order** · ❓ · minor.
@@ -1713,17 +1825,18 @@ book until a manager who knows the tab changes it. Basis: probe.
 <sup>f-a13</sup>
 
 <a id="a14"></a>
-**A14 — Roles of one level change places before the masthead order is first saved** · ❓ · minor.
+**A14 — Roles of one level have no set order before the masthead order is first saved** · ❓ · minor.
 Until "Editorial Masthead" is first saved, its list follows the roles'
-permission levels, and a manager expects it in the same order at every
-opening. Roles of the same level have no set order between them:
-"Copyeditor" stood above "Editorial Board Member" on one journal and
-below it on another, and on one journal the two changed places between
-two openings of the tab with nothing saved in between. A press kept
-"Copyeditor" above "Editorial Board Member" each time. Question: should
-the list have one order before its first save? Lean: yes, a minor
-defect; a list that reorders itself between visits reads as a change
-nobody made. Basis: probe. <sup>f-a14</sup>
+permission levels, and a manager expects the same roles in the same
+order on every journal. Roles of the same level have no set order
+between them: on most new journals and presses "Copyeditor" stands above
+"Editorial Board Member", on some below it. The public masthead follows.
+Once, on one journal, the two changed places between two openings of the
+tab with nothing saved in between; dozens of later openings kept their
+order. Question: should the list have one order before its first save?
+Lean: yes, a minor defect; two journals set up alike should not list,
+and print, the same roles differently.
+Basis: probe, 2026-12-30. <sup>f-a14</sup>
 
 <a id="a15"></a>
 **A15 — After a refused logo, removing it with the hidden "Remove file" still leaves the tab's "Save" disabled** · 🐞 · low.
@@ -1763,19 +1876,22 @@ image. A file of the wrong type is refused in the browser before it is
 sent, and its message shows.
 
 A picture the box takes but the server does not store (an SVG or BMP
-"Logo" or "Homepage Image": any type but PNG, JPEG, GIF, WebP or
-ICO, or a picture whose file name's ending does not match its
-contents) is refused when the tab is saved, for another reason, and
-its message is dropped too: no text under the box, only "Please
-correct one error." at the form's foot, and the message ("There was
-an error uploading this image.") is read out only by a screen reader,
-after "Go to Logo:" ("Go to Homepage Image:"). The same holds for the
-context's thumbnail and favicon, the site's logo and a publication's
-cover image. A picture the server accepts, saved in the same "Save"
-(a PNG "Homepage Image" beside a refused logo), is lost with it: once
-the logo is replaced, the next "Save" is refused with "The file you
-uploaded could not be found. Please try to upload it again." under
-"Homepage Image", and the picture has to be chosen again.
+"Logo" or "Homepage Image": any type but PNG, JPEG, GIF, WebP or ICO, or
+a picture whose file name's ending does not match its contents) is
+refused when the tab is saved, for another reason, and its message is
+dropped too: no text under the box, only "Please correct one error." at
+the form's foot, and the message ("There was an error uploading this
+image.") is read out only by a screen reader, after "Go to Logo:" ("Go
+to Homepage Image:"). The notice that shows beside it says only that the
+form was not saved (Fields, "A picture the server refuses"). The same
+holds for the context's thumbnail, the site's logo and a publication's
+cover image. "Favicon" refuses a BMP in the box, with a message; a JPEG
+whose name ends in ".png" is sent and refused at "Save" as the others
+are. A picture the server accepts, saved in the same "Save" (a PNG
+"Homepage Image" beside a refused logo), is lost with it: once the logo
+is replaced, the next "Save" is refused with "The file you uploaded
+could not be found. Please try to upload it again." under "Homepage
+Image", and the picture has to be chosen again.
 
 The refusal walked here takes a server whose PHP limits
 `upload_max_filesize` and `post_max_size` are equal, and a picture of
@@ -1783,8 +1899,13 @@ exactly that size: the box's own size check lets it through and PHP
 refuses the request.
 ([Submission files](U36-submission-files.md#a21) describes why such a
 picture is sent at all; the disabled controls are [A7](#a7)'s.)
-Basis: probe, 2026-10-20. <sup>f-a16</sup>
-Report: refresh owed — it says a category's image is stored, not checked; its contents are checked, only its file name is not (2026-12-25)
+
+The same happens on any server to a manager who has signed out in
+another tab: a picture chosen then leaves the warning sign alone, and
+the answer "The form could not be submitted. You may have been logged
+out. Please reload the page and try again." is never shown.
+Basis: probe, 2026-12-30. <sup>f-a16</sup>
+Report: refresh owed — it says a category's image is stored, not checked; its contents are checked, only its file name is not (2026-12-25). Driven 2026-12-30 (OJS, OMP, OPS), for both reports: in pkp-e2e#937 a picture chosen after signing out in another tab is now walked, on every settings box, and the dropped message is "The form could not be submitted. You may have been logged out. Please reload the page and try again.", not the Impact's "You are not authorized to access the requested resource."; in pkp-e2e#1029 a notice also shows ("The form was not saved because 1 error(s) were encountered. Please correct these errors and try again."), and "Favicon" refuses a BMP in the box, so only a picture whose ending does not match its contents reaches its "Save"; no class or method either report names is touched (2026-12-30)
 
 <a id="a17"></a>
 **A17 — Screen readers hear "&quot;" or "&#039;" in the Sidebar arrows of a block named with a quote or apostrophe** · 🐞 · low.
@@ -1818,8 +1939,10 @@ discussion's messages read "17 Oct 2026 09:58", without the ending. With
 submission's workflow reads "17 Oct 2026" right under the version label
 "Unassigned version (17th Oct 2026)". The ending goes missing on the
 lists the browser draws: discussion messages, the workflow's file lists,
-the reviewer list's due dates, the editorial dashboard and the emails
-list in an author's workflow. Pages the server draws keep it: the
+the reviewer list's due dates, the window of a completed review, the
+editorial dashboard, the "Start Date" of a role on Settings › Users &
+Roles › "Users", the emails list in an author's workflow and the ready
+choices on "Date & Time" itself. Pages the server draws keep it: the
 Publisher Library, the version label, file notes, the review history and
 the public pages. Up to 3.4 every page that used the journal's pattern
 was drawn by the server, so the ending showed everywhere. It went
@@ -1827,8 +1950,8 @@ missing on the workflow lists in 3.5 and on discussions too on `main`.
 In other languages the browser prints no ending either, while the server
 prints that language's own ("1er" on the 1st in French, "5." in German),
 except on announcements, whose dates print in English ([A36](#a36)).
-Basis: probe, 2026-12-29. <sup>f-a18</sup>
-Report: refresh owed — the Summary's "the server prints that language's own" does not hold for announcements: with `jS M Y` saved for French, their dates read "1st Nov 2026" on the home page, the Announcements page and the announcement's page (OJS, OMP, OPS); the Cause (`phpToLuxonFormat()`) is not touched (2026-12-29)
+Basis: probe, 2026-12-30. <sup>f-a18</sup>
+Report: refresh owed — the Summary's "the server prints that language's own" does not hold for announcements: with `jS M Y` saved for French, their dates read "1st Nov 2026" on the home page, the Announcements page and the announcement's page (OJS, OMP, OPS); the Cause (`phpToLuxonFormat()`) is not touched (2026-12-29). Driven 2026-12-30 (OJS, OMP, OPS): the lists that lose the ending also include "Start Date" on Settings › Users & Roles › "Users", the window of a completed review ("Review Submitted", "Reviewer Thanked"; OJS, OMP) and the "Date & Time" tab's own ready choices (2026-12-30)
 
 <a id="a19"></a>
 **A19 — In French (Canada), the same time reads "a.m." on a discussion's messages and "AM" on a library file** · ❓ · minor.
@@ -1871,12 +1994,16 @@ the new logo. But the old PNG stays in the journal's public files and
 still opens at its old address, for anyone, signed in or not. The
 site administrator's "Logo" (Administration › Site Settings ›
 "Appearance" › "Setup") behaves the same way.
-Nothing on screen shows that the old picture is still there, and no
-screen can delete it. A new picture of the same file type overwrites
-the old file, so nothing is left behind, and "Remove" with nothing
-uploaded in its place deletes the logo's file.
-Basis: probe, 2026-10-23.
+Nothing on screen shows that the old picture is still there. The manager
+can still clear it: a picture of the old type, saved again, overwrites
+the old file, and "Remove" and "Save" then delete it. The picture of the
+other type then stays online in its turn, and a thumbnail's files stay
+whatever is done ([A20](#a20)). A new picture of the same file type
+overwrites the old file, so nothing is left behind, and "Remove" with
+nothing uploaded in its place deletes the logo's file.
+Basis: probe, 2026-12-30.
 <sup>f-a22</sup>
+Report: refresh owed — driven 2026-12-30 (OJS, OMP, OPS; the site's logo on OJS and OPS): a PNG saved again in place of the JPEG, then "Remove" and "Save", deletes the left-behind PNG of a logo, homepage image or favicon, while the JPEG then stays; so the Summary's "no screen can delete it" and the Way round's "Only the server's administrator can delete the files" do not hold for them (a thumbnail's files stay); no class or method the report names is touched (2026-12-30)
 
 <a id="a23"></a>
 **A23 — A program reading a journal's, press's or server's switched-off theme gets "{$themePluginPath}" for its name** · 🐞 · low.
@@ -1909,45 +2036,27 @@ its sign-in page, show without styling; that is the expected result of
 switching the theme off, not part of this fault.
 Basis: probe, 2026-10-23; issue report refresh walk, 2026-10-26. <sup>f-a24</sup>
 
-<a id="a25"></a>
-**A25 — On a press and a preprint server, a newly chosen theme's own home page did not show in one of two tries** · ❓ · user-visible.
-A manager chooses under "Theme" a newly installed theme that replaces
-the home page with one of its own and presses "Save": "Saved", and the
-tab shows the theme chosen after a reload. On a journal the home page
-then shows the theme's own page, in both tries. On a press and on a
-preprint server it did so in one try of two. In the other, the home
-page kept the application's usual page, styled as under "Default
-Theme", for visitors signed in or not, while "Theme" still showed the
-new theme chosen.
-Question: does a press or a preprint server sometimes keep its usual
-home page after such a theme is chosen? Lean: yes, a fault of the
-application rather than of the test, since the theme was stored and the
-page was otherwise whole; but each app missed it in one try only, and
-repeated tries are needed to settle it. Basis: probe, 2026-10-23.
-<sup>f-a25</sup>
-
 <a id="a26"></a>
 **A26 — "Save" under "Theme" fails with a server error while the theme in use is unticked** · 🐞 · low · crash: server.
-A Journal Manager unticks the theme the journal uses ("Default Theme"
-on PKP's default installation) under Settings › Website › "Plugins",
-then opens Settings › Website › "Appearance" › "Theme": the "Theme"
-list has nothing chosen and offers only the other ticked themes, none on
-PKP's default installation. Pressing "Save" on the empty list fails: the
+A Journal Manager unticks the theme the journal uses ("Default Theme" on
+PKP's default installation) under Settings › Website › "Plugins", then
+opens Settings › Website › "Appearance" › "Theme": the "Theme" list has
+nothing chosen and offers only the other ticked themes, none on PKP's
+default installation. Pressing "Save" on the empty list fails: the
 request answers 500 and the page shows "An unexpected error has
-occurred. Please reload the page and try again.", with no "Saved" and nothing saying the theme is
-switched off. The stored theme stays `default`.
-The Site Administrator gets the same on Administration › "Site
-Settings" › "Appearance" › "Theme" after unticking "Default Theme" on
-"Site Settings" › "Plugins". Administration shows those two tabs only
+occurred. Please reload the page and try again.", with no "Saved" and
+nothing saying the theme is switched off. The stored theme stays
+`default`. The Site Administrator gets the same on Administration ›
+"Site Settings" › "Appearance" › "Theme" after unticking "Default Theme"
+on "Site Settings" › "Plugins". Administration shows those two tabs only
 once a site hosts two or more journals, so a single-journal site never
-meets this half.
-Ticking the theme again ends it. When another theme plugin is enabled,
-the list offers it, and choosing it and pressing "Save" switches the
-journal (or the site) to it. On a journal, a theme built on "Default
-Theme" then shows unstyled until "Default Theme" is ticked again
-([A32](#a32)).
-Basis: probe, 2026-12-29. <sup>f-a26</sup>
-Report: refresh owed — the Summary's last paragraph and the Impact's "Way round" offer another enabled theme as the way on; on a journal, one built on "Default Theme" is saved but leaves the public pages unstyled while "Default Theme" is unticked (OJS, OMP, OPS), and the Summary's "the "Theme" list is empty" holds only while no other theme is ticked; no class or method the report names is touched (2026-12-29)
+meets this half. Ticking the theme again ends it. When another theme
+plugin is enabled, the list offers it, and choosing it and pressing
+"Save" switches the journal (or the site) to it. A theme built on
+"Default Theme" then leaves the journal's (or the site's) pages unstyled
+until "Default Theme" is ticked again ([A32](#a32)). Basis: probe,
+2026-12-30. <sup>f-a26</sup>
+Report: refresh owed — the Summary's last paragraph and the Impact's "Way round" offer another enabled theme as the way on; on a journal, one built on "Default Theme" is saved but leaves the public pages unstyled while "Default Theme" is unticked (OJS, OMP, OPS), and the Summary's "the "Theme" list is empty" holds only while no other theme is ticked; no class or method the report names is touched (2026-12-29). Driven 2026-12-30 (OJS, OMP, OPS): confirmed, and the site behaves the same, its Login page unstyled under such a theme while "Default Theme" is unticked (2026-12-30)
 
 <a id="a27"></a>
 **A27 — A light "Colour" stored as three digits leaves the header's text white on every public page** · 🐞 · minor.
@@ -1989,18 +2098,19 @@ only a program meets this.
 Basis: probe, 2026-12-09; issue report walk, 2026-12-22. <sup>f-a29</sup>
 
 <a id="a30"></a>
-**A30 — Under a theme that works other shades out of the header's colour, a colour stored as two or five digits may leave the public pages unstyled** · ❓ · latent.
+**A30 — Under a theme that works other shades out of the header's colour, a colour stored as two or five digits leaves the public pages unstyled** · 🐞 · latent · crash: server.
 "Default Theme" puts the stored colour into the header as it is
 ([A28](#a28)). A theme that works lighter or darker shades out of it
-cannot read "#12" or "#12345" as a colour, and the style sheet that
-carries the journal's look may then fail to load, leaving every public
-page without its styling until a readable colour is saved. No theme a
-test install carries does this, so it has not been seen there. Question:
-does a stored two- or five-digit colour unstyle every public page under
-such a theme? Lean: yes, a defect, the same stored code as A28 with a
-wider reach; settled by a theme built on "Default Theme" that lightens
-the header's colour, "#12" stored, then any public page opened.
-Basis: code, 2026-12-09. <sup>f-a30</sup>
+cannot read "#12" or "#12345" (stored as Rule 6b says, never by the
+colour box) as a colour. The style sheet that carries the journal's look
+then answers with a server error, and the home page and "About" show in
+the browser's own font with no header band. The "Theme" tab shows
+"#000000" in the colour box; a readable colour chosen there and saved
+brings the styling back. "#fff" under the same theme does no harm to the
+styling. No theme PKP ships works this way, "Default Theme" and "Eidos"
+included: seeing it takes a theme made for the purpose, which the
+footnote describes.
+Basis: probe, 2026-12-30. <sup>f-a30</sup>
 
 <a id="a31"></a>
 **A31 — "Restore Original" pressed after a removal was saved brings back a logo, homepage image or favicon whose file is gone** · 🐞 · user-visible.
@@ -2085,6 +2195,17 @@ November 2026" for "l j F Y". The "Versions" list gives the same day as
 "1er nov. 2026" and "dimanche 1 novembre 2026". A manager signed in
 reads the same English dates on the two Announcements pages.
 Basis: probe, 2026-12-29. <sup>f-a36</sup>
+
+<a id="a37"></a>
+**A37 — A discussions list's "Activity" dates ignore the journal's date formats** · ❓ · minor.
+With "24.09.2026" saved under "Date (Short)", the dates around a
+discussions list in a submission's workflow follow it, and so do the
+messages inside a discussion. The list's "Activity" column does not: its
+lines ("… posted a response on 2026-12-30", "Discussion created by … on
+2026-12-30") keep year-month-day whatever is saved. Question: should
+these lines follow "Date (Short)"? Lean: yes, a defect; the tab promises
+the journal's preferred format, and the same screen shows both.
+Basis: probe, 2026-12-30. <sup>f-a37</sup>
 
 ### OJS
 
@@ -2227,6 +2348,9 @@ Basis: code. <sup>f-ops1</sup>
 
 <a id="a21"></a>
 **A21 — A BMP logo or a misread style sheet showed "Saved", stored nothing and removed the one the journal had** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13512).
+
+<a id="a25"></a>
+**A25 — On a press and a preprint server, a newly chosen theme's own home page did not show in one of two tries** · ✅ · retired. Not reproduced.
 
 ---
 
@@ -2437,8 +2561,14 @@ Theme=u62i23br1theme`); choosing it and "Save" (`PUT
 …/contexts/1/theme` 200, "Saved") stored it as the context's
 `themePluginPath`, and the reloaded tab showed it chosen. The scratch
 theme declares no fields of its own (its parent is `defaultthemeplugin`,
-whose fields it keeps), so the field swap above stays unprobed;
-whether its own home page showed is note f-a25. The same day
+whose fields it keeps), so the field swap above stays unprobed.
+Whether such a theme's own home page always shows was in doubt from
+that day, a press and a preprint server each missing it in one read of
+two; live-probed 2026-12-30 (Rule 4; `main`): three newly uploaded themes a
+run, "Default Theme" chosen again between, two runs on OMP and two on
+OPS, twelve of twelve showed their own page, signed out and signed in,
+right after "Save", ten seconds and a minute later and in a fresh
+browser, as did the one theme read on OJS that day. On 2026-10-23 too
 (Rule 4a): `PUT …/contexts/{id}/theme` (as `rvaca` and as `admin`) and
 `PUT index/api/v1/site/theme` (as `admin`) naming a theme the install
 lacks answered 400 `{"themePluginPath":["The theme you selected is not
@@ -2507,7 +2637,19 @@ fonts of "Typography" are set as variables of the same compiled sheet
 (code read), so they would lag the same way; not driven. Live-probed
 2026-09-28 (Rules 2, 6, 6a; A10; all three apps, two runs): note f-a10;
 re-probed 2026-12-09 (Rules 6, 6a, 6b; the address and the headers
-unchanged, before and after every save).
+unchanged, before and after every save). Live-probed 2026-12-30 (Fields,
+"Colour"; Rule 6; all three apps, OPS twice): "FF0000" typed became
+"#FF0000" in the box and was sent and stored so; "#1E6292FF" became
+"#1E6292"; the box emptied, "Save" sent the colour chosen before
+("#000080") and showed "Saved", the box empty until the reload. The
+picker's button ("Change another color definition" to a screen reader)
+took the box from "HEX" to "R", "G", "B", to "H", "S", "L" and back; 200
+typed under "R" over "#1E6292" gave "#C86292", saved and on the header
+(OPS, two runs). The requests of Rule 6b that day were sent by the
+context's manager (200 each), not by the Site Administrator: with the
+cookies of the manager's signed-in browser, the header `X-Csrf-Token`
+holding the value of `pkp.currentUser.csrfToken` on any editorial page,
+and the JSON body `{"themePluginPath": "default", "baseColour": "#12"}`.
 
 <a id="fn-m"></a>
 **m — the home page.** OJS `APP\pages\index\IndexHandler::index()` with
@@ -2715,7 +2857,25 @@ page carried it. Under Eidos (OJS, two runs) the hover text of a reader
 comment's date went from "December 29, 2026 - 07:36 AM" to "2026/12/29
 07:36" (`PkpComment.vue`, `formatLongDateTime`); under the Default Theme
 the comment read "2026-12-29 07:34 AM", and the opened comment on the
-Comments page printed "Date & Time (Short)" too.
+Comments page printed "Date & Time (Short)" too. Live-probed 2026-12-30
+(Rule 31; all three apps, OPS twice), "24.09.2026" chosen under "Date
+(Short)", so "30.12.2026" that day and "01.11.2026" on the seeded dates:
+"Unassigned version (30.12.2026)" in the workflow's menu, "Start Date"
+"01.11.2026" on "Users"; on OJS (two runs, "jS M Y" the second's
+format) and OMP, a file's "Date Uploaded" and "History", "Response due:
+01.11.2026", "Review due: 01.11.2026" and, in the submission's row
+on the dashboard, "Review Request declined on 01.11.2026" (OMP also
+"Review completed on 01.11.2026") on the reviews' marks and "A response
+was due on 01.11.2026" and "The review was due on 01.11.2026." in the
+windows they open. "Date & Time (Short)" there: OMP "Review
+Submitted: 01.11.2026 03:05 PM", OJS "Reviewer Thanked: 30.12.2026 05:42
+AM" in the review's window; "Request Sent", "Request Accepted", "Review
+Submitted" and more in "History" with `jS M Y H:i` ("1st Nov 2026
+15:05"); the author's "Notifications" on OJS "01.11.2026 03:05 PM".
+Statistics (all three apps, OJS twice), "30 December 2026" chosen under
+"Date": the days read "29 November 2026", also in the chart's hidden
+table for screen readers, and the range "2026-11-29 — 2026-12-29". The
+"Activity" column: note f-a37.
 
 <a id="fn-x"></a>
 **x — the wizard's organization.** `DefaultThemePlugin::init()` computes
@@ -2781,7 +2941,10 @@ labels follow the browser's clock, so a test pins it or computes the
 expected strings from today. Recipes: 1 — `context.description` (the
 "Journal Summary"); the style sheet opens with a `/* … */` comment block and a `:root`
 rule, then one rule colouring `h1`–`h6` red. 2
-— nothing seeded; the wizard is `admin`'s. 3 — nothing seeded; the
+— nothing seeded; the wizard is `admin`'s; "big.png" is 3,145,728 bytes,
+and the 2 MiB in its message is the host PHP's `upload_max_filesize`
+(`seed-facts.md`), so a host with another limit reads another number.
+3 — nothing seeded; the
 site's home page lists every context of the install, so the test finds
 the scratch journal's row. 4 — nothing seeded: the plugin is ticked on
 screen. 5 — `users[]` with `editor`, `sectionEditor` and
@@ -2797,7 +2960,10 @@ papers'}]`, `context.supportedLocales` `['en', 'fr_CA']` with
 journal's address with the `fr_CA` segment; OMP one submission with
 `published: true` and `chapters: [{title: 'Chapter one', page: true}]`
 (`scenarios.md`, the OMP `chapters[]` key),
-the chapter page opened from its title in the book's table of contents.
+the chapter page opened from its title in the book's table of contents;
+no visit is seeded, the Statistics chart being drawn at zero, and its
+days are the real ones, ending yesterday, whatever clock the browser is
+given.
 8 —
 `context.supportedLocales` and `context.supportedFormLocales`
 `['en', 'fr_CA']` and the announcement keys of 7; the French page is the
@@ -2842,7 +3008,11 @@ position of {block}"). Live-probed 2026-09-24 on all three apps: on
 announced "{role} Decrease position of {role}". Re-probed 2026-09-29 (all three apps, two
 runs): unchanged; the two masthead boxes carry their own names only
 ("Present a masthead based on user enrollments", "Enable listing of
-reviewers on the masthead").
+reviewers on the masthead"). Live-probed 2026-12-30 (all three apps, OMP
+and OPS twice): a click on the last role's name moved it up one place, and a
+click on the second role's drag handle, without dragging, moved that
+role to the top; the site's "Sidebar" (OJS, OPS) has the arrows and boxes
+named as before.
 Issue report: [pkp-e2e#776](https://github.com/pkp/e2e/issues/776) ([docs/issues/U10-A3-appearance-ordering-arrows-misnamed.md](../issues/U10-A3-appearance-ordering-arrows-misnamed.md)).
 
 <a id="fn-f-a4"></a>
@@ -2853,7 +3023,13 @@ and with a custom block ("Custom Block Manager" disabled): a "Page
 Footer" save answered 400 with the message under "Sidebar" and "Please
 correct one error. Go to Sidebar: … Jump to next error" at the form's
 foot; the footer was not saved. The Custom pages & blocks spec drove the
-custom-block case the same day (its A15).
+custom-block case the same day (its A15). Live-probed 2026-12-30 (all
+three apps, OPS twice): on a page opened before the plugin was turned
+off, "Sidebar" kept the block; with another block moved, "Save" answered
+400 with the same message. On the page loaded again, a "Page Footer"
+save was refused with the list untouched and went through once a block
+was moved, unticked, or unticked and ticked back, the block then out of
+the stored list.
 Issue report: [pkp-e2e#370](https://github.com/pkp/e2e/issues/370) ([docs/issues/U09-A15-setup-save-refused-disabled-block.md](../issues/U09-A15-setup-save-refused-disabled-block.md)) (with U09 A15).
 
 <a id="fn-f-a5"></a>
@@ -2881,8 +3057,16 @@ Issue report: [pkp-e2e#780](https://github.com/pkp/e2e/issues/780) ([docs/issues
 the style sheet): after a ".pdf" picked with "Upload File" the box kept
 an empty frame, its "Upload File" and the form's "Save" were disabled,
 and the foot line stayed; a picture dropped on the box cleared the
-error and enabled both. A file dropped rather than picked is refused
-the same way, with nothing sent.
+error and enabled both. The foot's "Go to Logo: …" sits in a list for
+screen readers only (`-screenReader` in ui-library `FormErrors.vue`, code
+read 2026-12-30). A file dropped rather than picked is refused
+the same way, with nothing sent. Live-probed 2026-12-30 (all three
+apps, OPS twice): a ".pdf" dropped on "Logo" disabled "Upload File" and
+"Save" as one picked did; a 3 MiB PNG on the picture boxes and on a
+publication's "Cover Image" read "File is too big (3MiB). Max filesize:
+2MiB." with nothing sent and both disabled; "Remove file" on the style
+sheet's refused file enabled both, on "Logo", the thumbnail, "Homepage
+Image" and "Favicon" "Upload File" alone.
 Issue report: [pkp-e2e#772](https://github.com/pkp/e2e/issues/772) ([docs/issues/U10-A7-refused-upload-locks-box.md](../issues/U10-A7-refused-upload-locks-box.md)).
 
 <a id="fn-f-a8"></a>
@@ -2905,7 +3089,13 @@ the save stored `datetimeFormatShort` as "h:i A" for the language
 saved; the tab then showed "2026-09-24" marked under "Date (Short)" and
 "Custom" with "h:i A" under "Date & Time (Short)"; a library file's "Date
 uploaded" read "07:17 PM" (all three) and a file's note "admin admin
-07:17 PM" (OJS, OMP).
+07:17 PM" (OJS, OMP). Live-probed 2026-12-30 (all three apps, OPS
+twice): "Custom" emptied under "Time" and saved, the ready choices of the
+combined groups read "F j, Y -" and "Y-m-d" before the save; stored,
+`datetimeFormatLong` "F j, Y -" and `datetimeFormatShort` "Y-m-d", each
+on "Custom" after a reload; a library file and a discussion message read
+"2026-11-01". Emptied under "Date", `datetimeFormatLong` became
+"- h:i A", which no "Default Theme" page prints (Rule 31).
 Issue report: [pkp-e2e#773](https://github.com/pkp/e2e/issues/773) ([docs/issues/U10-A9-date-short-empty-custom-strips-editorial-dates.md](../issues/U10-A9-date-short-empty-custom-strips-editorial-dates.md)).
 
 <a id="fn-f-a10"></a>
@@ -2969,7 +3159,13 @@ reads `dictDefaultMessage`, so its own English default shows; code read
 affected (only French driven). Live-probed 2026-09-28 (Rule 35; all
 three apps, two runs): "Logo", the thumbnail and "Homepage Image" on
 "Setup" and the style sheet and "Favicon" on "Advanced" each read "Drop
-files here to upload" beside "Téléverser un fichier".
+files here to upload" beside "Téléverser un fichier". Live-probed
+2026-12-30 (French; OJS and OPS on the settings boxes, all three apps
+on a category's picture, OPS twice there and on the cover image): the
+refusals "You can't upload files of this type." and "File is too big
+(3MiB). Max filesize: 2MiB." and the link "Remove file". The submission
+wizard's "Téléverser les fichiers" step showed the drop text under a
+dragged file on OJS and OMP; on OPS the step holds no file box.
 Issue report: [pkp-e2e#778](https://github.com/pkp/e2e/issues/778) ([docs/issues/U10-A12-upload-boxes-drop-text-english.md](../issues/U10-A12-upload-boxes-drop-text-english.md)).
 
 <a id="fn-f-a13"></a>
@@ -3002,7 +3198,14 @@ at one opening and below it at the next, nothing saved between; on a
 second journal below at both openings, on a third above at both; the
 press above in all three runs. "Production editor" stood after
 "Journal editor" in every run. The same list feeds the public pages, so
-they follow the tab's order (code read, not driven).
+they follow the tab's order (code read, not driven). Live-probed
+2026-12-30 (Rule 28): on six new journals and six new presses,
+"Copyeditor" ticked and the tab opened twice, "Copyeditor" stood above
+"Editorial Board Member" on five of each and below it on one of each, the
+same at both openings; on one more journal and two more presses it stood
+above at each of twelve and thirteen openings before the first save, and
+the public page followed the tab each time. A preprint server has no two listed roles of
+one level by default.
 
 <a id="fn-f-a15"></a>
 **f-a15** — Walked 2026-10-03 on `main`, all three apps ("Logo", a
@@ -3043,6 +3246,17 @@ Seen 2026-10-19 on all three apps, `main` (lib/pkp `042726ebf6`) and
 (a BMP "Homepage Image" the same, keyed `homepageImage`); the box shows
 no text, and the message reaches only the error summary's
 screen-reader text (f-a21).
+Live-probed 2026-12-30 (all three apps, OPS twice). A BMP on "Logo", the thumbnail
+and "Homepage Image" was sent and the save answered 400; the notice read
+"The form was not saved because 1 error(s) were encountered. Please
+correct these errors and try again." and "Save" was disabled. "Favicon"
+refused the BMP in the box, and a JPEG named ".png" at the save. After
+signing out in another tab, a PNG on each settings box, an announcement's
+and a highlight's image, the site's logo and a style sheet on the
+journal's and the site's box: `POST …/api/v1/temporaryFiles` answered 403
+with the `error` "The form could not be submitted. You may have been
+logged out. Please reload the page and try again.", the box showing the
+warning icon with no text.
 Issue reports (two causes): [pkp-e2e#937](https://github.com/pkp/e2e/issues/937) ([docs/issues/U10-A16-upload-box-server-refusal-no-message.md](../issues/U10-A16-upload-box-server-refusal-no-message.md)) (a refusal of the upload itself); [pkp-e2e#1029](https://github.com/pkp/e2e/issues/1029) ([docs/issues/U10-A16-logo-save-refusal-no-message-under-box.md](../issues/U10-A16-logo-save-refusal-no-message-under-box.md)) (a picture refused at "Save").
 
 <a id="fn-f-a17"></a>
@@ -3071,7 +3285,15 @@ two runs: "Custom" under "Date & Time (Short)" with `jS M Y H:i` saved
 file's "Date uploaded" read "5th Oct 2026 04:38" and a discussion
 message "Message from {username} 5 Oct 2026 04:38". Control, the
 default `Y-m-d h:i A`: both read "2026-10-05 04:38 AM". The
-announcements' dates in French (2026-12-29): note f-a36.
+announcements' dates in French (2026-12-29): note f-a36. Live-probed
+2026-12-30 (all three apps, OPS twice): `jS M Y` typed under "Date
+(Short)" and saved, the tab loaded again gave the ready "Date & Time
+(Short)" choice as "30 Dec 2026 05:28 AM" while a library file read "1st
+Nov 2026 03:05 PM"; "Start Date" on "Users" read "1 Nov 2026" without the
+ending, as did, with `jS M Y H:i` under "Date & Time (Short)", OMP's
+"Review Submitted: 1 Nov 2026 15:05" and OJS's "Reviewer Thanked: 30 Dec
+2026 07:19" in a completed review's window, while the reviewer's
+"History" kept it.
 Issue report: [pkp-e2e#1022](https://github.com/pkp/e2e/issues/1022) ([docs/issues/U10-A18-ordinal-ending-dropped-on-discussion-messages.md](../issues/U10-A18-ordinal-ending-dropped-on-discussion-messages.md)).
 
 <a id="fn-f-a19"></a>
@@ -3193,7 +3415,13 @@ notice. Not driven: "Favicon" (by the code the same
 `_saveFileParam()` path) and the site's "Logo"
 (`PKPSiteService::_saveFileParam()`). The A20 issue report names the
 logo and thumbnail case under its Reach as a separate fault its fix
-does not reach; the homepage image is a third box with it.
+does not reach; the homepage image is a third box with it. Live-probed
+2026-12-30 (all three apps, OPS twice; the site's "Logo" on OJS and OPS):
+PNG, then a JPEG (a GIF on "Favicon"), then another PNG, then "Remove",
+each saved: the second PNG took the first one's name and place, "Favicon"
+included; after the removal the PNG addresses of the logo, homepage image
+and favicon answered 404 and their JPEG (GIF) addresses still 200, while
+both of the thumbnail's files stayed.
 Issue report: [pkp-e2e#1061](https://github.com/pkp/e2e/issues/1061) ([docs/issues/U10-A22-replaced-picture-other-type-stays-public.md](../issues/U10-A22-replaced-picture-other-type-stays-public.md)).
 
 <a id="fn-f-a23"></a>
@@ -3251,27 +3479,6 @@ a transparent header and "Times New Roman" until the theme was ticked
 again. The save in the same state is note f-a26.
 Issue report: [pkp-e2e#1067](https://github.com/pkp/e2e/issues/1067) ([docs/issues/U10-A24-site-theme-api-server-error.md](../issues/U10-A24-site-theme-api-server-error.md)).
 
-<a id="fn-f-a25"></a>
-**f-a25** — Live-probed 2026-10-23 on PKP's default dataset, two runs
-per app and line, with a scratch theme of the campaign's own: a child
-of `defaultthemeplugin` (`lazy-load` 1) whose only template replaces
-the home page (OJS `frontend/pages/indexJournal.tpl`, OMP
-`frontend/pages/index.tpl`, OPS `frontend/pages/indexServer.tpl`) with
-a copy of the app's own that also includes a template only the theme
-has, uploaded by `admin`, ticked and chosen by `rvaca` (note k). The
-theme's own line showed on the home page, signed out and signed in, on
-OJS `main` (both runs), OJS `stable-3_5_0` (both runs), OMP `main` run
-2 and OPS `main` run 1. On OMP `main` run 1 and OPS `main` run 2 it was
-absent from both reads: the page answered 200 with the default theme's
-style sheets, the context's `themePluginPath` named the scratch theme,
-and the server log was empty. The three apps' runs overlapped in time.
-What would settle it: several fresh reads of the
-home page after the save, on OMP or OPS `main` alone, comparing the
-first read after the save with later ones. Live-probed 2026-12-29 (OJS,
-OMP and OPS `main`, two runs each): such a theme's own line showed on the
-first visitor read after the "Save" every time, too few tries to settle
-it.
-
 <a id="fn-f-a26"></a>
 **f-a26** — `PKPContextController::editTheme()` (`PUT
 …/api/v1/contexts/{id}/theme`) checks the sent `themePluginPath` only
@@ -3308,7 +3515,10 @@ Live-probed 2026-12-29 (all three apps, two runs; the context's tab
 only): with `defaultthemeplugin` unticked and a scratch theme built on
 it ticked, the select offered the scratch theme with none chosen; chosen,
 "Save" answered 200 with "Saved" and stored it, and the public pages
-stayed unstyled (note f-a32).
+stayed unstyled (note f-a32). Live-probed 2026-12-30 (all three apps,
+the context's tab and the site's): the same on both, "Save" with none
+chosen answering 500; with the other theme chosen for the site, its
+Login page loaded no style sheet until "Default Theme" was ticked again.
 Issue report: [pkp-e2e#1074](https://github.com/pkp/e2e/issues/1074) ([docs/issues/U10-A26-theme-save-server-error-theme-switched-off.md](../issues/U10-A26-theme-save-server-error-theme-switched-off.md)).
 
 <a id="fn-f-a27"></a>
@@ -3364,9 +3574,18 @@ Issue report: [pkp-e2e#1271](https://github.com/pkp/e2e/issues/1271) ([docs/issu
 (`PKPTemplateManager::compileLess()`) with no catch around it, so a
 compile error answers the sheet's request with a server error and the
 pages load no theme sheet. The Default Theme uses `@bg-base` plainly
-(note f-a28), and Eidos uses CSS variables; no theme on the test
-installs passes the colour to a LESS colour function such as
-`lighten()`, so it was not driven (code read 2026-12-09).
+(note f-a28), and Eidos uses CSS variables; no theme PKP ships passes
+the colour to a LESS colour function such as `lighten()` (code read
+2026-12-09). Live-probed 2026-12-30 (Rule 6b; all three apps, OPS twice)
+with a theme of the campaign's own, built on "Default Theme", that adds
+one line of LESS,
+`.pkp_structure_head { border-bottom: 10px solid lighten(@bg-base, 20%); }`:
+"#12" and "#12345",
+stored through `PUT api/v1/contexts/{id}/theme` as the manager (200),
+made `$$$call$$$/page/page/css?name=stylesheet` answer 500, and the home
+and About pages showed in "Times New Roman" with no header background;
+"#8B0000", "#FFFF00" and "#fff" kept the styling. The tab's colour box
+read "#000000"; "#1E6292" saved there brought the styling back.
 
 <a id="fn-f-a31"></a>
 **f-a31** — ui-library `FieldUpload.vue` sets `initialValue` once, in
@@ -3457,6 +3676,17 @@ page, Announcements page and announcement; the item's page in French
 beside them, and an issue's date (OJS, "Publié: 29 déc. 2026") and the
 preprints list (OPS, "Diffusé-e 1er nov. 2026") in French too. Control,
 the default pattern: "2026-11-01".
+
+<a id="fn-f-a37"></a>
+**f-a37** — `TaskResource::toArray()` writes the activity's date into the
+line on the server with `Carbon::parse($dateLogged)->format('Y-m-d')`,
+not with the context's formats (code read 2026-12-30). Live-probed
+2026-12-30 (Rule 31; all three apps, OPS twice), with `Y-m-d`, `d.m.Y`
+and `jS M Y` saved in turn: the list's row read "{username} (Journal
+manager) posted a response on 2026-12-30" and "Discussion created by
+{username} (Journal manager) on 2026-12-30" each time (OMP "Press
+manager", OPS "Preprint Server manager"), while a message inside the
+discussion read "01.11.2026 03:05 PM" and "1 Nov 2026 15:05".
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — `journalContentOrganization` is added by OJS's
@@ -3573,7 +3803,12 @@ saved both boxes; the Journal editor (OJS) and Press editor (OMP)
 ticked "Enable listing of reviewers on the masthead", saw "Saved" and
 the box ticked after a reload, and unticked it again; the Section
 editor, Series editor and Moderator typing Settings › Website's address
-got the access-denied page.
+got the access-denied page. Live-probed 2026-12-30 (Actors preamble; OJS
+two runs, OMP and OPS one): on a scratch journal `admin` with the manager
+role ended and Reader left got the "Error" window on each of its loads,
+none after "OK", and saved "Lists", "Theme" and "Date & Time"; with
+Reader ended too, no window and the same saves. On a press and a server
+both states answered the access-denied page.
 
 <a id="fn-td2"></a>
 **td2** — Live-probed 2026-09-24 (Actors row 2; Rule 34; all three apps,
@@ -3604,6 +3839,8 @@ the upload answering 200 with "Alternate text" empty and "Restore
 Original" shown (OMP, OPS); after "Remove" the button was visible and
 the upload went through (OJS). Seen once on OJS: right after a logo was
 uploaded and saved in the same visit, the hidden button was disabled.
+Live-probed 2026-12-30 (Fields, "A file refused in the box" and "A
+picture the server refuses"; all three apps): notes f-a7 and f-a16.
 
 <a id="fn-td4"></a>
 **td4** — Live-probed 2026-09-24 {OMP}: on a new press "Featured Books"
@@ -3616,7 +3853,14 @@ from M1, M2 to M2, M1, while "New Releases" kept M1, M2. Live-probed
 2026-11-04 (Rule 17; two runs): with two books flagged on the catalog
 and published the same day, the home page's "New Releases" read M1, M2
 in one run and M2, M1 in the other, while "Featured", ordered on the
-catalog, read M1, M2 in both.
+catalog, read M1, M2 in both. Live-probed 2026-12-30 (Settings bullet
+19; two runs): a large cover (in the catalog, on the series' page
+`/catalog/series/{path}`, the category's page and the book's page) and a
+series' picture (on the series' page) read 106 × 80 at the defaults,
+50 × 38 after "50" and "40" were saved and 267 × 200 after "300" and
+"200". An unpublished book's thumbnail measured the same, read as the
+file `submission_…_t.png` in the press's folder under `public/presses/`,
+not on a screen. A 60 × 40 cover stayed 60 × 40 at 300 × 200. A category's picture was not read.
 
 <a id="fn-td5"></a>
 **td5** — Live-probed 2026-09-29 (Fields, "Editorial Masthead";
@@ -3737,7 +3981,10 @@ footer on a journal and a press, and the search box over an empty
 entries; "1 - 3 of 3 items" at the defaults. At "Items per page" 1 and
 "Page links" 2: page 1 "1 - 1 of 4 items 1 2 > >>", page 2 "2 - 2 of 4
 items << < 1 2 > >>", the last "4 - 4 of 4 items << < 3 4". With no
-such article the section was absent.
+such article the section was absent. Live-probed 2026-12-30 (Rule 13;
+OJS, two journals of thirteen articles, their submission dates set to one
+value in the database): at 2 and at 3 a page one article stood on two or
+three pages and one or two on none; at 4, 5 and 6 a page each stood once.
 
 <a id="fn-td18"></a>
 **td18** — Live-probed 2026-09-24 (Rule 14; Settings bullet 25; OJS):
@@ -3808,7 +4055,10 @@ and a "Browse" block.
 placed "Language Toggle Block" left "Sidebar" and the pages at once when
 disabled, and came back ticked and first when enabled again; with a
 changed "Sidebar" list saved in between, it came back unticked and last.
-The refusal: note f-a4.
+The refusal: note f-a4. Live-probed 2026-12-30 (Rule 25; all three apps,
+OPS twice): the block left the public pages at once, while "Setup" on
+the page left open went on listing it, ticked; loaded again, "Sidebar"
+no longer held it.
 
 <a id="fn-td28"></a>
 **td28** — Live-probed 2026-09-24 (Fields, "Advanced"; Rule 26; A5; all
@@ -3819,14 +4069,20 @@ three apps): note t for the pages, f-a5 for the removal. The box read
 still read "red-headings.css" with "Remove" and a disabled "Upload
 File", and no link, for 10 to 30 s (OJS two runs, OMP one); with the
 page loaded again it read "styleSheet.css" as a link ending
-`/styleSheet.css` (all three apps).
+`/styleSheet.css` (all three apps). Live-probed 2026-12-30 (Rule 26; all
+three apps, OJS twice): "Published", "Versions" and "Section" (OJS), "Published" and
+"Versions" (OMP), "Posted" and "Versions" (OPS) grey as before; the
+article read was in no issue.
 
 <a id="fn-td29"></a>
 **td29** — Live-probed 2026-09-24 (Rule 27; all three apps): a ".png"
 favicon was the page icon on the home, item, Dashboard and Settings ›
 Website pages; a ".jpg" was refused in the box; with none, the pages
 carried no icon link. A French visitor got the English favicon until a
-French one was saved.
+French one was saved. Live-probed 2026-12-30 (Rule 27; all three apps,
+OPS twice, a headed browser on an install at the root of its address):
+with no favicon set the browser asked for `/favicon.ico` and got the
+application's own (200, `image/vnd.microsoft.icon`).
 
 <a id="fn-td30"></a>
 **td30** — Live-probed 2026-09-24 (Rule 28; all three apps): the
@@ -3847,7 +4103,12 @@ reload; the masthead held its heading and the "Editorial History"
 text, and the history address opened the masthead. Ticked again and
 saved: the list and both pages in the saved order. A role moved up and
 the box then unticked and saved reopened, ticked again, in the moved
-order. Same-level roles: note f-a14.
+order. Same-level roles: note f-a14. Live-probed 2026-12-30 (Rule 28;
+all three apps, OMP and OPS twice): with a saved order, a role unticked on
+"Roles" and ticked again came back in its place; unticked, the tab
+saved, then ticked, it came last. On a press (two runs) "External
+Reviewer" had "Consider role in masthead list" ticked and "Internal
+Reviewer" was ticked too, and neither was on the list.
 
 <a id="fn-td31"></a>
 **td31** — Live-probed 2026-09-24 (Rule 29; all three apps): at "Items
@@ -3864,6 +4125,10 @@ items at 1 a page, "Latest Publications" {OJS} and the Search page read
 items << < 2 3 4 5 6 7 8 9 10 11 > >>" on page 7 with "Page links" 10,
 and "1 2 3 > >>" and "<< < 6 7 8 > >>" with 3; the archive, catalog and
 preprint list showed "Previous" and "Next" alone at either number.
+Live-probed 2026-12-30 (Rule 30; all three apps, OJS and OPS twice): Search over
+13 items at 1 a page and the 18 roles, with "Page links" 4: pages 1
+to 3 "1 2 3 4", page 4 "2 3 4 5", page 7 "5 6 7 8", page 13 "11 12 13";
+with 3, pages 1 and 2 "1 2 3", page 3 "2 3 4", page 13 "12 13".
 
 <a id="fn-td33"></a>
 **td33** — Live-probed 2026-09-24 (Rule 31; all three apps): with
@@ -3891,7 +4156,8 @@ label rewritten.
 "d/m/Y" printed "24/09/2026" on announcements and item pages and
 "24/09/2026 19:17" in editorial dates; "Custom" emptied and saved printed
 "2026-09-24" again and the tab reopened with "2026-09-24" marked; the
-editorial dates: note f-a9.
+editorial dates, and an empty "Custom" under "Time" or "Date": note
+f-a9.
 
 <a id="fn-td36"></a>
 **td36** — Live-probed 2026-09-24 (Rule 34; OJS4; all three apps, two

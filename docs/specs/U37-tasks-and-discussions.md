@@ -167,7 +167,9 @@ one-line description under its heading (Rule 6). <sup>m</sup>
    posted a response on {date}") and the latest other event. An item
    that another screen or an auto-added template opened (Rule 21) has no
    event yet: its cell is empty and its History reads "No Items" ⚠
-   [A18](#a18). <sup>l</sup> <sup>td17</sup>
+   [A18](#a18). Its dates keep the year-month-day form whatever date
+   format the journal has set ([Appearance &
+   theming](U10-appearance-and-theming.md#a37)). <sup>l</sup> <sup>td17</sup>
 <a id="row-menu"></a>
 5. **The row menu.** For whoever may manage the item, "More Actions"
    offers, in this order: "Edit" (greyed while the item is closed), "Add
