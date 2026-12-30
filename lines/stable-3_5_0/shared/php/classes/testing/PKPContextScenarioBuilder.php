@@ -306,6 +306,15 @@
  *   `roles` "Limit access to specific roles", `type` "task" with
  *   `dueInterval` (P1W … P3M) the task information. Applied after the
  *   settings forms and components, before users[].
+ * - emailTemplates[] {alternateTo*, name*, subject*, body*} — "Manage
+ *   Emails" (Settings › Workflow › "Emails" › "Add and edit templates")
+ *   (U35, this version alone): each the "Add Template" › "Save" of the email
+ *   whose template key `alternateTo` names, through
+ *   PKPEmailTemplateController::add itself (EmailTemplateSeeder). A template
+ *   added to a stage's "Discussion (…)" email
+ *   (DISCUSSION_NOTIFICATION_SUBMISSION, _REVIEW, _COPYEDITING,
+ *   _PRODUCTION) is one of that stage's predefined messages. Applied after
+ *   the settings forms and components, before users[].
  * - libraryFiles[] {name*, type*, description?, publicAccess?, file?} —
  *   Settings › Workflow › "Publisher Library" ("Press Library",
  *   "Preprint Server Library") (U39): each the tab's "Add a file" window,
@@ -635,6 +644,11 @@ abstract class PKPContextScenarioBuilder
         }
         $componentPlans = $this->parseComponents($root, $primaryLocale);
         $templatePlans = $this->parseTaskTemplates($root);
+        $emailTemplatePlans = EmailTemplateSeeder::parse(
+            $root,
+            $primaryLocale,
+            $contextParams['supportedFormLocales'] ?? [$primaryLocale]
+        );
         $libraryFilePlans = LibraryFileSeeder::parse($root, true);
         $announcementTypePlans = $this->parseAnnouncementTypes($root, $primaryLocale);
         $announcementPlans = $this->parseAnnouncements($root, $primaryLocale, $announcementTypePlans);
@@ -767,6 +781,9 @@ abstract class PKPContextScenarioBuilder
             $taskTemplates[] = $this->applyTaskTemplate($context, $plan);
         }
 
+        // "Manage Emails" › an email's "Add Template" › "Save" per entry (U35).
+        $emailTemplates = EmailTemplateSeeder::execute($context, $emailTemplatePlans);
+
         // Settings › Workflow › "Publisher Library" › "Add a file" › "OK",
         // acting as the seeding admin (a manager of every scratch context).
         $libraryFiles = [];
@@ -870,7 +887,7 @@ abstract class PKPContextScenarioBuilder
             'libraryFiles' => $libraryFiles,
             'categories' => $categories,
             'customRoles' => $customRoles,
-        ] + ($institutions !== [] ? ['institutions' => $institutions] : []) + ($highlights !== [] ? ['highlights' => $highlights] : []) + ($navigationMenuItems !== [] ? ['navigationMenuItems' => $navigationMenuItems] : []) + $overlay;
+        ] + ($emailTemplates !== [] ? ['emailTemplates' => $emailTemplates] : []) + ($institutions !== [] ? ['institutions' => $institutions] : []) + ($highlights !== [] ? ['highlights' => $highlights] : []) + ($navigationMenuItems !== [] ? ['navigationMenuItems' => $navigationMenuItems] : []) + $overlay;
     }
 
     /**

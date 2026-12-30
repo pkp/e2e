@@ -1767,6 +1767,39 @@ decision for a later one: "Created by: system", no participants (so only
 manager-level people see it), a task due after the interval with an empty
 "Task Owner:", its first message the template's text.
 
+### `emailTemplates[]`
+
+**On `stable-3_5_0` only** (the three apps; `main`'s copy refuses the key: its
+predefined messages are `taskTemplates[]`, which answers 500 on 3.5). Templates added to an
+email on "Manage Emails" (Settings › Workflow › "Emails" › "Add and edit
+templates"), each `{alternateTo, name, subject, body}`, all four required:
+the email's "Edit" › "Add Template" › "Save", through the window's own save.
+`alternateTo` is the template key of the email. For a stage's predefined
+messages it is that stage's "Discussion (…)" email:
+`DISCUSSION_NOTIFICATION_SUBMISSION`, `DISCUSSION_NOTIFICATION_REVIEW` (a
+press's two review stages), `DISCUSSION_NOTIFICATION_COPYEDITING` or
+`DISCUSSION_NOTIFICATION_PRODUCTION` (the only one of the four on OPS). The
+other emails with an "Add Template" button, the decision and reviewer emails
+among them, are accepted too; any other key is a 400 that lists the app's own.
+`name`, `subject` and `body` are the window's boxes, each a string for the
+primary language or a locale map; `body` is rich text, a bare string posted as
+a paragraph. A box empty in the primary language, a language outside the
+context's `supportedFormLocales` and a `name` over 255 characters are 400s
+before the context exists. The response lists `emailTemplates` (`id`, `key`,
+`alternateTo`, `name`) when any is seeded.
+
+Facts a suite meets: the list "Choose a predefined message…" of "Assign",
+"Notify" and "Add discussion" shows the `name`, and the email and the
+discussion it opens carry the `subject`, so a test that looks for one text
+in both gives the two the same. The list is in the order of the templates'
+keys, which the application makes from the names ("Author query" is
+`author-query`), not in the order seeded: "Author query" comes before the
+installed "Assign Editor" (`EDITOR_ASSIGN_SUBMISSION`), "Reference check"
+after it. Where the seeded keys fall among the installed upper-case ones is
+the database's sort order, so a test asserts the set. The rows, the email's
+window, the reopened template, the three lists (read on the first stage) and
+what "Notify" sends equal a by-hand add (three apps).
+
 ### `libraryFiles[]`
 
 Files of the context's Publisher Library (Settings › Workflow › "Publisher
