@@ -15,7 +15,9 @@
  * A15, OMP2. Where a scenario passes one of them the test stays silent: S1
  * closes the window with text typed only while the submission has no note
  * (A3) and finds every note by its text (A14); S4 counts the "Open" half's
- * two assignment lines without reading whose name they carry (A8).
+ * two assignment lines without reading whose name they carry (A8). Outside
+ * the register, S3 reads neither the file name a revision's line gives nor
+ * what its "Download" fetches (Coverage, "Register carries it").
  *
  * Seeding: scenario endpoints only; publicknowledge and the roster are
  * read-only (A1, A7). S3, S5 and S7 run on the seeded press in series
@@ -91,8 +93,9 @@ const DATE_TIME = /^\s*\d{4}-\d{2}-\d{2} \d{1,2}:\d{2} [AP]M\s*$/;
 /** The wordings the log uses for files and reviews (Rules 3, 6). */
 const newFileLine = (name, number) => `Revision "${name}" was uploaded for file ${number}.`;
 const detailsLine = (name, username) => `The metadata for file "${name}" was edited by ${username}.`;
-const revisionLineOf = (name, id, username) => `A file revision "${name}" was uploaded for submission ${id} by ${username}.`;
 const deletionLineOf = (name, id, username) => `A file "${name}" was deleted for submission ${id} by ${username}.`;
+/** A revision's line by its opening and its ending; the file name between them is not read (S3). */
+const revisionLineOf = (id, username) => new RegExp(`^A file revision .+ was uploaded for submission ${id} by ${username.replace(/\./g, '\\.')}\\.$`);
 const assignedLine = (name, id) => `${name} has been assigned to review submission ${id} for review round 1.`;
 const acceptedLine = (name, id) => `${name} has accepted the round 1 review for submission ${id}.`;
 const declinedLine = (name, id) => `${name} has declined the round 1 review for submission ${id}.`;
@@ -598,7 +601,7 @@ test.describe('submission activity log & notes', () => {
         const number = await list.rowNumber(list.row('article.pdf'));
 
         const uploadLine = newFileLine('article.pdf', number);
-        const revisionLine = revisionLineOf('article.pdf', submissionId, MANAGER);
+        const revisionLine = revisionLineOf(submissionId, MANAGER);
         const metadataLine = detailsLine('notes.md', MANAGER);
         const deletionLine = deletionLineOf('notes.md', submissionId, MANAGER);
 
@@ -612,8 +615,8 @@ test.describe('submission activity log & notes', () => {
         await log.close();
 
         // A revision: article.pdf revised with notes.md, "Continue" on
-        // "2. Review Details", "Complete"; "History" gains the revision line,
-        // with the name of the file replaced, and the details line (Rule 6).
+        // "2. Review Details", "Complete"; "History" gains the revision line
+        // and the details line (Rule 6).
         await reland(page, frame, submissionId);
         await list.uploadButton().click();
         const wizard = new UploadWizard(page, UPLOAD_SUBMISSION_FILE);
@@ -627,20 +630,17 @@ test.describe('submission activity log & notes', () => {
         await log.open();
         // The details line has no arrow (Rule 5; the control's first half).
         const afterRevision = changed(atFirst, await log.historyLines());
-        expect(unordered(afterRevision.gained)).toEqual(
-            unordered([
-                {user: MANAGER_NAME, event: revisionLine, arrow: true},
-                {user: MANAGER_NAME, event: metadataLine, arrow: false},
-            ])
-        );
+        expect(afterRevision.gained).toHaveLength(2);
+        expect(afterRevision.gained).toContainEqual({user: MANAGER_NAME, event: metadataLine, arrow: false});
+        const revisions = afterRevision.gained.filter((l) => revisionLine.test(l.event));
+        expect(revisions.map(({user, arrow}) => ({user, arrow}))).toEqual([{user: MANAGER_NAME, arrow: true}]);
         expect(afterRevision.lost).toEqual([]);
 
-        // Each line's "Download": article.pdf, the version replaced, from the
-        // revision line and from the upload line; notes.md from the list's
-        // name (Rules 6a, 6b).
-        strip = await log.openStrip(revisionLine);
-        got = await log.download(strip);
-        expect(got.download.suggestedFilename()).toBe('article.pdf');
+        // The revision line's strip holds "Download", left unpressed; the
+        // upload line's still fetches article.pdf, and the list's name
+        // notes.md (Rules 5, 6a, 6b).
+        strip = await log.openStrip(revisions[0].event);
+        expect(await log.stripActions(strip)).toEqual(['Download']);
         strip = await log.openStrip(uploadLine);
         got = await log.download(strip);
         expect(got.download.suggestedFilename()).toBe('article.pdf');
@@ -649,16 +649,17 @@ test.describe('submission activity log & notes', () => {
         got = await list.download(list.row('notes.md'));
         expect(got.download.suggestedFilename()).toBe('notes.md');
 
-        // The file's own "History": the same revision line, its own arrow
-        // and "Download" (Rule 6b).
+        // The file's own "History": one revision line, with its own arrow
+        // and "Download", left unpressed too (Rule 6b).
         await list.choose(list.row('notes.md'), 'More Information');
         const info = new InformationCenter(page, 'notes.md');
         await info.expectOpen();
         await info.expectHistoryLoaded();
-        await expect.poll(() => info.historyEvents()).toContain(revisionLine);
-        await expect(info.historyRows().filter({hasText: revisionLine}).locator('a.show_extras')).toHaveCount(1);
-        got = await info.downloadFromHistory(revisionLine);
-        expect(got.download.suggestedFilename()).toBe('article.pdf');
+        await expect.poll(async () => (await info.historyEvents()).filter((event) => revisionLine.test(event)).length).toBe(1);
+        const ownRow = info.historyRows().filter({hasText: 'A file revision'});
+        await expect(ownRow).toHaveCount(1);
+        await ownRow.locator('a.show_extras').click();
+        await expect(ownRow.locator('xpath=following-sibling::tr[1]').getByRole('link', {name: 'Download', exact: true})).toBeVisible({timeout: 30_000});
         await info.close();
 
         // The deletion: "History" gains its line; the upload and revision
@@ -672,7 +673,7 @@ test.describe('submission activity log & notes', () => {
         await log.open();
         expect(await log.linesWith(deletionLine)).toHaveLength(1);
         expect((await log.linesWith(uploadLine)).map((l) => l.arrow)).toEqual([false]);
-        expect((await log.linesWith(revisionLine)).map((l) => l.arrow)).toEqual([false]);
+        expect((await log.linesWith(revisions[0].event)).map((l) => l.arrow)).toEqual([false]);
         expect((await log.linesWith(metadataLine)).map((l) => l.arrow)).toEqual([false]);
         await log.close();
 

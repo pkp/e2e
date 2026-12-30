@@ -23,8 +23,11 @@
  * The Affiliations field queries the public ROR registry from the browser
  * (api.ror.org, from four typed characters): a test that types there stubs
  * the query.
+ *
+ * Revised 2026-12-30: saveOrder and deleteContributor (U38 S2).
  */
 const {expect} = require('@playwright/test');
+const {pastSideModalCloseWindow} = require('../../../../shared/playwright/pages/EmailsPages.js');
 const {waitForEditorReady} = require('../../../../shared/playwright/support/richtext.js');
 
 exports.ContributorsScreen = class ContributorsScreen {
@@ -162,6 +165,28 @@ exports.ContributorsScreen = class ContributorsScreen {
             name: `Decrease position of ${name}`,
             exact: true,
         });
+    }
+
+    /** Press "Save Order", bounded by the order's own save; ordering mode ends. */
+    async saveOrder() {
+        const saved = this.page.waitForResponse((r) => r.url().includes('/contributors/saveOrder'), {timeout: 30_000});
+        await this.saveOrderButton().click();
+        expect((await saved).ok(), 'the order\'s save').toBe(true);
+        await expect(this.saveOrderButton()).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /**
+     * Press a row's "Delete" and confirm "Delete Contributor"; returns once
+     * the row is gone and the closed dialog's slot is past (patterns.md
+     * pitfall 4f).
+     */
+    async deleteContributor(name) {
+        await this.rowDeleteButton(name).click();
+        const dialog = this.page.getByRole('dialog').filter({hasText: 'Are you sure you want to remove'}).last();
+        await expect(dialog).toBeVisible({timeout: 30_000});
+        await dialog.getByRole('button', {name: 'Delete Contributor', exact: true}).click();
+        await expect(this.row(name)).toHaveCount(0, {timeout: 30_000});
+        await pastSideModalCloseWindow(this.page);
     }
 
     /**
