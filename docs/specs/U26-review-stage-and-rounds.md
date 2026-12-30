@@ -2415,7 +2415,7 @@ Live-probed again 2026-12-30 on the default dataset, OJS and OMP, `main`
 and 3.5, with the report's `walk.js`: the same. Fix tried on `main` (both
 apps) and 3.5: a disabled editor skipped in the loop, both actions went
 through and the enabled editors got the same emails as before.
-Issue report: docs/issues/U26-A16-revisions-and-review-fail-disabled-editor.md.
+Issue report: [pkp-e2e#1354](https://github.com/pkp/e2e/issues/1354) ([docs/issues/U26-A16-revisions-and-review-fail-disabled-editor.md](../issues/U26-A16-revisions-and-review-fail-disabled-editor.md)).
 
 <a id="fn-omp1"></a>
 **f-omp1** — OMP stage roster and decision registry in note q; internal
