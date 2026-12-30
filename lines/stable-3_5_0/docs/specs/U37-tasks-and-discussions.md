@@ -505,8 +505,9 @@ The rows below use four terms. <sup>b</sup>
       ([→ Notify](U35-stage-participants.md#notify)): the row carries the
       message's subject, with the sender under "From", and the sender and
       the person written to are its participants. The row shows once the
-      page is loaded again. Sent to oneself, the sender is the only
-      participant;
+      stage is opened again (another entry of the workflow menu pressed,
+      then the stage's own) or the page is loaded again. Sent to oneself,
+      the sender is the only participant;
     - the submission wizard's comments box (*[Submission
       wizard](U21-submission-wizard.md)*): on submit, a discussion named
       "Comments for the Editor" ("Cover Note to Editor" on a press,
@@ -1800,7 +1801,7 @@ two runs agree.
 **td30** — Live-probed 2026-12-22 (Rule 19): question as quoted; after "Cancel" the row stays; after "OK" it is gone, with the Tasks rows it gave the Section Editor and the Author, and no email. A Section Editor who pressed the deleted name on an old page got a window with "Invalid discussion." alone.
 
 <a id="fn-td31"></a>
-**td31** — Live-probed 2026-12-22 (Rule 21; Side effects, "The discussions other screens open"): "Notify" and "Assign", by the manager and the Section Editor; the row was on no page before the next load, and its name is the predefined message's subject, or "A message regarding {journal name}" for a typed text. "Notify" on oneself: one participant, one email, one Tasks row. The wizard's comments reach the submitting Author by email and Tasks row; submitted by a manager, that manager is no participant on OJS and OMP and is one on OPS, where they are assigned. The recommendation (OJS, OMP): participants the deciding editors alone; the recommending editor's list lacks it. Boxes, "Enable …" unticked: comments and recommendation emailed without a row, "Notify" neither; "Do not send me an email …" ticked: comments a row alone, "Notify" and recommendation both.
+**td31** — Live-probed 2026-12-22 (Rule 21; Side effects, "The discussions other screens open"): "Notify" and "Assign", by the manager and the Section Editor; the row was not on the page the message was sent from, and its name is the predefined message's subject, or "A message regarding {journal name}" for a typed text. "Notify" on oneself: one participant, one email, one Tasks row. The wizard's comments reach the submitting Author by email and Tasks row; submitted by a manager, that manager is no participant on OJS and OMP and is one on OPS, where they are assigned. The recommendation (OJS, OMP): participants the deciding editors alone; the recommending editor's list lacks it. Boxes, "Enable …" unticked: comments and recommendation emailed without a row, "Notify" neither; "Do not send me an email …" ticked: comments a row alone, "Notify" and recommendation both. Live-probed 2026-12-30 (Rule 21; OJS, OMP, OPS, two runs each; `lines/stable-3_5_0/shared/playwright/checks/U35-stable-3_5_0/K3/k3.js`, part `letters`): the row not on the page the message was sent from, there once another entry of the workflow menu and then the stage's own had been pressed, with no reload, and after a reload; the way back through the menu driven on the Submission stage (a preprint server's Production), the panel being the same component on every stage.
 
 <a id="fn-td32"></a>
 **td32** — Live-probed 2026-12-22 (Rules 22, 22a, 22b), a Copyeditor (OPS: a Moderator) disabled in Users & Roles: named in the row and the window, no box in either window, no email of a reply and, enabled again, no Tasks row for it; an edit by a manager and one by a Section Editor took them off. OJS and OMP: a recommendation with a disabled deciding editor lists them, without an email. OPS: with a disabled Moderator on the draft and text in the comments box, POST `api/v1/submissions/{id}/submit` answers 500 ("Call to a member function getEmail() on null"); the submission is in the Author's list as submitted and the discussion on Production. Without comments the submission completes.

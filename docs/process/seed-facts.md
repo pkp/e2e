@@ -629,8 +629,9 @@ validation-variant server (harness.md) covers the config-file settings.
   panel's "Edit Assignment" box for the submitter starts from it. On the other
   roles it arrives ticked on Section editor, Series editor and Moderator,
   ticked and greyed on Journal/Press editor and Production editor, and
-  unticked on Guest editor and every Assistant-level role. Settings › Users &
-  Roles › Roles › Edit.
+  unticked on Guest editor, every Assistant-level role, Translator and, on a
+  press, Volume editor and Chapter Author. Settings › Users & Roles › Roles ›
+  Edit.
 - The Roles list's stage columns are Submission, Review, Copyediting,
   Production on a journal; Submission, Internal Review, External Review,
   Copyediting, Production on a press; Production alone on a preprint server.

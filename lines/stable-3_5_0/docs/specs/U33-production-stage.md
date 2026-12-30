@@ -389,8 +389,9 @@ the forms they open belong to the features Purpose names. <sup>q</sup>
   article published clears nothing, and the assignee removes the task with
   the panel's "Delete" ⚠ [A2](#a2). The message also opens the discussion
   that flips the journal's notice box (Rule 3b); it carries the email's
-  subject as its name and is listed in the stage's panel once the page is
-  loaded again
+  subject as its name and is listed in the stage's panel once the stage is
+  opened again (another entry of the workflow menu pressed, then
+  "Production") or the page is loaded again
   ([→ discussions that other screens open](U37-tasks-and-discussions.md#other-sources)).
   <sup>j</sup> <sup>v13</sup>
   - A Translator assigned this way cannot use the task: pressing it opens
@@ -1303,7 +1304,7 @@ The "—" rows: with one, two and three of them listed the box still read "Assig
 **v12** — Live-probed 2026-12-29 on this version (Side effects, "Back To Copyediting"; OJS and OMP): the email from the deciding editor to the Author with the subject quoted, none to the other editors, and both log lines under the editor's name; with "Skip this email" the first line alone, under the manager's name, and no email. Code: notes g, o and p.
 
 <a id="fn-v13"></a>
-**v13** — Live-probed 2026-12-29 on this version (Side effects, "Ready for Production"; A2, A6; OJS and OMP): the email from the assigning editor, "Submission {id} is ready for production at {initials}", ending "Reply to this comment at #{id} Author" with one author and "#{id} Author et al." with two and with three (the further authors added in the database), then "or unsubscribe"; for a Layout Editor and an Indexer the "#{id} …" link opened the workflow at "Production". Two Tasks rows as quoted; the discussion not listed on the page the message was sent from and listed under the email's subject when the workflow was opened again. "Galleys Complete" was emailed and logged; the layout task was still there after it, after a galley and after publishing, and "Delete" removed it with no question, the discussion row staying. A Layout Editor assigned with the message empty had no email and no row. As a Translator the task and the email's link both ended on "The current role does not have access to this operation.", and the "{editor} started a discussion" row opened the stage in My Submissions. Code: note j.
+**v13** — Live-probed 2026-12-29 on this version (Side effects, "Ready for Production"; A2, A6; OJS and OMP): the email from the assigning editor, "Submission {id} is ready for production at {initials}", ending "Reply to this comment at #{id} Author" with one author and "#{id} Author et al." with two and with three (the further authors added in the database), then "or unsubscribe"; for a Layout Editor and an Indexer the "#{id} …" link opened the workflow at "Production". Two Tasks rows as quoted; the discussion not listed on the page the message was sent from and listed under the email's subject when the workflow was opened again. "Galleys Complete" was emailed and logged; the layout task was still there after it, after a galley and after publishing, and "Delete" removed it with no question, the discussion row staying. A Layout Editor assigned with the message empty had no email and no row. As a Translator the task and the email's link both ended on "The current role does not have access to this operation.", and the "{editor} started a discussion" row opened the stage in My Submissions. Code: note j. Live-probed 2026-12-30 (Side effects, the discussion listed; OJS, OMP, two runs each; `lines/stable-3_5_0/shared/playwright/checks/U35-stable-3_5_0/K3/k3.js`, part `letters`): not on the page the message was sent from, there after a reload; the way back through the workflow menu, with no reload, driven on the Submission stage, whose panel is the same component.
 
 <a id="fn-v14"></a>
 **v14** — Live-probed 2026-12-29 on this version (Side effects, "Index Requested"; A2; OMP): the email "Request Index" and the index task; "Index Completed" sent with "Notify" arrived as "Index Galleys Complete", and the index task was still there. Code: note j.
