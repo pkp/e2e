@@ -880,6 +880,7 @@ App-specific:
 Left out of the scenarios above, by reason:
 
 - **Planned**:
+  - an assigned editor's account disabled: the author's two revised files in a row both go through, the enabled editor gets "Revised Version Uploaded" and the disabled account nothing ([A16](#a16), [→ Reviewer's review A25](U28-reviewers-review.md#a25)): the guard the issue report proposes, once fixed {OJS OMP} [report 2026-12-30]
   - after "Request Revisions", the author's only revised file deleted: the revisions task back in the author's Tasks panel ([A9](#a9)): the guard the issue report proposes [report 2026-10-04]
   - on a round with no revision request, the "Revisions Uploaded" description makes no claim about a request ([A10](#a10)): the guard the issue report proposes [report 2026-10-04]
   - after "Resubmit for Review" and the Author's first uploaded file: "Upload revisions" still offered ([A1](#a1)): the guard the issue report proposes [other 2026-10-02]
@@ -950,7 +951,7 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A13](#a13) | After "Resubmit for Review", the author's "Resubmit for review." task stays once they upload their revisions | 🐞 | low | issues (claude), 2026-10-19 — re-verified |
 | [A14](#a14) | With two authors on a submission, a revised file clears only one author's "Revision required." task | 🐞 | low | issues (claude), 2026-10-19 — re-verified |
 | [A15](#a15) | In the author's "Read Review" window of a form-based review, a screen reader announces the typed and drop-down answers as boxes with no name | 🐞 | minor | — |
-| [A16](#a16) | An author's "Upload revisions" ends in "HTTP Error." when an assigned editor has a disabled account, though the file is added | 🐞 | medium · crash: server | — |
+| [A16](#a16) | An author's "Upload revisions" ends in "HTTP Error." when an assigned editor has a disabled account, though the file is added | 🐞 | medium · crash: server | issues (claude), 2026-12-30 — re-verified |
 | [A2](#a2) | The author sees the editor's status wording; the author-tailored wording exists but is never shown | ❓ | user-visible | — |
 | [A3](#a3) | What the read-review window's attachments section lists: observation recorded privately with the maintainer pending a fix | ❓ | latent | — |
 | [A4](#a4) | A round whose only reviewers declined or were cancelled reports "All reviews are confirmed and a decision is needed." | ❓ | user-visible | — |
@@ -1190,14 +1191,19 @@ and "Continue" stays disabled, so the upload cannot be finished.
 The file is in all the same. Once the workflow is opened again,
 "Revisions Uploaded" lists it for the author and the editors, and the
 box reads "Revisions have been submitted and a decision is needed." No
-editor is emailed, and nothing tells the author that the file arrived.
+editor is emailed, and nothing tells the author that the file arrived: an
+author who tries again adds a second copy.
 
 It happens on every upload once the submission has had one "Revised
-Version Uploaded" email. When no assigned editor has an enabled account,
-it happens on the first upload too. The first upload with an enabled
-editor beside the disabled one works. An author's "Submit" fails from the
-same cause ([→ Submission wizard A34](U21-submission-wizard.md#a34)).
-Basis: probe, 2026-12-24. <sup>[f-a16](#fn-a16)</sup>
+Version Uploaded" email, in later review rounds too. When no assigned
+editor has an enabled account, it happens on the first upload too. The
+first upload with an enabled editor beside the disabled one works. A
+manager can prevent it by enabling the account, or by removing the editor
+from the submission, which also needs the account enabled for a moment. A
+reviewer's "Submit Review" fails on the same mistake
+([→ Reviewer's review A25](U28-reviewers-review.md#a25)), and so does an
+author's "Submit" ([→ Submission wizard A34](U21-submission-wizard.md#a34)).
+Basis: probe, 2026-12-24; probe, 2026-12-30 (`main` and 3.5). <sup>[f-a16](#fn-a16)</sup>
 
 ### OMP
 
@@ -2402,10 +2408,14 @@ account with "Disable User":
 After both failures nobody was emailed, and the reopened round listed the
 file (beside the first one in the second case). In the second case the
 enabled editor had not signed in since the first notice, so the daily
-limit gave them no email anyway; that an editor who is due one loses it
-follows from the code, where the failure comes before any send, and was
-not driven. A disabled Editor or Guest Editor {OJS} in place of the
+limit gave them no email anyway; on 2026-12-30 an editor who had signed in
+since lost the email they were due. A disabled Editor or Guest Editor {OJS} in place of the
 Section Editor: code only, the same loop.
+Live-probed again 2026-12-30 on the default dataset, OJS and OMP, `main`
+and 3.5, with the report's `walk.js`: the same. Fix tried on `main` (both
+apps) and 3.5: a disabled editor skipped in the loop, both actions went
+through and the enabled editors got the same emails as before.
+Issue report: docs/issues/U26-A16-revisions-and-review-fail-disabled-editor.md.
 
 <a id="fn-omp1"></a>
 **f-omp1** — OMP stage roster and decision registry in note q; internal

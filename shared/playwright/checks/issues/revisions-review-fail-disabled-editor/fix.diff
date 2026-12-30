@@ -1,0 +1,26 @@
+--- a/lib/pkp/classes/submission/reviewer/form/PKPReviewerReviewStep3Form.php
++++ b/lib/pkp/classes/submission/reviewer/form/PKPReviewerReviewStep3Form.php
+@@ -232,6 +232,10 @@
+             }
+ 
+             $user = Repo::user()->get($userId);
++            // A disabled account keeps its assignment but gets no email
++            if (!$user) {
++                continue;
++            }
+             $mailable
+                 ->from($context->getData('contactEmail'), $context->getData('contactName'))
+                 ->recipients([$user])
+--- a/lib/pkp/classes/submissionFile/Repository.php
++++ b/lib/pkp/classes/submissionFile/Repository.php
+@@ -892,6 +892,10 @@
+         $recipients = [];
+         foreach ($editorsStageAssignments as $editorsStageAssignment) {
+             $editor = Repo::user()->get($editorsStageAssignment->userId);
++            // A disabled account keeps its assignment but gets no email
++            if (!$editor) {
++                continue;
++            }
+             // IF no prior notification exists
+             // OR if editor has logged in after the last revision upload
+             // OR the last upload and notification was sent more than a day ago,

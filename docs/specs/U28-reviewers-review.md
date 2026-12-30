@@ -1121,6 +1121,7 @@ App-specific:
 Left out of the scenarios above, by reason:
 
 - **Planned**:
+  - an assigned editor's account disabled: a reviewer's "Submit Review" reaches "4. Completion", the enabled editor gets "Review complete: …" and the disabled account nothing ([A25](#a25), [→ Review stage A16](U26-review-stage-and-rounds.md#a16)): the guard the issue report proposes, once fixed {OJS OMP} [report 2026-12-30]
   - a reviewer asked again after a round they left unfinished reading "The review was not completed." on that round's "Previous Reviews" row, and no row ending in "Submitted on" without a date ([A2](#a2); Rule 14): the guard the issue report proposes, once fixed [report 2026-10-02]
   - a round-1 reviewer whose submission gets round 2 without them, and a press's Internal Reviewer after "Send to External Review" {OMP}, finding no "Previous Reviews" box on their review, while a reviewer asked again on round 2 finds the round-1 line ([A12](#a12); Actors row 8, Rule 14): the guard the issue report proposes, once fixed [report 2026-10-02]
   - a reviewer who saves a text, empties the box, saves again and reopens the review finding the box empty, and the editor reading no text ([A4](#a4); Rule 13): the guard the issue report proposes, once fixed [report 2026-10-02]
@@ -1219,7 +1220,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A21](#a21) | A reviewer's one-click link mailed before the upgrade from 3.4 opens the Login page, with no message | 🐞 | medium | issues (claude), 2026-12-02 — re-verified |
 | [A22](#a22) | A reviewer uploading an HTML or XML file under "Reviewer Files" gets two error boxes, though the file is saved | 🐞 | low | — |
 | [A24](#a24) | A file the editor added to an unsubmitted review shows the reviewer an "Edit" and a "Delete" that refuse them | 🐞 | minor | — |
-| [A25](#a25) | A reviewer's "Submit Review" hangs on step 3 when an assigned editor has a disabled account, though the review goes in | 🐞 | medium · crash: server | — |
+| [A25](#a25) | A reviewer's "Submit Review" hangs on step 3 when an assigned editor has a disabled account, though the review goes in | 🐞 | medium · crash: server | issues (claude), 2026-12-30 — re-verified |
 | [OMP3](#omp3) | {OMP} On a press, a review form refused for an unanswered required question shows the reviewer a raw text code | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP5](#omp5) | {OMP} A recommendation added to a press's step 3 makes "Submit Review" fail with no message and leaves the review half submitted | 🐞 | low · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [OPS1](#ops1) | {OPS} On a preprint server, a user given a "Reviewer"-level role lands after every sign-in on a page headed "undefined (0)" under an "Error" window | 🐞 | low · crash: script | issues (claude), 2026-10-02 — re-verified |
@@ -1708,10 +1709,16 @@ Submitted". What should follow stops halfway:
 - "Review pending." for the submission stays in the reviewer's Tasks
   panel.
 
-Accepting and declining a request work as usual on such a submission.
-An author's "Submit" fails from the same cause
-([→ Submission wizard A34](U21-submission-wizard.md#a34)).
-Basis: probe, 2026-12-24. <sup>[f-a25](#fn-a25)</sup>
+It does not happen when the disabled editor had turned off the email about
+completed reviews. A manager can prevent it by enabling the account, or by
+removing the editor from the submission, which also needs the account
+enabled for a moment.
+
+Accepting and declining a request work on such a submission. An author's
+upload of revisions fails on the same mistake
+([→ Review stage A16](U26-review-stage-and-rounds.md#a16)), and so does an
+author's "Submit" ([→ Submission wizard A34](U21-submission-wizard.md#a34)).
+Basis: probe, 2026-12-24; probe, 2026-12-30 (`main` and 3.5). <sup>[f-a25](#fn-a25)</sup>
 
 ### OMP
 
@@ -3350,6 +3357,11 @@ alone. Control, the same submission set-up without the disabled editor
 disabled Editor in place of the Section Editor: code only, the same
 loop. First seen on OJS `main` 2026-12-23
 (`shared/playwright/checks/issues/submit-fails-disabled-editor-on-draft/review-submit.js`).
+Live-probed again 2026-12-30 on the default dataset, OJS and OMP, `main`
+and 3.5, with the report's `walk.js`: the same. Fix tried on `main` (both
+apps) and 3.5: a disabled editor skipped in the loop, both actions went
+through and the enabled editors got the same emails as before.
+Issue report: docs/issues/U26-A16-revisions-and-review-fail-disabled-editor.md.
 
 <a id="fn-omp1"></a>
 **f-omp1** — OMP `classes/core/Application.php::hasCustomizableReviewerRecommendation()`
