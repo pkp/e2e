@@ -1,0 +1,37 @@
+--- a/lib/pkp/plugins/importexport/users/filter/PKPUserUserXmlFilter.php
++++ b/lib/pkp/plugins/importexport/users/filter/PKPUserUserXmlFilter.php
+@@ -110,6 +110,8 @@
+ 
+         $userNode->appendChild($doc->createElementNS($deployment->getNamespace(), 'username', htmlspecialchars($user->getUsername(), ENT_COMPAT, 'UTF-8')));
+ 
++        $this->createLocalizedNodes($doc, $userNode, 'preferred_public_name', $user->getPreferredPublicName(null));
++
+         $this->createOptionalNode($doc, $userNode, 'gossip', $user->getGossip());
+ 
+         if (is_array($user->getSignature(null))) {
+--- a/lib/pkp/plugins/importexport/users/filter/UserXmlPKPUserFilter.php
++++ b/lib/pkp/plugins/importexport/users/filter/UserXmlPKPUserFilter.php
+@@ -120,6 +120,13 @@
+                         }
+                         $user->setFamilyName($n->textContent, $locale);
+                         break;
++                    case 'preferred_public_name':
++                        $locale = $n->getAttribute('locale');
++                        if (empty($locale)) {
++                            $locale = $site->getPrimaryLocale();
++                        }
++                        $user->setPreferredPublicName($n->textContent, $locale);
++                        break;
+                     case 'affiliation':
+                         $affiliationNameNode = $n->firstElementChild;
+                         $locale = $affiliationNameNode->getAttribute('locale');
+--- a/lib/pkp/plugins/importexport/users/pkp-users.xsd
++++ b/lib/pkp/plugins/importexport/users/pkp-users.xsd
+@@ -46,6 +46,7 @@
+ 			<extension base="pkp:identity">
+ 				<sequence>
+ 					<element name="username" type="string" minOccurs="1" maxOccurs="1" />
++					<element name="preferred_public_name" type="pkp:localizedNode" minOccurs="0" maxOccurs="unbounded" />
+ 					<element name="gossip" type="string" minOccurs="0" maxOccurs="1" />
+ 					<element name="signature" type="pkp:localizedNode" minOccurs="0" maxOccurs="unbounded" />
+ 					<element name="password" type="pkp:password" minOccurs="1" maxOccurs="1" />
