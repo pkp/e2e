@@ -3,8 +3,7 @@
  * @file playwright/tests/U35-stage-participants.spec.js
  *
  * Stage participants — OJS suite, one test per canonical scenario the spec
- * runs on OJS (the five common scenarios 3–7 and the journal-and-press
- * scenarios 1, 2 and 8; scenario 9 is OPS-only).
+ * runs on OJS (scenarios 1 to 8; scenario 9 is OPS-only).
  * Spec: docs/specs/U35-stage-participants.md
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register;
@@ -16,46 +15,34 @@
  *   "User" column of the assignment and removal lines.
  * - A15 🐞: S1 reads the "Assign Editor" email's discussion footer and its
  *   unsubscribe link, never how many footers the email carries.
- * - A18 🐞: S6 reloads after "Cancel" closed "Assign Participant" only
- *   with "Search" pressed, never after a role chosen without it.
+ * - A18 🐞: S1 and S6 leave "Assign Participant" by "Cancel" only with
+ *   "Search" pressed, never after a role chosen without it.
+ * - A20 🐞: a predefined message is chosen once "Message" has loaded.
  * - OJS1 🐞: S8 reads the automatic email's request to send the submission
  *   for review or decline it, never the button name it quotes.
- * - A1 🐞, A4 🐞, A7 🐞, A9 🐞, A11 🐞, A12 🐞, A16 🐞, A2 ❓, A8 ❓, A13 ❓.
- * - OMP1, OPS1, OPS2, OPS3, OPS4: other apps' territory.
- *
- * S3 acts as the shared `manager.maya`, so it reads each "OK" by the
- * save's answer (`save-participant`), never by the notice, which any
- * concurrent session of that account can take (patterns.md parallel lesson
- * 2); the notice wording is asserted by the tests that act as throwaway
- * accounts: "User added as a stage participant." in S1 and S2, "Notification
- * sent to users." and the empty-"Notify" warning in S6. "The stage
- * assignment has been changed." is asserted by no test.
+ * - A1 🐞, A4 🐞, A7 🐞, A9 🐞, A11 🐞, A12 🐞, A16 🐞, A19 🐞, A21 🐞,
+ *   A22 🐞, A2 ❓, A8 ❓, A23 ❓.
+ * - OPS1, OPS3, OPS4: another app's territory.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only (A1, A7). Every test seeds its own submission with a unique
- * tag (M5). S3 runs on the seeded journal, whose submissions arrive with
- * their section's editors assigned automatically (`sectioneditor.ana` is
- * edited and restored, `sectioneditor.omar` is the control). Every other
- * test runs on a scratch journal with throwaway accounts (footnote s),
- * because each reads a mailbox (Mailpit is shared, A8), needs a role the
- * roster lacks, or changes a role's options. A person a scenario assigns on
+ * tag (M5), on a scratch journal with throwaway accounts (footnote s),
+ * because each reads a mailbox (Mailpit is shared, A8), reads a notice (a
+ * shared account's other sessions can take it), needs a role the roster
+ * lacks, or changes a role's options. A person a scenario assigns on
  * screen is seeded in the journal only (a seeded participant leaves the
- * "Assign" list). Two givens have no scenario key and are set on the
- * person's own Profile › Notifications tab, as footnote s says: S6's
- * unticked "Enable these types of notifications." on "Discussion added."
- * and S8's ticked "Do not send me an email…" on the new-submission row.
- * S6's two templates added in Settings are the context's `taskTemplates[]`
- * (footnote s, recipe 6). Every absence is read
- * with a settled locator (the exact row list, the exact menu, a
- * recipient-scoped mail read after a control) and paired with a positive
- * control taken the same way (M4, M6). Waits are web-first (A5). Everything
- * runs in the parallel `ojs` project.
+ * "Assign" list). Every given is seeded, the Notifications boxes of S6 and
+ * S8 (`users[].notifications`) and S6's added message (`emailTemplates[]`)
+ * included. Every absence is read with a settled locator (the exact row
+ * list, the exact menu, a recipient-scoped mail read after a control) and
+ * paired with a positive control taken the same way (M4, M6). Waits are
+ * web-first (A5). Everything runs in the parallel `ojs` project.
  */
 const {test, expect} = require('../support/fixtures.js');
 const {unordered} = require('../../../../shared/playwright/support/order.js');
 const {TasksPanel, DISCUSSION_TASK} = require('../../../../shared/playwright/pages/NotificationsPages.js');
 const {EditorialDashboardPage} = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
-const {ProfilePage} = require('../../../../shared/playwright/pages/ProfilePage.js');
+const {ACCESS_DENIED} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {
     ParticipantsPanel,
     LeavePageDialogs,
@@ -67,32 +54,35 @@ const {
     TEMPLATE_LABEL,
     UNSAVED_QUESTION,
     REMOVE_SENTENCE,
-    RECOMMEND_ONLY_LINE,
 } = require('../../../../shared/playwright/pages/StageParticipantsPages.js');
-const {StartSubmissionPage, SubmissionWizardPage} = require('../pages/SubmissionWizardPage.js');
-const {waitForJQueryIdle} = require('../support/legacy.js');
-
-const JOURNAL = 'publicknowledge';
+const {StartSubmissionPage, SubmissionWizardPage, FIXTURE_PDF_NAME} = require('../pages/SubmissionWizardPage.js');
+const {UsersRolesPage, SendInvitationWizard} = require('../pages/UserInvitationPages.js');
 
 /** OJS's role names as the screens spell them. */
 const ROLE = {
     editor: 'Journal editor',
     sectionEditor: 'Section editor',
+    guestEditor: 'Guest editor',
     productionEditor: 'Production editor',
     copyeditor: 'Copyeditor',
     author: 'Author',
 };
 
-/** The stage entries' menu keys and the discussions panels' titles (OJS). */
+/** The stage entries' menu keys and the Submission stage's list of discussions (OJS). */
 const STAGE_KEY = {submission: 'workflow_1', copyediting: 'workflow_4'};
-const DESK_DISCUSSIONS = 'Desk Review Tasks & Discussions';
+const SUBMISSION_DISCUSSIONS = 'Pre-Review Discussions';
+
+/** The Submission stage's predefined messages as installed. */
+const DISCUSSION_TEMPLATE = 'Discussion (Submission)';
+const ASSIGN_EDITOR = 'Assign Editor';
+const TEMPLATE_TEXT = 'Please enter your message.';
+const ASSIGN_EDITOR_LINE = 'The following submission has been assigned to you to see through the editorial process.';
 
 /** The "needs an editor" task sentence of a Journal Manager's Tasks panel. */
 const NEEDS_EDITOR_TASK = 'A new article has been submitted to which an editor needs to be assigned.';
 
-/** The "Discussion added." row's setting and the new-submission row's (Profile › Notifications). */
-const DISCUSSION_SETTING = 'notificationNewQuery';
-const SUBMITTED_SETTING = 'notificationSubmissionSubmitted';
+/** The scratch journals' "Journal initials", which the "Request Copyedit" subject ends on. */
+const INITIALS = 'U35J';
 
 /** Unique per-run tag: single alphanumeric token, app + scenario + worker. */
 function makeTag(scenario, testInfo) {
@@ -102,35 +92,40 @@ function makeTag(scenario, testInfo) {
 /** A throwaway or roster account's address (scenarios.md: `<username>@mail.test`). */
 const mailOf = (username) => `${username}@mail.test`;
 
+/** A scratch journal's name, and the two subjects a stage's messages go out under (Rule 5). */
+const journalNameOf = (tag) => `Journal ${tag}`;
+const messageSubject = (tag) => `A message regarding ${journalNameOf(tag)}`;
+const assignedSubject = (tag) => `You have been assigned as an editor on a submission to ${journalNameOf(tag)}`;
+
 /** A mail body with its whitespace folded, for sentence matching. */
 const flat = (text) => (text || '').replace(/\s+/g, ' ');
 
 /**
  * A scratch journal holding the given throwaway accounts, each
- * `{key: [givenName, familyName, roles]}`; returns them by key with
- * `username`, `name` (the full name) and `email`.
+ * `{key: [givenName, familyName, roles, {…more users[] keys}]}`; returns
+ * them by key with `username`, `name` (the full name) and `email`.
  */
 async function seedJournal(ojsApi, tag, accounts, {contact = false, extra = {}} = {}) {
     const people = {};
-    for (const [key, [givenName, familyName, roles]] of Object.entries(accounts)) {
+    const users = [];
+    for (const [key, [givenName, familyName, roles, more = {}]] of Object.entries(accounts)) {
         const username = `${key}${tag}`;
-        people[key] = {username, givenName, familyName, roles, name: `${givenName} ${familyName}`, email: mailOf(username)};
+        people[key] = {username, givenName, familyName, name: `${givenName} ${familyName}`, email: mailOf(username)};
+        users.push({username, givenName, familyName, roles, ...more});
     }
-    const context = {name: `Journal ${tag}`};
+    const context = {name: journalNameOf(tag), acronym: INITIALS};
     if (contact) {
         Object.assign(context, {contactName: 'Jo Contact', contactEmail: `contact${tag}@mail.test`});
     }
-    await ojsApi.createContext({
-        tag,
-        context,
-        users: Object.values(people).map(({username, givenName, familyName, roles}) => ({username, givenName, familyName, roles})),
-        ...extra,
-    });
+    await ojsApi.createContext({tag, context, users, ...extra});
     return people;
 }
 
 /** A participants[] entry for a seeded account. */
 const part = (person, role, extra = {}) => ({username: person.username, role, ...extra});
+
+/** A person as a discussion's window lists them. */
+const inDiscussion = (person) => [person.name, person.username];
 
 /**
  * Read the "Assign Participant" role list by permission level: `levels` in
@@ -144,26 +139,27 @@ async function expectRoleLevels(win, levels) {
     expect({levels: shown, count: options.length}).toEqual({levels: levels.map(unordered), count: levels.flat().length});
 }
 
-/** A discussion row's "Created by:" line for a person (it shows the username; seed-facts). */
-const createdBy = (person) => new RegExp(`Created by:\\s*${person.username}`);
+/** Neither box of "Assign Participant" is on screen. */
+async function expectNoBoxes(win) {
+    await expect(win.recommendOnlyBox()).toBeHidden();
+    await expect(win.metadataBox()).toBeHidden();
+    await expect(win.boxHeading('Assignment privileges')).toBeHidden();
+    await expect(win.boxHeading('Permissions')).toBeHidden();
+}
 
-/**
- * The "Notify" window's close control ("<", named "Close"). Local: the shared
- * `NotifyWindow` has none (proposed: `NotifyWindow.closeControl()`).
- */
-const notifyCloseControl = (win) => win.root.getByRole('button', {name: 'Close', exact: true});
+/** Both boxes of "Assign Participant" are on screen, ticked as given. */
+async function expectBoxes(win, {recommendOnly, permissions}) {
+    await expect(win.boxHeading('Assignment privileges')).toBeVisible();
+    await expect(win.recommendOnlyBox()).toBeVisible();
+    await expect(win.recommendOnlyBox()).toBeChecked({checked: recommendOnly});
+    await expect(win.boxHeading('Permissions')).toBeVisible();
+    await expect(win.metadataBox()).toBeVisible();
+    await expect(win.metadataBox()).toBeChecked({checked: permissions});
+}
 
-/**
- * Set a window's predefined-message list back to its blank entry: the
- * choice posts `fetch-template-body` and empties "Message" (Rule 11b).
- * Local: proposed as `NotifyWindow.chooseBlankTemplate()`.
- */
-async function chooseBlankTemplate(page, win) {
-    const fetched = page.waitForResponse((r) => r.url().includes('fetch-template-body'), {timeout: 30_000});
-    await win.templateSelect().selectOption('');
-    await fetched;
-    await waitForJQueryIdle(page);
-    await expect.poll(async () => flat(await win.messageText()).trim(), {timeout: 30_000}).toBe('');
+/** A person's row as its lines, the first when they hold several roles (auto-waited). */
+async function expectLines(panel, person, lines) {
+    await expect.poll(async () => (await panel.rowLines()).find((row) => row[1] === person.name)).toEqual(lines);
 }
 
 /** Open a signed-in page for `person` (every actor goes through `asUser`, as U32 does). */
@@ -171,31 +167,29 @@ async function pageFor(asUser, username) {
     return (await asUser(username)).newPage();
 }
 
-/** The editorial dashboard of a journal, its Tasks bell loaded. */
-async function gotoEditorialDashboard(page, journalPath) {
-    await page.goto(`/index.php/${journalPath}/dashboard/editorial`);
-    await expect(new TasksPanel(page).bell()).toBeVisible({timeout: 30_000});
-}
-
-/** Open the header's Tasks panel on a journal and return it. */
+/** Open the header's Tasks panel on a journal's dashboard and return it, its list loaded. */
 async function openTasks(page, journalPath) {
-    await gotoEditorialDashboard(page, journalPath);
+    await page.goto(`/index.php/${journalPath}/dashboard/editorial`);
     const tasks = new TasksPanel(page);
+    await expect(tasks.bell()).toBeVisible({timeout: 30_000});
     await tasks.open();
+    await tasks.expectSettled();
     return tasks;
 }
 
-/** A person's Profile › Notifications box set and saved (the givens footnote s sets on screen). */
-async function setNotificationBox(asUser, journalPath, username, settingName, box, checked) {
-    const page = await pageFor(asUser, username);
-    const profile = new ProfilePage(page, journalPath);
-    await profile.goto('notifications');
-    await profile.notificationPair(settingName)[box].setChecked(checked);
-    await profile.save();
-    const again = new ProfilePage(page, journalPath);
-    await again.goto('notifications');
-    await expect(again.notificationPair(settingName)[box]).toBeChecked({checked});
-    await page.close();
+/** Walk a draft that has its details and file filled in through the wizard, and submit it. */
+async function submitDraft(wizard, submissionId) {
+    await wizard.continueTo('Contributors');
+    await wizard.continueTo('For the Editors');
+    await wizard.continueToReview(submissionId);
+    await wizard.submitAndConfirm();
+}
+
+/** The dashboard's "Needs editor" view, loaded afresh, holding `count` submissions. */
+async function openNeedsEditor(dash, count) {
+    await dash.goto();
+    await dash.openView('Needs editor');
+    await dash.expectViewHeading('Needs editor', count);
 }
 
 test.describe('stage participants', () => {
@@ -204,6 +198,7 @@ test.describe('stage participants', () => {
         test.setTimeout(360_000);
         const tag = makeTag('s1', testInfo);
         const title = `Submission ${tag}`;
+        const subject = assignedSubject(tag);
         const p = await seedJournal(ojsApi, tag, {
             ed: ['Erin', 'Editor', ['editor']],
             mgr: ['Mira', 'Manager', ['manager']],
@@ -219,11 +214,8 @@ test.describe('stage participants', () => {
         const mgrPage = await pageFor(asUser, p.mgr.username);
         let tasks = await openTasks(mgrPage, tag);
         await expect(tasks.row(NEEDS_EDITOR_TASK).filter({hasText: title})).toHaveCount(1);
-        await tasks.close();
         const dash = new EditorialDashboardPage(mgrPage, tag);
-        await dash.goto();
-        await dash.openView('Needs editor');
-        await dash.expectViewHeading('Needs editor', 1);
+        await openNeedsEditor(dash, 1);
         await expect(dash.row(title)).toHaveCount(1);
 
         // The "Assign Participant" window: on the panel, which lists the
@@ -236,14 +228,16 @@ test.describe('stage participants', () => {
         let win = await panel.openAssign();
         await expect(win.title()).toHaveText('Assign Participant');
         await expect(win.locateHeading()).toBeVisible();
-        await expectRoleLevels(win, [[ROLE.editor], [ROLE.sectionEditor, 'Guest editor'], ['Funding coordinator'], [ROLE.author, 'Translator']]);
+        await expectRoleLevels(win, [
+            [ROLE.editor],
+            [ROLE.sectionEditor, ROLE.guestEditor],
+            ['Funding coordinator'],
+            [ROLE.author, 'Translator'],
+        ]);
         expect(await win.selectedRole()).toBe(ROLE.editor);
         // It opens on the first role's people; neither box shows.
         await win.expectPeople([p.ed.name]);
-        await expect(win.recommendOnlyBox()).toBeHidden();
-        await expect(win.metadataBox()).toBeHidden();
-        await expect(win.boxHeading('Assignment privileges')).toBeHidden();
-        await expect(win.boxHeading('Permissions')).toBeHidden();
+        await expectNoBoxes(win);
 
         // Another role: the people stay the previous role's until "Search".
         await win.chooseRole(ROLE.sectionEditor);
@@ -254,23 +248,32 @@ test.describe('stage participants', () => {
         // The two boxes once a Section Editor is chosen (the positive
         // control for their absence above).
         await win.choosePerson(p.sa.name);
-        await expect(win.boxHeading('Assignment privileges')).toBeVisible();
-        await expect(win.recommendOnlyBox()).toBeVisible();
-        await expect(win.recommendOnlyBox()).not.toBeChecked();
-        await expect(win.boxHeading('Permissions')).toBeVisible();
-        await expect(win.metadataBox()).toBeVisible();
-        await expect(win.metadataBox()).toBeChecked();
+        await expectBoxes(win, {recommendOnly: false, permissions: true});
         await expect(win.root.getByText(BOX_LABELS.recommendOnly)).toBeVisible();
         await expect(win.root.getByText(BOX_LABELS.canChangeMetadata)).toBeVisible();
 
-        // The predefined message: a blank entry, "Discussion (Submission)"
-        // and "Assign Editor"; the letter fills "Message" with the "NAME" tag.
+        // Another person, same role: the boxes stay as they were set.
+        await win.recommendOnlyBox().check();
+        await win.metadataBox().uncheck();
+        await win.choosePerson(p.sb.name);
+        await expectBoxes(win, {recommendOnly: true, permissions: false});
+        await win.choosePerson(p.sa.name);
+        await win.recommendOnlyBox().uncheck();
+        await win.metadataBox().check();
+
+        // The predefined message: a blank entry first, then "Discussion
+        // (Submission)" and "Assign Editor" (their order among themselves is
+        // the database's, scenarios.md); the letter fills "Message" with the
+        // "NAME" tag.
         await expect(win.root.getByText(TEMPLATE_LABEL, {exact: true})).toBeVisible();
-        expect((await win.templateOptions()).sort()).toEqual(['', 'Discussion (Submission)', 'Assign Editor'].sort()); // the list has no fixed order (spec note f)
-        await win.chooseTemplate('Assign Editor');
+        const [blank, ...messages] = await win.templateOptions();
+        expect(blank).toBe('');
+        expect(messages.sort()).toEqual([DISCUSSION_TEMPLATE, ASSIGN_EDITOR].sort());
+        await expect(win.templateSelect()).toHaveValue('');
+        await win.chooseTemplate(ASSIGN_EDITOR);
         const letter = flat(await win.messageText());
         expect(letter).toMatch(/^\s*Dear NAME,/);
-        expect(letter).toContain('The following submission has been assigned to you to see through the editorial process.');
+        expect(letter).toContain(ASSIGN_EDITOR_LINE);
 
         // "OK": the notice, and the new row above the Author's.
         await win.ok();
@@ -281,54 +284,49 @@ test.describe('stage participants', () => {
         ]);
 
         // The other stages list the Section Editor's row.
-        await panel.reland();
         for (const stage of ['Review', 'Copyediting', 'Production']) {
-            await panel.selectStage(stage);
+            await panel.openStage(stage);
             await expect(panel.row(p.sa.name, ROLE.sectionEditor)).toHaveCount(1);
         }
 
-        // The Section Editor's mailbox: "Assign Editor" from the Editor, the
-        // letter with their name, the discussion footer and its unsubscribe
-        // link.
-        const mail = await pkpMail.find({to: p.sa.email, subject: 'Assign Editor'});
+        // The Section Editor's mailbox: the letter from the Editor with
+        // their name, the discussion footer and its unsubscribe link.
+        const mail = await pkpMail.find({to: p.sa.email, subject});
+        expect(mail.Subject).toBe(subject);
         expect(mail.From.Address).toBe(p.ed.email);
         const full = await pkpMail.fullMessage(mail.ID);
         const body = flat(full.Text);
         expect(body).toContain(`Dear ${p.sa.name},`);
-        expect(body).toContain('The following submission has been assigned to you to see through the editorial process.');
+        expect(body).toContain(ASSIGN_EDITOR_LINE);
         expect(body).toContain('Reply to this comment at');
         expect(body).toMatch(/or unsubscribe .*from emails sent by/);
         expect(pkpMail.extractLink(full.HTML, 'unsubscribe')).toMatch(/\/notification\/unsubscribe\?/);
 
-        // The discussion: listed on the Submission stage's panel; its
+        // The discussion, on the Submission entry with no page load: its
         // participants are the Section Editor and the Editor, its first
         // entry the letter.
-        await panel.goto(submissionId, {menuKey: STAGE_KEY.submission});
-        const discussionRows = panel.discussionRows(DESK_DISCUSSIONS, 'Assign Editor');
-        await expect(discussionRows).toHaveCount(1);
-        const discussion = await panel.openDiscussion(discussionRows, 'Assign Editor');
-        await discussion.expectParticipants([p.sa.username, p.ed.username]);
-        await expect(discussion.entries().first()).toContainText(
-            'The following submission has been assigned to you to see through the editorial process.'
-        );
+        await panel.openStage('Submission');
+        const discussions = panel.discussions(SUBMISSION_DISCUSSIONS);
+        await discussions.expectOpen();
+        await discussions.expectNames([subject]);
+        const discussion = await discussions.openDiscussion(subject);
+        await discussion.expectParticipants([inDiscussion(p.sa), inDiscussion(p.ed)]);
+        await expect(discussion.note(discussion.messages().first())).toContainText(ASSIGN_EDITOR_LINE);
         await discussion.close();
 
         // The Section Editor's Tasks panel.
         const saPage = await pageFor(asUser, p.sa.username);
         tasks = await openTasks(saPage, tag);
-        await expect(tasks.row(`${p.ed.name} started a discussion: Assign Editor`).filter({hasText: title})).toHaveCount(1);
-        await tasks.close();
+        await expect(
+            tasks.row(DISCUSSION_TASK({creatorName: p.ed.name, name: subject, message: `Dear ${p.sa.name},`})).filter({hasText: title})
+        ).toHaveCount(1);
 
         // The Journal Manager's Tasks panel and dashboard after "OK": the
         // task and the "Needs editor" entry are gone (the control above
         // read both, the same way).
         tasks = await openTasks(mgrPage, tag);
-        await expect(tasks.grid()).toBeVisible();
         await expect(tasks.row(NEEDS_EDITOR_TASK).filter({hasText: title})).toHaveCount(0);
-        await tasks.close();
-        await dash.goto();
-        await dash.openView('Needs editor');
-        await dash.expectViewHeading('Needs editor', 0);
+        await openNeedsEditor(dash, 0);
         await expect(dash.row(title)).toHaveCount(0);
 
         // The Activity Log.
@@ -338,7 +336,7 @@ test.describe('stage participants', () => {
             panel.frame.activityLogRow(`${p.sa.name} (${p.sa.username}) was assigned to this submission as a Section editor.`)
         ).toHaveCount(1);
         await expect(panel.frame.activityLogRow('Notification sent to users.').filter({hasText: p.ed.name})).toHaveCount(1);
-        const emailRow = panel.frame.activityLogRow('An email has been sent: Assign Editor');
+        const emailRow = panel.frame.activityLogRow(`An email has been sent: ${subject}`);
         await expect(emailRow).toHaveCount(1);
         await expect(await panel.revealViewEmailLink(emailRow)).toBeVisible();
         await panel.frame.closeActivityLog();
@@ -356,9 +354,10 @@ test.describe('stage participants', () => {
         await win.cancel();
         expect(dialogs.count()).toBe(0);
         const oneSectionEditorRow = async () =>
-            expect
-                .poll(async () => (await panel.rowLines()).filter((lines) => lines[2] === ROLE.sectionEditor).length)
-                .toBe(1);
+            panel.expectRows([
+                ParticipantsPanel.lines(p.sa, ROLE.sectionEditor),
+                ParticipantsPanel.lines(p.au, ROLE.author),
+            ]);
         await oneSectionEditorRow();
 
         // The close control asks; its box's "Cancel" keeps the window, a
@@ -392,6 +391,23 @@ test.describe('stage participants', () => {
         await expect(panel.heading()).toBeVisible();
         await win.expectClosed();
         await oneSectionEditorRow();
+
+        // Escape with the caret in "Message" does nothing; with the caret
+        // out of it (the same press, the control) it asks, and "OK" closes
+        // the window.
+        win = await panel.openAssign();
+        await win.focusMessage();
+        await page.keyboard.press('Escape'); // lint-ok: escape the scenario presses Escape in "Message" (Rule 6c)
+        await expect(win.roleSelect()).toBeVisible();
+        expect(dialogs.count()).toBe(4);
+        await win.pressTitle();
+        expect(dialogs.count()).toBe(4);
+        dialogs.answerNext('accept');
+        await page.keyboard.press('Escape'); // lint-ok: escape the scenario presses Escape on "Assign Participant" (Rule 6c)
+        await expect.poll(() => dialogs.count()).toBe(5);
+        expect(dialogs.last()).toMatchObject({type: 'confirm', message: UNSAVED_QUESTION});
+        await win.expectClosed();
+        await oneSectionEditorRow();
     });
 
     test('S2: a Section Editor assigns a Copyeditor with "Request Copyedit"', async ({asUser, ojsApi, pkpMail}, testInfo) => {
@@ -404,7 +420,8 @@ test.describe('stage participants', () => {
             au: ['Ava', 'Author', ['author']],
         };
         for (let i = 1; i <= 21; i++) {
-            accounts[`ce${String(i).padStart(2, '0')}`] = [`Cora${String(i).padStart(2, '0')}`, 'Copy', ['copyeditor']];
+            const nn = String(i).padStart(2, '0');
+            accounts[`ce${nn}`] = [`Cora${nn}`, 'Copy', ['copyeditor'], i === 1 ? {affiliation: 'Harbour University'} : {}];
         }
         const p = await seedJournal(ojsApi, tag, accounts);
         const ce = p.ce01;
@@ -417,6 +434,7 @@ test.describe('stage participants', () => {
             reviewRounds: [{reviewers: []}],
             participants: [part(p.se, 'sectionEditor')],
         });
+        const subject = `Submission ${submissionId} is ready to be copyedited for ${INITIALS}`;
 
         // The role list at Copyediting.
         const page = await pageFor(asUser, p.se.username);
@@ -425,10 +443,11 @@ test.describe('stage participants', () => {
         const win = await panel.openAssign();
         await expectRoleLevels(win, [
             [ROLE.editor, ROLE.productionEditor],
-            [ROLE.sectionEditor, 'Guest editor'],
+            [ROLE.sectionEditor, ROLE.guestEditor],
             [ROLE.copyeditor, 'Marketing and sales coordinator'],
             [ROLE.author, 'Translator'],
         ]);
+        expect([ROLE.editor, ROLE.productionEditor]).toContain(await win.selectedRole());
 
         // "Copyeditor": the people stay as they were until "Search".
         const before = await win.peopleNames();
@@ -444,6 +463,20 @@ test.describe('stage participants', () => {
         await expect(win.people()).toHaveCount(20);
         await win.loadMoreLink().click();
         await expect(win.people()).toHaveCount(21);
+        const everyCopyeditor = Object.keys(accounts).filter((key) => key.startsWith('ce')).map((key) => p[key].name);
+        await expect.poll(async () => (await win.peopleNames()).sort()).toEqual(everyCopyeditor.sort());
+
+        // "Search User By Name": the username, the email address and the
+        // affiliation in small letters each leave the first Copyeditor alone;
+        // the whole list between them shows that each search ran.
+        for (const text of [ce.username, ce.email, 'harbour university']) {
+            await win.search(text);
+            await win.expectPeople([ce.name]);
+            if (text !== 'harbour university') {
+                await win.search('');
+                await expect(win.people()).toHaveCount(20);
+            }
+        }
 
         // The box: "Permissions" unticked, no "Assignment privileges".
         await win.choosePerson(ce.name);
@@ -453,31 +486,37 @@ test.describe('stage participants', () => {
         await expect(win.boxHeading('Assignment privileges')).toBeHidden();
 
         // "Request Copyedit": the letter with the "NAME" tag; "OK".
-        expect((await win.templateOptions()).sort()).toEqual(['', 'Discussion (Copyediting)', 'Request Copyedit'].sort()); // the list has no fixed order (spec note f)
+        const [blank, ...messages] = await win.templateOptions();
+        expect(blank).toBe('');
+        expect(messages.sort()).toEqual(['Discussion (Copyediting)', 'Request Copyedit'].sort()); // the order is the database's (scenarios.md)
         await win.chooseTemplate('Request Copyedit');
         const letter = flat(await win.messageText());
         expect(letter).toMatch(/^\s*Dear NAME,/);
         expect(letter).toContain('A new submission is ready to be copyedited:');
         await win.ok();
         await expect(notice(page, NOTICES.added)).toBeVisible();
-        await expect(panel.row(ce.name, ROLE.copyeditor)).toHaveCount(1);
-        expect((await panel.rowLines()).find((lines) => lines[1] === ce.name)).toEqual(
-            ParticipantsPanel.lines(ce, ROLE.copyeditor)
-        );
+        await panel.expectRows([
+            ParticipantsPanel.lines(p.se, ROLE.sectionEditor),
+            ParticipantsPanel.lines(ce, ROLE.copyeditor),
+            ParticipantsPanel.lines(p.au, ROLE.author),
+        ]);
 
-        // The Production entry lists no Copyeditor row (the Section Editor's
-        // row there is the positive read).
-        await panel.reland();
-        await panel.selectStage('Production');
-        await expect(panel.row(p.se.name, ROLE.sectionEditor)).toHaveCount(1);
-        await expect(panel.row(ce.name)).toHaveCount(0);
+        // The Production entry lists no Copyeditor row.
+        await panel.openStage('Production');
+        await panel.expectRows([
+            ParticipantsPanel.lines(p.se, ROLE.sectionEditor),
+            ParticipantsPanel.lines(p.au, ROLE.author),
+        ]);
 
-        // The Copyeditor's mailbox.
-        const mail = await pkpMail.find({to: ce.email, subject: 'Request Copyedit'});
+        // The Copyeditor's mailbox: the letter with their name, ending with
+        // the Section Editor's full name above the discussion footer.
+        const mail = await pkpMail.find({to: ce.email, subject});
+        expect(mail.Subject).toBe(subject);
         expect(mail.From.Address).toBe(p.se.email);
         const body = flat((await pkpMail.fullMessage(mail.ID)).Text);
         expect(body).toContain(`Dear ${ce.name},`);
         expect(body).toContain('A new submission is ready to be copyedited:');
+        expect(body).toMatch(new RegExp(`${p.se.name}\\s*—\\s*Reply to this comment at`));
 
         // The Copyeditor's screen: no "Assign", "Notify" alone in every row's
         // menu, and the discussion's task row.
@@ -495,7 +534,7 @@ test.describe('stage participants', () => {
         }
         const tasks = await openTasks(cePage, tag);
         await expect(
-            tasks.row(`${p.se.name} started a discussion: Request Copyedit`).filter({hasText: title})
+            tasks.row(DISCUSSION_TASK({creatorName: p.se.name, name: subject, message: `Dear ${ce.name},`})).filter({hasText: title})
         ).toHaveCount(1);
 
         // Control: the Section Editor's panel offers "Assign", and "Edit" and
@@ -508,87 +547,10 @@ test.describe('stage participants', () => {
     test('S3: change an assignment with "Edit"', async ({asUser, ojsApi}, testInfo) => {
         test.slow();
         const tag = makeTag('s3', testInfo);
-        const {submissionId} = await ojsApi.createSubmission({tag, context: JOURNAL, submitter: 'author.alex', title: `Submission ${tag}`});
-        const ana = {givenName: 'Ana', familyName: 'Section Editor', name: 'Ana Section Editor'};
-        const omar = {givenName: 'Omar', familyName: 'Section Editor', name: 'Omar Section Editor'};
-
-        const page = await pageFor(asUser, 'manager.maya');
-        const panel = new ParticipantsPanel(page, JOURNAL);
-        await panel.goto(submissionId, {menuKey: STAGE_KEY.submission});
-        /**
-         * "OK" on "Edit Assignment", read by the save's own answer instead of
-         * the notice: S3 acts as the shared `manager.maya`, whose notices any
-         * concurrent session of that account can take (patterns.md parallel
-         * lesson 2).
-         */
-        const okSaved = async (editWindow) => {
-            const saved = page.waitForResponse((r) => r.url().includes('save-participant'), {timeout: 30_000});
-            await editWindow.ok();
-            const response = await saved;
-            expect(response.status()).toBe(200);
-            expect((await response.json()).status).toBe(true);
-        };
-        /** A row's lines after the initials badge. */
-        const linesOf = async (person) =>
-            ((await panel.rowLines()).find((lines) => lines[1] === person.name) || []).slice(1);
-        const plain = (person) => [person.name, ROLE.sectionEditor];
-        const limited = (person) => [person.name, ROLE.sectionEditor, RECOMMEND_ONLY_LINE];
-        await expect.poll(() => linesOf(ana)).toEqual(plain(ana));
-        await expect.poll(() => linesOf(omar)).toEqual(plain(omar));
-
-        // "Edit Assignment": the participant in bold with the role, the boxes
-        // as the assignment stands, and no message box.
-        let win = await panel.openEdit(ana.name, ROLE.sectionEditor);
-        await expect(win.title()).toHaveText('Edit Assignment');
-        await expect(win.form()).toContainText('Participant');
-        await expect(win.form()).toContainText(`${ana.name} (${ROLE.sectionEditor})`);
-        await expect(win.boldName(ana.name)).toBeVisible();
-        await expect(win.recommendOnlyBox()).not.toBeChecked();
-        await expect(win.metadataBox()).toBeChecked();
-        await expect(win.messageFields()).toHaveCount(0);
-
-        // Both boxes changed: the notice and the third line.
-        await win.recommendOnlyBox().check();
-        await win.metadataBox().uncheck();
-        await okSaved(win);
-        await expect.poll(() => linesOf(ana)).toEqual(limited(ana));
-        await expect.poll(() => linesOf(omar)).toEqual(plain(omar));
-
-        // "Edit" again: the boxes as saved; "Cancel" closes.
-        await panel.reland();
-        win = await panel.openEdit(ana.name, ROLE.sectionEditor);
-        await expect(win.recommendOnlyBox()).toBeChecked();
-        await expect(win.metadataBox()).not.toBeChecked();
-        await win.cancel();
-
-        // Another stage: the Production entry's row reads the limit too.
-        await panel.reland();
-        await panel.selectStage('Production');
-        await expect.poll(() => linesOf(ana)).toEqual(limited(ana));
-        await expect.poll(() => linesOf(omar)).toEqual(plain(omar));
-
-        // Back to the start: the notice, and the third line gone.
-        await panel.goto(submissionId, {menuKey: STAGE_KEY.submission});
-        win = await panel.openEdit(ana.name, ROLE.sectionEditor);
-        await win.recommendOnlyBox().uncheck();
-        await win.metadataBox().check();
-        await okSaved(win);
-        await expect.poll(() => linesOf(ana)).toEqual(plain(ana));
-
-        // Control: the second Section Editor's row never changed.
-        await expect.poll(() => linesOf(omar)).toEqual(plain(omar));
-    });
-
-    test('S4: what an assigned editor may change on the panel', async ({asUser, ojsApi}, testInfo) => {
-        test.slow();
-        test.setTimeout(300_000);
-        const tag = makeTag('s4', testInfo);
         const p = await seedJournal(ojsApi, tag, {
+            mgr: ['Mira', 'Manager', ['manager']],
             sa: ['Sam', 'Section', ['sectionEditor']],
             sb: ['Sue', 'Second', ['sectionEditor']],
-            ed: ['Erin', 'Editor', ['editor']],
-            pe: ['Pat', 'Production', ['productionEditor']],
-            mgr: ['Mira', 'Manager', ['manager']],
             au: ['Ava', 'Author', ['author']],
         });
         const {submissionId} = await ojsApi.createSubmission({
@@ -596,24 +558,150 @@ test.describe('stage participants', () => {
             context: tag,
             submitter: p.au.username,
             title: `Submission ${tag}`,
-            decisions: ['skipExternalReview'],
+            participants: [part(p.sa, 'sectionEditor'), part(p.sb, 'sectionEditor')],
+        });
+
+        const page = await pageFor(asUser, p.mgr.username);
+        const dialogs = new LeavePageDialogs(page);
+        const panel = new ParticipantsPanel(page, tag);
+        await panel.goto(submissionId, {menuKey: STAGE_KEY.submission});
+        /** "OK" on "Edit Assignment": the window closes with the notice (an earlier one's gone first). */
+        const okChanged = async (editWindow) => {
+            await expect(notice(page, NOTICES.changed)).toHaveCount(0, {timeout: 15_000});
+            await editWindow.ok();
+            await expect(notice(page, NOTICES.changed)).toBeVisible();
+        };
+        /** The row reads the name and the role, with the limit's third line or without it. */
+        const expectRow = (person, {limited}) =>
+            expectLines(panel, person, ParticipantsPanel.lines(person, ROLE.sectionEditor, {recommendOnly: limited}));
+        await expectRow(p.sa, {limited: false});
+        await expectRow(p.sb, {limited: false});
+
+        // "Edit Assignment": the participant in bold with the role, the boxes
+        // as the assignment stands, and no message box.
+        let win = await panel.openEdit(p.sa.name, ROLE.sectionEditor);
+        await expect(win.title()).toHaveText('Edit Assignment');
+        await expect(win.form()).toContainText('Participant');
+        await expect(win.form()).toContainText(`${p.sa.name} (${ROLE.sectionEditor})`);
+        await expect(win.boldName(p.sa.name)).toBeVisible();
+        await expect(win.recommendOnlyBox()).not.toBeChecked();
+        await expect(win.metadataBox()).toBeChecked();
+        await expect(win.messageFields()).toHaveCount(0);
+
+        // Both boxes changed: the third line.
+        await win.recommendOnlyBox().check();
+        await win.metadataBox().uncheck();
+        await okChanged(win);
+        await expectRow(p.sa, {limited: true});
+        await expectRow(p.sb, {limited: false});
+
+        // "Edit" again: the boxes as saved; "Cancel" closes.
+        win = await panel.openEdit(p.sa.name, ROLE.sectionEditor);
+        await expect(win.recommendOnlyBox()).toBeChecked();
+        await expect(win.metadataBox()).not.toBeChecked();
+        await win.cancel();
+        expect(dialogs.count()).toBe(0);
+
+        // Escape with a box changed asks; the box's "Cancel" keeps the
+        // window, a second Escape and "OK" close it, the workflow stays.
+        win = await panel.openEdit(p.sa.name, ROLE.sectionEditor);
+        await win.recommendOnlyBox().uncheck();
+        dialogs.answerNext('dismiss');
+        await page.keyboard.press('Escape'); // lint-ok: escape the scenario presses Escape on "Edit Assignment" (Rule 8f)
+        await expect.poll(() => dialogs.count()).toBe(1);
+        expect(dialogs.last()).toMatchObject({type: 'confirm', message: UNSAVED_QUESTION});
+        await expect(win.okButton()).toBeVisible();
+        await expect(win.recommendOnlyBox()).not.toBeChecked();
+        dialogs.answerNext('accept');
+        await page.keyboard.press('Escape'); // lint-ok: escape the scenario presses Escape on "Edit Assignment" (Rule 8f)
+        await expect.poll(() => dialogs.count()).toBe(2);
+        expect(dialogs.last()).toMatchObject({type: 'confirm', message: UNSAVED_QUESTION});
+        await win.expectClosed();
+        await expect(panel.heading()).toBeVisible();
+
+        // A reload with a box changed: the leave-page box; confirmed, the
+        // page reloads and nothing was saved.
+        win = await panel.openEdit(p.sa.name, ROLE.sectionEditor);
+        await expect(win.recommendOnlyBox()).toBeChecked();
+        await win.recommendOnlyBox().uncheck();
+        dialogs.answerNext('accept');
+        await page.reload();
+        await expect.poll(() => dialogs.count()).toBe(3);
+        expect(dialogs.last().type).toBe('beforeunload');
+        await panel.frame.expectOpen(submissionId);
+        await expectRow(p.sa, {limited: true});
+        await expectRow(p.sb, {limited: false});
+
+        // Another stage: the Production entry's row reads the limit too.
+        await panel.openStage('Production');
+        await expectRow(p.sa, {limited: true});
+        await expectRow(p.sb, {limited: false});
+
+        // Back to the start: the third line gone.
+        await panel.goto(submissionId, {menuKey: STAGE_KEY.submission});
+        win = await panel.openEdit(p.sa.name, ROLE.sectionEditor);
+        await win.recommendOnlyBox().uncheck();
+        await win.metadataBox().check();
+        await okChanged(win);
+        await expectRow(p.sa, {limited: false});
+
+        // Control: the second Section Editor's row never changed.
+        await expectRow(p.sb, {limited: false});
+    });
+
+    test('S4: what an assigned editor may change on the panel', async ({asUser, ojsApi}, testInfo) => {
+        test.slow();
+        test.setTimeout(360_000);
+        const tag = makeTag('s4', testInfo);
+        const p = await seedJournal(ojsApi, tag, {
+            sa: ['Sam', 'Section', ['sectionEditor']],
+            sb: ['Sue', 'Second', ['sectionEditor']],
+            ed: ['Erin', 'Editor', ['editor']],
+            pe: ['Pat', 'Production', ['productionEditor']],
+            m1: ['Mira', 'Manager', ['manager']],
+            m2: ['Max', 'Manyroles', ['manager', 'author', 'copyeditor']],
+            m3: ['Mona', 'Reviewing', ['manager', 'externalReviewer']],
+            au: ['Ava', 'Author', ['author']],
+        });
+        const first = await ojsApi.createSubmission({
+            tag,
+            context: tag,
+            submitter: p.au.username,
+            title: `First ${tag}`,
+            decisions: ['sendExternalReview'],
+            reviewRounds: [{reviewers: [{username: p.m3.username}]}],
             participants: [
                 part(p.sa, 'sectionEditor'),
                 part(p.sb, 'sectionEditor', {recommendOnly: true}),
                 part(p.ed, 'editor', {recommendOnly: true}),
+                part(p.m2, 'copyeditor'),
             ],
         });
+        const second = await ojsApi.createSubmission({
+            tag: `${tag}b`,
+            context: tag,
+            submitter: p.m2.username,
+            title: `Second ${tag}`,
+            participants: [part(p.sa, 'sectionEditor')],
+        });
+        /** The people of the first submission's panel, on every stage but Copyediting. */
         const everyone = [p.ed, p.sa, p.sb, p.au];
+        const expectPeopleOn = async (panel, people) =>
+            expect
+                .poll(async () => (await panel.rowLines()).map((lines) => lines[1]).sort(), {timeout: 30_000})
+                .toEqual(people.map((person) => person.name).sort());
 
         // The deciding Section Editor.
         const saPage = await pageFor(asUser, p.sa.username);
         const saDialogs = new LeavePageDialogs(saPage);
         const sa = new ParticipantsPanel(saPage, tag);
-        await sa.goto(submissionId);
+        await sa.goto(first.submissionId);
+        await expectPeopleOn(sa, everyone);
         await expect(sa.assignButton()).toBeVisible();
         await sa.expectMenu(p.sa.name, ['Notify', 'Remove']);
         await sa.expectMenu(p.ed.name, ['Notify', 'Remove']);
         let win = await sa.openEdit(p.sb.name);
+        await expect(win.title()).toHaveText('Edit Assignment');
         await expect(win.recommendOnlyBox()).toBeChecked();
         await expect(win.metadataBox()).toBeChecked();
         await win.cancel();
@@ -622,7 +710,7 @@ test.describe('stage participants', () => {
         // The recommending Section Editor.
         const sbPage = await pageFor(asUser, p.sb.username);
         const sb = new ParticipantsPanel(sbPage, tag);
-        await sb.goto(submissionId);
+        await sb.goto(first.submissionId);
         await expect(sb.assignButton()).toBeVisible();
         await sb.expectMenu(p.sa.name, ['Notify', 'Remove']);
         win = await sb.openEdit(p.au.name);
@@ -633,90 +721,135 @@ test.describe('stage participants', () => {
         // The recommending Editor.
         const edPage = await pageFor(asUser, p.ed.username);
         const ed = new ParticipantsPanel(edPage, tag);
-        await ed.goto(submissionId);
+        await ed.goto(first.submissionId);
         win = await ed.openEdit(p.sa.name);
         await expect(win.metadataBox()).toBeVisible();
         await expect(win.recommendOnlyBox()).toHaveCount(0);
         await win.cancel();
 
         // The Production editor, not assigned: "Assign" and "Edit" on every
-        // row, the Editor's included, and the same panel on the other stages.
+        // row, the Editor's included, and the panel with "Assign" on the
+        // other stages (Copyediting lists the Copyeditor too).
         const pePage = await pageFor(asUser, p.pe.username);
         const pe = new ParticipantsPanel(pePage, tag);
-        await pe.goto(submissionId);
+        await pe.goto(first.submissionId);
         await expect(pe.assignButton()).toBeVisible();
-        await expect
-            .poll(async () => (await pe.rowLines()).map((lines) => lines[1]).sort())
-            .toEqual(everyone.map((person) => person.name).sort());
-        const panelRows = await pe.rowLines();
+        await expectPeopleOn(pe, everyone);
         for (const person of everyone) {
             await pe.openMenu(person.name);
             await expect(pe.menuItem('Edit')).toBeVisible();
             await pe.closeMenu(person.name);
         }
-        for (const stage of ['Review', 'Copyediting', 'Production']) {
-            await pe.selectStage(stage);
+        for (const [stage, people] of [
+            ['Submission', everyone],
+            ['Copyediting', [...everyone, p.m2]],
+            ['Production', everyone],
+        ]) {
+            await pe.openStage(stage);
             await expect(pe.assignButton()).toBeVisible();
-            await pe.expectRows(panelRows);
+            await expectPeopleOn(pe, people);
         }
 
-        // Control: the Journal Manager, not assigned, is offered "Edit" on the
-        // two rows where the deciding Section Editor had none.
-        const mgrPage = await pageFor(asUser, p.mgr.username);
-        const mgr = new ParticipantsPanel(mgrPage, tag);
-        await mgr.goto(submissionId);
-        for (const person of [p.sa, p.ed]) {
-            await mgr.openMenu(person.name);
-            await expect(mgr.menuItem('Edit')).toBeVisible();
-            await mgr.closeMenu(person.name);
+        // The second Journal Manager, the first submission's Copyeditor: the
+        // panel on Copyediting alone, without "Assign".
+        const m2Page = await pageFor(asUser, p.m2.username);
+        const m2 = new ParticipantsPanel(m2Page, tag);
+        await m2.frame.gotoEditorial(first.submissionId);
+        const expectNoPanel = async (panel) => {
+            await expect(panel.frame.noAccessBox()).toBeVisible({timeout: 30_000});
+            await expect(panel.heading()).toHaveCount(0);
+        };
+        for (const stage of ['Submission', 'Production']) {
+            await m2.pressMenuEntry(stage);
+            await expectNoPanel(m2);
         }
+        await m2.openStage('Copyediting');
+        await expectPeopleOn(m2, [...everyone, p.m2]);
+        await expect(m2.assignButton()).toHaveCount(0);
+        await m2.expectMenu(p.sa.name, ['Notify', 'Login As']);
+
+        // The same person on the second submission, as its Author, opened by
+        // the address: the dashboard's row offers them no "View" (U23 Rule
+        // 9a), nor the reviewing manager below.
+        await m2.frame.gotoEditorial(second.submissionId);
+        await expect(m2.heading()).toBeVisible({timeout: 30_000});
+        await expectPeopleOn(m2, [p.sa, p.m2]);
+        await expect(m2.assignButton()).toHaveCount(0);
+        await m2.expectMenu(p.sa.name, ['Notify', 'Login As']);
+
+        // The third Journal Manager, reviewing the first submission: no panel
+        // on the stage it opens on nor on any other.
+        const m3Page = await pageFor(asUser, p.m3.username);
+        const m3 = new ParticipantsPanel(m3Page, tag);
+        await m3.frame.gotoEditorial(first.submissionId);
+        await expectNoPanel(m3);
+        for (const stage of ['Submission', 'Copyediting', 'Production']) {
+            await m3.pressMenuEntry(stage);
+            await expectNoPanel(m3);
+        }
+
+        // Control: the first Journal Manager, not assigned, has "Assign" on
+        // both, "Edit" on the two rows where the deciding Section Editor had
+        // none, and "Edit" and "Remove" on the second one's Section Editor.
+        const m1Page = await pageFor(asUser, p.m1.username);
+        const m1 = new ParticipantsPanel(m1Page, tag);
+        await m1.goto(first.submissionId);
+        await expect(m1.assignButton()).toBeVisible();
+        for (const person of [p.sa, p.ed]) {
+            await m1.openMenu(person.name);
+            await expect(m1.menuItem('Edit')).toBeVisible();
+            await m1.closeMenu(person.name);
+        }
+        await m1.goto(second.submissionId);
+        await expect(m1.assignButton()).toBeVisible();
+        await m1.expectMenu(p.sa.name, ['Edit', 'Notify', 'Login As', 'Remove']);
     });
 
     test('S5: remove a participant', async ({asUser, ojsApi}, testInfo) => {
         test.slow();
         test.setTimeout(300_000);
         const tag = makeTag('s5', testInfo);
-        const title = `Submission ${tag}`;
+        const firstTitle = `First ${tag}`;
+        const secondTitle = `Second ${tag}`;
         const p = await seedJournal(ojsApi, tag, {
             mgr: ['Mira', 'Manager', ['manager']],
             du: ['Dana', 'Dual', ['sectionEditor', 'copyeditor']],
+            ed: ['Erin', 'Editor', ['editor']],
+            sb: ['Sue', 'Second', ['sectionEditor']],
             au: ['Ava', 'Author', ['author']],
         });
-        const {submissionId} = await ojsApi.createSubmission({
+        const first = await ojsApi.createSubmission({
             tag,
             context: tag,
             submitter: p.au.username,
-            title,
+            title: firstTitle,
             participants: [part(p.du, 'sectionEditor'), part(p.du, 'copyeditor')],
         });
+        const second = await ojsApi.createSubmission({
+            tag: `${tag}b`,
+            context: tag,
+            submitter: p.au.username,
+            title: secondTitle,
+            decisions: ['sendExternalReview'],
+            reviewRounds: [{reviewers: []}],
+            participants: [part(p.ed, 'editor'), part(p.sb, 'sectionEditor', {recommendOnly: true})],
+        });
 
-        // The given: the Journal Manager opens a discussion with the Section
-        // Editor through their row's "Notify" (footnote s).
+        // Control, before "OK": the "Needs editor" view lists neither
+        // submission, and the panel lists the Section editor row.
         const page = await pageFor(asUser, p.mgr.username);
-        const panel = new ParticipantsPanel(page, tag);
-        await panel.goto(submissionId, {menuKey: STAGE_KEY.submission});
-        const notify = await panel.openNotify(p.du.name, ROLE.sectionEditor);
-        await notify.chooseTemplate('Discussion (Submission)');
-        await notify.send();
-
-        // Control, before "OK": the "Needs editor" view does not list the
-        // submission, and the discussion names the Section Editor.
         const dash = new EditorialDashboardPage(page, tag);
-        await dash.goto();
-        await dash.openView('Needs editor');
-        await dash.expectViewHeading('Needs editor', 0);
-        await expect(dash.row(title)).toHaveCount(0);
-        await panel.goto(submissionId, {menuKey: STAGE_KEY.submission});
-        let discussion = await panel.openDiscussion(
-            panel.discussionRows(DESK_DISCUSSIONS, 'Discussion (Submission)'),
-            'Discussion (Submission)'
-        );
-        await discussion.expectParticipants([p.mgr.username, p.du.username]);
-        await discussion.close();
+        await openNeedsEditor(dash, 0);
+        await expect(dash.row(firstTitle)).toHaveCount(0);
+        const panel = new ParticipantsPanel(page, tag);
+        await panel.goto(first.submissionId, {menuKey: STAGE_KEY.submission});
+        await panel.expectRows([
+            ParticipantsPanel.lines(p.du, ROLE.sectionEditor),
+            ParticipantsPanel.lines(p.au, ROLE.author),
+        ]);
 
         // The dialog: "Remove" in red, the question, "OK" in red and
         // "Cancel"; "Cancel" keeps the row.
-        await panel.reland();
         await panel.openMenu(p.du.name, ROLE.sectionEditor);
         await expect(panel.menuItem('Remove')).toHaveClass(/text-negative/);
         await panel.menuItem('Remove').click();
@@ -732,44 +865,69 @@ test.describe('stage participants', () => {
         // "OK": the Section editor row is gone (the Author's stays).
         dialog = await panel.openRemove(p.du.name, ROLE.sectionEditor);
         await dialog.ok();
-        await expect(panel.row(p.du.name, ROLE.sectionEditor)).toHaveCount(0);
-        await expect(panel.row(p.au.name, ROLE.author)).toHaveCount(1);
+        await panel.expectRows([ParticipantsPanel.lines(p.au, ROLE.author)]);
 
         // The other stages: no Section editor row for the person;
         // Copyediting still lists their Copyeditor row.
-        await panel.reland();
-        for (const stage of ['Review', 'Copyediting', 'Production']) {
-            await panel.selectStage(stage);
-            await expect(panel.row(p.au.name, ROLE.author)).toHaveCount(1);
-            await expect(panel.row(p.du.name, ROLE.sectionEditor)).toHaveCount(0);
+        const authorLines = ParticipantsPanel.lines(p.au, ROLE.author);
+        for (const [stage, rows] of [
+            ['Review', [authorLines]],
+            ['Copyediting', [ParticipantsPanel.lines(p.du, ROLE.copyeditor), authorLines]],
+            ['Production', [authorLines]],
+        ]) {
+            await panel.openStage(stage);
+            await panel.expectRows(rows);
         }
-        await panel.selectStage('Copyediting');
-        await expect(panel.row(p.du.name, ROLE.copyeditor)).toHaveCount(1);
-
-        // The discussion no longer names the Section Editor.
-        await panel.goto(submissionId, {menuKey: STAGE_KEY.submission});
-        discussion = await panel.openDiscussion(
-            panel.discussionRows(DESK_DISCUSSIONS, 'Discussion (Submission)'),
-            'Discussion (Submission)'
-        );
-        await discussion.expectParticipants([p.mgr.username]);
-        await discussion.close();
 
         // The Activity Log.
-        await panel.reland();
+        await panel.goto(first.submissionId, {menuKey: STAGE_KEY.submission});
         await panel.frame.openActivityLog();
         await expect(
-            panel.frame.activityLogRow(`${p.du.name} (${p.du.username}) was removed from this submission as a Section editor.`)
+            panel.frame.activityLogRow(`"${p.du.name}" (${p.du.username}) is removed as a Section editor.`)
         ).toHaveCount(1);
         await panel.frame.closeActivityLog();
 
         // The dashboard: "Needs editor" lists the submission again, with
         // "Assign Editor".
-        await dash.goto();
-        await dash.openView('Needs editor');
-        await dash.expectViewHeading('Needs editor', 1);
-        await expect(dash.row(title)).toHaveCount(1);
-        await expect(dash.assignEditorButton(dash.row(title))).toBeVisible();
+        await openNeedsEditor(dash, 1);
+        await expect(dash.row(firstTitle)).toHaveCount(1);
+        await expect(dash.assignEditorButton(dash.row(firstTitle))).toBeVisible();
+
+        // An Editor's own row, on the second submission: gone, no "Error"
+        // window, and the submission stays open, "Assign" included, also
+        // after a page load.
+        const edPage = await pageFor(asUser, p.ed.username);
+        const ed = new ParticipantsPanel(edPage, tag);
+        await ed.goto(second.submissionId);
+        dialog = await ed.openRemove(p.ed.name);
+        await dialog.ok();
+        const left = [ParticipantsPanel.lines(p.sb, ROLE.sectionEditor, {recommendOnly: true}), authorLines];
+        const expectStillOpen = async () => {
+            await ed.expectRows(left);
+            await expect(ed.assignButton()).toBeVisible();
+            await expect(ed.frame.errorDialog()).toHaveCount(0);
+        };
+        await expectStillOpen();
+        await edPage.reload();
+        await ed.frame.expectOpen(second.submissionId);
+        await expectStillOpen();
+
+        // Only a recommending editor left: "Needs editor" lists the first
+        // submission still and not the second.
+        await openNeedsEditor(dash, 1);
+        await expect(dash.row(firstTitle)).toHaveCount(1);
+        await expect(dash.row(secondTitle)).toHaveCount(0);
+
+        // The last editor removed on Review: the second submission listed
+        // too, without the "Assign Editor" the first one's row has.
+        await panel.goto(second.submissionId);
+        dialog = await panel.openRemove(p.sb.name);
+        await dialog.ok();
+        await panel.expectRows([authorLines]);
+        await openNeedsEditor(dash, 2);
+        await expect(dash.row(secondTitle)).toHaveCount(1);
+        await expect(dash.assignEditorButton(dash.row(firstTitle))).toBeVisible();
+        await expect(dash.assignEditorButton(dash.row(secondTitle))).toHaveCount(0);
     });
 
     test('S6: notify a participant', async ({asUser, ojsApi, pkpMail}, testInfo) => {
@@ -778,28 +936,28 @@ test.describe('stage participants', () => {
         const tag = makeTag('s6', testInfo);
         const title = `Submission ${tag}`;
         const message = 'Please check the reference list.';
-        const DISCUSSION = 'Discussion (Submission)';
-        const TEMPLATE_TEXT = 'Please enter your message.';
-        const REFERENCE = {title: 'Reference check', text: 'Please check the citations.'};
-        const QUERY = {title: 'Author query', text: "Please answer the author's query."};
-        // The given: a third Section Editor assigned to nothing, and two
-        // discussion templates added in Settings on the Submission stage,
-        // one limited to the Author role (footnote s, recipe 6).
+        const DRAFT = 'Draft note.';
+        const SUBJECT = messageSubject(tag);
+        const REFERENCE = {name: 'Reference check', subject: 'Citations to check', text: 'Please check the citations.'};
         const p = await seedJournal(
             ojsApi,
             tag,
             {
                 mgr: ['Mira', 'Manager', ['manager']],
                 sa: ['Sam', 'Section', ['sectionEditor']],
-                sb: ['Sue', 'Second', ['sectionEditor']],
+                sb: ['Sue', 'Second', ['sectionEditor'], {notifications: {notificationNewQuery: {enabled: false}}}],
                 sc: ['Sid', 'Third', ['sectionEditor']],
                 au: ['Ava', 'Author', ['author']],
             },
             {
                 extra: {
-                    taskTemplates: [
-                        {stage: 'submission', title: REFERENCE.title, message: REFERENCE.text},
-                        {stage: 'submission', title: QUERY.title, roles: ['author'], message: QUERY.text},
+                    emailTemplates: [
+                        {
+                            alternateTo: 'DISCUSSION_NOTIFICATION_SUBMISSION',
+                            name: REFERENCE.name,
+                            subject: REFERENCE.subject,
+                            body: REFERENCE.text,
+                        },
                     ],
                 },
             }
@@ -811,211 +969,214 @@ test.describe('stage participants', () => {
             title,
             participants: [part(p.sa, 'sectionEditor'), part(p.sb, 'sectionEditor')],
         });
-        // The given: the second Section Editor unticked "Enable these types of
-        // notifications." on "Discussion added." (no scenario key; footnote s).
-        await setNotificationBox(asUser, tag, p.sb.username, DISCUSSION_SETTING, 'allow', false);
+
+        const page = await pageFor(asUser, p.mgr.username);
+        const dialogs = new LeavePageDialogs(page);
+        const panel = new ParticipantsPanel(page, tag);
+        const list = panel.discussions(SUBMISSION_DISCUSSIONS);
+        /** The stage's discussions, read after leaving the entry and coming back, no page load. */
+        const expectDiscussions = async (names) => {
+            await panel.reopenStage('Submission');
+            await list.expectOpen();
+            await list.expectNames(names);
+        };
+        /** "Notify": the window closes with the notice (an earlier send's gone first). */
+        const sendNotified = async (notifyWindow, on = page) => {
+            await expect(notice(on, NOTICES.notified)).toHaveCount(0, {timeout: 15_000});
+            await notifyWindow.send();
+            await expect(notice(on, NOTICES.notified)).toBeVisible();
+        };
+        /** The one email to `to` that holds `text`: its subject, sender and body's start. */
+        const expectMail = async (to, text, {subject, from}) => {
+            const mail = await pkpMail.find({to: to.email, contains: text});
+            expect(mail.Subject).toBe(subject);
+            expect(mail.From.Address).toBe(from.email);
+            const full = await pkpMail.fullMessage(mail.ID);
+            expect(flat(full.Text).trim().startsWith(text)).toBe(true);
+            return full;
+        };
+        /** How many "A message regarding…" emails the first Section Editor holds. */
+        const mailsToFirst = () => pkpMail.count({to: p.sa.email, subject: SUBJECT});
 
         // The "Notify" window.
-        const page = await pageFor(asUser, p.mgr.username);
-        const panel = new ParticipantsPanel(page, tag);
         await panel.goto(submissionId, {menuKey: STAGE_KEY.submission});
-        const win = await panel.openNotify(p.sa.name);
+        let win = await panel.openNotify(p.sa.name);
         await expect(win.title()).toHaveText('Notify');
         await expect(win.startDiscussionHeading()).toBeVisible();
         await expect(win.sentence(p.sa.name)).toBeVisible();
         await expect(win.templateLabel()).toBeVisible();
-        await expect(win.root.getByText(/^\s*Message\*?\s*$/)).toBeVisible();
+        await expect(win.templateSelect()).toBeVisible();
+        await expect(win.root.getByText(/^\s*Message\s*\*?\s*$/)).toBeVisible();
         await expect(win.notifyButton()).toBeVisible();
         await expect(win.cancelControls()).toHaveCount(0);
 
-        // "Message" empty: the window stays, with the warning.
-        await win.notifyButton().click();
+        // "Message" empty: the window stays, with the warning; that no
+        // discussion was added is read after the first send below, whose own
+        // is then the only one.
+        await win.pressNotify();
         await expect(notice(page, NOTICES.notifyRefused)).toBeVisible();
         await expect(win.notifyButton()).toBeVisible();
 
         // A predefined message, replaced by the Journal Manager's text.
-        await win.chooseTemplate('Discussion (Submission)');
-        expect(flat(await win.messageText()).trim()).toBe('Please enter your message.');
+        await win.chooseTemplate(DISCUSSION_TEMPLATE);
+        expect(flat(await win.messageText()).trim()).toBe(TEMPLATE_TEXT);
         await win.typeMessage(message);
-        await win.send();
-        await expect(notice(page, NOTICES.notified)).toBeVisible();
+        await sendNotified(win);
 
         // The first Section Editor's mailbox.
-        const mail = await pkpMail.find({to: p.sa.email, subject: 'Discussion (Submission)'});
-        expect(mail.From.Address).toBe(p.mgr.email);
-        const full = await pkpMail.fullMessage(mail.ID);
-        const body = flat(full.Text);
-        expect(body.trim().startsWith(message)).toBe(true);
-        expect(body).toContain('Reply to this comment at');
+        const full = await expectMail(p.sa, message, {subject: SUBJECT, from: p.mgr});
+        expect(flat(full.Text)).toMatch(new RegExp(`^\\s*${message.replace('.', '\\.')}\\s*—\\s*Reply to this comment at`));
         expect(pkpMail.extractLink(full.HTML, 'unsubscribe')).toMatch(/\/notification\/unsubscribe\?/);
 
-        // The discussion: one "Discussion (Submission)" (the empty "Notify"
-        // added none), its participants and first entry.
-        await panel.reland();
-        const rows = panel.discussionRows(DESK_DISCUSSIONS, 'Discussion (Submission)');
-        await expect(rows).toHaveCount(1);
-        const discussion = await panel.openDiscussion(rows, 'Discussion (Submission)');
-        await discussion.expectParticipants([p.sa.username, p.mgr.username]);
-        await expect(discussion.entries().first()).toContainText(message);
+        // The discussion: one alone (the empty "Notify" added none), its
+        // participants and first entry; its row names the sender under
+        // "From".
+        await expectDiscussions([SUBJECT]);
+        let discussion = await list.openDiscussion(SUBJECT);
+        await discussion.expectParticipants([inDiscussion(p.sa), inDiscussion(p.mgr)]);
+        await expect(discussion.note(discussion.messages().first())).toHaveText(message);
         await discussion.close();
-
-        // The discussion's creator: the row reads "Created by:" the Journal
-        // Manager, the sender, and not the recipient (the same row, read the
-        // same way, is the control).
-        await panel.reland();
-        const createdRows = panel.discussionRows(DESK_DISCUSSIONS, DISCUSSION);
-        await expect(createdRows).toHaveCount(1);
-        await expect(createdRows.filter({hasText: createdBy(p.mgr)})).toHaveCount(1);
-        await expect(createdRows.filter({hasText: createdBy(p.sa)})).toHaveCount(0);
+        await expectDiscussions([SUBJECT]);
+        await list.expectRow(SUBJECT, {from: p.mgr.username});
 
         // The first Section Editor's Tasks panel.
-        const task = DISCUSSION_TASK({creatorName: p.mgr.name, name: 'Discussion (Submission)', message});
         const saPage = await pageFor(asUser, p.sa.username);
         const saTasks = await openTasks(saPage, tag);
-        await expect(saTasks.row(task).filter({hasText: title})).toHaveCount(1);
+        await expect(
+            saTasks.row(DISCUSSION_TASK({creatorName: p.mgr.name, name: SUBJECT, message})).filter({hasText: title})
+        ).toHaveCount(1);
 
         // The Activity Log.
         await panel.reland();
         await panel.frame.openActivityLog();
         await expect(panel.frame.activityLogRow('Notification sent to users.').filter({hasText: p.mgr.name})).toHaveCount(1);
-        const emailRow = panel.frame.activityLogRow('An email has been sent: Discussion (Submission)');
+        const emailRow = panel.frame.activityLogRow(`An email has been sent: ${SUBJECT}`);
         await expect(emailRow).toHaveCount(1);
         await expect(await panel.revealViewEmailLink(emailRow)).toBeVisible();
         await panel.frame.closeActivityLog();
 
         // "Notify" to the second Section Editor: sent, a second discussion.
         await panel.reland();
-        const second = await panel.openNotify(p.sb.name);
-        await second.chooseTemplate('Discussion (Submission)');
-        await second.typeMessage(message);
-        await second.send();
-        await expect(notice(page, NOTICES.notified)).toBeVisible();
-        await panel.reland();
-        await expect(panel.discussionRows(DESK_DISCUSSIONS, 'Discussion (Submission)')).toHaveCount(2);
+        win = await panel.openNotify(p.sb.name);
+        await win.chooseTemplate(DISCUSSION_TEMPLATE);
+        await win.typeMessage(message);
+        await sendNotified(win);
+        await expectDiscussions([SUBJECT, SUBJECT]);
 
         // The second Section Editor's mailbox and Tasks panel stay empty of
-        // it; control: the first one's email, sent the same way, arrived.
-        await pkpMail.expectNone({
-            to: p.sb.email,
-            subject: 'Discussion (Submission)',
-            afterControl: {to: p.sa.email, subject: 'Discussion (Submission)'},
-        });
+        // it; control: the first one's email, sent the same way, arrived,
+        // and their Tasks panel, read the same way, listed the row.
+        await pkpMail.expectNone({to: p.sb.email, subject: SUBJECT, afterControl: {to: p.sa.email, subject: SUBJECT}});
         const sbPage = await pageFor(asUser, p.sb.username);
         const sbTasks = await openTasks(sbPage, tag);
-        await expect(sbTasks.grid()).toBeVisible();
-        await expect(sbTasks.rows().filter({hasText: title})).toHaveCount(0);
+        await expect(sbTasks.rows().filter({hasText: SUBJECT})).toHaveCount(0);
 
         // The close control: with only a typed message, the list untouched,
         // "<" closes the window at once, without a question.
-        const dialogs = new LeavePageDialogs(page);
         await panel.goto(submissionId, {menuKey: STAGE_KEY.submission});
-        let win2 = await panel.openNotify(p.sa.name);
-        await win2.typeMessage('Draft note.');
-        await notifyCloseControl(win2).click();
-        await win2.expectClosed();
+        win = await panel.openNotify(p.sa.name);
+        await win.typeMessage(DRAFT);
+        await win.closeControl().click();
+        await win.expectClosed();
         expect(dialogs.count()).toBe(0);
 
         // With a predefined message chosen, "<" asks; the box's "Cancel"
         // keeps the window as filled, a second "<" and "OK" close it.
-        await panel.reland();
-        win2 = await panel.openNotify(p.sa.name);
-        await win2.chooseTemplate(DISCUSSION);
+        win = await panel.openNotify(p.sa.name);
+        await win.chooseTemplate(DISCUSSION_TEMPLATE);
         dialogs.answerNext('dismiss');
-        await notifyCloseControl(win2).click();
+        await win.closeControl().click();
         await expect.poll(() => dialogs.count()).toBe(1);
         expect(dialogs.last()).toMatchObject({type: 'confirm', message: UNSAVED_QUESTION});
-        await expect(win2.notifyButton()).toBeVisible();
-        expect(flat(await win2.messageText()).trim()).toBe(TEMPLATE_TEXT);
+        await expect(win.notifyButton()).toBeVisible();
+        expect(flat(await win.messageText()).trim()).toBe(TEMPLATE_TEXT);
         dialogs.answerNext('accept');
-        await notifyCloseControl(win2).click();
+        await win.closeControl().click();
         await expect.poll(() => dialogs.count()).toBe(2);
         expect(dialogs.last()).toMatchObject({type: 'confirm', message: UNSAVED_QUESTION});
-        await win2.expectClosed();
+        await win.expectClosed();
+        await expectDiscussions([SUBJECT, SUBJECT]);
 
-        // Escape and a reload: Escape asks the same, its "OK" closes the
-        // "Notify" window and the workflow stays open.
-        await panel.reland();
-        win2 = await panel.openNotify(p.sa.name);
-        await win2.chooseTemplate(DISCUSSION);
+        // Escape with a predefined message chosen asks the same, its "OK"
+        // closes the "Notify" window and the workflow stays open.
+        win = await panel.openNotify(p.sa.name);
+        await win.chooseTemplate(DISCUSSION_TEMPLATE);
+        await win.templateSelect().focus();
         dialogs.answerNext('accept');
         await page.keyboard.press('Escape'); // lint-ok: escape the scenario presses Escape on the Notify window (Rule 11d)
         await expect.poll(() => dialogs.count()).toBe(3);
         expect(dialogs.last()).toMatchObject({type: 'confirm', message: UNSAVED_QUESTION});
-        await win2.expectClosed();
-        await panel.frame.expectOpen(submissionId);
+        await win.expectClosed();
         await expect(panel.heading()).toBeVisible();
         // A reload with a predefined message chosen: the leave-page box;
         // confirmed, the page reloads.
-        await panel.reland();
-        win2 = await panel.openNotify(p.sa.name);
-        await win2.chooseTemplate(DISCUSSION);
+        win = await panel.openNotify(p.sa.name);
+        await win.chooseTemplate(DISCUSSION_TEMPLATE);
         dialogs.answerNext('accept');
         await page.reload();
         await expect.poll(() => dialogs.count()).toBe(4);
         expect(dialogs.last().type).toBe('beforeunload');
         await panel.frame.expectOpen(submissionId);
         await expect(panel.heading()).toBeVisible();
-        // No discussion added by the close control, Escape or the reload
-        // (the two sent ones listed; the blank-entry send below adds the
-        // third, the bounding control).
-        await expect(panel.discussionRows(DESK_DISCUSSIONS, DISCUSSION)).toHaveCount(2);
+        await expectDiscussions([SUBJECT, SUBJECT]);
 
-        // Back to the blank entry: "Message" empties; a typed message goes
-        // out under "Discussion (Submission)".
+        // Only a typed message: Escape with the caret in the box does
+        // nothing (the Escape above, the control, asked), and a reload goes
+        // through with no box (the one above raised it).
+        win = await panel.openNotify(p.sa.name);
+        await win.typeMessage(DRAFT);
+        await page.keyboard.press('Escape'); // lint-ok: escape the scenario presses Escape in "Message" (Rule 11d)
+        await expect(win.notifyButton()).toBeVisible();
+        expect(await win.messageText()).toBe(DRAFT);
+        expect(dialogs.count()).toBe(4);
+        dialogs.answerNext('accept'); // only so that a box, if one came, would not stall the reload
+        await page.reload();
+        await panel.frame.expectOpen(submissionId);
+        await win.expectClosed();
+        expect(dialogs.count()).toBe(4);
+        dialogs.queue.length = 0;
+        await expectDiscussions([SUBJECT, SUBJECT]);
+
+        // Back to the blank entry: "Message" keeps the text; a typed message
+        // goes out under the stage's "Discussion (…)" subject.
         const funding = 'Please confirm the funding statement.';
-        win2 = await panel.openNotify(p.sa.name);
-        await win2.chooseTemplate(DISCUSSION);
-        expect(flat(await win2.messageText()).trim()).toBe(TEMPLATE_TEXT);
-        await chooseBlankTemplate(page, win2);
-        await win2.typeMessage(funding);
-        await win2.send();
-        await expect(notice(page, NOTICES.notified)).toBeVisible();
-        const fundingMail = await pkpMail.find({to: p.sa.email, contains: funding});
-        expect(fundingMail.Subject).toBe(DISCUSSION);
-        expect(fundingMail.From.Address).toBe(p.mgr.email);
-        expect(flat((await pkpMail.fullMessage(fundingMail.ID)).Text).trim().startsWith(funding)).toBe(true);
-        // The first Section Editor's mailbox holds exactly the two sent
-        // "Discussion (Submission)" emails: nothing from the close control,
-        // Escape or the reload (bounded by the email just found).
-        expect(await pkpMail.count({to: p.sa.email, subject: DISCUSSION})).toBe(2);
-        await pkpMail.expectNone({to: p.sa.email, contains: 'Draft note.', afterControl: {to: p.sa.email, contains: funding}});
-        await panel.reland();
-        await expect(panel.discussionRows(DESK_DISCUSSIONS, DISCUSSION)).toHaveCount(3);
+        win = await panel.openNotify(p.sa.name);
+        await win.chooseTemplate(DISCUSSION_TEMPLATE);
+        expect(flat(await win.messageText()).trim()).toBe(TEMPLATE_TEXT);
+        await win.chooseBlankTemplate();
+        await expect(win.templateSelect()).toHaveValue('');
+        expect(flat(await win.messageText()).trim()).toBe(TEMPLATE_TEXT);
+        await win.typeMessage(funding);
+        await sendNotified(win);
+        await expectMail(p.sa, funding, {subject: SUBJECT, from: p.mgr});
+        // The first Section Editor holds exactly the two sent emails: none
+        // from the close control, Escape or the reloads (bounded by the
+        // email just found).
+        expect(await mailsToFirst()).toBe(2);
+        await pkpMail.expectNone({to: p.sa.email, contains: DRAFT, afterControl: {to: p.sa.email, contains: funding}});
+        await expectDiscussions([SUBJECT, SUBJECT, SUBJECT]);
 
-        // Templates added in Settings: offered, each filling "Message" with
-        // its text and sent under its own name, the one limited to the
-        // Author role by a Journal Manager outside it.
-        win2 = await panel.openNotify(p.sa.name);
-        expect(await win2.templateOptions()).toEqual(expect.arrayContaining([REFERENCE.title, QUERY.title]));
-        await win2.chooseTemplate(REFERENCE.title);
-        expect(flat(await win2.messageText()).trim()).toBe(REFERENCE.text);
-        await win2.send();
-        await expect(notice(page, NOTICES.notified)).toBeVisible();
-        await panel.reland();
-        win2 = await panel.openNotify(p.sa.name);
-        await win2.chooseTemplate(QUERY.title);
-        expect(flat(await win2.messageText()).trim()).toBe(QUERY.text);
-        await win2.send();
-        await expect(notice(page, NOTICES.notified)).toBeVisible();
-        for (const t of [REFERENCE, QUERY]) {
-            const m = await pkpMail.find({to: p.sa.email, subject: t.title});
-            expect(m.From.Address).toBe(p.mgr.email);
-            expect(flat((await pkpMail.fullMessage(m.ID)).Text).trim().startsWith(t.text)).toBe(true);
-        }
-        await panel.reland();
-        await expect(panel.discussionRows(DESK_DISCUSSIONS, new RegExp(REFERENCE.title))).toHaveCount(1);
-        await expect(panel.discussionRows(DESK_DISCUSSIONS, new RegExp(QUERY.title))).toHaveCount(1);
+        // The message added on "Manage Emails": offered by its name, sent
+        // under its subject.
+        win = await panel.openNotify(p.sa.name);
+        expect((await win.templateOptions()).sort()).toEqual(['', DISCUSSION_TEMPLATE, ASSIGN_EDITOR, REFERENCE.name].sort());
+        await win.chooseTemplate(REFERENCE.name);
+        expect(flat(await win.messageText()).trim()).toBe(REFERENCE.text);
+        await sendNotified(win);
+        await expectMail(p.sa, REFERENCE.text, {subject: REFERENCE.subject, from: p.mgr});
+        const sent = [SUBJECT, SUBJECT, SUBJECT, REFERENCE.subject];
+        await expectDiscussions(sent);
 
-        // "Assign" cancelled, then a reload: no leave-page box (the reload
-        // above, read the same way, raised one), and no row for the third
-        // Section Editor.
+        // "Assign" cancelled, then a reload: no question, no leave-page box
+        // (the reload above, read the same way, raised one), and no row for
+        // the third Section Editor.
         let assign = await panel.openAssign();
         await assign.chooseRole(ROLE.sectionEditor);
         await assign.search();
         await assign.choosePerson(p.sc.name);
         await assign.cancel();
         expect(dialogs.count()).toBe(4);
-        dialogs.answerNext('accept'); // only so that a box, if one came, would not stall the reload
+        dialogs.answerNext('accept'); // as above
         await page.reload();
         await panel.frame.expectOpen(submissionId);
         await expect(panel.heading()).toBeVisible();
@@ -1024,9 +1185,7 @@ test.describe('stage participants', () => {
         const panelNames = async () => (await panel.rowLines()).map((lines) => lines[1]).sort();
         await expect.poll(panelNames).toEqual([p.au.name, p.sa.name, p.sb.name].sort());
 
-        // "Assign" with a typed message and the list on its blank entry: the
-        // third Section Editor added, their email under "Discussion
-        // (Submission)", a fourth discussion.
+        // "Assign" with a typed message and the list on its blank entry.
         const takeOver = 'Please take over the reference checks.';
         assign = await panel.openAssign();
         await assign.chooseRole(ROLE.sectionEditor);
@@ -1037,31 +1196,69 @@ test.describe('stage participants', () => {
         await assign.ok();
         await expect(notice(page, NOTICES.added)).toBeVisible();
         await expect(panel.row(p.sc.name, ROLE.sectionEditor)).toHaveCount(1);
-        const takeOverMail = await pkpMail.find({to: p.sc.email, contains: takeOver});
-        expect(takeOverMail.Subject).toBe(DISCUSSION);
-        expect(takeOverMail.From.Address).toBe(p.mgr.email);
-        expect(flat((await pkpMail.fullMessage(takeOverMail.ID)).Text).trim().startsWith(takeOver)).toBe(true);
-        await panel.reland();
-        await expect(panel.discussionRows(DESK_DISCUSSIONS, DISCUSSION)).toHaveCount(4);
+        await expectMail(p.sc, takeOver, {subject: SUBJECT, from: p.mgr});
+        sent.push(SUBJECT);
+        await expectDiscussions(sent);
+
+        // A message of only spaces: a third email to the first Section
+        // Editor with nothing above the footer, and a fifth discussion of
+        // the name, the last one listed, whose first entry is blank.
+        win = await panel.openNotify(p.sa.name);
+        await win.typeMessage('   ');
+        await sendNotified(win);
+        await expect.poll(mailsToFirst, {timeout: 20_000}).toBe(3);
+        const spaces = await pkpMail.find({to: p.sa.email, subject: SUBJECT});
+        expect(flat((await pkpMail.fullMessage(spaces.ID)).Text)).toMatch(/^\s*—\s*Reply to this comment at/);
+        sent.push(SUBJECT);
+        await expectDiscussions(sent);
+        discussion = await panel.openDiscussionAt(list, SUBJECT, 4);
+        await discussion.expectParticipants([inDiscussion(p.sa), inDiscussion(p.mgr)]);
+        await expect(discussion.messages()).toHaveCount(1);
+        await expect(discussion.note(discussion.messages().first())).toHaveText(/^\s*$/);
+        await discussion.close();
+
+        // "Notify" on one's own row: the first Section Editor to themselves.
+        const compare = 'Compare the two reference lists.';
+        const saPanel = new ParticipantsPanel(saPage, tag);
+        await saPanel.goto(submissionId, {menuKey: STAGE_KEY.submission});
+        win = await saPanel.openNotify(p.sa.name);
+        await expect(win.sentence(p.sa.name)).toBeVisible();
+        expect(await win.templateOptions()).toContain(REFERENCE.name);
+        await win.typeMessage(compare);
+        await sendNotified(win, saPage);
+        await expectMail(p.sa, compare, {subject: SUBJECT, from: p.sa});
+        await saPanel.reopenStage('Submission');
+        const saList = saPanel.discussions(SUBMISSION_DISCUSSIONS);
+        await saList.expectOpen();
+        const own = await saPanel.openDiscussionAt(saList, SUBJECT, (await saList.row(SUBJECT).count()) - 1);
+        await expect(own.note(own.messages().first())).toHaveText(compare);
+        await own.expectParticipants([inDiscussion(p.sa)]);
     });
 
     test("S7: a role's options: recommend only, and no metadata permission", async ({asUser, ojsApi}, testInfo) => {
         test.slow();
-        test.setTimeout(300_000);
+        test.setTimeout(360_000);
         const tag = makeTag('s7', testInfo);
-        const p = await seedJournal(ojsApi, tag, {
-            mgr: ['Mira', 'Manager', ['manager']],
-            sa: ['Sam', 'Section', ['sectionEditor']],
-            sb: ['Sue', 'Second', ['sectionEditor']],
-            sc: ['Tia', 'Third', ['sectionEditor']],
-            ed: ['Erin', 'Editor', ['editor']],
-            au: ['Ava', 'Author', ['author']],
-        });
+        const p = await seedJournal(
+            ojsApi,
+            tag,
+            {
+                mgr: ['Mira', 'Manager', ['manager']],
+                sa: ['Sam', 'Section', ['sectionEditor']],
+                sb: ['Sue', 'Second', ['sectionEditor', 'reader']],
+                sc: ['Tia', 'Third', ['sectionEditor']],
+                sd: ['Finn', 'Fourth', ['sectionEditor'], {sections: ['REV']}],
+                ed: ['Erin', 'Editor', ['editor']],
+                au: ['Ava', 'Author', ['author']],
+            },
+            {extra: {sections: [{abbrev: 'ART', title: 'Articles'}, {abbrev: 'REV', title: 'Reviews'}]}}
+        );
         const first = await ojsApi.createSubmission({
             tag,
             context: tag,
             submitter: p.au.username,
             title: `First ${tag}`,
+            section: 'ART',
             participants: [part(p.sa, 'sectionEditor')],
         });
         const second = await ojsApi.createSubmission({
@@ -1069,7 +1266,17 @@ test.describe('stage participants', () => {
             context: tag,
             submitter: p.au.username,
             title: `Second ${tag}`,
+            section: 'ART',
             participants: [part(p.sb, 'sectionEditor')],
+        });
+        const draft = await ojsApi.createSubmission({
+            tag: `${tag}c`,
+            context: tag,
+            submitter: p.au.username,
+            title: `Draft ${tag}`,
+            section: 'REV',
+            submitted: false,
+            files: [{file: FIXTURE_PDF_NAME}],
         });
 
         // An assignment before the change.
@@ -1086,6 +1293,8 @@ test.describe('stage participants', () => {
         await roles.gotoRoles();
         await roles.openRole(ROLE.sectionEditor);
         await expect(roles.roleOptionsHeading()).toBeVisible();
+        await expect(roles.recommendOnlyBox()).not.toBeChecked();
+        await expect(roles.permitMetadataEditBox()).toBeChecked();
         await roles.recommendOnlyBox().check();
         await roles.permitMetadataEditBox().uncheck();
         await roles.save();
@@ -1101,9 +1310,7 @@ test.describe('stage participants', () => {
             await expect(win.metadataBox()).not.toBeChecked();
             await expect(win.recommendOnlyBox()).not.toBeChecked();
             await win.cancel();
-            await expect.poll(async () =>
-                (await panel.rowLines()).find((lines) => lines[1] === person.name)
-            ).toEqual(ParticipantsPanel.lines(person, ROLE.sectionEditor));
+            await expectLines(panel, person, ParticipantsPanel.lines(person, ROLE.sectionEditor));
         }
 
         // A new assignment starts from the role's options.
@@ -1112,17 +1319,46 @@ test.describe('stage participants', () => {
         await assign.chooseRole(ROLE.sectionEditor);
         await assign.search();
         await assign.choosePerson(p.sc.name);
-        await expect(assign.recommendOnlyBox()).toBeVisible();
-        await expect(assign.recommendOnlyBox()).toBeChecked();
-        await expect(assign.metadataBox()).toBeVisible();
-        await expect(assign.metadataBox()).not.toBeChecked();
+        await expectBoxes(assign, {recommendOnly: true, permissions: false});
         await assign.ok();
-        await expect
-            .poll(async () => (await panel.rowLines()).find((lines) => lines[1] === p.sc.name))
-            .toEqual(ParticipantsPanel.lines(p.sc, ROLE.sectionEditor, {recommendOnly: true}));
+        await expectLines(panel, p.sc, ParticipantsPanel.lines(p.sc, ROLE.sectionEditor, {recommendOnly: true}));
+
+        // An automatic assignment: the Author submits to "Reviews", and its
+        // Section Editor is a recommending editor from the start.
+        const wizard = new SubmissionWizardPage(await pageFor(asUser, p.au.username), tag);
+        await wizard.goto(draft.submissionId);
+        await wizard.expectStep('Details');
+        await wizard.continueTo('Upload Files');
+        await submitDraft(wizard, draft.submissionId);
+        await panel.goto(draft.submissionId, {menuKey: STAGE_KEY.submission});
+        await panel.expectRows([
+            ParticipantsPanel.lines(p.sd, ROLE.sectionEditor, {recommendOnly: true}),
+            ParticipantsPanel.lines(p.au, ROLE.author),
+        ]);
+        win = await panel.openEdit(p.sd.name);
+        await expect(win.recommendOnlyBox()).toBeChecked();
+        await expect(win.metadataBox()).not.toBeChecked();
+        await win.cancel();
+
+        // One of two roles ended. Before it, the second submission opens for
+        // its Section Editor (the control); after it, the row is still there
+        // with the whole menu, and the same address is refused.
+        const sbPage = await pageFor(asUser, p.sb.username);
+        const sb = new ParticipantsPanel(sbPage, tag);
+        await sb.goto(second.submissionId);
+        const usersRoles = new UsersRolesPage(page, tag);
+        await usersRoles.goto();
+        await usersRoles.editUser(p.sb.email);
+        const member = new SendInvitationWizard(page);
+        await member.openRemoveRole(member.currentRoleRow(ROLE.sectionEditor));
+        await member.confirmRemoveRole();
+        await panel.goto(second.submissionId, {menuKey: STAGE_KEY.submission});
+        await expectLines(panel, p.sb, ParticipantsPanel.lines(p.sb, ROLE.sectionEditor));
+        await panel.expectMenu(p.sb.name, ['Edit', 'Notify', 'Login As', 'Remove']);
+        await sb.frame.expectAccessDeniedPage(sb.frame.editorialUrl(second.submissionId), ACCESS_DENIED.role);
 
         // Control: the Journal editor role, left as it was.
-        await panel.reland();
+        await panel.goto(first.submissionId, {menuKey: STAGE_KEY.submission});
         assign = await panel.openAssign();
         expect(await assign.selectedRole()).toBe(ROLE.editor);
         await assign.choosePerson(p.ed.name);
@@ -1139,8 +1375,7 @@ test.describe('stage participants', () => {
         const tag = makeTag('s8', testInfo);
         const title = `Submission ${tag}`;
         const ownTitle = `Own ${tag}`;
-        const journalName = `Journal ${tag}`;
-        const subject = `You have been assigned as an editor on a submission to ${journalName}`;
+        const subject = assignedSubject(tag);
         const p = await seedJournal(
             ojsApi,
             tag,
@@ -1148,7 +1383,7 @@ test.describe('stage participants', () => {
                 au: ['Ava', 'Author', ['author']],
                 ed: ['Erin', 'Editor', ['editor']],
                 sa: ['Sam', 'Section', ['sectionEditor']],
-                op: ['Otto', 'Optout', ['sectionEditor']],
+                op: ['Otto', 'Optout', ['sectionEditor'], {notifications: {notificationSubmissionSubmitted: {email: false}}}],
                 du: ['Dana', 'Dual', ['editor', 'sectionEditor']],
                 pe: ['Pat', 'Production', ['productionEditor']],
                 fc: ['Fay', 'Funding', ['funding']],
@@ -1156,9 +1391,6 @@ test.describe('stage participants', () => {
             },
             {contact: true}
         );
-        // The given: the second Section Editor ticked "Do not send me an
-        // email…" on the new-submission row (no scenario key; footnote s).
-        await setNotificationBox(asUser, tag, p.op.username, SUBMITTED_SETTING, 'email', true);
         const {submissionId} = await ojsApi.createSubmission({
             tag,
             context: tag,
@@ -1177,24 +1409,20 @@ test.describe('stage participants', () => {
         });
 
         // "Submit": the Author finishes the draft in the wizard.
-        const authorPage = await pageFor(asUser, p.au.username);
-        const wizard = new SubmissionWizardPage(authorPage, tag);
+        const wizard = new SubmissionWizardPage(await pageFor(asUser, p.au.username), tag);
         await wizard.goto(submissionId);
-        await wizard.expectStep('Upload Files');
+        await wizard.expectStep('Details');
+        await wizard.continueTo('Upload Files');
         await wizard.uploadFile();
-        await wizard.continueTo('Details');
-        await wizard.continueTo('Contributors');
-        await wizard.continueTo('For the Editors');
-        await wizard.continueToReview(submissionId);
-        await wizard.submitAndConfirm();
+        await submitDraft(wizard, submissionId);
 
         // The editors' mailboxes: one email each, from the journal's contact,
         // with the link, title, author and abstract, asking to send the
         // submission for review or decline it.
+        const emailed = [p.ed, p.sa, p.du];
         let link = null;
-        for (const person of [p.ed, p.sa, p.du]) {
+        for (const person of emailed) {
             const mail = await pkpMail.find({to: person.email, subject});
-            expect(await pkpMail.count({to: person.email, subject})).toBe(1);
             expect(mail.From.Address).toBe(`contact${tag}@mail.test`);
             expect(mail.From.Name).toBe('Jo Contact');
             const full = await pkpMail.fullMessage(mail.ID);
@@ -1220,7 +1448,7 @@ test.describe('stage participants', () => {
 
         // The Activity Log: one line per person emailed.
         await panel.frame.openActivityLog();
-        await expect(panel.frame.activityLogRow(`An email has been sent: ${subject}`)).toHaveCount(3);
+        await expect(panel.frame.activityLogRow(`An email has been sent: ${subject}`)).toHaveCount(emailed.length);
         await panel.frame.closeActivityLog();
 
         // An editor's own submission, sent as "Journal editor".
@@ -1238,15 +1466,18 @@ test.describe('stage participants', () => {
         const ownId = Number(new URL(e2Page.url()).searchParams.get('id'));
         const ownWizard = new SubmissionWizardPage(e2Page, tag);
         await ownWizard.expectLoaded();
-        await ownWizard.expectStep('Upload Files');
-        await ownWizard.uploadFile();
-        await ownWizard.continueTo('Details');
+        await ownWizard.expectStep('Details');
         await ownWizard.fillRichText('titleAbstract-abstract-control-en', `Abstract of ${ownTitle}.`);
-        await ownWizard.continueTo('Contributors');
-        await ownWizard.continueTo('For the Editors');
-        await ownWizard.continueToReview(ownId);
-        await ownWizard.submitAndConfirm();
+        await ownWizard.continueTo('Upload Files');
+        await ownWizard.uploadFile();
+        await submitDraft(ownWizard, ownId);
         await pkpMail.find({to: p.e2.email, subject, contains: ownTitle});
+
+        // One email each and no more, read once the later submit's own has
+        // arrived.
+        for (const person of emailed) {
+            expect(await pkpMail.count({to: person.email, subject})).toBe(1);
+        }
 
         // Control: no such email to the opted-out Section Editor, the
         // Production editor or the Funding coordinator, while the first

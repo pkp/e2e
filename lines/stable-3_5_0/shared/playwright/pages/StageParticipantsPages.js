@@ -7,8 +7,9 @@
  * - `ParticipantsPanel` — the right-hand "Participants" box of a workflow
  *   stage: its "Assign" button, one row per assignment (initials badge,
  *   full name, role, and the recommend-only line), each row's "More
- *   Actions" menu ("Edit", "Notify", "Login As", "Remove"), plus the
- *   stage's discussions panel and the discussion window a message opens;
+ *   Actions" menu ("Edit", "Notify", "Login As", "Remove"), plus the way
+ *   to the stage's list of discussions and to the discussion a message
+ *   opens (both are `TasksDiscussionsPages.js`'s);
  * - `AssignParticipantWindow` — the legacy "Assign Participant" side window
  *   (role list, "Search User By Name", the people grid with "Load more",
  *   the "Assignment privileges" and "Permissions" boxes, the predefined
@@ -18,26 +19,27 @@
  * - `RemoveParticipantDialog` — the "Remove Participant" confirm dialog;
  * - `RoleOptionsForm` — Settings › Users & Roles › Roles, a role's
  *   "Settings" › "Edit" window and its two "Role Options" boxes;
- * - `LeavePageDialogs` — the browser boxes the Assign window raises on its
- *   way out (a `confirm()` from its close control, a `beforeunload` box
- *   when the page is left), answered from a queue.
+ * - `LeavePageDialogs` — the browser boxes the three windows raise on their
+ *   way out (a `confirm()` from the close control and Escape, a
+ *   `beforeunload` box when the page is left), answered from a queue.
  *
  * App neutrality (PRINCIPLES M2): every string here is a lib/pkp string the
  * three apps share (the window titles, box sentences, notices, "More
  * Actions"). What differs per app — role names, stage labels, the
- * discussions panel's title, the predefined messages' names — is passed in
+ * discussions list's heading, the predefined messages' names — is passed in
  * by the suite. The workflow frame itself (opening, the side menu, the
  * Activity Log) is `WorkflowPage`'s and reached through `panel.frame`.
  *
- * DOM facts the locators rely on (U35 claim check, 2026-09-22, all three
- * apps; `.reports/U35/screen-notes.md`):
+ * DOM facts the locators rely on (U35 claim check, 2026-12-30, all three
+ * apps; `.reports/U35-stable-3_5_0/screen-notes.md`):
  * - the panel lives in `[data-cy="workflow-secondary-items"]`, one `li` per
  *   assignment whose lines read initials, name, role (and "Only allowed to
  *   recommend an editorial decision"); its heading is CSS-uppercased, so it
  *   is read by text content. The panel is read by CSS here: after a legacy
  *   side window closes, the workflow dialog stays hidden from role queries
- *   until the page is landed afresh (patterns.md pitfall 6), and a suite
- *   calls `reland()` before its next row action;
+ *   until the page is landed afresh (patterns.md pitfall 6). The row menu,
+ *   the windows and the stage entries (`openStage()`, `reopenStage()`) are
+ *   reached all the same; a read through `panel.frame` needs `reland()`;
  * - a row's menu button is named "{Given Family} More Actions"; the items
  *   are `role=menuitem`, portalled to the document root; "Remove" carries
  *   `text-negative` (red); the menu is closed by pressing its button again
@@ -45,8 +47,11 @@
  * - the three windows are legacy forms: "Cancel" is a link, the saves post
  *   `…/stage-participant-grid/save-participant` and `…/send-notification`,
  *   the template choice `…/fetch-template-body`, which fills the TinyMCE
- *   box after jQuery goes idle; a box a window does not offer is absent
+ *   box after jQuery goes idle (the blank entry's answer is empty and
+ *   leaves the text standing); a box a window does not offer is absent
  *   from the DOM on "Edit Assignment" and hidden on "Assign Participant";
+ * - Escape with the caret in "Message" reaches the editor's iframe and does
+ *   nothing; `pressTitle()` takes the caret out first;
  * - notices ("User added as a stage participant.", …) are toasts in
  *   `[role="status"].app__notifications`, about half a second after the
  *   save, living five seconds.
@@ -54,7 +59,8 @@
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {WorkflowPage} = require('./WorkflowPage.js');
-const {waitForJQueryIdle} = require('../support/legacy.js');
+const {DiscussionList, DiscussionWindow} = require('./TasksDiscussionsPages.js');
+const {waitForJQueryIdle, waitForLegacyFormSettled} = require('../support/legacy.js');
 const {waitForEditorReady} = require('../support/richtext.js');
 
 /** The row's third line for a recommend-only assignment (Rule 1). */
@@ -171,6 +177,11 @@ async function typeRichText(page, root, text) {
     if (text) {
         await page.keyboard.type(text);
     }
+    if (text && !text.trim()) {
+        // Spaces alone: the editor's text format drops them, the box holds them.
+        await expect.poll(() => body.evaluate((el) => (el.textContent || '').length), {timeout: 10_000}).toBe(text.length);
+        return;
+    }
     await expect.poll(() => readRichText(page, root), {timeout: 10_000}).toBe(text);
 }
 
@@ -193,6 +204,34 @@ async function chooseTemplate(page, root, label) {
     await expect
         .poll(() => readRichText(page, root), {timeout: 30_000})
         .not.toBe(before);
+}
+
+/**
+ * Set a window's predefined-message list back to its blank entry and wait
+ * for the choice to be answered. "Message" keeps its text (Rules 5a, 11b).
+ */
+async function chooseBlankTemplate(page, root) {
+    const fetched = page.waitForResponse((r) => r.url().includes('fetch-template-body'), {timeout: 30_000});
+    await root.locator('select[name="template"]').selectOption('');
+    await fetched;
+    await waitForJQueryIdle(page);
+}
+
+/** Put the caret in a window's "Message" (its editor loaded). */
+async function focusMessage(page, root) {
+    const id = await messageEditorReady(page, root);
+    const body = page.frameLocator(`#${id}_ifr`).locator('body');
+    await body.click();
+    await expect(body).toBeFocused();
+}
+
+/**
+ * A window has closed: it is gone, and its slot (450 ms, in which an opener
+ * pressed opens nothing; patterns.md pitfall 4f) has passed.
+ */
+async function windowClosed(page, root) {
+    await expect(root).toHaveCount(0, {timeout: 30_000});
+    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 500)));
 }
 
 /** The option labels of a window's predefined-message list, blank entry included. */
@@ -237,6 +276,40 @@ exports.ParticipantsPanel = class ParticipantsPanel extends BasePage {
     async selectStage(label) {
         await this.frame.selectStage(label);
         await expect(this.heading()).toBeVisible({timeout: 30_000});
+    }
+
+    /**
+     * Press an entry of the workflow menu, read by CSS, so it also works
+     * after an older window has closed over the workflow, and wait for its
+     * heading ("Workflow: Submission", "Publication: Contributors").
+     */
+    async pressMenuEntry(label) {
+        const dialog = this.page
+            .locator('[role="dialog"]')
+            .filter({has: this.page.locator('[data-cy="sidemodal-header"]')})
+            .first();
+        await dialog.locator('nav a:visible').filter({hasText: new RegExp(`^\\s*${escapeRegExp(label)}\\s*$`)}).click();
+        await expect(dialog.locator('.pkp-modal-scroll-container h2').first()).toHaveText(
+            new RegExp(`:\\s+${escapeRegExp(label)}\\s*$`),
+            {timeout: 30_000}
+        );
+    }
+
+    /** Select a stage entry whatever window closed before it, and wait for its panel. */
+    async openStage(label) {
+        await this.pressMenuEntry(label);
+        await expect(this.heading()).toBeVisible({timeout: 30_000});
+    }
+
+    /**
+     * Leave the stage for the "Contributors" page in the workflow menu and
+     * come back, with no page load: the stage's list of discussions is read
+     * again (Side effects).
+     */
+    async reopenStage(label) {
+        await this.pressMenuEntry('Contributors');
+        await expect(this.heading()).toHaveCount(0, {timeout: 30_000});
+        await this.openStage(label);
     }
 
     // ---------------------------------------------------------------------
@@ -395,19 +468,25 @@ exports.ParticipantsPanel = class ParticipantsPanel extends BasePage {
     // ---------------------------------------------------------------------
 
     /**
-     * The discussion rows named `name` (a template's name) of the stage's
-     * discussions panel, found by its title (per app and stage, e.g. "Desk
-     * Review Tasks & Discussions"). A role read: land the page afresh after
-     * a window closed.
+     * The stage's list of discussions by its heading ("Pre-Review
+     * Discussions"; a preprint server's "Discussions"). It keeps its old
+     * rows after a message goes out: `reopenStage()` or a page load first,
+     * then `expectOpen()`.
+     *
+     * @param {string} heading
      */
-    discussionRows(title, name) {
-        return this.frame.panel(title).getByRole('row').filter({hasText: name}).filter({hasText: /Created by/});
+    discussions(heading) {
+        return new DiscussionList(this.page, this.contextPath, {heading});
     }
 
-    /** Open a discussion row (its first control) and wait for its window. */
-    async openDiscussion(row, name) {
-        await row.locator('a, button').first().click();
-        const win = new exports.DiscussionWindow(this.page, name);
+    /**
+     * Open the discussion in place `index` among those of the list that
+     * share the name `subject` (every message sent with no letter chosen
+     * opens one of the same name), and return its window, settled.
+     */
+    async openDiscussionAt(list, subject, index) {
+        await list.row(subject).nth(index).locator('td:first-child .gridCellContainer a').click();
+        const win = new DiscussionWindow(this.page, subject);
         await win.expectOpen();
         return win;
     }
@@ -435,7 +514,7 @@ exports.AssignParticipantWindow = class AssignParticipantWindow extends BasePage
     }
 
     async expectClosed() {
-        await expect(this.root).toHaveCount(0, {timeout: 30_000});
+        await windowClosed(this.page, this.root);
     }
 
     /** The window's title ("Assign Participant"). */
@@ -569,6 +648,21 @@ exports.AssignParticipantWindow = class AssignParticipantWindow extends BasePage
         await typeRichText(this.page, this.root, text);
     }
 
+    /** Set the list back to its blank entry; "Message" keeps its text. */
+    async chooseBlankTemplate() {
+        await chooseBlankTemplate(this.page, this.root);
+    }
+
+    /** Click into "Message": the caret stands in it. */
+    async focusMessage() {
+        await focusMessage(this.page, this.root);
+    }
+
+    /** Press the window's title: the caret leaves whatever box it was in. */
+    async pressTitle() {
+        await this.title().click();
+    }
+
     // -- leaving (Rule 6) --------------------------------------------------
 
     /** Press "OK" with a person chosen: the save answers and the window closes (Rule 6a). */
@@ -609,7 +703,7 @@ exports.EditAssignmentWindow = class EditAssignmentWindow extends BasePage {
     }
 
     async expectClosed() {
-        await expect(this.root).toHaveCount(0, {timeout: 30_000});
+        await windowClosed(this.page, this.root);
     }
 
     title() {
@@ -660,6 +754,16 @@ exports.EditAssignmentWindow = class EditAssignmentWindow extends BasePage {
         await this.cancelLink().click();
         await this.expectClosed();
     }
+
+    /** The window's close control ("<", named "Close"). */
+    closeControl() {
+        return this.root.getByRole('button', {name: 'Close', exact: true});
+    }
+
+    /** Press the window's title: the box last changed loses the focus. */
+    async pressTitle() {
+        await this.title().click();
+    }
 };
 
 exports.NotifyWindow = class NotifyWindow extends BasePage {
@@ -675,11 +779,12 @@ exports.NotifyWindow = class NotifyWindow extends BasePage {
     async expectOpen() {
         await expect(this.notifyButton()).toBeVisible({timeout: 30_000});
         await expect(this.root.locator('textarea[name="message"]')).toBeAttached({timeout: 30_000});
-        await waitForJQueryIdle(this.page);
+        await messageEditorReady(this.page, this.root);
+        await waitForLegacyFormSettled(this.page, this.root);
     }
 
     async expectClosed() {
-        await expect(this.root).toHaveCount(0, {timeout: 30_000});
+        await windowClosed(this.page, this.root);
     }
 
     title() {
@@ -720,6 +825,21 @@ exports.NotifyWindow = class NotifyWindow extends BasePage {
         await typeRichText(this.page, this.root, text);
     }
 
+    /** Set the list back to its blank entry; "Message" keeps its text. */
+    async chooseBlankTemplate() {
+        await chooseBlankTemplate(this.page, this.root);
+    }
+
+    /** Click into "Message": the caret stands in it. */
+    async focusMessage() {
+        await focusMessage(this.page, this.root);
+    }
+
+    /** Press the window's title: the caret leaves whatever box it was in. */
+    async pressTitle() {
+        await this.title().click();
+    }
+
     notifyButton() {
         return this.root.getByRole('button', {name: 'Notify', exact: true});
     }
@@ -727,6 +847,11 @@ exports.NotifyWindow = class NotifyWindow extends BasePage {
     /** A "Cancel" of either kind (Rule 11: none). */
     cancelControls() {
         return this.root.getByRole('link', {name: 'Cancel'}).or(this.root.getByRole('button', {name: 'Cancel'}));
+    }
+
+    /** The window's close control ("<", named "Close"). */
+    closeControl() {
+        return this.root.getByRole('button', {name: 'Close', exact: true});
     }
 
     /** Press "Notify" and wait for the send's answer; the caller asserts what follows. */
@@ -776,47 +901,6 @@ exports.RemoveParticipantDialog = class RemoveParticipantDialog extends BasePage
         const removed = this.page.waitForResponse((r) => r.url().includes('delete-participant'), {timeout: 30_000});
         await this.okButton().click();
         await removed;
-        await expect(this.root).toHaveCount(0, {timeout: 30_000});
-    }
-};
-
-exports.DiscussionWindow = class DiscussionWindow extends BasePage {
-    /**
-     * @param {import('@playwright/test').Page} page
-     * @param {string} name the discussion's title (the template's name)
-     */
-    constructor(page, name) {
-        super(page);
-        this.root = page.getByRole('dialog', {name, exact: true});
-    }
-
-    async expectOpen() {
-        await expect(this.root.getByRole('heading', {name: 'Participants', exact: true})).toBeVisible({timeout: 30_000});
-    }
-
-    /**
-     * The participants' usernames as the "Details" group lists them
-     * ("1. {name} ({username}) …").
-     */
-    async participantUsernames() {
-        const text = await this.root.getByRole('group', {name: 'Details'}).innerText();
-        return [...text.matchAll(/^\s*\d+\.\s+[^(\n]+\(([^)\s]+)\)/gm)].map((m) => m[1]);
-    }
-
-    /** The participants are exactly these usernames, in any order (auto-waited). */
-    async expectParticipants(usernames) {
-        await expect
-            .poll(async () => (await this.participantUsernames()).sort(), {timeout: 30_000})
-            .toEqual([...usernames].sort());
-    }
-
-    /** The thread's entries, oldest first. */
-    entries() {
-        return this.root.getByRole('group', {name: 'Discussion'}).getByRole('listitem');
-    }
-
-    async close() {
-        await this.root.getByRole('button', {name: 'Close', exact: true}).first().click();
         await expect(this.root).toHaveCount(0, {timeout: 30_000});
     }
 };

@@ -454,3 +454,18 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **A full-page picture taken with the caret in a decision's letter** swallows the next press of "Continue": press the page's
   heading first.
 - **The dashboard shows 30 rows a page**: a scratch context with more submissions needs its search box to find one.
+- **A predefined message** chosen in "Assign Participant" or "Notify" before "Message" has loaded is lost without a word, at a
+  script's speed on an ordinary link too: `NotifyWindow.expectOpen()` waits for the editor (U35's spec, A20).
+- **The email and the discussion a predefined message opens** carry its subject, not the name the list shows ("Index Requested"
+  goes out as "Request Index"; U35's spec, Rule 5), and the list keeps the letter in "Message" when set back to its blank entry.
+- **A stage's discussions list** shows a message sent from "Participants" once the stage's entry is opened again
+  (`ParticipantsPanel.reopenStage()`), with no page load.
+- **A predefined message a manager added** is seeded with the context key `emailTemplates[]`, 3.5's alone; `taskTemplates[]`
+  answers 500.
+- **"Search" in "Assign Participant"** drops the person chosen, so choose the person last; the choice button alone chooses.
+- **Saving a role's "Permit submission metadata edit."** rewrites the assignments already made in that context: keep a control in
+  another one.
+- **"OK" on the form of a manager-level role** (OJS, OMP), with nothing changed, gives it every stage: "Assign" then offers it
+  everywhere (U35's spec, Settings).
+- **A manager's own submission** has no "View" on the editorial dashboard; the editorial view opens by its address,
+  `dashboard/editorial?workflowSubmissionId={id}`.
