@@ -102,7 +102,7 @@ its top ("Close"), Rule 30. <sup>f</sup>
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | "Path" | yes | Letters, digits and ".", "/", "-", "_" only; the box stops accepting characters after 40. Empty: refused with "This field is required.". Any other character ("about us", "café"): refused with "The path field must contain only alphanumeric characters plus '.', '/', '-', and '_'." The path of another static page of the journal: refused with "This path already exists for another static page." The path of a "Custom Page" item is accepted ⚠ [A6](#a6). Three kinds of path are accepted, but the page then cannot be opened ⚠ [A10](#a10): one with a "." in its first or second part, the parts being what "/" separates ("dot.only", "deep/Mixed_1.x"; in a later part, "one/two/three.x", it works); one that begins or ends with "/", or holds "//" ("/lead", "trail/", "a//b"); and "/" or "." alone <sup>f</sup> <sup>td11</sup> |
-| "Title" | no mark | One box per form language, up to 255 characters; the page's heading and its name in the list. Required in the journal's primary language all the same: left empty there, "Save" is refused with "This field is required." under the box, even with another language's box filled. The primary language's title alone saves. So does a title of spaces: the list then shows a row with no name, told apart by its "Path" alone, and the page an empty heading <sup>f</sup> <sup>td11</sup> |
+| "Title" | no mark | One box per form language, which stops accepting characters after 255; the page's heading and its name in the list. Required in the journal's primary language all the same: left empty there, "Save" is refused with "This field is required." under the box, even with another language's box filled. The primary language's title alone saves. So does a title of spaces: the list then shows a row with no name, told apart by its "Path" alone, and the page an empty heading <sup>f</sup> <sup>td11</sup> |
 | (the line under "Path" and "Title") | — | On a journal with one language under "UI": "This page will be accessible at: {journal address}/%PATH% ...where %PATH% is the path entered above. Note: No two pages can have the same path. Using paths that are built into the system may cause you to lose access to important functions." On a journal with more than one, the address in it carries the language: "{journal address}/en/%PATH%", "en" being the manager's interface language <sup>f</sup> <sup>td33</sup> |
 | "Content" | no | A formatted text box (the table above) <sup>f</sup> |
 
@@ -335,7 +335,8 @@ row's "Edit" (headed "Edit"), with "Save" and "Cancel" at its foot:
     <sup>g</sup> <sup>h</sup> <sup>td25</sup>
     - 25a. **Saving the sidebar meanwhile.** While the plugin is unticked
       and a custom block is placed, "Save" on "Appearance" › "Setup" is
-      refused, although the "Sidebar" list no longer shows that block
+      refused, although the "Sidebar" list, once Settings › Website is
+      loaded again, no longer shows that block
       ⚠ [A15](#a15). Under "Sidebar" it reads "The {name} block can not be
       found. Please make sure the plugin is installed and enabled."
       ({name} being the block's name, "our-partners"), and at the top
@@ -744,8 +745,15 @@ the footnote. <sup>y</sup>
      "Block Name" and "Second list." in "Content", and press "Save": the
      list shows "our-partners" and a second "our-partners" followed by a
      run of letters and digits (Rule 23).
-   - **Deleted**: on Settings › Website › "Appearance" › "Setup" tick the
-     second block's entry under "Sidebar", the second "our-partners"
+   - **A name in another alphabet**: press "Add Block", type "Нові книги"
+     in "Block Name" and "New books." in "Content", and press "Save": the
+     list shows the block as "новікниги" [A1](#a1) (Rule 18a). Reload
+     Settings › Website, open "Appearance" › "Setup", tick "новікниги
+     (Custom Block)" under "Sidebar" and press "Save": it saves. The
+     visitor reloads: the sidebar shows "New books." too (Rules 18b, 19,
+     20).
+   - **Deleted**: reload Settings › Website, open "Appearance" › "Setup"
+     and tick the second block's entry under "Sidebar", the second "our-partners"
      with its run of letters and digits and "(Custom Block)", and press
      "Save". The visitor reloads: the sidebar shows "Second list." too
      (Rules 19, 20). In "Manage Custom Blocks" press the arrow of the
@@ -753,13 +761,14 @@ the footnote. <sup>y</sup>
      reads "Are you sure you wish to delete this item? This action cannot
      be undone." with "OK" and "Cancel"; press "OK": the "Delete" window
      closes, the "Custom Block Manager" window stays open, and the second
-     row leaves the list, one row left. The visitor reloads:
-     "Second list." is gone and "Friends" still shows. Reload Settings ›
-     Website › "Appearance" › "Setup": "Sidebar" no longer lists the
-     second block (Rules 14, 24).
-   - **Control**: untick "our-partners (Custom Block)" in "Sidebar" and
-     press "Save": the visitor's reloaded home page shows no block (Rule
-     19).
+     "our-partners" row leaves the list, "our-partners" and "новікниги"
+     left. The visitor reloads: "Second list." is gone, and "Friends" and
+     "New books." still show. Reload Settings › Website › "Appearance" ›
+     "Setup": "Sidebar" no longer lists the second "our-partners" (Rules
+     14, 24).
+   - **Control**: untick "our-partners (Custom Block)" and "новікниги
+     (Custom Block)" in "Sidebar" and press "Save": the visitor's reloaded
+     home page shows no block (Rule 19).
 
 5. **Pictures in a page, refused files and the allowance**
 
@@ -768,8 +777,8 @@ the footnote. <sup>y</sup>
    and these files: "Test Image_1.png", a PNG picture; a second PNG
    picture of another image, also named "Test Image_1.png"; "photo.bmp",
    a BMP picture; "notes.png", a text file; "photo.jpg", a PNG picture
-   renamed; and "big-1.png", "big-2.png" and "big-3.png", PNG pictures of
-   1900 KB each.
+   renamed; "drawing.svg", an SVG picture; and "big-1.png", "big-2.png"
+   and "big-3.png", PNG pictures of 1900 KB each.
 
    - **The picture window**: on Settings › Website › "Setup" ›
      "Navigation" press "Add item", choose "Custom Page", and type
@@ -787,7 +796,8 @@ the footnote. <sup>y</sup>
      uploaded is not valid."; "photo.jpg": "The file you uploaded did not
      match the file extension. This can happen when a file has been
      renamed to an incompatible type, for example changing photo.png to
-     photo.jpg.".
+     photo.jpg."; "drawing.svg": "Selected images do not have allowed
+     extensions" (the retired [A16](#a16)).
      Each time press "OK": nothing is inserted (Rule 29).
    - **The same name again**: upload the second "Test Image_1.png"
      and confirm: "Content" holds both pictures (Rules 29, 29b).
@@ -818,15 +828,16 @@ the footnote. <sup>y</sup>
 
    - **The boxes**: on Settings › Website › "Setup" › "Navigation" press
      "Add item" and choose "Custom Page": "Title" and "Content" each show
-     their English box, and the French one once the English one is pressed
-     (Fields; Settings bullet 4).
+     their English box alone (Fields; Settings bullet 4). Go straight on.
    - **The English "Content" box beside a slow French one, from "Add
      item"**: at once, while the French "Content" box is still starting,
      press the English one and type "Welcome.": the press and the text
      reach it then, with no "Loading..." spinner over it (the retired
-     [A20](#a20); Settings bullet 4). Then type "Our page" in the English
-     "Title" and "our-page" in "Path", leave the French boxes empty, and
-     press "Save".
+     [A20](#a20); Settings bullet 4). The French "Content" box shows, now
+     that the English one has been pressed. Press the English "Title": the
+     French one shows too (Fields). Type "Our page" in the English "Title"
+     and "our-page" in "Path", leave the French boxes empty, and press
+     "Save".
    - **French visitor, English texts**: the visitor opens {journal
      address}/fr_CA/our-page, the page in French: it reads "Our page"
      and "Welcome." (Rule 3).
@@ -835,24 +846,27 @@ the footnote. <sup>y</sup>
      while the French "Content" box is still starting, press the English
      one: it holds "Welcome." and the press reaches it then, with no
      "Loading..." spinner over it (the retired [A20](#a20)).
-   - **French texts added**: in the same window press the English "Title"
-     and type "Notre page" in the French one, then press the English
-     "Content" and type "Bienvenue." in the French one, and press "Save".
-     The visitor reloads the French address: "Notre page" and "Bienvenue."
+   - **A French text under an English title**: in the same window press
+     the English "Content" and type "Bienvenue." in the French one, leave
+     the French "Title" empty, and press "Save". The visitor reloads the
+     French address: "Our page" as the heading and "Bienvenue." under it
      (Rule 3).
+   - **The French title added**: press the "Settings" arrow of "Our page",
+     then "Edit"; press the English "Title", type "Notre page" in the
+     French one, and press "Save". The visitor reloads the French address:
+     "Notre page" and "Bienvenue." (Rule 3).
    - **The block window**: open "Manage Custom Blocks" on the "Custom
      Block Manager" row of Settings › Website › "Plugins" › "Installed
      Plugins" and press "Add Block": "Block Name" and "Content" each show
-     their English box, and the French one once the English one is pressed
-     (Fields; Settings bullet 4).
+     their English box alone (Fields; Settings bullet 4). Go straight on.
    - **The English "Content" box beside a slow French one, in "Add
      Block"**: at once, while the French "Content" box is still starting,
      press the English one and type "Partner list": the press and the
      text reach it then, with no "Loading..." spinner over it (the
-     retired [A20](#a20)).
+     retired [A20](#a20)). The French "Content" box then shows.
    - **The block's primary name**: in the same window press the English
      "Block Name", leave it empty, type "Nos partenaires" in the French
-     one and press "Save": "This field is required." shows under the
+     one, which shows on that press, and press "Save": "This field is required." shows under the
      English box (Rule 26).
    - **The block in two languages**: in the same window, with "Nos
      partenaires" still in the French "Block Name" and "Partner list" in
@@ -967,9 +981,6 @@ Left out of the scenarios above, by reason:
 
 - **Planned**:
   - a static page "Save" refused for its "Path", then corrected and saved: no red notice after the good save {OJS OMP} (A11; the guard its issue report names) [report 2026-10-02]
-  - an SVG chosen through "Browse for an image" in scenario 5's "Refused": the small window reading "Selected images do not have allowed extensions", nothing inserted (Rule 29; the retired [A16](#a16)) [report 2026-12-30]
-  - a French "Content" saved under an item whose French "Title" is empty: the French visitor reading the English title above the French text (Rule 3) [incidental 2026-12-30]
-  - a block named "Нові книги": listed as "новікниги", placed under "Sidebar" and shown to the visitor (Rules 18a, 18b) [incidental 2026-12-30]
   - a BMP dropped and one pasted into a custom page's "Content": each refused with its notice and gone from the box, the saved page holding no embedded picture (A17; the guard its issue report names) [report 2026-10-01]
   - a change made only in "Content" of the static page window and of the block window, then the back arrow: the question "The data on this form has changed. Do you wish to continue without saving?" (A19; the guard its issue report names) [report 2026-10-01]
   - a static page and a "Custom Page" item saved at "dot.only" and "deep/Mixed_1.x", each opening at its address (A10; the guard its issue report names) [report 2026-10-01]
@@ -2312,7 +2323,8 @@ formatted-text frame whose id holds `-fr_CA-` (the mechanism of the
 harness lever `PLAYWRIGHT_IFRAME_HOLD='-fr_CA-'` with
 `PLAYWRIGHT_IFRAME_HOLD_MS=3000`, harness.md, and of U03 scenario 5's
 hold), with a count of the held frames, rising at each of the three
-openings, as the control that the hold acted. The test installs and CI
+openings whose English "Content" box is pressed at once, as the control
+that the hold acted. The test installs and CI
 serve each app's committed `js/pkp.min.js` (`enable_minified = On`,
 `shared/playwright/make-test-config.js`), where a default `main`
 install loads the source scripts (`config.TEMPLATE.inc.php` ships

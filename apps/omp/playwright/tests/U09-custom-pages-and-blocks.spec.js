@@ -15,19 +15,22 @@
  * - A1 🐞: S4 finds a block's row and its "Sidebar" box by the name the
  *   first save made (the row's id, the box's value) and never reads the
  *   words the list or "Sidebar" show for it, before or after the rename.
+ * - A2 🐞: S4's first "Save" on "Appearance" › "Setup" after the delete
+ *   changes the "Sidebar" list; no save is made there with it unchanged.
  * - A3 🐞: S7 reads the static page's heading and text, never its
  *   breadcrumbs or the heading's level.
- * - A7 🐞: S3 asserts that no preview opens for the Reader and the
- *   signed-out visitor (the preview's empty-title tab title is absent);
- *   it never asserts the blank page or the server's answer.
- * - A4, A10, A13, A15, A16, A17, A18, A19 🐞: no test reaches
- *   those states (no block named with "&" or outside the
- *   primary language, no block plugin is unticked, no "." path, no refused
- *   paste, no file over the upload limit, no "Content"-only change is
- *   left unsaved).
+ * - A7 🐞: S3 asserts that no preview opens at a typed address, for any
+ *   role (the preview's empty-title tab title is absent); it never asserts
+ *   the browser's own error page or the server's answer.
+ * - A4, A10, A13, A15, A17, A18, A19, A22, A23 🐞: no test reaches
+ *   those states (no block named with "&", outside the primary language or
+ *   with over 80 characters, no block plugin is unticked, no "." path, no
+ *   refused paste, no file over the upload limit, no "Content"-only change
+ *   is left unsaved, no picture on the site's own Profile page).
  * - A11 🐞: S7's refused saves come after its last successful one, and no
  *   notice is read after them.
- * - A2, A5, A6, A8, A9 ❓: not driven.
+ * - A21 🐞: S4 leaves "Block Name" before it presses the shaded page.
+ * - A5, A6, A8, A9 ❓: not driven.
  *
  * Seeding: scenario endpoints only. Every scenario runs on a scratch press
  * with a throwaway Press Manager (footnote y): S3 adds a Reader and a
@@ -37,11 +40,11 @@
  * "Forms" (`context.supportedLocales`, `supportedFormLocales`) and "Custom
  * Block Manager" enabled (`plugins`), and makes every French "Content" box
  * slow to start by an init script on the Press Manager's browser context
- * (footnote 6; `holdFrenchEditorFrames`, U03 S5's hold); S4 and S7 tick their plugin on
+ * (footnote y; `holdFrenchEditorFrames`, U03 S5's hold); S4 and S7 tick their plugin on
  * screen, as the scenario does. Each block lives on its test's own press,
  * chosen while a block could not be deleted on PostgreSQL (A14, retired
  * 2026-11-04). S5's
- * picture files are made in the test (PNG, BMP and a text file; the big
+ * picture files are made in the test (PNG, BMP, SVG and a text file; the big
  * ones 1000×650 random-pixel PNGs of about 1906 KB, under the servers' 2 MB
  * upload limit, seed-facts "Install defaults"); its manager is a fresh
  * account, so the whole 5000 KB allowance is free, and the stored files
@@ -86,9 +89,14 @@ const TYPES_REFUSED = 'You can only upload the following types of files: gif, jp
 const NOT_AN_IMAGE = 'The image you uploaded is not valid.';
 const EXTENSION_MISMATCH =
     'The file you uploaded did not match the file extension. This can happen when a file has been renamed to an incompatible type, for example changing photo.png to photo.jpg.';
+/** The picture window's own refusal, before anything is sent (Rule 29). */
+const KIND_REFUSED = 'Selected images do not have allowed extensions';
 const ALLOWANCE = /^You do not have enough space in your user directory\. The file you are uploading is \d+kb and you have \d+kb remaining\.$/;
 const PATH_CHARACTERS = "The path field must contain only alphanumeric characters plus '.', '/', '-', and '_'.";
 const PATH_TAKEN = 'This path already exists for another static page.';
+
+/** The name the first save makes of "Нові книги" (Rule 18a). */
+const CYRILLIC = 'новікниги';
 
 /** A visitor's page: a second browser context with no session at all (parallel lesson 8). */
 const test = base.extend({
@@ -205,7 +213,7 @@ function dialogButton(dialog, name) {
 
 /**
  * S6's "every French 'Content' box taking about 3 seconds to start in the
- * Press Manager's browser" (footnote 6), added to that browser context as
+ * Press Manager's browser" (footnote y), added to that browser context as
  * an init script before its first page: it holds the `load` listeners of
  * every formatted-text frame whose id holds `-fr_CA-` for 3 seconds and
  * changes nothing else (the mechanism of the harness lever
@@ -345,6 +353,9 @@ function png(w, h, {seed = 0, random = false} = {}) {
     const idat = zlib.deflateSync(raw, {level: random ? 0 : 9});
     return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', idat), chunk('IEND', Buffer.alloc(0))]);
 }
+
+/** An SVG picture. */
+const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40"><rect width="60" height="40" fill="teal"/></svg>';
 
 /** A w×h 24-bit BMP picture. */
 function bmp(w, h) {
@@ -721,10 +732,28 @@ test.describe('custom pages & blocks', () => {
         expect(names.filter((n) => n !== 'our-partners')).toEqual([expect.stringMatching(/^our-partners[0-9a-z]+$/)]);
         const second = names.find((n) => n !== 'our-partners');
 
+        // A name in another alphabet: listed, placed and saved, and shown to
+        // the visitor beside the first block (Rules 18a, 18b, 19, 20).
+        block = await blocks.addBlock();
+        await block.typeName('en', 'Нові книги');
+        await block.content('en').type('New books.');
+        expect(await block.save()).toBe(200);
+        await expect(block.form).toBeHidden();
+        await expect(blocks.rows).toHaveCount(3);
+        await expect(blocks.row(CYRILLIC)).toHaveCount(1);
+        await sidebar.goto();
+        await expect(sidebar.box(CYRILLIC)).not.toBeChecked();
+        expect(await sidebar.place(CYRILLIC, true)).toBe(200);
+        await home.goto(homeUrl);
+        await expect(home.blocksReading('New books.')).toBeVisible();
+        await expect(home.blockHeading('our-partners')).toHaveText('Friends');
+        await expect(home.customBlocks).toHaveCount(2);
+
         // Deleted: the second block placed, the visitor reads "Second list."
-        // too; its "Delete" asks, "OK" takes the row, the visitor's sidebar
-        // keeps "Friends" alone, and "Sidebar" no longer lists it (Rules 14,
-        // 19, 20, 24).
+        // too; its "Delete" asks, "OK" closes the question, leaves the
+        // manager window open and takes the row; the visitor's sidebar keeps
+        // "Friends" and "New books.", and "Sidebar" no longer lists the
+        // second block (Rules 14, 19, 20, 24).
         await sidebar.goto();
         await expect(sidebar.box(second)).not.toBeChecked();
         await sidebar.place(second, true);
@@ -744,25 +773,27 @@ test.describe('custom pages & blocks', () => {
         await dialogButton(dialog, 'OK').click();
         expect((await deleted).status()).toBe(200);
         await expect(dialog).toBeHidden();
+        await expect(blocks.grid).toBeVisible();
+        await expect(blocks.heading).toHaveText('Custom Block Manager');
         await expect(blocks.row(second)).toHaveCount(0);
-        await expect(blocks.rows).toHaveCount(1);
+        await expect(blocks.rows).toHaveCount(2);
         await expect(blocks.row('our-partners')).toHaveCount(1);
+        await expect(blocks.row(CYRILLIC)).toHaveCount(1);
         await home.goto(homeUrl);
         await expect(home.blockHeading('our-partners')).toHaveText('Friends');
+        await expect(home.blocksReading('New books.')).toBeVisible();
         await expect(home.block(second)).toHaveCount(0);
         await expect(home.sidebar).not.toContainText('Second list.');
-        await expect(home.customBlocks).toHaveCount(1);
+        await expect(home.customBlocks).toHaveCount(2);
         await sidebar.goto();
-        await expect(sidebar.box('our-partners')).toHaveCount(1);
+        await expect(sidebar.box('our-partners')).toBeChecked();
+        await expect(sidebar.box(CYRILLIC)).toBeChecked();
         await expect(sidebar.box(second)).toHaveCount(0);
 
-        // Control: unticked and saved, the visitor's home page shows no block
-        // (Rule 19). The deleted block's stored place (A2) rides in this save.
-        await sidebar.box('our-partners').setChecked(false);
-        const saving = page.waitForResponse((r) => /\/api\/v1\/contexts\/\d+/.test(r.url()) && r.request().method() !== 'GET', {timeout: T});
-        await sidebar.saveButton.click();
-        expect((await saving).status()).toBe(200);
-        await expect(sidebar.saved).toBeVisible({timeout: T});
+        // Control: both unticked and saved, the visitor's home page shows no
+        // block (Rule 19). It is the first save here since the delete, and it
+        // changes the "Sidebar" list (A2).
+        expect(await sidebar.placeAll({'our-partners': false, [CYRILLIC]: false})).toBe(200);
         await home.goto(homeUrl);
         await expect(home.customBlocks).toHaveCount(0);
         await expect(home.header).toBeVisible();
@@ -807,16 +838,22 @@ test.describe('custom pages & blocks', () => {
         expect((await content.pictures())[0]).toMatch(/\/public\/site\/images\/[^/]+\/test-image-1\.png$/);
 
         // Refused, each with its message in the small window; after "OK"
-        // nothing is inserted (Rule 29).
+        // nothing is inserted (Rule 29). The SVG is refused by the picture
+        // window itself, so no upload's answer is awaited for it.
         for (const [f, message] of [
             [file('photo.bmp', bmp(60, 40), 'image/bmp'), TYPES_REFUSED],
             [file('notes.png', Buffer.from('This is a text file, not a picture.\n')), NOT_AN_IMAGE],
             [file('photo.jpg', png(70, 50, {seed: 7}), 'image/jpeg'), EXTENSION_MISMATCH],
+            [file('drawing.svg', Buffer.from(SVG), 'image/svg+xml'), KIND_REFUSED],
         ]) {
             await content.caretToEnd();
             win = await content.openImageWindow();
-            answer = await win.upload(f);
-            expect(answer.status).not.toBe(200);
+            if (message === KIND_REFUSED) {
+                await win.chooseRefused(f);
+            } else {
+                answer = await win.upload(f);
+                expect(answer.status).not.toBe(200);
+            }
             await expect(win.alert).toContainText(message);
             await win.dismissAlert();
             await win.cancel();
@@ -902,7 +939,7 @@ test.describe('custom pages & blocks', () => {
             plugins: {customblockmanagerplugin: {enabled: true}},
         });
         // Every French "Content" box slow to start in the Press Manager's
-        // browser, from its first page on (footnote 6).
+        // browser, from its first page on (footnote y).
         const managerContext = await asUser(manager);
         await managerContext.addInitScript(holdFrenchEditorFrames);
         const page = await managerContext.newPage();
@@ -915,8 +952,8 @@ test.describe('custom pages & blocks', () => {
         const french = address(tag, '/our-page', 'fr_CA');
         const english = address(tag, '/our-page', 'en');
 
-        // The boxes: an English and a French "Title" and "Content" (Settings
-        // bullet 4).
+        // The boxes: an English and a French "Title" and "Content", the
+        // English ones alone in view (Fields; Settings bullet 4).
         await nav.goto();
         const heldBeforeAdd = await heldFrenchFrames(page);
         await nav.addItem();
@@ -925,6 +962,10 @@ test.describe('custom pages & blocks', () => {
         const langs = await item.languages();
         expect(langs.titles.sort()).toEqual(['title[en]', 'title[fr_CA]']);
         expect(langs.contents.sort()).toEqual(['content[en]', 'content[fr_CA]']);
+        await expect(item.titleInput('en')).toBeVisible();
+        await expect(item.titleInput('fr_CA')).toBeHidden();
+        await item.content('en').expectInView('the English "Content" box');
+        await item.content('fr_CA').expectNotShown('the French "Content" box');
 
         // The English "Content" box beside a slow French one, from "Add
         // item": pressed and typed into while the French box is still
@@ -932,11 +973,15 @@ test.describe('custom pages & blocks', () => {
         // over it (the retired A20; Settings bullet 4). The control: the
         // opening held a French frame.
         await pressEnglishBesideSlowFrench(page, item.content('en'), item.content('fr_CA'), 'Welcome.', 'Add item');
+        await item.content('fr_CA').expectInView('the French "Content" box, once the English one has been pressed,');
         const heldOnAdd = await heldFrenchFrames(page);
         expect(heldOnAdd, 'the "Add item" window held a French frame').toBeGreaterThan(heldBeforeAdd);
 
-        // The boxes (cont.): the English "Title" and "Path"; the English
-        // texts alone saved, the French boxes left empty.
+        // The boxes (cont.): the French "Title" shows once the English one is
+        // pressed; the English "Title" and "Path" typed, the English texts
+        // alone saved, the French boxes left empty.
+        await item.titleInput('en').click();
+        await expect(item.titleInput('fr_CA')).toBeVisible();
         await item.titleInput('en').fill('Our page');
         await item.pathInput.fill('our-page');
         await item.blur();
@@ -960,10 +1005,27 @@ test.describe('custom pages & blocks', () => {
         const heldOnEdit = await heldFrenchFrames(page);
         expect(heldOnEdit, 'the "Edit" window held a new French frame').toBeGreaterThan(heldOnAdd);
 
-        // French texts added, in the same window: the French visitor reads
-        // them (Rule 3).
-        await item.typeTitle('fr_CA', 'Notre page');
+        // A French text under an English title, in the same window: the
+        // French "Content" alone filled, the French visitor reads it under
+        // "Our page" (Rule 3).
         await item.content('fr_CA').type('Bienvenue.');
+        await expect(item.titleInput('fr_CA')).toHaveValue('');
+        await item.blur();
+        saved = await item.save();
+        expect(saved.body && saved.body.status).toBe(true);
+        await expect(item.form).toBeHidden();
+        await reader.goto(french);
+        await expect(reader.pageTitle).toHaveText('Our page');
+        expect(await reader.bodyText()).toBe('Our page Bienvenue.');
+
+        // The French title added: the French visitor reads both (Rule 3).
+        // The French "Content" frame is held here too; the window is used
+        // once both boxes have started.
+        await nav.editItem('Our page');
+        item = new CustomPageWindow(page);
+        await item.content('en').ready();
+        await item.content('fr_CA').ready();
+        await item.typeTitle('fr_CA', 'Notre page');
         await item.blur();
         saved = await item.save();
         expect(saved.body && saved.body.status).toBe(true);
@@ -972,12 +1034,17 @@ test.describe('custom pages & blocks', () => {
         await expect(reader.pageTitle).toHaveText('Notre page');
         expect(await reader.bodyText()).toBe('Notre page Bienvenue.');
 
-        // The block's primary name: "Add Block" opened (Settings bullet 4).
+        // The block window: "Add Block" opens with the English boxes alone in
+        // view (Fields; Settings bullet 4).
         const plugins = new PluginsTab(page, tag, {locale: 'en'});
         await plugins.goto();
         const blocks = await plugins.openBlockManager();
         const heldBeforeBlock = await heldFrenchFrames(page);
         const block = await blocks.addBlock();
+        await expect(block.nameInput('en')).toBeVisible();
+        await expect(block.nameInput('fr_CA')).toBeHidden();
+        await block.content('en').expectInView('the English "Content" box');
+        await block.content('fr_CA').expectNotShown('the French "Content" box');
 
         // The English "Content" box beside a slow French one, in "Add
         // Block": pressed and typed into while the French box is still
@@ -985,16 +1052,15 @@ test.describe('custom pages & blocks', () => {
         // spinner over it (the retired A20). The control: the opening held
         // a French frame.
         await pressEnglishBesideSlowFrench(page, block.content('en'), block.content('fr_CA'), 'Partner list', 'Add Block');
+        await block.content('fr_CA').expectInView('the French "Content" box, once the English one has been pressed,');
         const heldOnBlock = await heldFrenchFrames(page);
         expect(heldOnBlock, 'the "Add Block" window held a French frame').toBeGreaterThan(heldBeforeBlock);
 
-        // The block's primary name (cont.): English and French boxes; the
-        // French name alone is refused under the English box (Settings
-        // bullet 4; Rule 26).
-        await expect(block.nameInput('en')).toHaveCount(1);
-        await expect(block.nameInput('fr_CA')).toHaveCount(1);
-        await expect(block.content('en').textarea).toHaveCount(1);
-        await expect(block.content('fr_CA').textarea).toHaveCount(1);
+        // The block's primary name: the French "Block Name" shows once the
+        // English one is pressed; the French name alone is refused under the
+        // English box (Fields; Rule 26).
+        await block.nameInput('en').click();
+        await expect(block.nameInput('fr_CA')).toBeVisible();
         await block.typeName('fr_CA', 'Nos partenaires');
         expect(await block.saveRefused(block.nameInput('en'), REQUIRED)).toBe(false);
 

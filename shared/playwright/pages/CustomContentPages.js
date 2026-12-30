@@ -139,6 +139,21 @@ class RichTextBox extends BasePage {
     }
 
     /**
+     * The box is in view: its writing area shows. Another form language's
+     * box shows only once the primary language's has been pressed (Fields,
+     * the formatted text boxes).
+     */
+    async expectInView(what = 'the "Content" box') {
+        await expect(await this.frame(), `${what} is in view`).toBeVisible({timeout: T});
+    }
+
+    /** The box is in the window and not shown yet (the primary language's box not pressed so far). */
+    async expectNotShown(what = 'the "Content" box') {
+        await expect(this.textarea, `${what} is in the window`).toHaveCount(1, {timeout: T});
+        await expect(await this.frame(), `${what} is not shown yet`).toBeHidden({timeout: T});
+    }
+
+    /**
      * Whether the editor is stuck: `initialized`, yet its "Loading..."
      * throbber still covers the box. TinyMCE hides the throbber right after
      * `initialized = true` in the same call, so a busy throbber after it
@@ -393,6 +408,19 @@ class ImageWindow extends BasePage {
         await this.fileInput.setInputFiles(file);
         const r = await answer;
         return {status: r.status(), body: await r.json().catch(() => null)};
+    }
+
+    /**
+     * Choose a file the window itself refuses by its name's ending (an SVG,
+     * a PDF): nothing is sent, so there is no answer to wait for, and the
+     * small window over it is the end of the attempt.
+     *
+     * @param {{name: string, mimeType: string, buffer: Buffer}} file
+     */
+    async chooseRefused(file) {
+        await this.openTab('Upload');
+        await this.fileInput.setInputFiles(file);
+        await expect(this.alertOk).toBeVisible({timeout: T});
     }
 
     /** After an accepted upload: "Source" holds the stored picture's address. */
@@ -849,7 +877,12 @@ class SidebarSetup extends BasePage {
 
     /** Tick or untick a block and "Save", waiting for "Saved". */
     async place(value, placed) {
-        await this.box(value).setChecked(placed);
+        return this.placeAll({[value]: placed});
+    }
+
+    /** Tick or untick several blocks (`{name: ticked}`), then "Save" once, waiting for "Saved". */
+    async placeAll(boxes) {
+        for (const [value, placed] of Object.entries(boxes)) await this.box(value).setChecked(placed);
         const answer = this.page.waitForResponse((r) => /\/api\/v1\/contexts\/\d+/.test(r.url()) && r.request().method() !== 'GET', {timeout: T});
         await this.saveButton.click();
         const r = await answer;
@@ -1130,6 +1163,15 @@ class PublicContent extends BasePage {
     /** A custom block by its name (`div#customblock-<name>`). */
     block(name) {
         return this.sidebar.locator(`[id="customblock-${name}"]`);
+    }
+
+    /**
+     * The custom blocks whose whole content reads `text`: a block whose name
+     * has letters outside a to z carries them as hyphens in its id, so
+     * `block(name)` does not find it.
+     */
+    blocksReading(text) {
+        return this.customBlocks.filter({has: this.page.locator('.content').filter({hasText: new RegExp(`^\\s*${esc(text)}\\s*$`)})});
     }
 
     /** A block's heading. */
