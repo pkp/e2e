@@ -11,8 +11,8 @@
  * spec's Coverage section is the record of everything else left out):
  * - A2 🐞: S7 reads the Author's menu on the file they uploaded; nothing
  *   reads it on the file an editor uploaded.
- * - A3 🐞: S6 reads that the Copyeditor's window opens on "History"; nothing
- *   waits for that tab to load.
+ * - A3 🐞, A27 🐞: S6 reads that the Copyeditor's window opens on "History";
+ *   nothing reads what that tab shows them, or the browser's alerts.
  * - A7 🐞: on the round that asks for no revisions S7 reads that no "Upload
  *   revisions" button shows and that "Revisions Uploaded" reads "No Items";
  *   it neither reads nor presses the "Upload" above that list there. It
@@ -23,10 +23,15 @@
  * - A25 🐞: S9 presses "Cancel upload" on a throttled upload only.
  * - A29 🐞: S9 reads the screen-reader status on the empty panel and after
  *   a finished upload; nothing reads it right after "Cancel upload".
- * - A30 🐞: S4 leaves "Edit a file" with "Cancel" only.
- * - A31 🐞: no file S4 or S8 downloads has a space in its name.
  * - A32 🐞: the fleets run at UTC, where the dates S5 and S8 read are right.
- * - A4–A6, A8–A10, A13–A24, A26–A28, OPS1: not on these scenarios' paths.
+ * - A6 of U38 🐞, and a revision's file name in "History" (a fault of this
+ *   version with no register entry): S3 counts the rows that open "A file
+ *   revision" and reads the new one's ending, never the name between them;
+ *   how many rows the two cancelled revisions left is not asserted.
+ * - A10 of U17: S13 asserts that the API's download address gives no file,
+ *   never its status or its words.
+ * - A1, A4–A6, A8–A10, A13–A22, A24, A26, A28, A30, A31, A33–A35, OJS1: not
+ *   on these scenarios' paths. OPS1, OPS2: another app's territory.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only (A1, A7). Every test seeds its own submission with a unique
@@ -38,32 +43,27 @@
  * that user takes (patterns.md parallel lesson 2), so a roster persona used
  * by other workers could lose them. S8's "Open" review and S10 run on
  * scratch journals as the spec's Givens say (`review` and `components`
- * passthrough keys). Every absence is read settled (an exact list, a class,
- * a count after the window's own answer) and paired with a positive control
- * taken the same way (M4, M6). A browser question is read from a recorder
- * on the page's `dialog` event that answers "dismiss" (S2, S8), so a
- * question nobody expects keeps its window open; S8 reads the Reviewer's
- * "Reviewer Files" before and after a reload. Downloads are read through
- * Playwright's download event (the suggested name), never by fetching a
- * file address. S5 takes "today" in UTC before and after the upload, so a
- * run that crosses midnight passes on either day; S8 compares days, since
- * the workflow's list writes "2026-12-23" and the older lists "December 23,
- * 2026".
- * Two reads differ from the letter of a bullet: S6 reads "newest first" on
+ * passthrough keys); S8 reads that journal's Section Editor's mailbox and
+ * its Author's Tasks panel, S13 its Editor's own API key. Every absence is
+ * read settled (an exact list, a class, a count after the window's own
+ * answer) and paired with a positive control taken the same way (M4, M6).
+ * A browser question is read from a recorder on the page's `dialog` event
+ * that answers "dismiss" (S2, S8), so a question nobody expects keeps its
+ * window open; S8 reads the Reviewer's "Reviewer Files" before and after a
+ * reload. Downloads are read through Playwright's download event (the
+ * suggested name; S3 and S13 compare the bytes with the fixture's). S5
+ * takes "today" in UTC before and after the upload, so a run that crosses
+ * midnight passes on either day; S8 compares days, since the workflow's
+ * list writes "2026-12-23" and the older lists "December 23, 2026".
+ * Reads that differ from the letter of a bullet: S6 reads "newest first" on
  * the test's own note, since the seeded note and the upload share one
- * second and tie (`.reports/U36/test-ojs-findings.md` T-ojs-1); S9 does not
- * read the spinner a component link shows for the length of one request;
- * S12 reads its two new "History" rows at the top as a set, since the
- * grid orders by a whole-second time and the two edits may share a second
- * (patterns.md parallel lesson 14c). S12 sends the two edits Rule 10b names
- * with the workflow page's own session and CSRF token, the one request in
- * this suite no screen sends; its outcome is read on the screens. S13
- * checks Rule 10c's download, an API no screen calls, directly (the Frame's
- * one exception): a scratch journal with throwaway Journal editor, Author
- * and Subscription Manager accounts (the roster has no Subscription Manager
- * and is never given a key), each key made on its own Profile "API Key"
- * tab; every request goes from a cookie-less request context, and an answer
- * "with" a file is a body equal to the fixture's bytes.
+ * second and tie; S9 does not read the spinner a component link shows for
+ * the length of one request; S12 reads its two new "History" rows at the
+ * top by their opening and their ending. S12 sends the two edits Rule 10b
+ * names with the workflow page's own session and CSRF token; S13 sends the
+ * three requests Rule 10c names from a cookie-less request context, the
+ * token made on the Profile's "API Key" tab. Those are an API no screen
+ * calls, checked directly (the Frame's one exception).
  * Waits are web-first (A5). Everything runs in the parallel `ojs` project.
  */
 const fs = require('fs');
@@ -71,10 +71,14 @@ const path = require('path');
 const {test, expect} = require('../support/fixtures.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {ProfilePage} = require('../../../../shared/playwright/pages/ProfilePage.js');
+const {TasksPanel} = require('../../../../shared/playwright/pages/NotificationsPages.js');
+const {DiscussionList} = require('../../../../shared/playwright/pages/TasksDiscussionsPages.js');
 const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmissionsPage.js');
 const {ReviewWizardPage} = require('../../../../shared/playwright/pages/ReviewerPages.js');
 const {SubmissionWizardPage} = require('../pages/SubmissionWizardPage.js');
 const {
+    WorkflowPage: ReviewStage,
+    DecisionPage,
     openAddReviewerModal,
     selectReviewer,
     openFilesToBeReviewed,
@@ -99,7 +103,6 @@ const {
     WizardFilesPanel,
     recordBrowserDialogs,
     zipEntryNames,
-    downloadHead,
 } = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
 
 const JOURNAL = 'publicknowledge';
@@ -126,18 +129,43 @@ const SELECT_COMPONENT = 'Select article component';
 
 const MAIN = 'Article Text';
 const SUPPLEMENTARY = 'Research Instrument';
+const ANOTHER_SUPPLEMENTARY = 'Research Materials';
 const DEPENDENT_COMPONENTS = ['Multimedia', 'Image', 'HTML Stylesheet'];
+/** Every component of the install's list but "Article Text" (S10's second journal). */
+const ALL_BUT_MAIN = [
+    'Research Instrument',
+    'Research Materials',
+    'Research Results',
+    'Transcripts',
+    'Data Analysis',
+    'Data Set',
+    'Source Texts',
+    'Multimedia',
+    'Image',
+    'HTML Stylesheet',
+    'Other',
+];
 
-const EDITOR_MENU = ['Update File Details', 'More Information', 'Delete'];
-const MANAGER_MENU_IMPORTABLE = ['Send to Text Editor', ...EDITOR_MENU];
+const ROW_MENU = ['Edit', 'More Information', 'Delete'];
 
 const REVISE_QUESTION = 'If you are uploading a revision of an existing file, please indicate which file.';
-const SUMMARY_LABEL = 'Summary of Changes (Amendment Notice)';
-const SUMMARY_HINT =
-    'Describe the key changes made in this version - for example, corrected figures, updated data, or revised methodology. The editor will review this before it appears publicly.';
+const REFUSED = 'The current role does not have access to this operation.';
+const PRE_REVIEW_DISCUSSIONS = 'Pre-Review Discussions';
+const REVISIONS_REQUESTED = 'Revisions have been requested.';
+const REVISIONS_SUBMITTED = 'Revisions have been submitted and a decision is needed.';
+const REVISION_TASK = 'Revision required.';
+const REVISED_SUBJECT = 'Revised Version Uploaded';
+/** How a revision's row opens in "History"; the name after it is not read (header). */
+const REVISION_ROW = 'A file revision';
 
 /** An upload fixture's path. */
 const fx = (name) => path.join(__dirname, '..', 'fixtures', 'files', name);
+
+/** A fixture's bytes. */
+const bytesOf = (name) => fs.readFileSync(fx(name));
+
+/** The bytes of a download. */
+const downloadedBytes = async (download) => fs.readFileSync(await download.path());
 
 /** Today in UTC (the fleets' time zone), `YYYY-MM-DD`. */
 const utcToday = () => new Date().toISOString().slice(0, 10);
@@ -193,8 +221,15 @@ async function reland(page, frame, submissionId) {
     await frame.expectOpen(submissionId);
 }
 
-/** A "History" row an "Update File Details" save (or an API edit) adds (Rule 13a). */
+/** A "History" row an "Edit" save (or an API edit) adds (Rule 13a). */
 const isMetadataEvent = (event) => /^The metadata for file ".*" was edited by \S+\.$/.test(event);
+
+/** The account's "Tasks" window, opened on a page loaded afresh; its rows with `sentence` for `title`. */
+async function openTasks(page, sentence, title) {
+    const tasks = new TasksPanel(page);
+    await tasks.open();
+    return {tasks, rows: tasks.row(sentence).filter({hasText: title})};
+}
 
 /**
  * Rule 10b's edit, sent from an open back-office page in that page's own
@@ -227,20 +262,16 @@ async function createApiToken(asUser, username, contextPath) {
 }
 
 /**
- * Rule 10c's download sent by "a program, not the signed-in browser" (S13):
- * a cookie-less request context (the shape of U03's `applicationRequest`),
- * the token as `Authorization: Bearer` when `bearer` is given. Returns the
- * status, the body's bytes and its text (for a failure message).
+ * A `GET` sent by "a program, not the signed-in browser" (S13): a
+ * cookie-less request context with the token as `Authorization: Bearer`.
+ * Returns the status, the body's bytes and its text.
  */
-async function applicationDownload(playwright, baseURL, address, {bearer = null} = {}) {
+async function applicationGet(playwright, baseURL, address, token) {
     const application = await playwright.request.newContext({baseURL, storageState: {cookies: [], origins: []}});
     try {
-        const response = await application.get(address, {
-            headers: bearer ? {Authorization: `Bearer ${bearer}`} : {},
-            maxRedirects: 0,
-        });
+        const response = await application.get(address, {headers: {Authorization: `Bearer ${token}`}, maxRedirects: 0});
         const body = await response.body();
-        return {status: response.status(), body, text: body.subarray(0, 300).toString('utf8')};
+        return {status: response.status(), body, text: body.toString('utf8')};
     } finally {
         await application.dispose();
     }
@@ -260,6 +291,8 @@ test.describe('submission files', () => {
         const {page, frame} = await openWorkflow(asUser, MANAGER, submissionId, {stage: 'submission'});
         const list = new FileList(page, frame, SUBMISSION_FILES);
         await list.expectNames(['article.pdf', 'article.docx']);
+        const docxNumber = await list.rowNumber(await list.expectRow('article.docx', {type: MAIN}));
+        const pdfNumber = await list.rowNumber(await list.expectRow('article.pdf', {type: MAIN}));
 
         // The window: title, the three steps, "Continue" and the "Cancel" link.
         await list.uploadButton().click();
@@ -326,20 +359,26 @@ test.describe('submission files', () => {
         await wizard.continueTo(WIZARD_STEPS[2]);
         await wizard.complete();
 
-        // The list: both new files, each with a number of its own and a date.
-        await list.expectNames(['article.pdf', 'article.docx', 'notes.md', 'Final manuscript']);
+        // The list: both new files, each with a number of its own and a date;
+        // the highest number stands first.
+        await expect.poll(() => list.names(), {timeout: 30_000}).toEqual(['Final manuscript', 'notes.md', 'article.docx', 'article.pdf']);
         const notesRow = await list.expectRow('notes.md', {type: SUPPLEMENTARY});
         const finalRow = await list.expectRow('Final manuscript', {type: MAIN});
-        const firstRow = await list.expectRow('article.pdf', {type: MAIN});
-        const numbers = [await list.rowNumber(notesRow), await list.rowNumber(finalRow), await list.rowNumber(firstRow)];
-        expect(new Set(numbers).size).toBe(3);
+        const docxRow = await list.expectRow('article.docx', {type: MAIN});
+        const pdfRow = await list.expectRow('article.pdf', {type: MAIN});
+        const numbers = [];
+        for (const row of [finalRow, notesRow, docxRow, pdfRow]) {
+            numbers.push(Number(await list.rowNumber(row)));
+        }
+        expect(new Set(numbers).size, 'each row has a number of its own').toBe(4);
+        expect(numbers, 'the highest number first').toEqual([...numbers].sort((a, b) => b - a));
+        // Control: the two files already listed kept their numbers.
+        expect([String(numbers[2]), String(numbers[3])]).toEqual([docxNumber, pdfNumber]);
         const revisable = ['article.pdf', 'article.docx', 'notes.md', 'Final manuscript'];
 
-        // The control's other side: the Journal Manager's menu on article.docx
-        // offers "Send to Text Editor"; on notes.md, a Markdown file, it
-        // does not (only a Word file is offered it).
-        expect(await list.menuEntries(list.row('article.docx'))).toEqual(MANAGER_MENU_IMPORTABLE);
-        expect(await list.menuEntries(notesRow)).toEqual(EDITOR_MENU);
+        // The Journal Manager's row menus, in order.
+        expect(await list.menuEntries(list.row('article.docx'))).toEqual(ROW_MENU);
+        expect(await list.menuEntries(notesRow)).toEqual(ROW_MENU);
 
         // The assigned Section Editor: the same "Upload" and window, the same
         // components and files to revise, and the three entries on each row.
@@ -356,8 +395,7 @@ test.describe('submission files', () => {
             .toEqual([NOT_A_REVISION, ...revisable].sort());
         await seWizard.cancel({uploaded: false});
         for (const name of revisable) {
-            // Control: no "Send to Text Editor" on article.docx for the Section Editor.
-            expect(await seList.menuEntries(seList.row(name)), `the Section Editor's menu on ${name}`).toEqual(EDITOR_MENU);
+            expect(await seList.menuEntries(seList.row(name)), `the Section Editor's menu on ${name}`).toEqual(ROW_MENU);
         }
     });
 
@@ -371,23 +409,32 @@ test.describe('submission files', () => {
         await list.expectNames(['article.pdf']);
         const asked = recordBrowserDialogs(page, {fallback: 'dismiss'});
 
-        // "Close" on step 1: the browser asks; "Cancel" keeps the window, "OK"
-        // closes it with the file kept.
+        // "Close" with only a component chosen: the browser asks; "Cancel"
+        // keeps the window on step 1.
         await list.uploadButton().click();
         let wizard = new UploadWizard(page, UPLOAD_SUBMISSION_FILE);
         await wizard.expectOpen();
         await wizard.chooseComponent(SUPPLEMENTARY);
+        await wizard.expectUploadBoxShown();
+        asked.answerNext('dismiss');
+        await wizard.closeButton().click();
+        await expect.poll(() => asked.messages).toEqual([FORM_CHANGED_QUESTION]);
+        await expect(wizard.dialog()).toBeVisible();
+        await wizard.expectStep(WIZARD_STEPS[0]);
+        expect(await wizard.selectedText(wizard.componentSelect()), 'the choice stands').toBe(SUPPLEMENTARY);
+
+        // "Close" on step 1 after the upload: the same question; "Cancel"
+        // keeps the window, "OK" closes it with the file kept.
         await wizard.attach(fx('notes.md'), 'notes.md');
         asked.answerNext('dismiss');
         await wizard.closeButton().click();
-        await expect.poll(() => asked.messages.length).toBe(1);
-        expect(asked.messages[0]).toBe(FORM_CHANGED_QUESTION);
+        await expect.poll(() => asked.messages).toEqual([FORM_CHANGED_QUESTION, FORM_CHANGED_QUESTION]);
         await expect(wizard.dialog()).toBeVisible();
         await wizard.expectStep(WIZARD_STEPS[0]);
         asked.answerNext('accept');
         await wizard.closeButton().click();
         await wizard.expectClosed();
-        expect(asked.messages).toEqual([FORM_CHANGED_QUESTION, FORM_CHANGED_QUESTION]);
+        expect(asked.messages).toEqual([FORM_CHANGED_QUESTION, FORM_CHANGED_QUESTION, FORM_CHANGED_QUESTION]);
         await list.expectRow('notes.md', {type: SUPPLEMENTARY});
 
         // "Close" on step 2: nothing asks; the typed name is not kept.
@@ -400,7 +447,7 @@ test.describe('submission files', () => {
         await wizard.nameBox().fill('Instrument photo');
         await wizard.closeButton().click();
         await wizard.expectClosed();
-        expect(asked.messages, 'nothing asks on step 2').toHaveLength(2);
+        expect(asked.messages, 'nothing asks on step 2').toHaveLength(3);
         await list.expectRow('profile-image-400.png', {type: SUPPLEMENTARY});
         await expect(list.row('Instrument photo')).toHaveCount(0);
 
@@ -415,7 +462,7 @@ test.describe('submission files', () => {
         await wizard.continueTo(WIZARD_STEPS[2]);
         await wizard.closeButton().click();
         await wizard.expectClosed();
-        expect(asked.messages, 'nothing asks on step 3').toHaveLength(2);
+        expect(asked.messages, 'nothing asks on step 3').toHaveLength(3);
         await list.expectRow('Closed at step three', {type: SUPPLEMENTARY});
 
         // "Cancel" after a new upload: nothing asks, and the file is gone.
@@ -425,7 +472,7 @@ test.describe('submission files', () => {
         await wizard.chooseComponent('Other');
         await wizard.attach(fx('article.html'), 'article.html');
         await wizard.cancel();
-        expect(asked.messages, 'nothing asks on "Cancel"').toHaveLength(2);
+        expect(asked.messages, 'nothing asks on "Cancel"').toHaveLength(3);
 
         // Control: the four kept files, and no article.html.
         await list.expectNames(['article.pdf', 'notes.md', 'profile-image-400.png', 'Closed at step three']);
@@ -436,12 +483,17 @@ test.describe('submission files', () => {
     test('S3: revise a file', async ({asUser, ojsApi}, testInfo) => {
         test.slow();
         const tag = makeTag('s3', testInfo);
-        const {submissionId} = await seed(ojsApi, tag, {files: [{file: 'article.pdf'}]});
+        const {submissionId} = await seed(ojsApi, tag, {files: [{file: 'article.pdf'}, {file: 'article.docx'}]});
 
         const {page, frame} = await openWorkflow(asUser, MANAGER, submissionId, {stage: 'submission'});
         const list = new FileList(page, frame, SUBMISSION_FILES);
-        const original = await list.expectRow('article.pdf', {type: MAIN});
-        const number = await list.rowNumber(original);
+        const number = await list.rowNumber(await list.expectRow('article.pdf', {type: MAIN}));
+        /** The list, top to bottom: article.docx above the file `name` under article.pdf's number. */
+        const expectList = async (name) => {
+            await expect.poll(() => list.names(), {timeout: 30_000}).toEqual(['article.docx', name]);
+            await expect(list.numberCell(list.row(name))).toHaveText(number);
+        };
+        await expectList('article.pdf');
 
         // The file to revise: the component follows it, greyed out, and the
         // upload box shows.
@@ -456,13 +508,39 @@ test.describe('submission files', () => {
 
         // "Cancel" after a revision: nothing asks; article.pdf is back under its number.
         const asked = recordBrowserDialogs(page);
-        await wizard.attach(fx('notes.md'), 'notes.md');
+        await wizard.attach(fx('profile-image-400.png'), 'profile-image-400.png');
         await wizard.cancel();
         expect(asked.messages, 'nothing asks on "Cancel"').toEqual([]);
-        await list.expectNames(['article.pdf']);
-        await expect(list.numberCell(list.row('article.pdf'))).toHaveText(number);
+        await expectList('article.pdf');
 
-        // The revision: one row, the same number, the new name, the old component.
+        // A second pick, then "Cancel": the window closes, article.pdf is
+        // back under its number, and its name gives the PDF first uploaded.
+        await list.uploadButton().click();
+        wizard = new UploadWizard(page, UPLOAD_SUBMISSION_FILE);
+        await wizard.expectOpen();
+        await wizard.chooseRevision('article.pdf');
+        await wizard.attach(fx('profile-image-400.png'), 'profile-image-400.png');
+        await wizard.changeFile(fx('article.html'), 'article.html');
+        await wizard.cancel();
+        expect(asked.messages, 'nothing asks on the second "Cancel"').toEqual([]);
+        await expectList('article.pdf');
+        const restored = await list.download(list.row('article.pdf'));
+        expect(restored.download.suggestedFilename()).toBe('article.pdf');
+        expect((await downloadedBytes(restored.download)).equals(bytesOf('article.pdf')), 'the PDF first uploaded').toBe(true);
+
+        // "History" before the revision: its "A file revision" rows counted,
+        // whatever the two cancelled revisions left there.
+        const firstEvent = `A file "article.pdf" was uploaded for submission ${submissionId} by ${AUTHOR}.`;
+        await list.choose(list.row('article.pdf'), 'More Information');
+        let info = new InformationCenter(page, 'article.pdf');
+        await info.expectOpen();
+        await info.expectTab('History');
+        await info.expectHistoryLoaded();
+        await expect.poll(() => info.historyEvents()).toContain(firstEvent);
+        const before = await info.countEventsOpening(REVISION_ROW);
+        await info.close();
+
+        // The revision: the same number and place, the new name, the old component.
         await list.uploadButton().click();
         wizard = new UploadWizard(page, UPLOAD_SUBMISSION_FILE);
         await wizard.expectOpen();
@@ -472,37 +550,33 @@ test.describe('submission files', () => {
         await expect(wizard.nameBox()).toHaveValue('notes.md');
         await wizard.continueTo(WIZARD_STEPS[2]);
         await wizard.complete();
-        await list.expectNames(['notes.md']);
+        await expectList('notes.md');
         const revised = await list.expectRow('notes.md', {type: MAIN});
-        await expect(list.numberCell(revised)).toHaveText(number);
 
-        // "History": the revision and its metadata row above the first upload.
+        // "History": one "A file revision" row more, the metadata row, and
+        // the first upload below them, as the newest stand first.
         await list.choose(revised, 'More Information');
-        const info = new InformationCenter(page, 'notes.md');
+        info = new InformationCenter(page, 'notes.md');
         await info.expectOpen();
         await info.expectTab('History');
         await info.expectHistoryLoaded();
-        const revisionEvent = `A file revision "notes.md" was uploaded for submission ${submissionId} by ${MANAGER}.`;
         const metadataEvent = `The metadata for file "notes.md" was edited by ${MANAGER}.`;
-        const firstEvent = `A file "article.pdf" was uploaded for submission ${submissionId} by ${AUTHOR}.`;
-        await expect.poll(() => info.historyEvents()).toContain(firstEvent);
+        await expect.poll(() => info.countEventsOpening(REVISION_ROW)).toBe(before + 1);
         const events = await info.historyEvents();
-        const at = (event) => events.indexOf(event);
-        expect(at(revisionEvent), 'the revision row').toBeGreaterThanOrEqual(0);
-        expect(at(metadataEvent), 'the metadata row').toBeGreaterThanOrEqual(0);
-        expect(at(firstEvent), 'the first upload below the revision').toBeGreaterThan(Math.max(at(revisionEvent), at(metadataEvent)));
-
-        // No line of the cancelled revision: the revision's row stands once.
-        expect(events.filter((e) => e === revisionEvent), 'the revision row, once').toHaveLength(1);
+        const newest = events.findIndex((event) => event.startsWith(REVISION_ROW));
+        expect(events[newest]).toMatch(new RegExp(` was uploaded for submission ${submissionId} by ${MANAGER.replace('.', '\\.')}\\.$`));
+        expect(events.indexOf(metadataEvent), 'the metadata row').toBeGreaterThanOrEqual(0);
+        expect(Math.max(newest, events.indexOf(metadataEvent)), 'the two newest rows at the top').toBe(1);
+        expect(events.indexOf(firstEvent), 'the first upload below them').toBeGreaterThan(1);
 
         // The earlier version: the first upload's "Download" fetches the PDF.
         const {download} = await info.downloadFromHistory(firstEvent);
-        expect(download.suggestedFilename()).toMatch(/\.pdf$/);
-        expect(await downloadHead(download, 4)).toBe('%PDF');
+        expect((await downloadedBytes(download)).equals(bytesOf('article.pdf')), 'the PDF first uploaded').toBe(true);
         await info.close();
 
-        // Control: one row for the file, not two.
-        await expect(list.rows()).toHaveCount(1);
+        // Control: two rows, one for the revised file, not two for it.
+        await expect(list.rows()).toHaveCount(2);
+        await expectList('notes.md');
         asked.stop();
     });
 
@@ -518,19 +592,18 @@ test.describe('submission files', () => {
         const list = new FileList(page, frame, SUBMISSION_FILES);
         await list.expectNames(['article.pdf', 'notes.md', 'article.docx']);
 
-        // The row menu, in order; "Send to Text Editor" only on the Word
-        // file, not on the Markdown or the PDF one.
-        expect(await list.menuEntries(list.row('article.docx'))).toEqual(MANAGER_MENU_IMPORTABLE);
-        expect(await list.menuEntries(list.row('notes.md'))).toEqual(EDITOR_MENU);
-        expect(await list.menuEntries(list.row('article.pdf'))).toEqual(EDITOR_MENU);
+        // The row menu, in order, the same on the three files.
+        for (const name of ['article.docx', 'notes.md', 'article.pdf']) {
+            expect(await list.menuEntries(list.row(name)), `the menu on ${name}`).toEqual(ROW_MENU);
+        }
 
-        // "Update File Details": "Edit a file" with the name box, "Save" and "Cancel".
-        await list.choose(list.row('article.pdf'), 'Update File Details');
+        // "Edit": "Edit a file" with the name box, "Save" and "Cancel".
+        await list.choose(list.row('article.pdf'), 'Edit');
         const edit = new EditFileWindow(page);
         await edit.expectOpen();
         await expect(edit.nameBox()).toHaveValue('article.pdf');
         await expect(edit.saveButton()).toBeVisible();
-        await expect(edit.cancelButton()).toBeVisible();
+        await expect(edit.cancelLink()).toBeVisible();
 
         // "Cancel" with a changed name: nothing asks, the window closes, the
         // list keeps "article.pdf", after a reload too, and the window
@@ -546,7 +619,7 @@ test.describe('submission files', () => {
         await expect(list.row('Renamed draft')).toHaveCount(0);
         expect(asked.messages, 'nothing asks on "Cancel"').toEqual([]);
         asked.stop();
-        await list.choose(list.row('article.pdf'), 'Update File Details');
+        await list.choose(list.row('article.pdf'), 'Edit');
         await edit.expectOpen();
         await expect(edit.nameBox()).toHaveValue('article.pdf');
 
@@ -563,7 +636,7 @@ test.describe('submission files', () => {
         await expect(list.row('article.pdf')).toHaveCount(0);
 
         // Supplementary fields in "Edit a file".
-        await list.choose(list.row('notes.md'), 'Update File Details');
+        await list.choose(list.row('notes.md'), 'Edit');
         await edit.expectOpen();
         await expect(edit.nameBox()).toHaveValue('notes.md');
         for (const label of SUPPLEMENTARY_FIELDS) {
@@ -611,7 +684,7 @@ test.describe('submission files', () => {
         await list.expectNames(['article.html', 'article.pdf']);
 
         // The "Dependent Files" list in "Edit a file".
-        await list.choose(list.row('article.html'), 'Update File Details');
+        await list.choose(list.row('article.html'), 'Edit');
         const edit = new EditFileWindow(page);
         await edit.expectOpen();
         await expect(edit.dependentHeading()).toBeVisible({timeout: 30_000});
@@ -639,6 +712,7 @@ test.describe('submission files', () => {
             new RegExp(`^\\s*(${longDate(dayBefore)}|${longDate(dayAfter)})\\s*$`)
         );
         await expect(dependentFiles.componentCell('profile-image-400.png')).toHaveText('Image');
+        await dependentFiles.expectStrip('profile-image-400.png', ['More Information', 'Edit', 'Delete']);
         await edit.save();
 
         // Not a row of the stage's list.
@@ -837,11 +911,12 @@ test.describe('submission files', () => {
         await expect(list.downloadAllButton()).toBeVisible();
         await expect(list.uploadButton()).toHaveCount(0);
 
-        // The row menu on their own file: "Update File Details" alone.
-        expect(await list.menuEntries(list.row('article.pdf'))).toEqual(['Update File Details']);
+        // The row menu on their own file: "Edit", and neither "More
+        // Information" nor "Delete" (the Journal Manager's menu is the control below).
+        expect(await list.menuEntries(list.row('article.pdf'))).toEqual(['Edit']);
 
         // Renaming their own file.
-        await list.choose(list.row('article.pdf'), 'Update File Details');
+        await list.choose(list.row('article.pdf'), 'Edit');
         const edit = new EditFileWindow(page);
         await edit.expectOpen();
         await edit.nameBox().fill('Manuscript');
@@ -852,6 +927,24 @@ test.describe('submission files', () => {
         const all = await list.downloadAll();
         expect(all.download.suggestedFilename()).toMatch(new RegExp(`^${submissionId}-+submission-files\\.zip$`));
         expect((await zipEntryNames(all.download)).sort()).toEqual(['Manuscript.pdf', 'notes.md']);
+
+        // "More Information" on a discussion's file of their own: the window
+        // holds the refusal alone. The discussion is left by "Cancel".
+        const discussions = new DiscussionList(page, JOURNAL, {heading: PRE_REVIEW_DISCUSSIONS});
+        await discussions.expectOpen();
+        const discussion = await discussions.openAdd();
+        const attaching = await discussion.files.openUpload();
+        await attaching.attach(fx('notes.md'), {component: MAIN});
+        await attaching.continueToDetails('notes.md');
+        await attaching.continueToConfirm();
+        await attaching.complete();
+        await expect(discussion.files.row('notes.md')).toHaveCount(1, {timeout: 30_000});
+        const strip = await discussion.files.expectFileStrip('notes.md');
+        await strip.getByRole('link', {name: 'More Information', exact: true}).click();
+        const refused = new InformationCenter(page, 'notes.md');
+        await refused.expectRefusedOnly(REFUSED);
+        await refused.closeRefused();
+        await discussion.cancel();
 
         // "Revisions Uploaded" before revisions are requested: no "Upload
         // revisions" under the round, and the list reads "No Items".
@@ -904,8 +997,8 @@ test.describe('submission files', () => {
         }
     });
 
-    test('S8: files on a review round', async ({asUser, ojsApi}, testInfo) => {
-        test.slow();
+    test('S8: files on a review round', async ({asUser, ojsApi, pkpMail}, testInfo) => {
+        test.setTimeout(300_000);
         const tag = makeTag('s8', testInfo);
         const seeded = await seed(ojsApi, tag, {
             decisions: ['sendExternalReview'],
@@ -915,15 +1008,16 @@ test.describe('submission files', () => {
         const roundFile = seeded.files.find((f) => f.reviewRoundId !== null);
         expect(roundFile, 'the round file in the seed answer').toBeTruthy();
 
-        // The "Open" review on a scratch journal.
+        // The "Open" review on a scratch journal, with a Section Editor assigned.
         const openTag = `${tag}o`;
-        const openUsers = await seedScratchJournal(ojsApi, openTag, ['author', 'externalReviewer'], {
+        const openUsers = await seedScratchJournal(ojsApi, openTag, ['author', 'sectionEditor', 'externalReviewer'], {
             review: {defaultReviewMode: 'open'},
         });
         const {submissionId: openId} = await seed(ojsApi, `${openTag}s`, {
             context: openTag,
             submitter: openUsers.author,
             decisions: ['sendExternalReview'],
+            participants: [{username: openUsers.sectionEditor, role: 'sectionEditor'}],
             reviewRounds: [{files: [{file: 'article.pdf'}], reviewers: [{username: openUsers.externalReviewer, status: 'accepted'}]}],
         });
 
@@ -948,6 +1042,17 @@ test.describe('submission files', () => {
         await expect(toBeReviewed.dateCell('article.pdf')).toHaveText(fileDate);
         await expect(toBeReviewed.componentCell('article.pdf')).toHaveText(MAIN);
 
+        // That row's arrow: "More Information" alone; "Search" above the
+        // list: "No Files" for "notes", the file for "ARTICLE".
+        await toBeReviewed.expectStrip('article.pdf', ['More Information']);
+        await toBeReviewed.search('notes');
+        await expect(toBeReviewed.noFiles()).toBeVisible({timeout: 30_000});
+        await expect(toBeReviewed.rows()).toHaveCount(0);
+        await toBeReviewed.search('ARTICLE');
+        await expect(toBeReviewed.row('article.pdf')).toHaveCount(1, {timeout: 30_000});
+        await expect(toBeReviewed.rows()).toHaveCount(1);
+        await expect(toBeReviewed.noFiles()).toHaveCount(0);
+
         // "Cancel": the window closes and no reviewer is added, on the page
         // and after landing again (the seeded Reviewer's row is the control).
         await cancelAddReviewer(page, addReviewer);
@@ -971,6 +1076,9 @@ test.describe('submission files', () => {
         await expect(reviewFiles.nameCell('article.pdf')).toBeVisible();
         await expect(reviewFiles.dateCell('article.pdf')).toHaveText(fileDate);
         await expect(reviewFiles.componentCell('article.pdf')).toHaveText(MAIN);
+        // No arrow at the row's start ("Files To Be Reviewed" is the control of the read).
+        await expect(reviewFiles.row('article.pdf')).toHaveCount(1);
+        await expect(reviewFiles.arrow('article.pdf')).toHaveCount(0);
 
         // The Reviewer's download: a neutral name.
         const neutral = await reviewerFiles.download('article.pdf');
@@ -1019,23 +1127,82 @@ test.describe('submission files', () => {
         expect(reviewerAsked.messages, 'nothing asked through the reload').toEqual([]);
         reviewerAsked.stop();
 
-        // "Summary of Changes (Amendment Notice)" on "Revisions Uploaded".
-        const revisions = new FileList(page, frame, REVISIONS_UPLOADED);
+        // An editor's file in "Revisions Uploaded": step 2 holds the name box
+        // alone, and nothing asks what changed in the new version.
+        const openTitle = `Submission ${openTag}s`;
+        const {page: sePage, frame: seFrame} = await openWorkflow(asUser, openUsers.sectionEditor, openId, {contextPath: openTag});
+        await seFrame.selectRound(1);
+        const revisions = new FileList(sePage, seFrame, REVISIONS_UPLOADED);
+        await expect(revisions.noItems()).toBeVisible({timeout: 30_000});
         await revisions.uploadButton().click();
-        const wizard = new UploadWizard(page, UPLOAD_REVIEW_FILE);
+        let wizard = new UploadWizard(sePage, UPLOAD_REVIEW_FILE);
         await wizard.expectOpen();
         await wizard.chooseComponent(MAIN);
         await wizard.attach(fx('notes.md'), 'notes.md');
         await wizard.continueTo(WIZARD_STEPS[1]);
-        await expect(wizard.reviewDetailsPanel()).toContainText(SUMMARY_LABEL);
-        await expect(wizard.reviewDetailsPanel()).toContainText(SUMMARY_HINT);
-        await wizard.typeSummary('Corrected figure 2.');
+        await expect(wizard.nameBox()).toHaveValue('notes.md');
+        await expect(wizard.reviewDetailsPanel().getByRole('textbox')).toHaveCount(1);
+        await expect(wizard.reviewDetailsPanel().locator('iframe, textarea')).toHaveCount(0);
         await wizard.continueTo(WIZARD_STEPS[2]);
         await wizard.complete();
-        const revised = revisions.row('notes.md');
-        await expect(revised).toBeVisible({timeout: 30_000});
-        await expect(revisions.typeCell(revised)).toContainText(MAIN);
-        await expect(revisions.typeCell(revised)).toContainText('Amendment Notice');
+        const uploaded = await revisions.expectRow('notes.md', {type: MAIN});
+        const revisionNumber = await revisions.rowNumber(uploaded);
+
+        // "Request Revisions" with no new round: the status, and the Author's task.
+        await new ReviewStage(sePage, openTag).clickRequestRevisions();
+        const decision = new DecisionPage(sePage);
+        await decision.expectOpen('Request Revisions');
+        await decision.completeAll();
+        await seFrame.gotoEditorial(openId);
+        await seFrame.selectRound(1);
+        await seFrame.expectStatus(REVISIONS_REQUESTED, 'Round 1 Status');
+        const authorPage = await (await asUser(openUsers.author)).newPage();
+        const mine = new MySubmissionsPage(authorPage, openTag);
+        await mine.goto();
+        const standing = await openTasks(authorPage, REVISION_TASK, openTitle);
+        await expect(standing.rows).toHaveCount(1, {timeout: 30_000});
+        await standing.tasks.close();
+
+        // That file revised by the editor: the same row, the moved status,
+        // the Author's task gone.
+        await expect(revisions.row('notes.md')).toBeVisible({timeout: 30_000});
+        await revisions.uploadButton().click();
+        wizard = new UploadWizard(sePage, UPLOAD_REVIEW_FILE);
+        await wizard.expectOpen();
+        await wizard.uploadOne({revise: 'notes.md', file: fx('article.docx'), name: 'article.docx'});
+        await sePage.reload();
+        await seFrame.expectOpen(openId);
+        await revisions.expectNames(['article.docx']);
+        await expect(revisions.numberCell(revisions.row('article.docx'))).toHaveText(revisionNumber);
+        await seFrame.expectStatus(REVISIONS_SUBMITTED, 'Round 1 Status');
+        await authorPage.reload();
+        const cleared = await openTasks(authorPage, REVISION_TASK, openTitle);
+        await cleared.tasks.expectSettled();
+        await expect(cleared.rows).toHaveCount(0);
+        await cleared.tasks.close();
+
+        // The one email: none after the editor's own two uploads (bounded by
+        // the decision's email to the Author, sent between them, and by the
+        // Author's own notice below, the only one and sent in their name).
+        const editorsMail = `${openUsers.sectionEditor}@mail.test`;
+        await pkpMail.expectNone({
+            to: editorsMail,
+            subject: REVISED_SUBJECT,
+            afterControl: {to: `${openUsers.author}@mail.test`, contains: openTitle},
+        });
+        const authorFrame = new WorkflowPage(authorPage, openTag);
+        await authorFrame.gotoAuthor(openId);
+        await authorFrame.selectRound(1);
+        const authorsList = new FileList(authorPage, authorFrame, REVISIONS_UPLOADED);
+        await authorsList.expectNames(['article.docx']);
+        await authorsList.uploadButton().click();
+        wizard = new UploadWizard(authorPage, UPLOAD_REVIEW_FILE);
+        await wizard.expectOpen();
+        await wizard.uploadOne({component: MAIN, file: fx('notes.md'), name: 'notes.md'});
+        await authorsList.expectNames(['article.docx', 'notes.md']);
+        const revisedNotice = await pkpMail.find({to: editorsMail, subject: REVISED_SUBJECT});
+        expect(revisedNotice.From.Address).toBe(`${openUsers.author}@mail.test`);
+        expect(await pkpMail.count({to: editorsMail, subject: REVISED_SUBJECT})).toBe(1);
 
         // Control: the Section Editor downloads the review file under its own name.
         const own = await review.download(review.row('article.pdf'));
@@ -1050,7 +1217,12 @@ test.describe('submission files', () => {
         const page = await (await asUser(AUTHOR)).newPage();
         const wizard = new SubmissionWizardPage(page, JOURNAL);
         await wizard.goto(submissionId);
-        await wizard.expectStep('Upload Files');
+        // The wizard opens on "Details", after a reload too.
+        const openFiles = async () => {
+            await wizard.expectStep('Details');
+            await wizard.continueTo('Upload Files');
+        };
+        await openFiles();
         const panel = new WizardFilesPanel(page);
 
         // The empty panel, and the guidance to its left.
@@ -1107,6 +1279,7 @@ test.describe('submission files', () => {
         expect(asked.messages, 'nothing asks on "Cancel upload"').toEqual([]);
         await page.reload();
         await wizard.expectLoaded();
+        await openFiles();
         await expect(panel.emptyUploadButton()).toBeVisible({timeout: 30_000});
         await expect(panel.rows()).toHaveCount(0);
         await cdp.send('Network.emulateNetworkConditions', {
@@ -1129,7 +1302,6 @@ test.describe('submission files', () => {
         await expect(panel.status()).toMatchAriaSnapshot('- status: Uploading 100% complete', {timeout: 30_000});
 
         // "Review" before a component is chosen.
-        await wizard.continueTo('Details');
         await wizard.continueTo('Contributors');
         await wizard.continueTo('For the Editors');
         await wizard.continueToReview(submissionId);
@@ -1150,7 +1322,26 @@ test.describe('submission files', () => {
         expect(radios).toContain(SUPPLEMENTARY);
         expect(radios).not.toContain('Image');
         expect(radios).not.toContain('HTML Stylesheet');
+        expect(radios).not.toContain('Multimedia');
         await panel.saveEdit('notes.md', SUPPLEMENTARY);
+        await expect(panel.badge(notes)).toHaveText(SUPPLEMENTARY);
+
+        // The row's "Edit", left by "Close" with another component chosen:
+        // nothing asks, and the row keeps its component.
+        const askedBefore = asked.messages.length;
+        await panel.rowAction(notes, 'Edit').click();
+        await expect(editPanel).toBeVisible({timeout: 30_000});
+        await panel.closeEdit('notes.md', ANOTHER_SUPPLEMENTARY);
+        expect(asked.messages, 'nothing asks on the panel\'s "Close"').toHaveLength(askedBefore);
+        await expect(panel.badge(notes)).toHaveText(SUPPLEMENTARY);
+
+        // The rows' order: the newest last, and first after a reload (the
+        // component read again from the server's own answer).
+        await panel.expectOrder(['article.pdf', 'notes.md']);
+        await page.reload();
+        await wizard.expectLoaded();
+        await openFiles();
+        await panel.expectOrder(['notes.md', 'article.pdf']);
         await expect(panel.badge(notes)).toHaveText(SUPPLEMENTARY);
 
         // "Remove": the question, "Yes", the row gone.
@@ -1166,7 +1357,6 @@ test.describe('submission files', () => {
         // A file left without a component does not stop the submit.
         const html = await panel.add(panel.addFileButton(), fx('article.html'), 'article.html');
         await expect(panel.genrePrompt(html)).toBeVisible();
-        await wizard.continueTo('Details');
         await wizard.continueTo('Contributors');
         await wizard.continueTo('For the Editors');
         await wizard.continueToReview(submissionId);
@@ -1223,6 +1413,27 @@ test.describe('submission files', () => {
         await wizard.complete();
         await list.expectRow('notes.md', {type: 'Survey Data'});
 
+        // One component, nothing to ask: the Author's draft on a second
+        // journal, whose row arrives with the badge (S9 reads the question
+        // the same way).
+        const oneTag = `${tag}o`;
+        const oneUsers = await seedScratchJournal(ojsApi, oneTag, ['author'], {
+            components: Object.fromEntries(ALL_BUT_MAIN.map((name) => [name, false])),
+        });
+        const {submissionId: draftId} = await seed(ojsApi, `${oneTag}s`, {
+            context: oneTag,
+            submitter: oneUsers.author,
+            submitted: false,
+        });
+        const authorPage = await (await asUser(oneUsers.author)).newPage();
+        const draft = new SubmissionWizardPage(authorPage, oneTag);
+        await draft.goto(draftId);
+        await draft.continueTo('Upload Files');
+        const panel = new WizardFilesPanel(authorPage);
+        const pdf = await panel.add(panel.addFileButton(), fx('article.pdf'), 'article.pdf');
+        await expect(panel.badge(pdf)).toHaveText(MAIN, {timeout: 30_000});
+        await expect(panel.genrePrompt(pdf)).toHaveCount(0);
+
         // Control: Production's wizard shows no link and no "Transcripts".
         const production = new WorkflowPage(page, tag);
         await production.gotoEditorial(productionId, {menuKey: MENU_KEYS.production});
@@ -1277,7 +1488,7 @@ test.describe('submission files', () => {
         await expect(list.numberCell(list.row('API rename 2'))).toHaveText(fileId);
 
         // "History" after the edits: two more metadata rows, at its top, one
-        // for each edit (read as a set: the two may share a second).
+        // for each edit (the file name they give is not read: header).
         await list.choose(list.row('API rename 2'), 'More Information');
         info = new InformationCenter(page, 'API rename 2');
         await info.expectOpen();
@@ -1285,12 +1496,9 @@ test.describe('submission files', () => {
         await info.expectHistoryLoaded();
         await expect.poll(async () => (await info.historyEvents()).filter(isMetadataEvent).length).toBe(before + 2);
         const events = await info.historyEvents();
-        expect(events.slice(0, 2).sort()).toEqual(
-            [
-                `The metadata for file "API rename" was edited by ${EDITOR}.`,
-                `The metadata for file "API rename 2" was edited by ${EDITOR}.`,
-            ].sort()
-        );
+        for (const event of events.slice(0, 2)) {
+            expect(event).toMatch(new RegExp(`^The metadata for file ".*" was edited by ${EDITOR.replace('.', '\\.')}\\.$`));
+        }
         expect(events.indexOf(uploadEvent), 'the upload below the two edits').toBeGreaterThan(1);
         await info.close();
 
@@ -1299,118 +1507,58 @@ test.describe('submission files', () => {
         await expect(list.rows()).toHaveCount(1);
     });
 
-    test('S13: a file downloaded with an API token', async ({asUser, ojsApi, playwright, baseURL}, testInfo) => {
+    test('S13: no file download through the REST API', async ({asUser, ojsApi, playwright, baseURL}, testInfo) => {
         test.slow();
         const tag = makeTag('s13', testInfo);
-        const users = await seedScratchJournal(ojsApi, tag, ['editor', 'author', 'subscriptionManager']);
-        const decisions = ['skipExternalReview', 'sendToProduction'];
-        const {submissionId, files} = await seed(ojsApi, tag, {
+        const users = await seedScratchJournal(ojsApi, tag, ['editor', 'author']);
+        const {submissionId} = await seed(ojsApi, `${tag}s`, {
             context: tag,
             submitter: users.author,
-            decisions,
-            published: true,
-            files: [{file: 'article.pdf'}, {file: 'article.docx', list: 'productionReady'}],
+            files: [{file: 'article.pdf'}],
         });
-        const {submissionId: unpublishedId, files: unpublishedFiles} = await seed(ojsApi, `${tag}u`, {
-            context: tag,
-            submitter: users.author,
-            decisions,
-            files: [{file: 'article.docx', list: 'productionReady'}],
-        });
-        const seeded = (list, file) => String(list.find((f) => f.file === file).submissionFileId);
-        const notesBytes = fs.readFileSync(fx('notes.md'));
-        const pdfBytes = fs.readFileSync(fx('article.pdf'));
-        const docxBytes = fs.readFileSync(fx('article.docx'));
+        const pdf = bytesOf('article.pdf');
+        const token = await createApiToken(asUser, users.editor, tag);
 
-        // Each account's API token, made on its own Profile "API Key" tab.
-        const editorToken = await createApiToken(asUser, users.editor, tag);
-        const managerToken = await createApiToken(asUser, users.subscriptionManager, tag);
-
-        // The files' numbers: "Production" in the workflow menu, the address
-        // carrying the submission's id, "article.docx" under a "No" of its
-        // own; then "Submission", "article.pdf" under its "No" (Rule 1).
-        const page = await (await asUser(users.editor)).newPage();
-        const frame = new WorkflowPage(page, tag);
-        await frame.gotoEditorial(submissionId);
-        await frame.selectStage('Production');
-        expect(frame.submissionIdFromUrl()).toBe(String(submissionId));
-        const ready = new FileList(page, frame, PRODUCTION_READY_FILES);
-        await ready.expectNames(['article.docx']);
-        const docxId = await ready.rowNumber(ready.row('article.docx'));
-        expect(docxId).toBe(seeded(files, 'article.docx'));
-        await frame.selectStage('Submission');
+        // The file's numbers: the address, and the list's "No".
+        const {page, frame} = await openWorkflow(asUser, users.editor, submissionId, {contextPath: tag, stage: 'submission'});
         const list = new FileList(page, frame, SUBMISSION_FILES);
-        await list.expectNames(['article.pdf']);
-        const fileId = await list.rowNumber(await list.expectRow('article.pdf', {type: MAIN}));
-        expect(fileId).toBe(seeded(files, 'article.pdf'));
-        expect(fileId, 'each list\'s file has a number of its own').not.toBe(docxId);
+        const row = await list.expectRow('article.pdf', {type: MAIN});
+        const id = frame.submissionIdFromUrl();
+        expect(id).toBe(String(submissionId));
+        const fileId = await list.rowNumber(row);
+        const address = `/index.php/${tag}/api/v1/submissions/${id}/files/${fileId}`;
 
-        // The second submission's numbers, from its own address and list.
-        const second = new WorkflowPage(page, tag);
-        await second.gotoEditorial(unpublishedId);
-        await second.selectStage('Production');
-        expect(second.submissionIdFromUrl()).toBe(String(unpublishedId));
-        const secondReady = new FileList(page, second, PRODUCTION_READY_FILES);
-        await secondReady.expectNames(['article.docx']);
-        const secondDocxId = await secondReady.rowNumber(secondReady.row('article.docx'));
-        expect(secondDocxId).toBe(seeded(unpublishedFiles, 'article.docx'));
+        // The file's details with the token: its name and a download address.
+        const details = await applicationGet(playwright, baseURL, `${address}?stageId=1`, token);
+        expect(details.status, `the details answer ${details.status} ${details.text.slice(0, 300)}`).toBe(200);
+        const file = JSON.parse(details.text);
+        expect(file.name.en).toBe('article.pdf');
+        expect(file.url).toMatch(/^https?:\/\//);
 
-        // A revision first: "notes.md" over "article.pdf", one row under the
-        // same number (Rule 8).
-        await frame.gotoEditorial(submissionId);
-        await frame.selectStage('Submission');
-        await list.expectNames(['article.pdf']);
-        await list.uploadButton().click();
-        const wizard = new UploadWizard(page, UPLOAD_SUBMISSION_FILE);
-        await wizard.expectOpen();
-        await wizard.uploadOne({revise: 'article.pdf', file: fx('notes.md'), name: 'notes.md'});
-        await list.expectNames(['notes.md']);
-        await expect(list.numberCell(list.row('notes.md'))).toHaveText(fileId);
+        // The download address with the token: no file, whatever the answer.
+        const byToken = await applicationGet(playwright, baseURL, `${address}/download?stageId=1`, token);
+        expect(byToken.body.includes(pdf), 'the download address gives no file to the token').toBe(false);
+        expect(byToken.body.subarray(0, 4).toString('latin1')).not.toBe('%PDF');
 
-        const download = (id, fid, query = '') => `/index.php/${tag}/api/v1/submissions/${id}/files/${fid}/download${query}`;
-        const editorsFile = download(submissionId, fileId, '?stageId=1');
+        // The same address typed in the signed-in browser: an answer the
+        // page takes, and no download (one would abort the navigation).
+        const tab = await page.context().newPage();
+        const downloads = [];
+        tab.on('download', (download) => downloads.push(download.suggestedFilename()));
+        const typed = await tab.goto(`${address}/download?stageId=1`);
+        expect(typed, 'the address answers the browser').not.toBeNull();
+        expect((await typed.body()).includes(pdf), 'the answer is not the file').toBe(false);
+        expect(downloads, 'no file downloads').toEqual([]);
+        await tab.close();
 
-        // The Editor's download: the current revision, "notes.md", not the PDF
-        // first uploaded (Rule 10c).
-        const byBearer = await applicationDownload(playwright, baseURL, editorsFile, {bearer: editorToken});
-        expect(byBearer.status, `the Editor's download answers ${byBearer.status} ${byBearer.text}`).toBe(200);
-        expect(byBearer.body.equals(notesBytes), 'the body is notes.md').toBe(true);
-        expect(byBearer.body.equals(pdfBytes), 'not the PDF first uploaded').toBe(false);
+        // The details' own address with the token alone: a refusal, no file.
+        const own = await applicationGet(playwright, baseURL, file.url, token);
+        expect(own.text).toContain(REFUSED);
+        expect(own.body.includes(pdf), 'the details\' own address gives no file to the token').toBe(false);
 
-        // The token as `apiToken`: "notes.md" again.
-        const byParam = await applicationDownload(playwright, baseURL, `${editorsFile}&apiToken=${editorToken}`);
-        expect(byParam.status, `the apiToken download answers ${byParam.status} ${byParam.text}`).toBe(200);
-        expect(byParam.body.equals(notesBytes), 'the body is notes.md').toBe(true);
-
-        // No `stageId`: 401 "The current role does not have access to this operation."
-        const noStage = await applicationDownload(playwright, baseURL, download(submissionId, fileId), {bearer: editorToken});
-        expect(noStage.status, `without stageId: ${noStage.text}`).toBe(401);
-        expect(JSON.parse(noStage.text).errorMessage).toBe('The current role does not have access to this operation.');
-
-        // The Subscription Manager's file: the published submission's
-        // production-ready "article.docx", without and with a `stageId`.
-        const managersFile = download(submissionId, docxId);
-        for (const query of ['', '?stageId=1']) {
-            const got = await applicationDownload(playwright, baseURL, `${managersFile}${query}`, {bearer: managerToken});
-            expect(got.status, `the Subscription Manager's "article.docx"${query} answers ${got.status} ${got.text}`).toBe(200);
-            expect(got.body.equals(docxBytes), `the body${query} is article.docx`).toBe(true);
-        }
-
-        // What the Subscription Manager is refused: the Editor's file with
-        // `stageId=1`, and the unpublished submission's "article.docx".
-        const refusedNotes = await applicationDownload(playwright, baseURL, editorsFile, {bearer: managerToken});
-        expect(refusedNotes.status, `the Subscription Manager's "notes.md": ${refusedNotes.text}`).toBe(401);
-        expect(refusedNotes.body.equals(notesBytes)).toBe(false);
-        const refusedUnpublished = await applicationDownload(playwright, baseURL, download(unpublishedId, secondDocxId), {
-            bearer: managerToken,
-        });
-        expect(refusedUnpublished.status, `the unpublished "article.docx": ${refusedUnpublished.text}`).toBe(401);
-        expect(refusedUnpublished.body.equals(docxBytes)).toBe(false);
-
-        // Control: the Editor's request with no token at all answers 401,
-        // where with the token it answered with "notes.md".
-        const anonymous = await applicationDownload(playwright, baseURL, editorsFile);
-        expect(anonymous.status, `with no token: ${anonymous.text}`).toBe(401);
-        expect(anonymous.body.equals(notesBytes)).toBe(false);
+        // Control: the signed-in browser's press on the name downloads it.
+        const {download} = await list.download(list.row('article.pdf'));
+        expect(download.suggestedFilename()).toBe('article.pdf');
+        expect((await downloadedBytes(download)).equals(pdf)).toBe(true);
     });
 });

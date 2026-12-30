@@ -485,3 +485,5 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **With two submission languages** a file whose upload wizard's step 2 was saved counts as renamed for everybody but its
   uploader; a seeded file does not.
 - **Seed keys**: a press refuses `resubmitInternal` as a seeded decision (400).
+- **With one form language** the multilingual boxes of an older form ("Description" to "Contributor or sponsoring agency" of a
+  file) have no accessible name: find them by the words drawn with them (`field()` in `SubmissionFilesPages.js`).

@@ -18,22 +18,25 @@
  *   "2. Review Details", "3. Confirm"), found by its window title; step 1's
  *   two drop-downs and upload box, step 2's fields, step 3's "Add Another
  *   File" and "Complete", the "Cancel" link and the header "Close".
- * - EditFileWindow — "Update File Details" ("Edit a file"): the fields,
- *   "Save" / "Cancel" (each waiting for the window to close), and an
- *   HTML file's "Dependent Files" list with its "Upload File" link.
+ * - EditFileWindow — a row's "Edit" ("Edit a file"): the fields, "Save" /
+ *   "Cancel" (each waiting for the window to close), and an HTML file's
+ *   "Dependent Files" list with its "Upload File" link.
  * - InformationCenter — "More Information" ("Information Center: {name}"):
  *   the "History" and "Notes" tabs, a history row's "Download", the notes
- *   with "Add Note" / "Delete", and "Earlier Revision Notes".
+ *   with "Add Note" / "Delete", "Earlier Revision Notes", and the window
+ *   that holds only a refusal.
  * - DeleteFileDialog — the row menu's "Delete" dialog.
  * - ReviewerFileList — the reviewer's "Review Files" list (a thin reader
  *   over `ReviewerPages.js`' ReviewWizardPage, which owns the wizard).
- * - OlderFileList / longDate — a row's date and component in the older file
- *   lists ("Dependent Files", "Files To Be Reviewed", "Review Files").
+ * - OlderFileList / longDate — the older file lists ("Dependent Files",
+ *   "Files To Be Reviewed", "Review Files"): a row's date and component,
+ *   its arrow and the entries behind it, "Search", "No Files".
  * - WizardFilesPanel — the submission wizard's "Files" panel on its
  *   "Upload Files" step (the step itself is the app's SubmissionWizardPage):
  *   "Add File", the empty panel, a row's upload progress and "Cancel
  *   upload", the screen-reader status (read from the accessibility tree),
- *   the component links, "Edit {name}", "Remove".
+ *   the component links, "Edit {name}" (saved, or left by "Close"),
+ *   "Remove".
  * - captureDownload / zipEntryNames — a download read through Playwright's
  *   download event (a list's name link opens a new tab, so the tab's
  *   download counts too), and the entry names of a downloaded zip.
@@ -42,13 +45,20 @@
  *   editor, an author, a reader): the download, or the page's refusal
  *   with no download.
  *
- * DOM shapes: the U36 claim check (.reports/U36/screen-notes.md, ccK1–ccK5)
- * and the templates they cite; verified by the OJS suite 2026-09-23.
+ * DOM shapes: the U36 claim check of this version
+ * (.reports/U36-stable-3_5_0/screen-notes.md, ccK1–ccK5) and the templates
+ * it cites; verified by the OJS suite 2026-12-30.
  */
 const fs = require('fs');
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
-const {waitForJQueryIdle, legacyTabLoaded, legacyLoadsSettled, pastLegacyModalCleanup} = require('../support/legacy.js');
+const {
+    waitForJQueryIdle,
+    waitForLegacyFormSettled,
+    legacyTabLoaded,
+    legacyLoadsSettled,
+    pastLegacyModalCleanup,
+} = require('../support/legacy.js');
 const {motionEnded} = require('../support/motion.js');
 
 /** The stage menu keys (WORKFLOW_STAGE_ID_*), for `WorkflowPage.gotoEditorial(id, {menuKey})`. */
@@ -101,6 +111,22 @@ function escapeRegExp(text) {
 /** Collapse whitespace. */
 function flat(text) {
     return (text || '').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * The box a label of an older form is drawn with. With one form language the
+ * labels of the multilingual boxes ("Description" to "Contributor or
+ * sponsoring agency") are not tied to them (`for` names an id with the
+ * language in it, the box's has none), so the box has no accessible name and
+ * is found by the words in its own block instead; "Date" and "Language",
+ * which are tied, are found the same way.
+ *
+ * @param {import('@playwright/test').Locator} scope the form's window or panel
+ * @param {string} label the words on screen
+ */
+function boxLabelled(scope, label) {
+    const words = scope.page().locator('label.sub_label').filter({hasText: new RegExp(`^\\s*${escapeRegExp(label)}\\s*$`)});
+    return scope.locator('div').filter({has: words}).last().locator('input:not([type="hidden"]), textarea').first();
 }
 
 // ---------------------------------------------------------------------------
@@ -379,7 +405,7 @@ exports.FileList = class FileList extends BasePage {
         return row.getByRole('cell').nth(1);
     }
 
-    /** A row's "Type" cell (the component, and "Amendment Notice" on a revision with a summary). */
+    /** A row's "Type" cell (the component). */
     typeCell(row) {
         return row.getByRole('cell').nth(2);
     }
@@ -597,6 +623,30 @@ exports.UploadWizard = class UploadWizard extends BasePage {
         return this.uploadBox().getByRole('button', {name: 'Change File', exact: true});
     }
 
+    /**
+     * Press "Change File" and pick another file (Rules 5a, 9b): returns once
+     * the second upload is answered and the box names the new file.
+     *
+     * @param {string | {name: string, mimeType: string, buffer: Buffer}} file a path or payload
+     * @param {string} name the file's name as the box shows it
+     */
+    async changeFile(file, name) {
+        await expect(this.changeFileButton()).toBeVisible({timeout: 30_000});
+        const answered = this.page.waitForResponse(
+            (r) => /\/upload-file(\?|$)/.test(r.url()) && r.request().method() === 'POST',
+            {timeout: 30_000}
+        );
+        const [chooser] = await Promise.all([
+            this.page.waitForEvent('filechooser', {timeout: 30_000}),
+            this.changeFileButton().click(),
+        ]);
+        await chooser.setFiles(file);
+        await answered;
+        await expect(this.uploadBox()).toContainText(name, {timeout: 30_000});
+        await expect(this.continueButton()).toBeEnabled({timeout: 30_000});
+        await waitForJQueryIdle(this.page);
+    }
+
     /** "Upload File" in the upload box, before a file is up. */
     uploadFileButton() {
         return this.uploadBox().getByRole('button', {name: 'Upload File', exact: true});
@@ -609,9 +659,9 @@ exports.UploadWizard = class UploadWizard extends BasePage {
 
     // --- Step 2 ---------------------------------------------------------
 
-    /** A step-2 text box by its exact label. */
+    /** A supplementary field's box on step 2, by the exact words drawn with it. */
     field(label) {
-        return this.reviewDetailsPanel().getByRole('textbox', {name: label, exact: true});
+        return boxLabelled(this.reviewDetailsPanel(), label);
     }
 
     /** Step 2's name box (its accessible name carries "* Required" after the label). */
@@ -631,30 +681,9 @@ exports.UploadWizard = class UploadWizard extends BasePage {
         return labels;
     }
 
-    /** The "Summary of Changes (Amendment Notice)" rich-text box's editor frame. */
-    summaryFrame() {
-        return this.dialog().locator('iframe[id*="summaryOfChanges"]').first();
-    }
-
-    /** The step 2 panel (for the summary's label and hint). */
+    /** The step 2 panel. */
     reviewDetailsPanel() {
         return this.dialog().getByRole('tabpanel', {name: WIZARD_STEPS[1]});
-    }
-
-    /**
-     * Type into the "Summary of Changes" box once TinyMCE has initialised
-     * (text typed earlier is lost).
-     */
-    async typeSummary(text) {
-        const frame = this.summaryFrame();
-        await expect(frame).toBeVisible({timeout: 30_000});
-        const id = await this.dialog().locator('textarea[id*="summaryOfChanges"]').first().getAttribute('id');
-        await expect
-            .poll(() => this.page.evaluate((tid) => Boolean(/** @type {any} */ (window).tinymce?.get(tid)?.initialized), id), {timeout: 30_000})
-            .toBe(true);
-        await frame.contentFrame().locator('body').click();
-        await this.page.keyboard.type(text);
-        await expect(frame.contentFrame().locator('body')).toContainText(text);
     }
 
     // --- Moving on --------------------------------------------------------
@@ -732,7 +761,7 @@ exports.UploadWizard = class UploadWizard extends BasePage {
 };
 
 // ---------------------------------------------------------------------------
-// "Update File Details" — "Edit a file" (Rules 10–11)
+// A row's "Edit" — "Edit a file" (Rules 10–11)
 // ---------------------------------------------------------------------------
 
 exports.EditFileWindow = class EditFileWindow extends BasePage {
@@ -752,9 +781,9 @@ exports.EditFileWindow = class EditFileWindow extends BasePage {
         return this.dialog().getByRole('textbox', {name: NAME_LABEL});
     }
 
-    /** A text box by its label. */
+    /** A supplementary field's box, by the exact words drawn with it. */
     field(label) {
-        return this.dialog().getByRole('textbox', {name: label, exact: true});
+        return boxLabelled(this.dialog(), label);
     }
 
     saveButton() {
@@ -920,8 +949,20 @@ exports.InformationCenter = class InformationCenter extends BasePage {
     }
 
     /**
+     * How many rows open with `opening` ("A file revision"). A revision's row
+     * gives the file name the file had before it, a fault of this version
+     * (Rule 13a), so such a row is counted by its opening, never by a name.
+     */
+    async countEventsOpening(opening) {
+        return (await this.historyEvents()).filter((event) => event.startsWith(opening)).length;
+    }
+
+    /**
      * Press the arrow at the start of the row whose event is `event`, then
-     * its "Download" (in the row after it): returns the download.
+     * its "Download" (in the row after it): returns the download, once the
+     * pressed link has come back to life. It is dead for about two seconds,
+     * then folds its row again; a second "Download", "Close" or address
+     * inside that time raises a page error (A17).
      */
     async downloadFromHistory(event) {
         const row = this.historyRows().filter({hasText: event}).first();
@@ -930,7 +971,30 @@ exports.InformationCenter = class InformationCenter extends BasePage {
             .locator('xpath=following-sibling::tr[1]')
             .getByRole('link', {name: /Download/});
         await expect(download).toBeVisible({timeout: 30_000});
-        return await captureDownload(this.page, () => download.click());
+        const got = await captureDownload(this.page, () => download.click());
+        await expect(row.locator('a.show_extras'), 'the row has folded again').toBeVisible({timeout: 30_000});
+        await legacyLoadsSettled(this.page);
+        return got;
+    }
+
+    /**
+     * The window opened for a role that may not see the file's history: it
+     * holds `message` alone, with neither tab (Actors row 4).
+     */
+    async expectRefusedOnly(message) {
+        await expect(
+            this.dialog().getByRole('heading', {name: `Information Center: ${this.name}`, level: 1})
+        ).toBeVisible({timeout: 30_000});
+        await expect(this.dialog().getByText(message, {exact: true})).toBeVisible({timeout: 30_000});
+        await legacyLoadsSettled(this.page);
+        await expect(this.tabs()).toHaveCount(0);
+    }
+
+    /** Close the refused window with its header "Close", past its teardown. */
+    async closeRefused() {
+        await this.dialog().getByRole('button', {name: 'Close', exact: true}).first().click();
+        await expect(this.dialog()).toHaveCount(0, {timeout: 30_000});
+        await pastLegacyModalCleanup(this.page);
     }
 
     // --- Notes ----------------------------------------------------------
@@ -1182,6 +1246,70 @@ exports.OlderFileList = class OlderFileList {
     componentCell(name) {
         return this.nameCell(name).locator('xpath=following-sibling::td[2]');
     }
+
+    /** The file rows. */
+    rows() {
+        return this.grid.locator('tbody:not(.empty) tr.gridRow');
+    }
+
+    /** The named file's row. */
+    row(name) {
+        return this.rows().filter({has: this.grid.page().getByRole('link', {name, exact: true})});
+    }
+
+    /** The arrow at the start of a file's row (its name for a screen reader is "Settings"). */
+    arrow(name) {
+        return this.row(name).locator('a.show_extras, a.hide_extras');
+    }
+
+    /** Open a file's row by its arrow (once) and return the strip with its entries, the next table row. */
+    async openStrip(name) {
+        const strip = this.row(name).locator('xpath=following-sibling::tr[1]');
+        await expect(this.arrow(name)).toBeVisible({timeout: 30_000});
+        if (await this.row(name).locator('a.show_extras').count()) {
+            await this.arrow(name).click();
+        }
+        await expect(strip.locator('a').first()).toBeVisible({timeout: 30_000});
+        return strip;
+    }
+
+    /** The arrow offers exactly `labels`, in this order (Rule 16c). */
+    async expectStrip(name, labels) {
+        const strip = await this.openStrip(name);
+        await expect(strip.locator('a:visible')).toHaveText(labels.map((l) => new RegExp(`^\\s*${escapeRegExp(l)}\\s*$`)));
+    }
+
+    /** The empty list's "No Files". */
+    noFiles() {
+        return this.grid.locator('tbody.empty:visible').getByText('No Files', {exact: true});
+    }
+
+    /**
+     * "Search" above the list, the term typed in the box it opens, that
+     * box's own "Search" pressed (Rule 16d); returns once the list has
+     * answered. The box folds away after every search, so the link is
+     * pressed again before each term.
+     */
+    async search(term) {
+        const page = this.grid.page();
+        const box = this.grid.locator('input[name="search"]').first();
+        const submit = this.grid.locator('form.filter').getByRole('button', {name: 'Search', exact: true});
+        // Folded, the form is clipped to no height, which still reads as visible.
+        const unfolded = () => box.evaluate((e) => {
+            const form = e.closest('form');
+            return !!form && form.checkVisibility() && (form.parentElement || form).getBoundingClientRect().height > 3 && form.getBoundingClientRect().height > 3;
+        });
+        if (!(await unfolded())) {
+            await this.grid.locator('a.pkp_linkaction_search').first().click();
+            await expect.poll(unfolded, {timeout: 30_000, message: 'the search box opens'}).toBe(true);
+        }
+        await waitForLegacyFormSettled(page);
+        await box.fill(term);
+        const answered = page.waitForResponse((r) => r.url().includes('fetch-grid'), {timeout: 30_000});
+        await submit.click();
+        await answered;
+        await legacyLoadsSettled(page);
+    }
 };
 
 /** A day (`YYYY-MM-DD`) as the older lists write it: "December 23, 2026". */
@@ -1354,6 +1482,28 @@ exports.WizardFilesPanel = class WizardFilesPanel extends BasePage {
         await panel.getByRole('button', {name: 'Save', exact: true}).click();
         await saved;
         await expect(panel).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /**
+     * Choose a radio in the "Edit {name}" side panel and leave it with the
+     * header "Close", nothing saved (Rule 18c): returns once it has gone.
+     */
+    async closeEdit(name, label) {
+        const panel = this.editPanel(name);
+        const radio = panel.getByRole('radio', {name: label, exact: true});
+        await radio.check();
+        await expect(radio).toBeChecked();
+        await panel.getByRole('button', {name: 'Close', exact: true}).click();
+        await expect(panel).toHaveCount(0, {timeout: 30_000});
+    }
+
+    /** The files' names are exactly these, top to bottom (an auto-waited read). */
+    async expectOrder(names) {
+        await expect
+            .poll(async () => (await this.rows().locator('a.listPanel__item--submissionFile__link').allInnerTexts()).map(flat), {
+                timeout: 30_000,
+            })
+            .toEqual(names);
     }
 
     /** The "Remove" confirmation. */
