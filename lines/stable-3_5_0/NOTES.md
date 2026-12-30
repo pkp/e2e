@@ -534,3 +534,10 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **The role in a copyright holder's "(Author)"** is written in the interface
   language of whoever publishes or resets.
 - **Seed keys**: `metadata.fundingStatement` answers 400 too.
+- **Seed keys**: a submission's `issue` counts only with `published: true` and is ignored without a word otherwise. Put an
+  unpublished article in an issue on its "Issue" page › "Assign to Issue".
+- **The older windows of a galley, chapter, publication format and format file** (jQuery UI tabs): wait until the first tab
+  shows its form before pressing another tab, or the header "Close" asks about changes nobody made
+  (`openWindow()`, `openTab()` in `shared/playwright/checks/U44-stable-3_5_0/K1/lib.js`).
+- **A press's masthead "Save"** sends nothing while its "Country" is empty, as it is on a seeded press: choose one first.
+- **A chapter's own page** is at `/catalog/book/{id}/chapter/{n}`; another ending shows the book page with no error.
