@@ -476,3 +476,12 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **The submission's "Notes"** keep no fixed order: find a note by its text. A typed note counts as changed only once the cursor has left
   the box, so type with the keyboard and press the heading before testing a question (U38's spec, Rules 10, 10d).
 - **`WorkflowPage` on a preprint server** needs `publicationGroup: 'Preprint'`; without it every publication step waits for "Publication: …".
+- **A file row's menu** on a workflow list reads "Edit", "More Information", "Delete"; `main`'s "Update File Details" and
+  "Send to Text Editor" are not on 3.5, and neither is a "More Information" in a galley's menu (U36's spec, Rule 2).
+- **A pressed "Download"** in an older list, a file's "History" or the Activity Log is dead for about two seconds and the list
+  is then drawn again: wait three seconds before the next one, or the page's script fails. A link found by
+  `a[href*="download-file"]` is lost meanwhile: find it by role and name.
+- **"Cancel" on a new galley's first file** (a journal) answers 500 and the window stays: leave it by "Close" (U36's OJS1).
+- **With two submission languages** a file whose upload wizard's step 2 was saved counts as renamed for everybody but its
+  uploader; a seeded file does not.
+- **Seed keys**: a press refuses `resubmitInternal` as a seeded decision (400).
