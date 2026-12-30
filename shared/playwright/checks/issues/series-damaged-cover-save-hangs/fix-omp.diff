@@ -1,8 +1,10 @@
 --- a/controllers/grid/settings/series/form/SeriesForm.php
 +++ b/controllers/grid/settings/series/form/SeriesForm.php
-@@ -135,10 +135,11 @@
+@@ -134,11 +134,13 @@
+             if (
                  !$temporaryFile ||
                  !($this->_imageExtension = $temporaryFileManager->getImageExtension($temporaryFile->getFileType())) ||
++                !in_array($this->_imageExtension, ['.jpg', '.png', '.gif']) || // the types execute() can read
                  !($this->_sizeArray = getimagesize($temporaryFile->getFilePath())) ||
 -                $this->_sizeArray[0] <= 0 || $this->_sizeArray[1] <= 0
 +                $this->_sizeArray[0] <= 0 || $this->_sizeArray[1] <= 0 ||

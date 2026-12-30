@@ -2,28 +2,42 @@
 // U16). A PNG whose picture data is damaged, chosen as a series' or a category's "Cover Image": "Save" fails on the
 // server after part of the save is stored. Takes the report's Steps on PKP's default test dataset (a dataset
 // fleet), as `rvaca`:
-//   PART=series   {OMP}  1-10: "Library & Information Studies" › Edit, Subtitle "u17h13f first", damaged.png, Save;
-//                 Cancel, reopen; cover.png, Save (control); Edit, Subtitle "u17h13f second", damaged.png, Save;
+//   PART=series   {OMP}  1-10: "Library & Information Studies" › Edit, Subtitle "Test first", damaged.png, Save;
+//                 Cancel, reopen; cover.png, Save (control); Edit, Subtitle "Test second", damaged.png, Save;
 //                 Cancel, reopen: the window's "Current Image" and the series' page (catalog/series/lis);
 //                 11-12 (2026-11-03): "Delete" under the broken picture, "OK"; reopen; the series' page.
-//   PART=category {OJS, OMP, OPS}  11-15: "Add Category" "u17h13f Category" with damaged.png, Save; the list after a
+//                 (2026-12-30) step 4 also ticks "Applied Science" under "Categories" and "Assign Minoti Inoue as Series
+//                 editor"; step 7 reads whether the ticks were kept.
+//   PART=category {OJS, OMP, OPS}  11-15: "Add Category" "Test Category" with damaged.png, Save; the list after a
 //                 reload; "Applied Science" (OPS 3.5: "History") › Edit, cover.png, Save (control); Edit, damaged.png,
 //                 Save; reopen.
+//   PART=add      {OMP}  (2026-12-30) "Add Series": "Test Series" with "Applied Science" and "Assign David Buskins as
+//                 Series editor" ticked and damaged.png, Save; Cancel, the table; the same title and path with no
+//                 picture, Save; Cancel, reload, the table; Edit; cover.png, Save; Edit. Then the opposites: a sound
+//                 PNG (the control), and a second try with another path (PART=retry takes that one alone).
+//   PART=webp     {OJS, OMP, OPS}  (2026-12-30) a sound WebP saved as "photo.png" or "photo.jpg". {OMP}: "Political Economy"
+//                 with cover.png, then photo.jpg; "photo.webp" at the uploader; "Add Series" "Test WebP" with photo.png,
+//                 and the same path again; all: "Add Category" "Test WebP" with photo.png and the same path again, and
+//                 the category "Applied Science" (OPS 3.5: "History") with cover.png, then photo.png.
+//   PART=category-retry  (3.5) "Add Category" with damaged.png, "Cancel", the same path again; the list.
+//   PART=add-refused {OMP}  (2026-12-30, with the fix in) "Add Series" with damaged.png refused, then cover.png and Save
+//                 in the same window.
 //   PART=truncated {OMP}  (2026-11-03) "Political Economy", "History", "Education": cover.png saved, then a 400×300 PNG,
 //                 JPEG and GIF each cut to half its length (a download stopped halfway) chosen and saved; reopened.
-//   (default: series and category)
+//   (default: series, add and category)
 // WALK=neighbour runs alone (fix in and out): sound covers still save and show: "History" a PNG, "Education" a JPEG,
-// "Psychology" a subtitle with no file; the category "Social Sciences" a PNG.
+// "Psychology" a subtitle with no file; the category "Social Sciences" a PNG; PART=add (alone): "Add Series" with a
+// sound PNG, with a sound JPEG and with no file.
 // Each run records every save's answer, whether the window stays open, its messages, the server log lines written
 // during the save, the pictures shown, and the stored cover record (database).
 //
-// Reset first:  npm run fleet-prep -- --feature issues-h13f --dataset 6 --reset
-// Run (main):   PROBE_FEATURE=issues-h13f PROBE_AGENT=h13f node bin/probe.js all shared/playwright/checks/issues/series-damaged-cover-save-hangs/walk.js
-// Run (3.5):    PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature issues-h13f-3_5 --dataset 6 --reset
-//               PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=issues-h13f-3_5 PROBE_AGENT=h13f node bin/probe.js all shared/playwright/checks/issues/series-damaged-cover-save-hangs/walk.js
+// Reset first:  npm run fleet-prep -- --feature <feature> --dataset <n> --reset
+// Run (main):   PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js all shared/playwright/checks/issues/series-damaged-cover-save-hangs/walk.js
+// Run (3.5):    PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature <feature>-3_5 --dataset <n> --reset
+//               PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=<feature>-3_5 PROBE_AGENT=<id> node bin/probe.js all shared/playwright/checks/issues/series-damaged-cover-save-hangs/walk.js
 const fs = require('fs');
 const {forEachApp, launch, signIn, screen, record, idle, outFile, serverLog, sql} = require('../../../probe');
-const {T, sleep, tidy, PNG, JPG, damagedPng, photoPng, halfOf, photoJpgGif, pictures, openCategory, datasetCategories} = require('./lib.js');
+const {T, sleep, tidy, PNG, JPG, WEBP, damagedPng, photoPng, halfOf, photoJpgGif, pictures, openCategory, datasetCategories} = require('./lib.js');
 
 const MODE = process.env.WALK || 'walk';
 const PART = process.env.PART || 'all';
@@ -42,7 +56,7 @@ forEachApp(async (app) => {
         fs.writeFileSync(p, body);
         return p;
     };
-    const files = {cover: file('cover.png', PNG), damaged: file('damaged.png', damagedPng()), jpg: file('cover.jpg', JPG)};
+    const files = {cover: file('cover.png', PNG), damaged: file('damaged.png', damagedPng()), jpg: file('cover.jpg', JPG), webp: file('photo.png', WEBP), webpJpg: file('photo.jpg', WEBP), webpOwn: file('photo.webp', WEBP)};
     const log = serverLog(app);
     const {page, close} = await launch(app);
     const step = async (label, action) => {
@@ -86,6 +100,7 @@ forEachApp(async (app) => {
                 under: [...form.querySelectorAll('label.error')].filter(visible).map((l) => l.textContent.trim()),
                 inForm: [...form.querySelectorAll('#formErrors li, .pkp_form_error')].filter(visible).map((e) => e.textContent.replace(/\s+/g, ' ').trim()),
                 subtitle: (form.querySelector('[name="subtitle[en]"]') || {}).value,
+                ticked: [...form.querySelectorAll('input[type=checkbox]:checked')].map((b) => (b.closest('label') || b.parentElement).textContent.replace(/\s+/g, ' ').trim()),
             };
         });
     const openSeries = async (title) => {
@@ -125,6 +140,24 @@ forEachApp(async (app) => {
             await win.form().waitFor({state: 'hidden', timeout: 10_000}).catch(() => null);
         }
         return {windowOpen: await win.form().isVisible().catch(() => false), dialogs: dialogs.splice(0)};
+    };
+    // The "Categories" and "Editorial Assignments" boxes the Steps tick.
+    const tick = async (editor = 'David Buskins') => {
+        const out = {};
+        for (const label of ['Applied Science', `Assign ${editor} as Series editor`]) {
+            const box = win.checkbox(label);
+            out[label] = (await box.isChecked()) ? 'already ticked' : await box.check().then(() => 'ticked');
+        }
+        return out;
+    };
+    const table = async () => (await series.titleCells().allInnerTexts()).map(tidy);
+    // "Add Series" (the tab is open): the window filled in, a picture chosen or not.
+    const addSeries = async ({title, path, picture = null, ticks = false}) => {
+        win = await series.openAdd();
+        await idle(page);
+        await win.type('title[en]', title);
+        await win.box('path').fill(path);
+        return {ticks: ticks ? await tick() : null, upload: picture ? await uploadSeries(picture) : null};
     };
     const storedSeries = (path) =>
         sql(app, `select series_id, image from series where path = '${path}'`);
@@ -177,9 +210,79 @@ forEachApp(async (app) => {
                     await step(`t "${title}" series page`, () => seriesPage(sp));
                 }
             }
-            if (app.name === 'omp' && PART !== 'category' && PART !== 'truncated') {
+            if (app.name === 'omp' && ['all', 'add'].includes(PART)) {
+                const S = {title: 'Test Series', path: 'test-series'};
+                await step('a1 Series', async () => {
+                    await series.goto();
+                    return table();
+                });
+                await step('a2 Add Series, Title, Path, two ticks, damaged.png', () => addSeries({...S, picture: files.damaged, ticks: true}));
+                await step('a2 Save', saveSeries);
+                record(name('a2-saved'), await screen(page));
+                await step('a3 Cancel', cancelSeries);
+                await step('a3 the table', async () => {
+                    await sleep(2000);
+                    return table();
+                });
+                record(name('a3-table'), await screen(page));
+                await step('a4 Add Series again, the same Title and Path, no picture', () => addSeries(S));
+                await step('a4 Save', saveSeries);
+                record(name('a4-saved'), await screen(page));
+                await step('a5 Cancel', cancelSeries);
+                await step('a5 reload, the table', async () => {
+                    await series.goto();
+                    return table();
+                });
+                await step('a6 Edit', () => openSeries(S.title));
+                record(name('a6-reopened'), await screen(page));
+                fact('a6 stored image (database)', storedSeries(S.path));
+                await step('a7 Upload File: cover.png', () => uploadSeries(files.cover));
+                await step('a7 Save', saveSeries);
+                await step('a7 Cancel if open', cancelSeries);
+                await step('a7 Edit again', () => openSeries(S.title));
+                await step('a7 Cancel', cancelSeries);
+                // The opposites: a sound picture; a second try with another path.
+                await step('ac Add Series with cover.png and two ticks (control)', () => addSeries({title: 'Test Sound', path: 'test-sound', picture: files.cover, ticks: true}));
+                await step('ac Save', saveSeries);
+                await step('ac the table, no reload', table);
+                await step('ac Cancel if open', cancelSeries);
+                await step('ac Edit', () => openSeries('Test Sound'));
+                await step('ac Cancel', cancelSeries);
+            }
+            if (app.name === 'omp' && ['all', 'add', 'retry'].includes(PART)) {
+                await step('ao Series', async () => {
+                    await series.goto();
+                    return table();
+                });
+                await step('ao Add Series with damaged.png', () => addSeries({title: 'Test Twice', path: 'test-twice', picture: files.damaged}));
+                await step('ao Save', saveSeries);
+                await step('ao Cancel', cancelSeries);
+                await step('ao Add Series again, another Path', () => addSeries({title: 'Test Twice', path: 'test-twice-2', picture: files.cover}));
+                await step('ao Save again', saveSeries);
+                await step('ao the table, no reload', table);
+                record(name('ao-table'), await screen(page));
+                await step('ao Cancel if open', cancelSeries);
+                await step('ao reload, the table', async () => {
+                    await series.goto();
+                    return table();
+                });
+            }
+            if (app.name === 'omp' && PART === 'add-refused') {
+                await step('ar Series', () => series.goto());
+                await step('ar Add Series with damaged.png', () => addSeries({title: 'Test Refused', path: 'test-refused', picture: files.damaged, ticks: true}));
+                await step('ar Save', saveSeries);
+                record(name('ar-refused'), await screen(page));
+                await step('ar Upload File: cover.png in the same window', () => uploadSeries(files.cover));
+                await step('ar Save again', saveSeries);
+                await step('ar the table, no reload', table);
+                await step('ar Cancel if open', cancelSeries);
+                await step('ar Edit', () => openSeries('Test Refused'));
+                await step('ar Cancel', cancelSeries);
+            }
+            if (app.name === 'omp' && ['all', 'series'].includes(PART)) {
                 await step('3 Edit "Library & Information Studies"', () => openSeries('Library & Information Studies'));
-                await step('4 Subtitle "u17h13f first"', () => win.type('subtitle[en]', 'u17h13f first').then(() => 'typed'));
+                await step('4 Subtitle "Test first"', () => win.type('subtitle[en]', 'Test first').then(() => 'typed'));
+                await step('4 tick a category and an editor', () => tick('Minoti Inoue'));
                 await step('5 Upload File: damaged.png', () => uploadSeries(files.damaged));
                 record(name('s5-uploaded'), await screen(page));
                 await step('6 Save', saveSeries);
@@ -193,7 +296,7 @@ forEachApp(async (app) => {
                 await step('9 Edit', () => openSeries('Library & Information Studies'));
                 record(name('s9-reopened'), await screen(page));
                 fact('9 stored image (database)', storedSeries('lis'));
-                await step('9 Subtitle "u17h13f second"', () => win.box('subtitle[en]').fill('u17h13f second').then(() => 'typed'));
+                await step('9 Subtitle "Test second"', () => win.box('subtitle[en]').fill('Test second').then(() => 'typed'));
                 await step('9 Upload File: damaged.png', () => uploadSeries(files.damaged));
                 await step('9 Save', saveSeries);
                 record(name('s9-saved'), await screen(page));
@@ -236,15 +339,94 @@ forEachApp(async (app) => {
                 await step('12a Cancel', cancelSeries);
                 await step('12 the series page catalog/series/lis', () => seriesPage('lis'));
             }
-            if (PART !== 'series' && PART !== 'truncated') {
+            if (app.name === 'omp' && PART === 'webp') {
+                await step('w "Political Economy" Edit, cover.png', async () => {
+                    await openSeries('Political Economy');
+                    return uploadSeries(files.cover);
+                });
+                await step('w "Political Economy" Save', saveSeries);
+                await step('w "Political Economy" Cancel if open', cancelSeries);
+                await step('w "Political Economy" Edit, photo.webp under its own name', async () => {
+                    const before = await openSeries('Political Economy');
+                    return {before, upload: await uploadSeries(files.webpOwn)};
+                });
+                await step('w "Political Economy" Cancel', cancelSeries);
+                await step('w "Political Economy" Edit, photo.jpg (WebP), Subtitle', async () => {
+                    await openSeries('Political Economy');
+                    await win.type('subtitle[en]', 'Test WebP');
+                    return uploadSeries(files.webpJpg);
+                });
+                await step('w "Political Economy" Save photo.jpg', saveSeries);
+                record(name('w-series-saved'), await screen(page));
+                await step('w "Political Economy" Cancel again', cancelSeries);
+                await step('w "Political Economy" reload, Edit', () => openSeries('Political Economy'));
+                await step('w "Political Economy" Cancel at last', cancelSeries);
+                fact('w "Political Economy" stored image (database)', storedSeries('pe'));
+                await step('w "Political Economy" series page', () => seriesPage('pe'));
+                await step('w Add Series with photo.png (WebP)', async () => {
+                    await series.goto();
+                    return addSeries({title: 'Test WebP', path: 'test-webp', picture: files.webp, ticks: true});
+                });
+                await step('w Add Series Save', saveSeries);
+                await step('w Add Series Cancel', cancelSeries);
+                await step('w Add Series the table', table);
+                await step('w Add Series again, no picture', () => addSeries({title: 'Test WebP', path: 'test-webp'}));
+                await step('w Add Series Save again', saveSeries);
+                await step('w Add Series Cancel again', cancelSeries);
+                await step('w Add Series reload, the table', async () => {
+                    await series.goto();
+                    return table();
+                });
+            }
+            if (PART === 'webp' || PART === 'category-retry') {
+                const [title, path, f] = PART === 'webp' ? ['Test WebP', 'test-webp', files.webp] : ['Test Category', 'test-category', files.damaged];
+                const add = async (picture) => {
+                    cat = await openCategory(page, app, {add: true});
+                    await cat.fill({title, path});
+                    return picture ? cat.upload(picture) : 'no picture';
+                };
+                await step('w Add Category', () => add(f));
+                await step('w Add Category Save', () => saveCategory(cat));
+                record(name('w-category-add'), await screen(page));
+                await step('w Add Category close', () => cat.close());
+                fact('w Add Category stored (database)', storedCategory(path));
+                await step('w Add Category again, no picture', () => add(null));
+                await step('w Add Category Save again', () => saveCategory(cat));
+                await step('w Add Category close again', () => cat.close());
+                fact('w Add Category stored at last (database)', storedCategory(path));
+            }
+            if (PART === 'webp') {
+                const catPath = CAT.steps === 'History' ? 'history' : 'applied-science';
+                await step(`w "${CAT.steps}" cover.png`, async () => {
+                    cat = await openCategory(page, app, {name: CAT.steps});
+                    return cat.upload(files.cover);
+                });
+                await step(`w "${CAT.steps}" Save`, () => saveCategory(cat));
+                await step(`w "${CAT.steps}" close`, () => cat.close());
+                await step(`w "${CAT.steps}" photo.png (WebP)`, async () => {
+                    cat = await openCategory(page, app, {name: CAT.steps});
+                    return {before: await pictures(page, cat.root()), upload: await cat.upload(files.webp)};
+                });
+                await step(`w "${CAT.steps}" Save photo.png`, () => saveCategory(cat));
+                record(name('w-category-saved'), await screen(page));
+                await step(`w "${CAT.steps}" close again`, () => cat.close());
+                await step(`w "${CAT.steps}" reopened`, async () => {
+                    cat = await openCategory(page, app, {name: CAT.steps});
+                    return pictures(page, cat.root());
+                });
+                await step(`w "${CAT.steps}" close at last`, () => cat.close());
+                fact(`w "${CAT.steps}" stored (database)`, storedCategory(catPath));
+            }
+            if (['all', 'category'].includes(PART)) {
                 await step('11 Categories, Add Category', async () => {
                     cat = await openCategory(page, app, {add: true});
                     return cat.kind;
                 });
-                await step('12 Name, Path', () => cat.fill({title: 'u17h13f Category', path: 'u17h13f-category'}).then(() => 'filled'));
+                await step('12 Name, Path', () => cat.fill({title: 'Test Category', path: 'test-category'}).then(() => 'filled'));
                 await step('12 Cover Image: damaged.png', () => cat.upload(files.damaged));
                 await step('12 Save', () => saveCategory(cat));
                 record(name('c12-saved'), await screen(page));
+                if (!app.line || app.line === 'main') await step('12 Save again in the open window (main)', () => saveCategory(cat));
                 await step('12a close', () => cat.close());
                 await step('12b list after a reload', async () => {
                     const {CategoriesTab} = require('../../../pages/CategoriesPages.js');
@@ -252,9 +434,9 @@ forEachApp(async (app) => {
                     await page.goto(app.url(tab.url()));
                     await page.locator('#categories-button').click();
                     await sleep(2000);
-                    return (await page.locator('#categories').innerText().catch(() => '')).split('\n').map(tidy).filter((t) => /u17h13f/.test(t));
+                    return (await page.locator('#categories').innerText().catch(() => '')).split('\n').map(tidy).filter((t) => /Test Category/.test(t));
                 });
-                fact('12 stored (database)', storedCategory('u17h13f-category'));
+                fact('12 stored (database)', storedCategory('test-category'));
                 await step(`13 Edit "${CAT.steps}"`, async () => {
                     cat = await openCategory(page, app, {name: CAT.steps});
                     return cat.kind;
@@ -281,6 +463,18 @@ forEachApp(async (app) => {
             }
         } else {
             // The neighbour: sound covers and a save with no file still go through.
+            if (app.name === 'omp' && PART === 'add') {
+                await step('n Series', () => series.goto());
+                for (const [title, path, f] of [['Test NB PNG', 'test-nb-png', files.cover], ['Test NB JPEG', 'test-nb-jpeg', files.jpg], ['Test NB none', 'test-nb-none', null]]) {
+                    await step(`n Add Series "${title}"`, () => addSeries({title, path, picture: f, ticks: true}));
+                    await step(`n "${title}" Save`, saveSeries);
+                    await step(`n "${title}" the table, no reload`, table);
+                    await step(`n "${title}" Cancel if open`, cancelSeries);
+                    await step(`n "${title}" Edit`, () => openSeries(title));
+                    await step(`n "${title}" Cancel`, cancelSeries);
+                }
+                return;
+            }
             if (app.name === 'omp') {
                 for (const [title, path, f] of [['History', 'his', files.cover], ['Education', 'ed', files.jpg]]) {
                     await step(`n Edit "${title}"`, () => openSeries(title));
@@ -292,7 +486,7 @@ forEachApp(async (app) => {
                     await step(`n "${title}" series page`, () => seriesPage(path));
                 }
                 await step('n Edit "Psychology"', () => openSeries('Psychology'));
-                await step('n "Psychology" Subtitle, no file', () => win.box('subtitle[en]').fill('u17h13f nb').then(() => 'typed'));
+                await step('n "Psychology" Subtitle, no file', () => win.box('subtitle[en]').fill('Test nb').then(() => 'typed'));
                 await step('n "Psychology" Save', saveSeries);
                 await step('n "Psychology" Cancel if open', cancelSeries);
                 await step('n "Psychology" Edit again', () => openSeries('Psychology'));
@@ -313,7 +507,7 @@ forEachApp(async (app) => {
             fact('n stored (database)', storedCategory(CAT.neighbour === 'Biology' ? 'biology' : 'social-sciences'));
         }
     } finally {
-        record(name(MODE === 'walk' ? `facts-${PART}` : `${MODE}-facts`), facts);
+        record(name(MODE === 'walk' ? `facts-${PART}` : PART === 'add' ? `${MODE}-add-facts` : `${MODE}-facts`), facts);
         await close();
     }
 });

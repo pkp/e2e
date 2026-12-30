@@ -1,0 +1,36 @@
+--- a/controllers/grid/settings/series/form/SeriesForm.php
++++ b/controllers/grid/settings/series/form/SeriesForm.php
+@@ -134,11 +134,13 @@
+             if (
+                 !$temporaryFile ||
+                 !($this->_imageExtension = $temporaryFileManager->getImageExtension($temporaryFile->getFileType())) ||
++                !in_array($this->_imageExtension, ['.jpg', '.png', '.gif']) || // the types execute() can read
+                 !($this->_sizeArray = getimagesize($temporaryFile->getFilePath())) ||
+-                $this->_sizeArray[0] <= 0 || $this->_sizeArray[1] <= 0
++                $this->_sizeArray[0] <= 0 || $this->_sizeArray[1] <= 0 ||
++                // getimagesize() reads only the header: check that the picture itself can be read before execute() stores anything
++                !@imagecreatefromstring(file_get_contents($temporaryFile->getFilePath()))
+             ) {
+                 $this->addError('temporaryFileId', __('form.invalidImage'));
+-                return false;
+             }
+         }
+ 
+--- a/lib/pkp/controllers/grid/settings/category/form/CategoryForm.php
++++ b/lib/pkp/controllers/grid/settings/category/form/CategoryForm.php
+@@ -194,11 +194,13 @@
+             $temporaryFile = $temporaryFileDao->getTemporaryFile($temporaryFileId, $this->_userId);
+             if (!$temporaryFile ||
+                 !($this->_imageExtension = $temporaryFileManager->getImageExtension($temporaryFile->getFileType())) ||
++                !in_array($this->_imageExtension, ['.jpg', '.png', '.gif']) || // the types execute() can read
+                 !($this->_sizeArray = getimagesize($temporaryFile->getFilePath())) ||
+-                $this->_sizeArray[0] <= 0 || $this->_sizeArray[1] <= 0
++                $this->_sizeArray[0] <= 0 || $this->_sizeArray[1] <= 0 ||
++                // getimagesize() reads only the header: check that the picture itself can be read before execute() stores anything
++                !@imagecreatefromstring(file_get_contents($temporaryFile->getFilePath()))
+             ) {
+                 $this->addError('temporaryFileId', __('form.invalidImage'));
+-                return false;
+             }
+         }
+         return parent::validate($callHooks);

@@ -1,4 +1,4 @@
-# A series or category "Save" with a damaged PNG as its cover fails halfway and can break the existing cover
+# A damaged PNG or a renamed WebP as a series or category cover fails "Save" halfway and can delete the old cover
 
 - **Severity** medium
 - **Effort** medium
@@ -9,60 +9,61 @@
   - 3.5: OJS, OMP, OPS (series: OMP only)
   - 3.4: OJS, OMP, OPS (code; series: OMP only)
   - 3.3: OJS, OMP, OPS (code; series: OMP only)
-- **Introduced** not traced to a PR; present since [ce508930ea](https://github.com/pkp/omp/commit/ce508930ea632eb329e8fd56ba7ac28eb537f422) · 2012-07-16 · Jason Nugent (jnugent), which gave series and categories their uploaded cover
-- **Upstream** none found (2026-11-03)
+- **Introduced** not traced to a PR; present since [ce508930ea](https://github.com/pkp/omp/commit/ce508930ea632eb329e8fd56ba7ac28eb537f422) · 2012-07-16 · Jason Nugent (jnugent), which gave series and categories their uploaded cover (the WebP case since [29118cac0d](https://github.com/pkp/pkp-lib/commit/29118cac0de25908c28b358b4f4f81ac7964555d) · 2021-11-25 · Nate Wright (NateWr), for `pkp/pkp-lib#7400`)
+- **Upstream** none found (2026-12-30)
 - **Tracked in** spec U17 [OMP10](https://github.com/pkp/e2e/blob/main/docs/specs/U17-sections.md#omp10) · spec U16 [A24](https://github.com/pkp/e2e/blob/main/docs/specs/U16-categories.md#a24)
-- **Checked** 2026-11-03, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Checked** 2026-12-30, each branch's tip (the commits in Evidence)
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
 
-Update 2026-11-03: walked again on `main` and 3.5. A PNG whose download
-stopped halfway fails the same way; a JPG cut short saves normally, and
-the uploader takes no GIF. The broken picture's "Delete" is a way round
-(steps 11 and 12). The fix and its trial are unchanged.
+Update 2026-12-30: the report now also covers "Add Series" and a WebP
+picture saved under a .png or .jpg name, and the fix refuses that file
+too. A failed save of a series also drops the changes to its editor and
+category ticks.
 
 ## Summary
 
-A press manager editing a series picks, as its "Cover Image", a PNG
-that is damaged inside: one whose download stopped partway, or one with
-a byte of its picture data changed. It uploads like any picture, but
-"Save" then fails on the server and never answers: the window stays open
-with "Save" greyed out and a spinner, and no message shows; "Cancel"
-closes it. The save has stopped halfway: the window's other changes are
-stored, and the files of a cover the series already had are deleted, so
-the window and the series' public page show a broken picture. A JPG cut
-short saves normally, and the uploader takes no GIF.
+A press manager gives a series, new or existing, a "Cover Image" the app
+cannot read: a PNG damaged inside, for example by a download that stopped
+partway, or a sound WebP picture whose name ends in .png or .jpg. It
+uploads like any picture, but "Save" fails on the server and the window
+does not say so: it stays open with "Save" greyed out and a spinner until
+the manager presses "Cancel".
 
-The old cover cannot be brought back from the app: a new upload gives
-the series a cover again, but a press without a copy of the original
-file has lost that one.
+By then half the save is stored. An existing series has lost the files of
+its old cover for good, and its window and public page show a broken
+picture until a new cover is saved. A new series is made without its
+cover, but the table lists it only after a reload, and a second try is
+refused because the path is taken. The window's other changes are stored,
+except those to the ticks under "Editorial Assignments" and "Categories",
+which stay as they were.
 
-A category's "Cover Image" fails too, on journals, presses and preprint
-servers, but with a message: the save answers "An unexpected error has
-occurred. Please reload the page and try again." On `main` a new
-category is created without its cover, and an existing cover is kept.
-On 3.5 and older, the save hangs like the series window and an existing
-category cover is deleted the same way.
+Categories, on journals, presses and preprint servers, differ by version.
+On `main` a WebP is refused with a clear message, and a damaged PNG gets
+"An unexpected error has occurred. Please reload the page and try
+again.": an existing category keeps its cover, and a new one is made
+without it. On 3.5 and older either file hangs the window as for a
+series: an existing category loses its cover's files, and a new one is
+made without a cover. In each of these failed saves the category's other
+changes are stored, and a second try at a new category is refused because
+the path is taken.
 
 ## Impact
 
-- **Lost**: the cover a series already had, and on 3.5 and older a
-  category's.
-- **Who**: managers who give a series or a category a PNG cover whose
-  download or copy stopped partway, or that is otherwise damaged, under
-  Settings › Press › "Series" or Settings › Journal / Press / Server ›
-  "Categories".
-- **Way round**: upload a sound picture and save again; the series or
-  category shows it. Or, to end the broken picture without a new one,
-  press its "Delete" and "OK" and reload: the series then has no cover,
-  though the message says the delete failed
+- **Lost**: the old cover, unless the press or journal has its own copy;
+  nobody is told.
+- **Who**: managers on any install who choose such a file under Settings ›
+  Press › "Series" or Settings › Journal / Press / Server › "Categories".
+- **Way round**: reload, "Edit" the series or category and save a cover in
+  a format the window takes; for a series, change the editor and category
+  ticks again. To clear a series' broken picture without a new cover,
+  use its "Delete" link (`main` and 3.5): it works, although its message
+  says it failed
   ([a report of its own](https://github.com/pkp/e2e/blob/main/docs/issues/U17-OMP11-series-cover-delete-raw-code.md)).
-  That "Delete" works on `main` and 3.5 (on 3.5 a category's "Delete"
-  clears its broken picture the same way, in the code); on 3.4 and 3.3
-  neither window has a "Delete" link.
 
-Medium: it takes a damaged PNG to meet it, and a new upload gives the
-series a cover again; it would be high if sound pictures could trigger
-it, since a cover the press has no copy of is lost for good.
+Medium: it takes a damaged PNG or a WebP under another format's name,
+ordinary PNG and JPG covers save normally, and saving a new cover repairs
+the page. It would be high if WebP pictures named .png or .jpg proved
+common among covers, since the old cover is lost without a word.
 
 ## Steps to reproduce
 
@@ -78,7 +79,7 @@ Preconditions:
   `SeriesForm.php:302` instead of the `TypeError` below; the window and
   what is stored are the same. The category steps on `main` log the same
   on either setting.
-- Two pictures on the computer:
+- Three pictures on the computer:
   - `cover.png`, any sound PNG.
   - `damaged.png`, a 2×3 PNG whose image-data checksum is wrong (any PNG
     with a byte changed inside its image data does the same):
@@ -86,14 +87,18 @@ Preconditions:
     A PNG photograph cut to half its length does the same (step 6 then
     logs `gd-png: fatal libpng error: Read Error: truncated data`):
     `head -c $(( $(stat -c%s photo.png) / 2 )) photo.png > damaged.png`
+  - `photo.jpg`, a sound 2×3 WebP under a JPG name:
+    `echo UklGRhwAAABXRUJQVlA4TA8AAAAvAYAAAAcQRY7+ByKi/wEA | base64 -d > photo.jpg`.
 
-The series (OMP):
+An existing series (OMP):
 
 1. Sign in as `rvaca` (Press manager).
 2. Open Settings › Press › "Series".
 3. On "Library & Information Studies", open the row's arrow and press
    "Edit".
-4. Type "u17h13f first" in "Subtitle".
+4. Type "Test first" in "Subtitle"; tick "Assign Minoti Inoue as Series
+   editor" (David Buskins is already ticked) and, under "Categories",
+   "Applied Science".
 5. Under "Cover Image", press "Upload File" and choose `damaged.png`. The
    box shows the file's name and "Change File".
 6. Press "Save".
@@ -101,7 +106,7 @@ The series (OMP):
    Information Studies" again.
 8. Under "Cover Image", "Upload File" `cover.png`, then "Save".
 9. "Edit" again. "Current Image" shows the picture. Change "Subtitle" to
-   "u17h13f second", "Upload File" `damaged.png`, and press "Save".
+   "Test second", "Upload File" `damaged.png`, and press "Save".
 10. Press "Cancel", reload, and "Edit" again; then open the series' page,
     `/index.php/publicknowledge/catalog/series/lis`.
 
@@ -131,26 +136,74 @@ PHP Warning:  imagecreatefrompng(): "…/temp/png1hmABg" is not a valid PNG file
 PHP Fatal error:  Uncaught TypeError: imagecopyresampled(): Argument #2 ($src_image) must be of type GdImage, false given in …/controllers/grid/settings/series/form/SeriesForm.php:316
 ```
 
-Reopened at step 7, "Subtitle" reads "u17h13f first" and there is no
-"Current Image". At step 8 the window closes with "Your changes have
-been saved." Step 9 gives the same hanging window and the same log. At
-step 10 "Subtitle" reads "u17h13f second", and "Current Image" and the
+Reopened at step 7, "Subtitle" reads "Test first", the two boxes ticked
+at step 4 are empty, David Buskins is still ticked, and there is no
+"Current Image". At step 8 the window closes with "Your changes have been
+saved." Step 9 gives the same hanging window and the same log. At
+step 10 "Subtitle" reads "Test second", and "Current Image" and the
 series' page show a broken picture: its address,
 `catalog/thumbnail?type=series&id=1`, answers 200 with an empty body
-where it answered a 97-byte PNG before step 9. At step 11 a browser
+where it answered the picture before step 9. At step 11 a browser
 alert reads `##manager.categories.form.removeCoverImageFileNotFound##`
 (3.5: "The cover image and thumbnail files could not be found. They may
 have already been deleted. Try reloading the page.") and the window
 keeps the broken picture; at step 12 the window offers only "Upload
 File" and the series' page shows no picture.
 
+A new series (OMP):
+
+1. As `rvaca`, open Settings › Press › "Series" and press "Add Series".
+2. Type "Test Series" in "Title" and "test-series" in "Path"; tick "Assign
+   David Buskins as Series editor" and "Applied Science"; under "Cover
+   Image", "Upload File" `damaged.png`. Press "Save".
+3. Press "Cancel" and look at the table.
+4. Press "Add Series" again, type the same "Title" and "Path", choose no
+   picture, and press "Save".
+5. Press "Cancel", reload the page and look at the table.
+6. "Edit" "Test Series".
+7. Under "Cover Image", "Upload File" `cover.png`, "Save", and "Edit" the
+   series again.
+
+**Expected**: at step 2 "Save" refuses the picture with the same message
+and makes no series, so step 4 adds it.
+
+**Observed**: step 2 gives the same hanging window, the same 500 (on
+`update-series?seriesId=`) and the same log. At step 3 the table has no
+new row. Step 4 is refused with "The series path already exists. Please
+enter a unique path." At step 5 "Test Series" is in the table; at step
+6 it has no cover and neither box is ticked. After step 7 "Current Image"
+shows the picture.
+
+A new path at step 4 is accepted instead, which leaves two series of the
+same title.
+
+With `cover.png` at step 2 the window closes, the row shows at once, and
+the cover and both ticks are kept.
+
+A WebP under another name (OMP):
+
+1. As `rvaca`, open Settings › Press › "Series", "Edit" "Political
+   Economy", "Upload File" `cover.png`, and press "Save".
+2. "Edit" it again, "Upload File" `photo.jpg`, and press "Save".
+3. Press "Cancel", reload, and "Edit" it again; then open
+   `/index.php/publicknowledge/catalog/series/pe`.
+
+**Expected**: at step 2 "Save" refuses the picture with the same message,
+and the cover from step 1 stays.
+
+**Observed**: step 2 gives the same hanging window and the same 500, and
+the log's last line ends in "must be of type GdImage, null given". At
+step 3 the window and the series' page show a broken picture. In "Add
+Series" the file does what `damaged.png` does. Named `photo.webp`, it is
+refused in the upload box with "File extension error."
+
 A category (OJS, OMP, OPS):
 
 1. As `rvaca`, open Settings › Journal (Press, Server) › "Categories" and
    press "Add Category" [3.5: the list's "Add Category" link opens the
    older form].
-2. Type "u17h13f Category" in "Name" and "u17h13f-category" in "Path";
-   under "Cover Image" choose `damaged.png`. Press "Save" [3.5: "OK"].
+2. Type "Test Category" in "Name" and "test-category" in "Path"; under
+   "Cover Image" choose `damaged.png`. Press "Save" [3.5: "OK"].
 3. Reload the page.
 4. "Edit" "Applied Science" [3.5: press its name], choose `cover.png`
    under "Cover Image", "Save".
@@ -169,11 +222,16 @@ POST …/api/v1/categories  500
 {"error":"imagecopyresampled(): Argument #2 ($src_image) must be of type GdImage, false given"}
 ```
 
-After the reload "u17h13f Category" is in the list, without a cover.
-Step 5 gives the same 500; at step 6 the cover from step 4 is still
-there. On 3.5 both saves answer 500 with an empty body and the window
-stays open, as for the series; after step 6 "Current Image" is a broken
-picture.
+Pressing "Save" again is refused with "The category path already exists.
+Please enter a unique path." After the reload "Test Category" is in the
+list, without a cover. Step 5 gives the same 500; at step 6 the cover from
+step 4 is still there. With `photo.jpg` both saves are refused with the
+expected message, and nothing is stored.
+
+**Observed** on 3.5, with `damaged.png` or `photo.jpg`: both saves answer
+500 with an empty body and the window stays open without a message. The
+new category is made without a cover, adding it again is refused with the
+same path message, and at step 6 "Current Image" is a broken picture.
 
 The same steps with `cover.png` save normally everywhere.
 
@@ -181,24 +239,40 @@ The same steps with `cover.png` save normally everywhere.
 
 OMP `SeriesForm::validate()`
 (`controllers/grid/settings/series/form/SeriesForm.php`, lines 134–142)
-accepts an uploaded cover when `getimagesize()` returns a width and a
-height. `getimagesize()` reads only the file's header, so a PNG, JPG or
-GIF whose image data is damaged passes.
+accepts an uploaded cover when its type has a file extension in
+`getImageExtension()` and `getimagesize()` returns a width and a height.
+That lets through two kinds of file `execute()` cannot read:
+
+- a PNG, JPG or GIF whose image data is damaged: `getimagesize()` reads
+  only the file's header;
+- a WebP: the uploader checks the name's ending only, the server stores
+  the type it finds in the content, and `getImageExtension()` answers
+  `.webp` for it.
 
 `SeriesForm::execute()` then works in an order that cannot be undone. It
-stores the series' fields first (`Repo::section()->edit()`, line 262),
-deletes the old cover's two files (`deleteByPath()`, lines 281–282), and
-only then decodes the picture to build its small copy:
-`imagecreatefrompng()` (line 294) returns `false` on the damaged data,
-nothing checks it (the `assert($image)` at line 302 is compiled out
-under production settings), and `imagecopyresampled()` (line 316)
-throws a `TypeError`. The new files are never written and `setImage()`
-is never reached, so the stored cover record still names the deleted
-files. The legacy form handler gets no answer to show, so the window
-waits for ever.
+stores the series' fields first (`Repo::section()->edit()`, line 262, or
+`add()` for a new series, line 264), deletes the old cover's two files
+(`deleteByPath()`, lines 281–282), and only then decodes the picture to
+build its small copy. `imagecreatefrompng()` (line 294) returns `false` on
+the damaged data; the `switch` has no case for a WebP and leaves `null`.
+Nothing checks either (the `assert($image)` at line 302 is compiled out
+under production settings), and `imagecopyresampled()` (line 316) throws a
+`TypeError`. The new files are never written and `setImage()` is never
+reached, so the stored cover record still names the deleted files.
 
-The rule broken is that a cover the app cannot read must be refused in
-validation, before anything is stored.
+The categories (lines 356–362) and the editors (line 365, stored by lib/pkp
+`PKPSectionForm::execute()`) come after the picture. Neither the removal of
+the old ones nor the storing of the new ones is reached, so the series
+keeps the editors and categories it had.
+
+The window waits for ever because lib/pkp `AjaxFormHandler.submitForm()`
+(`js/controllers/form/AjaxFormHandler.js`) greys out "Save" and posts the
+form with `$.post()`, which here handles only a successful answer.
+
+The table adds a row when a save answers `dataChanged`. The failed save
+does not, so a new series stays out of the table until a reload. The
+series is in the database all the same, so the form's path check
+(`grid.series.pathExists`) refuses the second try.
 
 Reach:
 
@@ -208,7 +282,8 @@ Reach:
   `CategoryCategoryController::saveCategory()` stores the category
   (lines 163–167) before `generateThumbnail()` decodes the picture with
   `imagecreatefrompng()` (line 284) and throws at `imagecopyresampled()`
-  (line 297). A new category is left without its cover.
+  (line 297). `validate()` also checks the type against
+  `Category::SUPPORTED_IMAGE_TYPES`, so a WebP is refused.
 - **Why an existing category cover survives on `main`**: by accident.
   At line 183 the controller reads the old cover in
   `if ($temporaryFileId || (!$submittedImageData && $oldImageData = $category->getImage()))`.
@@ -219,15 +294,16 @@ Reach:
   forms do, unless the validator fix below has landed first.
 - **Categories on 3.5, 3.4 and 3.3**: lib/pkp's older `CategoryForm`
   (`controllers/grid/settings/category/form/CategoryForm.php`) has the
-  series form's code and order: `getimagesize()` in `validate()`, then
-  the category is stored, the old files are deleted and the decode
-  throws. Walked on 3.5 in all three apps; code on 3.4 and 3.3.
+  series form's code and order: neither check in `validate()`, then the
+  category and its editors are stored, the old files are deleted and the
+  decode throws, for a damaged PNG and a WebP alike. Walked on 3.5 in all
+  three apps; code on 3.4 and 3.3.
 - **A monograph's catalog cover** (OMP, code only, not driven): OMP
   `Publication\Repository::makeThumbnail()` decodes JPEG, PNG, GIF and
   WebP and passes the result to `imagecopyresampled()` unchecked. Its
   `if (!isset($cover))` guard does not fire for `false`. It runs after
-  the publication is stored, from both `add()` (line 97) and `edit()`
-  (line 293), and no image check runs before it.
+  the publication is stored, from both `add()` (line 110) and `edit()`
+  (line 308), and no image check runs before it.
 - **The broken picture's "Delete"** (walked on `main` and 3.5): OMP
   `SeriesGridHandler::deleteImage()` clears the stored record
   (`setImage([])`, `Repo::section()->edit()`) before it deletes the
@@ -236,24 +312,32 @@ Reach:
   could not be found" refusal although the cover is gone. That message
   is a raw key on `main`, a fault of its own with its own fix
   ([report](https://github.com/pkp/e2e/blob/main/docs/issues/U17-OMP11-series-cover-delete-raw-code.md)).
-- **Other picture uploads**: none. No other caller of
-  `imagecreatefrom*()` exists in pkp-lib, OJS, OMP or OPS
+- **Other picture uploads**: none. `imagecreatefrom*()` has no caller in
+  pkp-lib, OJS, OMP or OPS besides those above
   (`ContextService` rebuilds stored covers' small copies, and does not
   read uploads).
 
 ## Proposed fix
 
-In both validators, refuse a picture that GD cannot decode, next to the
+In both validators, refuse a picture the save cannot read, next to the
 `getimagesize()` check, so the form says what is wrong and nothing is
-stored or deleted. The diff for an OMP checkout:
+stored or deleted. That takes two checks: the type is one the save
+decodes, as `Category\Repository::validate()` already asks on `main`, and
+GD can decode the picture. The diff for an OMP checkout:
 [fix-omp.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/series-damaged-cover-save-hangs/fix-omp.diff)
 (for OJS and OPS, the lib/pkp half alone:
 [fix-ojs.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/series-damaged-cover-save-hangs/fix-ojs.diff),
-[fix-ops.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/series-damaged-cover-save-hangs/fix-ops.diff)).
+[fix-ops.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/series-damaged-cover-save-hangs/fix-ops.diff);
+for 3.5,
+[fix-omp-stable-3_5_0.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/series-damaged-cover-save-hangs/fix-omp-stable-3_5_0.diff),
+whose lib/pkp half serves OJS and OPS).
 
 ```diff
 --- a/controllers/grid/settings/series/form/SeriesForm.php
 +++ b/controllers/grid/settings/series/form/SeriesForm.php
+                 !($this->_imageExtension = $temporaryFileManager->getImageExtension($temporaryFile->getFileType())) ||
++                !in_array($this->_imageExtension, ['.jpg', '.png', '.gif']) || // the types execute() can read
+                 !($this->_sizeArray = getimagesize($temporaryFile->getFilePath())) ||
 -                $this->_sizeArray[0] <= 0 || $this->_sizeArray[1] <= 0
 +                $this->_sizeArray[0] <= 0 || $this->_sizeArray[1] <= 0 ||
 +                // getimagesize() reads only the header: check that the picture itself can be read before execute() stores anything
@@ -272,26 +356,28 @@ stored or deleted. The diff for an OMP checkout:
                      $validator->errors()->add('image', __('form.invalidImage'));
 ```
 
-GD's `imagecreatefromstring()` decodes JPEG, PNG and GIF, the formats
-the two saves go on to decode, and returns `false` on damaged data; the
-`@` keeps a refused upload out of the error log.
+GD's `imagecreatefromstring()` returns `false` on damaged data, and the `@`
+keeps a refused upload out of the error log. It also decodes WebP, which is
+why the type check is needed beside it.
 
 The series half also drops the early `return false`. That line skips
 `parent::validate()`, which is where a legacy form raises its
-form-error notice, so with the decode check alone the damaged picture
+form-error notice, so with the new checks alone the picture
 would be refused with no message at all. The same early return makes
 the series window drop an SVG cover silently, a related fault filed as
 [pkp-e2e#484](https://github.com/pkp/e2e/issues/484);
 whichever fix lands first removes it.
 
-Tried on `main` in all three apps. The series window now refuses
-`damaged.png` with "An invalid image was uploaded. Accepted formats are
-.png, .gif, or .jpg." as the page's notice; the window stays open and
-neither the subtitle nor the cover changes. The category window shows
-the same message under "Cover Image" (400), and no category is created.
-With the fix in and out, a sound PNG and a sound JPEG on other series, a
-series save with no file, and a PNG on another category saved and
-showed as before.
+Tried on `main` and, with its own diff, on 3.5. The series window, "Edit"
+and "Add Series", refuses `damaged.png` and the WebP with "An invalid image
+was uploaded. Accepted formats are .png, .gif, or .jpg." as the page's
+notice. The window stays open, the old cover stays, no series is made, and
+choosing `cover.png` there and pressing "Save" saves it with its ticks. The
+category window refuses both files with the same words, and nothing is
+stored.
+
+Sound PNG and JPEG covers on series, a series save with no file, and a PNG
+on a category still save and show.
 
 **Alternatives**:
 
@@ -304,48 +390,70 @@ showed as before.
   protects against failures the validator cannot foresee (a full disk),
   so it is worth doing; the recommendation is a separate PR, to keep
   this fix small and easy to backport.
+- Give `AjaxFormHandler.submitForm()` an answer for a server error: every
+  legacy form that meets a 500 hangs this way, so it is worth a fix of its
+  own. It is left alone here on purpose: the message would come after half
+  the save is stored and the old cover deleted.
+- Take WebP covers for real: the uploaders, `execute()` and the message
+  that lists the formats would all change, which is a new feature.
 
 **What goes with it**:
 
 - The monograph's catalog cover is left out of this diff. Its guard
   belongs in OMP `Publication\Repository`, covers WebP as well, and
   must run before `add()` and `edit()` store the publication.
-- Backport: 3.5, 3.4 and 3.3 take the series half as written (3.3 in
-  `SeriesForm.inc.php`, tab-indented). The older lib/pkp
-  `CategoryForm::validate()` needs the same two changes as the series
-  form: the decode check, and dropping its own early `return false`.
+- Backport: the 3.5 diff changes `SeriesForm` as on `main` and gives the
+  older lib/pkp `CategoryForm::validate()` the same two checks, without its
+  early `return false`. 3.4 and 3.3 need the same (3.3 in `.inc.php` files,
+  tab-indented).
 - Test: the e2e scenario in spec U17 (a **Planned** item): a damaged PNG
-  as a series' and a category's cover is refused with the message, and
-  nothing changes.
+  and a WebP named .jpg, as the cover of a new series, an existing series
+  and a category, are refused with the message, and nothing changes.
 
-Medium: two validators in two repositories, and the same pair of
-changes in the older `CategoryForm`.
+Medium: two repositories, and a second form to change on the older
+versions.
 
 ## Evidence
 
 - Kept script:
   [walk.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/series-damaged-cover-save-hangs/walk.js)
   with its helpers in `lib.js`, on installs loaded from PKP's default
-  test dataset (pkp/datasets 2fd5c320, 2026-11-02, PostgreSQL):
+  test dataset (pkp/datasets c2e54fb, 2026-12-29, PostgreSQL):
   `PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js all shared/playwright/checks/issues/series-damaged-cover-save-hangs/walk.js`.
-  It writes its own `cover.png`, `damaged.png` (the bytes in the Steps)
-  and a 3×2 JPEG, and records each save's answer, the window's state,
+  Its header lists the parts that run alone (`PART=webp` for the WebP). It
+  writes its own pictures and records each save's answer, the window's state,
   the notices, the server log lines written during the save, the
   pictures shown with what their addresses answer, the stored `image`
   value, and (steps 11 and 12) the broken picture's "Delete" answer and
   the browser's alert.
-- Walked on `main` (series on OMP, categories on all three apps) and on
-  `stable-3_5_0` (the same); `PART=truncated` (2026-11-03, `main`, OMP)
-  takes a 400×300 PNG and JPEG each cut to half its length on
-  "Political Economy" and "History": the PNG gave step 6's 500 and the
+- Walked 2026-12-30 on `main` (both series windows on OMP, categories on
+  all three apps) and on `stable-3_5_0` (the same). On
+  3.5 the editor ticked at step 4 of "An existing series" was David Buskins,
+  whom the series already had, so there the loss of a newly ticked editor
+  was seen in "Add Series" only. `PART=truncated`
+  (`main`, OMP) takes a 400×300 PNG and JPEG each cut to half its length
+  on "Political Economy" and "History": the PNG gave step 6's 500 and the
   broken picture, the JPEG saved and showed (`image/jpeg`, 400×300
   stored); a GIF was refused by the uploader ("File extension error.").
-- Fix tried on `main` in all three apps (2026-10-13): the walk, and a second run on
-  other series and categories ("History" a PNG, "Education" a JPEG,
-  "Psychology" a subtitle with no file, the category "Social Sciences"
-  a PNG) with the fix in and out. Not tried again on 2026-11-03: the
-  three diffs apply to today's tips (`patch --dry-run`), and the code
-  they change is unchanged apart from line numbers.
+- WebP (`PART=webp`): walked on `main` (OMP: a series, "Add Series" and a
+  category) and on 3.5 (the same, and the category steps on OJS and OPS),
+  as `photo.jpg` on the series and `photo.png` in the other windows. OJS and
+  OPS `main` share the category code walked on OMP. 3.4 and 3.3 have the
+  same `.webp` answer, the same missing case and the same uploader filter
+  (code).
+- A second try in "Add Series" with another path, without a reload in
+  between, saves, but the page's script then fails with
+  `Row with id 8 not found!` (`GridHandler.js` `resequenceRows()`: the
+  table is told the order of all series, the first try's included, which
+  it has no row for).
+  Seen on `main` and 3.5; on 3.5 the table showed the new row first instead
+  of last until a reload.
+- Fix tried 2026-12-30 on OMP, `main` and 3.5: `PART=webp`,
+  `PART=add-refused` (the damaged PNG, then `cover.png` in the same window)
+  and `WALK=neighbour` (sound pictures and no picture); on `main`
+  `PART=series` too, on 3.5 `PART=category`. The damaged PNG in the category
+  window on `main`, in all three apps, was tried on 2026-10-13; that half of
+  the diff is unchanged.
 - Damaged JPG: with PHP 8.3's GD (`gd.jpeg_ignore_warning` on, the
   default), a 400×300 JPEG cut to 90, 50 or 10 % still decodes, so it
   saves (walked at 50 %); a 3×2 JPEG cut short and a JPEG with bytes
@@ -354,7 +462,9 @@ changes in the older `CategoryForm`.
   some damaged JPGs fail at the same point (code read, not walked). A
   400×300 PNG cut to 90, 50 or 10 % passed `getimagesize()` and failed
   both decoders (outside the app; 50 % walked).
-- Code reads: `SeriesForm::validate()` and `execute()` on every line;
+- Code reads: `SeriesForm::validate()` and `execute()` on every line (on
+  each, a new series, too, is stored before the picture is decoded, and
+  the editors and categories after it);
   OMP `SeriesGridHandler::deleteImage()` on `main` and 3.5 (the
   broken picture's "Delete"; no delete link on 3.4 and 3.3);
   lib/pkp `Category\Repository::validate()`,
@@ -365,30 +475,33 @@ changes in the older `CategoryForm`.
   branches of each app and its lib/pkp. The OJS and OPS 3.4 and 3.3
   settings pages carry the Categories tab and use the same lib/pkp
   `CategoryForm`.
-- Introduced: blame on `SeriesForm.php` lines 134–141 and 280–318 stops
-  at the PSR-12 reformats a46e881a3a (2022) and 01088072a8 (2021);
-  `git log --follow -S` on `getimagesize` and on `imagecreatefrompng`
-  gives ce508930ea (2012, Bugzilla 7618, no PR), which added the check,
-  the delete-then-decode order and the unchecked decode to both
-  `SeriesForm` and `CategoryForm`. The `main` category API carried the
-  same check into `Category\Repository` and `generateThumbnail()` in
+- Introduced: blame on `SeriesForm.php` lines 134–141 and 280–318 stops at
+  the PSR-12 reformats a46e881a3a (2022) and 01088072a8 (2021);
+  `git log --follow -S` on `getimagesize` and on `imagecreatefrompng` gives
+  ce508930ea (2012, Bugzilla 7618, no PR), which added the check, the
+  delete-then-decode order and the unchecked decode to both `SeriesForm`
+  and `CategoryForm`. `FileManager::getImageExtension()` has answered
+  `.webp` since 29118cac0d (blame), before which `validate()` refused a
+  WebP. The `main` category API carried the same check into
+  `Category\Repository` and `generateThumbnail()` in
   [198595800a](https://github.com/pkp/pkp-lib/commit/198595800a0bd40db5db4d41d1a7b34556894719)
   (`pkp/pkp-lib#11243` for `pkp/pkp-lib#10404`, 2025-05-12).
-- Upstream search (2026-10-13, again 2026-11-03), pkp/pkp-lib, pkp/omp,
+- Upstream search (2026-10-13, 2026-11-03, again 2026-12-30), pkp/pkp-lib, pkp/omp,
   pkp/ojs and pkp/ui-library, issues and PRs, by the symptom's words and
   by `imagecopyresampled`, `imagecreatefrompng`, `getimagesize` and
-  `SeriesForm`. Read and not this fault:
+  `SeriesForm`, and for `webp`. Read and not this fault: `pkp/pkp-lib#7400`
+  (a monograph's WebP or SVG cover, fixed),
   `pkp/pkp-lib#8730` (a category cover's 500 from a missing `Core`
   import, fixed in 3.4), `pkp/pkp-lib#11494` (warnings on adding a
   category), `pkp/pkp-lib#6002` (deleting a cover), `pkp/pkp-lib#13631`
   (file names in a cover's delete), `pkp/pkp-lib#13635` (the delete's
   raw message, the other report's fault).
-- Branch tips (2026-11-03): `main` OJS e7ce037799, OMP 828150a8f, OPS
-  53749f7d2f (lib/pkp 1ae711024a in each); `stable-3_5_0` OJS
-  0f2de4ff3f, OMP 9e2a7fd00, OPS d4a7e97a55 (lib/pkp c4c0aa8c52 in
-  each); `stable-3_4_0` OJS 8bd9e6f9a0, OMP e92ae5b6d, OPS d6dd7247c9
-  (lib/pkp f4719f2805); `stable-3_3_0` OJS 2f766afdb1, OMP 220e3e2f7,
-  OPS 1f02fc5641 (lib/pkp 5b26595791).
+- Branch tips (2026-12-30): `main` OJS 8d2302c8f6, OMP b02d83db0, OPS
+  e3793c3433 (lib/pkp df3295ba5e in each); `stable-3_5_0` OJS
+  1838d13871, OMP 079b6c4f8, OPS 807f78b9f5 (lib/pkp 8b5600c3fc in
+  each); `stable-3_4_0` OJS de05379a4d, OMP 6647ac79c, OPS 41b29a3db3
+  (lib/pkp 9291a7c93e); `stable-3_3_0` OJS 6cf2a862e6, OMP a7c77286c,
+  OPS 7d64ebd691 (lib/pkp 5dcf8d6e51).
 - Unverified: on 3.3 under PHP 7, `imagecopyresampled()` with `false`
   warns instead of throwing, so the save would finish with the damaged
   file as the cover and a black small copy rather than fail (code). A

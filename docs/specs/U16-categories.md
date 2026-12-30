@@ -1130,7 +1130,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A18](#a18) | The box where a manager types a category's name to delete it has no name for a screen reader | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A22](#a22) | The picture address of a category with no picture never finishes loading | 🐞 | low · crash: server | issues (claude), 2026-11-10 — re-verified |
 | [A23](#a23) | A category page number typed past the last page opens an empty page instead of "404 Not Found" | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
-| [A24](#a24) | A damaged PNG as a category's "Cover Image" fails "Save" halfway, with "An unexpected error has occurred"; a new category is saved without the picture | 🐞 | medium · crash: server | — |
+| [A24](#a24) | A damaged PNG as a category's "Cover Image" fails "Save" halfway, with "An unexpected error has occurred"; a new category is saved without the picture | 🐞 | medium · crash: server | issues (claude), 2026-12-30 — re-verified |
 | [A25](#a25) | A manager's category picture is stored as a file with no extension | 🐞 | low | issues (claude), 2026-12-07 — re-verified |
 | [A27](#a27) | A category's page keeps listing an article whose current version left the category | 🐞 | user-visible | — |
 | [OMP2](#omp2) | A press's "Browse" block lists sub-categories in one alphabetical run, not under their parents | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
@@ -1417,13 +1417,17 @@ picture, but "Save" then fails on the server: the page shows "An
 unexpected error has occurred. Please reload the page and try again."
 and the window stays open. The save has stopped halfway: after a reload
 a new category is in the "Categories" tab without the picture, and an
-existing category keeps the picture it had. The manager should read "An
-invalid image was uploaded. Accepted formats are .png, .gif, or .jpg."
-under "Cover Image", with nothing saved. On 3.5 the window stays open
-with no message at all, and an existing category's picture is lost: the
-reopened category shows a broken picture. A press's series window fails from
-the same cause ([Sections](U17-sections.md#omp10), its OMP10).
-Basis: probe, 2026-10-13. <sup>f-a24</sup>
+existing category keeps the picture it had. The category's other changes
+are stored, and a second try at a new category is refused because its
+path is taken. The manager should read "An invalid image was uploaded.
+Accepted formats are .png, .gif, or .jpg." under "Cover Image", with
+nothing saved; a WebP picture named .png or .jpg is refused that way.
+
+On 3.5 the window stays open with no message at all, for such a WebP too,
+and an existing category's picture is lost: the reopened category shows a
+broken picture. A press's series window fails from the same cause
+([Sections](U17-sections.md#omp10), its OMP10).
+Basis: probe, 2026-10-13; probe, 2026-12-30 (WebP, the second try; `main` and 3.5). <sup>f-a24</sup>
 
 <a id="a25"></a>
 **A25 — A manager's category picture is stored as a file with no extension** · 🐞 · low.
@@ -2655,7 +2659,10 @@ answered a 97-byte PNG. The server logged at each damaged save
 `imagecreatefrompng(): gd-png: fatal libpng error: IDAT: CRC error`, then
 the `TypeError` in `CategoryCategoryController.php` (`main`). A damaged
 JPG or GIF passes the same header check and fails the same decode
-(checked outside the app, not walked). Kept script:
+(checked outside the app, not walked). Walked 2026-12-30 with a sound WebP
+named .png: `main` (OMP) refused it (`Category::SUPPORTED_IMAGE_TYPES`);
+3.5 (three apps) answered the same 500 and lost the old picture. Kept
+script:
 `shared/playwright/checks/issues/series-damaged-cover-save-hangs/walk.js`.
 Issue report: [pkp-e2e#952](https://github.com/pkp/e2e/issues/952) ([docs/issues/U17-OMP10-series-damaged-cover-save-hangs.md](../issues/U17-OMP10-series-damaged-cover-save-hangs.md)).
 

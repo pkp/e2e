@@ -10,10 +10,11 @@
 # summary at the end lists every job's exit code and time, and the exit code is 1 when any failed.
 # A job that only waits for its app lock (bin/app-lock.sh, which marks it through PAR_SLOT) does not count
 # toward PAR_JOBS, so it cannot keep back a job whose lock is free; three times PAR_JOBS may be started in all.
+# A bundle of parts hands this script a jobs file; it never writes to .reports/par/.slots itself, which overtakes the queue.
 # Empty lines and lines starting with # are skipped. Run it with the Bash tool's run_in_background.
 set -uo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd); cd "$root"
-[ $# -ge 1 ] || { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+[ $# -ge 1 ] || { sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
 name=${2:-$(date +%H%M%S)-$$}
 out=.reports/par/$name; slots=.reports/par/.slots
 mkdir -p "$out" "$slots"; rm -f "$out"/*.log "$out"/*.rc
