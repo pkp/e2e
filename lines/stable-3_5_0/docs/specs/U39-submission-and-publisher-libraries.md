@@ -1,6 +1,6 @@
 ---
 name: submission-and-publisher-libraries
-status: draft
+status: verified
 ---
 
 # Submission & Publisher Libraries
