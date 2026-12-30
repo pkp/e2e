@@ -540,14 +540,15 @@ encountered. Please correct these errors and try again." <sup>c</sup>
 ## Canonical scenarios
 
 Scenarios 1–3, 6, 7, 9, 10 and 12 run on the seeded journal with ready
-accounts and scratch submissions; scenarios 4, 5, 8, 11 and 13, and
-scenario 9's Guest Editor and Copyeditor, run on a scratch journal with
-throwaway accounts, because each needs the journal set up differently
-(a second submission language, added contributor roles, the
+accounts and scratch submissions; on a press, scenarios 3, 6 and 7 run on
+a scratch press. Scenarios 4, 5, 8, 11 and 13–15, and scenario 9's Guest
+Editor, Copyeditor and Journal Manager in another role, run on a scratch
+journal with throwaway accounts, because each needs the journal set up
+differently (a second submission language, an added role, the
 competing-interests requirement, a review type, French as a form
-language, a Guest Editor account). Each
-scenario's footnote holds its accounts, seeding, requests and the mail
-catcher's address.
+language, the "CRediT Plugin", a Guest Editor account). Each scenario's
+footnote holds its accounts, seeding, requests and the mail catcher's
+address.
 
 1. **Maintain the contributor list**
 
@@ -561,87 +562,71 @@ catcher's address.
      "Order", "Preview" and "Add Contributor" above the rows; the
      submitting author is already listed with an "Author" badge, the
      "Primary Contact" badge, "Edit" and "Delete" (Rules 2, 3, 10).
-   - **An empty save**: press "Add Contributor": the panel opens with
-     "Contributor Type" set to "Person"; press Save with nothing filled:
-     "This field is required." appears in red under Given Name, Email,
-     Country and Contributor Roles, the foot reads "Please correct 4
-     errors." with "Jump to next error", and Save stays disabled while
-     any of them is still empty; a screen reader also reads at the foot
-     a list the screen does not show, naming each of the four errors as
-     "Go to {Field}: This field is required.", Given Name's as "Go to
-     Given Name: This field is required."; type "Alan" as Given Name
-     and only its message goes, with Save still disabled (Fields).
-   - **A bad Email and Homepage URL**: type "not-an-address" as Email
-     and "not a web address" as Homepage URL, pick "Canada" as Country,
-     tick "Author" and press Save: the save is refused and the panel
-     stays open, with an error under Email and under Homepage URL
-     (Fields).
-   - **The person**: replace Email with "alan@example.test", clear
-     Homepage URL and press Save: the panel closes and the new row shows
-     "Alan" with an "Author" badge (Rule 4).
-   - **The type switch**: press "Add Contributor", type "Casey" as Given
-     Name, then choose "Organization or group": the name fields swap to
-     "Organization Name"; type "Probe Org" there, "org@example.test" as
-     Email, pick "Canada", tick "Author" and press Save: the row shows
-     "Probe Org" with an "Author" badge; open its "Edit" and choose
-     "Person": Given Name is empty, the other type's entry discarded on
-     save as the guidance warns; choose "Organization or group" again
-     and press Save (Fields; Rule 4).
-   - **An organization without Email**: press "Add Contributor"
-     and choose "Organization or group": Email shows without
-     "* Required"; type "Mailless Org" as Organization Name, leave Email
-     empty, pick "Canada", tick "Author" and press Save: the panel closes
-     and the row shows "Mailless Org" with an "Author" badge (Fields
-     "Email").
-   - **Edit**: open the person's "Edit", type "Mwandenga" as Family Name
-     and press Save: the row updates to "Alan Mwandenga" (Rule 4).
-   - **"Close" and the Escape key**: open the person's "Edit" again,
-     type "Closed" as Family Name and press "Close" at the panel's top:
-     the panel shuts at once, with no question and no notice; open
-     "Edit" again, type "Escaped" as Family Name and press the Escape
-     key: the panel shuts the same way; reload the page: the row still
-     reads "Alan Mwandenga" (Rule 4).
-   - **The CRediT table**: open the person's "Edit": "CRediT roles and
-     the degrees of contribution" reads "No Items"; press "Add Another
-     Role": a row arrives on "Conceptualization" with "Degree" empty;
-     press "Add Another Role" again: a second row arrives on
-     "Conceptualization" too, and each row's "Select a new role
-     (required)" list shows "Conceptualization" grayed out (open each
-     list by its own drop-down: a click on the second row's label lands
-     in the first row, [A25](#a25)); press "Remove Role" on the second
-     row and press Save; reopen "Edit": the table holds the one row,
-     "Conceptualization", with "Degree" still empty (Fields).
-   - **Two rows on one role**: open the person's "Edit" again and press
-     "Add Another Role": a second row arrives on "Conceptualization"
-     beside the first; press Save without changing either row: the
-     panel closes with no message; reopen "Edit": the table holds
-     "Conceptualization" once (Fields).
-   - **An Anonymous contributor**: press "Add Contributor" and choose
-     "Anonymous": there are no name fields, ROR ID, Homepage URL, Bio
-     Statement or Affiliations, only Email, Country, Contributor Roles,
-     CRediT roles and Publication Lists; only Contributor Roles shows
-     "* Required", Email and Country without it. Leave both empty, tick
-     "Author" and press Save: the row is titled "Anonymous" with an
-     "Author" badge, and "Preview"'s "Full" row ends "; Anonymous (Author)" (Fields
-     "Contributor Type"; Rules 3, 7).
-   - **Delete**: press "Delete" on "Probe Org": the dialog "Delete
-     Contributor" asks "Are you sure you want to remove Probe Org as a
+   - **An empty save**: press "Add Contributor", then Save with nothing
+     filled: "This field is required." appears in red under Given Name,
+     Email and Country, the foot reads "Please correct 3 errors." with
+     "Jump to next error", and Save stays disabled while any of them is
+     still empty; a screen reader also reads at the foot a list the
+     screen does not show, naming each of the three errors as "Go to
+     {Field}: This field is required.", Given Name's as "Go to Given
+     Name: This field is required."; type "Alan" as Given Name and only
+     its message goes, with Save still disabled (Fields).
+   - **What the server refuses**: replace Given Name with three spaces,
+     type "not-an-address" as Email and "www.example.org" as Homepage
+     URL, pick "Canada" as Country, choose "Author" under "Contributor's
+     role" (a preprint server has no such field) and press Save: the save
+     is refused and the panel stays open, with "This field is required."
+     under Given Name, an error under Email and "This is not a valid
+     URL." under Homepage URL; the foot reads "Please correct 3 errors."
+     and the page shows "The form was not saved because 3 error(s) were
+     encountered. Please correct these errors and try again." (Fields).
+   - **The person**: replace Given Name with "Alan", Email with
+     "alan@example.test" and Homepage URL with "http://www.example.org",
+     and press Save: the panel closes and the new row shows "Alan" with an
+     "Author" badge (Rule 4; Fields "Homepage URL").
+   - **Two more people**: press "Add Contributor", type "Casey" as Given
+     Name, "Probe" as Family Name and "casey@example.test" as Email, pick
+     "Canada", choose "Author" and press Save; add "Robin", "Vale",
+     "robin@example.test" the same way: the rows show "Casey Probe" and
+     "Robin Vale" at the end of the list, each with an "Author" badge
+     (Rules 3, 4, 6).
+   - **Edit**: open Alan's "Edit": Homepage URL reads
+     "http://www.example.org"; type "Mwandenga" as Family Name and press
+     Save: the row updates to "Alan Mwandenga" (Rule 4).
+   - **"Close" and the Escape key**: open Alan's "Edit" again, type
+     "Closed" as Family Name and press "Close" at the panel's top: the
+     panel shuts at once, with no question and no notice; open "Edit"
+     again, type "Escaped" as Family Name and press the Escape key: the
+     panel shuts the same way; reload the page: the row still reads "Alan
+     Mwandenga" (Rule 4).
+   - **Escape inside two boxes**: open Alan's "Edit", put the cursor in
+     "Bio Statement" and press the Escape key: the panel stays open; type
+     "Probe" in the institution search box under "Affiliations" and press
+     the Escape key: the box empties and the panel stays open; press it
+     again: the panel shuts (Rule 4).
+   - **A click beside the panel, a reload and "Back"**: open Alan's
+     "Edit", type "Beside" as Family Name and click the darkened page
+     beside the panel: it shuts with no question; open "Edit", type
+     "Reloaded" and reload the page; open "Edit", type "Gone" and press
+     the browser's Back: neither asks anything; open the submission's
+     "Contributors" again: the row still reads "Alan Mwandenga" (Rule 4).
+   - **Delete**: press "Delete" on "Casey Probe": the dialog "Delete
+     Contributor" asks "Are you sure you want to remove Casey Probe as a
      contributor? This action can not be undone."; "Cancel" keeps the
      row; press "Delete" again and confirm with "Delete Contributor":
-     the row is removed; delete the "Anonymous" row the same way, its
-     dialog asking to remove "Anonymous" (Rules 3, 5).
-   - **The Section Editor removes an organization being edited**: as the
-     Journal Manager, open the "Edit" of "Mailless Org", type "Renamed
-     Org" as Organization Name and leave the panel open; in the second
-     browser, as the Section Editor, open the same submission's
-     "Contributors", press "Delete" on "Mailless Org" and confirm with
-     "Delete Contributor": the row is removed there (Rule 5).
-   - **"Save" on the removed organization**: back in the Journal
+     the row is removed (Rule 5).
+   - **The Section Editor removes a contributor being edited**: as the
+     Journal Manager, open the "Edit" of "Robin Vale", type "Renamed" as
+     Family Name and leave the panel open; in the second browser, as the
+     Section Editor, open the same submission's "Contributors", press
+     "Delete" on "Robin Vale" and confirm with "Delete Contributor": the
+     row is removed there (Rule 5).
+   - **"Save" on the removed contributor**: back in the Journal
      Manager's browser, press Save in the open panel: the notice "The
      requested resource was not found." shows, and the panel stays open
-     with "Renamed Org" as Organization Name; press "Close": the list
-     still shows "Mailless Org"; reload the page: the row is gone
-     (Rule 4).
+     with "Renamed" as Family Name; press "Close": the list still shows
+     "Robin Vale", whose own buttons now fail (⚠ [A45](#a45)), so press
+     none of them; reload the page: the row is gone (Rule 4).
    - **Nothing else happens**: no email arrived in the mail catcher from
      these saves, and the submission's Activity Log & Notes → History
      has no new entry (Side effects).
@@ -651,16 +636,16 @@ catcher's address.
 
 2. **Reorder and preview the display formats**
 
-   Given: Journal Manager, on the seeded journal, with a submitted
-   scratch submission and one added Person contributor, the two with
-   distinct family names.
+   Given: Journal Manager, on the seeded journal, with a published
+   scratch submission whose two contributors, the submitting author and
+   one added since, both hold "Author" and have distinct family names.
 
    - **Preview**: with no "Save Order" pressed yet on the submission,
      the list shows the submitting author first and the added
      contributor second; press "Preview": "List of Contributors"
      shows "Abbreviated" as the first contributor's family name plus
-     "et al.", and "Full" as both names, each followed by "(Author)" and
-     separated by a semicolon (Rules 6, 7).
+     "et al.", and "Full" as both names joined by a comma, with "(Author)"
+     once, after the second (Rules 6, 7).
    - **Save Order**: close it and press "Order": up/down arrows replace
      the row buttons and the "Primary Contact" badge; move the second
      contributor up and press "Save Order"; reload the page: the order
@@ -672,37 +657,42 @@ catcher's address.
      contributor, whose row the saved order put first, type "Dr. Ilse
      Moravec" as Preferred Public Name and press Save: the row reads
      "Dr. Ilse Moravec" in place of its given and family names; press
-     "Preview": "Full" and "Publication Lists" each open with "Dr. Ilse
-     Moravec (Author)", while "Abbreviated" still reads the added
-     contributor's family name plus "et al."; close it and press "Order": for assistive
-     technology the row's arrows are named "Increase position of Dr.
-     Ilse Moravec" and "Decrease position of Dr. Ilse Moravec"; press
-     "Cancel"; press "Delete" on the row: the dialog asks "Are you sure
-     you want to remove Dr. Ilse Moravec as a contributor? This action
-     can not be undone."; press "Cancel": the row stays; open its
-     "Edit": Given Name and Family Name still hold the contributor's
-     names; empty Preferred Public Name and press Save: the row reads
-     the given and family names again (Fields "Preferred Public Name";
-     Rules 3, 5, 6, 7).
+     "Preview": "Full" and "Publication Lists" each read "Dr. Ilse
+     Moravec, {submitting author} (Author)", while "Abbreviated" still
+     reads the added contributor's family name plus "et al."; close it
+     and press "Order": for assistive technology the row's arrows are
+     named "Increase position of Dr. Ilse Moravec" and "Decrease position
+     of Dr. Ilse Moravec"; press "Cancel"; press "Delete" on the row: the
+     dialog asks "Are you sure you want to remove Dr. Ilse Moravec as a
+     contributor? This action can not be undone."; press "Cancel": the
+     row stays; open its "Edit": Given Name and Family Name still hold
+     the contributor's names; empty Preferred Public Name and press Save:
+     the row reads the given and family names again (Fields "Preferred
+     Public Name"; Rules 3, 5, 6, 7).
    - **A new version**: open the first contributor's "Edit", under
      "Affiliations" type "Probe Institute", pick the typed text and press
-     "Add", then Save; press "Create New Version" in the Publication
-     area's side menu, offered whatever the version's state
-     (*[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*),
-     and press "Confirm" in its dialog unchanged: the new version's
-     "Contributors" lists the same rows in the saved order, each with its
-     "Author" badge, the "Primary Contact" badge on the submitting
-     author's row, and "Probe Institute" under "Affiliations" in the
-     first contributor's "Edit" (the row never shows it, [A1](#a1))
-     (Rule 1; Fields).
+     "Add", then Save; press "Create New Version", beside "Unpublish"
+     ("Unpost" on a preprint server;
+     *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*),
+     and answer "Are you sure you want to create a new version?" with
+     "Yes"; choose "Contributors" on the new version: it lists the same
+     rows in the saved order, each with its "Author" badge, the "Primary
+     Contact" badge on the submitting author's row, and "Probe Institute"
+     under "Affiliations" in the first contributor's "Edit" (the row
+     never shows it, ⚠ [A1](#a1)) (Rule 1; Fields).
+   - **The last institution removed**: in that "Edit" on the new version,
+     press "Remove institution" on "Probe Institute", behind its "Click to
+     edit or delete" button, and "Yes"; press Save, reload the page and
+     open "Edit" again: no institution is listed (Fields; Rule 4a).
    - **Control**: before "Save Order", the list showed the submitting
      author first and the added contributor second on every reload, and
      "Abbreviated" named their family name (Rule 6). <sup>s2</sup>
 
 3. **Move the primary contact**
 
-   Given: Journal Manager, on the seeded journal, with a submission with
-   two contributors.
+   Given: Journal Manager, on the seeded journal, with a submission in
+   Production, not published, with two contributors; on a journal it has
+   no issue yet and the journal has a published one.
 
    - **"Set Primary Contact"**: the submitting author's row carries
      "Primary Contact" and the other row offers "Set Primary Contact";
@@ -714,66 +704,64 @@ catcher's address.
    - **Deleting the primary contact**: delete that new primary contact:
      the remaining row still shows only "Set Primary Contact": the
      submission now has no primary contact, and nothing warned about it
-     (Rules 5, 10).
-   - **The publish dialog**: on a journal, press "Schedule For
-     Publication", the button in the Publication area's header beside
-     "Status: Unscheduled", and continue past "Review Publishing Details"
-     (its "Confirm" button) to the final window; on a press the same
-     button reads "Publish" and opens the "Schedule For Publication"
-     window at once, with no "Review Publishing Details" step. The window
-     reads "All publication requirements have been met." (on a press
-     followed by "Are you sure you want to make this catalog entry
-     public?"); the missing contact is never mentioned (⚠ [A2](#a2));
-     back out with "Close": the window's only other button is "Publish",
-     no Cancel. Nothing is published. On a journal the header's status
-     then reads "Unpublished" and the Activity Log holds a second
-     "Submission metadata updated" entry: the earlier "Confirm" recorded
-     the version choice, a save on the publication itself, so both are
-     expected, not a failure. On a preprint server the button reads
-     "Post" and opens "Post the preprint", which reads "All requirements
-     have been met." with no mention of the missing contact either; back
-     out with "Close" and nothing is posted. That window's own mechanics,
-     like the journal's and the press's, belong to
+     (⚠ [A2](#a2)) (Rules 5, 10).
+   - **The publish window**: on a journal, press "Schedule For
+     Publication" in the Publication area, choose the published issue in
+     "Select an issue to schedule for publication" and press "Save"; on a
+     press, press "Publish": the window "Schedule For Publication" reads
+     "All publication requirements have been met." (on a press followed by
+     "Are you sure you want to make this catalog entry public?"). On a
+     preprint server, press "Post": "Post the preprint" reads "All
+     requirements have been met." The missing contact is never mentioned
+     (⚠ [A2](#a2)). Close the window with its "Close": nothing is
+     published. The windows' own mechanics belong to
      *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*.
    - **The last contributor**: press "Delete" on the remaining row and
      confirm with "Delete Contributor": the emptied list shows "No items
      found." beneath the unchanged "Order", "Preview" and "Add
      Contributor" buttons, and "Preview"'s three formats show nothing
      (Rule 5).
-   - **Control**: the deletes wrote nothing: after the first delete the
-     Activity Log still held the move's one "Submission metadata updated"
-     entry, and the last delete added none: the count stays at the
-     publish step's two entries on a journal and at the move's one on a
-     press (Side effects). <sup>s3</sup>
+   - **Control**: the deletes wrote nothing: History counted as many
+     "Submission metadata updated" entries right after each delete as
+     right before it (Side effects). <sup>s3</sup>
 
 4. **Record affiliations, typed and registry-backed**
 
    Given: Journal Manager, on a scratch journal with a second submission
    language (ticked under "Submissions", and so under "Metadata", on its
-   "Languages" tab), editing a contributor of a scratch submission; a
-   registry search for "Simon Fraser University" finds that one
-   institution, in Canada, and the scenario's footnote says how to make
-   a registry search fail in three ways: too many requests, the service
-   unavailable, the service deprecated.
+   "Languages" tab), editing a contributor of a scratch submission in
+   English, whose Country is filled; a registry search for "Simon Fraser
+   University" or for "Université de Montréal" finds that one
+   institution, in Canada, and the install's own copy of the registry
+   holds the second; the scenario's footnote says how to make a registry
+   search fail in four ways: too many requests, the service unavailable,
+   the service deprecated, no connection.
 
-   - **A typed institution**: under "Affiliations", type "Probe
-     Institute" (four or more characters), pick the typed text from the
-     suggestions and press "Add": the institution joins the list, with
-     "Edit institution name" and "Remove institution" behind its
-     row-expander button ("Click to edit or delete") (Fields).
-   - **The per-language names**: "Edit institution name" opens one name
-     box per language, "Type the institution name in {language}", with a
-     "{count} of {total} languages completed" status; on this fresh
-     entry it reads "1 of 2 languages completed", the total counting the
-     journal's two languages ticked under "Metadata" (Fields).
+   - **A typed institution**: under "Affiliations", type "P": the box
+     already offers "P" itself, as a bare label; go on to "Probe
+     Institute", pick the typed text and press "Add": the institution
+     joins the list, with "Edit institution name" and "Remove
+     institution" behind its row-expander button ("Click to edit or
+     delete") (Fields).
+   - **Text left in the box**: type "Tabbed Institute" and press the Tab
+     key: the text now stands in the box as a picked entry with a cross
+     named "Remove Tabbed Institute", the box takes no typing, and "Add"
+     shows; press "Remove Tabbed Institute": the box takes text again.
+     Saved without "Add", the entry would be dropped (⚠ [A8](#a8))
+     (Fields).
+   - **The per-language names**: "Edit institution name" on "Probe
+     Institute" opens one name box per language, "Type the institution
+     name in {language}", with a "{count} of {total} languages completed"
+     status; on this fresh entry it reads "1 of 2 languages completed",
+     the total counting the journal's two languages ticked under
+     "Metadata" (Fields).
    - **An empty primary-language name**: clear the submission language's
      box and press Save: the save is refused with "Please provide
      affiliation name in the submission primary locale." under the
      field and "Please correct one error." at the foot, whose error list
-     a screen reader reads as "Go to Affiliations: [object Object]"
-     ([A7](#a7)); type "Probe Institute" back into the box (Fields).
-     Refused in "Add Contributor", Save would still add the contributor
-     ([A24](#a24)).
+     a screen reader reads wrongly (⚠ [A7](#a7)); type "Probe Institute"
+     back into the box (Fields). Refused in "Add Contributor", Save would
+     still add the contributor (⚠ [A24](#a24)).
    - **A registry-backed institution**: type "Simon Fraser University":
      its suggestion shows the name, "Canada", the ROR mark and a link to
      its registry record; pick it and press "Add": the entry joins the
@@ -781,10 +769,15 @@ catcher's address.
      or delete" button offers only "Remove institution" (Fields). Where
      the journal's server cannot fetch the record (Rule 16), "Add" also
      raises an "Error" dialog; close it with "OK" (⚠ [A5](#a5)).
-   - **Both saved**: Save the contributor and reopen "Edit": both
-     institutions are there, the registry-backed one by its link to the
-     registry record (Rule 4; Fields). Where the server could not fetch
-     the record, that row shows no name (⚠ [A5](#a5)).
+   - **A registry-backed institution the copy holds**: type "Université
+     de Montréal", pick its suggestion and press "Add": the entry joins
+     the list as "Université de Montréal" (Rule 16).
+   - **All saved**: Save the contributor and reopen "Edit": the three
+     institutions are there, in whatever order (⚠ [A40](#a40)): "Probe
+     Institute"; "Simon Fraser University" by its link to the registry
+     record, with no name where the server could not fetch the record
+     (⚠ [A5](#a5)); and the third, now under its name in the submission's
+     language, "University of Montreal" (Rules 4, 16; Fields).
    - **A refused "Edit" saves nothing**: in the reopened "Edit", open
      "Edit institution name" on "Probe Institute", clear the submission
      language's box and press Save: the save is refused with
@@ -792,105 +785,127 @@ catcher's address.
      under the field; press "Close" and reload the page: the
      contributor's "Edit" lists "Probe Institute" as before, its
      submission-language box reading "Probe Institute" (Fields; Rule 4).
-   - **Removing one**: press "Remove institution" on "Probe Institute":
-     "Are you sure?" asks "The affiliation Probe Institute will be
-     deleted."; "Yes" removes it (Fields).
+   - **Removing one**: close "Edit" and open it again; press "Remove
+     institution" on "Probe Institute": "Are you sure?" asks "The
+     affiliation Probe Institute will be deleted."; "Yes" removes it
+     (Fields).
    - **A failed registry search**: in the same "Edit", with the registry
      failing for too many requests, paste "Busy Institute" into the
      search box under "Affiliations": an "ROR API Error" dialog reads
      "Too many requests have been sent to the ROR API. Please wait a
      moment before continuing to search."; press "OK": "Busy Institute"
-     is left picked under "Selected" and the search box is disabled;
-     press "Remove Busy Institute": the search box takes text again.
-     Registry suggestions stay off until the panel is closed and
-     reopened (⚠ [A11](#a11)), so press "Close" and reopen the
-     contributor's "Edit" before each of the other two failures: with
-     the service unavailable, "Down Institute" brings "The ROR API
-     service is currently unavailable. Please refresh the page or try
-     again later."; with the service deprecated, "Gone Institute" brings
-     "The ROR API service in this installation is deprecated. Please
-     contact your system administrator."; each is dismissed with "OK",
-     leaves its text under "Selected" with the search box disabled, and
-     is removed with its own "Remove {text}" (Fields). Press "Close".
-   - **Control**: the second language's name box stayed empty throughout
-     and no save was refused for it: only the submission language's copy
-     is ever required (Fields). <sup>s4</sup>
+     is left picked in the box, which takes no typing; press "Remove Busy
+     Institute": the box takes text again. Registry suggestions stay off
+     until the panel is closed and reopened (⚠ [A11](#a11)), so press
+     "Close" and reopen the contributor's "Edit" before each of the other
+     failures: with the service unavailable, "Down Institute" brings "The
+     ROR API service is currently unavailable. Please refresh the page or
+     try again later."; with the service deprecated, "Gone Institute"
+     brings "The ROR API service in this installation is deprecated.
+     Please contact your system administrator."; each is dismissed with
+     "OK", leaves its text picked in the box, and is removed with its own
+     "Remove {text}" (Fields).
+   - **No connection to the registry**: "Close" and reopen "Edit" once
+     more and, with no connection, paste "Lost Institute": a dialog titled
+     "Error" reads "An unexpected error has occurred. Please reload the
+     page and try again."; "OK" leaves "Lost Institute" picked in the box,
+     and "Remove Lost Institute" frees it (Fields). Press "Close".
+   - **Control**: the second language's name box of "Probe Institute"
+     stayed empty throughout and no save was refused for it: only the
+     submission language's copy is ever required (Fields). <sup>s4</sup>
 
 5. **Manage the journal's contributor roles**
 
-   Given: Journal Manager, on a scratch journal with a scratch submission
-   whose contributor holds the "Author" role and to which a Section
-   Editor is assigned.
+   Given: Journal Manager, on a scratch journal with the roles it was
+   created with and a scratch submission to which a Section Editor is
+   assigned; the submission's one contributor, its submitting author,
+   holds the "Author" role, and is the journal's only user with it; no
+   user holds "Translator" ("Reader" on a preprint server).
 
-   - **The Contributor Roles screen**: Settings → Workflow → Submission →
-     "Contributor Roles": the table lists "Author" (AUTHOR) and
-     "Translator" (TRANSLATOR); on a press it also lists "Chapter Author"
-     and "Volume editor" (Rule 11).
-   - **The assigned Section Editor**: copy the screen's address from the
-     browser's address bar, sign in as the Section Editor and open that
-     address: the access-denied page shows, not the table (Actors row
-     4); sign in as the Journal Manager again.
-   - **Add Role**: press "Add Role", pick identifier EDITOR, type
-     "Handling editor" as the Role Name in every language ("Fill name in
-     all of the languages.") and Save: "Contributor role saved" appears
-     and the row appears (Rule 12; Fields).
-   - **"Edit Role"**: open "Edit" behind the new row's "…" menu: the Role
-     Identifier drop-down offers only EDITOR, the role's own identifier
-     (Rule 12; Fields).
-   - **The role in use**: on the submission, edit the contributor and
-     tick "Handling editor": its badge joins the row; back on the
-     settings screen, "Delete Role" on the new role now refuses after the
-     type-to-confirm, with a modal "Error" dialog: "One or more
-     contributors are using this role. Change the role to another before
-     delete."; "OK" returns to the list with the role still there
-     (Rule 13).
-   - **The deletion**: untick the role on the contributor, then delete
-     the role again: type "EDITOR" into the confirm box; the confirm
-     button, labeled with the warning question "Are you sure you wish to
-     delete this item? This action cannot be undone." ([A12](#a12)),
-     enables only on an exact match; the dialog "Role Deleted" confirms
-     (Rule 13).
-   - **The last AUTHOR role**: try "Delete Role" on "Author": while the
-     submission's contributor still holds the "Author" role, the same
-     in-use "Error" dialog refuses again; with both refusals applicable,
-     the in-use one is shown (Rule 13); move the contributor off the
-     role: tick "Translator", untick "Author", Save; on a press also
-     delete "Chapter Author" the same way, leaving "Author" the last
-     AUTHOR-identifier role: "Chapter Author" shares the identifier
-     AUTHOR, so its dialog also asks for "AUTHOR", and the role deleted
-     is the one whose row's "…" menu was opened; try once more: the
-     "Error" dialog now reads "Last AUTHOR role cannot be deleted."
-     (Rule 13).
-   - **Control**: the new role, once no contributor held it, went through
-     the same dialog to "Role Deleted": the refusals are the held role's
-     and the last AUTHOR role's alone (Rule 13). <sup>s5</sup>
+   - **The roles on offer**: open the contributor's "Edit":
+     "Contributor's role" has one radio button per role whose "Permission
+     level" is "Author" on Settings › Users & Roles › "Roles": "Author"
+     and "Translator" on a journal; "Author", "Volume editor", "Chapter
+     Author" and "Translator" on a press. "Author" is chosen. On a
+     preprint server, whose one such role is "Author", the form has no
+     "Contributor's role" (Rule 11; Fields). Press "Close".
+   - **The assigned Section Editor**: open Settings › Users & Roles ›
+     "Roles", copy its address from the browser's address bar, sign in as
+     the Section Editor and open that address: the access-denied page
+     shows, not the roles (Actors row 4); sign in as the Journal Manager
+     again.
+   - **"Create New Role"**: on "Roles", press "Create New Role", choose
+     "Author" as "Permission level", type "Guest author" as "Role Name"
+     and "GA" as "Abbreviation", leave "Show role title in contributor
+     list" unticked, as it opens, and press "OK"; open the contributor's
+     "Edit": "Contributor's role" now has "Guest author" as one more
+     choice, and a preprint server's form now has the field, with "Author"
+     and "Guest author" (Rules 11, 12; Fields).
+   - **The role on a contributor**: choose "Guest author", pick "Canada"
+     as Country if that box is empty (⚠ [A16](#a16)) and press Save: the
+     row's badge reads "Guest author"; press "Preview": "Full" reads the
+     contributor's name with no parentheses (Rules 3, 7, 11).
+   - **Renamed, with its title shown**: on "Roles", press the "Settings"
+     arrow at the start of the "Guest author" row, then "Edit"; type
+     "Invited author" as "Role Name", tick "Show role title in contributor
+     list" and press "OK"; open the submission's "Contributors" again: the
+     badge reads "Invited author", and "Preview"'s "Full" reads the name
+     followed by "(Invited author)" (Rules 7, 11, 12).
+   - **Two roles that cannot be removed**: on "Roles", press the
+     "Settings" arrow of the "Author" row, "Remove", then "OK": the notice
+     reads "Can't remove Author role. Currently 1 user(s) is/are assigned
+     to it."; do the same on "Translator": the notice reads "The role
+     Translator is a default one and can't be removed." (on a preprint
+     server use "Reader", whose notice names it); both rows are still
+     listed (Rule 13).
+   - **The contributor moved off the role**: in the contributor's "Edit",
+     choose "Author" and press Save: the badge reads "Author" (Rules 3,
+     13).
+   - **"Remove"**: on "Roles", press "Remove" on "Invited author": the
+     question reads "You are about to remove this role from this context.
+     This operation will also delete related settings and all the users
+     assignments to this role. Do you want to continue?"; press "OK": the
+     notice reads "Invited author role removed." and the row is gone; open
+     the submission's "Contributors" again: the contributor is still
+     listed, with the "Author" badge, and "Edit" no longer offers "Invited
+     author" (on a preprint server the field is absent again) (Rules 11,
+     13; Fields).
+   - **Control**: the role the journal had added itself, held by no user,
+     went through the same "Remove" and "OK" that refused "Author" and
+     "Translator" (Rule 13). <sup>s5</sup>
 
 6. **Readers see the contributors**
 
    Given: Reader, on the seeded journal, with a published item with two
-   contributors, the first with a typed affiliation, a Bio Statement,
-   two roles and the CRediT role "Conceptualization" at the degree
-   "Lead"; on a press, also a second published book with five
-   contributors, one with an affiliation.
+   contributors: the first, its submitting author, an "Author" with the
+   typed affiliation "Probe Institute" and a Bio Statement; the second a
+   "Translator" on a journal or press and an "Author" on a preprint
+   server, with the registry-backed affiliation "University of Montreal";
+   on a press, also a second published book with five contributors, one
+   with an affiliation.
 
    - **The landing page**: open the landing page: the authors block
-     credits both in list order: names, the affiliation name, each
-     contributor's role names, and the first contributor's CRediT role
-     with its degree (Rule 14; Fields).
+     credits both in list order, each by name and affiliation name; on a
+     journal each also has the role name, "Author" and "Translator",
+     while a book page and a preprint page print no role; the ROR mark
+     beside "University of Montreal" links to its registry record (⚠
+     [A9](#a9)) (Rules 14, 16).
    - **"Author Biography"**: an "Author Biography" section shows
-     "{name}, {affiliation}" above the statement, headed in the singular
-     because only one contributor has a Bio Statement (Rule 14).
+     "{name}, Probe Institute" above the first contributor's statement,
+     headed in the singular because only one contributor has a Bio
+     Statement (Rule 14).
    - **A listing**: a listing page naming the item (an issue's table of
      contents, a press's catalog list, the preprint server's archive)
-     shows the author line as names with roles in parentheses (Rule 15).
+     shows the author line with roles in parentheses: "{first} (Author);
+     {second} (Translator)", and on a preprint server "{first}, {second}
+     (Author)" (Rules 7, 15).
    - **No contact mark**: neither the landing page nor the listing marks
      either contributor as the primary contact (Rule 10).
    - **A book with five contributors**: on a press, open the second
      book's page: with five or more contributors the credits compact to
      a single flowed line joined by semicolons, the affiliated
      contributor as "{name}, {affiliation}" and the others by name
-     alone, with no ROR marks, ORCID icons or role names
-     ([OMP1](#omp1)) (Rule 14).
+     alone, with no ROR marks or ORCID icons ([OMP1](#omp1)) (Rule 14).
    - **Control**: in the workflow, the item's "Contributors" list shows
      the "Primary Contact" badge on the submitting author's row, the
      choice readers never see (Rules 3, 10). <sup>s6</sup>
@@ -898,7 +913,9 @@ catcher's address.
 7. **Keep a contributor out of publication lists**
 
    Given: Journal Manager, then Reader, on the seeded journal, with
-   scenario 6's published item and its two contributors.
+   scenario 6's published item and its two contributors; on a press the
+   book is also in a series and a category and marked as a new release,
+   and the home page shows new releases.
 
    - **"Save" with nothing changed**: open the first contributor's
      "Edit" and press Save without changing anything: after a reload
@@ -907,11 +924,15 @@ catcher's address.
    - **The untick**: edit the second of the two contributors, untick
      "Include this contributor when identifying authors in lists of
      publications." and Save: "Preview" now omits them from the
-     "Publication Lists" row, while "Full" keeps them (Rule 8; Fields).
+     "Publication Lists" row, which reads "{first} (Author)", while
+     "Full" keeps them (Rule 8; Fields).
    - **The reader pages**: on the published item, the landing page still
      credits both; a press's catalog list drops the unticked
      contributor, while a journal's and a preprint server's listings
      still show them (⚠ [A3](#a3)) (Rules 8, 14, 15).
+   - **A press's other listings** {OMP}: the home page, the new releases
+     page, the series page and the category page name the first
+     contributor and not the unticked one (Rule 8).
    - **"Abbreviated" ignores the tick**: re-tick the second contributor,
      untick the first the same way and Save: "Publication Lists" now
      omits the first, while "Abbreviated" still reads the first
@@ -949,29 +970,40 @@ catcher's address.
 9. **The read-only list**
 
    Given: Author, on the seeded journal, with the Author's own submitted
-   scratch submission carrying a second contributor, and a second, not
-   yet submitted draft of the same Author; then a Guest Editor and a
-   Copyeditor, both assigned to a published scratch submission on a
-   scratch journal at the install defaults.
+   scratch submission carrying a second contributor, a second, not yet
+   submitted draft of the same Author and, on a preprint server, a posted
+   preprint of theirs; a Section Editor not assigned to the draft; then,
+   on a scratch journal at the install defaults, a Guest Editor {OJS}, a
+   Copyeditor and a second Journal Manager, the last assigned as
+   Copyeditor too, on a scratch submission published from Copyediting,
+   and a third Journal Manager with a submission of their own, on which
+   they are the Author alone {OJS OMP}.
 
    - **The Author's list**: open your own submission's Publication area,
-     then "Contributors": the rows show names and role badges, and the
-     "Preview" button is there; "Order", "Add Contributor", "Set Primary
-     Contact", "Edit" and "Delete" are absent, and no row carries the
-     "Primary Contact" badge, so the primary contact cannot be told
-     apart (⚠ [A6](#a6)) (Rule 9; Actors row 2).
+     then "Contributors": on a journal or press the rows show names and
+     role badges, and the "Preview" button is there; "Order", "Add
+     Contributor", "Set Primary Contact", "Edit" and "Delete" are absent,
+     and no row carries the "Primary Contact" badge, so the primary
+     contact cannot be told apart (⚠ [A6](#a6)) (Rule 9; Actors row 2).
    - **Preview**: press "Preview": "List of Contributors" opens with its
      "Abbreviated", "Publication Lists" and "Full" rows (Rule 7).
-   - **The wizard's Contributors step**: open the draft in the submission
-     wizard and go to its Contributors step: the same list, with
-     "Order", "Preview" and "Add Contributor" above the rows and "Edit"
-     and "Delete" on the row, editable as always there (Actors row 3;
-     Cross-feature interactions).
    - **A preprint server**: on a preprint server the submitting author's
      list on their own not-yet-posted preprint carries the full controls
      instead: "Order", "Preview" and "Add Contributor" above the rows,
      and "Primary Contact" or "Set Primary Contact", "Edit" and "Delete"
-     on each row ([OPS1](#ops1)) (Actors row 2).
+     on each row ([OPS1](#ops1)); on their posted preprint the list reads
+     "This version has been posted and can not be edited." above the rows,
+     which have "Preview" alone (Actors row 2; Rule 9).
+   - **The wizard's Contributors step**: open the draft in the submission
+     wizard and go to its Contributors step: the list, headed "List of
+     Contributors", has "Order", "Preview" and "Add Contributor" above
+     the rows and "Edit" and "Delete" on the row, editable as always
+     there (Actors row 3; Cross-feature interactions).
+   - **A Journal Manager on the draft**: copy the draft's address from the
+     Author's browser and open it as the Journal Manager: the
+     Contributors step has the same controls (Actors row 3).
+   - **A Section Editor on the draft**: open the same address as the
+     Section Editor: the access-denied page shows (Actors row 3).
    - **An assigned Guest Editor, on a journal**: signed in as the Guest
      Editor, open the published submission's workflow, then the
      Publication area, then "Contributors": the rows show names and
@@ -983,6 +1015,13 @@ catcher's address.
      Copyeditor, the same published submission's "Contributors" shows
      the same: the rows with their role badges and "Preview" alone, no
      "Primary Contact" badge (Rule 9).
+   - **A Journal Manager who is its Copyeditor** {OJS OMP}: signed in as
+     the second Journal Manager, the same page shows the same, "Preview"
+     alone (Actors row 2).
+   - **A Journal Manager who is only its Author** {OJS OMP}: signed in as
+     the third Journal Manager, open your own submission from
+     *[My Submissions](U22-my-submissions.md)*, then "Contributors": the
+     Author's list, "Preview" alone (Actors row 2).
    - **Control**: the Journal Manager's "Contributors" on the Author's
      submission shows "Order", "Preview" and "Add Contributor" above the
      rows, and each row's "Primary Contact" or "Set Primary Contact",
@@ -993,36 +1032,42 @@ App-specific:
 10. **An Edited Volume credits its volume editors** {OMP}
 
     Given: Reader, on the seeded press, with a published Edited Volume
-    with two contributors, the second holding the "Volume editor" role
-    alone.
+    with three contributors: the submitting author, holding "Author"; a
+    second, holding "Author", whose "Volume Editor" box was ticked in the
+    submission wizard; and a third, holding the role "Volume editor",
+    whose box was not.
 
-    - **The book page**: open the catalog's book page: it credits the
-      volume editor in place of the contributor list, the name suffixed
-      "(ed)", with the role name "Volume editor"; the first contributor
-      is not credited there (Rule 14; [OMP2](#omp2)).
+    - **The book page**: open the catalog's book page: in place of the
+      contributor list it credits the second contributor alone, the name
+      suffixed "(ed)", with no role name; the submitting author and the
+      third contributor are not credited there, holding the role "Volume
+      editor" not counting (Rule 14; [OMP2](#omp2)).
     - **The catalog list**: the catalog list's line for the volume keeps
-      the full contributor list: both names, each with its roles in
-      parentheses (Rule 15; [OMP2](#omp2)).
+      the full contributor list: "{first}, {second} (Author); {third}
+      (Volume editor)" (Rules 7, 15; [OMP2](#omp2)).
     - **Control**: scenario 6's two-contributor monograph's book page
       credits every contributor in list order (Rule 14). <sup>s10</sup>
 
-11. **The reviewer's browser never receives the contributor list** {OJS OMP}
+11. **An anonymous reviewer is shown no authors** {OJS OMP}
 
     Given: Reviewer, on a scratch journal at the install defaults, whose
     review type keeps the authors' identity from the reviewer ("Anonymous
     Reviewer/Anonymous Author"), with a submission in review and the
     Reviewer's accepted request on it; a second scratch journal whose
-    default review type is "Open", seeded the same way.
+    default review type is "Anonymous Reviewer/Disclosed Author", seeded
+    the same way.
 
     - **The anonymous assignment**: open the request from the reviewer
-      dashboard and read the data the page fetched (the browser's own
-      network view): the contributor list is withheld, so the data
-      carries no contributor; the reviewer's screens are not read here:
-      what they show of authorship belongs to the review features
-      (Rule 17).
-    - **Control**: on the open assignment the same data carries the full
-      contributor list (Rule 17). A preprint server installs no review
-      stage, so the scenario has no end there. <sup>s11</sup>
+      dashboard, go to its "1. Request" step and press "View All
+      Submission Details": the window shows the title with no authors
+      under it (Rule 17).
+    - **What the browser received**: read the data the page and that
+      window fetched (the browser's own network view): nothing in it
+      names a contributor (Rule 17).
+    - **Control**: on the second journal's assignment, "View All
+      Submission Details" shows the authors under the title, with their
+      roles (Rule 17). A preprint server installs no review stage, so
+      the scenario has no end there. <sup>s11</sup>
 
 Common to every application:
 
@@ -1030,41 +1075,42 @@ Common to every application:
 
     Given: Journal Manager, on the seeded journal, with a scratch
     submission whose second contributor, "Robin Okafor", has the email
-    "robin@example.test", the country "Canada" and the typed
-    institution "Probe Institute".
+    "robin@example.test", the country "Canada", the role "Author" and the
+    typed institution "Probe Institute".
 
     - **An edit that resends the affiliations**: a program using the
       Journal Manager's API key (*[User profile](U03-user-profile.md)*)
-      sends, as the footnote shows, an edit of "Robin Okafor" that names
-      the contributor type `PERSON` and carries "Dana" as the given name
-      and the affiliations as it read them; reload the "Contributors"
-      page: the row reads "Dana Okafor", and its "Edit" still shows
-      "robin@example.test", "Canada" and "Probe Institute" under
-      "Affiliations" (Rule 4a).
+      sends, as the footnote shows, an edit of "Robin Okafor" that
+      carries "Dana" as the given name and the affiliations as it read
+      them; reload the "Contributors" page: the row reads "Dana Okafor",
+      and its "Edit" still shows "robin@example.test", "Canada" and
+      "Probe Institute" under "Affiliations" (Rule 4a).
     - **An edit of the given name alone**: the program sends an edit
-      that names the type `PERSON` and carries only "Kim" as the given
-      name: after a reload the row reads "Kim Okafor", and its "Edit"
-      still shows "robin@example.test", "Canada" and "Probe Institute"
-      (Rule 4a "Fields left out").
-    - **The type left out**: the program sends an edit that names no
-      type and carries only "Lee" as the given name: its answer is a
-      success; after a reload the row reads "Lee Okafor", and its
-      "Edit" still has "Person" chosen under "Contributor Type" and
-      shows "robin@example.test", "Canada" and "Probe Institute" (Rule 4a
-      "The contributor type left out").
-    - **The email sent empty**: the program sends an edit that
-      names the type `PERSON` and carries an empty email: its answer
-      refuses it with "This field is required." for the email; after a
-      reload the row still reads "Lee Okafor" and its "Edit" still shows
-      "robin@example.test" and "Canada" (Rule 4a "An email sent empty").
-    - **The type sent empty**: the program sends an edit with the
-      contributor type empty and "kim@example.test" as the email: its
-      answer refuses it with "This field is required." for the
-      contributor type; after a reload the row still reads "Lee Okafor"
-      and its "Edit" still shows "robin@example.test" (Rule 4a).
-    - **Control**: the same edit naming the type `PERSON` goes through:
-      after a reload the contributor's "Edit" shows "kim@example.test",
-      and the row still reads "Lee Okafor" (Rule 4a). <sup>s12</sup>
+      that carries only "Kim" as the given name: after a reload the row
+      reads "Kim Okafor", and its "Edit" still shows
+      "robin@example.test", "Canada" and "Probe Institute" (Rule 4a
+      "Fields left out").
+    - **The email sent empty**: the program sends an edit that carries
+      an empty email: its answer refuses it for the email with "This is
+      not a valid string.", "This is not a valid email address." and
+      "This field is required."; after a reload the row still reads "Kim
+      Okafor" and its "Edit" still shows "robin@example.test" and
+      "Canada" (Rule 4a "An email sent empty").
+    - **A role that is not Author-level**: the program sends an edit that
+      names the journal's role "Copyeditor" ("Moderator" on a preprint
+      server) and carries "kim@example.test" as the email: its answer
+      refuses it with "Missing or invalid user group!"; after a reload
+      the row still has the "Author" badge and its "Edit" still shows
+      "robin@example.test" (Rule 4a "A role that is not Author-level").
+    - **The affiliations sent as an empty list**: the program sends an
+      edit that carries only an empty list of affiliations: after a
+      reload the contributor's "Edit" lists no institution, and still
+      shows "robin@example.test" and "Canada" (Rule 4a "Fields left
+      out").
+    - **Control**: the refused role edit goes through once it names the
+      role "Author": after a reload the contributor's "Edit" shows
+      "kim@example.test", and the row still reads "Kim Okafor" (Rule
+      4a). <sup>s12</sup>
 
 13. **Role names in the reader's language**
 
@@ -1078,144 +1124,162 @@ Common to every application:
     - **The French pages before**: browse in French (the address with
       "fr_CA" after the journal's path,
       [Languages & locales](U57-languages-and-locales.md#language-addresses))
-      and open the item's landing page: the contributor is credited with
-      the role name "Author"; the item's listing (an issue's table of
-      contents, a press's catalog, a preprint server's archive) reads the
-      contributor's name followed by "(Author)"; in English the two pages
-      read the same (Rule 15a; [A21](#a21)).
+      and open the item's listing (an issue's table of contents, a
+      press's catalog, a preprint server's archive): it reads the
+      contributor's name followed by "(Auteur-e)"; on a journal the
+      item's landing page credits the contributor with the role name
+      "Auteur-e", while a book page and a preprint page print no role; in
+      English the role reads "Author" in the same places (Rules 11, 14,
+      15a).
     - **"Add Contributor" with French under "Forms" alone**: as the
       Journal Manager, open the second submission's workflow, then the
       Publication area, then "Contributors", and press "Add
-      Contributor": with "Person" chosen, type "Claire" as Given Name and
-      "claire@example.test" as Email, pick "Canada" as Country, tick
-      "Author" and press Save: the panel closes and the row shows
-      "Claire" with an "Author" badge; press "Add Contributor" again,
-      choose "Organization or group", type "Forms Org" as Organization
-      Name and "org@example.test" as Email, pick "Canada", tick "Author"
-      and press Save: the panel closes and the row shows "Forms Org"
-      with an "Author" badge; press "Add Contributor" once more and
-      choose "Anonymous", leave Email and Country empty, tick "Author"
-      and press Save: the panel closes and the row is titled "Anonymous" with an "Author" badge;
-      reload the page: the list reads the submitting author first, then
-      "Claire", "Forms Org" and "Anonymous", each of the three with its
-      "Author" badge (Settings "A 'Forms' language not ticked under
-      'Metadata'"; Fields "Contributor Type"; Rules 3, 4, 6).
-    - **"Edit Role"**: as the Journal Manager, on Settings → Workflow →
-      Submission → "Contributor Roles", open "Edit" behind the "Author"
-      row's "…" menu: the "Role Name" box shows "Author", with "1/2
-      languages completed" under it; press "French" at the top of the
-      window: the box "Role Name in French" shows, empty, with "1/2
-      languages completed" under it (Fields "Role Name"; [A21](#a21)).
-    - **"Close"**: type "Auteur-e" in "Role Name in French" and press
-      "Close" at the top of the window: it shuts at once, with no
-      question; reload the page, open the "Author" row's "Edit" again
-      and press "French": "Role Name in French" is empty, nothing saved.
-      Reopened before the reload, the window would still hold the typed
-      name ([A22](#a22)) (Rule 12).
-    - **The French name saved**: type "Auteur-e" in "Role Name in
-      French" and press Save: "Contributor role saved" appears (Rule 12).
-    - **A Preferred Public Name saved in English alone**: as the Journal
-      Manager, open the published submission's workflow, then the
-      Publication area, then "Contributors", and open the contributor's
-      "Edit": type "Dr. Ilse Moravec" as Preferred Public Name, pick
-      "Canada" as Country if that box is empty (⚠ [A16](#a16)) and press
-      Save: the row reads "Dr. Ilse Moravec" in place of the given and
-      family names; open the same page in French (its address with
-      "fr_CA" in place of "en" after the journal's path): the row reads
-      the given and family names (Fields "Preferred Public Name";
-      Rule 3).
-    - **The French pages after**: browsing in French, reload the landing
-      page: the contributor is credited by the given and family names,
-      with the role name "Auteur-e", and the listing reads the given and
-      family names followed by "(Auteur-e)" (Fields "Preferred Public
-      Name"; Rules 14, 15, 15a).
-    - **Control**: in English, reload the two pages: the landing page
-      credits "Dr. Ilse Moravec", with the role name still "Author", and
-      the listing reads "Dr. Ilse Moravec (Author)" (Fields "Preferred
-      Public Name"; Rules 14, 15, 15a). <sup>s13</sup>
+      Contributor": type "Claire" as Given Name and "claire@example.test"
+      as Email, pick "Canada" as Country, choose "Author" (a preprint
+      server has no such field) and press Save: the panel closes and the
+      row shows "Claire" with an "Author" badge; reload the page: the
+      list reads the submitting author first, then "Claire" (Settings "A
+      'Forms' language not ticked under 'Metadata'"; Rules 3, 4, 6).
+    - **The role's French name changed**: on Settings › Users & Roles ›
+      "Roles", press the "Settings" arrow at the start of the "Author"
+      row, then "Edit": "Role Name" reads "Author" in English and
+      "Auteur-e" in French; type "Autrice" in the French box and press
+      "OK" (Rules 11, 12).
+    - **A role named in English alone**: press "Create New Role", choose
+      "Author" as "Permission level", type "Guest author" as "Role Name"
+      and "GA" as "Abbreviation" in English alone, tick "Show role title
+      in contributor list" and press "OK"; on the published submission's
+      "Contributors", press "Add Contributor", type "Noor" as Given Name,
+      "Haddad" as Family Name and "noor@example.test" as Email, pick
+      "Canada", choose "Guest author" by its name, whichever role stands
+      chosen (⚠ [A43](#a43)), and press Save: the row "Noor Haddad" has
+      the badge "Guest author" (Rules 3, 12).
+    - **A Preferred Public Name saved in English alone**: open the
+      submitting author's "Edit" in the same list: type "Dr. Ilse
+      Moravec" as Preferred Public Name, pick "Canada" as Country if that
+      box is empty (⚠ [A16](#a16)) and press Save: the row reads "Dr.
+      Ilse Moravec" in place of the given and family names; open the same
+      page in French (its address with "fr_CA" in place of "en" after the
+      journal's path): the row reads the given and family names (Fields
+      "Preferred Public Name"; Rule 3).
+    - **The French pages after**: browsing in French, reload the listing:
+      it reads the submitting author's given and family names followed by
+      "(Autrice)", then "Noor Haddad (Guest author)", the role with no
+      French name read in English; on a journal the landing page credits
+      the two the same way, with "Autrice" and "Guest author" (Fields
+      "Preferred Public Name"; Rules 12, 14, 15, 15a).
+    - **Control**: in English, reload the listing: it reads "Dr. Ilse
+      Moravec (Author); Noor Haddad (Guest author)", and on a journal the
+      landing page credits "Dr. Ilse Moravec" with the role name still
+      "Author" (Fields "Preferred Public Name"; Rules 14, 15, 15a).
+      <sup>s13</sup>
+
+14. **A submission in a language the author's profile lacks**
+
+    Given: Author, "Quilla Brandt", whose profile has the name and the
+    affiliation "Quayside Harbour Institute" in English alone, on a
+    scratch journal that takes submissions in English and French and
+    shows its screens in both; a Journal Manager; and a submitted scratch
+    submission in English, with no text in French.
+
+    - **The contributor in English screens**: as the Author, open "Make a
+      Submission", choose "French (Canada)" as the submission language,
+      type "Essai" as the title, on a press choose "Monograph", tick any
+      confirmation box offered and press "Begin Submission"; go to the
+      Contributors step: the row reads "Quilla Brandt" (Cross-feature
+      interactions).
+    - **The same row in French screens**: open the same address with
+      "fr_CA" in place of "en" after the journal's path: the row reads
+      "Quilla" (Cross-feature interactions).
+    - **The copied institution**: back in English, open the row's "Edit":
+      "Quayside Harbour Institute" is listed under "Affiliations" with
+      "All translations available", and "Edit institution name" opens a
+      box for French and one for English, both reading "Quayside Harbour
+      Institute"; press "Close" (Cross-feature interactions; Fields
+      "Affiliations").
+    - **French unticked under "Metadata"**: as the Journal Manager, on
+      Settings › Website › "Setup" › "Languages", untick French under
+      "Metadata" in "Submission Languages"; open the Author's draft at
+      its Contributors step and open the row's "Edit": pick "Canada" as
+      Country if that box is empty (⚠ [A16](#a16)), type "Fresh
+      Institute" under "Affiliations", pick the typed text and press
+      "Add": it reads "1 of 2 languages completed", and "Edit institution
+      name" opens a box for French, the language the submission is
+      written in, and one for English; press Save: the panel closes
+      (Fields "Affiliations"; Actors row 3).
+    - **Control**: in the workflow of the submission in English, open its
+      contributor's "Edit", type "Fresh Institute" under "Affiliations",
+      pick it and press "Add": it reads "All translations available", and
+      "Edit institution name" opens the English box alone (Fields
+      "Affiliations"). <sup>s14</sup>
+
+App-specific:
+
+15. **The "CRediT Plugin"'s roles** {OJS OPS}
+
+    Given: Journal Manager, then Reader, on a scratch journal with a
+    published scratch submission and its contributor, the "CRediT Plugin"
+    unticked, as on every new journal.
+
+    - **The plugin ticked**: on Settings › Website › "Plugins", tick
+      "CRediT Plugin" under "Generic Plugins"; open the contributor's
+      "Edit": "CRediT Roles" is last in the form, with fourteen
+      checkboxes under "Please select the contributor's roles according to
+      the NISO CRediT list." (Fields "CRediT Roles"; Settings).
+    - **A role ticked**: tick "Conceptualization", pick "Canada" as
+      Country if that box is empty (⚠ [A16](#a16)) and press Save; as the
+      Reader, open the landing page: the contributor is credited without
+      "Conceptualization" (Settings).
+    - **The plugin's own setting**: as the Journal Manager, open the
+      plugin's "Settings", tick "Show CRediT roles by author names on
+      article landing pages." and press "Save"; as the Reader, reload the
+      landing page: "Conceptualization" stands under the contributor's
+      name (Settings; Rule 14).
+    - **The plugin unticked**: untick "CRediT Plugin": the contributor's
+      "Edit" has no "CRediT Roles" (Settings).
+    - **The plugin ticked again**: tick it: "CRediT Roles" is back, with
+      "Conceptualization" still ticked (Settings).
+    - **Control**: before the plugin was first ticked, the same
+      contributor's "Edit" had no "CRediT Roles" (Settings; Fields). A
+      press has no such plugin, so the scenario has no end there.
+      <sup>s15</sup>
 
 ## Coverage
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - {OJS OMP} "Contributors" there for an assigned Copyeditor at
-    Copyediting and not at Submission (Rule 2; Actors row 1)
-    [other 2026-12-30]
-  - a Journal Manager assigned as the submission's Copyeditor {OJS OMP},
-    or only its Author, who has that role's list (Actors row 2)
-    [other 2026-12-30]
-  - the Author's list still read-only after "Unpublish" ("Unpost"), and
-    editable again once "Permissions" is ticked (Actors row 2)
-    [other 2026-12-30]
-  - a Journal Manager with every control on the Contributors step of an
-    Author's unfinished draft, and a Section Editor refused there
-    (Actors row 3) [other 2026-12-30]
-  - a Given Name of spaces alone refused by the server, with the page
-    notice (Fields) [other 2026-12-30]
-  - a "Homepage URL" without its "https://" refused, and one with
-    "http://" saved (Fields) [other 2026-12-30]
-  - the institution box offering the typed text from the first letter,
-    and text left in it by Tab standing as a picked entry (Fields
-    "Affiliations") [other 2026-12-30]
-  - a typed institution's name box and total for a language unticked
-    under "Metadata" in which the submission has its title, the
-    contributor saving (Fields "Affiliations"; Settings)
-    [other 2026-12-30]
-  - a registry search that fails in another way, such as no connection,
-    with the plain "Error" window (Fields "Affiliations")
-    [other 2026-12-30]
-  - {OJS OPS} the "CRediT Plugin": the field once it is ticked, the
-    landing page's roles once its own setting is, and the ticks kept
-    while it is off (Fields "CRediT Roles"; Settings; Rule 14)
-    [other 2026-12-30]
-  - the Escape key doing nothing from "Bio Statement" and only emptying
-    a filled institution search box at the first press; a click beside
-    the panel, a reload and the browser's Back shutting it with no
-    question (Rule 4) [other 2026-12-30]
-  - the last institution removed in "Edit" and gone after "Save" (Rule
-    4a) [other 2026-12-30]
-  - {OJS OPS} a contributor whose verification has been requested, sent
-    back by a program as read and saved (Rule 4a) [other 2026-12-30]
-  - {OMP} the unticked contributor left out of the home page, new
-    releases, a series and a category (Rule 8) [other 2026-12-30]
-  - a submission begun in an editorial role starting with no contributor
-    (Rule 10) [other 2026-12-30]
-  - the two refusals of "Remove" on the "Roles" tab, a default role that
-    a user holds among them (Rule 13) [other 2026-12-30]
+- **Rarely met**:
   - {OMP} five ticked volume editors, those without an affiliation
-    printed without "(ed)" (Rule 14; OMP1) [other 2026-12-30]
-  - {OJS OMP} "View All Submission Details" with the authors under
-    "Anonymous Reviewer/Disclosed Author" and without them under
-    "Anonymous Reviewer/Anonymous Author" (Rule 17) [other 2026-12-30]
-  - an Author whose profile has a name and an affiliation in English
-    alone beginning a French submission (Cross-feature interactions)
-    [other 2026-12-30]
-  - {OMP} an Edited Volume's "Volume Editor" out of reach after
-    submission (Fields "Volume Editor"): a fault of this version, which
-    the table records itself, with no entry here; waits for the fix of
-    [pkp-e2e#1214](https://github.com/pkp/e2e/issues/1214)
-    [other 2026-12-30]
-  - a contributor role removed and its contributors deleted with it
-    (Rule 13): a fault of this version, which the rule records itself,
-    with no entry here; waits for its fix [other 2026-12-30]
+    printed without "(ed)" (Rule 14; [OMP1](#omp1)): few volumes have
+    that many
+  - a contributor with a registry-backed affiliation, on a journal that
+    takes a language with no two-letter code (Central Kurdish), saved
+    from "Edit" unchanged (Rule 16): few journals take one
+  - a program's edit that leaves out the statement where the journal
+    requires competing-interest statements (Rule 4a): no screen sends it
+  - {OJS OPS} a contributor whose verification has been requested, sent
+    back by a program as read and saved (Rule 4a): no screen sends it
 - **Nothing new to test**:
-  - a fresh hand-entered institution's status on a journal with English
-    alone under "Metadata", "All translations available" (Fields
-    "Affiliations"): a wording variant of the status scenario 4 reads,
-    "1 of 2 languages completed"
   - the Editor, the Production Editor and a Site Administrator working
     in the journal, on the "Roles" tab and the competing-interests
-    checkbox (Actors rows 4 and 6): the same offer as the Journal
-    Manager's, which scenarios 5 and 8 drive
-  - the search box disabled while an entry is picked (Fields): the
-    pick-then-"Add" flow scenario 4 runs
+    checkbox (Actors rows 4 and 6), and the Editor and a Site
+    Administrator on an Author's draft (Actors row 3): the same offer as
+    the Journal Manager's, which scenarios 5, 8 and 9 drive
+  - another Author refused at the draft's address (Actors row 3): the
+    access-denied page scenario 9 reads as the Section Editor
+  - an "ftp://" Homepage URL saved, and "example" refused (Fields): the
+    "http://" address and "www.example.org" of scenario 1
   - a contributor added after a saved order still joining at the end
     (Rule 6): scenario 2's read of a new contributor joining last
   - "Abbreviated" built from a given name (Rule 7): the family-name form
     scenario 2 reads
+  - two contributors who share a role with someone of another role
+    between them (Rule 7): the grouping scenarios 2 and 6 read
   - "Author Biographies" in the plural with two statements (Rule 14):
     the singular heading scenario 6 reads
+  - {OJS OPS} "CRediT Roles" in the submission wizard, and the roles'
+    French names on the landing page (Settings): the field and the names
+    scenario 15 reads
   - the Contributors entry, the affiliations field and the registry
     lookup with no setting to remove them (Settings): every scenario's
     given
@@ -1233,8 +1297,9 @@ Left out of the scenarios above, by reason:
   - A7 (the screen-reader error list's "Go to Affiliations: [object
     Object]"; Fields; scenario 4 marks it)
   - A8 (institution text typed or picked but never added dropped on
-    save; Fields)
-  - A9 (the landing page's ROR link without an accessible name; Rule 14)
+    save; Fields; scenario 4 names it)
+  - A9 (the landing page's ROR link without an accessible name; Rule 14;
+    scenario 6 marks it)
   - A10 (the typed affiliation's name boxes announced wrongly; Fields)
   - A11 (registry suggestions staying off after a failed search; Fields)
   - A16 (the auto-created contributor without a Country, every edit
@@ -1273,26 +1338,26 @@ Left out of the scenarios above, by reason:
     effects)
   - {OPS} OPS3 (the second author biography outside its section; Rule
     14)
+  - a contributor role removed and its contributors deleted with it
+    (Rule 13): a fault of this version, which the rule records itself,
+    with no entry here; scenario 5 removes a role no contributor holds
+  - {OMP} an Edited Volume's "Volume Editor" out of reach after
+    submission (Fields "Volume Editor"): a fault of this version, which
+    the table records itself, with no entry here; scenario 10 has the box
+    ticked before submitting
 - **No seed**:
   - the install storing a picked institution's registry record, and the
     monthly self-update (Rule 16; Side effects)
-  - the name of an institution just added, first the registry's own
-    display name and then the one in the submission's language (Rule
-    16): the test installs' server cannot reach the registry and their
-    copy lacks scenario 4's institution
-  - a registry-backed affiliation's ROR mark linking to its record on
-    the landing page (Rule 14), which A9's guard needs: the test
-    installs' server cannot reach the registry and their copy lacks
-    scenario 4's institution, so no named registry-backed affiliation
-    can be built there; an install whose copy holds it, as PKP's
-    default test dataset's does, builds one
-  - a contributor with a registry-backed affiliation, on a journal that
-    takes a language with no two-letter code (Central Kurdish), saved
-    from "Edit" unchanged, the save going through and the entry still
-    the registry's after a reload (Rule 16): it needs a named
-    registry-backed affiliation, which the test installs cannot build
-    (the item above)
 - **Owned by another feature**:
+  - {OJS OMP} "Contributors" there for an assigned Copyeditor at
+    Copyediting and not at Submission (Rule 2; Actors row 1; *Workflow
+    screen & stage access*, its scenario 3); scenario 9 reads the list at
+    Copyediting
+  - the Author's list still read-only after "Unpublish" ("Unpost"), and
+    editable again once "Permissions" is ticked (Actors row 2; *Publish,
+    schedule & versions*, its scenario 7)
+  - {OJS OMP} a submission begun in an editorial role starting with no
+    contributor (Rule 10; *Submission wizard*, its scenario 9)
   - the ORCID iD field while ORCID is enabled (Fields; Settings; *ORCID
     integration*)
   - the ORCID iD icon on the landing page (Rule 14; *ORCID integration*)
@@ -1313,7 +1378,8 @@ Left out of the scenarios above, by reason:
     4 and 12)
   - a new submission copying the submitting author's profile affiliation
     into their contributor record as a typed institution name
-    (Cross-feature interactions; *Submission wizard*)
+    (Cross-feature interactions; *Submission wizard*); scenario 14 reads
+    the copy in a language the profile lacks
 
 ## Findings register
 
@@ -2378,182 +2444,181 @@ was ticked again. A press's "Plugins" lists none (part `gates`).
 <a id="fn-s1"></a>
 **s1 — scenario 1 seeding.** One scratch submission (any stage before
 publication) in the seeded journal, submitted by an author account so
-the auto-created contributor exists; Journal Manager account. The
-organization contributor exercises the type switch and A4's ROR ID box
-if desired. The empty Person save's four errors are Given Name, Email,
-Country and Contributor Roles (fn c). Mail is read in the mail catcher
-(Mailpit, `http://127.0.0.1:8025`), scoped by the submitter's address,
-so the submitter is a throwaway account (created on a scratch context,
-the only place users are created, and submitting to the seeded journal,
-as U40's scenario 1 does); the absence is read against a positive
-control the test itself sends the same way (scenarios.md "Mailpit").
-The log is the submission's Activity Log & Notes → History. The
-"Close" and Escape reads and the CRediT table run on the "Alan
-Mwandenga" contributor, through the panel (no seed key exists for
-CRediT roles, scenarios.md "Field shapes not built yet"); the reload
-after "Close" and Escape is the page's own. The screen-reader list is
-the foot's "Go to …" buttons in the accessibility tree, none drawn on
-screen (fn c, 2026-11-20; the email field's own label is A19's). The
-two-row save leaves both rows on "Conceptualization" and reads the
-reopened "Edit" (fn c, 2026-11-20). The Section Editor (a Moderator on
+the auto-created contributor exists; Journal Manager account. Every
+other contributor is added through the panel: a submission's
+`contributors[]` key answers 400 on this version, as it does in every
+scenario below. Mail is read in the mail catcher (Mailpit,
+`http://127.0.0.1:8025`), scoped by the submitter's address, so the
+submitter is a throwaway account (created on a scratch context, the only
+place users are created, and submitting to the seeded journal); the
+absence is read against a positive control the test itself sends the same
+way (scenarios.md "Mailpit"). The log is the submission's Activity Log &
+Notes → History. The screen-reader list is the foot's "Go to …" buttons
+in the accessibility tree, none drawn on screen (v2; the email field's own
+label is A19's, so the suites match "Email" and "Email address"). The
+server's three refusals are the panel's `POST`, answered 400 (v2). The
+"Back" read opens the submission's workflow from the dashboard first, so
+the browser has a page to go back to. The Section Editor (a Moderator on
 OPS) is seeded in the submission's `participants[]` with the role key
 `sectionEditor`, whose default assignment may edit the list: a roster
 account on the seeded journal, a throwaway one where a suite runs the
-scenario on a scratch context. "Mailless Org" is the one removed because
-no later step needs it; the notice is fn c's, 2026-12-28. All three
-apps.
+scenario on a scratch context. "Robin Vale" is the one removed because no
+later step needs it; no button of its stale row is pressed (A45). Kept
+walk: `K2/k2.js`, parts `form` and `ways`. All three apps.
 
 <a id="fn-s2"></a>
 **s2 — scenario 2 seeding.** A scratch submission of its own (the
-roster author as submitter), plus one PERSON contributor added through
-the panel, the two with distinct family names; scenario 1's submission
-is not reused, its Control having moved the primary contact. "et al." from
-`submission.shortAuthor`; the format strings refresh because Preview
-re-fetches the publication. The Preview read and the Control are taken
-before any "Save Order" on the submission, in all three apps: the order
-a new contributor takes with no saved order is what they read. The
-Save-Order pin the suites once opened with (submitter first) dates from
-A15, retired 2026-09-03, and is dropped. The version copy: the typed
-affiliation is added through the contributor form before the copy (no
-seed key exists for contributors or affiliations, scenarios.md "Field
-shapes not built yet"); "Create New Version" is the Publication area's
-side-menu item (*Publish, schedule & versions*). The Preferred Public
-Name runs on the added contributor through its "Edit" (the box
+roster author as submitter), `published: true`, because "Create New
+Version" is offered on a published version alone; plus one contributor
+added through the panel, the two with distinct family names; scenario 1's
+submission is not reused, its Control having moved the primary contact.
+The format strings refresh because Preview re-fetches the publication.
+The Preview read and the Control are taken before any "Save Order" on the
+submission, in all three apps: the order a new contributor takes with no
+saved order is what they read. The version copy: the typed affiliation is
+added through the contributor form before the copy, no seed key existing
+for it. An item published from Copyediting lands on that stage's page
+after "Yes", so "Contributors" is chosen again. The Preferred Public Name
+runs on the added contributor through its "Edit" (the box
 `preferredPublicName-en`), after the saved order has put it first, so
 "Abbreviated" reads its own family name; the arrows' names are their
-accessible names, and the box is emptied before the version copy (fn
-a, live-probed 2026-12-20 on the submitting author, kept script
-`shared/playwright/checks/U41/I1220/i1220.js`, part `ppn`). All three
-apps.
+accessible names, and the box is emptied before the version copy. The new
+version holds one institution, so A40 does not touch the read. Kept walk:
+`K4/k4.js`, parts `order` and `version`. All three apps.
 
 <a id="fn-s3"></a>
-**s3 — scenario 3 seeding.** A scratch submission of its own, its
-submitter a throwaway account for the mailbox read's scoping (as s1),
-plus a second PERSON contributor added through the panel; the OMP suite
-runs it on a scratch press. The submitting author's contributor is the
-seeded primary contact (created at submission). The
-log read is Activity Log & Notes → History; the mailbox read and its
-positive control as in s1. Suite runs of 2026-09-16: on OJS the
-"Review Publishing Details" Confirm added a second "Submission metadata
-updated" row by the Journal Manager (the run's count read 2 where the
-move had left 1, and the deletes before and after added none), so the
-journal's closing read is two rows; on OMP the header's "Publish"
-opened the "Schedule For Publication" window at once, its text "All
-publication requirements have been met. Are you sure you want to make
-this catalog entry public?" with a "Publish" button and the header's
-"Close", and the closing read stayed at the move's one row; the OPS
-suite leaves the publish step to *Publish, schedule & versions*. Drift
-sweep, live-probed 2026-11-20 (OJS, OMP and OPS on `main`, two runs
-each, a scratch context; kept script
-`shared/playwright/checks/U41/SW20/sw20.js`, part `primary`): on OPS
-"Post" opened "Post the preprint" ("All requirements have been met. Are
-you sure you want to post this? …"), with no mention of the missing
-contact, and after "Close" nothing was posted; on OJS, after "Close",
-the header read "Status: Unpublished"; OJS and OMP as above.
+**s3 — scenario 3 seeding.** A scratch submission of its own, taken to
+Production with `decisions: ['skipExternalReview', 'sendToProduction']`
+(a preprint server has the one stage and needs none), with no `issue`;
+its submitter is a throwaway account for the mailbox read's scoping (as
+s1), plus a second contributor added through the panel; the OMP suite
+runs it on a scratch press. The journal's published issue is the seeded
+journal's current one. The submitting author's contributor is the seeded
+primary contact (created at submission). The log read is Activity Log &
+Notes → History; the mailbox read and its positive control as in s1. On a
+journal the "Save" of "Select an issue to schedule for publication" may
+add a "Submission metadata updated" line of its own (*Publish, schedule &
+versions*, Side effects), so the Control counts right before and right
+after each delete and never reads a total. Kept walk: `K4/k4.js`, parts
+`remove` and `silence`. All three apps.
 
 <a id="fn-s4"></a>
-**s4 — scenario 4 seeding.** The multilingual leg needs a scratch
-journal with a second submission language. The registry leg's search
-runs in the browser against the public registry; the suites answer it
-themselves (`page.route` on `https://api.ror.org/**`) with one v2
-record, Simon Fraser University (`https://ror.org/0213rcc28`, country
-"Canada"), so the public registry is never reached. The campaign's test
-installs block the server's own internet access, so their registry copy
-is empty and "Add" sends `POST …/api/v1/rors`, answered 404, after which
-A5's "Error" dialog ("An unexpected error has occurred. Please reload
-the page and try again.") shows over the panel; reopened after Save,
-the registry row reads "The primary language English is required"
-beside its link. A5 is a 🐞, so no suite asserts either (PRINCIPLES
-M3): each closes the dialog with "OK" whenever it shows, without
-reading it, and asserts the suggestion (name, "Canada", the ROR mark,
-the record link), the row's record link, its menu of "Remove
-institution" alone, and the row kept after Save and reopen. Suite runs
-of 2026-11-12, S4 green in all three apps. The empty-name refusal: clear the submission language's "Type the
-institution name in {language}" box under "Edit institution name"
-before Save (fn d). The refused "Edit" is a second edit of the same
-contributor after "Both saved", so "Probe Institute" is stored before
-the refusal; the read after "Close" and the reload is that contributor's
-"Edit" › "Edit institution name". The second submission language is
-`supportedSubmissionLocales` (scenarios.md "`context`"), which keeps the
-metadata languages in step, so the fresh entry's total is 2 (fn d,
-2026-11-20). The failure leg answers the browser's registry queries
-itself the same way, 429, 503 and 410 for the three messages (fn d,
-2026-11-20); the suites fill the box in one step, as a paste does, so
-the text searched is the whole name. Each failure is raised in a freshly opened "Edit" (A11 is a 🐞,
-so no suite asserts that suggestions stay off, PRINCIPLES M3).
+**s4 — scenario 4 seeding.** A scratch journal with a second submission
+language through `supportedLocales` and `supportedSubmissionLocales`
+(scenarios.md "`context`"), which keeps the metadata languages in step,
+so the fresh entry's total is 2; the contributor edited is one added
+through the panel, with "Canada". The registry search runs in the browser
+against the public registry; the suites answer it themselves (`page.route`
+on `https://api.ror.org/**`), so the public registry is never reached:
+one v2 record for Simon Fraser University (`https://ror.org/0213rcc28`,
+country "Canada"), one for Université de Montréal
+(`https://ror.org/0161xgx34`, country "Canada", its display name French,
+its English label "University of Montreal"), and an empty list for every
+other text. The second record is put into the install's copy of the
+registry with the same fixture, `POST site` with `rors` (scenarios.md
+"`rors`"); the first is never seeded, on any suite. The campaign's test
+installs block the server's own internet access, so "Add" on the first
+sends `POST …/api/v1/rors`, answered 404, after which A5's "Error" dialog
+shows over the panel. A5 is a 🐞, so no suite asserts it (PRINCIPLES M3):
+each closes the dialog with "OK" whenever it shows, without reading it,
+and asserts the suggestion (name, "Canada", the ROR mark, the record
+link), the row's record link, its menu of "Remove institution" alone, and
+the row kept after Save and reopen. No suite reads the order of the
+entries (A40), and none asserts the lost "Tabbed Institute" (A8) or that
+suggestions stay off (A11). While an institution's name boxes are open its
+row has no menu (A41), so "Edit" is reopened before "Remove institution".
+Before each "Save" the cursor is out of the institution box (A39). The
+failure legs answer the browser's registry queries themselves: 429, 503
+and 410 for the three messages, and an aborted request for no connection;
+the suites fill the box in one step, as a paste does, so the text searched
+is the whole name. Kept walk: `K3/k3.js`, parts `typed`, `leave`,
+`registry`, `rorerr`. All three apps.
 
 <a id="fn-s5"></a>
-**s5 — scenario 5 seeding.** Scratch journal (roles are mutated); one
-scratch submission with a contributor to hold the new role for the
-in-use refusal. The "Edit Role" read opens "Edit" behind the new row's
-"…" menu and reads the Role Identifier drop-down (fn e: the select
-collapses to the role's own value). The Section Editor is a throwaway
-`sectionEditor` in the context's `users[]` (a Series Editor on a press,
-a Moderator on a preprint server), assigned to the submission through
-`participants[]`; the address is the Contributor Roles screen's, as the
-Journal Manager's browser showed it (fn e, 2026-11-20).
+**s5 — scenario 5 seeding.** Scratch journal (roles are mutated) with
+throwaway accounts: a manager, one author, the submission's `submitter`
+and the only holder of "Author", and a `sectionEditor` (a Series Editor on
+a press, a Moderator on a preprint server), assigned to the submission
+through `participants[]`; no account holds "Translator", nor "Reader" on
+OPS. The roles are made and changed on the screen, not with
+`customRoles[]`, since the window is what the scenario reads. The role is
+chosen by its name, never by its place (A43). The role is off the
+contributor before "Remove", so nobody is deleted with it (Rule 13). The
+seeded contributor has no Country (A16), so one is picked at its first
+save. Kept walk: `K5/k5.js`, parts `roles`, `titles` and `remove`. All
+three apps.
 
 <a id="fn-s6"></a>
-**s6 — scenario 6 seeding.** One published scratch submission per app
-with the contributor set described; on OMP the listing is the catalog
-list, on OPS the archive. The suites still run "Order" → "Save Order"
-once before publishing, an A15-era workaround that is no longer needed
-since its retirement (2026-09-03). The
-≥5-contributor OMP leg needs a second
-scratch monograph with five contributors. The CRediT role and its
-degree are picked on the contributor form ("CRediT roles and the
-degrees of contribution"); no seed key exists for contributors, CRediT
-roles or the primary contact beyond the submitter's own record, so the
-set is built through the panel.
+**s6 — scenario 6 seeding.** One published scratch submission per app with
+the contributor set described; on OMP the listing is the catalog list, on
+OPS the archive. The submitter's Bio Statement, "Probe Institute" and a
+Country (A16) are filled in its "Edit", and the second contributor is
+added through the panel, no seed key existing for them. "University of
+Montreal" is picked from the suites' own answer to the browser's registry
+search, its record put into the copy first with `POST site` `rors` (s4).
+On OMP both books are on a scratch press, which scenario 7 also uses: the
+second has five contributors, added the same way. The ROR mark is found by
+its address, not by a name (A9). Kept walk: `K5/k5.js`, parts `reader` and
+`books`. All three apps.
 
 <a id="fn-s7"></a>
-**s7 — scenario 7 seeding.** The scenario-6 publications; re-publish or
-edit as needed after the untick. The unchanged "Save" runs first, on
-the first contributor of the published version, and is read in the
-list after a reload and on the landing page, signed out. The cross-app
-assertion pair is the point: OMP omits, OJS/OPS show (A3). The "Abbreviated" read re-ticks
-the second contributor and unticks the first through the same form,
-then reads Preview.
+**s7 — scenario 7 seeding.** The scenario-6 publications, edited while
+published. On OMP the scratch press is made with `series[]`,
+`categories[]` and `displayNewReleases: true`, and the book with
+`series`, `categories` and `newRelease: [{in: 'catalog'}]` (scenarios.md
+"OMP:"). The unchanged "Save" runs first, on the first contributor of the
+published version, and is read in the list after a reload and on the
+landing page, signed out. The cross-app assertion pair is the point: OMP
+omits; what OJS and OPS show is A3's, a 🐞, so no suite asserts it. The
+"Abbreviated" read re-ticks the second contributor and unticks the first
+through the same form, then reads Preview. Kept walk: `K4/k4.js`, part
+`tick`. All three apps.
 
 <a id="fn-s8"></a>
 **s8 — scenario 8 seeding.** Scratch journal (the setting is mutated);
-any submission with a contributor. The re-tick is made on the same
-Metadata screen; no context passthrough exists for the setting
-(scenarios.md "Configuring a scratch context"). The label read is the
-preprint server suite's: the field's label in the contributor's "Edit",
-read whole apart from its required marker, since OPS2 (retired) showed
-link markup around the words (fn j). The seeded contributor has no
-Country (A16), so one is picked before the empty save, whose foot then
-counts the statement alone. All three apps.
+any submission with a contributor. The setting is ticked on the screen,
+which is what the scenario reads, though a context key
+`requireAuthorCompetingInterests` exists (scenarios.md). The label read
+is the preprint server suite's: the field's label in the contributor's
+"Edit", read whole apart from its required marker (note j). The seeded
+contributor has no Country (A16), so one is picked before the empty save,
+whose foot then counts the statement alone. Kept walk: `K2/k2.js`, part
+`ci`. All three apps.
 
 <a id="fn-s9"></a>
 **s9 — scenario 9 seeding.** Seeded journal. The Author is the roster
 author who submitted the scratch submission (`submitter`); the second
 contributor is added through the panel by the Journal Manager (ready
-account), who is also the control; the OJS-A and OMP-A tests already
-drive this leg. The wizard leg is a second submission of the same Author
-with `submitted: false` (scenarios.md: a wizard-resumable draft, listed
-under the author's Incomplete list). The preprint-server leg is the same
-seed on the seeded preprint server with `published: false` (the OPS1
-test; fn b, f-ops1). The Guest Editor and Copyeditor legs: the seeded
-journal has no Guest Editor account, so a scratch context from
-`POST scenarios/context` at the install defaults, with throwaway
-accounts (a manager, an author as `submitter`, a `guestEditor` on OJS,
-a `copyeditor` on OJS and OMP; users.md: a press installs no Guest
-Editor, a preprint server neither role); one submission seeded
-`published: true` (OMP: after
-`decisions: ['skipExternalReview', 'sendToProduction']`) with both in
-`participants[]` (`role: 'guestEditor'`, `role: 'copyeditor'`). The
-preprint server's suite has no leg here (fn b, 2026-11-20).
+account), who is also the control and opens the draft. The draft is a
+second submission of the same Author with `submitted: false`
+(scenarios.md: a wizard-resumable draft); its address is the wizard's,
+`…/submission?id={id}#contributors`. The Section Editor is a ready account
+with no assignment to it. On the seeded preprint server the first
+submission has `published: false` (the OPS1 test; note b) and a third is
+`published: true`. The other legs run on a scratch context from `POST
+scenarios/context` at the install defaults, with throwaway accounts: a
+manager, an author as `submitter`, a `guestEditor` on OJS (users.md: a
+press installs none), a `copyeditor` on OJS and OMP, one account with the
+roles manager and copyeditor, and one with manager and author; one
+submission seeded `published: true` with no decision, so it is published
+from Copyediting, where the Copyeditor has the Publication area, and the
+first three in `participants[]` (`role: 'guestEditor'`, `role:
+'copyeditor'` twice); and one submitted by the manager who is an author,
+opened from My Submissions, since the editorial dashboard's view of it has
+no Publication area. A preprint server has none of these legs. Kept walk:
+`K1/k1.js`, parts `access` and `start`.
 
 <a id="fn-s10"></a>
-**s10 — scenario 10 seeding.** Seeded press; `POST scenarios/submission`
-with `workType: editedVolume` and `published: true` (scenarios.md
-"OMP:"); the second contributor and its "Volume editor" role are set
-through the panel (tick "Volume editor", untick "Author") before the
-publish, no seed key existing for contributors. The book page is the
-catalog's book page, the listing the catalog list. The OMP2 test already
-drives it (f-omp2: "Vera Editorova (ed)" with role "Volume editor").
+**s10 — scenario 10 seeding.** Seeded press. The box exists in the
+wizard alone, and no seed key exists for it, so the volume is seeded
+`workType: editedVolume`, `submitted: false`, with its files; the two
+contributors are added on the wizard's Contributors step, where "Volume
+Editor" is ticked for the second, and the wizard is submitted on the
+screen. The submitting author's own entry is left unopened, since the
+wizard refuses its "Save" until its box has been ticked
+(*Submission wizard*). The Press Manager then takes it to Copyediting and
+publishes it on the screen. The book page is the catalog's book page, the
+listing the catalog list. Kept walk: `K5/k5.js`, part `edited`. OMP alone.
 
 <a id="fn-s11"></a>
 **s11 — scenario 11 seeding.** Two scratch journals from `POST
@@ -2561,43 +2626,36 @@ scenarios/context`, each with throwaway accounts (a manager, an author
 as `submitter`, an `externalReviewer`): one at the install defaults
 ("Default Review Mode" "Anonymous Reviewer/Anonymous Author", seed-facts
 "Settings › Workflow › Review"), one with `review.defaultReviewMode:
-open`; each with one submission seeded `decisions:
-['sendExternalReview']` and `reviewRounds: [{reviewers: [{username,
-status: 'accepted'}]}]` (OMP: the external round), the builder stamping
-the assignment's review type from the context's default (seed-facts,
-2026-09-05). The read is the page's own traffic, the contributors
-request the reviewer's submission page makes, captured in the browser's
-network view or by the suite's response listener; fn l holds the probed
-shape (empty contributor list and empty author strings on the anonymous
-assignment; the full list, with an Authors row in the reviewer's
-submission-details view, on the open one). OPS answers 400 on `review`
-and `reviewRounds` (scenarios.md "OPS:"), so the suite there carries
-nothing for this scenario.
+'anonymous'`, which is "Anonymous Reviewer/Disclosed Author"; each with
+one submission seeded `decisions: ['sendExternalReview']` and
+`reviewRounds: [{reviewers: [{username, status: 'accepted'}]}]` (OMP: the
+external round), the builder stamping the assignment's review type from
+the context's default. The traffic read is every answer to the reviewer's
+page from the dashboard to the closed window, searched for the
+contributor's name, captured in the browser's network view or by the
+suite's response listener; the page asks for no contributor list in any
+review type, so the window is what differs (notes l, v14). OPS answers 400
+on `review` and `reviewRounds` (scenarios.md "OPS:"), so the suite there
+carries nothing for this scenario. Kept walk: `K1/k1.js`, part `review`.
 
 <a id="fn-s12"></a>
 **s12 — scenario 12 seeding.** Seeded journal, Journal Manager (ready
-account). One scratch submission whose `contributors[]` entry is
-`{givenName: "Robin", familyName: "Okafor", email: "robin@example.test"}`
-(country `CA`, scenarios.md "`contributors[]`"); "Probe Institute" is
-added through that contributor's "Edit" as a typed institution (no seed
-key exists for affiliations), and the edits go to the submission's
-current, unpublished version. The requests are fn o's (the address, the
-`PUT` and its `curl` form): a by-hand tester sends them with `curl` and
-the Journal Manager's API key, the fields named `givenName`, `email`,
-`contributorType` and `affiliations`, and reads a refusal in the
-answer's 400 body, `{"email":["This field is required."]}`; the suites
-send them in the Journal Manager's signed-in session with
-`apiAs(page, 'PUT', …)` (patterns.md, "A request replayed in a role's
-session"), the affiliations resent as the `GET` of the same address gave
-them. The empty type is `contributorType: null`; the type left out is
-a body without the `contributorType` key, `{givenName: {en: "Lee"}}`
-(fn o, 2026-11-25, at the PR head `ebbc7ea9b5`, before its merge;
-kept script
-`shared/playwright/checks/sync/pkp-lib-13879/edit-without-type.js`).
-Every read is the
-"Contributors" page and the contributor's "Edit" after a reload. The
-email sent empty is `{contributorType: "PERSON", email: ""}`. All
-three apps.
+account). One scratch submission; "Robin Okafor" is added through the
+panel with "Canada", "Author" and the typed institution, and the edits go
+to the submission's current, unpublished version. The requests are note
+o's (the address, the `PUT` and its `curl` form): a by-hand tester sends
+them with `curl` and the Journal Manager's API key, the fields named
+`givenName`, `email`, `userGroupId` and `affiliations`, and reads a
+refusal in the answer's 400 body; the suites send them in the Journal
+Manager's signed-in session with `apiAs(page, 'PUT', …)` (patterns.md, "A
+request replayed in a role's session"), the affiliations resent as the
+`GET` of the same address gave them. The bodies: `{givenName: {en:
+"Dana"}, affiliations: […]}`, `{givenName: {en: "Kim"}}`, `{email: ""}`,
+`{userGroupId: <Copyeditor>, email: "kim@example.test"}`, `{affiliations:
+[]}`, and the fourth with the number of "Author". "Author"'s number is the
+`userGroupId` the `GET` gave; the other role's is read from the journal's
+"Roles" tab. Every read is the "Contributors" page and the contributor's
+"Edit" after a reload. Kept walk: `K2/k2.js`, part `api`. All three apps.
 
 <a id="fn-s13"></a>
 **s13 — scenario 13 seeding.** A scratch context from `POST
@@ -2610,23 +2668,42 @@ second from `POST scenarios/submission` with the same `submitter`,
 submitted and unpublished (`published` left at its default). With no
 `supportedSubmissionLocales` the context has English alone under
 "Submissions" and "Metadata" (scenarios.md "`context`"), so French is
-a "Forms" language outside "Metadata", the state A20 (retired) broke
-(fn c). The three contributors of the "Add Contributor" bullet are
-added through the panel, in the Journal Manager's English session,
-before the "Edit Role" window is opened; the Anonymous contributor's
-Email and Country are left empty. The Preferred Public Name is typed
-through "Edit" on the published submission's one contributor (the box
-`preferredPublicName-en`; no seed key exists for it), after the French
-role name is saved; the seeded contributor has no Country (A16), so one
-is picked. Its row is then read at `/fr_CA/`, the manager's last read,
-because that address switches the session's language (fn a, live-probed
-2026-12-22, kept script `shared/playwright/checks/U41/I1222/i1222.js`).
-The French pages are the landing page and the listing at `/fr_CA/` (an
-issue's table of contents, the catalog, the archive), read signed out;
-the English pages at `/en/`. The "Edit Role" window is fn e's; the
-reload after "Close" is the page's own, before the window is reopened
-(A22).
-All three apps.
+a "Forms" language outside "Metadata". "Claire" is added in the Journal
+Manager's English session, before any role window is saved; "Noor Haddad"
+after it, the role chosen by name (A43). The new role is made on the
+screen, its French boxes left empty. The Preferred Public Name is typed
+through "Edit" on the published submission's submitting author (the box
+`preferredPublicName-en`; no seed key exists for it); the seeded
+contributor has no Country (A16), so one is picked. Its row is then read
+at `/fr_CA/`, the manager's last read, because that address switches the
+session's language. The French pages are the listing at `/fr_CA/` (an
+issue's table of contents, the catalog, the archive) and on OJS the
+article page, read signed out; the English pages at `/en/`. Kept walk:
+`K5/k5.js`, part `titles`. All three apps.
+
+<a id="fn-s14"></a>
+**s14 — scenario 14 seeding.** A scratch context from `POST
+scenarios/context` with `supportedLocales`, `supportedFormLocales` and
+`supportedSubmissionLocales` all `['en', 'fr_CA']` (scenarios.md
+"`context`"), throwaway accounts: a manager, and an author whose
+`users[]` entry has the name "Quilla Brandt" and `affiliation: {en:
+"Quayside Harbour Institute"}`. The English submission is seeded with that
+`submitter` and `locale: 'en'`, submitted; the French one is begun on the
+screen, since the copy of the profile is what the scenario reads. The
+manager's and the Author's reads in English use `/en/` addresses, the one
+French read `/fr_CA/`, after which the session is put back to English.
+The suites answer the browser's registry search with an empty list, as in
+s4. Before "Save" the cursor is out of the institution box (A39). Kept
+walks: `K1/k1.js`, part `start`; `K3/k3.js`, part `kept`. All three apps.
+
+<a id="fn-s15"></a>
+**s15 — scenario 15 seeding.** Scratch journal or preprint server (the
+plugin is journal-wide) with throwaway accounts (a manager, an author as
+`submitter`) and one submission seeded `published: true`. The plugin and
+its own setting are ticked on the screen: the scenario reads both ends.
+The seeded contributor has no Country (A16), so one is picked at the
+first save. The landing page is read signed out. Kept walk: `K2/k2.js`,
+part `credit`. OJS and OPS; a press's "Plugins" lists none (note q).
 
 <a id="fn-f-a1"></a>
 **f-a1 — A1 evidence.** `ContributorsListPanel.vue` binds the row
