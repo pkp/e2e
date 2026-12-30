@@ -10,10 +10,10 @@
   - 3.4: none (code; no role invitations)
   - 3.3: none (code; no role invitations)
 - **Introduced** `pkp/pkp-lib#10472` for `pkp/pkp-lib#10459` · [7e3a26ea83](https://github.com/pkp/pkp-lib/commit/7e3a26ea83db5428a8747b7dba574259e749cf98) · 2024-09-26 · Dimitris Efstathiou (defstat)
-- **Upstream** pkp/pkp-lib#12765 (open), this report's origin; fix in PR pkp/pkp-lib#13033 (open, against `stable-3_5_0`), not yet in main or 3.5; its tests in PR pkp/ojs#5669 (open)
+- **Upstream** pkp/pkp-lib#12765 (open), this report's origin; fix in PRs pkp/pkp-lib#14148 (open, against `main`) and pkp/pkp-lib#14147 (open, against `stable-3_5_0`), which replace pkp/pkp-lib#13033 (closed), not yet in main or 3.5; their tests in PRs pkp/ojs#6347 and pkp/ojs#6346 (open)
 - **Tracked in** [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), row `#12765`
 - **Checked** 2026-12-11, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
 
 ## Summary
 
@@ -170,8 +170,9 @@ Reach:
 
 ## Proposed fix
 
-A proposal; the team decides. The change of PR pkp/pkp-lib#13033 is
-the recommended fix: when the accept link opens,
+A proposal; the team decides. The change of PR pkp/pkp-lib#13033
+(closed 2026-12-30 for pkp/pkp-lib#14148 and pkp/pkp-lib#14147, which
+also refuse the invitation when it is made) is the recommended fix: when the accept link opens,
 `UserRoleAssignmentInviteRedirectController::acceptHandle()` looks the
 invitee up with disabled accounts included (by the invitation's user,
 else by its address) and, when that account is disabled, shows the

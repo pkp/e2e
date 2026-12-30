@@ -1,0 +1,44 @@
+diff --git a/classes/invitation/invitations/userRoleAssignment/UserRoleAssignmentInvite.php b/classes/invitation/invitations/userRoleAssignment/UserRoleAssignmentInvite.php
+index e5a31b6781..bdb7b9a1d0 100644
+--- a/classes/invitation/invitations/userRoleAssignment/UserRoleAssignmentInvite.php
++++ b/classes/invitation/invitations/userRoleAssignment/UserRoleAssignmentInvite.php
+@@ -297,6 +297,11 @@ class UserRoleAssignmentInvite extends Invitation implements IApiHandleable
+     {
+         $invitationUserByEmail = $this->getExistingUserByEmail();
+ 
++        // A disabled account can not accept the invitation, so the invitation is not linked to it
++        if ($invitationUserByEmail?->getDisabled()) {
++            return null;
++        }
++
+         if (!isset($this->invitationModel->userId) && isset($invitationUserByEmail)) {
+             $this->invitationModel->userId = $invitationUserByEmail->getId();
+             $this->invitationModel->email = null;
+diff --git a/classes/invitation/invitations/userRoleAssignment/handlers/UserRoleAssignmentInviteRedirectController.php b/classes/invitation/invitations/userRoleAssignment/handlers/UserRoleAssignmentInviteRedirectController.php
+index 39227a825a..50fd5f5afa 100644
+--- a/classes/invitation/invitations/userRoleAssignment/handlers/UserRoleAssignmentInviteRedirectController.php
++++ b/classes/invitation/invitations/userRoleAssignment/handlers/UserRoleAssignmentInviteRedirectController.php
+@@ -48,7 +48,9 @@ class UserRoleAssignmentInviteRedirectController extends InvitationActionRedirec
+         $context = $this->getInvitation()->getContext();
+         $steps = new AcceptInvitationStep();
+         $invitationModel = $this->getInvitation()->invitationModel->toArray();
+-        $user = $invitationModel['userId'] ? Repo::user()->get($invitationModel['userId'], true) : null;
++        $user = $invitationModel['userId']
++            ? Repo::user()->get($invitationModel['userId'], true)
++            : $this->getInvitation()->getExistingUserByEmail();
+ 
+         if ($user?->getDisabled()) {
+             $templateMgr->displaySystemMessage(
+diff --git a/classes/invitation/invitations/userRoleAssignment/rules/EmailMustNotExistRule.php b/classes/invitation/invitations/userRoleAssignment/rules/EmailMustNotExistRule.php
+index df903529e9..2262e7cc96 100644
+--- a/classes/invitation/invitations/userRoleAssignment/rules/EmailMustNotExistRule.php
++++ b/classes/invitation/invitations/userRoleAssignment/rules/EmailMustNotExistRule.php
+@@ -30,7 +30,7 @@ class EmailMustNotExistRule implements Rule
+     public function passes($attribute, $value)
+     {
+         if ($this->email) {
+-            $user = Repo::user()->getByEmail($this->email);
++            $user = Repo::user()->getByEmail($this->email, true);
+             return !isset($user);  // Fail if the email is already associated with a user
+         }
+ 
