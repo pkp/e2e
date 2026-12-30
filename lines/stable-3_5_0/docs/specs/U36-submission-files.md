@@ -746,13 +746,13 @@ record what each role is offered once the list is on screen. <sup>b</sup>
 
 ## Canonical scenarios
 
-Scenario 10, and the "Open" review of scenario 8, run on a scratch
-journal with throwaway accounts, since each needs a setting away from its
+Scenario 10, and the second submission of scenario 8, run on scratch
+journals with throwaway accounts, since each needs a setting away from its
 install default, and so do scenarios 5 and 6, with a Journal Manager, an
 Author and, in 6, a Copyeditor of their own, and scenario 13, whose
-accounts hold API tokens; every other scenario runs on the seeded journal with ready accounts and
-scratch submissions. The accounts, the files and the
-tooling recipe are in the footnote. <sup>s0</sup>
+Editor holds an API token; every other scenario runs on the seeded
+journal with ready accounts and scratch submissions. The accounts, the
+files and the tooling recipe are in the footnote. <sup>s0</sup>
 
 1. **Upload a new file** {OJS OMP}
 
@@ -768,8 +768,7 @@ tooling recipe are in the footnote. <sup>s0</sup>
    - **Step 1 before a choice**: "If you are uploading a revision of an
      existing file, please indicate which file." opens on "This is not a
      revision of an existing file" and lists "article.pdf" and
-     "article.docx"; "Article
-     Component" ("Submission Component" on a press) opens on "Select
+     "article.docx"; "Article Component" ("Submission Component" on a press) opens on "Select
      article component" ("Select component") and offers neither "Image"
      nor "HTML Stylesheet"; no upload box shows, and "Continue" is greyed
      out (Fields; Rule 5a; Settings bullet 1).
@@ -794,45 +793,48 @@ tooling recipe are in the footnote. <sup>s0</sup>
    - **The list**: "Submission Files" lists "notes.md" with "Research
      Instrument" and "Final manuscript" with "Article Text" in the "Type"
      column, each with a number of its own under "No" and its "Date
-     uploaded" (Rule 1).
+     uploaded"; the highest number stands first, so the rows read, from the
+     top, "Final manuscript", "notes.md", "article.docx", "article.pdf"
+     (Rule 1).
    - **The Journal Manager's row menus**: "More Actions" on
-     "article.docx" offers "Send to Text Editor", "Update File Details",
-     "More Information" and "Delete"; on "notes.md" the same entries
-     without "Send to Text Editor". On a press, the Press Manager's menu
-     on "article.docx" offers no "Send to Text Editor" either (Rule 2;
-     Actors row 8).
+     "article.docx" offers "Edit", "More Information" and "Delete", in
+     this order; on "notes.md" it offers the same three (Rule 2; Actors
+     rows 3–5).
    - **The assigned Section Editor**: Section Editor: open the same
      submission at the Submission stage: "Upload" stands above
      "Submission Files" and opens "Upload Submission File" with the same
      components and the same files to revise as the Journal Manager's;
-     each row's "More Actions" offers "Update File Details", "More
-     Information" and "Delete" (Actors rows 2–5; Rule 5).
-   - **Control**: the Section Editor's "More Actions" on "article.docx"
-     offers no "Send to Text Editor", which the Journal Manager's menu
-     offers on the same row on a journal (Actors row 8).
+     each row's "More Actions" offers "Edit", "More Information" and
+     "Delete" (Actors rows 2–5; Rule 5).
+   - **Control**: "Submission Files" holds four rows, "article.docx" and
+     "article.pdf" among them under the numbers they had: neither upload
+     took the place of a file already listed (Rules 1, 8).
 
 2. **Leave the wizard before "Complete"** {OJS OMP}
 
    Given: Journal Manager, on the Submission stage of a submission whose
    "Submission Files" list holds "article.pdf".
 
-   - **"Close" on step 1**: press "Upload", choose "Research Instrument"
-     ("Prospectus" on a press), attach "notes.md" and press the window's
+   - **"Close" with only a component chosen**: press "Upload", choose
+     "Research Instrument" ("Prospectus" on a press) and press the window's
      header "Close": the browser asks "The data on this form has changed.
      Do you wish to continue without saving?"; press "Cancel": the window
-     stays open on step 1; press "Close" again, then "OK": the window
-     closes, and "Submission Files" lists "notes.md" with "Research
-     Instrument" (Rule 6).
+     stays open on step 1 (Rule 6a).
+   - **"Close" on step 1 after the upload**: attach "notes.md" and press
+     "Close": the same question; press "Cancel": the window stays open on
+     step 1; press "Close" again, then "OK": the window closes, and
+     "Submission Files" lists "notes.md" with "Research Instrument"
+     (Rules 6, 6a).
    - **"Close" on step 2**: press "Upload", choose "Research Instrument",
      attach "profile-image-400.png" and press "Continue"; replace the name
      with "Instrument photo" and press the header "Close": nothing asks,
      the window closes, and the list shows "profile-image-400.png", not
-     "Instrument photo", with "Research Instrument" (Rule 6).
+     "Instrument photo", with "Research Instrument" (Rules 6, 6a).
    - **"Close" on step 3**: press "Upload", choose "Research Instrument",
      attach "notes.md" and press "Continue"; replace the name with "Closed
      at step three", press "Continue", then the header "Close" on "3.
      Confirm": nothing asks, and the list shows "Closed at step three"
-     (Rule 6).
+     (Rules 6, 6a).
    - **"Cancel" after a new upload**: press "Upload", choose "Other",
      attach "article.html" and press the "Cancel" link: nothing asks, and
      "Submission Files" does not list "article.html" (Rule 7).
@@ -844,37 +846,47 @@ tooling recipe are in the footnote. <sup>s0</sup>
 
    Given: Journal Manager, on the Submission stage of a submission whose
    "Submission Files" list holds "article.pdf" as "Article Text", uploaded
-   by its Author and never renamed.
+   by its Author and never renamed, and above it "article.docx".
 
    - **The file to revise**: press "Upload" and choose "article.pdf" in
      "If you are uploading a revision of an existing file, please indicate
      which file.": "Article Component" shows "Article Text" ("Submission
      Component" and "Book Manuscript" on a press), greyed out, and the
      upload box appears (Fields; Rule 5a).
-   - **"Cancel" after a revision**: attach "notes.md", then press the
-     "Cancel" link: nothing asks, the window closes, and the list shows
-     "article.pdf" again under its number (Rules 7, 9).
+   - **"Cancel" after a revision**: attach "profile-image-400.png", then
+     press the "Cancel" link: nothing asks, the window closes, and the list
+     shows "article.pdf" again under its number (Rules 7, 9).
+   - **A second pick, then "Cancel"**: press "Upload", choose "article.pdf"
+     to revise, attach "profile-image-400.png", press "Change File" in the
+     upload box and attach "article.html"; then press "Cancel": the window
+     closes, and the list shows "article.pdf" under its number; press the
+     name: the PDF first uploaded downloads (Rules 3, 9b).
+   - **"History" before the revision**: open "More Actions" › "More
+     Information" on "article.pdf" and count the rows that open "A file
+     revision", then close the window. The two cancelled revisions left
+     rows there
+     ([→ Submission activity log & notes' A6](U38-submission-activity-log-and-notes.md#a6)):
+     how many, and what they read, is neither a pass nor a fail here
+     (Rules 9, 13a).
    - **The revision**: press "Upload" again, choose "article.pdf" to
      revise, attach "notes.md" and press "Continue": the name box holds
      "notes.md"; press "Continue", then "Complete": "Submission Files"
-     shows one row with the same number under "No" as before, "notes.md"
-     under "File Name" and "Article Text" under "Type" (Rule 8).
+     shows the row with the same number under "No" as before, still below
+     "article.docx", "notes.md" under "File Name" and "Article Text" under
+     "Type" (Rules 1, 8).
    - **"History"**: open the row's "More Actions" › "More Information":
-     the window "Information Center: notes.md" opens on "History", whose
-     rows include, newest first, the revision ("A file revision "notes.md"
-     was uploaded for submission {number} by {username}.") with "The
-     metadata for file "notes.md" was edited by {username}.", and below
-     them the first upload ("A file "article.pdf" was uploaded for
-     submission {number} by {username}.") (Rules 13, 13a).
-   - **No line of the cancelled revision**: in the same "History", the
-     row "A file revision "notes.md" was uploaded for submission {number}
-     by {username}." stands once, not twice: the revision cancelled with
-     "Cancel" left no row (Rules 9, 13a).
+     the window "Information Center: notes.md" opens on "History". It
+     holds one row more than before that opens "A file revision", ending
+     "was uploaded for submission {number} by {username}.", and a row "The
+     metadata for file "notes.md" was edited by {username}."; below them,
+     since the newest stand first, is the first upload ("A file
+     "article.pdf" was uploaded for submission {number} by {username}.")
+     (Rules 13, 13a).
    - **The earlier version**: press the arrow at the start of the first
      upload's row, then "Download": the PDF first uploaded downloads
      (Rules 8, 13b).
-   - **Control**: "Submission Files" holds one row for the file, not two
-     (Rule 8).
+   - **Control**: "Submission Files" holds two rows, "article.docx" and
+     one for the revised file, not two for it (Rule 8).
 
 4. **Rename a file and download the list** {OJS OMP}
 
@@ -885,26 +897,24 @@ tooling recipe are in the footnote. <sup>s0</sup>
    no file.
 
    - **The row menu**: open "More Actions" on "article.docx": it offers,
-     in this order, "Send to Text Editor", "Update File Details", "More
-     Information" and "Delete"; on "notes.md" and on "article.pdf" the
-     same entries without "Send to Text Editor". On a press, "article.docx"
-     offers them without "Send to Text Editor" too (Rule 2; Actors row 8).
-   - **"Update File Details"**: choose it on "article.pdf": a window
-     titled "Edit a file" opens with "Name the file (e.g., Manuscript;
+     in this order, "Edit", "More Information" and "Delete"; on "notes.md"
+     and on "article.pdf" it offers the same (Rule 2).
+   - **"Edit"**: choose it on "article.pdf": a window titled "Edit a file"
+     opens with "Name the file (e.g., Manuscript;
      Table 1)" holding "article.pdf", and "Save" and "Cancel" (Rule 10;
      Fields).
    - **"Cancel" with a changed name**: replace "article.pdf" in the box
      with "Renamed draft" and press "Cancel": nothing asks, the window
      closes, and the list shows "article.pdf"; reload the page: the list
-     still shows "article.pdf"; choose "Update File Details" on it again:
+     still shows "article.pdf"; choose "Edit" on it again:
      "Edit a file" opens with "article.pdf" in the name box (Rule 10a).
    - **The emptied name**: clear the name box and press "Save": "This
      field is required." shows under the box, and the window stays open
      (Fields).
    - **The rename**: type "Manuscript" in the box and press "Save": the
      window closes, and the list shows "Manuscript" at once (Rule 10).
-   - **Supplementary fields in "Edit a file"**: choose "Update File
-     Details" on "notes.md": under the name box stand "Description",
+   - **Supplementary fields in "Edit a file"**: choose "Edit" on
+     "notes.md": under the name box stand "Description",
      "Creator (or owner) of file", "Publisher", "Source", "Subject",
      "Contributor or sponsoring agency", "Date" and "Language"; press
      "Save" (Fields; Settings bullet 1).
@@ -922,7 +932,7 @@ tooling recipe are in the footnote. <sup>s0</sup>
    Given: Journal Manager, on the Submission stage of a submission whose
    "Submission Files" list holds "article.html" and "article.pdf".
 
-   - **The "Dependent Files" list**: choose "Update File Details" on
+   - **The "Dependent Files" list**: choose "Edit" on
      "article.html": "Edit a file" shows a "Dependent Files" list under
      the fields (Rule 11).
    - **"Upload a Dependent File"**: press the list's "Upload File": the
@@ -935,7 +945,9 @@ tooling recipe are in the footnote. <sup>s0</sup>
    - **The dependent file's row**: beside the name the row shows today's
      date, written like "December 23, 2026" (on a site whose time zone is
      not UTC it is a day off for part of the day ⚠ [A32](#a32)), and the
-     component "Image"; press "Save" in "Edit a file" (Rules 16, 16a).
+     component "Image"; press the arrow at the row's start: it offers "More
+     Information", "Edit" and "Delete"; press "Save" in "Edit a file"
+     (Rules 16, 16a, 16c).
    - **Not a row of the stage's list**: "Submission Files" still lists
      "article.html" and "article.pdf" alone (Rule 11).
    - **"Delete", then "Cancel"**: open "More Actions" › "Delete" on
@@ -1006,16 +1018,26 @@ tooling recipe are in the footnote. <sup>s0</sup>
 
    - **"Submission Files"**: open the submission and select "Submission":
      the list shows both files, with no "Upload" above it (Actors row 2).
-   - **The row menu**: "More Actions" on "article.pdf" offers "Update File
-     Details", and neither "More Information" nor "Delete" (Actors rows
-     3–5); "notes.md" offers the same menu [A2](#a2).
-   - **Renaming their own file**: choose "Update File Details" on
-     "article.pdf": the "Edit a file" window opens; type "Manuscript" in
-     place of "article.pdf" and press "Save": the list shows "Manuscript"
-     (Actors row 3; Rule 10).
+   - **The row menu**: "More Actions" on "article.pdf" offers "Edit", and
+     neither "More Information" nor "Delete" (Actors rows 3–5); "notes.md"
+     offers the same menu [A2](#a2).
+   - **Renaming their own file**: choose "Edit" on "article.pdf": the
+     "Edit a file" window opens; type "Manuscript" in place of
+     "article.pdf" and press "Save": the list shows "Manuscript" (Actors
+     row 3; Rule 10).
    - **"Download All Files"**: press it under "Submission Files": one zip
      file downloads, holding both of the list's files (Actors row 6; Rule
      3).
+   - **"More Information" on a discussion's file, refused**: on the same
+     stage press "Add discussion" under "Pre-Review Discussions" and
+     "Upload File" in its "Attached Files": the window "Upload a Discussion
+     File" opens; choose "Article Text" ("Book Manuscript" on a press),
+     attach "notes.md" and press "Continue", "Continue", then "Complete":
+     "Attached Files" lists "notes.md"; press the arrow at the row's start,
+     then "More Information": the window holds only "The current role does
+     not have access to this operation.", with no "History" and no "Notes",
+     although the file is the Author's own; close it, then press "Cancel"
+     in the discussion's window (Actors row 4; Rules 5, 16c).
    - **"Revisions Uploaded" before revisions are requested**: select the
      review round in the workflow menu: no "Upload revisions" button
      shows beside the round, and "Upload" stands above "Revisions
@@ -1046,8 +1068,10 @@ tooling recipe are in the footnote. <sup>s0</sup>
    Given: Section Editor, assigned to a submission in review whose round's
    "Files for Review" list holds "article.pdf", given to a Reviewer who
    has accepted the request on an "Anonymous Reviewer/Anonymous Author"
-   review, and, on a scratch journal, a second Reviewer who has accepted
-   a request on an "Open" review whose round holds "article.pdf" as well.
+   review, and, on a scratch journal, a second submission in review, with
+   a Section Editor assigned and an Author of its own, whose round holds
+   "article.pdf" as well, given to a second Reviewer who has accepted the
+   request on an "Open" review.
 
    - **"Files for Review"**: select the review round in the workflow
      menu: the list shows "article.pdf", with no "Download All Files"
@@ -1060,13 +1084,18 @@ tooling recipe are in the footnote. <sup>s0</sup>
      ("Book Manuscript" on a press); the date is the day "Files for
      Review" gives under "Date uploaded", since nobody has changed the file
      after its upload (on a site whose time zone is not UTC it is a day off
-     for part of the day ⚠ [A32](#a32)); press "Cancel": the window closes
-     and no reviewer is added (Rules 1, 16, 16a;
+     for part of the day ⚠ [A32](#a32)) (Rules 1, 16, 16a;
      [→ Add Reviewer](U27-reviewer-assignment-and-management.md#search)).
+   - **That row's arrow, and "Search"**: press the arrow at the row's
+     start: it offers "More Information" alone; press "Search" above the
+     list, type "notes" in the box that opens and search: the list reads
+     "No Files"; search again for "ARTICLE", in capitals: the list shows
+     "article.pdf"; press "Cancel": the window closes and no reviewer is
+     added (Rules 16c, 16d).
    - **The Reviewer's "Review Files"**: Reviewer: open the review from the
      reviewer dashboard: on step 1, the "Review Files" row of "article.pdf"
      shows the same date and component beside the name as "Files To Be
-     Reviewed" did (Rules 16, 16a).
+     Reviewed" did, and no arrow at its start (Rules 16, 16a, 16c).
    - **The Reviewer's download**: press "article.pdf" in that list: the
      file downloads under a name built from the journal's acronym, the
      words "review-assignment", the submission's number, the component and
@@ -1079,18 +1108,34 @@ tooling recipe are in the footnote. <sup>s0</sup>
      "Upload File", attach "notes.md" in the window that opens and press
      the window's header "Close": nothing asks and the window closes;
      "Reviewer Files" does not show "notes.md" yet; reload the page: it
-     lists "notes.md" (Rules 5, 6).
-   - **"Summary of Changes (Amendment Notice)"**: Section Editor: press
-     "Upload" above "Revisions Uploaded": the window "Upload Review File"
-     opens; choose "Article Text" ("Book Manuscript" on a press), attach
-     "notes.md" and press "Continue": step 2 shows "Summary of Changes
-     (Amendment Notice)" with the hint "Describe the key changes made in
-     this version - for example, corrected figures, updated data, or
-     revised methodology. The editor will review this before it appears
-     publicly."; type "Corrected figure 2." in it, press "Continue", then
-     "Complete": "Revisions Uploaded" lists "notes.md" with "Article Text"
-     and the badge "Amendment Notice" in its "Type" cell (Rules 1, 5, 12;
-     Fields).
+     lists "notes.md" (Rules 5, 6, 6b).
+   - **An editor's file in "Revisions Uploaded", with no summary of
+     changes**: the second submission's Section Editor: on its review
+     round press "Upload" above "Revisions Uploaded": the window "Upload
+     Review File" opens; choose "Article Text" ("Book Manuscript" on a
+     press), attach "notes.md" and press "Continue": step 2 holds the name
+     box alone, and nothing asks what changed in the new version; press
+     "Continue", then "Complete": "Revisions Uploaded" lists "notes.md"
+     with "Article Text" alone in its "Type" cell (Rules 1, 5, 12; Fields).
+   - **Revisions requested, and that file revised by the editor**: the same
+     Section Editor: record "Request Revisions" with "Revisions will not be
+     subject to a new round of peer reviews."
+     ([→ Review stage & rounds](U26-review-stage-and-rounds.md#revisions)):
+     the status beside the round reads "Revisions have been requested.", and
+     the Author's Tasks panel holds "Revision required." ("Revisions to
+     consider in External Review." on a press); press "Upload" above
+     "Revisions Uploaded", choose "notes.md" to revise, attach
+     "article.docx" and press "Continue", "Continue", then "Complete";
+     reload the page: "Revisions Uploaded" lists "article.docx" in that
+     row, and the status reads "Revisions have been submitted and a decision
+     is needed."; Author: reload the page: the task is gone from the Tasks
+     panel (Rule 8; Side effects).
+   - **The Author's new file, and the one email**: the second submission's
+     Author: on the review round press "Upload" above "Revisions Uploaded",
+     choose "Article Text" ("Book Manuscript"), attach "notes.md" and press
+     "Continue", "Continue", then "Complete": the Section Editor's mailbox
+     holds one "Revised Version Uploaded" email, this file's; the Section
+     Editor's own upload and new version sent none (Side effects).
    - **Control**: the Section Editor's press on "article.pdf" in "Files
      for Review" downloads it as "article.pdf" (Rule 3).
 
@@ -1113,7 +1158,8 @@ tooling recipe are in the footnote. <sup>s0</sup>
      keep it [A25](#a25)), press "Add File" and pick "article.pdf" in the
      computer's file picker: its row shows "article.pdf", a progress bar
      and "Cancel upload"; press it: the row is gone at once, nothing
-     asks, and after a reload the panel is still empty (Rule 17a).
+     asks; reload the page and go back to "Upload Files": the panel is
+     still empty (Rule 17a).
    - **A finished file**: press "Upload File" and pick "article.pdf"
      again: once it has uploaded, its row shows the name as a link, "Edit"
      and "Remove", and "What kind of file is this?" followed by "Article
@@ -1136,6 +1182,14 @@ tooling recipe are in the footnote. <sup>s0</sup>
      "Multimedia" not among them; choose "Research Instrument"
      ("Prospectus" on a press) before pressing "Save" ⚠ [A11](#a11)
      (Rule 18; Fields).
+   - **The row's "Edit", left without "Save"**: press "Edit" on the row of
+     "notes.md": the side panel "Edit notes.md" opens; choose "Research
+     Materials" ("Appendix" on a press) and press "Close": nothing asks,
+     and the row still shows "Research Instrument" ("Prospectus") (Rule
+     18c).
+   - **The rows' order**: "notes.md" stands below "article.pdf"; reload the
+     page and go back to "Upload Files": "notes.md", the newest, stands
+     first (Rule 17).
    - **"Remove"**: add "profile-image-400.png" and press "Remove" on its
      row: a window titled "Remove" asks "Are you sure you want to remove
      this file?" with "Yes" and "No"; press "Yes": the row is gone (Rule
@@ -1155,7 +1209,10 @@ tooling recipe are in the footnote. <sup>s0</sup>
     has gained "Survey Data" with "Supplementary Content" metadata and lost
     "Transcripts" ("Glossary" on a press), and whose "Present a link to how
     to ensure all files are anonymized during upload" is on, with one
-    submission at the Submission stage and a second at Production.
+    submission at the Submission stage and a second at Production; and
+    Author, on the "Upload Files" step of a draft on a second scratch
+    journal, whose "Components" list holds "Article Text" ("Book
+    Manuscript" on a press) alone.
 
     - **Step 1 on the Submission stage**: on the first submission press
       "Upload" above "Submission Files": step 1 shows the link "How to
@@ -1168,6 +1225,10 @@ tooling recipe are in the footnote. <sup>s0</sup>
       "Contributor or sponsoring agency", "Date" and "Language"; press
       "Continue", then "Complete": "Submission Files" lists "notes.md" with
       "Survey Data" (Rule 1; Fields; Settings bullet 1).
+    - **One component, nothing to ask**: Author, on the second journal:
+      press "Add File" and pick "article.pdf": once it has uploaded, its row
+      shows "Article Text" ("Book Manuscript") as a badge, and no "What kind
+      of file is this?" (Rule 18).
     - **Control**: on the second submission, "Upload" above "Production
       Ready Files" opens "Upload a Production Ready File", whose step 1
       shows no "How to ensure all files are anonymized" link and whose
@@ -1179,18 +1240,46 @@ App-specific:
 11. **No file lists on a preprint server** {OPS}
 
     Given: Preprint Server Manager, with a submitted preprint whose galley
-    "PDF" holds "preprint.pdf".
+    "PDF" holds "preprint.pdf", and the preprint's Author.
 
     - **The workflow**: open the preprint's workflow at "Production": the
-      stage shows its discussions and participants panels and no file
+      stage shows its "Discussions" and "Participants" panels and no file
       list, no "Upload" and no "Upload/Select Files" [OPS1](#ops1)
       (Purpose).
-    - **The galley's "More Information"**: open the publication's
-      "Galleys" page in the workflow's side menu and choose "More
-      Information" in the "PDF" galley's menu: a window titled
-      "Information Center: PDF" opens on "History", the first of its tabs
-      "History" and "Notes" (Rule 13; Actors row 10).
-    - **Control**: the Production stage's discussions and participants
+    - **A new galley's file, cancelled**: open the publication's "Galleys"
+      page in the workflow's side menu, press "Add galley", type "Second
+      copy" in "Galley Label" and press "Save": the wizard "Upload a File
+      Ready for Publication" opens on the steps "1. Upload File", "2. Review
+      Details" and "3. Confirm", with "Preprint Component" on "Select
+      preprint component"; choose "Preprint Text", attach "preprint.pdf" and
+      press "Cancel": nothing asks, the window closes, and the page lists
+      "Second copy" without a file: its name fetches none, where the name
+      "PDF" downloads "preprint.pdf" (Fields; Rules 5, 7, 7a, 9a).
+    - **"Change File", a second pick, then "Cancel"**: choose "Change File"
+      in the menu of the galley "PDF": the same wizard opens with an upload
+      box and no component or file list (that its heading "Current file"
+      names no file is neither a pass nor a fail here [A5](#a5)); attach "replacement.pdf", press
+      "Change File" in the upload box and attach "preprint.docx"; then press
+      "Cancel": the window closes; press the name "PDF": "preprint.pdf"
+      downloads (Rules 9a, 9b).
+    - **A discussion's "Attached Files"**: select "Production", press "Add
+      discussion" in the "Discussions" panel and "Upload File" in "Attached
+      Files": the wizard "Upload a Discussion File" opens on the same three
+      steps; choose "Preprint Text" in "Preprint Component", attach
+      "preprint.pdf" and press "Continue", "Continue", then "Complete":
+      "Attached Files" lists "preprint.pdf" (Purpose; Rule 5).
+    - **"More Information"**: press the arrow at that row's start, then
+      "More Information": a window titled "Information Center: preprint.pdf"
+      opens on "History", the first of its two tabs, "History" and "Notes",
+      whose rows include "A file "preprint.pdf" was uploaded for submission
+      {number} by {username}." (Rules 13, 13a, 16c).
+    - **The Author, refused the same window**: Author: open the preprint
+      from My Submissions, select "Discussions" in the side menu, press "Add
+      discussion" and attach "preprint.pdf" under "Attached Files" the same
+      way; press the arrow at its row's start, then "More Information": the
+      window holds only "The current role does not have access to this
+      operation.", although the file is the Author's own (Actors row 4).
+    - **Control**: the Production stage's "Discussions" and "Participants"
       panels are on screen, so the missing file list is not a page that
       failed to load [OPS1](#ops1) (Purpose).
 
@@ -1222,111 +1311,78 @@ App-specific:
     - **Control**: "Submission Files" holds that one file alone: neither
       edit moved it to another list (Rule 10b).
 
-13. **A file downloaded with an API token** {OJS OMP}
+13. **No file download through the REST API** {OJS OMP}
 
     Given: Editor, holding an API token, on a scratch journal with a
-    published submission whose "Submission Files" list holds "article.pdf"
-    as "Article Text" and whose "Production Ready Files" list holds
-    "article.docx", and, on a journal {OJS}, a Subscription Manager also
-    holding an API token and a second submission at Production, not
-    published, whose "Production Ready Files" list holds "article.docx".
+    submission whose "Submission Files" list holds "article.pdf" as
+    "Article Text".
 
-    - **The files' numbers**: Editor: open the published submission and
-      select "Production" in the workflow menu: the address carries its
-      `workflowSubmissionId` ({id} below), and "Production Ready Files"
-      lists "article.docx" under a "No" of its own; select "Submission":
+    - **The file's numbers**: open the submission at the Submission stage:
+      the address carries its `workflowSubmissionId` ({id} below), and
       "Submission Files" lists "article.pdf" under its "No" ({fileId}
-      below); {OJS} open the second submission at "Production": its
-      address and "Production Ready Files" give its own
-      `workflowSubmissionId` and the "No" of its "article.docx" (Rule 1).
-    - **A revision first**: press "Upload" above "Submission Files", choose
-      "article.pdf" in "If you are uploading a revision of an existing
-      file, please indicate which file.", attach "notes.md", press
-      "Continue", "Continue", then "Complete": the list shows one row with
-      the same number under "No", "notes.md" under "File Name" (Rule 8).
-    - **The Editor's download**: from a program, not the signed-in
-      browser, send
-      `GET {journal}/api/v1/submissions/{id}/files/{fileId}/download?stageId=1`
+      below) (Rule 1).
+    - **The file's details with the token**: from a program, not the
+      signed-in browser, send
+      `GET {journal}/api/v1/submissions/{id}/files/{fileId}?stageId=1`
       (1 the Submission stage) with the header
       `Authorization: Bearer {token}`, {token} the Editor's API token: it
-      answers with the file's current revision, the content of "notes.md",
-      not the PDF first uploaded (Rule 10c).
-    - **The token as `apiToken`**: send the same address with
-      `&apiToken={token}` added and no header: it answers with "notes.md"
-      again (Rule 10c).
-    - **No `stageId`**: send it with the header and without `?stageId=1`:
-      it answers 401 "The current role does not have access to this
-      operation." (Rule 10c).
-    - **The Subscription Manager's file** {OJS}: Subscription Manager:
-      from a program, with their API token as `Authorization: Bearer`, send
-      `GET {journal}/api/v1/submissions/{id}/files/{fileId}/download`
-      with {fileId} the "No" of "article.docx" on "Production Ready
-      Files" and no `stageId`: it answers with "article.docx"; send it
-      again with `?stageId=1` added: it answers with "article.docx" again
-      (Rule 10c).
-    - **What the Subscription Manager is refused** {OJS}: with the same
-      token, send the Editor's download request for "notes.md", with
-      `?stageId=1`: it answers 401; send the request for the second
-      submission's "article.docx", with that submission's own numbers and
-      no `stageId`: it answers 401 (Rule 10c).
-    - **Control**: the Editor's download request sent with no token at all,
-      no header and no `apiToken`, answers 401, where with the token it
-      answered with "notes.md" (Rule 10c).
+      answers with the file's details, the name "article.pdf" and a download
+      address (`url`) among them (Rule 10c).
+    - **The download address with the token**: with the same header send
+      `GET {journal}/api/v1/submissions/{id}/files/{fileId}/download?stageId=1`:
+      no file comes. In which words and with which status the server answers
+      is neither a pass nor a fail here
+      ([→ Sections' A10](U17-sections.md#a10)) (Rule 10c).
+    - **The same address signed in**: type it in the browser in which the
+      Editor is signed in: no file downloads (Rule 10c).
+    - **The details' own address with the token alone**: with the same
+      header, from the program, send a `GET` to the `url` the details gave:
+      the answer is a refusal, and no file comes (Rule 10c).
+    - **Control**: in the signed-in browser, press "article.pdf" in
+      "Submission Files": the file downloads as "article.pdf" (Rules 3,
+      10c).
 
 ## Coverage
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - {OJS OMP} the Author's "Upload" above "Revisions Uploaded": refused on a round followed by a new one, "Request Revisions" recorded on it or not, and still working on an accepted round once the submission is in Production (Actors row 2) [other 2026-12-30]
-  - the Author's "More Information" on a discussion's attached file, and {OPS} on a galley's dependent file: the window holding only the refusal (Actors row 4) [other 2026-12-30]
-  - {OPS} a discussion's "Attached Files": "Upload File" opening the upload wizard, and a file's "More Information" the "Information Center" window (Purpose; Rule 13) [other 2026-12-30]
-  - {OJS OMP} the order of a list: the newest file first, a revision in its row's place (Rule 1) [other 2026-12-30]
-  - the open step's name grey on a white tab, the other two blue (Rule 5) [other 2026-12-30]
-  - {OJS OPS} a new galley's file: the wizard opening once the galley is saved, with a component list (Rules 5, 9a) [other 2026-12-30]
-  - {OPS} "Cancel" on a new galley's file: the window closed, the galley listed without a file (Rule 7a) [other 2026-12-30]
-  - step 1 asking on "Close" with only a component chosen, and on a click beside the window (Rule 6a) [other 2026-12-30]
-  - the browser's leave-page question at the next address after a "Close" on step 2 with a name typed, on a list, and {OJS OPS} on a galley's "Change File" (Rules 6a, 6b) [other 2026-12-30]
-  - {OJS OMP} two submission languages: the other language's "Description" box over the fields under it (Fields) [other 2026-12-30]
-  - {OJS OMP} two submission languages: a revision changing the name in the submission's language only (Rule 8) [other 2026-12-30]
-  - {OJS OMP} the lines of a revision cancelled before and after step 2 was saved, in "History" and in the Activity Log (Rule 9) [other 2026-12-30]
-  - a revision swapped on step 1 for a second pick, then "Cancel": the file as it was before the wizard opened, on a list {OJS OMP} and in a galley's "Change File" {OJS OPS} (Rule 9b) [other 2026-12-30]
-  - {OJS OMP} "Edit a file" with nothing changed, left without a question (Rule 10a) [other 2026-12-30]
-  - an edit through the REST API that carries a file, and one that changes the component (Rule 10b) [other 2026-12-30]
-  - the REST API's download address: an error, no file, for a signed-in Editor and with an API token (Rule 10c) [other 2026-12-30]
-  - a note taller than eight lines, cut short with "Read More" (Rule 14) [other 2026-12-30]
-  - the entries behind the arrow of each older list, and none on the reviewer's "Review Files" (Rule 16c) [other 2026-12-30]
-  - "Search" on "Reviewer Files" and "Attached Files", with capitals, and "No Files" when nothing matches (Rule 16d) [other 2026-12-30]
-  - {OJS OMP} the order of the "Files" panel's rows before and after a reload (Rule 17) [other 2026-12-30]
-  - {OJS OMP} "Save for Later" pressed while a file uploads (Rule 17a) [other 2026-12-30]
-  - {OJS OMP} a file of exactly the upload limit, stored where the server takes larger requests than files (Rule 17b) [other 2026-12-30]
-  - {OJS OMP} a journal with one component enabled: a new row with its badge and no question (Rule 18) [other 2026-12-30]
-  - {OJS OMP} the refusals that give a message: "Save" in the "Edit" panel for a file removed in another tab and after a sign-out, and a file added after a sign-out (Rule 18b) [other 2026-12-30]
-  - {OJS OMP} the "Edit {file name}" panel left with another component picked (Rule 18c) [other 2026-12-30]
-  - {OJS OMP} the Author's new version of a listed file: no email, the round's status moved at the upload, the task gone once step 2 is saved (Side effects) [other 2026-12-30]
-  - {OJS OMP} a Section Editor's upload in "Revisions Uploaded": the status moved and the Author's task cleared, with no email (Side effects) [other 2026-12-30]
-  - two required components missing: the one sentence that names both (Settings bullet 1) [other 2026-12-30]
+- **Rarely met**:
+  - {OJS OMP} the Author's new version of a file listed before "Request Revisions" was recorded a second time: no email, the status moved at the upload, the task gone once step 2 is saved (Side effects): a second request within one round is not an ordinary week's action, and the usual answer to it is a new file; scenario 8 reads the same change after a Section Editor's new version
+  - {OJS OMP} a revision of a file named in two submission languages, which changes the name in the submission's own language alone (Rule 8): few files are named in both, and fewer of those are revised
+  - {OJS OMP} "Description" filled in with two submission languages, its other language's box over the fields under it (Fields): the supplementary fields are optional and mostly left empty
+  - {OJS OMP} the refusals that give a message: "Save" in the "Edit" panel for a file removed in another tab and after a sign-out, and a file added after a sign-out (Rule 18b): an author seldom has the draft open in two tabs, or signs out in one of them
+  - an edit through the REST API that carries a file, and one that changes the component (Rule 10b): no screen sends either; scenario 12 reads an edit of the name
+  - {OJS OMP} a file of exactly the upload limit, stored where the server takes larger requests than files (Rule 17b): a file is hardly ever exactly that large
 - **Nothing new to test**:
   - "Cancel" after revising a file its own uploader renamed: the previous file back, its rename kept (Rule 9)
   - the header "Close" after a revision: the new file kept, the earlier version a "Download" in "History" (Rule 9)
   - a file over the upload limit refused in its row with "File is too big ({size}MiB). Max filesize: {limit}MiB." (Rule 17b)
   - a journal with two submission languages: one "Name the file" box per language, the submission's own in view and the other under it while a box has the focus (Fields; Settings bullet 5)
-  - leaving the page while a file uploads in the "Files" panel, which asks nothing and keeps nothing (Rule 17a)
+  - {OJS OMP} leaving the page, or pressing "Save for Later", while a file uploads in the "Files" panel, which asks nothing and keeps nothing (Rule 17a): the panel without the file, as after the "Cancel upload" of scenario 9
   - switching to "History" with note text typed and not added: the question first, then an empty box (Rule 14a)
   - the artwork fields of an "Artwork" component, such as "Image" or, on a press, "Figure" (Fields; Settings bullet 1)
   - the step names: "1. Upload File" locked once passed, "2. Review Details" reopened from "3. Confirm" (Rule 5)
   - the "Dependent Files" list in an HTML galley's "Edit" window (Rule 11)
   - the "Dependent Files" list keeping only "More Information" on a galley whose version is published (Rule 11)
-  - the "Search" control on "Dependent Files" and "Files To Be Reviewed" narrowing the list by name (Rule 16d)
+  - "Search" on "Dependent Files", "Reviewer Files" and "Attached Files" (Rule 16d): the search scenario 8 runs on "Files To Be Reviewed"
   - the Author deleting their own file on "Revisions Uploaded" (Actors row 5): the "Delete" dialog and "Removed file." scenario 5 reads as the Journal Manager
+  - {OJS OMP} the Author's "Upload" above "Revisions Uploaded" on an accepted round once the submission is in Production (Actors row 2): the upload scenario 7 completes while it is in Copyediting, beside another status line
+  - {OPS} the Author's "More Information" on a galley's dependent file (Actors row 4): the refusal scenario 11 reads on a discussion's file
+  - {OJS} a second pick, then "Cancel", in a galley's "Change File" (Rule 9b): what scenario 3 reads on a list and scenario 11 on a preprint's galley
+  - a click on the shaded page beside the upload wizard on step 1 (Rule 6a): the question "Close" raises in scenario 2
+  - the browser's leave-page question after a "Close" on step 2 with a name typed, on a list, on a galley's "Change File" {OJS OPS} and on a reviewer's upload {OJS OMP} (Rules 6a, 6b): scenario 2 reads what such a "Close" keeps
+  - {OJS OMP} "Edit a file" left with nothing changed, or by "Close" or a click beside it with the name changed and its box left (Rule 10a): the ways out beside the "Cancel" of scenario 4, which keep nothing either
+  - {OJS OMP} the "Edit {file name}" panel left by Escape, a click beside it or a reload (Rule 18c): the "Close" of scenario 9
+  - a note taller than eight lines, cut short with "Read More" (Rule 14): the notes of *Submission activity log & notes*, scenario 1
+  - the colors of the open step's name and of the other two (Rule 5): scenario 1 walks the steps by their names
 - **Register carries it**:
   - A1 ("Cancel" on a revision doing nothing for anybody but the uploader, after a rename, on a revision left with "Close", or with two submission languages; Rules 7, 9, 9a)
   - A2 (the Author offered "Edit" and "Delete" on a file an editor uploaded, and refused; Actors rows 3, 5; scenario 7 marks it)
   - A3 ("History" keeps showing "Loading" for the assistant roles; Actors row 4; scenario 6 marks it)
   - A4 ("Show events from prior versions" changing nothing, and hidden behind "Search" again after the reload; Rule 13b)
-  - A5 (a galley's "Change File" naming no current file; Rule 9a)
+  - A5 (a galley's "Change File" naming no current file; Rule 9a; scenario 11 marks it)
   - A6 (every row's menu button named "More Actions" alone; Rule 2)
-  - A7 (the Author's "Upload" above "Revisions Uploaded" offered, then refused, on a round with no "Request Revisions", "Resubmit for Review" or "Accept Submission" decision; Actors row 2; scenario 7 marks it)
+  - A7 (the Author's "Upload" above "Revisions Uploaded" offered, then refused, on a round with no "Request Revisions", "Resubmit for Review" or "Accept Submission" decision, and on one followed by a new round, whatever was recorded on it; Actors row 2; scenario 7 marks it)
   - A8 (the revise list naming files by name alone; Fields)
   - A9 (step 1's hidden upload box read by a screen reader, its drop-downs unnamed; Fields)
   - A10 (an empty note, or one of spaces, posted; Rule 14)
@@ -1356,17 +1412,22 @@ Left out of the scenarios above, by reason:
   - A35 (the round's status and the Author's task after a cancelled revision or a rename; Side effects)
   - OJS1 ("Cancel" on a journal's new galley failing on the server; Rule 7a)
   - OPS2 (the Author's alerts and "Loading" on an HTML galley somebody else uploaded; Actors row 9)
+  - the rows a cancelled revision leaves in "History" and in the Activity Log, a second pick's among them, and the "Download" that opens "404 Not Found" (Rules 9, 9b; Side effects): A6 of *Submission activity log & notes*; scenario 3 marks it
+  - {OJS OMP} the file name a revision's and an edit's row gives, the one before, and a revision row's "Download" fetching the replaced version (Rules 10b, 13a, 13b; Side effects): a fault of this version, which the rules record themselves, with no entry here; scenarios 3 and 12 read the rows without either
 - **No seed**:
   - a file last changed on a later day than it was uploaded, its two dates read in "Files for Review" and in "Files To Be Reviewed" (Rule 16a)
 - **Owned by another feature**:
   - a Production editor's lists: every stage's while not assigned, Copyediting and Production only once assigned (Actors preamble; *Workflow screen & stage access*, and *Stage participants*, whose A8 records the assigned case)
   - the Author's revision upload through "Upload revisions" (Actors row 2; *Review stage & rounds*, scenario 4)
-  - the "Revised Version Uploaded" email and the cleared "Revision required." task after the Author's revision, a new file or a new version of a file already listed (Side effects; *Review stage & rounds*, scenario 4)
+  - the moved status, the cleared "Revision required." task and the "Revised Version Uploaded" email's daily limit after the Author's new file (Side effects; *Review stage & rounds*, scenario 4)
   - the reviewer's own "Upload File", with the upload box at once and no component (Rule 5; *Reviewer's review*, scenario 7)
   - the empty file name in "History" for a reader in another language than the submission's (Rule 13a; *Submission activity log & notes*, its A7)
   - a file name of spaces alone, refused with no message in the window (Fields; *Custom pages & blocks*, its A11)
   - "Upload/Select Files": what the tick boxes mean on each stage and the window's title (Rule 15a; *Copyediting stage*, scenario 5, and *Review stage & rounds*)
   - the Activity Log lines for uploads, revisions, edits and deletes (Side effects; *Submission activity log & notes*)
+  - {OJS} a new galley's file taken to "Complete", and "Change File" completed (Actors row 9; Rules 5, 9a; *Galleys*)
+  - the arrow's entries on "Reviewer Files" (Rule 16c; *Reviewer's review*, scenario 7, on the reviewer's page, and *Reviewer assignment & management*, scenario 10, in the editor's window) and on "Attached Files" (Rule 16c; *Discussions*, scenario 6)
+  - two required components missing, named in one sentence on "Review" (Settings bullet 1; *Submission wizard*, scenario 6)
   - "Stage Assignment" changed on the Roles screen (Settings bullet 3; *Roles configuration*)
   - the "Upload Files" guidance edited (Settings bullet 4; *Submission intake configuration*)
 
@@ -3134,24 +3195,27 @@ f-a21.
 **s0** — Accounts: `users.md` (the seeded roster; `admin`/`admin`, everyone
 else their username twice; throwaway accounts the username twice). Files:
 `apps/<app>/playwright/fixtures/files/` (`article.pdf`, `article.docx`,
-`notes.md`, `article.html` and `profile-image-400.png` on OJS and OMP; `preprint.pdf` on
-OPS). A scenario's starting files are seeded through the scenario API:
+`notes.md`, `article.html` and `profile-image-400.png` on OJS and OMP; `preprint.pdf`,
+`preprint.docx` and `replacement.pdf` on OPS). A scenario's starting files are seeded through the scenario API:
 `files[]` (OJS and OMP; OPS refuses it) puts files on "Submission Files" with
 their component (`genre`, default the first main-work component), uploader
 and note, `reviewRounds[].files[]` on a round's "Files for Review", given to
 the round's seeded reviewers, and `galleys[]` a galley's file; every other
 file in a scenario is uploaded on screen. Where each scenario runs: 1–4, 7, 9 and 12
-and all of 8 but its "Open" review on the seeded journal or press `publicknowledge`,
+and all of 8 but its second submission on the seeded journal or press `publicknowledge`,
 submissions from `POST scenarios/submission` with submitter `author.alex`
 (on the press `series: 'monographs'`, so the series' editors are assigned
-automatically as on the journal's section ART); 5, 6, 10, 13 and the "Open" review of 8
+automatically as on the journal's section ART); 5, 6, 10, 13 and the second submission of 8
 on scratch contexts from `POST scenarios/context`; 11 on the seeded preprint
 server. The Journal Manager is `manager.maya`, the Editor `editor.diana`, the Section Editor
 `sectioneditor.ana` (assigned automatically), the Copyeditor
 `copyeditor.carla`, the Reviewer `reviewer.julia`, the Author `author.alex`.
 Recipes: 1 — `files: [{file: 'article.pdf'}, {file: 'article.docx'}]`, read as `manager.maya` then
-`sectioneditor.ana`. 2, 3 — `files: [{file: 'article.pdf'}]`, as `manager.maya`; 3's file is the
-submitter's, so nobody renamed it. 4 — `files: [{file: 'article.pdf'},
+`sectioneditor.ana`; the seeded files are numbered in the order given, so the
+Word file stands first. 2 — `files: [{file: 'article.pdf'}]`, as `manager.maya`. 3 —
+`files: [{file: 'article.pdf'}, {file: 'article.docx'}]`, as `manager.maya`; the files are the
+submitter's, so nobody renamed them; the rows "Cancel" leaves are counted, never
+read, since their number is a fault's. 4 — `files: [{file: 'article.pdf'},
 {file: 'notes.md', genre: 'Research Instrument'}, {file: 'article.docx'}]`
 (`'Prospectus'` on the press) beside a seed with no `files`. 5 — `files: [{file: 'article.html'},
 {file: 'article.pdf'}]`; the Activity Log is the workflow header's "Activity
@@ -3163,56 +3227,61 @@ Copyediting files. 7 — `decisions: ['sendExternalReview']`, `participants:
 [{username: 'sectioneditor.ravi', role: 'sectionEditor'}]`, `files: [{file:
 'article.pdf'}, {file: 'notes.md', uploader: 'sectioneditor.ravi'}]`, and a
 second seed with `decisions: ['sendExternalReview', 'accept']` and no `files`,
-read as `author.alex`, the last two bullets as `manager.maya`. 8 — `decisions:
+read as `author.alex`, the last two bullets as `manager.maya`; the discussion is
+opened on screen and left by "Cancel", never saved. 8 — `decisions:
 ['sendExternalReview']`, `reviewRounds: [{files: [{file: 'article.pdf'}],
 reviewers: [{username: 'reviewer.julia', status: 'accepted'}]}]` on
 `publicknowledge`, whose "Default Review Mode" is "Anonymous
-Reviewer/Anonymous Author" (seed-facts); the "Open" review on a scratch
+Reviewer/Anonymous Author" (seed-facts); the second submission on a scratch
 journal created with `review: {defaultReviewMode: 'open'}` and throwaway
-`author` and `externalReviewer` users, the same seed shape with the throwaway
-author as submitter and the throwaway reviewer on the round; the reviewer's
+`author`, `sectionEditor` and `externalReviewer` users, the same seed shape with the
+throwaway author as submitter, the throwaway reviewer on the round and
+`participants: [{username, role: 'sectionEditor'}]`, since a scratch journal assigns
+no editor by itself; "Request Revisions" is recorded on screen after the
+Section Editor's upload, so that the file is older than the request, and the
+mail catcher is read by the throwaway Section Editor's address once the Author's
+upload has brought its email; the reviewer's
 download name on the seeded journal starts with the acronym "JPK" ("PKP" on
 the press); the reviewer picked in 8's "Add Reviewer" is `reviewer.paul`, and
 "Cancel" leaves the round as seeded; the fleets run at UTC, where the dates
 of 5 and 8 are right (A32); the step-1 "Close" of 8's "The Reviewer's own file closed on
 step 1" is pressed as `reviewer.julia` on `publicknowledge`, and that
-nothing asks is read from the run's browser dialogs, none of which fires. 9 — a `submitted: false` draft of `author.alex` with no files,
-which reopens on "Upload Files"; the test continues through the other steps
+nothing asks is read from the run's browser dialogs, none of which fires. 9 — a `submitted: false` draft of `author.alex` with no files; the
+wizard opens on "Details", after a reload too, and "Continue" leads to "Upload
+Files"; the test continues through the other steps
 to "Review" and ticks what that step asks before "Submit", as the
 submission wizard spec's scenarios do; "Cancel upload" is pressed on a
 throttled upload. 10 — a scratch journal or press created with `review:
 {showEnsuringLink: true}` and `components: {'Survey Data': {metadata:
 'supplementary'}, 'Transcripts': false}` (`'Glossary': false` on the press),
 a throwaway `manager` and `author`; one submitted seed and one with
-`decisions: ['skipExternalReview', 'sendToProduction']`. 11 — a submitted
-preprint with `galleys: [{label: 'PDF', file: 'preprint.pdf'}]`, read as
-`manager.maya`. 12 — `files: [{file: 'article.pdf'}]`, as `editor.diana`;
+`decisions: ['skipExternalReview', 'sendToProduction']`; the second journal with
+`components` naming every other component of the install's list as `false`, a
+throwaway `author` and their `submitted: false` draft. 11 — a submitted
+preprint of `author.alex` with `galleys: [{label: 'PDF', file: 'preprint.pdf'}]`, read as
+`manager.maya` and, for the refusal, as `author.alex`; the seeded galley's file is
+`admin`'s and never renamed, so the manager's "Cancel" puts it back (Rule 9); no
+discussion is saved. 12 — `files: [{file: 'article.pdf'}]`, as `editor.diana`;
 each edit is replayed in that session with the workflow page's CSRF token
 (patterns.md "A request replayed in a role's session") at
 `submissions/{id}/files/{fileId}?stageId=1`, the first with
 `{name: {en: 'API rename'}, fileStage: 10}` (Production Ready Files), the
 second with `{name: {en: 'API rename 2'}, assocType: 520, assocId: 1}`, in
 the shape of the requests the claim check sent (note d23). 13 — a scratch
-journal or press with throwaway `editor` and `author` users and, on the
-journal, a throwaway `subscriptionManager` (the roster has none, and its
-accounts are never changed, so none of them is given a key); each throwaway
-that sends a request signs in once and presses "Create API Key" on its
-Profile › "API Key" tab, as *User profile* scenario 9 does, the key read from
-the box (the fleets' config sets `api_key_secret`); the published seed with
-the throwaway author as submitter,
-`decisions: ['skipExternalReview', 'sendToProduction']`, `published: true`
-and
-`files: [{file: 'article.pdf'}, {file: 'article.docx', list: 'productionReady'}]`;
-on the journal a second seed with the same `decisions`, no `published` and
-`files: [{file: 'article.docx', list: 'productionReady'}]`; the revision
-uploaded on screen as the throwaway editor; {id} and {fileId} may be read from the seed's response
-(`submissionId`, `files[].submissionFileId`, the numbers the screen shows);
-each request is sent from a new request context that carries no cookie (as
-*User profile* scenario 9's application request), and an answer "with" a file
-is a body equal to the fixture's bytes; the shape of the requests is note
-d24's. The OMP suite runs the bullets not marked {OJS}. The recipe is the tooling's: no screen shows it.
+journal or press with throwaway `editor` and `author` users (a roster account is
+never given a key); the editor signs in once and presses "Create API Key" on the
+Profile › "API Key" tab, as *User profile* scenario 9 does, the key read from the
+box (the fleets' config sets `api_key_secret`); one submitted seed with the
+throwaway author as submitter and `files: [{file: 'article.pdf'}]`; {id} and
+{fileId} may be read from the seed's response (`submissionId`,
+`files[].submissionFileId`, the numbers the screen shows); each request with the
+token is sent from a new request context that carries no cookie, "no file" is a
+body that is not the fixture's bytes, and what each address answered is note v14's.
+The recipe is the tooling's: no screen shows it.
 Live-probed 2026-09-23: the claim check seeded its submissions through these
-keys on all three apps, OPS refusing `files[]`.
+keys on all three apps, OPS refusing `files[]`. On this version the claim check of
+2026-12-30 seeded through them too, the one-component journal of 10 and a round with
+revisions requested among them.
 
 <a id="fn-a1"></a>
 **f-a1** — Note s: `findMatchedLogEntry()` asks one log entry for the
