@@ -591,12 +591,13 @@ are in the footnote. <sup>s</sup>
    - **A galley's publisher ID** (journal, preprint server): open the
      Publication area's "Galleys", the "PDF" row's "Edit", then the
      "Identifiers" tab: it holds a "Publisher ID" box. Type "12345" and
-     press "Save": the window stays open, and a box at the top of the tab reads "Errors occurred
-     processing this form" with "The public identifier '12345' must not be
-     a number."; replace it with "a/b" and press "Save": "The pattern "/"
-     is not allowed for the public identifier."; replace it with "pid-g1"
-     and press "Save": the window closes with no notice; open the tab
-     again: the box holds "pid-g1" (Rule 4).
+     press "Save": the window stays open, and a box at the top of the tab
+     reads "Errors occurred processing this form" with "The public
+     identifier '12345' must not be a number."; replace it with "a/b" and
+     press "Save": "The pattern "/" is not allowed for the public
+     identifier."; replace it with "pid-g1" and press "Save": the window
+     closes with no notice; open the tab again: the box holds "pid-g1"
+     (Rule 4).
    - **A publisher ID another galley has** (journal, preprint server):
      open the "HTML" row's "Edit", then "Identifiers"; type "pid-g1" and
      press "Save": the window stays open with "The public identifier
@@ -604,10 +605,20 @@ are in the footnote. <sup>s</sup>
      choose unique identifiers for the objects of the same type within
      your journal." ("…within your server.") at the top of the tab
      (Rule 4).
+   - **A window that adds a galley** (journal, preprint server): on the
+     "Galleys" page press "Add galley": the window that opens has no
+     "Identifiers" tab. Close it (Fields, the "Identifiers" tab).
    - **The Activity Log**: the submission's Activity Log has gained one
      "Submission metadata updated" line, from the Metadata page's "Save",
      and none from the galley's saves; no email about these saves reached
      the mail catcher (Side effects).
+   - **The Native XML export**: open Tools › Import/Export › "Native XML
+     Plugin", tick the submission on "Export Articles" ("Export" on a
+     press, "Export Preprints" on a preprint server), press "Export
+     Articles" ("Export Submissions", "Export Preprints"), then "Download
+     Exported File" (see *[Import & export](U63-import-export.md)*): the
+     file holds "pid-a1" and, on a journal or preprint server, "pid-g1"
+     (Side effects).
    - **Switched off and on again**: on Settings › Workflow › Submission ›
      "Metadata" untick the boxes you ticked and press "Save": the Metadata
      page shows no "Publisher ID", and the "PDF" galley's window shows
@@ -618,14 +629,17 @@ are in the footnote. <sup>s</sup>
      on that open "Identifiers" tab replace "pid-g1" with "pid-g2" and,
      without pressing "Save", press the window's "Edit Metadata" tab: the
      window asks "The data on this form has changed. Do you wish to
-     continue without saving?" (Fields, the "Identifiers" tab).
+     continue without saving?". Refuse: the tab stays, with "pid-g2" in the
+     box. Press the tab's "Cancel": nothing is asked. Open the tab again:
+     the box holds "pid-g1" (Fields, the "Identifiers" tab).
    - **Control**: before the first "Save" on Settings, the Metadata page
      showed no "Publisher ID" (Rules 1, 2). <sup>s</sup>
 
 2. **Configure the URN plugin** {OJS OMP}
 
    Given: Journal Manager, on a scratch journal with the "URN" plugin
-   disabled (the install default), with a scratch submission.
+   disabled (the install default) and publisher IDs off, with a scratch
+   submission and, on a journal, an issue, Vol. 1 No. 1 (2026).
 
    - **The plugin**: open Settings › Website › "Plugins": under "Public
      Identifier Plugins" the "URN" row is unticked. Tick it to enable the
@@ -642,10 +656,20 @@ are in the footnote. <sup>s</sup>
      "urn:nbn:fi" (journal only), "urn:nbn" and "urn"; the window ends with
      the "Reassign URNs" button (Fields, the URN plugin's settings window;
      Settings bullets 3–5).
-   - **Required boxes left empty**: tick "Articles" ("Monographs") and
-     press "Save" with everything else as it arrived: the window stays
-     open, and "This field is required." shows under "URN Prefix", under
-     "Namespace" and under "Resolver URL" (Fields).
+   - **Leaving with something changed**: type "urn:x:" in "URN Prefix" and
+     press the window's header "Close": it asks "The data on this form has
+     changed. Do you wish to continue without saving?". Refuse: the window
+     stays. Press "Cancel": nothing is asked. Open the row's "Settings"
+     again: "URN Prefix" is empty. Press "Cancel" (Fields, under the
+     settings window's table).
+   - **An issue's tab before the settings are saved** {OJS}: on the Issues
+     page open Vol. 1 No. 1's "Edit", then "Identifiers": the tab holds
+     only "Cancel" and "Save" (Rule 15).
+   - **Required boxes left empty**: open the "URN" row's "Settings" again,
+     tick "Articles" ("Monographs") and press "Save" with everything else
+     as it arrived: the window stays open, and "This field is required."
+     shows under "URN Prefix", under "Namespace" and under "Resolver URL"
+     (Fields).
    - **A resolver address that is not a full web address**: type
      "urn:nbn:de:0000-" in "URN Prefix", choose "urn:nbn:de" in
      "Namespace", type "https://nbn-resolving" in "Resolver URL" and press
@@ -685,9 +709,9 @@ are in the footnote. <sup>s</sup>
      can not generate a URN until this publication has been assigned to
      an issue." (Rule 9). A press needs no issue: its page offers
      "Assign" from the start.
-   - **Assigned to an issue** {OJS}: on the Publication area's
-     "Publication Settings" page choose "Assign To Current/Back Issue",
-     pick "Vol. 1 No. 2 (2026)" in "Issue" and save (see
+   - **Assigned to an issue** {OJS}: on the Publication area's "Issue"
+     page press "Assign to Issue", pick "Vol. 1 No. 2 (2026)" in "Issue"
+     and press "Save" (see
      *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*);
      back on "Identifiers" the box offers "Assign" (Rule 9).
    - **Assign, then leave**: press "Assign": the box fills with
@@ -708,13 +732,9 @@ are in the footnote. <sup>s</sup>
      is greyed, though "Assign" is still offered ([A9](#a9)) (Actors
      row 4).
    - **No URN in the confirmation window**: Journal Manager: press
-     "Schedule For Publication" ("Publish" on a press); on a journal the
-     "Review Publishing Details" panel opens first: choose "Version of
-     Record" as Publication Stage and "Major Revision" as Revision
-     Significance, and Confirm (see
-     *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*).
-     The confirmation window carries the warning "A URN has not been
-     assigned to this publication." (press: a table headed "URN" and
+     "Schedule For Publication" ("Publish" on a press): the confirmation
+     window carries the warning "A URN has not been assigned to this
+     publication." (press: a table headed "URN" and
      "Item" with one row, "Publication", reading "Unassigned"
      ([OMP4](#omp4))). Close the window without confirming (Rule 17).
    - **The URN in the confirmation window**: on "Identifiers" press
@@ -728,12 +748,16 @@ are in the footnote. <sup>s</sup>
      "https://nbn-resolving.de/urn:nbn:de:0000-jpk.v1i2.{article number}"
      (Rule 21; Settings bullet 6). A press's book page does not show the
      monograph's URN ([OMP3](#omp3)).
-   - **The plugin switched off and on**: on Settings › Website ›
-     "Plugins" untick the "URN" row: the article's page shows no URN, and
-     the published version's Publication area lists no "Identifiers"
-     (press: its "Identifiers" page shows no "URN" box, [OMP7](#omp7)). Tick the row again: the article's
-     page shows the URN link again (press: the "Identifiers" page holds
-     the URN again) (Rule 20; Settings bullet 2).
+   - **"Articles" unticked** {OJS}: in the "URN" row's "Settings" tick
+     "Issues", untick "Articles" and press "Save": the article's page still
+     shows the URN link. Tick "Articles" again, untick "Issues" and press
+     "Save" (Rule 21).
+   - **The plugin switched off and on**: on Settings › Website › "Plugins"
+     untick the "URN" row: the article's page shows no URN, and the
+     published version's Publication area lists no "Identifiers" (press:
+     its "Identifiers" page shows no "URN" box, [OMP7](#omp7)). Tick the
+     row again: the article's page shows the URN link again (press: the
+     "Identifiers" page holds the URN again) (Rule 20; Settings bullet 2).
    - **"Reassign URNs"**: open the "URN" row's "Settings" and press
      "Reassign URNs": it asks "Are you sure you wish to delete all
      existing URNs?"; press "OK": the settings window stays open and
@@ -748,78 +772,109 @@ are in the footnote. <sup>s</sup>
 4. **Type URNs item by item** {OJS OMP}
 
    Given: Journal Manager, on a scratch journal with the "URN" plugin on
-   for "Articles" and "Galleys" ("Monographs" on a press) under "Enter
-   an individual URN suffix for each published item. You'll find an
-   additional URN input field on each item's metadata page.", "Check
-   Number" ticked and the prefix "urn:nbn:de:0000-", with two scratch
-   submissions, on a journal each carrying a galley "PDF" and the first
-   also a galley "HTML".
+   for "Articles" and "Galleys" ("Monographs" and "Chapters" on a press)
+   under "Enter an individual URN suffix for each published item. You'll
+   find an additional URN input field on each item's metadata page." (a
+   press "…on each item's meta-data page."), the prefix
+   "urn:nbn:de:0000-", and "Check Number" ticked on a journal, unticked on
+   a press; with two scratch submissions, on a journal the first carrying
+   the galleys "PDF" and "HTML" and the second a galley "PDF", on a press
+   the first carrying the chapters "Chapter One" and "Chapter Two" and the
+   second a chapter "Chapter One".
 
    - **The typed box**: open the first submission's workflow, then its
      Publication area, then "Identifiers": the "URN" box is a plain box
-     with the help "The URN must begin with urn:nbn:de:0000-." and an "Add
-     Check Number" button, greyed while the box is empty (Fields, the
-     article's "Identifiers" page).
+     with the help "The URN must begin with urn:nbn:de:0000-." and, on a
+     journal, an "Add Check Number" button, greyed while the box is empty
+     (Fields, the article's "Identifiers" page).
    - **Without the prefix**: type "e2e2" and press "Save": "The URN must
      begin with urn:nbn:de:0000-." shows under the box; reload: the box is
      empty (Rule 11).
-   - **With a check number**: type "urn:nbn:de:0000-abc" and press "Add
-     Check Number": one digit is added at the end of the box
-     ([A6](#a6)); press "Save"; reload: the box holds
-     "urn:nbn:de:0000-abc" with that digit (Rule 10).
+   - **A URN typed, with a check number on a journal**: type
+     "urn:nbn:de:0000-abc"; on a journal press "Add Check Number": one
+     digit is added at the end of the box ([A6](#a6)); press "Save";
+     reload: the box holds "urn:nbn:de:0000-abc", on a journal with that
+     digit (Rule 10).
    - **Another article's URN**: open the second submission's
-     "Identifiers", type the first submission's URN, its digit included,
-     and press "Save": "The given URN suffix is already in use for another
+     "Identifiers", type the first submission's URN, on a journal its digit
+     included, and press "Save": "The given URN suffix is already in use for
+     another published item. Please enter a unique URN suffix for each
+     item." (Rule 11).
+   - **A galley's suffix** (a chapter's on a press): open the first
+     submission's "Galleys", the "PDF" row's "Edit", then "Identifiers"
+     (press: its "Chapters", "Chapter One", then "Identifiers"): the "URN"
+     area reads "A URN suffix can take any form, but must be unique among
+     all publishing objects with the same URN prefix assigned:", with a
+     greyed "URN Prefix" box, a "URN Suffix" box, on a journal an "Add
+     Check Number" button, and "The URN cannot be assigned because the
+     custom suffix is missing." Type "g1" in "URN Suffix" and press "Save":
+     the window closes. Open the tab again: under the box stand "What you
+     see is a preview of the URN. Select the checkbox and save the form to
+     assign the URN." and a ticked box "Assign the URN to this galley"
+     ("…to this chapter") ([A7](#a7)); press "Save": the window closes.
+     Open the tab again: the area shows "urn:nbn:de:0000-g1", "The URN is
+     assigned to this galley." ("…to this chapter.") and a "Clear" link
+     (Rules 12, 13; Fields, the "Identifiers" tab).
+   - **A suffix another galley uses** (another chapter on a press): open
+     the second submission's "PDF" galley ("Chapter One"), "Identifiers";
+     type "g1" in "URN Suffix" and press "Save": the tab shows "Errors
+     occurred processing this form" with "The given URN suffix is already
+     in use for another published item. Please enter a unique URN suffix
+     for each item.", keeps "g1" and stays open (Rule 12a).
+   - **A suffix saved on two galleys, neither assigned** (two chapters on
+     a press): on that open tab replace "g1" with "g2" and press "Save":
+     the window closes. Open the first submission's "HTML" galley
+     ("Chapter Two"), "Identifiers", type "g2" in "URN Suffix" and press
+     "Save": the window closes. Open that tab again, close it, and open the
+     second submission's "PDF" ("Chapter One") tab: each shows "g2" in "URN
+     Suffix", with "What you see is a preview of the URN. Select the
+     checkbox and save the form to assign the URN." and the ticked box
+     "Assign the URN to this galley" ("…to this chapter") ([A7](#a7))
+     (Rules 12, 12a).
+   - **The first of the two to be assigned**: open the "HTML" ("Chapter
+     Two") tab again and press "Save" with the box ticked: the window
+     closes; open the tab again: it shows "urn:nbn:de:0000-g2", "The URN is
+     assigned to this galley." ("…to this chapter.") and a "Clear" link.
+     Open the second submission's "PDF" ("Chapter One") tab and press
+     "Save" with the box ticked: the tab shows "Errors occurred processing
+     this form" with "The given URN suffix is already in use for another
      published item. Please enter a unique URN suffix for each item."
-     (Rule 11).
-   - **A galley's suffix** {OJS}: open the first submission's "Galleys",
-     the "PDF" row's "Edit", then "Identifiers": the "URN" area reads "A
-     URN suffix can take any form, but must be unique among all
-     publishing objects with the same URN prefix assigned:", with a greyed
-     "URN Prefix" box, a "URN Suffix" box, an "Add Check Number" button
-     and "The URN cannot be assigned because the custom suffix is
-     missing." Type "g1" in "URN Suffix" and press "Save": the window
-     closes. Open the tab again: under the box stand "What you see is a
-     preview of the URN. Select the checkbox and save the form to assign
-     the URN." and a ticked box "Assign the URN to this galley"
-     ([A7](#a7)); press "Save": the window closes. Open the tab again: the
-     area shows the URN, "The URN is assigned to this galley." and a
-     "Clear" link (Rules 12, 13; Fields, the "Identifiers" tab).
-   - **A suffix another galley uses** {OJS}: open the second submission's
-     "PDF" galley, "Identifiers"; type "g1" in "URN Suffix" and press
-     "Save": the tab shows "Errors occurred processing this form" with
-     "The given URN suffix is already in use for another published item.
-     Please enter a unique URN suffix for each item.", keeps "g1" and
-     stays open (Rule 12a).
-   - **A suffix saved on two galleys, neither assigned** {OJS}: on that
-     open tab replace "g1" with "g2" and press "Save": the window closes.
-     Open the first submission's "HTML" galley, "Identifiers", type "g2"
-     in "URN Suffix" and press "Save": the window closes. Open the
-     "HTML" tab again: it shows the URN as a preview, with "What you see
-     is a preview of the URN. Select the checkbox and save the form to
-     assign the URN." and the ticked box "Assign the URN to this galley"
-     ([A7](#a7)); close the window and open the second submission's "PDF"
-     tab: it shows the same URN, the same sentence and the same ticked
-     box. Close it, open the "HTML" tab again and press "Save" with the
-     box ticked: the window closes; open the tab again: it shows the URN,
-     "The URN is assigned to this galley." and a "Clear" link. Open the
-     second submission's "PDF" tab and press "Save" with the box ticked:
-     the tab shows "Errors occurred processing this form" with "The given
-     URN suffix is already in use for another published item. Please
-     enter a unique URN suffix for each item.", still with the preview
-     and the ticked box (Rules 12, 12a, 13).
-   - **Control**: on the second submission's "Identifiers" page replace
-     the refused URN with "urn:nbn:de:0000-xyz" and press "Save"; reload:
-     the box holds "urn:nbn:de:0000-xyz" (Rules 10, 11). <sup>s</sup>
+     Untick the box and press "Save": the same refusal (Rules 12a, 13).
+   - **A new suffix and its URN in one "Save"**: on that tab replace "g2"
+     with "g3", tick the box and press "Save": the window closes; open the
+     tab again: it shows "urn:nbn:de:0000-g3" and "The URN is assigned to
+     this galley." ("…to this chapter.") (Rule 13).
+   - **The check number on a press** {OMP}: on Settings › Website ›
+     "Plugins", in the "URN" row's "Settings", tick "Check Number" and
+     press "Save". Open the first monograph's "Identifiers", whose box is
+     there because its URN is stored ([OMP9](#omp9)): press "Add Check
+     Number": one digit is added after "urn:nbn:de:0000-abc" ([A6](#a6));
+     press "Save"; reload: the box holds the URN with that digit. Untick
+     "Check Number" in the settings window again and press "Save"
+     (Rule 10; Settings bullet 5).
+   - **"Reassign URNs"**: in the "URN" row's "Settings" press "Reassign
+     URNs", then "OK" on its question. The first submission's
+     "Identifiers" box is empty. Its "PDF" ("Chapter One") tab still holds
+     "g1" in "URN Suffix", with the preview sentence and the ticked box;
+     press "Save"; open the tab again: it shows "urn:nbn:de:0000-g1" and
+     "The URN is assigned to this galley." ("…to this chapter.")
+     (Rule 18).
+   - **Control**: right before "Reassign URNs" the first submission's
+     "Identifiers" box held its URN. On the second submission's
+     "Identifiers" page, where that URN was refused, type
+     "urn:nbn:de:0000-xyz" and press "Save"; reload: the box holds
+     "urn:nbn:de:0000-xyz" (Rules 10, 11, 18). <sup>s</sup>
 
 5. **A galley's URN from the default pattern** {OJS}
 
-   Given: Journal Manager, on a scratch journal with the initials "JPK",
-   publisher IDs on for galleys, and the "URN" plugin on for "Articles"
-   and "Galleys" under "Use default patterns." with "Check Number"
-   ticked and the prefix "urn:nbn:de:0000-"; a published issue Vol. 1
-   No. 2 (2026); a scratch submission assigned to no issue, carrying a
-   galley "PDF".
+   Given: Journal Manager and a Section Editor, on a scratch journal with
+   the initials "JPK", publisher IDs on for galleys, and the "URN" plugin
+   on for "Articles" and "Galleys" under "Use default patterns." with
+   "Check Number" ticked and the prefix "urn:nbn:de:0000-"; a published
+   issue Vol. 1 No. 2 (2026); a scratch submission in Production, assigned
+   to no issue, carrying a galley "PDF", with the Section Editor assigned
+   to it and the assignment's "Permissions" box (changes to the
+   publication) unticked.
 
    - **A piece missing**: open the submission's workflow, then its
      Publication area, then "Galleys", the "PDF" row's "Edit", then
@@ -827,11 +882,17 @@ are in the footnote. <sup>s</sup>
      "URN" that shows the pattern with its issue placeholders unfilled
      and "The URN cannot be assigned because it contains an unresolved
      pattern." (Rule 12).
-   - **Assigned to an issue**: on the Publication area's "Publication
-     Settings" page choose "Assign To Current/Back Issue", pick "Vol. 1
-     No. 2 (2026)" in "Issue" and save (see
-     *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*).
-     Open the galley's "Identifiers" tab again: the area shows
+   - **The issue chosen on the way to publishing**: press "Schedule For
+     Publication": "Select an issue to schedule for publication" opens
+     first (see
+     *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*);
+     pick "Vol. 1 No. 2 (2026)" in "Issue" and press "Save": the
+     confirmation window follows, with a table headed "URN" and "Item"
+     whose "Publication" and "Galley: PDF" rows both read "Unassigned".
+     Close it without confirming: the "Identifiers" page now offers
+     "Assign" (Rules 17, 17a).
+   - **The galley's URN, its issue known**: open the galley's
+     "Identifiers" tab again: the area shows
      "urn:nbn:de:0000-jpk.v1i2.{article number}.g{galley number}"
      followed by one check digit, then "What you see is a preview of the
      URN. Select the checkbox and save the form to assign the URN." and a
@@ -842,15 +903,14 @@ are in the footnote. <sup>s</sup>
      the window closes with no notice. Open the tab again: "Publisher ID"
      holds "pid-g3", and the area shows the URN, "The URN is assigned to
      this galley." and a "Clear" link (Rules 12, 13).
-   - **The confirmation window**: press "Schedule For Publication"; in
-     the "Review Publishing Details" panel choose "Version of Record" as
-     Publication Stage and "Major Revision" as Revision Significance, and
-     Confirm (see
-     *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*):
-     the confirmation window shows a table headed "URN" and "Item", with
-     a "Publication" row reading "Unassigned" beside a warning sign and a
-     "Galley: PDF" row with the galley's URN. Close the window without
-     confirming (Rule 17).
+   - **The confirmation window**: press "Schedule For Publication": the
+     confirmation window shows the table with the "Publication" row reading
+     "Unassigned" beside a warning sign and the "Galley: PDF" row with the
+     galley's URN. Close the window without confirming (Rule 17).
+   - **The Section Editor**: the Section Editor opens the "PDF" galley's
+     "Identifiers" tab, replaces "pid-g3" with "pid-g4" and presses "Save":
+     the window closes; open the tab again: "Publisher ID" holds "pid-g4"
+     (Actors row 6).
    - **"Clear"**: on the galley's "Identifiers" tab press "Clear": a
      window titled "Delete" asks "Are you sure you wish to delete the
      existing URN?"; press "Cancel": the URN stays. Press "Clear" again,
@@ -866,11 +926,13 @@ are in the footnote. <sup>s</sup>
 6. **An issue's URN** {OJS}
 
    Given: Journal Manager, on a scratch journal with the initials "JPK",
-   publisher IDs on for issues, and the "URN" plugin on for "Issues",
-   "Articles" and "Galleys" under "Use default patterns.", "Check Number"
-   unticked, the prefix "urn:nbn:de:0000-" and the resolver address
-   "https://nbn-resolving.de/"; two unpublished issues, Vol. 1 No. 2
-   (2026) and Vol. 1 No. 3 (2026); a scratch submission assigned to no
+   an "Online ISSN" (PubMed's format requires one), publisher IDs on for
+   articles, issues and issue galleys, and the "URN" plugin on for
+   "Issues", "Articles" and "Galleys" under "Use default patterns.",
+   "Check Number" unticked, the prefix "urn:nbn:de:0000-" and the resolver
+   address "https://nbn-resolving.de/"; four unpublished issues, Vol. 1
+   No. 2, No. 3, No. 4 and No. 5 (2026), No. 2 with two issue galleys,
+   "PDF" and "HTML"; a scratch submission in Production, assigned to no
    issue, carrying a galley "PDF".
 
    - **The issue's "Identifiers" tab**: on the Issues page open Vol. 1
@@ -881,8 +943,23 @@ are in the footnote. <sup>s</sup>
      and a ticked box "Assign the URN to this issue" ([A7](#a7)); and,
      under a "URN" heading, "Use the following option to clear URNs of all
      objects (articles and galleys) currently scheduled for this issue."
-     with a "Clear Issue Objects URNs" link. Close the window without
-     saving (Rules 8, 12, 15).
+     with a "Clear Issue Objects URNs" link (Rules 8, 12, 15).
+   - **Leaving the tab with a typed value**: type "pid-i1" in "Publisher
+     ID" and press the window's "Issue Data" tab: it asks "The data on this
+     form has changed. Do you wish to continue without saving?". Refuse:
+     the tab stays, with "pid-i1" in the box. Press the tab's "Cancel":
+     nothing is asked (Fields, the "Identifiers" tab).
+   - **An issue galley's Publisher ID**: open Vol. 1 No. 2's "Edit", then
+     "Issue Galleys": the list has a "Publisher ID" column. Open the "PDF"
+     row's "Edit", type "12345" in "Publisher ID" and press "Save": the
+     form stays open, and a notice at the top right reads "The public
+     identifier '12345' must not be a number."; replace it with "ig/1" and
+     press "Save": the "PDF" row shows "ig/1" under "Publisher ID". Open
+     the "HTML" row's "Edit", type "ig/1" and press "Save": the form stays
+     open with the notice "The public identifier 'ig/1' already exists for
+     another object of the same type. Please choose unique identifiers for
+     the objects of the same type within your journal." (Actors row 8;
+     Fields, the issue galley form; Rule 4).
    - **"Publish Issue"**: press Vol. 1 No. 2's "Publish Issue": under "Are
      you sure you want to publish the new issue?" the window shows a
      ticked box "Assign the URN urn:nbn:de:0000-jpk.v1i2 to this issue";
@@ -894,14 +971,43 @@ are in the footnote. <sup>s</sup>
      on the Issues page, the issue's "Edit" › "Identifiers" shows the
      URN, "The URN is assigned to this issue." and a "Clear" link
      (Rule 12).
-   - **An article with its URN in the issue**: on the submission's
-     "Publication Settings" page choose "Assign To Current/Back Issue",
-     pick "Vol. 1 No. 2 (2026)" in "Issue" and save (see
+   - **An issue whose URN is already stored**: on Vol. 1 No. 4's "Edit" ›
+     "Identifiers" press "Save" with the box ticked as it arrived: the
+     window closes. Press the issue's "Publish Issue": the window reads
+     "The URN urn:nbn:de:0000-jpk.v1i4 has been assigned." and has no box
+     to assign it; press "OK": the issue's page shows "URN:" with the link
+     "https://nbn-resolving.de/urn:nbn:de:0000-jpk.v1i4" (Rules 13, 16,
+     21).
+   - **An article with its URN in the issue**: on the submission's "Issue"
+     page press "Assign to Issue", pick "Vol. 1 No. 2 (2026)" in "Issue"
+     and press "Save" (see
      *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*).
-     On its "Identifiers" page press "Assign", then "Save"; on the "PDF"
-     galley's "Identifiers" tab press "Save" with the box ticked as it
-     arrived; reopened, the tab reads "The URN is assigned to this
-     galley." (Rules 9, 13).
+     On its "Metadata" page type "pid-a6" in "Publisher ID" and press
+     "Save". On its "Identifiers" page press "Assign", then "Save"; on the
+     "PDF" galley's "Identifiers" tab press "Save" with the box ticked as
+     it arrived; reopened, the tab reads "The URN is assigned to this
+     galley." (Rules 3, 9, 13).
+   - **The confirmation window**: press "Schedule For Publication": the
+     table headed "URN" and "Item" has a "Publication" row and a "Galley:
+     PDF" row, each with its URN, and no row for the issue. Confirm: the
+     article is published (Rule 17; Settings bullet 3).
+   - **The article's page**: signed out, the published article's page shows
+     the article's URN link, and neither the galley's URN nor "pid-a6"
+     (Rule 21).
+   - **What harvesters get**: signed out, open {journal
+     address}/oai?verb=ListRecords&metadataPrefix=oai_dc, {journal address}
+     being the address of the journal's home page (see
+     *[OAI-PMH](U19-oai-pmh.md)*): the article's record carries the URNs of
+     the article, its galley and its issue. The same address ending in
+     `metadataPrefix=marcxml`, then in `metadataPrefix=oai_marc`: the
+     article's record carries no URN and no "pid-a6" (Side effects).
+   - **The exported files**: export the article from Tools › Import/Export
+     › "Native XML Plugin", as in scenario 1: the file holds "pid-a6" and
+     the URNs of the article and its galley. Then open Tools ›
+     Import/Export › "PubMed XML Export Plugin", tick the article on
+     "Export Articles" and press "Export Articles" (see
+     *[Import & export](U63-import-export.md)*): the file that downloads
+     holds "pid-a6" (Side effects).
    - **"Clear Issue Objects URNs"**: on Vol. 1 No. 2's "Edit" ›
      "Identifiers" press "Clear Issue Objects URNs": it asks "Are you sure
      you wish to delete the existing issue objects URNs?"; press "OK".
@@ -913,18 +1019,32 @@ are in the footnote. <sup>s</sup>
      delete the existing URN?"; press "Cancel": the URN stays. Press
      "Clear" again, then "OK": the tab shows the preview and the ticked
      box at once. The issue's page shows no "URN:" (Rules 14, 21).
-   - **Control**: press Vol. 1 No. 3's "Publish Issue", untick "Assign
-     the URN urn:nbn:de:0000-jpk.v1i3 to this issue" and press "OK": the
-     issue is published, and its page shows no "URN:" (Rules 16, 21).
-     <sup>s</sup>
+   - **The box unticked**: press Vol. 1 No. 3's "Publish Issue", untick
+     "Assign the URN urn:nbn:de:0000-jpk.v1i3 to this issue" and press
+     "OK": the issue is published, and its page shows no "URN:" (Rules 16,
+     21).
+   - **No URN can be made**: in the "URN" row's "Settings" (Settings ›
+     Website › "Plugins") choose "Enter an individual URN suffix for each
+     published item. You'll find an additional URN input field on each
+     item's metadata page." and press "Save". Press Vol. 1 No. 5's "Publish
+     Issue": the window reads "The URN cannot be assigned because the
+     custom suffix is missing." and has no box to assign one; press "OK":
+     the issue is published, and its page shows no "URN:" (Rules 16, 21).
+   - **"Issues" unticked**: in the same settings window untick "Issues" and
+     press "Save": Vol. 1 No. 4's page still shows "URN:" with its link
+     (Rule 21).
+   - **Control**: Vol. 1 No. 4's page showed the same link right before
+     "Issues" was unticked (Rule 21). <sup>s</sup>
 
 7. **A preprint's galley before and after posting** {OPS}
 
    Given: an Author, a Moderator and the Preprint Server Manager, on a
-   scratch preprint server with publisher IDs on for galleys, with two
+   scratch preprint server with publisher IDs on for galleys, with three
    of the Author's preprints, each carrying a galley "PDF" and each
    assigned to the Moderator with the assignment's "Permissions" box
-   unticked: one not yet posted, the other posted.
+   (changes to the publication) unticked: one not yet posted, one posted,
+   and one not yet posted that the Author may not edit (the "Permissions"
+   box of the Author's own assignment is unticked).
 
    - **The Author, before posting**: the Author opens the unposted
      preprint from My Submissions, then its "Galleys": the "PDF" row's menu
@@ -934,6 +1054,8 @@ are in the footnote. <sup>s</sup>
    - **The Author, after posting**: on the posted preprint's "Galleys"
      the "PDF" row's menu offers only "View", which opens the window with
      the "Identifiers" tab read-only (Actors row 6).
+   - **The Author, not allowed to edit**: on the third preprint, not
+     posted, the "PDF" row's menu offers only "View" (Actors row 6).
    - **The Moderator, before posting**: the Moderator opens the unposted
      preprint's "PDF" galley, "Identifiers": the tab is read-only
      (Actors row 6).
@@ -941,6 +1063,12 @@ are in the footnote. <sup>s</sup>
      galley, "Identifiers", the Moderator types "pid-m1" in "Publisher ID"
      and presses "Save": the window closes; open the tab again: the box
      holds "pid-m1" (Actors row 6).
+   - **A later version, not yet posted**: the Preprint Server Manager
+     presses "Create New Version" on the posted preprint, then "Yes" (see
+     *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*).
+     On its version 2, chosen in "All Versions", the Author's "PDF" row
+     offers only "View", and the Moderator's "Identifiers" tab is read-only
+     (Actors row 6).
    - **No URN on a preprint server**: the Preprint Server Manager opens
      Settings › Website › "Plugins": "Public Identifier Plugins" lists no
      "URN" (Purpose).
@@ -948,83 +1076,257 @@ are in the footnote. <sup>s</sup>
      preprint's "PDF" galley, "Identifiers": the box holds "pid-au1" and
      can be typed in (Actors row 6). <sup>s</sup>
 
+8. **Publisher IDs of a press's chapters, formats and files** {OMP}
+
+   Given: Press Manager, a Layout Editor, a Copyeditor and an Author, on
+   a scratch press at the install defaults; with two of the Author's
+   monographs, not published: one in Production, carrying the chapters
+   "Chapter One" and "Chapter Two" and the publication formats "PDF",
+   "EPUB" and "Remote" (a remote format), "PDF" and "EPUB" each with a
+   file "article.pdf", with the Layout Editor assigned to it and the
+   "Permissions" box (changes to the publication) of the Author's own
+   assignment ticked; the other at Copyediting, with the Copyeditor
+   assigned to it.
+
+   - **The three boxes**: on Settings › Workflow › Submission ›
+     "Metadata", under "Publisher ID", tick "Enable for Chapters",
+     "Enable for Publication Formats" and "Enable for Files" and press
+     "Save" (Rule 2; Settings bullet 1).
+   - **A chapter's publisher ID**: open the first monograph's workflow,
+     then its Publication area, then "Chapters", "Chapter One", then the
+     "Identifiers" tab. Type "12345" in "Publisher ID" and press "Save":
+     the window stays open, and a box at the top of the tab reads "Errors
+     occurred processing this form" with "The public identifier '12345'
+     must not be a number."; replace it with "pid-c1" and press "Save":
+     the window closes; open the tab again: the box holds "pid-c1"
+     (Rule 4).
+   - **A publisher ID another chapter has**: open "Chapter Two", then
+     "Identifiers"; type "pid-c1" and press "Save": the window stays open
+     with "The public identifier 'pid-c1' already exists for another
+     object of the same type. Please choose unique identifiers for the
+     objects of the same type within your press." (Rule 4).
+   - **A publication format's**: on the "Publication Formats" page open the
+     "PDF" row's "Edit", then "Identifiers"; type "pid-f1" and press
+     "Save": the window closes; open the tab again: the box holds
+     "pid-f1". On the "EPUB" row's tab type "pid-f1" and press "Save": the
+     window stays open with the same refusal, naming 'pid-f1' (Rule 4).
+   - **A file's**: open the "Edit" of the file "article.pdf" under "PDF",
+     then "Identifiers"; type "12-34" and press "Save": the window stays
+     open with "The pattern '/^(\d+)-(\d+)$/' i.e. 'number-number' is not
+     allowed for the public identifier." Close the window (Rule 4). A
+     value that passes is not kept, so none is saved here
+     ([OMP5](#omp5)).
+   - **Leaving a tab with a typed value**: on the "PDF" format's
+     "Identifiers" tab replace "pid-f1" with "pid-f9" and press the
+     window's "Edit" tab: the window asks "The data on this form has
+     changed. Do you wish to continue without saving?". Refuse: the tab
+     stays, with "pid-f9" in the box. Press the tab's "Cancel": nothing is
+     asked. Open the tab again: the box holds "pid-f1". On the file's
+     "Identifiers" tab type "pid-x1" and press "Edit Metadata": the same
+     question; refuse, then press "Cancel": nothing is asked (Fields, the
+     "Identifiers" tab).
+   - **Windows without the tab**: the window of "Add Chapter" on the
+     "Chapters" page, the window of "Add publication format" on the
+     "Publication Formats" page and the "Remote" row's "Edit" have no
+     "Identifiers" tab (Fields, the "Identifiers" tab; Rule 2).
+   - **The Layout Editor**: the Layout Editor opens the same monograph: on
+     "Chapters" the chapters are plain text, with no window to open; on
+     "Publication Formats" the "PDF" row's "Edit" › "Identifiers" takes
+     "pid-f2" and "Save" closes the window; open the tab again: the box
+     holds "pid-f2" (Actors row 9).
+   - **The Author**: the Author opens the monograph from My Submissions,
+     then its "Chapters", then "Chapter One": the window has "Edit
+     Metadata" alone (Actors row 9).
+   - **The Copyeditor**: on the monograph at Copyediting the Copyeditor
+     opens "Publication Formats": the page reads "You don't currently have
+     access to that stage of the workflow." (Actors row 9).
+   - **Control**: before the "Save" on Settings, the windows of "Chapter
+     One", of the "PDF" format and of its file showed no "Publisher ID"
+     (Rules 1, 2). <sup>s</sup>
+
+9. **URNs of a press's chapters, formats and files** {OMP}
+
+   Given: Press Manager, on a scratch press with the "URN" plugin on for
+   "Monographs", "Chapters", "Publication Formats" and "Files" under "Use
+   default patterns.", "Check Number" unticked and the prefix
+   "urn:nbn:de:0000-"; with a scratch monograph in Production, not
+   published, carrying a chapter "Chapter One" and the publication formats
+   "PDF", "EPUB", "MOBI" and "HTML", each with a file "article.pdf", and
+   "Remote" (a remote format), no format and no file approved.
+
+   - **A chapter's URN from its tab**: open the monograph's workflow, then
+     its Publication area, then "Chapters", "Chapter One", then
+     "Identifiers": the "URN" area shows "urn:nbn:de:0000-{press
+     initials}.{monograph number}.c{chapter number}", "What you see is a
+     preview of the URN. Select the checkbox and save the form to assign
+     the URN." and a ticked box "Assign the URN to this chapter"
+     ([A7](#a7)). Press "Save": the window closes. Open the tab again: it
+     shows the URN, "The URN is assigned to this chapter." and a "Clear"
+     link (Rules 8, 12, 13; Settings bullet 3).
+   - **A format's from its tab**: on the "Publication Formats" page open
+     the "PDF" row's "Edit", then "Identifiers": the area shows
+     "urn:nbn:de:0000-{press initials}.{monograph number}.{format
+     number}" with the same sentence and a ticked box "Assign the URN to
+     this publication format". Press "Save"; open the tab again: "The URN
+     is assigned to this publication format." (Rules 8, 12, 13).
+   - **A file's from its tab**: open the "Edit" of the file "article.pdf"
+     under "MOBI", then "Identifiers": the area shows a URN beginning with
+     "urn:nbn:de:0000-", without its format's number ([OMP6](#omp6)), and
+     a ticked box "Assign the URN to this file". Press "Save"; open the
+     tab again: "The URN is assigned to this file." (Rules 12, 13).
+   - **The Activity Log**: the monograph's Activity Log has gained "The
+     metadata for file "article.pdf" was edited by {username}." from the
+     file's "Save", and no line from the chapter's and the format's (Side
+     effects).
+   - **Approving a format that has its URN**: press "Awaiting Approval" on
+     the "PDF" row: the "Format Approval" window reads "Approve the
+     metadata for this format. Metadata can be checked from the Edit panel
+     for each format." and, under "URN", "The URN {urn} has been
+     assigned.", {urn} being the format's, with no box to assign it. Press
+     "OK": the row reads "Approved" (Rule 16a).
+   - **Approving assigns the URN**: press "Awaiting Approval" on the
+     "EPUB" row: under "URN" stands a ticked box "Assign the URN {urn} to
+     this publication format"; press "OK". The row reads "Approved", and
+     the format's "Identifiers" tab "The URN is assigned to this
+     publication format." (Rule 16a).
+   - **The box unticked**: press "Awaiting Approval" on the "MOBI" row,
+     untick the box and press "OK": the row reads "Approved", and the
+     format's "Identifiers" tab shows the preview sentence and the ticked
+     box, no URN assigned (Rules 12, 16a).
+   - **The approval taken back**: press "Approved" on the "EPUB" row: the
+     window has no "URN" area. Press "OK": the row reads "Awaiting
+     Approval", and the format's "Identifiers" tab still reads "The URN is
+     assigned to this publication format." (Rule 16a).
+   - **A remote format**: press "Awaiting Approval" on the "Remote" row:
+     the window has no "URN" area. Press "OK": the row reads "Approved"
+     (Rule 16a).
+   - **Approving a file**: press "Awaiting Approval" on the row of the file
+     under "PDF": the "Approve Proof" window reads "Approve this proof to
+     indicate proofreading is complete and the file is ready to be
+     published." and has a ticked box "Assign the URN {urn} to this file";
+     press "OK". The file's row reads "Approved", and its "Identifiers"
+     tab "The URN is assigned to this file." On the file under "EPUB"
+     untick the box and press "OK": its row reads "Approved", and its tab
+     shows the preview sentence and the ticked box (Rules 12, 16b).
+   - **No URN can be made**: in the "URN" row's "Settings" (Settings ›
+     Website › "Plugins") choose "Enter an individual URN suffix for each
+     published item. You'll find an additional URN input field on each
+     item's meta-data page." and press "Save". Press "Awaiting Approval"
+     on the "HTML" row: under "URN" the window reads "The URN cannot be
+     assigned because the custom suffix is missing." and has no box; press
+     "OK": the row reads "Approved". Press "Awaiting Approval" on the row
+     of the file under "HTML": there is no box either; press "OK": the
+     row reads "Approved". Both "Identifiers" tabs read "The URN cannot be
+     assigned because the custom suffix is missing." (Rules 12, 16a, 16b).
+   - **Control**: right before the settings changed, the "HTML" row's
+     "Format Approval" window, closed with "Cancel", offered the ticked
+     box "Assign the URN {urn} to this publication format" (Rule 16a).
+     <sup>s</sup>
+
+10. **A book published with its URNs, and its next version** {OMP}
+
+    Given: Press Manager, on a scratch press with publisher IDs on for
+    chapters and publication formats, and the "URN" plugin on for
+    "Monographs", "Chapters", "Publication Formats" and "Files" under "Use
+    default patterns.", "Check Number" unticked and the prefix
+    "urn:nbn:de:0000-"; with two scratch monographs in Production, not
+    published: the first carrying a chapter "Chapter One" and the
+    publication formats "PDF" and "EPUB", each with a file "article.pdf",
+    no format or file approved and no format available; the second
+    carrying neither chapter nor format.
+
+    - **Nothing assigned yet**: open the first monograph's workflow and
+      press "Publish": the confirmation window shows a table headed "URN"
+      and "Item" with the rows "Publication", "Chapter: Chapter One",
+      "Publication Format: PDF", "Publication Format: EPUB" and, twice,
+      "Files: article.pdf", each reading "Unassigned" beside a warning
+      sign. Close the window without confirming (Rule 17; Settings
+      bullet 3).
+    - **The identifiers given**: in the Publication area, on
+      "Identifiers", press "Assign", then "Save". On the "Identifiers" tab
+      of "Chapter One" type "pid-c1" in "Publisher ID" and press "Save"
+      with the box "Assign the URN to this chapter" ticked as it arrived
+      ([A7](#a7)); on that of the "PDF" format do the same with "pid-f1",
+      and on that of "EPUB" press "Save" alone. Reopened, each tab reads
+      that the URN is assigned (Rules 9, 13).
+    - **"PDF" approved and made available**: on the "Publication Formats"
+      page press "Awaiting Approval" on the "PDF" row, then "OK"; press the
+      row's "Not Available", then "OK": the row reads "Approved" and
+      "Available". Press "Awaiting Approval" on its file's row, then "OK"
+      (Rules 16a, 16b).
+    - **The URNs in the confirmation window**: press "Publish" again: the
+      table shows a URN beside "Publication", "Chapter: Chapter One", both
+      formats and one "Files: article.pdf"; the other "Files: article.pdf"
+      still reads "Unassigned". Confirm: the monograph is published
+      (Rule 17).
+    - **The book page**: signed out, open the monograph's page on the
+      press's public site: the "PDF" format's URN shows under that format
+      ([OMP2](#omp2)); the page shows no URN of the monograph
+      ([OMP3](#omp3)), and neither "pid-c1" nor "pid-f1" (Rule 21).
+    - **What goes out**: signed out, open {press
+      address}/oai?verb=ListRecords&metadataPrefix=oai_dc, {press address}
+      being the address of the press's home page (see
+      *[OAI-PMH](U19-oai-pmh.md)*): the book's record carries the URNs of
+      the monograph and of its "PDF" format. Export the monograph from
+      Tools › Import/Export › "Native XML Plugin", as in scenario 1: the
+      file holds "pid-c1", "pid-f1" and the URNs of the monograph, the
+      chapter and the "PDF" format (Side effects).
+    - **Only "Publication Formats" ticked, and a book with none**: in the
+      "URN" row's "Settings" (Settings › Website › "Plugins") untick
+      "Monographs", "Chapters" and "Files" and press "Save". Open the
+      second monograph's workflow and press "Publish": the confirmation
+      window has no table and no URN text. Close it without confirming
+      (Rule 17).
+    - **"Publication Formats" unticked**: in the same settings window tick
+      "Monographs", "Chapters" and "Files", untick "Publication Formats"
+      and press "Save": the book page still shows the "PDF" format's URN.
+      Tick "Publication Formats" again and press "Save" (Rule 21).
+    - **A new version**: on the first monograph press "Create New
+      Version", then "Yes" (see
+      *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*).
+      On version 2, chosen in "All Versions", the "Identifiers" tab of
+      "Chapter One" holds "pid-c1" and the URN with "The URN is assigned to
+      this chapter.", that of "PDF" "pid-f1" and its URN with "The URN is
+      assigned to this publication format.", and that of the file under
+      "PDF" its URN with "The URN is assigned to this file." Close each
+      window with the tab's "Cancel": a "Save" here is refused
+      ([A5](#a5)) (Rule 19).
+    - **Control**: the book page never showed the "EPUB" format's URN: the
+      URN is stored, but the format is neither approved nor available
+      (Rule 21). <sup>s</sup>
+
 ## Coverage
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - the settings window with something changed: the header "Close"
-    asking, "Cancel" dropping the change unasked (Fields) [other 2026-12-30]
-  - no "Identifiers" tab in a window that adds a galley, chapter or
-    format, nor in a remote publication format's (Fields; Rule 2) [other 2026-12-30]
-  - a tab's "Cancel" dropping a typed value unasked, and a switch to
-    another tab asking first, in an issue's, a format's and a file's
-    window as in a galley's (Fields) [other 2026-12-30]
-  - two galleys with the same saved suffix: both tabs showing the
-    suffix and the preview sentence, and the second refused with its box
-    ticked and unticked (Rule 12a) [other 2026-12-30]
-  - the default pattern on an issue with no volume (Rule 12) [other 2026-12-30]
-  - a changed suffix saved and assigned by the same "Save" (Rule 13) [other 2026-12-30]
-  - an issue's "Identifiers" tab with the plugin enabled and its
-    settings never saved: "Cancel" and "Save" alone (Rule 15) [other 2026-12-30]
-  - "Publish Issue" on an issue whose URN is stored: no box, the URN
-    kept (Rule 16) [other 2026-12-30]
-  - "Reassign URNs" removing the article's own typed URN and keeping a
-    galley's typed suffix (Rule 18) [other 2026-12-30]
-  - an article's and an issue's URN still on their pages after the kind
-    is unticked, and a format's on the book page (Rule 21) [other 2026-12-30]
-  - the exports that carry the identifiers and those that carry neither
-    (Side effects) [other 2026-12-30]
-  - a "Save" on a galley's, issue's, chapter's or format's tab adding
-    nothing to the Activity Log (Side effects) [other 2026-12-30]
-  - "Issues" ticked adding no row to an article's confirmation window
-    (Settings bullet 3) [other 2026-12-30]
-  - a preprint server's Author with only "View" on a galley: not allowed
-    to edit the preprint, or a version of it posted (Actors row 6) [other 2026-12-30]
-  - a chapter on a version that is not published: the window for whoever
-    may edit the publication, plain text for anyone else, and "Edit
-    Metadata" alone for the Author (Actors row 9) [other 2026-12-30]
-  - an assistant without access to Production refused the Publication
-    Formats page (Actors row 9) [other 2026-12-30]
-  - the "Identifiers" tabs of a press's chapters, publication formats
-    and format files, with "Enable for Chapters", "Enable for
-    Publication Formats" and "Enable for Files" (Actors row 9; Rule 2;
-    Settings bullet 1) [other 2026-12-30]
-  - the URN kinds "Chapters", "Publication Formats" and "Files" ticked
-    on a press (Settings bullet 3) [other 2026-12-30]
-  - "Format Approval" with the box ticked and unticked, with no URN
-    possible, and on a remote format; the approval taken back, the URN
-    kept (Actors row 11; Rule 16a) [other 2026-12-30]
-  - "Approve Proof" assigning a file's URN, and approving with none
-    (Actors row 11; Rule 16b) [other 2026-12-30]
-  - a press's confirmation table with a row per chapter, format and
-    file, and no table with nothing to list (Rule 17) [other 2026-12-30]
-  - a press's new version keeping each chapter's and format's
-    identifiers and each file's URN (Rule 19) [other 2026-12-30]
-  - the book page's URN under an approved, available publication format
-    (Rule 21; passes OMP2 and OMP3) [other 2026-12-30]
 - **Rarely met**:
   - a Site Administrator without a manager role in the journal: Settings
     reached on a journal only, and there the "Publisher ID" boxes, an
     issue's tab and an issue galley's Publisher ID saved, and the "URN"
     row without "Settings", its plugin not to be switched off (Actors,
     opening paragraph; Actors row 2)
+  - the default pattern on an issue with a number and no volume (Rule 12)
   - "0" typed as a Publisher ID or as a URN suffix (Rules 4, 12)
 - **Nothing new to test**:
   - "Use the pattern entered below…" with typed patterns, "%x" taking the
     item's publisher ID (Settings bullet 4; Rule 8)
   - "Galleys" ticked without "Articles": the confirmation window's table
     with galley rows only, and no table with no galley (Rule 17)
+  - the question on a switch to another tab, and "Cancel" asking nothing,
+    in a chapter's window (Fields, the "Identifiers" tab)
+  - a suffix already used by an issue, a publication format or a file,
+    typed on another of the same kind (Rule 12a)
 - **Register carries it**:
   - A3 (an article's Publisher ID taking what the tabs refuse; Rule 3)
   - A7 and A9 (the assign box not naming its URN, and "Assign" offered
-    beside a greyed "Save"; Rule 12, Actors row 4; scenarios 3 to 6 pass
-    them)
+    beside a greyed "Save"; Rule 12, Actors row 4; scenarios 4 to 6, 9 and
+    10 pass A7, scenario 3 passes A9)
   - OJS3 (an issue's Publisher ID never kept; Rule 15)
   - OJS1 (a new issue galley with a Publisher ID failing; Fields, the
-    issue galley form)
+    issue galley form; scenario 6 types it on an existing one)
   - A2 (a publisher ID emptied on a tab coming back; Rule 5)
-  - OMP5 (a press file's Publisher ID never kept; Rule 6)
+  - OMP5 (a press file's Publisher ID never kept; Rule 6; scenario 8
+    passes it)
   - A4 (the article's own URN refused on a later "Save"; Rule 11)
   - A13 ("Add Check Number" on an empty tab suffix writing "NaN";
     Rule 12)
@@ -1033,7 +1335,7 @@ Left out of the scenarios above, by reason:
   - A14 (every kind of tab but an open journal's issue's still showing a
     cleared URN; Rule 14; scenario 5 passes it)
   - A4 and A5 (a new version copying the URN and the items' publisher
-    IDs, then refusing their saves; Rule 19)
+    IDs, then refusing their saves; Rule 19; scenario 10 passes A5)
   - A6 (the check digit of "Add Check Number" and "Assign" differing
     from the app's own; Rule 10; scenario 4 passes it)
   - A12 (a URN differing from another only in case accepted; Rules 11,
@@ -1055,7 +1357,7 @@ Left out of the scenarios above, by reason:
   - OMP1 (a press's URN settings refused with only "Chapters" or "Files"
     ticked; Fields, "Journal Content")
   - OMP2 and OMP3 (the book page's "other::urn" label, and no monograph
-    URN there; Rule 21; scenario 3 passes OMP3)
+    URN there; Rule 21; scenario 10 passes both, scenario 3 OMP3)
   - OMP4 (a press's table where a journal has one line; Rule 17;
     scenario 3 passes it)
   - OMP8 (a press's pattern example holding "%r", which nothing fills;
@@ -1063,12 +1365,13 @@ Left out of the scenarios above, by reason:
   - A8, A10 and A11 (the settings window's raw text code, written-out
     angle brackets and failing page script; Fields, the URN plugin's
     settings window; scenario 2 passes A10)
-  - OMP6 (a press file's default URN without the format number; Rule 8)
+  - OMP6 (a press file's default URN without the format number; Rule 8;
+    scenario 9 passes it)
   - OMP7 (a press still listing "Identifiers", keeping its tabs and
     showing format URNs on its book page with the plugin off; Rule 20;
     scenario 3 passes it)
   - OMP9 (no "URN" box on a monograph without a URN while "Check Number"
-    is ticked; Rule 10)
+    is ticked; Rule 10; scenario 4 passes it)
   - OMP10 (a press told to assign the book to an issue; Rule 9)
   - OMP11 (a chapter's emptied suffix failing on the server; Rule 12)
   - OMP12 (the first version's files in the second's confirmation table;
@@ -1078,9 +1381,9 @@ Left out of the scenarios above, by reason:
     server until the "Metadata" form is first saved, reached only by its
     address; Settings bullet 1)
 - **No seed**:
-  - an issue galley's "Publisher ID" on an existing issue galley, its
-    refusal notices, "/" accepted, and "Enable for Issue Galleys"
-    (Actors row 8; Fields, the issue galley form; Settings bullet 1)
+  - the registration files for DataCite and Crossref carrying neither
+    identifier: a scratch journal's DOI export ends in an error (Side
+    effects)
 - **Owned by another feature**:
   - the author view never listing "Identifiers" (Actors row 3;
     *Workflow screen & stage access*, scenario 7)
@@ -2100,66 +2403,107 @@ setting at the install default and no test changes a setting there
 (scenarios.md "The base context has plain defaults"). Throwaway
 `users[]` (password: the username twice): `manager` as the Journal
 Manager and `author` as the submitter on every app, plus `layoutEditor`
-(scenario 3, OJS and OMP) and `sectionEditor`, the Moderator (scenario
-7, OPS). `context.acronym` is `JPK` on a journal and `PKP` on a press,
-so the default patterns have initials (a scratch context has none
-otherwise, seed-facts). The "Publisher ID" boxes come from the context
-key `enablePublisherId`, a list of the form's values (OJS `publication`,
-`galley`, `issue`, `issueGalley`; OPS `publication`, `galley`). The URN
+(scenarios 3 and 8), `copyeditor` (scenario 8) and `sectionEditor`
+(scenario 5 the Section Editor, scenario 7 the Moderator).
+`context.acronym` is `JPK` on a journal and `PKP` on a press, so the
+default patterns have initials (a scratch context has none otherwise,
+seed-facts). The "Publisher ID" boxes come from the context key
+`enablePublisherId`, a list of the form's values (OJS `publication`,
+`galley`, `issue`, `issueGalley`; OMP `publication`, `chapter`,
+`representation`, `file`; OPS `publication`, `galley`). The URN
 plugin comes from the `plugins` key, `{urnpubidplugin: {enabled: true,
 settings: {enableIssueURN, enablePublicationURN,
 enableRepresentationURN, urnPrefix: 'urn:nbn:de:0000-', urnSuffix:
 'default' | 'customId', urnCheckNo, urnNamespace: 'urn:nbn:de',
-urnResolver: 'https://nbn-resolving.de/'}}}`, every key given and
-`urnCheckNo` always (without it the "Identifiers" page arrives empty).
-OJS issues come from `issues[]`, galleys from the submission's
-`galleys[]` (OJS, OPS; `file` the app's PDF fixture), a posted preprint
-from `published: true`. No key stores a URN or assigns an unpublished
-article to an issue, so scenarios 3, 5 and 6 assign both on screen, the
-issue on the "Issue" page. A press's chapters come from `chapters[]`,
-its formats and their files from `publicationFormats[]` (`approved:
-false, available: false` leaves both for the test to press, and a press
-whose URN plugin is on for formats needs `approved: false`); no key
-creates an issue galley (Coverage, "No seed"). In the scenarios {article number} is the submission's number
+urnResolver: 'https://nbn-resolving.de/'}}}`, on a press with
+`enableChapterURN` and `enableSubmissionFileURN` in place of
+`enableIssueURN`, every key given and `urnCheckNo` always (without it the
+"Identifiers" page arrives empty).
+OJS issues come from `issues[]` (volume, number and year all required),
+an issue's galleys from its `galleys: [{label, file}]`, with no key for
+their Publisher ID, which scenario 6 types on screen; article and
+preprint galleys from the submission's `galleys[]` (OJS, OPS; `file` the
+app's PDF fixture), a posted preprint from `published: true`. A press's
+chapters come from `chapters: [{title}]`, its formats and their files
+from `publicationFormats[]` (`{name, file, approved: false, available:
+false}`, a remote one `{name, urlRemote, approved: false, available:
+false}`): both flags false leave the approval and the availability for
+the test to press, and a press whose URN plugin is on for formats answers
+400 without `approved: false`. A submission "in Production" is
+`decisions: ['skipExternalReview', 'sendToProduction']`; at any stage
+before Copyediting the publish window lists what is missing and no URN.
+No key stores a URN or an item's publisher ID, or assigns an unpublished
+article to an issue, so the scenarios do all three on screen, the issue
+on the "Issue" page. An assignment's "Permissions" box is
+`participants[].canChangeMetadata`, the Author's own included
+(`{username: <the author>, role: 'author', canChangeMetadata}`).
+In the scenarios {article number} is the submission's number
 (the seed's `submissionId`, the `%a` of the default pattern), {galley
 number} the galley's (`galleys[].id`), {monograph number} the
-monograph's and {press initials} the press's `PKP` in lower case. Mail
-is read in the mail catcher (Mailpit, `http://127.0.0.1:8025`), scoped
-by the scratch accounts' addresses.
+monograph's, {chapter number} the chapter's (`chapters[].id`), {format
+number} the format's (`publicationFormats[].id`) and {press initials} the
+press's `PKP` in lower case; {journal address} and {press address} are
+the scratch context's `/index.php/{path}`. Mail is read in the mail
+catcher (Mailpit, the address in `.env`), scoped by the scratch accounts'
+addresses.
 Scenario 1: no `enablePublisherId` key; one submitted submission, on
-OJS and OPS with `galleys: [{label: 'PDF', …}, {label: 'HTML', …}]`.
-Scenario 2 (OJS, OMP): no `plugins` key; one submitted submission.
+OJS and OPS with `galleys: [{label: 'PDF', …}, {label: 'HTML', …}]`. The
+export runs while the boxes are ticked.
+Scenario 2 (OJS, OMP): no `plugins` key; one submitted submission; OJS
+`issues: [{volume: 1, number: 1, year: 2026}]`.
 Scenario 3 (OJS, OMP): `enablePublicationURN: true`, the other kinds
 false, `urnSuffix: 'default'`, `urnCheckNo: false`; OJS `issues:
 [{volume: 1, number: 2, year: 2026, published: true}]`; one submission
-in Production (`files[]`, the app's PDF fixture, and `decisions:
-['skipExternalReview', 'sendToProduction']`) with `participants:
+in Production (`files[]`, the app's PDF fixture) with `participants:
 [{username: <the layoutEditor>, role: 'layoutEditor'}]`; the article's
 page is read signed out.
 Scenario 4 (OJS, OMP): `enablePublicationURN: true`, on OJS
-`enableRepresentationURN: true`, `urnSuffix: 'customId'`, `urnCheckNo:
-true`; two submitted submissions, on OJS each with `galleys: [{label:
-'PDF', …}]`, the first's also `{label: 'HTML', …}`.
+`enableRepresentationURN: true`, on OMP `enableChapterURN: true`, the
+other kinds false; `urnSuffix: 'customId'`; `urnCheckNo` true on OJS and
+false on OMP, whose "Identifiers" page has no box for a first URN with it
+on (OMP9); two submitted submissions, on OJS with the galleys "PDF" and
+"HTML" on the first and "PDF" on the second, on OMP with the chapters
+"Chapter One" and "Chapter Two" on the first and "Chapter One" on the
+second.
 Scenario 5 (OJS): `enablePublisherId: ['galley']`;
 `enablePublicationURN` and `enableRepresentationURN` true,
 `enableIssueURN` false, `urnSuffix: 'default'`, `urnCheckNo: true`;
 `issues: [{volume: 1, number: 2, year: 2026, published: true}]`; one
-submitted submission with a "PDF" galley.
-Scenario 6 (OJS): `enablePublisherId: ['issue']`; `enableIssueURN`,
-`enablePublicationURN` and `enableRepresentationURN` true, `urnSuffix:
-'default'`, `urnCheckNo: false`; `issues: [{volume: 1, number: 2, year:
-2026}, {volume: 1, number: 3, year: 2026}]`; one submitted submission
-with a "PDF" galley; the issue pages are read signed out.
-Scenario 7 (OPS): `enablePublisherId: ['galley']`; `users[]`
-`manager`, `sectionEditor` and `author`; two submissions of the author,
-each with `galleys: [{label: 'PDF', …}]` and `participants: [{username:
-<the sectionEditor>, role: 'sectionEditor', canChangeMetadata: false}]`,
-the second `published: true`. The Author's role has "Permit submission
-metadata edit." ticked on a fresh preprint server (seed-facts), so the
-Author may edit the unposted preprint. The server is seeded with a
-`sections[]` entry: one whose section stores no abstract word limit
-answers the workflow's first page, "Title & Abstract", with a server error,
-and its "Error" window covers the panel.
+submission in Production with a "PDF" galley and `participants:
+[{username: <the sectionEditor>, role: 'sectionEditor',
+canChangeMetadata: false}]`.
+Scenario 6 (OJS): `onlineIssn: '0378-5955'` and `publisherInstitution`
+(the PubMed export asks for them); `enablePublisherId: ['publication',
+'issue', 'issueGalley']`; `enableIssueURN`, `enablePublicationURN` and
+`enableRepresentationURN` true, `urnSuffix: 'default'`, `urnCheckNo:
+false`; four unpublished `issues[]`, volume 1, numbers 2 to 5, 2026,
+number 2 with `galleys: [{label: 'PDF', …}, {label: 'HTML', …}]`; one
+submission in Production with a "PDF" galley; the issue and article pages
+and the OAI addresses are read signed out. The exports come before the
+"Clear" bullets.
+Scenario 7 (OPS): `enablePublisherId: ['galley']`; three submissions of
+the author, each with `galleys: [{label: 'PDF', …}]` and `participants:
+[{username: <the sectionEditor>, role: 'sectionEditor',
+canChangeMetadata: false}]`, the second `published: true`, the third with
+the author's own entry at `canChangeMetadata: false` as well. The Author's
+role has "Permit submission metadata edit." ticked on a fresh preprint
+server (seed-facts), so the Author may edit the first. The server is
+seeded with a `sections[]` entry: one whose section stores no abstract
+word limit answers the workflow's first page, "Title & Abstract", with a
+server error, and its "Error" window covers the panel.
+Scenario 8 (OMP): no `enablePublisherId` and no `plugins` key; two
+submissions of the author: one in Production with two `chapters[]`, the
+formats "PDF" and "EPUB" with a file and "Remote" with `urlRemote`, and
+`participants[]` the layoutEditor and the author with `canChangeMetadata:
+true`; one at Copyediting (`decisions: ['skipExternalReview']`) with
+`participants[]` the copyeditor.
+Scenario 9 (OMP): the four press kinds true, `urnSuffix: 'default'`,
+`urnCheckNo: false`; one submission in Production with one chapter, four
+formats with a file and "Remote" with `urlRemote`.
+Scenario 10 (OMP): `enablePublisherId: ['chapter', 'representation']`;
+the plugin as in scenario 9; two submissions in Production, the first
+with one chapter and two formats with a file, the second with neither;
+the book page and the OAI address are read signed out.
 Live-probed 2026-09-24 (the scenario preamble): on `publicknowledge`,
 read only as `manager.maya`, every "Publisher ID" box is unticked in all
 three apps and the "URN" row unticked on OJS and OMP.
