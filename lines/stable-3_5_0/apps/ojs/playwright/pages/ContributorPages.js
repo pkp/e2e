@@ -2,45 +2,31 @@
 /**
  * @file playwright/pages/ContributorPages.js
  *
- * OJS-local Page Objects for the Contributors & affiliations feature
- * (spec: docs/specs/U41-contributors-and-affiliations.md).
+ * OJS-local Page Objects for the Contributors & affiliations feature on
+ * stable-3_5_0 (spec: lines/stable-3_5_0/docs/specs/
+ * U41-contributors-and-affiliations.md).
  *
- * Surfaces:
- * - ContributorsPanel — the workflow's "Publication: Contributors" list
- *   panel (`.listPanel--contributor`): rows (li.listPanel__item) with role
- *   badges, the Order / Preview / Add Contributor header buttons, ordering
- *   mode's screen-reader-named arrows, the Add/Edit side panel
- *   (ContributorForm, form id `contributor`; the edit panel's accessible
- *   name is just "Edit"), the Affiliations field's typed-entry path, the
- *   "List of Contributors" preview modal and the "Delete Contributor"
- *   confirmation.
- * - ContributorRolesScreen — Settings → Workflow → Submission →
- *   "Contributor Roles" (#submission-button / #contributorRoles-button):
- *   the roles table (accessible name "Contributor Roles"), the Add/Edit
- *   Role side panel (form id `editContributorRole`), the type-to-confirm
- *   delete dialog (its confirm button is located as "the non-Cancel
- *   pkpButton" so nothing depends on its mislabeled text — spec ⚠ A12),
- *   the modal "Error" refusals and the "Role Deleted" success dialog.
+ * ContributorsPanel is the workflow's "Publication: Contributors" list
+ * (`.listPanel--contributor`), the same list on the submission wizard's
+ * Contributors step, and what it opens: the rows (li.listPanel__item) with
+ * their role badges, the Order / Preview / Add Contributor buttons,
+ * ordering mode's screen-reader-named arrows, the Add/Edit side panel
+ * (ContributorForm, form id `contributor`; the edit panel's accessible name
+ * is just "Edit"), its Affiliations field with the registry search, its
+ * "CRediT Roles" boxes (the "CRediT Plugin" ticked), the "List of
+ * Contributors" preview and the "Delete Contributor" confirmation. The
+ * journal's roles are another screen, Settings › Users & Roles › "Roles"
+ * (RolesConfigurationPages.js).
+ *
+ * stubRegistryRecords answers the browser's search in the ROR registry
+ * (api.ror.org) with given records, with none, or with a failure.
+ * requestInSession sends a program's request in the page user's signed-in
+ * session (spec Rule 4a).
  *
  * Labels are the live locale strings (lib/pkp/locale/en/*.po); DOM shapes
- * from lib/ui-library src/components/ListPanel/contributors/*,
- * src/components/Form/fields/FieldAffiliations*.vue and
- * src/managers/ContributorRoleManager/*, confirmed against the running app
- * while this suite was built (2026-08-28).
- *
- * The browser-side ROR registry stubs: FundingPages.stubRegistrySearch
- * (an empty answer; the Affiliations field queries the same api.ror.org
- * endpoint family) and stubRegistryRecords here (an answer carrying given
- * records). requestInSession sends a program's request in the page
- * user's signed-in session (spec Rule 4a). Revised 2026-11-12: the
- * CRediT rows, the registry pick, the Escape key, the "Edit Role"
- * window's language button and boxes. Revised 2026-11-20: the foot's
- * screen-reader error list, the registry stub's failing answers and the
- * search box's picked text, "Add Role" opened on its own (openAddRole).
- * Revised 2026-11-24: a field's "* Required" mark (requiredMark).
- * Revised 2026-12-20: fillPerson's `preferred` (U15 S5). Revised
- * 2026-12-28: pickRole, this version's one role per contributor, and
- * addContributor (U18 S2). Revised 2026-12-30: deleteContributor (U38 S2).
+ * from lib/ui-library src/components/ListPanel/contributors/* and
+ * src/components/Form/fields/FieldAffiliations*.vue, walked on 3.5 by the
+ * claim check (.reports/U41-stable-3_5_0/screen-notes.md, 2026-12-30).
  */
 const {expect} = require('@playwright/test');
 const {pastSideModalCloseWindow} = require('../../../../shared/playwright/pages/EmailsPages.js');
@@ -226,17 +212,27 @@ exports.ContributorsPanel = class ContributorsPanel {
 
     /**
      * Add a contributor through "Add Contributor": the person, the role and
-     * "Save". Returns once the list shows the new row and has read the
-     * version again, which the closed window sets off, and once the window's
-     * close slot is past (patterns.md pitfall 4f), so that the next press on
-     * "Add Contributor" opens its window.
+     * "Save" (saveContributor), so that the next press on "Add Contributor"
+     * opens its window.
      *
-     * @param {{given: string, family: string, email: string, country: string, role: string}} person
+     * @param {{given: string, family?: string, email: string, country: string, role: string}} person
      */
     async addContributor({given, family, email, country, role}) {
         const dialog = await this.openAdd();
         await this.fillPerson(dialog, {given, family, email, country});
         await this.pickRole(dialog, role);
+        await this.saveContributor(dialog);
+        await expect(this.row(family ? `${given} ${family}` : given)).toBeVisible({timeout: 30_000});
+    }
+
+    /**
+     * Press an open panel's "Save" and return once the list behind it stands
+     * still: the panel gone, the version read again, which the closed window
+     * sets off, and the window's close slot past (patterns.md pitfall 4f).
+     *
+     * @param {import('@playwright/test').Locator} dialog
+     */
+    async saveContributor(dialog) {
         const reread = this.page.waitForResponse(
             (r) => r.request().method() === 'GET' && /\/publications\/\d+$/.test(new URL(r.url()).pathname),
             {timeout: 30_000}
@@ -244,7 +240,6 @@ exports.ContributorsPanel = class ContributorsPanel {
         reread.catch(() => {}); // awaited below; a refused save fails in savePanel first
         await this.savePanel(dialog);
         await reread;
-        await expect(this.row(`${given} ${family}`)).toBeVisible({timeout: 30_000});
         await pastSideModalCloseWindow(this.page);
     }
 
@@ -274,10 +269,14 @@ exports.ContributorsPanel = class ContributorsPanel {
         await expect(dialog).toHaveCount(0, {timeout: 30_000});
     }
 
-    /** Close a side panel without saving (the back/close button). */
+    /**
+     * Close a side panel without saving (its "Close"); returns once the
+     * window's close slot is past, so that the next press opens its window.
+     */
     async closePanel(dialog) {
         await dialog.getByRole('button', {name: 'Close', exact: true}).first().click();
         await expect(dialog).toHaveCount(0, {timeout: 30_000});
+        await pastSideModalCloseWindow(this.page);
     }
 
     /**
@@ -341,8 +340,8 @@ exports.ContributorsPanel = class ContributorsPanel {
 
     /**
      * Type an institution name into the Affiliations search box and pick
-     * the typed text itself from the suggestions (the manual path; the
-     * registry suggestions are stubbed empty by stubRegistrySearch).
+     * the typed text itself from the suggestions (the manual path, with the
+     * registry search answered by stubRegistryRecords).
      */
     async typeAndPickTypedInstitution(dialog, name) {
         const field = this.affiliationsField(dialog);
@@ -412,14 +411,6 @@ exports.ContributorsPanel = class ContributorsPanel {
             .nth(1);
     }
 
-    /**
-     * A preview row by its Format label ("Abbreviated" / "Publication
-     * Lists" / "Full"); the three rows are the preview's whole table.
-     */
-    previewRow(dialog, format) {
-        return dialog.getByRole('row').filter({hasText: format});
-    }
-
     /** The emptied list's "No items found." line under the header buttons. */
     noItemsMessage() {
         return this.panel().getByText('No items found.', {exact: true});
@@ -437,9 +428,8 @@ exports.ContributorsPanel = class ContributorsPanel {
 
     /**
      * The form field (`.pkpFormField`) wrapping the given control. The
-     * wrappers carry no ids except Affiliations and CRediT roles (read live
-     * 2026-09-16, `.reports/U41/tojs/empty-save-ojs.json`), so a field is
-     * found by the control it holds.
+     * wrappers carry no ids except Affiliations, so a field is found by the
+     * control it holds.
      *
      * @param {import('@playwright/test').Locator} dialog
      * @param {import('@playwright/test').Locator} control
@@ -462,9 +452,14 @@ exports.ContributorsPanel = class ContributorsPanel {
         return this.fieldOf(dialog, this.page.locator(`[name="${name}"]`));
     }
 
-    /** The "Contributor Roles" field (the wrapper of the "Author" box). */
-    rolesField(dialog) {
-        return this.fieldOf(dialog, this.page.getByRole('checkbox', {name: 'Author', exact: true}));
+    /** The round buttons of "Contributor's role", one per Author-level role. */
+    roleRadios(dialog) {
+        return dialog.locator('input[type="radio"][name="userGroupId"]');
+    }
+
+    /** One of them by its role's name (their order is not fixed, spec A43). */
+    roleRadio(dialog, roleName) {
+        return dialog.getByRole('radio', {name: roleName, exact: true});
     }
 
     /**
@@ -515,57 +510,17 @@ exports.ContributorsPanel = class ContributorsPanel {
         });
     }
 
-    /** The "CRediT roles and the degrees of contribution" field. */
+    /** The "CRediT Roles" field, there only with the "CRediT Plugin" ticked. */
     creditRolesField(dialog) {
-        return dialog.locator('#contributor-creditRoles');
+        return dialog.getByRole('group', {name: /^CRediT Roles/});
     }
 
-    /**
-     * Add a CRediT role: press the field's "Add Another Role" and set the
-     * new (last) row's Role and Degree selects by their option labels
-     * (FieldCreditRoles.vue: one FieldSelect per column, the row's "Remove
-     * Role" beside them).
-     */
-    async addCreditRole(dialog, roleLabel, degreeLabel) {
-        const field = this.creditRolesField(dialog);
-        await field.getByRole('button', {name: 'Add Another Role', exact: true}).click();
-        const row = field.locator('tbody tr').last();
-        const roleSelect = row.locator('select').first();
-        const degreeSelect = row.locator('select').nth(1);
-        await expect(roleSelect).toBeVisible({timeout: 30_000});
-        // A new row arrives on the taxonomy's first role, and a role a row
-        // already holds is a disabled option (FieldCreditRoles.vue's
-        // roleOptions), so the wanted role is picked only when the row is
-        // not on it already.
-        const currentRole = (await roleSelect.locator('option:checked').textContent()) || '';
-        if (currentRole.trim() !== roleLabel) {
-            await roleSelect.selectOption({label: roleLabel});
-        }
-        await expect(roleSelect.locator('option:checked')).toHaveText(roleLabel);
-        await degreeSelect.selectOption({label: degreeLabel});
-        await expect(degreeSelect.locator('option:checked')).toHaveText(degreeLabel);
+    /** The field's boxes, or one of them by its role's name. */
+    creditRoleBoxes(dialog, roleName = undefined) {
+        const boxes = this.creditRolesField(dialog);
+        return boxes.getByRole('checkbox', roleName === undefined ? {} : {name: roleName, exact: true});
     }
 
-    /**
-     * The affiliation row's per-language name boxes under "Edit institution
-     * name" (one per submission language, in the journal's locale order).
-     */
-    affiliationNameBoxes(dialog, name) {
-        return this.affiliationRow(dialog, name).locator('input[name="name"]');
-    }
-
-    /**
-     * One language's name box under "Edit institution name", by the box's
-     * own label "Type the institution name in {language}" — the read that
-     * survives an emptied name (the row then carries no institution text
-     * to filter on). The English box's accessible name runs into the next
-     * box's label (A10), so the label anchors the start.
-     */
-    affiliationNameBox(dialog, language) {
-        return this.affiliationsField(dialog)
-            .getByRole('textbox', {name: new RegExp(`^Type the institution name in ${language}`)})
-            .first();
-    }
     /**
      * Shut an open side panel with the Escape key (Rule 4: at once, with no
      * question, nothing saved), pressed in the given box of the panel
@@ -577,45 +532,20 @@ exports.ContributorsPanel = class ContributorsPanel {
     async closePanelByEscape(dialog, target = dialog.locator('input:visible').first()) {
         await target.press('Escape');
         await expect(dialog).toHaveCount(0, {timeout: 30_000});
+        await pastSideModalCloseWindow(this.page);
     }
 
     /**
-     * The CRediT table's role rows (each with a role and a degree select
-     * and "Remove Role"; the empty table's "No Items" line is no row here).
-     * The rows' selects all carry the same ids, so a row is taken by its
-     * position (ccI07b note).
+     * Click the darkened page beside an open side panel, left of it, half
+     * way down (Rule 4: the panel shuts at once, with no question).
      */
-    creditRows(dialog) {
-        return this.creditRolesField(dialog).locator('tbody tr').filter({has: this.page.locator('select')});
-    }
-
-    /** A CRediT row's "Select a new role (required)" drop-down. */
-    creditRoleSelect(row) {
-        return row.locator('select').first();
-    }
-
-    /** A CRediT row's "Degree" drop-down. */
-    creditDegreeSelect(row) {
-        return row.locator('select').nth(1);
-    }
-
-    /**
-     * Press the CRediT table's "Add Another Role" once and wait for the new
-     * row. A press issued while the previous row is still being drawn can
-     * be lost (ccI07b note), so the press is repeated only while the row
-     * count has not grown, never past one new row.
-     */
-    async addAnotherCreditRow(dialog) {
-        const rows = this.creditRows(dialog);
-        const before = await rows.count();
-        const button = this.creditRolesField(dialog).getByRole('button', {name: 'Add Another Role', exact: true});
-        await expect(async () => {
-            if ((await rows.count()) === before) {
-                await button.click({timeout: 2_000});
-            }
-            await expect(rows).toHaveCount(before + 1, {timeout: 2_000});
-        }).toPass({intervals: [1_000], timeout: 30_000});
-        return rows.nth(before);
+    async closePanelByClickBeside(dialog) {
+        const box = await dialog.boundingBox();
+        const {height} = this.page.viewportSize();
+        expect(box && box.x, 'the page beside the panel is on screen').toBeGreaterThan(20);
+        await this.page.mouse.click(8, Math.round(height / 2));
+        await expect(dialog).toHaveCount(0, {timeout: 30_000});
+        await pastSideModalCloseWindow(this.page);
     }
 
     /** The registry suggestion for one ROR record (its link is the record's address). */
@@ -661,6 +591,42 @@ exports.ContributorsPanel = class ContributorsPanel {
         );
         await this.affiliationAddButton(dialog).click();
         await fetched;
+    }
+
+    /** Type an institution's name, pick the typed text and press "Add": the entry's row. */
+    async addTypedInstitution(dialog, name) {
+        await this.typeAndPickTypedInstitution(dialog, name);
+        await expect(this.affiliationAddButton(dialog)).toBeEnabled({timeout: 30_000});
+        await this.affiliationAddButton(dialog).click();
+        const row = this.affiliationRow(dialog, name);
+        await expect(row).toBeVisible({timeout: 30_000});
+        return row;
+    }
+
+    /** The institutions listed: every row but the last, which holds the search box. */
+    affiliationEntries(dialog) {
+        return this.affiliationsField(dialog)
+            .locator('tbody tr')
+            .filter({hasNot: this.page.locator('input.pkpAutosuggest__input')});
+    }
+
+    /**
+     * The open name boxes under "Edit institution name", the submission
+     * language's first. Their labels are read wrongly (spec A10), so a box
+     * is taken by its place.
+     */
+    openNameBoxes(dialog) {
+        return this.affiliationsField(dialog).locator('input[name="name"]:visible');
+    }
+
+    /** The suggestions under the search box, the typed text first. */
+    suggestions(dialog) {
+        return this.affiliationsField(dialog).locator('li.autosuggest__results-item');
+    }
+
+    /** Take the cursor out of the institution box, onto Email: "Save" pressed with it inside is lost (spec A39). */
+    async leaveInstitutionBox(dialog) {
+        await this.control(dialog, 'email').click();
     }
 
     /**
@@ -737,11 +703,6 @@ exports.ContributorsPanel = class ContributorsPanel {
         return this.affiliationsField(dialog).getByRole('button', {name: `Remove ${text}`, exact: true});
     }
 
-    /** The "ROR API Error" dialog a failed registry search raises. */
-    registryErrorDialog() {
-        return this.page.getByRole('dialog', {name: 'ROR API Error', exact: true});
-    }
-
     /** The page's notices area (the Vue notifications a save would raise). */
     notices() {
         return this.page.locator('.app__notifications .pkpNotification');
@@ -749,59 +710,73 @@ exports.ContributorsPanel = class ContributorsPanel {
 };
 
 /**
- * Answer the Affiliations field's browser-side registry query
- * (api.ror.org/v2/organizations, fired from the user's own browser) with
- * the given registry records when the query names one of them, and with
- * an empty result set otherwise — a hermetic stand-in for the public
- * registry (the browser is not behind the test install's dead proxy).
- * Each record is shaped as the registry's v2 answer the field maps
- * (FieldAffiliationsRorAutoSuggest.vue `mapSuggestion`): its display
- * name, its status and its first location's country.
+ * Answer the Affiliations field's registry search, which the browser itself
+ * sends to api.ror.org/v2/organizations, so that no test reaches the public
+ * registry: a search for the beginning of a record's display name gets that
+ * record, any other an empty list; with no records every answer is empty.
  *
  * @param {import('@playwright/test').Page} page
- * @param {Array<{ror: string, name: string, country: string}>} records
- * @returns {Promise<{failWith: (status: number) => void, answerRecords: () => void}>}
- *   a switch that makes the stub answer with a failing status instead
- *   (spec Fields "Affiliations", the "ROR API Error" dialog; fn s4)
+ * @param {Array<{ror: string, name: string, country: string, lang?: string, labels?: Record<string, string>}>} [records]
+ *   `name` is the registry's display name, in `lang` (`en` unless given);
+ *   `labels` adds its names in other languages
+ * @returns {Promise<{failWith: (status: number) => void, disconnect: () => void, answerRecords: () => void}>}
+ *   switches for the later searches: a failing status, no connection, the
+ *   records again (spec Fields "Affiliations"; fn s4)
  */
-exports.stubRegistryRecords = async function stubRegistryRecords(page, records) {
-    // The registry's answer: the records (`'records'`) or a failing status
-    // (429, 503, 410: the three "ROR API Error" messages the field maps).
+exports.stubRegistryRecords = async function stubRegistryRecords(page, records = []) {
+    /** @type {'records' | 'offline' | number} */
     let mode = 'records';
-    await page.route('https://api.ror.org/**', (route) => {
-        if (typeof mode === 'number') {
-            return route.fulfill({
-                status: mode,
-                contentType: 'application/json',
-                headers: {'Access-Control-Allow-Origin': '*'},
-                body: '{}',
-            });
-        }
-        const query = decodeURIComponent(route.request().url()).toLowerCase();
-        const items = records
-            .filter((record) => query.includes(record.name.toLowerCase().split(' ')[0]))
-            .map((record) => ({
-                id: record.ror,
-                names: [{lang: 'en', types: ['ror_display', 'label'], value: record.name}],
-                status: 'active',
-                locations: [{geonames_details: {country_name: record.country}}],
-            }));
-        return route.fulfill({
-            status: 200,
+    const answer = (route, status, body) =>
+        route.fulfill({
+            status,
             contentType: 'application/json',
             headers: {'Access-Control-Allow-Origin': '*'},
-            body: JSON.stringify({items}),
+            body: JSON.stringify(body),
         });
+    await page.route('https://api.ror.org/**', (route) => {
+        if (mode === 'offline') {
+            return route.abort('internetdisconnected');
+        }
+        if (typeof mode === 'number') {
+            return answer(route, mode, {});
+        }
+        const query = (new URL(route.request().url()).searchParams.get('query') || '').trim().toLowerCase();
+        const items = records
+            .filter((record) => query && record.name.toLowerCase().startsWith(query))
+            .map((record) => exports.registryRecord(record));
+        return answer(route, 200, {number_of_results: items.length, items});
     });
     return {
         /** Answer every later registry query with this failing status (429, 503 or 410). */
         failWith(status) {
             mode = status;
         },
+        /** Cut every later registry query off, as with no connection. */
+        disconnect() {
+            mode = 'offline';
+        },
         /** Answer with the records again. */
         answerRecords() {
             mode = 'records';
         },
+    };
+};
+
+/**
+ * One institution as the registry's v2 answer gives it; the scenario
+ * fixture's `POST site` `rors` takes the same shape (scenarios.md "`rors`").
+ *
+ * @param {{ror: string, name: string, country: string, lang?: string, labels?: Record<string, string>}} record
+ */
+exports.registryRecord = function registryRecord({ror, name, country, lang = 'en', labels = {}}) {
+    return {
+        id: ror,
+        names: [
+            {lang, types: ['ror_display', 'label'], value: name},
+            ...Object.entries(labels).map(([code, value]) => ({lang: code, types: ['label'], value})),
+        ],
+        status: 'active',
+        locations: [{geonames_details: {country_name: country}}],
     };
 };
 
@@ -834,177 +809,4 @@ exports.requestInSession = async function requestInSession(page, method, path, b
         ...(body === undefined ? {} : {data: body}),
         failOnStatusCode: false,
     });
-};
-
-exports.ContributorRolesScreen = class ContributorRolesScreen {
-    /**
-     * @param {import('@playwright/test').Page} page
-     * @param {string} contextPath
-     */
-    constructor(page, contextPath) {
-        this.page = page;
-        this.contextPath = contextPath;
-    }
-
-    /** Open Settings → Workflow → Submission → "Contributor Roles". */
-    async goto() {
-        await this.page.goto(
-            `/index.php/${this.contextPath}/management/settings/workflow`
-        );
-        const roleTab = this.page.locator('#contributorRoles-button');
-        if (!(await roleTab.isVisible())) {
-            await this.page.locator('#submission-button').click();
-        }
-        await roleTab.click();
-        await expect(this.table()).toBeVisible({timeout: 30_000});
-    }
-
-    /** The roles table (aria-labelledby → "Contributor Roles"). */
-    table() {
-        return this.page.getByRole('table', {name: 'Contributor Roles'});
-    }
-
-    /** A role's row, matched by name or identifier text. */
-    roleRow(text) {
-        return this.table().locator('tbody tr').filter({hasText: text});
-    }
-
-    addRoleButton() {
-        return this.page.getByRole('button', {name: 'Add Role', exact: true});
-    }
-
-    /** Press "Add Role" and return its window, open and empty. */
-    async openAddRole() {
-        await this.addRoleButton().click();
-        const dialog = this.page.getByRole('dialog', {name: 'Add Role'});
-        await expect(dialog.locator('select[name="contributorRoleIdentifier"]')).toBeVisible({timeout: 30_000});
-        return dialog;
-    }
-
-    /**
-     * Add a role through the panel; identifier is the enum code
-     * ("EDITOR"), names keyed by locale ({en: '…'}). An "Add Role" window
-     * the caller already opened (openAddRole) is filled in place.
-     *
-     * @param {{identifier: string, names: Record<string, string>}} role
-     * @param {import('@playwright/test').Locator} [dialog]
-     */
-    async addRole({identifier, names}, dialog = undefined) {
-        if (!dialog) {
-            dialog = await this.openAddRole();
-        }
-        await dialog
-            .locator('select[name="contributorRoleIdentifier"]')
-            .selectOption(identifier);
-        for (const [locale, name] of Object.entries(names)) {
-            await dialog.locator(`input[name="name-${locale}"]`).fill(name);
-        }
-        const saved = this.page.waitForResponse(
-            (r) =>
-                r.url().includes('/contributorRoles') &&
-                r.request().method() === 'POST' &&
-                r.ok(),
-            {timeout: 30_000}
-        );
-        await dialog.getByRole('button', {name: 'Save', exact: true}).click();
-        await saved;
-        await expect(dialog).toHaveCount(0, {timeout: 30_000});
-    }
-
-    /** Open a role row's "…" menu action ("Edit" / "Delete Role"). */
-    async openRoleAction(rowText, action) {
-        await this.roleRow(rowText)
-            .getByRole('button', {name: 'More Actions'})
-            .click();
-        await this.page.getByRole('menuitem', {name: action, exact: true}).click();
-    }
-
-    /** The type-to-confirm delete dialog. */
-    typeToConfirmDialog() {
-        return this.page
-            .getByRole('dialog')
-            .filter({hasText: 'Are you absolutely sure'});
-    }
-
-    /**
-     * The dialog's confirm button, located as the non-Cancel pkpButton so
-     * nothing depends on its mislabeled text (spec ⚠ A12).
-     */
-    confirmDeleteButton(dialog) {
-        return dialog.locator('button.pkpButton').filter({hasNotText: 'Cancel'});
-    }
-
-    /** The modal "Error" dialog both delete refusals use. */
-    errorDialog() {
-        return this.page.getByRole('dialog', {name: 'Error', exact: true});
-    }
-
-    /** The "Role Deleted" success dialog. */
-    roleDeletedDialog() {
-        return this.page.getByRole('dialog', {name: 'Role Deleted'});
-    }
-
-    /** The "Edit Role" side panel (the Add panel's twin, prefilled). */
-    editRoleDialog() {
-        return this.page.getByRole('dialog', {name: 'Edit Role'});
-    }
-
-    /** Open a role row's "Edit" behind its "…" menu and return the panel. */
-    async openEditRole(rowText) {
-        await this.openRoleAction(rowText, 'Edit');
-        const dialog = this.editRoleDialog();
-        await expect(dialog.locator('select[name="contributorRoleIdentifier"]')).toBeVisible({
-            timeout: 30_000,
-        });
-        return dialog;
-    }
-
-    /** The panel's "Role Identifier" drop-down. */
-    identifierSelect(dialog) {
-        return dialog.locator('select[name="contributorRoleIdentifier"]');
-    }
-
-    /** Close an Add/Edit Role panel without saving (its header "Close"). */
-    async closeRoleDialog(dialog) {
-        await dialog.getByRole('button', {name: 'Close', exact: true}).first().click();
-        await expect(dialog).toHaveCount(0, {timeout: 30_000});
-    }
-
-    /** The "Edit Role" window's language button ("French") at its top. */
-    languageButton(dialog, language) {
-        return dialog.getByRole('button', {name: language, exact: true});
-    }
-
-    /** The primary language's "Role Name" box. */
-    primaryRoleNameBox(dialog) {
-        return dialog.getByRole('textbox', {name: /^Role Name\b(?! in )/});
-    }
-
-    /** Another language's "Role Name in {language}" box. */
-    roleNameBox(dialog, language) {
-        return dialog.getByRole('textbox', {name: `Role Name in ${language}`, exact: true});
-    }
-
-    /**
-     * The shown "{count}/{total} languages completed" lines under the
-     * boxes (a language's box and its line stay in the DOM, hidden, until
-     * its button is pressed).
-     */
-    completionLines(dialog, text) {
-        return dialog.getByText(text, {exact: true}).filter({visible: true});
-    }
-
-    /**
-     * Press an Add/Edit Role window's "Save", bounded by the contributor
-     * roles API answering OK, and wait for the window to close.
-     */
-    async saveRoleDialog(dialog) {
-        const saved = this.page.waitForResponse(
-            (r) => r.url().includes('/contributorRoles') && r.request().method() !== 'GET' && r.ok(),
-            {timeout: 30_000}
-        );
-        await dialog.getByRole('button', {name: 'Save', exact: true}).click();
-        await saved;
-        await expect(dialog).toHaveCount(0, {timeout: 30_000});
-    }
 };
