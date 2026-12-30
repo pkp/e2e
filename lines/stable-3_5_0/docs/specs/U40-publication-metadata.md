@@ -437,15 +437,17 @@ raw codes ⚠ [OPS3](#ops3). <sup>g</sup>
       has it in the language the page is read in. <sup>td17</sup>
 
       With "Author" the name is stored in the journal's primary language
-      only. On an item submitted in another language the item's page
-      still names the holder. But that page's metadata for search
-      engines has no copyright line ("DC.Rights" gives the license
-      alone; journal and press), and a journal's MARC21 record reads
-      "Copyright (c) 2026" with no name ([→ Search-engine
-      metadata](U20-search-engine-metadata-and-analytics.md)). On such
-      an item's "Permissions & Disclosure", Copyright Holder is empty
-      and open in the item's own language after publishing; the name
-      stands in the primary language's column. <sup>td18</sup>
+      only. The page of an item submitted in another language still
+      names the holder. But its metadata for search engines
+      ([→ Search-engine
+      metadata](U20-search-engine-metadata-and-analytics.md)) has no
+      copyright line ("DC.Rights" gives the license alone; journal and
+      press); the MARC21 record a journal gives harvesters
+      ([→ OAI-PMH](U19-oai-pmh.md#marc)) reads "Copyright (c) 2026"
+      with no name. After publishing, such an item's Copyright Holder
+      ("Permissions & Disclosure") is empty and open in the item's
+      language; the name stands in the primary language's column.
+      <sup>td18</sup>
     - **12c — Copyright Year** comes from the item's publication date.
       On a journal set to "Use the issue's publication date" it comes
       from its issue's date instead (an issue published with no date
@@ -1100,10 +1102,11 @@ are in its footnote.
      open its landing page: the copyright line names the contributor
      ([A11](#a11)). On a journal or press the page's metadata for search
      engines gives the license alone as "DC.Rights", with no copyright
-     line, and a journal's MARC21 record of the article reads "Copyright
-     (c) {year}" with no name. On its "Permissions & Disclosure" Copyright
-     Holder is empty and open in French, and the name stands in the
-     English column (Rule 12b).
+     line. On a journal, open
+     `{journal address}/en/oai?verb=ListRecords&metadataPrefix=marcxml`:
+     the article's MARC21 record reads "Copyright (c) {year}" with no
+     name. On "Permissions & Disclosure" Copyright Holder is empty and
+     open in French; the name stands in the English column (Rule 12b).
    - **Control**: the Author's Publication pages show no readout and never
      the button, while their stage screens show the readout; on a preprint
      server the Author sees no readout anywhere (Rule 13a).
@@ -1290,13 +1293,13 @@ App-specific:
 
     Given: Journal Manager and a Copyeditor (on a preprint server, a
     Moderator), on the seeded journal, with an unpublished, single-version
-    scratch submission at the stage the participant is assigned to, on a
-    preprint server in a section whose "Word Count" has been saved (Rule
-    5). For the last bullet before the control: a scratch journal with a
-    Journal Manager and a Site Administrator who holds the manager role
-    there, both assigned to one submission in Production as Layout Editor
-    only (on a preprint server as Moderator, the permission unticked), and a
-    second submission neither is assigned to.
+    scratch submission at the participant's stage, on a preprint server in a
+    section whose "Word Count" has been saved (Rule 5). For the bullet before
+    the control: a scratch journal with a Journal Manager and a Site
+    Administrator holding that role there, both assigned to one submission
+    in Production as Layout Editor only (on a preprint server as Moderator,
+    the permission unticked), and a second submission neither is assigned
+    to, both preprints in such a section.
 
     - **The assignment's box**: Journal Manager: on a stage screen's
       Participants panel open the participant's "Edit Assignment": "Allow
@@ -1416,12 +1419,12 @@ App-specific:
 
 14. **A journal that takes metadata in a second language**
 
-    Given: Journal Manager, on a scratch journal whose pages can be read in
-    English and French (Canada) and which takes submissions and metadata in
-    English alone, French (Canada) standing unticked in the submission
-    languages; with the "CC Attribution 4.0" license, the License Terms
-    "Reuse with credit." typed in English only, and Keywords and "Data
-    Availability Statement" enabled; two scratch submissions in English, the
+    Given: Journal Manager, on a scratch journal readable in English and
+    French (Canada) but taking submissions and metadata in English alone;
+    with the "CC Attribution 4.0" license, License Terms "Reuse with
+    credit." in English only, and Keywords and "Data Availability
+    Statement" enabled; two scratch submissions in English, on a preprint
+    server in a section whose "Word Count" has been saved (Rule 5), the
     first in Production; on a journal, a published issue.
 
     - **The language added**: on Settings › Website › Setup › "Languages"
