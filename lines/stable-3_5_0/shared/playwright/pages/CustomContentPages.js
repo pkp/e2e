@@ -410,6 +410,19 @@ class ImageWindow extends BasePage {
         return {status: r.status(), body: await r.json().catch(() => null)};
     }
 
+    /**
+     * Choose a file the window itself refuses by its name's ending (an SVG,
+     * a PDF): nothing is sent, so there is no answer to wait for, and the
+     * small window over it is the end of the attempt.
+     *
+     * @param {{name: string, mimeType: string, buffer: Buffer}} file
+     */
+    async chooseRefused(file) {
+        await this.openTab('Upload');
+        await this.fileInput.setInputFiles(file);
+        await expect(this.alertOk).toBeVisible({timeout: T});
+    }
+
     /** After an accepted upload: "Source" holds the stored picture's address. */
     async expectSourceFilled() {
         await expect(this.source).toHaveValue(/\S/, {timeout: T});
@@ -1152,7 +1165,8 @@ class PublicContent extends BasePage {
 
     /**
      * The custom blocks whose whole content reads `text`: a block whose name
-     * has letters outside a to z carries them as hyphens in its id.
+     * has letters outside a to z carries them as hyphens in its id, so
+     * `block(name)` does not find it.
      */
     blocksReading(text) {
         return this.customBlocks.filter({has: this.page.locator('.content').filter({hasText: new RegExp(`^\\s*${esc(text)}\\s*$`)})});
