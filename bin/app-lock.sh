@@ -77,6 +77,9 @@ unreport() { if [ -n "$reporter" ]; then kill "$reporter" 2>/dev/null || true; f
 waiter=
 trap '[ -n "$waiter" ] && kill "$waiter" 2>/dev/null; unreport; unwait; exit 143' TERM INT HUP
 take() { flock "$@" & waiter=$!; wait "$waiter"; waiter=; }
+# A job of bin/par.sh does not count toward its cap while it waits here (a non-empty slot file).
+parwait() { if [ -n "${PAR_SLOT:-}" ] && [ -e "$PAR_SLOT" ]; then printf %s "$1" >"$PAR_SLOT"; fi; }
+parwait wait
 gates=(); fds=()
 for a in ojs omp ops; do
   case ",$apps," in *",$a,"*) exec {g}>>"$dir/$a.gate"; take -x "$g"; gates+=("$g");; esac
@@ -86,7 +89,7 @@ for a in ojs omp ops; do
 done
 for g in "${gates[@]}"; do flock -u "$g"; eval "exec $g>&-"; done
 trap - TERM INT HUP
-unreport; unwait
+unreport; unwait; parwait ''
 echo "[applock] $mode $apps: holds $(date +%T)" >&2
 held=()
 for a in ojs omp ops; do

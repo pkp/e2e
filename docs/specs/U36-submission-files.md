@@ -1165,7 +1165,7 @@ Left out of the scenarios above, by reason:
   - the reviewer's "Review Files" search for a text no file name contains: "No Files" ([A20](#a20)): the guard the issue report proposes [report 2026-10-02]
   - step 1 of the upload wizard before a component is chosen: the upload box absent from the accessibility snapshot, and each drop-down found by its role and label ([A9](#a9)): the guards the two issue reports propose [report 2026-10-02]
   - "2. Review Details" reopened from "3. Confirm": the button reads "Continue", and one "Complete" on step 3 closes the window ([A15](#a15)): the guard the issue report proposes [report 2026-10-02]
-  - step 1 of the upload wizard with a component chosen: Tab stops on "Upload File", and Enter opens the computer's file picker ([A26](#a26)): the guard the issue report proposes [incidental 2026-10-05]
+  - step 1 of the upload wizard: Tab goes from the empty component list to "Cancel"; with a component chosen it stops on "Upload File", and Enter opens the computer's file picker ([A26](#a26)): the guard the issue report proposes [incidental 2026-10-05]
   - "Change File" on step 1 of a new file's upload {OJS OMP}, then "Cancel": the list as it was before the window opened ([A14](#a14), Rule 7): the guard, waits for the fix [incidental 2026-11-27]
 - **Nothing new to test**:
   - "Cancel" after revising a file renamed since its last upload: the previous file back, its rename kept, and no line of the cancelled upload in its "History" (Rule 9)
@@ -1678,13 +1678,15 @@ drop a file here to begin upload". Tab is expected to stop on "Upload
 File", and Enter there to open the computer's file picker.
 
 Without a mouse no file can be chosen: an author cannot upload a
-revision, and an editor cannot upload a production-ready file or a
-galley's file; on a preprint server a moderator cannot add a galley's
-file. The submission wizard's "Add File" is not affected: Tab reaches
-it and Enter opens the picker (Rule 17). The full entry, with the
+revision, a reviewer cannot attach a file to a review, and an editor
+cannot upload a production-ready file or a galley's file; on a preprint
+server neither the author of a new submission nor a moderator can add the
+preprint's file. The "Add File" of a journal's or press's submission
+wizard is not affected: Tab reaches it and Enter opens the picker
+(Rule 17). The full entry, with the
 import page that has the same box and the same fault, is [→ Import &
 export's A6](U63-import-export.md#a6).
-Basis: probe, 2026-10-01. <sup>[f-a26](#fn-a26)</sup>
+Basis: probe, 2026-10-01; probe, 2026-12-30 (`main` and 3.5). <sup>[f-a26](#fn-a26)</sup>
 
 <a id="a27"></a>
 **A27 — A refused "History" tab in a file's "More Information" shows a second alert that reads only "undefined"** · 🐞 · low.
@@ -3129,7 +3131,7 @@ Issue report: [pkp-e2e#530](https://github.com/pkp/e2e/issues/530) ([docs/issues
 <a id="fn-a26"></a>
 **f-a26** — Note o. `fileUploadContainer.tpl` gives the browse button
 `tabindex="-1"` (since 2016), and plupload from 2.3.4 on (pkp-lib took
-2.3.6 in 2018, first in 3.2) gives its hidden file input `tabindex="-1"`
+2.3.6 in 2018, first in 3.1.2) gives its hidden file input `tabindex="-1"`
 too, so nothing of the box is in the tab order. Live-probed 2026-10-01 on
 `main` (OJS and OMP: "Upload" above "Production Ready Files", component
 chosen; OPS: a new galley's "Upload a File Ready for Publication"; OJS:
@@ -3137,10 +3139,14 @@ the Author's "Upload revisions"): Tab from the component list went to
 "Cancel", then the window's help link; Shift+Tab from "Cancel" back to
 the component list, "1. Upload File" and "Close"; both elements read
 `tabindex="-1"`. Control: on a new submission's "Upload Files" step the
-12th Tab reached "Add File" and Enter opened one picker. 3.5's workflow
-windows were read in the code only. Fix tried on `main`, all three apps:
-without the button's `tabindex`, Tab stopped on "Upload File" and Enter
-opened one picker.
+12th Tab reached "Add File" and Enter opened one picker. Live-probed
+2026-12-30 on `main` and 3.5: the same in those windows, in a reviewer's
+"Upload File" (OJS, OMP) and in a new preprint's upload window (OPS). Fix
+tried on `main`, all three apps: without the button's `tabindex` alone, Tab
+from the empty component list stopped on the "Upload File" that is off
+screen; with A9's `hide()` and `show()` as well, it went to "Cancel", and
+once a component was chosen it stopped on "Upload File", where Enter opened
+one picker.
 Issue report: [pkp-e2e#265](https://github.com/pkp/e2e/issues/265) ([docs/issues/U63-A6-upload-file-out-of-keyboard-reach.md](../issues/U63-A6-upload-file-out-of-keyboard-reach.md)).
 
 <a id="fn-a27"></a>

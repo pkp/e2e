@@ -44,6 +44,48 @@ async function tabWalk(page, n = 8, shift = false, scope = IMPORT) {
     return stops;
 }
 
+/**
+ * Press Tab n times wherever it leads (a window keeps the focus inside itself, so n larger than its
+ * controls goes right round it) and list the different stops in the order they were first met.
+ */
+async function tabRound(page, n = 45) {
+    const stops = [];
+    let reached = false;
+    for (let i = 0; i < n; i++) {
+        await page.keyboard.press('Tab');
+        const f = await focused(page, 'html');
+        reached = reached || !!(f.uploadButton || f.fileInput);
+        const d = describe(f);
+        if (!stops.includes(d)) stops.push(d);
+    }
+    return {presses: n, stops, reachedUploadFile: reached};
+}
+
+/** From where the focus is, press Tab until it stops on "Upload File" (at most n times). */
+async function tabToUpload(page, n = 45) {
+    for (let i = 0; i < n; i++) {
+        const s = await focused(page, 'html');
+        if (s.uploadButton || s.fileInput) return true;
+        await page.keyboard.press('Tab');
+    }
+    return false;
+}
+
+/** cover.png: a sound 2x3 PNG, written into the run folder. */
+function scratchPicture(name = 'cover.png') {
+    const file = outFile(name);
+    fs.writeFileSync(file, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAEElEQVR4nGP4z8AARAwoFABE0AX7pM/egAAAAABJRU5ErkJggg==', 'base64'));
+    return file;
+}
+
+const SERIES = '#seriesForm';
+
+/** {OMP} Settings > Press > "Series" as a page object (the suite's own). */
+function seriesTab(page, app) {
+    const {SectionsTab} = require('../../../pages/SectionsPages.js');
+    return new SectionsTab(page, app.contextPath, {tab: 'Series', addLabel: 'Add Series', formId: 'seriesForm', locale: 'en'});
+}
+
 /** The upload box's controls as the page has them: the visible button and plupload's hidden file input. */
 function uploadBoxAttrs(page, scope = IMPORT) {
     return page.evaluate((scope) => {
@@ -67,6 +109,7 @@ async function chooseWith(page, action, file, scope = IMPORT) {
     const choosers = [];
     const on = (fc) => choosers.push(fc);
     page.on('filechooser', on);
+    await sleep(500); // the listener reaches the browser asynchronously: a key pressed at once can beat it
     await action();
     for (let i = 0; i < 20 && !choosers.length; i++) await sleep(150);
     await sleep(1500); // a second picker would open within this window
@@ -82,4 +125,16 @@ async function chooseWith(page, action, file, scope = IMPORT) {
     return out;
 }
 
-module.exports = {IMPORT, WIZARD, sleep, scratchFile, focused, describe, tabWalk, uploadBoxAttrs, chooseWith};
+/** The focused control as a person sees it: where it stands, whether that is on screen, and its colours. */
+function focusLook(page) {
+    return page.evaluate(() => {
+        const e = document.activeElement;
+        const r = e.getBoundingClientRect();
+        const c = getComputedStyle(e);
+        const read = () => ({color: c.color, border: `${c.borderTopWidth} ${c.borderTopStyle} ${c.borderTopColor}`, outline: `${c.outlineWidth} ${c.outlineStyle}`, background: c.backgroundColor, shadow: c.boxShadow});
+        const hidden = e.closest('.pkp_screen_reader');
+        return {rect: [r.left, r.top, r.width, r.height].map(Math.round), onScreen: r.width > 0 && r.right > 0 && r.left < innerWidth && !hidden, inHiddenBox: !!hidden, focused: read()};
+    });
+}
+
+module.exports = {focusLook, IMPORT, WIZARD, SERIES, seriesTab, tabRound, tabToUpload, scratchPicture, sleep, scratchFile, focused, describe, tabWalk, uploadBoxAttrs, chooseWith};

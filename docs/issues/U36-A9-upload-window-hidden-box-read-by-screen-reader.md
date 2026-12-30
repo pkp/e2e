@@ -156,10 +156,11 @@ Reach:
   `tabindex="-1"` from `fileUploadContainer.tpl`, and plupload gives
   its own file input ("Choose File") the same.
 - [U63 A6](https://github.com/pkp/e2e/blob/main/docs/issues/U63-A6-upload-file-out-of-keyboard-reach.md)
-  proposes removing the button's `tabindex`. If that fix went in
-  without this one, Tab would stop on the button while it is off
-  screen. This is read from the code; the two fixes were not tried
-  together.
+  proposes removing the button's `tabindex`, and its `fix.diff` holds
+  this report's change too. Tried on 2026-12-30 on `main`, all three
+  apps: without this fix, Tab stopped on the button while it was off
+  screen; with both, Tab went from the empty component list to "Cancel",
+  and stopped on the button once a component was chosen.
 - The drop-downs' missing names, which weaken the way round, are a
   different fault, in the form's template:
   [U36-A9-upload-window-drop-downs-unnamed.md](https://github.com/pkp/e2e/blob/main/docs/issues/U36-A9-upload-window-drop-downs-unnamed.md).

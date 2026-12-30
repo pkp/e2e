@@ -1997,7 +1997,7 @@ unless an entry notes otherwise; the team settles them on spec review.
 |----|------------------------------|------|--------|--------|
 | [A1](#a1) | An address naming a tool the installation lacks prints the Import/Export list as raw code text | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A4](#a4) | A users import says a user with a short or empty password "has not been imported", yet creates the account | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
-| [A6](#a6) | "Upload File" cannot be reached with the keyboard: no revision, galley or import upload without a mouse | 🐞 | high | issues (claude), 2026-10-01 — re-verified |
+| [A6](#a6) | "Upload File" cannot be reached with the keyboard: no revision, galley or import upload without a mouse | 🐞 | high | issues (claude), 2026-12-30 — re-verified |
 | [A7](#a7) | Going back to a Native XML "Import Results" tab imports the file again, duplicating every item | 🐞 | high | issues (claude), 2026-10-01 — re-verified |
 | [A8](#a8) | Importing a file the app itself exported lists "Errors occured:" under the success text | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A10](#a10) | Native XML export list: no "Stages" filter finds published submissions | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
@@ -2066,16 +2066,15 @@ of Tab or Shift+Tab presses ever stops on "Upload File". The Native XML
 Plugin's "Import" tab has the same box and the same fault: Tab goes
 straight to "Import". Without a mouse the file picker cannot be opened,
 and dropping a file needs a mouse too. So an author cannot upload a
-revision, and an editor cannot upload a production-ready file or a
-galley's file. On a preprint server, a moderator cannot add a galley's
-file. Imports cannot be started either. In a press's series window, on a
-series that has a cover, Tab goes from the back arrow at the window's top
-left to the cover's "Delete" and on to "Prefix", never to the "Cover
-Image" box's "Upload File" (*[Sections](U17-sections.md)*, Fields). New submissions are not
-affected: the submission form's "Add File" can be reached and works from
-the keyboard.
-Basis: probe, 2026-10-01; probe, 2026-12-29 (the series window). <sup>f-a6</sup>
-Report: refresh owed — the drive of 2026-12-29 (OMP `main`, two runs) saw Tab pass over "Upload File" in a press's series window, which the report's Cause lists from the code (`seriesForm.tpl`); the Cause, the button's `tabindex="-1"` in `fileUploadContainer.tpl`, is not touched, no class or method changed (2026-12-29)
+revision, a reviewer cannot attach a file to a review, and an editor
+cannot upload a production-ready file or a galley's file. On a preprint
+server, neither an author making a new submission nor a moderator can add
+the preprint's file. Imports cannot be started either. In a press's
+series window, Tab passes over the cover image's "Upload File" in the
+same way (*[Sections](U17-sections.md)*, Fields). New submissions to a
+journal or a press are not affected: the submission form's "Add File" can
+be reached and opens the file picker from the keyboard.
+Basis: probe, 2026-10-01; probe, 2026-12-30 (`main` and 3.5). <sup>f-a6</sup>
 
 <a id="a7"></a>
 **A7 — Going back to a Native XML "Import Results" tab imports the file again, duplicating every item** · 🐞 · high.
@@ -4184,6 +4183,17 @@ first on "Import". Live-probed 2026-12-29 (OMP `main`, two runs), the
 (named "Close" to a screen reader), more than twice round the window, never stopped on "Upload File"
 (`tabindex="-1"`). Kept script:
 `shared/playwright/checks/U17/I1229/i1229.js` (`PART=cover`).
+Live-probed 2026-12-30 on `main` and 3.5 with the report's `walk.js`: the
+workflow's upload windows and the import tab (three apps), a reviewer's
+"Upload File" (OJS, OMP), a new preprint's file (OPS) and the series window
+with and without a cover (OMP), all the same. Control: a new submission's
+"Add File" opened one picker from the keyboard (OJS, OMP). In the series
+window Enter in "Prefix" opened the cover's file picker. Fix tried on `main`,
+three apps: with the `tabindex` gone alone, Tab stopped on the button while
+the upload window still kept it off screen, before a component was chosen;
+with the box hidden by `hide()` as well
+([U36 A9](U36-submission-files.md#a9)), Tab stopped on it only once it
+showed, and Enter opened one picker.
 Issue report: [pkp-e2e#265](https://github.com/pkp/e2e/issues/265) ([docs/issues/U63-A6-upload-file-out-of-keyboard-reach.md](../issues/U63-A6-upload-file-out-of-keyboard-reach.md)).
 
 <a id="fn-f-a7"></a>
