@@ -2120,7 +2120,9 @@ notification. `recommendOnly` and `canChangeMetadata` (booleans) are that
 window's "Assignment privileges" and "Permissions" boxes; each defaults to the
 role's own setting, as the window pre-ticks it (the context key `roles`), so
 an install-default Section Editor is seeded with the permission and without
-the limit. A seeded `recommendOnly: true` row reads "Only allowed to recommend
+the limit. Saving that role on screen with "Permit submission metadata
+edit." changed rewrites every assignment already made in the journal, a
+seeded one too. A seeded `recommendOnly: true` row reads "Only allowed to recommend
 an editorial decision" under the person's role in the Participants panel.
 Refusals follow the window: `recommendOnly: true` on a role below sub-editor
 level and `canChangeMetadata: false` on a manager-level role are 400s (three

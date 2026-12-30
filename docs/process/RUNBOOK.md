@@ -340,8 +340,10 @@ The writer spends the table as "What the scenarios cover" says.
    scenarios only.
 4. **Tests.** One test author per app (`briefs/test-author.md`, situation
    "revision") extends the suite: a test per new scenario, an assertion
-   per bullet added to a scenario already tested, every title opening
-   `S<n>`, the header's "not covered" block cut to register IDs; then the
+   per bullet added to a scenario already tested (one that needs a new
+   shared method is the OJS author's first, and the OMP and OPS authors
+   start once it is there), every title opening `S<n>`, the header's
+   "not covered" block cut to register IDs; then the
    fold and the CI run as step 8. Gate: the green logs, `ci-run.log`,
    `node docs/process/lint/lint-spec.mjs --tests <spec>` zero.
 5. **Progress, commit and push, report** as steps 9 to 11: the PROGRESS row in the
