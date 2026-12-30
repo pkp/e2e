@@ -261,7 +261,9 @@ until their specs exist. Do not force-claim the defects themselves.
    describes a file a later refactor removed; no screen offers the modal.
    Code-verified 2026-08-28 (spec-author sweep of all three checkouts).
    Resolves: maintainer confirmation as dead atlas row (atom retire
-   candidate).
+   candidate). On `stable-3_5_0` the window is live, as the reviewer's "View
+   All Submission Details" (the version's U28 spec, Rule 7), so the row is
+   dead on `main` alone (U40's 3.5 build, 2026-12-30).
 9. **GRID-051 + AFFW-681..686 dead-surface candidates** — attached to
    **U41** (claimed; the contributors-and-affiliations spec's Reference
    table documents the waiver). The legacy pre-3.4 author grid

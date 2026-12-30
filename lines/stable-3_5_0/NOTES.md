@@ -516,3 +516,19 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   "Assigned to me" without a word.
 - **"DOIs" › "Bulk Actions" › "Export DOIs"** answers 400 on a test install (it fetches a schema): `checks/U42-stable-3_5_0/K2/doi-xml.php`
   prints the registration XML.
+- **The workflow's "Metadata" page** closes the second language's column at
+  "Save": press the language again before reading it. Never press "Save"
+  twice on one opened page after a term was added twice or, on a press, a
+  Thema category was picked: the list is empty by then and the second save
+  deletes it (U40's spec, Rules 7a and 7c). Open the page again first.
+- **A formatted one-line box** (Title, Subtitle): after a pick in its
+  "Formatting" menu the next click in the same box only closes the menu.
+  Click another box first.
+- **"Permissions & Disclosure"** is opened by its side-menu entry; an address
+  with `publication_{id}_license` lands on the stage's page.
+- **"Other license URL"** (Settings › Distribution › "License") is chosen by
+  putting the focus in its address box, the Tab key included: choose the
+  license last, with no Tab after it.
+- **The role in a copyright holder's "(Author)"** is written in the interface
+  language of whoever publishes or resets.
+- **Seed keys**: `metadata.fundingStatement` answers 400 too.
