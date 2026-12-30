@@ -543,3 +543,15 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **A chapter's own page** is at `/catalog/book/{id}/chapter/{n}`; another ending shows the book page with no error.
 - **The label "Email address"** reads "Email" on some installs: `lib/pkp` defines `user.email` twice and the order of the locale
   files on the disk picks one (`main`'s U41 A19). Match `/^Email/`, never the whole label; CI's machines show either.
+- **The DOIs page** lists works at Copyediting, Production or published only, on a journal and a press; a preprint server's lists every
+  preprint, declined ones and drafts too. The expanded view has "Type" and "DOIs" alone, no status, so a chapter's, format's or galley's
+  status is read by ticking its kind alone and reading the item's badge (U45's spec, Rules 15, 17).
+- **"DOIs" in the side menu** comes and goes with the next page load after "Setup" is saved: reload before asserting it.
+- **An exported or deposited DOI file** needs the agency's published format: a copy from `ownServer()` with `[proxy]` naming the stand-in
+  `crossref-stub.js` gives it, as `checks/U45-stable-3_5_0/K5/k5.js` does; never run the job tool through `cli()` beside it, spawn it.
+- **"Registration Agency"** reads "None" once an agency plugin is ticked (`seed-facts.md` says an empty box, for `main`); a second agency
+  picked before a reload adds its block under the first, so reload between two picks (U45's spec, Rule 35).
+- **A chapter's, format's and file's rows** on a press's DOIs page and "Publication Formats" page change places when a format is saved: read
+  them by name.
+- **Seed keys**: `doiCreationTime: 'immediate'` and `peerReview` in `enabledDoiTypes` answer 400; `doiVersioning` is accepted on a journal and a press
+  too, where no screen has the field.
