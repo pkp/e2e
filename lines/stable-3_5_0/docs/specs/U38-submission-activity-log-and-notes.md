@@ -454,11 +454,10 @@ log of the submissions they are assigned to. <sup>c</sup> <sup>v1</sup>
 
 ## Canonical scenarios
 
-Scenarios 1 to 3 and 5 run on the seeded journal with ready accounts,
-each on submissions seeded for it; scenario 4, about a person who is
-both author and editor, runs on two scratch journals with throwaway
-accounts. The accounts, the passwords and the tooling recipe are in the
-footnote. <sup>s0</sup>
+Scenarios 3, 5 and 7 run on the seeded journal with ready accounts, each
+on submissions seeded for it; the others run on scratch journals with
+throwaway accounts. The accounts, the passwords, the mail catcher and the
+tooling recipe are in the footnote. <sup>s0</sup>
 
 1. **A note posted, read on "History" and deleted**
 
@@ -492,6 +491,13 @@ footnote. <sup>s0</sup>
    - **The note on "History"**: select "History" without closing the
      window: its top line reads "Posted new note." under the Journal
      Manager's name (Rules 1b, 10a; Side effects).
+   - **Escape after a tab**: with the "History" tab just pressed, press
+     Escape: the window stays; select "Notes" and press Escape: the window
+     stays; press the window's title, then Escape: the window closes (Rule
+     1c).
+   - **The browser's "Back"**: press "Activity Log" again, then the
+     browser's "Back": the browser leaves the submission's page, and the
+     window goes with it (Rule 1c).
    - **The Section Editor's "Delete"**: Section Editor: open the
      submission and press "Activity Log": "History" lists "Posted new
      note." under the Journal Manager's name; select "Notes": "Checked
@@ -500,7 +506,7 @@ footnote. <sup>s0</sup>
      you wish to delete this note?" with "OK" and "Cancel"; press "Cancel":
      the note stays; press "Delete" again, then "OK": the message "Note
      deleted." appears and the tab reads "There are no notes to display."
-     (Actors row 5; Rule 10c).
+     (Actors row 4; Rule 10c).
    - **The line kept**: select "History": it holds the same lines as when
      the Section Editor opened it, "Posted new note." among them, and none
      for the deletion (Rule 10c; Side effects).
@@ -509,37 +515,83 @@ footnote. <sup>s0</sup>
      open the submission, press "Activity Log" and select "Notes"; type
      "Posted while acting." and press "Add Note": the note is listed under
      the Section Editor's full name; select "History": its top line reads
-     "Posted new note." under "{the Site Administrator's full name}
-     (acting as {the Section Editor's full name})" (Rules 4b, 10).
+     "Posted new note." under the Site Administrator's full name alone
+     (Rules 4b, 10).
    - **The Journal Manager's "Delete"**: Journal Manager: press "Activity
      Log" and select "Notes": "Posted while acting." is listed under the
      Section Editor's name with "Delete"; press "Delete", then "OK": "Note
      deleted." appears; "History" still lists both "Posted new note."
-     lines (Actors row 5; Rule 10c).
-   - **Control**: on "History", the older "Posted new note." line, from
-     "Checked the figures.", reads the Journal Manager's name alone, with
-     no "(acting as …)" (Rules 4a, 4b).
+     lines (Actors row 4; Rule 10c).
+   - **Angle brackets in a note**: select "Notes", type "Ask &lt;name&gt; about
+     the figures" and press "Add Note": the note reads "Ask about the
+     figures"; type "The difference holds at p&lt;0.05" and press "Add
+     Note": the note reads as typed (Rule 10a).
+   - **"Read More"**: in a browser window 1280 pixels wide, type "The
+     reviewer remarks on the figures and the tables of this manuscript."
+     15 times in a row (1,064 characters with the spaces between) and press
+     "Add Note": the note shows whole, with no button under it; type the
+     same sentence 18 times (1,277 characters) and press "Add Note": the
+     note shows cut short, with "Read More" under it; press "Read More":
+     the whole note shows and the button goes (Rule 10b).
+   - **Control**: on "History", the "Posted new note." line from "Checked
+     the figures." reads the Journal Manager's name under "User" and the
+     one from "Posted while acting." the Site Administrator's; no "Posted
+     new note." line reads the Section Editor's name, under which "Notes"
+     listed the second (Rules 4a, 4b, 10).
 
 2. **An email line and "View Email"**
 
-   Given: Journal Manager, on a submission its Author submitted, awaiting
-   a decision on its first stage (on a preprint server, Production).
+   Given: Journal Manager, on two submissions of the same Author, both
+   awaiting a decision on their first stage (on a preprint server,
+   Production), the first with a second Author among its participants.
 
-   - **The decision**: press "Decline Submission" and record the decision
-     with its email to the Author as the email page offers it, noting the
-     page's "Subject:" ([→ the email page](U34-editorial-decision-recording.md#email-page)).
+   - **A contributor added, edited and moved**: on the first submission
+     press "Activity Log", note the lines of "History" and close the
+     window; select "Contributors" in the side menu's "Publication" group
+     ("Preprint" on a preprint server;
+     [→ Contributors & affiliations](U41-contributors-and-affiliations.md)),
+     add a contributor "Nora Newcomer" with the address
+     "nora.newcomer@mail.test" and the country "Canada" (on a press, also
+     the role "Author"), change the family name to "Newton" with "Edit",
+     and move the row to the top of the list with "Order" and "Save
+     Order"; press "Activity Log": "History" holds the lines noted and no
+     other (Rule 3).
+   - **"Set Primary Contact"**: close the window and press "Set Primary
+     Contact" on Nora Newton's row; press "Activity Log": "History" has
+     gained one line, "Submission metadata updated", under the Journal
+     Manager's name (Rules 3, 4a).
+   - **The contributor deleted**: close the window, press "Set Primary
+     Contact" on the Author's row, then delete Nora Newton's; press
+     "Activity Log": "History" has gained one more "Submission metadata
+     updated" line, from the primary contact, and none for the deletion
+     (Rule 3).
+   - **The decision**: close the window, press "Decline Submission" and
+     record the decision with its email to the two Authors as the email
+     page offers it, noting the page's "Subject:"
+     ([→ the email page](U34-editorial-decision-recording.md#email-page)).
    - **The lines, the sender named**: press "Activity Log": "History"
-     lists "{the Journal Manager's name} declined this submission." and
-     "An email has been sent: {that subject}", both with the Journal
-     Manager's name under "User" (Rules 3, 4a, 4c, 7).
+     lists "{the Journal Manager's name} declined this submission." and,
+     once for the two Authors, "An email has been sent: {that subject}",
+     both with the Journal Manager's name under "User" (Rules 3, 4a, 4c,
+     7).
    - **The arrow**: the email line starts with an arrow at its left; press
      it: a strip opens under the line holding "View Email"; the line
      "{the Journal Manager's name} declined this submission." has no arrow
      (Rule 5).
    - **"View Email"**: press it: a window titled "View Email" holds "From:
-     "{the Journal Manager's full name}" <{their address}>", "To: "{the
-     Author's full name}" <{their address}>" and "Subject: {that
-     subject}", and under them the letter the email page held (Rule 7).
+     "{the Journal Manager's full name}" <{their address}>", one "To:" line
+     with the full names and addresses of both Authors, separated by a
+     comma, and "Subject: {that subject}", and under them the letter the
+     email page held (Rule 7).
+   - **A long subject**: on the second submission press "Decline
+     Submission", type "The editors have read your submission." eight
+     times in a row (311 characters with the spaces between) into
+     "Subject:" in place of the subject offered, and record the decision;
+     press "Activity Log": the line "An email has been sent: The editors
+     have read your submission. …" is cut short, ending in "..."; press its
+     arrow, then "View Email": "Subject:" shows the same cut subject; the
+     email in the Author's mailbox has all eight sentences in its subject
+     (Rule 7).
    - **Control**: close "View Email", select "Notes", then "History": the
      table holds the same lines as before, with none added for opening the
      window or "View Email" (Side effects).
@@ -547,7 +599,8 @@ footnote. <sup>s0</sup>
 3. **File lines and "Download"** {OJS OMP}
 
    Given: Journal Manager, on a submission whose "Submission Files" list
-   holds "article.pdf", uploaded by its Author.
+   holds "article.pdf", uploaded by its Author, and which on a press has a
+   publication format "EPUB" holding the file "article.docx".
 
    - **The upload's line**: press "Activity Log": "History" lists
      "Revision "article.pdf" was uploaded for file {the file's number}.",
@@ -557,16 +610,18 @@ footnote. <sup>s0</sup>
      "notes.md" through "Upload" on "Submission Files"
      ([→ revising a file](U36-submission-files.md#revise)): "Continue" on
      "2. Review Details", then "Complete" closes the wizard; press
-     "Activity Log": "History" gains "A file revision "notes.md" was
+     "Activity Log": "History" gains "A file revision "article.pdf" was
      uploaded for submission {number} by {the Journal Manager's
-     username}." and "The metadata for file "notes.md" was edited by {the
-     Journal Manager's username}." (Rule 6).
-   - **Each version's "Download"**: the revision line starts with an
-     arrow, and its "Download" downloads "notes.md"; the upload line's
-     "Download" still downloads "article.pdf", under that name (Rules 6a,
-     6b).
-   - **The file's own "History"**: close the window and open "More
-     Actions" › "More Information" on "notes.md"
+     username}.", with the name of the file replaced, and "The metadata
+     for file "notes.md" was edited by {the Journal Manager's username}."
+     (Rule 6).
+   - **Each line's "Download"**: the revision line starts with an arrow,
+     and its "Download" downloads "article.pdf", the version replaced; the
+     upload line's "Download" still downloads "article.pdf" too; close the
+     window and press the name "notes.md" on "Submission Files":
+     "notes.md" downloads (Rules 6a, 6b).
+   - **The file's own "History"**: open "More Actions" › "More
+     Information" on "notes.md"
      ([→ Submission files](U36-submission-files.md#more-information)):
      its "History" lists the same revision line, with its own arrow and
      "Download" (Rule 6b).
@@ -578,7 +633,7 @@ footnote. <sup>s0</sup>
      the revision line keep their text and no longer start with an arrow
      (Rules 6, 6a).
    - **A publication format created and deleted** {OMP}: close the
-     window and open "Publication" › the version › "Publication Formats"
+     window and open "Publication" › "Publication Formats"
      ([→ the Publication Formats page](U73-publication-formats-proof-terms.md#formats-page));
      press "Add publication format", type "PDF" in "Name" and press "OK":
      the list shows the format; press the arrow before its name, then
@@ -586,6 +641,11 @@ footnote. <sup>s0</sup>
      "Activity Log": "History" lists "The publication format "PDF" was
      created." and "The publication format "PDF" was removed.", both with
      the Journal Manager's name under "User" (Rules 4a, 11).
+   - **A publication format deleted with its file** {OMP}: close the
+     window and delete the format "EPUB" the same way; press "Activity
+     Log": "History" gains "The publication format "EPUB" was removed."
+     and "A file "article.docx" was deleted for submission {number} by
+     {the Journal Manager's username}." (Rules 6, 11).
    - **Control**: the line "The metadata for file "notes.md" was edited
      by {the Journal Manager's username}." has no arrow, before the
      file's deletion as after it: only upload and revision lines offer
@@ -602,11 +662,19 @@ footnote. <sup>s0</sup>
    Reviewer/Anonymous Author", with a review round where one Reviewer
    accepted and another declined.
 
+   - **The Reviewer's file**: the Reviewer who accepted: open the review
+     and go on to step 3 ([→ step 3](U28-reviewers-review.md#step-3)),
+     press "Upload File" above "Reviewer Files", attach "notes.md" and
+     finish the upload: the file is listed; the review is not submitted.
    - **The author-editor's "History"**: press "Activity Log": the lines
      recording the one Reviewer's acceptance and the other's decline
      read "Anonymous Reviewer" under "User"; the assignment lines read
      "Anonymous Reviewer has been assigned to review submission {number}
      for review round 1."; no line names either Reviewer (Rule 9).
+   - **The file's lines**: the same table lists "Revision "" was uploaded
+     for file {the file's number}." and "The metadata for file "" was
+     edited by Anonymous Reviewer.", both with "Anonymous Reviewer" under
+     "User", no file name and no arrow, so no "Download" (Rules 5, 9).
    - **An "Open" review**: the same state on a second scratch journal,
      whose review type is "Open", read by its author-editor: the acceptance
      and decline lines name the Reviewer under "User", and the assignment
@@ -615,71 +683,168 @@ footnote. <sup>s0</sup>
    - **Control**: Journal Manager, on the first journal's submission: the
      acceptance and decline lines name the Reviewer under "User", and the
      assignment lines read "{the Reviewer's name} has been assigned to
-     review submission {number} for review round 1." (Rules 4a, 9).
+     review submission {number} for review round 1."; the file's lines
+     read "Revision "notes.md" was uploaded for file {the file's
+     number}.", with an arrow, and "The metadata for file "notes.md" was
+     edited by {the Reviewer's username}.", both under the Reviewer's name
+     (Rules 4a, 5, 6, 9).
 
    A preprint server has no reviews (Rule 9).
 
-5. **A change made on another submission** {OJS OMP}
+5. **A review an editor changed: its line offers no action** {OJS OMP}
 
-   Given: Journal Manager and a Section Editor, with two submissions:
-   one the Section Editor is assigned to, and one they are not, whose
-   submitted review an editor changed with "Modify Review".
+   Given: Journal Manager, on a submission in review with a Section Editor
+   assigned, whose "Submission Files" list holds "article.pdf" and one of
+   whose Reviewers has submitted a review ({OJS} recommending "Accept
+   Submission").
 
-   - **The change's line**: Journal Manager, on the submission the
-     Section Editor is not assigned to: press "Activity Log": "History"
-     lists "The following was modified in this review: Comments.",
-     starting with an arrow at its left; press the arrow: a strip opens
-     under the line holding "View changes"; press it and copy the address
-     it loads, naming that submission and the change by number (Rules 3,
-     5, 5a). <sup>s0</sup>
-   - **The Section Editor's address**: Section Editor: in the copied
-     address, put the number of the submission they are assigned to in
-     place of the other submission's number, keeping the change's, and
-     open it in the browser's address bar: the tab shows a line of raw
-     text holding "The requested resource was not found." and nothing of
-     that review, none of the comments the control below shows (Rule 5a;
-     Actors row 3).
-   - **Control**: Journal Manager, back on the other submission's
-     "History": press the line's arrow, then "View changes": the window
-     opens with the change, the review's comments as they were and as
-     the editor left them
-     ([→ Reviewer assignment & management](U27-reviewer-assignment-and-management.md#read-review))
-     (Actors row 3; Rule 5).
+   - **The changed recommendation** {OJS}: press "Read Review" on the
+     Reviewer's row, choose "Revisions Required" under "Recommendation" and
+     press "Confirm"
+     ([→ what an editor can change](U27-reviewer-assignment-and-management.md#modify-review));
+     press "Activity Log": "History" lists "The recommendation for the
+     round 1 review of submission {number} has been set by the editor, {the
+     Journal Manager's name}, on behalf of the reviewer, {the Reviewer's
+     name}.", and the line has no arrow: nothing on it opens the change
+     (Rules 3, 5).
+   - **The review's other lines**: on "History" ("Activity Log" in the
+     header), the line "{the Reviewer's name} has been assigned to review
+     submission {number} for review round 1." and the lines recording the
+     Reviewer's acceptance and the completed review have no arrow either
+     (Rule 5).
+   - **Control**: in the same table the line "Revision "article.pdf" was
+     uploaded for file {the file's number}." starts with an arrow; press
+     it: the strip under the line holds "Download" and nothing else; the
+     line "An email has been sent: Review accepted: …" starts with one
+     too; press it: its strip holds "View Email" and nothing else (Rule
+     5).
 
    A preprint server has no reviews (Rule 9).
+
+6. **The journal's date forms on "History" and "Notes"**
+
+   Given: Journal Manager, on a journal whose date forms are the install's
+   defaults, with a submission its Author submitted and no note on it.
+
+   - **At the defaults**: press "Activity Log", select "Notes", type
+     "Posted at the default." and press "Add Note": the note's date and
+     time read in the form "2026-12-30 06:30 AM" (Rule 10; Settings bullet
+     2).
+   - **"Date (Short)" changed**: on Settings › Website › "Setup" › "Date &
+     Time" ([→ the tab](U10-appearance-and-theming.md)), under "Date
+     (Short)", choose the form with the day first and points, such as
+     "30.12.2026", and press "Save"; open the submission and press
+     "Activity Log": every "Date" on "History" reads in that form; select
+     "Notes": the note reads in the form "30.12.2026 06:30 AM" (Rules 2,
+     10; Settings bullets 1, 2).
+   - **"Date & Time (Short)" with a form of its own**: on the same tab,
+     under "Date & Time (Short)", choose "Custom", type "d.m.Y H:i" in its
+     box and press "Save"; open the submission's "Notes" again: the note
+     reads in the form "30.12.2026 06:30", with no "AM" or "PM" (Rule 10;
+     Settings bullet 2).
+   - **Control**: on the same tab, under "Date (Short)", choose the first
+     form again, such as "2026-12-30", and press "Save"; press "Activity
+     Log" on the submission: every "Date" on "History" reads in that form,
+     and on "Notes" the note still reads in the form "30.12.2026 06:30"
+     (Settings bullets 1, 2).
+
+7. **A file's copy on another list** {OJS OMP}
+
+   Given: Journal Manager, on a submission in Copyediting whose "Submission
+   Files" list holds "article.pdf" and "notes.md", uploaded by its Author,
+   and whose "Draft Files" list is empty.
+
+   - **The copy's line**: select "Copyediting", press "Upload/Select
+     Files" above "Draft Files", tick "Show files from all accessible
+     workflow stages.", tick "article.pdf" under "Submission" and press
+     "OK" ([→ the window](U32-copyediting-stage.md#select-window)): "Draft
+     Files" lists "article.pdf"; press "Activity Log": "History" has gained
+     one line, "Revision "article.pdf" was uploaded for file {the copy's
+     number}.", under the Journal Manager's name and starting with an
+     arrow (Rules 4a, 6, 6a).
+   - **"OK" with the ticks unchanged**: close the window, press
+     "Upload/Select Files" above "Draft Files" again and press "OK" with
+     nothing touched; press "Activity Log": no line is added (Rule 6).
+   - **"OK" with a tick changed**: close the window, press "Upload/Select
+     Files" once more, tick "article.pdf", whose box opens clear, and press
+     "OK"; press "Activity Log": one line is added, "The metadata for file
+     "article.pdf" was edited by {the Journal Manager's username}." (Rule
+     6).
+   - **Control**: "notes.md", left unticked throughout, has the two lines of
+     its upload by the Author and no other, and "article.pdf" is listed on
+     "Submission Files" as before (Rule 6).
+
+   A preprint server has neither list
+   ([→ Submission files](U36-submission-files.md#file-lists)).
+
+8. **An automatic reminder and a logged response** {OJS OMP}
+
+   Given: Journal Manager, on a submission in review with a Section Editor
+   assigned and two Reviewers who have not answered, each of whom the
+   journal has sent the automatic reminder
+   ([→ the reminders](U29-review-setup-and-review-forms.md#reminders)).
+
+   - **The reminder's lines**: press "Activity Log": "History" lists, for
+     each of the two, "An automatic reminder email was sent to to {the
+     Reviewer's name} regarding their review assignment" and "An email has
+     been sent: Will you be able to review this for us?" ("…: Manuscript
+     Review Request" on a press), all four with nothing under "User"
+     (Rules 3, 4c).
+   - **"Log Response"**: close the window; on the first Reviewer's row
+     choose "More Actions" › "Log Response", then "Reviewer has accepted
+     the invitation to review", and press "Log Response"
+     ([→ Reviewer assignment & management](U27-reviewer-assignment-and-management.md));
+     press "Activity Log": "History" has gained "{the first Reviewer's
+     name} has accepted the round 1 review for submission {number}." with
+     the Journal Manager's name under "User", and "An email has been sent:
+     Review accepted: …" with the first Reviewer's name under "User" (Rule
+     4c).
+   - **Control**: second Reviewer: sign in and accept the request
+     ([→ accepting](U28-reviewers-review.md#accept)); Journal Manager:
+     press "Activity Log" again: "{the second Reviewer's name} has accepted
+     the round 1 review for submission {number}." and its "An email has
+     been sent: Review accepted: …" both have the second Reviewer's name
+     under "User" (Rules 4a, 4c).
+
+   A preprint server has no reviews (Rule 9).
+
+9. **A manager who is only the preprint's Author** {OPS}
+
+   Given: an account holding the Preprint Server Manager and Author roles,
+   with a preprint of their own, to which they are assigned only as its
+   Author, and a preprint of another Author's, to which they are not
+   assigned.
+
+   - **Their own preprint**: type its dashboard address,
+     `…/dashboard/editorial?workflowSubmissionId=<number>` with the
+     preprint's number: the preprint opens, and its header has no "Activity
+     Log" (Actors paragraph 1, row 1).
+   - **Control**: type the same address with the other preprint's number:
+     the header offers "Activity Log"; press it: the window opens on
+     "History" (Actors row 1; Rule 1).
+
+   On a journal and a press, *[Workflow screen & stage
+   access](U24-workflow-screen-and-stage-access.md)*, scenario 12, reads
+   the same header.
 
 ## Coverage
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - a Journal Manager who is on the submission only as its Author, or only as an assistant, and {OJS OMP} an Editor the same way: no "Activity Log" in the header (Actors paragraph 1, row 1) [other 2026-12-30]
-  - a Site Administrator left with Section Editor alone: a reader on a submission assigned to them, no "Activity Log" on any other (Actors paragraph 2, row 1) [other 2026-12-30]
-  - Escape doing nothing right after "History" or "Notes" was pressed, and closing the window after a press on its title (Rule 1c) [other 2026-12-30]
-  - the browser's "Back" with the window open, leaving the submission's page (Rule 1c) [other 2026-12-30]
-  - {OJS OMP} the automatic review reminder's two lines, written with nobody acting (Rules 3, 4c) [other 2026-12-30]
-  - a contributor added, edited, reordered and deleted with no line, and "Set Primary Contact" with one (Rule 3) [other 2026-12-30]
-  - {OJS OMP} "Log Response": the email's line under the Reviewer's name, the event line under the manager's (Rule 4c) [other 2026-12-30]
-  - {OJS OMP} "OK" in "Upload/Select Files" with a listed file's tick changed, one details line, and with the ticks unchanged, none (Rule 6) [other 2026-12-30]
-  - {OJS OMP} a file deleted whose copy is on another list: both files' lines without "Download", one deletion line (Rule 6a) [other 2026-12-30]
-  - an email with a subject longer than 250 characters, cut on the line and in "View Email" and whole in the recipient's copy (Rule 7) [other 2026-12-30]
-  - one decision email to two Authors: one line, both names on the "To:" of "View Email" (Rule 7) [other 2026-12-30]
-  - {OJS OMP} a reviewer's uploaded file read by the author-editor: two lines, "Anonymous Reviewer", no file name, no "Download" (Rule 9) [other 2026-12-30]
-  - a note with words in angle brackets, which are left out, and one with a lone "&lt;", which shows (Rule 10a) [other 2026-12-30]
-  - "Read More" at one window width: a note of 1,100 characters whole and one of 1,200 cut, at 1280 pixels, and the button pressed (Rule 10b) [other 2026-12-30]
-  - {OMP} a publication format deleted with a file in it: the file's own deletion line beside "…was removed." (Rule 11) [other 2026-12-30]
-  - "Date (Short)" changed alone: the date on "History" and on every note, and the notes left as they were once "Date & Time (Short)" has a form of its own (Settings bullets 1, 2) [other 2026-12-30]
 - **Nothing new to test**:
   - a preprint server's file lines, from a galley's file (Rule 6)
   - the author-editor's "Revert Decision" line reading "Anonymous Reviewer" under "User" (Rule 9)
   - text typed in "Add Note" and not added, then a switch to "History": the question, "Cancel" and "OK" (Rule 10d)
   - leaving the page with text typed and the cursor out of the box: the browser's "Leave site?" (Rule 10d)
+  - Escape with the cursor in the "Add Note" box (Rule 1c): it does nothing, as after a tab in scenario 1
   - a note typed on several lines, and one with tags typed (Rule 10a)
   - a discussion's file line losing its arrow once the discussion is deleted (Rule 6a)
   - event lines in the reader's interface language, email subjects as sent (Rule 8)
   - a publication format approved, its approval withdrawn, made available and made unavailable {OMP}: four more wordings of the line scenario 3 reads for a format created and deleted (Rule 11)
   - a preprint server's Author, with no "Notifications" list, and the decline email listed on the editors' "History" only (Purpose)
   - the Editor and the Production editor {OJS OMP}, and the Guest Editor {OJS} (Actors row 1): the Journal Manager's and the Section Editor's offer, which scenario 1 reads
+  - a Site Administrator left with Section Editor alone, on a submission assigned to them, and one left with Editor {OJS OMP} (Actors paragraph 2, row 1): the Section Editor's and the Journal Manager's offer, which scenario 1 reads
+  - an Editor {OJS OMP} on a submission only as its Author or as an assistant, and a Preprint Server Manager on one only as an assistant {OPS} (Actors paragraph 1, row 1): the header without "Activity Log" of scenario 9
 - **Register carries it**:
   - A1 (nothing under "User" for "Notify", "Assign" and a discussion's emails; Rule 4c)
   - A2 (an empty note; Rule 10a)
@@ -692,9 +857,11 @@ Left out of the scenarios above, by reason:
   - A14 (the order of the notes; Rule 10)
   - A15 (a note deleted twice; Rule 10c)
   - OMP2 (a proof's approval logged as a details edit; Rule 11a)
+  - {OJS OMP} a file deleted whose copy is on another list: both files' lines without "Download", one deletion line (Rule 6a); the copy going with its original is A13 of *Submission files*
 - **Owned by another feature**:
   - no "Activity Log" in the header of the assistant roles, the Author, the Reviewer and the Reader (Actors row 1; *Workflow screen & stage access*, scenarios 4, 7 and 12)
-  - a Site Administrator whose only journal role is Reader, refused the submission, and one left with assistant roles, whose unassigned submission opens with nothing under the header (Actors row 1; *Workflow screen & stage access*)
+  - {OJS OMP} no "Activity Log" for a Journal Manager who is on the submission only as its Author, or only as an assistant (Actors paragraph 1, row 1; *Workflow screen & stage access*, scenario 12)
+  - a Site Administrator whose only journal role is Reader, refused the submission, and one left with Section Editor or assistant roles, whose unassigned submission opens with nothing under the header (Actors row 1; *Workflow screen & stage access*, whose register carries the second as A8)
   - a file's own "More Information" window, "Earlier Revision Notes" and "Show events from prior versions" (Cross-feature interactions; *Submission files*, scenarios 3 and 6)
   - the Author's "Notifications" list {OJS OMP} (Purpose; *Review stage & rounds*, scenario 12)
 
@@ -1663,7 +1830,16 @@ made unavailable, its approval withdrawn, deleted. The six wordings of
 Rule 11, the format's name in each, the person who acted under "User".
 
 <a id="fn-s0"></a>
-**s0** — Accounts: `docs/process/users.md` (the seeded roster; `admin`/`admin`, every other account its username twice; throwaway accounts likewise). Where each scenario runs: 1–3 and 5 on the seeded journal, press or preprint server `publicknowledge` (5 on the journal and the press only), each on scratch submissions from `POST scenarios/submission` with submitter `author.alex`; 4 on two scratch contexts from `POST scenarios/context`. On `publicknowledge` the Journal Manager is `manager.maya`, the Section Editor `sectioneditor.ana` (a Moderator on the preprint server), assigned automatically through the submission's section (`ART`, the press's series `monographs`, `PRE`), the Site Administrator `admin`, the Author `author.alex`. No seed key writes a submission's note or its "Login As", so every note and every step in a scenario's body is driven on screen. Recipes: 1 — no decisions; the Site Administrator's "Login As" is the Section Editor's Participants row's "Login As" (note h), left again through "Logout as {username}"; 2 — no decisions (OJS and OMP on the Submission stage, OPS on Production), the decline recorded on screen, since a seeded decision acts as `admin` (scenarios.md); 3 — `files: [{file: 'article.pdf'}]` (the submitter's file, uploaded through the wizard's "Files" panel before the submit), the revision with the fixture `notes.md`; on the press the publication format is added and deleted on screen as `manager.maya`, since a seeded one (`publicationFormats[]`) is built by `admin` (scenarios.md); OPS refuses `files`; 4 — a scratch context at the install's "Default Review Mode" ("Anonymous Reviewer/Anonymous Author", seed-facts) with a throwaway user holding `author` and `sectionEditor` and two throwaway `externalReviewer`s, the submission seeded with that user as `submitter` and in `participants[]` as `sectionEditor`, `decisions: ['sendExternalReview']` and `reviewRounds: [{reviewers: [{username: <the first>, status: 'accepted'}, {username: <the second>, status: 'declined'}]}]`; the "Open" part the same on a second scratch context created with `review: {defaultReviewMode: 'open'}`; the control's Journal Manager is `admin`, whom the tooling enrols as a manager of every context it creates (seed-facts "Users"). The reviewer's own file (Rule 9) is the reviewer's step-3 upload on screen; no seed key writes it. Live-probed 2026-09-24, OJS and OMP: the author-and-editor recipe reaches Rule 9's state. 5 — the Section Editor is `sectioneditor.ana`; the submission assigned to them is in `ART` (the press's series `monographs`), the other in `REV` (the press's series `textbooks`), whose automatic assignment is `sectioneditor.ravi`, not `sectioneditor.ana`, seeded with `decisions: ['sendExternalReview']` and `reviewRounds: [{reviewers: [{username: 'reviewer.julia', status: 'completed'}]}]`; the change is the Journal Manager's "Modify Review" on that review, its "For author and editor" comment replaced and saved on screen (*Reviewer assignment & management*, scenario 16), since no seed key writes a review change; the copied address is the request "View changes" sends when pressed, read in the browser's network panel as A11's issue report did (pkp-e2e#925, step 2; f-a11), `…/view-review-change?submissionId={n}&logEntryId={n}` (note td14); the change's number is its `logEntryId`, and only its `submissionId` is replaced.
+**s0** — Accounts: `docs/process/users.md` (the seeded roster; `admin`/`admin`, every other account its username twice; throwaway accounts likewise, each mailing to `<username>@mail.test`). Mail catcher: Mailpit, the address in `MAILPIT_URL` (scenarios.md "Mailpit"). Scenarios 3, 5 and 7 run on the seeded `publicknowledge` of the journal and the press, on submissions from `POST scenarios/submission` with submitter `author.alex`, as the Journal Manager `manager.maya`; the others each on a context of their own from `POST scenarios/context`. The Site Administrator `admin` is a manager of every context the tooling creates (seed-facts "Users"). No seed key writes a submission's note, a "Login As" or a review change, so every note and every step in a scenario's body is driven on screen, typed with the keyboard. A note is found by its text, never by its place (A14).
+- 1 — all three apps; a throwaway manager, Section Editor (a Moderator on the preprint server, in `participants[]` as `sectionEditor`) and Author, no decisions. A scratch context, because "Note posted." and "Note deleted." go to the next page any session of the account loads. The Site Administrator's "Login As" is in the Section Editor's row under "Participants" (note h), left again through "Logout as {username}". "Back": the address of the submission replaces the dashboard list's in the browser's history when it is opened from there, so open another page first, then the submission. "Read More": 1280 pixels is the suites' default width; the counts stand on either side of the cut note n measured.
+- 2 — all three apps; a throwaway manager and two Authors, the first the submitter of both submissions, the second in the first submission's `participants[]` as `author`; no decisions (OJS and OMP on the Submission stage, OPS on Production), both declines recorded on screen, since a seeded decision acts as `admin` (scenarios.md). "Nora Newcomer" is added on screen: `contributors[]` is refused on this version. The app cuts a logged subject to 252 characters and "..." (note i). Every mailbox read is of the throwaway Author's address.
+- 3 — `files: [{file: 'article.pdf'}]` (the submitter's file, uploaded through the wizard's "Files" panel before the submit), the revision with the fixture `notes.md`; on the press also `publicationFormats: [{name: 'EPUB', file: 'article.docx'}]`, built by `admin`, while "PDF" is added on screen, so that its two lines name `manager.maya`; OPS refuses `files`.
+- 4 — a scratch context at the install's "Default Review Mode" ("Anonymous Reviewer/Anonymous Author", seed-facts) with a throwaway user holding `author` and `sectionEditor` and two throwaway `externalReviewer`s, the submission seeded with that user as `submitter` and in `participants[]` as `sectionEditor`, `decisions: ['sendExternalReview']` and `reviewRounds: [{reviewers: [{username: <the first>, status: 'accepted'}, {username: <the second>, status: 'declined'}]}]`; the "Open" part the same on a second scratch context created with `review: {defaultReviewMode: 'open'}`; the control's Journal Manager is `admin`. The Reviewer's file is their step-3 upload on screen; no seed key writes it, and a seeded `accepted` request opens the review on step 1. Live-probed 2026-09-24 and 2026-12-30, OJS and OMP: the recipe reaches Rule 9's state.
+- 5 — `files: [{file: 'article.pdf'}]`, `decisions: ['sendExternalReview']` and `reviewRounds: [{reviewers: [{username: 'reviewer.julia', status: 'completed'}]}]` (on the journal the seed's recommendation is "Accept Submission"); the Section Editor is `sectioneditor.ana`, assigned through the submission's section (`ART`, the press's series `monographs`). On a press "Read Review" has no recommendation, and "Confirm" with another rating adds no line (note v3), so the press reads the last two bullets. No line of this version offers "View changes" (A11).
+- 6 — all three apps; a throwaway manager and Author. The forms are chosen on the tab: no seed key sets them. "d.m.Y" is the fourth ready choice of "Date (Short)".
+- 7 — `files: [{file: 'article.pdf'}, {file: 'notes.md'}]` and `decisions: ['skipExternalReview']`, which copies neither file to "Draft Files" (K4 `copy`).
+- 8 — a scratch context with `review: {numWeeksPerResponse: 1, numWeeksPerReview: 1, numDaysBeforeReviewResponseReminderDue: 14, numDaysBeforeReviewSubmitReminderDue: 14}`, a throwaway manager, Section Editor (in `participants[]`), Author and two `externalReviewer`s, `decisions: ['sendExternalReview']` and both Reviewers `status: 'invited'`; then `POST scenarios/task` with `task: 'reviewReminder'` and the context's path, which sends both reminders before it answers. A seeded request logs no email of its own, so the press's "Manuscript Review Request" lines are the reminders'.
+- 9 — OPS; a scratch context with one throwaway user holding `manager` and `author` and another holding `author`, one preprint submitted by each, no `participants`. Driven as note b says (K1 `own`).
 
 <a id="fn-a1"></a>
 **f-a1** — Note i: `QueriesGridHandler` and
