@@ -1,0 +1,43 @@
+--- a/pages/preprint/PreprintHandler.php
++++ b/pages/preprint/PreprintHandler.php
+@@ -315,9 +315,13 @@
+         if (empty($this->galley)) {
+             // No galley: Prepare the preprint landing page.
+ 
+-            // Ask robots not to index outdated versions and point to the canonical url for the latest version
++            // Ask robots not to index outdated versions
+             if ($publication->getId() !== $preprint->getCurrentPublication()->getId()) {
+                 $templateMgr->addHeader('noindex', '<meta name="robots" content="noindex">');
++            }
++
++            // Point every version URL, the latest version's own included, to the canonical url for the latest version
++            if (($request->getRequestedArgs()[1] ?? null) === 'version') {
+                 $url = $request->getDispatcher()->url($request, PKPApplication::ROUTE_PAGE, null, 'preprint', 'view', [$preprint->getBestId()]);
+                 $templateMgr->addHeader('canonical', '<link rel="canonical" href="' . $url . '">');
+             }
+--- a/plugins/generic/googleScholar/GoogleScholarPlugin.php
++++ b/plugins/generic/googleScholar/GoogleScholarPlugin.php
+@@ -68,19 +68,20 @@
+         if ($applicationName == 'ojs2') {
+             $issue = $args[1];
+             $submission = $args[2];
++            $shownPublication = $args[3];
+             $submissionPath = 'article';
+         }
+         if ($applicationName == 'ops') {
+             $submission = $args[1];
++            $shownPublication = $args[2];
+             $submissionPath = 'preprint';
+         }
+         /** @var Submission $submission */
+-        $requestArgs = $request->getRequestedArgs();
+         $context = $request->getContext();
+ 
+-        // Only add Google Scholar metadata tags to the canonical URL for the latest version
++        // Only add Google Scholar metadata tags while the page shows the latest version, whichever URL it is opened at
+         // See discussion: https://github.com/pkp/pkp-lib/issues/4870
+-        if (count($requestArgs) > 1 && $requestArgs[1] === 'version') {
++        if ($shownPublication->getId() !== $submission->getCurrentPublication()->getId()) {
+             return false;
+         }
+ 
