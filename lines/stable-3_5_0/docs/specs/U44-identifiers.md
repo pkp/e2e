@@ -46,8 +46,13 @@ Production editor too), which reach Settings unless a manager has taken
 "Permit changes to Settings" from the role; a Site Administrator counts
 as one inside a journal or press where they hold a manager role. Without
 one, a Site Administrator reaches Settings on a journal only
-([→ Journal identity & about pages, A1](U07-journal-identity-and-about-pages.md#a1)),
-and there the "URN" row of the Plugins page offers no "Settings". <sup>a</sup> <sup>b</sup>
+([→ Journal identity & about pages, A1](U07-journal-identity-and-about-pages.md#a1)).
+There they may save the "Publisher ID" boxes, an issue's "Identifiers"
+tab and an issue galley's Publisher ID. The "URN" row offers no
+"Settings", and unticking it and pressing "OK" brings a browser alert
+"##user.authorization.pluginLevel##" and leaves the plugin on. Which
+articles open for them is the workflow screen's rule
+([→ Workflow screen & stage access, A8](U24-workflow-screen-and-stage-access.md#a8)). <sup>a</sup> <sup>b</sup> <sup>f</sup>
 
 | Action | Who may, and when |
 |--------|--------------------|
@@ -56,12 +61,12 @@ and there the "URN" row of the Plugins page offers no "Settings". <sup>a</sup> <
 | **See the article's "Identifiers" page** {OJS OMP} | • every role whose editorial view lists the "Publication" group, while the URN plugin is on for articles (Rule 7); a press keeps listing it once the plugin is off (Rule 20) ⚠ [OMP7](#omp7). The author view never lists the page ([→ the Publication tabs](U24-workflow-screen-and-stage-access.md#publication-tabs)) <sup>c</sup> <sup>t1</sup> |
 | **Assign, type or clear the article's URN** {OJS OMP} | • whoever may edit the publication ([→ edit gate](U40-publication-metadata.md#edit-gate))<br>• anyone else who reaches the page sees it with "Save" greyed, yet is offered "Assign", which fills the box with a URN that cannot be saved and is gone when the page is left ⚠ [A9](#a9). A Layout Editor reaches the page once the submission is in Production; until then their side menu has no "Publication" group ([→ the Publication tabs](U24-workflow-screen-and-stage-access.md#publication-tabs)) <sup>c</sup> <sup>q1</sup> <sup>t2</sup> |
 | **Type the article's Publisher ID** | • whoever may save the Metadata page ([→ edit gate](U40-publication-metadata.md#edit-gate)), the Author included, while publisher IDs are on for articles (Rule 2) <sup>d</sup> <sup>q2</sup> |
-| **Set a galley's identifiers** {OJS OPS} | • Journal Manager, Editor, Site Administrator, and a Section Editor or production assistant (Layout Editor, Designer, Proofreader…) assigned with access to Production, from the galley row's "Edit" on the Galleys page (Rule 12). On a journal an assigned Section Editor saves the tab whether or not the assignment's "Permissions" box (changes to the publication) is ticked<br>• on a preprint server, also the Author, while they may edit the preprint and no version of it is posted or scheduled; from then on the Author's row menu offers only "View", on every version, a later one not yet posted included, and "View" opens the window with the tab read-only<br>• on a preprint server, on a version not yet posted, a Moderator whose assignment has "Permissions" unticked sees the tab read-only; on a posted version the Preprint Server Manager, every assigned Moderator and a Site Administrator may save <sup>e</sup> <sup>q19</sup> <sup>t3</sup><br>• a journal's Author is not offered "Edit" on a galley |
+| **Set a galley's identifiers** {OJS OPS} | • Journal Manager, Editor, Site Administrator, and a Section Editor or production assistant (Layout Editor, Designer, Proofreader…) assigned with access to Production, from the galley row's "Edit" on the Galleys page (Rule 12). On a journal an assigned Section Editor saves the tab whether or not the assignment's "Permissions" box (changes to the publication) is ticked<br>• on a preprint server, also the Author, while they may edit the preprint and no version of it is posted or scheduled; otherwise the Author's row menu offers only "View", on every version, a later one not yet posted included, and "View" opens the window with the tab read-only<br>• on a preprint server, on a version not yet posted, a Moderator whose assignment has "Permissions" unticked sees the tab read-only; on a posted version the Preprint Server Manager, every assigned Moderator and a Site Administrator may save <sup>e</sup> <sup>q19</sup> <sup>t3</sup><br>• a journal's Author is not offered "Edit" on a galley |
 | **Set an issue's identifiers, clear its items' URNs, assign its URN while publishing** {OJS} | • the roles that manage issues (manager-level roles), on Issues › "Edit" › "Identifiers" and the row's "Publish Issue" (Rules 15, 16) <sup>f</sup> |
 | **Type an issue galley's Publisher ID** {OJS} | • the same roles, in the issue galley's form (Rule 4) <sup>f</sup> |
-| **Set a chapter's, publication format's or file's identifiers** {OMP} | • Press Manager, Press Editor, Site Administrator, and an assigned Series Editor or assistant, from the format's or the format file's edit window (Rule 2)<br>• the chapter's window only for whoever may edit the publication ([→ edit gate](U40-publication-metadata.md#edit-gate)); anyone else sees the chapter as plain text, with no window to open <sup>g</sup> |
+| **Set a chapter's, publication format's or file's identifiers** {OMP} | • Press Manager, Press Editor, Site Administrator, and an assigned Series Editor or assistant with access to Production, from the format's or the format file's edit window (Rule 2); without that access the Publication Formats page reads "You don't currently have access to that stage of the workflow."<br>• on a version that is not published, the chapter's window only for whoever may edit the publication ([→ edit gate](U40-publication-metadata.md#edit-gate)); anyone else sees the chapter as plain text there, with no window to open. An Author who may edit the book gets the chapter's window with "Edit Metadata" alone. Who opens a chapter otherwise is described in *[Chapters & work type](U72-chapters-work-type.md)* <sup>g</sup> |
 | **See URNs on the reader pages** {OJS OMP} | • any reader, on a published article's page and an issue's page (journal), and under an approved, available publication format on the book page (press) (Rule 21) <sup>h</sup> |
-| **Assign a publication format's URN while approving it** {OMP} | • the roles that approve publication formats, from the format row's "Awaiting Approval" on the Publication Formats page (Rule 16a) <sup>g</sup> |
+| **Assign a publication format's or file's URN while approving it** {OMP} | • the roles that approve them, from "Awaiting Approval" on the format's or the file's row of the Publication Formats page (Rules 16a, 16b) <sup>g</sup> |
 
 ## Fields & validation
 
@@ -80,42 +85,48 @@ manage and use URNs in OMP:") <sup>b</sup>
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | **Journal Content** ("Press Content") | Yes, though not starred | "Please select the publishing objects that will have Uniform Resource Names (URN) assigned:", boxes "Issues", "Articles", "Galleys" (press: "Monographs", "Chapters", "Publication Formats", "Files"). With none ticked, "Save" is refused at the top of the window, under "Errors occurred processing this form:", with "Please choose the objects URNs should be assigned to.", once every starred box is valid. A press that ticks only "Chapters" or "Files" is refused the same way ⚠ [OMP1](#omp1). <sup>q15</sup> |
-| **URN Prefix** | Yes | The fixed first part, help "The URN prefix is the fix, never changing part of the URN (e.g. "urn:nbn:de:0000-")." Empty, it is refused under the box with "This field is required." Anything not shaped "urn:" in lower case + a name + ":" + more is refused: `urn:nbn:de:0000-` and `urn:x:` pass, `nbn:de:0000-`, `urn:nbn` and `URN:NBN:DE:0000-` do not. The top of the window then reads `The URN prefix pattern must be in the form "urn:"<NID>":"<NSS>.`, but the message under the box and the notice at the top right read `…"urn:"&lt;NID&gt;":"&lt;NSS&gt;."` ⚠ [A10](#a10). <sup>b</sup> |
+| **URN Prefix** | Yes | The fixed first part, help "The URN prefix is the fix, never changing part of the URN (e.g. "urn:nbn:de:0000-")." Empty, it is refused under the box with "This field is required." Anything not shaped "urn:" in lower case + a name + ":" + more is refused: `urn:nbn:de:0000-` and `urn:x:` pass, `nbn:de:0000-`, `urn:nbn` and `URN:NBN:DE:0000-` do not. The top of the window then reads `The URN prefix pattern must be in the form "urn:"<NID>":"<NSS>.` and the message under the box `…"urn:"&lt;NID&gt;":"&lt;NSS&gt;."` ⚠ [A10](#a10). <sup>b</sup> |
 | **URN Suffix** | Yes, one choice | Three radio choices (Rule 8): "Use default patterns." (preselected on a new journal, with the default patterns listed under it), "Enter an individual URN suffix for each published item. You'll find an additional URN input field on each item's metadata page." (a press "…on each item's meta-data page."), and "Use the pattern entered below to generate URN suffixes…" followed by one box per kind of item ("for issues", "for articles", "for galleys"; press "for monographs", "for chapters", "for publication formats", "for files"). A box can be typed in only while its kind is ticked under Journal Content and the pattern choice is selected; while that choice is selected, every tick in the window raises an error in the page, seen only in the browser's console, though the boxes still turn on and off as they should ⚠ [A11](#a11). With the pattern choice, an empty box for a ticked kind is refused under the box with "This field is required."; a box holding only spaces is refused with a raw text code ⚠ [A8](#a8). <sup>q10</sup> <sup>t4</sup> |
 | **Check Number** | No | One box: "The check number will be automatically calculated and added at the end, as the last digit of an URN." Unticked on a new journal (Rules 9, 10). <sup>b</sup> |
 | **Namespace** | Yes | A list: an empty entry, "urn:nbn:de", "urn:nbn:at", "urn:nbn:ch", "urn:nbn:fi" (journal only), "urn:nbn", "urn". Help: "The persistent identifier namespace usually needed for the registration (e.g. at the Deutsche Nationalbibliothek)." Left on its empty entry, "Save" is refused under the list with "This field is required." The choice is kept with the settings; no screen of the install uses it (read from the code). <sup>q21</sup> |
-| **Resolver URL** | Yes | Help "(e.g. https://nbn-resolving.de/)" on a journal, "(e.g. https://nbn-resolving.de)" on a press. Empty, it is refused with "This field is required."; an entry that is not a full web address ("http://localhost", "https://nbn-resolving") with "Please enter a valid URL."; "ftp://example.org/" is accepted. Put in front of the URN to make the reader-page link (Rule 21). <sup>b</sup> |
+| **Resolver URL** | Yes | Help "(e.g. https://nbn-resolving.de/)" on a journal, "(e.g. https://nbn-resolving.de)" on a press. Empty, it is refused with "This field is required."; an entry that is not a full web address ("http://localhost", "https://nbn-resolving") with "Please enter a valid URL."; "ftp://example.org/" is accepted. On a journal a missing closing "/" is neither refused nor added ⚠ [OJS4](#ojs4). Put in front of the URN to make the reader-page link (Rule 21). <sup>b</sup> |
 | **Reassign URNs** | — | A button under "If you change your URN configuration, URNs that have already been assigned will not be affected. Once the URN configuration is saved, use this button to clear all existing URNs so that the new settings will take effect with existing objects." (a press ends "…take effect with all existing objects.") (Rule 18). <sup>b</sup> |
 
 A successful "Save" closes the window with the notice "Your changes have
-been saved."; a refused one keeps the window open with the messages. <sup>b</sup>
+been saved."; a refused one keeps the window open with the messages.
+With something changed, the header "Close" asks "The data on this form
+has changed. Do you wish to continue without saving?"; "Cancel" drops the
+change and asks nothing. <sup>b</sup>
 
 **The article's "Identifiers" page** {OJS OMP} (workflow › Publication ›
 "Identifiers", for the version chosen in "All Versions") <sup>c</sup> <sup>t1</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| **URN** | No | One of two shapes, by the "URN Suffix" choice. **Pattern shape** (default or own patterns): a greyed box that cannot be typed in, with an "Assign" button while it is empty or a "Clear" button while it holds a URN (Rule 9). **Individual shape**: a plain box with the help "The URN must begin with {prefix}." and, while "Check Number" is ticked, an "Add Check Number" button, greyed while the box is empty (Rule 10). Saved with the page's "Save"; refusals in Rule 11. |
+| **URN** | No | One of two shapes, by the "URN Suffix" choice. **Pattern shape** (default or own patterns): a greyed box that cannot be typed in, with an "Assign" button while it is empty or a "Clear" button while it holds a URN (Rule 9). **Individual shape**: a plain box with the help "The URN must begin with {prefix}." and, while "Check Number" is ticked, an "Add Check Number" button, greyed while the box is empty (Rule 10). On a press with "Check Number" ticked, a monograph that has no URN shows no box at all, only "Save" ⚠ [OMP9](#omp9). Saved with the page's "Save"; refusals in Rule 11. |
 
 **The "Identifiers" tab** of a galley's, an issue's, and on a press a
 chapter's, publication format's or format file's edit window. The
 windows are the galley row's "Edit" on the Galleys page (a window headed
 "Upload a File Ready for Publication", tabs "Edit Metadata" and
 "Identifiers"), the issue row's "Edit" on the Issues page, and on a press
-"Edit Chapter", the format's "Edit" and a format file's "Edit a file". <sup>e</sup> <sup>f</sup> <sup>g</sup>
+"Edit Chapter", the format's "Edit" and a format file's "Edit a file".
+The tab is in the window of an item that exists: a window that adds a
+galley, chapter or format has none. A press's remote publication format
+never has it, so it can be given neither identifier. <sup>e</sup> <sup>f</sup> <sup>g</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| **Publisher ID** | No | Present while publisher IDs are on for that kind of item (Rule 2). Refused, with the reason at the top of the tab, when it is only digits, contains "/", on a press's file looks like "12-34", or when another item of the same kind in the journal already has it (Rule 4). An issue's and a press file's value is never kept (Rules 6, 15). <sup>e</sup> |
+| **Publisher ID** | No | Present while publisher IDs are on for that kind of item (Rule 2). Refused, with the reason at the top of the tab, when it is only digits, contains "/", on a press's file looks like "12-34", or, on a galley's, chapter's or publication format's tab, is already held by another item of the same kind in the journal (Rule 4). An issue's and a press file's value is never kept (Rules 6, 15). <sup>e</sup> |
 | **URN** area | — | Present while the URN plugin is on for that kind of item; its states are Rule 12. <sup>e</sup> |
-| **Save** | — | Saves both. With a typed URN suffix, the first "Save" keeps the suffix and shows the URN as a preview with the ticked box "Assign the URN to this galley" (chapter, issue…); a second "Save" with the box ticked assigns it (Rules 12, 13). The window closes on success, with no notice. <sup>e</sup> <sup>q23</sup> |
-| **Close** (the window's header) | — | With a "Publisher ID" or a "URN Suffix" typed on the tab and not saved, the header "Close" of a galley's or a chapter's window closes it at once, asking nothing, and the box is empty when the tab is opened again; a press's publication format and file windows close the same way ⚠ [A17](#a17). On a galley's and a chapter's tab a switch to "Edit Metadata" first asks "The data on this form has changed. Do you wish to continue without saving?"; the question and its answers are the windows' own (*[Galleys](U46-galleys.md)*, Rule 6a; *[Chapters & work type](U72-chapters-work-type.md)*, Rule 5b). <sup>q26</sup> |
+| **Save** | — | Saves both. With a typed URN suffix, the first "Save" keeps the suffix; reopened, the tab has the preview sentence and the ticked box "Assign the URN to this galley" (chapter, issue…) under it; a second "Save" with the box ticked assigns it (Rules 12, 13). The window closes on success, with no notice. <sup>e</sup> <sup>q23</sup> |
+| **Close** (the window's header) and **Cancel** | — | With a "Publisher ID" or a "URN Suffix" typed on the tab and not saved, the header "Close" of a galley's or a chapter's window closes it at once, asking nothing, and the box is empty when the tab is opened again; a press's publication format and file windows close the same way ⚠ [A17](#a17). The tab's "Cancel" drops the typed value and asks nothing. In every one of these windows, an issue's too, a switch to another tab first asks "The data on this form has changed. Do you wish to continue without saving?"; refusing keeps the tab and the value, accepting drops it. The question is the windows' own (*[Galleys](U46-galleys.md)*, Rule 6a; *[Chapters & work type](U72-chapters-work-type.md)*, Rule 5b). <sup>q26</sup> |
 
 **The issue galley form** {OJS} (Issues › "Edit" › "Issue Galleys") <sup>f</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| **Publisher ID** | No | Present while publisher IDs are on for issue galleys. Refused when it is only digits or when another issue galley of the journal has it: the form stays open, unchanged, and a notice at the top right of the page gives the reason ("The public identifier '{value}' must not be a number.", "The public identifier '{value}' already exists for another object of the same type. Please choose unique identifiers for the objects of the same type within your journal."). A "/" is accepted. On a new issue galley a value that is not only digits makes the save fail on the server ⚠ [OJS1](#ojs1). The issue galleys list shows a "Publisher ID" column whether or not publisher IDs are on for issue galleys. <sup>q11</sup> |
+| **Publisher ID** | No | Present while publisher IDs are on for issue galleys. Refused when it is only digits or when another issue galley of the journal has it (Rule 4): the form stays open, unchanged, and a notice at the top right of the page gives the reason ("The public identifier '{value}' must not be a number.", "The public identifier '{value}' already exists for another object of the same type. Please choose unique identifiers for the objects of the same type within your journal."). A "/" is accepted. On a new issue galley a value that is not only digits makes the save fail on the server ⚠ [OJS1](#ojs1). The issue galleys list shows a "Publisher ID" column whether or not publisher IDs are on for issue galleys. <sup>q11</sup> |
 
 ## Rules & state
 
@@ -138,20 +149,24 @@ windows are the galley row's "Edit" on the Galleys page (a window headed
    | "Enable for Galleys" {OJS OPS} | the galley window's "Identifiers" tab (Rule 12) |
    | "Enable for Issues" {OJS} | the "Edit" issue window's "Identifiers" tab (Rule 15) |
    | "Enable for Issue Galleys" {OJS} | the issue galley form |
-   | "Enable for Chapters", "Enable for Publication Formats", "Enable for Files" {OMP} | the "Identifiers" tab of the chapter window, the publication format window, and a format file's "Edit" window |
+   | "Enable for Chapters", "Enable for Publication Formats", "Enable for Files" {OMP} | the "Identifiers" tab of the chapter window, the publication format window (a remote format's has none), and a format file's "Edit" window |
 
 3. **The article's Publisher ID is plain text.** One value per version,
    saved with the Metadata page. Any text is accepted: digits alone, a
    "/", and a value another article already carries ⚠ [A3](#a3). <sup>d</sup>
 4. **Publisher IDs on the tabs and the issue galley form are checked.**
-   On an "Identifiers" tab a value that is only digits, contains "/", on
-   a press's file looks like "12-34", or is already held by another item
-   of the same kind in the journal (galley by galley, chapter by
-   chapter) is refused and nothing is saved; the issue galley form
-   refuses digits alone and a duplicate, but accepts "/" (Fields). The
-   tab comes back with the typed value, the window stays open, and a box
-   at the top of the tab reads "Errors occurred processing this form"
-   with the reason: <sup>e</sup> <sup>q4</sup>
+   On an "Identifiers" tab a value is refused, and nothing is saved, when
+   it is only digits, contains "/", on a press's file looks like "12-34",
+   or, on a galley's, chapter's or publication format's tab, is already
+   held by another item of the same kind in the journal. An issue and a
+   file keep no value to compare with ([OJS3](#ojs3), [OMP5](#omp5)). The
+   issue galley form refuses digits alone and a duplicate, but accepts
+   "/" (Fields). "0" is the one number not refused: a tab ignores it,
+   closing the window with the old value kept, and the issue galley form
+   saves it. After a refusal the tab comes back with the typed value (a
+   press file's without the box, [OMP5](#omp5)), the window stays open,
+   and a box at the top of the tab reads "Errors occurred processing this
+   form" with the reason: <sup>e</sup> <sup>q4</sup>
    - "The public identifier '{value}' must not be a number."
    - "The pattern "/" is not allowed for the public identifier."
    - "The pattern '/^(\d+)-(\d+)$/' i.e. 'number-number' is not allowed
@@ -178,7 +193,7 @@ windows are the galley row's "Edit" on the Galleys page (a window headed
    once, in the side menu's "Publication" group, while "Articles"
    ("Monographs") is ticked; it holds the URN of the version chosen in
    "All Versions" at the head of the page. The tabs and windows of
-   Rules 12 to 16a show a URN area for the kinds ticked. When the page is
+   Rules 12 to 16b show a URN area for the kinds ticked. When the page is
    listed at all is the workflow screen's rule
    ([→ the Publication tabs](U24-workflow-screen-and-stage-access.md#publication-tabs)).
    <sup>b</sup> <sup>c</sup> <sup>t1</sup>
@@ -200,27 +215,33 @@ windows are the galley row's "Edit" on the Galleys page (a window headed
      issue number, "%Y" year, "%a" the article ID, "%g" the galley ID,
      "%f" the file ID, "%p" page number, and "%x" "Custom Identifier",
      which takes the item's publisher ID (a saved "%j.%x" gives
-     "…jpk.pid77"). A press's list differs and is shown there; the
-     example under it, "press%ppub%r", holds "%r", which is not in the
-     list, and a pattern typed from the example leaves "%r" in the URN
-     ⚠ [OMP8](#omp8).
+     "…jpk.pid77"). The article's own URN fills neither "%g" nor "%f", a
+     monograph's neither "%c", "%f" nor "%s", and a placeholder typed
+     twice is filled once ⚠ [A18](#a18). A press's list differs and is
+     shown there; the example under it, "press%ppub%r", holds "%r", which
+     is not in the list, and a pattern typed from the example leaves "%r"
+     in the URN ⚠ [OMP8](#omp8).
    - **Individual suffix**: typed item by item (Rules 10, 12).
 9. **The article's URN, pattern shape.** On the "Identifiers" page the
    URN box is greyed. While it is empty and every piece the pattern
    needs is known, "Assign" fills it with the URN (Rule 8), check digit
-   included when ticked. While a piece is missing there is no "Assign",
-   and the box carries "You can not generate a URN until this
-   publication has been assigned to an issue." under the default
+   included when ticked. A placeholder that this kind of URN never fills
+   does not count as missing [A18](#a18). While a piece is missing there
+   is no "Assign", and the box carries "You can not generate a URN until
+   this publication has been assigned to an issue." under the default
    patterns on a journal, or "You can not generate a URN because one or
    more parts of the URN pattern are missing data. You may need to assign
    the publication to an issue, set a publisher ID or enter page
-   numbers." under own patterns. "Clear" empties the box and asks
-   nothing. Neither button saves: the URN is stored, or removed, by
+   numbers." under own patterns, on a press too, which has no issues
+   ⚠ [OMP10](#omp10). "Clear" empties the box and asks nothing.
+   Neither button saves: the URN is stored, or removed, by
    "Save", and leaving the page before "Save" asks nothing and drops the
    change. <sup>c</sup>
 10. **The article's URN, individual shape.** The box takes any text.
-    "Add Check Number" appends one digit to what is typed ⚠ [A6](#a6).
-    "Save" stores the box as it stands. <sup>c</sup> <sup>q8</sup>
+    "Add Check Number" appends one digit to what is typed ⚠ [A6](#a6), or
+    "NaN" when it holds a character such as a space [A15](#a15).
+    "Save" stores the box as it stands. On a press a monograph with no URN
+    has no box while "Check Number" is ticked [OMP9](#omp9). <sup>c</sup> <sup>q8</sup>
 11. **What "Save" refuses on the "Identifiers" page.** A URN that does
     not begin with the prefix is refused with "The URN must begin with
     {prefix}." under the box; one another submission's article already
@@ -241,7 +262,9 @@ windows are the galley row's "Edit" on the Galleys page (a window headed
     - **Not stored, pattern choice, every piece known**: the URN it
       would get, then "What you see is a preview of the URN. Select the
       checkbox and save the form to assign the URN." and a ticked box
-      "Assign the URN to this {item}" ⚠ [A7](#a7). <sup>q9</sup>
+      "Assign the URN to this {item}" ⚠ [A7](#a7). A number the issue
+      itself does not have is left out and is no missing piece: an issue
+      with no volume gives "urn:nbn:de:0000-jpk.vi1". <sup>q9</sup>
     - **Not stored, pattern choice, a piece missing** (a galley whose
       article has no issue, for instance): the pattern with its
       unfilled placeholders and "The URN cannot be assigned because it
@@ -250,15 +273,16 @@ windows are the galley row's "Edit" on the Galleys page (a window headed
       form, but must be unique among all publishing objects with the
       same URN prefix assigned:", a greyed "URN Prefix" box, a "URN
       Suffix" box and, with "Check Number" ticked, an "Add Check Number"
-      button [A6](#a6); pressed while the "URN Suffix" box is empty,
-      that button writes "NaN" into it ⚠ [A13](#a13). On a galley's or a
-      chapter's tab (the issue, format and file tabs untried), pressed on
-      a suffix holding a character such as "~", it turns "a~b" into
-      "a~bNaN" ⚠ [A15](#a15). With no suffix
-      saved yet the area reads "The URN cannot be assigned because the
-      custom suffix is missing."; once a suffix is saved, the preview
+      button [A6](#a6). Pressed while the "URN Suffix" box is empty, that
+      button writes "NaN" into it ⚠ [A13](#a13). Pressed on a suffix
+      holding a character such as "~", it turns "a~b" into "a~bNaN"
+      ⚠ [A15](#a15). With no suffix saved yet the area reads "The URN
+      cannot be assigned because the custom suffix is missing."; a suffix
+      "0" is saved but counts as none. Once a suffix is saved, the preview
       sentence and the ticked box of the first state are added under the
-      box. Which suffixes "Save" refuses is Rule 12a. <sup>q23</sup>
+      box. A saved suffix that is emptied and saved is gone; on a
+      chapter's tab, with the box ticked, that "Save" fails
+      ⚠ [OMP11](#omp11). Which suffixes "Save" refuses is Rule 12a. <sup>q23</sup>
     - **Stored**: the URN, "The URN is assigned to this {item}." and a
       "Clear" link.
     {item} is "galley", "issue" (press: "chapter", "publication
@@ -277,32 +301,42 @@ windows are the galley row's "Edit" on the Galleys page (a window headed
       each item.", keeps the typed suffix and stays open; nothing is
       saved.
     - **Another item of the same kind, the suffix saved and its URN not
-      yet assigned**: accepted. Both tabs then show the same URN as a
-      preview with the ticked box; the first of the two saved with the
-      box ticked gets the URN, and the other's next "Save" is refused
-      with the same message, its tab still showing the preview and the
-      box.
+      yet assigned**: accepted. Both tabs then show the same suffix, with
+      the preview sentence and the ticked box; the first of the two saved
+      with the box ticked gets the URN, and the other's next "Save" is
+      refused with the same message, whether its box is ticked or not.
     - **An item of another kind** (on a galley's tab the article's or an
       issue's URN; on a press among the monograph, a chapter, a format
       and a file): accepted, and the URN can be assigned
       [A16](#a16).
 
+    A suffix that differs only in case ("D2" beside "d2") is accepted
+    [A12](#a12). The windows that publish an issue or approve a format or
+    file (Rules 16 to 16b) make no such check, and nor does the tab under
+    the default patterns: two issues with the same volume and number in
+    different years get one URN ⚠ [A19](#a19).
+
 13. **Saving the tab assigns the URN.** "Save" with the box ticked
-    stores the URN shown. The box arrives ticked, so a "Save" made for
-    another reason, a publisher ID change for one, assigns the URN too.
+    stores the URN shown or, with an individual suffix, the one the "URN
+    Suffix" box makes at that moment. The box arrives ticked, so a "Save"
+    made for another reason, a publisher ID change for one, assigns the
+    URN too.
     Once stored, a URN no longer follows the suffix or the pattern:
     changing the settings or the item's data leaves it as it is until
     it is cleared. <sup>e</sup> <sup>q14</sup>
 14. **"Clear" on a tab.** It asks "Are you sure you wish to delete the
     existing URN?" in a window titled "Delete", with "OK" and "Cancel".
     "OK" removes the URN at once, without "Save"; "Cancel" keeps it. An
-    issue's tab then shows a not-stored state at once; a galley's or a
-    chapter's tab keeps showing the removed URN, "The URN is assigned to
-    this {item}." and "Clear" until the window is closed and opened
-    again ⚠ [A14](#a14). <sup>e</sup> <sup>q25</sup>
+    issue's tab then shows a not-stored state at once, except in a journal
+    that requires subscriptions. There, and on a galley's, chapter's,
+    publication format's or file's tab, the removed URN, "The URN is
+    assigned to this {item}." and "Clear" stay until the window is closed
+    and opened again ⚠ [A14](#a14). <sup>e</sup> <sup>q25</sup>
 15. **An issue's "Identifiers" tab** {OJS}. The "Edit" issue window
     lists "Identifiers" after "Issue Galleys" while publisher IDs are on
-    for issues or the URN plugin is enabled. The tab holds: <sup>f</sup> <sup>q12</sup>
+    for issues or the URN plugin is enabled. With the plugin enabled, its
+    settings never saved and publisher IDs off for issues, the tab holds
+    only "Cancel" and "Save". Otherwise it holds: <sup>f</sup> <sup>q12</sup>
     - the issue's "Publisher ID", which is never kept: "Save" closes the
       window as a success, but the box is empty when the tab is
       reopened; digits and "/" are still refused (Rule 4) ⚠ [OJS3](#ojs3);
@@ -312,8 +346,10 @@ windows are the galley row's "Edit" on the Galleys page (a window headed
       and galleys) currently scheduled for this issue." with a "Clear
       Issue Objects URNs" link. That link asks "Are you sure you wish to
       delete the existing issue objects URNs?" ("OK" / "Cancel"); "OK"
-      removes the URN of every version and every galley of the articles
-      in the issue.
+      removes the URN of every version of the articles in the issue and
+      of their galleys; with "Galleys" unticked since, the galleys' URNs
+      stay ⚠ [OJS5](#ojs5). An article counts as in the issue when any of
+      its versions is ⚠ [OJS6](#ojs6).
 16. **Publishing an issue assigns its URN** {OJS}. With "Issues" ticked,
     the "Publish Issue" window shows, under "Are you sure you want to
     publish the new issue?", the issue's URN area: "The URN {urn} has
@@ -322,32 +358,55 @@ windows are the galley row's "Edit" on the Galleys page (a window headed
     cannot be assigned because the custom suffix is missing." or "The URN
     {urn} cannot be assigned because it contains an unresolved pattern."
     "OK" with the box ticked publishes the issue and stores its URN;
-    with the box unticked, or with no box, it publishes the issue with
-    no URN. The window's email box is the issue feature's. <sup>f</sup> <sup>q20</sup>
+    with the box unticked, or when none can be made, it publishes the
+    issue with no URN; a stored URN stays. The window's email box is the
+    issue feature's. <sup>f</sup> <sup>q20</sup>
 
 16a. **Approving a format assigns its URN** {OMP}. With "Publication
     Formats" ticked, the format row's "Awaiting Approval" on the
     Publication Formats page opens "Format Approval" ("Approve the
     metadata for this format. Metadata can be checked from the Edit panel
-    for each format.") with the format's "URN" area: "The URN {urn} has
-    been assigned." when one is stored, otherwise a ticked box "Assign
-    the URN {urn} to this publication format". "OK" with the box ticked
-    approves the format and stores its URN. <sup>g</sup>
+    for each format.") with the format's "URN" area: <sup>g</sup>
+    - **A URN can be made**: a ticked box "Assign the URN {urn} to this
+      publication format". "OK" approves the format and stores its URN;
+      with the box unticked it approves the format with no URN.
+    - **None can be made**: the two lines of Rule 16 and no box. "OK"
+      approves the format with no URN.
+    - **One is stored**: "The URN {urn} has been assigned."
+
+    A remote format's window has no URN area. The window that takes an
+    approval back has none either, and the URN is kept.
+
+16b. **Approving a format's file assigns its URN** {OMP}. With "Files"
+    ticked, "Awaiting Approval" on a file's row of the Publication Formats
+    page opens "Approve Proof" ("Approve this proof to indicate
+    proofreading is complete and the file is ready to be published.")
+    with a ticked box "Assign the URN {urn} to this file". "OK" marks the
+    file approved and stores its URN; with the box unticked, or when none
+    can be made, the file is approved with no URN. With "Files" unticked
+    the window has no URN area. <sup>g</sup>
 
 17. **Publishing an article assigns nothing.** No URN is made when an
     article is published or scheduled; the confirmation window only
-    reports ([→ Publish, schedule & versions](U49-publish-schedule-and-versions.md)).
-    With "Articles" ticked it adds, while all requirements are met:
-    "The URN for this publication will be {urn}." when the version has
-    one, and a warning "A URN has not been assigned to this publication."
-    when it has none. With "Galleys" ticked it shows a table instead,
-    headed "URN" and "Item": a "Publication" row while "Articles" is
-    ticked, and one row per galley ("Galley: {label}"), "Unassigned"
-    with a warning sign where there is none. A press always shows the
-    table ⚠ [OMP4](#omp4), with a "Publication" row and, for each ticked
-    kind, one row per chapter ("Chapter: {title}"), per format
-    ("Publication Format: {name}") and per production-ready file
-    ("Files: {file name}"). <sup>c</sup> <sup>q16</sup>
+    reports ([→ Publish, schedule & versions](U49-publish-schedule-and-versions.md)),
+    and only while all requirements are met: <sup>c</sup> <sup>q16</sup>
+    - **A journal with "Articles" ticked and "Galleys" not**: one line,
+      "The URN for this publication will be {urn}." when the version has
+      one, or the warning "A URN has not been assigned to this
+      publication." when it has none.
+    - **A journal with "Galleys" ticked**: a table headed "URN" and
+      "Item": a "Publication" row while "Articles" is ticked, and one row
+      per galley ("Galley: {label}"), "Unassigned" with a warning sign
+      where there is none.
+    - **A press**: the table also where a journal shows the one line
+      ⚠ [OMP4](#omp4): a "Publication" row while "Monographs" is ticked
+      and, for each other ticked kind, one row per chapter ("Chapter:
+      {title}"), format ("Publication Format: {name}") and
+      production-ready file ("Files: {file name}"). The file rows are
+      those of every version ⚠ [OMP12](#omp12).
+    - **Nothing to list**: no table and no URN text, as on a press with
+      only "Publication Formats" ticked and no format, or a journal with
+      only "Galleys" ticked and no galley.
 17a. **The issue is asked for before the URN is reported** {OJS}. On a
     version with no issue the publish button first opens "Select an issue
     to schedule for publication"
@@ -358,33 +417,40 @@ windows are the galley row's "Edit" on the Galleys page (a window headed
     "Identifiers" page then offers "Assign" (Rule 9). <sup>t5</sup>
 18. **"Reassign URNs".** The settings window's button asks "Are you sure
     you wish to delete all existing URNs?" ("OK" / "Cancel"); "OK"
-    removes every URN of the journal, published items included. The
-    settings window stays open and nothing on screen says the URNs are
-    gone. Pattern-built URNs can then be assigned again under the
-    current settings; typed suffixes are kept and are assigned again
-    from the tab. <sup>b</sup> <sup>q17</sup>
+    removes every URN of the journal, published items included; on a
+    press a format file's URN stays ⚠ [OMP13](#omp13). The settings
+    window stays open and nothing on screen says the URNs are gone.
+    Pattern-built URNs can then be assigned again under the current
+    settings. A suffix typed on an item's tab is kept and is assigned
+    again from the tab; the article's own URN, typed on its "Identifiers"
+    page, is not kept. <sup>b</sup> <sup>q17</sup>
 19. **A new version takes the identifiers along.** "Create New Version"
     copies the article's URN and Publisher ID into the new version
-    [A4](#a4). <sup>q6</sup> Each galley's copy keeps its publisher ID
-    and URN ⚠ [A5](#a5). <sup>c</sup> <sup>q7</sup>
+    [A4](#a4). <sup>q6</sup> Each galley's copy, on a press each
+    chapter's and publication format's, keeps its Publisher ID and URN
+    ⚠ [A5](#a5); a format file's copy keeps its URN. <sup>c</sup> <sup>q7</sup>
 20. **Switching the plugin off hides, and keeps.** With the "URN" plugin
     disabled, a journal loses the galley window's URN area, the reader
     blocks and the "Identifiers" page. A press keeps listing the
-    "Identifiers" page, with no "URN" box or "Save"; its
-    book page keeps showing each format's stored URN, and the format's
-    "Identifiers" tab keeps it with "Clear", which takes it off the book
-    page [OMP7](#omp7). The monograph's own URN leaves the book page's
-    search-engine tag (Side effects). <sup>t7</sup> The stored URNs
-    are kept and return when the plugin is enabled again. <sup>b</sup> <sup>q13</sup>
+    "Identifiers" page while "Monographs" is ticked in the saved settings,
+    with no "URN" box or "Save", and its book page keeps showing each
+    format's stored URN. The "Identifiers" tabs of a chapter, format and
+    file stay as well: a chapter's and a format's show the stored URN with
+    "Clear", which takes a format's off the book page, and a file's shows
+    it as if not yet assigned [OMP7](#omp7). The monograph's own URN
+    leaves the book page's search-engine tag (Side effects). <sup>t7</sup>
+    The stored URNs are kept and return when the plugin is enabled again. <sup>b</sup> <sup>q13</sup>
 21. **What readers see.** A published article's page shows a "URN"
     heading with a link whose text and target are the resolver address
-    followed by the URN ("https://nbn-resolving.de/urn:nbn:de:0000-…").
+    followed by the URN ("https://nbn-resolving.de/urn:nbn:de:0000-…"),
+    with nothing put between the two [OJS4](#ojs4).
     A journal's issue page shows "URN:" with the same kind of link for an
     issue that has one. On a press, a URN shows only under a publication
     format that is approved and available ("Available" in its row on the
     Publication Formats page), on the book page, labelled "other::urn"
     rather than "URN" and not linked ⚠ [OMP2](#omp2); the monograph's own
-    URN is not shown ⚠ [OMP3](#omp3). No reader page shows a publisher ID
+    URN is not shown ⚠ [OMP3](#omp3). Unticking a kind later does not take
+    its assigned URNs off these pages. No reader page shows a publisher ID
     or a galley's URN. <sup>h</sup> <sup>q22</sup>
 
 ## Side effects
@@ -397,14 +463,20 @@ windows are the galley row's "Edit" on the Galleys page (a window headed
 - **JATS XML** {OJS}. The article's generated JATS XML carries the
   article's own number (the submission's, the same for every version) as
   its one publisher ID, never the typed Publisher ID ⚠ [OJS2](#ojs2). <sup>i</sup> <sup>t6</sup>
-- **Exports.** Publisher IDs and URNs are read by the export and
-  registration plugins (*Import & export*, *DOIs*). <sup>i</sup>
+- **Exports.** The Native XML export carries both identifiers of the
+  items exported. A journal's PubMed export carries the article's
+  Publisher ID. An article's OAI Dublin Core record
+  ([OAI-PMH](U19-oai-pmh.md)) carries the URNs of the article, its
+  galleys and its issue; a book's, on a press, those of the monograph and
+  its formats. The registration files for DataCite and Crossref, and a
+  journal's MARC records, carry neither. The exports are *Import &
+  export*'s and *DOIs*'. <sup>i</sup>
 - **Activity Log.** Each "Save" on the "Identifiers" page or the
   Metadata page adds "Submission metadata updated" to the submission's
   Activity Log, as every Publication page's "Save" does; a press file's
   tab adds "The metadata for file "{file name}" was edited by
-  {username}.". The galley, issue and format tabs and a tab's "Clear"
-  add nothing. <sup>e</sup>
+  {username}.". The galley, issue, chapter and format tabs and a tab's
+  "Clear" add nothing. <sup>e</sup>
 - **Nothing else.** Setting, assigning or clearing an identifier sends
   no email and adds no task. <sup>e</sup>
 
@@ -427,21 +499,25 @@ windows are the galley row's "Edit" on the Galleys page (a window headed
    "Public Identifier Plugins", the "URN" row): default disabled, no
    URN anywhere. Enabled and saved with a kind ticked: URNs for that kind
    (Rule 7). Disabled again: URNs hidden and kept, a press's book page
-   excepted (Rule 20; [OMP7](#omp7)).
+   and tabs excepted (Rule 20; [OMP7](#omp7)).
 3. **"Journal Content" / "Press Content"** {OJS OMP} (the plugin's
    settings): default none ticked. "Articles"/"Monographs" lists the
    "Identifiers" page (Rule 7); "Galleys", "Issues" and the press's
-   kinds add the URN area to their tabs and windows (Rules 12, 15,
-   16a) and their rows to the confirmation table (Rule 17).
+   kinds add the URN area to their tabs and windows (Rules 12, 15 to
+   16b); all but "Issues" add their rows to the confirmation table
+   (Rule 17).
 4. **"URN Suffix"** {OJS OMP}: default "Use default patterns." (the
    pattern shape, Rules 8, 9, 12); "Enter an individual URN suffix…"
    gives the individual shape (Rules 10, 12); "Use the pattern entered
    below…" the pattern shape with the typed patterns (Rule 8).
 5. **"Check Number"** {OJS OMP}: default unticked. Ticked: every URN
    made from a pattern ends in a check digit, and the individual shape
-   gains "Add Check Number" (Rules 9, 10, 12).
+   gains "Add Check Number" (Rules 9, 10, 12), while on a press the
+   "Identifiers" page of a monograph with no URN loses its box
+   [OMP9](#omp9).
 6. **"Resolver URL"** {OJS OMP}: no default; the address in front of the
-   URN in the reader link (Rule 21).
+   URN in the reader link, used exactly as typed (Rule 21;
+   [OJS4](#ojs4)).
 
 ## Cross-feature interactions
 
@@ -470,17 +546,17 @@ windows are the galley row's "Edit" on the Galleys page (a window headed
   [Monograph landing page](U69-monograph-landing-page.md): own the reader pages. This spec owns
   the URN blocks on them (Rule 21).
 - [DOIs](U45-dois.md): DOIs, their settings and their registration.
-- [Import & export](U63-import-export.md) reads both identifiers,
-  [Search-engine metadata & analytics](U20-search-engine-metadata-and-analytics.md)
+- [Import & export](U63-import-export.md) reads both identifiers in its
+  Native XML export, [Search-engine metadata & analytics](U20-search-engine-metadata-and-analytics.md)
   the URN (Side effects); [JATS & Body Text](U48-jats-and-body-text.md) writes
   the article's own number as its publisher ID and reads neither.
 - *[Submission activity log & notes](U38-submission-activity-log-and-notes.md)*:
   owns the Activity Log; this spec owns which identifier saves add a
   line to it (Side effects).
 - [Publication formats & proof terms](U73-publication-formats-proof-terms.md) {OMP}: owns the
-  Publication Formats page, "Format Approval" and a format's
-  availability. This spec owns the URN step of "Format Approval"
-  (Rule 16a).
+  Publication Formats page, "Format Approval", "Approve Proof" and a
+  format's availability. This spec owns the URN step of the two approval
+  windows (Rules 16a, 16b).
 
 ## Canonical scenarios
 
@@ -876,16 +952,74 @@ are in the footnote. <sup>s</sup>
 
 Left out of the scenarios above, by reason:
 
+- **Planned**:
+  - the settings window with something changed: the header "Close"
+    asking, "Cancel" dropping the change unasked (Fields) [other 2026-12-30]
+  - no "Identifiers" tab in a window that adds a galley, chapter or
+    format, nor in a remote publication format's (Fields; Rule 2) [other 2026-12-30]
+  - a tab's "Cancel" dropping a typed value unasked, and a switch to
+    another tab asking first, in an issue's, a format's and a file's
+    window as in a galley's (Fields) [other 2026-12-30]
+  - two galleys with the same saved suffix: both tabs showing the
+    suffix and the preview sentence, and the second refused with its box
+    ticked and unticked (Rule 12a) [other 2026-12-30]
+  - the default pattern on an issue with no volume (Rule 12) [other 2026-12-30]
+  - a changed suffix saved and assigned by the same "Save" (Rule 13) [other 2026-12-30]
+  - an issue's "Identifiers" tab with the plugin enabled and its
+    settings never saved: "Cancel" and "Save" alone (Rule 15) [other 2026-12-30]
+  - "Publish Issue" on an issue whose URN is stored: no box, the URN
+    kept (Rule 16) [other 2026-12-30]
+  - "Reassign URNs" removing the article's own typed URN and keeping a
+    galley's typed suffix (Rule 18) [other 2026-12-30]
+  - an article's and an issue's URN still on their pages after the kind
+    is unticked, and a format's on the book page (Rule 21) [other 2026-12-30]
+  - the exports that carry the identifiers and those that carry neither
+    (Side effects) [other 2026-12-30]
+  - a "Save" on a galley's, issue's, chapter's or format's tab adding
+    nothing to the Activity Log (Side effects) [other 2026-12-30]
+  - "Issues" ticked adding no row to an article's confirmation window
+    (Settings bullet 3) [other 2026-12-30]
+  - a preprint server's Author with only "View" on a galley: not allowed
+    to edit the preprint, or a version of it posted (Actors row 6) [other 2026-12-30]
+  - a chapter on a version that is not published: the window for whoever
+    may edit the publication, plain text for anyone else, and "Edit
+    Metadata" alone for the Author (Actors row 9) [other 2026-12-30]
+  - an assistant without access to Production refused the Publication
+    Formats page (Actors row 9) [other 2026-12-30]
+  - the "Identifiers" tabs of a press's chapters, publication formats
+    and format files, with "Enable for Chapters", "Enable for
+    Publication Formats" and "Enable for Files" (Actors row 9; Rule 2;
+    Settings bullet 1) [other 2026-12-30]
+  - the URN kinds "Chapters", "Publication Formats" and "Files" ticked
+    on a press (Settings bullet 3) [other 2026-12-30]
+  - "Format Approval" with the box ticked and unticked, with no URN
+    possible, and on a remote format; the approval taken back, the URN
+    kept (Actors row 11; Rule 16a) [other 2026-12-30]
+  - "Approve Proof" assigning a file's URN, and approving with none
+    (Actors row 11; Rule 16b) [other 2026-12-30]
+  - a press's confirmation table with a row per chapter, format and
+    file, and no table with nothing to list (Rule 17) [other 2026-12-30]
+  - a press's new version keeping each chapter's and format's
+    identifiers and each file's URN (Rule 19) [other 2026-12-30]
+  - the book page's URN under an approved, available publication format
+    (Rule 21; passes OMP2 and OMP3) [other 2026-12-30]
 - **Rarely met**:
   - a Site Administrator without a manager role in the journal: Settings
-    reached on a journal only, and there the "URN" row without "Settings"
-    (Actors, opening paragraph; Actors row 2)
+    reached on a journal only, and there the "Publisher ID" boxes, an
+    issue's tab and an issue galley's Publisher ID saved, and the "URN"
+    row without "Settings", its plugin not to be switched off (Actors,
+    opening paragraph; Actors row 2)
+  - "0" typed as a Publisher ID or as a URN suffix (Rules 4, 12)
 - **Nothing new to test**:
   - "Use the pattern entered below…" with typed patterns, "%x" taking the
     item's publisher ID (Settings bullet 4; Rule 8)
   - "Galleys" ticked without "Articles": the confirmation window's table
-    with galley rows only (Rule 17)
+    with galley rows only, and no table with no galley (Rule 17)
 - **Register carries it**:
+  - A3 (an article's Publisher ID taking what the tabs refuse; Rule 3)
+  - A7 and A9 (the assign box not naming its URN, and "Assign" offered
+    beside a greyed "Save"; Rule 12, Actors row 4; scenarios 3 to 6 pass
+    them)
   - OJS3 (an issue's Publisher ID never kept; Rule 15)
   - OJS1 (a new issue galley with a Publisher ID failing; Fields, the
     issue galley form)
@@ -894,28 +1028,52 @@ Left out of the scenarios above, by reason:
   - A4 (the article's own URN refused on a later "Save"; Rule 11)
   - A13 ("Add Check Number" on an empty tab suffix writing "NaN";
     Rule 12)
-  - A15 ("Add Check Number" adding "NaN" to a tab suffix holding "~";
-    Rule 12)
-  - A14 (a galley's or a chapter's tab still showing a cleared URN;
-    Rule 14; scenario 5 passes it)
-  - A4 and A5 (a new version copying the URN and the galleys' publisher
+  - A15 ("Add Check Number" adding "NaN" to a suffix or a URN holding
+    "~", a space or "ä"; Rules 10, 12)
+  - A14 (every kind of tab but an open journal's issue's still showing a
+    cleared URN; Rule 14; scenario 5 passes it)
+  - A4 and A5 (a new version copying the URN and the items' publisher
     IDs, then refusing their saves; Rule 19)
   - A6 (the check digit of "Add Check Number" and "Assign" differing
     from the app's own; Rule 10; scenario 4 passes it)
-  - A12 (a URN differing from another only in case accepted; Rule 11)
+  - A12 (a URN differing from another only in case accepted; Rules 11,
+    12a)
   - A16 (a URN another kind of item already carries accepted on the
     "Identifiers" page and on a tab; Rules 11, 12a)
-  - A17 (the header "Close" on a galley's or a chapter's "Identifiers"
-    tab dropping a typed value without asking; Fields, the
-    "Identifiers" tab)
+  - A17 (the header "Close" and Escape on a galley's, chapter's,
+    format's or file's "Identifiers" tab dropping a typed value without
+    asking; Fields, the "Identifiers" tab)
+  - A18 (an own pattern's placeholders left unfilled in the article's
+    URN; Rule 8)
+  - A19 (two issues, formats or files given one URN by the windows that
+    publish or approve them; Rule 12a)
+  - OJS4 (a "Resolver URL" without its closing "/" making broken links;
+    Fields; Rule 21)
+  - OJS5 and OJS6 ("Clear Issue Objects URNs" leaving the kinds no longer
+    ticked, and clearing a version published in another issue; Rule 15)
+  - OJS2 (the JATS XML's publisher ID not the typed one; Side effects)
+  - OMP1 (a press's URN settings refused with only "Chapters" or "Files"
+    ticked; Fields, "Journal Content")
+  - OMP2 and OMP3 (the book page's "other::urn" label, and no monograph
+    URN there; Rule 21; scenario 3 passes OMP3)
+  - OMP4 (a press's table where a journal has one line; Rule 17;
+    scenario 3 passes it)
   - OMP8 (a press's pattern example holding "%r", which nothing fills;
     Rule 8)
   - A8, A10 and A11 (the settings window's raw text code, written-out
     angle brackets and failing page script; Fields, the URN plugin's
     settings window; scenario 2 passes A10)
   - OMP6 (a press file's default URN without the format number; Rule 8)
-  - OMP7 (a press still listing "Identifiers" and showing format URNs
-    on its book page with the plugin off; Rule 20; scenario 3 passes it)
+  - OMP7 (a press still listing "Identifiers", keeping its tabs and
+    showing format URNs on its book page with the plugin off; Rule 20;
+    scenario 3 passes it)
+  - OMP9 (no "URN" box on a monograph without a URN while "Check Number"
+    is ticked; Rule 10)
+  - OMP10 (a press told to assign the book to an issue; Rule 9)
+  - OMP11 (a chapter's emptied suffix failing on the server; Rule 12)
+  - OMP12 (the first version's files in the second's confirmation table;
+    Rule 17)
+  - OMP13 ("Reassign URNs" leaving the files' URNs; Rule 18)
   - OPS1 (a preprint server's galley identifiers form failing on the
     server until the "Metadata" form is first saved, reached only by its
     address; Settings bullet 1)
@@ -923,20 +1081,6 @@ Left out of the scenarios above, by reason:
   - an issue galley's "Publisher ID" on an existing issue galley, its
     refusal notices, "/" accepted, and "Enable for Issue Galleys"
     (Actors row 8; Fields, the issue galley form; Settings bullet 1)
-  - the "Identifiers" tabs of a press's chapters, publication formats
-    and format files, with "Enable for Chapters", "Enable for
-    Publication Formats" and "Enable for Files" (Actors row 9; Rule 2;
-    Settings bullet 1)
-  - the chapter's window only for whoever may edit the publication
-    (Actors row 9)
-  - the URN kinds "Chapters", "Publication Formats" and "Files" ticked
-    on a press (Settings bullet 3)
-  - "Format Approval" assigning a publication format's URN (Actors
-    row 11; Rule 16a)
-  - a press's confirmation table with a row per chapter, format and
-    file (Rule 17)
-  - the book page's URN under an approved, available publication format
-    (Rule 21; OMP2, OMP3)
 - **Owned by another feature**:
   - the author view never listing "Identifiers" (Actors row 3;
     *Workflow screen & stage access*, scenario 7)
@@ -952,8 +1096,9 @@ Left out of the scenarios above, by reason:
 
 ## Findings register
 
-Verdicts are the author's judgment (claude, 2026-09-24), unreviewed unless an
-entry notes otherwise; the team settles them on spec review.
+Verdicts are the author's judgment (claude, 2026-09-24 and
+2026-12-30), unreviewed unless an entry notes otherwise; the team settles
+them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
@@ -967,12 +1112,16 @@ entry notes otherwise; the team settles them on spec review.
 | [A10](#a10) | URN settings: a refused "URN Prefix" shows "&amp;lt;NID&amp;gt;" codes under the box and in a notice | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A11](#a11) | URN settings window: every click under the pattern choice raises a page script error | 🐞 | low · crash: script | issues (claude), 2026-10-02 — re-verified |
 | [A13](#a13) | "Add Check Number" on an item's "Identifiers" tab writes "NaN" into an empty URN suffix box | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A14](#a14) | A galley's or chapter's "Identifiers" tab keeps showing a URN after "Clear" has removed it | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
+| [A14](#a14) | An item's "Identifiers" tab keeps showing a URN after "Clear" has removed it | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A15](#a15) | "Add Check Number" appends "NaN" to a URN suffix holding a character such as "~" | 🐞 | low | issues (claude), 2026-10-19 — re-verified |
 | [A16](#a16) | An editor can give one URN to an issue, an article and its galley without any warning | 🐞 | medium | issues (claude), 2026-10-19 — re-verified |
 | [A17](#a17) | The header "Close" on a galley's or chapter's "Identifiers" tab drops a typed value without asking | 🐞 | low | issues (claude), 2026-10-19 — re-verified |
+| [A18](#a18) | "Assign" on the "Identifiers" page fills in a URN with placeholders left in it | 🐞 | minor | — |
+| [A19](#a19) | Publishing an issue, or approving a format or file, assigns a URN another one already carries, with no warning | 🐞 | user-visible | — |
 | [OJS1](#ojs1) | A new issue galley with a Publisher ID is not saved: "Save" stays greyed with no message | 🐞 | medium · crash: server | issues (claude), 2026-10-02 — re-verified |
 | [OJS3](#ojs3) | An issue's Publisher ID is never kept | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
+| [OJS4](#ojs4) | A "Resolver URL" typed without its closing "/" makes broken URN links on the article and issue pages | 🐞 | user-visible | — |
+| [OJS6](#ojs6) | "Clear Issue Objects URNs" on a future issue removes the URN of an article version published in another issue | 🐞 | user-visible | — |
 | [OMP1](#omp1) | A press cannot save URN settings with only "Chapters" or "Files" ticked | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP2](#omp2) | Book page: a publication format's URN is labelled "other::urn" and is not linked | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP4](#omp4) | Publishing a book with only monograph URNs shows a one-row URN table instead of the URN sentence | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
@@ -980,10 +1129,16 @@ entry notes otherwise; the team settles them on spec review.
 | [OMP6](#omp6) | A press file's URN leaves out its format number, and file patterns leave "%f" unfilled | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [OMP7](#omp7) | With the URN plugin switched off, a press's book page still shows format URNs | 🐞 | medium | — |
 | [OMP8](#omp8) | A press's URN settings give a pattern example with "%r", which stays in every URN made from it | 🐞 | medium | issues (claude), 2026-10-19 — re-verified |
+| [OMP9](#omp9) | With "Check Number" ticked, a monograph's "Identifiers" page has no box to type its first URN in | 🐞 | user-visible · crash: script | — |
+| [OMP10](#omp10) | A press's "Identifiers" page tells the editor to assign the book to an issue or enter page numbers | 🐞 | minor | — |
+| [OMP11](#omp11) | A chapter's emptied "URN Suffix" is not saved: "Save" stays greyed with no message | 🐞 | minor · crash: server | — |
+| [OMP12](#omp12) | On a book's second version the publish window lists the first version's files again | 🐞 | minor | — |
+| [OMP13](#omp13) | "Reassign URNs" on a press leaves every format file's URN in place | 🐞 | minor | — |
 | [OPS1](#ops1) | On a preprint server that never saved its "Publisher ID" settings, a galley's Identifiers form fails on the server | 🐞 | low · crash: server | issues (claude), 2026-11-05 — re-verified |
 | [A3](#a3) | An article's Publisher ID accepts values the tabs refuse, a duplicate included | ❓ | minor | — |
 | [A12](#a12) | A URN that differs from another only in case is accepted as new | ❓ | minor | — |
 | [OJS2](#ojs2) | The JATS XML's publisher ID is the article's number, not the typed Publisher ID | ❓ | minor | — |
+| [OJS5](#ojs5) | "Clear Issue Objects URNs" leaves the URNs of a kind that is no longer ticked | ❓ | minor | — |
 | [OMP3](#omp3) | Readers never see a monograph's URN | ❓ | user-visible | — |
 
 ### All apps
@@ -1047,14 +1202,17 @@ same Publisher ID as the one it was copied from. When the editor opens
 the copy's "Identifiers" tab and presses "Save", the save is refused:
 "The public identifier '…' already exists for another object of the same
 type." The other object is the same galley in the earlier version. The
-refusal comes back on every save until the Publisher ID is changed to a
-new value, so the new version cannot keep the item's ID. On a journal or
-press that uses URNs for these items, the URN on the same tab cannot be
-assigned meanwhile. A Publisher ID can be set on these items only while
-"Enable for Galleys" ("Enable for Chapters", "Enable for Publication
-Formats") is ticked under Settings › Workflow › "Metadata", and all
-three are off by default.
-Basis: probe, 2026-10-02. <sup>f-a5</sup>
+refusal comes back on every save that sends the copied ID, and once the
+new version exists the earlier version's own galley, chapter or format is
+refused the same way. The one way to save the tab with the ID kept is to
+empty the "Publisher ID" box: "Save" then passes, a URN on the tab is
+assigned, and the ID is back when the tab is reopened ([A2](#a2)).
+Nothing on screen points to it. A Publisher ID can be set on these items
+only while "Enable for Galleys" ("Enable for Chapters", "Enable for
+Publication Formats") is ticked under Settings › Workflow › "Metadata",
+and all three are off by default.
+Basis: probe, 2026-12-30. <sup>f-a5</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-30 corrects two sentences of the Summary and the "Way round" ("none that keeps the ID"): with the "Publisher ID" box emptied, "Save" passes, the URN on the tab is assigned and the copied ID is back on reopening, because an empty box is never stored (the A2 fault), so the new version can keep its ID and its URN; and it widens the reach: once the new version exists, the earlier version's own galley, chapter or format is refused the same way; the cause it names, the duplicate check that leaves out the item itself alone (`pubIdExists()`), is the same for both (2026-12-30)
 
 <a id="a6"></a>
 **A6 — "Add Check Number" and "Assign" end URNs with the wrong check digit** · 🐞 · medium.
@@ -1098,10 +1256,12 @@ the message under each such box and in the list at the top of the window
 is a raw text code, such as
 "##plugins.pubIds.urn.manager.settings.form.urnPublicationSuffixPatternRequired##",
 instead of "Please enter the URN suffix pattern for articles." Every
-content type shows its own code. The cause is that the form asks for
-message keys that no locale file defines, so the fix is to name the
-right keys.
-Basis: probe, 2026-10-02. <sup>f-a8</sup>
+content type shows its own code. When the pattern is corrected and
+saved, a notice beside "Your changes have been saved." repeats every
+code. The cause is that the form asks for message keys that no locale
+file defines, so the fix is to name the right keys.
+Basis: probe, 2026-12-30. <sup>f-a8</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-30 found the codes in a third place, OJS and OMP: when the pattern is corrected and saved, a notice at the top right repeats every code beside "Your changes have been saved."; the Summary names the box and the list at the top alone; the message keys it names in `URNSettingsForm` are not touched (2026-12-30)
 
 <a id="a9"></a>
 **A9 — "Assign" fills the URN box for a participant whose "Save" is greyed on the "Identifiers" page** · 🐞 · low.
@@ -1115,11 +1275,12 @@ is sent: the box is empty again the next time the page opens. The
 participant is offered a step they cannot finish, and only the greyed
 "Save" hints that the URN was never assigned. It needs the URN plugin,
 which is off until a manager turns it on, with URNs for articles
-(monographs on a press) and the suffix left at "Use default patterns.",
-the choice its settings start with. OPS has no URN plugin. DOIs are not
-affected: since 3.4 they are assigned on the "DOIs" page, which only
-managers open (3.3 is in the Cause).
-Basis: probe, 2026-10-02. <sup>f-a9</sup>
+(monographs on a press). "Assign" is offered under the default and the
+own patterns; with individual suffixes the box can be typed in, with the
+same greyed "Save". OPS has no URN plugin. DOIs are not affected: since
+3.4 they are assigned on the "DOIs" page, which only managers open.
+Basis: probe, 2026-12-30. <sup>f-a9</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-30 widens the condition the Summary gives, the suffix left at "Use default patterns.": "Assign" is offered under own patterns too, and with individual suffixes the box itself takes a typed URN that cannot be saved (`FieldTextUrn.js` beside `FieldPubIdUrn`, both named in the report) (2026-12-30)
 
 <a id="a10"></a>
 **A10 — URN settings: a refused "URN Prefix" shows "&amp;lt;NID&amp;gt;" codes under the box and in a notice** · 🐞 · low.
@@ -1130,9 +1291,11 @@ in the form "urn:"<NID>":"<NSS>.`, but the message under the box reads
 `…"urn:"&lt;NID&gt;":"&lt;NSS&gt;.`, with the angle brackets written out
 as codes. When the manager corrects the prefix and saves, the window
 closes with "Your changes have been saved.", and a notice at the top
-right repeats the refusal with the same codes. The list at the top reads
+right repeats the refusal with the same codes, or, when the window is
+cancelled instead, on the next page opened. The list at the top reads
 correctly, and a prefix such as `urn:nbn:de:0000-` saves.
-Basis: probe, 2026-10-02. <sup>f-a10</sup>
+Basis: probe, 2026-12-30. <sup>f-a10</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-30 found a second moment for the notice, OJS and OMP: when the window is cancelled after the refusal, it shows on the next page opened; the Summary names the next good "Save" alone; an observation, no class or method the report names is changed (2026-12-30)
 
 <a id="a11"></a>
 **A11 — URN settings window: every click under the pattern choice raises a page script error** · 🐞 · low · crash: script.
@@ -1150,11 +1313,12 @@ Basis: probe, 2026-10-02. <sup>f-a11</sup>
 **A12 — A URN that differs only in case counts as new** · ❓ · minor.
 With "urn:nbn:de:0000-e2e2" on one article, another article saves
 "urn:nbn:de:0000-E2E2" on its "Identifiers" page: the "already in use"
-check (Rule 11) treats the two as different URNs.
+check (Rule 11) treats the two as different URNs. The "Identifiers" tabs
+do the same with a suffix (Rule 12a).
 Question: should the check ignore case? Lean: yes if the national
 library's resolver treats the two as one URN, since the second would
 then fail registration; that one answer settles it.
-Basis: probe, 2026-09-24. <sup>f-a12</sup>
+Basis: probe, 2026-12-30. <sup>f-a12</sup>
 
 <a id="a13"></a>
 **A13 — "Add Check Number" on an item's "Identifiers" tab writes "NaN" into an empty URN suffix box** · 🐞 · low.
@@ -1163,14 +1327,15 @@ A journal or press can let editors type each item's URN suffix by hand
 the app add a check digit ("Check Number"). On the "Identifiers" tab of
 a galley, an issue, a chapter, a publication format or a submission
 file, "Add Check Number" pressed while "URN Suffix" is empty writes
-"NaN" into the box. The article's or monograph's "Identifiers" page
-greys the same button while its box is empty. Nothing refuses the value:
-"Save" keeps "NaN" as the suffix, and the item's URN is then built from
-it, ending in "NaN". OPS has no URN plugin.
+"NaN" into the box. The article's "Identifiers" page, and a monograph's
+where its box shows ([OMP9](#omp9)), greys the same button while the box
+is empty. Nothing refuses the value: "Save" keeps "NaN" as the suffix,
+and the item's URN is then built from it, ending in "NaN". OPS has no
+URN plugin.
 Basis: probe, 2026-10-02. <sup>f-a13</sup>
 
 <a id="a14"></a>
-**A14 — A galley's or chapter's "Identifiers" tab keeps showing a URN after "Clear" has removed it** · 🐞 · medium.
+**A14 — An item's "Identifiers" tab keeps showing a URN after "Clear" has removed it** · 🐞 · medium.
 An editor opens the "Identifiers" tab of a galley, a chapter, a
 publication format or a book file, and presses "Clear" › "OK" beside its
 URN. The URN is removed at once, but the tab keeps showing it, with "The
@@ -1185,22 +1350,24 @@ suffix the editor typed, without a message. It needs the URN plugin,
 which is off until a manager turns it on, with URNs for one of these
 objects. OPS has no URN plugin; on 3.3 the DOI plugin's "Clear" on the
 same tabs, OPS galleys included, acts the same way.
-Basis: probe, 2026-10-02. <sup>f-a14</sup>
+Basis: probe, 2026-12-30. <sup>f-a14</sup>
 
 <a id="a15"></a>
 **A15 — "Add Check Number" appends "NaN" to a URN suffix holding a character such as "~"** · 🐞 · low.
 A journal or press can let editors type each item's URN suffix by hand
 and have the app add a check digit: the URN plugin's settings "Enter an
 individual URN suffix…" and "Check Number". When the suffix holds a
-character such as "~", the "Add Check Number" button appends "NaN"
-instead of a digit: "a~b" becomes "a~bNaN". This happens on the
-"Identifiers" tab of a galley or a chapter and on the article's or
-monograph's "Identifiers" page. The box shows "NaN" at once, but nothing
-refuses it: "Save" keeps "a~bNaN" as the suffix, and a URN assigned from
-it ends in "NaN". The text above the box says a suffix "can take any
-form", and nothing warns that this one cannot take a check digit.
-[A13](#a13)'s empty box is a separate case.
-Basis: probe, 2026-10-19. <sup>f-a15</sup>
+character such as "~", a space or "ä", the "Add Check Number" button
+appends "NaN" instead of a digit: "a~b" becomes "a~bNaN". This happens
+on the "Identifiers" tab of a galley, an issue, a chapter, a publication
+format or a file, and on the article's or monograph's "Identifiers"
+page. The box shows "NaN" at once, but nothing refuses it: "Save" keeps
+"a~bNaN" as the suffix, and a URN assigned from it ends in "NaN". The
+text above the box says a suffix "can take any form", and nothing warns
+that this one cannot take a check digit. [A13](#a13)'s empty box is a
+separate case.
+Basis: probe, 2026-12-30. <sup>f-a15</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-30 widens the places: the "Identifiers" tab of an issue, a publication format and a file too, where the Summary names a galley's and a chapter's alone; it saw "a~bNaN" saved, assigned and still there after a reload on all five tabs and on the page, and "NaN" for a space, "ä" and brackets as for "~"; the cause it names, the conversion table of `getCheckNumber()`, is not touched (2026-12-30)
 
 <a id="a16"></a>
 **A16 — An editor can give one URN to an issue, an article and its galley without any warning** · 🐞 · medium.
@@ -1209,19 +1376,21 @@ URN that an issue or a galley of the journal already carries, and "Save"
 stores it. The other way round, the "Identifiers" tab of a galley's or
 an issue's edit window accepts a suffix whose URN another kind of item
 already carries, and assigns it. On a press, a monograph, its chapters,
-its publication formats and (by the code) its files can share one URN
-the same way. The tab's own help line says a suffix "must be unique
-among all publishing objects with the same URN prefix assigned", and 3.4
-refused such a URN (by the code); today only a second item of the same
-kind is refused. The duplicate is stored with no message, and it goes
-out: once the items are published, the article page, the issue's table
-of contents, the book page's formats, the pages' meta tags and the OAI
-records name it for each item (by the code). Every 3.5 release has the
-narrowed check, so a 3.5 install that assigns URNs this way may already
-hold such duplicates, and no screen lists them. It needs the URN plugin
-with "Enter an individual URN suffix for each published item…" chosen
-and URNs on for more than one kind of item. (Rules 11, 12a)
-Basis: probe, 2026-10-19. <sup>f-a16</sup>
+its publication formats and its files can share one URN the same way.
+The tab's own help line says a suffix "must be unique among all
+publishing objects with the same URN prefix assigned", and 3.4 refused
+such a URN (by the code); today only a second item of the same kind is
+refused, and not in the windows that publish or approve it
+([A19](#a19)). The duplicate is stored with no message, and it goes out:
+the article page shows it for the article, the issue page for the issue,
+the book page for the format, and the OAI Dublin Core record names it
+once for each item that holds it. Every 3.5 release has the narrowed
+check, so a 3.5 install that assigns URNs this way may already hold such
+duplicates, and no screen lists them. It needs the URN plugin with
+"Enter an individual URN suffix for each published item…" chosen and
+URNs on for more than one kind of item. (Rules 11, 12a)
+Basis: probe, 2026-12-30. <sup>f-a16</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-30 saw what the Summary has "by the code": a press's files share a URN the same way, and the duplicate goes out, though not "for each item" on every page: the article page names the article's, the issue page the issue's, the book page the format's, and the OAI Dublin Core record names it once per item (three times for an article, its galley and its issue), the MARC record not at all; "only a second item of the same kind is refused" holds for the tab and the page alone, since "Publish Issue", "Format Approval" and "Approve Proof" assign it (`PKPAssignPublicIdentifiersForm`; entry A19); `checkDuplicate()`, the cause it names, is not touched (2026-12-30)
 
 <a id="a17"></a>
 **A17 — Closing a galley's or chapter's window from the "Identifiers" tab drops a typed value without asking** · 🐞 · low.
@@ -1229,17 +1398,45 @@ An editor types a URN suffix or a Publisher ID on the "Identifiers" tab
 of a galley's window (journal, preprint server) or of "Edit Chapter"
 (press) and, without saving, presses the window's header "Close". The
 window closes at once, and the typed value is gone: when the tab is
-opened again, the box is empty. Elsewhere in the same window the change
-is protected: a switch to "Edit Metadata" asks "The data on this form
-has changed. Do you wish to continue without saving?", and so does
-"Close" after a change on "Edit Metadata" (the galley's label, the
-chapter's title). After the silent close the page still counts the
-change as unsaved: opening another address or reloading raises the
-browser's own leave-page box, although no window is open. A press's
-publication format window and "Edit a file" close the same way, once
-their first tab has appeared before "Identifiers" is opened; an issue's
-window asks the question.
-Basis: probe, 2026-10-19. <sup>f-a17</sup>
+opened again, the box is empty. Escape closes the window the same silent
+way once the cursor has left the box; with the cursor still in it,
+Escape does nothing. Elsewhere in the same window the change is
+protected: a switch to "Edit Metadata" asks "The data on this form has
+changed. Do you wish to continue without saving?", and so does "Close"
+after a change on "Edit Metadata" (the galley's label, the chapter's
+title). After the silent close the page still counts the change as
+unsaved: opening another address or reloading raises the browser's own
+leave-page box, although no window is open. A press's publication format
+window and "Edit a file" close the same way, once their first tab has
+appeared before "Identifiers" is opened; an issue's window asks the
+question.
+Basis: probe, 2026-12-30. <sup>f-a17</sup>
+
+<a id="a18"></a>
+**A18 — "Assign" on the "Identifiers" page fills in a URN with placeholders left in it** · 🐞 · minor.
+With the article pattern "%a.%g.%f", "Assign" on an article's
+"Identifiers" page fills the box with "urn:nbn:de:0000-{article
+number}.%g.%f", and nothing warns. On a press "%p.%c.%f.%s" leaves "%c",
+"%f" and "%s" in a monograph's URN. A placeholder typed twice, as in
+"%j.%a.%a", is filled once and left once. A galley's tab refuses such a
+pattern: "The URN cannot be assigned because it contains an unresolved
+pattern." The settings window lists the placeholders without saying which
+kind of item can use which.
+Basis: probe, 2026-12-30. <sup>f-a18</sup>
+
+<a id="a19"></a>
+**A19 — Publishing an issue, or approving a format or file, assigns a URN another one already carries, with no warning** · 🐞 · user-visible.
+Two issues are given the same URN suffix on their "Identifiers" tabs,
+neither assigned yet. Both are then published with the box that assigns
+the URN ticked: both get the same URN, and both issue pages show it. The
+issue's tab refuses the second one ("The given URN suffix is already in
+use for another published item…"); the "Publish Issue" window does not.
+On a press "Format Approval" and "Approve Proof" do the same for two
+formats and two files. Under the default patterns nothing need be typed:
+two issues with the same volume and number in different years get one URN,
+in the window and on the tab's own "Save". Two different kinds of item
+sharing a URN is [A16](#a16).
+Basis: probe, 2026-12-30. <sup>f-a19</sup>
 
 ### OJS
 
@@ -1264,7 +1461,7 @@ the Metadata page.
 Question: should the generated JATS carry the typed Publisher ID when
 there is one? Lean: yes, it is the value the field's help text says
 exports carry; the article's number can stay when none is typed.
-Basis: code read, 2026-12-30. <sup>f-ojs2</sup>
+Basis: probe, 2026-12-30. <sup>f-ojs2</sup>
 
 <a id="ojs3"></a>
 **OJS3 — An issue's Publisher ID is never kept** · 🐞 · medium.
@@ -1275,6 +1472,35 @@ stored record has no place for it, and a Native XML import drops it the
 same way. Digits and "/" are still refused with the tab's message.
 "Enable for Issues" offers a field that keeps nothing.
 Basis: probe, 2026-10-02. <sup>f-ojs3</sup>
+
+<a id="ojs4"></a>
+**OJS4 — A "Resolver URL" typed without its closing "/" makes broken URN links on the article and issue pages** · 🐞 · user-visible.
+A Journal Manager types "https://nbn-resolving.de" in the URN plugin's
+settings window and saves. The reader's link on the article and issue
+pages then reads and points to
+"https://nbn-resolving.deurn:nbn:de:0000-…", which opens nothing. The
+window's help text shows the address with the "/", and nothing says it is
+needed.
+Basis: probe, 2026-12-30. <sup>f-ojs4</sup>
+
+<a id="ojs5"></a>
+**OJS5 — "Clear Issue Objects URNs" leaves the URNs of a kind that is no longer ticked** · ❓ · minor.
+The link on an issue's "Identifiers" tab stands under "Use the following
+option to clear URNs of all objects (articles and galleys) currently
+scheduled for this issue." It clears only the kinds ticked under "Journal
+Content" at that moment: with "Galleys" unticked after both were
+assigned, the articles lose their URNs and the galleys keep theirs.
+Question: should the link also clear the URNs of a kind that is no longer
+ticked? Lean: yes, its text promises all of them.
+Basis: probe, 2026-12-30. <sup>f-ojs5</sup>
+
+<a id="ojs6"></a>
+**OJS6 — "Clear Issue Objects URNs" on a future issue removes the URN of an article version published in another issue** · 🐞 · user-visible.
+Version 1 of an article is published in one issue, and its unpublished
+version 2 is assigned to a future one. A manager who clears the future
+issue's URNs also removes the URN of the published version 1 and of its
+galley. The question the link asks names only the issue's own objects.
+Basis: probe, 2026-12-30. <sup>f-ojs6</sup>
 
 ### OMP
 
@@ -1294,12 +1520,13 @@ Basis: probe, 2026-10-02. <sup>f-omp1</sup>
 Under an approved, available publication format on a press's book page,
 the format's URN is shown under the label "other::urn" and as plain
 text. A journal's article page labels a URN "URN" and links it to the
-resolver, which is what readers expect. It shows wherever the URN plugin
-is on with "Publication Formats" ticked and a format has an assigned
-URN. On 3.3, a format's DOI is shown the same way, under the label "doi"
-and unlinked, wherever the DOI plugin assigns DOIs to publication
-formats.
-Basis: probe, 2026-10-02. <sup>f-omp2</sup>
+resolver, which is what readers expect. It shows wherever an approved,
+available format has an assigned URN, also with the plugin switched off
+([OMP7](#omp7)). On 3.3, a format's DOI is shown the same way, under the
+label "doi" and unlinked, wherever the DOI plugin assigns DOIs to
+publication formats.
+Basis: probe, 2026-12-30. <sup>f-omp2</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-30 corrects one sentence of the Summary, "wherever the URN plugin is on with "Publication Formats" ticked": an assigned URN stays on the book page after the box is unticked, as it does with the plugin off (entry OMP7); the template it names, `monograph_full.tpl`, is not touched (2026-12-30)
 
 <a id="omp3"></a>
 **OMP3 — Readers never see a monograph's URN** · ❓ · user-visible.
@@ -1333,10 +1560,12 @@ On a format file's "Edit a file" › "Identifiers", "Save" closes the
 window as a success, but the "Publisher ID" box is empty when it is
 reopened, whatever the value: the file's stored record has no place for
 it. The values Rule 4 refuses ("12345", "a/b", "12-34") are still
-refused, and after such a refusal the box disappears from the tab,
-leaving only the message, "Cancel" and "Save", until the window is
-closed and opened again; a format's own tab keeps its box.
-Basis: probe, 2026-10-02. <sup>f-omp5</sup>
+refused, and after such a refusal the "Publisher ID" box disappears until
+the window is closed and opened again, leaving the message, "Cancel" and
+"Save" and, with URNs on for files, the URN area, where a further "Save"
+still keeps a typed suffix. A format's own tab keeps its box.
+Basis: probe, 2026-12-30. <sup>f-omp5</sup>
+Report: refresh owed — the 3.5 drive of 2026-12-30 corrects two sentences of the report on the vanishing box (pkp-e2e#476): with URNs on for files the URN area stays too, and a further "Save" keeps a typed suffix, where the Summary leaves only the message, "Cancel" and "Save"; and "one already in use" is not among the refused values, since a file keeps no Publisher ID to compare with; the form it names as re-drawn by `ManageFileApiHandler::updateIdentifiers()` is not touched (2026-12-30)
 
 <a id="omp6"></a>
 **OMP6 — A press file's URN leaves out its format number, and file patterns leave "%f" unfilled** · 🐞 · medium.
@@ -1359,10 +1588,13 @@ Basis: probe, 2026-10-02. <sup>f-omp6</sup>
 **OMP7 — With the URN plugin switched off, a press's book page still shows format URNs** · 🐞 · medium.
 A press that switches the "URN" plugin off still shows each format's
 stored URN on its book page, and keeps listing an "Identifiers" page
-with no "URN" box; a journal hides both. "Clear" on the format's
-"Identifiers" tab, still there, takes the URN off the book page. The full entry is the workflow screen's
+with no "URN" box; a journal hides both. The "Identifiers" tabs of a
+chapter, format and file stay too. "Clear" on a format's takes the URN
+off the book page. Ticking "Assign the URN to this file" and saving, or
+the format's box after "Clear", assigns nothing: the reopened tab offers
+it again. The full entry is the workflow screen's
 ([→ Workflow screen & stage access, OMP3](U24-workflow-screen-and-stage-access.md#omp3)).
-Basis: probe, 2026-10-02. <sup>f-omp7</sup>
+Basis: probe, 2026-12-30. <sup>f-omp7</sup>
 
 <a id="omp8"></a>
 **OMP8 — A press's URN settings give a pattern example with "%r", which stays in every URN made from it** · 🐞 · medium.
@@ -1378,6 +1610,53 @@ Once the book is published, that URN goes out in the book page's
 metadata and the press's OAI-PMH records. A pattern typed from the
 listed placeholders gives correct URNs.
 Basis: probe, 2026-10-19. <sup>f-omp8</sup>
+
+<a id="omp9"></a>
+**OMP9 — With "Check Number" ticked, a monograph's "Identifiers" page has no box to type its first URN in** · 🐞 · user-visible · crash: script.
+On a press with "Enter an individual URN suffix for each published
+item…" and "Check Number" chosen, an editor opens "Identifiers" to type a
+book's URN and finds no box: the page fails behind the screen and shows
+"Save" alone, which still answers "Saved". The box is there while "Check
+Number" is unticked, and with it ticked once a URN is stored. The way
+round is to untick "Check Number", type and save the URN, and tick it
+again. A journal shows the box, with "Add Check Number" greyed.
+Basis: probe, 2026-12-30. <sup>f-omp9</sup>
+
+<a id="omp10"></a>
+**OMP10 — A press's "Identifiers" page tells the editor to assign the book to an issue or enter page numbers** · 🐞 · minor.
+Under an own pattern with a piece missing, a monograph's page reads "You
+can not generate a URN because one or more parts of the URN pattern are
+missing data. You may need to assign the publication to an issue, set a
+publisher ID or enter page numbers." A press has no issues, and its
+patterns have no placeholder for page numbers; the piece missing was the
+publisher ID.
+Basis: probe, 2026-12-30. <sup>f-omp10</sup>
+
+<a id="omp11"></a>
+**OMP11 — A chapter's emptied "URN Suffix" is not saved: "Save" stays greyed with no message** · 🐞 · minor · crash: server.
+An editor empties the saved "URN Suffix" box on a chapter's "Identifiers"
+tab and presses "Save", the box "Assign the URN to this chapter" ticked
+as it arrived. The save fails on the server: "Save" stays greyed beside a
+spinner, no message appears, and the old suffix is back when the tab is
+reopened. With the box unticked first the save goes through. On a galley,
+an issue, a format and a file it goes through with the box ticked.
+Basis: probe, 2026-12-30. <sup>f-omp11</sup>
+
+<a id="omp12"></a>
+**OMP12 — On a book's second version the publish window lists the first version's files again** · 🐞 · minor.
+An editor publishing a second version with two production-ready files
+reads four "Files: article.pdf" rows in the window's "URN" and "Item"
+table, and nothing tells the two versions' files apart. Chapters and
+formats are listed once.
+Basis: probe, 2026-12-30. <sup>f-omp12</sup>
+
+<a id="omp13"></a>
+**OMP13 — "Reassign URNs" on a press leaves every format file's URN in place** · 🐞 · minor.
+After "Reassign URNs" › "OK" a file's "Identifiers" tab still reads "The
+URN is assigned to this file." with the old prefix, while every other
+item has lost its URN, and nothing tells the manager. "Clear" on the
+file's own tab removes it. No reader page shows a file's URN.
+Basis: probe, 2026-12-30. <sup>f-omp13</sup>
 
 ### OPS
 
@@ -1413,8 +1692,13 @@ OPS has no `plugins/pubIds` directory.
 A probe dated 2026-09-24 was driven on the apps' development line, as the
 roles each note names, and so was any other older probe that does not name
 this version; they stay as the history of the claim. Notes q1 to q26 hold
-what those drives showed, by subject. Notes t1 to t7 hold the questions
-still to be driven on this version.
+what those drives showed, by subject. Notes t1 to t7 hold questions the
+drive of this version settled. A read dated 2026-12-30 was made on this
+version at the commits above, in two runs an app or more, on scratch
+contexts, on PHP 8.3 and PostgreSQL, with the kept scripts `K1/k1.js` to
+`K5/k5.js` under
+`lines/stable-3_5_0/shared/playwright/checks/U44-stable-3_5_0/`; "K1
+`tab`" is the part `tab` of `K1/k1.js`.
 
 <a id="fn-a"></a>
 **a** — Publisher ID settings: each app's
@@ -1454,6 +1738,14 @@ box editable and the "URN" row offering "Delete" and "Upgrade" but no
 Left with a box unticked and unsaved, Settings › Workflow keeps the
 change across a tab switch and drops it, asking nothing, when the page
 is left (that form's own behavior).
+Live-probed 2026-12-30 (Actors preamble, row 1; Fields; Rule 1; Settings
+bullet 1; K1 `defaults`, `kinds`; K5 `reach`), all three apps: as on 2026-09-24,
+on seeded contexts and on ones made on screen. A Site Administrator whose
+manager role was replaced or removed saved the "Publisher ID" boxes on a
+journal and met the access-denied page on a press and a preprint server;
+with a lower role left, a submission's panel opened empty behind the
+script error "TypeError: object is not iterable (cannot read property
+Symbol(Symbol.iterator))", the workflow screen's A8.
 
 <a id="fn-b"></a>
 **b** — URN plugin: `plugins/pubIds/urn/URNPubIdPlugin.php` (lazy-load,
@@ -1478,7 +1770,8 @@ or `customId`. Namespace list from `URNSettingsForm::fetch()` (OMP lacks
 NOTIFICATION_TYPE_SUCCESS)` (`common.changesSaved`); verb `clearPubIds`
 → `JournalDAO::deleteAllPubIds()` (galleys, submission files, issues,
 publications) / `PressDAO::deleteAllPubIds()` (chapters, formats,
-submission files, publications), whatever the item's status. Hidden
+publications; its call for submission files deletes none of theirs, note
+f-omp13), whatever the item's status. Hidden
 while disabled: `register()` adds the schema fields and hooks only when
 `getEnabled()`, and every display loops over
 `PluginRegistry::loadCategory('pubIds', true, …)`, the enabled plugins,
@@ -1504,6 +1797,17 @@ page's "Downloads" link "PDF" pointed to `…/article/view/546/9`
 Publisher ID "pid77" built `…jpk.pid77`; the "Identifiers" page was not
 listed before the settings were first saved. OPS: the "Public Identifier
 Plugins" heading has no rows. Rules 18 and 20: notes q17, q13.
+Live-probed 2026-12-30 (Actors preamble, row 2; Fields, the settings
+window; Rules 7, 8, 18, 20; Settings bullets 2–6; K2 `win`, `win2`, `made`, `own`, `pub`;
+K5 `reach`), OJS and OMP, OPS as control: as on 2026-09-24, but that the notice
+about a refused prefix comes later (note f-a10) and that a press's format
+files keep their URN through "Reassign URNs" (note f-omp13). With
+something changed, the header "Close" asked and stayed open when refused,
+"Cancel" asked nothing, and Escape asked once the cursor had left the box;
+nothing was stored. A Site Administrator without a manager role had
+"Delete" and "Upgrade" on the "URN" row; "OK" on unticking it brought the
+alert, the "Disable" window stayed open, and the box was ticked after a
+reload (the refusal's text is the Plugins page's).
 
 <a id="fn-c"></a>
 **c** — The article's page: `useWorkflowNavigationConfig{OJS,OMP}.js`
@@ -1557,6 +1861,13 @@ was missing and the issue line shown; with an issue saved on the
 version, published or future, "Assign" appeared; "Clear" asked nothing; leaving the
 page with an unsaved "Assign" asked nothing and nothing was stored.
 Notes q1, q6, q8, q16, q18.
+Live-probed 2026-12-30 (Actors rows 3–4; Fields, the "Identifiers" page;
+Rules 7, 9–11, 17, 19; K2 `def`, `own`, `cus`; K4 `art`, `table`; K5
+`ids`), OJS and OMP, OPS as control: as on 2026-09-24. A press's table read
+one "Publication" row with "Monographs" alone ticked, no such row without
+it, and one row per chapter, format (a remote one too) and production-ready
+file; with only "Publication Formats" ticked and no format there was no
+table (note q16).
 
 <a id="fn-d"></a>
 **d** — The article's Publisher ID: `PKPMetadataForm` adds `FieldText
@@ -1569,6 +1880,10 @@ fields and its author view are *Publication metadata*'s. Live-probed 2026-09-24 
 "12345", "a/b" and another article's "pid-a1" all saved on the Metadata
 page; a new version changed to "pid-v2" left the source's "pid-v1"; an
 emptied value saved empty. Notes q2, q3.
+Live-probed 2026-12-30 (Actors row 5; Rules 2, 3, 19; K1 `meta`,
+`kinds`, `version`; K5 `meta`), all three apps: the same, with "0",
+"12-34" and a text of over 300 characters saved too, and spaces alone
+stored as empty.
 
 <a id="fn-e"></a>
 **e** — Galley tab: the Galleys page (`GalleyManager`, row menu
@@ -1628,6 +1943,14 @@ four lines for four saves, OPS one) and "The metadata for file
 nothing for the galley, issue and format tabs or a "Clear" › "OK"; no
 email reached any account of the context (mail catcher counts
 unchanged) and the Tasks count stayed as it was.
+Live-probed 2026-12-30 (Actors row 6; Fields, the tabs; Rules 4, 5,
+12–14; Side effects; K1 `tab`, `kinds`, `urn`, `version`; K3 `def`,
+`cus`, `clear`; K5 `galley`, `log`), all three apps: as on 2026-09-24. "0"
+closed the window and stored nothing (the `if` that skips an empty value
+takes "0" for one); no window that adds a galley, chapter or format listed
+the tab. The Activity Log gained nothing from a chapter's tab, saved or
+cleared, as from the galley, issue and format tabs; no account got an
+email or a task.
 
 <a id="fn-f"></a>
 **f** — Issues (OJS): `IssueGridHandler::editIssue()` assigns
@@ -1662,12 +1985,22 @@ typed, unsaved Publisher ID the issue window asks "The data on this
 form has changed. Do you wish to continue without saving?" on a tab
 switch and on "Close", then drops the value. Notes q11, q12, q20,
 f-ojs3.
+Live-probed 2026-12-30 (Actors preamble, rows 7–8; Fields, the issue
+galley form; Rules 15, 16; K1 `igalley`; K4 `tab`, `clear`, `issue`; K5
+`issue`, `issueadmin`), OJS: as on 2026-09-24, but for what
+`clearIssueObjectsPubIds()` clears: a kind only while
+`isObjectTypeEnabled()` says it is ticked, and the articles that
+`filterByIssueIds()` finds, any version naming the issue (notes f-ojs5,
+f-ojs6). The issue galley form saved "0", on a new galley as on an
+existing one. A Site Administrator without a manager role saved the
+issue's tab and an issue galley's Publisher ID.
 
 <a id="fn-g"></a>
 **g** — Press items (OMP): `ChapterGridHandler::editChapter()` assigns
 `showIdentifierTab` for manager, sub-editor and assistant roles when
-`chapter` or a plugin's `Chapter` is on, and opens the window only for
-`canAdminister()` (`Repo::submission()->canEditPublication()`) (ops `identifiers`,
+`chapter` or a plugin's `Chapter` is on, and, on a version that is not
+published, opens the window only for whoever
+`Repo::submission()->canEditPublication()` lets edit (ops `identifiers`,
 `updateIdentifiers`, `clearPubId` for the same roles);
 `PublicationFormatGridHandler::editFormat()` for `representation`
 (roles manager, sub-editor, assistant, admin); `ManageFileApiHandler::editMetadata()`
@@ -1688,6 +2021,20 @@ previews: chapter `…pkp.536.c7`, format `…pkp.536.7`, file
 ticked "Assign the URN … to this publication format", and "OK" stored
 it; on a format with one it read "The URN urn:nbn:de:0000-pkp.546.11
 has been assigned."
+Live-probed 2026-12-30 (Actors rows 9 and 11; Rules 2, 6, 8, 16a, 16b;
+K1 `kinds`, `tab`, `roles`; K4 `appr`, `roles`; K5 `press`), OMP: as on
+2026-09-24. A remote format's "Edit" had "Edit" and "Metadata" alone. A
+Copyeditor on a book at Copyediting was refused the formats page with the
+line quoted; an Author who may edit the book had "Edit Metadata" alone in
+the chapter's window. "Format Approval" with the box unticked, with either
+of the two lines of Rule 16, and for a remote format approved with no URN;
+approved again after the approval was taken back, a format with a URN read
+"has been assigned." The file row's "Awaiting Approval" opened "Approve
+Proof", which stored `AssignPublicIdentifiersForm`'s URN with the box
+ticked. The Press Manager, Press Editor, Production Editor, a Site
+Administrator and an assigned Series Editor and Layout Editor got "Format
+Approval"; the Author's row offered no approval. "Approve Proof" was
+driven as the Press Manager.
 
 <a id="fn-h"></a>
 **h** — Reader blocks: `ojs/templates/frontend/objects/article_details.tpl`
@@ -1713,21 +2060,38 @@ the article page with "Dublin Core Indexing Plugin" and "Google Scholar
 Indexing Plugin" ticked (both arrive ticked), no such tags with both
 unticked; the book page carries the monograph's URN in
 "DC.Identifier.URN" and no "citation_urn" although the Google Scholar
-plugin is ticked; a preprint server ships no Dublin Core plugin. Note
-q22.
+plugin is ticked; a preprint server ships no "Dublin Core Indexing
+Plugin" (its list has "Dublin Core 1.1 metadata" and "DC Metadata
+Format"). Note q22.
+Live-probed 2026-12-30 (Actors row 10; Rule 21; Side effects, page tags;
+K4 `read`, `book`, `res`, `unt`; K5 `tags`), signed out and as the Reader:
+as on 2026-09-24. With the kind unticked again, the article's,
+issue's and format's URNs stayed on their pages.
 
 <a id="fn-i"></a>
 **i** — Exports: `plugins/generic/jatsTemplate/classes/ArticleFront.php`
 `createArticleMeta()` writes one
 `<article-id pub-id-type="publisher-id">`, with `$submission->getId()`
-(basis of OJS2), and nothing reads the stored `pub-id::publisher-id`;
-DataCite, Crossref and the MARC
-OAI format read stored pub-ids (`DataciteXmlFilter`,
-`ArticleCrossrefXmlFilter`, `oaiMetadataFormats/marcxml`). Live-probed 2026-09-24 (Side effects, exports):
+(basis of OJS2), and nothing there reads the stored `pub-id::publisher-id`;
+DataCite, Crossref and the MARC OAI formats read the stored DOI alone
+(`DataciteXmlFilter`, `ArticleCrossrefXmlFilter`,
+`oaiMetadataFormats/marcxml`); PubMed's `ArticlePubMedXmlFilter` reads
+`publisher-id`, and `Dc11SchemaArticleAdapter` the URN of the issue, the
+article and its galleys. Live-probed 2026-09-24 (Side effects, exports):
 Tools › Import/Export › "Native XML Plugin" exported the typed publisher
 IDs as `<id type="public" advice="update">pid-a1</id>` on the article,
 monograph or preprint and on its galley or format, and on OJS and OMP
 the URN as `<id type="other::urn" …>`.
+Live-probed 2026-12-30 (Side effects, exports; K5 `exp`; K3 `cross`): the
+Native XML export carried both identifiers of the article, monograph and
+their galley or format (OPS the Publisher ID); the PubMed file of a
+journal `<ArticleId IdType="pii">pid-ea</ArticleId>`; the `oai_dc` record
+of an article its URN, its galley's and its issue's, that of a book the
+monograph's and the format's; `marcxml` and `oai_marc` neither. The
+DataCite and Crossref files (OJS; Crossref on OPS) held neither; they were
+built on the command line (`K5/agency-xml.php`), since "Export DOIs" ends
+in "An XML validation error occurred and the XML could not be exported."
+on a test install.
 
 <a id="fn-s"></a>
 **s** — Scenario seeding. Every scenario runs on its own scratch context
@@ -1752,9 +2116,11 @@ OJS issues come from `issues[]`, galleys from the submission's
 `galleys[]` (OJS, OPS; `file` the app's PDF fixture), a posted preprint
 from `published: true`. No key stores a URN or assigns an unpublished
 article to an issue, so scenarios 3, 5 and 6 assign both on screen, the
-issue on the "Issue" page; no key creates an issue galley or a
-press's chapter, publication format or format file (Coverage, "No
-seed"). In the scenarios {article number} is the submission's number
+issue on the "Issue" page. A press's chapters come from `chapters[]`,
+its formats and their files from `publicationFormats[]` (`approved:
+false, available: false` leaves both for the test to press, and a press
+whose URN plugin is on for formats needs `approved: false`); no key
+creates an issue galley (Coverage, "No seed"). In the scenarios {article number} is the submission's number
 (the seed's `submissionId`, the `%a` of the default pattern), {galley
 number} the galley's (`galleys[].id`), {monograph number} the
 monograph's and {press initials} the press's `PKP` in lower case. Mail
@@ -1806,6 +2172,11 @@ unticked, the Layout Editor and the Proofreader (OJS) see the footer
 page; "Assign" is enabled and fills the box; a re-read shows the box
 empty. Control: the Editor presses "Assign" and "Save", the page says
 "Saved", and the URN shows after a reload.
+Live-probed 2026-12-30 (Actors row 4; A9; K5 `ids`), OJS and OMP: the same for the assigned
+Section Editor (Series Editor) without "Permissions", the Layout Editor,
+the Proofreader, the Designer and, at Copyediting, the Copyeditor; under
+own patterns "Assign" filled the box as well, and with individual suffixes
+the box took a typed URN, "Save" greyed each time.
 
 <a id="fn-q2"></a>
 **q2** — Live-probed 2026-09-24 (Actors row 5), all three apps: the Author's
@@ -1813,6 +2184,8 @@ view "Metadata" page shows "Publisher ID"; with "Permit submission
 metadata edit." ticked on the Author role and the item unpublished, the
 Author typed "pid-au1" and "Save" stored it; with it unticked the box is
 typeable but "Save" is greyed.
+Live-probed 2026-12-30 (Actors row 5; K1 `meta`, K5 `meta`), all three apps: the
+same.
 
 <a id="fn-q3"></a>
 **q3** — Live-probed 2026-09-24 (Rule 2): "pid-a1" and "pid-g1" saved; with
@@ -1820,6 +2193,8 @@ every box unticked the Metadata field and the galley's "Identifiers" tab
 were gone; ticked again, both values were back (OJS, OPS; OMP "pid-a1",
 chapter "pid-c1", format "pid-f1"; OJS issue galley "a/b"). An issue
 and a press file had no saved value to return (notes f-ojs3, f-omp5).
+Live-probed 2026-12-30 (Rule 2; K1 `kinds`), all three apps: the same, each box also
+ticked alone, which brought back its own field only.
 
 <a id="fn-q4"></a>
 **q4** — Live-probed 2026-09-24 (Rule 4), all three apps: on a galley's tab
@@ -1828,11 +2203,18 @@ messages quoted, the window stayed open, and the reopened tab still read
 "pid-g1"; the same on an OJS issue's tab and on OMP chapter, format and
 file tabs, the file tab also refusing "12-34". "pid-g2" on another
 galley saved and the window closed with no notice.
+Live-probed 2026-12-30 (Rule 4; K1 `tab`, `both`), all three apps: the same on every
+kind, with a galley's, chapter's and format's duplicate refused within one
+submission and across two; another issue's or file's value was not
+refused, the window closing with nothing kept; "12-34" passed on a galley,
+chapter and format.
 
 <a id="fn-q5"></a>
 **q5** — Live-probed 2026-09-24 (Rule 5; A2): on OJS and OPS galleys and OMP
 chapters and formats, the emptied box and "Save" closed the window and
 the reopened tab showed the old value.
+Live-probed 2026-12-30 (Rule 5; A2; K1 `tab`), the same three kinds, and with spaces in
+place of the emptied box.
 
 <a id="fn-q6"></a>
 **q6** — Live-probed 2026-09-24 (Rules 11, 19; A4), OJS and OMP, individual
@@ -1840,14 +2222,16 @@ suffix and default patterns: "urn:nbn:de:0000-e2e1" saved; "Save"
 again with nothing changed was refused with "The given URN suffix is
 already in use…", on the first version as on a new one; the new
 version showed the copied URN.
+Live-probed 2026-12-30 (Rules 11, 19; A4; K2 `cus`, `same`; K1 `version`), OJS and OMP:
+the same.
 
 <a id="fn-q7"></a>
 **q7** — Live-probed 2026-09-24 (Rule 19; A5), OJS and OPS: the new version's
 galley showed "pid-vg1"; "Save" with it unchanged was refused with the
 duplicate message, the emptied box closed the window and kept the value,
 "pid-vg2" saved. An OJS galley's assigned URN and publisher ID were
-copied to the next version, and assigning the copy's URN was refused
-until its publisher ID changed.
+copied to the next version.
+Live-probed 2026-12-30 (Rule 19; A5; K1 `version`): note f-a5.
 
 <a id="fn-q8"></a>
 **q8** — Live-probed 2026-09-24 (Rule 10; A6), OJS and OMP: "Add Check
@@ -1856,6 +2240,10 @@ digit); "Assign" gave `…jpk.v1i2.5452` (OJS; the whole-URN rule gives
 5) and `…pkp.5136` (OMP; whole-URN 1); an OJS galley tab previewed
 `….546.g90` (suffix-only 2); `urn:nbn:de:0000-Any Text ÄÖ/;` saved and
 read back as typed.
+Live-probed 2026-12-30 (Rule 10; A6, A15; K2 `cus`, `def`), OJS and OMP:
+the same, "abc" giving "abc0" on the page and on all five kinds of tab,
+and a text with spaces ("no prefix at all") ending in "NaN" once "Add
+Check Number" was pressed.
 
 <a id="fn-q9"></a>
 **q9** — Live-probed 2026-09-24 (Rule 12; A7), OJS and OMP: the preview line
@@ -1865,6 +2253,10 @@ galley `urn:nbn:de:0000-jpk.v1i2.568.g24`, issue `…jpk.v1i3`, chapter
 `…pkp.536.c7`. A galley whose article has no issue showed
 `urn:nbn:de:0000-jpk.v%vi%i.567.g23` and the unresolved-pattern line,
 with no box.
+Live-probed 2026-12-30 (Rule 12; A7; K3 `def`, `own`), OJS and OMP: the same on all five
+kinds. An issue with a number and no volume previewed
+`urn:nbn:de:0000-jpk.vi1`, and its article's galley was assigned the URN
+with "vi1" in it.
 
 <a id="fn-q10"></a>
 **q10** — Live-probed 2026-09-24 (Fields, "URN Suffix"; A8, A11), OJS and OMP:
@@ -1872,10 +2264,13 @@ with the pattern choice and "Articles" ticked, an empty "for articles"
 was refused under the box with "This field is required." and nothing
 was sent; a box of spaces was refused with the text code under each box
 and in the list at the top of the window, and no notice showed at the
-top right (walked 2026-10-02 on the development line and this version, OJS and OMP,
+top right with the refusal (walked 2026-10-02 on the development line and this version, OJS and OMP,
 the walk reading every message on the page). While the pattern choice was
 selected, each tick raised a page error (none under the default
 choice).
+Live-probed 2026-12-30 (Fields, "URN Suffix"; A8, A11; K2 `win`), OJS and
+OMP: the same; once the pattern was corrected and saved, a notice repeated
+every code beside "Your changes have been saved."
 
 <a id="fn-q11"></a>
 **q11** — Live-probed 2026-09-24 (Fields, the issue galley form; OJS1): "Create
@@ -1885,6 +2280,8 @@ still read "No Items"; "12345" and a duplicate were refused with the
 notices quoted, the form unchanged; "ig-1" and "a/b" saved on an
 existing galley and showed in the "Publisher ID" column, which stays
 with "Enable for Issue Galleys" unticked.
+Live-probed 2026-12-30 (Fields, the issue galley form; OJS1; K1 `igalley`): the same;
+"0" saved.
 
 <a id="fn-q12"></a>
 **q12** — Live-probed 2026-09-24 (Rule 15): with no plugin and no publisher IDs
@@ -1895,6 +2292,9 @@ heading, and with "Issues" ticked the URN area is added above it.
 "Clear Issue Objects URNs" › "OK" on Vol 1 No 1 removed the URNs of its
 articles' versions and galleys, published and merely assigned ones
 included; an article in Vol 1 No 2 kept its URN.
+Live-probed 2026-12-30 (Rule 15; K4 `tab`, `clear`): the same. With the plugin on, its
+settings never saved and publisher IDs off, the tab held "Cancel" and
+"Save" alone.
 
 <a id="fn-q13"></a>
 **q13** — Live-probed 2026-09-24 (Rule 20): with the plugin disabled, the OJS
@@ -1905,6 +2305,9 @@ both apps. Live-probed 2026-12-24, OMP on the development line, two runs: with t
 disabled the publication format's "Edit" window kept its "Identifiers"
 tab, the stored URN and "Clear", which removed the URN from the public
 book page.
+Live-probed 2026-12-30 (Rule 20; K2 `pub`, `win2`), OJS and OMP: the same, and a
+chapter's and a file's tab stayed beside the format's (note f-omp7). With
+only "Publication Formats" ticked the press's page was not listed.
 
 <a id="fn-q14"></a>
 **q14** — Live-probed 2026-09-24 (Rule 13), OJS galley and OMP chapter:
@@ -1913,11 +2316,16 @@ with the box unticked only the publisher ID was stored. After the
 article moved from Vol 1 No 2 to Vol 1 No 1, and after the prefix
 changed to `urn:nbn:de:0001-`, a stored URN stayed as it was while an
 unstored preview followed.
+Live-probed 2026-12-30 (Rule 13; K3 `def`, `cus`), OJS and OMP: the same on all five
+kinds; a suffix changed beside the ticked box was stored and assigned by
+one "Save". A stored URN also stayed after a change of the issue's volume,
+the press's initials and the suffix choice.
 
 <a id="fn-q15"></a>
 **q15** — Live-probed 2026-09-24 (Fields, "Press Content"; OMP1): only
 "Chapters", only "Files", or both were refused with the message quoted;
 "Chapters" with "Monographs", or with "Publication Formats", saved.
+Live-probed 2026-12-30 (Fields, "Press Content"; OMP1; K2 `win2`): the same.
 
 <a id="fn-q16"></a>
 **q16** — Live-probed 2026-09-24 (Rule 17; OMP4). OJS, "Articles" only:
@@ -1929,6 +2337,11 @@ scheduling; no URN text while a requirement was unmet. "Articles" and
 one "Publication" row; every kind: rows for "Chapter: …", "Publication
 Format: PDF" and "EPUB", and "Files: article.pdf". Publishing assigned
 nothing. OPS: "Post the preprint" has no URN text.
+Live-probed 2026-12-30 (Rule 17; OMP4, OMP12; K4 `art`, `table`; K2 `def`), OJS and
+OMP: the same, and with "Issues" ticked beside the others no row for the
+issue. "Articles" and "Galleys" with no galley: the "Publication" row
+alone; "Galleys" only, with none: no table. OMP, "Publication Formats"
+only: format rows without "Publication"; with no format, no table.
 
 <a id="fn-q17"></a>
 **q17** — Live-probed 2026-09-24 (Rule 18), OJS and OMP: "Reassign URNs" ›
@@ -1936,6 +2349,10 @@ nothing. OPS: "Post the preprint" has no URN text.
 unpublished article's; the settings window stayed open with no notice;
 "Assign" and "Save" stored the same URN again; an OJS galley's typed
 suffix "g3sfx" stayed in its box with the assign box offered again.
+Live-probed 2026-12-30 (Rule 18; K2 `pub`, `win2`), OJS and OMP: the same, with the
+new prefix. A URN typed on the article's "Identifiers" page was gone, its
+box empty; the suffixes typed on the tabs stayed. A press's format file
+kept its URN (note f-omp13).
 
 <a id="fn-q18"></a>
 **q18** — Live-probed 2026-09-24 (Rule 11; A12), OJS and OMP:
@@ -1943,6 +2360,7 @@ suffix "g3sfx" stayed in its box with the assign box offered again.
 "already in use" message; "e2e2" with "The URN must begin with
 urn:nbn:de:0000-."; "urn:nbn:de:0000-E2E2" saved. The page's summary
 read "Please correct one error." with "Go to URN: …".
+Live-probed 2026-12-30 (Rule 11; A12; K2 `cus`), OJS and OMP: the same.
 
 <a id="fn-q19"></a>
 **q19** — Live-probed 2026-09-24 (Actors row 6). OPS, before posting: the
@@ -1955,6 +2373,9 @@ read-only. OJS: the Journal Manager, Editor, Production editor, a Site
 Administrator, the assigned Section Editor with or without
 "Permissions", the Layout Editor and the Proofreader saved; the
 Author's "PDF" row had no menu.
+Live-probed 2026-12-30 (Actors row 6; K5 `galley`), OJS and OPS: the same. An Author
+whose role may not edit submission metadata had only "View" on a preprint
+with nothing posted.
 
 <a id="fn-q20"></a>
 **q20** — Live-probed 2026-09-24 (Rule 16): the window read "Send an email
@@ -1964,18 +2385,23 @@ urn:nbn:de:0000-jpk.v1i2 to this issue" ticked stored it, and the issue
 page then read "URN: https://nbn-resolving.de/urn:nbn:de:0000-jpk.v1i2";
 unticked, the issue was published with no URN; the "custom suffix is
 missing" and "unresolved pattern" lines carried no box.
+Live-probed 2026-12-30 (Rule 16; K4 `issue`): the same. An issue published again after
+an unpublish, its URN stored, read "has been assigned." and kept it.
 
 <a id="fn-q21"></a>
 **q21** — Live-probed 2026-09-24 (Fields, "Namespace"), OJS and OMP: the empty
 entry was refused under the list with "This field is required." and
 nothing was sent; a chosen entry was kept when the window was reopened.
 That no screen uses the choice is read from the code (note b).
+Live-probed 2026-12-30 (Fields, "Namespace"; K2 `win`, `win2`), OJS and OMP: the
+same.
 
 <a id="fn-q22"></a>
 **q22** — Live-probed 2026-09-24 (Rule 21; OMP2, OMP3): note h. The
 monograph's stored `urn:nbn:de:0000-pkp.536` appeared nowhere on the
 book page; the format's `urn:nbn:de:0000-pkp.536.7` appeared under
 "other::urn", unlinked.
+Live-probed 2026-12-30 (Rule 21; OMP2, OMP3; K4 `book`): the same; note h.
 
 <a id="fn-q23"></a>
 **q23** — Live-probed 2026-09-24 (Fields, the tab's "Save"; Rule 12), OJS
@@ -1996,13 +2422,24 @@ on a second galley (chapter) was accepted, the window closing; the
 second item's next "Save" assigned the URN, and the first item, its tab
 still showing the preview and the ticked box, was refused at its next
 "Save" with the "already in use" message.
+Live-probed 2026-12-30 (Fields, the tab's "Save"; Rules 12, 12a; K1
+`urn`; K3 `cus`, `dup`, `cross`), OJS and OMP: the same on all five kinds,
+"NaN" from the empty box included. Two items with one saved suffix both
+showed the suffix, the preview sentence and the ticked box, no URN written
+out; the second to save was refused with the box ticked and with it
+unticked. "D2" beside "d2" was accepted and assigned. The suffix "0" was
+stored, and the tab went on reading "…because the custom suffix is
+missing."
 
 <a id="fn-q25"></a>
 **q25** — Live-probed 2026-09-24 (Rule 14; A14): "Clear" asked in a window
 titled "Delete" with "OK" and "Cancel"; "Cancel" kept the URN; "OK"
 removed it. The OJS issue's tab then showed the preview at once, while
 the OJS galley's and the OMP chapter's tab kept the old URN until
-reopened. The format and file tabs were not driven for "Clear".
+reopened.
+Live-probed 2026-12-30 (Rule 14; A14; K3 `clear`, `sub`): the same, and
+the OMP format's and file's tab kept it too, as did the issue's on a
+journal that requires subscriptions.
 
 <a id="fn-q26"></a>
 **q26** — Live-probed 2026-10-09 (Fields, the tab's "Close"; A17), all
@@ -2019,77 +2456,98 @@ reload each raised the browser's leave-page box (`beforeunload`). On
 OMP on the development line the format's "Edit" and "Edit a file" closed the same way
 with a URN suffix typed, and so they do on this version once their
 first tab has arrived (note f-a17); the OJS issue window asked on "Close", as on
-2026-09-24 (note f). Not driven that day: a tab switch in the format's
-and the file's window, and "Close" from their first tabs.
+2026-09-24 (note f).
+Live-probed 2026-12-30 (Fields, the tab's "Close" and "Cancel"; A17; K1
+`close`), all three apps: the same. A switch to another tab asked in the
+format's, the file's and the issue's window too; refused, it kept the tab
+and the value, accepted, the value was gone. The tab's "Cancel" asked
+nothing in any window, the issue's included.
 
 <a id="fn-t1"></a>
-**t1** — to drive: as the Journal Manager (a press's Press Manager), with
-"Articles" ("Monographs") ticked, open the workflow of a submission with
-two versions whose URNs differ. Record how many "Identifiers" entries the
-side menu lists, under which heading and between which pages; open the
-page, choose each version in "All Versions" and record the "URN" box for
-each. Control: the same menu with only "Galleys" ("Publication Formats")
-ticked.
+**t1** — Live-probed 2026-12-30 (`stable-3_5_0`, two runs an app on
+scratch contexts; Actors row 3; Fields, the "Identifiers"
+page; Rule 7), OJS and OMP: "Identifiers" is listed once, under
+"Publication", between "References" and "JATS XML" (on a press between
+"References" and "Catalog Entry"); with a different URN on each of two
+versions, "All Versions" brought up each version's own; with only
+"Galleys" ("Publication Formats") ticked the page was not listed. It was
+listed for every role whose menu has "Publication", never for the Author.
+Scripts `lines/stable-3_5_0/shared/playwright/checks/U44-stable-3_5_0/K2/k2.js`
+(`PART=cus`) and
+`lines/stable-3_5_0/shared/playwright/checks/U44-stable-3_5_0/K5/k5.js`
+(`PART=ids`).
 
 <a id="fn-t2"></a>
-**t2** — to drive: as a Layout Editor assigned to a submission, open its
-workflow while it stands at Submission, then in Production, with the URN
-plugin on for articles (monographs) and the default patterns. Record
-whether the side menu has a "Publication" heading each time, whether
-"Identifiers" is under it in Production, and there whether "Save" is
-greyed while "Assign" can be pressed.
+**t2** — Live-probed 2026-12-30 (`stable-3_5_0`, two runs an app on
+scratch contexts; Actors row 4), OJS and OMP: the
+assigned Layout Editor's side menu had no "Publication" group at
+Submission, Review and Copyediting, and the page read "You don't currently
+have access to that stage of the workflow."; in Production "Identifiers"
+was listed, "Save" greyed and "Assign" active. Script
+`lines/stable-3_5_0/shared/playwright/checks/U44-stable-3_5_0/K5/k5.js`
+(`PART=ids`).
 
 <a id="fn-t3"></a>
-**t3** — to drive: on a preprint server with "Enable for Galleys" ticked,
-on a preprint with a posted version 1 and an unposted version 2, each with
-a galley. As the Author, on "Galleys" of each version chosen in "All
-Versions", record the galley row's menu entries, and whether "View" opens
-"Identifiers" with the box read-only. As a Moderator assigned with
-"Permissions" unticked, open the row's "Edit" › "Identifiers" on each
-version and record whether "Save" is offered and keeps a typed Publisher
-ID. As the Author again, on another preprint with version 1 scheduled (a
-future "Date Posted"), record the menu. Control: the Author on a preprint
-with nothing posted has "Edit" and saves.
+**t3** — Live-probed 2026-12-30 (`stable-3_5_0`, two runs an app on
+scratch contexts; Actors row 6), OPS: with version 1
+posted, the Author's row menu had only "View" on version 1 and on the
+unposted version 2, and also on a preprint only scheduled; "View" opened
+"View Galley" with the tab's "Save" greyed. The Moderator without
+"Permissions" had the tab read-only on version 2, on a scheduled preprint
+and with nothing posted, and saved it on the posted version 1. Control:
+with nothing posted the Author had "Edit" and saved. Script
+`lines/stable-3_5_0/shared/playwright/checks/U44-stable-3_5_0/K5/k5.js`
+(`PART=galley`).
 
 <a id="fn-t4"></a>
-**t4** — to drive: as the Press Manager open the "URN" row's "Settings"
-and read the second choice under "URN Suffix": does it end "on each item's
-meta-data page." (OMP `locale.po`,
-`plugins.pubIds.urn.manager.settings.urnSuffixCustomIdentifier`)? Read
-the same line as the Journal Manager: "metadata page.".
+**t4** — Live-probed 2026-12-30 (`stable-3_5_0`, two runs an app on
+scratch contexts; Fields, "URN Suffix"): the second
+choice ends "on each item's meta-data page." on a press and "on each
+item's metadata page." on a journal. Script
+`lines/stable-3_5_0/shared/playwright/checks/U44-stable-3_5_0/K2/k2.js`
+(`PART=win`).
 
 <a id="fn-t5"></a>
-**t5** — to drive: as the Journal Manager, with the URN plugin on for
-"Articles" under the default patterns, on an article in Production with
-no issue: open "Identifiers" (is "Assign" missing?), then press "Schedule
-For Publication", choose an issue in "Select an issue to schedule for
-publication" and press "Save". Record whether that first window says
-anything of a URN, and the URN line of the confirmation window. Close the
-confirmation without confirming, open "Identifiers" and record whether
-"Assign" is offered. Code: `useWorkflowActions.js`
+**t5** — Live-probed 2026-12-30 (`stable-3_5_0`, two runs an app on
+scratch contexts; Rule 17a), OJS: with no issue "Assign"
+was missing; "Select an issue to schedule for publication" said nothing of
+a URN; the confirmation after its "Save" carried the warning; closed
+without confirming, the "Identifiers" page offered "Assign", and the next
+press went straight to the confirmation. Control: the first window closed
+with nothing chosen gave no confirmation and no "Assign". Code:
+`useWorkflowActions.js`
 `workflowAssignToIssueAndScheduleForPublication()` opens
 `AssignToIssueHandler` while the version's `issueId` is null, then
 `PublishHandler`, whose form is the one the URN plugin adds its note to.
+Script
+`lines/stable-3_5_0/shared/playwright/checks/U44-stable-3_5_0/K4/k4.js`
+(`PART=art`).
 
 <a id="fn-t6"></a>
-**t6** — to drive: as the Journal Manager, on an article with two
-versions and "pid-a1" typed as Publisher ID, open "JATS XML" for each
-version and record every `<article-id>` line: is there exactly one with
-`pub-id-type="publisher-id"`, holding the submission's number on both
-versions, and does "pid-a1" or the article's URN stand anywhere in the
-text?
+**t6** — Live-probed 2026-12-30 (`stable-3_5_0`, two runs an app on
+scratch contexts; Side effects, JATS XML; OJS2), OJS:
+each version's "JATS XML" held one `publisher-id` line, the submission's
+number, the same on both; neither the typed Publisher ID nor the URN stood
+anywhere in the text; with nothing typed the number was the same. Script
+`lines/stable-3_5_0/shared/playwright/checks/U44-stable-3_5_0/K5/k5.js`
+(`PART=jats`).
 
 <a id="fn-t7"></a>
-**t7** — to drive: on a press with "Monographs" and "Publication Formats"
-ticked, a published book with its own URN and a format's URN assigned: read
-the book page's source signed out for "DC.Identifier.URN" and the page for
-the format's URN, with the "URN" plugin on, then switched off as the Press
-Manager, then on again. Record both each time.
+**t7** — Live-probed 2026-12-30 (`stable-3_5_0`, two runs an app on
+scratch contexts; Rule 20), OMP: "DC.Identifier.URN" was
+in the book page's source with the plugin on, gone with it off and back
+with it on again; the format's URN stood on the page each time. Script
+`lines/stable-3_5_0/shared/playwright/checks/U44-stable-3_5_0/K2/k2.js`
+(`PART=pub`).
 
 <a id="fn-f-a2"></a>
 **f-a2** — `PKPPublicIdentifiersForm::execute()`: `if
 ($this->getData('publisherId')) { setStoredPubId(…) }`; nothing clears
 it. Live-probed 2026-09-24 (note q5). An issue's and a press file's value is never stored at all (notes f-ojs3, f-omp5).
+The same `if` takes "0" for an empty box (Rule 4). Live-probed 2026-12-30
+(K1 `tab`, `left`), OJS, OMP and OPS: the same; the ID left behind stood in the
+Native XML export, blocked its value on another item and filled "%x" in a
+URN and a DOI.
 Issue report: [pkp-e2e#464](https://github.com/pkp/e2e/issues/464) ([docs/issues/U44-A2-publisher-id-on-tab-never-removed.md](../../../../docs/issues/U44-A2-publisher-id-on-tab-never-removed.md)).
 
 <a id="fn-f-a3"></a>
@@ -2098,6 +2556,7 @@ Issue report: [pkp-e2e#464](https://github.com/pkp/e2e/issues/464) ([docs/issues
 publication's URL path", which `PKPSubmission::getBestId()` (urlPath
 only) no longer does. `SubmissionFile::getBestId()` is the one place a
 publisher ID still stands in an address (note g). Live-probed 2026-09-24 (notes d, q4, q11).
+Live-probed 2026-12-30 (K1 `meta`, `tab`), all three apps: the same.
 
 <a id="fn-f-a4"></a>
 **f-a4** — `validatePublicationUrn()` calls `checkDuplicate($urn,
@@ -2107,6 +2566,12 @@ $contextId)`, whose query excludes `s.submission_id <> $excludePubObjectId`:
 a publication number compared with submission numbers. A version's own
 row (and its siblings' copies, note c) is therefore counted unless its
 number equals the submission's. Live-probed 2026-09-24 (note q6): the refusal met every first version too, the submission and publication numbers differing on every new seed (537 and 551 on OJS, 512 and 524 on OMP).
+Live-probed 2026-12-30 (K2 `cus`, `same`), OJS and OMP: the same. On a
+copy of the site whose version and submission numbers were set level, a
+second "Save" passed; the first new version was refused, and then the
+second "Save" of a submission made after it, not of one made before it. A
+duplicate went through when a submission's version number equalled the other submission's
+number, and a third submission was refused.
 Issue report: [pkp-e2e#465](https://github.com/pkp/e2e/issues/465) ([docs/issues/U44-A4-article-own-urn-refused-as-in-use.md](../../../../docs/issues/U44-A4-article-own-urn-refused-as-in-use.md)).
 
 <a id="fn-f-a5"></a>
@@ -2115,6 +2580,12 @@ Issue report: [pkp-e2e#465](https://github.com/pkp/e2e/issues/465) ([docs/issues
 `anyPubIdExists(…, ASSOC_TYPE_REPRESENTATION, $galleyId, true)` →
 `Galley DAO::pubIdExists()` excludes only the galley itself. Live-probed
 2026-09-24 (note q7).
+Live-probed 2026-12-30 (K1 `version`), OJS and OPS galleys, OMP chapters
+and formats, with URNs on for them on OJS and OMP: the copy refused with
+its ID unchanged, and so was the first version's own item. With the
+"Publisher ID" box emptied "Save" closed the window, the ticked URN was
+assigned, and the ID was in the box again on reopening (`execute()` skips
+the empty box, note f-a2). Another value saved.
 Issue report: [pkp-e2e#466](https://github.com/pkp/e2e/issues/466) ([docs/issues/U44-A5-new-version-galley-publisher-id-refused.md](../../../../docs/issues/U44-A5-new-version-galley-publisher-id-refused.md)).
 
 <a id="fn-f-a6"></a>
@@ -2127,12 +2598,17 @@ server-built URN except `customId`) computes over the whole URN, per the
 algorithm its comment cites. Both run the same conversion table; for
 `urn:nbn:de:0000-abc` the suffix-only digit is 0 and the whole-URN
 digit 2 (worked with both routines, 2026-09-24). Live-probed 2026-09-24 (note q8).
+Live-probed 2026-12-30 (K2 `def`, `cus`), OJS and OMP: the two page
+buttons and the tabs' "Add Check Number" counted the suffix alone; the
+tabs' previews, "Publish Issue" and "Format Approval" the whole URN.
 Issue report: [pkp-e2e#467](https://github.com/pkp/e2e/issues/467) ([docs/issues/U44-A6-urn-check-digit-from-suffix-only.md](../../../../docs/issues/U44-A6-urn-check-digit-from-suffix-only.md)).
 
 <a id="fn-f-a7"></a>
 **f-a7** — `urnSuffixEdit.tpl` includes `urnAssignCheckBox.tpl` with
 `pubId=""` in both places; `urnAssign.tpl` passes the real `$pubId`.
 Live-probed 2026-09-24 (note q9).
+Live-probed 2026-12-30 (K3 `def`, `lang`), OJS and OMP: the same on all
+five kinds; in Turkish, Azerbaijani and Georgian the ending stood alone.
 Issue report: [pkp-e2e#468](https://github.com/pkp/e2e/issues/468) ([docs/issues/U44-A7-urn-assign-box-leaves-urn-out.md](../../../../docs/issues/U44-A7-urn-assign-box-leaves-urn-out.md)).
 
 <a id="fn-f-a8"></a>
@@ -2144,19 +2620,26 @@ without the `.form` segment (`…settings.urnPublicationSuffixPatternRequired`),
 and `Locale::get()` renders a missing key as `##key##`. An empty box is
 stopped in the browser as a required field before any message is
 looked up. Live-probed 2026-09-24 (note q10).
+Live-probed 2026-12-30 (K2 `win`), OJS and OMP: the same, and the codes
+repeated in a notice at the next good "Save" (note q10).
 Issue report: [pkp-e2e#469](https://github.com/pkp/e2e/issues/469) ([docs/issues/U44-A8-urn-suffix-pattern-spaces-raw-text-code.md](../../../../docs/issues/U44-A8-urn-suffix-pattern-spaces-raw-text-code.md)).
 
 <a id="fn-f-a9"></a>
 **f-a9** — `FieldPubIdUrn` offers "Assign" whenever it can build the
 URN and the box is empty (note c); the page's "Save" follows the edit
 gate. Live-probed 2026-09-24 (note q1).
+Live-probed 2026-12-30 (K5 `ids`), OJS and OMP: note q1. "Assign" sent
+nothing.
 Issue report: [pkp-e2e#470](https://github.com/pkp/e2e/issues/470) ([docs/issues/U44-A9-urn-assign-offered-without-edit-rights.md](../../../../docs/issues/U44-A9-urn-assign-offered-without-edit-rights.md)).
 
 <a id="fn-f-a10"></a>
 **f-a10** — Live-probed 2026-09-24, OJS and OMP (note b): the same
 refusal for `nbn:de:0000-`, `urn:nbn` and `URN:NBN:DE:0000-`, with the
-escaped form under the box and in the notice and the plain one in the
-summary at the top (`…form.urnPrefixPattern`).
+escaped form under the box and in a notice and the plain one in the
+summary at the top (`…form.urnPrefixPattern`). Live-probed 2026-12-30 (K2
+`win`), OJS and OMP: no notice within 3 seconds of the refusal, nor right
+after "Cancel"; it came with the next good "Save", or on the next page
+opened after "Cancel".
 Issue report: [pkp-e2e#460](https://github.com/pkp/e2e/issues/460) ([docs/issues/U44-A10-urn-prefix-refusal-written-out-brackets.md](../../../../docs/issues/U44-A10-urn-prefix-refusal-written-out-brackets.md)).
 
 <a id="fn-f-a11"></a>
@@ -2166,6 +2649,7 @@ management/settings/website#plugins on choosing the pattern radio, on
 each kind tick and on "Check Number" (11 on OJS, 21 on OMP in one run
 each), none under the default choice. The window's clicks are handled
 by `URNSettingsFormHandler.js` (note b).
+Live-probed 2026-12-30 (K2 `win`), OJS and OMP: the same.
 Issue report: [pkp-e2e#461](https://github.com/pkp/e2e/issues/461) ([docs/issues/U44-A11-urn-settings-pattern-choice-script-error.md](../../../../docs/issues/U44-A11-urn-settings-pattern-choice-script-error.md)).
 
 <a id="fn-f-a12"></a>
@@ -2173,16 +2657,26 @@ Issue report: [pkp-e2e#461](https://github.com/pkp/e2e/issues/461) ([docs/issues
 "urn:nbn:de:0000-E2E2" stored beside "urn:nbn:de:0000-e2e2" on another
 article. What would settle the question: whether the registration
 agency's resolver treats the two as one URN.
+Live-probed 2026-12-30 (K2 `cus`; K3 `dup`), OJS and OMP on PostgreSQL:
+the same on the page, and "D2" beside another item's "d2" saved and
+assigned on the tabs of all five kinds.
 
 <a id="fn-f-a13"></a>
 **f-a13** — Live-probed 2026-09-24 (note q23), the OJS galley tab and
 the OMP chapter tab; the button is the legacy `#checkNo` (note f-a6).
+Live-probed 2026-12-30 (K3 `cus`), OJS and OMP: "NaN" written, saved and
+assigned (`urn:nbn:de:0000-NaN`) on the galley, issue, chapter, format and
+file tabs.
 Issue report: [pkp-e2e#462](https://github.com/pkp/e2e/issues/462) ([docs/issues/U44-A13-check-number-empty-urn-suffix-nan.md](../../../../docs/issues/U44-A13-check-number-empty-urn-suffix-nan.md)).
 
 <a id="fn-f-a14"></a>
 **f-a14** — Live-probed 2026-09-24 (note q25). The galley and chapter
 tabs' "Clear" deletes the URN at once (note e) without redrawing the
 tab; the issue tab reloads `#identifiersTab` (note f).
+Live-probed 2026-12-30 (K3 `clear`, `sub`), OJS and OMP: the same on the
+format's and the file's tab, and on the issue's of a journal that requires
+subscriptions, an open journal's as the control; "Save" on the out-of-date
+tab erased the typed suffix on each, and "Clear" again did nothing.
 Issue report: [pkp-e2e#463](https://github.com/pkp/e2e/issues/463) ([docs/issues/U44-A14-cleared-urn-stays-on-tab.md](../../../../docs/issues/U44-A14-cleared-urn-stays-on-tab.md)).
 
 <a id="fn-f-a15"></a>
@@ -2193,9 +2687,11 @@ without it: "a~b" in "URN Suffix" and "Add Check Number" gave
 appends `getCheckNumber()`, whose conversion table holds letters,
 digits and `-:_/.+`; `conversionTable['~']` is `undefined`, so the sum
 is `NaN`. The server's `URNPubIdPlugin::_calculateCheckNo()` skips
-characters outside its table. Not walked: saving the tab with
-"a~bNaN", the issue, format and file tabs, and the article's page,
-whose "Add Check Number" calls the same `getCheckNumber()` (note f-a6).
+characters outside its table. Live-probed 2026-12-30 (K3 `cus`; K2
+`cus`), OJS and OMP: "a~bNaN" written, saved and assigned on the galley,
+issue, chapter, format and file tabs, and on the article's and monograph's
+page saved and still there after a reload; "a b", "aäb" and "(a)" ended in
+"NaN" too, "x.y-z_1/2:3+" in a digit.
 The A13 report leaves this case out of its fix until the team rules on
 the characters a suffix may hold: [pkp-e2e#462](https://github.com/pkp/e2e/issues/462) ([docs/issues/U44-A13-check-number-empty-urn-suffix-nan.md](../../../../docs/issues/U44-A13-check-number-empty-urn-suffix-nan.md)).
 Issue report: [pkp-e2e#1012](https://github.com/pkp/e2e/issues/1012) ([docs/issues/U44-A15-urn-check-number-nan-unlisted-character.md](../../../../docs/issues/U44-A15-urn-check-number-nan-unlisted-character.md)).
@@ -2204,7 +2700,7 @@ Issue report: [pkp-e2e#1012](https://github.com/pkp/e2e/issues/1012) ([docs/issu
 **f-a16** — The page's check (`validatePublicationUrn()`, note c) and
 the tabs' save both call `PKPPubIdPlugin::checkDuplicate()`, which asks
 only the DAO of the object's own kind since pkp-lib `3fdd61a86a`
-(`pkp/pkp-lib#10826`, 2025-01-20). Live-probed 2026-10-09 (Rules 11,
+(`pkp/pkp-lib#10821`, merged with the pull request #10826, 2025-01-20). Live-probed 2026-10-09 (Rules 11,
 12a), OJS and OMP, the development line and this version, two runs per app and
 line, as the manager of a scratch journal and press with individual
 suffixes, the prefix `urn:nbn:de:0000-` and no check number, each
@@ -2227,6 +2723,12 @@ would make this a change that came with 3.5; one walk of the
 galley-then-article steps on a 3.4 install settles it. The A4 issue
 report names this fault as out of its scope
 ([docs/issues/U44-A4-article-own-urn-refused-as-in-use.md](../../../../docs/issues/U44-A4-article-own-urn-refused-as-in-use.md)).
+Live-probed 2026-12-30 (K3 `cross`), OJS and OMP: the same, a press's file
+sharing the monograph's and a format's URN included. Published, the shared
+URN stood on the article page and the issue page, linked, and under the
+format on the book page; the `oai_dc` record named it three times on OJS
+(article, issue, galley) and twice on OMP (format, monograph), `marcxml`
+not at all.
 Issue report: [pkp-e2e#1011](https://github.com/pkp/e2e/issues/1011) ([docs/issues/U44-A16-urn-shared-across-item-kinds.md](../../../../docs/issues/U44-A16-urn-shared-across-item-kinds.md)).
 
 <a id="fn-f-a17"></a>
@@ -2249,7 +2751,30 @@ pair of reads that had these two windows ask on this version and not on the deve
 came from a check that pressed "Identifiers" as soon as the tabs were
 drawn and so raced the first tab's request. The leave-page box followed
 each silent close in a second pair of runs on each line as well.
+Live-probed 2026-12-30 (K1 `close`), all three apps: note q26. Escape with
+the cursor outside the box closed a galley's, chapter's, format's and
+file's window unasked and left the leave-page box behind, as "Close" does;
+with the cursor in the box it did nothing; the issue's window asked.
 Issue report: [pkp-e2e#892](https://github.com/pkp/e2e/issues/892) ([docs/issues/U38-A3-A9-A10-activity-log-close-drops-typed-note.md](../../../../docs/issues/U38-A3-A9-A10-activity-log-close-drops-typed-note.md)), joined 2026-10-19 (the same first-form close check).
+
+<a id="fn-f-a18"></a>
+**f-a18** — `FieldPubIdUrn.generateId()` fills its own list of placeholders
+(note c) and leaves the rest as typed. Live-probed 2026-12-30 (Rules 8, 9;
+K2 `own`), OJS: "%a.%g.%f" gave `…{article}.%g.%f`, "%j.%a.%a"
+`…jpk.{article}.%a`; OMP: "%p.%c.%f.%s" gave `…pkp.%c.%f.%s`, "%p.%m.%m"
+`…pkp.{monograph}.%m`. These URNs were not saved in the drive; "Save" kept
+the "%r" of [OMP8](#omp8). A galley pattern with "%f" was refused on the
+galley's tab with the sentence quoted.
+
+<a id="fn-f-a19"></a>
+**f-a19** — `PKPAssignPublicIdentifiersForm::execute()` calls the helper's
+`assignPubId()` with no `checkDuplicate()`. Live-probed 2026-12-30 (Rules
+12a, 16, 16a, 16b; K4 `dup`, `issue`): the suffix "same" on two issues'
+tabs, both published: `urn:nbn:de:0000-same` on both tabs and both issue
+pages; on two more issues the tab's own second "Save" was refused. OMP:
+the same for two formats and two files. Default patterns, OJS: two issues
+"Vol. 1 No. 7" of different years both got `urn:nbn:de:0000-jpk.v1i7`, in
+the window and by the tab's "Save".
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — `IssueGalleyForm::validate()` calls
@@ -2257,12 +2782,13 @@ Issue report: [pkp-e2e#892](https://github.com/pkp/e2e/issues/892) ([docs/issues
 ? $this->_issueGalley->getId() : null, true)`, which passes the `null`
 of a new galley to `IssueGalleyDAO::pubIdExists(…, int $excludeGalleyId,
 …)`: a `TypeError`, answered as a server error. Live-probed 2026-09-24 (note q11): the save answered a server error (500) on `…/grid/issue-galleys/issue-galley-grid/update?issueId=…&issueGalleyId=`.
+Live-probed 2026-12-30 (K1 `igalley`): the same, with and without a file
+uploaded; "0" saved.
 Issue report: [pkp-e2e#471](https://github.com/pkp/e2e/issues/471) ([docs/issues/U44-OJS1-new-issue-galley-publisher-id-server-error.md](../../../../docs/issues/U44-OJS1-new-issue-galley-publisher-id-server-error.md)).
 
 <a id="fn-f-ojs2"></a>
 **f-ojs2** — `ArticleFront::createArticleMeta()` (note i): one
-`publisher-id`, the submission's number. Read in the code; note t6 asks
-for the drive.
+`publisher-id`, the submission's number. Live-probed 2026-12-30: note t6.
 
 <a id="fn-f-ojs3"></a>
 **f-ojs3** — Live-probed 2026-09-24 (notes q4, f): "pid-i1" and
@@ -2270,13 +2796,39 @@ for the drive.
 closed the window and read back empty; no issue setting row held a
 publisher ID. OJS `schemas/issue.json` declares no
 `pub-id::publisher-id`, so the issue save drops it.
+Live-probed 2026-12-30 (K1 `tab`, `left`; K4 `tab`): the same; a Native
+XML import of an issue with a publisher ID reported success and kept none.
 Issue report: [pkp-e2e#472](https://github.com/pkp/e2e/issues/472) ([docs/issues/U44-OJS3-OMP5-issue-and-press-file-publisher-id-never-kept.md](../../../../docs/issues/U44-OJS3-OMP5-issue-and-press-file-publisher-id-never-kept.md)).
+
+<a id="fn-f-ojs4"></a>
+**f-ojs4** — `getResolvingURL()` puts `urnResolver` and the URN together
+(note h). Live-probed 2026-12-30 (Fields, "Resolver URL"; Rule 21; K4
+`res`), OJS: with `https://nbn-resolving.de` saved, the article page's link
+read and pointed to `https://nbn-resolving.deurn:nbn:de:0000-jpk.v1i1.445`
+and the issue page's to the same with the issue's URN.
+
+<a id="fn-f-ojs5"></a>
+**f-ojs5** — `PubIdPlugin::clearIssueObjectsPubIds()` skips a kind for
+which `isObjectTypeEnabled()` is false (note f). Live-probed 2026-12-30
+(Rule 15; K4 `clear`), OJS: "Galleys" unticked after both were assigned,
+then "OK": the article's URN gone, the galley's still "The URN is assigned
+to this galley." The opposite end, "Articles" unticked, was read in the
+code, not driven.
+
+<a id="fn-f-ojs6"></a>
+**f-ojs6** — `clearIssueObjectsPubIds()` collects the submissions with
+`filterByIssueIds()` and clears every publication of each (note f).
+Live-probed 2026-12-30 (Rule 15; K4 `clear`), OJS: version 1 published in
+one issue, version 2 assigned to the future "Vol. 1 No. 1"; clearing No. 1
+removed the URN of version 1 and of its "PDF" galley. The articles of the
+other issues kept theirs.
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — OMP `URNSettingsForm` `urnObjects` check: `enableIssueURN
 || enablePublicationURN || enableRepresentationURN`; the form has no
 `enableIssueURN` and never names `enableChapterURN` or
 `enableSubmissionFileURN`. Live-probed 2026-09-24 (note q15).
+Live-probed 2026-12-30 (K2 `win2`): the same.
 Issue report: [pkp-e2e#473](https://github.com/pkp/e2e/issues/473) ([docs/issues/U44-OMP1-urn-settings-chapters-files-alone-refused.md](../../../../docs/issues/U44-OMP1-urn-settings-chapters-files-alone-refused.md)).
 
 <a id="fn-f-omp2"></a>
@@ -2286,18 +2838,22 @@ text. Live-probed 2026-09-24 (notes h, q22), and 2026-12-23 on this
 version: a format's URN under "other::urn" on the public book page (kept
 check `lines/stable-3_5_0/shared/playwright/checks/U24-stable-3_5_0/K6/k6.js`,
 `PHASES=urn`).
+Live-probed 2026-12-30 (Rule 21; K4 `book`, `unt`), OMP: the same; the URN
+stayed on the book page with "Publication Formats" unticked again.
 Issue report: [pkp-e2e#474](https://github.com/pkp/e2e/issues/474) ([docs/issues/U44-OMP2-book-page-format-urn-code-label.md](../../../../docs/issues/U44-OMP2-book-page-format-urn-code-label.md)). The team's copy is `pkp/pkp-lib#13774` (2026-11-10).
 
 <a id="fn-f-omp3"></a>
 **f-omp3** — `monograph_full.tpl` loops over the pub-id plugins only
 inside the publication formats; nothing reads the publication's
 `pub-id::other::urn`. Live-probed 2026-09-24 (notes h, q22): the monograph's URN reaches only the page's "DC.Identifier.URN" tag.
+Live-probed 2026-12-30 (K4 `book`), OMP: the same.
 
 <a id="fn-f-omp4"></a>
 **f-omp4** — OMP `URNPubIdPlugin::addPublishFormNotice()`: `elseif
 ($publicationFormatUrnEnabled && !$chapterUrnEnabled &&
 !$publicationFormatUrnEnabled && !$submissionFileUrnEnabled)` can never
 hold, so every enabled case reaches the table. Live-probed 2026-09-24 (note q16).
+Live-probed 2026-12-30 (K4 `table`), OMP: the same.
 Issue report: [pkp-e2e#475](https://github.com/pkp/e2e/issues/475) ([docs/issues/U44-OMP4-press-publish-window-urn-table.md](../../../../docs/issues/U44-OMP4-press-publish-window-urn-table.md)).
 
 <a id="fn-f-omp5"></a>
@@ -2311,6 +2867,10 @@ out. Were a value stored, `SubmissionFile::getBestId()` and
 `CatalogBookHandler` would put it in the file's download address on the
 book page in place of the file's number (the reason for the "12-34"
 refusal); nothing on screen can store one.
+Live-probed 2026-12-30 (K1 `tab`, `both`), OMP: with URNs on for files the
+URN area stayed after the refusal, and a further "Save" closed the window
+and kept the typed suffix; with URNs off for files the message, "Cancel"
+and "Save" were left. A value another file was given was not refused.
 Issue report: [pkp-e2e#476](https://github.com/pkp/e2e/issues/476) ([docs/issues/U44-OMP5-press-file-refused-publisher-id-box-vanishes.md](../../../../docs/issues/U44-OMP5-press-file-refused-publisher-id-box-vanishes.md)).
 Issue report: [pkp-e2e#472](https://github.com/pkp/e2e/issues/472) ([docs/issues/U44-OJS3-OMP5-issue-and-press-file-publisher-id-never-kept.md](../../../../docs/issues/U44-OJS3-OMP5-issue-and-press-file-publisher-id-never-kept.md)).
 
@@ -2320,6 +2880,7 @@ previews `urn:nbn:de:0000-kone.531.132` and `…pkp.536.138` beside the
 formats' `…kone.531.4` and `…pkp.536.7`, while the settings window lists
 "%p.%m.%f.%s for files". OMP `classes/plugins/PubIdPlugin.php`
 `generateDefaultPattern()` does not resolve the format for a file.
+Live-probed 2026-12-30 (K3 `def`, `own`, `doi`), OMP: the same.
 Issue report: [pkp-e2e#477](https://github.com/pkp/e2e/issues/477) ([docs/issues/U44-OMP6-press-file-default-urn-no-format-number.md](../../../../docs/issues/U44-OMP6-press-file-default-urn-no-format-number.md)).
 
 <a id="fn-f-omp7"></a>
@@ -2339,6 +2900,10 @@ format's URN, the book's own URN left the page's head, the "Identifiers"
 page stayed listed, and the format's window kept its "Identifiers" tab
 with the URN, "Clear" and "Save". Issue report, tracked by the workflow screen's spec:
 [pkp-e2e#576](https://github.com/pkp/e2e/issues/576) ([docs/issues/U24-OMP3-press-identifiers-page-stays-after-plugin-off.md](../../../../docs/issues/U24-OMP3-press-identifiers-page-stays-after-plugin-off.md)).
+Live-probed 2026-12-30 (Rule 20; K2 `pub`, `win2`), OMP: the chapter's tab
+kept its URN with "Clear"; the file's showed its stored URN as a preview
+with the ticked box, and "Save" left it so; the format's, after "Clear",
+the same.
 
 <a id="fn-f-omp8"></a>
 **f-omp8** — OMP `plugins/pubIds/urn/locale/en/locale.po`,
@@ -2354,7 +2919,48 @@ is A11's (note f-a11), not a second fault. A journal's example reads
 "For example, vol%viss%ipp%p could create the URN suffix
 "vol3iss2pp230"." (read in the OJS locale file, with placeholders its
 list names; not driven).
+Live-probed 2026-12-30 (K2 `own`), OMP: the same, up to the book page's
+metadata and the OAI record.
 Issue report: [pkp-e2e#1013](https://github.com/pkp/e2e/issues/1013) ([docs/issues/U44-OMP8-urn-pattern-example-unknown-placeholder.md](../../../../docs/issues/U44-OMP8-urn-pattern-example-unknown-placeholder.md)).
+
+<a id="fn-f-omp9"></a>
+**f-omp9** — OMP `plugins/pubIds/urn/js/FieldTextUrn.js` line 49 greys the
+button on `currentValue.length === 0`, and `currentValue` is null while no
+URN is stored: "TypeError: Cannot read properties of null (reading
+'length')". The button is drawn only with `applyCheckNumber`. OJS's copy
+tests for null (`1f04ae4160`, `pkp/pkp-lib#10821`). Live-probed 2026-12-30
+(Fields, the "Identifiers" page; Rule 10; Settings bullet 5; K2 `cus`), OMP,
+as the Press Manager and the Press Editor: no box, "Save" answering
+"Saved"; the box there with "Check Number" unticked, and with it ticked
+once a URN was stored. OJS showed the box, "Add Check Number" greyed.
+
+<a id="fn-f-omp10"></a>
+**f-omp10** — Live-probed 2026-12-30 (Rule 9; K2 `own`), OMP: with
+"%p.%m.%x" and no publisher ID the page carried the sentence quoted, word
+for word the journal's; with the publisher ID saved, "Assign" was offered.
+
+<a id="fn-f-omp11"></a>
+**f-omp11** — Live-probed 2026-12-30 (Rule 12; K3 `cus`), OMP, three runs:
+the save answered a server error (500) on
+`…/grid/users/chapter/chapter-grid/update-identifiers`. lib/pkp
+`PKPPubIdPluginHelper::execute()` (line 167) hands the null URN of an empty
+suffix to `Chapter::setStoredPubId(string $pubIdType, string $pubId)`. The
+suffix "0" typed over the old one did the same. Controls: the box unticked
+first, and the same step on a galley, an issue, a format and a file, saved.
+
+<a id="fn-f-omp12"></a>
+**f-omp12** — `URNPubIdPlugin::addPublishFormNotice()` collects the proof
+files by submission (`filterBySubmissionIds()`), not by version.
+Live-probed 2026-12-30 (Rule 17; K4 `table`), OMP: a second version with
+two production-ready files, four "Files: article.pdf" rows.
+
+<a id="fn-f-omp13"></a>
+**f-omp13** — lib/pkp `classes/submissionFile/DAO.php` `deleteAllPubIds()`
+deletes from `publication_settings`, not from the files' settings.
+Live-probed 2026-12-30 (Rule 18; K2 `pub`), OMP, with a URN from the
+default pattern and with a typed one: after "OK" the file's stored URN was
+unchanged, the chapter's, format's and monograph's were gone; "Clear" on
+the file's tab removed it.
 
 <a id="fn-f-ops1"></a>
 **f-ops1** — OPS `controllers/tab/pubIds/form/PublicIdentifiersForm.php`
@@ -2426,6 +3032,10 @@ reached for a file). No OPS screen offers it: OPS never assigns
 tab (the Reference table's "File-identifier operations" row). It is
 dead code on OPS rather than a finding, since no screen and no state
 reaches it; OJS and OMP answered 200 in the same runs.
+Live-probed 2026-12-30 (K1 `defaults`), OPS, a scratch server: the request
+sent directly failed for the manager and for the Author of an unposted
+preprint until the first "Save", with no box ticked or with one, and
+answered the form after it.
 Issue report: [pkp-e2e#1087](https://github.com/pkp/e2e/issues/1087) ([docs/issues/U44-OPS1-galley-identifiers-form-fails-never-saved.md](../../../../docs/issues/U44-OPS1-galley-identifiers-form-fails-never-saved.md)).
 
 ## Reference — entry points & surfaces
