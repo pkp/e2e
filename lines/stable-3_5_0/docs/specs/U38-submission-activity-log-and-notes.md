@@ -610,21 +610,20 @@ tooling recipe are in the footnote. <sup>s0</sup>
      "notes.md" through "Upload" on "Submission Files"
      ([→ revising a file](U36-submission-files.md#revise)): "Continue" on
      "2. Review Details", then "Complete" closes the wizard; press
-     "Activity Log": "History" gains "A file revision "article.pdf" was
-     uploaded for submission {number} by {the Journal Manager's
-     username}.", with the name of the file replaced, and "The metadata
-     for file "notes.md" was edited by {the Journal Manager's username}."
-     (Rule 6).
-   - **Each line's "Download"**: the revision line starts with an arrow,
-     and its "Download" downloads "article.pdf", the version replaced; the
-     upload line's "Download" still downloads "article.pdf" too; close the
+     "Activity Log": "History" gains one line opening "A file revision"
+     and ending "was uploaded for submission {number} by {the Journal
+     Manager's username}.", and "The metadata for file "notes.md" was
+     edited by {the Journal Manager's username}." (Rule 6).
+   - **Each line's "Download"**: the revision line starts with an arrow;
+     press it: the strip under the line holds "Download", left unpressed;
+     the upload line's "Download" still downloads "article.pdf"; close the
      window and press the name "notes.md" on "Submission Files":
-     "notes.md" downloads (Rules 6a, 6b).
+     "notes.md" downloads (Rules 5, 6a, 6b).
    - **The file's own "History"**: open "More Actions" › "More
      Information" on "notes.md"
      ([→ Submission files](U36-submission-files.md#more-information)):
-     its "History" lists the same revision line, with its own arrow and
-     "Download" (Rule 6b).
+     its "History" lists one line with the same opening and ending, with
+     its own arrow and "Download", left unpressed too (Rule 6b).
    - **The deletion**: close that window, delete the file from
      "Submission Files" ("Delete", then "OK";
      [→ deleting](U36-submission-files.md#delete)) and press "Activity
@@ -858,6 +857,7 @@ Left out of the scenarios above, by reason:
   - A15 (a note deleted twice; Rule 10c)
   - OMP2 (a proof's approval logged as a details edit; Rule 11a)
   - {OJS OMP} a file deleted whose copy is on another list: both files' lines without "Download", one deletion line (Rule 6a); the copy going with its original is A13 of *Submission files*
+  - {OJS OMP} the file name a revision's line gives, the replaced file's, and its "Download" fetching the replaced version, on this log and in the file's own "History" (Rules 6, 6a, 6b): a fault of this version, which the rules record themselves, with no entry here; scenario 3 reads the line without either
 - **Owned by another feature**:
   - no "Activity Log" in the header of the assistant roles, the Author, the Reviewer and the Reader (Actors row 1; *Workflow screen & stage access*, scenarios 4, 7 and 12)
   - {OJS OMP} no "Activity Log" for a Journal Manager who is on the submission only as its Author, or only as an assistant (Actors paragraph 1, row 1; *Workflow screen & stage access*, scenario 12)
