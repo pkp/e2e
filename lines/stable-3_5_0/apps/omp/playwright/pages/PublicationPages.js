@@ -18,10 +18,13 @@
  *   list read after its own lookup, an entry entered or picked, a chip
  *   removed, the chips read, the help tooltip hovered (the press's Thema
  *   subject categories, whose chip does not read as what was typed).
+ * - `publishShownVersion()`, `saveCatalogEntryDatePublished()` and
+ *   `scheduleShownVersion()`: for the kept check scripts of U22 and U28.
  */
 const {expect} = require('@playwright/test');
 const {withPublicationForms} = require('../../../../shared/playwright/pages/PublicationMetadataPages.js');
 const {termSuggestionsApplied} = require('../../../../shared/playwright/support/term-suggestions.js');
+const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {PublishScreen, ReaderBook} = require('./PublishSchedulePages.js');
 
 /** The banner over a published version: the editor's (Rule 8) and the Author's (Rule 9). */
@@ -305,7 +308,81 @@ async function closeTermTooltip(control) {
     await expect(control.page.locator('.v-popper__popper--shown')).toHaveCount(0, {timeout: 30_000});
 }
 
+/**
+ * Publish the version the open workflow shows: the header's "Publish",
+ * its "Schedule For Publication" window (a press's, even for a publish
+ * now) and that window's "Publish", bounded by the publish call and the
+ * "Unpublish" that replaces the button. Added for U69 S6 and S7 (U18's
+ * and U49's shape).
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function publishShownVersion(page) {
+    await page.locator('[data-cy="workflow-controls-right"]').getByRole('button', {name: 'Publish', exact: true}).click();
+    const modal = page.getByRole('dialog', {name: /Schedule For Publication/});
+    await expect(modal).toBeVisible({timeout: 30_000});
+    const published = page.waitForResponse((r) => /\/publish$/.test(new URL(r.url()).pathname) && r.ok(), {timeout: 30_000});
+    await modal.getByRole('button', {name: 'Publish', exact: true}).click();
+    await published;
+    await expect(
+        page.locator('[data-cy="workflow-controls-right"]').getByRole('button', {name: 'Unpublish', exact: true})
+    ).toBeVisible({timeout: 30_000});
+}
+
+/**
+ * On an open workflow, open the shown version's "Catalog Entry" page from
+ * the side menu, type `value` (YYYY-MM-DD) into its "Date Published" box
+ * and press that form's "Save", bounded by the publication's write
+ * answering OK. A future date saved here is what schedules a press item
+ * when "Publish" is pressed next (U49 Rule 6). Added for U22 S3 (U49's
+ * `saveDatePublished` shape, kept local there).
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} value
+ */
+async function saveCatalogEntryDatePublished(page, value) {
+    const frame = new WorkflowPage(page, null);
+    const entry = await frame.revealPublicationEntry('Catalog Entry');
+    await entry.click();
+    await expect(page.getByRole('heading', {name: 'Publication: Catalog Entry'})).toBeVisible({timeout: 30_000});
+    const field = page
+        .locator('.pkpFormField')
+        .filter({has: page.locator('label.pkpFormFieldLabel').filter({hasText: /^Date Published/})});
+    const box = field.locator('input').first();
+    await expect(box).toBeEditable({timeout: 30_000});
+    await box.fill(value);
+    const saved = page.waitForResponse(
+        (r) => /\/submissions\/\d+\/publications\/\d+$/.test(new URL(r.url()).pathname) && r.request().method() === 'POST',
+        {timeout: 30_000}
+    );
+    await field.locator('xpath=ancestor::form[1]').getByRole('button', {name: 'Save', exact: true}).click();
+    const response = await saved;
+    expect(response.ok(), `the Catalog Entry save answered ${response.status()}`).toBe(true);
+}
+
+/**
+ * Publish the shown version after a future "Date Published" was saved: the
+ * header's "Publish", its "Schedule For Publication" window and that
+ * window's "Publish", bounded by the publish call and the "Unschedule"
+ * that replaces the button (U49 Rule 6: the status turns "Scheduled").
+ * Added for U22 S3.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function scheduleShownVersion(page) {
+    const controls = page.locator('[data-cy="workflow-controls-right"]');
+    await controls.getByRole('button', {name: 'Publish', exact: true}).click();
+    const modal = page.getByRole('dialog', {name: /Schedule For Publication/});
+    await expect(modal).toBeVisible({timeout: 30_000});
+    const published = page.waitForResponse((r) => /\/publish$/.test(new URL(r.url()).pathname), {timeout: 30_000});
+    await modal.getByRole('button', {name: 'Publish', exact: true}).click();
+    const response = await published;
+    expect(response.ok(), `the publish call answered ${response.status()}`).toBe(true);
+    await expect(controls.getByRole('button', {name: 'Unschedule', exact: true})).toBeVisible({timeout: 30_000});
+}
+
 module.exports = {
     PUBLISHED_WARNING, PUBLISHED_LOCK, PublicationScreen, BookPage, termControl, typeTerm, clearTerm, enterTerm,
     pickTerm, removeTermButton, removeTerm, expectTermChips, openTermTooltip, closeTermTooltip,
+    publishShownVersion, saveCatalogEntryDatePublished, scheduleShownVersion,
 };

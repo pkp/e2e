@@ -10,6 +10,8 @@
  *
  * - `PublicationScreen`: a journal's publishing (`PublishScreen`) with the
  *   publication forms on top, so that one object opens, edits and publishes.
+ *   `gotoWorkflow()`, `openStage()` and `notifyParticipant()` are for the
+ *   U42 suite.
  * - `ReaderMetadata`: the article's public page: its "License" block and its
  *   "Data Availability Statement" block.
  * - `createIssue()` and `publishIssue()`: the Issues page, for the kept check
@@ -19,6 +21,7 @@ const {expect} = require('@playwright/test');
 const {waitForJQueryIdle} = require('../support/legacy.js');
 const {waitForEditorReady} = require('../../../../shared/playwright/support/richtext.js');
 const {withPublicationForms, readRichText} = require('../../../../shared/playwright/pages/PublicationMetadataPages.js');
+const {workflowAddress} = require('../../../../shared/playwright/support/workflow-address.js');
 const {PublishScreen, ReaderArticle} = require('./PublishSchedulePages.js');
 
 /** The reset's button and message on a journal (Rule 14). */
@@ -100,6 +103,100 @@ exports.PublicationScreen = class PublicationScreen extends withPublicationForms
         await this.expectIssueWindow();
         await this.pickIssue(issueLabel);
         await this.saveIssueWindow();
+    }
+
+    /**
+     * Open a submission's workflow (editorial or author view). Waits on the
+     * "Publication" menu group, not the "Workflow:" heading — a published
+     * submission's workflow can open on a Publication page without it.
+     */
+    async gotoWorkflow(submissionId, {author = false} = {}) {
+        await this.page.goto(workflowAddress(this.contextPath, submissionId, {author}));
+        await expect(
+            this.page.getByRole('link', {name: 'Publication', exact: true})
+        ).toBeVisible({timeout: 30_000});
+    }
+
+    /**
+     * Open a stage screen ("Submission", "Production", …) from the side
+     * menu and wait for its "Workflow: {name}" heading. A published item's
+     * workflow opens on a Publication page, so the Participants panel needs
+     * this first. The menu's link is the last of that name (the header's
+     * navigation carries the same word).
+     */
+    async openStage(name) {
+        await this.page.getByRole('link', {name, exact: true}).last().click();
+        await expect(
+            this.page.getByRole('heading', {name: `Workflow: ${name}`})
+        ).toBeVisible({timeout: 30_000});
+    }
+
+    /**
+     * On a stage screen's Participants panel, open a participant's "Notify"
+     * window, pick the "Discussion (Submission)" template, replace the
+     * message and press "Notify": the one mail a test sends itself (the
+     * positive control of a mailbox absence, PRINCIPLES A8) and one
+     * discussion task for the participant. Bounded by the send answering OK.
+     *
+     * @param {string} displayName e.g. 'Xena Spare'
+     * @param {string} message html, e.g. '<p>Control u40s1…</p>'
+     */
+    async notifyParticipant(displayName, message) {
+        await this.page
+            .getByRole('button', {name: `${displayName} More Actions`})
+            .first()
+            .click();
+        await this.page.getByRole('menuitem', {name: 'Notify', exact: true}).click();
+        const form = this.page.locator('form#notifyForm');
+        const notifyButton = form.getByRole('button', {name: 'Notify', exact: true});
+        await expect(notifyButton).toBeVisible({timeout: 30_000});
+        // The template's body is put into the box with `setContent`, and an
+        // editor still starting loads its textarea's empty value over it
+        // when its content stylesheets arrive, so the choice waits for the
+        // editor to be `initialized` (patterns.md "UI realities"; the
+        // ci-triage classes "The Notify window's template body never
+        // landing in the editor under load" and "OPS U35 S6 'Notify'
+        // message read before the template fills it",
+        // `.reports/flake-1209/ops-u35s6/diagnosis.md`). A closed Notify
+        // window leaves its editor registered in TinyMCE, so the box is
+        // the one inside the form that is on screen now.
+        const id = await form.locator('textarea[name="message"]').getAttribute('id');
+        await waitForEditorReady(this.page, id);
+        const bodyFetched = this.page.waitForResponse(
+            (r) => /fetch-template-body/.test(r.url()) && r.ok(),
+            {timeout: 30_000}
+        );
+        await form.locator('select[name="template"]').selectOption({label: 'Discussion (Submission)'});
+        await bodyFetched;
+        await waitForJQueryIdle(this.page);
+        // The template's body lands in the box a beat after its fetch
+        // answers; a message set before that is overwritten by it. Wait for
+        // the box to hold the template, then replace it and read it back.
+        await expect
+            .poll(() => this.page.evaluate((editor) => window.tinymce.get(editor).getContent().trim(), id), {
+                timeout: 30_000,
+            })
+            .not.toBe('');
+        await this.page.evaluate(
+            ([editor, value]) => {
+                const box = window.tinymce.get(editor);
+                box.setContent(value);
+                box.fire('change');
+            },
+            [id, message]
+        );
+        await expect
+            .poll(() => this.page.evaluate((editor) => window.tinymce.get(editor).getContent(), id), {
+                timeout: 30_000,
+            })
+            .toBe(message);
+        const sent = this.page.waitForResponse(
+            (r) => /send-notification/.test(r.url()) && r.ok(),
+            {timeout: 30_000}
+        );
+        await notifyButton.click();
+        await sent;
+        await waitForJQueryIdle(this.page);
     }
 };
 
