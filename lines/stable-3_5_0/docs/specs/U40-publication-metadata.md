@@ -772,38 +772,43 @@ raw codes ⚠ [OPS3](#ops3). <sup>g</sup>
 
 ## Canonical scenarios
 
-Scenarios 1, 3, 4, 11 and 12 run on the seeded journal with ready accounts
-and scratch submissions; scenarios 2, 5–10 and 13 run on a scratch journal
-with throwaway accounts. Each scenario's accounts, seeding and the mail
-catcher's address are in its footnote.
+Scenarios 1, 3, 4 and 12 run on the seeded journal or press with ready
+accounts and scratch submissions; scenario 12's manager and administrator
+assigned in another role, and every other scenario, run on a scratch journal
+with throwaway accounts. On a preprint server every scenario runs on a
+scratch one. Each scenario's accounts, seeding and the mail catcher's address
+are in its footnote.
 
 1. **Edit the title and abstract**
 
    Given: Journal Manager, on the seeded journal, with a submitted,
-   unpublished scratch submission.
+   unpublished scratch submission, on a preprint server in a section whose
+   "Word Count" has been saved (Rule 5).
 
    - **"Title & Abstract"**: open the submission's workflow, then the
      Publication area, then "Title & Abstract": the page is headed
-     "Publication: Title & Abstract" and shows Prefix (with "Examples: A,
-     The"), Title, Subtitle and Abstract, filled with what the author
-     entered (Rule 1; Fields).
+     "Publication: Title & Abstract" ("Preprint: Title & Abstract" on a
+     preprint server) and shows Prefix (with "Examples: A, The"), Title,
+     Subtitle and Abstract, filled with what the author entered (Rule 1;
+     Fields).
    - **The save**: type "The" as Prefix and "A field note" as Subtitle,
      make one word of the Title italic (click into the Title, open
      "Formatting", pick Italic), replace the Abstract with "Revised
      abstract." and press Save: "Saved" appears beside the button
      (Rule 4).
-   - **An empty Title**: clear the Title and press Save again: the summary
-     "Please correct one error. Go to Title: This field is required. Jump
-     to next error" appears with "This field is required." under Title,
-     and nothing is saved (Rule 5; Fields).
-   - **An empty Abstract**: restore the title, clear the Abstract and press
-     Save: on a journal or preprint server "This field is required."
-     appears under Abstract before the save is even sent; on a press the
-     footer reads "Saved", the press applying no abstract requirement
-     [OMP2](#omp2) (Rule 5; Fields).
-   - **After a reload**: restore the abstract, press Save and reload the
-     page: prefix, subtitle, italic title and abstract are as saved
-     (Rule 4).
+   - **An empty Title**: clear the Title and press Save again: "This field
+     is required." appears under Title and "Please correct one error."
+     under the form, with a "Jump to next error" button, not to be pressed
+     here (⚠ [A29](#a29)); "Save" is greyed out, and nothing is saved
+     (Rules 4, 5; Fields).
+   - **An empty Abstract**: type the title in again: "Save" can be pressed
+     once more. Clear the Abstract and press Save: on a journal or preprint
+     server "This field is required." appears under Abstract, the save not
+     even sent; on a press "Saved" appears, the press applying no abstract
+     requirement [OMP2](#omp2) (Rule 5; Fields).
+   - **After a reload**: type "Revised abstract." as Abstract again, make
+     the same word of the Title italic, press Save and reload the page:
+     prefix, subtitle, italic title and abstract are as saved (Rule 4).
    - **The dashboard and the log**: the submission's title in the dashboard
      list reads with the new prefix, and the Activity Log shows a new
      "Submission metadata updated" line (Fields; Side effects).
@@ -815,13 +820,14 @@ catcher's address are in its footnote.
 
 2. **The Metadata page follows the journal's setup**
 
-   Given: Journal Manager, on a scratch journal with a scratch submission;
-   on a journal or preprint server the submission's section sets a "Word
-   Count" of 50, and a second scratch submission sits in a section set to
-   "Do not require abstracts"; the journal also holds two more
-   submissions, a published one with the keyword "tidal mixing" and an
-   unpublished one with the keyword "tidal pools", and a second scratch
-   journal holds a published submission with the keyword "tidal bores".
+   Given: Journal Manager, on a scratch journal whose "Metadata" settings
+   nobody has changed, with a scratch submission; on a journal or preprint
+   server the submission's section sets a "Word Count" of 50, and a second
+   scratch submission sits in a section set to "Do not require abstracts";
+   the journal also holds a published submission with the keyword "tidal
+   mixing", an unpublished one with "tidal pools" and a scheduled one with
+   "tidal ebb" (on a journal, in an issue not yet published), and a second
+   scratch journal holds a published submission with "tidal bores".
 
    - **Nothing enabled**: on Settings › Workflow › Submission › "Metadata" untick every
      "Enable … metadata" box and save: the submission's "Metadata" page
@@ -833,113 +839,95 @@ catcher's address are in its footnote.
      a chip appears with a "Remove ocean acidification" button; press it
      and the chip goes; add it again, then "benthic flux", a term nobody
      has used before: both become chips; Save and reload: both chips are
-     there (Rule 7; Fields).
+     there (Rule 7a; Fields).
    - **Keyword suggestions**: type "tidal" in Keywords without pressing
-     Enter: the list under the field opens with "tidal" and offers
-     "tidal mixing" below it, the published submission's term, and
-     neither "tidal pools" (the unpublished submission's term) nor "tidal
-     bores" (the other journal's); clear the field and type "tidal
-     mixing" in full: the list holds "tidal mixing" once, as the typed
-     text; clear the field (Rule 7b).
+     Enter: the list under the field opens with "tidal" and offers "tidal
+     mixing" below it, the published submission's term, and none of "tidal
+     pools" (the unpublished submission's), "tidal ebb" (the scheduled
+     one's) and "tidal bores" (the other journal's); clear the field and
+     type "tidal mixing" in full: the list holds "tidal mixing" once, as
+     the typed text; clear the field (Rule 7b).
+   - **The scheduled term goes live** {OJS}: leave the page open and, in a
+     second window, publish the scheduled article's issue. Back on the
+     page, not reloaded, type "tidal" again: the list now offers "tidal
+     ebb" as well; clear the field (Rule 7b).
    - **Coverage off and on**: type "Pacific, 2020s" in Coverage and Save;
      disable Coverage on the settings screen, then re-enable it: the value
      is back (Rule 6).
-   - **Plain Language Summary**: on the settings screen tick "Enable plain
-     language summary metadata", choose "Ask the author to provide a plain
-     language summary during submission." under it and save: the
-     submission's "Title & Abstract" shows "Plain Language Summary" after
-     Abstract (Rule 5; Fields; Settings).
    - **Publisher ID**: on the same screen tick the box under "Publisher
      ID" that enables it for publications ("Enable for Publications" on a
      journal, "Enable for Monographs" on a press, "Enable for Preprints"
-     on a preprint server) and, on a journal, "Enable article number
-     metadata" under "Article Number", and save: the "Metadata" page also
-     shows "Publisher ID" and, on a journal, "Article Number" (Fields;
-     Settings).
-   - **Over the word limit** (journal, preprint server): on the first
-     submission's "Title & Abstract" the Abstract shows "Word Count:
-     {n}/50"; replace it with the word "over" 51 times: the counter
-     gains a red error mark; press Save: the save is refused with "The
-     abstract is too long. It should be 50 words or less. It is currently
-     51 words long." and nothing is saved (Rule 5; Fields).
-   - **No abstract required** (journal, preprint server): on the second
-     submission's "Title & Abstract" clear the Abstract and press Save:
-     "Saved" (Rule 5; Fields).
-   - **A required summary**: on the settings screen choose "Require the
-     author…" under "Enable plain language summary metadata" and save. On
-     the first submission, its summary still empty, press Save on
-     "Metadata", then on "Permissions & Disclosure": "Saved" each time.
-     On "Title & Abstract" type "A summary for every reader." as Plain
-     Language Summary and press Save: "Saved"; press Save on "Metadata"
-     and on "Permissions & Disclosure" again: "Saved" each time. Back on
-     "Title & Abstract" clear the summary and press Save: the save is
-     refused with "This field is required." under Plain Language Summary;
-     reload: the summary reads "A summary for every reader." (Rules 4, 5;
-     Fields; Settings; [A1](#a1)).
-   - **Control**: before the untick the "Metadata" page showed "Keywords",
-     enabled on a fresh journal, with a Save button (Rule 6).
-     <sup>s2</sup>
+     on a preprint server) and save: the "Metadata" page also shows
+     "Publisher ID", last on the page (Fields; Settings).
+   - **Over the word limit** {OJS OPS}: on the first submission's "Title &
+     Abstract" the Abstract shows "Word Count: {n}/50"; replace it with
+     the word "over" 51 times: the counter gains a red error mark; press
+     Save: the save is refused with "The abstract is too long. It should
+     be 50 words or less. It is currently 51 words long." and nothing is
+     saved (Rule 5; Fields).
+   - **No abstract required** {OJS OPS}: on the second submission's "Title
+     & Abstract" clear the Abstract and press Save: "Saved" (Rule 5;
+     Fields).
+   - **Control**: before the first untick the settings screen had Keywords
+     alone ticked, at "Ask the author…", and on a press Type as well, at
+     "Do not request…" (Settings), and the "Metadata" page showed
+     "Keywords" with a Save button (Rule 6). <sup>s2</sup>
 
 3. **The Author before and after publication**
 
    Given: Author and Journal Manager, on the seeded journal, with the
-   Author's own submitted scratch submission; on a journal, a second
-   submitted scratch submission of the same Author and a scratch future
-   issue.
+   Author's own scratch submission in Production, on a preprint server in a
+   section whose "Word Count" has been saved (Rule 5); on a journal, a
+   published issue, a scratch issue not yet published, and a second scratch
+   submission of the same Author in Production.
 
    - **The author view**: Author: open your own submission's Publication
      area: it lists "Title & Abstract" and "Metadata" and no "Permissions &
      Disclosure", in every app (Rule 1; Actors row 2); open "Title &
      Abstract": on a journal or press the fields are shown but Save is
      disabled, and nothing typed persists on reload; on a preprint server
-     Save is offered and a save shows "Saved" beside the button
-     [OPS1](#ops1) (Rules 9, 10).
+     Save is offered, and pressed on the page as it stands it shows
+     "Saved" beside the button [OPS1](#ops1) (Rules 2, 10).
    - **An unsaved edit**: type "The" as Prefix, open "Metadata" and come
      back to "Title & Abstract": no prompt appeared and Prefix is empty
      (Rule 10).
    - **Publishing**: Journal Manager: publish the submission, on a journal
-     without an issue; its header reads "Status: Published" (Rule 9).
+     into the published issue; its header reads "Status: Published"
+     ("Posted" on a preprint server) (Rule 9).
    - **The published version**: Author: the published version's Title &
      Abstract shows "This version has been published and can not be
-     edited." ("… has been posted and can not be edited." on the preprint
-     server) and Save is disabled, on the preprint server too (Rule 9).
+     edited." ("… has been posted and can not be edited." on a preprint
+     server) and Save is disabled, on a preprint server too (Rule 9).
    - **The permission**: Journal Manager: on a stage screen's Participants
-     panel open the Author's "Edit Assignment"; on a journal or press tick
-     "Allow this person to make changes to the publication…" and OK (on a
-     preprint server it is already ticked) (Rule 2). Author: the published
-     version is still read-only, with its banner (Rule 9).
+     panel open the Author's "Edit Assignment", tick "Allow this person to
+     make changes to the publication…", which publishing unticks (⚠
+     [A4](#a4)), and press OK. Author: the published version is still
+     read-only, with its banner (Rules 2, 9).
    - **A new version**: Journal Manager: on the Publication area press
-     "Create New Version" and confirm. Author: the new version's Title &
-     Abstract shows no banner and Save is offered; type "The" as Prefix,
-     open "Metadata" and come back: Prefix is empty, the edit dropped on
-     an editable page too (Rules 9, 10).
-   - **The Author's save on the new version**: type "The" as Prefix and
-     press Save: the form footer reads "Saved" and after a reload Prefix
-     reads "The", whether the other version is published or only
-     scheduled (Rule 9).
-   - **The other version's own copy**: switch to the published version:
-     its Title & Abstract still shows the banner and its Prefix is empty
-     (Rules 3, 9).
-   - **After an unpublish**: Journal Manager: unpublish. Author: "The"
-     typed as Prefix on the other version now saves as well and is there
-     after a reload (Rule 9).
-   - **A scheduled article** (journal only): Journal Manager: on the
-     second submission tick the permission the same way, then schedule it
-     to the future issue: save "Assign To Future Issue and Schedule Only"
-     on the Publication area's "Publication Settings" page first, then
-     pick it again in the "Schedule For Publication" panel; its header
-     reads "Status: Scheduled". Author: its Title & Abstract is read-only,
-     with no banner at all (Rule 9).
-   - **The scheduled article's permission fields** (journal only): Journal
-     Manager: its "Permissions & Disclosure" shows Copyright Holder and
-     Copyright Year still locked with their descriptions and License URL
-     still empty, the seeded journal having no default license:
-     scheduling fills nothing (Rule 12).
-   - **A new version beside the scheduled one** (journal only): Journal
-     Manager: on the scheduled article's Publication area press "Create
-     New Version" and confirm. Author: a save on
-     the new version shows "Saved", while the scheduled version stays
-     read-only (Rule 9).
+     "Create New Version" and answer "Yes": the Activity Log gains "A new
+     version was created." and "Submission metadata updated" (Side
+     effects). Author: choose the new version in "All Versions": its Title
+     & Abstract shows no banner, and Save is disabled here as well; type
+     "The" as Prefix and reload: Prefix is empty (Rules 9, 10).
+   - **Each version's own copy**: Journal Manager: on the new version type
+     "The" as Prefix and press Save: "Saved"; choose the published version
+     in "All Versions": its Prefix is still empty (Rule 3).
+   - **After an unpublish**: Journal Manager: "Unpublish" ("Unpost" on a
+     preprint server) the published version. Author: the new version's
+     Title & Abstract now offers Save; type "A field note" as Subtitle and
+     press Save: "Saved", and after a reload Subtitle reads "A field note"
+     (Rules 2, 9).
+   - **A scheduled article** {OJS}: Journal Manager: on the second
+     submission press "Schedule For Publication", pick the issue not yet
+     published, press "Save" and confirm: its header reads "Status:
+     Scheduled"; then tick the Author's permission as before (⚠
+     [A4](#a4)). Author: its Title & Abstract has Save disabled, with no
+     banner at all (Rule 9).
+   - **The scheduled article's permission fields** {OJS}: Journal Manager:
+     its "Permissions & Disclosure" shows Copyright Holder and Copyright
+     Year still locked and empty, each with its sentence, and License URL
+     empty, the seeded journal having no default license: scheduling fills
+     nothing (Rules 11, 12a).
    - **Control**: before the unpublish, the Journal Manager's Title &
      Abstract on the published version stays editable, with the banner
      "Warning: This version has been published. Editing it may impact the
@@ -948,7 +936,8 @@ catcher's address are in its footnote.
 4. **Editing a published version**
 
    Given: Journal Manager, on the seeded journal, with a published scratch
-   submission.
+   submission that has no subtitle, on a preprint server in a section whose
+   "Word Count" has been saved (Rule 5).
 
    - **The banner**: every Publication page shows "Warning: This version
      has been published. Editing it may impact the published content."
@@ -957,6 +946,18 @@ catcher's address are in its footnote.
      after publication." and press Save: "Saved" (Rules 4, 8).
    - **The reader's page**: open the item's landing page as a reader: the
      new abstract is shown (Rule 8).
+   - **"No" to a new version**: on Title & Abstract type "Unsaved" as
+     Subtitle and do not save; press "Create New Version" and answer "No":
+     Subtitle still reads "Unsaved" (Rule 10).
+   - **Unpublishing over an unsaved edit**: press "Unpublish" ("Unpost" on
+     a preprint server) and confirm: nothing asks about the unsaved text,
+     and Subtitle is empty (Rule 10).
+   - **The publish window closed**: type "Unsaved" as Subtitle again, open
+     the publish window ("Schedule For Publication" on a journal, "Publish"
+     on a press, "Post" on a preprint server) and close it without
+     publishing: Subtitle still reads "Unsaved" (Rule 10).
+   - **A stage opened**: open "Production" in the side menu, then "Title &
+     Abstract" again: no prompt appeared and Subtitle is empty (Rule 10).
    - **Control**: before the save the landing page showed the abstract as
      submitted (Rule 8). <sup>s4</sup>
 
@@ -964,107 +965,145 @@ catcher's address are in its footnote.
 
    Given: Journal Manager, on a scratch journal whose Settings ›
    Distribution › License holds Copyright Holder "Author", the "CC
-   Attribution 4.0" license and a License Terms paragraph, with an
-   unpublished scratch submission; a second scratch journal with no
-   default license and no terms, with a published scratch submission.
+   Attribution 4.0" license and the License Terms "Reuse with credit.", with
+   an unpublished scratch submission in Production and, on a journal, an
+   issue published this year; a second scratch journal with no default
+   license and no terms, with a published scratch submission.
 
    - **The locked fields**: open the submission's "Permissions &
      Disclosure": Copyright Holder is locked with "Copyright will be
      assigned automatically to {contributor name} (Author) when this is
-     published." (the role label is part of the string, [A11](#a11)) and
-     an "Override" link; Copyright Year is locked with its basis sentence;
-     License URL is locked with "The license will be set automatically to
-     CC Attribution 4.0 when this is published." (Rule 11; Fields).
+     published." ("… posted." on a preprint server; the role label is part
+     of the string, [A11](#a11)) and an "Override" link; Copyright Year is
+     locked with its sentence, "The copyright year will be set
+     automatically when this is published in an issue." on a journal, "…
+     based on the publication date." on a press, "… based on the posted
+     date." on a preprint server; License URL is locked with "The license
+     will be set automatically to CC Attribution 4.0 when this is
+     published." ("… posted.") (Rule 11; Fields).
    - **The override**: press Override under Copyright Holder, type
      "Example Society", Save: "Saved" (Rule 11).
    - **A refused License URL**: press Override under License URL, type
      "licence" and press Save: "This is not a valid URL." appears under
-     License URL with the summary "Please correct one error. Go to License
-     URL: This is not a valid URL. Jump to next error", and nothing is
-     saved; reload: License URL is locked again with its sentence (Rule 4;
-     Fields).
-   - **Publishing**: publish the item; reopen the page: Copyright Holder
-     "Example Society" (unlocked), Copyright Year the current year,
-     License URL the CC Attribution 4.0 address, all editable (Rule 12).
+     License URL and "Please correct one error." under the form, and
+     nothing is saved; reload: License URL is locked again with its
+     sentence (Rule 4; Fields).
+   - **A refused Copyright Year**: press Override under Copyright Year,
+     type "abcd" and press Save: "This is not a valid integer." appears
+     under Copyright Year, and nothing is saved; reload: Copyright Year is
+     locked again (Rule 4; Fields).
+   - **Publishing**: publish the item, on a journal into the issue; reopen
+     the page: Copyright Holder "Example Society" (unlocked), Copyright
+     Year the current year, License URL the CC Attribution 4.0 address, all
+     editable (Rules 11, 12a).
    - **The reader's page**: open the landing page: the "License" block
      shows "Copyright (c) {year} Example Society", the Creative Commons
      badge with "This work is licensed under a Creative Commons
-     Attribution 4.0 International License." and the License Terms
-     paragraph; on a press the copyright line is a separate line above the
-     block [OMP1](#omp1) (Rule 15).
-   - **No statement blocks**: the same page shows no "Data Availability
-     Statement" and no "Funding Statement" heading, both fields being
-     empty (Rule 15).
+     Attribution 4.0 International License." and "Reuse with credit."; on
+     a press the copyright line is a separate line above the block
+     [OMP1](#omp1) (Rule 15a).
+   - **No statement block**: the same page shows no "Data Availability
+     Statement" heading, the field being empty (Rule 15b).
    - **Another License URL**: on "Permissions & Disclosure" replace License
      URL with "https://example.org/license" and press Save: the landing
      page's "License" block now shows a link to that address labelled with
-     the copyright statement in place of the badge, the terms below it; on
-     a press the link is labelled "License" [OMP1](#omp1) (Rule 15).
+     the copyright line in place of the badge, the terms below it; on a
+     press the link is labelled "License" [OMP1](#omp1) (Rule 15a).
+   - **CC0**: replace License URL with
+     "https://creativecommons.org/publicdomain/zero/1.0/" and press Save:
+     the landing page shows a link to that address, labelled the same way,
+     and no badge (Rule 15a).
+   - **No Copyright Year**: clear Copyright Year and press Save: the
+     landing page's copyright line reads "Copyright (c) Example Society",
+     with no year; on a press the line is gone (Rule 15a).
    - **The override cleared**: clear Copyright Holder and press Save:
      "Saved"; reload: Copyright Holder is locked again with its sentence
      and "Override" (Rule 11); the landing page's link now reads "License"
-     and no "Copyright (c)" line shows (Rule 15).
+     and no "Copyright (c)" line shows (Rule 15a).
    - **Terms without a license**: clear License URL and press Save: the
-     landing page's "License" block is the heading and the License Terms
-     paragraph alone; on a press a "License" link that leads nowhere sits
-     above the terms [OMP5](#omp5) (Rule 15).
+     landing page's "License" block is the heading and "Reuse with credit."
+     alone; what a press shows between the two is left unjudged (⚠
+     [OMP5](#omp5)) (Rule 15a).
    - **The journal without a default license**: on the second journal, the
      published item's "Permissions & Disclosure" reads Copyright Holder
-     the journal's name, unlocked, no holder having been chosen (Rule 12),
-     and License URL empty and plain-editable, with no description and no
-     "Override" (Rule 11; Fields).
-   - **Control**: that item's landing page has no "License" block, the
-     journal having no default license and no terms (Rule 15).
-     <sup>s5</sup>
+     the journal's name, unlocked, no holder having been chosen (Rule
+     12b), and License URL empty and plain-editable, with no sentence and
+     no "Override" (Rule 11; Fields).
+   - **A default license refused**: on the second journal's Settings ›
+     Distribution › License, with "Other license URL" selected, type
+     "example.org/license" as its address and press Save: "This is not a
+     valid URL." appears; reload: the address is empty, nothing having
+     been saved (Settings).
+   - **Control**: that journal's published item has no "License" block on
+     its landing page, the journal having no default license and no terms
+     (Rule 15a). <sup>s5</sup>
 
 6. **Change the submission language**
 
-   Given: Journal Manager, on a scratch journal with two submission
-   languages and one unpublished, single-version scratch submission in
-   the first language, its section requiring abstracts on a journal or
-   preprint server; the submission's Author; for the controls, a
-   published submission and one with two versions; on a journal, an
-   article whose only version was published as "Author's Original",
-   assigned to no issue, and one published as "Version of Record" with
-   "Assign To Future Issue and Publish Immediately".
+   Given: Journal Manager, on a scratch journal with English and French
+   (Canada) as submission languages, English the primary one, Copyright
+   Holder "Author" and the "CC Attribution 4.0" license; on a journal or
+   preprint server its section requires abstracts and sets a "Word Count"
+   of 5; on a journal, a published issue. It holds an unpublished,
+   single-version scratch submission in English with the abstract "A short
+   abstract.", on a journal or press with one file, and that submission's
+   Author; a published submission; one with two versions; and one in
+   French, in Production.
 
    - **The readout and the button**: any Publication page reads "Current
-     Submission Language: {first language}" with a "Change" button; every
-     stage screen shows the readout without it (Rule 13a).
-   - **Cancel**: press Change: the panel "Change Submission Language For"
+     Submission Language: English" with a "Change" button; every stage
+     screen shows the readout without it (Rule 13a).
+   - **Cancel**: on "Title & Abstract" type "Unsaved" as Subtitle and do
+     not save; press Change: the panel "Change Submission Language For"
      names the item and offers both languages under Submission Language;
-     Cancel closes it with nothing changed (Rules 13b, 13c).
-   - **The panel's boxes**: press Change again and pick the second
-     language: the warning about metadata and copied names appears with a
-     Title box (required) in the second language and, in a section that
-     requires abstracts, an Abstract box; a press asks for the title only
-     (Rule 13b).
-   - **A refused Confirm** (journal, preprint server): type "Second-language
-     title" as Title, leave the Abstract empty, Confirm: "This field is
-     required." appears under Abstract and nothing is sent ([A14](#a14))
-     (Rule 13b).
-   - **Confirm**: type "Second-language abstract." as Abstract (on a press,
-     the title alone) and Confirm: the screen reloads on Title & Abstract,
-     open in the second language with the new title; the readout names
-     the second language; the first language's title is still there in
-     the column the form's language bar reveals (Rules 3, 13c).
+     Cancel closes it with nothing changed, and Subtitle still reads
+     "Unsaved" (Rules 10, 13b, 13c).
+   - **The panel's boxes**: press Change again and, once the panel has
+     finished loading (⚠ [A15](#a15)), pick French: the warning about
+     metadata and copied names appears with a Title box (required) in
+     French and, on a journal or preprint server, an Abstract box; a press
+     asks for the title only (Rule 13b).
+   - **An empty Abstract refused** {OJS OPS}: click into Title and, once
+     its "Formatting" button shows (⚠ [A22](#a22)), type "Second-language
+     title"; leave the Abstract empty and press Confirm: "This field is
+     required." appears under Abstract and nothing is sent
+     ([A14](#a14)) (Rule 13b).
+   - **A long Abstract refused** {OJS OPS}: type "One two three four five
+     six seven eight nine" as Abstract: the box counts "Word Count: 9/5";
+     press Confirm: it is refused with "The abstract is too long. It
+     should be 5 words or less. It is currently 9 words long." (Rule 13b).
+   - **Confirm**: replace the Abstract with "Second-language abstract." (on
+     a press type the title alone, waiting for "Formatting" as above) and
+     press Confirm: the screen reloads on "Title & Abstract", now in French
+     with the new title, and the readout names French; the English title is
+     still there in the column the form's language bar reveals, and the
+     English Subtitle is empty, the unsaved text gone (Rules 3, 10, 13c).
+   - **The Activity Log**: it gained "Submission metadata updated" and, on
+     a journal or press, "The metadata for file "{name}" was edited by
+     {username}." for the submission's file (Side effects).
    - **The copied names**: the contributor's "Edit" form shows the given
-     and family names and the affiliation in the second language, copied
-     from the first (Rule 13c; Side effects).
+     and family names and the affiliation in French, copied from the
+     English ones (Rule 13c; Side effects).
+   - **Back again, from "Metadata"**: on "Metadata" press Change and pick
+     English: Title and, on a journal or preprint server, Abstract arrive
+     filled with the stored English text; press Confirm: the screen
+     reloads on "Metadata", and the readout names English (Rules 13b,
+     13c).
    - **Without the button**: on the published item, and on the item with
      two versions, there is neither readout nor "Change" on any
      Publication page, while the stage screens keep the readout
      ([A6](#a6)) (Rule 13a).
-   - **Published to a future issue at once** (journal only): the article
-     published as "Version of Record" with "Assign To Future Issue and
-     Publish Immediately" reads "Status: Published" and shows neither the
-     readout nor "Change" on any Publication page (Rule 13a).
-   - **An article published as Author's Original** (journal only): the
-     article whose only version was published as "Author's Original"
-     still shows "Change" beside "Status: Published", and confirming a
-     change there ends in the toast "You can not change language of this
-     submission…" with the panel still open ([OJS1](#ojs1)) (Rules 13a,
-     13c).
+   - **Unpublished again**: "Unpublish" ("Unpost" on a preprint server) the
+     published item: the readout and "Change" are back on its Publication
+     pages (Rule 13a).
+   - **An item in French, published**: publish the French submission and
+     open its landing page: the copyright line names the contributor
+     ([A11](#a11)). On a journal or press the page's metadata for search
+     engines gives the license alone as "DC.Rights", with no copyright
+     line, and a journal's MARC21 record of the article reads "Copyright
+     (c) {year}" with no name. On its "Permissions & Disclosure" Copyright
+     Holder is empty and open in French, and the name stands in the
+     English column (Rule 12b).
    - **Control**: the Author's Publication pages show no readout and never
      the button, while their stage screens show the readout; on a preprint
      server the Author sees no readout anywhere (Rule 13a).
@@ -1072,63 +1111,95 @@ catcher's address are in its footnote.
 
 7. **Reset every item's permissions**
 
-   Given: Journal Manager, on a scratch journal with one published item
-   whose Copyright Holder was overridden to "Example Society", one
-   unpublished and one declined submission, on a journal or preprint
-   server the license "CC Attribution 4.0" and, on a journal, Copyright
-   Year "Use the article's publication date"; the unpublished
-   submission's Author.
+   Given: Editor (Preprint Server Manager on a preprint server), on a
+   scratch journal with no default license yet and no copyright holder
+   chosen, on a journal with Copyright Year "Use the article's publication
+   date". It holds a published item whose Copyright Holder was overridden to
+   "Example Society"; an unpublished and a declined submission; an item
+   published with the date 2024-03-15 and unpublished again; on a press or
+   preprint server, one scheduled for 2031-03-04; and the unpublished
+   submission's Author. A second scratch journal has no default license and
+   a published item whose License URL is "https://example.org/license"; on
+   a journal or press, "Permit changes to Settings" is unticked there for
+   the Editor's role.
 
+   - **The default license**: on Settings › Distribution › License choose
+     "CC Attribution 4.0" and press Save: the unpublished submission's
+     "Permissions & Disclosure" now has License URL locked with "The
+     license will be set automatically to CC Attribution 4.0 when this is
+     published." ("… posted." on a preprint server) (Actors row 5;
+     Fields).
    - **The confirm box**: open Tools › Permissions and press "Reset Article
-     Permissions": the browser's own confirm box reads "Are you sure you
-     wish to reset permissions data for all articles? This action can not
-     be undone." ("… for all preprints? …" on a preprint server; the
-     press's sentence is structurally different [OMP3](#omp3)) (Rule 14).
-   - **Cancel**: nothing changes, and the button stays greyed
-     ([A13](#a13)) (Rule 14).
-   - **OK**: reload, press again, OK: the toast "Article permissions were
-     successfully reset." appears (Rule 14).
+     Permissions" ("Reset Monograph Permissions" on a press, "Reset
+     Preprint Permissions" on a preprint server): the browser's own confirm
+     box reads "Are you sure you wish to reset permissions data for all
+     articles? This action can not be undone." ("… for all preprints? …" on
+     a preprint server; the press's sentence is structurally different
+     [OMP3](#omp3)) (Actors row 6; Rule 14a).
+   - **Cancel**: press Cancel: the published item still reads "Example
+     Society" (Rule 14a). How the button looks after a Cancel is left
+     unjudged (⚠ [A13](#a13)).
+   - **OK**: reload the Tools page, press the button again and OK:
+     "Article permissions were successfully reset." ("Monograph …" on a
+     press, "Preprint …" on a preprint server) appears (Rule 14b).
    - **The published item**: its Permissions & Disclosure now shows the
-     journal's name instead of "Example Society", and the landing page
-     reads "Copyright (c) {year} {journal name}" (Rule 14).
+     journal's name instead of "Example Society" and the CC Attribution
+     4.0 address as License URL, and the landing page reads "Copyright (c)
+     {year} {journal name}" with the Creative Commons badge (Rules 14b,
+     15a).
    - **Every other submission**: the unpublished and the declined
-     submission's pages also carry filled-in values, unlocked, and each
-     item's Activity Log gains one "Submission metadata updated" line
-     attributed to you ([A3](#a3)) (Rule 14; Side effects).
-   - **The year**: on a journal and on a preprint server, their
-     Copyright Year reads 1970 ([A2](#a2)); on a press it reads the
-     current year (Rule 14).
+     submission's pages also carry the journal's name and that address,
+     unlocked, and each item's Activity Log gains one "Submission metadata
+     updated" line attributed to you ([A3](#a3)) (Rule 14b; Side effects).
+   - **The year**: the item unpublished again reads Copyright Year 2024; on
+     a press or preprint server the scheduled one reads 2031; on a press
+     the unpublished and the declined submission read the current year. On
+     a journal or preprint server the year of those two is left unjudged
+     (⚠ [A2](#a2)) (Rule 14c).
    - **Nobody else is told**: no email has arrived from the reset, and the
      Author's Tasks panel lists nothing about it (Side effects).
-   - **Control**: before OK the published item's Permissions & Disclosure
-     read "Example Society" and the unpublished submission's Copyright
-     Holder and Copyright Year were locked and empty (Rules 11, 12).
-     <sup>s7</sup>
+   - **Without a default license**: on the second journal the Editor is not
+     offered Settings › Distribution › License (on a preprint server the
+     manager still is); run the reset from Tools › Permissions: it reports
+     success as before, and the published item's License URL is empty
+     (Actors rows 5, 6; Rule 14b).
+   - **Control**: before the first journal's OK the published item's
+     Permissions & Disclosure read "Example Society" and the unpublished
+     submission's Copyright Holder and Copyright Year were locked and empty
+     (Rules 11, 12a). <sup>s7</sup>
 
-8. **Statements reach the reader**
+8. **The data availability statement reaches the reader**
 
-   Given: Journal Manager, on a scratch journal with a scratch submission.
+   Given: Journal Manager, on a scratch journal with the "CC Attribution
+   4.0" license and the License Terms "Reuse with credit.", with a scratch
+   submission in Production and, on a journal, a published issue.
 
-   - **The settings**: on Settings › Workflow › Submission › "Metadata" enable "Data
-     Availability Statement" and "Funding Statement": the submission's
-     Publication area gains a "Data" entry (Rules 6, 16; Settings).
-   - **The statements**: on "Data" type "Data are held by the authors." as
-     Data Availability Statement and Save; "Metadata" carries no Funding
-     Statement field; on "Funding", below the funders list, type "Funded
-     by the Example Society." as Funding Statement and Save (Rule 16;
-     Fields).
-   - **The reader's page**: publish: the landing page shows a "Data
-     Availability Statement" block and a "Funding Statement" block with
-     the texts, in that order (Rule 15).
-   - **The statement disabled**: disable the data availability statement
-     in Settings: the "Data" entry disappears from the workflow (data
-     citations off), and the published page still shows the statement
-     (Rules 15, 16).
-   - **Funders off**: untick "Enable funder metadata" in Settings: the
-     "Funding" entry stays and carries the Funding Statement field alone,
-     with no funders list (Rule 16).
-   - **Control**: with both fields empty, scenario 5's published page
-     showed neither heading (Rule 15). <sup>s8</sup>
+   - **The setting**: on Settings › Workflow › Submission › "Metadata" tick
+     "Enable data availability statement metadata" and save: the
+     submission's "Metadata" page shows "Data Availability Statement", and
+     the side menu's "Publication" group ("Preprint" on a preprint server)
+     has no new page (Rule 16; Settings).
+   - **The statement**: type "Data are held by the authors." in it and
+     press Save: "Saved" (Rule 4; Fields).
+   - **The reader's page**: publish, on a journal into the issue: the
+     landing page shows a "Data Availability Statement" block with the
+     text, above the "License" block (Rule 15b).
+   - **The statement disabled**: untick the box in Settings and save: the
+     field is gone from "Metadata", and the published page still shows the
+     statement (Rules 15b, 16).
+   - **An older version's page**: press "Create New Version" and answer
+     "Yes"; on the new version's "Permissions & Disclosure" set Copyright
+     Holder "Example Society" and License URL
+     "https://creativecommons.org/licenses/by-nc/4.0", press Save and
+     publish it: the landing page shows "Copyright (c) {year} Example
+     Society" and the new license's badge, while the first version's page
+     keeps the journal's name and "This work is licensed under a Creative
+     Commons Attribution 4.0 International License." (Rule 15d).
+   - **New License Terms**: on Settings › Distribution › License replace
+     the License Terms with "Reuse with credit and notice." and save: both
+     versions' pages show the new terms (Rule 15d).
+   - **Control**: with the field empty, scenario 5's published page showed
+     no such heading (Rule 15b). <sup>s8</sup>
 
 App-specific:
 
@@ -1136,37 +1207,54 @@ App-specific:
 
    Given: Journal Manager, on a scratch journal with the "CC Attribution
    4.0" license and Copyright Year set to "Use the issue's publication
-   date", a back issue published last year, a future issue with no
-   publication date yet, and three unpublished scratch submissions.
+   date", a back issue published last year, two issues not yet published and
+   without a date, three unpublished scratch submissions in Production, and
+   a fourth scheduled in the second of those issues.
 
-   - **The dated issue**: assign the first submission to the back issue
-     and publish it: Permissions & Disclosure shows Copyright Year = the
-     issue's year, not this year; the landing page's "Copyright (c)" line
-     agrees (Rules 12, 15).
-   - **The issue without a date**: publish the second submission into the
-     future issue: its Copyright Year reads the current year, the year of
-     publishing (Rule 12).
+   - **The dated issue**: publish the first submission into the back issue:
+     Permissions & Disclosure shows Copyright Year = the issue's year, not
+     this year; the landing page's "Copyright (c)" line agrees (Rules 12c,
+     15a).
+   - **The issue without a date**: schedule the second submission into the
+     first unpublished issue: its header reads "Status: Scheduled" and its
+     Copyright Year is still locked and empty; publish that issue with no
+     date typed: Copyright Year reads the current year (Rules 12a, 12c).
    - **The reset on the issue basis**: open Tools › Permissions, press
      "Reset Article Permissions" and OK: the first article's Copyright
-     Year still reads the issue's year, and the third, unpublished
-     submission's reads the current year (Rule 14).
+     Year still reads the issue's year, and those of the third submission,
+     unpublished, and the fourth, still scheduled, read the current year
+     (Rule 14c).
    - **Control**: before the publish, the first submission's Copyright
-     Year was locked with the description naming the issue's publication
-     date as its basis (Fields). <sup>s9</sup>
+     Year was locked with "The copyright year will be set automatically
+     when this is published in an issue." (Fields). <sup>s9</sup>
 
 10. **A chapter license for an edited volume** {OMP}
 
     Given: Press Manager, on a scratch press whose default license is "CC
-    Attribution 4.0", with an Edited Volume and a Monograph submission,
-    and a second scratch press, with no default license, holding an
-    Edited Volume.
+    Attribution 4.0", with the License Terms "Reuse with credit." and "Data
+    Availability Statement" enabled. It holds a Monograph submission, an
+    Edited Volume, and a second Edited Volume in Production with the Data
+    Availability Statement "Data are held by the authors." and two chapters
+    with "Chapter Page" ticked, the first without a license, the second with
+    the License URL "https://example.org/own-chapter". A second scratch
+    press, with no default license, holds an Edited Volume.
 
-    - **The Edited Volume**: on its "Permissions & Disclosure" a fourth
-      field, "Default Chapter License URL", appears locked with an Override
-      link describing the license it inherits [OMP4](#omp4) (Fields).
+    - **The Edited Volume**: on the first volume's "Permissions &
+      Disclosure" a fourth field, "Default Chapter License URL", appears
+      locked with "Override" and "The license will be set automatically to
+      CC Attribution 4.0 when this is published." [OMP4](#omp4) (Fields).
     - **The override**: press Override, type
       "https://example.org/chapter-license", Save, reload: the address is
       kept (Rule 11).
+    - **Publishing fills it**: publish the second volume, whose "Default
+      Chapter License URL" was left locked and empty: the field now holds
+      the CC Attribution 4.0 address, as License URL does (Rule 12a).
+    - **The chapters' pages**: the first chapter's page shows the volume's
+      copyright line and, under "License", the Creative Commons badge; the
+      second's shows the same copyright line and a "License" link to
+      "https://example.org/own-chapter". Neither shows "Reuse with credit."
+      nor a "Data Availability Statement" heading; the book's own page
+      shows both (Rules 12a, 15b, 15e).
     - **A press with no license**: on the second press's Edited Volume,
       "Permissions & Disclosure" shows "Default Chapter License URL"
       plain-editable, with no description and no "Override"; type
@@ -1180,8 +1268,8 @@ App-specific:
 
 11. **The license the author chose is already there** {OPS}
 
-    Given: Author, then Preprint Server Manager, on the seeded preprint
-    server.
+    Given: Author, then Preprint Server Manager, on a scratch preprint
+    server whose default license is "CC Attribution 4.0".
 
     - **The wizard**: Author: submit a preprint choosing "CC
       Attribution-ShareAlike 4.0" in the wizard's License section
@@ -1189,10 +1277,11 @@ App-specific:
     - **"Permissions & Disclosure"**: Preprint Server Manager: open its
       "Permissions & Disclosure": License URL holds the chosen address,
       unlocked (no Override link), while the sentence beneath still names
-      the server's default license ([OPS2](#ops2)) (Fields).
+      the server's default license, "CC Attribution 4.0"
+      ([OPS2](#ops2)) (Fields).
     - **The reader's page**: post the preprint: the landing page's
       "License" block shows the chosen license's badge and sentence
-      (Rule 15).
+      (Rules 12a, 15a).
     - **Control**: scenario 5's submission, seeded without a wizard choice,
       arrives with License URL locked under the same sentence (Rule 11).
       <sup>s11</sup>
@@ -1200,15 +1289,20 @@ App-specific:
 12. **An assistant saves only with the permission**
 
     Given: Journal Manager and a Copyeditor (on a preprint server, a
-    Section Editor), on the seeded journal, with an unpublished,
-    single-version scratch submission at the stage the participant is
-    assigned to.
+    Moderator), on the seeded journal, with an unpublished, single-version
+    scratch submission at the stage the participant is assigned to, on a
+    preprint server in a section whose "Word Count" has been saved (Rule
+    5). For the last bullet before the control: a scratch journal with a
+    Journal Manager and a Site Administrator who holds the manager role
+    there, both assigned to one submission in Production as Layout Editor
+    only (on a preprint server as Moderator, the permission unticked), and a
+    second submission neither is assigned to.
 
     - **The assignment's box**: Journal Manager: on a stage screen's
       Participants panel open the participant's "Edit Assignment": "Allow
       this person to make changes to the publication…" arrives unticked
       for the Copyeditor; on a preprint server it arrives ticked for the
-      Section Editor: untick it and press OK (Rule 2).
+      Moderator: untick it and press OK (Rule 2).
     - **The pages without the permission**: Copyeditor: open the
       submission's "Title & Abstract": Save is present but disabled and
       the fields still look editable ([A8](#a8)); type "The" as Prefix and
@@ -1220,12 +1314,18 @@ App-specific:
     - **The pages with the permission**: Copyeditor: reload "Title &
       Abstract": Save is offered; type "The" as Prefix and press Save:
       "Saved" appears beside the button and after a reload Prefix reads
-      "The" (Rule 4; Actors row 3); "Change" now follows the readout
-      (Actors row 4; Rule 13a).
-    - **Control**: the Journal Manager, who holds no assignment on the
-      submission, saves on the same page with "Saved" and sees "Change"
-      beside the readout throughout (Rule 2; Actors rows 3, 4).
-      <sup>s12</sup>
+      "The" (Rule 4; Actors row 3); "Change" now follows the readout; do
+      not go through with a change here (⚠ [A19](#a19)) (Actors row 4;
+      Rule 13a).
+    - **A manager assigned in another role**: on the scratch journal the
+      Journal Manager opens "Title & Abstract" of the submission they are
+      assigned to: Save is disabled; on the other submission they type
+      "The" as Prefix and press Save: "Saved". The Site Administrator finds
+      the same on both (Rule 2; Actors row 3).
+    - **Control**: the seeded journal's Journal Manager, who holds no
+      assignment on the first submission, saves on the same page with
+      "Saved" and sees "Change" beside the readout throughout (Rule 2;
+      Actors rows 3, 4). <sup>s12</sup>
 
 13. **Thema subject categories in Subjects** {OMP}
 
@@ -1293,10 +1393,11 @@ App-specific:
       reload: Subjects holds "Historical adventure fiction" and "War,
       combat and military adventure fiction" (Rules 4, 7c, 7d).
     - **The Author's wizard**: Author: open the draft's wizard: it opens
-      on its first step, "Upload Files", the only step the step rail lets
-      you press ([Submission wizard](U21-submission-wizard.md), Rules 6a
-      and 8); press "Continue" through "Details" and "Contributors" to
-      "For the Editors": Subjects holds "coastal ecology" with no mark; type
+      on its first step, "Details", the only step the step rail lets you
+      press ([Submission wizard](U21-submission-wizard.md), Rules 6a and
+      8); press "Continue" through "Details", "Upload Files" and
+      "Contributors" to "For the Editors": Subjects holds "coastal ecology"
+      with no mark; type
       "tidal" and press Enter: a chip "Coastal wetlands / tidal flats /
       mudflats" appears; press "Continue": "Review" opens, nothing
       refused (Rule 7d).
@@ -1313,86 +1414,53 @@ App-specific:
       …", type "FJM" in Keywords: the list holds "FJM" alone, the typed
       text, and no category; clear the field (Rule 7b). <sup>s13</sup>
 
+14. **A journal that takes metadata in a second language**
+
+    Given: Journal Manager, on a scratch journal whose pages can be read in
+    English and French (Canada) and which takes submissions and metadata in
+    English alone, French (Canada) standing unticked in the submission
+    languages; with the "CC Attribution 4.0" license, the License Terms
+    "Reuse with credit." typed in English only, and Keywords and "Data
+    Availability Statement" enabled; two scratch submissions in English, the
+    first in Production; on a journal, a published issue.
+
+    - **The language added**: on Settings › Website › Setup › "Languages"
+      tick "Metadata", and not "Submissions", for French (Canada). On the
+      first submission's "Title & Abstract" the language bar now has a
+      "French (Canada)" button beside the English label (Rule 3; Settings).
+    - **The second column**: press it: a column opens beside the English
+      one, each box in it headed with the language's name; rest the pointer
+      on the globe icon of Title, in either column: "1/2 languages
+      completed"; press the button again: the column closes (Fields; Rule
+      3).
+    - **A French title**: open the column again, type "Un carnet de
+      terrain" as its Title and press Save: "Saved", and the column stays
+      open; reload and open it: the French Title is there (Rules 3, 4).
+    - **"Metadata"**: open it: it shows English alone; press "French
+      (Canada)", type "marées" in the French Keywords and press Enter, type
+      "Données chez les auteurs." as the French Data Availability
+      Statement and press Save: "Saved", and the column closes; reload and
+      open it again: both are there (Rules 3, 7a).
+    - **Not a submission language**: press "Change" beside "Current
+      Submission Language: English": the panel lists English alone; press
+      Confirm: the page reloads and the readout still names English (Rule
+      13b; Settings).
+    - **The reader's page in each language**: publish the submission, on a
+      journal into the issue: its page in English shows the "Data
+      Availability Statement" heading over "Données chez les auteurs.", and
+      its page in French shows "Reuse with credit." in the block that
+      holds the license (Rule 15c).
+    - **The language taken off**: untick "Metadata" for French (Canada)
+      again: the first submission's "Title & Abstract" still has the
+      "French (Canada)" button (Rule 3).
+    - **Control**: the second submission, with no French text, has no
+      "French (Canada)" button on its "Title & Abstract" then (Rule 3).
+      <sup>s14</sup>
+
 ## Coverage
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - {OPS} "Title & Abstract" opening for the Preprint Server Manager,
-    the Moderator and the Author in a section with no word limit stored
-    (Rule 5), waits for the fix (pkp-e2e#1341) [other 2026-12-30]
-  - the chips staying on the page after "Save" once a term was added
-    twice and, {OMP} once a Thema category was picked, and still stored
-    after a second "Save" (Rules 7a, 7c), waits for the fix
-    [other 2026-12-30]
-  - {OJS OMP} a Production editor assigned as such finding no
-    "Publication" group while the submission is in Submission or Review
-    (Actors row 1; Rule 1) [other 2026-12-30]
-  - a Site Administrator holding the manager role and assigned to the
-    submission in another role without the permission: Save greyed out
-    (Rule 2) [other 2026-12-30]
-  - a Site Administrator whose manager role was ended, saving on a
-    submission they are assigned to with the permission (Actors row 3)
-    [other 2026-12-30]
-  - {OJS OMP} an Editor setting the default license and running the
-    reset; with "Permit changes to Settings" unticked for the role,
-    "Settings" gone and the reset still working (Actors rows 5, 6)
-    [other 2026-12-30]
-  - a second language's column: each box headed with the language's
-    name, a second press closing it (Fields; Rule 3) [other 2026-12-30]
-  - a language taken off the journal's list, still in the bar of a
-    version that holds text in it (Rule 3) [other 2026-12-30]
-  - the globe icon's "{n}/{m} languages completed" under the pointer, in
-    both columns (Rule 3) [other 2026-12-30]
-  - the second language's column after "Save": open on "Title &
-    Abstract", closed on "Metadata" (Rule 3) [other 2026-12-30]
-  - "Save" greyed out after a refusal until the failing field is changed
-    (Fields) [other 2026-12-30]
-  - a scheduled item's term not offered as a suggestion until the item
-    goes live (Rule 7b) [other 2026-12-30]
-  - unsaved text dropped by opening a stage, by "Unpublish" and by
-    confirming a language change; kept by closing the publish window, by
-    "No" to "Create New Version" and by "Cancel" in the language panel
-    (Rule 10) [other 2026-12-30]
-  - Copyright Year refusing "abcd" with "This is not a valid integer."
-    (Fields) [other 2026-12-30]
-  - {OMP} publishing an Edited Volume filling Default Chapter License
-    URL and the chapters' empty licenses (Rule 12a) [other 2026-12-30]
-  - an item in the journal's second language, published with Copyright
-    Holder "Author": the holder on its page, and no copyright line in
-    {OJS OMP} "DC.Rights" and no name in {OJS} the MARC21 record (Rule
-    12b) [other 2026-12-30]
-  - {OJS} an issue published with no date typed: that day's date, and
-    its year on the article (Rule 12c) [other 2026-12-30]
-  - the language panel on a journal with one submission language, and
-    Confirm with the current language kept (Rule 13b) [other 2026-12-30]
-  - {OJS OPS} the language panel refusing an abstract over the section's
-    "Word Count" (Rule 13b) [other 2026-12-30]
-  - "Change" pressed on "Metadata": the screen back on "Metadata" after
-    Confirm (Rule 13c) [other 2026-12-30]
-  - the reset with no default license, removing a stored License URL
-    (Rule 14b) [other 2026-12-30]
-  - the year the reset gives a scheduled item and one unpublished again
-    (Rule 14c) [other 2026-12-30]
-  - {OJS OPS} the copyright line without a year on the item's page (Rule
-    15a) [other 2026-12-30]
-  - an older Creative Commons license or CC0 as License URL: a link in
-    place of the badge (Rule 15a) [other 2026-12-30]
-  - License Terms and a statement stored in one language, read on the
-    page in the other (Rule 15c) [other 2026-12-30]
-  - an older version's page keeping its own license and holder, and
-    changed License Terms on it (Rule 15d) [other 2026-12-30]
-  - {OMP} a chapter's page: the volume's copyright line, the chapter's
-    own license, no License Terms and no statement (Rule 15e)
-    [other 2026-12-30]
-  - the Activity Log's lines after a language change and after "Create
-    New Version" (Side effects) [other 2026-12-30]
-  - what a new journal, press or preprint server has ticked on the
-    "Metadata" tab (Settings) [other 2026-12-30]
-  - "Other license URL" refusing "example.org/license" (Settings)
-    [other 2026-12-30]
-  - a language ticked under "Metadata" alone: in the bar, not among the
-    choices of Change Submission Language (Settings) [other 2026-12-30]
 - **Rarely met**:
   - {OMP} a press that turned "Thema Subjects" off again, its published
     categories still offered and picked with their codes (Rule 7c)
@@ -1402,6 +1470,12 @@ Left out of the scenarios above, by reason:
   - a Section Editor or Guest Editor opening the pages while assigned to
     the current stage (Actors row 1): the pages scenario 12's Copyeditor
     opens and scenario 1's Journal Manager saves on
+  - a Site Administrator whose manager role was ended, saving on a
+    submission they are assigned to with the permission (Actors row 3):
+    scenario 12's Copyeditor with it
+  - an Editor or Section Editor who is also the submission's Author, Save
+    greyed out once a version is published or scheduled (Rule 2): the lock
+    scenario 3's Author meets
   - the log line under Login As naming the person signed in (Side
     effects): scenario 1's line, with another name
   - the language panel's "Close" and Escape (Rule 13c): scenario 6's
@@ -1409,20 +1483,31 @@ Left out of the scenarios above, by reason:
   - Copyright Holder "Journal" chosen on Settings › Distribution › License
     (Rule 12): the journal's name scenario 5 reads with no holder chosen
 - **Register carries it**:
+  - Rule 5, which records its fault itself, with no entry here ("Title &
+    Abstract" not opening in a section with no word limit stored) {OPS}
+  - Rules 7a and 7c, the same (the list empty on the page after "Save" and
+    deleted by a second one)
+  - Rule 14d, the same (the old holder left in the other language after a
+    reset)
+  - A2 (the reset's year 1970 on items with no publication date {OJS OPS};
+    Rule 14c; scenario 7 marks it)
   - A4 (the Author's permission gone after publishing or scheduling, and
-    not back with "Unpublish"; Rule 9)
+    not back with "Unpublish"; Rule 9; scenario 3 marks it)
   - A5 (a merely scheduled article still offering "Change" and accepting
     the change; Rule 13a)
   - A12 ("Custom copyright statement" accepted with an empty statement;
     Rule 12; Settings)
+  - A13 (the reset button greyed after "Cancel"; Rule 14a; scenario 7
+    marks it)
   - A15 (the freshly opened panel acting before its loading settles;
-    Rule 13b)
+    Rule 13b; scenario 6 marks it)
   - A19 (an assistant holding the permission offered "Change", its
-    Confirm failing; Actors row 4; Rule 13c)
+    Confirm failing; Actors row 4; Rule 13c; scenario 12 marks it)
   - A20 (the sentences beside saved values on "Permissions &
     Disclosure", published versions included; Fields)
   - A22 (a title typed into the language panel's Title box before the
-    box has finished loading, lost on a slow link; Rule 13b)
+    box has finished loading, lost on a slow link; Rule 13b; scenario 6
+    marks it)
   - A23 (a term field emptied before its suggestions show, the list
     opening again under it; Rule 7b)
   - A24 (the Creative Commons badge loaded from outside websites, broken
@@ -1439,7 +1524,7 @@ Left out of the scenarios above, by reason:
   - A28 (the click after the "Formatting" menu leaving Title or Subtitle
     without the caret; Fields)
   - A29 (only the first letter kept in a box corrected after "Jump to
-    next error"; Fields)
+    next error"; Fields; scenario 1 marks it)
   - A30 (an abstract a word over the limit saved with a line break in
     it; Rule 5)
   - A31 ("Word Count" at 0 under a saved abstract on a slow connection;
@@ -1471,6 +1556,9 @@ Left out of the scenarios above, by reason:
   - an assistant assigned to another stage finding no "Publication"
     group (Actors row 1; Rule 1; *Workflow screen & stage access*,
     scenario 3)
+  - {OJS OMP} a Production editor assigned as such finding no
+    "Publication" group while the submission is in Submission or Review
+    (Actors row 1; Rule 1; *Workflow screen & stage access*, scenario 12)
   - the preprint server's author view with the Preprint pages and
     "Discussions" only (Rule 1; *Workflow screen & stage access*,
     scenarios 7 and 10)
@@ -1493,11 +1581,16 @@ Left out of the scenarios above, by reason:
     configuration*, *Stage participants*)
   - the wizard's Details, "For the Editors" and License steps
     (Cross-feature interactions; *Submission wizard*)
+  - the "Settings" pages other than License gone for a role without
+    "Permit changes to Settings" (Actors row 5; *Roles configuration*)
+  - the date an issue published with no date typed carries on its own
+    screens (Rule 12c; *Issues*) {OJS}: scenario 9 reads its year on the
+    article
   - publishing, scheduling, unpublishing and versions (Cross-feature
     interactions; *Publish, schedule & versions*)
   - metadata travelling outward with DOI registration and export, the
-    data availability statement left out of it (Side effects; *Identifiers*, *Import
-    & export*)
+    data availability statement left out of it (Side effects;
+    *Identifiers*, *Import & export*)
 
 ## Findings register
 
@@ -2944,167 +3037,143 @@ and the list was empty on the page a moment later (note td12).
 
 <a id="fn-s1"></a>
 **s1 — scenario 1 seeding.** One scratch submission past the wizard (any
-stage before publication) in the seeded journal; Journal Manager
-account. The dashboard list renders `fullTitle` (prefix + title), so the
-prefix check reads there or on the workflow header. Mail is read in
-the mail catcher (Mailpit, `http://127.0.0.1:8025`), scoped by the
-submitter's throwaway address; the absence read after "Saved" needs a
-positive control the same way (scenarios.md "Mailpit").
+stage before publication) in the seeded journal or press; Journal Manager
+account. On OPS a scratch server with one `sections[]` entry: the seeded
+server's own section has no limit stored (td11), and an entry without
+`wordCount` stores 0; scenarios 3, 4 and 12 seed OPS the same way. The
+dashboard list renders `fullTitle` (prefix + title), so the prefix check
+reads there or on the workflow header. The step that empties Title types it
+back without pressing "Jump to next error" (A29), and Title is clicked into
+only after another box had the caret (A28). Mail is read in the mail
+catcher (Mailpit, `http://127.0.0.1:8025`), scoped by the submitter's
+throwaway address; the absence read after "Saved" needs a positive control
+the same way (scenarios.md "Mailpit").
 
 <a id="fn-s2"></a>
 **s2 — scenario 2 seeding.** Scratch journal (the metadata settings are
-mutated) with one scratch submission. The summary bullet enables
-Plain Language Summary at "Ask". The word-limit and no-abstract
-bullets (OJS, OPS) seed the journal's `sections[]` with `wordCount: 50`
-on the first section and `abstractsNotRequired: true` on a second, with
-one scratch submission in each; the Publisher ID box for publications is
-`enablePublisherId` (OJS "Enable for Publications", OMP "Enable for
-Monographs", OPS "Enable for Preprints"; each suite's S2 ticked its
-app's box and ran green 2026-09-15, the OJS screen read that day
-showing "Enable for Publications" and no "Enable for Articles").
-The suggestion bullet's three sources are seeded through the
-submission scenario's `keywords` display value (scenarios.md "The
-version's display values"; OMP takes it too): one submission
-`published: true` with "tidal mixing" and one `submitted: true` only
-with "tidal pools" in the scenario's journal, and one `published: true`
-with "tidal bores" in a second scratch journal; the list is fetched a
-quarter of a second after typing stops (fn-e), so each read waits for
-it. Test run 2026-11-12, all three apps (the stem asserted in the OJS
-and OPS suites, probed on OMP): "tidal mixing" typed in full listed once, as
-the typed text, though the list's lookup answered
-`[{"name":"tidal mixing"}]`; "tidal pools" and "tidal bores" listed once each, the
-lookup answering `[]`; the stem "tidal" listed "tidal" then "tidal
-mixing". The bullet therefore types the stem: a whole term's read
-cannot tell offered from not offered (Rule 7b; fn-e). The
-required-summary bullet sets the summary to `require` on the
-screen and runs last, after the word-limit and no-abstract bullets,
-whose Title & Abstract saves an empty required summary would refuse.
+mutated) with one scratch submission, created without the `metadata` key so
+the control reads a fresh context's ticks (td27). The word-limit and
+no-abstract bullets (OJS, OPS) seed the journal's `sections[]` with
+`wordCount: 50` on the first section and `abstractsNotRequired: true` on a
+second, with one scratch submission in each; the Publisher ID box for
+publications is `enablePublisherId`. The suggestion bullet's sources are
+seeded through the submission scenario's `keywords` display value: one
+submission `published: true` with "tidal mixing", one `submitted: true` only
+with "tidal pools", and one scheduled with "tidal ebb" (OJS `published: true`
+with an `issue` seeded `published: false`; OMP and OPS `published: true`
+with `datePublished` `2031-03-04`) in the scenario's journal, and one
+`published: true` with "tidal bores" in a second scratch journal. The issue
+is published on Issues › "Future Issues" in a second tab. The list is
+fetched a quarter of a second after typing stops (fn-e), so each read waits
+for it. The bullet types the stem: a whole term's read cannot tell offered
+from not offered (Rule 7b; fn-e).
 
 <a id="fn-s3"></a>
-**s3 — scenario 3 seeding.** A roster Author's own submitted submission
-(the Author must be the submitter — the stage assignment is theirs);
-Journal Manager to publish/unpublish. On OJS a journal with no issues
-publishes without one: the "Schedule For Publication" › Review
-Publishing Details panel then carries no Issue Assignment group and the
-confirm window reads "…This will be published immediately without any
-issue association…" (live-probed 2026-09-09, scratch journal); with a
-scratch future issue, "Assign To Future Issue and Publish Immediately"
-publishes at once as continuous publication. The scheduled leg needs a
-second submission of the same Author and a scratch future issue: reach
-the scheduled state by saving "Assign To Future Issue and Schedule Only"
-on Publication Settings FIRST, then re-picking it in the "Schedule For
-Publication" panel (opened without that saved choice the panel can
-publish instead — *Publish, schedule & versions*). The permission tick
-is the Author's "Edit Assignment" on any stage screen's Participants
-panel, Rule 2's plain tick (live-probed 2026-09-09, all three apps: the
-box's state survives the publish and the unpublish; on the preprint
-server it is ticked from the start). Until 2026-09-08 the same tick was
-the repair after an unpublish (the retired A4; live-probed 2026-08-28:
-unticked after the unpublish, Save restored the moment it was ticked).
+**s3 — scenario 3 seeding.** A roster Author's own submission (the Author
+must be the submitter — the stage assignment is theirs), brought to
+Production on OJS and OMP with `decisions: ['skipExternalReview',
+'sendToProduction']`; Journal Manager to publish, version and unpublish.
+The publish is done on screen: a `published: true` seed leaves the Author's
+permission as it was, while the screen's request unticks it (fn-j). The
+seeded journal has a published issue; the scheduled leg needs an issue not
+yet published there (the roster's future issue, or a scratch one) and a
+second submission of the same Author. The tick is the Author's "Edit
+Assignment", the row menu's "Edit" on any stage screen's Participants panel,
+done as the manager (a Section Editor's "OK" on that window saves nothing,
+td15); it is made while the version is published, and "Unpublish" has no
+assignment code, so it still stands afterwards (fn-j, td13, td15). OPS:
+section as in s1.
 
 <a id="fn-s4"></a>
-**s4 — scenario 4 seeding.** One published scratch submission; the
-landing page is the article page (OJS), the catalog book page (OMP), the
-preprint page (OPS).
+**s4 — scenario 4 seeding.** One published scratch submission seeded
+without a subtitle, with the decisions of s3 on OJS and OMP; the landing
+page is the article page (OJS), the catalog book page (OMP), the preprint
+page (OPS). OPS: section as in s1. The unsaved-edit steps are td16's.
 
 <a id="fn-s5"></a>
-**s5 — scenario 5 seeding.** Scratch journal whose License settings are
-set as stated, plus a second scratch journal with no default license and
+**s5 — scenario 5 seeding.** Scratch journal whose License settings are set
+on screen as stated (the context scenario has no key for them), on OJS with
+an `issues[]` entry published this year, the fresh journal's year basis
+being the issue's; plus a second scratch journal with no default license and
 empty License Terms for the absence control, its one scratch submission
-published for the holder and License URL reads. The contributor-names
-string in the holder description is `Publication::getAuthorString()`
-(names joined with commas/"and", each with its role names in
-parentheses — A11). Live-probed 2026-08-28 end to end on all three
-apps (fn-g, fn-h, fn-l).
+published for the holder and License URL reads. The contributor-names string
+in the holder's sentence is `Publication::getAuthorString()` (names joined
+with commas/"and", each with its role names in parentheses — A11). On the
+License tab the address box is reached with the pointer, not with Tab (A38).
+Mechanism: fn-g, fn-h, fn-l, fn-m.
 
 <a id="fn-s6"></a>
-**s6 — scenario 6 seeding.** Scratch journal with two submission
-languages (Settings › Website › Languages, both as submission AND
-submission-metadata languages); one single-version unpublished scratch
-submission; for the controls, one published submission and one with a
-second version (Publish, schedule & versions' "Create New Version").
-For the abstract leg the submission's section must require abstracts
-(a section with "Do not require abstracts" shows the Title box only, as
-does any press). The Author of the control is the submission's
-throwaway submitter. Live-probed 2026-08-28 on all three apps (fn-i). The
-OJS-only leg: an article published with the "Publication Stage"
-"Author's Original" and "Don't Assign To An Issue" in the "Schedule For
-Publication" panel (live 2026-10-07, f-ojs1; until then the leg was an
-article published into an unpublished future issue, which no longer
-keeps the button); a seeded published item with no issue is the hiding
-control. A5's scheduled case (OJS-only; a preprint server has no
-scheduling): reach "Status: Scheduled" by saving "Assign To Future
-Issue and Schedule Only" on the Publication Settings page first, then
-re-picking it in the "Schedule For Publication" panel — opened without
-that saved choice the panel published the article instead (*Publish,
-schedule & versions*, 2026-08-28); reached that way 2026-10-07, the
-change was accepted (f-a5). The future-issue leg (OJS-only): an article
-published with "Publication Stage" "Version of Record" and "Assign To
-Future Issue and Publish Immediately" into a scratch future issue,
-which publishes at once as continuous publication (fn-s3); seen
-2026-10-07 with neither readout nor button on its Publication pages
-(f-ojs1).
+**s6 — scenario 6 seeding.** Scratch journal with `supportedLocales` and
+`supportedSubmissionLocales` `['en', 'fr_CA']`; on OJS and OPS one
+`sections[]` entry with `wordCount: 5`, on OJS a published issue. Holder and
+license are set on screen (no key). One single-version unpublished scratch
+submission with a one-item `files[]` on OJS and OMP; one `published: true`;
+one published and given a second version on screen ("Create New Version" has
+no key); one with `locale: 'fr_CA'`, `title` and `abstract` as locale maps,
+in Production, published by the manager with the interface in English (A35).
+Every seeded abstract stays within five words, or "Confirm" would refuse it
+(the default one, "Seeded abstract for {tag}.", does). The Author of the
+control is the submission's throwaway submitter. "DC.Rights" is read in the
+item page's source (OJS, OMP; a preprint's page has no such lines) and the
+MARC21 record in the journal's OAI-PMH answer for `marcxml` (OJS alone
+offers the format): td18. The panel's loading and the "Formatting" button
+are awaited as f-a15 and f-a22 say.
 
 <a id="fn-s7"></a>
 **s7 — scenario 7 seeding.** Scratch journal (every submission in it is
-rewritten); one published item with the scenario-5 override, one
-unpublished submission and one declined one (OJS/OMP "Decline
-Submission" at the Submission stage; OPS "Decline"). The 1970 leg needs
-the journal at "Use the article's publication date" (OJS) or any
-preprint server; a press keeps the current year (fn-h). Live-probed
-2026-08-28 on all three apps (fn-k, f-a2, f-a3); the declined item
-behaved exactly like the unpublished one on each app. The absence read
-after the reset: the unpublished submission's throwaway submitter, in
-the mail catcher (Mailpit, `http://127.0.0.1:8025`, scoped by that
-address, with a positive control; scenarios.md "Mailpit") and in the
+rewritten) with a throwaway Editor (OPS: Preprint Server Manager); one
+published item with the scenario-5 override (`copyrightHolder`), one
+unpublished submission, one declined (`decisions: ['initialDecline']`, OPS
+`['decline']`), one `published: true` with `datePublished` `2024-03-15` and
+unpublished on screen, and on OMP and OPS one `published: true` with
+`datePublished` `2031-03-04`. OJS's year basis is set on screen to "Use the
+article's publication date". The second journal's published item has its
+License URL typed on "Permissions & Disclosure" (no key), and its Editor's
+role is seeded with `roles: {editor: {permitSettings: false}}` (OJS, OMP);
+the server's manager keeps the box there. The undated items' year is A2's.
+The absence read after the reset: the unpublished submission's throwaway
+submitter, in the mail catcher (Mailpit, `http://127.0.0.1:8025`, scoped by
+that address, with a positive control; scenarios.md "Mailpit") and in the
 header's Tasks panel after signing in, opened on My Submissions, with a
 positive control (a discussion that does reach the Author, or another
-participant's panel). The license is set on Settings › Distribution ›
-License (OJS and OPS); the press keeps none, its copyright line showing
-without one (OMP1).
+participant's panel). Mechanism: fn-k, td22.
 
 <a id="fn-s8"></a>
-**s8 — scenario 8 seeding.** Scratch journal; the "Data" entry's
-disappearance needs data citations disabled too (the entry also serves
-them). The published page keeps rendering the stored statement (fn-f).
+**s8 — scenario 8 seeding.** Scratch journal with the item left unticked, its
+license and License Terms set on screen (no key), on OJS a published issue;
+one scratch submission in Production. The second version is made and
+published on screen; its "Permissions & Disclosure" opens with the first
+version's values copied in. An older version's page is reached from the
+item page's list of versions. The published page keeps rendering the stored
+statement (fn-f, fn-l).
 
 <a id="fn-s9"></a>
-**s9 — scenario 9 seeding.** OJS scratch journal at `copyrightYearBasis`
-= issue, a published back issue dated last year and a future issue
-seeded `published: false` (no date); three scratch submissions, the
-second published into the future issue with "Assign To Future Issue and
-Publish Immediately" (continuous publication, the issue still undated),
-the third left unpublished for the reset; the fallback (issue
-without a date → current year) is fn-h. Seeding caveat (live 2026-08-28):
-"Publish Issue" replaced a Date Published entered before publishing
-with today's date, so an article published into it got the current
-year — set the issue's date AFTER publishing it (Back Issues › Edit ›
-"Issue Data" › Date Published; the issue page then reads "Published:
-2025-06-15") and publish the article with "Assign To Current/Back
-Issue" — the article then showed Copyright Year "2025" and the landing
-line "Copyright (c) 2025 Alice Probe (Author)". The date overwrite is
-the Issues feature's matter.
+**s9 — scenario 9 seeding.** OJS scratch journal left at the fresh year
+basis, the issue's; its license set on screen. `issues[]`: one published
+with a `datePublished` of last year, two with `published: false` and no
+date. Three scratch submissions in Production, and a fourth `published:
+true` with the second unpublished `issue`, which seeds it scheduled. The
+issue is published on Issues › "Future Issues" with its date box left as the
+window opens it. Mechanism: fn-h, td19, td22.
 
 <a id="fn-s10"></a>
-**s10 — scenario 10 seeding.** OMP scratch press with one Edited Volume
-and one Monograph submission (work type is chosen in the wizard's start
-form), its "CC Attribution 4.0" saved on Settings › Distribution ›
-License; a second OMP scratch press left at the install default ("Other
-license URL" with an empty address, no default license) with one Edited
-Volume and its own throwaway manager. Live-probed
-2026-08-28 and 2026-09-29, the unlicensed press with the volume's
-`https://example.org/volume-license` (f-omp4).
+**s10 — scenario 10 seeding.** OMP scratch press with `metadata:
+{dataAvailability: …}`, its license and License Terms set on screen before
+any publish; one Monograph and two `workType: 'editedVolume'` submissions,
+the second with `chapters[]` of two entries, both `page: true`, one with
+`licenseUrl` `https://example.org/own-chapter`. The statement is typed on
+that volume's "Metadata" (no key). A second OMP scratch press left at the
+install default ("Other license URL" with an empty address, no default
+license) with one Edited Volume and its own throwaway manager. Mechanism:
+f-omp4, f-omp7, fn-l.
 
 <a id="fn-s11"></a>
-**s11 — scenario 11 seeding.** OPS roster Author; the wizard's License
-section is the OPS `LicenseUrlForm` (fn-g). The Permissions & Disclosure
-page is editorial-only, so the check runs as the Preprint Server Manager.
-Live-probed 2026-08-28: the wizard's "For Readers" step carried the
-"License" section (six CC radios + "Other license URL"); "CC
-Attribution-ShareAlike 4.0" chosen; after "Post" the preprint page
-showed "Copyright (c) 2026 Alice Probe (Author)", the CC BY-SA badge and
-"This work is licensed under a Creative Commons Attribution-ShareAlike
-4.0 International License." (f-ops2 for the description).
+**s11 — scenario 11 seeding.** OPS scratch server with its license set on
+screen and a throwaway Author; the seeded server's section would not open
+the Author's page (td11). The wizard's License section is the OPS
+`LicenseUrlForm` (fn-g), six Creative Commons choices and "Other license
+URL". The Permissions & Disclosure page is editorial-only, so the check runs
+as the Preprint Server Manager (f-ops2 for the sentence).
 
 <a id="fn-s12"></a>
 **s12 — scenario 12 seeding.** Seeded journal with ready accounts:
@@ -3112,17 +3181,15 @@ showed "Copyright (c) 2026 Alice Probe (Author)", the CC BY-SA badge and
 is Copyediting, so the scratch submission is walked there with
 `decisions: ['accept']` and seeded `participants: [{username:
 'copyeditor.carla', role: 'copyeditor'}]`, whose row carries the role's
-default, no permission); on OPS `sectioneditor.ana` as `{role:
-'sectionEditor'}` (the seeded server enrols no Copyeditor and has the
-Production stage only; the Moderator's default assignment carries the
-permission, hence the untick first). The assignment is changed on the
-scratch submission only, so the roster stays untouched and the scenario
-runs on the seeded journal like scenario 3. Live-probed 2026-08-28 on
-all three apps (fn-b: with the box unticked the Copyeditor's, on OPS the
-Moderator's, Title & Abstract had Save disabled and nothing typed
-persisted, with it ticked Save worked and persisted; fn-i: the readout
-with "Change" once the permission was ticked; the permission-off readout
-state was not separately captured).
+default, no permission); on OPS a scratch server (s1) with a throwaway
+Moderator as `{role: 'sectionEditor'}`, whose default assignment carries the
+permission, hence the untick first. The assignment is changed on the scratch
+submission only, so the roster stays untouched and the scenario runs on the
+seeded journal like scenario 3. The other-role bullet's scratch journal
+enrols a throwaway manager and `admin` with `roles` of manager and Layout
+Editor (OPS: manager and Moderator), both on one submission's
+`participants[]` in the second role, on OPS with `canChangeMetadata: false`,
+and on neither's a second submission. Seen on this version: td2, td3, td4.
 
 <a id="fn-s13"></a>
 **s13 — scenario 13 seeding.** OMP scratch press (its Metadata tab is
@@ -3137,19 +3204,30 @@ mixing']`, one `submitted: true` with no subjects, and the Author's
 seeded (term keys need `submitted: true`, seed-facts): the Author types
 "coastal ecology" and Enter on the wizard's "For the Editors" and
 presses "Continue" while the press is at `enable`, before the Press
-Manager's bullets. That "Continue" does not record the step reached
-(only "Save for Later" writes `submissionProgress`), so the wizard
-opened again by its address starts on "Upload Files" with the later
-steps plain text in the rail (ui-library `SubmissionWizardPage.vue`
-`created()` and its `currentStepIndex` watcher; test run 2026-12-08:
-the rail held "1 Upload Files" as its only button). The switch to "Only allow …" is the tab's own save
-(or its `PUT contexts/{id}` with `thema=require`, scenarios.md, the
-submission scenario's OMP passage); the tab itself is *Submission
-intake configuration*'s. Each list read waits for the lookup a quarter
-of a second after typing stops (fn-e). No step types a category's
-heading in full (OMP6). Live-probed 2026-12-08 on scratch presses,
-both choices (fn-n: the lists, the chips, both refusals, the wizard's
-"Continue" and "Review").
+Manager's bullets. That "Continue" does not record the step reached (only
+"Save for Later" writes `submissionProgress`), so the wizard opened again by
+its address starts on "Details" with the later steps plain text in the rail
+(*Submission wizard*, Rules 6a and 8). Each "Save" that follows a clicked
+category is followed by a reload before the next one (td12); the wizard
+keeps its chips. The switch to "Only allow …" is the tab's own save (or its
+`PUT contexts/{id}` with `thema=require`, scenarios.md, the submission
+scenario's OMP passage); the tab itself is *Submission intake
+configuration*'s. Each list read waits for the lookup a quarter of a second
+after typing stops (fn-e). No step types a category's heading in full
+(OMP6). Live-probed 2026-12-08 on scratch presses, both choices (fn-n: the
+lists, the chips, both refusals, the wizard's "Continue" and "Review").
+
+<a id="fn-s14"></a>
+**s14 — scenario 14 seeding.** Scratch journal with `supportedLocales` and
+`supportedSubmissionLocales` `['en', 'fr_CA']`, French (Canada) then
+unticked under "Submissions" and "Metadata" in the "Languages" table before
+the scenario starts, so its row is there; `metadata: {keywords:
+'enable', dataAvailability: 'enable'}`; `supportedFormLocales` left out, so
+the License tab has English boxes alone; license and terms set on screen (no
+key); on OJS a published issue. Two submissions seeded in English alone, on
+OPS in a `sections[]` entry (s1). The French page is the item's address with
+`/fr_CA/` in it. The box ticks save by themselves; the workflow page is
+opened afresh after each.
 
 <a id="fn-f-a2"></a>
 **f-a2 — A2 evidence.** `Repo::submission()->resetPermissions()` calls
