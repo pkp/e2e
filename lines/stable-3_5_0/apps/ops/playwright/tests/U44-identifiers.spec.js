@@ -1,51 +1,41 @@
 // @ts-check
 /**
- * @file playwright/tests/U44-identifiers.spec.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/tests/U44-identifiers.spec.js
  *
- * Identifiers (publisher IDs & URN) — OPS suite, one test per canonical
- * scenario the spec runs on a preprint server (S1 common, S7 {OPS}; S2–S4
- * are {OJS OMP} and S5, S6 {OJS}: a preprint server installs no URN plugin
- * and has no issues, which S7's last bullet reads), in the preprint
- * server's own words: the Preprint Server Manager, a preprint, the
- * "Preprint" group whose pages are headed "Preprint: …", the boxes "Enable
- * for Preprints" and "Enable for Galleys", the Moderator, a posted
- * preprint.
- * Spec: docs/specs/U44-identifiers.md
+ * Identifiers (publisher IDs & URN): the OPS suite of stable-3_5_0, one test
+ * per canonical scenario the spec runs on a preprint server (S1 common, S7
+ * the server's own; 2 to 4 are a journal's and a press's, 5 and 6 a
+ * journal's, 8 to 10 a press's), in the server's own words: the Preprint
+ * Server Manager, the "Preprint" pages, "Enable for Preprints", the Moderator.
+ * Spec: lines/stable-3_5_0/docs/specs/U44-identifiers.md
  *
- * Deliberately NOT covered (register IDs from the spec's Findings register;
- * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
- * spec's Coverage section is the record of everything else left out):
- * - A2 🐞: no publisher ID is emptied on a galley's tab.
- * - A3 🐞: the Metadata page's "Publisher ID" is typed once, with a value
- *   no other preprint carries.
- * - A4–A14: the URN's, which a preprint server does not have. OJS1–OJS3
- *   and OMP1–OMP6: the journal's and the press's, in those trees.
+ * Deliberately NOT covered (register IDs; the URN's entries and those of OJS
+ * and OMP have no surface here; the spec's Coverage section is the record of
+ * everything else left out): A2, A3, A5, A17, OPS1. S7's version 2 carries
+ * its first version's publisher ID, which A5 is about: the test reads that
+ * its tab cannot be changed, never the value.
  *
- * Seeding: scenario endpoints only; publicknowledge is never touched. Every
- * scenario runs on its own scratch preprint server with throwaway accounts
- * (the username twice as password), as footnote s says: `enablePublisherId`
- * for the "Publisher ID" boxes (S7; S1 ticks them on screen because that
- * screen is what it tests), the submission's `galleys[]` (`preprint.pdf`)
- * and `participants[]` (S7's Moderator with "Permissions" unticked,
- * `canChangeMetadata: false`), a posted preprint from `published: true`.
- * The Author role's "Permit submission metadata edit." is ticked on a fresh
- * preprint server (seed-facts), so S7's Author may edit the unposted
- * preprint.
+ * Seeding: scenario endpoints only; publicknowledge is never touched. Each
+ * scenario has its own scratch preprint server with throwaway accounts (the
+ * username twice as password), as footnote s says, and a `sections[]` entry,
+ * without which "Title & Abstract" answers with an error on this version. S1
+ * ticks the "Publisher ID" boxes on screen because that screen is what it
+ * tests; S7's version 2 is made on screen.
  *
- * Every absence is read settled and paired with a positive control taken
- * the same way (M4, M6): S1's switched-off field against the page's own
- * "Keywords" and the window's "Edit Metadata" tab, S7's "only View" against
- * the unposted row's menu, the read-only tabs against the Preprint Server
- * Manager's editable one, the missing "URN" row against the "Default
- * Theme" row of the same grid. S1's mailbox silence is bounded by a
- * discussion the manager opens with a spare account of its own server
- * (A8). Browser dialogs are accepted and recorded on every page. Waits are
- * web-first or bounded by the screen's own answer (A5). Everything runs in
- * the parallel `ops` project: the settings are per scratch server.
+ * Every absence is read settled and paired with a positive control taken the
+ * same way (M4, M6): the menu that offers only "View" against the unposted
+ * preprint's "Edit", a read-only tab against the Preprint Server Manager's,
+ * the missing "URN" row against "Default Theme". S1's mailbox silence is
+ * bounded by a discussion opened with a spare account of the same server
+ * (A8). Browser questions are recorded on every page and accepted, or refused
+ * where the scenario refuses. Waits are web-first or bounded by the screen's
+ * own answer (A5). Everything runs in the parallel `ops` project.
  */
 const {test, expect} = require('../support/fixtures.js');
-const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {ActivityLogWindow} = require('../../../../shared/playwright/pages/ActivityLogPages.js');
+const {NativeXmlPage} = require('../../../../shared/playwright/pages/ImportExportPages.js');
+const {DiscussionList} = require('../../../../shared/playwright/pages/TasksDiscussionsPages.js');
+const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {
     IDENTIFIERS_TEXT: TEXT,
     PublisherIdSettings,
@@ -53,13 +43,17 @@ const {
     IdentifiersPage,
     GalleysPage,
 } = require('../../../../shared/playwright/pages/IdentifiersPages.js');
-const {PublicationScreen, openWorkflow, addDiscussion} = require('../pages/PublicationPages.js');
+const {MySubmissionsPage} = require('../pages/MySubmissionsPage.js');
+const {createNewVersion} = require('../pages/PublicationPages.js');
 
 const METADATA_EVENT = 'Submission metadata updated';
 const SERVER_BOXES = ['Enable for Preprints', 'Enable for Galleys'];
-const PREPRINT_FILE = 'preprint.pdf';
-/** FormHandler's browser confirm on leaving a changed tab (U46 Rule 6a). */
-const FORM_CHANGED = 'The data on this form has changed. Do you wish to continue without saving?';
+/** The question a changed older window asks, as the dialog recorder keeps it. */
+const FORM_CHANGED = `confirm: ${TEXT.formChanged}`;
+/** This app's words on "Native XML Plugin". */
+const NATIVE_LABELS = {exportTab: 'Export Preprints', exportButton: 'Export Preprints', importResults: 'Import Results'};
+/** A galley of the seed, on the app's PDF fixture. */
+const galley = (label) => ({label, file: 'preprint.pdf'});
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + app + worker. */
 function makeTag(scenario, testInfo) {
@@ -80,107 +74,121 @@ function user(username, givenName, familyName, roles) {
  */
 async function seedServer(opsApi, tag, {extra = [], ...keys} = {}) {
     const users = [user(`${tag}mg`, 'Mona', 'Manager', ['manager']), user(`${tag}au`, 'Ada', 'Author', ['author']), ...extra];
-    await opsApi.createContext({tag, users, ...keys});
+    await opsApi.createContext({tag, sections: [{title: 'Preprints', abbrev: 'PRE', wordCount: 0}], users, ...keys});
     return {manager: `${tag}mg`, author: `${tag}au`};
 }
 
 /**
- * A page as `username` with the workflow frame of `contextPath` (the
- * "Preprint" group), every browser dialog accepted and recorded.
+ * The back office as `username`: a page with this feature's page objects.
+ * Every browser question is recorded in `asked` and accepted; `refusing()`
+ * runs a step whose question is refused instead.
  */
-async function pageAs(asUser, appContext, username, contextPath) {
+async function officeAs(asUser, appContext, username, contextPath) {
     const page = await (await asUser(username)).newPage();
     /** @type {string[]} */
     const asked = [];
+    let refuse = false;
     page.on('dialog', (dialog) => {
         asked.push(`${dialog.type()}: ${dialog.message()}`);
-        dialog.accept().catch(() => {});
+        (refuse ? dialog.dismiss() : dialog.accept()).catch(() => {});
     });
-    const frame = new WorkflowPage(page, contextPath, {appContext, labels: {publicationGroup: 'Preprint'}});
-    return {page, frame, asked};
-}
-
-/** Open the Metadata page by address; settled on its "Keywords" field, the page's own control. */
-async function openMetadata(frame, submission) {
-    await frame.gotoEditorial(submission.submissionId, {menuKey: `publication_${submission.publicationId}_metadata`});
-    await frame.expectPageHeading('Metadata');
-    await expect(frame.dialog().getByText('Keywords', {exact: true}).first()).toBeVisible({timeout: 30_000});
+    const screen = new WorkflowPage(page, contextPath, {appContext, labels: {publicationGroup: 'Preprint'}});
+    return {
+        page,
+        screen,
+        ids: new IdentifiersPage(page, screen),
+        galleys: new GalleysPage(page, screen),
+        /** Run `step`: it raises exactly one question, the changed form's, answered "Cancel". */
+        async refusing(step) {
+            const before = asked.length;
+            refuse = true;
+            try {
+                await step();
+                await expect.poll(() => asked.slice(before)).toEqual([FORM_CHANGED]);
+            } finally {
+                refuse = false;
+            }
+        },
+        /** Run `step`: the browser asks nothing. */
+        async unasked(step) {
+            const before = asked.length;
+            await step();
+            expect(asked.slice(before), 'questions asked').toEqual([]);
+        },
+    };
 }
 
 /** The Activity Log's line count and its "Submission metadata updated" count, then the window closed. */
-async function activityLogCounts(page, frame) {
-    const log = new ActivityLogWindow(page, frame);
+async function activityLogCounts({page, screen}) {
+    const log = new ActivityLogWindow(page, screen);
     await log.open();
     const lines = await log.historyLines();
     await log.close();
     return {total: lines.length, metadata: lines.filter((l) => l.event === METADATA_EVENT).length};
 }
 
+/** The open "Identifiers" tab is read-only: its box shown and greyed, "Save" greyed. */
+async function expectReadOnly(tab) {
+    await expect(tab.publisherIdBox()).toBeVisible();
+    await expect(tab.publisherIdBox()).toBeDisabled();
+    await expect(tab.saveButton()).toBeDisabled();
+}
+
 test.describe('identifiers', () => {
     test('S1: switch publisher IDs on and type them', {tag: '@smoke'}, async ({asUser, opsApi, pkpMail, appContext}, testInfo) => {
-        test.setTimeout(240_000);
+        test.setTimeout(300_000);
         const tag = makeTag('s1', testInfo);
         const spare = `${tag}x`;
         const {manager, author} = await seedServer(opsApi, tag, {
             extra: [user(spare, 'Xena', 'Spare', ['author'])],
         });
-        const [submission, control] = await Promise.all([
-            opsApi.createSubmission({
-                tag,
-                context: tag,
-                submitter: author,
-                galleys: [
-                    {label: 'PDF', file: PREPRINT_FILE},
-                    {label: 'HTML', file: PREPRINT_FILE},
-                ],
-            }),
+        const title = `Preprint ${tag}`;
+        const [{submissionId}, control] = await Promise.all([
+            opsApi.createSubmission({tag, context: tag, submitter: author, title, galleys: [galley('PDF'), galley('HTML')]}),
             opsApi.createSubmission({tag: `${tag}c`, context: tag, submitter: spare}),
         ]);
-        const {page, frame, asked} = await pageAs(asUser, appContext, manager, tag);
-        const ids = new IdentifiersPage(page, frame);
-        const galleys = new GalleysPage(page, frame);
+        const office = await officeAs(asUser, appContext, manager, tag);
+        const {page, ids, galleys} = office;
         const settings = new PublisherIdSettings(page, tag);
+        const nativeXml = new NativeXmlPage(page, tag, NATIVE_LABELS);
 
         // Control: before the first "Save" on Settings the Metadata page
         // shows no "Publisher ID" (Rules 1, 2).
-        await openMetadata(frame, submission);
+        await ids.openMetadata(submissionId);
         await expect(ids.metadataPublisherIdBox()).toHaveCount(0);
 
-        // The "Publisher ID" boxes: the help text and the preprint server's
-        // two boxes, both unticked; tick both, "Save" (Fields; Settings
-        // bullet 1).
+        // The "Publisher ID" boxes: the help text and the server's two
+        // boxes, both unticked; tick both, "Save" (Fields; Settings bullet 1).
         await settings.open();
         await expect(settings.group()).toContainText(TEXT.publisherIdHelp);
-        await expect
-            .poll(() => settings.boxes(), {timeout: 30_000})
-            .toEqual(SERVER_BOXES.map((label) => ({label, checked: false})));
+        expect(await settings.boxes()).toEqual(SERVER_BOXES.map((label) => ({label, checked: false})));
         await settings.setBoxes({'Enable for Preprints': true, 'Enable for Galleys': true});
         await settings.save();
 
         // The Metadata page: a "Publisher ID" box; "pid-a1" saved and back
         // after a reload (Rules 2, 3). The Activity Log's baseline first.
-        await openMetadata(frame, submission);
-        const logBefore = await activityLogCounts(page, frame);
-        await expect(ids.metadataPublisherIdBox()).toBeVisible();
+        await ids.openMetadata(submissionId);
+        const logBefore = await activityLogCounts(office);
+        await expect(ids.metadataPublisherIdBox()).toHaveValue('');
         await ids.metadataPublisherIdBox().fill('pid-a1');
         await ids.save();
-        await openMetadata(frame, submission);
+        await ids.openMetadata(submissionId);
         await expect(ids.metadataPublisherIdBox()).toHaveValue('pid-a1');
 
         // A galley's publisher ID: digits alone and "/" refused at the top of
-        // the tab with the window open; "pid-g1" closes the window and is
-        // back when the tab is opened again (Rule 4).
-        await galleys.open(submission.submissionId, submission.publicationId);
+        // the tab with the window open; "pid-g1" closes the window with no
+        // notice and is back when the tab is opened again (Rule 4).
+        await galleys.open(submissionId);
         let tab = await galleys.openIdentifiers('PDF');
-        await expect(tab.publisherIdBox()).toBeVisible();
         await tab.publisherIdBox().fill('12345');
         await tab.saveRefused();
         await expect(tab.form()).toContainText(TEXT.notANumber('12345'));
         await tab.publisherIdBox().fill('a/b');
         await tab.saveRefused();
         await expect(tab.form()).toContainText(TEXT.slash);
+        await expect(tab.form()).not.toContainText(TEXT.notANumber('12345'));
         await tab.publisherIdBox().fill('pid-g1');
-        await tab.save();
+        await tab.saveWithNoNotice();
         tab = await galleys.openIdentifiers('PDF');
         await expect(tab.publisherIdBox()).toHaveValue('pid-g1');
         await tab.close();
@@ -193,60 +201,74 @@ test.describe('identifiers', () => {
         await expect(tab.form()).toContainText(TEXT.duplicate('pid-g1', 'server'));
         await tab.close();
 
+        // A window that adds a galley: no "Identifiers" tab and no
+        // "Publisher ID", the form's "Galley Label" drawn (Fields, the
+        // "Identifiers" tab).
+        const add = await galleys.openAdd();
+        await expect(add.dialog.getByRole('tab')).toHaveCount(0);
+        await expect(add.dialog.getByText('Identifiers')).toHaveCount(0);
+        await expect(add.dialog.getByText('Publisher ID')).toHaveCount(0);
+        await add.close();
+
         // The Activity Log: one "Submission metadata updated" line more,
         // from the Metadata page, and nothing from the galley saves (Side
         // effects).
-        const logAfter = await activityLogCounts(page, frame);
+        const logAfter = await activityLogCounts(office);
         expect(logAfter.metadata).toBe(logBefore.metadata + 1);
         expect(logAfter.total).toBe(logBefore.total + 1);
 
-        // No email about these saves: bounded by the one mail the test sends
-        // itself the same way, a discussion with the spare on the spare's
-        // own preprint (Side effects; A8).
+        // No email about these saves: bounded by the one mail the test
+        // causes itself, a discussion with the spare on the spare's own
+        // preprint; its opener gets none (Side effects; A8).
         const discussion = `Control ${tag}`;
-        await openWorkflow(page, tag, control.submissionId);
-        await new PublicationScreen(page).openProductionStage();
-        await addDiscussion(page, {name: discussion, message: `Control message ${tag}.`, participants: [spare]});
+        const discussions = new DiscussionList(page, tag, {heading: 'Discussions'});
+        await discussions.gotoEditorial(control.submissionId, 'workflow_5');
+        await discussions.addDiscussion({subject: discussion, message: `Control message ${tag}.`, tick: ['Xena Spare']});
         const afterControl = {to: mailOf(spare), subject: discussion};
         await pkpMail.expectNone({to: mailOf(author), afterControl});
-        // The manager opened the discussion and is on it: its copy of the
-        // control is its only mail.
-        await expect.poll(() => pkpMail.count({to: mailOf(manager), subject: discussion}), {timeout: 20_000}).toBe(1);
-        expect(await pkpMail.count({to: mailOf(manager)})).toBe(1);
+        await pkpMail.expectNone({to: mailOf(manager), afterControl});
 
-        // Switched off: no "Publisher ID" on the Metadata page, no
-        // "Identifiers" tab on the "PDF" galley's window (its "Edit
-        // Metadata" tab the control) (Rule 2; Settings bullet 1).
+        // The Native XML export: the file holds both values (Side effects).
+        const xml = await nativeXml.exportXml(title);
+        expect(xml).toContain('pid-a1');
+        expect(xml).toContain('pid-g1');
+
+        // Switched off: no "Publisher ID" on the Metadata page, and none in
+        // the "PDF" galley's window, whose "Edit Metadata" is there (Rule 2;
+        // Settings bullet 1).
         await settings.open();
         await settings.setBoxes({'Enable for Preprints': false, 'Enable for Galleys': false});
         await settings.save();
-        await openMetadata(frame, submission);
+        await ids.openMetadata(submissionId);
         await expect(ids.metadataPublisherIdBox()).toHaveCount(0);
-        await galleys.open(submission.submissionId, submission.publicationId);
+        await galleys.open(submissionId);
         tab = await galleys.openEdit('PDF');
         await expect(tab.tab('Edit Metadata')).toBeVisible();
         await expect(tab.tab('Identifiers')).toHaveCount(0);
+        await expect(tab.dialog.getByText('Publisher ID')).toHaveCount(0);
         await tab.close();
 
         // On again: both values are back (Rule 2).
         await settings.open();
         await settings.setBoxes({'Enable for Preprints': true, 'Enable for Galleys': true});
         await settings.save();
-        await openMetadata(frame, submission);
+        await ids.openMetadata(submissionId);
         await expect(ids.metadataPublisherIdBox()).toHaveValue('pid-a1');
-        await galleys.open(submission.submissionId, submission.publicationId);
+        await galleys.open(submissionId);
         tab = await galleys.openIdentifiers('PDF');
         await expect(tab.publisherIdBox()).toHaveValue('pid-g1');
 
-        // Leaving the tab with a typed value: "pid-g2" typed over "pid-g1",
-        // no "Save", the window's "Edit Metadata" tab pressed: the window
-        // asks the question, and nothing else was asked on the way (the
-        // dialog listener accepts it; the bullet ends at the question)
+        // Leaving the tab with a typed value: "Edit Metadata" asks; refused,
+        // the tab stays with "pid-g2"; "Cancel" asks nothing and drops it
         // (Fields, the "Identifiers" tab).
-        const askedBefore = asked.length;
         await tab.publisherIdBox().fill('pid-g2');
-        await tab.tab('Edit Metadata').click();
-        await expect.poll(() => asked.slice(askedBefore), {timeout: 15_000}).toEqual([`confirm: ${FORM_CHANGED}`]);
+        await office.refusing(() => tab.tab('Edit Metadata').click());
+        await tab.expectOnTab('Identifiers');
+        await expect(tab.publisherIdBox()).toBeVisible();
+        await expect(tab.publisherIdBox()).toHaveValue('pid-g2');
+        await office.unasked(() => tab.cancel());
+        tab = await galleys.openIdentifiers('PDF');
+        await expect(tab.publisherIdBox()).toHaveValue('pid-g1');
         await tab.close();
     });
 
@@ -258,79 +280,99 @@ test.describe('identifiers', () => {
             extra: [user(moderator, 'Moe', 'Moderator', ['sectionEditor'])],
             enablePublisherId: ['galley'],
         });
-        const common = {
-            context: tag,
-            submitter: author,
-            galleys: [{label: 'PDF', file: PREPRINT_FILE}],
-            participants: [{username: moderator, role: 'sectionEditor', canChangeMetadata: false}],
-        };
-        const [unposted, posted] = await Promise.all([
-            opsApi.createSubmission({tag, ...common}),
-            opsApi.createSubmission({tag: `${tag}p`, ...common, published: true}),
+        const common = {context: tag, submitter: author, galleys: [galley('PDF')]};
+        const limited = {username: moderator, role: 'sectionEditor', canChangeMetadata: false};
+        const [unposted, posted, locked] = await Promise.all([
+            opsApi.createSubmission({tag: `${tag}a`, ...common, participants: [limited]}),
+            opsApi.createSubmission({tag: `${tag}b`, ...common, participants: [limited], published: true}),
+            opsApi.createSubmission({
+                tag: `${tag}c`,
+                ...common,
+                participants: [limited, {username: author, role: 'author', canChangeMetadata: false}],
+            }),
         ]);
 
         // The Author, before posting: from My Submissions, the "PDF" row's
         // menu offers "Edit"; "pid-au1" saved on the "Identifiers" tab
         // closes the window and is back when the tab is opened again
         // (Actors row 6).
-        const au = await pageAs(asUser, appContext, author, tag);
-        const auGalleys = new GalleysPage(au.page, au.frame);
-        await auGalleys.openAuthor(unposted.submissionId, unposted.publicationId);
-        const unpostedItems = await auGalleys.openMenu('PDF');
-        expect(unpostedItems).toContain('Edit');
-        let tab = await auGalleys.pickMenuItem('Edit');
+        const au = await officeAs(asUser, appContext, author, tag);
+        const mySubmissions = new MySubmissionsPage(au.page, tag);
+        await mySubmissions.goto();
+        const row = await mySubmissions.findRowByTag(`${tag}a`);
+        await mySubmissions.openPanelSettled(() => mySubmissions.viewButton(row).click());
+        await au.screen.expectOpen(unposted.submissionId);
+        await au.screen.selectPage('Galleys');
+        expect(await au.galleys.openMenu('PDF')).toContain('Edit');
+        let tab = await au.galleys.pickMenuItem('Edit');
         await tab.openIdentifiersTab();
-        await expect(tab.publisherIdBox()).toBeEditable();
         await tab.publisherIdBox().fill('pid-au1');
         await tab.save();
-        await auGalleys.openMenu('PDF');
-        tab = await auGalleys.pickMenuItem('Edit');
+        await au.galleys.openMenu('PDF');
+        tab = await au.galleys.pickMenuItem('Edit');
         await tab.openIdentifiersTab();
         await expect(tab.publisherIdBox()).toHaveValue('pid-au1');
         await tab.close();
 
         // The Author, after posting: the "PDF" row's menu offers only
-        // "View" (the unposted row's menu, read the same way, offered
-        // "Edit" and more), which opens the window with the "Identifiers"
-        // tab read-only: the box greyed, "Save" greyed (Actors row 6).
-        await auGalleys.openAuthor(posted.submissionId, posted.publicationId);
-        expect(await auGalleys.openMenu('PDF')).toEqual(['View']);
-        expect(unpostedItems.length).toBeGreaterThan(1);
-        tab = await auGalleys.pickMenuItem('View');
+        // "View", which opens the window with the tab read-only (Actors
+        // row 6).
+        await au.galleys.openAuthor(posted.submissionId);
+        expect(await au.galleys.openMenu('PDF')).toEqual(['View']);
+        tab = await au.galleys.pickMenuItem('View');
         await tab.openIdentifiersTab();
-        await expect(tab.publisherIdBox()).toBeVisible();
-        await expect(tab.publisherIdBox()).toBeDisabled();
-        await expect(tab.saveButton()).toBeDisabled();
+        await expectReadOnly(tab);
         await tab.close();
 
+        // The Author, not allowed to edit: only "View" on the third
+        // preprint, not posted (Actors row 6).
+        await au.galleys.openAuthor(locked.submissionId);
+        await au.screen.expectPublicationStatus('Unposted');
+        expect(await au.galleys.openMenu('PDF')).toEqual(['View']);
+
         // The Moderator, before posting ("Permissions" unticked): the
-        // unposted preprint's "PDF" tab is read-only, holding the Author's
-        // value (Actors row 6).
-        const md = await pageAs(asUser, appContext, moderator, tag);
-        const mdGalleys = new GalleysPage(md.page, md.frame);
-        await mdGalleys.open(unposted.submissionId, unposted.publicationId);
-        tab = await mdGalleys.openIdentifiers('PDF');
+        // unposted preprint's tab is read-only, holding the Author's value
+        // (Actors row 6).
+        const md = await officeAs(asUser, appContext, moderator, tag);
+        await md.galleys.open(unposted.submissionId);
+        tab = await md.galleys.openIdentifiers('PDF');
         await expect(tab.publisherIdBox()).toHaveValue('pid-au1');
-        await expect(tab.publisherIdBox()).toBeDisabled();
-        await expect(tab.saveButton()).toBeDisabled();
+        await expectReadOnly(tab);
         await tab.close();
 
         // The Moderator, after posting: "pid-m1" saved on the posted
-        // preprint's "PDF" tab closes the window and is back when the tab is
+        // preprint's tab closes the window and is back when the tab is
         // opened again (Actors row 6).
-        await mdGalleys.open(posted.submissionId, posted.publicationId);
-        tab = await mdGalleys.openIdentifiers('PDF');
-        await expect(tab.publisherIdBox()).toBeEditable();
+        await md.galleys.open(posted.submissionId);
+        tab = await md.galleys.openIdentifiers('PDF');
         await tab.publisherIdBox().fill('pid-m1');
         await tab.save();
-        tab = await mdGalleys.openIdentifiers('PDF');
+        tab = await md.galleys.openIdentifiers('PDF');
         await expect(tab.publisherIdBox()).toHaveValue('pid-m1');
+        await tab.close();
+
+        // A later version, not yet posted: "Create New Version", "Yes"; on
+        // version 2 the Author's row offers only "View" and the Moderator's
+        // tab is read-only (Actors row 6; its value unread, A5).
+        const mg = await officeAs(asUser, appContext, manager, tag);
+        await mg.galleys.open(posted.submissionId);
+        await createNewVersion(mg.page);
+        await au.galleys.openAuthor(posted.submissionId);
+        await au.screen.chooseVersion(2);
+        await au.screen.expectPublicationStatus('Unpublished');
+        await au.screen.expectPageHeading('Galleys');
+        expect(await au.galleys.openMenu('PDF')).toEqual(['View']);
+        await md.galleys.open(posted.submissionId);
+        await md.screen.chooseVersion(2);
+        await md.screen.expectPublicationStatus('Unpublished');
+        await md.screen.expectPageHeading('Galleys');
+        tab = await md.galleys.openIdentifiers('PDF');
+        await expectReadOnly(tab);
         await tab.close();
 
         // No URN on a preprint server: "Public Identifier Plugins" is listed
         // with no plugin row and no "URN" anywhere in the grid; the "Default
         // Theme" row, read the same way, is the control (Purpose).
-        const mg = await pageAs(asUser, appContext, manager, tag);
         const plugins = new UrnPluginSettings(mg.page, tag);
         await plugins.openPluginsGrid('Default Theme');
         await expect(plugins.categoryHeadingRow('pubIds')).toHaveText(/Public Identifier Plugins/);
@@ -341,9 +383,8 @@ test.describe('identifiers', () => {
 
         // Control: the Preprint Server Manager's "PDF" tab on the unposted
         // preprint holds "pid-au1" and can be typed in (Actors row 6).
-        const mgGalleys = new GalleysPage(mg.page, mg.frame);
-        await mgGalleys.open(unposted.submissionId, unposted.publicationId);
-        tab = await mgGalleys.openIdentifiers('PDF');
+        await mg.galleys.open(unposted.submissionId);
+        tab = await mg.galleys.openIdentifiers('PDF');
         await expect(tab.publisherIdBox()).toHaveValue('pid-au1');
         await expect(tab.publisherIdBox()).toBeEditable();
         await expect(tab.saveButton()).toBeEnabled();
