@@ -411,7 +411,8 @@ give no access to any screen in this spec. <sup>l</sup>
   assigned) receive the email "Review accepted: {reviewer}
   accepted review assignment for #{id} {authors} — "{title}"", sent under
   the reviewer's name with their address as reply-to. An assigned editor
-  whose account is disabled gets nothing, and the others still get theirs.
+  whose account is disabled gets nothing, and the others still get theirs;
+  when that editor is the only one assigned, nobody is told ⚠ [A26](#a26).
   The submission's
   activity log records the acceptance, the editor's row turns "Request
   Accepted" and its History gains the "Request Accepted" date
@@ -1176,6 +1177,7 @@ Left out of the scenarios above, by reason:
   - A23 (an answer set without a keystroke making the next "Submit Review" or "Save for Later" press do nothing, after a refused submit or, on a long form, with none; Fields step 3)
   - A24 (a file the editor added before the submit listed under the reviewer's "Reviewer Files" with an "Edit" and a "Delete" that refuse the reviewer; Fields step 3)
   - A25 ("Submit Review" hanging on step 3 while an assigned editor's account is disabled; Rule 13, Side effects)
+  - A26 (the acceptance emailed to nobody when the only assigned editor's account is disabled; Side effects)
   - OMP3 (the press's review-form refusal opening with a raw key; Fields)
   - OMP5 (a recommendation added to a press's step 3 making "Submit Review" fail and leaving the review half submitted; Fields step 3)
   - OPS1 (a home-made reviewer role landing on a page headed "undefined (0)" that lists nothing under an "Error" window; Purpose, scenario 17)
@@ -1221,6 +1223,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A22](#a22) | A reviewer uploading an HTML or XML file under "Reviewer Files" gets two error boxes, though the file is saved | 🐞 | low | — |
 | [A24](#a24) | A file the editor added to an unsubmitted review shows the reviewer an "Edit" and a "Delete" that refuse them | 🐞 | minor | — |
 | [A25](#a25) | A reviewer's "Submit Review" hangs on step 3 when an assigned editor has a disabled account, though the review goes in | 🐞 | medium · crash: server | issues (claude), 2026-12-30 — re-verified |
+| [A26](#a26) | A reviewer's acceptance is emailed to nobody when the only assigned editor's account is disabled | 🐞 | low | — |
 | [OMP3](#omp3) | {OMP} On a press, a review form refused for an unanswered required question shows the reviewer a raw text code | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP5](#omp5) | {OMP} A recommendation added to a press's step 3 makes "Submit Review" fail with no message and leaves the review half submitted | 🐞 | low · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [OPS1](#ops1) | {OPS} On a preprint server, a user given a "Reviewer"-level role lands after every sign-in on a page headed "undefined (0)" under an "Error" window | 🐞 | low · crash: script | issues (claude), 2026-10-02 — re-verified |
@@ -1714,11 +1717,22 @@ completed reviews. A manager can prevent it by enabling the account, or by
 removing the editor from the submission, which also needs the account
 enabled for a moment.
 
-Accepting and declining a request work on such a submission. An author's
+Accepting and declining a request work on such a submission, though the
+email about the answer can reach nobody ([A26](#a26)). An author's
 upload of revisions fails on the same mistake
 ([→ Review stage A16](U26-review-stage-and-rounds.md#a16)), and so does an
 author's "Submit" ([→ Submission wizard A34](U21-submission-wizard.md#a34)).
 Basis: probe, 2026-12-24; probe, 2026-12-30 (`main` and 3.5). <sup>[f-a25](#fn-a25)</sup>
+
+<a id="a26"></a>
+**A26 — A reviewer's acceptance is emailed to nobody when the only assigned editor's account is disabled** · 🐞 · low.
+A reviewer accepts a request on a submission whose only assigned editor has
+a disabled account. "Review accepted: …" goes to nobody. With no editor
+assigned at all the journal's (press's) principal contact gets it, and the
+same is expected here. The acceptance itself is recorded, and shows once
+somebody opens the submission. "Unable to Review", the email about a
+declined request, is sent by the same code.
+Basis: probe, 2026-12-30 (OMP `main` and 3.5). <sup>[f-a26](#fn-a26)</sup>
 
 ### OMP
 
@@ -3329,6 +3343,18 @@ reload; the editor's window still listed both files. No response of
 400 or more and no page error. The grid gives every row it lists the
 same actions (footnote h: `ReviewerReviewAttachmentsGridHandler`, ADD |
 DELETE | EDIT until the review is submitted).
+
+<a id="fn-a26"></a>
+**f-a26** — lib/pkp `ReviewerAction::getResponseEmail()` reads each assigned
+editor with `Repo::user()->get()`, which returns nothing for a disabled
+account. That nothing stays in the list, so the test for an empty list,
+which would add the principal contact, does not fire, and no recipient is
+left. Live-probed 2026-12-30, OMP `main` and `stable-3_5_0` (submission 17,
+its only editor disabled): neither that editor nor the press's contact got
+the email. Kept script:
+`shared/playwright/checks/issues/revisions-review-fail-disabled-editor/walk.js`.
+The decline, a journal, and the contact's email with no editor assigned
+were read in the code only.
 
 <a id="fn-a25"></a>
 **f-a25** — `PKPReviewerReviewStep3Form::execute()` stores the review,

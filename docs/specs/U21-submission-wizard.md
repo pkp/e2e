@@ -273,7 +273,9 @@ itself enforces before submission is Rule 13.
      manages the preprint's galleys, the files readers will get, through
      its own "Files" panel: "Add File" first asks for the galley's label,
      then the upload asks for the file's Preprint Component before
-     accepting the file [OPS1](#ops1). On a draft that already had a
+     accepting the file [OPS1](#ops1). Tab never stops on that upload
+     window's "Upload File", so an author without a mouse cannot add the
+     file ⚠ [→ Import & export A6](U63-import-export.md#a6). On a draft that already had a
      galley when the wizard was opened, a further galley's upload window
      stops on a blank "2. Review Details" step whose "Continue" cannot be
      pressed, with the "Add File" window still open behind it, and

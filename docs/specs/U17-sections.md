@@ -175,14 +175,18 @@ a journal. Fields in screen order: <sup>m</sup>
   with the last byte of its picture data's checksum changed, and its start,
   which gives the file's type and size, left intact) uploads like any
   picture, and "Save" then never answers: the window stays open with "Save"
-  greyed out, the series' other changes are saved, and a cover the series
-  already had turns into a broken picture ⚠ [OMP10](#omp10). In "Add
+  greyed out, the series' other changes are saved, apart from the ticks
+  changed under "Editorial Assignments" and "Categories", and a cover the
+  series already had turns into a broken picture ⚠ [OMP10](#omp10). A sound
+  WebP picture whose name ends in ".png" or ".jpg" does the same; one named
+  ".webp" is refused in the box with "File extension error.". In "Add
   Series" the series is made all the same, without a cover, and the table
   lists it only after a reload. The broken picture's "Delete" removes the
   cover, though its message says it failed [OMP11](#omp11).
-- **From the keyboard.** Tab never stops on "Upload File", so a cover
-  cannot be picked without a mouse
-  ⚠ [→ Import & export A6](U63-import-export.md#a6).
+- **From the keyboard.** Tab never stops on "Upload File"
+  ⚠ [→ Import & export A6](U63-import-export.md#a6). Enter in a one-line
+  text box such as "Prefix" opens the cover's file picker instead of saving
+  the series ⚠ [OMP13](#omp13).
 
 ## Rules & state
 
@@ -1341,6 +1345,8 @@ Left out of the scenarios above, by reason:
     "A series' cover")
   - OMP12 (a cover picked before a refused file, saved though the box shows
     none; Fields, "A series' cover")
+  - OMP13 (Enter in a text box opening the cover's file picker; Fields, "A
+    series' cover")
   - OMP8 (the path help ending in "Path"; Fields, "Path")
   - OMP4 (a series' "Categories" boxes feeding only the table's column;
     Fields, "Categories")
@@ -1458,6 +1464,7 @@ settles them on spec review.
 | [OMP10](#omp10) | A damaged PNG or a renamed WebP as a series' cover leaves "Save" hanging, with half of it saved | 🐞 | medium · crash: server | issues (claude), 2026-12-30 — re-verified |
 | [OMP11](#omp11) | A press manager deleting a series cover that is already gone gets a browser message with a raw code | 🐞 | low | issues (claude), 2026-11-03 — re-verified |
 | [OMP12](#omp12) | A series' cover picked before a refused file is saved, though the window shows none | 🐞 | minor | — |
+| [OMP13](#omp13) | Enter in a text box of a series' window opens the cover's file picker instead of saving | 🐞 | minor | — |
 | [OPS1](#ops1) | A preprint server with nothing posted shows a blank "Archives" page, with no message | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OPS2](#ops2) | Preprint server sections: the "Identify items posted in this section as a(n)" box has no examples and no effect | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OPS5](#ops5) | A typed "Archives" page number past the last page opens an empty page instead of "404 Not Found" | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
@@ -1847,6 +1854,14 @@ again, with no picture named, so "Save" should store no new cover. Instead
 it answers "Your changes have been saved." and the first picture becomes
 the cover, replacing the one the series had.
 Basis: probe, 2026-12-29. <sup>f-omp12</sup>
+
+<a id="omp13"></a>
+**OMP13 — Enter in a text box of a series' window opens the cover's file picker instead of saving** · 🐞 · minor.
+A press manager types in a one-line box of "Add Series" or "Edit", such as
+"Prefix", and presses Enter, expecting "Save". The computer's file picker
+for "Cover Image" opens instead, and a picture chosen there is uploaded.
+Closing the picker leaves the window as it was, and "Save" still works.
+Basis: probe, 2026-12-30 (`main` and 3.5). <sup>f-omp13</sup>
 
 ### OPS
 
@@ -2241,6 +2256,9 @@ Issue report: [pkp-e2e#952](https://github.com/pkp/e2e/issues/952) ([docs/issues
 **f-omp11** — fn m: the cover's "Delete" posts to OMP `SeriesGridHandler::deleteImage()`. It answers `JSONMessage(false, __('manager.categories.form.removeCoverImageOnDifferentContextNowAllowed'))` when the series no longer exists or belongs to another press (the second case needs a request built by hand with another press's series and was read, not driven), and `…removeCoverImageFileNotFound` when the series has no cover, a check omp `fd4ea260c` "pkp/pkp-lib#13631 fix handling of series cover image deletions (#2528)" (2026-10-29) added. It gives the same refusal when `ContextFileManager::deleteByPath()` returns false for either file (since omp `7901cde3d`, pkp/pkp-lib#6002, 2025-10-31); that check runs after `setImage([])` and `Repo::section()->edit()`, so the record is already cleared when it refuses, and on OMP10's broken picture the failed save had already deleted the files (note f-omp10). The legacy `Handler.handleJson()` shows a refused answer's `content` with `alert()`. Neither key is in pkp-lib `main`'s `locale/en/manager.po` or `locale/fr_CA/manager.po`. `stable-3_5_0`'s define them through pkp-lib `189a812293` and `20a70e8ee1` (pkp/pkp-lib#6002, `stable-3_5_0` only; corrected 2026-11-03 from the OMP11 report's trace), which `main` does not contain: "The cover image and thumbnail files could not be found. They may have already been deleted. Try reloading the page." and, a category's text on a series' window, "The category does not exist or belongs to a different context. Please ensure you are working with the correct context and try again." (code read; 3.5 not driven). Translation merges from `stable-3_5_0` brought both keys into 19 of `main`'s languages (ar, bg, cs, da, de, el, eu, fr, hy, ky, mk, nb_NO, pt, pt_BR, ru, sl, sr_Latn, tr, uk; `git grep` of lib/pkp's `locale/`, none commented out), so a user in one of those reads a sentence there (code read). Live-probed 2026-11-03 (Fields "Cover Image"), OMP `main` (omp `828150a8f`, lib/pkp `1ae711024a`), the default dataset as `rvaca` (Press manager), two runs, on series each run added with a 2×3 PNG cover. Control: with the series' "Edit" open in two tabs, "Delete" and "Cancel" in tab A kept the picture; "Delete" and "OK" answered `{"status":true,…"events":[{"name":"fileDeleted"}]}`, the picture and the link went at once, the window stayed open, and the stored `image` read `[]`. The cover gone: tab B, still showing the picture, "Delete", "OK" posted `{press}/$$$call$$$/grid/settings/series/series-grid/delete-image?seriesId={id}`, answered 200 `{"status":false,"content":"##manager.categories.form.removeCoverImageFileNotFound##",…}`, and the browser alert read that code; the "Confirm" window stayed open, "OK" and "Cancel" enabled, a spinner beside "Cancel", until "Cancel"; the window kept "Current Image" and "Delete"; after "Cancel" and a reload "Edit" showed only the uploader, and the series' page no picture. The series gone (deleted from the table in tab A): the same in tab B with `…removeCoverImageOnDifferentContextNowAllowed`, and after a reload no row. The broken picture (note f-omp10, the damaged PNG saved over a sound cover, the picture of no width, the thumbnail address answering an empty `text/html`): "Delete", "OK" gave the alert `##manager.categories.form.removeCoverImageFileNotFound##` and the same open "Confirm" window, the window kept the broken picture, the stored `image` read `[]`, and after a reload "Edit" showed only the uploader and the series' page no picture. Kept script: `shared/playwright/checks/U17/I03C/i03c.js` (`PART=stale`, `PART=gone`, `PART=broken`). Driven again 2026-12-29, `main`, two runs (the tips in note td19; kept script `shared/playwright/checks/U17/I1229/i1229.js`, `PART=cover`): OMP, the cover gone: the same browser message, the "Confirm" window left open with "OK" and "Cancel"; Escape closed it alone, the series window behind it still showing the picture and "Delete", with no question.
 Upstream: `pkp/pkp-lib#13635` (open, no PR) reports the same raw codes on `main` in English (found by the issue report, 2026-11-03).
 Issue report: [pkp-e2e#1082](https://github.com/pkp/e2e/issues/1082) ([docs/issues/U17-OMP11-series-cover-delete-raw-code.md](../issues/U17-OMP11-series-cover-delete-raw-code.md)).
+
+<a id="fn-f-omp13"></a>
+**f-omp13** — The browser answers Enter in a text box by pressing the form's first submit button, and that is "Upload File": `fileUploadContainer.tpl`'s button has no `type`, so it counts as one. Live-probed 2026-12-30, OMP `main` and `stable-3_5_0`, as `rvaca`: Enter in "Prefix" opened one file picker and the chosen picture went up. Kept script: `shared/playwright/checks/issues/upload-file-out-of-keyboard-reach/walk.js` (group `series`). The other forms with the same box beside a one-line text box were read in the code only.
 
 <a id="fn-f-omp12"></a>
 **f-omp12** — Live-probed 2026-12-29 (Fields, "A series' cover"), OMP `main`, two runs (note td19, `PART=cover`), on a series without a cover and on one with: a sound 2-pixel-wide PNG uploaded (the box read its name and "Change File"), then a GIF given to the same box: nothing sent, the box read "File extension error." and "Upload File"; "Save" answered 200 with "Your changes have been saved.", and the reopened window and the series' page showed the PNG as the cover on both. The control, the GIF alone: no cover. `FileUploadFormHandler.handleUploadResponse()` puts the uploaded file's number in the form's hidden `temporaryFileId`, and `UploaderHandler.handleError()` shows the message and leaves that number (code read). On 3.5 the category window has the same fault (its *Categories* A34).
