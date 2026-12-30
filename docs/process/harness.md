@@ -1426,8 +1426,9 @@ other slots run beside it).
   (`-f php_version=` and `-f database=`: `pgsql`, `mysql` or
   `mariadb`), from any branch and with every other option. Its jobs
   are named `e2e (<app>, php 8.2, mysql) n/3` and its artifacts end in
-  `-php8.2-mysql`; a red MySQL or MariaDB job prints the server's log,
-  with every deadlock, in the step "Database log".
+  `-php8.2-mysql`; a MySQL or MariaDB job, green or red, prints every
+  deadlock with both its sides in the step "Database log", and a red
+  one the end of the server's log too.
 - `.github/workflows/run-app.yml` is the reusable job. Each app repo's
   `e2e-tests.yml` calls it on every push and PR with `app_ref` set to the
   commit under test; it runs this repo's `main` unless `e2e_ref` is given.

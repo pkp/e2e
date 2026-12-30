@@ -284,7 +284,7 @@ jobs:
           DB: ${{ inputs.app }}_test
         run: |
           # Every deadlock goes to the server's log with both sides; the
-          # "Database log" step prints it when the job fails.
+          # "Database log" step prints it, on green jobs too.
           docker run -d --name testdb -p 3306:3306 -e MYSQL_ROOT_PASSWORD=root "$IMAGE" --innodb-print-all-deadlocks=ON
           # The image's first start runs a server without networking, so an
           # answer over TCP is the real one.
@@ -461,14 +461,21 @@ jobs:
           kill $cores_pid 2>/dev/null || true; node bin/ci-cores.js "$PKP_E2E_CORE_DIR" $logs/cores || true
           exit $rc
 
-      - name: Database log (MySQL or MariaDB, red jobs)
-        if: failure() && inputs.database != 'pgsql'
+      - name: Database log (MySQL or MariaDB)
+        if: ${{ !cancelled() && inputs.database != 'pgsql' }}
         # Every deadlock dump whole (both sides, from "deadlock detected" to
-        # "WE ROLL BACK"; a plain tail cut the first side), then the log's end.
+        # "WE ROLL BACK"; a plain tail cut the first side), green jobs
+        # included: a test green on its retry leaves the job green, and the
+        # dump is the only record of the other side. A red job also gets the
+        # log's end.
+        env:
+          JOB_STATUS: ${{ job.status }}
         run: |
           docker logs testdb 2>&1 | awk '/deadlock detected/ {p = 1} p {print} /WE ROLL BACK/ {p = 0}'
-          echo '--- the log'"'"'s last 100 lines'
-          docker logs testdb 2>&1 | tail -100
+          if [ "$JOB_STATUS" = failure ]; then
+            echo '--- the log'"'"'s last 100 lines'
+            docker logs testdb 2>&1 | tail -100
+          fi
 
       # Every server death of the job, green jobs included (a replayed or
       # retried request hides it from the test results): one log line each
