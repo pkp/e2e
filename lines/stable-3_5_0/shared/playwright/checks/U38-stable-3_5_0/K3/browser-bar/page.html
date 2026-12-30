@@ -1,0 +1,3 @@
+<!doctype html><title>t</title><body style="margin:0"><textarea id=a style="position:absolute;left:100px;top:100px;width:400px;height:200px"></textarea>
+<script>window.ev=[];for(const k of ['focus','blur','change'])a.addEventListener(k,()=>ev.push(k));addEventListener('blur',()=>ev.push('window blur'));
+a.addEventListener('change',()=>{onbeforeunload=(e)=>{e.preventDefault();e.returnValue='x';return 'x'}});</script>
