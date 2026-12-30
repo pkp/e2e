@@ -293,8 +293,8 @@ edit." and each participant's assignment, described by
 
 Scenarios 1–3 run on the seeded journal with ready accounts and scratch
 submissions; scenarios 4–9 run on scratch journals with throwaway
-accounts, because each needs a setting at its other end or changes one.
-The accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
+accounts. The accounts, passwords and tooling recipe are in the footnote.
+<sup>s</sup>
 
 1. **Maintain the reference list**
 
@@ -304,658 +304,437 @@ The accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
    - **"References"**: open the submission's workflow, then its
      Publication area, then "References": the page is headed
      "Publication: References" ("Preprint: References" on a preprint
-     server) and shows, top to bottom, the "Add" box labelled
-     "References" with its **Add** button, a "Delete all references"
-     link, and a table titled "Structured References" with the line "The
-     above references have been organised here in a structured format."
-     and the search box "Search references here" above it (Rule 3).
-   - **An empty Add**: press **Add** with the box empty: "This field is
-     required." appears, nothing is added, and **Add** stays grayed out
-     until something is typed in the box ([Fields & validation](#fields)).
-   - **Several lines at once**: type four lines into the box: "Alpha
-     study 2020" with two spaces between each pair of words, an empty
-     line, "Beta trial 2021" with two spaces before and after it, and
-     "Gamma report 2022"; press **Add**: the box empties, "Saved" shows
-     beside **Add**, and the table lists "Alpha study 2020", "Beta trial
-     2021" and "Gamma report 2022", in that order and with single spaces
-     (Rule 5).
-   - **Edit**: open the "More Actions" ("…") menu of "Alpha study 2020":
-     it offers "Edit" and "Delete"; press "Edit": the "Edit citation"
-     panel holds one box, "Edit Raw Citation", with the reference's text.
-     Clear the box and press "Save": "This is not a valid string." and
-     "This field is required." show under the box and "Please correct one
-     error." at the foot, the panel stays open and the row keeps its
-     text. Type "Alpha study 2020, revised" and press "Save": the panel
-     closes and the row reads "Alpha study 2020, revised" (Rules 4, 6;
-     [Fields & validation](#fields)).
-   - **Search**: type "BETA" in "Search references here": the table does
-     not change until you press Enter; then it lists "Beta trial 2021"
-     alone. Press the box's "Clear search phrase" (×): all three rows are
-     back (Rule 8).
-   - **The Author's read-only page** (journal, press): the submission's
-     Author: open the same page of their own submission: the three rows
-     are listed, **Add** and "Delete all references" are grayed out, and
-     the rows carry no "…" menu; type
-     "Delta paper 2023" in the "Add" box: the box takes it, but **Add**
-     stays grayed out; type "gamma" in the search box and press Enter:
-     the table lists "Gamma report 2022" alone (Rule 9).
-   - **Delete**: Journal Manager: choose "…" › "Delete" on "Gamma report
-     2022": a confirmation headed "Delete" asks "Are you sure you wish to
-     delete this item? This action cannot be undone."; press "Cancel":
-     the row stays; delete it again and press "OK": the row is gone
-     (Rule 7).
-   - **Delete all references**: press "Delete all references": a
-     confirmation headed "Delete all references" reads "This will remove
-     all references currently listed. You'll need to re-enter and process
-     your citations again if you continue."; press "OK": the table reads
-     "The citations list is empty, please add citations above." (Rules 3,
-     7).
-   - **Nothing else happens**: the submission's Activity Log gained no
-     line from these adds, edits and deletes, and no email about them
-     reached the mail catcher (Side effects).
-   - **Control**: before the first add, the table read "The citations
-     list is empty, please add citations above." (Rule 3). <sup>s</sup>
+     server) and holds the "References" box, empty and with no required
+     mark, with the help text "Enter each reference on a new line so that
+     they can be extracted and recorded separately.", and the **Save**
+     button (Rule 3; [Fields & validation](#fields)).
+   - **Several lines at once**: type six lines into the box: "Alpha study
+     2020" with two spaces between each pair of words, an empty line,
+     "Beta trial 2021" with two spaces before and after it, "Gamma report
+     2022", "Beta trial 2021" and `Delta notes C:\data`; press **Save**:
+     "Saving" and then "Saved" show beside the button, and the box reads
+     "Alpha study 2020", "Beta trial 2021", "Gamma report 2022", "Beta
+     trial 2021" and "Delta notes C:data", one per line in that order,
+     with single spaces, no empty line and no backslash (Rule 4).
+   - **Change, move, remove and add**: in the box, change "Alpha study
+     2020" to "Alpha study 2020, revised", move "Gamma report 2022" up to
+     the first line, delete the second "Beta trial 2021" and the "Delta
+     notes C:data" line, and type "Epsilon note 2024" on a new last line;
+     press **Save**: once "Saved" shows, open "Title & Abstract" in the
+     side menu and then "References" again: the box reads "Gamma report
+     2022", "Alpha study 2020, revised", "Beta trial 2021" and "Epsilon
+     note 2024", in that order (Rule 5).
+   - **A "Save" with nothing changed**: press **Save** once more: "Saved"
+     shows and the box still reads the same four lines (Rule 4).
+   - **Text typed and not saved**: type "Zeta draft 2025" on a new last
+     line and, without pressing **Save**, open "Title & Abstract" in the
+     side menu: nothing is asked; open "References" again: the box holds
+     the four lines and no "Zeta draft 2025". Type it again, close the
+     workflow screen and open the submission's "References" page again:
+     the same four lines ([Fields & validation](#fields), last
+     paragraph).
+   - **The Author's read-only page** {OJS OMP}: the submission's Author:
+     open the same page of their own submission: the box holds the four
+     lines and **Save** is grayed out; type "Zeta draft 2025" on a new
+     line: the box takes it, but **Save** stays grayed out (Rule 7).
+   - **Emptying the box**: Journal Manager: open the page again, delete
+     all the text in the box and press **Save**: no confirmation is
+     asked, and "Saved" shows; open "Title & Abstract" and then
+     "References" again: the box is empty (Rule 5).
+   - **The Activity Log**: press "Activity Log" in the workflow's header:
+     "History" holds four "Submission metadata updated" lines under the
+     Journal Manager's name, one for each press of **Save**, the one that
+     changed nothing included, and none of them says what changed (Side
+     effects bullet 1;
+     [→ the "User" column](U38-submission-activity-log-and-notes.md#user-column)).
+     No email about the references reached the mail catcher (Side effects
+     bullet 2).
+   - **Control**: before the first **Save** the box was empty, and
+     "Zeta draft 2025", typed but never saved, was in it at no later
+     opening of the page (Rule 3; [Fields & validation](#fields)).
+     <sup>s</sup>
 
 2. **Type references while submitting**
 
    Given: Author, on the seeded journal, which asks for references
-   during submission, with the Author's own unfinished submission
-   carrying its file.
+   during submission, with two unfinished submissions of the Author's own,
+   each carrying its file; a Section Editor is assigned to the second.
 
-   - **The "Details" step**: open the unfinished submission and go on to
-     its "Details" step: after the title, keywords and abstract comes the
+   - **The "Details" step**: open the first unfinished submission: its
+     "Details" step shows, after the title, keywords and abstract, the
      "References" box, with the help text "Enter each reference on a new
      line so that they can be extracted and recorded separately." and no
-     required mark (Rule 16; [Fields & validation](#fields)).
+     required mark; "Details" is the wizard's first step and has no "Back"
+     (Rule 8; [Fields & validation](#fields)).
    - **An empty box on "Review"**: leave the box empty and press
      "Continue" on each step until "Review": its "Details" section shows
-     "None provided" under "References" (Rule 16).
+     "None provided" under "References" (Rule 8).
    - **A repeated line**: open "Details" again from the step rail, type
      "Beta trial 2021", "Alpha study 2020" and "Beta trial 2021" on three
-     lines and press "Continue", which saves the step at once (Rule 16).
+     lines and press "Continue", which saves the step at once (Rule 8).
    - **On "Review"**: press "Continue" on each following step until
      "Review": its "Details" section lists under "References" "Beta trial
      2021", "Alpha study 2020" and "Beta trial 2021", one per line, the
-     repeated line kept (Rule 16).
+     repeated line kept (Rules 4, 8).
    - **"Save for Later"**: open "Details" from the step rail, add a
      fourth line, "Delta paper 2023", and press the footer's "Save for
      Later": the "Saved for Later" screen shows. Open the unfinished
-     submission again and press "Continue" on each step until "Review":
-     its "Details" section lists the four lines under "References",
-     "Delta paper 2023" last (Rule 16).
-   - **The footer's "Back"**: open "Details" from the step rail, replace
-     "Delta paper 2023" with "Epsilon note 2024" and press the footer's
-     "Back": "Upload Files" shows. Press "Review" in the step rail: its
-     "Details" section lists "Epsilon note 2024" last under "References"
-     (Rule 16).
+     submission again: the wizard opens on "Review", the furthest step it
+     had reached ([→ Submission wizard](U21-submission-wizard.md), its
+     Rule 6a), whose "Details" section lists the four lines under
+     "References", "Delta paper 2023" last (Rule 8).
    - **The step rail to "Review"**: open "Details" from the step rail,
-     replace "Epsilon note 2024" with a line of three spaces and press
-     "Review" in the step rail: its "Details" section lists "Beta trial
-     2021", "Alpha study 2020" and "Beta trial 2021" under "References"
-     and nothing for the line of spaces; complete the submission with
-     "Submit" › "Submit" (Rule 16).
+     replace "Delta paper 2023" with "Epsilon note 2024", typed with three
+     spaces between each pair of words, and press "Review" in the step
+     rail: its "Details" section lists "Epsilon note 2024" last under
+     "References", with single spaces. Open "Details" from the step rail:
+     the box still shows the line with its three spaces, as typed. Press
+     "Review" in the step rail again and complete the submission with
+     "Submit" › "Submit" (Rule 8).
    - **The Journal Manager's list**: Journal Manager: open the new
      submission's workflow, then its Publication area, then
-     "References": the rows read "Beta trial 2021", "Alpha study 2020"
-     and "Beta trial 2021", in that order (Rules 1, 16).
-   - **Control**: the Journal Manager's table holds those three rows and
-     no other: the empty box saved on the way to the first "Review"
-     added no reference (Rule 16). <sup>s</sup>
+     "References": the box reads "Beta trial 2021", "Alpha study 2020",
+     "Beta trial 2021" and "Epsilon note 2024", one per line in that
+     order (Rules 1, 8).
+   - **The Journal Manager in the wizard**: Journal Manager: press
+     "Complete submission" in the second unfinished submission's row on
+     the dashboard: the wizard opens; on "Details", within a minute of its
+     opening, before the wizard saves by itself, replace the abstract with
+     "A study of tides.", type "Gamma report 2022" in the References box
+     and press "Continue". Open "Details" from the step rail and,
+     changing nothing, press "Continue" (Actors row 3; Rule 8).
+   - **The Section Editor in the wizard**: the assigned Section Editor:
+     open the same unfinished submission's wizard: the References box on
+     "Details" holds "Gamma report 2022"; within a minute again, add "Delta
+     paper 2023" on a second line and press "Continue" (Actors row 3; Rule 8).
+   - **The second submission's Activity Log**: Author: open the second
+     unfinished submission, go on to "Review", whose "Details" section
+     lists "Gamma report 2022" and "Delta paper 2023" under "References",
+     and complete it with "Submit" › "Submit". Journal Manager: open its
+     workflow and press "Activity Log": "History" holds two "Submission
+     metadata updated" lines under the Journal Manager's name, for the
+     abstract and the references changed together, with none added for
+     leaving "Details" unchanged, and one under the Section Editor's name
+     (Side effects bullet 1;
+     [→ the "User" column](U38-submission-activity-log-and-notes.md#user-column)).
+   - **Control**: the Journal Manager's "References" page of the first
+     submission holds the four lines above and no other: the empty box on the
+     way to the first "Review" added no reference, and "Delta paper 2023"
+     went when it was replaced (Rules 4, 5). <sup>s</sup>
 
 3. **Read a published item's references**
 
-   Given: Reader, on the seeded journal, with a published scratch
-   submission whose references are "Zulu report 2019" and "Alpha study
-   2020 https://example.org/alpha", in that order, a second published
-   scratch submission with no references, and a third whose references
-   are "Kappa survey 2018 https://example.org/kappa." and "Quote study
-   2013 https://example.org/a"b".
+   Given: Reader, on the seeded journal, with four published scratch
+   submissions: the first has the references "Zulu report 2019" and
+   "Alpha study 2020 https://example.org/alpha", in that order; the second
+   has none; the third and the fourth have the references that the bullets
+   below quote as they were typed; and the Journal Manager.
 
    - **The "References" block**: open the first item's landing page (an
      article's page; on a press the catalog's book page, on a preprint
      server the preprint's page): a "References" block lists "Zulu report
      2019" and then "Alpha study 2020 https://example.org/alpha", one
-     paragraph each, in list order (Rule 27).
+     paragraph each, in list order (Rule 10).
    - **The linked address**: "https://example.org/alpha" is a link, and
-     it opens in a new tab (Rule 27).
+     it opens in the same tab (Rule 10a).
    - **An address followed by a full stop**: open the third item's
      landing page: "Kappa survey 2018 https://example.org/kappa." shows
      as written, and its link covers "https://example.org/kappa" without
-     the full stop and opens "https://example.org/kappa" (Rule 27a).
-   - **An address with a double quote**: on the same page, "Quote study
-     2013 https://example.org/a"b" shows whole, and its link opens
-     "https://example.org/a" in a new tab (Rule 27a).
+     the full stop and opens "https://example.org/kappa" (Rule 10a).
+   - **An address followed by a question mark**: on the same page, "Mu
+     letter 2012 https://example.org/why? yes" shows as written, and its
+     link opens "https://example.org/why?", the question mark included
+     (Rule 10a).
+   - **An address with a double quote, and one with an apostrophe**: on
+     the same page, `Quote study 2013 https://example.org/a"b` shows
+     whole, and its link opens "https://example.org/a"; "Lambda note 2011
+     https://example.org/kilo's-page" shows as written, and its link opens
+     "https://example.org/kilo's-page" whole (Rule 10a).
+   - **Addresses that stay plain text**: on the same page, "Nu report 2014
+     HTTPS://example.org/up" and "Xi report 2015 https://exämple.org/x"
+     show as written, with no link (Rule 10a).
+   - **HTML in a reference**: open the fourth item's landing page:
+     `Omicron review 2016, <em>Nature</em>` shows "Nature" in italics and
+     no tag; `Rho <span>study</span> of H<sub>2</sub>O 2017` shows "Rho
+     study of H2O 2017", its 2 lowered; and
+     `<script>var k2=1;</script>Script report 2018` shows "Script report
+     2018" alone (Rule 10b).
+   - **A reference's own link**: on the same page,
+     `See <a href="https://example.org/one">one</a> and https://example.org/two`
+     shows "See one and https://example.org/two": "one" is a link that
+     opens "https://example.org/one", and "https://example.org/two" is
+     plain text (Rule 10b).
+   - **The tags in the workflow**: Journal Manager: open the fourth item's
+     workflow, then its Publication area, then "References": the box shows
+     the four references with their tags as typed (Rule 10b).
+   - **A reference added after publication**: Journal Manager: open the
+     first item's "References" page: above the box a line reads "Warning:
+     This version has been published. Editing it may impact the published
+     content."; type "Beta trial 2021" on a new last line and press
+     **Save**: "Saved" shows. Reader: load the first item's landing page
+     again: its "References" block lists "Beta trial 2021" third (Rules 3,
+     10).
    - **Control**: the second item's page has no "References" block at
-     all: no "References" heading and no reference text (Rule 27).
+     all: no "References" heading and no reference text (Rule 10).
      <sup>s</sup>
 
 4. **The journal's References setting**
 
    Given: Journal Manager and an Author, on a scratch journal at the
    install defaults, with a published scratch submission whose one
-   reference is "Alpha study 2020", the Author's own unfinished
-   submission carrying its file, and a submitted scratch submission whose
-   one reference, typed in the wizard's References box, is "Alpha study
-   2020. https://doi.org/10.1234/abcd".
+   reference is "Alpha study 2020" and the Author's own unfinished
+   submission carrying its file; {OJS OMP} an Editor and a Production
+   Editor of the journal.
 
    - **"Do not request…"**: open Settings › Workflow › Submission ›
      "Metadata"; under "References" the box "Enable references metadata"
      is ticked with "Ask the author to provide references during
      submission." chosen; choose "Do not request references from the
      author during submission." and save. Author: open the unfinished
-     submission and go on to its "Details" step: it has no References
-     box. Journal Manager: the published submission's Publication area
-     still lists "References" (Rule 2; Settings bullet 1).
+     submission: its "Details" step has no References box. Journal
+     Manager: the published submission's Publication area still lists
+     "References" (Rule 2; Settings bullet 1).
    - **Switched off**: on the same screen untick "Enable references
-     metadata": the "References Metadata Lookup" box disappears; save.
-     The published submission's Publication area lists no "References"
-     entry. Author: the unfinished submission's "Details" step still has
-     no References box. Open the published item's landing page (an
-     article's page; on a press the catalog's book page, on a preprint
-     server the preprint's page): its "References" block still lists
-     "Alpha study 2020" (Rules 2, 27; Settings bullets 1, 2).
+     metadata" and save. The published submission's Publication area
+     lists no "References" entry. Author: the unfinished submission's
+     "Details" step still has no References box. Open the published
+     item's landing page (an article's page; on a press the catalog's
+     book page, on a preprint server the preprint's page): its
+     "References" block still lists "Alpha study 2020" (Rules 2, 10;
+     Settings bullet 1).
    - **"Require…"**: tick "Enable references metadata" again, choose
      "Require the author to provide references before accepting their
-     submission." and save. Author: open the unfinished submission again
-     and go on to its "Details" step: the References box is marked
-     required. Leave it empty and press "Continue" on each step until
-     "Review": once "Checking your submission" has gone, its "Details"
-     section shows "None provided" under "References", "This field is
-     required." stands above "References", and "Submit" is grayed out
-     (Rule 16; Settings bullet 1).
-   - **The box filled**: open "Details" from the step rail, type "Gamma
-     report 2022" in the References box, press "Continue" on each step
-     until "Review", then "Submit" › "Submit": the submission completes.
-     Journal Manager: the new submission's "References" page lists "Gamma
-     report 2022" (Rule 16).
-   - **References added with lookup off**: Journal Manager: open the
-     workflow of the submission whose reference is "Alpha study 2020.
-     https://doi.org/10.1234/abcd", then its Publication area, then
-     "References"; type these twelve lines (Bravo to Lima, with Quote
-     after Hotel) in the "Add" box and press
-     **Add**: "Bravo letter 2019 (doi:10.1234/bravo).", "Charlie note
-     2018, doi:10.1234/charlie, p. 4", "Delta paper 2017
-     https://dx.doi.org/10.1234/delta", "Echo report 2016
-     hdl:10419/12345. Accessed 2020-01-01.", "Foxtrot thesis 2015
-     urn:nbn:de:1234-5678, 2015.", "Golf data 2014
-     http://example.org/set/", "Hotel preprint 2021 arxiv:2101.12345v2",
-     `Quote study 2013 https://example.org/a"b`,
-     "India letter 2010 [doi:10.1234/india].", "Juliet study 2009
-     https://doi.org/10.1002/%28SICI%291097-0258", "Kilo trial 2008
-     https://doi.org/10.1002%2Fsim.4780" and "Lima article 1963
-     https://doi.org/10.1175/1520-0469(1963)020%3C0130:DNF%3E2.0.CO;2".
-     The table lists "Alpha study 2020. https://doi.org/10.1234/abcd" and
-     the twelve new references after it, in the order typed, each row
-     showing its text (Rules 4, 5).
-   - **Lookup switched on**: on Settings › Workflow › Submission ›
-     "Metadata" tick "Enable references structuring and metadata lookup"
-     and save. Open that submission's "References" page again:
-     no "Processing references" box stands under the "Add" box, since no
-     lookup was asked for any of its references (Rule 13). The row of
-     "Alpha study 2020. https://doi.org/10.1234/abcd" shows the DOI
-     "10.1234/abcd" as a link opening doi.org, and its "Edit" shows
-     "10.1234/abcd" in "DOI" (Rule 17).
-   - **Identifiers read from the text**: open the "Edit" of each of the
-     twelve rows added in turn and close it with "Close": Bravo's "DOI"
-     holds "10.1234/bravo",
-     Charlie's "DOI" "10.1234/charlie", Delta's "DOI" "10.1234/delta",
-     Echo's "Handle" "10419/12345", Foxtrot's "URN"
-     "urn:nbn:de:1234-5678" with no comma, Golf's "URL"
-     "http://example.org/set/" as written, Hotel's "Arxiv"
-     "2101.12345v2", Quote's "URL" "https://example.org/a", India's
-     "DOI" "10.1234/india" with no bracket, Juliet's "DOI"
-     "10.1002/(SICI)1097-0258" and Kilo's "DOI" "10.1002/sim.4780",
-     each with "URL" empty, and Lima's "DOI"
-     "10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2", its "%3C" and
-     "%3E" read as "<" and ">". The
-     rows link those DOIs, the handle, the arXiv ID and Golf's and
-     Quote's web addresses, Quote's link opening "https://example.org/a",
-     Juliet's and Kilo's rows link no web address, and Foxtrot's row shows
-     "urn: urn:nbn:de:1234-5678" as plain text (Rules 11 step 1, 12,
-     17).
-   - **"Add" with lookup on**: type "Mike memo 2011" and "November
-     review 2012" on two lines in the "Add" box and press **Add**: a box
-     under the "Add" box reads "Processing references - 0/2", counting
-     the two references just added and none of the thirteen before them
-     (Rule 13).
+     submission." and save. The published submission's Publication area
+     lists "References" again, and its box holds "Alpha study 2020" (Rule
+     2). Author: open the unfinished submission again: on its "Details"
+     step the References box is marked required. Leave it empty and press
+     "Continue" on each step until "Review": once "Checking your
+     submission" has gone, its "Details" section shows "None provided"
+     under "References", "This field is required." stands above
+     "References", and "Submit" is grayed out (Rule 8; Settings bullet 1).
+   - **The refused box**: open "Details" from the step rail: "This field
+     is required." shows under the References box [A24](#a24) (Rule 8).
+   - **The box filled**: type "Gamma report 2022" in the References box,
+     press "Continue" on each step until "Review", then "Submit" ›
+     "Submit": the submission completes. Journal Manager: the new
+     submission's "References" page holds "Gamma report 2022" (Rule 8).
+   - **The workflow's page at "Require…"**: on that page the box has no
+     required mark; delete its text and press **Save**: "Saved" shows and
+     the box is empty (Rule 5; [Fields & validation](#fields); Settings
+     bullet 1).
+   - **An Editor and a Production Editor save the setting** {OJS OMP}:
+     Editor: open Settings › Workflow › Submission › "Metadata", choose
+     "Do not request references from the author during submission." under
+     "References" and save; reload the page: it is still chosen.
+     Production Editor: open the same screen, choose "Ask the author to
+     provide references during submission." and save; reload the page: it
+     is still chosen (Actors row 6).
    - **Control**: before the first change, the Author's "Details" step
      showed the References box with no required mark, and the published
-     submission's Publication area listed "References" (Rules 2, 16).
+     submission's Publication area listed "References" (Rules 2, 8).
      <sup>s</sup>
 
-5. **Metadata lookup switched on**
+5. **No metadata lookup: a reference is its text alone**
 
-   Given: Journal Manager, on a scratch journal with "References Metadata
-   Lookup" switched on, with a scratch submission whose one reference is
-   "Alpha study 2020" and a second whose one reference, "Delta paper
-   2023", has had its lookup fail for good.
+   Given: Journal Manager, on a scratch journal at the install defaults,
+   with a submitted scratch submission whose one reference, typed in the
+   wizard's References box, is "Alpha study 2020.
+   https://doi.org/10.1234/abcd".
 
-   - **The page with lookup on**: open the submission's workflow, then
-     its Publication area, then "References": above the "Add" box stand
-     the heading "Structured References" and the text "Structuring and
-     Metadata Lookup is enabled for this Journal. The system will process
-     your references and retrieve DOIs and other metadata from external
-     sources. This may take some time, but you can continue working on
-     your submission and return to this page later to view the updated
-     structured citations." (on a press or a preprint server, check only
-     that it opens "Structuring and Metadata Lookup is enabled";
-     [A4](#a4) records the rest); "Reprocess all references" stands
-     beside "Delete all references", and "Expand All" heads the table's
-     second column (Rule 10). A box under the "Add" box reads "Processing
-     references - 0/1": the reference came in with lookup on, so its
-     lookup is under way, and on a test install no lookup service answers
-     and the retries outlast the scenario by hours (Rules 11, 13).
-   - **"Expand All" with nothing structured**: press "Expand All": it
-     reads "Collapse All"; press it again: "Expand All"; nothing else on
-     the page changes (Rule 10).
-   - **A plain row**: the row shows "Alpha study 2020", and its "…" menu
-     offers "Edit", "Delete" and "Reprocess" (Rules 4, 12, 15).
-   - **An empty "Edit Raw Citation"**: press "Edit": the "Edit citation"
-     panel shows the structured form, its "Edit Raw Citation" box marked
-     "* Required"; clear that box and press "Save": "This field is
-     required." shows under it and the panel stays open; press the
-     panel's "Close": the row still reads "Alpha study 2020"
-     ([Fields & validation](#fields)).
-   - **Structured by hand**: press "Edit" again; type "10.1234/abcd" in
-     "DOI", "Alpha study" in "Title", "Journal of Tests" in "Source Name"
-     and "12" in "Volume"; under "Author Information" press "Add" and
-     type "Ada" as Given Name and "Lovelace" as Family Name; press "Save":
-     the panel closes, the row shows the DOI "10.1234/abcd" as a link
-     opening doi.org, then the title "Alpha study" with an expander, and
-     its "…" menu no longer offers "Reprocess". A box under the "Add" box
-     reads "Processing references - 0/1" (no lookup finishes on a test
-     install) (Rules 11–15).
-   - **The details**: click the row's expander: the details show
-     "Lovelace Ada", "Journal of Tests", "Volume: 12" and the reference's
-     own text "Alpha study 2020" in small print (Rule 12).
-   - **Only the text edited**: press "Edit", change "Edit Raw Citation"
-     to "Alpha study 2020, revised" and press "Save": the row still shows
-     the DOI link and the title "Alpha study", and its details now show
-     "Alpha study 2020, revised" in small print (Rule 14).
-   - **"Arxiv" in its three forms**: press "Edit", type "2101.12345v2"
-     in "Arxiv" and press "Save": the row shows the arXiv ID
-     "2101.12345v2" as a link; press "Edit" again: "Arxiv" holds
-     "2101.12345v2". Replace it with "arxiv:2101.12345v2" and save, then
-     with "https://arxiv.org/abs/2101.12345v2" and save: each time the
-     reopened "Edit" holds "2101.12345v2" (Rule 12;
-     [Fields & validation](#fields)).
-   - **An author's ORCID iD**: press "Edit"; in the "Lovelace" row under
-     "Author Information" type "https://example.com/0000-0002-1825-0097"
-     in "ORCID iD" and press "Save": "The ORCID iD you specified is
-     invalid. Please include the full URI (e.g.
-     "https://orcid.org/0000-0002-1825-0097")." shows under that box and
-     the panel stays open. Replace it with "javascript:alert(1)" and
-     press "Save": the same message. Press "Close": the row's details
-     list "Lovelace Ada" with no ORCID link. Press "Edit" again, type
-     "https://orcid.org/0000-0002-1825-0097" in Ada's "ORCID iD", press
-     "Add" under "Author Information" twice, and type "Charles",
-     "Babbage" and "https://sandbox.orcid.org/0000-0002-1825-0097" in the
-     first new row and "Mary" and "Somerville" in the second, leaving its
-     "ORCID iD" empty; press "Save": the panel closes, and the row's
-     details list "Lovelace Ada" and "Babbage Charles", each with an
-     ORCID link to the address typed, and "Somerville Mary" with none
-     (Rule 12; [Fields & validation](#fields)).
-   - **"Add" with lookup on**: type "Beta trial 2021
-     https://doi.org/10.1234/efgh" and "Gamma report 2022" on two lines
-     in the "Add" box and press **Add**: both are listed after the
-     "Alpha study" row, and the box under the "Add" box reads
-     "Processing references - 0/3" (Rules 5, 13).
-   - **The lookup's first step**: let the site's background jobs run
-     once (Rule 14a) and reload the page: the "Beta trial 2021" row shows
-     the DOI "10.1234/efgh" as a link opening doi.org (Rules 11, 12).
-   - **DOIs typed by hand**: press "Edit" on the "Beta trial 2021" row,
-     replace its "DOI" with "10.5678/hand" and press "Save": the row
-     links "10.5678/hand". Press "Edit" on "Gamma report 2022", type
-     "10.5678/gamma" in "DOI" and press "Save": the row links
-     "10.5678/gamma" (Rule 14). Both are typed after the first step has
-     run; [A25](#a25) records a DOI typed before it.
-   - **"Reprocess all references"**: press it: a confirmation headed
-     "Reprocess all references" reads "This will reprocess all references
-     currently listed. You'll need to re-enter your manual changes again
-     if you continue."; press "OK". Let the site's background jobs run
-     once and reload the page: the "Beta trial 2021" row links
-     "10.1234/efgh" again and its "Edit" shows "10.1234/efgh" in "DOI";
-     the "Gamma report 2022" row still links "10.5678/gamma"; the "Alpha
-     study" row still shows the DOI link "10.1234/abcd" and the title
-     "Alpha study" (Rules 14a, 15).
-   - **A lookup failed for good**: open the second submission's
-     "References" page: the "Delta paper 2023" row carries the badge
-     "Metadata lookup failed" under its text, and its "…" menu offers
-     "Reprocess"; the box under the "Add" box reads "0 of 1 references
-     processed, 1 failed" with "The metadata lookup could not be
-     completed for some references, usually because an external service
-     was temporarily unavailable. They are marked below - you can edit
-     them by hand, or use Reprocess to try again." (Rules 12, 13).
-   - **Control**: on Settings › Workflow › Submission › "Metadata"
-     untick "Enable references structuring and metadata lookup" and
-     save: the first submission's "References" page shows no lookup
-     heading or text, no "Reprocess all references", no "Expand All" and
-     no progress box; the first row shows only "Alpha study 2020,
-     revised", and its "Edit" offers the "Edit Raw Citation" box alone.
-     Tick the box again and save: that row shows its DOI link and title
-     again (Settings bullet 2; Rules 3, 6).
-     <sup>s</sup>
+   - **The "Metadata" settings**: open Settings › Workflow › Submission ›
+     "Metadata": under "References" stand the box "Enable references
+     metadata" and its three choices, and nothing about looking
+     references up (Rule 6; Settings bullet 1).
+   - **The "References" page**: open the submission's workflow, then its
+     Publication area, then "References": under the version and publishing
+     controls stand the "References" box with its help text, holding
+     "Alpha study 2020. https://doi.org/10.1234/abcd" whole, and **Save**,
+     and nothing else: no title, authors or identifier set apart from the text, and no
+     control that looks the reference up (Rules 3, 6).
+   - **Another reference with a DOI**: type "Beta trial 2021
+     doi:10.1234/efgh" on a second line and press **Save**: "Saved" shows;
+     reload the page: the box holds the two lines as typed, each with its
+     DOI in the text, and nothing has been added to either (Rules 4, 6).
+   - **Control**: on the "Metadata" settings "Enable references metadata"
+     was ticked, with "Ask the author to provide references during
+     submission." chosen, and the workflow listed "References": references
+     were switched on, and the lookup was still offered nowhere (Rules 2,
+     6). <sup>s</sup>
 
-6. **Maintain data citations**
+6. **No list of datasets in the workflow: a dataset is a reference**
 
-   Given: Journal Manager, on a scratch journal whose "Data Citations"
-   setting is at "Ask the author for data citation metadata during
-   submission.", with an Author's submitted scratch submission that has
-   no data citations.
+   Given: Journal Manager and a Reader, on a scratch journal at the
+   install defaults, with a published scratch submission that has no
+   references.
 
-   - **"Data"**: open the submission's workflow, then its Publication
-     area, then "Data": the page is headed "Publication: Data"
-     ("Preprint: Data" on a preprint server) and opens with the table
-     "Data Citations", the line "Add formal data citations, ensuring
-     datasets are properly credited and appear alongside other
-     references in the publication." and, above the table, "Order" and
-     "Add Data Citation" (Rules 18, 19).
-   - **An empty save**: press "Add Data Citation": the "Add Data
-     Citation" panel opens; press "Save" with nothing filled: the panel
-     stays open with "This field is required." under "Title" and an error
-     under "Relationship type" ([Fields & validation](#fields)).
-   - **The foot after a refused save**: the panel's foot reads "Please
-     correct 2 errors." with a "Jump to next error" button beside it, and
-     holds, for a screen reader only, a "Go to Title: This field is
-     required." button and a "Go to Relationship type: …" button; no
-     notice shows at the page's top right
-     ([Fields & validation](#fields)).
-   - **Refused values**: type "Ocean temperature records" in "Title",
-     choose "Supporting data that were generated for the study
-     (generated)." as "Relationship type" and "DOI" as "Identifier type",
-     type "not-a-doi" in "Identifier" and press "Save": the save is
-     refused with ""not-a-doi" is not a valid DOI identifier.". Replace
-     the identifier with "https://doi.org/10.1234/abcd", type "202" in
-     "Year" and press "Save": "This must be 4 digits long.". Replace the
-     year with "2024"; under "Creators" press "Add", type "Ada" as Given
-     Name, "Lovelace" as Family Name and "0000-0002-1825-0097" as ORCID
-     iD, and press "Save": "The ORCID iD you specified is invalid. Please
-     include the full URI (e.g. "https://orcid.org/0000-0002-1825-0097")."
-     ([Fields & validation](#fields)).
-   - **The page notice**: type "20a4" in "Year" and "example" in "URL":
-     "Save" stays grayed out, because Ada's refused ORCID iD box has not
-     changed. Type "0000-0002-1825-0097" again in Ada's ORCID iD box and
-     press "Save": "This is not a valid integer." and "This must be 4
-     digits long." show under "Year", "This is not a valid URL." under
-     "URL", and the ORCID iD message again under Ada's row; the foot
-     reads "Please correct 3 errors.", and at the page's top right the
-     notice reads "The form was not saved because 3 error(s) were
-     encountered. Please correct these errors and try again.". Replace
-     the year with "2024" and empty "URL"
-     ([Fields & validation](#fields)).
-   - **Two creators refused**: under "Creators" press "Add" and type
-     "Charles" as Given Name, "Babbage" as Family Name and
-     "0000-0002-1825-0097" as ORCID iD; press "Save": the ORCID iD
-     message shows under both rows' ORCID iD boxes, the foot reads
-     "Please correct one error." and the notice "The form was not saved
-     because 1 error(s) were encountered. Please correct these errors
-     and try again.". Replace Babbage's ORCID iD with
-     "https://orcid.org/0000-0002-1825-0097": the message is gone from
-     both rows; press "Save": it shows again under Ada's row alone
-     ([Fields & validation](#fields), "Creators").
-   - **The saved data citation**: replace Ada's ORCID iD with
-     "https://orcid.org/0000-0002-1825-0097" and press "Save": the panel
-     closes and the table's row shows "10.1234/abcd" above "Ocean
-     temperature records" (Rules 19, 21).
-   - **View and Edit**: the row's "…" menu offers "View", "Edit" and
-     "Delete". "View" opens "View Data Citation" with the fields as text
-     and the panel's "Close" as its only button; close it. "Edit" opens
-     "Edit Data Citation" with "Identifier" holding "10.1234/abcd";
-     change "Title" to "Ocean temperature records, revised" and press
-     "Save": the row shows the new title (Rules 20, 21;
-     [Fields & validation](#fields)).
-   - **Identifier types "ARXIV", "URI" and "PURL"**: press "Edit" on the
-     row, choose "ARXIV" as "Identifier type", replace "Identifier" with
-     "https://arxiv.org/abs/1234.12345v2" and press "Save": the row shows
-     "1234.12345v2" above the title. Edit it again with "3456.34567v4" as
-     "Identifier": the row shows "3456.34567v4". Again with "URI" and
-     "http://example.org/data": the row shows "http://example.org/data".
-     Again with "PURL" and "http://purl.org/dc/elements/1.1/": the row
-     shows "http://purl.org/dc/elements/1.1/", as typed (Rule 19;
-     [Fields & validation](#fields), "Identifier").
-   - **Ordering**: add two more data citations the same way, "Dataset B"
-     and then "Dataset C", each with "Supporting data without specifying
-     whether they were generated or analyzed (supporting)." as
-     "Relationship type" and nothing else: the table lists "Ocean
-     temperature records, revised", "Dataset B" and "Dataset C", in that
-     order. Press "Order": each row's "…" menu gives way to up and down
-     arrows ([A19](#a19)), and the button reads "Save Order"; press the
-     up arrow on "Dataset C" until it is the first row and press "Save
-     Order": the menus come back and the table lists "Dataset C" first,
-     then the other two in the order they stood before; reload the page:
-     the same order (Rule 23).
-   - **One added after "Save Order"**: add "Dataset D" the same way as
-     "Dataset B": the table lists "Dataset C", "Ocean temperature
-     records, revised", "Dataset B" and "Dataset D", in that order;
-     reload the page: "Dataset D" is still last (Rule 23).
-   - **Delete**: choose "…" › "Delete" on "Dataset B": a confirmation
-     headed "Delete" asks "Are you sure you wish to delete this item?
-     This action cannot be undone."; press "Cancel": the row stays;
-     delete it again and press "OK": it is gone (Rule 22).
-   - **The Author's view** (journal, press): the submission's Author:
-     open the same "Data" page of their own submission: the table lists
-     "Dataset C", "Ocean temperature records, revised" and "Dataset D"
-     with no line under its heading, no "Order" and no "Add Data
-     Citation", and each row's "…" menu offers "View" alone (Rule 20).
-   - **Nothing else happens**: the submission's Activity Log gained no
-     line from these adds, edits, moves and deletes, and no email about
-     them reached the mail catcher (Side effects).
-   - **Control**: before the first add, the table read "No data
-     citations have been added." (Rule 19). <sup>s</sup>
+   - **The "Metadata" settings**: open Settings › Workflow › Submission ›
+     "Metadata": it holds the item "References" and none for data
+     citations (Rule 6; Settings bullet 1).
+   - **The Publication area**: open the submission's workflow, then its
+     Publication area: it lists "References" and no page for datasets
+     (Rule 6;
+     [→ the Publication tabs](U24-workflow-screen-and-stage-access.md#publication-tabs)).
+   - **A dataset among the references**: open "References", type "Alpha
+     study 2020" and "Ocean temperature records 2024
+     https://doi.org/10.1234/data" on two lines and press **Save**:
+     "Saved" shows, and the box holds the two lines, the dataset's like
+     the other (Rules 4, 6).
+   - **The Reader's page**: Reader: open the item's landing page: its
+     "References" block lists "Alpha study 2020" and "Ocean temperature
+     records 2024 https://doi.org/10.1234/data", and the dataset's address
+     is a link (Rules 6, 10).
+   - **Control**: before that **Save**, the landing page had no
+     "References" block (Rule 10). <sup>s</sup>
 
-7. **Declare data citations while submitting**
+7. **No list of datasets while submitting**
 
-   Given: Author, on a scratch journal whose "Data Citations" setting is
-   at "Ask the author for data citation metadata during submission.",
-   with the Author's own unfinished submission carrying its file.
+   Given: Author, on a scratch journal that takes submissions in English
+   and French, with the Author's own unfinished submission in English
+   carrying its file; and the Journal Manager.
 
-   - **The "Data" section**: open the unfinished submission and go on to
-     its "Details" step: a section headed "Data", with the line
-     "Information about the research data associated with your
-     submission.", holds the Data Citations table with "Order" and "Add
-     Data Citation" (Rule 24).
-   - **An added data citation**: press "Add Data Citation", type "Ocean
-     temperature records" in "Title", choose "Supporting data without
-     specifying whether they were generated or analyzed (supporting)." as
-     "Relationship type" and press "Save": on a journal the table shows
-     the row at once; on a press or a preprint server reload the page
-     first ([A10](#a10)), and the row is there (Rule 24).
-   - **On "Review"**: press "Continue" on each step until "Review": its
-     "Details" section lists "Ocean temperature records" under "Data
-     Citations"; complete the submission with "Submit" › "Submit"
-     (Rule 24).
+   - **The "Details" step**: open the unfinished submission: its "Details"
+     step holds the title, the keywords, the abstract and the References
+     box, and no list for datasets (Rules 6, 8).
+   - **A dataset typed as a reference**: type "Alpha study 2020" and
+     "Ocean temperature records 2024 https://doi.org/10.1234/data" on two
+     lines in the References box and press "Continue" on each step until
+     "Review" (Rules 6, 8).
+   - **On "Review", one "Details" section per language**: the English
+     "Details" section lists the two lines under "References" and no
+     dataset apart from them; the French one has no "References" (Rules 6,
+     8). Complete the submission with "Submit" › "Submit".
    - **The Journal Manager's list**: Journal Manager: open the new
-     submission's workflow, then its Publication area, then "Data": the
-     Data Citations table lists "Ocean temperature records" (Rules 18,
-     19).
-   - **Control**: before the add, the section's table read "No data
-     citations have been added." (Rules 19, 24). <sup>s</sup>
+     submission's workflow, then its Publication area, then "References":
+     the box holds "Alpha study 2020" and "Ocean temperature records 2024
+     https://doi.org/10.1234/data" (Rules 1, 8).
+   - **Control**: the References box, which the journal asks for, did
+     stand on the same "Details" step, with the help text "Enter each
+     reference on a new line so that they can be extracted and recorded
+     separately." (Rule 8; [Fields & validation](#fields)). <sup>s</sup>
 
-8. **A new version copies both lists**
+8. **A new version copies the references**
 
-   Given: Journal Manager, on a scratch journal with data citations and
-   "References Metadata Lookup" switched on, with a published scratch
-   submission whose references are "Alpha study 2020" and "Beta trial
-   2021" and whose one data citation is "Ocean temperature records".
+   Given: Journal Manager and a Reader, on a scratch journal, with a
+   published scratch submission whose references are "Alpha study 2020"
+   and "Beta trial 2021".
 
-   - **Lookups under way**: open the submission's workflow, then its
-     Publication area, then "References": a box under the "Add" box
-     reads "Processing references - 0/2", both references' lookups being
-     under way (Rule 13).
    - **The new version**: create a new version of the submission (see
      *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*):
-     the new version's "References" page lists "Alpha study 2020" and
-     "Beta trial 2021", and its "Data" page lists "Ocean temperature
-     records" (Rule 26).
-   - **The copies' lookups**: the new version's "References" page reads
-     "Processing references - 0/2" under the "Add" box, counting the
-     lookups the two copies got of their own (Rules 13, 26).
-   - **Changes on the new version**: on the new version, delete "Beta
-     trial 2021" with "…" › "Delete" › "OK", add "Gamma report 2022"
-     through the "Add" box, and delete "Ocean temperature records" the
-     same way: its "References" page lists "Alpha study 2020" and "Gamma
-     report 2022", and its Data Citations table reads "No data citations
-     have been added." (Rules 5, 7, 22, 26).
-   - **Control**: switch the Publication area back to the published
-     version: its "References" page still lists "Alpha study 2020" and
-     "Beta trial 2021", and its "Data" page "Ocean temperature records"
-     (Rules 1, 26). <sup>s</sup>
+     the new version's "References" page holds "Alpha study 2020" and
+     "Beta trial 2021", in that order (Rule 9).
+   - **Another version chosen with text not saved**: type "Zeta draft
+     2025" on a new last line and, without pressing **Save**, choose
+     version 1 under "All Versions": nothing is asked, and the box holds
+     version 1's "Alpha study 2020" and "Beta trial 2021"; choose version
+     2: the box holds the same two lines and no "Zeta draft 2025" (Rule 1;
+     [Fields & validation](#fields), last paragraph).
+   - **Changes on the new version**: on version 2, replace "Beta trial
+     2021" with "Gamma report 2022" and press **Save**: once "Saved"
+     shows, the box holds "Alpha study 2020" and "Gamma report 2022"
+     (Rules 5, 9).
+   - **What readers see meanwhile**: Reader: open the item's landing page:
+     its "References" block still lists "Alpha study 2020" and "Beta trial
+     2021" (Rules 1, 10).
+   - **Version 2 published with text not saved**: Journal Manager: type
+     "Zeta draft 2025" on a new last line of version 2's box and, without
+     pressing **Save**, publish the version ("Post" on a preprint server;
+     see *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*,
+     scenario 5): the publish window does not mention the line. Reader:
+     load the landing page again: its "References" block lists "Alpha
+     study 2020" and "Gamma report 2022", and no "Zeta draft 2025" (Rule
+     10; [Fields & validation](#fields), last paragraph).
+   - **Control**: Journal Manager: choose version 1 under "All Versions":
+     its "References" page still holds "Alpha study 2020" and "Beta trial
+     2021". Reader: open version 1 from the landing page's "Versions"
+     list: its "References" block lists the same two (Rules 1, 9).
+     <sup>s</sup>
 
 9. **What a Reviewer sees** {OJS OMP}
 
-   Given: Reviewer, on a scratch journal with data citations switched on
-   and the review type "Anonymous Reviewer/Disclosed Author", with an
-   accepted review request on a submission whose one data citation is
-   "Ocean temperature records" and whose one reference is "Alpha study
-   2020"; and a second scratch journal set up the same way with the
-   review type "Anonymous Reviewer/Anonymous Author".
+   Given: Reviewer, on a scratch journal with an accepted review request
+   of the type "Anonymous Reviewer/Disclosed Author" on a submission whose
+   one reference is "Alpha study 2020"; a second scratch journal set up
+   the same way with the review type "Anonymous Reviewer/Anonymous
+   Author"; and each journal's Journal Manager.
 
    - **The disclosed-author review**: open the review from the Reviewer's
-     dashboard and press "View All Submission Details": the window holds
-     the Data Citations table with "Ocean temperature records", no line
-     under its heading, no "Order" and no "Add Data Citation"; the row's
-     "…" menu offers "View" alone, and "View" opens "View Data Citation".
-     "Alpha study 2020" appears nowhere in the window (Rule 25; Actors
-     row 7).
+     dashboard and, on its first step
+     ([→ step 1](U28-reviewers-review.md#step-1)), press "View All
+     Submission Details": the window shows the submission's title and
+     abstract, with no "References" and no "Alpha study 2020" anywhere in
+     it; close the window: the review's first step shows no "References"
+     and no "Alpha study 2020" either (Rule 11; Actors row 5).
    - **The anonymous review**: the same walk on the second journal: the
-     window shows no Data Citations table (Rule 25).
-   - **Control**: Journal Manager: on the second journal, the
-     submission's "Data" page lists "Ocean temperature records"
-     (Rule 19). A preprint server has no review stage. <sup>s</sup>
+     window shows the title and the abstract, and no reference there
+     either (Rule 11).
+   - **Control**: Journal Manager: on each journal, the submission's
+     "References" page holds "Alpha study 2020" (Rules 1, 3).
+     <sup>s</sup>
+
+   A preprint server has no review stage.
 
 ## Coverage
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - a Section Editor assigned to a draft, and the Journal Manager through
-    "Complete submission", typing in the wizard's References box and having
-    it saved (Actors row 3) [other 2026-12-30]
-  - an Editor and a Production Editor {OJS OMP} saving the "References"
-    setting (Actors row 6) [other 2026-12-30]
-  - a line typed on the "References" page and not saved, gone after another
-    page of the side menu, another version, closing the screen, and
-    publishing the version ([Fields & validation](#fields), last paragraph)
-    [other 2026-12-30]
-  - the "Warning: This version has been published…" line above the box of a
-    published version (Rule 3) [other 2026-12-30]
-  - a refused References box showing "This field is required." under it on
-    "Details" (Rule 8, "Back on "Details" after that check")
-    [other 2026-12-30]
-  - on the published page, a question mark right after an address in its
-    link, and an address with "HTTPS://" in capitals or an accented letter
-    in its site name as plain text (Rule 10a) [other 2026-12-30]
-  - a reference's own link starting `<a href="…">` kept on the published
-    page, and a `script` tag left out with what it holds (Rule 10b)
-    [other 2026-12-30]
-  - the wizard's lines in the Activity Log: two for a step left with the
-    abstract and the references both changed, none for one left unchanged
-    (Side effects bullet 1) [other 2026-12-30]
-- **Rarely met**:
-  - a DOI written with its angle-bracket part as it is, as in
-    "doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2" (Rule 11 step 1):
-    only references to articles from before about 2000 carry it, and
-    scenario 4 reads the same DOI from Lima's encoded address
-  - markup typed right after a DOI, as in `doi:10.1234/abc<o:p></o:p>`
-    (Rule 11 step 1): it comes only with text pasted from a word
-    processor's HTML
-  - "Data Citations" at "Do not request data citation metadata from the
-    author during submission.": the "Data" page without the wizard's
-    "Data" section (Settings bullet 3; Rules 18, 24)
-  - "Data Citations" switched off with data citations stored: the list
-    hidden on the "Data" page, in the wizard and in the Reviewer's
-    window, and listed again once switched back on (Rule 18)
 - **Nothing new to test**:
-  - a row's "Reprocess", its confirmation, and "Cancel" on either
-    confirmation (Rule 15): "Reprocess" sends the reference through the
-    same chain as "Reprocess all references" › "OK" in scenario 5
-  - a wizard box saved again unchanged keeping its references rather
-    than deleting them and adding them again (Rule 16): "Review" and the
-    References page read the same either way, as scenario 2 reads them
-  - a reference structured by hand keeping its DOI link, title and
-    expander in a new version (Rule 26)
-  - typing dropped without a question on "Close" or on leaving the page
-    ([Fields & validation](#fields), last paragraph)
-  - "Source Type" and "Type" in "Edit citation", which arrive with
-    nothing chosen and have no empty entry ([Fields & validation](#fields))
-  - an assigned Section Editor whose assignment may edit the
-    publication (Actors row 2): the page scenario 1's Journal Manager
-    edits
-  - a Site Administrator whose only role in the journal is an
-    unassigned assistant role (Actors rows 2 and 5): the read-only pages
-    the Author opens in scenarios 1 and 6
-  - the Journal Manager configuring the three settings (Actors row 9):
-    the settings screen scenarios 4 and 5 save
+  - the "References" page saved by an Editor and a Production Editor {OJS
+    OMP}, a Site Administrator, and a Section Editor whose assignment may
+    edit the publication (Actors row 2): the page scenario 1's Journal
+    Manager saves
+  - the "References" page of any other viewer who may not edit the
+    publication (Actors rows 1 and 2; Rule 7): the read-only page scenario
+    1's Author opens; on a published version it carries the "Warning: This
+    version has been published…" line of scenario 3 too (Rule 3)
+  - a Site Administrator, an Editor and a Production Editor typing in the
+    wizard's References box (Actors row 3): the Journal Manager's visit in
+    scenario 2
+  - tabs at a line's ends, inside it or alone on it (Rule 4): dropped or
+    shrunk as the spaces and the empty line of scenario 1 are
+  - text typed and not saved, gone after leaving the workflow screen in
+    any other way ([Fields & validation](#fields), last paragraph): as
+    after the other page and the closed screen of scenario 1
+  - a semicolon or colon right after an address, taken into its link, and
+    a square or angle bracket that ends one (Rule 10a): where scenario 3
+    reads the link's end after a question mark and a full stop
+  - an address written with "%22" (Rule 10a): a link like any other
+  - an "Open" review's window (Rule 11): the window of scenario 9
 - **Register carries it**:
-  - A2 (a pasted line already in the list dropped while "Saved" shows;
-    Rule 5)
-  - A3 (the search keeping rows whose text lacks the typed word; Rule 8)
-  - A4 (the lookup text saying "this Journal" on a press or a preprint
-    server; Rule 10; scenario 5 passes it)
-  - A9 (data citations at "Require…" warning on "Review" without
-    stopping the submission; Rule 24)
-  - A10 (the wizard's Data Citations table unchanged after a save on a
-    press or a preprint server; Rule 24; scenario 7 passes it)
-  - A11 (no data citations on the landing page; Rule 27)
-  - A13 (a blank author row saved and making a reference structured;
-    Rule 11)
-  - A14 (the author boxes with no names for a screen reader;
-    [Fields & validation](#fields))
-  - A15 (a data citation's identifier that cannot be removed;
-    [Fields & validation](#fields))
-  - A16 (the expander's name and keyboard, and the invisible "Collapse"
-    buttons; Rules 4, 12)
-  - A17 ("Edit" saving the text of another reference; Rule 6)
-  - A19 (the ordering arrows with no names for a screen reader; Rule 23;
-    scenario 6 passes them)
   - A24 (a refused box's message not tied to the box for a screen
-    reader; Rule 8)
-  - A25 (a DOI typed before the lookup's first step replaced by the
-    text's DOI; Rule 14a)
-  - A26 (whether the services' answers replace details typed while the
-    lookup was under way; Rule 14a)
-  - A29 (an address with an apostrophe linked, and picked out, only up
-    to the apostrophe, and opening in the same tab when "target='…'"
-    follows it; Rules 11, 27a)
+    reader; Rule 8; scenario 4 passes it)
   - A30 (a closing bracket taken into an address's link on the published
     page; Rule 10a)
   - A32 (a reference's HTML link broken on the published page when
     anything stands between `<a` and `href`; Rule 10b)
-- **No seed**:
-  - a reference structured by the services: its identifier links,
-    title, details and the "Wikidata" and "OpenAlex" badges (Rules 11,
-    12); no service answers on a test install
-  - "No structured information found" on a row whose lookup finished
-    (Rule 12)
-  - "All {total} references successfully processed" (Rule 13)
-  - the services' answers overwriting details edited by hand, after
-    "Reprocess all references" (Rule 15) or typed while the lookup was
-    under way (Rule 14a; A26)
-  - the lookup's requests to Crossref, OpenAlex and ORCID, their
-    retries and the failed mark (Side effects bullet 2)
 - **Owned by another feature**:
+  - the wizard's autosave while the author stays on the step (Rule 8;
+    *Submission wizard*, scenario 3)
   - a line typed in the wizard after a quiet minute, stored cut off (Rule 8,
     "Staying on the step, or leaving it"; *Submission wizard*, its A18)
+  - text typed in the wizard and lost on leaving the page before a save
+    (Rule 8, "Staying on the step, or leaving it"; *Submission wizard*,
+    its A15)
   - a Site Administrator without a manager-level role opening the
     "Metadata" settings {OJS} or getting the access-denied page {OMP OPS}
     (Actors row 6; *Journal identity & about pages*)
-  - the wizard's autosave while the author stays on the step (Rule 16;
-    *Submission wizard*, scenario 3)
-  - the Author of an unposted preprint, who gets every control on both
-    pages (Actors row 2; *Publication metadata*'s edit gate, scenario 3)
   - a Section Editor or an Author typing the settings page's address
-    and getting the access-denied page (Actors row 9; *Publication
-    metadata*)
+    and getting the access-denied page (Actors row 6; *Journal identity &
+    about pages*, scenario 2)
+  - the Author of an unposted preprint, who may save the page (Actors
+    row 2; *Publication metadata*'s edit gate, scenario 3)
   - "Permit submission metadata edit." and the assignment's metadata
     permission (Settings, last paragraph; *Publication metadata*,
     scenario 3)
-  - the lists in the Native XML export, the JATS XML and the DOI
-    registrations (Side effects bullet 3; *DOIs*, *Import & export*,
-    *JATS & Body Text*)
-  - the Crossref plugin's hourly DOI fetch (Side effects bullet 4;
-    *DOIs*)
-  - the references offered in the "Body Text" editor (Side effects
-    bullet 5; *JATS & Body Text*)
+  - the line the Author reads above the box of a published version (Rule
+    3; *Publish, schedule & versions*, scenario 7)
+  - "www.example.org/page" and "doi:10.1234/abc" as plain text, and an
+    "ftp://" address as a link (Rule 10a; *Article landing page & reading*,
+    scenario 1)
+  - the page's "citation_reference" tags (Side effects bullet 3;
+    *Search-engine metadata & analytics*, scenario 6)
+  - the references in the Native XML and PubMed exports and in the JATS
+    XML, and none in the DOI registrations (Side effects bullets 3, 4;
+    *Import & export*, *JATS & Body Text*, *DOIs*)
 
 ## Findings register
 
@@ -1364,19 +1143,32 @@ root's).
 **s** — Scenario seeding, as this version's scenario API takes it. The
 seeded journal (`publicknowledge`) keeps the install default (fn c):
 references asked for. Accounts and passwords: `docs/process/users.md`;
-scratch journals come from `POST scenarios/context`, whose `metadata` key
-sets `citations`. A scratch submission's `citationsRaw` (a string, or a list
-of lines) seeds its references through the wizard's save, a draft's too. The
-keys `metadata.dataCitations`, `citationsMetadataLookup`, `dataCitations[]`
+scratch journals come from `POST scenarios/context`. Scenarios 1 to 3:
+`manager.maya`, `author.alex` and, in scenario 2, `sectioneditor.ana` on the
+seeded journal; scenarios 4 to 9: throwaway accounts on scratch journals,
+in scenario 4 also one with the role `editor` and one with `productionEditor`
+(a journal and a press alone have the two). A scratch submission's
+`citationsRaw` (a string, or a list of lines) seeds its references through the
+wizard's save, a draft's too; `submitted: false` makes a draft, and
+`participants[]` puts the Section Editor of scenario 2 on it. Scenario 4
+changes the setting on screen (the context key `metadata` sets `citations`
+where a test needs a level from the start). Scenario 7's journal takes
+`supportedLocales`, `supportedSubmissionLocales` and `supportedFormLocales` of
+`en` and `fr_CA`, as note td10's did. Scenario 9 seeds an accepted reviewer
+on each journal, whose request takes the review type of the context key
+`review.defaultReviewMode` (`anonymous`, and `doubleAnonymous` for the
+second journal). The keys `metadata.dataCitations`, `citationsMetadataLookup`, `dataCitations[]`
 and `citationsLookup` belong to screens this version does not have; the
 first two answer 400. The default Author role has "Permit submission metadata
 edit." unticked on a journal and a press and ticked on a preprint server
 (`registry/userGroups.xml`), so an Author's read-only page is a journal's
 and a press's. Mail is read in the mail catcher (Mailpit), scoped by the
-scenario's own addresses. Accounts: `manager.maya`, `author.alex` on the
-seeded journal; throwaway ones on scratch journals. "Submit" needs the
+scenario's own addresses. "Submit" needs the
 draft's main file (a preprint server: a galley). An article seeded
-`published: true` goes into the journal's current issue.
+`published: true` goes into the journal's current issue. A seed saves the draft as
+its submitter, so the "Submission metadata updated" lines it leaves stand
+under the Author's name. A test answers the addresses at example.org with a
+stub.
 
 <a id="fn-f-a24"></a>
 **f-a24 — A24 evidence.** Live-probed 2026-12-30, all three apps, three runs
