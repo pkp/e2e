@@ -343,15 +343,16 @@ never has it, so it can be given neither identifier. <sup>e</sup> <sup>f</sup> <
       window as a success, but the box is empty when the tab is
       reopened; digits and "/" are still refused (Rule 4) ⚠ [OJS3](#ojs3);
     - its URN area (Rule 12) while "Issues" is ticked;
-    - while "Articles" or "Galleys" is ticked, under a "URN" heading,
-      "Use the following option to clear URNs of all objects (articles
-      and galleys) currently scheduled for this issue." with a "Clear
-      Issue Objects URNs" link. That link asks "Are you sure you wish to
-      delete the existing issue objects URNs?" ("OK" / "Cancel"); "OK"
-      removes the URN of every version of the articles in the issue and
-      of their galleys; with "Galleys" unticked since, the galleys' URNs
-      stay ⚠ [OJS5](#ojs5). An article counts as in the issue when any of
-      its versions is ⚠ [OJS6](#ojs6).
+    - while "Articles" or "Galleys" is ticked, "Use the following option
+      to clear URNs of all objects (articles and galleys) currently
+      scheduled for this issue." with a "Clear Issue Objects URNs" link.
+      It stands below the issue's URN area with no heading of its own, or,
+      while "Issues" is unticked, under a "URN" heading. The link asks "Are
+      you sure you wish to delete the existing issue objects URNs?" ("OK" /
+      "Cancel"); "OK" removes the URN of every version of the articles in
+      the issue and of their galleys; with "Galleys" unticked since, the
+      galleys' URNs stay ⚠ [OJS5](#ojs5). An article counts as in the issue
+      when any of its versions is ⚠ [OJS6](#ojs6).
 16. **Publishing an issue assigns its URN** {OJS}. With "Issues" ticked,
     the "Publish Issue" window shows, under "Are you sure you want to
     publish the new issue?", the issue's URN area: "The URN {urn} has
@@ -943,7 +944,7 @@ are in the footnote. <sup>s</sup>
      "URN" showing "urn:nbn:de:0000-jpk.v1i2", "What you see is a preview
      of the URN. Select the checkbox and save the form to assign the URN."
      and a ticked box "Assign the URN to this issue" ([A7](#a7)); and,
-     under a "URN" heading, "Use the following option to clear URNs of all
+     below that area, "Use the following option to clear URNs of all
      objects (articles and galleys) currently scheduled for this issue."
      with a "Clear Issue Objects URNs" link (Rules 8, 12, 15).
    - **Leaving the tab with a typed value**: type "pid-i1" in "Publisher
@@ -1268,8 +1269,9 @@ are in the footnote. <sup>s</sup>
     - **What goes out**: signed out, open {press
       address}/oai?verb=ListRecords&metadataPrefix=oai_dc, {press address}
       being the address of the press's home page (see
-      *[OAI-PMH](U19-oai-pmh.md)*): the book's record carries the URNs of
-      the monograph and of its "PDF" format. Export the monograph from
+      *[OAI-PMH](U19-oai-pmh.md)*): the book's record carries the URN of
+      its "PDF" format beside "Resource Identifier" and the monograph's
+      beside "Relation". Export the monograph from
       Tools › Import/Export › "Native XML Plugin", as in scenario 1: the
       file holds "pid-c1", "pid-f1" and the URNs of the monograph, the
       chapter and the "PDF" format (Side effects).
@@ -2173,6 +2175,9 @@ one "Publication" row with "Monographs" alone ticked, no such row without
 it, and one row per chapter, format (a remote one too) and file under a
 format, the files all "Awaiting Approval"; with only "Publication Formats"
 ticked and no format there was no table (note q16).
+Test run 2026-12-30 (Rule 17; scenario 10), OMP: an approved file was
+listed too, its URN beside "Files: article.pdf", and the file still
+"Awaiting Approval" under the other format read "Unassigned".
 
 <a id="fn-d"></a>
 **d** — The article's Publisher ID: `PKPMetadataForm` adds `FieldText
@@ -2395,7 +2400,11 @@ Native XML export carried both identifiers of the article, monograph and
 their galley or format (OPS the Publisher ID); the PubMed file of a
 journal `<ArticleId IdType="pii">pid-ea</ArticleId>`; the `oai_dc` record
 of an article its URN, its galley's and its issue's, that of a book the
-monograph's and the format's; `marcxml` and `oai_marc` neither. The
+monograph's and the format's; `marcxml` and `oai_marc` neither. Test run
+2026-12-30 (scenario 10), OMP: in that record the format's URN was a
+`dc:identifier` and the monograph's a `dc:relation`
+(`Dc11SchemaPublicationFormatAdapter`), which the page in a browser labels
+"Resource Identifier" and "Relation" (`lib/pkp/xml/oai2.xsl`). The
 DataCite and Crossref files (OJS; Crossref on OPS) held neither; they were
 built on the command line (`K5/agency-xml.php`), since "Export DOIs" ends
 in "An XML validation error occurred and the XML could not be exported."
@@ -2643,7 +2652,10 @@ articles' versions and galleys, published and merely assigned ones
 included; an article in Vol 1 No 2 kept its URN.
 Live-probed 2026-12-30 (Rule 15; K4 `tab`, `clear`): the same. With the plugin on, its
 settings never saved and publisher IDs off, the tab held "Cancel" and
-"Save" alone.
+"Save" alone. With "Issues" ticked the block had no heading of its own.
+Test run 2026-12-30 (Rule 15; scenario 6), OJS: the same, one "URN"
+heading on the tab, over the issue's own URN (`urnSuffixEdit.tpl` titles
+the block only when the issue's URN area is absent).
 
 <a id="fn-q13"></a>
 **q13** — Live-probed 2026-09-24 (Rule 20): with the plugin disabled, the OJS

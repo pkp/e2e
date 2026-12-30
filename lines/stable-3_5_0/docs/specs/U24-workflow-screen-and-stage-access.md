@@ -2172,7 +2172,7 @@ settings; a URN stays on the book page when a publication format had
 one stored. The publication format's window keeps its "Identifiers" tab,
 where that URN can still be cleared.
 Basis: probe, 2026-12-23. <sup>[f-omp3](#fn-omp3)</sup>
-Report: refresh owed — the 3.5 drive of 2026-12-23 found a way round and one more text: with the plugin disabled the publication format's window keeps its "Identifiers" tab with the stored URN, "Clear" and "Save", where the report says "none found for the book page"; and on a published book the empty "Identifiers" page still shows "Warning: This version has been published. Editing it may impact the published content."; the report's Cause (`lazy-load` in the press's `version.xml`) is not touched (2026-12-23)
+Report: refresh owed — the 3.5 drive of 2026-12-23 found a way round and one more text: with the plugin disabled the publication format's window keeps its "Identifiers" tab with the stored URN, "Clear" and "Save", where the report says "none found for the book page"; and on a published book the empty "Identifiers" page still shows "Warning: This version has been published. Editing it may impact the published content."; the report's Cause (`lazy-load` in the press's `version.xml`) is not touched (2026-12-23); the 3.5 drive of 2026-12-30 found more that stays with the plugin disabled: a chapter's and a file's "Identifiers" tabs, beside the format's; ticking the box "Assign the URN to this file", or the format's after "Clear", and saving assigns nothing; and the empty "Identifiers" page stays only while "Monographs" is ticked in the saved settings, not with "Publication Formats" alone; the Cause is not touched (2026-12-30)
 
 ### OPS
 
