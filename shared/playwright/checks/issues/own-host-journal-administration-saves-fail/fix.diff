@@ -1,0 +1,96 @@
+--- a/lib/pkp/classes/core/PKPRouter.php
++++ b/lib/pkp/classes/core/PKPRouter.php
+@@ -389,6 +389,39 @@
+     }
+ 
+     /**
++     * Get the base URL and context for a request that the page in the browser will send itself
++     * (a component or API request).
++     *
++     * A context can have a host of its own (base_url[path] in config.inc.php). The site's
++     * administration area manages it from the site's host, and a browser does not let a page
++     * send such a request to another host, where the user has a different session as well. So
++     * while the site's host is being served, these requests stay on it.
++     *
++     * @return array [string $baseUrl, ?string $context], see self::_urlGetBaseAndContext()
++     */
++    protected function _urlGetInPageBaseAndContext(PKPRequest $request, ?string $newContext = null): array
++    {
++        [$baseUrl, $context] = $this->_urlGetBaseAndContext($request, $newContext);
++
++        // Public pages (e.g. the site's OAI-PMH list) publish the context's own address.
++        $router = $request->getRouter();
++        if ($router instanceof PKPPageRouter && !$router->getHandler()?->_isBackendPage) {
++            return [$baseUrl, $context];
++        }
++
++        $getHost = fn (string $url): string => strtolower(parse_url($url, PHP_URL_HOST) ?? '') . (($port = parse_url($url, PHP_URL_PORT)) ? ":{$port}" : '');
++        $siteHost = $getHost(Config::getVar('general', 'base_url[index]') ?: Config::getVar('general', 'base_url'));
++        // Pass false to detect that there is no host, e.g. in a command-line tool.
++        if (strtolower((string) $request->getServerHost(false)) !== $siteHost || $getHost($baseUrl) === $siteHost) {
++            return [$baseUrl, $context];
++        }
++
++        $contextPath = $newContext ?? $this->getContext($request)?->getPath() ?? Application::SITE_CONTEXT_PATH;
++        // Name index.php, since the web server may map the site's host to one context.
++        return [$request->getBaseUrl() . '/index.php', rawurlencode($contextPath)];
++    }
++
++    /**
+      * Build the additional parameters part of the URL.
+      *
+      * @param $params The parameter list to be transformed to a url part.
+--- a/lib/pkp/classes/core/APIRouter.php
++++ b/lib/pkp/classes/core/APIRouter.php
+@@ -212,7 +212,7 @@
+             throw new Exception('APIRouter::url() should not be called with an op, path or anchor. If a new context is passed, the context path must be passed instead of the context object.');
+         }
+ 
+-        [$baseUrl, $context] = $this->_urlGetBaseAndContext($request, $newContext);
++        [$baseUrl, $context] = $this->_urlGetInPageBaseAndContext($request, $newContext);
+         $additionalParameters = $this->_urlGetAdditionalParameters($request, $params, $escape);
+ 
+         // Only include the context in the path info if it is set, see pkp/pkp-lib#12767 .
+--- a/lib/pkp/classes/core/PKPComponentRouter.php
++++ b/lib/pkp/classes/core/PKPComponentRouter.php
+@@ -285,7 +285,7 @@
+         //
+         // Base URL and Context
+         //
+-        [$baseUrl, $context] = $this->_urlGetBaseAndContext($request, $newContext);
++        [$baseUrl, $context] = $this->_urlGetInPageBaseAndContext($request, $newContext);
+ 
+         //
+         // Component and Operation
+--- a/lib/pkp/tests/classes/core/PKPComponentRouterTest.php
++++ b/lib/pkp/tests/classes/core/PKPComponentRouterTest.php
+@@ -280,4 +280,29 @@
+         $result = $this->router->url($this->request);
+         self::assertEquals('http://some-domain/xyz-context/$$$call$$$/current/component-class/current-op', $result);
+     }
++
++    public function testUrlOfOverriddenContextOnSiteHost()
++    {
++        $this->setTestConfiguration('request1', 'classes/core/config'); // contains overridden context
++        $mockApplication = $this->_setUpMockEnvironment();
++        // The host of base_url is being served
++        $this->request = $this->getMockBuilder(\APP\core\Request::class)
++            ->onlyMethods(['getServerHost'])
++            ->getMock();
++        $this->request->expects($this->any())
++            ->method('getServerHost')
++            ->willReturn('baseurl1');
++        $this->request->setRouter($this->router);
++        $_SERVER = [
++            'SCRIPT_NAME' => '/index.php',
++            'PATH_INFO' => '/overridden-context/$$$call$$$/current/component-class/current-op'
++        ];
++
++        // Simulate context DAOs
++        $this->_setUpMockDAOs('overridden-context');
++
++        // A list loaded into a page on the site's host keeps its own requests there
++        $result = $this->router->url($this->request);
++        self::assertEquals('http://baseurl1/index.php/overridden-context/$$$call$$$/current/component-class/current-op', $result);
++    }
+ }
