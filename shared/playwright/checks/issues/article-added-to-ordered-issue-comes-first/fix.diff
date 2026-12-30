@@ -1,0 +1,72 @@
+--- a/classes/publication/DAO.php
++++ b/classes/publication/DAO.php
+@@ -69,6 +69,21 @@
+     }
+ 
+     /**
++     * Get the `seq` that puts an article last in a section of an issue
++     *
++     * This is 0 until the section has been put in order: its articles then all have 0.
++     */
++    public function getNextSeq(int $issueId, int $sectionId): int
++    {
++        $seq = (int) DB::table('publications')
++            ->where('issue_id', '=', $issueId)
++            ->where('section_id', '=', $sectionId)
++            ->max('seq');
++
++        return $seq ? $seq + 1 : 0;
++    }
++
++    /**
+      * Get all published versions (with a pubId assigned) matching the specified settings.
+      * Only the latest minor version of a major version will be considered, per version stage.
+      *
+--- a/classes/publication/Repository.php
++++ b/classes/publication/Repository.php
+@@ -210,6 +210,30 @@
+         return $newId;
+     }
+ 
++    /**
++     * @copydoc \PKP\publication\Repository::edit()
++     *
++     * The place in the table of contents (`seq`) belongs to one issue and section. A listed
++     * article that moves to another goes last there. One that is not listed has no place
++     * until it is published or scheduled, see self::setStatusOnPublish().
++     */
++    public function edit(Publication $publication, array $params): Publication
++    {
++        $data = array_merge($publication->_data, $params);
++        $issueId = (int) ($data['issueId'] ?? 0);
++        $sectionId = (int) ($data['sectionId'] ?? 0);
++
++        $isMoved = $issueId !== (int) $publication->getData('issueId')
++            || $sectionId !== (int) $publication->getData('sectionId');
++
++        if ($isMoved && !array_key_exists('seq', $params)) {
++            $isListed = in_array($data['status'] ?? null, [Publication::STATUS_PUBLISHED, Publication::STATUS_SCHEDULED]);
++            $params['seq'] = $isListed ? $this->dao->getNextSeq($issueId, $sectionId) : 0;
++        }
++
++        return parent::edit($publication, $params);
++    }
++
+     /** @copydoc \PKP\publication\Repository::publish() */
+     public function publish(Publication $publication, false|int|null $submissionStatus = null): void
+     {
+@@ -288,6 +312,14 @@
+      */
+     protected function setStatusOnPublish(Publication $publication)
+     {
++        // An article without a place in the issue's table of contents goes last in its section
++        if ($publication->getData('issueId') && !$publication->getData('seq')) {
++            $publication->setData(
++                'seq',
++                $this->dao->getNextSeq((int) $publication->getData('issueId'), (int) $publication->getData('sectionId'))
++            );
++        }
++
+         $currentPublicationStatus = (int) $publication->getData('status');
+ 
+         if (in_array($currentPublicationStatus, [Publication::STATUS_READY_TO_PUBLISH, Publication::STATUS_READY_TO_SCHEDULE])) {
