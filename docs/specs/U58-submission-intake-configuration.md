@@ -1229,7 +1229,7 @@ preprint server does not have. All of them close through the older
 forms' one shared closing step (`FormHandler.containerCloseHandler()`),
 so one change there fixes every window, for the click and for Escape.
 Basis: probe, 2026-11-16; probe, 2026-12-29 (the section and series windows). <sup>f-a15</sup>
-Report: refresh owed — the drive of 2026-12-29 (OJS, OMP, OPS `main`, two runs) adds a place the report's list of windows does not name, the "Edit" window of a section and of a press's series: Escape and a press beside it, the cursor still in "Section title" ("Title"), close it without the question, and the next page change raises the browser's; its Cause (`FormHandler.containerCloseHandler()`) is not touched, no class or method changed (2026-12-29)
+Report: refresh owed — the drive of 2026-12-29 (OJS, OMP, OPS `main`, two runs) adds a place the report's list of windows does not name, the "Edit" window of a section and of a press's series: Escape and a press beside it, the cursor still in "Section title" ("Title"), close it without the question, and the next page change raises the browser's; its Cause (`FormHandler.containerCloseHandler()`) is not touched, no class or method changed (2026-12-29); the drive of 2026-12-30 adds the static page window's "Path" and "Title" (OJS, OMP) and "Edit" of a saved custom block (OJS, OMP, OPS) ([Custom pages & blocks](U09-custom-pages-and-blocks.md) Rule 30) (2026-12-30)
 
 ### OJS
 

@@ -2189,7 +2189,7 @@ pictures and drops any other without a message; the application adds no
 message of its own. Live-probed 2026-09-24 (three apps): "doc.pdf" and
 "drawing.svg" chosen through "Browse for an image": no request, no
 message, the window unchanged.
-Issue report: [pkp-e2e#371](https://github.com/pkp/e2e/issues/371) ([docs/issues/U09-A16-picture-window-ignores-svg-pdf.md](../../../../docs/issues/U09-A16-picture-window-ignores-svg-pdf.md)).
+Issue report: pkp-e2e#371, closed when `main`'s fault ended with TinyMCE 8 (`pkp/pkp-lib#14065`, 2026-12-18), which this version does not have (the report and its walk deleted; git keeps them).
 
 <a id="fn-f-a17"></a>
 **f-a17** — TinyMCE 7.9.3 puts a pasted or dropped picture into the text

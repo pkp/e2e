@@ -54,22 +54,26 @@ account. <sup>b</sup>
 | Action | Who may, and when |
 |--------|--------------------|
 | **Add, edit and remove "Custom Page" items** (Rules 1, 5, 6) | • whoever opens the Settings pages, in the item window of Settings › Website › "Setup" › "Navigation", which [Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md) describes (its "Title", "Path" and "Content" boxes and their refusals)<br>• the Site Administrator, for the site's items (Rule 8) <sup>b</sup> |
-| **Preview a page before saving it** (Rules 7, 13) | • whoever opens the Settings pages, and the Site Administrator, from the "Preview" button of the "Custom Page" item window or of the static page window<br>• a manager-level role without "Permit changes to Settings" has no Settings pages and so no button<br>• a preview's address ({journal address}/navigationMenu/preview, or {journal address}/pages/preview for a static page) typed by anyone, a manager included, signed in or not, gives a blank page and no preview, because the server fails ⚠ [A7](#a7): the preview opens only from the window's "Preview"; on a journal closed to visitors a signed-out visitor is sent to Login first <sup>c</sup> <sup>td7</sup> |
+| **Preview a page before saving it** (Rules 7, 13) | • whoever opens the Settings pages, and the Site Administrator, from the "Preview" button of the "Custom Page" item window or of the static page window<br>• a manager-level role without "Permit changes to Settings" has no Settings pages and so no button<br>• a preview's address ({journal address}/navigationMenu/preview, or {journal address}/pages/preview for a static page {OJS OMP}) typed by anyone, a manager included, signed in or not, gives no preview: the server fails, and the browser shows its own error page ⚠ [A7](#a7). The preview opens only from the window's "Preview"; on a journal closed to visitors a signed-out visitor is sent to Login first <sup>c</sup> <sup>td7</sup> |
 | **Read a custom page or a static page** (Rules 1–6, 12) | • any visitor, signed in or not; a journal closed to signed-out visitors sends them to Login first (Settings bullet 6) <sup>d</sup> <sup>td32</sup> |
 | **Enable or disable "Static Pages Plugin" and "Custom Block Manager"** (Rules 9, 15, 17, 25) | • whoever opens the Settings pages, on Settings › Website › "Plugins" › "Installed Plugins"; *Plugins management* owns the list<br>• the Site Administrator, for the site's "Custom Block Manager", on Administration › "Site Settings" › "Plugins" (Rule 27) <sup>b</sup> |
 | **Add, edit and delete static pages** {OJS OMP} (Rules 9–16) | • whoever opens the Settings pages, while "Static Pages Plugin" is enabled in the journal <sup>b</sup> <sup>f</sup> |
 | **Add, edit and delete custom blocks** (Rules 17–26) | • whoever opens the Settings pages, while "Custom Block Manager" is enabled in the journal<br>• the Site Administrator, for the site's blocks (Rule 27) <sup>b</sup> <sup>g</sup> |
 | **Place a custom block in the sidebar** (Rule 19) | • whoever opens the Settings pages, on Settings › Website › "Appearance" › "Setup", "Sidebar"; *Appearance & theming* owns the list<br>• the Site Administrator, on the site's "Appearance" › "Setup" (Rule 27) <sup>h</sup> |
-| **See a custom block** (Rules 19–21) | • any visitor, on every public page of the journal that has a sidebar, while the block is placed; on a journal closed to visitors, the Login page a signed-out visitor is sent to shows the placed blocks too <sup>h</sup> <sup>td32</sup> |
-| **Upload a picture into a formatted text box** (Rule 29) | • whoever works in a "Content" box of this spec (Actors rows 1, 5 and 6)<br>• the same upload serves every formatted text box of the application that offers a picture button, for whoever that box's screen admits <sup>i</sup> |
+| **See a custom block** (Rules 19–21) | • any visitor, on every public page of the journal that has a sidebar, while the block is placed; on a journal closed to visitors, the Login and Register pages, which a signed-out visitor can still open, show the placed blocks too <sup>h</sup> <sup>td32</sup> |
+| **Upload a picture into a formatted text box** (Rule 29) | • whoever works in a "Content" box of this spec (Actors rows 1, 5 and 6)<br>• the same upload serves every formatted text box of the application that offers a picture button, for whoever that box's screen admits<br>• on the site's own Profile page every picture is refused, whoever puts it there, the Site Administrator excepted ⚠ [A22](#a22) <sup>i</sup> <sup>f-a22</sup> |
 
 ## Fields & validation
 
 **The formatted text boxes.** The "Content" box of a "Custom Page" item,
 of a static page and of a custom block is the application's
 formatted-text editor, a bar of buttons above a writing area, one box per
-form language (Settings bullet 4). Pictures: Rule 29; tags: Rule 4.
-<sup>j</sup> <sup>td28</sup>
+form language (Settings bullet 4). With more than one form language a
+window opens with the primary language's boxes alone in view, "Title" and
+"Block Name" included; the other languages' box of a field shows once
+the first is pressed, and hides again when the field is left.
+<sup>td34</sup>
+Pictures: Rule 29; tags: Rule 4. <sup>j</sup> <sup>td28</sup>
 
 | Box | Buttons on its bar | "Insert Tag" offers |
 |-----|--------------------|---------------------|
@@ -97,13 +101,15 @@ its top ("Close"), Rule 30. <sup>f</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| "Path" | yes | Letters, digits and ".", "/", "-", "_" only; the box stops accepting characters after 40. Empty: refused with "This field is required.". Any other character ("about us", "café"): refused with "The path field must contain only alphanumeric characters plus '.', '/', '-', and '_'." The path of another static page of the journal: refused with "This path already exists for another static page." The path of a "Custom Page" item is accepted ⚠ [A6](#a6). A "." in the first or second part of the path, the parts being what "/" separates ("dot.only", "deep/Mixed_1.x"), is accepted, but the page then cannot be opened ⚠ [A10](#a10); in a later part ("one/two/three.x") it works <sup>f</sup> <sup>td11</sup> |
-| "Title" | no mark | One box per form language, up to 255 characters; the page's heading and its name in the list. Required in the journal's primary language all the same: left empty there, "Save" is refused with "This field is required." under the box, even with another language's box filled. The primary language's title alone saves <sup>f</sup> <sup>td11</sup> |
+| "Path" | yes | Letters, digits and ".", "/", "-", "_" only; the box stops accepting characters after 40. Empty: refused with "This field is required.". Any other character ("about us", "café"): refused with "The path field must contain only alphanumeric characters plus '.', '/', '-', and '_'." The path of another static page of the journal: refused with "This path already exists for another static page." The path of a "Custom Page" item is accepted ⚠ [A6](#a6). Three kinds of path are accepted, but the page then cannot be opened ⚠ [A10](#a10): one with a "." in its first or second part, the parts being what "/" separates ("dot.only", "deep/Mixed_1.x"; in a later part, "one/two/three.x", it works); one that begins or ends with "/", or holds "//" ("/lead", "trail/", "a//b"); and "/" or "." alone <sup>f</sup> <sup>td11</sup> |
+| "Title" | no mark | One box per form language, up to 255 characters; the page's heading and its name in the list. Required in the journal's primary language all the same: left empty there, "Save" is refused with "This field is required." under the box, even with another language's box filled. The primary language's title alone saves. So does a title of spaces: the list then shows a row with no name, told apart by its "Path" alone, and the page an empty heading <sup>f</sup> <sup>td11</sup> |
 | (the line under "Path" and "Title") | — | On a journal with one language under "UI": "This page will be accessible at: {journal address}/%PATH% ...where %PATH% is the path entered above. Note: No two pages can have the same path. Using paths that are built into the system may cause you to lose access to important functions." On a journal with more than one, the address in it carries the language: "{journal address}/en/%PATH%", "en" being the manager's interface language <sup>f</sup> <sup>td33</sup> |
 | "Content" | no | A formatted text box (the table above) <sup>f</sup> |
 
 A refused "Save" keeps the window open with the message under the box
-and stores nothing. <sup>f</sup> <sup>td11</sup>
+and stores nothing. After a refused "Path", leaving the window loses what
+was typed without a question (Rule 30). <sup>f</sup> <sup>td11</sup>
+<sup>td17</sup>
 
 **The "Custom Block Manager" window**, opened by "Manage Custom Blocks"
 on the plugin's row of Settings › Website › "Plugins" › "Installed
@@ -112,9 +118,9 @@ headed "Custom Blocks" with the column "Block Name" and "Add Block" above
 it; with no block it reads "No custom blocks have been created.". Each
 row's arrow reveals "Edit" and "Delete", except on the blank row of a
 block kept with no name, which has no arrow (Rule 26a), and on a block
-whose name holds a character such as "&", whose "Edit" and "Delete" do
-nothing (Rule 18b). The "Block Name" cell shows the block's name as Rule
-18a makes it, not the name as typed. <sup>g</sup> <sup>td18</sup>
+whose name holds a character such as "&" or an apostrophe, whose "Edit"
+and "Delete" do nothing (Rule 18b). The "Block Name" cell shows the
+block's name as Rule 18a makes it, not the name as typed. <sup>g</sup> <sup>td18</sup>
 
 **The block window**, opened by "Add Block" (headed "Add Block") or by a
 row's "Edit" (headed "Edit"), with "Save" and "Cancel" at its foot:
@@ -122,7 +128,7 @@ row's "Edit" (headed "Edit"), with "Save" and "Cancel" at its foot:
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| "Block Name" | no mark | One box per form language. The block's heading on the public pages (Rule 20) and, at the first save, the source of the block's name (Rule 18). Required in the journal's primary language all the same: left empty there, "Save" is refused with "This field is required." under the box (Rule 26) <sup>g</sup> <sup>td26</sup> |
+| "Block Name" | no mark | One box per form language. The block's heading on the public pages (Rule 20) and, at the first save, the source of the block's name (Rule 18). Required in the journal's primary language all the same: left empty there, "Save" is refused with "This field is required." under the box (Rule 26); spaces alone are accepted (Rule 26a). The box sets no limit, but a long name makes "Save" fail (Rule 18c) <sup>g</sup> <sup>td26</sup> |
 | "Content" | no | A formatted text box (the table above) <sup>g</sup> |
 | "Show Name" | no | One box, "Show the name of this block above the block content."; unticked on a new block (Rule 20) <sup>g</sup> |
 
@@ -138,17 +144,18 @@ row's "Edit" (headed "Edit"), with "Save" and "Cancel" at its foot:
    are [Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md)'s).
    <sup>d</sup> <sup>td1</sup>
    A "Path" with a "." in its first or second part ("nav.dot",
-   "deep/Mixed_1.x") is accepted, but its address then answers a bare
-   "404 Not Found" page, as a static page's does (Fields) [A10](#a10).
-   <sup>f-a10</sup>
+   "deep/Mixed_1.x"), or one that begins or ends with "/" or holds "//",
+   is accepted, but its address then answers a bare "404 Not Found" page,
+   as a static page's does (Fields) [A10](#a10). <sup>f-a10</sup>
 2. **What the page shows.** The journal's header, the breadcrumbs "Home /
    {Title}", the item's "Title" as the page's heading, the "Content", then
    the footer, with the sidebar blocks beside it. The browser tab reads
    "{Title} | {journal name}". The page carries no "Edit" link, even for a
    manager. <sup>d</sup> <sup>td1</sup>
-3. **Languages.** The visitor reads the title and the content in their own
-   language when the item has them in it, and otherwise the journal's
-   primary language's. <sup>d</sup> <sup>td2</sup>
+3. **Languages.** The visitor reads the title and the content each in
+   their own language when the item has it in that language, and otherwise
+   in the journal's primary language: a French text can stand under an
+   English title. <sup>d</sup> <sup>td2</sup>
 4. **Tags.** "Insert Tag" on the editor's bar lists "Principal Contact
    Name ("{name}")", "Principal Contact Email", "Support Contact Name",
    "Support Contact Phone" and "Support Contact Email", each with the
@@ -171,14 +178,16 @@ row's "Edit" (headed "Edit"), with "Save" and "Cancel" at its foot:
      "about/editorialMasthead" still opens "Editorial Masthead",
      "about/contact" the contact page and "search/search" the Search
      page, though no link leads to that last one while the item keeps
-     the path. <sup>d</sup> <sup>td5</sup>
+     the path. On a preprint server the search box on the home page and
+     on the "Archives" page still opens it. <sup>d</sup> <sup>td5</sup>
 7. **Preview.** "Preview" in the item window opens a new browser tab,
    its address "about:blank", showing the page as it would look with the
    typed "Title" and "Content" in the interface language, inside the
    journal's header and footer, tags replaced. With nothing typed in the
    interface language's boxes, the preview shows the primary language's
-   title and content, as the page itself would (Rule 3). Nothing is
-   saved: the item window stays open as it was. <sup>c</sup> <sup>td6</sup>
+   title and content, as the page itself would (Rule 3); with nothing
+   typed at all, a page with an empty heading. Nothing is saved: the item
+   window stays open as it was. <sup>c</sup> <sup>td6</sup>
 8. **The site's own custom pages.** On the site (Administration › "Site
    Settings" › "Site Setup" › "Navigation"), a "Custom Page" item gives a
    page at the site's address followed by the "Path", inside the site's
@@ -222,13 +231,16 @@ row's "Edit" (headed "Edit"), with "Save" and "Cancel" at its foot:
     answers a bare "404 Not Found" page. <sup>f</sup> <sup>td14</sup>
 15. **Plugin disabled.** With "Static Pages Plugin" unticked again, every
     static page's address answers "404 Not Found", and the tab is gone
-    from the next load of Settings › Website. Until that reload the tab
-    stays and still lists the pages, but its "Add Static Page" no longer
-    works, since the window's address answers "404 Not Found": an
-    empty window opens with, over it, a window "Error": "An unexpected
-    error has occurred. Please reload the page and try again." and "OK".
-    The pages stay stored and come back when the plugin is ticked again.
-    <sup>e</sup> <sup>td15</sup>
+    from the next load of Settings › Website. The pages stay stored and
+    come back when the plugin is ticked again. <sup>e</sup> <sup>td15</sup>
+    - 15a. **The tab left open.** Until that reload the tab stays and
+      still lists the pages, but its windows no longer work, since their
+      addresses answer "404 Not Found". "Add Static Page", and a row's
+      "Edit", open an empty window with, over it, a window "Error": "An
+      unexpected error has occurred. Please reload the page and try
+      again." and "OK". A row's "Delete" › "OK" deletes nothing: the
+      "Delete" window stays open with its spinner turning and no message.
+      <sup>e</sup> <sup>td15</sup>
 16. **Shared addresses.** A static page and a "Custom Page" item can hold
     the same path, since each window refuses only its own kind's
     duplicates [A6](#a6). At that address the custom page opens,
@@ -257,18 +269,28 @@ row's "Edit" (headed "Edit"), with "Save" and "Cancel" at its foot:
     - 18a. **The block's name.** The name, in the list and elsewhere, is
       made at the first save from the "Block Name" box of the manager's
       interface language ⚠ [A1](#a1): lower case, with the spaces dropped
-      and a hyphen before each later word that starts with a letter
-      without an accent ("Our Partners" becomes "our-partners"). Any other
+      and a hyphen before each later word that starts with one of the
+      letters a to z ("Our Partners" becomes "our-partners"). Any other
       word runs into the one before, and every character is kept ("News
       2026 & Events" becomes "news2026&-events", "Événements à venir"
-      becomes "événementsà-venir"). <sup>g</sup> <sup>td19</sup>
-    - 18b. **A name with other characters.** A block whose name holds a
-      character other than letters, digits, "-" and "_" ("&" above) is
-      saved, but ticking it under "Sidebar" is refused with "This may only
-      contain letters, numbers, dashes and underscores.", and its row's
-      "Edit" and "Delete" do nothing ⚠ [A13](#a13). Accented letters count
-      as letters: "événementsà-venir" is placed as usual. <sup>g</sup>
+      "événementsà-venir", "Нові книги" "новікниги"). <sup>g</sup>
       <sup>td19</sup>
+    - 18b. **A name with other characters.** A block whose name holds a
+      character other than letters, digits, "-" and "_" is saved, but
+      ticking it under "Sidebar" is refused with "This may only contain
+      letters, numbers, dashes and underscores.". With "&", "/", "(",
+      ")", "'", "?" or "%" in the name, its row's "Edit" and "Delete" do
+      nothing either ⚠ [A13](#a13); with ":", "." or "," they work.
+      Accented letters and those of other alphabets count as letters:
+      "événementsà-venir" and "новікниги" are placed as usual.
+      <sup>g</sup> <sup>td19</sup>
+    - 18c. **A long name.** When the name made from "Block Name" (Rule
+      18a) is longer than 80 characters, "Save" fails on the server
+      ⚠ [A23](#a23): the block window stays open with a spinner, "Save"
+      greyed out and no message, and "Cancel" is the way out. After a
+      reload of the page the list holds the block all the same: "Edit"
+      opens it with both boxes empty, and "Delete" removes it.
+      <sup>f-a23</sup>
 19. **Placing.** Ticked under "Sidebar" and saved, the block shows in the
     sidebar of every public page of the journal, at its place in the
     "Sidebar" order; unticked and saved, it leaves them. *Appearance &
@@ -289,14 +311,21 @@ row's "Edit" (headed "Edit"), with "Save" and "Cancel" at its foot:
     existing block's gets that name followed by a run of letters and
     digits ("our-partners" and "our-partners5f3c…"). <sup>g</sup> <sup>td23</sup>
 24. **Deleting.** A row's "Delete" asks as Rule 14 describes. "OK"
-    closes the window and takes the block out of the list, out of every
-    public page's sidebar and out of the "Sidebar" list. The site's blocks
-    are deleted the same way. <sup>g</sup> <sup>td24</sup>
-    - 24a. **The place a deleted block leaves.** As read from the code,
-      the deleted block's place in the sidebar stays stored ⚠ [A2](#a2):
-      a block added later whose name comes out the same shows in the
-      sidebar at once, at the deleted block's place, without being ticked.
-      <sup>f-a2</sup>
+    closes the "Delete" window, leaving the "Custom Block Manager" window
+    open, and takes the block out of the list, out of every public page's
+    sidebar and out of the "Sidebar" list. The site's blocks are deleted
+    the same way. <sup>g</sup> <sup>td24</sup>
+    - 24a. **The place a deleted block leaves.** The place a deleted
+      block had in the sidebar stays stored ⚠ [A2](#a2), for a journal's
+      blocks and the site's alike. Until "Appearance" › "Setup" is saved
+      with a changed "Sidebar" list (a box ticked or unticked, or a block
+      moved), which drops the place: <sup>f-a2</sup>
+      - "Save" on "Appearance" › "Setup" is refused with the two messages
+        Rule 25a quotes, though the plugin is on and "Sidebar" no longer
+        lists the block;
+      - a block added with a name that comes out the same shows on every
+        public page at once, at the deleted block's place, and is ticked
+        under "Sidebar". The refusal then ends.
 25. **Plugin disabled.** Unticking "Custom Block Manager" asks as Rule 17
     describes. With the plugin unticked, every custom block leaves the
     public pages and the "Sidebar" list. The blocks stay stored and come
@@ -306,39 +335,52 @@ row's "Edit" (headed "Edit"), with "Save" and "Cancel" at its foot:
     <sup>g</sup> <sup>h</sup> <sup>td25</sup>
     - 25a. **Saving the sidebar meanwhile.** While the plugin is unticked
       and a custom block is placed, "Save" on "Appearance" › "Setup" is
-      refused under "Sidebar" with "The {name} block can not be found.
-      Please make sure the plugin is installed and enabled." ({name} being
-      the block's name, "our-partners"), although the list no longer shows
-      that block ⚠ [A15](#a15). The save goes through once the "Sidebar"
-      list is changed, which drops the block's place. <sup>h</sup>
-      <sup>td25</sup>
+      refused, although the "Sidebar" list no longer shows that block
+      ⚠ [A15](#a15). Under "Sidebar" it reads "The {name} block can not be
+      found. Please make sure the plugin is installed and enabled."
+      ({name} being the block's name, "our-partners"), and at the top
+      right "The form was not saved because 1 error(s) were encountered.
+      Please correct these errors and try again."; nothing on the tab is
+      saved. The save goes through once the "Sidebar" list is changed,
+      which drops the block's place. <sup>h</sup> <sup>td25</sup>
 26. **An empty "Block Name".** "Save" with the "Block Name" box of the
     journal's primary language empty is refused under the box with "This
     field is required.", even with another language's box filled.
     <sup>g</sup> <sup>td26</sup>
     - 26a. **A block with no name.** A block is kept with no name when the
-      box of the manager's interface language is empty, as when a manager
-      working in French saves an English name only ⚠ [A4](#a4). Its row in
-      "Custom Blocks" is blank and has no arrow, so neither "Edit" nor
-      "Delete". "Sidebar" lists it as "(Custom Block)" with a space before
-      it, and ticking it there is refused with "This is not a valid
-      string." and "This may only contain letters, numbers, dashes and
-      underscores.". <sup>g</sup> <sup>td26</sup>
+      box of the manager's interface language is left empty, as when a
+      manager working in French saves an English name only, or, in any
+      language, holds spaces alone ⚠ [A4](#a4). Its row in "Custom Blocks"
+      is blank and has no arrow, so neither "Edit" nor "Delete". "Sidebar"
+      lists it as "(Custom Block)" with a space before it, and ticking it
+      there is refused with "This is not a valid string." and "This may
+      only contain letters, numbers, dashes and underscores.".
+      <sup>g</sup> <sup>td26</sup>
+    - 26b. **More blocks with no name.** Only the first such block is
+      stuck. A later one is listed under a run of 13 letters and digits,
+      with "Edit" and "Delete". Where French is ticked under "UI" but not
+      under "Forms" (Settings bullet 4), the block window has no French
+      box, so a manager working in French cannot name a block at all.
+      <sup>td26</sup>
 27. **The site's own blocks.** On the site, "Custom Block Manager" is on
-    Administration › "Site Settings" › "Plugins" › "Installed Plugins",
-    its "Manage Custom Blocks" opens the same window for the site's
-    blocks, and the site's "Appearance" › "Setup" "Sidebar" places them on
-    the site's own pages. A journal's blocks and the site's are separate
-    lists. <sup>m</sup> <sup>td27</sup>
+    Administration › "Site Settings" › "Plugins" › "Installed Plugins".
+    Its row's arrow is there while it is unticked too, with the list's own
+    "Delete" and "Upgrade", which act on the plugin; once it is ticked,
+    "Manage Custom Blocks" joins them and opens the same window for the
+    site's blocks. The site's "Appearance" › "Setup" "Sidebar" places them
+    on the site's own pages, its home page, Login, Register and Search
+    among them. A journal's blocks and the site's are separate lists.
+    <sup>m</sup> <sup>td27</sup>
 
 **Formatted text and pictures**
 
 28. **The editor's tags.** The contact tags are offered in the "Content"
-    of a "Custom Page" item and of a static page (Rule 4). A custom
-    block's "Insert Tag" offers none, and a block shows no contact value.
-    A tag's code typed as text ("{$contactName}") works as the tag does on
-    a custom page and a static page; a custom block shows it as typed.
-    <sup>j</sup> <sup>td28</sup>
+    of a journal's "Custom Page" item and of a static page (Rule 4). A
+    custom block's "Insert Tag" offers none, and a block shows no contact
+    value. A tag's code typed as text ("{$contactName}") works as the tag
+    does on a journal's custom page and static page; a custom block and
+    the site's own custom page show it as typed. <sup>j</sup>
+    <sup>td28</sup> <sup>td8</sup>
 
 <a id="image-upload"></a>
 29. **Pictures.** In any formatted text box with a picture button,
@@ -346,7 +388,8 @@ row's "Edit" (headed "Edit"), with "Save" and "Cancel" at its foot:
     tabs "General" and "Upload". On "Upload", "Browse for an image" (or a
     file dropped on "Drop an image here") sends the file to the site, as
     does a picture pasted or dropped into the box; the box then holds the
-    picture, and the saved page, block or text shows it. Accepted:
+    picture, and the saved page, block or text shows it; on the site's
+    own Profile page every picture is refused [A22](#a22). Accepted:
     ".gif", ".jpg", ".png" and ".webp" files, the ending in any letter
     case. Through the picture window a refused file is not inserted, and
     a small window over it shows the message, with "OK": <sup>i</sup>
@@ -370,9 +413,10 @@ row's "Edit" (headed "Edit"), with "Save" and "Cancel" at its foot:
       small window reads "The POST data is too large.". The message meant
       for these cases, "Files larger than {size} can not be uploaded.",
       never shows.
-    - a file the browser does not take for a picture (".pdf", ".svg"):
-      nothing happens, and the window stays on "Upload" with no message
-      ⚠ [A16](#a16).
+    - a file of a kind the picture window does not take (".svg", ".pdf",
+      ".avif", ".heic", ".tiff", ".txt"): "Selected images do not have
+      allowed extensions". It is not sent to the site, and the message
+      does not say which kinds are accepted.
     - 29a. **The allowance.** Each account may store 5000 KB of pictures
       in all, whatever journal of the site they were uploaded in. A
       picture taken out of a text, or a page deleted, frees nothing: the
@@ -387,50 +431,66 @@ row's "Edit" (headed "Edit"), with "Save" and "Cancel" at its foot:
       ending, and the earlier picture stays as it was. <sup>i</sup>
       <sup>td30</sup>
     - 29c. **Pasted and dropped pictures.** A picture pasted or dropped
-      into the box is stored as "mceclip{n}.png" (n counting from 0 on
-      each page load), whatever its file's name. If its upload is refused,
-      the notice "Failed to upload image: {message}" shows (for example
-      "Failed to upload image: The image you uploaded is not valid."), and
-      the picture stays in the box all the same, embedded in the text
-      itself ⚠ [A17](#a17): "Save" stores it that way, and the public page
-      shows it, a refused file that is not a picture as a broken picture.
-      <sup>i</sup> <sup>td30</sup>
+      into the box is stored as "mceclip{n}" and the ending of its kind
+      (".png", ".jpg", ".gif" or ".webp"), n counting from 0 on each page
+      load, whatever its file's name: a "photo.jpeg" goes in this way, as
+      ".jpg" [A5](#a5). If its upload is refused, or fails because the
+      picture is over the server's limit, the notice "Failed to upload
+      image: {message}" shows (for example "Failed to upload image: The
+      image you uploaded is not valid."), and the picture stays in the box
+      all the same, embedded in the text itself ⚠ [A17](#a17): "Save"
+      stores it that way, and the public page shows it, a refused file
+      that is not a picture as a broken picture. <sup>i</sup>
+      <sup>td30</sup> <sup>f-a17</sup>
 30. **Leaving the static page window unsaved** {OJS OMP}. After a change
-    to "Path" or "Title", the window's back arrow or Escape first asks the
-    browser's own question "The data on this form has changed. Do you
-    wish to continue without saving?", the question the item window asks
+    to "Path" or "Title", leaving the window asks the browser's own
+    question "The data on this form has changed. Do you wish to continue
+    without saving?", the question the item window asks
     ([Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md),
     Rule 11a). "Cancel" keeps the window as it was; "OK" closes it and
-    stores nothing. A change made only in "Content" raises no question:
-    the window closes and the text is lost ⚠ [A19](#a19). An untouched
-    window closes without a question. <sup>f</sup> <sup>td17</sup>
+    stores nothing. An untouched window closes without a question.
+    <sup>f</sup> <sup>td17</sup>
+    - The back arrow asks in every such case. Escape, and a press on the
+      page beside the window, shaded while the window is open, ask once
+      the changed box has been left (a press elsewhere in the window);
+      with the caret still in it they close the window at once, and what
+      was typed is lost ⚠ [A21](#a21). <sup>f-a21</sup>
+    - A change made only in "Content" raises no question: the window
+      closes and the text is lost ⚠ [A19](#a19). Escape with the caret
+      still in "Content" does nothing. <sup>f-a19</sup>
+    - After a "Save" refused for its "Path", every way out closes the
+      window at once, and everything typed is lost; after one more change
+      the back arrow asks again. The item window has the same fault
+      ([Navigation menus & site chrome, A18](U08-navigation-menus-and-site-chrome.md#a18)).
+      After a "Save" refused for an empty box the question still comes.
+      <sup>td17</sup>
     - 30a. **Leaving the block window unsaved.** The block window's
       "Cancel" closes it at once, without a question, and stores nothing.
-      Its close control after a change to "Block Name" asks the same
-      question as the static page window, and so does Escape once that
-      box has been left; Escape with the caret still in the box closes the
-      window at once, with no question, and the typed name is lost
-      ⚠ [A21](#a21). A change made only in
-      "Content" raises no question here either: the close control closes
-      the window and the text is lost [A19](#a19). A press on the page
-      beside the window, shaded while the window is open, acts as the
-      close control does but closes the block window alone: the "Custom
-      Block Manager" window under it stays open until a second press.
-      After a change to "Block Name" it asks only once that box has been
-      left (a press elsewhere in the window); with the caret still in the
-      box it closes the window at once, with no question, and the typed
-      name is lost ⚠ [A21](#a21). <sup>g</sup> <sup>td17</sup>
-      <sup>f-a19</sup> <sup>f-a21</sup>
+      Its other ways out, the close control, Escape and a press on the
+      shaded page beside it, go by what was changed: <sup>g</sup>
+      <sup>td17</sup> <sup>f-a19</sup> <sup>f-a21</sup>
+      - "Block Name": the close control asks the same question as the
+        static page window. Escape and the press ask it once that box has
+        been left; with the caret still in it they close the window at
+        once, and the typed name is lost [A21](#a21).
+      - "Show Name", ticked: all three ask.
+      - "Content" alone: none asks; the window closes and the text is lost
+        [A19](#a19). Escape with the caret still in "Content" does
+        nothing.
+      - A press beside the window closes the block window alone: the
+        "Custom Block Manager" window under it stays open until a second
+        press.
     - 30b. **Leaving the page.** Opening another address in the browser
       raises the browser's own "Leave site?" question when either window
       holds a change to "Path", "Title" or "Block Name" whose box has
       since been left (a press elsewhere in the window), or when "Show
       Name" has been ticked. A change made only in "Content", in either
       window, raises none: the new page opens at once and the text is
-      lost [A19](#a19). Asked or not, leaving stores nothing: no page or
-      block is added, and a saved block opened again with "Edit" reads as
-      it was saved. <sup>f</sup> <sup>g</sup> <sup>td17</sup>
-      <sup>f-a19</sup>
+      lost [A19](#a19); nor does a static page window unchanged since a
+      "Save" refused for its "Path" (Rule 30). Asked or not, leaving
+      stores nothing: no page or block is added, and a saved block opened
+      again with "Edit" reads as it was saved. <sup>f</sup> <sup>g</sup>
+      <sup>td17</sup> <sup>f-a19</sup>
     - 30c. **Other ways off the page, from the block window.** With the
       block window open no link of the page behind it can be followed:
       the page is shaded, and a press there closes the window
@@ -443,10 +503,10 @@ row's "Edit" (headed "Edit"), with "Save" and "Cancel" at its foot:
 
 ## Side effects
 
-- Adding, editing or deleting a static page, and adding or editing a
-  custom block, sends no email, raises no notification or task and writes
-  no log entry; a "Custom Page" item's are *Navigation menus & site
-  chrome*'s. <sup>k</sup>
+- Adding, editing or deleting a static page or a custom block sends no
+  email, raises no notification or task and writes no log entry; a
+  "Custom Page" item's are *Navigation menus & site chrome*'s.
+  <sup>k</sup>
 - An uploaded picture is a file in the site's public files, under the
   uploading account's name, stored as soon as the upload answers, even
   when the picture window is then left with "Cancel" and the text never
@@ -606,16 +666,15 @@ the footnote. <sup>y</sup>
    enabled {OJS OMP}.
 
    - **The Reader**: sign in and open {journal
-     address}/navigationMenu/preview: no preview opens; the browser shows
-     a blank page [A7](#a7). {OJS OMP} {journal address}/pages/preview
-     gives the same (Actors row 2).
-   - **Signed out**: the visitor opens the same addresses: a blank page
-     each time and no preview [A7](#a7) (Actors row 2).
+     address}/navigationMenu/preview: no preview opens; the browser's own
+     error page shows in its place [A7](#a7). {OJS OMP} {journal
+     address}/pages/preview gives the same (Actors row 2).
+   - **Signed out**: the visitor opens the same addresses: no preview
+     either time [A7](#a7) (Actors row 2).
    - **The Editor without Settings** {OJS OMP}: sign in and open {journal
-     address}/navigationMenu/preview: a blank page, no preview (Actors
-     row 2).
-   - **The Journal Manager**: the same addresses give a blank page and no
-     preview: the preview opens only from the window's "Preview", which
+     address}/navigationMenu/preview: no preview [A7](#a7) (Actors row 2).
+   - **The Journal Manager**: the same addresses give no preview either
+     [A7](#a7): it opens only from the window's "Preview", which
      scenario 1 presses (Actors row 2).
 
 4. **A custom block, from the plugin to the sidebar**
@@ -692,8 +751,9 @@ the footnote. <sup>y</sup>
      (Rules 19, 20). In "Manage Custom Blocks" press the arrow of the
      second "our-partners" row, then "Delete": a window headed "Delete"
      reads "Are you sure you wish to delete this item? This action cannot
-     be undone." with "OK" and "Cancel"; press "OK": the window closes and
-     the second row leaves the list, one row left. The visitor reloads:
+     be undone." with "OK" and "Cancel"; press "OK": the "Delete" window
+     closes, the "Custom Block Manager" window stays open, and the second
+     row leaves the list, one row left. The visitor reloads:
      "Second list." is gone and "Friends" still shows. Reload Settings ›
      Website › "Appearance" › "Setup": "Sidebar" no longer lists the
      second block (Rules 14, 24).
@@ -757,8 +817,9 @@ the footnote. <sup>y</sup>
    a visitor, signed out, in a second browser.
 
    - **The boxes**: on Settings › Website › "Setup" › "Navigation" press
-     "Add item" and choose "Custom Page": "Title" and "Content" each have
-     an English and a French box (Settings bullet 4).
+     "Add item" and choose "Custom Page": "Title" and "Content" each show
+     their English box, and the French one once the English one is pressed
+     (Fields; Settings bullet 4).
    - **The English "Content" box beside a slow French one, from "Add
      item"**: at once, while the French "Content" box is still starting,
      press the English one and type "Welcome.": the press and the text
@@ -774,28 +835,31 @@ the footnote. <sup>y</sup>
      while the French "Content" box is still starting, press the English
      one: it holds "Welcome." and the press reaches it then, with no
      "Loading..." spinner over it (the retired [A20](#a20)).
-   - **French texts added**: in the same window type "Notre page" in the
-     French "Title" and "Bienvenue." in the French "Content", and press
-     "Save". The visitor reloads the French address: "Notre page" and
-     "Bienvenue." (Rule 3).
+   - **French texts added**: in the same window press the English "Title"
+     and type "Notre page" in the French one, then press the English
+     "Content" and type "Bienvenue." in the French one, and press "Save".
+     The visitor reloads the French address: "Notre page" and "Bienvenue."
+     (Rule 3).
    - **The block window**: open "Manage Custom Blocks" on the "Custom
      Block Manager" row of Settings › Website › "Plugins" › "Installed
-     Plugins" and press "Add Block": "Block Name" and "Content" each have
-     an English and a French box (Settings bullet 4).
+     Plugins" and press "Add Block": "Block Name" and "Content" each show
+     their English box, and the French one once the English one is pressed
+     (Fields; Settings bullet 4).
    - **The English "Content" box beside a slow French one, in "Add
      Block"**: at once, while the French "Content" box is still starting,
      press the English one and type "Partner list": the press and the
      text reach it then, with no "Loading..." spinner over it (the
      retired [A20](#a20)).
-   - **The block's primary name**: in the same window type "Nos
-     partenaires" in the French "Block Name" alone and press "Save":
-     "This field is required." shows under the English box (Rule 26).
+   - **The block's primary name**: in the same window press the English
+     "Block Name", leave it empty, type "Nos partenaires" in the French
+     one and press "Save": "This field is required." shows under the
+     English box (Rule 26).
    - **The block in two languages**: in the same window, with "Nos
      partenaires" still in the French "Block Name" and "Partner list" in
      the English "Content", type "Our Partners" in the English "Block
-     Name" and "Liste des partenaires" in the French "Content", tick
-     "Show the name of this block above the block content." and press
-     "Save"; on Settings › Website › "Appearance" › "Setup" tick
+     Name", press the English "Content" and type "Liste des partenaires"
+     in the French one, tick "Show the name of this block above the block
+     content." and press "Save"; on Settings › Website › "Appearance" › "Setup" tick
      "our-partners (Custom Block)" in "Sidebar" and press "Save". The
      visitor reloads the French address: the sidebar shows "Nos
      partenaires" above "Liste des partenaires" (Rules 20, 21).
@@ -882,7 +946,7 @@ the footnote. <sup>y</sup>
      and press "Add Static Page": its address answers "404 Not Found",
      not a server error, and over the empty window a window "Error"
      reads "An unexpected error has occurred. Please reload the page and
-     try again." with "OK" (Rule 15).
+     try again." with "OK" (Rules 15, 15a).
    - **Control**: before the plugin was ticked, Settings › Website had
      no "Static Pages" tab (Settings bullet 1).
 
@@ -903,7 +967,9 @@ Left out of the scenarios above, by reason:
 
 - **Planned**:
   - a static page "Save" refused for its "Path", then corrected and saved: no red notice after the good save {OJS OMP} (A11; the guard its issue report names) [report 2026-10-02]
-  - an SVG chosen through "Browse for an image" refused with the site's types message, a PNG still stored (A16; the guard its issue report names) [report 2026-10-02]
+  - an SVG chosen through "Browse for an image" in scenario 5's "Refused": the small window reading "Selected images do not have allowed extensions", nothing inserted (Rule 29; the retired [A16](#a16)) [report 2026-12-30]
+  - a French "Content" saved under an item whose French "Title" is empty: the French visitor reading the English title above the French text (Rule 3) [incidental 2026-12-30]
+  - a block named "Нові книги": listed as "новікниги", placed under "Sidebar" and shown to the visitor (Rules 18a, 18b) [incidental 2026-12-30]
   - a BMP dropped and one pasted into a custom page's "Content": each refused with its notice and gone from the box, the saved page holding no embedded picture (A17; the guard its issue report names) [report 2026-10-01]
   - a change made only in "Content" of the static page window and of the block window, then the back arrow: the question "The data on this form has changed. Do you wish to continue without saving?" (A19; the guard its issue report names) [report 2026-10-01]
   - a static page and a "Custom Page" item saved at "dot.only" and "deep/Mixed_1.x", each opening at its address (A10; the guard its issue report names) [report 2026-10-01]
@@ -916,39 +982,45 @@ Left out of the scenarios above, by reason:
   - "Static Pages Plugin" unticked with pages stored: every page answering "404 Not Found" and the tab gone, then the pages back when it is ticked again {OJS OMP} (Settings bullet 1; Rule 15)
   - "Custom Block Manager" unticked with a block placed: the block leaving the public pages and "Sidebar", then back at its place when it is ticked again (Settings bullet 2; Rule 25)
   - a contact changed on Settings › Journal › "Contact": every page carrying its tag showing the new value (Rule 4; Settings bullet 5)
+  - a static page with a title of spaces, listed with no name and told apart by its "Path" {OJS OMP} (Fields)
+  - a row's "Edit" and "Delete" pressed on the "Static Pages" tab left open after the untick {OJS OMP} (Rule 15a)
+  - a tag's code typed as text on the site's own custom page, showing as typed in the preview and on the page (Rule 28)
 - **Nothing new to test**:
   - the site's own custom page as the Site Administrator: its page inside the site's header and footer, its "Insert Tag" reading "No tags are available." and its "Preview" (Rule 8)
-  - the site's own custom block as the Site Administrator, placed on the site's pages and never on a journal's (Rule 27)
+  - the site's own custom block as the Site Administrator, placed on the site's pages and never on a journal's, then deleted: the window, the "Sidebar" list and the "Delete" of a journal's block in scenario 4 (Rules 24, 27)
   - "Users must be registered and log in to view the journal site." ticked: a signed-out visitor sent to Login from a custom page or a static page (Settings bullet 6)
-  - the Login page of a journal closed to visitors showing the placed blocks (Actors row 8)
-  - "Preview" in an interface language whose boxes are empty, showing the primary language's texts (Rule 7)
+  - the Login and Register pages of a journal closed to visitors showing the placed blocks (Actors row 8)
+  - "Preview" in an interface language whose boxes are empty, showing the primary language's texts, and with nothing typed at all, showing an empty heading (Rule 7)
   - a static page listed by its primary-language title for a manager working in another language {OJS OMP} (Rule 10)
   - the static page window's line on a journal with more than one language under "UI", its address carrying "/en/" {OJS OMP} (Fields)
   - with English and French as form languages and the French "Content" box slow to start, the English "Content" box of the static page window {OJS OMP} taking the click and the text with no "Loading..." spinner left over it: the same formatted-text editor as the "Custom Page" item window's and the block window's, which scenario 6 opens that way (Fields "The formatted text boxes"; Settings bullet 4; the retired [A20](#a20))
-  - an item at "search" taking the header's "Search", "search/search" still opening the Search page (Rules 6, 6a)
-  - the block window's close control asking after a "Block Name" change, and Escape asking once that box has been left (Rule 30a)
+  - an item at "search" taking the header's "Search", "search/search" still opening the Search page, and so a preprint server's search boxes (Rules 6, 6a)
+  - the block window's close control asking after a "Block Name" change or a ticked "Show Name", and Escape asking once the changed box has been left, as it and a press beside the window do in the static page window {OJS OMP} (Rules 30, 30a)
   - the browser's "Leave site?" question when another address is opened with a changed "Path", "Title" or "Block Name", or with "Show Name" ticked (Rule 30b)
-  - a pasted or dropped picture stored as "mceclip{n}.png" (Rule 29c)
+  - a pasted or dropped picture stored as "mceclip{n}" with the ending of its kind (Rule 29c)
+  - deleting a custom block sending no email and raising no notification, as adding and editing one (Side effects)
   - the Editor and the Production Editor on the Settings pages: the same items, plugins, static pages, blocks and "Sidebar" as the Journal Manager in scenarios 1 to 7 (Actors rows 1, 5, 6, 7)
 - **Register carries it**:
   - A1 (a block listed and placed by a name made from its first "Block Name", never renamed; Rules 18a, 22; scenario 4 marks it)
-  - A2 (a deleted block's place kept in the sidebar; Rule 24a)
+  - A2 ("Appearance" › "Setup" refusing every save after a placed block was deleted, and a later block of the same name taking its place unasked; Rule 24a)
   - A3 (a static page with no breadcrumbs and no main heading {OJS OMP}; Rule 12; scenario 7 marks it)
-  - A4 (a block named only outside the manager's interface language kept as a blank row; Rule 26a)
-  - A5 (".jpeg" pictures refused; Rule 29)
+  - A4 (a block named only outside the manager's interface language, or with spaces alone, kept as a blank row, and a later one listed under a run of letters and digits; Rules 26a, 26b)
+  - A5 (".jpeg" pictures refused through "Browse for an image"; Rule 29)
   - A6 (a static page and a "Custom Page" item on one path, the static page unreachable {OJS OMP}; Rule 16)
-  - A7 (the blank page a typed preview address gives, a manager's included; Actors row 2; scenario 3 marks it)
+  - A7 (the server's failure at a typed preview address, a manager's included; Actors row 2; scenario 3 marks it)
   - A8 (the site's "Static Pages Plugin" row, ticked to no effect {OJS OMP}; Settings bullet 1)
   - A9 ("Paste" on the editor's bar pasting nothing; Fields)
-  - A10 (a static page {OJS OMP} or a "Custom Page" item with a "." in the first or second part of its "Path" answering "404 Not Found"; Rule 1; Fields)
+  - A10 (a static page {OJS OMP} or a "Custom Page" item whose "Path" has a "." in its first or second part, begins or ends with "/", or holds "//", answering "404 Not Found"; Rule 1; Fields)
   - A11 (the static page window repeating an old refusal after a good save {OJS OMP}; Rule 10)
-  - A13 (a block whose name holds "&" never placed, edited or deleted; Rule 18b)
+  - A13 (a block with "&", a bracket or an apostrophe in its name never placed, edited or deleted, and one with ":", "." or "," edited and deleted but never placed; Rule 18b)
   - A15 ("Appearance" › "Setup" refusing a save over a placed block while "Custom Block Manager" is unticked; Rule 25a)
-  - A16 (a ".pdf" or ".svg" chosen in the picture window ignored with no message; Rule 29)
-  - A17 (a refused pasted or dropped picture kept in the text, embedded; Rule 29c)
+  - A17 (a refused pasted or dropped picture, or one over the upload limit, kept in the text, embedded; Rule 29c)
   - A18 (a picture over the server's upload limit getting a server error, or for a WEBP a refusal that does not say why, never the size message; Rule 29)
   - A19 (a change only in "Content" lost without a question, in the static page window {OJS OMP} on its back arrow and on leaving the page, and in the block window on its close control, on a press beside it and on leaving the page; Rules 30, 30a, 30b, 30c)
-  - A21 (a "Block Name" typed and the shaded page pressed with the caret still in the box: the block window closed without a question, the name lost; Rule 30a)
+  - A21 (the shaded page or Escape pressed with the caret still in "Block Name", or in the static page window's "Path" or "Title" {OJS OMP}: the window closed without a question, the text lost; Rules 30, 30a)
+  - A22 (a picture put into a box of the site's own Profile page refused; Actors row 9)
+  - A23 (a block with a name longer than 80 characters failing to save; Rule 18c)
+  - the static page window closed without a question after a "Save" refused for its "Path" {OJS OMP} (Rule 30; [Navigation menus & site chrome, A18](U08-navigation-menus-and-site-chrome.md#a18))
 - **No seed**:
   - another picture allowance: only the installation's configuration file sets it (Settings bullet 7; Rule 29a)
 - **Owned by another feature**:
@@ -964,19 +1036,20 @@ an entry notes otherwise; the team settles them on spec review.
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|------------------------------|------|--------|--------|
 | [A1](#a1) | Custom blocks are listed by a lower-case name built from their first "Block Name", even after a rename | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
+| [A2](#a2) | After a manager deletes a custom block that is placed in the sidebar, "Appearance" › "Setup" refuses every save | 🐞 | medium | — |
 | [A3](#a3) | A static page has no breadcrumbs and no main heading, unlike a custom page | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A4](#a4) | A custom block named only outside the manager's interface language is kept as a blank row with neither "Edit" nor "Delete" | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
-| [A7](#a7) | Typing a page preview's address below manager level, or signed out, gives a blank page | 🐞 | low · crash: server | issues (claude), 2026-10-01 — re-verified |
-| [A10](#a10) | A static page or custom page whose "Path" has a "." in its first two parts answers "404 Not Found" | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
+| [A4](#a4) | A custom block named only outside the manager's interface language, or with spaces alone, is kept as a blank row with neither "Edit" nor "Delete" | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
+| [A7](#a7) | Typing a page preview's address fails on the server, for a manager too | 🐞 | low · crash: server | issues (claude), 2026-10-01 — re-verified |
+| [A10](#a10) | A static page or custom page whose "Path" has a "." in its first two parts, or a "/" too many, answers "404 Not Found" | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A11](#a11) | A manager's good save in the static page window shows the earlier refusal as a red notice | 🐞 | low | issues (claude), 2026-10-12 — re-verified |
-| [A13](#a13) | A custom block whose name holds "&" can never be placed, edited or deleted | 🐞 | medium · crash: script | issues (claude), 2026-10-01 — re-verified |
+| [A13](#a13) | A custom block with "&", a bracket or an apostrophe in its name can never be placed, edited or deleted | 🐞 | medium · crash: script | issues (claude), 2026-10-01 — re-verified |
 | [A15](#a15) | With "Custom Block Manager" unticked, "Appearance" › "Setup" refuses every save over a placed block it no longer lists | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
-| [A16](#a16) | An SVG, a PDF or any file but a JPEG, PNG, GIF, BMP or WEBP is ignored in "Insert/Edit Image", with no message | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A17](#a17) | A dropped or pasted picture the site refuses stays in the text, embedded, and is saved | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A18](#a18) | A picture over the upload limit gets a server error or a vague refusal, never "Files larger than {size} can not be uploaded." | 🐞 | medium · crash: server | issues (claude), 2026-11-02 — re-verified |
 | [A19](#a19) | A reviewer's typed review, a profile's signature or bio, or a static page's text is lost without asking on leaving the form | 🐞 | medium | issues (claude), 2026-12-15 — re-verified |
-| [A21](#a21) | A press beside the block window, or Escape, right after typing its name closes it without asking, and the name is lost | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
-| [A2](#a2) | A deleted custom block would keep its place in the sidebar, so a later block of the same name appears unplaced | ❓ | minor | — |
+| [A21](#a21) | A press beside the block window or the static page window, or Escape, right after typing in a box closes it without asking, and the text is lost | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
+| [A22](#a22) | On the site's own Profile page every picture is refused with a code in place of a message | 🐞 | low | — |
+| [A23](#a23) | A custom block whose name is longer than 80 characters fails to save on the server, with no message, and is left behind empty | 🐞 | low · crash: server | — |
 | [A5](#a5) | Pictures named ".jpeg" are refused while ".jpg" is accepted | ❓ | user-visible | — |
 | [A6](#a6) | A static page and a "Custom Page" item can take the same path, and the static page is then unreachable | ❓ | minor | — |
 | [A8](#a8) | The site's Plugins list offers "Static Pages Plugin", and ticking it changes nothing | ❓ | minor | — |
@@ -1000,16 +1073,22 @@ each block to tell which entry is which before ticking one under
 Basis: probe, 2026-10-01. <sup>f-a1</sup>
 
 <a id="a2"></a>
-**A2 — A deleted custom block keeps its place in the sidebar** · ❓ · minor.
-A manager who deletes a block that is placed in the sidebar expects its
-place to go with it. As read from the code, the "Sidebar" setting keeps
-the block's name instead: a block added later under the same "Block
-Name" appears on every public page at once, at the old place, before the
-manager has ticked it.
-Question: should deleting a block also take its place out of the
-"Sidebar" setting? Lean: yes; a block that appears without being placed
-is not what any manager expects.
-Basis: code. <sup>f-a2</sup>
+**A2 — After a manager deletes a custom block that is placed in the sidebar, "Appearance" › "Setup" refuses every save** · 🐞 · medium.
+A manager who deletes a placed custom block expects its place in the
+sidebar to go with it. The block leaves the public pages and the
+"Sidebar" list, but its place stays stored. From then on every "Save" on
+Settings › Website › "Appearance" › "Setup" (a new "Page Footer", say)
+is refused under "Sidebar" with "The our-partners block can not be
+found. Please make sure the plugin is installed and enabled.", though
+the plugin is on and "Sidebar" lists no such block. Nothing on the tab
+is saved until the "Sidebar" list is changed (a box ticked or unticked,
+or a block moved).
+A block added later under the same "Block Name" also ends the refusal,
+but takes the old place: it shows on every public page at once, and is
+ticked under "Sidebar", though nobody placed it.
+The site's own blocks do the same on the site's "Appearance" › "Setup".
+The refusal is the one [A15](#a15) describes for a plugin turned off.
+Basis: probe, 2026-12-30. <sup>f-a2</sup>
 
 <a id="a3"></a>
 **A3 — A static page has no breadcrumbs and no main heading, unlike a custom page** · 🐞 · low · {OJS OMP}.
@@ -1025,26 +1104,30 @@ no Static Pages plugin.
 Basis: probe, 2026-10-02. <sup>f-a3</sup>
 
 <a id="a4"></a>
-**A4 — A custom block named only outside the manager's interface language cannot be edited or deleted** · 🐞 · medium.
+**A4 — A custom block named only outside the manager's interface language, or with spaces alone, cannot be edited or deleted** · 🐞 · medium.
 The browser requires the "Block Name" box of the journal's primary
 language, but the block's name is made from the box of the manager's
 interface language. A manager working in French who types only the
 English name expects a block they can find and correct. Instead the
 "Custom Blocks" list gains a blank row with no arrow, so neither "Edit"
 nor "Delete", and ticking the block under "Sidebar" is refused, so the
-block can never be shown, corrected or deleted from the screens. It
-needs a journal offering more than one interface language.
-Basis: probe, 2026-10-01. <sup>f-a4</sup>
+block can never be shown, corrected or deleted from the screens. In any
+language, a "Block Name" of spaces alone is accepted and leaves the same
+blank row. Only the first such block is stuck: a later one is listed
+under a run of 13 letters and digits, and can be edited and deleted.
+Basis: probe, 2026-10-01; 2026-12-30. <sup>f-a4</sup>
+Report: refresh owed — the drive of 2026-12-30 on `main` (two runs per app) changes the reach: a "Block Name" of spaces alone leaves the same blank row in any interface language, where the report's Summary says the case needs more than one; only the first nameless block is stuck, since `CustomBlockForm::execute()` gives a later one a `uniqid()` name, whose row `CustomBlockGridRow::initialize()` then gives "Edit" and "Delete"; and with French ticked under "UI" but not under "Forms" the window has no French box to fill; no class or method changed (2026-12-30)
 
 <a id="a5"></a>
 **A5 — ".jpeg" pictures are refused** · ❓ · user-visible.
 A manager uploading a photo named "photo.jpeg", the usual name a camera or
 phone gives, is refused with "You can only upload the following types of
 files: gif, jpg, png, webp.", while the same file renamed "photo.jpg" is
-accepted.
+accepted. Pasted or dropped into the text box, "photo.jpeg" itself is
+accepted too, and stored as ".jpg".
 Question: should the picture upload accept the ".jpeg" name of a JPEG
 file? Lean: yes; the refusal looks like an omission from the list.
-Basis: probe. <sup>f-a5</sup>
+Basis: probe, 2026-12-30. <sup>f-a5</sup>
 
 <a id="a6"></a>
 **A6 — A static page and a custom page can share a path** · ❓ · minor · {OJS OMP}.
@@ -1059,23 +1142,23 @@ path.".
 Basis: probe. <sup>f-a6</sup>
 
 <a id="a7"></a>
-**A7 — Typing a page preview's address below manager level, or signed out, gives a blank page** · 🐞 · low · crash: server.
-The application fails on the server when anyone below manager level (a
-section editor, an assistant, an author, a reviewer, a reader) types the
-address of a page preview, or when a signed-out visitor does: the
-browser shows a blank page. The addresses are the custom page preview,
-{journal address}/navigationMenu/preview, and, with "Static Pages
-Plugin" on, the static page preview, {journal address}/pages/preview.
-The person who types the address expects the access-denied page, or
-Login when signed out. A manager who types the address gets the same
-blank page: the preview opens only from the window's "Preview".
+**A7 — Typing a page preview's address fails on the server, for a manager too** · 🐞 · low · crash: server.
+The application fails on the server when anyone types the address of a
+page preview, signed in or not, a manager and the Site Administrator
+included. No page comes back, so the browser shows its own error page
+("This page isn't working" in Chromium). The addresses are the custom
+page preview, {journal address}/navigationMenu/preview, the same address
+on the site's own pages, and, with "Static Pages Plugin" on, the static
+page preview, {journal address}/pages/preview {OJS OMP}.
+The person who types the address expects a page of the application that
+turns them away: the access-denied page, or Login when signed out.
 Nothing is lost: only managers and the Site Administrator may preview,
-and no link leads anyone else to these addresses. But the person gets no
-page and no reason, and every such visit adds a server error to the
-log. The fix is a few lines, but in two repositories (pkp-lib, and the
-Static Pages plugin with its pointer in OJS and OMP), hence medium
-effort; within one it would be small.
-Basis: probe, 2026-10-01. <sup>f-a7</sup>
+their "Preview" buttons work, and no link leads anyone to these
+addresses. But the person gets no reason, and every such visit adds a
+server error to the log. The fix touches two repositories, pkp-lib and
+the Static Pages plugin.
+Basis: probe, 2026-10-01; 2026-12-30. <sup>f-a7</sup>
+Report: refresh owed — the drive of 2026-12-30 on `main` (two runs per app) corrects the title, the reach and the control: a manager-level role and the Site Administrator who type the address fail too, since the POST check added on 2026-12-03 (`pkp/pkp-lib#13940`, `pkp/staticPages#96`) to `NavigationMenuItemHandler::preview()` and `StaticPagesHandler::view()` throws `MethodNotAllowedHttpException`, so the report's control (`rvaca` gets the page) no longer holds; the "blank page" is the browser's own error page; the site's own preview address was driven and fails for the Site Administrator, a journal's manager and signed out (2026-12-30)
 
 <a id="a8"></a>
 **A8 — The site's Plugins list offers "Static Pages Plugin", to no effect** · ❓ · minor · {OJS OMP}.
@@ -1101,7 +1184,7 @@ cannot work is better left off the bar.
 Basis: probe. <sup>f-a9</sup>
 
 <a id="a10"></a>
-**A10 — A static page or custom page whose "Path" has a "." in its first two parts answers "404 Not Found"** · 🐞 · medium.
+**A10 — A static page or custom page whose "Path" has a "." in its first two parts, or a "/" too many, answers "404 Not Found"** · 🐞 · medium.
 A manager adds a static page, or a "Custom Page" item under Settings ›
 Website › "Setup" › "Navigation", and gives it a "Path" with a "." in
 its first or second part. The parts are what "/" separates, so
@@ -1111,14 +1194,19 @@ rule for "Path" allows a ".": "The path field must contain only
 alphanumeric characters plus '.', '/', '-', and '_'." The page is
 listed. But its address, typed or followed from the list's "Path" link,
 answers a bare "404 Not Found" page. A "." in a later part works.
+A "Path" that begins or ends with "/", or holds "//" ("/lead", "trail/",
+"a//b"), is saved and listed the same way, and its address answers the
+same page. The site's own "Custom Page" items do all of this too. A
+static page saved under "/" or "." alone can never be opened either: its
+address is the journal's home page.
 Nobody is told that the path cannot be used: the manager finds out by
 opening the page, or when readers report a dead menu link. Saving the
-page under a path without a "." in its first two parts makes it
-reachable.
+page under a path without these makes it reachable.
 Static pages come from the Static Pages plugin, which ships with OJS and
 OMP; "Custom Page" items exist in all three apps. The fix touches two
 repositories, pkp-lib and the Static Pages plugin.
-Basis: probe, 2026-10-01. <sup>f-a10</sup>
+Basis: probe, 2026-10-01; 2026-12-30. <sup>f-a10</sup>
+Report: refresh owed — the drive of 2026-12-30 on `main` (two runs per app) widens the reach: a "Path" that begins or ends with "/" or holds "//" passes the rule of `StaticPageForm` and of `PKPNavigationMenuItemsForm::validate()` too and answers "404 Not Found" (static pages OJS, OMP; "Custom Page" items and the site's items on the three apps), a static page at "/" or "." alone opens the home page instead, and the site's own items at a "." path, "read in the code, not driven" in the report, were driven and answer the same; no class or method changed (2026-12-30)
 
 <a id="a11"></a>
 **A11 — A manager's good save in the static page window shows the earlier refusal as a red notice** · 🐞 · low.
@@ -1142,21 +1230,31 @@ publication date of the wrong length, and is told nothing: the window
 stays open, and the reason appears only beside the next "Market added."
 or similar. The galley window in OJS and OPS
 ([→ Galleys, A8](U46-galleys.md#a8)) and a book format's "Edit" window
-in OMP repeat a refused "URL Path" the same way. By the code, the same
-fault also reaches "Assign Participant", the settings windows of the
-Citation Style Language, Announcement Feed, PubMed export and Browse
-block plugins and, in 3.5 and older, the file metadata window.
-Basis: probe, 2026-10-12. <sup>f-a11</sup>
+in OMP repeat a refused "URL Path" the same way. In 3.5 and older the
+file metadata window repeats its refusal too.
+The settings windows of four plugins were seen to repeat one refusal,
+that of a window left open while the user signed out and in again in
+another tab: Citation Style Language, Announcement Feed {OJS}, PubMed
+export {OJS} and Browse block {OMP}. The next save succeeds beside a red
+"The form could not be submitted. You may have been logged out. Please
+reload the page and try again.". The static page window does the same.
+Basis: probe, 2026-10-12; 2026-12-30. <sup>f-a11</sup>
+Report: refresh owed — the drive of 2026-12-30 on `main` (two runs per app) settles what the report has as "Read in the code and not tried": the settings windows of the Citation Style Language, Announcement Feed, PubMed export and Browse block plugins leave the late notice after a save refused for an expired session, the one refusal of theirs tried; Citation Style Language and PubMed export say nothing at the refusal itself, so "The silent refusal is OMP's alone" does not hold for that case; no class or method changed (2026-12-30)
 
 <a id="a13"></a>
-**A13 — A custom block whose name holds "&" is stuck** · 🐞 · medium · crash: script.
+**A13 — A custom block with "&", a bracket or an apostrophe in its name is stuck** · 🐞 · medium · crash: script.
 A manager who names a block "News 2026 & Events" gets it saved and
 listed as "news2026&-events". Its row's "Edit" and "Delete" do nothing,
 because the window's own script fails as the list loads, and ticking it
 under "Sidebar" is refused with "This may only contain letters,
 numbers, dashes and underscores.". The block can never be shown,
 corrected or deleted from the screens.
-Basis: probe, 2026-10-01. <sup>f-a13</sup>
+The same goes for a name with "/", "(", ")", "'", "?" or "%", so for
+names as ordinary as "Editor's picks" and "Partners (EU)". With ":", "."
+or "," in the name "Edit" and "Delete" work, and only "Sidebar" refuses
+the block.
+Basis: probe, 2026-10-01; 2026-12-30. <sup>f-a13</sup>
+Report: refresh owed — the drive of 2026-12-30 on `main` (two runs per app) tried the signs one by one: "&", "/", "(", ")", "'", "?" and "%" break "Edit", "Delete" and "Sidebar", and ":", "." and "," break "Sidebar" alone; the report's steps walk "&" only and its Impact has neither "%", ":" nor ","; no class or method changed (2026-12-30)
 
 <a id="a15"></a>
 **A15 — "Appearance" › "Setup" refuses to save over a block it no longer lists** · 🐞 · medium.
@@ -1172,27 +1270,11 @@ that save also takes the block out of the stored sidebar without a
 word, so when the plugin is ticked again the block comes back unticked
 and stays out of the sidebar until the manager ticks it again. The same
 holds for any block plugin turned off
-([Appearance & theming](U10-appearance-and-theming.md#a4)).
-Basis: probe, 2026-10-01. <sup>f-a15</sup>
-
-<a id="a16"></a>
-**A16 — An SVG, a PDF or any file but a JPEG, PNG, GIF, BMP or WEBP is ignored in "Insert/Edit Image", with no message** · 🐞 · low.
-A manager opens "Insert/edit image" in a formatted text box, goes to
-"Upload" and chooses an SVG drawing or a PDF through "Browse for an
-image", or drops one onto "Drop an image here". They expect the picture,
-or a refusal that says why. Nothing happens: the window stays on
-"Upload", nothing is sent to the site, and no message shows. Any file
-other than a JPEG, PNG, GIF, BMP or WEBP is ignored the same way, an
-AVIF, HEIC or TIFF picture included.
-The site refuses these files anyway, so nothing is lost. But a BMP
-chosen in the same window gets "You can only upload the following types
-of files: gif, jpg, png, webp.", and these files get no reason at all.
-Saving the picture as PNG gets round it.
-It happens in every formatted text box with "Insert/edit image": the
-custom page, custom block and static page windows, the settings forms
-(masthead, information, privacy, appearance and announcements), and
-also a reviewer's comment boxes and every user's profile biography.
-Basis: probe, 2026-10-01. <sup>f-a16</sup>
+([Appearance & theming](U10-appearance-and-theming.md#a4)), and deleting
+a placed custom block brings the same refusal with the plugin on
+([A2](#a2)).
+Basis: probe, 2026-10-01; 2026-12-30. <sup>f-a15</sup>
+Report: refresh owed — the drive of 2026-12-30 on `main` (two runs per app) found a second way in, with the plugin on: `CustomBlockGridHandler::deleteCustomBlock()` leaves a deleted block's name in the stored "Sidebar" list, and every save of "Appearance" › "Setup" is refused with the same sentence, on the site's own tab too ([A2](#a2)); by its text the Proposed fix's filter in the two forms would cover it, not tried; no class or method changed (2026-12-30)
 
 <a id="a17"></a>
 **A17 — A dropped or pasted picture the site refuses stays in the text, embedded, and is saved** · 🐞 · low.
@@ -1208,15 +1290,22 @@ as usual, and a refused file that is not a picture as a broken picture.
 Each later picture dropped into the box sends the refused ones again
 and repeats their notices. Deleting the picture by hand before saving
 gets round it.
+An ordinary photo over the upload limit is kept the same way, though the
+application fails on it ([A18](#a18)): the notice reads "Failed to upload
+image: Path cannot be empty", "Save" goes through, and the public page
+then carries a 2.4 MB photo whole, as 3.4 MB of text.
 It happens in every formatted text box that takes pictures: the custom
 page, custom block and static page windows, and the settings forms.
-Basis: probe, 2026-10-01. <sup>f-a17</sup>
+Basis: probe, 2026-10-01; 2026-12-30. <sup>f-a17</sup>
+Report: refresh owed — the drive of 2026-12-30 on `main` (two runs per app) adds a case the report's Impact does not list: a photo over the server's file limit, whose upload `PKPUploadPublicFileController::uploadFile()` answers with a server error, stays embedded and is saved, the public page carrying a 2.4 MB photo as 3.4 MB of text; no class or method changed, but the editor is TinyMCE 8.12.0 since 2026-12-18 (`pkp/pkp-lib#14065`, `pkp/ui-library#1104`) (2026-12-30)
 
 <a id="a18"></a>
 **A18 — A picture over the upload limit gets a server error or a vague refusal, not the size message** · 🐞 · medium · crash: server.
-A manager uploading a picture through "Insert/edit image" expects
-"Files larger than {size} can not be uploaded.", the message the
-application gives for a file over the limit on its other uploads.
+A manager uploading a picture through "Insert/edit image" expects to be
+told the limit, as a journal's logo over it is refused with "File is too
+big (2.43MiB). Max filesize: 2MiB." under its field. The message written
+for this upload, "Files larger than {size} can not be uploaded.", never
+shows.
 Over the limit for one uploaded file (PHP's default 2 MB, less than
 many phone photos), a PNG, JPEG or GIF picture instead makes the
 application fail on the server, and the alert over the "Insert/Edit
@@ -1227,7 +1316,8 @@ request (8 MB by default), any picture makes the application fail on
 the server, and the alert reads "The POST data is too large.", in
 English whatever the interface language. None of them tells the
 manager to send a smaller file.
-Basis: probe, 2026-11-02. <sup>f-a18</sup>
+Basis: probe, 2026-11-02; 2026-12-30. <sup>f-a18</sup>
+Report: refresh owed — the drive of 2026-12-30 on `main` (two runs per app) corrects one sentence of the file-limit report's Summary (pkp-e2e#374), and its like in the request-limit report's (pkp-e2e#373): "Files larger than 2MB can not be uploaded." is not what "Appearance" › "Logo" says of a file over the limit, but "File is too big (2.43MiB). Max filesize: 2MiB.", the file refused before it is sent; no other upload was tried; what the reports say of the picture window holds, no class or method changed (2026-12-30)
 
 <a id="a19"></a>
 **A19 — A reviewer's typed review, a profile's signature or bio, or a static page's text is lost without asking on leaving the form** · 🐞 · medium.
@@ -1235,13 +1325,14 @@ A reviewer types a review into "For author and editor" on step 3, then
 presses the "2. Guidelines" tab to look something up, or leaves the
 page. The step is left at once, with no warning, and back on step 3 the
 box holds only what was last saved with "Save for Later": everything
-typed since is gone. After a "Recommendation" is chosen on the same
+typed since is gone. {OJS} After a "Recommendation" is chosen on the same
 step, the tab first asks "The data on this form has changed. Do you
 wish to continue without saving?"; after typing the review alone it
 does not.
 
 The Profile page loses "Signature", "Mailing Address" and "Bio
-Statement" the same way, when the user presses another tab or reloads.
+Statement" the same way, when the user presses another tab, reloads or
+opens another address.
 So do the side windows built on the older form framework (drawn by the
 server, not the newer Vue forms), when they are closed or a tab of
 theirs is pressed. In each of these cases the one thing changed is a
@@ -1252,8 +1343,9 @@ change. Among the windows:
 - a static page's (journals and presses) and a custom block's "Content"
   (two plugins that are off until a manager turns them on);
 - an editor's emails to a reviewer (journals and presses): "Thank
-  Reviewer", "Unassign Reviewer", "Send Reminder", "Resend Request",
-  "Cancel Reviewer", "Reinstate";
+  Reviewer", "Unassign Reviewer", "Send Reminder", "Resend Review
+  Request", "Cancel Reviewer", "Reinstate Reviewer", "Email Reviewer";
+  and the "Editorial Notes" on a reviewer;
 - a journal issue's "Description" on "Issue Data";
 - a section's "Section Policy" on a journal or a preprint server, and a
   series' "Description" and "Cover Image" on a press
@@ -1267,24 +1359,61 @@ its text too. Both also lose a change in a plain box while the cursor is
 still in it, for another reason ([A21](#a21)). The lost text cannot be
 brought back; the only way round is to press "Save for Later", "Save" or
 send before leaving.
-Basis: probe, 2026-12-15; probe, 2026-12-29 (the section and series windows). <sup>f-a19</sup>
-Report: refresh owed — the drive of 2026-12-29 (OJS, OMP, OPS `main`, two runs) adds the section window ("Section Policy"; the report's Cause has OJS's from the code only) and a press's series window ("Description"), left without a question by the back arrow, a press beside the window, Escape with the cursor out of the box and another address; and a newly picked "Cover Image" there, so the Summary's "only when a text box with formatting buttons is the one thing changed" is too narrow: `FileUploadFormHandler.handleUploadResponse()` sets a hidden box and sends no change; the Cause (`FormHandler`) is not touched, no class or method changed (2026-12-29)
+Basis: probe, 2026-12-15; probe, 2026-12-29 (the section and series windows); probe, 2026-12-30. <sup>f-a19</sup>
+Report: refresh owed — the drive of 2026-12-29 (OJS, OMP, OPS `main`, two runs) adds the section window ("Section Policy"; the report's Cause has OJS's from the code only) and a press's series window ("Description"), left without a question by the back arrow, a press beside the window, Escape with the cursor out of the box and another address; and a newly picked "Cover Image" there, so the Summary's "only when a text box with formatting buttons is the one thing changed" is too narrow: `FileUploadFormHandler.handleUploadResponse()` sets a hidden box and sends no change; the Cause (`FormHandler`) is not touched, no class or method changed (2026-12-29); the drive of 2026-12-30 on `main` (two runs per app) corrects two names and adds two windows: a reviewer's row reads "Resend Review Request" and "Reinstate Reviewer", where the Summary has "Resend Request" and "Reinstate"; "Email Reviewer" and "Editorial Notes" lose their text the same way (OJS, OMP); the "Recommendation" sentence holds on OJS alone, a press's step 3 having none; the Profile page loses the text on another address too (2026-12-30)
 
 <a id="a21"></a>
-**A21 — A press beside the block window, or Escape, right after typing its name closes it without asking, and the name is lost** · 🐞 · low.
+**A21 — A press beside the block window or the static page window, or Escape, right after typing in a box closes it without asking, and the text is lost** · 🐞 · low.
 A Journal Manager types a name into "Block Name" in the "Add Block"
 window and, with the caret still in the box, presses the shaded page
-beside the window or presses Escape. The window closes at once, with no question, and the
-name is gone: the "Custom Block Manager" list behind it has no new row.
-Pressed in the same state, the window's close control first asks "The
-data on this form has changed. Do you wish to continue without
-saving?", and so does the press beside the window once the caret has
-left the box. A stray click or key right after typing loses the name. The same
+beside the window or presses Escape. The window closes at once, with no
+question, and the name is gone: the "Custom Block Manager" list behind it
+has no new row. On a saved block's "Edit" the changed name is lost and
+the saved one stays. The static page window {OJS OMP} does the same with
+the caret in "Path" or "Title".
+Closed in the same state by the block window's close control, or by the
+static page window's back arrow, the window first asks "The data on this
+form has changed. Do you wish to continue without saving?", and so do the
+press beside the window and Escape once the caret has left the box. A
+stray click or key right after typing loses the text. The same
 fault closes every window of the older forms, a section's and a press's
 series' among them (*Submission intake configuration*,
 [A15](U58-submission-intake-configuration.md#a15)).
-Basis: probe, 2026-11-16; probe, 2026-12-29 (the section and series windows). <sup>f-a21</sup>
-Report: refresh owed — with *Submission intake configuration*'s A15, in the same report (pkp-e2e#1056): the section and series windows as a place; no class or method changed (2026-12-29)
+Basis: probe, 2026-11-16; probe, 2026-12-29 (the section and series windows); probe, 2026-12-30. <sup>f-a21</sup>
+Report: refresh owed — with *Submission intake configuration*'s A15, in the same report (pkp-e2e#1056): the section and series windows as a place; no class or method changed (2026-12-29); the drive of 2026-12-30 on `main` (two runs per app) adds the static page window's "Path" and "Title", on "Add Static Page" and on "Edit" (OJS, OMP), and "Edit" of a saved custom block (OJS, OMP, OPS) (2026-12-30)
+
+<a id="a22"></a>
+**A22 — On the site's own Profile page every picture is refused with a code in place of a message** · 🐞 · low.
+A user with roles in two or more journals who chooses "View Profile" on
+the site's home page stays on the site's own Profile page ({site
+address}/user/profile). "Bio Statement", "Signature" and "Mailing
+Address" offer "Insert/edit image" there as everywhere else, and the
+user expects the picture to go in. Every good picture is refused
+instead, and the small window reads
+"user.authorization.roleBasedAccessDenied". A pasted picture gets the
+notice "Failed to upload image:
+user.authorization.roleBasedAccessDenied" and stays in the text, embedded
+([A17](#a17)); "Save" keeps it that way.
+The same user uploads the same file on their Profile inside a journal,
+and the Site Administrator uploads on the site's page. A user with roles
+in one journal is sent on to that journal's Profile and never meets it.
+The page is [User profile](U03-user-profile.md)'s.
+Basis: probe, 2026-12-30. <sup>f-a22</sup>
+
+<a id="a23"></a>
+**A23 — A custom block whose name is longer than 80 characters fails to save, with no message, and is left behind empty** · 🐞 · low · crash: server.
+A manager types a long "Block Name", a whole sentence say, and presses
+"Save". The box sets no limit and says nothing of one, so they expect the
+block to be saved, or a message. When the name the application makes of
+it is longer than 80 characters, the application fails on the server
+instead: the block window stays open with a spinner, "Save" greyed out
+and no reason given, and "Cancel" is the only way on.
+After a reload "Custom Blocks" lists the block all the same. "Edit" opens
+it with "Block Name" and "Content" empty, and "Save" there fails the same
+way, even with a short name. Ticked under "Sidebar", it shows nothing on
+the public pages. "Delete" removes it, and the block can be added again
+under a shorter name.
+Basis: probe, 2026-12-30. <sup>f-a23</sup>
 
 ### Retired
 
@@ -1293,6 +1422,9 @@ Report: refresh owed — with *Submission intake configuration*'s A15, in the sa
 
 <a id="a14"></a>
 **A14 — A custom block could not be deleted on PostgreSQL** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13692, for pkp/pkp-lib#13690).
+
+<a id="a16"></a>
+**A16 — An SVG, a PDF or any file but a JPEG, PNG, GIF, BMP or WEBP was ignored in "Insert/Edit Image", with no message** · ✅ · retired. Fixed upstream, most likely by the editor's update to TinyMCE 8.12.0 (pkp/pkp-lib#14065, pkp/ui-library#1104).
 
 <a id="a20"></a>
 **A20 — With two form languages, the first language's "Content" box could stay under a "Loading..." spinner for good** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13490, for pkp/pkp-lib#13489).
@@ -1311,11 +1443,15 @@ app or default theme overrides its templates. Labels are resolved app
 locale first, then lib/pkp, then the plugin's own; no app overrides a key
 quoted here. Every claim of the body was driven on the three test
 installs on 2026-09-24 (static pages on OJS and OMP, OPS read for their
-absence), except three states those installs cannot reach: an upgrade
-(note n), a site with one journal (note m) and the place a deleted
-custom block leaves (note f-a2). The test installs run PostgreSQL, take
-pictures up to 2 MB per upload and 8 MB per request, and each hosts
-several hundred journals. The `td` notes record what each drive saw.
+absence), except two states those installs cannot reach: an upgrade
+(note n) and a site with one journal (note m). The test installs run
+PostgreSQL, take pictures up to 2 MB per upload and 8 MB per request, and
+each hosts several hundred journals. The `td` notes record what each drive
+saw.
+Parts of the body were driven again on 2026-12-30, two runs per app, on
+`main` (ojs 8d2302c8f6, omp b02d83db0, ops e3793c3433, each with lib/pkp
+df3295ba5e; TinyMCE 8.12.0; PostgreSQL): the notes that say "Driven
+2026-12-30". Kept script: `shared/playwright/checks/U09/I1230/i1230.js`.
 
 <a id="fn-a"></a>
 **a** — "Custom Page" is `NavigationMenuItem::NMI_TYPE_CUSTOM`, titled
@@ -1381,7 +1517,10 @@ tabs read "Site Setup", "Appearance", "Announcements", "Plugins", with
 `StaticPagesHandler::view()`. Both throw `Exception('The current user is
 not permitted to preview.')` unless the user's roles in the context
 include the manager or site administrator role; a signed-out request has
-no role list at all. Both substitute the contact tags as note j says. The
+no role list at all. For a user who passes, a typed address is a GET
+request and both throw `MethodNotAllowedHttpException`, since the preview
+answers only the form's POST (pkp-lib `f957f5533d` and staticPages
+`f76e5b2`, 2026-12-03). Both substitute the contact tags as note j says. The
 buttons: `NavigationMenuItemsFormHandler.js::showPreview_()` and the
 plugin's `js/StaticPageFormHandler.js::showPreview_()` post the whole form
 and write the answer into `window.open('about:blank')`. Live-probed
@@ -1406,6 +1545,16 @@ changes to Settings" got the same blank tab, status 500, at either
 address, while the windows' "Preview" still opened the typed page. From the windows' "Preview",
 the Editor, the Production Editor, the Manager (OPS) and the Site
 Administrator got the unsaved page.
+Driven 2026-12-30 (three apps, `pages/preview` on OJS and OMP): both
+addresses, typed by every role above, by the Editor without "Permit
+changes to Settings", by the Site Administrator and signed out, answered
+status 500 with an empty body, the server log naming
+`MethodNotAllowedHttpException` for the manager-level roles and "The
+current user is not permitted to preview." for the roles below. A full
+Chromium showed "This page isn't working" with "HTTP ERROR 500" and
+Firefox a page titled "Problem loading page"; the test kit's headless
+browser draws an empty page. `index/navigationMenu/preview` answered 500
+to the Site Administrator, a journal's manager and a signed-out visitor.
 
 <a id="fn-d"></a>
 **d** — The address: `PKPTemplateManager::initialize()` registers
@@ -1447,7 +1596,10 @@ static page (OJS, OMP), the home page and a preview address each landed
 on Login, whose sidebar showed the two placed custom blocks and whose
 header kept the menu's "Our page" link. A Reader signing in there landed
 back on the custom page, and the static page then opened. Unticked again,
-the custom page opened signed out.
+the custom page opened signed out. Driven 2026-12-30 (Actors row 8;
+three apps): on the closed journal the placed block showed on Login, on
+Register and on the "forgot your password" page, each open to a
+signed-out visitor; the home page, About and Search led to Login.
 
 <a id="fn-f"></a>
 **f** — Static pages: `StaticPageGridHandler::initialize()` (title
@@ -1569,16 +1721,24 @@ legacy `lib/pkp/js/controllers/SiteHandler.js` sets
 `FieldRichTextarea.vue` posts to its form's `uploadUrl` (Vue forms with
 one: `PKPMastheadForm`, `PKPInformationForm`, `PKPPrivacyForm`,
 `PKPAppearanceSetupForm`, `PKPAppearanceAdvancedForm`,
-`PKPAnnouncementForm`). TinyMCE 7.9.3 names a pasted or dropped picture
-`mceclip{n}.png` and reports a refused one as "Failed to upload image:
-{message}". Nothing in the application deletes these files. Live-probed
+`PKPAnnouncementForm`). Boxes seen with the picture button on 2026-12-30
+(three apps unless marked), beside this spec's own: "Masthead" (the
+editorial history and about boxes), "Information" (OJS, OMP), "Privacy
+Statement", "Appearance" › "Setup" and "Advanced", an announcement's two
+boxes, a section's or series' text, an issue's "Description" (OJS), a
+reviewer's two comment boxes (OJS, OMP), and "Bio Statement", "Signature"
+and "Mailing Address" on Profile. Without it: the "Introduction" of the
+"Announcements" settings, the description under "Masthead", a category's
+description and a discussion's message. TinyMCE names a pasted or dropped picture
+`mceclip{n}` with the ending of its kind and reports a refused one as
+"Failed to upload image: {message}". Nothing in the application deletes these files. Live-probed
 2026-09-24 (Rule 29, 29a–29c; Side effects; Actors row 9; three apps):
 td29–td31; the Editor's upload in a block and the Journal Manager's in
 the "Page Footer" box of Appearance › Setup posted to the same address.
 
 <a id="fn-j"></a>
-**j** — The editor: `SiteHandler.js::initializeTinyMCE()` (TinyMCE
-7.9.3) defines the bars: the default "copy paste | bold italic underline
+**j** — The editor: `SiteHandler.js::initializeTinyMCE()` (TinyMCE,
+8.12.0 since 2026-12-18) defines the bars: the default "copy paste | bold italic underline
 | link unlink code fullscreen | image | pkpTags" and `fullToolbar` "copy
 paste | blocks | bold italic underline | blockquote bullist numlist |
 superscript subscript | link unlink code fullscreen | image | pkpTags",
@@ -1614,7 +1774,16 @@ lists them ("Block Paragraph" showing "Paragraph", its choices
 line, "No tags are available.". "{$contactName}" typed as text showed
 "Site Admin" on a custom page and a static page, and "{$contactName}" as
 typed in a block. "Paste" showed the clipboard notice and pasted nothing;
-"Copy" then the keyboard's paste repeated the selected text.
+"Copy" then the keyboard's paste repeated the selected text. Driven
+2026-12-30 (three apps): the bars read the same.
+
+<a id="fn-td34"></a>
+**td34** — Driven 2026-12-30 (Fields; three apps, the static page window
+OJS OMP), with English and French ticked under "Forms": the item window,
+the static page window and the block window each opened with the English
+"Title" ("Block Name") and "Content" in view and no French box; pressing
+the English "Content" showed the French one, pressing the English "Title"
+or "Block Name" its French one, and leaving the field hid it again.
 
 <a id="fn-td10"></a>
 **td10** — Live-probed 2026-09-24 (Rule 10; Fields, the tab; OJS, OMP):
@@ -1639,7 +1808,9 @@ typed kept 40, and 40 saved; the path of a "Custom Page" item saved.
 refused with "This field is required.", as was a French title alone on a
 journal with both languages; an English title alone saved. Every refusal
 kept the window open with the message under the box and the list
-unchanged. Paths with ".": note f-a10.
+unchanged. Paths with ".": note f-a10. Driven 2026-12-30 (OJS, OMP): a
+"Title" of spaces was saved, its row showing the "Path" alone and its
+page an empty heading; paths with "/": note f-a10.
 
 <a id="fn-td33"></a>
 **td33** — Test run 2026-09-24 (Fields, the static page window; scenario
@@ -1671,7 +1842,12 @@ filled or not. A manager in the French interface who typed the English
 name only saved a block with a blank row and no arrow; "Sidebar" listed
 it as " (Custom Block)", and ticking it was refused with "This is not a
 valid string." and "This may only contain letters, numbers, dashes and
-underscores.".
+underscores.". Driven 2026-12-30 (Rules 26a, 26b; three apps): a "Block
+Name" of three spaces, in the English interface, was saved as the same
+blank row; a second one, and a second English-only name in the French
+interface, was listed as 13 letters and digits ("6b3492159e62e") whose
+"Edit" and "Delete" worked. With French under "UI" alone the French
+manager's block window held the English "Block Name" only.
 
 <a id="fn-td1"></a>
 **td1** — Live-probed 2026-09-24 (Rules 1, 2; Purpose; three apps): as
@@ -1693,6 +1869,9 @@ title" / "English text." at the French address (breadcrumbs "Accueil /
 English title"); with French texts saved, the French address read them
 and the English one kept the English. On a journal where French is an
 interface language only, the French address read the English texts.
+Driven 2026-12-30 (three apps): with the French "Content" alone filled,
+the French address read "EN title only" over "FR demi texte"; with the
+French "Title" alone filled, the French title over the English text.
 
 <a id="fn-td3"></a>
 **td3** — Live-probed 2026-09-24 (Rule 4; Settings bullet 5; three
@@ -1724,7 +1903,12 @@ still opened "Editorial Masthead" and "/search/search" the Search page
 with its form; with a static page at "about", "/about/contact" kept its
 page too (td16). With both items removed, both built-in pages were back.
 The note under "Path" read as Fields quotes it for a journal with more
-than one language, "/en/" included.
+than one language, "/en/" included. Driven 2026-12-30 (Rule 6a; three
+apps), with an item at "search": on OPS the search box of the home page
+and the one on "Archives", each used with a word, opened the built-in
+page at `search/search`; the home page, the archive or catalog and an
+item's page on OJS and OMP, and a preprint's page on OPS, had no search
+box, and the header's "Search" led to the custom page.
 
 <a id="fn-td6"></a>
 **td6** — Live-probed 2026-09-24 (Rules 7, 13; three apps, the static
@@ -1738,6 +1922,10 @@ was unchanged. With English and French typed, the English interface
 previewed "EN title" / "EN text" and the French one ("Aperçu"; on OMP
 "Prévisualiser") "FR titre" / "FR texte"; in the item window with the
 French boxes empty, the French interface previewed the English texts.
+Driven 2026-12-30 (three apps, the static page window OJS OMP): with
+nothing typed in either language the preview had an empty heading (tab
+"| {journal name}"); with the title or the content alone typed, just
+that; the window stayed open.
 
 <a id="fn-m"></a>
 **m** — The site: `AdminHandler::siteSettingsAvailability()` (note b);
@@ -1761,7 +1949,9 @@ inside the site's header and footer. Signed out, the site's address
 followed by "/index/" and the path showed the site's header and footer,
 the heading "Site page", the breadcrumbs "Home / Site page" and the
 text; the same path under a journal answered "404 Not Found". The item
-was removed again afterwards.
+was removed again afterwards. Driven 2026-12-30 (Rules 8, 28; three
+apps): "{$contactName}" and "{$contactEmail}" typed in the site's item
+showed as typed, in the preview and on the page.
 
 <a id="fn-e"></a>
 **e** — `StaticPagesPlugin::register()`, only while the plugin is enabled
@@ -1841,7 +2031,12 @@ plugin?" and showed "The plugin "Static Pages Plugin" has been
 disabled."; the tab still listed "About us"; `add-static-page`
 answered status 404 with "404 Not Found" and the window "Error" read
 "An unexpected error has occurred. Please reload the page and try
-again." with "OK", on both apps.
+again." with "OK", on both apps. Driven 2026-12-30 (Rule 15a; OJS, OMP):
+on the tab left open the row's "Edit" (`edit-static-page`) answered 404
+under the same window "Error"; "Delete" › "OK" (`delete`) answered 404
+with the "Delete" window left open, its spinner turning and no message,
+and the page was still stored; the server log held nothing of these
+requests.
 
 <a id="fn-td16"></a>
 **td16** — Live-probed 2026-09-24 (Rule 16, A6; OJS, OMP): a static page
@@ -1862,7 +2057,12 @@ back.
 the signed-out home page no block. "News 2026 & Events" was listed as
 "news2026&-events" (note f-a13) and "Événements à venir" as
 "événementsà-venir", which was placed and shown; a manager in the French
-interface got the name from the French box.
+interface got the name from the French box. Driven 2026-12-30 (Rules
+18a, 18b; three apps), typed, then listed: "CALL FOR PAPERS" as
+"call-for-papers", "Call for Papers 2" as "call-for-papers2", "Нові
+книги" as "новікниги", "Under_score name" as "under_score-name"; the last
+two and "événementsà-venir" were placed, edited and deleted. Other signs:
+note f-a13.
 
 <a id="fn-td20"></a>
 **td20** — Live-probed 2026-09-24 (Rules 19, 20; three apps): ticked and
@@ -1905,7 +2105,9 @@ closed the window, and after a reload the block was gone from the list,
 the public sidebar and "Sidebar", with no server error. The site's blocks
 were not walked (that dataset's site hosts one journal, so it has no
 "Plugins" tab); their "Delete" makes the same call with the site's
-context.
+context. Driven 2026-12-30 (three apps): "OK" on a journal's block and on
+the site's closed the "Delete" window, the "Custom Block Manager" window
+staying open, and the row was gone at once.
 
 <a id="fn-td25"></a>
 **td25** — Live-probed 2026-09-24 (Rules 25, 25a, A15; three apps):
@@ -1916,7 +2118,10 @@ unticked, "Save" on "Appearance" › "Setup" with "Page Footer" changed and
 can not be found. Please make sure the plugin is installed and
 enabled."; with another block ticked it went through, and after the
 plugin was ticked again "our-partners" came back unticked, absent from
-the pages.
+the pages. Driven 2026-12-30 (Rule 25a; three apps): the refusal showed
+at the top right too, as the rule quotes it, and the typed "Page Footer"
+was empty again after a reload; with a block moved, the save went
+through, and "our-partners" came back unticked.
 
 <a id="fn-td27"></a>
 **td27** — Live-probed 2026-09-24 (Rule 27; three apps): the site's
@@ -1926,7 +2131,11 @@ the same window; "Site news" was saved as "site-news"; the site's
 "Appearance" › "Setup" "Sidebar" listed "site-news (Custom Block)";
 placed, it showed on the site's home page only, never on a journal's, and
 no journal's list held it. Its "Delete" failed as a journal's did then
-(A14, since fixed).
+(A14, since fixed). Driven 2026-12-30 (three apps): unticked, the row had
+its arrow with "Delete" and "Upgrade" (neither pressed), and ticked,
+"Manage Custom Blocks" too; the placed "site-news" showed on the site's
+home page, Login, Register, the "forgot your password" page, Search and
+"About this Publishing System", not on a journal's home page.
 
 <a id="fn-td29"></a>
 **td29** — Live-probed 2026-09-24 (Rule 29; three apps): "Insert/edit
@@ -1954,7 +2163,19 @@ as "test-image-1.png", "Photo (1)_ä:x.PNG" as "photo-1--x.png", "ü.png"
 as ".png", a second "Test Image_1.png" (same or other content) as
 "test-image-1-" plus 32 letters and digits, the first file unchanged; a
 pasted and a dropped picture as "mceclip0.png" and "mceclip1.png". A
-refused paste: note f-a17.
+refused paste: note f-a17. Driven 2026-12-30 (Rules 29, 29c; three apps),
+through "Browse for an image" and dropped on "Drop an image here": .svg,
+.SVG, .pdf, .avif, .heic, .tiff and .txt files each opened a small window
+"Selected images do not have allowed extensions" with "OK", nothing sent;
+a BMP and a PNG renamed ".jpg" were sent and refused as before, and a PNG
+went in. TinyMCE answers so since its 8.4.0 (changelog, TINY-13420); the
+apps took it with the update from 7.9.3 to 8.12.0 of 2026-12-18
+(pkp-lib `33490e240d`, `pkp/pkp-lib#14065`; ui-library `f8f56a67`,
+`pkp/ui-library#1104`). The sentence is the editor's own, and no file of
+`plugins/generic/tinymce/langs` translates it (read, not driven in
+another language). Pasted PNG, JPEG (".jpeg"), GIF and WEBP pictures were
+stored as "mceclip0.png", "mceclip1.jpg", "mceclip2.gif" and
+"mceclip3.webp", and a dropped ".jpeg" as "mceclip4.jpg".
 
 <a id="fn-td31"></a>
 **td31** — Live-probed 2026-09-24 (Rule 29a; Side effects; Settings
@@ -2018,6 +2239,18 @@ Test runs 2026-11-12 (Rule 30a; OJS, OMP, OPS): a press on the shade
 with the caret still in "Block Name" closed the block window with no
 question (note f-a21); with the heading pressed first it asked, as
 walked on 2026-10-09.
+Driven 2026-12-30 (Rules 30, 30a, 30b; three apps, the static page window
+OJS OMP), on "Add" and on "Edit". Static page window, "x" in "Title" or
+"Path", the caret still in it: the back arrow asked, Escape and a press
+on the shade closed the window with no question; with the heading pressed
+first all three asked. "Content" alone: the back arrow and the press
+closed it unasked; Escape did nothing with the caret in the box and
+closed the window unasked with it out. After a "Path" refused for its
+characters or as already used: the back arrow, Escape, the press and
+another address left with no question; after one more change the back
+arrow asked; after "This field is required." the back arrow and Escape
+asked. Block window: "Show Name" ticked, the close control, Escape and
+the press asked; "Content" alone and "Block Name" as Rule 30a says.
 
 <a id="fn-k"></a>
 **k** — No `NotificationManager`, mail or event-log call in
@@ -2029,7 +2262,8 @@ settings (the custom blocks), and `static_pages.context_id` is declared
 `public/site/images/`. Live-probed 2026-09-24 (Side effects; three
 apps): adding, editing and deleting a static page (OJS, OMP) and adding
 and editing a custom block left the mail catcher, the notifications, the
-tasks, the activity and email logs and the job queue as they were. A
+tasks, the activity and email logs and the job queue as they were, and so
+did deleting a custom block (driven 2026-12-30, three apps). A
 scratch journal holding a "Custom Page" item with a picture, a static
 page (OJS, OMP) and a placed block, removed on Administration › "Hosted
 Journals" ("Are you sure you want to permanently delete {journal} and
@@ -2124,14 +2358,21 @@ Issue report: [pkp-e2e#365](https://github.com/pkp/e2e/issues/365) ([docs/issues
 <a id="fn-f-a2"></a>
 **f-a2** — `CustomBlockGridHandler::deleteCustomBlock()` removes the
 block's settings and its entry in `blocks`, not the name in the journal's
-`sidebar` list; `displaySidebar()` prints any stored name that is a
+`sidebar` list. `displaySidebar()` prints any stored name that is a
 loaded, enabled block, and a new block with the same name is created
-enabled (note g). Read from the code 2026-09-24 and not driven: until
-the fix of 2026-11-04 the test installs' PostgreSQL "Delete" failed at
-its first step (note f-a14), so no block was deleted then (td24), and
-the 2026-11-04 walk of the fix did not add a block again. The one check:
-delete a placed block, add one with the same "Block Name", and open the
-home page signed out.
+enabled (note g). "Appearance" › "Setup" posts the stored list back
+unchanged, and `PKPContextService` (`PKPSiteService` for the site)
+refuses a name in it that is no enabled block (note h). Driven 2026-12-30
+(Rule 24a; three apps): "Our Partners", placed and then deleted, left the
+home page and "Sidebar". "Save" on "Appearance" › "Setup" with "Page
+Footer" changed and "Sidebar" untouched was refused (status 400) under
+"Sidebar" and at the top right, as Rule 25a quotes, a second "Save" too,
+and nothing was stored; with the list changed it went through. A new "Our
+Partners" added with "Sidebar" unchanged took the name "our-partners",
+showed at once on the signed-out home page at the old place and ticked
+under "Sidebar", and the save then went through; added after a save with
+"Sidebar" changed, it was unticked and showed nowhere. The site's block
+"site-news" and the site's "Appearance" › "Setup" did the same.
 
 <a id="fn-f-a3"></a>
 **f-a3** — The plugin's `templates/content.tpl` prints the title in an
@@ -2153,7 +2394,10 @@ refuses the blank name with the two messages Rule 26a quotes. Live-probed
 `main`, two runs each): an English-only "Block Name" saved in the French
 interface left a blank row with no arrow; the "Custom Block Manager"
 window reopened in French and in English logged no page script error,
-unlike a name holding "&" (note f-a13).
+unlike a name holding "&" (note f-a13). Names of spaces and later
+nameless blocks, driven 2026-12-30: td26. `execute()` keeps the first
+empty name as it is and gives the next one `uniqid()`, since the empty
+name is then taken.
 Issue report: [pkp-e2e#378](https://github.com/pkp/e2e/issues/378) ([docs/issues/U09-A4-A13-custom-block-stuck-with-unusable-name.md](../issues/U09-A4-A13-custom-block-stuck-with-unusable-name.md)).
 
 <a id="fn-f-a5"></a>
@@ -2161,7 +2405,9 @@ Issue report: [pkp-e2e#378](https://github.com/pkp/e2e/issues/378) ([docs/issues
 endings are `gif`, `jpg`, `png`, `webp` (note i). Live-probed
 2026-09-24 (three apps): "photo.jpeg", a real JPEG, refused with the
 types message in a block's picture window and in the "Page Footer" box;
-the same file as "photo.jpg" stored and shown.
+the same file as "photo.jpg" stored and shown. Driven 2026-12-30 (three
+apps): ".jpeg" still refused through "Browse for an image"; pasted or
+dropped into the box, stored as ".jpg" (td30).
 
 <a id="fn-f-a6"></a>
 **f-a6** — `StaticPageForm`'s duplicate check reads static pages only
@@ -2175,7 +2421,10 @@ Live-probed 2026-09-24 (OJS, OMP): td16.
 the manager or site administrator role in the journal, and for a
 signed-out request, which has no role list; nothing turns it into the
 access-denied page or Login, so the answer is status 500 with an empty
-body. Live-probed 2026-09-24 (three apps, `pages/preview` OJS OMP): td7.
+body. A manager-level role and the Site Administrator pass that check and
+meet the POST check after it (note c), with the same answer. Live-probed
+2026-09-24 and driven 2026-12-30 (three apps, `pages/preview` OJS OMP):
+td7.
 Issue report: [pkp-e2e#379](https://github.com/pkp/e2e/issues/379) ([docs/issues/U09-A7-typed-preview-address-blank-page.md](../issues/U09-A7-typed-preview-address-blank-page.md)).
 
 <a id="fn-f-a8"></a>
@@ -2212,12 +2461,18 @@ Walked 2026-10-01 (Rule 1, Fields; main and 3.5, PostgreSQL): a "Custom
 Page" item at "nav.dot" saved and answered status 404 with only the
 heading "404 Not Found", with or without "/en/" (OJS, OMP, OPS); static
 pages at "dot.only" (from the list's "Path" link) and "deep/Mixed_1.x"
-answered the same and "one/two/three.x" opened (OJS, OMP). The site's
-own items read in the code, not driven. Walked 2026-10-30 (Rule 1; OJS,
+answered the same and "one/two/three.x" opened (OJS, OMP). Walked 2026-10-30 (Rule 1; OJS,
 OMP, OPS on `main`, two runs each): "Custom Page" items at "nav.dot" and
 "deep/Mixed_1.x" saved with "Navigation menu item was successfully
 added" and answered status 404 with only "404 Not Found"; one at
 "one/two/three.x" opened with the breadcrumbs "Home / Third part dot".
+Driven 2026-12-30: "/lead", "trail/" and "a//b" saved and answered 404 as
+static pages (OJS, OMP, from the "Path" link too), as "Custom Page" items
+and as the site's items (three apps), and so did the site's items at
+"u09.site" and "deep/u09.x"; static pages at "/" and "." were listed and
+their addresses opened the home page; "about-us", "good/deep" and "-"
+opened, and "a+b" was refused. Why a "/" too many is not found was not
+traced.
 Issue report: [pkp-e2e#366](https://github.com/pkp/e2e/issues/366) ([docs/issues/U09-A10-static-page-dot-path-not-found.md](../issues/U09-A10-static-page-dot-path-not-found.md)).
 
 <a id="fn-f-a11"></a>
@@ -2253,7 +2508,18 @@ showed none. Walked 2026-10-02 (Rule 10; OJS, OMP; main and 3.5): a
 characters message in a red notice at the top right; with the window
 closed after "This path already exists for another static page.", that
 message showed on the Editor Dashboard; no notification request was
-sent after either refusal.
+sent after either refusal. Driven 2026-12-30: "Assign Participant", "OK"
+with nobody chosen, left no late notice on the next good save or after a
+reload (three apps; its silence is *Stage participants* A4). With the
+session changed in another tab, "Save" in the settings windows of
+Citation Style Language (three apps), Announcement Feed and PubMed export
+(OJS) and Browse block (OMP) was refused, the second and the last with
+"Errors occurred processing this form:" in the window, the other two with
+nothing; the next "Save" succeeded beside the red notice the entry
+quotes, and the static page window (OJS, OMP) did the same. No other
+refusal of these windows was tried. On `main` a submission file's "Edit a
+file" window (OJS, OMP) and the upload window's "2. Review Details" (OJS,
+OPS) refused a name of spaces with a notice at once and repeated nothing.
 Issue report: [pkp-e2e#367](https://github.com/pkp/e2e/issues/367) ([docs/issues/U09-A11-static-page-refusal-repeated-after-save.md](../issues/U09-A11-static-page-refusal-repeated-after-save.md)).
 
 <a id="fn-f-a13"></a>
@@ -2267,7 +2533,11 @@ the links get no action. The "Sidebar" save refuses an entry outside
 letters, digits, "-" and "_", accented letters counting as letters.
 Live-probed 2026-09-24 (three apps): td19; "Edit" and "Delete" on
 "news2026&-events" opened nothing, and ticking it under "Sidebar" was
-refused (status 400).
+refused (status 400). Driven 2026-12-30 (Rule 18b; three apps), one block
+per sign: "news2026&-events", "q/a", "partners(eu", "partners-eu)",
+"editor's-picks", "fees?" and "50%-off" each logged the same error and
+could not be edited, deleted or placed; "contact:-us", "v1.2-notes" and
+"books,-journals" could be edited and deleted, not placed.
 Issue report: [pkp-e2e#378](https://github.com/pkp/e2e/issues/378) ([docs/issues/U09-A4-A13-custom-block-stuck-with-unusable-name.md](../issues/U09-A4-A13-custom-block-stuck-with-unusable-name.md)).
 
 <a id="fn-f-a14"></a>
@@ -2294,20 +2564,13 @@ journal's stored "Sidebar" list still names them; the page posts that
 list back unchanged, and `PKPContextService` refuses a name that is not
 an enabled block with `manager.setup.layout.sidebar.invalidBlock` (note
 h). Once the list is changed on screen, `FieldOptions.vue` keeps only the
-listed options, which drops the block. Live-probed 2026-09-24 (three
-apps): td25.
+listed options, which drops the block. Live-probed 2026-09-24 and driven
+2026-12-30 (three apps): td25. A deleted block's name does the same with
+the plugin on: note f-a2.
 Issue report: [pkp-e2e#370](https://github.com/pkp/e2e/issues/370) ([docs/issues/U09-A15-setup-save-refused-disabled-block.md](../issues/U09-A15-setup-save-refused-disabled-block.md)) (with U10 A4).
 
-<a id="fn-f-a16"></a>
-**f-a16** — TinyMCE 7.9.3's "Upload" tab takes only files it reads as
-pictures and drops any other without a message; the application adds no
-message of its own. Live-probed 2026-09-24 (three apps): "doc.pdf" and
-"drawing.svg" chosen through "Browse for an image": no request, no
-message, the window unchanged.
-Issue report: [pkp-e2e#371](https://github.com/pkp/e2e/issues/371) ([docs/issues/U09-A16-picture-window-ignores-svg-pdf.md](../issues/U09-A16-picture-window-ignores-svg-pdf.md)).
-
 <a id="fn-f-a17"></a>
-**f-a17** — TinyMCE 7.9.3 puts a pasted or dropped picture into the text
+**f-a17** — TinyMCE puts a pasted or dropped picture into the text
 as an embedded data address first and swaps in the stored address once
 the upload answers; on a refusal it shows "Failed to upload image:
 {message}" and leaves the embedded picture where it is (note i).
@@ -2317,7 +2580,11 @@ uploaded is not valid."; the saved block held it as
 `<img src="data:image/png;base64,…">`, and the public sidebar showed a
 broken picture. Earlier that day, while every upload failed on the
 server, pasted and dropped real pictures stayed the same way and showed
-on the public page.
+on the public page. Driven 2026-12-30 (Rule 29c; three apps): a 2492 KB
+PNG pasted into, and one dropped on, a custom page's "Content" answered
+status 500 with "Failed to upload image: Path cannot be empty" over the
+box; "Save" went through, and the public page, 3.4 MB of source, showed
+the picture from its embedded data.
 Issue report: [pkp-e2e#372](https://github.com/pkp/e2e/issues/372) ([docs/issues/U09-A17-refused-pasted-picture-kept-embedded.md](../issues/U09-A17-refused-pasted-picture-kept-embedded.md)).
 
 <a id="fn-f-a18"></a>
@@ -2342,7 +2609,11 @@ status 400 `{"error":"One or more files could not be uploaded."}`, the
 alert reading "One or more files could not be uploaded.", and no server
 error; a 9232 KB PNG chosen in the French interface ("Insérer/modifier
 image") answered status 500 with the alert "The POST data is too
-large." beside the French "Ok".
+large." beside the French "Ok". Driven 2026-12-30 (three apps): a 2492 KB
+and an 8970 KB PNG in the picture window as before; the same two files
+chosen for "Appearance" › "Logo" were refused before they were sent, with
+"File is too big (2.43MiB). Max filesize: 2MiB." and "File is too big
+(8.76MiB). Max filesize: 2MiB.". No other upload was tried.
 Issue reports, one per cause: [pkp-e2e#374](https://github.com/pkp/e2e/issues/374) ([docs/issues/U09-A18-picture-over-upload-limit-server-error.md](../issues/U09-A18-picture-over-upload-limit-server-error.md)) (the file limit) and [pkp-e2e#373](https://github.com/pkp/e2e/issues/373) ([docs/issues/U09-A18-picture-over-request-limit-server-error.md](../issues/U09-A18-picture-over-request-limit-server-error.md)) (the request limit).
 
 <a id="fn-f-a19"></a>
@@ -2392,6 +2663,15 @@ the back arrow: no question, the old cover kept;
 `FileUploadFormHandler.handleUploadResponse()` sets the hidden
 `temporaryFileId` without a `change` event. Kept script:
 `shared/playwright/checks/U17/I1229/i1229.js` (`PART=exits,cover`).
+Driven 2026-12-30 (OJS, OMP; Profile on the three apps): text typed in
+"Thank Reviewer", "Unassign Reviewer", "Send Reminder", "Resend Review
+Request", "Cancel Reviewer" and "Reinstate Reviewer", then the close
+control, a press on the shade or Escape with the caret out of the box,
+and in "Email Reviewer" and "Editorial Notes", then the close control: no
+question, and the text as before on opening again (the overdue review
+"Send Reminder" needs had its dates set back in the database). Profile's
+three boxes lost their text unasked on another tab, a reload and another
+address. A press's review step 3 has no "Recommendation".
 Issue report: [pkp-e2e#375](https://github.com/pkp/e2e/issues/375) ([docs/issues/U09-A19-static-page-content-change-lost-on-close.md](../issues/U09-A19-static-page-content-change-lost-on-close.md)).
 
 <a id="fn-f-a21"></a>
@@ -2419,12 +2699,44 @@ by the issue report's script (OJS, OMP, OPS on `main` and
 in the box, then Escape: no question, the block window closed, the
 "Custom Block Manager" window open on "No custom blocks have been
 created."; "u09n16c close" typed the same way, then the window's back
-arrow: the question. Not driven: "Edit" of a saved block, and the
-static page window's "Path" and "Title". The section window (OJS, OPS)
+arrow: the question. "Edit" of a saved block (three apps) and the static
+page window's "Path" and "Title" (OJS, OMP), driven 2026-12-30: the same
+(note td17), the saved values kept. The section window (OJS, OPS)
 and the series window (OMP) did the same on 2026-12-29 with the caret
 still in "Section title" ("Title"), on Escape and on the shaded page
 (two runs; *Sections* note td19).
 Issue report: [pkp-e2e#1056](https://github.com/pkp/e2e/issues/1056) ([docs/issues/U58-A15-component-window-outside-press-loses-name.md](../issues/U58-A15-component-window-outside-press-loses-name.md)).
+
+<a id="fn-f-a22"></a>
+**f-a22** — The upload goes to the site's own address
+(`index/api/v1/_uploadPublicFile`) and answers status 401 with
+`"error":"user.authorization.roleBasedAccessDenied"`, whose key the editor
+shows as the message. Read in the code, not traced:
+`PKPUploadPublicFileController` admits an account by its roles
+(`UserRolesRequiredPolicy`, `RoleBasedHandlerOperationPolicy`), and
+outside a journal only the Site Administrator has one. Driven 2026-12-30
+(Actors row 9; three apps), with a Reader, an Author and a Journal Manager
+who each have roles in two journals: "View Profile" on the site's home
+page opened `index/user/profile`; a PNG put into "Bio Statement",
+"Signature" and "Mailing Address" through "Browse for an image", and a
+pasted one, were refused as the entry says; the Reader's "Save" with the
+pasted picture in "Bio Statement" answered "Your changes have been
+saved." and kept it. The same account stored the file on its Profile
+inside a journal, and the Site Administrator on the site's page.
+
+<a id="fn-f-a23"></a>
+**f-a23** — The made name is stored as a plugin's name, in the
+80-character column `plugin_settings.plugin_name`
+(`CommonMigration.php`); `CustomBlockForm::execute()` checks no length and
+adds the name to `blocks` before the block's own settings fail to store.
+Driven 2026-12-30 (Rule 18c; three apps, PostgreSQL; MySQL and MariaDB
+not driven): a name of 80 characters was saved, placed, edited and
+deleted; at 81, and for a sentence of 110, the POST to
+`custom-block-grid/update-custom-block` answered status 500 ("value too
+long for type character varying(80)") and the window stayed as Rule 18c
+says; after a reload the block was listed, opened with both boxes empty,
+could be placed and showed nothing, and "Delete" removed it. "Save" on
+its "Edit", with a short name, failed the same way.
 
 ## Reference — entry points & surfaces
 

@@ -2694,7 +2694,7 @@ Live-probed 2026-12-25 (three apps, "Information" OJS OMP, the issue OJS):
 the button was read in each box the entry lists, and SVG, PDF, AVIF, HEIC
 and TIFF files, chosen or dropped on "Drop an image here", sent nothing
 and showed nothing.
-Issue report: [pkp-e2e#371](https://github.com/pkp/e2e/issues/371) ([docs/issues/U09-A16-picture-window-ignores-svg-pdf.md](../../../../docs/issues/U09-A16-picture-window-ignores-svg-pdf.md)).
+Issue report: pkp-e2e#371, closed when `main`'s fault ended with TinyMCE 8 (`pkp/pkp-lib#14065`, 2026-12-18), which this version does not have (the report and its walk deleted; git keeps them).
 
 <a id="fn-f-a17"></a>
 **f-a17** — TinyMCE 7.9.3 puts a pasted or dropped picture into the text

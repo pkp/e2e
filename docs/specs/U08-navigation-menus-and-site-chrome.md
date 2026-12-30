@@ -1735,6 +1735,7 @@ Escape, a click beside the window, a typed address and a reload lose the
 text with no question; the back arrow asks. The two halves have different causes, in
 two reports.
 Basis: probe, 2026-12-24. <sup>f-a18</sup>
+Report: refresh owed — the drive of 2026-12-30 (OJS, OMP `main`, two runs) adds a place the second report does not name, the static page window ([Custom pages & blocks](U09-custom-pages-and-blocks.md) Rule 30): after a "Save" refused for its "Path" every way out closes it with no question; no class or method changed (2026-12-30)
 Report: refresh owed — the drive of 2026-12-24 on `main` (OJS, OMP, OPS; "Add item" and "Edit") narrows and widens the refused-save report (pkp-e2e#651): a "Save" refused for an empty box ("Title", "Path", "URL": "This field is required.") does not drop the question, so its Summary's "Every reason for a refusal does it" needs the condition; after any other refusal, text typed with the caret still in the box is lost unasked on Escape, a click beside the window, a typed address or a reload, so its Way round ("Changing any box after the refusal also brings the question back") holds only once the box is left; it rests on `FormHandler.js` `submitHandler_()`, `formChange()` and `containerCloseHandler()`, none of them changed; the report of the other half (pkp-e2e#650) is not touched (2026-12-24)
 
 <a id="a21"></a>
