@@ -1,163 +1,94 @@
 // @ts-check
 /**
- * @file shared/playwright/pages/CitationsPages.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/CitationsPages.js
  *
  * Page objects for the Citations & references feature (spec:
- * docs/specs/U42-citations-and-references.md), shared by the OJS, OMP and
- * OPS suites. App-neutral (PRINCIPLES M2): the one per-app string, the
- * Publication area's name ("Publication" on a journal and a press,
- * "Preprint" on a preprint server), comes from the shared `WorkflowPage`
- * frame's `labels.publicationGroup` / `publicationHeading`, which the suite
- * passes in.
+ * lines/stable-3_5_0/docs/specs/U42-citations-and-references.md), shared by
+ * the OJS, OMP and OPS suites. App-neutral (PRINCIPLES M2): the one per-app
+ * string, the Publication area's name ("Publication" on a journal and a
+ * press, "Preprint" on a preprint server), comes from the shared
+ * `WorkflowPage` frame's `labels`, which the suite passes in.
  *
  * Surfaces:
- * - ReferencesPage — the workflow's "References" page: the "Add" box and
- *   its button, "Saved", "Delete all references", "Reprocess all
- *   references", the lookup heading and text, the progress box, the
- *   "Structured References" table with its line, search box, "Expand All"
- *   header, rows (text, DOI link, expander, small-print raw text) and row
- *   "More Actions" menus, and the two confirmations.
- * - EditCitationPanel — the "Edit citation" side panel: "Edit Raw
- *   Citation" and (lookup on) the structured fields and the Author
- *   Information rows; the refused save and the bounded save.
- * - DataCitationsTable — the Data Citations table wherever it is mounted:
- *   the workflow's "Data" page, the wizard's Details › "Data" section, the
- *   Reviewer's "View All Submission Details" window (pass that window as
- *   the scope). Top controls, rows, row menus, ordering mode, the delete
- *   confirmation.
- * - DataCitationPanel — "Add Data Citation" / "Edit Data Citation" /
- *   "View Data Citation": the fields, Creators rows, the refused and the
- *   bounded save, "Close".
+ * - ReferencesPage — the workflow's "References" page: the box with the
+ *   version's whole list, one reference per line, "Save" and its status,
+ *   the line above the box of a published version, "All Versions".
  * - WizardCitations — the submission wizard's Details-step "References"
- *   box and "Data" section, and the Review step's "References" and "Data
- *   Citations" items.
- * - landingReferences — the published item's "References" block.
+ *   box and the step's other fields, and the Review step's "References".
+ * - ReferencesSettings — Settings › Workflow › Submission › "Metadata":
+ *   the "References" item's box and its three choices, and the names of
+ *   the screen's items.
+ * - landingReferences — the published item's "References" block; with
+ *   expectItalic and expectLowered, how a word of it is drawn, and
+ *   opensInSameTab, where a link of it leads.
+ * - expectNothingAsked — no question stands over the page.
  *
- * DOM facts (lib/ui-library src/managers/CitationManager/*,
- * DataCitationManager/*, components/Table/*; lib/pkp
- * templates/submission/review-details.tpl; confirmed live 2026-09-24 by
- * the U42 claim check, `.reports/U42/screen-notes.md`, and the OJS suite):
- * - both tables are `PkpTable`s carrying `aria-label` ("Structured
- *   References", "Data Citations"); they are read by that attribute through
- *   CSS, because a closed side panel leaves the workflow dialog aria-hidden
- *   for a beat (patterns.md pitfall 4) and a role read taken then finds
- *   nothing; an empty table is one row with the empty text;
- * - a row's first cell holds what the row shows; a references row's
- *   second cell holds the expander (a button named "Collapse" in both
- *   states, zero-size on a row with nothing to expand, A16), its third the
- *   "More Actions" menu, hidden (`v-show`) for a viewer who may not edit;
- * - row menus are headlessui menus portalled to the document root; a menu
- *   is closed by pressing its own button again, never Escape, which can
- *   close the whole workflow dialog (screen notes ccK2, ccK4);
- * - with lookup on and a structured reference not processed (always, on a
- *   test install), the page refetches the publication every 7 s and the
- *   rows re-render: an open menu's item can detach, so a menu action is
- *   retried once from a fresh open;
- * - the side panels are dialogs named by their title; the field messages
- *   are `.pkpFieldError`; the foot's "Please correct one error." is a
- *   substring of its element; the author rows of both panels are
- *   `.pkpFormField--authors tbody tr` holding `input[name=givenName]`,
- *   `familyName`, `orcid` (an empty table carries one text-only row).
+ * DOM facts (ui-library `WorkflowPublicationForm.vue`, `Form/FormPage.vue`,
+ * `Form/fields/FieldTextarea.vue`, `FieldMetadataSetting.vue`; lib/pkp
+ * `templates/submission/{wizard,review-details}.tpl`; driven 2026-12-30 by
+ * the U42 claim check on the three apps):
+ * - the box is `textarea[name="citationsRaw"]` on both screens; its
+ *   required mark is `.pkpFormFieldLabel__required` in the field's label,
+ *   its message `.pkpFieldError` in the field;
+ * - the page's form is fetched anew each time the page is opened or a
+ *   version chosen. A page left keeps its form on screen until the next
+ *   one's has loaded (`WorkflowPage.leftFormGone()` waits that out); a
+ *   version chosen takes the form away at once and draws a new one;
+ * - "Saving" and "Saved" (`.pkpFormPage__status`) can stand together for a
+ *   moment, and "Saved" stays about five seconds, so a save is bounded by
+ *   its own answer first;
+ * - the wizard sends a step's save up to half a second after the press that
+ *   saves it, so a test arms the wait for that save before the press
+ *   (`SubmissionWizardPage.armFieldSave(id, 'citationsRaw')`); every step's
+ *   panel stays in the DOM, so the readers here take the visible one.
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 
-/** Strings the spec quotes (Fields & validation, Rules 3–24). */
+/** Strings the spec quotes (Fields & validation, Rules 3 and 8, Settings). */
 const TEXT = {
-    addHelp:
-        'Enter each reference on a new line so that they can be individually processed. You can add one or multiple references at a time.',
-    wizardHelp: 'Enter each reference on a new line so that they can be extracted and recorded separately.',
+    help: 'Enter each reference on a new line so that they can be extracted and recorded separately.',
+    settingDescription:
+        "Collect a submission's references in a separate field. This may be required to comply with citation-tracking services such as Crossref.",
+    settingEnable: 'Enable references metadata',
     required: 'This field is required.',
-    notValidString: 'This is not a valid string.',
-    oneError: 'Please correct one error.',
-    tableLine: 'The above references have been organised here in a structured format.',
-    emptyReferences: 'The citations list is empty, please add citations above.',
-    deleteQuestion: 'Are you sure you wish to delete this item? This action cannot be undone.',
-    deleteAllQuestion:
-        "This will remove all references currently listed. You'll need to re-enter and process your citations again if you continue.",
-    lookupText:
-        'Structuring and Metadata Lookup is enabled for this Journal. The system will process your references and retrieve DOIs and other metadata from external sources. This may take some time, but you can continue working on your submission and return to this page later to view the updated structured citations.',
-    lookupTextStart: 'Structuring and Metadata Lookup is enabled',
-    dataLine:
-        'Add formal data citations, ensuring datasets are properly credited and appear alongside other references in the publication.',
-    emptyData: 'No data citations have been added.',
-    wizardDataLine: 'Information about the research data associated with your submission.',
     noneProvided: 'None provided',
-    wizardProblems:
-        'There are one or more problems that need to be fixed before you can submit. Please review the information below and make the requested changes.',
-    fourDigits: 'This must be 4 digits long.',
-    orcidInvalid:
-        'The ORCID iD you specified is invalid. Please include the full URI (e.g. "https://orcid.org/0000-0002-1825-0097").',
+    publishedWarning: 'Warning: This version has been published. Editing it may impact the published content.',
+    logEvent: 'Submission metadata updated',
 };
 exports.CITATIONS_TEXT = TEXT;
 
-/** The data citation panel's "Relationship type" choices, by stored value (Fields & validation). */
-const RELATIONSHIP = {
-    supporting: 'Supporting data without specifying whether they were generated or analyzed (supporting).',
-    generated: 'Supporting data that were generated for the study (generated).',
-    analyzed: 'Supporting data that were analyzed but not generated for the study (analyzed).',
-    'non-analyzed': 'Referenced data that were neither generated nor analyzed for the study (non-analyzed).',
+/** The References setting's three choices on "Metadata" (Settings bullet 1). */
+const LEVELS = {
+    doNotRequest: 'Do not request references from the author during submission.',
+    ask: 'Ask the author to provide references during submission.',
+    require: 'Require the author to provide references before accepting their submission.',
 };
-exports.RELATIONSHIP = RELATIONSHIP;
+exports.REFERENCES_LEVELS = LEVELS;
 
-/** A citations/data-citations write answering OK (useFetch tunnels PUT and DELETE through POST). */
-function apiWrite(page, pattern) {
-    return page.waitForResponse(
-        (r) => pattern.test(r.url().split('?')[0]) && r.request().method() === 'POST' && r.ok(),
-        {timeout: 30_000}
-    );
-}
+/** The References box, on the workflow's page and in the wizard. */
+const BOX = 'textarea[name="citationsRaw"]';
 
-/** A confirmation dialog found by its question (reka-ui; patterns.md pitfall 8). */
-function confirmation(page, question) {
-    return page.getByRole('dialog').filter({hasText: question});
-}
+/** Lines, given as a list or as the text itself, as the box's text. */
+const asText = (lines) => (Array.isArray(lines) ? lines.join('\n') : lines);
+
+/** A string for a RegExp. */
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
- * Open a row's "More Actions" menu and press an item; when the table
- * re-renders under the open menu (a refetch), the item detaches: open the
- * menu once more and press it again.
+ * Put the cursor at the end of a box's text and type a new last line with
+ * the keyboard, as a person does.
  *
- * @param {import('@playwright/test').Page} page
- * @param {import('@playwright/test').Locator} row
- * @param {string} action
+ * @param {import('@playwright/test').Locator} box
+ * @param {string} text
  */
-async function pressRowAction(page, row, action) {
-    for (let attempt = 1; ; attempt++) {
-        await row.getByRole('button', {name: 'More Actions'}).click();
-        const item = page.getByRole('menuitem', {name: action, exact: true});
-        try {
-            await expect(item).toBeVisible({timeout: 10_000});
-            await item.click({timeout: 10_000});
-            return;
-        } catch (error) {
-            if (attempt >= 2) {
-                throw error;
-            }
-            // A menu left open would swallow the next press: close it by
-            // pressing outside it (never Escape, screen notes ccK2).
-            if (await page.getByRole('menuitem').count()) {
-                await page.mouse.click(2, 2);
-            }
-        }
-    }
-}
-
-/**
- * Open a row's menu and return its items (read them with `toHaveText`);
- * close it with `closeRowMenu`.
- */
-async function openRowMenu(page, row) {
-    await row.getByRole('button', {name: 'More Actions'}).click();
-    const items = page.getByRole('menuitem');
-    await expect(items.first()).toBeVisible({timeout: 30_000});
-    return items;
-}
-
-/** Close an open row menu by pressing its own button again (never Escape). */
-async function closeRowMenu(page, row) {
-    await row.getByRole('button', {name: 'More Actions'}).click();
-    await expect(page.getByRole('menuitem')).toHaveCount(0, {timeout: 30_000});
+async function typeLastLine(box, text) {
+    const before = await box.inputValue();
+    await box.click();
+    await box.press('ControlOrMeta+End');
+    if (before !== '') await box.press('Enter');
+    await box.pressSequentially(text);
+    await expect(box).toHaveValue(before === '' ? text : `${before}\n${text}`);
 }
 
 /**
@@ -170,9 +101,8 @@ async function expectTopToBottom(locators) {
     for (const locator of locators) {
         await expect(locator).toBeVisible({timeout: 30_000});
     }
-    // The whole read of the boxes repeats until the order holds: a list
-    // still drawing (a save's refetch) can move an element between two
-    // reads of one pass (.reports/flake-s26/fixC/diagnosis.md).
+    // The whole read of the boxes repeats until the order holds: a page
+    // still drawing can move an element between two reads of one pass.
     await expect(async () => {
         let previous = -Infinity;
         for (const locator of locators) {
@@ -185,8 +115,28 @@ async function expectTopToBottom(locators) {
 }
 exports.expectTopToBottom = expectTopToBottom;
 
+/** The app's question window ("Create New Version", a confirmation): the one kind a page asks with. */
+function questionWindow(page) {
+    return page.locator('[data-cy="dialog"]');
+}
+exports.questionWindow = questionWindow;
+
+/**
+ * Nothing was asked: the app shows no question window, and the browser none
+ * of its own. Call it once the step's effect shows (the next page, "Saved"),
+ * which bounds the read; `questionWindow()` is where a question that does
+ * come is found ("Create New Version"), for the positive control.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {{messages: string[]}} dialogs the page's `recordBrowserDialogs()` (SubmissionFilesPages.js)
+ */
+exports.expectNothingAsked = async function expectNothingAsked(page, dialogs) {
+    await expect(questionWindow(page)).toHaveCount(0);
+    expect(dialogs.messages, 'the browser asked nothing').toEqual([]);
+};
+
 // ---------------------------------------------------------------------------
-// The workflow's "References" page (Rules 3–15)
+// The workflow's "References" page (Rules 3–7)
 // ---------------------------------------------------------------------------
 
 exports.ReferencesPage = class ReferencesPage extends BasePage {
@@ -204,694 +154,164 @@ exports.ReferencesPage = class ReferencesPage extends BasePage {
         return `${this.frame.labels.publicationHeading}: References`;
     }
 
-    /** The Publication area's "References" entry (a single-version item). */
+    /** The Publication area's "References" entry. */
     menuEntry() {
         return this.frame.pageLink('References');
     }
 
-    /** Open "References" from the open workflow panel (the newest version) and wait for its table. */
+    /** Open "References" from the open workflow panel and wait for its box. */
     async open() {
         await this.frame.selectPage('References');
         await this.expectLoaded();
     }
 
-    /**
-     * Open "References" under a named version (an item with several
-     * versions nests each one's pages under its tree item).
-     *
-     * @param {string} versionLabel e.g. "Version of Record 1.1"
-     */
-    async openInVersion(versionLabel) {
-        await openVersionPage(this.frame, versionLabel, 'References');
-        await this.expectLoaded();
+    /** Leave for another page of the Publication area and open "References" again (its form is fetched anew). */
+    async leaveAndReopen(otherPage = 'Title & Abstract') {
+        await this.frame.selectPage(otherPage);
+        await this.open();
     }
 
-    /** The page's heading shows and its table holds a row (the empty line counts). */
+    /** The page's heading and its box show. */
     async expectLoaded() {
         await this.frame.expectHeading(this.headingText());
-        await expect(this.table().locator('tbody tr').first()).toBeVisible({timeout: 30_000});
+        await expect(this.box()).toBeVisible({timeout: 30_000});
     }
 
-    /** The "Add" form (a PkpForm holding the box). */
-    addForm() {
-        return this.page.locator('form').filter({has: this.addBox()});
+    /** The "References" box. */
+    box() {
+        return this.frame.primaryColumn().locator(BOX);
     }
 
-    /** The "Add" box, labelled "References" (marked required). */
-    addBox() {
-        return this.page.getByRole('textbox', {name: /^References/});
+    /** The box found by its label, as a screen reader names it. */
+    labelledBox() {
+        return this.frame.primaryColumn().getByRole('textbox', {name: /^References/});
     }
 
-    addButton() {
-        return this.addForm().getByRole('button', {name: 'Add', exact: true});
+    /** The box's field: label, required mark, help text, message. */
+    field() {
+        return this.frame.primaryColumn().locator('.pkpFormField').filter({has: this.page.locator(BOX)});
     }
 
-    /** The "Add" form's field message ("This field is required."). */
-    addError() {
-        return this.addForm().locator('.pkpFieldError');
+    /** The box's help text. */
+    help() {
+        return this.field().getByText(TEXT.help, {exact: true});
     }
 
-    /** The inline "Saved" status beside "Add" (patterns.md pitfall 14). */
-    savedStatus() {
-        return this.addForm().locator('[role="status"]').filter({hasText: 'Saved'});
-    }
-
-    /**
-     * Type lines into the box and press "Add", bounded by the import
-     * answering OK and the box emptying.
-     *
-     * @param {string|string[]} lines
-     */
-    async add(lines) {
-        const text = Array.isArray(lines) ? lines.join('\n') : lines;
-        await this.addBox().fill(text);
-        const added = apiWrite(this.page, /importAdditionalCitations$/);
-        await this.addButton().click();
-        await added;
-        await expect(this.addBox()).toHaveValue('', {timeout: 30_000});
-    }
-
-    /** "Delete all references" (a button styled as a link). */
-    deleteAllButton() {
-        return this.page.getByRole('button', {name: 'Delete all references', exact: true});
-    }
-
-    /** "Reprocess all references" (lookup on; kept in the DOM, hidden, with lookup off). */
-    reprocessAllButton() {
-        return this.page.getByRole('button', {name: 'Reprocess all references', exact: true});
-    }
-
-    /**
-     * The h3 headings reading "Structured References": with lookup on, the
-     * lookup heading above the "Add" box first, then the table's title;
-     * with lookup off, the table's title alone.
-     */
-    structuredHeadings() {
-        return this.frame.dialog().locator('h3').filter({hasText: /^\s*Structured References\s*$/});
-    }
-
-    /** The lookup heading above the "Add" box (lookup on). */
-    lookupHeading() {
-        return this.structuredHeadings().first();
-    }
-
-    /** The lookup text (Rule 10), found by its opening words. */
-    lookupText() {
-        return this.page.getByText(TEXT.lookupTextStart);
-    }
-
-    /** The progress box's title ("Processing references - {n}/{total}", "All {n} references successfully processed", "{n} of {total} references processed, {failed} failed"). */
-    progressTitle() {
-        return this.page.getByText(/^(Processing references - \d+\/\d+|All \d+ references successfully processed|\d+ of \d+ references processed, \d+ failed)$/);
-    }
-
-    /** The "Expand All" / "Collapse All" header button (lookup on). */
-    expandAllButton() {
-        return this.page.getByRole('button', {name: /^(Expand All|Collapse All)$/});
-    }
-
-    /** The table's second column header (holds "Expand All" with lookup on). */
-    secondColumnHeader() {
-        return this.table().locator('thead th').nth(1);
-    }
-
-    /** The "Search references here" box. */
-    searchBox() {
-        return this.page.getByRole('searchbox', {name: 'Search references here'});
-    }
-
-    /** The search box's "Clear search phrase" (×). */
-    clearSearchButton() {
-        return this.page.getByRole('button', {name: 'Clear search phrase'});
-    }
-
-    /** Type a phrase into the search box, without committing it. */
-    async typeSearch(phrase) {
-        await this.searchBox().click();
-        await this.searchBox().pressSequentially(phrase, {delay: 15});
-    }
-
-    /** Commit the typed phrase (the search box commits on Enter only). */
-    async commitSearch() {
-        await this.searchBox().press('Enter');
-    }
-
-    /** The "Structured References" table (CSS on its aria-label, see the file header). */
-    table() {
-        return this.page.locator('table[aria-label="Structured References"]');
-    }
-
-    /** The table's line (Rule 3). */
-    tableLine() {
-        return this.page.getByText(TEXT.tableLine);
-    }
-
-    /** The table's rows (the empty line is one row). */
-    rows() {
-        return this.table().locator('tbody tr');
-    }
-
-    /** Each row's first cell — what the row shows — in order (read with `toHaveText`). */
-    rowCells() {
-        return this.table().locator('tbody tr > :first-child');
-    }
-
-    /** The row whose shown text contains `text`. */
-    row(text) {
-        return this.rows().filter({hasText: text});
-    }
-
-    /** A row's "More Actions" button (hidden for a viewer who may not edit). */
-    rowMenuButton(text) {
-        return this.row(text).getByRole('button', {name: 'More Actions'});
-    }
-
-    /** Every visible "More Actions" in the table. */
-    menuButtons() {
-        return this.table().getByRole('button', {name: 'More Actions'});
-    }
-
-    /** A row's expander (named "Collapse" in both states, A16). */
-    rowExpander(text) {
-        return this.row(text).getByRole('button', {name: 'Collapse'});
-    }
-
-    /** A row's DOI link (lookup on). */
-    rowDoiLink(text, doi) {
-        return this.row(text).getByRole('link', {name: doi, exact: true});
-    }
-
-    /** A structured row's raw text in small print (the expanded details). */
-    rowSmallPrint(text) {
-        return this.row(text).locator('.text-xs-normal');
-    }
-
-    async openRowMenu(text) {
-        return openRowMenu(this.page, this.row(text));
-    }
-
-    async closeRowMenu(text) {
-        await closeRowMenu(this.page, this.row(text));
-    }
-
-    /** Press a row's "More Actions" › `action` ("Edit", "Delete", "Reprocess"). */
-    async rowAction(text, action) {
-        await pressRowAction(this.page, this.row(text), action);
-    }
-
-    /** Open a row's "Edit" and return the "Edit citation" panel, its Save shown. */
-    async edit(text) {
-        await this.rowAction(text, 'Edit');
-        const panel = new EditCitationPanel(this.page);
-        await expect(panel.saveButton()).toBeVisible({timeout: 30_000});
-        return panel;
-    }
-
-    /** The row "Delete" confirmation. */
-    deleteDialog() {
-        return confirmation(this.page, TEXT.deleteQuestion);
-    }
-
-    /** The "Delete all references" confirmation. */
-    deleteAllDialog() {
-        return confirmation(this.page, TEXT.deleteAllQuestion);
-    }
-
-    /** Answer an open confirmation "OK", bounded by the write answering OK. */
-    async confirmOk(dialog, pattern) {
-        const written = apiWrite(this.page, pattern);
-        await dialog.getByRole('button', {name: 'OK', exact: true}).click();
-        await written;
-        await expect(dialog).toHaveCount(0, {timeout: 30_000});
-    }
-
-    /** Answer an open confirmation "Cancel". */
-    async confirmCancel(dialog) {
-        await dialog.getByRole('button', {name: 'Cancel', exact: true}).click();
-        await expect(dialog).toHaveCount(0, {timeout: 30_000});
-    }
-
-    /** "…" › "Delete" › "OK" on a row, bounded by the delete answering OK and the row going. */
-    async deleteRow(text) {
-        await this.rowAction(text, 'Delete');
-        const dialog = this.deleteDialog();
-        await expect(dialog).toBeVisible({timeout: 30_000});
-        await this.confirmOk(dialog, /\/citations\/\d+$/);
-        await expect(this.row(text)).toHaveCount(0, {timeout: 30_000});
-    }
-};
-
-/**
- * Open a Publication page under a named version's tree item, waiting for
- * its heading.
- *
- * @param {import('./WorkflowPage.js').WorkflowPage} frame
- * @param {string} versionLabel
- * @param {string} entry
- */
-async function openVersionPage(frame, versionLabel, entry) {
-    const item = frame.menu().getByRole('treeitem', {name: versionLabel, exact: true});
-    await expect(item).toBeVisible({timeout: 30_000});
-    const link = item.getByRole('link', {name: entry, exact: true});
-    if (!(await link.isVisible())) {
-        await item.getByRole('link', {name: versionLabel, exact: true}).click();
-    }
-    await expect(link).toBeVisible({timeout: 30_000});
-    await link.click();
-    await frame.expectHeading(`${frame.labels.publicationHeading}: ${entry}`);
-}
-
-// ---------------------------------------------------------------------------
-// The "Edit citation" panel (Fields & validation; Rules 6, 14)
-// ---------------------------------------------------------------------------
-
-class EditCitationPanel extends BasePage {
-    dialog() {
-        return this.page.getByRole('dialog', {name: 'Edit citation'});
-    }
-
-    /** A structured field's box by the start of its label ("DOI", "Title", "Source Name", "Volume"). */
-    field(label) {
-        return this.dialog().getByRole('textbox', {name: new RegExp(`^${label}`)}).first();
-    }
-
-    /** Every text box in the panel. */
-    textboxes() {
-        return this.dialog().getByRole('textbox');
-    }
-
-    /** "Edit Raw Citation". */
-    rawBox() {
-        return this.field('Edit Raw Citation');
-    }
-
-    /** The "Edit Raw Citation" field (label, required mark, message). */
-    rawField() {
-        return this.dialog()
-            .locator('.pkpFormField')
-            .filter({has: this.page.getByRole('textbox', {name: /^Edit Raw Citation/})});
-    }
-
-    /** The "* Required" mark on "Edit Raw Citation". */
-    rawRequiredMark() {
-        return this.rawField().locator('.pkpFormFieldLabel__required');
-    }
-
-    /** The messages under "Edit Raw Citation". */
-    rawErrors() {
-        return this.rawField().locator('.pkpFieldError');
-    }
-
-    /** The foot's "Please correct one error." */
-    errorSummary() {
-        return this.dialog().getByText(TEXT.oneError);
+    /** The "* Required" mark on the box's label. */
+    requiredMark() {
+        return this.field().locator('.pkpFormFieldLabel__required');
     }
 
     saveButton() {
-        return this.dialog().getByRole('button', {name: 'Save', exact: true});
+        return this.frame.primaryColumn().getByRole('button', {name: 'Save', exact: true});
     }
 
-    closeButton() {
-        return this.dialog().getByRole('button', {name: 'Close', exact: true}).first();
+    /** The status beside "Save" ("Saving", "Saved"). */
+    status(text) {
+        return this.frame.primaryColumn().locator('.pkpFormPage__status').filter({hasText: text});
     }
 
-    /** The Author Information field. */
-    authorsField() {
-        return this.dialog().locator('.pkpFormField--authors');
+    /** The line above the box of a published version (Rule 3). */
+    publishedWarning() {
+        return this.frame.primaryColumn().getByText(TEXT.publishedWarning, {exact: true});
     }
 
-    /** The Author Information rows that hold boxes. */
-    authorRows() {
-        return this.authorsField().locator('tbody tr:has(input[name="givenName"])');
+    /** The box holds exactly these lines, in this order (`[]`: it is empty). */
+    async expectLines(lines) {
+        await expect(this.box()).toHaveValue(asText(lines), {timeout: 30_000});
     }
 
-    /** Press the authors' "Add" and fill the new row. */
-    async addAuthor({givenName, familyName, orcid} = {}) {
-        const before = await this.authorRows().count();
-        await this.authorsField().getByRole('button', {name: 'Add', exact: true}).click();
-        await expect(this.authorRows()).toHaveCount(before + 1, {timeout: 30_000});
-        const row = this.authorRows().nth(before);
-        if (givenName !== undefined) await row.locator('input[name="givenName"]').fill(givenName);
-        if (familyName !== undefined) await row.locator('input[name="familyName"]').fill(familyName);
-        if (orcid !== undefined) await row.locator('input[name="orcid"]').fill(orcid);
+    /** Replace the box's whole text (`[]` empties it). */
+    async fill(lines) {
+        await this.box().fill(asText(lines));
     }
 
-    /** Press "Save", bounded by the citation write answering OK and the panel closing. */
-    async save() {
-        const saved = apiWrite(this.page, /\/citations\/\d+$/);
+    /** Type a new last line. */
+    async typeLastLine(text) {
+        await typeLastLine(this.box(), text);
+    }
+
+    /**
+     * Press "Save": its answer is OK, then "Saved" shows alone beside the
+     * button. With `readSaving`, the request is held until "Saving" has
+     * been read (it stands only as long as the request).
+     *
+     * @param {{readSaving?: boolean}} [options]
+     */
+    async save({readSaving = false} = {}) {
+        const isSave = (/** @type {string} */ url) => /\/publications\/\d+$/.test(new URL(url).pathname);
+        let release = () => {};
+        const released = new Promise((resolve) => {
+            release = () => resolve(undefined);
+        });
+        const matcher = (/** @type {URL} */ url) => isSave(url.href);
+        const hold = async (/** @type {import('@playwright/test').Route} */ route) => {
+            if (route.request().method() !== 'GET') await released;
+            await route.continue();
+        };
+        if (readSaving) await this.page.route(matcher, hold);
+        const answered = this.page.waitForResponse(
+            (r) => isSave(r.url()) && r.request().method() !== 'GET',
+            {timeout: 30_000}
+        );
         await this.saveButton().click();
-        await saved;
-        await expect(this.dialog()).toHaveCount(0, {timeout: 30_000});
+        if (readSaving) {
+            try {
+                await expect(this.status('Saving')).toBeVisible({timeout: 15_000});
+            } finally {
+                release();
+            }
+        }
+        expect((await answered).ok(), 'the "Save" of the references').toBe(true);
+        if (readSaving) await this.page.unroute(matcher, hold);
+        await expect(this.status('Saving')).toHaveCount(0, {timeout: 30_000});
+        await expect(this.status('Saved')).toBeVisible({timeout: 30_000});
     }
 
-    /** Press "Save" on a panel the form refuses in place: the panel stays open with the message. */
-    async saveRefused(message) {
-        await this.saveButton().click();
-        await expect(this.dialog().locator('.pkpFieldError').filter({hasText: message}).first()).toBeVisible({
+    /**
+     * The page's content under the version and publishing controls is the
+     * box with its label and help text, and "Save", and nothing else: no
+     * other text and no other control (Rules 3, 6).
+     */
+    async expectOnlyTheBox() {
+        const column = this.frame.primaryColumn();
+        await expect(this.box()).toBeVisible({timeout: 30_000});
+        await expect(column).toHaveText(new RegExp(`^\\s*References\\s+${escapeRegExp(TEXT.help)}\\s+Save\\s*$`), {
+            useInnerText: true,
             timeout: 30_000,
         });
-        await expect(this.dialog()).toBeVisible();
+        await expect(
+            column.locator('button, a, input:not([type="hidden"]), select, textarea, table, iframe').filter({visible: true})
+        ).toHaveCount(2);
     }
 
-    /** Press the panel's "Close" and wait for it to go. */
-    async close() {
-        await this.closeButton().click();
-        await expect(this.dialog()).toHaveCount(0, {timeout: 30_000});
-    }
-}
-exports.EditCitationPanel = EditCitationPanel;
-
-// ---------------------------------------------------------------------------
-// The Data Citations table and its panels (Rules 18–25)
-// ---------------------------------------------------------------------------
-
-/** The Data Citations table (visible: the wizard keeps other steps in the DOM). */
-const DATA_TABLE = 'table[aria-label="Data Citations"]:visible';
-
-exports.DataCitationsTable = class DataCitationsTable extends BasePage {
     /**
-     * @param {import('@playwright/test').Page} page
-     * @param {{frame?: import('./WorkflowPage.js').WorkflowPage, scope?: import('@playwright/test').Locator}} [options]
-     *   `frame` for the workflow's "Data" page; `scope` for a window that mounts the table (the Reviewer's)
+     * Choose a version under "All Versions" while "References" is open and
+     * wait for that version's box: the choice takes the box away and draws
+     * a new one, so the old one's leaving bounds a read of two versions
+     * with the same list.
+     *
+     * @param {number} number
      */
-    constructor(page, {frame = null, scope = null} = {}) {
-        super(page);
-        this.frame = frame;
-        this.scope = scope;
-    }
-
-    /** The page's heading text ("Publication: Data", "Preprint: Data"). */
-    headingText() {
-        return `${this.frame.labels.publicationHeading}: Data`;
-    }
-
-    /** Open the workflow's "Data" page (the newest version) and wait for the table. */
-    async open() {
-        await this.frame.selectPage('Data');
+    async chooseVersion(number) {
+        const old = await this.box().elementHandle();
+        await this.frame.chooseVersion(number);
+        await this.page.waitForFunction((el) => !el || !el.isConnected, old, {timeout: 30_000});
         await this.expectLoaded();
-    }
-
-    /** Open "Data" under a named version. */
-    async openInVersion(versionLabel) {
-        await openVersionPage(this.frame, versionLabel, 'Data');
-        await this.expectLoaded();
-    }
-
-    async expectLoaded() {
-        await expect(this.table().locator('tbody tr').first()).toBeVisible({timeout: 30_000});
-    }
-
-    /** The table (CSS on its aria-label; visible, because the wizard keeps other steps in the DOM). */
-    table() {
-        return (this.scope || this.page).locator(DATA_TABLE);
-    }
-
-    /** The table's header block (label, line, top controls) and the table: the innermost div holding both. */
-    block() {
-        return (this.scope || this.page)
-            .locator('div')
-            .filter({has: this.page.locator(DATA_TABLE)})
-            .filter({hasText: 'Data Citations'})
-            .last();
-    }
-
-    /** The line under the heading (only for a viewer who may edit). */
-    line() {
-        return this.block().getByText(TEXT.dataLine);
-    }
-
-    orderButton() {
-        return this.block().getByRole('button', {name: 'Order', exact: true});
-    }
-
-    saveOrderButton() {
-        return this.block().getByRole('button', {name: 'Save Order', exact: true});
-    }
-
-    addButton() {
-        return this.block().getByRole('button', {name: 'Add Data Citation', exact: true});
-    }
-
-    /** The table's column header(s). */
-    columnHeaders() {
-        return this.table().locator('thead th');
-    }
-
-    rows() {
-        return this.table().locator('tbody tr');
-    }
-
-    /** Each row's first cell (identifier above title), in order. */
-    rowCells() {
-        return this.table().locator('tbody tr > :first-child');
-    }
-
-    /** The row whose cell shows `title`. */
-    row(title) {
-        return this.rows().filter({hasText: title});
-    }
-
-    menuButtons() {
-        return this.table().getByRole('button', {name: 'More Actions'});
-    }
-
-    async openRowMenu(title) {
-        return openRowMenu(this.page, this.row(title));
-    }
-
-    async closeRowMenu(title) {
-        await closeRowMenu(this.page, this.row(title));
-    }
-
-    async rowAction(title, action) {
-        await pressRowAction(this.page, this.row(title), action);
-    }
-
-    /** The panel a title names ("Add Data Citation", "Edit Data Citation", "View Data Citation"). */
-    panel(title) {
-        return new DataCitationPanel(this.page, title);
-    }
-
-    /** Press "Add Data Citation" and return the open panel. */
-    async openAdd() {
-        await this.addButton().click();
-        const panel = this.panel('Add Data Citation');
-        await expect(panel.saveButton()).toBeVisible({timeout: 30_000});
-        return panel;
-    }
-
-    /** Add one data citation through the panel and wait for its row. */
-    async add(data) {
-        const panel = await this.openAdd();
-        await panel.fill(data);
-        await panel.save();
-        await expect(this.row(data.title)).toBeVisible({timeout: 30_000});
-    }
-
-    /** Press a row's "Edit" and return the open "Edit Data Citation" panel. */
-    async edit(title) {
-        await this.rowAction(title, 'Edit');
-        const panel = this.panel('Edit Data Citation');
-        await expect(panel.saveButton()).toBeVisible({timeout: 30_000});
-        return panel;
-    }
-
-    /** Press a row's "View" and return the open "View Data Citation" panel. */
-    async view(title) {
-        await this.rowAction(title, 'View');
-        const panel = this.panel('View Data Citation');
-        await expect(panel.dialog()).toBeVisible({timeout: 30_000});
-        return panel;
-    }
-
-    /** The row "Delete" confirmation. */
-    deleteDialog() {
-        return confirmation(this.page, TEXT.deleteQuestion);
-    }
-
-    /** "…" › "Delete" › "OK", bounded by the delete answering OK and the row going. */
-    async deleteRow(title) {
-        await this.rowAction(title, 'Delete');
-        const dialog = this.deleteDialog();
-        await expect(dialog).toBeVisible({timeout: 30_000});
-        const written = apiWrite(this.page, /\/dataCitations\/\d+$/);
-        await dialog.getByRole('button', {name: 'OK', exact: true}).click();
-        await written;
-        await expect(dialog).toHaveCount(0, {timeout: 30_000});
-        await expect(this.row(title)).toHaveCount(0, {timeout: 30_000});
-    }
-
-    /** In ordering mode: a row's arrows (no names, A19; the first moves the row up). */
-    rowArrows(title) {
-        return this.row(title).locator('button');
-    }
-
-    /** In ordering mode: move a row up once. */
-    async moveUp(title) {
-        await this.rowArrows(title).first().click();
-    }
-
-    /** Press "Save Order", bounded by the order write answering OK and "Order" coming back. */
-    async saveOrder() {
-        const written = apiWrite(this.page, /\/dataCitations\/order$/);
-        await this.saveOrderButton().click();
-        await written;
-        await expect(this.orderButton()).toBeVisible({timeout: 30_000});
     }
 };
 
-class DataCitationPanel extends BasePage {
-    /**
-     * @param {import('@playwright/test').Page} page
-     * @param {string} title
-     */
-    constructor(page, title) {
-        super(page);
-        this.title = title;
-    }
-
-    dialog() {
-        return this.page.getByRole('dialog', {name: this.title, exact: true});
-    }
-
-    titleBox() {
-        return this.dialog().getByRole('textbox', {name: /^Title/});
-    }
-
-    identifierTypeSelect() {
-        return this.dialog().getByRole('combobox', {name: 'Identifier type', exact: true});
-    }
-
-    identifierBox() {
-        return this.dialog().getByRole('textbox', {name: 'Identifier', exact: true});
-    }
-
-    relationshipSelect() {
-        return this.dialog().getByRole('combobox', {name: /^Relationship type/});
-    }
-
-    repositoryBox() {
-        return this.dialog().getByRole('textbox', {name: 'Repository', exact: true});
-    }
-
-    yearBox() {
-        return this.dialog().getByRole('textbox', {name: 'Year', exact: true});
-    }
-
-    urlBox() {
-        return this.dialog().getByRole('textbox', {name: 'URL', exact: true});
-    }
-
-    /** The messages under "Title". */
-    titleErrors() {
-        return this.dialog()
-            .locator('.pkpFormField')
-            .filter({has: this.page.getByRole('textbox', {name: /^Title/})})
-            .locator('.pkpFieldError');
-    }
-
-    /** The messages under "Relationship type". */
-    relationshipErrors() {
-        return this.dialog()
-            .locator('.pkpFormField')
-            .filter({has: this.page.getByRole('combobox', {name: /^Relationship type/})})
-            .locator('.pkpFieldError');
-    }
-
-    /** Every field message in the panel. */
-    errors() {
-        return this.dialog().locator('.pkpFieldError');
-    }
-
-    creatorsField() {
-        return this.dialog().locator('.pkpFormField--authors');
-    }
-
-    creatorRows() {
-        return this.creatorsField().locator('tbody tr:has(input[name="givenName"])');
-    }
-
-    /** Press the Creators' "Add" and fill the new row. */
-    async addCreator({givenName, familyName, orcid} = {}) {
-        const before = await this.creatorRows().count();
-        await this.creatorsField().getByRole('button', {name: 'Add', exact: true}).click();
-        await expect(this.creatorRows()).toHaveCount(before + 1, {timeout: 30_000});
-        const row = this.creatorRows().nth(before);
-        if (givenName !== undefined) await row.locator('input[name="givenName"]').fill(givenName);
-        if (familyName !== undefined) await row.locator('input[name="familyName"]').fill(familyName);
-        if (orcid !== undefined) await row.locator('input[name="orcid"]').fill(orcid);
-    }
-
-    /**
-     * Fill any subset of the fields ({title, relationshipType (stored value),
-     * identifierType (label), identifier, repository, year, url}).
-     */
-    async fill({title, relationshipType, identifierType, identifier, repository, year, url} = {}) {
-        if (title !== undefined) await this.titleBox().fill(title);
-        if (relationshipType !== undefined) {
-            await this.relationshipSelect().selectOption({label: RELATIONSHIP[relationshipType]});
-        }
-        if (identifierType !== undefined) await this.identifierTypeSelect().selectOption({label: identifierType});
-        if (identifier !== undefined) await this.identifierBox().fill(identifier);
-        if (repository !== undefined) await this.repositoryBox().fill(repository);
-        if (year !== undefined) await this.yearBox().fill(String(year));
-        if (url !== undefined) await this.urlBox().fill(url);
-    }
-
-    saveButton() {
-        return this.dialog().getByRole('button', {name: 'Save', exact: true});
-    }
-
-    /** Press "Save", bounded by the data citations write answering OK and the panel closing. */
-    async save() {
-        const saved = apiWrite(this.page, /\/dataCitations(\/\d+)?$/);
-        await this.saveButton().click();
-        await saved;
-        await expect(this.dialog()).toHaveCount(0, {timeout: 30_000});
-    }
-
-    /** Press "Save" on a panel that refuses: the message shows and the panel stays open. */
-    async saveRefused(message) {
-        await this.saveButton().click();
-        await expect(this.dialog().getByText(message).first()).toBeVisible({timeout: 30_000});
-        await expect(this.dialog()).toBeVisible();
-    }
-
-    /**
-     * The buttons of the panel's body (every side panel also carries the
-     * app's top bar, "Tasks" and the user menu, above its own header).
-     */
-    bodyButtons() {
-        return this.dialog().locator('.pkp-modal-scroll-container').getByRole('button');
-    }
-
-    /** The buttons of the panel's header beside its title (none on these panels). */
-    headerActions() {
-        return this.dialog().locator('[data-cy="sidemodal-header"]').getByRole('button');
-    }
-
-    closeButton() {
-        return this.dialog().getByRole('button', {name: 'Close', exact: true}).first();
-    }
-
-    async close() {
-        await this.dialog().getByRole('button', {name: 'Close', exact: true}).first().click();
-        await expect(this.dialog()).toHaveCount(0, {timeout: 30_000});
-    }
-}
-exports.DataCitationPanel = DataCitationPanel;
-
 // ---------------------------------------------------------------------------
-// The submission wizard (Rules 16, 24)
+// The submission wizard (Rule 8)
 // ---------------------------------------------------------------------------
 
 exports.WizardCitations = class WizardCitations extends BasePage {
     /** The Details step's "References" box. */
     referencesBox() {
-        return this.page.getByRole('textbox', {name: /^References/});
+        return this.page.locator(BOX);
     }
 
-    /** Its field: label, required mark, help text. */
+    /** Its field: label, required mark, help text, message. */
     referencesField() {
         return this.page.locator('.pkpFormField').filter({has: this.referencesBox()});
     }
@@ -901,49 +321,196 @@ exports.WizardCitations = class WizardCitations extends BasePage {
     }
 
     referencesHelp() {
-        return this.referencesField().getByText(TEXT.wizardHelp);
+        return this.referencesField().getByText(TEXT.help, {exact: true});
     }
 
-    /** The current step's sections (every step sits in the DOM; the shown ones are the current step's). */
-    sections() {
-        return this.page.locator('.panelSection:visible');
+    /** The message under the box ("This field is required."). */
+    referencesError() {
+        return this.referencesField().locator('.pkpFieldError');
     }
 
-    /** The Details step's "Data" section (the one holding the Data Citations table). */
-    dataSection() {
-        return this.sections().filter({has: this.page.locator('table[aria-label="Data Citations"]')});
+    /** The box holds exactly these lines, in this order. */
+    async expectLines(lines) {
+        await expect(this.referencesBox()).toHaveValue(asText(lines), {timeout: 30_000});
     }
 
-    /** The Data Citations table as mounted in the wizard. */
-    dataTable() {
-        return new exports.DataCitationsTable(this.page);
+    /** Replace the box's whole text. */
+    async fill(lines) {
+        await this.referencesBox().fill(asText(lines));
     }
 
-    /** A Review-step item of the "Details" panel ("References", "Data Citations"). */
-    reviewItem(label) {
-        return this.page
-            .locator('.submissionWizard__reviewPanel__item:visible')
-            .filter({has: this.page.locator('h4', {hasText: new RegExp(`^\\s*${label}\\s*$`)})});
+    /** Type a new last line. */
+    async typeLastLine(text) {
+        await typeLastLine(this.referencesBox(), text);
     }
 
-    /** A Review item's listed entries, one per line. */
-    reviewEntries(label) {
-        return this.reviewItem(label).locator('.submissionWizard__reviewPanel__citation');
+    /** The visible fields of the open step, top to bottom (their labels carry "* Required" where marked). */
+    stepFieldLabels() {
+        return this.page.locator('.submissionWizard__stepForm .pkpFormField__heading .pkpFormFieldLabel').filter({visible: true});
     }
 
-    /** A Review item's value (the entries, or "None provided"). */
-    reviewValue(label) {
-        return this.reviewItem(label).locator('.submissionWizard__reviewPanel__item__value');
+    /** The open step's fields are exactly these, top to bottom ("Title", "Keywords", …; the required mark left out). */
+    async expectStepFields(labels) {
+        await expect(this.stepFieldLabels()).toHaveText(
+            labels.map((label) => new RegExp(`^\\s*${escapeRegExp(label)}\\s*(\\*\\s*Required)?\\s*$`)),
+            {timeout: 30_000}
+        );
     }
 
-    /** A Review item's warnings (notifications above its heading). */
-    reviewWarnings(label) {
-        return this.reviewItem(label).locator('.pkpNotification');
+    /**
+     * The lists on the open step (a list panel or a table): none on
+     * "Details" (Rule 6), one on "Upload Files" and "Contributors", the
+     * positive control read the same way.
+     */
+    stepLists() {
+        return this.page.locator('.pkpSteps').locator('.listPanel, table').filter({visible: true});
+    }
+
+    /** Review's sections by heading ("Details"; per language "Details (English)"). */
+    reviewPanel(name) {
+        return this.page.locator('.submissionWizard__reviewPanel').filter({
+            visible: true,
+            has: this.page.locator('h3', {hasText: new RegExp(`^\\s*${escapeRegExp(name)}\\s*$`)}),
+        });
+    }
+
+    /** The names of a Review section's items, top to bottom ("Title", "Keywords", …; read with `toHaveText`). */
+    reviewItemNames(panel) {
+        return this.reviewPanel(panel).locator('h4');
+    }
+
+    /** "References" in a Review section. */
+    reviewItem(panel = 'Details') {
+        return this.reviewPanel(panel)
+            .locator('.submissionWizard__reviewPanel__item')
+            .filter({has: this.page.locator('h4', {hasText: /^\s*References\s*$/})});
+    }
+
+    /** The references Review lists, one per line (read with `toHaveText`). */
+    reviewEntries(panel = 'Details') {
+        return this.reviewItem(panel).locator('.submissionWizard__reviewPanel__citation');
+    }
+
+    /** Review lists exactly these references; `[]` reads "None provided". */
+    async expectReviewReferences(lines, panel = 'Details') {
+        if (lines.length) {
+            await expect(this.reviewEntries(panel)).toHaveText(lines, {timeout: 30_000});
+            return;
+        }
+        await expect(this.reviewItem(panel).locator('.submissionWizard__reviewPanel__item__value')).toHaveText(
+            TEXT.noneProvided,
+            {timeout: 30_000}
+        );
+        await expect(this.reviewEntries(panel)).toHaveCount(0);
+    }
+
+    /** The complaints above "References" on Review ("This field is required."). */
+    reviewWarnings(panel = 'Details') {
+        return this.reviewItem(panel).locator('.pkpNotification');
     }
 };
 
 // ---------------------------------------------------------------------------
-// The published item's page (Rule 27)
+// Settings › Workflow › Submission › "Metadata" (Settings bullet 1)
+// ---------------------------------------------------------------------------
+
+exports.ReferencesSettings = class ReferencesSettings extends BasePage {
+    /**
+     * @param {import('@playwright/test').Page} page
+     * @param {string} contextPath
+     */
+    constructor(page, contextPath) {
+        super(page);
+        this.contextPath = contextPath;
+    }
+
+    /** Open the screen by its address (a new load each time). */
+    async open() {
+        await this.page.goto(this.contextUrl(this.contextPath, '/management/settings/workflow'));
+        await this.page.locator('#metadata-button').click();
+        await expect(this.enableBox()).toBeVisible({timeout: 30_000});
+    }
+
+    form() {
+        return this.page.locator('[id="metadata"] form');
+    }
+
+    /** The names of the screen's items that a box switches on ("Keywords", …, "References", …). */
+    itemNames() {
+        return this.form().locator('.pkpFormField--metadata > legend');
+    }
+
+    /** The "References" item: its name, description, box and choices. */
+    item() {
+        return this.form().locator('.pkpFormField--metadata').filter({has: this.enableBox()});
+    }
+
+    /** "Enable references metadata". */
+    enableBox() {
+        return this.page.getByRole('checkbox', {name: TEXT.settingEnable, exact: true});
+    }
+
+    /**
+     * One of the three choices, there while the box is ticked.
+     *
+     * @param {'doNotRequest' | 'ask' | 'require'} level
+     */
+    choice(level) {
+        return this.page.getByRole('radio', {name: LEVELS[level], exact: true});
+    }
+
+    /**
+     * The box is ticked with this choice, or unticked with no choice shown.
+     *
+     * @param {'off' | 'doNotRequest' | 'ask' | 'require'} level
+     */
+    async expectLevel(level) {
+        if (level === 'off') {
+            await expect(this.enableBox()).not.toBeChecked({timeout: 30_000});
+            await expect(this.item().getByRole('radio')).toHaveCount(0);
+            return;
+        }
+        await expect(this.enableBox()).toBeChecked({timeout: 30_000});
+        await expect(this.choice(level)).toBeChecked({timeout: 30_000});
+    }
+
+    /**
+     * Under "References" stand the item's description, the box and its
+     * three choices, and nothing else: no other text and no other control
+     * (Rule 6: nothing about looking references up). The box is ticked.
+     */
+    async expectOnlyTheLevels() {
+        const words = ['References', TEXT.settingDescription, TEXT.settingEnable, ...Object.values(LEVELS)];
+        await expect(this.item()).toHaveText(new RegExp(`^\\s*${words.map(escapeRegExp).join('\\s+')}\\s*$`), {
+            useInnerText: true,
+            timeout: 30_000,
+        });
+        await expect(this.item().locator('input, select, textarea, button, a').filter({visible: true})).toHaveCount(
+            1 + Object.keys(LEVELS).length
+        );
+    }
+
+    /**
+     * Tick or untick the box, pick the choice and press "Save", bounded by
+     * the settings' own answer and the form's "Saved".
+     *
+     * @param {'off' | 'doNotRequest' | 'ask' | 'require'} level
+     */
+    async saveLevel(level) {
+        await this.enableBox().setChecked(level !== 'off');
+        if (level !== 'off') await this.choice(level).check();
+        const answered = this.page.waitForResponse(
+            (r) => /\/api\/v1\/contexts\/\d+$/.test(new URL(r.url()).pathname) && r.request().method() !== 'GET',
+            {timeout: 30_000}
+        );
+        await this.form().getByRole('button', {name: 'Save', exact: true}).click();
+        expect((await answered).ok(), 'the "Save" of the "Metadata" settings').toBe(true);
+        await expect(this.form().locator('.pkpFormPage__status').filter({hasText: 'Saved'})).toBeVisible({timeout: 30_000});
+    }
+};
+
+// ---------------------------------------------------------------------------
+// The published item's page (Rule 10)
 // ---------------------------------------------------------------------------
 
 /**
@@ -959,4 +526,43 @@ exports.landingReferences = function landingReferences(page) {
         heading: block.getByRole('heading', {name: 'References'}),
         paragraphs: block.locator('.value p'),
     };
+};
+
+/** A word of a published reference is drawn in italics (Rule 10b). */
+exports.expectItalic = async function expectItalic(locator) {
+    await expect(locator).toHaveCSS('font-style', 'italic', {timeout: 30_000});
+};
+
+/** A figure of a published reference stands lower than the text before it (Rule 10b, "H₂O"). */
+exports.expectLowered = async function expectLowered(locator) {
+    await locator.page().waitForLoadState('load', {timeout: 30_000});
+    await expect
+        .poll(
+            () =>
+                locator.evaluate((el) => {
+                    const before = document.createRange();
+                    before.selectNodeContents(/** @type {Node} */ (el.previousSibling));
+                    return el.getBoundingClientRect().bottom - before.getBoundingClientRect().bottom;
+                }),
+            {timeout: 30_000, message: 'how far the figure hangs below the text before it, in pixels'}
+        )
+        .toBeGreaterThan(0);
+};
+
+/**
+ * Press a link of the page: it opens `address` in the same tab. The caller
+ * stubs the address's host in the page's own context first. The page the
+ * link stands on is open again on return.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} link
+ * @param {string} address as the address bar shows it
+ */
+exports.opensInSameTab = async function opensInSameTab(page, link, address) {
+    const from = page.url();
+    const tabs = page.context().pages().length;
+    await link.click();
+    await expect.poll(() => page.url(), {timeout: 30_000}).toBe(address);
+    expect(page.context().pages(), 'no new tab').toHaveLength(tabs);
+    await page.goto(from);
 };
