@@ -580,12 +580,19 @@ ready account. <sup>s0</sup>
      gains "Institutions" and "Payments" on the same page (Rule 1). Open
      "Tidal Patterns": the header still offers no "Payments", since no
      method is set up (Rules 2, 5).
+   - **Instructions of spaces only**: back on the tab, choose "Manual Fee
+     Payment" in "Payment Plugins", type three spaces in "Manual Payment
+     Instructions" and press "Save": "Saved". Reload the page: "Manual
+     Fee Payment" is still chosen and "Manual Payment Instructions" is
+     empty (Fields, the "Payments" tab). Open "Tidal Patterns": the
+     header still offers no "Payments", since the method is not set up
+     (Rules 2, 5).
    - **Set up with "Manual Fee Payment"**: back on the tab, choose the US
-     dollar in "Currency" and "Manual Fee Payment" in "Payment Plugins",
-     type Pay by bank transfer. in "Manual Payment Instructions" and
-     press "Save": "Saved". Reload the page: "Enable" is ticked, and the
-     US dollar, "Manual Fee Payment" and "Pay by bank transfer." are
-     still there (Rule 1). Open "Tidal Patterns": the
+     dollar in "Currency", keep "Manual Fee Payment" in "Payment
+     Plugins", type Pay by bank transfer. in "Manual Payment
+     Instructions" and press "Save": "Saved". Reload the page: "Enable"
+     is ticked, and the US dollar, "Manual Fee Payment" and "Pay by bank
+     transfer." are still there (Rule 1). Open "Tidal Patterns": the
      header offers "Payments", left of its other buttons (Rule 5;
      Fields, the workflow's "Payments" menu).
    - **"Enable" unticked**: on the tab, untick "Enable": every field but
@@ -619,9 +626,10 @@ ready account. <sup>s0</sup>
      this form" and "All costs must be positive numeric values (decimal
      points are allowed)" show at the top of the form, and the message
      shows again under the first box, in place of its name "Article
-     Processing Charge"; the boxes still read "abc" and "5". Reload the page:
-     both boxes are empty, since nothing was stored, and the first box is
-     named "Article Processing Charge" again (Rule 4).
+     Processing Charge"; the boxes still read "abc" and "5". Reload the
+     page, and leave it if the browser asks ⚠ [A18](#a18): both boxes are
+     empty, since nothing was stored, and the first box is named "Article
+     Processing Charge" again (Rule 4).
    - **Other refusals**: type -5 in "Article Processing Charge" and press
      "Save"; then replace -5 with 10,50 and press "Save": each is refused
      with the same messages (Rule 4).
@@ -635,8 +643,9 @@ ready account. <sup>s0</sup>
      Type", "Amount" and "Timestamp", with "No Items" and "0 - 0 of 0
      items" (Fields, the list of payments). Press "Payment Types": the
      box is empty again (Rule 4a).
-   - **Leaving the page**: type 33 again and reload the page: the browser
-     asks whether to leave; leave, and the box is empty (Rule 4a).
+   - **Leaving the page**: type 33 again, press Tab to move out of the
+     box and reload the page: the browser asks whether to leave; leave,
+     and the box is empty (Rule 4a).
    - **Saved**: type 1e3 in "Article Processing Charge" and press "Save":
      "Your changes have been saved."; after a reload the box reads
      "1000". Type 12.50 and press "Save": after a reload it reads "12.5"
@@ -654,10 +663,12 @@ ready account. <sup>s0</sup>
    stage, its submitting Author and a second Author assigned to it, and
    a Reader with no subscription, on a scratch journal that requires
    subscriptions and has payments set up with "Manual Fee Payment" in US
-   dollars, the instructions "Pay by bank transfer." and "Account 123."
-   on two lines, and an "Article Processing Charge" of 50, with the
-   individual subscription type "Online Year" (12 months, 40 USD) and
-   the published, current issue "Vol. 1 No. 1 (2026)".
+   dollars, an "Article Processing Charge" of 50, a "Purchase Issue" fee
+   of 7 and three lines saved in "Manual Payment Instructions" ("Pay by
+   bank transfer.", `<b>Account 123.</b>` and "https://bank.example"),
+   with the individual subscription type "Online Year" (12 months, 40
+   USD) and the published, current issue "Vol. 1 No. 1 (2026)", whose
+   "Full Issue" galley is "PDF".
 
    - **"Request Payment"**: the Section Editor opens "Tidal Patterns" and
      presses "Accept and Skip Review": the decision opens on its
@@ -680,9 +691,11 @@ ready account. <sup>s0</sup>
      link: the Login page opens. Sign in there as the Author: the
      payment page opens (Rule 9).
    - **The manual page**: it is headed "Manual Fee Payment" and reads
-     "Title" "Publication Fee", "Fee" "50.00 (USD)", then "Pay by bank
-     transfer." and "Account 123." on two lines, then "Send notification
-     of payment" (Fields, the manual method's payment page).
+     "Title" "Publication Fee", "Fee" "50.00 (USD)", then the
+     instructions on three lines, "Pay by bank transfer.", "Account 123."
+     in bold with no tag showing, and "https://bank.example" as plain
+     text, not a link, then "Send notification of payment" (Fields, the
+     manual method's payment page).
    - **"Send notification of payment"**: the Author presses it: the page
      "Payment Notification" shows "Payment notification sent" and
      "Continue" (Rule 10). The mail catcher holds for the principal
@@ -710,6 +723,13 @@ ready account. <sup>s0</sup>
      current issue, "Vol. 1 No. 1 (2026)", opens (Rule 10). The principal
      contact receives a third "Manual Payment Notification", from the
      Reader (Side effects).
+   - **The issue's price**: on that issue's page, the "Full Issue" link
+     "PDF" shows a padlock, its label followed by "(USD 7)", and a screen
+     reader hears "Requires Subscription" before it (Rule 7;
+     [Subscriptions](U51-subscriptions.md), its Rule 10). The Reader
+     presses it: the "Manual Fee Payment" page reads "Title" "Purchase
+     Issue Fee" and "Fee" "7.00 (USD)" (Rule 9; Fields, the manual
+     method's payment page).
    - **Control**: the Section Editor presses the header's "Payments"
      again: "Publication Fee" still reads "Unpaid"; the notifications
      recorded nothing (Rule 11). <sup>s0</sup>
@@ -719,11 +739,12 @@ ready account. <sup>s0</sup>
    Given: Journal Manager, and a Section Editor assigned to "Tidal
    Patterns" in the Production stage, whose "Publication Fee" reads
    "Unpaid", on a scratch journal whose payments are set up with "Manual
-   Fee Payment" in US dollars and an "Article Processing Charge" of 50.
-   The Section Editor records the fee; the Journal Manager opens the
-   publish window, which the Section Editor is not offered ([Publish,
-   schedule & versions](U49-publish-schedule-and-versions.md), its Rule
-   2).
+   Fee Payment" in US dollars and an "Article Processing Charge" of 50,
+   and whose one issue, "Vol. 1 No. 1 (2026)", is not published yet.
+   "Tidal Patterns" has no issue. The Section Editor records the fee; the
+   Journal Manager opens the publish window, which the Section Editor is
+   not offered ([Publish, schedule &
+   versions](U49-publish-schedule-and-versions.md), its Rule 2).
 
    - **The menu**: the Section Editor opens "Tidal Patterns" and presses
      "Payments", the first button of the workflow header: a small panel
@@ -733,12 +754,15 @@ ready account. <sup>s0</sup>
    - **Publishing refused**: the Journal Manager opens "Tidal Patterns"
      and presses "Schedule For Publication", which opens the page
      "Publication: Title & Abstract"; there press "Schedule For
-     Publication" again, and "Confirm" on "Review Publishing Details" when
-     that panel opens: the window lists "Publication Fee not paid. To
-     schedule item for publication notify author to pay fee or waive
-     fee." (Rule 15; [Publish, schedule &
+     Publication" again: "Select an issue to schedule for publication"
+     opens. Choose "Vol. 1 No. 1 (2026)" in "Issue" and press "Save": the
+     window "Schedule For Publication" follows and lists "Publication Fee
+     not paid. To schedule item for publication notify author to pay fee
+     or waive fee." (Rule 15; [Publish, schedule &
      versions](U49-publish-schedule-and-versions.md), its Rules 3 and 7).
-     Close the window.
+     Close the window and press "Schedule For Publication" once more: the
+     same window opens at once, with the same line (the same spec's Rule
+     3a). Close it.
    - **"Paid"**: the Section Editor, in "Payments", chooses "Paid" and
      presses "Save": "Saved" shows (Rule 14). Reload the page and press
      "Payments": "Paid" is chosen (Rule 13). The Journal Manager's
@@ -763,7 +787,41 @@ ready account. <sup>s0</sup>
      "Save": "Saved". The Journal Manager reloads the list: "No Items"
      (Rule 14). The Journal Manager's "Schedule For Publication" window
      lists "Publication Fee not paid. To schedule item for publication
-     notify author to pay fee or waive fee." again (Rule 15).
+     notify author to pay fee or waive fee." again (Rule 15); close the
+     window.
+   - **A fee another editor records meanwhile**: the Section Editor keeps
+     the workflow open. The Journal Manager reloads "Tidal Patterns",
+     presses "Payments", chooses "Paid" and presses "Save": "Saved". The
+     Section Editor closes the "Payments" menu and opens it again: it
+     still reads "Unpaid" (Rule 13).
+   - **"Save" over that record**: the Section Editor chooses "Waived" and
+     presses "Save": "Saved". The Journal Manager reloads "Tidal
+     Patterns" and presses "Payments": "Waived" is chosen. On the side
+     menu's "Payments" page, the tab "Payments" holds one row, "User" the
+     Section Editor's name, "Amount" "0" (Rules 13, 14, 17).
+   - **"Unpaid" once scheduled**: the Journal Manager opens "Tidal
+     Patterns" on "Title & Abstract" and presses "Schedule For
+     Publication", then the button "Schedule For Publication" in the
+     window that opens: the page reads "Status: Scheduled" ([Publish,
+     schedule & versions](U49-publish-schedule-and-versions.md), its Rule
+     5). The Section Editor chooses "Unpaid" and presses "Save": "Saved".
+     The Journal Manager reloads the page: it still reads "Status:
+     Scheduled" (Rule 15).
+   - **The issue published**: on Issues › "Future Issues", the Journal
+     Manager presses the arrow of "Vol. 1 No. 1 (2026)", then "Publish
+     Issue", unticks "Send an email about this to all registered users."
+     and presses "OK" ([Issues](U50-issues.md), its Rule 16). A visitor,
+     signed out, presses "Current" in the journal's header, then "Tidal
+     Patterns": the article's page opens. The Journal Manager opens the
+     article's workflow and presses "Payments": "Unpaid" is chosen (Rules
+     13, 15).
+   - **"Unpublish"**: on "Title & Abstract", which reads "Status:
+     Published", the Journal Manager presses "Unpublish" and confirms:
+     "Status: Unscheduled" ([Publish, schedule &
+     versions](U49-publish-schedule-and-versions.md), its Rule 9). Press
+     "Schedule For Publication": the window lists "Publication Fee not
+     paid. To schedule item for publication notify author to pay fee or
+     waive fee." again (Rule 15).
    - **Control**: the mail catcher holds nothing for the submitting
      Author, the Section Editor, the Journal Manager or the principal
      contact: recording the fee sent no email (Rule 14; Side effects).
@@ -771,12 +829,24 @@ ready account. <sup>s0</sup>
 
 5. **"Paypal Fee Payment" chosen after the APC was requested**
 
-   Given: Journal Manager and the submitting Author of "Tidal Patterns",
-   on a scratch journal whose payments are set up with "Manual Fee
-   Payment" in US dollars and an "Article Processing Charge" of 50, the
+   Given: Journal Manager, the submitting Author of "Tidal Patterns" and
+   a Reader with no subscription, on a scratch journal that requires
+   subscriptions, has no issue and has payments set up with "Manual Fee
+   Payment" in US dollars and an "Article Processing Charge" of 50, with
+   the individual subscription type "Free Year" (12 months, 0 USD), the
    APC of "Tidal Patterns" requested there already, so that the Author's
    Tasks panel holds "The publication fee is due for payment.".
 
+   - **A Reader's free subscription, with "Manual Fee Payment" still
+     chosen**: the Reader opens the journal's address followed by
+     "user/subscriptions", presses "Purchase New Subscription", chooses
+     "Free Year" and presses "Save" ([Subscriptions](U51-subscriptions.md),
+     its Rule 28): the "Manual Fee Payment" page reads "Title"
+     "Subscription Fee (Free Year)" and has no "Fee" line (Fields, the
+     manual method's payment page). Press "Send notification of payment":
+     the mail catcher holds for the principal contact a "Manual Payment
+     Notification" reading "The cost is 0 (USD)." (Side effects). Press
+     "Continue": the page "No Current Issue" opens (Rule 10).
    - **PayPal with no "Account Name"**: the Journal Manager opens
      Settings › Distribution › "Payments", chooses "Paypal Fee Payment"
      in "Payment Plugins" and presses "Save": "Saved". Open "Tidal
@@ -786,9 +856,9 @@ ready account. <sup>s0</sup>
      press "Save": "Saved". "Tidal Patterns"'s header offers "Payments"
      again (Rules 2, 5; Settings bullet 5).
    - **The Author's page**: the Author presses the task in the Tasks
-     panel: the page opened, headed "Error", reads only "A transaction
-     error occurred. Please contact the journal manager for details."
-     (Rules 3, 9).
+     panel: the page opened reads only "A transaction error occurred.
+     Please contact the journal manager for details." (Rules 3, 9). The
+     place of its heading is empty ⚠ [A10](#a10).
    - **"Test Mode"**: the Journal Manager ticks "Enable" under "Test
      Mode" and presses "Save": "Saved". The Author presses the task
      again: the same error (Settings bullet 5).
@@ -818,6 +888,9 @@ ready account. <sup>s0</sup>
      "Institutions" (Rule 1). Reload the page: "Enable" is ticked, and
      the US dollar, "Manual Fee Payment" and "Pay by bank transfer." are
      still there (Rule 1).
+   - **A payment address naming no payment request**: open the press's
+     address followed by "payment/pay/999999": the page reads "404 Not
+     Found" (Rule 9).
    - **No fees**: open "Tidal Patterns": the workflow header offers no
      "Payments", and "Accept Submission" opens with no "Request Payment"
      page among its pages (Purpose, the absence paragraph).
@@ -838,33 +911,14 @@ ready account. <sup>s0</sup>
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - a manager-level role created without "Permit changes to Settings",
-    and a Site Administrator who holds only Reader, on "Payment Types" and
-    "Payments" (Actors row 2) [other 2026-12-31]
-  - a Journal Manager who is the submission's only Author, offered
-    "Payments" in the editorial view and not in the view My Submissions
-    opens (Actors row 4) [other 2026-12-31]
-  - "Manual Payment Instructions" saved with spaces only, and empty after a
-    reload (Fields, the "Payments" tab) [other 2026-12-31]
-  - the payment page of a subscription type that costs 0, with no "Fee"
-    line, and its email's "The cost is 0 (USD)." (Fields, the manual
-    method's payment page; Side effects) [other 2026-12-31]
-  - an HTML tag and a web address in "Manual Payment Instructions", as the
-    payment page shows them (Fields, the manual method's payment page) [other 2026-12-31]
-  - the "Purchase Issue" price on a locked "Full Issue" link (Rule 7) [other 2026-12-31]
-  - a press's payment address that names no payment request, and its "404
-    Not Found" page (Rule 9) [other 2026-12-31]
-  - "Continue" after a subscription bought on a journal with no published
-    issue (Rule 10) [other 2026-12-31]
-  - a fee another editor records while the workflow is open: the menu
-    before and after a reload, and "Save" replacing it (Rule 13) [other 2026-12-31]
-  - "Unpaid" saved on a published article and on a scheduled one, whose
-    issue is then published; "Unpublish" and "Unschedule" after it (Rule
-    15) [other 2026-12-31]
 - **Rarely met**:
-  - "Purchase Issue" set: the reader's "Purchase Issue Fee" payment page
-    (Settings bullet 7; Fields, the manual method's payment page)
+  - a Journal Manager who is the submission's only Author, offered
+    "Payments" in the editorial view, where they can record their own
+    fee, and not in the view My Submissions opens (Actors row 4); only
+    the dashboard address typed by hand opens that view for them
+    ([Workflow screen & stage
+    access](U24-workflow-screen-and-stage-access.md#author-manager), its
+    Rule 20b)
 - **Nothing new to test**:
   - a journal's payment address naming no payment request, and its page
     "Payment" (Rule 9)
@@ -880,6 +934,16 @@ Left out of the scenarios above, by reason:
     Manager of scenario 1 is (Actors row 1)
   - the Subscription Manager on "Payment Types" and "Payments", offered
     what the Journal Manager of scenarios 2 and 4 is (Actors row 2)
+  - a manager-level role created without "Permit changes to Settings",
+    and a Site Administrator who holds only Reader, on "Payment Types"
+    and "Payments", offered what the Journal Manager of scenarios 2 and 4
+    is (Actors row 2)
+  - "Unpaid" saved on an article already published, and "Unschedule"
+    after "Unpaid" (Rule 15): the article stays as it was, and is held
+    back again, as scenario 4 reads once scheduled and after "Unpublish"
+  - "Continue" after a subscription renewed, or an article or an issue
+    bought (Rule 10): the button scenarios 3 and 5 press, leading to
+    another page
   - another principal contact, who sends and receives the emails
     scenario 3 reads (Settings bullet 10)
 - **Register carries it**:
@@ -916,7 +980,8 @@ Left out of the scenarios above, by reason:
   - A16 (the payment method a "Paid" or "Waived" record stores, which no
     screen shows; Rule 14)
   - A17 (a refused fee corrected and saved without a reload; Rule 4)
-  - A18 (leaving "Payment Types" right after a refused save; Rule 4a)
+  - A18 (leaving "Payment Types" right after a refused save; Rule 4a;
+    scenario 2 passes it)
   - A19 (the "Payment Notification" page reloaded, or come back to; Rule
     10)
   - A20 ("Paid" saved with no Author assigned, or with an "Article
@@ -1362,7 +1427,7 @@ what the test installs cannot show is named in note n.
 **n** — No payment completes on the test installs: they reach no PayPal account (note l), the return address PayPal calls is not a request any screen sends, and the manual method completes nothing (Rule 11). So the hand-over to PayPal (Rule 9) and a payer's return from it, approved, not approved or with another amount or currency (Rules 12, 17; A3, A10, A13), cannot be seen there. The journal's half was run instead. `PaypalPaymentPlugin::handle()` calls `OJSPaymentManager::fulfillQueuedPayment()`, which writes the completed payment with the queued payment's user, type and amount (note l); the request's user is the reader for a reader fee and the requesting editor for the APC (note i); `getPaymentName()` names the types (note f). Live-probed 2026-12-31 on this version (Rules 12, 17; A2, A13; K2, K4, two runs), each payment opened on screen, that call run from PHP in place of PayPal's return, and the list then read on screen: "Purchase Article Fee" "5 USD", "Purchase Issue Fee" "7 USD" and "Subscription Fee (Yearly)" "10 USD" with the reader as "User", and "Publication Fee" "50 USD" with the requesting Section Editor. For the APC the menu read "Paid", the publish window let the article through and the task went for both Authors. A membership payment fails there before anything is recorded (note f-a13). Live-probed 2026-09-27: every PayPal payment page showed the error of Rule 9, and after the manual method's notifications the list read "No Items". Settled in full by one payment completed with a PayPal sandbox account ("Test Mode" ticked).
 
 <a id="fn-s0"></a>
-**s0** — Scenario seeding. Scenarios 1 to 5 each run on a scratch journal from `POST scenarios/context` with throwaway `users[]` (password: the username twice): `manager` (the Journal Manager) in scenarios 1, 2, 4 and 5; `sectionEditor` in scenarios 3 and 4; `author` (the submitting Author) in every one; in scenario 3 also a second `author` account and a `reader`. The payment settings are the `payments` key: scenario 1 `{enabled: false, publicationFee: 50}`; scenario 2 `{currency: 'USD', paymentPluginName: 'ManualPayment', manualInstructions: 'Pay by bank transfer.'}`; scenarios 4 and 5 the same plus `publicationFee: 50`; scenario 3 the same with `manualInstructions: 'Pay by bank transfer.\nAccount 123.'` and `publicationFee: 50`, together with `publishingMode: 'subscription'`, `subscriptionTypes: [{name: 'Online Year', cost: 40, currency: 'USD', duration: 12}]` and `issues: [{volume: 1, number: 1, year: 2026, published: true}]`. "Tidal Patterns" comes from `POST scenarios/submission` with `title: 'Tidal Patterns'` and the throwaway `author` as `submitter`: at the Submission stage in scenarios 1, 2, 3 and 5 (scenario 3 with `participants: [{username: <sectionEditor>, role: 'sectionEditor'}, {username: <second author>, role: 'author'}]`); in scenario 4 with the Section Editor in `participants[]` and `decisions: ['skipExternalReview', 'sendToProduction']` (the menu reads "Unpaid" whether or not that seeded decision requests the fee, Rule 13). Scenario 4's publish windows are the Journal Manager's: in the OJS suite's test run of 2026-09-27 the stage view's "Schedule For Publication" took the assigned Section Editor to "Publication: Title & Abstract", which read "Status: Unscheduled" with no publish button beside it, its header offering "Payments", "Preview", "Activity Log" and "Library". Scenario 5's request is made on screen before its steps: the Journal Manager's "Accept and Skip Review" on "Tidal Patterns" with "Request publication fee (50 USD)" chosen, as in scenario 3's first bullet. Scenario 6 runs on a scratch OMP press from `POST scenarios/context` with the throwaway `manager` (the Press Manager) and `author`, and "Tidal Patterns" from `POST scenarios/submission` with `decisions: ['sendExternalReview']`; the `payments` key is OJS only, so the press's tab is saved on screen, and its control is scenario 1. Scenario 7 runs on OPS `publicknowledge` as `manager.maya` (the Preprint Server Manager), password as `docs/process/users.md` gives it; its control is scenario 1. A scratch journal's principal contact is "Site Admin" <admin@mail.test> (seed-facts). Choosing "the US dollar" in "Currency" is the list's USD entry. The mail catcher is Mailpit at `MAILPIT_URL` (default `http://127.0.0.1:8025`), scoped by recipient address. Live-probed 2026-09-27: `publicknowledge` (OJS) keeps "Enable" unticked, and the `payments` key on a press answers 400 `Unsupported spec key "payments"`.
+**s0** — Scenario seeding. Scenarios 1 to 5 each run on a scratch journal from `POST scenarios/context` with throwaway `users[]` (password: the username twice): `manager` (the Journal Manager) in scenarios 1, 2, 4 and 5; `sectionEditor` in scenarios 3 and 4; `author` (the submitting Author) in every one; in scenario 3 also a second `author` account and a `reader`, in scenario 5 a `reader`. The payment settings are the `payments` key: scenario 1 `{enabled: false, publicationFee: 50}`; scenario 2 `{currency: 'USD', paymentPluginName: 'ManualPayment', manualInstructions: 'Pay by bank transfer.'}`; scenarios 4 and 5 the same plus `publicationFee: 50`; scenario 3 the same with `manualInstructions: 'Pay by bank transfer.\n<b>Account 123.</b>\nhttps://bank.example'`, `publicationFee: 50` and `purchaseIssueFee: 7`, together with `publishingMode: 'subscription'`, `subscriptionTypes: [{name: 'Online Year', cost: 40, currency: 'USD', duration: 12}]` and `issues: [{volume: 1, number: 1, year: 2026, published: true, galleys: [{label: 'PDF', file: 'article.pdf'}]}]`. Scenario 4's journal also has `issues: [{volume: 1, number: 1, year: 2026}]`, a future issue, chosen on screen in the publish button's first window; scenario 5's has `publishingMode: 'subscription'`, `subscriptionTypes: [{name: 'Free Year', cost: 0, currency: 'USD', duration: 12}]` and no `issues`. "Tidal Patterns" comes from `POST scenarios/submission` with `title: 'Tidal Patterns'` and the throwaway `author` as `submitter`: at the Submission stage in scenarios 1, 2, 3 and 5 (scenario 3 with `participants: [{username: <sectionEditor>, role: 'sectionEditor'}, {username: <second author>, role: 'author'}]`); in scenario 4 with the Section Editor in `participants[]` and `decisions: ['skipExternalReview', 'sendToProduction']` (the menu reads "Unpaid" whether or not that seeded decision requests the fee, Rule 13). Scenario 4's publish windows are the Journal Manager's: in the OJS suite's test run of 2026-09-27 the stage view's "Schedule For Publication" took the assigned Section Editor to "Publication: Title & Abstract", which read "Status: Unscheduled" with no publish button beside it, its header offering "Payments", "Preview", "Activity Log" and "Library". The windows of scenario 4 are note v3's, its last bullets notes td10's and td11's, on two browser sessions, the Section Editor's and the Journal Manager's, and a third, signed out. In scenario 5 the Reader's purchase comes before the Journal Manager changes the method. Scenario 5's request is made on screen before its steps: the Journal Manager's "Accept and Skip Review" on "Tidal Patterns" with "Request publication fee (50 USD)" chosen, as in scenario 3's first bullet. Scenario 6 runs on a scratch OMP press from `POST scenarios/context` with the throwaway `manager` (the Press Manager) and `author`, and "Tidal Patterns" from `POST scenarios/submission` with `decisions: ['sendExternalReview']`; the scenario saves the press's "Payments" tab itself, so the context is seeded without the `payments` key; "payment/pay/999999" is note td7's address, a request number no press has; its control is scenario 1. Scenario 7 runs on OPS `publicknowledge` as `manager.maya` (the Preprint Server Manager), password as `docs/process/users.md` gives it; its control is scenario 1. A scratch journal's principal contact is "Site Admin" <admin@mail.test> (seed-facts). Choosing "the US dollar" in "Currency" is the list's USD entry. The mail catcher is Mailpit at `MAILPIT_URL` (default `http://127.0.0.1:8025`), scoped by recipient address. Live-probed 2026-09-27: `publicknowledge` (OJS) keeps "Enable" unticked.
 
 <a id="fn-td1"></a>
 **td1** — Live-probed 2026-09-27 (the absence paragraph; Fields, the "Payments" tab; Rule 1; OMP1), as the Journal Manager of a scratch journal, the Press Manager of a scratch press and the Preprint Server Manager of `publicknowledge` and of a scratch server. With "Enable" unticked only "Enable" shows. Ticked, the group "Setup" holds "Enable", "Currency" (a list by name, the first "UAE Dirham", none chosen, no empty choice) and "Payment Plugins" (none chosen on the journal, "Manual Fee Payment" on the press), then the groups "Manual Fee Payment" and "Paypal Fee Payment" with "Test Mode", both shown with either method chosen and with none. On the journal the two method groups came "Manual Fee Payment" first before any save and "Paypal Fee Payment" first after one; the OMP suite's test run of 2026-09-27 read "Paypal Fee Payment" first, in the groups and in "Payment Plugins", on four new presses never saved (each read twice), while the OJS suite read "Manual Fee Payment" first on a new journal seeded with its payment settings, so the order does not follow the context's own save and the body gives none. "Save" showed "Saved"; instructions changed while "Enable" was unticked were stored and showed again when it was ticked. On the journal "Institutions" and "Payments" joined the side menu on the same page after a ticked save; after an unticked one both were gone once the page was loaded again (the same page kept "Institutions", note f-a12); the press's side menu gained neither. An unsaved change survived switching to "License" and back, and was dropped with no question on leaving by the side menu or reloading, on both apps. The press's "Enable" box reads "…enabled for this press…". The server's Distribution tabs read "License, DOIs, Search Indexing, Access, Statistics"; its `/payments` and `payment/pay/1` answered "404 Not Found", its side menu had no "Payments" or "Institutions", and its workflow header read "Preview", "Activity Log", "Library". Live-probed 2026-12-31 on this version (the same claims; K1, K4, two runs): "Currency" lists 178 currencies, from "UAE Dirham" to "Zimbabwe Gold"; the order of the two method groups and of "Payment Plugins" differed from one context to the next. After an unticked save the side menu still held "Institutions" ten seconds later, and neither entry after a reload; a press's side menu never changed. An unsaved change was dropped with no question by the side menu, a reload and the browser's Back, and kept on switching tabs.
