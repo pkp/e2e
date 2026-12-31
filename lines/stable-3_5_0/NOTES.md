@@ -603,3 +603,10 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   after a reload (U55's spec, Rule 10a).
 - **After the browser's Back, Chromium draws a settings form as it was left** while the page holds the stored values, so a tick that shows is
   not saved by "Save": reach a form by the menu or a reload before reading it (U55's spec, A9).
+- **The "Roles" list** (Users & Roles) shows a pressed stage box, a saved role and a removed one at once, and every row has "Edit" and
+  "Remove", the first included: no reload, no `replayWhenFirstRow()` (U54's spec, Rules 5, 8, 21). A role still has no fixed place: find it by name.
+- **"Stage Assignment" in a role's window** folds away over 0.7 seconds after a level change or on opening: read it once nothing is animated
+  (`RoleWindow.chooseLevel()` and `expectReady()` wait).
+- **A role window closed by Escape with the caret in a changed box** leaves the page marked as changed: the next `goto` raises "Leave site?"
+  (U54's spec, A20).
+- **With "Present a masthead based on user enrollments" unticked** the role window has no "Consider role in masthead list" at all.
