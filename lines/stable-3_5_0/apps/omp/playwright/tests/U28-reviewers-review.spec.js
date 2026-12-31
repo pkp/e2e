@@ -14,7 +14,7 @@
  * `ReviewStagePages.js` / `ReviewerAssignmentPages.js`.
  *
  * Not covered, by register ID (the spec's Coverage section is the record of
- * everything else left out): A1, A2, A3, A4, A5, A6, A7, A9, A10, A11, A12,
+ * everything else left out): A1, A2, A3, A4, A5, A6, A7, A9, A11, A12,
  * A13, A14, A15, A17, A18, A21, A22, A23, A24, A25, A26, A27, A28, A29,
  * A30, A31, A32, A33, OMP3, OMP6. Two `test.fixme` beside S13 hold what
  * Rule 8 should do and does not.
@@ -1518,6 +1518,19 @@ test.describe("Reviewer's review (U28)", () => {
         await first.goto(link);
         await firstWizard.expectOpen(titleFor(tag));
         await expect(firstWizard.acceptButton).toBeVisible();
+
+        // Signed in as somebody else, the link asks to sign out first; "Sign
+        // out and continue" lands on the wizard as the reviewer.
+        const authorPage = await (await asUser(press.author)).newPage();
+        await authorPage.goto(link);
+        await expect(authorPage.getByRole('heading', {name: 'You are signed in as a different user', exact: true})).toBeVisible();
+        await expect(authorPage.getByRole('button', {name: new RegExp(press.author)})).toBeVisible();
+        await authorPage.getByRole('link', {name: 'Sign out and continue', exact: true}).click();
+        await authorPage.waitForURL(/\/reviewer\/submission/, {waitUntil: 'commit'});
+        const {wizard: switchedWizard} = reviewerScreens(authorPage, tag);
+        await switchedWizard.expectOpen(titleFor(tag));
+        await switchedWizard.expectStep(1);
+        await expect(authorPage.getByRole('button', {name: new RegExp(reviewer)})).toBeVisible();
 
         // The setting switched off: the link, signed out, is a bare "404 Not
         // Found" page. On again: the wizard on "1. Request".

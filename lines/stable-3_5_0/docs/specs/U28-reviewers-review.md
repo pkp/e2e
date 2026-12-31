@@ -66,7 +66,7 @@ give no access to any screen in this spec. <sup>l</sup>
 | **Upload reviewer files** (step 3) | • The assigned reviewer: until the review is submitted; afterwards "Upload File" and each row's "Delete" are gone and only the row's "Edit" is offered, which still renames the file (Rule 13) <sup>h</sup> <sup>j</sup> <sup>td13</sup> |
 | **Use the "Review Discussions" list** on steps 3 and 4 | • The assigned reviewer: add a discussion and edit it for one hour; reply, and delete their own reply at any time ("Are you sure you wish to delete this item? This action cannot be undone."), never edit it; they delete no discussion. The mechanics are [→ the discussions list](U37-tasks-and-discussions.md#panel); this spec owns only the fact that the list is offered here <sup>h</sup> <sup>td5</sup> |
 | **Read an earlier round's review** ("Previous Reviews") | • The assigned reviewer, while their latest request on the submission is neither declined nor cancelled: for their own assignments on rounds the submission has moved past, their current one included once a later round opened without them (Rule 14, ⚠ [A12](#a12)) <sup>k</sup> |
-| **Open a one-click review link** | • The addressed reviewer, signed out or signed in as themselves. A browser signed in as somebody else gets the browser's own error page (Rule 16, [A10](#a10)) <sup>m</sup> |
+| **Open a one-click review link** | • The addressed reviewer, signed out or signed in as themselves. A browser signed in as somebody else is asked to sign out first (Rule 16) <sup>m</sup> |
 
 ## Fields & validation
 
@@ -462,14 +462,19 @@ give no access to any screen in this spec. <sup>l</sup>
     earlier link dies as soon as the reminder's window opens: it shows a
     bare "404 Not Found" page, not "Invitation Unavailable" ⚠ [A9](#a9); a
     request on another submission of the same journal does the same to the
-    reviewer's earlier request link. A browser already signed in as somebody
-    else gets the browser's own error page (in Chrome "This page isn’t
-    working" and "HTTP ERROR 500"), which says nothing about the link or the
-    account ⚠ [A10](#a10). Switching the setting off stops the links already
-    mailed for requests not yet answered: they show a bare "404 Not Found"
-    page. Switched on again, the same links work. With the setting off, the
-    emails carry the plain wizard address, which asks for sign-in on the
-    journal's Login page and then opens the wizard. <sup>m</sup>
+    reviewer's earlier request link. A browser already signed in as
+    somebody else shows a page headed "You are signed in as a different
+    user", with the button "Sign out and continue": pressing it signs that
+    person out, signs the reviewer in and opens the wizard; leaving the
+    page keeps them signed in. While the reviewer's account is disabled
+    the link shows "Invitation Unavailable" with "Your account has been
+    disabled. Please contact the administrator for more information.";
+    once the account is enabled again the same link opens the wizard.
+    Switching the setting off stops the links already mailed for requests
+    not yet answered: they show a bare "404 Not Found" page. Switched on
+    again, the same links work. With the setting off, the emails carry the
+    plain wizard address, which asks for sign-in on the journal's Login
+    page and then opens the wizard. <sup>m</sup>
 17. **After the submission moves on.** When the editor decides the round
     without this review and the submission reaches Copyediting or
     Production, an unfinished assignment reads "Incomplete" with no action
@@ -1070,6 +1075,10 @@ accounts, passwords and tooling recipe are in the footnote. <sup>s</sup>
       in a second signed-out browser: the wizard again. Open it once more
       in the first browser, still signed in as the reviewer: the wizard
       again.
+    - **The link, signed in as somebody else**: open it in a browser signed
+      in as the submission's author: "You are signed in as a different
+      user". Press "Sign out and continue": the wizard opens on "1.
+      Request" with the reviewer signed in.
     - **The setting switched off, and on again**: Journal Manager: on
       Settings › Workflow › Review untick "One-click Reviewer Access" and
       save. Open the link in a signed-out browser: a bare "404 Not Found"
@@ -1354,6 +1363,8 @@ App-specific:
 
 Left out of the scenarios above, by reason:
 
+- **Planned**:
+  - a one-click link opened while the reviewer's account is disabled showing "Invitation Unavailable" with the disabled-account sentence, and opening the wizard again once the account is enabled (Rule 16) [upstream 2026-12-31]
 - **Rarely met**:
   - "Save for Later" and "Submit Review" on a review left open until the session has ended, for a reviewer who unticked "Keep me logged in" at sign-in: nothing stored (Cross-feature interactions): the Login page shows the box ticked, and scenario 5 walks the ticked end
   - a late review on a published submission, its row leaving "Archived" for "Published" (Rule 17): the row has no button by then, so the reviewer has to come back by an old email or a typed address
@@ -1381,7 +1392,6 @@ Left out of the scenarios above, by reason:
   - A6 (the file refusal as one line of machine text, not the access-denied page; Rule 15)
   - A7 (the journal's step 3 saying "You must enter a review or upload a file before selecting a recommendation.", a check the step does not make; Rule 12)
   - A9 (an opened "Review Reminder" window or another submission's request killing the earlier one-click link with a bare "404 Not Found"; Rule 16)
-  - A10 (a one-click link opened while signed in as somebody else ending on the browser's own error page; Actors row 9, Rule 16)
   - A11 (the left-behind assignment's wizard still taking and submitting a review; Rule 17)
   - A12 (the reviewer's own round listed under "Previous Reviews" once a later round opened without them; Actors row 8, Rule 14)
   - A13 (the files sent for review never listed in the "Read Round {N} Review" window; Rule 14)
@@ -1441,7 +1451,6 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A6](#a6) | A file link opened after signing out, or without access to the file, shows one line of machine text | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A7](#a7) | Reviewer's step 3 on a journal says a review or file is required, yet an empty review is submitted | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A9](#a9) | A second request, or a "Send Reminder" window opened and cancelled, kills the reviewer's one-click link, which then shows a bare "404 Not Found" | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
-| [A10](#a10) | A reviewer's one-click review link opened in a browser signed in as another user ends on the browser's own error page | 🐞 | medium · crash: server | issues (claude), 2026-10-02 — re-verified |
 | [A12](#a12) | A reviewer's own review is listed under "Previous Reviews" once the submission has a later round | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A14](#a14) | A reviewer's first answer on a review form brings up "Please fill in required fields.", still shown after "Save for Later" | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
 | [A15](#a15) | Unsaved free-form review text is lost without a warning when the reviewer leaves step 3, while a changed "Recommendation" or review-form answer is guarded | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
@@ -1639,26 +1648,6 @@ in with username and password and open the review from "My Assignments
 as Reviewer".
 Basis: probe, 2026-10-02. <sup>[f-a9](#fn-a9)</sup>
 Report: refresh owed — the 3.5 drive of 2026-12-29 widens the reminder window's report (`docs/issues/U28-A9-reminder-window-kills-reviewer-link.md`): the window opened on one submission's row also kills the reviewer's link for another submission of the same journal or press, "Cancel" pressed or not (`ReviewReminderForm::initData()`, `Invitation::invite()`); the report speaks of the row's own link alone (2026-12-29)
-
-<a id="a10"></a>
-**A10 — A reviewer's one-click review link opened in a browser signed in as another user ends on the browser's own error page** · 🐞 · medium · crash: server.
-The app fails on the server when a reviewer's one-click review link is
-opened in a browser that is signed in as somebody else: the browser
-shows its own error page (in Chrome "This page isn’t working" and "HTTP
-ERROR 500"), which says nothing about the link or the account. The
-person expects the review, or at least to be told that they are signed
-in to the wrong account.
-
-The link opens the review as before once the browser is signed out.
-
-It needs "One-click Reviewer Access" turned on in the review settings,
-which is off by default, and a browser signed in to another account: a
-reviewer who also has a second account, an editor trying the link they
-have just sent, or a shared computer.
-
-pkp already tracks this, with a fix proposed.
-Basis: probe, 2026-10-02. <sup>[f-a10](#fn-a10)</sup>
-Report: refresh owed — the 3.5 drive of 2026-12-29 corrects the title, the Summary and the steps' outcome: Chromium and Firefox show their own error page ("This page isn’t working", "HTTP ERROR 500" in Chromium), not a blank one; the answer of `InvitationHandler::accept()` is empty as the report says, and only a browser without a window draws nothing (2026-12-29)
 
 <a id="a11"></a>
 **A11 — An archived assignment still opens a wizard that takes a full review** · ❓ · minor.
@@ -2090,6 +2079,9 @@ Report: refresh owed — the 3.5 drive of 2026-12-29 corrects four things. Reach
 
 <a id="omp5"></a>
 **OMP5 — A recommendation added to a press's step 3 makes "Submit Review" fail with no message and leaves the review half submitted** · ✅ · retired. Not on this version.
+
+<a id="a10"></a>
+**A10 — A reviewer's one-click review link opened in a browser signed in as another user ends on the browser's own error page** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13272).
 
 ---
 
@@ -2750,9 +2742,9 @@ page (`InvitationHandler::accept`, AFFU-206, owned by *User invitations*),
 which calls `ReviewerAccessInviteRedirectController::acceptHandle()`
 (AFFU-207): 404 unless the invitation is PENDING, then `handleAccess()`
 (refuses when the setting is off; throws
-`"You are logged in as a different user. Please log out and try the
-invitation link again."` for a browser signed in as a different user,
-`ReviewerAccessInvite.php`; otherwise
+`SignedInAsDifferentUserException` for a browser signed in as a different
+user and `InvitedUserDisabledException` for a disabled reviewer, which
+`accept()` catches to draw their pages; otherwise
 `Validation::registerUserSession($reviewer)`) and redirects to
 `reviewer/submission?submissionId=…&reviewId=…`. The invitation is marked
 ACCEPTED by `finalize()` on review submission and DECLINED by
@@ -2795,11 +2787,14 @@ journal" / "login to the press") minted a new invitation (new `id` and
 bare HTTP 404 "404 Not Found" (no app page) on every open after a later
 one-click email to the same reviewer on the same context, whether that
 was a reminder or a request on another submission; a request link opened
-with no later email in between worked (finding A9). Opened while signed
-in as the scratch author, both a request and a reminder link answered
-HTTP 500 with an empty body; the server log holds the exception above
-(finding A10). With the setting off (the seeded journal), the request
-email's links were `reviewer/submission?submissionId=N` with no key, a
+with no later email in between worked (finding A9). Signed in as somebody
+else and with the reviewer's account disabled, driven 2026-12-31 on OJS
+and OMP at the PR head `dfaa1bd2a7` (pkp/pkp-lib#13272, for
+pkp/pkp-lib#12807), before its merge:
+`shared/playwright/checks/sync/pkp-lib-14149/walk.js`. The sign-out link
+is `login/signOut` with the invitation's address as its `source`. With the
+setting off (the seeded journal), the request email's links were
+`reviewer/submission?submissionId=N` with no key, a
 signed-out open was redirected to `login?source=…`, and signing in there
 as the reviewer continued to the wizard on "1. Request" (scenario 10's
 control). Incidental, another feature's: the "Edit" window's date-change
@@ -2809,9 +2804,9 @@ Walked again 2026-12-02 on OJS `stable-3_5_0` (3.5.0.6), on a journal
 upgraded from PKP's 3.4 dataset, two runs (Rule 16): links made after
 the upgrade landed on the wizard, twice; the decline and submit ends
 showed "Invitation Unavailable"; the reminder's and the second
-request's 404, the 500 for a browser signed in as `dbarnes`, and the
-setting's off end held as above. A link made by 3.4 before the upgrade
-is finding A21 (footnote f-a21). Seen again on `stable-3_5_0` in the User
+request's 404 and the setting's off end held as above. A link made by 3.4
+before the upgrade is finding A21 (footnote f-a21). Seen again on
+`stable-3_5_0` in the User
 invitations build, 2026-12-25: the link's first use does not use it up
 (`lines/stable-3_5_0/shared/playwright/checks/U06-stable-3_5_0/K4/k4.js`,
 part `others`).
@@ -3527,26 +3522,6 @@ cancelled, and "Edit" saved, left the link working.
 Issue report: [docs/issues/U28-A9-reviewer-link-dead-after-second-request.md](../../../../docs/issues/U28-A9-reviewer-link-dead-after-second-request.md), filed as [pkp-e2e#593](https://github.com/pkp/e2e/issues/593).
 Issue report: [docs/issues/U28-A9-reminder-window-kills-reviewer-link.md](../../../../docs/issues/U28-A9-reminder-window-kills-reviewer-link.md), filed as [pkp-e2e#592](https://github.com/pkp/e2e/issues/592).
 Issue report (the bare "404 Not Found" page, joined): [docs/issues/U06-A3-replaced-invitation-links-not-found.md](../../../../docs/issues/U06-A3-replaced-invitation-links-not-found.md), filed as [pkp-e2e#513](https://github.com/pkp/e2e/issues/513).
-
-<a id="fn-a10"></a>
-**f-a10** — `ReviewerAccessInvite::handleAccess()` (or its redirect
-controller) throws a plain `Exception` with the message quoted in the
-entry when the session's user is not the invited reviewer; nothing
-catches it on the page route, so the response is HTTP 500 with an empty
-body. Live-probed 2026-09-04 on OJS and OMP: a browser signed in as the
-scratch author opened a request link and a reminder link; each answered
-HTTP 500 with a zero-length body, and the app's server log recorded
-`Uncaught Exception: You are logged in as a different user. Please log
-out and try the invitation link again. in
-…/lib/pkp/classes/invitation/invitations/reviewerAccess/ReviewerAccessInvite.php`.
-Not security-shaped: the link denies the wrong user, only without a page.
-Live-probed 2026-12-29: the same empty 500 for the author, a Section Editor,
-an Editor, a manager, the administrator, a Copyeditor, a Reader and another
-reviewer. What a person sees is the browser's own page: Chromium "This page
-isn’t working", "{address} is currently unable to handle this request.",
-"HTTP ERROR 500", "Reload"; Firefox "Looks like there's a problem with this
-site", "Try Again". Only a browser without a window draws nothing.
-Issue report: [docs/issues/U28-A10-reviewer-link-blank-page-signed-in-as-another.md](../../../../docs/issues/U28-A10-reviewer-link-blank-page-signed-in-as-another.md), filed as [pkp-e2e#595](https://github.com/pkp/e2e/issues/595).
 
 <a id="fn-a11"></a>
 **f-a11** — `ReviewerReviewForm::fetch()` sets `reviewIsClosed` from

@@ -10,7 +10,7 @@
  *
  * Deliberately NOT covered (register IDs; the spec's Coverage section is
  * the record of everything else left out):
- * - 🐞 A1, A2, A4, A5, A6, A7, A9, A10, A12, A14, A15, A17, A18, A21, A22,
+ * - 🐞 A1, A2, A4, A5, A6, A7, A9, A12, A14, A15, A17, A18, A21, A22,
  *   A23, A24, A25, A26, A27, A28, A29, A30.
  * - ❓ A3, A11, A13, A31, A32, A33.
  *
@@ -1527,6 +1527,19 @@ test.describe('reviewer\'s review', () => {
             await page1.waitForURL(/\/reviewer\/submission/, {waitUntil: 'commit'});
             await wizard1.expectOpen();
             await wizard1.expectStep(1);
+
+            // Signed in as somebody else, the link asks to sign out first;
+            // "Sign out and continue" lands on step 1 as the reviewer.
+            const authorPage = await (await asUser(author)).newPage();
+            await authorPage.goto(link);
+            await expect(authorPage.getByRole('heading', {name: 'You are signed in as a different user', exact: true})).toBeVisible();
+            await expect(authorPage.getByRole('button', {name: new RegExp(author)})).toBeVisible();
+            await authorPage.getByRole('link', {name: 'Sign out and continue', exact: true}).click();
+            await authorPage.waitForURL(/\/reviewer\/submission/, {waitUntil: 'commit'});
+            const switchedWizard = new ReviewWizardPage(authorPage, tag);
+            await switchedWizard.expectOpen();
+            await switchedWizard.expectStep(1);
+            await expect(authorPage.locator('header, [role="banner"]').getByRole('button', {name: new RegExp(reviewer)})).toBeVisible();
 
             // The setting switched off, and on again: signed out, the link
             // shows a bare "404 Not Found" in between, then the wizard again.
