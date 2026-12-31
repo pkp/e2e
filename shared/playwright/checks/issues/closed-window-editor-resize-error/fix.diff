@@ -1,0 +1,62 @@
+--- a/lib/pkp/js/classes/Handler.js
++++ b/lib/pkp/js/classes/Handler.js
+@@ -537,7 +537,8 @@
+ 
+ 
+ 	/**
+-	 * Unbind all global event listeners on this handler and any child handlers
++	 * Unbind all global event listeners on this handler and any child handlers,
++	 * and remove the TinyMCE editors created by initializeTinyMCE()
+ 	 */
+ 	$.pkp.classes.Handler.prototype.unbindGlobalAll = function() {
+ 		var event, callback;
+@@ -549,6 +550,7 @@
+ 			}
+ 		}
+ 		this.globalEventListeners = null;
++		$.pkp.classes.TinyMCEHelper.prototype.removeEditors(this.getHtmlElement());
+ 		this.unbindGlobalChildren();
+ 	};
+ 
+--- a/lib/pkp/js/classes/TinyMCEHelper.js
++++ b/lib/pkp/js/classes/TinyMCEHelper.js
+@@ -98,4 +98,27 @@
+ 	};
+ 
+ 
++	/**
++	 * Remove the TinyMCE editors of the fields inside an element. Call this
++	 * before the element leaves the page: TinyMCE keeps every editor, and its
++	 * window listeners, until the editor is removed.
++	 * @param {jQueryObject} $element The element that holds the fields.
++	 */
++	$.pkp.classes.TinyMCEHelper.prototype.removeEditors =
++			function($element) {
++
++		if (typeof tinyMCE === 'undefined') {
++			return;
++		}
++
++		$element.find('.richContent').each(function() {
++			var editor = tinyMCE.EditorManager.get(
++					/** @type {string} */ ($(this).attr('id')));
++			if (editor) {
++				editor.remove();
++			}
++		});
++	};
++
++
+ }(jQuery));
+--- a/lib/ui-library/src/components/Modal/AjaxModalWrapper.vue
++++ b/lib/ui-library/src/components/Modal/AjaxModalWrapper.vue
+@@ -139,6 +139,9 @@
+ });
+ 
+ onBeforeUnmount(() => {
++	// The legacy forms' TinyMCE editors would otherwise outlive the window
++	$.pkp.classes.TinyMCEHelper.prototype.removeEditors($(contentDiv.value));
++
+ 	$(contentDiv.value).unbind('formSubmitted', passToHandlerElement);
+ 	$(contentDiv.value).unbind('wizardClose', passToHandlerElement);
+ 	$(contentDiv.value).unbind('wizardCancel', passToHandlerElement);
