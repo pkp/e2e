@@ -45,7 +45,7 @@ stage shows discussions and participants only, and its submission wizard's
 "Upload Files" step manages galleys. On a preprint server this feature's
 machinery appears only through the galleys and the files attached to a
 discussion. The upload wizard opens for a new galley's file, from a
-galley's "Change File", and from "Upload File" under an HTML galley's
+galley's "Change File", and from "Upload File" under an HTML or XML galley's
 "Dependent Files" or a discussion's "Attached Files". A file in either of
 those two lists opens the window of Rule 13 [OPS1](#ops1). <sup>a</sup>
 <sup>l</sup> <sup>v5</sup> <sup>v4</sup>
@@ -371,8 +371,8 @@ record what each role is offered once the list is on screen. <sup>b</sup>
 <a id="dependent-files"></a>
 11. **Dependent files.** An HTML or XML file carries its own "Dependent
     Files" list (images, style sheets, media the page needs), shown under
-    the fields of step 2, of "Edit a file" and of an HTML galley's "Edit"
-    window. Its "Upload File" opens the
+    the fields of step 2, of "Edit a file" and, on a journal or preprint
+    server, of an HTML or XML galley's "Edit" window. Its "Upload File" opens the
     wizard titled "Upload a Dependent File", whose component list offers
     only the components marked as dependent files (by default "Image" and
     "HTML Stylesheet", and "Multimedia" on a journal or preprint server),
@@ -389,7 +389,7 @@ record what each role is offered once the list is on screen. <sup>b</sup>
 13. **"More Information".** The row menu's "More Information" opens a
     window titled "Information Center: {file name}" with two tabs,
     "History" and "Notes", and opens on "History". On a preprint server
-    only a file under an HTML galley's "Dependent Files" (Rule 11) or under
+    only a file under an HTML or XML galley's "Dependent Files" (Rule 11) or under
     a discussion's "Attached Files" opens it. <sup>v</sup> <sup>d16</sup> <sup>v4</sup>
     - 13a. **"History".** A table with the columns "Date", "User" and
       "Event", newest first. Its rows: <sup>v</sup> <sup>d3</sup>
@@ -734,7 +734,7 @@ record what each role is offered once the list is on screen. <sup>b</sup>
   through this spec's wizard. <sup>q</sup>
 - **[Galleys](U46-galleys.md)** {OJS OPS}: the "Galleys" page, whose
   new galleys and "Change File" open this spec's wizard and whose "Edit"
-  window holds an HTML galley's "Dependent Files" list (Actors row 9;
+  window holds an HTML or XML galley's "Dependent Files" list (Actors row 9;
   Rules 5, 9a, 11).
   <sup>q</sup> <sup>v4</sup>
 - **Submission intake configuration**: the "Components" list and the
@@ -1365,7 +1365,7 @@ Left out of the scenarios above, by reason:
   - switching to "History" with note text typed and not added: the question first, then an empty box (Rule 14a)
   - the artwork fields of an "Artwork" component, such as "Image" or, on a press, "Figure" (Fields; Settings bullet 1)
   - the step names: "1. Upload File" locked once passed, "2. Review Details" reopened from "3. Confirm" (Rule 5)
-  - the "Dependent Files" list in an HTML galley's "Edit" window (Rule 11)
+  - the "Dependent Files" list in an HTML or XML galley's "Edit" window (Rule 11)
   - the "Dependent Files" list keeping only "More Information" on a galley whose version is published (Rule 11)
   - "Search" on "Dependent Files", "Reviewer Files" and "Attached Files" (Rule 16d): the search scenario 8 runs on "Files To Be Reviewed"
   - the Author deleting their own file on "Revisions Uploaded" (Actors row 5): the "Delete" dialog and "Removed file." scenario 5 reads as the Journal Manager
@@ -2984,6 +2984,13 @@ Live-probed 2026-12-30 (Rule 11; OJS, OMP; an HTML galley on OJS and OPS): as
 written, the list under an HTML and an XML file and not under a PDF. Before
 publishing, a galley's dependent row had "More Information", "Edit" and
 "Delete"; after it, "More Information" alone, with "Search" left above the list.
+Live-probed 2026-12-30 (Rule 11, a galley's window; OJS, OPS, two runs each; kept
+scripts `K1/k1.js` and `K2/k2.js` under
+`lines/stable-3_5_0/shared/playwright/checks/U46-stable-3_5_0/`), as the manager:
+"Edit" on an XML galley showed "Dependent Files" with "Search", "Upload File" and
+"No Files", as on an HTML galley; a PDF, a plain text file, a picture, a remote
+galley and one without a file showed no such list. A file was uploaded into the
+HTML galley's list, not into the XML one's.
 A dependent file left behind by a cancelled HTML upload: note p.
 
 <a id="fn-d13"></a>
