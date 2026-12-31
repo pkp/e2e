@@ -1,0 +1,29 @@
+--- a/plugins/themes/default/js/main.js
++++ b/plugins/themes/default/js/main.js
+@@ -130,6 +130,15 @@
+ 	reviewerInterestsToggle();
+ 	$('#reviewerOptinGroup input').on('click', reviewerInterestsToggle);
+ 
++	// Swiper announces a new slide only for arrows that are not <button>s, so
++	// tell screen readers which slide "Previous slide" or "Next slide" brought
++	function announceSlide(swiper) {
++		var $slide = $(swiper.slides[swiper.activeIndex]);
++		$(swiper.el).find('.swiper-notification').text(
++			$slide.attr('aria-label') + ': ' + $slide.find('.swiper-slide-title').text().trim()
++		);
++	}
++
+ 	var swiper = new Swiper('.swiper', {
+ 		a11y: {
+ 			prevSlideMessage: pkpDefaultThemeI18N.prevSlide,
+@@ -143,6 +152,10 @@
+ 		pagination: {
+ 			el: '.swiper-pagination',
+ 			type: 'bullets',
++		},
++		on: {
++			navigationNext: announceSlide,
++			navigationPrev: announceSlide,
+ 		}
+ 	});
+ 

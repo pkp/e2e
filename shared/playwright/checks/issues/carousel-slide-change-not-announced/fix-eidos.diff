@@ -1,0 +1,48 @@
+--- a/plugins/themes/eidos/src/js/swiper.js
++++ b/plugins/themes/eidos/src/js/swiper.js
+@@ -7,9 +7,25 @@
+ import Swiper from 'swiper';
+ import { A11y, Navigation, Pagination } from 'swiper/modules';
+ import 'swiper/css';
++import 'swiper/css/a11y';
+ import 'swiper/css/navigation';
+ import 'swiper/css/pagination';
+ 
++/**
++ * Tell screen readers which slide "Previous slide" or "Next slide" brought
++ *
++ * Swiper announces a new slide only for arrows that are not <button>s.
++ * Recent issues, whose slides have no .swiper-slide-title, are left out:
++ * several of them show at once, so no single one is the new slide.
++ */
++const announceSlide = (swiper) => {
++  const slide = swiper.slides[swiper.activeIndex];
++  const title = slide.querySelector('.swiper-slide-title');
++  if (!title) return;
++  swiper.el.querySelector('.swiper-notification').textContent =
++    `${slide.getAttribute('aria-label')}: ${title.textContent.trim()}`;
++}
++
+ const init = () => {
+   const swipers = [...document.querySelectorAll('.swiper')]
+     .map($el => {
+@@ -20,7 +36,7 @@
+           Navigation,
+           Pagination,
+         ],
+-        ally: {
++        a11y: {
+           prevSlideMessage: $el?.dataset?.allyPrev ?? '',
+           nextSlideMessage: $el?.dataset?.allyNext ?? '',
+         },
+@@ -31,6 +47,10 @@
+         pagination: {
+           el: '.swiper-pagination',
+           type: 'bullets',
++        },
++        on: {
++          navigationNext: announceSlide,
++          navigationPrev: announceSlide,
+         }
+       });
+     })
