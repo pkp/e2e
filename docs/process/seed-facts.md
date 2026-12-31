@@ -303,9 +303,10 @@ validation-variant server (harness.md) covers the config-file settings.
   unticked; the site's "Web Feed Plugin" arrives unticked and the site's feed
   address answers "404 Not Found". The site's plugin settings are stored with
   context NULL, not 0, and no row exists until a save.
-- No galley text reaches the search index on any install (U15 A11), so a
-  search on galley content finds nothing; the campaign's PDF fixtures hold no
-  text.
+- No galley text reaches the search index on any install of `main` (U15
+  A11), so a search on galley content finds nothing; on `stable-3_5_0` the
+  text of an HTML, plain text or XML galley is indexed and found. The
+  campaign's PDF fixtures hold no text.
 
 ### A new context's settings
 

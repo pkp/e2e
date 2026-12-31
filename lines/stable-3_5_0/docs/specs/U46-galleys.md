@@ -405,10 +405,11 @@ wish to delete this item? This action cannot be undone." and the buttons
 
 ## Canonical scenarios
 
-Scenarios 1, 5 and 6 run on the seeded journal, press and preprint
-server with ready accounts, the others on a scratch journal or
-preprint server with throwaway accounts. The footnote holds
-accounts, passwords, mail catcher's address and tooling recipe. <sup>s</sup>
+Scenario 1 on a journal and scenario 5 run on the seeded journal and
+press with ready accounts; every other scenario, and scenario 1 on a
+preprint server, runs on a scratch journal or preprint server with
+throwaway accounts. The accounts, the passwords, the mail catcher's
+address and the tooling recipe are in the footnote. <sup>s</sup>
 
 1. **Build a galley and its file**
 
@@ -417,11 +418,10 @@ accounts, passwords, mail catcher's address and tooling recipe. <sup>s</sup>
 
    - **An empty page, the article still in Review**: open the article's
      workflow, then side menu "Publication" ("Preprint" on a preprint
-     server) › the version › "Galleys":
-     the page is headed "Publication: Galleys" ("Preprint: Galleys" on a
-     preprint server), its table "Galleys" reads "No Items", "Add
-     galley" sits below it, and there is no "Order" (Fields, the
-     "Galleys" page; Rule 12).
+     server) › "Galleys": the page is headed "Publication: Galleys"
+     ("Preprint: Galleys" on a preprint server), its table "Galleys" reads
+     "No Items", "Add galley" sits below it, and there is no "Order"
+     (Fields, the "Galleys" page; Rule 12).
    - **"Create New Galley"**: press "Add galley": a window titled
      "Create New Galley" shows "Galley Label" with the help "Typically
      used to identify the file format (e.g. PDF, HTML, etc.).",
@@ -430,12 +430,13 @@ accounts, passwords, mail catcher's address and tooling recipe. <sup>s</sup>
      optional path to use in the URL instead of the ID." Tick the box:
      "URL of remotely-hosted content" appears and "URL Path" goes.
      Untick it: the address box goes and "URL Path" is back (Fields).
-   - **"Close" and "Cancel"**: type "Draft" in "Galley Label" and press
-     the window's header "Close": it asks "The data on this form has
-     changed. Do you wish to continue without saving?". Press "Cancel":
-     the window stays, "Draft" still typed. Press the form's "Cancel":
-     the window closes without asking, and the list still reads "No
-     Items" (Rules 2a, 6a).
+   - **"Close" and "Cancel"**: type "Draft" in "Galley Label" and press the
+     window's header "Close": it asks "The data on this form has changed. Do
+     you wish to continue without saving?". Press "Cancel": the window
+     stays, "Draft" still typed. Press the form's "Cancel": the window
+     closes without asking, and the list still reads "No Items". Press "Add
+     galley" again and, with nothing typed, the window's header "Close": the
+     window closes without asking (Rules 2a, 6a).
    - **"Close" after a refused "Save"**: press "Add galley", type
      "Draft" in "Galley Label" and "123" in "URL Path", and press "Save":
      "The URL path can not be a number." shows under "URL Path" in place
@@ -457,18 +458,18 @@ accounts, passwords, mail catcher's address and tooling recipe. <sup>s</sup>
      list shows the row "PDF" with "English", and pressing the label
      "PDF" downloads "article.pdf" ("preprint.pdf") (Rule 2; Fields,
      Name).
-   - **The row menu**: press the "PDF" row's "…" button: it offers
-     "Edit", "Change File", "More Information" and "Delete" (Fields, More
+   - **The row menu**: press the "PDF" row's "…" button: it offers "Edit",
+     "Change File" and "Delete", and no "More Information" (Fields, More
      Actions; Actors rows 2 and 4).
    - **A galley left without a file**: press "Add galley", type "HTML" in
-     "Galley Label", press "Save", then the wizard's "Cancel": the list shows a row
-     "HTML" whose label is plain text and whose menu offers "Edit",
-     "Change File" and "Delete", with no "More Information". Its "Change
-     File" opens the upload wizard at the same first step, asking for the
-     component; close it with its "Cancel". Open its "Edit", replace the
-     label with "HTML2" and press "Save": the window closes and the upload
-     wizard opens at the same first step; close it with its "Cancel": the
-     row reads "HTML2", its label still plain text (Rules 2b, 6c).
+     "Galley Label", press "Save", then the wizard's "Cancel": the list
+     shows a row "HTML" whose label is plain text and whose menu offers
+     "Edit", "Change File" and "Delete". Its "Change File" opens the upload
+     wizard at the same first step, asking for the component; close it with
+     its "Cancel". Open its "Edit", replace the label with "HTML2" and press
+     "Save": the window closes and the upload wizard opens at the same first
+     step; close it with its "Cancel": the row reads "HTML2", its label
+     still plain text (Rules 2b, 6c).
    - **A remote galley, then made local**: press "Add galley", type
      "Remote" in "Galley Label", tick "This galley will be available at
      a separate website.", type "https://example.org/paper" in "URL of
@@ -479,20 +480,26 @@ accounts, passwords, mail catcher's address and tooling recipe. <sup>s</sup>
      and the upload wizard opens at the same first step, asking for the
      component; close it with its "Cancel": the "Remote" row's menu
      offers "Edit", "Change File" and "Delete" (Rule 4a).
-   - **A galley with a file made remote, then local again**: on the
-     "PDF" row press "Edit", tick "This galley will be available at a
-     separate website.", type "https://example.org/paper" in "URL of
-     remotely-hosted content" and press "Save": the window closes, no
-     upload wizard opens, the label "PDF" is plain text, and the row's
-     menu offers "Edit" and "Delete" only (Rule 4b). Open its "Edit"
-     again: the box is ticked and the address reads
-     "https://example.org/paper" (Rule 4). Untick the box and press
-     "Save": the window closes, no upload wizard opens, pressing the
-     label "PDF" downloads "article.pdf" ("preprint.pdf") again, and the
-     menu offers "Edit", "Change File", "More Information" and "Delete"
-     (Rule 4b; Fields, Name and More Actions). Where the "PDF" row sits
-     in the list after each "Save" is [A7](#a7), neither a pass nor a
-     fail here.
+   - **The box ticked, the address left empty**: press "Add galley", type
+     "Data" in "Galley Label", tick "This galley will be available at a
+     separate website.", leave "URL of remotely-hosted content" empty and
+     press "Save": the window closes and the upload wizard opens at the same
+     first step; close it with its "Cancel": the list shows a row "Data"
+     whose label is plain text and whose menu offers "Edit", "Change File"
+     and "Delete". Open its "Edit": the box is unticked. Press the form's
+     "Cancel" (Rules 2b, 4c, 6c).
+   - **A galley with a file made remote, then local again**: on the "PDF"
+     row press "Edit", tick "This galley will be available at a separate
+     website.", type "https://example.org/paper" in "URL of remotely-hosted
+     content" and press "Save": the window closes, no upload wizard opens,
+     the label "PDF" is plain text, and the row's menu offers "Edit" and
+     "Delete" only (Rule 4b). Open its "Edit" again: the box is ticked and
+     the address reads "https://example.org/paper" (Rule 4). Untick the box
+     and press "Save": the window closes, no upload wizard opens, pressing
+     the label "PDF" downloads "article.pdf" ("preprint.pdf") again, and the
+     menu offers "Edit", "Change File" and "Delete" (Rule 4b; Fields, Name
+     and More Actions). Where the "PDF" row sits in the list after each
+     "Save" is [A7](#a7), neither a pass nor a fail here.
    - **"Change File"**: on the "PDF" row press "Change File", attach
      "replacement.pdf" and go on to "Complete": the row still reads
      "PDF", and its link now downloads "replacement.pdf" (Rule 3).
@@ -507,10 +514,10 @@ accounts, passwords, mail catcher's address and tooling recipe. <sup>s</sup>
    in English.
 
    - **The "Language" list with a second submission language**: open the
-     submission's workflow, then side menu "Publication" › the version ›
-     "Galleys", and the "PDF" row's "Edit": "Galley Label" holds "PDF", and "Language" holds "English" and offers
-     "English" and "French (Canada)" (Fields, Language; Settings
-     bullet 3).
+     submission's workflow, then side menu "Publication" › "Galleys", and
+     the "PDF" row's "Edit": "Galley Label" holds "PDF", and "Language"
+     holds "English" and offers "English" and "French (Canada)" (Fields,
+     Language; Settings bullet 3).
    - **Leaving with unsaved changes**: replace the label with "PDF draft"
      and press the window's header "Close": it asks "The data on this
      form has changed. Do you wish to continue without saving?". Press
@@ -518,6 +525,16 @@ accounts, passwords, mail catcher's address and tooling recipe. <sup>s</sup>
      again, replace the label with "PDF draft" and press the form's
      "Cancel": the window closes without asking, and the row still reads
      "PDF" (Rule 6a).
+   - **Escape, and a press beside the window**: open "Edit" again, replace
+     the label with "PDF draft" and press the Escape key with the caret
+     still in the box: the window stays. Press the window's heading, which
+     takes the caret out of the box, then Escape: the same question comes;
+     press "Cancel": the window stays. Press the shaded page beside the
+     window: the question comes again; press "OK": the window closes and the
+     row still reads "PDF" (Rules 6a, 6d). With the caret still in the box,
+     a press beside the window drops the text without asking [→ Custom pages
+     & blocks, A21](U09-custom-pages-and-blocks.md#a21); that press is not
+     made here.
    - **Edit and save**: open "Edit" again, replace the label with "PDF2",
      choose "French (Canada)" in "Language" and press "Save": the window
      closes, no upload wizard opens, and the row reads "PDF2" and "French
@@ -566,17 +583,18 @@ accounts, passwords, mail catcher's address and tooling recipe. <sup>s</sup>
    English), "HTML" (a file, French (Canada)) and "Remote" (English,
    hosted at "https://example.org/paper").
 
-   - **The published version's page**: open the article's workflow,
-     then side menu "Publication" › the published version › "Galleys":
-     "Order" sits above the list and "Add galley" below it, and the
-     "PDF" row's menu offers "Edit", "Change File", "More Information"
-     and "Delete" (Rule 10).
-   - **The remote galley**: the "Remote" row's label is plain text and
-     its menu offers "Edit" and "Delete", with no "Change File" and no
-     "More Information". Its "Edit" shows "This galley will be available
-     at a separate website." ticked, "URL of remotely-hosted content"
-     holding "https://example.org/paper", and no
-     "URL Path". Untick the box: the address box goes and "URL Path"
+   - **The published version's page**: open the article's workflow, then
+     side menu "Publication" › "Galleys": "Order" sits above the list and
+     "Add galley" below it, and the "PDF" row's menu offers "Edit", "Change
+     File" and "Delete" (Rule 10).
+   - **No new dependent files on a published version**: press "Edit" on the
+     "HTML" row: the window shows a "Dependent Files" list with no "Upload
+     File". Press the form's "Cancel" (Rule 10; Fields, Dependent Files).
+   - **The remote galley**: the "Remote" row's label is plain text and its
+     menu offers "Edit" and "Delete", with no "Change File". Its "Edit"
+     shows "This galley will be available at a separate website." ticked,
+     "URL of remotely-hosted content" holding "https://example.org/paper",
+     and no "URL Path". Untick the box: the address box goes and "URL Path"
      appears. Tick it again: the address box is back, empty. Press the
      form's "Cancel" and open "Edit" again: the box is ticked and the
      address reads "https://example.org/paper" (Rules 4, 6a; Fields).
@@ -584,36 +602,53 @@ accounts, passwords, mail catcher's address and tooling recipe. <sup>s</sup>
      "PDF" row's "Edit", type "pdf" in "URL Path" and press "Save": the
      window closes. Press "Order", arrange the rows as "Remote", "PDF",
      "HTML" with the arrows and press "Save Order" (Rules 8b, 10).
-   - **The reader's page**: open the published article's page on the
-     journal's public site: its galley links read "Remote", "PDF" and
-     "HTML (French (Canada))", in that order. The "PDF" link's address
-     ends in "pdf" and the "HTML" link's in a number; the "Remote" link
-     opens "https://example.org/paper" (Side effects, "What readers
-     see").
+   - **The reader's page**: signed out, open the published article's page on
+     the journal's public site: its galley links read "Remote", "PDF" and
+     "HTML (French (Canada))", in that order. The "PDF" link's address ends
+     in "pdf" and the "HTML" link's in a number; the "Remote" link opens
+     "https://example.org/paper" (Side effects, "What readers see").
    - **A change reaches readers at once**: on "Galleys" open the "PDF"
      row's "Edit", replace the label with "PDF (corrected)" and press
      "Save". Reload the article's page: the link reads "PDF (corrected)"
      (Rule 10).
-   - **The new version's copies**: press "Create New Version" in the side
-     menu and confirm the dialog unchanged (see
+   - **The HTML galley's file replaced, its readers** {OJS}: signed out,
+     press "HTML (French (Canada))" on the article's page: the galley's text
+     opens, headed "Article" (see
+     *[Article landing page & reading](U13-article-landing-page-and-reading.md)*,
+     scenario 2).
+     Journal Manager: on the "HTML" row press "Change File", attach
+     "replacement.html", whose text is headed "Replaced article", and go on
+     to "Complete". Signed out, press the link on the article's page again:
+     the text is headed "Replaced article" (Rules 3, 10).
+   - **The new version's copies**: press "Create New Version", beside
+     "Unpublish" ("Unpost" on a preprint server), and answer "Yes" (see
      *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*,
-     scenario 4). The new version's "Galleys" page (side menu › the new
-     version › "Galleys") lists "Remote", "PDF
-     (corrected)" and "HTML" in that order, with the same languages. The
-     "Remote" row's "Edit" holds "https://example.org/paper", and the
-     "PDF (corrected)" row's "Edit" holds "pdf" in "URL Path" (Rule 11).
-   - **Changing the copies**: on the new version open the "PDF
-     (corrected)" row's "Edit", replace the label with "PDF v2" and press
-     "Save": the window closes,
-     the path "pdf" accepted though the published version's galley has
-     it. Delete "Remote" with "Delete" › "OK": the row goes (Rules 5,
-     11).
-   - **The earlier version untouched**: choose the published version in
-     the side menu, then "Galleys": it still lists "Remote", "PDF
-     (corrected)" and "HTML", in that order (Rules 1, 11).
-   - **Control**: the article's page still reads "Remote", "PDF
-     (corrected)" and "HTML (French (Canada))" (Rule 11; Side effects).
-     <sup>s</sup>
+     scenario 4). Open "Galleys" from the side menu and choose version 2 in
+     "All Versions": the page lists "Remote", "PDF (corrected)" and "HTML"
+     in that order, with the same languages. The "Remote" row's "Edit" holds
+     "https://example.org/paper", the "PDF (corrected)" row's "Edit" holds
+     "pdf" in "URL Path", and the "HTML" row's "Edit" offers "Upload File"
+     under "Dependent Files", version 2 not being published (Rules 10, 11).
+   - **Changing the copies**: on version 2 open the "PDF (corrected)" row's
+     "Edit", replace the label with "PDF v2" and press "Save": the window
+     closes, the path "pdf" accepted though the published version's galley
+     has it. On the "PDF v2" row press "Change File", attach
+     "replacement.pdf" and go on to "Complete": the label "PDF v2" downloads
+     "replacement.pdf". Delete "Remote" with "Delete" › "OK": the row goes
+     (Rules 3, 5, 11).
+   - **The earlier version untouched**: choose version 1 in "All Versions":
+     the page still lists "Remote", "PDF (corrected)" and "HTML", in that
+     order, and the label "PDF (corrected)" still downloads "article.pdf"
+     ("preprint.pdf") (Rules 1, 11).
+   - **The reader's page beside version 2**: reload the article's page: it
+     still reads "Remote", "PDF (corrected)" and "HTML (French (Canada))"
+     (Rule 11; Side effects).
+   - **The published version's galley deleted**: on version 1 press "Delete"
+     on the "HTML" row, then "OK": the row goes. Reload the article's page:
+     it reads "Remote" and "PDF (corrected)" (Rules 9, 10).
+   - **Control**: choose version 2 in "All Versions": it still lists "PDF
+     v2" and "HTML", and the label "HTML" downloads "replacement.html"
+     ("preprint.html" on a preprint server) (Rule 11). <sup>s</sup>
 
 4. **The Layout Editor builds, the Author reads** {OJS}
 
@@ -622,21 +657,21 @@ accounts, passwords, mail catcher's address and tooling recipe. <sup>s</sup>
    unticked, and the article's Author.
 
    - **The Layout Editor**: open the article's workflow, then side menu
-     "Publication" › the version › "Galleys": it reads "No Items", with "Add galley" below. Press "Add galley", type "PDF"
-     in "Galley Label", press "Save", choose "Article Text" as the
-     component, attach "article.pdf" and go on to "Complete": the row
-     "PDF" appears with "English", "Order" shows above the list, and the
-     row's menu offers "Edit", "Change File", "More Information" and
+     "Publication" › "Galleys": it reads "No Items", with "Add galley"
+     below. Press "Add galley", type "PDF" in "Galley Label", press "Save",
+     choose "Article Text" as the component, attach "article.pdf" and go on
+     to "Complete": the row "PDF" appears with "English", "Order" shows
+     above the list, and the row's menu offers "Edit", "Change File" and
      "Delete" (Actors row 2; Rule 2).
    - **The Section Editor without "Permissions"**: the Section Editor
      opens the same page and the "PDF" row's "Edit", replaces the label
      with "PDF (final)" and presses "Save": the window closes and the row
      reads "PDF (final)" (Actors row 2; [OPS1](#ops1)).
    - **The Author**: the Author opens the article with "View" on My
-     Submissions, then side menu "Publication" › the version ›
-     "Galleys": the row "PDF (final)" with "English", its label
-     downloading "article.pdf"; there is no "Order", no "Add galley" and
-     no "…" button on the row (Actors rows 2–4).
+     Submissions, then side menu "Publication" › "Galleys": the row "PDF
+     (final)" with "English", its label downloading "article.pdf"; there is
+     no "Order", no "Add galley" and no "…" button on the row (Actors rows
+     2–4).
    - **Control**: the Layout Editor's page, opened the same way, showed
      "Order", "Add galley" and the row's "…" button (Actors row 2).
      <sup>s</sup>
@@ -645,26 +680,25 @@ accounts, passwords, mail catcher's address and tooling recipe. <sup>s</sup>
 
    Given: Press Manager, with a scratch monograph on the seeded press.
 
-   - **The publication's side menu**: open the monograph's workflow,
-     then side menu "Publication" › the version: its pages include no
-     "Galleys" (Purpose).
+   - **The publication's side menu**: open the monograph's workflow: the
+     pages under "Publication" in its side menu include no "Galleys"
+     (Purpose).
    - **Control**: the same list of pages offers "Publication Formats"
      (Purpose). <sup>s</sup>
 
 6. **The preprint's Author before and after posting** {OPS}
 
-   Given: an Author with two preprints on the seeded preprint server, one
-   not yet posted with no galley and one posted that carries a galley
-   "PDF", and the Preprint Server Manager.
+   Given: an Author with two preprints on a scratch preprint server, the
+   first not yet posted, with no galley, and the second posted, with a
+   galley "PDF"; and the Preprint Server Manager.
 
-   - **The Author, before posting**: the Author opens the unposted
-     preprint with "View" on My Submissions, then side menu "Preprint" ›
-     the version › "Galleys": it reads "No Items", with "Add galley"
-     below. Press "Add galley", type "PDF" in "Galley Label", press
-     "Save", choose "Preprint Text" as the component, attach
-     "preprint.pdf" and go on to "Complete": the row "PDF" appears, its
-     label downloading "preprint.pdf", and "Order" shows above the list
-     (Actors row 2; Rule 2).
+   - **The Author, before posting**: the Author opens the unposted preprint
+     with "View" on My Submissions, then side menu "Preprint" › "Galleys":
+     it reads "No Items", with "Add galley" below. Press "Add galley", type
+     "PDF" in "Galley Label", press "Save", choose "Preprint Text" as the
+     component, attach "preprint.pdf" and go on to "Complete": the row "PDF"
+     appears, its label downloading "preprint.pdf", and "Order" shows above
+     the list (Actors row 2; Rule 2).
    - **The Author's row menu**: the row's "…" button offers "Edit",
      "Change File" and "Delete", and no "More Information" (Actors rows 2
      and 4).
@@ -673,15 +707,38 @@ accounts, passwords, mail catcher's address and tooling recipe. <sup>s</sup>
      downloads "replacement.pdf" (Actors row 2; Rule 3).
    - **"Edit"**: open "Edit", replace the label with "PDF (author)" and
      press "Save": the row reads "PDF (author)" (Actors row 2; Rule 6).
-   - **The Author, after posting**: on the posted preprint's "Galleys"
-     page there is no "Order" and no "Add galley", and the "PDF" row's
-     menu offers only "View". "View" opens a window headed "View Galley"
-     with every field greyed out, "Save" greyed out and no "Cancel"
-     (Actors row 3; Rule 7).
-   - **Control**: the Preprint Server Manager opens the posted preprint's
-     "Galleys" page: it shows "Order" and "Add galley", and the "PDF"
-     row's menu offers "Edit", "Change File", "More Information" and
-     "Delete" (Actors row 2; Rule 10). <sup>s</sup>
+   - **"Change File" on a galley the Preprint Server Manager left without a
+     file**: Preprint Server Manager: on the same preprint's "Galleys" page
+     press "Add galley", type "Print" in "Galley Label", press "Save", then
+     the upload wizard's "Cancel". Author: reload the page and open
+     "Galleys" again; on the "Print" row press "Change File", choose
+     "Preprint Text" as the component, attach "preprint.pdf" and go on to
+     "Complete": the label "Print" downloads "preprint.pdf" (Actors row 2;
+     Rule 2b).
+   - **The Author, after posting**: on the second preprint's "Galleys" page
+     there is no "Order" and no "Add galley", and the "PDF" row's menu
+     offers only "View". "View" opens a window headed "View Galley" with
+     every field greyed out, "Save" greyed out and no "Cancel" (Actors row
+     3; Rule 7).
+   - **Posted, then taken back with "Unpost"**: Preprint Server Manager: on
+     the first preprint press "Post" and confirm, then "Unpost" and confirm
+     (see
+     *[Publish, schedule & versions](U49-publish-schedule-and-versions.md)*,
+     scenarios 15 and 3).
+     Author: open that preprint's "Galleys" page again: there is no "Order"
+     and no "Add galley", and the "PDF (author)" row's menu offers only
+     "View" (Actors row 3; Rule 7).
+   - **"Permissions" ticked again**: Preprint Server Manager: on the first
+     preprint's "Production" entry choose "Edit" in the "More Actions" menu
+     of the Author's row under "Participants", tick "Permissions" and press
+     "OK" (see *[Stage participants](U35-stage-participants.md)*, scenario
+     3). Author: reload the page and open "Galleys" again: "Order" and "Add
+     galley" are back, and the "PDF (author)" row's menu offers "Edit",
+     "Change File" and "Delete" (Actors rows 2 and 3).
+   - **Control**: the Preprint Server Manager opens the second, posted
+     preprint's "Galleys" page: it shows "Order" and "Add galley", and the
+     "PDF" row's menu offers "Edit", "Change File" and "Delete" (Actors row
+     2; Rule 10). <sup>s</sup>
 
 7. **A Moderator's galleys and the "Permissions" box** {OPS}
 
@@ -691,9 +748,9 @@ accounts, passwords, mail catcher's address and tooling recipe. <sup>s</sup>
    other, and one posted, with the box unticked.
 
    - **"Permissions" ticked, before posting**: open the first preprint's
-     workflow, then side menu "Preprint" › the version › "Galleys", and
-     the "PDF" row's "Edit"; replace the label with "PDF2" and press
-     "Save": the window closes and the row reads "PDF2" (Actors row 2).
+     workflow, then side menu "Preprint" › "Galleys", and the "PDF" row's
+     "Edit"; replace the label with "PDF2" and press "Save": the window
+     closes and the row reads "PDF2" (Actors row 2).
    - **"Permissions" unticked, before posting**: on the second preprint
      the "PDF" row's "Edit" opens the window with every field greyed out,
      "Save" greyed out and no "Cancel" (Actors row 2; Rule 7;
@@ -717,54 +774,59 @@ accounts, passwords, mail catcher's address and tooling recipe. <sup>s</sup>
      File", give the galley the label "PDF", upload "preprint.pdf" (see
      *[Submission wizard](U21-submission-wizard.md)*, scenario 15) and
      submit (Settings bullet 4).
-   - **The "Galleys" page after submitting**: the Author opens the
-     preprint with "View" on My Submissions, then side menu "Preprint" ›
-     the version › "Galleys": the row "PDF" is listed, there is no
-     "Order" and no "Add galley", and the row's menu offers only "View"
-     (Actors row 3; Rule 7; Settings bullet 4).
-   - **Control**: the Preprint Server Manager opens the same page: it
-     shows "Order" and "Add galley", and the "PDF" row's menu offers
-     "Edit", "Change File", "More Information" and "Delete" (Actors
-     row 2). <sup>s</sup>
+   - **The "Galleys" page after submitting**: the Author opens the preprint
+     with "View" on My Submissions, then side menu "Preprint" › "Galleys":
+     the row "PDF" is listed, there is no "Order" and no "Add galley", and
+     the row's menu offers only "View" (Actors row 3; Rule 7; Settings
+     bullet 4).
+   - **Control**: the Preprint Server Manager opens the same page: it shows
+     "Order" and "Add galley", and the "PDF" row's menu offers "Edit",
+     "Change File" and "Delete" (Actors row 2). <sup>s</sup>
+
+9. **An editor's own submission**
+
+   Given: a Section Editor who is also an Author, on a scratch journal,
+   with two freshly submitted articles of their own, each carrying a
+   galley "PDF" with a file: to the first they are assigned only as its
+   Author, to the second as Section Editor too, that assignment's
+   "Permissions" box unticked.
+
+   - **Only its Author, from the editorial dashboard**: type the first
+     article's dashboard address, the journal's own address followed by
+     "/dashboard/editorial?workflowSubmissionId=" and the article's number:
+     the workflow opens, and its side menu lists no "Galleys" (Actors row
+     2).
+   - **Only its Author, from My Submissions**: open the first article with
+     "View" on My Submissions, then side menu "Publication" › "Galleys": the
+     row "PDF" is listed. On a journal there is no "Order", no "Add galley"
+     and no "…" button on the row; on a preprint server "Order" and "Add
+     galley" show, and the row's menu offers "Edit", "Change File" and
+     "Delete" [OPS1](#ops1) (Actors row 2).
+   - **Section Editor too, from the editorial dashboard**: type the second
+     article's dashboard address, then open side menu "Publication" ›
+     "Galleys": "Order" and "Add galley" show, and the "PDF" row's menu
+     offers "Edit", "Change File" and "Delete". Open "Edit", replace the
+     label with "PDF (editor)" and press "Save": the window closes and the
+     row reads "PDF (editor)" (Actors row 2).
+   - **Section Editor too, from My Submissions**: open the second article
+     with "View" on My Submissions, then side menu "Publication" ›
+     "Galleys": "Order" and "Add galley" show, and the "PDF (editor)" row's
+     menu offers "Edit", "Change File" and "Delete" (Actors row 2).
+   - **Control**: the second article's side menu, opened by the same kind of
+     dashboard address, listed the "Galleys" that the first one's did not
+     (Actors row 2). <sup>s</sup>
 
 ## Coverage
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - after "Create New Version", "Change File" on the new version's galley
-    leaves the published version's download as it was, and deleting the
-    published version's galley leaves the copy's file downloading (Rule
-    11; register A4, OJS1) [report 2026-12-30]
-  - {OJS} "Change File" on a published HTML galley: a reader who is not
-    signed in gets the new text at once (Rules 3, 10; register OJS3)
-    [report 2026-12-30]
-  - the header "Close" of "Create New Galley", after which the page goes on
-    working with no script error (Rule 2a; register A9) [report 2026-12-30]
-  - someone with an editorial role who is only the submission's Author: no
-    "Galleys" from the editorial dashboard, the Author's page from My
-    Submissions; and the whole set once they are assigned in an editorial
-    role too (Actors row 2) [other 2026-12-30]
-  - {OPS} the Author after "Unpost": "View" only, and the whole set once
-    "Permissions" is ticked on their assignment (Actors row 3)
-    [other 2026-12-30]
-  - {OPS} the Author's "Change File" on a galley without a file that the
-    Preprint Server Manager added (Actors row 2) [other 2026-12-30]
-  - a Site Administrator whose manager role there was ended: "Galleys" on a
-    submission assigned to them as Section Editor (Moderator) (Actors,
-    opening) [other 2026-12-30]
-  - "This galley will be available at a separate website." ticked with the
-    address left empty: the upload wizard opens, and "Edit" shows the box
-    unticked (Rule 4c) [other 2026-12-30]
-  - the Escape key in a galley's "Edit" window, with the focus in a box and
-    on the heading, and a press beside the window once the caret has left
-    the changed box (Rule 6d) [other 2026-12-30]
-  - the "Dependent Files" list in an XML galley's "Edit" window (Fields, the
-    galley window) [other 2026-12-30]
-  - no "Upload File" under "Dependent Files" once the version is published
-    (Rule 10) [other 2026-12-30]
+- **Rarely met**:
   - a galley added to a published version, with no DOI until the next
-    version is published (Side effects, "DOIs") [other 2026-12-30]
+    version is published (Side effects, "DOIs"): it takes a journal that
+    gives its galleys DOIs and a galley that comes late
+  - a Site Administrator whose manager role there was ended, managing the
+    galleys of a submission assigned to them as Section Editor (Moderator)
+    (Actors, opening)
 - **Nothing new to test**:
   - a new galley's place in the list, before and after a saved order
     (Rule 8d)
@@ -781,6 +843,18 @@ Left out of the scenarios above, by reason:
   - a Site Administrator with a manager-level role in the journal or
     preprint server, offered what the Journal Manager of scenario 1 is
     (Actors, opening; Actors row 2)
+  - a Journal Manager or a Layout Editor on a submission of their own,
+    offered what the Section Editor of scenario 9 is (Actors row 2)
+  - {OPS} the Author while a version is scheduled, or on a later version
+    not yet posted, offered the "View" of scenario 6 (Actors row 3)
+  - the "Dependent Files" list in an XML galley's "Edit" window, the one
+    an HTML galley has in scenario 3 (Fields, the galley window)
+  - the box ticked with no address in "Edit", on a galley with a file or
+    on a remote galley: the local galley that scenario 1 gets from "Create
+    New Galley" (Rule 4c)
+  - Escape, and a press beside the window, in "Create New Galley" once the
+    caret has left the changed box: the question scenario 2 meets in
+    "Edit" (Rule 6d)
 - **Register carries it**:
   - OPS2 (a Moderator without "Permissions" offered "Edit", "Add
     galley", "Save Order" and "Delete" that do not hold on any version not
@@ -811,7 +885,7 @@ Left out of the scenarios above, by reason:
     (Fields, the galley window): OPS2 of *Submission files*
   - a press beside the window, or Escape in "Create New Galley", with the
     caret still in the changed box, dropping the text without asking (Rule
-    6d): A21 of *Custom pages & blocks*
+    6d; scenario 2 goes round it): A21 of *Custom pages & blocks*
   - "Cancel" doing nothing after "Change File" on a new version's copy (Rule
     11a): A1 of *Submission files*
 - **Owned by another feature**:
@@ -828,8 +902,8 @@ Left out of the scenarios above, by reason:
     *Identifiers*, scenarios 4 and 5)
   - the journal's Production notice (Side effects; *Production stage*,
     scenario 6)
-  - the "Dependent Files" list of an HTML galley (Fields, the galley
-    window; *Submission files*, scenario 5)
+  - a file added to the "Dependent Files" list, its row and its deletion
+    (Fields, the galley window; *Submission files*, scenario 5)
 
 ## Findings register
 
@@ -1459,44 +1533,60 @@ the "URN" plugin off on a new journal, the tab there with "Galleys" ticked
 td19.
 
 <a id="fn-s"></a>
-**s** — Scenario seeding. Scenarios 1, 5 and 6 run on the seeded
-journal, press and preprint server (`publicknowledge`, primary language
-English) with ready accounts, passwords as users.md gives them:
-`manager.maya` (scenarios 1 and 5, and scenario 6's control) and
-`author.alex` (scenario 6, the submitter; the seeded preprint server
-keeps the Author role's "Permit submission metadata edit." ticked, as
-installed). Scenarios 2, 3, 4, 7 and 8 run on their own scratch context
-from `POST scenarios/context`, with throwaway `users[]` (password: the
-username twice): `manager` and `author` everywhere, plus `layoutEditor`
-and `sectionEditor` (scenario 4, OJS) and `sectionEditor`, the
-Moderator (scenario 7, OPS). Scenarios 2 and 3 seed
-`context.supportedSubmissionLocales: ['en', 'fr_CA']` (Settings
-bullet 3); scenario 8 seeds
-`roles: {author: {permitMetadataEdit: false}}` (Settings bullet 4). Scratch submissions come from `POST
-scenarios/submission`: galleys from `galleys[]`, each
-`{label, locale, file}` or `{label, locale, urlRemote}`, `file` the app's fixture
-(`article.pdf`, `article.html` on OJS; `preprint.pdf`, `preprint.html`
-on OPS), scenario 3's "HTML" with `locale: 'fr_CA'` and "Remote" with
+**s** — Scenario seeding. Scenario 1 on a journal and scenario 5 run on
+the seeded journal and press (`publicknowledge`, primary language English)
+with the ready account `manager.maya` and scratch submissions of
+`author.alex`, passwords as users.md gives them. Scenario 1 on a preprint
+server and scenarios 2, 3, 4, 6, 7, 8 and 9 run on their own scratch
+context from `POST scenarios/context`, with throwaway `users[]` (password:
+the username twice): `manager` and `author` everywhere, plus `layoutEditor`
+and `sectionEditor` (scenario 4, OJS), `sectionEditor`, the Moderator
+(scenario 7, OPS), and one account with
+`roles: ['author', 'sectionEditor']` (scenario 9). Every scratch preprint server is seeded
+with a `sections[]` entry: one whose section stores no abstract word limit,
+the seeded server's own included, answers the workflow's first page,
+"Title & Abstract", with a server error, and its "Error" window covers the
+panel. The Author role of a scratch preprint server keeps "Permit
+submission metadata edit." ticked, as installed; scenario 8 seeds
+`roles: {author: {permitMetadataEdit: false}}` (Settings bullet 4).
+Scenarios 2 and 3 seed
+`context.supportedSubmissionLocales: ['en', 'fr_CA']` (Settings bullet 3).
+
+Scratch submissions come from `POST scenarios/submission`: galleys from
+`galleys[]`, each `{label, locale, file}` or `{label, locale, urlRemote}`,
+`file` the app's fixture (`article.pdf`, `article.html` on OJS;
+`preprint.pdf`, `preprint.html` on OPS), scenario 3's "HTML" with
+`locale: 'fr_CA'` and "Remote" with
 `urlRemote: 'https://example.org/paper'`; a published or posted version
 from `published: true`; the stage from `decisions` (scenario 1 on OJS
 `['sendExternalReview']`, scenario 4
-`['sendExternalReview', 'accept', 'sendToProduction']`; scenario 2 seeds none); assignments from
+`['sendExternalReview', 'accept', 'sendToProduction']`; scenarios 2 and 9
+seed none, so that scenario 9's first article stays clear of the "Error"
+window of *Workflow screen & stage access*, A12); assignments from
 `participants[]` with `canChangeMetadata` (`false` for scenario 4's
-Section Editor and for scenario 7's second and third preprints). Each
-seeded galley's file is uploaded as `admin`, so the Author's "Change
-File" in scenario 6 runs on the galley the Author adds on screen (OPS3),
-and seeded galleys hold the places 0, 1, 2 in the order given, so an edit
-does not move them (A7); a list with no saved order is made by adding the
-galleys on screen, and no scenario reads the order of one. No key sets a galley's URL Path
-(typed on screen) or makes a second version: scenario 3 uses "Create New
-Version". Scenario 5's monograph is a scratch submission of the seeded
-press, which has none; `galleys` on OMP is refused ("OMP has
-publication formats, not galleys"). The replacement file is the fixture
-`replacement.pdf`. Mail is read in the mail catcher (Mailpit,
-`http://127.0.0.1:8025`), scoped by the scratch context's addresses; a
-seeded submission's own emails never reach it. In the scenarios
-{number} is the submission's number and {username} the signed-in
-account's username.
+Section Editor, for scenario 7's second and third preprints, and for the
+`sectionEditor` entry that names scenario 9's second submission's own
+submitter). Each seeded galley's file is uploaded as `admin`, so the
+Author's "Change File" in scenario 6 runs on the galley the Author adds on
+screen and on the one the manager leaves without a file (OPS3), and
+scenario 9 reads the menu without pressing "Change File". Seeded galleys
+hold the places 0, 1, 2 in the order given, so an edit does not move them
+(A7); a list with no saved order is made by adding the galleys on screen,
+and no scenario reads the order of one. The URL Paths are typed on screen,
+and no key makes a second version: scenario 3 uses "Create New Version",
+after which an article published from Copyediting shows the "Copyediting"
+page until "Galleys" is opened. Scenario 6 posts its first preprint on
+screen, since a seeded posting leaves the Author's "Permissions" box
+ticked.
+
+Scenario 5's monograph is a scratch submission of the seeded press, which
+has none; `galleys` on OMP is refused ("OMP has publication formats, not
+galleys"). The replacement file is the fixture `replacement.pdf`; scenario
+3's `replacement.html` is no fixture, the test writes it. Mail is read in
+the mail catcher (Mailpit, `http://127.0.0.1:8025`), scoped by the scratch
+context's addresses; a seeded submission's own emails never reach it. In
+the scenarios {number} is the submission's number and {username} the
+signed-in account's username.
 
 <a id="fn-q1"></a>
 **q1** — Live-probed 2026-09-24 (Actors rows 2–3; Fields, Name), OJS:

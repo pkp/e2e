@@ -555,3 +555,14 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   them by name.
 - **Seed keys**: `doiCreationTime: 'immediate'` and `peerReview` in `enabledDoiTypes` answer 400; `doiVersioning` is accepted on a journal and a press
   too, where no screen has the field.
+- **`main`'s kept check scripts that open a workflow page by its address** use `publication_{id}_{page}` and record nothing past the
+  seed here, still ending with exit 0 (U44's and U46's builds lost an hour each to such reruns): run a scratch copy with the key
+  written `publication_{page}`, or drive the lines fresh from the start.
+- **The galley list** (`[data-cy="galley-manager"]`, `workflowMenuKey=publication_galleys`): a remote galley and one without a file
+  have no icon before the label, and no galley's menu has "More Information" (U46's spec, Fields).
+- **"Dependent Files" of a published version's galley** has no "Upload File": seed the galley unpublished, add the file, then publish
+  (U46's spec, Rule 10).
+- **Each version has its own copy of a galley's file**, its dependent files too, and "Create New Version" logs an upload for each (U46's
+  spec, Rule 11).
+- **A Moderator whose "Permissions" box is unticked** is refused on every version that is not posted, a later one included, and
+  "Unpost" does not give the Author the box back (U46's spec, Actors, OPS2).

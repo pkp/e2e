@@ -2384,9 +2384,9 @@ as `admin`, so the file's uploader and the log rows' user are `admin`, where a
 screen upload names the editor; everything else, the notification rows
 included, is what the screen leaves; on OPS the Author's "Change File" is
 refused on a file someone else uploaded, so it is always refused on a seeded
-galley (U46 OPS3). Seeded galleys, like by-hand ones, are all stored at
-position 0, so the page's order is loose until an order is saved (U46 A7). No
-key makes a second version: a test uses the header's "Create New Version". OMP
+galley (U46 OPS3). Seeded galleys hold a saved order;
+a list where no order was ever saved is made by adding the galleys on the
+screen (U46 A7). No key makes a second version: a test uses the header's "Create New Version". OMP
 answers 400: a press has publication formats, not galleys. Two more per-entry
 keys (OJS and OPS driven): `urlPath`, the window's "URL Path", refused as the
 window refuses it (letters, digits and single `.`, `-`, `_` between them; not
