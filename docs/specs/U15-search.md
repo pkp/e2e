@@ -62,8 +62,8 @@ shared. <sup>b</sup>
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | **Search box** (labelled "Search articles for", "Search preprints for" on a server: the label shows above the box and a screen reader reads it out; the box carries no hint text) | No | The words to look for. Left empty, or holding only spaces, the page behaves as Rule 5 says. Reloaded with results, the box still holds the words searched. |
-| **Advanced filters › Published After** (three selects labelled "Year", "Month", "Day", each starting blank) | No | Keeps only articles published on or after the chosen day; where the site's time zone (Settings that modify behavior; UTC on the test installs) is east of UTC, on or after the day before it ⚠ [A18](#a18) (Rule 9). The Year list follows the publication dates entered on the journal's articles, published or not (Rule 9) ⚠ [A15](#a15). The Month list reads "Jan" to "Dec" in English on a French page too ⚠ [A24](#a24). All three parts must be chosen: a Year with one or no other part is ignored, and the selects show an earlier date ⚠ [A1](#a1); a Month or Day without a Year is ignored and the selects go blank. The Day list offers 1 to 31 for every month; a day the month lacks rolls over: 31 September is applied as 1 October ⚠ [A14](#a14). {OJS OPS} |
-| **Advanced filters › Published Before** (the same three selects) | No | Keeps only articles published before the chosen day, not on it ⚠ [A2](#a2), and where the site's time zone is east of UTC (Settings that modify behavior) not the day before it either ⚠ [A18](#a18). Same Year list ⚠ [A15](#a15) and Month list ⚠ [A24](#a24), same all-three-parts rule ⚠ [A1](#a1) and same handling of an impossible day ⚠ [A14](#a14). {OJS OPS} |
+| **Advanced filters › Published After** (three selects labelled "Year", "Month", "Day", each starting blank) | No | Keeps only articles published on or after the chosen day; where the site's time zone (Settings that modify behavior; UTC on the test installs) is east of UTC, on or after the day before it ⚠ [A18](#a18) (Rule 9). The Year list follows the publication dates entered on the journal's articles, published or not (Rule 9) ⚠ [A15](#a15). The Month list reads "Jan" to "Dec", in the language of the page ("janv." to "déc." in French). All three parts must be chosen: a Year with one or no other part is ignored, and the selects show an earlier date ⚠ [A1](#a1); a Month or Day without a Year is ignored and the selects go blank. The Day list offers 1 to 31 for every month; a day the month lacks rolls over: 31 September is applied as 1 October ⚠ [A14](#a14). {OJS OPS} |
+| **Advanced filters › Published Before** (the same three selects) | No | Keeps only articles published before the chosen day, not on it ⚠ [A2](#a2), and where the site's time zone is east of UTC (Settings that modify behavior) not the day before it either ⚠ [A18](#a18). Same Year list ⚠ [A15](#a15) and Month list, same all-three-parts rule ⚠ [A1](#a1) and same handling of an impossible day ⚠ [A14](#a14). {OJS OPS} |
 | **Advanced filters › By Journal** (a select, first entry blank) | No | On the site-wide Search page of a journal site only (Rule 10): limits the results to one journal, but only on the first page of results, and the select shows blank again after every search [OJS2](#ojs2). Inside a journal the select is absent, and a press or preprint server site never shows one ⚠ [A10](#a10). {OJS} |
 | **"Search"** button | — | Runs the search with the box and filters as they stand. |
 | Press: **search box** (labelled "Search Query" above it) and **"Search"** button, at the foot of the Search page | No | The press's Search page carries only these two controls, under the results, and no Advanced filters [OMP2](#omp2). |
@@ -894,7 +894,6 @@ Left out of the scenarios above, by reason:
   - A14 (a day the month lacks applied as the next month's date; Rule 9)
   - A15 (the Year lists following the dates on unpublished articles and
     on every version, and on the site-wide page every journal's; Rule 9)
-  - A24 (the Month lists in English on a French page; Fields)
   - A18 (both date filters working from the day before the chosen day on
     a site whose time zone is east of UTC; Rule 9, Settings)
   - A10 (a press or server site's site-wide page: no picker, no name under
@@ -972,7 +971,6 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A18](#a18) | On a site east of UTC, the Search page's "Published After" and "Published Before" apply the day before the chosen date | 🐞 | medium | issues (claude), 2026-10-15 — re-verified |
 | [A19](#a19) | An article, book or preprint imported already published with Native XML is never found by search | 🐞 | medium | issues (claude), 2026-12-07 — re-verified |
 | [A22](#a22) | A contributor who has a Preferred Public Name is no longer found by their given or family name | 🐞 | user-visible | — |
-| [A24](#a24) | The Month lists of both date filters read "Jan" to "Dec" in English on a French page | 🐞 | minor | — |
 | [OJS1](#ojs1) | Screen readers hear a raw code, or "Found one item.", when a search finds several items | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OJS2](#ojs2) | On the site-wide Search page, "By Journal" limits the first page only and never shows as chosen | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [OJS4](#ojs4) | Rebuilding one journal's search index by its path leaves Search empty on every other journal until a full rebuild | 🐞 | medium | — |
@@ -1332,13 +1330,6 @@ Lean: yes (🐞): it worked on 3.5 and was lost in the 2025 search
 rewrite, which reads as decay rather than a choice.
 Since: 2025-08 (about a year). Basis: probe, 2026-12-18. <sup>f-a23</sup>
 
-<a id="a24"></a>
-**A24 — The Month lists of both date filters stay in English** · 🐞 · minor.
-A reader who uses a journal or server in French gets a French Search form
-("Rechercher", "Filtres avancés"), but the Month lists under both date
-filters read "Jan" to "Dec" in English. The filter itself works.
-Basis: probe, 2026-12-31. <sup>f-a24</sup>
-
 ### OJS
 
 <a id="ojs1"></a>
@@ -1511,6 +1502,9 @@ Basis: probe, 2026-12-15. <sup>f-ops4</sup>
 
 <a id="a21"></a>
 **A21 — Every Search page and every category page shows an empty error page** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14063).
+
+<a id="a24"></a>
+**A24 — The Month lists of both date filters stay in English** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14152, for pkp/pkp-lib#9776).
 
 ---
 
@@ -2694,14 +2688,6 @@ and the subject each listed the item on OJS and OPS, the keyword on OMP
 (no subject was seeded on 3.5's press); the section's or series' name
 gave "No Results" ("No titles were found…" on OMP) on all three, as on
 `main`.
-
-<a id="fn-f-a24"></a>
-**f-a24** — `PKPTemplateManager::smartyHtmlSelectDateA11y()` builds the
-names with PHP's `date('M')`, so no translation can reach them.
-Live-probed 2026-12-31, OJS and OPS, two runs (note a's script, part
-`months`), the site read in French (Canada), no other language driven:
-the form read "Filtres avancés", "De", "À" and "Mois", and both Month
-lists "Jan" to "Dec", before and after a search.
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — fn-g: `templates/frontend/pages/search.tpl` passes `count`

@@ -24,7 +24,8 @@
  * - A9 ❓: S10 reads "Paper Tides" as the scenario says.
  * - A10 🐞, A11 🐞, A23 🐞: no `jats` ListRecords, no unpublish with DRIVER
  *   on, no member without a galley.
- * - A12 🐞, A15 🐞: MARC records are read by field values; 008 never.
+ * - A12 🐞, A38 🐞: MARC records are read by field values; 008 by its
+ *   date and year alone.
  * - A13 🐞, A21 ❓: nothing is read in French.
  * - A17 🐞, A18 🐞, OMP*, OPS*: the press's and the preprint server's, in those suites.
  * - A19 🐞: no section is deleted.
@@ -1011,6 +1012,10 @@ test.describe('OAI-PMH', () => {
         const marc = parseMarc(String(marcRecord && marcRecord.metadata));
         const f = (tag_) => marcValues(marc, tag_);
         expect(f('042')).toEqual([['dc']]);
+        // 008: today as six digits, then the year; the rest of it is A38.
+        const date008 = new RegExp(`^"?${today.slice(2).replace(/-/g, '')} ${today.slice(0, 4)} `);
+        expect(f('008')).toHaveLength(1);
+        expect(f('008')[0][0]).toMatch(date008);
         expect(f('100')).toEqual([['Author, Ada']]);
         expect(f('245')).toEqual([['Tidal Patterns']]);
         expect(f('245').flat().join(' ')).not.toContain('A Study');
@@ -1025,12 +1030,13 @@ test.describe('OAI-PMH', () => {
         expect(f('773')).toEqual([['Sea Letters;', 'Vol. 1 No. 2 (2026), e0142']]);
         expect(f('856')).toEqual([['application/pdf'], [articlePage]]);
 
-        // `oai_marc`: the same fields with the same values (008 not read, A15).
+        // `oai_marc`: the same fields with the same values (008 by its date).
         const oaiMarcRecord = recordOf(await oai.getRecord(tidalId, 'oai_marc'), tidalId);
         const oaiMarc = parseMarc(String(oaiMarcRecord && oaiMarcRecord.metadata));
         const byValue = (fields) => fields.filter((x) => x.tag !== '008').map((x) => [x.tag, x.subfields.map((s) => s.value)]);
         expect(byValue(oaiMarc)).toEqual(byValue(marc));
         expect(byValue(marc).length).toBeGreaterThan(10);
+        expect(marcValues(oaiMarc, '008')[0][0]).toMatch(date008);
 
         // In no issue: 773 without the issue, 260 without a date (Rule 12).
         const looseRecord = recordOf(await oai.getRecord(looseId, 'marcxml'), looseId);

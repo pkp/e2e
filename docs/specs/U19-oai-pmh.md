@@ -186,7 +186,7 @@ By MARC field number: <sup>g</sup>
 
 | Field | Content |
 |-------|---------|
-| 008 | the publication date, meant as "260926 2026", written "%26%09%26 %2026" ⚠ [A15](#a15); then "eng", whatever the article's language <sup>g</sup> <sup>q14</sup> |
+| 008 | the publication date as six digits, then the year ("260926 2026"), then "eng" whatever the article's language, all of it between quotation marks ⚠ [A38](#a38) <sup>g</sup> <sup>q14</sup> |
 | 022 | the online ISSN and the print ISSN, one field each <sup>g</sup> <sup>q14</sup> |
 | 024 | the version's DOI (`marcxml` only) <sup>g</sup> <sup>q14</sup> |
 | 042 | "dc" <sup>g</sup> <sup>q14</sup> |
@@ -1259,8 +1259,9 @@ footnote. <sup>s</sup>
      moon."; 546 "eng"; 653 "Marine Science", then "Oceanography"; 655
      "Research Article"; 773 "Sea Letters;" then "Vol. 1 No. 2 (2026),
      e0142"; 856 "application/pdf" and the article page's address (Rule
-     12; the table "The MARC records"). Field 008 is not read
-     [A15](#a15).
+     12; the table "The MARC records"). Field 008 holds
+     today as six digits, then the year ("260926 2026" on 26 September
+     2026); the rest of it is [A38](#a38), neither a pass nor a fail here.
    - **`oai_marc`**: the same request with `metadataPrefix=oai_marc`
      carries the same fields with the same values (the table "The MARC
      records").
@@ -1479,11 +1480,6 @@ Left out of the scenarios above, by reason:
     a journal's `marcxml` and `oai_marc` records valid for the schemas they
     name, with field 773, the issue date, the affiliation and the ISSN where
     a reader looks for them {OJS} (once fixed) [report 2026-10-01]
-  - the guard for A15 (issue report
-    `docs/issues/U19-A15-oai-marc-008-date-percent-signs.md`): a journal's
-    MARC field 008 carrying the publication date as six digits, the year
-    and the article's own language in both MARC formats, with no
-    quotation marks {OJS} (once fixed) [report 2026-10-01]
   - the guard for A19 (issue report
     `docs/issues/U19-A19-oai-deleted-section-set-lists-nothing.md`): the set
     of a section whose "Abbreviation" was changed, or that was deleted,
@@ -1601,10 +1597,10 @@ Left out of the scenarios above, by reason:
     "Resume"; Rule 13)
   - A5 (the browser view of one record's formats; the table of the
     answer's parts)
-  - A6, A8, A12, A14, A15 ("Supporting Agencies", "Rights" and "Source"
+  - A6, A8, A12, A14, A38 ("Supporting Agencies", "Rights" and "Source"
     reaching no record; the source line's empty part; the MARC schemas;
-    a galley's language code; field 008; the Dublin Core and MARC
-    tables; scenario 8 passes A15)
+    a galley's language code; field 008's language and quotation
+    marks; the Dublin Core and MARC tables; scenario 8 passes A38)
   - A7 {OJS} ("Peer-reviewed Article" only for a section never saved in
     its window; the Dublin Core table)
   - A10 {OJS} (one refused article emptying a whole `jats` list; Rule
@@ -1685,7 +1681,6 @@ the team settles them on spec review.
 | [A11](#a11) | An article in no issue, once unpublished, has no deleted record in the journal's `driver` OAI set {OJS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A12](#a12) | A journal's MARC records in OAI-PMH do not follow the schemas they name, and software reading them misses the journal, the issue date, the ISSN or the affiliations {OJS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A13](#a13) | A journal's MARC records read in French carry an untranslated key in place of the version's name {OJS} | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
-| [A15](#a15) | A journal's MARC records in OAI-PMH write the publication date in field 008 with "%" signs ("%26%09%30 %2026") {OJS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A17](#a17) | OAI-PMH GetRecord answers a malformed identifier with a record, not "Identifier is not in a valid format" {OMP OPS} | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A18](#a18) | A press's or preprint server's OAI record carries a datestamp from before it was published, and no edit, new version or second publish moves it {OMP OPS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A19](#a19) | An OAI set left behind by a changed section abbreviation or series path, or by a deleted section or series, is listed but lists nothing | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
@@ -1700,6 +1695,7 @@ the team settles them on spec review.
 | [A35](#a35) | A journal article's OAI datestamp stays when a contributor is added, edited or deleted, or a galley is deleted {OJS} | 🐞 | user-visible | — |
 | [A36](#a36) | On a journal with two languages, an unpublished article's deleted record is missing from its section's OAI set in the other language {OJS OPS} | 🐞 | user-visible | — |
 | [A37](#a37) | Deleting an issue takes its articles out of the `driver` OAI set with no deleted record {OJS} | 🐞 | user-visible | — |
+| [A38](#a38) | A journal's MARC records say "eng" in field 008 whatever the article's language, and `marcxml` sends the field's quotation marks {OJS} | 🐞 | minor | — |
 | [OMP6](#omp6) | A press's OAI-PMH set list names every series that has no prefix with a leading space | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OMP8](#omp8) | A published book returned to the workflow leaves the press's OAI records with no deleted record | 🐞 | minor | — |
 | [OMP10](#omp10) | A press's format can leave the OAI records with no deleted record, or lose the one it had | 🐞 | user-visible | — |
@@ -1893,24 +1889,6 @@ A harvester that matches language tags does not recognise "fr_CA".
 Question: should "Language" carry a language tag ("fr-CA") instead?
 Lean: 🐞; the record already writes the tag everywhere else.
 Basis: probe, 2026-09-26. <sup>f-a14</sup>
-
-<a id="a15"></a>
-**A15 — A journal's MARC records in OAI-PMH write the publication date in field 008 with "%" signs ("%26%09%30 %2026")** {OJS} · 🐞 · medium.
-A harvester reading MARC field 008 of a journal's article expects the
-article's publication date as six digits, then the publication year,
-such as "260930 2026" for 30 September 2026. Every `oai_marc` and
-`marcxml` record carries "%26%09%30 %2026" in its place. On a server
-whose time zone is east of UTC the day is also the one before:
-"%26%09%29 %2026". Field 008 is read by position, and the four "%" signs
-move everything after them. Software that takes the field by position
-gets, without any error, "%26%09" as the date, "30 %" as the year and
-blanks as the language code. In `marcxml` the quotation marks around the
-value are characters of the field too, so everything stands one place
-further on. The field also says "eng" whatever the article's language,
-where field 546 of the same record has the right one. The same record in
-Dublin Core carries the date correctly.
-Basis: probe, 2027-01-01. <sup>f-a15</sup>
-Report: refresh owed — driven 2027-01-01 (OJS): the Summary and the Cause give the positions without saying that in `marcxml` they are counted after a quotation mark that belongs to the field, so each is one further on there (only "Not covered here" names the marks); and nothing says that "eng" is typed in both templates (`plugins/oaiMetadataFormats/marc/templates/record.tpl`, `plugins/oaiMetadataFormats/marcxml/templates/record.tpl`), so an article in French reads "eng" in 008 and "fre" in 546, and both the Expected ("then the language code") and the proposed fix leave it so (2027-01-01)
 
 <a id="a17"></a>
 **A17 — OAI-PMH GetRecord answers a malformed identifier with a record, not "Identifier is not in a valid format"** {OMP OPS} · 🐞 · low.
@@ -2172,6 +2150,17 @@ is unpublished, stays in the set as deleted. The journal's own list
 carries the deleted records.
 Basis: probe, 2027-01-01. <sup>f-a37</sup>
 
+<a id="a38"></a>
+**A38 — A journal's MARC records say "eng" in field 008 whatever the article's language, and `marcxml` sends the field's quotation marks** {OJS} · 🐞 · minor.
+Field 008 of a journal's MARC record ends in a language code. It reads
+"eng" for an article in any language, while field 546 of the same record
+names the right one, such as "fre" for an article in French. The field's
+value also stands between quotation marks. In `marcxml` they are part of
+the field, which is read by position, so everything in it is one place
+further on than a reader of the format looks for it.
+Basis: probe + code, 2026-12-31. <sup>f-a38</sup>
+
+
 ### OMP
 
 <a id="omp1"></a>
@@ -2351,6 +2340,9 @@ Since: 2026-06-09 · Basis: probe, 2026-10-03. <sup>f-ops5</sup>
 <a id="omp5"></a>
 **OMP5 — An address with no press answers as the whole site** · ✅ · retired. Overturned: not a bug.
 
+<a id="a15"></a>
+**A15 — A journal's MARC records in OAI-PMH write the publication date in field 008 with "%" signs ("%26%09%30 %2026")** {OJS} · ✅ · retired. Fixed upstream (pkp/ojs#6350, for pkp/pkp-lib#9776).
+
 ---
 
 <a id="footnotes"></a>
@@ -2377,7 +2369,7 @@ Code read 2026-09-26 at the checkouts: ojs `71bb244152` (the working tree) and `
 **f** — Dublin Core: `PKPOAIMetadataFormat_DC::toXml()` extracts `Dc11Schema` metadata through each app's adapter and writes one element per statement, `xml:lang` from the locale (`_` turned into `-`). OJS `plugins/metadata/dc11/filter/Dc11SchemaArticleAdapter::extractMetadataFromDataObject()` (at `d9b567efec`): `dc:title` `getFullTitles()` (title, ": ", subtitle; `PKPString::concatTitleFields`); `dc:creator` `getFullNames(false, true)` ("Family, Given") per author; `dc:subject` keywords then subjects, `pluck('name')`; `dc:description` the abstract (`stripAssocArray` strips tags); `dc:publisher` `publisherInstitution` else the journal's names; `dc:contributor` from `publication.sponsor` split on ";" (no such property in `schemas/publication.json`, A6); `dc:date` `datePublished` else the issue's; `dc:type` "info:eu-repo/semantics/article", the section's `identifyType` or `metadata.pkp.peerReviewed` "Peer-reviewed Article" under `Locale::getLocale()` (the default only while the stored value is null; a section saved in its window stores an empty string, A7), the publication `type`, "info:eu-repo/semantics/publishedVersion"; `dc:format` each galley's `getFileType()`; `dc:identifier` the `article/view/{bestId}` URL when `publishingMode != PUBLISHING_MODE_NONE` (or `IssueAction::subscribedUser()` of the request's user, null on OAI), then stored pub-ids (`pubIds` plugins plus `doi` when `areDoisEnabled()`; a "Publisher ID" stored as `pub-id::publisher-id` is not among them, and a DOI exists only once the journal has a "DOI Prefix"); `dc:source` "{journal name}; {issue identification}" plus "; {pages ?: articleNumber}" per locale, then the ISSNs and the issue's pub-ids; `dc:language` the galleys' `locale` as stored, such as `fr_CA` (A14), and the publication's `locale`, unique; `dc:relation` each galley's `article/view/{bestId}/{galleyBestId}` URL (same condition), galley pub-ids, the previous version (note r); `dc:coverage`; `dc:rights` `submission.copyrightStatement` "Copyright (c) {$copyrightYear} {$copyrightHolder}" when both are set, and `licenseUrl`. OPS `Dc11SchemaPreprintAdapter`: the same title, creators, subjects, description, publisher, contributor, date; `dc:type` "info:eu-repo/semantics/preprint" and "info:eu-repo/semantics/draft" only; `dc:identifier` the `preprint/view` URL always; relations when `publishingMode != NONE` (OPS stores no mode, U51 OPS1); no `dc:source`; `addLocalizedElements(…, array $localizedValues)` receives the raw abstract (OPS2). OMP `Dc11SchemaPublicationFormatAdapter`: `dc:publisher` `publisher` else the press's names; `dc:contributor` from `$monograph->getData('sponsor')` (a submission property that does not exist); `dc:type` `rt.metadata.pkp.dctype` "Book" (OMP `locale/en/locale.po`; no French text, A13) under `Locale::getLocale()` plus `type`; `dc:format` the ONIX List 150 name of the format's `entryKey`, which ends with the code, such as "(DA)"; `dc:identifier` `catalog/book/{urlPath ?? id}`, the format's pub-ids, its DOI, its identification codes; `dc:relation` the publication's pub-ids and DOI, each format file's `catalog/view/{book}/{format}/{file}`, the previous version; `dc:source` "{press name}; " plus "; {pages}"; `dc:language` `LocaleConversion::getIso3FromLocale()`; `dc:rights` the format's sales rights (`getNameForONIXCode()`); its `addLocalizedElements(…, array …)` writes empty values too and receives the raw abstract (OMP4). Publishing mode none: `Journal::PUBLISHING_MODE_NONE` (2), U51 Rule 4. "Pages" is `IssueEntryForm` `pages` ("Pages", `editor.issues.pages`); "Article Number" `submission.articleNumber`. Live-probed 2026-09-26 (the Dublin Core table; Rules 11, 11a; Settings bullets 7, 11–13): note q13.
 
 <a id="fn-g"></a>
-**g** — MARC: `OAIMetadataFormat_MARC::toXml()` / `OAIMetadataFormat_MARC21::toXml()` assign the journal, article, current publication, issue, section, `versionString` (`Repo::publication()->getVersionString()`), `versionRelation` (780, indicator 2, `$i` the previous version's string, `$o` its DOI or `article/view/{id}/version/{publicationId}`), `versionSummaryOfChanges`, `subject` (disciplines then subjects in the publication's locale, else the journal's primary locale, `pluck('name')`: pkp/ojs#5799, `3650bd2127` and `8835b97a5e`, issue pkp/pkp-lib#13280; before, each printed "Array"), `abstract` (`PKPString::html2text`), `language` (`get3LetterIsoFromLocale`), and, at `d9b567efec` (ojs `7c3d13bdb6`, pkp/ojs#5825, issue pkp/pkp-lib#12609, 2026-09-15; not in the working tree `71bb244152`), `relatedParts` = `implode(', ', array_filter([issue identification, pages ?: articleNumber]))`. Templates `marc/templates/record.tpl` (`oai_marc`, `varfield`/`subfield label`) and `marcxml/templates/record.tpl` (MARC21 slim `datafield tag`/`subfield code`): 008 `datePublished|date_format:"%y%m%d %Y"` inside literal quotes; 022 `ind1="#"`; 024 DOI (`marcxml` only); 251, 500, 780; 042 "dc"; 245 `getLocalizedTitle($journal->getPrimaryLocale())`; 100 when one author else 720, `getFullName(false, true, $publicationLocale)`, affiliations `<subfield code="u">` (ROR else name), URL and verified ORCID as `0`; 653; 520; 260 `$b` publisher, 260 `$c` issue `getDatePublished()` written `<dataField …>` in `marcxml`; 655 `identifyType`; 856 `q` file types and `u` the article URL; 773 written `<datafield id="773" i1="0" i2=" ">` with `<subfield label="t">`/`label="g"` in `marcxml` too; 546; 500 coverage; 540 copyright. A12's departures are the 773 `id`/`i1`/`label` attributes, the `dataField` element name and the `#` indicator of 022 and 024 (MARC21slim's indicator pattern is `[\da-z ]{1}`), and in `oai_marc` the affiliations' `code="u"` and 022's `label="$a"`. 008's `date_format:"%y%m%d %Y"` keeps its `%` signs (A15); 251 and 780 `$i` print `publication.versionStage.display`, which has no French text (A13). Live-probed 2026-09-26 (the MARC table; Rule 12): notes q4, q14.
+**g** — MARC: `OAIMetadataFormat_MARC::toXml()` / `OAIMetadataFormat_MARC21::toXml()` assign the journal, article, current publication, issue, section, `versionString` (`Repo::publication()->getVersionString()`), `versionRelation` (780, indicator 2, `$i` the previous version's string, `$o` its DOI or `article/view/{id}/version/{publicationId}`), `versionSummaryOfChanges`, `subject` (disciplines then subjects in the publication's locale, else the journal's primary locale, `pluck('name')`: pkp/ojs#5799, `3650bd2127` and `8835b97a5e`, issue pkp/pkp-lib#13280; before, each printed "Array"), `abstract` (`PKPString::html2text`), `language` (`get3LetterIsoFromLocale`), and, at `d9b567efec` (ojs `7c3d13bdb6`, pkp/ojs#5825, issue pkp/pkp-lib#12609, 2026-09-15; not in the working tree `71bb244152`), `relatedParts` = `implode(', ', array_filter([issue identification, pages ?: articleNumber]))`. Templates `marc/templates/record.tpl` (`oai_marc`, `varfield`/`subfield label`) and `marcxml/templates/record.tpl` (MARC21 slim `datafield tag`/`subfield code`): 008 `datePublished|date_format:"ymd Y"` inside literal quotes; 022 `ind1="#"`; 024 DOI (`marcxml` only); 251, 500, 780; 042 "dc"; 245 `getLocalizedTitle($journal->getPrimaryLocale())`; 100 when one author else 720, `getFullName(false, true, $publicationLocale)`, affiliations `<subfield code="u">` (ROR else name), URL and verified ORCID as `0`; 653; 520; 260 `$b` publisher, 260 `$c` issue `getDatePublished()` written `<dataField …>` in `marcxml`; 655 `identifyType`; 856 `q` file types and `u` the article URL; 773 written `<datafield id="773" i1="0" i2=" ">` with `<subfield label="t">`/`label="g"` in `marcxml` too; 546; 500 coverage; 540 copyright. A12's departures are the 773 `id`/`i1`/`label` attributes, the `dataField` element name and the `#` indicator of 022 and 024 (MARC21slim's indicator pattern is `[\da-z ]{1}`), and in `oai_marc` the affiliations' `code="u"` and 022's `label="$a"`. 008 types "eng" and its quotation marks in the template (A34); 251 and 780 `$i` print `publication.versionStage.display`, which has no French text (A13). Live-probed 2026-09-26 (the MARC table; Rule 12): notes q4, q14.
 
 <a id="fn-h"></a>
 **h** — JATS: `OAIMetadataFormatPlugin_JATS` ("JATS Metadata Format", `plugins.oaiMetadata.jats.displayName`; description "Structures metadata in a way that is consistent with the JATS XML format.") overrides `getCanEnable()`/`getCanDisable()` (true) and `getEnabled()`/`setEnabled()` on its own `enabled` setting for the request's context (the site's when there is none); `getActions()` adds `settings` ("Settings") only while enabled; `manage()` `verb=settings` runs `OAIJatsSettingsForm` (template `settingsForm.tpl`: `plugins.oaiMetadataFormats.oaiJats.description`, heading `…oaiJats.settings` "Settings", checkbox `forceJatsTemplate` "Ignore uploaded JATS XML documents", `fbvFormButtons`, `common.requiredField`), saving with `createTrivialNotification()` ("Your changes have been saved."). Prefix `jats`, schema `https://jats.nlm.nih.gov/publishing/0.4/xsd/JATS-journalpublishing0.xsd`. `OAIMetadataFormat_JATS::toXml()`: for an article in an issue, `IssueAction::subscriptionRequired()` without pre-publication access or a subscribed domain → `$oaiDao->oai->error('cannotDisseminateFormat', 'Cannot disseminate format (unauthenticated access to JATS XML not allowed)')` then `exit()` (A10); `findJats()` → null → the same with "(JATS XML not available)"; `_mungeMetadata()` sets `xml:lang` (`LocaleConversion::toBcp47`), `specific-use="eps-0.1"`, a `pub-date date-type="collection"` year (the issue's shown year, else its publication year, else the version's) and removes `//email[parent::contrib or parent::corresp]` without pre-publication access (`allowedIssuePrePublicationAccess($journal, $request->getUser())`), which a signed-in Journal Manager or Section Editor has, since the page reads the session (note b); a Reader and a harvester have none. `findJats()`: unless `forceJatsTemplate`, an XML galley file (`application/xml`, `text/xml`, of a non-dependent genre) is the uploaded candidate; the `OAIMetadataFormat_JATS::findJats` hook of the "JATS Template Plugin" (`JatsTemplatePlugin::callbackFindJats()`, registered only while that plugin is enabled, U48 note u) generates the document (`Article::convertOAIToXml()`) when no candidate is left after the first is taken; `mergeJatsContent()` replaces the generated `<body>` and `<back>` with the candidate's. More than one candidate leaves one in the list and no document (the "not available" refusal). With no XML galley, `findJats()` takes its candidates from the submission's production-ready files (`SUBMISSION_FILE_PRODUCTION_READY`) of the same two types. A file on the "JATS XML" page is not a candidate. Live-probed 2026-09-26 (the JATS record; the window; Rules 21, 21a, 21b, 22; Settings bullets 2–4): notes q3, q5.
@@ -2461,7 +2453,7 @@ Code read 2026-09-26 at the checkouts: ojs `71bb244152` (the working tree) and `
 **q13** — Live-probed 2026-09-26 (the Dublin Core table; Rules 11, 11a; A6, A7, A8, A14), all three apps, on an item with a title and subtitle in English and French, two contributors, keywords "tides" and "moon", a subject, a discipline, a supporting agency, an abstract with bold and italic, a PDF galley and "Coverage" "Pacific": every row as the table gives it, each language once with `xml:lang` "en" or "fr-CA"; no "Array"; the discipline not in the Dublin Core record; no "Supporting Agencies", "Rights" or "Source" words in any record. "Publisher": the journal's name in both languages until "Publisher" was typed on "Masthead", then that alone; OMP the "Press Publisher Name". "Resource Type": OJS "Peer-reviewed Article" only for a section never saved in its window, the typed "Identify items…" words, the version's "Type"; OMP "Book" and the "Type"; OPS the two eu-repo words. OMP "Format" "Digital (on physical carrier) (DA)". OJS: a "Publisher ID" saved on the Metadata page was not written. "Source" "{journal}; Vol. 1 No. 2 (2026); e0142", "Pages" "15-20" winning over the "Article Number", "{journal}; " for an article in no issue. "Language" "en", and "fr_CA" for a French galley (OJS, OPS); OMP "eng". "Rights Management" the copyright line and, once a license was saved, its address; OMP the format's sales rights. On a journal set to "OJS will not be used to publish the journal's contents online.", only the DOIs stayed under "Resource Identifier" and "Relation".
 
 <a id="fn-q14"></a>
-**q14** — Live-probed 2026-09-26 (the MARC table; Rule 12; A12, A15), OJS: both formats carry the same fields and 042 "dc"; 008 read "%26%09%26 %2026" in every record; 022 the two ISSNs; 024 the DOI in `marcxml` only; 251 "Version of Record 1.0"; 500 the "Summary of Changes (Amendment Notice)" as `<p>…</p>`; 780 the previous version by its address, and none while only a minor version followed the first; 245 the title without the subtitle; one contributor under 100, two under 720, with the affiliation's name or ROR address, the URL and a verified ORCID iD (an unverified one not written); 653 the discipline then the subject; 260 the publisher and, in an issue, the issue's date; 655 the section's typed words; 856 the file type and the article page; 773 "Vol. 1 No. 2 (2026), e0142" and "…, 15-20"; an article in no issue has no issue part in 773 and no date in 260. OMP and OPS refuse both formats.
+**q14** — Live-probed 2026-09-26 (the MARC table; Rule 12; A12, A15, since retired), OJS: both formats carry the same fields and 042 "dc"; 008 holds the date since pkp/ojs#6350 (read 2026-12-31 at the PR head `8bc3355486`, before its merge: "261229 2026" for an article published 29 December 2026); 022 the two ISSNs; 024 the DOI in `marcxml` only; 251 "Version of Record 1.0"; 500 the "Summary of Changes (Amendment Notice)" as `<p>…</p>`; 780 the previous version by its address, and none while only a minor version followed the first; 245 the title without the subtitle; one contributor under 100, two under 720, with the affiliation's name or ROR address, the URL and a verified ORCID iD (an unverified one not written); 653 the discipline then the subject; 260 the publisher and, in an issue, the issue's date; 655 the section's typed words; 856 the file type and the article page; 773 "Vol. 1 No. 2 (2026), e0142" and "…, 15-20"; an article in no issue has no issue part in 773 and no date in 260. OMP and OPS refuse both formats.
 
 <a id="fn-q15"></a>
 **q15** — Live-probed 2026-09-26 (Rule 13; Errors; A4), all three apps: `resumptionToken=abc` answered "The requested resumptionToken is invalid or has expired", and beside `metadataPrefix` "metadataPrefix is an illegal parameter". ListRecords paged by 100 (OJS: 513 records in 6 parts), ListIdentifiers by 500, ListSets by 100; each token answered the next part alone, the last part's token was empty, and its page still read "There are more results." with a "Resume" that answered the error; `expirationDate` was 24 hours after the response. Every refusal of the table was followed by an ordinary answer to the next request.
@@ -2543,10 +2535,6 @@ Issue report: [pkp-e2e#228](https://github.com/pkp/e2e/issues/228) ([docs/issues
 <a id="fn-f-a14"></a>
 **f-a14** — Live-probed 2026-09-26, OJS and OPS: an article with the galleys "PDF" (en) and "PDF FR" (fr_CA) read "Language" "en" and "fr_CA", and its French values `xml:lang="fr-CA"`. Code: note f (`dc:language` the galleys' stored `locale`; `xml:lang` turns `_` into `-`).
 
-<a id="fn-f-a15"></a>
-**f-a15** — Live-probed 2026-09-26, OJS: every `oai_marc` and `marcxml` record read `"%26%09%26 %2026                        eng  "`, quotes included. Code: note g (`datePublished|date_format:"%y%m%d %Y"`; the `%` signs are printed as they stand). Live-probed 2027-01-01 (note q23), OJS: an article in French read "eng" in field 008 too, in both formats, where its field 546 read "fre"; the value in `marcxml` starts and ends with a quotation mark. Code: note g; "eng" is typed in both templates.
-Issue report: [pkp-e2e#306](https://github.com/pkp/e2e/issues/306) ([docs/issues/U19-A15-oai-marc-008-date-percent-signs.md](../issues/U19-A15-oai-marc-008-date-percent-signs.md)).
-
 <a id="fn-f-a17"></a>
 **f-a17** — Live-probed 2026-09-26: note q16. Code: note e (OMP and OPS accept any identifier containing their start and cast the rest with `(int)`).
 Issue report: [pkp-e2e#290](https://github.com/pkp/e2e/issues/290) ([docs/issues/U19-A17-oai-malformed-identifier-answers-record.md](../issues/U19-A17-oai-malformed-identifier-answers-record.md)).
@@ -2605,6 +2593,9 @@ Issue report (the contributor's case, pkp/pkp-lib#13074; the galley's is not in 
 
 <a id="fn-f-a37"></a>
 **f-a37** — Live-probed 2027-01-01 (note q23), OJS: the issue's "Delete" answered 200; GetRecord and the journal's list gave its article's deleted record with no `driver` in the header, and `set=driver` left it out. An article unpublished from its issue, and one whose issue got "Unpublish Issue", stayed as deleted members, also once that issue was deleted. The server log had "Plugin APP\plugins\generic\driver\DRIVERPlugin failed to handle the hook ArticleTombstoneManager::insertArticleTombstone", a TypeError: `APP\issue\Repository::get()` was given null for its `int $id`. No crash word: the request itself succeeds. Code: note i (`isDRIVERArticle()`); the same call is behind A11, so one fix may close both.
+
+<a id="fn-f-a38"></a>
+**f-a38** — Read 2026-12-31 on OJS `main` at the PR head `8bc3355486` (pkp/ojs#6350), before its merge: both formats sent `"261229 2026                        eng  "`, quotation marks included, for two articles in English. "eng" is typed in `plugins/oaiMetadataFormats/marc/templates/record.tpl` and `marcxml/templates/record.tpl`; an article in French read "eng" in 008 beside 546 "fre" on `main` (live-probed 2027-01-01, note q23) and on `stable-3_5_0` (2026-12-28).
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — Live-probed 2026-09-26: note q7; a format set "Not Available" in its "Format Availability" window left the list and its GetRecord answered "No matching identifier in this repository"; "Available" again brought it back. Code: note e (`publication_formats`, `pf.is_available = 1`); the OMP Dublin Core adapter works on a publication format (note f).

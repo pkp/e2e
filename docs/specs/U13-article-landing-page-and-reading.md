@@ -3962,9 +3962,9 @@ date and the day of access) pass strftime patterns to
 The same mistake, a `strftime()` pattern handed to Carbon, sits in
 templates of plugins only OJS ships, each registered where its screen
 is: the MARC field 008 of the OAI-PMH records
-([OAI-PMH, A15](U19-oai-pmh.md#a15)) and the announcement feeds' Atom
-and RSS 1.0 dates ([Announcements, A15](U12-announcements.md#a15)), both
-seen on screen; and the COUNTER report's `Created` attribute
+([OAI-PMH, A15](U19-oai-pmh.md#a15), retired) and the announcement feeds'
+Atom and RSS 1.0 dates ([Announcements, A15](U12-announcements.md#a15),
+retired), both seen on screen; and the COUNTER report's `Created` attribute
 (`reportxml.tpl`, `sushixml.tpl`; code, not driven). Read 2026-10-01
 for the issue report.
 Issue report: [pkp-e2e#244](https://github.com/pkp/e2e/issues/244) ([docs/issues/U13-A8-ris-download-dates-percent-signs.md](../issues/U13-A8-ris-download-dates-percent-signs.md)).

@@ -404,10 +404,8 @@ record what each role is offered once the list is on screen. <sup>b</sup>
     - 16a. **The date** is the day the file was last changed. The
       workflow's lists show the day it was uploaded ("Date uploaded",
       Rule 1), so one file can carry two different dates. <sup>x</sup>
-    - 16b. **Away from UTC.** On a site whose time zone is not UTC
-      (Settings), the date is one day off for part of the day: a day late
-      west of UTC, a day early east of it ⚠ [A32](#a32).
-      <sup>[f-a32](#fn-a32)</sup>
+    - 16b. **The site's time zone** (Settings) decides which day that is.
+      <sup>x</sup>
 <a id="wizard-panel"></a>
 17. **The submission wizard's "Files" panel** {OJS OMP}. On the "Upload
     Files" step the panel is headed "Files", with "Add File" at the top
@@ -572,9 +570,8 @@ record what each role is offered once the list is on screen. <sup>b</sup>
   server setting with no screen (Rule 17b). <sup>z</sup>
 - **The site's time zone** ("Site time zone", the "time_zone" line in the
   general section of the installation's configuration file, UTC unless
-  changed). On UTC the older file lists show the right date; on any other
-  zone it is a day off for part of the day (Rule 16b, [A32](#a32)).
-  <sup>[f-a32](#fn-a32)</sup>
+  changed). The dates of the older file lists are days in this
+  zone (Rule 16b). <sup>x</sup>
 
 ## Cross-feature interactions
 
@@ -810,9 +807,7 @@ tooling recipe are in the footnote. <sup>s0</sup>
      "Complete": the "Dependent Files" list shows "profile-image-400.png"
      (Rules 5, 11).
    - **The dependent file's row**: beside the name the row shows today's
-     date, written like "December 23, 2026" (on a site whose time zone is
-     not UTC it is a day off for part of the day ⚠ [A32](#a32)), and the
-     component "Image"; press "Save" in "Edit a file" (Rules 16, 16a).
+     date, written like "December 23, 2026", and the component "Image"; press "Save" in "Edit a file" (Rules 16, 16a).
    - **Not a row of the stage's list**: "Submission Files" still lists
      "article.html" and "article.pdf" alone (Rule 11).
    - **"Delete", then "Cancel"**: open "More Actions" › "Delete" on
@@ -936,8 +931,7 @@ tooling recipe are in the footnote. <sup>s0</sup>
      written like "December 23, 2026" and the component "Article Text"
      ("Book Manuscript" on a press); the date is the day "Files for
      Review" gives under "Date uploaded", since nobody has changed the file
-     after its upload (on a site whose time zone is not UTC it is a day off
-     for part of the day ⚠ [A32](#a32)); press "Cancel": the window closes
+     after its upload; press "Cancel": the window closes
      and no reviewer is added (Rules 1, 16, 16a;
      [→ Add Reviewer](U27-reviewer-assignment-and-management.md#search)).
    - **The Reviewer's "Review Files"**: Reviewer: open the review from the
@@ -1212,7 +1206,6 @@ Left out of the scenarios above, by reason:
   - A29 (the "Files" panel's screen-reader status reading "Uploading 100% complete" after "Cancel upload" and on an emptied panel; Rule 17c)
   - A30 ("Edit a file" closed with its header "Close", a click beside it or a reload dropping a changed name without asking; Rule 10a)
   - A31 (a space in a file's name saved as a plus sign; Rule 3)
-  - A32 (the older file lists' dates a day off on a site whose time zone is not UTC; Rule 16b)
 - **No seed**:
   - a file last changed on a later day than it was uploaded, its two dates read in "Files for Review" and in "Files To Be Reviewed" (Rule 16a)
 - **Owned by another feature**:
@@ -1256,7 +1249,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [A29](#a29) | Submission wizard: screen readers are told "Uploading 100% complete" after an upload is cancelled | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A30](#a30) | Closing "Edit a file" without "Save" drops a changed file name without asking | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A31](#a31) | A file whose name has a space is saved with a plus sign in its place: "Figure renamed.pdf" as "Figure+renamed.pdf" | 🐞 | user-visible | — |
-| [A32](#a32) | On a site whose time zone is not UTC, the older file lists show a file's date one day off for part of the day | 🐞 | user-visible | — |
 | [A6](#a6) | Every file row's menu button is named "More Actions" alone, so a screen reader cannot tell the rows apart | ❓ | minor | — |
 | [A8](#a8) | The revise list names files only, so two files with the same name read the same | ❓ | minor | — |
 | [A13](#a13) | Deleting a file also deletes every copy made from it on other lists | ❓ | user-visible | — |
@@ -1772,30 +1764,6 @@ The list itself, the files inside the "Download All Files" zip and a file
 attached to a decision email keep the space.
 Basis: probe, 2026-12-23. <sup>[f-a31](#fn-a31)</sup>
 
-<a id="a32"></a>
-**A32 — On a site whose time zone is not UTC, the older file lists show a file's date one day off for part of the day** · 🐞 · user-visible.
-The date beside a file in the lists of Rule 16 should be the day, in the
-site's time zone, on which the file was last changed. On a site west of
-UTC, a file changed late in the day shows the next day's date; on a site
-east of UTC, a file changed early in the day shows the date of the day
-before. The hours that go wrong are as many as the zone is away from UTC:
-from 17:00 on in Vancouver, 7 hours behind, and until 13:00 in Auckland,
-13 hours ahead. A file uploaded in Vancouver on the evening of
-22 December shows "December 23, 2026" at once.
-
-It was seen in each of these lists:
-- {OJS OMP} "Files To Be Reviewed" in "Add Reviewer" and in the window a
-  reviewer row's "Edit" opens; the reviewer's "Review Files" on steps 1
-  and 3 and "Reviewer Files" on step 3; "Dependent Files" in "Edit a
-  file";
-- {OJS OPS} "Dependent Files" in a galley's "Edit" window.
-
-On a site set to UTC every date is right. The due dates that "Add
-Reviewer" proposes are a day late west of UTC through the same mistake
-(*[Reviewer assignment &
-management](U27-reviewer-assignment-and-management.md#a62)* A62).
-Since: 2024-09-06 (about two years) · Basis: probe, 2026-12-23. <sup>[f-a32](#fn-a32)</sup>
-
 ### OPS
 
 <a id="ops1"></a>
@@ -1812,6 +1780,9 @@ Basis: probe. <sup>[f-ops1](#fn-ops1)</sup>
 
 <a id="a1"></a>
 **A1 — "Cancel" after a revision does not restore a file that was renamed** · ✅ · retired. Fixed upstream.
+
+<a id="a32"></a>
+**A32 — On a site whose time zone is not UTC, the older file lists show a file's date one day off for part of the day** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14152, for pkp/pkp-lib#9776).
 
 ---
 
@@ -2797,8 +2768,7 @@ journal created with `review: {defaultReviewMode: 'open'}` and throwaway
 author as submitter and the throwaway reviewer on the round; the reviewer's
 download name on the seeded journal starts with the acronym "JPK" ("PKP" on
 the press); the reviewer picked in 8's "Add Reviewer" is `reviewer.paul`, and
-"Cancel" leaves the round as seeded; the fleets run at UTC, where the dates
-of 5 and 8 are right (A32); the step-1 "Close" of 8's "The Reviewer's own file closed on
+"Cancel" leaves the round as seeded; the step-1 "Close" of 8's "The Reviewer's own file closed on
 step 1" is pressed as `reviewer.julia` on `publicknowledge`, and that
 nothing asks is read from the run's browser dialogs, none of which fires. 9 — a `submitted: false` draft of `author.alex` with no files,
 which reopens on "Upload Files"; the test continues through the other steps
@@ -3229,27 +3199,6 @@ reader's download is the "Download" of the PDF view page (the published file's
 name was set in the database). An "Anonymous Reviewer/Disclosed Author" review
 was not driven with such a name. Kept check
 `shared/playwright/checks/U36/I2-1223/check.js` (`PART=space`).
-
-<a id="fn-a32"></a>
-**f-a32** — `FileDateGridColumn::getTemplateVarsFromRow()` turns the file's
-`updatedAt` into a timestamp in the site's zone and hands it to
-`new \Carbon\Carbon()`, which reads it in UTC; pkp/pkp-lib#9303 (lib/pkp
-`22c03902e1`, 2024-09-06) put that in place of `date()`. The due dates of
-"Add Reviewer" pass through UTC in the same way
-(`PKPTemplateManager::smartyDateFormat()`, same commit). Live-probed
-2026-12-23 (Rule 16b; Settings; `main` at the commits of note f-a31, two runs
-per app and zone, each on a server of its own with `[general] time_zone` set):
-files whose change was set in the database to 10 December 2026 at 00:30,
-09:00, 12:30, 16:30, 17:30 and 23:30 of the site's day (OJS and OMP). On UTC
-all read "December 10, 2026"; on America/Vancouver (UTC−7) 17:30 and 23:30
-read "December 11, 2026"; on America/Sao_Paulo (UTC−3) 23:30 alone did; on
-Pacific/Auckland (UTC+13) 00:30, 09:00 and 12:30 read "December 9, 2026". On
-OPS, 00:30 and 23:30 in a galley's "Dependent Files" on UTC, Vancouver and
-Auckland, with the same result. A file uploaded during the run, on the evening
-of 22 December in Vancouver, read "December 23, 2026". "Files for Review" read
-the right day in every zone (OJS and OMP). Kept check
-`shared/playwright/checks/U36/I2-1223/check.js` (`PART=zone`; `ZONES=near` for
-São Paulo).
 
 <a id="fn-ops1"></a>
 **f-ops1** — Note a (the OPS workflow and wizard configs). Live-probed

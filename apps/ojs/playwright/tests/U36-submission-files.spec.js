@@ -25,7 +25,6 @@
  *   a finished upload; nothing reads it right after "Cancel upload".
  * - A30 🐞: S4 leaves "Edit a file" with "Cancel" only.
  * - A31 🐞: no file S4 or S8 downloads has a space in its name.
- * - A32 🐞: the fleets run at UTC, where the dates S5 and S8 read are right.
  * - A4–A6, A8–A10, A13–A24, A26–A28, OPS1: not on these scenarios' paths.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster

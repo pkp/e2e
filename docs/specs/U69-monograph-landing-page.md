@@ -442,8 +442,8 @@ link, not a button. A journal's page puts the instructions under
       the book's page.
     - 13a. **An older version's file.** Its view page carries the notice
       "This is an outdated version published on {date}. Read the most
-      recent version.", the date written year-month-day ("2026-09-28"),
-      whose link opens the book's current page.
+      recent version.", the date in the press's long date format
+      ("March 5, 2024"), whose link opens the book's current page.
     - 13b. **Where a file fails.** On a preview no file opens (Rule 5c)
       [A24](#a24). An HTML file that links another book shows, but its
       "omp://" links do nothing (Fields, the HTML view page)

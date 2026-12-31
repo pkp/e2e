@@ -31,8 +31,6 @@
  * - A29 🐞: S9 reads the screen-reader status before the first upload and
  *   after a finished one; nothing reads it right after "Cancel upload".
  * - A30 🐞: S4 leaves "Edit a file" with "Cancel" only.
- * - A32 🐞: S5 and S8 read the older lists' dates on the fleet's UTC site,
- *   where they are right; nothing runs on another time zone.
  * - A4–A6, A8–A10, A13–A24, A26–A28, A31, OPS1: not on these scenarios'
  *   paths.
  *
