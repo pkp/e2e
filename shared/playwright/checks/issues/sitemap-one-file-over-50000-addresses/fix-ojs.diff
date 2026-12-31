@@ -1,0 +1,177 @@
+--- a/lib/pkp/pages/sitemap/PKPSitemapHandler.php
++++ b/lib/pkp/pages/sitemap/PKPSitemapHandler.php
+@@ -22,17 +22,26 @@
+ use DOMDocument;
+ use DOMNode;
+ use PKP\announcement\Announcement;
++use PKP\context\Context;
+ use PKP\db\DAORegistry;
+ use PKP\navigationMenu\NavigationMenuItem;
+ use PKP\navigationMenu\NavigationMenuItemDAO;
++use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+ 
+ define('SITEMAP_XSD_URL', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+ 
+ class PKPSitemapHandler extends Handler
+ {
+     /**
++     * Number of counted URLs per sitemap file. The protocol allows 50,000 URLs in one file
++     * (https://www.sitemaps.org/protocol.html); the rest is room for the URLs _countContextUrls() leaves out.
++     */
++    public const URLS_PER_FILE = 45000;
++
++    /**
+      * Generate an XML sitemap for webcrawlers
+-     * Creates a sitemap index if in site context, else creates a sitemap
++     * Creates a sitemap index if in site context, else creates a sitemap. A context with more
++     * URLs than one file may hold gets an index of its parts, each at sitemap?part=n.
+      *
+      * @param array $args
+      * @param Request $request
+@@ -47,7 +56,16 @@
+             header('Content-Disposition: inline; filename=sitemap_index.xml');
+             echo $doc->saveXml();
+         } else {
+-            $doc = $this->_createContextSitemap($request);
++            $sitemapUrls = $this->_getSitemapUrls($request, $context);
++            $part = $request->getUserVar('part');
++            if ($part === null && count($sitemapUrls) > 1) {
++                $doc = $this->_createIndex($sitemapUrls);
++            } else {
++                $doc = $this->_createContextSitemap($request);
++                if ($part !== null) {
++                    $this->_keepPart($doc, (int) $part, count($sitemapUrls));
++                }
++            }
+             header('Content-Type: application/xml');
+             header('Cache-Control: private');
+             header('Content-Disposition: inline; filename=sitemap.xml');
+@@ -66,13 +84,28 @@
+     {
+         $contextDao = Application::getContextDAO();
+ 
++        $sitemapUrls = [];
++        $contexts = $contextDao->getAll(true);
++        while ($context = $contexts->next()) {
++            // An index may not list another index, so a context in parts is listed by its parts
++            array_push($sitemapUrls, ...$this->_getSitemapUrls($request, $context));
++        }
++
++        return $this->_createIndex($sitemapUrls);
++    }
++
++    /**
++     * Construct a sitemap index listing the given sitemaps
++     *
++     * @param string[] $sitemapUrls
++     */
++    protected function _createIndex(array $sitemapUrls): DOMDocument
++    {
+         $doc = new DOMDocument('1.0', 'utf-8');
+         $root = $doc->createElement('sitemapindex');
+         $root->setAttribute('xmlns', SITEMAP_XSD_URL);
+ 
+-        $contexts = $contextDao->getAll(true);
+-        while ($context = $contexts->next()) {
+-            $sitemapUrl = $request->url($context->getPath(), 'sitemap');
++        foreach ($sitemapUrls as $sitemapUrl) {
+             $sitemap = $doc->createElement('sitemap');
+             $sitemap->appendChild($doc->createElement('loc', htmlspecialchars($sitemapUrl, ENT_COMPAT, 'UTF-8')));
+             $root->appendChild($sitemap);
+@@ -83,6 +116,57 @@
+     }
+ 
+     /**
++     * Get the URLs a context's sitemap is read at: one, or one per part when one file cannot hold it
++     *
++     * The part is a query parameter so that every part stays in the directory of the complete sitemap:
++     * a sitemap may only list URLs below its own directory.
++     *
++     * @return string[]
++     */
++    protected function _getSitemapUrls(Request $request, Context $context): array
++    {
++        $parts = (int) ceil($this->_countContextUrls($context) / self::URLS_PER_FILE);
++        if ($parts <= 1) {
++            return [$request->url($context->getPath(), 'sitemap')];
++        }
++        return array_map(fn (int $part) => $request->url($context->getPath(), 'sitemap', null, null, ['part' => $part]), range(1, $parts));
++    }
++
++    /**
++     * Count the URLs of a context's sitemap that can be many, without building them
++     *
++     * May count too many (the files of older versions), never too few of the items it counts. The
++     * pages every context has a few of are left out, see URLS_PER_FILE.
++     */
++    protected function _countContextUrls(Context $context): int
++    {
++        return $context->getData('enableAnnouncements') == 1
++            ? Announcement::withContextIds([$context->getId()])->count()
++            : 0;
++    }
++
++    /**
++     * Reduce a context's complete sitemap to one of its parts
++     */
++    protected function _keepPart(DOMDocument $doc, int $part, int $parts): void
++    {
++        if ($part < 1 || $part > $parts) {
++            throw new NotFoundHttpException();
++        }
++
++        $urls = iterator_to_array($doc->documentElement->childNodes);
++        // Not every query behind the URLs has a fixed order, and a URL must not move between parts
++        usort($urls, fn (DOMNode $a, DOMNode $b) => strcmp($a->textContent, $b->textContent));
++        $size = (int) ceil(count($urls) / $parts);
++
++        $root = $doc->documentElement->cloneNode(false);
++        foreach (array_slice($urls, ($part - 1) * $size, $size) as $url) {
++            $root->appendChild($url);
++        }
++        $doc->replaceChild($root, $doc->documentElement);
++    }
++
++    /**
+     * Construct the sitemap
+     *
+     * @param Request $request
+--- a/pages/sitemap/SitemapHandler.php
++++ b/pages/sitemap/SitemapHandler.php
+@@ -23,6 +23,7 @@
+ use APP\publication\Publication;
+ use DOMDocument;
+ use Illuminate\Support\Collection;
++use PKP\context\Context;
+ use PKP\pages\sitemap\PKPSitemapHandler;
+ use PKP\plugins\Hook;
+ 
+@@ -83,6 +84,28 @@
+     }
+ 
+     /**
++     * @copydoc PKPSitemapHandler::_countContextUrls()
++     */
++    protected function _countContextUrls(Context $context): int
++    {
++        $count = parent::_countContextUrls($context);
++        if ($context->getData('publishingMode') == \APP\journal\Journal::PUBLISHING_MODE_NONE) {
++            return $count;
++        }
++        $count += Repo::submission()
++            ->getCollector()
++            ->filterByContextIds([$context->getId()])
++            ->filterByCurrentPublicationStatus([Publication::STATUS_PUBLISHED])
++            ->getCount();
++        $count += Repo::galley()
++            ->getCollector()
++            ->filterByContextIds([$context->getId()])
++            ->getCount();
++
++        return $count;
++    }
++
++    /**
+      * Add the article and galley URLs of published submissions, in the given order
+      *
+      * @param Collection<int,object{currentPublicationId:?int,bestId:int|string}> $submissionBestIds See Submission\DAO::getBestIds()
