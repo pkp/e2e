@@ -566,3 +566,9 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   spec, Rule 11).
 - **A Moderator whose "Permissions" box is unticked** is refused on every version that is not posted, a later one included, and
   "Unpost" does not give the Author the box back (U46's spec, Actors, OPS2).
+- **An unscheduled article keeps its future issue**, and the publish button then asks for none and schedules it again: use a second
+  article for "published", or change the issue on its "Issue" page first.
+- **An issue's "Date Published"** (a jQuery date picker) set with `fill()` is dropped by a save that answers 200: type it, and read the
+  hidden field back.
+- **An upload on "JATS XML"** shows no notice, and a refused one leaves the loading sign: wait for the page's own line. The version's page
+  is opened by its side-menu entry (U48's spec, Rules 3 to 4a).
