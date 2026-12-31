@@ -263,6 +263,13 @@ the dataset journal kept its row and its DOI, with the fix in and out.
   already runs, compare the foreign keys of a fresh install with those
   of the 3.3 dataset upgraded, delete rule included
   (`Schema::getForeignKeys()`).
+- The fix of
+  [pkp-e2e#1366](https://github.com/pkp/e2e/issues/1366), before the 3.5
+  backport or with it. On 3.5 and 3.4 a manager can remove an
+  Author-level role that contributors still hold. On an upgraded site the
+  missing cascade makes that removal fail; with the cascade restored, it
+  would delete those contributors without a word, as it does on a site
+  installed fresh.
 
 Medium: an upgrade migration on two branches, three apps' `upgrade.xml`
 on each, and the upgrade test.
