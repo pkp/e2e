@@ -1077,8 +1077,9 @@ mail catcher's address and tooling recipe are in the footnote. <sup>s</sup>
      date written like "2026-09-25". Press the arrow: the article's
      address opens (Rule 12; Fields, the PDF reader page).
    - **The older version's document**: back on the older version's page,
-     press "PDF" again: the viewer shows the document. Both versions share
-     this file ([Galleys](U46-galleys.md)); the "Download" link's address
+     press "PDF" again: the viewer shows the document. The new version has a
+     copy of its own of this file
+     ([Galleys, Rule 11](U46-galleys.md#versions)); the "Download" link's address
      carries "/version/" and the number the older version's page's
      address ends in. Press "Download": "article.pdf"
      ("preprint.pdf") downloads (Rule 12; Fields, the PDF reader page).

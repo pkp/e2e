@@ -485,7 +485,9 @@ configuration file (config.inc.php), search section; no screen changes them.
   program that turns the file into text (the file offers commented examples
   for PDF, PostScript and Word); a line set to an empty value switches off
   even the built-in reading of that type. With no line set, only plain
-  text, HTML and XML galleys are searched (Rule 3). A program that cannot
+  text, HTML and XML galleys are searched (Rule 3). The three examples
+  switched on cover PDF, PostScript and the older Word format (.doc); a
+  .docx file is searched only once it has a line of its own. A program that cannot
   run leaves the file unsearched and a failed job on Administration › "View
   Failed Jobs"; the article's other text stays searchable. <sup>n</sup>
   <sup>td29</sup>
@@ -2166,7 +2168,12 @@ one held only by the third found nothing. An empty `index[text/html]` left the
 HTML galley's word unfound after a new indexing. A converter for PDF brought
 the PDF's words in; one naming a program that does not exist left one failed
 job per item, "The indexation process exited with the code "127"…"
-(`SearchHelperParser.php`). Settles A9's retirement.
+(`SearchHelperParser.php`). Settles A9's retirement. Live-probed 2026-12-30
+(OJS, OPS, two runs each, on a server of the harness's own): with lines for
+`application/pdf`, `application/postscript` and `application/msword`, the types
+`config.TEMPLATE.inc.php` has examples for, a PDF, a PostScript file and a .doc
+were found and a .docx was not; with a line for its own type it was. The programs
+set were stand-ins, not the ones the file names.
 
 <a id="fn-s"></a>
 **s — seeding for the scenarios.** Scratch contexts and published

@@ -84,7 +84,7 @@ record what each role is offered once the list is on screen. <sup>b</sup>
 | **"Download All Files"** (under a list; Rule 3) | • The stage's team: under "Submission Files" and "Production Ready Files"<br>• Author: under "Submission Files"<br>• Every role, only while the list holds at least one file; the other lists never offer it <sup>h</sup> <sup>d1</sup> |
 | **Download a file** (its name in a list; Rule 3) | • Everyone the list shows the file to<br>• A reviewer: the files their review gives them (*[Reviewer's review](U28-reviewers-review.md#step-1)*), under a neutral name in an "Anonymous Reviewer/Anonymous Author" review, under the file's own name in an "Anonymous Reviewer/Disclosed Author" or "Open" one (Rule 3) <sup>i</sup> |
 | **The submission wizard's "Files" panel** {OJS OMP} (add, choose the component, change it, remove; Rules 17–18) | • Whoever may open the draft's wizard (*[Submission wizard](U21-submission-wizard.md)*, its Actors), until the submission is submitted <sup>k</sup> |
-| **A galley's file** {OJS OPS} (a new galley's, and "Change File", on the publication's "Galleys" page) | • Who is offered them is *Galleys*'. A new galley's file goes through this spec's upload wizard (Rule 5), and "Change File" opens it for that one file (Rule 9a)<br>• Author on a preprint server, on an HTML galley whose file somebody else uploaded: "Edit" and "View" raise two alerts, and "Dependent Files" never loads ⚠ [OPS2](#ops2)<br>• A galley's menu offers no "More Information": the file's history and notes have no window there <sup>v4</sup><br>• A press's publication formats belong to *Publication formats & proof terms* {OMP} <sup>l</sup> |
+| **A galley's file** {OJS OPS} (a new galley's, and "Change File", on the publication's "Galleys" page) | • Who is offered them is *Galleys*'. A new galley's file goes through this spec's upload wizard (Rule 5), and "Change File" opens it for that one file (Rule 9a)<br>• Author on a preprint server, on an HTML galley whose file somebody else uploaded and, once the preprint is posted, on every HTML galley, their own included: "Edit" and "View" raise two alerts, and "Dependent Files" never loads ⚠ [OPS2](#ops2)<br>• A galley's menu offers no "More Information": the file's history and notes have no window there <sup>v4</sup><br>• A press's publication formats belong to *Publication formats & proof terms* {OMP} <sup>l</sup> |
 
 ## Fields & validation
 
@@ -264,7 +264,7 @@ record what each role is offered once the list is on screen. <sup>b</sup>
    upload in step 1 was a revision, "Cancel", at any step, closes the
    window and puts back the previous file under its name. It always does
    so for the person who uploaded that file. For anybody else it does
-   nothing in three cases: the window stays open with no message, a second
+   nothing in four cases: the window stays open with no message, a second
    "Cancel" closes it, and the cancelled upload stays as the file
    [A1](#a1). The cases are: <sup>s</sup> <sup>d5</sup> <sup>v9</sup>
    - the file was renamed after its upload, through "Edit" or on step 2 of
@@ -272,7 +272,10 @@ record what each role is offered once the list is on screen. <sup>b</sup>
    - the file is a revision that its uploader left with "Close" before
      saving step 2;
    - the journal takes submissions in two languages, and the file's own
-     step 2 was saved in the upload wizard, even with nothing changed.
+     step 2 was saved in the upload wizard, even with nothing changed;
+   - {OJS OPS} the file is a galley's that "Create New Version" copied
+     into a new version, and the person cancelling made that version
+     ([→ Galleys, Rule 11a](U46-galleys.md#versions)). <sup>v10</sup>
 
    Closing the window with its header "Close" instead of "Cancel" keeps
    the new file (Rule 6), and the earlier version stays in "History" as a
@@ -1376,7 +1379,7 @@ Left out of the scenarios above, by reason:
   - a note taller than eight lines, cut short with "Read More" (Rule 14): the notes of *Submission activity log & notes*, scenario 1
   - the colors of the open step's name and of the other two (Rule 5): scenario 1 walks the steps by their names
 - **Register carries it**:
-  - A1 ("Cancel" on a revision doing nothing for anybody but the uploader, after a rename, on a revision left with "Close", or with two submission languages; Rules 7, 9, 9a)
+  - A1 ("Cancel" on a revision doing nothing for anybody but the uploader, after a rename, on a revision left with "Close", with two submission languages, or on a new version's galley for the version's maker; Rules 7, 9, 9a)
   - A2 (the Author offered "Edit" and "Delete" on a file an editor uploaded, and refused; Actors rows 3, 5; scenario 7 marks it)
   - A3 ("History" keeps showing "Loading" for the assistant roles; Actors row 4; scenario 6 marks it)
   - A4 ("Show events from prior versions" changing nothing, and hidden behind "Search" again after the reload; Rule 13b)
@@ -1412,7 +1415,7 @@ Left out of the scenarios above, by reason:
   - A35 (the round's status and the Author's task after a cancelled revision or a rename; Side effects)
   - A36 (the supplementary and artwork fields unnamed for a screen reader; Fields)
   - OJS1 ("Cancel" on a journal's new galley failing on the server; Rule 7a)
-  - OPS2 (the Author's alerts and "Loading" on an HTML galley somebody else uploaded; Actors row 9)
+  - OPS2 (the Author's alerts and "Loading" on an HTML galley somebody else uploaded, and on every one once posted; Actors row 9)
   - the rows a cancelled revision leaves in "History" and in the Activity Log, a second pick's among them, and the "Download" that opens "404 Not Found" (Rules 9, 9b; Side effects): A6 of *Submission activity log & notes*; scenario 3 marks it
   - {OJS OMP} the file name a revision's and an edit's row gives, the one before, and a revision row's "Download" fetching the replaced version (Rules 10b, 13a, 13b; Side effects): a fault of this version, which the rules record themselves, with no entry here; scenarios 3 and 12 read the rows without either
 - **No seed**:
@@ -1495,14 +1498,17 @@ of these holds:
 - the file is a revision that its uploader left with the window's "Close"
   before saving "2. Review Details";
 - submissions are taken in two languages, and the file's own "2. Review
-  Details" was saved in the upload wizard, with nothing renamed.
+  Details" was saved in the upload wizard, with nothing renamed;
+- {OJS OPS} the file is a galley's that "Create New Version" copied into a
+  new version, and the person cancelling made that version, with nothing
+  renamed. The earlier version keeps its file.
 
 It holds for every list whose files the wizard revises and for a galley's
 "Change File". The person who uploaded the file is not affected: their
 "Cancel" puts it back, renamed or not. A file its author added in the
 submission wizard has to be renamed first, in two languages too.
 Basis: probe, 2026-12-30. <sup>[f-a1](#fn-a1)</sup>
-Report: refresh owed — the 3.5 drive of 2026-12-30 widens the reach: `PKPManageFileApiHandler::cancelFileUpload()` refuses, with nothing renamed, a revision its uploader left with "Close" at step 1 or 2 (OJS and OMP lists, OJS and OPS galleys), and, where submissions are taken in two languages, every file whose step 2 was saved, on the OJS and OMP lists and on an OJS galley, where the report's Summary has an OPS galley alone; `findMatchedLogEntry()` is the cause of both, as the report has it (2026-12-30)
+Report: refresh owed — the 3.5 drive of 2026-12-30 widens the reach: `PKPManageFileApiHandler::cancelFileUpload()` refuses, with nothing renamed, a revision its uploader left with "Close" at step 1 or 2 (OJS and OMP lists, OJS and OPS galleys), and, where submissions are taken in two languages, every file whose step 2 was saved, on the OJS and OMP lists and on an OJS galley, where the report's Summary has an OPS galley alone; and, with nothing renamed and in one language, on a galley copied by "Create New Version" (OJS, OPS) it refuses the person who made the version, on a file somebody else had uploaded; `findMatchedLogEntry()` is the cause of all three, as the report has it (2026-12-30)
 
 <a id="a2"></a>
 **A2 — An author is offered "Edit" on a file somebody else uploaded, and the window only refuses them** · 🐞 · low.
@@ -2151,7 +2157,9 @@ or a window without it.
 
 "Change File" on such a galley, a PDF's too, opens a window holding only
 the same sentence ([→ Galleys' OPS3](U46-galleys.md#ops3)). On a galley the
-Author added, all of this works.
+Author added, all of this works until the preprint is posted. From then on
+"View" on any HTML galley, their own included, gives the two alerts and
+"Loading".
 Basis: probe, 2026-12-30. <sup>[f-ops2](#fn-ops2)</sup>
 
 ### Retired
@@ -2828,7 +2836,9 @@ file; A cancelled first deletes A's upload, which B's request names (A24).
 The uploader of a revision left with "Close" before step 2's save has no line
 that names the file as it now stands, so the match fails for anybody else; and
 where submissions are taken in two languages the saved step 2 stores an empty
-name for the second language, which no log line holds. Live-probed 2026-12-30
+name for the second language, which no log line holds. The upload line that
+"Create New Version" writes for a copied galley file names the version's maker,
+while the copy keeps its uploader, so no line matches there either. Live-probed 2026-12-30
 (Rules 9 to 9d; three apps): notes v9 to v11.
 
 <a id="fn-aa"></a>
@@ -3840,7 +3850,10 @@ Live-probed 2026-12-30 (OPS): "Edit" as an Author who may edit and "View" as one
 who may not, on an HTML galley the manager uploaded, each gave the pair of alerts
 and "Loading"; "Change File" on a PDF and an HTML galley, the refusal alone. On an
 HTML galley the Author added, "Edit" opened with no alert, a dependent file
-uploaded and "Change File" completed. The refused "Change File" is reported in
+uploaded and "Change File" completed; once the preprint was posted, "View" on it
+gave the two alerts and "Loading" as well (live-probed 2026-12-30, two runs; kept
+script `lines/stable-3_5_0/shared/playwright/checks/U46-stable-3_5_0/K1/k1.js`).
+The refused "Change File" is reported in
 [pkp-e2e#614](https://github.com/pkp/e2e/issues/614); the alerts and the
 "Loading" are in no report.
 
@@ -3952,6 +3965,15 @@ uploader. In English and French it was refused to both on a galley whose wizard
 had been completed, renamed or not, on the journal as on the preprint server.
 "Close" at steps 1, 2 and 3 asked nothing, then or at the next reload, and the
 galley's name and the "Preview" page served the new file. Code: note s.
+A new version's galleys, live-probed 2026-12-30 (Rule 9; OJS, OPS; kept script
+`lines/stable-3_5_0/shared/playwright/checks/U46-stable-3_5_0/K4/k4.js`), one
+language, nothing renamed: on files uploaded by the Layout Editor (Moderator) or
+the seed's `admin`, the manager's "Cancel" put the file back on version 1; after
+that manager's "Create New Version" it was refused on version 2 (`status:false`),
+the second "Cancel" closed the window, and the copy served the cancelled upload,
+version 1 its own file. Put back on version 2: for the file's uploader, and on a
+file the manager had uploaded, for either. A third person was not driven, nor a
+press's format files.
 
 <a id="fn-v11"></a>
 **v11** — Live-probed 2026-12-30 (Rules 9b to 9d; lists on OJS and OMP, 9b and 9c on a galley
