@@ -572,3 +572,12 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   hidden field back.
 - **An upload on "JATS XML"** shows no notice, and a refused one leaves the loading sign: wait for the page's own line. The version's page
   is opened by its side-menu entry (U48's spec, Rules 3 to 4a).
+- **An accepted "Save" on "Issue Data" or "Access" closes the whole "Issue Management" window**, so a test opens it again for the next step
+  (U50's spec, Rule 6); a refused one empties the cover's part of the form (its A36).
+- **After "Delete" on the current issue no issue is current** until "Current Issue" is pressed on one or the next is published (U50's spec,
+  Rule 19): publish or press before reading "Current" or the home page.
+- **`IssuesPages.js`' `typeDescription()`** fails on a journal with two form languages: type into the language's own editor.
+- **A scratch context enrols `admin` as a manager.** With no role there a Site Administrator has no side menu on that journal's pages, and
+  the pages open by their addresses alone (U50's spec, Actors).
+- **A version's number** is the column `publications.version` here; `version_major` and the rest are `main`'s, and a kept script that reads
+  them stops there.

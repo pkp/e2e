@@ -1,8 +1,8 @@
 // @ts-check
 /**
- * @file shared/playwright/pages/IssuesPages.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/IssuesPages.js
  *
- * Page objects for the Issues feature (spec: docs/specs/U50-issues.md).
+ * Page objects for the Issues feature (spec: lines/stable-3_5_0/docs/specs/U50-issues.md).
  * Issues are a journal's alone, so only the OJS suite drives these; they
  * sit in the shared tree beside `IdentifiersPages.js`, whose `IssuesPage`
  * and `PublishIssueWindow` (U44) they extend rather than duplicate.
@@ -40,8 +40,8 @@
  * changed…" confirm) are the caller's: register SubmissionFilesPages'
  * `recordBrowserDialogs` before a step that may ask.
  *
- * DOM shapes (U50 claim check, `.reports/U50/screen-notes.md` ccK1–ccK3,
- * and the tojs probes, 2026-09-25): every list is a legacy pkp grid
+ * DOM shapes (this version's claim check, `.reports/U50-stable-3_5_0/screen-notes.md`,
+ * 2026-12-31): every list is a legacy pkp grid
  * (rows `tr.gridRow`, a row's controls in the next `tr` after the arrow
  * `a.show_extras` is pressed, the name or label in the first cell's
  * `.gridCellContainer`); a table-of-contents section row is a
@@ -58,7 +58,8 @@
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
-const {waitForJQueryIdle} = require('../support/legacy.js');
+const {waitForJQueryIdle, legacyAnswerApplied} = require('../support/legacy.js');
+const {motionEnded} = require('../support/motion.js');
 const {
     IssuesPage,
     PublishIssueWindow,
@@ -95,6 +96,7 @@ const TEXT = {
     removeTitle: 'Remove Article From Issue',
     removeQuestion:
         'Are you sure you wish to remove this article from the issue? The article will be available for scheduling in another issue.',
+    fileExtension: 'File extension error.',
     fileRequired: 'A file upload is required.',
     fieldRequired: 'This field is required.',
     preview: 'Preview',
@@ -103,15 +105,14 @@ const TEXT = {
     fullIssue: 'Full Issue',
     notOnline: 'This journal does not publish its content online.',
     invalidIssue: 'Invalid issue requested!',
-    errorHeading: 'Error',
     roleDenied: 'The current role does not have access to this operation.',
     justPublished: (issue, journal) => `Just published: ${issue} of ${journal}`,
 };
 exports.ISSUES_TEXT = TEXT;
 
-/** A whole-text matcher (trimmed, inner white space collapsed by the caller). */
+/** A whole-text matcher: trimmed, a blank matching any run of white space. */
 function whole(text) {
-    return new RegExp(`^\\s*${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`);
+    return new RegExp(`^\\s*${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+')}\\s*$`);
 }
 
 /** The requests the screens send, for `waitForResponse`. */
@@ -366,43 +367,52 @@ class IssuesAdmin extends IssuesPage {
         return this.issueRow('Back Issues', name).locator('[id$="-published"]');
     }
 
-    /** The editorial side menu ("Site Navigation"). */
+    /** The editorial side menu. */
     sideMenu() {
-        return this.page.getByRole('navigation', {name: 'Site Navigation'});
+        return this.page.locator('nav#app-nav');
     }
 
-    /** A side-menu group's region by the group's name ("Content"); every group's entries are in the DOM. */
-    async sideMenuGroup(name) {
-        const header = this.sideMenu().locator(`[role="button"][aria-label="${name}"]`);
-        await expect(header).toHaveCount(1, {timeout: T});
-        const id = await header.getAttribute('aria-controls');
-        return {header, region: this.sideMenu().locator(`[id="${id}"]`)};
+    /** The side menu's top entries, top to bottom (their accessible names). */
+    async sideMenuNames() {
+        const headers = this.sideMenu().locator('[data-pc-section="header"]');
+        await expect(headers.first()).toBeVisible({timeout: T});
+        return headers.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
     }
 
-    /** A side-menu entry by its name (in any group, open or closed). */
+    /** A top entry of the side menu, a group's heading ("Statistics") included. */
     sideMenuEntry(name) {
-        return this.sideMenu().locator(`[role="treeitem"][aria-label="${name}"]`);
+        return this.sideMenu().locator(`[data-pc-section="header"][aria-label="${name}"]`);
     }
 
-    /** The side-menu entry that opens the Issues page (Statistics has an "Issues" of its own). */
+    /** The side-menu entry that opens the Issues page (the menu's own "Issues", not the one under "Statistics"). */
     issuesEntry() {
-        return this.sideMenuEntry('Issues').filter({has: this.page.locator('a[href$="/manageIssues"]')});
+        return this.sideMenu().locator('a[href$="/manageIssues"]');
+    }
+
+    /** The "Issues" entry under "Statistics" (the issue statistics). */
+    statisticsIssuesEntry() {
+        return this.sideMenu().locator('a[href*="/stats/issues"]');
+    }
+
+    /** Press the side menu's "Statistics" › "Issues", unfolding the group first when it is folded. */
+    async openStatisticsIssues() {
+        const entry = this.statisticsIssuesEntry();
+        if (!(await entry.isVisible())) {
+            await this.sideMenuEntry('Statistics').click();
+        }
+        await entry.click();
+        await expect(this.page).toHaveURL(/\/stats\/issues/);
     }
 
     /** Open the editorial dashboard (the side menu's page). */
     async gotoDashboard() {
         await this.page.goto(this.contextUrl(this.contextPath, '/dashboard/editorial'));
-        await expect(this.sideMenu()).toBeVisible({timeout: T});
+        await expect(this.sideMenu().locator('[data-pc-section="header"]').first()).toBeVisible({timeout: T});
     }
 
-    /** Press the side menu's "Content" › "Issues": the Issues page. */
+    /** Press the side menu's own "Issues": the Issues page. */
     async openFromSideMenu() {
-        const {header, region} = await this.sideMenuGroup('Content');
-        const entry = region.getByRole('link', {name: 'Issues', exact: true});
-        if (!(await entry.isVisible())) {
-            await header.click();
-        }
-        await entry.click();
+        await this.issuesEntry().click();
         await expect(this.page).toHaveURL(/\/manageIssues/);
         await expect(this.grid('Future Issues').locator('table')).toBeVisible({timeout: T});
         await waitForJQueryIdle(this.page);
@@ -580,9 +590,9 @@ class IssueForm extends BasePage {
         }
     }
 
-    /** "Description"'s editor body. */
+    /** "Description"'s editor body (of the first form language, on a journal with several). */
     descriptionBody() {
-        return this.form.getByRole('group', {name: 'Description'}).frameLocator('iframe').locator('body');
+        return this.form.getByRole('group', {name: 'Description'}).locator('iframe').first().contentFrame().locator('body');
     }
 
     /** Type into "Description" (the editor initialized first). */
@@ -658,6 +668,17 @@ class IssueForm extends BasePage {
         return response;
     }
 
+    /** "Upload File" with a fixture of a kind the box does not take: refused in the browser, nothing sent. */
+    async chooseCoverRefused(file, message = TEXT.fileExtension) {
+        await this.coverArea().locator('input[type="file"]').first().setInputFiles(file);
+        await expect(this.coverUploadError()).toHaveText(message, {timeout: T});
+    }
+
+    /** The upload box's refusal ("File extension error."). */
+    coverUploadError() {
+        return this.coverArea().locator('.pkpUploaderError');
+    }
+
     /** "URL Path". */
     urlPathBox() {
         return this.form.locator('input[name="urlPath"]');
@@ -698,10 +719,11 @@ class IssueForm extends BasePage {
 
     /**
      * Press "Save" on a form that refuses: the notice `message` shows and
-     * the form stays (re-rendered).
+     * the form stays, drawn again and ready for the next change.
      */
     async saveRefused(message) {
         await this.save();
+        await legacyAnswerApplied(this.page, 'issueForm');
         await expect(notice(this.page, message).first()).toBeVisible({timeout: T});
         await expect(this.saveButton()).toBeVisible();
     }
@@ -713,6 +735,34 @@ exports.IssueForm = IssueForm;
 // ---------------------------------------------------------------------------
 
 class IssueWindow extends LegacyIdentifiersWindow {
+    /** The window's own "Close" (the back arrow at its top); the caller settles any question it raises. */
+    closeButton() {
+        return this.dialog.getByRole('button', {name: 'Close', exact: true}).first();
+    }
+
+    /** Press on the shaded page beside the window. */
+    async pressBeside() {
+        await motionEnded(this.dialog);
+        const box = await this.dialog.boundingBox();
+        if (!box || box.x < 20) {
+            throw new Error('pressBeside: the window leaves no page beside it');
+        }
+        await this.page.mouse.click(Math.round(box.x / 2), Math.round(box.y + box.height / 2));
+    }
+
+    /** Press "Save" on `form`, accepted: "Your changes have been saved." shows and the whole window closes. */
+    async saveAndClose(form) {
+        await form.save();
+        await expect(notice(this.page, TEXT.saved).first()).toBeVisible({timeout: T});
+        await this.expectClosed();
+    }
+
+    /** The form's own "Cancel": the window closes. */
+    async cancelForm(form) {
+        await form.cancelLink().click();
+        await this.expectClosed();
+    }
+
     /** The window is open on a tab, its content loaded. */
     async expectOpen() {
         await expect(this.tab('Table of Contents')).toBeVisible({timeout: T});
@@ -892,6 +942,14 @@ class IssueWindow extends LegacyIdentifiersWindow {
         const panel = await this.openTab('Access');
         return panel.locator('form#issueAccessForm');
     }
+
+    /** Press "Save" on the "Access" form, accepted: the whole window closes. */
+    async saveAccess(form) {
+        const saved = postTo(this.page, REQUEST.saveAccess);
+        await form.getByRole('button', {name: 'Save', exact: true}).click();
+        expect((await saved).ok(), 'the "Access" save').toBe(true);
+        await this.expectClosed();
+    }
 }
 exports.IssueWindow = IssueWindow;
 
@@ -913,6 +971,18 @@ class IssueGalleyWindow extends BasePage {
     async expectOpen() {
         await expect(this.labelBox()).toBeVisible({timeout: T});
         await waitForJQueryIdle(this.page);
+    }
+
+    /** The window's own "Close" (the back arrow at its top); the caller settles any question it raises. */
+    closeButton() {
+        return this.dialog.getByRole('button', {name: 'Close', exact: true}).first();
+    }
+
+    /** The window is gone, its slot free for the next one. */
+    async expectClosed() {
+        await expect(this.dialog).toHaveCount(0, {timeout: T});
+        await waitForJQueryIdle(this.page);
+        await pastCloseWindow(this.page);
     }
 
     /** "Galley Label" (no accessible name). */
@@ -989,6 +1059,11 @@ exports.IssueGalleyWindow = IssueGalleyWindow;
 // ---------------------------------------------------------------------------
 
 class PublishIssueDialog extends PublishIssueWindow {
+    /** The window's own "Close" (the back arrow at its top); the caller settles any question it raises. */
+    closeButton() {
+        return this.dialog().getByRole('button', {name: 'Close', exact: true}).first();
+    }
+
     /** The window's question. */
     question() {
         return this.dialog().getByText(TEXT.publishQuestion, {exact: true});

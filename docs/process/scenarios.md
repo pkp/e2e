@@ -2071,6 +2071,9 @@ midnight (three apps). For the statistics' decline rows: the decision name
 still at the Submission stage, so it counts under "Submissions Declined (After
 Review)"; the Submission stage's desk reject is `initialDecline` (OJS, OMP; a
 preprint server has `decline` alone).
+On a journal a scheduled article offers no "Decline Submission": a decline
+while it still reads "Scheduled" takes the decision page's address or the
+API.
 
 ### `decisions[]`
 
