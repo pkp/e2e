@@ -2,22 +2,27 @@
 /**
  * @file lines/stable-3_5_0/apps/omp/playwright/pages/ChapterPages.js
  *
- * A book's "Chapters" page in the workflow and a chapter's "Edit Chapter"
- * window, as far as the search-engine metadata suite uses them (spec:
+ * A book's "Chapters" page in the workflow and a chapter's "Add Chapter" /
+ * "Edit Chapter" window, as far as two suites use them: search-engine
+ * metadata (spec:
  * lines/stable-3_5_0/docs/specs/U20-search-engine-metadata-and-analytics.md,
- * scenario 9). The names are those of `main`'s
+ * scenario 9) and DOIs (lines/stable-3_5_0/docs/specs/U45-dois.md,
+ * scenarios 4, 5, 10 and 20). The names are those of `main`'s
  * apps/omp/playwright/pages/ChapterPages.js, the page object of Chapters &
  * work type, whose build on this version replaces this file with the whole
  * one.
  *
+ * - ChaptersPage: the page itself, opened from the workflow's side menu (it
+ *   shows the newest version, as the workflow does when it is opened).
  * - ChapterList: the older grid of chapters; a chapter's title is the link
- *   that opens its window.
- * - ChapterWindow: the "Edit Chapter" window, its "Chapter Page" box with
+ *   that opens its window, "Add Chapter" above the list opens an empty one.
+ * - ChapterWindow: the window, its "Title" and "Chapter Page" boxes with
  *   the note a chapter with a DOI has, and "Save".
  *
- * DOM facts from the claim check K4 of 2026-12-28.
+ * DOM facts from the claim checks K4 of 2026-12-28 and K6 of 2026-12-30.
  */
 const {expect} = require('@playwright/test');
+const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {waitForLegacyFormSettled} = require('../../../../shared/playwright/support/legacy.js');
 
 const T = 30_000;
@@ -40,6 +45,23 @@ class ChapterList {
 
     grid() {
         return this.page.locator('[id^="component-grid-users-chapter-chaptergrid"]').first();
+    }
+
+    /** Wait until the list has drawn (its heading is on screen). */
+    async expectLoaded() {
+        await expect(this.grid().locator('.header h4')).toHaveText(exactly('Chapters'), {timeout: T});
+    }
+
+    addChapterLink() {
+        return this.grid().locator('.header a.pkp_linkaction_addChapter:visible');
+    }
+
+    /** Press "Add Chapter" and return its window, loaded and at rest. */
+    async openAdd() {
+        await this.addChapterLink().click();
+        const window = new ChapterWindow(this.page, 'Add Chapter');
+        await window.expectOpen();
+        return window;
     }
 
     /** A chapter's title, the link that opens its window. */
@@ -117,4 +139,46 @@ class ChapterWindow {
     }
 }
 
-module.exports = {ChapterList, ChapterWindow, CHAPTER_TEXT: TEXT};
+class ChaptersPage {
+    /**
+     * @param {import('@playwright/test').Page} page
+     * @param {string} contextPath
+     * @param {{appContext?: any}} [options]
+     */
+    constructor(page, contextPath, options = {}) {
+        this.page = page;
+        this.frame = new WorkflowPage(page, contextPath, options);
+        this.list = new ChapterList(page);
+    }
+
+    /** Open the book's workflow and, in its side menu, "Chapters" (the newest version's). */
+    async gotoEditorial(submissionId) {
+        await this.frame.gotoEditorial(submissionId);
+        await this.openFromMenu();
+    }
+
+    /** From an open workflow: "Publication" › "Chapters". */
+    async openFromMenu() {
+        await this.frame.selectPage('Chapters');
+        await this.list.expectLoaded();
+    }
+
+    /** Add a chapter through "Add Chapter", its "Chapter Page" ticked or not, and wait for its line. */
+    async addChapter(title, {chapterPage = false} = {}) {
+        const window = await this.list.openAdd();
+        await window.titleBox().fill(title);
+        await window.chapterPageBox().setChecked(chapterPage);
+        await window.save();
+        await expect(this.list.titleLink(title)).toHaveCount(1, {timeout: T});
+    }
+
+    /** Tick a chapter's "Chapter Page", unticked until now, in its "Edit Chapter" window and save it. */
+    async tickChapterPage(title) {
+        const window = await this.list.openEdit(title);
+        await expect(window.chapterPageBox()).not.toBeChecked();
+        await window.chapterPageBox().check();
+        await window.save();
+    }
+}
+
+module.exports = {ChaptersPage, ChapterList, ChapterWindow, CHAPTER_TEXT: TEXT};
