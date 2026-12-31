@@ -1,0 +1,22 @@
+--- a/api/v1/_submissions/BackendSubmissionsController.php
++++ b/api/v1/_submissions/BackendSubmissionsController.php
+@@ -137,8 +137,8 @@
+                     $completedPaymentDao->deleteById($publicationFeePayment->getId());
+                 }
+ 
+-                // Record a fulfilled payment.
+-                // Replaces StageAssignmentDAO::getBySubmissionAndRoleIds
++                // Record a fulfilled payment. The payer is the assigned author,
++                // or the user recording the payment when no author is assigned.
+                 $submitterAssignment = StageAssignment::withSubmissionIds([$submission->getId()])
+                     ->withRoleIds([Role::ROLE_ID_AUTHOR])
+                     ->first();
+@@ -146,7 +146,7 @@
+                 $queuedPayment = $paymentManager->createQueuedPayment(
+                     $request,
+                     OJSPaymentManager::PAYMENT_TYPE_PUBLICATION,
+-                    $submitterAssignment->userId,
++                    $submitterAssignment?->userId ?? $request->getUser()->getId(),
+                     $submission->getId(),
+                     $context->getData('publicationFee'),
+                     $context->getData('currency')
