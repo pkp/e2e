@@ -766,16 +766,18 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
    Given: a Section Editor assigned to a scratch article in Production,
    and the Journal Manager, on a scratch journal with the categories
    "Arts" and "Applied Science", "Applied Science" holding "Computer
-   Science", which holds "Computer Vision", and "Engineering"; on a
-   journal, also one published issue.
+   Science", which holds "Computer Vision", and "Engineering"; also "Reef
+   Notes", an article published in "Arts" (on a journal, in its one
+   published issue), with a second version, not yet published, placed in
+   "Arts" like the first.
 
-   - **The field**: Section Editor: open the article's workflow, then
-     side menu "Publication" › the version › "Publication Settings"
-     ("Catalog Entry" on a press; "Preprint" › the version › "Preprint
-     entry" on a preprint server): under "Placement" stands "Categories"
-     with "Assign categories to help organize and filter this
-     publication.", a typing box reading "Selected: None" and the button
-     "Select Categories" (Fields, the picker).
+   - **The field**: Section Editor: open the workflow of the article in
+     Production, then side menu "Publication" › the version ›
+     "Publication Settings" ("Catalog Entry" on a press; "Preprint" › the
+     version › "Preprint entry" on a preprint server): under "Placement"
+     stands "Categories" with "Assign categories to help organize and
+     filter this publication.", a typing box reading "Selected: None" and
+     the button "Select Categories" (Fields, the picker).
    - **Typing**: type "sci" in the box: it offers "Applied Science",
      "Applied Science > Computer Science", "Applied Science > Computer
      Science > Computer Vision" and "Applied Science > Engineering".
@@ -818,8 +820,25 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      scenario 5): the article is listed. With "Computer Vision" alone it
      is listed; with its parent "Applied Science" alone it is not (Rule
      17).
-   - **Control**: the same "Arts" filter, applied before "The field",
-     did not list the article (Rule 17). <sup>s</sup>
+   - **A new version moved, not published** (Journal Manager): open "Reef
+     Notes"'s workflow, open its second version from the side menu, then
+     "Publication Settings" ("Catalog Entry", "Preprint entry"):
+     "Categories" holds the chip "Arts". Press "Remove Arts", type "eng"
+     in the box, choose "Applied Science > Engineering" and press the
+     page's "Save". On the Dashboard's "Published" view, press "Filters",
+     choose "Arts" under "Categories" and apply the filter: "Reef Notes"
+     is still listed. With "Applied Science > Engineering" alone it is not
+     (Rules 16, 17a).
+   - **The new version published** (Journal Manager): open "Reef Notes"'s
+     second version again and publish it ("Publish"; "Post" on a preprint
+     server; see
+     [Publish, schedule & versions](U49-publish-schedule-and-versions.md),
+     scenario 5). On the "Published" view, the filter "Applied Science >
+     Engineering" alone now lists "Reef Notes", and "Arts" alone does not
+     (Rule 17a).
+   - **Control**: the same "Arts" filter on "Active submissions", applied
+     before "The field", did not list the article in Production (Rule
+     17). <sup>s</sup>
 
 4. **The author picks categories while submitting**
 
@@ -844,6 +863,12 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      appropriate for your submission.", a typing box reading "Selected:
      None" and the button "Select Categories" (Fields, the picker;
      Actors row 3).
+   - **Letters typed and left**: type "sci" in the box: it offers
+     "Science". Press Escape, then Tab: no chip is added, and the field
+     still reads "Selected: None" (without the Escape, Tab would choose
+     "Science" by itself [A30](#a30)). Empty the box, type "zzz", which
+     matches no category, and press Tab: again no chip is added. Empty the
+     box (Rules 16, 16d).
    - **A category picked**: type "ar" in the box: it offers "Arts".
      Choose it: a chip reads "Arts", with a button "Remove Arts"
      (Rule 16).
@@ -861,8 +886,8 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
 
 5. **A visitor browses by category**
 
-   Given: a visitor, signed out, on a scratch journal whose "Items per
-   page" is 2, with the category "Science" holding "Astronomy" and
+   Given: a visitor, signed out, in a browser window at least 768 px
+   wide, on a scratch journal whose "Items per page" is 2, with the category "Science" holding "Astronomy" and
    "Physics", the articles "Sun Study" and "Moon Study" published in
    "Science", "Alpha Result", "Beta Result" and "Gamma Result" published
    in "Physics", and "Draft Theory" placed in "Physics" but still in the
@@ -891,6 +916,11 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      third book, neither of the two the first page showed (Rule 9).
    - **Back up the breadcrumb**: press "Science" in the breadcrumb:
      "Science"'s page opens again (Rule 11).
+   - **A narrow window** {OJS OPS}: on "Science"'s page no heading "All
+     Items" is drawn over the list (only a screen reader hears it). Make
+     the window 375 px wide, a phone's width: the heading "All Items" is
+     drawn over the list. Make the window as wide as before: it is gone
+     again (Fields, the category's page).
    - **An unknown address**: open the journal's address followed by
      "catalog/category/nowhere" ("preprints/category/nowhere"): a bare
      page reads "404 Not Found", with no header and no links (Rule 13).
@@ -1071,18 +1101,6 @@ Left out of the scenarios above, by reason:
   - a PNG saved as a category's "Cover Image", its full-size picture's
     address offering it under a name ending in ".png" ([A25](#a25)): the
     guard the regression report proposes [upstream 2026-10-19]
-  - {OJS OPS} a category's page in a window narrower than 768 px, a
-    phone's: the heading "All Items" is drawn over the list, and in a
-    wider window it is not (Fields, a category's page) [incidental 2026-12-31]
-  - on a journal with the category "Applied Science", the wizard's "For
-    the Editors" step ("For Readers" on a preprint server): "sci" typed in
-    the "Categories" box, then Escape and Tab: no chip is added; the box
-    cleared, "zzz", which matches no category, typed, then Tab: no chip is
-    added (Rule 16d) [incidental 2026-12-31]
-  - a published article's new version moved from "Arts" to "Zoology" and
-    saved: in the Dashboard's "Published" view the "Categories" filter
-    finds the article under "Arts" and not under "Zoology"; the version published
-    ("Post" on a preprint server), it is the reverse (Rule 17a) [incidental 2026-12-31]
 - **Register carries it**:
   - A2 ("Order of articles" set to another choice, with no effect on the
     page; Rule 10; Settings bullet 3)
@@ -2172,19 +2190,29 @@ in the submission's `participants[]`, the item in Production as in
 scenario 1, the tree `arts` and `applied-science` › `computer-science` ›
 `computer-vision`, `applied-science` › `engineering`; on OJS also
 `issues: [{volume: 1, number: 1, year: 2026, published: true}]`, without
-which the page holds no "Issue Assignment" (Rule 16c). Scenario 4: an
+which the page holds no "Issue Assignment" (Rule 16c). "Reef Notes" is
+seeded `published: true` with `categories: ['arts']` (on OJS also
+`issue`, the seeded one, as in note td19's probe), and its second version
+is made with the header's "Create New Version" as scenario 6's is; the
+filter reads no search index, so no jobs are run. The page's "Save" and
+the publish are made on screen. Scenario 4: an
 `author` with a `submitted: false` draft, moved to
 "For the Editors" ("For Readers") by "Continue"; `submitWithCategories`
 is not seeded, so the setting arrives at "No" and the manager changes it
 on screen. Test run 2026-09-25, all three apps: after the Author's reload
 the rail's current step read "1 Upload Files", and on OJS the rail
 offered no "For the Editors" to press (steps not yet reached, U21 Rule
-8), so "Continue" walks back to the step. Scenario 5: `itemsPerPage: 2`, the tree `science` ›
+8), so "Continue" walks back to the step. "Letters typed and left" is
+note f-a30's "Escape and then Tab" and "a word with no match", before
+"Arts" is picked. Scenario 5: `itemsPerPage: 2`, the tree `science` ›
 `astronomy`, `physics`; "Draft Theory" `submitted: true` with
 `categories: ['physics']` and no `published`; on OMP the seeded
 `publicknowledge` press is only read (its seven categories are in
 seed-facts; its counts vary with earlier runs, so no count is read
-there). Scenario 6: "Sun Study" and "Moon Study" seeded in `science`
+there); "A narrow window" sets the viewport 375 px wide, where note td19
+read the heading drawn and at 1280 px clipped to 1 px: the heading is in
+the page at every width, so judge whether it is drawn, not whether it is
+there. Scenario 6: "Sun Study" and "Moon Study" seeded in `science`
 and "Star Study" in `oceans`, and "Star Study"'s second version made
 with the header's "Create New Version" (no key makes one, scenarios.md),
 which carries the categories over (note td4); then the jobs run, then
@@ -2523,10 +2551,10 @@ article published in "Arts" was given "Zoology" for it and saved (200);
 on the Dashboard's "Published" view, "Zoology" in "Filters" gave "No
 Items" and "Arts" listed the article;
 after publishing the version (OPS posting it) "Zoology" listed it and
-"Arts" no longer did. On OMP the new version was not published: that
-half rests on the code there, lib/pkp's submission `Collector`, which
-matches `s.current_publication_id` against `publication_categories` for
-the three apps.
+"Arts" no longer did. lib/pkp's submission `Collector` matches
+`s.current_publication_id` against `publication_categories` for the three
+apps; on OMP, where this drive did not publish the version, scenario 3's
+test does, with the same answer (2026-12-31, three runs).
 
 <a id="fn-f-a1"></a>
 **f-a1** — `catalogCategory.tpl` (all three apps) tests `{if

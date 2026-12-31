@@ -26,6 +26,10 @@
  * - A11 🐞: S1 presses the arrows with the pointer only.
  * - A12, A16, A17 🐞, A3, A4, A5, A14 ❓: no test reaches those
  *   states or reads those parts.
+ * - A27 🐞: S3 publishes a version that left "Arts" and reads the
+ *   dashboard's filter alone, never "Arts"'s page.
+ * - A30 🐞: S3 empties the "Categories" box and S4 presses Escape before
+ *   leaving it; no test leaves letters there with a suggestion offered.
  * - A2, A6, A7, A8, A13 🐞: no test sets another order, follows the
  *   picture or reads its alternate text, types a "/" path, or submits
  *   with an editor ticked.
@@ -40,7 +44,9 @@
  * book taken to Production by `decisions`, the press's "Cover Image Max
  * Width" and "Height" (106 and 100 on a new press, seed-facts) changed on
  * screen as the scenario says; S3 the tree (`categories[]`)
- * and a Series Editor (`sectionEditor`) in the book's `participants[]`;
+ * and a Series Editor (`sectionEditor`) in the book's `participants[]`,
+ * and the published "Reef Notes", its second version made on screen (no
+ * key makes one);
  * S4 two categories and an Author's `submitted: false` draft carrying its
  * Book Manuscript (`files[]`), the "Categories" setting left as a new press
  * has it and changed on screen; S8 the tree, the "Browse Block" enabled
@@ -72,6 +78,8 @@ const {PluginsTab} = require('../../../../shared/playwright/pages/CustomContentP
 const {onPostgres} = require('../../../../shared/playwright/support/database.js');
 const {WebsiteSettings} = require('../../../../shared/playwright/pages/AppearancePages.js');
 const {EditorialDashboardPage} = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
+const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
+const {createNewVersion, publishShownVersion} = require('../pages/PublicationPages.js');
 const wizard = require('../pages/SubmissionWizardPages.js');
 
 const PRODUCTION = ['skipExternalReview', 'sendToProduction'];
@@ -83,6 +91,11 @@ const AS = 'Applied Science';
 const CS = 'Applied Science > Computer Science';
 const CV = 'Applied Science > Computer Science > Computer Vision';
 const ENG = 'Applied Science > Engineering';
+/** "Reef Notes"'s second version in the side menu (U49: an untouched "Create New Version" after 1.0). */
+const V2 = 'Version of Record 1.1';
+/** The dashboard views the "Categories" filter is read on. */
+const ACTIVE = {id: 'active', name: 'Active submissions'};
+const PUBLISHED = {id: 'published', name: 'Published'};
 
 /** A visitor's page: a second browser context with no session at all (parallel lesson 8). */
 const test = base.extend({
@@ -199,14 +212,15 @@ async function pictureAtItsAddress(browser, baseURL, cat) {
 }
 
 /**
- * The manager's "Active submissions" filtered by one category through the
- * "Filters" window's "Categories" field: `typed` in the box, the
- * suggestion `line` chosen, "Apply Filters", bounded by the list's reload.
+ * The manager's "Active submissions" (or `view`) filtered by one category
+ * through the "Filters" window's "Categories" field: `typed` in the box,
+ * the suggestion `line` chosen, "Apply Filters", bounded by the list's
+ * reload.
  */
-async function filterByCategory(page, contextPath, typed, line) {
+async function filterByCategory(page, contextPath, typed, line, view = ACTIVE) {
     const dash = new EditorialDashboardPage(page, contextPath);
-    await dash.goto('?currentViewId=active');
-    await dash.expectViewHeading('Active submissions');
+    await dash.gotoView(view.id);
+    await dash.expectViewHeading(view.name);
     const modal = await dash.openFilters();
     const picker = new CategoryPicker(page, modal);
     await picker.choose(typed, line);
@@ -530,7 +544,20 @@ test.describe('Categories', () => {
             decisions: PRODUCTION,
             participants: [{username: seriesEditor, role: 'sectionEditor'}],
         });
+        const reef = await ompApi.createSubmission({
+            tag: `${tag}reef`,
+            context: tag,
+            submitter: author,
+            title: 'Reef Notes',
+            categories: ['arts'],
+            published: true,
+        });
         const managerPage = await actorPage(asUser, manager);
+
+        // The given's second version of "Reef Notes", left unpublished.
+        const reefFrame = new WorkflowPage(managerPage, tag);
+        await reefFrame.gotoEditorial(reef.submissionId, {menuKey: `publication_${reef.publicationId}_titleAbstract`});
+        await createNewVersion(managerPage);
 
         // Control: the "Arts" filter, applied before the page's "Save", does
         // not list the book (Rule 17); the empty list is its read.
@@ -637,6 +664,38 @@ test.describe('Categories', () => {
         dash = await filterByCategory(managerPage, tag, 'Applied', AS);
         await expect(dash.emptyState()).toBeVisible();
         await expect(dash.row(title)).toHaveCount(0);
+
+        // A new version moved, not published (Press Manager): the second
+        // version's "Arts" removed, "Engineering" chosen and saved; the
+        // "Published" view still lists "Reef Notes" under "Arts" and not
+        // under "Engineering" (Rules 16, 17a).
+        const reefEntry = new PublicationEntryPage(managerPage, tag, ENTRY);
+        const reefPicker = new CategoryPicker(managerPage);
+        await reefEntry.gotoWorkflow(reef.submissionId);
+        await reefFrame.selectVersionPage(V2, ENTRY.entry);
+        await expect(reefPicker.removeButtons()).toHaveCount(1);
+        expect(await reefPicker.chipLines()).toEqual(['Arts']);
+        await reefPicker.removeButton('Arts').click();
+        await expect(reefPicker.removeButtons()).toHaveCount(0);
+        await reefPicker.choose('eng', ENG);
+        expect((await reefEntry.save()).status()).toBe(200);
+        expect(await reefPicker.chipLines()).toEqual([ENG]);
+        dash = await filterByCategory(managerPage, tag, 'Arts', 'Arts', PUBLISHED);
+        await expect(dash.row('Reef Notes')).toHaveCount(1);
+        dash = await filterByCategory(managerPage, tag, 'eng', ENG, PUBLISHED);
+        await expect(dash.emptyState()).toBeVisible();
+        await expect(dash.row('Reef Notes')).toHaveCount(0);
+
+        // The new version published (Press Manager): it is the reverse
+        // (Rule 17a).
+        await reefEntry.gotoWorkflow(reef.submissionId);
+        await reefFrame.selectVersionPage(V2, ENTRY.entry);
+        await publishShownVersion(managerPage);
+        dash = await filterByCategory(managerPage, tag, 'eng', ENG, PUBLISHED);
+        await expect(dash.row('Reef Notes')).toHaveCount(1);
+        dash = await filterByCategory(managerPage, tag, 'Arts', 'Arts', PUBLISHED);
+        await expect(dash.emptyState()).toBeVisible();
+        await expect(dash.row('Reef Notes')).toHaveCount(0);
     });
 
     test('S4: The author picks categories while submitting', async ({asUser, ompApi}, testInfo) => {
@@ -709,6 +768,28 @@ test.describe('Categories', () => {
         await expect(picker.description()).toHaveText('Select only the categories that are appropriate for your submission.');
         await expect(picker.field()).toContainText('Selected: None');
         await expect(picker.selectButton()).toBeVisible();
+
+        // Letters typed and left: "sci" offers "Science"; Escape, then Tab,
+        // adds no chip (without the Escape A30 would); "zzz" matches nothing
+        // and Tab adds none either. The chip "Arts" below, alone in the same
+        // field, is the control (Rules 16, 16d).
+        await picker.type('sci');
+        await expect(picker.options()).toHaveText(['Science']);
+        await picker.typingBox().press('Escape');
+        await expect(picker.options()).toHaveCount(0);
+        await authorPage.keyboard.press('Tab');
+        await expect(picker.typingBox()).not.toBeFocused();
+        await expect(picker.removeButtons()).toHaveCount(0);
+        await expect(picker.field()).toContainText('Selected: None');
+        await picker.clearTyping();
+        await picker.type('zzz');
+        await expect(picker.typingBox()).toHaveValue('zzz');
+        await expect(picker.options()).toHaveCount(0);
+        await authorPage.keyboard.press('Tab');
+        await expect(picker.typingBox()).not.toBeFocused();
+        await expect(picker.removeButtons()).toHaveCount(0);
+        await expect(picker.field()).toContainText('Selected: None');
+        await picker.clearTyping();
 
         // A category picked: "ar" offers "Arts"; chosen, a chip "Arts" with
         // "Remove Arts" (Rule 16).

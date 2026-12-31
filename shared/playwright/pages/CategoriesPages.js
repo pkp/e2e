@@ -795,6 +795,26 @@ class CategoryPage extends BasePage {
         return this.subcategories().getByRole('link');
     }
 
+    /** The heading over the list ("All Items"; "All Books" on a press), found also when only a screen reader hears it. */
+    listHeading(name = 'All Items') {
+        return this.root().getByRole('heading', {name, exact: true});
+    }
+
+    /**
+     * Whether the list's heading is drawn: the theme hides it by clipping
+     * it to 1 px (`pkp_screen_reader`), its box keeping its size, so
+     * `toBeVisible` passes either way. Read as what the window shows at the
+     * middle of its box, which a clipped heading never is.
+     */
+    async listHeadingDrawn(name = 'All Items') {
+        return this.listHeading(name).evaluate((el) => {
+            el.scrollIntoView({block: 'center', behavior: 'instant'});
+            const box = el.getBoundingClientRect();
+            const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+            return !!hit && el.contains(hit);
+        });
+    }
+
     /** The listed items' summaries. */
     items() {
         return this.root().locator('.obj_article_summary, .obj_preprint_summary, .obj_monograph_summary');

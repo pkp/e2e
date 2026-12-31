@@ -250,6 +250,21 @@ test.describe('categories (serial)', () => {
         await expect(category.heading()).toHaveText('Science');
         await expect(category.subcategories()).toBeVisible();
 
+        // A narrow window: "All Items" is in the page for a screen reader and
+        // not drawn; 375 px wide it is drawn over the list; as wide as before
+        // it is gone again (Fields, the category's page).
+        const wide = page.viewportSize();
+        expect(wide.width).toBeGreaterThanOrEqual(768);
+        await expect(category.listHeading()).toHaveCount(1);
+        await expect.poll(() => category.listHeadingDrawn(), {message: '"All Items" is not drawn in a wide window'}).toBe(false);
+        await page.setViewportSize({width: 375, height: wide.height});
+        await expect.poll(() => category.listHeadingDrawn(), {message: '"All Items" is drawn at 375 px'}).toBe(true);
+        const headingBox = await category.listHeading().boundingBox();
+        const firstItem = await category.items().first().boundingBox();
+        expect(headingBox.y + headingBox.height, 'the heading stands over the list').toBeLessThanOrEqual(firstItem.y);
+        await page.setViewportSize(wide);
+        await expect.poll(() => category.listHeadingDrawn(), {message: '"All Items" is gone in the wide window'}).toBe(false);
+
         // An unknown address (Rule 13).
         await category.expectBareNotFound('nowhere');
 

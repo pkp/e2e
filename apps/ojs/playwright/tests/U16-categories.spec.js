@@ -21,8 +21,11 @@
  *   its name.
  * - A12, A16, A17 🐞, A3, A4, A5, A14 ❓: no test reaches
  *   those states or reads those parts.
- * - A27 🐞: serial S6's new version keeps "Oceans"; no test publishes a
- *   version that leaves a category.
+ * - A27 🐞: S3 publishes a version that left "Arts" and reads the
+ *   dashboard's filter alone, never "Arts"'s page; serial S6's new version
+ *   keeps "Oceans".
+ * - A30 🐞: S3 empties the "Categories" box and S4 presses Escape before
+ *   leaving it; no test leaves letters there with a suggestion offered.
  * - A2, A6, A7, A8, A10, A13 🐞: no test sets another order, follows the
  *   picture, reads its alternate text, types a "/" path, places the block
  *   on a journal without categories, or submits with an editor ticked.
@@ -36,7 +39,8 @@
  * Editor" and an article taken to Production by `decisions`; S3 the tree
  * (`categories[]`), a published issue (`issues[]`: without one the page
  * holds no "Issue Assignment", test finding T-ojs-1) and a Section Editor
- * in the article's `participants[]`;
+ * in the article's `participants[]`, and "Reef Notes", published in that
+ * issue, its second version made on screen (no key makes one);
  * S4 two categories and an Author's `submitted: false` draft carrying its
  * Article Text (`files[]`), the "Categories" setting left as a new journal
  * has it and changed on screen; S7 the tree with French names (`title`
@@ -60,6 +64,7 @@ const {onPostgres} = require('../../../../shared/playwright/support/database.js'
 const {WebsiteSettings} = require('../../../../shared/playwright/pages/AppearancePages.js');
 const {EditorialDashboardPage} = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
 const {PublicationScreen} = require('../pages/PublicationMetadataPages.js');
+const {PublishScreen} = require('../pages/PublishSchedulePages.js');
 const {SubmissionWizardPage} = require('../pages/SubmissionWizardPage.js');
 
 const PRODUCTION = ['sendExternalReview', 'accept', 'sendToProduction'];
@@ -70,6 +75,11 @@ const AS = 'Applied Science';
 const CS = 'Applied Science > Computer Science';
 const CV = 'Applied Science > Computer Science > Computer Vision';
 const ENG = 'Applied Science > Engineering';
+/** "Reef Notes"'s second version in the side menu (U49: an untouched "Create New Version" after 1.0). */
+const V2 = 'Version of Record 1.1';
+/** The dashboard views the "Categories" filter is read on. */
+const ACTIVE = {id: 'active', name: 'Active submissions'};
+const PUBLISHED = {id: 'published', name: 'Published'};
 
 /** A visitor's page: a second browser context with no session at all (parallel lesson 8). */
 const test = base.extend({
@@ -153,14 +163,15 @@ async function expectAtTopRight(page, locator, what) {
 }
 
 /**
- * The manager's "Active submissions" filtered by one category through the
- * "Filters" window's "Categories" field: `typed` in the box, the
- * suggestion `line` chosen, "Apply Filters", bounded by the list's reload.
+ * The manager's "Active submissions" (or `view`) filtered by one category
+ * through the "Filters" window's "Categories" field: `typed` in the box,
+ * the suggestion `line` chosen, "Apply Filters", bounded by the list's
+ * reload.
  */
-async function filterByCategory(page, contextPath, typed, line) {
+async function filterByCategory(page, contextPath, typed, line, view = ACTIVE) {
     const dash = new EditorialDashboardPage(page, contextPath);
-    await dash.goto('?currentViewId=active');
-    await dash.expectViewHeading('Active submissions');
+    await dash.gotoView(view.id);
+    await dash.expectViewHeading(view.name);
     const modal = await dash.openFilters();
     const picker = new CategoryPicker(page, modal);
     await picker.choose(typed, line);
@@ -169,6 +180,23 @@ async function filterByCategory(page, contextPath, typed, line) {
     await reloaded;
     await expect(dash.filterChipButton(`Categories: ${line}`)).toBeVisible();
     return dash;
+}
+
+/**
+ * Publish the version shown: its "Publish" opens the "Review Publishing
+ * Details" panel (confirmed as it arrives) or, for a version whose details
+ * stand, the confirmation window directly; either way the window's
+ * "Publish" is pressed (serial S6's helper).
+ */
+async function publishShownVersion(pub) {
+    const confirmation = pub.confirmationDialog('Are you sure you want to publish this?');
+    const panel = await pub.pressPublish({or: confirmation});
+    if (panel) {
+        await panel.getByRole('button', {name: 'Confirm', exact: true}).click();
+    }
+    await expect(confirmation.getByText(V2).first()).toBeVisible({timeout: 30_000});
+    await pub.confirmPublish(confirmation, 'Publish');
+    await pub.expectStatus('Published');
 }
 
 test.describe('Categories', () => {
@@ -453,7 +481,21 @@ test.describe('Categories', () => {
             decisions: PRODUCTION,
             participants: [{username: sectionEditor, role: 'sectionEditor'}],
         });
+        const reef = await ojsApi.createSubmission({
+            tag: `${tag}reef`,
+            context: tag,
+            submitter: author,
+            title: 'Reef Notes',
+            categories: ['arts'],
+            issue: {volume: 1, number: 1, year: 2026},
+            published: true,
+        });
         const managerPage = await actorPage(asUser, manager);
+
+        // The given's second version of "Reef Notes", left unpublished.
+        const reefScreen = new PublishScreen(managerPage, tag);
+        await reefScreen.gotoWorkflow(reef.submissionId);
+        await reefScreen.confirmVersionDialog(await reefScreen.openCreateVersionDialog());
 
         // Control: the "Arts" filter, applied before "The field", does not
         // list the article (Rule 17); the empty list is its read.
@@ -571,6 +613,38 @@ test.describe('Categories', () => {
         dash = await filterByCategory(managerPage, tag, 'Applied', AS);
         await expect(dash.emptyState()).toBeVisible();
         await expect(dash.row(title)).toHaveCount(0);
+
+        // A new version moved, not published (Journal Manager): the second
+        // version's "Arts" removed, "Engineering" chosen and saved; the
+        // "Published" view still lists "Reef Notes" under "Arts" and not
+        // under "Engineering" (Rules 16, 17a).
+        const reefPicker = new CategoryPicker(managerPage);
+        await reefScreen.gotoWorkflow(reef.submissionId);
+        await reefScreen.openVersionEntry(V2, 'Publication Settings');
+        await reefScreen.expectStatus('Unpublished');
+        await expect(reefPicker.removeButtons()).toHaveCount(1);
+        expect(await reefPicker.chipLines()).toEqual(['Arts']);
+        await reefPicker.removeButton('Arts').click();
+        await expect(reefPicker.removeButtons()).toHaveCount(0);
+        await reefPicker.choose('eng', ENG);
+        await reefScreen.save();
+        expect(await reefPicker.chipLines()).toEqual([ENG]);
+        dash = await filterByCategory(managerPage, tag, 'Arts', 'Arts', PUBLISHED);
+        await expect(dash.row('Reef Notes')).toHaveCount(1);
+        dash = await filterByCategory(managerPage, tag, 'eng', ENG, PUBLISHED);
+        await expect(dash.emptyState()).toBeVisible();
+        await expect(dash.row('Reef Notes')).toHaveCount(0);
+
+        // The new version published (Journal Manager): it is the reverse
+        // (Rule 17a).
+        await reefScreen.gotoWorkflow(reef.submissionId);
+        await reefScreen.openVersionEntry(V2, 'Publication Settings');
+        await publishShownVersion(reefScreen);
+        dash = await filterByCategory(managerPage, tag, 'eng', ENG, PUBLISHED);
+        await expect(dash.row('Reef Notes')).toHaveCount(1);
+        dash = await filterByCategory(managerPage, tag, 'Arts', 'Arts', PUBLISHED);
+        await expect(dash.emptyState()).toBeVisible();
+        await expect(dash.row('Reef Notes')).toHaveCount(0);
     });
 
     test('S4: The author picks categories while submitting', async ({asUser, ojsApi}, testInfo) => {
@@ -643,6 +717,28 @@ test.describe('Categories', () => {
         await expect(picker.description()).toHaveText('Select only the categories that are appropriate for your submission.');
         await expect(picker.field()).toContainText('Selected: None');
         await expect(picker.selectButton()).toBeVisible();
+
+        // Letters typed and left: "sci" offers "Science"; Escape, then Tab,
+        // adds no chip (without the Escape A30 would); "zzz" matches nothing
+        // and Tab adds none either. The chip "Arts" below, alone in the same
+        // field, is the control (Rules 16, 16d).
+        await picker.type('sci');
+        await expect(picker.options()).toHaveText(['Science']);
+        await picker.typingBox().press('Escape');
+        await expect(picker.options()).toHaveCount(0);
+        await authorPage.keyboard.press('Tab');
+        await expect(picker.typingBox()).not.toBeFocused();
+        await expect(picker.removeButtons()).toHaveCount(0);
+        await expect(picker.field()).toContainText('Selected: None');
+        await picker.clearTyping();
+        await picker.type('zzz');
+        await expect(picker.typingBox()).toHaveValue('zzz');
+        await expect(picker.options()).toHaveCount(0);
+        await authorPage.keyboard.press('Tab');
+        await expect(picker.typingBox()).not.toBeFocused();
+        await expect(picker.removeButtons()).toHaveCount(0);
+        await expect(picker.field()).toContainText('Selected: None');
+        await picker.clearTyping();
 
         // A category picked: "ar" offers "Arts"; chosen, a chip "Arts" with
         // "Remove Arts" (Rule 16).

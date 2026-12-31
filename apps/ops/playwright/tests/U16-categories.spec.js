@@ -26,13 +26,18 @@
  *   has been published in this category yet.".
  * - A12 🐞: S3 never reads the "Select Categories" window's arrow column
  *   heading.
+ * - A27 🐞: S3 posts a version that left "Arts" and reads the dashboard's
+ *   filter alone, never "Arts"'s page.
+ * - A30 🐞: S3 empties the "Categories" box and S4 presses Escape before
+ *   leaving it; no test leaves letters there with a suggestion offered.
  *
  * Seeding: scenario endpoints only (footnote s). Every scenario runs on its
  * own scratch preprint server (`u16s<n>opw…`) with a throwaway Preprint
  * Server Manager (`…mg`, the username twice as password); categories come
  * from the context scenario's `categories[]`, preprints from `POST
  * scenarios/submission` by a throwaway Author (`…au`; S3 with a Moderator
- * `…se` in `participants[]`, S4 a `submitted: false` draft). S1 and S7
+ * `…se` in `participants[]` and the posted "Reef Notes", its second version
+ * made on screen (no key makes one), S4 a `submitted: false` draft). S1 and S7
  * seed English and French (`supportedLocales`, `supportedFormLocales`).
  * S1's letter-case steps take their answer by database (`onPostgres`,
  * shared/playwright/support/database.js; Rule 5a, footnote s): PostgreSQL
@@ -54,7 +59,7 @@
  */
 const path = require('path');
 const {test: base, expect} = require('../support/fixtures.js');
-const {openWorkflow, PublicationScreen} = require('../pages/PublicationPages.js');
+const {openWorkflow, PublicationScreen, createNewVersion, postPreprint} = require('../pages/PublicationPages.js');
 const {EditorialDashboardPage} = require('../pages/EditorialDashboardPage.js');
 const wizard = require('../pages/SubmissionWizardPages.js');
 const {WebsiteSettings} = require('../../../../shared/playwright/pages/AppearancePages.js');
@@ -62,11 +67,18 @@ const {PluginsTab} = require('../../../../shared/playwright/pages/CustomContentP
 const {onPostgres} = require('../../../../shared/playwright/support/database.js');
 const {SettingsForm} = require('../../../../shared/playwright/pages/ContextIdentityPages.js');
 const {CategoriesTab, CategoryWindow, CategoryPicker, CategoryPage, BrowseBlock} = require('../../../../shared/playwright/pages/CategoriesPages.js');
+const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 
 const T = 30_000;
 const PICTURE = path.join(__dirname, '..', 'fixtures', 'files', 'profile-image-400.png');
 const CV_LINE = 'Applied Science > Computer Science > Computer Vision';
+const ENG_LINE = 'Applied Science > Engineering';
 const WORD = {word: 'preprints'};
+/** "Reef Notes"'s second version in the side menu (U49: an untouched "Create New Version" after 1.0). */
+const V2 = "Author's Original 1.1";
+/** The dashboard views the "Categories" filter is read on. */
+const ACTIVE = {id: 'active', name: 'Active submissions'};
+const PUBLISHED = {id: 'published', name: 'Published'};
 
 /** A visitor's page: a second browser context with no session at all (parallel lesson 8). */
 const test = base.extend({
@@ -397,13 +409,29 @@ test.describe('categories', () => {
         const page = await actorPage(asUser, `${tag}se`);
         const managerPage = await actorPage(asUser, manager);
         const dashboard = new EditorialDashboardPage(managerPage, tag);
+
+        // The given: "Reef Notes", posted in "Arts", and its second version,
+        // left unposted.
+        const reef = await opsApi.createSubmission({
+            tag: `${tag}reef`,
+            context: tag,
+            submitter: `${tag}au`,
+            title: 'Reef Notes',
+            categories: ['arts'],
+            published: true,
+        });
+        const reefFrame = new WorkflowPage(managerPage, tag, {labels: {publicationGroup: 'Preprint'}});
+        await openWorkflow(managerPage, tag, reef.submissionId);
+        await reefFrame.expectVersionLoaded();
+        await createNewVersion(managerPage);
+
         const picker = new CategoryPicker(page);
         const group = picker.field().locator('xpath=ancestor::*[contains(concat(" ", normalize-space(@class), " "), " pkpFormGroup ")][1]');
 
-        /** The manager's "Active submissions" filtered by one category, chosen in the Filters window's picker. */
-        async function filterBy(text, line) {
-            await dashboard.gotoView('active');
-            await dashboard.expectViewHeading('Active submissions', 1);
+        /** The manager's "Active submissions" (or `view`) filtered by one category, chosen in the Filters window's picker. */
+        async function filterBy(text, line, view = ACTIVE) {
+            await dashboard.gotoView(view.id);
+            await dashboard.expectViewHeading(view.name, 1);
             const modal = await dashboard.openFilters();
             await new CategoryPicker(managerPage, modal).choose(text, line);
             const listed = managerPage.waitForResponse((r) => /_submissions/.test(r.url()) && r.request().method() === 'GET', {timeout: T});
@@ -516,6 +544,42 @@ test.describe('categories', () => {
         await dashboard.expectViewHeading('Active submissions', 0);
         await expect(dashboard.emptyState()).toBeVisible();
         await expect(dashboard.row(title)).toHaveCount(0);
+
+        // A new version moved, not posted (Preprint Server Manager): the
+        // second version's "Arts" removed, "Engineering" chosen and saved;
+        // the "Published" view still lists "Reef Notes" under "Arts" and not
+        // under "Engineering" (Rules 16, 17a).
+        const reefScreen = new PublicationScreen(managerPage);
+        const reefPicker = new CategoryPicker(managerPage);
+        await openWorkflow(managerPage, tag, reef.submissionId);
+        await reefFrame.selectVersionPage(V2, 'Preprint entry');
+        await expect(reefPicker.removeButtons()).toHaveCount(1, {timeout: T});
+        expect(await reefPicker.chipLines()).toEqual(['Arts']);
+        await reefPicker.removeButton('Arts').click();
+        await expect(reefPicker.removeButtons()).toHaveCount(0);
+        await reefPicker.choose('eng', ENG_LINE);
+        await reefScreen.save();
+        expect(await reefPicker.chipLines()).toEqual([ENG_LINE]);
+        await filterBy('Arts', 'Arts', PUBLISHED);
+        await dashboard.expectViewHeading('Published', 1);
+        await expect(dashboard.row('Reef Notes')).toHaveCount(1);
+        await filterBy('eng', ENG_LINE, PUBLISHED);
+        await dashboard.expectViewHeading('Published', 0);
+        await expect(dashboard.emptyState()).toBeVisible();
+        await expect(dashboard.row('Reef Notes')).toHaveCount(0);
+
+        // The new version posted (Preprint Server Manager): it is the
+        // reverse (Rule 17a).
+        await openWorkflow(managerPage, tag, reef.submissionId);
+        await reefFrame.selectVersionPage(V2, 'Preprint entry');
+        await postPreprint(managerPage);
+        await filterBy('eng', ENG_LINE, PUBLISHED);
+        await dashboard.expectViewHeading('Published', 1);
+        await expect(dashboard.row('Reef Notes')).toHaveCount(1);
+        await filterBy('Arts', 'Arts', PUBLISHED);
+        await dashboard.expectViewHeading('Published', 0);
+        await expect(dashboard.emptyState()).toBeVisible();
+        await expect(dashboard.row('Reef Notes')).toHaveCount(0);
     });
 
     test('S4: the author picks categories while submitting', async ({asUser, opsApi}, testInfo) => {
@@ -571,6 +635,28 @@ test.describe('categories', () => {
         await expect(picker.field()).toContainText('Select only the categories that are appropriate for your submission.');
         await expect(picker.field()).toContainText('Selected: None');
         await expect(picker.selectButton()).toBeVisible();
+
+        // Letters typed and left: "sci" offers "Science"; Escape, then Tab,
+        // adds no chip (without the Escape A30 would); "zzz" matches nothing
+        // and Tab adds none either. The chip "Arts" below, alone in the same
+        // field, is the control (Rules 16, 16d).
+        await picker.type('sci');
+        await expect(picker.options()).toHaveText(['Science']);
+        await picker.typingBox().press('Escape');
+        await expect(picker.options()).toHaveCount(0);
+        await page.keyboard.press('Tab');
+        await expect(picker.typingBox()).not.toBeFocused();
+        await expect(picker.removeButtons()).toHaveCount(0);
+        await expect(picker.field()).toContainText('Selected: None');
+        await picker.clearTyping();
+        await picker.type('zzz');
+        await expect(picker.typingBox()).toHaveValue('zzz');
+        await expect(picker.options()).toHaveCount(0);
+        await page.keyboard.press('Tab');
+        await expect(picker.typingBox()).not.toBeFocused();
+        await expect(picker.removeButtons()).toHaveCount(0);
+        await expect(picker.field()).toContainText('Selected: None');
+        await picker.clearTyping();
 
         // A category picked (Rule 16).
         await picker.type('ar');
