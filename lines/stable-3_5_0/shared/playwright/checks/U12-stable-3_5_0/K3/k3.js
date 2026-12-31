@@ -224,7 +224,7 @@ forEachApp(async (app) => {
         await page.reload(); await idle(page); await K.typesTab(C); await K.listTab(); o.listReloaded = (await K.list()).rows; await K.snap('types-list-reloaded');
         await K.as(null); o.publicAfter = {}; for (const [k, p] of [['list', '/announcement'], ['page', `/announcement/view/${id('Call for papers')}`], ['home', '']]) { const r = await K.pub(C, p); o.publicAfter[k] = {code: r.code, what: r.what, main: flat(r.main || r.block, 300)}; await K.snap(`types-public-after-${k}`); } o.pictureAfter = await pictureCode();
         // the last types gone: the empty table, the panel without the field
-        await K.as(m, C); await K.typesTab(C); for (const n of ['Workshop 2', 'News &']) { await K.askRemove(n); await K.pressRemove('OK'); } o.allGone = await K.gridState(); await K.typesTab(C); await K.listTab(); o.listAllGone = (await K.list()).rows; await K.openAdd(); o.panelNoType = {radios: await K.typeField(), labels: (await K.panelLabels()).labels}; await K.snap('types-panel-none');
+        await K.as(m, C); await K.typesTab(C); for (const n of ['Workshop 2', 'News and']) { await K.askRemove(n); await K.pressRemove('OK'); } o.allGone = await K.gridState(); await K.typesTab(C); await K.listTab(); o.listAllGone = (await K.list()).rows; await K.openAdd(); o.panelNoType = {radios: await K.typeField(), labels: (await K.panelLabels()).labels}; await K.snap('types-panel-none');
     });
 
     // ================================================= a journal deleted

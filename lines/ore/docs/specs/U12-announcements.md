@@ -2155,7 +2155,7 @@ the press with no count carried one block, the site's "Site-only notice",
 linked at `{press}/announcement/view/{id}`; the press with a count of 2
 carried its own "Press with count" alone; the site's home page the site's;
 the site restored to off after (`index/announcement` 404 again).
-Issue report: [pkp-e2e#764](https://github.com/pkp/e2e/issues/764) ([docs/issues/U12-OMP2-press-home-shows-site-announcements.md](../../../../docs/issues/U12-OMP2-press-home-shows-site-announcements.md)).
+Issue report: pkp-e2e#764, closed when `main`'s fault ended with lib/pkp `7c9ea6c85a` (`pkp/pkp-lib#13242`, 2026-12-01), which this version does not have (the report and its walk deleted; git keeps them).
 
 ## Reference — entry points & surfaces
 

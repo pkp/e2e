@@ -32,46 +32,52 @@ Manager, Editor and Production Editor on a journal or press; on a
 preprint server the manager alone. The journal's settings are open to a
 manager-level role only while the role has "Permit changes to Settings"
 ticked on the Roles settings. The Editor and Production Editor rows have
-it ticked and can lose it; the manager role's row offers no "Edit", so it
-keeps it, and on a preprint server no manager-level role can lose it. The
+it ticked and can lose it; the manager role's row offers no "Edit"
+([Roles configuration A1](U54-roles-configuration.md#a1)), so it keeps
+it, and on a preprint server no manager-level role can lose it. The
 announcements page itself does not ask for it (Rule 3). Readers need no
 account. <sup>b</sup>
 
 | Action | Who may, and when |
 |--------|--------------------|
-| **Switch announcements on and configure them** (Settings › Website › Setup › Announcements) | • manager-level roles of that journal with "Permit changes to Settings"<br>• Site Administrator working in the journal (the same tab)<br>• Section Editor, Assistant, Author, Reviewer, Reader: no Website settings at all; the settings address answers the access-denied page <sup>b</sup> |
-| **Open the journal's Announcements page; add, edit and delete announcements; add, edit and remove announcement types** | • manager-level roles of that journal, with or without "Permit changes to Settings" (Rule 3)<br>• Site Administrator working in the journal<br>• the page opens by its address even while announcements are switched off (Rule 2) ⚠ [A8](#a8)<br>• Section Editor, Assistant, Author, Reviewer, Reader: the access-denied page, and no "Announcements" entry in their side menu <sup>b</sup> <sup>c</sup> |
+| **Switch announcements on and configure them** (Settings › Website › Setup › Announcements) | • manager-level roles of that journal with "Permit changes to Settings"<br>• Site Administrator: on a journal, with or without a role there (with none, by the address alone, there being no side menu); on a press or a preprint server, only through a manager-level role held there ([Journal identity & about pages A1](U07-journal-identity-and-about-pages.md#a1))<br>• Section Editor, Assistant, Author, Reviewer, Reader: no Website settings at all; the settings address answers the access-denied page <sup>b</sup> |
+| **Open the journal's Announcements page; add, edit and delete announcements; add, edit and remove announcement types** | • manager-level roles of that journal, with or without "Permit changes to Settings" (Rule 3)<br>• Site Administrator, as in the row above; on a press or a preprint server, one whose only role there is below manager level still sees "Announcements" in the side menu, and pressing it opens the access-denied page ([Journal identity & about pages A1](U07-journal-identity-and-about-pages.md#a1)); one with no role there has no side menu, and the page's address answers the access-denied page too<br>• the page opens by its address even while announcements are switched off (Rule 2) ⚠ [A8](#a8)<br>• Section Editor, Assistant, Author, Reviewer, Reader: the access-denied page, and no "Announcements" entry in their side menu <sup>b</sup> <sup>c</sup> |
 | **Open the site's Announcements tab; configure, add, edit, delete site announcements and their types** | • Site Administrator, on the Site Settings, only while the site hosts two or more journals (Rule 16)<br>• Journal Manager: never; the Site Settings are the administrator's alone <sup>d</sup> |
-| **Read the Announcements page, an announcement's page and the home page list** | • any visitor, signed in or not, while the journal's "Enable announcements" is ticked (Rule 2) <sup>e</sup> |
-| **Follow the "Edit" link on the public Announcements page** | • manager-level roles of that journal and the Site Administrator working in it, signed in: the link "Edit" (read to a screen reader as "Edit" followed by "Edit Announcements"; by "Open a new page to edit this information" on a press) opens the journal's Announcements page on its "Announcements" tab (Rule 9); nobody else sees it, and neither the announcement's page nor the home page carries one <sup>e</sup> |
-| **Be told about a new announcement** | • every user holding a role in that journal, the person who posted it included, unless the "A new announcement has been created." row ("New announcement." on a press) of their profile's Notifications tab says otherwise (Side effects); a Site Administrator with no role in the journal is not told, a case that cannot be seen on a test install, whose administrator holds a role in every journal<br>• nobody for a site announcement (Rule 16) <sup>f</sup> |
-| **Read the announcement feed** {OJS} | • any visitor, through the feed links, while announcements are on and a manager has enabled the "Announcement Feed Plugin", which a fresh journal has off (Rule 18) <sup>g</sup> |
+| **Read the Announcements page, an announcement's page and the home page list** | • any visitor, signed in or not, while the journal's "Enable announcements" is ticked (Rule 2)<br>• on a journal closed to visitors, signed-in users only: each of these pages sends a signed-out visitor to the Login page. A journal is closed by "Users must be registered and log in to view the journal site." ("…view the press site.", "…view the server site."; Settings › Users & Roles › "Site Access Options"), and also while the Site Administrator has not enabled it (Administration › Hosted Journals). Where signing in there leads: [Journal identity & about pages](U07-journal-identity-and-about-pages.md) Rule 22 <sup>e</sup> |
+| **Follow the "Edit" link on the public Announcements page** | • manager-level roles of that journal, signed in, a Site Administrator holding one there included: the link "Edit" (read to a screen reader as "Edit" followed by "Edit Announcements"; by "Open a new page to edit this information" on a press) opens the journal's Announcements page on its "Announcements" tab (Rule 9); nobody else sees it, a Site Administrator with no manager-level role in the journal included, and neither the announcement's page nor the home page carries one <sup>e</sup> |
+| **Be told about a new announcement** | • every user holding a role in that journal, the person who posted it included, unless the "A new announcement has been created." row ("New announcement." on a press) of their profile's Notifications tab says otherwise, in this journal, in another journal of the site or on the site-level profile (Side effects); a Site Administrator with no role in the journal is not told<br>• nobody for a site announcement (Rule 16) <sup>f</sup> |
+| **Read the announcement feed** {OJS} | • any visitor, through the feed links, while announcements are on and a manager has enabled the "Announcement Feed Plugin", which a fresh journal has off (Rule 18)<br>• on a journal closed to visitors by the box of row 4, signed-in users only: a feed address sends a signed-out visitor to the Login page <sup>e</sup> <sup>g</sup> |
 
 ## Fields & validation
 
 The "Add Announcement" and "Edit Announcement" side panels carry the same
 fields and one "Save" button. A save that fails validation is refused in
 place: the panel stays open, "Please correct one error." (or "Please
-correct {n} errors.") appears under the fields above "Save", with a "Go to
-{field}: {message}" button per fault and a "Jump to next error" button,
-the message sits under the field, the notice "The form was not saved
-because {n} error(s) were encountered. Please correct these errors and
-try again." shows at the top right of the screen, and "Save" is grayed
-out until every flagged box is changed. "Title", "Short Description" and
-"Announcement" are entered per language when the form has more than one:
-a language button at the top of the panel shows the second language's
-boxes, labelled "{Field} in {language}", and with two form languages
-each of these fields shows "{n}/2 languages completed" under its label,
-as does the settings tab's "Introduction" (Rule 14). <sup>h</sup>
+correct {n} errors.") appears at the foot of the panel, to the left of
+"Save", with a "Jump to next error" button that brings the first flagged
+box into view, the message sits under the field, the notice "The form was
+not saved because {n} error(s) were encountered. Please correct these
+errors and try again." shows at the top right of the screen, and "Save"
+is grayed out until every flagged box is changed. A screen reader also
+meets one button per fault, "Go to {field}: {message}", which the screen
+does not show. <sup>h</sup>
+
+"Title", "Short Description" and "Announcement" are entered per language
+when the form has more than one (Rule 14). A language button at the top
+of the panel shows the second language's boxes beside the first's, each
+labelled with the language alone, "French" (read to a screen reader as
+"Title in French"). With two form languages each of these boxes carries a
+globe icon whose tooltip reads "{n}/2 languages completed"; the settings
+tab's "Introduction" carries the same icon. <sup>h</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| "Title" | yes, in the primary language | One line of plain text, the widest box on the panel. Empty on save: "This field is required." (with two or more form languages, on an edit: "You must complete this field in {language}.", naming the primary language). Shown as the row's name in the list, as the heading of the announcement's page and of its summary, as the browser title of its page and as the subject of the email <sup>h</sup> <sup>i</sup> |
-| "Short Description" | no | Formatted text under the hint "A brief description to appear along with the announcement title.", with bold, italic, superscript, subscript, a link, a block quote, bulleted and numbered lists, a picture and a source-code view. The picture button, "Insert/edit image", uploads and inserts a picture as every formatted text box with one does, the files it takes and refuses included ([→ pictures](U09-custom-pages-and-blocks.md#image-upload)). Shown under the title in every summary (the Announcements page, the home page's first item) and in the email; on the announcement's own page only when "Announcement" is empty (Rule 10) <sup>h</sup> <sup>i</sup> |
-| "Announcement" | no | Formatted text under the hint "The full text of the announcement.", the same controls as "Short Description" in a taller box. Shown on the announcement's own page alone (Rule 10) <sup>h</sup> |
-| "Image" | no | An upload box ("Upload File"; "Drop files here to upload") that judges a file by its name and lets in any file named as a picture of any format (".bmp", ".svg" and ".tif" as much as ".png"), with no message. Any other file is refused in the box, with "You can't upload files of this type." under its name and a "REMOVE FILE" link that clears it; until it is cleared the panel counts it as a form error ("Please correct one error.", "Save" and "Upload File" grayed out); a file over the server's upload limit is refused the same way with "File is too big ({size}MiB). Max filesize: {limit}MiB.". A chosen image shows a preview with an "Alternate text" box and "Remove"; on an edit, "Remove" clears the preview and offers "Restore Original", which brings the saved picture and its alternate text back. "Save" keeps a GIF (".gif"), a JPEG (".jpg" or ".jpeg"), a PNG (".png") or a WebP (".webp") picture, or an icon (".ico"), whose content is the type its name says, the extension in any letter case. Every other file the box let in is refused on "Save": a picture of another format, such as a BMP, an SVG or a TIFF, and a file whose content does not match its name, such as a PNG named ".jpg" or a text file named ".png" (listed under its name with "Alternate text", "Remove" and an empty preview: the broken preview *[Categories](U16-categories.md#a17)* A17 records for every image upload box). The refusal shows "There was an error uploading this image." under "Image", "Please correct one error." and the notice "The form was not saved because 1 error(s) were encountered. Please correct these errors and try again."; an "Add Announcement" so refused stores nothing, and an edit so refused stores nothing either: the announcement keeps its text and its earlier picture, and a later "Save" (the panel closed, "Edit" pressed again and only "Title" changed), by the same manager or another, goes through. A saved image shows above the text on the announcement's page and beside the title in its summaries, with the alternate text as its description (Rule 15) <sup>j</sup> |
+| "Title" | yes, in the primary language | One line of plain text, the widest box on the panel; no asterisk marks it as required. Empty on save: "This field is required." (with two or more form languages, on an edit: "You must complete this field in {language}.", naming the primary language). Shown as the row's name in the list, as the heading of the announcement's page and of its summary, as the browser title of its page and as the subject of the email <sup>h</sup> <sup>i</sup> |
+| "Short Description" | no | Formatted text under the hint "A brief description to appear along with the announcement title.", with bold, italic, superscript, subscript, a link, a block quote, bulleted and numbered lists, a picture and a source-code view. A block quote reaches readers as an ordinary paragraph ⚠ [A26](#a26). Words typed straight after a press on "Bold", "Italic", "Superscript" or "Subscript" jump to the start of the text when a space stands just before the caret ⚠ [A25](#a25). The picture button, "Insert/edit image", uploads and inserts a picture as every formatted text box with one does, the files it takes and refuses included ([→ pictures](U09-custom-pages-and-blocks.md#image-upload)). Shown under the title in every summary (the Announcements page, the home page's first item) and in the email; on the announcement's own page only when "Announcement" is empty (Rule 10) <sup>h</sup> <sup>i</sup> |
+| "Announcement" | no | Formatted text under the hint "The full text of the announcement.", the same controls as "Short Description", with the same two faults ([A25](#a25), [A26](#a26)), in a taller box. Shown on the announcement's own page alone (Rule 10) <sup>h</sup> |
+| "Image" | no | An upload box ("Upload File"; "Drop files here to upload") that judges a file by its name and lets in any file named as a picture of any format (".bmp", ".svg" and ".tif" as much as ".png"), with no message. Any other file is refused in the box, with "You can't upload files of this type." under its name and a "REMOVE FILE" link that clears it; until it is cleared the panel counts it as a form error ("Please correct one error.", "Save" and "Upload File" grayed out); a file over the server's upload limit is refused the same way with "File is too big ({size}MiB). Max filesize: {limit}MiB.". A chosen image shows a preview with an "Alternate text" box and "Remove", and hides the upload box: to replace a picture, press "Remove" first; the new picture's "Alternate text" starts empty. On an edit, "Remove" clears the preview and offers "Restore Original", which brings the saved picture and its alternate text back. "Save" keeps a GIF (".gif"), a JPEG (".jpg" or ".jpeg"), a PNG (".png") or a WebP (".webp") picture, or an icon (".ico"), whose content is the type its name says, the extension in any letter case. Every other file the box let in is refused on "Save": a picture of another format, such as a BMP, an SVG or a TIFF, and a file whose content does not match its name, such as a PNG named ".jpg" or a text file named ".png" (listed under its name with "Alternate text", "Remove" and an empty preview: the broken preview *[Categories](U16-categories.md#a17)* A17 records for every image upload box). The refusal shows "There was an error uploading this image." under "Image", "Please correct one error." and the notice "The form was not saved because 1 error(s) were encountered. Please correct these errors and try again."; an "Add Announcement" so refused stores nothing, and an edit so refused stores nothing either: the announcement keeps its text and its earlier picture, and a later "Save" (the panel closed, "Edit" pressed again and only "Title" changed), by the same manager or another, goes through. A saved image shows above the text on the announcement's page and beside the title in its summaries, with the alternate text as its description (Rule 15) <sup>j</sup> |
 | "Expiry Date" | no | A small plain-text box under the hint "The announcement will be displayed to readers until this date. Leave blank if the announcement should be displayed indefinitely.", typed as YYYY-MM-DD; any other shape is refused with "The date format is not valid. Enter each date in the format YYYY-MM-DD.". A past date is accepted. On "Edit Announcement" the box shows the saved date in the journal's short date format, which the save refuses unless that format is YYYY-MM-DD ⚠ [A3](#a3). What the date does: Rule 8 <sup>k</sup> |
-| "Announcement Type" | no | A list of round buttons, one per type of the journal (Rule 13), shown only while at least one type exists; nothing is chosen for a new announcement, and a chosen type cannot be cleared, only changed ⚠ [A6](#a6). The type shows nowhere to readers ⚠ [A5](#a5) <sup>l</sup> |
+| "Announcement Type" | no | A list of round buttons, one per type of the journal (Rule 13), shown only while at least one type exists; a type just added is offered from the next load of the page ([A28](#a28)). Nothing is chosen for a new announcement, and a chosen type cannot be cleared, only changed ⚠ [A6](#a6). The type shows nowhere to readers ⚠ [A5](#a5) <sup>l</sup> |
 | "Send Email" · "Send an email about this to all registered users." | no | A box, unticked by default. On "Add Announcement", ticked, it sends the email of Side effects to every user the journal notifies; on "Edit Announcement" the box is offered again, unticked, and does nothing ⚠ [A9](#a9) <sup>f</sup> |
 
 **The Announcements settings tab** (Settings › Website › Setup ›
@@ -81,8 +87,8 @@ and "Save": <sup>m</sup>
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | "Announcements" · "Enable announcements" | no | A box under the sentence "Announcements may be published to inform readers of journal news and events. Published announcements will appear on the Announcements page." ("…of news and events." on a press, "…of server news and events." on a preprint server), unticked on a fresh journal. What it switches: Rule 2. The two fields below appear only while it is ticked <sup>m</sup> |
-| "Introduction" ("Additional Information" on a press [OMP1](#omp1)) | no | Formatted text per language, empty by default; its help icon reads "Enter any information you would like to appear on your announcements page." ("Enter any additional information that should be displayed to readers on the Announcements page." on a press). Shown on the public Announcements page between the heading and the list (Rule 9) <sup>m</sup> |
-| "Display on Homepage" | no | A small box under "How many announcements to display on the homepage. Leave this empty to display none.", empty by default. A whole number of zero or more; text or a decimal is refused with "This is not a valid integer." and a negative number with "This must be at least 0."; the tab then reads "Please correct one error." with "Go to Display on Homepage: {message}" and a "Jump to next error" link, the notice "The form was not saved because 1 error(s) were encountered. Please correct these errors and try again." shows, and "Save" is grayed out until the value changes. What the number does: Rule 11 <sup>m</sup> |
+| "Introduction" ("Additional Information" on a press [OMP1](#omp1)) | no | Formatted text per language, empty by default; words typed after a press on "Bold" can jump to the start of the text here too ([A25](#a25)). Its help icon reads "Enter any information you would like to appear on your announcements page." ("Enter any additional information that should be displayed to readers on the Announcements page." on a press). Shown on the public Announcements page between the heading and the list (Rule 9) <sup>m</sup> |
+| "Display on Homepage" | no | A small box under "How many announcements to display on the homepage. Leave this empty to display none.", empty by default. A whole number of zero or more; text or a decimal is refused with "This is not a valid integer." and a negative number with "This must be at least 0."; the tab then reads "Please correct one error." with a "Jump to next error" button (and, for a screen reader alone, "Go to Display on Homepage: {message}"), the notice "The form was not saved because 1 error(s) were encountered. Please correct these errors and try again." shows, and "Save" is grayed out until the value changes. What the number does: Rule 11 <sup>m</sup> |
 
 Nothing on the tab is saved before "Save": an unsaved tick stays on
 screen while another tab of the Website settings is opened, and leaving
@@ -91,30 +97,42 @@ the page loses it without a warning. <sup>m</sup>
 **The "Add Announcement Type" and "Edit" windows** (the "Announcement
 Types" tab, Rule 13) carry one field, "Name*", with the line "Required
 fields are marked with an asterisk: *", "Save" and "Cancel". "Name" is
-entered per language: with a second form language, that language's box,
-captioned with its name ("(French)"), shows under the first box once
-the first box has focus. It is required in the primary language: left
-empty, or filled in the second language only, it is refused with "This
-field is required." under "Name". The window blocks the page behind it
-until "Save", "Cancel" or its close control; leaving by address drops an
-unsaved name without a warning. <sup>l</sup>
+entered per language: with a second form language, that language's box
+shows under the first box once the first box has focus, with the
+language's name in gray inside it ("French"; read to a screen reader as
+"(French)"). It is required in the primary language: left empty, or
+filled in the second language only, it is refused with "This field is
+required." under "Name". <sup>l</sup>
 
-**The "Announcement Feed Plugin" settings window** {OJS} (Rule 18)
-carries three round buttons, "Display feed links on all journal pages.",
-"Display feed links only on homepage and announcement page." and "Display
-feed links only on announcement page.", none chosen on a fresh journal,
-and a small box "Limit feed to [ ] most recent announcements." that
-empties itself for text, zero or a negative number and otherwise keeps
-what was typed, a decimal included, with "OK" and "Cancel"; "Cancel"
-discards the changes. <sup>g</sup>
+The window blocks the page behind it until "Save", "Cancel", its close
+control, Escape or a click outside it. With a name typed and the caret moved
+out of the box, the close control, Escape and a click outside ask "The data on
+this form has changed. Do you wish to continue without saving?"; "OK" in that
+question drops the name. The window's own "Cancel", beside "Save", drops it
+without asking. Leaving by another address drops it too: with the browser's
+own question once the caret has left the box, without one while it is still
+there. <sup>l</sup>
+
+**The "Announcement Feed Plugin" settings window** {OJS} (Rule 18) opens with
+"Settings" under the arrow of the plugin's row (Settings › Website › Plugins ›
+Installed Plugins › Generic), offered while the plugin is enabled. It carries
+three round buttons, "Display feed links on all journal pages.", "Display feed
+links only on homepage and announcement page." and "Display feed links only on
+announcement page.", none chosen on a fresh journal; a small box "Limit feed
+to [ ] most recent announcements."; "OK" and "Cancel". "OK" closes the window
+with no notice. Opened again, it shows the small box empty if zero, a negative
+number or text that does not begin with a number was typed, and otherwise what
+was typed: "2.5" and "3 calls" stay, and the feeds then carry 2 and 3.
+"Cancel" drops the changes without asking; the window's close control asks
+"The data on this form has changed. Do you wish to continue without saving?",
+and leaving the page raises the browser's own question. <sup>g</sup>
 
 ## Rules & state
 
 1. **Scope.** Every announcement belongs to exactly one journal, or to
    the site. A journal's Announcements page lists only its own, its public
-   pages show only its own (a press's home page can show the site's,
-   [OMP2](#omp2)), and its types are its own; nothing is shared between
-   journals. The site's set is kept on the Site Settings and is meant for
+   pages show only its own, and its types are its own; nothing is shared
+   between journals. The site's set is kept on the Site Settings and is meant for
    the site's own home page (Rule 16). <sup>a</sup>
 2. **The switch.** With "Enable announcements" unticked (the state of
    every fresh journal and of the site): the public Announcements page and
@@ -144,8 +162,7 @@ discards the changes. <sup>g</sup>
    newest first, expired ones included, one row per announcement showing
    its title and the buttons "View", "Edit" and "Delete"; above the list a
    "Search" box and "Add Announcement". With no announcements the list
-   reads "No items found.". Thirty rows fill a page; a longer list gets
-   page controls under it. Typing a phrase in "Search" and pressing Enter
+   reads "No items found.". Typing a phrase in "Search" and pressing Enter
    filters the list to the announcements whose title, short description
    or full text contains every word typed, in any case, all the words in
    the same one of those three texts ("june call" finds nothing when
@@ -156,6 +173,11 @@ discards the changes. <sup>g</sup>
    holds leaves "No items found.". "View" opens the announcement's public
    page in the same window (an expired one: the Announcements page
    instead, Rule 8; with announcements off: "404 Not Found", Rule 2). <sup>c</sup> <sup>n</sup>
+4a. **A list longer than thirty rows.** Thirty rows fill a page; a longer
+   list gets page controls under it ("Previous 1 2 Next"), but only page 1
+   shows them. Opening any other page takes them away, and only a reload,
+   or a cleared search, brings page 1 and its controls back ⚠
+   [A27](#a27). <sup>n</sup>
 5. **Adding.** "Add Announcement" opens the "Add Announcement" panel
    (Fields & validation). "Save" closes the panel and the new announcement
    appears as the first row of the list with no reload; the row shows its
@@ -169,18 +191,18 @@ discards the changes. <sup>g</sup>
    picture already inserted into a box stays stored at its address
    (*[Custom pages & blocks](U09-custom-pages-and-blocks.md#image-upload)*
    Rules 29a, 29b). <sup>c</sup> <sup>o</sup>
-6. **Editing.** "Edit" on a row opens the "Edit Announcement" panel with
-   the row's values filled in, the image previewed and the expiry date
-   printed (Fields "Expiry Date"). "Save" closes the panel and the row
-   shows the new title in place; the public pages show the change on
-   their next load. The posted date never changes: an edited announcement
-   keeps its place in every list. Closing the panel with its close control,
-   Escape on a plain box or a click outside it saves nothing and gives no
-   warning, but the row shows the unsaved title, "Edit" reopens the panel
-   with it in "Title", and the next "Save" there stores it, whatever else
-   it changes, so the public Announcements page shows it; only a reload of
-   the page before editing again puts the saved title back ⚠ [A11](#a11). <sup>c</sup> <sup>o</sup>
-   <sup>f-a11</sup>
+6. **Editing.** "Edit" on a row opens the "Edit Announcement" panel with the
+   row's values filled in, the image previewed and the expiry date printed
+   (Fields "Expiry Date"). "Save" closes the panel and the row shows the new
+   title in place; the public pages show the change on their next load. The
+   posted date never changes: an edited announcement keeps its place in every
+   list. Closing the panel with its close control, Escape with the caret in
+   "Title" or a click outside it saves nothing and gives no warning, but the
+   row shows the unsaved title, "Edit" reopens the panel with the unsaved
+   title and texts of every language in their boxes, and the next "Save" there
+   stores them, whatever else it changes, so readers see them; only a reload
+   of the page before editing again puts the saved ones back ⚠ [A11](#a11).
+   <sup>c</sup> <sup>o</sup> <sup>f-a11</sup>
 7. **Deleting.** "Delete" on a row opens the "Delete Announcement"
    dialog: "Are you sure you want to permanently delete the announcement
    {title}?" with "Yes" and "No". "Yes" removes the row and the
@@ -222,49 +244,56 @@ discards the changes. <sup>g</sup>
     <sup>e</sup> <sup>p</sup> <sup>f-a24</sup>
 11. **The home page list.** With "Display on Homepage" holding a number
     above zero and at least one unexpired announcement, the home page
-    carries a block headed "Announcements": the newest announcement as a
-    full summary (as on the Announcements page, Rule 9) and up to the rest
-    of the number as title links with their posted date, newest first. On
-    a journal and a press the block sits below the carousel of
-    highlights, the homepage image and the "About the Journal" ("About the
-    Press") text; on a preprint server it sits below the highlights and
-    the homepage image and above the preprint list ("Latest preprints")
-    and the "About the Server" text. The page's skip links gain "Skip to
-    announcements". A number larger than the count lists them all; an
-    empty box, zero or no unexpired announcement leaves no block and no
-    heading. The site's home page has the same block for the site's
-    announcements, governed by the site's own two fields (Rule 16). On a
-    press with "Display on Homepage" empty, while the site's announcements
-    are on with a count, the press's home page carries the site's block,
-    where a journal and a preprint server show none {OMP} ⚠
-    [OMP2](#omp2). <sup>q</sup>
+    carries an announcements block, whose heading "Announcements" only a
+    screen reader reads: the newest announcement as a full summary (as on
+    the Announcements page, Rule 9) and up to the rest of the number as
+    title links with their posted date, newest first. On a journal the
+    block sits below the carousel of highlights, the homepage image and
+    the "About the Journal" text, and above "Current Issue"; on a press,
+    below the carousel, the homepage image, the "About the Press" text and
+    the "Featured" and "New Releases" lists; on a preprint server, below
+    the carousel and the homepage image, and above the search box, the
+    preprint list ("Latest preprints") and the "About the Server" text
+    (the whole page's order:
+    [Appearance & theming](U10-appearance-and-theming.md) Rule 12). The
+    page's skip links gain "Skip to announcements". A number larger than
+    the count lists them all; an empty box, zero or no unexpired
+    announcement leaves no block. The site's home page has the same block
+    for the site's announcements, governed by the site's own two fields
+    (Rule 16). <sup>q</sup>
 12. **The header item.** A fresh journal's primary navigation menu carries
     an "Announcements" item (after "Archives" on a journal, after
     "Catalog" on a press, right after "Home" on a preprint server), shown
-    only while announcements are on; it opens the Announcements page. The
-    menu's editor warns "This link will only be displayed if you have
-    enabled announcements under Settings > Website." on that item. The
-    item's place and removal are *Navigation menus & site chrome*'s.
-    <sup>e</sup>
-13. **Types.** The "Announcement Types" tab shows a table headed
-    "Announcement Types" with a "Name" column and "Add Announcement Type"
-    above it; empty, it reads "No announcement types have been created.".
-    "Add Announcement Type" opens a window of that name with "Name",
-    "Save" and "Cancel" (Fields); a save adds the row and shows
-    "Announcement type added." at the top right of the screen. A row's
-    arrow opens "Edit" (a window headed "Edit" with the same field, the
-    name filled in; "Announcement type edited." on save, but the table
-    shows the old name until the page is reloaded ⚠
-    [A13](#a13)) and "Remove", which asks "Are you sure you wish to delete
-    this item? This action cannot be undone." with "OK" and "Cancel";
+    only while announcements are on; it opens the Announcements page. In
+    the menu's own window (Settings › Website › Setup › Navigation, the
+    menu's "Edit") the item carries a crossed-out eye, with announcements
+    on and off alike: pointing at it shows "This link will only be
+    displayed if you have enabled announcements under Settings >
+    Website.", and pressing it opens a window headed "Notice" with the
+    same sentence and "OK". The eye, the item's place and its removal are
+    *[Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md)*'s
+    (its Rule 7a). <sup>e</sup>
+13. **Types.** The "Announcement Types" tab shows a table headed "Announcement
+    Types" with a "Name" column and "Add Announcement Type" above it; empty,
+    it reads "No announcement types have been created.". "Add Announcement
+    Type" opens a window of that name with "Name", "Save" and "Cancel"
+    (Fields); a save adds the row and shows "Announcement type added." at the
+    top right of the screen. A row's arrow opens "Edit" (a window headed
+    "Edit" with the same field, the name filled in; "Announcement type
+    edited." on save, but the table shows the old name until the page is
+    reloaded ⚠ [A13](#a13)) and "Remove", which asks "Are you sure you wish to
+    delete this item? This action cannot be undone." with "OK" and "Cancel";
     "OK" removes the type, shows "Announcement type removed." and deletes
-    every announcement of that type with it, which the dialog never says
-    ⚠ [A1](#a1); the "Announcements" tab's list still shows them until the
-    page is reloaded. Once a type exists the announcement panel offers
-    "Announcement Type" (Fields); with none, the field is absent. The
-    type's name is printed nowhere: not on the Announcements page, the
-    announcement's page, the home page, in the email or, on a journal, in
-    the feeds (Rule 18). <sup>l</sup>
+    every announcement of that type with it, which the dialog never says ⚠
+    [A1](#a1). Once a type exists the announcement panel offers "Announcement
+    Type" (Fields); with none, the field is absent. The "Announcements" tab
+    follows the types table only from the next load of the page: until then
+    its panel does not offer a type just added; it still offers a type just
+    removed, its list still shows that type's deleted announcements, and using
+    the type or one of those rows fails ⚠ [A28](#a28). The type's name is
+    printed nowhere: not on the Announcements page, the announcement's page,
+    the home page, in the email or, on a journal, in the feeds (Rule 18).
+    <sup>l</sup>
 14. **Languages.** The panel's text fields are entered per language for
     each language ticked under "Forms" on the journal's Languages
     settings; the site's panel offers every language the site has. Only
@@ -277,24 +306,28 @@ discards the changes. <sup>g</sup>
     Announcements page, and a full text entered in French alone on the
     announcement's English page ⚠ [A17](#a17). The email is
     written in the journal's primary language (on a press or a preprint
-    server one sentence of it stays English ⚠ [A14](#a14)). <sup>h</sup>
-    <sup>r</sup>
-15. **The image.** A saved image is kept as a file of the journal's (or
-    the site's) public files, one per announcement, and shown on the
-    announcement's page and in its summaries with the "Alternate text" as
-    its description; a site announcement's picture is not shown
-    ([A22](#a22); Rule 16). <sup>f-a22</sup> <a id="kept-file"></a>A tester sees whether a
-    picture's file is kept at the picture's own address, as the page
-    printed it before the change (the browser's "Copy image address"):
-    while the file is kept, that address still opens the picture, even
-    when the page shows another picture or none; once the file is
-    deleted, it no longer does. On an edit, "Remove" then "Save" deletes
-    the file and leaves the pages text-only; a new upload of the same
-    type overwrites the file, and one of another type is written beside
-    the old file, which stays. Deleting the announcement leaves its file
-    behind too ([A12](#a12); Rule 7). An edit whose new picture was
-    refused (Fields "Image") leaves the picture, its file and the pages
-    as they were. <sup>j</sup>
+    server one sentence of it stays English ⚠ [A14](#a14)); on a journal
+    with more than one language its links can open the pages in another
+    one ⚠ [A29](#a29). <sup>h</sup> <sup>r</sup>
+15. **The image.** A saved image is kept as a file of the journal's (or the
+    site's) public files, one per announcement, and shown on the
+    announcement's page and in its summaries with the "Alternate text" as its
+    description; a site announcement's picture is not shown ([A22](#a22); Rule
+    16). <sup>f-a22</sup> <a id="kept-file"></a>A tester sees whether a
+    picture's file is kept at the picture's own address, as the page printed
+    it before the change (the browser's "Copy image address"): while the file
+    is kept, that address still opens the picture, even when the page shows
+    another picture or none; once the file is deleted, it no longer does. On
+    an edit of a journal's, press's or preprint server's own announcement,
+    "Remove" then "Save" deletes the file and leaves the pages text-only. On a
+    site announcement the file stays: on a site that hosts journals the save
+    goes through; on one that hosts presses or preprint servers it fails with
+    a server error and the picture stays on the announcement ([A12](#a12)). A
+    new upload of the same type overwrites the file, and one of another type
+    is written beside the old file, which stays. Deleting the announcement
+    (Rule 7), or its type (Rule 13), leaves its file behind too ([A12](#a12)).
+    An edit whose new picture was refused (Fields "Image") leaves the picture,
+    its file and the pages as they were. <sup>j</sup>
 16. **The site's announcements.** On a site with two or more journals the
     Site Settings show an "Announcements" tab with three side tabs:
     "Settings" (the same three fields as the journal's tab, Fields),
@@ -306,15 +339,17 @@ discards the changes. <sup>g</sup>
     does (Rules 4–7), and the site's types table behaves as the journal's
     (Rule 13). The site's announcements are the site's home page's (Rule
     11) and the site's own Announcements page's (`index/announcement`),
-    open while the site's box is ticked; the site's header has no
-    "Announcements" item, so that page is reached by its address, by the
-    home page block's links and by the "Skip to announcements" link.
+    open while the site's box is ticked. The site's header has no
+    "Announcements" item and its home page no link to that page: it is
+    reached by its address, or by "Announcements" in the breadcrumb of an
+    announcement's page, which the block's titles and "Read More" open.
+    "Skip to announcements" moves to the block on the home page.
     A site announcement with a picture breaks those pages ⚠ [A22](#a22):
     on a press or a preprint server, the site's home page while that
     announcement is the newest, the site's Announcements page while it is
     listed there, and the announcement's own page fail with a server
-    error and show a blank page; on a site that hosts journals they
-    open, but the picture never shows. <sup>f-a22</sup>
+    error and show the browser's own error page; on a site that hosts
+    journals they open, but the picture never shows. <sup>f-a22</sup>
     The site's "Add Announcement" and "Edit Announcement" offer "Send an
     email about this to all registered users." as the journal's do, but
     a site announcement never sends the email of Side effects, ticked or
@@ -324,9 +359,10 @@ discards the changes. <sup>g</sup>
     Administration › Site Settings shows no "Announcements" tab there; the
     rule that hides the tab is Rule 2 of
     *[Site settings](U60-site-settings.md)*. <sup>d</sup>
-17. **Live at once, for everyone.** An unexpired announcement is public
-    from the moment it is saved, to every visitor alike: no draft, no
-    approval, no per-role visibility. <sup>o</sup>
+17. **Live at once, for everyone.** An unexpired announcement is public from
+    the moment it is saved, to everyone who can open the journal's pages (on a
+    journal closed to visitors, signed-in users only: Actors row 4): no draft,
+    no approval, no per-role visibility. <sup>o</sup>
 18. **The feed** {OJS}. A journal's announcements can be read as an Atom,
     an RSS 2.0 or an RSS 1.0 feed while announcements are on and the
     "Announcement Feed Plugin" (Settings › Website › Plugins › Installed
@@ -344,7 +380,8 @@ discards the changes. <sup>g</sup>
     recent ones the label promises ⚠ [A7](#a7). The plugin's block, "Announcement Feed Plugin", placed in
     the sidebar (*Appearance & theming*, Settings › Website › Appearance ›
     Setup › Sidebar), shows a box headed "Announcements" with three logo
-    links ("Atom logo", "RSS2 logo", "RSS1 logo") to the feeds. The
+    links to the feeds: "Atom logo" and "RSS2 logo" each open a page, and
+    "RSS1 logo" downloads a file named "rss.rdf". The
     "Display feed links…" choice says where the box appears: "…only on
     announcement page." on the Announcements page and on each
     announcement's page, "…only on homepage and announcement page." on
@@ -373,29 +410,35 @@ discards the changes. <sup>g</sup>
 
 ## Side effects
 
-- **A notification for every user with a role in the journal**, the
-  poster included, is recorded when an announcement is added (never on an
-  edit); it appears nowhere in the application (the "no task" of
+- **A notification for every user with a role in the journal**, the poster
+  included, is recorded when an announcement is added (never on an edit); it
+  appears nowhere in the application (the "no task" of
   *[Notifications center & email preferences](U05-notifications-center-and-email-preferences.md)*
   Rule 6) and is withheld from a user whose "Enable these types of
-  notifications." is unticked on the "A new announcement has been
-  created." row ("New announcement." on a press) of their Notifications
-  tab. <sup>f</sup>
-- **The "New Announcement" email**, only when "Send an email about this to
-  all registered users." was ticked on "Add Announcement": one email per
-  user notified above whose "Do not send me an email for these types of
-  notifications." on that row is unticked; subject the announcement's
-  title; body the title in bold, the "Short Description", then "Visit our
-  website to read the full announcement." with "full announcement" a link
-  to the announcement's page, and the Unsubscribe footer; the From line
+  notifications." is unticked on the "A new announcement has been created."
+  row ("New announcement." on a press) of their Notifications tab. Unticking
+  that box in another journal of the site, or on the site-level profile (the
+  Profile page opened from the site's own pages), withholds this journal's
+  notification too, while this journal's tab still shows the box ticked
+  (*[Notifications center & email preferences](U05-notifications-center-and-email-preferences.md)*
+  Rule 5d; its [A20](U05-notifications-center-and-email-preferences.md#a20) and
+  [A4](U05-notifications-center-and-email-preferences.md#a4)). <sup>f</sup>
+- **The "New Announcement" email**, only when "Send an email about this to all
+  registered users." was ticked on "Add Announcement": one email per user
+  notified above whose "Do not send me an email for these types of
+  notifications." on that row is unticked, in this journal, in every other
+  journal of the site and on the site-level profile; subject the
+  announcement's title; body the title in bold, the "Short Description", then
+  "Visit our website to read the full announcement." with "full announcement"
+  a link to the announcement's page, and the Unsubscribe footer; the From line
   names the person who posted it. The mail is in the journal's primary
-  language, with one English sentence left on a press or a preprint
-  server ([A14](#a14); Rule 14). Both the notification and the email are
-  queued, as one job for the users notified alone and one for those
-  emailed too: they arrive when the site's background jobs run; a test
-  install never runs them by itself. The template is edited
-  under Settings › Workflow › Emails as "New Announcement" (*Emails
-  management*). <sup>f</sup>
+  language, with one English sentence left on a press or a preprint server
+  ([A14](#a14); Rule 14), and its links can lead to the pages in another
+  language ([A29](#a29)). Both the notification and the email are queued, as
+  one job for the users notified alone and one for those emailed too: they
+  arrive when the site's background jobs run; a test install never runs them
+  by itself. The template is edited under Settings › Workflow › Emails as "New
+  Announcement" (*Emails management*). <sup>f</sup>
 - **An announcement deleted before its jobs run** mails nobody. Each of
   its jobs fails at the next run of the site's background jobs and is
   tried again at a later run, once five seconds have passed since its
@@ -403,10 +446,11 @@ discards the changes. <sup>g</sup>
   Administrator's Administration › "View Failed Jobs" list the job: one row
   per job (two for an announcement queued as two jobs), "Failed At" the
   time of that third try, and no row names the announcement. <sup>f</sup>
-- **The image** is stored as a file in the journal's (or the site's)
-  public files directory. "Remove" then "Save" deletes it; deleting the
-  announcement does not ([A12](#a12)). How a tester sees a kept file:
-  [Rule 15](#kept-file). <sup>j</sup>
+- **The image** is stored as a file in the journal's (or the site's) public
+  files directory. "Remove" then "Save" deletes a journal announcement's file,
+  not a site announcement's; deleting the announcement, or its type, deletes
+  neither ([A12](#a12)). How a tester sees a kept file: [Rule 15](#kept-file).
+  <sup>j</sup>
 - **Deleting an announcement type** deletes every announcement of that
   type (Rule 13) ⚠ [A1](#a1). <sup>l</sup>
 - **Deleting a journal** deletes its announcements, their images and its
@@ -427,8 +471,10 @@ discards the changes. <sup>g</sup>
   block and side menu entry are gone; ticked, they show (Rule 2).
   <sup>m</sup>
 - **"Introduction"** (the same tab; default empty). Filled: the text
-  prints under the heading of the Announcements page (Rule 9). Empty:
-  nothing between the heading and the list. <sup>m</sup>
+  prints under the heading of the Announcements page (Rule 9). Empty in
+  every language: nothing between the heading and the list. Filled in
+  another language only: that text prints ([A17](#a17); Rule 14).
+  <sup>m</sup>
 - **"Display on Homepage"** (the same tab; default empty). A number above
   zero: the home page block with that many announcements (Rule 11). Empty
   or zero: no block. <sup>m</sup>
@@ -441,30 +487,34 @@ discards the changes. <sup>g</sup>
   can lose it: Actors). Unticked on an Editor or Production Editor: the
   role loses the journal's settings and the Announcements settings tab
   with them, and keeps the Announcements page (Rule 3).
-  *Users management* owns the role form. <sup>b</sup>
+  *[Roles configuration](U54-roles-configuration.md)* owns the role form.
+  <sup>b</sup>
 - **"Forms"** column (Settings › Website › Setup › Languages; default the
   primary language only). Each language ticked adds that language to the
   panel's "Title", "Short Description" and "Announcement" (Rule 14).
   *Languages & locales* owns it. <sup>h</sup>
 - **"Date (Short)"** (Settings › Website › Setup › Date & Time; default
-  YYYY-MM-DD). Another format changes how the posted dates print on every
-  page of this feature and how "Edit Announcement" prints the expiry
-  date, which the save then refuses ⚠ [A3](#a3). *Appearance & theming*
-  owns the tab. <sup>k</sup>
-- **The "A new announcement has been created." row** ("New
-  announcement." on a press) of each user's Notifications tab (Profile ›
-  Notifications; "Enable these types of notifications." ticked and "Do
-  not send me an email for these types of notifications." unticked by
-  default; a person who registered with "Yes, I would like to be
-  notified of new publications and announcements." unticked starts with
-  the email box ticked, so gets the notification and no email). Its two
-  boxes decide whether that user gets the notification and the email
-  (Side effects). *Notifications center & email preferences* owns the
-  tab. <sup>f</sup>
+  YYYY-MM-DD). Another format changes how the posted dates print on every page
+  of this feature and how "Edit Announcement" prints the expiry date, which
+  the save then refuses ⚠ [A3](#a3). A "Custom" format with the month in
+  letters ("jS M Y") prints the month in English on a French page too (Rule
+  33b of *[Appearance & theming](U10-appearance-and-theming.md)*, which owns
+  the tab). <sup>k</sup>
+- **The "A new announcement has been created." row** ("New announcement." on a
+  press) of each user's Notifications tab (Profile › Notifications; "Enable
+  these types of notifications." ticked and "Do not send me an email for these
+  types of notifications." unticked by default; a person who registered with
+  "Yes, I would like to be notified of new publications and announcements."
+  unticked starts with the email box ticked, so gets the notification and no
+  email). Its two boxes decide whether that user gets the notification and the
+  email, from this journal and from the site's others (Side effects).
+  *Notifications center & email preferences* owns the tab. <sup>f</sup>
 - **"Announcement Feed Plugin"** {OJS} (Settings › Website › Plugins ›
   Installed Plugins › Generic; default disabled). Enabled: the feeds
   answer and the block can be placed. Disabled: the feeds
-  answer "404 Not Found" and the block is gone from the sidebar choices.
+  answer "404 Not Found" and the block is gone from the sidebar choices;
+  if it was ticked there, "Save" on Appearance › Setup is refused
+  (*[Appearance & theming](U10-appearance-and-theming.md)* Rule 25).
   Its "Display feed links…" choice (default none saved: the block on the
   home page alone) and "Limit feed to" (default empty: every unexpired
   announcement) are Rule 18's. *Plugins management* owns enabling a
@@ -492,8 +542,11 @@ discards the changes. <sup>g</sup>
   and the rule that shows its tabs only on a multi-journal site (Rule
   16); this spec owns what the site's "Announcements" tab does.
 - *Hosted journals* owns creating and deleting journals (Side effects).
-- *Users management* owns the Roles form with "Permit changes to
-  Settings" (Rule 3).
+- *[Roles configuration](U54-roles-configuration.md)* owns the Roles form
+  with "Permit changes to Settings" (Rule 3);
+  *[Journal identity & about pages](U07-journal-identity-and-about-pages.md)*
+  owns who opens the Settings pages and where a journal closed to visitors
+  sends them (Actors).
 - *Emails management* owns editing the "New Announcement" template; the
   email's default text is Side effects'.
 - *Plugins management* owns enabling and disabling the "Announcement
@@ -535,7 +588,7 @@ footnote.
      Homepage" appear under it (Fields).
    - **A refused count**: type "abc" in "Display on Homepage" and press
      "Save": "This is not a valid integer." sits under the box, the tab
-     reads "Please correct one error." with a "Jump to next error" link,
+     reads "Please correct one error." with a "Jump to next error" button,
      the notice "The form was not saved because 1 error(s) were
      encountered. Please correct these errors and try again." shows at
      the top right of the screen, and "Save" is grayed out; replace the
@@ -546,14 +599,13 @@ footnote.
      "Announcements" entry with its own icon between "DOIs" and
      "Settings", with no reload; reload the page: the entry sits above
      "DOIs" (Rules 2, 3).
-   - **The public side on**: signed out, the home page's header now
-     carries "Announcements" (after "Archives" on a journal, after
-     "Catalog" on a press, first on a preprint server); press it: the
+   - **The public side on**: signed out, the home page's header now carries
+     "Announcements" (after "Archives" on a journal, after "Catalog" on a
+     press, right after "Home" on a preprint server); press it: the
      Announcements page opens with the breadcrumb "Home" › "Announcements",
-     the heading "Announcements" and "News from the editors." under it,
-     then nothing: no announcement and no sentence saying so
-     ([A10](#a10)); the home page carries no block headed "Announcements"
-     (Rules 2, 9, 11, 12).
+     the heading "Announcements" and "News from the editors." under it, then
+     nothing: no announcement and no sentence saying so ([A10](#a10)); the
+     home page carries no announcements block (Rules 2, 9, 11, 12).
    - **The "Edit" link**: as the Journal Manager, open the public
      Announcements page: an "Edit" link sits under the heading (read to a
      screen reader as "Edit" followed by "Edit Announcements"; by "Open a
@@ -578,21 +630,20 @@ footnote.
    - **The empty list**: press "Announcements" in the side menu: the
      "Announcements" tab reads "No items found." with a "Search" box and
      "Add Announcement" above it (Rules 3, 4).
-   - **An empty save**: press "Add Announcement": the "Add Announcement"
-     panel opens with "Title", "Short Description" under "A brief
-     description to appear along with the announcement title.",
-     "Announcement" under "The full text of the announcement.", the
-     upload box "Image", "Expiry Date" under "The announcement will be
-     displayed to readers until this date. Leave blank if the
-     announcement should be displayed indefinitely.", the box "Send an
-     email about this to all registered users." unticked, and no
-     "Announcement Type"; press "Save": the panel stays open, "Please
-     correct one error." appears under the fields above "Save" with "Go
-     to Title: This field is required." and "Jump to next error", "This
-     field is required." sits under "Title", the notice "The form was not
-     saved because 1 error(s) were encountered. Please correct these
-     errors and try again." shows at the top right of the screen, and
-     "Save" is grayed out (Fields; Rule 13).
+   - **An empty save**: press "Add Announcement": the "Add Announcement" panel
+     opens with "Title", "Short Description" under "A brief description to
+     appear along with the announcement title.", "Announcement" under "The
+     full text of the announcement.", the upload box "Image", "Expiry Date"
+     under "The announcement will be displayed to readers until this date.
+     Leave blank if the announcement should be displayed indefinitely.", the
+     box "Send an email about this to all registered users." unticked, and no
+     "Announcement Type"; press "Save": the panel stays open, "Please correct
+     one error." appears at the foot of the panel, to the left of "Save", with
+     a "Jump to next error" button (a screen reader also meets a button "Go to
+     Title: This field is required."), "This field is required." sits under
+     "Title", the notice "The form was not saved because 1 error(s) were
+     encountered. Please correct these errors and try again." shows at the top
+     right of the screen, and "Save" is grayed out (Fields; Rule 13).
    - **A refused date and a refused file**: type "Call for papers" in
      "Title" and "tomorrow" in "Expiry Date" and press "Save": "The date
      format is not valid. Enter each date in the format YYYY-MM-DD." sits
@@ -611,18 +662,18 @@ footnote.
      panel closes and "Call for papers" is the list's only row, showing
      its title and the buttons "View", "Edit" and "Delete" alone (Rule
      5).
-   - **The public pages, signed out**: the Announcements page lists "Call
-     for papers" as a summary: the picture described "Journal logo", the
-     title as a link, today's date as its posted date, "Deadline 1 June."
-     and a "Read More" link (read to a screen reader as "Read more about
-     Call for papers"); the home page carries a block headed
-     "Announcements" with the same summary, and its skip links "Skip to
-     announcements"; press "Read More": the announcement's page shows the
-     breadcrumb "Home" › "Announcements" › "Call for papers", the heading
-     "Call for papers", the posted date, the picture above the text and
-     "Submissions are open until 1 June.", the browser title "Call for
-     papers" followed by the journal's name, and no other control (Rules
-     5, 9, 10, 11).
+   - **The public pages, signed out**: the Announcements page lists "Call for
+     papers" as a summary: the picture described "Journal logo", the title as
+     a link, today's date as its posted date, "Deadline 1 June." and a "Read
+     More" link (read to a screen reader as "Read more about Call for
+     papers"); the home page carries the announcements block (its heading
+     "Announcements" is read by a screen reader only) with the same summary,
+     and its skip links "Skip to announcements"; press "Read More": the
+     announcement's page shows the breadcrumb "Home" › "Announcements" › "Call
+     for papers", the heading "Call for papers", the posted date, the picture
+     above the text and "Submissions are open until 1 June.", the browser
+     title "Call for papers" followed by the journal's name, and no other
+     control (Rules 5, 9, 10, 11).
    - **"View"**: press "View" on the row: the announcement's page opens in
      the same window (Rule 4).
    - **The second announcement, short description only**: press "Add
@@ -651,12 +702,12 @@ footnote.
    - **Back from expiry**: press "Edit" on "Workshop 2027", clear "Expiry
      Date" and press "Save": signed out, "Workshop 2027" is listed first
      again (Rule 8).
-   - **The picture removed**: press "Edit" on "Call for papers": the
-     picture is previewed with "Alternate text" reading "Journal logo",
-     "Remove" and the upload box, and no "Restore Original"; press
-     "Remove": the preview is gone and "Restore Original" is offered;
-     press it: the preview and "Journal logo" are back; press "Remove"
-     again, then "Save": signed out, the announcement's page and its
+   - **The picture removed**: press "Edit" on "Call for papers": the picture
+     is previewed with "Alternate text" reading "Journal logo" and "Remove",
+     with no upload box and no "Restore Original"; press "Remove": the preview
+     is gone, and the upload box and "Restore Original" are offered; press
+     "Restore Original": the preview and "Journal logo" are back; press
+     "Remove" again, then "Save": signed out, the announcement's page and its
      summaries are text-only, with no picture (Fields "Image"; Rule 15).
    - **Delete**: press "Delete" on "Workshop 2027": the "Delete
      Announcement" dialog asks "Are you sure you want to permanently
@@ -785,15 +836,17 @@ footnote.
 
    - **The two-language panel**: on the Announcements page press "Add
      Announcement" and press the language button at the top of the panel:
-     it shows the boxes "Title in French", "Short Description in French"
-     and "Announcement in French" (Fields; Rule 14).
-   - **A French-only save refused**: type "Appel à contributions" in
-     "Title in French", leave "Title" empty and press "Save": the panel
-     stays open with "Please correct one error." and "This field is
+     beside "Title", "Short Description" and "Announcement" it shows a
+     second box each, labelled "French" (read to a screen reader as "Title
+     in French", "Short Description in French" and "Announcement in
+     French") (Fields; Rule 14).
+   - **A French-only save refused**: type "Appel à contributions" in the
+     French box beside "Title", leave "Title" empty and press "Save": the
+     panel stays open with "Please correct one error." and "This field is
      required." under "Title" (Fields "Title"; Rule 14).
    - **Saved in both languages**: type "Second call" in "Title" and "Date
-     limite le 1er juin." in "Short Description in French" and press
-     "Save": the panel closes and "Second call" is the first row (Rules
+     limite le 1er juin." in the French box beside "Short Description" and
+     press "Save": the panel closes and "Second call" is the first row (Rules
      5, 14).
    - **The list and the pages in French**: open the Announcements page
      with "/fr_CA" in place of "/en" in its address: the rows read "Appel
@@ -810,13 +863,12 @@ footnote.
      address, press "Edit" on "Second call", clear "Title" and press
      "Save": the panel stays open with "You must complete this field in
      English." under "Title" (Fields "Title").
-   - **A type in two languages**: on the "Announcement Types" tab press
-     "Add Announcement Type": "Name" is offered in English; click into it:
-     a second box captioned "(French)" shows under it; type "Conférence"
-     in the French one alone and press "Save": "This field is required."
-     sits under "Name"; type "Conference" in the
-     English one and press "Save": "Announcement type added." (Fields;
-     Rule 13).
+   - **A type in two languages**: on the "Announcement Types" tab press "Add
+     Announcement Type": "Name" is offered in English; click into it: a second
+     box, with "French" in gray inside it, shows under it; type "Conférence"
+     in the French one alone and press "Save": "This field is required." sits
+     under "Name"; type "Conference" in the English one and press "Save":
+     "Announcement type added." (Fields; Rule 13).
    - **Control**: signed out, the public Announcements page in English
      lists "Second call" and "Call for papers" with "Deadline 1 June."
      under the latter, its English text; under "Second call", whose short
@@ -831,7 +883,7 @@ footnote.
 
    - **The site's pages while off**: signed out, the site's Announcements
      page (Rule 16 gives its address) reads "404 Not Found", and the
-     site's home page has no block headed "Announcements" (Rules 2, 16).
+     site's home page has no announcements block (Rules 2, 16).
    - **The site's tab**: open Administration › Site Settings ›
      Announcements: the side tabs "Settings", "Announcements" and
      "Announcement Types"; the last two read "You must enable
@@ -851,15 +903,13 @@ footnote.
      row alone; press "Edit", change "Title" to "Site maintenance on
      Sunday" and press "Save": the row reads "Site maintenance on Sunday"
      (Rules 4–6, 16).
-   - **The site's pages on**: signed out, the site's Announcements page
-     shows the heading "Announcements", "News from the site." and the
-     summary "Site maintenance on Sunday" with "Sunday morning." and "Read
-     More"; the site's home page carries the block headed "Announcements"
-     with that summary and the skip link "Skip to announcements"; "Read
-     More" opens the announcement's page, headed "Site maintenance on
-     Sunday"; the scratch journal's Announcements page and home page show
-     none of it (on a press the home page carries the site's block,
-     [OMP2](#omp2)) (Rules 1, 9–11, 16).
+   - **The site's pages on**: signed out, the site's Announcements page shows
+     the heading "Announcements", "News from the site." and the summary "Site
+     maintenance on Sunday" with "Sunday morning." and "Read More"; the site's
+     home page carries the announcements block with that summary and the skip
+     link "Skip to announcements"; "Read More" opens the announcement's page,
+     headed "Site maintenance on Sunday"; the scratch journal's Announcements
+     page and home page show none of it (Rules 1, 9–11, 16).
    - **No email**: run the background jobs <sup>s6</sup>: the mail catcher holds
      no email titled "Site maintenance" for the Site Administrator
      ([A18](#a18)) (Actors row 6; Rule 16).
@@ -893,12 +943,13 @@ footnote.
      "Announcements" with the links "Atom logo", "RSS2 logo" and "RSS1
      logo"; the Announcements page carries no box, no "Display feed
      links…" choice being saved ([A16](#a16)) (Rule 18).
-   - **The feeds**: each link opens a feed titled "{journal name}:
-     Announcements" listing "Older notice" and "Newer notice", in any
-     order, each with its title, its posted date, its page's address and
-     its "Announcement" text; "Old news" is in none; the RSS 2.0 feed's
-     dates are readable, the Atom and RSS 1.0 feeds' are not
-     ([A15](#a15)) (Rules 8, 18).
+   - **The feeds**: "Atom logo" and "RSS2 logo" each open a feed and "RSS1
+     logo" downloads one, as the file "rss.rdf"; each is titled "{journal
+     name}: Announcements" and lists "Older notice" and "Newer notice", in any
+     order, each with its title, its posted date, its page's address and its
+     "Announcement" text; "Old news" is in none; the RSS 2.0 feed's dates are
+     readable, the Atom and RSS 1.0 feeds' are not ([A15](#a15)) (Rules 8,
+     18).
    - **An announcement with no text**: each feed also lists "Brief
      notice" with its title, its posted date and its page's address and
      no text; "Summary only." is in none (Rule 18).
@@ -998,32 +1049,39 @@ Left out of the scenarios above, by reason:
 - **Planned**:
   - the guard for A11 (Rule 6; issue report
     `docs/issues/U66-A2-unsaved-name-kept-after-closing-edit-panel.md`): a
-    changed "Title" closed without "Save", then "Edit" and a "Save" of
-    another box, the saved title kept on the row and the public
-    Announcements page [report 2026-09-30]
+    changed "Title", "Short Description" and "Announcement", in both form
+    languages, the panel closed by its close control, then "Edit", a new
+    "Expiry Date" and "Save": the saved title and texts kept on the row and
+    the public pages; and an emptied "Title" refused, the panel closed by its
+    close control: the saved title on the row [report 2026-09-30]
   - the guard for A13 (issue report `docs/issues/U12-A13-edited-announcement-type-keeps-old-name.md`): an edited announcement type shows its new name in the table at once, on the context's tab and the site's. [report 2026-10-03]
   - the guard for A9 (issue report `docs/issues/U12-A9-edit-announcement-email-box-sends-nothing.md`): an edit with the email box ticked mails the context's users, and an unticked edit mails nobody. [report 2026-10-03]
-  - the guard for A1 (issue report `docs/issues/U12-A1-remove-announcement-type-deletes-announcements.md`): removing an announcement type with typed announcements leaves them on the list and the public site, their type cleared. [report 2026-10-03]
-  - the guard for OMP2 (issue report `docs/issues/U12-OMP2-press-home-shows-site-announcements.md`): a press with no announcements block of its own shows no announcements on its home page while the site's announcements are on with a count. [report 2026-10-03]
+  - the guard for A1 (issue report `docs/issues/U12-A1-remove-announcement-type-deletes-announcements.md`): with a second type kept, removing an announcement type with typed announcements leaves them, after a reload of the page, on the list and the public site, and "Edit" on each shows "Announcement Type" with none chosen; on the context's tab and the site's. [report 2026-10-03]
+  - a press's home page beside the site's announcements (Rules 1, 11): in scenario 6's "The site's pages on", while the site's home page shows "Site maintenance on Sunday", the home page of the scratch press (announcements on, "Display on Homepage" empty) and that of the seeded press (announcements off) each open with no announcements block and no "Skip to announcements" {OMP}; the OMP suite reads the scratch press's Announcements page alone [report 2026-12-31]
+  - a journal closed to visitors (Actors row 4; Rules 9–11): a scratch journal with "Users must be registered and log in to view the journal site." ("…view the press site.", "…view the server site."; Settings › Users & Roles › "Site Access Options") ticked, announcements on, "Display on Homepage" at 1 and one announcement, "Members only": signed out, the Announcements page, the page of "Members only" and the home page each show the Login page instead; signed in as the journal's Reader, the three show the announcement; on OJS, OMP and OPS [incidental 2026-12-31]
+  - the way to the site's Announcements page (Rule 16): in scenario 6's "The site's pages on", the site's home page has no link to that page, and "Announcements" in the breadcrumb of the page of "Site maintenance on Sunday" opens it; on OJS, OMP and OPS [incidental 2026-12-31]
+  - the "Image" box with a picture in it (Fields): in scenario 2's "The picture removed", "Upload File" and "Drop files here to upload" not on screen while the picture is previewed, and back after "Remove"; on OJS, OMP and OPS [incidental 2026-12-31]
+  - the logo links pressed (Rule 18): in scenario 7's "The feeds", "Atom logo" and "RSS2 logo" each open a page and "RSS1 logo" downloads "rss.rdf" {OJS}; the suite reads the three addresses without pressing [incidental 2026-12-31]
   - the guard for A14 (issue report `docs/issues/U12-A14-french-announcement-email-english-sentence.md`): on a press and a preprint server whose primary language is French, the announcement email's body sentence arrives in French. [report 2026-10-03]
   - the guard for A7 (issue report `docs/issues/U12-A7-announcement-feed-limit-keeps-oldest.md`): with "Limit feed to" set below the number of current announcements, the three feeds carry the newest ones and RSS 2.0's channel date is the newest's. [report 2026-10-03]
   - the guard for A15 (issue report `docs/issues/U12-A15-announcement-feed-dates-percent-signs.md`): the Atom and RSS 1.0 feeds' dates are well-formed RFC 3339 and W3CDTF values. [report 2026-10-03]
   - the guard for A3 (issue report `docs/issues/U12-A3-announcement-expiry-date-refused-on-edit.md`): an unchanged "Save" on "Edit Announcement" keeps the expiry date, with another "Date (Short)" and with a browser west of the install's time zone. [report 2026-10-03]
-  - the guard for A12 (issue report `docs/issues/U12-A12-announcement-image-files-left-behind.md`): deleting an announcement with a picture, and replacing its picture with one of another type, leave no file behind: the picture's earlier address no longer opens it ([Rule 15](#kept-file)), on a context and on the site. [report 2026-10-03]
+  - the guard for A12 (issue report `docs/issues/U12-A12-announcement-image-files-left-behind.md`): deleting an announcement with a picture, and replacing its picture with one of another type, leave no file behind (so does removing its announcement type, for as long as that deletes the announcement, A1): the picture's earlier address no longer opens it ([Rule 15](#kept-file)), on a context and on the site; and on a site announcement "Remove" then "Save" goes through and leaves no file either. [report 2026-10-03]
   - the guard for A22, once fixed (Rules 15, 16): a site announcement with a picture, the newest of the site's: the site's home page, the site's Announcements page and the announcement's own page open for a signed-out visitor and for the Site Administrator after signing in, each showing the picture, on OJS, OMP and OPS. [incidental 2026-10-29]
   - the guard for A24, once fixed (Rule 10): an announcement titled with an "&", "<", ">" and both quotation marks shows the title as typed in its page's breadcrumb, as in its heading, for a signed-out visitor, on OJS, OMP and OPS. [incidental 2026-12-02]
 - **Nothing new to test**:
   - an unsaved tick on the settings tab kept across a tab switch and
     lost on leaving the page (Fields)
-  - a type window left with an unsaved name blocking the page's tabs
-    and dropped by address (Fields)
-  - a list longer than thirty rows with page controls (Rule 4)
+  - the ways out of a type window: its close control, Escape, a click
+    outside and another address, each asking about a typed name once the
+    box is left, and "Cancel", which does not ask (Fields)
   - the "Clear search phrase" button (Rule 4): scenario 3 clears the box
     and presses Enter, which brings back the same list
-  - "{n}/2 languages completed" under each per-language field (Fields):
-    a line of wording on the panel scenario 5 opens
-  - the "Display feed links…" choices and the "OK" / "Cancel" window
-    {OJS} (Fields; Rule 18)
+  - "{n}/2 languages completed", the tooltip of the globe icon on each
+    per-language box (Fields): a line of wording on the panel scenario 5
+    opens
+  - the "Display feed links…" choices, what "Limit feed to" keeps of a
+    typed text, and the ways out of that window {OJS} (Fields; Rule 18)
   - another journal's announcement address landing on the Announcements
     page (Rule 10): scenario 2 opens an expired and an unknown one
   - a file over the server's upload limit refused in the "Image" box
@@ -1033,8 +1091,8 @@ Left out of the scenarios above, by reason:
   - Editor and Production Editor on the settings tab and the
     Announcements page {OJS OMP} (Actors rows 1–2): the same tab, page
     and panel scenarios 1 and 2's Journal Manager uses
-  - the Site Administrator working in the journal (Actors rows 1–2): the
-    same tab, page and panel
+  - a Site Administrator with a manager-level role in the journal (Actors
+    rows 1–2): the same tab, page and panel
   - Assistant and Reviewer refused the settings and the page (Actors
     rows 1–2): the same access-denied page scenario 1's Section Editor,
     Author and Reader get
@@ -1052,9 +1110,11 @@ Left out of the scenarios above, by reason:
     preprint server; Rule 14)
   - A13 (an edited type's old name shown until a reload; Rule 13;
     scenario 3 marks it)
-  - A12 (the picture's file kept after a delete or a replacement of
-    another type, and every delete's error-log warning; Rules 7, 15)
-  - A11 (an unsaved title left on the row after "Edit Announcement" is
+  - A12 (the picture's file kept after a delete, after the removal of the
+    announcement's type, after a replacement of another type and, for a
+    site announcement, after "Remove" then "Save", and every delete's
+    error-log warning; Rules 7, 15)
+  - A11 (an unsaved title or text kept after "Edit Announcement" is
     closed, and stored by the next "Save"; Rule 6)
   - A9 (the email box ticked on an edit; Fields "Send Email")
   - A3 ("Date (Short)" set to another format; Settings)
@@ -1065,8 +1125,9 @@ Left out of the scenarios above, by reason:
     cleared; Fields "Announcement Type"; scenario 3 marks them)
   - A10 (the empty Announcements page with no sentence; Rule 9;
     scenario 1 marks it)
-  - A17 (a short description or full text entered in French alone
-    printed on the English pages; Rule 14; scenario 5 marks it)
+  - A17 (a short description, full text or "Introduction" entered in
+    French alone printed on the English pages; Rule 14; Settings;
+    scenario 5 marks it)
   - A18 (the email box offered on the site's panel, sending nothing;
     Rule 16; scenario 6 marks it)
   - A19 (a journal's announcement read alone by program at the address
@@ -1077,21 +1138,44 @@ Left out of the scenarios above, by reason:
     Rules 15, 16)
   - A24 (an "&", "<", ">" or quotation mark of a title shown as an HTML
     code in the announcement page's breadcrumb; Rule 10)
-  - OMP2 (a press's home page carrying the site's announcements; Rule
-    11; scenario 6 marks it)
+  - A25 (words typed after a press on "Bold" jumping to the start of the
+    text; Fields "Short Description")
+  - A26 (a block quote shown to readers as an ordinary paragraph; Fields
+    "Short Description")
+  - A27 (a list longer than thirty rows losing its page controls from
+    page 2 on; Rule 4a)
+  - A28 (until a reload, a type just added not offered, a removed type
+    still offered and its deleted announcements still listed, and what
+    fails on them; Rule 13)
+  - A29 (the links in the email of a French-primary journal opening
+    English pages; Rule 14)
 - **No seed**:
   - an Editor whose role has "Permit changes to Settings" unticked
     reaching the Announcements page and refused the settings {OJS OMP}
     (Rule 3; Settings): the Roles form has no seed key
-  - a Site Administrator with no role in the journal not told of a new
-    announcement (Actors row 6): the test install's administrator holds
-    a role in every journal
+  - a Site Administrator with no role in the journal, or only one below
+    manager level (Actors rows 1, 2, 5 and 6): let into the settings and the
+    Announcements page on a journal and refused them on a press or a preprint
+    server, shown no "Edit" link and, when they hold no role there, not told
+    of a new announcement; the test install's administrator holds a
+    manager-level role in every journal
   - a site with one journal and no site "Announcements" tab (Rule 16):
     the install stops being one once its first scratch journal exists
 - **Owned by another feature**:
   - a person registered with "Yes, I would like to be notified of new
     publications and announcements." unticked getting the notification
     and no email (Settings; *Registration & account validation*)
+  - an email or a notification withheld by a choice the user made in
+    another journal or on the site-level profile (Actors row 6; Side
+    effects; *Notifications center & email preferences*, whose A4 and A20
+    record it)
+  - the crossed-out eye of the "Announcements" item (Rule 12; *Navigation
+    menus & site chrome* scenario 3)
+  - "Save" on Appearance › Setup refused after the feed plugin is
+    disabled with its block ticked {OJS} (Settings; *Appearance &
+    theming*)
+  - the month in English letters on a French page (Settings; *Appearance &
+    theming*)
   - the Journal Manager refused the Site Settings (Actors row 3; *Site
     settings*)
   - the "Announcements" item removed from the navigation menu (Rule 12;
@@ -1105,8 +1189,9 @@ Left out of the scenarios above, by reason:
 
 ## Findings register
 
-Verdicts are the author's judgment (claude, 2026-09-17), unreviewed unless
-an entry notes otherwise; the team settles them on spec review.
+Verdicts are the author's judgment (claude, 2026-09-17; A25 to A29
+2026-12-31), unreviewed unless an entry notes otherwise; the team settles them
+on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|------------------------------|------|--------|--------|
@@ -1123,7 +1208,9 @@ an entry notes otherwise; the team settles them on spec review.
 | [A20](#a20) | REST API: an announcement added without the email choice writes a warning to the server's error log | 🐞 | low | issues (claude), 2026-10-23 — re-verified |
 | [A22](#a22) | A site announcement with a picture takes down the site's home and Announcements pages and a press's home page | 🐞 | high · crash: server | issues (claude), 2026-10-29 — re-verified |
 | [A24](#a24) | Visitors see an announcement title's "&", "<", ">" and quotes as HTML codes in its page's breadcrumb | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
-| [OMP2](#omp2) | A press's home page shows the site's announcements, with links that lead nowhere {OMP} | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
+| [A25](#a25) | In a formatted-text box, words typed after a press on "Bold", "Italic", "Superscript" or "Subscript" land at the start of the text when a space stands just before the caret | 🐞 | user-visible | — |
+| [A27](#a27) | From page 2 on, a long Announcements list loses its page controls | 🐞 | user-visible | — |
+| [A28](#a28) | Until a reload the page still offers a removed announcement type and lists its deleted announcements, and using them fails | 🐞 | minor · crash: server | — |
 | [A5](#a5) | An announcement's type is printed nowhere a reader looks | ❓ | minor | — |
 | [A6](#a6) | A chosen "Announcement Type" cannot be cleared, only changed | ❓ | minor | — |
 | [A8](#a8) | The Announcements page opens, accepts announcements and sends the email while "Enable announcements" is unticked | ❓ | minor | — |
@@ -1131,6 +1218,8 @@ an entry notes otherwise; the team settles them on spec review.
 | [A16](#a16) | With no "Display feed links…" choice saved, the browser is told about the feeds on every page while the box shows on the home page alone {OJS} | ❓ | minor | — |
 | [A17](#a17) | A short description entered in French alone prints under its English title on the English Announcements page | ❓ | minor | drift sweep (claude), 2026-11-09 — seen on every app |
 | [A18](#a18) | The site's "Add Announcement" and "Edit Announcement" offer "Send an email about this to all registered users.", which never sends anything there | ❓ | minor | — |
+| [A26](#a26) | A block quote made with "Blockquote" shows to readers as an ordinary paragraph | ❓ | minor | — |
+| [A29](#a29) | The announcement email of a French journal can link to its English pages | ❓ | minor | — |
 | [OMP1](#omp1) | The settings tab labels the introduction "Additional Information" on a press, "Introduction" elsewhere | ✅ | minor | — |
 
 ### All apps
@@ -1146,10 +1235,10 @@ the deleted announcements until the page is reloaded.
 The application carries the warning "Warning! All announcements with this announcement type will also be deleted…", but no screen shows it.
 A code reading shows the deletion is not what the code base intends today: since 3.4 the database is set up to keep the announcements and clear their type, and 3.4 did keep them; deleting them was once meant only with that warning.
 The deleted announcements cannot be brought back. It reaches only
-journals, presses and preprint servers that give their announcements a
-type.
-Basis: probe, 2026-10-03.
-<sup>f-a1</sup>
+journals, presses, preprint servers and sites that give their
+announcements a type.
+Basis: probe, 2026-10-03; 2026-12-31. <sup>f-a1</sup>
+Report: refresh owed — the drive of 2026-12-31 (OJS, OMP, OPS on `main`) removed one of the site's own types (Administration › Site Settings › "Announcements" › "Announcement Types") and lost the site's announcements of that type, still listed until a reload; the report's Summary and Impact name a manager's journal, press or server alone; its Cause (`AnnouncementTypeDAO::deleteById()`) is not touched (2026-12-31)
 
 <a id="a3"></a>
 **A3 — "Edit Announcement" shows the expiry date in a format "Save" refuses, or one day early, which "Save" then stores** · 🐞 · medium.
@@ -1237,15 +1326,22 @@ so? Lean: yes; an empty page reads as broken. Basis: probe. <sup>f-a10</sup>
 
 <a id="a11"></a>
 **A11 — An unsaved title stays on the row after the panel is closed, and the next "Save" stores it** · 🐞 · medium.
-A manager who changes "Title" on "Edit Announcement" and closes the panel
-by its close control, by Escape or by a click outside it expects the
-change dropped. Instead the row shows the new, unsaved title, "Edit"
-reopens the panel with it in "Title", and the next "Save" of the
-announcement, made to change another box, stores it; the public
-Announcements page then shows it. Only a reload before editing again
-puts the saved title back. The same as
-[Institutions A2](U66-institutions.md#a2) and
-*[Highlights](U11-highlights.md#a4)* A4. Basis: probe, 2026-09-30. <sup>f-a11</sup>
+A manager who changes "Title", "Short Description" or "Announcement" on
+"Edit Announcement", in any form language, and closes the panel by its close
+control, by Escape with the caret in "Title" or by a click outside it
+expects the change dropped, as a changed expiry date, type, alternate text
+or email box is. Instead "Edit" reopens the panel with the unsaved title and
+texts, and the next "Save" of the announcement, made to change another box,
+stores them for readers to see. The row shows the unsaved title, but nothing
+on it tells that a text was kept. Only a reload before editing again puts
+the saved ones back.
+A title emptied in the panel does the same: "Save" is refused, and once the
+panel is closed the row stands with no title, or with the one in the other
+language, until a reload.
+The same as [Institutions A2](U66-institutions.md#a2) and
+*[Highlights](U11-highlights.md#a4)* A4.
+Basis: probe, 2026-09-30; 2026-12-31. <sup>f-a11</sup>
+Report: refresh owed — the drive of 2026-12-31 (OJS, OMP, OPS on `main`) widens the Announcements part: "Short Description" and "Announcement", in both form languages, keep the unsaved text too and the next "Save" stores it, with nothing on the row to show it, where the report's Summary and Impact name an announcement's "Title" alone; and an emptied "Title" refused at "Save" leaves the row with no title, or the other language's, after the panel is closed, which the report says of a highlight only; its Cause (`AnnouncementsListPanel.vue`, `openEditModal()`) is not touched (2026-12-31)
 
 <a id="a12"></a>
 **A12 — A deleted announcement's picture, and a picture replaced by one of another type, stay on the server and online** · 🐞 · medium · crash: server.
@@ -1258,13 +1354,16 @@ When a manager replaces a picture with one of another type, for
 example a GIF in place of a PNG, the old file stays beside the new one
 in the same way. A new picture of the same type overwrites the old file,
 as it should.
+Removing an announcement type leaves the pictures of the announcements
+deleted with it on the server too, still served at their address.
 Nothing on screen shows these files, so the manager is not told. The
 site's announcements leave their pictures the same way. There "Remove"
 then "Save" leaves the file too, and on a press or preprint server that
 save fails with a server error and the picture stays on the
 announcement. The same cause breaks a site announcement's picture on
 the site's public pages: [A22](#a22).
-Basis: probe, 2026-10-27; issue report refresh walk, 2026-10-29. <sup>f-a12</sup>
+Basis: probe, 2026-10-27; 2026-12-31; issue report refresh walk, 2026-10-29. <sup>f-a12</sup>
+Report: refresh owed — the drive of 2026-12-31 (OJS, OMP, OPS on `main`) saw a third way to leave a picture behind: after an announcement type is removed, the picture of an announcement deleted with it still opens at its address, and the removal writes no PHP warning, where the report's Summary and Impact name "Delete Announcement" and a replaced picture alone; that removal is `AnnouncementTypeDAO::deleteById()`, a query delete that does not run `Announcement::deleteImage()`; neither is changed (2026-12-31)
 
 <a id="a13"></a>
 **A13 — An edited announcement type keeps its old name in the Announcement Types table until a reload** · 🐞 · low · crash: server.
@@ -1324,19 +1423,19 @@ is the same page. Basis: probe. <sup>f-a16</sup>
 
 <a id="a17"></a>
 **A17 — A French-only short description printed on the English page** · ❓ · minor.
-A visitor reading the English Announcements page expects each text in
-English, or in the journal's primary language when the announcement has
-no English one (Rule 14). On a journal, press or preprint server whose
-primary language is English, an announcement with an English title and
-a short description entered in French alone ("Date limite le 1er juin.")
-prints that French short description under its English title on the
-English Announcements page; a full text entered in French alone prints
-in French on the announcement's English page the same way. Question:
-when a text is empty in the page's language and in the primary language,
-should the page print it in whichever language holds one, or leave it
-out? Lean: intended; the page falls back to whichever language holds a
-text rather than leaving a gap. Basis: probe, 2026-11-09.
-<sup>f-a17</sup>
+A visitor reading the English Announcements page expects each text in English,
+or in the journal's primary language when the announcement has no English one
+(Rule 14). On a journal, press or preprint server whose primary language is
+English, an announcement with an English title and a short description entered
+in French alone ("Date limite le 1er juin.") prints that French short
+description under its English title on the English Announcements page; a full
+text entered in French alone prints in French on the announcement's English
+page the same way, and so does an "Introduction" written in French alone on
+the English Announcements page. Question: when a text is empty in the page's
+language and in the primary language, should the page print it in whichever
+language holds one, or leave it out? Lean: intended; the page falls back to
+whichever language holds a text rather than leaving a gap. Basis: probe,
+2026-11-09; 2026-12-31. <sup>f-a17</sup>
 
 <a id="a18"></a>
 **A18 — The site's announcement panel offers an email box that sends nothing** · ❓ · minor.
@@ -1378,28 +1477,31 @@ nobody is emailed. But each such add writes
 `PHP Warning:  Undefined array key "sendEmail"` to the server's PHP
 error log.
 This holds for a journal's, a press's and a preprint server's
-announcements, and, read from the code, for the site's announcements too.
+announcements, and for the site's announcements too.
 The apps' own "Add Announcement" form always sends `sendEmail`, so only
 programs meet it. Read from the code, the fix is a one-line default.
-Basis: probe, 2026-10-23. <sup>f-a20</sup>
+Basis: probe, 2026-10-23; 2026-12-31. <sup>f-a20</sup>
+Report: refresh owed — the drive of 2026-12-31 (OJS, OMP, OPS on `main`) added a site announcement by program without `sendEmail` and saw the same warning, which the report's Summary has "by the code" alone; `PKPAnnouncementController::add()` is not touched (2026-12-31)
 
 <a id="a22"></a>
 **A22 — A site announcement with a picture takes down the site's home and Announcements pages and a press's home page** · 🐞 · high · crash: server.
 On a site that hosts two or more presses or preprint servers, a site
 announcement with a picture makes the site's home page, the site's
 Announcements page and the announcement's own page fail with a server
-error and a blank page. The home page fails while that announcement is
-the newest. Visitors meet it, and so does the Site Administrator, who
-lands on the site's home page after signing in. A press whose own
-announcements are off, as on a new press, shows the site's
-announcements on its home page, so that page fails too.
+error, and the visitor gets the browser's own error page ("This page
+isn't working", "HTTP ERROR 500" in Chrome). The home page fails while
+that announcement is the newest. Visitors meet it, and so does the Site
+Administrator, who lands on the site's home page after signing in. A
+press's own home page stays up: it no longer shows the site's
+announcements (Rule 11).
 On a site that hosts journals the pages open, but the picture's address
 answers "not found", so no picture shows.
 Deleting the announcement, or adding it again without a picture, brings
 the pages back. The announcement list in Site Settings shows no
 pictures, so nothing there points to the cause.
 Read from the code, the cause is the one behind the site's failed "Remove" in [A12](#a12), a different loss: there files stay on the server, here the site's public pages go down.
-Since: 2024-09-30 (the commit, read from the code) · Basis: probe, 2026-10-29; issue report walk, 2026-10-29. <sup>f-a22</sup>
+Since: 2024-09-30 (the commit, read from the code) · Basis: probe, 2026-10-29; 2026-12-31; issue report walk, 2026-10-29. <sup>f-a22</sup>
+Report: refresh owed — the drive of 2026-12-31 (OJS, OMP, OPS on `main`) found a press's home page open in every state of its announcements, where the report's title and Summary have it fail, so the title must drop "and a press's home page" (this entry's title and summary row follow it): since pkp/pkp-lib#13242 (lib/pkp `7c9ea6c85a`, `PKPIndexHandler::_setupAnnouncements()`) a press no longer shows the site's announcements, so on `main` only the site's own pages fail; and an ordinary Chrome shows its own error page ("This page isn't working … HTTP ERROR 500") where the report says "a blank page"; its Cause (`Announcement::imageUrl()`) is not touched (2026-12-31)
 
 <a id="a24"></a>
 **A24 — Visitors see an announcement title's "&", "<", ">" and quotes as HTML codes in its page's breadcrumb** · 🐞 · low.
@@ -1417,6 +1519,79 @@ alike, with the default theme. The title is right everywhere else on
 the site, and nothing is lost.
 Since: 2023-09-15 (the commit, read from the code) · Basis: probe, 2026-12-02. <sup>f-a24</sup>
 
+<a id="a25"></a>
+**A25 — In a formatted-text box, words typed after a press on "Bold", "Italic", "Superscript" or "Subscript" land at the start of the text when a space stands just before the caret** · 🐞 · user-visible.
+A manager writes in "Short Description", "Announcement" or the settings
+tab's "Introduction", types a space, presses "Bold", "Italic",
+"Superscript" or "Subscript" with nothing selected and types on, expecting
+the new words where the caret stands, in that format. Only the first
+letter lands there; the rest goes to the start of the text. In a box
+holding "Plain ", a press on "Bold" and "more words" typed after it leave
+"ore wordsPlain m", the "m" in bold. Ctrl+B and Ctrl+I do the same as the
+buttons. The box shows the jumbled text; "Save" stores it, and readers see
+it.
+It does not happen in an empty box, with no space before the caret, with
+the space typed after the press, when the text is typed first and then
+selected, or with "Blockquote" and the two list buttons.
+Basis: probe, 2026-12-31. <sup>f-a25</sup>
+
+<a id="a26"></a>
+**A26 — A block quote reaches readers as an ordinary paragraph** · ❓ · minor.
+A manager who presses "Blockquote" in "Short Description" or
+"Announcement" sees the text indented in the box and expects readers to
+see a quote. The Announcements page and the announcement's own page print
+it as an ordinary paragraph, while every other format of the toolbar
+reaches both. Question: should readers get the quote, or should the button
+go? Lean: a small bug, to be fixed either way. Basis: probe, 2026-12-31.
+<sup>f-a26</sup>
+
+<a id="a27"></a>
+**A27 — From page 2 on, a long Announcements list loses its page controls** · 🐞 · user-visible.
+A manager with more than thirty announcements presses "2" or "Next" under
+the list and expects to go on or back from there. Page 2 opens with no
+"Previous", "Next" or numbers under it, and neither an edit on that page
+nor a visit to the "Announcement Types" tab brings them back. Only a
+reload, or a search emptied again, returns to page 1 and its controls, and
+page 3 is reached only by its number there. When the one announcement of
+page 3 is deleted, the list reads "No items found." with sixty
+announcements still there. A search with more than thirty hits does the
+same, and so does the site's own list.
+Basis: probe, 2026-12-31. <sup>f-a27</sup>
+
+<a id="a28"></a>
+**A28 — After an announcement type is removed, the page still offers it and still lists its deleted announcements until a reload, and using them fails** · 🐞 · minor · crash: server.
+A manager who removes a type and carries on without a reload meets three
+failures:
+
+- "Add Announcement" still offers the removed type. With it chosen, "Save"
+  makes the application fail on the server: the notice reads "An
+  unexpected error has occurred. Please reload the page and try again.",
+  the panel stays open and nothing is stored.
+- "Edit", then "Save", on the row of an announcement deleted with the type
+  gives the notice "The announcement you requested was not found.", and
+  the panel stays open.
+- "Delete", then "Yes", on such a row opens a window headed "Error" with
+  the same sentence and "OK", and the row stays.
+
+A type just added is missing from the panel in the same way, with no
+failure. A reload puts all of it right. The announcements lost with the
+type are [A1](#a1)'s. Basis: probe, 2026-12-31. <sup>f-a28</sup>
+
+<a id="a29"></a>
+**A29 — The announcement email of a French journal can link to its English pages** · ❓ · minor.
+On a journal whose primary language is French, with English also on, the
+announcement email is written in French, so its reader expects French pages
+behind it. "l'annonce complète" ("full announcement" on a press or preprint
+server), the Unsubscribe link and the journal's name can lead to the English
+pages instead, and the announcement opens in English. When the background jobs
+are run from the server's command line, the links led to the English pages on
+every try, whether the manager had posted from French or English screens. When
+the site runs the jobs by itself while people browse it (the shipped setting),
+the links open in the language of the screens the manager posted from.
+Question: should they open in the journal's primary language, as the email is
+written? Lean: yes.
+Basis: probe, 2026-12-31. <sup>f-a29</sup>
+
 ### OMP
 
 <a id="omp1"></a>
@@ -1427,26 +1602,6 @@ should be displayed to readers on the Announcements page."; a journal and
 a preprint server say "Introduction" and "Enter any information you would
 like to appear on your announcements page.". The field and its effect are
 the same. Basis: probe. <sup>f-omp1</sup>
-
-<a id="omp2"></a>
-**OMP2 — A press's home page shows the site's announcements, with links that lead nowhere** · 🐞 · medium.
-On a site with two or more presses, the administrator can turn the
-site's announcements on and set a number under "Display on Homepage", to
-show them on the site's home page. A press that shows no announcements
-block of its own then carries the site's block headed "Announcements" on
-its home page: the site's newest announcement, with "Read More" and its
-title linking to an address under the press. That address answers "404
-Not Found" while the press's announcements are off; while they are on,
-it sends the visitor to the press's own Announcements list, which does
-not hold the site's announcement. The press cannot remove the site's
-block by switching its own announcements off. The site's block goes away
-only when the press's manager turns the press's announcements on and
-sets a number of its own under "Display on Homepage"; the press's home
-page then shows the press's own announcements, or no block when it has
-none. Every press with announcements off, the state a new press starts
-in, carries the block, and so does a press with announcements on and
-"Display on Homepage" empty.
-Basis: test run, 2026-10-03. <sup>f-omp2</sup>
 
 ### Retired
 
@@ -1461,6 +1616,9 @@ Basis: test run, 2026-10-03. <sup>f-omp2</sup>
 
 <a id="a23"></a>
 **A23 — A deleted announcement's two jobs: one failed row or two** · ✅ · retired. Answered: each job leaves its own row.
+
+<a id="omp2"></a>
+**OMP2 — A press's home page shows the site's announcements, with links that lead nowhere** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13242); 3.5 still shows it.
 
 ---
 
@@ -1497,6 +1655,10 @@ contents?") took its two announcements, their settings, its type and its
 image file with it (checked in the database and the public files) and its
 pages answered 404 after, the other scratch journal's announcement
 untouched.
+The drive of 2026-12-31 that the notes below cite: OJS, OMP and OPS
+`main` (lib/pkp df3295ba5e, ui-library 2d8999b9), two runs each, with
+`shared/playwright/checks/U12/I1231/i1231.js` and the scripts its header
+names.
 
 <a id="fn-b"></a>
 **b — who reaches which screen.** `ManagementHandler::authorize()` adds
@@ -1529,6 +1691,13 @@ row has no "Edit" on any app; with "Permit changes to Settings" unticked on
 the editor role (OJS, OMP) the editor's side menu lost "Settings", kept
 "Announcements" and the page opened; re-ticked after. On OPS no manager-
 level row can be edited, so the unticked state has no screen there.
+Live-probed 2026-12-31 (Actors rows 1, 2, 5), `admin` on a scratch journal
+with the manager role ended there: with a Section Editor role alone, or
+with no role, OJS opened `management/settings/website` and
+`management/settings/announcements`, on OMP and OPS both answered the
+access-denied page; the side menu offered "Announcements" and "Settings"
+with the role below manager level and was absent with none; the public
+page's "Edit" link showed for `admin` with a manager-level role alone.
 
 <a id="fn-c"></a>
 **c — the Announcements page and its list.**
@@ -1611,6 +1780,10 @@ Site Settings showed the tabs "Site Setup", "Security", "Languages",
 "Bulk Emails", "Statistics" and "ORCID" ("Security" absent on 3.5) and
 no "Announcements"; the suites' install holds scratch journals beside
 `publicknowledge`, so it shows the tab (seed-facts).
+Live-probed 2026-12-31 (Rule 16; A1): the site's home page linked to the
+announcements themselves and to no Announcements page, "Skip to
+announcements" moved to the block on the same page, and "Announcements" in
+the breadcrumb of an announcement's page opened `index/announcement`.
 
 <a id="fn-e"></a>
 **e — the public pages and the switch.** `AnnouncementHandler::index()` and
@@ -1649,6 +1822,18 @@ section editor, assistant, reviewer, author and reader, and the
 announcement's page and the home page carry none. An expired announcement's
 id, an unknown id (999999) and another journal's id all answer 200 with the
 Announcements page and no message.
+Live-probed 2026-12-31 (Actors rows 4, 7; Rule 12), signed out: on a journal
+closed to visitors (`restrictSiteAccess`) the home page, `/index`, the
+Announcements page, an announcement, an unknown number and, on OJS, the three
+feed addresses each landed on Login, and signing in from the Announcements
+page returned there; on a journal not enabled the home page, the Announcements
+page and an announcement landed on Login too, its Reader and its manager,
+signed in, opening all three. In the menu window "Announcements" carried the
+crossed-out eye with announcements on and off alike: the sentence is its
+tooltip, and a press on it opened a window headed "Notice" with the sentence
+and "OK". The header read "Home, Current, Archives, Announcements" (OJS),
+"Home, Catalog, Announcements" (OMP) and "Home, Announcements, Archives"
+(OPS).
 
 <a id="fn-f"></a>
 **f — who is told, and how.** `PKPAnnouncementController::add()` →
@@ -1748,6 +1933,13 @@ jobs, on OJS and OPS two rows, both "Job"
 `PKP\jobs\notifications\NewAnnouncementNotifyUsers`, their "Failed At"
 the same second on OPS and at most one second apart on OJS, neither
 naming the announcement (the OMP run did not count its rows).
+Live-probed 2026-12-31 (Actors row 6; Side effects; Settings, the
+Notifications row): users who had turned the row off, or its email, in
+another journal or on the site-level profile were passed over in the
+journal that added the announcement, whose own tab showed the row as on;
+"Do not send me an email…" ticked elsewhere kept the notification and
+dropped the mail; put back, both arrived again. `admin` with the role in
+the journal ended (in the database) got neither notification nor mail.
 
 <a id="fn-g"></a>
 **g — the feed (OJS).** `plugins/generic/announcementFeed/` (OJS only;
@@ -1815,30 +2007,38 @@ Live-probed 2026-11-09 (Rule 18, an empty "Announcement"), OJS `main`,
 two runs: "Typed notice" and "Quiet notice", seeded with a short
 description and no full text, were Atom entries with their title, date
 and link and no `summary`; the entries with a full text carried it.
+Live-probed 2026-12-31 (Fields, the feed window; Rule 18), OJS: on "OK"
+the box emptied "0", "abc" and "-3" and kept "2.5" and "3 calls", with
+which the feeds carried two and three announcements; no notice followed.
+"Cancel" dropped a change without a question, "Close" asked "The data on
+this form has changed. Do you wish to continue without saving?" and
+leaving the page raised the browser's own question. "Atom logo" and "RSS2
+logo" pressed opened a page, "RSS1 logo" downloaded `rss.rdf` (in
+Chromium).
 
 <a id="fn-h"></a>
 **h — the panel's form.** `PKPAnnouncementForm`: `FieldText` `title`
 (`common.title`, size large, multilingual), `FieldRichTextarea`
 `descriptionShort` (`manager.announcements.form.descriptionShort` "Short
-Description", description `…descriptionShortInstructions`, toolbar `bold
-italic superscript subscript | link | blockquote bullist numlist | image |
-code`, multilingual), `FieldRichTextarea` `description`
+Description", description `…descriptionShortInstructions`, toolbar
+`bold italic superscript subscript | link | blockquote bullist numlist | image | code`,
+multilingual), `FieldRichTextarea` `description`
 (`manager.announcements.form.description` "Announcement",
 `…descriptionInstructions`, the same toolbar, size large, multilingual),
-`FieldUploadImage` `image` (`manager.image` "Image"), `FieldText`
-`dateExpire` (`manager.announcements.form.dateExpire` "Expiry Date",
-`…dateExpireInstructions`, size small), `FieldOptions` `typeId` (radio,
-label `manager.announcementTypes.typeName` "Announcement Type", only when
+`FieldUploadImage` `image` (`manager.image` "Image"), `FieldText` `dateExpire`
+(`manager.announcements.form.dateExpire` "Expiry Date",
+`…dateExpireInstructions`, size small), `FieldOptions` `typeId` (radio, label
+`manager.announcementTypes.typeName` "Announcement Type", only when
 `AnnouncementTypeDAO::getByContextId()` returns a type), `FieldOptions`
 `sendEmail`. Locales: `ManagementHandler::getSupportedFormLocales()` on a
 journal, the site's supported locales on the site. Required props
 (`schemas/announcement.json`): `assocType` and `title`;
 `Repository::validate()` runs `ValidatorFactory::required()` with the
 multilingual set, so the primary-locale title is what "This field is
-required." / `form.requirePrimaryLocale` guard, as on the Highlights
-panel. Errors: `form.errorOne` / `form.errorMany`, the `form.errorA10y`
-"Go to {$fieldLabel}: {$errorMessage}" buttons; the submit button is
-`common.save`. Code read 2026-09-17.
+required." / `form.requirePrimaryLocale` guard, as on the Highlights panel.
+Errors: `form.errorOne` / `form.errorMany`, the `form.errorA11y` "Go to
+{$fieldLabel}: {$errorMessage}" buttons (`FormErrors.vue`); the submit button
+is `common.save`. Code read 2026-09-17.
 Live-probed 2026-09-17 (Fields, the panel; Rule 14; Settings bullet 6), OJS,
 OMP and OPS: "Save" on the empty panel reads "Please correct one error."
 with "Go to Title: This field is required." and "Jump to next error", "This
@@ -1882,6 +2082,14 @@ and raises none. With French under "Forms" each per-language field of
 the journal's panel, the site's window and both settings tabs showed
 "0/2 languages completed" under its label, "1/2" and "2/2" as its boxes
 filled.
+Live-probed 2026-12-31 (Fields, the panel): "Go to Title: This field is
+required." measured 1×1 pixel, for a screen reader only, beside the shown
+"Please correct one error." and the button "Jump to next error", which
+brought the box into view on a click, Enter and Space, on the panel and on
+the settings tab; "Title" carried no asterisk; the French boxes showed
+"French" alone, "Title in French" and the rest being their screen-reader
+labels; "{n}/2 languages completed" was the tooltip of a globe icon. A
+type just added was missing from the panel until a reload.
 
 <a id="fn-i"></a>
 **i — where the texts print.** `frontend/objects/announcement_summary.tpl`:
@@ -1970,9 +2178,7 @@ filesize: 2MiB.", "Save" and "Upload File" grayed, no upload sent) and
 "REMOVE FILE" brought "Save" back; about three seconds after that file
 was dropped, once per full run on each app, the browser asked for
 `…/management/settings/[object%20Event]` (404), the request of
-*Categories* A17. The refused
-edit after A21's fix (Fields "Image"; Rule 15): live-probed 2026-10-27,
-as footnote f-a21 records.
+*Categories* A17.
 Live-probed 2026-09-17 (Fields "Image"; Rules 7, 15; A2, A12), before
 pkp/pkp-lib#13512, OJS, OMP and
 OPS: a `.txt` is listed in the box as "notes.txt REMOVE FILE" with "You
@@ -1999,6 +2205,12 @@ currently selected image."), "Alternate text" holding the saved text,
 Original"; after "Remove" the preview was gone and "Restore Original"
 showed; pressed, the preview and the alternate text were back; "Remove"
 then "Save" left the pages text-only and the file deleted.
+Live-probed 2026-12-31 (Fields "Image"; Rule 15): "Drop files here to
+upload" and "Upload File", which the suite runs above found in the page,
+were hidden from the screen while a picture was in the box and shown after
+"Remove", and the next picture's "Alternate text" started empty. On a
+journal's announcement "Remove" then "Save" deleted the file (its address
+404 after); for the site's announcements see note f-a12.
 
 <a id="fn-k"></a>
 **k — the expiry date.** The schema rule is `date_format:Y-m-d` with the
@@ -2074,7 +2286,7 @@ and "Event" printed nowhere public and not in the list rows; with types
 present the panel offers them as round buttons, with none it has no
 "Announcement Type" field; a saved type offers no way back to none (the PUT
 carries the new `typeId`); a window left with an unsaved name blocks the
-page's tabs and leaving by address drops it with no dialog.
+page's tabs.
 Live-probed 2026-11-09 (Fields, the type windows; Rule 13), OJS, OMP and
 OPS `main`, two runs each, the journal's windows and the site's: on a
 two-language journal the "Add Announcement Type" window hid the French
@@ -2083,6 +2295,14 @@ box (`name[fr_CA]`) until the English one had focus, then read "Name*
 "Edit" opened a window headed "Edit" (`grid.action.edit`) with the name
 filled in, and after its "Save" `announcement-type-grid/fetch-row`
 answered 500 (A13).
+Live-probed 2026-12-31 (Fields, the type windows), the journal's and the
+site's: with a name typed and the box left, the close control, Escape and
+a click outside each asked "The data on this form has changed. Do you wish
+to continue without saving?", "Cancel" did not, and an untouched window
+closed at once; leaving by address raised the browser's own question once
+the box had been left, and none while the caret was still in it. The
+second box showed "French" in gray inside it, "(French)" being its
+screen-reader label.
 
 <a id="fn-m"></a>
 **m — the settings tab.** `PKPAnnouncementSettingsForm` (`PUT contexts/{id}`
@@ -2157,6 +2377,8 @@ and its posted date on the public page; "Edit Announcement" closed by
 and the reload showed the saved title, the row showing the unsaved one until
 then; "Call for papers" was public to a signed-out visitor and to the reader
 while its notification jobs still sat in the queue.
+Live-probed 2026-12-31 (Rule 6), one run on each app: on "Add Announcement"
+Escape with the caret in "Short Description" left the panel open.
 Live-probed 2026-09-28 (Rule 5, closing "Add Announcement"), OJS, OMP and
 OPS, two runs each, on a scratch journal: with a title typed and a picture
 inserted into "Short Description", "Close" shut the panel with no browser
@@ -2194,12 +2416,18 @@ breadcrumb, the heading and the introduction and nothing else; the
 announcement's page read heading › date › image › text, the short
 description as the text when "Announcement" was empty, its only links the
 two crumbs.
+Live-probed 2026-12-31 (Rule 9; Settings "Introduction"; A17): an
+"Introduction" written in French alone printed on the English
+Announcements page.
 
 <a id="fn-q"></a>
 **q — the home page block.** `PKPIndexHandler::_setupAnnouncements()`
-assigns `announcements` (`withActiveByDate()`, `limit(numAnnouncementsHomepage)`,
-newest first, the context's or the site's) and `numAnnouncementsHomepage`
-only when both `enableAnnouncements` and the number are truthy;
+assigns `numAnnouncementsHomepage` and `announcements`
+(`withActiveByDate()`, `limit(numAnnouncementsHomepage)`, newest first, the
+context's or the site's), the latter null unless both `enableAnnouncements`
+and the number are truthy (since lib/pkp `7c9ea6c85a`, 2026-12-01,
+pkp/pkp-lib#13242; before it nothing was assigned then, so a press kept the
+site's: OMP2, retired; re-read 2026-12-31);
 `frontend/objects/announcements_list.tpl` renders `<section
 class="cmp_announcements">` with `<a id="homepageAnnouncements">`, the
 heading `announcement.announcements`, the first item through
@@ -2231,6 +2459,16 @@ Journal", then "Announcements"; OMP the highlights, the image, "About
 the Press", then "Announcements"; OPS the highlights, the image,
 "Announcements", the archive header, "Latest preprints", then "About the
 Server". The Announcements page and the OJS feeds carried no highlight.
+Live-probed 2026-12-31 (Rules 1, 11): the heading "Announcements" was
+clipped to one pixel, for a screen reader only. The order was the
+highlights, the homepage image, "About the Journal", the announcements,
+"Current Issue" on OJS; the highlights, the image, "About the Press",
+"Featured", "New Releases", the announcements on OMP; the highlights, the
+image, the announcements, the search box and category links, "Latest
+preprints", "About the Server" on OPS. With the site's number at 1 and at
+3, a press with announcements off, off with a number, on with an empty box
+or zero, or on with a number and nothing to list showed no announcements
+block; one with a number and an announcement showed its own.
 
 <a id="fn-r"></a>
 **r — languages.** `getLocalizedData()` (`ModelWithSettings`) falls back
@@ -2340,8 +2578,8 @@ the site announcement's page `index/announcement/view/{id}` (note d). The
 site's settings are shared by every test on the install, so the scenario
 leaves the box unticked in its last bullet and the suite runs it apart
 from tests that read the site's home page. On OMP the suite reads the
-scratch press's Announcements page alone, its home page carrying the
-site's block (OMP2; PRINCIPLES M3). The site announcement's
+scratch press's Announcements page and not yet its home page (Coverage,
+Planned). The site announcement's
 silence is read at `admin`'s address against the control's journal
 announcement, added through the scratch journal's panel with the box
 ticked and drained as s4.
@@ -2391,6 +2629,9 @@ Code read 2026-09-17. Live-probed 2026-09-17 (A1), OJS, OMP and OPS: the
 dialog's text and buttons as the entry says, "Announcement type removed."
 the only message, the two typed announcements gone from the public site at
 once and from the list after a reload.
+Live-probed 2026-12-31 (A1), on the site's own types too: "Remove" on a
+type of the site took the site's announcement of that type, still listed
+until a reload.
 Issue report: [pkp-e2e#762](https://github.com/pkp/e2e/issues/762) ([docs/issues/U12-A1-remove-announcement-type-deletes-announcements.md](../issues/U12-A1-remove-announcement-type-deletes-announcements.md)).
 
 <a id="fn-f-a3"></a>
@@ -2479,6 +2720,15 @@ the row reading "Call for papers Draft"; "Edit" reopened with that title,
 and a "Save" made to add "Deadline in May." to "Short Description" stored
 it, the row after a reload and the public Announcements page reading
 "Call for papers Draft". Read into Rule 6 2026-10-01.
+Live-probed 2026-12-31 (Rule 6; A11), on a scratch journal with French
+under "Forms": "Title", "Short Description" and "Announcement" changed in
+English and in French, the panel closed, came back unsaved in "Edit"; a
+"Save" made to change "Expiry Date" stored them, and the public pages
+printed them; where only the texts or the French title had changed the row
+looked as before. "Expiry Date", the type, "Alternate text" and the email
+box came back as saved. An emptied "Title", refused and the panel closed,
+left a row with no title, or the French one where there was one, until a
+reload.
 Issue report: [pkp-e2e#4](https://github.com/pkp/e2e/issues/4) ([docs/issues/U66-A2-unsaved-name-kept-after-closing-edit-panel.md](../issues/U66-A2-unsaved-name-kept-after-closing-edit-panel.md)).
 
 <a id="fn-f-a12"></a>
@@ -2501,6 +2751,14 @@ from `Announcement::deleteImage()`, which `delete()` calls after
 (`fresh()` returns null): the cause of the file left behind, picture or
 not. Code read 2026-10-23, lib/pkp 1f415a07ca (`main`) and 5b54f59ed7
 (`stable-3_5_0`).
+Live-probed 2026-12-31 (Rule 15; Side effects; A12): the picture of an
+announcement deleted with its type still answered 200 at its address, and
+the removal logged no warning (`AnnouncementTypeDAO::deleteById()` is a
+query delete, code). A site announcement's "Remove" then "Save" answered
+200 on OJS, the file still there; on OMP and OPS `POST
+index/api/v1/announcements/{id}` answered 500 with the notice "An
+unexpected error has occurred. Please reload the page and try again." and
+the picture stayed.
 Issue report: [pkp-e2e#771](https://github.com/pkp/e2e/issues/771) ([docs/issues/U12-A12-announcement-image-files-left-behind.md](../issues/U12-A12-announcement-image-files-left-behind.md)).
 
 <a id="fn-f-a13"></a>
@@ -2561,6 +2819,9 @@ announcement with the English title "Fallback probe" and a short
 description and full text entered in `fr_CA` alone printed "Seulement en
 français." under its title on `/en/announcement` and "Texte complet en
 français." on `/en/announcement/view/{id}`.
+Live-probed 2026-12-31 (Settings "Introduction"; A17): an "Introduction"
+holding "Bienvenue aux annonces." in French alone printed it on the English
+Announcements page, on every app.
 
 <a id="fn-f-a18"></a>
 **f-a18 — A18 evidence.** Note d: the site's tab builds the same
@@ -2644,6 +2905,9 @@ in …/lib/pkp/api/v1/announcements/PKPAnnouncementController.php`; the
 screen's own "Add Announcement" beside it logged nothing; the
 announcement's page, signed out and as `rvaca`, showed its title, date
 and text and logged nothing.
+Live-probed 2026-12-31 (A20): an add of a site announcement by program
+without `sendEmail` logged the same warning, at line 226 of
+`PKPAnnouncementController.php`, on every app.
 Issue report: [pkp-e2e#1070](https://github.com/pkp/e2e/issues/1070) ([docs/issues/U12-A20-api-announcement-add-logs-warning.md](../issues/U12-A20-api-announcement-add-logs-warning.md)).
 
 <a id="fn-f-a22"></a>
@@ -2683,6 +2947,14 @@ the home page answered 200 on all three apps, listing the older ones as
 titles, and the Announcements page still answered 500 on OMP and OPS.
 The site's list panel showed only titles with "View", "Edit" and
 "Delete".
+Live-probed 2026-12-31 (A22): with the picture announcement the newest,
+`index/en`, `index/en/announcement` and `index/en/announcement/view/{id}`
+answered 500 on OMP and OPS, `admin` landed on the failure after signing
+in, and a full Chrome drew "This page isn't working" with "HTTP ERROR
+500", where the headless browser of the earlier runs drew an empty page. A
+press's home page answered 200 with its announcements off, on without a
+number and on with one (note q). On OJS the pages opened and the picture's
+address answered 404.
 Issue report: [pkp-e2e#1077](https://github.com/pkp/e2e/issues/1077) ([docs/issues/U12-A22-site-announcement-picture-breaks-site-pages.md](../issues/U12-A22-site-announcement-picture-breaks-site-pages.md)).
 
 <a id="fn-f-a24"></a>
@@ -2714,24 +2986,65 @@ and "Read more about {title}", and the home page block's links printed
 both titles as typed. No server error, page error or browser dialog.
 Issue report: [pkp-e2e#1137](https://github.com/pkp/e2e/issues/1137) ([docs/issues/U12-A24-announcement-breadcrumb-title-html-codes.md](../issues/U12-A24-announcement-breadcrumb-title-html-codes.md)).
 
-<a id="fn-f-omp2"></a>
-**f-omp2 — OMP2 evidence.** OMP's `pages/index/IndexHandler.php` calls
-`_setupAnnouncements($journal ?? $request->getSite(), …)` with `$journal`
-undefined on a press, so the site's announcements are assigned first, and
-the later `_setupAnnouncements($press, …)` replaces them only when the
-press has both `enableAnnouncements` and `numAnnouncementsHomepage`; OJS
-and OPS pass their own defined `$journal` / `$server`. Code read
-2026-09-17. Seen in the OMP suite's serial run of 2026-09-17 (scenario 6):
-the scratch press's home page (announcements on, no count; the site on
-with a count of 1) carried one `section.cmp_announcements` headed
-"Announcements" with "Site maintenance on Sunday", its date, "Sunday
-morning." and "Read More", the links to `{press}/announcement/view/{id}`,
-plus "Skip to announcements". Confirmed 2026-09-17 on two fresh presses:
-the press with no count carried one block, the site's "Site-only notice",
-linked at `{press}/announcement/view/{id}`; the press with a count of 2
-carried its own "Press with count" alone; the site's home page the site's;
-the site restored to off after (`index/announcement` 404 again).
-Issue report: [pkp-e2e#764](https://github.com/pkp/e2e/issues/764) ([docs/issues/U12-OMP2-press-home-shows-site-announcements.md](../issues/U12-OMP2-press-home-shows-site-announcements.md)).
+<a id="fn-f-a25"></a>
+**f-a25 — A25 evidence.** Live-probed 2026-12-31 (Fields "Short
+Description", "Announcement", "Introduction"; A25), typing fast and slowly:
+"Plain " in the box, "Bold" pressed, "more words" typed: the box's source
+read `<p>ore wordsPlain <strong>m</strong></p>`; "Italic", "Superscript",
+"Subscript", Ctrl+B and Ctrl+I the same. Also after a full stop and a
+space, in a second paragraph (the words landed at the start of the first),
+in a saved text reopened, and with "Bold" pressed on and off again. Right:
+an empty box, no space before the caret, the space typed after the press,
+the caret inside the text, the text selected first, "Blockquote", "Bullet
+list", "Numbered list". "Save" stored the jumbled text and the public list
+printed "ore wordsPlain m". The same in a highlight's "Description" and the
+Masthead's editorial history; not in the "Policy" box of an OJS section,
+whose window is of the older kind. The cause was not looked for; a lead
+from the 3.5 code is the editor's Vue wrapper (`bindModelHandlers` in
+`@tinymce/tinymce-vue`), which writes the value back into the editor while
+a person types.
+
+<a id="fn-f-a26"></a>
+**f-a26 — A26 evidence.** Live-probed 2026-12-31 (Fields "Short
+Description", "Announcement"; A26): the panel indented the quote and stored
+`<blockquote>`; the Announcements page and the announcement's own page
+printed `<p>` alone, with every other format of the toolbar in place. Code
+read 2026-12-31: `strip_unsafe_html` keeps what `allowed_html` in the
+configuration file lists, and no app's `config.TEMPLATE.inc.php` lists
+`blockquote`.
+
+<a id="fn-f-a27"></a>
+**f-a27 — A27 evidence.** Live-probed 2026-12-31 (Rule 4a; A27), with 61
+announcements: page 1 read "Previous 1 2 3 Next"; page 2 showed thirty rows
+and no controls, and none after a wait, an edit or a visit to "Announcement
+Types"; after a reload page 1 had them again; "3" showed one row, and once
+it was deleted "No items found."; a search with 61 hits lost them on its
+own page 2, and so did the site's list. The list's request with `offset=30`
+answered `itemsMax` 0 beside thirty items. Code read 2026-12-31, lib/pkp
+df3295ba5e: `PKPAnnouncementController::getMany()` calls `count()` on the
+query that already carries the limit and the offset, and
+`AnnouncementsListPanel.vue` shows `Pagination` only while there is more
+than one page.
+
+<a id="fn-f-a28"></a>
+**f-a28 — A28 evidence.** Live-probed 2026-12-31 (Rule 13; A28): the save
+with the removed type answered 500 to `POST {journal}/api/v1/announcements`,
+and nothing was stored; the edit and the delete of an announcement deleted
+with the type answered 404, "The announcement you requested was not
+found.". With the first type added, the panel had no "Announcement Type"
+until a reload. The panel's types and the list's rows are the page's own
+data, read when it loads (note c).
+
+<a id="fn-f-a29"></a>
+**f-a29 — A29 evidence.** Live-probed 2026-12-31 (Rule 14; Side effects;
+A29), on contexts with French primary and English beside it. Jobs run with
+`php lib/pkp/tools/jobs.php run`: the three links went to `/en/…`
+addresses, whether the manager had posted from English screens or French
+ones; the install's own language is English, and whether that decides was
+not separated. With `job_runner = On`, as `config.TEMPLATE.inc.php` ships
+it (the test installs have it off): `/fr_CA/…` when posted from French
+screens, `/en/…` from English ones, each tried twice in a run. The mail was
+in French each time, but for A14's sentence on OMP and OPS.
 
 
 ## Reference — entry points & surfaces

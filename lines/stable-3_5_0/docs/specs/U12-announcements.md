@@ -3358,7 +3358,7 @@ number and on with 0 each carried the site's block, listing as many as the
 site's number; one with its own number did not. The links answered 404 with the
 press's announcements off and its own list with them on. OJS and OPS carried
 none in any of these states.
-Issue report: [pkp-e2e#764](https://github.com/pkp/e2e/issues/764) ([docs/issues/U12-OMP2-press-home-shows-site-announcements.md](../../../../docs/issues/U12-OMP2-press-home-shows-site-announcements.md)).
+Issue report: pkp-e2e#764, closed when `main`'s fault ended with lib/pkp `7c9ea6c85a` (`pkp/pkp-lib#13242`, 2026-12-01), which this version does not have (the report and its walk deleted; git keeps them).
 
 
 ## Reference — entry points & surfaces

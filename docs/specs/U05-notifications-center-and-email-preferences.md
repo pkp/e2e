@@ -308,9 +308,10 @@ items" on an empty list). No text can be typed anywhere in the panel.
      with several journals (a site with one journal was not tried). No
      event listed on the tab is raised at site level, and "Enable…"
      unticked there under the "needs an editor" or "Discussion added." row
-     changes nothing in a journal. Two things done there were seen to reach
-     every journal of the site ⚠ [A4](#a4): "Do not send me an email…" ticked
-     under the announcement row stops the announcement emails, and "Save"
+     changes nothing in a journal. Three things done there were seen to
+     reach every journal of the site ⚠ [A4](#a4): under the announcement
+     row, "Do not send me an email…" ticked stops the announcement emails
+     and "Enable…" unticked stops their notifications too; and "Save"
      pressed with nothing changed stops the monthly statistics task and
      email.
    - 5e. **Registration presets the email choice.** A person who registers
@@ -1241,9 +1242,11 @@ Report: refresh owed — the report names the Section Editor and the Guest Edito
 The Profile page reached without a journal in the address has the same
 Notifications tab, minus the statistics row, and saves a separate set of
 choices (Rule 5d). Nothing on it says that its choices reach the
-journals, yet two were seen to, in every journal of the site:
+journals, yet three were seen to, in every journal of the site:
 - "Do not send me an email…" ticked under the announcement row stops the
   announcement emails;
+- "Enable…" unticked under the announcement row stops both the
+  announcement emails and their notifications;
 - "Save" pressed with nothing changed stops the monthly statistics email
   and its task, for a person who gets them. The site-level tab has no
   statistics row to switch them on again
@@ -1252,14 +1255,13 @@ journals, yet two were seen to, in every journal of the site:
 The journals' own tabs still show both rows on, so the person has no sign
 of why the emails stay away. "Enable…" unticked there under the "needs an
 editor" or "Discussion added." row changes nothing in a journal. Not
-tried: "Enable…" unticked under the announcement row, and {OJS} the
-"An issue has been published." row. No event is raised outside a journal (a site
+tried: {OJS} the "An issue has been published." row. No event is raised outside a journal (a site
 announcement posted with "Send an email about this to all registered
-users." ticked sends no email to anyone and lists no task). The two choices above
+users." ticked sends no email to anyone and lists no task). The choices above
 reach the journals by the fault of [A20](#a20). Whether the tab is meant
 as a site-wide choice is a question open upstream, pkp/pkp-lib#12768.
-Basis: probe, 2026-12-28; the site announcement, 2026-09-04. <sup>[f-a4](#fn-a4)</sup>
-Report: refresh owed — for pkp-e2e#1239: its Reach has the site-level rows by code; walked on `main` (OJS, OMP, OPS), "Do not send me an email…" ticked on the site-level announcement row stopped another journal's announcement email; the report's "Tracked in" does not name this entry yet; an observation, no class or method changed (2026-12-28)
+Basis: probe, 2026-12-28; "Enable…" unticked, 2026-12-31; the site announcement, 2026-09-04. <sup>[f-a4](#fn-a4)</sup>
+Report: refresh owed — for pkp-e2e#1239: its Reach has the site-level rows by code; walked on `main` (OJS, OMP, OPS), "Do not send me an email…" ticked on the site-level announcement row stopped another journal's announcement email; so did "Enable…" unticked there, which stopped the notification too (2026-12-31); the report's "Tracked in" does not name this entry yet; an observation, no class or method changed (2026-12-28)
 
 <a id="a5"></a>
 **A5 — A mail program's own "Unsubscribe" button probably fails** · ❓ · latent.
@@ -2542,6 +2544,13 @@ had every row on. The rows with `context_id` null match every journal
 through `NotificationSubscriptionSettingsDAO::getSubscribedUserIds()`
 (note f-a20); the statistics row the site-level form leaves out is stored
 as switched off. The site-level {OJS} issue rows were not driven.
+Live-probed 2026-12-31 on OJS, OMP and OPS, two runs each, by U12's drive
+(`PART=cross` of the 3.5 line's kept script
+`lines/stable-3_5_0/shared/playwright/checks/U12-stable-3_5_0/K5/k5.js`,
+run on `main`): "Enable…" unticked and
+saved on the site-level announcement row, the person got neither the
+notification nor the email of two journals' announcements, while both
+journals' tabs showed the row on; ticked again, both arrived.
 Issue reports: [pkp-e2e#1239](https://github.com/pkp/e2e/issues/1239) ([docs/issues/pkp-lib-12769-notification-opt-out-silences-other-journals.md](../issues/pkp-lib-12769-notification-opt-out-silences-other-journals.md)), and for "Save" alone [pkp-e2e#646](https://github.com/pkp/e2e/issues/646) ([docs/issues/U65-A14-stats-email-optout-after-saving-notifications.md](../issues/U65-A14-stats-email-optout-after-saving-notifications.md)).
 
 <a id="fn-a5"></a>
