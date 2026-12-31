@@ -10,7 +10,7 @@
  *
  * Deliberately NOT covered (register IDs; the spec's Coverage section is the
  * record of the rest): A2, A3, A4, A7, A8, A9, A11, A12, A13, A14, A15,
- * A17, A18, A19, A20, A21, A22, A23, A24, A25, A26, A27, A28, A29, A30,
+ * A17, A18, A19, A20, A21, A22, A23, A25, A26, A27, A28, A29, A30,
  * A31, A32, A33, A34, A35, A36, A37, A38, A39, A40, OMP1.
  * OPS1 is S9's subject, asserted as an absence with a positive control.
  *
@@ -842,6 +842,11 @@ test.describe('user invitations', () => {
         expect(truncated && truncated.status()).toBe(404);
         await expect(page.getByRole('heading', {name: '404 Not Found'})).toBeVisible();
         await expect(unavailable.heading).toHaveCount(0);
+
+        // With its whole key cut off it shows the same.
+        const keyless = await page.goto(links.acceptUrl.replace(/&key=.*$/, ''));
+        expect(keyless?.status()).toBe(404);
+        await expect(page.getByRole('heading', {name: '404 Not Found'})).toBeVisible();
     });
 
     test('S6: manager edits a pending invitation (edit = replace)', async ({page, asUser, pkpApi, pkpMail}, testInfo) => {

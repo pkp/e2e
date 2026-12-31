@@ -111,8 +111,8 @@ Accept wizard (new invitee):
    (`?id={number}&key={key}`). A link with a character changed, cut inside
    its key, or with a dot or bracket stuck to its end shows "404 Not Found",
    and so does one with another invitation's number or a number no
-   invitation has. ⚠ [A24](#a24) A link that has lost its whole key or its
-   number fails on the server and opens a blank page. <sup>f</sup>
+   invitation has. A link that has lost its whole key or its number, or
+   whose "&" arrived as `&amp;`, shows it too. <sup>f</sup>
 4a. **"Invitation Unavailable" and the daily cleanup.** The page offers
     "Login" and "Register" to someone already signed in too: "Login" takes
     them to their usual landing page, "Register" to a page titled
@@ -792,7 +792,7 @@ addresses and the tooling recipe are in the footnote. <sup>s</sup>
      with Login and Register buttons.
    - **Control**: the same accept link with its end cut off shows a
      not-found error instead, never the "Invitation Unavailable" page
-     (Rule 4).
+     (Rule 4). With its whole key cut off it shows the same.
 
 6. **Manager edits a pending invitation**
 
@@ -1191,7 +1191,6 @@ Left out of the scenarios above, by reason:
     list of steps; Rule 15a)
   - A23 (changes the account does not get after "Review & create account" in
     the accept wizard's list of steps; Rule 17b)
-  - A24 (an emailed link without its key or number; Rule 4)
   - A25 (the invitation ended while the newcomer is in the wizard; Rule 4b)
   - A26 (a Reader led to the access-denied page; Rules 9, 17)
   - A27, A28, A38 (the Invitations table's order, and its empty Name and
@@ -1269,7 +1268,6 @@ Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A21](#a21) | On a slow answer from the server, the accept wizard goes back to "Verify ORCID iD" after "Skip ORCID verification", and empties a Username already typed | 🐞 | user-visible | — |
 | [A22](#a22) | Going back with "Search User" in the invite wizard's list of steps can send the next invitation to the wrong person | 🐞 | user-visible | — |
 | [A23](#a23) | A newcomer who changes names, username or password and returns to the review by the list of steps accepts values the account does not get | 🐞 | user-visible | — |
-| [A24](#a24) | An emailed invitation link that lost its key or its number opens a blank page instead of "404 Not Found" | 🐞 | minor · crash: server | — |
 | [A25](#a25) | When the invitation ends while the newcomer is in the wizard, the wizard shows "Error" and moves on as if saved | 🐞 | minor | — |
 | [A26](#a26) | A Reader lands on the access-denied page after "Cancel Invitation Process", and a newcomer invited as a Reader alone right after signing in | 🐞 | minor | — |
 | [A27](#a27) | The rows of the Invitations table stand in no fixed order, so a row changes place or page between two visits | 🐞 | minor | — |
@@ -1620,16 +1618,6 @@ username/email or password. Please try again."; the earlier pair works.
 Nothing on screen says so.
 Basis: probe, 2026-12-29. <sup>[f-a23](#fn-a23)</sup>
 
-<a id="a24"></a>
-**A24 — An emailed invitation link that lost its key or its number opens a blank page instead of "404 Not Found"** · 🐞 · minor · crash: server.
-A link damaged on its way, by a mail program or in copying, should show
-"404 Not Found", as one with a changed character does (Rule 4). When the
-whole key or the number is missing, or the "&" between them arrived as
-`&amp;`, the app fails on the server and the page is blank. A word in place
-of the number does the same. The decline link fails the same way without its
-key.
-Basis: probe, 2026-12-29. <sup>[f-a24](#fn-a24)</sup>
-
 <a id="a25"></a>
 **A25 — When the invitation ends while the newcomer is in the wizard, the wizard shows "Error" and moves on as if saved** · 🐞 · minor.
 The manager cancels the invitation, or its deadline passes, while the
@@ -1854,6 +1842,9 @@ Basis: probe, issue report walk, 2026-10-02. <sup>[f-ops1](#fn-ops1)</sup>
 <a id="a16"></a>
 **A16 — Which day a past start date becomes is not settled** · ✅ · retired. Overturned: not a bug.
 
+<a id="a24"></a>
+**A24 — An emailed invitation link that lost its key or its number opens a blank page instead of "404 Not Found"** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14149).
+
 ---
 
 <a id="footnotes"></a>
@@ -2061,13 +2052,17 @@ unavailable page renders after cancel, decline and expiry; a replaced
 invitation's links 404 instead (finding A3).
 Claim check 2026-12-29 (Rules 4 to 4b; Cross-feature "Invitation-link
 landing"): one character changed, the key cut short, another invitation's
-number, an unknown number, a dot or a bracket at the end → 404; the links
-that fail: f-a24. Signed in, "Login" on the unavailable page led to the usual
-landing page and "Register" to "Registration complete"; with registration
-closed "Register" opened the page that says so. The account-validation email
-carried one link, the email-change email two. The one-click review link
-(OJS, OMP) opened the review again after its first use, and "Invitation
-Unavailable" past its deadline. The invitation ending mid-wizard: f-a25.
+number, an unknown number, a dot or a bracket at the end → 404. A missing or
+empty key, a missing number, a word as the number and `&amp;` → 404 on the
+accept and the decline link, driven 2026-12-31 on the three apps at the PR
+head `6b80e27454` (pkp/pkp-lib#14149), before its merge:
+`shared/playwright/checks/sync/pkp-lib-14149/round2.js`. Signed in, "Login"
+on the unavailable page led to the usual landing page and "Register" to
+"Registration complete"; with registration closed "Register" opened the page
+that says so. The account-validation email carried one link, the
+email-change email two. The one-click review link (OJS, OMP) opened the
+review again after its first use, and "Invitation Unavailable" past its
+deadline. The invitation ending mid-wizard: f-a25.
 
 <a id="fn-g"></a>
 **g** — Send wizard: `pages/userInvitation/UserInvitationPage.vue` +
@@ -3093,19 +3088,6 @@ in the list of steps; the review read the new names, no `refine` was sent,
 the earlier names. The same with another Username and Password on "Create
 OJS account": the shown pair was refused at sign-in, the saved one worked.
 
-
-<a id="fn-a24"></a>
-**f-a24** — Claim check 2026-12-29, 14 variants with a control: no key, an
-empty key, no number, a word as the number, the address cut at or after the
-"?", or the "&" as its HTML code → 500 with an empty page, on
-`invitation/accept` and, tried without the key, on `invitation/decline`.
-Server log: "PHP Fatal error: Uncaught TypeError:
-PKP\invitation\repositories\Repository::getByIdAndKey(): Argument #2 ($key)
-must be of type string, null given, called in
-lib/pkp/pages/invitation/InvitationHandler.php"; without the number,
-"Argument #1 ($id)". `InvitationHandler::getInvitationByKey()` turns a
-missing value into null before the call, and its own not-found stands after
-it.
 
 <a id="fn-a25"></a>
 **f-a25** — Claim check 2026-12-29, the invitation cancelled by the manager,
