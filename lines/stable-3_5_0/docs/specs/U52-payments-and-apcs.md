@@ -730,8 +730,8 @@ ready account. <sup>s0</sup>
      presses it: the "Manual Fee Payment" page reads "Title" "Purchase
      Issue Fee" and "Fee" "7.00 (USD)" (Rule 9; Fields, the manual
      method's payment page).
-   - **Control**: the Section Editor presses the header's "Payments"
-     again: "Publication Fee" still reads "Unpaid"; the notifications
+   - **Control**: the Section Editor reloads "Tidal Patterns" and presses
+     "Payments": "Publication Fee" reads "Unpaid"; the notifications
      recorded nothing (Rule 11). <sup>s0</sup>
 
 4. **The APC recorded as paid, waived and unpaid, and publishing**
