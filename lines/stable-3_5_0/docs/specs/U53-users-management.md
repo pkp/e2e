@@ -1,6 +1,6 @@
 ---
 name: users-management
-status: draft
+status: verified
 ---
 
 # Users management
