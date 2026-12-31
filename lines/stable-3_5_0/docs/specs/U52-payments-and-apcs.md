@@ -1,6 +1,6 @@
 ---
 name: payments-and-apcs
-status: draft
+status: verified
 ---
 
 # Payments & APCs {OJS}
