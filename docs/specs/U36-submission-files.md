@@ -3001,7 +3001,7 @@ Issue report: [pkp-e2e#525](https://github.com/pkp/e2e/issues/525) ([docs/issues
 "Close" after the upload sent only the upload and raised no question, and the
 Preview's galley download served "replacement.pdf"; "Cancel" sent
 `cancel-file-upload` (`status:true`) and the download served the original.
-Issue report: [docs/issues/pkp-lib-2974-upload-wizard-close-keeps-file.md](../issues/pkp-lib-2974-upload-wizard-close-keeps-file.md).
+Issue report: [pkp-e2e#1360](https://github.com/pkp/e2e/issues/1360) ([docs/issues/pkp-lib-2974-upload-wizard-close-keeps-file.md](../issues/pkp-lib-2974-upload-wizard-close-keeps-file.md)).
 
 <a id="fn-a17"></a>
 **f-a17** — Live-probed 2026-09-23 (one run each, OJS and OPS): a page error
