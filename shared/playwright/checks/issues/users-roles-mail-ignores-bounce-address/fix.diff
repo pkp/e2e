@@ -1,0 +1,103 @@
+--- a/lib/pkp/jobs/bulk/BulkEmailSender.php
++++ b/lib/pkp/jobs/bulk/BulkEmailSender.php
+@@ -84,8 +84,10 @@
+             ->filterByUserIds($this->userIds)
+             ->getMany();
+ 
++        $context = app()->get('context')->get($this->contextId);
++
+         foreach ($users as $user) {
+-            $mailable = new Mailable();
++            $mailable = new Mailable([$context]);
+             $mailable
+                 ->from($this->fromEmail, $this->fromName)
+                 ->to($user->getEmail(), $user->getFullName())
+--- a/lib/pkp/controllers/grid/settings/user/form/UserEmailForm.php
++++ b/lib/pkp/controllers/grid/settings/user/form/UserEmailForm.php
+@@ -91,7 +91,7 @@
+         $request = Application::get()->getRequest();
+         $fromUser = $request->getUser();
+ 
+-        $mailable = new Mailable();
++        $mailable = new Mailable([$request->getContext()]);
+         $mailable
+             ->from($fromUser->getEmail(), $fromUser->getFullName())
+             ->to($toUser->getEmail(), $toUser->getFullName())
+--- a/lib/pkp/classes/editorialTask/Repository.php
++++ b/lib/pkp/classes/editorialTask/Repository.php
+@@ -120,6 +120,8 @@
+         /** @var NotificationSubscriptionSettingsDAO $notificationSubscriptionSettingsDao */
+         $notificationSubscriptionSettingsDao = DAORegistry::getDAO('NotificationSubscriptionSettingsDAO');
+ 
++        $context = app()->get('context')->get($contextId);
++
+         foreach ($task->participants()->get() as $participant) {
+             $notificationMgr->createNotification(
+                 $participant->userId,
+@@ -145,7 +147,7 @@
+             }
+ 
+             $recipient = $participant->user;
+-            $mailable = new Mailable();
++            $mailable = new Mailable([$context]);
+             $mailable->to($recipient->getEmail(), $recipient->getFullName());
+             $mailable->from($fromUser->getEmail(), $fromUser->getFullName());
+             $mailable->subject($title);
+--- a/lib/pkp/classes/decision/types/traits/IsRecommendation.php
++++ b/lib/pkp/classes/decision/types/traits/IsRecommendation.php
+@@ -146,7 +146,7 @@
+ 
+         $query = EditorialTask::find($queryId);
+         $note = Repo::note()->getHeadNote($query->id);
+-        $mailable = new Mailable();
++        $mailable = new Mailable([$context]);
+         foreach ($email->attachments as $attachment) {
+             if (isset($attachment[Mailable::ATTACHMENT_TEMPORARY_FILE])) {
+                 $temporaryFileManager = new TemporaryFileManager();
+--- a/lib/pkp/tests/jobs/bulk/BulkEmailSenderTest.php
++++ b/lib/pkp/tests/jobs/bulk/BulkEmailSenderTest.php
+@@ -12,9 +12,11 @@
+ 
+ namespace PKP\tests\jobs\bulk;
+ 
++use Illuminate\Support\Facades\Mail;
+ use Mockery;
+ use PKP\tests\PKPTestCase;
+ use PKP\jobs\bulk\BulkEmailSender;
++use PKP\mail\Mailable;
+ use PKP\user\Collector as UserCollector;
+ use PKP\user\Repository as UserRepository;
+ use PHPUnit\Framework\Attributes\CoversClass;
+@@ -47,8 +49,18 @@
+      */
+     public function testRunSerializedJob(): void
+     {
+-        $this->mockMail();
+-        
++        Mail::fake();
++
++        $context = Mockery::mock(\PKP\context\Context::class)
++            ->makePartial();
++        $contextServiceMock = Mockery::mock(\APP\services\ContextService::class)
++            ->makePartial()
++            ->shouldReceive('get')
++            ->with(1)
++            ->andReturn($context)
++            ->getMock();
++        app()->instance('context', $contextServiceMock);
++
+         /** @var BulkEmailSender $bulkEmailSenderJob*/
+         $bulkEmailSenderJob = unserialize($this->serializedJobData);
+ 
+@@ -72,6 +84,10 @@
+ 
+         $bulkEmailSenderJob->handle();
+ 
+-        $this->expectNotToPerformAssertions();
++        // The email belongs to the journal, so that its bounce address is used
++        Mail::assertSent(
++            Mailable::class,
++            fn (Mailable $mailable) => ($mailable->buildViewData()[Mailable::DATA_KEY_CONTEXT] ?? null) === $context
++        );
+     }
+ }
