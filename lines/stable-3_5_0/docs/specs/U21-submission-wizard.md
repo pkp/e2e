@@ -137,10 +137,12 @@ itself enforces before submission is Rule 13.
       on a journal, "Volume editor" on a press. In some journals and
       presses the same steps still give "Author" ⚠ [A23](#a23).
 
-    A preprint server has one author-role group, "Author". Merely
-    opening the start screen enrolls in it every user who holds no
+    A preprint server as installed has one author-role group, "Author".
+    Merely opening the start screen enrolls in it every user who holds no
     manager or author role there, a Moderator and a Site Administrator
-    included, self-registration or not ⚠ [OPS2](#ops2).
+    included, self-registration or not ⚠ [OPS2](#ops2). Once the server
+    has a second author-role group and a change to "Author" has been
+    saved, the user can be given the second one instead [A23](#a23).
     <sup>c</sup> <sup>v5</sup>
 4. **The start form.** The screen is headed "Make a Submission" and carries
    the start form (fields above), ending in the primary button
@@ -2015,10 +2017,14 @@ Settings › Users & Roles › "Users". The submission goes ahead under the
 new role.
 As with [A21](#a21), no app decides the order: the user gets whichever
 author-role group the database returns first (PostgreSQL; no other
-database tried). A preprint server has a single author-role group, so it
-is not affected.
-Basis: probe, 2026-12-23. <sup>[fn-a23](#fn-a23)</sup>
-Report: paused — written 2026-10-21, held until a related item is settled before it is published (2026-10-21); before it goes out it owes the 3.5 drive of 2026-12-23: the role given changed in 3 of 6 journals ("Translator") and 3 of 6 presses ("Volume editor", never "Chapter Author", whose submission could not be saved), and stayed "Author" in the others
+database tried). A preprint server as installed has a single author-role
+group, so it is not affected until a manager creates a second. Once one
+exists and a change to "Author" has been saved, a user with no submitting
+role who opens "Make a Submission" can be given the created role. If that
+role has no stage ticked, "Begin Submission" ends on the access-denied page
+and leaves an untitled draft.
+Basis: probe, 2026-12-23 and 2026-12-31. <sup>[fn-a23](#fn-a23)</sup>
+Report: paused — written 2026-10-21, held until a related item is settled before it is published (2026-10-21); before it goes out it owes the 3.5 drive of 2026-12-23: the role given changed in 3 of 6 journals ("Translator") and 3 of 6 presses ("Volume editor", never "Chapter Author", whose submission could not be saved), and stayed "Author" in the others; and the 3.5 drive of 2026-12-31: a preprint server with a second author role is reached too, the created role given on 2 of 10 servers
 
 <a id="a24"></a>
 **A24 — Submission wizard: a reload opens a draft on its first step with the later steps locked, and "Save for Later" there forgets the step reached** · 🐞 · low.
@@ -3939,8 +3945,17 @@ self-registration off. On OMP, the same change and change-back on
 "Volume editor" (0,20), already stored last in the dataset, never
 picked. OJS saves under "Translator" answered 200 and the title was
 stored; OJS's run records hold no crash, dialog or response of 400 or
-more. OPS not driven: its `getSubmitUserGroups()` override and the
-fallback pick from a server's one author-role group (code read).
+more. OPS not driven then: its `getSubmitUserGroups()` override and the
+fallback pick from the server's author-role groups, one as installed (code
+read). Live-probed 2026-12-31 on `stable-3_5_0`, OPS, scratch servers with
+a created Author-level role with no stage ticked: a user holding Reader
+alone who opened "Make a Submission" was given the created role on 2 of 10
+servers, both after a change to "Author" had been saved, and "Author" on
+the other eight. In the created role "Begin Submission" ended on
+"The current role does not have access to this operation.", with an
+untitled draft left. Kept script
+`lines/stable-3_5_0/shared/playwright/checks/U54-stable-3_5_0/K4/k4.js`,
+parts `submitas` and `enrol`.
 Live-probed 2026-12-23 on `stable-3_5_0`, PostgreSQL, scratch contexts,
 after the same change and change-back on "Author": "Translator" on 3 of 6
 journals and "Volume editor" on 3 of 6 presses, "Author" on the others;
