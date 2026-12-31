@@ -116,6 +116,9 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   no issue on the version it opens "Select an issue to schedule for
   publication" first; with one it opens the confirmation window at once, as
   a press and a preprint server do. There is no "Review Publishing Details".
+  An issue just picked counts only once the confirmation window has closed
+  and the workflow has read the version again: a test that presses the button
+  a second time closes the window with `closePublishWindowAfterPick()`.
 - **"Create New Version"** asks "Yes" or "No" and nothing else; a version has
   a number and no kind, and is chosen in "All Versions". For an
   item published from Copyediting the panel then lands on that stage, not on

@@ -753,7 +753,7 @@ test.describe('Payments & APCs', () => {
         await publish.pressShortcutToPage('Schedule For Publication', 'Title & Abstract');
         await publish.pressPublishAndPickIssue(ISSUE);
         await publish.expectRefusal([TEXT.feeNotPaid]);
-        await publish.closePublishWindow();
+        await publish.closePublishWindowAfterPick();
         await publish.pressPublishDirect();
         await publish.expectRefusal([TEXT.feeNotPaid]);
         await publish.closePublishWindow();

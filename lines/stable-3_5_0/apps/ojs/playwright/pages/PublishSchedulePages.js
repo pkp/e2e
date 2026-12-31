@@ -152,6 +152,24 @@ exports.PublishScreen = class PublishScreen extends WorkflowPage {
         await expect(this.issueWindow()).toHaveCount(0);
     }
 
+    /**
+     * Close the confirmation window that followed an issue pick, ready for the
+     * next press. The open workflow learns of the stored issue only from the
+     * version it reads again as this window closes; a press before that answer
+     * still asks for the issue (Rule 3a).
+     */
+    async closePublishWindowAfterPick() {
+        const readAgain = this.page.waitForResponse(
+            (r) =>
+                r.request().method() === 'GET' &&
+                /\/submissions\/\d+\/publications\/\d+$/.test(new URL(r.url()).pathname),
+            {timeout: 30_000}
+        );
+        await this.closePublishWindow();
+        const version = await (await readAgain).json();
+        expect(version.issueId, 'the version read again carries the issue').toBeTruthy();
+    }
+
     confirmationBody() {
         return this.publishWindow().locator('.pkpWorkflow__publishModal');
     }
