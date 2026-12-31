@@ -1833,15 +1833,24 @@ trips.
   **Watch condition**: a U76 first-attempt red whose worker log has none of these messages, or any red at
   both tries.
 
-- **OMP U29 S3's "Saved" not shown after the Setup tab's save** (OMP, once, configurations run
-  [48816922969](https://github.com/pkp/e2e/actions/runs/48816922969), 2026-12-11, PHP 8.2 MySQL, omp 2/3;
-  green on the retry). `SetupForm.save()` (`shared/playwright/pages/ReviewSettingsPages.js:219`, from
-  `U29-review-setup-and-review-forms.spec.js:446`, S3 "unsaved edits survive a tab switch, not a reload",
-  the control's save) waited for the footer's "Saved" past its own 30 s until the test's 180 s timeout.
-  The worker log (`server-8100.log`) has the save's `POST …/api/v1/contexts/80` answered 200 within a
-  second (16:49:36) and no further request from the page for three minutes, and the error context's page
-  snapshot timed out (3 s): the page stopped answering, not the server. Not the U29 S4 class above. Not
-  diagnosed. **Watch condition**: a second sighting.
+- **Settings › Workflow stops answering just after it loads** (OJS and OMP, `main`; four sightings, each green on
+  the retry). The page answers nothing any more, its own snapshot included ("no snapshot: … Timeout 3000ms
+  exceeded" in `asUser-page-<n>.aria.yml`), while the worker log has every request of it answered, so the red
+  shows at whatever the test does next: OMP U29 S3, "Saved" never shown
+  ([48816922969](https://github.com/pkp/e2e/actions/runs/48816922969), 2026-12-11); OMP U56 S2, the save's answer
+  not seen ([51119949408](https://github.com/pkp/e2e/actions/runs/51119949408), 2026-12-22); OJS U56 S2, the press
+  on a "notifyAllAuthors" radio hung, no save on that load
+  ([52734864164](https://github.com/pkp/e2e/actions/runs/52734864164), 2026-12-30); OJS U76 S13, the save's answer
+  not seen ([52919839465](https://github.com/pkp/e2e/actions/runs/52919839465), 2026-12-31). The same page, not
+  read: OPS U42 S5 and `ore`'s U56 S2, in entries of their own here. **Read 2026-12-31** (housekeeping): not
+  reproduced, 0 stops in 333 loads with saves and in 90 loads pressed without pause, under CPU throttling, shared
+  cores and answers held at random. Not established: a loop in the page's script (a person's tab would freeze
+  too, an app bug) or a browser process that stalled; an artificial loop just after the press gives CI's exact
+  errors, which fits the first and does not prove it. Since then `support/stuck-page.js` writes what such a page
+  was doing into its `asUser-page-<n>.aria.yml` (`main`'s suites, pages of `asUser`). **Watch condition**: a red
+  whose file reads "The page did not answer": the main thread in state R with a stack is a loop, and the stack
+  names the code; no stack and 0 ticks is a stalled process. No sighting by February 2027: take the watcher
+  out, since its debugger shifts the page's timing and may hide the stop.
 
 - **U46 S1's remote galley menu without "Change File"** (OJS and OPS).
   Sighted 2026-12-14 (OJS, run
@@ -1911,12 +1920,6 @@ trips.
   The list's own script jumps before the page has its final layout. **Fixed 2026-12-25** (housekeeping): the
   three suites on `main` take the list right under that line too, as the 3.5 suites do
   (`expectFirstInWindow()`, `support/error-list.js`). **Watch condition**: a red of that helper.
-
-- **OMP U56 S2's "Save" of the "Emails" tab sends nothing in 30 s** (OMP, once, push run
-  [51119949408](https://github.com/pkp/e2e/actions/runs/51119949408), 2026-12-22, omp 3/3; green on the
-  retry). `WorkflowEmailsSettingsPage.save()` (`shared/playwright/pages/EmailsPages.js:252`, from
-  `U56-emails-management.spec.js:368`) saw no answer to a save. Not diagnosed. **Watch condition**: a second
-  sighting; then read whether the press landed.
 
 - **OMP U21 S14's "Edit" on the "Review" step leaves "Review" open** (`stable-3_5_0`, OMP, once, run
   [51565540877](https://github.com/pkp-e2e-bot/e2e/actions/runs/51565540877), 2026-12-24, omp 1/3; green on the

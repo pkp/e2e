@@ -44,6 +44,7 @@ const {VALIDATION_PORT_OFFSET, REAUTH_PORT_OFFSET} = require('../config-factory.
 const {ensureAuthStateFor} = require('./auth.js');
 const {disableMotion} = require('./motion.js');
 const {throttleCpu} = require('./throttle.js');
+const {watchForStuckPages, describeStuckPage} = require('./stuck-page.js');
 const {PkpApi} = require('./api.js');
 const {PkpMail} = require('./mail.js');
 const {workerLogFile, logOffset, reportServerDeaths, failedOnDroppedConnection, waitForDeathLine} = require('./server-crash.js');
@@ -72,6 +73,7 @@ async function armContext(context) {
     armedContexts.add(context);
     await disableMotion(context);
     await throttleCpu(context);
+    watchForStuckPages(context);
 }
 
 const test = base.test.extend({
@@ -185,6 +187,7 @@ async function writeAsUserSnapshots(contexts, testInfo) {
                 text = `# ${page.url()}\n${aria}\n`;
             } catch (error) {
                 text = `# ${page.url()}\n(no snapshot: ${String(error.message || error).split('\n')[0]})\n`;
+                text += await describeStuckPage(page);
             }
             try {
                 const file = testInfo.outputPath(`asUser-page-${n}.aria.yml`);
