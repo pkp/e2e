@@ -1438,7 +1438,8 @@ Left out of the scenarios above, by reason:
     bullets 1 and 2)
   - {OMP} the HTML file's address that "citation_fulltext_html_url"
     names, saved instead of shown while "HTML Monograph File" is
-    disabled (Rule 12a; *[Media files](U47-media-files.md)*, scenario 9)
+    disabled (Rule 12a; *[Monograph landing
+    page](U69-monograph-landing-page.md)*, its Settings bullet 2)
 
 ## Findings register
 
