@@ -285,7 +285,12 @@ jobs:
         run: |
           # Every deadlock goes to the server's log with both sides; the
           # "Database log" step prints it, on green jobs too.
-          docker run -d --name testdb -p 3306:3306 -e MYSQL_ROOT_PASSWORD=root "$IMAGE" --innodb-print-all-deadlocks=ON
+          # MySQL writes the dump's first and last lines, which that step cuts
+          # by, as notes, and drops notes unless told (MariaDB keeps them and
+          # does not know the option).
+          flags=(--innodb-print-all-deadlocks=ON)
+          [ "${{ inputs.database }}" = mysql ] && flags+=(--log-error-verbosity=3)
+          docker run -d --name testdb -p 3306:3306 -e MYSQL_ROOT_PASSWORD=root "$IMAGE" "${flags[@]}"
           # The image's first start runs a server without networking, so an
           # answer over TCP is the real one.
           for i in $(seq 1 60); do

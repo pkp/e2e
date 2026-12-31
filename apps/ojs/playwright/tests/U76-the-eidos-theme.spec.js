@@ -1324,7 +1324,8 @@ test.describe('the Eidos theme', () => {
             {text: 'Family Name', required: false},
             {text: 'Affiliation', required: true},
             {text: 'Country', required: true},
-            {text: 'Email address', required: true},
+            // "Email address", or "Email": lib/pkp defines `user.email` twice, and the install's file order picks (U41 A19).
+            {text: expect.stringMatching(/^Email( address)?$/), required: true},
             {text: 'Username', required: true},
             {text: 'Password', required: true},
             {text: 'Repeat password', required: true},
