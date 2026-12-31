@@ -1,0 +1,99 @@
+diff --git a/lib/pkp/api/v1/submissions/tasks/resources/TaskResource.php b/lib/pkp/api/v1/submissions/tasks/resources/TaskResource.php
+index 3a7a018ff4..4b79bf9626 100644
+--- a/lib/pkp/api/v1/submissions/tasks/resources/TaskResource.php
++++ b/lib/pkp/api/v1/submissions/tasks/resources/TaskResource.php
+@@ -87,10 +87,10 @@ class TaskResource extends JsonResource
+             $activityMessage = __($activity->getMessage(), [
+                 'taskType' => EditorialTaskType::from($this->type)->label(),
+                 'username' => $activity->getData('username'),
+-                'dateLogged' => $dateLogged ? Carbon::parse($dateLogged)->format('Y-m-d') : null,
++                'dateLogged' => Carbon::pkpParse($dateLogged)?->pkpFormat(),
+                 'userGroupName' => $activity->getLocalizedData('userGroupName') ?? implode(', ', $activity->getLocalizedData('userGroupNames') ?? []),
+-                'taskDateDueOld' => $taskDateDueOld ? Carbon::parse($taskDateDueOld)->format('Y-m-d') : null,
+-                'taskDateDueNew' => $taskDateDueNew ? Carbon::parse($taskDateDueNew)->format('Y-m-d') : null,
++                'taskDateDueOld' => Carbon::pkpParse($taskDateDueOld)?->pkpFormat(),
++                'taskDateDueNew' => Carbon::pkpParse($taskDateDueNew)?->pkpFormat(),
+                 'filename' => $activity->getLocalizedData('filename'),
+                 'taskOwnerOldUsername' => $activity->getData('taskOwnerOldUsername'),
+                 'taskOwnerNewUsername' => $activity->getData('taskOwnerNewUsername'),
+diff --git a/lib/pkp/classes/core/AppServiceProvider.php b/lib/pkp/classes/core/AppServiceProvider.php
+index 04ca15538d..2efd40ca8e 100644
+--- a/lib/pkp/classes/core/AppServiceProvider.php
++++ b/lib/pkp/classes/core/AppServiceProvider.php
+@@ -83,7 +83,12 @@ class AppServiceProvider extends ServiceProvider
+         Model::preventLazyLoading(!app()->isProduction());
+ 
+         // Carbon::parse() turns an empty date into the current one; this returns null instead.
+-        Carbon::macro('pkpParse', static fn (mixed $date): ?Carbon => $date ? Carbon::parse($date) : null);
++        // A timestamp is read in the time zone of the config: Carbon::parse() would read it in UTC.
++        Carbon::macro('pkpParse', static fn (mixed $date): ?Carbon => match (true) {
++            !$date => null,
++            is_int($date) => Carbon::createFromTimestamp($date, date_default_timezone_get()),
++            default => Carbon::parse($date),
++        });
+ 
+         // Format a date to display, in the format of the context or, without one, of the config.
+         // A pattern can be given instead, as the templates do.
+diff --git a/lib/pkp/classes/mail/variables/ReviewAssignmentEmailVariable.php b/lib/pkp/classes/mail/variables/ReviewAssignmentEmailVariable.php
+index 83501f8741..cdc5fd5b04 100644
+--- a/lib/pkp/classes/mail/variables/ReviewAssignmentEmailVariable.php
++++ b/lib/pkp/classes/mail/variables/ReviewAssignmentEmailVariable.php
+@@ -90,7 +90,7 @@ class ReviewAssignmentEmailVariable extends Variable
+             return null;
+         }
+ 
+-        return Carbon::parse($time)->pkpFormat(DateFormat::DATE_SHORT, $context, $locale);
++        return Carbon::pkpParse($time)->pkpFormat(DateFormat::DATE_SHORT, $context, $locale);
+     }
+ 
+     protected function getRecommendation(string $locale): string
+diff --git a/lib/pkp/controllers/grid/files/FileDateGridColumn.php b/lib/pkp/controllers/grid/files/FileDateGridColumn.php
+index c98e8a7b8b..336f78e819 100644
+--- a/lib/pkp/controllers/grid/files/FileDateGridColumn.php
++++ b/lib/pkp/controllers/grid/files/FileDateGridColumn.php
+@@ -68,7 +68,7 @@ class FileDateGridColumn extends GridColumn
+         $submissionFile = $submissionFileData['submissionFile'];
+         assert($submissionFile instanceof \PKP\submissionFile\SubmissionFile);
+         $mtimestamp = strtotime($submissionFile->getData('updatedAt'));
+-        $date = Carbon::parse($mtimestamp)->pkpFormat(DateFormat::DATE_LONG);
++        $date = Carbon::pkpParse($mtimestamp)?->pkpFormat(DateFormat::DATE_LONG) ?? '';
+         // File age
+         $age = (int)floor((date('U') - $mtimestamp) / 86400);
+         switch (true) {
+diff --git a/plugins/generic/webFeed/WebFeedGatewayPlugin.php b/plugins/generic/webFeed/WebFeedGatewayPlugin.php
+index be6b2bd..e42caba 100644
+--- a/plugins/generic/webFeed/WebFeedGatewayPlugin.php
++++ b/plugins/generic/webFeed/WebFeedGatewayPlugin.php
+@@ -24,6 +24,7 @@ use APP\submission\Submission;
+ use APP\template\TemplateManager;
+ use Exception;
+ use PKP\category\Category;
++use PKP\core\Core;
+ use PKP\core\Registry;
+ use PKP\facades\Locale;
+ use PKP\i18n\LocaleConversion;
+@@ -94,7 +95,7 @@ class WebFeedGatewayPlugin extends GatewayPlugin
+         }
+ 
+         $submissions = $submissions->getMany();
+-        $latestDate ??= $submissions->first()?->getData('lastModified');
++        $latestDate ??= $submissions->first()?->getData('lastModified') ?? Core::getCurrentDate();
+         $submissions = $submissions->map(fn (Submission $submission) => ['submission' => $submission, 'identifiers' => $this->getIdentifiers($submission)]);
+         $userGroups = UserGroup::withContextIds([$context->getId()])->get();
+ 
+diff --git a/classes/subscription/form/SubscriptionForm.php b/classes/subscription/form/SubscriptionForm.php
+index 58e74c02b9..a5ba0b2a4e 100644
+--- a/classes/subscription/form/SubscriptionForm.php
++++ b/classes/subscription/form/SubscriptionForm.php
+@@ -186,6 +186,11 @@ class SubscriptionForm extends Form
+             }));
+         }
+ 
++        // The type can still be changed when a refused form is shown again, and a non-expiring
++        // type takes no dates: leave the dates to the checks above, not to the browser.
++        $this->cssValidation['dateStart'] = [];
++        $this->cssValidation['dateEnd'] = [];
++
+         // If notify email is requested, ensure subscription contact name and email exist.
+         if ($this->getData('notifyEmail')) {
+             $this->addCheck(new \PKP\form\validation\FormValidatorCustom($this, 'notifyEmail', 'optional', 'manager.subscriptions.form.subscriptionContactRequired', function () {
