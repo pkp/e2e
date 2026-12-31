@@ -1,0 +1,93 @@
+--- a/lib/pkp/js/controllers/wizard/WizardHandler.js
++++ b/lib/pkp/js/controllers/wizard/WizardHandler.js
+@@ -268,6 +268,27 @@
+ 
+ 
+ 	/**
++	 * Handle the modal's question whether it may close, sent when the user
++	 * closes it by its own controls.
++	 *
++	 * Please override this method to clean up before the modal closes.
++	 *
++	 * @param {HTMLElement} wizardElement The wizard's HTMLElement on
++	 *  which the event was triggered.
++	 * @param {Event} event The triggered event.
++	 * @param {{closePermitted: boolean}} informationObject Set closePermitted
++	 *  to false to keep the modal open.
++	 * @return {boolean} Whether the modal may close.
++	 */
++	$.pkp.controllers.wizard.WizardHandler.prototype.containerCloseHandler =
++			function(wizardElement, event, informationObject) {
++
++		informationObject.closePermitted = !this.checkForm_(true);
++		return informationObject.closePermitted;
++	};
++
++
++	/**
+ 	 * Handle the wizard "advance requested" event.
+ 	 *
+ 	 * Please override this method to make custom validation checks or
+@@ -403,6 +424,7 @@
+ 		this.bind('wizardCancelRequested', this.wizardCancelRequested);
+ 		this.bind('wizardAdvanceRequested', this.wizardAdvanceRequested);
+ 		this.bind('wizardAdvance', this.wizardAdvance);
++		this.bind('containerClose', this.containerCloseHandler);
+ 	};
+ 
+ 
+--- a/lib/pkp/js/controllers/wizard/fileUpload/FileUploadWizardHandler.js
++++ b/lib/pkp/js/controllers/wizard/fileUpload/FileUploadWizardHandler.js
+@@ -284,6 +284,32 @@
+ 
+ 
+ 	/**
++	 * Closing the modal cancels the wizard, as the cancel button does, but asks
++	 * first. The last step reports the file as added, so closing it keeps it.
++	 *
++	 * @inheritDoc
++	 */
++	$.pkp.controllers.wizard.fileUpload.FileUploadWizardHandler.
++			prototype.containerCloseHandler =
++			function(wizardElement, event, informationObject) {
++
++		if (!this.uploadedFile_ ||
++				this.getCurrentStep() === this.getNumberOfSteps() - 1) {
++			return /** @type {boolean} */ (this.parent('containerCloseHandler',
++					wizardElement, event, informationObject));
++		}
++
++		if (confirm(pkp.localeKeys['form.dataHasChanged'])) {
++			this.cancelRequest(wizardElement, event);
++		}
++
++		// The modal closes once the upload is undone, see wizardCancelSuccess().
++		informationObject.closePermitted = false;
++		return false;
++	};
++
++
++	/**
+ 	 * Callback triggered when the deletion of a file after clicking
+ 	 * the cancel button was successful.
+ 	 *
+--- a/lib/ui-library/src/components/Modal/AjaxModalWrapper.vue
++++ b/lib/ui-library/src/components/Modal/AjaxModalWrapper.vue
+@@ -38,12 +38,14 @@
+ // Mimicking this behaviour
+ const registerCloseCallback = inject('registerCloseCallback');
+ registerCloseCallback(() => {
+-	// eslint-disable-next-line no-unused-vars
++	// The file upload wizard answers for the forms of its steps
++	const wizard = $(contentDiv.value).find('[id^="fileUploadWizard"]').first();
+ 	const form = $(contentDiv.value).find('form').first();
++	const container = wizard.length ? wizard : form;
+ 
+-	if (form.length == 1) {
++	if (container.length == 1) {
+ 		const informationObject = {closePermitted: true};
+-		form.trigger('containerClose', [informationObject]);
++		container.trigger('containerClose', [informationObject]);
+ 		if (!informationObject.closePermitted) {
+ 			return false;
+ 		}
