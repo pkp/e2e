@@ -1,0 +1,105 @@
+--- a/lib/pkp/classes/core/PKPPageRouter.php
++++ b/lib/pkp/classes/core/PKPPageRouter.php
+@@ -355,6 +355,12 @@
+         //
+         // Context, locale?, page, operation and additional path go into the path info.
+         $pathInfoArray = $context ? [$context] : [];
++        // The address of another context carries no locale unless one is asked for: that context
++        // adds the user's current locale itself when it supports several, see _setLocale()
++        $servedContextPath = $this->getCurrentContext()?->getPath();
++        if ($urlLocaleForPage === null && $newContext !== null && $servedContextPath !== null && $newContext !== $servedContextPath) {
++            $urlLocaleForPage = '';
++        }
+         if ($urlLocaleForPage !== '') {
+             [$contextObject, $contextLocales] = $this->_getContextAndLocales($request, $context ?? '');
+             if (count($contextLocales) > 1) {
+@@ -475,11 +481,16 @@
+      */
+     private function _getContextAndLocales(PKPRequest $request, string $contextPath): array
+     {
+-        return [
++        $context = $this->getCurrentContext();
++        // Any other context than the current one has locales of its own
++        if ($contextPath !== '' && $contextPath !== $context?->getPath()) {
+             /** @deprecated 3.5 The usage of "_" as a site context has been deprecated */
+-            $context = $this->getCurrentContext() ?? (in_array($contextPath, [Application::SITE_CONTEXT_PATH, '', '_'])
++            $context = in_array($contextPath, [Application::SITE_CONTEXT_PATH, '_'])
+                 ? null
+-                : Application::getContextDAO()->getByPath($contextPath)),
++                : Application::getContextDAO()->getByPath($contextPath);
++        }
++        return [
++            $context,
+             $context?->getSupportedLocales()
+                 ?? ($contextPath === Application::SITE_CONTEXT_PATH
+                     ? (Application::isInstalled() ? $request->getSite()->getSupportedLocales() : array_keys(Locale::getLocales()))
+--- a/lib/pkp/tests/classes/core/PKPPageRouterTest.php
++++ b/lib/pkp/tests/classes/core/PKPPageRouterTest.php
+@@ -18,6 +18,7 @@
+ 
+ namespace PKP\tests\classes\core;
+ 
++use APP\core\Application;
+ use Mockery;
+ use Mockery\MockInterface;
+ use PHPUnit\Framework\Attributes\CoversMethod;
+@@ -26,6 +27,7 @@
+ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+ use PKP\core\Core;
+ use PKP\core\PKPPageRouter;
++use PKP\db\DAORegistry;
+ use PKP\security\Validation;
+ 
+ #[BackupGlobals(true)]
+@@ -280,4 +282,51 @@
+         $result = $this->router->url($this->request, urlLocaleForPage: 'es');
+         self::assertEquals('http://mydomain.org/index.php/current-context1/es/current-page/current-op', $result);
+     }
++
++    public function testUrlOfAnotherContextHasNoLocaleOfTheCurrentContext()
++    {
++        $this->_setUpMockEnvironment();
++        $_SERVER = [
++            'SERVER_NAME' => 'mydomain.org',
++            'SCRIPT_NAME' => '/index.php',
++            'PATH_INFO' => '/current-context1/current-page/current-op',
++        ];
++        $this->_setUpMockDAOs(supportedLocales: ['en', 'es']);
++        $this->router->getContext($this->request);
++
++        // Another context adds the locale itself
++        $result = $this->router->url($this->request, 'new-context1', 'new-page');
++        self::assertEquals('http://mydomain.org/index.php/new-context1/new-page', $result);
++        // The current context keeps it when named explicitly
++        $result = $this->router->url($this->request, 'current-context1', 'new-page');
++        self::assertEquals('http://mydomain.org/index.php/current-context1/en/new-page', $result);
++    }
++
++    public function testUrlOfAnotherContextWithRequestedLocale()
++    {
++        $this->_setUpMockEnvironment();
++        $_SERVER = [
++            'SERVER_NAME' => 'mydomain.org',
++            'SCRIPT_NAME' => '/index.php',
++            'PATH_INFO' => '/current-context1/current-page/current-op',
++        ];
++        $this->_setUpMockDAOs(supportedLocales: ['en', 'es']);
++        $this->router->getContext($this->request);
++
++        // The router looks another context up with the application's own context DAO
++        $contextDao = Application::getContextDAO();
++        $contextDaoName = (new \ReflectionClass($contextDao))->getShortName();
++        $this->_setUpMockDAOs('new-context1', supportedLocales: ['en', 'de']);
++        DAORegistry::registerDAO($contextDaoName, DAORegistry::getDAO('FirstContextDAO'));
++        try {
++            // A locale only the other context supports
++            $result = $this->router->url($this->request, 'new-context1', 'new-page', urlLocaleForPage: 'de');
++            self::assertEquals('http://mydomain.org/index.php/new-context1/de/new-page', $result);
++            // A locale only the current context supports
++            $result = $this->router->url($this->request, 'new-context1', 'new-page', urlLocaleForPage: 'es');
++            self::assertStringNotContainsString('/es/', $result);
++        } finally {
++            DAORegistry::registerDAO($contextDaoName, $contextDao);
++        }
++    }
+ }
