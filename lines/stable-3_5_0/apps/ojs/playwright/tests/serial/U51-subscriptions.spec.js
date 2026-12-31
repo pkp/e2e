@@ -1,12 +1,12 @@
 // @ts-check
 /**
- * @file playwright/tests/serial/U51-subscriptions.spec.js
+ * @file lines/stable-3_5_0/apps/ojs/playwright/tests/serial/U51-subscriptions.spec.js
  *
- * Subscriptions & open access control — OJS suite, the serial part:
- * scenario 12, the open-access email. Scenarios 1–11 and 13–15 are in
+ * Subscriptions & open access control — the OJS suite of stable-3_5_0, the
+ * serial part: scenario 12, the open-access email. Scenarios 1–11 and 13–15 are in
  * ../U51-subscriptions.spec.js, whose header lists what the suite
  * deliberately does not cover.
- * Spec: docs/specs/U51-subscriptions.md
+ * Spec: lines/stable-3_5_0/docs/specs/U51-subscriptions.md
  *
  * Why serial: the open-access email comes from a scheduled task
  * (`APP\tasks\OpenAccessNotification`) that scans every journal, and the
@@ -17,13 +17,15 @@
  *
  * Seeding: a scratch journal with throwaway accounts (the username twice as
  * password), as footnote s0 says: `publishingMode: 'subscription'`, the
- * subscription contact, three `issues[]` published with `openAccessDate`
- * today and `accessStatus: 'open'`, and scratch articles `published` into
+ * subscription contact, Kit's and Olga's own `notifications`, three
+ * published `issues[]` (one with `openAccessDate` today, one with
+ * `accessStatus: 'open'`), and scratch articles `published` into
  * them (`accessStatus: 'open'` for "Storm Surges"). The journal's principal
  * contact is named, so the email's sender is the test's own. The visitor is
  * the fixture's own page, which carries no session (patterns.md lesson 8).
  * The control (no email names the other two issues) is read after the
- * email to the same recipient arrived (A8).
+ * email to the same recipient arrived, and Kit's and Olga's silence after
+ * Rhea's, which the same run of the task sent (A8).
  */
 const {execFileSync} = require('child_process');
 const {test, expect} = require('../../support/fixtures.js');
@@ -52,8 +54,8 @@ function makeTag(scenario, testInfo) {
 const mailOf = (username) => `${username}@mail.test`;
 
 /** A throwaway account for `createContext`'s `users[]`. */
-function user(username, givenName, familyName, roles) {
-    return {username, givenName, familyName, email: mailOf(username), roles};
+function user(username, givenName, familyName, roles, extra = {}) {
+    return {username, givenName, familyName, email: mailOf(username), roles, ...extra};
 }
 
 /** A scratch journal's name as the scenario API gives it. */
@@ -61,12 +63,14 @@ const journalName = (tag) => `Scratch context ${tag}`;
 
 /** Today as the pages write it (UTC, the config's zone). */
 const today = () => new Date().toISOString().slice(0, 10);
-// The days the open-access task also runs a simulated 31st (or 29th, 30th)
-// of the month before, which lands on today: the 1st of the month after a
-// 30-day month, and 1 March. The email then goes out twice (A29).
+// The days on which the task sends the email of an issue opening today twice
+// (A29; Side effects, "both that day"): 1 May, July, October and December,
+// and 1 March but in the year after a leap year.
 const sentTwiceToday = () => {
     const d = new Date();
-    return d.getUTCDate() === 1 && [3, 5, 7, 10, 12].includes(d.getUTCMonth() + 1);
+    const month = d.getUTCMonth() + 1;
+    const lastYearWasLeap = new Date(Date.UTC(d.getUTCFullYear() - 1, 1, 29)).getUTCMonth() === 1;
+    return d.getUTCDate() === 1 && ([5, 7, 10, 12].includes(month) || (month === 3 && !lastYearWasLeap));
 };
 
 /**
@@ -88,7 +92,9 @@ test.describe('subscriptions (serial)', () => {
         const tag = makeTag('s12', testInfo);
         const manager = `${tag}mg`;
         const author = `${tag}au`;
-        const readerUser = `${tag}rd`;
+        const rhea = `${tag}rhea`;
+        const kit = `${tag}kit`;
+        const olga = `${tag}olga`;
         const office = mailOf(`${tag}pc`);
         const journal = journalName(tag);
         const byDate = {volume: 1, number: 1, year: 2026};
@@ -104,7 +110,11 @@ test.describe('subscriptions (serial)', () => {
             users: [
                 user(manager, 'Mona', 'Manager', ['manager']),
                 user(author, 'Ada', 'Author', ['author']),
-                user(readerUser, 'Rhea', 'Reader', ['reader']),
+                user(rhea, 'Rhea', 'Reader', ['reader']),
+                // "Enable these types of notifications." unticked; "Do not send
+                // me an email for these types of notifications." ticked.
+                user(kit, 'Kit', 'Keel', ['reader'], {notifications: {notificationOpenAccess: {enabled: false}}}),
+                user(olga, 'Olga', 'Oar', ['reader'], {notifications: {notificationOpenAccess: {email: false}}}),
             ],
             issues: [
                 {...byDate, published: true, openAccessDate: today()},
@@ -158,6 +168,7 @@ test.describe('subscriptions (serial)', () => {
 
         // By switch: "Coastal Winds" opens (Rule 7).
         await openArticle('Vol. 1 No. 2 (2026)', 'Coastal Winds');
+        await expectUnlocked(pdf(), GLYPH.pdf);
         await opens();
 
         // By article: "Storm Surges" opens, "Harbour Walls" is locked (Rule 7).
@@ -176,13 +187,13 @@ test.describe('subscriptions (serial)', () => {
         expect(saved.ok()).toBe(true);
         await expect(notice(mg, TEXT.saved).first()).toBeVisible();
 
-        // The open-access email, to the Reader and to the Journal Manager:
+        // The open-access email, to Rhea and to the Journal Manager:
         // from the principal contact, the subject, the issue's name as a
         // link to its page, the unsubscribe footer (Side effects).
         runScheduledTask('APP\\tasks\\OpenAccessNotification');
         runJobs();
         const subject = `Free to read: Vol. 1 No. 1 (2026) of ${journal} is now open access`;
-        for (const to of [mailOf(readerUser), mailOf(manager)]) {
+        for (const to of [mailOf(rhea), mailOf(manager)]) {
             const mail = await pkpMail.find({to, subject, timeoutMs: 60_000});
             expect(mail.Subject).toBe(subject);
             expect(mail.From).toMatchObject({Name: 'Journal Office', Address: office});
@@ -196,6 +207,12 @@ test.describe('subscriptions (serial)', () => {
             expect(await pkpMail.count({to, contains: 'Vol. 1 No. 2 (2026)'})).toBe(0);
             expect(await pkpMail.count({to, contains: 'Vol. 1 No. 3 (2026)'})).toBe(0);
             if (!sentTwiceToday()) expect(await pkpMail.count({to, subject: 'Free to read'})).toBe(1);
+        }
+
+        // Turned off: no "Free to read" email for Kit, and none for Olga; the
+        // same run's two emails arrived above (Settings bullet 14).
+        for (const username of [kit, olga]) {
+            expect(await pkpMail.count({to: mailOf(username), subject: 'Free to read'})).toBe(0);
         }
     });
 });

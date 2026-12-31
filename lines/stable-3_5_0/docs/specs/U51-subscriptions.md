@@ -295,20 +295,19 @@ sidebar, Settings bullet 13), headed "Subscription"; its lines are Rule
 10. **The locked link.** Wherever a restricted galley is listed (the
     article's page, the issue's table of contents, the "Full Issue"
     list) for a visitor who may not open it, its link shows a padlock in
-    place of the file icon. A file under the article's "Additional
-    Files" is the exception: it keeps its file icon yet is refused
-    ⚠ [A18](#a18). <sup>l</sup> <sup>td6</sup>
+    place of the file icon. A file under "Additional Files" keeps its
+    file icon yet is refused ⚠ [A18](#a18). <sup>l</sup> <sup>td6</sup>
 
-    A screen reader hears "Requires Subscription" before the label, or
-    "Requires Subscription or Fee" while article purchases are on
-    (Settings bullet 5). The words follow the "Purchase Article" fee on
-    every link, "Full Issue" included ⚠ [A39](#a39). <sup>td6</sup>
+    A screen reader hears "Requires Subscription" before the label, or,
+    while payments are set up and a "Purchase Article" fee is saved,
+    "Requires Subscription or Fee", on every link, "Full Issue" included
+    ⚠ [A39](#a39). <sup>td6</sup>
 
     While a "Purchase Article" fee is saved, a main article galley's
     label is followed by "({currency} {fee})", and a "Full Issue"
-    galley's by the "Purchase Issue" fee the same way, even while
-    payments are off and nothing can be bought ⚠ [A19](#a19). A file
-    under "Additional Files" shows no price ([A18](#a18)). <sup>td6</sup>
+    galley's by the "Purchase Issue" fee, even while payments are off
+    and nothing can be bought ⚠ [A19](#a19). A file under "Additional
+    Files" shows no price ([A18](#a18)). <sup>td6</sup>
 
     While payments are set up and "Only Restrict Access to PDF version
     of issues and articles" is ticked (Settings bullet 6), only PDF
@@ -330,20 +329,21 @@ sidebar, Settings bullet 13), headed "Subscription"; its lines are Rule
     - signed in, having paid "Purchase Article" for this article while
       that fee is set, or "Purchase Issue" for its issue while that one
       is ⚠ [A40](#a40); <sup>p</sup>
-    - signed in, with an expired subscription that still covers the
-      article under "Partial expiry" (Rule 23).
+    - for an article "Partial expiry" keeps open (Rule 23): signed in,
+      with an ended individual subscription, or from an address an ended
+      institutional one covers.
 
     For a "Full Issue" galley the same list holds, the article purchase
     aside. The issue's table of contents, and the current issue on the
     journal's home page, show the lock (Rule 10) by the subscription,
     the institution and the issue purchase alone, so they lock galleys
-    that the reading roles, the article's Author, the article's buyer
-    and a reader under "Partial expiry" can open ⚠ [A7](#a7).
+    that the reading roles, the article's Author and buyer, and a reader
+    under "Partial expiry" can open ⚠ [A7](#a7).
 
-    For an institution whose subscription has ended under "Partial
-    expiry" (Rule 23), the table of contents locks by the issue's date
-    while each galley opens by the article's own, so a link shown open
-    can be refused ⚠ [A45](#a45). <sup>td21</sup>
+    For an ended institutional subscription under "Partial expiry", the
+    table of contents locks by the issue's date while each galley opens
+    by the article's own, so a link shown open can be refused
+    ⚠ [A45](#a45). <sup>td21</sup>
 11a. **Reading roles and the article's Author.** A user with a reading
     role (Actors intro: not the Reader) opens every restricted galley,
     article and "Full Issue"; so does the article's Author, for its
@@ -437,11 +437,12 @@ sidebar, Settings bullet 13), headed "Subscription"; its lines are Rule
     "Domain". <sup>q</sup>
 19. **Creating and editing a subscription.** "Create New Subscription"
     opens the subscription window empty; "Edit" opens it filled in.
-    "Save" is refused, the window staying open, in the cases below. On
-    "Individual Subscriptions" the message stands at the window's top;
-    on "Institutional Subscriptions" it is a notice that goes after five
-    seconds, and the box concerned is marked where there is one.
-    <sup>h</sup> <sup>td11</sup>
+    "Save" is refused, the window staying open, in the cases below.
+    Unless a case says otherwise, the message stands at the window's top
+    or, where the browser window is too low to show that top, in a
+    notice on the page. Either goes after some seconds; the box
+    concerned, where there is one, stays marked. <sup>h</sup>
+    <sup>td11</sup>
     - no user is chosen: "A user is required.";
     - the chosen user already has an individual subscription to this
       journal (individual tab only): "This user already has a
@@ -470,7 +471,8 @@ sidebar, Settings bullet 13), headed "Subscription"; its lines are Rule
     - institutional only, an "Online" or "Print and Online" type with
       neither a "Domain" nor an IP range on the chosen institution: "The
       selected subscription type requires a domain and/or an IP range
-      for subscription authentication.";
+      for subscription authentication.". This message stands under
+      "Domain" only, and stays there;
     - the email box is ticked while the subscription contact's name or
       email is empty on "Subscription Policies": "In order to send the
       user a notification email, the subscription contact name and email
@@ -572,10 +574,12 @@ sidebar, Settings bullet 13), headed "Subscription"; its lines are Rule
     <sup>td25</sup>
     - while payments are set up, "Awaiting Online Payment" or "Awaiting
       Manual Payment", or "Needs Approval" for an institutional one;
-    - "Inactive" for any other status but "Active", and for those three
-      too while payments are not set up;
+    - "Inactive" for any other status but "Active", those three too
+      while payments are not set up;
     - "Non-expiring", "Expires: {date}" or "Expired: {date}" for an
-      active one.
+      active one. An active one, individual or institutional, reads
+      "Expired" on its last day too, though its galleys open (Rule 17)
+      ⚠ [A51](#a51).
 28. **Buying an individual subscription.** "Purchase New Subscription"
     opens "Purchase Individual Subscription" for a signed-in reader who
     has no individual subscription to the journal (with one, its address
@@ -663,23 +667,23 @@ sidebar, Settings bullet 13), headed "Subscription"; its lines are Rule
 ### The "Subscription" block
 
 33. **Its lines.** Placed in the sidebar, the block shows only on a
-    journal that requires subscriptions, headed "Subscription": <sup>k</sup>
-    <sup>td20</sup>
+    journal that requires subscriptions: <sup>k</sup> <sup>td20</sup>
     - for anyone an institutional subscription covers, except a
       signed-in reader whose own individual subscription is active and
       within its dates: "Access provided by: {institution}" and
       "Accessed from: {address}";
     - otherwise, for a signed-in reader with an individual subscription:
-      the type's name, the membership in brackets when there is one,
-      then "Non-expiring", "Expires: {date}" or "Expired: {date}". A
-      subscription awaiting payment reads its status ("Awaiting Manual
-      Payment") only on "My Subscriptions", and only while payments are
-      set up; everywhere else it reads its dates, so a fresh purchase
-      reads "Expired: {today}" ⚠ [A13](#a13). A subscription set to
-      "Needs Information", "Needs Approval" or "Other, See Notes" reads
-      "Expires: {date}", or "Non-expiring", on every page, and so does
-      an active one that has not begun or whose type is "Print",
-      although its galleys are refused ⚠ [A26](#a26);
+      the type's name, the membership, if any, in brackets, then
+      "Non-expiring", "Expires: {date}" or "Expired: {date}" as in Rule
+      27, "Expired" on the last day included ([A51](#a51)). One
+      awaiting payment reads its status ("Awaiting Manual Payment") only
+      on "My Subscriptions" while payments are set up; elsewhere it
+      reads its dates, so a fresh purchase reads "Expired: {today}"
+      ⚠ [A13](#a13). One set to "Needs Information", "Needs
+      Approval" or "Other, See Notes" reads "Expires: {date}", or
+      "Non-expiring", on every page, as does an active one not
+      begun or of a "Print" type, although its galleys are refused
+      ⚠ [A26](#a26);
     - for a signed-out visitor with no institutional access: "Login to
       access subscriber-only resources.";
     - for a signed-in reader: "My Subscriptions" as a link when a
@@ -714,11 +718,11 @@ sidebar, Settings bullet 13), headed "Subscription"; its lines are Rule
   - "Subscription Expired - Final Reminder" the chosen number of months
     after it.
 
-  The task stops with an error as soon as it reaches a journal requiring
-  subscriptions that has a reminder list set ⚠ [A27](#a27). What has
-  gone out by then depends on what started it. A site's scheduled tasks
-  are run by the server's own schedule or, with OJS's shipped
-  configuration, set off by the pages people open: <sup>td29</sup>
+  The task stops with an error on reaching a journal that requires
+  subscriptions and has a reminder list set ⚠ [A27](#a27). What has gone
+  out by then depends on what started it: the server's own schedule or,
+  with OJS's shipped configuration, a page someone opens (the footnote
+  says how to do either, and make it due again): <sup>td29</sup>
   - run by the server's schedule, or set off by a page outside any
     journal, it has sent nothing;
   - set off by a page of a journal, it has sent one reminder, that of
@@ -726,10 +730,10 @@ sidebar, Settings bullet 13), headed "Subscription"; its lines are Rule
     first such journal. Institutional subscribers, the journal's other
     lists and the other journals get nothing.
 
-  The task runs once a month, on the 1st, or, where the site's pages set
-  it off, on the first later day someone opens one. For each set list it
-  looks for one end date, counted from the day it runs, so a
-  subscription ending on any other day gets no reminder ⚠ [A8](#a8).
+  It runs once a month, on the 1st, or, set off by a page, on the first
+  later day someone opens one. For each set list it looks for one end
+  date, counted from that day, so a subscription ending on any other day
+  gets no reminder ⚠ [A8](#a8).
   <sup>n</sup> <sup>td29</sup>
 - **Online payment notifications** (Settings bullet 10). When an online
   payment for a subscription completes, the subscription contact (the
@@ -759,12 +763,12 @@ sidebar, Settings bullet 13), headed "Subscription"; its lines are Rule
   its "Access status" to "Open access", or an article's "Open Access"
   box, sends nothing. <sup>n</sup> <sup>td30</sup>
 
-  Each of those users gets one copy, except when the issue opens on one
-  of these days, when each gets two ⚠ [A29](#a29): <sup>td30</sup>
-  - 1 May, 1 July, 1 October or 1 December;
-  - 1 March, in any year but the one after a leap year;
-  - 2 March, or 29 February;
-  - 3 March, outside leap years.
+  Each of those users gets one copy, or two for an issue opening on
+  these days ⚠ [A29](#a29): <sup>td30</sup>
+  - both that day: 1 May, 1 July, 1 October, 1 December, and 1 March
+    except in the year after a leap year;
+  - one that day, one on 1 March: 29 February, 2 March, and 3 March
+    outside leap years.
 - **The manual method's email** ("Send notification of payment", Rule 30)
   is *Payments & APCs*'s.
 - **A new institution** is added to the journal's [Institutions](U66-institutions.md) list by
@@ -772,11 +776,11 @@ sidebar, Settings bullet 13), headed "Subscription"; its lines are Rule
 - **In the server's log.** Each time "Purchase Individual Subscription"
   is shown for a new subscription (Rule 28), a reload and a refused
   "Save" included, a PHP deprecation notice is written to the server's
-  log ⚠ [A34](#a34). The first opening of "My Subscriptions" (Rule 27),
-  on any journal, after "Delete Template Cache" (Administration) writes
-  eleven, and the first page of each journal that shows the
-  "Subscription" block writes two ⚠ [A35](#a35). <sup>f-a34</sup>
-  <sup>f-a35</sup>
+  log (its file: the footnote) ⚠ [A34](#a34). The first opening of "My
+  Subscriptions" (Rule 27), on any journal, after "Delete Template
+  Cache" (Administration) writes eleven, and the first page of each
+  journal showing the "Subscription" block two ⚠ [A35](#a35).
+  <sup>f-a34</sup> <sup>f-a35</sup>
 - Nothing else sends email: creating, editing, renewing and deleting
   subscriptions and types, saving the policies and changing the
   publishing mode are silent. <sup>g</sup>
@@ -808,9 +812,9 @@ sidebar, Settings bullet 13), headed "Subscription"; its lines are Rule
 5. **"Purchase Article" and "Purchase Issue"** — the "Payments" page ›
    "Payment Types", under "Reader Fees" (*Payments & APCs*). Default:
    empty. Set: the fee on the locked link (Rule 10), even with payments
-   off [A19](#a19); with payments set up, also the purchase message and
-   the payment page (Rule 12), and access once paid, while the fee stays
-   set (Rule 11).
+   off [A19](#a19); with payments set up, also "or Fee" (Rule 10), the
+   purchase message and payment page (Rule 12), and access once paid,
+   while the fee stays set (Rule 11).
 6. **"Only Restrict Access to PDF version of issues and articles"** — the
    same tab. Default: unticked (every restricted galley is locked).
    Ticked: Rule 10's last paragraph, which needs payments set up.
@@ -1188,11 +1192,12 @@ scheduled tasks and background jobs, and the tooling recipe. <sup>s0</sup>
      "Campus Year" in "Subscription type", "Active" in "Status" and "Dock
      Library" in "Institution", type today's date in "Start date" and the
      same day next year in "End date", and press "Save": the window stays
-     open, and a notice, gone after five seconds, reads "The selected
-     subscription type requires a domain and/or an IP range for
-     subscription authentication." (Rule 19).
+     open, and under "Domain" stands "The selected subscription type
+     requires a domain and/or an IP range for subscription
+     authentication." (Rule 19).
    - **A malformed domain**: type not a domain in "Domain" and press
-     "Save": the window stays open, and a notice reads "Please enter a
+     "Save": the window stays open, and a notice on the page (on a tall
+     browser window, a message at the window's top) reads "Please enter a
      valid domain." (Rule 19).
    - **Saved**: empty "Domain", choose "Harbour Library" and press
      "Save": the window closes, "Your changes have been saved." shows,
@@ -1423,8 +1428,8 @@ scheduled tasks and background jobs, and the tooling recipe. <sup>s0</sup>
       page and which ends with the unsubscribe footer of [Notifications
       center & email
       preferences](U05-notifications-center-and-email-preferences.md)
-      (Side effects). On the days ⚠ [A29](#a29) names, the mail catcher
-      holds two for each of them: read the first.
+      (Side effects). On a day listed there under "both that day"
+      ⚠ [A29](#a29), it holds two for each: read the first.
     - **Turned off**: the mail catcher holds no "Free to read" email for
       Kit, and none for Olga (Settings bullet 14; Side effects).
     - **Control**: no email names "Vol. 1 No. 2 (2026)" or "Vol. 1 No. 3
@@ -1636,6 +1641,8 @@ Left out of the scenarios above, by reason:
   - A47 and A48 ("Purchase" on an active subscription arriving on
     another type; Rule 31)
   - A49 ("Purchase New Subscription" with only hidden types; Rule 32)
+  - A51 (an active subscription reading "Expired" on its last day; Rules
+    27, 33)
   - the Subscription Manager landing on the access-denied page after
     signing in (Actors row 9; [My Submissions](U22-my-submissions.md#a7),
     its A7; scenario 4 passes it)
@@ -1725,6 +1732,7 @@ review.
 | [A47](#a47) | "Purchase" beside an active institutional subscription moves it to the journal's first institutional type without a word | 🐞 | user-visible | — |
 | [A48](#a48) | "Purchase" beside an active subscription of a hidden type moves it to a public type | 🐞 | minor | — |
 | [A50](#a50) | The "Notice of Subscription Expiry" email prints "{$subscriptionType}" instead of the subscription type | 🐞 | user-visible | — |
+| [A51](#a51) | An active subscription reads "Expired" on its last day, while its galleys still open | 🐞 | minor | — |
 | [OPS1](#ops1) | A preprint server's "Posting Mode" says "Saved" but keeps nothing, so the server goes on posting {OPS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A1](#a1) | "Publishing Mode" shows no choice on a new journal, which publishes as open access | ❓ | minor | — |
 | [A5](#a5) | Without payments set up, a signed-in reader pressing a locked galley lands on the home page with no word | ❓ | user-visible | — |
@@ -2337,6 +2345,15 @@ type's name, duration and cost should stand. "Subscription Expired" and
 "Subscription Expired - Final Reminder" name the type. Basis: probe,
 2026-12-31. <sup>f-a50</sup>
 
+<a id="a51"></a>
+**A51 — An active subscription reads "Expired" on its last day, while its galleys still open** · 🐞 · minor.
+On the day an active subscription ends, "My Subscriptions" reads
+"Expired: {today}" for it, individual or institutional, and so does the
+"Subscription" block for an individual one. The subscriber's galleys, or
+the institution's, still open that day, as they should (Rule 17).
+Expected is "Expires: {today}" until the day is over. The reader is told
+the access is gone while it is not. Basis: probe, 2026-12-31. <sup>f-a51</sup>
+
 ### OPS
 
 <a id="ops1"></a>
@@ -2473,7 +2490,7 @@ it settled, and the f-a notes.
 **td5** — Live-probed 2026-09-25 (Rule 6): with "3 Months" saved, an unpublished issue set to "Open access" and then published read "Subscription" and "2026-12-25" on its "Access" tab; an issue published earlier as "Open access" still read "Open access". The Reader was refused the new issue's article PDF and "Full Issue" (home page) and opened the earlier issue's PDF. With "Disabled" saved, an issue set to "Open access" and published stayed "Open access" and its PDF opened for the Reader. Live-probed 2026-12-31 on this version (Rule 6; K1 `doa`): published on 31 December, "3 Months" gave "2027-03-31", "1 Months" "2027-01-31", "60 Months" "2031-12-31"; "2 Months" is note f-a38's.
 
 <a id="fn-td6"></a>
-**td6** — Live-probed 2026-09-25 (Rules 8, 10; A18, A19): on the article's page, the issue's table of contents and the "Full Issue" list a restricted link shows the padlock in place of the file icon, with the accessible name "Requires Subscription PDF". With payments set up and fees of 5 and 20 USD: "Requires Subscription or Fee PDF (USD 5)" on the article page and the table of contents, "(USD 20)" on "Full Issue"; with only a membership fee, "Requires Subscription" and no price. The same fees saved with payments not enabled: "(USD 5)" and "(USD 20)" beside "Requires Subscription", and pressing led to the home page. The article's "Data" file under "Additional Files" kept its file icon and was refused (the visitor to Login, the Reader to the home page). Live-probed 2026-12-31 on this version (Rule 10; A18, A39; K1 `fees`): with "Purchase Article" set the "Data" link read "Requires Subscription or Fee Data" with no price, and pressing it led the Reader to the "Purchase Article Fee" page; with payments set up and no fee, to "Subscriptions". The home page's current issue shows the same locks as the issue's page.
+**td6** — Live-probed 2026-09-25 (Rules 8, 10; A18, A19): on the article's page, the issue's table of contents and the "Full Issue" list a restricted link shows the padlock in place of the file icon, with the accessible name "Requires Subscription PDF". With payments set up and fees of 5 and 20 USD: "Requires Subscription or Fee PDF (USD 5)" on the article page and the table of contents, "(USD 20)" on "Full Issue"; with only a membership fee, "Requires Subscription" and no price. The same fees saved with payments not enabled: "(USD 5)" and "(USD 20)" beside "Requires Subscription", and pressing led to the home page. The article's "Data" file under "Additional Files" kept its file icon and was refused (the visitor to Login, the Reader to the home page). Live-probed 2026-12-31 on this version (Rule 10; A18, A39; K1 `fees`): both fees saved and payments not enabled, every link on the article's page and the issue's page read "Requires Subscription", as "Requires Subscription PDF (USD 5)", for the Reader and the visitor (`galley_link.tpl` asks `purchaseArticleEnabled()`, notes l and o); with "Purchase Article" set the "Data" link read "Requires Subscription or Fee Data" with no price, and pressing it led the Reader to the "Purchase Article Fee" page; with payments set up and no fee, to "Subscriptions". The home page's current issue shows the same locks as the issue's page.
 
 <a id="fn-td7"></a>
 **td7** — Live-probed 2026-09-25 (Rule 12, signed out): with payments off, the article PDF and the "Full Issue" led to the Login page with "Subscription required to access item. To verify subscription, log in to journal."; with a "Purchase Article" or a membership fee and payments set up, the article message read "Subscription or article purchase required to access item. To verify subscription, access previous purchase, or purchase article, log in to journal." and the "Full Issue" one "Subscription or issue purchase required to access item. To verify subscription, access previous purchase, or purchase issue, log in to journal.". Signed in there, a subscriber landed on the galley in the viewer (article and "Full Issue"), a Reader on the home page. Live-probed 2026-12-31 on this version (Rule 12; A20; K2 `pay`, `settings`): with fees saved and payments not set up, the plain message; with only a membership fee, the messages that name a purchase, article and "Full Issue".
@@ -2488,7 +2505,7 @@ it settled, and the f-a notes.
 **td10** — Live-probed 2026-09-25 (Rules 17, 22; Fields, the subscription lists; A22): the "Start" and "End" columns print "2026-01-01" and "2026-12-31", empty for a non-expiring type; a list longer than a page shows "Items per page" and page links ("1 - 3 of 4 items"), and "Subscription Types" pages the same way. An "Active" subscription of an "Online" type opened the PDF, as did one ending today, a non-expiring one and a membership one; "Needs Information", "Needs Approval", "Awaiting Manual Payment", "Awaiting Online Payment", "Other, See Notes", a "Print" type, a start tomorrow and an end yesterday were refused. "Search" by "Given Name", "Family Name", "Username" and "Email" narrowed the list ("contains" and "is"); "Membership", "Reference Number", "Notes", "Institution name", "Domain" and "IP ranges" returned the whole list even for "nothing-like-this", on two journals. Live-probed 2026-12-31 on this version (Rule 22; K3 `manage`): on "Institutional Subscriptions" the four person fields matched the subscription's user, who is not in the list's columns.
 
 <a id="fn-td11"></a>
-**td11** — Live-probed 2026-09-25 (Rule 19; A21): every refusal the rule quotes showed verbatim, on "Individual Subscriptions" at the window's top under "Errors occurred processing this form" and beside its field, the window staying open (A4's among them). With no type, or no institution, the message stood in place of the list as soon as the window opened, and "Save" marked the empty list "This field is required."; start 2015 and end 2037 were refused, 2016 and 2036 accepted; a "Print" institutional type saved with neither domain nor IP range. A start of 2026-12-01 with an end of 2026-01-01 saved with "Your changes have been saved.". A saved subscription opened the subscriber's PDF at once. Live-probed 2026-12-31 on this version (Rule 19; Fields, the subscription window; A28; K3 `window`, `dates`): on "Institutional Subscriptions" the message came as a page notice that went after five seconds, and the box was marked where there was one; after the contact refusal (A4) nothing was marked. The required mark stood on "Subscription type", "Status" and "Institution" alone. Today's date after a refusal: on the real day, the 31st, and with the browser's clock and the window's answer set to the 10th, it was taken; set to the 5th, it was not sent, and "Save" was refused again until another day had been typed first.
+**td11** — Live-probed 2026-09-25 (Rule 19; A21): every refusal the rule quotes showed verbatim, on "Individual Subscriptions" at the window's top under "Errors occurred processing this form" and beside its field, the window staying open (A4's among them); where the message stands is settled by the runs of 2026-12-31 below. With no type, or no institution, the message stood in place of the list as soon as the window opened, and "Save" marked the empty list "This field is required."; start 2015 and end 2037 were refused, 2016 and 2036 accepted; a "Print" institutional type saved with neither domain nor IP range. A start of 2026-12-01 with an end of 2026-01-01 saved with "Your changes have been saved.". A saved subscription opened the subscriber's PDF at once. Live-probed 2026-12-31 on this version (Rule 19; Fields, the subscription window; A28; K3 `window`, `dates`): after the contact refusal (A4) on "Institutional Subscriptions" nothing was marked. The required mark stood on "Subscription type", "Status" and "Institution" alone. Today's date after a refusal: on the real day, the 31st, and with the browser's clock and the window's answer set to the 10th, it was taken; set to the 5th, it was not sent, and "Save" was refused again until another day had been typed first. Test run 2026-12-31 on this version (scenario 7), and a probe the same day of a refused "Save" on both tabs in four sizes of browser window: at 1280×600 and 1280×720 both tabs gave a page notice, gone within six seconds; at 1280×900 "Individual Subscriptions" gave "Errors occurred processing this form" at the window's top, gone within seven seconds, and "Institutional Subscriptions" a page notice; at 1600×1400 both gave the window's top. The messages under the boxes stayed. `NotificationHandler.js` (`visibleWithoutScrolling_()`) hands the message to the page when its place in the window is out of sight. With neither "Domain" nor IP range, no size gave a notice or a message at the top: the message stood under "Domain" and stayed; `InstitutionalSubscriptionForm::validate()` adds that error after `Form::validate()`, which is what creates the notice.
 
 <a id="fn-td12"></a>
 **td12** — Live-probed 2026-09-25 (Rule 15; Fields, the type window; A2): an empty window's "Save" marked "Name of Type", "Currency" and "Cost" with "This field is required."; "forty" or "-5" in "Cost" gave the notice "The cost must be a positive, numeric value.", "a" or "-1" in "Duration" "The duration must be a positive, numeric value.", the window open and nothing marked; a cost of 0 saved. The window offered 181 currencies (the list on this version: note v4), "Online" preselected, and no instruction under "Cost". A saved type showed "Your changes have been saved." and joined the list's end. Neither "Individual" nor "Institutional" arrives ticked, and a type saved so is individual; "Institutional" greys the membership box on "Create", but "Edit" of an institutional type leaves it live, on two journals. Live-probed 2026-12-31 on this version (Rules 14, 15; K3 `types`): a "Duration" of 0 was listed as "Non-expiring" and one of 1.5 as "1 month"; the other notices as above.
@@ -2515,7 +2532,7 @@ it settled, and the f-a notes.
 **td19** — Live-probed 2026-09-25 (Rule 32; A12): signed out, on a journal with payments set up, `{journal}/user/purchaseSubscription/individual` and `…/institutional` each answered HTTP 500 with an empty page. On an open-access journal and on journals whose payments were off, enabled without a method set up, or set up without "Manual Payment Instructions", both addresses led to the home page, signed in or out. With payments set up and no subscription type, both opened with an empty "Subscription Type" list, while the "Subscriptions" page listed nothing and "My Subscriptions" led home. Live-probed 2026-12-31 on this version (Rule 32; K5 `pages`, `buyind`): the same addresses, signed out; a session ended on the open page, note f-a12; only hidden types, note f-a49.
 
 <a id="fn-td20"></a>
-**td20** — Live-probed 2026-09-25 (Rule 33; A13, A24, A26): the block showed on journals requiring subscriptions, not on an open-access or a not-online one. Signed out: "Login to access subscriber-only resources."; a Reader with none: "A subscription is required to access some resources." and "Learn More", which opened the "Subscriptions" page with payments set up and led home with them off. Active: "K3 Individual", "Expires: 2027-09-25"; membership "(M-42)"; non-expiring "Non-expiring"; ended "Expired: 2026-06-01". A fresh manual purchase read "Expired: 2026-09-25" on the home page and "Awaiting Manual Payment" on "My Subscriptions"; "Needs Approval", "Needs Information" and "Other, See Notes" read "Expires: 2027-09-25" everywhere while the table read "Inactive". At 127.0.0.1 an active individual subscriber saw their own lines; an awaiting one saw the institution's. Live-probed 2026-12-31 on this version (Rule 33; K5 `block`): an awaiting subscription read its dates on "My Subscriptions" too while payments were off; a non-expiring one set to "Needs Approval" read "Non-expiring"; an active one with a start to come and one of a "Print" type read "Expires: {date}" while their PDF was refused.
+**td20** — Live-probed 2026-09-25 (Rule 33; A13, A24, A26): the block showed on journals requiring subscriptions, not on an open-access or a not-online one. Signed out: "Login to access subscriber-only resources."; a Reader with none: "A subscription is required to access some resources." and "Learn More", which opened the "Subscriptions" page with payments set up and led home with them off. Active: "K3 Individual", "Expires: 2027-09-25"; membership "(M-42)"; non-expiring "Non-expiring"; ended "Expired: 2026-06-01". A fresh manual purchase read "Expired: 2026-09-25" on the home page and "Awaiting Manual Payment" on "My Subscriptions"; "Needs Approval", "Needs Information" and "Other, See Notes" read "Expires: 2027-09-25" everywhere while the table read "Inactive". At 127.0.0.1 an active individual subscriber saw their own lines; an awaiting one saw the institution's. Live-probed 2026-12-31 on this version (Rule 33; K5 `block`): an awaiting subscription read its dates on "My Subscriptions" too while payments were off; a non-expiring one set to "Needs Approval" read "Non-expiring"; an active one with a start to come and one of a "Print" type read "Expires: {date}" while their PDF was refused. The last day: note td25.
 
 <a id="fn-td21"></a>
 **td21** — Live-probed 2026-09-25 (Rules 11, 23): under "Partial expiry", a reader whose subscription ended 2026-06-01 opened an article published into a later issue with its own date set to 2025-09-01, and was refused an article of the same issue dated today; another reader, subscribed 2025-01-01 to 2025-12-31, opened the "Full Issue" of an issue published 2025-06-01 but was refused its article, dated 2026-09-25 (an article published with a later "Publish Issue" keeps its own date). With "Full expiry" saved, both were refused. An institutional subscription ended 2025-12-31 was refused both of its journal's articles, dated today. Live-probed 2026-12-31 on this version (Rules 11, 23; A7; K2 `policy`): with a subscription of 1 January to 30 June 2026, an article and a "Full Issue" of 1 March 2025 opened, the end day included, and later ones were refused; one with the status "Other, See Notes" opened nothing, nor did one whose start was to come (K3 `partial`). An ended institutional subscription opened the same articles and "Full Issue" galleys by date; versions and the table of contents, notes f-a44 and f-a45.
@@ -2530,7 +2547,7 @@ it settled, and the f-a notes.
 **td24** — Live-probed 2026-09-25 (Rule 13): with "Users must be registered…" ticked, the signed-out visitor pressing a restricted article's PDF, an open-access article's, an open issue's article's and both "Full Issue" galleys got the Login page with no message, while the pages stayed open; signed in as a Reader, the open ones opened and the restricted ones led home. Live-probed 2026-12-31 on this version (Rule 13; K2 `reg`): the same, the Login page with no message for a restricted galley too, with and without fees.
 
 <a id="fn-td25"></a>
-**td25** — Live-probed 2026-09-25 (Rule 27; Fields, "My Subscriptions"; A24): the page led a signed-in Reader home on an open-access journal, a not-online one and one with no type, and led a signed-out visitor home everywhere. With a type and payments off it opened with "Individual Subscription" (singular heading) and "View Available Subscription Types", which led home, and no "Subscription Status"; with payments set up, the table's four rows and "Purchase New Subscription". Statuses read "Awaiting Online Payment", "Awaiting Manual Payment", "Inactive" for "Needs Approval", "Needs Information" and "Other, See Notes", "Non-expiring", "Expires: 2027-09-25", "Expired: 2026-06-01", and "Needs Approval" for an institutional one; with payments off the awaiting and the institutional "Needs Approval" both read "Inactive".
+**td25** — Live-probed 2026-09-25 (Rule 27; Fields, "My Subscriptions"; A24): the page led a signed-in Reader home on an open-access journal, a not-online one and one with no type, and led a signed-out visitor home everywhere. With a type and payments off it opened with "Individual Subscription" (singular heading) and "View Available Subscription Types", which led home, and no "Subscription Status"; with payments set up, the table's four rows and "Purchase New Subscription". Statuses read "Awaiting Online Payment", "Awaiting Manual Payment", "Inactive" for "Needs Approval", "Needs Information" and "Other, See Notes", "Non-expiring", "Expires: 2027-09-25", "Expired: 2026-06-01", and "Needs Approval" for an institutional one; with payments off the awaiting and the institutional "Needs Approval" both read "Inactive". Live-probed 2026-12-31 on this version (Rules 17, 27, 33): a subscription's last day, individual and institutional, note f-a51.
 
 <a id="fn-td26"></a>
 **td26** — Live-probed 2026-09-25 (Rule 30; A6): the manual page showed the item, the fee, the instructions and "Send notification of payment"; pressed, "Payment Notification", "Payment notification sent" and "Continue". A bought subscription stayed "Awaiting Manual Payment" until the Subscription Manager edited it to "Active" with a year's dates, after which "My Subscriptions" read "Expires: 2027-09-25" and the PDF opened. An article bought for 5 USD and an issue for 20 USD, notified, left nothing on the "Payments" page's six tabs to record, and the galley showed the payment page again.
@@ -2542,7 +2559,7 @@ it settled, and the f-a notes.
 **td28** — Live-probed 2026-09-25 (Side effects, "Subscription Notification"; Settings bullet 12; A4): with a contact saved, a new subscription with the box ticked sent the subscriber "Subscription Notification" from the contact's name and email, naming the journal, "K1 Six - 6 months - 6.00 USD" and the username; an "Edit" with the box ticked sent a second, one without none. Without a contact, "Save" was refused with A4's message. Nothing else sent mail: a plain "Edit", "Renew", "Delete", a new type, a policies "Save", the publishing mode switched and back, and the readers' purchases, "Renew", "Purchase" and "Cancel" left the mail catcher empty but for the manual method's "Manual Payment Notification" to the principal contact. Live-probed 2026-12-31 on this version (Side effects; K4 `notify`): the same on both tabs; the email of a subscription saved as "Needs Information", and of an edit with nothing changed, began "You have now been registered as a subscriber" too (`emails.subscriptionNotify.body`).
 
 <a id="fn-td29"></a>
-**td29** — Live-probed 2026-09-25 (Side effects, expiry reminders; A8, A27): the site's schedule list shows the task at `0 0 1 * *` (monthly, on the first). Run twice by hand as the scheduler runs it (`php lib/pkp/tools/scheduler.php test --name='APP\tasks\SubscriptionExpiryReminder'`, from the application's root), on a journal with "1 Months" and "1 Weeks" before and subscriptions ending on the matching days, it stopped with a fatal error and sent nothing. Live-probed 2026-12-31 on this version (Side effects; A8, A27; K4 `reminders`): the same stop from the command line, for each of the four lists alone and with no institutional subscription; set off by a page, note f-a27. Run on 31 December with the last run put back, the page-driven task matched end dates to 31 December.
+**td29** — Live-probed 2026-09-25 (Side effects, expiry reminders; A8, A27): the site's schedule list shows the task at `0 0 1 * *` (monthly, on the first). Run twice by hand as the scheduler runs it (`php lib/pkp/tools/scheduler.php test --name='APP\tasks\SubscriptionExpiryReminder'`, from the application's root), on a journal with "1 Months" and "1 Weeks" before and subscriptions ending on the matching days, it stopped with a fatal error and sent nothing. Live-probed 2026-12-31 on this version (Side effects; A8, A27; K4 `reminders`): the same stop from the command line, for each of the four lists alone and with no institutional subscription; set off by a page, note f-a27. Run on 31 December with the last run put back, the page-driven task matched end dates to 31 December. By hand, on a test install: as the server's schedule starts it, the command above (it runs on any day). As a page starts it, with `[schedule] task_runner = On` and `task_runner_interval = 1` in the app's `config.inc.php` (the test installs have it off): open any page once, which stores each task's last run and starts no daily or monthly one; to make the task due, again after each run, set `lastRun` of `APP\tasks\SubscriptionExpiryReminder`, in the `site_settings` row `taskRunnerLastRunSummary`, to a time before the 1st of this month (K4 `reminders` takes 40 days off the present); wait two seconds and open a page of the journal, signed out. K4 `reminders` does all of it on a copy of the install.
 
 <a id="fn-td30"></a>
 **td30** — Live-probed 2026-12-31 on this version (Side effects, the open-access email; Settings bullet 14; A29; K4 `openaccess`, `days`): one email each to twelve roles from Journal Manager to Reader; none to a user with "Enable these types of notifications." unticked or "Do not send me an email for these types of notifications." ticked, in this journal or in another of the site, whose tab here still read on; none for an issue dated yesterday or tomorrow, an unpublished one, one opened by its "Access status" or an article's "Open Access" box. The notification was on no page of a Journal Manager, Author or Reader. The emails leave when the site's job queue next runs. The double days: note f-a29.
@@ -2684,7 +2701,7 @@ Issue report: [pkp-e2e#406](https://github.com/pkp/e2e/issues/406) ([docs/issues
 Issue report: [pkp-e2e#1111](https://github.com/pkp/e2e/issues/1111) ([docs/issues/U51-A33-paid-member-refused-restricted-galleys.md](../../../../docs/issues/U51-A33-paid-member-refused-restricted-galleys.md)).
 
 <a id="fn-f-a34"></a>
-**f-a34** — `templates/frontend/pages/purchaseIndividualSubscription.tpl` builds the form's action as `{url op="payPurchaseSubscription" path="individual"|to_array:$subscriptionId}`. Opened with no subscription in the address (`UserHandler::purchaseSubscription()` for a user without an individual subscription), `$subscriptionId` is null, so the path array holds a null and `PKPPageRouter::url()`'s `array_map(rawurlencode(...), $path)` raises `E_DEPRECATED`; the form's address ends in a slash (`…/payPurchaseSubscription/individual/`), which `payPurchaseSubscription()` accepts as no id. `purchaseInstitutionalSubscription.tpl` adds the id only under `{if $subscriptionId}`. The line reaches the test installs' server log because the render runs under the template manager's own error level (note f-a35), not the PHP setting that drops deprecations. First seen 2026-12-04 in a plugin-review sandbox's PHP log (OJS `stable-3_5_0` `e8084ea26d`, not driven since; the template and the router read the same on `main`). Live-probed 2026-12-08 (Side effects, "In the server's log"; Rules 28, 31; OJS `main` `baf7bfcec1`, scratch journals, two runs; kept script `shared/playwright/checks/U51/I08B/i08b.js`): `PHP Deprecated:  rawurlencode(): Passing null to parameter #1 ($string) of type string is deprecated in …/lib/pkp/classes/core/PKPPageRouter.php` came on each opening, by a Reader's "Purchase New Subscription", the address typed, a second Reader, the Journal Manager, and on a journal with payments set up and no type; the request replayed through the PHP CLI with `E_ALL` in the Reader's session printed the same and rendered the page. A Reader with an active subscription pressing "Purchase" opened `…/purchaseSubscription/individual/{id}`, whose form posts to `…/payPurchaseSubscription/individual/{id}`, and wrote nothing; "Purchase Institutional Subscription" wrote nothing, log and CLI alike. "Save" on the page posted to the slash address and showed "Manual Fee Payment", "Subscription Fee (I08B Individual)" and "10.00 (USD)"; the subscription was stored "Awaiting Manual Payment" with today as start and end. Live-probed 2026-12-31 on this version (K5 `log`): the same line on a reload and on a refused "Save".
+**f-a34** — `templates/frontend/pages/purchaseIndividualSubscription.tpl` builds the form's action as `{url op="payPurchaseSubscription" path="individual"|to_array:$subscriptionId}`. Opened with no subscription in the address (`UserHandler::purchaseSubscription()` for a user without an individual subscription), `$subscriptionId` is null, so the path array holds a null and `PKPPageRouter::url()`'s `array_map(rawurlencode(...), $path)` raises `E_DEPRECATED`; the form's address ends in a slash (`…/payPurchaseSubscription/individual/`), which `payPurchaseSubscription()` accepts as no id. `purchaseInstitutionalSubscription.tpl` adds the id only under `{if $subscriptionId}`. The line reaches the test installs' server log because the render runs under the template manager's own error level (note f-a35), not the PHP setting that drops deprecations. First seen 2026-12-04 in a plugin-review sandbox's PHP log (OJS `stable-3_5_0` `e8084ea26d`, not driven since; the template and the router read the same on `main`). Live-probed 2026-12-08 (Side effects, "In the server's log"; Rules 28, 31; OJS `main` `baf7bfcec1`, scratch journals, two runs; kept script `shared/playwright/checks/U51/I08B/i08b.js`): `PHP Deprecated:  rawurlencode(): Passing null to parameter #1 ($string) of type string is deprecated in …/lib/pkp/classes/core/PKPPageRouter.php` came on each opening, by a Reader's "Purchase New Subscription", the address typed, a second Reader, the Journal Manager, and on a journal with payments set up and no type; the request replayed through the PHP CLI with `E_ALL` in the Reader's session printed the same and rendered the page. A Reader with an active subscription pressing "Purchase" opened `…/purchaseSubscription/individual/{id}`, whose form posts to `…/payPurchaseSubscription/individual/{id}`, and wrote nothing; "Purchase Institutional Subscription" wrote nothing, log and CLI alike. "Save" on the page posted to the slash address and showed "Manual Fee Payment", "Subscription Fee (I08B Individual)" and "10.00 (USD)"; the subscription was stored "Awaiting Manual Payment" with today as start and end. Live-probed 2026-12-31 on this version (K5 `log`): the same line on a reload and on a refused "Save". The log on a test install is `lines/stable-3_5_0/apps/ojs/playwright/.server-logs/server-<port>.log`, the port that of the address the browser opens (the probe servers': `server-<port>-probe.log`).
 
 <a id="fn-f-a35"></a>
 **f-a35** — `templates/frontend/pages/userSubscriptions.tpl` compares each subscription's status with `\APP\subscription\Subscription::SUBSCRIPTION_STATUS_AWAITING_ONLINE_PAYMENT`, `…_AWAITING_MANUAL_PAYMENT`, `…_ACTIVE` and `…_NEEDS_APPROVAL`, eleven times, and the class is not registered with Smarty. Smarty's template parser (`smarty_internal_templateparser.php`) raises each as `E_USER_DEPRECATED` while it compiles the template, so the lines come only on the render that compiles it; `PKPTemplateManager` sets Smarty's level to `E_ALL & ~E_NOTICE & ~E_WARNING`. Compiled templates are kept site-wide (`cache/t_compile`) until the template cache is emptied, so which opening counts as the first follows that cache, as for Site Settings (U60 note f-a13); the runs saw it on each run's newly created journal and did not separate the two. The first line reads `PHP Deprecated:  Using unregistered static method "\APP\subscription\Subscription::SUBSCRIPTION_STATUS_AWAITING_ONLINE_PAYMENT" in a template is deprecated and will be removed in a future release. Use Smarty::registerClass to explicitly register a class for access.` Live-probed 2026-12-08 (Side effects, "In the server's log"; Rule 27; OJS `main` `baf7bfcec1`, two runs, each on a new scratch journal; kept script `shared/playwright/checks/U51/I08B/i08b.js`): a Reader's first opening wrote 11 lines; four later openings on the same journal, by that Reader, a second Reader and a Reader with an active subscription, wrote none; the page's text was the same each time. Live-probed 2026-12-31 on this version (K5 `cache`, `log`): after "Delete Template Cache" the first opening on any journal wrote eleven lines, a second none, and the first on a journal created afterwards none, so the trigger is the emptied cache. The first page of each journal with the "Subscription" block placed wrote two (`plugins/blocks/subscription/templates/block.tpl`), the Login page included, and again after the cache was emptied.
@@ -2733,6 +2750,9 @@ Issue report: [pkp-e2e#1111](https://github.com/pkp/e2e/issues/1111) ([docs/issu
 
 <a id="fn-f-a50"></a>
 **f-a50** — Live-probed 2026-12-31, on this version only (K4 `reminders`), the email for a month and for a week before the end, as received. `SubscriptionExpiresSoon` is the one subscription email whose constructor does not call `setupSubscriptionTypeVariables()`.
+
+<a id="fn-f-a51"></a>
+**f-a51** — Live-probed 2026-12-31, on this version only (K5 `lastday`, two runs), with payments set up: active subscriptions ending that day read "Expired: 2026-12-31" with "Renew" and "Purchase" on "My Subscriptions", individual (one typed by the Journal Manager in the window among them) and institutional. The block read the same for the individual one on the home page, the article's page, the issue's page and "My Subscriptions"; at the institution's address it read "Access provided by: {institution}". The PDF opened for the individual subscriber and, at the institution's address, for a visitor, a Reader with no subscription and the subscriber. Ending the day before, each read "Expired: 2026-12-30" and the PDF was refused; ending the day after, "Expires: 2027-01-01" and it opened. The end is stored as 23:59:59 of its day, which the access check uses; `SubscriptionDAO` reads it back through `dateFromDB()`, without the time, so `Subscription::isExpired()` compares the day's midnight with the present moment. A13's fresh purchase, which ends on the day it is made, reads "Expired" by the same comparison.
 
 <a id="fn-f-ops1"></a>
 **f-ops1** — Live-probed 2026-09-23 by the Navigation menus claim check (its OPS2): "Saved" shown, the next load with neither choice marked, "Archives" still in the header; the Search claim check saw every role still reach the Search page. Live-probed 2026-09-25 (td1) on a scratch server: "OPS will not be used…" and "The server will provide open access…" each saved with "Saved" and came back unselected; with the second saved, the visitor and the Reader still saw "Archives", the preprint page and its PDF. OPS `schemas/context.json` has no `publishingMode`, so the context API drops the value (note b); OPS `OpsServerMustPublishPolicy` and the archive header still read it. Live-probed 2026-12-31 on this version: note v1.

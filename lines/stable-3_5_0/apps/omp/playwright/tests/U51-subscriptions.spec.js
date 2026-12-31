@@ -11,7 +11,7 @@
  * Users & Roles › "Roles", and the two reader addresses typed by a visitor.
  * S1–S15 are the journal's, in its tree; S16's second bullet (the preprint
  * server's "Access" tab) is the OPS suite's.
- * Spec: docs/specs/U51-subscriptions.md
+ * Spec: lines/stable-3_5_0/docs/specs/U51-subscriptions.md
  *
  * The spec's control is taken on the seeded journal, which the OMP fleet
  * does not serve; the journal half ("Access" with "Publishing Mode", the
@@ -26,8 +26,8 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A1–A27: all on a journal's subscription screens, which a press does
- *   not have.
+ * - A1, A4–A29, A33–A50: all on a journal's subscription screens, which a
+ *   press does not have.
  * - OPS1: the preprint server's "Posting Mode"; OPS only.
  *
  * Seeding: none. The seeded press publicknowledge and the seeded Press

@@ -11,7 +11,7 @@
  * tab and Settings › Users & Roles › "Roles", and the two reader addresses
  * typed by a visitor. S1–S15 are the journal's, in its tree; S16's first
  * bullet (the press's Distribution without "Access") is the OMP suite's.
- * Spec: docs/specs/U51-subscriptions.md
+ * Spec: lines/stable-3_5_0/docs/specs/U51-subscriptions.md
  *
  * The spec's control is taken on the seeded journal, which the OPS fleet
  * does not serve; the journal half ("Access" with "Publishing Mode", the
@@ -30,8 +30,8 @@
  *   A1) nor reads which choice is marked.
  * - A1: the mode arriving with no choice selected (❓), the server's
  *   "Posting Mode" included.
- * - A4–A27: all on a journal's subscription screens, which a preprint
- *   server does not have.
+ * - A4–A29, A33–A50: all on a journal's subscription screens, which a
+ *   preprint server does not have.
  *
  * Seeding: none. The seeded server publicknowledge and the seeded Preprint
  * Server Manager are read-only; the visitor is a browser context with no
@@ -94,12 +94,16 @@ test.describe('Subscriptions & open access control', () => {
         await settings.tab('Access').click();
         await expect(settings.tab('Access')).toHaveAttribute('aria-selected', 'true');
         const panel = settings.mainRegion.getByRole('tabpanel', {name: 'Access', exact: true});
+        // The form draws its fields inside one unnamed group of its own; the
+        // fields' groups are the ones inside it.
         const groups = panel.getByRole('group');
+        const fields = groups.getByRole('group');
         await expect(panel.getByRole('group', {name: 'Enable OAI', exact: true})).toBeVisible({timeout: T});
 
         // The panel's groups, read as a whole: "Posting Mode" and "Enable
         // OAI", no "Publishing Mode" (the journal's legend) beside them.
-        await expect(groups).toHaveCount(2);
+        await expect(fields).toHaveCount(2);
+        await expect(groups).toHaveCount(3);
         const posting = panel.getByRole('group', {name: 'Posting Mode', exact: true});
         await expect(posting).toHaveCount(1);
         await expect(panel.getByRole('group', {name: 'Publishing Mode', exact: true})).toHaveCount(0);

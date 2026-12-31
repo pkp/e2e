@@ -581,3 +581,13 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   the pages open by their addresses alone (U50's spec, Actors).
 - **A version's number** is the column `publications.version` here; `version_major` and the rest are `main`'s, and a kept script that reads
   them stops there.
+- **`getByRole('group')` in a settings form** counts the unnamed outer `fieldset` round the fields, a plain `div` on `main`: count the groups inside that group.
+- **An issue made before its journal required subscriptions** stays "Open access", its articles with it: choose the mode first, or seed `accessStatus` on a
+  journal that already requires them (U51's spec, Rule 3; an open journal's seed refuses the key).
+- **A Site Administrator with no role in the journal** opens the "Payments" page by its address, without a side menu, and is refused restricted galleys like a
+  Reader; `admin` holds the manager role in every seeded and "Create Journal" journal (U51's spec, Actors, Rule 11a).
+- **A date typed into an older window's date box** that does not exist or is in another format is not refused on "Edit": the old date stays under "Your changes
+  have been saved." Read the saved date back (U51's spec, Rule 19).
+- **A date some months on from a month's last days** runs into the month after ("Delayed Open Access", "Renew"): a test computes it as `mktime()` does (U51's
+  spec, A38, A43).
+- **The PayPal plugin calls `api.paypal.com` past the dead `[proxy]`**: never open its payment page on the fleet (harness.md, the `[proxy]` line).

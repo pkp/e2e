@@ -1,9 +1,9 @@
 // @ts-check
 /**
- * @file shared/playwright/pages/SubscriptionsPages.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/SubscriptionsPages.js
  *
  * Page objects for Subscriptions & open access control (spec:
- * docs/specs/U51-subscriptions.md). Subscriptions are a journal's alone,
+ * lines/stable-3_5_0/docs/specs/U51-subscriptions.md). Subscriptions are a journal's alone,
  * so only the OJS suite drives these; the OMP and OPS absence suite reads
  * its screens through its own locators. The issue and article screens are
  * IssuesPages', ArticleLandingPages' and GalleysPages'; this file adds the
@@ -18,7 +18,7 @@
  *   "Subscriptions"): its six tabs; the legacy lists of "Individual
  *   Subscriptions", "Institutional Subscriptions" and "Subscription
  *   Types" (rows, cells, "No Items", a row's arrow and its links, the
- *   in-page "Delete" / "Renew" questions); "Create New Subscription" and
+ *   in-page "Delete" / "Renew" questions, the search under "Search"); "Create New Subscription" and
  *   "Create New Subscription Type"; the "Subscription Policies" form
  *   (PoliciesForm) and the "Payment Types" form (PaymentTypesForm).
  * - SubscriptionWindow — "Create New Subscription" / "Edit Subscription":
@@ -30,7 +30,7 @@
  *   two kind radios, the two option boxes, "Save", "Close".
  * - EditorialSideMenu — the backend side menu's entries read by label
  *   (`#app-nav`), for the Subscription Manager and "Institutions".
- * - InstitutionsPage — Settings › "Institutions": the list's names.
+ * - InstitutionsPage — the side menu's "Institutions": the list's names.
  * - SubscriptionsReader — the reader's "Subscriptions" page
  *   (`about/subscriptions`): breadcrumb, heading, "Subscription
  *   Information", "Subscriptions Contact", the two type tables and their
@@ -50,8 +50,8 @@
  * confirm) are the caller's: register SubmissionFilesPages'
  * `recordBrowserDialogs` before a step that may ask.
  *
- * DOM shapes (U51 claim check, `.reports/U51/screen-notes.md` ccK1–ccK3,
- * the tojs probes and the default theme's templates, 2026-09-25): every
+ * DOM shapes (this version's claim check, `.reports/U51-stable-3_5_0/screen-notes.md`,
+ * and the suite's runs, 2026-12-31): every
  * list on the "Payments" page is a legacy pkp grid (rows `tr.gridRow`,
  * the first cell opening with the arrow link "Settings", a row's links in
  * the next `tr.row_controls` after the arrow `a.show_extras` is pressed);
@@ -263,6 +263,12 @@ function loginMessage(page, text) {
 }
 exports.loginMessage = loginMessage;
 
+/** The Login page's paragraphs above the form: the required-fields line, then the message when there is one. */
+function loginParagraphs(page) {
+    return page.locator('.page_login > p');
+}
+exports.loginParagraphs = loginParagraphs;
+
 // ---------------------------------------------------------------------------
 // Settings › Distribution › "Access" (Rules 1–6)
 // ---------------------------------------------------------------------------
@@ -471,6 +477,42 @@ class PaymentsPage extends BasePage {
         return dialog;
     }
 
+    /**
+     * Search a subscriptions tab's list: `field` ("Given Name") `match`
+     * ("contains" / "is") `text`; bounded by the list's own answer.
+     */
+    async search(tab, field, match, text) {
+        const form = await this.openSearch(tab);
+        await form.locator('select[name="searchField"]').selectOption({label: field});
+        await form.locator('select[name="searchMatch"]').selectOption({label: match});
+        await form.locator('input[name="search"]').fill(text);
+        await this.pressSearch(tab);
+    }
+
+    /** The search form, unfolded with the "Search" link when it is folded (the list folds nothing back after a search). */
+    async openSearch(tab) {
+        const form = this.grid(tab).locator('form.filter');
+        if (!(await form.isVisible())) {
+            await this.grid(tab).locator('a.pkp_linkaction_search').click();
+        }
+        await expect(form).toBeVisible({timeout: T});
+        return form;
+    }
+
+    /** Empty the search's text box and press "Search": every subscription again. */
+    async clearSearch(tab) {
+        await (await this.openSearch(tab)).locator('input[name="search"]').fill('');
+        await this.pressSearch(tab);
+    }
+
+    /** Press the search form's "Search": the list is drawn from its answer. */
+    async pressSearch(tab) {
+        const answer = this.page.waitForResponse((r) => /subscriptions-grid\/fetch-grid/.test(r.url()), {timeout: T});
+        await this.grid(tab).locator('form.filter').getByRole('button', {name: 'Search', exact: true}).click();
+        await answer;
+        await waitForJQueryIdle(this.page);
+    }
+
     /** Answer a question "OK" (bounded by `request`) or "Cancel". */
     async answer(dialog, answer, request) {
         return answerQuestion(this.page, dialog, answer, request);
@@ -572,6 +614,16 @@ class LegacyWindow extends BasePage {
     /** Every message under a box, in order. */
     fieldErrors() {
         return this.dialog.locator('label.error').filter({visible: true});
+    }
+
+    /** The labels that carry the required mark, top to bottom (each text ends in its "*"). */
+    requiredLabels() {
+        return this.form().locator(':has(> .req)');
+    }
+
+    /** A label of the window by its text, the required mark aside. */
+    label(text) {
+        return this.form().locator('label, span.label').filter({hasText: new RegExp(`^\\s*${escapeRe(text)}\\s*\\*?\\s*$`)});
     }
 
     /** "Save". */
@@ -724,14 +776,20 @@ class SubscriptionWindow extends LegacyWindow {
     }
 
     /**
-     * "Save" refused by the server: the window stays, with `message` in it
-     * or, when the window's top is scrolled out of view, as a passing
-     * notice (the in-place notification hands itself up then).
+     * "Save" refused by the server: the window stays, with every one of
+     * `messages` under its box, at the window's top or, when that top is out
+     * of view (on a screen the window is too tall for), in a page notice.
+     * The last two go after five seconds, so the messages are looked for
+     * from the answer on, beside the window's own reload.
      */
-    async saveRefused(message) {
-        await this.save();
+    async saveRefused(...messages) {
+        const answer = sent(this.page, REQUEST.saveSubscription);
+        await this.saveButton().click();
+        await answer;
+        await Promise.all(messages.map((message) => expect(refusal(this.page, this.dialog, message)).toBeVisible({timeout: T})));
+        await waitForJQueryIdle(this.page);
+        await this.expectUsersLoaded();
         await expect(this.form()).toBeVisible({timeout: T});
-        await expect(refusal(this.page, this.dialog, message)).toBeVisible({timeout: T});
     }
 }
 exports.SubscriptionWindow = SubscriptionWindow;

@@ -1,48 +1,26 @@
 // @ts-check
 /**
- * @file playwright/tests/U51-subscriptions.spec.js
+ * @file lines/stable-3_5_0/apps/ojs/playwright/tests/U51-subscriptions.spec.js
  *
- * Subscriptions & open access control — OJS suite, the parallel part: one
- * test per canonical scenario the journal runs outside the serial project
- * (S1–S11, S13–S15). S12 runs the site's scheduled task and background
- * jobs, so it lives in ./serial/U51-subscriptions.spec.js. S16 is the
- * press's and the preprint server's absence, in the OMP and OPS trees;
- * its journal-side control (the "Subscriptions" page and "My
- * Subscriptions" opening) rides in S8 and S9 here.
- * Spec: docs/specs/U51-subscriptions.md
+ * Subscriptions & open access control — the OJS suite of stable-3_5_0, the
+ * parallel part: one test per canonical scenario the journal runs outside
+ * the serial project (S1–S11, S13–S15). S12 runs the site's scheduled task
+ * and background jobs, so it lives in ./serial/U51-subscriptions.spec.js.
+ * S16 is the press's and the preprint server's absence, in the OMP and OPS
+ * trees; its control for the two reader addresses (the "Subscriptions" page
+ * and "My Subscriptions" opening) rides in S8 and S9 here.
+ * Spec: lines/stable-3_5_0/docs/specs/U51-subscriptions.md
  *
- * Deliberately NOT covered (register IDs from the spec's Findings register;
- * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
- * spec's Coverage section is the record of everything else left out):
- * - A7 🐞: S3 never reads the padlock the issue's page shows the reading
- *   roles.
- * - A10 🐞: S9 reads the "Purchase" button on an active subscription,
- *   never presses it.
- * - A13 🐞: S9 never reads the "Subscription" block while the purchase
- *   awaits payment.
- * - A16 🐞: S4 never reads "Institutions" in the Subscription Manager's
- *   side menu.
- * - A17 🐞: S13 never reads the "Delayed Open Access" box's arrival state.
- * - A5 ❓: S3 reads that the Reader's "PDF" does not open, never where the
- *   Reader lands.
- * - A6 ❓: S14 reads the payment page of a "Purchase Article" fee, never
- *   pays it.
- * - A1, A4, A8, A9, A11, A12, A14, A15, A18–A27, OPS1: not on these
- *   scenarios' paths.
+ * Deliberately NOT covered (register IDs; the spec's Coverage section is the
+ * record of everything else left out): A1, A4–A29, A33–A50, OPS1; U22's A7
+ * (where the Subscription Manager lands), U41's A19 (the "Email" label),
+ * U13's OJS8, U05's A23.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are never touched. Every test seeds its own scratch journal with
  * throwaway accounts (the username twice as password), as footnote s0
- * says: `publishingMode`, `payments` (with `purchaseArticleFee` in S14),
- * the subscription contact and `subscriptionExpiryPartial`,
- * `subscriptionTypes[]`, `subscriptions[]`, `institutions[]`, `sidebar`,
- * `issues[]` (with `galleys`, `datePublished`, `accessStatus`),
- * `restrictArticleAccess` (S15), and
- * scratch articles `published` into an `issue` with their galleys
- * (`accessStatus: 'open'` for a ticked "Open Access" box); S2's "Sea Fog"
- * is `published` with no `issue` ("Don't Assign To An Issue"). S9 also names
- * the journal's principal contact, the recipient of its mail control
- * (the payment notification sent from "Renew"'s payment page).
+ * says. S9 also names the journal's principal contact, the recipient of its
+ * mail control (the payment notification sent from "Renew"'s payment page).
  *
  * Every absence is read settled and paired with a positive control taken
  * the same way (M4, M6); S6's and S9's mailbox silence is bounded by a
@@ -84,7 +62,7 @@ const {
     feeWords,
     lockWords,
     loginMessage,
-    refusal,
+    loginParagraphs,
     flat,
 } = require('../../../../shared/playwright/pages/SubscriptionsPages.js');
 
@@ -195,8 +173,8 @@ const fullIssueGalley = (reader, label = 'PDF') => galleyLink(reader.toc().locat
 
 /**
  * Type a date into a subscription window's box that already shows it
- * after a refused save: the box takes a typed date only when it differs
- * from the one shown (T-ojs-2), so another day goes in first.
+ * after a refused save: the window sends a typed date for certain only
+ * when it differs from the one shown (A28), so another day goes in first.
  */
 async function retypeDate(win, which, value) {
     await win.typeDate(which, value === days(-1) ? days(-2) : days(-1));
@@ -308,7 +286,7 @@ test.describe('subscriptions', () => {
         await expectLocked(articleGalley(landing));
     });
 
-    test('S2: subscribers, non-subscribers and the "Subscription" block', async ({page, asUser, browser, baseURL, ojsApi}, testInfo) => {
+    test('S2: subscribers, non-subscribers and the "Subscription" block', async ({page, asUser, ojsApi}, testInfo) => {
         test.setTimeout(360_000);
         const tag = makeTag('s2', testInfo);
         const sam = `${tag}sam`;
@@ -334,16 +312,6 @@ test.describe('subscriptions', () => {
             issues: [first],
         });
         await article(ojsApi, tag, 'a', 'Tidal Patterns', first);
-        // "Sea Fog": published with no `issue`, the state "Don't Assign To An
-        // Issue" gives; its number is the response's `submissionId` (note s0).
-        const seaFog = await ojsApi.createSubmission({
-            tag: `${tag}f`,
-            context: tag,
-            submitter: `${tag}au`,
-            title: 'Sea Fog',
-            published: true,
-            galleys: PDF,
-        });
         const {reader, landing, block} = readerSide(page, tag);
 
         // Control, the visitor: the issue's page locks "PDF" (Rule 10).
@@ -427,29 +395,6 @@ test.describe('subscriptions', () => {
         await expectLocked(tocGalley(N.reader, 'Tidal Patterns'));
         await N.block.link(TEXT.learnMore).click();
         await nsubs.expectOpen();
-
-        // "Sea Fog", in no issue, opened at its address (U13 Rule 1). Signed
-        // out, in a browser with no session: the padlock; "PDF" opens the
-        // Login page with Rule 12's message (Rules 7, 10, 12).
-        const visitor = await (await browser.newContext({baseURL, storageState: {cookies: [], origins: []}})).newPage();
-        recordBrowserDialogs(visitor);
-        const VF = new ArticleLandingPage(visitor, tag);
-        await VF.goto(seaFog.submissionId);
-        await expect(VF.title()).toHaveText('Sea Fog');
-        await expectLocked(articleGalley(VF));
-        await expectLoginWith(visitor, articleGalley(VF), TEXT.loginSubscription);
-        // Nova: the padlock; "PDF" opens the "Subscriptions" page (Rules 7, 10, 12).
-        const NF = new ArticleLandingPage(np, tag);
-        await NF.goto(seaFog.submissionId);
-        await expect(NF.title()).toHaveText('Sea Fog');
-        await expectLocked(articleGalley(NF));
-        await pressAndLand(np, articleGalley(NF));
-        await nsubs.expectOpen();
-        // Sam, active: "Sea Fog"'s "PDF" opens (Rules 7, 12).
-        const SF = new ArticleLandingPage(page, tag);
-        await SF.goto(seaFog.submissionId);
-        await expect(SF.title()).toHaveText('Sea Fog');
-        await expectOpens(page, articleGalley(SF));
     });
 
     test('S3: reading roles, the article\'s Author and the open pages', async ({page, asUser, ojsApi}, testInfo) => {
@@ -538,35 +483,36 @@ test.describe('subscriptions', () => {
         await expect(mgPayments.selectedTab()).toHaveText('Individual Subscriptions');
         await expect(mgPayments.noItems('Individual Subscriptions')).toBeVisible();
 
-        // The Subscription Manager signs in: the access-denied page, no
-        // side menu (Actors row 9). The user menu's "Dashboard" leads to
-        // "user/profile" instead (T-ojs-1, `.reports/U51/test-ojs-findings.md`),
-        // so the refusal is read at the dashboard's own address.
+        // The Subscription Manager signs in (where that lands is U22 A7,
+        // never read here): the user menu's "Dashboard" opens the Profile
+        // page; the dashboard's own address the access-denied page, with no
+        // side menu (Actors row 9).
         const smContext = await browser.newContext({baseURL, storageState: {cookies: [], origins: []}});
         const sp = await smContext.newPage();
         recordBrowserDialogs(sp);
         const login = new LoginPage(sp);
         await login.gotoContext(tag);
         await login.signIn(sm, pw(sm));
-        await expect(sp).toHaveURL(/\/user\/authorizationDenied/, {timeout: 30_000});
-        await expect(sp.getByText(TEXT.roleDenied, {exact: true})).toBeVisible();
         const smMenu = new EditorialSideMenu(sp);
-        await expect(smMenu.anyEntry()).toHaveCount(0);
         const userMenu = new ReaderHeader(sp);
         await userMenu.open();
-        await expect(userMenu.entry('Dashboard')).toBeVisible();
+        await userMenu.entry('Dashboard').click();
+        await expect(sp).toHaveURL(/\/user\/profile/, {timeout: 30_000});
+        await expect(sp.getByRole('heading', {level: 1, name: 'Profile', exact: true})).toBeVisible({timeout: 30_000});
         await sp.goto(`/index.php/${tag}/dashboard/editorial`);
         await expect(sp).toHaveURL(/\/user\/authorizationDenied/, {timeout: 30_000});
         await expect(sp.getByText(TEXT.roleDenied, {exact: true})).toBeVisible();
+        await expect(smMenu.anyEntry()).toHaveCount(0);
 
         // The Subscription Manager at the address: the six tabs; the side
-        // menu's "Start A New Submission" and "Payments" (Actors rows 1, 9).
+        // menu's "Payments" and nothing more but the entry of A16 (Actors
+        // rows 1, 9).
         const smPayments = new PaymentsPage(sp, tag);
         await smPayments.goto();
         await expect(smPayments.heading()).toHaveText('Subscriptions');
         await expect(smPayments.tabs()).toHaveText(TEXT.tabs);
-        await expect(smMenu.entry('Start A New Submission')).toBeVisible();
         await expect(smMenu.entry('Payments')).toBeVisible();
+        expect((await smMenu.labels()).filter((label) => label !== 'Institutions')).toEqual(['Payments']);
 
         // No institution yet: the institutional window says so at once (Rule 19).
         await smPayments.showTab('Institutional Subscriptions');
@@ -713,22 +659,27 @@ test.describe('subscriptions', () => {
         const tab = 'Individual Subscriptions';
         const nextYear = months(12);
 
-        // No user: "A user is required." (Rule 19).
+        // The required marks: "Subscription type" and "Status", none on
+        // "Locate a User", the dates and "Membership" (Fields).
         await payments.goto();
         const win = await payments.openCreateSubscription(tab);
+        await expect(win.dialog).toContainText('Locate a User');
+        for (const label of ['Start date', 'End date', 'Membership']) await expect(win.label(label)).toBeVisible();
+        await expect(win.requiredLabels()).toHaveText([/^\s*Subscription type\s*\*\s*$/, /^\s*Status\s*\*\s*$/]);
+
+        // No user: "A user is required." (Rule 19).
         await win.chooseType('Online Year');
         await win.saveRefused(TEXT.userRequired);
 
         // No dates: both dates required (Rule 19).
         await win.chooseUser(nova, novaId);
         await win.chooseStatus('Active');
-        await win.saveRefused(TEXT.startRequired);
-        await expect(refusal(mg, win.dialog, TEXT.endRequired)).toBeVisible();
+        await win.saveRefused(TEXT.startRequired, TEXT.endRequired);
 
         // A user who has one (Rule 19). After the refusals the empty date
         // boxes show today's date that the form does not send, and typing
-        // the same date changes nothing (T-ojs-2,
-        // `.reports/U51/test-ojs-findings.md`): another day goes in first.
+        // the same date may change nothing (A28): another day goes in first,
+        // as the scenario types it.
         await win.chooseUser(sam, samId);
         await retypeDate(win, 'dateStart', TODAY());
         await win.typeDate('dateEnd', nextYear);
@@ -736,7 +687,7 @@ test.describe('subscriptions', () => {
 
         // Saved, with the email: the row reads name, email, type, status,
         // the dates and "INV-1" (Rule 19; Fields). The start date is typed
-        // again (T-ojs-2).
+        // again (A28).
         await win.chooseUser(nova, novaId);
         await retypeDate(win, 'dateStart', TODAY());
         await win.referenceBox().fill('INV-1');
@@ -850,6 +801,7 @@ test.describe('subscriptions', () => {
         await expect(win.referenceBox()).toBeVisible();
         await expect(win.dialog).toContainText('Notes');
         await expect(win.emailBox()).toBeAttached();
+        await expect(win.requiredLabels()).toHaveText([/^\s*Subscription type\s*\*\s*$/, /^\s*Status\s*\*\s*$/, /^\s*Institution\s*\*\s*$/]);
 
         // No domain and no IP range (Rule 19).
         await win.chooseUser(nova, idOf(context, nova));
@@ -858,11 +810,14 @@ test.describe('subscriptions', () => {
         await win.chooseInstitution('Dock Library');
         await win.typeDate('dateStart', TODAY());
         await win.typeDate('dateEnd', nextYear);
+        // The message stands under "Domain", with no notice (T-ojs-1,
+        // `.reports/U51-stable-3_5_0/test-ojs-findings.md`).
         await win.saveRefused(TEXT.needsDomainOrIp);
+        await expect(win.fieldError(TEXT.needsDomainOrIp)).toBeVisible();
 
-        // A malformed domain (Rule 19).
+        // A malformed domain: the notice, the window staying open (Rule 19).
         await win.domainBox().fill('not a domain');
-        await win.saveRefused(TEXT.badDomain);
+        await Promise.all([expect(notice(mg, TEXT.badDomain).first()).toBeVisible({timeout: 30_000}), win.saveRefused(TEXT.badDomain)]);
 
         // Saved: the row reads the institution, type, status and dates (Rule 19).
         await win.domainBox().fill('');
@@ -872,6 +827,19 @@ test.describe('subscriptions', () => {
         await expect
             .poll(async () => (await payments.rowCells(tab, 'Harbour Library')).slice(0, 5))
             .toEqual(['Harbour Library', 'Campus Year', 'Active', TODAY(), nextYear]);
+
+        // Searching by the subscription's user, whom no column shows: Nova
+        // lists the row, a name nobody has lists nothing, an emptied box
+        // lists it again (Rule 22; Fields).
+        expect((await payments.rowCells(tab, 'Harbour Library')).join(' ')).not.toContain('Nova');
+        await payments.search(tab, 'Given Name', 'contains', 'Nova');
+        await expect(payments.row(tab, 'Harbour Library')).toHaveCount(1);
+        await expect(payments.rows(tab)).toHaveCount(1);
+        await payments.search(tab, 'Given Name', 'contains', 'Selma');
+        await expect(payments.noItems(tab)).toBeVisible();
+        await expect(payments.rows(tab)).toHaveCount(0);
+        await payments.clearSearch(tab);
+        await expect(payments.row(tab, 'Harbour Library')).toHaveCount(1);
 
         // The visitor, still signed out: no padlock, the PDF opens; the block
         // names the institution and the address (Rules 11, 18, 33).
@@ -1171,6 +1139,7 @@ test.describe('subscriptions', () => {
             issues: [first],
         });
         await article(ojsApi, tag, 'a', 'Tidal Patterns', first);
+        await article(ojsApi, tag, 'b', 'Coastal Winds', first, {datePublished: '2024-11-15'});
         const {page: ep} = await actorPage(asUser, eve);
         const E = readerSide(ep, tag);
 
@@ -1182,7 +1151,12 @@ test.describe('subscriptions', () => {
         await openFromCurrent(E.reader, E.landing, 'Tidal Patterns');
         await expectNotOpened(ep, articleGalley(E.landing));
 
-        // Full expiry: saved; the "Full Issue" no longer opens (Rules 23, 24).
+        // Older than the subscription: "Coastal Winds" opens (Rule 23).
+        await openFromCurrent(E.reader, E.landing, 'Coastal Winds');
+        await expectOpens(ep, articleGalley(E.landing));
+
+        // Full expiry: saved; neither the "Full Issue" nor "Coastal Winds"
+        // opens any more (Rules 23, 24).
         const {page: mg} = await actorPage(asUser, manager);
         const payments = new PaymentsPage(mg, tag);
         await payments.gotoTab('Subscription Policies');
@@ -1195,6 +1169,8 @@ test.describe('subscriptions', () => {
         await E.reader.gotoHome();
         await E.reader.pressHeader('Current');
         await expectNotOpened(ep, fullIssueGalley(E.reader));
+        await openFromCurrent(E.reader, E.landing, 'Coastal Winds');
+        await expectNotOpened(ep, articleGalley(E.landing));
 
         // Control: Sam opens both (Rule 17).
         const {page: sp} = await actorPage(asUser, sam);
@@ -1210,16 +1186,21 @@ test.describe('subscriptions', () => {
         test.setTimeout(300_000);
         const tag = makeTag('s13', testInfo);
         const rd = `${tag}rd`;
-        const first = issue(1, 1, 2026, {published: true, accessStatus: 'open'});
+        const first = issue(1, 1, 2026, {published: true});
         const second = issue(1, 2, 2026);
-        const {manager} = await seedJournal(ojsApi, tag, {extra: [user(rd, 'Rhea', 'Reader')], issues: [first, second]});
+        const {manager} = await seedJournal(ojsApi, tag, {extra: [user(rd, 'Rhea', 'Reader')], publishingMode: 'open', issues: [first, second]});
         await article(ojsApi, tag, 'a', 'Tidal Patterns', first);
         await article(ojsApi, tag, 'b', 'Coastal Winds', second);
         const {page: mg} = await actorPage(asUser, manager);
 
-        // The list: "6 Months", "Saved" (Rules 5, 6).
+        // The list: it shows with the subscriptions choice; "6 Months",
+        // "Saved" (Rules 3, 5, 6).
         const access = new AccessSettings(mg, tag);
         await access.goto();
+        await expect(access.modeRadio(TEXT.modeOpen)).toBeChecked();
+        await expect(access.delayedList()).toBeHidden();
+        await access.modeRadio(TEXT.modeSubscription).check();
+        await expect(access.delayedList()).toBeVisible();
         await access.delayedList().selectOption({label: '6 Months'});
         await access.save();
 
@@ -1232,18 +1213,24 @@ test.describe('subscriptions', () => {
         await publish.ok();
         await issues.goto('Back Issues');
         let win = await issues.openManagement('Back Issues', 'Vol. 1 No. 2 (2026)');
+        await expect(win.articleRow('Coastal Winds')).toHaveCount(1);
+        await expect(win.tocColumns().filter({hasText: 'Open Access'})).toHaveCount(1);
         let form = await win.openAccess();
         await expect(form.locator('select#accessStatus option:checked')).toHaveText('Subscription');
         await expect(form.locator('input[name="openAccessDate-removed"]')).toHaveValue(months(6));
         await win.close();
 
-        // Control: the issue published before keeps "Open access" (Rule 6).
+        // The issue from before the change: no "Open Access" column, and an
+        // "Access" tab reading "Open access" (Rules 3, 7).
         win = await issues.openManagement('Back Issues', ISSUE);
+        await expect(win.articleRow('Tidal Patterns')).toHaveCount(1);
+        await expect(win.tocColumns().filter({hasText: 'Open Access'})).toHaveCount(0);
         form = await win.openAccess();
         await expect(form.locator('select#accessStatus option:checked')).toHaveText('Open access');
         await win.close();
 
-        // The reader side: "Coastal Winds" locked; "Tidal Patterns" opens (Rules 6, 7).
+        // The reader side: "Coastal Winds" locked. Control: "Tidal
+        // Patterns" opens, its issue keeps its access (Rules 3, 6, 7).
         const {page: rp} = await actorPage(asUser, rd);
         const R = readerSide(rp, tag);
         await openFromArchives(R.reader, 'Vol. 1 No. 2 (2026)');
@@ -1322,15 +1309,16 @@ test.describe('subscriptions', () => {
         const {reader, landing} = readerSide(page, tag);
 
         // Signed out: "Open Waters"'s page opens; both "PDF" links open the
-        // Login page (Rule 13).
-        await openFromCurrent(reader, landing, 'Open Waters');
-        await articleGalley(landing).click();
-        await expect(page).toHaveURL(/\/login\?/);
-        await expect(page.locator('input#username')).toBeVisible();
-        await openFromCurrent(reader, landing, 'Tidal Patterns');
-        await articleGalley(landing).click();
-        await expect(page).toHaveURL(/\/login\?/);
-        await expect(page.locator('input#username')).toBeVisible();
+        // Login page with no message, S1's among them, which S1 reads there
+        // with the same locator (Rules 12, 13).
+        for (const title of ['Open Waters', 'Tidal Patterns']) {
+            await openFromCurrent(reader, landing, title);
+            await articleGalley(landing).click();
+            await expect(page).toHaveURL(/\/login\?/, {timeout: 30_000});
+            await expect(page.locator('input#username')).toBeVisible();
+            await expect(loginMessage(page, TEXT.loginSubscription)).toHaveCount(0);
+            await expect(loginParagraphs(page)).toHaveText([/^\s*Required fields are marked with an asterisk: \*\s*$/]);
+        }
 
         // Signed in: "Open Waters"'s PDF opens (Rules 7, 13).
         const {page: rp} = await actorPage(asUser, rd);

@@ -28,6 +28,7 @@
 //   status    Rules 27 and 31, A10, A25: every status, individual and institutional, payments on and off; the buttons pressed
 //   reopen    "Purchase" on an active subscription of an institution, of a hidden type; a bought type that asks for membership, made "Active"
 //   block     Rule 33, A13, A24, A26: payments on and off, an institution's address, other modes
+//   lastday   Rules 17, 27, 33: "Active" subscriptions ending today, yesterday and tomorrow, individual and institutional; not near midnight
 //   fee       Rule 30's last sentence: a bought article and a bought issue
 //   settings  Settings bullets 4, 12, 13 on a journal made on "Create Journal", each step saved on screen; the header's items
 //   log       A34, and A35 on a journal whose templates are compiled
@@ -314,6 +315,29 @@ parts.block = async (app, L) => {
             return o;
         }, S);
         await step('links', async () => { const o = {}; for (const [j, k, t] of [['on', 'act', 'My Subscriptions'], ['on', 'rd', 'Learn More'], ['off', 'act', 'My Subscriptions'], ['off', 'rd', 'Learn More'], ['here', 'rd', 'My Subscriptions']]) { const c = J[j]; await S.as(c.u(k), c); await S.at(c, '', `press-${j}-${k}-home`); const f = await S.press(S.blockLink(t), `press-${j}-${k}`); o[`${j} ${k}: ${t}`] = {home: HOME(f, c), ...short(f)}; } return o; }, S);
+    } finally { await S.close(); }
+};
+
+// ================================================================================================== lastday
+parts.lastday = async (app, L) => {
+    const {step, TY, PAY} = L; const ENDS = {tdy: 0, yst: -1, tmw: 1}; const types = [TY.ind, TY.ins]; const from = day(-300);
+    const clock = () => L.sql(`select now()`);
+    // One journal for the individual ones (its institutions at addresses nobody has), one per institutional end date, the institution at 127.0.0.1.
+    const A = await L.journal('ld', {payments: PAY, subscriptionTypes: types, issues: L.ISSUE, institutions: Object.keys(ENDS).map((k, i) => ({name: `Uni ${k}`, ipRanges: [`10.6.6.${i + 1}`]})),
+        subscriptions: [...Object.entries(ENDS).map(([k, n]) => ({user: k, type: TY.ind.name, dateStart: from, dateEnd: day(n)})), {user: 'scr', type: TY.ind.name}, ...Object.entries(ENDS).map(([k, n]) => ({user: 'iu', type: TY.ins.name, institution: `Uni ${k}`, dateStart: from, dateEnd: day(n)}))]},
+    [['mg', 'manager'], ['au', 'author'], ['iu', 'reader'], ['rd', 'reader'], ['scr', 'reader'], ...Object.keys(ENDS).map((k) => [k, 'reader'])]);
+    const artA = await L.article(A); const I = {};
+    for (const [k, n] of Object.entries(ENDS)) { const c = I[k] = await L.journal(`l${k}`, {payments: PAY, subscriptionTypes: types, issues: L.ISSUE, institutions: [{name: `Here ${k}`, ipRanges: ['127.0.0.1']}], subscriptions: [{user: 'iu', type: TY.ins.name, institution: `Here ${k}`, dateStart: from, dateEnd: day(n)}]}, [['mg', 'manager'], ['au', 'author'], ['iu', 'reader'], ['rd', 'reader']]); c.art = await L.article(c); }
+    const S = await L.session(null, A); const {page} = S;
+    const mine = (f) => ({url: f.url, rows: f.tables.filter((t) => !/^Status \| Description/.test(t[0])), links: f.links, block: f.block});
+    const look = async (c, art, n) => { const o = {}; o.my = mine(await S.at(c, '/user/subscriptions', `${n}-my`)); o.home = (await S.at(c, '', `${n}-home`)).block; o.article = (await S.at(c, `/article/view/${art.id}`, `${n}-article`)).block; o.issue = (await S.at(c, `/issue/view/${c.issues[0].id || c.issues[0].issueId}`, `${n}-issue`)).block; o.pdf = await S.galley(c, art, `${n}-pdf`); return o; };
+    try {
+        await step('clock', async () => ({before: clock(), issue: A.issues}));
+        await step('typed-on-screen', async () => { await S.as(A.u('mg'), A); await S.edit(A, L.IND, A.u('scr')); await S.fill(A, {start: from, end: day(0)}); const r = await S.save('mg-types-today'); if (r.open) await S.closeWin(); return {said: r.said, open: r.open, stored: A.db('scr')}; }, S);
+        for (const k of [...Object.keys(ENDS), 'scr', 'rd']) await step(`ind-${k}`, async () => { await S.as(A.u(k), A); return {stored: A.db(k), ...await look(A, artA, `ind-${k}`)}; }, S);
+        await step('inst-owner-elsewhere', async () => { await S.as(A.u('iu'), A); return {stored: A.db('iu'), ...await look(A, artA, 'inst-owner')}; }, S);
+        for (const k of Object.keys(ENDS)) await step(`inst-${k}`, async () => { const c = I[k]; const o = {stored: c.db('iu')}; for (const who of [null, 'rd', 'iu']) { if (who) await S.as(c.u(who), c); else await S.out(); o[who || 'visitor'] = await look(c, c.art, `inst-${k}-${who || 'visitor'}`); } return o; }, S);
+        await step('clock-after', async () => ({after: clock()}));
     } finally { await S.close(); }
 };
 
