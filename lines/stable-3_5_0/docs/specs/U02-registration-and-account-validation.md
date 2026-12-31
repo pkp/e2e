@@ -395,9 +395,12 @@ come back empty and must be retyped. <sup>b</sup>
   ⚠ [A6](#a6). `validation_timeout` (14) is documented as the link's lifetime and has no
   effect ⚠ [A1](#a1); the actual lifetime is the invitations section's
   `expiration_days` (3). The general section's `user_validation_period`
-  (28) is the cleanup age (Side effects). The email templates "Validate
-  Email (Journal Registration)" and "Validate Email (Site)" are edited on
-  the Emails settings screen (the *Emails management* spec). <sup>i</sup> <sup>j</sup>
+  (28) is the cleanup age (Side effects). The email template "Validate
+  Email (Journal Registration)" is edited on "Manage Emails" (Settings ›
+  Workflow › "Emails" › "Add and edit templates"; the *Emails management*
+  spec). That page lists "Validate Email (Site)" too, but a
+  reworded one is never sent
+  ⚠ [Emails management A18](U56-emails-management.md#a18). <sup>i</sup> <sup>j</sup>
 - <a id="spam-checks"></a> **Spam checks** (configuration file, captcha
   section; this spec is the section's home). Two checks exist and each has a master switch plus
   per-form switches: reCAPTCHA (`recaptcha`, with `recaptcha_public_key`,
@@ -1939,7 +1942,11 @@ Login page landed on its homepage, a Reviewer's (OJS, OMP) on
 Login page a site-level registrant and that Reviewer both landed on the
 site's list. The `activateUser` address opened again: Login while signed
 out, `{context}/index` for the signed-in Reader, no message either time.
-Emails refused by the mail server: note f-a6. Code of the filled box:
+Emails refused by the mail server: note f-a6. Live-probed 2026-12-31 on
+this version (Settings "Email validation"; the variant server), all three
+apps, two runs: with "Validate Email (Site)" reworded on a journal, the
+site's Register page sent the installed text and the journal's Register page
+its own registration email. Code of the filled box:
 `RegistrationForm::execute()` puts `username` in the session whether or
 not validation is required, and `LoginHandler::index()` fills the box from
 the session's `email`, else its `username`.

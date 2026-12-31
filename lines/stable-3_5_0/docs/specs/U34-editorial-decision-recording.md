@@ -1785,7 +1785,9 @@ An editor types "(" in the "Search" box of "Insert Content", alone or in a
 phrase, and expects the rows that carry it, or an empty list. The page's
 script fails instead: the rows and the "Search" box are gone, and only the
 heading and "Close" are left. Closing the window and opening it again
-brings everything back, and the letter is untouched.
+brings everything back, and the letter is untouched. The same window in
+"Edit Template" on "Manage Emails" does the same ([Emails
+management](U56-emails-management.md), Rule 14).
 Basis: probe, 2026-12-29. <sup>[f-a19](#fn-a19)</sup>
 
 <a id="a20"></a>
@@ -2286,7 +2288,7 @@ Issue report: [pkp-e2e#859](https://github.com/pkp/e2e/issues/859) ([docs/issues
 **f-a18** — `NotifyReviewers::sendReviewersEmail()` reads each posted reviewer with `Repo::user()->get()`, which gives null for a disabled account, and mails them one after the other; the null one makes Symfony throw "An email must have a "To", "Cc", or "Bcc" header." and `POST /api/v1/submissions/{id}/decisions` answers 500. The reviewers after it are not reached, nor is the log entry `submission.event.decisionReviewerEmailSent` that closes the loop. Live-probed 2026-12-29 on this version, OJS and OMP (K2, part `dis`): "Decline Submission" of a round with two reviewers, both "Review Submitted", the disabled one listed first in three runs. In the fourth (OMP) the disabled one was listed second: the one before them was emailed and read "Reviewer Thanked", as the loop has it.
 
 <a id="fn-a19"></a>
-**f-a19** — `InsertContent.vue` builds `new RegExp(this.searchPhrase, 'i')` from the phrase as typed. Live-probed 2026-12-29 on this version, all three apps, two runs each (K2, part `letter`): "(" typed, the page's script failing with `SyntaxError: Invalid regular expression: /(/i: Unterminated group`; closed and opened again, every row back.
+**f-a19** — `InsertContent.vue` builds `new RegExp(this.searchPhrase, 'i')` from the phrase as typed. Live-probed 2026-12-29 on this version, all three apps, two runs each (K2, part `letter`): "(" typed, the page's script failing with `SyntaxError: Invalid regular expression: /(/i: Unterminated group`; closed and opened again, every row back. Live-probed 2026-12-31 on this version, all three apps, two runs each: the same in "Edit Template" on "Manage Emails" (`lines/stable-3_5_0/shared/playwright/checks/U56-stable-3_5_0/K3/k3.js`, part `search`).
 
 <a id="fn-a20"></a>
 **f-a20** — `lib/pkp/classes/emailTemplate/Collector.php` matches each word of the phrase in the subject, the body or the `email_key`, not in the `name` the list shows; "Request Copyedit" and "Assign Editor" are found through their keys (`COPYEDIT_REQUEST`, `EDITOR_ASSIGN_*`), "(Copyediting)" with its brackets is in no field. Live-probed 2026-12-29 on this version, two runs each (K2, part `find`; all three apps): the names as the entry gives them; "Discussion (Production)" listing nothing on a journal and a press too.
