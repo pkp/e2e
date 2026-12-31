@@ -69,7 +69,8 @@
  * (`eng`, not `applied-science/eng`: the key refuses the parent's prefix).
  * S3's second version is made on screen as the server's Manager ("Create
  * New Version" once the version has loaded, the title changed on "Title &
- * Abstract", then "Post"), and {print number} is the first version's
+ * Abstract", then "Post"), its first version unposted and posted again
+ * there too; {print number} is the first version's
  * "Print" `galleys[].id` in the seed's answer; S6's "Harbour Currents" is
  * seeded submitted (in Production) and posted on screen by the Manager
  * after the settings window's "OK".
@@ -117,6 +118,7 @@ const {
     openPublicationPage,
     createNewVersion,
     postPreprint,
+    unpostPreprint,
     addDiscussion,
 } = require('../pages/PublicationPages.js');
 const {StatsPage, utcDay, dayLabel} = require('../../../../shared/playwright/pages/UsageStatsPages.js');
@@ -128,6 +130,8 @@ const REMOTE_URL = 'https://example.org/paper';
 const FORMATS = Object.keys(CITATION_STYLES);
 const DOWNLOADS = ['Endnote/Zotero/Mendeley (RIS)', 'BibTeX'];
 const CSL = 'Citation Style Language';
+/** S6's long title, 78 characters: the citation file's name keeps the first 60. */
+const KESTREL_TITLE = 'Kestrel Migration Corridors along the Northern Ridge and Their Seasonal Shifts';
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + app + worker. */
 function makeTag(scenario, testInfo) {
@@ -220,7 +224,13 @@ test.describe('article landing page and reading', () => {
     test('S1: a published preprint\'s page', {tag: '@smoke'}, async ({page, opsApi}, testInfo) => {
         test.setTimeout(180_000);
         const tag = makeTag('s1', testInfo);
-        const refs = ['Smith, J. (2020). Ridge data. https://example.org/ridge.', 'Jones, K. (2021). Coastal survey.'];
+        const refs = [
+            'Smith, J. (2020). Ridge data. https://example.org/ridge.',
+            'Jones, K. (2021). Coastal survey.',
+            'Reed, L. (2019). Tide tables. ftp://files.example.org/tides.csv',
+            'Moss, P. (2018). Reef survey. www.example.org',
+            'Dunn, R. (2017). Kelp forests. doi:10.1234/abc',
+        ];
         const tidal = await opsApi.createSubmission({
             tag: `${tag}a`,
             context: SERVER,
@@ -269,7 +279,7 @@ test.describe('article landing page and reading', () => {
             .poll(() => landing.mainOutline())
             .toEqual(['authors', 'Keywords:', 'Abstract', 'Plain Language Summary', 'References']);
 
-        // "References": two paragraphs in order; the address is a link that
+        // "References": five paragraphs in order; the address is a link that
         // opens in a new tab, its final "." left out (Rule 18).
         const references = landing.references();
         await expect(references.heading).toBeVisible();
@@ -277,7 +287,16 @@ test.describe('article landing page and reading', () => {
         const ridge = references.block.getByRole('link', {name: 'https://example.org/ridge', exact: true});
         await expect(ridge).toHaveAttribute('href', 'https://example.org/ridge');
         await expect(ridge).toHaveAttribute('target', '_blank');
-        await expect(references.block.getByRole('link')).toHaveCount(1);
+
+        // Which addresses are links: the "ftp://" one is, to itself (read,
+        // never pressed); "www.example.org" and "doi:10.1234/abc" are plain
+        // text, so the block holds these two links alone (Rule 18).
+        const tides = references.paragraphs.nth(2).getByRole('link');
+        await expect(tides).toHaveText('ftp://files.example.org/tides.csv');
+        await expect(tides).toHaveAttribute('href', 'ftp://files.example.org/tides.csv');
+        await expect(references.paragraphs.nth(3).getByRole('link')).toHaveCount(0);
+        await expect(references.paragraphs.nth(4).getByRole('link')).toHaveCount(0);
+        await expect(references.block.getByRole('link')).toHaveCount(2);
 
         // The side column, top to bottom: the cover, "PDF", "Posted" over a
         // date, "Versions" with its one plain-text entry, "Categories" with
@@ -592,6 +611,31 @@ test.describe('article landing page and reading', () => {
         const summaries = new ArticleSummaries(page);
         await expect(summaries.details('Tidal Patterns Revised')).toBeVisible();
         await expect.poll(() => textOf(summaries.details('Tidal Patterns Revised'))).toMatch(/ - Versions: 2$/);
+
+        // Version 1.0 unposted: its own address answers "404 Not Found";
+        // posted again, the window confirmed as it opens: the preprint's
+        // address still shows the revised title, "Versions" the same two
+        // entries, and 1.0's link opens it under the notice (Rules 2, 3, 5,
+        // 8).
+        await openPublicationPage(managerPage, tag, id, submission.publicationId);
+        await frame.expectVersionLoaded();
+        await unpostPreprint(managerPage);
+        await expectNotFoundPage(page, olderPath);
+        await postPreprint(managerPage);
+        await landing.goto(id);
+        await expect(landing.title()).toHaveText('Tidal Patterns Revised');
+        await expect(landing.versionEntries()).toHaveText([currentName, olderName]);
+        await expect(landing.versionEntries().first().locator('a')).toHaveCount(0);
+        await landing.versionLink(olderName).click();
+        await expect(page).toHaveURL(addressPattern(olderPath));
+        await expect(landing.notices()).toHaveText([TEXT.outdated(day)]);
+        await expect(landing.title()).toHaveText('Tidal Patterns');
+
+        // Control: the preprint's address, read the same way, carries no
+        // notice (Rule 5).
+        await landing.goto(id);
+        await expect(landing.title()).toHaveText('Tidal Patterns Revised');
+        await expect(landing.notices()).toHaveCount(0);
     });
 
     test('S4: an unpublished preprint: the preview, and "404 Not Found" for everyone else', async ({page, asUser, opsApi, appContext}, testInfo) => {
@@ -730,6 +774,14 @@ test.describe('article landing page and reading', () => {
             galleys: [{label: 'PDF', file: 'preprint.pdf'}],
             published: true,
         });
+        const kestrel = await opsApi.createSubmission({
+            tag: `${tag}k`,
+            context: tag,
+            submitter: author,
+            title: KESTREL_TITLE,
+            subtitle: 'A field study',
+            published: true,
+        });
         // "Harbour Currents": submitted, so in Production on a preprint
         // server, not yet posted; the Manager posts it after "OK".
         const harbour = await opsApi.createSubmission({
@@ -782,6 +834,17 @@ test.describe('article landing page and reading', () => {
             await landing.openFormats();
         }
         expect((await landing.downloadCitation('Endnote/Zotero/Mendeley (RIS)')).name).toBe('Tidal+Patterns+in+Coastal+Waters.ris');
+
+        // A long title with a subtitle: the "BibTeX" file is named after the
+        // title's first 60 characters, cut inside "Their", with no word of
+        // the subtitle the page shows (Rule 15b).
+        await landing.goto(kestrel.submissionId);
+        await expect(landing.title()).toHaveText(KESTREL_TITLE);
+        await expect(landing.subtitle()).toHaveText('A field study');
+        await landing.openFormats();
+        expect((await landing.downloadCitation('BibTeX')).name).toBe('Kestrel+Migration+Corridors+along+the+Northern+Ridge+and+The.bib');
+        await landing.goto(id);
+        await expect(landing.title()).toHaveText('Tidal Patterns in Coastal Waters');
 
         // No email: nothing reached the server's Author from the visitor's
         // steps, bounded by a discussion the Manager opens with the spare

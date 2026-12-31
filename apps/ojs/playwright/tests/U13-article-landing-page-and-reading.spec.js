@@ -3,7 +3,7 @@
  * @file playwright/tests/U13-article-landing-page-and-reading.spec.js
  *
  * Article landing page & reading — OJS suite, one test per canonical
- * scenario the spec runs on OJS (S1–S8 common here; S9 {OJS} in
+ * scenario the spec runs on OJS (S1–S8 common and S11 {OJS} here; S9 {OJS} in
  * serial/U13-article-landing-page-and-reading.spec.js, since its category
  * page needs the queue drained; S10 is the preprint server's, in the OPS
  * tree).
@@ -19,11 +19,12 @@
  * - A6 🐞: the older version's browser tab is never read.
  * - A8 🐞: S6's RIS file is read for its name only.
  * - A11 🐞: S1's keywords are read in either order.
+ * - OJS2 🐞: S11 leaves the warning at the top of its window unread.
  * - OJS6 🐞: the PDF reader's arrow is named on an article in no issue only.
  * - OJS11 ❓: S6's primary IEEE citation is read as containing the chosen one.
  * - OJS16 🐞: S1 types the old supplementary-file address on an article
  *   whose one galley has a file.
- * - A1, A4, A7, A9, A10, A12, A13, A14, A19, OJS2–OJS5, OJS7–OJS10,
+ * - A1, A4, A7, A9, A10, A12, A13, A14, A19, OJS3–OJS5, OJS7–OJS10,
  *   OJS12–OJS15: not on these scenarios' paths. OPS1–OPS9: the OPS tree.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
@@ -38,7 +39,10 @@
  * `restrictSiteAccess` (S5), the locale maps, and S7's `datePublished`
  * and `usage[]`. No key makes a second version: S3 uses "Create New
  * Version" (U49's opener, which waits for the version to load), changes
- * the title on "Title & Abstract" and publishes. S6 publishes "Reef
+ * the title on "Title & Abstract" and publishes; its unpublished and
+ * published-again 1.0 and its "Author's Original" are made there too, the
+ * publish window confirmed as it opens. S11 seeds the plugin on
+ * (`plugins.pflplugin`) and no article. S6 publishes "Reef
  * Survey" (into an unpublished issue at once) and "Harbour Currents"
  * (after "OK") on screen as its Journal Manager, since a seed into an
  * unpublished issue schedules instead.
@@ -57,11 +61,14 @@ const {test, expect} = require('../support/fixtures.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmissionsPage.js');
 const {recordBrowserDialogs} = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
+const {AO} = require('../../../../shared/playwright/support/version-stage.js');
 const {
     LANDING_TEXT: TEXT,
     ArticleLandingPage,
     CitationStyleSettings,
     GalleyReaderPage,
+    LensReaderPage,
+    PublicationFactsSettings,
     CITATION_STYLES,
     addressPattern,
     escapeRe,
@@ -83,7 +90,13 @@ const SECTION_EDITOR = 'sectioneditor.ravi';
 const REMOTE_URL = 'https://example.org/paper';
 const COVER = {file: 'profile-image-400.png'};
 const NOTIFY_SUBJECT = 'Discussion (Submission)';
-const REFERENCES = ['Smith, J. (2020). Ridge data. https://example.org/ridge.', 'Jones, K. (2021). Coastal survey.'];
+const REFERENCES = [
+    'Smith, J. (2020). Ridge data. https://example.org/ridge.',
+    'Jones, K. (2021). Coastal survey.',
+    'Reed, L. (2019). Tide tables. ftp://files.example.org/tides.csv',
+    'Moss, P. (2018). Reef survey. www.example.org',
+    'Dunn, R. (2017). Kelp forests. doi:10.1234/abc',
+];
 const ALL_FORMATS = Object.keys(CITATION_STYLES);
 const ALL_DOWNLOADS = ['Endnote/Zotero/Mendeley (RIS)', 'BibTeX'];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -113,6 +126,9 @@ async function seedJournal(ojsApi, tag, {extra = [], ...keys} = {}) {
     return {manager: `${tag}mg`, author: `${tag}au`, context};
 }
 
+/** S6's long title, 78 characters: the citation file's name keeps the first 60. */
+const KESTREL_TITLE = 'Kestrel Migration Corridors along the Northern Ridge and Their Seasonal Shifts';
+
 /** The published issue the scenarios name. */
 const ISSUE_2026 = {volume: 1, number: 1, year: 2026};
 /** S6's unpublished issue {OJS}. */
@@ -132,12 +148,18 @@ function expectToday(date) {
  * issue), which the page object waits for before "Confirm"; a version
  * whose panel was confirmed before goes straight to the confirmation. The
  * page object repeats a swallowed first press.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {InstanceType<typeof PublishScreen>} pub
+ * @param {{details?: (panel: import('@playwright/test').Locator) => Promise<void>}} [options]
+ *   `details` what to do in the open panel before "Confirm", in place of
+ *   filling the version details (a panel read and confirmed as it opens)
  */
-async function publishShownVersion(page, pub) {
+async function publishShownVersion(page, pub, {details = (panel) => pub.fillVersionDetails(panel)} = {}) {
     const confirm = page.getByRole('dialog').filter({hasText: 'Are you sure you want to publish this?'});
     const panel = await pub.pressPublish({or: confirm});
     if (panel) {
-        await pub.fillVersionDetails(panel);
+        await details(panel);
         await panel.getByRole('button', {name: 'Confirm', exact: true}).click();
     }
     await expect(confirm).toBeVisible({timeout: 30_000});
@@ -256,7 +278,7 @@ test.describe('article landing page and reading', () => {
         await expect(landing.mainSection('Plain Language Summary')).toContainText('How tides move along a coast.');
         expect(await landing.mainOutline()).toEqual(['authors', 'Keywords:', 'Abstract', 'Plain Language Summary', 'References']);
 
-        // "References": two paragraphs in order; the address a link that
+        // "References": five paragraphs in order; the address a link that
         // opens in a new tab, the final "." outside it (Rule 18).
         const references = landing.references();
         await expect(references.heading).toBeVisible();
@@ -266,6 +288,15 @@ test.describe('article landing page and reading', () => {
         await expect(ridge).toHaveAttribute('href', 'https://example.org/ridge');
         await expect(ridge).toHaveAttribute('target', '_blank');
         await expect(references.paragraphs.nth(1).getByRole('link')).toHaveCount(0);
+
+        // Which addresses are links: the "ftp://" one is, to itself (read,
+        // never pressed); "www.example.org" and "doi:10.1234/abc" are plain
+        // text (Rule 18).
+        const tides = references.paragraphs.nth(2).getByRole('link');
+        await expect(tides).toHaveText('ftp://files.example.org/tides.csv');
+        await expect(tides).toHaveAttribute('href', 'ftp://files.example.org/tides.csv');
+        await expect(references.paragraphs.nth(3).getByRole('link')).toHaveCount(0);
+        await expect(references.paragraphs.nth(4).getByRole('link')).toHaveCount(0);
 
         // The side column top to bottom; the date, the one "Versions"
         // entry as plain text, the issue a link, the section plain text,
@@ -436,12 +467,29 @@ test.describe('article landing page and reading', () => {
         await expect(page).toHaveURL(addressPattern(article));
         await expect(landing.title()).toHaveText('Tidal Patterns');
 
-        // The XML galley: a page of the journal with "article.xml" laid out
-        // by the Lens reader, its text showing (Rule 11).
+        // The XML galley: the Lens reader fills the window with
+        // "article.xml", its text at the left, "Contents" and "Info" at the
+        // right; no journal header (the article's page has it), no return
+        // arrow and no "Download" (the PDF reader had both); the browser's
+        // Back opens the article's page (Rule 11).
+        const lens = new LensReaderPage(page);
+        await expect(lens.journalHeader()).toBeVisible();
         await landing.openGalley('XML');
         await expect(page).toHaveURL(addressPattern(article, '/\\d+'));
-        await expect(page.getByText('The body text of the JATS fixture, one paragraph.').first()).toBeVisible({timeout: 30_000});
+        await expect(lens.articleText()).toContainText('The body text of the JATS fixture, one paragraph.', {timeout: 30_000});
         await expect(page).toHaveTitle(/^Tidal Patterns \| /);
+        await expect(lens.tab('Contents')).toBeVisible();
+        await expect(lens.tab('Info')).toBeVisible();
+        const layout = await lens.placement();
+        expect(layout.text.right, `the text ${JSON.stringify(layout)} ends left of the tabs`).toBeLessThanOrEqual(layout.tabs.left + 1);
+        expect(layout.reader, `the reader ${JSON.stringify(layout)} fills the window`).toEqual(layout.window);
+        await expect(lens.journalHeader()).toHaveCount(0);
+        await expect(reader.returnLink()).toHaveCount(0);
+        await expect(reader.downloadLink()).toHaveCount(0);
+        await expect(page.getByText(TEXT.download)).toHaveCount(0);
+        await page.goBack();
+        await expect(page).toHaveURL(addressPattern(article));
+        await expect(landing.title()).toHaveText('Tidal Patterns');
 
         // A file with no reader downloads, the browser staying (Rule 11).
         await landing.goto(tidal.submissionId);
@@ -626,6 +674,57 @@ test.describe('article landing page and reading', () => {
         // A version that does not exist: "/version/999999" after the
         // article's address answers "404 Not Found" (Rule 2).
         await expectNotFoundPage(page, landing.url(submissionId, {version: 999999}));
+
+        // Version 1.0 unpublished: its own address answers "404 Not Found";
+        // published again, the window confirmed as it opens: the article's
+        // address still shows the revised title, "Versions" the same two
+        // entries, and 1.0's link opens it under the notice (Rules 2, 3, 5,
+        // 8).
+        await pub.openVersionEntry('Version of Record 1.0', 'Title & Abstract');
+        await pub.unpublishVersion();
+        await expectNotFoundPage(page, olderUrl);
+        await publishShownVersion(managerPage, pub, {details: async () => {}});
+        await landing.goto(submissionId);
+        await expect(landing.title()).toHaveText('Tidal Patterns Revised');
+        await expect(landing.versionEntries()).toHaveText([`${today} (Version of Record 1.1)`, older]);
+        await expect(landing.versionEntries().nth(0).getByRole('link')).toHaveCount(0);
+        await landing.versionLink(older).click();
+        await expect(page).toHaveURL(olderUrl);
+        await expect(landing.notices()).toHaveText([TEXT.outdated(today)]);
+        await expect(landing.title()).toHaveText('Tidal Patterns');
+
+        // An "Author's Original" published last {OJS}: the publish window
+        // opens with the version's stage, "Assign To Current/Back Issue" and
+        // the issue already chosen, and is confirmed as it stands; the
+        // article's address stays on the revised title, "Versions" lists the
+        // Author's Original third, and its link opens it under the notice
+        // (Rules 2, 5, 8).
+        const aoDialog = await pub.openCreateVersionDialog();
+        await aoDialog.locator('select[name="versionStage"]').selectOption({label: `${AO} (AO)`});
+        await pub.confirmVersionDialog(aoDialog);
+        await new WorkflowPage(managerPage, tag).expectVersionLoaded();
+        await pub.openVersionEntry(`${AO} 1.0`, 'Title & Abstract');
+        await pub.setRichText('titleAbstract-title-control-en', 'Tidal Patterns Draft');
+        await pub.save();
+        let windowRead = false;
+        await publishShownVersion(managerPage, pub, {
+            details: async (panel) => {
+                await expect(panel.locator('select[name="versionStage"] option:checked')).toHaveText(`${AO} (AO)`);
+                await expect(panel.getByRole('radio', {name: 'Assign To Current/Back Issue'})).toBeChecked();
+                await expect(panel.locator('select[name="issueId"] option:checked')).toHaveText('Vol. 1 No. 1 (2026)');
+                windowRead = true;
+            },
+        });
+        expect(windowRead, '"Review Publishing Details" opened').toBe(true);
+        const original = `${today} (${AO} 1.0)`;
+        await landing.goto(submissionId);
+        await expect(landing.title()).toHaveText('Tidal Patterns Revised');
+        await expect(landing.versionEntries()).toHaveText([`${today} (Version of Record 1.1)`, older, original]);
+        await expect(landing.versionEntries().nth(0).getByRole('link')).toHaveCount(0);
+        await landing.versionLink(original).click();
+        await expect(page).toHaveURL(addressPattern(article, '/version/\\d+'));
+        await expect(landing.notices()).toHaveText([TEXT.outdated(today)]);
+        await expect(landing.title()).toHaveText('Tidal Patterns Draft');
 
         // Control: the article's address carries no notice; the older
         // page's, read the same way, carried one (Rule 5).
@@ -817,12 +916,21 @@ test.describe('article landing page and reading', () => {
             issues: [{...ISSUE_2026, published: true}, FUTURE_ISSUE_2026],
             extra: [user(spare, 'Xena', 'Spare', ['author']), user(reader, 'Rhea', 'Reader', ['reader'])],
         });
-        const [{submissionId}, control, reefNotes, reefSurvey, harbour] = await Promise.all([
+        const [{submissionId}, kestrel, control, reefNotes, reefSurvey, harbour] = await Promise.all([
             ojsApi.createSubmission({
                 tag,
                 context: tag,
                 submitter: author,
                 title: 'Tidal Patterns in Coastal Waters',
+                published: true,
+                issue: ISSUE_2026,
+            }),
+            ojsApi.createSubmission({
+                tag: `${tag}k`,
+                context: tag,
+                submitter: author,
+                title: KESTREL_TITLE,
+                subtitle: 'A field study',
                 published: true,
                 issue: ISSUE_2026,
             }),
@@ -900,6 +1008,18 @@ test.describe('article landing page and reading', () => {
         await landing.openFormats();
         const ris = await landing.downloadCitation('Endnote/Zotero/Mendeley (RIS)');
         expect(ris.name).toBe('Tidal+Patterns+in+Coastal+Waters.ris');
+
+        // A long title with a subtitle: the "BibTeX" file is named after the
+        // title's first 60 characters, cut inside "Their", with no word of
+        // the subtitle the page shows (Rule 15b).
+        await landing.goto(kestrel.submissionId);
+        await expect(landing.title()).toHaveText(KESTREL_TITLE);
+        await expect(landing.subtitle()).toHaveText('A field study');
+        await landing.openFormats();
+        const longBib = await landing.downloadCitation('BibTeX');
+        expect(longBib.name).toBe('Kestrel+Migration+Corridors+along+the+Northern+Ridge+and+The.bib');
+        await landing.goto(submissionId);
+        await expect(landing.title()).toHaveText('Tidal Patterns in Coastal Waters');
 
         // An article outside a published issue: on "Reef Notes" (no issue)
         // and "Reef Survey" (published into an unpublished issue) "IEEE"
@@ -1244,5 +1364,56 @@ test.describe('article landing page and reading', () => {
 
         // Control: the English address again reads English (Rule 21).
         await readEnglish();
+    });
+
+    test('S11: a wrong society address in the Publication Facts settings', async ({asUser, ojsApi}, testInfo) => {
+        test.setTimeout(180_000);
+        const tag = makeTag('s11', testInfo);
+        const {manager} = await seedJournal(ojsApi, tag, {plugins: {pflplugin: {enabled: true}}});
+        const managerPage = await (await asUser(manager)).newPage();
+        const settings = new PublicationFactsSettings(managerPage, tag);
+        const INVALID_URL = 'Please enter a valid URL.';
+
+        // A society "URL" that is no web address: "OK" leaves the window
+        // open with the message under "URL", every value typed still there
+        // (Fields, the Publication Facts settings window).
+        await settings.openPlugins();
+        await settings.openSettings();
+        await expect(settings.societyBox()).toHaveValue('');
+        await expect(settings.societyUrlBox()).toHaveValue('');
+        await expect(settings.scholarBox()).not.toBeChecked();
+        await expect(settings.societyUrlError()).toHaveCount(0);
+        await settings.societyBox().fill('Coastal Society');
+        await settings.societyUrlBox().fill('not a url');
+        await settings.scholarBox().check();
+        await settings.pressOkRefused();
+        await expect(settings.societyUrlError()).toHaveText(INVALID_URL);
+        await expect(settings.societyBox()).toHaveValue('Coastal Society');
+        await expect(settings.societyUrlBox()).toHaveValue('not a url');
+        await expect(settings.scholarBox()).toBeChecked();
+
+        // The corrected "OK": the window closes, the notice shows, and the
+        // window opened again holds what was saved (Fields, the same).
+        const expectStored = async () => {
+            await settings.openSettings();
+            await expect(settings.societyBox()).toHaveValue('Coastal Society');
+            await expect(settings.societyUrlBox()).toHaveValue('https://example.org/society');
+            await expect(settings.scholarBox()).toBeChecked();
+        };
+        await settings.societyUrlBox().fill('https://example.org/society');
+        const saved = await settings.noticeDuring(TEXT.saved, () => settings.save());
+        expect(saved.ok()).toBe(true);
+        await expectStored();
+
+        // Control: another refused "OK", then "Cancel": the window opened
+        // again shows that nothing of it was saved (Fields, the same).
+        await settings.societyBox().fill('Reef Society');
+        await settings.societyUrlBox().fill('not a url');
+        await settings.pressOkRefused();
+        await expect(settings.societyUrlError()).toHaveText(INVALID_URL);
+        await expect(settings.societyBox()).toHaveValue('Reef Society');
+        await settings.cancelControl().click();
+        await settings.expectClosed();
+        await expectStored();
     });
 });

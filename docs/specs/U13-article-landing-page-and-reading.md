@@ -844,9 +844,12 @@ mail catcher's address and tooling recipe are in the footnote. <sup>s</sup>
    study", the keywords "tide" and "current", an abstract, the plain
    language summary "How tides move along a coast.", a cover image, the
    category "Engineering" (a subcategory of "Applied Science"), on a
-   journal the article number "e42", the two references "Smith, J.
-   (2020). Ridge data. https://example.org/ridge." and "Jones, K. (2021).
-   Coastal survey.", and a galley "PDF" with no URL Path; and "Harbour
+   journal the article number "e42", the five references "Smith, J.
+   (2020). Ridge data. https://example.org/ridge.", "Jones, K. (2021).
+   Coastal survey.", "Reed, L. (2019). Tide tables.
+   ftp://files.example.org/tides.csv", "Moss, P. (2018). Reef survey.
+   www.example.org" and "Dunn, R. (2017). Kelp forests.
+   doi:10.1234/abc", and a galley "PDF" with no URL Path; and "Harbour
    Notes", in no issue, with only a title, one contributor and an
    abstract.
 
@@ -865,10 +868,17 @@ mail catcher's address and tooling recipe are in the footnote. <sup>s</sup>
      Summary" with "How tides move along a coast." (Fields, the landing
      page; Rules 6, 9).
    - **"References"**: further down, a section headed "References" lists
-     "Smith, J. (2020). Ridge data. https://example.org/ridge." and
-     "Jones, K. (2021). Coastal survey." as two paragraphs, in that
-     order. "https://example.org/ridge" is a link that opens in a new
-     tab, and the final "." is not part of it (Rule 18).
+     "Smith, J. (2020). Ridge data. https://example.org/ridge.",
+     "Jones, K. (2021). Coastal survey." and the three others as five
+     paragraphs, in the order given above. "https://example.org/ridge"
+     is a link that opens in a new tab, and the final "." is not part of
+     it (Rule 18).
+   - **Which addresses in "References" are links**: in the third
+     reference "ftp://files.example.org/tides.csv" is a link to that
+     address: rest the pointer on it and the browser shows the address.
+     Do not press it, since browsers no longer open "ftp://" addresses.
+     In the last two, "www.example.org" and "doi:10.1234/abc" are plain
+     text, not links (Rule 18).
    - **The side column**: top to bottom it shows the cover image, the
      galley link "PDF", "Published" ("Posted" on a preprint server) over
      a date, and "Versions" with one entry, "{that date} (Version of
@@ -944,8 +954,11 @@ mail catcher's address and tooling recipe are in the footnote. <sup>s</sup>
      "preprint.html" and the browser stays on the preprint's page
      ([OPS4](#ops4)) (Fields, the HTML reader page; Rule 11).
    - **The XML galley** {OJS}: press "XML": the eLife Lens reader opens
-     and lays out the article of "article.xml", its text showing
-     ([OJS9](#ojs9)) (Rule 11).
+     and lays out the article of "article.xml", its text showing at the
+     left ([OJS9](#ojs9)) and the tabs "Contents" and "Info" at the
+     right. The reader fills the window: it shows neither the journal's
+     header nor a return arrow nor a "Download". Press the browser's
+     Back button: the article's page opens again (Rule 11).
    - **A file with no reader**: press "Data": "notes.md"
      ("not-an-image.txt") downloads, and the browser stays on the
      article's page (Rule 11).
@@ -967,10 +980,11 @@ mail catcher's address and tooling recipe are in the footnote. <sup>s</sup>
 
 3. **An older version beside the current one**
 
-   Given: a visitor, signed out, on a scratch journal (preprint server)
-   with "Citation Style Language" on, and an article published twice,
-   both times today ({today} below): its first version, titled "Tidal
-   Patterns", on a journal in the published issue "Vol. 1 No. 1
+   Given: a visitor, signed out, and the Journal Manager, in a second
+   browser, on a scratch journal (preprint server) with "Citation Style
+   Language" on, and an article published twice, both times today
+   ({today} below): its first version, titled "Tidal Patterns", on a
+   journal in the published issue "Vol. 1 No. 1
    (2026)", and its current version, titled "Tidal Patterns Revised";
    each version carries a galley "PDF" (the file "article.pdf";
    "preprint.pdf" on a preprint server), with no URL Path, a galley
@@ -981,8 +995,7 @@ mail catcher's address and tooling recipe are in the footnote. <sup>s</sup>
    - **The current version's page**: open the article's address: the
      page is headed "Tidal Patterns Revised", and under "Published"
      ("Posted") reads "{today} — Updated on {today}". "Versions" lists
-     two entries, the newest first: the current version's as plain
-     text, then "{today} (Version of Record 1.0)" ("Author's Original 1.0"
+     two entries, the current version's first, as plain text, then "{today} (Version of Record 1.0)" ("Author's Original 1.0"
      on a preprint server) as a link. On a preprint server the label
      line above the title reads "Preprint / " followed by the date and
      name of the current version's entry. The "APA" citation under "How
@@ -1025,6 +1038,36 @@ mail catcher's address and tooling recipe are in the footnote. <sup>s</sup>
    - **The home page's summary** {OPS}: on the preprint server's home
      page, the preprint's summary under "Latest preprints" ends its
      details line with " - Versions: 2" (Fields, the article summary).
+   - **Version 1.0 unpublished, then published again**: the Journal
+     Manager opens the article's workflow, opens "Version of Record 1.0"
+     there ("Author's Original 1.0" on a preprint server), presses
+     "Unpublish" ("Unpost") and confirms, as
+     [Publish, schedule & versions](U49-publish-schedule-and-versions.md)
+     describes. The visitor types the address the older version's page
+     had, the one with "/version/" and a number: the "404 Not Found"
+     page. The Journal Manager presses "Publish" ("Post") on the same
+     version and confirms, changing nothing on the way. The visitor opens the article's address: the page is still
+     headed "Tidal Patterns Revised", and "Versions" still lists the
+     current version's entry first, as plain text, then "{today}
+     (Version of Record 1.0)" ("Author's Original 1.0") as a link. Press
+     that link: the page opens under "This is an outdated version
+     published on {today}. Read the most recent version.", headed "Tidal
+     Patterns" (Rules 2, 3, 5, 8).
+   - **An "Author's Original" published last** {OJS}: the Journal Manager
+     presses "Create New Version" in the workflow, chooses "Author's
+     Original (AO)" as "Publication Stage", changes the new version's
+     title to "Tidal Patterns Draft" and presses "Publish": "Review
+     Publishing Details" opens with "Assign To Current/Back Issue" and
+     the issue "Vol. 1 No. 1 (2026)" already chosen. The Journal Manager
+     leaves both as they are and confirms, as
+     [Publish, schedule & versions](U49-publish-schedule-and-versions.md)
+     describes. The visitor opens the article's address: the page is
+     still headed "Tidal Patterns Revised". "Versions" lists three
+     entries: the current version's as plain text, then "{today} (Version
+     of Record 1.0)", then "{today} (Author's Original 1.0)". Press the
+     last: the page opens under "This is an outdated version published on
+     {today}. Read the most recent version.", headed "Tidal Patterns
+     Draft" (Rules 2, 5, 8).
    - **Control**: the article's address shows no "This is an outdated
      version…" notice (Rule 5). <sup>s</sup>
 
@@ -1111,8 +1154,10 @@ mail catcher's address and tooling recipe are in the footnote. <sup>s</sup>
    Preprints") with "Citation Style Language" on and its "Settings"
    window never saved, and the article "Tidal Patterns in Coastal
    Waters" published there, on a journal in the published issue "Vol. 1
-   No. 1 (2026)"; on a journal also "Reef Notes", published with no
-   issue, and "Reef Survey", published at once into the unpublished
+   No. 1 (2026)"; published there the same way, "Kestrel Migration
+   Corridors along the Northern Ridge and Their Seasonal Shifts", with
+   the subtitle "A field study"; on a journal also "Reef Notes",
+   published with no issue, and "Reef Survey", published at once into the unpublished
    issue "Vol. 2 No. 1 (2026)"; and "Harbour Currents", submitted and in
    Production, not yet published.
 
@@ -1135,6 +1180,13 @@ mail catcher's address and tooling recipe are in the footnote. <sup>s</sup>
      Citation Formats" and "Endnote/Zotero/Mendeley (RIS)": the file
      "Tidal+Patterns+in+Coastal+Waters.ris" downloads ([A8](#a8))
      (Rule 15b).
+   - **A long title with a subtitle**: the visitor opens "Kestrel
+     Migration Corridors along the Northern Ridge and Their Seasonal
+     Shifts" and presses "More Citation Formats" and "BibTeX": the file
+     "Kestrel+Migration+Corridors+along+the+Northern+Ridge+and+The.bib"
+     downloads, named after the title's first 60 characters, with no word
+     of the subtitle. The visitor then opens "Tidal Patterns in Coastal
+     Waters" again (Rule 15b).
    - **An article outside a published issue** {OJS}: the visitor opens
      "Reef Notes", presses "More Citation Formats" and chooses "IEEE":
      the citation changes in place to another text. Press "More Citation
@@ -1340,6 +1392,34 @@ mail catcher's address and tooling recipe are in the footnote. <sup>s</sup>
       Versions:" part, the preprint having one version posted (Fields,
       the article summary). <sup>s</sup>
 
+11. **A wrong society address in the Publication Facts settings** {OJS}
+
+    Given: the Journal Manager, on a scratch journal with "Publication
+    Facts Label plugin" on and nothing saved yet in its "Settings"
+    window.
+
+    - **A society "URL" that is no web address**: open Settings › Website
+      › "Plugins" › "Installed Plugins" and press the "Publication Facts
+      Label plugin" row's "Settings": the window opens; the warning at
+      its top is not part of this check ([OJS2](#ojs2)). Under "Journal
+      Information" type "Coastal Society" in "Society name or acronym"
+      and "not a url" in "URL", tick "Google Scholar" and press "OK": the
+      window stays open with "Please enter a valid URL." under the "URL"
+      box. "Coastal Society" and "not a url" still stand in their boxes,
+      and "Google Scholar" is still ticked (Fields, the Publication Facts
+      settings window).
+    - **The corrected "OK"**: type "https://example.org/society" in place
+      of "not a url" and press "OK": the window closes and "Your changes
+      have been saved." shows. Press "Settings" again: the window holds
+      "Coastal Society" and "https://example.org/society", and "Google
+      Scholar" is ticked (Fields, the Publication Facts settings window).
+    - **Control**: in the same window type "Reef Society" in "Society name
+      or acronym" and "not a url" in "URL" and press "OK": "Please enter
+      a valid URL." shows again. Press "Cancel", then "Settings": the
+      window holds "Coastal Society" and "https://example.org/society",
+      the refused "OK" having saved nothing (Fields, the Publication
+      Facts settings window). <sup>s</sup>
+
 ## Coverage
 
 Left out of the scenarios above, by reason:
@@ -1469,29 +1549,6 @@ Left out of the scenarios above, by reason:
     written once A13 is fixed: a new version's "PDF" (and, on a journal,
     "HTML") pressed on its preview opening the reader with no outdated
     notice, while an older published version's reader keeps it [incidental 2026-10-02]
-  - an article whose 1.0 is unpublished and published again after 1.1:
-    its address still showing 1.1, "Versions" listing 1.1 above 1.0, and
-    1.0's own address opening under the outdated notice (Rules 2, 5, 8)
-    [incidental 2026-12-31]
-  - an "Author's Original 1.0" published after a "Version of Record 1.0"
-    {OJS}: the article's address still showing the Version of Record, and
-    the Author's Original's own address opening under the outdated notice
-    (Rules 2, 5) [incidental 2026-12-31]
-  - the Lens reader an XML galley opens {OJS}: "Contents" and "Info"
-    showing, no journal header and no "Download", and the browser's Back
-    button returning to the article's page (Rule 11; scenario 2 opens the
-    galley) [incidental 2026-12-31]
-  - the "BibTeX" citation downloaded from an article with a subtitle and
-    an English title, without accents, longer than 60 characters: the
-    file named after the title's first 60 characters, each space written
-    "+", ending ".bib", with no word of the subtitle (Rule 15b)
-    [incidental 2026-12-31]
-  - references holding "www.example.org", "doi:10.1234/abc" and an
-    "ftp://" address: the last alone a link (Rule 18) [incidental 2026-12-31]
-  - a society "URL" that is no web address refused in the "Publication
-    Facts Label plugin" settings window {OJS}, every value typed in the
-    window still there and saved by the corrected "OK" (Fields, the
-    settings window) [incidental 2026-12-31]
 - **Rarely met**:
   - a galley whose component was made a dependent one after the galley
     was built, which the page no longer lists (Rule 10; Settings
@@ -1515,9 +1572,10 @@ Left out of the scenarios above, by reason:
   - the current version at its own version address, the same page as
     the article's address; no link on the page carries the current
     version's id (Rules 2, 8)
-  - the "Publication Facts Label plugin" settings window {OJS}: the
-    society, the start date and the indexes (Fields, the settings
-    window; Settings bullet 7)
+  - the "Start Date" and the indexes saved in the "Publication Facts
+    Label plugin" settings window {OJS}: the same window and "OK"
+    scenario 11 saves the society and "Google Scholar" with (Fields, the
+    settings window; Settings bullet 7)
   - "Usage statistics display options" set to "Use line type of the
     chart for usage statistics display.": the "Downloads" section with a
     line chart; scenario 7 reads the bar chart (Settings bullet 6;
@@ -3722,7 +3780,8 @@ issue); scenario 1 signed
 out, submitter `author.alex`, its first article with OJS
 `section: 'ART'`, `issue: {volume: 1, number: 2, year: 2014}` and `categories: ['eng']`
 (the leaf path; the seed refuses the full path) and its "PDF" with no
-`urlPath`, its old supplementary-file addresses typed on OJS alone
+`urlPath`, its five references a `citationsRaw` list (the lookup is off
+on `publicknowledge`), its old supplementary-file addresses typed on OJS alone
 (`…/article/downloadSuppFile/{id}/{galley id}`, then
 `…/article/downloadSuppFile/{id}`), its second with no `issue` (an article in no
 issue); scenario 4 with the ready accounts `manager.maya`, `author.alex`
@@ -3749,12 +3808,22 @@ answer, its second version
 made on screen as `manager`, since no key makes one ("Create New
 Version", the title changed on "Title & Abstract", then "Publish":
 [Publish, schedule & versions](U49-publish-schedule-and-versions.md),
-scenarios 4 and 5); scenario 5 with `context.enabled: false` for the
+scenarios 4 and 5), and its last two bullets driven on screen as
+`manager` too: "Unpublish" ("Unpost") and "Publish" ("Post") on the
+first version (that spec's scenarios 3 and 10), and on OJS a third
+version made with the stage "Author's Original (AO)" (its scenario 6),
+retitled and published into the issue it copied, "Assign To
+Current/Back Issue" with "Vol. 1 No. 1 (2026)" left as it arrives (that
+spec's Rule 3b);
+scenario 5 with `context.enabled: false` for the
 first context and `restrictSiteAccess: true` ("Users must be
 registered…") for the second; scenario 6 with `context.name` "Coastal
 Review" ("Coastal Preprints") and the same `plugins` entry, the
 visitor's steps read against the mail catcher (Mailpit,
-`http://127.0.0.1:8025`) scoped by the context's addresses; on OJS
+`http://127.0.0.1:8025`) scoped by the context's addresses, the
+"Kestrel…" article `published: true` with `subtitle: 'A field study'` and
+on OJS the published `issue`, its title 78 characters long and cut
+inside "Their"; on OJS
 also the unpublished issue `{volume: 2, number: 1, year: 2026}` in
 `issues[]`, "Reef Notes" published with no `issue`, and "Reef Survey"
 submitted by a second throwaway account with the author role, not by
@@ -3783,7 +3852,9 @@ English page is read first and the control opens `/en/` again);
 scenario 9 (OJS) with `categories: [{path: 'oceans', title: 'Oceans'}]`,
 the issue's `coverImage`, and
 `themeOptions: {journalContentOrganization: [1, 2, 3]}` (the categories, "Latest Publications" and "Current
-Issue"); scenario 10 (OPS) with the same `categories`. Scenarios 9
+Issue"); scenario 10 (OPS) with the same `categories`; scenario 11 (OJS)
+with `plugins: {pflplugin: {enabled: true}}` and no article, "Google
+Scholar" being the one index box no outside server checks. Scenarios 9
 (OJS) and 10 (OPS) run in each app's serial project: a category page
 lists what the search index holds, which only the queued jobs the test
 runs fill. "Omit author
