@@ -3,8 +3,8 @@
  * @file playwright/tests/U46-galleys.spec.js
  *
  * Galleys — OJS suite, one test per canonical scenario the spec runs on
- * OJS (S1–S3 common; S4 {OJS}; S5 is the press's, in the OMP tree; S6–S8
- * the preprint server's, in the OPS tree).
+ * OJS (S1–S3 and S9 common; S4 {OJS}; S5 is the press's, in the OMP tree;
+ * S6–S8 the preprint server's, in the OPS tree).
  * Spec: docs/specs/U46-galleys.md
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register;
@@ -17,26 +17,26 @@
  *   order it finds on entering ordering mode and moves from there.
  * - A8 🐞: the red notice a refused "URL Path" leaves (S1, S2) is never
  *   read as the contract.
- * - A4, A6, OJS1: not on these scenarios' paths (S3 deletes the new
- *   version's copy, never the published galley, and changes no file
- *   there). A9: the 3.5 line's. OJS2, OJS3: not on these scenarios'
- *   paths. OPS1–OPS3: the preprint server's, in that tree.
+ * - A21 of U09 🐞: S2 presses the shaded page only once the caret has left
+ *   the changed box.
+ * - A6, A10–A13, OJS4, OJS5: not on these scenarios' paths. OPS1–OPS3: the
+ *   preprint server's, in that tree.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only. S1 runs on publicknowledge on its own scratch submission
- * (`manager.maya`, submitter `author.alex`); S2–S4 run on scratch journals
- * with throwaway accounts (the username twice as password), as footnote s
- * says: `context.supportedSubmissionLocales` (S2, S3), the submission's
- * `galleys[]`, `decisions`, `published` with the journal's `issues[]` (S3)
- * and `participants[]` with `canChangeMetadata` (S4). No key sets a URL
- * Path or makes a second version: S3 types the path and uses "Create New
- * Version" (U49's opener, which waits for the version to load).
+ * (`manager.maya`, submitter `author.alex`); S2–S4 and S9 run on scratch
+ * journals with throwaway accounts (the username twice as password), as
+ * footnote s says: `context.supportedSubmissionLocales` (S2, S3), the
+ * submission's `galleys[]`, `decisions`, `published` with the journal's
+ * `issues[]` (S3) and `participants[]` with `canChangeMetadata` (S4, S9).
+ * No key sets a URL Path or makes a second version: S3 types the path and
+ * uses "Create New Version". S3's "replacement.html" is written here.
  *
  * Every absence is read settled and paired with a positive control taken
- * the same way (M4, M6); S2's mailbox silence is bounded by a "Notify" the
- * test sends to a spare account of its own journal (A8). Browser dialogs
- * are recorded and answered on every page (the window's "The data on this
- * form has changed…" question). Waits are web-first or bounded by the
+ * the same way: a missing button beside one that is there, a plain-text
+ * label beside a linked one, "no email" bounded by the "Notify" S2 sends
+ * itself. The remote galley's link is followed to the address the app
+ * redirects to, a stand-in answering there. Waits are web-first or on the
  * screen's own answer (A5). Everything runs in the parallel `ojs` project.
  */
 const path = require('path');
@@ -48,10 +48,12 @@ const {
     GALLEYS_TEXT: TEXT,
     GalleyManager,
     galleyUploadWizard,
+    followRemoteGalley,
     readerGalleyLinks,
 } = require('../../../../shared/playwright/pages/GalleysPages.js');
-const {PublicationScreen} = require('../pages/PublicationMetadataPages.js');
-const {PublishScreen} = require('../pages/PublishSchedulePages.js');
+const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmissionsPage.js');
+const {ParticipantsPanel} = require('../../../../shared/playwright/pages/StageParticipantsPages.js');
+const {GalleyReaderPage} = require('../../../../shared/playwright/pages/ArticleLandingPages.js');
 
 const JOURNAL = 'publicknowledge';
 const MANAGER = 'manager.maya';
@@ -60,11 +62,19 @@ const COMPONENT = 'Article Text';
 const ENGLISH = 'English';
 const FRENCH = 'French (Canada)';
 const REMOTE_URL = 'https://example.org/paper';
-const NOTIFY_SUBJECT = 'Discussion (Submission)';
+const DISCUSSION_TEMPLATE = 'Discussion (Submission)';
 const FILES = path.join(__dirname, '..', 'fixtures', 'files');
 const ARTICLE_PDF = path.join(FILES, 'article.pdf');
 const REPLACEMENT_PDF = path.join(FILES, 'replacement.pdf');
-const MENU_FULL = ['Edit', 'Change File', 'More Information', 'Delete'];
+/** S3's second HTML file, whose text is headed "Replaced article". */
+const REPLACEMENT_HTML = {
+    name: 'replacement.html',
+    mimeType: 'text/html',
+    buffer: Buffer.from(
+        '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Replaced article</title>\n</head>\n<body>\n<h1>Replaced article</h1>\n<p>The corrected text.</p>\n</body>\n</html>\n'
+    ),
+};
+const MENU_FULL = ['Edit', 'Change File', 'Delete'];
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + worker. */
 function makeTag(scenario, testInfo) {
@@ -100,6 +110,30 @@ async function pageAs(asUser, username, contextPath) {
     return {page, frame, galleys: new GalleyManager(page, frame), dialogs: recordBrowserDialogs(page)};
 }
 
+/** The account's "View" on My Submissions, then "Galleys" in the side menu. */
+async function openFromMySubmissions({page, frame, galleys}, contextPath, tag, submissionId) {
+    const mine = new MySubmissionsPage(page, contextPath);
+    await mine.goto();
+    await frame.openFromRow(await mine.findRowByTag(tag), submissionId);
+    await galleys.openPage();
+}
+
+/** "Order", "Add galley" and the row's full menu: the whole set (Actors row 2). */
+async function expectManages(galleys, label) {
+    await galleys.expectLabels([label]);
+    await expect(galleys.orderButton()).toHaveCount(1);
+    await expect(galleys.addButton()).toHaveCount(1);
+    expect(await galleys.menuOffers(label)).toEqual(MENU_FULL);
+}
+
+/** The list alone: the row, and no "Order", no "Add galley", no "…" (Actors row 2). */
+async function expectListAlone(galleys, label) {
+    await galleys.expectLabels([label]);
+    await expect(galleys.orderButton()).toHaveCount(0);
+    await expect(galleys.addButton()).toHaveCount(0);
+    await expect(galleys.rowButtons(label)).toHaveCount(0);
+}
+
 /** A signed-out reader page (an explicit empty state, patterns.md lesson 8). */
 async function readerPage(browser, baseURL) {
     const context = await browser.newContext({baseURL, storageState: {cookies: [], origins: []}});
@@ -110,6 +144,15 @@ async function readerPage(browser, baseURL) {
 async function openArticle(page, contextPath, submissionId) {
     await page.goto(`/index.php/${contextPath}/article/view/${submissionId}`);
     await expect(readerGalleyLinks(page).first()).toBeVisible({timeout: 30_000});
+}
+
+/** The reader presses the article's "HTML" link: the galley's text opens, headed `heading`. */
+async function expectReaderHtml(page, contextPath, submissionId, heading) {
+    await openArticle(page, contextPath, submissionId);
+    await readerGalleyLinks(page).filter({hasText: `HTML (${FRENCH})`}).click();
+    const reader = new GalleyReaderPage(page);
+    await reader.expectLoaded();
+    await expect(reader.htmlFrame().getByRole('heading', {level: 1})).toHaveText(heading, {timeout: 30_000});
 }
 
 /**
@@ -136,7 +179,7 @@ test.describe('galleys', () => {
 
         // An empty page, the article still in Review: the heading, "No
         // Items", "Add galley" and no "Order" (Fields; Rule 12).
-        await galleys.open(submission.submissionId, submission.publicationId);
+        await galleys.open(submission.submissionId);
         await expect(frame.heading()).toHaveText('Publication: Galleys');
         await expect(galleys.tableLabel()).toBeVisible();
         await expect(galleys.noItems()).toHaveText(TEXT.noItems);
@@ -214,12 +257,13 @@ test.describe('galleys', () => {
         await expect(galleys.languageCell('PDF')).toHaveText(ENGLISH);
         expect(await galleys.downloadedName('PDF')).toBe('article.pdf');
 
-        // The row menu (Fields, More Actions; Actors rows 2 and 4).
+        // The row menu: "Edit", "Change File", "Delete" and nothing else, no
+        // "More Information" (Fields, More Actions; Actors rows 2 and 4).
         expect(await galleys.menuOffers('PDF')).toEqual(MENU_FULL);
 
-        // A galley left without a file: plain-text label, no "More
-        // Information"; its "Change File" asks for the component again
-        // (Rule 2b). The "PDF" row, read the same way, is the control.
+        // A galley left without a file: plain-text label, the full menu;
+        // its "Change File" asks for the component again (Rule 2b). The
+        // "PDF" row's link, read the same way, is the control.
         win = await galleys.openCreate();
         await win.type(win.labelBox(), 'HTML');
         await win.save();
@@ -228,7 +272,7 @@ test.describe('galleys', () => {
         await expect(galleys.row('HTML')).toBeVisible();
         await expect(galleys.nameLink('PDF')).toBeVisible();
         await expect(galleys.nameLink('HTML')).toHaveCount(0);
-        expect(await galleys.menuOffers('HTML')).toEqual(['Edit', 'Change File', 'Delete']);
+        expect(await galleys.menuOffers('HTML')).toEqual(MENU_FULL);
         const reopened = await galleys.openChangeFile('HTML');
         await expect(reopened.componentSelect()).toBeVisible();
         await galleys.cancelWizard();
@@ -256,7 +300,7 @@ test.describe('galleys', () => {
         await win.type(win.labelBox(), 'Remote');
         await win.setRemote(true);
         await win.type(win.remoteUrlBox(), REMOTE_URL);
-        await win.save();
+        await win.saveIntoList();
         await expect(galleys.row('Remote')).toBeVisible({timeout: 30_000});
         await expect(galleyUploadWizard(page).dialog()).toHaveCount(0);
         await expect(galleys.rows()).toHaveCount(3);
@@ -270,7 +314,27 @@ test.describe('galleys', () => {
         await expect(madeLocal.componentSelect()).toBeVisible();
         await galleys.cancelWizard();
         await expect(galleys.row('Remote')).toBeVisible();
-        expect(await galleys.menuOffers('Remote')).toEqual(['Edit', 'Change File', 'Delete']);
+        expect(await galleys.menuOffers('Remote')).toEqual(MENU_FULL);
+
+        // The box ticked, the address left empty: "Save" opens the wizard at
+        // its first step; after its "Cancel" the row "Data" is plain text
+        // with the full menu, and its "Edit" shows the box unticked (Rules
+        // 2b, 4c, 6c).
+        win = await galleys.openCreate();
+        await win.type(win.labelBox(), 'Data');
+        await win.setRemote(true);
+        await expect(win.remoteUrlBox()).toHaveValue('');
+        const askedForData = await win.saveIntoWizard();
+        await expect(askedForData.componentSelect()).toBeVisible();
+        await galleys.cancelWizard();
+        await expect(galleys.row('Data')).toBeVisible();
+        await expect(galleys.nameLink('PDF')).toBeVisible();
+        await expect(galleys.nameLink('Data')).toHaveCount(0);
+        expect(await galleys.menuOffers('Data')).toEqual(MENU_FULL);
+        win = await galleys.openEdit('Data');
+        await expect(win.labelBox()).toHaveValue('Data');
+        await expect(win.remoteBox()).not.toBeChecked();
+        await win.cancel();
 
         // A galley with a file made remote, then local again: "PDF"'s
         // "Edit" with the box ticked and an address › "Save" closes the
@@ -287,20 +351,20 @@ test.describe('galleys', () => {
         await expect(win.remoteBox()).not.toBeChecked();
         await win.setRemote(true);
         await win.type(win.remoteUrlBox(), REMOTE_URL);
-        await win.save();
+        await win.saveIntoList();
         await expect(galleys.row('PDF')).toBeVisible({timeout: 30_000});
         await expect(galleys.nameLink('PDF')).toHaveCount(0, {timeout: 30_000});
         await expect(galleyUploadWizard(page).dialog()).toHaveCount(0);
-        await expect(galleys.rows()).toHaveCount(3);
+        await expect(galleys.rows()).toHaveCount(4);
         expect(await galleys.menuOffers('PDF')).toEqual(['Edit', 'Delete']);
         win = await galleys.openEdit('PDF');
         await expect(win.remoteBox()).toBeChecked();
         await expect(win.remoteUrlBox()).toHaveValue(REMOTE_URL);
         await win.setRemote(false);
-        await win.save();
+        await win.saveIntoList();
         await expect(galleys.nameLink('PDF')).toBeVisible({timeout: 30_000});
         await expect(galleyUploadWizard(page).dialog()).toHaveCount(0);
-        await expect(galleys.rows()).toHaveCount(3);
+        await expect(galleys.rows()).toHaveCount(4);
         expect(await galleys.downloadedName('PDF')).toBe('article.pdf');
         expect(await galleys.menuOffers('PDF')).toEqual(MENU_FULL);
 
@@ -339,7 +403,7 @@ test.describe('galleys', () => {
 
         // The "Language" list with a second submission language (Fields,
         // Language; Settings bullet 3).
-        await galleys.open(submission.submissionId, submission.publicationId);
+        await galleys.open(submission.submissionId);
         let win = await galleys.openEdit('PDF');
         await expect(win.labelBox()).toHaveValue('PDF');
         await expect(win.selectedLocale()).toHaveText(ENGLISH);
@@ -361,6 +425,30 @@ test.describe('galleys', () => {
         await expect(galleys.row('PDF')).toBeVisible();
         await expect(galleys.row('PDF draft')).toHaveCount(0);
 
+        // Escape, and a press beside the window: with the caret still in the
+        // changed box Escape leaves the window and asks nothing; the heading
+        // pressed first, it asks, and "Cancel" keeps the window; the shaded
+        // page asks again, and "OK" closes it, "PDF" as it was (Rules 6a, 6d).
+        win = await galleys.openEdit('PDF');
+        await win.labelBox().fill('PDF draft');
+        await expect(win.labelBox()).toBeFocused();
+        const askedByNow = dialogs.messages.length;
+        await win.pressEscape();
+        await expect(win.labelBox()).toHaveValue('PDF draft');
+        await win.pressHeading();
+        await expect(win.labelBox()).not.toBeFocused();
+        expect(dialogs.messages.slice(askedByNow), 'Escape with the caret in the box asks nothing').toEqual([]);
+        dialogs.answerNext('dismiss');
+        await win.pressEscape();
+        await expect.poll(() => dialogs.messages.slice(askedByNow)).toEqual([TEXT.formChanged]);
+        await expect(win.dialog()).toBeVisible();
+        await expect(win.labelBox()).toHaveValue('PDF draft');
+        await win.pressBeside();
+        await win.expectClosed();
+        expect(dialogs.messages.slice(askedByNow)).toEqual([TEXT.formChanged, TEXT.formChanged]);
+        await expect(galleys.row('PDF')).toBeVisible();
+        await expect(galleys.row('PDF draft')).toHaveCount(0);
+
         // Edit and save: no upload wizard, and the row reads "PDF2" and
         // "French (Canada)" at once, with no notice (Rules 6, 6c). The list
         // refreshes only once no wizard is taken, so the wizard is read
@@ -368,7 +456,7 @@ test.describe('galleys', () => {
         win = await galleys.openEdit('PDF');
         await win.type(win.labelBox(), 'PDF2');
         await win.chooseLocale(FRENCH);
-        await win.save();
+        await win.saveIntoList();
         await expect(galleys.languageCell('PDF2')).toHaveText(FRENCH);
         await expect(galleys.row('PDF')).toHaveCount(0);
         await expect(galleyUploadWizard(page).dialog()).toHaveCount(0);
@@ -378,7 +466,7 @@ test.describe('galleys', () => {
         // and keeps the window; "pdf_v1.x" saves (Rule 5).
         win = await galleys.openEdit('PDF2');
         await win.type(win.urlPathBox(), 'pdf');
-        await win.save();
+        await win.saveIntoList();
         win = await galleys.openEdit('HTML');
         for (const [value, message] of [
             ['123', TEXT.urlPathNumber],
@@ -391,7 +479,7 @@ test.describe('galleys', () => {
             await expect(win.form()).not.toContainText(TEXT.urlPathHelp);
         }
         await win.type(win.urlPathBox(), 'pdf_v1.x');
-        await win.save();
+        await win.saveIntoList();
 
         // Ordering mode: "Save Order", arrows in place of "…", no
         // "Cancel", "Add galley" still below; the first row's up arrow and
@@ -412,28 +500,28 @@ test.describe('galleys', () => {
         await expect(galleys.addButton()).toBeVisible();
         await galleys.upArrow(before[0]).click();
         await galleys.downArrow(before[1]).click();
-        await galleys.expectLabels(before);
+        await galleys.expectOrder(before);
 
         // Leaving without saving: the swap is gone after "Title & Abstract"
         // and back (Rule 8c). The swap itself is the control.
         await galleys.downArrow(before[0]).click();
-        await galleys.expectLabels(swapped);
+        await galleys.expectOrder(swapped);
         await frame.selectPage('Title & Abstract');
         await frame.selectPage('Galleys');
-        await galleys.expectLabels(before);
+        await galleys.expectOrder(before);
 
         // "Save Order": back to "Order" and the "…" buttons; the order
         // holds after a reload (Rule 8b).
         await galleys.startOrdering();
         await galleys.downArrow(before[0]).click();
-        await galleys.expectLabels(swapped);
+        await galleys.expectOrder(swapped);
         await galleys.saveOrder();
         await expect(galleys.saveOrderButton()).toHaveCount(0);
         for (const label of before) {
             await expect(galleys.menuButton(label)).toBeVisible();
         }
         await galleys.reload();
-        await galleys.expectLabels(swapped);
+        await galleys.expectOrder(swapped);
 
         // "Delete", then "Cancel": the dialog's title, question and
         // buttons; the row stays (Rule 9).
@@ -462,16 +550,18 @@ test.describe('galleys', () => {
 
         // No email about any of it: bounded by the one mail the test sends
         // itself the same way, a "Notify" to the spare (Side effects; A8).
-        const notify = new PublicationScreen(page, tag);
-        await notify.gotoWorkflow(control.submissionId);
-        await notify.openStage('Submission');
-        await notify.notifyParticipant('Xena Spare', `<p>Control ${tag}</p>`);
-        const afterControl = {to: mailOf(spare), subject: NOTIFY_SUBJECT, contains: `Control ${tag}`};
+        const participants = new ParticipantsPanel(page, tag);
+        await participants.goto(control.submissionId, {menuKey: 'workflow_1'});
+        const notify = await participants.openNotify('Xena Spare');
+        await notify.chooseTemplate(DISCUSSION_TEMPLATE);
+        await notify.typeMessage(`Control ${tag}`);
+        await notify.send();
+        const afterControl = {to: mailOf(spare), contains: `Control ${tag}`};
         await pkpMail.expectNone({to: mailOf(author), afterControl});
         await pkpMail.expectNone({to: mailOf(manager), afterControl});
 
         // Control: "PDF2" still downloads "article.pdf" (Rule 9).
-        await galleys.open(submission.submissionId, submission.publicationId);
+        await galleys.open(submission.submissionId);
         expect(await galleys.downloadedName('PDF2')).toBe('article.pdf');
     });
 
@@ -495,16 +585,24 @@ test.describe('galleys', () => {
             published: true,
             issue: {volume: 1, number: 1, year: 2026},
         });
-        const {page, galleys} = await pageAs(asUser, manager, tag);
+        const {frame, galleys} = await pageAs(asUser, manager, tag);
         const reader = await readerPage(browser, baseURL);
 
         // The published version's page: "Order", "Add galley" and the full
         // menu on "PDF" (Rule 10).
-        await galleys.open(submission.submissionId, submission.publicationId);
+        await galleys.open(submission.submissionId);
         await expect(galleys.rows()).toHaveCount(3);
         await expect(galleys.orderButton()).toBeVisible();
         await expect(galleys.addButton()).toBeVisible();
         expect(await galleys.menuOffers('PDF')).toEqual(MENU_FULL);
+
+        // No new dependent files on a published version: the "HTML" window's
+        // "Dependent Files" list has no "Upload File" (Rule 10; Fields).
+        // Version 2's window below, read the same way, is the control.
+        let win = await galleys.openEdit('HTML');
+        await win.expectDependentFiles();
+        await expect(win.dependentUploadLink()).toHaveCount(0);
+        await win.cancel();
 
         // The remote galley: plain-text label, and a menu of "Edit" and
         // "Delete" alone ("PDF" the control); its "Edit" holds the ticked box and the
@@ -513,7 +611,7 @@ test.describe('galleys', () => {
         await expect(galleys.nameLink('PDF')).toBeVisible();
         await expect(galleys.nameLink('Remote')).toHaveCount(0);
         expect(await galleys.menuOffers('Remote')).toEqual(['Edit', 'Delete']);
-        let win = await galleys.openEdit('Remote');
+        win = await galleys.openEdit('Remote');
         await expect(win.remoteBox()).toBeChecked();
         await expect(win.remoteUrlBox()).toHaveValue(REMOTE_URL);
         await expect(win.urlPathBox()).toBeHidden();
@@ -532,11 +630,11 @@ test.describe('galleys', () => {
         // A URL Path and an order on the published version (Rules 8b, 10).
         win = await galleys.openEdit('PDF');
         await win.type(win.urlPathBox(), 'pdf');
-        await win.save();
+        await win.saveIntoList();
         await galleys.startOrdering();
         await galleys.arrange(['Remote', 'PDF', 'HTML']);
         await galleys.saveOrder();
-        await galleys.expectLabels(['Remote', 'PDF', 'HTML']);
+        await galleys.expectOrder(['Remote', 'PDF', 'HTML']);
 
         // The reader's page: the links in that order, the French galley's
         // language in brackets; "PDF" ends in its path, "HTML" in a number;
@@ -545,52 +643,78 @@ test.describe('galleys', () => {
         await expect(readerGalleyLinks(reader)).toHaveText(['Remote', 'PDF', `HTML (${FRENCH})`]);
         await expect(readerGalleyLinks(reader).nth(1)).toHaveAttribute('href', /\/pdf$/);
         await expect(readerGalleyLinks(reader).nth(2)).toHaveAttribute('href', /\/\d+$/);
-        await reader.context().route('https://example.org/**', (route) =>
-            route.fulfill({status: 200, contentType: 'text/html', body: '<html><body>remote copy</body></html>'})
-        );
-        await readerGalleyLinks(reader).first().click();
-        await expect(reader).toHaveURL(REMOTE_URL);
+        await followRemoteGalley(reader, readerGalleyLinks(reader).first(), REMOTE_URL);
 
         // A change reaches readers at once (Rule 10).
         win = await galleys.openEdit('PDF');
         await win.type(win.labelBox(), 'PDF (corrected)');
-        await win.save();
-        await galleys.expectLabels(['Remote', 'PDF (corrected)', 'HTML']);
+        await win.saveIntoList();
+        await galleys.expectOrder(['Remote', 'PDF (corrected)', 'HTML']);
         await openArticle(reader, tag, submission.submissionId);
         await expect(readerGalleyLinks(reader)).toHaveText(['Remote', 'PDF (corrected)', `HTML (${FRENCH})`]);
 
+        // The HTML galley's file replaced: the reader's text is headed
+        // "Article" before and "Replaced article" after (Rules 3, 10).
+        await expectReaderHtml(reader, tag, submission.submissionId, 'Article');
+        await galleys.openChangeFile('HTML');
+        await galleys.uploadInWizard({file: REPLACEMENT_HTML, name: REPLACEMENT_HTML.name});
+        await expectReaderHtml(reader, tag, submission.submissionId, 'Replaced article');
+
         // The new version's copies: same labels, languages, order, remote
-        // address and URL Path (Rule 11).
-        const publish = new PublishScreen(page, tag);
-        const versionDialog = await publish.openCreateVersionDialog();
-        const newPublicationId = await publish.confirmVersionDialog(versionDialog);
-        await galleys.open(submission.submissionId, newPublicationId);
-        await galleys.expectLabels(['Remote', 'PDF (corrected)', 'HTML']);
+        // address and URL Path, and "Upload File" under "Dependent Files",
+        // version 2 not being published (Rules 10, 11).
+        await expect(frame.publishingControl('Unpublish')).toBeVisible();
+        await frame.createNewVersion();
+        await galleys.openPage();
+        await frame.chooseVersion(2);
+        await galleys.expectOrder(['Remote', 'PDF (corrected)', 'HTML']);
         await expect(galleys.languageCell('Remote')).toHaveText(ENGLISH);
         await expect(galleys.languageCell('PDF (corrected)')).toHaveText(ENGLISH);
         await expect(galleys.languageCell('HTML')).toHaveText(FRENCH);
         win = await galleys.openEdit('Remote');
+        await expect(win.remoteBox()).toBeChecked();
         await expect(win.remoteUrlBox()).toHaveValue(REMOTE_URL);
+        await win.cancel();
+        win = await galleys.openEdit('HTML');
+        await win.expectDependentFiles();
+        await expect(win.dependentUploadLink()).toBeVisible();
         await win.cancel();
         win = await galleys.openEdit('PDF (corrected)');
         await expect(win.urlPathBox()).toHaveValue('pdf');
 
         // Changing the copies: "PDF v2" saves with the path "pdf" the
-        // published galley also has; "Remote" deleted (Rules 5, 11).
+        // published galley also has and takes a new file; "Remote" deleted
+        // (Rules 3, 5, 11).
         await win.type(win.labelBox(), 'PDF v2');
-        await win.save();
+        await win.saveIntoList();
+        await galleys.expectOrder(['Remote', 'PDF v2', 'HTML']);
+        await galleys.openChangeFile('PDF v2');
+        await galleys.uploadInWizard({file: REPLACEMENT_PDF, name: 'replacement.pdf'});
         await expect(galleys.row('PDF v2')).toBeVisible();
-        await galleys.openDelete('Remote');
-        expect((await galleys.confirmDelete()).status()).toBe(200);
-        await galleys.expectLabels(['PDF v2', 'HTML']);
+        expect(await galleys.downloadedName('PDF v2')).toBe('replacement.pdf');
+        await galleys.deleteGalley('Remote');
+        await galleys.expectOrder(['PDF v2', 'HTML']);
 
-        // The earlier version untouched (Rules 1, 11).
-        await galleys.open(submission.submissionId, submission.publicationId);
-        await galleys.expectLabels(['Remote', 'PDF (corrected)', 'HTML']);
+        // The earlier version untouched, its file included (Rules 1, 11).
+        await frame.chooseVersion(1);
+        await galleys.expectOrder(['Remote', 'PDF (corrected)', 'HTML']);
+        expect(await galleys.downloadedName('PDF (corrected)')).toBe('article.pdf');
 
-        // Control: the reader's page as before (Rule 11; Side effects).
+        // The reader's page beside version 2 (Rule 11; Side effects).
         await openArticle(reader, tag, submission.submissionId);
         await expect(readerGalleyLinks(reader)).toHaveText(['Remote', 'PDF (corrected)', `HTML (${FRENCH})`]);
+
+        // The published version's galley deleted: the row and the reader's
+        // link go (Rules 9, 10).
+        await galleys.deleteGalley('HTML');
+        await galleys.expectOrder(['Remote', 'PDF (corrected)']);
+        await openArticle(reader, tag, submission.submissionId);
+        await expect(readerGalleyLinks(reader)).toHaveText(['Remote', 'PDF (corrected)']);
+
+        // Control: version 2 keeps its copies, and "HTML" its file (Rule 11).
+        await frame.chooseVersion(2);
+        await galleys.expectOrder(['PDF v2', 'HTML']);
+        expect(await galleys.downloadedName('HTML')).toBe('replacement.html');
     });
 
     test('S4: the Layout Editor builds, the Author reads', async ({asUser, ojsApi}, testInfo) => {
@@ -608,6 +732,7 @@ test.describe('galleys', () => {
             tag,
             context: tag,
             submitter: author,
+            title: `Galleys ${tag}`,
             decisions: ['sendExternalReview', 'accept', 'sendToProduction'],
             participants: [
                 {username: layoutEditor, role: 'layoutEditor'},
@@ -618,7 +743,7 @@ test.describe('galleys', () => {
         // The Layout Editor: an empty list, then a galley with a file; the
         // row, "Order" and the full menu (Actors row 2; Rule 2).
         const le = await pageAs(asUser, layoutEditor, tag);
-        await le.galleys.open(submission.submissionId, submission.publicationId);
+        await le.galleys.open(submission.submissionId);
         await expect(le.galleys.noItems()).toHaveText(TEXT.noItems);
         await expect(le.galleys.addButton()).toBeVisible();
         await le.galleys.addGalley({label: 'PDF', component: COMPONENT, file: ARTICLE_PDF, name: 'article.pdf'});
@@ -630,29 +755,81 @@ test.describe('galleys', () => {
         // The Section Editor without "Permissions" saves an edit (Actors
         // row 2; OPS1).
         const se = await pageAs(asUser, sectionEditor, tag);
-        await se.galleys.open(submission.submissionId, submission.publicationId);
+        await se.galleys.open(submission.submissionId);
         const win = await se.galleys.openEdit('PDF');
         await win.type(win.labelBox(), 'PDF (final)');
-        await win.save();
+        await win.saveIntoList();
         await se.galleys.expectLabels(['PDF (final)']);
 
         // The Author: the row, its language and its file; no "Order", no
         // "Add galley", no "…" on the row (Actors rows 2–4).
         const au = await pageAs(asUser, author, tag);
-        await au.galleys.openAuthor(submission.submissionId, submission.publicationId);
-        await au.galleys.expectLabels(['PDF (final)']);
+        await openFromMySubmissions(au, tag, tag, submission.submissionId);
+        await expectListAlone(au.galleys, 'PDF (final)');
         await expect(au.galleys.languageCell('PDF (final)')).toHaveText(ENGLISH);
         expect(await au.galleys.downloadedName('PDF (final)')).toBe('article.pdf');
-        await expect(au.galleys.orderButton()).toHaveCount(0);
-        await expect(au.galleys.addButton()).toHaveCount(0);
-        await expect(au.galleys.rowButtons('PDF (final)')).toHaveCount(0);
 
         // Control: the Layout Editor's page, opened the same way, shows
         // "Order", "Add galley" and the row's "…" (Actors row 2).
-        await le.galleys.open(submission.submissionId, submission.publicationId);
-        await le.galleys.expectLabels(['PDF (final)']);
-        await expect(le.galleys.orderButton()).toHaveCount(1);
-        await expect(le.galleys.addButton()).toHaveCount(1);
-        await expect(le.galleys.rowButtons('PDF (final)')).toHaveCount(1);
+        await le.galleys.open(submission.submissionId);
+        await expectManages(le.galleys, 'PDF (final)');
+    });
+
+    test('S9: an editor\'s own submission', async ({asUser, ojsApi}, testInfo) => {
+        test.setTimeout(240_000);
+        const tag = makeTag('s9', testInfo);
+        const editor = `${tag}ea`;
+        await seedJournal(ojsApi, tag, {extra: [user(editor, 'Edna', 'Editor', ['author', 'sectionEditor'])]});
+        const seedOwn = (ownTag, participants) =>
+            ojsApi.createSubmission({
+                tag: ownTag,
+                context: tag,
+                submitter: editor,
+                title: `Galleys ${ownTag}`,
+                galleys: [{label: 'PDF', locale: 'en', file: 'article.pdf'}],
+                ...(participants ? {participants} : {}),
+            });
+        const [tagOne, tagTwo] = [`${tag}one`, `${tag}two`];
+        const first = await seedOwn(tagOne);
+        const second = await seedOwn(tagTwo, [{username: editor, role: 'sectionEditor', canChangeMetadata: false}]);
+        const actor = await pageAs(asUser, editor, tag);
+        const {page, frame, galleys} = actor;
+
+        // Only its Author, from the editorial dashboard: the workflow opens,
+        // and its side menu lists no "Galleys" (Actors row 2). The second
+        // article's menu, read the same way below, is the control.
+        await page.goto(frame.editorialUrl(first.submissionId));
+        await frame.expectOpen(first.submissionId);
+        await frame.expectVersionLoaded();
+        await expect(frame.workflowGroup()).toBeVisible({timeout: 30_000});
+        const listsGalleys = async () => {
+            if (await frame.publicationGroup().count()) {
+                await frame.revealPublicationEntry('Title & Abstract');
+            }
+            return (await frame.menuEntries()).some((entry) => entry.label === 'Galleys');
+        };
+        expect(await listsGalleys(), 'the side menu lists "Galleys"').toBe(false);
+
+        // Only its Author, from My Submissions: the list alone (Actors row 2).
+        await openFromMySubmissions(actor, tag, tagOne, first.submissionId);
+        await expectListAlone(galleys, 'PDF');
+
+        // Section Editor too, "Permissions" unticked, from the editorial
+        // dashboard: the whole set, and an edit holds (Actors row 2).
+        await page.goto(frame.editorialUrl(second.submissionId));
+        await frame.expectOpen(second.submissionId);
+        await frame.expectVersionLoaded();
+        await expect(frame.workflowGroup()).toBeVisible({timeout: 30_000});
+        expect(await listsGalleys(), 'the side menu lists "Galleys"').toBe(true);
+        await galleys.openPage();
+        await expectManages(galleys, 'PDF');
+        const win = await galleys.openEdit('PDF');
+        await win.type(win.labelBox(), 'PDF (editor)');
+        await win.saveIntoList();
+        await galleys.expectLabels(['PDF (editor)']);
+
+        // Section Editor too, from My Submissions: the same (Actors row 2).
+        await openFromMySubmissions(actor, tag, tagTwo, second.submissionId);
+        await expectManages(galleys, 'PDF (editor)');
     });
 });

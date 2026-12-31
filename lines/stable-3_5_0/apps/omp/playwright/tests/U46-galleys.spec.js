@@ -1,32 +1,33 @@
 // @ts-check
 /**
- * @file playwright/tests/U46-galleys.spec.js
+ * @file lines/stable-3_5_0/apps/omp/playwright/tests/U46-galleys.spec.js
  *
  * Galleys — OMP suite. A press installs no galleys (the spec's title badge
  * is {OJS OPS}), so the press runs the one scenario written for it, S5 "No
  * galleys on a press" {OMP}: the absence test with a positive control per
  * assertion (RUNBOOK multi-app rule 3), in the press's own words: the Press
- * Manager, a monograph, "Publication Formats". S1–S4 and S6–S8 are the
+ * Manager, a monograph, "Publication Formats". S1–S4 and S6–S9 are the
  * journal's and the preprint server's, in those trees.
- * Spec: docs/specs/U46-galleys.md
+ * Spec: lines/stable-3_5_0/docs/specs/U46-galleys.md
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register;
- * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
- * spec's Coverage section is the record of everything else left out):
- * - A1, A4, A5, A6, A7, OJS1, OPS1, OPS2, OPS3: all on the "Galleys"
- *   page or its window, which a press does not have.
+ * a 🐞 is never asserted as the contract; the spec's Coverage section is the
+ * record of everything else left out):
+ * - A1, A5, A6, A7, A8, A10, A11, A12, A13, OJS4, OJS5, OPS2, OPS3: all on
+ *   the "Galleys" page, its window or its readers' side, which a press does
+ *   not have.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only. The monograph is a scratch submission of the seeded press
  * (which has none), submitted by the seeded Author with a unique tag (M5),
  * as footnote s says; `galleys` is never sent, the press refusing it.
  *
- * The absence is read on a settled side menu: the version's pages are read
- * once the version node has unfolded to its first page, and the missing
- * "Galleys" entry is paired with the "Publication Formats" entry of the
- * same list, read the same way, whose page then opens (M4, M6). Waits are
- * web-first (A5). Runs in the parallel `omp` project: nothing here changes
- * the press.
+ * The absence is read on a settled side menu: the menu draws its entries in
+ * one pass, and the pages under "Publication" are read once "Publication
+ * Formats", the control, is on screen in the same list. The missing
+ * "Galleys" entry and the control are read the same two ways, and the
+ * control's page then opens (M4, M6). Waits are web-first (A5). Runs in the
+ * parallel `omp` project: nothing here changes the press.
  */
 const {test, expect} = require('../support/fixtures.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
@@ -52,18 +53,21 @@ test.describe('galleys', () => {
         const workflow = new WorkflowPage(page, PRESS, {appContext});
         await workflow.gotoEditorial(submissionId);
 
-        // Side menu "Publication" › the version: its pages include no
-        // "Galleys" (Purpose). The list is read after the node has unfolded
-        // to its first page, so the read is settled.
-        await expect(workflow.publicationGroup()).toBeVisible();
-        const pages = await workflow.pagesUnderLatestVersion();
-        expect(pages).not.toContain('Galleys');
-        await expect(workflow.menuLink('Galleys')).toHaveCount(0);
-
-        // Control: the same list offers "Publication Formats" (Purpose),
-        // read the same two ways, and its page opens.
+        // Control: the pages under "Publication" in the side menu offer
+        // "Publication Formats" (Purpose). On screen, it also says the list
+        // is drawn and unfolded for the read below.
+        await workflow.revealPublicationEntry('Publication Formats');
+        const pages = await workflow.publicationPages();
         expect(pages).toContain('Publication Formats');
-        await expect(workflow.pageLink('Publication Formats')).toBeVisible();
+
+        // The same list includes no "Galleys" (Purpose), read the same two
+        // ways.
+        expect(pages).not.toContain('Galleys');
+        await expect(workflow.pageLink('Galleys')).toHaveCount(0);
+
+        // The control's page opens, and the menu still has no "Galleys".
         await workflow.selectPage('Publication Formats');
+        await expect(workflow.pageLink('Publication Formats')).toBeVisible();
+        await expect(workflow.pageLink('Galleys')).toHaveCount(0);
     });
 });
