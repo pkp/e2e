@@ -1098,7 +1098,9 @@ A block added later under the same "Block Name" also ends the refusal,
 but takes the old place: it shows on every public page at once, and is
 ticked under "Sidebar", though nobody placed it.
 The site's own blocks do the same on the site's "Appearance" › "Setup".
-The refusal is the one [A15](#a15) describes for a plugin turned off.
+The refusal is the one [A15](#a15) describes for a plugin turned off; its
+issue report covers both, but not the block added later under the same
+name.
 Basis: probe, 2026-12-30. <sup>f-a2</sup>
 
 <a id="a3"></a>
@@ -1216,8 +1218,7 @@ page under a path without these makes it reachable.
 Static pages come from the Static Pages plugin, which ships with OJS and
 OMP; "Custom Page" items exist in all three apps. The fix touches two
 repositories, pkp-lib and the Static Pages plugin.
-Basis: probe, 2026-10-01; 2026-12-30. <sup>f-a10</sup>
-Report: refresh owed — the drive of 2026-12-30 on `main` (two runs per app) widens the reach: a "Path" that begins or ends with "/" or holds "//" passes the rule of `StaticPageForm` and of `PKPNavigationMenuItemsForm::validate()` too and answers "404 Not Found" (static pages OJS, OMP; "Custom Page" items and the site's items on the three apps), a static page at "/" or "." alone opens the home page instead, and the site's own items at a "." path, "read in the code, not driven" in the report, were driven and answer the same; no class or method changed (2026-12-30)
+Basis: probe, 2026-10-01; 2026-12-30; 2026-12-31. <sup>f-a10</sup>
 
 <a id="a11"></a>
 **A11 — A manager's good save in the static page window shows the earlier refusal as a red notice** · 🐞 · low.
@@ -1285,8 +1286,7 @@ holds for any block plugin turned off
 ([Appearance & theming](U10-appearance-and-theming.md#a4)), and deleting
 a placed custom block brings the same refusal with the plugin on
 ([A2](#a2)).
-Basis: probe, 2026-10-01; 2026-12-30. <sup>f-a15</sup>
-Report: refresh owed — the drive of 2026-12-30 on `main` (two runs per app) found a second way in, with the plugin on: `CustomBlockGridHandler::deleteCustomBlock()` leaves a deleted block's name in the stored "Sidebar" list, and every save of "Appearance" › "Setup" is refused with the same sentence, on the site's own tab too ([A2](#a2)); by its text the Proposed fix's filter in the two forms would cover it, not tried; and a page left open since before the plugin was unticked refuses "Save" even with the list changed, until it is reloaded (*Appearance & theming* A4, the same report); no class or method changed (2026-12-30)
+Basis: probe, 2026-10-01; 2026-12-30; 2026-12-31. <sup>f-a15</sup>
 
 <a id="a17"></a>
 **A17 — A dropped or pasted picture the site refuses stays in the text, embedded, and is saved** · 🐞 · low.
@@ -1347,8 +1347,8 @@ opens another address.
 So do the side windows built on the older form framework (drawn by the
 server, not the newer Vue forms), when they are closed or a tab of
 theirs is pressed. In each of these cases the one thing changed is a
-text box with formatting buttons, or in a press's series window a newly
-picked "Cover Image", and one shared script fails to count that as a
+text box with formatting buttons, or a newly picked "Cover Image" (a
+press's series, a journal's issue), and one shared script fails to count that as a
 change. Among the windows:
 
 - a static page's (journals and presses) and a custom block's "Content"
@@ -1357,7 +1357,7 @@ change. Among the windows:
   Reviewer", "Unassign Reviewer", "Send Reminder", "Resend Review
   Request", "Cancel Reviewer", "Reinstate Reviewer", "Email Reviewer";
   and the "Editorial Notes" on a reviewer;
-- a journal issue's "Description" on "Issue Data";
+- a journal issue's "Description" and "Cover Image" on "Issue Data";
 - a section's "Section Policy" on a journal or a preprint server, and a
   series' "Description" and "Cover Image" on a press
   (*[Sections](U17-sections.md)*, Fields);
@@ -1370,8 +1370,7 @@ its text too. Both also lose a change in a plain box while the cursor is
 still in it, for another reason ([A21](#a21)). The lost text cannot be
 brought back; the only way round is to press "Save for Later", "Save" or
 send before leaving.
-Basis: probe, 2026-12-15; probe, 2026-12-29 (the section and series windows); probe, 2026-12-30. <sup>f-a19</sup>
-Report: refresh owed — the drive of 2026-12-29 (OJS, OMP, OPS `main`, two runs) adds the section window ("Section Policy"; the report's Cause has OJS's from the code only) and a press's series window ("Description"), left without a question by the back arrow, a press beside the window, Escape with the cursor out of the box and another address; and a newly picked "Cover Image" there, so the Summary's "only when a text box with formatting buttons is the one thing changed" is too narrow: `FileUploadFormHandler.handleUploadResponse()` sets a hidden box and sends no change; the Cause (`FormHandler`) is not touched, no class or method changed (2026-12-29); the drive of 2026-12-30 on `main` (two runs per app) corrects two names and adds two windows: a reviewer's row reads "Resend Review Request" and "Reinstate Reviewer", where the Summary has "Resend Request" and "Reinstate"; "Email Reviewer" and "Editorial Notes" lose their text the same way (OJS, OMP); the "Recommendation" sentence holds on OJS alone, a press's step 3 having none; the Profile page loses the text on another address too (2026-12-30)
+Basis: probe, 2026-12-15; probe, 2026-12-29 (the section and series windows); probe, 2026-12-30; 2026-12-31. <sup>f-a19</sup>
 
 <a id="a21"></a>
 **A21 — A press beside the block window or the static page window, or Escape, right after typing in a box closes it without asking, and the text is lost** · 🐞 · low.
@@ -2483,8 +2482,11 @@ static pages (OJS, OMP, from the "Path" link too), as "Custom Page" items
 and as the site's items (three apps), and so did the site's items at
 "u09.site" and "deep/u09.x"; static pages at "/" and "." were listed and
 their addresses opened the home page; "about-us", "good/deep" and "-"
-opened, and "a+b" was refused. Why a "/" too many is not found was not
-traced.
+opened, and "a+b" was refused. Traced 2026-12-31 by the issue reporter:
+`Core::_getUrlComponents()` trims "/" from both ends of the address and the
+web server joins a "//", so no address can carry such a path, which the
+forms' pattern lets through; the walk ran again on `main` and
+`stable-3_5_0`.
 Issue report: [pkp-e2e#366](https://github.com/pkp/e2e/issues/366) ([docs/issues/U09-A10-static-page-dot-path-not-found.md](../issues/U09-A10-static-page-dot-path-not-found.md)).
 
 <a id="fn-f-a11"></a>
@@ -2580,7 +2582,9 @@ an enabled block with `manager.setup.layout.sidebar.invalidBlock` (note
 h). Once the list is changed on screen, `FieldOptions.vue` keeps only the
 listed options, which drops the block. Live-probed 2026-09-24 and driven
 2026-12-30 (three apps): td25. A deleted block's name does the same with
-the plugin on: note f-a2.
+the plugin on: note f-a2. Walked 2026-12-31 by the issue reporter on
+`main` and `stable-3_5_0`: both ways in, and the report's fix clears both,
+on the site's own tab too.
 Issue report: [pkp-e2e#370](https://github.com/pkp/e2e/issues/370) ([docs/issues/U09-A15-setup-save-refused-disabled-block.md](../issues/U09-A15-setup-save-refused-disabled-block.md)) (with U10 A4).
 
 <a id="fn-f-a17"></a>
@@ -2687,7 +2691,9 @@ and in "Email Reviewer" and "Editorial Notes", then the close control: no
 question, and the text as before on opening again (the overdue review
 "Send Reminder" needs had its dates set back in the database). Profile's
 three boxes lost their text unasked on another tab, a reload and another
-address. A press's review step 3 has no "Recommendation".
+address. A press's review step 3 has no "Recommendation". Walked 2026-12-31
+by the issue reporter: an issue's "Cover Image" picked alone on "Issue Data"
+is lost unasked too (OJS `main`).
 Issue report: [pkp-e2e#375](https://github.com/pkp/e2e/issues/375) ([docs/issues/U09-A19-static-page-content-change-lost-on-close.md](../issues/U09-A19-static-page-content-change-lost-on-close.md)).
 
 <a id="fn-f-a21"></a>

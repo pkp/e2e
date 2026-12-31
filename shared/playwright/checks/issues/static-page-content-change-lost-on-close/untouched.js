@@ -3,7 +3,8 @@
 // opened and closed without a change; with the fix in, none may ask the unsaved-change question.
 // OJS submission 7 "Developing efficacy beliefs in the classroom" (Review, round 1) and OMP
 // submission 12 "Connecting ICTs to Development" (Internal review, round 1); the kit builds nothing.
-//   u1  `amccrae` (Request Sent) › More Actions › "Unassign Reviewer", then the panel's close control
+//   u1  `amccrae` (Request Sent) › More Actions › "Unassign Reviewer", then the panel's close control; the same for
+//       "Email Reviewer" and "Editorial Notes"
 //   u2  `phudson` › "Read Review" › "Mark as Complete" (and the question's "Mark as Complete");
 //       the "Thank Reviewer" panel that opens, closed untouched
 //   u3  "Thank Reviewer" opened again from the row, closed untouched
@@ -54,6 +55,12 @@ forEachApp(async (app) => {
     await open();
     await press('amccrae', 'Unassign Reviewer');
     fact('u1-unassign', await closeUntouched('unassignReviewerForm'));
+    await open();
+    await press('amccrae', 'Email Reviewer');
+    fact('u1-email', await closeUntouched('emailReviewerForm'));
+    await open();
+    await press('amccrae', 'Editorial Notes');
+    fact('u1-notes', await closeUntouched('reviewerGossipForm'));
 
     await open();
     await row('phudson').getByRole('button', {name: 'Read Review', exact: true}).click();

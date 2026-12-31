@@ -1,8 +1,8 @@
 // Helpers for the U09 A15 / U10 A4 walk (setup-save-refused-disabled-block).
-// The custom block window and the "Sidebar" basics come from the sibling
-// custom-block libs. Requiring this file runs nothing.
+// The custom block window and the "Sidebar" basics are in customblock.js beside it; the second
+// journal (press, server) is copied from the U66 A2 walk's lib. Requiring this file runs nothing.
 const {idle} = require('../../../probe');
-const C = require('../custom-block-stuck-with-unusable-name/lib');
+const C = require('./customblock');
 
 const {T, sleep} = C;
 
@@ -64,7 +64,7 @@ async function footerText(page) {
  */
 async function saveSetup(page) {
     const form = setupForm(page);
-    const answered = page.waitForResponse((r) => /\/api\/v1\/contexts\/\d+/.test(r.url()) && r.request().method() !== 'GET', {timeout: T});
+    const answered = page.waitForResponse((r) => /\/api\/v1\/(contexts\/\d+|site)(\?|$)/.test(r.url()) && r.request().method() !== 'GET', {timeout: T});
     await form.getByRole('button', {name: 'Save', exact: true}).click();
     const r = await answered;
     let posted = null;
@@ -84,4 +84,37 @@ async function saveSetup(page) {
     };
 }
 
-module.exports = {...C, setPluginEnabled, setupForm, footerEditorId, typeFooter, footerText, saveSetup};
+/** Per-app screen words of Administration's context list. */
+const WORDS = {
+    ojs: {noun: 'Journal', hosted: 'Hosted Journals', table: 'Journals', create: 'Create Journal'},
+    omp: {noun: 'Press', hosted: 'Hosted Presses', table: 'Presses', create: 'Create Press'},
+    ops: {noun: 'Server', hosted: 'Hosted Servers', table: 'Servers', create: 'Create Server'},
+};
+
+/**
+ * Administration › Hosted Journals (Presses, Servers) › "Create Journal" (…), filled and saved:
+ * name, initials, contact, country Canada, path, English, enabled. Returns the save's status.
+ */
+async function createContext(page, app, {name, initials, path: urlPath, email}) {
+    const {HostedJournalsPage} = require('../../../pages/HostedJournalsPages.js');
+    const hosted = new HostedJournalsPage(page, WORDS[app.name]);
+    await page.goto(app.url('/index.php/index/en/admin/contexts'));
+    await hosted.expectOpen();
+    const win = await hosted.openCreate();
+    await win.type(win.title('en'), name);
+    await win.type(win.initials('en'), initials);
+    await win.type(win.contactName, name);
+    await win.type(win.contactEmail, email);
+    await win.country.selectOption({label: 'Canada'});
+    await win.type(win.path, urlPath);
+    if (await win.languageBox('en').count()) {
+        await win.setBox(win.languageBox('en'), true);
+        await win.setBox(win.primaryChoice('en'), true);
+    }
+    await win.setBox(win.enableBox, true);
+    const r = await win.pressSave();
+    await page.waitForURL(/\/admin\/wizard\/\d+/, {timeout: T}).catch(() => {});
+    return r.status();
+}
+
+module.exports = {...C, createContext, setPluginEnabled, setupForm, footerEditorId, typeFooter, footerText, saveSetup};

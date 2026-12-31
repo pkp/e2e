@@ -4,21 +4,30 @@
 - **Effort** small
 - **Kind** defect
 - **Affects**
-  - main: OJS, OMP, OPS (OPS in the custom block window and on the Profile page; it has no static pages)
-  - 3.5: OJS, OMP, OPS (OPS in the custom block window, the discussion windows and on the Profile page; it has no static pages)
+  - main: OJS, OMP, OPS (OPS in the custom block and section windows and on the Profile page; it has no static pages)
+  - 3.5: OJS, OMP, OPS (OPS in the custom block, section and discussion windows and on the Profile page; it has no static pages)
   - 3.4: OJS, OMP, OPS (code)
   - 3.3: OJS, OMP, OPS (code)
 - **Introduced** not traced; present since at least [3f5f8361f0](https://github.com/pkp/pkp-lib/commit/3f5f8361f0f23efdc8137696d98fb2fef8e2a92e) (2014-12-10)
 - **Upstream** pkp/pkp-lib#7208 (open), covering "Add discussion" on 3.5 and older.
   pkp/pkp-lib#6653 (open), a wider issue about windows a press beside them closes; one case it collects is a discussion's "Add Message" on 3.5 and older.
-  None found for the review, Profile, static page, custom block, reviewer email or issue cases (2026-12-15)
+  None found for the review, Profile, static page, custom block, reviewer email, "Editorial Notes", issue, section or series cases (2026-12-31)
 - **Tracked in** spec U09 [A19](https://github.com/pkp/e2e/blob/main/docs/specs/U09-custom-pages-and-blocks.md#a19),
   spec U50 [A16](https://github.com/pkp/e2e/blob/main/docs/specs/U50-issues.md#a16),
   spec U28 [A15](https://github.com/pkp/e2e/blob/main/docs/specs/U28-reviewers-review.md#a15),
   spec U03 [A19](https://github.com/pkp/e2e/blob/main/docs/specs/U03-user-profile.md#a19),
   spec U27 [A43](https://github.com/pkp/e2e/blob/main/docs/specs/U27-reviewer-assignment-and-management.md#a43)
-- **Checked** 2026-12-15, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Checked** 2026-12-31, each branch's tip (the commits in Evidence)
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
+
+Update 2026-12-31: more windows lose their text the same way, walked on
+`main` and 3.5: a section's "Section Policy" (OJS, OPS), a series'
+"Description" (OMP; steps 58 to 62), and "Email Reviewer" and "Editorial
+Notes" (OJS, OMP; steps 66 to 69). A newly picked "Cover Image", which is
+no text box, is lost too. On a series that is steps 63 to 65. On an issue
+it was seen on OJS `main` only and has no step. On the Profile page,
+opening another address loses the text, just as a reload does (step 46).
+The Proposed fix has a third change, for the picture.
 
 Update 2026-12-15: on 3.5 the discussions are still the older forms,
 and they lose a message the same way: "Add discussion" and a
@@ -44,25 +53,29 @@ A reviewer types a review into "For author and editor" on step 3, then
 presses the "2. Guidelines" tab to look something up, or leaves the
 page. The step is left at once, with no warning, and back on step 3 the
 box holds only what was last saved with "Save for Later": everything
-typed since is gone. After a "Recommendation" is chosen on the same
-step, the tab first asks "The data on this form has changed. Do you
-wish to continue without saving?"; after typing the review alone it
+typed since is gone. On a journal, after a "Recommendation" is chosen on
+the same step, the tab first asks "The data on this form has changed. Do
+you wish to continue without saving?"; after typing the review alone it
 does not.
 
 The Profile page loses "Signature", "Mailing Address" and "Bio
-Statement" the same way, when the user presses another tab or reloads.
-So do the side windows built on the older form framework (drawn by the
-server, not the newer Vue forms), when they are closed or a tab of
-theirs is pressed. In every case the question is skipped only when a
-text box with formatting buttons is the one thing changed, and one
-shared script decides that for all of them. Among the windows:
+Statement" the same way, when the user presses another tab, reloads or
+opens another address. So do the side windows built on the older form
+framework (drawn by the server, not the newer Vue forms), when they are
+closed or a tab of theirs is pressed. In each of these cases the one
+thing changed is a text box with formatting buttons, or a newly picked
+"Cover Image" (a press's series, a journal's issue), and the shared form
+scripts fail to count that as a change. Among the windows:
 
 - a static page's (journals and presses) and a custom block's "Content"
   (two plugins that are off until a manager turns them on);
 - an editor's emails to a reviewer (journals and presses): "Thank
-  Reviewer", "Unassign Reviewer", "Send Reminder", "Resend Request",
-  "Cancel Reviewer", "Reinstate";
-- a journal issue's "Description" on "Issue Data";
+  Reviewer", "Unassign Reviewer", "Send Reminder", "Resend Review
+  Request", "Cancel Reviewer", "Reinstate Reviewer", "Email Reviewer";
+  and the "Editorial Notes" on a reviewer;
+- a journal issue's "Description" and "Cover Image" on "Issue Data";
+- a section's "Section Policy" on a journal or a preprint server, and a
+  series' "Description" and "Cover Image" on a press;
 - on 3.5, a discussion's first message ("Add discussion") and a reply
   to it ("Add Message").
 
@@ -73,13 +86,14 @@ is to press "Save for Later", "Save" or send before leaving.
 
 ## Impact
 
-- **Lost**: the typed text, for good; nobody is told.
+- **Lost**: the typed text, for good; a picked picture has to be picked
+  again. Nobody is told.
 - **Who**: a journal's or press's reviewer whose review has no review
   form, so it is typed into the two comment boxes; every user on the
-  Profile page; editors writing to a reviewer; managers editing a
-  static page, a custom block or an issue; on 3.5, everyone who starts
-  or answers a discussion on a submission. A text-only edit is the
-  usual one in all of these.
+  Profile page; editors writing to a reviewer or keeping notes on one;
+  managers editing a static page, a custom block, an issue, a section or
+  a series; on 3.5, everyone who starts or answers a discussion on a
+  submission. A text-only edit is the usual one in all of these.
 - **Way round**: saving or sending before leaving; none afterwards.
 
 Medium. The reviewer's case is the one that pulls upward: opening
@@ -105,9 +119,10 @@ side window the loss is what was typed since the window was opened.
 Preconditions:
 
 - PKP's default test dataset of the version walked, journal, press or
-  server `publicknowledge`: steps 1 to 46 run on `main` and on 3.5 alike
-  (step 25 names 3.5's one difference); steps 47 to 57 run on 3.5 with
-  the `stable-3_5_0` dataset, and the control after step 57 on `main`.
+  server `publicknowledge`: steps 1 to 46 and 58 to 69 run on `main` and
+  on 3.5 alike (step 25 names 3.5's one difference); steps 47 to 57 run
+  on 3.5 with the `stable-3_5_0` dataset, and the control after step 57
+  on `main`.
   Nothing else: step 2 turns on "Static Pages Plugin" and "Custom Block
   Manager", which are off in the dataset.
 
@@ -304,14 +319,17 @@ The Profile page (OJS, OMP, OPS):
 45. Press the "Public" tab. Click into "Bio Statement" and type "u28j
     bio typed and not saved". Press "Identity", then "Public" again.
 46. Press "Contact", type the signature of step 42 again and reload the
-    browser page. Press "Contact".
+    browser page. Press "Contact". Type it once more, type another
+    address of the site in the browser's address bar
+    (`/index.php/publicknowledge/en/dashboard/reviewAssignments`) and
+    press Enter. Open the Profile page and "Contact" again.
 
 **Expected**: each press of "Identity" in steps 43 to 45 asks the same
-question, and "Cancel" keeps the tab with the text; the reload in step
-46 makes the browser ask "Leave site?".
+question, and "Cancel" keeps the tab with the text; the reload and the
+other address in step 46 each make the browser ask "Leave site?".
 
-**Observed**: no question at any step; "Identity" opens at once and the
-page reloads at once. "Signature", "Mailing Address" and "Bio Statement"
+**Observed**: no question at any step; "Identity" opens, the page
+reloads and the other address opens at once. "Signature", "Mailing Address" and "Bio Statement"
 are empty when their tab opens again, in steps 43 to 46.
 
 Control: typing "555" in "Phone" on "Contact" and pressing "Identity"
@@ -371,6 +389,59 @@ alone, that window asks "The data on this form has changed. Do you wish to conti
 without saving?" ("Yes", "No") when its back arrow is pressed, and "No"
 keeps the window with the text.
 
+A section's window (OJS section "Articles", OPS section "Preprints"), and
+a series' window (OMP series "History"):
+
+58. Sign in as `dbarnes`. Open Settings › Journal (OMP Settings › Press,
+    OPS Settings › Server), tab "Sections" (OMP "Series").
+59. On the row "Articles" (OPS "Preprints", OMP "History"), press the
+    arrow, then "Edit".
+60. In "Section Policy" (OMP "Description"), type " ir1231d a text typed
+    and not saved" at the end. Change nothing else. Press the window's
+    back arrow (top left, "Close").
+61. Press "Edit" on the same row again.
+62. Type the same text again and leave the window another way: press the
+    shaded page beside it; or press the window's heading, then Escape; or
+    type another address of the site in the browser's address bar and
+    press Enter.
+
+The series' picture (OMP):
+
+63. Press "Edit" on "History". Under "Cover Image", press "Upload File"
+    and pick a small PNG picture. Change nothing else. Press the back
+    arrow.
+64. Press "Edit" on "History" again.
+65. Pick the picture again, and type another address of the site in the
+    browser's address bar and press Enter.
+
+**Expected**: steps 60, 62 and 63 ask "The data on this form has changed.
+Do you wish to continue without saving?", and "Cancel" keeps the window
+with the text or the picture; another address, in steps 62 and 65, makes
+the browser ask "Leave site?".
+
+**Observed**: no question at any step; the window closes, or the new page
+opens, at once. At step 61 the box holds its old text, and at step 64 the
+series has no "Cover Image".
+
+Control: typing " x" in "Abbreviation" (OMP "Subtitle") instead of step
+60, then pressing the window's heading and the back arrow, asks the
+question, and "Cancel" keeps the window with what was typed.
+
+A reviewer's other two windows (the submissions of step 21):
+
+66. On "Aisla McCrae", press "More Actions", then "Email Reviewer". Type
+    " u09ir9 extra line" in the message, leave "Subject" empty, and press
+    the back arrow.
+67. Press "Email Reviewer" for "Aisla McCrae" again.
+68. Close it. Press "More Actions", then "Editorial Notes". Type the same
+    line in the box and press the back arrow.
+69. Press "Editorial Notes" for "Aisla McCrae" again.
+
+**Expected**: steps 66 and 68 ask the same question.
+
+**Observed**: no question; the panel closes at once. At steps 67 and 69
+the box is empty.
+
 ## Cause
 
 The windows and pages built on the older form framework are jQuery
@@ -378,17 +449,18 @@ handlers over server-rendered forms:
 
 - the static page window: the plugin's `StaticPageFormHandler`;
 - `AjaxFormHandler`: the custom block window, "Thank Reviewer",
-  "Resend Request", "Email Reviewer" and "Editorial Notes" on a
+  "Resend Review Request", "Email Reviewer" and "Editorial Notes" on a
   reviewer's row, the "Email" window on a user in Users & Roles, a
-  review's step 1 and the Profile page's "Contact"; on 3.5 also
+  review's step 1, the Profile page's "Contact" and an OJS or OPS
+  section's window; on 3.5 also
   "Unassign Reviewer" (one form there with "Cancel Reviewer"),
-  "Reinstate" and "Send Reminder";
+  "Reinstate Reviewer" and "Send Reminder";
 - its subclass `ReviewerActionFormHandler`, on `main` only
   (`pkp/pkp-lib#12903` added it): "Unassign Reviewer", "Cancel
-  Reviewer", "Reinstate" and "Send Reminder";
+  Reviewer", "Reinstate Reviewer" and "Send Reminder";
 - its subclass `ReviewerReviewStep3FormHandler`: a review's step 3;
-- its subclass `FileUploadFormHandler`: an issue's "Issue Data" and the
-  Profile page's "Public";
+- its subclass `FileUploadFormHandler`: an issue's "Issue Data", the
+  Profile page's "Public" and an OMP series' window;
 - on 3.5, its subclasses `QueryFormHandler` ("Add discussion",
   `queryForm.tpl`) and `CancelActionAjaxFormHandler` (a discussion's
   "Add Message", `queryNoteForm.tpl`), each with a rich "Message".
@@ -441,24 +513,31 @@ only shows and hides the other languages' popover.) So a change made
 only in such a box never sets the flag or reaches the list, and none of
 the four places asks.
 
+A picked file is missed for the same reason. When the upload answers,
+`FileUploadFormHandler.handleUploadResponse()` puts the file's number
+into the form's hidden `temporaryFileId` box with `val()`, which fires no
+`change`, and reports nothing to `FormHandler` itself.
+
 Reach, beyond what the Steps show:
 
 - Ways out of a side panel. Every panel closes through the same
   `handleClose()` and has the same top bar, so each window named here
   can lose its text by a click beside it, by Escape and by the top
   bar's links (checked in the code). On screen: the click beside, on
-  the static page window (OJS `main`) and the custom block window;
-  Escape, on the static page window and "Unassign Reviewer" (OJS
-  `main`), where it closes the panel without a question once the caret
+  the static page window (OJS `main`), the custom block window and the
+  section and series windows; Escape, on the static page window,
+  "Unassign Reviewer" (OJS `main`) and the section and series windows,
+  where it closes the panel without a question once the caret
   is out of the box and does nothing with the caret in it; "Edit
   Profile", on the custom block window.
 - The issue window's tabs are a `TabHandler` (`editIssueTabs` in
   `issue.tpl`) on 3.4 and 3.3 too, with the same `tabsBeforeActivate()`
   (checked in the code).
-- The other email windows an editor meets in the workflow (checked in
-  the code): "Send Reminder" (offered once a request or review is
-  overdue), "Resend Request", "Cancel Reviewer", "Reinstate" and a
-  participant's "Notify" (`StageParticipantNotifyHandler`). Picking
+- The other email windows an editor meets in the workflow: "Send
+  Reminder" (offered once a request or review is overdue), "Resend
+  Review Request", "Cancel Reviewer" and "Reinstate Reviewer" (seen on
+  screen, OJS and OMP `main`), and a participant's "Notify"
+  (`StageParticipantNotifyHandler`, checked in the code). Picking
   another template or ticking "Do not send email to Reviewer." counts
   as a change. "Email Reviewer" opens with an empty "Subject", a plain
   box: once that is typed in, the window asks.
@@ -475,10 +554,19 @@ Reach, beyond what the Steps show:
   `publicProfileForm.tpl` and `step3.tpl` hold the same `rich=true`
   boxes under the same handlers (checked in the code).
 - Other windows built the same way (checked in the code): "Email" on a
-  user in Users & Roles, "Editorial Notes" on a reviewer's row
-  (`reviewerGossipForm.tpl`, `AjaxFormHandler`, on `main` and 3.5),
-  review forms and their items, OJS's section "Policy" and the
-  subscription windows.
+  user in Users & Roles, review forms and their items, an OPS section's
+  own description box and the subscription windows.
+- The section and series windows on 3.4 and 3.3: the same `rich=true`
+  boxes under the same handlers, and the same `handleUploadResponse()`
+  (checked in the code).
+- The other forms with a picked file under `FileUploadFormHandler`: an
+  issue's "Cover Image" on "Issue Data" (seen on OJS `main`: picked
+  alone, then the back arrow, no question), and, checked in the code, an
+  issue galley's file, a library file, a submission document, a
+  plugin's file and the import file of the "Native XML" and "Users XML"
+  plugins. The submission file upload window has a handler of its
+  own (`wizard/fileUpload/form/FileUploadFormHandler.js`) and is not part
+  of this.
 - On 3.3 the editorial decisions too (checked in the code): the
   decision windows' `promoteForm.tpl`, `sendReviewsForm.tpl` and
   `recommendationForm.tpl` hold `rich=true` boxes under
@@ -498,7 +586,7 @@ Reach, beyond what the Steps show:
 
 ## Proposed fix
 
-Two changes in pkp-lib, proposed together. In
+Three changes in pkp-lib, proposed together. In
 `FormHandler.tinyMCEInitHandler_()`, which already hooks each editor of
 the form, report the editor's changes as a form change, the way
 listbuilders report theirs:
@@ -538,10 +626,22 @@ reviewer is picked, make that text the editor's starting point:
  		});
 ```
 
+And in `FileUploadFormHandler.handleUploadResponse()`, report the picked
+file the same way:
+
+```diff
+ 				$temporaryFileId.val(jsonData.temporaryFileId);
++
++				// A value set from script fires no 'change': report the
++				// picked file as a form change (see FormHandler).
++				$uploadForm.trigger('formChange');
+```
+
 The diff against the app root is
 [fix.diff](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/static-page-content-change-lost-on-close/fix.diff).
 The first change sits in the shared handler that owns change tracking,
-so all four places in the Cause see the change.
+and the third in the one that owns the picked file, so all four places in
+the Cause see the change in every form built on them.
 
 The second is needed because of how TinyMCE reports a change. It fires
 `input` on each keystroke, and `change` whenever its undo manager takes
@@ -569,8 +669,9 @@ when a predefined message is picked from that window's list, whose own
 The fix was tried on `main` in all three apps:
 
 - Every window and page in the Steps asks at the step that closed or
-  left it, and "Cancel" keeps the text. So do Escape and a click beside
-  the static page window (OJS).
+  left it, and "Cancel" keeps the text or the picture. So do Escape and
+  a click beside the static page window (OJS), and an issue's window
+  with a "Cover Image" picked alone (OJS).
 - Nothing typed, nothing asked: a static page's "Add" and "Edit" (a
   saved page's filled "Content" included), an issue's "Issue Data", a
   review's step 3 and the Profile page's "Contact" and "Public", each
@@ -579,7 +680,9 @@ The fix was tried on `main` in all three apps:
   Profile"; a saved block's "Edit" with "Content" clicked into and out
   of, or with arrow keys pressed in it; "Unassign Reviewer" and "Thank
   Reviewer" with their template text (OJS); a participant's "Notify"
-  untouched (OJS).
+  untouched (OJS); "Email Reviewer" and "Editorial Notes" (OJS, OMP); a
+  section's or series' "Edit", also with its saved text clicked into or
+  arrow keys pressed in it, and with a saved "Cover Image" (OMP).
 - "Add Reviewer" after a reviewer is picked asks nothing, whether the
   message is left alone, clicked into and out of, or has arrow keys
   pressed in it; with text typed into the message it asks (OJS).
@@ -587,9 +690,14 @@ The fix was tried on `main` in all three apps:
   the fix (OJS).
 - After "Save" or "Save for Later" the form is left without a question
   and the text is stored.
+- The Profile page's picture on "Public" asks nothing (OJS, in Chromium).
+  That form runs the third change too, but its upload is saved at once
+  and answered with a reload of the page (`uploadProfileImage()`), so
+  nothing is unsaved. With "Bio Statement" typed first, the reload makes
+  the browser ask, rightly: that text is not saved.
 
-On 3.5 the same diff applies as it stands, and it was tried on the
-discussion windows in all three apps: steps 50, 51 and 56 ask, and
+On 3.5 the same diff applies as it stands, and its first two changes
+were tried on the discussion windows in all three apps: steps 50, 51 and 56 ask, and
 "Cancel" keeps the text. An untouched "Add discussion" left by its back
 arrow or a click beside it, an untouched "Add Message" and a
 discussion's window opened and closed ask nothing, with the fix in as
@@ -616,36 +724,40 @@ without it.
 **What goes with it**
 
 - Nothing stored is wrong, and no API or plugin hook changes. Windows
-  that today close silently after a text-only edit will ask instead,
-  which is the behaviour their other fields already have. A plugin's
-  script that fills an editor after it has loaded would need the same
-  `reset()`, or its window asks once the editor is clicked into and
+  that today close silently after a text-only edit or a picked file will
+  ask instead, which is the behaviour their other fields already have. A
+  plugin's script that fills an editor after it has loaded would need the
+  same `reset()`, or its window asks once the editor is clicked into and
   left.
-- Backport (read in the code; on 3.5 tried on the discussion windows
-  only).
+- Backport (read in the code; on 3.5 the first two changes were tried,
+  on the discussion windows only).
   `tinyMCEInitHandler_()` is the same on 3.5, 3.4 and 3.3, and all
   three TinyMCE versions (7 on 3.5, 5 on 3.4, 4 on 3.3) pass the
   iframe's `input` to the editor and fire `change` the same way. 3.5
   has the same two calls in `handleReviewerAssign_()`, and the diff
   applies there as it stands. 3.4's `AdvancedReviewerSearchHandler.js`
   makes one call in each branch of an `if`/`else` (lines 62 and 67, no
-  `activate` handler): the `reset()` goes after each. On 3.3 the
-  backport is the `FormHandler.js` hunk alone: its `setContent()`
-  callers all run on a user's act (`EditorDecisionFormHandler`'s
+  `activate` handler): the `reset()` goes after each. 3.3 does not need
+  the second change: its `setContent()` callers all run on a user's act
+  (`EditorDecisionFormHandler`'s
   "Import peer reviews" button and its decision choice, lines 142 and
   218; a template picked in `AddReviewerFormHandler` and
-  `StageParticipantNotifyHandler`), so none needs a `reset()`, and its
+  `StageParticipantNotifyHandler`), and its
   `AdvancedReviewerSearchHandler.js` has none. On 3.3 the fix also makes
-  the decision windows ask after a text-only change. Stable installs
-  serve the built `pkp.min.js`, so a backport rebuilds it.
+  the decision windows ask after a text-only change. The third change
+  is the same one line on all three: `handleUploadResponse()` sets the
+  box the same way there (line 149). Stable installs serve the built
+  `pkp.min.js`, so a backport rebuilds it.
 - Test: in pkp-lib's Cypress tests the Profile page needs no plugin
   and no side panel: "Signature" typed on "Contact", then the
   "Identity" tab, must ask. Here, an e2e check that a "Content"-only
-  change in the static page window, then the back arrow, asks.
+  change in the static page window, then the back arrow, asks; and, for
+  the picture, one that a "Cover Image" picked alone in OMP's series
+  window does too.
 
-Small: a few lines in two scripts of one repo, and a test; the same
+Small: a few lines in three scripts of one repo, and a test; the same
 diff carries to 3.5 as it stands, to 3.4 with the `reset()` placed
-after its two calls, and to 3.3 as the `FormHandler.js` hunk alone.
+after its two calls, and to 3.3 without the second change.
 
 ## Evidence
 
@@ -663,9 +775,9 @@ after its two calls, and to 3.3 as the `FormHandler.js` hunk alone.
     `neighbour` mode.
   - Steps 19–20, with the untouched and saved static page windows:
     [neighbour.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/static-page-content-change-lost-on-close/neighbour.js) (OJS, OMP).
-  - Steps 21–26: [review.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/static-page-content-change-lost-on-close/review.js) (OJS, OMP); its `escape`
+  - Steps 21–26 and 66–69: [review.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/static-page-content-change-lost-on-close/review.js) (OJS, OMP); its `escape`
     mode is Escape on "Unassign Reviewer" (OJS). The untouched reviewer
-    windows: [untouched.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/static-page-content-change-lost-on-close/untouched.js) (OJS).
+    windows: [untouched.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/static-page-content-change-lost-on-close/untouched.js) (OJS, OMP).
   - Steps 27–33: [walk.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/issue-description-tab-switch-no-question/walk.js) in its own folder, with a
     `neighbour` mode (OJS).
   - Steps 34–46: [walk.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/free-form-review-leaving-loses-text-unasked/walk.js) in its own folder, with a
@@ -676,6 +788,10 @@ after its two calls, and to 3.3 as the `FormHandler.js` hunk alone.
     `neighbour` mode (3.5). It was tried on 3.5 with
     `enable_minified = Off` set in the install's config, so that the
     unbuilt scripts the fix changes are served.
+  - Steps 58–65 and their control: [section.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/static-page-content-change-lost-on-close/section.js), with a
+    `neighbour` mode, which also picks an issue's "Cover Image" (OJS).
+  - The Profile page's picture, with the fix in: [profile-picture.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/static-page-content-change-lost-on-close/profile-picture.js)
+    (OJS).
   - "Add Reviewer" and "Notify", and Escape and a click beside the
     static page window: [reach.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/free-form-review-leaving-loses-text-unasked/reach.js) (OJS); its part `a3`
     is the arrow keys in the "Add Reviewer" message.
@@ -687,6 +803,16 @@ after its two calls, and to 3.3 as the `FormHandler.js` hunk alone.
   and 47 open the workflow by its address, step 47 with the stage's
   menu key (`&workflowMenuKey=workflow_4`, on OPS `workflow_5`) in place
   of the side menu's press.
+- What was walked on 2026-12-31, on `main` and on 3.5: `section.js`,
+  `review.js` and the Profile part of the steps 34–46 script (mode
+  `tail`), which now takes "another address" too. On `main` with the fix
+  in: the same three, and, with the fix in and out, the `neighbour`
+  modes of `section.js` and of the steps 34–46 script, and
+  `untouched.js`. The other steps were not walked again.
+- "Send Reminder", "Resend Review Request", "Cancel Reviewer" and
+  "Reinstate Reviewer" were driven on 2026-12-30 (OJS, OMP `main`) on a
+  scratch journal and press; the overdue review "Send Reminder" needs had
+  its dates set back in the database.
 - What was walked on 2026-12-15: every script of steps 1 to 46 on
   `main` and on 3.5, each finding as on 2026-10-12; `discussion.js` on
   both (all three apps); on 3.5 with the fix in, `discussion.js` and its
@@ -699,12 +825,24 @@ after its two calls, and to 3.3 as the `FormHandler.js` hunk alone.
   The other `neighbour` modes, `untouched.js` and the rest of
   `reach.js` were walked with the fix out on 2026-10-02.
 - The walks ran in Chromium on PostgreSQL. Datasets: pkp/datasets
-  27ee8da6 (2026-12-13) for the walks of 2026-12-15, fac2371
-  (2026-10-11) for the earlier ones; "Static Pages Plugin" and "Custom Block Manager"
+  bb3985ed (2026-12-30) for the walks of 2026-12-31, 27ee8da6
+  (2026-12-13) for those of 2026-12-15, fac2371 (2026-10-11) for the
+  earlier ones; "Static Pages Plugin" and "Custom Block Manager"
   are off in it, and neither plugin has a settings file that turns it
   on for a new journal. The `main` installs serve the older scripts
   unminified (`enable_minified = Off`), so the fix was tried without a
   rebuild.
+- Branch tips (2026-12-31), for the section, series, picture, "Email
+  Reviewer", "Editorial Notes" and Profile parts. `main`: OJS 8de502dab7
+  with ui-library 2d8999b9, OMP 7671666964 and OPS 824447c283 with
+  ui-library f8f56a67, all with pkp-lib df3295ba5e. 3.5: OJS 1838d13871
+  and OMP 079b6c4f89 with ui-library 0f33b2fc, OPS 807f78b9f5 with
+  ui-library 71c96fb7, all with pkp-lib 8b5600c3fc. 3.4: OJS de05379a4d,
+  OMP 6647ac79c, OPS 41b29a3db3, pkp-lib 9291a7c93e. 3.3: OJS
+  6cf2a862e6, OMP a7c77286c, OPS 7d64ebd691, pkp-lib 5dcf8d6e51. Read at
+  the 3.4 and 3.3 tips: the section and series forms' templates (the
+  `rich=true` boxes and their handlers) and
+  `FileUploadFormHandler.js`.
 - Branch tips (2026-12-15). `main`: OJS 54fbd386bd, OMP 70c832a12, OPS
   5706ab4a74, pkp-lib 97af0bead4, ui-library bb10ceeb. 3.5: OJS
   0a7927900e, OMP f9910f58e, OPS d32fe2c0b1, pkp-lib ce61febf00,
@@ -812,14 +950,21 @@ after its two calls, and to 3.3 as the `FormHandler.js` hunk alone.
   unsaved Vue publication forms) and `pkp/ui-library#853` (when a table
   reloads after a side window closes) are other matters. The 2026-12-15
   search found only `pkp/pkp-lib#7208` and `pkp/pkp-lib#6653` for this
-  fault (the Upstream bullet); the latter's own ask (a press beside a window never
+  fault (the Upstream bullet), and that of 2026-12-31, for the section,
+  series, picture, reviewer email and notes cases
+  (`FileUploadFormHandler`, `handleUploadResponse`), nothing more. What
+  `pkp/pkp-lib#6653` itself asks for (a press beside a window never
   closing it, or always asking) is wider than this report.
 - Not driven: the review's control (a "Recommendation" chosen) on 3.5;
   a review's "For editor" box and the "Decline Review Request" message;
-  3.4 and 3.3; the other windows in Reach (code only), "Send Reminder"
-  included, since no review in the default dataset is overdue; the
-  untouched reviewer windows, "Add Reviewer" and "Notify" on OMP with
-  the fix in; Escape, a click beside the panel and the top bar's links
+  3.4 and 3.3; the other windows in Reach marked as checked in the
+  code; the fix on "Send Reminder", "Resend Review Request", "Cancel
+  Reviewer" and "Reinstate Reviewer"; "Add Reviewer" and "Notify" on OMP
+  with the fix in; "Editorial Notes" and "Email Reviewer" left by another
+  way than the back arrow; the Profile page's picture on OMP and OPS,
+  in another browser, and without the fix; the import forms of the
+  "Native XML" and "Users XML" plugins; Escape, a click beside the panel
+  and the top bar's links
   on the windows the first Reach bullet does not name; a saved block's
   "Edit" with "Content" changed, on the ways out of steps 15 to 18;
   "Logout" in the initials menu; a Ctrl-key, Home, End or Page Up or

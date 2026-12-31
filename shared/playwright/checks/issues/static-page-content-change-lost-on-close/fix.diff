@@ -17,6 +17,19 @@
  	};
  
  
+--- a/lib/pkp/js/controllers/form/FileUploadFormHandler.js
++++ b/lib/pkp/js/controllers/form/FileUploadFormHandler.js
+@@ -147,6 +147,10 @@
+ 				$uploadForm = this.getHtmlElement();
+ 				$temporaryFileId = $uploadForm.find('#temporaryFileId');
+ 				$temporaryFileId.val(jsonData.temporaryFileId);
++
++				// A value set from script fires no 'change': report the
++				// picked file as a form change (see FormHandler).
++				$uploadForm.trigger('formChange');
+ 			} else {
+ 				// Display the revision confirmation form.
+ 				this.replaceWith(jsonData.content);
 --- a/lib/pkp/js/controllers/grid/users/reviewer/AdvancedReviewerSearchHandler.js
 +++ b/lib/pkp/js/controllers/grid/users/reviewer/AdvancedReviewerSearchHandler.js
 @@ -114,11 +114,15 @@

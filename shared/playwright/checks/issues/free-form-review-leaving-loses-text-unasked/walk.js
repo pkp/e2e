@@ -12,7 +12,7 @@
 //     p10-12 "Signature" on Contact typed, "Identity", "Contact" again
 //     p13    "Mailing Address" the same
 //     p14    "Bio Statement" on Public the same
-//     p15    "Signature" typed, the page reloaded
+//     p15    "Signature" typed, the page reloaded; typed again, another address of the site (p15b)
 //     pc     the control: "Phone" typed, "Identity" ("Cancel")
 //   `tail` as the script's argument: p15 and pc alone
 //   `neighbour` as the script's argument, on a fresh reset (the fix's reach): untouched forms and
@@ -112,6 +112,11 @@ forEachApp(async (app) => {
         await p.open('contact');
         fact('p15-signature', await L.boxText(page, 'contactForm', 'signature'));
         await L.snap(page, 'p15-reloaded');
+        fact('p15b-typed', await L.typeBox(page, 'contactForm', 'signature', SIGNATURE));     // another address
+        await L.leaveFocus(page);
+        fact('p15b-address', {asked: await L.asking(page, () => page.goto(elsewhere)), url: page.url().replace(app.baseURL, '')});
+        await p.goto('contact');
+        fact('p15b-signature', await L.boxText(page, 'contactForm', 'signature'));
 
         await p.phone().click();                                                             // control
         await p.phone().pressSequentially('555');

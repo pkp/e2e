@@ -12,6 +12,8 @@
 //         [3.5: "Confirm", no question];
 //         the "Thank Reviewer" panel opens by itself (or from the row's actions when it does not)
 //   7–9.  in "Thank Reviewer": the same as 3–5, reopened from the row's actions
+//   e–g.  "Email Reviewer" and "Editorial Notes" on `amccrae`: text typed in "Message" (the notes box) alone, the close
+//         control; the window opened again
 //   c.    the control: "Thank Reviewer" with "Do not send an email" ticked as well, then the close control
 //   `escape` as the script's argument, on a fresh reset: "Unassign Reviewer", text added to the message,
 //         Escape with the caret in the message, then with the panel's heading pressed first
@@ -126,6 +128,8 @@ forEachApp(async (app) => {
         return;
     }
     await walkWindow('unassign', 'amccrae', 'Unassign Reviewer', 'unassignReviewerForm');   // 3–5
+    await walkWindow('email', 'amccrae', 'Email Reviewer', 'emailReviewerForm');       // 66–67
+    await walkWindow('notes', 'amccrae', 'Editorial Notes', 'reviewerGossipForm');     // 68–69
     await open();                                                                      // 6
     await row('phudson').getByRole('button', {name: 'Read Review', exact: true}).click();
     const done = page.getByRole('dialog').last().getByRole('button', {name: /^(Mark as Complete|Confirm)$/});

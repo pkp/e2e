@@ -22,7 +22,7 @@
       * url and if it's missing, tries to add it.
 --- a/lib/pkp/classes/core/PKPPageRouter.php
 +++ b/lib/pkp/classes/core/PKPPageRouter.php
-@@ -121,6 +121,21 @@
+@@ -121,6 +121,32 @@
      }
  
      /**
@@ -41,12 +41,23 @@
 +    }
 +
 +    /**
++     * The form in which an address can ask for a path typed into a custom page's
++     * or a static page's window. A web server joins repeated "/", the router drops
++     * the ones at the ends, and a browser resolves "." and ".." parts, so a path
++     * stored with any of them is never found.
++     */
++    public static function normalizePagePath(?string $path): string
++    {
++        return implode('/', array_diff(explode('/', (string) $path), ['', '.', '..']));
++    }
++
++    /**
       * Get the anchor (#anchor) requested in the URL
       */
      public function getRequestedAnchor(PKPRequest $request): string
 --- a/lib/pkp/classes/services/PKPNavigationMenuService.php
 +++ b/lib/pkp/classes/services/PKPNavigationMenuService.php
-@@ -676,14 +676,8 @@
+@@ -691,14 +691,8 @@
          $op = &$args[1];
          $handler = &$args[3];
  
@@ -63,6 +74,27 @@
  
          // Look for a static page with the given path
          /** @var NavigationMenuItemDAO */
+--- a/lib/pkp/controllers/grid/navigationMenus/form/PKPNavigationMenuItemsForm.php
++++ b/lib/pkp/controllers/grid/navigationMenus/form/PKPNavigationMenuItemsForm.php
+@@ -18,6 +18,7 @@
+ 
+ use APP\core\Services;
+ use APP\template\TemplateManager;
++use PKP\core\PKPPageRouter;
+ use PKP\db\DAORegistry;
+ use PKP\facades\Locale;
+ use PKP\form\Form;
+@@ -153,6 +154,10 @@
+     public function readInputData()
+     {
+         $this->readUserVars(['navigationMenuItemId', 'path', 'content', 'title', 'remoteUrl', 'menuItemType', 'queryParams']);
++
++        if ($this->getData('menuItemType') == NavigationMenuItem::NMI_TYPE_CUSTOM) {
++            $this->setData('path', PKPPageRouter::normalizePagePath($this->getData('path')));
++        }
+     }
+ 
+     /**
 --- a/plugins/generic/staticPages/StaticPagesPlugin.php
 +++ b/plugins/generic/staticPages/StaticPagesPlugin.php
 @@ -137,14 +137,8 @@
@@ -82,3 +114,21 @@
  
              // Look for a static page with the given path
              $context = $request->getContext();
+--- a/plugins/generic/staticPages/controllers/grid/form/StaticPageForm.php
++++ b/plugins/generic/staticPages/controllers/grid/form/StaticPageForm.php
+@@ -19,6 +19,7 @@
+ use APP\plugins\generic\staticPages\classes\StaticPagesDAO;
+ use APP\plugins\generic\staticPages\StaticPagesPlugin;
+ use APP\template\TemplateManager;
++use PKP\core\PKPPageRouter;
+ use PKP\db\DAORegistry;
+ 
+ class StaticPageForm extends \PKP\form\Form
+@@ -83,6 +84,7 @@
+     public function readInputData()
+     {
+         $this->readUserVars(['path', 'title', 'content']);
++        $this->setData('path', PKPPageRouter::normalizePagePath($this->getData('path')));
+     }
+ 
+     /**

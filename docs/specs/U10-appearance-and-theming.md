@@ -1668,7 +1668,6 @@ stored sidebar without a word, so when the plugin is turned on again the
 block comes back unticked. The same holds for a custom block
 ([Custom pages & blocks](U09-custom-pages-and-blocks.md#a15)). Basis:
 probe, 2026-12-30. <sup>f-a4</sup>
-Report: refresh owed — driven 2026-12-30 (OJS, OMP, OPS): the report's Summary ("although "Sidebar" no longer lists that block") holds only once Settings › Website is loaded again; a page left open still lists the block and refuses "Save" even after the list is changed, so the Way round needs the page loaded again first; no class or method the report names is touched (2026-12-30)
 
 <a id="a5"></a>
 **A5 — A removed journal or site style sheet stops loading but stays online at its old address** · 🐞 · low.
