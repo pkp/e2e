@@ -25,6 +25,8 @@
  *   arrow, title, "Download"), the outdated-version notice and its place, the pdf.js
  *   viewer's controls and page count, the HTML frame; the eLife Lens page
  *   an XML galley opens {OJS}, which has no bar.
+ * - LensReaderPage — the same Lens page as parts to place: the article's
+ *   text, its tabs, where the two stand, the journal's header.
  * - CitationStyleSettings — Settings › Website › "Plugins": the "Citation
  *   Style Language" row (its box, the disable question, its "Settings")
  *   and the plugin's settings window (`#citationStyleLanguageSettingsForm`).
