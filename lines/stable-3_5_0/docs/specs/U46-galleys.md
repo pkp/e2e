@@ -1,6 +1,6 @@
 ---
 name: galleys
-status: draft
+status: verified
 ---
 
 # Galleys {OJS OPS}
