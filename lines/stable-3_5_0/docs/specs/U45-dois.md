@@ -1,6 +1,6 @@
 ---
 name: dois
-status: draft
+status: verified
 ---
 
 # DOIs
@@ -4642,14 +4642,22 @@ Copyediting, Production and Review stages (scenario 21's two works
 `sendExternalReview` then `accept` on OJS and OMP, so that "Cancel
 Copyediting" leads back to Review; scenario 4's "Coral spawning"
 `initialDecline`), `published: true`, `submitted: false` for scenario 4's
-draft on OPS, `issue` into the context's `issues[]` (published or not),
-`galleys[]` "PDF" (`article.pdf`; on OPS `preprint.pdf`), OMP's
-`publicationFormats[]` "PDF" (scenario 5 also "EPUB" with
-`approved: false`) with `file` where the scenario gives one, OMP's
-`chapters[]` "Tides" with `page: true` and "Harbours" without, and in 17
-and 23 `reviewRounds[].reviewers[]` `completed` (23's works
-`published: true` besides). An issue seeded `published: true` while
-"Issues" is ticked has its DOI at once (17, 22). Scenario 22's
+draft on OPS, `issue` into the context's `issues[]` (published or not;
+the key takes effect with `published: true` alone and is otherwise
+accepted and changes nothing), `galleys[]` "PDF" (`article.pdf`; on OPS
+`preprint.pdf`), OMP's `publicationFormats[]` "PDF" (scenario 5 also
+"EPUB" with `approved: false`) with `file` where the scenario gives one,
+OMP's `chapters[]` "Tides" with `page: true` and "Harbours" without, and
+in 17 and 23 `reviewRounds[].reviewers[]` `completed`: 17's work with the
+decision `sendExternalReview` alone, 23's two with `sendExternalReview`
+then `accept` and `published: true`, which is a 400 while the work is
+still in Review. A seed runs its `decisions[]` before it adds
+`publicationFormats[]`, so a format seeded on a book already past the
+stage move has no DOI (test run 2026-12-31: the "Format / PDF" box
+empty; Rule 48); scenario 9's "Tardigrade desiccation" is therefore
+seeded at the Submission stage with its format and moved on screen. An
+issue seeded `published: true` while "Issues" is ticked has its DOI at
+once (17, 22). Scenario 22's
 "Tardigrade desiccation" has the locale maps `title`
 `{en: 'Tardigrade <i>desiccation</i>', fr_CA: 'Dessiccation des tardigrades'}`
 and `subtitle` `{en: 'rocks &amp; sand'}`, what the boxes store; its
@@ -4664,9 +4672,12 @@ the text the scenario names, since a DOI is unique on the install
 
 **Done on screen**, no key making it: every second version and every
 publish, post, unpublish and unpost a scenario names, scenario 5's
-future date, the decisions of 4, 17 and 21, scenario 17's "Confirm", the
-issue acts of 18, the chapters, formats and galleys added in 5, 10, 18
-and 20.
+future date, the decisions of 4, 9 (a press's "Accept and Skip Review"
+and "Send To Production" on "Tardigrade desiccation"), 17 and 21,
+scenario 17's "Confirm", the issue acts of 18, the issue of scenario 20's
+article ("Assign to Issue" on its "Issue" page), the "Chapter Page" of
+"Harbours" ticked and the format "EPUB" added in 4 (a press only), the
+chapters, formats and galleys added in 5, 10, 18 and 20.
 
 **Reading.** An item's status is its badge; no row shows one (Rule 31).
 The side menu's "DOIs" entry is read after a page load (Rule 1). A
@@ -4676,8 +4687,10 @@ after each action; on a journal the "Save" of the window "Select an issue
 to schedule for publication" adds a "Submission metadata updated" of its
 own ([Publish, schedule & versions](U49-publish-schedule-and-versions.md)),
 so scenario 5 counts the line on a press only, and scenario 20's article
-has its issue from the seed. "Failed Jobs" lists every job of the fleet,
-other tests' included.
+is given its issue on the "Issue" page before the Activity Log is first
+read: without one the publish button opens that window (test run
+2026-12-31). "Failed Jobs" lists every job of the fleet, other tests'
+included.
 
 **Agencies.** The test installs reach neither agency. Scenarios 13 and 16
 run the site's background jobs once, after their deposits, with
@@ -4685,12 +4698,14 @@ run the site's background jobs once, after their deposits, with
 only), and read "Error" after it (Rule 33, note q53); every other deposit
 is read before any run, "Submitted". "Export DOIs" answers with the
 "Error" window there (note q56), so the files of 22 and 23 are not
-downloaded: the test builds each from the install, with the format check
-off, through the export code the button runs, as
-`shared/playwright/checks/U42-stable-3_5_0/K2/doi-xml.php` does for one
-work, and reads its `journal_article` (`posted_content`) records'
-`<doi>`, `<resource>`, `<title>`, `<subtitle>` and `<jats:abstract>`, and
-the `journal_issue` of a journal's.
+downloaded: the test takes each file's text from `doiFile()`
+(`shared/playwright/support/doi-file.js`), which runs the button's own
+export code on the install with the format check off, and reads its
+`journal_article` (`posted_content`) records' `<doi>`, `<resource>`,
+`<title>`, `<subtitle>` and `<jats:abstract>`, and the `journal_issue` of
+a journal's. Compared 2026-12-30 with the files "Export DOIs" downloads
+on an install that can fetch Crossref's format (OJS six, OPS five), the
+text was the same but for the batch id and the timestamp.
 
 **Where each runs**: 1 to 10, 20 and 21 on all three apps; 11 on OPS; 12,
 13 and 22 on OJS and OPS; 14 to 18 and 23 on OJS; 19 on OMP. In the
