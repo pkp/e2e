@@ -330,6 +330,14 @@ wait on `animationend`, and a true 0 can mean the event never fires.
   brings the session back. `LoginPage.endSession()` waits for the page's
   own requests first; build the `LoginPage` before the page's first
   address, since the count starts there.
+- **A request cut off by a navigation is never reported.** A fetch still
+  in flight when the page's next document takes over gets neither
+  `requestfinished` nor `requestfailed`. The page being left goes on
+  sending until then: `signIn()` returns at the commit, so the landing
+  page's fetches queue behind the next `goto()` on `php -S`. A page object
+  that keeps a count of open requests across navigations drops them in
+  `onNewDocument(page, …)` (`support/documents.js`), never when the
+  navigation is asked for.
 - **Auth-style redirects**:
   `page.waitForURL(url => !url.pathname.includes('/login'), {waitUntil: 'commit'})`. The default `'load'` is fragile under parallel load
   because Vue dashboards fan out XHRs. `'commit'` fires on the URL change.

@@ -80,6 +80,9 @@ class SubmissionScenarioBuilder extends PKPSubmissionScenarioBuilder
         if (!$issueSpec) {
             return [];
         }
+        if (!$root->get('published', false)) {
+            throw new SpecException('issue', 'issue applies only with published: true; an unpublished article is assigned to an issue on screen');
+        }
         $volume = $issueSpec->get('volume');
         $number = $issueSpec->get('number');
         $year = $issueSpec->get('year');

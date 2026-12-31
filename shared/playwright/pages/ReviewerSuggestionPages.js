@@ -33,6 +33,7 @@
  */
 const {expect} = require('@playwright/test');
 const {waitForLegacyFormSettled} = require('../support/legacy.js');
+const {onNewDocument} = require('../support/documents.js');
 
 /** Escape a string for use inside a RegExp. */
 function escapeRegExp(text) {
@@ -344,6 +345,12 @@ function trackSuggestionFetches(page) {
         });
         page.on('requestfinished', done);
         page.on('requestfailed', (request) => state.pending.delete(request));
+        // The document being left still sends its fetches while the new one
+        // is asked for: they are dropped, and not reported, at the takeover.
+        onNewDocument(page, () => {
+            state.load++;
+            state.pending.clear();
+        });
         page.__suggestionFetches = state;
     }
     return page.__suggestionFetches;

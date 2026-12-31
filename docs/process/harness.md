@@ -453,7 +453,11 @@ machine what that run shows:
   (every author write, for its CRediT-role delete): MariaDB keeps the
   lock its scan took on a row that did not match, even at READ
   COMMITTED, and whether the scan reaches other rows depends on the
-  plan.
+  plan. The same delete can lock every row of a user when an index on the
+  user serves it, so a build never holds an uncommitted row of a person
+  other tests act for: `SeedTransaction` commits right after each
+  statement that writes a notification, whichever step ran it, and a step
+  that writes another table indexed by user runs through `outside()`.
 
 ### Trying a fix
 

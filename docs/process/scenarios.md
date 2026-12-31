@@ -28,7 +28,9 @@ left its context behind on all three apps, path taken (K3), so a retry takes
 a new path. A `scenarios/submission` request refused by a screen's own
 validation (a contributor's country, a language the field lacks) leaves a
 draft with the submitter as its contributor on the three apps: each author
-write commits what was built before it (`SeedTransaction::outside()`). A
+write commits what was built before it (`SeedTransaction::outside()`), and
+so does each notification a build writes, so any build that fails after its
+first notification leaves the earlier part behind under its tag. A
 request refused for an unknown key or a value of the wrong type is refused
 before anything is written. So a test that expects a refusal does it on a
 scratch context whose lists it does not count. Mail sent while seeding is dropped, but each mailable is still

@@ -10,6 +10,7 @@
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
+const {onNewDocument} = require('../support/documents.js');
 const {legacyLoadsSettled} = require('../support/legacy.js');
 
 /** Per page, the requests to the site it still waits on, and how many it has sent. */
@@ -30,6 +31,15 @@ function trackRequests(page) {
     });
     page.on('requestfinished', (request) => requests.open.delete(request));
     page.on('requestfailed', (request) => requests.open.delete(request));
+    // What the document just left still waited on reports neither: a sign-in
+    // followed at once by a goto() leaves the landing page's fetches behind.
+    onNewDocument(page, (navigation) => {
+        for (const request of requests.open) {
+            if (request !== navigation) {
+                requests.open.delete(request);
+            }
+        }
+    });
 }
 
 exports.LoginPage = class LoginPage extends BasePage {
