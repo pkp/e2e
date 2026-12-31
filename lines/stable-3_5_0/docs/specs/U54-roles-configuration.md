@@ -1,6 +1,6 @@
 ---
 name: roles-configuration
-status: draft
+status: verified
 ---
 
 # Roles configuration
