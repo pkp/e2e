@@ -111,9 +111,8 @@ Accept wizard (new invitee):
    Each link ends in the invitation's number and a key
    (`?id={number}&key={key}`). A link with a character changed, cut inside
    its key, or with a dot or bracket stuck to its end shows "404 Not Found".
-   One that has lost its whole key or its number, or whose "&" arrived as
-   `&amp;`, fails on the server and opens a blank page; the decline link
-   without its key does the same. <sup>f</sup>
+   So does one that has lost its whole key or its number, or whose "&"
+   arrived as `&amp;`, the decline link included. <sup>f</sup>
 4a. **"Invitation Unavailable" and the daily cleanup.** The page offers
     "Login" and "Register" to someone already signed in too: "Login" takes
     them to their usual landing page, "Register" to a page titled
@@ -860,7 +859,8 @@ the footnote. <sup>s</sup>
      "Register": a page titled "Registration complete" opens (Rule 4a).
    - **Control**: the same accept link with the last two characters of its
      key cut off shows "404 Not Found" instead, never the "Invitation
-     Unavailable" page (Rule 4).
+     Unavailable" page (Rule 4). With its whole key cut off it shows the
+     same.
 
 6. **Manager edits a pending invitation**
 
@@ -1946,37 +1946,35 @@ no box to change it. The cleanup: note t.
 **f** — Generic landing: `PKP\pages\invitation\InvitationHandler`
 (ROUTE-014, AFFU-206), ops `accept`/`decline`/`confirmDecline`; link shape
 `{journal}/invitation/accept?id={id}&key={key}` (built by
-`InvitationHandler::getActionUrl()`; key is single-use plaintext in the email,
-stored bcrypt-hashed). Lookup `Repo::invitation()->getByIdAndKey()` scopes
-status PENDING + not expired, then verifies the key; a correct key on a
-non-actionable row renders `invitation/invitationUnavailable.tpl`
+`InvitationHandler::getActionUrl()`; key is single-use plaintext in the
+email, stored bcrypt-hashed). Lookup `Repo::invitation()->getByIdAndKey()`
+scopes status PENDING + not expired, then verifies the key; a correct key on
+a non-actionable row renders `invitation/invitationUnavailable.tpl`
 (`invitation.unavailable.title`, buttons `user.login`,
 `user.login.registerNewAccount`); a key that does not match, or a number no
 invitation has, is a 404. Type dispatch:
-`Invitation::getInvitationActionRedirectController()` — the reviewer one-click,
-registration-validation and change-email invitation types route to their own
-controllers through this same landing. Landing live-probed 2026-07-31: the
-unavailable page renders after cancel, decline and expiry; a replaced
-invitation's links 404 instead (finding A3). Live-probed 2026-12-25 (Rules
-4 to 4b; Cross-feature "Invitation-link landing"). Broken links: one
+`Invitation::getInvitationActionRedirectController()` — the reviewer
+one-click, registration-validation and change-email invitation types route
+to their own controllers through this same landing. Landing live-probed
+2026-07-31: the unavailable page renders after cancel, decline and expiry; a
+replaced invitation's links 404 instead (finding A3). Live-probed 2026-12-25
+(Rules 4 to 4b; Cross-feature "Invitation-link landing"). Broken links: one
 character changed, the key cut short, another or an unknown number, a dot or
-a bracket at the end → 404; no key, an empty key, no number, a word as the
-number, cut at or after the "?", or the "&" as its HTML code → 500 with an
-empty page, on `invitation/accept` and, without the key, on
-`invitation/decline` ("Uncaught TypeError:
-PKP\invitation\repositories\Repository::getByIdAndKey(): Argument #2 ($key)
-must be of type string, null given"; "Argument #1 ($id)" without the
-number). The unavailable page was read signed out and signed in. After the
-cleanup (note t) the links of an expired invitation, and of a declined one
-past its deadline, answered 404; an accepted one past its deadline was not
-seen, and the code makes no difference (`InvitationModel::expired()`). The
-invitation cancelled, or its deadline moved into the past, with the newcomer
-on "Enter details": `refine` 401 and the step moved on, `finalize` 401, no
-account; on the review, `finalize` 401 alone. Other kinds: the email-change
-email had both links, the account-validation email one (read on a server
-with `require_validation` on), and the one-click review link (OJS, OMP)
-opened the review a second time and "Invitation Unavailable" past its
-deadline.
+a bracket at the end → 404. No key, an empty key, no number, a word as the
+number, cut at or after the "?", or the "&" as its HTML code → 404 on the
+accept and the decline link, driven 2026-12-31 on the three apps at the PR
+head `fce9ef8ff0` (pkp/pkp-lib#13272), before its merge:
+`shared/playwright/checks/sync/pkp-lib-14149/round2.js`. The unavailable
+page was read signed out and signed in. After the cleanup (note t) the links
+of an expired invitation, and of a declined one past its deadline, answered
+404; an accepted one past its deadline was not seen, and the code makes no
+difference (`InvitationModel::expired()`). The invitation cancelled, or its
+deadline moved into the past, with the newcomer on "Enter details": `refine`
+401 and the step moved on, `finalize` 401, no account; on the review,
+`finalize` 401 alone. Other kinds: the email-change email had both links,
+the account-validation email one (read on a server with `require_validation`
+on), and the one-click review link (OJS, OMP) opened the review a second
+time and "Invitation Unavailable" past its deadline.
 
 <a id="fn-g"></a>
 **g** — Send wizard: `pages/userInvitation/UserInvitationPage.vue` +
@@ -2493,10 +2491,10 @@ it on screen, after the two declines (no scenario key; `SiteAccessTab` in
 OMP, "The Server Manager will register all user accounts." on OPS); its
 second invitee is an `author` entry, invited to the offered role as in
 scenario 3. Scenario 5's cut link drops the last two characters of `key` and
-keeps the rest: a link that lost its whole key fails on the server instead
-(note f). Scenario 7's newcomer is `rcpt<tag>n@mail.test`, sent with both name
-boxes empty. Scenario 10's newcomer reopens the same accept link from the mail
-catcher after the cancel, the manager's row read in the manager's own browser
+keeps the rest, then drops the whole key (note f). Scenario 7's newcomer is
+`rcpt<tag>n@mail.test`, sent with both name boxes empty. Scenario 10's
+newcomer reopens the same accept link from the mail catcher after the
+cancel, the manager's row read in the manager's own browser
 context, and its verified user's review step reads the seeded sandbox iD under
 "User Details" (f-a19). Scenario 6's second journal is a second
 `POST scenarios/context` whose `users[]` entry names the first context's

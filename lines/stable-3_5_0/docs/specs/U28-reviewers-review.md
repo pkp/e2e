@@ -2789,7 +2789,7 @@ one-click email to the same reviewer on the same context, whether that
 was a reminder or a request on another submission; a request link opened
 with no later email in between worked (finding A9). Signed in as somebody
 else and with the reviewer's account disabled, driven 2026-12-31 on OJS
-and OMP at the PR head `dfaa1bd2a7` (pkp/pkp-lib#13272, for
+and OMP at the PR head `fce9ef8ff0` (pkp/pkp-lib#13272, for
 pkp/pkp-lib#12807), before its merge:
 `shared/playwright/checks/sync/pkp-lib-14149/walk.js`. The sign-out link
 is `login/signOut` with the invitation's address as its `source`. With the

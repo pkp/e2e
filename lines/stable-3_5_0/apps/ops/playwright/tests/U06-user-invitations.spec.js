@@ -1020,6 +1020,11 @@ test.describe('user invitations', () => {
         expect(truncated && truncated.status()).toBe(404);
         await expect(page.getByRole('heading', {name: '404 Not Found'})).toBeVisible();
         await expect(unavailable.heading).toHaveCount(0);
+
+        // With its whole key cut off it shows the same.
+        const keyless = await page.goto(links.acceptUrl.replace(/&key=.*$/, ''));
+        expect(keyless?.status()).toBe(404);
+        await expect(page.getByRole('heading', {name: '404 Not Found'})).toBeVisible();
     });
 
     test('S6: manager edits a pending invitation (edit = replace)', async ({page, asUser, pkpApi, pkpMail}, testInfo) => {
