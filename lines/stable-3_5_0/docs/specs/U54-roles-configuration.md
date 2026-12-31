@@ -38,20 +38,19 @@ of them. Every other role gets the access-denied page there.
 A Site Administrator needs no manager-level role on a journal. On a press
 or a preprint server the side menu's "Users & Roles" opens for one who
 holds a manager-level role there, its "Permit changes to Settings" ticked
-or not. One whose roles there are all below that level is offered "Users &
-Roles" but gets the access-denied page
+or not. One whose roles there are all below that level, Reader alone
+excepted, is offered "Users & Roles" but gets the access-denied page
 ([Journal identity & about pages](U07-journal-identity-and-about-pages.md#a1));
-the shorter address that a press and a preprint server answer opens the
-page. On a journal the side menu opens it for them too. One who holds no
-role at all in the journal, press or preprint server has no side menu and
-opens the page by typing its address.
+the shorter address (below) opens the page. On a journal the side menu
+opens it for them too. One who holds no role at all in the journal, press
+or preprint server, or Reader alone, must type the page's address, having
+no side menu.
 [Users management](U53-users-management.md) gives the addresses: a press
 and a preprint server answer these administrators only at the shorter
-one. For an administrator whose only role
-there is Reader, on any of the three, the page opens by its address under
-an "Error" dialog, "The current role does not have access to this
-operation."; "OK" closes it. Both tabs then work for these administrators
-as for any manager. <sup>td1</sup>
+one. With Reader alone the page opens with its side menu, under an "Error"
+dialog, "The current role does not have access to this operation."; "OK"
+closes it. Both tabs then work for these administrators as for any
+manager. <sup>td1</sup>
 
 The two tabs offer every manager the same controls; only the last row of
 the table depends on which manager-level role is signed in. <sup>a</sup>
@@ -416,7 +415,7 @@ contributor list", greyed out wherever "Stage Assignment" is hidden.
     | The stage boxes ("Stage Assignment" and the list's columns) | Which stages the role's members open ([stage gate](U24-workflow-screen-and-stage-access.md#stage-gate)); which stages offer the role in "Assign" and list its assignments ([Stage participants](U35-stage-participants.md)); which roles a section's "Editorial Assignments" offers ([Sections](U17-sections.md)); on a journal and a press, which roles "Submit As" offers ([Submission wizard](U21-submission-wizard.md), Rules 3 and 4a), and whether a submission can be started in the role (the last paragraphs of this rule); which files and library files the members see ([Submission files](U36-submission-files.md), [Submission & publisher libraries](U39-submission-and-publisher-libraries.md)) |
     | "Permission level" "Author" | The role is one of the choices of "Contributor's role" ([Contributors & affiliations](U41-contributors-and-affiliations.md), Rules 11 and 12) <sup>td13</sup> |
     | "Show role title in contributor list" | On an Author-level role alone: whether its name stands beside its contributors' names in the author lines and on a journal's article page ([Contributors & affiliations](U41-contributors-and-affiliations.md), Rules 7, 11, 14), in the RSS 2.0 feed ([Web feeds](U18-web-feeds.md)) and in a copyright holder made of the contributors ([Publication metadata](U40-publication-metadata.md), Rule 12) <sup>td13</sup> |
-    | "Allow user self-registration" | Which roles a profile's Roles tab offers ([User profile](U03-user-profile.md)); on a journal's or press's own Register page, the Reviewer-level roles with the box ticked: a single one as "Yes, I would like to be contacted with requests to review submissions to this journal." ("…to this press."), two or more each as "Yes, request the {role} role." under "Would you be willing to review submissions to this journal?" ("…to this press?") (a preprint server: [OPS2](#ops2)), while an Author-level role is not offered ([Registration & account validation](U02-registration-and-account-validation.md)); whether a user with no submitting role may start a submission ([Submission wizard](U21-submission-wizard.md), Rules 3 and 3a) <sup>td15</sup> |
+    | "Allow user self-registration" | Which roles a profile's Roles tab offers ([User profile](U03-user-profile.md)); on a journal's or press's own Register page, the Reviewer-level roles with the box ticked: a single one as "Yes, I would like to be contacted with requests to review submissions to this journal." ("…to this press."), two or more each as "Yes, request the {role} role." under "Would you be willing to review submissions to this journal?" ("…to this press?") (a preprint server: [OPS2](#ops2)), while an Author-level role is not offered ([Registration & account validation](U02-registration-and-account-validation.md)); whether a user with no "Submission" ticked on any role (a preprint server: no Manager- or Author-level role) may start a submission ([Submission wizard](U21-submission-wizard.md), Rules 3 and 3a) <sup>td15</sup> |
     | "This role is only allowed to recommend a review decision and will require an authorised editor to record a final decision." | Whether "Assign" starts with "Assignment privileges" ticked for the role ([Stage participants](U35-stage-participants.md)) |
     | "Permit submission metadata edit." | Whether "Assign" starts with "Permissions" ticked for the role, and every existing assignment's permission (Rule 19; [Stage participants](U35-stage-participants.md)) |
     | "Consider role in masthead list" | Whether the role and its members appear on "Editorial Masthead" and "Editorial History" ([Journal identity & about pages](U07-journal-identity-and-about-pages.md)), and in the "Editorial Masthead" order list ([Appearance & theming](U10-appearance-and-theming.md)), while the masthead is based on enrollments (Settings bullet 3) |
@@ -428,18 +427,19 @@ contributor list", greyed out wherever "Stage Assignment" is hidden.
     Assignment" ticked is offered under "Submit As", but "Begin
     Submission" with it chosen ends on the access-denied page and leaves
     an untitled draft behind. Once a second Author-level role exists there
-    and "Author" has been saved again, a user with no submitting role who
-    opens "Make a Submission" can be given the second role instead of
-    "Author" ([Submission wizard A23](U21-submission-wizard.md#a23)).
+    and "Author" has been saved again, a user with no Manager- or
+    Author-level role who opens "Make a Submission" can be given the
+    second role instead of "Author"
+    ([Submission wizard A23](U21-submission-wizard.md#a23)).
     <sup>td14</sup>
 
     On a journal and a press "Submit As" leaves out an Author-level role
     without "Submission" ticked. While an Author-level role allows
     self-registration ([Submission wizard](U21-submission-wizard.md),
-    Rule 3), a user whose only submitting role is one with no stage ticked
-    still gets the form, without "Submit As", and "Begin Submission" ends
-    in the same way: the access-denied page, and an untitled draft that
-    stays under My Submissions with "Complete submission".
+    Rule 3), a user whose only role, Reader aside, is such a role with no
+    stage ticked still gets the form, without "Submit As", and "Begin
+    Submission" ends the same way: the access-denied page, and an untitled
+    draft left under My Submissions with "Complete submission".
     <sup>td14</sup>
 
 **Site Access Options**
@@ -2060,12 +2060,13 @@ Author role alone: "Users & Roles" in the side menu; pressed, or typed as
 `{journal}/management/settings/access`, it opened on OJS and answered the
 access-denied page on OMP and OPS, where `{journal}/management/access`
 opened it. With no role: no side menu, the page opening by address, on OMP
-and OPS at the short one only. With Reader alone: opened by address under
-the "Error" dialog, which came back on every visit; "OK" closed it. With a
-manager-level role, its "Permit changes to Settings" unticked: opened from
-the side menu. On each page that opened, the list was drawn, a stage box
-pressed and stored, a role created, edited and removed, and "Site Access
-Options" saved and read back.
+and OPS at the short one only. With Reader alone: `{journal}/submissions`
+led to the reader's pages, with no side menu; the page opened by address,
+with the side menu, under the "Error" dialog, which came back on every
+visit; "OK" closed it. With a manager-level role, its "Permit changes to
+Settings" unticked: opened from the side menu. On each page that opened,
+the list was drawn, a stage box pressed and stored, a role created, edited
+and removed, and "Site Access Options" saved and read back.
 
 <a id="fn-td2"></a>
 **td2** — Live-probed 2026-12-31 on `stable-3_5_0`, all three apps, two runs
