@@ -473,7 +473,7 @@ configuration file (config.inc.php), search section; no screen shows them.
 
 Every scenario runs on a scratch journal holding the published articles it
 names, each carrying a made-up word that appears nowhere else on the site;
-scenarios 4, 5, 7, 9 and 12 sign in with throwaway accounts on it. The site's
+scenarios 4, 5, 6, 7, 9 and 12 sign in with throwaway accounts on it. The site's
 background jobs have run since the articles were published, so the index
 holds them (Rule 12): a search that expects a hit is judged only once the
 jobs have run. The tooling recipe, the mail catcher's address and how the
@@ -481,8 +481,9 @@ jobs are run are in the footnote. <sup>s</sup>
 
 1. **Find an article by a word in its title**
 
-   Given: a visitor, on a scratch journal holding two published articles,
-   each with its own made-up word in its title.
+   Given: a visitor, in a browser window at least 992 px wide, on a
+   scratch journal holding two published articles, each with its own
+   made-up word in its title.
 
    - **The header's "Search" link**: on the journal's home page press
      "Search" in the header: the page "Search" opens with an empty search
@@ -504,6 +505,10 @@ jobs are run are in the footnote. <sup>s</sup>
    - **The title**: pressing it opens the article's landing page.
    - **Back**: use the browser's Back button to return to the Search page:
      the box still holds the word.
+   - **A narrow window**: make the browser window 800 px wide and open the
+     journal's home page: the header shows no "Search"; press the header's
+     menu button (a screen reader reads "Open Menu"): "Search" shows with
+     the menus; press it: the page "Search" opens (Rule 1).
    - **The mail catcher**: holds no email from the searches (Side effects).
    - **Control**: the other article is absent from the list. <sup>s1</sup>
 
@@ -638,8 +643,8 @@ jobs are run are in the footnote. <sup>s</sup>
 
 6. **Paging through a long list**
 
-   Given: a visitor, on a scratch journal with 27 published articles that
-   share one made-up word in their titles.
+   Given: a visitor and the Journal Manager, on a scratch journal with 27
+   published articles that share one made-up word in their titles.
 
    - **Page 1**: type the word and press "Search": the page lists 25
      articles, reads "1 - 25 of 27 items", and offers the page links "2",
@@ -652,9 +657,20 @@ jobs are run are in the footnote. <sup>s</sup>
      Month and Day all chosen) and press "Search": the page still reads
      "1 - 25 of 27 items"; press "2": the three "Published After" selects
      still show that date (Rule 8).
+   - **"Items per page" at 2**: the Journal Manager, signed in, opens
+     Settings › Website › Setup › Lists, types "2" in "Items per page" in
+     place of 25 and presses "Save".
+   - **More than ten pages, page 1**: the visitor opens the journal's home
+     page, presses "Search" in the header, types the word and presses
+     "Search": the page lists 2 articles, reads "1 - 2 of 27 items", and
+     shows the page numbers 1 to 10, with no "11", then ">" and ">>"
+     (Rule 8).
+   - **More than ten pages, page 7**: press "7": the page lists 2 articles,
+     reads "13 - 14 of 27 items", and shows "<<" and "<", the page numbers
+     2 to 11, with no "1" and no "12", then ">" and ">>" (Rule 8).
    - **Control**: on each page the current page's number is plain text
-     among the links, not a link: "1" on the first page, "2" on the second.
-     <sup>s6</sup>
+     among the links, not a link: "1" on the first page, "2" on the second,
+     "7" on the seventh. <sup>s6</sup>
 
 7. **Narrow by publication date** {OJS OPS}
 
@@ -840,12 +856,6 @@ Left out of the scenarios above, by reason:
   - a Search address whose page number is a word, such as "abc", on a search that finds something, shows the first page of results (Rule 8; A13) [report 2026-10-03]
   - a search that finds several items gives the screen-reader status line "Found {N} items." with the count, on a journal and on a preprint server (Rule 7; OJS1, OPS1) [report 2026-10-03]
   - a contributor who has a Preferred Public Name is found by their given and family names too (Rule 3; A22): the guard, waits for the fix [incidental 2026-12-18]
-  - in a window narrower than 992 px, the home page's header shows no "Search" until its menu button is pressed; "Search" pressed there opens the Search page, on all three apps (Rule 1) [incidental 2026-12-31]
-  - a search over more than ten pages ("Items per page" at 2 over scenario 6's 27 articles): page 1 shows the page numbers 1 to 10 and no "11", page 7 shows 2 to 11, on all three apps (Rule 8) [incidental 2026-12-31]
-- **Rarely met**:
-  - "Items per page" changed on Settings › Website › Setup › Lists, the
-    results per page following it (Rule 8, Settings): the Journal Manager
-    sets it once when the journal is set up, not in an ordinary week
 - **Nothing new to test**:
   - a page number beyond the last page, "No Results" with the words kept
     (Rule 8): met only through a stale or edited address, never from the
@@ -931,6 +941,8 @@ Left out of the scenarios above, by reason:
     page, the site's pages and the dashboards, and no page linking to the
     site-wide page (Rule 1, Actors row 2, Rule 10; *Navigation menus & site
     chrome*)
+  - "Page links" changed from 10 (Rule 8, Settings; *Appearance &
+    theming*, scenario 6)
   - requiring sign-in to view the site putting the page behind Login
     (Settings; *Users & Roles › Site Access Options*, site-wide)
   - the editorial "Search submissions" box (Cross-feature; *Submissions
@@ -2187,6 +2199,11 @@ read (scenarios.md "Mailpit"). The label step (OJS/OPS): the visible
 label `<label for="query">` reading `search.searchFor` ("Search articles
 for", OPS "Search preprints for"), the box found by that accessible name,
 and no `placeholder` on `input#query` (fn-b, re-probed 2026-10-15).
+The narrow window (all three apps): the test's viewport set to 800 px
+wide, inside the 375 to 991 px the 2026-12-31 probe read (fn-a); the
+button is `.pkp_site_nav_toggle`, its hidden text "Open Menu"; "Search" is
+in the page's markup before the button is pressed, so judge whether it is
+visible, not whether it is there.
 
 <a id="fn-s2"></a>
 **s2** — Tokens placed in `abstract` and in a contributor's `familyName`
@@ -2268,7 +2285,12 @@ links from `smartyPageLinks()`. Live-probed 2026-09-02 on all three apps
 seed day, so the Year list holds that year alone; `dateFromYear` = the
 current year, `dateFromMonth` = 1, `dateFromDay` = 1 chosen on the
 selects; `smartyPageLinks()` forwards `dateFrom*`, and the "2" link kept
-the selection in the 2026-09-02 probe (fn-g).
+the selection in the 2026-09-02 probe (fn-g). More than ten pages (all
+three apps): the scratch context's manager (from its `users[]`) saves
+"Items per page" 2 on screen, so the same 27 articles make 14 pages and
+no second context is seeded; "Page links" stays at the 10 every fresh
+context carries (scenarios.md "`itemsPerPage`"). The 2026-12-31 probe read
+the same page numbers on pages 1 and 7 of 12 (fn-g).
 
 <a id="fn-s7"></a>
 **s7** — The 1st and 15th of a past month, set through the workflow's

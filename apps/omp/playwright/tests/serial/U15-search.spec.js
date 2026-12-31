@@ -51,6 +51,7 @@ const {
     declineFromStage,
 } = require('../../pages/SearchPages.js');
 const {ContributorsScreen} = require('../../pages/ContributorPages.js');
+const {WebsiteSettings} = require('../../../../../shared/playwright/pages/AppearancePages.js');
 const {WorkflowPage} = require('../../../../../shared/playwright/pages/WorkflowPage.js');
 const {onPostgres} = require('../../../../../shared/playwright/support/database.js');
 const {runJobs} = require('../../../../../shared/playwright/support/jobs.js');
@@ -227,6 +228,20 @@ test.describe('Search — the press Search page', () => {
         await page.goBack();
         await expect(search.heading).toBeVisible();
         await expect(search.box).toHaveValue(wordA);
+
+        // A narrow window (800 px): the press's home page shows no "Search"
+        // in the header until the menu button is pressed; there it shows
+        // with the menus and opens the Search page (Rule 1; Control: the
+        // wide window's header, pressed above). The usual width is put back.
+        const wideWindow = page.viewportSize();
+        await page.setViewportSize({width: 800, height: 900});
+        await page.goto(search.homeUrl());
+        await search.expectSearchFolded();
+        await search.openMenus();
+        await search.openFromHeader();
+        await expect(page).toHaveURL(new RegExp(`/${tag}/search$`));
+        await expect(search.box).toHaveValue('');
+        await page.setViewportSize(wideWindow);
 
         // The mail catcher holds no email from the searches (Side effects).
         // Positive control, which also bounds the wait: the visitor then
@@ -508,11 +523,11 @@ test.describe('Search — the press Search page', () => {
         await visitorSearch.expectOnly(title);
     });
 
-    test('S6: Paging through a long list', async ({page, ompApi}, testInfo) => {
+    test('S6: Paging through a long list', async ({page, asUser, ompApi}, testInfo) => {
         test.setTimeout(420_000); // 27 seeded books
         const tag = makeTag('6', testInfo);
         const word = makeWord();
-        const {aut} = await seedPress(ompApi, tag);
+        const {manager, aut} = await seedPress(ompApi, tag);
         for (let i = 1; i <= 27; i++) {
             await seedBook(ompApi, {tag, submitter: aut, title: `Volume ${i} of the ${word} series`});
         }
@@ -548,6 +563,41 @@ test.describe('Search — the press Search page', () => {
         await expect(search.pageLink('>')).toHaveCount(0);
         await expect(search.pageLink('>>')).toHaveCount(0);
         await expect(search.box).toHaveValue(word);
+
+        // "Items per page" at 2 (Rule 8, Settings): the Press Manager types
+        // it over the 25 on Settings › Website › Setup › Lists and saves.
+        const managerPage = await (await asUser(manager)).newPage();
+        const website = new WebsiteSettings(managerPage, tag);
+        await website.goto();
+        const lists = await website.open('lists');
+        await expect(lists.itemsPerPage).toHaveValue('25');
+        await lists.itemsPerPage.fill('2');
+        await lists.save();
+
+        // More than ten pages, page 1: a fresh search from the home page
+        // lists 2 books and shows the page numbers 1 to 10, then ">" and
+        // ">>". The entries are read whole and in order, so an "11" would
+        // fail it (Rule 8). Control: "1" is plain text.
+        await search.openFromHome();
+        await search.submit(word);
+        await expect(search.results).toHaveCount(2);
+        await expect(search.pagination).toContainText('1 - 2 of 27 items');
+        await expect(search.pageEntries()).toHaveText([
+            '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '>', '>>',
+        ]);
+        await expect(search.currentPageNumber()).toHaveText('1');
+        await expect(search.pageLink('1')).toHaveCount(0);
+
+        // Page 7: "<<" and "<", the page numbers 2 to 11 with no "1" and no
+        // "12", then ">" and ">>". Control: "7" is plain text.
+        await search.gotoPage('7');
+        await expect(search.results).toHaveCount(2);
+        await expect(search.pagination).toContainText('13 - 14 of 27 items');
+        await expect(search.pageEntries()).toHaveText([
+            '<<', '<', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '>', '>>',
+        ]);
+        await expect(search.currentPageNumber()).toHaveText('7');
+        await expect(search.pageLink('7')).toHaveCount(0);
     });
 
     test('S7: Narrow by publication date — absent on a press', async ({page, ompApi}, testInfo) => {
