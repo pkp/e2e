@@ -1,66 +1,52 @@
 // @ts-check
 /**
- * @file playwright/tests/U54-roles-configuration.spec.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/tests/U54-roles-configuration.spec.js
  *
- * Roles configuration — OPS suite, one test per canonical scenario the spec
- * runs on OPS (scenarios 1–7, all common, in a preprint server's vocabulary:
- * the one "Production" column, the levels "Manager" and "Moderator", the
- * five installed roles, the "…server site." and "View Preprint Content"
- * labels; scenario 8 is OMP-only). The {OJS OMP} and {OJS} bullets of
- * scenarios 1, 3 and 5 ("Ten per page", "Reviewer", "Subscription
- * Manager", Lena the Editor) are not run; the {OPS} bullet "No "Items per
- * page:"" is.
- * Spec: docs/specs/U54-roles-configuration.md
+ * Roles configuration — OPS suite of stable-3_5_0, one test per canonical
+ * scenario the spec runs on OPS (scenarios 1–7 and 9, all common, in a
+ * preprint server's vocabulary: the one "Production" column, the levels
+ * "Manager" and "Moderator", the five installed roles, the "…server site."
+ * and "View Preprint Content" labels; scenario 8 is OMP-only). The
+ * {OJS OMP} and {OJS} bullets of scenarios 1, 3 and 5 ("Ten per page",
+ * "Reviewer", "Subscription Manager", Lena the Editor) are not run; the
+ * {OPS} bullet "No "Items per page:"" is.
+ * Spec: lines/stable-3_5_0/docs/specs/U54-roles-configuration.md
  *
- * Deliberately NOT covered (register IDs from the spec's Findings register;
- * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
- * spec's Coverage section is the record of everything else left out):
- * - A1 🐞: every row a test opens is found by name; no test asserts which
- *   rows lack the arrow. A role S3–S6 open can land first (A13's storage
- *   order), where no screen offers its "Edit" or "Remove": the scenario
- *   then runs again from its seeding on a fresh context
- *   (`replayWhenFirstRow`, at most three attempts, an `app-defect`
- *   annotation per landing; `.reports/flake-2026-09-29/u54s3/diagnosis.md`).
- * - A2 🐞: S1 reads the "Preprint Server manager" row's box as greyed only,
- *   never ticked or empty, and S2's stage filter never looks for it.
- * - A3 🐞: S5 saves "Managing editor"'s window and reads nothing of its
- *   stages afterwards.
- * - A5 🐞: every box, and the list after "Remove", is read after a reload,
- *   never right after the press (S2, S6).
- * - A9 🐞: S1 and S2 never read whether the filter lists hide again after
- *   a choice; S1 reads the count line only.
- * - A11 🐞: S5 presses "Cancel" in every window whose Settings box is
- *   greyed, never "OK".
- * - A4 🐞: S6 quotes the "Confirm" sentence as the spec gives it; what the
- *   sentence promises is the finding's claim, left unasserted.
- * - A6 ❓: S6 reads "Archive desk"'s refusal as the spec states it.
- * - A13 🐞: every row is found by name; S1 reads a new server's five roles
- *   as a set, their order left unasserted (a run listed "Author" first,
- *   finding T-ops-1); a role a test opens that lands first: A1 above.
- * - T-ops-2 (T-ojs-1 on OJS): S4 reads the "Users" tab after a reload; the
- *   tab as first opened after the rename is left unasserted.
- * - OPS2 ❓: S3 reads the levels "Create New Role" offers without asserting
- *   whether "Reviewer" is among them, and never chooses it.
- * - OPS1 🐞: S7 never ticks the open access box; it reads it unticked only.
- * - OPS3 🐞, A8 🐞, A10 🐞, A7 ❓, A12 ❓: no scenario reaches them here.
+ * Deliberately NOT covered (the spec's Findings register; a 🐞 is never
+ * asserted as the contract, a ❓ is parked, not a gap; the spec's Coverage
+ * section records the rest): A2 🐞, A3 🐞, A4 🐞, A6 ❓, A7 ❓, A8 🐞, A9 🐞,
+ * A10 🐞, A11 🐞, A13 🐞, A14 🐞, A16 🐞, A17 🐞, A18 🐞, A19 🐞, A20 🐞,
+ * OPS1 🐞, OPS2 ❓, OPS3 🐞.
  *
  * Every test seeds its own scratch preprint server with throwaway accounts
  * (footnote s); publicknowledge and the seeded roster stay untouched (A1,
- * A7). The roles, task templates and "Site Access Options" are the
- * install's unless the scenario seeds `customRoles[]`. Every actor is
- * opened through `asUser` (no default user: a multi-actor test sets none,
- * patterns.md "Fixture selection"); the signed-out visitor of S7 is a fresh
- * anonymous context. Each test acts as its own throwaway manager, so the
- * notices at the top right (which the account's next notification fetch
- * clears) are read in the test that caused them. Every absence is read
- * settled (after the list's own redraw, a reload, or a closed window)
- * beside a positive control taken the same way (M4, M6). Everything runs
- * in the parallel `ops` project.
+ * A7). The roles, the masthead setting and "Site Access Options" are the
+ * install's unless the scenario seeds `customRoles[]`; S4 changes the
+ * masthead setting on screen because the change is the scenario's own step.
+ * Every actor is opened through `asUser` (no default user: a multi-actor
+ * test sets none, patterns.md "Fixture selection"); the signed-out visitor
+ * of S7 is a fresh anonymous context. Each test acts as its own throwaway
+ * manager, so the notices at the top right (which the account's next
+ * notification fetch clears) are read in the test that caused them, and
+ * closed where the next press brings the same sentence. Rows are found by
+ * name, never by place (A13); the one row read by its place is S1's first
+ * row, whichever role stands there. Every absence is read settled (after the
+ * list's own redraw, a reload, or a closed window) beside a positive control
+ * taken the same way (M4, M6). Everything runs in the parallel `ops` project.
  */
 const {test, expect} = require('../support/fixtures.js');
+const {unordered} = require('../../../../shared/playwright/support/order.js');
 const {UsersListPage} = require('../../../../shared/playwright/pages/UsersManagementPages.js');
-const {TaskTemplatesTab} = require('../../../../shared/playwright/pages/TasksDiscussionsPages.js');
-const {RolesTab, SiteAccessTab, replayWhenFirstRow} = require('../../../../shared/playwright/pages/RolesConfigurationPages.js');
+const {WebsiteSettings} = require('../../../../shared/playwright/pages/AppearancePages.js');
+const {ParticipantsPanel} = require('../../../../shared/playwright/pages/StageParticipantsPages.js');
+const {
+    RolesTab,
+    SiteAccessTab,
+    AssignmentPermissions,
+    ROLE_OPTIONS: OPT,
+} = require('../../../../shared/playwright/pages/RolesConfigurationPages.js');
+const appContext = require('../support/app.context.js');
+const {PreprintScreen} = require('../pages/PublicationPages.js');
 const {SendInvitationWizard} = require('../pages/UserInvitationPages.js');
 const {loginFormRegisterLink} = require('../pages/RegistrationPages.js');
 const {PublicChrome} = require('../../../../shared/playwright/pages/NavigationChromePages.js');
@@ -89,20 +75,16 @@ const DEFAULT_ROLES = [
     {name: 'Editorial Board Member', level: LEVEL.assistant, stages: [], open: STAGES},
 ];
 
-const OPT = {
-    selfReg: 'Allow user self-registration',
-    recommend:
-        'This role is only allowed to recommend a review decision and will require an authorised editor to record a final decision.',
-    metadata: 'Permit submission metadata edit.',
-    masthead: 'Consider role in masthead list',
-    settings: 'Permit changes to Settings',
-};
 const REQUIRED = 'This field is required.';
 const SAVED = 'Your changes have been saved.';
 const REMOVE_SENTENCE =
     'You are about to remove this role from this context. This operation will also delete related settings and all the users assignments to this role. Do you want to continue?';
-const PRODUCTION_STAGE = 'Production Stage';
-const LIMIT_ROLES = 'Limit access to specific roles';
+const ROW_ACTIONS = ['Edit', 'Remove'];
+const ENROLLMENT_MASTHEAD = 'Present a masthead based on user enrollments';
+/** Production's key in the workflow menu, a preprint server's one stage. */
+const PRODUCTION = 'workflow_5';
+/** A section with an abstract word limit stored, without which "Title & Abstract" does not open (footnote s). */
+const SECTIONS = [{title: 'Preprints', abbrev: 'PRE', wordCount: 0}];
 
 const SITE = {
     siteGroup: 'Site Access',
@@ -185,11 +167,10 @@ test.describe('roles configuration', () => {
         expect(await roles.columns()).toEqual(COLUMNS);
 
         // The rows: the five roles, each with its level and, but for the
-        // manager row (A2), its stage; the line (Rules 2, 4). Their order is
-        // read as a set: a new server listed them out of the table's order
-        // (finding T-ops-1, test-ops-findings.md; the claim carries A13).
+        // manager row (A2), its stage, in no fixed order (A13); the line
+        // (Rules 2, 4).
         await expect(roles.rows()).toHaveCount(DEFAULT_ROLES.length);
-        expect((await roles.rowNames()).sort()).toEqual(DEFAULT_ROLES.map((r) => r.name).sort());
+        expect(unordered(await roles.rowNames())).toEqual(unordered(DEFAULT_ROLES.map((r) => r.name)));
         for (const role of DEFAULT_ROLES) {
             await expect(roles.level(role.name), role.name).toHaveText(role.level);
             await expect(roles.stageBoxes(role.name), role.name).toHaveCount(STAGES.length);
@@ -204,12 +185,15 @@ test.describe('roles configuration', () => {
         }
         await roles.expectPagingLine('1 - 5 of 5 items');
 
+        // The first row's actions, whichever role stands there (Rule 5).
+        expect(await roles.rowActionLabels(await roles.firstRowName())).toEqual(ROW_ACTIONS);
+
         // No "Items per page:" beside the line {OPS} (Rule 4); the line
         // itself, read the same way, is the control.
         await expect(roles.itemsPerPageBox).toBeHidden();
         await expect(roles.grid.getByText('1 - 5 of 5 items')).toBeVisible();
 
-        // A level filter: "Author" alone (Rules 3a, 3b).
+        // A level filter: "Author" alone (Rules 3a, 3b, 5).
         await roles.openFilters();
         await expect(roles.filterLabel('List roles assigned to')).toBeVisible();
         await expect(roles.filterLabel('With permission level set to')).toBeVisible();
@@ -217,6 +201,7 @@ test.describe('roles configuration', () => {
         await expect(roles.rows()).toHaveCount(1);
         expect(await roles.rowNames()).toEqual(['Author']);
         await roles.expectPagingLine('1 - 1 of 1 items');
+        expect(await roles.rowActionLabels(await roles.firstRowName())).toEqual(ROW_ACTIONS);
 
         // The filter cleared by a reload (Rule 3b).
         await roles.reload();
@@ -226,87 +211,111 @@ test.describe('roles configuration', () => {
         // Control: the greyed "Production" box of "Reader" does not tick,
         // and no request leaves; after a reload it is still unticked; an
         // open box of the same column is pressable (Rule 7).
-        const stageRequests = [];
-        mp.on('request', (r) => {
-            if (/user-group-grid\/(un)?assign-stage/.test(r.url())) {
-                stageRequests.push(r.url());
-            }
-        });
-        const readerBox = roles.stageBox('Reader', P);
-        await expect(readerBox).toBeDisabled();
-        await readerBox.click({force: true});
-        await expect(readerBox).not.toBeChecked();
+        await expect(roles.stageBox('Reader', P)).not.toBeChecked();
+        expect(await roles.pressGreyedStageBox('Reader', P)).toEqual([]);
+        await expect(roles.stageBox('Reader', P)).not.toBeChecked();
         await roles.reload();
         await expect(roles.stageBox('Reader', P)).not.toBeChecked();
         await expect(roles.stageBox('Reader', P)).toBeDisabled();
         await expect(roles.stageBox('Editorial Board Member', P)).toBeEnabled();
-        expect(stageRequests).toEqual([]);
     });
 
     test('S2: give a role a stage, then take it away', async ({asUser, opsApi}, testInfo) => {
         test.slow();
         const tag = makeTag(2, testInfo);
         const manager = managerEntry(tag);
-        await opsApi.createContext({tag, users: [manager]});
+        const author = `a${tag}`;
+        await opsApi.createContext({
+            tag,
+            users: [manager, {username: author, givenName: 'Aya', familyName: 'Brandt', roles: ['author']}],
+        });
+        const tidal = await opsApi.createSubmission({
+            tag: `${tag}t`,
+            context: tag,
+            submitter: author,
+            title: 'Tidal Patterns',
+            submitted: true,
+        });
         const mp = await signedIn(asUser, manager.username);
         const questions = recordQuestions(mp);
         const roles = new RolesTab(mp, tag, {stages: STAGES});
-        const templates = new TaskTemplatesTab(mp, tag);
+        const panel = new ParticipantsPanel(mp, tag, {appContext});
         const EBM = 'Editorial Board Member';
+        const ASSIGNED = `${EBM} role assigned to ${P} stage.`;
+        const UNASSIGNED = `${EBM} role unassigned from ${P} stage.`;
 
-        // The box ticked: the notice, nothing asks (Rule 8).
+        /** Press the role's "Production" box: its own notice, no reload, no question. */
+        async function press(sentence) {
+            await roles.closeNotices();
+            expect((await roles.pressStageBox(EBM, P)).status()).toBe(200);
+            await expect(roles.noticeBoxes()).toHaveCount(1);
+            await expect(roles.notice(sentence)).toBeVisible();
+            await expect(mp.getByRole('dialog')).toHaveCount(0);
+            expect(questions).toEqual([]);
+        }
+
+        // The box ticked (Rule 8).
         await roles.goto();
-        await expect(roles.stageBox(EBM, P)).not.toBeChecked();
-        const ticked = await roles.pressStageBox(EBM, P);
-        expect(ticked.status()).toBe(200);
-        await expect(roles.notice(`${EBM} role assigned to ${P} stage.`)).toBeVisible();
-        await expect(mp.getByRole('dialog')).toHaveCount(0);
-        expect(questions).toEqual([]);
-        await roles.reload();
-        await expect(roles.stageBox(EBM, P)).toBeChecked();
+        await roles.expectTicked(EBM, []);
+        await press(ASSIGNED);
+        await roles.expectTicked(EBM, [P]);
+
+        // The same box pressed twice more, no reload between (Rules 8, 10).
+        await press(UNASSIGNED);
+        await roles.expectTicked(EBM, []);
+        await press(ASSIGNED);
+        await roles.expectTicked(EBM, [P]);
+
+        // "Assign" on the stage (Rules 6, 22).
+        await panel.goto(tidal.submissionId, {menuKey: PRODUCTION});
+        let assign = await panel.openAssign();
+        await expect(assign.locateHeading()).toBeVisible();
+        await expect.poll(() => assign.roleOptions()).toContain(EBM);
+        await assign.cancel();
 
         // The stage filter (Rule 3a).
+        await roles.goto();
         await roles.chooseFilter('stage', P);
         await expect(roles.row(EBM)).toHaveCount(1);
         await expect(roles.row('Moderator')).toHaveCount(1);
+        await roles.expectTicked(EBM, [P]);
 
-        // The task template window (Rules 6, 22).
-        await templates.goto();
-        let win = await templates.openAdd(PRODUCTION_STAGE);
-        await win.radio(LIMIT_ROLES).check();
-        await expect(win.roleBox(EBM)).toBeVisible();
+        // The box unticked in the filtered list, the role's last stage: the
+        // row goes at once and the line counts one fewer (Rules 3b, 8, 9).
+        // The scenario gives no number, so it is read off the list.
+        const listed = await roles.rows().count();
+        await roles.expectPagingLine(`1 - ${listed} of ${listed} items`);
+        await press(UNASSIGNED);
+        await expect(roles.row(EBM)).toHaveCount(0);
+        await expect(roles.rows()).toHaveCount(listed - 1);
+        await expect(roles.row('Moderator')).toHaveCount(1);
+        await roles.expectPagingLine(`1 - ${listed - 1} of ${listed - 1} items`);
 
-        // The box unticked, the role's last stage (Rules 8, 9).
-        await roles.goto();
-        await expect(roles.stageBox(EBM, P)).toBeChecked();
-        const unticked = await roles.pressStageBox(EBM, P);
-        expect(unticked.status()).toBe(200);
-        await expect(roles.notice(`${EBM} role unassigned from ${P} stage.`)).toBeVisible();
+        // After a reload: listed, in no stage (Rules 8, 9).
         await roles.reload();
-        for (const stage of STAGES) {
-            await expect(roles.stageBox(EBM, stage), stage).not.toBeChecked();
-        }
+        await roles.expectTicked(EBM, []);
 
         // The stage filter again: gone, "Moderator" still there (Rule 3a).
         await roles.chooseFilter('stage', P);
         await expect(roles.row('Moderator')).toHaveCount(1);
         await expect(roles.row(EBM)).toHaveCount(0);
 
-        // Control: the template window offers no "Editorial Board Member",
-        // "Moderator" still offered (Rules 6, 22).
-        await templates.goto();
-        win = await templates.openAdd(PRODUCTION_STAGE);
-        await win.radio(LIMIT_ROLES).check();
-        await expect(win.roleBox('Moderator')).toBeVisible();
-        await expect(win.roleBox(EBM)).toHaveCount(0);
+        // Control: "Assign" still offers "Moderator" and no longer
+        // "Editorial Board Member" (Rules 6, 22).
+        await panel.goto(tidal.submissionId, {menuKey: PRODUCTION});
+        assign = await panel.openAssign();
+        await expect.poll(() => assign.roleOptions()).toContain('Moderator');
+        expect(await assign.roleOptions()).not.toContain(EBM);
+        await assign.cancel();
     });
 
-    test('S3: create a role', async ({asUser, opsApi}, testInfo) => replayWhenFirstRow(testInfo, async () => {
+    test('S3: create a role', async ({asUser, opsApi}, testInfo) => {
         test.slow();
         const tag = makeTag(3, testInfo);
         const manager = managerEntry(tag);
         await opsApi.createContext({tag, users: [manager]});
         const mp = await signedIn(asUser, manager.username);
+        const questions = recordQuestions(mp);
         const roles = new RolesTab(mp, tag, {stages: STAGES});
 
         // The window as it opens (Rule 12; Fields, the role window).
@@ -322,20 +331,22 @@ test.describe('roles configuration', () => {
         await expect(win.abbrevBox()).toHaveValue('');
         await expect(win.optionBox(OPT.metadata)).toBeChecked();
         await expect(win.optionBox(OPT.metadata)).toBeDisabled();
-        for (const label of [OPT.selfReg, OPT.recommend, OPT.masthead, OPT.settings]) {
+        for (const label of [OPT.title, OPT.selfReg, OPT.recommend, OPT.masthead, OPT.settings]) {
             await expect(win.optionBox(label), label).not.toBeChecked();
         }
+        await expect(win.optionBox(OPT.title)).toBeDisabled();
         await expect(win.optionBox(OPT.selfReg)).toBeDisabled();
         await expect(win.optionBox(OPT.recommend)).toBeEnabled();
         await expect(win.optionBox(OPT.settings)).toBeEnabled();
         await expect(win.optionBox(OPT.masthead)).toBeEnabled();
+        await expect(win.stageSection).toBeHidden();
         await expect(win.requiredLine).toBeVisible();
         await expect(win.cancelLink).toBeVisible();
         await expect(win.okButton).toBeVisible();
 
         /** The level-bound boxes and the masthead box, as the table gives them. */
-        async function expectOptions({selfReg, recommend, settings}) {
-            const want = {[OPT.selfReg]: selfReg, [OPT.recommend]: recommend, [OPT.settings]: settings};
+        async function expectOptions({title, selfReg, recommend, settings}) {
+            const want = {[OPT.title]: title, [OPT.selfReg]: selfReg, [OPT.recommend]: recommend, [OPT.settings]: settings};
             for (const [label, open] of Object.entries(want)) {
                 if (open) {
                     await expect(win.optionBox(label), `${label} open`).toBeEnabled();
@@ -359,22 +370,22 @@ test.describe('roles configuration', () => {
         // "Moderator" (Rule 13).
         await win.chooseLevel(LEVEL.subEditor);
         await expectStagesOpen();
-        await expectOptions({selfReg: false, recommend: true, settings: false});
+        await expectOptions({title: true, selfReg: false, recommend: true, settings: false});
 
         // "Assistant".
         await win.chooseLevel(LEVEL.assistant);
         await expectStagesOpen();
-        await expectOptions({selfReg: false, recommend: false, settings: false});
+        await expectOptions({title: true, selfReg: false, recommend: false, settings: false});
 
         // "Author".
         await win.chooseLevel(LEVEL.author);
         await expectStagesOpen();
-        await expectOptions({selfReg: true, recommend: false, settings: false});
+        await expectOptions({title: true, selfReg: true, recommend: false, settings: false});
 
         // "Reader": "Stage Assignment" hidden.
         await win.chooseLevel(LEVEL.reader);
         await expect(win.stageSection).toBeHidden();
-        await expectOptions({selfReg: true, recommend: false, settings: false});
+        await expectOptions({title: false, selfReg: true, recommend: false, settings: false});
 
         // A tick the level greys out (Rule 13).
         await win.chooseLevel(LEVEL.author);
@@ -404,8 +415,7 @@ test.describe('roles configuration', () => {
         await expect(roles.notice(SAVED)).toBeVisible();
         await expect(roles.row('Data editor')).toHaveCount(1);
         await expect(roles.level('Data editor')).toHaveText(LEVEL.assistant);
-        const states = await roles.boxStates('Data editor');
-        expect(states[P].checked, `Data editor ${P}`).toBe(true);
+        await roles.expectTicked('Data editor', [P]);
 
         // "Invite to a role" offers it (Side effects).
         const offered = await inviteRoleOptions(mp, tag, `invitee-${tag}@mail.test`);
@@ -425,15 +435,35 @@ test.describe('roles configuration', () => {
         await expect(win.level).toBeDisabled();
         await win.cancel();
 
+        // The same name again, with no stage: saved, and nothing warns of
+        // the name (Rule 15a).
+        win = await roles.openCreate();
+        await win.chooseLevel(LEVEL.author);
+        await win.nameBox().fill('Data editor');
+        await win.abbrevBox().fill('DE');
+        await expect(win.stageBox(P)).not.toBeChecked();
+        await roles.closeNotices();
+        const again = await win.save();
+        expect(again.status()).toBe(200);
+        await expect(roles.notice(SAVED)).toBeVisible();
+        await expect(roles.noticeBoxes()).toHaveCount(1);
+        await expect(mp.getByRole('dialog')).toHaveCount(0);
+        expect(questions).toEqual([]);
+        await expect(roles.row('Data editor')).toHaveCount(2);
+        await expect(roles.row('Data editor', LEVEL.assistant)).toHaveCount(1);
+        await expect(roles.row('Data editor', LEVEL.author)).toHaveCount(1);
+        await roles.expectTicked('Data editor', [P], LEVEL.assistant);
+        await roles.expectTicked('Data editor', [], LEVEL.author);
+
         // Control: "Create New Role" again keeps nothing of "Data editor" (Rule 12).
         win = await roles.openCreate();
         expect(await win.levelLabel()).toBe(LEVEL.manager);
         await expect(win.nameBox()).toHaveValue('');
         await expect(win.abbrevBox()).toHaveValue('');
         await win.cancel();
-    }));
+    });
 
-    test('S4: rename a role', async ({asUser, opsApi}, testInfo) => replayWhenFirstRow(testInfo, async () => {
+    test('S4: rename a role', async ({asUser, opsApi}, testInfo) => {
         test.slow();
         const tag = makeTag(4, testInfo);
         const manager = managerEntry(tag);
@@ -451,7 +481,7 @@ test.describe('roles configuration', () => {
 
         // Its "Edit" (Rule 14; the roles table).
         await roles.goto();
-        const win = await roles.openEdit(EBM);
+        let win = await roles.openEdit(EBM);
         await expect(win.title).toHaveText('Edit');
         await expect(win.nameBox()).toHaveValue(EBM);
         for (const stage of STAGES) {
@@ -469,22 +499,59 @@ test.describe('roles configuration', () => {
         await expect(roles.row('Advisory Board')).toHaveCount(1);
         await expect(roles.row(EBM)).toHaveCount(0);
 
-        // The "Users" list (Side effects; Rule 22), read after a reload: the
-        // tab opened on the same page still lists the old name (finding
-        // T-ops-2, test-ops-findings.md; T-ojs-1 on OJS).
-        await mp.reload();
+        // The "Users" list after a search, no reload since the save (Side
+        // effects); what the row reads before the search is A14.
         await roles.usersTab.click();
         const users = new UsersListPage(mp, tag);
         const quinnRow = users.row(`${quinn}@mail.test`);
+        await expect(quinnRow).toHaveCount(1);
+        await users.search('Ashdown');
+        await expect(users.rows()).toHaveCount(1);
         await expect(users.rolesCell(quinnRow)).toHaveText('Advisory Board');
+
+        // The "Users" list after a reload (Side effects; Rule 22).
+        await mp.reload();
+        await roles.usersTab.click();
+        await expect(users.rolesCell(quinnRow)).toHaveText('Advisory Board');
+
+        // A masthead not based on enrollments: the window has no masthead
+        // box, and "OK" saves (Settings bullet 3; Rule 15a).
+        const website = new WebsiteSettings(mp, tag);
+        await website.goto();
+        let masthead = await website.open('appearance-masthead');
+        await expect(masthead.enrollmentField).toContainText(ENROLLMENT_MASTHEAD);
+        await expect(masthead.enrollmentBox).toBeChecked();
+        await masthead.enrollmentBox.uncheck();
+        await masthead.save();
+        await roles.goto();
+        win = await roles.openEdit('Advisory Board');
+        await expect(win.nameBox()).toHaveValue('Advisory Board');
+        await expect(win.optionBox(OPT.metadata)).toBeVisible();
+        await expect(win.form.getByRole('checkbox', {name: OPT.masthead, exact: true})).toHaveCount(0);
+        await expect(win.form.getByText(OPT.masthead)).toHaveCount(0);
+        expect((await win.save()).status()).toBe(200);
+        await expect(roles.notice(SAVED)).toBeVisible();
+
+        // Based on enrollments again: the box is back, still ticked
+        // (Settings bullet 3).
+        await website.goto();
+        masthead = await website.open('appearance-masthead');
+        await expect(masthead.enrollmentBox).not.toBeChecked();
+        await masthead.enrollmentBox.check();
+        await masthead.save();
+        await roles.goto();
+        win = await roles.openEdit('Advisory Board');
+        await expect(win.optionBox(OPT.masthead)).toBeVisible();
+        await expect(win.optionBox(OPT.masthead)).toBeChecked();
+        await win.cancel();
 
         // Control: "Invite to a role" offers the new name, not the old (Rule 22).
         const offered = await inviteRoleOptions(mp, tag, `invitee-${tag}@mail.test`);
         expect(offered).toContain('Advisory Board');
         expect(offered).not.toContain(EBM);
-    }));
+    });
 
-    test('S5: the Settings box of a manager\'s only Settings role', async ({asUser, opsApi}, testInfo) => replayWhenFirstRow(testInfo, async () => {
+    test('S5: the Settings box of a manager\'s only Settings role', async ({asUser, opsApi}, testInfo) => {
         test.slow();
         const tag = makeTag(5, testInfo);
         const manager = managerEntry(tag);
@@ -506,6 +573,7 @@ test.describe('roles configuration', () => {
         await expect(win.level).toBeDisabled();
         await expect(win.optionBox(OPT.settings)).not.toBeChecked();
         await expect(win.optionBox(OPT.settings)).toBeEnabled();
+        await expect(win.stageSection).toBeHidden();
         await win.optionBox(OPT.settings).check();
         const saved = await win.save();
         expect(saved.status()).toBe(200);
@@ -528,9 +596,9 @@ test.describe('roles configuration', () => {
         await expect(win.optionBox(OPT.settings)).toBeChecked();
         await expect(win.optionBox(OPT.settings)).toBeEnabled();
         await win.cancel();
-    }));
+    });
 
-    test('S6: remove a role', async ({asUser, opsApi}, testInfo) => replayWhenFirstRow(testInfo, async () => {
+    test('S6: remove a role', async ({asUser, opsApi}, testInfo) => {
         test.slow();
         const tag = makeTag(6, testInfo);
         const manager = managerEntry(tag);
@@ -554,18 +622,20 @@ test.describe('roles configuration', () => {
 
         // The confirmation (Rule 20).
         await roles.goto();
+        await expect(roles.row('Spare desk')).toHaveCount(1);
+        await roles.expectPagingLine('1 - 8 of 8 items');
         let confirm = await roles.openRemove('Spare desk');
         await expect(confirm.dialog.getByText('Confirm', {exact: true})).toBeVisible();
         await expect(confirm.dialog).toContainText(REMOVE_SENTENCE);
         expect(await confirm.buttonLabels()).toEqual(expect.arrayContaining(['OK', 'Cancel']));
 
-        // Removed (Rule 21); the list read after a reload (A5).
+        // Removed: the row and the count line, no reload (Rules 4, 21).
         let answer = await confirm.ok();
         expect(answer.status()).toBe(200);
         await expect(roles.notice('Spare desk role removed.')).toBeVisible();
-        await roles.reload();
-        await expect(roles.row('Data curator')).toHaveCount(1);
         await expect(roles.row('Spare desk')).toHaveCount(0);
+        await expect(roles.row('Data curator')).toHaveCount(1);
+        await roles.expectPagingLine('1 - 7 of 7 items');
 
         // "Invite to a role" (Side effects).
         const offered = await inviteRoleOptions(mp, tag, `invitee-${tag}@mail.test`);
@@ -593,12 +663,15 @@ test.describe('roles configuration', () => {
             roles.notice("The role Editorial Board Member is a default one and can't be removed.")
         ).toBeVisible();
 
-        // Control: all three still listed after a reload (Rule 21).
+        // Control: all three still listed after a reload, "Spare desk" not
+        // (Rule 21).
         await roles.reload();
         for (const name of ['Data curator', 'Archive desk', 'Editorial Board Member']) {
             await expect(roles.row(name), name).toHaveCount(1);
         }
-    }));
+        await expect(roles.row('Spare desk')).toHaveCount(0);
+        await roles.expectPagingLine('1 - 7 of 7 items');
+    });
 
     test('S7: require sign-in, then close registration', async ({asUser, opsApi, browser, baseURL}, testInfo) => {
         test.slow();
@@ -674,5 +747,90 @@ test.describe('roles configuration', () => {
         await expect(access.radio(SITE.open)).toBeChecked();
         await expect(access.radio(SITE.closed)).not.toBeChecked();
         await visitorContext.close();
+    });
+
+    test('S9: "Permit submission metadata edit." and the assignments already made', async ({asUser, opsApi}, testInfo) => {
+        test.slow();
+        const tag = makeTag(9, testInfo);
+        const manager = managerEntry(tag);
+        const quinn = `q${tag}`;
+        const author = `a${tag}`;
+        const QUINN = 'Quinn Ashdown';
+        const MODERATOR = 'Moderator';
+        await opsApi.createContext({
+            tag,
+            sections: SECTIONS,
+            users: [
+                manager,
+                {username: quinn, givenName: 'Quinn', familyName: 'Ashdown', roles: ['sectionEditor']},
+                {username: author, givenName: 'Aya', familyName: 'Brandt', roles: ['author']},
+            ],
+        });
+        const tidal = await opsApi.createSubmission({
+            tag: `${tag}t`,
+            context: tag,
+            submitter: author,
+            title: 'Tidal Patterns',
+            submitted: true,
+            participants: [{username: quinn, role: 'sectionEditor'}],
+            published: true,
+        });
+        const harbour = await opsApi.createSubmission({
+            tag: `${tag}h`,
+            context: tag,
+            submitter: author,
+            title: 'Harbour Notes',
+            submitted: true,
+            participants: [{username: quinn, role: 'sectionEditor', canChangeMetadata: false}],
+        });
+        const mp = await signedIn(asUser, manager.username);
+        const roles = new RolesTab(mp, tag, {stages: STAGES});
+        const permissions = new AssignmentPermissions(mp, tag, {appContext});
+
+        /** "Permissions" on both assignments, in "Edit Assignment" left by "Cancel". */
+        async function expectAssignments({onTidal, onHarbour}) {
+            await permissions.expectPermissions(tidal.submissionId, QUINN, onTidal, {menuKey: PRODUCTION});
+            await permissions.expectPermissions(harbour.submissionId, QUINN, onHarbour, {menuKey: PRODUCTION});
+        }
+
+        /** The role's "Edit": the metadata box is `was`, left or set to `to`, then "OK". */
+        async function saveRole(was, to) {
+            await roles.goto();
+            const win = await roles.openEdit(MODERATOR);
+            await expect(win.optionBox(OPT.metadata)).toBeChecked({checked: was});
+            if (to !== was) {
+                await win.optionBox(OPT.metadata).setChecked(to);
+            }
+            expect((await win.save()).status()).toBe(200);
+            await expect(roles.notice(SAVED)).toBeVisible();
+        }
+
+        // The two assignments.
+        await expectAssignments({onTidal: true, onHarbour: false});
+
+        // The role's window saved unchanged: both as they were, one ticked
+        // and one unticked, which is the control too (Rules 15a, 19).
+        await saveRole(true, true);
+        await expectAssignments({onTidal: true, onHarbour: false});
+
+        // Quinn, on the published submission (Rule 19).
+        const qp = await signedIn(asUser, quinn);
+        const screen = new PreprintScreen(qp, tag);
+        await screen.openPublicationPage(tidal.submissionId, 'Title & Abstract');
+        await expect(screen.prefix()).toHaveValue('');
+        await screen.prefix().fill('The');
+        await screen.saveForm();
+        await screen.openPublicationPage(tidal.submissionId, 'Title & Abstract');
+        await expect(screen.prefix()).toHaveValue('The');
+
+        // The box unticked on the role: the published submission's
+        // assignment too (Rule 19).
+        await saveRole(true, false);
+        await expectAssignments({onTidal: false, onHarbour: false});
+
+        // The box ticked again: both, the one unticked by hand included
+        // (Rule 19).
+        await saveRole(false, true);
+        await expectAssignments({onTidal: true, onHarbour: true});
     });
 });
