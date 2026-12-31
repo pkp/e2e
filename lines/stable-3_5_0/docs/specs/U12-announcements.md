@@ -389,8 +389,9 @@ question. <sup>g</sup>
     were added), each with the announcement's title, its posted date, its
     page's address and its "Announcement" text, and no text when that is
     empty: unlike the announcement's page (Rule 10), the feeds never
-    print the "Short Description" in its place. Only the RSS 2.0 feed's
-    dates are readable ⚠ [A15](#a15). With "Limit feed to" set the feeds
+    print the "Short Description" in its place. The Atom and
+    RSS 2.0 feeds give the day and time it was posted, the RSS 1.0 feed
+    the day. With "Limit feed to" set the feeds
     carry only the first that many they list without it, not the most
     recent ones the label promises ⚠ [A7](#a7). The plugin's block, "Announcement Feed Plugin", placed in
     the sidebar (*Appearance & theming*, Settings › Website › Appearance ›
@@ -1001,9 +1002,9 @@ footnote.
    - **The feeds**: each link leads to a feed titled "{journal name}:
      Announcements" listing "Older notice" and "Newer notice", in any
      order, each with its title, its posted date, its page's address and
-     its "Announcement" text; "Old news" is in none; the RSS 2.0 feed's
-     dates are readable (the dates of the other two are not judged here,
-     [A15](#a15)) (Rules 8, 18).
+     its "Announcement" text; "Old news" is in none; the Atom
+     and RSS 2.0 feeds give each announcement the day and time it was
+     posted, the RSS 1.0 feed the day (Rules 8, 18).
    - **An announcement with no text**: each feed also lists "Brief
      notice" with its title, its posted date and its page's address and
      no text; "Summary only." is in none (Rule 18).
@@ -1162,9 +1163,9 @@ Left out of the scenarios above, by reason:
   - A9 (the email box ticked on an edit; Fields "Send Email")
   - A3 ("Date (Short)" set to another format; Settings)
   - A7 ("Limit feed to" set {OJS}; Rule 18)
-  - A15 and A16 (the Atom and RSS 1.0 feeds' dates; with no choice saved,
+  - A16 (with no choice saved,
     the browser's feed links on every page and no box on the home page
-    opened by the journal's name {OJS}; Rule 18; scenario 7 marks them)
+    opened by the journal's name {OJS}; Rule 18; scenario 7 marks it)
   - A5 and A6 (a type printed nowhere; a chosen type that cannot be
     cleared; Fields "Announcement Type"; scenario 3 marks them)
   - A10 (the empty Announcements page with no sentence; Rule 9;
@@ -1247,7 +1248,6 @@ an entry notes otherwise; the team settles them on spec review.
 | [A12](#a12) | A deleted announcement's picture, and a picture replaced by one of another type, stay on the server and online | 🐞 | medium · crash: server | issues (claude), 2026-10-29 — re-verified |
 | [A13](#a13) | An edited announcement type keeps its old name in the Announcement Types table until a reload | 🐞 | low · crash: server | issues (claude), 2026-10-03 — re-verified |
 | [A14](#a14) | On a French press or preprint server, the new-announcement email's last sentence arrives in English {OMP OPS} | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
-| [A15](#a15) | A journal's Atom and RSS 1.0 announcement feeds write every date with "%" signs ("%2026-%10-%03UTC%UTC%275") {OJS} | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [A19](#a19) | Through the programming interface, an announcement's own address points at the site, which refuses it | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A20](#a20) | REST API: an announcement added without the email choice writes a warning to the server's error log | 🐞 | low | issues (claude), 2026-10-23 — re-verified |
 | [A22](#a22) | A site announcement with a picture takes down the site's home and Announcements pages and a press's home page | 🐞 | high · crash: server | issues (claude), 2026-10-29 — re-verified |
@@ -1434,22 +1434,6 @@ for good by typing the French text into the "New Announcement" email
 template, whose French fields are empty.
 A code reading shows the same happens with any primary language whose translation lacks this email's text: on OMP Greek, Galician, Slovenian, Swedish and Vietnamese; on OPS Catalan, Spanish, French (France), Norwegian Bokmål, Portuguese and every language with no OPS email translation; on OJS 12 of the 65 languages that have an email translation.
 Basis: probe, 2026-10-03; 2026-12-25. <sup>f-a14</sup>
-
-<a id="a15"></a>
-**A15 — A journal's Atom and RSS 1.0 announcement feeds write every date with "%" signs ("%2026-%10-%03UTC%UTC%275")** {OJS} · 🐞 · medium.
-A visitor who subscribes to a journal's announcements in the Atom or the
-RSS 1.0 feed gets dates that are not dates. For an announcement posted
-on 3 October 2026 at 16:27:47 UTC, the Atom feed's "updated" date and
-each entry's "updated" and "published" dates read
-"%2026-%10-%03UTC%UTC%275", where "2026-10-03T16:27:47+00:00" is
-expected; each RSS 1.0 item's date reads "%2026-%10-%03" for
-"2026-10-03". In the Atom value "UTC" is the time zone's name standing
-where the time should be, and "275" the day of the year: the time of day
-is gone.
-Outside the apps, where no screen of theirs shows it, Python's feedparser (6.0.14), a common feed reader library, keeps the feed but drops every one of these dates, and the W3C feed validator rejects the Atom feed.
-The RSS 2.0 feed of the same journal carries the dates correctly. It
-needs the "Announcement Feed Plugin", which is off on a new journal.
-Basis: probe, 2026-10-03; 2026-12-25. <sup>f-a15</sup>
 
 <a id="a16"></a>
 **A16 — The feed box and the browser's feed links go their own ways until a choice is saved** {OJS} · ❓ · minor.
@@ -1679,6 +1663,9 @@ Report: refresh owed — the 3.5 drive of 2026-12-25 (OMP) saw the block list th
 
 <a id="a23"></a>
 **A23 — A deleted announcement's two jobs: one failed row or two** · ✅ · retired. Answered: each job leaves its own row.
+
+<a id="a15"></a>
+**A15 — A journal's Atom and RSS 1.0 announcement feeds write every date with "%" signs ("%2026-%10-%03UTC%UTC%275")** {OJS} · ✅ · retired. Fixed upstream (pkp/ojs#6351, for pkp/pkp-lib#9776).
 
 ---
 
@@ -2051,7 +2038,8 @@ database hands the rows back in the order they sit in storage, usually
 the order added, which an edit or a concurrent write can change; hence
 Rule 18's "no fixed order". No feed has been seen out of that order.
 Live-probed 2026-09-17 (Actors row 7; Fields, the feed window; Rules 2, 8,
-13, 18; Settings bullets 9–10; A5, A7, A15, A16), OJS, with OMP and OPS as
+13, 18; Settings bullets 9–10; A5, A7, A15, since
+retired, A16), OJS, with OMP and OPS as
 the control: a scratch journal created with no plugin key lists
 "Announcement Feed Plugin" unticked under Generic Plugins with no "Settings"
 action, its three feed addresses answer "404 Not Found" and the Sidebar list
@@ -2842,7 +2830,7 @@ true}}`, `sidebar: ['AnnouncementFeedBlockPlugin']` (no `settings`, so no
 `2020-01-01`) and the `manager`; the newest is added by hand because seeded
 announcements share a posted second (scenarios.md). The feed addresses
 are `gateway/plugin/AnnouncementFeedGatewayPlugin/{atom,rss2,rss}` (note
-g); the dates of [A15](#a15) are the `<updated>`, `<published>`,
+g); the dates are the `<updated>`, `<published>`,
 `<dc:date>` and `<pubDate>` elements. The control's second scratch
 journal is seeded with `enableAnnouncements: true` and no `plugins` key
 (the plugin disabled by default, seed-facts); the closed one with
@@ -3068,20 +3056,6 @@ f773b2bdae, omp 2b54ca034, ops a01504111a.
 Live-probed 2026-12-25 (A14): the same; French text typed into the template on
 OMP and OPS and saved was what the next mail carried.
 Issue report: [pkp-e2e#766](https://github.com/pkp/e2e/issues/766) ([docs/issues/U12-A14-french-announcement-email-english-sentence.md](../../../../docs/issues/U12-A14-french-announcement-email-english-sentence.md)).
-
-<a id="fn-f-a15"></a>
-**f-a15 — A15 evidence.** The feeds are rendered by
-`plugins/generic/announcementFeed/templates/{atom,rss,rss2}.tpl`.
-Live-probed 2026-09-17 (A15), OJS: Atom's `<updated>` and `<published>` read
-"%2026-%09-%17UTC%UTC%259" for the feed and every entry, RSS 1.0's
-`<dc:date>` "%2026-%09-%17", RSS 2.0's `<pubDate>` "Thu, 17 Sep 2026
-10:28:01 +0000"; the same under "Limit feed to 2". `atom.tpl` passes
-`"%Y-%m-%dT%T%z"`, `strftime()` codes, to `format()`, which prints the "%"
-signs. Code read 2026-12-25, ojs f773b2bdae.
-Live-probed 2026-12-25 (A15), OJS, two runs: Atom
-"%2026-%12-%25UTC%UTC%358", RSS 1.0 "%2026-%12-%25", RSS 2.0 "Fri, 25 Dec 2026
-23:06:27 +0000".
-Issue report: [pkp-e2e#768](https://github.com/pkp/e2e/issues/768) ([docs/issues/U12-A15-announcement-feed-dates-percent-signs.md](../../../../docs/issues/U12-A15-announcement-feed-dates-percent-signs.md)).
 
 <a id="fn-f-a16"></a>
 **f-a16 — A16 evidence.** `AnnouncementFeedPlugin` adds the `<link

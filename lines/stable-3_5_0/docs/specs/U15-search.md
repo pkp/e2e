@@ -62,8 +62,8 @@ shared. <sup>b</sup>
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | **Search box** (the empty box shows the hint text "Search" inside it; its label, "Search articles for", "Search preprints for" on a server, is read out by a screen reader and not shown) | No | The words to look for (Rule 4). Left empty, or holding only spaces, the page behaves as Rule 5 says. Reloaded with results, the box still holds the words searched. {OJS OPS} <sup>b</sup> <sup>td1</sup> |
-| **Advanced filters › Published After** (three selects, each starting blank; "Year", "Month" and "Day" are read out by a screen reader and not shown) | No | Keeps only articles published on or after the chosen day (Rule 9). The Year list follows the publication dates entered on the journal's articles, published or not (Rule 9) ⚠ [A15](#a15). The Month list reads "Jan" to "Dec" in English whatever language the site is read in ⚠ [A24](#a24). A Year alone, or a Year and a Month, is enough: the filter starts on the first day of that year or month, but the selects then come back with an earlier date ⚠ [A1](#a1). A Month or Day without a Year is ignored and the selects go blank. The Day list offers 1 to 31 for every month; a day the month lacks rolls over: 31 September is applied as 1 October ⚠ [A14](#a14). {OJS OPS} <sup>h</sup> <sup>td13</sup> |
-| **Advanced filters › Published Before** (the same three selects) | No | Keeps only articles published on or before the chosen day (Rule 9). Same Year list ⚠ [A15](#a15) and Month list ⚠ [A24](#a24), same blank Month or Day (the filter then runs to the end of that year or month and a little past it, Rule 9), same earlier date on return ⚠ [A1](#a1) and same handling of an impossible day ⚠ [A14](#a14). {OJS OPS} <sup>h</sup> <sup>td13</sup> |
+| **Advanced filters › Published After** (three selects, each starting blank; "Year", "Month" and "Day" are read out by a screen reader and not shown) | No | Keeps only articles published on or after the chosen day (Rule 9). The Year list follows the publication dates entered on the journal's articles, published or not (Rule 9) ⚠ [A15](#a15). The Month list reads "Jan" to "Dec", in the language of the page ("janv." to "déc." in French). A Year alone, or a Year and a Month, is enough: the filter starts on the first day of that year or month, but the selects then come back with an earlier date ⚠ [A1](#a1). A Month or Day without a Year is ignored and the selects go blank. The Day list offers 1 to 31 for every month; a day the month lacks rolls over: 31 September is applied as 1 October ⚠ [A14](#a14). {OJS OPS} <sup>h</sup> <sup>td13</sup> |
+| **Advanced filters › Published Before** (the same three selects) | No | Keeps only articles published on or before the chosen day (Rule 9). Same Year list ⚠ [A15](#a15) and Month list, same blank Month or Day (the filter then runs to the end of that year or month and a little past it, Rule 9), same earlier date on return ⚠ [A1](#a1) and same handling of an impossible day ⚠ [A14](#a14). {OJS OPS} <sup>h</sup> <sup>td13</sup> |
 | **Advanced filters › By Author** (a text box) | No | Words to look for in the contributors' names and biographies only; matched as Rule 4 says. Works alone or together with the search box: an article must then satisfy both, except that words joined by "OR" in one of the two boxes no longer narrow the list when the other holds plain words: two authors joined by "OR" beside a word in the search box list every article holding that word, whoever wrote it. Round brackets around the "OR" pair make both boxes count again. On a server it also finds a preprint by a word of its keywords. Reloaded with results, the box still holds the words. {OJS OPS} <sup>b</sup> <sup>td7</sup> |
 | **Advanced filters › By Journal** (a select, first entry blank) | No | On the site-wide Search page of a journal site only (Rule 10): limits the results to one journal and stays chosen on every page of results. Inside a journal the select is absent, and a press or preprint server site never shows one ⚠ [A10](#a10). {OJS} <sup>i</sup> <sup>td15</sup> |
 | **"Search"** button | — | Runs the search with the boxes and filters as they stand. |
@@ -1130,7 +1130,6 @@ Left out of the scenarios above, by reason:
   - A14 (a day the month lacks applied as the next month's date; Rule 9)
   - A15 (the Year lists following the dates on unpublished articles too;
     Rule 9)
-  - A24 (the Month lists in English whatever the site's language; Fields)
   - A10 (a press or server site's site-wide page: no picker, no name under
     the results; Rule 10)
   - OJS5 ("By Journal" offering a journal that does not publish online;
@@ -1190,7 +1189,6 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A1](#a1) | A Search date filter chosen without its Month or Day comes back showing another date, and a second "Search" searches by it | 🐞 | medium | issues (claude), 2026-10-15 — re-verified |
 | [A3](#a3) | Search never finds a contributor added to, or renamed on, an already published article | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [A13](#a13) | A Search results address whose page number is not a number opens a completely blank page | 🐞 | low · crash: server | issues (claude), 2026-10-03 — re-verified |
-| [A24](#a24) | The Month lists of both date filters read "Jan" to "Dec" in English whatever language the site is read in | 🐞 | minor | — |
 | [OJS1](#ojs1) | Screen readers hear a raw code when a search finds several items | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OPS1](#ops1) | On a preprint server too, screen readers hear a raw code when a search finds several items | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OPS3](#ops3) | Rebuilding one server's search index by its path empties Search on every server until the queue re-indexes them | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
@@ -1356,13 +1354,6 @@ Lean: yes; it has nothing left to do, and a failed job sends the
 administrator looking for a fault that does not exist.
 Basis: probe, 2026-12-27. <sup>f-a20</sup> <sup>td22</sup>
 
-<a id="a24"></a>
-**A24 — The Month lists of both date filters stay in English** · 🐞 · minor.
-A reader who uses a journal or server in French gets a French Search form
-("Rechercher", "Filtres avancés"), but the Month lists under both date
-filters read "Jan" to "Dec" in English. The filter itself works.
-Basis: probe, 2026-12-27. <sup>f-a24</sup> <sup>td13</sup>
-
 ### OJS
 
 <a id="ojs1"></a>
@@ -1525,6 +1516,9 @@ Basis: probe, 2026-10-03; 2026-12-27. <sup>f-ops3</sup> <sup>td28</sup>
 
 <a id="ops4"></a>
 **OPS4 — Returning a posted preprint to the workflow takes its page offline, while Search still links to it** · ✅ · retired. Not on this version.
+
+<a id="a24"></a>
+**A24 — The Month lists of both date filters stay in English** · ✅ · retired. Fixed upstream (pkp/pkp-lib#14151, for pkp/pkp-lib#9776).
 
 ---
 
@@ -2005,7 +1999,7 @@ lists with `time_zone` Europe/Prague, Pacific/Kiritimati and
 America/Los_Angeles as at UTC. Settles A2's and A18's retirement.
 
 <a id="fn-td13"></a>
-**td13** — Live-probed 2026-12-27 (Rule 9; A1, A24), OJS and OPS, 37 items on
+**td13** — Live-probed 2026-12-27 (Rule 9; A1, A24, since retired), OJS and OPS, 37 items on
 37 days and 36 choices of the six selects, each searched and searched again
 with the form untouched: every list and every date shown as Rule 9 and A1 say,
 no message at any point. 2024 with Day 2 took 2 January ("Published After")
@@ -2448,12 +2442,6 @@ with the submission by a cascading foreign key (`SubmissionsMigration.php`),
 so `RemoveSubmissionFromSearchIndexJob` finds nothing left. The job classes
 are shared by the three apps. Live-probed 2026-12-27 on the three apps (note
 td22): `JobException: invalid.job.payload` from both jobs.
-
-<a id="fn-f-a24"></a>
-**f-a24** — `PKPTemplateManager::smartyHtmlSelectDateA11y()` builds the names
-with PHP's `date('M')`, so no translation can reach them. Live-probed
-2026-12-27 on OJS and OPS with the site read in French: the form's legends
-"De" and "À", the months "Jan" to "Dec".
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — fn-g: `templates/frontend/pages/search.tpl` passes `count`

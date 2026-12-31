@@ -12,7 +12,7 @@
  *
  * Deliberately NOT covered (register IDs; the spec's Coverage section is the
  * record of everything else left out): A3, A4, A5, A6, A7, A10, A12, A14,
- * A15, A17, A19, A21, A23, A24, A28, A29, A30, A31, A32, A33. A9 is read as
+ * A17, A19, A21, A23, A24, A28, A29, A30, A31, A32, A33. A9 is read as
  * S10 states it.
  *
  * Four `test.fixme`s stand beside S2, S9 (two) and S11 for faults of this
@@ -1015,14 +1015,18 @@ test.describe('OAI-PMH', () => {
             await expect(view.record(tidalId).locator('.xmlSource'), format).toContainText('The Tidal Patterns');
         };
 
-        // `marcxml`, field by number (Rule 12; the table "The MARC records";
-        // 008 not read, A15).
+        // `marcxml`, field by number (Rule 12; the table "The MARC records");
+        // 008 by its date and year, the rest of it is A34.
         await expectShownAsText('marcxml');
         const marcxml = await metadataOf(tidalId, 'marcxml');
         const marc = parseMarc(marcxml.xml);
+        // The day of publication, today, as six digits, then the year.
+        const DATE008 = new RegExp(`^"?${today.slice(2).replace(/-/g, '')} ${today.slice(0, 4)} `);
         const expectShared = (fields, format) => {
             const f = (number) => marcValues(fields, number).flat();
             expect(f('042'), `${format} 042`).toEqual(['dc']);
+            expect(f('008'), `${format} 008`).toHaveLength(1);
+            expect(f('008')[0], `${format} 008`).toMatch(DATE008);
             expect(f('100'), `${format} 100`).toEqual(['Author, Ada']);
             expect(f('245'), `${format} 245`).toEqual(['The Tidal Patterns']);
             expect(f('260'), `${format} 260`).toEqual(['Sea Letters', '2026-02-20 00:00:00']);

@@ -23,7 +23,6 @@
  * - A25 🐞: S9 presses "Cancel upload" on a throttled upload only.
  * - A29 🐞: S9 reads the screen-reader status on the empty panel and after
  *   a finished upload; nothing reads it right after "Cancel upload".
- * - A32 🐞: the fleets run at UTC, where the dates S5 and S8 read are right.
  * - A6 of U38 🐞, and a revision's file name in "History" (a fault of this
  *   version with no register entry): S3 counts the rows that open "A file
  *   revision" and reads the new one's ending, never the name between them;

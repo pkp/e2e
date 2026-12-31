@@ -29,7 +29,6 @@
  *   file can reach the server.
  * - A29 🐞: S9 reads the screen-reader status before the first upload and
  *   after a finished one; nothing reads it right after "Cancel upload".
- * - A32 🐞: the fleets run at UTC, where the dates S5 and S8 read are right.
  * - A6 of U38 🐞, and the file name a revision's and an edit's row gives in
  *   "History" (a fault of this version with no register entry): S3 counts
  *   the rows that open "A file revision" and reads the new one's ending,

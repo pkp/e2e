@@ -10,7 +10,7 @@
  * Deliberately NOT covered (register IDs; the spec's Coverage section is
  * the record of everything else left out):
  * - A1, A2, A4, A7, A12, A13, A15, A16, A17, A18, A19, A28, A36, A42, A43,
- *   A44, A45, A46, A47, A49, A50, A51, A54, A56, A57, A58, A60, A61, A62,
+ *   A44, A45, A46, A47, A49, A50, A51, A54, A56, A57, A58, A60, A61,
  *   A64–A84.
  *
  * Seeding: scenario endpoints only; publicknowledge and the 18 seeded users

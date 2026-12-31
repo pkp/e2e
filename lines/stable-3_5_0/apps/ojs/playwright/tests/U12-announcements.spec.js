@@ -11,14 +11,13 @@
  *
  * Deliberately NOT covered (register IDs; the spec's Coverage section is the
  * record of everything else left out):
- * - 🐞 A1, A3, A7, A9, A11, A12, A13, A14, A15, A19, A20, A22, A24, A25,
+ * - 🐞 A1, A3, A7, A9, A11, A12, A13, A14, A19, A20, A22, A24, A25,
  *   A27, A28, OMP2 and ❓ A5, A6, A8, A10, A16, A17, A18, A26, A29. Where a
  *   scenario meets one, the test goes round it: S3 reads the edited type's
  *   row and the list after a removal on a reloaded page (A13, A28) and not
  *   what became of "Workshop" (A1); S5 reloads after the refused edit (A11)
  *   and leaves out what prints under "Second call" in English (A17); S7
- *   judges the RSS 2.0 dates alone (A15) and reads the box at the home
- *   page's plain address (A16).
+ *   reads the box at the home page's plain address (A16).
  *
  * Seeding: scenario endpoints only, through the context passthroughs
  * `enableAnnouncements`, `numAnnouncementsHomepage`, `announcements[]`,
@@ -1039,10 +1038,26 @@ test.describe('announcements', () => {
             }
             expect(feed.body).not.toContain('Old news');
         }
-        const rss2 = await readFeed(visitor.request, hrefs.rss2);
-        for (const entry of rss2.entries) {
-            expect(entry.date, `RSS 2.0's "${entry.title}" date is readable`).toMatch(/^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} [+-]\d{4}$/);
+        // The dates: the day and time in Atom and RSS 2.0, the day in RSS
+        // 1.0; Atom's own date too (Rule 18).
+        const ATOM_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/;
+        const postedDays = {};
+        for (const [type, pattern] of [
+            ['atom', ATOM_DATE],
+            ['rss2', /^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} [+-]\d{4}$/],
+            ['rss', /^\d{4}-\d{2}-\d{2}$/],
+        ]) {
+            const feed = await readFeed(visitor.request, hrefs[type]);
+            for (const entry of feed.entries) {
+                expect(entry.date, `${type}'s "${entry.title}" date is readable`).toMatch(pattern);
+            }
+            postedDays[type] = Object.fromEntries(feed.entries.map((e) => [e.title, new Date(e.date).toISOString().slice(0, 10)]));
+            if (type === 'atom') {
+                expect(feed.body.match(/<updated>([^<]*)<\/updated>/)?.[1], "the Atom feed's own date").toMatch(ATOM_DATE);
+            }
         }
+        expect(postedDays.atom, 'Atom and RSS 2.0 name the same days').toEqual(postedDays.rss2);
+        expect(postedDays.rss, 'RSS 1.0 and RSS 2.0 name the same days').toEqual(postedDays.rss2);
 
         // Announcements switched off: each feed address lands on the
         // journal's home page (Rules 2, 18).
