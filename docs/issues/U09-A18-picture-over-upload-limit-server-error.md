@@ -10,10 +10,10 @@
   - 3.4: OJS, OMP, OPS (code)
   - 3.3: OJS, OMP, OPS (code)
 - **Introduced** `pkp/pkp-lib#5237` for `pkp/pkp-lib#4890` · [a09aa46d19](https://github.com/pkp/pkp-lib/commit/a09aa46d196539078b29ae8426a1384d86147d2a) · 2019-10-31 · Nate Wright (NateWr)
-- **Upstream** none found (2026-11-02)
+- **Upstream** none found (2026-12-31)
 - **Tracked in** spec U09 [A18](https://github.com/pkp/e2e/blob/main/docs/specs/U09-custom-pages-and-blocks.md#a18); pictures over the request limit (8 MB by default) are [U09-A18-picture-over-request-limit-server-error](https://github.com/pkp/e2e/blob/main/docs/issues/U09-A18-picture-over-request-limit-server-error.md)
-- **Checked** 2026-11-02, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Checked** 2026-12-31, each branch's tip (the commits in Evidence)
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
 
 Update 2026-11-02: walked again on `main` and `stable-3_5_0`, on PHP
 8.3; the walks of 2026-10-01 ran on PHP 8.4, which the walking machine
@@ -21,6 +21,10 @@ no longer has. The title and Observed now quote the PHP 8.3 wording of
 the PNG's alert, and Observed gives the PHP 8.4 one beside it. The
 Summary no longer has the server fail for the WEBP picture, which is
 refused with status 400.
+
+Update 2026-12-31: walked again on `main` and `stable-3_5_0`, with the
+same result; the same picture was also tried as the journal's logo and
+as a media file.
 
 ## Summary
 
@@ -32,12 +36,13 @@ PHP's own error text, "Path cannot be empty". A WEBP picture over the
 limit is refused without a server error, with "One or more files could
 not be uploaded."
 
-The manager expects "Files larger than 2MB can not be uploaded.", the
-message the application already gives for a file over that limit on
-its other uploads. Neither message says the picture is too large, so
-the manager cannot tell that a smaller copy would go in. In the custom
-page window, which has a "Path" box of its own for the page's address,
-"Path cannot be empty" reads as if that box had been left empty.
+The manager expects to be told the limit, as when the same picture is
+chosen as the journal's logo: "File is too big (2.99MiB). Max filesize:
+2MiB.". Neither alert of the picture window says the picture is too
+large, so the manager cannot tell that a smaller copy would go in. In
+the custom page window, which has a "Path" box of its own for the page's
+address, "Path cannot be empty" reads as if that box had been left
+empty.
 
 The limit is a setting of the server's PHP, 2 MB by default, which is
 less than many phone photos. A server set to a higher limit shows the
@@ -92,7 +97,8 @@ Steps:
    alert.
 
 **Expected**: both times the alert reads "Files larger than 2MB can not
-be uploaded.", and nothing is inserted.
+be uploaded.", the message this upload has for the case, and nothing is
+inserted.
 
 **Observed**: for the PNG the alert reads "Path cannot be empty". The
 upload answers 500:
@@ -118,11 +124,18 @@ That is the wording of PHP 8.0 to 8.3. On PHP 8.4 the alert, the answer
 and the log read "Path must not be empty" instead (walked 2026-10-01).
 
 For the WEBP the alert reads "One or more files could not be uploaded."
-The upload answers 400 `{"error":"One or more files could not be
-uploaded."}`, and the server logs no error.
+The upload answers 400
+`{"error":"One or more files could not be uploaded."}`, and the server
+logs no error.
 
 A 1 KB PNG goes in as usual, and a text file named ".png" gets "The
-image you uploaded is not valid.".
+image you uploaded is not valid.". The PNG chosen as "Logo" on
+"Appearance" › "Setup" is refused before it is sent, with "File is too
+big (2.99MiB). Max filesize: 2MiB.", the upload library's own English
+text (PKP passes its translated one as `dropzoneDictFileTooBig`, a key
+Dropzone does not read); chosen in "Upload Media File" on a
+publication's "Media" page (`main`), it gets "Files larger than 2MB can
+not be uploaded." (400).
 
 ## Cause
 
@@ -160,6 +173,11 @@ Reach:
   `PKPPrivacyForm`, `PKPAppearanceSetupForm`,
   `PKPAppearanceAdvancedForm`, `PKPAnnouncementForm`; read in the
   code).
+- A picture pasted or dropped into a box goes to the same endpoint. The
+  notice over the box then reads "Failed to upload image: Path cannot be
+  empty", and the picture stays in the text, embedded, which is
+  [U09-A17-refused-pasted-picture-kept-embedded](https://github.com/pkp/e2e/blob/main/docs/issues/U09-A17-refused-pasted-picture-kept-embedded.md)
+  (driven on `main`, 2026-12-30).
 - The site's own boxes (Administration) upload to the site's address of
   the same endpoint (read in the code).
 - PNG and WEBP walked; JPEG and GIF take the PNG's branch (read in the
@@ -238,20 +256,22 @@ Small: one check in one pkp-lib file, guarded by an e2e scenario.
   [walk.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/picture-over-upload-limit-server-error/walk.js),
   with its helpers in `lib.js` beside it; the control (a 1 KB PNG and a
   text file named ".png") is in the same script, walked with the fix in
-  and out. On an install freshly loaded from the default dataset, from
+  and out, as are the "Logo" and "Media" uploads (without the fix). On
+  an install freshly loaded from the default dataset, from
   a pkp-e2e checkout:
   `PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js all shared/playwright/checks/issues/picture-over-upload-limit-server-error/walk.js`,
   with `PKP_E2E_LINE=stable-3_5_0` in front for 3.5. The fix:
   `node bin/try-fix.js apply shared/playwright/checks/issues/picture-over-upload-limit-server-error/fix.diff ojs omp ops`.
-- The walking machine's php.ini raises both limits to 100M, so the
-  script serves the same install through a second `php -S` with
+- The script serves the same install through a second `php -S` with
   `-d upload_max_filesize=2M -d post_max_size=8M`
-  (`startDefaultLimitsServer()` in `lib.js`).
+  (`startDefaultLimitsServer()` in `lib.js`), whatever the machine's
+  php.ini says.
 - Walked on OJS, OMP and OPS, `main` and `stable-3_5_0`, on PostgreSQL:
   2026-10-01 on PHP 8.4.11, with the fix trial (pkp/datasets c657990),
-  and 2026-11-02 on PHP 8.3.36 (pkp/datasets c1a3abcd), with a PNG of
-  3063 KB and a WEBP of 4102 KB. The walking machine now has PHP 8.2
-  and 8.3 only. PHP 7 not run. The fault does not touch the database.
+  2026-11-02 on PHP 8.3.36, and 2026-12-31 on PHP 8.3.38 (pkp/datasets
+  bb3985ed), with a PNG of 3063 KB and a WEBP of 4102 KB. PHP 7 not run.
+  The fault does not touch the database.
+- "Media" is on `main` only; what other uploads say was not driven.
 - The wording per PHP version (Observed) is set in php-src:
   `getimagesize()` opens its argument through `php_stream_open_wrapper()`
   (`ext/standard/image.c`), and `_php_stream_open_wrapper_ex()`
@@ -259,13 +279,14 @@ Small: one check in one pkp-lib file, guarded by an e2e scenario.
   to PHP-8.3 text on those branches and the PHP-8.4 text there.
 - The fix trial (2026-10-01) stands for today's tips: the controller
   has no commit since on `main` (`git log` of
-  `api/v1/_uploadPublicFile/`; `FileManager.php`'s two later commits,
+  `api/v1/_uploadPublicFile/`; `FileManager.php`'s two later commits
+  there,
   `pkp/pkp-lib#13512` and `pkp/pkp-lib#13561`, touch neither
   `uploadFile()`, `uploadError()` nor `getUploadErrorCode()`), the file
   is byte-identical in the six checkouts of `main` and
   `stable-3_5_0`, and `fix.diff` applies to them as written
   (`git apply --check`). Not tried again.
-- Code reads (again 2026-11-02, at the tips below). `main` and 3.5:
+- Code reads (again 2026-12-31, at the tips below). `main` and 3.5:
   `PKPUploadPublicFileController.php` lines
   108–112, 150, 185 and 203–204, the same in each app's lib/pkp. 3.4
   (`origin/stable-3_4_0`, `PKPUploadPublicFileHandler.php` lines 140,
@@ -279,18 +300,19 @@ Small: one check in one pkp-lib file, guarded by an e2e scenario.
   (`pkp/pkp-lib#5678`, PSR-12 formatting only); blame at its parent
   gives a09aa46d19 for both lines.
 - Upstream search (pkp/pkp-lib, pkp/ojs, pkp/ui-library; 2026-10-01,
-  again 2026-11-02): "Path cannot be empty", "Path must not be empty",
+  2026-11-02; pkp/pkp-lib again 2026-12-31): "Path cannot be empty",
+  "Path must not be empty",
   "upload_max_filesize", "One or more files could not be uploaded",
   "uploadPublicFile", `PKPUploadPublicFileController`,
   `getUploadErrorCode`. Read and not the same fault:
   `pkp/pkp-lib#12745`, `pkp/pkp-lib#10718`, `pkp/pkp-lib#10578`, and
   `pkp/pkp-lib#12144`, `pkp/pkp-lib#10244`, `pkp/pkp-lib#13040` (the
   same PHP error from other code).
-- Tips (2026-11-02): `main` OJS bc4a83e9db, OMP 853bf3b05 and OPS
-  fd893a8c92, each with lib/pkp 442148e14e. `stable-3_5_0` OJS
-  0f2de4ff3f, OMP 9e2a7fd00 and OPS d4a7e97a55, each with lib/pkp
-  c4c0aa8c52. `stable-3_4_0` lib/pkp f4719f2805 (OJS 8bd9e6f9a0, OMP
-  e92ae5b6d0, OPS d6dd7247c9); `stable-3_3_0` lib/pkp 5b26595791 (OJS
-  2f766afdb1, OMP 35fb871732, OPS 1f02fc5641). The fix was tried at
+- Tips (2026-12-31): `main` OJS 8de502dab7, OMP 767166696 and OPS
+  824447c283, each with lib/pkp df3295ba5e. `stable-3_5_0` OJS
+  1838d13871, OMP 079b6c4f8 and OPS 807f78b9f5, each with lib/pkp
+  8b5600c3fc. `stable-3_4_0` lib/pkp 9291a7c93e (OJS de05379a4d, OMP
+  6647ac79c, OPS 41b29a3db3); `stable-3_3_0` lib/pkp 5dcf8d6e51 (OJS
+  6cf2a862e6, OMP a7c77286c, OPS 7d64ebd691). The fix was tried at
   the 2026-10-01 tips: OJS `main` 68615b5a32 with lib/pkp 25562b0e1a;
   OMP 3b0ecf794 and OPS c8af945bb7 with lib/pkp 3dc90c81a6.

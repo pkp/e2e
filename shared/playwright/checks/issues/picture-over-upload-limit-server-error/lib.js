@@ -183,4 +183,48 @@ async function uploadAndRead(page, win, file) {
     };
 }
 
-module.exports = {T, sleep, flat, startDefaultLimitsServer, png, makePictures, openPictureWindow, uploadAndRead};
+/**
+ * The neighbour uploads that do name a limit. Settings › Website › "Appearance" › "Setup" on
+ * `origin`, `file` chosen for "Logo": the uploads sent and what the field reads.
+ */
+async function chooseLogo(page, origin, contextPath, file) {
+    await page.goto('about:blank');
+    await page.goto(`${origin}/index.php/${contextPath}/en/management/settings/website#appearance/appearance-setup`);
+    const field = page.locator('.pkpFormField--upload, .pkpFormField--uploadImage').filter({hasText: 'Logo'}).first();
+    await field.waitFor({timeout: T});
+    await idle(page);
+    const sent = [];
+    const seen = (r) => { if (/temporaryFiles/.test(r.url())) sent.push({status: r.status(), url: r.url().replace(/^https?:\/\/[^/]+/, '')}); };
+    page.on('response', seen);
+    await field.locator('input[type="file"]').first().setInputFiles(file);
+    await sleep(3500);
+    page.off('response', seen);
+    return {field: flat(await field.innerText(), 400), sent};
+}
+
+/**
+ * `main` only: the submission's "Media" page, "Add Media File", `file` chosen in "Upload Media
+ * File": the upload's answer and the text of the file's card.
+ */
+async function chooseMediaFile(page, app, origin, submissionId, file) {
+    const {WorkflowPage} = require('../../../pages/WorkflowPage.js');
+    const {MediaFileManager, UploadMediaWindow} = require('../../../pages/MediaFilesPages.js');
+    const wf = new WorkflowPage(page, app.contextPath, {labels: app.name === 'ops' ? {publicationGroup: 'Preprint'} : {}});
+    await page.goto(`${origin}${wf.editorialUrl(submissionId)}`);
+    await wf.expectOpen(submissionId);
+    await idle(page);
+    await wf.selectPage('Media');
+    await idle(page);
+    const add = new MediaFileManager(page, wf).addButton();
+    await add.waitFor({timeout: T});
+    await add.click();
+    const win = new UploadMediaWindow(page);
+    await win.expectOpen();
+    const answered = page.waitForResponse((r) => /\/api\/v1\/temporaryFiles/.test(r.url()) && r.request().method() === 'POST', {timeout: 60_000}).catch(() => null);
+    await win.chooseFiles([file]);
+    const r = await answered;
+    await sleep(1500);
+    return {status: r ? r.status() : null, body: r ? flat(await r.text().catch(() => null), 200) : null, card: flat(await win.card(path.basename(file)).innerText().catch(() => null), 400)};
+}
+
+module.exports = {T, sleep, flat, startDefaultLimitsServer, png, makePictures, openPictureWindow, uploadAndRead, chooseLogo, chooseMediaFile};

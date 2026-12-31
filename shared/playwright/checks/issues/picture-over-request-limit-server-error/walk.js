@@ -3,7 +3,7 @@
 // dataset fleet, harness.md "Dataset fleets"), context `publicknowledge`, as `rvaca`.
 //
 // Precondition: PHP as php.ini-production sets it (2M per file, 8M per request, display_errors
-// Off), served by the sibling report's lib.js `startDefaultLimitsServer()` on base port + 74 for
+// Off), served by lib.js `startDefaultLimitsServer()` on base port + 74 for
 // the length of the walk. The kit builds nothing.
 //   1. sign in as rvaca
 //   2–5. Settings › Website › "Setup" › "Navigation", "Add item", "Custom Page", "Insert/edit image"
@@ -11,6 +11,7 @@
 // Neighbour (with the fix in and out): photo-small.png is stored ("Source" holds its address),
 //   not-a-picture.png gets "The image you uploaded is not valid.", and photo-3mb.png (over the
 //   per-file limit only, the sibling report's case) is untouched by this fix.
+// Control: photo-9mb.png chosen for "Appearance" › "Setup" › "Logo".
 //
 // Reset first:  npm run fleet-prep -- --feature issues-ir3 --dataset 1 --reset
 // Run (main):   PROBE_FEATURE=issues-ir3 PROBE_AGENT=ir3 node bin/probe.js all shared/playwright/checks/issues/picture-over-request-limit-server-error/walk.js
@@ -18,7 +19,7 @@
 //               PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=issues-ir3-3_5 PROBE_AGENT=ir3 node bin/probe.js all shared/playwright/checks/issues/picture-over-request-limit-server-error/walk.js
 // Facts: .reports/<feature>/ir3/a18post-facts[-<run>]-<app>.json
 const {forEachApp, launch, signIn, screen, shot, record, outDir} = require('../../../probe');
-const L = require('../picture-over-upload-limit-server-error/lib');
+const L = require('./lib');
 
 forEachApp(async (app) => {
     const fact = (k, v) => { record('a18post-facts', {[k]: v}, {merge: true}); console.log('[walk]', app.name, k, JSON.stringify(v).slice(0, 600)); };
@@ -46,6 +47,12 @@ forEachApp(async (app) => {
             fact(step, n);
         }
         await win.cancel();
+
+        // Control: the 9 MB PNG chosen for "Logo" is refused in the browser, with the limit.
+        const other = (await launch(app)).page;
+        await signIn(other, 'rvaca', {origin: server.origin});
+        fact('c1-logo', await L.chooseLogo(other, server.origin, app.contextPath, files.png9.path));
+        await shot(other, 'a18post-c1-logo');
     } finally {
         server.stop();
     }

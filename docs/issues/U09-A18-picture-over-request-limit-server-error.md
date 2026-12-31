@@ -10,15 +10,19 @@
   - 3.4: none (code; refused without a server error)
   - 3.3: none (code; refused without a server error)
 - **Introduced** `pkp/pkp-lib#9176` for `pkp/pkp-lib#7698` · [71e79e31e3](https://github.com/pkp/pkp-lib/commit/71e79e31e3d5c827e4bfa2443bbe81e5ec4c1dba) · 2023-10-13 · Touhidur Rahman (touhidurabir)
-- **Upstream** none found (2026-11-13)
+- **Upstream** none found (2026-12-31)
 - **Tracked in** spec U09 [A18](https://github.com/pkp/e2e/blob/main/docs/specs/U09-custom-pages-and-blocks.md#a18); spec U17 [A10](https://github.com/pkp/e2e/blob/main/docs/specs/U17-sections.md#a10); spec U47 [A4](https://github.com/pkp/e2e/blob/main/docs/specs/U47-media-files.md#a4); spec U48 [A26](https://github.com/pkp/e2e/blob/main/docs/specs/U48-jats-and-body-text.md#a26); spec U36 [A21](https://github.com/pkp/e2e/blob/main/docs/specs/U36-submission-files.md#a21) (the server error; the exact-limit file passing the size check is [U36-A21-exact-limit-file-passes-size-check-then-refused](https://github.com/pkp/e2e/blob/main/docs/issues/U36-A21-exact-limit-file-passes-size-check-then-refused.md)); pictures over the per-file limit but under this one are [U09-A18-picture-over-upload-limit-server-error](https://github.com/pkp/e2e/blob/main/docs/issues/U09-A18-picture-over-upload-limit-server-error.md)
-- **Checked** 2026-11-13 (the Body Text), 2026-11-02 (the picture), 2026-10-02 (the other steps), each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Checked** 2026-12-31 (the picture), 2026-11-13 (the Body Text), 2026-10-02 (the other steps), each branch's tip (the commits in Evidence)
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
 
 Update 2026-11-02: the picture's steps walked again on `main` and
 `stable-3_5_0`, with the same result.
 
 Update 2026-11-13: the Body Text page (spec U48 A26) joins.
+
+Update 2026-12-31: the picture's steps walked again on `main` and
+`stable-3_5_0`, with the same result; the same picture was also tried as
+the journal's logo.
 
 ## Summary
 
@@ -29,10 +33,11 @@ application fails on the server. The editor's alert over the
 "Insert/Edit Image" window reads "The POST data is too large.", in
 English whatever the interface language.
 
-The manager expects to be told the size limit, as the application does
-for files over the per-file limit ("Files larger than 2MB can not be
-uploaded."). The message gives no limit, and it reads as a fault of the
-site rather than of the picture.
+The manager expects to be told how large a picture may be. The same
+picture chosen as the journal's logo is refused with "File is too big
+(8.76MiB). Max filesize: 2MiB.", which names the server's limit for one
+file, 2 MB by default. "The POST data is too large." gives no limit, and
+it reads as a fault of the site rather than of the picture.
 
 Three other actions end in the same error and message. On a
 publication's "Media" page, "Upload Media File" sends any file, so a
@@ -126,7 +131,11 @@ Illuminate\Http\Exceptions\PostTooLargeException: The POST data is too large. in
 ```
 
 A 1 KB PNG goes in as usual, and a text file named ".png" gets "The
-image you uploaded is not valid.".
+image you uploaded is not valid.". The 9 MB PNG chosen as "Logo" on
+"Appearance" › "Setup" is refused before it is sent, with "File is too
+big (8.76MiB). Max filesize: 2MiB.", the upload library's own English
+text (PKP passes its translated one as `dropzoneDictFileTooBig`, a key
+Dropzone does not read).
 
 **A media file over the request limit** (spec U47 A4):
 
@@ -488,11 +497,13 @@ fix in and out, a 3 MB Body Text still saves.
   full. Passing `maxFilesize` would refuse it in the browser first, as
   the wizard's files list and `FieldUpload` do. No page config is
   needed: `useFileMediaUploader.js` spreads `props.options` into the
-  Dropzone options (line 70), `MediaFileManagerAddFileModal.vue` passes
-  none today, and `pkp.const.UPLOAD_MAX_FILESIZE` is on every page
-  (`PKPTemplateManager.php` line 1040), as the raw `"2M"` string, which
-  the modal would turn into megabytes. A small separate ui-library
-  change.
+  Dropzone options, `MediaFileManagerAddFileModal.vue` passes none
+  today, and `pkp.const.UPLOAD_MAX_FILESIZE_MB` holds the limit in
+  megabytes on every backend page of `main` (since `pkp/pkp-lib#13945`,
+  which uses it for the discussion window's uploads). `dictFileTooBig`
+  goes in with it, set to the translated `form.dropzone.dictFileTooBig`;
+  without it the card shows Dropzone's English "File is too big …" in
+  every language. A small separate ui-library change.
 - Backport: on `stable-3_5_0` the same render code is the anonymous
   exception handler in `PKPContainer::registerBaseBindings()`; the same
   change fits there (not tried).
@@ -506,10 +517,10 @@ answer built from an HTTP exception, which REST clients see.
 
 - The kept script walks the Steps:
   [walk.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/picture-over-request-limit-server-error/walk.js),
-  with its helpers in U09-A18-picture-over-upload-limit-server-error's
-  [lib.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/picture-over-upload-limit-server-error/lib.js);
+  with its helpers in `lib.js` beside it;
   the control (a 1 KB PNG, a text file named ".png" and a 3 MB PNG) is
-  in the same script, walked with the fix in and out. On an install
+  in the same script, walked with the fix in and out, as is the "Logo"
+  upload (without the fix). On an install
   freshly loaded from the default dataset, from a pkp-e2e checkout:
   `PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js all shared/playwright/checks/issues/picture-over-request-limit-server-error/walk.js`,
   with `PKP_E2E_LINE=stable-3_5_0` in front for 3.5. The fix:
@@ -569,16 +580,16 @@ answer built from an HTTP exception, which REST clients see.
   `api.files.400.noUpload` (line 271), no server error.
 - The picture walked on OJS, OMP and OPS, `main` and `stable-3_5_0`, on
   PostgreSQL: 2026-10-01 on PHP 8.4.11 (with the fix trial), and again
-  2026-11-02 on PHP 8.3.36, where the host's php.ini also raises the
-  limits; the script serves the same install through a second `php -S`
+  2026-11-02 on PHP 8.3.36 and 2026-12-31 on PHP 8.3.38; the script
+  serves the same install through a second `php -S`
   with
   `-d upload_max_filesize=2M -d post_max_size=8M -d display_errors=Off`.
   The fault does not touch the database. Datasets: pkp/datasets c657990
-  (2026-10-01), c1a3abcd (2026-11-01).
+  (2026-10-01), c1a3abcd (2026-11-01), bb3985ed (2026-12-30).
 - The fix trial of 2026-10-01 stands for today's tips: neither
   `PKPExceptionHandler.php` nor `PKPRoutingProvider.php` has a commit
-  since on `main` (read 2026-11-13; the diff applies as it stands), nor
-  `PKPContainer.php` on `stable-3_5_0` (read 2026-11-02). Tried again on
+  since on `main` (read 2026-12-31; the diff applies as it stands), nor
+  `PKPContainer.php` on `stable-3_5_0` (read 2026-12-31). Tried again on
   OJS `main` only for the Body Text, 2026-11-13.
 - Unverified: with `display_errors = On`, what the picture window shows
   after the script error (one walk on OJS `main` recorded the 500 and
@@ -612,6 +623,13 @@ answer built from an HTTP exception, which REST clients see.
   document", `BodyTextEditor`, "PKPExceptionHandler render status", and
   "HTTP exception status code 500 api"; nothing on this fault
   (`pkp/pkp-lib#11994`, the Body Text API's issue, has no size case).
+  Again 2026-12-31 in pkp/pkp-lib, "POST data is too large" and
+  "upload_max_filesize": `pkp/pkp-lib#13945` (closed; the discussion
+  window's own 2 MB limit) is another fault.
+- Tips of the picture walks of 2026-12-31: `main` OJS 8de502dab7, OMP
+  767166696 and OPS 824447c283, each with lib/pkp df3295ba5e;
+  `stable-3_5_0` OJS 1838d13871, OMP 079b6c4f8 and OPS 807f78b9f5, each
+  with lib/pkp 8b5600c3fc.
 - Tips of the picture walks of 2026-11-02: `main` OJS bc4a83e9db, OMP
   853bf3b05 and OPS fd893a8c92, each with lib/pkp 442148e14e;
   `stable-3_5_0` OJS 0f2de4ff3f, OMP 9e2a7fd00 and OPS d4a7e97a55, each

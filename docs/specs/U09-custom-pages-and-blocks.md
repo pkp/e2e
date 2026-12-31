@@ -1049,14 +1049,14 @@ an entry notes otherwise; the team settles them on spec review.
 | [A1](#a1) | Custom blocks are listed by a lower-case name built from their first "Block Name", even after a rename | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A2](#a2) | After a manager deletes a custom block that is placed in the sidebar, "Appearance" › "Setup" refuses every save | 🐞 | medium | — |
 | [A3](#a3) | A static page has no breadcrumbs and no main heading, unlike a custom page | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A4](#a4) | A custom block named only outside the manager's interface language, or with spaces alone, is kept as a blank row with neither "Edit" nor "Delete" | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
+| [A4](#a4) | A custom block named only outside the manager's interface language, or with spaces alone, is kept as a blank row with neither "Edit" nor "Delete" | 🐞 | medium | issues (claude), 2026-12-31 — re-verified |
 | [A7](#a7) | Typing a page preview's address fails on the server, for a manager too | 🐞 | low · crash: server | issues (claude), 2026-10-01 — re-verified |
 | [A10](#a10) | A static page or custom page whose "Path" has a "." in its first two parts, or a "/" too many, answers "404 Not Found" | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A11](#a11) | A manager's good save in the static page window shows the earlier refusal as a red notice | 🐞 | low | issues (claude), 2026-10-12 — re-verified |
-| [A13](#a13) | A custom block with "&", a bracket or an apostrophe in its name can never be placed, edited or deleted | 🐞 | medium · crash: script | issues (claude), 2026-10-01 — re-verified |
+| [A13](#a13) | A custom block with "&", a bracket or an apostrophe in its name can never be placed, edited or deleted | 🐞 | medium · crash: script | issues (claude), 2026-12-31 — re-verified |
 | [A15](#a15) | With "Custom Block Manager" unticked, "Appearance" › "Setup" refuses every save over a placed block it no longer lists | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A17](#a17) | A dropped or pasted picture the site refuses stays in the text, embedded, and is saved | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
-| [A18](#a18) | A picture over the upload limit gets a server error or a vague refusal, never "Files larger than {size} can not be uploaded." | 🐞 | medium · crash: server | issues (claude), 2026-11-02 — re-verified |
+| [A18](#a18) | A picture over the upload limit gets a server error or a vague refusal, never "Files larger than {size} can not be uploaded." | 🐞 | medium · crash: server | issues (claude), 2026-12-31 — re-verified |
 | [A19](#a19) | A reviewer's typed review, a profile's signature or bio, or a static page's text is lost without asking on leaving the form | 🐞 | medium | issues (claude), 2026-12-15 — re-verified |
 | [A21](#a21) | A press beside the block window or the static page window, or Escape, right after typing in a box closes it without asking, and the text is lost | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
 | [A22](#a22) | On the site's own Profile page every picture is refused with a code in place of a message | 🐞 | low | — |
@@ -1125,9 +1125,9 @@ nor "Delete", and ticking the block under "Sidebar" is refused, so the
 block can never be shown, corrected or deleted from the screens. In any
 language, a "Block Name" of spaces alone is accepted and leaves the same
 blank row. Only the first such block is stuck: a later one is listed
-under a run of 13 letters and digits, and can be edited and deleted.
-Basis: probe, 2026-10-01; 2026-12-30. <sup>f-a4</sup>
-Report: refresh owed — the drive of 2026-12-30 on `main` (two runs per app) changes the reach: a "Block Name" of spaces alone leaves the same blank row in any interface language, where the report's Summary says the case needs more than one; only the first nameless block is stuck, since `CustomBlockForm::execute()` gives a later one a `uniqid()` name, whose row `CustomBlockGridRow::initialize()` then gives "Edit" and "Delete"; and with French ticked under "UI" but not under "Forms" the window has no French box to fill; no class or method changed (2026-12-30)
+under a random code of 13 letters and digits, and can be edited, deleted
+and placed.
+Basis: probe, 2026-10-01; 2026-12-30; 2026-12-31. <sup>f-a4</sup>
 
 <a id="a5"></a>
 **A5 — ".jpeg" pictures are refused** · ❓ · user-visible.
@@ -1260,12 +1260,11 @@ because the window's own script fails as the list loads, and ticking it
 under "Sidebar" is refused with "This may only contain letters,
 numbers, dashes and underscores.". The block can never be shown,
 corrected or deleted from the screens.
-The same goes for a name with "/", "(", ")", "'", "?" or "%", so for
-names as ordinary as "Editor's picks" and "Partners (EU)". With ":", "."
-or "," in the name "Edit" and "Delete" work, and only "Sidebar" refuses
-the block.
-Basis: probe, 2026-10-01; 2026-12-30. <sup>f-a13</sup>
-Report: refresh owed — the drive of 2026-12-30 on `main` (two runs per app) tried the signs one by one: "&", "/", "(", ")", "'", "?" and "%" break "Edit", "Delete" and "Sidebar", and ":", "." and "," break "Sidebar" alone; the report's steps walk "&" only and its Impact has neither "%", ":" nor ","; no class or method changed (2026-12-30)
+The same goes for a name with "/", "(", ")", "'", "?", "!" or "%", so for
+names as ordinary as "Editor's picks" and "Partners (EU)". With ":", ".",
+"," or a typographic "’" or "–" in the name "Edit" and "Delete" work, and
+only "Sidebar" refuses the block.
+Basis: probe, 2026-10-01; 2026-12-30; 2026-12-31. <sup>f-a13</sup>
 
 <a id="a15"></a>
 **A15 — "Appearance" › "Setup" refuses to save over a block it no longer lists** · 🐞 · medium.
@@ -1329,8 +1328,7 @@ request (8 MB by default), any picture makes the application fail on
 the server, and the alert reads "The POST data is too large.", in
 English whatever the interface language. None of them tells the
 manager to send a smaller file.
-Basis: probe, 2026-11-02; 2026-12-30. <sup>f-a18</sup>
-Report: refresh owed — the drive of 2026-12-30 on `main` (two runs per app) corrects one sentence of the file-limit report's Summary (pkp-e2e#374), and its like in the request-limit report's (pkp-e2e#373): "Files larger than 2MB can not be uploaded." is not what "Appearance" › "Logo" says of a file over the limit, but "File is too big (2.43MiB). Max filesize: 2MiB.", the file refused before it is sent; no other upload was tried; what the reports say of the picture window holds, no class or method changed (2026-12-30)
+Basis: probe, 2026-11-02; 2026-12-30; 2026-12-31. <sup>f-a18</sup>
 
 <a id="a19"></a>
 **A19 — A reviewer's typed review, a profile's signature or bio, or a static page's text is lost without asking on leaving the form** · 🐞 · medium.
@@ -2551,7 +2549,9 @@ refused (status 400). Driven 2026-12-30 (Rule 18b; three apps), one block
 per sign: "news2026&-events", "q/a", "partners(eu", "partners-eu)",
 "editor's-picks", "fees?" and "50%-off" each logged the same error and
 could not be edited, deleted or placed; "contact:-us", "v1.2-notes" and
-"books,-journals" could be edited and deleted, not placed.
+"books,-journals" could be edited and deleted, not placed. Walked
+2026-12-31 for the report (three apps, `main` and 3.5): "call-for-papers!"
+as the first group, "editor’s-picks" and "news2026–-events" as the second.
 Issue report: [pkp-e2e#378](https://github.com/pkp/e2e/issues/378) ([docs/issues/U09-A4-A13-custom-block-stuck-with-unusable-name.md](../issues/U09-A4-A13-custom-block-stuck-with-unusable-name.md)).
 
 <a id="fn-f-a14"></a>
@@ -2627,7 +2627,9 @@ large." beside the French "Ok". Driven 2026-12-30 (three apps): a 2492 KB
 and an 8970 KB PNG in the picture window as before; the same two files
 chosen for "Appearance" › "Logo" were refused before they were sent, with
 "File is too big (2.43MiB). Max filesize: 2MiB." and "File is too big
-(8.76MiB). Max filesize: 2MiB.". No other upload was tried.
+(8.76MiB). Max filesize: 2MiB.". "Upload Media File" on a publication's
+"Media" page (`main`), 2026-12-31: "Files larger than 2MB can not be
+uploaded." for a file over the file limit.
 Issue reports, one per cause: [pkp-e2e#374](https://github.com/pkp/e2e/issues/374) ([docs/issues/U09-A18-picture-over-upload-limit-server-error.md](../issues/U09-A18-picture-over-upload-limit-server-error.md)) (the file limit) and [pkp-e2e#373](https://github.com/pkp/e2e/issues/373) ([docs/issues/U09-A18-picture-over-request-limit-server-error.md](../issues/U09-A18-picture-over-request-limit-server-error.md)) (the request limit).
 
 <a id="fn-f-a19"></a>

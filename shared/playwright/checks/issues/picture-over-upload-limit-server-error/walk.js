@@ -11,6 +11,8 @@
 //   8. the same with photo-3mb.webp
 // Neighbour (with the fix in and out): photo-small.png is stored ("Source" holds its address), and
 //   not-a-picture.png (a text file) gets "The image you uploaded is not valid.".
+// Control: photo-3mb.png chosen for "Appearance" › "Setup" › "Logo", and (main) as `dbarnes` on a
+//   submission's "Media" page, "Add Media File": the two messages that name the limit.
 //
 // Reset first:  npm run fleet-prep -- --feature issues-ir3 --dataset 1 --reset
 // Run (main):   PROBE_FEATURE=issues-ir3 PROBE_AGENT=ir3 node bin/probe.js all shared/playwright/checks/issues/picture-over-upload-limit-server-error/walk.js
@@ -50,6 +52,18 @@ forEachApp(async (app) => {
             fact(step, r);
         }
         await win.cancel();
+
+        // The uploads that name the limit: the 3 MB PNG as "Logo", and on "Upload Media File" (main).
+        const other = (await launch(app)).page;
+        await signIn(other, 'rvaca', {origin: server.origin});
+        fact('c1-logo', await L.chooseLogo(other, server.origin, app.contextPath, files.png3.path));
+        await shot(other, 'a18-c1-logo');
+        if (app.line === 'main') {
+            const editor = (await launch(app)).page;
+            await signIn(editor, 'dbarnes', {origin: server.origin});
+            fact('c2-media', await L.chooseMediaFile(editor, app, server.origin, {ojs: 5, omp: 4, ops: 1}[app.name], files.png3.path));
+            await shot(editor, 'a18-c2-media');
+        }
     } finally {
         server.stop();
     }

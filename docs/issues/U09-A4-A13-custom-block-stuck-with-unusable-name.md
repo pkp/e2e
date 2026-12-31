@@ -14,50 +14,66 @@
   - pkp/pkp-lib#11863 (open). Its third scenario reports a "." in the name refused under "Sidebar"; it does not cover "Edit" and "Delete" or the language.
   - pkp/customBlockManager#17 (open). It proposes generated block names, which would cover this too.
 - **Tracked in** spec U09 [A4](https://github.com/pkp/e2e/blob/main/docs/specs/U09-custom-pages-and-blocks.md#a4), [A13](https://github.com/pkp/e2e/blob/main/docs/specs/U09-custom-pages-and-blocks.md#a13)
-- **Checked** 2026-10-01, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Checked** 2026-12-31, each branch's tip (the commits in Evidence)
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
+
+Update 2026-12-31: walked again on `main` and `stable-3_5_0`, now with
+eleven more names and with a name of spaces alone. The fix is unchanged
+and was tried again on these cases. The notes on its backport and on the
+upgrade step are corrected.
 
 ## Summary
 
 A manager who names a custom block "News 2026 & Events" gets it saved
 and listed as "news2026&-events". Its row's "Edit" and "Delete" do
 nothing, because the window's own script fails as the list loads, and
-ticking it under "Sidebar" is refused with "This may only contain
-letters, numbers, dashes and underscores.".
+the settings refuse to save once it is ticked under "Sidebar". The same
+goes for "/", "(", ")", "'", "?", "!" and "%" in a name, so for "Editor's
+picks" and "Partners (EU)". A block with ":", ".", "," or a typographic
+"’" or "–" in its name can be edited and deleted, but not placed.
 
-A manager working in French who types the block's name only in the
-journal's primary language, English, gets a blank row with neither
-"Edit" nor "Delete", and ticking the block under "Sidebar" is refused
-in the same way.
+A block can also end up with a blank name. That happens when a manager
+working in French fills only the "Block Name" box of the journal's
+primary language, English, and in any language when the name is spaces
+alone. Its row is blank, with neither "Edit" nor "Delete", and "Sidebar"
+refuses it. A journal gets one such row: the next block saved without a
+name is listed under a random code of 13 letters and digits, and can be
+edited, deleted and placed.
 
-Either block can never be shown, corrected or deleted from the screens.
-The language case needs a journal offering more than one interface
-language.
+The "&" block and the blank one can never be shown, corrected or deleted
+from the screens. The manager has to make the block again, with a name
+of letters, digits and spaces in the box of the language they work in,
+and the stuck row stays.
 
 ## Impact
 
-- **Lost**: the block the manager made, content included, and its row
-  stays in the manager's list. Nothing says why at "Save"; the refusal
-  comes only on "Appearance" › "Setup", and for the blank name it points
-  at the characters, not at the language.
-- **Who**: whoever manages the journal's (press's, server's) settings,
-  each time they add a block:
-  - `main` and 3.5: a name with "&" or a similar sign (an apostrophe,
-    "!", "?", "(", "/") breaks "Edit", "Delete" and "Sidebar"; a "."
-    breaks only "Sidebar".
-  - 3.4 and 3.3: a "." breaks "Sidebar", and so does a title with no
-    Latin letter (Greek, Russian, Arabic), which gets a blank name.
+- **Lost**: a block without a working "Edit" and "Delete" is lost with
+  its content, and its row stays in the manager's list. A block refused
+  only under "Sidebar" can still be opened and its content copied.
+  Nothing says why at "Save": the refusal comes only on "Appearance" ›
+  "Setup". It gives its reason only when the refused block is the first
+  one ticked in the list; below another ticked block, the form says only
+  "Please correct one error.". For the blank name the reason points at
+  the characters, not at the language.
+- **Who**: whoever manages the journal's (press's, server's) settings:
+  - `main` and 3.5: each time a name holds one of the signs in the
+    Summary.
+  - 3.4 and 3.3: a "." breaks "Sidebar", and a title with no Latin
+    letter (Greek, Russian, Arabic) gets a blank name.
   - Every version: a manager working in a language other than the
-    primary one who leaves their own language's "Block Name" box empty
-    gets a blank name.
+    primary one who leaves their own language's "Block Name" box empty,
+    or anyone who types spaces alone, gets a blank name, the first time
+    it happens in a journal.
 - **Way round**: add the block again, named with letters, digits and
   spaces only, and with the "Block Name" box of the language the
   manager is working in filled (or switch to the primary language
-  first). Switching languages afterwards does not rescue the stuck
-  block; only an edit of the database removes it.
+  first). A block whose "Delete" works can be deleted first; a new
+  "Block Name" given through "Edit" does not help it, since the name is
+  made once, at the first save. Only an edit of the database removes a
+  stuck row.
 
-Medium: a settings task fails and the block is lost, but it can be made
-again through the screens and readers never see the stuck one.
+Medium: a settings task fails and the block can be lost, but it can be
+made again through the screens and readers never see the stuck one.
 
 ## Steps to reproduce
 
@@ -84,28 +100,44 @@ A name with "&":
    "Appearance" › "Setup", tick "news2026&-events (Custom Block)" under
    "Sidebar" and press "Save".
 
+Other signs:
+
+8. Repeat steps 3 to 7 with each name in the table under Observed,
+   "Our Partners" last. Where "Edit" opens the block's window or
+   "Delete" asks its question, press "Cancel", so that the block is
+   still there for step 7.
+
 A name typed in the primary language only, by a manager working in
 French:
 
-8. Press the initials at the top right and, under "Change Language",
+9. Press the initials at the top right and, under "Change Language",
    choose "français".
-9. Open Paramètres › Site Web › "Plugiciels"; press the arrow of
-   "Gestionnaire de bloc personnalisé", then "Gérer les blocs
-   personnalisés", then "Ajouter un bloc".
-10. Type "Our Partners" in the English "Nom du bloc" box and "Partner
-    list" in the English content box, leave the French boxes empty, and
-    press "Enregistrer". Close the window.
-11. Press the initials and choose "English". Open Settings › Website ›
+10. Open Paramètres › Site Web › "Plugiciels"; press the arrow of
+    "Gestionnaire de bloc personnalisé", then "Gérer les blocs
+    personnalisés", then "Ajouter un bloc".
+11. Type "Our Library" in the English "Nom du bloc" box and "Opening
+    hours" in the English content box, leave the French boxes empty, and
+    press "Enregistrer". Add a second block, "Our Readers", the same way.
+12. Press the initials and choose "English". Open Settings › Website ›
     "Plugins" › "Manage Custom Blocks" again.
-12. Close the window and open Settings › Website again. Open
-    "Appearance" › "Setup", tick " (Custom Block)" (the new block's
+13. Close the window and open Settings › Website again. Open
+    "Appearance" › "Setup", tick " (Custom Block)" (the first block's
     entry, with nothing before the brackets) under "Sidebar" and press
     "Save".
 
-**Expected**: step 5 opens the block's window and step 6 asks "Are you
-sure you wish to delete this item? This action cannot be undone."; step
-7 saves. Step 11 lists the new block by a name, with "Edit" and
-"Delete", and step 12 saves.
+A name of spaces alone, on the dataset loaded afresh (only a journal's
+first blank block is stuck):
+
+14. Take steps 1 to 3, then press "Add Block", type three spaces in the
+    English "Block Name" box and "Dates" in the English "Content" box,
+    and press "Save".
+15. Tick " (Custom Block)" under "Sidebar" as in step 13 and press
+    "Save".
+
+**Expected**: every block is listed by a name, its "Edit" opens the
+block's window, its "Delete" asks "Are you sure you wish to delete this
+item? This action cannot be undone.", and every save with it ticked
+under "Sidebar" goes through.
 
 **Observed**: step 4 lists the block as "news2026&-events". Steps 5 and
 6 open nothing. Each time the window loads its list, the browser
@@ -117,15 +149,37 @@ Syntax error, unrecognized expression: #component-plugins-generic-customblockman
 ```
 
 Step 7 is refused under "Sidebar" with "This may only contain letters,
-numbers, dashes and underscores." (the save answers 400).
+numbers, dashes and underscores." (the save answers 400). Step 8:
 
-Step 11 lists a second row that is blank and has no arrow. Step 12 is
-refused with "This is not a valid string." and "This may only contain
-letters, numbers, dashes and underscores.".
+| "Block Name" | Listed as | "Edit" and "Delete" | "Sidebar" |
+| --- | --- | --- | --- |
+| Q/A | q/a | nothing opens | refused |
+| Partners (EU) | partners(eu) | nothing opens | refused |
+| Editor's picks | editor's-picks | nothing opens | refused |
+| Fees? | fees? | nothing opens | refused |
+| 50% off | 50%-off | nothing opens | refused |
+| Call for papers! | call-for-papers! | nothing opens | refused |
+| Contact: us | contact:-us | work | refused |
+| v1.2 notes | v1.2-notes | work | refused |
+| Books, journals | books,-journals | work | refused |
+| Editor’s picks | editor’s-picks | work | refused |
+| News 2026 – Events | news2026–-events | work | refused |
+| Our Partners | our-partners | work | saved |
 
-Control: "Our Partners" and "Événements à venir", typed in the English
-interface, are listed as "our-partners" and "événementsà-venir"; "Edit"
-opens their windows and "Sidebar" places them.
+Step 12 lists "Our Library" as a blank row with no arrow, and "Our
+Readers" under a random code ("6b35d88ebdede"), whose "Edit",
+"Delete" and "Sidebar" work. Step 13 is refused. As "our-partners" is
+ticked higher in the list by then, the form says only "Please correct
+one error.", with no reason under "Sidebar".
+
+Step 14 lists the same blank row, and step 15 is refused with "This is
+not a valid string." and "This may only contain letters, numbers, dashes
+and underscores.".
+
+Control: "Événements à venir", typed in the English interface, is listed
+as "événementsà-venir" and can be edited and placed. In the French
+interface, "Our Library" with "Notre collection" in the French box is
+listed as "notre-collection" and works.
 
 ## Cause
 
@@ -151,18 +205,25 @@ non-empty name. The statement breaks that rule in two ways:
   The form checks only the primary language's box: its `required` check
   on `blockTitle` puts a client-side `required` class on that box alone
   (`FormValidator`'s constructor, `textInput.tpl`). So a manager working
-  in another language can save a block whose name is empty.
+  in another language can save a block whose name is empty. That check
+  lets spaces through, and the name made from them is empty too.
 - The strip removes nothing. `preg_replace()` takes the brackets as the
   pattern's delimiters, so the pattern is the literal text
   `^a-z0-9\-\_.` anchored at the start, which never matches, and every
   character of the title is kept.
 
-The kept "&" then reaches the jQuery selector each row control is bound
+The kept sign then reaches the jQuery selector each row control is bound
 with: `lib/pkp/templates/linkAction/linkAction.tpl` line 31,
 `$('#{$buttonId|escape:jqselector}').pkpHandler(`. The `jqselector`
-escape (`PKPTemplateManager::smartyEscape()`) HTML-escapes "&" to
-"&amp;" and backslash-escapes only `: . [ ] , = @`. jQuery refuses the
-selector, so the links get no handler.
+escape (`PKPTemplateManager::smartyEscape()`) HTML-escapes the id ("&"
+to "&amp;", "'" to "&#039;") and backslash-escapes only
+`: . [ ] , = @`. jQuery refuses or misreads a selector with any other
+ASCII sign in it, so those links get no handler. It takes characters
+outside ASCII ("’", "–") as they are.
+
+Only the first empty name is kept: `execute()` gives a name that is
+already in the plugin's `blocks` list a `uniqid()` suffix, so the next
+one is that 13-character code alone.
 
 0d29bdac28 replaced the typed identifier (validated as
 `^[a-zA-Z0-9_-]+$`) with the multilingual title, making the name from
@@ -177,18 +238,19 @@ onwards ("news-2026--events" against "news2026&-events").
 
 Reach:
 
-- Characters, on `main` and 3.5: any character outside letters,
-  digits, "-" and "_" makes the "Sidebar" save refuse the block ("&"
-  walked; the others read in the code, not driven; a "." is the case
-  `pkp/pkp-lib#11863` reports). "Edit" and "Delete" also die for the
-  characters the selector cannot take after that escaping: "&" walked;
-  "'", "!", "?", "(", "/" and the like read in the code. A "." is
-  escaped, so those links work for it.
+- Characters, on `main` and 3.5: any character outside letters, digits,
+  "-" and "_" makes the "Sidebar" save refuse the block. "Edit" and
+  "Delete" also die for the ASCII signs the escaping leaves as they are
+  or turns into "&…;". The signs in the Steps were walked; others ('"',
+  "+", "#", ";") are read in the code.
 - Language: whenever the box of the manager's interface language is
-  empty (French and English walked). In a journal whose forms offer
-  only the primary language, a manager working in another interface
-  language has no box of their own, so every block they add gets an
-  empty name (read in the code, not driven).
+  empty (French and English walked). In a journal with French ticked
+  under "UI" and not under "Forms" (Settings › Website › "Setup" ›
+  "Languages"), the block window has no French box, so a manager working
+  in French cannot name a block at all: the first gets the blank row,
+  each later one a random code (walked).
+- Spaces alone: any interface language, one-language journals included
+  (walked in English; the rest read in the code).
 - The server's own check accepts a title with every box empty
   (`FormValidator::isValid()` checks an array only for `!== []`); no
   screen sends one, since the primary box is checked first in the
@@ -233,19 +295,19 @@ The character class is the one Laravel's `alpha_dash` accepts, so the
 name always passes the `sidebar` check, and names that work today
 ("our-partners", "événementsà-venir") come out the same. The primary
 language follows the plugin's own `CustomBlockPlugin::getContents()`,
-which falls back to the context's primary language. The fallback word
-also covers a title whose every box is empty, which only a request
-bypassing the browser's check could send. The existing `uniqid()` step
-still separates two blocks of the same name.
+which falls back to the context's primary language. The existing
+`uniqid()` step still separates two blocks of the same name.
 
 Tried on `main` on the three apps: with the fix, "News 2026 & Events"
 became "news2026-events", whose "Edit" opened the block's window,
-"Delete" asked, and "Sidebar" saved; the block saved in the French
-interface became "our-partners", listed with its arrow and placed
-without a refusal; no script error. A check on two ordinary names,
-with the fix in and out, gave "Our Partners" and "Événements à venir"
-the same names both times, both editable, placed and shown on the home
-page.
+"Delete" asked, and "Sidebar" saved; the other signs went the same way
+("Editor's picks" became "editors-picks", "v1.2 notes" "v12-notes"). The
+block saved in the French interface became "our-library", with the
+French "Forms" box ticked or not, and the one named with spaces
+"custom-block"; each was listed with its arrow and placed without a
+refusal; no script error. A check on two ordinary names, with the fix in
+and out (2026-10-01), gave "Our Partners" and "Événements à venir" the
+same names both times, both editable, placed and shown on the home page.
 
 **Alternatives**
 
@@ -274,21 +336,28 @@ page.
   built from `getData(...)[$locale]`, finds only this statement.
 - Stored data: the fix changes only new names, so blocks already saved
   with a blank name or a refused character stay stuck. An upgrade step
-  in the plugin could rename every name that fails `alpha_dash`, or is
-  empty, by the new rule, moving its `plugin_settings` rows and its
-  `blocks` entry. Removing only the refused characters keeps the
-  public element id ("news2026&-events" and "news2026-events" both give
-  `customblock-news2026-events`), so stylesheets keep working. Names
-  made on 3.4 or earlier have the older shape and need only the same
-  check, not a reshape (not written, not tried).
-- Backport: `stable-3_5_0` has the same statement (lines 99 and 107);
-  the diff applies with a line offset (not tried there). On 3.4 and
-  3.3 the primary-language part applies as written; the Stringy chain
-  there would keep its shape and only need the "." dropped from its
-  class and `\pL` letters kept, so that new names keep the 3.4 shape.
+  in the plugin could free them (not written, not tried). For every name
+  in `blocks` that is empty or fails `alpha_dash`, it makes a new one
+  from the block's stored `blockTitle` by the rule above, `custom-block`
+  included, and moves the block's `plugin_settings` rows and its
+  `blocks` entry to it. Where the new name is taken ("Editor's picks"
+  and "Editor’s picks" both give "editors-picks"), it adds the
+  `uniqid()` suffix, as `execute()` does. The `sidebar` setting needs no
+  change, since it does not accept these names. Any other name stays as
+  it is, the 3.4 shape ("news-2026--events") included.
+- Backport: `stable-3_5_0` has the same statement (lines 99 and 107),
+  but the lines around it differ (the manager plugin is looked up there,
+  not passed in), so the diff's second hunk does not apply and its lines
+  go in by hand (not tried there). On 3.4 and
+  3.3 the primary-language part applies as written. Their
+  `toLowerCase()->dasherize()` stays, and the pattern given to Stringy's
+  `regexReplace()` becomes `[^a-z0-9\-\_\p{L}]`: without the ".", and with
+  other alphabets' letters kept. It has to be `\p{L}`, since
+  `mb_ereg_replace()` reads `\pL` as the letters "p" and "L" (checked on
+  PHP 8.3; not tried in the apps).
 - Guard: the plugin's Cypress test (`cypress/tests/functional/CustomBlocks.cy.js`)
-  adding a block named with "&" and one saved in another interface
-  language, then editing and placing each; and the e2e scenario in spec
+  adding a block named with "&", one named with spaces and one saved in
+  another interface language, then editing and placing each; and the e2e scenario in spec
   U09 (a **Planned** item).
 
 Medium: the fix is one statement in one file, but blocks already stuck
@@ -298,22 +367,32 @@ on existing installations need an upgrade step to be freed.
 
 - The kept script walks the Steps:
   [walk.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/custom-block-stuck-with-unusable-name/walk.js),
-  with its helpers in `lib.js` beside it;
+  with its helpers in `lib.js` beside it: steps 1 to 13 as it stands,
+  14 and 15 with `MODE=spaces`, and with `MODE=noforms` the journal
+  whose forms do not offer French, each on a fresh load of the dataset.
   [neighbour.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/custom-block-stuck-with-unusable-name/neighbour.js)
-  walks the two ordinary names, with the fix in and out. On an install
-  freshly loaded from the default dataset, from a pkp-e2e checkout
+  walks the two ordinary names (2026-10-01, with the fix in and out).
+  On an install freshly loaded from the default dataset, from a pkp-e2e checkout
   (`<feature>` names the set of test installs, `<id>` the output
   folder):
   `PROBE_FEATURE=<feature> PROBE_AGENT=<id> node bin/probe.js all shared/playwright/checks/issues/custom-block-stuck-with-unusable-name/walk.js`,
   with `PKP_E2E_LINE=stable-3_5_0` in front for 3.5. The fix:
   `node bin/try-fix.js apply shared/playwright/checks/issues/custom-block-stuck-with-unusable-name/fix.diff ojs omp ops`.
-- Walked on OJS, OMP and OPS, `main` and `stable-3_5_0`, on PostgreSQL
-  (nothing here depends on the database). Datasets: pkp/datasets
-  c657990 (2026-10-01).
+- Walked on OJS, OMP and OPS, `main` and `stable-3_5_0`, 2026-12-31, on
+  PostgreSQL (nothing here depends on the database), pkp/datasets
+  bb3985ed.
+- The fix trial of 2026-12-31 took, on OJS, seven of step 8's names and,
+  on OMP and OPS, two ("Editor's picks", "v1.2 notes"), with all the
+  other steps and `MODE=noforms` on each app.
 - Not driven: the site's blocks (the dataset has one context, so
-  Administration › "Site Settings" has no "Plugins" tab); characters
-  other than "&"; a journal whose forms offer one language; the upgrade
-  step; the fix on 3.5.
+  Administration › "Site Settings" has no "Plugins" tab); signs other
+  than the Steps'; a context with a single interface language; the
+  upgrade step; the fix on 3.5 (`patch --dry-run` refuses its second
+  hunk there).
+- The refusal without a reason (step 13): the answer keys the message by
+  the entry's place among the ticked ones, and `FieldOptions.vue` shows
+  a list only, so it shows nothing unless the refused entry comes first.
+  Walked with the blank block; for the other names read in the code.
 - Code reads. `main` and 3.5: `CustomBlockForm::execute()` as quoted
   and its `FormValidator` on `blockTitle`, `FormValidator` (the
   constructor's client-side class, `isValid()`), `textInput.tpl`,
@@ -321,7 +400,7 @@ on existing installations need an upgrade step to be freed.
   `linkAction.tpl`, `PKPTemplateManager::smartyEscape()`,
   `CustomBlockPlugin::getContents()`, and the `sidebar` entries of
   `schemas/context.json` and `schemas/site.json`. 3.4 (plugin
-  343f732568) and 3.3 (60eb4f04fe), read with `git show` in the
+  3a05a6f) and 3.3 (239220f), read with `git show` in the
   plugin's clone: the name from `Locale::getLocale()` /
   `AppLocale::getLocale()` and Stringy's
   `toLowerCase()->dasherize()->regexReplace('[^a-z0-9\-\_.]', '')`;
@@ -333,18 +412,19 @@ on existing installations need an upgrade step to be freed.
   name made from the interface language's title, shaped with Stringy),
   then d45c192238 (Laravel's `kebab()` and the same pattern in
   `preg_replace()`; in the tags from `3_5_0rc2` on).
-- Upstream search (pkp/pkp-lib, pkp/customBlockManager, pkp/ojs):
+- Upstream search (pkp/pkp-lib, pkp/customBlockManager, pkp/ojs;
+  2026-10-01, the first two again 2026-12-31):
   "custom block" name, custom block special characters, `CustomBlockForm`.
   Read and not the same fault: `pkp/pkp-lib#6637` (a block named like
   another plugin shares its settings), `pkp/pkp-lib#6148` (closed; the
   " (Custom Block)" label once sent as the value),
   `pkp/customBlockManager#60` (open PR, migrating old block names).
-- Tips: OJS `main` 68615b5a32 with lib/pkp 25562b0e1a; OMP `main`
-  3b0ecf794c and OPS `main` c8af945bb7, both with lib/pkp 3dc90c81a6;
-  customBlockManager 1f8d452d8c in all three. `stable-3_5_0` OJS
-  3517e640f2 with lib/pkp b1981810da; OMP c7b45f88ea and OPS
-  8eaf899468 with lib/pkp 1fb843f491; customBlockManager 87092d8a46.
-  `stable-3_4_0`: OJS 75cc2d488b, OMP 0aec65441f, OPS acd8ae704b,
-  lib/pkp 32b0f4b4af, customBlockManager 343f732568. `stable-3_3_0`:
-  OJS ac77c9fb35, OMP 8e72fc8836, OPS c5532e2161, lib/pkp f6ab331645,
-  customBlockManager 60eb4f04fe.
+- Tips: `main` OJS 8de502dab7, OMP 767166696 and OPS 824447c283, each
+  with lib/pkp df3295ba5e and customBlockManager 8ad05b0; `stable-3_5_0`
+  OJS 1838d13871, OMP 079b6c4f8 and OPS 807f78b9f5, each with lib/pkp
+  8b5600c3fc and customBlockManager 5e2abd3;
+  `stable-3_4_0` lib/pkp 9291a7c93e (OJS de05379a4d, OMP
+  6647ac79c, OPS 41b29a3db3); `stable-3_3_0` lib/pkp 5dcf8d6e51 (OJS
+  6cf2a862e6, OMP a7c77286c, OPS 7d64ebd691). The neighbour check ran at
+  the 2026-10-01 tips, customBlockManager 1f8d452d8c; the plugin's code has
+  not changed since.
