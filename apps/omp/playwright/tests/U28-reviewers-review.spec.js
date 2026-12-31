@@ -15,8 +15,8 @@
  * Not covered, by register ID (the spec's Coverage section is the record of
  * everything else left out; 🐞 findings are never asserted as contract,
  * PRINCIPLES M3, and a claim parked on an open ❓ is not a coverage gap):
- * A1, A2, A3, A4, A5, A6, A7, A9, A10, A11, A12, A13, A14, A15, A17,
- * A18, A19, A20, A21, A22, OMP3, OMP5. Retired: A8, A16, OMP2, OMP4.
+ * A1, A2, A3, A4, A5, A6, A7, A9, A11, A12, A13, A14, A15, A17,
+ * A18, A19, A20, A21, A22, OMP3, OMP5. Retired: A8, A10, A16, OMP2, OMP4.
  *
  * Seeding: scenario endpoints only. Scenarios 1–4, 6, 7, 11, 12, 14 and 18
  * run on the seeded press with the roster reviewers and scratch monographs
@@ -1335,6 +1335,19 @@ test.describe("Reviewer's review (U28)", () => {
         await first.goto(link);
         await firstWizard.expectOpen(titleFor(tag));
         await expect(firstWizard.acceptButton).toBeVisible();
+
+        // Signed in as somebody else, the link asks to sign out first; "Sign
+        // out and continue" lands on the wizard as the reviewer.
+        const authorPage = await (await asUser(press.author)).newPage();
+        await authorPage.goto(link);
+        await expect(authorPage.getByRole('heading', {name: 'You are signed in as a different user', exact: true})).toBeVisible();
+        await expect(authorPage.getByRole('button', {name: new RegExp(press.author)})).toBeVisible();
+        await authorPage.getByRole('link', {name: 'Sign out and continue', exact: true}).click();
+        await authorPage.waitForURL(/\/reviewer\/submission/, {waitUntil: 'commit'});
+        const {wizard: switchedWizard} = reviewerScreens(authorPage, tag);
+        await switchedWizard.expectOpen(titleFor(tag));
+        await switchedWizard.expectStep(1);
+        await expect(authorPage.getByRole('button', {name: new RegExp(reviewer)})).toBeVisible();
 
         // Response due today: the manager sets "Response Due Date" to today
         // through the row's "Edit" window (on a fresh load of the workflow:

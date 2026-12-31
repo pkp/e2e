@@ -10,10 +10,10 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as contract, a ❓ is parked, not a gap; the spec's
  * Coverage section is the record of everything else left out):
- * - A1 🐞, A2 🐞, A4 🐞, A5 🐞, A6 🐞, A7 🐞, A9 🐞, A10 🐞, A12 🐞, A14 🐞,
+ * - A1 🐞, A2 🐞, A4 🐞, A5 🐞, A6 🐞, A7 🐞, A9 🐞, A12 🐞, A14 🐞,
  *   A15 🐞, A17 🐞, A18 🐞, A19 🐞, A21 🐞, A22 🐞.
  * - A3 ❓, A11 ❓, A13 ❓, A20 ❓.
- * - Retired: A8, OMP2, OMP4. OMP1, OMP3, OMP5 and OPS1 are the other apps'.
+ * - Retired: A8, A10, OMP2, OMP4. OMP1, OMP3, OMP5 and OPS1 are the other apps'.
  *
  * Seeding: scenario endpoints only. publicknowledge and the 18 seeded users
  * are read-only; scenarios 1–7, 11, 12, 14, 16 and 18 use scratch
@@ -1337,6 +1337,19 @@ test.describe('reviewer\'s review', () => {
             await page1.waitForURL(/\/reviewer\/submission/, {waitUntil: 'commit'});
             await wizard1.expectOpen();
             await wizard1.expectStep(1);
+
+            // Signed in as somebody else, the link asks to sign out first;
+            // "Sign out and continue" lands on step 1 as the reviewer.
+            const authorPage = await (await asUser(author)).newPage();
+            await authorPage.goto(link);
+            await expect(authorPage.getByRole('heading', {name: 'You are signed in as a different user', exact: true})).toBeVisible();
+            await expect(authorPage.getByRole('button', {name: new RegExp(author)})).toBeVisible();
+            await authorPage.getByRole('link', {name: 'Sign out and continue', exact: true}).click();
+            await authorPage.waitForURL(/\/reviewer\/submission/, {waitUntil: 'commit'});
+            const switchedWizard = new ReviewWizardPage(authorPage, tag);
+            await switchedWizard.expectOpen();
+            await switchedWizard.expectStep(1);
+            await expect(authorPage.locator('header, [role="banner"]').getByRole('button', {name: new RegExp(reviewer)})).toBeVisible();
 
             // Response due today: the manager sets the response date to today
             // in the row's "Edit" window, the review date left on its later
