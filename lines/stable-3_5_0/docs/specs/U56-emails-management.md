@@ -141,8 +141,8 @@ The three fields hold one text per form language of the journal (Rule
      "Submission Acknowledgement (Pending Moderation)", "Submission
      Acknowledgement (No Moderation Required)", "Submission Confirmation
      (Other Authors)" and "Validate Email (Server Registration)". On a
-     server set up before those texts were corrected, "New Version Posted"
-     and "Posted Acknowledgement" end with the text "{$signature}"
+     server whose email texts date from before 2026-12-22, "New Version
+     Posted" and "Posted Acknowledgement" end with "{$signature}"
      instead ⚠ [Publish, schedule & versions OPS4](U49-publish-schedule-and-versions.md#ops4).
      <sup>td3</sup>
 

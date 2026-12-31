@@ -1929,8 +1929,9 @@ Basis: probe. <sup>[f-ops1](#fn-ops1)</sup>
 
 <a id="ops2"></a>
 **OPS2 — Preprint server emails: "Insert Content" describes the server's initials with a raw code** · 🐞 · low.
-On a preprint server, every "Insert Content" window in an email lists
-the server's initials with the description
+On a preprint server, the "Insert Content" window of every email but
+"Password Reset Confirm" and "Validate Email (Site)" lists the server's
+initials with the description
 "##emailTemplate.variable.context.contextAcronym##" instead of a
 sentence. A journal reads "The journal's initials", a press "The
 press's initials".
@@ -2246,7 +2247,7 @@ provide a recognized decision type.". Code: OPS
 **f-ops1** — Note v: OPS `classes/decision/Repository.php::getDecisionTypes()`, `classes/decision/types/{Decline,RevertDecline}.php::getFileAttachers()`, `classes/submission/maps/Schema.php::getAvailableEditorialDecisions()` (Production: `Decline` while queued, `RevertDecline` while `STATUS_DECLINED`, nothing once posted; a recommend-only assignment gets no decision: v17), `isRecommendation()` false; `useWorkflowDecisions.js` has no OPS branch, so the minimum-reviews wrapper never runs there (no review stage). Live-probed 2026-09-20 on the preprint server (note v). Re-probed 2026-11-11 on OPS `main` (PKP's default dataset, the limit set on screen): the limited Moderator offered "Post the preprint" alone on preprints in Production, queued or declined, with no "Recommendation" box. Live-probed 2026-12-29 on this version (K1): the same (v17).
 
 <a id="fn-ops2"></a>
-**f-ops2** — Note g: the OPS locale has no text for `emailTemplate.variable.context.contextAcronym`, so `Mailable::getDataDescriptions()` hands the window the key between `##`. Live-probed 2026-09-20 on OPS (the "Insert Content" row's description); OJS reads "The journal's initials", OMP "The press's initials". Live-probed 2026-12-29 on this version (K2, part `ops2`): the same in English, in a decision's email, "Signature" and "Edit Template". In the French interface the rows for the context's name, address, initials, contact name and email, mailing address and signature for automated emails show raw codes on a press and a preprint server, whose French files hold these texts empty or not at all; that is the translators' work, no finding. The release named is history, read in the tags, and no screen shows it: lib/pkp has the placeholder at OPS tag `3_5_0-2` and not at `3_5_0-1`, and no OPS tag up to `3_5_0-7` has the sentence.
+**f-ops2** — Note g: the OPS locale has no text for `emailTemplate.variable.context.contextAcronym`, so `Mailable::getDataDescriptions()` hands the window the key between `##`. Live-probed 2026-09-20 on OPS (the "Insert Content" row's description); OJS reads "The journal's initials", OMP "The press's initials". Live-probed 2026-12-29 on this version (K2, part `ops2`): the same in English, in a decision's email, "Signature" and "Edit Template". In the French interface the rows for the context's name, address, initials, contact name and email, mailing address and signature for automated emails show raw codes on a press and a preprint server, whose French files hold these texts empty or not at all; that is the translators' work, no finding. Live-probed 2026-12-31 on this version, every email's window on "Manage Emails": the raw key in 16 of the 18, all but "Password Reset Confirm" and "Validate Email (Site)", which have no such row. The release named is history, read in the tags, and no screen shows it: lib/pkp has the placeholder at OPS tag `3_5_0-2` and not at `3_5_0-1`, and no OPS tag up to `3_5_0-7` has the sentence.
 Issue report: [pkp-e2e#861](https://github.com/pkp/e2e/issues/861) ([docs/issues/U34-OPS2-preprint-server-initials-placeholder-raw-key.md](../../../../docs/issues/U34-OPS2-preprint-server-initials-placeholder-raw-key.md)).
 
 <a id="fn-a6"></a>
