@@ -1009,6 +1009,7 @@ for fear of that, or press "OK" expecting it. The proposed fix is the
 narrow one beside `pkp/pkp-lib#11513`: it rewords the window and stops
 offering "Remove" on the roles the journal was created with.
 Basis: probe, 2026-10-02. <sup>f-a4</sup>
+Report: refresh owed — the walks of 2026-12-31 on `stable-3_5_0` (OJS, OMP, OPS; `docs/issues/U41-removed-author-role-deletes-contributors-stable-3_5_0.md`) show that there, and on 3.4 by the code, the one removal "OK" allows is not harmless: an added Author-level role that contributors hold and no user does goes with those contributors, so the Impact's "Lost. Nothing." and the Cause (`UserGroupGridHandler::removeUserGroup()`) hold for `main` alone, and the reworded question should not promise safety on 3.5 and 3.4; no class or method changed (2026-12-31)
 
 <a id="a5"></a>
 **A5 — The list does not show a change it has saved** · 🐞 · medium · crash: server.
