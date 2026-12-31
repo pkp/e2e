@@ -599,3 +599,7 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **The Users XML import** wants, in every `<user_group>`, `<show_title>` and `<masthead>` too; without one it answers 500 with no message.
 - **Seed keys**: `userComments` answers 500 too, and a discussion's participant who is not assigned to the submission's stage is refused: make
   them the submitter or list them in `participants`.
+- **A tab of Users & Roles reads its roles and members when the page loads**: a role created or removed on "Roles" reaches "Notify" only
+  after a reload (U55's spec, Rule 10a).
+- **After the browser's Back, Chromium draws a settings form as it was left** while the page holds the stored values, so a tick that shows is
+  not saved by "Save": reach a form by the menu or a reload before reading it (U55's spec, A9).
