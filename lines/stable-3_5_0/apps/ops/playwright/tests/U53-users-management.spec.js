@@ -1,16 +1,18 @@
 // @ts-check
 /**
- * @file playwright/tests/U53-users-management.spec.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/tests/U53-users-management.spec.js
  *
- * Users management — OPS suite, one test per canonical scenario the spec runs
- * on OPS (scenarios 1–8, all common, in OPS vocabulary: preprint server,
- * Preprint Server Manager, "Hosted Servers", "Server Registration"; the
- * {OJS OMP} reviewer-role bullets of scenarios 7 and 8 are asserted as the
- * absence of any reviewer role, with the Author role as the control).
- * Spec: docs/specs/U53-users-management.md
+ * Users management — OPS suite of stable-3_5_0, one test per canonical
+ * scenario the spec runs on OPS (scenarios 1–9, all common, in OPS
+ * vocabulary: preprint server, Preprint Server Manager, Moderator, "Hosted
+ * Servers", "Server Registration"; the {OJS OMP} reviewer-role bullets of
+ * scenarios 7 and 8 are asserted as the absence of any reviewer role, with
+ * the Author role as the control, and scenario 9's submission file and
+ * review are {OJS OMP}, not run here).
+ * Spec: lines/stable-3_5_0/docs/specs/U53-users-management.md
  *
  * Deliberately NOT covered (register IDs): A1 🐞, A2 🐞, A3 ❓, A7 🐞,
- * A8 ❓.
+ * A8 ❓, A17 🐞, A25 🐞.
  *
  * Every test seeds its own scratch preprint server with throwaway accounts
  * (the seeded roster and publicknowledge stay untouched); the Site
@@ -23,12 +25,20 @@
  * anonymous contexts. Mailpit reads are scoped by the throwaway recipient
  * addresses, which carry the app and the test in the seed tag, and every "no
  * email" is bounded by a message sent to the same address the same way
- * (PRINCIPLES A8). "Today" is computed in the process's zone; the suite runs
+ * (PRINCIPLES A8). A page whose windows ask browser questions records and
+ * answers them through one `PagePrompts`. What S9's merged account did before
+ * the merge (a reply with a file, a decision) has no seed key and is driven
+ * on screen by that account. "Today" is computed in the process's zone; the suite runs
  * with TZ=UTC, the PHP servers' clock.
  */
 const {test, expect} = require('../support/fixtures.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {ParticipantsPanel} = require('../../../../shared/playwright/pages/StageParticipantsPages.js');
+const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
+const {DiscussionList, PagePrompts, byLine} = require('../../../../shared/playwright/pages/TasksDiscussionsPages.js');
+const {ActivityLogWindow} = require('../../../../shared/playwright/pages/ActivityLogPages.js');
+const {AboutPages} = require('../../../../shared/playwright/pages/ContextIdentityPages.js');
+const {DecisionPage} = require('../pages/DecisionPage.js');
 const appContext = require('../support/app.context.js');
 const {
     UsersListPage,
@@ -37,10 +47,12 @@ const {
     RemoveUserDialog,
     MergeUserWindow,
     HostedContextsPage,
+    afterWindowClose,
 } = require('../../../../shared/playwright/pages/UsersManagementPages.js');
 
 const LABELS = {hostedLabel: 'Hosted Servers'};
 const MANAGER_ROLE = 'Preprint Server manager';
+const MODERATOR_ROLE = 'Moderator';
 const NO_ROLE_BOX = 'Include users with no roles in this server.';
 // The last column is `user.email`, which lib/pkp defines twice (common.po
 // "Email address", user.po "Email"); the install's locale-file order picks
@@ -53,6 +65,15 @@ const ENABLE_NOTE =
     "Once the user is enabled, they will regain access to the site, and you'll be able to invite them to roles as needed.";
 const REMOVE_SENTENCE =
     'Remove this user from this server? This action will unenroll the user from all roles within this server.';
+const FORM_CHANGED = 'The data on this form has changed. Do you wish to continue without saving?';
+const REQUIRED = 'This field is required.';
+/** What the "…" of a user within the manager's reach offers, top to bottom. */
+const ROW_ACTIONS = ['Edit', 'Email', 'Login As', 'Remove User', 'Disable User', 'Merge user'];
+/** Quinn Ash's name, never the opening of Quinn Ashdown's. */
+const QUINN_ASH = /Quinn Ash(?!down)/;
+/** Production, a preprint server's one stage, and the Author's "Discussions" page. */
+const PRODUCTION = 'workflow_5';
+const AUTHOR_DISCUSSIONS = 'publication_discussions';
 
 /** Unique per-run tag: single alphanumeric token, app + scenario + worker. */
 function makeTag(scenario, testInfo) {
@@ -83,27 +104,6 @@ async function anonPage(browser, baseURL) {
     return {context, page: await context.newPage()};
 }
 
-/**
- * Record the browser questions a page raises; a page-leave question is
- * accepted (dismissing it cancels the navigation), any other is dismissed.
- */
-function recordQuestions(page) {
-    const questions = [];
-    page.on('dialog', (dialog) => {
-        questions.push(dialog.message());
-        (dialog.type() === 'beforeunload' ? dialog.accept() : dialog.dismiss()).catch(() => {});
-    });
-    return questions;
-}
-
-
-/** The answer the Users list fetches after a change, armed before the action. */
-function listRefresh(page) {
-    return page.waitForResponse((r) => /\/api\/v1\/users\?/.test(r.url()) && r.request().method() === 'GET', {
-        timeout: 30_000,
-    });
-}
-
 test.describe('users management', () => {
     test('S2: email a user', async ({asUser, opsApi, pkpMail}, testInfo) => {
         const tag = makeTag(2, testInfo);
@@ -117,6 +117,7 @@ test.describe('users management', () => {
             ],
         });
         const mp = await signedIn(asUser, manager);
+        const prompts = new PagePrompts(mp);
         const list = new UsersListPage(mp, tag);
         const email = new EmailUserWindow(mp);
         await list.goto();
@@ -129,33 +130,76 @@ test.describe('users management', () => {
         await expect(email.to).toBeDisabled();
         await email.typeBody('Hello');
         await email.sendButton.click();
-        await expect(email.form.getByText('This field is required.', {exact: true})).toBeVisible();
+        await expect(email.form.getByText(REQUIRED, {exact: true})).toBeVisible();
         await expect(email.form).toBeVisible();
+        expect(prompts.count(), 'no message box for "Subject"').toBe(0);
 
-        // "Body" empty: the notice, nothing under the field, the window open.
-        await email.subject.fill('Welcome aboard');
+        // "Body" empty: the browser's message box, then the notice for a few
+        // seconds, nothing under the field, the window open.
+        await email.typeSubject('Welcome aboard');
         await email.clearBody();
         await email.sendAndWait();
-        await expect(mp.getByText('Please provide the email body text.').first()).toBeVisible();
-        await expect(email.form.getByText('This field is required.', {exact: true})).toBeHidden();
+        await prompts.expectLast(1, {type: 'alert', message: REQUIRED});
+        const bodyNotice = 'Please provide the email body text.';
+        await expect(mp.locator('.app__notifications').getByText(bodyNotice)).toBeVisible();
+        await expect(email.form.getByText(REQUIRED, {exact: true})).toBeHidden();
+        await expect(email.form.getByText(bodyNotice)).toHaveCount(0);
         await expect(email.form).toBeVisible();
 
-        // "Cancel" (Rule 9); the mailbox is read below, after the send.
+        // "Cancel" (Rules 9, 9b): no question; the mailbox is read below,
+        // after the send.
         await email.cancel();
+        expect(prompts.count(), 'no question on "Cancel"').toBe(1);
+
+        // "Close" (Rule 9b): refused, the question keeps the window and its
+        // text; accepted, it closes the window.
+        await list.chooseAction(quinnRow, 'Email');
+        await email.expectOpen();
+        await expect(email.subject).toHaveValue('');
+        await email.typeSubject('Welcome aboard');
+        prompts.dismissNext();
+        await email.pressClose();
+        await prompts.expectLast(2, {type: 'confirm', message: FORM_CHANGED});
+        await afterWindowClose(mp); // a closing window would be gone by then
+        await expect(email.form).toBeVisible();
+        await expect(email.subject).toHaveValue('Welcome aboard');
+        await email.pressClose();
+        await prompts.expectLast(3, {type: 'confirm', message: FORM_CHANGED});
+        await email.expectClosed();
+
+        // Escape (Rule 9b): no question with the cursor in the box, the
+        // question of "Close" once it has left it.
+        await list.chooseAction(quinnRow, 'Email');
+        await email.expectOpen();
+        await email.typeSubject('Welcome aboard');
+        await email.pressEscape();
+        await email.expectClosed();
+        expect(prompts.count(), 'no question on Escape in the box').toBe(3);
+        await list.chooseAction(quinnRow, 'Email');
+        await email.expectOpen();
+        await email.typeSubject('Welcome aboard');
+        await email.pressTitle();
+        await email.pressEscape();
+        await prompts.expectLast(4, {type: 'confirm', message: FORM_CHANGED});
+        await email.expectClosed();
+
+        // The notice on the empty "Body" has gone by itself.
+        await expect(mp.locator('.app__notifications').getByText(bodyNotice)).toHaveCount(0, {timeout: 20_000});
 
         // Sent: the window closes, and no message says the email went (Rule 9).
         await list.chooseAction(quinnRow, 'Email');
         await email.expectOpen();
-        await email.subject.fill('Welcome aboard');
+        await email.typeSubject('Welcome aboard');
         await email.typeBody('Thank you for your submission.');
-        const refreshed = listRefresh(mp);
+        const refreshed = list.listAnswer();
         await email.sendAndWait();
         await email.expectClosed();
         await refreshed;
         await expect(mp.locator('.app__notifications, [role="status"]').filter({hasText: /sent/i})).toHaveCount(0);
+        expect(prompts.count(), 'no message box on the send').toBe(4);
 
         // Quinn's mailbox: this one email, and nothing from the refused
-        // tries or the cancelled window (Rule 9; Side effects).
+        // tries or the windows left (Rules 9, 9b; Side effects).
         const summary = await pkpMail.find({to: mail(quinn), subject: 'Welcome aboard'});
         const message = await pkpMail.fullMessage(summary.ID);
         expect(message.From).toEqual(expect.objectContaining({Name: 'Mara Scratchmanager', Address: mail(manager)}));
@@ -193,7 +237,7 @@ test.describe('users management', () => {
         await expect(qp.locator('#navigationUser').getByRole('link', {name: 'Login', exact: true})).toHaveCount(0);
 
         const mp = await signedIn(asUser, manager);
-        const questions = recordQuestions(mp);
+        const prompts = new PagePrompts(mp);
         const list = new UsersListPage(mp, tag);
         await list.goto();
         const quinnRow = list.row(mail(quinn));
@@ -209,8 +253,20 @@ test.describe('users management', () => {
         await expect(disable.sentence(DISABLE_NOTE)).toBeVisible();
         await disable.reason.fill('Spam');
         await disable.cancel();
-        expect(questions, 'no question on "Cancel"').toEqual([]);
+        expect(prompts.count(), 'no question on "Cancel"').toBe(0);
         let labels = await list.menuLabels(quinnRow);
+        expect(labels).toContain('Disable User');
+        expect(labels).not.toContain('Enable User');
+
+        // "Close" asks first; accepted, the account stays enabled (Rule 9b).
+        await list.chooseAction(quinnRow, 'Disable User');
+        await disable.expectForm();
+        await disable.reason.fill('Spam');
+        await disable.pressClose();
+        await prompts.expectLast(1, {type: 'confirm', message: FORM_CHANGED});
+        await disable.expectClosed();
+        await expect(list.disabledIcon(quinnRow)).toHaveCount(0);
+        labels = await list.menuLabels(quinnRow);
         expect(labels).toContain('Disable User');
         expect(labels).not.toContain('Enable User');
 
@@ -366,13 +422,23 @@ test.describe('users management', () => {
         await expect(remove.okButton).toBeVisible();
         await remove.cancel();
         expect((await list.cellLines(list.rolesCell(quinnRow))).sort()).toEqual(['Author', 'Reader']);
+        expect(await list.menuLabels(quinnRow)).toContain('Remove User');
 
         // Removed (Rules 3, 14). The row kept with no role is A3's claim and
         // the silence towards Quinn A8's; neither is asserted.
         await list.chooseAction(quinnRow, 'Remove User');
         await remove.expectOpen();
+        const refreshed = list.listAnswer();
         const removed = await remove.ok();
         expect(removed.status()).toBe(200);
+        await refreshed;
+
+        // Her menu no longer offers "Remove User" (Rule 3); "Edit" is the
+        // control, and "Cancel" above left the entry in place.
+        await expect
+            .poll(() => list.menuLabels(quinnRow), {message: 'her menu without "Remove User"'})
+            .toEqual(expect.not.arrayContaining(['Remove User']));
+        expect(await list.menuLabels(quinnRow)).toContain('Edit');
 
         // Her roles page: Author and Reader ended today (Rule 14).
         await list.chooseAction(quinnRow, 'Edit');
@@ -410,6 +476,7 @@ test.describe('users management', () => {
         const second = `${tag}b`;
         const secondManager = `mb${tag}`;
         const lena = `l${tag}`;
+        const tom = `t${tag}`;
         // A second server the Preprint Server Manager holds no role in, with
         // the manager of both servers and Lena Ortiz (footnote s).
         await opsApi.createContext({
@@ -419,12 +486,13 @@ test.describe('users management', () => {
                 {username: lena, givenName: 'Lena', familyName: 'Ortiz', roles: ['author']},
             ],
         });
-        const seeded = await opsApi.createContext({
+        await opsApi.createContext({
             tag,
             users: [
                 {username: manager, givenName: 'Mara', familyName: 'Scratchmanager', roles: ['manager']},
                 {username: ash, givenName: 'Quinn', familyName: 'Ash', roles: ['author', 'reader']},
                 {username: ashdown, givenName: 'Quinn', familyName: 'Ashdown', roles: ['author']},
+                {username: tom, givenName: 'Tom', familyName: 'Weller', roles: ['author'], pastRoles: [{role: 'reader'}]},
                 {username: secondManager, roles: ['manager']},
                 {username: lena, roles: ['author']},
             ],
@@ -442,6 +510,7 @@ test.describe('users management', () => {
         await expect(qp.locator('h1.app__pageHeading')).toHaveText('Profile');
 
         const mp = await signedIn(asUser, manager);
+        const prompts = new PagePrompts(mp);
         const list = new UsersListPage(mp, tag);
         const merge = new MergeUserWindow(mp);
         await list.goto();
@@ -451,11 +520,9 @@ test.describe('users management', () => {
         await merge.expectOpen();
         await expect(merge.grid.title('Merge into this User')).toBeVisible();
         expect(await merge.grid.columns()).toEqual(GRID_COLUMNS);
-        for (const address of ['admin@mail.test', mail(manager), mail(ashdown)]) {
+        for (const address of ['admin@mail.test', mail(manager), mail(ash), mail(ashdown), mail(lena)]) {
             await expect(merge.grid.row(address)).toHaveCount(1);
         }
-        await expect(merge.grid.row(mail(ash))).toHaveCount(1);
-        await expect(merge.grid.row(mail(lena))).toHaveCount(1);
         await expect(merge.grid.arrow(mail(ashdown))).toHaveCount(1);
         await expect(merge.grid.arrow(mail(ash))).toHaveCount(0);
         // The Site Administrator's row and Lena's, who holds a role in a
@@ -470,6 +537,7 @@ test.describe('users management', () => {
         // Ashdown's row, read the same way.
         await expect(merge.grid.rolesCell('admin@mail.test')).toHaveText(MANAGER_ROLE);
         await expect(merge.grid.rolesCell(mail(ashdown))).toHaveText('Author');
+        // Quinn Ashdown's row and the manager's own offer it (Rule 16a).
         for (const address of [mail(ashdown), mail(manager)]) {
             expect(await merge.grid.actionLabels(address)).toContain('Merge into this User');
         }
@@ -481,10 +549,45 @@ test.describe('users management', () => {
         await expect(merge.grid.noRoleLabel(NO_ROLE_BOX)).toBeVisible();
         await expect(merge.grid.noRoleBox).not.toBeChecked();
         await merge.grid.search({text: 'Ashdown'});
+        await expect(merge.grid.searchInput).toBeHidden();
         await expect(merge.grid.rows()).toHaveCount(1);
         await expect(merge.grid.row(mail(ashdown))).toBeVisible();
 
+        // The role select: the accounts that hold or have held the role, an
+        // ended one not named under "Roles" (Fields, the shared search form).
+        const expectReaders = async () => {
+            await expect(merge.grid.rows()).toHaveCount(2);
+            await expect(merge.grid.row(mail(ash))).toBeVisible();
+            await expect(merge.grid.row(mail(tom))).toBeVisible();
+            await expect(merge.grid.rolesCell(mail(tom))).toHaveText('Author');
+        };
+        await merge.grid.openSearchForm();
+        await expect(merge.grid.searchInput).toHaveValue('Ashdown');
+        await merge.grid.search({text: '', role: 'Reader'});
+        await expectReaders();
+
+        // The no-role box with a role chosen adds nobody (same form).
+        await merge.grid.openSearchForm();
+        await expect(merge.grid.searchInput).toHaveValue('');
+        expect(await merge.grid.selectedRole()).toBe('Reader');
+        await merge.grid.search({text: '', includeNoRole: true});
+        await expectReaders();
+
+        // "Close": no question, nothing merged (Rule 16).
+        await merge.close();
+        expect(prompts.count(), 'no question on "Close"').toBe(0);
+        await expect(list.row(mail(ash))).toHaveCount(1);
+
+        // "Edit": her roles page, its address noted (Rule 8a).
+        await list.chooseAction(list.row(mail(ash)), 'Edit');
+        await mp.waitForURL(/\/management\/settings\/user\/\d+$/, {waitUntil: 'commit'});
+        await expect(mp.getByRole('main')).toContainText(mail(ash));
+        const rolesPageAddress = mp.url();
+        await list.goto();
+
         // "Cancel" (Rule 17).
+        await list.chooseAction(list.row(mail(ash)), 'Merge user');
+        await merge.expectOpen();
         await merge.mergeInto(mail(ashdown));
         expect(await merge.confirmText()).toBe(
             `Are you sure you wish to merge the account with the username "${ash}" into the account with the username "${ashdown}"? ` +
@@ -520,11 +623,10 @@ test.describe('users management', () => {
         await login.submitCredentials(ash, pw(ash));
         await expect(qp.getByText('Invalid username/email or password. Please try again.')).toBeVisible();
 
-        // Her roles page: the address "Edit" opened, ending in the merged
-        // account's number, which no account has now, shows only "404 Not
-        // Found" (Rule 8a).
-        const ashId = seeded.users.find((u) => u.username === ash).id;
-        await mp.goto(`/index.php/${tag}/management/settings/user/${ashId}`);
+        // Her roles page: the noted address, ending in the merged account's
+        // number, which no account has now, shows only "404 Not Found"
+        // (Rule 8a).
+        await mp.goto(rolesPageAddress);
         await expect(mp.getByRole('heading', {level: 1})).toHaveText('404 Not Found');
         await expect(mp.locator('body')).toHaveText('404 Not Found');
 
@@ -549,7 +651,7 @@ test.describe('users management', () => {
         await aList.goto();
         await aList.chooseAction(aList.row(mail(ashdown)), 'Merge user');
         await aMerge.expectOpen();
-        const others = ['admin@mail.test', mail(manager), mail(secondManager), mail(lena)];
+        const others = ['admin@mail.test', mail(manager), mail(secondManager), mail(lena), mail(tom)];
         await expect(aMerge.grid.rows()).toHaveCount(others.length + 1);
         await expect(aMerge.grid.arrow(mail(ashdown))).toHaveCount(0);
         await expect(aMerge.grid.row(mail(ashdown))).toHaveCount(1);
@@ -569,6 +671,131 @@ test.describe('users management', () => {
         await expect(merge.grid.rows()).toHaveCount(0);
     });
 
+    test('S9: what a merge carries over to the chosen account', async ({asUser, opsApi, browser, baseURL}, testInfo) => {
+        test.slow();
+        const tag = makeTag(9, testInfo);
+        const manager = `m${tag}`;
+        const ash = `qa${tag}`;
+        const ashdown = `qd${tag}`;
+        const rui = `r${tag}`;
+        const lena = `l${tag}`;
+        const REPLY_FILE = 'reply-note.pdf';
+        await opsApi.createContext({
+            tag,
+            users: [
+                {username: manager, givenName: 'Mara', familyName: 'Scratchmanager', roles: ['manager']},
+                {username: ash, givenName: 'Quinn', familyName: 'Ash', roles: ['author', 'sectionEditor']},
+                {username: ashdown, givenName: 'Quinn', familyName: 'Ashdown', roles: ['author']},
+                {username: rui, givenName: 'Rui', familyName: 'Tanaka', roles: ['sectionEditor']},
+                {username: lena, givenName: 'Lena', familyName: 'Ortiz', roles: ['author']},
+            ],
+        });
+        const tidal = await opsApi.createSubmission({
+            tag: `${tag}t`,
+            context: tag,
+            submitter: ash,
+            title: 'Tidal Patterns',
+            participants: [{username: rui, role: 'sectionEditor'}],
+            tasks: [
+                {title: 'Figure permissions', creator: ash, participants: [ash, rui], message: 'May I reuse the figures?'},
+                {title: 'Data availability', creator: rui, participants: [rui, ash], message: 'Where is the data?'},
+            ],
+        });
+        const coastal = await opsApi.createSubmission({
+            tag: `${tag}c`,
+            context: tag,
+            submitter: lena,
+            title: 'Coastal Drift',
+            participants: [{username: ash, role: 'sectionEditor'}],
+        });
+
+        // The given no key makes: Quinn Ash answers "Data availability" with
+        // a file and declines "Coastal Drift" (footnote s).
+        const qp = await signedIn(asUser, ash);
+        const ashDiscussions = new DiscussionList(qp, tag, {heading: 'Discussions'});
+        await ashDiscussions.gotoAuthor(tidal.submissionId, AUTHOR_DISCUSSIONS);
+        const reply = await (await ashDiscussions.openDiscussion('Data availability')).addMessage();
+        await reply.message.type('Data deposited.');
+        await reply.files.upload(
+            {name: REPLY_FILE, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF\n')},
+            REPLY_FILE
+        );
+        await reply.okExpectSaved();
+        const ashWorkflow = new WorkflowPage(qp, tag, {appContext});
+        await ashWorkflow.gotoEditorial(coastal.submissionId, {menuKey: PRODUCTION});
+        await ashWorkflow.actionButton('Decline Submission').click();
+        const decision = new DecisionPage(qp);
+        await decision.expectOpen('Decline Submission');
+        await decision.recordDecision('Submission Declined');
+
+        // Merged (Rule 17).
+        const mp = await signedIn(asUser, manager);
+        const list = new UsersListPage(mp, tag);
+        const merge = new MergeUserWindow(mp);
+        await list.goto();
+        await expect(list.row(mail(ash))).toHaveCount(1);
+        await list.chooseAction(list.row(mail(ash)), 'Merge user');
+        await merge.expectOpen();
+        await merge.mergeInto(mail(ashdown));
+        expect((await merge.confirm()).status()).toBe(200);
+        await merge.expectClosed();
+        const ashdownRow = list.row(mail(ashdown));
+        await expect(list.row(mail(ash))).toHaveCount(0);
+        await expect(ashdownRow).toHaveCount(1);
+        await expect.poll(async () => (await list.cellLines(list.rolesCell(ashdownRow))).sort()).toEqual([
+            'Author',
+            MODERATOR_ROLE,
+        ]);
+
+        // A discussion Quinn Ash opened (Rule 17).
+        const discussions = new DiscussionList(mp, tag, {heading: 'Discussions'});
+        await discussions.gotoEditorial(tidal.submissionId, PRODUCTION);
+        await discussions.expectRow('Figure permissions', {from: ashdown});
+
+        // A message in another person's discussion, and the scenario's
+        // control: the first message still names Rui Tanaka (Rule 17). Who
+        // stands under "Participants" is A25's claim.
+        const win = await discussions.openDiscussion('Data availability');
+        await expect(win.messages()).toHaveCount(2);
+        await expect(win.from(win.messageRow('Data deposited.'))).toHaveText(byLine(ashdown));
+        await expect(win.fileLink(win.messageRow('Data deposited.'), REPLY_FILE)).toBeVisible();
+        await expect(win.from(win.messageRow('Where is the data?'))).toHaveText(byLine(rui));
+        await win.close();
+
+        // The files: a line for the reply's file, under the manager's name
+        // (Side effects, "A merge").
+        const tidalLog = new ActivityLogWindow(mp, discussions.frame);
+        await tidalLog.open();
+        const moved = tidalLog.historyRow(`The metadata for file "${REPLY_FILE}" was edited by ${manager}.`);
+        await expect(moved).toHaveCount(1);
+        await expect(moved.locator('td').nth(1)).toHaveText(/^\s*Mara Scratchmanager\s*$/);
+
+        // The decision: the line's text keeps the merged name, "User" is the
+        // chosen account (Rule 17).
+        const workflow = new WorkflowPage(mp, tag, {appContext});
+        await workflow.gotoEditorial(coastal.submissionId, {menuKey: PRODUCTION});
+        const coastalLog = new ActivityLogWindow(mp, workflow);
+        await coastalLog.open();
+        const declined = coastalLog.historyRow('Quinn Ash declined this submission.');
+        await expect(declined).toHaveCount(1);
+        await expect(declined.locator('td').nth(1)).toHaveText(/^\s*Quinn Ashdown\s*$/);
+
+        // "Editorial Masthead", for a visitor who is not signed in (Side
+        // effects, "A merge").
+        const {context, page: visitor} = await anonPage(browser, baseURL);
+        try {
+            const about = new AboutPages(visitor, tag);
+            await about.gotoHome();
+            await about.chooseFromAboutMenu('Editorial Masthead');
+            await expect(about.heading).toHaveText(/^\s*Editorial Masthead\s*$/);
+            await expect(about.listHeading(MODERATOR_ROLE)).toBeVisible();
+            expect((await about.listNames(MODERATOR_ROLE)).sort()).toEqual(['Quinn Ashdown', 'Rui Tanaka']);
+            await expect(about.pageBody).not.toContainText(QUINN_ASH);
+        } finally {
+            await context.close();
+        }
+    });
+
     // S1 and S6 act as `admin` and read no notice. S7 and S8 read the Site
     // Administrator's notices, which the next `admin` page of ANY test
     // fetches and clears (patterns.md parallel lesson 2), so they run alone
@@ -582,6 +809,7 @@ test.describe('users management', () => {
             const manager = `m${tag}`;
             const quinn = `q${tag}`;
             const nova = `n${tag}`;
+            const second = `${tag}b`;
             const readers = Array.from({length: 28}, (_, i) => {
                 const n = String(i + 1).padStart(2, '0');
                 return {username: `r${n}${tag}`, givenName: `Page${n}`, familyName: 'Filler', roles: ['reader']};
@@ -603,8 +831,20 @@ test.describe('users management', () => {
                     ...readers,
                 ],
             });
+            // The second server: 7 accounts with the Site Administrator's.
+            await opsApi.createContext({
+                tag: second,
+                itemsPerPage: 5,
+                users: Array.from({length: 6}, (_, i) => ({
+                    username: `s${i + 1}${second}`,
+                    givenName: `Second${i + 1}`,
+                    familyName: 'Filler',
+                    roles: ['reader'],
+                })),
+            });
 
             const mp = await signedIn(asUser, manager);
+            const prompts = new PagePrompts(mp);
             const list = new UsersListPage(mp, tag);
 
             // The page (Rules 1, 2, 4; Settings bullet 1): no "Notify" tab, the
@@ -652,61 +892,84 @@ test.describe('users management', () => {
             await expect(list.table.getByRole('button', {name: 'Options', exact: true})).toHaveCount(25);
 
             // The second page: the last 7 rows (Rule 5).
+            const lastSeven = ['22', '23', '24', '25', '26', '27', '28'].map((n) => `Page${n} Filler`);
+            const names = list.table.locator('tbody tr td:first-child');
             await list.gotoListPage(2);
-            await expect(list.table.locator('tbody tr td:first-child')).toHaveText(
-                ['22', '23', '24', '25', '26', '27', '28'].map((n) => `Page${n} Filler`)
-            );
+            await expect(names).toHaveText(lastSeven);
+
+            // The search box on the second page: a click leaves the page as
+            // it is, an arrow key and the Tab key that moves into the box
+            // bring the first page back (Rule 6a).
+            const expectFirstPage = async () => {
+                await list.expectPagingLine('Showing 1 to 25 of 32');
+                await expect(rows).toHaveCount(25);
+                await expect(list.emailCell(rows.nth(1))).toHaveText(mail(manager));
+            };
+            await list.expectNoSearchAfter(() => list.searchBox.click());
+            await expect(list.searchBox).toBeFocused();
+            await expect(names).toHaveText(lastSeven);
+            let firstPage = list.listAnswer();
+            await mp.keyboard.press('ArrowLeft');
+            await firstPage;
+            await expectFirstPage();
+            await list.gotoListPage(2);
+            await expect(names).toHaveText(lastSeven);
+            await list.inviteButton.focus();
+            firstPage = list.listAnswer();
+            await mp.keyboard.press('Tab');
+            await expect(list.searchBox).toBeFocused();
+            await firstPage;
+            await expectFirstPage();
 
             // The last row's menu (Rule 7; footnote s: the window 600 px
-            // tall, the last row's "…" 30 px above its bottom).
+            // tall, the last row's "…" 30 px above its bottom): it hangs
+            // under its button, part of it below the window's edge, and a
+            // scroll with the menu open brings every action into view.
             const viewport = mp.viewportSize();
             await mp.setViewportSize({width: viewport.width, height: 600});
             const lastRow = rows.last();
-            await expect(list.nameCell(lastRow)).toHaveText('Page28 Filler');
+            await expect(list.nameCell(lastRow)).toHaveText('Page21 Filler');
             await expect(list.rolesCell(lastRow)).toHaveText('Reader');
-            const lastButton = list.menuButton(lastRow);
-            await expect
-                .poll(() =>
-                    lastButton.evaluate((b) => {
-                        window.scrollBy(0, b.getBoundingClientRect().bottom - (window.innerHeight - 30));
-                        return Math.round(window.innerHeight - b.getBoundingClientRect().bottom);
-                    })
-                )
-                .toBe(30);
+            await list.scrollButtonAboveBottom(lastRow, 30);
             await list.openMenu(lastRow);
-            const menu = mp.getByRole('menu');
-            await expect(menu).toBeInViewport({ratio: 1});
-            for (const label of ['Edit', 'Email', 'Login As', 'Remove User', 'Disable User', 'Merge user']) {
-                await expect(menu.getByRole('menuitem', {name: label, exact: true})).toBeInViewport({ratio: 1});
+            await expect
+                .poll(async () => {
+                    const {underButton, belowWindow} = await list.menuPlacement(lastRow);
+                    return {underButton: underButton >= 0, belowWindow: belowWindow > 0};
+                })
+                .toEqual({underButton: true, belowWindow: true});
+            await list.wheelToEnd();
+            await expect(list.menuItems).toHaveText(ROW_ACTIONS);
+            for (const label of ROW_ACTIONS) {
+                await expect(list.menu.getByRole('menuitem', {name: label, exact: true})).toBeInViewport({ratio: 1});
             }
-            // Above the button, which has no room under it for the menu.
-            const gap = async () => {
-                const m = await menu.boundingBox();
-                const b = await lastButton.boundingBox();
-                return {above: m.y + m.height <= b.y, roomBelow: 600 - (b.y + b.height) >= m.height};
-            };
-            await expect.poll(gap).toEqual({above: true, roomBelow: false});
-            await list.closeMenu(lastRow);
-            await mp.setViewportSize(viewport);
 
-            // A search: typing alone changes nothing, Enter runs it (Rules 4, 6a, 6b).
-            const harbourRequests = [];
-            mp.on('request', (request) => {
-                if (/\/api\/v1\/users\?/.test(request.url()) && /searchPhrase=harbour/i.test(request.url())) {
-                    harbourRequests.push(request.url());
-                }
-            });
-            await list.typeSearch('harbour');
+            // The menu by keyboard (Rule 7).
+            await list.closeMenuByKey('Escape');
+            await expect(list.menuButton(lastRow)).toBeFocused();
+            await mp.setViewportSize(viewport);
+            await list.openMenu(rows.nth(0));
+            await list.closeMenuByKey('Tab');
+            await list.expectFocusOnNothing();
+            await mp.keyboard.press('Tab');
+            await expect(list.menuButton(rows.nth(1))).toBeFocused();
+
+            // A search: the list narrows as the text is typed, and Enter
+            // changes nothing more (Rules 4, 6a, 6b).
+            const expectQuinnAlone = async () => {
+                await expect(list.usersHeading(1)).toBeVisible();
+                await expect(rows).toHaveCount(1);
+                await expect(list.nameCell(rows.first())).toHaveText('Quinn Ashdown');
+            };
             await expect(list.usersHeading(32)).toBeVisible();
-            await expect(rows).toHaveCount(7);
             await list.search('harbour');
-            expect(harbourRequests, 'one search request, the one Enter sent').toHaveLength(1);
-            await expect(list.usersHeading(1)).toBeVisible();
-            await expect(rows).toHaveCount(1);
-            await expect(list.nameCell(rows.first())).toHaveText('Quinn Ashdown');
+            await expectQuinnAlone();
+            await list.expectNoSearchAfter(() => list.searchBox.press('Enter'));
+            await expectQuinnAlone();
 
             // An ended role found (Rule 6b).
             await list.clearSearch();
+            await expect(list.searchBox).toHaveValue('');
             await expect(list.usersHeading(32)).toBeVisible();
             await expect(rows).toHaveCount(25);
             await list.search('Nova Author');
@@ -714,6 +977,10 @@ test.describe('users management', () => {
             await expect(rows).toHaveCount(1);
             await expect(list.nameCell(rows.first())).toHaveText('Nova Reyes');
             await expect(list.rolesCell(rows.first())).toHaveText('Reader');
+
+            // A role's name in French, one of the site's languages (Rule 6b).
+            await list.search('Quinn Auteur');
+            await expectQuinnAlone();
 
             // No match: two words matching two accounts find neither (Rules 6b, 6c).
             await list.search('Quinn Nova');
@@ -729,10 +996,16 @@ test.describe('users management', () => {
             await expect(list.emailCell(ownRow)).toHaveText(mail(manager));
             expect(await list.menuLabels(ownRow)).toEqual(['Edit', 'Email']);
 
-            // Control: Quinn's row offers the rest (Rule 7).
-            expect(await list.menuLabels(list.row(mail(quinn)))).toEqual(
-                expect.arrayContaining(['Edit', 'Email', 'Login As', 'Remove User', 'Disable User', 'Merge user'])
-            );
+            // The "Merge user" window's pages; "Close" asks nothing (Rule 16).
+            const merge = new MergeUserWindow(mp);
+            await list.chooseAction(list.row(mail(quinn)), 'Merge user');
+            await merge.expectOpen();
+            await expect(merge.grid.rows()).toHaveCount(25);
+            expect(await merge.grid.pagingLine()).toMatch(/^Items per page: 10 25 50 75 100 /);
+            await expect(merge.grid.pageLinks().filter({hasText: /^\s*2\s*$/})).toBeVisible();
+            await merge.close();
+            expect(prompts.count(), 'no question on "Close"').toBe(0);
+            await expect(list.usersHeading(32)).toBeVisible();
 
             // The Site Administrator's grid, in a second browser (Rule 19).
             const ap = await signedIn(asUser, 'admin');
@@ -753,6 +1026,34 @@ test.describe('users management', () => {
             // Ashdown's row, read the same way on the same page (oldest first).
             await expect(grid.rolesCell('admin@mail.test')).toHaveText(MANAGER_ROLE);
             await expect(grid.rolesCell(mail(quinn))).toHaveText('Author');
+
+            // The second server's grid: its own "Items per page", 5, among
+            // the choices, and in force again after a reload (Rule 19a;
+            // Settings bullet 3).
+            await hosted.gotoFromAdministration();
+            await hosted.openSettingsWizard(second);
+            let secondGrid = await hosted.openWizardTab('Users');
+            await expect(secondGrid.rows()).toHaveCount(5);
+            expect(await secondGrid.pagingLine()).toMatch(/^Items per page: 5 10 25 50 75 100 1 - 5 of 7 items\b/);
+            await expect(secondGrid.pageLinks().filter({hasText: /^\s*2\s*$/})).toBeVisible();
+            await secondGrid.chooseItemsPerPage(10);
+            await expect(secondGrid.rows()).toHaveCount(7);
+            secondGrid = await hosted.reloadWizardTab('Users');
+            await expect(secondGrid.rows()).toHaveCount(5);
+
+            // The second server's "Users" list takes no notice of it (Rule 5;
+            // Settings bullet 3). The first server's page button 2, read
+            // above, is the control for none here.
+            const secondList = new UsersListPage(ap, second);
+            await secondList.goto();
+            await secondList.expectPagingLine('Showing 1 to 7 of 7');
+            await expect(secondList.rows()).toHaveCount(7);
+            await expect(secondList.pageButton(1)).toHaveCount(0);
+            await expect(secondList.pageButton(2)).toHaveCount(0);
+
+            // Control: Quinn's row on the first server's list offers every
+            // action (Rule 7).
+            expect(await list.menuLabels(list.row(mail(quinn)))).toEqual(ROW_ACTIONS);
         });
     });
 });

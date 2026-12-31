@@ -592,3 +592,10 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   have been saved." Read the saved date back (U51's spec, Rule 19).
 - **A date some months on from a month's last days** runs into the month after ("Delayed Open Access", "Renew"): a test computes it as `mktime()` does (U51's
   spec, A38, A43).
+- **The users list's search** (Users & Roles) answers to key releases alone, with no Enter: `fill()` leaves the list whole, `pressSequentially()`
+  works (U53's spec, Rule 6a). An account with a preferred public name stands there under that name: find a row by its email.
+- **"Email" on a disabled user's row** answers 500 under an "Error" window, and enabling the account comes first (U53's spec, A26).
+- **The "Confirm" dialog of "Merge user"** has no paragraph inside: read the dialog's own text.
+- **The Users XML import** wants, in every `<user_group>`, `<show_title>` and `<masthead>` too; without one it answers 500 with no message.
+- **Seed keys**: `userComments` answers 500 too, and a discussion's participant who is not assigned to the submission's stage is refused: make
+  them the submitter or list them in `participants`.

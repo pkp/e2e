@@ -1,8 +1,9 @@
 // @ts-check
 /**
- * @file shared/playwright/pages/UsersManagementPages.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/UsersManagementPages.js
  *
- * Page objects for U53 "Users management" (docs/specs/U53-users-management.md),
+ * Page objects for U53 "Users management" on stable-3_5_0
+ * (lines/stable-3_5_0/docs/specs/U53-users-management.md),
  * shared by the OJS, OMP and OPS suites. App-neutral (PRINCIPLES M2): every
  * on-screen word that differs per app ("Hosted Journals" / "Hosted Presses" /
  * "Hosted Servers", "…in this journal." / "…in this press.", role names) is
@@ -12,7 +13,8 @@
  * - UsersListPage — Settings › Users & Roles › "Users": the "Invitations"
  *   table and "Invite to a role", the "Current Users (n)" list (rows, cells,
  *   the ORCID and disabled icons), its search box with the × button, the
- *   paging line and page buttons, and each row's "…" menu. The page heading
+ *   paging line and page buttons, and each row's "…" menu with its place on
+ *   the screen and its keys. The page heading
  *   and tab row come from ContextIdentityPages' `SettingsPages`.
  * - EmailUserWindow — the row menu's "Email" side window.
  * - DisableUserWindow — the legacy side window "Disable {name}" /
@@ -32,13 +34,22 @@
  *   windows (form#userDetailsForm), with step 2 (form#userRoleForm) and the
  *   "User Roles" / "Appear on Masthead" boxes.
  *
- * DOM facts the locators rely on (U53 claim check, 2026-09-25, three apps;
- * `.reports/U53/screen-notes.md`):
- * - the row's "…" button is named "Options" since pkp/ui-library#1065
- *   (`common.options`; before it the raw `##userAccess.management.options##`,
- *   U53 A5, retired), and the locator takes either; the menu is a headlessui
- *   menu portalled to the page,
- *   and Escape does not reliably close it: its own button is pressed again;
+ * Browser dialogs (the form-changed question of "Close" and Escape, the
+ * alert of an empty "Body") are the caller's: register one recorder that
+ * answers them (`PagePrompts` in TasksDiscussionsPages.js) before the step
+ * that asks.
+ *
+ * DOM facts the locators rely on (U53 claim check on this version, 2026-12-31,
+ * three apps; `.reports/U53-stable-3_5_0/screen-notes.md`):
+ * - the search box answers to key releases, 250 ms after the last one, and
+ *   Enter is one key like any other: `fill()` alone leaves the list whole, so
+ *   `typeSearch()` types;
+ * - the row's "…" button is named "Options" (`common.options`; before
+ *   pkp/ui-library#1065 the raw `##userAccess.management.options##`, U53 A5,
+ *   retired), and the locator takes either; the menu is a headlessui menu
+ *   placed under its button, never above it, and takes Escape and Tab only
+ *   once it holds the focus itself: `closeMenu()` presses the button again;
+ * - the "Confirm" dialog of a merge holds its sentence as bare text;
  * - a closed legacy side window leaves its shell until the next navigation,
  *   and the modal slot is kept ~450 ms after a close, so an opener pressed
  *   within it opens nothing (patterns.md pitfall 4): `afterWindowClose()`;
@@ -85,6 +96,11 @@ exports.afterWindowClose = afterWindowClose;
 // Settings › Users & Roles › "Users"
 // ---------------------------------------------------------------------------
 
+/** The request that fills the "Current Users" list. */
+function isListRequest(request) {
+    return /\/api\/v1\/users\?/.test(request.url()) && request.method() === 'GET';
+}
+
 exports.UsersListPage = class UsersListPage extends BasePage {
     /**
      * @param {import('@playwright/test').Page} page
@@ -103,7 +119,25 @@ exports.UsersListPage = class UsersListPage extends BasePage {
         this.searchBox = page.getByRole('searchbox', {name: /Enter a user's name/});
         this.clearSearchButton = page.getByRole('button', {name: 'Clear search phrase'});
         this.pagingNav = page.getByRole('navigation', {name: 'View additional pages'});
+        this.menu = page.getByRole('menu');
         this.menuItems = page.getByRole('menuitem');
+    }
+
+    /**
+     * The next answer to the list's own request, to arm before the press or
+     * the key that sends it; `searchPhrase` narrows it to the request that
+     * carries exactly that phrase.
+     *
+     * @param {{searchPhrase?: string}} [options]
+     */
+    listAnswer({searchPhrase} = {}) {
+        return this.page.waitForResponse(
+            (r) =>
+                isListRequest(r.request()) &&
+                (searchPhrase === undefined ||
+                    (new URL(r.url()).searchParams.get('searchPhrase') || '') === searchPhrase),
+            {timeout: T}
+        );
     }
 
     /** Open Settings › Users & Roles and wait for the list's first row. */
@@ -199,33 +233,54 @@ exports.UsersListPage = class UsersListPage extends BasePage {
 
     /** Press a page button and wait for the list's answer. */
     async gotoListPage(n) {
-        const answer = this.page.waitForResponse(
-            (r) => /\/api\/v1\/users\?/.test(r.url()) && r.request().method() === 'GET',
-            {timeout: T}
-        );
+        const answer = this.listAnswer();
         await this.pageButton(n).click();
         await answer;
     }
 
-    /** Type into the search box without pressing Enter. */
+    /** Type into the search box, in place of what it holds; the list follows on its own. */
     async typeSearch(text) {
-        await this.searchBox.fill(text);
+        await this.searchBox.click();
+        await this.searchBox.press('ControlOrMeta+a');
+        await (text ? this.page.keyboard.type(text) : this.searchBox.press('Delete'));
+        await expect(this.searchBox).toHaveValue(text);
     }
 
-    /** Type a phrase and press Enter; resolves with the list's answer. */
+    /** Type a phrase; resolves with the list's answer to the whole of it. */
     async search(text) {
-        await this.searchBox.fill(text);
-        const answer = this.page.waitForResponse(
-            (r) => /\/api\/v1\/users\?/.test(r.url()) && r.url().includes('searchPhrase='),
-            {timeout: T}
-        );
-        await this.searchBox.press('Enter');
+        const answer = this.listAnswer({searchPhrase: text});
+        await this.typeSearch(text);
         return answer;
+    }
+
+    /**
+     * Do something at the search box that starts no search ("click into it",
+     * Enter after the list has narrowed): once a page timer longer than the
+     * box's 250 ms has run, the list has asked for nothing.
+     *
+     * @param {() => Promise<unknown>} act
+     */
+    async expectNoSearchAfter(act) {
+        /** @type {string[]} */
+        const sent = [];
+        const record = (/** @type {import('@playwright/test').Request} */ request) => {
+            if (isListRequest(request)) {
+                sent.push(request.url());
+            }
+        };
+        this.page.on('request', record);
+        try {
+            await act();
+            await this.page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 600)));
+        } finally {
+            this.page.off('request', record);
+        }
+        expect(sent, 'the list asked for nothing').toEqual([]);
     }
 
     /** Press the × at the box's end; resolves with the list's answer. */
     async clearSearch() {
-        const answer = this.page.waitForResponse((r) => /\/api\/v1\/users\?/.test(r.url()), {timeout: T});
+        const answer = this.listAnswer();
         await this.clearSearchButton.click();
         return answer;
     }
@@ -246,6 +301,72 @@ exports.UsersListPage = class UsersListPage extends BasePage {
     async closeMenu(row) {
         await this.menuButton(row).click();
         await expect(this.menuItems).toHaveCount(0, {timeout: T});
+    }
+
+    /**
+     * Press a key in the open menu, once the menu holds the focus (it takes
+     * it a moment after it shows); the menu closes on Escape and on Tab.
+     */
+    async closeMenuByKey(key) {
+        await expect(this.menu).toBeFocused({timeout: T});
+        await this.page.keyboard.press(key); // lint-ok: escape Rule 7 claims the key itself
+        await expect(this.menuItems).toHaveCount(0, {timeout: T});
+    }
+
+    /** The focus is on no control (the page's body holds it). */
+    async expectFocusOnNothing() {
+        await expect
+            .poll(() => this.page.evaluate(() => document.activeElement === document.body), {
+                message: 'the focus is on no control',
+            })
+            .toBe(true);
+    }
+
+    /**
+     * Scroll the page until a row's "…" has its bottom edge `gap` px above
+     * the window's bottom edge; returns once the scroll has landed.
+     */
+    async scrollButtonAboveBottom(row, gap) {
+        await this.stylesApplied();
+        const button = this.menuButton(row);
+        await button.evaluate((el, g) => {
+            window.scrollBy(0, el.getBoundingClientRect().bottom - (window.innerHeight - g));
+        }, gap);
+        await expect
+            .poll(() => button.evaluate((el) => Math.round(window.innerHeight - el.getBoundingClientRect().bottom)))
+            .toBe(gap);
+    }
+
+    /**
+     * Where the open menu stands: px between its top and its button's bottom
+     * edge (`underButton`, 0 or more when it hangs under it) and px of it
+     * below the window's bottom edge (`belowWindow`). Read it through
+     * `expect.poll`.
+     */
+    async menuPlacement(row) {
+        await this.stylesApplied();
+        const button = await this.menuButton(row).elementHandle();
+        return this.menu.evaluate((menu, opener) => {
+            const m = menu.getBoundingClientRect();
+            const b = /** @type {Element} */ (opener).getBoundingClientRect();
+            return {
+                underButton: Math.round(m.top - b.bottom),
+                belowWindow: Math.round(m.bottom - window.innerHeight),
+            };
+        }, button);
+    }
+
+    /** Scroll the page to its end with the mouse wheel, an open menu left open. */
+    async wheelToEnd() {
+        await this.page.mouse.wheel(0, 5_000);
+        await expect
+            .poll(() =>
+                this.page.evaluate(() => {
+                    const el = document.scrollingElement || document.documentElement;
+                    return Math.round(el.scrollHeight - el.clientHeight - el.scrollTop);
+                })
+            )
+            .toBeLessThanOrEqual(1);
     }
 
     /** The labels a row's menu offers, in order (opens and closes it). */
@@ -271,6 +392,8 @@ exports.EmailUserWindow = class EmailUserWindow extends BasePage {
     constructor(page) {
         super(page);
         this.dialog = page.getByRole('dialog', {name: 'Email'});
+        this.heading = this.dialog.getByRole('heading', {name: 'Email', exact: true}).first();
+        this.closeButton = this.dialog.getByRole('button', {name: 'Close', exact: true}).first();
         this.form = page.locator('#sendEmailForm');
         this.subject = this.form.locator('input[name="subject"]');
         this.to = this.form.locator('input[name="user"]');
@@ -307,8 +430,38 @@ exports.EmailUserWindow = class EmailUserWindow extends BasePage {
         await this.typeBody(body);
     }
 
+    /** The window is gone, its slot included, so the next opener opens one. */
     async expectClosed() {
         await expect(this.form).toHaveCount(0, {timeout: T});
+        await afterWindowClose(this.page);
+    }
+
+    /**
+     * Type "Subject" with the keyboard, the cursor left in the box. Never
+     * `fill()` where Escape follows: it raises the "change" event a person
+     * raises only by leaving the box, and the question hangs on it (Rule 9b).
+     */
+    async typeSubject(text) {
+        await this.subject.click();
+        await this.subject.pressSequentially(text);
+        await expect(this.subject).toHaveValue(text);
+    }
+
+    /** Press the window's title, which takes the cursor out of a box. */
+    async pressTitle() {
+        await this.heading.click();
+        await expect(this.subject).not.toBeFocused();
+    }
+
+    /** Press the window's "Close"; the question it may ask (Rule 9b) is the caller's. */
+    async pressClose() {
+        await this.closeButton.click();
+    }
+
+    /** Press Escape; the question it may ask (Rule 9b) is the caller's. */
+    async pressEscape() {
+        // lint-ok: escape Rule 9b claims the key itself; no menu is open
+        await this.page.keyboard.press('Escape');
     }
 
     /** The Body editor's content as HTML. */
@@ -366,7 +519,6 @@ exports.EmailUserWindow = class EmailUserWindow extends BasePage {
     async cancel() {
         await this.cancelLink.click();
         await this.expectClosed();
-        await afterWindowClose(this.page);
     }
 };
 
@@ -411,17 +563,26 @@ exports.DisableUserWindow = class DisableUserWindow extends BasePage {
         return this.dialog.getByText(text, {exact: true});
     }
 
-    /** Press "OK" and wait for the window to close. */
-    async ok() {
-        await this.okButton.click();
+    /** The window is gone, its slot included. */
+    async expectClosed() {
         await expect(this.heading).toHaveCount(0, {timeout: T});
         await afterWindowClose(this.page);
     }
 
+    /** Press "OK" and wait for the window to close. */
+    async ok() {
+        await this.okButton.click();
+        await this.expectClosed();
+    }
+
     async cancel() {
         await this.cancelLink.click();
-        await expect(this.heading).toHaveCount(0, {timeout: T});
-        await afterWindowClose(this.page);
+        await this.expectClosed();
+    }
+
+    /** Press the window's "Close"; the question it may ask (Rule 9b) is the caller's. */
+    async pressClose() {
+        await this.closeButton.first().click();
     }
 };
 
@@ -581,11 +742,17 @@ class UserGrid extends BasePage {
 
     /**
      * Fill the filter form and press its "Search"; resolves once the grid has
-     * answered and redrawn.
+     * answered and redrawn. `role` chooses in the role select by its label;
+     * left out, the select stays as it stands.
+     *
+     * @param {{text?: string, role?: string, includeNoRole?: boolean}} [options]
      */
-    async search({text = '', includeNoRole = false} = {}) {
+    async search({text = '', role, includeNoRole = false} = {}) {
         await this.openSearchForm();
         await this.searchInput.fill(text);
+        if (role !== undefined) {
+            await this.roleSelect.selectOption({label: role});
+        }
         await this.noRoleBox.setChecked(includeNoRole);
         const answer = this.page.waitForResponse(
             (r) => /fetch-grid/.test(r.url()),
@@ -601,6 +768,14 @@ class UserGrid extends BasePage {
         const paging = this.scope.locator('.gridPaging').first();
         await expect(paging).toBeVisible({timeout: T});
         return flat(await paging.innerText());
+    }
+
+    /** Choose how many users a page shows in the line under the grid; resolves once redrawn. */
+    async chooseItemsPerPage(n) {
+        const answer = this.page.waitForResponse((r) => /fetch-grid/.test(r.url()), {timeout: T});
+        await this.scope.locator('.gridPaging select.itemsPerPage').first().selectOption({label: String(n)});
+        await answer;
+        await waitForJQueryIdle(this.page);
     }
 
     /** The page links under the grid. */
@@ -648,9 +823,22 @@ exports.MergeUserWindow = class MergeUserWindow extends BasePage {
         await expect(this.confirmDialog).toBeVisible({timeout: T});
     }
 
-    /** The "Confirm" dialog's sentence. */
+    /** The "Confirm" dialog's sentence: its text without the heading and the buttons. */
     async confirmText() {
-        return flat(await this.confirmDialog.locator('p').first().innerText());
+        await expect(this.confirmOk).toBeVisible({timeout: T});
+        return flat(
+            await this.confirmDialog.evaluate((dialog) => {
+                const copy = /** @type {Element} */ (dialog.cloneNode(true));
+                copy.querySelectorAll('h1, h2, button, script').forEach((e) => e.remove());
+                return copy.textContent || '';
+            })
+        );
+    }
+
+    /** Press the window's "Close" and wait for the window to go. */
+    async close() {
+        await this.dialog.getByRole('button', {name: 'Close', exact: true}).first().click();
+        await this.expectClosed();
     }
 
     async cancelConfirm() {
@@ -748,15 +936,18 @@ exports.UserDetailsWindow = class UserDetailsWindow extends BasePage {
     /**
      * @param {import('@playwright/test').Page} page
      * @param {string} title "Add User" or "Edit User"
+     * @param {{locale?: string}} [options] the journal's primary language,
+     *   whose name boxes are the ones shown
      */
-    constructor(page, title) {
+    constructor(page, title, {locale = 'en'} = {}) {
         super(page);
         this.title = title;
         this.form = page.locator('form#userDetailsForm').last();
         this.dialog = page.getByRole('dialog', {name: title, exact: true}).filter({has: this.form});
         this.roleForm = page.locator('form#userRoleForm').last();
-        this.givenName = this.form.locator('input[name="givenName[en]"]');
-        this.familyName = this.form.locator('input[name="familyName[en]"]');
+        this.givenName = this.form.locator(`input[name="givenName[${locale}]"]`);
+        this.familyName = this.form.locator(`input[name="familyName[${locale}]"]`);
+        this.preferredPublicName = this.form.locator(`input[name="preferredPublicName[${locale}]"]`);
         this.username = this.form.locator('input[name="username"]');
         this.email = this.form.locator('input[name="email"]');
         this.password = this.form.locator('input[name="password"]');
@@ -784,6 +975,25 @@ exports.UserDetailsWindow = class UserDetailsWindow extends BasePage {
         await afterWindowClose(this.page);
     }
 
+    /** "Given Name" in another language: hidden until the shown box has the cursor. */
+    givenNameIn(locale) {
+        return this.form.locator(`input[name="givenName[${locale}]"]`);
+    }
+
+    /**
+     * Put the cursor in "Given Name", which opens the other language's box
+     * under it, and type a name in that box; then leave the name, since the
+     * opened box covers the field below.
+     */
+    async fillGivenNameIn(locale, name) {
+        await this.givenName.click();
+        const other = this.givenNameIn(locale);
+        await expect(other).toBeVisible({timeout: T});
+        await other.fill(name);
+        await this.username.click();
+        await expect(other).toBeHidden({timeout: T});
+    }
+
     /** A heading inside the window ("Step #1: Fill in User Details", "User Details", …). */
     stepHeading(text) {
         return this.page.locator('form#userDetailsForm, form#userRoleForm').last().locator('h3').filter({hasText: whole(text)});
@@ -795,6 +1005,11 @@ exports.UserDetailsWindow = class UserDetailsWindow extends BasePage {
             .getByRole('dialog', {name: this.title, exact: true})
             .last()
             .getByRole('button', {name: 'Close', exact: true});
+    }
+
+    /** Press the window's "Close"; the question it may ask (Rule 9b) is the caller's. */
+    async pressClose() {
+        await this.closeButton().click();
     }
 
     /**
@@ -901,5 +1116,17 @@ exports.UserDetailsWindow = class UserDetailsWindow extends BasePage {
     async pressSave() {
         await this.roleForm.getByRole('button', {name: 'Save', exact: true}).click();
         await waitForJQueryIdle(this.page);
+    }
+
+    /** Step 2's window is gone, its slot included. */
+    async expectStep2Closed() {
+        await expect(this.roleForm).toHaveCount(0, {timeout: T});
+        await afterWindowClose(this.page);
+    }
+
+    /** Step 2's "Cancel": the window closes, the account of step 1 kept (Rule 22). */
+    async cancelStep2() {
+        await this.roleForm.getByRole('link', {name: 'Cancel', exact: true}).click();
+        await this.expectStep2Closed();
     }
 };

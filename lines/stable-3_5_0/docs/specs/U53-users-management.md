@@ -38,23 +38,35 @@ journal still puts the user out of reach. A Site Administrator's account
 is never within a manager's reach. The Site Administrator reaches every
 other account, with one exception below. <sup>n</sup>
 
-The exception is a second Site Administrator's account: on Settings ›
+The exception is a second Site Administrator's account. On Settings ›
 Users & Roles › "Users" of a journal where that account holds a role,
-the Site Administrator's "…" menu on its row offers "Login As" and
-"Merge user", but the app refuses both. "Merge user" opens the "Merge
-user" window, but once an account is chosen in it, "OK" in the
-"Confirm" dialog leaves the dialog open with a spinner and no message,
-and the account is not merged ⚠ [A21](#a21). What "Login As" shows on
-that row has not been seen; that it is refused is read from the code.
-<sup>v</sup>
+the Site Administrator's "…" menu on its row offers the same actions as
+on any other user's, but the app refuses these: <sup>v</sup>
+
+- "Merge user" opens the "Merge user" window, but once an account is
+  chosen in it, "OK" in the "Confirm" dialog leaves the dialog open with
+  a spinner, both its buttons greyed and no message; Escape closes it,
+  and the account is not merged ⚠ [A21](#a21). <sup>td21</sup>
+- "Login As" ends on an error page (see
+  [Login & sessions](U01-login-and-sessions.md#who-may-impersonate),
+  Rules 14a, 14b). <sup>td21</sup>
+- "Disable User" and "Enable User" open a window that only refuses
+  (Rule 13).
+- "Remove User" ends in an "Error" dialog, and the account keeps its
+  roles (Rule 15).
+
+A manager whose own manager-level role in another journal has ended meets
+the same refusals of "Login As" and "Merge user": the ended role still
+counts for the menu, so the rows of people active in that journal offer
+both. <sup>td21</sup>
 
 | Action | Who may, and when |
 |--------|--------------------|
-| **Open the "Users" list, search it and page through it** | • whoever opens Users & Roles (above), at the address the side menu's "Users & Roles" opens, `{journal}/management/settings/access`. Typed as the shorter `{journal}/management/access`, the page answers the manager-level roles with the access-denied page "The current role does not have access to this operation."; the Site Administrator opens it at either address <sup>a</sup><br>• Site Administrator whose only role in a journal is Reader: only by typing the page's address, `{journal}/management/settings/access`. The page opens with the list (their own row, "Reader", its menu "Edit" and "Email") under an "Error" dialog, "The current role does not have access to this operation."; once "OK" closes it, the list, the tabs and the side menu's "Settings" and "Administration" work. On a press or preprint server that address answers the access-denied page, but the shorter `{journal}/management/access` opens the page the same way <sup>td1</sup><br>• every other role: no "Settings" in the side menu, and the address answers the access-denied page "The current role does not have access to this operation." (see *Journal identity & about pages*) |
-| **"Edit"** (open the user's roles page) | • every manager, on every row, their own included (Rule 8) <sup>e</sup> |
-| **"Email"** | • every manager, on every row, their own included (Rule 9) <sup>f</sup> |
-| **"Disable User" / "Enable User"** | • Site Administrator: every row but their own (Rules 10–12)<br>• other managers: offered on every row but their own. It takes effect for a user whose current roles all sit in the manager's journals, a user whose role elsewhere has ended included; for anyone else, the Site Administrator included, it is refused (Rule 13) ⚠ [A1](#a1) <sup>g</sup> |
-| **"Remove User"** (from this journal) | • every manager, on the rows that name a role under "Roles" (Rule 7), never on their own row (Rule 14). It works for users outside the manager's [reach](#reach) too, ending only this journal's roles, but fails on a Site Administrator's row ⚠ [A2](#a2) and on the row of a user whose only role has not yet begun ⚠ [A19](#a19) <sup>c</sup> |
+| **Open the "Users" list, search it and page through it** | • whoever opens Users & Roles (above), at the address the side menu's "Users & Roles" opens, `{journal}/management/settings/access`. Typed as the shorter `{journal}/management/access`, the page answers the manager-level roles with the access-denied page "The current role does not have access to this operation."; a Site Administrator who holds a manager role in the journal opens it at either address <sup>a</sup><br>• Site Administrator with no role in the journal, or whose roles there have all ended: only by typing the page's address. On a journal either address opens the page; on a press or preprint server `{journal}/management/settings/access` answers the access-denied page and the shorter `{journal}/management/access` opens it. The page opens with no dialog and its tabs open, but it has no side menu, and so none of its links to the other Settings pages and to "Administration" <sup>td1</sup><br>• Site Administrator whose only role in a journal is Reader: only by typing the page's address, `{journal}/management/settings/access`. The page opens with the list (their own row, "Reader", its menu "Edit" and "Email") under an "Error" dialog, "The current role does not have access to this operation."; once "OK" closes it, the list, the tabs and the side menu's "Administration" work, and the other pages under "Settings" open under the same dialog. On a press or preprint server that address answers the access-denied page, but the shorter `{journal}/management/access` opens the page the same way; there every link under the side menu's "Settings" leads to the access-denied page <sup>td1</sup><br>• every other role: no "Settings" in the side menu, and the address answers the access-denied page "The current role does not have access to this operation." (see *Journal identity & about pages*) |
+| **"Edit"** (open the user's roles page) | • every manager, on every row, their own included (Rule 8) <sup>e</sup><br>• Site Administrator with no role in a press or preprint server: offered on the list they open by its short address (row above), but it leads to the access-denied page ⚠ [A32](#a32) <sup>td1</sup> |
+| **"Email"** | • every manager, on every row, their own included (Rule 9); on a disabled account's row it fails (Rule 11) ⚠ [A26](#a26) <sup>f</sup> |
+| **"Disable User" / "Enable User"** | • Site Administrator: every row but their own (Rules 10–12); on another Site Administrator's row it is refused (Rule 13)<br>• other managers: offered on every row but their own. It takes effect for a user whose current roles all sit in the manager's journals, a user whose role elsewhere has ended included; for anyone else, the Site Administrator included, it is refused (Rule 13) ⚠ [A1](#a1) <sup>g</sup> |
+| **"Remove User"** (from this journal) | • every manager, on the rows that name a role under "Roles" (Rule 7), never on their own row (Rule 14). It works for users outside the manager's [reach](#reach) too, ending only this journal's roles. It fails for every manager, the Site Administrator included, on the row of a Site Administrator (Rule 15) ⚠ [A2](#a2), and on the row of a user whose only role has not yet begun ⚠ [A19](#a19) <sup>c</sup> |
 | **"Merge user"** | • Site Administrator: the rows of every account but their own<br>• other managers: the rows of users within their [reach](#reach), never their own (Rules 16–17) <sup>i</sup> |
 | **"Login As"** | • offered on the rows of users the signed-in manager may impersonate; the action itself and who may use it belong to [Login & sessions](U01-login-and-sessions.md#who-may-impersonate) <sup>o</sup> |
 | **Manage a journal's users from Administration** (the Settings wizard's "Users" tab: "Add User", "Edit User" and the other row actions) | • Site Administrator only (Rules 19–24) <sup>k</sup> |
@@ -66,10 +78,10 @@ account:
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| Search box, reading "Enter a user's name, role (e.g Journal editor), or affiliation" until something is typed | — | Runs on Enter (Rule 6). On a press and a preprint server the example names a role those apps do not have ⚠ [A4](#a4) <sup>p</sup> |
-| "Name" | — | The account's full name; an ORCID icon follows when the account carries an ORCID iD, verified or not, and a red crossed-out person icon when the account is disabled. To a screen reader both icons are unnamed images ⚠ [A12](#a12) <sup>b</sup> |
+| Search box, reading "Enter a user's name, role (e.g Journal editor), or affiliation" until something is typed | — | The list narrows as the text is typed (Rule 6). On a press and a preprint server the example names a role those apps do not have ⚠ [A4](#a4) <sup>p</sup> <sup>td17</sup> |
+| "Name" | — | The account's preferred public name when it has one, otherwise its given and family names; an ORCID icon follows when the account carries an ORCID iD, verified or not, and a red crossed-out person icon when the account is disabled. To a screen reader both icons are unnamed images ⚠ [A12](#a12) <sup>b</sup> |
 | "Email" | — | The account's email address <sup>b</sup> |
-| "Roles" | — | Each role the user has in this journal with no end date, one per line, a role whose start date is still to come included ⚠ [A18](#a18). A role with an end date is not shown, even while that date is still to come (Rule 3a), and roles in other journals never are <sup>b</sup> |
+| "Roles" | — | Each role the user has in this journal with no end date, one per line, a role whose start date is still to come included ⚠ [A18](#a18). A role with an end date is not shown, even while that date is still to come (Rule 3a), and roles in other journals never are. A role the user holds today and has once more from a later date (see *[User profile](U03-user-profile.md)*, Rule 13) stands there twice, each line with its own date; one that was removed and taken again stands there once <sup>b</sup> <sup>td23</sup> |
 | "Start Date" | — | The date each of those roles began or will begin, on the role's line; empty for a role that carries no start date, such as the manager role a journal gives the Site Administrator when it is created (the user's roles page reads "---" there) <sup>b</sup> |
 | "Affiliation" | — | The account's affiliation <sup>b</sup> |
 | The "…" button at the row's end | — | Opens the row's actions (Rule 7); a screen reader names it "Options" <sup>q</sup> |
@@ -78,9 +90,9 @@ The "Email" window (Rule 9):
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| "Subject" | yes | Empty, the window refuses to send and says "This field is required." <sup>td4</sup> |
+| "Subject" | yes | Empty, "Send Email" sends nothing, and "This field is required." shows under the field <sup>td4</sup> |
 | "To" | — | Read-only, "{full name} <{email}>" of the row's account <sup>f</sup> |
-| "Body" | yes | A text editor. Empty, "Send Email" brings the notice "Please provide the email body text." at the top of the window, with nothing under the field; the window stays open and no email is sent <sup>td4</sup> |
+| "Body" | yes | A text editor. Empty, "Send Email" opens a browser message box, "This field is required.", and the notice "Please provide the email body text." stands at the top right of the page for a few seconds, with nothing under the field; the window stays open and no email is sent <sup>td4</sup> |
 
 The "Disable {full name}" and "Enable {full name}" windows (Rules 10–12):
 
@@ -94,8 +106,9 @@ The "Merge user" window's list and the Site Administrator's older grid
 "Username", "Roles" and "Email", the last one headed "Email address" on
 some installs (the install, not a setting, decides; see
 [Contributors & affiliations](U41-contributors-and-affiliations.md#a19),
-its A19), and one search form, which opens from the "Search" link above
-the list. The "Roles" column names the user's
+its A19), and one search form. The "Search" link above the list opens
+the form; it closes after each search, and the link opens it again with
+the last text in it. The "Roles" column names the user's
 roles in this journal, empty for a user whose roles here have all
 ended; a role with no start date is named like any other, such as the
 manager role the Site Administrator holds in a journal they created
@@ -106,20 +119,20 @@ carried over from before an upgrade to 3.5. <sup>i</sup>
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | "Search" (a text box) | no | Pressing the form's "Search" button lists the accounts whose details contain the text <sup>i</sup> |
-| Role select, "All Roles" by default | no | Narrows the list to one role of the journal <sup>i</sup> |
-| "Include users with no roles in this journal." ("…in this press.", "…in this server.") | no | Unticked by default: the list shows the accounts that hold or have held a role in this journal. Ticked, it also shows accounts that never held one <sup>i</sup> |
+| Role select, "All Roles" by default | no | Narrows the list to the accounts that hold, or have held, one role of the journal; one whose role has ended shows nothing for it under "Roles" <sup>i</sup> |
+| "Include users with no roles in this journal." ("…in this press.", "…in this server.") | no | Unticked by default: the list shows the accounts that hold or have held a role in this journal. Ticked, it also shows accounts that never held one, but with a role chosen in the select it adds nobody <sup>i</sup> |
 
 The Site Administrator's "Add User" (step 1) and "Edit User" windows
 (Rules 21, 24):
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| "Given Name" | yes | In the site's primary language; missing: "This field is required." under the box, before anything is sent. A "Family Name" typed in another language without a given name in it is refused ("You have added a family name for a language that is missing the given name. Please add a given name for this language.") <sup>l</sup> |
+| "Given Name" | yes | In the site's primary language; missing: "This field is required." under the box, before anything is sent. On "Add User", a journal whose primary language is another one needs the name in both: the box shown is the journal's language, and the site's opens under it once the cursor is in the box. With only the site's missing, "OK" is refused with the notice "A given name is required. ({language})". A "Family Name" typed in another language without a given name in it is refused ("You have added a family name for a language that is missing the given name. Please add a given name for this language.") <sup>l</sup> |
 | "Family Name" | no | <sup>l</sup> |
 | "Preferred Public Name" | no | <sup>l</sup> |
-| "Username" | yes, new accounts only | Lower-case letters, digits, hyphens and underscores, beginning and ending with a letter or digit, at most 32 characters, not already taken ("The selected username is already in use by another user."). "Suggest" beside it fills in the initial of the given name followed by the family name in lower case (the given name alone when there is no family name), with a number added when that is taken; with no given or family name typed it leaves the box empty and says nothing. On "Edit User" the username shows as plain text and cannot change <sup>l</sup> |
-| "Email" | yes | A valid address not used by another account ("The selected email address is already in use by another user.") <sup>td15</sup> |
-| "Password" and "Repeat password" | new accounts, unless "Generate Password" is ticked | At least the site's minimum length, six characters on a default install ("The password must be at least 6 characters."), and both the same ("The passwords do not match."). On "Edit User" both may stay empty: "Leave the password fields blank to keep the current password." The site's compromised-password check is not made here: a password known from data leaks is accepted ⚠ [→ Site settings A14](U60-site-settings.md#a14) <sup>l</sup> <sup>m</sup> |
+| "Username" | yes, new accounts only | Lower-case letters, digits, hyphens and underscores, beginning and ending with a letter or digit, with no two hyphens in a row. For a name with a capital letter, a space inside it, a full stop or two hyphens in a row, "OK" keeps the window on step 1 with the notice "The username can contain only lower-case alphanumeric characters, underscores, and hyphens, and must begin and end with an alphanumeric character." at the top right; a space at the end is dropped and the name accepted. The box stops taking characters after the 32nd, without a word. A name already taken is refused ("The selected username is already in use by another user."). "Suggest" beside it fills in the initial of the given name followed by the family name in lower case (the given name alone when there is no family name), with a number added when that is taken; with no given or family name typed it leaves the box empty and says nothing. For a family name of 32 letters or more it writes a username "OK" refuses as too long ⚠ [A27](#a27). On "Edit User" the username shows as plain text and cannot change <sup>l</sup> |
+| "Email" ("Email address" on some installs, as in the list above) | yes | A valid address not used by another account ("The selected email address is already in use by another user.") <sup>td15</sup> |
+| "Password" and "Repeat password" | new accounts, unless "Generate Password" is ticked | At least the site's minimum length, six characters on a default install ("The password must be at least 6 characters."), and both the same ("The passwords do not match."). On "Add User" both boxes stop taking characters after the 32nd, without a word, as the Login page's does (see *[Login & sessions](U01-login-and-sessions.md#a1)*, its finding A1). On "Edit User" both may stay empty: "Leave the password fields blank to keep the current password." <sup>l</sup> <sup>m</sup> |
 | "Generate Password" ("Generate random password for this user.") | no, new accounts only | Rule 23 <sup>l</sup> |
 | "Change Password" ("User must change password on next log in.") | no | Ticked when "Add User" opens (Rule 23). On "Edit User" it always opens unticked, whatever the account's flag, and "OK" saves it as shown, so a flag already set is cleared; see *[Login & sessions](U01-login-and-sessions.md#a10)*, its finding A10 <sup>l</sup> <sup>m</sup> |
 | "Country" | no | <sup>l</sup> |
@@ -127,7 +140,7 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
 | "More User Details" (a link that opens more fields) | no | "Homepage URL" (a valid address; anything else brings "Please enter a valid URL." under the box before anything is sent, so the window's other refusals wait for the next "OK"), "Phone", "Working Languages", "Reviewing interests", "Affiliation", "Bio Statement (e.g., department and rank)", "Mailing Address", "Signature" <sup>l</sup> |
 | "Editorial Notes" | no, "Edit User" only | Shown to a Site Administrator editing another account that holds a reviewer role <sup>m</sup> |
 | "User Roles" (a box per role of the journal) | at least one ("Edit User" and "Add User" step 2) | Missing: "You need to select at least one role to be associated with this user." (Rules 22, 24) <sup>l</sup> <sup>m</sup> |
-| "Appear on Masthead" (a box per role of the journal) | no | All ticked when step 2 opens, where every one can be unticked, the reviewer roles' included. On "Edit User" a reviewer role's box is ticked and cannot be changed, whether or not the account holds that role <sup>l</sup> <sup>m</sup> |
+| "Appear on Masthead" (a box per role of the journal) | no | All ticked when step 2 opens, where every one can be unticked. The choice is kept only for a role ticked under "User Roles" with it: the box of a role the account does not hold reads ticked again on "Edit User". A reviewer role is saved as appearing whatever its box says ⚠ [A28](#a28). On "Edit User" a reviewer role's box is ticked and cannot be changed, whether or not the account holds that role <sup>l</sup> <sup>m</sup> |
 
 ## Rules & state
 
@@ -148,9 +161,12 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
    account whose roles all sit in other journals is not listed. <sup>b</sup>
 3. **A user with no role left stays listed.** After "Remove User"
    (Rule 14) the row stays, its "Roles" and "Start Date" cells empty, and
-   its menu no longer offers "Remove User" ⚠ [A3](#a3). "Remove User" is
-   the only way to that state: the user's roles page never ends a user's
-   last role (see *User invitations*, Rule 13). <sup>c</sup>
+   its menu no longer offers "Remove User" ⚠ [A3](#a3). <sup>c</sup> Two
+   rarer ways lead to the same state. The user's roles page refuses to end
+   a user's last role, but not when another manager has removed the user's
+   other role since the page was opened (see *User invitations*, Rules 13,
+   13b). And a user can untick their last role on the "Roles" tab of their
+   own profile (see *User profile*). <sup>td22</sup>
 3a. **A role with an end date still to come.** On a journal or a press an
    import through Tools › "Users XML Plugin" (see [Import &
    export](U63-import-export.md)) can give a role an end date that has not
@@ -161,7 +177,14 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
    [A18](#a18), and no "Remove User" in the menu. On the user's roles page
    the role shows its End Date and "User Removed From Role" where "Remove
    Role" would be (see [User invitations](U06-user-invitations.md), Rule 13),
-   so neither screen can end the role before that date ⚠ [A20](#a20).
+   so neither screen can end this only role early ⚠ [A20](#a20). Only
+   the Site Administrator can, with "Remove" on the user's row in the
+   Settings wizard's "Users" tab (Rule 20): the role then ends that day,
+   and "Editorial Masthead" no longer lists the person. <sup>c</sup>
+
+   When the user also holds today a role with no end date, the row names
+   that role alone and offers "Remove User", which ends both roles that
+   day (Rule 14); "Editorial Masthead" then no longer lists the person.
    <sup>c</sup>
 4. **Order and count.** Rows run from the oldest account to the newest,
    so on a fresh install the Site Administrator comes first. The heading's
@@ -171,17 +194,24 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
    "Items per page". A line under it reads "Showing 1 to 25 of {n}", and
    page buttons appear only when there is more than one page. <sup>d</sup>
 6. **Searching.**
-   - 6a. The search runs when Enter is pressed in the box; typing alone
-     changes nothing. The × button at the box's end ("Clear search
-     phrase" to a screen reader) empties the box and shows the whole list
-     again. A new search starts again at the first page. <sup>p</sup>
+   - 6a. The list narrows as the text is typed, a moment after the last
+     key; Enter is not needed and changes nothing more. The × button at
+     the box's end ("Clear search phrase" to a screen reader), there once
+     the list is narrowed, empties the box and shows the whole list again.
+     Text dragged into the box with the mouse stands there unsearched
+     until a key is pressed in the box ⚠ [A29](#a29). A new search starts
+     again at the first page. While a later page is open, any other key
+     used in the box brings the first page back too: an arrow key, or the
+     Tab key that moves into the box. Clicking into the box, or leaving it
+     with Tab, does not. <sup>p</sup> <sup>td17</sup>
    - 6b. Every word typed must match somewhere in the account, as part of
      a word and ignoring letter case: the username, the email address,
      the given, family or preferred public name, the affiliation, the bio
-     statement, the ORCID iD, the reviewing interests, or the name of one
-     of the user's roles in any journal, an ended role included, although
-     the list's "Roles" cell leaves ended roles out. Two words that match two different
-     accounts find neither. <sup>p</sup>
+     statement, the ORCID iD, the reviewing interests, or the name, in any
+     of the site's languages, of one of the user's roles in any journal, an
+     ended role included, although the list's "Roles" cell leaves ended
+     roles out. Two words that match two different accounts find neither.
+     <sup>p</sup>
    - 6c. When nothing matches, the heading reads "Current Users (0)",
      the list's only line reads "No Items", and the line under it
      "Showing 0 to 0 of 0". <sup>td3</sup>
@@ -197,29 +227,32 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
    | "Disable User", or "Enable User" on a disabled account | every row but the signed-in user's own |
    | "Merge user" | rows of users within the signed-in manager's [reach](#reach) (Actors paragraph), never their own |
 
-   The menu opens under its button, or above it when the window has no
-   room below, and moves sideways rather than past the window's edge, so
-   every action stays in view on the last rows of the list. The button
-   takes a click a few pixels around its "…" icon, and it stays
-   highlighted while its menu is open. Escape closes the open menu and
-   puts the focus back on its button; Tab leaves it open with the focus
-   on its first action ⚠ [A22](#a22). <sup>q</sup>
+   The menu opens under its button, also when the window has no room
+   below: on the last rows of the list part of it can stand below the
+   window's edge until the page is scrolled. Escape closes the open menu
+   and puts the focus back on its button. Tab closes it too, but the focus
+   is then on no control until Tab is pressed again, which goes on to the
+   next row's button. <sup>q</sup> <sup>td16</sup>
 
 8. **"Edit".** It opens the user's roles page for this journal: the
    breadcrumb "Users & Roles / Invite user to take a role", an empty page
    heading, the steps "1 Enter details" and "2 Review & invite for roles",
    and "STEP 1 - Enter details and invite for roles" over the user's
    details and roles table. There adding a role sends the user an
-   invitation, and "Remove Role" takes effect at once with an email to the
-   user. A masthead change takes effect at once too, with an email on a
-   journal; on a press or preprint server it ends in an "Error" dialog and
-   emails nobody ⚠ [A14](#a14). That page belongs to
-   [User invitations](U06-user-invitations.md) (its Rule 13). <sup>e</sup>
+   invitation. "Remove Role" and a masthead change take effect at once,
+   each with an email to the user, on a press and a preprint server as on
+   a journal. "View more details" under the user's details adds seven
+   read-only lines, and nothing folds them away again. A role removed and
+   later taken again has two rows in the table, the ended one and the
+   current one. That page belongs to
+   [User invitations](U06-user-invitations.md) (its Fields, and its Rules 13
+   to 13d). <sup>e</sup> <sup>td18</sup>
 8a. **The roles page's address.** The address "Edit" opens is
    `{journal}/management/settings/user/{user id}`, ending in the number
    of the user's account. Typed with a number no account has, it shows a
-   page reading only "404 Not Found". Typed with no number, or with an
-   end that is not a number, it shows a blank page ⚠ [A23](#a23). <sup>e</sup>
+   page reading only "404 Not Found". Typed with 0, with no number, or
+   with an end that does not read as a number (`abc`, `{user id}abc`), it
+   shows a blank page ⚠ [A23](#a23). <sup>e</sup> <sup>td26</sup>
 
 **Email**
 
@@ -228,7 +261,23 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
    account's address, with the subject and body as typed, and closes the
    window with no message saying the email went. No stored template is
    used, and no screen keeps a copy of what was sent. "Cancel" closes the
-   window and sends nothing. <sup>f</sup>
+   window and sends nothing (Rule 9b). On a disabled account's row "Email"
+   fails (Rule 11). <sup>f</sup>
+9a. **When the mail server cannot be reached.** "Send Email" closes the
+   window just the same, no email leaves, and nothing says so
+   ⚠ [A24](#a24). A mail server that accepts the connection and never
+   answers keeps the window open for a minute, "Send Email" greyed beside
+   a spinner; the window then closes the same way. <sup>td20</sup>
+9b. **Leaving a window with something typed.** This holds for "Email",
+   "Disable {full name}" and the Site Administrator's "Add User" and "Edit
+   User" (Rules 21, 24).
+   - "Cancel" closes the window and drops what was typed without asking.
+   - The window's "Close" first asks "The data on this form has changed.
+     Do you wish to continue without saving?" Pressing "Cancel" in that
+     question keeps the window and its text.
+   - Escape asks the same once the cursor has left the changed box.
+     Pressed in the box, it closes the window and drops the text without
+     asking. <sup>td27</sup>
 
 **Disabling and enabling**
 
@@ -239,7 +288,8 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
     roles until the user is enabled again." "OK" disables the account: the
     window closes, the row's name gains the disabled icon, and its menu
     reads "Enable User". "Cancel" closes the window with no change and no
-    question; a reason typed there is not kept. <sup>g</sup>
+    question; a reason typed there is not kept (the other ways out: Rule
+    9b). <sup>g</sup>
 11. **A disabled account.**
     - It cannot sign in: the Login page refuses it, quoting the reason
       when one was typed (see *Login & sessions*, Rule 2). <sup>g</sup>
@@ -248,8 +298,11 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
       shows the Login page, and a public page opens signed out. <sup>td5</sup>
     - It cannot be given a role by invitation (see *User invitations*,
       Rule 14). <sup>g</sup>
-    - It keeps its roles and its row, and can still be emailed (Rule 9),
-      edited (Rule 8) and merged (Rule 16). <sup>g</sup>
+    - It keeps its roles and its row, and can still be edited (Rule 8) and
+      merged (Rule 16). <sup>g</sup>
+    - "Email" on its row fails: the "Email" window opens empty under an
+      "Error" window, "An unexpected error has occurred. Please reload the
+      page and try again." [A26](#a26). <sup>f</sup>
 12. **"Enable User".** It opens "Enable {full name}" with the same
     "Current Roles : {roles}" line and the box "Reason for enabling user"
     under the note "Once the user is enabled, they will regain access to
@@ -260,47 +313,65 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
     on "OK" is kept as the account's reason: the next "Disable User"
     offers it in "Reason for disabling user", and unless someone clears it
     there the Login page quotes it [A7](#a7). <sup>h</sup> <sup>td6</sup>
-13. **Refused for members of other journals.** A manager other than the
-    Site Administrator is offered "Disable User" and "Enable User" on the
-    rows of users who hold a current role in a journal the manager does
-    not manage, and on the Site Administrator's row. There the window
-    shows "You do not have sufficient permissions to administer this
-    user. In order to administer a user, you must either be site
-    administrator, or administer all contexts that this user is enrolled
-    in." with no reason box and no "OK", only the
-    window's "Close", and the account stays as it was [A1](#a1). A user
-    whose role elsewhere has ended is disabled as usual. <sup>td8</sup>
+13. **Refused for members of other journals and for Site
+    Administrators.** A manager other than the Site Administrator is
+    offered "Disable User" and "Enable User" on the rows of users who hold
+    a current role in a journal the manager does not manage, and on the
+    Site Administrator's row. There the window shows "You do not have
+    sufficient permissions to administer this user. In order to administer
+    a user, you must either be site administrator, or administer all
+    contexts that this user is enrolled in." with no reason box and no
+    "OK", only the window's "Close", and the account stays as it was
+    [A1](#a1). A user whose role elsewhere has ended is disabled as usual.
+    A Site Administrator meets the same refusal on another Site
+    Administrator's row. <sup>td8</sup>
 
 **Removing a user from the journal**
 
-14. **"Remove User".** It asks, in a dialog headed "Remove", "Remove this
-    user from this journal? This action will unenroll the user from all
-    roles within this journal." with "OK" and "Cancel". "OK" ends all
-    the user's roles in this journal at once; the dialog closes and the
-    row shows no role (Rule 3). The user's roles in other journals and
-    the account are untouched, so the user still signs in. No
-    email tells the user ⚠ [A8](#a8). The user's roles page lists each
-    ended role with End Date today and "User Removed From Role" (see
-    *User invitations*, Rule 13). <sup>c</sup>
-15. **The Site Administrator's row.** On a manager's list the Site
-    Administrator's row offers "Remove User" while the administrator holds
-    a role in the journal. "OK" then brings an "Error" dialog, "An
-    unexpected error has occurred. Please reload the page and try again.",
-    and the administrator keeps every role [A2](#a2). <sup>td9</sup>
+14. **"Remove User".** It asks, in a dialog headed "Remove", "Remove
+    this user from this journal? This action will unenroll the user from
+    all roles within this journal." with "OK" and "Cancel". "OK" ends at
+    once every role the user holds in this journal today, one with an
+    end date still to come included (Rule 3a); the dialog closes and the
+    row shows no role (Rule 3). A role that starts later stays (Rule
+    15a). The user's roles in other journals and the account are
+    untouched, so the user still signs in. No email tells the user ⚠
+    [A8](#a8). The user's roles page lists each ended role with End Date
+    today and "User Removed From Role" (see *User invitations*, Rule
+    13). <sup>c</sup>
+15. **A Site Administrator's row.** While a Site Administrator holds a
+    role in the journal, their row in the list offers "Remove User" to
+    every other manager, a second Site Administrator included. "OK" then
+    brings an "Error" dialog, "An unexpected error has occurred. Please
+    reload the page and try again.", with "OK" alone. The administrator
+    keeps every role, and the row still offers "Remove User" after a
+    reload [A2](#a2). <sup>td9</sup>
 15a. **A role not yet begun.** An invitation's START DATE may be a date
     still to come; once the invitation is accepted, the role shows under
-    "Roles" with that date (Fields). When it is the user's only role here, the
-    row offers "Remove User", and "OK" in its dialog brings the same
-    "Error" dialog as Rule 15. The role stays, with its start date, and
-    the menu still offers "Remove User" after a reload [A19](#a19). <sup>c</sup>
+    "Roles" with that date (Fields). "Remove User" does not end it. On a
+    user who also holds a role today, "OK" ends that role and leaves the
+    later one. When the later one is the user's only role here, the row
+    offers "Remove User", and "OK" in its dialog brings the same "Error"
+    dialog as Rule 15. The role stays, with its start date, and the menu
+    still offers "Remove User" after a reload. The user's roles page and
+    the Settings wizard's "Users" tab cannot end the role either
+    [A19](#a19). <sup>c</sup>
+
+    A Users XML import (Rule 3a) can give a later role an end date as
+    well. "Remove User" on a user who also holds a role today leaves that
+    later role too, but the row then names no role and offers no "Remove
+    User", as if nothing were left [A19](#a19). <sup>c</sup>
 
 **Merging two accounts**
 
 16. **"Merge user".** It opens the side window "Merge user", holding a
     list headed "Merge into this User" with the search form of the Fields
     section, at first listing this journal's users, including those whose
-    roles here have all ended (nothing under "Roles"). Which rows offer
-    "Merge into this User" is Rule 16a. <sup>i</sup>
+    roles here have all ended (nothing under "Roles"). On a new journal it
+    shows 25 accounts a page, with "Items per page" and page links under
+    the list. Which rows offer "Merge into this User" is Rule 16a. "Close"
+    or Escape leaves the window with nothing changed and no question, also
+    with text in the search box. <sup>i</sup>
 16a. **The accounts to merge into.** A row offers "Merge into this User",
     behind the arrow at its start, only when the signed-in user may act
     on that account in full:
@@ -318,25 +389,31 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
     with the username "{new username}"? The account with the username
     "{old username}" will not exist afterwards. This action is not
     reversible." "Cancel" returns to the "Merge user" window; "OK"
-    merges, unless the merged account opened a discussion, in which case
-    the merge fails partway ⚠ [A15](#a15). <sup>j</sup> The chosen account
-    takes over:
+    merges. <sup>j</sup> The chosen account takes over:
     - the merged account's roles in every journal, each with its start
-      and end dates and masthead choice, except a role it already holds;
-      <sup>j</sup>
-    - its places as a participant on submissions, its review assignments
-      and its lines in the submissions' activity logs. <sup>j</sup>
+      and end dates and masthead choice, except a role the chosen account
+      holds or has ever held in that journal: its own row for that role
+      stays as it is, ended or not ⚠ [A30](#a30); <sup>j</sup>
+    - its places as a participant on submissions and its review
+      assignments; <sup>j</sup>
+    - its lines in the submissions' activity logs: "User" then names the
+      chosen account, while the text of a line written before the merge
+      keeps the old name ("{old name} declined this submission."). <sup>j</sup>
 
     The files it uploaded, the decisions it recorded, its messages in
     discussions and its notifications move to the chosen account as
-    well. <sup>w</sup>
+    well. <sup>w</sup> A discussion it opened names the chosen account
+    under "From" (see *[Discussions](U37-tasks-and-discussions.md)*).
+    <sup>td19</sup>
 
     The merged account is then deleted: its username no longer signs in
     and any session it had open ends. The window closes and the list no
     longer shows it. <sup>j</sup>
 18. **What a merge leaves behind.** The sections the merged account was
     assigned to as an editor are not carried over to the chosen account
-    ⚠ [A9](#a9). <sup>td10</sup>
+    ⚠ [A9](#a9). <sup>td10</sup> Nor is its place among the participants of
+    a discussion: the merged account goes from the list, and the chosen
+    account is not added ⚠ [A25](#a25). <sup>td19</sup>
 
 **The Site Administrator's older grid**
 
@@ -345,47 +422,64 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
     The tab holds an older list of that journal's users headed "Current
     Users", with the columns of the Fields section and, above it,
     "Search" (which opens the search form of the Fields section) and
-    "Add User". Below it a line reads "1 - {n} of {n} items". Once the
-    list holds more than 10 users, the choice "Items per page: 10 25 50
-    75 100" stands in front of that line, and page links follow once
-    there are more than 25. The Users & Roles list is the primary surface
-    for managing users; this grid is where the Site Administrator creates accounts
+    "Add User". The Users & Roles list is the primary surface for managing
+    users; this grid is where the Site Administrator creates accounts
     directly and gives or ends roles without an invitation. <sup>k</sup>
+19a. **Its pages.** Below the grid a line reads "1 - {n} of {n} items".
+    Once the list holds more users than the smallest choice (10 on a new
+    journal), "Items per page: 10 25 50 75 100" stands in front of that
+    line. The list opens with as many users a page as the journal's own
+    "Items per page" says (Settings bullet 3), and page links follow once
+    there are more users than that.
+    A choice made here works at once and is forgotten on a reload.
+    <sup>k</sup>
 20. **Its row actions.** A row's arrow ("Settings" to a screen reader)
     shows "Email", "Edit User", "Disable User" ("Enable" on a disabled
-    account), "Remove" while the user holds a role in the journal,
-    "Login As" and "Merge User". "Email", "Remove" and "Merge User" open
-    the same windows and dialogs as the Users list's actions and do the
-    same (Rules 9–17), [A3](#a3) included. "Disable User" and "Enable" do
-    the same, [A7](#a7) included, but their windows are headed "Disable
-    User" and "Enable", with no "Current Roles : …" line. The
-    administrator's own row offers "Email", "Edit User", "Disable User"
-    and "Remove", no "Login As" and no "Merge User", where the Users &
-    Roles list offers no disabling or removing on the signed-in user's
-    own row ⚠ [A10](#a10). <sup>k</sup> <sup>td11</sup>
+    account), "Remove" while the user holds a role in the journal today,
+    "Login As" and "Merge User".
+    - "Email", "Remove" and "Merge User" open the same windows and dialogs
+      as the Users list's actions and do the same (Rules 9–17),
+      [A3](#a3) included. After "Remove" the row can go on naming the
+      roles just ended (Rule 24, [A17](#a17)).
+    - "Disable User" and "Enable" do the same, [A7](#a7) included, but
+      their windows are headed "Disable User" and "Enable", with no
+      "Current Roles : …" line. <sup>k</sup>
+20a. **The administrators' rows.**
+    - The administrator's own row offers "Email", "Edit User", "Disable
+      User" and "Remove", no "Login As" and no "Merge User", where the
+      Users & Roles list offers no disabling or removing on the signed-in
+      user's own row ⚠ [A10](#a10).
+    - Another Site Administrator's row offers the same four. "Email" opens
+      its form. "Edit User" and "Disable User" (or "Enable") open a window
+      that holds only the sentence of Rule 13. "Remove" asks its question,
+      and "OK" brings that sentence in a browser message box and leaves
+      the question open with both buttons greyed; the roles stay
+      [A1](#a1). <sup>td11</sup>
 21. **"Add User", step 1.** The window "Add User" opens on "Step #1: Fill
     in User Details" (Fields). "OK" creates the account at once and moves
-    to step 2. In this window and on "Edit User", "Cancel" closes the
-    window and drops what was typed without asking; the window's "Close"
-    first asks "The data on this form has changed. Do you wish to
-    continue without saving?", and leaving the page raises the browser's
-    own question about leaving. <sup>l</sup>
+    to step 2. "Cancel", "Close" and Escape leave this window and "Edit
+    User" as in Rule 9b. Leaving the page with something typed raises the
+    browser's own question about leaving. <sup>l</sup>
 22. **"Add User", step 2.** "Step #2: Add User Roles to {full name}"
     shows the "User Roles" and "Appear on Masthead" boxes. "Save" with no
     role ticked is refused with "You need to select at least one role to
     be associated with this user."; with at least one, the roles are
     granted at once, with no invitation, and the grid lists the new user.
-    Leaving step 2 without saving keeps the account created in step 1,
-    with no role in the journal: the grid then shows it only with
-    "Include users with no roles in this journal." ticked. <sup>l</sup> <sup>td12</sup>
+    With a role ticked and not saved, "Close" and Escape ask the question
+    of Rule 9b and "Cancel" does not. Leaving step 2 without saving keeps
+    the account created in step 1, with no role in the journal: the grid
+    then shows it only with "Include users with no roles in this
+    journal." ticked. <sup>l</sup> <sup>td12</sup>
 23. **Password choices.** Ticking "Generate Password" fills both password
     boxes with stars and locks them, and ticks and locks "Notify User":
     the account gets a random password, sent in the welcome email (Side
     effects). Unticking it again empties and opens the password boxes but
-    leaves "Notify User" greyed out and unticked ⚠ [A16](#a16). "Change
-    Password", ticked when the window opens, makes the new user choose a
-    new password at their first sign-in (see *Login & sessions*, Rule
-    11). <sup>l</sup>
+    leaves "Notify User" greyed out and unticked ⚠ [A16](#a16). After a
+    refused "OK" the password boxes are open again while "Generate
+    Password" stays ticked, and a password typed there is not used
+    ⚠ [A31](#a31). "Change Password", ticked when the window opens, makes
+    the new user choose a new password at their first sign-in (see *Login
+    & sessions*, Rule 11). <sup>l</sup>
 24. **"Edit User".** It opens "Edit User" on "User Details": the fields
     of the Fields section, the username as plain text, "Editorial Notes"
     for an account that holds a reviewer role, and the "User Roles" and
@@ -393,11 +487,12 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
     "Change Password" opens unticked (*Login & sessions*, its A10). "OK"
     saves, closes the window and shows "User edited." A role ticked here
     is granted at once and a role unticked ends at once, with no
-    invitation and no email. The user's row, as the grid shows it after
-    "OK", can still list the role just ended, until the page is reloaded,
-    when the grid's refresh comes in the same second as the save
-    ⚠ [A17](#a17). Unticking every role is refused with step 2's message.
-    A new password typed here ends the user's open sessions. <sup>m</sup>
+    invitation and no email. After "OK" the grid can still list the role
+    just ended on the user's row, until the page is reloaded or the list
+    searched again; it does so whenever it refreshes in the same second as
+    the save ⚠ [A17](#a17). Unticking every role is refused with step 2's
+    message. A new password typed here ends the user's open sessions.
+    <sup>m</sup>
 
 **Other languages**
 
@@ -412,21 +507,22 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
 
 - **"Email" (Rule 9)**: one email to the account's address, from the
   signed-in user's name and address, subject and body as typed. <sup>f</sup>
-- **"Disable User" (Rule 10)**: the account's open sessions end. On the
-  journal's "Editorial Masthead" and "Editorial History" pages a disabled
-  member breaks the page; that belongs to
+- **"Disable User" (Rule 10)**: the account's open sessions end.
+  <sup>g</sup> The journal's "Editorial Masthead" and "Editorial History"
+  pages go on listing the member; see
   [Journal identity & about pages](U07-journal-identity-and-about-pages.md)
-  (its Rule 14e). <sup>g</sup>
-- **"Remove User" (Rule 14)**: every role in this journal ends, dated
-  today; no email is sent [A8](#a8). When the member leaves "Editorial
-  Masthead" and reaches "Editorial History" is *Journal identity & about
-  pages*' (its Rule 14e). What happens to the member's public comments is
-  *[Reader comments & moderation](U14-reader-comments-and-moderation.md)*'
-  (its Rule 18). <sup>c</sup>
+  (its Rule 14e). <sup>td24</sup>
+- **"Remove User" (Rule 14)**: every role the user holds in this journal
+  today ends, with today as its end date; no email is sent [A8](#a8). When
+  the member leaves "Editorial Masthead" and reaches "Editorial History"
+  is *Journal identity & about pages*' (its Rule 14e). <sup>c</sup>
 - **A merge (Rule 17)**: the merged account's work and roles move to the
-  chosen account and the merged account is deleted, except for an account
-  that opened a discussion ([A15](#a15)); its public comments
-  follow *Reader comments & moderation*' Rule 18. <sup>j</sup>
+  chosen account and the merged account is deleted. <sup>j</sup> On the
+  masthead pages the chosen account is listed in its place (*Journal
+  identity & about pages*, Rule 14e). <sup>td24</sup> Each file moved adds
+  a line to its submission's activity log under the name of the manager
+  who merged: "The metadata for file "{file}" was edited by {manager's
+  username}." <sup>w</sup>
 - **"Add User" with "Notify User" ticked, or with "Generate Password"**:
   one welcome email, "Journal Registration" ("Press Registration" on a
   press, "Server Registration" on a preprint server), to the new account's
@@ -434,7 +530,9 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
   journal's principal contact. It says the recipient is now registered
   with the journal and prints the username and the password in plain
   text. The stored text is the "User Created" template of the Emails
-  settings screen (see *Emails management*). <sup>r</sup>
+  settings screen (see *Emails management*). <sup>r</sup> While the mail
+  server cannot be reached the account is created all the same, no email
+  leaves, and nothing says so [A24](#a24). <sup>td20</sup>
 - **Roles given or ended on the older grid (Rules 22, 24)**: no
   invitation and no email. <sup>m</sup>
 
@@ -446,9 +544,15 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
    page has no such tab. What the tab does belongs to
    [Notify users (bulk email)](U55-notify-users.md). <sup>t</sup>
 2. **"Minimum password length (characters)"** (Administration › Site
-   Settings › "Site Setup" › "Security"; default 6). The shortest
+   Settings › "Site Setup" › "Settings"; default 6). The shortest
    password the older grid's "Add User" and "Edit User" accept, and the
-   number their refusal quotes (Fields). <sup>t</sup>
+   number their refusal quotes (Fields). The setting takes a whole number
+   from 4 up: 3 is refused with "This must be at least 4.", an empty box
+   with "This field is required." <sup>t</sup> <sup>td25</sup>
+3. **"Items per page"** (Settings › Website › "Setup" › "Lists"; default
+   25). How many users a page the Site Administrator's older grid opens
+   with (Rule 19a). Set to 5, the grid shows 5, and its own choices begin
+   with 5. The "Current Users" list stays at 25 (Rule 5). <sup>k</sup>
 
 ## Cross-feature interactions
 
@@ -471,8 +575,11 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
 - **[ORCID integration](U04-orcid-integration.md)**: the "ORCID" tab.
 - **[Notify users (bulk email)](U55-notify-users.md)**: the "Notify" tab
   (Settings bullet 1).
-- **[Reader comments & moderation](U14-reader-comments-and-moderation.md)**:
-  what "Remove User" and a merge do to a member's public comments.
+- **[User profile](U03-user-profile.md)**: a user ending or taking their own
+  roles on the "Roles" tab, which the list then shows (Rule 3; Fields
+  "Roles").
+- **[Discussions](U37-tasks-and-discussions.md)**: the discussions
+  list and window a merge changes (Rules 17, 18).
 - **Languages & locales** (spec not yet written): opening Users & Roles at
   a French address switches the whole session to French, not only this
   page (Rule 25).
@@ -487,10 +594,11 @@ The Site Administrator's "Add User" (step 1) and "Edit User" windows
 
 Every scenario runs on a scratch journal of its own with throwaway
 accounts and the Site Administrator enrolled as on every scratch journal
-(scenarios 4, 5 and 6 with a second scratch journal beside it), scenarios 1
-to 6 signed in as a throwaway Journal Manager and 7 and 8 as the Site
-Administrator; emails are read in the mail catcher. The accounts, the
-passwords and the tooling recipe are in the footnote. <sup>s</sup>
+(scenarios 1, 4, 5, 6 and 7 with a second scratch journal beside it),
+scenarios 1 to 6 and 9 signed in as a throwaway Journal Manager and 7 and
+8 as the Site Administrator; emails are read in the mail catcher. The
+accounts, the passwords and the tooling recipe are in the footnote.
+<sup>s</sup>
 
 1. **Find a user in the "Users" list**
 
@@ -498,7 +606,8 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
    oldest first, the Site Administrator, the Journal Manager, Quinn
    Ashdown (an Author with the affiliation "Harbour University" and an
    ORCID iD), Nova Reyes (a Reader whose Author role here has ended) and
-   28 Readers.
+   28 Readers; a second scratch journal has 7 accounts and "Items per page"
+   set to 5.
 
    - **The page**: open Settings › Users & Roles: the page is headed
      "Users & Roles", with the tabs "Users", "Roles", "Site Access
@@ -521,27 +630,48 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      the "Current Users" list).
    - **The second page**: press the page button 2: the list shows the
      last 7 rows (Rule 5).
+   - **The search box on the second page**: click into the empty search
+     box: the last 7 rows stay. Press the left arrow key: the first page is
+     back, "Showing 1 to 25 of 32". Press the page button 2 again, then
+     move with the Tab key from "Invite to a role" into the search box:
+     the first page is back again (Rule 6a).
    - **The last row's menu**: make the browser window short and scroll
-     until the "…" of the list's last row, a Reader's, sits just above
+     until the "…" of the page's last row, a Reader's, sits just above
      the window's bottom edge, with no room under it for the menu. Press
-     that "…": the menu opens above the button, wholly inside the window,
-     its "Edit", "Email", "Login As", "Remove User", "Disable User" and
-     "Merge user" all in view (Rule 7).
-   - **A search**: type harbour in the search box: the list does not
-     change. Press Enter: the heading reads "Current Users (1)", and the
-     list holds Quinn Ashdown's row alone (Rules 4, 6a, 6b).
-   - **An ended role found**: press the × at the box's end: the list
-     shows all 32 accounts again. Type Nova Author and press Enter: the
+     that "…": the menu opens under the button, part of it below the
+     window's edge. Scroll the page down with the menu open: "Edit",
+     "Email", "Login As", "Remove User", "Disable User" and "Merge user"
+     are all in view (Rule 7).
+   - **The menu by keyboard**: press Escape: the menu closes, and the focus
+     is back on its button. Make the window tall again, press the "…" of
+     the first row and then Tab: the menu closes, and the focus is on no
+     control. Press Tab again: the focus is on the "…" of the second row
+     (Rule 7).
+   - **A search**: type harbour in the search box and wait a moment, without
+     pressing Enter: the heading reads "Current Users (1)", and the list
+     holds Quinn Ashdown's row alone. Press Enter: nothing more changes
+     (Rules 4, 6a, 6b).
+   - **An ended role found**: press the × at the box's end: the box is
+     empty, and the list shows all 32 accounts again. Type Nova Author: the
      list holds Nova Reyes's row alone, still with "Reader" alone under
      "Roles", since the search also reads the names of roles that have
-     ended (Rule 6b).
-   - **No match**: replace the text with Quinn Nova and press Enter: two
-     words that match two different accounts find neither. The heading
-     reads "Current Users (0)", the list's only line "No Items", and the
-     line under it "Showing 0 to 0 of 0" (Rules 6b, 6c).
+     ended (Rules 6a, 6b).
+   - **A role's name in French**: replace the text with Quinn Auteur, the
+     second word being how the Author role's name begins in French, one of
+     the site's languages: the list holds Quinn Ashdown's row alone (Rule
+     6b).
+   - **No match**: replace the text with Quinn Nova: two words that match
+     two different accounts find neither. The heading reads "Current Users
+     (0)", the list's only line "No Items", and the line under it "Showing
+     0 to 0 of 0" (Rules 6b, 6c).
    - **The Journal Manager's own row**: press the ×, then the "…" button
      at the end of the second row, the Journal Manager's own: the menu
      offers "Edit" and "Email" only (Rule 7).
+   - **The "Merge user" window's pages**: press the "…" of Quinn Ashdown's
+     row, then "Merge user": the side window's list shows 25 accounts, with
+     "Items per page" and page links under it. Press "Close": the window
+     closes with no question, and the heading still reads "Current Users
+     (32)" (Rule 16).
    - **The Site Administrator's grid**: the Site Administrator, in a
      second browser, opens Administration › "Hosted Journals", the
      journal's row, the arrow at its start, "Settings wizard", then the
@@ -549,12 +679,22 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      Name", "Family Name", "Username", "Roles" and "Email" (or "Email
      address"), "Search" and
      "Add User" above it, and under it a line beginning "Items per page:
-     10 25 50 75 100" with page links (Rule 19).
+     10 25 50 75 100" with page links (Rules 19, 19a).
    - **The Site Administrator's own row on the grid**: it names "Journal
      manager" ("Press manager", "Preprint Server manager") under "Roles",
      the manager role the journal gave the Site Administrator with no
      start date being named like any other (Fields, the shared list).
-   - **Control**: on the Users & Roles list, the "…" of Quinn Ashdown's
+   - **The second journal's grid**: the Site Administrator opens the second
+     journal's Settings wizard and its tab "Users" the same way: the list
+     shows 5 rows, and the line under it reads "Items per page: 5 10 25 50
+     75 100", then "1 - 5 of 7 items", with page links. Press 10 in that
+     line: all 7 accounts show. Reload the page and open the tab "Users"
+     again: 5 rows show (Rule 19a; Settings bullet 3).
+   - **The second journal's "Users" list**: the Site Administrator opens
+     that journal's Settings › Users & Roles: all 7 accounts show, and the
+     line under the list reads "Showing 1 to 7 of 7", with no page buttons
+     (Rule 5; Settings bullet 3).
+   - **Control**: on the first journal's Users & Roles list, the "…" of Quinn Ashdown's
      row offers "Edit", "Email", "Login As", "Remove User", "Disable
      User" and "Merge user" (Rule 7). <sup>s</sup>
 
@@ -567,14 +707,27 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      the end of Quinn Ashdown's row, then "Email": the side window
      "Email" opens, its "To" reading "Quinn Ashdown <{email}>" with her
      address, and it cannot be changed. Type Hello in "Body" and press
-     "Send Email": "This field is required." shows, and nothing is sent
-     (Fields, the "Email" window).
+     "Send Email": "This field is required." shows under "Subject", and
+     nothing is sent (Fields, the "Email" window).
    - **"Body" empty**: type Welcome aboard in "Subject", empty "Body"
-     and press "Send Email": the notice "Please provide the email body
-     text." shows at the top of the window, with nothing under the
-     field, and the window stays open (Fields, the "Email" window).
-   - **"Cancel"**: press "Cancel": the window closes. Quinn's mailbox
-     holds nothing (Rule 9).
+     and press "Send Email": a browser message box reads "This field is
+     required.". Close it: the notice "Please provide the email body text."
+     stands at the top right of the page for a few seconds, with nothing
+     under "Body", and the window stays open (Fields, the "Email" window).
+   - **"Cancel"**: press "Cancel": the window closes without asking.
+     Quinn's mailbox holds nothing (Rules 9, 9b).
+   - **"Close"**: open "Email" on her row again: "Subject" is empty. Type
+     Welcome aboard in it and press the window's "Close": it asks "The data
+     on this form has changed. Do you wish to continue without saving?"
+     Press "Cancel" in that question: the window stays open, "Subject"
+     still reading Welcome aboard. Press "Close" again and accept the
+     question: the window closes (Rule 9b).
+   - **Escape**: open "Email" on her row again, type Welcome aboard in
+     "Subject" and, with the cursor still in the box, press Escape: the
+     window closes without asking. Open "Email" once more, type Welcome
+     aboard in "Subject", click the window's title, so that the cursor
+     leaves the box, and press Escape: the question of "Close" comes.
+     Accept it: the window closes (Rule 9b).
    - **Sent**: open "Email" on her row again, type Welcome aboard in
      "Subject" and Thank you for your submission. in "Body", and press
      "Send Email": the window closes, with no message saying the email
@@ -599,6 +752,10 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      until the user is enabled again." Type Spam in the box and press
      "Cancel": the window closes with no question, and her menu still
      reads "Disable User" (Rule 10).
+   - **"Close"**: press "Disable User" again, type Spam in the box and
+     press the window's "Close": it asks "The data on this form has
+     changed. Do you wish to continue without saving?" Accept it: the
+     window closes, and her menu still reads "Disable User" (Rule 9b).
    - **Disabled**: press "Disable User" again: the box is empty, the
      reason typed before not kept. Type Spam and press "OK": the window
      closes, the red crossed-out person icon follows Quinn's name, and
@@ -682,8 +839,9 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
    on a scratch journal with two accounts for one person (Quinn Ash, who
    holds the Author and Reader roles, submitted "Tidal Patterns" and is
    signed in in a second browser, and Quinn Ashdown, who holds the Author
-   role), Lena Ortiz, an Author here and in the second journal, and a
-   second Journal Manager, who manages both journals.
+   role), Lena Ortiz, an Author here and in the second journal, Tom
+   Weller, an Author whose Reader role here has ended, and a second Journal
+   Manager, who manages both journals.
 
    - **The "Merge user" window**: on Settings › Users & Roles press the
      "…" of Quinn Ash's row, then "Merge user": the side window "Merge
@@ -702,29 +860,44 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
    - **The search form**: press the "Search" link above the list: the
      form opens with the box "Search", the role select on "All Roles"
      and "Include users with no roles in this journal." unticked. Type
-     Ashdown in the box and press the form's "Search" button: the list
-     holds Quinn Ashdown's row alone (Fields, the shared search form).
-   - **"Cancel"**: press "Merge into this User" on Quinn Ashdown's row:
-     a dialog headed "Confirm" asks "Are you sure you wish to merge the
-     account with the username "{old username}" into the account with
-     the username "{new username}"? The account with the username "{old
-     username}" will not exist afterwards. This action is not
-     reversible.", where {old username} is Quinn Ash's username and {new
-     username} Quinn Ashdown's. Press "Cancel": the "Merge user" window
-     shows again (Rule 17).
+     Ashdown in the box and press the form's "Search" button: the form
+     closes, and the list holds Quinn Ashdown's row alone (Fields, the
+     shared search form).
+   - **The role select**: press the "Search" link again: the form opens
+     with Ashdown still in the box. Empty the box, choose "Reader" in the
+     role select and press the form's "Search": the list holds two rows,
+     Quinn Ash's and Tom Weller's, the second naming "Author" alone under
+     "Roles", since the Reader role has ended (Fields, the shared search
+     form).
+   - **The no-role box with a role chosen**: open the form again and, with
+     the box empty and "Reader" chosen in the role select, tick "Include
+     users with no roles in this journal." ("…in this press.", "…in this
+     server.") and press the form's "Search": the list holds the same two
+     rows (Fields, the shared search form).
+   - **"Close"**: press the window's "Close": it closes with no question,
+     and the "Users" list still holds Quinn Ash (Rule 16).
+   - **"Edit"**: choose "Edit" on Quinn Ash's row: her roles page opens;
+     note its address and go back to the list (Rule 8a).
+   - **"Cancel"**: choose "Merge user" on Quinn Ash's row, then "Merge
+     into this User" on Quinn Ashdown's: a dialog headed "Confirm" asks
+     "Are you sure you wish to merge the account with the username "{old
+     username}" into the account with the username "{new username}"? The
+     account with the username "{old username}" will not exist
+     afterwards. This action is not reversible.", {old username} being
+     Quinn Ash's and {new username} Quinn Ashdown's. Press "Cancel": the
+     "Merge user" window shows again (Rule 17).
    - **Merged**: press "Merge into this User" again, then "OK": the
      window closes, and the list no longer shows Quinn Ash. Quinn
      Ashdown's row reads "Author" and "Reader" under "Roles", Author
      once (Rule 17).
    - **The submission**: open "Tidal Patterns" from the Dashboard: its
-     Participants panel names Quinn Ashdown, and no Quinn Ash (Rule 17).
+     Participants panel names Quinn Ashdown, not Quinn Ash (Rule 17).
    - **Quinn Ash, in the second browser**: she opens her profile: the
-     Login page shows, her session having ended. Signing in with Quinn
-     Ash's username and password is refused (Rule 17).
-   - **Her roles page**: the Journal Manager types the address "Edit"
-     opened for Quinn Ash, `{journal}/management/settings/user/{user id}`
-     with her former account's number: a page reading only "404 Not
-     Found" shows, no account having that number now (Rule 8a).
+     Login page shows, her session having ended. Signing in with her
+     username and password is refused (Rule 17).
+   - **Her roles page**: the Journal Manager types the noted address: a
+     page reading only "404 Not Found" shows, no account having its
+     number now (Rule 8a).
    - **The second Journal Manager**: in another browser, signed in as
      the manager of both journals, open this journal's Settings › Users
      & Roles and press the "…" of Quinn Ashdown's row, then "Merge
@@ -746,13 +919,14 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
 7. **The Site Administrator adds a user**
 
    Given: Site Administrator, on a scratch journal whose one other
-   member is Lena Ortiz, an Author.
+   member is Lena Ortiz, an Author; a second scratch journal has French as
+   its primary language, where the site's is English.
 
    - **The "Users" tab**: open Administration › "Hosted Journals", the
      journal's row, the arrow at its start, "Settings wizard", then the
      tab "Users": the list headed "Current Users" holds the Site
      Administrator and Lena Ortiz, and the line under it reads "1 - 2 of
-     2 items", with no "Items per page" in front of it (Rule 19).
+     2 items", with no "Items per page" in front of it (Rules 19, 19a).
    - **Nothing typed**: press "Add User": the window "Add User" opens on
      "Step #1: Fill in User Details", with "Change Password" ticked and
      "Notify User" unticked. Press "Suggest" beside "Username": the box
@@ -787,8 +961,13 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      21, 22; Fields "Appear on Masthead"). Press "Save" with no role
      ticked: "You need to select at least one role to be associated with
      this user." (Rule 22).
-   - **Saved**: tick "Author" under "User Roles" and press "Save": the
+   - **Saved**: tick "Author" under "User Roles", untick the "Appear on
+     Masthead" boxes of "Author" and of "Reader" and press "Save": the
      list holds Rosa Delgado with "Author" under "Roles" (Rule 22).
+   - **The masthead choice**: press the arrow at the start of Rosa's row,
+     then "Edit User": under "Appear on Masthead" the box of "Author" is
+     unticked, as saved, and the box of "Reader", a role Rosa does not
+     hold, is ticked again. Press "Cancel" (Fields "Appear on Masthead").
    - **Rosa's mailbox**: holds one email, "Journal Registration" ("Press
      Registration", "Server Registration"), from the Site Administrator,
      with replies going to the journal's principal contact. It says she
@@ -802,7 +981,25 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      type Tess in "Given Name" and press "Cancel": the window closes
      without asking. Press "Add User" again: "Given Name" is empty. Type
      Tess and press the window's "Close": it asks "The data on this form
-     has changed. Do you wish to continue without saving?" (Rule 21).
+     has changed. Do you wish to continue without saving?" Press "Cancel"
+     in that question: the window stays open, "Given Name" still reading
+     Tess. Press "Close" again and accept the question: the window closes
+     (Rules 9b, 21).
+   - **A journal in French**: open the second journal's Settings wizard and
+     its tab "Users" the same way, and press "Add User": the "Given Name"
+     box shown is the French one, and the English one opens under it once
+     the cursor is in the box. Type Ines in the French box, leave the
+     English one empty, type Ines's username and address (the footnote
+     names them) in "Username" and "Email" and abc123 in "Password" and in
+     "Repeat password", and press "OK": a notice reads "A given name is
+     required. (English)". Type Ines in the English box too and press
+     "OK": the window moves to step 2 (Fields "Given Name"; Rule 21).
+   - **Step 2 left unsaved**: press "Cancel": the window closes, and the
+     list does not show Ines. Press the "Search" link above the list, type
+     Ines's username in the box "Search", tick "Include users with no roles
+     in this journal." ("…in this press.", "…in this server.") and press
+     the form's "Search": the list holds Ines's row, with nothing under
+     "Roles" (Rule 22; Fields, the shared search form).
    - **Control**: Settings › Users & Roles of the journal lists Rosa
      Delgado with "Author" under "Roles", and its "Invitations" table
      holds no invitation for her (Rules 1, 22). <sup>s</sup>
@@ -820,18 +1017,25 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      ticked under "User Roles". {OJS OMP} The reviewer role's "Appear on
      Masthead" box is ticked and cannot be changed, although Lena holds
      no reviewer role (Rule 24; Fields, "Edit User").
+   - **"Close"**: type Vega in "Family Name" in place of Ortiz and press
+     the window's "Close": it asks "The data on this form has changed. Do
+     you wish to continue without saving?" Accept it: the window closes,
+     and Lena's row still reads "Ortiz" under "Family Name". Open "Edit
+     User" on her row again (Rules 9b, 21).
    - **Every role unticked**: untick "Author" and press "OK": "You need
      to select at least one role to be associated with this user." (Rule
      24).
-   - **Roles changed**: tick "Reader" and press "OK": the window closes
+   - **Roles changed**: type Elena Ortiz in "Preferred Public Name", tick
+     "Reader" and press "OK": the window closes
      and "User edited." shows; Lena's row may still list "Author" beside
      "Reader" [A17](#a17). Reload the page and open the tab "Users"
      again: her row reads "Reader" under "Roles" (Rule 24).
    - **Lena's mailbox**: holds no email about either change (Rule 24;
      Side effects).
-   - **Users & Roles**: Settings › Users & Roles of the journal lists Lena
-     with "Reader" under "Roles", and its "Invitations" table holds no
-     invitation for her (Rules 1, 24).
+   - **Users & Roles**: Settings › Users & Roles of the journal lists her
+     under "Name" as Elena Ortiz, her preferred public name, with "Reader"
+     under "Roles", and its "Invitations" table holds no invitation for her
+     (Rules 1, 24; Fields "Name").
    - **A reviewer's account** {OJS OMP}: press "Edit User" on Rui
      Tanaka's row: the window shows "Editorial Notes" (Rule 24; Fields,
      "Edit User").
@@ -839,14 +1043,68 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      boxes having been left empty on "Edit User" (Fields "Password").
      <sup>s</sup>
 
+9. **What a merge carries over to the chosen account**
+
+   Given: Journal Manager, on a scratch journal with Quinn Ash (an Author
+   and Section Editor, and a Reviewer {OJS OMP}), Quinn Ashdown (an
+   Author), Rui Tanaka (a Section Editor) and Lena Ortiz (an Author), and
+   with these submissions: "Tidal Patterns", submitted by Quinn Ash (with
+   the file "article.pdf" {OJS OMP}), whose list of discussions holds
+   "Figure permissions", opened by Quinn Ash, and "Data availability",
+   opened by Rui Tanaka and answered by Quinn Ash with "Data deposited."
+   and the attached file "reply-note.pdf"; "Coastal Drift", submitted by
+   Lena Ortiz and declined by Quinn Ash; and "Reef Survey" {OJS OMP},
+   submitted by Lena Ortiz, on whose review stage Quinn Ash has completed a
+   review.
+
+   - **Merged**: on Settings › Users & Roles press the "…" of Quinn Ash's
+     row, then "Merge user"; in the window press "Merge into this User" on
+     Quinn Ashdown's row, then "OK" in the "Confirm" dialog: the window
+     closes, and the list no longer shows Quinn Ash. Quinn Ashdown's row
+     names "Author" and "Section editor" ("Series editor", "Moderator")
+     under "Roles" (Rule 17).
+   - **A discussion Quinn Ash opened**: open "Tidal Patterns" from the
+     Dashboard, at the stage whose list holds the two discussions: "Figure
+     permissions" names Quinn Ashdown's username under "From" (Rule 17).
+   - **A message in another person's discussion**: press "Data
+     availability": its message "Data deposited." names Quinn Ashdown's
+     username under "From". Who stands under "Participants" is not judged
+     here ⚠ [A25](#a25) (Rule 17).
+   - **The files**: press "Activity Log" in the header of "Tidal Patterns":
+     the line "The metadata for file "reply-note.pdf" was edited by
+     {manager's username}." stands there, with the Journal Manager's name
+     under "User" and username in the text; {OJS OMP} a line of the same
+     words names "article.pdf" (Side effects, "A merge").
+   - **The decision**: open "Coastal Drift" and press "Activity Log": the
+     line "Quinn Ash declined this submission." stands there with Quinn
+     Ashdown under "User" (Rule 17).
+   - **The review** {OJS OMP}: open "Reef Survey" on its review stage: the
+     "Reviewers" panel names Quinn Ashdown, and no Quinn Ash (Rule 17).
+   - **"Editorial Masthead"**: a visitor who is not signed in opens
+     "Editorial Masthead" from the header's "About" menu: it lists Quinn
+     Ashdown under "Section editor" ("Series editor", "Moderator"), and no
+     Quinn Ash (Side effects, "A merge").
+   - **Control**: in "Data availability", the first message still names Rui
+     Tanaka's username under "From", since only the merged account's
+     messages move (Rule 17). <sup>s</sup>
+
 ## Coverage
 
 Left out of the scenarios above, by reason:
 
+- **Rarely met**:
+  - a role held today and once more from a later date, on two lines of
+    the row (Fields "Roles")
+  - a username or a password longer than 32 characters on "Add User",
+    which the box cuts (Fields "Username", "Password")
+  - "Remove User" on a user who holds a role with an end date still to
+    come beside an ordinary one, which ends both (Rule 3a)
+  - 3, or nothing, typed in "Minimum password length (characters)"
+    (Settings bullet 2)
 - **Nothing new to test**:
-  - a "Username" outside the characters the Fields section allows, on
-    "Add User", whose refusal the Fields section does not quote (Fields
-    "Username")
+  - a "Username" with a capital letter, a space, a full stop or two
+    hyphens in a row on "Add User", refused by a notice on step 1 as the
+    taken username of scenario 7 is (Fields "Username")
   - the shorter address `{journal}/management/access` typed by a
     manager-level role, which answers the access-denied page, where the
     side menu's address opens the list (Actors row 1)
@@ -854,9 +1112,21 @@ Left out of the scenarios above, by reason:
     manager role on the "Users" list, offered what the Journal Manager of
     scenarios 1 to 6 is (Actors row 1)
   - the older grid's "Email", "Disable User", "Enable", "Remove" and
-    "Merge User", which do what the Users list's actions in scenarios 2,
-    3, 5 and 6 do, only the disable and enable windows' headings
-    differing (Rule 20)
+    "Merge User" on any row but a Site Administrator's, which do what the
+    Users list's actions in scenarios 2, 3, 5 and 6 do, only the disable
+    and enable windows' headings differing (Rule 20)
+  - a user left with no role by another manager's "Remove Role" or by
+    their own profile, whose row reads as after "Remove User" in scenario
+    5 (Rule 3)
+  - Escape in "Disable {full name}", "Add User" and "Edit User", which asks
+    or not as in the "Email" window of scenario 2, and "Close" and Escape
+    at step 2 of "Add User" with a role ticked, which ask as scenario 7's
+    "Close" does (Rules 9b, 22)
+  - Escape in the "Merge user" window, which leaves it as "Close" does in
+    scenarios 1 and 6 (Rule 16)
+  - only the site's language filled in under "Given Name" on a journal in
+    another one, refused as the empty name of scenario 7 is (Fields "Given
+    Name")
   - the row of a user other than the Site Administrator whose role has
     no start date, such as a role carried over from before an upgrade to
     3.5, on the older grid and in the "Merge user" window: named under
@@ -864,47 +1134,65 @@ Left out of the scenarios above, by reason:
     and 6 (Fields, the shared list)
 - **Register carries it**:
   - A1 ("Disable User" and "Enable User" refused inside the window on the
-    rows of users outside the manager's reach; Rule 13; scenario 4
+    rows of users outside the manager's reach, and another Site
+    Administrator's row on the older grid; Rules 13, 20a; scenario 4
     passes it)
-  - A2 ("Remove User" on the Site Administrator's row; Rule 15; scenario
-    4 passes it)
+  - A2 ("Remove User" on a Site Administrator's row, pressed by a manager
+    or by a second Site Administrator; Rule 15; scenario 4 passes it)
   - A3 (a user with no role left, still listed on the Users list, in the
     "Merge user" window and on the older grid; Rules 3, 16; scenario 5
     passes it)
+  - A4 (the search box's example on a press and a preprint server; Fields,
+    the search box)
+  - A6 ("Current Roles : …" naming ended roles; Rule 10)
   - A7 (the reason for enabling kept as the next reason for disabling;
     Rule 12; scenario 3 passes it)
   - A8 ("Remove User" sending no email; Rule 14; scenario 5 passes it)
   - A9 (a merge dropping the merged account's section assignments; Rule
     18)
   - A10 (the older grid's "Disable User" and "Remove" on the
-    administrator's own row; Rule 20)
+    administrator's own row; Rule 20a)
   - OPS1 (the list in the French interface; Rule 25)
   - A12 (the ORCID and disabled icons unnamed to a screen reader; Fields
     "Name")
-  - A15 (merging an account that opened a discussion; Rule 17)
   - A16 ("Generate Password" unticked again, "Notify User" left locked;
     Rule 23)
-  - A17 (the grid's row still listing a role just ended on "Edit User";
-    Rule 24; scenario 8 passes it)
+  - A17 (the grid's row still listing a role just ended by "Edit User" or
+    "Remove"; Rules 20, 24; scenario 8 passes it)
   - A18 (a role with an end date still to come left out of "Roles", a
     role not yet begun listed with its start date; Fields "Roles", "Start
     Date"; Rule 3a)
-  - A19 ("Remove User" on a user whose only role has not yet begun; Rule
-    15a)
-  - A20 (a role with an end date still to come that neither the list nor
-    the roles page can end; Rule 3a)
-  - A21 ("Merge user" on a second Site Administrator's row, the "Confirm"
-    dialog left spinning; Actors paragraph)
-  - A23 (the roles page's address typed with no number or an end that is
-    not a number, a blank page; Rule 8a)
+  - A19 ("Remove User" on a user with a role not yet begun, with or
+    without an end date; Rule 15a)
+  - A20 (a user's only role, with an end date still to come, that neither
+    the list nor the roles page can end, and that the older grid's
+    "Remove" ends; Rule 3a)
+  - A21 ("Merge user" on a second Site Administrator's row, or by a
+    manager whose role elsewhere has ended, the "Confirm" dialog left
+    spinning; Actors paragraphs)
+  - A23 (the roles page's address typed with 0, no number or an end that
+    is not a number, a blank page; Rule 8a)
+  - A24 (the emails lost while the mail server cannot be reached; Rule
+    9a)
+  - A25 (a merge taking the person out of their discussions; Rule 18;
+    scenario 9 passes it)
+  - A26 ("Email" on a disabled account's row; Rule 11)
+  - A27 ("Suggest" writing a username longer than 32 characters; Fields
+    "Username")
+  - A28 (a reviewer role's masthead box unticked at step 2 of "Add User";
+    Fields "Appear on Masthead")
+  - A29 (text dragged into the search box; Rule 6a)
+  - A30 (a merge dropping a role the chosen account once held; Rule 17)
+  - A31 (a password typed after a refused "OK" with "Generate Password"
+    ticked; Rule 23)
+  - A32 ("Edit" pressed by a Site Administrator with no role in the press
+    or preprint server; Actors row 2)
 - **No seed**:
   - a Site Administrator whose only role in the journal is Reader,
-    opening the list by its address (Actors row 1; ending the
-    administrator's manager role is a screen action no key makes)
-  - the merged account's uploaded files, recorded decisions, messages
-    in a discussion someone else opened and notifications, found on the
-    chosen account after a merge (Rule 17; no key makes a decision or a
-    reply in a discussion as a named account)
+    or with no role in it, opening the list by its address (Actors row 1;
+    ending the administrator's manager role is a screen action no key
+    makes)
+  - a mail server that accepts the connection and never answers (Rule 9a)
   - a site "Minimum password length (characters)" other than 6
     (Settings bullet 2; a site setting no key sets)
   - a second Site Administrator's row in the Site Administrator's "Merge
@@ -923,8 +1211,8 @@ Left out of the scenarios above, by reason:
   - "Edit User" opening "Change Password" unticked and clearing a flag
     already set (Fields "Change Password"; Rule 24; *Login & sessions*,
     its A10)
-  - a masthead change on a press or preprint server (Rule 8; A14;
-    *User invitations*, its OMP1)
+  - a masthead change on the user's roles page (Rule 8; *User
+    invitations*, its Rules 13, 13a)
   - an unsaved "Site Access Options" change lost on leaving the page
     (Rule 1; *Journal identity & about pages*, its Rule 5)
   - "Bulk Emails" ticked for the journal: the "Notify" tab (Settings
@@ -932,32 +1220,39 @@ Left out of the scenarios above, by reason:
 
 ## Findings register
 
-Verdicts are the author's judgment (claude, 2026-09-25), unreviewed unless
-an entry notes otherwise; the team settles them on spec review.
+Verdicts are the author's judgment (claude, 2026-09-25 and 2026-12-31),
+unreviewed unless an entry notes otherwise; the team settles them on spec
+review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
-| [A1](#a1) | "Disable User" and "Enable User" are offered on rows the manager may not administer, and refused only inside the window | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A2](#a2) | "Remove User" on the Site Administrator's row ends in "An unexpected error has occurred…" | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
+| [A1](#a1) | "Disable User" and "Enable User" are offered on rows the signed-in manager may not administer, and refused only inside the window; the older grid adds "Edit User" and "Remove" on another Site Administrator's row | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
+| [A2](#a2) | "Remove User" on a Site Administrator's row ends in "An unexpected error has occurred…" | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A4](#a4) | On a press or preprint server, the users search box suggests searching for "Journal editor", which finds nobody | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A6](#a6) | Users & Roles: the "Disable User" window names roles the user no longer holds | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A7](#a7) | Users & Roles: the reason typed when enabling a user is shown to them when disabled again | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A9](#a9) | Merging a section editor's account silently drops them from their sections instead of moving them | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A12](#a12) | Users & Roles: the ORCID and "disabled" icons after a user's name have no name for screen readers | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A14](#a14) | On a press or preprint server, a member's masthead change ends in an "Error" and emails nobody | 🐞 | medium · crash: server | issues (claude), 2026-10-02 — re-verified |
-| [A15](#a15) | Merging an account that opened a discussion fails without a message and leaves the account behind | 🐞 | high · crash: server | issues (claude), 2026-10-02 — re-verified |
 | [A16](#a16) | On "Add User", unticking "Generate Password" leaves "Notify User" greyed out, so no welcome email can be chosen | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A17](#a17) | The Settings wizard's "Users" grid still lists a role the Site Administrator just removed | 🐞 | low | issues (claude), 2026-11-17 — re-verified |
 | [A19](#a19) | "Remove User" keeps a role that starts on a later date, and removing the user again fails | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A21](#a21) | Site Administrator's "Merge user" on another Site Administrator hangs on "Confirm" with no message | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
-| [A22](#a22) | Pressing Tab in an open "More Actions" menu does nothing: the menu stays open | 🐞 | low | issues (claude), 2026-12-09 — re-verified |
-| [A23](#a23) | The roles page's address typed without the user's number, or with an end that is not a number, shows a blank page | 🐞 | minor · crash: server | — |
+| [A23](#a23) | The roles page's address typed with 0, without the user's number, or with an end that is not a number shows a blank page | 🐞 | minor · crash: server | — |
+| [A24](#a24) | With the mail server unreachable, "Email", "Add User" and a user's roles page say nothing of the email that did not leave | 🐞 | minor | — |
+| [A25](#a25) | Merging an account takes it out of the discussions it was part of, and the chosen account is not put in its place | 🐞 | minor | — |
+| [A26](#a26) | "Email" on a disabled user's row fails with "An unexpected error has occurred…" | 🐞 | user-visible · crash: server | — |
+| [A27](#a27) | On "Add User", "Suggest" writes a username longer than the window accepts when the family name is long | 🐞 | minor | — |
+| [A29](#a29) | Text dragged into the users search box stands there unsearched | 🐞 | minor | — |
+| [A30](#a30) | Merging an account into one that once held the same role drops that role | 🐞 | user-visible | — |
+| [A31](#a31) | On "Add User", a password typed after a refused "OK" is ignored while "Generate Password" stays ticked | 🐞 | minor | — |
 | [OPS1](#ops1) | On a French preprint server the "Roles" column prints raw codes for two roles | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A3](#a3) | A user removed from the journal stays in the list with no role | ❓ | minor | — |
 | [A8](#a8) | "Remove User" tells the user nothing, where "Remove Role" emails them | ❓ | minor | — |
-| [A10](#a10) | The Site Administrator's older grid offers "Disable User" and "Remove" on the administrator's own row | ❓ | latent | — |
+| [A10](#a10) | The Site Administrator's older grid offers "Disable User" and "Remove" on the administrator's own row; disabling locks them out at once | ❓ | user-visible | — |
 | [A18](#a18) | "Roles" leaves out a role that ends on a future date, which "Editorial Masthead" lists, and shows a role that starts on a future date as if held | ❓ | minor | — |
 | [A20](#a20) | A user whose only role ends on a future date cannot be removed from the list or the roles page before that date | ❓ | user-visible | — |
+| [A28](#a28) | At step 2 of "Add User", a reviewer role's "Appear on Masthead" box can be unticked, and the role is saved as appearing all the same | ❓ | minor | — |
+| [A32](#a32) | On a press or preprint server, a Site Administrator with no role there is offered "Edit" on the users list and refused the page it opens | ❓ | minor | — |
 
 ### All apps
 
@@ -971,17 +1266,25 @@ rows, but pressing "Disable User" there opens the window and then
 refuses with "You do not have sufficient permissions to administer this
 user…". The manager expects either the action to work or not to be
 offered.
-Basis: probe, 2026-10-02. <sup>f-a1</sup>
+A Site Administrator meets the same on another Site Administrator's row.
+There the older grid (Administration › "Hosted Journals" › the journal's
+arrow › "Settings wizard" › "Users") offers "Edit User" and "Remove"
+too, and refuses them as well: a Site Administrator is told that they
+"must either be site administrator, or administer all contexts that this
+user is enrolled in".
+Basis: probe, 2026-10-02 and 2026-12-31. <sup>f-a1</sup>
+Report: refresh owed — the 3.5 claim check of 2026-12-31 (OJS, OMP, OPS, two runs) drove two cases the report has from the code only: a Site Administrator's "Disable User" and "Enable User" on another Site Administrator's row of Users & Roles, refused in the window (`UserGridHandler::editDisableUser()`), and the same row of the Settings wizard's grid (`UserGridRow`), where "Remove" answers with a browser alert and leaves the question open, both buttons greyed; "Edit User", refused on that grid too, is not in the report (2026-12-31)
 
 <a id="a2"></a>
-**A2 — Removing the Site Administrator fails with an unexplained error** · 🐞 · low.
-A manager's list offers "Remove User" on the Site Administrator's row.
-"OK" in the "Remove" dialog brings an "Error" dialog, "An unexpected
-error has occurred. Please reload the page and try again.", and the
-administrator keeps every role. The manager expects the action to be
-absent, or a message saying why it cannot be done; reloading changes
-nothing.
-Basis: probe, 2026-10-02. <sup>f-a2</sup>
+**A2 — Removing a Site Administrator fails with an unexplained error** · 🐞 · low.
+The "Users" list offers "Remove User" on a Site Administrator's row to
+every other manager, a second Site Administrator included. "OK" in the
+"Remove" dialog brings an "Error" dialog, "An unexpected error has
+occurred. Please reload the page and try again.", and the administrator
+keeps every role. The manager expects the action to be absent, or a
+message saying why it cannot be done; reloading changes nothing.
+Basis: probe, 2026-10-02 and 2026-12-31. <sup>f-a2</sup>
+Report: refresh owed — the 3.5 claim check of 2026-12-31 (OJS, OMP, OPS, two runs) drove a case the report's Reach has from the code only: a Site Administrator's "Remove User" on another Site Administrator's row of Users & Roles, which ends in the same "Error" dialog with every role kept (`UserGridHandler::removeUser()`); the Who names the manager-level roles alone. The steps and the cause stand (2026-12-31)
 
 <a id="a3"></a>
 **A3 — A removed user stays listed with no role** · ❓ · minor.
@@ -1004,9 +1307,8 @@ Roles › "Users" reads "Enter a user's name, role (e.g Journal editor),
 or affiliation". Neither has a role of that name: a press's editor is
 the "Press editor", and a preprint server's editorial role is the
 "Moderator". A manager who types the example gets an empty list,
-"Current Users (0)". The wrong example shows in English and, read in the
-code, in French (France), on both presses and preprint servers. Basis:
-probe, 2026-10-02. <sup>f-a4</sup>
+"Current Users (0)". The wrong example shows in English. Basis: probe,
+2026-10-02. <sup>f-a4</sup>
 
 <a id="a6"></a>
 **A6 — Users & Roles: the "Disable User" window names roles the user no longer holds** · 🐞 · low.
@@ -1036,8 +1338,9 @@ So a note meant for the journal's own record ("Appeal accepted") can
 reach the user as the reason they were shut out. It needs an account
 that is disabled, enabled and disabled again. The older users grid
 (Administration › "Hosted Journals" › the journal's arrow › "Settings
-wizard" › "Users") opens the same windows. Basis: probe, 2026-10-02.
-<sup>f-a7</sup>
+wizard" › "Users") keeps the reason the same way. Basis: probe,
+2026-10-02. <sup>f-a7</sup>
+Report: refresh owed — the 3.5 claim check of 2026-12-31 (OJS, OMP, OPS, two runs) saw the older grid open its windows under the plain titles "Disable User" and "Enable", with no name and no "Current Roles" line, where the Summary says it "opens the same windows"; the reason is kept the same way (`UserDisableForm`), and the steps and the cause stand (2026-12-31)
 
 <a id="a8"></a>
 **A8 — Removal from the journal sends no word** · ❓ · minor.
@@ -1060,19 +1363,28 @@ editor's box is gone and the chosen account's box stays unticked. New
 submissions to the section are no longer assigned to the person. A
 section that had no other editor assigns nobody, and its new submissions
 wait under the managers' "Needs editor" view until a manager assigns an
-editor by hand. Nothing says why; a manager who looks can tick the
-chosen account in the section's "Edit" window. The same happens to an
-editor assigned to a category. Basis: probe, 2026-10-02. <sup>f-a9</sup>
+editor by hand; on a preprint server, which has no such view, they stand
+in "Active submissions" like any other. Nothing says why; a manager who
+looks can tick the chosen account in the section's "Edit" window. The
+same happens to an editor assigned to a category. Basis: probe,
+2026-12-31. <sup>f-a9</sup>
+Report: refresh owed — the 3.5 claim check of 2026-12-31 (OJS, OMP, OPS, two runs) saw that a preprint server has no "Needs editor" view: a new preprint nobody is assigned to stands in "Active submissions" with nothing marking it, where the Summary and the Impact name "Needs editor" for every app. It also drove what the Reach has from the code: the next submission assigned to nobody (`SubEditorsDAO::assignEditors()`) and a category's editor dropped the same way; the cause (`Repository::mergeUsers()`) stands (2026-12-31)
 
 <a id="a10"></a>
-**A10 — The administrator can disable their own account** · ❓ · latent.
+**A10 — The administrator can disable their own account** · ❓ · user-visible.
 On the Settings wizard's "Users" tab the Site Administrator's own row
 offers "Disable User" and "Remove", which the Users & Roles list never
-offers on the signed-in user's own row. Disabling there would lock the
-administrator out at their next sign-in.
+offers on the signed-in user's own row. Disabling there takes effect at
+once: a browser message box reads "The current role does not have access
+to this operation.", the next page is the Login page, and signing in is
+refused with "Your account has been disabled for the following reason:
+{reason}". Another Site Administrator cannot undo it: "Enable" on this
+grid and "Enable User" on Users & Roles both open a window that refuses
+[A1](#a1). "Remove" on the own row ends the administrator's roles in that
+journal and leaves them signed in.
 Question: should the older grid hide both on the administrator's own row,
 as the list does? Lean: yes.
-Basis: probe. <sup>f-a10</sup>
+Basis: probe, 2026-12-31. <sup>f-a10</sup>
 
 <a id="a12"></a>
 **A12 — Users & Roles: the ORCID and "disabled" icons after a user's name have no name for screen readers** · 🐞 · low.
@@ -1087,44 +1399,6 @@ where other rows offer "Disable User". The ORCID icon shows for any
 ORCID iD stored on the account, verified or not. Basis: probe,
 2026-10-02. <sup>f-a12</sup>
 
-<a id="a14"></a>
-**A14 — On a press or preprint server, a member's masthead change ends in an "Error" and emails nobody** · 🐞 · medium · crash: server.
-On a press or preprint server, the app fails on the server when a
-manager changes a member's "Appear on the masthead" select. After
-"Confirm" an "Error" dialog shows a developer's message ("Email template
-USER_ROLE_MASTHEAD_UPDATE not found. The migration script
-I11800_AddUserRoleMastheadUpdateEmail needs to be run."), and the member
-gets no email, although the confirmation promised "The user will be
-notified of this change." The change itself is saved. It happens on the
-user's roles page (Users & Roles, a user's "Edit") and on "Invite to a
-role" for an existing member, for every role that offers the select. On
-a press the email's text cannot be read or changed either: its "Edit" in
-Manage Emails leaves the page behind a spinner. The manager can tell the
-member through the users list's "Email"; running the migration the
-message names does not help. Presses and preprint servers installed from
-`main` have no template for this email, and so do those upgraded to it
-from 3.4 or from a 3.5 release before 3.5.0-4. The same fault as
-[OMP1](U06-user-invitations.md#omp1) in *User invitations*. Basis:
-probe, 2026-10-02. <sup>f-a14</sup>
-
-<a id="a15"></a>
-**A15 — Merging an account that opened a discussion fails without a message and leaves the account behind** · 🐞 · high · crash: server.
-A manager merges an account that once opened a discussion on a
-submission into another account (the chosen account). After "OK" in the
-"Confirm" dialog nothing seems to happen: the dialog and the "Merge
-user" window stay open and no message appears, because the app failed on
-the server partway through the merge. By then the merged account's roles
-and its assignments on submissions have moved to the chosen account, but
-the merged account is not deleted. It holds no role, no longer shows in
-Users & Roles, and still signs in with its old username and password.
-The discussion still names it as its creator. A second merge, which only
-the Site Administrator can start once the account has left Users &
-Roles, fails the same way. On `main` such accounts are common: recording
-a recommendation opens a discussion in the editor's name, and an
-author's "Comments for the Editor" become a discussion opened by that
-author. Released versions are not affected. Basis: probe, 2026-10-02.
-<sup>f-a15</sup>
-
 <a id="a16"></a>
 **A16 — On "Add User", unticking "Generate Password" leaves "Notify User" greyed out, so no welcome email can be chosen** · 🐞 · low.
 On "Add User", ticking "Generate Password" fills and locks the password
@@ -1133,7 +1407,7 @@ opens the password boxes, but "Notify User" stays greyed out and
 unticked. The welcome email with the username and password cannot be
 chosen for a password typed by hand, and the account is created without
 it. It happens only to someone who ticks "Generate Password" and then
-changes their mind. On `main` and 3.5 the window belongs to the Site
+changes their mind. The window belongs to the Site
 Administrator's Settings wizard. A manager's Settings › Users & Roles
 adds people by "Invite to a role" and does not have this window. Basis:
 probe, 2026-10-02. <sup>f-a16</sup>
@@ -1142,15 +1416,18 @@ probe, 2026-10-02. <sup>f-a16</sup>
 **A17 — The Settings wizard's "Users" grid still lists a role the Site Administrator just removed** · 🐞 · low.
 On the "Users" tab of a journal's, press's or server's Settings wizard
 (Administration), the Site Administrator unticks a role on a user's
-"Edit User" and presses "OK". "User edited." shows, but the user's
-refreshed row can still list the removed role beside the others.
+"Edit User" and presses "OK", or presses "Remove" and "OK". The change
+goes through, but the user's refreshed row can still list the role just
+ended (after "Remove" the row no longer offers "Remove" all the same).
 Settings › Users & Roles, the users list managers work in every day,
 is not affected.
 Nothing is stored wrong: the role has ended, "Edit User" shows it
-unticked, and the row reads right after a reload. The row is wrong
-only when the grid's refresh comes in the same second as the save,
-which happened in five of seven tries.
-Basis: probe, 2026-11-17. <sup>f-a17</sup>
+unticked, and the row reads right after a reload or a new search. The
+row is wrong only when the grid's refresh comes in the same second as
+the save, and then every time (24 of 24 tries); when it came later, never
+(48 tries).
+Basis: probe, 2026-12-31. <sup>f-a17</sup>
+Report: refresh owed — the 3.5 claim check of 2026-12-31 (OJS, OMP, OPS; 72 saves) saw "Remove" on the grid leave the same stale row as "Edit User", where the title, Summary, Who and Steps name "Edit User" alone; a new "Search" put the row right, where the Way round has the reload only; and the row was wrong in all 24 saves whose refresh came in the second stamped as `date_end` and in none of the other 48, where the Summary has "five of seven tries". The cause (`UserUserGroup::scopeWithActiveAndActiveInFuture()`, `Repo::userGroup()->endAssignments()`) stands (2026-12-31)
 
 <a id="a18"></a>
 **A18 — "Roles" goes by the end date, not by whether the role is held today** · ❓ · minor.
@@ -1176,23 +1453,38 @@ still to begin stays; the row keeps listing it and still offers "Remove
 User". "OK" in the "Remove" dialog then brings an "Error" dialog, "An
 unexpected error has occurred. Please reload the page and try again.",
 and the role stays, after a reload too. Once the invitation is accepted,
-no screen can withdraw the role. On its start date the user holds the
-role the manager tried to take away. Basis: probe, 2026-10-02.
-<sup>f-a19</sup>
+no screen can withdraw the role. On the user's roles page, "Remove Role"
+on it answers "You cannot remove the role. At least one role must be
+assigned to the user." when it is the only one, and beside a current role
+ends in an "Error" window, "The requested resource was not found." In the
+Settings wizard's "Users" tab the role's box on "Edit User" stands
+unticked and "OK" leaves the role as it was; a user with no other role
+has no "Remove" there. On its start date the user holds the role the
+manager tried to take away.
+On a journal or a press a later role can have an end date too (a Users
+XML import). It stays the same way, but the row then names no role and
+offers no "Remove User", so the list shows the user as removed. The
+user's roles page still lists the role with its dates.
+Basis: probe, 2026-12-31. <sup>f-a19</sup>
+Report: refresh owed — the 3.5 claim check of 2026-12-31 (OJS, OMP, OPS, two runs) saw the roles page's "Remove Role" on the later role, beside a current one, end in an "Error" window, "The requested resource was not found.", where the Impact's Way round says the request "fails silently (404)"; and it drove the Settings wizard's "Users" grid, which the report does not name: the role's box on "Edit User" is unticked, "OK" leaves the role as it was, and a user with no other role has no "Remove" (`UserGridRow`). On OJS and OMP it also saw a later role that has an end date too (a Users XML import) stay after "Remove User" while the row named no role and offered no "Remove User", where the Impact rests its medium on the row still listing the role. The cause (`Repository::endAssignments()`, `UserGridHandler::removeUser()`) stands (2026-12-31)
 
 <a id="a20"></a>
-**A20 — A role ending on a future date cannot be ended early** · ❓ · user-visible.
+**A20 — A user whose only role ends on a future date cannot be removed early** · ❓ · user-visible.
 On a journal or a press, a user whose only role here ends on a future
 date (a Users XML import) holds it and is listed on "Editorial Masthead",
 but their row offers no "Remove User", and their roles page shows the
 role with its End Date and "User Removed From Role" in place of "Remove
 Role". A manager who wants the person off the journal before that date
 finds no way to do it on either screen, and the roles page says the
-person was already removed.
+person was already removed. Only the Site Administrator can end the role,
+with "Remove" on the user's row in the Settings wizard's "Users" tab: it
+then ends that day and the person leaves "Editorial Masthead". A user who
+also holds a role with no end date is not affected: "Remove User" is
+offered and ends both.
 Question: should a role with a future end date count as current for
 "Remove User" and the roles page? Lean: yes, as "Editorial Masthead"
 already treats it.
-Basis: probe. <sup>f-a20</sup>
+Basis: probe, 2026-12-31. <sup>f-a20</sup>
 
 <a id="a21"></a>
 **A21 — Site Administrator's "Merge user" on another Site Administrator hangs on "Confirm" with no message** · 🐞 · low.
@@ -1200,46 +1492,147 @@ On an install with two Site Administrators, one of them opens Settings ›
 Users & Roles › "Users" of a journal where the other holds a role. The
 "…" menu on the other administrator's row offers "Merge user", and the
 "Merge user" window opens. After "Merge into this User" on another row
-and "OK" in the "Confirm" dialog, that dialog stays open with "OK",
-"Cancel" and a spinner that keeps turning. No message appears, the
-"Merge user" window stays open behind it, and after a reload the account
-is still there, unmerged. The administrator expects either the merge or
-a message saying it cannot be done, or no "Merge user" on that row. No
-one may merge a Site Administrator's account, and the app refuses it.
-The same row also offers "Login As", which ends on a page saying "Sorry,
-you do not have administrative rights over this user." Both offers come
-from the same wrong permission flags and go with one fix. Merging
-ordinary accounts is not affected and still works. It needs a second
-Site Administrator. Released 3.5 sites meet it from 3.5.0-2 on (3.5.0-2
-to 3.5.0-5); 3.5.0-1 offered neither action on that row.
-Basis: probe, 2026-10-21. <sup>f-a21</sup>
-
-<a id="a22"></a>
-**A22 — Pressing Tab in an open "More Actions" menu does nothing: the menu stays open** · 🐞 · low.
-A keyboard user opens a row's "…" ("More Actions") menu and then
-presses Tab to move on. Nothing happens: the menu stays open and the
-focus stays on its first item, "Edit". Shift+Tab does the same.
-
-Escape closes the menu and puts the focus back on its button, so the
-user can get out. The change that brought this was an accessibility fix
-for these menus.
-
-Only the development version (the coming 3.6) has it; no released
-version does, so it can be fixed before it reaches a site.
-Since: 2026-10-27 (pkp/ui-library#1006, for pkp/pkp-lib#12647) · Basis: probe, 2026-12-09. <sup>f-a22</sup>
+and "OK" in the "Confirm" dialog, that dialog stays open with a spinner
+that keeps turning, and "OK" and "Cancel" greyed: neither can be pressed.
+No message appears. Escape closes the dialog and leaves the "Merge user"
+window open, and after a reload the account is still there, unmerged.
+The administrator expects either the merge or a message saying it cannot
+be done, or no "Merge user" on that row. No one may merge a Site
+Administrator's account, and the app refuses it. The same row also offers
+"Login As", which ends on a page saying "Sorry, you do not have
+administrative rights over this user." Both offers come from the same
+wrong permission flags and go with one fix. Merging ordinary accounts is
+not affected and still works.
+It needs a second Site Administrator, or a manager whose own
+manager-level role in another journal has ended: the rows of people
+active in that journal bring that manager the same dialog and the same
+"Login As" page. Released 3.5 sites meet it from 3.5.0-2 on (3.5.0-2 to
+3.5.0-5); 3.5.0-1 offered neither action on another Site Administrator's
+row.
+Basis: probe, 2026-12-31. <sup>f-a21</sup>
+Report: refresh owed — the 3.5 claim check of 2026-12-31 (OJS, OMP, OPS, two runs) saw "OK" and "Cancel" both greyed in the stuck "Confirm" dialog, where the Impact's Way round is ""Cancel" closes the "Confirm" dialog": Escape is the way out. It also saw a second person meet both offers and both refusals, a manager whose own manager-level role in another journal has ended, on the row of someone active there (`Repository::permissionMapForManager()` counts ended roles, `Validation::getAdministrationLevel()` does not), where the Who names a second Site Administrator alone (2026-12-31)
 
 <a id="a23"></a>
 **A23 — The roles page's address typed without the user's number shows a blank page** · 🐞 · minor · crash: server.
 A manager who types the address of a user's roles page,
 `{journal}/management/settings/user/{user id}` (the page a row's "Edit"
 opens), with nothing after `user`, with or without the closing slash,
-gets a blank page: the app fails on the server. An end that is not a
-number, such as `…/settings/user/abc`, gives the same blank page. A
-number no account has shows a page reading only "404 Not Found", which
-the manager expects in both cases. Only an address typed or pasted by
-hand reaches the blank page: "Edit" always opens the address with the
-number.
-Basis: probe, 2026-12-09. <sup>f-a23</sup>
+gets a blank page: the app fails on the server. So do 0 in place of the
+number and an end that does not read as a number, such as
+`…/settings/user/abc` or letters typed after the right number. A number
+no account has shows a page reading only "404 Not Found", which the
+manager expects in every case. Only an address typed or pasted by hand
+reaches the blank page: "Edit" always opens the address with the number.
+Basis: probe, 2026-12-31. <sup>f-a23</sup>
+
+<a id="a24"></a>
+**A24 — With the mail server unreachable, "Email", "Add User" and a user's roles page say nothing of the email that did not leave** · 🐞 · minor.
+A manager presses "Send Email" in a user's "Email" window while the mail
+server cannot be reached. The window closes as after a good send, no email
+leaves, and no message says so, although the app has one for it: "There
+was a problem sending an email message. Please try again later, or contact
+your system administrator." The same happens to the welcome email of the
+Site Administrator's "Add User": the account is created, and the new user
+never receives the username and password, a generated password included,
+which no screen shows. The two emails of a user's roles page, for "Remove
+Role" and for a masthead change, are lost the same way. The same fault on
+another screen: [Stage participants](U35-stage-participants.md#a22), its
+A22.
+Basis: probe, 2026-12-31. <sup>f-a24</sup>
+
+<a id="a25"></a>
+**A25 — Merging an account takes it out of its discussions, and the chosen account is not put in its place** · 🐞 · minor.
+A manager merges an account that takes part in a discussion on a
+submission. The discussion's list of participants loses the merged account
+and does not gain the chosen one, although the account's messages there now
+carry the chosen account's name. New replies are not emailed to the
+person, and where only a discussion's participants see it, an Author for
+instance, it is gone from their list. The merged account's notice of the
+discussion ("{editor} started a discussion: …") does move to the chosen
+account's "Tasks"; pressed, it opens the submission, where the discussion
+is not listed. A manager can add the chosen account again with the
+discussion's "Edit".
+Basis: probe, 2026-12-31. <sup>f-a25</sup>
+
+<a id="a26"></a>
+**A26 — "Email" on a disabled user's row fails** · 🐞 · user-visible · crash: server.
+A manager presses "Email" on the row of a user whose account is disabled,
+to tell them why, for instance. The list offers it as on any other row,
+but the app fails on the server: the "Email" window opens empty under an
+"Error" window, "An unexpected error has occurred. Please reload the page
+and try again." Reloading changes nothing, and nobody, the Site
+Administrator included, can email the person from the list. The way round
+is to enable the account first.
+Basis: probe, 2026-12-31. <sup>f-a26</sup>
+
+<a id="a27"></a>
+**A27 — "Suggest" writes a username that is too long** · 🐞 · minor.
+On "Add User" the Site Administrator types a family name of 32 letters or
+more and presses "Suggest". The "Username" box fills with 33 characters or
+more, although it takes no more than 32 by typing. "OK" then sends nothing
+and shows "Please enter no more than 32 characters." under the box, and
+the Site Administrator has to shorten the name by hand. "Suggest" is
+expected to write a name the window accepts.
+Basis: probe, 2026-12-31. <sup>f-a27</sup>
+
+<a id="a28"></a>
+**A28 — An unticked reviewer masthead box at step 2 of "Add User" is ignored** · ❓ · minor.
+On a journal or a press, the Site Administrator gives a new user a
+reviewer role at step 2 of "Add User" and unticks its "Appear on
+Masthead" box. "Save" says nothing, and the role is saved as appearing on
+the masthead; "Edit User" then shows the box ticked and locked. For any
+other role ticked with its box, the choice is kept.
+Question: should step 2 lock the reviewer roles' boxes, as "Edit User"
+does? Lean: yes, so that the window offers only what it saves.
+Basis: probe, 2026-12-31. <sup>f-a28</sup>
+
+<a id="a29"></a>
+**A29 — Text dragged into the users search box is not searched** · 🐞 · minor.
+A manager drags a name into the search box of "Current Users". The box
+reads the name, but the list keeps every account, the heading counts them
+all and no × shows, until any key is pressed in the box. The manager
+expects the list to narrow as it does for typed text, and can take the
+full list for the answer.
+Basis: probe, 2026-12-31. <sup>f-a29</sup>
+
+<a id="a30"></a>
+**A30 — A merge drops a role the chosen account once held** · 🐞 · user-visible.
+A manager merges a section editor's account (a press's series editor, a
+preprint server's moderator) into an account whose own Section Editor role
+in the journal ended earlier. The merge keeps the ended role and drops the
+current one: the chosen account's roles page shows the role once, with its
+old dates and "User Removed From Role", and the list does not name it
+under "Roles". Nothing says so. The person is still named under the
+submission's "Participants", but the Dashboard and that submission answer
+them "The current role does not have access to this operation." The other
+way round, a role ended on the merged account and current on the chosen
+one, nothing is lost.
+Basis: probe, 2026-12-31. <sup>f-a30</sup>
+
+<a id="a31"></a>
+**A31 — On "Add User", a password typed after a refusal is ignored while "Generate Password" is ticked** · 🐞 · minor.
+The Site Administrator ticks "Generate Password" on "Add User" and "OK"
+is refused, for a username already taken for instance. The two password
+boxes, locked until then, open again with the stars still in them, while
+"Generate Password" stays ticked. A password typed there is not used, and
+nothing says so: the account gets a random password, the welcome email
+carries that one, and signing in with the typed one is refused.
+Basis: probe, 2026-12-31. <sup>f-a31</sup>
+
+<a id="a32"></a>
+**A32 — A Site Administrator with no role in a press or preprint server is offered an "Edit" that is refused** · ❓ · minor.
+On a press or a preprint server where they hold no role, a Site
+Administrator can open Users & Roles only at the address
+`{journal}/management/access`. The list there offers "Edit" on another
+user's row, but pressing it leads to a page reading "The current role does
+not have access to this operation." On a journal the same press opens the
+user's roles page.
+Question: should the roles page open for this administrator on a press and
+a preprint server too? Lean: yes, as on a journal; it goes with the
+refusal of the other Settings pages there (see
+[Journal identity & about pages](U07-journal-identity-and-about-pages.md#a1),
+its A1).
+Basis: probe, 2026-12-31. <sup>f-a32</sup>
 
 ### OPS
 
@@ -1254,24 +1647,41 @@ Basis: probe, 2026-10-01. <sup>f-ops1</sup>
 ### Retired
 
 <a id="a5"></a>
-**A5 — Users & Roles: screen readers announce every user row's "…" button as "##userAccess.management.options##"** · ✅ · retired. Fixed upstream (pkp/ui-library#1065).
+**A5 — Users & Roles: screen readers announce every user row's "…" button as "##userAccess.management.options##"** · ✅ · retired. Fixed upstream (pkp/ui-library#1064).
 
 <a id="a11"></a>
 **A11 — In French (Canada), the Users & Roles "Users" tab and the role invitation pages show codes instead of labels** · ✅ · retired. Overturned: a missing translation is no finding.
 
 <a id="a13"></a>
-**A13 — The older lists show no role for the Site Administrator** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13552).
+**A13 — The older lists show no role for the Site Administrator** · ✅ · retired. Fixed upstream (pkp/pkp-lib#13554).
+
+<a id="a14"></a>
+**A14 — On a press or preprint server, a member's masthead change ends in an "Error" and emails nobody** · ✅ · retired. Not on this version.
+
+<a id="a15"></a>
+**A15 — Merging an account that opened a discussion fails without a message and leaves the account behind** · ✅ · retired. Not on this version.
+
+<a id="a22"></a>
+**A22 — Pressing Tab in an open "More Actions" menu does nothing: the menu stays open** · ✅ · retired. Not on this version.
 
 ---
 
 <a id="footnotes"></a>
 ## Footnotes — mechanism & evidence
 
-Code read 2026-09-25 at the checkouts' tips (ojs `71bb244152`, omp
-`187f0f40d2`, ops `61cd158ce3`, one lib/pkp `76a315591b` and ui-library
-`03d1cee2` in all three). The body was live-probed on 2026-09-25 on OJS,
-OMP and OPS; each note names the rules its probe settled, and the two
-claims still read only in the code say so in their notes (v, w).
+Code in these notes is read on `stable-3_5_0` on 2026-12-31: OJS
+`1838d13871`, OMP `079b6c4f8` and OPS `807f78b9f5`, each with lib/pkp
+`8b5600c3fc`; lib/ui-library `0f33b2fc` (OJS, OMP) and `71c96fb7` (OPS),
+which differ in nothing these notes cite. On that day every row, rule and
+register entry was driven on this version at those commits, on OJS, OMP
+and OPS, each part in two runs; what was not driven says so in its note.
+The kept scripts are
+`lines/stable-3_5_0/shared/playwright/checks/U53-stable-3_5_0/K1/k1.js`
+to `K5/k5.js`. A probe or test run dated before 2026-12-31 was made on the
+apps' development line, unless its note names `stable-3_5_0`; it is kept
+where the code it passed through reads the same here. The walks of the
+issue reports of 2026-10-02, and later ones, cited under the findings were
+made on `stable-3_5_0` too, at the commits each report names.
 
 <a id="fn-n"></a>
 **n** — Reach. The Vue list's `canLoginAs` / `canMergeUsers` come from
@@ -1290,10 +1700,9 @@ the target sits in a context where the manager holds an active manager
 role, `PARTIAL` when the target also has roles elsewhere and the current
 context is managed, `PROHIBITED` otherwise. Manager-level = any group with
 `ROLE_ID_MANAGER` (OJS/OMP registry `userGroups.xml`: manager, editor,
-productionEditor, all `permitSettings="true"`; OPS: manager only). Code
-read 2026-09-25, checkouts ojs `71bb244152`, omp `187f0f40d2`, ops
-`61cd158ce3`, one lib/pkp `76a315591b` and ui-library `03d1cee2` in all
-three (identical submodule pointers: the whole feature is shared code).
+productionEditor, all `permitSettings="true"`; OPS: manager only). The
+whole feature is shared lib/pkp and ui-library code, one lib/pkp commit in
+the three apps (above).
 Live-probed 2026-09-25 (Actors paragraph; Rule 7), all three apps, as the
 Journal Manager of the seeded and of scratch journals, their Editor and
 Production Editor (OJS, OMP) and the Site Administrator: a user whose
@@ -1324,8 +1733,9 @@ Author's row, "Confirm" then "OK": the request answered 200
 `{"status":false}`; "Confirm" stayed open with "OK", "Cancel" and its
 spinner still turning 2.5 s later, the pressed link greyed; no page
 notice and no browser dialog; the window stayed open, and the account
-was still listed after a reload. "Login As" was not pressed: that half
-is still read from the code only.
+was still listed after a reload. "Merge user" was walked again on
+2026-10-21 for the issue report of A21, `stable-3_5_0` included.
+Live-probed 2026-12-31 on `stable-3_5_0`: note td21.
 
 <a id="fn-a"></a>
 **a** — Page: `ManagementHandler::settings()` maps `access` to
@@ -1368,7 +1778,7 @@ address the side menu's "Users & Roles" carries, and at
 to `ROLE_ID_SITE_ADMIN` alone, so `admin` (holding the journal's manager role) opened the list at
 both addresses. `sectioneditor.ana`, `reader.rosa` and a scratch Section
 Editor got the access-denied page at both and had no "Users & Roles" in
-the side menu.
+the side menu. The Site Administrator without a manager role: note td1.
 
 <a id="fn-td1"></a>
 **td1** — Live-probed 2026-09-25 (Actors row 1), all three apps, on a
@@ -1386,6 +1796,27 @@ the same page under the same dialog. On all three the dashboard address
 showed the reader's pages with no editorial side menu. The dialog comes
 from the side menu's `GET …/api/v1/_submissions/viewsCount` answering 401;
 every Users & Roles request answered 200.
+Live-probed 2026-12-31 on `stable-3_5_0`, all three apps, two runs, the
+same administrator with Reader alone. OJS: "Journal", "Website",
+"Workflow" and "Distribution" under "Settings" opened, each under the
+"Error" dialog. OMP, OPS, from the page at the short address: "Press"
+("Server"), "Website", "Workflow", "Distribution" and "Users & Roles" all
+led to the access-denied page. "Administration" worked on all three. An
+administrator with no role in the journal: OJS opened
+`{journal}/management/settings/access` with no dialog; OMP and OPS
+answered the access-denied page.
+Live-probed 2026-12-31 on `stable-3_5_0` again (Actors rows 1, 2; A32),
+all three apps, two runs, as an administrator who never had a role in the
+journal and as `admin` once their manager role there was ended with the
+older grid's "Remove"; both read the same. OJS opened the page at both
+addresses, OMP and OPS at `{context}/management/access` alone: no dialog,
+no side menu, the tabs "Users", "Roles", "Site Access Options" and "ORCID"
+opening with no dialog, and another user's row offering "Edit", "Email",
+"Login As", "Remove User", "Disable User" and "Merge user". "Edit" opened
+the user's roles page on OJS; note f-a32 has OMP and OPS. The menu's other
+actions were read there, not pressed. With the manager role `admin` had
+the side menu and no dialog. "Edit" from the short address with Reader
+alone was not driven.
 
 <a id="fn-e"></a>
 **e** — Store: `UserAccessManagerStore::editUser()` redirects to
@@ -1400,7 +1831,7 @@ you sure you want to remove this role? The user will lose access and
 permissions associated with it." and took effect at once, the user
 receiving "You have been removed from a role"; a masthead change asked
 "Confirm masthead visibility change" and on OJS sent "Your journal
-masthead visibility has been updated" (OMP and OPS: note f-a14); "Add
+masthead visibility has been updated" (OMP and OPS: note td18); "Add
 Another Role" › "Save And Continue" › "Invite user to the role" showed
 "Invitation Sent", and the user received "You are invited to new roles".
 Re-walked 2026-12-09 (Rules 8, 8a), all three apps on `main` (lib/pkp
@@ -1411,6 +1842,8 @@ on publicknowledge and as the scratch manager,
 `…/management/settings/user/999999` answered 404 with a page reading
 "404 Not Found" (`createHandle()` throws `NotFoundHttpException` for an
 id no account has); the address with no id or with `abc` is note f-a23.
+Live-probed 2026-12-31 on `stable-3_5_0` (Rule 8; Actors row 2), all
+three apps, two runs: note td18.
 
 <a id="fn-f"></a>
 **f** — Menu `email.email` "Email" →
@@ -1429,18 +1862,25 @@ included (its "To" the manager's own name and address); "Send Email"
 delivered one message from the manager's name and address to the account,
 subject and text exactly as typed, and closed the window with no notice on
 the page; "Cancel" sent nothing (a control email sent afterwards arrived
-alone).
+alone). Live-probed 2026-12-31 on `stable-3_5_0`: the same for the Site
+Administrator, the Journal Manager, the Editor and the Production Editor;
+no Cc and no Reply-To. A disabled account's row: note f-a26.
 
 <a id="fn-td4"></a>
-**td4** — Live-probed 2026-09-25 (Fields, the "Email" window), all three
-apps: with "Subject" empty and Hello in "Body", "Send Email" sent no
-request and showed "This field is required." under "Subject"; with
-"Subject" Hello and "Body" empty the request went and the window showed
-the notice "Please provide the email body text." at its top, nothing under
-the field, the window staying open. The mail catcher held nothing from
-either. Code: `UserEmailForm` checks `email.subjectRequired` and
-`email.bodyRequired`; the empty "Subject" is caught first by the form's
-own client validation (`validator.filled`).
+**td4** — Live-probed 2026-12-31 on `stable-3_5_0` (Fields, the "Email"
+window), all three apps, two runs: with "Subject" empty and a text in
+"Body", "Send Email" sent no request, opened no message box and showed
+"This field is required." under "Subject". With a "Subject" and "Body"
+empty the request went, a browser alert read "This field is required.",
+and the notice "Please provide the email body text." stood at the top
+right of the page, gone within ten seconds, with nothing under the field
+and the window open; the same at 800×600, 1280×720, 1280×900 and
+1280×1400. The mail catcher held nothing from either. Code:
+`UserEmailForm` checks `email.subjectRequired` and `email.bodyRequired`;
+the empty "Subject" is caught first by the form's own client validation.
+`UserGridHandler::sendEmail()` answers the empty "Body" with
+`JSONMessage(false, validator.filled)`, which `Handler.js` hands to
+`alert()`.
 
 <a id="fn-g"></a>
 **g** — Menu `grid.user.disable` "Disable User" / `grid.user.enable`
@@ -1453,9 +1893,9 @@ own client validation (`validator.filled`).
 (`userDisableForm.tpl`: `grid.user.disableReason` "Reason for disabling
 user" + `grid.user.disableReasonDescription`; default buttons "OK" /
 "Cancel", `FormBuilderVocabulary` `common.ok`).
-`UserDisableForm::execute()` sets `disabled` and `disabledReason`, writes
-the audit log, and calls `invalidateOtherSessions()` for the disabled
-user. The name cell (`UserAccessManagerCellName.vue`) shows the `Orcid`
+`UserDisableForm::execute()` sets `disabled` and `disabledReason`, and
+calls `invalidateOtherSessions()` for the disabled user. The name cell
+(`UserAccessManagerCellName.vue`) shows the `Orcid`
 icon when `user.orcid` is set and the `DisableUser` icon (`text-negative`)
 when `user.disabled`. The list requests `status: 'all'`, so disabled
 accounts stay listed. The scenario key `users[].disabled` disables the
@@ -1471,7 +1911,8 @@ or "Your account has been disabled for the following reason: Test".
 box came back empty. The disabled user's roles page read "The user is
 currently disabled. … Please enable the user first to invite them to a
 role." with "Add Another Role" inactive; the row kept its roles, and
-"Edit", "Email" and "Merge user" were still offered.
+"Edit", "Email" and "Merge user" were still offered; what "Email" does
+there is note f-a26.
 
 <a id="fn-td5"></a>
 **td5** — Live-probed 2026-09-25 (Rule 11), all three apps: a throwaway
@@ -1518,7 +1959,12 @@ not-own-row only (`useUserAccessManagerConfig::getItemActions()`), while
 `UserGridHandler::editDisableUser()` and `disableUser()` answer
 `JSONMessage(false, __('grid.user.cannotAdminister'))` unless
 `getAdministrationLevel()`, which counts current roles only (note n), is
-`FULL`.
+`FULL`. Live-probed 2026-12-31 on `stable-3_5_0`, all three apps, two
+runs: the same as every manager-level role; and as the Site Administrator
+on another Site Administrator's row, "Disable User" and, once disabled,
+"Enable User" opened "Disable {full name}" ("Enable {full name}") with
+"Current Roles : Journal manager" ("Press manager", "Preprint Server
+manager") and the same sentence, no reason box and no "OK".
 
 <a id="fn-c"></a>
 **c** — Menu `grid.user.remove` "Remove User", offered when not own row
@@ -1529,9 +1975,10 @@ journal?…within this journal.", OMP "press", OPS "server"), "OK" /
 "Cancel"; "OK" posts to `UserGridHandler::removeUser()` with the form
 token. `removeUser()` refuses `ADMINISTRATION_PROHIBITED` (with the
 context, so `PARTIAL` passes), answers `grid.user.userNoRoles` "This user
-does not have any roles." when nothing is active, else sets `date_end` now
-on every active `user_user_groups` row of this context in one query (no
-model events, no mail) and logs `USER_CONTEXT_REMOVED` to the audit log.
+does not have any roles." when nothing is active, else
+`Repo::userGroup()->endAssignments()` sets `date_end` now on every active
+`user_user_groups` row of this context in one query (no model events, no
+mail).
 The list keeps the user because the Users API collector's context filter
 counts ended assignments when `status` is `all`
 (`Collector::buildUserGroupFilter()`), while the "Roles" and "Start Date"
@@ -1556,7 +2003,18 @@ three apps, two runs each, as a scratch journal's manager: "Remove User"
 was offered exactly on the rows whose "Roles" cell named a role, a role
 from 2027-06-01 with no end included, and not on a user whose only role
 ran 2020-01-01 – 2030-12-31 or 2027-06-01 – 2030-12-31 (OJS, OMP; notes
-f-a19, f-a20).
+f-a19, f-a20). Live-probed 2026-12-31 on `stable-3_5_0` (Rules 14, 15a):
+on a user holding Author today and an editor role from 2027-06-01,
+"Remove User" ended Author and left the later role. The same day (Rules
+3a, 14, 15a), OJS and OMP, two runs, on users given their roles by a Users
+XML import: with Reader from 2020-01-01 and an editor role 2020-01-01 –
+2030-12-31, or the two the other way round, the row named the role with no
+end date and offered "Remove User"; "OK", pressed by the journal's manager
+or by the Site Administrator, ended both, the roles page showing both with
+that day's End Date, and "Editorial Masthead" no longer listed the person.
+With Reader and an editor role 2027-06-01 – 2030-12-31: note f-a19.
+`endAssignments()` ends every assignment active now, whatever its end
+date.
 
 <a id="fn-td9"></a>
 **td9** — Live-probed 2026-09-25 (Rule 15; A2), all three apps, as a
@@ -1568,7 +2026,13 @@ page and try again.", and the "Roles" cell still read "Journal manager"
 `removeUser()` answers `JSONMessage(false, grid.user.cannotAdminister)`
 (status 200) for a Site Administrator target; the store calls
 `openDialogNetworkError()` with no argument, so the dialog shows
-`common.unknownError` rather than the server's message.
+`common.unknownError` rather than the server's message. Live-probed
+2026-12-31 on `stable-3_5_0`, all three apps, two runs: the same answer,
+dialog and unchanged roles, on the page and after a reload, for a Site
+Administrator on a second Site Administrator's row (made as in note v),
+for the second on the first's, and for the journal's manager on the
+second's. "Cancel" sent nothing. Once the second account was no longer a
+Site Administrator the same press ended its roles.
 
 <a id="fn-i"></a>
 **i** — Menu `grid.action.mergeUser` "Merge user" (guards: not own row,
@@ -1578,8 +2042,8 @@ modal titled "Merge user" on `UserGridHandler::mergeUsers()` with
 grid titled `grid.user.mergeUsers.mergeIntoUser` "Merge into this User";
 its rows (`UserGridRow` with `oldUserId`) carry only the `mergeUser`
 action labelled "Merge into this User", skipped on the old user's own row
-and, since pkp/pkp-lib#13494 (`acf22372dd`, 2026-10-09, in the three
-apps' pointers by 2026-10-13), on every row whose account
+and, since pkp/pkp-lib#13494 (`f5119dce61` on `stable-3_5_0`,
+2026-10-09), on every row whose account
 `Validation::getAdministrationLevel()` does not give the current user
 `ADMINISTRATION_FULL` (the Site Administrator, a second Site
 Administrator, members of journals the manager does not manage);
@@ -1606,7 +2070,8 @@ is headed "Merge into this User"; the merged account's row has no arrow.
 A role with no start date (`date_start` NULL: the manager role
 `PKPContextService::add()` gives a journal's creator, and every role the
 3.5 upgrade `I9462_UserUserGroupsStartEndDate` carried over) is named in
-the column since pkp/pkp-lib#13552, whose
+the column since pkp/pkp-lib#13554 (`1647346e6f`, 2026-11-13, for
+pkp/pkp-lib#13552), whose
 `UserUserGroup::scopeWithActiveAndActiveInFuture()` accepts it as begun:
 live-probed 2026-11-13 at the PR heads `31dc56d2e5` (`main`, #13555) and
 `f5bb086166` (3.5, #13554), before their merge, as GitHub's merge onto
@@ -1628,6 +2093,19 @@ manager may act on merged as in Rule 17. The last column read "Email
 address" on all three apps in every run: its label is lib/pkp's
 `user.email`, which `common.po` defines as "Email address" and `user.po`
 as "Email", so the install decides (note td15).
+Live-probed 2026-12-31 on `stable-3_5_0` (Rules 16, 16a; Fields, the
+shared list), all three apps, two runs, in the window and on the wizard's
+grid: with 29 users the line under the list read "Items per page: 10 25 50
+75 100 1 - 25 of 29 items" with page links; the form closed after each
+search and opened again with the last text in the box; "Reader" in the
+role select listed the user whose Reader role had ended; with a role
+chosen and the no-role box ticked the list read "No Items". "Close" and
+Escape closed the window with no question, also with text in the box. The
+page size is the journal's setting in the code
+(`PKPHandler::getRangeInfo()`), driven at 25 only here and at 5 on the
+grid (note k). The label "Email" on the last column was not met that day.
+A role carried over by an upgrade was not driven: no install here was
+upgraded.
 
 <a id="fn-j"></a>
 **j** — Confirmation `grid.user.mergeUsers.confirm`
@@ -1655,16 +2133,27 @@ at "Does not appear on the masthead"; a role in a second journal moved too
 (merged by the Site Administrator). The submission's Participants, the
 review assignment's row (OJS, OMP) and the Activity Log lines named the
 chosen account. The merged account's open session showed the Login page at
-its next page, its username was refused with "Invalid username/email or
-password. Please try again.", and its approved public comment was gone
-from the Comments page.
+its next page, and its username was refused with "Invalid username/email
+or password. Please try again.". Nothing in `mergeUsers()` touches
+`queries` or `query_participants` (note td19).
+Live-probed 2026-12-31 on `stable-3_5_0` (Rule 17), all three apps, two
+runs: the same; a role both accounts held that day kept the chosen
+account's row and masthead choice; a role the chosen account once held,
+note f-a30. In the activity logs "User" named the chosen account while the
+lines read "{merged name} declined this submission." and "The metadata for
+file "{file}" was edited by {merged username}." (OJS, OMP also "{merged
+name} has accepted the round 1 review for submission {n}.").
 
 <a id="fn-w"></a>
-**w** — Read from the code (note j: `mergeUsers()` moves the submission
-files' uploader, the decisions, the notes, which are the messages in
-discussions, and the notifications); not seen on 2026-09-25. Settled by a
-file uploaded, a decision recorded and a message posted in a discussion
-someone else opened, all by the merged account, read after the merge.
+**w** — Live-probed 2026-12-31 on `stable-3_5_0` (Rule 17; Side effects),
+all three apps, two runs: a file uploaded, a decision recorded ("Decline
+Submission") and a message posted in another person's discussion, all by
+the merged account, were the chosen account's after the merge: uploader,
+editor and author changed in the database, and the message and the
+activity log's "User" column on screen. The merge itself wrote "The
+metadata for file "{file}" was edited by {manager's username}." for each
+file it moved: submission files and a discussion's file on OJS and OMP, a
+discussion's file on OPS. Code: `mergeUsers()`, note j.
 
 <a id="fn-td10"></a>
 **td10** — Live-probed 2026-09-25 (Rule 18; A9), all three apps: a scratch
@@ -1673,7 +2162,8 @@ window ticked "Assign {merged account} as Section editor" (Series editor,
 Moderator), the chosen account unticked. After the merge the merged
 account's box was gone and the chosen account's stayed unticked. Code:
 `Repo::user()->mergeUsers()` calls `SubEditorsDAO::deleteByUserId($old)`
-and never re-creates the rows for the new user.
+and never re-creates the rows for the new user. Live-probed 2026-12-31 on
+`stable-3_5_0`: the same, note f-a9.
 
 <a id="fn-o"></a>
 **o** — Menu `grid.user.logInAs` "Login As" (guards: not own row,
@@ -1730,6 +2220,15 @@ list (`GET …/$$$call$$$/grid/plugins/plugin-gallery-grid/fetch-grid`),
 which answered 500, the install having no connection to PKP
 ([Plugins management](U62-plugins-management.md#a1), its A1); the
 "Users" tab worked normally.
+Live-probed 2026-12-31 on `stable-3_5_0` (Rules 19, 19a; Settings bullet
+3), all three apps, two runs, on journals left at 25 items per page: with
+10 users "1 - 10 of 10 items" alone; with 11 the choice stood in front of
+the line, no page links; 10 chosen there showed 10 rows and links at once,
+and a reload was back at 25; with 25 no links, with 26 links. On a journal
+whose own "Items per page" was 5, 7 users: 5 rows, "Items per page: 5 10
+25 50 75 100 1 - 5 of 7 items" and links. The row actions of Rule 20 were
+pressed through the same day with the outcomes above; another Site
+Administrator's row is note td11.
 
 <a id="fn-td11"></a>
 **td11** — Live-probed 2026-09-25 (Rule 20; A10), all three apps, looking
@@ -1741,6 +2240,14 @@ ordinary form with "Reason for disabling user", "Cancel" and "OK", and its
 added "Login As" and "Merge User"; a disabled account's read "Enable"; an
 account with no role here had no "Remove". On the Users & Roles list the
 administrator's own row offered "Edit" and "Email" only.
+Pressed through 2026-12-31 on `stable-3_5_0`, all three apps, two runs,
+with a throwaway second Site Administrator (note v) who also held the
+manager role. Their row, seen by `admin`: "Email", "Edit User", "Disable
+User", "Remove". "Email" opened its form; the windows "Edit User",
+"Disable User" and, once the account was disabled, "Enable" held only the
+sentence of Rule 13; "Remove" › "OK" brought that sentence in a browser
+alert, the question staying open with "OK" and "Cancel" greyed and the
+role still listed. Their own row, pressed by themselves: note f-a10.
 
 <a id="fn-l"></a>
 **l** — "Add User": `UserGridHandler::addUser()` → `editUser()` with no
@@ -1803,6 +2310,26 @@ Live-probed 2026-09-28 (Rule 21), all three apps, two runs each: a family
 name typed on "Edit User" and the window's "Close" pressed brought the
 same question; accepted, the window closed and the row, before and after
 a reload, kept the old family name.
+Live-probed 2026-12-31 on `stable-3_5_0`, all three apps, two runs: every
+refusal of the table on both windows; both password boxes kept 32
+characters of a longer password, and the Login page's box, which stops
+there too, signed the user in. On a journal in French on a site in
+English, "Add User" opened on the French boxes, the English given name
+under them once the cursor was in the box; French alone was sent and
+refused with "A given name is required. (English)", English alone was
+refused under the box with nothing sent. "Username", all three apps, two runs: 33
+characters typed or put in at once kept 32. A capital letter, a space
+inside, a full stop and two hyphens in a row were each sent and refused
+with `user.register.form.usernameAlphaNumeric` at the top right, step 1
+still open and no account made; a space at the end was dropped and the
+account made. The line above the box, "The username must contain only
+lowercase letters, numbers, and hyphens/underscores.", does not name the
+rule on hyphens. Code: `FormValidatorUsername` takes
+`/^[a-z0-9]+([\-_][a-z0-9]+)*$/`, which refuses any two of hyphen and
+underscore in a row (only the hyphens were driven). A long "Suggest": note
+f-a27. A site whose own language is not
+English was not driven, nor this journal's "Edit User". Ways out of the
+windows: note td27. The masthead boxes: note f-a28.
 
 <a id="fn-td12"></a>
 **td12** — Live-probed 2026-09-25 (Rule 22), all three apps: "Step #2: Add
@@ -1817,11 +2344,13 @@ same username was refused with "The selected username is already in use by
 another user."
 
 <a id="fn-td15"></a>
-**td15** — Live-probed 2026-09-25 (Fields "Email"), all three apps: the
-label reads "Email", with the required mark, under the heading "Contact"
-(lib/pkp `user.po`; `common.po` defines the same key as "Email address");
-a taken address was refused with "The selected email address is already in
-use by another user."
+**td15** — Live-probed 2026-12-31 on `stable-3_5_0` (Fields "Email"), all
+three apps: the label reads "Email address", with the required mark, under
+the heading "Contact", and so does the grid's column. It read "Email" on
+the development line on 2026-09-25: lib/pkp's `common.po` defines the key
+`user.email` as "Email address" and `user.po` as "Email", and the install
+decides. A taken address was refused both days with "The selected email
+address is already in use by another user."
 
 <a id="fn-m"></a>
 **m** — "Edit User": `UserGridHandler::editUser()` with a row id →
@@ -1863,12 +2392,6 @@ headed "Change Password". "OK" pressed on it again with nothing changed
 cleared the flag: the next sign-in landed on My Submissions. This is the
 defect *Login & sessions* records as its A10 (`UserDetailsForm::initData()`
 sets the flag only for a new user, `execute()` writes the posted value).
-Live-probed 2026-12-23 (Fields "Password"; "Add User" and "Edit User";
-all three apps, two runs each; kept script
-`shared/playwright/checks/U60/I3-1223/check.js`): with the site's
-compromised-password check on, both windows accepted a password on the
-installation's list of leaked passwords (*Site settings* A14, its note
-f-a14).
 
 <a id="fn-b"></a>
 **b** — List: `UserAccessManager.vue` (heading `grid.user.currentUsers`
@@ -1910,6 +2433,10 @@ assignment with `dateStart` and `dateEnd`; the cells dropped each one
 with a `dateEnd` and none for its `dateStart`. `admin`'s manager line had
 an empty "Start Date", and its roles page read "---" under START DATE and
 END DATE.
+Live-probed 2026-12-31 on `stable-3_5_0` (Rules 2, 4; Fields, the list),
+all three apps, two runs: the same; the "Name" cell read the preferred
+public name of an account that has one, and the given and family names of
+the others.
 
 <a id="fn-d"></a>
 **d** — `UserAccessManagerStore` `countPerPage` 25; `TablePagination.vue`
@@ -1923,21 +2450,24 @@ of 31"; with 18 accounts "Showing 1 to 18 of 18" and no buttons.
 
 <a id="fn-p"></a>
 **p** — Search: `UserAccessManagerActionSearch.vue` → `Search.vue` with
-label `userAccess.search`; the phrase is emitted on Enter only
-(`@keydown.enter`, pkp/ui-library#937, 2026-07-23) and cleared by the ×
-button (`common.clearSearch`); `setSearchPhrase()` resets to page 1
-(#929). Matching: `Collector::buildSearchFilter()` splits on whitespace,
+label `userAccess.search`; the phrase is emitted 250 ms after the last key
+(`@keyup`, debounced) and cleared by the × button (`common.clearSearch`,
+drawn while the applied phrase is not empty); `setSearchPhrase()` resets to
+page 1 (pkp/ui-library#930, `e7857451`). Matching: `Collector::buildSearchFilter()` splits on whitespace,
 every word `LIKE %word%` (lower-cased) against `username`, `email`, the
 settings `givenName`, `familyName`, `preferredPublicName`, `affiliation`,
 `biography`, `orcid`, the user's interests, or the `name` of any user
-group the user has a row in (any context, ended rows included). Seen
-2026-09-03 (emails-management probe): typing without Enter left a list
-unfiltered. Live-probed 2026-09-25 (Rule 6), all three apps: typing
-without Enter sent nothing; Enter filtered; the × ("Clear search phrase")
-brought back the whole list; a search typed on page 2 started at page 1.
-Each field listed matched, part of a word and any case (the reviewing
+group the user has a row in (any context, ended rows included).
+Live-probed 2026-09-25 (Rule 6), all three apps: the × ("Clear search
+phrase") brought back the whole list; a search typed on page 2 started at
+page 1. When the search runs: note td17. Each field listed matched, part of a word and any case (the reviewing
 interests on OJS and OMP); "Author" also found a user whose Author role
 here had ended; two words matching two accounts found neither.
+Live-probed 2026-12-31 on `stable-3_5_0` (Rule 6b), two runs: every field
+again, and role names in the site's other language, typed in the English
+interface: "Directeur" found the Journal managers (OJS), "Gestionnaire"
+the Press managers (OMP), and "editor" the Moderators (OPS), whose stored
+French name is "##default.groups.name.sectionEditor##" (OPS1).
 
 <a id="fn-td3"></a>
 **td3** — Live-probed 2026-09-25 (Rule 6c), all three apps: zzqq and Enter
@@ -1946,59 +2476,39 @@ gave "Current Users (0)", the one line "No Items", and "Showing 0 to 0 of
 
 <a id="fn-q"></a>
 **q** — `UserAccessManagerCellActions.vue`: `DropdownActions` with
-`button-variant="ellipsis"` and
-`:label="t('common.options')"` since pkp/ui-library#1065 (for
-pkp/pkp-lib#13527; before it `userAccess.management.options`, a key no
-`.po` file defined, so the button was named
-`##userAccess.management.options##`, A5, retired). Driven 2026-11-25 at
-the PR head `1303f65ed3` with lib/pkp at the merge ref `5beef30b06` of
-pkp/pkp-lib#13862, before its merge, OJS on `main` (the kept script
-`shared/playwright/checks/sync/pkp-lib-13527/walk.js`, step `users`):
-Users & Roles' "…" buttons were each named "Options" (3 of 3), no raw
-key on the page. Items
-and guards: `useUserAccessManagerConfig::getItemActions()` (notes f, g, c,
-i, o). Live-probed 2026-09-25 (Rule 7): every level's menus read on
-every kind of row, exactly the table's offers, in the order "Edit, Email,
-Login As, Remove User, Disable User, Merge user".
-Since ui-library#1006 (pkp/pkp-lib#12647, `main` only) `DropdownActions`
-is a reka-ui `DropdownMenu` (non-modal, `DropdownMenuContent` with
-`collision-padding` 8, `side-offset` 4), whose floating position flips
-the menu above the button and shifts it along the edge; the ellipsis
-button's `before:-inset-[6px]` pseudo-element extends its 24 px icon to a
-36 px target, and `data-[state=open]` keeps its hover background while
-open. Driven on OJS's default dataset at the PR head `08dcec3c4b`, before
-its merge, against the ui-library tip `1f9fb95e` as the base
-(`checks/sync/ui-library-1006/menu.js`; Rule 7): with the window 600 px
-tall and the last row's "…" 30 px above its bottom, the base opened the
-menu below the button, 193 px of it outside the window; the head opened
-it above, every item in view. A pointer 4 px outside the icon hit the
-button at the head and the table cell at the base; the items' text is
-14 px on both.
+`button-variant="ellipsis"` and `:label="t('common.options')"` since
+pkp/ui-library#1064 (`ea9304c958`, 2026-11-26, for pkp/pkp-lib#13527;
+before it a key no `.po` file defined, A5, retired). Driven on the 3.5
+fleet at that change's merge refs, before its merge (the kept script
+`shared/playwright/checks/sync/pkp-lib-13527/walk.js`): the row buttons
+were each named "Options". Items and guards:
+`useUserAccessManagerConfig::getItemActions()` (notes f, g, c, i, o).
+Live-probed 2026-09-25 (Rule 7): every level's menus read on every kind of
+row, exactly the table's offers, in the order "Edit, Email, Login As,
+Remove User, Disable User, Merge user". How the menu opens and closes:
+note td16.
 
 <a id="fn-u"></a>
-**u** — The list's labels come from lib/pkp's locale files:
-`userAccess.search` and `invitation.header` have no `fr_CA` entry in
-lib/pkp (the row button's `common.options` reads "Options" in English;
-note q). OPS
-`locale/fr_CA/default.po` carries `default.groups.name.manager` and
-`default.groups.name.sectionEditor` with empty `msgstr`, so a preprint
-server installed with French stores those raw keys as the French role
-names (OJS and OMP fill them). Live-probed 2026-09-25 (Rule 25): notes
-td13 and td14.
+**u** — The list's labels come from lib/pkp's locale files, whose `fr_CA`
+has every visible one on this version (`userAccess.po`, `invitation.po`,
+`grid.po`, `common.po`); the last column's heading, for screen readers
+only, has no French text and reads "##common.moreActions##" (seen
+2026-12-31, all three apps): "Entrez le nom d’un utilisateur ou d'une
+utilisatrice, son rôle, etc." in the search box, "Utilisateurs-trices
+actuels-elles" over the list. OPS `locale/fr_CA/default.po` carries
+`default.groups.name.manager` and `default.groups.name.sectionEditor` with
+empty `msgstr`, so a preprint server installed with French stores those
+raw keys as the French role names (OJS and OMP fill them). Live-probed
+2026-09-25 (Rule 25): notes td13 and td14.
 
 <a id="fn-td13"></a>
-**td13** — Live-probed 2026-09-25 (Rule 25; A11), all three apps, the
-seeded journal, press and server at the French address (`/fr_CA/` in place
-of `/en/`): the search box "##userAccess.search##", the Invitations
-heading "##invitation.header## (0)", the button
-"##invitation.inviteToRole.btn##", the columns
-"##INVITATION.TABLEHEADER.NAME##", "##INVITATION.HEADER##" and
-"##USERACCESS.TABLEHEADER.STARTDATE##", the row button
-"##userAccess.management.options##"; the paging line "Résultats 1 à 25 de
-35" ("… de 27", "Résultats 1 à 21 de 21") with "Page précédente 1 2 Page
-suivante". Another editorial page opened afterwards with no language in
-its address stayed French; an `/en/` address switched back. Seen before on
-2026-09-13 (user-profile revision, OJS and OMP).
+**td13** — Live-probed 2026-09-25 (Rule 25), all three apps, the seeded
+journal, press and server at the French address (`/fr_CA/` in place of
+`/en/`): the paging line "Résultats 1 à 25 de 35" ("… de 27", "Résultats 1
+à 21 de 21") with "Page précédente 1 2 Page suivante". The labels that
+read as raw keys that day have a French text since (note u). Another
+editorial page opened afterwards with no language in its address stayed
+French; an `/en/` address switched back.
 
 <a id="fn-td14"></a>
 **td14** — Live-probed 2026-09-25 (Rule 25; OPS1): on the French preprint
@@ -2014,8 +2524,8 @@ Moderator's "##default.groups.name.sectionEditor##"; the journal printed
 `emails.userRegister.subject` "Journal Registration" / OMP "Press
 Registration" / OPS "Server Registration"; body with
 `{$recipientUsername}` and `{$password}`), sender the acting user,
-reply-to the context's `contactEmail` / `contactName`; a transport failure
-shows `email.compose.error` to the sender. Live-probed 2026-09-25 (Side
+reply-to the context's `contactEmail` / `contactName`. A failed send: note
+td20. Live-probed 2026-09-25 (Side
 effects), all three apps: with "Notify User" ticked, and again with
 "Generate Password", exactly one message, From "admin admin"
 <admin@mail.test>, Reply-To the journal's principal contact, subject
@@ -2031,9 +2541,9 @@ Emails.
 (`templates/admin/settings.tpl`, tab `bulkEmails`);
 `ManagementHandler::access()` sets `enableBulkEmails` when the context id
 is in the site's list. "Minimum password length (characters)":
-`PKPSiteSecurityForm` `minPasswordLength`
-(`admin.settings.minPasswordLength`), tab `admin.security` "Security"
-under "Site Setup"; the default 6 is the figure the invitation spec's
+`PKPSiteConfigForm` `minPasswordLength`
+(`admin.settings.minPasswordLength`), side tab `admin.settings` "Settings"
+under "Site Setup" (note td25); the default 6 is the figure the invitation spec's
 accept wizard shows on the test installs. Live-probed 2026-09-25 (Settings
 bullets 1, 2), all three apps: "Bulk Emails" arrived with no journal
 ticked; ticking the scratch journal added "Notify" to its tabs and
@@ -2042,6 +2552,157 @@ at 8, "Add User" and "Edit User" refused 7 characters with "The password
 must be at least 8 characters." and accepted 8. Both settings were
 restored.
 
+<a id="fn-td16"></a>
+**td16** — Live-probed 2026-12-31 on `stable-3_5_0` (Rule 7), all three
+apps, two runs, same result. In a window 600 px tall with the "…" 30 px
+above the bottom edge, the menu opened below its button with only the top
+of "Edit" in view; the page grew by 100 px, and scrolling, the menu still
+open, brought all six items into view. Tab closed the menu and left the
+focus on no control (the page's `body`); a second Tab went to the next
+row's "…". Shift+Tab closed it with the focus on the previous row's "…";
+Escape, a click elsewhere and the button again closed it with the focus on
+its own "…". Code: `DropdownActions.vue` is headlessui's `Menu`, its
+`MenuItems` placed `absolute` under the button with no flip.
+
+<a id="fn-td17"></a>
+**td17** — Live-probed 2026-12-31 on `stable-3_5_0` (Rule 6a), all three
+apps, two runs, same result, on a list of more than 25 users. The request
+left about 250 ms after the last key and the list had changed 0.3 to 0.6 s
+after it; Enter sent nothing. The × was absent before typing and until the
+list had narrowed; pressing it emptied the box, showed the whole list and
+kept the focus in the box. A name typed on page 2 showed page 1. On page 2
+with an empty box a click in the box changed nothing; the left arrow, and
+Tab into the box, each showed page 1; Tab out of it did not. Code: note p.
+
+<a id="fn-td18"></a>
+**td18** — Live-probed 2026-12-31 on `stable-3_5_0` (Rule 8), all three
+apps, two runs, as the Journal (Press, Preprint Server) Manager on a user
+holding an editor role and Author. The masthead change was saved, still
+there after a reload, with no "Error" window and one email, "Your journal
+masthead visibility has been updated"; "Remove Role" ended the role at
+once, with one email, "You have been removed from a role"; the role
+proposed again and accepted stood on two rows, one ended. "View more
+details" added Homepage URL, Phone, Working Languages, Reviewing
+interests, Bio Statement, Mailing Address and Signature, and nothing
+folded them back. Seen on 2026-12-25 too (*User invitations*, its notes c
+and r). Code: `USER_ROLE_MASTHEAD_UPDATE` is in the three apps'
+`registry/emailTemplates.xml`; `UserInvitationDetailsFormStep.vue`.
+
+<a id="fn-td19"></a>
+**td19** — Live-probed 2026-12-31 on `stable-3_5_0` (Rules 17, 18; A25),
+all three apps, two runs: the merge of an Author who had opened one
+discussion and replied with a file in another. "Confirm" and the window
+closed, the account left the list, and its sign-in was refused. In the
+discussions list "From" (the first) and "Last Reply" (the second) read the
+chosen account's username, as did the messages in both windows;
+"Participants" named the editor alone. The chosen account, an Author, saw
+"No Items" in the submission's discussions, and the editor's reply sent
+them no email. The manager's "Edit" window offered them unticked; once
+ticked, the discussion was on their list and the editor's next reply was
+emailed to them. Code: `queries` has no user column; `mergeUsers()` calls
+`Repo::note()->transfer()` and leaves `query_participants`.
+
+<a id="fn-td20"></a>
+**td20** — Live-probed 2026-12-31 on `stable-3_5_0` (Rule 9a; Side
+effects; A24), all three apps, two runs, on a server of the probe's own.
+With the mail settings pointing at a closed port, "Send Email" closed the
+"Email" window, with nothing said on that page, on the next or after a
+reload; "Add User" with "Generate Password", and with "Notify User", moved
+to step 2, the account listed and nothing said; on the roles page "Remove
+Role" and a masthead change were saved, nothing said. No email came from
+any of them. With the mail server back, one email each. With a mail server
+that accepted the connection and never answered, "Send Email" stayed
+greyed beside a spinner for 60 seconds in all six runs, then the window
+closed. Code: `PKP\mail\Mailer::sendSymfonyMessage()` catches the
+`TransportException`, writes it to the error log and returns null, so the
+`catch` blocks of `UserEmailForm::execute()` and
+`UserDetailsForm::execute()` that would show `email.compose.error` never
+run.
+
+<a id="fn-td21"></a>
+**td21** — Live-probed 2026-12-31 on `stable-3_5_0` (Actors paragraphs;
+A21), all three apps, two runs. (1) On a second Site Administrator's row
+(made as in note v) the Site Administrator was offered "Edit", "Email",
+"Login As", "Remove User", "Disable User" and "Merge user". "Login As" ›
+"OK" opened a page headed "People": "Sorry, you do not have administrative
+rights over this user. This may be because:", three reasons, and the link
+"All Enrolled Users". (2) A manager whose manager role in a second journal
+had ended was offered "Login As" and "Merge user" on an Author active in
+both; "Login As" ended on the same page. In both cases "Merge user" ›
+"OK" answered 200 `{"status":false}` and left "Confirm" open, its spinner
+still turning 5 s later, "OK" and "Cancel" greyed and taking no click, no
+page notice and no browser dialog; Escape closed it, the "Merge user"
+window staying open, and the account was listed after a reload. A manager
+who never held a role in the second journal was offered neither. Code:
+`Repo::user()->permissionMapForManager()` does not filter ended roles,
+`Validation::getAdministrationLevel()` does.
+
+<a id="fn-td22"></a>
+**td22** — Live-probed 2026-12-31 on `stable-3_5_0` (Rule 3), all three
+apps, two runs. (1) The second manager's "Remove Role", pressed on a page
+opened before the first manager removed the other role, was accepted and
+ended the last role. (2) A user unticked their only role on their
+profile's "Roles" tab and saved. In both the row stayed, counted, with
+empty "Roles" and "Start Date", and its menu had no "Remove User". The
+roles page opened afresh refuses a last role: "You cannot remove the role.
+At least one role must be assigned to the user."
+
+<a id="fn-td23"></a>
+**td23** — Live-probed 2026-12-31 on `stable-3_5_0` (Fields "Roles"; A6),
+all three apps, two runs. (1) A user with an accepted Author role from
+2027-06-01 who then ticked "Author" on their own profile: "Author" on two
+lines, one with that date and one with today's, beside "Reader". (2) An
+editor role removed and accepted again from today: once, with today's
+date. "Disable User" read "Current Roles : Reader, Author, Author" and
+"Current Roles : Reader, Section editor, Section editor" (OMP "Series
+editor", OPS "Moderator"). Code: `UserAccessManagerCellUserGroups.vue`
+prints every assignment with no `dateEnd`, one line each.
+
+<a id="fn-td24"></a>
+**td24** — Live-probed 2026-12-31 on `stable-3_5_0` (Side effects), all
+three apps, two runs, signed out. After "Disable User" both pages opened,
+"Editorial Masthead" still listing the disabled Section Editor (Series
+Editor, Moderator) and "Editorial History" a disabled past one. The merged
+account was a Section editor (Series editor, Moderator) and a past
+Editorial Board Member, the chosen one an Author: after the merge
+"Editorial Masthead" listed the chosen account under the editor role and
+"Editorial History" listed it as "2020 – 2021" under Editorial Board
+Member; the merged name was on neither.
+
+<a id="fn-td25"></a>
+**td25** — Live-probed 2026-12-31 on `stable-3_5_0` (Settings bullet 2;
+Fields "Password"), all three apps, two runs, on a server of the probe's
+own: "Minimum password length (characters)" stands on the side tab
+"Settings" of "Site Setup", at 6; no side tab is named "Security". Saved
+at 8, "Add User" and "Edit User" refused 7 characters with "The password
+must be at least 8 characters." and accepted 8; saved at 4, they refused 3
+and accepted 4. The line under "Edit User"'s password boxes gave the same
+number. 3 in the setting was refused with "This must be at least 4.", an
+empty box with "This field is required.", letters also with "This is not a
+valid integer." "password1" was accepted with nothing said. Code:
+`PKPSiteConfigForm`; `UserDetailsForm` checks the length alone.
+
+<a id="fn-td26"></a>
+**td26** — Live-probed 2026-12-31 on `stable-3_5_0` (Rule 8a; A23), all
+three apps, two runs, as the manager: `…/management/settings/user/999999`
+and a negative number showed a page reading only "404 Not Found"; `…/user`,
+`…/user/`, `…/user/0`, `…/user/abc` and `…/user/{user id}abc` answered 500
+with an empty page; `…/user/{user id}.5` and `…/user/{user id}/more`
+opened the user's page. Code: `ManagementHandler::editUser()` and
+`UserRoleAssignmentInviteUIController::createHandle()`, note f-a23.
+
+<a id="fn-td27"></a>
+**td27** — Live-probed 2026-12-31 on `stable-3_5_0` (Rules 9b, 10, 21,
+22), all three apps, two runs, on "Email", "Disable {full name}", "Add
+User" (both steps) and "Edit User". "Cancel" asked nothing and the window
+was empty when opened again. "Close" asked "The data on this form has
+changed. Do you wish to continue without saving?" with the cursor in the
+box or out of it; refused, the window kept its text; accepted, it closed.
+Escape with the cursor in the box just changed closed the window with no
+question, and with the cursor elsewhere asked as "Close" does. Step 2 of
+"Add User" with a role ticked: "Close" and Escape asked, "Cancel" did not,
+and the account was there each time, without a role.
+
 <a id="fn-s"></a>
 **s** — Scenario seeding. Every scenario runs on OJS, OMP and OPS, each
 on its own scratch journal (press, preprint server) from `POST
@@ -2049,19 +2710,23 @@ scenarios/context` with throwaway `users[]` (names from `givenName` and
 `familyName`; usernames carry the scenario's tag; password the username
 twice; email `<username>@mail.test`). The context factory enrols `admin`
 (password `admin`, "admin admin" on screen) as a manager of every
-scratch context, with no start date. Scenarios 1 to 6 sign in as the
+scratch context, with no start date. Scenarios 1 to 6 and 9 sign in as the
 first `users[]` entry, `roles: ['manager']` (the Journal Manager, Press
 Manager, Preprint Server Manager), whose row therefore follows `admin`'s;
-scenarios 7 and 8, scenario 1's two grid bullets and scenario 6's Site
-Administrator bullet sign in as `admin`; scenario 6's bullet on the Site
+scenarios 7 and 8, scenario 1's bullets on the grid and on the second
+journal, and scenario 6's Site Administrator bullet sign in as `admin`; scenario 6's bullet on the Site
 Administrator's row in the window is the Journal Manager's read.
 Scenario 1: after the manager, Quinn Ashdown `author` with
 `affiliation: 'Harbour University'` and an `orcid` iD
 (`orcidIsVerified: false`), Nova Reyes `reader` with `pastRoles:
 [{role: 'author'}]`, then 28 `reader` entries whose names, usernames and
-addresses contain none of "harbour", "nova", "quinn" and "author"; for
-the last row's menu the window is set 600 px tall and the last row's
-"…" scrolled to 30 px above its bottom (note q).
+addresses contain none of "harbour", "nova", "quinn", "author" and
+"auteur"; for the last row's menu the window is set 600 px tall and the
+last row's "…" scrolled to 30 px above its bottom (note td16). "Auteur"
+opens lib/pkp's French name of the Author role on all three apps
+(`default.groups.name.author`, `fr_CA`: "Auteur-e"). The second journal
+takes `itemsPerPage: 5` and 6 `reader` entries, `admin` being its seventh
+account.
 Scenarios 2 and 3: Quinn Ashdown `author`; scenario 3 signs her in in a
 second browser first. Scenario 4: a first scratch journal with Quinn
 Ashdown `author` and Nova Reyes `{roles: [], pastRoles: [{role:
@@ -2070,19 +2735,35 @@ it), then this journal naming both again with `author` (the roles are
 added to the existing accounts) and Lena Ortiz `author`. Scenario 5: a first
 scratch journal with a `manager` of its own and Quinn Ashdown `author`,
 then this journal naming Quinn with `author` and `reader`. Scenario 6: a
-first scratch journal with the second Journal Manager `manager` and
-Lena Ortiz `author`, then this journal naming, after its Journal
-Manager, Quinn Ash `author` and `reader`, Quinn Ashdown `author`, and
-both accounts of the first journal again, the second Journal Manager
-with `manager` and Lena with `author`; "Tidal
-Patterns" from `POST scenarios/submission` with Quinn Ash as
+first scratch journal with the second Journal Manager `manager` and Lena
+Ortiz `author`, then this journal naming, after its Journal Manager, Quinn
+Ash `author` and `reader`, Quinn Ashdown `author`, Tom Weller `author`
+with `pastRoles: [{role: 'reader'}]`, and both accounts of the first
+journal again, the second Journal Manager with `manager` and Lena with
+`author`; "Tidal Patterns" from `POST scenarios/submission` with Quinn Ash as
 `submitter`, which gives her the Author place on its Participants panel;
 Quinn Ash signed in in a second browser, the second Journal Manager
 and `admin` in a third and a fourth. Scenario 7: Lena Ortiz
 `author`; Rosa's address is `rosa-<tag>@mail.test`, and "Suggest"
-answers `rdelgado` with a number on every run after the first. Scenario
-8: Lena Ortiz `author`, and on OJS and OMP Rui Tanaka `externalReviewer`;
-a preprint server has no reviewer role. "Bulk Emails" and "Minimum
+answers `rdelgado` with a number on every run after the first; the second
+journal takes `context: {primaryLocale: 'fr_CA', supportedLocales:
+['fr_CA', 'en'], supportedFormLocales: ['fr_CA', 'en']}` and a `name` in
+both; Ines's username is `ines<tag>`, the address
+`ines<tag>@mail.test`. Scenario 8: Lena Ortiz `author`, and on OJS and OMP Rui Tanaka `externalReviewer`;
+a preprint server has no reviewer role. Scenario 9: after the manager,
+Quinn Ash `author`, `sectionEditor` and (OJS, OMP) `externalReviewer`,
+Quinn Ashdown `author`, Rui Tanaka `sectionEditor`, Lena Ortiz `author`;
+"Tidal Patterns" with Quinn Ash as `submitter`, Rui in `participants[]`,
+the two discussions in `tasks[]` (each with both as `participants`) and
+(OJS, OMP) `files: [{file: 'article.pdf'}]`; "Coastal Drift" with Lena as
+`submitter` and Quinn Ash in `participants[]` as `sectionEditor`; "Reef
+Survey" with Lena as `submitter`, `decisions: ['sendExternalReview']` and
+Quinn Ash a `completed` reviewer of its round. No key makes a reply, and a
+seeded decision is not Quinn Ash's, so before the scenario Quinn Ash signs
+in, answers "Data availability" with the file and records "Decline
+Submission" on "Coastal Drift", as the kept script
+`lines/stable-3_5_0/shared/playwright/checks/U53-stable-3_5_0/K3/k3.js`
+(part `moves`) does. "Bulk Emails" and "Minimum
 password length (characters)" stay at the test install's values (no
 journal ticked, 6). The mail catcher is Mailpit at `MAILPIT_URL`,
 scoped by recipient address. Live-probed 2026-09-25: each scratch
@@ -2096,13 +2777,14 @@ manager role and an empty "Start Date".
 `USER_ACCESS_LOGIN_AS` and `USER_ACCESS_MERGE_USER`, which wait on
 `canLoginAs` / `canMergeUsers`; `UserGridHandler::editDisableUser()`
 refuses unless `getAdministrationLevel()` is `FULL` (note n). Live-probed
-2026-09-25: note td8.
+2026-09-25 and 2026-12-31: note td8; the older grid: note td11. There
+`UserGridRow` puts the check on "Login As" and "Merge User" alone.
 Issue report: [pkp-e2e#455](https://github.com/pkp/e2e/issues/455) ([docs/issues/U53-A1-A2-user-menu-offers-refused-actions.md](../../../../docs/issues/U53-A1-A2-user-menu-offers-refused-actions.md)).
 
 <a id="fn-f-a2"></a>
 **f-a2** — Code read 2026-09-25: note td9. The remove guard is only
 `user.groups.find(g => g.dateEnd === null)` and not-own-row. Live-probed
-2026-09-25: note td9.
+2026-09-25 and 2026-12-31: note td9.
 Issue report: [pkp-e2e#455](https://github.com/pkp/e2e/issues/455) ([docs/issues/U53-A1-A2-user-menu-offers-refused-actions.md](../../../../docs/issues/U53-A1-A2-user-menu-offers-refused-actions.md)).
 
 <a id="fn-f-a3"></a>
@@ -2133,7 +2815,11 @@ read "Current Roles : Author, Section editor". Code: `disableUser()` joins
 Issue report: [pkp-e2e#453](https://github.com/pkp/e2e/issues/453) ([docs/issues/U53-A6-disable-window-lists-ended-roles.md](../../../../docs/issues/U53-A6-disable-window-lists-ended-roles.md)).
 
 <a id="fn-f-a7"></a>
-**f-a7** — Code: note h. Live-probed 2026-09-25: note td6.
+**f-a7** — Code: note h. Live-probed 2026-09-25: note td6. Live-probed
+2026-12-31 on `stable-3_5_0`, all three apps, two runs: the same, and on
+the Settings wizard's grid the box, its note, the reason carried over and
+the Login page's sentence were the same under the titles "Disable User"
+and "Enable".
 Issue report: [pkp-e2e#454](https://github.com/pkp/e2e/issues/454) ([docs/issues/U53-A7-enabling-reason-kept-as-disabling-reason.md](../../../../docs/issues/U53-A7-enabling-reason-kept-as-disabling-reason.md)).
 
 <a id="fn-f-a8"></a>
@@ -2141,25 +2827,35 @@ Issue report: [pkp-e2e#454](https://github.com/pkp/e2e/issues/454) ([docs/issues
 `date_end` directly and sends no mailable, while the roles page's "Remove
 Role" (`PUT users/{id}/endRole/{group}`, `PKPUserController::endRole()`)
 sends `UserRoleEndNotify` (MAIL-056, the invitation spec's side effects).
-The audit-log entry `USER_CONTEXT_REMOVED` appears on none of the app's
-pages. Live-probed 2026-09-25, all three apps: after "Remove User" the
+Live-probed 2026-09-25, all three apps: after "Remove User" the
 mail catcher held nothing for the user but a control email sent
 afterwards; "Remove Role" on the roles page sent "You have been removed
 from a role" (note e).
 
 
 <a id="fn-f-a9"></a>
-**f-a9** — Live-probed 2026-09-25: note td10. Mechanism: note j. A
-section's assigned editors are also what the automatic editor
-assignment of a new submission to that section uses (code), so after
-such a merge new submissions there would reach neither account; not
-seen, since only the seeded journal assigns editors automatically and
-its accounts are never merged in testing.
+**f-a9** — Live-probed 2026-09-25: note td10. Mechanism: note j.
+Live-probed 2026-12-31 on `stable-3_5_0`, all three apps, two runs: before
+the merge a new submission to the section was assigned to the merged
+account; the next one after it was assigned to nobody. On OJS and OMP it
+stood under "Needs editor (1)", its row reading "Assign Editor"; OPS has
+no such view, and it stood in "Active submissions". Ticking the chosen
+account in the section's "Edit" window assigned them the one after. A
+category's editor was dropped the same way.
 Issue report: [pkp-e2e#449](https://github.com/pkp/e2e/issues/449) ([docs/issues/U53-A9-merge-drops-section-editor-assignments.md](../../../../docs/issues/U53-A9-merge-drops-section-editor-assignments.md)).
 
 <a id="fn-f-a10"></a>
 **f-a10** — Code: note k. Live-probed 2026-09-25: note td11. The Vue list
-guards every action but "Edit" and "Email" with not-own-row.
+guards every action but "Edit" and "Email" with not-own-row. Pressed
+through 2026-12-31 on `stable-3_5_0`, all three apps, two runs, by a
+throwaway second Site Administrator: "Disable User" › "OK" disabled the
+account at once; a browser alert read "The current role does not have
+access to this operation."; the next page was the Login page, and signing
+in answered "Your account has been disabled for the following reason: …"
+with the reason typed. The other administrator's "Enable" (this grid) and
+"Enable User" (Users & Roles) both opened the refusal of
+`getAdministrationLevel()` (note n). "Remove" › "OK" ended their roles in
+the journal and left them signed in.
 
 <a id="fn-f-a12"></a>
 **f-a12** — Live-probed 2026-09-25, all three apps: in the list's
@@ -2168,30 +2864,6 @@ read the name, then an image with no name. The icons
 (`UserAccessManagerCellName.vue`, note g) carry no `aria-label` and no
 `aria-hidden`.
 Issue report: [pkp-e2e#452](https://github.com/pkp/e2e/issues/452) ([docs/issues/U53-A12-users-list-status-icons-unnamed.md](../../../../docs/issues/U53-A12-users-list-status-icons-unnamed.md)).
-
-<a id="fn-f-a14"></a>
-**f-a14** — Live-probed 2026-09-25, OMP and OPS: after "Confirm" on a
-masthead change, `POST …/api/v1/users/{id}/masthead/{userGroupId}`
-answered 500 and the dialog quoted showed; after a reload the choice read
-"Does not appear on the masthead"; the mail catcher held nothing. OJS sent
-"Your journal masthead visibility has been updated". Presses and preprint
-servers ship without the `USER_ROLE_MASTHEAD_UPDATE` template (*User
-invitations*, note f-omp1).
-Issue report: [pkp-e2e#447](https://github.com/pkp/e2e/issues/447) ([docs/issues/U53-A14-masthead-change-error-no-email.md](../../../../docs/issues/U53-A14-masthead-change-error-no-email.md)).
-
-<a id="fn-f-a15"></a>
-**f-a15** — Live-probed 2026-09-25, all three apps, three times each:
-merging an author who had opened a discussion on their submission, `POST
-{context}/$$$call$$$/grid/settings/user/user-grid/merge-users` answered
-500, the server log naming the foreign key `edit_tasks_created_by_foreign`
-as the user row was deleted. The chosen account then held the roles and
-the Participants place; the merged account was gone from the list, listed
-in the "Merge user" window only with "Include users with no roles…"
-ticked, signed in with its old password (landing on the journal's home
-page), and the discussion read "Created by: {old username}". An account
-that was only a participant in someone else's discussion merged cleanly:
-200, deleted, its sign-in refused.
-Issue report: [pkp-e2e#448](https://github.com/pkp/e2e/issues/448) ([docs/issues/U53-A15-merge-fails-for-discussion-opener.md](../../../../docs/issues/U53-A15-merge-fails-for-discussion-opener.md)).
 
 <a id="fn-f-a16"></a>
 **f-a16** — Live-probed 2026-09-25, all three apps: after "Generate
@@ -2225,6 +2897,11 @@ answered in the second `endAssignments()` stamped as the role's
 `date_end` (`UserUserGroup::scopeWithActiveAndActiveInFuture()` keeps a
 `date_end >=` now), and read "Reader" when it came a second later; the
 report's guard test fails 3 of 3 on `main` and passes with the fix.
+Live-probed 2026-12-31 on `stable-3_5_0`, all three apps, two runs: 72
+saves, 36 by "Edit User" and 36 by "Remove", half of them with the refresh
+held back 1.6 s. The ended role stayed listed in all 24 where the refresh
+came in the second stamped as `date_end` and in none of the other 48. A
+new "Search" put the row right, as a reload did.
 Issue report: [pkp-e2e#450](https://github.com/pkp/e2e/issues/450) ([docs/issues/U53-A13-A17-users-grid-roles-admin-empty-ended-listed.md](../../../../docs/issues/U53-A13-A17-users-grid-roles-admin-empty-ended-listed.md)).
 
 <a id="fn-f-a18"></a>
@@ -2255,6 +2932,20 @@ after a reload, the row read the role and 2027-06-01 and the menu offered
 menu's guard `user.groups.find(g => g.dateEnd === null)` (note c) counts
 a role not yet begun, while `removeUser()` ends only roles active now and
 answers `grid.user.userNoRoles` when there are none.
+Live-probed 2026-12-31 on `stable-3_5_0`, all three apps, two runs: the
+same, beside a current role too. On the roles page "Remove Role" on the
+later role, when it was the only one, opened the refusal and sent no
+request; beside a current role its request answered 404 and the "Error"
+window read "The requested resource was not found." On the Settings
+wizard's grid "Edit User" showed the role's box unticked and "OK" changed
+nothing; the user with that role alone had no "Remove". On the start date
+the user held the role and signed in to the editorial dashboard.
+The same day, OJS and OMP, two runs, on a user given Reader from
+2020-01-01 and an editor role 2027-06-01 – 2030-12-31 by a Users XML
+import: "Remove User" › "OK" ended Reader; the later role kept both dates
+on the roles page, under "User Removed From Role", and the row had empty
+"Roles" and no "Remove User". Whether that role takes effect on its start
+date was not driven.
 Issue report: [pkp-e2e#456](https://github.com/pkp/e2e/issues/456) ([docs/issues/U53-A19-remove-user-upcoming-role-error.md](../../../../docs/issues/U53-A19-remove-user-upcoming-role-error.md)).
 
 <a id="fn-f-a20"></a>
@@ -2267,9 +2958,12 @@ from 2027-06-01, neither with an end, offered it). The roles page read
 (OMP "Series editor"); a user holding Reader from 2020-01-01 beside the
 2020 – 2030 role had "Remove Role" on Reader and "User Removed From Role"
 on the other. "Disable User" named the role under "Current Roles : " (a
-window that lists every role, A6). The Settings wizard's "Users" grid was
-not tried. Code: the menu's guard (note c); the roles page labels any
-role with an end date as removed.
+window that lists every role, A6). Live-probed 2026-12-31 on
+`stable-3_5_0`, OJS and OMP, two runs: the same, and on the Settings
+wizard's "Users" grid the user's row offered "Remove", whose "OK" ended
+the role that day; "Editorial Masthead" no longer listed them. Beside a
+role with no end date: note c. Code: the menu's guard (note c); the roles
+page labels any role with an end date as removed.
 
 <a id="fn-f-a21"></a>
 **f-a21** — Live-probed 2026-10-13, all three apps, two runs each: note
@@ -2277,26 +2971,11 @@ v. No response of 500 or more, no page error and no browser dialog: the
 refusal is `UserGridHandler::mergeUsers()` answering 200
 `{"status":false}` because `getAdministrationLevel()` does not give the
 acting Site Administrator `ADMINISTRATION_FULL` over the old account
-(note i), and the page shows nothing for that answer. Seen on `main`
-only.
+(note i), and the page shows nothing for that answer. Walked again
+2026-10-21 for the issue report, on `stable-3_5_0` too. Live-probed
+2026-12-31 on `stable-3_5_0`, the ways out and the second person who meets
+it: note td21.
 Issue report: [pkp-e2e#1052](https://github.com/pkp/e2e/issues/1052) ([docs/issues/U53-A21-merge-second-site-admin-hangs.md](../../../../docs/issues/U53-A21-merge-second-site-admin-hangs.md)).
-
-<a id="fn-f-a22"></a>
-**f-a22** — pkp/ui-library#1006 (`b44825b06f`, merged 2026-10-27, for
-pkp/pkp-lib#12647, `main` only) moved `DropdownActions.vue` from
-headlessui's `Menu` to reka-ui's `DropdownMenu` (note q). reka-ui 2.8.0's
-`Menu/MenuContentImpl.js` calls `event.preventDefault()` on a Tab keydown
-inside the menu's content; headlessui's `MenuItems` closed the menu on Tab
-and moved the focus past (or, with Shift, before) the button, and
-`DropdownActions.vue` adds no Tab handling of its own. Driven 2026-10-27 at
-the PR's heads `08dcec3c4b` and `f7a5fa9174` against the ui-library base
-`1f9fb95e`, OJS, OMP and OPS (`checks/sync/ui-library-1006/menu.js`, its
-`tab` leg): at the base Tab closed the menu and moved the focus on, at the
-heads the menu stayed open with the focus on "Edit"; Escape closed it on
-both. Found by the PR review and merged with it; the team's follow-up is
-pkp/pkp-lib#13634 (open): upgrade reka-ui to 2.10.1 or later. Open
-regression row in ci-triage.
-Issue report: [pkp-e2e#1171](https://github.com/pkp/e2e/issues/1171) ([docs/issues/2026-10-27-pkp-lib-12647.md](../../../../docs/issues/2026-10-27-pkp-lib-12647.md)).
 
 <a id="fn-f-a23"></a>
 **f-a23** — Live-probed 2026-12-09 (Rule 8a), OJS, OMP and OPS on
@@ -2307,19 +2986,100 @@ and body, the server log reading `PHP Warning: Undefined array key 0`
 in `ManagementHandler.php`, then
 `Call to undefined method PKP\core\Dispatcher::handle404()`:
 `ManagementHandler::editUser()` reads `$args[0]` unchecked and answers
-an empty id with `Dispatcher::handle404()`, a method pkp-lib
-9570593771 (pkp-lib#10027, 2025-01-03) removed three months before the
-call came in with "refactor invitation page handler" (`9dca48099b`,
-`8b428c8dee`, 2025-04-11), so the check has never worked on `main`.
+an empty id with `Dispatcher::handle404()`, a method no class of lib/pkp
+has. This version's `ManagementHandler::editUser()` makes the same call
+(lib/pkp `8b5600c3fc`) and `createHandle()` the same `get()`; driven here
+2026-12-31, with 0 and `{user id}abc` too: note td26.
 `…/en/management/settings/user/abc` answered 500, the log reading
 `PKP\user\Repository::get(): Argument #1 ($id) must be of type int, string given`
 (a `TypeError`): `UserRoleAssignmentInviteUIController::createHandle()`
 passes the address's text to `Repo::user()->get()` as it stands. The
-same 500s in both runs on every app, for both managers. The pkp-lib
-triage's address `…/management/editUser` is no operation of any app's
-`pages/management/index.php` and answers a plain 404. Read in the code,
-not walked: `stable-3_5_0`'s `ManagementHandler::editUser()` makes the
-same call, and its `Dispatcher` has no `handle404()`.
+same 500s in both runs on every app, for both managers.
+
+<a id="fn-f-a24"></a>
+**f-a24** — Live-probed 2026-12-31 on `stable-3_5_0`: note td20, which has
+the code.
+
+<a id="fn-f-a25"></a>
+**f-a25** — Live-probed 2026-12-31 on `stable-3_5_0`, all three apps:
+note td19. `Repo::user()->mergeUsers()` moves the messages
+(`Repo::note()->transfer()`) and never the rows of `query_participants`,
+whose foreign key deletes them with the merged account: its row was gone
+and none was added. Its notifications do move: the chosen account's
+"Tasks" listed "{editor} started a discussion: …", which opened the
+submission, where the discussion was not listed. Seen 2026-10-02 too, on a
+preprint server of `stable-3_5_0`.
+
+<a id="fn-f-a26"></a>
+**f-a26** — Live-probed 2026-12-31 on `stable-3_5_0` (Rule 11; Actors row
+3), all three apps, two runs, as the Site Administrator and every
+manager-level role: "Email" on a disabled account's row sent `GET
+{journal}/$$$call$$$/grid/settings/user/user-grid/edit-email?rowId={user
+id}`, which answered 500; the "Error" window (`common.unknownError`) stood
+over the "Email" window, which had no form. Code:
+`UserEmailForm` reads the account with
+`Repo::user()->get($this->userId)`, which leaves disabled accounts out,
+and uses the answer unchecked.
+
+<a id="fn-f-a27"></a>
+**f-a27** — Live-probed 2026-12-31 on `stable-3_5_0` (Fields "Username"),
+all three apps, two runs: with family names of 32 and 39 letters
+"Suggest" filled the box with 33 and 40 characters; "OK", pressed twice,
+sent no request and showed "Please enter no more than 32 characters."
+under the box. A family name of 31 letters gave 32 characters, accepted.
+Code: `Validation::suggestUsername()` sets no length limit, and the box's
+`maxlength` stops typed text only.
+
+<a id="fn-f-a28"></a>
+**f-a28** — Live-probed 2026-12-31 on `stable-3_5_0` (Rule 22; Fields
+"Appear on Masthead"), two runs, the reviewer half on OJS ("Reviewer") and
+OMP ("Internal Reviewer", "External Reviewer"), the rest on all three
+apps. At step 2 the reviewer role's masthead box was unticked beside its
+ticked "User Roles" box; the role was stored as appearing, and "Edit User"
+showed the box ticked and locked. "Author" with its box unticked read
+"Does not appear on the masthead" on the roles page. A box unticked for a
+role not ticked read ticked again on "Edit User". Code:
+`UserForm::saveUserGroupAssignments()` stores every reviewer group's
+masthead as shown, whatever was posted.
+
+<a id="fn-f-a29"></a>
+**f-a29** — Live-probed 2026-12-31 on `stable-3_5_0` (Rule 6a), all three
+apps, two runs: a name dragged into the box with the mouse stood there,
+the list and the heading's count unchanged and no ×; any key pressed in
+the box then ran the search, Shift alone included. Text entered with no
+key event did the same. The browser menu's "Paste" was not driven. Code:
+`Search.vue` listens to `@keyup` only (note p).
+
+<a id="fn-f-a30"></a>
+**f-a30** — Live-probed 2026-12-31 on `stable-3_5_0` (Rule 17), all three
+apps, two runs, with the Section editor role (OMP "Series editor", OPS
+"Moderator"): current on the merged account, 2020-01-01 – 2021-06-30 on
+the chosen one. After the merge the chosen account's roles page showed
+that role once, "2020-01-01", "2021-06-30", "User Removed From Role", and
+the list named "Author" alone. The same the other way round kept the
+current role. Code: `Repo::user()->mergeUsers()` skips a role when the
+chosen account has any `user_user_groups` row for it, ended or not (note
+j).
+
+<a id="fn-f-a31"></a>
+**f-a31** — Live-probed 2026-12-31 on `stable-3_5_0` (Rule 23), all three
+apps, two runs, the refusal used being a taken username. After it the
+password boxes were open, holding the stars, and "Generate Password" still
+ticked; a password typed over them and "OK" created the account. The
+welcome email carried a random password, and the typed one was refused on
+the Login page. Code: `UserDetailsForm::execute()` uses
+`Validation::generatePassword()` whenever the box is ticked (note l).
+
+<a id="fn-f-a32"></a>
+**f-a32** — Live-probed 2026-12-31 on `stable-3_5_0` (Actors rows 1, 2),
+all three apps, two runs, as an administrator who never had a role there
+and as one whose role had ended: note td1. On OMP and OPS "Edit" on a
+plain user's row ended at
+`user/authorizationDenied?message=user.authorization.roleBasedAccessDenied`;
+on OJS it opened `management/settings/user/{id}` with no dialog. Code:
+"Edit" goes to the `settings` op, which the OMP and OPS `SettingsHandler`
+grant to `ROLE_ID_MANAGER` alone, the `access` op being the only one they
+give `ROLE_ID_SITE_ADMIN` (note a).
 
 <a id="fn-f-ops1"></a>
 **f-ops1** — Seen 2026-09-04 (user-profile claim check K2), OPS French
@@ -2353,7 +3113,7 @@ Issue report: [pkp-e2e#360](https://github.com/pkp/e2e/issues/360) ([docs/issues
 | Users API (list; reviewers and report sub-ops cited by the reviewer-assignment and statistics features; `endRole` / `masthead` used by the invitation wizard) | `{journal}/api/v1/users` | API-047 |
 | Welcome email ("User Created") | "Add User" with "Notify User" or "Generate Password" | MAIL-054 |
 | Role-ended email (sent from the invitation wizard's "Remove Role") | cited: the invitation spec's side effects | MAIL-056 |
-| Masthead-change email {OJS} (sent from the invitation wizard) | cited: the invitation spec's side effects | MAIL-057 |
+| Masthead-change email (sent from the invitation wizard) | cited: the invitation spec's side effects | MAIL-057 |
 
 Unlinked candidates recorded in `docs/tracking/UNASSIGNED.md` (item 34):
 `ContextGridHandler::users()` (the Vue list as a Hosted Journals grid
@@ -2373,7 +3133,8 @@ operation (same page, no link).
   `UserAccessManagerStore.js`, `useUserAccessManagerConfig.js`,
   `useUserAccessManagerActions.js`, `UserAccessManagerCell*.vue`,
   `UserAccessManagerActionSearch.vue`); `components/Search/Search.vue`;
-  `components/Table/TablePagination.vue`; `composables/useLegacyGridUrl.js`;
+  `components/Table/TablePagination.vue`;
+  `components/DropdownActions/DropdownActions.vue`; `composables/useLegacyGridUrl.js`;
   `stores/modalStore.js` (`openDialogNetworkError`).
 - **API and data**: `lib/pkp/api/v1/users/PKPUserController.php`;
   `lib/pkp/classes/user/Collector.php` (`buildUserGroupFilter`,
@@ -2397,7 +3158,8 @@ operation (same page, no link).
   (`wizard()`), `lib/pkp/templates/admin/contextSettings.tpl`,
   `lib/pkp/controllers/grid/admin/context/ContextGridRow.php`,
   `ContextGridHandler.php` (`users()`).
-- **Mail**: `lib/pkp/classes/mail/mailables/UserCreated.php`,
+- **Mail**: `lib/pkp/classes/mail/Mailer.php`,
+  `lib/pkp/classes/mail/mailables/UserCreated.php`,
   `UserRoleEndNotify.php`, `UserRoleMastheadUpdateNotify.php`; each app's
   `registry/emailTemplates.xml` and `locale/en/emails.po`
   (`emails.userRegister.*`).

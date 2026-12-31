@@ -1,12 +1,13 @@
 // @ts-check
 /**
- * @file playwright/tests/serial/U53-users-management.spec.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/tests/serial/U53-users-management.spec.js
  *
- * Users management — OPS suite, the Site Administrator's notices: S7
+ * Users management — OPS suite of stable-3_5_0, the Site Administrator's notices: S7
  * (the Site Administrator adds a user) and S8 (the Site Administrator
  * changes a user's roles on "Edit User"). The other scenarios, the
  * register IDs left out and the suite's coverage boundaries are in
- * `../U53-users-management.spec.js`. Spec: docs/specs/U53-users-management.md
+ * `../U53-users-management.spec.js`.
+ * Spec: lines/stable-3_5_0/docs/specs/U53-users-management.md
  *
  * `@solo`, on purpose: both scenarios read the notices of the legacy
  * "Add User" / "Edit User" window ("The selected username is already in
@@ -28,16 +29,19 @@
  */
 const {test, expect} = require('../../support/fixtures.js');
 const {LoginPage} = require('../../../../../shared/playwright/pages/LoginPage.js');
+const {PagePrompts} = require('../../../../../shared/playwright/pages/TasksDiscussionsPages.js');
 const {
     UsersListPage,
     EmailUserWindow,
     HostedContextsPage,
     UserDetailsWindow,
+    afterWindowClose,
 } = require('../../../../../shared/playwright/pages/UsersManagementPages.js');
 
 const LABELS = {hostedLabel: 'Hosted Servers'};
 const REVIEWER = /Reviewer/; // no reviewer role on a preprint server ({OJS OMP} in S7, S8)
 const NO_ROLE_REFUSAL = 'You need to select at least one role to be associated with this user.';
+const NO_ROLE_BOX = 'Include users with no roles in this server.';
 const FORM_CHANGED = 'The data on this form has changed. Do you wish to continue without saving?';
 const MORE_DETAILS = [
     'Homepage URL',
@@ -72,19 +76,6 @@ async function anonPage(browser, baseURL) {
     return {context, page: await context.newPage()};
 }
 
-/**
- * Record the browser questions a page raises; a page-leave question is
- * accepted (dismissing it cancels the navigation), any other is dismissed.
- */
-function recordQuestions(page) {
-    const questions = [];
-    page.on('dialog', (dialog) => {
-        questions.push(dialog.message());
-        (dialog.type() === 'beforeunload' ? dialog.accept() : dialog.dismiss()).catch(() => {});
-    });
-    return questions;
-}
-
 test.describe('users management: the Site Administrator\'s notices', () => {
     test('S7: the Site Administrator adds a user @solo', async ({asUser, opsApi, pkpMail, browser, baseURL}, testInfo) => {
         test.slow();
@@ -92,13 +83,26 @@ test.describe('users management: the Site Administrator\'s notices', () => {
         const lena = `l${tag}`;
         const contact = `contact${tag}@mail.test`;
         const rosaEmail = `rosa-${tag}@mail.test`;
+        const second = `${tag}b`;
+        const ines = `ines${tag}`;
         await opsApi.createContext({
             tag,
             context: {contactName: 'Pat Contact', contactEmail: contact},
             users: [{username: lena, givenName: 'Lena', familyName: 'Ortiz', roles: ['author']}],
         });
+        // A second server in French, where the site's language is English.
+        await opsApi.createContext({
+            tag: second,
+            context: {
+                name: {en: `Scratch context ${second}`, fr_CA: `Contexte ${second}`},
+                primaryLocale: 'fr_CA',
+                supportedLocales: ['fr_CA', 'en'],
+                supportedFormLocales: ['fr_CA', 'en'],
+            },
+            users: [],
+        });
         const ap = await signedIn(asUser, 'admin');
-        const questions = recordQuestions(ap);
+        const prompts = new PagePrompts(ap);
         const hosted = new HostedContextsPage(ap, LABELS);
 
         // The "Users" tab (Rule 19).
@@ -109,8 +113,7 @@ test.describe('users management: the Site Administrator\'s notices', () => {
         await expect(grid.rows()).toHaveCount(2);
         await expect(grid.row('admin@mail.test')).toHaveCount(1);
         await expect(grid.row(mail(lena))).toHaveCount(1);
-        // The spec's "Items per page: 10 25 50 75 100" in front shows only on a
-        // longer list (T-ops-1, T-ojs-1).
+        // No "Items per page" in front on so short a list (Rule 19a).
         expect(await grid.pagingLine()).toBe('1 - 2 of 2 items');
 
         // Nothing typed (Rule 21; Fields, "Add User").
@@ -123,7 +126,7 @@ test.describe('users management: the Site Administrator\'s notices', () => {
         await add.suggest();
         await expect(add.username).toHaveValue('');
         await expect(add.notice(/\S/)).toHaveCount(0);
-        expect(questions).toEqual([]);
+        expect(prompts.count(), 'nothing said').toBe(0);
         await add.pressOk();
         await expect(await add.errorFor(add.givenName)).toHaveText('This field is required.');
 
@@ -139,7 +142,7 @@ test.describe('users management: the Site Administrator\'s notices', () => {
             await expect(add.label(label).first()).toBeVisible();
         }
         // An address that is not one stops "OK" in the browser, and the
-        // server's refusals come at the next "OK" (T-ops-2, T-ojs-2).
+        // server's refusals come at the next "OK".
         const updates = [];
         ap.on('request', (request) => {
             if (request.method() === 'POST' && request.url().includes('update-user')) {
@@ -149,6 +152,7 @@ test.describe('users management: the Site Administrator\'s notices', () => {
         await add.userUrl.fill('example');
         await add.pressOk();
         await expect(await add.errorFor(add.userUrl)).toHaveText('Please enter a valid URL.');
+        await expect(add.form.locator('label.error:visible')).toHaveCount(1);
         expect(updates, 'nothing sent').toEqual([]);
         await add.userUrl.fill('');
         await add.pressOk();
@@ -198,9 +202,22 @@ test.describe('users management: the Site Administrator\'s notices', () => {
 
         // Saved (Rule 22).
         await add.roleBox('Author').check();
+        await add.mastheadBox('Author').uncheck();
+        await add.mastheadBox('Reader').uncheck();
         await add.pressSave();
-        await expect(add.roleForm).toHaveCount(0);
-        await expect(grid.row(rosaEmail).first().locator('td').nth(3)).toHaveText('Author');
+        await add.expectStep2Closed();
+        await expect(grid.rolesCell(rosaEmail)).toHaveText('Author');
+
+        // The masthead choice: kept for the role Rosa holds, ticked again for
+        // the one she does not (Fields "Appear on Masthead").
+        const edit = new UserDetailsWindow(ap, 'Edit User');
+        await grid.chooseAction(rosaEmail, 'Edit User');
+        await edit.expectOpen();
+        await expect(edit.roleBox('Author')).toBeChecked();
+        await expect(edit.roleBox('Reader')).not.toBeChecked();
+        await expect(edit.mastheadBox('Author')).not.toBeChecked();
+        await expect(edit.mastheadBox('Reader')).toBeChecked();
+        await edit.cancel();
 
         // Rosa's mailbox (Side effects).
         const summary = await pkpMail.find({to: rosaEmail, subject: 'Server Registration'});
@@ -225,23 +242,65 @@ test.describe('users management: the Site Administrator\'s notices', () => {
             await context.close();
         }
 
-        // "Cancel" and "Close" (Rule 21).
+        // "Cancel" and "Close" (Rules 9b, 21).
         grid = await hosted.reloadWizardTab('Users');
+        const asked = prompts.count();
         await grid.addUserLink().click();
         await add.expectOpen();
         await add.givenName.fill('Tess');
         await add.cancel();
-        expect(questions).toEqual([]);
-        await expect(async () => {
-            await grid.addUserLink().click();
-            await expect(add.form).toBeVisible({timeout: 2_000});
-        }).toPass({timeout: 30_000});
+        expect(prompts.count(), 'no question on "Cancel"').toBe(asked);
+        await grid.addUserLink().click();
         await add.expectOpen();
         await expect(add.givenName).toHaveValue('');
         await add.givenName.fill('Tess');
-        await add.givenName.blur();
-        await add.closeButton().click();
-        await expect.poll(() => questions).toEqual([FORM_CHANGED]);
+        prompts.dismissNext();
+        await add.pressClose();
+        await prompts.expectLast(asked + 1, {type: 'confirm', message: FORM_CHANGED});
+        await afterWindowClose(ap); // a closing window would be gone by then
+        await expect(add.form).toBeVisible();
+        await expect(add.givenName).toHaveValue('Tess');
+        await add.pressClose();
+        await prompts.expectLast(asked + 2, {type: 'confirm', message: FORM_CHANGED});
+        await add.expectClosed();
+
+        // A server in French: the name is needed in the site's language too
+        // (Fields "Given Name"; Rule 21).
+        await hosted.gotoFromAdministration();
+        await hosted.openSettingsWizard(second);
+        const frenchGrid = await hosted.openWizardTab('Users');
+        await expect(frenchGrid.row('admin@mail.test')).toHaveCount(1);
+        const addFrench = new UserDetailsWindow(ap, 'Add User', {locale: 'fr_CA'});
+        await frenchGrid.addUserLink().click();
+        await addFrench.expectOpen();
+        const englishName = addFrench.givenNameIn('en');
+        await expect(englishName).toBeHidden();
+        await addFrench.givenName.click();
+        await expect(englishName).toBeVisible();
+        await addFrench.givenName.fill('Ines');
+        await expect(englishName).toHaveValue('');
+        await addFrench.username.fill(ines);
+        await addFrench.email.fill(mail(ines));
+        await addFrench.password.fill('abc123');
+        await addFrench.password2.fill('abc123');
+        await addFrench.pressOk();
+        await expect(addFrench.notice('A given name is required. (English)').first()).toBeVisible();
+        await expect(addFrench.roleForm).toHaveCount(0);
+        await addFrench.fillGivenNameIn('en', 'Ines');
+        await addFrench.pressOk();
+        await addFrench.expectStep2('Ines');
+
+        // Step 2 left unsaved: the account stays, with no role (Rule 22;
+        // Fields, the shared search form).
+        await addFrench.cancelStep2();
+        await expect(frenchGrid.row('admin@mail.test')).toHaveCount(1);
+        await expect(frenchGrid.row(mail(ines))).toHaveCount(0);
+        await frenchGrid.openSearchForm();
+        await expect(frenchGrid.noRoleLabel(NO_ROLE_BOX)).toBeVisible();
+        await frenchGrid.search({text: ines, includeNoRole: true});
+        await expect(frenchGrid.rows()).toHaveCount(1);
+        await expect(frenchGrid.row(mail(ines))).toBeVisible();
+        await expect(frenchGrid.rolesCell(mail(ines))).toHaveText('');
 
         // Control: the Users list lists Rosa, and no invitation (Rules 1, 22).
         const list = new UsersListPage(ap, tag);
@@ -267,6 +326,7 @@ test.describe('users management: the Site Administrator\'s notices', () => {
             users: [{username: lena, givenName: 'Lena', familyName: 'Ortiz', roles: ['author']}],
         });
         const ap = await signedIn(asUser, 'admin');
+        const prompts = new PagePrompts(ap);
         const hosted = new HostedContextsPage(ap, LABELS);
         await hosted.gotoFromAdministration();
         await hosted.openSettingsWizard(tag);
@@ -290,31 +350,44 @@ test.describe('users management: the Site Administrator\'s notices', () => {
         await expect(edit.gossip).toHaveCount(0);
         await expect(edit.form.getByText('Editorial Notes')).toHaveCount(0);
 
+        // "Close" asks first; accepted, nothing is saved (Rules 9b, 21).
+        await expect(edit.familyName).toHaveValue('Ortiz');
+        await edit.familyName.fill('Vega');
+        await edit.pressClose();
+        await prompts.expectLast(1, {type: 'confirm', message: FORM_CHANGED});
+        await edit.expectClosed();
+        expect((await grid.rowCells(mail(lena)))[1]).toBe('Ortiz');
+        await grid.chooseAction(mail(lena), 'Edit User');
+        await edit.expectOpen();
+        await expect(edit.familyName).toHaveValue('Ortiz');
+
         // Every role unticked (Rule 24).
         await edit.roleBox('Author').uncheck();
         await edit.pressOk();
         await expect(edit.notice(NO_ROLE_REFUSAL).first()).toBeVisible();
         await expect(edit.form).toBeVisible();
 
-        // Roles changed (Rule 24).
+        // Roles changed, and a preferred public name given (Rule 24).
+        await edit.preferredPublicName.fill('Elena Ortiz');
         await edit.roleBox('Reader').check();
         await edit.pressOk();
         await expect(edit.form).toHaveCount(0);
         await expect(ap.getByText('User edited.').first()).toBeVisible();
-        // The row as refreshed still lists the ended role (T-ops-3, T-ojs-3,
-        // unasserted), and so does a reload within the same second as the
-        // save: read after a reload, reloading until the second has passed.
+        // The row as refreshed can still list the ended role (A17,
+        // unasserted), and so can a reload within the second of the save:
+        // read after a reload, reloading until that second has passed.
         await expect(async () => {
             grid = await hosted.reloadWizardTab('Users');
-            await expect(grid.row(mail(lena)).first().locator('td').nth(3)).toHaveText('Reader', {timeout: 2_000});
+            await expect(grid.rolesCell(mail(lena))).toHaveText('Reader', {timeout: 2_000});
         }).toPass({timeout: 30_000});
 
         // A reviewer's account {OJS OMP}: no reviewer role on a preprint server.
 
-        // Users & Roles (Rules 1, 24).
+        // Users & Roles (Rules 1, 24; Fields "Name").
         const list = new UsersListPage(ap, tag);
         await list.goto();
         const lenaRow = list.row(mail(lena));
+        await expect(list.nameCell(lenaRow)).toHaveText('Elena Ortiz');
         await expect(list.rolesCell(lenaRow)).toHaveText('Reader');
         await expect(list.invitationsTable).toBeVisible();
         await expect(list.invitationRow(mail(lena))).toHaveCount(0);
