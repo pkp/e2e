@@ -88,7 +88,7 @@ or a Reader sees the "Editors" group too. <sup>d</sup>
 
 | Box (UI label, under every row) | Required? | Rules |
 |------------------|-----------|-------|
-| "Enable these types of notifications." | — | Ticked by default. Unticked, the event is not raised for this account in this journal (Rule 5a; three emails ignore the box ⚠ [A10](#a10), ⚠ [A19](#a19), ⚠ [A20](#a20)), and on the announcement row not in the site's other journals either (Rule 5d). Unticking it greys out the email box below it, whose tick is dropped on save (Rule 5c) |
+| "Enable these types of notifications." | — | Ticked by default. Unticked, the event is not raised for this account in this journal (Rule 5a; three emails ignore the box ⚠ [A10](#a10), ⚠ [A19](#a19), ⚠ [A20](#a20)), and on the announcement row, and {OJS} the row "An issue has been made open access.", not in the site's other journals either (Rule 5d). Unticking it greys out the email box below it, whose tick is dropped on save (Rule 5c) |
 | "Do not send me an email for these types of notifications." | — | Unticked by default. Ticked, the event still produces its task where it has one but sends this account no email (Rule 5b, which names the exceptions). On some rows it stops the email of the site's other journals too (Rule 5d). On a row that raises no task in Rule 6 (among them the announcement row, {OJS} "An issue has been published.", {OJS OMP} "A new article, "Title," has been submitted." and the review row), ticking it means nothing tells the account of the event. Unticking "Enable…" does the same, except on that submission row ([A17](#a17), [A20](#a20)). Greyed out while "Enable…" is unticked |
 
 **The Unsubscribe page** (Rule 8): under the heading "Unsubscribe" and the
@@ -325,6 +325,8 @@ empty list). No text can be typed anywhere in the panel. <sup>a</sup>
        - the announcement email, with either box of its row;
        - {OJS} the email of a published issue, with "Do not send me an
          email…" ticked;
+       - {OJS} the email of an issue made open access, with either box of
+         its row;
        - the monthly statistics email, with "Do not send me an email…"
          ticked; its task still comes.
 
@@ -1640,8 +1642,9 @@ stops getting announcement emails from every journal they belong to. The
 other journals' Notifications tabs still show the row on, and nobody is
 told the email was withheld.
 The same goes for other emails sent to a whole journal at once: {OJS} an
-issue published, and the monthly statistics report to editors, whose task
-still comes when only its email was turned off (Rule 5d).
+issue published and an issue made open access, and the monthly statistics
+report to editors, whose task still comes when only its email was turned
+off (Rule 5d).
 Readers meet it without changing any setting. A journal's Register page
 asks "Yes, I would like to be notified of new publications and
 announcements." with the box unticked, and a reader who leaves it so is
@@ -2862,8 +2865,13 @@ Statistics row, the email box ticked: from B the task and no email. B's tab
 read ticked and unticked on each of these rows. Registering with A's
 "Yes, I would like to be notified…" unticked: note h. The "needs an editor"
 row, "Enable…" unticked in A: B's task still came.
-Read from the code, not driven: "Enable…" on the issue row and both boxes of
-the open-access row reach the other journals too; the discussion, submission
+{OJS} Open-access row, live-probed 2026-12-31 on this version, two runs
+(`lines/stable-3_5_0/shared/playwright/checks/U51-stable-3_5_0/K4/k4.js`,
+part `openaccess`): "Enable…" unticked in A (one person) or the email box
+ticked there (another): no "Free to read" email from B, whose tab still
+showed the row on, while B's other users got theirs.
+Read from the code, not driven: "Enable…" on the issue row reaches the other
+journals too; the discussion, submission
 and review rows are checked for the journal of the event.
 pkp/pkp-lib#12769 (open). Issue report: [pkp-e2e#1239](https://github.com/pkp/e2e/issues/1239) ([docs/issues/pkp-lib-12769-notification-opt-out-silences-other-journals.md](../../../../docs/issues/pkp-lib-12769-notification-opt-out-silences-other-journals.md)).
 

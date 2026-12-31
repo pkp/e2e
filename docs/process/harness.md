@@ -1213,6 +1213,13 @@ files dir it must carry:
   PKP wires `[proxy]` into Guzzle and Laravel HTTP, so every server-side
   outbound HTTP call fails fast. Tests never reach real external services,
   and a hung outbound call cannot stall a single-threaded worker server.
+  One exception: the PayPal payment plugin (OJS) brings an HTTP client of
+  its own that ignores `[proxy]`, so opening a payment page with "Paypal
+  Fee Payment" and an "Account Name" saved calls `api.paypal.com` for
+  real. Drive it only on an `ownServer()` started with a dead
+  `https_proxy` in its environment, as part `online` of
+  `lines/stable-3_5_0/shared/playwright/checks/U51-stable-3_5_0/K5/k5.js`
+  does.
   SMTP to Mailpit is unaffected; an HTTP call from the app's code to a
   stand-in on 127.0.0.1 goes to the dead proxy like any other (`no_proxy`
   in the environment is not read), so a PHP driver that needs one points
