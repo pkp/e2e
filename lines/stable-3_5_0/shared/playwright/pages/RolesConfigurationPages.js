@@ -1,9 +1,10 @@
 // @ts-check
 /**
- * @file shared/playwright/pages/RolesConfigurationPages.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/RolesConfigurationPages.js
  *
- * Page objects for U54 "Roles configuration" (docs/specs/U54-roles-configuration.md),
- * shared by the OJS, OMP and OPS suites. App-neutral (PRINCIPLES M2): every
+ * Page objects for U54 "Roles configuration" on stable-3_5_0
+ * (lines/stable-3_5_0/docs/specs/U54-roles-configuration.md), shared by the
+ * OJS, OMP and OPS suites. App-neutral (PRINCIPLES M2): every
  * on-screen word that differs per app (the stage columns, the level names,
  * the "Site Access Options" labels, role names) is passed in by the suite;
  * the locators are the markup the three apps share. The Users & Roles page's
@@ -19,34 +20,58 @@
  *   the notices at the top right.
  * - RoleWindow — the role window (`form#userGroupForm`), titled "Create New
  *   Role" or "Edit": "Permission level", "Role Name", "Abbreviation", "Stage
- *   Assignment", "Role Options", "Cancel" and "OK".
+ *   Assignment", "Role Options" (the boxes' labels are `ROLE_OPTIONS`),
+ *   "Cancel" and "OK".
  * - RemoveRoleDialog — the "Confirm" window of a row's "Remove".
  * - SiteAccessTab — the "Site Access Options" tab: its groups, boxes,
  *   radios, "Save" and "Saved".
+ * - AssignmentPermissions — "Permissions" of a person's assignment, read in
+ *   the workflow's "Edit Assignment" window (scenario 9).
  *
- * DOM facts the locators rely on (U54 claim check, 2026-09-26, three apps;
- * `.reports/U54/screen-notes.md`):
+ * DOM facts the locators rely on (U54 claim check on stable-3_5_0,
+ * 2026-12-31, three apps; `.reports/U54-stable-3_5_0/screen-notes.md`):
  * - rows are `tbody tr.gridRow`; a row's name is `[id$="-name"] .label`, its
  *   level `[id$="-roleId"] .label`; the stage boxes are unlabelled checkboxes
- *   in column order (register A8); the arrow is `a.show_extras` (then
+ *   in column order (register A8); every row, the first of a page and of a
+ *   filtered list included, has the arrow `a.show_extras` (then
  *   `a.hide_extras`), and "Edit" / "Remove" live in the NEXT `tr`;
+ * - the list keeps no fixed order (register A13): a row is found by its name,
+ *   never by its place;
  * - the filter form `#userGroupSearchForm` is hidden until the header's
  *   "Search" link is pressed and folds away again after every choice;
  *   every choice (filter, per page, page link) redraws through
  *   `user-group-grid/fetch-grid`;
- * - a pressed stage box keeps its old look until the page is reloaded
- *   (register A5), so a box is read after `reload()`;
- * - the role window's "Stage Assignment" (`#userGroupStageContainer`) shows
- *   and hides with a 600 ms jQuery animation the CSS motion switch does not
- *   reach, so a level change is read once no element is `:animated`;
+ * - a pressed stage box shows its new state, a removed role's row goes and
+ *   the count line follows with no reload; the notices of the presses stand
+ *   five seconds at the top right, can lie over the last column's boxes, and
+ *   two presses can bring the same sentence: `closeNotices()` between them;
+ * - the role window's "Stage Assignment" (`#userGroupStageContainer`) stays
+ *   in the page, hidden, for a level with no stage; it shows and hides with a
+ *   600 ms jQuery animation the CSS motion switch does not reach, so it is
+ *   read once no element is `:animated`;
+ * - "Consider role in masthead list" is not in the window while the masthead
+ *   is not based on enrollments, so nothing waits for it;
  * - notices come as `.app__notifications` toasts whose text ends "× Close".
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
+const {ParticipantsPanel} = require('./StageParticipantsPages.js');
 const {waitForJQueryIdle} = require('../support/legacy.js');
+const {motionEnded} = require('../support/motion.js');
 const {afterWindowClose} = require('./UsersManagementPages.js');
 
 const T = 30_000;
+
+/** The labels of the role window's "Role Options", the three apps' own. */
+const ROLE_OPTIONS = {
+    title: 'Show role title in contributor list',
+    selfReg: 'Allow user self-registration',
+    recommend:
+        'This role is only allowed to recommend a review decision and will require an authorised editor to record a final decision.',
+    metadata: 'Permit submission metadata edit.',
+    masthead: 'Consider role in masthead list',
+    settings: 'Permit changes to Settings',
+};
 
 /** Escape a string for a RegExp. */
 function esc(text) {
@@ -78,31 +103,25 @@ async function settle(page) {
 const isFetchGrid = (r) => r.url().includes('user-group-grid/fetch-grid');
 
 /**
- * What `RolesTab.openRowActions()` throws when the role asked for is the
- * first row of the Roles list: the row has no "Settings" arrow, so no
- * "Edit" or "Remove" (register A1), and where a role lands is the
- * database's storage order (A13), which no screen changes.
+ * `main`'s word for a role that landed on the first row, which has no
+ * "Settings" arrow there. On stable-3_5_0 every row has the arrow, so no
+ * method of this file throws it: a row without one is a plain failure.
+ * Kept, with `replayWhenFirstRow`, for the U03 and U41 suites that wrap
+ * their scenarios in it.
  */
 class FirstRowError extends Error {
     /** @param {string} role */
     constructor(role) {
-        super(
-            `"${role}" is the first row of this page of the Roles list, which has no "Settings" arrow, so no "Edit" or "Remove" (register A1). The list keeps no fixed order (A13) and no filter or page size moves a first row down; the role landed first in this context's storage order.`
-        );
+        super(`"${role}" is the first row of this page of the Roles list and has no "Settings" arrow.`);
         this.name = 'FirstRowError';
         this.role = role;
     }
 }
 
 /**
- * Run a U54 scenario from its seeding, and run it again on a fresh scratch
- * context when, and only when, a role it opens landed first in the Roles
- * list (`FirstRowError`, register A1 met through A13's order), at most
- * `attempts` times. Every attempt seeds its own context and asserts
- * everything; each landing is kept as an `app-defect` annotation and a log
- * line. Any other red, and the last attempt's, is thrown as it is.
- * Mechanism: `.reports/flake-2026-09-29/u54s3/diagnosis.md` (a created
- * role stored on an earlier heap page than its context's own rows).
+ * Run a scenario, and run it again on a `FirstRowError` only, at most
+ * `attempts` times. On stable-3_5_0 nothing throws that error, so the body
+ * runs once and every red is thrown as it is; new tests do not use it.
  *
  * @template T
  * @param {import('@playwright/test').TestInfo} testInfo
@@ -118,10 +137,7 @@ async function replayWhenFirstRow(testInfo, body, {attempts = 3} = {}) {
             if (!(error instanceof FirstRowError) || n >= attempts) {
                 throw error;
             }
-            const description = `U54 A1 (A13's order), attempt ${n}: "${error.role}" was the first row of the Roles list, with no "Settings" arrow; the scenario runs again on a fresh context`;
-            testInfo.annotations.push({type: 'app-defect', description});
-            // eslint-disable-next-line no-console
-            console.log(`[U54 ${testInfo.title.split(':')[0]}] ${description}`);
+            testInfo.annotations.push({type: 'app-defect', description: `attempt ${n}: ${error.message}`});
         }
     }
 }
@@ -189,11 +205,20 @@ class RolesTab extends BasePage {
         return this.grid.locator('tbody tr.gridRow:visible');
     }
 
-    /** A row by its role name (whole name). */
-    row(name) {
-        return this.grid
+    /**
+     * A row by its role name (whole name); `level` narrows it to the row of
+     * that "Permission level", since two roles may share a name.
+     */
+    row(name, level = null) {
+        const rows = this.grid
             .locator('tbody tr.gridRow')
             .filter({has: this.page.locator('[id$="-name"] .label', {hasText: whole(name)})});
+        return level === null ? rows : rows.filter({has: this.page.locator('[id$="-roleId"] .label', {hasText: whole(level)})});
+    }
+
+    /** The name on the first row of the page shown, whichever role stands there. */
+    async firstRowName() {
+        return flat(await this.rows().first().locator('[id$="-name"] .label').innerText());
     }
 
     /** The visible rows' names, top to bottom. */
@@ -207,8 +232,24 @@ class RolesTab extends BasePage {
     }
 
     /** A row's stage boxes, in column order. */
-    stageBoxes(name) {
-        return this.row(name).locator('input[type="checkbox"]');
+    stageBoxes(name, level = null) {
+        return this.row(name, level).locator('input[type="checkbox"]');
+    }
+
+    /** The row's ticked boxes are exactly those of these stages (auto-waited). */
+    async expectTicked(name, stages, level = null) {
+        await expect(this.stageBoxes(name, level)).toHaveCount(this.stages.length, {timeout: T});
+        await expect
+            .poll(
+                async () => {
+                    const ticked = await this.stageBoxes(name, level).evaluateAll((boxes) =>
+                        boxes.map((b) => /** @type {HTMLInputElement} */ (b).checked)
+                    );
+                    return this.stages.filter((s, i) => ticked[i]);
+                },
+                {timeout: T, message: `the ticked stages of "${name}"`}
+            )
+            .toEqual(this.stages.filter((s) => stages.includes(s)));
     }
 
     /** A row's box in a stage column (the column's heading). */
@@ -230,12 +271,38 @@ class RolesTab extends BasePage {
 
     /**
      * Press a row's stage box; resolves with the assign-stage /
-     * unassign-stage answer.
+     * unassign-stage answer once the row it redraws has settled.
      */
     async pressStageBox(name, stage) {
         const answer = this.page.waitForResponse((r) => /user-group-grid\/(un)?assign-stage/.test(r.url()), {timeout: T});
         await this.stageBox(name, stage).click();
-        return answer;
+        const response = await answer;
+        await settle(this.page);
+        return response;
+    }
+
+    /**
+     * Press a greyed stage box, as a user who tries it does; resolves with
+     * the assign-stage / unassign-stage requests the press sent.
+     */
+    async pressGreyedStageBox(name, stage) {
+        const box = this.stageBox(name, stage);
+        const sent = [];
+        const count = (r) => {
+            if (/user-group-grid\/(un)?assign-stage/.test(r.url())) {
+                sent.push(r.url());
+            }
+        };
+        await expect(box).toBeDisabled();
+        await motionEnded(box);
+        this.page.on('request', count);
+        try {
+            await box.click({force: true});
+            await settle(this.page);
+        } finally {
+            this.page.off('request', count);
+        }
+        return sent;
     }
 
     /** The line under the rows, "{from} - {to} of {total} items". */
@@ -316,36 +383,15 @@ class RolesTab extends BasePage {
 
     /**
      * Open a row's "Settings" line and return it (the `tr` after the row,
-     * which holds "Edit" and "Remove"). An arrow left open by an earlier
-     * action is used as it is.
-     *
-     * The first row of each page has no arrow (register A1), and the list
-     * has no fixed order (A13): it is the database's storage order, in which
-     * a new context's roles, and a role created or seeded later, can land
-     * anywhere, first included (U54 T-ops-1; CI 2026-09-28,
-     * `.reports/flake-2026-09-29/u54s3/diagnosis.md`). The level and stage
-     * filters and every "Items per page" run the same unordered query with a
-     * narrower WHERE or an OFFSET, so they usually keep the rows' relative
-     * order, but not always: a row rewritten between two reads (a saved
-     * role, or space a parallel test's write reuses) can move, and a page can
-     * then repeat or skip a role (U54 Rule 4). No filter or page size moves a
-     * first row down, so a role that lands first throws `FirstRowError`
-     * (checked: the row has no arrow AND is the list's first row), which
-     * `replayWhenFirstRow()` answers with a fresh context; a missing arrow
-     * on any other row is a plain failure.
+     * which holds "Edit" and "Remove"). A line left open by an earlier
+     * action is used as it is. The row is the one of that name, wherever the
+     * list has it (register A13).
      */
     async openRowActions(name) {
         const row = this.row(name);
         await expect(row).toHaveCount(1, {timeout: T});
         const id = await row.getAttribute('id');
-        try {
-            await expect(this.arrow(name), `the "Settings" arrow of the "${name}" row`).toHaveCount(1, {timeout: 5_000});
-        } catch (error) {
-            if (id && id === (await this.rows().first().getAttribute('id'))) {
-                throw new FirstRowError(name);
-            }
-            throw error;
-        }
+        await expect(this.arrow(name), `the "Settings" arrow of the "${name}" row`).toHaveCount(1, {timeout: 5_000});
         const line = this.page.locator(`tr[id="${id}"] + tr`);
         const edit = line.getByRole('link', {name: 'Edit', exact: true});
         if (!(await edit.isVisible())) {
@@ -391,6 +437,22 @@ class RolesTab extends BasePage {
     notice(text) {
         return this.notices.getByText(text).first();
     }
+
+    /** Every notice shown at the moment. */
+    noticeBoxes() {
+        return this.notices.locator('.pkpNotification');
+    }
+
+    /**
+     * Close the notices shown, so that the next one read is the next
+     * press's own. They also go by themselves after five seconds.
+     */
+    async closeNotices() {
+        await this.noticeBoxes()
+            .locator('button')
+            .evaluateAll((buttons) => buttons.forEach((b) => /** @type {HTMLElement} */ (b).click()));
+        await expect(this.noticeBoxes()).toHaveCount(0, {timeout: T});
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -417,7 +479,7 @@ class RoleWindow extends BasePage {
     async expectReady() {
         await expect(this.form).toBeVisible({timeout: T});
         await expect(this.level).toBeAttached({timeout: T});
-        await expect(this.optionBox('Consider role in masthead list')).toBeAttached({timeout: T});
+        await expect(this.optionBox(ROLE_OPTIONS.metadata)).toBeAttached({timeout: T});
         await settle(this.page);
     }
 
@@ -617,4 +679,47 @@ class SiteAccessTab extends BasePage {
     }
 }
 
-module.exports = {RolesTab, RoleWindow, RemoveRoleDialog, SiteAccessTab, FirstRowError, replayWhenFirstRow, settleRoles: settle};
+// ---------------------------------------------------------------------------
+// "Permissions" of an assignment (the workflow's "Edit Assignment" window)
+// ---------------------------------------------------------------------------
+
+class AssignmentPermissions extends BasePage {
+    /**
+     * @param {import('@playwright/test').Page} page
+     * @param {string} contextPath
+     * @param {object} [options] passed to `ParticipantsPanel` (`labels`)
+     */
+    constructor(page, contextPath, options = {}) {
+        super(page);
+        this.panel = new ParticipantsPanel(page, contextPath, options);
+    }
+
+    /**
+     * On a submission's stage (`menuKey`: 'workflow_5' is Production),
+     * "Participants" › the person's "…" › "Edit": "Permissions" is ticked,
+     * or not; then "Cancel", so nothing is saved.
+     *
+     * @param {number} submissionId
+     * @param {string} person full name
+     * @param {boolean} ticked
+     * @param {{menuKey: string}} stage
+     */
+    async expectPermissions(submissionId, person, ticked, {menuKey}) {
+        await this.panel.goto(submissionId, {menuKey});
+        const win = await this.panel.openEdit(person);
+        await expect(win.metadataBox(), `"Permissions" of ${person} on submission ${submissionId}`).toBeChecked({checked: ticked});
+        await win.cancel();
+    }
+}
+
+module.exports = {
+    ROLE_OPTIONS,
+    RolesTab,
+    RoleWindow,
+    RemoveRoleDialog,
+    SiteAccessTab,
+    AssignmentPermissions,
+    FirstRowError,
+    replayWhenFirstRow,
+    settleRoles: settle,
+};
